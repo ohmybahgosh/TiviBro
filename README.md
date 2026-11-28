@@ -175,30 +175,32 @@
 </tr>
 </table>
 
-## New in alpha 235
+## New in alpha 237
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🏎️ Formula 1 weekends, and your cricket sides
+### 🔊 DTS and Dolby TrueHD, decoded on the TV
 
-**Formula 1** in Sports by session: the practices, qualifying, the sprint and the race, each with its time, the first three once it has run, the whole weekend on its page and the drivers' championship.  **Follow Formula 1** and the sessions you pick go to My teams, with reminders.  **Follow your cricket side** (India, Australia, the women's sides, IPL and Big Bash teams and more) like any team, and a match is found on your channels from your guide.
+LG left the DTS and TrueHD decoders out of its newer TVs.  On a rooted TV, **Settings > Audio and subtitles > Decode DTS and TrueHD on the TV** puts them back, so DTS, DTS-HD MA and TrueHD play at full quality, 7.1 included, instead of being converted.  It's the work of [DTS Restore Plus](https://github.com/josippapez/dts_restore_plus) by josippapez: TiviBro downloads it, checks your firmware is one they've verified, and turns it on, so there's no second app to install.  Big thanks to them.
 
 </td>
 <td width="50%" valign="top">
 
-### 🌑 Screen off, and other asks
+### 🎞️ Older files, and your asks
 
-The screensaver can **turn the screen off instead** when nothing plays, and it never comes on over a video that plays.  **Pick the USB drive's partition** for recordings, add a playlist of **only movies and shows**, and **ClearKey channels** play when their stream names Widevine.
+**My media plays older video files** (MPEG and DVD, Windows Media, Flash, 3GP, AVCHD, Ogg and DivX), and **Apple Lossless** sound converts.  The screensaver can **just dim the screen**.  **Every college game** reaches My teams, not only ranked ones, and **rewind works** with the Player set to the TV's own.
 
 </td>
 </tr>
 </table>
 
 <details>
-<summary><b>Earlier highlights: the OLED screensaver and cricket (234), Plex (229), dialogue boost (221), skip intro (208) and Sports (189)</b></summary>
+<summary><b>Earlier highlights: Formula 1 and cricket sides (235), the OLED screensaver and cricket (234), Plex (229), dialogue boost (221), skip intro (208) and Sports (189)</b></summary>
 <br>
+
+**🏎️ Alpha 235: Formula 1 weekends, and your cricket sides.**  Formula 1 in Sports by session, with the first three once each has run and the drivers' championship; follow Formula 1 and the sessions you pick go to My teams.  Follow your cricket side like any team.  The screensaver can turn the screen off instead, and ClearKey channels play when their stream names Widevine.  [Release notes](https://github.com/ohmybahgosh/TiviBro/releases/tag/v0.6.0-alpha.235)
 
 **🌙 Alpha 234: a screensaver made for OLED TVs, and cricket.**  After a while with no button pressed, or over a paused video, the screen goes almost black with a slow, dim clock, dark drifting colours, a picture from your Plex, your teams' games or the TiviBro V bouncing from wall to wall.  Cricket in Sports, age ratings next to a title's year, the channels before and after while you zap, subtitles without [sound notes] and every movie and show category on or off.  [Release notes](https://github.com/ohmybahgosh/TiviBro/releases/tag/v0.6.0-alpha.234)
 
@@ -210,7 +212,7 @@ The screensaver can **turn the screen off instead** when nothing plays, and it n
 
 **🏈 Alpha 189: Sports.**  Today's games with live scores and logos, your teams first, each tied to the channel of yours that has it.  A page for every game with the box score, leaders and standings, and your teams' live scores in the corner while you watch something else.  [Release notes](https://github.com/ohmybahgosh/TiviBro/releases/tag/v0.6.0-alpha.189)
 
-**Also lately:** four more languages (🇸🇦 Arabic, right to left, 🇮🇳 Hindi, 🇭🇷 Croatian, 🇺🇦 Ukrainian); settings put back after an install cleared them; posters, details, trailers and skip times without a TMDB token, from TheTVDB; a free DVR and live pause to a PC or NAS share on any TV; My media from Windows shares (SMB 2 and 3); Up next full screen; subtitles from a USB drive, the phone or OpenSubtitles; logos from Worldwide TV Logos; Multiview; a player timeline; much better Stalker portals; watched at 90%; going back to an earlier version from Settings; sixteen themes; signed updates.
+**Also lately:** the remote's Guide button can open TiviBro's guide on a rooted TV (236); four more languages (🇸🇦 Arabic, right to left, 🇮🇳 Hindi, 🇭🇷 Croatian, 🇺🇦 Ukrainian); settings put back after an install cleared them; posters, details, trailers and skip times without a TMDB token, from TheTVDB; a free DVR and live pause to a PC or NAS share on any TV; My media from Windows shares (SMB 2 and 3); Up next full screen; subtitles from a USB drive, the phone or OpenSubtitles; logos from Worldwide TV Logos; Multiview; a player timeline; much better Stalker portals; watched at 90%; going back to an earlier version from Settings; sixteen themes; signed updates.
 
 Every change is in the [changelog](CHANGELOG.md).
 

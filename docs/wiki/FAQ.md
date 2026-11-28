@@ -17,7 +17,7 @@ Yes, as far as your TV and provider do.  Dolby Vision goes through the TV's own 
 
 
 **Why is there no sound on some movies?**
-LG TVs from 2020, 2021 and 2022 (the C1 and C2 among them) can't decode DTS.  TiviBro warns you in the movie details; pick another audio track under **Options** if the movie has one.
+Some LG TVs can't decode DTS (2020 to 2022 models, and the newest firmware on more), and none decode Dolby TrueHD.  TiviBro's audio converter turns that sound into Dolby Digital while you watch (**Settings > Audio and subtitles > Convert audio the TV can't play**).  On a rooted TV, **Decode DTS and TrueHD on the TV** puts LG's missing decoders back instead, with [DTS Restore Plus](https://github.com/josippapez/dts_restore_plus), so they play at full quality.  See [Sound the TV can't play](Sound-the-TV-cant-play).
 
 **What does each setting do?**
 Every option, with its choices and default, is in the [Every setting](Settings-Playback-and-buffering) pages, one per section of Settings.
