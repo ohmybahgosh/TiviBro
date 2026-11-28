@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The screensaver can just dim the screen.**  Settings > Appearance > Screensaver > What it shows > Just dim the screen: no clock or pictures, only a dark veil, as before the screensaver came in (discussion #184).  On a TV that won't turn its screen off, Turn the screen off instead now dims it rather than show the clock.
+
 ## 0.6.0 (alpha 236, 2026-11-28)
 
 Pre-release: expect rough edges, and keep a backup before installing.

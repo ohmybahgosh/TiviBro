@@ -3458,6 +3458,10 @@ I18n.add('pt-BR', {
   "The TV's Guide button": "O botão Guia da TV",
   "The TV's Guide button opens TiviBro": "O botão Guia da TV abre o TiviBro",
   "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Off: the TV's own guide again.": "O botão Guia do controle abre o guia do TiviBro em vez do guia da TV, de qualquer lugar, e continua assim depois que a TV reinicia.  Desligado: o guia da própria TV de novo.",
-  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the looks below show instead.": "Precisa de uma TV com root (o Homebrew Channel): as outras não deixam um app desligar a tela, então os visuais abaixo aparecem no lugar.",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so the screensaver shows instead.": "Esta TV não deixa o TiviBro desligar a tela (é preciso uma TV com root), então o protetor de tela aparece no lugar."
+  "What it shows": "O que mostra",
+  "The looks below": "Os visuais abaixo",
+  "Just dim the screen": "Só escurecer a tela",
+  "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "Só escurecer a tela: sem relógio nem imagens, o TiviBro continua levemente visível atrás de um véu escuro.  Sobre um vídeo pausado, os visuais abaixo continuam aparecendo.",
+  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "Precisa de uma TV com root (o Homebrew Channel): as outras TVs não deixam um app desligar a tela, então a tela escurece no lugar.",
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Esta TV não deixa o TiviBro desligar a tela (isso precisa de uma TV com root), então ele escurece a tela no lugar."
 });

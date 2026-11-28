@@ -2839,6 +2839,10 @@ I18n.add('tr', {
   "The TV's Guide button": "TV’nin Rehber tuşu",
   "The TV's Guide button opens TiviBro": "TV’nin Rehber tuşu TiviBro’yu açar",
   "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Off: the TV's own guide again.": "Kumandanın Rehber tuşu, TV’nin rehberi yerine TiviBro’nun rehberini açar; her yerden ve TV yeniden başladıktan sonra da.  Kapalı: yeniden TV’nin kendi rehberi.",
-  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the looks below show instead.": "Root’lu bir TV gerekir (Homebrew Channel): diğer TV’ler bir uygulamanın ekranı kapatmasına izin vermez, bu yüzden aşağıdaki görünümler gösterilir.",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so the screensaver shows instead.": "Bu TV, TiviBro’nun ekranı kapatmasına izin vermiyor (bunun için root’lu bir TV gerekir), bu yüzden ekran koruyucu gösteriliyor."
+  "What it shows": "Ne gösterir",
+  "The looks below": "Aşağıdaki görünümler",
+  "Just dim the screen": "Yalnızca ekranı karart",
+  "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "Yalnızca ekranı karart: saat ya da resim yok, TiviBro koyu bir perdenin ardında hafifçe görünür kalır.  Duraklatılmış bir videonun üzerinde aşağıdaki görünümler yine gösterilir.",
+  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "Rootlu bir TV gerekir (Homebrew Channel): diğer TV'ler bir uygulamanın ekranı kapatmasına izin vermez, bu yüzden ekran bunun yerine kararır.",
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Bu TV, TiviBro'nun ekranı kapatmasına izin vermiyor (bunun için rootlu bir TV gerekir), bu yüzden ekranı bunun yerine karartıyor."
 });

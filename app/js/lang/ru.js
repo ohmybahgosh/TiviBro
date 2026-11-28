@@ -2952,6 +2952,10 @@ I18n.add('ru', {
   "The TV's Guide button": "Кнопка Телегид телевизора",
   "The TV's Guide button opens TiviBro": "Кнопка Телегид телевизора открывает TiviBro",
   "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Off: the TV's own guide again.": "Кнопка Телегид на пульте открывает телегид TiviBro вместо телегида телевизора, откуда угодно, и после перезапуска телевизора тоже.  Выкл.: снова телегид телевизора.",
-  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the looks below show instead.": "Нужен телевизор с root (Homebrew Channel): другие не дают приложению выключать экран, поэтому показываются заставки ниже.",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so the screensaver shows instead.": "Этот телевизор не даёт TiviBro выключить экран (для этого нужен root), поэтому показывается заставка."
+  "What it shows": "Что показывать",
+  "The looks below": "Заставки ниже",
+  "Just dim the screen": "Просто затемнять экран",
+  "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "Просто затемнять экран: без часов и картинок, TiviBro остаётся едва видно за тёмной завесой.  Над видео на паузе по-прежнему показываются заставки ниже.",
+  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "Нужен телевизор с root (Homebrew Channel): другие телевизоры не дают приложению выключить экран, поэтому вместо этого экран затемняется.",
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Этот телевизор не даёт TiviBro выключить экран (для этого нужен телевизор с root), поэтому экран затемняется вместо этого."
 });

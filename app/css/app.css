@@ -1531,6 +1531,9 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 /* TiviBro's screensaver (saver.js): almost black, nothing bright, everything moving slowly (a lap in 5 minutes). */
 .saver{position:fixed;top:0;left:0;width:1920px;height:1080px;background:#000;z-index:10000;opacity:0;pointer-events:none;transition:opacity 1.5s ease;overflow:hidden;color:#8C93A8}
 .saver.on{opacity:1}
+/* Just dim the screen: the same dark veil as the old dimming (.burn-veil.on), TiviBro still faintly behind it. */
+.saver.dim{background:rgba(0,0,0,.7)}
+.saver.dim .saver-layer{display:none}
 .saver-layer{position:absolute;top:0;left:0;width:1920px;height:1080px;transition:transform 4s ease}
 .saver .sv-time{font-size:220px;font-weight:200;letter-spacing:-6px;line-height:1}
 .saver .sv-date{font-size:34px;font-weight:300;letter-spacing:1px;opacity:.8;margin-top:14px;padding-left:10px}

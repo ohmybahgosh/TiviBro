@@ -2839,6 +2839,10 @@ I18n.add('pl', {
   "The TV's Guide button": "Przycisk Przewodnik telewizora",
   "The TV's Guide button opens TiviBro": "Przycisk Przewodnik telewizora otwiera TiviBro",
   "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Off: the TV's own guide again.": "Przycisk Przewodnik na pilocie otwiera przewodnik TiviBro zamiast przewodnika telewizora, z każdego miejsca, także po ponownym uruchomieniu telewizora.  Wył.: znów przewodnik telewizora.",
-  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the looks below show instead.": "Wymaga zrootowanego telewizora (Homebrew Channel): inne nie pozwalają aplikacji wyłączyć ekranu, więc pojawiają się motywy poniżej.",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so the screensaver shows instead.": "Ten telewizor nie pozwala TiviBro wyłączyć ekranu (potrzebny jest zrootowany telewizor), więc pojawia się wygaszacz ekranu."
+  "What it shows": "Co pokazuje",
+  "The looks below": "Motywy poniżej",
+  "Just dim the screen": "Tylko przyciemnij ekran",
+  "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "Tylko przyciemnij ekran: bez zegara i obrazów, TiviBro pozostaje słabo widoczne za ciemną zasłoną.  Nad wstrzymanym filmem nadal pojawiają się motywy poniżej.",
+  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "Wymaga telewizora z rootem (Homebrew Channel): inne telewizory nie pozwalają aplikacji wyłączyć ekranu, więc zamiast tego ekran zostaje przyciemniony.",
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Ten telewizor nie pozwala TiviBro wyłączyć ekranu (wymaga to telewizora z rootem), więc zamiast tego ekran zostaje przyciemniony."
 });

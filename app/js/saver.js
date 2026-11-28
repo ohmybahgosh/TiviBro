@@ -16,15 +16,20 @@
    'off' leaves the older behaviour: the screen just dims (Burnin).
    saverScreenOff: instead of a look, with nothing playing, the screen is turned off as the TV's own "Screen off" does
    (the helper asks the TV, service.js screen); the first button turns it on again.  Over a paused video the looks
-   still show.  Where the TV refuses, the looks show instead. */
+   still show.  Where the TV refuses, the screen dims instead (and stays that way for the session).
+   saverShow 'dim' (Just dim the screen, discussion #184): no look at all with nothing playing, only a dark veil over
+   whatever TiviBro shows, like the dimming before the screensaver came in, but after "Starts after".  Over a paused
+   video the looks still show. */
 var Saver = (function () {
   'use strict';
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
   var homeRated = true, LOOKS = ['clock', 'aurora', 'library', 'teams', 'bounce'], MIX_MS = 4 * 60000, HOUR = 3600000, SHIFT = [[0, 0], [6, 2], [8, -4], [2, -8], [-4, -6], [-8, 0], [-6, 6], [0, 8]];
-  var last = Date.now(), dark = false, refusedSaid = false, el = null, on = false, since = 0, look = '', lookAt = 0, ticks = [], shiftAt = 0, handed = false, home = null, homeAt = 0;
+  var last = Date.now(), dark = false, refused = false, dimShown = false, refusedSaid = false, el = null, on = false, since = 0, look = '', lookAt = 0, ticks = [], shiftAt = 0, handed = false, home = null, homeAt = 0;
 
   function S() { return (typeof Store !== 'undefined' && Store.settings) || {}; }
   function enabled() { return S().saver !== 'off'; }
+  // "Just dim the screen" chosen instead of the looks.
+  function dimOnly() { return S().saverShow === 'dim'; }
   // The looks turned on in Settings (all unless one is turned off; never none: the clock then).
   function looksOn() { var o = S().saverLooks || {}, l = LOOKS.filter(function (k) { return o[k] !== false; }); return l.length ? l : ['clock']; }
   function after() { return (+S().saverAfter || 5) * 60000; }
@@ -54,8 +59,15 @@ var Saver = (function () {
       powerNow().then(function (st) { if (dark && st === 'Active') { dark = false; last = Date.now(); if (typeof Log !== 'undefined') Log.info('app', 'Screen on again (the TV woke it)'); } }, function () {});
       return;
     }
-    if (on) { if (now - shiftAt > 60000) nudge(); if (now - lookAt > MIX_MS) pick(); if (!handed && S().saverHour !== 'keep' && now - since > HOUR) handOver(); return; }
-    if (due({ enabled: enabled(), hidden: document.hidden, playing: playing(), paused: paused(), idle: now - last, after: after(), pausedAfter: pausedAfter() })) { if (S().saverScreenOff && !paused()) screenOff(); else show(); }
+    if (on) { if (now - shiftAt > 60000) nudge(); if (!dimShown && now - lookAt > MIX_MS) pick(); if (!handed && S().saverHour !== 'keep' && now - since > HOUR) handOver(); return; }
+    if (due({ enabled: enabled(), hidden: document.hidden, playing: playing(), paused: paused(), idle: now - last, after: after(), pausedAfter: pausedAfter() })) start1();
+  }
+  /* What comes on: over a paused video always the looks; with nothing playing the screen off (where the TV allows
+     it), else the dim veil when that is chosen or the TV refused to turn the screen off, else the looks. */
+  function start1() {
+    if (paused()) return show(false);
+    if (S().saverScreenOff && !refused) return screenOff();
+    show(dimOnly() || (!!S().saverScreenOff && refused));
   }
 
   /* ---------- Turning the screen off instead ---------- */
@@ -74,11 +86,11 @@ var Saver = (function () {
     if (typeof Log !== 'undefined') Log.info('app', 'Screensaver: turning the screen off (nothing playing)');
     screen(false).catch(function (e) {
       if (!dark) return;
-      dark = false;
-      if (typeof Log !== 'undefined') Log.warn('app', 'The TV would not turn the screen off (' + (e && e.message) + '); the screensaver shows instead');
+      dark = false; refused = true;       // not asked again this session: the next times dim straight away
+      if (typeof Log !== 'undefined') Log.warn('app', 'The TV would not turn the screen off (' + (e && e.message) + '); dimming it instead');
       // Said once a session, the first time the TV refuses (it needs a rooted TV), so "nothing happened" has a reason.
-      if (!refusedSaid && typeof U !== 'undefined' && U.toast) { refusedSaid = true; U.toast(T('This TV doesn\'t let TiviBro turn its screen off (that needs a rooted TV), so the screensaver shows instead.'), 10000); }
-      show();
+      if (!refusedSaid && typeof U !== 'undefined' && U.toast) { refusedSaid = true; U.toast(T('This TV doesn\'t let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.'), 10000); }
+      show(true);
     });
   }
   function wake(why) {
@@ -88,12 +100,15 @@ var Saver = (function () {
   }
 
   /* ---------- Showing ---------- */
-  function show() {
+  /* On, with the looks, or [dim]: only a dark veil over the screen (app.css .saver.dim), nothing drawn on it. */
+  function show(dim) {
     if (on) return;
-    on = true; since = Date.now(); handed = false; look = '';
+    on = true; since = Date.now(); handed = false; look = ''; dimShown = !!dim;
     if (!el) { el = document.createElement('div'); el.id = 'saver'; el.className = 'saver'; document.body.appendChild(el); }
     el.innerHTML = '<div class="saver-layer" id="saverLayer"></div>';
+    if (dim) el.classList.add('dim'); else el.classList.remove('dim');
     el.classList.add('on');
+    if (dim) { if (typeof Log !== 'undefined') Log.info('app', 'Screensaver on (dimmed)'); return; }
     if (typeof Log !== 'undefined') Log.info('app', 'Screensaver on (' + looksOn().join(', ') + ')');
     readHome(); readGames();
     pick(); nudge();
@@ -101,7 +116,7 @@ var Saver = (function () {
   }
   function hide() {
     if (!on) return false;
-    on = false; ticks.forEach(clearInterval); ticks = [];
+    on = false; dimShown = false; ticks.forEach(clearInterval); ticks = [];
     if (el) { el.classList.remove('on'); el.innerHTML = ''; }
     if (typeof Log !== 'undefined') Log.info('app', 'Screensaver off after ' + Math.round((Date.now() - since) / 60000) + ' min');
     return true;
@@ -236,6 +251,6 @@ var Saver = (function () {
   // Whether the TV's own screensaver should wait: while this one is on (until it hands over) or still to come.
   function holds() { return enabled() && !document.hidden && !handed; }
   function start() { setInterval(check, 15000); }
-  function preview() { last = 0; show(); }
-  return { start: start, activity: activity, holds: holds, enabled: enabled, preview: preview, get on() { return on; }, get dark() { return dark; }, LOOKS: LOOKS, _due: due, _ready: ready, _rated: rated };
+  function preview() { last = 0; show(dimOnly()); }
+  return { start: start, activity: activity, holds: holds, enabled: enabled, preview: preview, get on() { return on; }, get dark() { return dark; }, get dimmed() { return on && dimShown; }, LOOKS: LOOKS, _due: due, _ready: ready, _rated: rated };
 })();

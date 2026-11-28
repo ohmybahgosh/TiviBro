@@ -2825,6 +2825,10 @@ I18n.add('hi', {
   "The TV's Guide button": "TV का गाइड बटन",
   "The TV's Guide button opens TiviBro": "TV का गाइड बटन TiviBro खोलता है",
   "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Off: the TV's own guide again.": "रिमोट का गाइड बटन TV की गाइड के बजाय TiviBro की गाइड खोलता है, कहीं से भी, और TV के रीस्टार्ट होने के बाद भी।  बंद: फिर से TV की अपनी गाइड।",
-  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the looks below show instead.": "रूट किया हुआ TV चाहिए (Homebrew Channel): दूसरे TV किसी ऐप को स्क्रीन बंद नहीं करने देते, इसलिए नीचे के लुक दिखते हैं।",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so the screensaver shows instead.": "यह TV TiviBro को स्क्रीन बंद नहीं करने देता (इसके लिए रूट किया हुआ TV चाहिए), इसलिए स्क्रीनसेवर दिखता है।"
+  "What it shows": "यह क्या दिखाता है",
+  "The looks below": "नीचे वाले लुक",
+  "Just dim the screen": "बस स्क्रीन धीमी करें",
+  "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "बस स्क्रीन धीमी करें: न घड़ी, न तस्वीरें, TiviBro एक गहरे परदे के पीछे हल्का सा दिखता रहता है।  रुके हुए वीडियो पर नीचे वाले लुक ही दिखते हैं।",
+  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "रूटेड TV चाहिए (Homebrew Channel): दूसरे TV किसी ऐप को अपनी स्क्रीन बंद नहीं करने देते, इसलिए स्क्रीन की जगह धीमी हो जाती है।",
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "यह TV TiviBro को अपनी स्क्रीन बंद नहीं करने देता (उसके लिए रूटेड TV चाहिए), इसलिए यह स्क्रीन को धीमा कर देता है।"
 });

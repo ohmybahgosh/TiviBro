@@ -28,7 +28,7 @@ ctx.Store.settings.saverRated = false;
 ok('…and with the switch off, everything', S._rated({ contentRating: 'R' }) && S._rated({}));
 (async () => {
 /* Turn the screen off instead (discussion #184): with nothing playing the helper is asked to turn it off; the first
-   button turns it on again and is used up; where the TV refuses, the looks show instead. */
+   button turns it on again and is used up; where the TV refuses, the screen dims instead. */
 const asked = []; let refuse = false;
 let power = 'Screen Off';
 ctx.Net = { port: 1, ctlFetch: (u, o) => { if (!o.body) return Promise.resolve({ ok: true, json: () => Promise.resolve({ power }) }); asked.push(JSON.parse(o.body).on); return Promise.resolve({ ok: !refuse, status: refuse ? 409 : 200, json: () => Promise.resolve(refuse ? { error: 'refused' } : { ok: true }) }); } };
@@ -51,8 +51,17 @@ fake += 3 * 60000; tick(); await wait();
 ok('over a paused video: the looks, not the screen off', S.on && !S.dark);
 S.activity(); ctx.Player = { current: null, userPaused: false }; refuse = true;
 fake += 3 * 60000; tick(); await wait(); await wait();
-ok('the TV refuses: the looks show instead', S.on && !S.dark);
+ok('the TV refuses: the screen dims instead of a look', S.on && !S.dark && S.dimmed);
 S.activity();
+fake += 3 * 60000; tick(); await wait();
+ok('…and the next time it dims straight away, without asking the TV again', S.dimmed && asked.filter((x) => x === false).length === 3, asked.join());
+S.activity(); ctx.Store.settings.saverScreenOff = false; ctx.Store.settings.saverShow = 'dim';
+fake += 3 * 60000; tick(); await wait();
+ok('Just dim the screen: dimmed, no look', S.on && S.dimmed);
+S.activity(); ctx.Player = { current: { n: 'x' }, userPaused: true };
+fake += 3 * 60000; tick(); await wait();
+ok('…over a paused video the looks still show', S.on && !S.dimmed);
+S.activity(); ctx.Player = { current: null, userPaused: false };
 ctx.Store.settings.saver = 'off';
 ok('Screensaver off: it never holds the TV\'s back', !S.holds() && !S.enabled());
 if (fail) { console.log(fail + ' screensaver test(s) failed'); process.exit(1); }

@@ -2825,6 +2825,10 @@ I18n.add('hr', {
   "The TV's Guide button": "Tipka Vodič televizora",
   "The TV's Guide button opens TiviBro": "Tipka Vodič televizora otvara TiviBro",
   "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Off: the TV's own guide again.": "Tipka Vodič na daljinskom otvara vodič TiviBroa umjesto vodiča televizora, s bilo kojeg mjesta, i nakon ponovnog pokretanja televizora.  Isključeno: opet vodič televizora.",
-  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the looks below show instead.": "Treba rootani televizor (Homebrew Channel): drugi ne daju aplikaciji da im isključi zaslon, pa se prikazuju izgledi ispod.",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so the screensaver shows instead.": "Ovaj televizor ne da TiviBrou da isključi zaslon (za to treba rootani televizor), pa se prikazuje čuvar zaslona."
+  "What it shows": "Što prikazuje",
+  "The looks below": "Izgledi ispod",
+  "Just dim the screen": "Samo zatamni zaslon",
+  "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "Samo zatamni zaslon: bez sata i slika, TiviBro ostaje slabo vidljiv iza tamnog vela.  Preko pauziranog videa i dalje se prikazuju izgledi ispod.",
+  "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "Treba rootani TV (Homebrew Channel): drugi TV-i ne daju aplikaciji da ugasi zaslon, pa se zaslon umjesto toga zatamni.",
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Ovaj TV ne da TiviBrou da ugasi zaslon (za to treba rootani TV), pa ga umjesto toga zatamni."
 });

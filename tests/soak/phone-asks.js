@@ -354,6 +354,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const so = pg.page.rows.find((r) => r.label === 'Turn the screen off instead');
   ok('the phone has Turn the screen off instead, off at first', so && so.kind === 'toggle' && so.on === false, JSON.stringify(pg.page.rows.map((r) => r.label)).slice(-300));
   if (so) { await sa({ op: 'toggle', sec: 'look', i: so.i, on: true }); ok('...and turns it on on the TV', await ev(() => Store.settings.saverScreenOff) === true); await sa({ op: 'toggle', sec: 'look', i: so.i, on: false }); }
+  // Just dim the screen (discussion #184): a choice the phone can change too.
+  const ws = pg.page.rows.find((r) => r.label === 'What it shows');
+  ok('the phone has What it shows (the looks or just dim the screen)', ws && ws.kind === 'choice', JSON.stringify(pg.page.rows.map((r) => r.label)).slice(-300));
+  if (ws) { await sa({ op: 'choice', sec: 'look', i: ws.i, v: 1 }); ok('...and Just dim the screen reaches the TV', await ev(() => Store.settings.saverShow) === 'dim'); await sa({ op: 'choice', sec: 'look', i: ws.i, v: 0 }); }
   // Every TV setting reaches the phone and the web editor too: the newest ones as well (skip times, alpha 208).
   pg = await sa({ op: 'page', sec: 'playback' });
   const sk = pg.rows.find((r) => r.label === 'Skip times from online databases');
