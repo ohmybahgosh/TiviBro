@@ -44,7 +44,7 @@ jobs:
           git show origin/homebrew:install.sh > _site/install
           cp _site/repo _site/repo.json; cp _site/testing _site/repo-testing.json; cp _site/install _site/install.sh
           head -c 300 _site/repo; echo
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Knowledge base for AI assistants (tivibro.app/ai/tivibro-for-ai.md)
