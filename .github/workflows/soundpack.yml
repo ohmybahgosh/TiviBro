@@ -41,8 +41,10 @@ jobs:
           curl -fsSL -o "dist/$F" "https://github.com/josippapez/dts_restore_plus/releases/download/$UP/$F"
           echo "$SUM  dist/$F" | sha256sum -c -
           # Their licenses and written source offer travel inside it; a must.
-          tar tzf "dist/$F" | grep -qx 'restore/licenses/NOTICE.md'
-          tar tzf "dist/$F" | grep -qx 'restore/install.sh'
+          # (The list captured first: with pipefail, grep -q stopping early fails tar.)
+          LIST="$(tar tzf "dist/$F")"
+          grep -qx 'restore/licenses/NOTICE.md' <<<"$LIST"
+          grep -qx 'restore/install.sh' <<<"$LIST"
           cat > dist/NOTICE.txt <<EOF
           DTS Restore Plus restore package, release $UP, copied unchanged from
           https://github.com/josippapez/dts_restore_plus/releases/tag/$UP
