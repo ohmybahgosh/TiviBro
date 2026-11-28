@@ -325,7 +325,7 @@ When a protected channel won't play, TiviBro says so ("This channel is protected
 
 ### Sound the TV can't play
 
-LG TVs from 2020, 2021 and 2022 (webOS 5, 6 and 22, including the C1 and C2) can't play **DTS** sound at all.  No LG TV plays **Dolby TrueHD**, and **FLAC** with more than two channels doesn't play either.  Many movie files have one of those as their only sound, so they play with no sound.
+LG TVs from 2020, 2021 and 2022 (webOS 5, 6 and 22, including the C1 and C2) can't play **DTS** sound at all.  No LG TV plays **Dolby TrueHD** or **Apple Lossless (ALAC)**, and **FLAC** with more than two channels doesn't play either.  Many movie files have one of those as their only sound, so they play with no sound.
 
 TiviBro checks the sound before a movie, episode or My media file starts:
 
@@ -563,6 +563,8 @@ Only titles (and a year, your language and the channel's country) leave the TV; 
 ### My media
 
 **My media** gives your own movies a full-width poster view.  It joins the menu once you add a source in **Settings > My media > Add media**.  It has **Continue watching**, **Favorites** and **All movies** shelves.  **Streaming Top 10s you have** on its home shows the movies and shows you have that are on this week's streaming Top 10s in your region (Netflix, Max, Prime Video and more, from FlixPatrol), best place first, with "#3 on Netflix" under each poster.  The movie you choose shows its title and description above the shelves.  There are no automatic trailers or previews.
+
+It finds MKV, MP4, M4V, MOV, AVI, MPEG-TS (.ts, .m2ts, .mts) and WebM files, and older kinds too: MPEG and DVD files (.mpg, .mpeg, .vob), Windows Media (.wmv, .asf), Flash (.flv), 3GP, Ogg video and DivX.  A DVD's own menu and title pieces (VIDEO_TS.VOB, VTS_01_1.VOB) are left out.
 
 <p align="center">
   <a href="https://tivibro.app/view/#tv-my-media"><img src="screenshots/tv-my-media.png" width="49%" alt="My media: Continue watching and Favorites"></a>

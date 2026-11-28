@@ -4,6 +4,8 @@
 
 **My media** gives your own movies a full-width poster view.  It joins the menu once you add a source in **Settings > My media > Add media**.  It has **Continue watching**, **Favorites** and **All movies** shelves.  **Streaming Top 10s you have** on its home shows the movies and shows you have that are on this week's streaming Top 10s in your region (Netflix, Max, Prime Video and more, from FlixPatrol), best place first, with "#3 on Netflix" under each poster.  The movie you choose shows its title and description above the shelves.  There are no automatic trailers or previews.
 
+It finds MKV, MP4, M4V, MOV, AVI, MPEG-TS (.ts, .m2ts, .mts) and WebM files, and older kinds too: MPEG and DVD files (.mpg, .mpeg, .vob), Windows Media (.wmv, .asf), Flash (.flv), 3GP, Ogg video and DivX.  A DVD's own menu and title pieces (VIDEO_TS.VOB, VTS_01_1.VOB) are left out.
+
 <p align="center">
   <a href="https://tivibro.app/view/#tv-my-media"><img src="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/screenshots/tv-my-media.png" width="49%" alt="My media: Continue watching and Favorites"></a>
   <a href="https://tivibro.app/view/#tv-my-media-all"><img src="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/screenshots/tv-my-media-all.png" width="49%" alt="My media: All movies"></a>

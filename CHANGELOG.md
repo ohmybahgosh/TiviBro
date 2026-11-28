@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **My media finds older video files.**  MPEG and DVD files (.mpg, .vob), Windows Media (.wmv), Flash (.flv), 3GP, AVCHD (.mts), Ogg video and DivX files show up in My media now, as they play on LG's own player.
+- **Converter update (tb7).**  Apple Lossless sound converts to Dolby Digital, and the converter reads MPEG and DVD files, Windows Media, Ogg and WAV.  Seek previews and Multiview work for VC-1, VP8, VP9, MPEG-1 and DivX 3 video too.
 - **The screensaver can just dim the screen.**  Settings > Appearance > Screensaver > What it shows > Just dim the screen: no clock or pictures, only a dark veil, as before the screensaver came in (discussion #184).  On a TV that won't turn its screen off, Turn the screen off instead now dims it rather than show the clock.
 
 ## 0.6.0 (alpha 236, 2026-11-28)
