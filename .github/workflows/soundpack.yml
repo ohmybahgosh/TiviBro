@@ -1,0 +1,75 @@
+name: soundpack
+
+# Copies the DTS Restore Plus project's restore package (github.com/josippapez/dts_restore_plus, LGPL-2.1, by
+# josippapez) to a release here, byte for byte and checked by SHA-256, for TiviBro's "Decode DTS and TrueHD on the
+# TV" (service/soundpack.js).  A copy, so the TVs keep working whatever happens to an old release upstream.  Manual
+# only: run it from the Actions tab with their release tag and the SHA-256 of its restore asset, then put the tag
+# and the hash into service/soundpack.js.  It publishes a pre-release, never "latest".
+on:
+  workflow_dispatch:
+    inputs:
+      upstream:
+        description: Their release tag (webos25-x.y.z)
+        required: true
+        default: webos25-2.86.8
+      sha256:
+        description: SHA-256 of dts_restore_plus-restore-<tag>.tar.gz
+        required: true
+        default: 0ad7e50f8078b55d0b88dac672ced207145b91825d796ece82ebdb19ee2c2725
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    name: Copy ${{ github.event.inputs.upstream }}
+    runs-on: ubuntu-latest
+    env:
+      UP: ${{ github.event.inputs.upstream }}
+      SUM: ${{ github.event.inputs.sha256 }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Fetch and check their package
+        run: |
+          set -euo pipefail
+          case "$UP" in webos25-[0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::not a webos25-x.y.z tag: $UP"; exit 1 ;; esac
+          case "$SUM" in *[!0-9a-f]*|"") echo "::error::not a SHA-256"; exit 1 ;; esac
+          [ "${#SUM}" = 64 ] || { echo "::error::not a SHA-256"; exit 1; }
+          F="dts_restore_plus-restore-$UP.tar.gz"
+          mkdir dist
+          curl -fsSL -o "dist/$F" "https://github.com/josippapez/dts_restore_plus/releases/download/$UP/$F"
+          echo "$SUM  dist/$F" | sha256sum -c -
+          # Their licenses and written source offer travel inside it; a must.
+          tar tzf "dist/$F" | grep -qx 'restore/licenses/NOTICE.md'
+          tar tzf "dist/$F" | grep -qx 'restore/install.sh'
+          cat > dist/NOTICE.txt <<EOF
+          DTS Restore Plus restore package, release $UP, copied unchanged from
+          https://github.com/josippapez/dts_restore_plus/releases/tag/$UP
+          by josippapez and contributors.  LGPL-2.1-or-later (its kernel module: GPL-2.0-only).
+          Licenses and the written offer for the corresponding source are inside: restore/licenses/.
+          Source: https://github.com/josippapez/dts_restore_plus
+          TiviBro downloads this only when "Decode DTS and TrueHD on the TV" is turned on, on a rooted TV.
+          EOF
+          ( cd dist && sha256sum -- * > SHA256SUMS )
+          cat dist/SHA256SUMS
+
+      - name: Create or update the release
+        run: |
+          set -euo pipefail
+          TAG="soundpack-$UP"
+          cat > notes.md <<EOF
+          A copy of the [DTS Restore Plus](https://github.com/josippapez/dts_restore_plus) restore package, release
+          [$UP](https://github.com/josippapez/dts_restore_plus/releases/tag/$UP), unchanged, by josippapez: huge thanks.
+          TiviBro's network helper downloads it on a rooted TV when Settings > Audio and subtitles > Decode DTS and
+          TrueHD on the TV is turned on.  This is not an app release: you don't need to download anything here yourself.
+
+          LGPL-2.1-or-later; licenses and source offer inside (\`restore/licenses/\`) and in \`NOTICE.txt\`.  Checksums: \`SHA256SUMS\`.
+          EOF
+          TITLE="DTS Restore Plus $UP for TiviBro (DTS and TrueHD on rooted TVs)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
+          fi

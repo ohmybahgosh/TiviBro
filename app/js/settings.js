@@ -258,6 +258,45 @@ var Settings = (function () {
       out.push(toggle('Night mode', 'Loud scenes brought down and quiet talk brought up, for watching with the volume low.  Works with or without dialogue boost.',
         function () { return S().nightMode === true; }, function (v) { Dialog.set(null, v); dialogMoved(); }));
     }
+    // DTS and TrueHD decoded on a rooted TV: last of all, so the rows above keep their places for the phone app.
+    out = out.concat(tvDecoderRows());
+    return out;
+  }
+
+  /* ---------- DTS and TrueHD on a rooted TV (helper: soundpack.js, the DTS Restore Plus project's package) ----------
+     A toggle and where it stands.  Turning it on downloads their package, runs their firmware check and their
+     install in the background: asked again every 3 s until it's done. */
+  var decSt = { st: null, at: 0, polls: 0 };
+  function decAsk(body) {
+    return Convert.tvDecoders(body).then(function (j) {
+      decSt.st = j; decSt.at = Date.now(); paint();
+      // Still working (download, install or removal): ask again shortly, for up to 3 minutes.
+      if ((j.state === 'busy' || j.state === 'getting') && decSt.polls++ < 60) setTimeout(function () { decAsk(null).catch(function () {}); }, 3000);
+      else decSt.polls = 0;
+      return j;
+    });
+  }
+  function decLine() {
+    var j = decSt.st || {};
+    if (j.state === 'getting') return T('Downloading it: {n}%', { n: j.percent || 0 });
+    if (j.state === 'busy') return T('Working on it (the TV\'s video player restarts for a moment)');
+    if (j.state === 'on') return j.by === 'other' ? T('On, turned on by the DTS Enabler app (turn it off there)') : T('On: DTS and TrueHD play as they are');
+    if (j.refused) return T('Not for this TV: {x}', { x: j.reason || j.verdict || '' });
+    if (j.result === 'failed') return T('It didn\'t turn on: {x}', { x: j.verdict || '' });
+    if (j.error) return T('Couldn\'t get it: {x}', { x: j.error });
+    return j.state ? T('Off: DTS and TrueHD are converted to Dolby Digital') : T('Checking…');
+  }
+  function tvDecoderRows() {
+    if (typeof Convert === 'undefined' || !Convert.tvDecoders) return [];
+    var rooted = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel', out = [head('DTS and TrueHD on this TV')];
+    if (!rooted) return out.concat([info('DTS and TrueHD decoders', 'On a rooted TV (the Homebrew Channel), TiviBro can put back the DTS and Dolby TrueHD decoders LG left out.  On this TV they\'re converted to Dolby Digital instead.')]);
+    if (Date.now() - decSt.at > 30000) { decSt.at = Date.now(); decAsk(null).catch(function () {}); }
+    out.push(toggle('Decode DTS and TrueHD on the TV', 'Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project\'s work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV\'s video player for a moment.  Off: everything as LG made it again.',
+      function () { return !!(decSt.st && decSt.st.state === 'on'); }, function (v) {
+        U.toast(v ? T('Turning on DTS and TrueHD…') : T('Turning off DTS and TrueHD…'));
+        decAsk({ on: v }).catch(function (e) { decSt.at = Date.now(); paint(); U.toast(T('Couldn\'t change DTS and TrueHD: {x}', { x: e && e.message || '' }), 8000); });
+      }));
+    var line = info('Status', ''); line.value = decLine; out.push(line);
     return out;
   }
 
@@ -2221,6 +2260,8 @@ var Settings = (function () {
       L2('FFmpeg 7.1.1 (the audio converter)', 'LGPL v3+'),
       L2('Mbed TLS 3.6.5', 'Apache-2.0'),
       info('FFmpeg is unmodified, built from ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz by scripts/ffmpeg/build.sh in TiviBro\'s repository.  It runs as a separate program, which you can replace with your own build.', ''),
+      L2('DTS Restore Plus, by josippapez', 'LGPL-2.1'),
+      info('DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.', ''),
       head('Services and data, with thanks'),
       L2('TMDB', 'Movie and show details and posters'),
       info('This product uses the TMDB API but is not endorsed or certified by TMDB.', ''),

@@ -2957,5 +2957,21 @@ I18n.add('ru', {
   "Just dim the screen": "Просто затемнять экран",
   "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "Просто затемнять экран: без часов и картинок, TiviBro остаётся едва видно за тёмной завесой.  Над видео на паузе по-прежнему показываются заставки ниже.",
   "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "Нужен телевизор с root (Homebrew Channel): другие телевизоры не дают приложению выключить экран, поэтому вместо этого экран затемняется.",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Этот телевизор не даёт TiviBro выключить экран (для этого нужен телевизор с root), поэтому экран затемняется вместо этого."
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Этот телевизор не даёт TiviBro выключить экран (для этого нужен телевизор с root), поэтому экран затемняется вместо этого.",
+  "Couldn't change DTS and TrueHD: {x}": "Не удалось изменить DTS и TrueHD: {x}",
+  "Couldn't get it: {x}": "Не удалось скачать: {x}",
+  "DTS and TrueHD decoders": "Декодеры DTS и TrueHD",
+  "DTS and TrueHD on this TV": "DTS и TrueHD на этом телевизоре",
+  "Decode DTS and TrueHD on the TV": "Декодировать DTS и TrueHD на телевизоре",
+  "Downloading it: {n}%": "Скачивается: {n}%",
+  "It didn't turn on: {x}": "Не включилось: {x}",
+  "Not for this TV: {x}": "Не для этого телевизора: {x}",
+  "Off: DTS and TrueHD are converted to Dolby Digital": "Выключено: DTS и TrueHD преобразуются в Dolby Digital",
+  "On, turned on by the DTS Enabler app (turn it off there)": "Включено приложением DTS Enabler (выключайте там)",
+  "On: DTS and TrueHD play as they are": "Включено: DTS и TrueHD играют как есть",
+  "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "Возвращает декодеры, которые LG убрала, чтобы DTS (и DTS-HD MA) и Dolby TrueHD играли в полном качестве, включая 7.1, а не преобразовывались в Dolby Digital.  Только на прошивках телевизоров, где это проверено.  Это работа проекта DTS Restore Plus (josippapez на GitHub), которую TiviBro скачивает (около 31 МБ) и включает за вас.  При включении или выключении видеоплеер телевизора на мгновение перезапускается.  Выключено: всё снова так, как сделала LG.",
+  "Turning off DTS and TrueHD…": "Выключаем DTS и TrueHD…",
+  "Turning on DTS and TrueHD…": "Включаем DTS и TrueHD…",
+  "Working on it (the TV's video player restarts for a moment)": "Идёт работа (видеоплеер телевизора на мгновение перезапускается)",
+  "DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.": "DTS и TrueHD на телевизоре с root дал проект DTS Restore Plus (github.com/josippapez/dts_restore_plus), огромное спасибо josippapez и всем, кто его тестировал.  Скачивается, только когда вы его включаете, без изменений, с лицензиями и предложением исходного кода."
 });

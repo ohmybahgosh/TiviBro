@@ -259,12 +259,16 @@ var Caps = (function () {
   /* Sound this TV can't play at all, through either player: the reason ('DTS', 'Dolby TrueHD',
      'FLAC surround'), or '' when it plays.  The audio converter (convert.js) turns these into AC-3.
      codec: a Caps name or ffmpeg's (dca, mlp, truehd, pcm_s24le...); channels: 0 when unknown. */
+  /* Decoders a rooted TV got back (DTS Restore Plus through Settings > Audio and subtitles > DTS and TrueHD on this
+     TV, or its own app): { dts, truehd }, set from the helper's /companion/soundpack (Convert.tvDecoders). */
+  var extra = { dts: false, truehd: false };
+  function setExtra(o) { extra = { dts: !!(o && o.dts), truehd: !!(o && o.truehd) }; }
   function unplayable(codec, channels, c, rate) {
     c = c || probe();
     var a = audioCodec(codec);
     if (a === 'dca') a = 'dts';
-    if (a === 'dts' && !c.dts) return 'DTS';
-    if ((a === 'truehd' || a === 'mlp') && !c.tv.truehd) return 'Dolby TrueHD';
+    if (a === 'dts' && !c.dts && !extra.dts) return 'DTS';
+    if ((a === 'truehd' || a === 'mlp') && !c.tv.truehd && !extra.truehd) return 'Dolby TrueHD';
     if (a === 'flac' && channels > 2) return 'FLAC surround';
     // Apple Lossless: no webOS TV has a decoder for it (the TV's own codec list has none); the converter's from tb7.
     if (a === 'alac') return 'Apple Lossless (ALAC)';
@@ -291,7 +295,7 @@ var Caps = (function () {
     _inches: inches, probe: probe, apply: apply, loadSystemInfo: loadSystemInfo, webosVersion: webosVersion, modelYear: modelYear, smallTv: smallTv,
     get small() { return smallTv(sysInfo.model); },
     videoCodec: videoCodec, audioCodec: audioCodec, fromHlsLevel: fromHlsLevel, bestHlsLevel: bestHlsLevel, fromMpegts: fromMpegts, fromXtream: fromXtream,
-    label: label, route: route, report: report, unplayable: unplayable,
+    label: label, route: route, report: report, unplayable: unplayable, setExtra: setExtra, get extra() { return extra; },
     // Tests: pretend to be a given TV model (OLED65C2PUA is a 2022 C2, no DTS).
     _model: function (m) { sysInfo.model = m || ''; probed = null; } };
 })();

@@ -2830,5 +2830,21 @@ I18n.add('hi', {
   "Just dim the screen": "बस स्क्रीन धीमी करें",
   "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "बस स्क्रीन धीमी करें: न घड़ी, न तस्वीरें, TiviBro एक गहरे परदे के पीछे हल्का सा दिखता रहता है।  रुके हुए वीडियो पर नीचे वाले लुक ही दिखते हैं।",
   "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "रूटेड TV चाहिए (Homebrew Channel): दूसरे TV किसी ऐप को अपनी स्क्रीन बंद नहीं करने देते, इसलिए स्क्रीन की जगह धीमी हो जाती है।",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "यह TV TiviBro को अपनी स्क्रीन बंद नहीं करने देता (उसके लिए रूटेड TV चाहिए), इसलिए यह स्क्रीन को धीमा कर देता है।"
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "यह TV TiviBro को अपनी स्क्रीन बंद नहीं करने देता (उसके लिए रूटेड TV चाहिए), इसलिए यह स्क्रीन को धीमा कर देता है।",
+  "Couldn't change DTS and TrueHD: {x}": "DTS और TrueHD नहीं बदल सके: {x}",
+  "Couldn't get it: {x}": "इसे डाउनलोड नहीं कर सके: {x}",
+  "DTS and TrueHD decoders": "DTS और TrueHD डिकोडर",
+  "DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.": "रूटेड TV पर DTS और TrueHD, DTS Restore Plus प्रोजेक्ट (github.com/josippapez/dts_restore_plus) से आते हैं, josippapez और इसे टेस्ट करने वाले सभी लोगों का बहुत धन्यवाद।  यह तभी डाउनलोड होता है जब आप इसे चालू करते हैं, बिना बदलाव के, इसके लाइसेंस और सोर्स कोड के ऑफ़र के साथ।",
+  "DTS and TrueHD on this TV": "इस TV पर DTS और TrueHD",
+  "Decode DTS and TrueHD on the TV": "TV पर DTS और TrueHD डिकोड करें",
+  "Downloading it: {n}%": "डाउनलोड हो रहा है: {n}%",
+  "It didn't turn on: {x}": "यह चालू नहीं हुआ: {x}",
+  "Not for this TV: {x}": "इस TV के लिए नहीं: {x}",
+  "Off: DTS and TrueHD are converted to Dolby Digital": "बंद: DTS और TrueHD को Dolby Digital में बदला जाता है",
+  "On, turned on by the DTS Enabler app (turn it off there)": "चालू, DTS Enabler ऐप ने चालू किया (उसे वहीं बंद करें)",
+  "On: DTS and TrueHD play as they are": "चालू: DTS और TrueHD जैसे हैं वैसे चलते हैं",
+  "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "LG के छोड़े हुए डिकोडर वापस लाता है, ताकि DTS (DTS-HD MA भी) और Dolby TrueHD, Dolby Digital में बदले जाने के बजाय पूरी क्वालिटी में चलें, 7.1 के साथ।  सिर्फ़ उन TV फ़र्मवेयर पर जिन पर इसे जाँचा गया है।  यह DTS Restore Plus प्रोजेक्ट (GitHub पर josippapez) का काम है, जिसे TiviBro आपके लिए डाउनलोड (लगभग 31 MB) करके चालू करता है।  इसे चालू या बंद करने पर TV का वीडियो प्लेयर एक पल के लिए फिर से शुरू होता है।  बंद: सब कुछ फिर से वैसा जैसा LG ने बनाया।",
+  "Turning off DTS and TrueHD…": "DTS और TrueHD बंद हो रहे हैं…",
+  "Turning on DTS and TrueHD…": "DTS और TrueHD चालू हो रहे हैं…",
+  "Working on it (the TV's video player restarts for a moment)": "काम चल रहा है (TV का वीडियो प्लेयर एक पल के लिए फिर से शुरू होता है)"
 });

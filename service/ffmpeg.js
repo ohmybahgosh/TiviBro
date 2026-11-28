@@ -119,7 +119,9 @@ function status(cb) {
 function copy(o) { var r = {}; for (var k in o) r[k] = o[k]; return r; }
 
 /* ---------- download ---------- */
-function fetchTo(url, file, left, onProgress, cb, withCa) {
+// [max]: the largest download taken (MAX_BYTES unless given; soundpack.js's package is bigger).
+function fetchTo(url, file, left, onProgress, cb, withCa, max) {
+  var lim = max || MAX_BYTES;
   var u = URL_.parse(url), lib = u.protocol === 'https:' ? https : u.protocol === 'http:' ? http : null;
   if (!lib) return cb(new Error('not a web address'));
   var opts = { hostname: u.hostname, port: u.port || (lib === https ? 443 : 80), path: u.path, method: 'GET', agent: false,
@@ -131,14 +133,14 @@ function fetchTo(url, file, left, onProgress, cb, withCa) {
     if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
       res.resume();
       if (left <= 0) return finish(new Error('too many redirects'));
-      return fetchTo(URL_.resolve(url, res.headers.location), file, left - 1, onProgress, function (e) { finish(e); }, false);
+      return fetchTo(URL_.resolve(url, res.headers.location), file, left - 1, onProgress, function (e) { finish(e); }, false, max);
     }
     if (res.statusCode !== 200) { res.resume(); return finish(new Error('the download server answered ' + res.statusCode)); }
     var total = +res.headers['content-length'] || 0, got = 0, out = fs.createWriteStream(file);
-    if (total > MAX_BYTES) { res.resume(); return finish(new Error('the download is far too big')); }
+    if (total > lim) { res.resume(); return finish(new Error('the download is far too big')); }
     res.on('data', function (d) {
       got += d.length;
-      if (got > MAX_BYTES) { req.abort(); out.destroy(); return finish(new Error('the download is far too big')); }
+      if (got > lim) { req.abort(); out.destroy(); return finish(new Error('the download is far too big')); }
       onProgress(got, total);
     });
     res.on('error', function (e) { out.destroy(); finish(e); });
@@ -151,7 +153,7 @@ function fetchTo(url, file, left, onProgress, cb, withCa) {
     // Old TVs' Node doesn't trust today's certificates: try once more with the bundled roots.
     if (!done && !withCa && u.protocol === 'https:' && /CERT|UNABLE_TO_GET_ISSUER|UNABLE_TO_VERIFY|SELF_SIGNED|DEPTH_ZERO/i.test(e.code || '')) {
       done = true;
-      return fetchTo(url, file, left, onProgress, cb, true);
+      return fetchTo(url, file, left, onProgress, cb, true, max);
     }
     finish(e);
   });
@@ -320,6 +322,8 @@ function handle(req, res, ALLOW) {
 }
 
 module.exports = {
-  setLog: function (f) { logFn = f; }, TAG: TAG, BASE: BASE, SHA256: SHA256, arch: arch, binary: binary, fastBinary: fastBinary, status: status, get: get, remove: remove, handle: handle, prepare: prepare, bundled: bundled,
+  setLog: function (f) { logFn = f; }, TAG: TAG,
+  // For other downloads of the helper's (soundpack.js): redirects followed, old TVs' certificates handled.
+  download: function (url, file, max, onProgress, cb) { fetchTo(url, file, 5, onProgress, cb, false, max); }, sha256: sha256, BASE: BASE, SHA256: SHA256, arch: arch, binary: binary, fastBinary: fastBinary, status: status, get: get, remove: remove, handle: handle, prepare: prepare, bundled: bundled,
   _config: function (o) { if (o.base) cfg.base = o.base; if (o.sums) cfg.sums = o.sums; if (o.bundle !== undefined) cfg.bundle = o.bundle; if (o.arch !== undefined) cfg.arch = o.arch; if (o.reset) { cfg = { base: BASE, sums: SHA256, bundle: BUNDLE }; fast = { path: '', no: false, cbs: [] }; st = { state: 'none', percent: 0, error: '' }; verCache = {}; } }
 };

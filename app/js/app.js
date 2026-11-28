@@ -958,6 +958,9 @@ var App = (function () {
       Phone.launched(launchParams());
       Update.whatsNew();             // the first start of a newer version: its notes, once
       SubWarn.start();               // a provider's subscription ending soon, or ended: said on the TV
+      // A rooted TV with DTS and TrueHD decoders back (DTS Restore Plus): those tracks then play without converting.
+      // (Elsewhere the helper's Homebrew Channel call fails at once and nothing changes.)
+      Convert.tvDecoders(null).catch(function () {});
       if (typeof SetSnap !== 'undefined') SetSnap.start();   // the phone's Settings while TiviBro is away (setsnap.js)
       Update.autoCheck();
       Update.countMe();

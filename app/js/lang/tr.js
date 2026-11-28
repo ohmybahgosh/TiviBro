@@ -2844,5 +2844,21 @@ I18n.add('tr', {
   "Just dim the screen": "Yalnızca ekranı karart",
   "Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.": "Yalnızca ekranı karart: saat ya da resim yok, TiviBro koyu bir perdenin ardında hafifçe görünür kalır.  Duraklatılmış bir videonun üzerinde aşağıdaki görünümler yine gösterilir.",
   "Needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so the screen dims instead.": "Rootlu bir TV gerekir (Homebrew Channel): diğer TV'ler bir uygulamanın ekranı kapatmasına izin vermez, bu yüzden ekran bunun yerine kararır.",
-  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Bu TV, TiviBro'nun ekranı kapatmasına izin vermiyor (bunun için rootlu bir TV gerekir), bu yüzden ekranı bunun yerine karartıyor."
+  "This TV doesn't let TiviBro turn its screen off (that needs a rooted TV), so it dims the screen instead.": "Bu TV, TiviBro'nun ekranı kapatmasına izin vermiyor (bunun için rootlu bir TV gerekir), bu yüzden ekranı bunun yerine karartıyor.",
+  "Couldn't change DTS and TrueHD: {x}": "DTS ve TrueHD değiştirilemedi: {x}",
+  "Couldn't get it: {x}": "İndirilemedi: {x}",
+  "DTS and TrueHD decoders": "DTS ve TrueHD kod çözücüleri",
+  "DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.": "Rootlu bir TV'deki DTS ve TrueHD, DTS Restore Plus projesinden gelir (github.com/josippapez/dts_restore_plus); josippapez'e ve onu test eden herkese çok teşekkürler.  Yalnızca siz açtığınızda, değiştirilmeden, lisansları ve kaynak kodu teklifiyle indirilir.",
+  "DTS and TrueHD on this TV": "Bu TV'de DTS ve TrueHD",
+  "Decode DTS and TrueHD on the TV": "DTS ve TrueHD'yi TV'de çöz",
+  "Downloading it: {n}%": "İndiriliyor: %{n}",
+  "It didn't turn on: {x}": "Açılmadı: {x}",
+  "Not for this TV: {x}": "Bu TV için değil: {x}",
+  "Off: DTS and TrueHD are converted to Dolby Digital": "Kapalı: DTS ve TrueHD, Dolby Digital'e dönüştürülür",
+  "On, turned on by the DTS Enabler app (turn it off there)": "Açık, DTS Enabler uygulaması açtı (oradan kapatın)",
+  "On: DTS and TrueHD play as they are": "Açık: DTS ve TrueHD olduğu gibi çalınır",
+  "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "LG'nin dışarıda bıraktığı kod çözücüleri geri getirir; böylece DTS (DTS-HD MA da) ve Dolby TrueHD, Dolby Digital'e dönüştürülmek yerine 7.1 dahil tam kalitede çalınır.  Yalnızca denendiği TV yazılımlarında.  DTS Restore Plus projesinin (GitHub'da josippapez) emeğidir; TiviBro onu sizin için indirir (yaklaşık 31 MB) ve açar.  Açmak ya da kapatmak TV'nin video oynatıcısını bir anlığına yeniden başlatır.  Kapalı: her şey yine LG'nin yaptığı gibi.",
+  "Turning off DTS and TrueHD…": "DTS ve TrueHD kapatılıyor…",
+  "Turning on DTS and TrueHD…": "DTS ve TrueHD açılıyor…",
+  "Working on it (the TV's video player restarts for a moment)": "Yapılıyor (TV'nin video oynatıcısı bir anlığına yeniden başlar)"
 });

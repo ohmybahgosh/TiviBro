@@ -266,6 +266,14 @@ var Convert = (function () {
   }
   function noSound(what) { return what + ' sound, which this TV can\'t play.  Settings > Audio and subtitles can get the audio converter, or pick another audio track.'; }
 
-  return { first: first, _forSync: forSync, _forBoost: forBoost, fmtFor: fmtFor, on: on, status: status, get: get, remove: remove, describe: describe, decide: decide, link: link, plan: plan, planLive: planLive, planBoost: planBoost, offer: offer, noSound: noSound,
+  /* DTS and TrueHD on a rooted TV (helper: soundpack.js): asks where it stands and tells Caps, so those tracks play
+     as they are while it's on.  A promise of the helper's answer ({ state: 'on' | 'off' | 'busy' | ..., ... }). */
+  function tvDecoders(body) {
+    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) return Promise.reject(new Error('The network helper is not running'));
+    return Net.ctlFetch('http://127.0.0.1:' + Net.port + '/companion/soundpack', body ? { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); })
+      .then(function (j) { var on = j.state === 'on'; Caps.setExtra({ dts: on, truehd: on }); if (on) Log.info('convert', 'This TV decodes DTS and TrueHD itself' + (j.by === 'other' ? ' (DTS Restore Plus, its own app)' : ' (DTS Restore Plus, through TiviBro)') + ': nothing to convert'); return j; });
+  }
+  return { first: first, tvDecoders: tvDecoders, _forSync: forSync, _forBoost: forBoost, fmtFor: fmtFor, on: on, status: status, get: get, remove: remove, describe: describe, decide: decide, link: link, plan: plan, planLive: planLive, planBoost: planBoost, offer: offer, noSound: noSound,
     probe: probe, ensureKey: ensureKey, NAMES: NAMES, _dv81: dv81, get key() { return key; }, _reset: function () { key = ''; st = null; probes = {}; } };
 })();

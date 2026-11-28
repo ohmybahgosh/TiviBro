@@ -644,6 +644,11 @@ function create(opts) {
       if (!opts.guideKey) return reply(501, { error: 'not on this TV' });
       return opts.guideKey('status', function (e, st) { reply(e ? 409 : 200, e ? { error: e.message } : { on: st === 'on' }); });
     }
+    // DTS and TrueHD on a rooted TV (soundpack.js): where it stands; POST { on } below turns it on or off.
+    if (u === '/companion/soundpack' && req.method === 'GET') {
+      if (!opts.soundpack) return reply(501, { error: 'not on this TV' });
+      return opts.soundpack.status(function (st) { reply(200, st); });
+    }
     // The TV's power state for TiviBro's screensaver, while it has turned the screen off ("Active" again: a button woke it).
     if (u === '/companion/screen' && req.method === 'GET') return reply(200, { power: opts.power ? opts.power() || '' : '' });
     // Changes made on the phone while TiviBro was away: handed over once, for TiviBro to make now (setsnap.js).
@@ -704,6 +709,10 @@ function create(opts) {
       if (u === '/companion/guidekey' && req.method === 'POST') {
         if (!opts.guideKey) return reply(501, { error: 'not on this TV' });
         return opts.guideKey(j.on ? 'install' : 'remove', function (e, st) { reply(e ? 409 : 200, e ? { error: e.message } : { on: st === 'on' }); });
+      }
+      if (u === '/companion/soundpack' && req.method === 'POST') {
+        if (!opts.soundpack) return reply(501, { error: 'not on this TV' });
+        return opts.soundpack.turn(!!j.on, function (e, st) { reply(e ? 409 : 200, e ? { error: e.message } : st); });
       }
       // TiviBro's screensaver turning the screen off, or on again (service.js screen).
       if (u === '/companion/screen' && req.method === 'POST') {

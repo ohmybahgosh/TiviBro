@@ -103,7 +103,19 @@ function lcall(uri, params, cb) {
   try { service.call(uri, params, function (m) { cb((m && m.payload) || {}); }); } catch (e) { cb({ returnValue: false, errorText: e.message }); }
 }
 require('./record').setCall(lcall);      // the Homebrew Channel's root exec starts the recording agent on a rooted TV (record.js)
+/* DTS and TrueHD on a rooted TV (soundpack.js): DTS Restore Plus's package run as root through the Homebrew Channel.
+   cb(err, stdout); no Homebrew Channel (a TV that isn't rooted): an error. */
+var soundpack = require('./soundpack').create({
+  log: function (o) { proxy.log(o); },
+  exec: function (command, cb) {
+    lcall('luna://org.webosbrew.hbchannel.service/exec', { command: command }, function (r) {
+      if (!r || r.returnValue === false) return cb(new Error((r && r.errorText) || 'needs a rooted TV'));
+      cb(null, String(r.stdoutString || r.stdout || ''));
+    });
+  }
+});
 var companion = require('./companion').create({
+  soundpack: soundpack,
   dir: __dirname, alt: function () { return require('./kv').sub('companion'); }, log: function (o) { proxy.log(o); }, version: require('./package.json').version,
   launch: function (params, cb) {
     lcall('luna://com.webos.applicationManager/launch', { id: APP, params: params }, function (r) {

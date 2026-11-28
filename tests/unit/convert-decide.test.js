@@ -26,6 +26,11 @@ ok('TrueHD never plays, any year', Caps.unplayable('truehd', 8, c2023) === 'Dolb
 ok('MLP counts as TrueHD', Caps.unplayable('mlp', 6, c2023) === 'Dolby TrueHD');
 ok('FLAC surround can\'t play, stereo FLAC can', Caps.unplayable('flac', 8, c2023) === 'FLAC surround' && Caps.unplayable('flac', 2, c2023) === '');
 ok('Apple Lossless can\'t play on any webOS TV: converted', Caps.unplayable('alac', 2, c2023) === 'Apple Lossless (ALAC)');
+// A rooted TV with DTS Restore Plus on (Settings > Audio and subtitles > Decode DTS and TrueHD on the TV): nothing converted.
+Caps.setExtra({ dts: true, truehd: true });
+ok('DTS and TrueHD decoders back on a rooted TV: played as they are', Caps.unplayable('dts', 6, c2023) === '' && Caps.unplayable('truehd', 8, c2023) === '' && Caps.unplayable('flac', 6, c2023) === 'FLAC surround');
+Caps.setExtra(null);
+ok('...and converted again once it is off', Caps.unplayable('truehd', 8, c2023) === 'Dolby TrueHD');
 ok('AC-3, E-AC-3 and AAC always play', ['ac3', 'eac3', 'aac', 'mp3'].every((a) => Caps.unplayable(a, 6, c2022) === ''));
 ok('the TV\'s route warning agrees', /DTS sound/.test(Caps.route({ audio: ['dts'], channels: 6 }, 'auto', c2022).warn) && Caps.route({ audio: ['dts'] }, 'auto', c2022).unplayable === 'dts' && !Caps.route({ audio: ['dts'] }, 'auto', c2023).warn);
 ok('What this TV can play lists converted sound', Caps.report().some((r) => r[0] === 'Converted sound'));

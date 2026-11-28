@@ -30,6 +30,15 @@ records the exact sources, checksums and build.  Rebuild it with that script, or
 `service/ffmpeg-bundle/tivibro-ffmpeg-*.gz` with your own build of the same command-line tool: TiviBro only runs it
 as a separate program.
 
+**DTS Restore Plus (DTS and TrueHD on a rooted TV).**  Settings > Audio and subtitles > Decode DTS and TrueHD on
+the TV downloads the [DTS Restore Plus](https://github.com/josippapez/dts_restore_plus) project's restore package
+(by josippapez, LGPL-2.1-or-later; its kernel module GPL-2.0-only) and runs its own install and uninstall scripts.
+TiviBro carries it unchanged: `.github/workflows/soundpack.yml` copies their release asset, byte for byte and
+checked by SHA-256, to a `soundpack-<their tag>` release here, and the helper (`service/soundpack.js`,
+`service/soundpack.sh`) downloads it only when that setting is turned on.  The package holds its licenses and its
+written offer for the corresponding source (`restore/licenses/`); the source is at
+<https://github.com/josippapez/dts_restore_plus>.  It is not part of TiviBro's MIT license.
+
 ## In the phone app (Android)
 
 | Component | License |
