@@ -158,8 +158,12 @@ var Sports = (function () {
     if (busy[bk]) return busy[bk];
     // Cricket's header has no days: it all comes with today, and the other days are empty.
     if (lg.header && !today) { store[lg.id][key] = { at: now, games: [] }; return Promise.resolve(store[lg.id][key]); }
+    /* College: every top-division game, not only ESPN's pick.  Without groups, today's college football board held
+       only ranked and featured games (an unranked Big Ten game was missing from My teams), and college basketball's
+       one game.  groups 80 is FBS football, 50 is Division I basketball. */
+    var college = lg.id === 'ncaaf' ? '&groups=80&limit=200' : lg.id === 'ncaab' ? '&groups=50&limit=200' : '';
     var url = lg.header ? 'https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=' + lg.header + '&lang=en&region=us'
-      : BASE + lg.path + '/scoreboard' + (today ? '' : '?dates=' + key) + (lg.id === 'ncaab' || lg.id === 'ncaaf' ? (today ? '?' : '&') + 'limit=100' : '');
+      : BASE + lg.path + '/scoreboard' + ((today ? '' : '?dates=' + key) + college).replace(/^&/, '?');
     busy[bk] = fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); }).then(function (j) {
       var list = lg.header ? cricket(lg, j) : lg.race ? [].concat.apply([], (j.events || []).map(function (e) { return race(lg, e); }))
         : (j.events || []).map(function (e) { return game(lg, e); }).filter(function (g) { return g.s && g.teams.length === 2; });

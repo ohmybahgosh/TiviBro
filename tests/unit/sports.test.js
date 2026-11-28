@@ -102,5 +102,17 @@ Store.settings.sportsFinalOff = ['nhl:det'];
 ok('but not for a team turned off in Final scores', !SportsLive._finalSaid(det) && SportsLive._inCorner(det));
 Store.settings.sportsFinalOff = [];
 ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post', period: 4, clock: '0:00', teams: two(102, 105) }));
-console.log(fail ? fail + ' failures' : 'all sports tests passed');
-process.exit(fail ? 1 : 0);
+// College boards ask for every top-division game: without groups, ESPN's college football board held only ranked
+// and featured games, so an unranked team's game never reached My teams.
+(async () => {
+  const urls = [], f0 = global.fetch;
+  global.fetch = (u) => { urls.push(u); return Promise.resolve({ ok: true, json: () => Promise.resolve({ events: [] }) }); };
+  await Sports.refreshToday(['ncaaf', 'ncaab', 'nhl'], true);
+  global.fetch = f0;
+  const u = (k) => urls.find(x => x.indexOf(k) >= 0) || '';
+  ok('college football asks for every FBS game', /scoreboard\?groups=80&limit=200$/.test(u('college-football')), urls);
+  ok('college basketball asks for every Division I game', /scoreboard\?groups=50&limit=200$/.test(u('mens-college-basketball')), urls);
+  ok('other leagues unchanged', /nhl\/scoreboard$/.test(u('/nhl/')), urls);
+  console.log(fail ? fail + ' failures' : 'all sports tests passed');
+  process.exit(fail ? 1 : 0);
+})();

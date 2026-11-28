@@ -941,6 +941,16 @@ ok('other files play directly, without subtitle extraction', mp4.calls.length ==
   ok('home Plex server: the usual prebuffer', !/prebuffer 8s/.test(startLog(t)), startLog(t));
 }
 
+// ---- live pause's buffer plays on the HLS player even with the Player set to the TV's own (issue #180) ----
+{
+  t = setup({ settings: { engine: 'native' } });
+  t.P.play({ n: 'Paused', url: 'http://127.0.0.1:47811/record/ts/tabc/live.m3u8' }, { tshift: true });
+  ok('live pause with the TV\'s player chosen: the buffer still plays on the HLS player', t.last() && t.last().kind === 'hls', t.made.map(x => x.kind).join(',') + ' ' + (t.logs || []).filter(l => /^Start /.test(l)).pop());
+  t = setup({ settings: { engine: 'native' } });
+  t.P.play({ n: 'Plain', url: 'http://p/live/u/p/7.m3u8' });
+  ok('...an ordinary channel keeps the TV\'s player', !t.made.length || t.last().kind !== 'hls', t.made.map(x => x.kind).join(','));
+}
+
 p152.then(() => {
   if (fail) { console.log(fail + ' player test(s) failed'); process.exit(1); }
   console.log('all player tests passed');

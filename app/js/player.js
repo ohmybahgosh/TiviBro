@@ -139,6 +139,8 @@ var Player = (function () {
   function hostOf(url) { var m = /^https?:\/\/([^/]+)/i.exec(url); return m ? m[1] : ''; }
   function mse() { return !!(window.MediaSource && MediaSource.isTypeSupported && MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E,mp4a.40.2"')); }
 
+  /* Which player a stream starts on: 'native' (the TV's), 'hls', 'dash' or 'ts' (TiviBro's own, on MSE), from
+     the Player setting, the address and what's playing (a file, a recording, live pause's buffer, audio sync). */
   function pickEngine(url) {
     var s = Store.settings.engine;
     var isHls = /\.m3u8(\?|$)/i.test(url);
@@ -149,6 +151,10 @@ var Player = (function () {
        buffering; the TV's player plays it, and seeks in it.  One still recording keeps the MPEG-TS player (it grows). */
     if (cur && !cur.live && !cur.timeshift && !isHls && cur.meta && cur.meta.item && cur.meta.item.recording && !cur.meta.item.growing && s !== 'mse') return 'native';
     if (isDash(url)) return mse() && s !== 'native' ? 'dash' : 'native';
+    /* Live pause's buffer (an HLS playlist from the helper) always plays on TiviBro's HLS player, whatever the
+       Player setting: ◀ moves inside it there, and the TV's own player gave no window to move in, so ◀ only ever
+       said nothing was kept (issue #180, with the Player set to the TV's own). */
+    if (cur && cur.tshift && isHls && mse() && window.Hls && Hls.isSupported()) return 'hls';
     // Audio sync on this channel (avsync.js) needs TiviBro's own player: the TV's has no way to move the sound.
     if ((s === 'native' && !syncing()) || !mse() || fallbackHosts[hostOf(url)] === 'native') return 'native';
     if (isHls) return window.Hls && Hls.isSupported() ? 'hls' : 'native';
