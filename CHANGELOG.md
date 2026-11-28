@@ -1,19 +1,19 @@
 # Changelog
 
-## Unreleased
-
-- **College games all show up in My teams and Sports.**  Only ranked and featured college football games were read for today, so an unranked team's game was missing; now every FBS football and Division I basketball game is.
-- **Live pause rewinds with the Player set to the TV's own.**  The pause buffer played on the TV's player, which can't move inside it, so ◀ only said nothing was kept yet (issue #180).  The buffer now always plays on TiviBro's HLS player.
-- **DTS and TrueHD at full quality on rooted TVs.**  Settings > Audio and subtitles > Decode DTS and TrueHD on the TV puts back the decoders LG left out, on firmware it has been checked on, so DTS, DTS-HD MA and TrueHD play as they are instead of being converted.  It is the DTS Restore Plus project's work (josippapez), which TiviBro downloads and turns on, so there is no second app: big thanks to them.
-- **My media finds older video files.**  MPEG and DVD files (.mpg, .vob), Windows Media (.wmv), Flash (.flv), 3GP, AVCHD (.mts), Ogg video and DivX files show up in My media now, as they play on LG's own player.
-- **Converter update (tb7).**  Apple Lossless sound converts to Dolby Digital, and the converter reads MPEG and DVD files, Windows Media, Ogg and WAV.  Seek previews and Multiview work for VC-1, VP8, VP9, MPEG-1 and DivX 3 video too.
-- **The screensaver can just dim the screen.**  Settings > Appearance > Screensaver > What it shows > Just dim the screen: no clock or pictures, only a dark veil, as before the screensaver came in (discussion #184).  On a TV that won't turn its screen off, Turn the screen off instead now dims it rather than show the clock.
-
-## 0.6.0 (alpha 236, 2026-11-28)
+## 0.6.0 (alpha 237, 2026-11-28)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 236
+### New in alpha 237
+
+- **DTS and TrueHD at full quality on rooted TVs.**  Settings > Audio and subtitles > Decode DTS and TrueHD on the TV puts back the decoders LG left out, on firmware it has been checked on, so DTS, DTS-HD MA and TrueHD play as they are instead of being converted.  It is the DTS Restore Plus project's work (josippapez), which TiviBro downloads and turns on, so there is no second app: big thanks to them.
+- **Converter update (tb7).**  Apple Lossless sound converts to Dolby Digital, and the converter reads MPEG and DVD files, Windows Media, Ogg and WAV.  Seek previews and Multiview work for VC-1, VP8, VP9, MPEG-1 and DivX 3 video too.
+- **My media finds older video files.**  MPEG and DVD files (.mpg, .vob), Windows Media (.wmv), Flash (.flv), 3GP, AVCHD (.mts), Ogg video and DivX files show up in My media now, as they play on LG's own player.
+- **The screensaver can just dim the screen.**  Settings > Appearance > Screensaver > What it shows > Just dim the screen: no clock or pictures, only a dark veil, as before the screensaver came in (discussion #184).  On a TV that won't turn its screen off, Turn the screen off instead now dims it rather than show the clock.
+- **College games all show up in My teams and Sports.**  Only ranked and featured college football games were read for today, so an unranked team's game was missing; now every FBS football and Division I basketball game is.
+- **Live pause rewinds with the Player set to the TV's own.**  The pause buffer played on the TV's player, which can't move inside it, so ◀ only said nothing was kept yet (issue #180).  The buffer now always plays on TiviBro's HLS player.
+
+### In alpha 236
 
 - **The remote's Guide button can open TiviBro.**  On a rooted TV, Settings > Remote and buttons > The TV's Guide button opens TiviBro: the Guide button then opens TiviBro's guide from anywhere, also after the TV restarts.
 - **More protected DASH channels play.**  Some channels (Jio's, issue #202) want back what their server handed out with the manifest: a cookie, or a CDN token in the link.  TiviBro's helper now keeps both and sends them with the channel's video pieces, as other players do.
