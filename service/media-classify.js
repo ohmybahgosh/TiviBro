@@ -1,7 +1,7 @@
 /* Local media evidence classifier.  No network or storage: observations and saved rules go in,
    typed candidates and review reasons come out.  ES5 for Node 0.12.  Unknown is never season 1. */
 'use strict';
-var VIDEO = /\.(mkv|mp4|m4v|avi|mov|m2ts|ts|webm)$/i;
+var VIDEO = require('./videoext').VIDEO;   // every video file kind, in one place
 var SEASON = /^(?:season|staffel|saison|temporada|stagione|seizoen|s)[ ._-]*(\d{1,3})$/i;
 var GENERIC = /^(library|videos?|all videos|folders?|storage|shows?|tv|tv shows|series|movies?)$/i;
 function text(v) { return v == null ? '' : String(v); }

@@ -94,5 +94,11 @@ const p81 = C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'mkv', p81: true }).jo
 ok('profile 7 as 8.1: the dovi_rpu filter with p81, the video still copied', /-c:v copy -bsf:v dovi_rpu=p81=1/.test(p81), p81);
 ok('...and not otherwise', !/dovi_rpu/.test(C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'mkv' }).join(' ')));
 
+// MPEG-PS (.vob, .mpg), AVI and Windows Media: times made up where packets have none (Matroska refuses them).
+const vob = C.parseProbe("Input #0, mpeg, from 'http://x/a.vob':\n  Duration: 00:01:00.00, start: 0.5, bitrate: 800 kb/s\n  Stream #0:0[0x1e0]: Video: mpeg2video (Main), yuv420p, 720x576\n  Stream #0:1[0x80]: Audio: ac3, 48000 Hz, 5.1(side), fltp, 448 kb/s\n");
+ok('an MPEG-PS file is read as such', vob.format === 'mpeg' && vob.video === 'mpeg2video', vob);
+ok('...and gets +genpts, an MKV does not', C._needsPts(vob) && C._needsPts({ format: 'avi' }) && C._needsPts({ format: 'asf' }) && !C._needsPts({ format: 'matroska,webm' }) && !C._needsPts(null));
+ok('the flag goes before the input', /-fflags \+genpts -i /.test(C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'mkv', genpts: true }).join(' ')));
+
 console.log(fail ? fail + ' failed' : 'all passed');
 process.exit(fail ? 1 : 0);

@@ -266,6 +266,8 @@ var Caps = (function () {
     if (a === 'dts' && !c.dts) return 'DTS';
     if ((a === 'truehd' || a === 'mlp') && !c.tv.truehd) return 'Dolby TrueHD';
     if (a === 'flac' && channels > 2) return 'FLAC surround';
+    // Apple Lossless: no webOS TV has a decoder for it (the TV's own codec list has none); the converter's from tb7.
+    if (a === 'alac') return 'Apple Lossless (ALAC)';
     /* AAC above 48 kHz: the TV's decoders stop at 48 kHz and the picture plays silent.  Seen on a real
        channel (a college football game sent as AAC 96 kHz mono, November 2026). */
     if (a === 'aac' && rate > 48000) return 'AAC at ' + Math.round(rate / 1000) + ' kHz';
@@ -280,7 +282,7 @@ var Caps = (function () {
     VIDEO.concat(AUDIO).forEach(function (x) { rows.push([x[1], 'built-in ' + yn(c.mse[x[0]]) + '   TV player ' + yn(c.tv[x[0]])]); });
     CONTAINERS.forEach(function (x) { rows.push([x[1] + ' files', 'TV player ' + yn(c.containers[x[0]])]); });
     // What the audio converter (Settings > Audio and subtitles) turns into Dolby Digital on this TV.
-    var conv = [unplayable('dts', 6, c), unplayable('truehd', 8, c), unplayable('flac', 6, c)].filter(Boolean);
+    var conv = [unplayable('dts', 6, c), unplayable('truehd', 8, c), unplayable('flac', 6, c), unplayable('alac', 2, c)].filter(Boolean);
     rows.push(['Converted sound', conv.length ? conv.join(', ') + ' become Dolby Digital (AC-3) through the audio converter, when it is on' : 'nothing needs converting']);
     return rows;
   }

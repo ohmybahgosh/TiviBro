@@ -201,15 +201,26 @@ FF_COMPONENTS=(
   --enable-protocol=file,pipe,tcp,http,hls,crypto
   # hls: Multiview's pictures of a channel whose link is a playlist (.m3u8), crypto for its AES-128 segments.
   --enable-demuxer=matroska,mov,mpegts,avi,flv,hevc,hls
+  # From tb7: DVD rips and old recordings (.vob, .mpg: mpegps), Windows Media (.wmv, .wma: asf), Ogg and WAV files.
+  # mpegvideo and h264: an MPEG-PS file's video stream is identified by probing it as a raw stream.
+  --enable-demuxer=mpegps,asf,ogg,wav,mpegvideo,h264
   --enable-decoder=dca,truehd,mlp,flac,ac3,eac3,aac,mp3,mp3float,mp2,mp2float,opus,vorbis,'pcm_*'
+  # From tb7: Apple Lossless, Windows Media Audio (all four kinds) and AAC as DVB sends it (LATM), so the
+  # converter can turn them into AC-3 where the TV plays silent.
+  --enable-decoder=alac,wmav1,wmav2,wmapro,wmalossless,aac_latm
   # Seek previews (service/seekprev.js): one keyframe decoded in software, made small, out as a JPEG.
   # mjpeg: reading a recording's poster for its MP4 cover art (service/record.js canCover); from the next build on.
   --enable-decoder=h264,hevc,mpeg2video,mpeg4,mjpeg
+  # From tb7: seek previews and Multiview for VC-1 / WMV, VP8, VP9, MPEG-1 and DivX 3 video too.
+  --enable-decoder=vc1,wmv3,vp8,vp9,mpeg1video,msmpeg4v3
   --enable-encoder=ac3,eac3,aac,mjpeg
-  --enable-parser=h264,hevc,av1,mpeg4video,mpegvideo,vp9,aac,aac_latm,ac3,dca,flac,mlp,mpegaudio,opus,vorbis
+  # From tb7: pcm_s16le and the spdif muxer wrap a DTS or Dolby track as IEC 61937 inside plain 16-bit stereo PCM,
+  # the form a receiver detects as a bitstream (an opt-in passthrough to a receiver, not used yet).
+  --enable-encoder=pcm_s16le
+  --enable-parser=h264,hevc,av1,mpeg4video,mpegvideo,vp8,vp9,vc1,aac,aac_latm,ac3,dca,flac,mlp,mpegaudio,opus,vorbis
   # dovi_rpu with TiviBro's p81 (patches/dovi-rpu-p81.patch): Dolby Vision profile 7 played as profile 8.1.
   --enable-bsf=h264_mp4toannexb,hevc_mp4toannexb,aac_adtstoasc,extract_extradata,vp9_superframe,av1_frame_split,dovi_rpu
-  --enable-muxer=matroska,mpegts,mp4,adts,null,mjpeg,image2pipe,hevc
+  --enable-muxer=matroska,mpegts,mp4,adts,null,mjpeg,image2pipe,hevc,spdif,wav
   # highpass, equalizer, acompressor, alimiter: dialogue boost and night mode (service/convert.js fxChain), from tb6.
   --enable-filter=aresample,aformat,anull,pan,abuffer,abuffersink,atrim,asetpts,anullsink,buffer,buffersink,scale,format,null,highpass,equalizer,acompressor,alimiter
 )
@@ -396,20 +407,24 @@ smoke_test() {
   encs="$("$q" "$bin" -hide_banner -encoders 2>/dev/null)"
   protos="$("$q" "$bin" -hide_banner -protocols 2>/dev/null)"
   conf="$("$q" "$bin" -hide_banner -buildconf 2>/dev/null)"
-  for need in dca truehd mlp flac ac3 eac3 aac mp3float opus vorbis pcm_s24le; do
+  for need in dca truehd mlp flac ac3 eac3 aac mp3float opus vorbis pcm_s24le alac wmav2 wmapro wmalossless aac_latm; do
     grep -qE "^ A[^ ]* +$need " <<<"$decs" || { echo "  FAIL: decoder $need missing" >&2; fail=1; }
   done
   for need in ac3 eac3 aac; do
     grep -qE "^ A[^ ]* +$need " <<<"$encs" || { echo "  FAIL: encoder $need missing" >&2; fail=1; }
   done
   # Seek previews: the video decoders and the JPEG encoder.
-  for need in h264 hevc mpeg2video mpeg4; do
+  for need in h264 hevc mpeg2video mpeg4 vc1 wmv3 vp8 vp9 mpeg1video msmpeg4; do
     grep -qE "^ V[^ ]* +$need " <<<"$decs" || { echo "  FAIL: decoder $need missing" >&2; fail=1; }
   done
   grep -qE "^ V[^ ]* +mjpeg " <<<"$encs" || { echo "  FAIL: encoder mjpeg missing" >&2; fail=1; }
   # Dolby Vision profile 7 as 8.1 (convert.js): the dovi_rpu filter with TiviBro's p81 option.
   "$q" "$bin" -hide_banner -h bsf=dovi_rpu 2>/dev/null | grep -q "p81" || { echo "  FAIL: dovi_rpu p81 missing" >&2; fail=1; }
-  grep -qE "^ D[^ ]* +hls " <<<"$("$q" "$bin" -hide_banner -demuxers 2>/dev/null)" || { echo "  FAIL: demuxer hls missing" >&2; fail=1; }
+  local dmx; dmx="$("$q" "$bin" -hide_banner -demuxers 2>/dev/null)"
+  for need in hls mpeg asf ogg wav; do
+    grep -qE "^ D[^ ]* +$need " <<<"$dmx" || { echo "  FAIL: demuxer $need missing" >&2; fail=1; }
+  done
+  grep -qE "E +spdif " <<<"$("$q" "$bin" -hide_banner -muxers 2>/dev/null)" || { echo "  FAIL: muxer spdif missing" >&2; fail=1; }
   local want_protos=(http pipe tcp file hls crypto)
   [ "$ENABLE_TLS" = 1 ] && want_protos+=(https)
   for need in "${want_protos[@]}"; do
@@ -476,6 +491,20 @@ PY
     "${ff[@]}" -i "$fx/truehd51.mkv" -map 0 -c:v copy -c:a eac3 -b:a 768k "$t/truehd-eac3.mkv" || fail=1
     check_output "$t/truehd-eac3.mkv" eac3 "$(probe "$fx/dts51.mkv" v:0 codec_name)" || fail=1
   fi
+
+  log "[$arch] tb7 files: Apple Lossless in MP4, Windows Media (ASF), a DVD-style MPEG-PS -> AC-3"
+  ffmpeg -hide_banner -loglevel error -y -i "$fx/dts51.mkv" -map 0:v -map 0:a -c:v copy -c:a alac -ac 2 "$t/alac.mp4" || fail=1
+  "${ff[@]}" -i "$t/alac.mp4" -vn -c:a ac3 -b:a 224k -f matroska "$t/alac-ac3.mkv" || fail=1
+  expect "alac -> ac3" "$(probe "$t/alac-ac3.mkv" a:0 codec_name)" ac3 || fail=1
+  ffmpeg -hide_banner -loglevel error -y -i "$fx/dts51.mkv" -map 0:v -map 0:a -c:v wmv2 -c:a wmav2 -ac 2 -t 4 "$t/wm.asf" || fail=1
+  "${ff[@]}" -i "$t/wm.asf" -vn -c:a ac3 -b:a 224k -f matroska "$t/wm-ac3.mkv" || fail=1
+  expect "wmav2 in asf -> ac3" "$(probe "$t/wm-ac3.mkv" a:0 codec_name)" ac3 || fail=1
+  ffmpeg -hide_banner -loglevel error -y -i "$fx/dts51.mkv" -map 0:v -map 0:a -c:v mpeg2video -c:a ac3 -t 4 -f vob "$t/dvd.vob" || fail=1
+  "${ff[@]}" -fflags +genpts -i "$t/dvd.vob" -map 0 -c copy -f matroska "$t/vob.mkv" || fail=1
+  expect "vob video" "$(probe "$t/vob.mkv" v:0 codec_name)" mpeg2video || fail=1
+  log "[$arch] DTS core as IEC 61937 in 16-bit stereo PCM (spdif)"
+  "${ff[@]}" -i "$fx/dts51.mkv" -vn -c:a copy -f spdif "$t/dts.spdif" || fail=1
+  [ -s "$t/dts.spdif" ] && echo "  ok: spdif bursts written" || { echo "  FAIL: no spdif output" >&2; fail=1; }
 
   log "[$arch] stereo downmix (pan) -> AAC ADTS"
   "${ff[@]}" -i "$fx/dts51.mkv" -vn -af "pan=stereo|FL<FL+0.7*FC+0.7*SL|FR<FR+0.7*FC+0.7*SR" \

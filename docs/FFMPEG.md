@@ -17,14 +17,14 @@ It is cut down to what the helper needs, to stay small:
 | Area | Enabled |
 | --- | --- |
 | Input protocols | `http`, `https` (mbedTLS), `tcp`, `file`, `pipe` (so `-i pipe:0` works) |
-| Demuxers | Matroska/WebM, MP4/MOV, MPEG-TS, AVI, FLV |
-| Audio decoders | `dca` (DTS, including the core of DTS-HD), `truehd`, `mlp`, `flac`, `ac3`, `eac3`, `aac`, `mp3`, `mp2`, `opus`, `vorbis`, all `pcm_*` |
-| Audio encoders | `ac3`, `eac3`, `aac` (native) |
-| Video decoders | `h264`, `hevc`, `mpeg2video`, `mpeg4`: only for seek previews, one keyframe at a time (`service/seekprev.js`).  Playing video is never decoded here. |
+| Demuxers | Matroska/WebM, MP4/MOV, MPEG-TS, AVI, FLV, HLS; from tb7 also MPEG-PS (.vob, .mpg), ASF (.wmv, .wma), Ogg and WAV |
+| Audio decoders | `dca` (DTS, including the core of DTS-HD), `truehd`, `mlp`, `flac`, `ac3`, `eac3`, `aac`, `mp3`, `mp2`, `opus`, `vorbis`, all `pcm_*`; from tb7 also `alac`, `wmav1`, `wmav2`, `wmapro`, `wmalossless` and `aac_latm` |
+| Audio encoders | `ac3`, `eac3`, `aac` (native); `pcm_s16le` from tb7 |
+| Video decoders | `h264`, `hevc`, `mpeg2video`, `mpeg4`, and from tb7 `vc1`, `wmv3`, `vp8`, `vp9`, `mpeg1video`, `msmpeg4v3`: only for seek previews, one keyframe at a time (`service/seekprev.js`).  Playing video is never decoded here. |
 | Video encoders | `mjpeg` (the seek preview pictures) |
 | Parsers | `h264`, `hevc`, `av1`, `mpeg4video`, `mpegvideo`, `vp9`, plus the audio parsers MPEG-TS and Matroska need |
 | Bitstream filters | `h264_mp4toannexb`, `hevc_mp4toannexb`, `aac_adtstoasc`, `extract_extradata`, `vp9_superframe`, `av1_frame_split` |
-| Muxers | Matroska, MPEG-TS, MP4 (fragmented), ADTS, `null` |
+| Muxers | Matroska, MPEG-TS, MP4 (fragmented), ADTS, `null`; from tb7 `spdif` (a DTS or Dolby track as IEC 61937 bursts in 16-bit stereo PCM, the form a receiver detects) and `wav` |
 | Filters | `aresample`, `aformat`, `anull`, `pan`, `atrim`, `asetpts`, `scale`, `format`, `null` and the internal ones the ffmpeg CLI needs |
 
 There is no video encoder besides `mjpeg`, no `ffprobe` or `ffplay`, no devices, no network servers, no zlib (so `Content-Encoding: gzip` responses and zlib-compressed Matroska tracks are not supported).  For stream information, run `ffmpeg -hide_banner -i <url>` and parse stderr.

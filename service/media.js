@@ -28,7 +28,7 @@ var Gdrive = require('./gdrive');
 var Smb = require('./smb');
 
 var REQUEST_MS = 8000, SCAN_MS = 120000, PAGE = 200, MAX_DEPTH = 12, MAX_FOLDERS = 3000, BODY_MAX = 16 * 1024 * 1024;
-var VIDEO = /\.(mkv|mp4|m4v|avi|mov|m2ts|ts|webm)$/i;
+var VIDEO = require('./videoext').VIDEO;   // every video file kind, in one place
 var SAMPLE = /(^|[\s._-])sample([\s._-]|\.[^.]+$|$)/i;
 var JUNK = /^(\$recycle\.bin|system volume information|fritz|mediabox|lost\+found|recycler)$/i;
 // What a media server adds at its top, which holds no movies of the viewer's own.

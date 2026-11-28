@@ -32,7 +32,7 @@ var SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
 var FOLDER = 'application/vnd.google-apps.folder';
 var TIMEOUT_MS = 20000, BODY_MAX = 32 * 1024 * 1024, EARLY_MS = 5 * 60000, RETRY_MAX = 3, RETRY_CAP_S = 30;
 var PAGE = 1000, BATCH = 40, FOLDER_PAGES = 20, MAX_ITEMS = 200000;
-var VIDEO = /\.(mkv|mp4|m4v|avi|mov|m2ts|ts|webm)$/i;
+var VIDEO = require('./videoext').VIDEO;   // every video file kind, in one place
 var KEEP_Q = "trashed=false and (mimeType='" + FOLDER + "' or mimeType contains 'video/' or mimeType='application/octet-stream' or mimeType='application/x-matroska')";
 var FILE_FIELDS = 'id,name,mimeType,size,modifiedTime,parents,md5Checksum';
 

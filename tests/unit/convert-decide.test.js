@@ -25,6 +25,7 @@ ok('ffmpeg\'s name for DTS (dca) is DTS', Caps.unplayable('dca', 6, c2022) === '
 ok('TrueHD never plays, any year', Caps.unplayable('truehd', 8, c2023) === 'Dolby TrueHD' && Caps.unplayable('truehd', 8, c2019) === 'Dolby TrueHD');
 ok('MLP counts as TrueHD', Caps.unplayable('mlp', 6, c2023) === 'Dolby TrueHD');
 ok('FLAC surround can\'t play, stereo FLAC can', Caps.unplayable('flac', 8, c2023) === 'FLAC surround' && Caps.unplayable('flac', 2, c2023) === '');
+ok('Apple Lossless can\'t play on any webOS TV: converted', Caps.unplayable('alac', 2, c2023) === 'Apple Lossless (ALAC)');
 ok('AC-3, E-AC-3 and AAC always play', ['ac3', 'eac3', 'aac', 'mp3'].every((a) => Caps.unplayable(a, 6, c2022) === ''));
 ok('the TV\'s route warning agrees', /DTS sound/.test(Caps.route({ audio: ['dts'], channels: 6 }, 'auto', c2022).warn) && Caps.route({ audio: ['dts'] }, 'auto', c2022).unplayable === 'dts' && !Caps.route({ audio: ['dts'] }, 'auto', c2023).warn);
 ok('What this TV can play lists converted sound', Caps.report().some((r) => r[0] === 'Converted sound'));

@@ -28,7 +28,7 @@ function add(session, ext) {
   var token = crypto.randomBytes(24).toString('hex');
   session.until = now + TTL;
   sessions[token] = session;
-  ext = /^(mkv|mp4|m4v|avi|mov|m2ts|ts|webm)$/i.test(ext || '') ? ext.toLowerCase() : 'bin';
+  ext = VideoExt.type(ext) ? String(ext).toLowerCase() : 'bin';
   return '/media-stream/' + token + '/movie.' + ext;
 }
 function create(url, authorization, ext) {
@@ -38,7 +38,7 @@ function create(url, authorization, ext) {
    reader.open(start, end, cb(err, readable, stop)). */
 function createReader(reader, ext) { return add({ reader: reader }, ext); }
 
-var TYPES = { mkv: 'video/x-matroska', mp4: 'video/mp4', m4v: 'video/mp4', avi: 'video/x-msvideo', mov: 'video/quicktime', m2ts: 'video/mp2t', ts: 'video/mp2t', webm: 'video/webm' };
+var VideoExt = require('./videoext'), TYPES = VideoExt.TYPES;
 /* The byte range asked for ("bytes=a-b", "bytes=a-" or "bytes=-n"), clamped to the file: { start, end }
    (inclusive), null for the whole file, or false when it can't be served (416). */
 function rangeOf(header, size) {

@@ -6,7 +6,7 @@
      get(source, path, cb)   cb({ text }) or cb({ error })                       (at most 3 MB)  */
 'use strict';
 var URL_ = require('url'), http = require('http'), https = require('https');
-var SUB = /\.(srt|vtt|ass|ssa)$/i, VIDEO = /\.(mkv|mp4|m4v|avi|mov|m2ts|ts|webm)$/i, SUBDIR = /^(subs?|subtitles?|subtitle files)$/i;
+var SUB = /\.(srt|vtt|ass|ssa)$/i, VIDEO = require('./videoext').VIDEO, SUBDIR = /^(subs?|subtitles?|subtitle files)$/i;
 var MAX = 3 * 1048576, MAX_SUBS = 12;
 function str(v) { return v == null ? '' : String(v); }
 function stem(n) { return str(n).replace(/\.[^.]+$/, ''); }

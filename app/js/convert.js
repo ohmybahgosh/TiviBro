@@ -15,8 +15,9 @@
    Settings > Audio and subtitles > Convert audio the TV can't play: Automatic or Off. */
 var Convert = (function () {
   'use strict';
-  var NAMES = { dts: 'DTS', truehd: 'Dolby TrueHD', mlp: 'Dolby TrueHD', flac: 'FLAC' };
-  var FILE = /\.(mkv|mk3d|mp4|m4v|mov|avi|ts|m2ts|mts|webm)(\?|#|$)/i;
+  var NAMES = { dts: 'DTS', truehd: 'Dolby TrueHD', mlp: 'Dolby TrueHD', flac: 'FLAC', alac: 'Apple Lossless' };
+  // Video files (as service/videoext.js lists them), not a live channel: the helper reads their tracks first.
+  var FILE = /\.(mkv|mk3d|mp4|m4v|mov|avi|divx|ts|m2ts|mts|m2t|webm|ogv|mpg|mpeg|vob|wmv|asf|flv|3gp)(\?|#|$)/i;
   var HINT = /\b(dts(-?hd)?|true-?hd|atmos)\b/i;
   var key = '', st = null, stAt = 0, probes = {}, getting = null;
 
@@ -148,7 +149,7 @@ var Convert = (function () {
        of the TV's player (player.js spoolFar). */
     if (known && !bad && !o.sync && !fx && !o.spool) return Promise.resolve(null);       // the movie's own sound plays here
     var hint = !known && HINT.test((o.title || '') + ' ' + decodeURIComponentSafe(o.url));
-    var fileLike = FILE.test(o.url) || /^(mkv|mp4|m4v|mov|avi|ts|m2ts|webm)$/i.test(o.container || '');
+    var fileLike = FILE.test(o.url) || /^(mkv|mp4|m4v|mov|avi|ts|m2ts|webm|mpg|mpeg|vob|wmv|asf|flv|ogv|3gp)$/i.test(o.container || '');
     if (!bad && !hint && !fileLike && !o.sync && !fx && !o.spool) return Promise.resolve(null);
     return status().then(function (s) {
       // A release carries the converter: unpacking it takes a second, so nothing is asked.
