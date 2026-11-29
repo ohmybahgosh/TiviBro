@@ -3073,5 +3073,11 @@ I18n.add('es', {
   "Even volume": "Volumen igualado",
   "Even volume: off": "Igualar volumen: no",
   "Even volume: on": "Igualar volumen: sí",
-  "loud adverts down, quiet scenes up": "anuncios fuertes más bajos, escenas tranquilas más altas"
+  "loud adverts down, quiet scenes up": "anuncios fuertes más bajos, escenas tranquilas más altas",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Una nube de gas y estrellas a la deriva, despacio.  Un vídeo: la primera vez descarga unos 18 MB al TV (necesita el asistente de red).",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Cortinas de luz sobre montañas, reflejadas en un lago.  Un vídeo: la primera vez descarga unos 18 MB al TV (necesita el asistente de red).",
+  "Downloaded looks": "Vistas descargadas",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Libera el espacio de las vistas en vídeo desactivadas.  Si vuelves a activar una, se descarga de nuevo.",
+  "Remove downloaded looks": "Quitar las vistas descargadas",
+  "Waiting to download": "Esperando la descarga"
 });

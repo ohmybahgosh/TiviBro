@@ -2949,5 +2949,11 @@ I18n.add('ar', {
   "Even volume": "صوت متوازن",
   "Even volume: off": "صوت متوازن: متوقف",
   "Even volume: on": "صوت متوازن: مفعّل",
-  "loud adverts down, quiet scenes up": "الإعلانات الصاخبة أخفض، والمشاهد الهادئة أعلى"
+  "loud adverts down, quiet scenes up": "الإعلانات الصاخبة أخفض، والمشاهد الهادئة أعلى",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "سحابة من الغاز والنجوم تنجرف ببطء.  فيديو: ينزّل نحو 18 ميغابايت إلى التلفاز في المرة الأولى (يحتاج إلى مساعد الشبكة).",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "ستائر من الضوء فوق الجبال، تنعكس في بحيرة.  فيديو: ينزّل نحو 18 ميغابايت إلى التلفاز في المرة الأولى (يحتاج إلى مساعد الشبكة).",
+  "Downloaded looks": "المشاهد المنزّلة",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "يحرر المساحة التي تشغلها مشاهد الفيديو المتوقفة.  عند تشغيل أحدها مجددًا يُنزَّل مرة أخرى.",
+  "Remove downloaded looks": "إزالة المشاهد المنزّلة",
+  "Waiting to download": "في انتظار التنزيل"
 });

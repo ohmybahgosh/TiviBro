@@ -55,7 +55,7 @@ TiviBro talks to these services from your TV, with your own keys where one is ne
 
 - **NASA**, the screensaver's space station footage: three short loops cut from "Earth Views" (Johnson Space Center, 2021,
   public domain, images.nasa.gov) by `scripts/saver-footage.sh`, kept on TiviBro's GitHub release `saver-footage-1` and
-  downloaded to the TV only when the look is turned on.  NASA does not endorse TiviBro.
+  downloaded to the TV only when the look is turned on.  NASA does not endorse TiviBro.  (The same release holds the northern lights and nebula loops, drawn by TiviBro itself with scripts/saver-loops.js.)
 - **TMDB**, movie and show details and posters.  This product uses the TMDB API but is not endorsed or certified by TMDB.
 - **Trakt**, watched history and lists as My media shelves.  TiviBro uses Trakt but is not endorsed or certified by Trakt.
 - **OpenSubtitles.com**, subtitles for Find subtitles.

@@ -2949,5 +2949,11 @@ I18n.add('hi', {
   "Even volume": "बराबर वॉल्यूम",
   "Even volume: off": "बराबर वॉल्यूम: बंद",
   "Even volume: on": "बराबर वॉल्यूम: चालू",
-  "loud adverts down, quiet scenes up": "तेज़ विज्ञापन धीमे, शांत दृश्य तेज़"
+  "loud adverts down, quiet scenes up": "तेज़ विज्ञापन धीमे, शांत दृश्य तेज़",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "गैस और तारों का एक बादल, धीरे-धीरे बहता हुआ।  एक वीडियो: पहली बार TV पर लगभग 18 MB डाउनलोड करता है (नेटवर्क हेल्पर चाहिए)।",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "पहाड़ों के ऊपर रोशनी के परदे, झील में झलकते हुए।  एक वीडियो: पहली बार TV पर लगभग 18 MB डाउनलोड करता है (नेटवर्क हेल्पर चाहिए)।",
+  "Downloaded looks": "डाउनलोड किए नज़ारे",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "बंद किए गए वीडियो नज़ारों की जगह खाली करता है।  किसी को फिर चालू करने पर वह दोबारा डाउनलोड होगा।",
+  "Remove downloaded looks": "डाउनलोड किए नज़ारे हटाएँ",
+  "Waiting to download": "डाउनलोड का इंतज़ार"
 });

@@ -1959,7 +1959,7 @@ var Settings = (function () {
     var s = S(), out = [];
     var looks = function () { return s.saverLooks || {}; };
     var getLook = function (k) { return function () { return typeof Saver !== 'undefined' && Saver.lookOn ? Saver.lookOn(k) : looks()[k] !== false; }; };
-    var setLook = function (k) { return function (v) { var o = looks(); o[k] = v; s.saverLooks = o; save(); if (k === 'space' && v && typeof Saver !== 'undefined') Saver.footageDo(false, function () { paint(); }); }; };
+    var setLook = function (k) { return function (v) { var o = looks(); o[k] = v; s.saverLooks = o; save(); if (v && typeof Saver !== 'undefined' && Saver.missing) Saver.footageDo(false, function () { paint(); }); }; };
     out.push(toggle('Screensaver', 'After a while with no button pressed (never over a video that plays), a moving picture or a slow clock comes on, so an OLED screen doesn\'t wear in.  Any button brings TiviBro back.', function () { return s.saver !== 'off'; }, function (v) { s.saver = v ? 'on' : 'off'; save(); build(); }));
     if (s.saver === 'off') return out;
     out.push(choice('Starts after', 'How long without a button press before it comes on.', [2, 5, 10, 15, 30], ['2 minutes', '5 minutes', '10 minutes', '15 minutes', '30 minutes'], function () { return +s.saverAfter || 5; }, function (v) { s.saverAfter = v; save(); }));
@@ -1973,19 +1973,20 @@ var Settings = (function () {
     out.push(head('Looks'));
     out.push(toggle('From the space station', 'NASA\'s footage of the Earth from the International Space Station, three seamless scenes.  Downloads about 27 MB to the TV the first time (needs the network helper).', getLook('space'), setLook('space')));
     // The space station, turned on: how its download is going, under its switch.
-    if (getLook('space')()) { var fr = info('Space station footage', ''); fr.value = saverFootageNote; out.push(fr); }
+
     out.push(toggle('Earth at night', 'The Earth turning slowly, city lights on the dark side and a thin edge of daylight.', getLook('globe'), setLook('globe')));
     out.push(toggle('Sunrise from space', 'The sun coming up over the edge of the Earth, the clock above it.', getLook('horizon'), setLook('horizon')));
-    out.push(toggle('Northern lights', 'Curtains of light over mountains, mirrored in a lake.', getLook('aurora'), setLook('aurora')));
-    out.push(toggle('Nebula', 'A cloud of gas and stars drifting slowly.', getLook('nebula'), setLook('nebula')));
+    out.push(toggle('Northern lights', 'Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).', getLook('aurora'), setLook('aurora')));
+    out.push(toggle('Nebula', 'A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).', getLook('nebula'), setLook('nebula')));
     out.push(toggle('Glass', 'Slow colour behind a frosted card with the clock and your next game.', getLook('glass'), setLook('glass')));
     out.push(toggle('Clock', 'One big thin clock, the seconds beside it and a line filling across each minute.', getLook('clock'), setLook('clock')));
     out.push(toggle('My teams', 'Your teams\' scores and next games on a card that glides slowly, each with its sport, when they have one.', getLook('teams'), setLook('teams')));
     out.push(toggle('From your Plex', 'A picture from your Plex home, dimmed and slowly moving, with its title.', getLook('library'), setLook('library')));
     if (getLook('library')()) out.push(toggle('Family-friendly pictures only', 'Leaves out titles rated R, NC-17 or TV-MA, and ones with no rating.', function () { return s.saverRated !== false; }, function (v) { s.saverRated = v; save(); }));
     out.push(toggle('Bouncing logo', 'The TiviBro V gliding from wall to wall like the old DVD screensaver, a new colour each time it hits one.', getLook('bounce'), setLook('bounce')));
-    var c = typeof Saver !== 'undefined' && Saver.clips;
-    if (c && c.have && c.have.length && !getLook('space')()) out.push(action('Remove the space station footage', T('Frees about {n} MB on the TV.  Turning the look on again downloads it again.', { n: Math.max(1, Math.round(c.size / 1048576)) }), function () { Saver.footageDo(true, function () { build(); }); }));
+    // The video looks turned on: how their download is going.  Ones turned off still on the TV: a way to free the space.
+    if (['space', 'aurora', 'nebula'].some(function (k) { return getLook(k)(); })) { var fr = info('Downloaded looks', ''); fr.value = saverFootageNote; out.push(fr); }
+    if (typeof Saver !== 'undefined' && Saver.unused && Saver.unused().length) out.push(action('Remove downloaded looks', 'Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.', function () { Saver.footageDo(true, function () { build(); }); }));
     out.push(head('How it looks'));
     out.push(choice('Brightness', 'How bright the pictures and the clock are.  Dimmer is easier on an OLED screen overnight.', ['low', 'mid', 'full'], ['Dim', 'Medium', 'Full'], function () { return s.saverBright === 'low' || s.saverBright === 'full' ? s.saverBright : 'mid'; }, function (v) { s.saverBright = v; save(); }));
     out.push(choice('Change the look', 'How long each look stays before the next one, when several are on.', [2, 5, 10, 30, 0], ['Every 2 minutes', 'Every 5 minutes', 'Every 10 minutes', 'Every 30 minutes', 'Stay on one'], function () { return s.saverMix === 0 || s.saverMix === '0' ? 0 : +s.saverMix || 5; }, function (v) { s.saverMix = v; save(); }));
@@ -2003,6 +2004,7 @@ var Settings = (function () {
     if (!c || !(typeof Net !== 'undefined' && Net.port)) return T('Needs the network helper');
     if (c.state === 'getting' && !footageTimer) footageTimer = setTimeout(function () { footageTimer = 0; Saver.footage(function () { paint(); }); }, 3000);
     if (c.state === 'getting') return T('Downloading… {n}%', { n: c.percent | 0 });
+    if (Saver.missing && Saver.missing().length && c.state !== 'failed') return T('Waiting to download');
     if (c.state === 'ready') return T('Downloaded');
     if (c.state === 'failed') return T('Download failed: {x}', { x: c.error || '' });
     return '';

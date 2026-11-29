@@ -2949,5 +2949,11 @@ I18n.add('hr', {
   "Even volume": "Ujednačena glasnoća",
   "Even volume: off": "Ujednačena glasnoća: isključena",
   "Even volume: on": "Ujednačena glasnoća: uključena",
-  "loud adverts down, quiet scenes up": "glasne reklame tiše, tihe scene glasnije"
+  "loud adverts down, quiet scenes up": "glasne reklame tiše, tihe scene glasnije",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Oblak plina i zvijezda koji polako plovi.  Video: prvi put preuzima oko 18 MB na TV (treba mrežni pomoćnik).",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Zavjese svjetla iznad planina, odražene u jezeru.  Video: prvi put preuzima oko 18 MB na TV (treba mrežni pomoćnik).",
+  "Downloaded looks": "Preuzeti izgledi",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Oslobađa prostor isključenih video izgleda.  Ako se jedan ponovno uključi, ponovno se preuzima.",
+  "Remove downloaded looks": "Ukloni preuzete izglede",
+  "Waiting to download": "Čeka preuzimanje"
 });

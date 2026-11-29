@@ -5,15 +5,16 @@
               (service/saverclips.js) when the look is turned on, with the clock in the dark part of the picture;
      globe    the Earth at night turning slowly, city lights and a thin daylight edge (saverfx.js draws the moving
      horizon  sunrise over the edge of the Earth                                 pictures, with WebGL);
-     aurora   northern lights over a mountain lake;
-     nebula   a slowly drifting nebula;
+     aurora   northern lights over a mountain lake, and
+     nebula   a slowly drifting nebula: both drawn ahead as video loops (scripts/saver-loops.js), downloaded when
+              turned on like the space station, since a TV's graphics chip can't draw them smoothly;
      glass    slow colour behind a frosted card with the clock and your next game;
      clock    one big thin clock with the seconds and a line filling across each minute;
      teams    your teams' games on a scoreboard card, each with its sport's badge, over the teams' colours;
      library  a backdrop from your Plex home, dimmed and slowly zooming, with its title;
      bounce   the TiviBro V gliding corner to corner like the old DVD screensaver, a new colour at each wall.
    A look with nothing to show (no Plex, no game, no footage yet, no WebGL) is skipped; the clock when none is left.
-   Settings: saver ('off' turns it off), saverLooks ({ name: false } leaves one out; space is off until turned on),
+   Settings: saver ('off' turns it off), saverLooks ({ name: false } leaves one out; the video looks are off until turned on),
    saverMix (minutes per look, 0: stay on one), saverBright ('low' | 'mid' | 'full': the layer's opacity),
    saverAfter and saverPaused (minutes; saverPaused 0: never over a paused video), saverHour ('keep': never hand over
    to the TV).
@@ -34,7 +35,9 @@ var Saver = (function () {
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
   var homeRated = true, HOUR = 3600000, SHIFT = [[0, 0], [6, 2], [8, -4], [2, -8], [-4, -6], [-8, 0], [-6, 6], [0, 8]];
   var LOOKS = ['space', 'globe', 'horizon', 'aurora', 'nebula', 'glass', 'clock', 'teams', 'library', 'bounce'];
-  var OFF_UNTIL_ASKED = { space: 1 }, BRIGHT = { low: .55, mid: .8, full: 1 };
+  // The video looks and their files (saverclips.js): downloaded when the look is turned on, so off until then.
+  var FILES = { space: ['orbit', 'station', 'drift'], aurora: ['aurora'], nebula: ['nebula'] };
+  var OFF_UNTIL_ASKED = FILES, BRIGHT = { low: .55, mid: .8, full: 1 };
   var last = Date.now(), dark = false, refused = false, dimShown = false, refusedSaid = false, el = null, on = false, since = 0, look = '', lookAt = 0, ticks = [], shiftAt = 0, handed = false, home = null, homeAt = 0;
   var fx = null, only = '', broken = {}, scene = -1, clips = { state: 'none', percent: 0, have: [], size: 0 }, clipsAt = 0, failedAt = 0;
 
@@ -123,6 +126,7 @@ var Saver = (function () {
   function show(dim, which) {
     if (on) return;
     on = true; since = Date.now(); handed = false; look = ''; dimShown = !!dim; only = which || '';
+    if (only) delete broken[only];          // a preview tries that look again
     if (!el) { el = document.createElement('div'); el.id = 'saver'; el.className = 'saver'; document.body.appendChild(el); }
     el.innerHTML = '<div class="saver-layer" id="saverLayer"></div>';
     if (dim) el.classList.add('dim'); else el.classList.remove('dim');
@@ -145,7 +149,8 @@ var Saver = (function () {
   function stopLook() {
     if (fx) { fx.stop(); fx = null; }
     var v = el && el.querySelector ? el.querySelector('video') : null;
-    if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+    // Let go on purpose: the "error" an emptied video raises isn't the loop failing.
+    if (v) { v._gone = true; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
   }
   // The whole layer a few pixels elsewhere, once a minute (on top of each look's own movement).
   function nudge() {
@@ -162,9 +167,10 @@ var Saver = (function () {
      teams a game.  One that failed this session is left out. */
   function can(k) {
     if (broken[k]) return false;
-    if (k === 'space') return clips.state === 'ready' && !paused() && !!(typeof Net !== 'undefined' && Net.port);
+    // A video look: its files here, the helper running, and no paused video holding the TV's player.
+    if (FILES[k]) return haveFiles(k) && !paused() && !!(typeof Net !== 'undefined' && Net.port);
     if (k === 'globe' || k === 'horizon') return gl() && !memSafe();
-    if (k === 'aurora' || k === 'nebula' || k === 'glass') return gl();
+    if (k === 'glass') return gl();
     if (k === 'library') return homeArt().length > 0;
     if (k === 'teams') return games().length > 0;
     return true;
@@ -238,8 +244,11 @@ var Saver = (function () {
       playFootage(l.querySelector('video'), sc[0]);
     } else if (k === 'globe') { l.innerHTML = clockBlock('l', true); scene3 = 'globe'; }
     else if (k === 'horizon') { l.innerHTML = clockBlock('top', false); scene3 = 'horizon'; }
-    else if (k === 'aurora') { l.innerHTML = clockBlock('tr', false); scene3 = 'aurora'; }
-    else if (k === 'nebula') { l.innerHTML = clockBlock('bottom', false); scene3 = 'nebula'; }
+    else if (k === 'aurora' || k === 'nebula') {
+      // Drawn ahead as video (scripts/saver-loops.js): a TV's graphics chip can't draw them smoothly.
+      l.innerHTML = '<video class="sv-video" muted loop autoplay playsinline></video>' + (k === 'aurora' ? clockBlock('tr', false) : clockBlock('bottom', false));
+      playFootage(l.querySelector('video'), k, k);
+    }
     else if (k === 'glass') {
       var g = nextGame(), nx = g ? gameLine(g) : null;
       l.innerHTML = '<div class="sv-move sv-glass" data-drift="card">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' +
@@ -270,35 +279,55 @@ var Saver = (function () {
     }
   }
 
-  /* ---------- The space station footage (helper: saverclips.js) ---------- */
-  // Where the helper stands with the footage, asked when the saver starts and when Settings shows it.  cb(status).
+  /* ---------- The video looks' files (helper: saverclips.js) ---------- */
+  // Whether all of a video look's files are on the TV.
+  function haveFiles(k) { var h = clips.have || []; return (FILES[k] || []).every(function (n) { return h.indexOf(n) >= 0; }); }
+  // The files the looks turned on want and the TV hasn't got.
+  function missing() {
+    var out = [], h = clips.have || [];
+    Object.keys(FILES).forEach(function (k) { if (lookOn(k)) FILES[k].forEach(function (n) { if (h.indexOf(n) < 0 && out.indexOf(n) < 0) out.push(n); }); });
+    return out;
+  }
+  // The files of video looks turned off that are still on the TV (Settings can remove them).
+  function unused() {
+    var out = [], h = clips.have || [];
+    Object.keys(FILES).forEach(function (k) { if (!lookOn(k)) FILES[k].forEach(function (n) { if (h.indexOf(n) >= 0) out.push(n); }); });
+    return out;
+  }
+  // Where the helper stands with the files, asked when the saver starts and when Settings shows it.  cb(status).
   function footage(cb) {
     if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) { if (cb) cb(clips); return; }
     clipsAt = Date.now();
     Net.ctlFetch('http://127.0.0.1:' + Net.port + '/saver/status', { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.state) clips = j; if (cb) cb(clips); }, function () { if (cb) cb(clips); });
   }
-  // Ask the helper to download the footage (or [remove] it).  cb(status).
+  // Ask the helper to download the missing files (or [remove] the unused ones).  cb(status).
   function footageDo(remove, cb) {
-    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) { if (cb) cb(clips); return; }
-    Net.ctlFetch('http://127.0.0.1:' + Net.port + '/saver/' + (remove ? 'remove' : 'get'), { method: 'POST', cache: 'no-store' }).then(function (r) { return r.json(); })
+    var which = remove ? unused() : missing();
+    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch || !which.length) { if (cb) cb(clips); return; }
+    Net.ctlFetch('http://127.0.0.1:' + Net.port + '/saver/' + (remove ? 'remove' : 'get') + '?names=' + which.join(','), { method: 'POST', cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.state) clips = j; if (cb) cb(clips); }, function () { if (cb) cb(clips); });
   }
-  /* The look turned on (here, on the phone or in the web editor) and the footage not there yet: the download starts;
-     checked every minute or so while it runs, then quietly. */
+  /* A video look turned on (here, on the phone or in the web editor) whose files aren't here yet: the download
+     starts; checked every 15 s while it runs, else every minute.  One that failed is tried again an hour later. */
   function footageSoon(now) {
-    if (!lookOn('space') || !enabled() || now - clipsAt < (clips.state === 'getting' ? 15000 : 60000)) return;
+    var want = Object.keys(FILES).some(lookOn);
+    if (!want || !enabled() || now - clipsAt < (clips.state === 'getting' ? 15000 : 60000)) return;
     footage(function (c) {
       if (c.state === 'failed' && !failedAt) failedAt = now;
-      // A download that failed is tried again an hour later, not every minute.
-      if (c.state !== 'ready' && c.state !== 'getting' && !(failedAt && now - failedAt < HOUR)) { failedAt = 0; footageDo(false); }
+      if (missing().length && c.state !== 'getting' && !(failedAt && now - failedAt < HOUR)) { failedAt = 0; footageDo(false); }
     });
   }
-  // One loop in the video element, faded in once it plays; one that won't play: the next look, not again this session.
-  function playFootage(v, name) {
+  // A loop in the video element, faded in once it plays; one that won't play: the next look, not this one again this session.
+  function playFootage(v, name, k) {
     if (!v) return;
+    k = k || 'space';
     v.addEventListener('playing', function () { v.classList.add('in'); });
-    v.addEventListener('error', function () { if (typeof Log !== 'undefined') Log.warn('app', 'Screensaver footage would not play (' + name + ')'); broken.space = true; if (on && look === 'space') pick(); });
+    v.addEventListener('error', function () {
+      if (v._gone) return;
+      if (typeof Log !== 'undefined') Log.warn('app', 'Screensaver video would not play (' + name + ', ' + (v.error && v.error.code) + ')');
+      broken[k] = true; if (on && look === k) pick();
+    });
     v.src = 'http://127.0.0.1:' + Net.port + '/saver/clip/' + name + '.mp4';
     try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
   }
@@ -411,6 +440,6 @@ var Saver = (function () {
   function start() { setInterval(check, 15000); }
   // Settings' Preview: the looks in turn, or [which] one alone.  Any button comes back.
   function preview(which) { last = 0; show(which ? false : dimOnly(), which); }
-  return { start: start, activity: activity, holds: holds, enabled: enabled, preview: preview, footage: footage, footageDo: footageDo, get clips() { return clips; }, lookOn: lookOn, can: can,
+  return { start: start, activity: activity, holds: holds, enabled: enabled, preview: preview, footage: footage, footageDo: footageDo, unused: unused, missing: missing, haveFiles: haveFiles, get clips() { return clips; }, lookOn: lookOn, can: can,
     get on() { return on; }, get dark() { return dark; }, get dimmed() { return on && dimShown; }, LOOKS: LOOKS, _due: due, _ready: ready, _rated: rated };
 })();

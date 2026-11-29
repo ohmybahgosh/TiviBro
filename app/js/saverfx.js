@@ -20,6 +20,8 @@ var SaverFx = (function () {
     'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
     'float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}',
+    // A touch of noise below one step of 8-bit colour, so slow gradients don't show bands (rings round a glow).
+    'vec3 dither(vec3 c){return c+(hash(gl_FragCoord.xy+fract(t*1.7)*91.)-.5)/255.;}',
     'float fbm3(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}',
     // Stars in three layers, each twinkling at its own pace (uv in screen heights).
     'vec3 stars(vec2 uv){vec3 c=vec3(0);for(int l=0;l<3;l++){float fl=float(l);vec2 g=uv*(70.+fl*80.);vec2 id=floor(g),f=fract(g)-.5;float h=hash(id+fl*17.);',
@@ -36,18 +38,21 @@ var SaverFx = (function () {
     'void main(){vec2 p=(gl_FragCoord.xy-.5*res)/res.y;vec3 ro=vec3(0.,0.,3.2),rd=normalize(vec3(p,-fov));',
     ' vec3 L=normalize(sun),oc=ro-cen;float b=dot(oc,rd),c=dot(oc,oc)-R*R,h=b*b-c;vec3 col=stars(p+vec2(t*.002,0.))*.9;',
     ' float dl=sqrt(max(dot(oc,oc)-b*b,0.));vec3 nq=normalize(ro-b*rd-cen);float side=dot(nq,L);',
+    // The space round it: the air glowing at the rim, warmer where the sun is close, and the sun itself.
+    ' float a=max(dl-R,0.);col+=vec3(.3,.55,1.)*(exp(-a*22.)*.9+exp(-a*5.)*.12)*(.06+1.5*smoothstep(-.35,.75,side));',
+    ' col+=vec3(1.,.55,.25)*exp(-a*30.)*exp(-abs(side)*9.)*.6;float sd=max(dot(rd,L),0.);',
+    ' col+=vec3(1.,.8,.6)*(exp(-a*12.)*pow(sd,40.)*2.5+pow(sd,3000.)*6.+pow(sd,200.)*.5);',
     ' if(h>0.){vec3 n=normalize(ro+(-b-sqrt(h))*rd-cen);vec3 nr=ry(spin)*rx(tilt)*n;',
     '  vec2 uv=vec2(atan(nr.x,nr.z)/6.2831853+.5,.5-asin(clamp(nr.y,-1.,1.))/3.14159265);',
     '  vec3 day=texture2D(tex0,uv).rgb,night=texture2D(tex1,uv).rgb;float d=dot(n,L);',
     '  float lit=smoothstep(-.08,.35,d);vec3 dc=pow(day,vec3(1.1))*vec3(1.,.97,.92)*max(d,0.)*1.35;',
     '  float lum=dot(night,vec3(.4,.4,.2));vec3 nc=(vec3(1.,.7,.36)*pow(lum,1.5)*smoothstep(.08,.4,lum)*4.2+night*.03)*(1.-smoothstep(-.22,.06,d));',
     '  float sea=smoothstep(.02,.12,day.b-day.r);float sp=pow(max(dot(reflect(-L,n),-rd),0.),60.)*sea*lit;',
-    '  float fr=pow(1.-max(dot(n,-rd),0.),2.6);col=dc+nc+day*.006+vec3(1.,.9,.75)*sp*.9+vec3(1.,.45,.2)*exp(-abs(d)*18.)*.35;',
-    '  col=mix(col,vec3(.35,.6,1.)*(.02+1.4*smoothstep(-.25,.6,d)),fr*.75*smoothstep(-.6,.2,d)+fr*.12);}',
-    ' else{float a=dl-R;col+=vec3(.3,.55,1.)*(exp(-a*22.)*.9+exp(-a*5.)*.12)*(.06+1.5*smoothstep(-.35,.75,side));',
-    '  col+=vec3(1.,.55,.25)*exp(-a*30.)*exp(-abs(side)*9.)*.6;float sd=max(dot(rd,L),0.);',
-    '  col+=vec3(1.,.8,.6)*(exp(-a*12.)*pow(sd,40.)*2.5+pow(sd,3000.)*6.+pow(sd,200.)*.5);}',
-    ' gl_FragColor=vec4(1.-exp(-col*1.25),1.);}'
+    '  float fr=pow(1.-max(dot(n,-rd),0.),2.6);vec3 g=dc+nc+day*.006+vec3(1.,.9,.75)*sp*.9+vec3(1.,.45,.2)*exp(-abs(d)*18.)*.35;',
+    '  g=mix(g,vec3(.35,.6,1.)*(.02+1.4*smoothstep(-.25,.6,d)),fr*.75*smoothstep(-.6,.2,d)+fr*.12);',
+    // The edge blended over about a pixel and a half (the world's size of a pixel there), so it is smooth, not stepped.
+    '  float pw=length(oc)/(fov*res.y)*1.5;col=mix(col,g,clamp((R-dl)/pw,0.,1.));}',
+    ' gl_FragColor=vec4(dither(1.-exp(-col*1.25)),1.);}'
   ].join('\n');
 
   /* Northern lights over a mountain lake: three ribbons with folds and rays, green at the foot turning violet above,
@@ -70,7 +75,7 @@ var SaverFx = (function () {
     'void main(){vec2 p=gl_FragCoord.xy/res.y;p.x+=t*.004;vec3 c;float w=.285;',
     ' if(p.y>w)c=sky(p);else{float dd=w-p.y;vec2 r=vec2(p.x+sin(p.y*500.+t*1.4)*.0012*(1.+dd*20.)+.0025*(noise(vec2(p.x*25.,p.y*260.-t*.8))-.5),w+dd*1.05);',
     '  c=sky(r)*.6*vec3(.85,.95,1.)*(.8+.2*noise(vec2(p.x*3.,p.y*120.-t*.5)));}',
-    ' c=1.-exp(-c*1.5);vec2 v=gl_FragCoord.xy/res-.5;gl_FragColor=vec4(c*(1.-dot(v,v)*.6),1.);}'
+    ' c=1.-exp(-c*1.5);vec2 v=gl_FragCoord.xy/res-.5;gl_FragColor=vec4(dither(c*(1.-dot(v,v)*.6)),1.);}'
   ].join('\n');
 
   /* A drifting nebula: warped noise in teal, rose and gold with a bright core, dark dust, and three bright stars. */
@@ -83,7 +88,7 @@ var SaverFx = (function () {
     ' c*=1.-smoothstep(.45,.72,fbm3(s*2.4+r*1.6+11.))*.7;c+=stars(p*1.15)*1.2;',
     ' for(int i=0;i<3;i++){float fi=float(i);vec2 d=p-(vec2(hash(vec2(fi,3.)),hash(vec2(fi,9.)))-.5)*vec2(1.5,.8);',
     '  c+=vec3(.85,.9,1.)*(.000035/dot(d,d)+(exp(-abs(d.y)*1400.)*exp(-abs(d.x)*22.)+exp(-abs(d.x)*1400.)*exp(-abs(d.y)*22.))*.5)*(.6+.4*sin(t*.7+fi*2.))*(1.-fi*.25);}',
-    ' c=1.-exp(-c*1.35);vec2 v=gl_FragCoord.xy/res-.5;gl_FragColor=vec4(c*(1.-dot(v,v)*.8),1.);}'
+    ' c=1.-exp(-c*1.35);vec2 v=gl_FragCoord.xy/res-.5;gl_FragColor=vec4(dither(c*(1.-dot(v,v)*.8)),1.);}'
   ].join('\n');
 
   /* Soft colour blobs on their own slow paths, blended by distance: behind the glass look. */
@@ -93,7 +98,7 @@ var SaverFx = (function () {
     ' for(int i=0;i<5;i++){float fi=float(i);vec2 k=vec2(.9+.75*sin(t*.11+fi*1.7)+.2*sin(t*.07*fi),.5+.38*cos(t*.09+fi*2.3));',
     '  float d=length(p-k),w=exp(-d*d*6.5);acc+=fc(fi)*w;ws+=w;}',
     ' vec3 c=mix(vec3(.02,.015,.06),acc/(ws+.08)*.85,smoothstep(0.,.7,ws))+.04*fbm3(p*3.+t*.05);',
-    ' vec2 v=gl_FragCoord.xy/res-.5;gl_FragColor=vec4(c*(1.-dot(v,v)*.5),1.);}'
+    ' vec2 v=gl_FragCoord.xy/res-.5;gl_FragColor=vec4(dither(c*(1.-dot(v,v)*.5)),1.);}'
   ].join('\n');
 
   /* Deep navy with three team colours (c0, c1, c2) glowing slowly behind the scores. */
@@ -101,7 +106,7 @@ var SaverFx = (function () {
     'void main(){vec2 p=gl_FragCoord.xy/res.y;vec3 c=vec3(.015,.025,.06);',
     ' for(int i=0;i<3;i++){float fi=float(i);vec3 k=i==0?c0:i==1?c1:c2;vec2 o=vec2(.4+fi*.6+.25*sin(t*.08+fi*2.),.55+.3*cos(t*.06+fi*1.4));',
     '  float d=length(p-o);c+=k*exp(-d*d*4.)*.35;}',
-    ' c+=.02*fbm3(p*2.5+t*.03);vec2 v=gl_FragCoord.xy/res-.5;gl_FragColor=vec4(c*(1.-dot(v,v)*.8),1.);}'
+    ' c+=.02*fbm3(p*2.5+t*.03);vec2 v=gl_FragCoord.xy/res-.5;gl_FragColor=vec4(dither(c*(1.-dot(v,v)*.8)),1.);}'
   ].join('\n');
 
   var TEX = ['img/saver/earth-day.jpg', 'img/saver/earth-night.jpg'];
@@ -109,11 +114,16 @@ var SaverFx = (function () {
   var SCENES = {
     globe: { src: GLOBE, tex: TEX, u: { cen: [.62, -.02, 0], R: 1.12, tilt: .42, fov: 1.6, sun: [1, .35, -.75] }, spin: function (t) { return -1.25 + t * .004; } },
     horizon: { src: GLOBE, tex: TEX, u: { cen: [0, -4.15, -1.2], R: 4, tilt: 1.05, fov: 1.5, sun: [-.22, -.075, -1.5] }, spin: function (t) { return -.2 + t * .002; } },
-    aurora: { src: AURORA }, nebula: { src: NEBULA }, glass: { src: FLUID },
+    glass: { src: FLUID },
     teams: { src: GLOW, u: { c0: [.78, .06, .18], c1: [0, .32, .72], c2: [.05, .45, .75] } }
   };
-  // Canvas sizes, best first; a slow TV steps down.
-  var SIZES = [[960, 540], [640, 360], [480, 270]];
+  /* The northern lights and the nebula are too heavy for a TV's graphics chip (17 and 24 frames a second on a C2
+     at 960x540, Nov 29): scripts/saver-loops.js draws them here at full size into seamless video loops, which the
+     looks play as video (saver.js, saverclips.js).  Kept apart from SCENES: never drawn live. */
+  var LOOPS = { aurora: { src: AURORA }, nebula: { src: NEBULA } };
+  /* Canvas sizes, best first; a slow TV steps down.  Half the screen and scaled up: on a C2 the live pictures run at
+     60 frames a second there, and about 30 at full size.  The Earth's rim is smoothed in the shader instead. */
+  var SIZES = [[960, 540], [800, 450], [640, 360]];
 
   var okCache = null;
   // Whether this TV gives TiviBro WebGL at all (checked once).
@@ -126,8 +136,8 @@ var SaverFx = (function () {
   function mapsFor(scene) { return !!(SCENES[scene] && SCENES[scene].tex); }
 
   /* The canvas, its program and maps.  cb(err, draw) once the maps are in; draw(t) paints one frame. */
-  function build(cv, sc, cb) {
-    var gl = cv.getContext('webgl', { antialias: false, depth: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'low-power' }) || cv.getContext('experimental-webgl');
+  function build(cv, sc, cb, keep) {
+    var gl = cv.getContext('webgl', { antialias: false, depth: false, alpha: false, preserveDrawingBuffer: !!keep, powerPreference: 'low-power' }) || cv.getContext('experimental-webgl');
     if (!gl) return cb(new Error('no WebGL'));
     function sh(type, s) { var x = gl.createShader(type); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) || 'shader'); return x; }
     var pr;
@@ -168,17 +178,20 @@ var SaverFx = (function () {
     });
   }
 
-  /* Runs a scene in host (see the top).  The loop asks for at most 30 frames a second; when they come slower than
-     about 20 for a few seconds, the canvas steps down a size.  small: start at the smallest (a TV short of memory). */
+  /* Runs a scene in host (see the top).  Every frame the TV shows (requestAnimationFrame), timed by the frame's own
+     clock, so movement is even: skipping frames by the wall clock made them jump.  When frames come slower than
+     about 22 a second for 2 seconds, the canvas steps down a size.  small: start at the smallest (a TV short of
+     memory). */
   function start(host, scene, opts) {
     opts = opts || {};
-    var sc = SCENES[scene], stopped = false, raf = 0, cv = null, draw = null, gl = null, t0 = Date.now(), last = 0, slow = 0, frames = 0, sz = opts.small ? 2 : 0;
-    var raf_ = window.requestAnimationFrame ? function (f) { return window.requestAnimationFrame(f); } : function (f) { return setTimeout(f, 33); };
+    var sc = SCENES[scene], stopped = false, raf = 0, cv = null, draw = null, gl = null, t0 = 0, last = 0, slow = 0, frames = 0, sz = opts.small ? 2 : 0;
+    var raf_ = window.requestAnimationFrame ? function (f) { return window.requestAnimationFrame(f); } : function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
+    var sizes = SIZES;
     var caf = window.cancelAnimationFrame ? function (x) { window.cancelAnimationFrame(x); } : clearTimeout;
     function fail(e) { if (typeof Log !== 'undefined') Log.warn('app', 'Screensaver picture stopped (' + (e && e.message || e) + ')'); if (cv && cv.parentNode) cv.parentNode.removeChild(cv); draw = null; if (opts.fail) opts.fail(); }
     // (Named apart from fail so the translation finder, which reads fail('...') as words on screen, leaves this log line.)
     function lost(why) { fail(why); }
-    function size() { cv.width = SIZES[sz][0]; cv.height = SIZES[sz][1]; }
+    function size() { cv.width = sizes[sz][0]; cv.height = sizes[sz][1]; }
     if (sc && ok()) {
       cv = document.createElement('canvas'); cv.className = 'sv-fx'; size(); host.appendChild(cv);
       // Lost while it runs (not by stop() letting it go): the TV took the graphics chip back.
@@ -186,19 +199,19 @@ var SaverFx = (function () {
       if (opts.colors && sc.src === GLOW) { sc = { src: GLOW, u: { c0: opts.colors[0], c1: opts.colors[1], c2: opts.colors[2] } }; }
       build(cv, sc, function (e, d, g) { if (stopped) return; if (e) return fail(e); draw = d; gl = g; cv.classList.add('in'); });
     }
-    function loop() {
+    function loop(stamp) {
       if (stopped) return;
       raf = raf_(loop);
-      var now = Date.now();
-      if (now - last < 31) return;
-      var dt = last ? now - last : 33; last = now;
+      var now = typeof stamp === 'number' ? stamp : Date.now();
+      if (!t0) t0 = now;
+      var dt = last ? now - last : 16; last = now;
       var t = ((now - t0) / 1000) % 3600;
       if (opts.frame) try { opts.frame(t); } catch (e) {}
       if (!draw) return;
       draw(t);
-      // Frames over 50 ms apart for 3 seconds running: a smaller canvas.
-      slow = dt > 50 ? slow + dt : 0; frames++;
-      if (slow > 3000 && sz < SIZES.length - 1 && frames > 30) { sz++; size(); slow = 0; if (typeof Log !== 'undefined') Log.info('app', 'Screensaver picture at ' + SIZES[sz].join('x') + ' (frames were slow)'); }
+      // Frames over 45 ms apart for 2 seconds running: a smaller canvas.
+      slow = dt > 45 ? slow + dt : 0; frames++;
+      if (slow > 2000 && sz < sizes.length - 1 && frames > 60) { sz++; size(); slow = 0; if (typeof Log !== 'undefined') Log.info('app', 'Screensaver picture at ' + sizes[sz].join('x') + ' (frames were slow)'); }
     }
     raf = raf_(loop);
     return {
@@ -211,5 +224,8 @@ var SaverFx = (function () {
     };
   }
 
-  return { ok: ok, start: start, needs: needs, maps: mapsFor, SCENES: Object.keys(SCENES) };
+  // For scripts/saver-loops.js: a scene or loop drawn on a canvas at any time t, its frames kept for capture.
+  function offline(cv, scene, cb) { build(cv, SCENES[scene] || LOOPS[scene], cb, true); }
+
+  return { ok: ok, start: start, needs: needs, maps: mapsFor, offline: offline, SCENES: Object.keys(SCENES) };
 })();

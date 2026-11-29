@@ -2949,5 +2949,11 @@ I18n.add('uk', {
   "Even volume": "Рівна гучність",
   "Even volume: off": "Рівна гучність: вимкнено",
   "Even volume: on": "Рівна гучність: увімкнено",
-  "loud adverts down, quiet scenes up": "гучна реклама тихіше, тихі сцени гучніше"
+  "loud adverts down, quiet scenes up": "гучна реклама тихіше, тихі сцени гучніше",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Хмара газу й зірок, що повільно пливе.  Відео: першого разу завантажує близько 18 МБ на телевізор (потрібен мережевий помічник).",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Завіси світла над горами, відбиті в озері.  Відео: першого разу завантажує близько 18 МБ на телевізор (потрібен мережевий помічник).",
+  "Downloaded looks": "Завантажені вигляди",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Звільняє місце, яке займають вимкнені відеовигляди.  Якщо знову ввімкнути один, його буде завантажено ще раз.",
+  "Remove downloaded looks": "Видалити завантажені вигляди",
+  "Waiting to download": "Чекає на завантаження"
 });

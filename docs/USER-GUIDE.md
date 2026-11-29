@@ -871,13 +871,15 @@ An OLED screen left on the same picture can wear in.  After a while with no butt
 - **Sunrise from space**: the sun coming up over the edge of the Earth, the clock above it.
 - **Northern lights**: curtains of light over mountains, mirrored in a lake.
 - **Nebula**: a cloud of gas and stars drifting slowly.
+
+  These two are videos, drawn ahead at full quality because a TV's graphics chip can't draw them smoothly: off until you turn them on, then the TV downloads about 18 MB each once, like the space station.
 - **Glass**: slow colour behind a frosted card with the clock and your next game.
 - **Clock**: one big thin clock, the seconds beside it and a line filling across each minute, with your next game.
 - **My teams**: your teams' games on a card that glides slowly, each with its sport's badge (NBA, NHL, NFL, college and the rest), both logos, the score or start time, LIVE while it's on, over the teams' own colours.
 - **From your Plex**: a picture from your Plex home, dimmed and slowly moving, with its title.
 - **Bouncing logo**: the TiviBro V gliding from wall to wall like the old DVD screensaver.
 
-The moving pictures are drawn by the TV's graphics chip, a little smaller than the screen and scaled up, and get smaller still on a TV that can't keep up.  A look with nothing to show (no game, no Plex, no footage yet) is skipped; the two Earth pictures are left out while Memory-safe playback is on.  Nothing stays in one place: the pictures move, the clock and cards glide smoothly, and the whole screen shifts a few pixels every minute.  **Brightness** (Dim, Medium, Full) sets how bright it all is.  Over a **paused video** it comes on too, after its own wait (5 minutes unless you choose).  The first button you press only brings TiviBro back, so it never changes the channel by accident.  While it shows, the TV's own screensaver waits; an hour in, it takes over for the night (or TiviBro's keeps going, if you choose).
+The Earth, Glass and My teams pictures are drawn by the TV's graphics chip, half the screen's size and scaled up (the Earth's edge smoothed), and get smaller still on a TV that can't keep up.  A look with nothing to show (no game, no Plex, its video not downloaded yet) is skipped; the two Earth pictures are left out while Memory-safe playback is on.  Nothing stays in one place: the pictures move, the clock and cards glide smoothly, and the whole screen shifts a few pixels every minute.  **Brightness** (Dim, Medium, Full) sets how bright it all is.  Over a **paused video** it comes on too, after its own wait (5 minutes unless you choose).  The first button you press only brings TiviBro back, so it never changes the channel by accident.  While it shows, the TV's own screensaver waits; an hour in, it takes over for the night (or TiviBro's keeps going, if you choose).
 
 **Turn the screen off instead** skips the looks: with nothing playing, the screen goes off the way the TV's own Screen off does (the sound too), and any button turns it back on.  Over a paused video the looks still show.  It needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so there the screen dims instead, and TiviBro says so the first time.
 
@@ -1505,10 +1507,12 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **What it shows** | **The looks below** · Just dim the screen | Just dim the screen: a dark veil over TiviBro instead of the looks. |
 | **Turn the screen off instead** | On · **Off** | With nothing playing, the screen goes off (a rooted TV; others dim instead). |
 | **Over a paused video** | Never · 2 · **5** · 10 minutes | A paused picture is the hardest on an OLED screen. |
-| **From the space station** | On · **Off** | Under **Looks**.  NASA's footage from the space station, downloaded once (about 27 MB) when you turn it on.  The row under it says how the download is going. |
-| **Earth at night**, **Sunrise from space**, **Northern lights**, **Nebula**, **Glass**, **Clock**, **My teams**, **From your Plex**, **Bouncing logo** | **On** | Each look on or off.  One with nothing to show is skipped. |
+| **From the space station** | On · **Off** | Under **Looks**.  NASA's footage from the space station, downloaded once (about 27 MB) when you turn it on.  **Downloaded looks** says how the download is going. |
+| **Northern lights**, **Nebula** | On · **Off** | Videos: about 18 MB each, downloaded once when you turn them on. |
+| **Earth at night**, **Sunrise from space**, **Glass**, **Clock**, **My teams**, **From your Plex**, **Bouncing logo** | **On** | Each look on or off.  One with nothing to show is skipped. |
+| **Downloaded looks** *(a video look on)* | | How the download of the video looks is going. |
 | **Family-friendly pictures only** *(From your Plex on)* | **On** · Off | Leaves titles rated R, NC-17 or TV-MA, and ones with no rating, out of the From your Plex look. |
-| **Remove the space station footage** *(downloaded, look off)* | | Frees the space it takes on the TV. |
+| **Remove downloaded looks** *(a video look downloaded, then turned off)* | | Frees the space they take on the TV. |
 | **Brightness** | Dim · **Medium** · Full | Under **How it looks**.  How bright the pictures and the clock are. |
 | **Change the look** | Every 2 · **5** · 10 · 30 minutes · Stay on one | How long each look stays when several are on. |
 | **After an hour** | **Let the TV take over** · Keep going | When nobody has come back: the TV's own screensaver (or screen off) takes over, or TiviBro's keeps going. |

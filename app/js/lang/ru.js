@@ -3076,5 +3076,11 @@ I18n.add('ru', {
   "Even volume": "Ровная громкость",
   "Even volume: off": "Ровная громкость: выкл",
   "Even volume: on": "Ровная громкость: вкл",
-  "loud adverts down, quiet scenes up": "громкая реклама тише, тихие сцены громче"
+  "loud adverts down, quiet scenes up": "громкая реклама тише, тихие сцены громче",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Облако газа и звёзд, медленно плывущее.  Видео: в первый раз скачивает около 18 МБ на телевизор (нужен сетевой помощник).",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Занавесы света над горами, отражённые в озере.  Видео: в первый раз скачивает около 18 МБ на телевизор (нужен сетевой помощник).",
+  "Downloaded looks": "Скачанные виды",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Освобождает место, занятое выключенными видеовидами.  Если снова включить один, он скачается заново.",
+  "Remove downloaded looks": "Удалить скачанные виды",
+  "Waiting to download": "Ждёт скачивания"
 });

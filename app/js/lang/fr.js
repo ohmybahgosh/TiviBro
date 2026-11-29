@@ -2231,5 +2231,11 @@ I18n.add('fr', {
   "Even volume": "Volume égalisé",
   "Even volume: off": "Volume égalisé : désactivé",
   "Even volume: on": "Volume égalisé : activé",
-  "loud adverts down, quiet scenes up": "pubs fortes baissées, scènes calmes remontées"
+  "loud adverts down, quiet scenes up": "pubs fortes baissées, scènes calmes remontées",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Un nuage de gaz et d'étoiles qui dérive lentement.  Une vidéo : télécharge environ 18 Mo sur le téléviseur la première fois (nécessite l'assistant réseau).",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Des rideaux de lumière au-dessus des montagnes, reflétés dans un lac.  Une vidéo : télécharge environ 18 Mo sur le téléviseur la première fois (nécessite l'assistant réseau).",
+  "Downloaded looks": "Ambiances téléchargées",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Libère la place des ambiances vidéo désactivées.  Si vous en réactivez une, elle est téléchargée à nouveau.",
+  "Remove downloaded looks": "Supprimer les ambiances téléchargées",
+  "Waiting to download": "En attente de téléchargement"
 });

@@ -2963,5 +2963,11 @@ I18n.add('nl', {
   "Even volume": "Gelijk volume",
   "Even volume: off": "Gelijk volume: uit",
   "Even volume: on": "Gelijk volume: aan",
-  "loud adverts down, quiet scenes up": "harde reclames zachter, rustige scènes harder"
+  "loud adverts down, quiet scenes up": "harde reclames zachter, rustige scènes harder",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Een wolk van gas en sterren die langzaam drijft.  Een video: downloadt de eerste keer ongeveer 18 MB naar de tv (heeft de Netwerkhulp nodig).",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Gordijnen van licht boven bergen, weerspiegeld in een meer.  Een video: downloadt de eerste keer ongeveer 18 MB naar de tv (heeft de Netwerkhulp nodig).",
+  "Downloaded looks": "Gedownloade beelden",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Maakt de ruimte vrij van videobeelden die uit staan.  Zet je er een weer aan, dan wordt die opnieuw gedownload.",
+  "Remove downloaded looks": "Gedownloade beelden verwijderen",
+  "Waiting to download": "Wacht op downloaden"
 });

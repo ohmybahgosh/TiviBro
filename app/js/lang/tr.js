@@ -2963,5 +2963,11 @@ I18n.add('tr', {
   "Even volume": "Dengeli ses",
   "Even volume: off": "Dengeli ses: kapalı",
   "Even volume: on": "Dengeli ses: açık",
-  "loud adverts down, quiet scenes up": "yüksek reklamlar kısık, sessiz sahneler açık"
+  "loud adverts down, quiet scenes up": "yüksek reklamlar kısık, sessiz sahneler açık",
+  "A cloud of gas and stars drifting slowly.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Yavaşça süzülen bir gaz ve yıldız bulutu.  Bir video: ilk seferde TV'ye yaklaşık 18 MB indirir (ağ yardımcısı gerekir).",
+  "Curtains of light over mountains, mirrored in a lake.  A video: downloads about 18 MB to the TV the first time (needs the network helper).": "Dağların üstünde ışık perdeleri, bir göle yansımış.  Bir video: ilk seferde TV'ye yaklaşık 18 MB indirir (ağ yardımcısı gerekir).",
+  "Downloaded looks": "İndirilen görünümler",
+  "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Kapalı video görünümlerinin kapladığı yeri açar.  Birini yeniden açarsan tekrar indirilir.",
+  "Remove downloaded looks": "İndirilen görünümleri kaldır",
+  "Waiting to download": "İndirmeyi bekliyor"
 });
