@@ -1,16 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 240, 2026-11-29)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 240
 
 - **No more spring training games in My teams in November.**  ESPN's baseball board out of season lists games months ahead; My teams and the screensaver now show only the week ahead, and a game whose time isn't set yet says Time TBD instead of 12:00am.
 - **The screensaver's clock moves without shimmering.**  It drifts a whole pixel at a time now; the date under it flickered as it slid.
 - **Long setting notes fit their panel.**  Beside the playing channel, a long note (Buffer profile's) ran out of the bottom; it's set smaller now until it fits.
 
-## 0.6.0 (alpha 239, 2026-11-29)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 239
+### In alpha 239
 
 - **USB headphones and speakers on rooted TVs.**  Settings > Audio and subtitles > USB sound output turns on the USB sound output LG built into its TVs but offers on one model only: plug in USB headphones, a headset or a USB speaker and the TV plays through it, in LG's own Sound Out menu, with the volume buttons and lip sync working.  It's the same switch as the [USB Audio](https://github.com/ohmybahgosh/WEBOS-USB-AUDIO) homebrew app (its script 1.0.1, shipped unchanged), and either one keeps it on.
 - **Guide and sync notices can be turned off.**  Settings > Guide > Guide loading notices: Always, Only when it fails, or Off.  Settings > Phone app and web editor > Say when changes arrive: the note when changes from the web editor or the phone are made.  Both are in the phone app and the web editor too.
