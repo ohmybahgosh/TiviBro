@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The loading circle stays round in the guide's small picture when the note beside it is long (discussion #36).
+
 ## 0.6.0 (alpha 242, 2026-11-29)
 
 Pre-release: expect rough edges, and keep a backup before installing.
