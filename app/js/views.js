@@ -2932,6 +2932,8 @@ var Guide = (function () {
     var detailTick = function () { if (Views.tab === 'guide' && !Views.full && rows.length && !document.hidden && !UI.modalOpen) drawDetail(); };
     setInterval(detailTick, 60000);
     document.addEventListener('visibilitychange', detailTick);
+    // ESPN's board read (a listing's game, Sports.listingGame): "NFL Football: Bears at Lions" and the score, drawn in.
+    if (typeof Sports !== 'undefined' && Sports.onChange) Sports.onChange(function () { if (Views.tab === 'guide' && !Views.full && rows.length && !UI.modalOpen) draw(); });
     built = true;
     // The groups have rows of their own height: compact, so many more show than channels do.
     var gh = GROUP_ROWS[Store.settings.guideRows] || 70;

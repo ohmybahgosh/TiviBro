@@ -347,11 +347,22 @@ var Sports = (function () {
     var m = OTA.exec(String(Library.name(c) || '').toLowerCase());
     return m && !NOT_OTA.test(m[2] || '') ? m[1] : '';
   }
-  var listingMemo = {}, listingMemoAt = 0;
+  var listingMemo = {}, listingMemoAt = 0, boardAsked = {};
+  /* Today's board for a league the guide needs (read only when Sports opened before, so a TV just started matched
+     nothing), and read again as the Sports screen would: every 30 seconds with a game on, else every 5 minutes. */
+  function boardSoon(lg) {
+    var day = store[lg] && store[lg][dayKey(0)], now = Date.now();
+    var ttl = day && day.games.some(function (g) { return g.state === 'in'; }) ? LIVE_MS : TODAY_MS;
+    if ((day && now - day.at < ttl) || now - (boardAsked[lg] || 0) < 20000) return;
+    boardAsked[lg] = now;
+    load(BY[lg], dayKey(0)).then(function () { listingMemo = {}; changed(); });
+  }
   function listingGame(c, p) {
     if (!c || !p || !p.t) return null;
     var lg = listingLeague(p.t);
-    if (!lg || !store[lg]) return null;
+    if (!lg || !loaded().some(function (l) { return l.id === lg; })) return null;           // a league shown on Sports
+    boardSoon(lg);
+    if (!store[lg]) return null;
     var now = Date.now();
     if (now - listingMemoAt > 60000) { listingMemo = {}; listingMemoAt = now; }
     var key = c.k + '|' + p.s + '|' + p.t;
