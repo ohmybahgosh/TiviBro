@@ -2,13 +2,15 @@
 
 ## Unreleased
 
-- **The guide fills in by itself again on very big lists** (#217).  Alpha 241 brought it back, but only once you left fullscreen; now it loads while a channel plays, as before alpha 238, and waits only for a 4K channel.
-
-## 0.6.0 (alpha 241, 2026-11-29)
+## 0.6.0 (alpha 242, 2026-11-29)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 241
+### New in alpha 242
+
+- **The guide fills in by itself again on very big lists** (#217).  Alpha 241 brought it back, but only once you left fullscreen; now it loads while a channel plays, as before alpha 238, and waits only for a 4K channel.
+
+### In alpha 241
 
 - **The guide is back at startup on very big lists** (#217).  Since alpha 238, a list of over 20,000 channels on a TV short of memory held the public guide while anything played, so with the last channel on at launch the guide stayed empty until loaded by hand.  It now waits only while a channel plays fullscreen or in 4K.
 - An error from a channel that had just been changed no longer shows "Cannot read property 'live' of null" (#215).
