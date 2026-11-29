@@ -1,17 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 239, 2026-11-29)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 239
 
 - **USB headphones and speakers on rooted TVs.**  Settings > Audio and subtitles > USB sound output turns on the USB sound output LG built into its TVs but offers on one model only: plug in USB headphones, a headset or a USB speaker and the TV plays through it, in LG's own Sound Out menu, with the volume buttons and lip sync working.  It's the same switch as the [USB Audio](https://github.com/ohmybahgosh/WEBOS-USB-AUDIO) homebrew app (its script 1.0.1, shipped unchanged), and either one keeps it on.
 - **Guide and sync notices can be turned off.**  Settings > Guide > Guide loading notices: Always, Only when it fails, or Off.  Settings > Phone app and web editor > Say when changes arrive: the note when changes from the web editor or the phone are made.  Both are in the phone app and the web editor too.
 - **Check for updates works when GitHub is limiting requests.**  GitHub answers 60 checks an hour per home network; past that, the check now reads the newest release from tivibro.app instead of failing.
 - **◀ from a Plex title's page opens the side menu.**  It only did from the Plex tab, so after a movie ended on its page you had to go back first.
 
-## 0.6.0 (alpha 238, 2026-11-28)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 238
+### In alpha 238
 
 - **Your teams' scores stay off movies, shows and Plex.**  The score corner shows only over live channels, never over a movie, a show, Plex, My media, a recording or catch-up.  A close-game alert isn't asked then, and a final score waits until it ends.
 - **Big playlists close TiviBro less often on TVs short of memory.**  With over 20,000 channels, the public guide now waits while something plays and while the network helper is stuck, instead of being read on top of the video or in the app's own memory, and it reads at most six country files (issues #209 to #212).
