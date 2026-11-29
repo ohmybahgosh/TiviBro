@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Dolby Vision films cropped narrower than 16:9 lose the bands at the sides.**  A 1.66:1 film kept as 3600x2160 (The Nightmare Before Christmas) still carried the disc's side bars in its Dolby Vision data, and the TV drew a faint band inside each edge.  Such a movie now goes through the converter, the picture copied and the bars cleared, in any Dolby Vision profile and with or without dialogue boost.  Needs the new converter (ffmpeg-7.1-tb8, downloaded once).
+
 - **Plex subtitles picked on a title's page show when it plays.**  From a server away from home the movie took a few seconds to start, and a subtitle file picked before Play was handed over too early and never showed.  It now waits for the movie to play, and tries the server again if it doesn't answer.
 
 - A station's "NFL Football" now shows its game as soon as its description is read, without opening the group again.

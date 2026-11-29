@@ -177,6 +177,10 @@ var Convert = (function () {
               notice: d.action === 'convert' ? 'Dolby Vision 7 as 8.1, and ' + (NAMES[d.codec] || d.codec.toUpperCase()) + ' audio converted' : 'Dolby Vision 7 played as 8.1' };
           });
         }
+        /* A Dolby Vision film cropped from 16:9 (Nightmare Before Christmas as 3600x2160) whose metadata still marks
+           the disc's bars: the TV drew bands over the picture.  Through the converter (the picture copied, the bars
+           cleared: service/convert.js dvCrop), for the TV's own player; the boost goes along when it's on. */
+        if ((d.action === 'play' || d.action === 'track') && dvBars(info, c)) return ensureKey().then(function () { var r = forBoost(info, d, o.url, fx); r.conv.fmt = 'mkv'; r.notice = ''; if (!fx) r.conv.spool = true; return r; });
         if ((d.action === 'play' || d.action === 'track') && fx) return ensureKey().then(function () { return forBoost(info, d, o.url, fx); });
         if ((d.action === 'play' || d.action === 'track') && o.spool) return ensureKey().then(function () { var r = forBoost(info, d, o.url, null); r.notice = ''; r.conv.spool = true; return r; });
         if ((d.action === 'play' || d.action === 'track') && o.sync) { var sy = forSync(info, d, c, o.url); if (sy) return ensureKey().then(function () { return sy; }); }
@@ -210,6 +214,8 @@ var Convert = (function () {
   }
   // Profile 7 as 8.1: the file is profile 7, the converter can (ffmpeg-7.1-tb3), the TV has Dolby Vision, and it isn't off.
   function dv81(info, c) { return !!(info && info.dv === 7 && info.p81 && c && c.tv && c.tv.dv8 && settings().dv7 !== 'off'); }
+  // Cropped Dolby Vision with bars to clear: the helper says it can (ffmpeg-7.1-tb8), and the TV has Dolby Vision.
+  function dvBars(info, c) { return !!(info && info.dv && info.dvCrop && c && c.tv && c.tv.dv8); }
   // A live channel whose sound turned out to be unplayable (Player's media callback).
   function planLive(url, codec, channels, rate) {
     if (!on() || !base()) return Promise.resolve(null);

@@ -67,7 +67,10 @@ function parseProbe(text) {
     var s = /^\s+Stream #0:(\d+)(?:\[0x[0-9a-fA-F]+\])?(?:\(([A-Za-z]{2,3})\))?[^:]*: (Video|Audio|Subtitle|Data|Attachment): ([A-Za-z0-9_]+)(.*)$/.exec(line);
     if (s) {
       last = null;
-      if (s[3] === 'Video' && !out.video && !/attached pic/.test(s[5])) out.video = s[4].toLowerCase();
+      if (s[3] === 'Video' && !out.video && !/attached pic/.test(s[5])) {
+        out.video = s[4].toLowerCase();
+        var wh = /\b(\d{3,5})x(\d{3,5})\b/.exec(s[5]); if (wh) { out.w = +wh[1]; out.h = +wh[2]; }
+      }
       else if (s[3] === 'Audio') {
         var rest = s[5], prof = /^\s*\(([^)]*)\)/.exec(rest);
         var hz = /, (\d{4,6}) Hz/.exec(rest);
@@ -145,6 +148,10 @@ function args(o) {
      TiviBro's patch: scripts/ffmpeg/patches/dovi-rpu-p81.patch).  The picture is the base layer's, as dovi_tool's
      "convert --discard" makes it; nothing is decoded. */
   if (o.p81) a.push('-bsf:v', 'dovi_rpu=p81=1');
+  /* A Dolby Vision film cropped from 16:9 (3600x2160 for 1.66:1, 3840x1604 for 2.39:1) whose metadata still
+     marks the disc's bars (L5): the TV drew bands over the picture.  Cleared, as p81 does for profile 7
+     (ffmpeg-7.1-tb8's crop). */
+  else if (o.dvCrop) a.push('-bsf:v', 'dovi_rpu=crop=1');
   // Dialogue boost or night mode: the chosen sound through fxChain, out as stereo Dolby Digital (the TV plays it).
   a = a.concat(o.fx ? ['-af', o.fx, '-c:a', 'ac3', '-b:a', '224k', '-ac', '2'] : audioArgs(o.track).args);
   a.push('-sn', '-dn', '-max_muxing_queue_size', '1024');
@@ -208,8 +215,9 @@ function remember(k, v) {
   probes[k] = v;
   while (probeOrder.length > 50) delete probes[probeOrder.shift()];
 }
-/* Can this converter turn profile 7 into 8.1 (ffmpeg-7.1-tb3 and later)?  Asked once. */
-var P81 = null;
+/* Can this converter turn profile 7 into 8.1 (ffmpeg-7.1-tb3 and later), and clear a cropped picture's bars
+   (CROP, tb8)?  Asked once. */
+var P81 = null, CROP = false;
 function canP81(cb) {
   if (P81 !== null) return cb(P81);
   var bin = Ffmpeg.binary(); if (!bin) return cb(false);
@@ -217,8 +225,10 @@ function canP81(cb) {
   try { p = cp.spawn(bin, ['-hide_banner', '-h', 'bsf=dovi_rpu'], { stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return cb(false); }
   p.stdout.on('data', function (d) { if (out.length < 20000) out += d; });
   p.on('error', function () { cb(false); });
-  p.on('close', function () { P81 = /\bp81\b/.test(out); cb(P81); });
+  p.on('close', function () { P81 = /\bp81\b/.test(out); CROP = /\bcrop\b/.test(out); cb(P81); });
 }
+// A picture cropped from 16:9 (wider or narrower), as the probe read its size.
+function cropped(r) { return !!(r && r.w > 0 && r.h > 0 && Math.abs(r.h * 16 - r.w * 9) > 16); }
 function probe(input, key, cb) {
   if (probes[key]) return cb(null, probes[key], true);
   var bin = Ffmpeg.binary();
@@ -238,7 +248,9 @@ function probe(input, key, cb) {
     }
     remember(key, r);
     // Profile 7: whether it can be played as 8.1 here (the stream asks for it with &dv=81).
-    if (r.dv === 7) return canP81(function (ok) { r.p81 = ok; cb(null, r, false); });
+    if (r.dv === 7) return canP81(function (ok) { r.p81 = ok; r.dvCrop = cropped(r) && CROP; cb(null, r, false); });
+    // Any Dolby Vision cropped from 16:9: whether its bars can be cleared here (the app then sends it through).
+    if (r.dv) return canP81(function () { r.dvCrop = cropped(r) && CROP; cb(null, r, false); });
     cb(null, r, false);
   });
 }
@@ -476,9 +488,12 @@ function stream(req, res, ALLOW, log, port, redact) {
   if (!track && /^[a-z0-9_]{1,20}$/i.test(q.c || '')) track = { codec: q.c.toLowerCase(), channels: Math.max(0, Math.min(16, +q.ch | 0)), rate: Math.max(0, Math.min(384000, +q.sr | 0)) };
   // &dv=81: the app wants profile 7 as 8.1 (a TV with Dolby Vision); only when the file is profile 7 and this converter can.
   var p81 = q.dv === '81' && !!(info && info.dv === 7 && P81);
-  var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, fx: fx, pace: !!(info && info.duration > 0), genpts: needsPts(info) });
+  // A cropped Dolby Vision film going to the TV's player (MKV): its bars cleared, whatever brought it here.
+  var dvCrop = !p81 && fmt === 'mkv' && !!(info && info.dvCrop);
+  var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, dvCrop: dvCrop, fx: fx, pace: !!(info && info.duration > 0), genpts: needsPts(info) });
   if (fx) log({ lv: 'info', event: 'convert dialogue boost', boost: q.b || '', night: q.n === '1' });
   if (p81) log({ lv: 'info', event: 'convert dolby vision 7 to 8.1' });
+  if (dvCrop) log({ lv: 'info', event: 'convert dolby vision bars cleared', size: info.w + 'x' + info.h });
   var p;
   try { p = spawn(bin, list); } catch (e) { res.writeHead(500, ALLOW); return res.end('could not start the converter'); }
   stats.started++;
@@ -537,5 +552,5 @@ function busy() { return current ? { pid: current.p.pid, since: current.at, spee
 // Tests: the spool's sizes.
 function _sizes(seg, ahead, behind, idle, wait) { SEG = seg; AHEAD = ahead; BEHIND = behind; if (idle) IDLE_MS = idle; if (wait) WAIT_MS = wait; }
 
-module.exports = { firstPts: firstPts, parseProbe: parseProbe, args: args, _needsPts: needsPts, audioArgs: audioArgs, fxChain: fxChain, inputFor: inputFor, isStream: isStream, stream: stream, control: control,
+module.exports = { firstPts: firstPts, parseProbe: parseProbe, args: args, _cropped: cropped, _needsPts: needsPts, audioArgs: audioArgs, fxChain: fxChain, inputFor: inputFor, isStream: isStream, stream: stream, control: control,
   busy: busy, stats: stats, _sizes: _sizes, _dvLength: dvLength, get session() { return session; }, get key() { return KEY; }, _forget: function () { probes = {}; probeOrder = []; } };

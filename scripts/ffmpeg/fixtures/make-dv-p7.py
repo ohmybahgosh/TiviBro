@@ -10,6 +10,9 @@ filter's p81 option (build.sh) and tests/unit/dovi-p81.test.js.  Not a picture a
   cc -I<ffmpeg 7.1 tree> -o gen_p7 gen_p7.c <tree>/libavcodec/libavcodec.a <tree>/libavutil/libavutil.a -lm -lpthread
   ./gen_p7 24 > rpus.bin
   python3 make-dv-p7.py bl.hevc rpus.bin dv-p7.hevc
+
+dv-p7-166.hevc is the same RPUs (taken back out of dv-p7.hevc) on a 300x180 base layer, a 1.66:1 film cropped from
+16:9: the dovi_rpu filter's crop option (and p81) clear its L5 bars (build.sh checks the RPUs change).
 """
 import re, struct, sys
 bl, rpus, out_path = sys.argv[1:4]

@@ -1,13 +1,26 @@
 --- a/libavcodec/bsf/dovi_rpu.c
 +++ b/libavcodec/bsf/dovi_rpu.c
-@@ -40,8 +40,52 @@
+@@ -40,8 +40,57 @@
  
      int strip;
      int compression;
 +    int p81;
++    int crop;
 +    int cropped;
  } DoviRpuContext;
  
++/* TiviBro: a remux cropped to the picture (3840x1604 from a 3840x2160 disc, or 3600x2160 for a 1.66:1 film)
++ * keeps the disc's L5 active area, the bars of the full frame: the TV then draws bands over the picture itself,
++ * top and bottom or at the sides.  As dovi_tool's --crop does, no bars then. */
++static void no_bars(AVDOVIMetadata *m)
++{
++    for (int i = 0; i < m->num_ext_blocks; i++) {
++        AVDOVIDmData *dm = av_dovi_get_ext(m, i);
++        if (dm->level == 5)
++            dm->l5.left_offset = dm->l5.right_offset = dm->l5.top_offset = dm->l5.bottom_offset = 0;
++    }
++}
++
 +/* TiviBro: profile 7 (UHD Blu-ray, base and enhancement layer) as profile 8.1, the way dovi_tool's
 + * "convert --discard" (mode 2) does: the enhancement layer is dropped, the RPU says there is none
 + * (disable_residual_flag), and its reshaping becomes the identity, so the base layer (HDR10) is shown with
@@ -38,32 +51,26 @@
 +    memset(map->nlq, 0, sizeof(map->nlq));
 +    map->nlq_pivots[0] = map->nlq_pivots[1] = 0;
 +
-+    /* A remux cropped to the picture (3840x1604 from a 3840x2160 disc) keeps the disc's L5 active area, the
-+     * letterbox bars of the full frame: the TV then darkens bands of the picture itself.  As dovi_tool's
-+     * --crop does, no bars then. */
-+    if (cropped) {
-+        for (int i = 0; i < m->num_ext_blocks; i++) {
-+            AVDOVIDmData *dm = av_dovi_get_ext(m, i);
-+            if (dm->level == 5)
-+                dm->l5.left_offset = dm->l5.right_offset = dm->l5.top_offset = dm->l5.bottom_offset = 0;
-+        }
-+    }
++    if (cropped)
++        no_bars(m);
 +}
 +
  static int update_rpu(AVBSFContext *bsf, const AVPacket *pkt, int flags,
                        const uint8_t *rpu, size_t rpu_size,
                        uint8_t **out_rpu, int *out_size)
-@@ -66,6 +110,9 @@
+@@ -66,6 +115,11 @@
          return ret;
      }
  
 +    if (s->p81)
 +        to_p81(metadata, s->cropped);
++    else if (s->cropped)
++        no_bars(metadata);
 +
      if (pkt && !(pkt->flags & AV_PKT_FLAG_KEY))
          flags |= FF_DOVI_COMPRESS_RPU;
      ret = ff_dovi_rpu_generate(&s->enc, metadata, flags, out_rpu, out_size);
-@@ -80,10 +127,18 @@
+@@ -80,10 +134,18 @@
                                           CodedBitstreamFragment *au)
  {
      DoviRpuContext *s = bsf->priv_data;
@@ -83,21 +90,21 @@
      if (!nal || nal->type != HEVC_NAL_UNSPEC62)
          return 0;
  
-@@ -192,6 +247,13 @@
+@@ -192,6 +254,13 @@
      s->dec.logctx = s->enc.logctx = bsf;
      s->enc.enable = 1;
  
-+    if (s->p81) {
-+        s->compression = AV_DOVI_COMPRESSION_NONE; /* profile 8.1 for TVs: uncompressed RPUs */
-+        /* Wider than 16:9: the bars were cropped off (a 2.39:1 film as 3840x1604) */
++    if (s->p81 || s->crop) {
++        s->compression = AV_DOVI_COMPRESSION_NONE; /* for TVs: uncompressed RPUs */
++        /* Not 16:9: the bars were cropped off (a 2.39:1 film as 3840x1604, a 1.66:1 one as 3600x2160) */
 +        s->cropped = bsf->par_in->width > 0 && bsf->par_in->height > 0 &&
-+                     bsf->par_in->height * 16 < bsf->par_in->width * 9 - 16;
++                     FFABS(bsf->par_in->height * 16 - bsf->par_in->width * 9) > 16;
 +    }
 +
      if (s->compression == AV_DOVI_COMPRESSION_RESERVED) {
          av_log(bsf, AV_LOG_ERROR, "Invalid compression level: %d\n", s->compression);
          return AVERROR(EINVAL);
-@@ -212,6 +274,17 @@
+@@ -212,6 +281,17 @@
              cfg = (AVDOVIDecoderConfigurationRecord *) sd->data;
              s->dec.cfg = *cfg;
  
@@ -115,11 +122,12 @@
              /* Update configuration record before setting to enc ctx */
              cfg->dv_md_compression = s->compression;
              if (s->compression && s->dec.cfg.dv_profile < 8) {
-@@ -256,6 +329,7 @@
+@@ -256,6 +336,8 @@
  #define FLAGS (AV_OPT_FLAG_VIDEO_PARAM|AV_OPT_FLAG_BSF_PARAM)
  static const AVOption dovi_rpu_options[] = {
      { "strip",          "Strip Dolby Vision metadata",  OFFSET(strip),       AV_OPT_TYPE_BOOL,  { .i64 = 0 }, 0, 1, FLAGS },
 +    { "p81",            "Convert profile 7 to profile 8.1 (drop the enhancement layer)", OFFSET(p81), AV_OPT_TYPE_BOOL, { .i64 = 0 }, 0, 1, FLAGS },
++    { "crop",           "Clear the L5 active area of a picture cropped from 16:9", OFFSET(crop), AV_OPT_TYPE_BOOL, { .i64 = 0 }, 0, 1, FLAGS },
      { "compression",    "DV metadata compression mode", OFFSET(compression), AV_OPT_TYPE_INT,   { .i64 = AV_DOVI_COMPRESSION_LIMITED }, 0, AV_DOVI_COMPRESSION_EXTENDED, FLAGS, .unit = "compression" },
          { "none",       "Don't compress metadata",      0, AV_OPT_TYPE_CONST, {.i64 = 0},                            .flags = FLAGS, .unit = "compression" },
          { "limited",    "Limited metadata compression", 0, AV_OPT_TYPE_CONST, {.i64 = AV_DOVI_COMPRESSION_LIMITED},  .flags = FLAGS, .unit = "compression" },

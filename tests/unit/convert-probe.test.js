@@ -90,6 +90,12 @@ ok('DTS at 96 kHz: AC-3 at 48 kHz too', /-ar 48000/.test(C.audioArgs({ codec: 'd
 const dvp = C.parseProbe('Input #0, matroska,webm, from \'x\':\n  Duration: 02:35:00.00, start: 0.000000, bitrate: 50000 kb/s\n  Stream #0:0: Video: hevc (Main 10), yuv420p10le(tv, bt2020nc/bt2020/smpte2084), 3840x2160, SAR 1:1 DAR 16:9, 23.98 fps\n      Side data:\n        DOVI configuration record: version: 1.0, profile: 7, level: 6, rpu flag: 1, el flag: 1, bl flag: 1, compatibility id: 6, compression: 0\n  Stream #0:1(eng): Audio: truehd, 48000 Hz, 7.1, s32 (24 bit) (default)\n');
 ok('the probe reads Dolby Vision profile 7', dvp.dv === 7 && dvp.video === 'hevc', JSON.stringify(dvp));
 ok('...and a file without it is 0', C.parseProbe('Input #0, matroska,webm, from \'x\':\n  Stream #0:0: Video: hevc (Main 10), yuv420p10le, 3840x2160\n').dv === 0);
+// A Dolby Vision film cropped from 16:9 (Nightmare Before Christmas as 3600x2160): its size read, its bars cleared.
+const nb = C.parseProbe('Input #0, matroska,webm, from \'x\':\n  Stream #0:0: Video: hevc (Main 10), yuv420p10le(tv, bt2020nc/bt2020/smpte2084), 3600x2160 [SAR 1:1 DAR 5:3], 23.98 fps\n      Side data:\n        DOVI configuration record: version: 1.0, profile: 8, level: 6, rpu flag: 1, el flag: 0, bl flag: 1, compatibility id: 1, compression: 0\n');
+ok('the probe reads the picture size', nb.w === 3600 && nb.h === 2160 && nb.dv === 8, JSON.stringify(nb));
+ok('1.66:1 and 2.39:1 are cropped, 16:9 is not', C._cropped(nb) && C._cropped({ w: 3840, h: 1604 }) && !C._cropped({ w: 3840, h: 2160 }) && !C._cropped({ w: 1920, h: 1080 }) && !C._cropped({}));
+ok('a cropped one gets dovi_rpu crop, profile 7 keeps p81 (which clears them itself)', C.args({ input: 'x', a: 0, fmt: 'mkv', dvCrop: true }).join(' ').indexOf('dovi_rpu=crop=1') > 0 &&
+  C.args({ input: 'x', a: 0, fmt: 'mkv', p81: true, dvCrop: true }).join(' ').indexOf('crop=1') < 0);
 const p81 = C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'mkv', p81: true }).join(' ');
 ok('profile 7 as 8.1: the dovi_rpu filter with p81, the video still copied', /-c:v copy -bsf:v dovi_rpu=p81=1/.test(p81), p81);
 ok('...and not otherwise', !/dovi_rpu/.test(C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'mkv' }).join(' ')));

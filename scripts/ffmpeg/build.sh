@@ -218,11 +218,17 @@ FF_COMPONENTS=(
   # the form a receiver detects as a bitstream (an opt-in passthrough to a receiver, not used yet).
   --enable-encoder=pcm_s16le
   --enable-parser=h264,hevc,av1,mpeg4video,mpegvideo,vp8,vp9,vc1,aac,aac_latm,ac3,dca,flac,mlp,mpegaudio,opus,vorbis
-  # dovi_rpu with TiviBro's p81 (patches/dovi-rpu-p81.patch): Dolby Vision profile 7 played as profile 8.1.
+  # dovi_rpu with TiviBro's p81 and crop (patches/dovi-rpu-p81.patch): Dolby Vision profile 7 played as profile 8.1,
+  # and from tb8 a cropped picture's L5 bars cleared in any profile (a 1.66:1 film as 3600x2160 drew bands at the sides).
   --enable-bsf=h264_mp4toannexb,hevc_mp4toannexb,aac_adtstoasc,extract_extradata,vp9_superframe,av1_frame_split,dovi_rpu
   --enable-muxer=matroska,mpegts,mp4,adts,null,mjpeg,image2pipe,hevc,spdif,wav
+  # From tb8: Blu-ray picture subtitles (PGS) copied out of a remux as a .sup file, for TiviBro to draw (not used yet).
+  --enable-muxer=sup
+  --enable-demuxer=sup
   # highpass, equalizer, acompressor, alimiter: dialogue boost and night mode (service/convert.js fxChain), from tb6.
   --enable-filter=aresample,aformat,anull,pan,abuffer,abuffersink,atrim,asetpts,anullsink,buffer,buffersink,scale,format,null,highpass,equalizer,acompressor,alimiter
+  # From tb8: dynaudnorm and volume, for evening out loud and quiet parts (not used yet).
+  --enable-filter=dynaudnorm,volume
 )
 
 FF_BASE=(
@@ -420,6 +426,11 @@ smoke_test() {
   grep -qE "^ V[^ ]* +mjpeg " <<<"$encs" || { echo "  FAIL: encoder mjpeg missing" >&2; fail=1; }
   # Dolby Vision profile 7 as 8.1 (convert.js): the dovi_rpu filter with TiviBro's p81 option.
   "$q" "$bin" -hide_banner -h bsf=dovi_rpu 2>/dev/null | grep -q "p81" || { echo "  FAIL: dovi_rpu p81 missing" >&2; fail=1; }
+  "$q" "$bin" -hide_banner -h bsf=dovi_rpu 2>/dev/null | grep -q "crop" || { echo "  FAIL: dovi_rpu crop missing" >&2; fail=1; }
+  grep -qE "E +sup " <<<"$("$q" "$bin" -hide_banner -muxers 2>/dev/null)" || { echo "  FAIL: muxer sup missing" >&2; fail=1; }
+  for need in dynaudnorm volume; do
+    "$q" "$bin" -hide_banner -filters 2>/dev/null | grep -qE " $need " || { echo "  FAIL: filter $need missing" >&2; fail=1; }
+  done
   local dmx; dmx="$("$q" "$bin" -hide_banner -demuxers 2>/dev/null)"
   for need in hls mpeg asf ogg wav; do
     grep -qE "^ D[^ ]* +$need " <<<"$dmx" || { echo "  FAIL: demuxer $need missing" >&2; fail=1; }
@@ -448,6 +459,22 @@ sys.exit(0 if a.count(63) > 0 and b.count(63) == 0 and b.count(62) == a.count(62
 PY
   # Every frame decoded (made tiny JPEGs: this build has no rawvideo encoder for the null muxer).
   "${ff[@]}" -xerror -f hevc -i "$t/p81.hevc" -vf scale=32:-2,format=yuvj420p -c:v mjpeg -f mjpeg "$t/p81.mjpeg" || { echo "  FAIL: the 8.1 stream does not decode" >&2; fail=1; }
+  log "[$arch] Dolby Vision cropped to 1.66:1 (300x180): the L5 bars cleared, with p81 and with crop alone"
+  # The same RPUs on a 16:9 and a 1.66:1 picture: only the cropped one's RPUs change (its L5 offsets become 0).
+  "${ff[@]}" -f hevc -i "$SCRIPT_DIR/fixtures/dv-p7-166.hevc" -c copy -bsf:v dovi_rpu=p81=1 -f hevc "$t/p81-166.hevc" || fail=1
+  "${ff[@]}" -f hevc -i "$SCRIPT_DIR/fixtures/dv-p7-166.hevc" -c copy -bsf:v dovi_rpu=compression=none -f hevc "$t/keep-166.hevc" || fail=1
+  "${ff[@]}" -f hevc -i "$SCRIPT_DIR/fixtures/dv-p7-166.hevc" -c copy -bsf:v dovi_rpu=crop=1 -f hevc "$t/crop-166.hevc" || fail=1
+  python3 - "$t/p81.hevc" "$t/p81-166.hevc" "$t/keep-166.hevc" "$t/crop-166.hevc" <<'PY' || fail=1
+import re, sys
+def rpus(f):
+    d = open(f, 'rb').read(); pos = [m.end() for m in re.finditer(b'\x00\x00\x01', d)]
+    return [d[p:(pos[i + 1] - 3 if i + 1 < len(pos) else len(d))].rstrip(b'\x00') for i, p in enumerate(pos) if (d[p] >> 1) & 0x3f == 62]
+full, cut, keep, crop = (rpus(f) for f in sys.argv[1:5])
+print('  RPUs: 16:9 p81 %d, 1.66 p81 %d, kept %d, crop %d' % (len(full), len(cut), len(keep), len(crop)))
+ok = len(full) == len(cut) == len(keep) == len(crop) > 0 and full != cut and keep != crop
+sys.exit(0 if ok else 1)
+PY
+  "${ff[@]}" -xerror -f hevc -i "$t/crop-166.hevc" -vf scale=32:-2,format=yuvj420p -c:v mjpeg -f mjpeg "$t/crop.mjpeg" || { echo "  FAIL: the cropped stream does not decode" >&2; fail=1; }
   log "[$arch] seek preview: one keyframe at 6 s -> a 160 px JPEG"
   "${ff[@]}" -threads 1 -skip_frame nokey -noaccurate_seek -ss 6 -i "$fx/dts51.mkv" -map 0:v:0 -an -frames:v 1 -fps_mode passthrough \
     -vf scale=160:-2,format=yuvj420p -q:v 7 -f mjpeg pipe:1 > "$t/frame.jpg" || fail=1
