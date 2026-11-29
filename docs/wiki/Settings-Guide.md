@@ -43,6 +43,7 @@ With public guides on, if the provider guide fails, the guide status says it is 
 | **Channel names in the guide** | **On** · Off | Off shows logos only, leaving more room for programmes. |
 | **Two-line channel names** | On · **Off** | Long channel names wrap instead of being cut off. |
 | **Mark catch-up channels** | **On** · Off | Shows **↺** on channels and programmes you can replay. |
+| **Guide loading notices** | **Always** · Only when it fails · Off | Under **Notices**, last on the page.  The small note in the corner while the guide loads ("Loading guide 45%", then "Guide loaded"), and the message when a guide source fails.  The guide's status still says how it went. |
 
 ---
 

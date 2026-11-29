@@ -1719,6 +1719,9 @@ var Settings = (function () {
     out.push(toggle('Mark catch-up channels', 'Shows ↺ on channels and programmes you can replay.', function () { return s.showCatchupMark !== false; }, function (v) { s.showCatchupMark = v; save(); relist(); }));
     // Logos and numbers, from Appearance: the guide is where people look for them.
     out = out.concat(also('look', ['Channel logos', 'Logo library', 'Logo library style', 'Show channel numbers']));
+    out.push(head('Notices'));
+    out.push(choice('Guide loading notices', 'The small note in the corner while the guide loads ("Loading guide 45%", then "Guide loaded"), and the message when a guide source fails.  Only when it fails keeps the failures; Off shows neither.  The guide\'s status above still says how it went.',
+      ['all', 'problems', 'off'], ['Always', 'Only when it fails', 'Off'], function () { return s.guideNotice === 'off' || s.guideNotice === 'problems' ? s.guideNotice : 'all'; }, function (v) { s.guideNotice = v; save(); }));
     return out;
   }
 
@@ -2116,6 +2119,9 @@ var Settings = (function () {
       phone(out);
     }
     editor(out);
+    out.push(head('Notices'));
+    out.push(toggle('Say when changes arrive', 'A short note on the TV when changes from the web editor are applied, or when settings changed on the phone while TiviBro was closed are made.  Off: they are made quietly.',
+      function () { return S().syncNotice !== false; }, function (v) { S().syncNotice = v; save(); }));
     return out;
   }
 

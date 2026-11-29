@@ -2846,5 +2846,10 @@ I18n.add('ar', {
   "Turning off DTS and TrueHD…": "جارٍ إيقاف DTS وTrueHD…",
   "Turning on DTS and TrueHD…": "جارٍ تشغيل DTS وTrueHD…",
   "Working on it (the TV's video player restarts for a moment)": "جارٍ العمل (يُعاد تشغيل مشغّل الفيديو في التلفاز للحظة)",
-  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "أثناء مشاهدتك قناة أخرى بملء الشاشة، تعرض مباراة مباشرة لفريق تتابعه نتيجتها في زاوية الشاشة، محدّثة دائمًا (تتناوب المباريات إن كانت أكثر من واحدة).  ليس المباراة التي تشاهدها (لبثها نتيجته الخاصة)، ولا فوق الأفلام أو المسلسلات أو Plex أو وسائطك الخاصة أبدًا."
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "أثناء مشاهدتك قناة أخرى بملء الشاشة، تعرض مباراة مباشرة لفريق تتابعه نتيجتها في زاوية الشاشة، محدّثة دائمًا (تتناوب المباريات إن كانت أكثر من واحدة).  ليس المباراة التي تشاهدها (لبثها نتيجته الخاصة)، ولا فوق الأفلام أو المسلسلات أو Plex أو وسائطك الخاصة أبدًا.",
+  "A short note on the TV when changes from the web editor are applied, or when settings changed on the phone while TiviBro was closed are made.  Off: they are made quietly.": "ملاحظة قصيرة على التلفاز عند تطبيق تغييرات من محرر الويب، أو عند تطبيق إعدادات تغيّرت على الهاتف بينما كان TiviBro مغلقًا.  إيقاف: تُطبَّق بصمت.",
+  "Guide loading notices": "إشعارات تحميل الدليل",
+  "Notices": "الإشعارات",
+  "Say when changes arrive": "أخبرني عند وصول تغييرات",
+  "The small note in the corner while the guide loads (\"Loading guide 45%\", then \"Guide loaded\"), and the message when a guide source fails.  Only when it fails keeps the failures; Off shows neither.  The guide's status above still says how it went.": "الملاحظة الصغيرة في الزاوية أثناء تحميل الدليل (\"تحميل الدليل 45%\" ثم \"تم تحميل الدليل\")، والرسالة عند فشل مصدر دليل.  عند الفشل فقط يُبقي الأخطاء وحدها؛ إيقاف لا يعرض أيًا منهما.  حالة الدليل أعلاه تبقى تقول كيف سارت الأمور."
 });

@@ -101,7 +101,7 @@ var SetSnap = (function () {
       if (!list.length) return;
       Store.saveSettings();
       Log.info('phone', made + ' of ' + list.length + ' settings changed on the phone while TiviBro was away, made now');
-      if (made) U.toast(made === 1 ? T('A setting changed on the phone is made now') : T('{n} settings changed on the phone are made now', { n: made }), 5000);
+      if (made && Store.settings.syncNotice !== false) U.toast(made === 1 ? T('A setting changed on the phone is made now') : T('{n} settings changed on the phone are made now', { n: made }), 5000);
       soon(3000);
     }).catch(function () {});
   }

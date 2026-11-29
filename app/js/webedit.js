@@ -294,7 +294,7 @@ var WebEdit = (function () {
       markSent(j.edits || {});
       appliedRev = j.rev;
       Log.info('webedit', 'Applied changes from the web editor (save ' + j.rev + ')');
-      U.toast('Changes from the computer applied');
+      if (Store.settings.syncNotice !== false) U.toast('Changes from the computer applied');   // Settings > Phone app and web editor
       return breathe();
     }).then(function () { return push(true); });
   }

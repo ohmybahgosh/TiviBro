@@ -72,6 +72,7 @@ To turn the TV on from the phone, switch on **Turn on via Wi-Fi** in the TV's ow
 | **New password** | | Makes a new password and logs out every browser. |
 | **Port** | **8787** · 8080 · 8000 · 9090 · 18787 · 28787 · 38787 · 48787 · 58787 · 61787 · Random high port | Change it if another device on your network already uses this port, or if your network blocks it: the high ones often get through where the common ones don't.  A random port is picked once and kept, so a saved address keeps working. |
 | **New random port** | | Only with a random port: picks a different one.  Saved addresses and bookmarks stop working. |
+| **Say when changes arrive** | **On** · Off | Under **Notices**.  A short note on the TV when changes from the web editor are applied, or when settings changed on the phone while TiviBro was closed are made.  Off: they're made quietly. |
 
 ---
 

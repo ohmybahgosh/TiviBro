@@ -81,6 +81,10 @@ const G = { sig: 's1', at: 1 };
     assert.equal(pub({ Library: { count: () => 9000 } }).pubWait(false), '');
     assert.equal(pub({ Player: { memSafe: '' } }).pubWait(false), '');
   });
+  await check('Guide loading notices: Always by default, Only when it fails or Off when chosen', () => {
+    const lv = (v) => { const c = { Store: { settings: v === undefined ? {} : { guideNotice: v } } }; vm.createContext(c); vm.runInContext(pick('app/js/epg.js', ['noticeLevel']), c); return c.noticeLevel(); };
+    assert.equal(lv(undefined), 'all'); assert.equal(lv('problems'), 'problems'); assert.equal(lv('off'), 'off'); assert.equal(lv('nonsense'), 'all');
+  });
   await check('the problem report masks server names in network errors', () => {
     const c = { Log: { redact: s => s }, Store: { settings: { playlists: [{ server: 'http://saved.example.net:8080', user: 'abc', pass: 'xyz' }] } } };
     vm.createContext(c); vm.runInContext(pick('app/js/diag.js', ['scrubber']), c);

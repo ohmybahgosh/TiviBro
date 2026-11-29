@@ -44,9 +44,15 @@ var Epg = (function () {
   }
   function hostOf(u) { var m = /^(?:https?:\/\/)?(?:[^@/]*@)?([^/:?#]+)/i.exec(u || ''); return m ? m[1] : 'guide'; }
   function mb(n) { return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB'; }
+  /* Settings > Guide > Guide loading notices (guideNotice): 'all' (the chip while it loads and "Guide loaded"),
+     'problems' (only when it fails) or 'off'.  Errors are still in the guide's status and the log either way. */
+  function noticeLevel() { var v = typeof Store !== 'undefined' && Store.settings && Store.settings.guideNotice; return v === 'off' || v === 'problems' ? v : 'all'; }
+  function failToast(msg) { if (noticeLevel() !== 'off') U.toast(msg, 4000); }
   // Small corner chip on the TV while a big guide loads, so nothing looks frozen.
   function chip(p) {
     var el = document.getElementById('epgProg'); if (!el) return;
+    var lv = noticeLevel(), bad = !p.active && (p.phase === 'error' || (p.message && p.phase === 'error'));
+    if (lv === 'off' || (lv === 'problems' && !bad)) { clearTimeout(chip.t); el.className = 'epgprog hidden'; return; }
     if (!p.active) {
       var T = function (x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : x; };
       if (p.message) { el.textContent = T(p.message); el.className = 'epgprog' + (p.phase === 'error' ? ' bad' : p.phase === 'done' ? ' ok' : ''); }
@@ -918,7 +924,7 @@ var Epg = (function () {
     var label = notice.provider ? 'Provider guide unavailable' : 'Guide sources unavailable';
     setProgress({ active: false, phase: notice.fallback ? 'fallback' : 'error', error: error, at: Date.now(),
       message: notice.fallback ? label + '; checking public guides…' : '', report: notice.report });
-    if (!notice.fallback) U.toast('Guide source failed: ' + error, 4000);
+    if (!notice.fallback) failToast('Guide source failed: ' + error);
   }
   function finishGuideNotice(notice) {
     // Public guides paused after closes: guard()'s message is the one that matters, so it stays.
@@ -1042,7 +1048,7 @@ var Epg = (function () {
           }));
           return;
         }
-        if (bad.length) U.toast('Guide source failed: ' + bad[0].error, 4000);
+        if (bad.length) failToast('Guide source failed: ' + bad[0].error);
         var progs = res.report.reduce(function (a, r) { return a + (r.programmes || 0); }, 0);
         setProgress({ active: false, phase: 'done', error: bad.length ? bad[0].error : '',
           at: Date.now(), programmes: progs, channels: Object.keys(res.map || {}).length, took: Date.now() - (progress.started || Date.now()),

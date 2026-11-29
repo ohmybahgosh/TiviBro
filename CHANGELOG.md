@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Guide and sync notices can be turned off.**  Settings > Guide > Guide loading notices: Always, Only when it fails, or Off.  Settings > Phone app and web editor > Say when changes arrive: the note when changes from the web editor or the phone are made.  Both are in the phone app and the web editor too.
 - **Check for updates works when GitHub is limiting requests.**  GitHub answers 60 checks an hour per home network; past that, the check now reads the newest release from tivibro.app instead of failing.
 - **◀ from a Plex title's page opens the side menu.**  It only did from the Plex tab, so after a movie ended on its page you had to go back first.
 

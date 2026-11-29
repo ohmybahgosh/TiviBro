@@ -1039,6 +1039,7 @@ To turn the TV on from the phone, switch on **Turn on via Wi-Fi** in the TV's ow
 | **New password** | | Makes a new password and logs out every browser. |
 | **Port** | **8787** · 8080 · 8000 · 9090 · 18787 · 28787 · 38787 · 48787 · 58787 · 61787 · Random high port | Change it if another device on your network already uses this port, or if your network blocks it: the high ones often get through where the common ones don't.  A random port is picked once and kept, so a saved address keeps working. |
 | **New random port** | | Only with a random port: picks a different one.  Saved addresses and bookmarks stop working. |
+| **Say when changes arrive** | **On** · Off | Under **Notices**.  A short note on the TV when changes from the web editor are applied, or when settings changed on the phone while TiviBro was closed are made.  Off: they're made quietly. |
 
 ### Settings: Guide
 
@@ -1083,6 +1084,7 @@ With public guides on, if the provider guide fails, the guide status says it is 
 | **Channel names in the guide** | **On** · Off | Off shows logos only, leaving more room for programmes. |
 | **Two-line channel names** | On · **Off** | Long channel names wrap instead of being cut off. |
 | **Mark catch-up channels** | **On** · Off | Shows **↺** on channels and programmes you can replay. |
+| **Guide loading notices** | **Always** · Only when it fails · Off | Under **Notices**, last on the page.  The small note in the corner while the guide loads ("Loading guide 45%", then "Guide loaded"), and the message when a guide source fails.  The guide's status still says how it went. |
 
 ### Settings: Channels and groups
 

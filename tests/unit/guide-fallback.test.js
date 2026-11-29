@@ -5,7 +5,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),acorn=require('
 const src=fs.readFileSync('app/js/epg.js','utf8');
 const ast=acorn.parse(src,{ecmaVersion:2016});
 const init=ast.body.find(n=>n.type==='VariableDeclaration').declarations[0].init.callee.body.body;
-const names=['mainGuideFailure','finishGuideNotice'];
+const names=['mainGuideFailure','finishGuideNotice','noticeLevel','failToast'];
 const code=init.filter(n=>n.type==='FunctionDeclaration'&&names.includes(n.id.name)).map(n=>src.slice(n.start,n.end)).join('\n');
 let fails=0;
 function check(name,fn){try{fn();console.log('PASS '+name);}catch(e){fails++;console.error('FAIL '+name+': '+e.message);}}
