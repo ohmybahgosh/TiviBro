@@ -175,30 +175,32 @@
 </tr>
 </table>
 
-## New in alpha 237
+## New in alpha 239
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🔊 DTS and Dolby TrueHD, decoded on the TV
+### 🎧 USB headphones and speakers, a first on LG TVs
 
-LG left the DTS and TrueHD decoders out of its newer TVs.  On a rooted TV, **Settings > Audio and subtitles > Decode DTS and TrueHD on the TV** puts them back, so DTS, DTS-HD MA and TrueHD play at full quality, 7.1 included, instead of being converted.  It's the work of [DTS Restore Plus](https://github.com/josippapez/dts_restore_plus) by josippapez: TiviBro downloads it, checks your firmware is one they've verified, and turns it on, so there's no second app to install.  Big thanks to them.
+LG built a whole **USB Device** sound output into its TVs and turned it on for one model.  On a rooted TV, **Settings > Audio and subtitles > USB sound output** turns it on: plug in USB headphones, a headset or a USB speaker and the TV plays through it, in LG's own Sound Out menu, with the volume buttons, mute and lip sync working.  It shares one switch with the [USB Audio](https://github.com/ohmybahgosh/WEBOS-USB-AUDIO) homebrew app, so either can turn it on.
 
 </td>
 <td width="50%" valign="top">
 
-### 🎞️ Older files, and your asks
+### 🔕 Quieter, when you want it
 
-**My media plays older video files** (MPEG and DVD, Windows Media, Flash, 3GP, AVCHD, Ogg and DivX), and **Apple Lossless** sound converts.  The screensaver can **just dim the screen**.  **Every college game** reaches My teams, not only ranked ones, and **rewind works** with the Player set to the TV's own.
+**Guide loading notices** can show only failures, or nothing, and **Say when changes arrive** turns off the notes for changes from the phone or the web editor.  **Check for updates** keeps working when GitHub limits your network, and **◀** on a Plex title's page opens the side menu.
 
 </td>
 </tr>
 </table>
 
 <details>
-<summary><b>Earlier highlights: Formula 1 and cricket sides (235), the OLED screensaver and cricket (234), Plex (229), dialogue boost (221), skip intro (208) and Sports (189)</b></summary>
+<summary><b>Earlier highlights: DTS and TrueHD on the TV (237), Formula 1 and cricket sides (235), the OLED screensaver and cricket (234), Plex (229), dialogue boost (221), skip intro (208) and Sports (189)</b></summary>
 <br>
+
+**🔊 Alpha 237: DTS and Dolby TrueHD decoded on the TV.**  On a rooted TV, TiviBro puts back the decoders LG left out with [DTS Restore Plus](https://github.com/josippapez/dts_restore_plus) by josippapez, so DTS-HD MA and TrueHD play at full quality, with no second app.  My media plays older video files too.  [Release notes](https://github.com/ohmybahgosh/TiviBro/releases/tag/v0.6.0-alpha.237)
 
 **🏎️ Alpha 235: Formula 1 weekends, and your cricket sides.**  Formula 1 in Sports by session, with the first three once each has run and the drivers' championship; follow Formula 1 and the sessions you pick go to My teams.  Follow your cricket side like any team.  The screensaver can turn the screen off instead, and ClearKey channels play when their stream names Widevine.  [Release notes](https://github.com/ohmybahgosh/TiviBro/releases/tag/v0.6.0-alpha.235)
 
