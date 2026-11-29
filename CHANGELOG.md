@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 244, 2026-11-29)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 244
 
 - **Blu-ray picture subtitles show.**  Remuxes often carry only the disc's own subtitles (PGS), which are pictures rather than text, and TiviBro couldn't show them.  They now appear in the subtitle menu with the others and are drawn where the disc put them, in its own colours.
 
@@ -16,11 +20,7 @@
 
 - A station's "NFL Football" now shows its game as soon as its description is read, without opening the group again.
 
-## 0.6.0 (alpha 243, 2026-11-29)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 243
+### In alpha 243
 
 - **Long words in Settings scroll across** (discussion #36).  A value too long for its button ("A DNS server I type (IPv4, IPv6 or over HTTPS)") and a Settings home tile's long line were cut short with "…"; on the focused one they now scroll, as names do in the lists and the guide.
 
