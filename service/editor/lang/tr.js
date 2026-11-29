@@ -2160,5 +2160,6 @@ I18n.add('tr', {
   "Playing {x} on the TV": "{x} TV'de oynatılıyor",
   "Trailer on TV": "TV'de fragman",
   "Trailer on YouTube": "YouTube'da fragman",
-  "on TV": "TV'de"
+  "on TV": "TV'de",
+  "Time TBD": "Saat belli değil"
 });

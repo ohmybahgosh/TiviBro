@@ -99,7 +99,8 @@ var Sports = (function () {
     var nets = [];
     (c.broadcasts || []).forEach(function (b) { (b.names || []).forEach(function (n) { if (nets.indexOf(n) < 0) nets.push(n); }); });
     (c.geoBroadcasts || []).forEach(function (b) { var n = b.media && b.media.shortName; if (n && nets.indexOf(n) < 0) nets.push(n); });
-    return { id: String(e.id), lg: lg.id, s: Date.parse(e.date || c.date) || 0, state: ty.state || 'pre', done: !!ty.completed,
+    // tbd: ESPN has the day but not the time yet (timeValid false: spring training months ahead, set at midnight Eastern).
+    return { id: String(e.id), lg: lg.id, s: Date.parse(e.date || c.date) || 0, state: ty.state || 'pre', done: !!ty.completed, tbd: c.timeValid === false,
       detail: ty.shortDetail || ty.detail || '', clock: st.displayClock || '', period: st.period || 0, name: e.name || e.shortName || '',
       teams: teams, nets: nets, venue: c.venue && c.venue.fullName || '', note: (c.notes || [])[0] && c.notes[0].headline || '' };
   }
@@ -531,10 +532,15 @@ var Sports = (function () {
     var ra = a.state === 'in' ? 0 : a.state === 'pre' ? 1 : 2, rb = b.state === 'in' ? 0 : b.state === 'pre' ? 1 : 2;
     return ra - rb || (ra === 2 ? b.s - a.s : a.s - b.s);
   }
+  var WEEK = 7 * 86400e3;
+  // A game's start time for the screen, or "Time TBD" when ESPN has only its day.
+  function when(g) { return g.tbd ? (typeof I18n !== 'undefined' ? I18n.t('Time TBD') : 'Time TBD') : U.hhmm(g.s); }
   function rows(t) {
     t = t || function (x, v) { return String(x).replace(/\{([a-z])\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
     var now = Date.now(), out = [], every = all(), seen = {};
-    var my = every.filter(function (g) { if (seen[g.id] || !follows(g)) return false; seen[g.id] = 1; return g.state === 'pre' ? g.s > now - 6 * 3600e3 : g.state === 'in'; }).sort(order).slice(0, 14);
+    /* Coming games of the week ahead only: ESPN's MLB board in November answers with spring training in February,
+       and a Tigers game three months off sat in My teams and on the screensaver as Friday 12:00am. */
+    var my = every.filter(function (g) { if (seen[g.id] || !follows(g)) return false; seen[g.id] = 1; return g.state === 'pre' ? g.s > now - 6 * 3600e3 && g.s < now + WEEK : g.state === 'in'; }).sort(order).slice(0, 14);
     if (my.length) out.push({ id: 'mine', title: t('My teams'), sub: t('on now first, then what\'s next'), items: my });
     seen = {};
     var live = every.filter(function (g) { if (seen[g.id] || g.state !== 'in') return false; seen[g.id] = 1; return BY[g.lg] && leagues().indexOf(BY[g.lg]) >= 0 || follows(g); }).sort(order);
@@ -583,7 +589,7 @@ var Sports = (function () {
   // "Lions at Packers" (the guide's and reminders' way of naming a game); a race weekend's "Qatar Grand Prix: Qualifying".
   function title(g) { return g.teams.length === 2 ? g.teams[0].name + ' at ' + g.teams[1].name : g.session ? g.name + ': ' + g.session : g.name; }
 
-  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, byId: byId, summary: summary, gameOn: gameOn, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
+  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, byId: byId, summary: summary, gameOn: gameOn, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf,
     channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();

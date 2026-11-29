@@ -71,7 +71,7 @@ private fun status(g: SportGame, now: Long): String = when {
     g.hidden -> if (g.live) tr("On now, score hidden") else tr("Played, score hidden")
     g.state == "in" -> g.detail.replace(Regex("\\s+-\\s+"), " ")
     g.state == "post" -> tr("Final") + (Regex("OT|SO|/\\d").find(g.detail)?.let { " " + g.detail.replace(Regex("^Final/?", RegexOption.IGNORE_CASE), "") } ?: "")
-    else -> dateOf(g.start) + "  ·  " + clock(g.start)
+    else -> dateOf(g.start) + "  ·  " + if (g.tbd) tr("Time TBD") else clock(g.start)
 }
 /** "Sat, Nov 22", in the phone's own date format. */
 private fun dateOf(t: Long): String = android.text.format.DateFormat.format(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "EEEMMMd"), t).toString()

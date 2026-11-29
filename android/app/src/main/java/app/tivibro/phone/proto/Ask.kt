@@ -172,6 +172,7 @@ data class VodInfo(
 }
 
 /* Sports (sports.js on the TV, phone.js 'sports'): the rows of the TV's Sports screen, and one game's page.
+   [SportGame.tbd]: ESPN has only the day, not the time yet (shown as "Time TBD").
    A team whose scores are hidden on the TV comes without its score ([SportGame.hidden]). */
 /** A team in a game.  [eid]: ESPN's own id for it (from TiviBro 224; the Sports widget reads ESPN with it).  [text]: a
     score written out, as cricket's are ("245/6 (42.3 ov)"; [score] is then null). */
@@ -206,7 +207,7 @@ data class SportSummary(val lines: List<SportLine>, val leaders: List<SportLeade
 }
 data class SportGame(val id: String, val league: String, val start: Long, val state: String, val detail: String, val hidden: Boolean, val name: String,
                      val teams: List<SportTeam>, val nets: List<String>, val venue: String, val note: String, val chans: List<SportChan>, val reminder: Boolean,
-                     val sum: SportSummary? = null, val lg: String = "") {
+                     val sum: SportSummary? = null, val lg: String = "", val tbd: Boolean = false) {
     val live get() = state == "in"
     val mine get() = teams.any { it.mine }
     /** "Lions at Packers", as the guide says it. */
@@ -216,7 +217,7 @@ data class SportGame(val id: String, val league: String, val start: Long, val st
             j.optString("name"), j.optJSONArray("teams").list { SportTeam.from(it) },
             j.optJSONArray("nets")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(), j.optString("venue"), j.optString("note"),
             j.optJSONArray("chans").list { c -> SportChan(c.optString("k"), c.optString("n"), c.optString("logo"), c.optString("what")) }, j.optInt("r") == 1,
-            SportSummary.from(j.optJSONObject("sum")), j.optString("lg"))
+            SportSummary.from(j.optJSONObject("sum")), j.optString("lg"), j.optInt("tbd") == 1)
     }
 }
 data class SportRow(val id: String, val title: String, val sub: String, val games: List<SportGame>)

@@ -64,6 +64,22 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     return out;
   });
   ok('the help panel is never drawn over the playing channel\'s name and lines', !over.length, JSON.stringify(over.slice(0, 6)));
+  // Every row's note fits its panel beside the picture (Buffer profile's ran out of the bottom): set smaller when long.
+  const cut = await ev(async () => {
+    const out = [];
+    for (const s of Settings.phone.sections()) {
+      Settings.section(s.id); await new Promise((r) => setTimeout(r, 60));
+      UI.press('right'); await new Promise((r) => setTimeout(r, 60));
+      for (let i = 0; i < 40; i++) {
+        const h = document.getElementById('setHelp');
+        if (h && !h.classList.contains('empty') && h.scrollHeight > h.clientHeight + 2) out.push(s.id + ': ' + (h.querySelector('b') || {}).textContent + ' ' + h.scrollHeight + '>' + h.clientHeight);
+        const f = document.querySelector('#setBody .opt.focus'); UI.press('down'); await new Promise((r) => setTimeout(r, 30));
+        if (document.querySelector('#setBody .opt.focus') === f) break;
+      }
+    }
+    return out;
+  });
+  ok('every setting\'s note fits its panel beside the picture', !cut.length, JSON.stringify(cut.slice(0, 8)));
   await page.waitForTimeout(1500);
   ok('and it is still playing after going through every section', await ev(() => Views.pipOn && document.getElementById('video').currentTime) > st.t0);
   // A player setting starts it again; the set-up screen stops it.

@@ -2883,5 +2883,6 @@ I18n.add('hr', {
   "this TV has no USB audio driver": "ovaj televizor nema USB audio upravljački program",
   "this TV has no node": "ovaj televizor nema node",
   "this TV's sound settings have no USB output": "postavke zvuka ovog televizora nemaju USB izlaz",
-  "this TV's sound system has no USB output": "zvučni sustav ovog televizora nema USB izlaz"
+  "this TV's sound system has no USB output": "zvučni sustav ovog televizora nema USB izlaz",
+  "Time TBD": "Vrijeme nije određeno"
 });

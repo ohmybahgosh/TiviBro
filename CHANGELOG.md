@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **No more spring training games in My teams in November.**  ESPN's baseball board out of season lists games months ahead; My teams and the screensaver now show only the week ahead, and a game whose time isn't set yet says Time TBD instead of 12:00am.
+- **The screensaver's clock moves without shimmering.**  It drifts a whole pixel at a time now; the date under it flickered as it slid.
+- **Long setting notes fit their panel.**  Beside the playing channel, a long note (Buffer profile's) ran out of the bottom; it's set smaller now until it fits.
+
 ## 0.6.0 (alpha 239, 2026-11-29)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -2160,5 +2160,6 @@ I18n.add('nl', {
   "Playing {x} on the TV": "{x} wordt afgespeeld op de tv",
   "Trailer on TV": "Trailer op tv",
   "Trailer on YouTube": "Trailer op YouTube",
-  "on TV": "op tv"
+  "on TV": "op tv",
+  "Time TBD": "Tijd nog onbekend"
 });

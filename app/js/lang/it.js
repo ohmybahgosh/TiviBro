@@ -2897,5 +2897,6 @@ I18n.add('it', {
   "this TV has no USB audio driver": "questo TV non ha un driver audio USB",
   "this TV has no node": "questo TV non ha node",
   "this TV's sound settings have no USB output": "le impostazioni audio di questo TV non hanno un'uscita USB",
-  "this TV's sound system has no USB output": "il sistema audio di questo TV non ha un'uscita USB"
+  "this TV's sound system has no USB output": "il sistema audio di questo TV non ha un'uscita USB",
+  "Time TBD": "Orario da definire"
 });

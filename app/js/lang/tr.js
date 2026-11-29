@@ -2897,5 +2897,6 @@ I18n.add('tr', {
   "this TV has no USB audio driver": "bu TV'nin USB ses sürücüsü yok",
   "this TV has no node": "bu TV'de node yok",
   "this TV's sound settings have no USB output": "bu TV'nin ses ayarlarında USB çıkışı yok",
-  "this TV's sound system has no USB output": "bu TV'nin ses sisteminde USB çıkışı yok"
+  "this TV's sound system has no USB output": "bu TV'nin ses sisteminde USB çıkışı yok",
+  "Time TBD": "Saat belli değil"
 });

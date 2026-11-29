@@ -112,7 +112,7 @@ var Saver = (function () {
     if (typeof Log !== 'undefined') Log.info('app', 'Screensaver on (' + looksOn().join(', ') + ')');
     readHome(); readGames();
     pick(); nudge();
-    ticks.push(setInterval(clock, 15000));
+    ticks.push(setInterval(clock, 15000), setInterval(wander, 1000));
   }
   function hide() {
     if (!on) return false;
@@ -149,7 +149,7 @@ var Saver = (function () {
     [].forEach.call(document.querySelectorAll('#saver .sv-time'), function (x) { x.textContent = timeNow(); });
     [].forEach.call(document.querySelectorAll('#saver .sv-date'), function (x) { x.textContent = dateNow(); });
   }
-  // The look itself: one block of markup per look; the slow movement is CSS (app.css, .saver).
+  // The look itself: one block of markup per look; the slow movement is CSS (app.css, .saver), the clock's drift wander().
   function draw() {
     var l = document.getElementById('saverLayer'); if (!l) return;
     var g = games(), next = g.filter(function (x) { return x.state !== 'post'; })[0];
@@ -168,6 +168,17 @@ var Saver = (function () {
     } else {
       l.innerHTML = '<div class="sv-wander">' + time + (next ? gameCard(next, true) : '') + '</div>';
     }
+    wander();
+  }
+  /* The clock and the teams' slow drift (.sv-wander), moved here in whole pixels once a second.  As a CSS animation
+     the text slid by fractions of a pixel, and the thin date under the clock shimmered as it went.  The same path:
+     four corners in 5 minutes, eased between them. */
+  var PATH = { n: [[0, 0], [300, -120], [560, 100], [140, 180]], wide: [[0, 0], [380, 40], [600, 90], [200, 120]] }, DRIFT_MS = 300000;
+  function wander() {
+    var w = document.querySelector('#saver .sv-wander'); if (!w) return;
+    var pts = PATH[w.classList.contains('wide') ? 'wide' : 'n'], f = ((Date.now() - since) % DRIFT_MS) / DRIFT_MS * pts.length;
+    var i = Math.floor(f), k = f - i, a = pts[i], b = pts[(i + 1) % pts.length], e = k * k * (3 - 2 * k);
+    w.style.transform = 'translate(' + Math.round(a[0] + (b[0] - a[0]) * e) + 'px,' + Math.round(a[1] + (b[1] - a[1]) * e) + 'px)';
   }
   /* The bouncing V: the TiviBro mark drawn as two rounded strokes (crisp at any size), its colours set by a class. */
   var V_SVG = '<svg class="sv-v" width="240" height="210" viewBox="0 0 240 210"><defs><linearGradient id="svVg" x1="0" y1="0" x2="0" y2="1">' +
@@ -202,7 +213,7 @@ var Saver = (function () {
       var logo = src ? '<img class="sv-logo" src="' + esc(src) + '" alt="">' : '';
       return '<div class="sv-team' + (right ? ' r' : '') + '">' + (right ? '<span>' + esc(m.name) + '</span>' + logo : logo + '<span>' + esc(m.name) + '</span>') + '</div>';
     };
-    var when = typeof U !== 'undefined' && U.hhmm ? U.hhmm(x.s) : '';
+    var when = Sports.when ? Sports.when(x) : U.hhmm(x.s);
     var mid = on || done ? '<b>' + esc(a.score + ' – ' + b.score) + '</b><small>' + esc(on ? (x.detail || T('Live')) : T('Final')) + '</small>'
       : '<b>' + esc(when) + '</b><small>' + esc(new Date(x.s).toDateString() === new Date().toDateString() ? T('Today') : dayOf(x.s)) + '</small>';
     return '<div class="sv-card' + (on ? ' live' : '') + (small ? ' small' : '') + '">' + team(a) + '<div class="sv-mid">' + mid + '</div>' + team(b, true) + '</div>';

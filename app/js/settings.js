@@ -2785,6 +2785,14 @@ var Settings = (function () {
     if (e._help && !extra) h.appendChild(U.el('p', '', e._help));
     if (e._how) h.appendChild(U.el('div', 'sh-how', e._how));
     if (extra) try { h.appendChild(extra()); } catch (x) {}
+    fitHelp(h);
+  }
+  /* A long note set smaller, a step at a time, until the whole of it fits the panel: under the playing channel's
+     picture the panel is short, and Buffer profile's note ran out of the bottom of it. */
+  var FIT = ['fit1', 'fit2', 'fit3'];
+  function fitHelp(h) {
+    FIT.forEach(function (c) { h.classList.remove(c); });
+    for (var i = 0; i < FIT.length && h.scrollHeight > h.clientHeight + 2; i++) { if (i) h.classList.remove(FIT[i - 1]); h.classList.add(FIT[i]); }
   }
   /* With a channel playing in the corner, the panel goes just under its name and programme, wherever they end: a
      long programme name on two lines ran under a fixed spot (392 px), and the panel covered its last lines. */
@@ -2795,6 +2803,7 @@ var Settings = (function () {
     var top = Math.round(last.getBoundingClientRect().bottom - box.getBoundingClientRect().top + 20);
     if (top < 0) { h.style.top = ''; h.style.maxHeight = ''; return; }
     h.style.top = top + 'px'; h.style.maxHeight = 'calc(100% - ' + top + 'px)';
+    fitHelp(h);
   }
   // What the remote does on a row, in plain words, for the panel.
   function howTo(k, tone, it) {

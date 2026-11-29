@@ -2883,5 +2883,6 @@ I18n.add('ar', {
   "this TV has no USB audio driver": "لا يوجد في هذا التلفاز برنامج تشغيل صوت USB",
   "this TV has no node": "لا يوجد node في هذا التلفاز",
   "this TV's sound settings have no USB output": "لا تحتوي إعدادات صوت هذا التلفاز على مخرج USB",
-  "this TV's sound system has no USB output": "لا يحتوي نظام صوت هذا التلفاز على مخرج USB"
+  "this TV's sound system has no USB output": "لا يحتوي نظام صوت هذا التلفاز على مخرج USB",
+  "Time TBD": "الوقت لم يُحدَّد"
 });

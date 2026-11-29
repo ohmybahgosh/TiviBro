@@ -3010,5 +3010,6 @@ I18n.add('ru', {
   "this TV has no USB audio driver": "у этого телевизора нет драйвера USB-аудио",
   "this TV has no node": "на этом телевизоре нет node",
   "this TV's sound settings have no USB output": "в настройках звука этого телевизора нет USB-выхода",
-  "this TV's sound system has no USB output": "в звуковой системе этого телевизора нет USB-выхода"
+  "this TV's sound system has no USB output": "в звуковой системе этого телевизора нет USB-выхода",
+  "Time TBD": "Время уточняется"
 });

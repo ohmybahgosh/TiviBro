@@ -2160,5 +2160,6 @@ I18n.add('hi', {
   "Playing {x} on the TV": "TV पर {x} चल रहा है",
   "Trailer on TV": "TV पर ट्रेलर",
   "Trailer on YouTube": "YouTube पर ट्रेलर",
-  "on TV": "TV पर"
+  "on TV": "TV पर",
+  "Time TBD": "समय तय नहीं"
 });

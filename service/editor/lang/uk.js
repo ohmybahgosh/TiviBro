@@ -2160,5 +2160,6 @@ I18n.add('uk', {
   "Playing {x} on the TV": "{x} відтворюється на ТВ",
   "Trailer on TV": "Трейлер на ТВ",
   "Trailer on YouTube": "Трейлер на YouTube",
-  "on TV": "на ТВ"
+  "on TV": "на ТВ",
+  "Time TBD": "Час уточнюється"
 });

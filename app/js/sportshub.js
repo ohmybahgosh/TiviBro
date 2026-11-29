@@ -57,7 +57,7 @@ var SportsHub = (function () {
   function cardWhen(g) {
     if (g.state === 'in') return status(g);
     if (g.state === 'post') return status(g) + '  ·  ' + U.dateShort(g.s);
-    return U.dateShort(g.s) + '  ·  ' + U.hhmm(g.s);
+    return U.dateShort(g.s) + '  ·  ' + Sports.when(g);
   }
   function status(g) {
     if (g.state !== 'pre' && Sports.hidden(g)) return g.state === 'in' ? T('On now, score hidden') : T('Played, score hidden');
@@ -65,7 +65,7 @@ var SportsHub = (function () {
     // Cricket says how it ended ("New Zealand won by 6 wickets", "Match drawn").
     if (g.state === 'post') return g.text && g.detail ? g.detail : T('Final') + (/OT|SO|\/\d/.test(g.detail) ? ' ' + g.detail.replace(/^Final\/?/i, '') : '');
     var d = U.day(g.s);
-    return (d === T('Today') ? '' : d + ' ') + U.hhmm(g.s);
+    return (d === T('Today') ? '' : d + ' ') + Sports.when(g);
   }
   /* A small colour picture of the sport, on each card and before a league's row (32 x 32, flat, no ids). */
   var SPORT_ICON = {
@@ -227,7 +227,7 @@ var SportsHub = (function () {
     cs.slice(0, 4).forEach(function (x) { items.push({ label: T('Watch {x} now', { x: Library.name(x.c) }), icon: 'play', action: function () { play(x.c, null, g); } }); });
     var rec = recordItem(g, cs); if (rec) items.push({ label: T(rec.label), sub: rec.sub, icon: rec.icon, action: rec.action });
     items.push({ label: T('Cancel'), icon: 'close', current: true });
-    UI.menu(RAW(Sports.title(g)) + ',  ' + (g.state === 'pre' ? U.day(g.s) + ' ' + U.hhmm(g.s) : status(g)), items);
+    UI.menu(RAW(Sports.title(g)) + ',  ' + (g.state === 'pre' ? U.day(g.s) + ' ' + Sports.when(g) : status(g)), items);
   }
   /* Record on a USB drive (when recording is set up): the guide's programme for the game on your best channel,
      else the game's time (3 1/2 hours) on it.  null without recording, or for a game that's over. */
@@ -377,7 +377,7 @@ var SportsHub = (function () {
       mid.appendChild(U.el('div', 'sp-big ev', RAW(g.name)));
       if (g.session) mid.appendChild(U.el('div', 'sp-note', T(g.session) + (g.top && g.top.length ? '   ·   ' + g.top.join('   ') : '') + (g.venue ? '   ·   ' + g.venue : '')));
     }
-    else mid.appendChild(U.el('div', 'sp-big pre', g.state === 'pre' ? U.hhmm(g.s) : T('Score hidden')));
+    else mid.appendChild(U.el('div', 'sp-big pre', g.state === 'pre' ? Sports.when(g) : T('Score hidden')));
     var line = U.el('div', 'sp-wline');
     if (g.state === 'in') line.appendChild(U.el('span', 'sp-live', T('LIVE')));
     line.appendChild(U.el('span', 'sp-whtx', [g.state === 'pre' ? '' : status(g), g.state === 'pre' ? U.day(g.s) : '', Sports.league(g.lg).name, g.nets[0] || ''].filter(Boolean).join('   ·   ')));

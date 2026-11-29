@@ -2883,5 +2883,6 @@ I18n.add('hi', {
   "this TV has no USB audio driver": "इस टीवी में USB ऑडियो ड्राइवर नहीं है",
   "this TV has no node": "इस टीवी में node नहीं है",
   "this TV's sound settings have no USB output": "इस टीवी की साउंड सेटिंग में USB आउटपुट नहीं है",
-  "this TV's sound system has no USB output": "इस टीवी के साउंड सिस्टम में USB आउटपुट नहीं है"
+  "this TV's sound system has no USB output": "इस टीवी के साउंड सिस्टम में USB आउटपुट नहीं है",
+  "Time TBD": "समय तय नहीं"
 });

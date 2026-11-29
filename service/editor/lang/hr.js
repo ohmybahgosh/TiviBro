@@ -2160,5 +2160,6 @@ I18n.add('hr', {
   "Playing {x} on the TV": "{x} se reproducira na TV-u",
   "Trailer on TV": "Najava na TV-u",
   "Trailer on YouTube": "Najava na YouTubeu",
-  "on TV": "na TV-u"
+  "on TV": "na TV-u",
+  "Time TBD": "Vrijeme nije određeno"
 });

@@ -3516,5 +3516,6 @@ I18n.add('pt-BR', {
   "this TV has no USB audio driver": "esta TV não tem driver de áudio USB",
   "this TV has no node": "esta TV não tem node",
   "this TV's sound settings have no USB output": "as configurações de som desta TV não têm saída USB",
-  "this TV's sound system has no USB output": "o sistema de som desta TV não tem saída USB"
+  "this TV's sound system has no USB output": "o sistema de som desta TV não tem saída USB",
+  "Time TBD": "Horário a definir"
 });

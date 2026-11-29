@@ -2160,5 +2160,6 @@ I18n.add('de', {
   "Playing {x} on the TV": "{x} läuft auf dem TV",
   "Trailer on TV": "Trailer auf dem TV",
   "Trailer on YouTube": "Trailer auf YouTube",
-  "on TV": "auf dem TV"
+  "on TV": "auf dem TV",
+  "Time TBD": "Uhrzeit offen"
 });

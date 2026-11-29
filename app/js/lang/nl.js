@@ -2897,5 +2897,6 @@ I18n.add('nl', {
   "this TV has no USB audio driver": "deze tv heeft geen USB-audiodriver",
   "this TV has no node": "deze tv heeft geen node",
   "this TV's sound settings have no USB output": "de geluidsinstellingen van deze tv hebben geen USB-uitvoer",
-  "this TV's sound system has no USB output": "het geluidssysteem van deze tv heeft geen USB-uitvoer"
+  "this TV's sound system has no USB output": "het geluidssysteem van deze tv heeft geen USB-uitvoer",
+  "Time TBD": "Tijd nog onbekend"
 });

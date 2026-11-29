@@ -1372,6 +1372,10 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .set-help b{display:block;font-size:28px;font-weight:700;line-height:1.25;margin-bottom:12px}
 .set-help p{margin:0 0 14px;color:#c7cee6}
 .set-help .sh-how{color:var(--accent-text);font-size:21px}
+/* A long note that doesn't fit the panel (settings.js fitHelp): smaller steps. */
+.set-help.fit1{font-size:20px;line-height:1.38;padding:22px 24px}.set-help.fit1 b{font-size:25px}.set-help.fit1 .sh-how{font-size:19px}
+.set-help.fit2{font-size:18px;line-height:1.32;padding:18px 22px}.set-help.fit2 b{font-size:22px;margin-bottom:8px}.set-help.fit2 p{margin-bottom:10px}.set-help.fit2 .sh-how{font-size:17px}
+.set-help.fit3{font-size:16px;line-height:1.28;padding:16px 20px}.set-help.fit3 b{font-size:20px;margin-bottom:6px}.set-help.fit3 .sh-k{margin-bottom:6px}.set-help.fit3 p{margin-bottom:8px}.set-help.fit3 .sh-how{font-size:16px}
 /* A button that does its job now: filled, like a button.  One that deletes or resets: red, and it asks first. */
 .set-body .opt.tone-go .ol{color:var(--text)}
 .set-body .opt.tone-go{background:linear-gradient(90deg,rgba(91,140,255,.16),transparent 75%)}
@@ -1536,13 +1540,12 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .saver.dim .saver-layer{display:none}
 .saver-layer{position:absolute;top:0;left:0;width:1920px;height:1080px;transition:transform 4s ease}
 .saver .sv-time{font-size:220px;font-weight:200;letter-spacing:-6px;line-height:1}
-.saver .sv-date{font-size:34px;font-weight:300;letter-spacing:1px;opacity:.8;margin-top:14px;padding-left:10px}
-@keyframes svWander{0%,100%{transform:translate(0,0)}25%{transform:translate(300px,-120px)}50%{transform:translate(560px,100px)}75%{transform:translate(140px,180px)}}
-@keyframes svWanderWide{0%,100%{transform:translate(0,0)}25%{transform:translate(380px,40px)}50%{transform:translate(600px,90px)}75%{transform:translate(200px,120px)}}
-.saver .sv-wander{position:absolute;left:300px;top:300px;animation:svWander 300s ease-in-out infinite;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.saver .sv-date{font-size:34px;font-weight:400;letter-spacing:1px;opacity:.8;margin-top:14px;padding-left:10px}
+/* Moved in whole pixels by saver.js wander() (a CSS drift slid the text by fractions of a pixel and it shimmered). */
+.saver .sv-wander{position:absolute;left:300px;top:300px}
 .saver .sv-row .sv-time{font-size:130px}
 /* The teams look: wider (the cards), so it starts further left and wanders less. */
-.saver .sv-wander.wide{left:140px;top:110px;animation-name:svWanderWide}
+.saver .sv-wander.wide{left:140px;top:110px}
 /* A game as a scoreboard card (saver.js gameCard): both teams with their logos (ESPN's), the score or the start time
    in the middle with the clock or "Final" under it, a red LIVE while it's on.  Dim greys on near-black, for OLED. */
 .saver .sv-games{margin-top:48px;display:flex;flex-direction:column;gap:18px;width:1040px}

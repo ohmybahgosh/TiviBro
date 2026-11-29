@@ -2166,5 +2166,6 @@ I18n.add('es', {
   "Playing {x} on the TV": "Reproduciendo {x} en el televisor",
   "Trailer on TV": "Tráiler en el televisor",
   "Trailer on YouTube": "Tráiler en YouTube",
-  "on TV": "en el televisor"
+  "on TV": "en el televisor",
+  "Time TBD": "Hora por confirmar"
 });

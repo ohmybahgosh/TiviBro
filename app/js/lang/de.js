@@ -2899,5 +2899,6 @@ I18n.add('de', {
   "this TV has no USB audio driver": "dieser Fernseher hat keinen USB-Audiotreiber",
   "this TV has no node": "dieser Fernseher hat kein node",
   "this TV's sound settings have no USB output": "das Tonsystem dieses Fernsehers hat keinen USB-Ausgang",
-  "this TV's sound system has no USB output": "das Tonsystem dieses Fernsehers kennt keinen USB-Ausgang"
+  "this TV's sound system has no USB output": "das Tonsystem dieses Fernsehers kennt keinen USB-Ausgang",
+  "Time TBD": "Uhrzeit offen"
 });
