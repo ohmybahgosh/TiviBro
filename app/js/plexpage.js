@@ -487,18 +487,33 @@ var PlexPage = (function () {
   // Plex's chapters as the player takes them (seconds, with their names).
   function chapters(m) { return (m.Chapter || []).map(function (c) { return { s: c.startTimeOffset / 1000, e: c.endTimeOffset / 1000, t: c.tag || '' }; }).filter(function (c) { return c.e > c.s; }); }
   /* The subtitle picked in Plex, when it's a file beside the video (SRT, ASS, VTT): read through the door and given to
-     the player.  Subtitles inside the file are the player's own job. */
-  function sideSubtitle(base, part, p, wait) {
+     the player once the movie is really playing.  Subtitles inside the file are the player's own job.  Picked on the
+     title's page before Play, it didn't show (Nov 29): from a far server the player started five seconds after Play
+     and the file was handed over before there was a video to put it on.  So it waits for the player (up to a
+     minute), tries the server twice, and says so in the log if it can't. */
+  function sideSubtitle(base, part, p) {
     var s = (part.Stream || []).filter(function (x) { return x.streamType === 3 && x.selected && x.key; })[0];
     if (!s || !/^(srt|ass|ssa|vtt|webvtt|smi|sub)$/i.test(s.codec || 'srt') || typeof Subs === 'undefined') return;
-    setTimeout(function () {
+    var tries = 0, polls = 0;
+    // The player has this title's file (Subs.addText needs a video to put the lines on; they're kept across a switch of engine).
+    function ready() { var v = document.querySelector('video'); return !!(v && (v.currentSrc || v.src) && Player.state !== 'idle'); }
+    function get() {
       if (playing !== p) return;
-      fetch(base + s.key, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (text) {
+      fetch(base + s.key, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (text) {
         if (!text || playing !== p) return;
         try { Subs.addText((s.language || s.displayTitle || 'Plex') + '.' + (s.codec || 'srt'), text); } catch (e) { if (typeof Log !== 'undefined') Log.warn('plex', 'Plex\'s subtitle file: ' + e.message); }
-      }, function () {});
-    }, wait == null ? 1500 : wait);
+      }, function (e) {
+        if (++tries < 2) return setTimeout(get, 3000);
+        if (typeof Log !== 'undefined') Log.warn('plex', 'Plex\'s subtitle file could not be read: ' + (e && e.message || e));
+      });
+    }
+    (function look() {
+      if (playing !== p) return;
+      if (ready()) return setTimeout(get, 1000);
+      if (++polls < 120) setTimeout(look, 500);
+    })();
   }
+
   function playOther(x) { var keep = item; item = x; Plex.call(x.server, '/library/metadata/' + x.ratingKey).then(function (j) { item = (mc(j).Metadata || [])[0] || x; item.server = x.server; play(0); item = keep; }, function (e) { item = keep; U.toast(e.message, 6000); }); }
   // The quality cap for the converter (kbps, 0: Original): Settings > Plex, at home and away.
   function quality() {
@@ -608,7 +623,7 @@ var PlexPage = (function () {
     (function look() {
       if (playing !== p) return;
       if (Views.subtitleTracks().length) return subChanged(part, s.id);
-      if (++tries < 30) setTimeout(look, 500);
+      if (++tries < 120) setTimeout(look, 500);           // a far server's file can take a while to open
     })();
   }
   /* A subtitle picked while watching.  Converted by the server: it's burnt into the picture, so the title starts
@@ -618,7 +633,7 @@ var PlexPage = (function () {
     if (!playing || playing.converting) return restart();
     var s = (part.Stream || []).filter(function (x) { return x.id === id; })[0];
     if (!s) return Views.showText(null);
-    if (s.key) return Plex.door(playing.item.server).then(function (k) { sideSubtitle('http://127.0.0.1:' + Net.port + '/plex/' + k, part, playing, 0); });
+    if (s.key) return Plex.door(playing.item.server).then(function (k) { sideSubtitle('http://127.0.0.1:' + Net.port + '/plex/' + k, part, playing); });
     // Inside the file: the same place among the file's subtitles, else the same language.
     var inFile = (part.Stream || []).filter(function (x) { return x.streamType === 3 && !x.key; }), at = inFile.indexOf(s);
     var tracks = Views.subtitleTracks(), lang = String(s.languageCode || s.language || '').slice(0, 2).toLowerCase();

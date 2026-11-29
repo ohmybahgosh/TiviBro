@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Plex subtitles picked on a title's page show when it plays.**  From a server away from home the movie took a few seconds to start, and a subtitle file picked before Play was handed over too early and never showed.  It now waits for the movie to play, and tries the server again if it doesn't answer.
+
 - A station's "NFL Football" now shows its game as soon as its description is read, without opening the group again.
 
 ## 0.6.0 (alpha 243, 2026-11-29)
