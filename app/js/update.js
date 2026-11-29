@@ -86,12 +86,37 @@ var Update = (function () {
   function keep(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
 
   /* ---------- checking ---------- */
+  // GitHub's API answers 60 requests an hour per address without a login: a home with a few apps that check it
+  // (other homebrew, a second TV) runs out, and it says 403 or 429.
+  function limited(e) { var code = e && e.status, msg = String(e && e.message || e); return code === 403 || code === 429 || /\b(403|429)\b/.test(msg); }
+  /* The same newest release from TiviBro's Homebrew Channel listing on its site (GitHub Pages, not the API, so not
+     limited): tivibro.app/repo-testing.json for test builds, repo.json otherwise.  It names the release's manifest,
+     which the check then reads as usual; there are no release notes this way. */
+  function fromSite(pre) {
+    return U.getJSON('https://tivibro.app/' + (pre ? 'repo-testing.json' : 'repo.json'), 15000, 'release list', true).then(function (j) {
+      var p = ((j && j.packages) || []).filter(function (x) { return x && x.id === APP_ID; })[0], m = p && p.manifest;
+      var t = /\/releases\/download\/(v[0-9][^/]*)\/[^/]+\.manifest\.json$/.exec((p && p.manifestUrl) || '');
+      if (!t || !m || !m.ipkUrl) throw new Error('GitHub is limiting requests right now.  Try again in an hour.');
+      var tag = t[1], ipkName = String(m.ipkUrl).replace(/.*\//, '');
+      if ((isPre(tag) && !pre) || p.manifestUrl.indexOf('https://github.com/' + REPO + '/releases/download/') !== 0) return null;
+      return { tag: tag, version: tag.replace(/^v/, ''), name: tag, pre: isPre(tag), page: 'https://github.com/' + REPO + '/releases/tag/' + tag, published: '',
+        notes: [], manifest: p.manifestUrl, ipkName: ipkName, size: m.ipkSize || 0 };
+    });
+  }
+  /* Looks for a newer release: GitHub's list (or tivibro.app's when GitHub limits this network), then the chosen
+     release's manifest for the IPK's checksum and signature.  quiet: the start's own check (a toast, not an error). */
   function check(quiet) {
     if (st.state === 'checking' || st.state === 'installing') return Promise.resolve(st);
     set({ state: 'checking', error: '' });
     return U.getJSON(API, 15000, 'releases', true).then(function (list) {
+      if (!Array.isArray(list) && list && /rate limit/i.test(list.message || '')) { Log.info('update', 'GitHub is limiting requests from this network: checking tivibro.app instead'); return fromSite(wantPre()); }
       if (!Array.isArray(list)) throw new Error(list && list.message ? 'GitHub said: ' + list.message : 'Unexpected answer from GitHub');
-      var r = pick(list, wantPre());
+      return pick(list, wantPre());
+    }, function (e) {
+      if (!limited(e)) throw e;
+      Log.info('update', 'GitHub is limiting requests from this network: checking tivibro.app instead');
+      return fromSite(wantPre());
+    }).then(function (r) {
       if (!r || compare(r.version, current()) <= 0) { set({ state: 'current', latest: r, checked: Date.now() }); keep({ checked: Date.now(), latest: r }); return st; }
       // The manifest holds the IPK's file name and SHA-256 for this exact build.
       return U.getJSON(r.manifest, 15000, 'release manifest', true).then(function (m) {
@@ -115,7 +140,7 @@ var Update = (function () {
     }).catch(function (e) {
       var msg = String(e && e.message || e), code = e && e.status;
       if (code === 404 || /\b404\b/.test(msg)) msg = 'No public releases found (the repository may be private).';
-      else if (code === 403 || /\b403\b/.test(msg)) msg = 'GitHub is limiting requests right now.  Try again in an hour.';
+      else if (limited(e)) msg = 'GitHub is limiting requests right now.  Try again in an hour.';
       Log.warn('update', 'Update check failed: ' + msg);
       set({ state: 'error', error: msg, checked: Date.now() });
       if (!quiet) U.toast('Update check failed: ' + msg, 5000);

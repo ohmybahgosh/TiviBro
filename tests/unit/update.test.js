@@ -20,6 +20,8 @@ function sandbox(opts) {
       getJSON: (url) => {
         calls.push(url);
         if (opts.apiError && /api\.github/.test(url)) return Promise.reject(Object.assign(new Error('HTTP 404 Not Found'), { status: 404 }));
+        if (opts.limited && /api\.github/.test(url)) return Promise.reject(Object.assign(new Error('HTTP 403 Forbidden'), { status: 403 }));
+        if (/tivibro\.app\/repo/.test(url)) return Promise.resolve(opts.site || { packages: [{ id: 'app.tivibro.tv', manifestUrl: 'https://github.com/ohmybahgosh/TiviBro/releases/download/v0.7.0-alpha.1/app.tivibro.tv.manifest.json', manifest: { ipkUrl: 'https://github.com/ohmybahgosh/TiviBro/releases/download/v0.7.0-alpha.1/app.tivibro.tv_0.7.0_all.ipk', ipkSize: 700000 } }] });
         const tm = /\/releases\/tags\/(v[^?]+)$/.exec(url);
         if (tm) return Promise.resolve(rel(tm[1], { body: '- **What changed in ' + tm[1] + '**\n- **Another thing**' }));
         if (/api\.github/.test(url)) return Promise.resolve(opts.releases || RELEASES);
@@ -102,6 +104,15 @@ const RELEASES = [rel('v0.7.0-alpha.1', { prerelease: true }), rel('v0.6.0'), re
   s = sandbox({ apiError: true });
   await s.Update.check(false);
   ok('a private or missing repository gives a clear message', s.Update.state.state === 'error' && /private/.test(s.Update.state.error), s.Update.state.error);
+
+  // GitHub limiting this network (60 an hour without a login): the same release from tivibro.app's Homebrew listing.
+  s = sandbox({ limited: true, settings: { updatePre: true } });
+  await s.Update.check(false);
+  ok('GitHub limiting requests: the release is found on tivibro.app instead', s.Update.state.state === 'available' && s.Update.state.latest.version === '0.7.0-alpha.1' && s.calls.some(u => /tivibro\.app\/repo-testing\.json/.test(u)), s.Update.state);
+  ok('...and it still installs only this project\'s IPK, with the manifest\'s checksum', /^https:\/\/github\.com\/ohmybahgosh\/TiviBro\/releases\/download\//.test(s.Update.state.latest.ipkUrl) && s.Update.state.latest.sha256 === 'ab'.repeat(32));
+  s = sandbox({ limited: true, site: { packages: [{ id: 'app.tivibro.tv', manifestUrl: 'https://example.com/x/releases/download/v9.0.0/app.tivibro.tv.manifest.json', manifest: { ipkUrl: 'https://example.com/x.ipk' } }] } });
+  await s.Update.check(false);
+  ok('...but never a listing that points somewhere else', s.Update.state.state !== 'available', s.Update.state);
 
   s = sandbox();
   await s.Update.check(true);

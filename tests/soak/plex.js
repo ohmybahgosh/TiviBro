@@ -155,6 +155,11 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     ok('the page\'s rows: Cast and crew, Extras, More in the collection, More like this', JSON.stringify(prow) === JSON.stringify(['Cast and crew:3', 'Extras:1', 'More in The Copper Trilogy:3', 'More like Northbound:2']), prow);
     const keepPage = await ev(() => { const b = document.getElementById('plexPageBtns'); PlexPage._test.keys('right'); PlexPage._test.keys('left'); return document.getElementById('plexPageBtns') === b; });
     ok('◀ ▶ on the buttons doesn\'t draw the page again', keepPage);
+    // ◀ from the first button: the side menu, and ▶ comes back to the page (it was stuck on the page before).
+    const navOpen = await ev(() => { PlexPage._test.keys('left'); return document.body.classList.contains('nav-open'); });
+    await ev(() => UI.press('right')); await page.waitForTimeout(200);
+    const navBack = await ev(() => !document.body.classList.contains('nav-open') && !document.getElementById('plexPage').classList.contains('hidden'));
+    ok('◀ from the first button opens the side menu, ▶ goes back to the page', navOpen && navBack, { navOpen, navBack });
     await ev(() => PlexPage._test.keys('down')); await page.waitForTimeout(500);
     await shot('6b-page-rows');
     ok('▼ scrolls the rows into view', /translateY\(-/.test(await ev(() => document.getElementById('plexPageScroll').style.transform)));

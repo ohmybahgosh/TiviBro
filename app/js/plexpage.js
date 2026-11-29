@@ -272,8 +272,8 @@ var PlexPage = (function () {
     pickLang();
   }
 
-  /* Keys: ◀ ▶ along the buttons, ▼ into the rows (the page scrolls up), OK plays or opens, Back goes to the page
-     before (a title opened from a row) or out to the Plex tab.  Hold OK or Red: More.  Yellow: watched or not. */
+  /* Keys: ◀ ▶ along the buttons (◀ from the first opens the side menu), ▼ into the rows (the page scrolls up), OK plays
+     or opens, Back goes to the page before (a title opened from a row) or out to the Plex tab.  Hold OK or Red: More.  Yellow: watched or not. */
   function keys(a) {
     if (full) return fullKeys(a);
     if (a === 'up' && zone === 'btns' && trailerVid && trailerVid.classList.contains('on')) { watchFull(true); return true; }
@@ -291,7 +291,8 @@ var PlexPage = (function () {
       if (shelf.move(a)) { paint(); return true; }
       return true;
     }
-    if (a === 'left') { if (btnAt > 0) { btnAt--; paint(); } return true; }
+    // ◀ past the first button: the side menu, as everywhere else (it was only reached from the Plex tab before).
+    if (a === 'left') { if (btnAt > 0) { btnAt--; paint(); } else Views.tabBar(function () { UI.setHandler(keys); paint(); }); return true; }
     if (a === 'right') { if (btnAt < btns.length - 1) { btnAt++; paint(); } return true; }
     if (a === 'down') { if (shelf) { zone = 'rows'; paint(); } return true; }
     if (a === 'ok') { if (btns[btnAt]) btns[btnAt].act(); return true; }

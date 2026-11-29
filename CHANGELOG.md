@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Check for updates works when GitHub is limiting requests.**  GitHub answers 60 checks an hour per home network; past that, the check now reads the newest release from tivibro.app instead of failing.
+- **◀ from a Plex title's page opens the side menu.**  It only did from the Plex tab, so after a movie ended on its page you had to go back first.
+
 ## 0.6.0 (alpha 238, 2026-11-28)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -525,6 +525,8 @@ var PlexView = (function () {
   function restore() { UI.setHandler(keys); }
   // Opened from the menu: where you were last (the tab), from the top.
   function open() {
+    // A title's page left open when another screen was picked from the side menu: the tab starts without it.
+    if (typeof PlexPage !== 'undefined' && PlexPage.close) PlexPage.close();
     build(); open_ = true; makeTabs();
     if (typeof Log !== 'undefined') Log.state('plex', 'browsing Plex');   // a report sent from here says Plex
     if (prefs.tab) tabsList.forEach(function (x, i) { if ((x.id === 'lib' ? x.lib.server + ':' + x.lib.key : x.id) === prefs.tab) tabAt = i; });
