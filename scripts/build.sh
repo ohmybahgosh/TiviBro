@@ -31,6 +31,8 @@ STAGE="$(mktemp -d)"; T="$(mktemp -d)"; trap 'rm -rf "$STAGE" "$T"' EXIT
 stage_app "$STAGE"                                                 # app/ with hashed script names (_common.sh)
 ares ares-package $MIN -o "$ROOT/dist" "$STAGE/app" "$ROOT/service"
 [ -f "$IPK" ] || { echo "Expected $IPK was not produced" >&2; exit 1; }
+# USB Audio's helper as it is (ares-package minified it): the TV's startup hook compares the copies both apps ship.
+[ -n "$MIN" ] || node "$ROOT/scripts/ipk-keep.js" "$IPK" "usr/palm/applications/$APP_ID/assets/ua.js=$ROOT/app/assets/ua.js"
 # Verify layout: app, service and package manifest all present.
 ( cd "$T" && ar x "$IPK" && tar xzf data.tar.gz )
 for p in "usr/palm/applications/$APP_ID/appinfo.json" "usr/palm/services/$SVC_ID/services.json" "usr/palm/packages/$APP_ID/packageinfo.json"; do

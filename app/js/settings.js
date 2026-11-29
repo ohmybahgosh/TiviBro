@@ -260,6 +260,8 @@ var Settings = (function () {
     }
     // DTS and TrueHD decoded on a rooted TV: last of all, so the rows above keep their places for the phone app.
     out = out.concat(tvDecoderRows());
+    // USB headphones and speakers on a rooted TV: after those, for the same reason.
+    out = out.concat(usbRows());
     return out;
   }
 
@@ -297,6 +299,62 @@ var Settings = (function () {
         decAsk({ on: v }).catch(function (e) { decSt.at = Date.now(); paint(); U.toast(T('Couldn\'t change DTS and TrueHD: {x}', { x: e && e.message || '' }), 8000); });
       }));
     var line = info('Status', ''); line.value = decLine; out.push(line);
+    return out;
+  }
+
+  /* ---------- USB headphones and speakers on a rooted TV (helper: usbaudio.js, USB Audio's own script) ----------
+     LG's own "USB Device" sound output, which it offers on one model only, shared with the USB Audio app: either
+     turns it on, and it stays on while either wants it.  Asked again every 30 s while the page is open (a device
+     plugged in or out). */
+  var usbSt = { st: null, at: 0 };
+  function usbAsk(body) {
+    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) return Promise.reject(new Error(T('The network helper is not running')));
+    return Net.ctlFetch('http://127.0.0.1:' + Net.port + '/companion/usbaudio', body ? { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (j.status) { usbSt.st = j.status; usbSt.at = Date.now(); paint(); } if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); })
+      .then(function (j) { usbSt.st = j; usbSt.at = Date.now(); paint(); return j; });
+  }
+  // Why it can't be turned on here, from the script's reasons.
+  function usbWhy(f) {
+    var w = { root: T('it needs root through the Homebrew Channel'), node: T('this TV has no node'), audiod: T('this TV\'s sound system has no USB output'),
+      output: T('this TV\'s sound settings have no USB output'), kernel: T('this TV has no USB audio driver'), list: T('the TV\'s model settings can\'t be read'), stock: T('LG\'s own model settings can\'t be read') };
+    return (f || []).map(function (x) { return w[x] || x; }).join(', ');
+  }
+  function usbLine() {
+    var j = usbSt.st || {}, d = j.device || {};
+    if (!j.state) return T('Checking…');
+    if (j.state === 'unavailable') return j.error && !(j.fails || []).length ? T('Couldn\'t check: {x}', { x: j.error }) : T('Not on this TV: {x}', { x: usbWhy(j.fails) });
+    if (j.state === 'off') return T('Off');
+    var on = j.state === 'lg' ? T('On (LG turned it on for this TV)') : j.others && j.others.length ? T('On, also used by USB Audio') : T('On');
+    if (!d.present) return T('{x}: plug in USB headphones, a headset or a USB speaker', { x: on });
+    return j.usbOutput ? T('{x}: playing through {y}', { x: on, y: d.name }) : T('{x}: {y} plugged in', { x: on, y: d.name });
+  }
+  /* The rows at the end of Settings > Audio and subtitles: on a rooted TV the switch, where it stands, Send sound to the
+     USB device and a test tone; on any other TV, a line saying what root would give. */
+  function usbRows() {
+    var rooted = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel', out = [head('USB headphones and speakers')];
+    if (!rooted) return out.concat([info('USB sound', 'On a rooted TV (the Homebrew Channel), TiviBro can turn on the USB sound output LG built into the TV, for USB headphones, headsets and speakers.')]);
+    if (Date.now() - usbSt.at > 30000) { usbSt.at = Date.now(); usbAsk(null).catch(function () {}); }
+    out.push(toggle('USB sound output', 'Turns on the "USB Device" sound output LG built into the TV but offers on one model only.  Plug in USB headphones, a headset or a USB speaker and the TV plays through it, in LG\'s own Sound Out menu, with the volume buttons, the device\'s own buttons and lip sync working.  Unplug it and the sound goes back to where it was.  USB sound is stereo, with no surround and no passthrough to a soundbar, and some USB devices may not work, as LG says.  The USB Audio app uses the same switch: while either wants it, it stays on.  Off: the TV as LG made it again.',
+      function () { var j = usbSt.st; return !!(j && (j.state === 'lg' || (j.state === 'on' && j.mine))); }, function (v) {
+        var j = usbSt.st || {};
+        if (!v && j.state === 'lg') { U.toast(T('LG turned it on for this TV: it stays on')); return; }
+        if (v && j.state === 'unavailable') { U.toast(T('Not on this TV: {x}', { x: usbWhy(j.fails) || j.error || '' }), 6000); return; }
+        U.toast(v ? T('Turning on USB sound…') : (j.others && j.others.length ? T('Turning off USB sound for TiviBro (it stays on for USB Audio)…') : T('Turning off USB sound…')));
+        usbAsk({ on: v }).catch(function (e) { usbSt.at = Date.now(); paint(); U.toast(T('Couldn\'t change USB sound: {x}', { x: e && e.message || '' }), 8000); });
+      }));
+    var line = info('Status', ''); line.value = usbLine; out.push(line);
+    // Always the same rows (the phone app finds them by place): each says when there's nothing to do.
+    out.push(action('Send sound to the USB device', 'Only when you ask: LG switches to a USB device by itself when one is plugged in with this on.  LG\'s Sound Out menu switches back.', function () {
+      var j = usbSt.st || {};
+      if (!(j.device && j.device.present)) { U.toast(T('No USB sound device is plugged in')); return; }
+      if (j.usbOutput) { U.toast(T('The sound already goes to the USB device')); return; }
+      usbAsk({ use: true }).then(function () { U.toast(T('Playing through the USB device')); }, function (e) { U.toast(T('Couldn\'t switch: {x}', { x: e && e.message || '' }), 6000); });
+    }));
+    out.push(action('Play a test tone', 'Three seconds through the sound output in use, to check the left and right sides.', function () {
+      UI.menu('Play a test tone', [['', 'Both sides'], ['left', 'Left'], ['right', 'Right']].map(function (x) {
+        return { label: x[1], action: function () { usbAsk({ test: x[0] }).catch(function (e) { U.toast(e && e.message || '', 5000); }); } };
+      }));
+    }));
     return out;
   }
 

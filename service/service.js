@@ -103,19 +103,24 @@ function lcall(uri, params, cb) {
   try { service.call(uri, params, function (m) { cb((m && m.payload) || {}); }); } catch (e) { cb({ returnValue: false, errorText: e.message }); }
 }
 require('./record').setCall(lcall);      // the Homebrew Channel's root exec starts the recording agent on a rooted TV (record.js)
-/* DTS and TrueHD on a rooted TV (soundpack.js): DTS Restore Plus's package run as root through the Homebrew Channel.
-   cb(err, stdout); no Homebrew Channel (a TV that isn't rooted): an error. */
-var soundpack = require('./soundpack').create({
-  log: function (o) { proxy.log(o); },
-  exec: function (command, cb) {
-    lcall('luna://org.webosbrew.hbchannel.service/exec', { command: command }, function (r) {
-      if (!r || r.returnValue === false) return cb(new Error((r && r.errorText) || 'needs a rooted TV'));
-      cb(null, String(r.stdoutString || r.stdout || ''));
-    });
-  }
-});
+/* A command run as root through the Homebrew Channel, for soundpack.js and usbaudio.js.  cb(err, stdout); a
+   command that fails carries what it wrote on err.out.  No Homebrew Channel (a TV that isn't rooted): an error. */
+function hbExec(command, cb) {
+  lcall('luna://org.webosbrew.hbchannel.service/exec', { command: command }, function (r) {
+    if (!r || r.returnValue === false) {
+      var e = new Error((r && r.errorText) || 'needs a rooted TV');
+      e.out = String((r && (r.stdoutString || '') + '\n' + (r.stderrString || '')) || '');
+      return cb(e);
+    }
+    cb(null, String(r.stdoutString || r.stdout || ''));
+  });
+}
+// DTS and TrueHD on a rooted TV (soundpack.js): DTS Restore Plus's package.
+var soundpack = require('./soundpack').create({ log: function (o) { proxy.log(o); }, exec: hbExec });
+/* USB headphones and speakers on a rooted TV (usbaudio.js): LG's hidden USB output, shared with the USB Audio app. */
+var usbAudio = require('./usbaudio').create({ log: function (o) { proxy.log(o); }, exec: hbExec });
 var companion = require('./companion').create({
-  soundpack: soundpack,
+  soundpack: soundpack, usbAudio: usbAudio,
   dir: __dirname, alt: function () { return require('./kv').sub('companion'); }, log: function (o) { proxy.log(o); }, version: require('./package.json').version,
   launch: function (params, cb) {
     lcall('luna://com.webos.applicationManager/launch', { id: APP, params: params }, function (r) {

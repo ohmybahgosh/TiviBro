@@ -15,6 +15,7 @@
 - [Multiview: two channels side by side](Multiview-two-channels-side-by-side)
 - [DASH channels and protected channels](DASH-channels-and-protected-channels)
 - [Sound the TV can't play](Sound-the-TV-cant-play)
+- [USB headphones and speakers](USB-headphones-and-speakers)
 - [Audio sync: sound ahead of or behind the picture](Audio-sync-sound-ahead-of-or-behind-the-picture)
 - [Dialogue boost and night mode](Dialogue-boost-and-night-mode)
 - [Other versions of a channel](Other-versions-of-a-channel)

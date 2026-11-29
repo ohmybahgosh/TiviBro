@@ -649,6 +649,11 @@ function create(opts) {
       if (!opts.soundpack) return reply(501, { error: 'not on this TV' });
       return opts.soundpack.status(function (st) { reply(200, st); });
     }
+    // USB headphones and speakers on a rooted TV (usbaudio.js): where it stands; POST below changes it.
+    if (u === '/companion/usbaudio' && req.method === 'GET') {
+      if (!opts.usbAudio) return reply(501, { error: 'not on this TV' });
+      return opts.usbAudio.status(function (st) { reply(200, st); });
+    }
     // The TV's power state for TiviBro's screensaver, while it has turned the screen off ("Active" again: a button woke it).
     if (u === '/companion/screen' && req.method === 'GET') return reply(200, { power: opts.power ? opts.power() || '' : '' });
     // Changes made on the phone while TiviBro was away: handed over once, for TiviBro to make now (setsnap.js).
@@ -713,6 +718,14 @@ function create(opts) {
       if (u === '/companion/soundpack' && req.method === 'POST') {
         if (!opts.soundpack) return reply(501, { error: 'not on this TV' });
         return opts.soundpack.turn(!!j.on, function (e, st) { reply(e ? 409 : 200, e ? { error: e.message } : st); });
+      }
+      // { on } turns it on or off for TiviBro, { use: true } sends the sound to the USB device, { test: '' | 'left' | 'right' } a tone.
+      if (u === '/companion/usbaudio' && req.method === 'POST') {
+        if (!opts.usbAudio) return reply(501, { error: 'not on this TV' });
+        var uaDone = function (e, st) { reply(e ? 409 : 200, e ? { error: e.message, status: st } : st); };
+        if (j.use) return opts.usbAudio.use(uaDone);
+        if (j.test != null) return opts.usbAudio.test(String(j.test), uaDone);
+        return opts.usbAudio.turn(!!j.on, uaDone);
       }
       // TiviBro's screensaver turning the screen off, or on again (service.js screen).
       if (u === '/companion/screen' && req.method === 'POST') {
