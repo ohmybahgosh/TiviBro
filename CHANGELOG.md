@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Long words in Settings scroll across** (discussion #36).  A value too long for its button ("A DNS server I type (IPv4, IPv6 or over HTTPS)") and a Settings home tile's long line were cut short with "…"; on the focused one they now scroll, as names do in the lists and the guide.
+
 - **Backups on a USB drive.**  Settings > Backups and restore points > On a USB drive saves a backup locked with your passphrase to the drive (rooted TVs), and lists the ones there to put back.  It's the same file the web editor downloads, so it can go back on another TV or from a computer too.
 
 - **The phone app shows the poster of a movie on a live channel.**  Now on the TV showed the channel's logo; it now has the movie's or show's poster, as the TV's guide does.

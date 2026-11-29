@@ -303,6 +303,12 @@ body.pointer .set-preview{cursor:pointer}
 .opt .ol{flex:1;min-width:0}
 .opt .ol small{display:block;color:var(--muted);font-size:21px;margin-top:4px;white-space:normal}
 .opt .ov{color:var(--accent-text);flex:none;max-width:640px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A long value scrolls across on the focused row (settings.js valueMarquee); a ◀ ▶ value's words get room of their own. */
+.opt.cyc .ov > span:not(.ar){display:inline-block;max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.opt .ov.mq,.opt.cyc .ov > span.mq{text-overflow:initial}
+.opt .ov .mqi{display:inline-block;white-space:nowrap}
+.sh-tile .mq,.sh-chip .mq{text-overflow:initial}
+.sh-tile .mqi,.sh-chip .mqi{display:inline-block;white-space:nowrap;font:inherit;color:inherit;min-height:0;overflow:visible}
 /* A value you don't change with ◀ ▶ (facts: a folder, a command, a longer translation) wraps rather than being cut off. */
 .opt:not(.cyc) .ov{white-space:normal;overflow-wrap:break-word;word-break:break-word;max-width:560px}
 .opt.focus{background:var(--raised);box-shadow:inset 6px 0 0 var(--accent)}

@@ -2911,6 +2911,7 @@ var Settings = (function () {
     });
     help(rowEls[sel]);
     var f = rowEls[sel];
+    valueMarquee(zone === 'body' && f && focusable(sel) ? f : null);
     if (f && scrollEl) {
       var y = f.offsetTop, h = body.clientHeight, cur = scrollEl._y || 0;
       if (y + cur < 40) cur = -y + 40;
@@ -2922,6 +2923,35 @@ var Settings = (function () {
       setScroll(cur);
     }
   }
+  var mq = { hosts: [], texts: [], stops: [], t: 0 };            // what scrollText() is moving now
+  /* Words too long for their place ("…") scroll across while focused, as names do in the lists and the guide
+     (discussion #36): the focused row's value here, and the focused tile's name and line on the Settings home.  The
+     words go in a span of their own to move; put() leaves them alone while they stay the same, and new words start
+     it again. */
+  function scrollText(hosts) {
+    hosts = hosts.filter(Boolean);
+    var texts = hosts.map(function (h) { return h.textContent; });
+    if (hosts.length === mq.hosts.length && hosts.every(function (h, n) { return h === mq.hosts[n] && texts[n] === mq.texts[n]; })) return;
+    mq.stops.forEach(function (f) { f(); });
+    mq.hosts.forEach(function (h) { h.classList.remove('mq'); });
+    clearTimeout(mq.t);
+    mq = { hosts: hosts, texts: texts, stops: [], t: 0 };
+    if (!hosts.length) return;
+    var mine = mq;
+    // Measured once laid out as focused (a ◀ ▶ value's arrows show only then).
+    mq.t = setTimeout(function () {
+      if (mq !== mine) return;
+      hosts.forEach(function (host) {
+        var over = host.scrollWidth - host.clientWidth;
+        if (over <= 4 || !host.textContent) return;
+        var span = host.childNodes.length === 1 && host.firstChild.className === 'mqi' ? host.firstChild : null;
+        if (!span) { span = U.el('span', 'mqi', host.textContent); host.textContent = ''; host.appendChild(span); }
+        host.classList.add('mq');
+        mine.stops.push(UI.marquee(span, over + 8, { speed: 80, delay: 600 }));
+      });
+    }, 50);
+  }
+  function valueMarquee(f) { scrollText(f ? [f._t || f._v] : []); }
   function scrollMin() { return Math.min(0, body.clientHeight - 24 - scrollEl.scrollHeight); }
   function setScroll(y) { y = Math.max(scrollMin(), Math.min(0, y)); scrollEl._y = y; scrollEl.style.transform = 'translateY(' + y + 'px)'; scrollHint(y); }
   /* That a page goes on (asked for after the overhaul): a scroll bar down the right side, and "More below" /
@@ -3155,7 +3185,9 @@ var Settings = (function () {
   // narrows it and the chips wrap to more lines), the search box and the top back in view on the way up.
   function homePaint() {
     hitems.forEach(function (h, n) { h.el.classList.toggle('focus', n === hsel); });
-    var h = hitems[hsel]; if (!h || !homeEl) return;
+    var h = hitems[hsel];
+    scrollText(h && onHome ? [h.el.querySelector('b'), h.el.querySelector('b + span'), h.chip ? h.el.querySelector('span') : null] : []);
+    if (!h || !homeEl) return;
     var top = hsel === 0 ? 0 : h.el.offsetTop - 16, bottom = h.el.offsetTop + h.el.offsetHeight + 24;
     if (bottom > homeEl.scrollTop + homeEl.clientHeight) homeEl.scrollTop = bottom - homeEl.clientHeight;
     else if (top < homeEl.scrollTop) homeEl.scrollTop = Math.max(0, top);
