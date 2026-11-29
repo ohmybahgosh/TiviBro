@@ -347,7 +347,7 @@ var Sports = (function () {
     var m = OTA.exec(String(Library.name(c) || '').toLowerCase());
     return m && !NOT_OTA.test(m[2] || '') ? m[1] : '';
   }
-  var listingMemo = {}, listingMemoAt = 0, boardAsked = {};
+  var listingMemo = {}, listingMemoAt = 0, listingMemoGen = 0, boardAsked = {};
   /* Today's board for a league the guide needs (read only when Sports opened before, so a TV just started matched
      nothing), and read again as the Sports screen would: every 30 seconds with a game on, else every 5 minutes. */
   function boardSoon(lg) {
@@ -363,8 +363,10 @@ var Sports = (function () {
     if (!lg || !loaded().some(function (l) { return l.id === lg; })) return null;           // a league shown on Sports
     boardSoon(lg);
     if (!store[lg]) return null;
-    var now = Date.now();
-    if (now - listingMemoAt > 60000) { listingMemo = {}; listingMemoAt = now; }
+    var now = Date.now(), dg = typeof Teams !== 'undefined' ? Teams.descGen : 0;
+    // Kept a minute, or until a description names a game (teams.js finds those a moment after the guide loads, and
+    // a station's "NFL Football" stayed plain until its group was opened again).
+    if (now - listingMemoAt > 60000 || dg !== listingMemoGen) { listingMemo = {}; listingMemoAt = now; listingMemoGen = dg; }
     var key = c.k + '|' + p.s + '|' + p.t;
     if (key in listingMemo) return listingMemo[key] ? byId(listingMemo[key]) : null;
     var g = findListing(c, p, lg);

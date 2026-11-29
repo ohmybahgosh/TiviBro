@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A station's "NFL Football" now shows its game as soon as its description is read, without opening the group again.
+
 ## 0.6.0 (alpha 243, 2026-11-29)
 
 Pre-release: expect rough edges, and keep a backup before installing.
