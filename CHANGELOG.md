@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The guide's "min left" keeps counting.**  A programme's details said the same minutes left until you moved; they now update every minute and when TiviBro comes back to the front.
+
 ## 0.6.0 (alpha 240, 2026-11-29)
 
 Pre-release: expect rough edges, and keep a backup before installing.

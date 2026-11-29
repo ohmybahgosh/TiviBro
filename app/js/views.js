@@ -2927,6 +2927,11 @@ var Guide = (function () {
       if (Views.tab === 'guide' && !Views.full && rows.length) drawDetail();
       if (panelFill && UI.menuOpen(panelTitle)) panelFill();       // an episode's title came in
     });
+    /* The details' "44 min left" and LIVE bar, kept current: they were drawn only when the focus moved, so a guide left
+       on screen, or TiviBro brought back to the front, said the same minutes for as long as it stayed there. */
+    var detailTick = function () { if (Views.tab === 'guide' && !Views.full && rows.length && !document.hidden && !UI.modalOpen) drawDetail(); };
+    setInterval(detailTick, 60000);
+    document.addEventListener('visibilitychange', detailTick);
     built = true;
     // The groups have rows of their own height: compact, so many more show than channels do.
     var gh = GROUP_ROWS[Store.settings.guideRows] || 70;
