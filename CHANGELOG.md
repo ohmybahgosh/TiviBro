@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.6.0 (alpha 241, 2026-11-29)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 241
+
 - **The guide is back at startup on very big lists** (#217).  Since alpha 238, a list of over 20,000 channels on a TV short of memory held the public guide while anything played, so with the last channel on at launch the guide stayed empty until loaded by hand.  It now waits only while a channel plays fullscreen or in 4K.
 - An error from a channel that had just been changed no longer shows "Cannot read property 'live' of null" (#215).
 - **Settings > Appearance > Notifications** gathers every switch for the notes TiviBro shows by itself: guide loading, changes from the phone or web editor, My teams alerts and scores, held notices during movies and the subscription warning.  Each also stays on its own page.
@@ -10,11 +16,7 @@
 - The white ring around "ready to install" in Settings > System is no longer cut off at the edges.
 - **The guide's "min left" keeps counting.**  A programme's details said the same minutes left until you moved; they now update every minute and when TiviBro comes back to the front.
 
-## 0.6.0 (alpha 240, 2026-11-29)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 240
+### In alpha 240
 
 - **No more spring training games in My teams in November.**  ESPN's baseball board out of season lists games months ahead; My teams and the screensaver now show only the week ahead, and a game whose time isn't set yet says Time TBD instead of 12:00am.
 - **The screensaver's clock moves without shimmering.**  It drifts a whole pixel at a time now; the date under it flickered as it slid.
