@@ -962,7 +962,9 @@ var Settings = (function () {
     return toggle(label, p.off ? 'Off: kept with everything you set, out of the way.  Turn it on to use it again.' : 'Turn it off to keep it, with its login and everything you set, without deleting it.',
       function () { return !p.off; }, function (v) {
         var s = S();
-        if (!v && p.id === s.active && !s.playlists.some(function (x) { return x.id !== p.id && !x.off; })) { U.toast('This is the only playlist that is on.  Turn another one on (or add one) first.', 6000); return paint(); }
+        // The last one on stays on, whichever it is: turning the one in use off first, then the rest, left every
+        // playlist off with nothing to hand over to (discussion #36).
+        if (!v && !s.playlists.some(function (x) { return x.id !== p.id && !x.off; })) { U.toast('This is the only playlist that is on.  Turn another one on (or add one) first.', 6000); return paint(); }
         p.off = !v; persist(p); build();
         plLater();                       // its channels join the lists, or leave them, once you're done here
       });
@@ -986,6 +988,8 @@ var Settings = (function () {
         U.toast(I18n.t('"{x}" is off.  Switching to "{y}".', { x: act.name || I18n.t('Playlist'), y: next.name || I18n.t('the next playlist') }), 5000);
         return App.switchPlaylist(next.id, true);             // on the screen you went to (discussion #36)
       }
+      // Every playlist off (saved before the last one had to stay on): the one in use comes back on.
+      if (act && act.off && !next) { delete act.off; persist(act); if (inSettings) build(); }
       clearInterval(g.t); plPending = null;
     }, 500) };
   }
