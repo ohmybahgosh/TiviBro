@@ -114,6 +114,31 @@ Store.settings.sportsFinalOff = [];
   global.Views = v0; global.document = d0;
 }
 ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post', period: 4, clock: '0:00', teams: two(102, 105) }));
+// A local station's "NFL Football": the game ESPN has on that network then, only when it can be told for sure.
+{
+  const t0 = Math.floor((Date.now() + 3600e3) / 60000) * 60000, nfl = Sports.league('nfl'), was = Store.settings.sportsLeagues;
+  Store.settings.sportsLeagues = ['nhl', 'nfl'];          // the NFL shown on the Sports screen, so its board is read
+  const side = (abbr, name, loc, ha) => ({ homeAway: ha, team: { abbreviation: abbr, shortDisplayName: name, displayName: loc + ' ' + name, location: loc } });
+  const ng = (id, a, h, net, at) => Sports._game(nfl, { id, date: new Date(at).toISOString(), competitions: [{ competitors: [side(a[0], a[1], a[2], 'away'), side(h[0], h[1], h[2], 'home')], broadcasts: [{ names: [net] }] }], status: { type: { state: 'pre' } } });
+  const sea = ['SEA', 'Seahawks', 'Seattle'], sf = ['SF', '49ers', 'San Francisco'], chi = ['CHI', 'Bears', 'Chicago'], det = ['DET', 'Lions', 'Detroit'], no = ['NO', 'Saints', 'New Orleans'], cin = ['CIN', 'Bengals', 'Cincinnati'], lv = ['LV', 'Raiders', 'Las Vegas'], cle = ['CLE', 'Browns', 'Cleveland'];
+  Sports._store.nfl = {}; Sports._store.nfl[Sports.dayKey(0)] = { at: Date.now(), games: [
+    ng('n1', no, cin, 'CBS', t0), ng('n2', chi, det, 'CBS', t0), ng('n3', sea, sf, 'Fox', t0), ng('n4', lv, cle, 'NBC', t0 + 4 * 3600e3)] };
+  const prog = (t, s, e) => ({ t, s, e, d: '' });
+  const abc = ch('1695 ABC | DETROIT | WXYZ', 'g2'), cbsDet = ch('CBS 62 | DETROIT | WWJ', 'g2'), cbsCle = ch('CBS 19 CLEVELAND', 'g2'), fox = ch('FOX 13 SEATTLE', 'g2'), nbc = ch('NBC 4 NEW YORK', 'g2'), foxNews = ch('FOX NEWS CHANNEL', 'g1'), nbcs = ch('NBC SPORTS CHICAGO', 'g1');
+  const L = (c, t, s, e) => Sports.listingGame(c, prog(t, s, e));
+  ok('a league-only title is a listing to look up; one naming the game is not', Sports.listingLeague('Live: NFL Football') === 'nfl' && Sports.listingLeague('College Football') === 'ncaaf' && Sports.listingLeague('NFL Football: Bears at Lions') === '' && Sports.listingLeague('Bears vs Lions') === '');
+  ok('local network stations by name, not the networks\' cable channels', Sports._localNet(abc) === 'abc' && Sports._localNet(cbsDet) === 'cbs' && Sports._localNet(fox) === 'fox' && Sports._localNet(foxNews) === '' && Sports._localNet(nbcs) === '');
+  const one = L(nbc, 'NFL Football', t0 + 4 * 3600e3 - 15 * 60000, t0 + 7.5 * 3600e3);
+  ok('the one game on that network then: Sunday night on NBC', one && one.id === 'n4', one && one.id);
+  const fx1 = L(fox, 'Live: NFL Football', t0, t0 + 3 * 3600e3);
+  ok('the only game on FOX at 1:00 is FOX\'s', fx1 && fx1.id === 'n3', fx1 && fx1.id);
+  const home = L(cbsDet, 'NFL Football', t0, t0 + 3 * 3600e3);
+  ok('several on CBS at once: the one with the station\'s own city', home && home.id === 'n2', home && home.id);
+  ok('several on CBS and none from the station\'s city: no guess', L(cbsCle, 'NFL Football', t0, t0 + 3 * 3600e3) === null);
+  ok('a network with no game then, or another league\'s title: nothing', L(abc, 'NFL Football', t0, t0 + 3 * 3600e3) === null && L(fox, 'NBA Basketball', t0, t0 + 3 * 3600e3) === null);
+  ok('the pregame show before the window is not the game', L(fox, 'NFL Football', t0 - 3 * 3600e3, t0 - 30 * 60000) === null);
+  Store.settings.sportsLeagues = was;
+}
 // College boards ask for every top-division game: without groups, ESPN's college football board held only ranked
 // and featured games, so an unranked team's game never reached My teams.
 (async () => {

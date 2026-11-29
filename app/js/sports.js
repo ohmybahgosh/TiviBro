@@ -321,6 +321,68 @@ var Sports = (function () {
     return best;
   }
 
+  /* ---------- the game a listing is (the guide) ----------
+     A local station's "NFL Football" or "Live: College Football" says which league, not which game.  ESPN's
+     scoreboard (read already for the Sports screen) says, only when it can be told for sure:
+       1. the channels found for the game (channels(): the guide naming both teams, its description naming them,
+          or a national network ESPN names), this channel at this listing's time;
+       2. a local network station (ABC, CBS, FOX, NBC) and the one game of that league ESPN has on that network
+          then (Sunday night, Thanksgiving, a national window);
+       3. several games on that network at once (the NFL's 1:00 Sunday games on CBS go to different markets): the
+          one with a team from the station's own city ("CBS | DETROIT"), else none, never a guess. */
+  var LISTING = [[/\bnfl\b/, 'nfl'], [/\b(college|ncaa) football\b|\bncaaf\b|\bcfb\b/, 'ncaaf'], [/\bwnba\b/, 'wnba'], [/\bnba\b/, 'nba'],
+    [/\b(college|ncaa|men'?s college) basketball\b|\bncaab\b/, 'ncaab'], [/\bnhl\b/, 'nhl'], [/\bmlb\b/, 'mlb'], [/\bmls\b/, 'mls'], [/\bpremier league\b/, 'epl'], [/\bchampions league\b/, 'ucl']];
+  // A title that names only its league ("NFL Football", "Live: NBA Basketball", "College Football 2026"): the league id, else ''.
+  function listingLeague(t) {
+    t = String(t || '').toLowerCase();
+    if (t.length > 60 || / (at|vs\.?|v|@) /.test(t)) return '';          // a title naming the game already
+    for (var i = 0; i < LISTING.length; i++) if (LISTING[i][0].test(t)) return LISTING[i][1];
+    return '';
+  }
+  // A local network station by its name ("1695 ABC | DETROIT | WXYZ", "US: CBS 62 WWJ"): 'abc', 'cbs', 'fox' or 'nbc', else ''.
+  // Not the networks' cable channels ("FOX NEWS", "CBS SPORTS NETWORK", "NBC SPORTS CHICAGO").
+  var OTA = /(?:^|[^a-z])(abc|cbs|fox|nbc)(?=[^a-z]|$)\W*([a-z]*)/;
+  var NOT_OTA = /^(news|sports?|business|deportes|weather|soul|life|classics?|kids|nation|now|one|sn|cbssn|movies?|family|reality|entertainment|comedy|world|international|latino|telemundo|universo)$/;
+  function localNet(c) {
+    var m = OTA.exec(String(Library.name(c) || '').toLowerCase());
+    return m && !NOT_OTA.test(m[2] || '') ? m[1] : '';
+  }
+  var listingMemo = {}, listingMemoAt = 0;
+  function listingGame(c, p) {
+    if (!c || !p || !p.t) return null;
+    var lg = listingLeague(p.t);
+    if (!lg || !store[lg]) return null;
+    var now = Date.now();
+    if (now - listingMemoAt > 60000) { listingMemo = {}; listingMemoAt = now; }
+    var key = c.k + '|' + p.s + '|' + p.t;
+    if (key in listingMemo) return listingMemo[key] ? byId(listingMemo[key]) : null;
+    var g = findListing(c, p, lg);
+    listingMemo[key] = g ? g.id : '';
+    return g;
+  }
+  // listingGame's search: the steps above, in order.
+  function findListing(c, p, lg) {
+    var games = all().filter(function (g) { return g.lg === lg && g.teams.length === 2 && g.s >= p.s - 15 * 60000 && g.s < p.e; });
+    if (!games.length) return null;
+    var best = null, bestR = Infinity;
+    games.forEach(function (g) {
+      channels(g).forEach(function (x) {
+        if (x.c.k !== c.k || x.r >= bestR) return;
+        if (x.p && !(x.p.s < p.e && x.p.e > p.s)) return;              // another listing on this channel
+        best = g; bestR = x.r;
+      });
+    });
+    if (best) return best;
+    var net = localNet(c);
+    if (!net) return null;
+    var on = games.filter(function (g) { return g.nets.some(function (n) { return squash(n) === net; }); });
+    if (on.length === 1) return on[0];
+    if (on.length < 2) return null;
+    var where = squash(Library.name(c) + ' ' + (Library.groupName ? Library.groupName(c.g) : ''));
+    var home = on.filter(function (g) { return g.teams.some(function (t) { var l = squash(t.loc); return l.length > 3 && where.indexOf(l) >= 0; }); });
+    return home.length === 1 ? home[0] : null;
+  }
+
   /* ---------- hiding scores (recorded games, or a game you'll watch later) ----------
      A team you hide scores for: none of its scores show anywhere until you show that game's on its page (for
      as long as TiviBro is open). */
@@ -589,7 +651,7 @@ var Sports = (function () {
   // "Lions at Packers" (the guide's and reminders' way of naming a game); a race weekend's "Qatar Grand Prix: Qualifying".
   function title(g) { return g.teams.length === 2 ? g.teams[0].name + ' at ' + g.teams[1].name : g.session ? g.name + ': ' + g.session : g.name; }
 
-  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, byId: byId, summary: summary, gameOn: gameOn, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
+  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, byId: byId, summary: summary, gameOn: gameOn, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf,
     channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();

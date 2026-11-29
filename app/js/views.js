@@ -3269,7 +3269,7 @@ var Guide = (function () {
       if (gid === L.TEAMS) edge += p.up ? ' tm-soon' : now ? ' tm-live' : '';
       // A narrow one (a short filler) whose title won't fit on a line: the title gets both lines, without the times.
       cell(r, n++, 'gp' + (now ? ' now' : past ? ' past' : '') + (focus && p.s <= focusT && p.e > focusT ? ' focus' : '') + (mv ? ' mv' : '') + (kind ? ' k-' + kind : '') + edge + (w < 240 && p.t.length * 12 > w - 40 ? ' nar' : '') + recCls(c, p), a, w,
-        (hasReminder(c, p) ? '◷ ' : '') + p.t, past && cuMark, p.up ? T('until {x}', { x: Events.when(p.e) }) : p.ended ? T('from {x}', { x: Events.when(p.s) }) : U.hhmm(p.s) + ' – ' + U.hhmm(p.e), now ? U.clamp(Math.round(w * (nowT - from) / Math.max(1, Math.min(p.e, t1) - from)), 0, w) : -1, p.s);
+        (hasReminder(c, p) ? '◷ ' : '') + gameTitle(c, p), past && cuMark, p.up ? T('until {x}', { x: Events.when(p.e) }) : p.ended ? T('from {x}', { x: Events.when(p.s) }) : U.hhmm(p.s) + ' – ' + U.hhmm(p.e), now ? U.clamp(Math.round(w * (nowT - from) / Math.max(1, Math.min(p.e, t1) - from)), 0, w) : -1, p.s);
     });
     // Nothing to show: still loading (a soft shimmer), or no information (quiet, as TiviMate has it).
     if (!n) cell(r, n++, 'gp none' + (!locked && !Library.noGuide(c) ? (l ? ' nodata' : ' loading') : '') + (focus ? ' focus' : ''), 0, PXW, locked ? T('Locked') : Library.noGuide(c) ? Library.name(c) : l ? T('No information') : T('Loading…'), false, null, -1, '');
@@ -3370,10 +3370,27 @@ var Guide = (function () {
     pvIdle.el.classList.toggle('nologo', !lg);
     pvIdle.h.style.display = c ? '' : 'none';
   }
+  /* The ESPN game a listing is: a My teams game (Teams.espnOf), else any game the listing can be told to be
+     ("NFL Football" on a local station, Sports.listingGame). */
+  function gameOf(c, p) {
+    if (!c || !p) return null;
+    var eg = typeof Teams !== 'undefined' && Teams.espnOf ? Teams.espnOf(c, p) : null;
+    if (!eg && typeof Sports !== 'undefined' && Sports.listingGame) eg = Sports.listingGame(c, p);
+    return eg;
+  }
+  /* A listing that says only its league ("NFL Football") with the game ESPN says it is: "NFL Football: Bears at
+     Lions".  Any other title as it is. */
+  function gameTitle(c, p) {
+    if (typeof Sports === 'undefined' || !Sports.listingLeague || !Sports.listingLeague(p.t)) return p.t;
+    var eg = gameOf(c, p);
+    return eg && eg.teams.length === 2 ? p.t + ': ' + (eg.teams[0].name || eg.teams[0].abbr) + ' at ' + (eg.teams[1].name || eg.teams[1].abbr) : p.t;
+  }
   /* ESPN's word on a game (Teams.espnOf): "DET 2 – 1 NYI · 2nd 12:31" while it's on, "Final" after, and before it
      both teams with their records and ESPN's start, with the guide's if it says another time. */
   function espnLine(eg, p) {
     var a = eg.teams[0] || {}, b = eg.teams[1] || {};
+    // A team whose scores you hide (Sports): the game, not its score.
+    if (eg.state !== 'pre' && Sports.hidden && Sports.hidden(eg)) return (a.name || a.abbr) + ' at ' + (b.name || b.abbr) + '   ·   ' + T('Score hidden');
     if (eg.state === 'in') return a.abbr + ' ' + (a.score != null ? a.score : 0) + ' – ' + (b.score != null ? b.score : 0) + ' ' + b.abbr + (eg.detail ? '   ·   ' + eg.detail : '');
     if (eg.state === 'post') return T('Final') + ':  ' + a.abbr + ' ' + a.score + ' – ' + b.score + ' ' + b.abbr;
     var rec = function (t) { return (t.name || t.abbr) + (t.rec ? ' (' + t.rec + ')' : ''); };
@@ -3387,7 +3404,7 @@ var Guide = (function () {
     var pv = previewing();
     if (!c) { detail.appendChild(U.el('b', '', L.groupName(gid))); detail.appendChild(U.el('div', 'gd-meta', list.length + ' channels.  ▶ or OK to browse them.')); nowLine(pv); return; }
     var h = progAt(c, focusT), now = Date.now();
-    detail.appendChild(U.el('b', '', h.p ? h.p.t : L.name(c)));
+    detail.appendChild(U.el('b', '', h.p ? gameTitle(c, h.p) : L.name(c)));
     var meta = U.el('div', 'gd-meta');
     function part(t) { meta.appendChild(U.el('span', 'sep', '·')); meta.appendChild(document.createTextNode(t)); }
     if (h.p && (h.p.up || h.p.ended)) {
@@ -3420,7 +3437,7 @@ var Guide = (function () {
     meta2.textContent = (Store.settings.showNumbers ? c.num + '  ' : '') + L.name(c) + (dq ? ' ' + dq : '') + '   ·   ' + L.groupName(c.g) + (c.arch ? '   ·   ↺ ' + T('catch-up {n} days', { n: c.arch }) : '');
     detail.appendChild(meta2);
     // A game of a team you follow (My teams): what ESPN says of it, the score while it's on, and its real start.
-    var eg = h.p && typeof Teams !== 'undefined' && Teams.espnOf ? Teams.espnOf(c, h.p) : null;
+    var eg = gameOf(c, h.p);
     if (eg) { var m4 = U.el('div', 'gd-meta gd-espn'); m4.textContent = espnLine(eg, h.p); detail.appendChild(m4); }
     // A movie (movies.js, TMDB): its poster at the right, a line with the year, genres and rating, and
     // TMDB's plot when the guide has little to say.
