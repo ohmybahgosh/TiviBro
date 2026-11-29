@@ -1616,7 +1616,7 @@ var Settings = (function () {
     });
     out.push(info('The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men\'s college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men\'s and women\'s, and the big T20 leagues\' teams) and Formula 1.  Other college sports, women\'s college games, junior and minor league teams, and other leagues aren\'t in it yet.', ''));
     out.push(head('While you watch'));
-    out.push(toggle('My teams\' scores while watching', 'While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you\'re watching: its broadcast has its own.',
+    out.push(toggle('My teams\' scores while watching', 'While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you\'re watching (its broadcast has its own), and never over movies, shows, Plex or your own media.',
       function () { return s.sportsBar !== false; }, function (v) { s.sportsBar = v; Store.saveSettings(); paint(); }));
     if (s.sportsBar !== false) out.push(choice('Where the scores go', 'The corner of the screen.  Pick one your channels\' own logos and scores don\'t use.', ['tl', 'tr', 'bl', 'br'], ['Top left', 'Top right', 'Bottom left', 'Bottom right'],
       function () { return /^(tl|tr|bl|br)$/.test(s.sportsBarAt || '') ? s.sportsBarAt : 'tr'; }, function (v) { s.sportsBarAt = v; Store.saveSettings(); paint(); }));

@@ -2187,7 +2187,6 @@ I18n.add('nl', {
   "Which logo to use when both the playlist and the guide have one.": "Welk logo je gebruikt als zowel de afspeellijst als de gids er een heeft.",
   "Which titles the shelf shows, and the tab it goes on.": "Welke titels de plank toont, en op welk tabblad die komt.",
   "While you watch": "Tijdens het kijken",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "Als je op volledig scherm iets anders kijkt, verschijnt de stand van een live wedstrijd van een team dat je volgt in een hoek van het scherm, steeds bijgewerkt (bij meerdere wedstrijden om de beurt).  Niet de wedstrijd waar je naar kijkt: de uitzending toont die zelf al.",
   "White": "Wit",
   "Wider ×{x}": "Breder ×{x}",
   "Wider ×{x}.  This {y} plays with the TV player, which some TVs keep at its own shape.": "Breder ×{x}.  Deze {y} wordt afgespeeld met de tv-speler, die op sommige tv's zijn eigen beeldverhouding houdt.",
@@ -2860,5 +2859,6 @@ I18n.add('nl', {
   "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "Zet de decoders terug die LG heeft weggelaten, zodat DTS (ook DTS-HD MA) en Dolby TrueHD in volle kwaliteit spelen, 7.1 inbegrepen, in plaats van omgezet te worden naar Dolby Digital.  Alleen op tv-firmware waarop het is gecontroleerd.  Het is het werk van het project DTS Restore Plus (josippapez op GitHub), dat TiviBro voor je downloadt (ongeveer 31 MB) en aanzet.  Aan- of uitzetten herstart de videospeler van de tv even.  Uit: alles weer zoals LG het maakte.",
   "Turning off DTS and TrueHD…": "DTS en TrueHD worden uitgezet…",
   "Turning on DTS and TrueHD…": "DTS en TrueHD worden aangezet…",
-  "Working on it (the TV's video player restarts for a moment)": "Bezig (de videospeler van de tv herstart even)"
+  "Working on it (the TV's video player restarts for a moment)": "Bezig (de videospeler van de tv herstart even)",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "Terwijl je een andere zender schermvullend kijkt, toont een live wedstrijd van een team dat je volgt de stand in een hoek van het scherm, steeds bijgewerkt (meerdere wisselen elkaar af).  Niet de wedstrijd die je kijkt (de uitzending heeft er zelf een), en nooit over films, series, Plex of je eigen media."
 });

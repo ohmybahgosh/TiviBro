@@ -2443,7 +2443,6 @@ I18n.add('uk', {
   "Which logo to use when both the playlist and the guide have one.": "Який логотип використовувати, коли він є і в плейлисті, і в телепрограмі.",
   "Which titles the shelf shows, and the tab it goes on.": "Які назви показує полиця і на якій вкладці вона стоїть.",
   "While you watch": "Під час перегляду",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "Коли ви дивитеся щось інше на весь екран, наживо йде матч команди, за якою ви стежите, його рахунок показується в кутку екрана й оновлюється (якщо матчів кілька, вони змінюють один одного).  Матч, який ви дивитеся, не враховується: у його трансляції рахунок свій.",
   "White": "Білий",
   "Who's watching": "Хто дивиться",
   "Wider ×{x}": "Ширше ×{x}",
@@ -2846,5 +2845,6 @@ I18n.add('uk', {
   "Turning off DTS and TrueHD…": "Вимикаємо DTS і TrueHD…",
   "Turning on DTS and TrueHD…": "Вмикаємо DTS і TrueHD…",
   "Working on it (the TV's video player restarts for a moment)": "Триває (відеоплеєр телевізора на мить перезапускається)",
-  "DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.": "DTS і TrueHD на телевізорі з root дав проєкт DTS Restore Plus (github.com/josippapez/dts_restore_plus), величезна дяка josippapez і всім, хто його тестував.  Завантажується, лише коли ви його вмикаєте, без змін, з ліцензіями та пропозицією вихідного коду."
+  "DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.": "DTS і TrueHD на телевізорі з root дав проєкт DTS Restore Plus (github.com/josippapez/dts_restore_plus), величезна дяка josippapez і всім, хто його тестував.  Завантажується, лише коли ви його вмикаєте, без змін, з ліцензіями та пропозицією вихідного коду.",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "Поки ви дивитеся інший канал на весь екран, поточний матч команди, за якою ви стежите, показує рахунок у куті екрана, завжди актуальний (кілька матчів чергуються).  Не матч, який ви дивитеся (його трансляція має свій), і ніколи поверх фільмів, серіалів, Plex чи ваших власних медіа."
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Your teams' scores stay off movies, shows and Plex.**  The score corner shows only over live channels, never over a movie, a show, Plex, My media, a recording or catch-up.  A close-game alert isn't asked then, and a final score waits until it ends.
+- **Big playlists close TiviBro less often on TVs short of memory.**  With over 20,000 channels, the public guide now waits while something plays and while the network helper is stuck, instead of being read on top of the video or in the app's own memory, and it reads at most six country files (issues #209 to #212).
+
 ## 0.6.0 (alpha 237, 2026-11-28)
 
 Pre-release: expect rough edges, and keep a backup before installing.

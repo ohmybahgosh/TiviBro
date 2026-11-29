@@ -2187,7 +2187,6 @@ I18n.add('tr', {
   "Which logo to use when both the playlist and the guide have one.": "Hem oynatma listesinde hem rehberde logo varsa hangisinin kullanılacağı.",
   "Which titles the shelf shows, and the tab it goes on.": "Rafta hangi yapımların gösterileceği ve hangi sekmede yer alacağı.",
   "While you watch": "İzlerken",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "Tam ekranda başka bir şey izlerken, takip ettiğiniz bir takımın canlı maçı skorunu ekranın köşesinde gösterir ve güncel tutar (birden fazlaysa sırayla).  İzlediğiniz maç hariç: onun yayınında kendi skoru var.",
   "White": "Beyaz",
   "Wider ×{x}": "Daha geniş ×{x}",
   "Wider ×{x}.  This {y} plays with the TV player, which some TVs keep at its own shape.": "Daha geniş ×{x}.  Bu {y} TV oynatıcısıyla oynatılır, bazı TV'ler görüntüyü kendi oranında tutar.",
@@ -2860,5 +2859,6 @@ I18n.add('tr', {
   "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "LG'nin dışarıda bıraktığı kod çözücüleri geri getirir; böylece DTS (DTS-HD MA da) ve Dolby TrueHD, Dolby Digital'e dönüştürülmek yerine 7.1 dahil tam kalitede çalınır.  Yalnızca denendiği TV yazılımlarında.  DTS Restore Plus projesinin (GitHub'da josippapez) emeğidir; TiviBro onu sizin için indirir (yaklaşık 31 MB) ve açar.  Açmak ya da kapatmak TV'nin video oynatıcısını bir anlığına yeniden başlatır.  Kapalı: her şey yine LG'nin yaptığı gibi.",
   "Turning off DTS and TrueHD…": "DTS ve TrueHD kapatılıyor…",
   "Turning on DTS and TrueHD…": "DTS ve TrueHD açılıyor…",
-  "Working on it (the TV's video player restarts for a moment)": "Yapılıyor (TV'nin video oynatıcısı bir anlığına yeniden başlar)"
+  "Working on it (the TV's video player restarts for a moment)": "Yapılıyor (TV'nin video oynatıcısı bir anlığına yeniden başlar)",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "Başka bir kanalı tam ekran izlerken, takip ettiğiniz bir takımın canlı maçı skorunu ekranın bir köşesinde güncel olarak gösterir (birden fazlaysa sırayla).  İzlediğiniz maç hariç (yayınının kendi skoru var) ve asla filmlerin, dizilerin, Plex'in veya kendi medyanızın üzerinde değil."
 });

@@ -2443,7 +2443,6 @@ I18n.add('hr', {
   "Which logo to use when both the playlist and the guide have one.": "Koji logotip koristiti kad ga imaju i playlista i vodič.",
   "Which titles the shelf shows, and the tab it goes on.": "Koje naslove polica prikazuje i na kojoj se kartici nalazi.",
   "While you watch": "Dok gledate",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "Dok na cijelom zaslonu gledate nešto drugo, utakmica uživo tima koji pratite prikazuje rezultat u kutu zaslona i stalno se ažurira (više njih izmjenjuje se).  Ne i utakmica koju gledate: njezin prijenos ima vlastiti rezultat.",
   "White": "Bijela",
   "Who's watching": "Tko gleda",
   "Wider ×{x}": "Šire ×{x}",
@@ -2846,5 +2845,6 @@ I18n.add('hr', {
   "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "Vraća dekodere koje je LG izostavio, pa DTS (i DTS-HD MA) i Dolby TrueHD sviraju u punoj kvaliteti, uključujući 7.1, umjesto da se pretvaraju u Dolby Digital.  Samo na firmveru TV-a na kojem je provjeren.  To je rad projekta DTS Restore Plus (josippapez na GitHubu), koji TiviBro preuzima (oko 31 MB) i uključuje za vas.  Uključivanje ili isključivanje na trenutak ponovno pokreće TV-ov video player.  Isključeno: sve opet kako ga je napravio LG.",
   "Turning off DTS and TrueHD…": "Isključujem DTS i TrueHD…",
   "Turning on DTS and TrueHD…": "Uključujem DTS i TrueHD…",
-  "Working on it (the TV's video player restarts for a moment)": "U tijeku (TV-ov video player na trenutak se ponovno pokreće)"
+  "Working on it (the TV's video player restarts for a moment)": "U tijeku (TV-ov video player na trenutak se ponovno pokreće)",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "Dok gledaš drugi kanal preko cijelog zaslona, utakmica uživo tima koji pratiš prikazuje rezultat u kutu zaslona, uvijek ažuran (više njih se izmjenjuje).  Ne utakmica koju gledaš (njezin prijenos ima svoj), i nikad preko filmova, serija, Plexa ili tvojih vlastitih medija."
 });

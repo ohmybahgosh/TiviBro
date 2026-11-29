@@ -2224,7 +2224,7 @@ I18n.add('es', {
   "When its password changed.  Checked with the server before it's saved; the library and its matches stay.": "Cuando cambió su contraseña.  Se comprueba con el servidor antes de guardarla; la biblioteca y sus coincidencias se mantienen.",
   "Where the scores go": "Dónde van los marcadores",
   "Which buttons show when you press OK in fullscreen, and in what order.": "Qué botones salen al pulsar OK en pantalla completa, y en qué orden.",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "Mientras ves otra cosa a pantalla completa, un partido en vivo de un equipo que sigues muestra su marcador en una esquina, al día (si hay varios, se turnan).  No el partido que estás viendo: su emisión ya tiene el suyo.",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "Mientras ves otro canal a pantalla completa, un partido en directo de un equipo que sigues muestra su marcador en una esquina de la pantalla, siempre al día (si hay varios, se turnan).  No el partido que estás viendo (su emisión tiene el suyo), y nunca sobre películas, series, Plex ni tus propios medios.",
   "Yellow marks a movie or an episode watched": "Amarillo marca una película o un episodio como visto",
   "Yellow marks a movie watched.  For a show, open it.": "Amarillo marca una película como vista.  Para una serie, ábrela.",
   "Your remote": "Tu mando",

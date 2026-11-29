@@ -63,6 +63,24 @@ const G = { sig: 's1', at: 1 };
     assert.equal(tv({ Player: { memSafe: '' }, navigator: { deviceMemory: 2 } }).helperGone(), false);
     assert.equal(tv({ Store: { settings: { guideInApp: true } } }).helperGone(), false);
   });
+  // Issues #209 to #212: the public guide on a big list waits for the helper, and while something plays.
+  const pw = pick('app/js/epg.js', ['helperGone', 'holdOff', 'bigList', 'pubWait']) + ';var BIG_DIRECT = 20000;';
+  function pub(o) {
+    const c = Object.assign({ Player: { memSafe: 'turned on in Settings' }, Views: { playing: { k: 'a' } }, Net: { port: 47811 }, Store: { settings: {} }, navigator: {}, Library: { count: () => 57787 } }, o || {});
+    vm.createContext(c); vm.runInContext(pw, c); return c;
+  }
+  await check('a big list, short of memory, playing a channel: the public guide waits, stored copy and all', () => {
+    assert.equal(pub().pubWait(false), 'playing');
+  });
+  await check('a big list with the helper away on a TV short of memory: it waits for the helper', () => {
+    assert.equal(pub({ Net: { port: 0 }, Views: { playing: null } }).pubWait(false), 'helper');
+  });
+  await check('Look again now, nothing playing, a smaller list, or plenty of memory: it reads as before', () => {
+    assert.equal(pub().pubWait(true), '');
+    assert.equal(pub({ Views: { playing: null } }).pubWait(false), '');
+    assert.equal(pub({ Library: { count: () => 9000 } }).pubWait(false), '');
+    assert.equal(pub({ Player: { memSafe: '' } }).pubWait(false), '');
+  });
   await check('the problem report masks server names in network errors', () => {
     const c = { Log: { redact: s => s }, Store: { settings: { playlists: [{ server: 'http://saved.example.net:8080', user: 'abc', pass: 'xyz' }] } } };
     vm.createContext(c); vm.runInContext(pick('app/js/diag.js', ['scrubber']), c);

@@ -101,6 +101,18 @@ ok('a final score pops up for a followed team\'s game', SportsLive._finalSaid(de
 Store.settings.sportsFinalOff = ['nhl:det'];
 ok('but not for a team turned off in Final scores', !SportsLive._finalSaid(det) && SportsLive._inCorner(det));
 Store.settings.sportsFinalOff = [];
+// The corner and alerts stay off movies, shows, Plex, My media and replays: live channels only.
+{
+  const v0 = global.Views, d0 = global.document;
+  global.document = { body: { classList: { contains: () => false } } };
+  global.Views = { full: true, mode: 'live', playing: { k: 'c1' }, vod: null };
+  ok('the corner shows over a live channel full screen', SportsLive._watching() && !SportsLive._quiet());
+  global.Views = { full: true, mode: 'vod', playing: null, vod: { meta: { plex: true } } };
+  ok('never over a movie, a show or Plex, and alerts wait', !SportsLive._watching() && SportsLive._quiet());
+  global.Views = { full: true, mode: 'catchup', playing: { k: 'c1' }, vod: null };
+  ok('nor over catch-up', !SportsLive._watching() && SportsLive._quiet());
+  global.Views = v0; global.document = d0;
+}
 ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post', period: 4, clock: '0:00', teams: two(102, 105) }));
 // College boards ask for every top-division game: without groups, ESPN's college football board held only ranked
 // and featured games, so an unranked team's game never reached My teams.

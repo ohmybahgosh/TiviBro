@@ -3,7 +3,8 @@
      a team you follow gets its score in the top corner, kept up to date; several take turns.  Not for the game
      you're watching (its broadcast has its own score), and never for a team whose scores you hide;
    - alerts for the teams you follow, wherever you are in TiviBro: a close game near the end ("Pistons trail the
-     Raptors 102 to 105, 2:10 4th") asks whether to switch to it, and a final score says so.
+     Raptors 102 to 105, 2:10 4th") asks whether to switch to it, and a final score says so.  While a movie, a show
+     or a replay plays, a close game isn't asked about and a final waits until it ends.
    Each is a switch in Settings > Sports.  Looks every 30 seconds while TiviBro is on
    screen, and only asks ESPN again when what's loaded is old (30 seconds while a game is live, else 5 minutes). */
 var SportsLive = (function () {
@@ -57,7 +58,11 @@ var SportsLive = (function () {
     shown = g.id;
   }
   function hideBug() { if (bug) bug.classList.add('hidden'); shown = null; list = []; clearInterval(turnT); turnT = null; }
-  function watching() { return Views.full && !!(Views.playing || Views.vod) && !document.body.classList.contains('mv-open'); }
+  /* The corner shows over live channels only: never over a movie, a show, Plex, My media, a recording or catch-up,
+     which are watched as they were made (a score over a film is in the way, and over a replay it spoils). */
+  function watching() { return Views.full && Views.mode === 'live' && !!Views.playing && !document.body.classList.contains('mv-open'); }
+  // A movie, show, Plex title, My media file, recording or catch-up plays: alerts wait (a final is said afterwards).
+  function quiet() { return Views.mode !== 'live' && !!(Views.vod || Views.playing); }
   function lookBar() {
     if (!barOn() || !watching()) return hideBug();
     var on = Views.mode === 'live' && Views.playing ? Sports.gameOn(Views.playing) : null;
@@ -114,6 +119,7 @@ var SportsLive = (function () {
       var foe = g.teams[0] === me ? g.teams[1] : g.teams[0];
       if (close(g) && !said['c' + g.id]) {
         said['c' + g.id] = 1;
+        if (quiet()) return;
         var ahead = me.score > foe.score, tied = me.score === foe.score;
         // College teams go by their school ("Ohio State leads Nebraska"), the pros by their name ("Pistons trail Raptors").
         var one = /^ncaa/.test(g.lg), v = { x: me.name, y: foe.name, a: me.score, b: foe.score, n: me.score };
@@ -122,7 +128,7 @@ var SportsLive = (function () {
       }
       // A final: only for a game seen being played (not one over before TiviBro looked).
       if (g.state === 'in') said['i' + g.id] = 1;
-      if (g.state === 'post' && said['i' + g.id] && !said['f' + g.id] && now - g.s < 6 * 3600e3) {
+      if (g.state === 'post' && said['i' + g.id] && !said['f' + g.id] && now - g.s < 6 * 3600e3 && !quiet()) {
         said['f' + g.id] = 1;
         // Cricket says its result in words ("New Zealand won by 6 wickets").
         if (!onScreen(g) && finalSaid(g)) U.toast(T('Final') + ':  ' + RAW(g.text && g.detail ? g.detail : g.teams[0].name + ' ' + g.teams[0].score + ',  ' + g.teams[1].name + ' ' + g.teams[1].score), 8000);
@@ -170,5 +176,5 @@ var SportsLive = (function () {
     document.addEventListener('keyup', function () { setTimeout(function () { if (!watching()) hideBug(); else lookBar(); }, 300); });
     if (Sports.onChange) Sports.onChange(function () { if (watching()) lookBar(); });
   }
-  return { start: start, tick: tick, refresh: function () { lookBar(); }, _close: close, _inCorner: inCorner, _finalSaid: finalSaid };
+  return { start: start, tick: tick, refresh: function () { lookBar(); }, _close: close, _inCorner: inCorner, _finalSaid: finalSaid, _watching: watching, _quiet: quiet };
 })();

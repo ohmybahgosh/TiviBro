@@ -2733,7 +2733,6 @@ I18n.add('pt-BR', {
   "When its password changed.  Checked with the server before it's saved; the library and its matches stay.": "Quando a senha mudou.  É verificada com o servidor antes de salvar; a biblioteca e suas correspondências ficam.",
   "Where the scores go": "Onde ficam os placares",
   "Which buttons show when you press OK in fullscreen, and in what order.": "Quais botões aparecem ao apertar OK em tela cheia, e em que ordem.",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "Enquanto você assiste outra coisa em tela cheia, um jogo ao vivo de um time que você segue mostra o placar num canto da tela, sempre atualizado (vários se revezam).  Não o jogo que você está vendo: a transmissão já tem o dela.",
   "Yellow marks a movie or an episode watched": "Amarelo marca um filme ou episódio como visto",
   "Yellow marks a movie watched.  For a show, open it.": "Amarelo marca um filme como visto.  Para uma série, abra-a.",
   "Your remote": "Seu controle",
@@ -3479,5 +3478,6 @@ I18n.add('pt-BR', {
   "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "Devolve os decodificadores que a LG deixou de fora, para que DTS (DTS-HD MA também) e Dolby TrueHD toquem com qualidade total, 7.1 incluído, em vez de serem convertidos para Dolby Digital.  Só em firmware de TV em que foi verificado.  É o trabalho do projeto DTS Restore Plus (josippapez no GitHub), que o TiviBro baixa (uns 31 MB) e liga para você.  Ligar ou desligar reinicia o player de vídeo da TV por um momento.  Desligado: tudo volta a ser como a LG fez.",
   "Turning off DTS and TrueHD…": "Desligando DTS e TrueHD…",
   "Turning on DTS and TrueHD…": "Ligando DTS e TrueHD…",
-  "Working on it (the TV's video player restarts for a moment)": "Fazendo (o player de vídeo da TV reinicia por um momento)"
+  "Working on it (the TV's video player restarts for a moment)": "Fazendo (o player de vídeo da TV reinicia por um momento)",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "Enquanto você assiste a outro canal em tela cheia, um jogo ao vivo de um time que você segue mostra o placar num canto da tela, sempre atualizado (vários se revezam).  Não o jogo que você está vendo (a transmissão dele tem o seu), e nunca sobre filmes, séries, Plex ou suas próprias mídias."
 });

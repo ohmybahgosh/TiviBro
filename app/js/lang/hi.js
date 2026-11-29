@@ -2443,7 +2443,6 @@ I18n.add('hi', {
   "Which logo to use when both the playlist and the guide have one.": "प्लेलिस्ट और गाइड, दोनों में लोगो होने पर कौन सा लोगो इस्तेमाल करें।",
   "Which titles the shelf shows, and the tab it goes on.": "शेल्फ़ में कौन से टाइटल दिखें, और वह किस टैब में रहे।",
   "While you watch": "देखते समय",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "जब आप फ़ुल स्क्रीन पर कुछ और देख रहे हों, तो आपकी फ़ॉलो की हुई टीम के लाइव मैच का स्कोर स्क्रीन के एक कोने में दिखता रहता है और अपडेट होता रहता है (कई हों तो बारी-बारी से)।  जो मैच आप देख रहे हैं उसका नहीं: उसके प्रसारण में अपना स्कोर होता है।",
   "White": "सफ़ेद",
   "Who's watching": "कौन देख रहा है",
   "Wider ×{x}": "चौड़ा ×{x}",
@@ -2846,5 +2845,6 @@ I18n.add('hi', {
   "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "LG के छोड़े हुए डिकोडर वापस लाता है, ताकि DTS (DTS-HD MA भी) और Dolby TrueHD, Dolby Digital में बदले जाने के बजाय पूरी क्वालिटी में चलें, 7.1 के साथ।  सिर्फ़ उन TV फ़र्मवेयर पर जिन पर इसे जाँचा गया है।  यह DTS Restore Plus प्रोजेक्ट (GitHub पर josippapez) का काम है, जिसे TiviBro आपके लिए डाउनलोड (लगभग 31 MB) करके चालू करता है।  इसे चालू या बंद करने पर TV का वीडियो प्लेयर एक पल के लिए फिर से शुरू होता है।  बंद: सब कुछ फिर से वैसा जैसा LG ने बनाया।",
   "Turning off DTS and TrueHD…": "DTS और TrueHD बंद हो रहे हैं…",
   "Turning on DTS and TrueHD…": "DTS और TrueHD चालू हो रहे हैं…",
-  "Working on it (the TV's video player restarts for a moment)": "काम चल रहा है (TV का वीडियो प्लेयर एक पल के लिए फिर से शुरू होता है)"
+  "Working on it (the TV's video player restarts for a moment)": "काम चल रहा है (TV का वीडियो प्लेयर एक पल के लिए फिर से शुरू होता है)",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "जब आप कोई दूसरा चैनल फ़ुल स्क्रीन पर देख रहे हों, तो आपकी फ़ॉलो की गई टीम का लाइव गेम स्क्रीन के एक कोने में अपना स्कोर दिखाता है, हमेशा अपडेट (कई हों तो बारी-बारी से)।  वह गेम नहीं जो आप देख रहे हैं (उसके प्रसारण में अपना स्कोर है), और फ़िल्मों, शो, Plex या आपके अपने मीडिया पर कभी नहीं।"
 });

@@ -2227,7 +2227,6 @@ I18n.add('ru', {
   "When its password changed.  Checked with the server before it's saved; the library and its matches stay.": "Когда пароль изменился.  Проверяется на сервере перед сохранением; библиотека и сопоставления остаются.",
   "Where the scores go": "Где показывать счёт",
   "Which buttons show when you press OK in fullscreen, and in what order.": "Какие кнопки появляются по OK в полноэкранном режиме и в каком порядке.",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "Пока вы смотрите другое на весь экран, идущая игра команды, за которой вы следите, показывает счёт в углу экрана, всегда актуальный (несколько игр по очереди).  Не для игры, которую вы смотрите: в её трансляции есть свой.",
   "Yellow marks a movie or an episode watched": "Жёлтая отмечает фильм или серию просмотренными",
   "Yellow marks a movie watched.  For a show, open it.": "Жёлтая отмечает фильм просмотренным.  Для сериала откройте его.",
   "Your remote": "Ваш пульт",
@@ -2973,5 +2972,6 @@ I18n.add('ru', {
   "Turning off DTS and TrueHD…": "Выключаем DTS и TrueHD…",
   "Turning on DTS and TrueHD…": "Включаем DTS и TrueHD…",
   "Working on it (the TV's video player restarts for a moment)": "Идёт работа (видеоплеер телевизора на мгновение перезапускается)",
-  "DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.": "DTS и TrueHD на телевизоре с root дал проект DTS Restore Plus (github.com/josippapez/dts_restore_plus), огромное спасибо josippapez и всем, кто его тестировал.  Скачивается, только когда вы его включаете, без изменений, с лицензиями и предложением исходного кода."
+  "DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.": "DTS и TrueHD на телевизоре с root дал проект DTS Restore Plus (github.com/josippapez/dts_restore_plus), огромное спасибо josippapez и всем, кто его тестировал.  Скачивается, только когда вы его включаете, без изменений, с лицензиями и предложением исходного кода.",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "Пока вы смотрите другой канал на весь экран, идущий матч команды, за которой вы следите, показывает счёт в углу экрана, всегда актуальный (несколько матчей сменяют друг друга).  Не матч, который вы смотрите (в его трансляции есть свой), и никогда поверх фильмов, сериалов, Plex или ваших медиа."
 });

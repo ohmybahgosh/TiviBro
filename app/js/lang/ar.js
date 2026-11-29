@@ -2443,7 +2443,6 @@ I18n.add('ar', {
   "Which logo to use when both the playlist and the guide have one.": "أي شعار يُستخدم عندما يكون لكل من قائمة التشغيل والدليل شعار.",
   "Which titles the shelf shows, and the tab it goes on.": "العناوين التي يعرضها الرف، والتبويب الذي يظهر فيه.",
   "While you watch": "أثناء المشاهدة",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "أثناء مشاهدتك شيئًا آخر بملء الشاشة، تظهر نتيجة مباراة مباشرة لفريق تتابعه في زاوية الشاشة وتبقى محدّثة (وتتناوب عدة مباريات).  لا تظهر نتيجة المباراة التي تشاهدها: ففي بثها نتيجتها الخاصة.",
   "White": "أبيض",
   "Who's watching": "من يشاهد؟",
   "Wider ×{x}": "أعرض ×{x}",
@@ -2846,5 +2845,6 @@ I18n.add('ar', {
   "Puts back the decoders LG left out, so DTS (DTS-HD MA too) and Dolby TrueHD play at full quality, 7.1 included, instead of being converted to Dolby Digital.  Only on TV firmware it has been checked on.  It is the DTS Restore Plus project's work (josippapez on GitHub), which TiviBro downloads (about 31 MB) and turns on for you.  Turning it on or off restarts the TV's video player for a moment.  Off: everything as LG made it again.": "يعيد مفكّكات الترميز التي تركتها LG، فيُشغَّل DTS (وDTS-HD MA أيضًا) وDolby TrueHD بالجودة الكاملة، ومعها 7.1، بدلًا من تحويلهما إلى Dolby Digital.  فقط على برامج التلفاز الثابتة التي جُرّب عليها.  إنه عمل مشروع DTS Restore Plus (josippapez على GitHub)، ينزّله TiviBro (نحو 31 ميغابايت) ويشغّله لك.  تشغيله أو إيقافه يعيد تشغيل مشغّل الفيديو في التلفاز للحظة.  متوقف: يعود كل شيء كما صنعته LG.",
   "Turning off DTS and TrueHD…": "جارٍ إيقاف DTS وTrueHD…",
   "Turning on DTS and TrueHD…": "جارٍ تشغيل DTS وTrueHD…",
-  "Working on it (the TV's video player restarts for a moment)": "جارٍ العمل (يُعاد تشغيل مشغّل الفيديو في التلفاز للحظة)"
+  "Working on it (the TV's video player restarts for a moment)": "جارٍ العمل (يُعاد تشغيل مشغّل الفيديو في التلفاز للحظة)",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "أثناء مشاهدتك قناة أخرى بملء الشاشة، تعرض مباراة مباشرة لفريق تتابعه نتيجتها في زاوية الشاشة، محدّثة دائمًا (تتناوب المباريات إن كانت أكثر من واحدة).  ليس المباراة التي تشاهدها (لبثها نتيجته الخاصة)، ولا فوق الأفلام أو المسلسلات أو Plex أو وسائطك الخاصة أبدًا."
 });

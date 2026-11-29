@@ -2111,7 +2111,7 @@ I18n.add('de', {
   "Which logo to use when both the playlist and the guide have one.": "Welches Logo verwendet wird, wenn Playlist und TV-Guide beide eines haben.",
   "Which titles the shelf shows, and the tab it goes on.": "Welche Titel das Regal zeigt und auf welchem Tab es steht.",
   "While you watch": "Beim Schauen",
-  "While you watch something else full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching: its broadcast has its own.": "Während du etwas anderes im Vollbild schaust, zeigt ein Live-Spiel eines Teams, dem du folgst, den Spielstand in einer Bildschirmecke, immer aktuell (mehrere wechseln sich ab).  Nicht das Spiel, das du gerade schaust: Dessen Übertragung hat ihren eigenen.",
+  "While you watch another channel full screen, a live game of a team you follow shows its score in a corner of the screen, kept up to date (several take turns).  Not the game you're watching (its broadcast has its own), and never over movies, shows, Plex or your own media.": "Während du einen anderen Sender im Vollbild schaust, zeigt ein Live-Spiel eines Teams, dem du folgst, den Spielstand in einer Bildschirmecke, immer aktuell (mehrere wechseln sich ab).  Nicht das Spiel, das du gerade schaust (dessen Übertragung hat ihren eigenen), und nie über Filmen, Serien, Plex oder deinen eigenen Medien.",
   "White": "Weiß",
   "Wider ×{x}": "Breiter ×{x}",
   "Wider ×{x}.  This {y} plays with the TV player, which some TVs keep at its own shape.": "Breiter ×{x}.  Wiedergabe von {y} mit dem TV-Player, den manche TVs in seiner eigenen Form belassen.",

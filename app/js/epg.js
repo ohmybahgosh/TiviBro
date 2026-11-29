@@ -1272,10 +1272,26 @@ var Epg = (function () {
     Log.info('epg', 'Public guide: ' + miss.length + ' channels have no guide; looking for the first ' + PUB_MAX + ' (your groups, recent channels and shown groups first)');
     return out;
   }
+  // Over 20,000 channels: a list big enough that the public guide is handled as on a TV short of memory.
+  function bigList() { return (Library.count ? Library.count() : 0) > BIG_DIRECT; }
+  /* Whether the public guide waits before anything of it is touched: 'helper' (the helper is away), 'playing', or ''.
+     A big list on a TV short of memory gets nothing of it while something plays, not even its stored copy, and
+     none of it in the app's own memory with the helper away.  Getting it ready (the channels with no guide, the
+     stored copy read back) closed a 2 GB TV with 57,800 channels a second after it began, under a 4K channel,
+     three times in a row (issues #210 to #212); a 1 GB TV with the helper stuck read epg.pw's US file in the app
+     and closed at 99% (issue #209).  Look again now (force) still reads it. */
+  function pubWait(force) {
+    if (force || !bigList()) return '';
+    return helperGone() ? 'helper' : holdOff() ? 'playing' : '';
+  }
   function loadPub(gen) {
     // Not while the channel list reloads: that is the TV's busiest moment (issue #24).
     var b = typeof Source !== 'undefined' && Source.busy ? Source.busy() : null;
     if (b) { Log.info('epg', 'Public guide: waiting for the channel list to finish reloading'); return b.then(function () { return gen === pubGen ? loadPub(gen) : null; }); }
+    var big = bigList(), wait = pubWait(pubForce);
+    if (wait === 'helper') { waitHelper(); runSet('pub', null); return Promise.resolve(); }
+    if (wait === 'playing') { holdBack('public guide'); runSet('pub', null); return Promise.resolve(); }
+    Log.state('pubguide', 'getting the public guide ready');
     var p = P(), miss = pubPick(missing()), map = Store.edits.epgMap || {};
     var ccs = PubEpg.countriesFor(p, miss, Library.data);
     var gz = !!Net.active || typeof DecompressionStream !== 'undefined';
@@ -1287,7 +1303,9 @@ var Epg = (function () {
     var cfiles = PubEpg.files(ccs, !!Net.active, gz);
     /* A TV short of memory reads at most 6 country files, the countries with the most channels with no guide
        first, and no sports files: 14 files at once closed a 1 GB TV again and again (issue #112). */
-    if (typeof Player !== 'undefined' && Player.memSafe && sfiles.length + cfiles.length > 6) {
+    /* A big list counts as short of memory here even with Memory-safe off: twelve files at once restarted a 2 GB TV
+       with 57,800 channels twice (issue #210). */
+    if (((typeof Player !== 'undefined' && Player.memSafe) || big) && sfiles.length + cfiles.length > 6) {
       sfiles = []; sport = [];
       if (cfiles.length > 6) {
         Log.info('epg', 'Public guide: ' + cfiles.length + ' files is too many for this TV\'s memory; reading 6, for the countries with the most channels');
@@ -1311,6 +1329,7 @@ var Epg = (function () {
     }
     return useHelper().then(function (h) {
       hMode = h;
+      Log.state('pubguide', '');                                     // ready: the load itself says what it reads
       if (!h) return Store.idbGet(ckey);
       Store.idbSet(ckey, null);
       return hCached('pub', sig).then(function (c) { if (c) { var rt = pubRetry(); if (rt[p.id]) c.retry = rt[p.id]; } return c; });
