@@ -13,7 +13,9 @@ var Activity = (function () {
   }
   function draw() {
     var b = box(); if (!b) return;
-    if (!order.length) { b.classList.add('hidden'); b.textContent = ''; return; }
+    // Settings > Appearance > Notifications > Background work in the corner: off, never shown.
+    var off = typeof Store !== 'undefined' && Store.settings && Store.settings.activityNotice === false;
+    if (!order.length || off) { b.classList.add('hidden'); b.textContent = ''; return; }
     at = at % order.length;
     // "Fetching details: 120 movies to go": the first part bold, as the guide's chip says "Loading guide 14%".
     var t = String(typeof I18n === 'undefined' ? items[order[at]] : I18n.t(items[order[at]])), c = t.indexOf(': ');
@@ -36,5 +38,5 @@ var Activity = (function () {
     draw();
   }
   function list() { return order.map(function (k) { return items[k]; }); }
-  return { set: set, list: list };
+  return { set: set, list: list, redraw: draw };
 })();

@@ -17,7 +17,7 @@ Which groups show, in what order, the special groups (Recent, Favorites, My team
 | **Channel order** | **Playlist order** · Channel number · Name · Most watched | For provider groups and All channels.  Your own groups keep the order you set. |
 | **Group order** | **Playlist order** · Name | Groups you moved by hand stay where you put them. |
 | **Your groups first** | **On** · Off | Favorites and your own groups above the provider's groups. |
-| **Groups in the list ›** | | A page with the special groups: which show (All channels, Recent, Favorites, Movies on now, Events by time, Recently added) and how, and what happens to groups your provider adds later.  The rows marked *(Groups in the list)* below are on it. |
+| **Groups in the list ›** | | Under **Special groups**, with My teams and Event channels.  A page with the special groups: which show (All channels, Recent, Favorites, Movies on now, Events by time, Recently added) and how, and what happens to groups your provider adds later.  The rows marked *(Groups in the list)* below are on it. |
 | **Show All channels** *(Groups in the list)* | **On** · Off | The All channels group. |
 | **Show Recent channels** *(Groups in the list)* | **On** · Off | A group with the channels you watched lately. |
 | **Recent channels kept** *(Groups in the list)* | 10 · **20** · 30 · 50 | How many channels Recent remembers. |

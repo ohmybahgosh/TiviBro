@@ -2884,5 +2884,9 @@ I18n.add('hi', {
   "this TV has no node": "इस टीवी में node नहीं है",
   "this TV's sound settings have no USB output": "इस टीवी की साउंड सेटिंग में USB आउटपुट नहीं है",
   "this TV's sound system has no USB output": "इस टीवी के साउंड सिस्टम में USB आउटपुट नहीं है",
-  "Time TBD": "समय तय नहीं"
+  "Time TBD": "समय तय नहीं",
+  "Background work in the corner": "कोने में बैकग्राउंड काम",
+  "Colours": "रंग",
+  "Notifications": "सूचनाएँ",
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "नीचे दाएँ कोने में छोटा नोट, जब TiviBro मेरा मीडिया स्कैन करता है, फ़िल्मों और शो का विवरण लाता है या किसी पोर्टल की फ़िल्में लोड करता है।  बंद करने पर यह छिप जाता है; मेरा मीडिया फिर भी अपने टैब के नीचे प्रगति दिखाता है।"
 });

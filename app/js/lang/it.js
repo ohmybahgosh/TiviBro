@@ -2898,5 +2898,9 @@ I18n.add('it', {
   "this TV has no node": "questo TV non ha node",
   "this TV's sound settings have no USB output": "le impostazioni audio di questo TV non hanno un'uscita USB",
   "this TV's sound system has no USB output": "il sistema audio di questo TV non ha un'uscita USB",
-  "Time TBD": "Orario da definire"
+  "Time TBD": "Orario da definire",
+  "Background work in the corner": "Attività in background nell'angolo",
+  "Colours": "Colori",
+  "Notifications": "Notifiche",
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "La piccola nota in basso a destra mentre TiviBro analizza I miei media, scarica i dettagli di film e serie o carica i film di un portale.  Disattivato la nasconde; I miei media mostra comunque l'avanzamento sotto le sue schede."
 });

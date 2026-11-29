@@ -2898,5 +2898,9 @@ I18n.add('tr', {
   "this TV has no node": "bu TV'de node yok",
   "this TV's sound settings have no USB output": "bu TV'nin ses ayarlarında USB çıkışı yok",
   "this TV's sound system has no USB output": "bu TV'nin ses sisteminde USB çıkışı yok",
-  "Time TBD": "Saat belli değil"
+  "Time TBD": "Saat belli değil",
+  "Background work in the corner": "Köşede arka plan işleri",
+  "Colours": "Renkler",
+  "Notifications": "Bildirimler",
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "TiviBro Medyam'ı tararken, film ve dizi ayrıntılarını alırken veya bir portalın filmlerini yüklerken sağ alt köşedeki küçük not.  Kapalı onu gizler; Medyam ilerlemesini yine sekmelerinin altında gösterir."
 });

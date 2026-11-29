@@ -2884,5 +2884,9 @@ I18n.add('ar', {
   "this TV has no node": "لا يوجد node في هذا التلفاز",
   "this TV's sound settings have no USB output": "لا تحتوي إعدادات صوت هذا التلفاز على مخرج USB",
   "this TV's sound system has no USB output": "لا يحتوي نظام صوت هذا التلفاز على مخرج USB",
-  "Time TBD": "الوقت لم يُحدَّد"
+  "Time TBD": "الوقت لم يُحدَّد",
+  "Background work in the corner": "العمل في الخلفية في الزاوية",
+  "Colours": "الألوان",
+  "Notifications": "الإشعارات",
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "الملاحظة الصغيرة في الزاوية السفلية اليمنى أثناء فحص TiviBro لوسائطي أو جلب تفاصيل الأفلام والمسلسلات أو تحميل أفلام بوابة.  إيقاف يخفيها؛ وتبقى وسائطي تعرض تقدمها تحت علاماتها."
 });

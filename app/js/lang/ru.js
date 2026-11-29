@@ -3011,5 +3011,9 @@ I18n.add('ru', {
   "this TV has no node": "на этом телевизоре нет node",
   "this TV's sound settings have no USB output": "в настройках звука этого телевизора нет USB-выхода",
   "this TV's sound system has no USB output": "в звуковой системе этого телевизора нет USB-выхода",
-  "Time TBD": "Время уточняется"
+  "Time TBD": "Время уточняется",
+  "Background work in the corner": "Фоновая работа в углу",
+  "Colours": "Цвета",
+  "Notifications": "Уведомления",
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Небольшая заметка в правом нижнем углу, пока TiviBro сканирует Мои медиа, загружает сведения о фильмах и сериалах или загружает фильмы портала.  Выключено скрывает её; Мои медиа по-прежнему показывают ход под своими вкладками."
 });

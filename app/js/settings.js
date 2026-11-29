@@ -37,7 +37,7 @@ var Settings = (function () {
   var SPLIT = { 'Audio language': 'Sound', 'Subtitles automatically': 'Subtitles', 'Subtitle colour': 'How subtitles look',
     'Movies and Shows open on': 'Browsing', 'Order categories': 'Categories', 'Reload movies and shows now': 'Homes and lists', 'Play the next one automatically': 'While watching',
     'Text size': 'Text and panels', 'Channel logos': 'Logos and numbers', 'Show clock': 'Clock and info panel',
-    'Library poster size': 'Posters', 'Arrange Home shelves': 'Shelves' };
+    'Library poster size': 'Posters', 'Arrange Home shelves': 'Shelves', 'Groups in the list': 'Special groups' };
   function split(list) {
     var out = [];
     list.forEach(function (it, i) {
@@ -454,6 +454,7 @@ var Settings = (function () {
       action('Scan all libraries', 'Look for added and removed movies and episodes.  Green on the My media screen.', heavy(function () { Media.rescanAll(); })),
       action('Fetch details for all', 'Look up movies, shows and owned episodes on TMDB, and refresh details in another language.  Yellow on My media.', heavy(function () { Media.fetchMissingDetails(); })),
       choice('Look for new files', 'A quick look at each library for files added or removed, like Plex, scanning only one that changed.  Also when TiviBro starts and when My media opens.  Green on My media scans everything now.', [15, 60, 360, 0], ['Every 15 minutes', 'Every hour', 'Every 6 hours', 'Only when I press Green'], function () { return MediaStore.preferences().checkEvery; }, function (v) { Media.updatePreferences({ checkEvery: v }); Media.newMediaSoon(); paint(); }),
+      activityRow(),
       (function () { var it = info('Fetching details now', ''); it.value = function () { return Media.busyText ? (Media.busyText().replace(/^Fetching details: /, '') || 'Nothing running') : ''; }; return it; })(),
       tvOnly(action('Edit on a computer', 'Shows a code for a computer or phone browser: the web editor\'s My media page, for typing server logins, fixing many matches at once and TV show episodes.', function () { WebEdit.showJoin('media'); })),
       tmdbLink());
@@ -544,6 +545,9 @@ var Settings = (function () {
       toggle('Reverse the movie order', 'Turns the movie order round: Z to A, oldest, lowest or shortest first.', function () { return MediaStore.preferences().sortReverse; }, function (v) { Media.updatePreferences({ sortReverse: v }); paint(); }),
       choice('Sort TV shows by', 'Applies to TV shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.', ['name', 'release', 'added', 'rating'], ['Name (A–Z)', 'First aired (newest first)', 'Date added (newest first)', 'Rating (highest first)'], function () { return MediaStore.preferences().showSort; }, function (v) { Media.updatePreferences({ showSort: v }); paint(); }),
       toggle('Reverse the TV show order', 'Turns the TV show order round: Z to A, oldest or lowest first.', function () { return MediaStore.preferences().showSortReverse; }, function (v) { Media.updatePreferences({ showSortReverse: v }); paint(); }),
+      // With the sorting: what the lists hold and the language of their details (they were under While watching).
+      toggle('Favorites also in lists', 'On: a favorite movie or show is in Favorites and also in Movies or TV shows.  Off: only in Favorites.', function () { return MediaStore.preferences().favoritesInLists; }, function (v) { Media.updatePreferences({ favoritesInLists: v }); paint(); }),
+      choice('Metadata language', 'Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.', Object.keys(names), Object.keys(names).map(function (k) { return names[k]; }), function () { return MediaStore.preferences().language; }, function (v) { Media.updatePreferences({ language: v }); paint(); }),
       // With movies and shows, each tab is arranged on its own (its shelves are only on that tab).
       Media.bothKinds && Media.bothKinds() ? action('Arrange Home shelves', 'Continue watching, Browse, holiday lists, Recently added, Pick of the day, Trending and mixed Trakt lists.  Red on My media too.', function () { Media.arrangeShelves('home'); }) : null,
       Media.bothKinds && Media.bothKinds() ? action('Arrange Movies shelves', 'Recently added movies, collections, genres, decades, directors, 4K and HDR, TMDB\'s and Trakt\'s movie lists.', function () { Media.arrangeShelves('movies'); }) : null,
@@ -554,10 +558,7 @@ var Settings = (function () {
       toggle('Mark what\'s new', 'A small dot by what came in since your last visit, and a shelf of them.  Gone once you open it.', function () { return S().mediaNew !== false; }, function (v) { S().mediaNew = v; save(); Media.refresh(); }),
       toggle('Open where you left off', 'My media opens on the tab, and the library grid, you were last on.  Off: always on Home.', function () { return S().mediaResume !== false; }, function (v) { S().mediaResume = v; save(); }),
       autoNextRow(),
-      upNextRow()].concat(also('playback', ['Skip intro', 'Skip credits', 'Skip times from online databases']), [
-      toggle('Favorites also in lists', 'On: a favorite movie or show is in Favorites and also in Movies or TV shows.  Off: only in Favorites.', function () { return MediaStore.preferences().favoritesInLists; }, function (v) { Media.updatePreferences({ favoritesInLists: v }); paint(); }),
-      choice('Metadata language', 'Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.', Object.keys(names), Object.keys(names).map(function (k) { return names[k]; }), function () { return MediaStore.preferences().language; }, function (v) { Media.updatePreferences({ language: v }); paint(); })
-    ]).filter(Boolean);
+      upNextRow()].concat(also('playback', ['Skip intro', 'Skip credits', 'Skip times from online databases'])).filter(Boolean);
   }
 
   /* ---------- Plex: sign in, servers, libraries, who's watching (plex.js) ----------
@@ -1976,9 +1977,7 @@ var Settings = (function () {
     out.push(toggle('Turn on last channel at launch', '', function () { return s.resumeLast; }, function (v) { s.resumeLast = v; save(); }));
     out.push(toggle('Preview on the Channels screen', 'Plays the channel you rest on.  Turn off on very slow TVs for the snappiest list.', function () { return s.previewPlay; }, function (v) { s.previewPlay = v; save(); }));
     out.push(toggle('Press Back twice to exit', 'Then the TV asks whether to exit.', function () { return s.exitTwice; }, function (v) { s.exitTwice = v; save(); }));
-    out.push(head('Colours and text'));
-    out.push(choice('Clock', 'How times show everywhere in TiviBro: the guide, the info panel, reminders.  Automatic follows the TV\'s region.', ['auto', '12', '24'], ['Automatic', '12 hours (7:30pm)', '24 hours (19:30)'],
-      function () { return s.clock === '12' || s.clock === '24' ? s.clock : 'auto'; }, function (v) { s.clock = v; save(); if (window.Guide && Guide.draw) Guide.draw(); relist(); }));
+    out.push(head('Colours'));
     var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));
     var th = choice('Theme', 'Every colour at once: Black and white, Tokyo Night, Dracula, Nord, Gruvbox and more.  Your own mix: choose a background and an accent below.', PIDS, PNAMES,
       function () { return Views.PALETTES[s.palette] ? s.palette : ''; }, function (v) { s.palette = v; Views.applyLook(); save(true); });
@@ -2033,9 +2032,29 @@ var Settings = (function () {
     out.push(choice('Numbers', 'Even width lines up channel numbers and times and keeps the buffer info steady.  Fixed width also crosses the zero.', ['tv', 'even', 'mono'], ['TV font', 'Even width', 'Fixed width, slashed zero'], function () { return s.numFont || 'tv'; }, function (v) { s.numFont = v; Views.applyLook(); save(); }));
     out.push(toggle('Show clock', '', function () { return s.showClock; }, function (v) { s.showClock = v; Views.applyLook(); save(); }));
     out.push(toggle('Show the date with the clock', '', function () { return !!s.clockDate; }, function (v) { s.clockDate = v; UI.clock(); save(); }));
+    out.push(choice('Clock', 'How times show everywhere in TiviBro: the guide, the info panel, reminders.  Automatic follows the TV\'s region.', ['auto', '12', '24'], ['Automatic', '12 hours (7:30pm)', '24 hours (19:30)'],
+      function () { return s.clock === '12' || s.clock === '24' ? s.clock : 'auto'; }, function (v) { s.clock = v; save(); if (window.Guide && Guide.draw) Guide.draw(); relist(); }));
     out.push(toggle('Show channel numbers', '', function () { return s.showNumbers; }, function (v) { s.showNumbers = v; Store.saveSettings(); relist(); build(); }));
     out.push(choice('Info panel stays for', '', [3, 5, 8, 12], ['3s', '5s', '8s', '12s'], function () { return +s.osdTimeout; }, function (v) { s.osdTimeout = v; save(); }));
+    out = out.concat(noticeRows());
     return out;
+  }
+  /* Appearance > Notifications: every switch for the notes TiviBro shows by itself, in one place.  Each one also
+     stays on its own page (the guide's on Guide, the phone's on Phone app and web editor, and so on). */
+  function noticeRows() {
+    var s = S(), out = [head('Notifications')];
+    out = out.concat(also('guide', ['Guide loading notices']));
+    out.push(activityRow());
+    out = out.concat(also('connect', ['Say when changes arrive']));
+    out = out.concat(also('sports', ['Alerts for my teams', 'My teams\' scores while watching']));
+    out = out.concat(also('reminders', ['Hold notices during movies']));
+    out = out.concat(also('playlists', ['Warn before a subscription ends']));
+    return out;
+  }
+  // The corner note while something runs in the background (activity.js): a My media scan, details, a portal's list.
+  function activityRow() {
+    return toggle('Background work in the corner', 'The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal\'s movies.  Off hides it; My media still shows its own progress under its tabs.',
+      function () { return S().activityNotice !== false; }, function (v) { S().activityNotice = v; save(); if (typeof Activity !== 'undefined') Activity.redraw(); });
   }
 
   /* Content filter (filter.js): separate from the PIN, so it comes first. */

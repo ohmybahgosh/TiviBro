@@ -1107,7 +1107,7 @@ Which groups show, in what order, the special groups (Recent, Favorites, My team
 | **Channel order** | **Playlist order** · Channel number · Name · Most watched | For provider groups and All channels.  Your own groups keep the order you set. |
 | **Group order** | **Playlist order** · Name | Groups you moved by hand stay where you put them. |
 | **Your groups first** | **On** · Off | Favorites and your own groups above the provider's groups. |
-| **Groups in the list ›** | | A page with the special groups: which show (All channels, Recent, Favorites, Movies on now, Events by time, Recently added) and how, and what happens to groups your provider adds later.  The rows marked *(Groups in the list)* below are on it. |
+| **Groups in the list ›** | | Under **Special groups**, with My teams and Event channels.  A page with the special groups: which show (All channels, Recent, Favorites, Movies on now, Events by time, Recently added) and how, and what happens to groups your provider adds later.  The rows marked *(Groups in the list)* below are on it. |
 | **Show All channels** *(Groups in the list)* | **On** · Off | The All channels group. |
 | **Show Recent channels** *(Groups in the list)* | **On** · Off | A group with the channels you watched lately. |
 | **Recent channels kept** *(Groups in the list)* | 10 · **20** · 30 · 50 | How many channels Recent remembers. |
@@ -1370,7 +1370,7 @@ Your libraries, like Plex's: each one is a folder of movies or TV shows on a med
 | **Scan all libraries** | | Same as Green on My media: scan every library for movies and episodes. |
 | **Fetch details for all** | | Same as Red > Fetch missing details on My media: look up details for movies, shows and the episodes you have, and refresh outdated language details. |
 | **Edit on a computer** *(on the TV)* | | Shows a code for a computer or phone browser: the web editor's My media page, for typing server logins, fixing many matches at once and TV show episodes. |
-| **Display and shelves ›** | | Sorting (**Sort movies by**, **Sort TV shows by**, **Reverse the movie order**, **Reverse the TV show order**), **Arrange Home shelves**, **Arrange Movies shelves** and **Arrange TV shows shelves** (Red on My media too), **Library poster size**, **Watched marks on posters**, **Mark what's new**, **Open where you left off**, **Play the next one automatically**, **Favorites also in lists** and **Metadata language**. |
+| **Display and shelves ›** | | Sorting (**Sort movies by**, **Sort TV shows by**, **Reverse the movie order**, **Reverse the TV show order**, **Favorites also in lists**, **Metadata language**), **Arrange Home shelves**, **Arrange Movies shelves** and **Arrange TV shows shelves** (Red on My media too), **Library poster size**, **Watched marks on posters**, **Mark what's new**, **Open where you left off** and **Play the next one automatically**. |
 | **Trakt ›** | | [Settings: Trakt](#settings-trakt). |
 | **TMDB API token ›** | | Opens [API keys](#settings-api-keys), the one place the token lives: add, test or remove it there. |
 
@@ -1503,8 +1503,7 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **Turn on last channel at launch** | **On** · Off | Starts the channel you watched last when TiviBro opens. |
 | **Preview on the Channels screen** | **On** · Off | Plays the channel you rest on in the Channels screen.  Turn it off on very slow TVs for the snappiest list. |
 | **Press Back twice to exit** | **On** · Off | Back to the groups on the home screen (or the first screen) shows **Press Back again to exit**; a second **Back** asks **Do you want to exit?** (the TV's own question on webOS 6 and later, TiviBro's on older TVs) and you choose to exit or stay.  Off: Back on the menu bar asks at once. |
-| **Clock** | **Automatic** · 12 hours (7:30pm) · 24 hours (19:30) | How times show everywhere in TiviBro.  Automatic follows the TV's region: 12 hours in the US, 24 hours in most of Europe. |
-| **Theme** | **Your own mix** · Black and white · Graphite · GitHub Dark · Ayu Dark · Tokyo Night · Dracula · Nord · Gruvbox · Catppuccin Mocha · Solarized Dark · One Dark · Rosé Pine · Everforest · Kanagawa · Monokai · Terminal | Under **Colours and text**.  Every colour at once, from the popular editor and desktop themes.  *Black and white* is true black with white focus.  *Graphite*, *GitHub Dark* and *Ayu Dark* are crisp near-black themes with bright text.  *Terminal* is green on black, with a monospace clock and a blinking cursor.  With a theme on, the accent and background below give way to it (**Background and accent**: From the theme); *Your own mix* brings them back. |
+| **Theme** | **Your own mix** · Black and white · Graphite · GitHub Dark · Ayu Dark · Tokyo Night · Dracula · Nord · Gruvbox · Catppuccin Mocha · Solarized Dark · One Dark · Rosé Pine · Everforest · Kanagawa · Monokai · Terminal | Under **Colours**.  Every colour at once, from the popular editor and desktop themes.  *Black and white* is true black with white focus.  *Graphite*, *GitHub Dark* and *Ayu Dark* are crisp near-black themes with bright text.  *Terminal* is green on black, with a monospace clock and a blinking cursor.  With a theme on, the accent and background below give way to it (**Background and accent**: From the theme); *Your own mix* brings them back. |
 | **Accent color** | **Electric blue** · Cyan · Violet · Lavender · Pink · Mint · Teal · Lime · Amber · Ember · Red · White · Custom | The colour of whatever is focused, and of progress bars.  A swatch shows it beside the name. |
 | **Custom hue** *(Custom only)* | 0° to 350°, **210° Azure** | Around the colour wheel, each with a plain name: 0° Red, 30° Orange, 60° Yellow, 120° Green, 180° Cyan, 240° Blue, 300° Magenta and the ones between. |
 | **Custom brightness** *(Custom only)* | Deep · Rich · **Normal** · Light · Pastel | How light the custom accent is. |
@@ -1519,8 +1518,11 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **Numbers** | **TV font** · Even width · Fixed width, slashed zero | Even width gives every digit the same width, so channel numbers and times line up and the buffer info stays steady.  Fixed width also crosses the zero. |
 | **Show clock** | **On** · Off | The clock in the top right corner. |
 | **Show the date with the clock** | On · **Off** | Adds the date beside the time. |
+| **Clock** | **Automatic** · 12 hours (7:30pm) · 24 hours (19:30) | Under **Clock and info panel**.  How times show everywhere in TiviBro.  Automatic follows the TV's region: 12 hours in the US, 24 hours in most of Europe. |
 | **Show channel numbers** | **On** · Off | Numbers beside channel names in lists and the guide. |
 | **Info panel stays for** | 3 s · **5 s** · 8 s · 12 s | How long the info panel stays up in fullscreen. |
+| **Notifications** | | Every switch for the notes TiviBro shows by itself, in one place: **Guide loading notices** (Settings > Guide), **Background work in the corner**, **Say when changes arrive** (Phone app and web editor), **Alerts for my teams** and **My teams' scores while watching** (Sports), **Hold notices during movies** (Reminders and watchlist) and **Warn before a subscription ends** (Playlists).  Each also stays on its own page. |
+| **Background work in the corner** | **On** · Off | Under **Notifications**, and on My media.  The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs. |
 
 ### Settings: API keys
 

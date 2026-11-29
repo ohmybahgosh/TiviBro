@@ -2884,5 +2884,9 @@ I18n.add('hr', {
   "this TV has no node": "ovaj televizor nema node",
   "this TV's sound settings have no USB output": "postavke zvuka ovog televizora nemaju USB izlaz",
   "this TV's sound system has no USB output": "zvučni sustav ovog televizora nema USB izlaz",
-  "Time TBD": "Vrijeme nije određeno"
+  "Time TBD": "Vrijeme nije određeno",
+  "Background work in the corner": "Pozadinski rad u kutu",
+  "Colours": "Boje",
+  "Notifications": "Obavijesti",
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Mala napomena u donjem desnom kutu dok TiviBro pretražuje Moje medije, dohvaća pojedinosti o filmovima i serijama ili učitava filmove portala.  Isključeno je skriva; Moji mediji i dalje prikazuju napredak ispod svojih kartica."
 });

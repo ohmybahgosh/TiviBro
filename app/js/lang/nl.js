@@ -2898,5 +2898,9 @@ I18n.add('nl', {
   "this TV has no node": "deze tv heeft geen node",
   "this TV's sound settings have no USB output": "de geluidsinstellingen van deze tv hebben geen USB-uitvoer",
   "this TV's sound system has no USB output": "het geluidssysteem van deze tv heeft geen USB-uitvoer",
-  "Time TBD": "Tijd nog onbekend"
+  "Time TBD": "Tijd nog onbekend",
+  "Background work in the corner": "Achtergrondwerk in de hoek",
+  "Colours": "Kleuren",
+  "Notifications": "Meldingen",
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Het kleine bericht rechtsonder terwijl TiviBro Mijn media scant, film- en seriedetails ophaalt of de films van een portaal laadt.  Uit verbergt het; Mijn media toont de voortgang nog steeds onder de tabbladen."
 });
