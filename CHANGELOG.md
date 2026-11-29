@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The guide fills in by itself again on very big lists** (#217).  Alpha 241 brought it back, but only once you left fullscreen; now it loads while a channel plays, as before alpha 238, and waits only for a 4K channel.
+
 ## 0.6.0 (alpha 241, 2026-11-29)
 
 Pre-release: expect rough edges, and keep a backup before installing.

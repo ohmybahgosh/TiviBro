@@ -1138,13 +1138,13 @@ var Epg = (function () {
   function holdBack(what, held) {
     if (heldBack) return;
     held = held || holdOff;
-    Log.info('epg', 'Reading the ' + what + ' again ' + (held === holdOff ? 'once nothing plays' : 'once you leave fullscreen') + ' (this TV is short of memory)');
+    Log.info('epg', 'Reading the ' + what + ' again ' + (held === holdOff ? 'once nothing plays' : 'once the channel shows it isn\'t 4K') + ' (this TV is short of memory)');
     heldBack = setInterval(function () {
       if (held() || loading) return;
       clearInterval(heldBack); heldBack = null;
       Log.info('epg', 'Nothing playing: reading the guide again now');
       init(Library);
-    }, 15000);
+    }, held === holdOff ? 15000 : 3000);
   }
   /* Whether a load nobody asked for waits until nothing plays (holdOff: a TV short of memory, playing).  With a
      guide on screen it always waited.  Read in the app itself (h false: Network set to Direct, or a helper that
@@ -1293,14 +1293,15 @@ var Epg = (function () {
     if (force || !bigList()) return '';
     return helperGone() ? 'helper' : bigHold() ? 'playing' : '';
   }
-  /* What the big list's public guide waits out: a channel fullscreen, or a 4K one at any size (the TV that closed
-     was under a 4K channel, fullscreen).  It used to wait while anything played, and with the last channel turned
-     on at launch the guide stayed empty until it was loaded by hand (issue #217). */
+  /* What the big list's public guide waits out: a 4K channel, or one that hasn't shown its picture yet (it may be
+     4K).  The TV that closed was under a 4K channel (issues #210 to #212).  It used to wait while anything played,
+     and with the last channel turned on at launch the guide stayed empty until loaded by hand (issue #217); then
+     while fullscreen, which still left it empty until you went to the guide (alpha 241). */
   function bigHold() {
     if (!holdOff()) return false;
-    var full = typeof document !== 'undefined' && document.body && document.body.classList.contains('full');
-    var st = typeof Player !== 'undefined' && Player.stats, uhd = !!(st && parseInt(st.res, 10) >= 2160);
-    return !!(full || uhd);
+    var st = typeof Player !== 'undefined' && Player.stats, h = st ? parseInt(st.res, 10) || 0 : 0;
+    // (A channel playing with no picture size, a radio station: nothing to wait for.)
+    return h >= 2160 || (!h && !(st && st.state === 'playing'));
   }
   function loadPub(gen) {
     // Not while the channel list reloads: that is the TV's busiest moment (issue #24).
