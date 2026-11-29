@@ -1,15 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 238, 2026-11-28)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 238
 
 - **Your teams' scores stay off movies, shows and Plex.**  The score corner shows only over live channels, never over a movie, a show, Plex, My media, a recording or catch-up.  A close-game alert isn't asked then, and a final score waits until it ends.
 - **Big playlists close TiviBro less often on TVs short of memory.**  With over 20,000 channels, the public guide now waits while something plays and while the network helper is stuck, instead of being read on top of the video or in the app's own memory, and it reads at most six country files (issues #209 to #212).
 
-## 0.6.0 (alpha 237, 2026-11-28)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 237
+### In alpha 237
 
 - **DTS and TrueHD at full quality on rooted TVs.**  Settings > Audio and subtitles > Decode DTS and TrueHD on the TV puts back the decoders LG left out, on firmware it has been checked on, so DTS, DTS-HD MA and TrueHD play as they are instead of being converted.  It is the DTS Restore Plus project's work (josippapez), which TiviBro downloads and turns on, so there is no second app: big thanks to them.
 - **Converter update (tb7).**  Apple Lossless sound converts to Dolby Digital, and the converter reads MPEG and DVD files, Windows Media, Ogg and WAV.  Seek previews and Multiview work for VC-1, VP8, VP9, MPEG-1 and DivX 3 video too.
