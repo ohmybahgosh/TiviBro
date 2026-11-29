@@ -30,8 +30,10 @@ var MediaStore = (function () {
     if (next && next.shelfOff && typeof next.shelfOff === 'object') { var off = {}; Object.keys(next.shelfOff).slice(0, 40).forEach(function (k) { if (/^[a-z][a-z:-]{0,39}$/.test(k)) off[k] = !!next.shelfOff[k]; }); p.shelfOff = off; changed = true; }
     if (next && typeof next.sourceFilter === 'string' && (!next.sourceFilter || source(next.sourceFilter))) { p.sourceFilter = next.sourceFilter; changed = true; }
     if (next && typeof next.favoritesInLists === 'boolean') { p.favoritesInLists = next.favoritesInLists; changed = true; }
+    // A movie's trailer behind its page (media-moviepage.js): off, without sound or with sound.
+    if (next && /^(off|quiet|sound)$/.test(next.pageTrailer)) { p.pageTrailer = next.pageTrailer; changed = true; }
     if (changed) save();
-    return { checkEvery: p.checkEvery != null ? p.checkEvery : 15, language: p.language || 'en', sort: p.sort || 'name', showSort: p.showSort || 'name', sortReverse: !!p.sortReverse, showSortReverse: !!p.showSortReverse, shelfOrder: (p.shelfOrder || []).slice(), shelfOff: p.shelfOff || {}, sourceFilter: p.sourceFilter || '', favoritesInLists: p.favoritesInLists !== false, tmdbConfigured: !!state.tmdbToken };
+    return { pageTrailer: p.pageTrailer || 'off', checkEvery: p.checkEvery != null ? p.checkEvery : 15, language: p.language || 'en', sort: p.sort || 'name', showSort: p.showSort || 'name', sortReverse: !!p.sortReverse, showSortReverse: !!p.showSortReverse, shelfOrder: (p.shelfOrder || []).slice(), shelfOff: p.shelfOff || {}, sourceFilter: p.sourceFilter || '', favoritesInLists: p.favoritesInLists !== false, tmdbConfigured: !!state.tmdbToken };
   }
   /* Trakt (app/js/trakt.js): the sign-in (tokens, kept like the TMDB token: on this TV, out of backups and
      logs), who it is, what to sync, and the lists shown as shelves. */

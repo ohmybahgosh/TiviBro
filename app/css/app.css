@@ -1092,18 +1092,18 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 #viewPlex .media-tile.sel .media-art,.plex-page .media-tile.sel .media-art,body.focus-ring #viewPlex .media-tile.sel .media-art,body.focus-ring .plex-page .media-tile.sel .media-art{box-shadow:none;transform:none}
 #viewPlex .media-hero-art{-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.6) 22%,#000 45%)}
 .plex-shade{position:absolute;top:0;right:-12px;bottom:-12px;left:0;background:linear-gradient(180deg,rgba(11,14,26,.8) 0,rgba(11,14,26,0) 22%),linear-gradient(90deg,var(--ink) 0,rgba(11,14,26,.72) 30%,rgba(11,14,26,0) 62%),linear-gradient(0deg,var(--ink) 0,rgba(11,14,26,.86) 40%,rgba(11,14,26,0) 70%),rgba(11,14,26,.35)}
-#viewPlex .media-title.unseen,#viewPlex .media-kicker.unseen{visibility:hidden}
+#viewPlex .media-title.unseen,#viewPlex .media-kicker.unseen,#mediaMovie .media-title.unseen{visibility:hidden}
 /* Words over a bright backdrop: a shadow under them, and the top of the screen shaded (plex-shade). */
 #viewPlex .media-tab{background:none;border:0;border-radius:10px;padding:6px 2px;font-size:26px;font-weight:500;color:#b3bcd6;text-shadow:0 1px 8px rgba(0,0,0,.75);box-shadow:none;transition:color 140ms ease,background 140ms ease}
 #viewPlex .plex-subs .media-tab{font-size:22px}
 #viewPlex .media-tab.on{color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 var(--accent);border-radius:0}
 #viewPlex .plex-subs .media-tab.on{font-weight:600;box-shadow:inset 0 -3px 0 var(--accent)}
 #viewPlex .media-tabs.focus .media-tab.on{background:#f2f4fa;color:#0b0e14;box-shadow:none;border-radius:10px;padding:6px 16px;margin:0 -14px;text-shadow:none}
-#viewPlex .media-logo{max-width:560px;max-height:120px;margin-bottom:12px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
+#viewPlex .media-logo,#mediaMovie .media-logo{max-width:560px;max-height:120px;margin-bottom:12px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
 #viewPlex .media-logo.small{max-width:420px;max-height:90px;margin-bottom:10px}
 /* Rows above the focused one fade out: their names and lines peeked over the next row. */
-#viewPlex .media-shelf{transition:opacity .2s ease}
-#viewPlex .media-shelf.gone{opacity:0}
+#viewPlex .media-shelf,#mediaMovie .media-shelf{transition:opacity .2s ease}
+#viewPlex .media-shelf.gone,#mediaMovie .media-shelf.gone{opacity:0}
 #viewPlex .media-shelf.far{display:none}
 .plex-rank{position:absolute;left:10px;bottom:2px;font-size:96px;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:3px rgba(0,0,0,.65);text-shadow:0 4px 18px rgba(0,0,0,.8)}
 .plex-page{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5}
@@ -1482,7 +1482,17 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .shp-logo.small{max-width:360px;max-height:72px;margin:0 0 10px}
 .mshp-noart{font-size:28px;font-weight:700;color:var(--muted);text-align:center;padding:12px}
 /* My media: a movie's own page (media-moviepage.js), like a show's. */
-#viewMedia.mmp-on .mmp{display:block;z-index:29}
+/* My media's movie page in the Plex page's layout (media-moviepage.js): hidden until a movie opens. */
+.plex-page.mmp{display:none}
+#viewMedia.mmp-on .plex-page.mmp{display:block;z-index:29}
+.plex-page .plex-btn{position:relative;overflow:hidden}
+.plex-page .plex-btn.round{width:72px;padding:0;text-align:center;font-size:30px}
+.plex-page .plex-btn .mmp-btn-bar{left:30px;right:30px;bottom:10px}
+.plex-page .plex-btn.main .mmp-btn-bar{background:rgba(0,0,0,.15)}
+.plex-bg .plex-soft{position:absolute;top:0;left:0;width:100%;height:100%}
+.plex-initials{display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.1);font-size:54px;font-weight:600;color:var(--muted)}
+/* The trailer behind the page: YouTube's player a little larger than the screen, so its title and logo are cut off. */
+.plex-page .mmp-bgtrailer{border:0;pointer-events:none;left:-120px;top:-68px;width:2160px;height:1216px}
 .mmp-logo{max-width:620px;max-height:170px;display:block;margin:6px 0 10px}
 .mmp-plot{-webkit-line-clamp:4}
 .mmp-who{font-size:23px;color:var(--muted);margin-top:12px;max-width:860px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

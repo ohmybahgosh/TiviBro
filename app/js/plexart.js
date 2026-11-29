@@ -9,8 +9,12 @@ var PlexArt = (function () {
   'use strict';
   var W = 1000, H = 563, BLUR_W = 480, BLUR_H = 270;
 
-  /* Two layers in el (before the words).  Returns show(server, path) and clear(). */
-  function make(el) {
+  /* Two layers in el (before the words).  Returns show(server, path) and clear().  opts.picture(path, w, h, blur) gives
+     the addresses where they aren't a Plex server's (My media: TMDB's); with opts.soft the blurred one is a small
+     picture drawn into a tiny canvas that the screen stretches, a blur that costs the TV nothing. */
+  function make(el, opts) {
+    var pic = function (server, path, w, h, blur) { return opts && opts.picture ? opts.picture(path, w, h, blur) : PlexView.picture(server, path, w, h, blur); };
+    var soft = !!(opts && opts.soft);
     var sets = [0, 1].map(function () {
       var d = document.createElement('div');
       d.className = 'plex-art';
@@ -27,11 +31,12 @@ var PlexArt = (function () {
       shown = key;
       var n = ++seq, next = sets[1 - on];
       if (!path) return clear();
-      Promise.all([PlexView.picture(server, path, W, H), PlexView.picture(server, path, BLUR_W, BLUR_H, '&blur=36')]).then(function (u) {
+      Promise.all([pic(server, path, W, H), pic(server, path, BLUR_W, BLUR_H, '&blur=36')]).then(function (u) {
         if (n !== seq || !u[0]) return;
         next.img.onload = function () {
           if (n !== seq) return;
-          next.bg.style.backgroundImage = u[1] ? 'url("' + u[1] + '")' : '';
+          if (soft) blurInto(next.bg, u[1] || u[0]);
+          else next.bg.style.backgroundImage = u[1] ? 'url("' + u[1] + '")' : '';
           sets[on].el.classList.remove('on');
           next.el.classList.remove('stale');
           next.el.classList.add('on');
@@ -49,7 +54,7 @@ var PlexArt = (function () {
       if (!path || ahead[server + '|' + path]) return;
       if (aheadN > 120) { ahead = {}; aheadN = 0; }
       ahead[server + '|' + path] = 1; aheadN++;
-      Promise.all([PlexView.picture(server, path, W, H), PlexView.picture(server, path, BLUR_W, BLUR_H, '&blur=36')]).then(function (u) {
+      Promise.all([pic(server, path, W, H), pic(server, path, BLUR_W, BLUR_H, '&blur=36')]).then(function (u) {
         // Kept while they load (an Image let go of can stop loading).
         ahead[server + '|' + path] = u.filter(Boolean).map(function (x) { var i = new Image(); i.src = x; return i; });
       });
@@ -59,6 +64,16 @@ var PlexArt = (function () {
     // The layer showing (the soak test reads its pictures).
     function current() { return sets[on]; }
     return { show: show, clear: clear, dim: dim, preload: preload, current: current };
+  }
+
+  /* The blurred layer without a server to blur it: the picture drawn 48x27 into a canvas that fills the screen, so
+     the stretch smooths it into a wash of its colours. */
+  function blurInto(bg, url) {
+    var cv = bg.firstChild;
+    if (!cv) { cv = document.createElement('canvas'); cv.width = 48; cv.height = 27; cv.className = 'plex-soft'; bg.appendChild(cv); }
+    var im = new Image();
+    im.onload = function () { try { cv.getContext('2d').drawImage(im, 0, 0, 48, 27); } catch (e) {} };
+    im.src = url;
   }
 
   return { make: make, W: W, H: H };

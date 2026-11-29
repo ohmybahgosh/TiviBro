@@ -2969,5 +2969,13 @@ I18n.add('tr', {
   "Downloaded looks": "İndirilen görünümler",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Kapalı video görünümlerinin kapladığı yeri açar.  Birini yeniden açarsan tekrar indirilir.",
   "Remove downloaded looks": "İndirilen görünümleri kaldır",
-  "Waiting to download": "İndirmeyi bekliyor"
+  "Waiting to download": "İndirmeyi bekliyor",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "Kumandanın Rehber tuşu, TV’nin rehberi yerine TiviBro’nun rehberini açar; her yerden ve TV yeniden başladıktan sonra da.  Yalnızca root’lu TV’lerde (Homebrew Channel).  Kapalı: yeniden TV’nin kendi rehberi.",
+  "{n} copies": ["{n} kopya", "{n} kopya"],
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "Bir filmin sayfası açıldıktan kısa süre sonra fragmanı (YouTube'dan, TMDB aracılığıyla) arkada oynar.  TMDB anahtarın gerekir.  1 GB belleği olan TV'lerde olmaz.",
+  "Creator": "Yaratıcı",
+  "In Favorites  ·  OK takes it out": "Favorilerde  ·  OK çıkarır",
+  "the collection": "seri",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  gezin",
+  "▼  more": "▼  daha fazla"
 });

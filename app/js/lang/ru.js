@@ -3082,5 +3082,12 @@ I18n.add('ru', {
   "Downloaded looks": "Скачанные виды",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Освобождает место, занятое выключенными видеовидами.  Если снова включить один, он скачается заново.",
   "Remove downloaded looks": "Удалить скачанные виды",
-  "Waiting to download": "Ждёт скачивания"
+  "Waiting to download": "Ждёт скачивания",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "Кнопка Телегид на пульте открывает телегид TiviBro вместо телегида телевизора, откуда угодно, и после перезапуска телевизора тоже.  Только на телевизорах с root (Homebrew Channel).  Выкл.: снова телегид телевизора.",
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "Через мгновение после открытия страницы фильма за ней играет его трейлер (с YouTube, через TMDB).  Нужен ваш токен TMDB.  Не на телевизорах с 1 ГБ памяти.",
+  "Creator": "Создатель",
+  "In Favorites  ·  OK takes it out": "В Избранном  ·  OK убирает",
+  "the collection": "коллекции",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  перемещение",
+  "▼  more": "▼  ещё"
 });

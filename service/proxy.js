@@ -180,6 +180,18 @@ function rewriteHls(text, src, base) {
   return changed ? out : null;
 }
 
+/* The trailer behind a movie's page in My media (media-moviepage.js, /trailer?v=<id>&bg=quiet|sound): YouTube's
+   player with no controls, muted unless asked, through YouTube's iframe API so the page can tell TiviBro when it is
+   really playing (TiviBro fades it in then, after YouTube's title has gone) and when it ended or failed (it fades
+   out).  It says so with postMessage({ tivibroTrailer: 'playing' | 'ended' | 'error' }).  Only the 11-character id
+   goes in. */
+function backTrailerPage(id, sound) {
+  return '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{position:fixed;left:0;top:0;width:100%;height:100%}</style></head><body><div id="p"></div>' +
+    '<script>function say(s){try{parent.postMessage({tivibroTrailer:s},"*")}catch(e){}}' +
+    'function onYouTubeIframeAPIReady(){new YT.Player("p",{videoId:"' + id + '",playerVars:{autoplay:1,mute:' + (sound ? 0 : 1) + ',controls:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,modestbranding:1,playsinline:1,cc_load_policy:0},' +
+    'events:{onReady:function(e){' + (sound ? 'e.target.setVolume(60);' : 'e.target.mute();') + 'e.target.playVideo()},onStateChange:function(e){if(e.data===1)say("playing");else if(e.data===0)say("ended")},onError:function(){say("error")}}})}' +
+    '</script><script src="https://www.youtube.com/iframe_api"></script></body></html>';
+}
 function sameText(a, b) {
   var x = Buffer.from(String(a || '')), y = Buffer.from(String(b || ''));
   return x.length === y.length && require('crypto').timingSafeEqual(x, y);
@@ -290,7 +302,8 @@ function create(opts) {
     /* A movie's trailer inside TiviBro (media-moviepage.js): YouTube's player refuses a page without an address
        (TiviBro's own is a file on the TV, "Error 153"), so the helper hands over this small page that holds
        it.  Only an 11-character YouTube id goes in; nothing else is fetched here. */
-    var tm = /^\/trailer\?v=([A-Za-z0-9_-]{11})$/.exec(req.url);
+    var tm = /^\/trailer\?v=([A-Za-z0-9_-]{11})(&bg=(quiet|sound))?$/.exec(req.url);
+    if (tm && tm[3]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin-when-cross-origin' }); return res.end(backTrailerPage(tm[1], tm[3] === 'sound')); }
     if (tm) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
       return res.end('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0}</style></head><body>' +

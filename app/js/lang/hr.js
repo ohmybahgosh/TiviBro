@@ -2955,5 +2955,13 @@ I18n.add('hr', {
   "Downloaded looks": "Preuzeti izgledi",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Oslobađa prostor isključenih video izgleda.  Ako se jedan ponovno uključi, ponovno se preuzima.",
   "Remove downloaded looks": "Ukloni preuzete izglede",
-  "Waiting to download": "Čeka preuzimanje"
+  "Waiting to download": "Čeka preuzimanje",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "Tipka Vodič na daljinskom otvara vodič TiviBroa umjesto vodiča televizora, s bilo kojeg mjesta, i nakon ponovnog pokretanja televizora.  Samo na rootanim televizorima (Homebrew Channel).  Isključeno: opet vodič televizora.",
+  "{n} copies": ["{n} kopija", "{n} kopije", "{n} kopija"],
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "Trenutak nakon što se otvori stranica filma, iza nje se reproducira njegova najava (s YouTubea, preko TMDB-a).  Treba tvoj TMDB token.  Ne na TV-ima s 1 GB memorije.",
+  "Creator": "Autor",
+  "In Favorites  ·  OK takes it out": "U Favoritima  ·  OK ga uklanja",
+  "the collection": "kolekcije",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  kretanje",
+  "▼  more": "▼  više"
 });

@@ -157,7 +157,7 @@ const dav = http.createServer((req, res) => { res.writeHead(req.headers.authoriz
   page.on('request', r => { if (r.url().indexOf('/movie/demo/demo/Moana.2.2024.mp4') >= 0) mediaRequests.push(r.url()); });
   await ev(() => { var original = Player.play; Player.play = function (ch, opts) { window.__mediaPlay = opts; return original.apply(this, arguments); }; });
   await key('Enter', 500);
-  ok('OK opens the movie\'s own page, with Play first', await ev(() => MediaMoviePage.isOpen() && /Play/.test(document.querySelector('#mediaMovie .mmp-btn.sel').textContent)));
+  ok('OK opens the movie\'s own page, with Play first', await ev(() => MediaMoviePage.isOpen() && /Play/.test(document.querySelector('#mediaMovie .plex-btn.sel').textContent)));
   await key('Enter', 900);
   ok('OK opens the player', await ev(() => document.body.classList.contains('full')));
   ok('the DLNA address went to the movie player', await ev(() => window.__mediaPlay && /Moana\.2\.2024\.mp4/.test(window.__mediaPlay.url) && window.__mediaPlay.live === false && window.__mediaPlay.meta.local === true));

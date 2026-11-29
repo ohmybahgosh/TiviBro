@@ -2969,5 +2969,13 @@ I18n.add('pl', {
   "Downloaded looks": "Pobrane widoki",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Zwalnia miejsce zajmowane przez wyłączone widoki wideo.  Po ponownym włączeniu widok zostanie pobrany jeszcze raz.",
   "Remove downloaded looks": "Usuń pobrane widoki",
-  "Waiting to download": "Czeka na pobranie"
+  "Waiting to download": "Czeka na pobranie",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "Przycisk Przewodnik na pilocie otwiera przewodnik TiviBro zamiast przewodnika telewizora, z każdego miejsca, także po ponownym uruchomieniu telewizora.  Tylko na zrootowanych telewizorach (Homebrew Channel).  Wył.: znów przewodnik telewizora.",
+  "{n} copies": ["{n} kopia", "{n} kopie", "{n} kopii"],
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "Chwilę po otwarciu strony filmu w tle odtwarza się jego zwiastun (z YouTube, przez TMDB).  Wymaga twojego tokenu TMDB.  Nie na telewizorach z 1 GB pamięci.",
+  "Creator": "Twórca",
+  "In Favorites  ·  OK takes it out": "W Ulubionych  ·  OK usuwa",
+  "the collection": "kolekcji",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  poruszanie",
+  "▼  more": "▼  więcej"
 });

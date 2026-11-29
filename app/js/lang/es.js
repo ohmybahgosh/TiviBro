@@ -3079,5 +3079,12 @@ I18n.add('es', {
   "Downloaded looks": "Vistas descargadas",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Libera el espacio de las vistas en vídeo desactivadas.  Si vuelves a activar una, se descarga de nuevo.",
   "Remove downloaded looks": "Quitar las vistas descargadas",
-  "Waiting to download": "Esperando la descarga"
+  "Waiting to download": "Esperando la descarga",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "El botón Guía del mando abre la guía de TiviBro en lugar de la de la TV, desde cualquier lugar, y también después de reiniciar la TV.  Solo en TV con root (Homebrew Channel).  Desactivado: otra vez la guía de la TV.",
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "Un momento después de abrir la página de una película, su tráiler (de YouTube, a través de TMDB) se reproduce detrás.  Necesita tu token de TMDB.  No en teles con 1 GB de memoria.",
+  "Creator": "Creador",
+  "In Favorites  ·  OK takes it out": "En Favoritos  ·  OK la quita",
+  "the collection": "la colección",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  mover",
+  "▼  more": "▼  más"
 });

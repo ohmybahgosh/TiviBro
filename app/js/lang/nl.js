@@ -2969,5 +2969,13 @@ I18n.add('nl', {
   "Downloaded looks": "Gedownloade beelden",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Maakt de ruimte vrij van videobeelden die uit staan.  Zet je er een weer aan, dan wordt die opnieuw gedownload.",
   "Remove downloaded looks": "Gedownloade beelden verwijderen",
-  "Waiting to download": "Wacht op downloaden"
+  "Waiting to download": "Wacht op downloaden",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "De Gids-knop van de afstandsbediening opent de gids van TiviBro in plaats van die van de tv, vanaf overal, ook na een herstart van de tv.  Alleen op geroote tv’s (Homebrew Channel).  Uit: weer de gids van de tv.",
+  "{n} copies": ["{n} kopie", "{n} kopieën"],
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "Even nadat de pagina van een film opent, speelt de trailer (van YouTube, via TMDB) erachter.  Heeft je TMDB-token nodig.  Niet op tv's met 1 GB geheugen.",
+  "Creator": "Maker",
+  "In Favorites  ·  OK takes it out": "In Favorieten  ·  OK haalt hem eruit",
+  "the collection": "de reeks",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  bewegen",
+  "▼  more": "▼  meer"
 });

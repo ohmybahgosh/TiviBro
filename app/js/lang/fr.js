@@ -2237,5 +2237,13 @@ I18n.add('fr', {
   "Downloaded looks": "Ambiances téléchargées",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Libère la place des ambiances vidéo désactivées.  Si vous en réactivez une, elle est téléchargée à nouveau.",
   "Remove downloaded looks": "Supprimer les ambiances téléchargées",
-  "Waiting to download": "En attente de téléchargement"
+  "Waiting to download": "En attente de téléchargement",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "Le bouton Guide de la télécommande ouvre le guide de TiviBro au lieu de celui de la TV, depuis n'importe où, et même après un redémarrage de la TV.  TV rootées uniquement (Homebrew Channel).  Désactivé : de nouveau le guide de la TV.",
+  "{n} copies": ["{n} copie", "{n} copies"],
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "Peu après l'ouverture de la page d'un film, sa bande-annonce (de YouTube, via TMDB) joue derrière.  Demande ton jeton TMDB.  Pas sur les TV avec 1 Go de mémoire.",
+  "Creator": "Créateur",
+  "In Favorites  ·  OK takes it out": "Dans les Favoris  ·  OK le retire",
+  "the collection": "la collection",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  se déplacer",
+  "▼  more": "▼  plus"
 });

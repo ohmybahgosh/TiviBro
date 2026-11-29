@@ -547,6 +547,7 @@ var Settings = (function () {
       toggle('Reverse the movie order', 'Turns the movie order round: Z to A, oldest, lowest or shortest first.', function () { return MediaStore.preferences().sortReverse; }, function (v) { Media.updatePreferences({ sortReverse: v }); paint(); }),
       choice('Sort TV shows by', 'Applies to TV shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.', ['name', 'release', 'added', 'rating'], ['Name (A–Z)', 'First aired (newest first)', 'Date added (newest first)', 'Rating (highest first)'], function () { return MediaStore.preferences().showSort; }, function (v) { Media.updatePreferences({ showSort: v }); paint(); }),
       toggle('Reverse the TV show order', 'Turns the TV show order round: Z to A, oldest or lowest first.', function () { return MediaStore.preferences().showSortReverse; }, function (v) { Media.updatePreferences({ showSortReverse: v }); paint(); }),
+      choice('Trailer on a movie\'s page', 'A moment after a movie\'s page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.', ['off', 'quiet', 'sound'], ['Off', 'Without sound', 'With sound'], function () { return MediaStore.preferences().pageTrailer; }, function (v) { Media.updatePreferences({ pageTrailer: v }); paint(); }),
       // With the sorting: what the lists hold and the language of their details (they were under While watching).
       toggle('Favorites also in lists', 'On: a favorite movie or show is in Favorites and also in Movies or TV shows.  Off: only in Favorites.', function () { return MediaStore.preferences().favoritesInLists; }, function (v) { Media.updatePreferences({ favoritesInLists: v }); paint(); }),
       choice('Metadata language', 'Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.', Object.keys(names), Object.keys(names).map(function (k) { return names[k]; }), function () { return MediaStore.preferences().language; }, function (v) { Media.updatePreferences({ language: v }); paint(); }),
@@ -837,7 +838,7 @@ var Settings = (function () {
       guideKey.at = Date.now();
       guideKeyAsk(null).then(function (j) { if (guideKey.on !== !!j.on) { guideKey.on = !!j.on; paint(); } }, function () {});
     }
-    return [toggle('The TV\'s Guide button opens TiviBro', 'The remote\'s Guide button opens TiviBro\'s guide instead of the TV\'s, from anywhere, and still after the TV restarts.  Off: the TV\'s own guide again.',
+    return [toggle('The TV\'s Guide button opens TiviBro', 'The remote\'s Guide button opens TiviBro\'s guide instead of the TV\'s, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV\'s own guide again.',
       function () { return !!guideKey.on; }, function (v) {
         guideKey.on = v; paint();
         guideKeyAsk({ on: v }).then(function (j) { guideKey.on = !!j.on; guideKey.at = Date.now(); paint(); U.toast(j.on ? T('The Guide button opens TiviBro now') : T('The Guide button opens the TV\'s guide again')); },

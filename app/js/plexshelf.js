@@ -1,7 +1,9 @@
 /* Rows of Plex titles inside a title's page (plexpage.js): Cast and crew, Seasons, Episodes, More like this, a
    collection's other titles, Extras.  Built once when the rows come; a key press only moves the ring and slides the
    row (no redraw), and pictures load for the rows near the focus, each asked for once.
-   A row: { title, kind: 'poster' | 'wide' | 'person', items }.  Chromium 53-compatible. */
+   A row: { title, kind: 'poster' | 'wide' | 'person', items }.  My media's movie page (media-moviepage.js) uses the
+   same rows, its items shaped like Plex's and opts.picture handing over their pictures' addresses.
+   Chromium 53-compatible. */
 var PlexShelf = (function () {
   'use strict';
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
@@ -13,10 +15,10 @@ var PlexShelf = (function () {
   // One tile: its picture, its name and a line under it (a role, a year, S1 · E2, how much is left).
   function tile(m, kind, i) {
     var sz = SIZE[kind] || SIZE.poster, name, sub, path;
-    if (kind === 'person') { name = m.tag; sub = m.role || m.job || ''; path = m.thumb || ''; }
+    if (kind === 'person') { name = m.tag; sub = m.role || m.job || ''; path = m.thumb || ''; if (!path) return personTile(m, name, sub, sz, i); }
     else {
       var ep = m.type === 'episode';
-      name = ep ? m.title : m.title; path = kind === 'wide' ? (Plex.epPic(m) || m.thumb || m.art || '') : (m.thumb || '');
+      name = m.title; path = kind === 'wide' ? ((typeof Plex !== 'undefined' && Plex.epPic && Plex.epPic(m)) || m.thumb || m.art || '') : (m.thumb || '');
       sub = ep ? 'S' + (m.parentIndex || 0) + ' · E' + (m.index || 0) + (m.duration ? '  ·  ' + T('{n} min', { n: Math.round(m.duration / 60000) }) : '') :
         m.type === 'season' ? (m.leafCount ? (m.leafCount === 1 ? T('1 episode') : T('{n} episodes', { n: m.leafCount })) : '') : m.subtype === 'trailer' ? T('Trailer') : (m.year || '');
     }
@@ -29,8 +31,18 @@ var PlexShelf = (function () {
       '<div class="media-tile-title">' + esc(name) + '</div><div class="media-tile-year">' + esc(sub) + '</div></div>';
   }
 
-  /* A set of rows in el, for one server.  Returns what the page needs to move around them. */
-  function make(el, server, rows) {
+  // A person with no photo: their initials in the circle.
+  function personTile(m, name, sub, sz, i) {
+    var ini = String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+    return '<div class="media-tile plex-tile-person" style="left:' + (14 + i * (sz[0] + GAP)) + 'px;width:' + sz[0] + 'px">' +
+      '<div class="media-art plex-initials" style="width:' + sz[0] + 'px;height:' + sz[1] + 'px">' + esc(ini) + '</div>' +
+      '<div class="media-tile-title">' + esc(name) + '</div><div class="media-tile-year">' + esc(sub) + '</div></div>';
+  }
+
+  /* A set of rows in el, for one server.  Returns what the page needs to move around them.  opts.picture(path, w, h)
+     gives a picture's address (a promise) where it isn't a Plex server's (My media: path is already the address). */
+  function make(el, server, rows, opts) {
+    var picture = (opts && opts.picture) || function (path, w, h) { return PlexView.picture(server, path, w, h); };
     var at = 0, col = {}, asked = {}, tops = [], y = 0;
     rows.forEach(function (r) { tops.push(y); y += height(r.kind); });
     el.innerHTML = rows.map(function (r, ri) {
@@ -60,7 +72,7 @@ var PlexShelf = (function () {
         (function (img) {
           if (!img || !img.getAttribute('data-pp')) return;
           var w = +img.getAttribute('data-w'), h = +img.getAttribute('data-h');
-          PlexView.picture(server, img.getAttribute('data-pp'), kind === 'person' ? 240 : w, kind === 'person' ? 240 : h).then(function (u) { if (u) { img.onload = function () { img.classList.remove('wait'); }; img.src = u; } });
+          picture(img.getAttribute('data-pp'), kind === 'person' ? 240 : w, kind === 'person' ? 240 : h).then(function (u) { if (u) { img.onload = function () { img.classList.remove('wait'); }; img.src = u; } });
         })(track.children[i].querySelector('img'));
       }
     }

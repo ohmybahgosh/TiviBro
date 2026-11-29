@@ -2955,5 +2955,13 @@ I18n.add('hi', {
   "Downloaded looks": "डाउनलोड किए नज़ारे",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "बंद किए गए वीडियो नज़ारों की जगह खाली करता है।  किसी को फिर चालू करने पर वह दोबारा डाउनलोड होगा।",
   "Remove downloaded looks": "डाउनलोड किए नज़ारे हटाएँ",
-  "Waiting to download": "डाउनलोड का इंतज़ार"
+  "Waiting to download": "डाउनलोड का इंतज़ार",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "रिमोट का गाइड बटन TV की गाइड के बजाय TiviBro की गाइड खोलता है, कहीं से भी, और TV के रीस्टार्ट होने के बाद भी।  केवल रूट किए गए TV पर (Homebrew Channel)।  बंद: फिर से TV की अपनी गाइड।",
+  "{n} copies": ["{n} कॉपी", "{n} कॉपी"],
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "किसी फ़िल्म का पेज खुलने के थोड़ी देर बाद उसका ट्रेलर (YouTube से, TMDB के ज़रिए) पीछे चलता है।  आपका TMDB टोकन चाहिए।  1 GB मेमोरी वाले टीवी पर नहीं।",
+  "Creator": "निर्माता",
+  "In Favorites  ·  OK takes it out": "पसंदीदा में  ·  OK हटाता है",
+  "the collection": "संग्रह",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  चलें",
+  "▼  more": "▼  और"
 });

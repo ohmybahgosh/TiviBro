@@ -2955,5 +2955,13 @@ I18n.add('uk', {
   "Downloaded looks": "Завантажені вигляди",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "Звільняє місце, яке займають вимкнені відеовигляди.  Якщо знову ввімкнути один, його буде завантажено ще раз.",
   "Remove downloaded looks": "Видалити завантажені вигляди",
-  "Waiting to download": "Чекає на завантаження"
+  "Waiting to download": "Чекає на завантаження",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "Кнопка Телепрограма на пульті відкриває телепрограму TiviBro замість телепрограми телевізора, звідусіль, і після перезапуску телевізора теж.  Лише на телевізорах із root (Homebrew Channel).  Вимк.: знову телепрограма телевізора.",
+  "{n} copies": ["{n} копія", "{n} копії", "{n} копій"],
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "Невдовзі після відкриття сторінки фільму за нею грає його трейлер (з YouTube, через TMDB).  Потрібен ваш токен TMDB.  Не на телевізорах з 1 ГБ пам'яті.",
+  "Creator": "Автор",
+  "In Favorites  ·  OK takes it out": "В Обраному  ·  OK прибирає",
+  "the collection": "колекції",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  переміщення",
+  "▼  more": "▼  більше"
 });

@@ -1,41 +1,33 @@
-/* My media: a movie's own page (issue: "a full screen click-through for movies, instead of playing straight
-   away").  OK on a movie opens it full screen, laid out like a show's page (media-showpage.js): its backdrop,
-   title, details, summary, director and cast, and a row of buttons: Resume (or Play), From the start, Trailer
-   (TMDB's, played inside TiviBro), Favorite and More options.  Below them, the other movies of its
-   collection you have.  ◀ ▶ move along a row, ▲ ▼ between the buttons and the collection, Back closes. */
+/* My media: a movie's own page, laid out as the Plex one is (plexpage.js), with Plex's own pieces: the backdrop
+   sharp top right and blurred across the screen (PlexArt), the title's logo, the facts with when it ends, badges for
+   the picture and a score, the summary, a row of round-ended buttons (Resume, Play from the start, Trailer, Mark
+   watched, Favorite, More) and under them rows (PlexShelf): Cast and crew with their photos, the rest of the
+   collection you have, and More like this from your own library.  A moment after it opens, the movie's trailer can
+   play behind it (Settings > My media > Trailer on a movie's page).
+   TMDB gives the page's extras in one request (the helper's metadata page lookup), once per movie and session;
+   without a TMDB token the rows come from what the details already hold.
+   Keys: ◀ ▶ along the buttons, ▼ into the rows (the page scrolls up), ▲ back, OK on a poster opens that movie
+   (Back comes back here), Back closes.  Chromium 53-compatible. */
 var MediaMoviePage = (function () {
   'use strict';
-  // Elements with words on them, in the viewer's language (I18n: titles and names come as RAW and stay as they are).
-  function tel(tag, cls, text) { return U.el(tag, cls, text == null || typeof I18n === 'undefined' ? text : I18n.t(text)); }
-  var $ = U.$, RAW = function (s) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(s) : s; };
-  var pg = null;   // { m, back, row: 'buttons' | 'more', at, more: [], moreAt, trailer }
-  var trailers = {};   // TMDB id -> YouTube id ('' none), for this session
+  var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
+  var RAW = function (s) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(s) : s; };
+  var $ = U.$;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  // The page: { m, back, hist (movies opened from its rows, for Back), zone 'btns' | 'rows', at, more, trailer, extras }
+  var pg = null, btns = [], shelf = null, art = null;
+  var trailers = {}, extrasOf = {};   // per TMDB id, for this session: the YouTube id, the page's extras
+  var SCROLL_TOP = 770;
+  var JOB = { Director: T('Director'), Creator: T('Creator'), Actor: '' };
 
-  function box() {
-    var b = $('mediaMovie');
-    if (!b) { b = tel('div', 'shp-page mshp mmp'); b.id = 'mediaMovie'; $('viewMedia').appendChild(b); }
-    return b;
-  }
   function md(m) { return (m && m.metadata) || {}; }
   function rt(min) { var n = parseInt(min, 10); return n > 0 ? (n >= 60 ? Math.floor(n / 60) + ' h ' : '') + (n % 60 ? n % 60 + ' min' : '') : ''; }
-  function hm(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? h + ':' + (m < 10 ? '0' : '') + m + ' h' : m + ' min'; }
+  function clock(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; }
   function resumeOf(m) { var r = MediaStore.resume(m.resumeKey || m.id); return r && r.pos > 30 && !(U.isWatchedAt || function (p, d) { return d > 0 && (p >= d * 0.9 || p > d - 60); })(r.pos, r.dur) ? r : null; }
   function tv() { return typeof PalmServiceBridge !== 'undefined'; }
+  // A TMDB picture at another size (posters come as w185; the rows show them larger).
+  function sized(url, size) { return String(url || '').replace(/\/t\/p\/(w[0-9]+|original)\//, '/t/p/' + size + '/'); }
 
-  function buttons() {
-    var m = pg.m, r = resumeOf(m), out = [];
-    out.push(r ? { id: 'resume', label: '▶  Resume', sub: hm(r.dur - r.pos) + ' left' } : { id: 'play', label: '▶  Play', sub: rt(md(m).runtime) });
-    if (r) out.push({ id: 'start', label: '↺  From the start' });
-    // Several copies (a 4K remux and a 1080p, on two sources): pick one, the best for this TV marked (media.js).
-    var nc = Media.copyCount ? Media.copyCount(m) : 1;
-    if (nc > 1) out.push({ id: 'copies', label: nc + ' copies' });
-    if (pg.more.length > 1) out.push({ id: 'all', label: 'Play the collection', sub: pg.more.length + ' movies, in order' });
-    if (pg.trailer) out.push({ id: 'trailer', label: 'Trailer' });
-    // Favorite and More options: round buttons, named underneath when focused.
-    out.push({ id: 'fav', label: MediaStore.isFavorite(m.id) ? '♥' : '♡', round: true, name: MediaStore.isFavorite(m.id) ? 'In Favorites  ·  OK takes it out' : 'Add to Favorites' });
-    out.push({ id: 'more', label: '•••', round: true, name: 'More options' });
-    return out;
-  }
   // The other movies of its TMDB collection that you have (Mad Max, Mad Max 2, …), oldest first.
   function collection(m) {
     var c = md(m).collection; if (!c || !c.id) return [];
@@ -47,12 +39,33 @@ var MediaMoviePage = (function () {
   }
 
   function open(m, back) {
-    pg = { m: m, back: back, row: 'buttons', at: 0, more: collection(m), moreAt: 0, trailer: '' };
-    pg.moreAt = Math.max(0, pg.more.indexOf(m));
+    pg = { m: m, back: back, hist: [], zone: 'btns', at: 0 };
     $('viewMedia').classList.add('mmp-on');
-    UI.setHandler(keys); draw();
-    // The trailer, once per movie and session; only on the TV (it opens the YouTube app).
-    trailerFor(md(m).id, function (t) { if (pg && pg.m === m && t) { pg.trailer = t; draw(); } });
+    UI.setHandler(keys);
+    show(m);
+  }
+  // A movie on the page (the first, or one opened from a row): drawn at once, its extras and trailer as they come.
+  function show(m) {
+    stopTrailer();
+    pg.m = m; pg.zone = 'btns'; pg.at = 0; pg.more = collection(m); pg.trailer = ''; pg.extras = null; shelf = null;
+    draw(); rows();
+    var id = md(m).id;
+    extras(id, function (x) {
+      if (!pg || pg.m !== m) return;
+      pg.extras = x; if (x && x.trailer) { trailers[id] = x.trailer; pg.trailer = x.trailer; }
+      redrawButtons(); rows(); backTrailer();
+    });
+    // TheTVDB's matches and older answers: the trailer on its own.
+    trailerFor(id, function (t) { if (pg && pg.m === m && t && !pg.trailer) { pg.trailer = t; redrawButtons(); backTrailer(); } });
+  }
+  /* The page's extras from TMDB (cast and crew with photos, similar titles, the trailer), once per movie and
+     session.  cb(null) without a TMDB token or a TMDB match. */
+  function extras(id, cb) {
+    if (!id || !/^tmdb:[0-9]+$/.test(id) || typeof Media === 'undefined' || !MediaStore.tmdbToken()) return cb(null);
+    if (extrasOf[id] !== undefined) return cb(extrasOf[id]);
+    Media.request('metadata', { credential: MediaStore.tmdbToken(), page: id, language: MediaStore.preferences().language }, 20000).then(function (r) {
+      extrasOf[id] = r && !r.error ? r : null; cb(extrasOf[id]);
+    }, function () { cb(null); });
   }
   /* TMDB's trailer for a movie ("tmdb:123") or a show ("tmdb:tv:123"), with a TMDB token, or TheTVDB's for one
      matched there ("tvdb:movie:1406", "tvdb:372264"), once per title and session: cb(YouTube id or '').  Only on the TV.  Movies, shows (media-showpage.js) and the provider's shows (vod.js)
@@ -70,66 +83,189 @@ var MediaMoviePage = (function () {
     }, function () { cb(''); });
   }
   function close(keepBack) {
-    var was = pg; pg = null;
-    var b = $('mediaMovie'); if (b) b.innerHTML = '';
+    var was = pg; pg = null; shelf = null;
+    stopTrailer();
+    var b = $('mediaMovie'); if (b) b.classList.add('hidden');
     $('viewMedia').classList.remove('mmp-on');
     if (was && was.back && !keepBack) was.back();
   }
   function reopen(m, back) { return function () { open(m, back); }; }
 
-  function img(src, cls) { var i = tel('img', cls); i.decoding = 'async'; i.src = src; i.onerror = function () { if (!(typeof Net !== 'undefined' && Net.retryImage && Net.retryImage(this))) this.remove(); }; return i; }
-  function hints() {
-    UI.hints(pg.row === 'more' ? [['', 'OK  open'], ['', '◀ ▶  the collection'], ['', '▲  buttons'], ['', 'Back  close', 'back']]
-      : [['', 'OK  choose'], ['', '◀ ▶  buttons'], pg.more.length > 1 ? ['', '▼  the collection'] : null, ['', 'Hold OK  options', 'hold'], ['', 'Back  close', 'back']].filter(Boolean));
+  /* ---------- Drawing ---------- */
+  // The page's frame, built once: the backdrop's two layers stay, so going from movie to movie cross-fades.
+  function box() {
+    var b = $('mediaMovie');
+    if (!b) {
+      b = U.el('div', 'plex-page mmp'); b.id = 'mediaMovie';
+      b.innerHTML = '<div class="plex-shade"></div><div class="plex-page-body" id="mmpBody"></div>';
+      $('viewMedia').appendChild(b);
+      art = PlexArt.make(b, { soft: true, picture: function (path, w, h, blur) { return Promise.resolve(blur ? sized(path, 'w300') : path); } });
+    }
+    b.classList.remove('hidden');
+    return b;
+  }
+  // The facts line: year, age rating, length and when it would end if started (or resumed) now.
+  function facts(m) {
+    var d = md(m), min = parseInt(d.runtime, 10) || 0, r = resumeOf(m), left = r ? r.dur - r.pos : min * 60;
+    return [d.year || m.year, d.cert, rt(d.runtime), left > 0 && U.hhmm ? T('Ends {x}', { x: U.hhmm(Date.now() + left * 1000) }) : ''].filter(Boolean).join('  ·  ');
+  }
+  // The badges of the file: 4K, Dolby Vision or HDR (from the file's headers once looked at, else its name), then Atmos.
+  function badges(m) {
+    var info = m.info || [], vf = m.vf || {}, h = vf.h || 0, w = vf.w || 0, out = [];
+    var res = h >= 1600 || w >= 3200 || info.indexOf('2160p') >= 0 ? '4K' : h >= 900 || w >= 1800 || info.indexOf('1080p') >= 0 ? '1080p' : h >= 650 || info.indexOf('720p') >= 0 ? '720p' : '';
+    if (res) out.push(res);
+    var range = vf.r === 'DV' || info.indexOf('Dolby Vision') >= 0 ? 'Dolby Vision' : vf.r === 'HLG' ? 'HLG' : vf.r || info.indexOf('HDR') >= 0 ? 'HDR' : '';
+    if (range) out.push(range);
+    info.forEach(function (t) { if (/^(Atmos|DTS:X|DTS-HD MA|TrueHD|IMAX)$/i.test(t)) out.push(t); });
+    return out;
   }
   function draw() {
-    if (!pg) return;
     var b = box(), m = pg.m, d = md(m);
-    b.innerHTML = '';
-    var bd = d.backdropHd || d.backdrop || '';
-    if (bd) { var bg = tel('div', 'shp-bd'); bg.style.backgroundImage = 'url("' + String(bd).replace(/"/g, '%22') + '")'; b.appendChild(bg); }
-    b.appendChild(tel('div', 'shp-fade'));
-    var info = tel('div', 'shp-info');
-    info.appendChild(tel('div', 'media-kicker', 'Movie'));
-    if (d.logo) { var lg = img(d.logo, 'mmp-logo'); lg.alt = d.title || m.title; info.appendChild(lg); }
-    else info.appendChild(tel('div', 'media-title', RAW(d.title || m.title || '')));
-    var px = (m.info || []).filter(function (x) { return /2160p|4K|HDR|Dolby Vision|DV/i.test(x); }).slice(0, 2).join(' ');
-    var facts = [d.year || m.year, rt(d.runtime), String(d.genre || '').split(/\s*,\s*/).slice(0, 3).join(', '), d.rating ? '★ ' + d.rating : '', px,
-      MediaStore.isWatched && MediaStore.isWatched(m.id) ? '✓ Watched' : ''].filter(Boolean).join('   ·   ');
-    if (facts) info.appendChild(tel('div', 'media-facts', facts));
-    if (d.plot) info.appendChild(tel('div', 'media-summary shp-plot mmp-plot', RAW(d.plot)));
-    var credit = U.tvdbCredit ? U.tvdbCredit(d) : null; if (credit) info.appendChild(credit);
-    var who = [(d.directors || []).length ? 'Directed by ' + d.directors.join(', ') : '', d.cast ? 'With ' + d.cast : ''].filter(Boolean).join('   ·   ');
-    if (who) info.appendChild(tel('div', 'mmp-who', RAW(who)));
-    b.appendChild(info);
-    // The buttons.
-    var row = tel('div', 'mmp-buttons'), bs = buttons();
-    pg.at = Math.min(pg.at, bs.length - 1);
-    var r = resumeOf(m);
-    bs.forEach(function (x, i) {
-      var e = tel('div', 'mmp-btn' + (pg.row === 'buttons' && i === pg.at ? ' sel' : '') + (i === 0 ? ' main' : '') + (x.round ? ' round' : ''));
-      e.appendChild(tel('span', '', x.label));
-      if (x.sub) e.appendChild(tel('small', '', x.sub));
-      if (i === 0 && r) { var bar = tel('div', 'mmp-btn-bar'), f = tel('i'); f.style.width = Math.min(100, Math.round(100 * r.pos / r.dur)) + '%'; bar.appendChild(f); e.appendChild(bar); }
-      e.onclick = function () { pg.row = 'buttons'; pg.at = i; press(x.id); };
-      row.appendChild(e);
-    });
-    b.appendChild(row);
-    var on = pg.row === 'buttons' && bs[pg.at];
-    if (on && on.name) b.appendChild(tel('div', 'mmp-btn-name', on.name));
-    // The collection.
-    if (pg.more.length > 1) {
-      b.appendChild(tel('div', 'mshp-row mmp-more-title', RAW((d.collection && d.collection.name) || 'The collection')));
-      var track = tel('div', 'mmp-more'), from = Math.max(0, Math.min(pg.moreAt - 3, pg.more.length - 8));
-      pg.more.slice(from, from + 8).forEach(function (x, j) {
-        var i = from + j, c = tel('div', 'mmp-poster' + (pg.row === 'more' && i === pg.moreAt ? ' sel' : '') + (x === m ? ' this' : ''));
-        if (md(x).poster) c.appendChild(img(md(x).poster, 'shp-pic')); else c.appendChild(tel('span', 'mshp-noart', RAW(md(x).title || x.title)));
-        c.onclick = function () { if (x !== m) open(x, pg.back); };
-        track.appendChild(c);
-      });
-      b.appendChild(track);
+    var people = ((d.directors || []).slice(0, 1).map(function (x) { return T('Directed by {x}', { x: RAW(x) }); }).concat(String(d.genre || '').split(/\s*,\s*/).filter(Boolean).slice(0, 3))).join('  ·  ');
+    btns = buttons();
+    pg.at = Math.min(pg.at, btns.length - 1);
+    $('mmpBody').innerHTML =
+      '<div class="plex-page-scroll" id="mmpScroll"><div class="plex-page-top"><div class="media-kicker">' + esc(pg.more.length > 1 && d.collection ? RAW(d.collection.name) : T('Movie')) + '</div>' +
+      '<div class="media-title" id="mmpName">' + esc(RAW(d.title || m.title || '')) + '</div><div class="media-facts">' + esc(facts(m)) + '</div>' +
+      '<div class="plex-badges">' + badges(m).map(function (x) { return '<span class="plex-badge">' + esc(x) + '</span>'; }).join('') +
+      (d.rating ? '<span class="plex-score">' + esc('TMDB ' + d.rating) + '</span>' : '') + (MediaStore.isWatched(m.id) ? '<span class="plex-badge">' + esc(T('Watched')) + '</span>' : '') + '</div>' +
+      '<div class="media-summary plex-summary">' + esc(RAW(d.plot || '')) + '</div><div class="plex-people">' + esc(people) + '</div></div>' +
+      '<div class="plex-btns" id="mmpBtns">' + btnHtml() + '</div>' +
+      '<div class="plex-page-track">' + esc(fileLine(m)) + '</div><div class="plex-page-rows" id="mmpRows"></div></div>';
+    var credit = U.tvdbCredit ? U.tvdbCredit(d) : null; if (credit) $('mmpScroll').firstChild.appendChild(credit);
+    art.show('', d.backdropHd || d.backdrop || '');
+    logo(m);
+    paint(); hints();
+  }
+  // The title's logo in place of its name once it has loaded (the name stays when there's none, or it fails).
+  function logo(m) {
+    var t = $('mmpName'), src = md(m).logo; if (!t || !src) return;
+    t.classList.add('unseen');
+    var lg = U.el('img', 'media-logo'); lg.alt = md(m).title || m.title || '';
+    lg.onload = function () { if (t.parentNode && pg && pg.m === m) t.parentNode.replaceChild(lg, t); };
+    lg.onerror = function () { t.classList.remove('unseen'); };
+    lg.src = src;
+  }
+  // Under the buttons: which file plays (several copies: how many), its size.
+  function fileLine(m) {
+    var nc = Media.copyCount ? Media.copyCount(m) : 1, gb = m.size > 0 ? (m.size / 1073741824).toFixed(1) + ' GB' : '';
+    var name = String(m.path || m.name || '').split('/').pop();
+    return [nc > 1 ? T('{n} copies', { n: nc }) : '', name, gb].filter(Boolean).join('    ');
+  }
+  /* The buttons: Resume from (where you stopped), Play from the start (or Play), the copies, Play the collection,
+     Trailer, Mark watched, the Favorites heart and More. */
+  function buttons() {
+    var m = pg.m, r = resumeOf(m), out = [], fav = MediaStore.isFavorite(m.id), seen = MediaStore.isWatched(m.id) && !r;
+    if (r) out.push({ id: 'resume', label: T('Resume from {x}', { x: clock(r.pos) }), main: true, bar: Math.min(100, Math.round(100 * r.pos / r.dur)) });
+    out.push({ id: r ? 'start' : 'play', label: r ? T('Play from the start') : T('Play'), main: !r });
+    if ((Media.copyCount ? Media.copyCount(m) : 1) > 1) out.push({ id: 'copies', label: T('Choose a copy') });
+    if (pg.more.length > 1) out.push({ id: 'all', label: T('Play the collection') });
+    if (pg.trailer) out.push({ id: 'trailer', label: T('Trailer') });
+    out.push({ id: 'seen', label: seen ? T('Mark not watched') : T('Mark watched') });
+    out.push({ id: 'fav', label: fav ? '♥' : '♡', round: true });
+    out.push({ id: 'more', label: T('More') });
+    return out;
+  }
+  function btnHtml() {
+    return btns.map(function (x, i) {
+      return '<div class="plex-btn' + (x.main ? ' main' : '') + (x.round ? ' round' : '') + (pg.zone === 'btns' && i === pg.at ? ' sel' : '') + '">' + esc(x.label) +
+        (x.bar ? '<div class="mmp-btn-bar"><i style="width:' + x.bar + '%"></i></div>' : '') + '</div>';
+    }).join('');
+  }
+  function redrawButtons() {
+    if (!pg) return;
+    var b = $('mmpBtns'); if (!b) return;
+    btns = buttons(); pg.at = Math.min(pg.at, btns.length - 1); b.innerHTML = btnHtml(); paint();
+  }
+  // A key moved the focus: the ring on its button, or the page scrolled to the rows (nothing redrawn).
+  function paint() {
+    var b = $('mmpBtns'), sc = $('mmpScroll'), page = $('mediaMovie');
+    if (b) [].forEach.call(b.children, function (x, i) { x.classList.toggle('sel', pg.zone === 'btns' && i === pg.at); });
+    if (sc) sc.style.transform = 'translateY(' + (pg.zone === 'rows' && shelf ? -(SCROLL_TOP + shelf.scroll()) : 0) + 'px)';
+    if (page) page.classList.toggle('rows', pg.zone === 'rows');
+    if (shelf) shelf.paint(pg.zone === 'rows');
+    var on = pg.zone === 'btns' && btns[pg.at];
+    if (on && on.id === 'fav') U.toast(MediaStore.isFavorite(pg.m.id) ? T('In Favorites  ·  OK takes it out') : T('Add to Favorites'), 1500);
+  }
+
+  /* ---------- The rows ---------- */
+  // A movie of yours as a row's tile (the shape PlexShelf draws): its poster, year, how far you are and if it's seen.
+  function tileOf(x) {
+    var d = md(x), r = MediaStore.resume(x.resumeKey || x.id);
+    return { title: RAW(d.title || x.title || ''), thumb: d.poster ? sized(d.poster, 'w342') : '', year: d.year || x.year || '', type: 'movie',
+      viewOffset: r && r.pos > 30 ? r.pos : 0, duration: r ? r.dur : 0, viewCount: MediaStore.isWatched(x.id) ? 1 : 0, movie: x };
+  }
+  /* Cast and crew (TMDB's, with photos; else the names the details hold), the collection, and More like this: TMDB's
+     recommendations you have, else your movies of the same first genre, best rated first. */
+  function rowsOf(m) {
+    var d = md(m), x = pg.extras, out = [], mine = MediaStore.movies(null), byId = {};
+    var people = x && x.people && x.people.length ? x.people.map(function (p) { return { tag: RAW(p.name), role: RAW(p.role) || JOB[p.job] || '', thumb: p.photo }; })
+      : (d.directors || []).map(function (n) { return { tag: RAW(n), role: T('Director') }; }).concat(String(d.cast || '').split(/\s*,\s*/).filter(Boolean).map(function (n) { return { tag: RAW(n), role: '' }; }));
+    if (people.length) out.push({ title: T('Cast and crew'), kind: 'person', items: people });
+    var col = pg.more.filter(function (y) { return y !== m; });
+    if (col.length) out.push({ title: T('More in {x}', { x: RAW((d.collection && d.collection.name) || T('the collection')) }), kind: 'poster', items: col.map(tileOf) });
+    mine.forEach(function (y) { var k = md(y).id; if (k && !byId[k] && y.id !== m.id) byId[k] = y; });
+    var skip = {}; col.forEach(function (y) { skip[y.id] = 1; }); skip[m.id] = 1;
+    var like = (x && x.similar || []).map(function (k) { return byId[k]; }).filter(function (y) { return y && !skip[y.id]; });
+    if (like.length < 4) {
+      var g = String(d.genre || '').split(/\s*,\s*/)[0], had = {}; like.forEach(function (y) { had[y.id] = 1; });
+      like = like.concat(g ? mine.filter(function (y) { return !skip[y.id] && !had[y.id] && String(md(y).genre || '').split(/\s*,\s*/)[0] === g; })
+        .sort(function (a, b) { return (parseFloat(md(b).rating) || 0) - (parseFloat(md(a).rating) || 0); }) : []);
     }
-    hints();
+    var once = {};
+    like = like.filter(function (y) { var k = md(y).id || y.id; if (once[k]) return false; once[k] = 1; return true; }).slice(0, 20);
+    if (like.length) out.push({ title: T('More like this'), kind: 'poster', items: like.map(tileOf) });
+    return out;
+  }
+  function rows() {
+    var el = $('mmpRows'); if (!el || !pg) return;
+    var r = rowsOf(pg.m);
+    shelf = r.length ? PlexShelf.make(el, '', r, { picture: function (path) { return Promise.resolve(path); } }) : null;
+    if (!shelf) el.innerHTML = '';
+    if (pg.zone === 'rows' && !shelf) pg.zone = 'btns';
+    paint(); hints();
+  }
+
+  /* ---------- The trailer behind the page ---------- */
+  /* Two and a half seconds after the page opens, the movie's YouTube trailer through the helper's quiet page
+     (service/proxy.js /trailer?bg=), cropped a little so YouTube's title and logo are off the edges.  It fades in
+     when the page says it's playing, and out when it ends or fails, the backdrop there again. */
+  var trailerWait = 0, trailerEl = null;
+  function backTrailer() {
+    var how = MediaStore.preferences().pageTrailer, m = pg && pg.m, id = pg && pg.trailer;
+    if (trailerEl || trailerWait || !id || (how !== 'quiet' && how !== 'sound') || !tv() || Views.playing || (typeof Player !== 'undefined' && Player.memSafe) || !(typeof Net !== 'undefined' && Net.port && Net.active)) return;
+    trailerWait = setTimeout(function () {
+      trailerWait = 0;
+      var b = $('mediaMovie');
+      if (!pg || pg.m !== m || !b || b.classList.contains('hidden') || Views.playing || Views.tab !== 'media') return;
+      var f = document.createElement('iframe');
+      f.className = 'plex-trailer mmp-bgtrailer'; f.tabIndex = -1; f.setAttribute('allow', 'autoplay; encrypted-media');
+      f.src = 'http://127.0.0.1:' + Net.port + '/trailer?v=' + id + '&bg=' + how;
+      b.insertBefore(f, b.querySelector('.plex-shade'));
+      trailerEl = f;
+    }, 2500);
+  }
+  // The helper's page says how the trailer is doing.
+  window.addEventListener('message', function (e) {
+    var s = e && e.data && e.data.tivibroTrailer, f = trailerEl;
+    if (!s || !f || e.source !== f.contentWindow) return;
+    if (s === 'playing') setTimeout(function () { if (trailerEl === f) f.classList.add('on'); }, 1200);
+    else stopTrailer(true);
+  });
+  // The trailer gone (faded out first when it ended), its page let go.
+  function stopTrailer(fade) {
+    clearTimeout(trailerWait); trailerWait = 0;
+    var f = trailerEl; trailerEl = null; if (!f) return;
+    var drop = function () { try { f.src = 'about:blank'; } catch (e) {} if (f.parentNode) f.parentNode.removeChild(f); };
+    f.classList.remove('on');
+    if (fade) setTimeout(drop, 900); else drop();
+  }
+
+  /* ---------- Keys and buttons ---------- */
+  function hints() {
+    if (!pg) return;
+    UI.hints(pg.zone === 'rows' ? [['', T('OK  open')], ['', T('▲ ▼ ◀ ▶  move')], ['', T('Back  close'), 'back']]
+      : [['', T('OK  choose')], ['', T('◀ ▶  buttons')], shelf ? ['', T('▼  more')] : null, ['', T('Hold OK  options'), 'hold'], ['', T('Back  close'), 'back']].filter(Boolean));
   }
   function press(id) {
     var m = pg.m, back = pg.back;
@@ -138,8 +274,13 @@ var MediaMoviePage = (function () {
     else if (id === 'start') { close(true); Media.restore(); Media.playFile(m, true, reopen(m, back)); }
     else if (id === 'copies') { close(true); Media.restore(); Media.chooseCopy(m, reopen(m, back)); }
     else if (id === 'all') { var list = pg.more; close(true); Media.restore(); Media.playAll(list, reopen(m, back)); }
-    else if (id === 'trailer') { var st = pg; watchTrailer(pg.trailer, function () { if (pg === st) { UI.setHandler(keys); hints(); } }, 'the movie'); }
-    else if (id === 'fav') { MediaStore.toggleFavorite(m.id); if (Media.refresh) Media.refresh(); draw(); }
+    else if (id === 'trailer') { var st = pg; stopTrailer(); watchTrailer(pg.trailer, function () { if (pg === st) { UI.setHandler(keys); hints(); } }, 'the movie'); }
+    else if (id === 'seen') {
+      var on = !(MediaStore.isWatched(m.id) && !resumeOf(m));
+      MediaStore.clearResume(m.resumeKey || m.id); Media.markMovie(m, on);
+      U.toast(on ? T('Marked as watched') : T('Marked as not watched')); draw(); rows();
+    }
+    else if (id === 'fav') { MediaStore.toggleFavorite(m.id); if (Media.refresh) Media.refresh(); redrawButtons(); }
     else if (id === 'more') options();
   }
   function options() { var m = pg.m, back = pg.back; close(true); Media.optionsFor(m, reopen(m, back)); }
@@ -181,22 +322,27 @@ var MediaMoviePage = (function () {
   }
   function keys(a) {
     if (!pg) return false;
-    if (a === 'back') { close(); return true; }
-    if (a === 'red' || a === 'hold' || a === 'info') { options(); return true; }
-    var n = pg.row === 'more' ? pg.more.length : buttons().length;
-    if (pg.row === 'buttons') {
-      if (a === 'left' && pg.at > 0) pg.at--;
-      else if (a === 'right' && pg.at < n - 1) pg.at++;
-      else if (a === 'down' && pg.more.length > 1) pg.row = 'more';
-      else if (a === 'ok') { press(buttons()[pg.at].id); return true; }
-    } else {
-      if (a === 'left' && pg.moreAt > 0) pg.moreAt--;
-      else if (a === 'right' && pg.moreAt < n - 1) pg.moreAt++;
-      else if (a === 'up') pg.row = 'buttons';
-      else if (a === 'ok') { var x = pg.more[pg.moreAt]; if (x && x !== pg.m) open(x, pg.back); else pg.row = 'buttons'; }
+    if (a === 'back') {
+      if (pg.zone === 'rows') { pg.zone = 'btns'; paint(); hints(); return true; }
+      if (pg.hist.length) { show(pg.hist.pop()); return true; }
+      close(); return true;
     }
-    if (pg) draw();
+    if (a === 'red' || a === 'hold' || a === 'info') { options(); return true; }
+    if (pg.zone === 'btns') {
+      if (a === 'left' && pg.at > 0) pg.at--;
+      else if (a === 'right' && pg.at < btns.length - 1) pg.at++;
+      else if (a === 'down' && shelf) { pg.zone = 'rows'; hints(); }
+      else if (a === 'ok') { press(btns[pg.at].id); return true; }
+      paint(); return true;
+    }
+    if (a === 'up' && shelf.row === 0) { pg.zone = 'btns'; paint(); hints(); return true; }
+    if (a === 'ok') {
+      var f = shelf.focused(), x = f && f.item && f.item.movie;
+      if (x) { pg.hist.push(pg.m); show(x); }
+      return true;
+    }
+    if (shelf.move(a)) paint();
     return true;
   }
-  return { open: open, close: close, isOpen: function () { return !!pg; }, trailerFor: trailerFor, watchTrailer: watchTrailer };
+  return { open: open, close: close, isOpen: function () { return !!pg; }, trailerFor: trailerFor, watchTrailer: watchTrailer, quiet: function () { stopTrailer(); } };
 })();

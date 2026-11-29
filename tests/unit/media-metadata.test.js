@@ -65,5 +65,20 @@ function lookup(client, q) { return new Promise((res, rej) => client.lookup(q, (
   await lookup(sh, { list: 'genre', genre: '27', kind: 'movie', language: 'en' }); assert(shelfCalls.some((u) => u.includes('with_genres=27')));
   await assert.rejects(lookup(sh, { list: 'service', provider: '8&x=1', kind: 'movie' }), /streaming service/);
   assert(!shelfCalls.some((u) => /watch_region=(?![A-Z]{2}(&|$))/.test(u)), 'a region is two letters or the US');
+  // A title's page: cast and crew with photos, recommendations as ids, the trailer, in one request.
+  const pageCalls = [];
+  const pc = M.create({ credential: 'mock-application-key', read: (url, headers, cb) => {
+    pageCalls.push(url);
+    cb(null, { credits: { crew: [{ job: 'Director', name: 'Dee Rector', profile_path: '/d.jpg' }, { job: 'Writer', name: 'W' }], cast: [{ name: 'Ann Actor', character: 'Hero', profile_path: '/a.jpg' }, { name: 'No Photo', character: 'Friend' }] },
+      recommendations: { results: [{ id: 11 }, { id: 'x' }] }, similar: { results: [{ id: 11 }, { id: 12 }] },
+      videos: { results: [{ site: 'YouTube', key: 'abcdefghijk', type: 'Trailer', official: true }, { site: 'Vimeo', key: 'zzz', type: 'Trailer' }] } });
+  } });
+  const pg = await lookup(pc, { page: 'tmdb:7', language: 'en' });
+  assert.deepEqual(pg.people.map((x) => x.name + '/' + x.job), ['Dee Rector/Director', 'Ann Actor/Actor', 'No Photo/Actor']);
+  assert(pg.people[1].photo.endsWith('/w185/a.jpg') && pg.people[2].photo === '', 'photos from TMDB only');
+  assert.deepEqual(pg.similar, ['tmdb:11', 'tmdb:12'], 'recommended then similar, once each, valid ids only');
+  assert.equal(pg.trailer, 'abcdefghijk');
+  assert(pageCalls[0].includes('/movie/7?') && pageCalls[0].includes('append_to_response=credits,recommendations,similar,videos'));
+  await assert.rejects(lookup(pc, { page: 'tmdb:7&x=1', language: 'en' }), /valid TMDB/);
   console.log('PASS TMDB locale, per-field fallback, artwork, matching, IMDb migration and missing-key behavior');
 })().catch(e => { console.error(e); process.exitCode = 1; });

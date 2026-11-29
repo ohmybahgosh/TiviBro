@@ -2955,5 +2955,13 @@ I18n.add('ar', {
   "Downloaded looks": "المشاهد المنزّلة",
   "Frees the space taken by the video looks that are turned off.  Turning one on again downloads it again.": "يحرر المساحة التي تشغلها مشاهد الفيديو المتوقفة.  عند تشغيل أحدها مجددًا يُنزَّل مرة أخرى.",
   "Remove downloaded looks": "إزالة المشاهد المنزّلة",
-  "Waiting to download": "في انتظار التنزيل"
+  "Waiting to download": "في انتظار التنزيل",
+  "The remote's Guide button opens TiviBro's guide instead of the TV's, from anywhere, and still after the TV restarts.  Rooted TVs only (the Homebrew Channel).  Off: the TV's own guide again.": "زر الدليل في جهاز التحكم يفتح دليل TiviBro بدلًا من دليل التلفاز، من أي مكان، وحتى بعد إعادة تشغيل التلفاز.  على أجهزة التلفاز التي عليها روت فقط (Homebrew Channel).  إيقاف: دليل التلفاز نفسه من جديد.",
+  "{n} copies": ["{n} نسخة", "{n} نسخة", "{n} نسختان", "{n} نسخ", "{n} نسخة", "{n} نسخة"],
+  "A moment after a movie's page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.": "بعد لحظة من فتح صفحة الفيلم، يُعرض إعلانه (من YouTube عبر TMDB) خلفها.  يحتاج إلى رمز TMDB الخاص بك.  ليس على أجهزة التلفاز ذات ذاكرة 1 غيغابايت.",
+  "Creator": "المبتكر",
+  "In Favorites  ·  OK takes it out": "في المفضلة  ·  OK يزيله",
+  "the collection": "السلسلة",
+  "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  تنقّل",
+  "▼  more": "▼  المزيد"
 });

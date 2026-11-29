@@ -105,6 +105,32 @@ function details(m, en, language, region) {
   out.fallbackFields = fallbackFields;
   return out;
 }
+/* A title page's extras from TMDB's answer (lookup q.page): the directors then the cast with their photos (a show's
+   creators and its cast across seasons), the recommended and similar titles' ids, and the best YouTube trailer. */
+function pageOf(r, tv, language) {
+  var people = [], seen = {};
+  function add(name, role, job, path) {
+    name = str(name, 100); if (!name || seen[name + '|' + job]) return;
+    seen[name + '|' + job] = 1; people.push({ name: name, role: str(role, 100), job: job, photo: image(path, 'w185') });
+  }
+  if (tv) (Array.isArray(r.created_by) ? r.created_by : []).slice(0, 3).forEach(function (c) { if (c) add(c.name, '', 'Creator', c.profile_path); });
+  var credits = (tv ? r.aggregate_credits : r.credits) || {};
+  (Array.isArray(credits.crew) ? credits.crew : []).filter(function (c) { return c && (c.job === 'Director' || (c.jobs || []).some(function (j) { return j && j.job === 'Director'; })); }).slice(0, tv ? 0 : 3).forEach(function (c) { add(c.name, '', 'Director', c.profile_path); });
+  (Array.isArray(credits.cast) ? credits.cast : []).slice(0, 24).forEach(function (c) {
+    if (c) add(c.name, c.character || (Array.isArray(c.roles) && c.roles[0] ? c.roles[0].character : ''), 'Actor', c.profile_path);
+  });
+  var similar = [], had = {};
+  [r.recommendations, r.similar].forEach(function (l) {
+    (l && Array.isArray(l.results) ? l.results : []).forEach(function (x) {
+      if (!x || !/^[1-9][0-9]*$/.test(String(x.id)) || had[x.id]) return;
+      had[x.id] = 1; similar.push('tmdb:' + (tv ? 'tv:' : '') + x.id);
+    });
+  });
+  var vids = (r.videos && Array.isArray(r.videos.results) ? r.videos.results : []).filter(function (v) { return v && v.site === 'YouTube' && /^[A-Za-z0-9_-]{11}$/.test(v.key || ''); });
+  var score = function (v) { return (v.type === 'Trailer' ? 8 : v.type === 'Teaser' ? 4 : 0) + (v.official ? 2 : 0) + (v.iso_639_1 === language ? 1 : 0); };
+  vids.sort(function (a, b) { return score(b) - score(a); });
+  return { people: people.slice(0, 30), similar: similar.slice(0, 60), trailer: vids.length && score(vids[0]) >= 4 ? vids[0].key : '' };
+}
 // Where the viewer is, for age ratings: the app's region (q.region, "GB"), else the language's country (en-US: US).
 function regionOf(q, locale) { return /^[A-Z]{2}$/.test(String(q && q.region || '')) ? q.region : String(locale || 'en-US').split('-')[1] || 'US'; }
 function create(opts) {
@@ -131,6 +157,18 @@ function create(opts) {
         var score = function (v) { return (v.type === 'Trailer' ? 8 : v.type === 'Teaser' ? 4 : 0) + (v.official ? 2 : 0) + (v.iso_639_1 === language ? 1 : 0); };
         list.sort(function (a, b) { return score(b) - score(a); });
         cb(null, { trailer: list.length && score(list[0]) >= 4 ? list[0].key : '' });
+      });
+    }
+    /* A movie's or show's page in My media (q.page with its TMDB id), in one request: its cast and crew with their
+       photos, TMDB's recommendations (only the ids: the TV keeps the ones in your library) and the trailer as above.
+       { people: [{ name, role, job, photo }], similar: ['tmdb:123'], trailer }. */
+    if (q.page) {
+      var pm = /^tmdb:(tv:)?([1-9][0-9]*)$/.exec(String(q.page));
+      if (!pm) return cb(new Error('Choose a valid TMDB title.'));
+      var tvp = !!pm[1];
+      return request('/' + (tvp ? 'tv' : 'movie') + '/' + pm[2] + '?language=' + locale + '&append_to_response=' + (tvp ? 'aggregate_credits' : 'credits') + ',recommendations,similar,videos&include_video_language=' + language + ',en,null', function (e, r) {
+        if (e) return cb(e);
+        cb(null, pageOf(r || {}, tvp, language));
       });
     }
     /* TMDB's lists for My media's shelves (q.list), only the IDs, best first: trending (this week), popular,
@@ -554,4 +592,4 @@ function create(opts) {
   }
   return { cancel:function(){cancelled=true;jobs.forEach(function(job){job.cancel();});jobs=[];}, lookup: function (q, cb) { if (q && (q.source === 'tvdb' || /^tvdb:/.test(String(q.id || '')))) return require('./tvdb').lookup(q, cb); return q && q.list ? lookup(q, cb) : q && q.guide ? (q.kind === 'tv' ? guideTvLookup(q, cb) : guideLookup(q, cb)) : q && (q.kind === 'tv' || /^tmdb:tv:/.test(q.id || '')) ? tvLookup(q, cb) : lookup(q, cb); }, configured: function () { return !!credential; } };
 }
-module.exports = { lookup: function (q, cb) { return create({ credential: q.credential, refresh:!!q.refresh }).lookup(q, cb); }, create: create };
+module.exports = { _pageOf: pageOf, lookup: function (q, cb) { return create({ credential: q.credential, refresh:!!q.refresh }).lookup(q, cb); }, create: create };
