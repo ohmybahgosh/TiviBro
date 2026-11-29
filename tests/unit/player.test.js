@@ -112,6 +112,17 @@ const before = t.made.length;
 t.run(1000);
 ok('and reconnects by itself', t.made.length === before + 1 && t.last().kind === 'ts');
 
+// ---- issue #215: an engine's error that comes after the player stopped is ignored, not an uncaught TypeError ----
+{
+  const t2 = setup();
+  t2.ctx.ProvStatus = { note() {} };      // as on the TV: it reads the channel first
+  t2.P.play({ n: 'Late', url: 'http://p/live/u/p/7.ts' });
+  const e = t2.last();
+  t2.P.stop();
+  let threw = null; try { e.h.err('NetworkError', 'EarlyEof', {}); } catch (x) { threw = x; }
+  ok('an error from a stopped channel\'s engine does nothing', !threw, threw && threw.message);
+}
+
 // ---- a channel change starts as soon as enough is buffered, not on the next 400ms watchdog tick ----
 t = setup();
 t.P.play({ n: 'Quick', url: 'http://p/live/u/p/9.ts' });

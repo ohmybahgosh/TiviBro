@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An error from a channel that had just been changed no longer shows "Cannot read property 'live' of null" (#215).
 - **Settings > Appearance > Notifications** gathers every switch for the notes TiviBro shows by itself: guide loading, changes from the phone or web editor, My teams alerts and scores, held notices during movies and the subscription warning.  Each also stays on its own page.
 - **Background work in the corner**, new: turns off the corner note while My media scans, details are fetched or a portal's movies load.  In Notifications and on My media.
 - Settings moved where they're easier to find: Clock (12 or 24 hours) sits with the other clock settings, My media's Favorites also in lists and Metadata language with its sorting, and Channels has a Special groups heading for Groups in the list, My teams and Event channels.

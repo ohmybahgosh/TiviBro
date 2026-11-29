@@ -696,6 +696,8 @@ var Player = (function () {
     state(cur.slow ? 'buffering' : 'loading', cur.slow ? cur.slow : attemptText(kind) || (holding ? 'Reconnecting' : undefined));
 
     var fail = function (type, detail, earlyNet, ended, http) {
+      // An engine's error after the channel was stopped or changed (cur gone): nothing to do (issue #215).
+      if (!cur) return;
       // Provider status (provstatus.js): a stream the provider's server refused, errored or never answered.
       if (window.ProvStatus && cur.live && (http || /timeout|upstream|ENOTFOUND|ECONNREFUSED/i.test(String(detail || '')))) ProvStatus.note(cur.origUrl || cur.url, false, http || ((/E[A-Z]{3,}[A-Z_]*/.exec(String(detail)) || [])[0] || 'timeout'), 'stream');
       if (myToken !== token || gen !== cur.gen) return;
