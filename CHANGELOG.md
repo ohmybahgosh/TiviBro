@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Sports rows change as you pick them.**  Showing, hiding or moving a row with Blue now changes the page behind the menu at once; it waited until the menu closed and ESPN answered, so it looked like nothing happened until Sports was opened again.
+
 - **The game in "NFL Football".**  A guide listing that names only its league (a local station's "NFL Football" or "Live: College Football") now shows which game it is, "NFL Football: Bears at Lions", with the score under it in the details.  From ESPN, only when it can be told for sure: the description naming the teams, the one game on that network then, or the one with a team from the station's city.
 
 - The loading circle stays round in the guide's small picture when the note beside it is long (discussion #36).

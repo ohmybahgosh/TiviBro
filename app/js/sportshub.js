@@ -263,6 +263,14 @@ var SportsHub = (function () {
       return { label: RAW(t.full || t.name), sub: on ? T('Following  ·  OK stops') : T('Its games in My teams, with reminders if you want them'), current: false, action: function () { Teams.follow(t.id, !on); if (Views.refreshLists) Views.refreshLists(true); U.toast(on ? T('Not following {x}', { x: t.full || t.name }) : T('Following {x}', { x: t.full || t.name })); render(true); } };
     }));
   }
+  /* A row shown, hidden or moved: the page behind the menu changes at once (it waited until the menu closed, and
+     then for ESPN, so a change looked lost until Sports was opened again).  A league just shown is read from ESPN
+     if it hasn't been, and drawn when it comes. */
+  function rowsChanged() {
+    if (!open_) return;
+    render(true);
+    Sports.refresh(false, function () { if (open_) render(true); });
+  }
   /* Blue: the rows of Sports in their order.  OK on one: show or hide a league, move it up, down or to the top. */
   function pickLeagues() {
     function list(at) {
@@ -274,9 +282,9 @@ var SportsHub = (function () {
     }
     function one(rs, i, on) {
       var r = rs[i], ids = rs.map(function (x) { return x.id; }), shown = !r.league || on.indexOf(r.league) >= 0;
-      function move(to) { ids.splice(to, 0, ids.splice(i, 1)[0]); Sports.setOrder(ids); setTimeout(function () { list(to); }, 0); }
+      function move(to) { ids.splice(to, 0, ids.splice(i, 1)[0]); Sports.setOrder(ids); rowsChanged(); setTimeout(function () { list(to); }, 0); }
       var items = [];
-      if (r.league) items.push({ label: shown ? T('Hide {x}', { x: r.name }) : T('Show {x}', { x: r.name }), icon: shown ? 'hide' : 'eye', action: function () { if (shown) on.splice(on.indexOf(r.league), 1); else on.push(r.league); Sports.setLeagues(on); setTimeout(function () { list(i); }, 0); } });
+      if (r.league) items.push({ label: shown ? T('Hide {x}', { x: r.name }) : T('Show {x}', { x: r.name }), icon: shown ? 'hide' : 'eye', action: function () { if (shown) on.splice(on.indexOf(r.league), 1); else on.push(r.league); Sports.setLeagues(on); rowsChanged(); setTimeout(function () { list(i); }, 0); } });
       if (i > 0) items.push({ label: T('Move up'), icon: 'move', action: function () { move(i - 1); } });
       if (i < rs.length - 1) items.push({ label: T('Move down'), icon: 'move', action: function () { move(i + 1); } });
       if (i > 0) items.push({ label: T('Move to the top'), icon: 'move', action: function () { move(0); } });
