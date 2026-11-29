@@ -2609,12 +2609,12 @@ var Views = (function () {
 
   /* Audio sync (avsync.js): the panel over the picture that moves the sound later or earlier, kept for this channel
      or this movie.  The OSD steps aside while it's open so the lips stay in sight. */
-  /* Dialogue boost and night mode (dialog.js), while something plays: the level, and night mode on or off.  Heard at
-     once on TiviBro's own player; from the TV's, the stream starts again on TiviBro's. */
+  /* Dialogue boost, night mode and even volume (dialog.js), while something plays: the level, and the two switches.
+     Heard at once on TiviBro's own player; from the TV's, the stream starts again on TiviBro's. */
   function dialogMenu() {
-    var pick = function (lvl, night) {
+    var pick = function (lvl, night, even) {
       var was = Dialog.fx();
-      Dialog.set(lvl, night);
+      Dialog.set(lvl, night, even);
       // The converter takes the setting when the stream starts, so what plays starts again with it.
       if (Player.current && JSON.stringify(was) !== JSON.stringify(Dialog.fx())) Player.resync();
       U.toast(T('Dialogue boost: {x}', { x: Dialog.label() }), 3000);
@@ -2624,7 +2624,8 @@ var Views = (function () {
       { label: 'Off', current: lvl === 'off', action: function () { pick('off', null); } },
       { label: 'Low', sub: 'a little clearer', current: lvl === 'low', action: function () { pick('low', null); } },
       { label: 'High', sub: 'voices well forward', current: lvl === 'high', action: function () { pick('high', null); } },
-      { label: night ? T('Night mode: on') : T('Night mode: off'), raw: true, sub: 'loud scenes down, quiet talk up', action: function () { pick(null, !night); } }
+      { label: night ? T('Night mode: on') : T('Night mode: off'), raw: true, sub: 'loud scenes down, quiet talk up', action: function () { pick(null, !night); } },
+      { label: Dialog.even() ? T('Even volume: on') : T('Even volume: off'), raw: true, sub: 'loud adverts down, quiet scenes up', action: function () { pick(null, null, !Dialog.even()); } }
     ]);
   }
   function audioSync() {

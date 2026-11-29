@@ -2943,5 +2943,11 @@ I18n.add('ar', {
   "The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.": "المشاهد (الأرض من الفضاء، الشفق القطبي، سديم، فرقك والمزيد)، ومتى يبدأ ومدى سطوعه.",
   "The sun coming up over the edge of the Earth, the clock above it.": "الشمس تشرق فوق حافة الأرض، والساعة فوقها.",
   "Your teams' scores and next games on a card that glides slowly, each with its sport, when they have one.": "نتائج فرقك ومبارياتها التالية على بطاقة تنزلق ببطء، كل مباراة مع رياضتها، عندما تكون لديها مباراة.",
-  "{n} looks": ["{n} مشاهد", "{n} مشهد", "{n} مشهدان", "{n} مشاهد", "{n} مشهدًا", "{n} مشهد"]
+  "{n} looks": ["{n} مشاهد", "{n} مشهد", "{n} مشهدان", "{n} مشاهد", "{n} مشهدًا", "{n} مشهد"],
+  "A loud advert or explosion is brought down and a quiet scene brought up, over a few seconds, so the volume can stay where it is.  Works with or without the two above, through the audio converter in the same way (stereo Dolby Digital).": "يُخفَض الإعلان أو الانفجار الصاخب ويُرفع المشهد الهادئ خلال ثوانٍ قليلة، حتى يبقى مستوى الصوت كما هو.  يعمل مع الخيارين أعلاه أو من دونهما، ومن خلال محوّل الصوت أيضًا (Dolby Digital ستيريو).",
+  "Even out the volume": "موازنة مستوى الصوت",
+  "Even volume": "صوت متوازن",
+  "Even volume: off": "صوت متوازن: متوقف",
+  "Even volume: on": "صوت متوازن: مفعّل",
+  "loud adverts down, quiet scenes up": "الإعلانات الصاخبة أخفض، والمشاهد الهادئة أعلى"
 });

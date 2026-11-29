@@ -6,8 +6,8 @@
    actually live in) to pull the subtitle text out.  EmbedSubs (embedsubs.js) does the
    HTTP Range reads, the cache, the <track>s and the overlay, so the app's existing subtitle
    UI (auto-on, the in-player Subtitles menu) works on its own.  SRT, ASS/SSA and WebVTT as
-   plain text; if a file's Cues doesn't index its subtitle track, this gives up rather than
-   scanning the file. */
+   plain text; Blu-ray picture subtitles (S_HDMV/PGS) as base64 behind Pgs.TAG, which pgs.js
+   decodes and embedsubs.js draws. */
 var MkvSubs = (function () {
   'use strict';
 
@@ -180,14 +180,21 @@ var MkvSubs = (function () {
   // Some releases tag an S_TEXT/UTF8 track as plain SRT, but the text still carries ASS
   // override codes like {\an8} (position), {\pos(x,y)}, etc. -- strip them rather than
   // display the literal markup.
-  var ASS_OVERRIDE = /\{\\[^}]*\}/g;
+  var ASS_OVERRIDE = /\{\\[^}]*\}/g, PGS_CODEC = 'S_HDMV/PGS';
   function utf8Decode(buf, start, end, raw) {
     var s = EmbedSubs.utf8(buf, start, end);    // TextDecoder, or a complete fallback without it
     return raw ? s : s.replace(ASS_OVERRIDE, '');
   }
+  // A picture subtitle's bytes as base64, for pgs.js (kept as a line's text, behind Pgs.TAG).
+  function base64(buf, start, end) {
+    var s = '', CH = 8192;
+    for (var i = start; i < end; i += CH) s += String.fromCharCode.apply(null, buf.subarray(i, Math.min(end, i + CH)));
+    return btoa(s);
+  }
   // Matroska ASS/SSA blocks contain eight comma-separated metadata fields, then text
   // (which may itself contain commas).  Timing comes from the block, not Dialogue lines.
   function subtitleText(text, codec) {
+    if (codec === PGS_CODEC) return text && !Pgs.is(text) ? Pgs.TAG + text : text;
     if (codec === 'S_TEXT/ASS' || codec === 'S_TEXT/SSA') {
       var at = 0;
       for (var i = 0; i < 8; i++) { at = text.indexOf(',', at); if (at < 0) return ''; at++; }
@@ -299,10 +306,12 @@ var MkvSubs = (function () {
   /* [win]: how much to read at a time around an element header (4 KB when the cues point at the blocks;
      1 MB when walking a whole Cluster for a file whose cues index only the video, so the walk takes a few
      reads of about a second each over the internet, and skips the large video frames past them). */
-  function readSparseCluster(range, off, trackNumbers, scale, positions, win) {
+  function readSparseCluster(range, off, trackNumbers, scale, positions, win, pgsTracks) {
+    pgsTracks = pgsTracks || [];
     var cache = null, cacheStart = 0, clusterEnd, stamp = 0, found = [];
     function read(pos, size) {
-      if (size > 65536) return Promise.reject(new Error('oversized subtitle element'));
+      // A text line is small; a picture subtitle (PGS) can be a few hundred KB at 4K.
+      if (size > 1048576) return Promise.reject(new Error('oversized subtitle element'));
       if (cache && pos >= cacheStart && pos + size <= cacheStart + cache.length)
         return Promise.resolve(cache.subarray(pos - cacheStart, pos - cacheStart + size));
       return range(pos, Math.min(pos + Math.max(size, win || 4096) - 1, clusterEnd === undefined ? off + 15 : clusterEnd - 1)).then(function (buf) {
@@ -324,7 +333,7 @@ var MkvSubs = (function () {
         var bh = readBlockHeader(buf, 0, buf.length);
         if (!bh || trackNumbers.indexOf(bh.track) < 0) return null;
         return read(h.start, h.end - h.start).then(function (body) {
-          return { track: bh.track, rel: bh.relTimecode, text: utf8Decode(body, bh.payloadStart, body.length, true) };
+          return { track: bh.track, rel: bh.relTimecode, text: pgsTracks.indexOf(bh.track) >= 0 ? base64(body, bh.payloadStart, body.length) : utf8Decode(body, bh.payloadStart, body.length, true) };
         });
       });
     }
@@ -417,7 +426,7 @@ var MkvSubs = (function () {
       // The movie's sound, for the player (player.js heardAudio): DTS or TrueHD the TV can't play gets the converter.
       try { if (typeof Player !== 'undefined' && Player.heardAudio) Player.heardAudio(allTracks.filter(function (t) { return t.type === 2; }).map(function (t) { return audioCodec(t.codecId); }).filter(Boolean)); } catch (e) {}
       var subTracks = [];
-      for (var i = 0; i < allTracks.length; i++) if (allTracks[i].type === 17 && /^(S_TEXT\/(UTF8|ASS|SSA|WEBVTT))$/.test(allTracks[i].codecId)) subTracks.push(allTracks[i]);
+      for (var i = 0; i < allTracks.length; i++) if (allTracks[i].type === 17 && (/^(S_TEXT\/(UTF8|ASS|SSA|WEBVTT))$/.test(allTracks[i].codecId) || (allTracks[i].codecId === PGS_CODEC && typeof Pgs !== 'undefined'))) subTracks.push(allTracks[i]);
       if (!subTracks.length) return Promise.resolve(null);
       var seekChild = findChild(head, seg.start, seg.end, SEEKHEAD);
       if (!seekChild) return Promise.resolve(null);
@@ -537,6 +546,7 @@ var MkvSubs = (function () {
       var step;
       if (!bg.key) {
         step = post('scan', { size: rec.size, scale: ix.timecodeScale, tracks: ix.perTrackCues.map(function (t) { return t.track.number; }),
+          pictures: ix.perTrackCues.filter(function (t) { return t.track.codecId === PGS_CODEC; }).map(function (t) { return t.track.number; }),
           clusters: pts.map(function (p) { return ix.segmentDataStart + p.clusterPos; }) }).then(function (j) { if (!j || j.error) throw new Error(j && j.error || 'no answer'); bg.key = j.key; bg.at = Date.now(); return null; });
       } else step = post('lines', { key: bg.key, since: bg.since }).then(function (j) {
         if (!j || j.error) { if (j && j.error === 'gone') bg.key = ''; else bg.done = true; return null; }
@@ -577,7 +587,8 @@ var MkvSubs = (function () {
         if (c.relativePos === undefined) indexed = false;
         else if (positions.indexOf(c.relativePos) < 0) positions.push(c.relativePos);
       }); });
-      return readSparseCluster(range, off, perTrackCues.map(function (t) { return t.track.number; }), ix.timecodeScale, indexed ? positions : null, ix.scan ? 1048576 : 0).then(function (found) {
+      var pgsNums = perTrackCues.filter(function (t) { return t.track.codecId === PGS_CODEC; }).map(function (t) { return t.track.number; });
+      return readSparseCluster(range, off, perTrackCues.map(function (t) { return t.track.number; }), ix.timecodeScale, indexed ? positions : null, ix.scan ? 1048576 : 0, pgsNums).then(function (found) {
         var out = [];
         if (!alive()) return out;
         for (var a = 0; a < perTrackCues.length; a++) {

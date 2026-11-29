@@ -110,7 +110,7 @@ var Convert = (function () {
       '&t=' + (Math.round((conv.t || 0) * 1000) / 1000) + '&a=' + (conv.a | 0) +
       (conv.codec ? '&c=' + encodeURIComponent(conv.codec) + '&ch=' + (conv.channels | 0) + (conv.rate ? '&sr=' + (conv.rate | 0) : '') : '') + (conv.dv === 81 ? '&dv=81' : '') +
       // Dialogue boost and night mode (dialog.js): the converter's filters on the sound (service/convert.js fxChain).
-      (conv.fx && conv.fx.b ? '&b=' + conv.fx.b : '') + (conv.fx && conv.fx.n ? '&n=1' : '') + (ua ? '&ua=' + encodeURIComponent(ua) : '');
+      (conv.fx && conv.fx.b ? '&b=' + conv.fx.b : '') + (conv.fx && conv.fx.n ? '&n=1' : '') + (conv.fx && conv.fx.l ? '&l=1' : '') + (ua ? '&ua=' + encodeURIComponent(ua) : '');
   }
   // Where the running conversion's picture starts in the movie: { from, first } (service/convert.js firstPts).
   function first() { return ask('/convert/first'); }

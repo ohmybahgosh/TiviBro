@@ -227,7 +227,7 @@ FF_COMPONENTS=(
   --enable-demuxer=sup
   # highpass, equalizer, acompressor, alimiter: dialogue boost and night mode (service/convert.js fxChain), from tb6.
   --enable-filter=aresample,aformat,anull,pan,abuffer,abuffersink,atrim,asetpts,anullsink,buffer,buffersink,scale,format,null,highpass,equalizer,acompressor,alimiter
-  # From tb8: dynaudnorm and volume, for evening out loud and quiet parts (not used yet).
+  # From tb8: dynaudnorm (Even out the volume, service/convert.js fxChain) and volume.
   --enable-filter=dynaudnorm,volume
 )
 

@@ -2943,5 +2943,11 @@ I18n.add('hr', {
   "The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.": "Izgledi (Zemlja iz svemira, polarna svjetlost, maglica, vaši timovi i više), kada se pokreće i koliko je svijetao.",
   "The sun coming up over the edge of the Earth, the clock above it.": "Sunce izlazi nad rubom Zemlje, sat iznad njega.",
   "Your teams' scores and next games on a card that glides slowly, each with its sport, when they have one.": "Rezultati i sljedeće utakmice vaših timova na kartici koja polako klizi, svaka sa svojim sportom, kad je imaju.",
-  "{n} looks": ["{n} izgled", "{n} izgleda", "{n} izgleda"]
+  "{n} looks": ["{n} izgled", "{n} izgleda", "{n} izgleda"],
+  "A loud advert or explosion is brought down and a quiet scene brought up, over a few seconds, so the volume can stay where it is.  Works with or without the two above, through the audio converter in the same way (stereo Dolby Digital).": "Glasna reklama ili eksplozija se stiša, a tiha scena pojača, u nekoliko sekundi, da glasnoća može ostati gdje je.  Radi sa ili bez dviju opcija iznad, također preko audio pretvarača (stereo Dolby Digital).",
+  "Even out the volume": "Ujednači glasnoću",
+  "Even volume": "Ujednačena glasnoća",
+  "Even volume: off": "Ujednačena glasnoća: isključena",
+  "Even volume: on": "Ujednačena glasnoća: uključena",
+  "loud adverts down, quiet scenes up": "glasne reklame tiše, tihe scene glasnije"
 });

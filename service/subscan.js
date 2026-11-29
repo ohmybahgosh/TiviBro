@@ -15,11 +15,14 @@
 
    size is the file's (it picks out the file's answers in the proxy), clusters the Cluster offsets the
    Cues name (where an answer that starts mid-Cluster can start reading), scale the TimecodeScale.
-   Text comes back as stored (the app turns ASS/SSA and tags into plain text). */
+   Text comes back as stored (the app turns ASS/SSA and tags into plain text).  pictures: the tracks that are
+   Blu-ray picture subtitles (PGS): their blocks come back as base64, and once the app has them the helper lets go
+   of their bytes (a movie's pictures are megabytes, and this TV's memory is small). */
 'use strict';
 
 var JOBS = {}, BYSIZE = {}, ORDER = [], KEEP = 3;           // the last three files asked for, like the app's own cache
 var MAX_CHARS = 4000000;                       // text kept per file (every language of a long movie fits)
+var MAX_PICTURE_CHARS = 6000000;               // picture subtitles waiting for the app (base64), per file
 
 // EBML: the length of an ID or size from its first byte (the number of leading zero bits, plus one).
 function vlen(b) { for (var n = 1, m = 0x80; n <= 8; n++, m >>= 1) if (b & m) return n; return 0; }
@@ -29,9 +32,10 @@ var CLUSTER = 0x1F43B675, TIMECODE = 0xE7, SIMPLEBLOCK = 0xA3, BLOCKGROUP = 0xA0
    entered (their children follow); the cluster timestamp, subtitle blocks and block durations are read;
    everything else (video and audio blocks, Cues, Tags) is skipped as it streams by.  onLine(track, s, e,
    text) for each line; onTime(sec) as Clusters go by, for what is covered. */
-function Reader(tracks, scale, onLine, onTime) {
-  var pos = 0, need = null, blk = null, skip = 0, buf = Buffer.concat([]), stamp = 0, groupEnd = -1, pending = null, want = {};
+function Reader(tracks, scale, onLine, onTime, pictures) {
+  var pos = 0, need = null, blk = null, skip = 0, buf = Buffer.concat([]), stamp = 0, groupEnd = -1, pending = null, want = {}, pic = {};
   tracks.forEach(function (t) { want[t] = true; });
+  (pictures || []).forEach(function (t) { pic[t] = true; });
   function flush() {
     if (!pending) return;
     var p = pending; pending = null;
@@ -61,7 +65,7 @@ function Reader(tracks, scale, onLine, onTime) {
         if (buf.length < Math.min(blk.size, 4)) return;
         var tl0 = vlen(buf[0]), tn0 = buf[0] & (0xFF >> tl0);
         for (var z = 1; z < tl0; z++) tn0 = tn0 * 256 + buf[z];
-        if (want[tn0] && blk.size <= 262144) need = { id: blk.id, size: blk.size }; else skip = blk.size;
+        if (want[tn0] && blk.size <= (pic[tn0] ? 1048576 : 262144)) need = { id: blk.id, size: blk.size }; else skip = blk.size;
         blk = null; continue;
       }
       if (need) {
@@ -75,7 +79,7 @@ function Reader(tracks, scale, onLine, onTime) {
           var rel = body.readInt16BE(tl), flags = body[tl + 2];
           if (want[tn] && !(flags & 0x06)) {
             flush();
-            pending = { track: tn, rel: rel, dur: null, text: body.slice(tl + 3).toString('utf8') };
+            pending = { track: tn, rel: rel, dur: null, text: body.slice(tl + 3).toString(pic[tn] ? 'base64' : 'utf8') };
             if (what.id === SIMPLEBLOCK || groupEnd < 0) flush();
           }
         }
@@ -98,10 +102,11 @@ function scan(q, cb) {
   var size = +q.size, scale = +q.scale || 1000000;
   var tracks = (Array.isArray(q.tracks) ? q.tracks : []).map(Number).filter(function (n) { return n > 0 && n < 128; }).slice(0, 64);
   var clusters = (Array.isArray(q.clusters) ? q.clusters : []).map(Number).filter(function (n) { return n >= 0 && n < size; }).sort(function (a, b) { return a - b; });
+  var pictures = (Array.isArray(q.pictures) ? q.pictures : []).map(Number).filter(function (n) { return tracks.indexOf(n) >= 0; });
   if (!(size > 0) || !tracks.length || !clusters.length) return cb({ error: 'bad request' });
   var key = size + '|' + tracks.join(',');
   if (!JOBS[key]) {
-    var job = JOBS[key] = { size: size, scale: scale, tracks: tracks, clusters: clusters, lines: {}, have: {}, covered: [], chars: 0, seen: 0 };
+    var job = JOBS[key] = { size: size, scale: scale, tracks: tracks, pictures: pictures, clusters: clusters, lines: {}, have: {}, covered: [], chars: 0, picChars: 0, seen: 0 };
     tracks.forEach(function (t) { job.lines[t] = []; });
     BYSIZE[size] = job;
     ORDER.push(key);
@@ -124,12 +129,15 @@ function tap(contentRange) {
     if (lo >= job.clusters.length) { dead = true; return; }
     from = job.clusters[lo];
     feed = Reader(job.tracks, job.scale, function (t, s, e, text) {
-      var k = t + '|' + Math.round(s * 100) + '|' + text;
-      if (job.have[k] || job.chars > MAX_CHARS) return;
-      job.have[k] = 1; job.chars += text.length; job.lines[t].push([s, e, text]);
+      // A picture is known by its track and time (its bytes go once the app has them).
+      var k = t + '|' + Math.round(s * 100) + (job.pictures.indexOf(t) >= 0 ? '' : '|' + text);
+      // Pictures count apart (at most MAX_PICTURE_CHARS waiting for the app), so they never crowd out text lines.
+      var isPic = job.pictures.indexOf(t) >= 0;
+      if (job.have[k] || (isPic ? job.picChars + text.length > MAX_PICTURE_CHARS : job.chars > MAX_CHARS)) return;
+      job.have[k] = 1; if (isPic) job.picChars += text.length; else job.chars += text.length; job.lines[t].push([s, e, text]);
     }, function (sec) {
       if (!span) { span = [sec, sec]; job.covered.push(span); if (job.covered.length > 400) job.covered.shift(); } else span[1] = Math.max(span[1], sec);
-    });
+    }, job.pictures);
   }
   return function (chunk) {
     if (dead) return;
@@ -149,7 +157,12 @@ function lines(q, cb) {
   var job = JOBS[String(q.key || '')];
   if (!job) return cb({ error: 'gone' });
   var since = q.since && typeof q.since === 'object' ? q.since : {}, out = {};
-  Object.keys(job.lines).forEach(function (t) { out[t] = job.lines[t].slice(Math.max(0, +since[t] || 0), (+since[t] || 0) + 3000); });
+  Object.keys(job.lines).forEach(function (t) {
+    var from = Math.max(0, +since[t] || 0), list = job.lines[t], pics = job.pictures.indexOf(+t) >= 0;
+    out[t] = list.slice(from, from + (pics ? 200 : 3000)).map(function (l) { return [l[0], l[1], l[2]]; });
+    // Pictures the app has now (those before what it asked from): their bytes go, the count stays.
+    if (pics) for (var i = 0; i < from && i < list.length; i++) if (list[i][2]) { job.picChars -= list[i][2].length; list[i][2] = ''; }
+  });
   cb({ lines: out, covered: job.covered.map(function (c) { return [c[0], c[1]]; }), seen: job.seen, done: false });
 }
 

@@ -78,11 +78,13 @@ const ctx = {
   // Tracks are read only while shown (as on the TV, where Subs turns on the preferred language).
   Subs: { autoOn: () => true },
   document: { createElement: tag => (tag === 'track' ? makeFakeTrackElement() : {textContent: ''}) },
-  VTTCue: function (start, end, text) { this.startTime = start; this.endTime = end; this.text = text; }
+  VTTCue: function (start, end, text) { this.startTime = start; this.endTime = end; this.text = text; },
+  btoa: (s) => Buffer.from(s, 'latin1').toString('base64'), atob: (s) => Buffer.from(s, 'base64').toString('latin1')
 };
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js/util.js'), 'utf8') + '\nthis.U = U;', ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js/pgs.js'), 'utf8') + '\nthis.Pgs = Pgs;', ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js/embedsubs.js'), 'utf8') + '\nthis.EmbedSubs = EmbedSubs;', ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js/mkvsubs.js'), 'utf8') + '\nthis.MkvSubs = MkvSubs;', ctx);
 const MkvSubs = ctx.MkvSubs;
@@ -221,6 +223,20 @@ ok('switching to a track mid-line reads the line still on screen (it started bef
     const item = MkvSubs.MKV.candidates(rec, 1, { demand: i => (i === 1 ? 'now' : null), timing: () => null })[0];
     const out = await MkvSubs.MKV.read(rec, item, range, () => true);
     return out.length === 1 && out[0].track === 1 && out[0].text === 'Four';
+  })());
+  // Blu-ray picture subtitles (S_HDMV/PGS): the block's bytes come back as base64 behind Pgs.TAG, and decode.
+  ok('a PGS block comes back as a picture that decodes', await (async () => {
+    const seg = (type, data) => [type, data.length >> 8, data.length & 255].concat(data);
+    const set = [].concat(seg(0x16, [7, 128, 4, 56, 0x10, 0, 1, 0x80, 0, 0, 1, 0, 0, 0, 0, 0, 10, 0, 20]), seg(0x14, [0, 0, 1, 235, 128, 128, 255]),
+      seg(0x15, [0, 0, 0, 0xC0, 0, 0, 10, 0, 2, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0]), seg(0x80, []));
+    const block = el('A0', [].concat(el('A1', blockHeader(5, 0, 0x00).concat(set)), el('9B', uintBytes(2000))));
+    const cluster = u8(el('1F43B675', [].concat(el('E7', uintBytes(1000)), block)));
+    const rec = { fetched: {}, index: { segmentDataStart: 0, timecodeScale: 1000000, perTrackCues: [{ track: { number: 5, codecId: 'S_HDMV/PGS' }, cues: [{ timeSec: 1, clusterPos: 0 }] }] } };
+    const range = (s, e) => Promise.resolve(cluster.slice(s, e + 1));
+    const item = MkvSubs.MKV.candidates(rec, 1, { demand: () => 'now', timing: () => null })[0];
+    const out = await MkvSubs.MKV.read(rec, item, range, () => true);
+    const pic = out[0] && ctx.Pgs.is(out[0].text) ? ctx.Pgs.decode(out[0].text.slice(ctx.Pgs.TAG.length)) : null;
+    return pic && pic.w === 1920 && pic.objects[0].x === 10 && pic.objects[0].y === 20 && pic.objects[0].px[3] === 255;
   })());
   for (const [name,codec,text,expected] of [
     ['drawing','ASS','0,0,Default,,0,0,0,,{\\p1}m 0 0 l 20 0 20 20{\\p0}Hello','Hello'],

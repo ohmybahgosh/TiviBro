@@ -56,6 +56,10 @@ var EmbedSubs = (function () {
   }
   // Lines kept per file for replays (the live track keeps them all).
   var MAX_TEXT_CHARS = 2000000;
+  // Picture subtitles (pgs.js) kept per file, as base64.  Past it, a track's pictures are let go and read again
+  // near the picture as needed (a long movie's are tens of MB, too much to keep on a TV short of memory).
+  var MAX_PICTURE_CHARS = 12000000;
+  function isPic(text) { return typeof Pgs !== 'undefined' && Pgs.is(text); }
 
   /* Text.  TextDecoder exists on every webOS TV (Chromium 38+); the fallback is a complete decoder for
      the hosts without it: U+FFFD for malformed or cut-off sequences (as TextDecoder does), surrogate
@@ -124,7 +128,7 @@ var EmbedSubs = (function () {
         if (tracks[m] !== selectedTrack && (!tracks[m].kind || tracks[m].kind === 'subtitles') && tracks[m].mode === 'showing')
           tracks[m].mode = 'disabled';
       }
-      var lines = [], selected = false;
+      var lines = [], selected = false, pic = null;
       for (var a = 0; a < liveTracks.length; a++) {
         if (liveTracks[a].mode !== 'showing') continue;
         selected = true;
@@ -148,13 +152,26 @@ var EmbedSubs = (function () {
         for (var b = from; b < (useLive ? Math.min(list.length, from + 13) : list.length); b++) {
           var s = useLive ? list[b].startTime : list[b].s * scale + delay, e = useLive ? list[b].endTime : list[b].e * scale + delay;
           if (!useLive) { s = Math.max(0, s); e = Math.max(s + 0.05, e); }      // as Subs places a moved line (subs.js placed())
+          // A picture subtitle stays until the next one of its track (an empty one clears it), at most 30 s.
+          if (isPic(list[b].text)) { if (s <= vnow() && s > vnow() - 30 && (!pic || s > pic.s)) pic = { s: s, text: list[b].text }; continue; }
           if (s <= vnow() && e > vnow())
             lines.push(list[b].text.replace(/<\/?(?:b|i|u|font)(?:\s[^>]*)?>/gi, ''));
         }
       }
+      drawPicture(pic);
       if (video.classList) video.classList.toggle('mkv-captions-active', selected);
       var text = lines.join('\n');
       if (text !== lastText) { if (typeof U !== 'undefined' && U.lines) U.lines(overlay, text); else overlay.textContent = text; lastText = text; }
+    }
+    /* The picture subtitle due now on a canvas over the picture (CSS fits the frame to the video, as it is shown),
+       decoded once per picture; null clears it. */
+    var picCanvas = null, picShown = '';
+    function drawPicture(p) {
+      var text = p ? p.text : '';
+      if (text === picShown) return;
+      picShown = text;
+      if (!picCanvas && text && video.parentNode) { picCanvas = document.createElement('canvas'); picCanvas.className = 'pgs-captions'; video.parentNode.appendChild(picCanvas); }
+      if (picCanvas) Pgs.draw(picCanvas, text ? Pgs.decode(text.slice(Pgs.TAG.length)) : null);
     }
     var addedEls = [];        // <track> elements this call appended, so cancel() can undo them
     var liveTracks = [];      // the live TextTrack per track index, parallel to a rec's tracks/cues
@@ -353,7 +370,10 @@ var EmbedSubs = (function () {
     function replayCached(r) {
       for (var k = 0; k < r.cues.length; k++) {
         var list = r.cues[k];
-        for (var j = 0; j < list.length; j++) { liveTracks[k].addCue(new VTTCue(list[j].s, list[j].e, list[j].text)); liveHave[lineKey({ track: k, s: list[j].s, text: list[j].text })] = 1; }
+        for (var j = 0; j < list.length; j++) {
+          liveHave[lineKey({ track: k, s: list[j].s, text: list[j].text })] = 1;
+          if (!isPic(list[j].text)) liveTracks[k].addCue(new VTTCue(list[j].s, list[j].e, list[j].text));
+        }
         if (typeof Subs !== 'undefined' && Subs.fresh) Subs.fresh(liveTracks[k]);    // a Line up or Timing done before the seek
       }
     }
@@ -386,9 +406,24 @@ var EmbedSubs = (function () {
       var k = lineKey(c);
       if (liveHave[k] || !liveTracks[c.track]) return;
       liveHave[k] = 1;
+      if (isPic(c.text)) return keepPicture(c);
       liveTracks[c.track].addCue(new VTTCue(c.s, c.e, c.text));
       if (keep === undefined) keep = (rec.textChars || 0) + c.text.length <= MAX_TEXT_CHARS;
       if (keep) { rec.textChars = (rec.textChars || 0) + c.text.length; rec.cues[c.track].push({ s: c.s, e: c.e, text: c.text }); }
+    }
+    /* A picture subtitle: kept with the file only (never a <track> cue: its text is base64), drawn by paint.  Past
+       MAX_PICTURE_CHARS the track's pictures and what was read for it are let go, so they're read again near the
+       picture (rec.fetched keys are 'track:offset'). */
+    function keepPicture(c) {
+      if ((rec.picChars || 0) + c.text.length > MAX_PICTURE_CHARS) {
+        var t = c.track;
+        rec.cues[t] = rec.cues[t].filter(function (x) { if (!isPic(x.text)) return true; rec.picChars -= x.text.length; return false; });
+        Object.keys(rec.fetched).forEach(function (f) { if (f.indexOf(t + ':') === 0) delete rec.fetched[f]; });
+        Object.keys(liveHave).forEach(function (h) { if (h.indexOf(t + '|') === 0) delete liveHave[h]; });
+        liveHave[lineKey(c)] = 1;
+      }
+      rec.picChars = (rec.picChars || 0) + c.text.length;
+      rec.cues[c.track].push({ s: c.s, e: c.e, text: c.text });
     }
     /* The helper's pass (adapter.helper, mkvsubs.js): for a file the reader can only walk slowly, the helper reads
        it through once and hands over every line; asked every 2 s while a track is shown, until it's done. */
@@ -485,7 +520,7 @@ var EmbedSubs = (function () {
           // An item's lines are kept for replays whole or not at all, so one that didn't fit the text
           // cap can be read again after a seek without doubling the lines that were kept.
           var chars = 0;
-          for (var f = 0; f < found.length; f++) chars += found[f].text.length;
+          for (var f = 0; f < found.length; f++) if (!isPic(found[f].text)) chars += found[f].text.length;      // pictures have their own cap
           var keep = (rec.textChars || 0) + chars <= MAX_TEXT_CHARS;
           for (f = 0; f < found.length; f++) addLine(found[f], keep);
           if (typeof Subs !== 'undefined' && Subs.fresh) liveTracks.forEach(function (t) { Subs.fresh(t); });
@@ -616,6 +651,7 @@ var EmbedSubs = (function () {
         if (video.textTracks && video.textTracks.removeEventListener) video.textTracks.removeEventListener('change', onTracks);
         dropTracks();
         if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        if (picCanvas && picCanvas.parentNode) picCanvas.parentNode.removeChild(picCanvas);
         if (video.classList) video.classList.remove('mkv-captions-active');
         video._mkvSubsState = '';
       } };

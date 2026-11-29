@@ -2943,5 +2943,11 @@ I18n.add('uk', {
   "The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.": "Вигляди (Земля з космосу, північне сяйво, туманність, ваші команди та інше), коли вона вмикається і наскільки яскрава.",
   "The sun coming up over the edge of the Earth, the clock above it.": "Сонце сходить над краєм Землі, годинник над ним.",
   "Your teams' scores and next games on a card that glides slowly, each with its sport, when they have one.": "Рахунок і найближчі матчі ваших команд на картці, що повільно пливе, кожен зі своїм видом спорту, коли матч є.",
-  "{n} looks": ["{n} вигляд", "{n} вигляди", "{n} виглядів"]
+  "{n} looks": ["{n} вигляд", "{n} вигляди", "{n} виглядів"],
+  "A loud advert or explosion is brought down and a quiet scene brought up, over a few seconds, so the volume can stay where it is.  Works with or without the two above, through the audio converter in the same way (stereo Dolby Digital).": "Гучна реклама чи вибух стають тихішими, а тиха сцена гучнішою, за кілька секунд, щоб гучність можна було не чіпати.  Працює разом із двома налаштуваннями вище або без них, теж через аудіоконвертер (стерео Dolby Digital).",
+  "Even out the volume": "Вирівнювати гучність",
+  "Even volume": "Рівна гучність",
+  "Even volume: off": "Рівна гучність: вимкнено",
+  "Even volume: on": "Рівна гучність: увімкнено",
+  "loud adverts down, quiet scenes up": "гучна реклама тихіше, тихі сцени гучніше"
 });

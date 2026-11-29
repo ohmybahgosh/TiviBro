@@ -950,6 +950,8 @@ body.full .un-hold{display:none}
 
 /* Embedded MKV cues render in the DOM: old webOS errors on source-less tracks. */
 .mkv-captions,.subs-captions{position:absolute;left:6%;right:6%;bottom:7%;text-align:center;color:#fff;font:42px sans-serif;white-space:pre-line;text-shadow:2px 2px 3px #000,-2px -2px 3px #000;z-index:10;pointer-events:none}
+/* Blu-ray picture subtitles (pgs.js): the subtitle's own frame stretched over the video box and fitted as the picture is. */
+.pgs-captions{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;z-index:10;pointer-events:none;opacity:var(--sub-op,1)}
 /* Subtitle look (Settings > Playback > Subtitle colour, size and background): lines are one span each, so a box
    hugs each line.  The TV's own drawing (::cue) follows too, except where TiviBro draws instead (below). */
 /* Subtitle position, brightness and weight (Settings > Playback, Size and style in the player): views.js applyLook */

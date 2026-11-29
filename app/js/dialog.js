@@ -10,7 +10,10 @@
      from the rewind buffer while it's on (the converter reads the channel itself).
    The TV plays the sound in hardware, so the page itself can't change it: Web Audio was tried on a C2 (Nov 25) and
    what it did never reached the speakers.  Changing the setting starts what plays again (Player.resync).
-   Settings: Store.settings.dialogBoost ('off' | 'low' | 'high'), Store.settings.nightMode (true / false).
+   Even out the volume (levelVolume): the converter's dynaudnorm, which brings a loud advert or explosion down and a
+   quiet scene up over a few seconds, so the volume can stay where it is.  With or without the other two.
+   Settings: Store.settings.dialogBoost ('off' | 'low' | 'high'), Store.settings.nightMode and
+   Store.settings.levelVolume (true / false).
    Plain ES5 for the old Chromium on webOS. */
 var Dialog = (function () {
   'use strict';
@@ -19,22 +22,24 @@ var Dialog = (function () {
   function S() { return (typeof Store !== 'undefined' && Store.settings) || {}; }
   function level() { var v = S().dialogBoost; return LEVELS.indexOf(v) > 0 ? v : 'off'; }
   function night() { return S().nightMode === true; }
-  // Either one on: the sound goes through the converter.
-  function wanted() { return level() !== 'off' || night(); }
-  // For the converter's link (Convert.link): &b=low|high, &n=1.  null when off.
-  function fx() { return wanted() ? { b: level() === 'off' ? '' : level(), n: night() } : null; }
-  function set(lvl, nightOn) {
+  function even() { return S().levelVolume === true; }
+  // Any one on: the sound goes through the converter.
+  function wanted() { return level() !== 'off' || night() || even(); }
+  // For the converter's link (Convert.link): &b=low|high, &n=1, &l=1.  null when all are off.
+  function fx() { return wanted() ? { b: level() === 'off' ? '' : level(), n: night(), l: even() } : null; }
+  function set(lvl, nightOn, evenOn) {
     var s = S();
     if (lvl != null) s.dialogBoost = LEVELS.indexOf(lvl) >= 0 ? lvl : 'off';
     if (nightOn != null) s.nightMode = !!nightOn;
+    if (evenOn != null) s.levelVolume = !!evenOn;
     if (typeof Store !== 'undefined' && Store.saveSettings) Store.saveSettings();
   }
   function T(x) { return typeof I18n !== 'undefined' ? I18n.t(x) : x; }
   // For the menus: what's on, in words.
   function label() {
-    var v = level(), parts = [v === 'low' ? T('Low') : v === 'high' ? T('High') : '', night() ? T('Night mode') : ''].filter(Boolean);
+    var v = level(), parts = [v === 'low' ? T('Low') : v === 'high' ? T('High') : '', night() ? T('Night mode') : '', even() ? T('Even volume') : ''].filter(Boolean);
     return parts.length ? parts.join(' + ') : T('Off');
   }
 
-  return { wanted: wanted, level: level, night: night, fx: fx, set: set, label: label };
+  return { wanted: wanted, level: level, night: night, even: even, fx: fx, set: set, label: label };
 })();

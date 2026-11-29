@@ -2943,5 +2943,11 @@ I18n.add('hi', {
   "The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.": "नज़ारे (अंतरिक्ष से पृथ्वी, ध्रुवीय ज्योति, एक नीहारिका, आपकी टीमें और भी), यह कब शुरू हो और कितना चमकीला हो।",
   "The sun coming up over the edge of the Earth, the clock above it.": "पृथ्वी के किनारे पर उगता सूरज, ऊपर घड़ी।",
   "Your teams' scores and next games on a card that glides slowly, each with its sport, when they have one.": "आपकी टीमों के स्कोर और अगले मैच एक धीरे-धीरे सरकते कार्ड पर, हर एक अपने खेल के साथ, जब कोई मैच हो।",
-  "{n} looks": ["{n} नज़ारा", "{n} नज़ारे"]
+  "{n} looks": ["{n} नज़ारा", "{n} नज़ारे"],
+  "A loud advert or explosion is brought down and a quiet scene brought up, over a few seconds, so the volume can stay where it is.  Works with or without the two above, through the audio converter in the same way (stereo Dolby Digital).": "तेज़ विज्ञापन या धमाका धीमा और शांत दृश्य तेज़ किया जाता है, कुछ ही सेकंड में, ताकि वॉल्यूम जहाँ है वहीं रह सके।  ऊपर के दोनों के साथ या उनके बिना काम करता है, यह भी ऑडियो कन्वर्टर से (स्टीरियो Dolby Digital)।",
+  "Even out the volume": "वॉल्यूम बराबर रखें",
+  "Even volume": "बराबर वॉल्यूम",
+  "Even volume: off": "बराबर वॉल्यूम: बंद",
+  "Even volume: on": "बराबर वॉल्यूम: चालू",
+  "loud adverts down, quiet scenes up": "तेज़ विज्ञापन धीमे, शांत दृश्य तेज़"
 });

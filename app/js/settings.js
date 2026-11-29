@@ -250,13 +250,15 @@ var Settings = (function () {
        TiviBro's player already, Dialog.set changed it in place. */
     // The converter takes the setting when the stream starts: what plays starts again with it.
     function dialogMoved() { if (typeof Player !== 'undefined' && Player.current && Player.resync) Player.resync(); }
-    // Dialogue boost and night mode (dialog.js): last, after Audio sync, so the rows above keep their places for the phone app.
+    // Dialogue boost, night mode and even volume (dialog.js): last, after Audio sync, so the rows above keep their places for the phone app.
     if (typeof Dialog !== 'undefined') {
       out.push(head('Dialogue'));
       out.push(choice('Dialogue boost', 'Voices clearer over music and effects: what both speakers share (where voices are) is lifted, the low boom trimmed and the voice band brought forward.  While it\'s on, the sound goes through the audio converter and comes back as stereo Dolby Digital: a channel takes a second or two longer to start, the rewind buffer isn\'t used, and sound isn\'t sent straight to a soundbar (passthrough).',
         ['off', 'low', 'high'], ['Off', 'Low', 'High'], function () { return Dialog.level(); }, function (v) { Dialog.set(v, null); dialogMoved(); }));
       out.push(toggle('Night mode', 'Loud scenes brought down and quiet talk brought up, for watching with the volume low.  Works with or without dialogue boost.',
         function () { return S().nightMode === true; }, function (v) { Dialog.set(null, v); dialogMoved(); }));
+      out.push(toggle('Even out the volume', 'A loud advert or explosion is brought down and a quiet scene brought up, over a few seconds, so the volume can stay where it is.  Works with or without the two above, through the audio converter in the same way (stereo Dolby Digital).',
+        function () { return S().levelVolume === true; }, function (v) { Dialog.set(null, null, v); dialogMoved(); }));
     }
     // DTS and TrueHD decoded on a rooted TV: last of all, so the rows above keep their places for the phone app.
     out = out.concat(tvDecoderRows());

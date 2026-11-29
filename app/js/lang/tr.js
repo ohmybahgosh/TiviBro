@@ -2957,5 +2957,11 @@ I18n.add('tr', {
   "The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.": "Görünümler (uzaydan Dünya, kuzey ışıkları, bir bulutsu, takımların ve daha fazlası), ne zaman başladığı ve ne kadar parlak olduğu.",
   "The sun coming up over the edge of the Earth, the clock above it.": "Dünya'nın kenarından doğan güneş, üstünde saat.",
   "Your teams' scores and next games on a card that glides slowly, each with its sport, when they have one.": "Takımlarının skorları ve sıradaki maçları, yavaşça kayan bir kartta, her biri kendi sporuyla, maçları varsa.",
-  "{n} looks": ["{n} görünüm", "{n} görünüm"]
+  "{n} looks": ["{n} görünüm", "{n} görünüm"],
+  "A loud advert or explosion is brought down and a quiet scene brought up, over a few seconds, so the volume can stay where it is.  Works with or without the two above, through the audio converter in the same way (stereo Dolby Digital).": "Yüksek sesli bir reklam ya da patlama kısılır, sessiz bir sahne açılır, birkaç saniye içinde, böylece ses düzeyi olduğu yerde kalabilir.  Yukarıdaki ikisiyle ya da onlarsız çalışır, yine ses dönüştürücü üzerinden (stereo Dolby Digital).",
+  "Even out the volume": "Ses düzeyini dengele",
+  "Even volume": "Dengeli ses",
+  "Even volume: off": "Dengeli ses: kapalı",
+  "Even volume: on": "Dengeli ses: açık",
+  "loud adverts down, quiet scenes up": "yüksek reklamlar kısık, sessiz sahneler açık"
 });

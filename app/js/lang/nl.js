@@ -2957,5 +2957,11 @@ I18n.add('nl', {
   "The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.": "De beelden (de aarde vanuit de ruimte, noorderlicht, een nevel, je teams en meer), wanneer hij start en hoe fel hij is.",
   "The sun coming up over the edge of the Earth, the clock above it.": "De zon die opkomt boven de rand van de aarde, met de klok erboven.",
   "Your teams' scores and next games on a card that glides slowly, each with its sport, when they have one.": "Standen en volgende wedstrijden van je teams op een kaart die langzaam glijdt, elk met zijn sport, als ze er een hebben.",
-  "{n} looks": ["{n} beeld", "{n} beelden"]
+  "{n} looks": ["{n} beeld", "{n} beelden"],
+  "A loud advert or explosion is brought down and a quiet scene brought up, over a few seconds, so the volume can stay where it is.  Works with or without the two above, through the audio converter in the same way (stereo Dolby Digital).": "Een harde reclame of explosie gaat zachter en een rustige scène harder, binnen een paar seconden, zodat het volume kan blijven waar het is.  Werkt met of zonder de twee hierboven, ook via de audioconverter (stereo Dolby Digital).",
+  "Even out the volume": "Volume gelijk trekken",
+  "Even volume": "Gelijk volume",
+  "Even volume: off": "Gelijk volume: uit",
+  "Even volume: on": "Gelijk volume: aan",
+  "loud adverts down, quiet scenes up": "harde reclames zachter, rustige scènes harder"
 });

@@ -96,6 +96,8 @@ ok('the probe reads the picture size', nb.w === 3600 && nb.h === 2160 && nb.dv =
 ok('1.66:1 and 2.39:1 are cropped, 16:9 is not', C._cropped(nb) && C._cropped({ w: 3840, h: 1604 }) && !C._cropped({ w: 3840, h: 2160 }) && !C._cropped({ w: 1920, h: 1080 }) && !C._cropped({}));
 ok('a cropped one gets dovi_rpu crop, profile 7 keeps p81 (which clears them itself)', C.args({ input: 'x', a: 0, fmt: 'mkv', dvCrop: true }).join(' ').indexOf('dovi_rpu=crop=1') > 0 &&
   C.args({ input: 'x', a: 0, fmt: 'mkv', p81: true, dvCrop: true }).join(' ').indexOf('crop=1') < 0);
+// Even out the volume (dialog.js levelVolume, &l=1): dynaudnorm before the compressor, alone or with the others.
+ok('even volume alone goes through the converter with dynaudnorm', /dynaudnorm=.*acompressor/.test(C.fxChain('', false, true)) && C.fxChain('', false, false) === '' && C.fxChain('high', true, false).indexOf('dynaudnorm') < 0);
 const p81 = C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'mkv', p81: true }).join(' ');
 ok('profile 7 as 8.1: the dovi_rpu filter with p81, the video still copied', /-c:v copy -bsf:v dovi_rpu=p81=1/.test(p81), p81);
 ok('...and not otherwise', !/dovi_rpu/.test(C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'mkv' }).join(' ')));

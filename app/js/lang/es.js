@@ -3067,5 +3067,11 @@ I18n.add('es', {
   "The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.": "Las vistas (la Tierra desde el espacio, auroras, una nebulosa, tus equipos y más), cuándo empieza y qué tan brillante es.",
   "The sun coming up over the edge of the Earth, the clock above it.": "El sol saliendo sobre el borde de la Tierra, con el reloj encima.",
   "Your teams' scores and next games on a card that glides slowly, each with its sport, when they have one.": "Marcadores y próximos partidos de tus equipos en una tarjeta que se desliza despacio, cada uno con su deporte, cuando tienen uno.",
-  "{n} looks": ["{n} vista", "{n} vistas"]
+  "{n} looks": ["{n} vista", "{n} vistas"],
+  "A loud advert or explosion is brought down and a quiet scene brought up, over a few seconds, so the volume can stay where it is.  Works with or without the two above, through the audio converter in the same way (stereo Dolby Digital).": "Un anuncio o una explosión fuertes se bajan y una escena tranquila se sube, en unos segundos, para que el volumen pueda quedarse donde está.  Funciona con o sin las dos opciones de arriba, también a través del conversor de audio (Dolby Digital estéreo).",
+  "Even out the volume": "Igualar el volumen",
+  "Even volume": "Volumen igualado",
+  "Even volume: off": "Igualar volumen: no",
+  "Even volume: on": "Igualar volumen: sí",
+  "loud adverts down, quiet scenes up": "anuncios fuertes más bajos, escenas tranquilas más altas"
 });

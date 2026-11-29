@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Blu-ray picture subtitles show.**  Remuxes often carry only the disc's own subtitles (PGS), which are pictures rather than text, and TiviBro couldn't show them.  They now appear in the subtitle menu with the others and are drawn where the disc put them, in its own colours.
+
+- **Even out the volume.**  Settings > Audio and subtitles > Dialogue (and **OK > Dialogue boost** while something plays) has a new switch: a loud advert or explosion is brought down and a quiet scene brought up, so the volume can stay where it is.  With or without dialogue boost and night mode.
+
 - **A new screensaver, with its own Settings page.**  Settings > Appearance > Screensaver now opens a page of looks: the Earth at night turning slowly with its city lights, sunrise over the edge of the Earth, northern lights over a mountain lake, a drifting nebula, a glass card over slow colour, and a new big clock with the seconds.  **From the space station** plays NASA's footage of the Earth from the International Space Station, downloaded once (about 27 MB) when you turn it on.  The page also sets the brightness, how often the look changes, and previews one look on its own.
 
 - **My teams in the screensaver shows each game's sport and glides smoothly.**  Every game has a badge with its sport and league (NBA, NHL, NFL, college and the rest), the card floats over the teams' own colours, and it moves smoothly instead of a step a second.

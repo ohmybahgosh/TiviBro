@@ -36,6 +36,10 @@ const other = [];
 const feed2 = Reader([3], 1000000, (t, s, e, text) => other.push(text), () => {});
 feed2(file);
 ok('a track not asked for: nothing', other.length === 0, other);
+// A picture subtitle track (PGS): its block as base64, bytes and all.
+const pic = Buffer.from([0x16, 0, 2, 0xFF, 0x00, 0x80, 0, 0]), pics = [];
+Reader([9], 1000000, (t, s, e, text) => pics.push(text), () => {}, [9])(cluster(2000, [el(0xA3, block(9, 0, pic))]));
+ok('a picture track comes back as base64', pics.length === 1 && Buffer.from(pics[0], 'base64').equals(pic), pics);
 // Read from the bytes passing through the proxy: an answer that began before the app asked (the player's
 // first read), one starting mid-Cluster (a seek), and a file nobody asked for.
 const S = require('../../service/subscan.js');

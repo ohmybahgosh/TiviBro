@@ -21,10 +21,10 @@ assert.strictEqual(t.D.fx(), null, 'off: nothing asked of the converter');
 assert.strictEqual(t.D.label(), 'Off');
 t = load({ dialogBoost: 'high' });
 assert.ok(t.D.wanted() && t.D.label() === 'High');
-assert.deepStrictEqual(JSON.parse(JSON.stringify(t.D.fx())), { b: 'high', n: false });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(t.D.fx())), { b: 'high', n: false, l: false });
 t = load({ dialogBoost: 'bogus', nightMode: true });
 assert.ok(t.D.level() === 'off' && t.D.wanted(), 'an unknown level reads as off; night mode alone is enough');
-assert.deepStrictEqual(JSON.parse(JSON.stringify(t.D.fx())), { b: '', n: true });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(t.D.fx())), { b: '', n: true, l: false });
 assert.strictEqual(t.D.label(), 'Night mode');
 t.D.set('low', null);
 assert.ok(t.D.label() === 'Low + Night mode' && JSON.parse(t.saved.pop()).dialogBoost === 'low', 'set: kept and saved');
@@ -32,6 +32,10 @@ t.D.set(null, false);
 assert.ok(t.D.label() === 'Low' && JSON.parse(t.saved.pop()).nightMode === false);
 t.D.set('nonsense', null);
 assert.ok(t.D.level() === 'off' && t.D.fx() === null, 'a level that isn\'t one: off');
+// Even out the volume (levelVolume): on its own it is enough, and the link says &l=1.
+t.D.set(null, null, true);
+assert.ok(t.D.wanted() && t.D.label() === 'Even volume' && t.D.fx().l === true && JSON.parse(t.saved.pop()).levelVolume === true, 'even volume alone');
+t.D.set(null, null, false);
 
 // The link: &b= and &n=1 only when they're on.
 const cctx = { console, window: {}, Store: { settings: {} }, Log: { info() {}, warn() {} }, Promise, setTimeout, clearTimeout };
@@ -42,6 +46,7 @@ assert.ok(!/[&?](b|n)=/.test(cctx.Convert.link(conv)), 'no boost: the link as be
 const lk = cctx.Convert.link(Object.assign({ fx: { b: 'low', n: true } }, conv));
 assert.ok(/&b=low/.test(lk) && /&n=1/.test(lk), lk);
 assert.ok(!/&b=/.test(cctx.Convert.link(Object.assign({ fx: { b: '', n: true } }, conv))), 'night mode alone: no &b=');
+assert.ok(/&l=1/.test(cctx.Convert.link(Object.assign({ fx: { b: '', n: false, l: true } }, conv))) && !/&l=/.test(lk), 'even volume: &l=1, only when on');
 
 // The converter: the chain, and the sound out as stereo Dolby Digital through it.
 const C = require('../../service/convert.js');

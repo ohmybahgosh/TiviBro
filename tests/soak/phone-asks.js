@@ -350,14 +350,22 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   pg = await sa({ op: 'choice', sec: 'look', i: nums.i, v: 1 });
   ok('a choice from the phone changes the TV', await ev(() => Store.settings.numFont) === 'even' && await ev(() => document.body.classList.contains('nums-even')));
   await sa({ op: 'choice', sec: 'look', i: nums.i, v: 0 });
+  // The screensaver's own page: its rows on the phone, and a look switched from there.
+  const svRow = (await sa({ op: 'page', sec: 'look' })).rows.find((r) => r.label === 'Screensaver' && r.kind === 'page');
+  const svPg = svRow ? await sa({ op: 'page', sec: 'look', path: [svRow.i] }) : { rows: [] };
+  const neb = svPg.rows.find((r) => r.label === 'Nebula'), br = svPg.rows.find((r) => r.label === 'Brightness');
+  ok('the phone opens the Screensaver page (looks, brightness)', neb && neb.kind === 'toggle' && br && br.kind === 'choice', JSON.stringify(svPg.rows.map((r) => r.label)).slice(0, 300));
+  if (neb) { await sa({ op: 'toggle', sec: 'look', path: [svRow.i], i: neb.i, on: false }); ok('...and turns a look off on the TV', await ev(() => (Store.settings.saverLooks || {}).nebula) === false); await sa({ op: 'toggle', sec: 'look', path: [svRow.i], i: neb.i, on: true }); }
   // The screensaver turning the screen off instead (discussion #184): on the phone too, off at first.
-  const so = pg.page.rows.find((r) => r.label === 'Turn the screen off instead');
-  ok('the phone has Turn the screen off instead, off at first', so && so.kind === 'toggle' && so.on === false, JSON.stringify(pg.page.rows.map((r) => r.label)).slice(-300));
-  if (so) { await sa({ op: 'toggle', sec: 'look', i: so.i, on: true }); ok('...and turns it on on the TV', await ev(() => Store.settings.saverScreenOff) === true); await sa({ op: 'toggle', sec: 'look', i: so.i, on: false }); }
+  // The screensaver's switches live on its own page now.
+  const svp = svRow ? [svRow.i] : [];
+  const so = svPg.rows.find((r) => r.label === 'Turn the screen off instead');
+  ok('the phone has Turn the screen off instead, off at first', so && so.kind === 'toggle' && so.on === false, JSON.stringify(svPg.rows.map((r) => r.label)).slice(-300));
+  if (so) { await sa({ op: 'toggle', sec: 'look', path: svp, i: so.i, on: true }); ok('...and turns it on on the TV', await ev(() => Store.settings.saverScreenOff) === true); await sa({ op: 'toggle', sec: 'look', path: svp, i: so.i, on: false }); }
   // Just dim the screen (discussion #184): a choice the phone can change too.
-  const ws = pg.page.rows.find((r) => r.label === 'What it shows');
-  ok('the phone has What it shows (the looks or just dim the screen)', ws && ws.kind === 'choice', JSON.stringify(pg.page.rows.map((r) => r.label)).slice(-300));
-  if (ws) { await sa({ op: 'choice', sec: 'look', i: ws.i, v: 1 }); ok('...and Just dim the screen reaches the TV', await ev(() => Store.settings.saverShow) === 'dim'); await sa({ op: 'choice', sec: 'look', i: ws.i, v: 0 }); }
+  const ws = svPg.rows.find((r) => r.label === 'What it shows');
+  ok('the phone has What it shows (the looks or just dim the screen)', ws && ws.kind === 'choice', JSON.stringify(svPg.rows.map((r) => r.label)).slice(-300));
+  if (ws) { await sa({ op: 'choice', sec: 'look', path: svp, i: ws.i, v: 1 }); ok('...and Just dim the screen reaches the TV', await ev(() => Store.settings.saverShow) === 'dim'); await sa({ op: 'choice', sec: 'look', path: svp, i: ws.i, v: 0 }); }
   // Every TV setting reaches the phone and the web editor too: the newest ones as well (skip times, alpha 208).
   pg = await sa({ op: 'page', sec: 'playback' });
   const sk = pg.rows.find((r) => r.label === 'Skip times from online databases');
@@ -371,6 +379,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('the phone has Dialogue boost (off, low, high) and Night mode', db && nm && db.kind === 'choice' && db.options.length === 3 && nm.kind === 'toggle', JSON.stringify(auPg.rows.map((r) => r.label)).slice(-300));
   if (db) { await sa({ op: 'choice', sec: 'audio', i: db.i, v: 2 }); ok('...and sets dialogue boost to High on the TV', await ev(() => Store.settings.dialogBoost) === 'high'); await sa({ op: 'choice', sec: 'audio', i: db.i, v: 0 }); }
   if (nm) { await sa({ op: 'toggle', sec: 'audio', i: nm.i, on: true }); ok('...and turns night mode on on the TV', await ev(() => Store.settings.nightMode) === true); await sa({ op: 'toggle', sec: 'audio', i: nm.i, on: false }); }
+  const ev2 = auPg.rows.find((r) => r.label === 'Even out the volume');
+  ok('the phone has Even out the volume', ev2 && ev2.kind === 'toggle');
+  if (ev2) { await sa({ op: 'toggle', sec: 'audio', i: ev2.i, on: true }); ok('...and turns it on on the TV', await ev(() => Store.settings.levelVolume) === true); await sa({ op: 'toggle', sec: 'audio', i: ev2.i, on: false }); }
   // Formula 1 followed (discussion #200): Settings > Sports has which sessions count, on the phone too.
   await ev(() => { Teams.follow(Teams.F1, true); });
   const spPg = await sa({ op: 'page', sec: 'sports' }), f1s = spPg.rows.find((r) => r.label === 'Formula 1 sessions');

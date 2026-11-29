@@ -113,11 +113,15 @@ var BOOST = {
   low: 'pan=stereo|c0=0.8*c0+0.2*c1|c1=0.2*c0+0.8*c1,highpass=f=100,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=2800:t=q:w=0.9:g=5',
   high: 'pan=stereo|c0=0.65*c0+0.35*c1|c1=0.35*c0+0.65*c1,highpass=f=120,equalizer=f=250:t=q:w=1:g=-4,equalizer=f=2800:t=q:w=0.9:g=9'
 };
-function fxChain(boost, night) {
+function fxChain(boost, night, even) {
   var b = BOOST[boost] ? boost : '';
-  if (!b && !night) return '';
+  if (!b && !night && !even) return '';
   var f = ['aresample=48000', 'aformat=channel_layouts=stereo'];
   if (b) f.push(BOOST[b]);
+  /* Even out the volume (ffmpeg-7.1-tb8's dynaudnorm): the gain follows the loudness over about 5 seconds (frames
+     of 250 ms, a window of 21), at most 10x for quiet parts, peaks kept under 0.9.  Before the compressor, which
+     then only smooths what's left. */
+  if (even) f.push('dynaudnorm=f=250:g=21:m=10:p=0.9');
   f.push(night ? 'acompressor=threshold=0.05:ratio=6:attack=5:release=300:makeup=3' : 'acompressor=threshold=0.1:ratio=3:attack=5:release=200:makeup=2');
   f.push('alimiter=limit=0.9');
   return f.join(',');
@@ -449,8 +453,8 @@ function stream(req, res, ALLOW, log, port, redact) {
   var rg = /bytes=(\d+)-(\d*)/.exec(req.headers.range || ''), from = rg ? +rg[1] : 0, upTo = rg && rg[2] !== '' ? +rg[2] : null;
   var dir = pipe ? '' : spoolDir();
   var h = Object.assign({ 'Content-Type': fmt === 'ts' ? 'video/mp2t' : 'video/x-matroska', 'Cache-Control': 'no-store', 'Accept-Ranges': dir ? 'bytes' : 'none' }, ALLOW);
-  // &b=low|high, &n=1: dialogue boost and night mode (fxChain).
-  var fx = fxChain(q.b, q.n === '1');
+  // &b=low|high, &n=1, &l=1: dialogue boost, night mode and even volume (fxChain).
+  var fx = fxChain(q.b, q.n === '1', q.l === '1');
   var key = [fmt, q.u, q.ua || '', t, a, q.c || '', q.dv || '', fx].join('|');
   var S = session && session.key === key && !session.stopped ? session : null;
   log({ lv: 'info', event: 'convert request', range: req.headers.range || undefined, joins: S ? Math.round(S.written / 1048576) + ' MB converted' : undefined, method: req.method === 'HEAD' ? 'HEAD' : undefined });
@@ -491,7 +495,7 @@ function stream(req, res, ALLOW, log, port, redact) {
   // A cropped Dolby Vision film going to the TV's player (MKV): its bars cleared, whatever brought it here.
   var dvCrop = !p81 && fmt === 'mkv' && !!(info && info.dvCrop);
   var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, dvCrop: dvCrop, fx: fx, pace: !!(info && info.duration > 0), genpts: needsPts(info) });
-  if (fx) log({ lv: 'info', event: 'convert dialogue boost', boost: q.b || '', night: q.n === '1' });
+  if (fx) log({ lv: 'info', event: 'convert dialogue boost', boost: q.b || '', night: q.n === '1', even: q.l === '1' });
   if (p81) log({ lv: 'info', event: 'convert dolby vision 7 to 8.1' });
   if (dvCrop) log({ lv: 'info', event: 'convert dolby vision bars cleared', size: info.w + 'x' + info.h });
   var p;
