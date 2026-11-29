@@ -2902,5 +2902,20 @@ I18n.add('tr', {
   "Background work in the corner": "Köşede arka plan işleri",
   "Colours": "Renkler",
   "Notifications": "Bildirimler",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "TiviBro Medyam'ı tararken, film ve dizi ayrıntılarını alırken veya bir portalın filmlerini yüklerken sağ alt köşedeki küçük not.  Kapalı onu gizler; Medyam ilerlemesini yine sekmelerinin altında gösterir."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "TiviBro Medyam'ı tararken, film ve dizi ayrıntılarını alırken veya bir portalın filmlerini yüklerken sağ alt köşedeki küçük not.  Kapalı onu gizler; Medyam ilerlemesini yine sekmelerinin altında gösterir.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Koyu renkler yavaşça birbirine karışır, küçük bir saat de görünür.  Bellek korumalı oynatma açıkken gösterilmez.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Şimdilik bu TV'de gösterilmiyor: Bellek korumalı oynatma açık (Ayarlar > Oynatma) ve büyük ışımalar çok bellek kullanır.  Yerine diğer görünümler gösterilir.",
+  "Backup restored.  TiviBro is restarting…": "Yedek geri yüklendi.  TiviBro yeniden başlıyor…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Giriş bilgilerini içeren yedeği kilitler.  Geri yüklemek için gerekir.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Seçtiğin bir parolayla kilitlenir, sürücüdeki TiviBro Backups klasörüne yazılır.  Bu TV'ye ya da başka bir TV'ye, veya bilgisayardan web düzenleyiciyle geri yüklenebilir.",
+  "On a USB drive": "USB sürücüde",
+  "Opening the backup…": "Yedek açılıyor…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Yedeği korumak için en az 8 karakterli bir parola seç.",
+  "Put back the backup from {x}?": "{x} tarihli yedek geri yüklensin mi?",
+  "Save a backup to the USB drive": "USB sürücüye yedek kaydet",
+  "Saved on the USB drive: {x}": "USB sürücüye kaydedildi: {x}",
+  "Saving the backup to the USB drive…": "Yedek USB sürücüye kaydediliyor…",
+  "The same passphrase again": "Aynı parola bir kez daha",
+  "The two passphrases are not the same.  Nothing was saved.": "İki parola aynı değil.  Hiçbir şey kaydedilmedi.",
+  "Passphrase for this backup": "Bu yedek için parola"
 });

@@ -654,6 +654,11 @@ function create(opts) {
       if (!opts.usbAudio) return reply(501, { error: 'not on this TV' });
       return opts.usbAudio.status(function (st) { reply(200, st); });
     }
+    // Backups on a USB drive (usbbackup.js): the drives and the backups on them.  POST below saves or reads one.
+    if (u === '/companion/usbbackup' && req.method === 'GET') {
+      if (!opts.usbBackup) return reply(501, { error: 'not on this TV' });
+      return opts.usbBackup.list(function (r) { reply(200, r); });
+    }
     // The TV's power state for TiviBro's screensaver, while it has turned the screen off ("Active" again: a button woke it).
     if (u === '/companion/screen' && req.method === 'GET') return reply(200, { power: opts.power ? opts.power() || '' : '' });
     // Changes made on the phone while TiviBro was away: handed over once, for TiviBro to make now (setsnap.js).
@@ -720,6 +725,12 @@ function create(opts) {
         return opts.soundpack.turn(!!j.on, function (e, st) { reply(e ? 409 : 200, e ? { error: e.message } : st); });
       }
       // { on } turns it on or off for TiviBro, { use: true } sends the sound to the USB device, { test: '' | 'left' | 'right' } a tone.
+      /* { save: backup, pass }: locked and written to the drive; { read: name, drive, pass }: opened and handed back. */
+      if (u === '/companion/usbbackup' && req.method === 'POST') {
+        if (!opts.usbBackup) return reply(501, { error: 'not on this TV' });
+        if (j.save) return opts.usbBackup.save(j.save, j.pass, function (e, r) { reply(e ? 409 : 200, e ? { error: e.message } : r); });
+        return opts.usbBackup.read(j.drive, j.read, j.pass, function (e, b) { reply(e ? 409 : 200, e ? { error: e.message } : { data: b }); });
+      }
       if (u === '/companion/usbaudio' && req.method === 'POST') {
         if (!opts.usbAudio) return reply(501, { error: 'not on this TV' });
         var uaDone = function (e, st) { reply(e ? 409 : 200, e ? { error: e.message, status: st } : st); };

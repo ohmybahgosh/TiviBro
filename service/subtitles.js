@@ -213,10 +213,46 @@ function repaired(s, page) {
   for (var j = 0; j < t.length; j++) if (t.charCodeAt(j) >= 0x80 && byte1252(t.charAt(j)) < 0) gained++;
   return gained >= 3 ? t : s;
 }
+/* Letters OpenSubtitles lost: an older Spanish upload converted to UTF-8 as if it were already UTF-8 comes with a
+   "\ufffd" (the diamond with a question mark) for every accented letter, ñ and ¿ ¡.  The letters themselves are gone,
+   so only what is certain comes back: ¿ and ¡ before a question or an exclamation, and common words that have only one
+   way to be written ("est\ufffd" is "está", "a\ufffdo" is "año").  The rest keep the mark. */
+var ES_WORDS = ('está están estás qué cómo dónde cuándo quién quiénes cuál cuáles sí tú él más también aquí allí ahí así después todavía ' +
+  'además sólo sé dé mamá papá año años niño niña niños niñas señor señora señorita mañana pequeño pequeña sueño dueño compañía compañero ' +
+  'baño daño corazón razón canción nación situación información atención relación decisión televisión misión acción policía día días ' +
+  'tenía tenían había habían sabía quería podría podrías sería serías haría tendría tendrías debería deberías aún ningún algún según ' +
+  'número música rápido último última único única fácil difícil teléfono película médico público árbol ángel éxito época línea ' +
+  'estúpido estúpida perdón jamás atrás demás francés inglés interés café bebé ojalá acá allá mí habló llegó pasó salió murió mató volvió ' +
+  'dejó tomó pensó encontró quedó empezó llamó entendí dije hice vi fuí oíste sabés podés tenés querés sabías parecía venía decía hacía ' +
+  'próximo próxima rápida mía mío tío tía tíos frío río país países dígame dime perdóname ayúdame mírame cállate créeme espérame ' +
+  'cuéntame déjame escúchame tráelo dámelo también nadie').split(' ');
+var ES_MAP = null;
+function esRepair(s) {
+  if (!ES_MAP) {
+    ES_MAP = {}; var dup = {};
+    ES_WORDS.forEach(function (w) { var k = w.replace(/[^a-z]/g, '\ufffd'); if (k === w) return; if (ES_MAP[k] && ES_MAP[k] !== w) dup[k] = 1; ES_MAP[k] = w; });
+    Object.keys(dup).forEach(function (k) { delete ES_MAP[k]; });
+  }
+  // ¿ and ¡: a mark starting a phrase that ends in ? or ! (before the next line break).
+  s = s.replace(/(^|[\s"'(\-\u2014])\ufffd(?=[^\s\ufffd][^\n?!]*([?!]))/g, function (m, pre, end) { return pre + (end === '?' ? '\u00bf' : '\u00a1'); });
+  return s.replace(/[A-Za-z\ufffd]*\ufffd[A-Za-z\ufffd]*/g, function (w) {
+    var hit = ES_MAP[w.toLowerCase()];
+    if (!hit) return w;
+    return w.charAt(0) !== w.charAt(0).toLowerCase() ? hit.charAt(0).toUpperCase() + hit.slice(1) : hit;
+  });
+}
+/* The file's text: UTF-8, else its language's Windows page (the notes above CP), with letters OpenSubtitles lost or
+   mis-converted put back where that can be told. */
 function decode(buf, lang) {
   var s = buf.toString('utf8');
   if (s.charCodeAt(0) === 0xfeff) s = s.slice(1);
   var l = String(lang || '').toLowerCase().slice(0, 2), page = LANG_CP[l];
+  /* Real UTF-8 holding the diamond itself (the bytes EF BF BD, written by OpenSubtitles): kept as UTF-8.  Read as
+     Western it turned every accent that did survive into two letters ("Ã©"), on top of the lost ones. */
+  // (Bytes that aren't UTF-8 each become a 3-byte diamond when read, so the same length back means none were.)
+  if (s.indexOf('\ufffd') >= 0 && Buffer.from(s, 'utf8').length === buf.length - (buf[0] === 0xef && buf[1] === 0xbb ? 3 : 0)) {
+    return l === 'es' ? esRepair(s) : s;
+  }
   // Serbian in Latin letters is a Central European file (1250), like Croatian and Bosnian.
   if (s.indexOf('\ufffd') < 0) return repaired(s, page || (l === 'sr' ? '1250' : ''));   // UTF-8
   if (!page && (!l || l === 'sr')) {
@@ -237,4 +273,4 @@ function login(q, cb) {
     cb({ token: j.token, allowed: j.user && j.user.allowed_downloads || 0, level: j.user && str(j.user.level, 40) || '' });
   });
 }
-module.exports = { search: search, get: get, login: login, _test: { searchUrl: searchUrl, decode: decode, CP1250: CP['1250'], singleByte: singleByte, UA: UA, score: score, rank: rank } };
+module.exports = { search: search, get: get, login: login, _test: { searchUrl: searchUrl, decode: decode, CP1250: CP['1250'], singleByte: singleByte, UA: UA, score: score, rank: rank, esRepair: esRepair } };

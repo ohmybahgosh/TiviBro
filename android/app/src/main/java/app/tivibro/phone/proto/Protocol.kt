@@ -368,6 +368,8 @@ data class NowState(
     val vodTitle: String = "", val vodPos: Int = 0, val vodDur: Int = 0,
     /** The movie or episode's picture: a poster on the web, or a Plex title's on its server (server id and path). */
     val vodImg: String = "", val vodPlexServer: String = "", val vodPlexPath: String = "",
+    /** A movie or show on a live channel: its poster on the web (TMDB), as the TV's guide shows it. */
+    val nowImg: String = "",
     /** A Plex title's key and type (movie, episode), for opening its page in the Plex tab. */
     val vodPlexKey: String = "", val vodPlexType: String = "",
     val inputs: List<TvInput> = emptyList(),
@@ -402,6 +404,7 @@ data class NowState(
                 logo = p?.optString("logo").orEmpty(), group = p?.optString("group").orEmpty(),
                 now = Prog.from(s?.optJSONObject("now")), next = Prog.from(s?.optJSONObject("next")), paused = s?.optBoolean("paused") == true,
                 vodTitle = v?.optString("title").orEmpty(), vodPos = v?.optInt("pos") ?: 0, vodDur = v?.optInt("dur") ?: 0,
+                nowImg = s?.optJSONObject("now")?.optString("img").orEmpty(),
                 vodImg = v?.optString("img").orEmpty(), vodPlexServer = v?.optJSONObject("plex")?.optString("s").orEmpty(),
                 vodPlexPath = v?.optJSONObject("plex")?.optString("p").orEmpty(),
                 vodPlexKey = v?.optJSONObject("plex")?.optString("k").orEmpty(), vodPlexType = v?.optJSONObject("plex")?.optString("t").orEmpty(),

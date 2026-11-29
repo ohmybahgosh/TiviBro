@@ -118,9 +118,11 @@ function hbExec(command, cb) {
 // DTS and TrueHD on a rooted TV (soundpack.js): DTS Restore Plus's package.
 var soundpack = require('./soundpack').create({ log: function (o) { proxy.log(o); }, exec: hbExec });
 /* USB headphones and speakers on a rooted TV (usbaudio.js): LG's hidden USB output, shared with the USB Audio app. */
+/* Backups on a USB drive (usbbackup.js): the drives recordings use, locked as the web editor's files are. */
+var usbBackup = require('./usbbackup').create({ drives: function () { return require('./record').drives(); }, seal: require('./editor').seal, open: require('./editor').open });
 var usbAudio = require('./usbaudio').create({ log: function (o) { proxy.log(o); }, exec: hbExec });
 var companion = require('./companion').create({
-  soundpack: soundpack, usbAudio: usbAudio,
+  soundpack: soundpack, usbAudio: usbAudio, usbBackup: usbBackup,
   dir: __dirname, alt: function () { return require('./kv').sub('companion'); }, log: function (o) { proxy.log(o); }, version: require('./package.json').version,
   launch: function (params, cb) {
     lcall('luna://com.webos.applicationManager/launch', { id: APP, params: params }, function (r) {

@@ -3012,5 +3012,20 @@ I18n.add('es', {
   "Background work in the corner": "Trabajo en segundo plano en la esquina",
   "Colours": "Colores",
   "Notifications": "Notificaciones",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "La pequeña nota abajo a la derecha mientras TiviBro escanea Mis medios, obtiene detalles de películas y series o carga las películas de un portal.  Desactivado la oculta; Mis medios sigue mostrando su progreso bajo sus pestañas."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "La pequeña nota abajo a la derecha mientras TiviBro escanea Mis medios, obtiene detalles de películas y series o carga las películas de un portal.  Desactivado la oculta; Mis medios sigue mostrando su progreso bajo sus pestañas.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Colores oscuros que se funden lentamente entre sí, con un reloj pequeño.  Se omite mientras Reproducción con poca memoria está activada.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Omitido en este televisor por ahora: Reproducción con poca memoria está activada (Ajustes > Reproducción), y sus grandes brillos usan mucha memoria.  Se muestran los otros estilos.",
+  "Backup restored.  TiviBro is restarting…": "Copia restaurada.  TiviBro se está reiniciando…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Bloquea la copia, que guarda tus datos de acceso.  La necesitas para restaurarla.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Bloqueada con una frase de contraseña que eliges, en la carpeta TiviBro Backups de la unidad.  Se puede restaurar en este televisor o en otro, o desde un ordenador con el editor web.",
+  "On a USB drive": "En una unidad USB",
+  "Opening the backup…": "Abriendo la copia…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Elige una frase de contraseña de al menos 8 caracteres para proteger la copia.",
+  "Put back the backup from {x}?": "¿Restaurar la copia del {x}?",
+  "Save a backup to the USB drive": "Guardar una copia en la unidad USB",
+  "Saved on the USB drive: {x}": "Guardada en la unidad USB: {x}",
+  "Saving the backup to the USB drive…": "Guardando la copia en la unidad USB…",
+  "The same passphrase again": "La misma frase de contraseña otra vez",
+  "The two passphrases are not the same.  Nothing was saved.": "Las dos frases de contraseña no coinciden.  No se guardó nada.",
+  "Passphrase for this backup": "Frase de contraseña de esta copia"
 });

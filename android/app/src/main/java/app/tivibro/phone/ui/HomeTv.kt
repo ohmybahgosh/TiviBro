@@ -77,7 +77,7 @@ fun NowOnTv(u: TvUi, onPlex: (String) -> Unit = {}) {
     val sec = plexOpenSec(c)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFF0F1A33)).then(if (sec != null) Modifier.clickable { onPlex(sec) } else Modifier).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (c.vodTitle.isNotBlank() && hasPoster(c)) NowPoster(c, Modifier.size(72.dp, 108.dp).clip(RoundedCornerShape(8.dp)))
+            if (hasPoster(c)) NowPoster(c, Modifier.size(72.dp, 108.dp).clip(RoundedCornerShape(8.dp)))
             else Box(Modifier.size(48.dp, 36.dp).clip(RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
                 if (c.logo.isNotBlank() && c.vodTitle.isBlank()) AsyncImage(c.logo, null, Modifier.padding(3.dp))
                 else Text(if (c.vodTitle.isNotBlank()) "▶" else c.number, color = Ink, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelMedium)
@@ -185,15 +185,16 @@ fun TvSwitchSheet(tvs: List<TvUi>, at: Int, onPick: (Int) -> Unit, onWake: (Stri
     }
 }
 
-/** Whether the movie or episode on the TV has a picture the phone can draw: a poster on the web, or a Plex
- *  title's once its server's picture details are known. */
-fun hasPoster(c: NowState) = c.vodImg.isNotBlank() || (c.vodPlexPath.isNotBlank() && PlexPicsCache.pics.containsKey(c.vodPlexServer))
+/** Whether the movie or episode on the TV has a picture the phone can draw: a poster on the web, a Plex title's once
+ *  its server's picture details are known, or a movie or show on a live channel's poster (as the TV's guide has it). */
+fun hasPoster(c: NowState) = c.vodImg.isNotBlank() || (c.vodPlexPath.isNotBlank() && PlexPicsCache.pics.containsKey(c.vodPlexServer)) ||
+    (c.vodTitle.isBlank() && c.nowImg.isNotBlank())
 
 /** The poster of the movie or episode on the TV (Now on the TV here, and the TV screen's now bar). */
 @Composable
 fun NowPoster(c: NowState, modifier: Modifier) {
     if (c.vodPlexPath.isNotBlank() && PlexPicsCache.pics.containsKey(c.vodPlexServer)) PlexPic(PlexPicsCache.pics, c.vodPlexServer, c.vodPlexPath, 120, 180, modifier)
-    else AsyncImage(c.vodImg, null, contentScale = ContentScale.Crop, modifier = modifier)
+    else AsyncImage(c.vodImg.ifBlank { c.nowImg }, null, contentScale = ContentScale.Crop, modifier = modifier)
 }
 
 /** What the Plex tab needs to open the title on the TV (server, key, type, title), or null when it isn't a Plex one. */

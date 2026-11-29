@@ -668,6 +668,12 @@ var Phone = (function () {
       var nn = Epg.peek(c), now = nn && nn.now, next = nn && nn.next;
       out.playing = { k: c.k, name: Library.name(c), num: c.num || '', logo: Views.logoOf(c) || '', group: Library.groupName(c.g) };
       if (now) out.now = { t: now.t, s: now.s, e: now.e };
+      // A movie or show on a live channel: its poster (TMDB), as the guide's details show it, for Now on the TV.
+      if (now) try {
+        var mv = typeof Movies !== 'undefined' && Movies.of ? Movies.of(c, now) : null, sh = !mv && typeof Series !== 'undefined' && Series.of ? Series.of(c, now) : null;
+        var pic = String((mv && mv.poster) || (sh && sh.poster) || '');
+        if (/^https:\/\//i.test(pic)) out.now.img = pic.slice(0, 600);
+      } catch (e) {}
       else { var ex = Search.extra(c); if (ex) out.now = { t: ex }; }
       if (next) out.next = { t: next.t, s: next.s };
       out.paused = !!Player.paused;

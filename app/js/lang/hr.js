@@ -2888,5 +2888,20 @@ I18n.add('hr', {
   "Background work in the corner": "Pozadinski rad u kutu",
   "Colours": "Boje",
   "Notifications": "Obavijesti",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Mala napomena u donjem desnom kutu dok TiviBro pretražuje Moje medije, dohvaća pojedinosti o filmovima i serijama ili učitava filmove portala.  Isključeno je skriva; Moji mediji i dalje prikazuju napredak ispod svojih kartica."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Mala napomena u donjem desnom kutu dok TiviBro pretražuje Moje medije, dohvaća pojedinosti o filmovima i serijama ili učitava filmove portala.  Isključeno je skriva; Moji mediji i dalje prikazuju napredak ispod svojih kartica.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Tamne boje koje se polako prelijevaju jedna u drugu, uz mali sat.  Izostavljeno dok je uključena reprodukcija sigurna za memoriju.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Zasad izostavljeno na ovom TV-u: uključena je reprodukcija sigurna za memoriju (Postavke > Reprodukcija), a veliki sjajevi troše puno memorije.  Umjesto toga prikazuju se ostali izgledi.",
+  "Backup restored.  TiviBro is restarting…": "Sigurnosna kopija vraćena.  TiviBro se ponovno pokreće…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Zaključava kopiju u kojoj su tvoji podaci za prijavu.  Treba ti za vraćanje.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Zaključana lozinkom koju odabereš, u mapi TiviBro Backups na disku.  Može se vratiti na ovaj ili drugi TV, ili s računala kroz web uređivač.",
+  "On a USB drive": "Na USB disku",
+  "Opening the backup…": "Otvaranje kopije…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Odaberi lozinku od najmanje 8 znakova da zaštitiš kopiju.",
+  "Put back the backup from {x}?": "Vratiti kopiju od {x}?",
+  "Save a backup to the USB drive": "Spremi kopiju na USB disk",
+  "Saved on the USB drive: {x}": "Spremljeno na USB disk: {x}",
+  "Saving the backup to the USB drive…": "Spremanje kopije na USB disk…",
+  "The same passphrase again": "Ista lozinka još jednom",
+  "The two passphrases are not the same.  Nothing was saved.": "Lozinke nisu iste.  Ništa nije spremljeno.",
+  "Passphrase for this backup": "Lozinka za ovu sigurnosnu kopiju"
 });

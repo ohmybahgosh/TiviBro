@@ -1953,7 +1953,11 @@ var Settings = (function () {
       : T('Needs a rooted TV (the Homebrew Channel): other TVs don\'t let an app turn their screen off, so the screen dims instead.'), function () { return !!s.saverScreenOff; }, function (v) { s.saverScreenOff = v; save(); }));
     out.push(choice('Over a paused video', 'A paused picture is the hardest on an OLED screen.', [0, 2, 5, 10], ['Never', 'After 2 minutes', 'After 5 minutes', 'After 10 minutes'], function () { return s.saverPaused === 0 || s.saverPaused === '0' ? 0 : +s.saverPaused || 5; }, function (v) { s.saverPaused = v; save(); }));
     out.push(toggle('Clock', 'A big, dim clock and the date, slowly wandering, with your next game.', getLook('clock'), setLook('clock')));
-    out.push(toggle('Aurora', 'Dark colours slowly drifting into each other, with a small clock.  Not on TVs with 1 GB of memory.', getLook('aurora'), setLook('aurora')));
+    // Left out while Memory-safe playback is on (saver.js ready()), which a close can turn on by itself: said here,
+    // or it looked like Aurora did nothing (discussion #36).
+    var thin = typeof Player !== 'undefined' && Player.memSafe;
+    out.push(thin ? toggle('Aurora', 'Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.', getLook('aurora'), setLook('aurora'))
+      : toggle('Aurora', 'Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.', getLook('aurora'), setLook('aurora')));
     out.push(toggle('From your Plex', 'A picture from your Plex home, dimmed and slowly moving, with its title.', getLook('library'), setLook('library')));
     if (getLook('library')()) out.push(toggle('Family-friendly pictures only', 'Leaves out titles rated R, NC-17 or TV-MA, and ones with no rating.', function () { return s.saverRated !== false; }, function (v) { s.saverRated = v; save(); }));
     out.push(toggle('My teams', 'Your teams\' scores and next games, slowly wandering, when they have one.', getLook('teams'), setLook('teams')));
@@ -2383,6 +2387,56 @@ var Settings = (function () {
     snapsAt = Date.now();
     WebEdit.runData('listSnaps', {}).then(function (r) { snapsCache = r.data || []; live(); }, function () { snapsCache = []; live(); });
   }
+  /* Backups on a USB drive in the TV (service/usbbackup.js): the same locked file the web editor downloads, in
+     "TiviBro Backups" on the drive, so it can go back on this TV, another one, or through the web editor.  The helper
+     reaches USB drives on a rooted TV only, so the rows show when it sees one. */
+  var usbBk = null, usbBkAt = 0;
+  function usbBkCall(body) {
+    var u = 'http://127.0.0.1:' + Net.port + '/companion/usbbackup';
+    return Net.ctlFetch(u, body ? { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); });
+  }
+  function loadUsbBk(force) {
+    if (!Net.port || !Net.ctlFetch || (!force && usbBkAt && Date.now() - usbBkAt < 5000)) return;
+    usbBkAt = Date.now();
+    usbBkCall().then(function (j) { usbBk = j; live(); }, function () { usbBk = { drives: [], files: [] }; live(); });
+  }
+  // Save: a passphrase (asked twice), then the backup locked and written by the helper.
+  function usbBkSave() {
+    UI.prompt(T('Passphrase for this backup'), '', function (pass) {
+      if (!pass || pass.length < 8) return U.toast(T('Pick a passphrase of at least 8 characters to protect the backup.'), 6000);
+      UI.prompt(T('The same passphrase again'), '', function (again) {
+        if (again !== pass) return U.toast(T('The two passphrases are not the same.  Nothing was saved.'), 6000);
+        U.toast(T('Saving the backup to the USB drive…'), 4000);
+        Backup.create().then(function (b) { return usbBkCall({ save: b, pass: pass }); }).then(function (r) {
+          Store.settings.lastBackup = Date.now(); Store.saveSettings();
+          U.toast(I18n.raw(I18n.t('Saved on the USB drive: {x}', { x: r.name })), 6000); loadUsbBk(true); build();
+        }, function (e) { U.toast(e.message, 7000); });
+      }, '', true);
+    }, T('It locks the backup, which holds your logins.  You need it to restore.'), true);
+  }
+  // Restore: its passphrase, then Backup.restore as the web editor's does (TiviBro starts again).
+  function usbBkRestore(f) {
+    UI.prompt(T('Passphrase for this backup'), '', function (pass) {
+      U.toast(T('Opening the backup…'), 3000);
+      usbBkCall({ read: f.name, drive: f.drive, pass: pass }).then(function (r) {
+        UI.confirm(I18n.raw(I18n.t('Put back the backup from {x}?', { x: when(f.at) })), T('Restore'), function () {
+          Backup.restore(r.data).then(function () { U.toast(T('Backup restored.  TiviBro is restarting…'), 4000); setTimeout(function () { location.reload(); }, 1500); },
+            function (e) { U.toast(e.message, 7000); });
+        });
+      }, function (e) { U.toast(e.message, 7000); });
+    }, '', true);
+  }
+  function usbBackupRows() {
+    loadUsbBk(false);
+    if (!usbBk || !usbBk.drives || !usbBk.drives.length) return [];
+    var out = [head('On a USB drive')];
+    out.push(action('Save a backup to the USB drive', 'Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.', usbBkSave));
+    (usbBk.files || []).slice(0, 10).forEach(function (f) {
+      out.push(action(I18n.raw(f.name.replace(/\.tivibro$/, '')), when(f.at) + (usbBk.drives.length > 1 ? '   ·   ' + f.drive : ''), function () { usbBkRestore(f); }, function () { return T('Restore') + ' ›'; }));
+    });
+    return out;
+  }
   function backups() {
     var out = [];
     loadSnaps();
@@ -2392,6 +2446,7 @@ var Settings = (function () {
     out.push(phoneDoes('editor', action('As a file, from the web editor', 'Backups and restore points > Download a locked backup.  It needs a passphrase you choose.', function () { WebEdit.showJoin('backup', build); }, function () { return '›'; })));
     out[out.length - 1].epage = 'backup';
     out.push(info('Last backup', Store.settings.lastBackup ? when(Store.settings.lastBackup) : 'none yet'));
+    out = out.concat(usbBackupRows());
     out.push(head('Restore points on this TV'));
     out.push(action('Save a restore point now', 'TiviBro also saves one before big changes: Smart clean-up, the set-up tour, changes sent from the web editor.', function () {
       UI.prompt('Name the restore point', '', function (v) { WebEdit.runData('makeSnap', { name: v }).then(function (r) { U.toast(r.msg); snapsAt = 0; loadSnaps(); }, function (e) { U.toast(e.message, 5000); }); }, 'For example: Before hiding sports');

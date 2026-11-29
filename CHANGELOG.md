@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Backups on a USB drive.**  Settings > Backups and restore points > On a USB drive saves a backup locked with your passphrase to the drive (rooted TVs), and lists the ones there to put back.  It's the same file the web editor downloads, so it can go back on another TV or from a computer too.
+
+- **The phone app shows the poster of a movie on a live channel.**  Now on the TV showed the channel's logo; it now has the movie's or show's poster, as the TV's guide does.
+
+- **Spanish subtitles with lost accents read right** (discussion #36).  Some older OpenSubtitles uploads come with a diamond (�) where each accent was.  TiviBro took such a file for another encoding and garbled every other accent too (ó as Ã³).  It's kept as it is now, and in Spanish ¿, ¡ and common words with one spelling (está, qué, año, señor) are put back.
+
+- **The Aurora screensaver says when it's left out** (discussion #36).  It's skipped while Memory-safe playback is on, which TiviBro also turns on by itself after a close, and it looked like the switch did nothing.
+
 - **The last playlist on stays on** (discussion #36).  Turning off the one in use first and then the others left every playlist off, with nothing in use and the switches all off.  The last one on can't be turned off now, and a TV left with all of them off turns the one in use back on.
 
 - **Sports rows change as you pick them.**  Showing, hiding or moving a row with Blue now changes the page behind the menu at once; it waited until the menu closed and ESPN answered, so it looked like nothing happened until Sports was opened again.

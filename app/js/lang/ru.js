@@ -3015,5 +3015,20 @@ I18n.add('ru', {
   "Background work in the corner": "Фоновая работа в углу",
   "Colours": "Цвета",
   "Notifications": "Уведомления",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Небольшая заметка в правом нижнем углу, пока TiviBro сканирует Мои медиа, загружает сведения о фильмах и сериалах или загружает фильмы портала.  Выключено скрывает её; Мои медиа по-прежнему показывают ход под своими вкладками."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Небольшая заметка в правом нижнем углу, пока TiviBro сканирует Мои медиа, загружает сведения о фильмах и сериалах или загружает фильмы портала.  Выключено скрывает её; Мои медиа по-прежнему показывают ход под своими вкладками.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Тёмные цвета медленно перетекают друг в друга, внизу маленькие часы.  Не показывается, пока включена экономия памяти при воспроизведении.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Пока не показывается на этом телевизоре: включена экономия памяти при воспроизведении (Настройки > Воспроизведение), а большие сияния занимают много памяти.  Вместо него показываются другие варианты.",
+  "Backup restored.  TiviBro is restarting…": "Резервная копия восстановлена.  TiviBro перезапускается…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Она защищает копию, в которой ваши логины.  Без неё копию не восстановить.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Защищена паролем, который вы выберете, в папке TiviBro Backups на накопителе.  Её можно вернуть на этот или другой телевизор или через веб-редактор с компьютера.",
+  "On a USB drive": "На USB-накопителе",
+  "Opening the backup…": "Открываем копию…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Выберите пароль не короче 8 символов, чтобы защитить копию.",
+  "Put back the backup from {x}?": "Вернуть копию от {x}?",
+  "Save a backup to the USB drive": "Сохранить копию на USB-накопитель",
+  "Saved on the USB drive: {x}": "Сохранено на USB-накопителе: {x}",
+  "Saving the backup to the USB drive…": "Сохраняем копию на USB-накопитель…",
+  "The same passphrase again": "Тот же пароль ещё раз",
+  "The two passphrases are not the same.  Nothing was saved.": "Пароли не совпадают.  Ничего не сохранено.",
+  "Passphrase for this backup": "Парольная фраза этой копии"
 });

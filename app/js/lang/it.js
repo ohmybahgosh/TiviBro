@@ -2902,5 +2902,20 @@ I18n.add('it', {
   "Background work in the corner": "Attività in background nell'angolo",
   "Colours": "Colori",
   "Notifications": "Notifiche",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "La piccola nota in basso a destra mentre TiviBro analizza I miei media, scarica i dettagli di film e serie o carica i film di un portale.  Disattivato la nasconde; I miei media mostra comunque l'avanzamento sotto le sue schede."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "La piccola nota in basso a destra mentre TiviBro analizza I miei media, scarica i dettagli di film e serie o carica i film di un portale.  Disattivato la nasconde; I miei media mostra comunque l'avanzamento sotto le sue schede.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Colori scuri che si fondono lentamente tra loro, con un piccolo orologio.  Escluso mentre Riproduzione sicura per la memoria è attiva.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Escluso su questa TV per ora: Riproduzione sicura per la memoria è attiva (Impostazioni > Riproduzione), e i suoi grandi bagliori usano molta memoria.  Al suo posto compaiono gli altri stili.",
+  "Backup restored.  TiviBro is restarting…": "Backup ripristinato.  TiviBro si sta riavviando…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Blocca il backup, che contiene i tuoi accessi.  Ti serve per ripristinarlo.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Bloccato con una passphrase che scegli tu, nella cartella TiviBro Backups sull'unità.  Si può ripristinare su questa TV o su un'altra, oppure da un computer con l'editor web.",
+  "On a USB drive": "Su un'unità USB",
+  "Opening the backup…": "Apertura del backup…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Scegli una passphrase di almeno 8 caratteri per proteggere il backup.",
+  "Put back the backup from {x}?": "Ripristinare il backup del {x}?",
+  "Save a backup to the USB drive": "Salva un backup sull'unità USB",
+  "Saved on the USB drive: {x}": "Salvato sull'unità USB: {x}",
+  "Saving the backup to the USB drive…": "Salvataggio del backup sull'unità USB…",
+  "The same passphrase again": "La stessa passphrase di nuovo",
+  "The two passphrases are not the same.  Nothing was saved.": "Le due passphrase non coincidono.  Non è stato salvato nulla.",
+  "Passphrase for this backup": "Passphrase per questo backup"
 });

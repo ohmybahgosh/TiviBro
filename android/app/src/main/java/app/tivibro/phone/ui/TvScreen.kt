@@ -265,7 +265,9 @@ private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen
                     PlayPause(st.paused, onKey)
                 }
                 st.channel.isNotBlank() -> {
-                    Logo(st.logo, st.number, 48.dp)
+                    // A movie or show on the channel: its poster, as the TV's guide shows it; else the channel's logo.
+                    if (hasPoster(st)) NowPoster(st, Modifier.size(52.dp, 78.dp).clip(RoundedCornerShape(6.dp)))
+                    else Logo(st.logo, st.number, 48.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text((if (st.number.isNotBlank()) st.number + "  " else "") + st.channel, color = Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

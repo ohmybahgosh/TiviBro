@@ -28,4 +28,12 @@ ok('real Croatian UTF-8 is left alone', S.decode(Buffer.from(hr, 'utf8'), 'hr') 
 ok('only š and ž (the same in both pages): left alone', S.decode(Buffer.from('šuma i žaba', 'utf8'), 'hr') === 'šuma i žaba');
 ok('French UTF-8 marked French: never touched', S.decode(Buffer.from('café crème è æ', 'utf8'), 'fr') === 'café crème è æ');
 ok('Serbian Cyrillic UTF-8: left alone', S.decode(Buffer.from('Ћао, човече', 'utf8'), 'sr') === 'Ћао, човече');
+// Spanish whose accents OpenSubtitles lost (a diamond for each, discussion #36): kept as UTF-8, and what is certain put back.
+const lost = Buffer.from('�Qu� est� pasando?\nEl a�o pasado, se�or.  Camión.\n�Vamos!\nxy�z', 'utf8');
+const es = S.decode(lost, 'es');
+ok('lost letters: UTF-8 kept, the accents that survived stay (not "Ã³")', /Camión/.test(es) && !/Ã/.test(es), es);
+ok('¿ and ¡ before a question and an exclamation, and words with one spelling', /^¿Qué está pasando\?\nEl año pasado, señor\./.test(es) && /\n¡Vamos!/.test(es), es);
+ok('a word it can\'t be sure of keeps the mark', /xy�z$/.test(es), es);
+ok('another language with lost letters: kept as UTF-8, not repaired', S.decode(Buffer.from('caf� été', 'utf8'), 'fr') === 'caf� été');
+ok('a real Western file still read as Western', S.decode(cp([0x61, 0xf1, 0x6f]), 'es') === 'año');
 console.log(fail ? fail + ' FAILED' : 'all code page checks passed'); process.exit(fail ? 1 : 0);

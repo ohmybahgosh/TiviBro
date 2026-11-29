@@ -2888,5 +2888,20 @@ I18n.add('ar', {
   "Background work in the corner": "العمل في الخلفية في الزاوية",
   "Colours": "الألوان",
   "Notifications": "الإشعارات",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "الملاحظة الصغيرة في الزاوية السفلية اليمنى أثناء فحص TiviBro لوسائطي أو جلب تفاصيل الأفلام والمسلسلات أو تحميل أفلام بوابة.  إيقاف يخفيها؛ وتبقى وسائطي تعرض تقدمها تحت علاماتها."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "الملاحظة الصغيرة في الزاوية السفلية اليمنى أثناء فحص TiviBro لوسائطي أو جلب تفاصيل الأفلام والمسلسلات أو تحميل أفلام بوابة.  إيقاف يخفيها؛ وتبقى وسائطي تعرض تقدمها تحت علاماتها.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "ألوان داكنة تمتزج ببطء، مع ساعة صغيرة.  لا يظهر ما دام التشغيل الآمن للذاكرة مفعّلاً.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "لا يظهر على هذا التلفزيون حالياً: التشغيل الآمن للذاكرة مفعّل (الإعدادات > التشغيل)، وتوهجاته الكبيرة تستهلك ذاكرة كثيرة.  تظهر الأشكال الأخرى بدلاً منه.",
+  "Backup restored.  TiviBro is restarting…": "تمت استعادة النسخة الاحتياطية.  يُعاد تشغيل TiviBro…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "تقفل النسخة الاحتياطية التي تحوي بيانات دخولك.  تحتاجها للاستعادة.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "مقفلة بعبارة مرور تختارها، في مجلد TiviBro Backups على الوحدة.  يمكن استعادتها على هذا التلفزيون أو غيره، أو عبر محرر الويب من حاسوب.",
+  "On a USB drive": "على وحدة USB",
+  "Opening the backup…": "جارٍ فتح النسخة الاحتياطية…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "اختر عبارة مرور من 8 أحرف على الأقل لحماية النسخة الاحتياطية.",
+  "Put back the backup from {x}?": "استعادة النسخة الاحتياطية من {x}؟",
+  "Save a backup to the USB drive": "حفظ نسخة احتياطية على وحدة USB",
+  "Saved on the USB drive: {x}": "حُفظت على وحدة USB: {x}",
+  "Saving the backup to the USB drive…": "جارٍ حفظ النسخة الاحتياطية على وحدة USB…",
+  "The same passphrase again": "عبارة المرور نفسها مرة أخرى",
+  "The two passphrases are not the same.  Nothing was saved.": "عبارتا المرور غير متطابقتين.  لم يُحفظ شيء.",
+  "Passphrase for this backup": "عبارة المرور لهذه النسخة الاحتياطية"
 });

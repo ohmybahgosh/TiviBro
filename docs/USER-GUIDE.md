@@ -866,7 +866,7 @@ Set a PIN under **Settings > Parental controls**, then **Hold OK** on any channe
 An OLED screen left on the same picture can wear in.  After a while with no button pressed (5 minutes unless you choose), while nothing plays (a video in the guide's preview, picture-in-picture or Multiview counts as playing), TiviBro's screensaver makes the screen almost black with one of these, a new one every 4 minutes:
 
 - **Clock**: a big, dim clock and the date, slowly wandering round the screen, with your next game under it.
-- **Aurora**: dark colours slowly drifting into each other, with a small clock that changes corner (not on TVs with 1 GB of memory).
+- **Aurora**: dark colours slowly drifting into each other, with a small clock that changes corner.  It is left out while Memory-safe playback is on (Settings > Playback), which TiviBro also turns on by itself after it closes unexpectedly; the Aurora switch then says so.
 - **From your Plex**: a picture from your Plex home, dimmed and slowly moving, with its title.
 - **My teams**: your teams' games as scoreboard cards (both logos, the score or start time, LIVE while it's on), when they have one coming up.
 
@@ -1553,6 +1553,7 @@ Two kinds of safety net, on one page.
 | **In the TiviBro phone app** | Under **Backups**.  **Backups > Back up now** in the app, or every week by itself; restore puts one back on this TV or a new one.  Pressed in the phone app, it opens the app's [Backups and restore points](#settings-phone-app-and-web-editor) screen. |
 | **As a file, from the web editor** | Shows the web editor's code; there, **Backups and restore points > Download a locked backup**, with a passphrase you choose.  In the phone app it opens that page in Edit channels, which hands over to the app's own Backups and restore points screen. |
 | **Last backup** | (information) When the last backup was made, or none yet. |
+| **Save a backup to the USB drive** | Under **On a USB drive**, shown while a USB drive is in a rooted TV.  Asks for a passphrase twice, then saves the same locked file the web editor downloads, in **TiviBro Backups** on the drive.  The backups already there are listed under it, newest first: **OK** asks for its passphrase and puts it back (TiviBro starts again).  The file can also go back on another TV, or through the web editor from a computer. |
 | **Save a restore point now** | Under **Restore points on this TV**.  Asks for a name ("Before hiding sports").  TiviBro also saves one by itself before big changes: Smart clean-up, the set-up tour, and changes sent from the web editor. |
 | *(each restore point)* | Newest first, with its date and **saved by itself** for the automatic ones.  **OK** for **Restore it** (your current edits are saved as a restore point first, then it asks) or **Delete it**. |
 

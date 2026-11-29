@@ -3521,5 +3521,20 @@ I18n.add('pt-BR', {
   "Background work in the corner": "Trabalho em segundo plano no canto",
   "Colours": "Cores",
   "Notifications": "Notificações",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "A pequena nota no canto inferior direito enquanto o TiviBro verifica Minhas mídias, busca detalhes de filmes e séries ou carrega os filmes de um portal.  Desligado a esconde; Minhas mídias ainda mostram o progresso sob suas abas."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "A pequena nota no canto inferior direito enquanto o TiviBro verifica Minhas mídias, busca detalhes de filmes e séries ou carrega os filmes de um portal.  Desligado a esconde; Minhas mídias ainda mostram o progresso sob suas abas.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Cores escuras que se misturam devagar, com um relógio pequeno.  Fica de fora enquanto Reprodução com pouca memória está ligada.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Fora desta TV por enquanto: Reprodução com pouca memória está ligada (Configurações > Reprodução), e os brilhos grandes usam muita memória.  Os outros estilos aparecem no lugar.",
+  "Backup restored.  TiviBro is restarting…": "Backup restaurado.  O TiviBro está reiniciando…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Ela tranca o backup, que guarda seus logins.  Você precisa dela para restaurar.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Trancado com uma frase-senha que você escolhe, na pasta TiviBro Backups do pendrive.  Pode voltar nesta TV ou em outra, ou pelo editor web num computador.",
+  "On a USB drive": "Num pendrive USB",
+  "Opening the backup…": "Abrindo o backup…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Escolha uma frase-senha de pelo menos 8 caracteres para proteger o backup.",
+  "Put back the backup from {x}?": "Restaurar o backup de {x}?",
+  "Save a backup to the USB drive": "Salvar um backup no pendrive USB",
+  "Saved on the USB drive: {x}": "Salvo no pendrive USB: {x}",
+  "Saving the backup to the USB drive…": "Salvando o backup no pendrive USB…",
+  "The same passphrase again": "A mesma frase-senha de novo",
+  "The two passphrases are not the same.  Nothing was saved.": "As duas frases-senha não são iguais.  Nada foi salvo.",
+  "Passphrase for this backup": "Frase-senha deste backup"
 });

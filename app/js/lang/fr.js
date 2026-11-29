@@ -2170,5 +2170,20 @@ I18n.add('fr', {
   "Background work in the corner": "Tâches de fond dans le coin",
   "Colours": "Couleurs",
   "Notifications": "Notifications",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "La petite note en bas à droite pendant que TiviBro analyse Mes médias, récupère les détails des films et séries ou charge les films d'un portail.  Désactivé la masque ; Mes médias affiche toujours sa progression sous ses onglets."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "La petite note en bas à droite pendant que TiviBro analyse Mes médias, récupère les détails des films et séries ou charge les films d'un portail.  Désactivé la masque ; Mes médias affiche toujours sa progression sous ses onglets.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Des couleurs sombres qui se fondent lentement les unes dans les autres, avec une petite horloge.  Omis tant que la lecture économe en mémoire est activée.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Omis sur cette TV pour l'instant : la lecture économe en mémoire est activée (Réglages > Lecture), et ses grandes lueurs prennent beaucoup de mémoire.  Les autres styles s'affichent à la place.",
+  "Backup restored.  TiviBro is restarting…": "Sauvegarde restaurée.  TiviBro redémarre…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Elle verrouille la sauvegarde, qui contient vos identifiants.  Il vous la faut pour restaurer.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Verrouillée par une phrase secrète de votre choix, dans le dossier TiviBro Backups de la clé.  Elle peut revenir sur cette TV ou une autre, ou via l'éditeur web depuis un ordinateur.",
+  "On a USB drive": "Sur une clé USB",
+  "Opening the backup…": "Ouverture de la sauvegarde…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Choisissez une phrase secrète d'au moins 8 caractères pour protéger la sauvegarde.",
+  "Put back the backup from {x}?": "Restaurer la sauvegarde du {x} ?",
+  "Save a backup to the USB drive": "Enregistrer une sauvegarde sur la clé USB",
+  "Saved on the USB drive: {x}": "Enregistrée sur la clé USB : {x}",
+  "Saving the backup to the USB drive…": "Enregistrement de la sauvegarde sur la clé USB…",
+  "The same passphrase again": "La même phrase secrète encore une fois",
+  "The two passphrases are not the same.  Nothing was saved.": "Les deux phrases secrètes ne sont pas identiques.  Rien n'a été enregistré.",
+  "Passphrase for this backup": "Phrase de passe de cette sauvegarde"
 });

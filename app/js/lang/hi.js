@@ -2888,5 +2888,20 @@ I18n.add('hi', {
   "Background work in the corner": "कोने में बैकग्राउंड काम",
   "Colours": "रंग",
   "Notifications": "सूचनाएँ",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "नीचे दाएँ कोने में छोटा नोट, जब TiviBro मेरा मीडिया स्कैन करता है, फ़िल्मों और शो का विवरण लाता है या किसी पोर्टल की फ़िल्में लोड करता है।  बंद करने पर यह छिप जाता है; मेरा मीडिया फिर भी अपने टैब के नीचे प्रगति दिखाता है।"
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "नीचे दाएँ कोने में छोटा नोट, जब TiviBro मेरा मीडिया स्कैन करता है, फ़िल्मों और शो का विवरण लाता है या किसी पोर्टल की फ़िल्में लोड करता है।  बंद करने पर यह छिप जाता है; मेरा मीडिया फिर भी अपने टैब के नीचे प्रगति दिखाता है।",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "गहरे रंग धीरे-धीरे एक-दूसरे में घुलते हुए, एक छोटी घड़ी के साथ।  मेमोरी-सेफ़ प्लेबैक चालू रहने तक नहीं दिखता।",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "अभी इस TV पर नहीं दिखता: मेमोरी-सेफ़ प्लेबैक चालू है (सेटिंग > प्लेबैक), और इसकी बड़ी चमक बहुत मेमोरी लेती है।  इसकी जगह दूसरे रूप दिखते हैं।",
+  "Backup restored.  TiviBro is restarting…": "बैकअप वापस आ गया।  TiviBro फिर से शुरू हो रहा है…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "यह बैकअप को लॉक करता है, जिसमें आपके लॉगिन हैं।  वापस लाने के लिए यह चाहिए।",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "आपके चुने पासफ़्रेज़ से लॉक, ड्राइव के TiviBro Backups फ़ोल्डर में।  इसे इस TV या किसी दूसरे पर, या कंप्यूटर से वेब एडिटर से वापस लाया जा सकता है।",
+  "On a USB drive": "USB ड्राइव पर",
+  "Opening the backup…": "बैकअप खोला जा रहा है…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "बैकअप की सुरक्षा के लिए कम से कम 8 अक्षरों का पासफ़्रेज़ चुनें।",
+  "Put back the backup from {x}?": "{x} का बैकअप वापस लाएँ?",
+  "Save a backup to the USB drive": "USB ड्राइव पर बैकअप सेव करें",
+  "Saved on the USB drive: {x}": "USB ड्राइव पर सेव हुआ: {x}",
+  "Saving the backup to the USB drive…": "बैकअप USB ड्राइव पर सेव हो रहा है…",
+  "The same passphrase again": "वही पासफ़्रेज़ फिर से",
+  "The two passphrases are not the same.  Nothing was saved.": "दोनों पासफ़्रेज़ एक जैसे नहीं हैं।  कुछ भी सेव नहीं हुआ।",
+  "Passphrase for this backup": "इस बैकअप का पासफ़्रेज़"
 });

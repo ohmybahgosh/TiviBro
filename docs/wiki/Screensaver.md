@@ -5,7 +5,7 @@
 An OLED screen left on the same picture can wear in.  After a while with no button pressed (5 minutes unless you choose), while nothing plays (a video in the guide's preview, picture-in-picture or Multiview counts as playing), TiviBro's screensaver makes the screen almost black with one of these, a new one every 4 minutes:
 
 - **Clock**: a big, dim clock and the date, slowly wandering round the screen, with your next game under it.
-- **Aurora**: dark colours slowly drifting into each other, with a small clock that changes corner (not on TVs with 1 GB of memory).
+- **Aurora**: dark colours slowly drifting into each other, with a small clock that changes corner.  It is left out while Memory-safe playback is on (Settings > Playback), which TiviBro also turns on by itself after it closes unexpectedly; the Aurora switch then says so.
 - **From your Plex**: a picture from your Plex home, dimmed and slowly moving, with its title.
 - **My teams**: your teams' games as scoreboard cards (both logos, the score or start time, LIVE while it's on), when they have one coming up.
 

@@ -2888,5 +2888,20 @@ I18n.add('uk', {
   "Background work in the corner": "Фонова робота в кутку",
   "Colours": "Кольори",
   "Notifications": "Сповіщення",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Невелика примітка в правому нижньому куті, поки TiviBro сканує Мої медіа, завантажує відомості про фільми й серіали або завантажує фільми порталу.  Вимкнено ховає її; Мої медіа й далі показують хід під своїми вкладками."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Невелика примітка в правому нижньому куті, поки TiviBro сканує Мої медіа, завантажує відомості про фільми й серіали або завантажує фільми порталу.  Вимкнено ховає її; Мої медіа й далі показують хід під своїми вкладками.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Темні кольори повільно перетікають один в одний, унизу невеликий годинник.  Не показується, поки ввімкнено відтворення з економією пам'яті.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Поки не показується на цьому телевізорі: увімкнено відтворення з економією пам'яті (Налаштування > Відтворення), а великі сяйва займають багато пам'яті.  Натомість показуються інші вигляди.",
+  "Backup restored.  TiviBro is restarting…": "Резервну копію відновлено.  TiviBro перезапускається…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Він захищає копію, у якій ваші логіни.  Без нього копію не відновити.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Захищена паролем, який ви оберете, у теці TiviBro Backups на накопичувачі.  Її можна повернути на цей чи інший телевізор або через веб-редактор із комп'ютера.",
+  "On a USB drive": "На USB-накопичувачі",
+  "Opening the backup…": "Відкриваємо копію…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Оберіть пароль щонайменше з 8 символів, щоб захистити копію.",
+  "Put back the backup from {x}?": "Повернути копію від {x}?",
+  "Save a backup to the USB drive": "Зберегти копію на USB-накопичувач",
+  "Saved on the USB drive: {x}": "Збережено на USB-накопичувачі: {x}",
+  "Saving the backup to the USB drive…": "Зберігаємо копію на USB-накопичувач…",
+  "The same passphrase again": "Той самий пароль ще раз",
+  "The two passphrases are not the same.  Nothing was saved.": "Паролі не збігаються.  Нічого не збережено.",
+  "Passphrase for this backup": "Фраза-пароль для цієї резервної копії"
 });

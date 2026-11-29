@@ -2902,5 +2902,20 @@ I18n.add('nl', {
   "Background work in the corner": "Achtergrondwerk in de hoek",
   "Colours": "Kleuren",
   "Notifications": "Meldingen",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Het kleine bericht rechtsonder terwijl TiviBro Mijn media scant, film- en seriedetails ophaalt of de films van een portaal laadt.  Uit verbergt het; Mijn media toont de voortgang nog steeds onder de tabbladen."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Het kleine bericht rechtsonder terwijl TiviBro Mijn media scant, film- en seriedetails ophaalt of de films van een portaal laadt.  Uit verbergt het; Mijn media toont de voortgang nog steeds onder de tabbladen.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Donkere kleuren die langzaam in elkaar overvloeien, met een kleine klok.  Overgeslagen zolang Geheugenveilig afspelen aan staat.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Voorlopig overgeslagen op deze tv: Geheugenveilig afspelen staat aan (Instellingen > Afspelen), en de grote gloed kost veel geheugen.  De andere weergaven verschijnen in plaats daarvan.",
+  "Backup restored.  TiviBro is restarting…": "Back-up teruggezet.  TiviBro start opnieuw…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Die vergrendelt de back-up, waar je inloggegevens in staan.  Je hebt hem nodig om terug te zetten.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Vergrendeld met een wachtzin die je kiest, in de map TiviBro Backups op de schijf.  Terug te zetten op deze tv of een andere, of via de webeditor vanaf een computer.",
+  "On a USB drive": "Op een USB-schijf",
+  "Opening the backup…": "Back-up openen…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Kies een wachtzin van minstens 8 tekens om de back-up te beschermen.",
+  "Put back the backup from {x}?": "De back-up van {x} terugzetten?",
+  "Save a backup to the USB drive": "Back-up op de USB-schijf opslaan",
+  "Saved on the USB drive: {x}": "Opgeslagen op de USB-schijf: {x}",
+  "Saving the backup to the USB drive…": "Back-up opslaan op de USB-schijf…",
+  "The same passphrase again": "Dezelfde wachtzin nog een keer",
+  "The two passphrases are not the same.  Nothing was saved.": "De twee wachtzinnen zijn niet gelijk.  Er is niets opgeslagen.",
+  "Passphrase for this backup": "Wachtzin voor deze back-up"
 });

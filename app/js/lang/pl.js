@@ -2902,5 +2902,20 @@ I18n.add('pl', {
   "Background work in the corner": "Praca w tle w rogu",
   "Colours": "Kolory",
   "Notifications": "Powiadomienia",
-  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Mała notka w prawym dolnym rogu, gdy TiviBro skanuje Moje media, pobiera szczegóły filmów i seriali lub wczytuje filmy z portalu.  Wyłączone ją ukrywa; Moje media nadal pokazują postęp pod swoimi kartami."
+  "The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs.": "Mała notka w prawym dolnym rogu, gdy TiviBro skanuje Moje media, pobiera szczegóły filmów i seriali lub wczytuje filmy z portalu.  Wyłączone ją ukrywa; Moje media nadal pokazują postęp pod swoimi kartami.",
+  "Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.": "Ciemne kolory powoli przenikające się nawzajem, z małym zegarem.  Pomijane, gdy Odtwarzanie bezpieczne dla pamięci jest włączone.",
+  "Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.": "Na razie pomijane na tym telewizorze: Odtwarzanie bezpieczne dla pamięci jest włączone (Ustawienia > Odtwarzanie), a duże poświaty zajmują dużo pamięci.  Zamiast tego pokazują się inne widoki.",
+  "Backup restored.  TiviBro is restarting…": "Kopia przywrócona.  TiviBro uruchamia się ponownie…",
+  "It locks the backup, which holds your logins.  You need it to restore.": "Blokuje kopię, w której są Twoje dane logowania.  Jest potrzebne do przywrócenia.",
+  "Locked with a passphrase you pick, in the TiviBro Backups folder on the drive.  It can go back on this TV or another one, or through the web editor from a computer.": "Zablokowana wybranym przez Ciebie hasłem, w folderze TiviBro Backups na dysku.  Można ją przywrócić na tym lub innym telewizorze albo z komputera przez edytor WWW.",
+  "On a USB drive": "Na dysku USB",
+  "Opening the backup…": "Otwieranie kopii…",
+  "Pick a passphrase of at least 8 characters to protect the backup.": "Wybierz hasło z co najmniej 8 znaków, aby chronić kopię.",
+  "Put back the backup from {x}?": "Przywrócić kopię z {x}?",
+  "Save a backup to the USB drive": "Zapisz kopię na dysku USB",
+  "Saved on the USB drive: {x}": "Zapisano na dysku USB: {x}",
+  "Saving the backup to the USB drive…": "Zapisywanie kopii na dysku USB…",
+  "The same passphrase again": "To samo hasło jeszcze raz",
+  "The two passphrases are not the same.  Nothing was saved.": "Hasła nie są takie same.  Nic nie zapisano.",
+  "Passphrase for this backup": "Fraza hasłowa do tej kopii zapasowej"
 });
