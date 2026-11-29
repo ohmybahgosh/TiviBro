@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The white ring around "ready to install" in Settings > System is no longer cut off at the edges.
 - **The guide's "min left" keeps counting.**  A programme's details said the same minutes left until you moved; they now update every minute and when TiviBro comes back to the front.
 
 ## 0.6.0 (alpha 240, 2026-11-29)

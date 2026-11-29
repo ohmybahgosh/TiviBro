@@ -1451,7 +1451,8 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .set-body .opt.attn::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:10px;background:var(--ok);opacity:.14;pointer-events:none}
 .set-body .opt.attn.focus::before{opacity:0}
 .set-body .opt.attn .ol{color:var(--ok);font-weight:700}
-.set-body .opt.attn.focus{background:var(--ok);box-shadow:0 0 0 4px var(--text)}
+/* The ring inside the row: the row is as wide as the list, which clips anything drawn outside it. */
+.set-body .opt.attn.focus{background:var(--ok);box-shadow:inset 0 0 0 4px var(--text)}
 .set-body .opt.attn.focus .ol,.set-body .opt.attn.focus .ol small,.set-body .opt.attn.focus .ov{color:var(--ink)}
 .set-nav div.attn::after{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--ok);margin-left:14px;vertical-align:2px}
 /* Advanced: the last row, set apart. */
