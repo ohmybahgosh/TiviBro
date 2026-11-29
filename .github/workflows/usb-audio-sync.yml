@@ -1,0 +1,59 @@
+name: USB Audio's files
+
+# Keeps app/assets/usb-audio.sh and app/assets/ua.js the same as USB Audio's latest
+# release, so nobody copies them by hand.  USB Audio's release pings this
+# (repository_dispatch: usb-audio-release), and a daily run catches a missed ping.
+# scripts/usb-audio-sync.sh checks both files' signatures against USB Audio's keys
+# first; if they don't check out, nothing changes and the run fails.
+# The commit is made through GitHub's API, so GitHub signs it (Verified).
+on:
+  repository_dispatch:
+    types: [usb-audio-release]
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: usb-audio-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install minisign
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+      - name: Take the latest release, signatures checked
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          r=$(sh scripts/usb-audio-sync.sh)
+          echo "$r"
+          echo "result=$r" >> "$GITHUB_OUTPUT"
+      - name: Commit the new files
+        if: startsWith(steps.sync.outputs.result, 'changed')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RESULT: ${{ steps.sync.outputs.result }}
+        run: |
+          tag=${RESULT#changed }
+          blob() { base64 -w0 "$1" | jq -Rs '{encoding: "base64", content: .}' | gh api "repos/$REPO/git/blobs" --input - -q .sha; }
+          mode() { git ls-files -s "$1" | cut -d' ' -f1; }
+          tree=$(jq -n --arg base "$(git rev-parse 'HEAD^{tree}')" \
+              --arg b1 "$(blob app/assets/usb-audio.sh)" --arg m1 "$(mode app/assets/usb-audio.sh)" \
+              --arg b2 "$(blob app/assets/ua.js)" --arg m2 "$(mode app/assets/ua.js)" \
+              '{base_tree: $base, tree: [
+                 {path: "app/assets/usb-audio.sh", mode: $m1, type: "blob", sha: $b1},
+                 {path: "app/assets/ua.js", mode: $m2, type: "blob", sha: $b2}]}' \
+            | gh api "repos/$REPO/git/trees" --input - -q .sha)
+          commit=$(jq -n --arg m "USB Audio's files from $tag" --arg t "$tree" --arg p "$(git rev-parse HEAD)" \
+              '{message: $m, tree: $t, parents: [$p]}' \
+            | gh api "repos/$REPO/git/commits" --input - -q .sha)
+          gh api -X PATCH "repos/$REPO/git/refs/heads/$GITHUB_REF_NAME" -f sha="$commit" >/dev/null
+          echo "Committed $commit: USB Audio's files from $tag"
