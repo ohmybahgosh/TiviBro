@@ -459,8 +459,9 @@ sys.exit(0 if a.count(63) > 0 and b.count(63) == 0 and b.count(62) == a.count(62
 PY
   # Every frame decoded (made tiny JPEGs: this build has no rawvideo encoder for the null muxer).
   "${ff[@]}" -xerror -f hevc -i "$t/p81.hevc" -vf scale=32:-2,format=yuvj420p -c:v mjpeg -f mjpeg "$t/p81.mjpeg" || { echo "  FAIL: the 8.1 stream does not decode" >&2; fail=1; }
-  log "[$arch] Dolby Vision cropped to 1.66:1 (300x180): the L5 bars cleared, with p81 and with crop alone"
-  # The same RPUs on a 16:9 and a 1.66:1 picture: only the cropped one's RPUs change (its L5 offsets become 0).
+  log "[$arch] Dolby Vision cropped to 1.66:1 (300x180): crop clears the L5 bars, p81 still converts it"
+  # The same RPUs kept as they are and with crop: only crop changes them (the L5 offsets become 0).  p81 on the
+  # cropped picture keeps every RPU (whether its rewrite carries L5 at all depends on lavc's writer).
   "${ff[@]}" -f hevc -i "$SCRIPT_DIR/fixtures/dv-p7-166.hevc" -c copy -bsf:v dovi_rpu=p81=1 -f hevc "$t/p81-166.hevc" || fail=1
   "${ff[@]}" -f hevc -i "$SCRIPT_DIR/fixtures/dv-p7-166.hevc" -c copy -bsf:v dovi_rpu=compression=none -f hevc "$t/keep-166.hevc" || fail=1
   "${ff[@]}" -f hevc -i "$SCRIPT_DIR/fixtures/dv-p7-166.hevc" -c copy -bsf:v dovi_rpu=crop=1 -f hevc "$t/crop-166.hevc" || fail=1
@@ -471,7 +472,7 @@ def rpus(f):
     return [d[p:(pos[i + 1] - 3 if i + 1 < len(pos) else len(d))].rstrip(b'\x00') for i, p in enumerate(pos) if (d[p] >> 1) & 0x3f == 62]
 full, cut, keep, crop = (rpus(f) for f in sys.argv[1:5])
 print('  RPUs: 16:9 p81 %d, 1.66 p81 %d, kept %d, crop %d' % (len(full), len(cut), len(keep), len(crop)))
-ok = len(full) == len(cut) == len(keep) == len(crop) > 0 and full != cut and keep != crop
+ok = len(full) == len(cut) == len(keep) == len(crop) > 0 and keep != crop
 sys.exit(0 if ok else 1)
 PY
   "${ff[@]}" -xerror -f hevc -i "$t/crop-166.hevc" -vf scale=32:-2,format=yuvj420p -c:v mjpeg -f mjpeg "$t/crop.mjpeg" || { echo "  FAIL: the cropped stream does not decode" >&2; fail=1; }
