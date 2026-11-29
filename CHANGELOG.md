@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A new screensaver, with its own Settings page.**  Settings > Appearance > Screensaver now opens a page of looks: the Earth at night turning slowly with its city lights, sunrise over the edge of the Earth, northern lights over a mountain lake, a drifting nebula, a glass card over slow colour, and a new big clock with the seconds.  **From the space station** plays NASA's footage of the Earth from the International Space Station, downloaded once (about 27 MB) when you turn it on.  The page also sets the brightness, how often the look changes, and previews one look on its own.
+
+- **My teams in the screensaver shows each game's sport and glides smoothly.**  Every game has a badge with its sport and league (NBA, NHL, NFL, college and the rest), the card floats over the teams' own colours, and it moves smoothly instead of a step a second.
+
 - **Dolby Vision films cropped narrower than 16:9 lose the bands at the sides.**  A 1.66:1 film kept as 3600x2160 (The Nightmare Before Christmas) still carried the disc's side bars in its Dolby Vision data, and the TV drew a faint band inside each edge.  Such a movie now goes through the converter, the picture copied and the bars cleared, in any Dolby Vision profile and with or without dialogue boost.  Needs the new converter (ffmpeg-7.1-tb8, downloaded once).
 
 - **Plex subtitles picked on a title's page show when it plays.**  From a server away from home the movie took a few seconds to start, and a subtitle file picked before Play was handed over too early and never showed.  It now waits for the movie to play, and tries the server again if it doesn't answer.

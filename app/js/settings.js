@@ -1936,36 +1936,88 @@ var Settings = (function () {
       return { label: I18n.raw(g.name), sub: L.channels(g.id).length + ' channels', current: g.id === s.openGroup, action: function () { s.openGroup = g.id; s.openOn = 'group'; save(); build(); } };
     }));
   }
-  /* Settings > Appearance > Screensaver (saver.js): on or off, each look on or off, how long before it starts (and
-     over a paused video), what happens an hour in, and a preview.  Shown on the phone and in the editor too. */
-  function saverRows() {
-    var s = S(), out = [head('Screensaver')];
-    var looks = function () { return s.saverLooks || {}; }, setLook = function (k) { return function (v) { var o = looks(); o[k] = v; s.saverLooks = o; save(); }; };
-    var getLook = function (k) { return function () { return looks()[k] !== false; }; };
-    out.push(toggle('Screensaver', 'After a while with no button pressed (never over a video that plays), the screen goes almost black with a slow, dim clock or picture, so an OLED screen doesn\'t wear in.  Any button brings TiviBro back.', function () { return s.saver !== 'off'; }, function (v) { s.saver = v ? 'on' : 'off'; save(); build(); }));
+  /* Settings > Appearance > Screensaver (saver.js): its own page.  On or off and when it starts, the looks (each on
+     or off, the space station's footage downloaded when it's turned on), how bright and how long each look stays,
+     what happens an hour in, and a preview of all of them or one.  Shown on the phone and in the editor too. */
+  // The looks in Settings' order: the name saver.js knows, and the row's label (the rows themselves are in saverPage).
+  var SAVER_LOOKS = [
+    ['space', 'From the space station'],
+    ['globe', 'Earth at night'],
+    ['horizon', 'Sunrise from space'],
+    ['aurora', 'Northern lights'],
+    ['nebula', 'Nebula'],
+    ['glass', 'Glass'],
+    ['clock', 'Clock'],
+    ['teams', 'My teams'],
+    ['library', 'From your Plex'],
+    ['bounce', 'Bouncing logo']
+  ];
+  // The Screensaver page itself (see above): its switches, the looks, how it looks, and the previews.
+  function saverPage() {
+    var s = S(), out = [];
+    var looks = function () { return s.saverLooks || {}; };
+    var getLook = function (k) { return function () { return typeof Saver !== 'undefined' && Saver.lookOn ? Saver.lookOn(k) : looks()[k] !== false; }; };
+    var setLook = function (k) { return function (v) { var o = looks(); o[k] = v; s.saverLooks = o; save(); if (k === 'space' && v && typeof Saver !== 'undefined') Saver.footageDo(false, function () { paint(); }); }; };
+    out.push(toggle('Screensaver', 'After a while with no button pressed (never over a video that plays), a moving picture or a slow clock comes on, so an OLED screen doesn\'t wear in.  Any button brings TiviBro back.', function () { return s.saver !== 'off'; }, function (v) { s.saver = v ? 'on' : 'off'; save(); build(); }));
     if (s.saver === 'off') return out;
     out.push(choice('Starts after', 'How long without a button press before it comes on.', [2, 5, 10, 15, 30], ['2 minutes', '5 minutes', '10 minutes', '15 minutes', '30 minutes'], function () { return +s.saverAfter || 5; }, function (v) { s.saverAfter = v; save(); }));
     // Just dim the screen (discussion #184): no clock or pictures, only a dark veil, as before the screensaver came in.
-    out.push(choice('What it shows', 'Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks below still show.', ['looks', 'dim'], ['The looks below', 'Just dim the screen'], function () { return s.saverShow === 'dim' ? 'dim' : 'looks'; }, function (v) { s.saverShow = v; save(); }));
+    out.push(choice('What it shows', 'Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks still show.', ['looks', 'dim'], ['The looks below', 'Just dim the screen'], function () { return s.saverShow === 'dim' ? 'dim' : 'looks'; }, function (v) { s.saverShow = v; save(); }));
     // Only a rooted TV lets TiviBro turn its screen off (discussion #184): elsewhere the row says so.
     var rootedTv = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel';
-    out.push(toggle('Turn the screen off instead', rootedTv ? 'With nothing playing, the screen goes off as the TV\'s own Screen off does, rather than show a look.  Any button turns it back on.  Over a paused video the looks below still show.'
+    out.push(toggle('Turn the screen off instead', rootedTv ? 'With nothing playing, the screen goes off as the TV\'s own Screen off does, rather than show a look.  Any button turns it back on.  Over a paused video the looks still show.'
       : T('Needs a rooted TV (the Homebrew Channel): other TVs don\'t let an app turn their screen off, so the screen dims instead.'), function () { return !!s.saverScreenOff; }, function (v) { s.saverScreenOff = v; save(); }));
     out.push(choice('Over a paused video', 'A paused picture is the hardest on an OLED screen.', [0, 2, 5, 10], ['Never', 'After 2 minutes', 'After 5 minutes', 'After 10 minutes'], function () { return s.saverPaused === 0 || s.saverPaused === '0' ? 0 : +s.saverPaused || 5; }, function (v) { s.saverPaused = v; save(); }));
-    out.push(toggle('Clock', 'A big, dim clock and the date, slowly wandering, with your next game.', getLook('clock'), setLook('clock')));
-    // Left out while Memory-safe playback is on (saver.js ready()), which a close can turn on by itself: said here,
-    // or it looked like Aurora did nothing (discussion #36).
-    var thin = typeof Player !== 'undefined' && Player.memSafe;
-    out.push(thin ? toggle('Aurora', 'Left out on this TV for now: Memory-safe playback is on (Settings > Playback), and its large glows take a lot of memory.  The other looks show instead.', getLook('aurora'), setLook('aurora'))
-      : toggle('Aurora', 'Dark colours slowly drifting into each other, with a small clock.  Left out while Memory-safe playback is on.', getLook('aurora'), setLook('aurora')));
+    out.push(head('Looks'));
+    out.push(toggle('From the space station', 'NASA\'s footage of the Earth from the International Space Station, three seamless scenes.  Downloads about 27 MB to the TV the first time (needs the network helper).', getLook('space'), setLook('space')));
+    // The space station, turned on: how its download is going, under its switch.
+    if (getLook('space')()) { var fr = info('Space station footage', ''); fr.value = saverFootageNote; out.push(fr); }
+    out.push(toggle('Earth at night', 'The Earth turning slowly, city lights on the dark side and a thin edge of daylight.', getLook('globe'), setLook('globe')));
+    out.push(toggle('Sunrise from space', 'The sun coming up over the edge of the Earth, the clock above it.', getLook('horizon'), setLook('horizon')));
+    out.push(toggle('Northern lights', 'Curtains of light over mountains, mirrored in a lake.', getLook('aurora'), setLook('aurora')));
+    out.push(toggle('Nebula', 'A cloud of gas and stars drifting slowly.', getLook('nebula'), setLook('nebula')));
+    out.push(toggle('Glass', 'Slow colour behind a frosted card with the clock and your next game.', getLook('glass'), setLook('glass')));
+    out.push(toggle('Clock', 'One big thin clock, the seconds beside it and a line filling across each minute.', getLook('clock'), setLook('clock')));
+    out.push(toggle('My teams', 'Your teams\' scores and next games on a card that glides slowly, each with its sport, when they have one.', getLook('teams'), setLook('teams')));
     out.push(toggle('From your Plex', 'A picture from your Plex home, dimmed and slowly moving, with its title.', getLook('library'), setLook('library')));
     if (getLook('library')()) out.push(toggle('Family-friendly pictures only', 'Leaves out titles rated R, NC-17 or TV-MA, and ones with no rating.', function () { return s.saverRated !== false; }, function (v) { s.saverRated = v; save(); }));
-    out.push(toggle('My teams', 'Your teams\' scores and next games, slowly wandering, when they have one.', getLook('teams'), setLook('teams')));
     out.push(toggle('Bouncing logo', 'The TiviBro V gliding from wall to wall like the old DVD screensaver, a new colour each time it hits one.', getLook('bounce'), setLook('bounce')));
+    var c = typeof Saver !== 'undefined' && Saver.clips;
+    if (c && c.have && c.have.length && !getLook('space')()) out.push(action('Remove the space station footage', T('Frees about {n} MB on the TV.  Turning the look on again downloads it again.', { n: Math.max(1, Math.round(c.size / 1048576)) }), function () { Saver.footageDo(true, function () { build(); }); }));
+    out.push(head('How it looks'));
+    out.push(choice('Brightness', 'How bright the pictures and the clock are.  Dimmer is easier on an OLED screen overnight.', ['low', 'mid', 'full'], ['Dim', 'Medium', 'Full'], function () { return s.saverBright === 'low' || s.saverBright === 'full' ? s.saverBright : 'mid'; }, function (v) { s.saverBright = v; save(); }));
+    out.push(choice('Change the look', 'How long each look stays before the next one, when several are on.', [2, 5, 10, 30, 0], ['Every 2 minutes', 'Every 5 minutes', 'Every 10 minutes', 'Every 30 minutes', 'Stay on one'], function () { return s.saverMix === 0 || s.saverMix === '0' ? 0 : +s.saverMix || 5; }, function (v) { s.saverMix = v; save(); }));
     out.push(choice('After an hour', 'When nobody has come back.', ['tv', 'keep'], ['Let the TV take over', 'Keep going'], function () { return s.saverHour === 'keep' ? 'keep' : 'tv'; }, function (v) { s.saverHour = v; save(); }));
     // On the TV's screen, also when pressed in the phone app or the web editor (they say so).
-    out.push(tvOnly(action('Preview', 'Shows it now.  Any button comes back here.', function () { if (typeof Saver !== 'undefined') Saver.preview(); }, function () { return 'OK'; })));
+    out.push(tvOnly(action('Preview', 'Shows the looks now, in turn.  Any button comes back here.', function () { if (typeof Saver !== 'undefined') Saver.preview(); }, function () { return 'OK'; })));
+    out.push(tvOnly(action('Preview one look', 'Pick one to see it on its own.', saverPreviewMenu, function () { return '›'; })));
     return out;
+  }
+  /* The space station footage's state for its row: downloading (with how far), ready, or why it failed.  While it
+     downloads, asked again every 3 seconds and the page painted, until it's done. */
+  var footageTimer = 0;
+  function saverFootageNote() {
+    var c = typeof Saver !== 'undefined' && Saver.clips;
+    if (!c || !(typeof Net !== 'undefined' && Net.port)) return T('Needs the network helper');
+    if (c.state === 'getting' && !footageTimer) footageTimer = setTimeout(function () { footageTimer = 0; Saver.footage(function () { paint(); }); }, 3000);
+    if (c.state === 'getting') return T('Downloading… {n}%', { n: c.percent | 0 });
+    if (c.state === 'ready') return T('Downloaded');
+    if (c.state === 'failed') return T('Download failed: {x}', { x: c.error || '' });
+    return '';
+  }
+  // Preview one look: the looks this TV can show now, each shown alone.
+  function saverPreviewMenu() {
+    if (typeof Saver === 'undefined') return;
+    UI.menu('Preview one look', SAVER_LOOKS.filter(function (l) { return Saver.can(l[0]); }).map(function (l) {
+      return { label: l[1], action: function () { Saver.preview(l[0]); } };
+    }));
+  }
+  // The Screensaver row on Appearance: what it's set to, and its page.
+  function saverRows() {
+    var s = S();
+    if (typeof Saver !== 'undefined' && Saver.footage) Saver.footage(function () {});
+    return [head('Screensaver'), page('Screensaver', 'The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.', 'Screensaver', saverPage,
+      function () { return s.saver === 'off' ? T('Off') : s.saverShow === 'dim' ? T('Dim only') : T('{n} looks', { n: SAVER_LOOKS.filter(function (l) { return typeof Saver !== 'undefined' && Saver.lookOn ? Saver.lookOn(l[0]) : true; }).length }); })];
   }
   function look() {
     var s = S(), out = [];

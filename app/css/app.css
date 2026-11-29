@@ -1540,55 +1540,90 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .mgr-empty{top:300px}
 /* Burn-in protection (burnin.js): the dimming veil over everything but fullscreen video, and the shift's
    transitions slow enough not to be seen. */
-/* TiviBro's screensaver (saver.js): almost black, nothing bright, everything moving slowly (a lap in 5 minutes). */
-.saver{position:fixed;top:0;left:0;width:1920px;height:1080px;background:#000;z-index:10000;opacity:0;pointer-events:none;transition:opacity 1.5s ease;overflow:hidden;color:#8C93A8}
+/* TiviBro's screensaver (saver.js, saverfx.js): pictures that never stand still, a thin clock that drifts, and the
+   whole layer as bright as Settings > Screensaver > Brightness says (its opacity, set by saver.js). */
+.saver{position:fixed;top:0;left:0;width:1920px;height:1080px;background:#000;z-index:10000;opacity:0;pointer-events:none;transition:opacity 1.5s ease;overflow:hidden;color:#EEF1F6}
 .saver.on{opacity:1}
 /* Just dim the screen: the same dark veil as the old dimming (.burn-veil.on), TiviBro still faintly behind it. */
 .saver.dim{background:rgba(0,0,0,.7)}
 .saver.dim .saver-layer{display:none}
-.saver-layer{position:absolute;top:0;left:0;width:1920px;height:1080px;transition:transform 4s ease}
-.saver .sv-time{font-size:220px;font-weight:200;letter-spacing:-6px;line-height:1}
-.saver .sv-date{font-size:34px;font-weight:400;letter-spacing:1px;opacity:.8;margin-top:14px;padding-left:10px}
-/* Moved in whole pixels by saver.js wander() (a CSS drift slid the text by fractions of a pixel and it shimmered). */
-.saver .sv-wander{position:absolute;left:300px;top:300px}
-.saver .sv-row .sv-time{font-size:130px}
-/* The teams look: wider (the cards), so it starts further left and wanders less. */
-.saver .sv-wander.wide{left:140px;top:110px}
-/* A game as a scoreboard card (saver.js gameCard): both teams with their logos (ESPN's), the score or the start time
-   in the middle with the clock or "Final" under it, a red LIVE while it's on.  Dim greys on near-black, for OLED. */
-.saver .sv-games{margin-top:48px;display:flex;flex-direction:column;gap:18px;width:1040px}
-.saver .sv-card{display:flex;align-items:center;height:116px;padding:0 34px;border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#A3AABD}
-.saver .sv-card.small{width:820px;height:96px;margin-top:44px}
-.saver .sv-team{flex:1;display:flex;align-items:center;gap:20px;font-size:34px;font-weight:400;min-width:0}
-.saver .sv-team span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.saver .sv-team.r{justify-content:flex-end;text-align:right}
-.saver .sv-logo{width:64px;height:64px;object-fit:contain;flex:none;opacity:.9}
-.saver .sv-card.small .sv-logo{width:52px;height:52px}
-.saver .sv-mid{width:250px;flex:none;text-align:center}
-.saver .sv-mid b{display:block;font-size:44px;font-weight:500;color:#C3C8D4;letter-spacing:1px}
-.saver .sv-mid small{display:block;font-size:22px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#7D8499;margin-top:4px}
-.saver .sv-card.live small{color:#C46A55}
-.saver .sv-card.live small:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#C46A55;margin-right:10px;vertical-align:2px}
-@keyframes svG1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(420px,160px) scale(1.25)}}
-@keyframes svG2{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-380px,-120px) scale(.9)}}
-@keyframes svG3{0%,100%{transform:translate(0,0)}50%{transform:translate(260px,-220px)}}
-.saver .sv-glow{position:absolute;border-radius:50%}
-.saver .g1{left:180px;top:120px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(28,63,140,.6),rgba(0,0,0,0));animation:svG1 90s ease-in-out infinite}
-.saver .g2{left:900px;top:300px;width:1000px;height:760px;background:radial-gradient(closest-side,rgba(14,90,99,.5),rgba(0,0,0,0));animation:svG2 120s ease-in-out infinite}
-.saver .g3{left:520px;top:560px;width:760px;height:520px;background:radial-gradient(closest-side,rgba(74,42,122,.4),rgba(0,0,0,0));animation:svG3 150s ease-in-out infinite}
-@keyframes svCorner{0%,24%{transform:translate(0,0)}25%,49%{transform:translate(1180px,0)}50%,74%{transform:translate(1180px,-720px)}75%,100%{transform:translate(0,-720px)}}
-.saver .sv-corner{position:absolute;left:120px;top:860px;animation:svCorner 1200s steps(1) infinite;will-change:transform}
-.saver .sv-corner .sv-time,.saver .sv-topclock .sv-time{font-size:72px;letter-spacing:-2px}
-.saver .sv-corner .sv-date,.saver .sv-topclock .sv-date{font-size:22px;margin-top:6px;padding-left:0}
+.saver-layer{position:absolute;top:0;left:0;width:1920px;height:1080px;transition:transform 4s ease,opacity 1.5s ease}
+/* The moving picture (saverfx.js, a small canvas scaled up) or the space station footage, faded in once drawn. */
+.saver .sv-fx,.saver .sv-video{position:absolute;top:0;left:0;width:1920px;height:1080px;opacity:0;transition:opacity 2s ease}
+.saver .sv-fx.in,.saver .sv-video.in{opacity:1}
+.saver .sv-video{object-fit:cover;background:#000}
+.saver .sv-shade{position:absolute;top:0;left:0;width:1920px;height:1080px}
+.saver .sv-shade.tr{background:linear-gradient(200deg,rgba(0,0,0,.5),rgba(0,0,0,0) 42%)}
+.saver .sv-shade.tl{background:linear-gradient(160deg,rgba(0,0,0,.5),rgba(0,0,0,0) 40%)}
+.saver .sv-shade.bl{background:linear-gradient(20deg,rgba(0,0,0,.55),rgba(0,0,0,0) 45%)}
+/* Whatever saver.js glides (drift): composited, so it moves by fractions of a pixel without stepping. */
+.saver .sv-move{position:absolute;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.saver .sv-time{font-size:200px;font-weight:200;letter-spacing:-4px;line-height:.9;white-space:nowrap;text-shadow:0 4px 40px rgba(0,0,0,.35)}
+.saver .sv-time small{font-size:.22em;font-weight:300;letter-spacing:1px;margin-left:.25em;opacity:.75}
+.saver .sv-date{font-size:26px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;opacity:.78;margin-top:28px;white-space:nowrap}
+.saver .sv-chip{display:inline-block;margin-top:32px;padding:10px 24px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);font-size:24px;max-width:900px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saver .sv-chip:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#7FB2FF;margin-right:12px;vertical-align:2px}
+.saver .sv-chip.live:before{background:#FF4D4D;box-shadow:0 0 12px #FF4D4D}
+/* Where the clock sits on each look, and its size. */
+.saver .at-l{left:130px;top:330px}
+.saver .at-tr{right:120px;top:100px;text-align:right}
+.saver .at-tl{left:120px;top:96px}
+.saver .at-bl{left:120px;bottom:110px}
+.saver .at-top{left:0;width:1920px;top:150px;text-align:center}
+.saver .at-bottom{left:0;width:1920px;bottom:110px;text-align:center}
+.saver .at-top .sv-time,.saver .at-tr .sv-time{font-size:170px}
+.saver .at-tl .sv-time,.saver .at-bottom .sv-time{font-size:140px}
+/* Glass: a frosted card with the clock and what's next, over slow colour. */
+.saver .sv-glass{left:150px;top:270px;width:760px;padding:56px 64px;border-radius:36px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.saver .sv-glass .sv-time{font-size:190px;text-shadow:none}
+.saver .sv-rule{height:1px;background:rgba(255,255,255,.22);margin:40px 0 28px}
+.saver .sv-kick{font-size:20px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;opacity:.6}
+.saver .sv-next{font-size:34px;font-weight:600;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saver .sv-nextsub{font-size:26px;opacity:.7;margin-top:6px}
+/* Clock: one big thin clock, the seconds beside it, a line filling across each minute. */
+.saver .sv-sheen{left:-500px;top:-500px;width:2400px;height:1700px;background:radial-gradient(closest-side,#1B2433,rgba(5,7,11,0))}
+.saver .sv-big{left:150px;top:230px}
+.saver .sv-big .sv-date{margin:0 0 10px;font-size:24px;opacity:.55}
+.saver .sv-big .sv-row{display:flex;align-items:flex-start}
+.saver .sv-big .sv-time{font-size:400px;font-weight:100;letter-spacing:-10px}
+.saver .sv-secs{font-size:90px;font-weight:200;opacity:.5;margin:56px 0 0 30px}
+.saver .sv-ap{font-size:30px;letter-spacing:.2em;opacity:.6;margin:6px 0 0 34px}
+.saver .sv-bar{position:relative;width:1000px;height:2px;background:rgba(255,255,255,.12);margin-top:50px}
+.saver .sv-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff;transition:width 1s linear}
+.saver .sv-line{font-size:30px;margin-top:34px;opacity:.82;white-space:nowrap}
+/* My teams: a scoreboard card, each game with its sport's badge (saver.js BADGE), gliding over the teams' colours. */
+.saver .sv-board{left:0;top:0;width:1240px;padding:44px 26px 20px;border-radius:40px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.saver .sv-bhead{display:flex;align-items:flex-end;justify-content:space-between;padding:0 34px 26px}
+.saver .sv-bhead .sv-time{font-size:110px;letter-spacing:-2px;text-shadow:none}
+.saver .sv-bhead .sv-date{margin:0;font-size:22px}
+.saver .sv-g{display:flex;align-items:center;height:104px;padding:0 34px;border-top:1px solid rgba(255,255,255,.08)}
+.saver .sv-g:first-of-type{border-top:0}
+.saver .sv-g>*{margin-right:22px}
+.saver .sv-badge{flex:none;display:flex;align-items:center;width:150px;height:46px;border-radius:14px;padding:0 14px;box-sizing:border-box;font-weight:700;font-size:21px;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
+.saver .sv-badge svg{width:26px;height:26px;flex:none;margin-right:10px}
+.saver .sv-g img{width:58px;height:58px;object-fit:contain;flex:none}
+.saver .sv-tm{font-size:30px;font-weight:600;width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.saver .sv-sc{font-size:40px;font-weight:300;width:150px;text-align:center;flex:none;white-space:nowrap}
+.saver .sv-vs{width:150px;text-align:center;opacity:.4;font-size:24px;flex:none}
+.saver .sv-when{margin:0 0 0 auto!important;text-align:right;font-size:24px;opacity:.85;white-space:nowrap}
+.saver .sv-when b{display:block;margin-top:4px;font-weight:600}
+.saver .sv-live{color:#FF6B6B;font-weight:700;letter-spacing:.1em;font-size:20px}
+.saver .sv-live:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#FF4D4D;margin-right:8px;vertical-align:1px}
+/* From your Plex: a backdrop, dimmed and slowly zooming, with its title. */
 @keyframes svKen{0%{transform:scale(1.04) translate(0,0)}100%{transform:scale(1.16) translate(-60px,-30px)}}
 .saver .sv-art{position:absolute;top:0;left:0;width:1920px;height:1080px;background-size:cover;background-position:center;opacity:0;transition:opacity 3s ease;animation:svKen 120s ease-in-out infinite alternate}
-.saver .sv-art.in{opacity:.5}
+.saver .sv-art.in{opacity:.6}
 .saver .sv-artshade{position:absolute;top:0;left:0;width:1920px;height:1080px;background:linear-gradient(180deg,rgba(0,0,0,.8) 0,rgba(0,0,0,.35) 16%,rgba(0,0,0,0) 34%),linear-gradient(0deg,#000 0,rgba(0,0,0,.75) 28%,rgba(0,0,0,0) 60%),linear-gradient(90deg,rgba(0,0,0,.6) 0,rgba(0,0,0,0) 45%)}
-.saver .sv-title{position:absolute;left:120px;bottom:110px;color:#A3A9BA;will-change:transform}
-.saver .sv-kicker{font-size:18px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#6F8BC2}
-.saver .sv-name{font-size:64px;font-weight:300;color:#B9BECB;margin:10px 0}
-.saver .sv-facts{font-size:24px;font-weight:300}
-.saver .sv-topclock{position:absolute;right:120px;top:90px;text-align:right}
+.saver .sv-title{left:120px;bottom:110px}
+.saver .sv-title .sv-kick{color:#8FB0EE;opacity:1;font-size:18px}
+.saver .sv-name{font-size:64px;font-weight:300;margin:10px 0}
+.saver .sv-facts{font-size:24px;font-weight:300;opacity:.75}
+.saver .at-tr.small .sv-time{font-size:90px;letter-spacing:-2px}
+.saver .at-tr.small .sv-date,.saver .sv-corner .sv-date{font-size:20px;margin-top:12px}
+/* The bouncing logo's clock: a small one that changes corner every five minutes. */
+@keyframes svCorner{0%,24%{transform:translate(0,0)}25%,49%{transform:translate(1180px,0)}50%,74%{transform:translate(1180px,-720px)}75%,100%{transform:translate(0,-720px)}}
+.saver .sv-corner{position:absolute;left:120px;top:860px;animation:svCorner 1200s steps(1) infinite;will-change:transform;opacity:.7}
+.saver .sv-corner .sv-time{font-size:72px;letter-spacing:-2px}
 /* The bouncing V (saver.js bounce): across in 21 s and down in 10.9 s, both 80 px a second, turning at the walls. */
 @keyframes svBx{from{transform:translateX(0)}to{transform:translateX(1680px)}}
 @keyframes svBy{from{transform:translateY(0)}to{transform:translateY(870px)}}

@@ -863,20 +863,26 @@ Set a PIN under **Settings > Parental controls**, then **Hold OK** on any channe
 
 ### Screensaver
 
-An OLED screen left on the same picture can wear in.  After a while with no button pressed (5 minutes unless you choose), while nothing plays (a video in the guide's preview, picture-in-picture or Multiview counts as playing), TiviBro's screensaver makes the screen almost black with one of these, a new one every 4 minutes:
+An OLED screen left on the same picture can wear in.  After a while with no button pressed (5 minutes unless you choose), while nothing plays (a video in the guide's preview, picture-in-picture or Multiview counts as playing), TiviBro's screensaver comes on with the looks you pick, a new one every 5 minutes unless you choose:
 
-- **Clock**: a big, dim clock and the date, slowly wandering round the screen, with your next game under it.
-- **Aurora**: dark colours slowly drifting into each other, with a small clock that changes corner.  It is left out while Memory-safe playback is on (Settings > Playback), which TiviBro also turns on by itself after it closes unexpectedly; the Aurora switch then says so.
+- **From the space station**: NASA's footage of the Earth from the International Space Station, three seamless scenes, the clock in the dark part of the picture.  Off until you turn it on; then the TV downloads about 27 MB once (it needs the network helper).  Not over a paused video, which keeps the TV's player.
+- **Earth at night**: the Earth turning slowly, city lights on the dark side and a thin edge of daylight, from NASA's Blue Marble and Black Marble maps.
+- **Sunrise from space**: the sun coming up over the edge of the Earth, the clock above it.
+- **Northern lights**: curtains of light over mountains, mirrored in a lake.
+- **Nebula**: a cloud of gas and stars drifting slowly.
+- **Glass**: slow colour behind a frosted card with the clock and your next game.
+- **Clock**: one big thin clock, the seconds beside it and a line filling across each minute, with your next game.
+- **My teams**: your teams' games on a card that glides slowly, each with its sport's badge (NBA, NHL, NFL, college and the rest), both logos, the score or start time, LIVE while it's on, over the teams' own colours.
 - **From your Plex**: a picture from your Plex home, dimmed and slowly moving, with its title.
-- **My teams**: your teams' games as scoreboard cards (both logos, the score or start time, LIVE while it's on), when they have one coming up.
+- **Bouncing logo**: the TiviBro V gliding from wall to wall like the old DVD screensaver.
 
-A look with nothing to show is skipped.  Nothing stays in one place: each look moves slowly, and the whole screen shifts a few pixels every minute.  Over a **paused video** it comes on too, after its own wait (5 minutes unless you choose).  The first button you press only brings TiviBro back, so it never changes the channel by accident.  While it shows, the TV's own screensaver waits; an hour in, it takes over for the night (or TiviBro's keeps going, if you choose).
+The moving pictures are drawn by the TV's graphics chip, a little smaller than the screen and scaled up, and get smaller still on a TV that can't keep up.  A look with nothing to show (no game, no Plex, no footage yet) is skipped; the two Earth pictures are left out while Memory-safe playback is on.  Nothing stays in one place: the pictures move, the clock and cards glide smoothly, and the whole screen shifts a few pixels every minute.  **Brightness** (Dim, Medium, Full) sets how bright it all is.  Over a **paused video** it comes on too, after its own wait (5 minutes unless you choose).  The first button you press only brings TiviBro back, so it never changes the channel by accident.  While it shows, the TV's own screensaver waits; an hour in, it takes over for the night (or TiviBro's keeps going, if you choose).
 
 **Turn the screen off instead** skips the looks: with nothing playing, the screen goes off the way the TV's own Screen off does (the sound too), and any button turns it back on.  Over a paused video the looks still show.  It needs a rooted TV (the Homebrew Channel): other TVs don't let an app turn their screen off, so there the screen dims instead, and TiviBro says so the first time.
 
 **What it shows: Just dim the screen** leaves out the looks: after the wait, a dark veil comes over TiviBro (still faintly visible behind it), as the dimming did before the screensaver came in.  Over a paused video the looks still show.
 
-Turn it off, pick the looks, set the waits or **Preview** it in [Settings > Appearance > Screensaver](#settings-appearance).  With it off, the screen dims after 10 minutes instead (Burn-in protection).
+Turn it off, pick the looks, set the waits and the brightness, or **Preview** all of them or one, on its own page: [Settings > Appearance > Screensaver](#settings-appearance).  With it off, the screen dims after 10 minutes instead (Burn-in protection).
 
 ### Opening TiviBro from other apps
 
@@ -1491,13 +1497,20 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | Setting | Choices | What it does |
 |---|---|---|
 | **Burn-in protection** | **Pixel shift and dimming** · Pixel shift only · Off | For OLED TVs left on the guide or a menu: every 90 seconds the screen moves a few pixels (4 at most), and after 10 minutes without a key press it dims until you press one (that key only wakes it), unless the screensaver below is on.  Fullscreen video is left alone. |
-| **Screensaver** | **On** · Off | Under **Screensaver**.  TiviBro's own screensaver for OLED TVs: see [Screensaver](#screensaver).  Off: the screen dims instead (Burn-in protection). |
+| **Screensaver** | | Its own page under **Screensaver**, with the settings below.  See [Screensaver](#screensaver). |
+| **Screensaver** *(on its page)* | **On** · Off | TiviBro's own screensaver for OLED TVs.  Off: the screen dims instead (Burn-in protection). |
 | **Starts after** | 2 · **5** · 10 · 15 · 30 minutes | How long without a button press before it comes on. |
+| **What it shows** | **The looks below** · Just dim the screen | Just dim the screen: a dark veil over TiviBro instead of the looks. |
+| **Turn the screen off instead** | On · **Off** | With nothing playing, the screen goes off (a rooted TV; others dim instead). |
 | **Over a paused video** | Never · 2 · **5** · 10 minutes | A paused picture is the hardest on an OLED screen. |
-| **Clock**, **Aurora**, **From your Plex**, **My teams** | **On** | Each look on or off.  With several on, they take turns every 4 minutes; one with nothing to show is skipped. |
+| **From the space station** | On · **Off** | Under **Looks**.  NASA's footage from the space station, downloaded once (about 27 MB) when you turn it on.  The row under it says how the download is going. |
+| **Earth at night**, **Sunrise from space**, **Northern lights**, **Nebula**, **Glass**, **Clock**, **My teams**, **From your Plex**, **Bouncing logo** | **On** | Each look on or off.  One with nothing to show is skipped. |
 | **Family-friendly pictures only** *(From your Plex on)* | **On** · Off | Leaves titles rated R, NC-17 or TV-MA, and ones with no rating, out of the From your Plex look. |
+| **Remove the space station footage** *(downloaded, look off)* | | Frees the space it takes on the TV. |
+| **Brightness** | Dim · **Medium** · Full | Under **How it looks**.  How bright the pictures and the clock are. |
+| **Change the look** | Every 2 · **5** · 10 · 30 minutes · Stay on one | How long each look stays when several are on. |
 | **After an hour** | **Let the TV take over** · Keep going | When nobody has come back: the TV's own screensaver (or screen off) takes over, or TiviBro's keeps going. |
-| **Preview** | | Shows it now.  Any button comes back. |
+| **Preview**, **Preview one look** | | Shows the looks now in turn, or the one you pick.  Any button comes back. |
 | **Start screen** | **Guide** · Channels screen | Under **Start and navigation**.  What TiviBro opens on, and where **Back** from other screens leads. |
 | **Lists open on** | **Where I left off** · The first group · A group I pick | Where the selection is when TiviBro opens.  Where I left off is the group and channel you were on last; the other two start at the top of that group (unless a channel is already playing).  With **A group I pick**, **Group to open on** chooses it: any group, Favorites and All channels too. |
 | **Channels screen in the menu** | On · **Off** | The plain channel list (without the guide) in the side menu.  Off, **Green** in the guide still opens it.  Always there while TiviBro starts on it. |

@@ -15,6 +15,7 @@ Open-source licenses and credits**.  The phone app shows its own list under **Ab
 | QR Code Generator for JavaScript, Kazuhiko Arase | | MIT | `app/vendor/qrcode.js`, license in its header |
 | Roboto and Roboto Mono (subsets: digits and the colon) | | Apache-2.0 | `app/fonts/digits*.woff`, license in `app/fonts/LICENSE-roboto.txt` |
 | DejaVu Sans (a subset, renamed TiviBro Symbols) | | Bitstream Vera license, DejaVu changes public domain | `app/fonts/symbols.woff`, license in `app/fonts/LICENSE.txt` |
+| NASA Blue Marble and Black Marble maps of the Earth (NASA Earth Observatory), made smaller | | Public domain (NASA) | `app/img/saver/earth-day.jpg`, `app/img/saver/earth-night.jpg`, for the screensaver's Earth looks |
 
 ## In the network helper (part of the TV app)
 
@@ -52,6 +53,9 @@ written offer for the corresponding source (`restore/licenses/`); the source is 
 
 TiviBro talks to these services from your TV, with your own keys where one is needed.  Their own terms apply.
 
+- **NASA**, the screensaver's space station footage: three short loops cut from "Earth Views" (Johnson Space Center, 2021,
+  public domain, images.nasa.gov) by `scripts/saver-footage.sh`, kept on TiviBro's GitHub release `saver-footage-1` and
+  downloaded to the TV only when the look is turned on.  NASA does not endorse TiviBro.
 - **TMDB**, movie and show details and posters.  This product uses the TMDB API but is not endorsed or certified by TMDB.
 - **Trakt**, watched history and lists as My media shelves.  TiviBro uses Trakt but is not endorsed or certified by Trakt.
 - **OpenSubtitles.com**, subtitles for Find subtitles.

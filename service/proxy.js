@@ -305,8 +305,10 @@ function create(opts) {
     if (req.url.indexOf('/stalker/') === 0 && req.method !== 'POST') return Stalker.handle(req, res, ALLOW, log, ownPort());
     // A recording's file, for the TV's player (which can't send the secret); the list and the controls need it.
     if (req.url.indexOf('/record/file/') === 0 || (req.url.indexOf('/record/ts/') === 0 && req.method !== 'POST')) return require('./record').handle(req, res, ALLOW, log);
+    // The screensaver's space station footage (saverclips.js), for the TV's player, which can't send the secret.
+    if (req.url.indexOf('/saver/clip/') === 0) return require('./saverclips').handle(req, res, ALLOW, log);
     var ctlRoute = req.url.indexOf('/stalker/') === 0 ? 'stalker' : req.url.indexOf('/editor/') === 0 ? 'editor' : req.url.indexOf('/companion/') === 0 ? 'companion' : req.url.indexOf('/kv/') === 0 ? 'kv' : req.url.indexOf('/live/') === 0 ? 'live' : req.url.indexOf('/media/') === 0 ? 'media' : req.url.indexOf('/record/') === 0 ? 'record' :
-      req.url.indexOf('/convert/') === 0 ? 'convert' : req.url.indexOf('/ffmpeg/') === 0 ? 'ffmpeg' : req.url.indexOf('/net/dns') === 0 ? 'dns' : '';
+      req.url.indexOf('/convert/') === 0 ? 'convert' : req.url.indexOf('/ffmpeg/') === 0 ? 'ffmpeg' : req.url.indexOf('/saver/') === 0 ? 'saver' : req.url.indexOf('/net/dns') === 0 ? 'dns' : '';
     if (ctlRoute) {
       res.setHeader('Access-Control-Allow-Origin', '*');
       if (opts.ctl && !sameText(req.headers['x-tivibro-ctl'], opts.ctl)) { res.writeHead(403, { 'Content-Type': 'application/json' }); return res.end('{"error":"not allowed","code":"ctl"}'); }
@@ -319,6 +321,7 @@ function create(opts) {
       if (ctlRoute === 'record') return require('./record').handle(req, res, ALLOW, log);
       if (ctlRoute === 'convert') return Convert.control(req, res, ALLOW, log, ownPort(), redact);
       if (ctlRoute === 'ffmpeg') return Ffmpeg.handle(req, res, ALLOW);
+      if (ctlRoute === 'saver') return require('./saverclips').handle(req, res, ALLOW, log);
       if (!opts.companion) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"no phone app connection in this helper"}'); }
       return opts.companion.control(req, res, req.url.split('?')[0]);
     }

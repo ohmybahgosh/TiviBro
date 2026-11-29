@@ -13,13 +13,20 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | Setting | Choices | What it does |
 |---|---|---|
 | **Burn-in protection** | **Pixel shift and dimming** · Pixel shift only · Off | For OLED TVs left on the guide or a menu: every 90 seconds the screen moves a few pixels (4 at most), and after 10 minutes without a key press it dims until you press one (that key only wakes it), unless the screensaver below is on.  Fullscreen video is left alone. |
-| **Screensaver** | **On** · Off | Under **Screensaver**.  TiviBro's own screensaver for OLED TVs: see [Screensaver](Screensaver).  Off: the screen dims instead (Burn-in protection). |
+| **Screensaver** | | Its own page under **Screensaver**, with the settings below.  See [Screensaver](Screensaver). |
+| **Screensaver** *(on its page)* | **On** · Off | TiviBro's own screensaver for OLED TVs.  Off: the screen dims instead (Burn-in protection). |
 | **Starts after** | 2 · **5** · 10 · 15 · 30 minutes | How long without a button press before it comes on. |
+| **What it shows** | **The looks below** · Just dim the screen | Just dim the screen: a dark veil over TiviBro instead of the looks. |
+| **Turn the screen off instead** | On · **Off** | With nothing playing, the screen goes off (a rooted TV; others dim instead). |
 | **Over a paused video** | Never · 2 · **5** · 10 minutes | A paused picture is the hardest on an OLED screen. |
-| **Clock**, **Aurora**, **From your Plex**, **My teams** | **On** | Each look on or off.  With several on, they take turns every 4 minutes; one with nothing to show is skipped. |
+| **From the space station** | On · **Off** | Under **Looks**.  NASA's footage from the space station, downloaded once (about 27 MB) when you turn it on.  The row under it says how the download is going. |
+| **Earth at night**, **Sunrise from space**, **Northern lights**, **Nebula**, **Glass**, **Clock**, **My teams**, **From your Plex**, **Bouncing logo** | **On** | Each look on or off.  One with nothing to show is skipped. |
 | **Family-friendly pictures only** *(From your Plex on)* | **On** · Off | Leaves titles rated R, NC-17 or TV-MA, and ones with no rating, out of the From your Plex look. |
+| **Remove the space station footage** *(downloaded, look off)* | | Frees the space it takes on the TV. |
+| **Brightness** | Dim · **Medium** · Full | Under **How it looks**.  How bright the pictures and the clock are. |
+| **Change the look** | Every 2 · **5** · 10 · 30 minutes · Stay on one | How long each look stays when several are on. |
 | **After an hour** | **Let the TV take over** · Keep going | When nobody has come back: the TV's own screensaver (or screen off) takes over, or TiviBro's keeps going. |
-| **Preview** | | Shows it now.  Any button comes back. |
+| **Preview**, **Preview one look** | | Shows the looks now in turn, or the one you pick.  Any button comes back. |
 | **Start screen** | **Guide** · Channels screen | Under **Start and navigation**.  What TiviBro opens on, and where **Back** from other screens leads. |
 | **Lists open on** | **Where I left off** · The first group · A group I pick | Where the selection is when TiviBro opens.  Where I left off is the group and channel you were on last; the other two start at the top of that group (unless a channel is already playing).  With **A group I pick**, **Group to open on** chooses it: any group, Favorites and All channels too. |
 | **Channels screen in the menu** | On · **Off** | The plain channel list (without the guide) in the side menu.  Off, **Green** in the guide still opens it.  Always there while TiviBro starts on it. |

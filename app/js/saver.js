@@ -1,18 +1,27 @@
-/* TiviBro's own screensaver, for OLED TVs (Settings > Appearance > Screensaver).  After some minutes without a key
-   press while nothing plays (and, on its own clock, over a paused video), the screen goes
-   almost black with the looks turned on in Settings, a new one every 4 minutes when there are several:
-     clock    a big, thin, dim clock and the date, wandering slowly round the screen, with your next game under it;
-     aurora   very dark coloured glows drifting into each other, with a small clock that changes corner;
+/* TiviBro's own screensaver (Settings > Appearance > Screensaver).  After some minutes without a key press while
+   nothing plays (and, on its own clock, over a paused video), the looks turned on in Settings take turns, a new one
+   every few minutes (saverMix):
+     space    NASA's footage from the space station: three seamless loops, downloaded once by the helper
+              (service/saverclips.js) when the look is turned on, with the clock in the dark part of the picture;
+     globe    the Earth at night turning slowly, city lights and a thin daylight edge (saverfx.js draws the moving
+     horizon  sunrise over the edge of the Earth                                 pictures, with WebGL);
+     aurora   northern lights over a mountain lake;
+     nebula   a slowly drifting nebula;
+     glass    slow colour behind a frosted card with the clock and your next game;
+     clock    one big thin clock with the seconds and a line filling across each minute;
+     teams    your teams' games on a scoreboard card, each with its sport's badge, over the teams' colours;
      library  a backdrop from your Plex home, dimmed and slowly zooming, with its title;
-     teams    your teams' games (live scores first, then what's next) with the clock, wandering like the clock;
      bounce   the TiviBro V gliding corner to corner like the old DVD screensaver, a new colour at each wall.
-   A look with nothing to show (no Plex, no game today) is skipped.  Settings: saver ('off' turns it off),
-   saverLooks ({ clock, aurora, library, teams, bounce }: false leaves one out), saverAfter and saverPaused (minutes;
-   saverPaused 0: never over a paused video), saverHour ('keep': never hand over to the TV).
-   Nothing stays in one place (the whole layer also moves a few pixels every minute), there is no white and no fixed
-   bar.  The first key press only takes it away (Burnin.activity drops it).  While it shows, and while it waits to
-   start, the TV's own screensaver is held off (Awake asks Saver.holds); after an hour, with "Let the TV take over"
-   (the default), TiviBro stops holding it, so the TV's screensaver or screen-off takes over for the night.
+   A look with nothing to show (no Plex, no game, no footage yet, no WebGL) is skipped; the clock when none is left.
+   Settings: saver ('off' turns it off), saverLooks ({ name: false } leaves one out; space is off until turned on),
+   saverMix (minutes per look, 0: stay on one), saverBright ('low' | 'mid' | 'full': the layer's opacity),
+   saverAfter and saverPaused (minutes; saverPaused 0: never over a paused video), saverHour ('keep': never hand over
+   to the TV).
+   Nothing stands still: the pictures move, the clock and cards glide on slow paths (drift, every frame, by fractions
+   of a pixel on a composited layer, so the movement is smooth), and the whole layer moves a few pixels every minute.
+   The first key press only takes it away (Burnin.activity drops it).  While it shows, and while it waits to start,
+   the TV's own screensaver is held off (Awake asks Saver.holds); after an hour, with "Let the TV take over" (the
+   default), TiviBro stops holding it, so the TV's screensaver or screen-off takes over for the night.
    'off' leaves the older behaviour: the screen just dims (Burnin).
    saverScreenOff: instead of a look, with nothing playing, the screen is turned off as the TV's own "Screen off" does
    (the helper asks the TV, service.js screen); the first button turns it on again.  Over a paused video the looks
@@ -23,15 +32,23 @@
 var Saver = (function () {
   'use strict';
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
-  var homeRated = true, LOOKS = ['clock', 'aurora', 'library', 'teams', 'bounce'], MIX_MS = 4 * 60000, HOUR = 3600000, SHIFT = [[0, 0], [6, 2], [8, -4], [2, -8], [-4, -6], [-8, 0], [-6, 6], [0, 8]];
+  var homeRated = true, HOUR = 3600000, SHIFT = [[0, 0], [6, 2], [8, -4], [2, -8], [-4, -6], [-8, 0], [-6, 6], [0, 8]];
+  var LOOKS = ['space', 'globe', 'horizon', 'aurora', 'nebula', 'glass', 'clock', 'teams', 'library', 'bounce'];
+  var OFF_UNTIL_ASKED = { space: 1 }, BRIGHT = { low: .55, mid: .8, full: 1 };
   var last = Date.now(), dark = false, refused = false, dimShown = false, refusedSaid = false, el = null, on = false, since = 0, look = '', lookAt = 0, ticks = [], shiftAt = 0, handed = false, home = null, homeAt = 0;
+  var fx = null, only = '', broken = {}, scene = -1, clips = { state: 'none', percent: 0, have: [], size: 0 }, clipsAt = 0, failedAt = 0;
 
   function S() { return (typeof Store !== 'undefined' && Store.settings) || {}; }
   function enabled() { return S().saver !== 'off'; }
   // "Just dim the screen" chosen instead of the looks.
   function dimOnly() { return S().saverShow === 'dim'; }
-  // The looks turned on in Settings (all unless one is turned off; never none: the clock then).
-  function looksOn() { var o = S().saverLooks || {}, l = LOOKS.filter(function (k) { return o[k] !== false; }); return l.length ? l : ['clock']; }
+  // Whether a look is turned on in Settings: all are unless turned off, but the space station waits to be asked for.
+  function lookOn(k) { var o = S().saverLooks || {}; return OFF_UNTIL_ASKED[k] ? o[k] === true : o[k] !== false; }
+  // The looks turned on in Settings (never none: the clock then).
+  function looksOn() { var l = LOOKS.filter(lookOn); return l.length ? l : ['clock']; }
+  // How long each look stays before the next (0: it stays).
+  function mixMs() { var v = S().saverMix; return v === 0 || v === '0' ? 0 : (+v || 5) * 60000; }
+  function bright() { return BRIGHT[S().saverBright] || BRIGHT.mid; }
   function after() { return (+S().saverAfter || 5) * 60000; }
   function pausedAfter() { var v = S().saverPaused; return v === 0 || v === '0' ? 0 : (+v || 5) * 60000; }
   function paused() { return typeof Player !== 'undefined' && !!Player.current && !!Player.userPaused; }
@@ -59,7 +76,8 @@ var Saver = (function () {
       powerNow().then(function (st) { if (dark && st === 'Active') { dark = false; last = Date.now(); if (typeof Log !== 'undefined') Log.info('app', 'Screen on again (the TV woke it)'); } }, function () {});
       return;
     }
-    if (on) { if (now - shiftAt > 60000) nudge(); if (!dimShown && now - lookAt > MIX_MS) pick(); if (!handed && S().saverHour !== 'keep' && now - since > HOUR) handOver(); return; }
+    footageSoon(now);
+    if (on) { if (now - shiftAt > 60000) nudge(); if (!dimShown && !only && mixMs() && now - lookAt > mixMs()) pick(); if (!handed && S().saverHour !== 'keep' && now - since > HOUR) handOver(); return; }
     if (due({ enabled: enabled(), hidden: document.hidden, playing: playing(), paused: paused(), idle: now - last, after: after(), pausedAfter: pausedAfter() })) start1();
   }
   /* What comes on: over a paused video always the looks; with nothing playing the screen off (where the TV allows
@@ -100,43 +118,63 @@ var Saver = (function () {
   }
 
   /* ---------- Showing ---------- */
-  /* On, with the looks, or [dim]: only a dark veil over the screen (app.css .saver.dim), nothing drawn on it. */
-  function show(dim) {
+  /* On, with the looks, or [dim]: only a dark veil over the screen (app.css .saver.dim), nothing drawn on it.
+     [which]: one look only (a preview of it from Settings). */
+  function show(dim, which) {
     if (on) return;
-    on = true; since = Date.now(); handed = false; look = ''; dimShown = !!dim;
+    on = true; since = Date.now(); handed = false; look = ''; dimShown = !!dim; only = which || '';
     if (!el) { el = document.createElement('div'); el.id = 'saver'; el.className = 'saver'; document.body.appendChild(el); }
     el.innerHTML = '<div class="saver-layer" id="saverLayer"></div>';
     if (dim) el.classList.add('dim'); else el.classList.remove('dim');
     el.classList.add('on');
     if (dim) { if (typeof Log !== 'undefined') Log.info('app', 'Screensaver on (dimmed)'); return; }
-    if (typeof Log !== 'undefined') Log.info('app', 'Screensaver on (' + looksOn().join(', ') + ')');
-    readHome(); readGames();
+    if (typeof Log !== 'undefined') Log.info('app', 'Screensaver on (' + (only || looksOn().join(', ')) + ')');
+    readHome(); readGames(); footage();
     pick(); nudge();
-    ticks.push(setInterval(clock, 15000), setInterval(wander, 1000));
+    ticks.push(setInterval(clock, 1000));
   }
   function hide() {
     if (!on) return false;
-    on = false; dimShown = false; ticks.forEach(clearInterval); ticks = [];
+    on = false; dimShown = false; only = ''; ticks.forEach(clearInterval); ticks = [];
+    stopLook();
     if (el) { el.classList.remove('on'); el.innerHTML = ''; }
     if (typeof Log !== 'undefined') Log.info('app', 'Screensaver off after ' + Math.round((Date.now() - since) / 60000) + ' min');
     return true;
   }
-  // The whole layer a few pixels elsewhere, once a minute (on top of each look's own slow drift).
+  // The look going away: its moving picture stopped and the footage let go (the TV's decoder is wanted back).
+  function stopLook() {
+    if (fx) { fx.stop(); fx = null; }
+    var v = el && el.querySelector ? el.querySelector('video') : null;
+    if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+  }
+  // The whole layer a few pixels elsewhere, once a minute (on top of each look's own movement).
   function nudge() {
     shiftAt = Date.now();
     var l = document.getElementById('saverLayer'); if (!l) return;
     var p = SHIFT[Math.floor(Math.random() * SHIFT.length)];
     l.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
+    l.style.opacity = bright();
   }
-  /* The looks turned on that have something to show now: the library one needs Plex home titles, the teams one a
-     game; aurora's large glows are left out on a TV short of memory.  The clock when none is left. */
+  function memSafe() { return typeof Player !== 'undefined' && !!Player.memSafe; }
+  function gl() { return typeof SaverFx !== 'undefined' && SaverFx.ok(); }
+  /* Whether a look has something to show now: the space station its footage (and no paused video holding the
+     player), the drawn pictures WebGL (the Earth's large maps not on a TV short of memory), Plex its titles, the
+     teams a game.  One that failed this session is left out. */
+  function can(k) {
+    if (broken[k]) return false;
+    if (k === 'space') return clips.state === 'ready' && !paused() && !!(typeof Net !== 'undefined' && Net.port);
+    if (k === 'globe' || k === 'horizon') return gl() && !memSafe();
+    if (k === 'aurora' || k === 'nebula' || k === 'glass') return gl();
+    if (k === 'library') return homeArt().length > 0;
+    if (k === 'teams') return games().length > 0;
+    return true;
+  }
+  // The looks turned on that have something to show now (the one being previewed, if it can); the clock when none.
   function ready() {
-    var out = looksOn().filter(function (k) {
-      return k === 'library' ? homeArt().length > 0 : k === 'teams' ? games().length > 0 : k === 'aurora' ? !(typeof Player !== 'undefined' && Player.memSafe) : true;
-    });
+    var out = only ? [only].filter(can) : looksOn().filter(can);
     return out.length ? out : ['clock'];
   }
-  // The next look after the one showing (the same when only one is on, drawn again: a new backdrop).
+  // The next look after the one showing (the same when only one is on, drawn again).
   function pick() {
     lookAt = Date.now();
     var list = ready();
@@ -145,41 +183,165 @@ var Saver = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function timeNow() { return typeof U !== 'undefined' && U.hhmm ? U.hhmm(Date.now()) : new Date().toTimeString().slice(0, 5); }
   function dateNow() { try { return new Date().toLocaleDateString(typeof I18n !== 'undefined' && I18n.lang ? I18n.lang() : undefined, { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) { return new Date().toDateString(); } }
+  // "8:42 PM" as the big numbers and a small "PM" ([split]: { hm, ap }).
+  function timeParts() { var t = timeNow(), m = /^(.*\d)\s*([^\d\s].*)$/.exec(t); return m ? { hm: m[1], ap: m[2] } : { hm: t, ap: '' }; }
+  function timeHTML() { var p = timeParts(); return '<div class="sv-time"><span class="sv-hm">' + esc(p.hm) + '</span>' + (p.ap ? '<small class="sv-apm">' + esc(p.ap) + '</small>' : '') + '</div>'; }
+  var shown = { hm: '', d: '', s: -1 };
+  // Once a second: the clock's numbers when they change, and the clock look's seconds and minute line.
   function clock() {
-    [].forEach.call(document.querySelectorAll('#saver .sv-time'), function (x) { x.textContent = timeNow(); });
-    [].forEach.call(document.querySelectorAll('#saver .sv-date'), function (x) { x.textContent = dateNow(); });
+    var p = timeParts(), d = dateNow(), sec = new Date().getSeconds();
+    if (p.hm !== shown.hm || d !== shown.d) {
+      shown.hm = p.hm; shown.d = d;
+      [].forEach.call(document.querySelectorAll('#saver .sv-hm'), function (x) { x.textContent = p.hm; });
+      [].forEach.call(document.querySelectorAll('#saver .sv-apm, #saver .sv-ap'), function (x) { x.textContent = p.ap; });
+      [].forEach.call(document.querySelectorAll('#saver .sv-date'), function (x) { x.textContent = d; });
+    }
+    var s = document.querySelector('#saver .sv-secs'); if (s) s.textContent = (sec < 10 ? '0' : '') + sec;
+    var b = document.querySelector('#saver .sv-bar i'); if (b) { b.style.transition = sec === 0 ? 'none' : ''; b.style.width = (sec / 59 * 100).toFixed(2) + '%'; }
   }
-  // The look itself: one block of markup per look; the slow movement is CSS (app.css, .saver), the clock's drift wander().
+
+  /* Slow paths for what glides: a sideways and an up-and-down swing with periods that never line up, so it wanders
+     without repeating for a long while.  [ax, ay] how far, in pixels, either side. */
+  var DRIFT = { corner: [36, 22], card: [70, 44], board: [240, 110], big: [180, 110], sheen: [260, 180], title: [40, 20] };
+  function drift(t) {
+    [].forEach.call(document.querySelectorAll('#saver .sv-move'), function (x, i) {
+      var a = DRIFT[x.getAttribute('data-drift')] || DRIFT.corner, k = i * 1.7;
+      var dx = Math.sin(t * 2 * Math.PI / 173 + k) * a[0] + Math.sin(t * 2 * Math.PI / 61 + k) * a[0] * .08;
+      var dy = Math.sin(t * 2 * Math.PI / 127 + k + 1) * a[1];
+      x.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)';
+    });
+  }
+  // The clock block most looks use, at [at] (app.css .at-*), with the next game under it when [chip].
+  function clockBlock(at, chip, extra) {
+    return '<div class="sv-move at-' + at + (extra ? ' ' + extra : '') + '" data-drift="corner">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' + (chip ? chipHTML() : '') + '</div>';
+  }
+  // Your next game (or the one on now) in a line: "Celtics 74 – 78 Pistons  ·  Q3 4:12".
+  function nextGame() { return games().filter(function (x) { return x.state !== 'post'; })[0] || null; }
+  function gameLine(x) {
+    var t = x.teams || [], a = t[0] || {}, b = t[1] || {};
+    if (x.state === 'in') return { live: true, text: a.name + '  ' + a.score + ' – ' + b.score + '  ' + b.name + (x.detail ? '  ·  ' + x.detail : '') };
+    return { live: false, text: a.name + '  ' + T('at') + '  ' + b.name + '  ·  ' + dayWord(x.s) + ' ' + (Sports.when ? Sports.when(x) : U.hhmm(x.s)) };
+  }
+  function chipHTML() { var g = nextGame(); if (!g) return ''; var l = gameLine(g); return '<div><div class="sv-chip' + (l.live ? ' live' : '') + '">' + esc(l.text) + '</div></div>'; }
+  function dayWord(ms) { return new Date(ms).toDateString() === new Date().toDateString() ? T('Today') : dayOf(ms); }
+
+  // The space station's three loops, one after the other each time the look comes round; where its clock sits.
+  var SCENES = [['orbit', 'tr'], ['station', 'tl'], ['drift', 'bl']];
+  /* The look itself: its markup, then its moving picture (saverfx.js) or footage, and the glide for the rest. */
   function draw() {
     var l = document.getElementById('saverLayer'); if (!l) return;
-    var g = games(), next = g.filter(function (x) { return x.state !== 'post'; })[0];
-    var time = '<div class="sv-time">' + esc(timeNow()) + '</div><div class="sv-date">' + esc(dateNow()) + '</div>';
-    if (look === 'aurora') {
-      l.innerHTML = '<div class="sv-glow g1"></div><div class="sv-glow g2"></div><div class="sv-glow g3"></div><div class="sv-corner">' + time + '</div>';
-    } else if (look === 'library') {
+    stopLook();
+    var k = look, scene3 = null, colors = null;
+    if (k === 'space') {
+      scene = (scene + 1) % SCENES.length; var sc = SCENES[scene];
+      l.innerHTML = '<video class="sv-video" muted loop autoplay playsinline></video><div class="sv-shade ' + sc[1] + '"></div>' + clockBlock(sc[1], sc[1] !== 'tl');
+      playFootage(l.querySelector('video'), sc[0]);
+    } else if (k === 'globe') { l.innerHTML = clockBlock('l', true); scene3 = 'globe'; }
+    else if (k === 'horizon') { l.innerHTML = clockBlock('top', false); scene3 = 'horizon'; }
+    else if (k === 'aurora') { l.innerHTML = clockBlock('tr', false); scene3 = 'aurora'; }
+    else if (k === 'nebula') { l.innerHTML = clockBlock('bottom', false); scene3 = 'nebula'; }
+    else if (k === 'glass') {
+      var g = nextGame(), nx = g ? gameLine(g) : null;
+      l.innerHTML = '<div class="sv-move sv-glass" data-drift="card">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' +
+        (nx ? '<div class="sv-rule"></div><div class="sv-kick">' + esc(nx.live ? T('Live now') : T('Up next')) + '</div><div class="sv-next">' + esc(nx.text) + '</div>' : '') + '</div>';
+      scene3 = 'glass';
+    } else if (k === 'teams') {
+      var list = games().slice(0, 4);
+      l.innerHTML = '<div class="sv-move sv-board" data-drift="board" style="left:300px;top:200px"><div class="sv-bhead">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div></div>' + list.map(gameRow).join('') + '</div>';
+      colors = teamColours(list); scene3 = 'teams';
+    } else if (k === 'library') {
       var a = homeArt(), m = a[Math.floor(Math.random() * a.length)];
-      l.innerHTML = '<div class="sv-art" id="saverArt"></div><div class="sv-artshade"></div><div class="sv-title"><div class="sv-kicker">' + esc(T('In your Plex')) + '</div><div class="sv-name">' + esc(m.title) + '</div><div class="sv-facts">' + esc([m.year, m.genre].filter(Boolean).join('  ·  ')) + '</div></div><div class="sv-topclock">' + time + '</div>';
+      l.innerHTML = '<div class="sv-art" id="saverArt"></div><div class="sv-artshade"></div><div class="sv-move sv-title" data-drift="title"><div class="sv-kick">' + esc(T('In your Plex')) + '</div><div class="sv-name">' + esc(m.title) + '</div><div class="sv-facts">' + esc([m.year, m.genre].filter(Boolean).join('  ·  ')) + '</div></div>' + clockBlock('tr', false, 'small');
       PlexView.picture(m.server, m.art, 1920, 1080).then(function (u) { var x = document.getElementById('saverArt'); if (x && u) { x.style.backgroundImage = 'url("' + u + '")'; x.classList.add('in'); } }, function () {});
-    } else if (look === 'bounce') {
-      l.innerHTML = '<div class="sv-corner">' + time + '</div><div class="sv-bx"><div class="sv-by">' + V_SVG + '</div></div>';
+    } else if (k === 'bounce') {
+      l.innerHTML = '<div class="sv-corner">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div></div><div class="sv-bx"><div class="sv-by">' + V_SVG + '</div></div>';
       bounce(l);
-    } else if (look === 'teams') {
-      l.innerHTML = '<div class="sv-wander wide"><div class="sv-row">' + time + '</div><div class="sv-games">' + g.slice(0, 4).map(function (x) { return gameCard(x); }).join('') + '</div></div>';
     } else {
-      l.innerHTML = '<div class="sv-wander">' + time + (next ? gameCard(next, true) : '') + '</div>';
+      var n = nextGame(), line = n ? gameLine(n) : null, p = timeParts();
+      l.innerHTML = '<div class="sv-move sv-sheen" data-drift="sheen"></div><div class="sv-move sv-big" data-drift="big"><div class="sv-date">' + esc(dateNow()) + '</div>' +
+        '<div class="sv-row"><div class="sv-time"><span class="sv-hm">' + esc(p.hm) + '</span></div><div><div class="sv-secs"></div><div class="sv-ap">' + esc(p.ap) + '</div></div></div>' +
+        '<div class="sv-bar"><i></i></div>' + (line ? '<div class="sv-line">' + esc((line.live ? T('Live now') : T('Up next')) + ':  ' + line.text) + '</div>' : '') + '</div>';
     }
-    wander();
+    shown.hm = ''; clock();
+    // The moving picture behind (or nothing), and every frame the glide; a picture that fails: the next look.
+    if (typeof SaverFx !== 'undefined') {
+      fx = SaverFx.start(l, scene3, { small: memSafe(), colors: colors, frame: drift, fail: function () { broken[k] = true; if (on && look === k) pick(); } });
+      var cv = l.querySelector('canvas'); if (cv) l.insertBefore(cv, l.firstChild);
+    }
   }
-  /* The clock and the teams' slow drift (.sv-wander), moved here in whole pixels once a second.  As a CSS animation
-     the text slid by fractions of a pixel, and the thin date under the clock shimmered as it went.  The same path:
-     four corners in 5 minutes, eased between them. */
-  var PATH = { n: [[0, 0], [300, -120], [560, 100], [140, 180]], wide: [[0, 0], [380, 40], [600, 90], [200, 120]] }, DRIFT_MS = 300000;
-  function wander() {
-    var w = document.querySelector('#saver .sv-wander'); if (!w) return;
-    var pts = PATH[w.classList.contains('wide') ? 'wide' : 'n'], f = ((Date.now() - since) % DRIFT_MS) / DRIFT_MS * pts.length;
-    var i = Math.floor(f), k = f - i, a = pts[i], b = pts[(i + 1) % pts.length], e = k * k * (3 - 2 * k);
-    w.style.transform = 'translate(' + Math.round(a[0] + (b[0] - a[0]) * e) + 'px,' + Math.round(a[1] + (b[1] - a[1]) * e) + 'px)';
+
+  /* ---------- The space station footage (helper: saverclips.js) ---------- */
+  // Where the helper stands with the footage, asked when the saver starts and when Settings shows it.  cb(status).
+  function footage(cb) {
+    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) { if (cb) cb(clips); return; }
+    clipsAt = Date.now();
+    Net.ctlFetch('http://127.0.0.1:' + Net.port + '/saver/status', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.state) clips = j; if (cb) cb(clips); }, function () { if (cb) cb(clips); });
   }
+  // Ask the helper to download the footage (or [remove] it).  cb(status).
+  function footageDo(remove, cb) {
+    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) { if (cb) cb(clips); return; }
+    Net.ctlFetch('http://127.0.0.1:' + Net.port + '/saver/' + (remove ? 'remove' : 'get'), { method: 'POST', cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.state) clips = j; if (cb) cb(clips); }, function () { if (cb) cb(clips); });
+  }
+  /* The look turned on (here, on the phone or in the web editor) and the footage not there yet: the download starts;
+     checked every minute or so while it runs, then quietly. */
+  function footageSoon(now) {
+    if (!lookOn('space') || !enabled() || now - clipsAt < (clips.state === 'getting' ? 15000 : 60000)) return;
+    footage(function (c) {
+      if (c.state === 'failed' && !failedAt) failedAt = now;
+      // A download that failed is tried again an hour later, not every minute.
+      if (c.state !== 'ready' && c.state !== 'getting' && !(failedAt && now - failedAt < HOUR)) { failedAt = 0; footageDo(false); }
+    });
+  }
+  // One loop in the video element, faded in once it plays; one that won't play: the next look, not again this session.
+  function playFootage(v, name) {
+    if (!v) return;
+    v.addEventListener('playing', function () { v.classList.add('in'); });
+    v.addEventListener('error', function () { if (typeof Log !== 'undefined') Log.warn('app', 'Screensaver footage would not play (' + name + ')'); broken.space = true; if (on && look === 'space') pick(); });
+    v.src = 'http://127.0.0.1:' + Net.port + '/saver/clip/' + name + '.mp4';
+    try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+
+  /* ---------- My teams ---------- */
+  // Each sport's mark and colour, for the badge beside a game.
+  var ICON = {
+    basketball: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2v20M5 4.5c3 2.5 4 5 4 7.5s-1 5-4 7.5M19 4.5c-3 2.5-4 5-4 7.5s1 5 4 7.5"/>',
+    hockey: '<path d="M4 3l7 13h6M20 3l-7 13"/><ellipse cx="12" cy="19" rx="5" ry="2"/>',
+    football: '<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10 10.5l1.5 1.5M11.5 9l1.5 1.5M12.5 12l1.5 1.5"/>',
+    baseball: '<circle cx="12" cy="12" r="10"/><path d="M6 4.5c2 2 2.5 5 2 7.5s-1.5 5-3 6.5M18 4.5c-2 2-2.5 5-2 7.5s1.5 5 3 6.5"/>',
+    soccer: '<circle cx="12" cy="12" r="10"/><path d="M12 7l4 3-1.5 4.5h-5L8 10zM12 2v5M16 10l5-1.5M14.5 14.5l3 4M9.5 14.5l-3 4M8 10L3 8.5"/>',
+    racing: '<path d="M5 21V4M5 4h13l-2.5 4L18 12H5"/>',
+    cricket: '<path d="M4 20l9-9 2 2-9 9zM13 11l6-6 2 2-6 6"/><circle cx="18" cy="18" r="2"/>'
+  };
+  var SPORT_RGB = { basketball: [255, 140, 60], hockey: [140, 205, 255], football: [120, 220, 120], baseball: [255, 120, 120], soccer: [110, 230, 200], racing: [255, 90, 90], cricket: [230, 200, 120] };
+  function sportOf(lg) { var L = Sports.league ? Sports.league(lg) : null; return { name: L ? (L.short || L.name) : String(lg || '').toUpperCase(), sport: L ? (L.path ? L.path.split('/')[0] : L.id) : '' }; }
+  function badgeHTML(lg) {
+    var s = sportOf(lg), c = SPORT_RGB[s.sport] || [180, 190, 210], rgb = c.join(',');
+    var mark = ICON[s.sport] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">' + ICON[s.sport] + '</svg>' : '';
+    // College basketball and football in a colour of their own, apart from the pros.
+    if (/^ncaa/.test(lg)) { c = [190, 150, 255]; rgb = c.join(','); }
+    return '<div class="sv-badge" style="color:rgb(' + rgb + ');background:rgba(' + rgb + ',.14);box-shadow:inset 0 0 0 1px rgba(' + rgb + ',.35)">' + mark + esc(s.name) + '</div>';
+  }
+  /* A game as a row: its sport's badge, the visiting team (logo, name), the score or "at", the home team, and when
+     (live with the period, the time and day, or Final). */
+  function gameRow(x) {
+    var t = x.teams || [], a = t[0] || {}, b = t[1] || {}, live = x.state === 'in', done = x.state === 'post';
+    var logo = function (m) { var src = m.logo && Sports.darkLogo ? Sports.darkLogo(m.logo) : m.logo; return src ? '<img src="' + esc(src) + '" alt="">' : '<span style="width:58px;flex:none"></span>'; };
+    var mid = live || done ? '<div class="sv-sc">' + esc(a.score + ' – ' + b.score) + '</div>' : '<div class="sv-vs">' + esc(T('at')) + '</div>';
+    var when = live ? '<span class="sv-live">' + esc(T('LIVE')) + '</span><b>' + esc(x.detail || '') + '</b>'
+      : done ? esc(T('Final')) + '<b>' + esc(dayWord(x.s)) + '</b>' : esc(dayWord(x.s)) + '<b>' + esc(Sports.when ? Sports.when(x) : U.hhmm(x.s)) + '</b>';
+    return '<div class="sv-g">' + badgeHTML(x.lg) + logo(a) + '<div class="sv-tm">' + esc(a.name) + '</div>' + mid + logo(b) + '<div class="sv-tm">' + esc(b.name) + '</div><div class="sv-when">' + when + '</div></div>';
+  }
+  // The glow behind the card in the games' own team colours (ESPN's), toned down; a deep red and blue otherwise.
+  function teamColours(list) {
+    var out = [];
+    list.forEach(function (x) { (x.teams || []).forEach(function (m) { var h = /^#?([0-9a-f]{6})$/i.exec(m.color || ''); if (h && out.length < 3) { var n = parseInt(h[1], 16); out.push([(n >> 16 & 255) / 255 * .9, (n >> 8 & 255) / 255 * .9, (n & 255) / 255 * .9]); } }); });
+    var def = [[.78, .06, .18], [0, .32, .72], [.05, .45, .75]];
+    while (out.length < 3) out.push(def[out.length]);
+    return out;
+  }
+  function dayOf(ms) { try { return new Date(ms).toLocaleDateString(typeof I18n !== 'undefined' && I18n.lang ? I18n.lang() : undefined, { weekday: 'short' }); } catch (e) { return ''; } }
   /* The bouncing V: the TiviBro mark drawn as two rounded strokes (crisp at any size), its colours set by a class. */
   var V_SVG = '<svg class="sv-v" width="240" height="210" viewBox="0 0 240 210"><defs><linearGradient id="svVg" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>' +
@@ -204,21 +366,6 @@ var Saver = (function () {
     bx.addEventListener('animationiteration', function () { wall(true); });
     by.addEventListener('animationiteration', function () { wall(false); });
   }
-  /* A game as a card: the visiting team (logo, name), the score (or the start time) with the clock, "Final" or the day
-     under it, and the home team.  [small]: the single card under the clock look. */
-  function gameCard(x, small) {
-    var t = x.teams || [], a = t[0] || {}, b = t[1] || {}, on = x.state === 'in', done = x.state === 'post';
-    var team = function (m, right) {
-      var src = m.logo && Sports.darkLogo ? Sports.darkLogo(m.logo) : m.logo;    // games read before the dark logos came in too
-      var logo = src ? '<img class="sv-logo" src="' + esc(src) + '" alt="">' : '';
-      return '<div class="sv-team' + (right ? ' r' : '') + '">' + (right ? '<span>' + esc(m.name) + '</span>' + logo : logo + '<span>' + esc(m.name) + '</span>') + '</div>';
-    };
-    var when = Sports.when ? Sports.when(x) : U.hhmm(x.s);
-    var mid = on || done ? '<b>' + esc(a.score + ' – ' + b.score) + '</b><small>' + esc(on ? (x.detail || T('Live')) : T('Final')) + '</small>'
-      : '<b>' + esc(when) + '</b><small>' + esc(new Date(x.s).toDateString() === new Date().toDateString() ? T('Today') : dayOf(x.s)) + '</small>';
-    return '<div class="sv-card' + (on ? ' live' : '') + (small ? ' small' : '') + '">' + team(a) + '<div class="sv-mid">' + mid + '</div>' + team(b, true) + '</div>';
-  }
-  function dayOf(ms) { try { return new Date(ms).toLocaleDateString(typeof I18n !== 'undefined' && I18n.lang ? I18n.lang() : undefined, { weekday: 'short' }); } catch (e) { return ''; } }
 
   /* ---------- What the looks show ---------- */
   // Your teams' games the Sports screen knows (on now first, then today's next), read again when the saver starts.
@@ -262,6 +409,8 @@ var Saver = (function () {
   // Whether the TV's own screensaver should wait: while this one is on (until it hands over) or still to come.
   function holds() { return enabled() && !document.hidden && !handed; }
   function start() { setInterval(check, 15000); }
-  function preview() { last = 0; show(dimOnly()); }
-  return { start: start, activity: activity, holds: holds, enabled: enabled, preview: preview, get on() { return on; }, get dark() { return dark; }, get dimmed() { return on && dimShown; }, LOOKS: LOOKS, _due: due, _ready: ready, _rated: rated };
+  // Settings' Preview: the looks in turn, or [which] one alone.  Any button comes back.
+  function preview(which) { last = 0; show(which ? false : dimOnly(), which); }
+  return { start: start, activity: activity, holds: holds, enabled: enabled, preview: preview, footage: footage, footageDo: footageDo, get clips() { return clips; }, lookOn: lookOn, can: can,
+    get on() { return on; }, get dark() { return dark; }, get dimmed() { return on && dimShown; }, LOOKS: LOOKS, _due: due, _ready: ready, _rated: rated };
 })();
