@@ -1133,11 +1133,14 @@ var Epg = (function () {
     var safe = typeof Player !== 'undefined' && !!Player.memSafe, playing = typeof Views !== 'undefined' && !!Views.playing;
     return safe && playing;
   }
-  function holdBack(what) {
+  /* Read again once held() is false (holdOff by default: once nothing plays).  The big list's public guide passes
+     bigHold, so it comes in as soon as the guide is on screen. */
+  function holdBack(what, held) {
     if (heldBack) return;
-    Log.info('epg', 'Reading the ' + what + ' again once nothing plays (this TV is short of memory)');
+    held = held || holdOff;
+    Log.info('epg', 'Reading the ' + what + ' again ' + (held === holdOff ? 'once nothing plays' : 'once you leave fullscreen') + ' (this TV is short of memory)');
     heldBack = setInterval(function () {
-      if (holdOff() || loading) return;
+      if (held() || loading) return;
       clearInterval(heldBack); heldBack = null;
       Log.info('epg', 'Nothing playing: reading the guide again now');
       init(Library);
@@ -1288,7 +1291,16 @@ var Epg = (function () {
      and closed at 99% (issue #209).  Look again now (force) still reads it. */
   function pubWait(force) {
     if (force || !bigList()) return '';
-    return helperGone() ? 'helper' : holdOff() ? 'playing' : '';
+    return helperGone() ? 'helper' : bigHold() ? 'playing' : '';
+  }
+  /* What the big list's public guide waits out: a channel fullscreen, or a 4K one at any size (the TV that closed
+     was under a 4K channel, fullscreen).  It used to wait while anything played, and with the last channel turned
+     on at launch the guide stayed empty until it was loaded by hand (issue #217). */
+  function bigHold() {
+    if (!holdOff()) return false;
+    var full = typeof document !== 'undefined' && document.body && document.body.classList.contains('full');
+    var st = typeof Player !== 'undefined' && Player.stats, uhd = !!(st && parseInt(st.res, 10) >= 2160);
+    return !!(full || uhd);
   }
   function loadPub(gen) {
     // Not while the channel list reloads: that is the TV's busiest moment (issue #24).
@@ -1296,7 +1308,7 @@ var Epg = (function () {
     if (b) { Log.info('epg', 'Public guide: waiting for the channel list to finish reloading'); return b.then(function () { return gen === pubGen ? loadPub(gen) : null; }); }
     var big = bigList(), wait = pubWait(pubForce);
     if (wait === 'helper') { waitHelper(); runSet('pub', null); return Promise.resolve(); }
-    if (wait === 'playing') { holdBack('public guide'); runSet('pub', null); return Promise.resolve(); }
+    if (wait === 'playing') { holdBack('public guide', bigHold); runSet('pub', null); return Promise.resolve(); }
     Log.state('pubguide', 'getting the public guide ready');
     var p = P(), miss = pubPick(missing()), map = Store.edits.epgMap || {};
     var ccs = PubEpg.countriesFor(p, miss, Library.data);

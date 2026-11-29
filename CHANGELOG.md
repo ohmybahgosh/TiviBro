@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The guide is back at startup on very big lists** (#217).  Since alpha 238, a list of over 20,000 channels on a TV short of memory held the public guide while anything played, so with the last channel on at launch the guide stayed empty until loaded by hand.  It now waits only while a channel plays fullscreen or in 4K.
 - An error from a channel that had just been changed no longer shows "Cannot read property 'live' of null" (#215).
 - **Settings > Appearance > Notifications** gathers every switch for the notes TiviBro shows by itself: guide loading, changes from the phone or web editor, My teams alerts and scores, held notices during movies and the subscription warning.  Each also stays on its own page.
 - **Background work in the corner**, new: turns off the corner note while My media scans, details are fetched or a portal's movies load.  In Notifications and on My media.

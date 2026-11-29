@@ -64,13 +64,19 @@ const G = { sig: 's1', at: 1 };
     assert.equal(tv({ Store: { settings: { guideInApp: true } } }).helperGone(), false);
   });
   // Issues #209 to #212: the public guide on a big list waits for the helper, and while something plays.
-  const pw = pick('app/js/epg.js', ['helperGone', 'holdOff', 'bigList', 'pubWait']) + ';var BIG_DIRECT = 20000;';
+  const pw = pick('app/js/epg.js', ['helperGone', 'holdOff', 'bigList', 'pubWait', 'bigHold']) + ';var BIG_DIRECT = 20000;';
   function pub(o) {
-    const c = Object.assign({ Player: { memSafe: 'turned on in Settings' }, Views: { playing: { k: 'a' } }, Net: { port: 47811 }, Store: { settings: {} }, navigator: {}, Library: { count: () => 57787 } }, o || {});
+    const c = Object.assign({ Player: { memSafe: 'turned on in Settings', stats: { res: '1080p' } }, Views: { playing: { k: 'a' } }, Net: { port: 47811 }, Store: { settings: {} }, navigator: {}, Library: { count: () => 57787 }, document: { body: { classList: { contains: (k) => k === 'full' } } } }, o || {});
     vm.createContext(c); vm.runInContext(pw, c); return c;
   }
   await check('a big list, short of memory, playing a channel: the public guide waits, stored copy and all', () => {
     assert.equal(pub().pubWait(false), 'playing');
+  });
+  // Issue #217: with the last channel on at launch, the guide stayed empty until loaded by hand.
+  await check('a big list playing in the guide\'s small picture: the public guide comes in, unless the channel is 4K', () => {
+    const inGuide = { body: { classList: { contains: () => false } } };
+    assert.equal(pub({ document: inGuide }).pubWait(false), '');
+    assert.equal(pub({ document: inGuide, Player: { memSafe: 'on', stats: { res: '2160p' } } }).pubWait(false), 'playing');
   });
   await check('a big list with the helper away on a TV short of memory: it waits for the helper', () => {
     assert.equal(pub({ Net: { port: 0 }, Views: { playing: null } }).pubWait(false), 'helper');
