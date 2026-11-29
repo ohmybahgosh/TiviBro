@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **No bright line along the top of the screensaver.**  Once a minute the screensaver moves a few pixels so nothing burns in, and on the From your Plex look that left a thin strip of the picture uncovered by its shade at the top edge.  The shade now reaches past the edges.
+
 ## 0.6.0 (alpha 244, 2026-11-29)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -1551,10 +1551,12 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .saver.dim .saver-layer{display:none}
 .saver-layer{position:absolute;top:0;left:0;width:1920px;height:1080px;transition:transform 4s ease,opacity 1.5s ease}
 /* The moving picture (saverfx.js, a small canvas scaled up) or the space station footage, faded in once drawn. */
-.saver .sv-fx,.saver .sv-video{position:absolute;top:0;left:0;width:1920px;height:1080px;opacity:0;transition:opacity 2s ease}
+/* The pictures and their shades reach 12px past every edge: once a minute the whole layer moves up to 8px (saver.js
+   nudge), and a shade that moved with it left the picture's edge uncovered, a bright line along the top. */
+.saver .sv-fx,.saver .sv-video{position:absolute;top:-12px;left:-12px;width:1944px;height:1104px;opacity:0;transition:opacity 2s ease}
 .saver .sv-fx.in,.saver .sv-video.in{opacity:1}
 .saver .sv-video{object-fit:cover;background:#000}
-.saver .sv-shade{position:absolute;top:0;left:0;width:1920px;height:1080px}
+.saver .sv-shade{position:absolute;top:-12px;left:-12px;width:1944px;height:1104px}
 .saver .sv-shade.tr{background:linear-gradient(200deg,rgba(0,0,0,.5),rgba(0,0,0,0) 42%)}
 .saver .sv-shade.tl{background:linear-gradient(160deg,rgba(0,0,0,.5),rgba(0,0,0,0) 40%)}
 .saver .sv-shade.bl{background:linear-gradient(20deg,rgba(0,0,0,.55),rgba(0,0,0,0) 45%)}
@@ -1615,7 +1617,7 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 @keyframes svKen{0%{transform:scale(1.04) translate(0,0)}100%{transform:scale(1.16) translate(-60px,-30px)}}
 .saver .sv-art{position:absolute;top:0;left:0;width:1920px;height:1080px;background-size:cover;background-position:center;opacity:0;transition:opacity 3s ease;animation:svKen 120s ease-in-out infinite alternate}
 .saver .sv-art.in{opacity:.6}
-.saver .sv-artshade{position:absolute;top:0;left:0;width:1920px;height:1080px;background:linear-gradient(180deg,rgba(0,0,0,.8) 0,rgba(0,0,0,.35) 16%,rgba(0,0,0,0) 34%),linear-gradient(0deg,#000 0,rgba(0,0,0,.75) 28%,rgba(0,0,0,0) 60%),linear-gradient(90deg,rgba(0,0,0,.6) 0,rgba(0,0,0,0) 45%)}
+.saver .sv-artshade{position:absolute;top:-12px;left:-12px;width:1944px;height:1104px;background:linear-gradient(180deg,rgba(0,0,0,.8) 0,rgba(0,0,0,.35) 16%,rgba(0,0,0,0) 34%),linear-gradient(0deg,#000 0,rgba(0,0,0,.75) 28%,rgba(0,0,0,0) 60%),linear-gradient(90deg,rgba(0,0,0,.6) 0,rgba(0,0,0,0) 45%)}
 .saver .sv-title{left:120px;bottom:110px}
 .saver .sv-title .sv-kick{color:#8FB0EE;opacity:1;font-size:18px}
 .saver .sv-name{font-size:64px;font-weight:300;margin:10px 0}
