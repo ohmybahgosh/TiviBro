@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.6.0 (alpha 243, 2026-11-29)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 243
+
 - **Long words in Settings scroll across** (discussion #36).  A value too long for its button ("A DNS server I type (IPv4, IPv6 or over HTTPS)") and a Settings home tile's long line were cut short with "…"; on the focused one they now scroll, as names do in the lists and the guide.
 
 - **Backups on a USB drive.**  Settings > Backups and restore points > On a USB drive saves a backup locked with your passphrase to the drive (rooted TVs), and lists the ones there to put back.  It's the same file the web editor downloads, so it can go back on another TV or from a computer too.
@@ -20,11 +26,7 @@
 
 - The loading circle stays round in the guide's small picture when the note beside it is long (discussion #36).
 
-## 0.6.0 (alpha 242, 2026-11-29)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 242
+### In alpha 242
 
 - **The guide fills in by itself again on very big lists** (#217).  Alpha 241 brought it back, but only once you left fullscreen; now it loads while a channel plays, as before alpha 238, and waits only for a 4K channel.
 
