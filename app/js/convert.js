@@ -165,7 +165,8 @@ var Convert = (function () {
          a sound the TV can't play is still found once it plays (the player's late check).  A playlist has no
          sound to check either. */
       if (/\.m3u8(\?|$)/i.test(o.url) || /\/stalker\/vod\//.test(o.url)) return null;
-      return within(probe(o.url), 12000).then(function (info) {
+      // A far server can be slow to answer while the last episode's conversion lets go: longer with the boost on.
+      return within(probe(o.url), fx ? 25000 : 12000).then(function (info) {
         var d = decide(info.audio, c, { lang: settings().audioLang === 'orig' ? '' : settings().audioLang || '' });
         /* Dolby Vision profile 7 (UHD Blu-ray remuxes): LG's player shows only its HDR10 base.  Through the
            converter as profile 8.1 it shows in Dolby Vision (service/convert.js, p81): the sound converted only
@@ -191,7 +192,16 @@ var Convert = (function () {
             notice: 'Converting ' + (NAMES[d.codec] || d.why || d.codec.toUpperCase()) + ' audio for this TV' };
         });
       });
-    }).then(function (r) { return withFx(r, fx); }).catch(function (e) { if (typeof Log !== 'undefined') Log.warn('convert', 'Could not check the sound: ' + e.message); return null; });
+    }).then(function (r) { return withFx(r, fx); }).catch(function (e) {
+      if (typeof Log !== 'undefined') Log.warn('convert', 'Could not check the sound: ' + e.message);
+      /* Dialogue boost or night mode on: the sound still goes through the converter, its first track, for the TV's
+         own player (MKV takes any picture).  Before, the episode after one with the boost played without it
+         (a far Plex server slow to answer the check) until the boost was turned off and on. */
+      if (!fx || !/^https?:/i.test(o.url)) return null;
+      return ensureKey().then(function () {
+        return { conv: { src: o.url, a: 0, fmt: 'mkv', video: '', codec: '', channels: 0, rate: 0, tracks: [], bad: [], dur: 0, fx: fx }, notice: 'Dialogue boost: the sound goes through the audio converter' };
+      }, function () { return null; });
+    });
   }
   // A plan that goes through the converter anyway (a sound the TV can't play, Dolby Vision 8.1): the boost along.
   function withFx(r, fx) { if (r && r.conv && fx) r.conv.fx = fx; return r; }

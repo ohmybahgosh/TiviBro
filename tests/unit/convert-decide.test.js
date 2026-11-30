@@ -108,6 +108,14 @@ Caps._model('OLED65C2PUA');
   ok('plan: the probe is kept per link', probes === 1, probes);
   r = await Convert.plan({ url: 'http://prov.invalid/movie/two.mkv', media: { audio: ['dts'], channels: 6 } });
   ok('plan: Xtream says DTS, the file also has AC-3: pick that track', r && r.track === 1 && !r.conv, r);
+  // The sound check fails (a far Plex server slow to answer): with dialogue boost on, the boost still goes through.
+  const fetch0 = ctx.fetch;
+  ctx.fetch = (url) => /\/convert\/probe\?/.test(String(url)) ? Promise.reject(new Error('no answer')) : fetch0(url);
+  r = await Convert.plan({ url: 'http://prov.invalid/movie/slow.mkv', media: null, boost: { b: 'high', n: false, l: false } });
+  ok('plan: the sound check failed with the boost on: through the converter all the same, first track, for the TV\'s player', r && r.conv && r.conv.fx && r.conv.fx.b === 'high' && r.conv.a === 0 && r.conv.fmt === 'mkv', r);
+  r = await Convert.plan({ url: 'http://prov.invalid/movie/slow2.mkv', media: null, title: 'Some Film DTS' });
+  ok('plan: ...and without the boost, plays as it is', r === null, r);
+  ctx.fetch = fetch0;
   ctx.Store.settings.convertAudio = 'off';
   r = await Convert.plan({ url: 'http://prov.invalid/movie/3.mkv', media: { audio: ['dts'] } });
   ok('plan: Off does nothing', r === null, r);
