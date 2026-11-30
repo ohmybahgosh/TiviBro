@@ -328,10 +328,16 @@ var VodHome = (function () {
   }
 
   /* The hero: the provider's details (vod.js fetches a movie's on demand), TMDB's for a show (series.js). */
-  var heroT = null, bdT = null;
+  var heroT = null, bdT = null, art = null, artShown = null;
   function heroSoon() { clearTimeout(heroT); heroT = setTimeout(hero, 120); hero(true); }
   function backdrop(u) {
     clearTimeout(bdT);
+    if (art) {
+      if (u === artShown) return;
+      art.dim();
+      bdT = setTimeout(function () { artShown = u; if (u) art.show('', u); else art.clear(); }, 140);
+      return;
+    }
     bdT = setTimeout(function () {
       if (!bdImg || bdImg._src === u) return; bdImg._src = u; bdImg.classList.remove('on');
       if (!u) { bdImg.removeAttribute('src'); return; }
@@ -515,7 +521,13 @@ var VodHome = (function () {
     var v = $('viewVod'), home = U.el('div', 'vod-home'), bd = U.el('div', 'media-bd'), fade = U.el('div', 'media-fade'), info = U.el('div', 'media-hero'), sh = U.el('div', 'media-shelves'), stage = U.el('div', 'media-shelf-stage');
     home.id = 'vodHome'; info.id = 'vodHomeInfo'; stage.id = 'vodHomeStage';
     bdImg = U.el('img', 'media-hero-art'); bdImg.alt = ''; bd.appendChild(bdImg); bd.appendChild(fade);
-    sh.appendChild(stage); home.appendChild(bd); home.appendChild(info); home.appendChild(sh);
+    sh.appendChild(stage); home.appendChild(info); home.appendChild(sh);
+    /* The backdrop as on the Plex tab and My media (plexart.js): sharp top right, blurred across the screen, a shade for
+       the words, cross-fading from title to title.  The old single picture where PlexArt isn't loaded (tests). */
+    if (typeof PlexArt !== 'undefined') {
+      home.insertBefore(U.el('div', 'plex-shade'), home.firstChild);
+      art = PlexArt.make(home, { soft: true, picture: function (url, w, h, blur) { return Promise.resolve(wrap(blur ? String(url).replace(/\/t\/p\/(w[0-9]+|original)\//, '/t/p/w300/') : url)); } });
+    } else home.insertBefore(bd, home.firstChild);
     var wh = U.el('div', 'vod-wall-head'), wb = U.el('div', 'vod-wall-box'), w = U.el('div', 'vod-wall'); wh.id = 'vodWallHead'; w.id = 'vodWall'; wb.appendChild(w);
     home.appendChild(wh); home.appendChild(wb);
     v.appendChild(home);

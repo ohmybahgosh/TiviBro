@@ -2161,5 +2161,9 @@ I18n.add('pl', {
   "Trailer on TV": "Zwiastun na telewizorze",
   "Trailer on YouTube": "Zwiastun na YouTube",
   "on TV": "na telewizorze",
-  "Time TBD": "Godzina do ustalenia"
+  "Time TBD": "Godzina do ustalenia",
+  "Getting My media from the TV…": "Pobieranie Moje media z telewizora…",
+  "No match for \"{x}\" in My media.": "Brak wyników dla „{x}” w Moje media.",
+  "None of today's streaming Top 10s are in My media.": "Żadnego z dzisiejszych Top 10 serwisów streamingowych nie ma w Moje media.",
+  "Search My media": "Szukaj w Moje media"
 });

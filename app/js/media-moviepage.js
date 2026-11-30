@@ -197,12 +197,12 @@ var MediaMoviePage = (function () {
   }
   /* Cast and crew (TMDB's, with photos; else the names the details hold), the collection, and More like this: TMDB's
      recommendations you have, else your movies of the same first genre, best rated first. */
-  function rowsOf(m) {
-    var d = md(m), x = pg.extras, out = [], mine = MediaStore.movies(null), byId = {};
+  function rowsOf(m, x, more) {
+    var d = md(m), out = [], mine = MediaStore.movies(null), byId = {};
     var people = x && x.people && x.people.length ? x.people.map(function (p) { return { tag: RAW(p.name), role: RAW(p.role) || JOB[p.job] || '', thumb: p.photo }; })
       : (d.directors || []).map(function (n) { return { tag: RAW(n), role: T('Director') }; }).concat(String(d.cast || '').split(/\s*,\s*/).filter(Boolean).map(function (n) { return { tag: RAW(n), role: '' }; }));
     if (people.length) out.push({ title: T('Cast and crew'), kind: 'person', items: people });
-    var col = pg.more.filter(function (y) { return y !== m; });
+    var col = (more || []).filter(function (y) { return y !== m; });
     if (col.length) out.push({ title: T('More in {x}', { x: RAW((d.collection && d.collection.name) || T('the collection')) }), kind: 'poster', items: col.map(tileOf) });
     mine.forEach(function (y) { var k = md(y).id; if (k && !byId[k] && y.id !== m.id) byId[k] = y; });
     var skip = {}; col.forEach(function (y) { skip[y.id] = 1; }); skip[m.id] = 1;
@@ -219,7 +219,7 @@ var MediaMoviePage = (function () {
   }
   function rows() {
     var el = $('mmpRows'); if (!el || !pg) return;
-    var r = rowsOf(pg.m);
+    var r = rowsOf(pg.m, pg.extras, pg.more);
     shelf = r.length ? PlexShelf.make(el, '', r, { picture: function (path) { return Promise.resolve(path); } }) : null;
     if (!shelf) el.innerHTML = '';
     if (pg.zone === 'rows' && !shelf) pg.zone = 'btns';
@@ -344,5 +344,21 @@ var MediaMoviePage = (function () {
     if (shelf.move(a)) paint();
     return true;
   }
-  return { open: open, close: close, isOpen: function () { return !!pg; }, trailerFor: trailerFor, watchTrailer: watchTrailer, quiet: function () { stopTrailer(); } };
+  /* A movie's page for the phone (mediaphone.js), from what the TV's page draws: { facts, badges, score, people,
+     logo, kicker, trailer, rows } once TMDB's extras and the trailer are in (or not). */
+  function pageData(m) {
+    var d = md(m), id = d.id, more = collection(m);
+    return new Promise(function (done) {
+      extras(id, function (x) {
+        var finish = function (t) {
+          done({ facts: facts(m), badges: badges(m), score: d.rating ? 'TMDB ' + d.rating : '', logo: d.logo || '', trailer: (x && x.trailer) || t || '',
+            kicker: more.length > 1 && d.collection ? RAW(d.collection.name) : T('Movie'),
+            people: ((d.directors || []).slice(0, 1).map(function (n) { return T('Directed by {x}', { x: RAW(n) }); }).concat(String(d.genre || '').split(/\s*,\s*/).filter(Boolean).slice(0, 3))).join('  ·  '),
+            rows: rowsOf(m, x, more) });
+        };
+        if (x && x.trailer) finish(''); else trailerFor(id, finish);
+      });
+    });
+  }
+  return { pageData: pageData, open: open, close: close, isOpen: function () { return !!pg; }, trailerFor: trailerFor, watchTrailer: watchTrailer, quiet: function () { stopTrailer(); } };
 })();

@@ -2161,5 +2161,9 @@ I18n.add('ar', {
   "Trailer on TV": "الإعلان التشويقي على التلفزيون",
   "Trailer on YouTube": "الإعلان التشويقي على YouTube",
   "on TV": "على التلفزيون",
-  "Time TBD": "الوقت لم يُحدَّد"
+  "Time TBD": "الوقت لم يُحدَّد",
+  "Getting My media from the TV…": "جارٍ جلب وسائطي من التلفاز…",
+  "No match for \"{x}\" in My media.": "لا نتيجة لـ \"{x}\" في وسائطي.",
+  "None of today's streaming Top 10s are in My media.": "لا شيء من قوائم أفضل 10 لخدمات البث اليوم موجود في وسائطي.",
+  "Search My media": "البحث في وسائطي"
 });

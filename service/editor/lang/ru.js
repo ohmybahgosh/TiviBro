@@ -2167,5 +2167,9 @@ I18n.add('ru', {
   "Trailer on TV": "Трейлер на телевизоре",
   "Trailer on YouTube": "Трейлер на YouTube",
   "on TV": "на телевизоре",
-  "Time TBD": "Время уточняется"
+  "Time TBD": "Время уточняется",
+  "Getting My media from the TV…": "Получаем Мои медиа с телевизора…",
+  "No match for \"{x}\" in My media.": "Ничего не найдено по «{x}» в Моих медиа.",
+  "None of today's streaming Top 10s are in My media.": "Ни одного из сегодняшних Топ-10 стриминговых сервисов нет в Моих медиа.",
+  "Search My media": "Поиск в Моих медиа"
 });

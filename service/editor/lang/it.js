@@ -2161,5 +2161,9 @@ I18n.add('it', {
   "Trailer on TV": "Trailer sulla TV",
   "Trailer on YouTube": "Trailer su YouTube",
   "on TV": "sulla TV",
-  "Time TBD": "Orario da definire"
+  "Time TBD": "Orario da definire",
+  "Getting My media from the TV…": "Recupero de I miei media dalla TV…",
+  "No match for \"{x}\" in My media.": "Nessun risultato per \"{x}\" in I miei media.",
+  "None of today's streaming Top 10s are in My media.": "Nessuno dei Top 10 di oggi dei servizi di streaming è in I miei media.",
+  "Search My media": "Cerca in I miei media"
 });

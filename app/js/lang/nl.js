@@ -2996,5 +2996,6 @@ I18n.add('nl', {
   "it stays here too": "blijft hier ook staan",
   "out of this group, into another": "uit deze groep, naar een andere",
   "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Groot: één rij tegelijk, zoals voorheen.  Middel: een rij en de helft van de volgende.  Klein: ongeveer twee rijen, met een korter titelblok bovenaan.  Ook via Rood op het beginscherm.",
-  "Poster size on the home": "Postergrootte op het beginscherm"
+  "Poster size on the home": "Postergrootte op het beginscherm",
+  "Specials": "Specials"
 });

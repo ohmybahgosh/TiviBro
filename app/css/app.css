@@ -1072,7 +1072,7 @@ body.full .activity,body.mgr-open .activity{display:none}
 #viewPlex .media-hero{top:146px;height:316px}
 /* Plex's backdrops without hard edges: the picture blurred over the whole screen, the sharp one top right fading
    out to the left and the bottom, and a shade where the words and rows are. */
-#viewPlex,#viewMedia,.plex-page{background:var(--ink)}
+#viewPlex,#viewMedia,.plex-page,.vod-home{background:var(--ink)}
 .plex-bg{position:absolute;top:0;right:0;bottom:0;left:0;background-size:cover;background-position:center;opacity:0;transition:opacity .5s ease;transform:scale(1.08)}
 /* Two backdrop layers (plexart.js) that cross-fade.  The sharp picture is 1000x563 scaled 1.5 by the graphics chip
    to its 1500x844 place: decoding the full-size one cost the TV most of a key press. */
@@ -1095,7 +1095,7 @@ body.full .activity,body.mgr-open .activity{display:none}
 .plex-art.on.stale{opacity:.3;transition:opacity .25s ease}
 .plex-art .plex-bg{opacity:1;transition:none}
 .plex-art .media-hero-art{opacity:1;transition:none}
-#viewPlex .media-bd,#viewMedia .media-bd,.plex-page .media-bd{width:1000px;height:563px;-webkit-transform:scale(1.5);transform:scale(1.5);-webkit-transform-origin:100% 0;transform-origin:100% 0;background:transparent;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)}
+#viewPlex .media-bd,#viewMedia .media-bd,.plex-page .media-bd,.vod-home .plex-art .media-bd{width:1000px;height:563px;-webkit-transform:scale(1.5);transform:scale(1.5);-webkit-transform-origin:100% 0;transform-origin:100% 0;background:transparent;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)}
 /* The focus ring glides from poster to poster, and the row slides, both on the graphics chip. */
 .plex-ring{position:absolute;top:1px;left:-7px;box-sizing:border-box;border:5px solid var(--accent);border-radius:20px;pointer-events:none;opacity:0;transition:transform 170ms cubic-bezier(.2,.8,.2,1),opacity 120ms ease;will-change:transform}
 .plex-ring.round{border-radius:50%}
@@ -1104,7 +1104,7 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 /* Layers that stay (no layer made and dropped at each key press): the ring and the rows' tracks. */
 #viewPlex .media-track,.plex-page .media-track{transition:transform 220ms cubic-bezier(.2,.8,.2,1);will-change:transform}
 #viewPlex .media-tile.sel .media-art,.plex-page .media-tile.sel .media-art,body.focus-ring #viewPlex .media-tile.sel .media-art,body.focus-ring .plex-page .media-tile.sel .media-art{box-shadow:none;transform:none}
-#viewPlex .media-hero-art,#viewMedia .media-hero-art{-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.6) 22%,#000 45%)}
+#viewPlex .media-hero-art,#viewMedia .media-hero-art,.vod-home .plex-art .media-hero-art{-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.6) 22%,#000 45%)}
 .plex-shade{position:absolute;top:0;right:-12px;bottom:-12px;left:0;background:linear-gradient(180deg,rgba(11,14,26,.8) 0,rgba(11,14,26,0) 22%),linear-gradient(90deg,var(--ink) 0,rgba(11,14,26,.72) 30%,rgba(11,14,26,0) 62%),linear-gradient(0deg,var(--ink) 0,rgba(11,14,26,.86) 40%,rgba(11,14,26,0) 70%),rgba(11,14,26,.35)}
 #viewPlex .media-title.unseen,#viewPlex .media-kicker.unseen,#mediaMovie .media-title.unseen{visibility:hidden}
 /* Words over a bright backdrop: a shadow under them, and the top of the screen shaded (plex-shade). */
@@ -1229,7 +1229,7 @@ body.media-open:not(.full) #clock{text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px
 .vod-wall-box{position:absolute;left:152px;top:250px;right:0;bottom:0;overflow:hidden;display:none}
 .vod-wall{position:relative;transition:transform 200ms ease}
 .vod-home.wall .vod-wall-head,.vod-home.wall .vod-wall-box{display:block}
-.vod-home.wall .media-bd,.vod-home.wall .media-hero,.vod-home.wall .media-shelves{display:none}
+.vod-home.wall .media-bd,.vod-home.wall .media-hero,.vod-home.wall .media-shelves,.vod-home.wall .plex-art,.vod-home.wall .plex-shade{display:none}
 /* Poster size on the home (vodhome.js SIZES): Medium and Small posters, and a shorter title block at the top so more shelves fit */
 .vod-home.ps-medium .media-track{height:344px}
 .vod-home.ps-medium .media-tile{width:196px}
@@ -1250,7 +1250,6 @@ body.media-open:not(.full) #clock{text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px
 .vod-home.ps-small .media-title{font-size:48px;-webkit-line-clamp:1}
 .vod-home.ps-small .media-summary{-webkit-line-clamp:1}
 .vod-home.ps-small .media-shelves{top:336px}
-.vod-home.ps-medium .media-bd,.vod-home.ps-small .media-bd{height:520px}
 body.vod-home-open:not(.full) #clock{text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
 
 /* ---------- Movies on now (onnow.js): the focused movie large over its backdrop, big posters below ---------- */

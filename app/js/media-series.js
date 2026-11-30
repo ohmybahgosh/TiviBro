@@ -431,6 +431,8 @@ var MediaSeries = (function () {
       return phoneRequest('detail',{kind:'episode',handle:a.handle}).then(function (ep) {
         if (expected !== generation) throw new Error('Playback was cancelled.');
         var versions = ep.versions.filter(function (v) { return !a.version || v.handle === a.version; });
+        // No version named (the phone's My media page): the one the TV would pick.
+        if (!a.version && versions.length > 1) { var pv = preferredVersion(ep); if (pv) versions = [pv]; }
         if (versions.length !== 1) throw new Error('Choose a version before playing.');
         var v = versions[0], src = MediaStore.source(v.sourceId);
         if (!src) throw new Error('That source was removed.');

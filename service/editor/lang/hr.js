@@ -2161,5 +2161,9 @@ I18n.add('hr', {
   "Trailer on TV": "Najava na TV-u",
   "Trailer on YouTube": "Najava na YouTubeu",
   "on TV": "na TV-u",
-  "Time TBD": "Vrijeme nije određeno"
+  "Time TBD": "Vrijeme nije određeno",
+  "Getting My media from the TV…": "Dohvaćanje Mojih medija s televizora…",
+  "No match for \"{x}\" in My media.": "Nema rezultata za „{x}” u Mojim medijima.",
+  "None of today's streaming Top 10s are in My media.": "Nijedan od današnjih Top 10 streaming servisa nije u Mojim medijima.",
+  "Search My media": "Pretraži Moje medije"
 });

@@ -218,7 +218,7 @@ fun TvScreen(
                 "Sports" -> SportsTab(model, id, state?.channelKey.orEmpty(), now)
                 "Movies" -> VodTab(model, id, "movie")
                 "Shows" -> VodTab(model, id, "series")
-                "My media" -> if ((state?.mediaLibraryVersion ?: 0) >= 2) MyMediaTab(model, id) else VodTab(model, id, "media")
+                "My media" -> if (state?.mediaRows == true) PlexTab(model, id, src = "media") else if ((state?.mediaLibraryVersion ?: 0) >= 2) MyMediaTab(model, id) else VodTab(model, id, "media")
                 "Plex" -> key(plexOpen) { PlexTab(model, id, plexOpen) }
                 "Settings" -> SettingsTab(model, id, startSec = if (startTab == "Settings") startSec else null, onGo = onGo)
                 else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff)

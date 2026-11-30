@@ -2982,5 +2982,6 @@ I18n.add('hi', {
   "it stays here too": "यहाँ भी रहेगा",
   "out of this group, into another": "इस ग्रुप से निकालकर दूसरे में",
   "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "बड़ा: पहले की तरह एक बार में एक शेल्फ़।  मध्यम: एक शेल्फ़ और अगली की आधी।  छोटा: लगभग दो शेल्फ़, ऊपर छोटे शीर्षक भाग के साथ।  होम पर लाल बटन में भी।",
-  "Poster size on the home": "होम पर पोस्टर का आकार"
+  "Poster size on the home": "होम पर पोस्टर का आकार",
+  "Specials": "विशेष एपिसोड"
 });

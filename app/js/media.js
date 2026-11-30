@@ -580,7 +580,7 @@ var Media = (function () {
       // A Top 10 row for each service picked (Settings > My media), after the mixed one, on or off on their own.
       if (k === 'top10') {
         if (!ar.off(k) && built.top10) { built.top10.id = 'top10'; out.push(built.top10); }
-        return topServiceRows(pool, section === 'top').forEach(function (x) { out.push(x); });
+        return topServiceRows(pool, (opts.section || section) === 'top').forEach(function (x) { out.push(x); });
       }
       if (ar.off(k)) return;
       if (k === 'holidays') return holidaysNow().forEach(function (x) {
@@ -1777,6 +1777,23 @@ var Media = (function () {
     if (r && r.dur) x.p = Math.round(100 * r.pos / r.dur);
     return x;
   }
+  /* The phone's My media tab laid out like its Plex tab (mediaphone.js): My media read and its shows loaded (the
+     TV may not have opened My media yet, so the shows are asked for and waited on, 15 seconds at the most). */
+  function phoneReady() {
+    return (loaded || (loaded = MediaStore.load())).then(function () {
+      if (seriesLoaded) return;
+      refreshSeries();
+      return new Promise(function (done) { var n = 0; (function wait() { if (seriesLoaded || ++n > 60) return done(); setTimeout(wait, 250); })(); });
+    });
+  }
+  // Every movie (one card for copies of the same one) and every show, for the phone's Library and search.
+  function phoneLists() {
+    var all = MediaStore.movies(null), seen = {};
+    return { movies: sorted(mergeCopies(all)(all)), shows: seriesCards.concat(favouriteShows).filter(function (x) { if (seen[x.id]) return false; seen[x.id] = 1; return true; }) };
+  }
+  var ForRows = { ready: phoneReady, lists: phoneLists, isShow: isShow, shelves: function (sec) { return shelvesNow({ section: sec }); },
+    tabs: function () { shelvesNow({ section: 'home' }); return { split: split, favorites: !!counts.favorites, top: tabShown('top') }; },
+    going: function (handle) { return goingAt[handle] || null; } };
   var ForPhone = {
     cats: function () {
       if (!MediaStore.sources().length) return Promise.resolve({ none: true, cats: [] });
@@ -2039,7 +2056,7 @@ var Media = (function () {
     applyDetails: function (movieId, tmdbId) { return metadataRequest({ id: tmdbId }).then(function (r) { if (!r.metadata) throw new Error('TMDB has no details for that.'); return MediaStore.setMetadata(movieId, r.metadata); }).then(function () { refresh(); }); }, findDetails: findDetails, excludeMovie: excludeMovie, includeMovie: includeMovie, libraryDetails: function (id) { var s = MediaStore.source(id); if (s) sourceDetails(s); }, lookUpWaiting: function (id) { if (needToken()) return; if (fetchingDetails) return U.toast('Movie details are already being fetched.'); MediaStore.load().then(function () { var list = MediaStore.movies(id).filter(function (m) { return !(m.metadata && m.metadata.id) && !m.tmdbMiss; }); if (!list.length) return U.toast('Every movie here has been looked up.', 4000); return fetchDetails(list, MediaStore.preferences().language); }).catch(function (e) { U.toast(why(e), 6000); }); }, detailsLabel: detailsLabel, arrangeShelves: function (sec) { arrangeMenu(null, sec || 'home'); }, bothKinds: function () { var h = has(); return !!(h.movies && h.shows); }, busyText: busyText, setBusy: setBusy,
     // The web editor's shelf list: with movies and shows, each shelf says which tab it's on (Continue watching: Home).
     shelfList: function () { var ar = arrangement(), h = has(), both = h.movies && h.shows; return ar.order.filter(function (k) { return fits(k, h); }).map(function (k) { return { key: k, name: NAMES[k], off: ar.off(k), section: !both ? '' : traktOf(k) ? traktOf(k).tab : k === 'continue' || inSection(k, 'home') ? 'home' : TV_ONLY[k] ? 'shows' : 'movies' }; }); }, holidaysNow: holidaysNow, refreshMetadata: refreshMetadata, addMenu: addMenu, sourceMenu: sourceMenu,
-    watchedReset:function(handle,revision){if(playingMeta&&playingMeta.item.episodeHandle===handle){playingMeta.continuous=0;playingMeta.lastPos=Player.position;playingMeta.lastAt=Date.now();playingMeta.item.libraryRevision=revision;playingMeta.item.playStartedAt=Date.now();}}, seeking: function (target) { if (playingMeta) { playingMeta.continuous = 0; playingMeta.lastPos = target; playingMeta.lastAt = Date.now(); } }, currentFile: function () { return playingMeta && playingMeta.item.id; }, cancelPending: function () { playToken++; }, request: ask, playAll: playAll, chooseCopy: chooseCopy, copyCount: function (m) { return copies(m).length; }, upNext: function () { var it = playingMeta && playingMeta.item; if (!it) return ''; if (queue && queue.item === it && queue.list[queue.at + 1]) return 'collection'; return it.kind === 'episode' ? 'episode' : ''; }, playFile: function (m, fromStart, back) { if (back) playFrom(m, fromStart, back); else play(m, fromStart); }, openTitle: openTitle, optionsFor: itemMenu, restore: restore, refresh: refresh, leftOut: leftOut, phone: ForPhone,
+    watchedReset:function(handle,revision){if(playingMeta&&playingMeta.item.episodeHandle===handle){playingMeta.continuous=0;playingMeta.lastPos=Player.position;playingMeta.lastAt=Date.now();playingMeta.item.libraryRevision=revision;playingMeta.item.playStartedAt=Date.now();}}, seeking: function (target) { if (playingMeta) { playingMeta.continuous = 0; playingMeta.lastPos = target; playingMeta.lastAt = Date.now(); } }, currentFile: function () { return playingMeta && playingMeta.item.id; }, cancelPending: function () { playToken++; }, request: ask, playAll: playAll, chooseCopy: chooseCopy, copyCount: function (m) { return copies(m).length; }, upNext: function () { var it = playingMeta && playingMeta.item; if (!it) return ''; if (queue && queue.item === it && queue.list[queue.at + 1]) return 'collection'; return it.kind === 'episode' ? 'episode' : ''; }, playFile: function (m, fromStart, back) { if (back) playFrom(m, fromStart, back); else play(m, fromStart); }, openTitle: openTitle, optionsFor: itemMenu, restore: restore, refresh: refresh, leftOut: leftOut, phone: ForPhone, phoneRows: ForRows,
     // A show's TMDB id ('tmdb:tv:308007' -> '308007', or TheTVDB's link for a show matched there), for subtitles by id.
     showTmdb: function (h) { return showIds(h).tmdb; },
     showIds: showIds,

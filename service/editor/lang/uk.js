@@ -2161,5 +2161,9 @@ I18n.add('uk', {
   "Trailer on TV": "Трейлер на ТВ",
   "Trailer on YouTube": "Трейлер на YouTube",
   "on TV": "на ТВ",
-  "Time TBD": "Час уточнюється"
+  "Time TBD": "Час уточнюється",
+  "Getting My media from the TV…": "Отримуємо Мої медіа з телевізора…",
+  "No match for \"{x}\" in My media.": "Нічого не знайдено за «{x}» у Моїх медіа.",
+  "None of today's streaming Top 10s are in My media.": "Жодного з сьогоднішніх Топ-10 стрімінгових сервісів немає в Моїх медіа.",
+  "Search My media": "Пошук у Моїх медіа"
 });

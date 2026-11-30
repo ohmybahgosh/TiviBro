@@ -2161,5 +2161,9 @@ I18n.add('nl', {
   "Trailer on TV": "Trailer op tv",
   "Trailer on YouTube": "Trailer op YouTube",
   "on TV": "op tv",
-  "Time TBD": "Tijd nog onbekend"
+  "Time TBD": "Tijd nog onbekend",
+  "Getting My media from the TV…": "Mijn media ophalen van de tv…",
+  "No match for \"{x}\" in My media.": "Niets gevonden voor \"{x}\" in Mijn media.",
+  "None of today's streaming Top 10s are in My media.": "Geen van de Top 10's van vandaag van de streamingdiensten staat in Mijn media.",
+  "Search My media": "Zoeken in Mijn media"
 });

@@ -2161,5 +2161,9 @@ I18n.add('hi', {
   "Trailer on TV": "TV पर ट्रेलर",
   "Trailer on YouTube": "YouTube पर ट्रेलर",
   "on TV": "TV पर",
-  "Time TBD": "समय तय नहीं"
+  "Time TBD": "समय तय नहीं",
+  "Getting My media from the TV…": "टीवी से मेरा मीडिया लाया जा रहा है…",
+  "No match for \"{x}\" in My media.": "मेरा मीडिया में \"{x}\" के लिए कुछ नहीं मिला।",
+  "None of today's streaming Top 10s are in My media.": "आज की स्ट्रीमिंग सेवाओं की टॉप 10 में से कुछ भी मेरा मीडिया में नहीं है।",
+  "Search My media": "मेरा मीडिया में खोजें"
 });

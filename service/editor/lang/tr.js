@@ -2161,5 +2161,9 @@ I18n.add('tr', {
   "Trailer on TV": "TV'de fragman",
   "Trailer on YouTube": "YouTube'da fragman",
   "on TV": "TV'de",
-  "Time TBD": "Saat belli değil"
+  "Time TBD": "Saat belli değil",
+  "Getting My media from the TV…": "Medyam TV'den alınıyor…",
+  "No match for \"{x}\" in My media.": "Medyam içinde \"{x}\" için sonuç yok.",
+  "None of today's streaming Top 10s are in My media.": "Bugünkü yayın hizmeti Top 10 listelerinden hiçbiri Medyam'da yok.",
+  "Search My media": "Medyam'da ara"
 });

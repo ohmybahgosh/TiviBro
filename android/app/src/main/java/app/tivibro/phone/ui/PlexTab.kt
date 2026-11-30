@@ -6,7 +6,9 @@
    facts, badges and scores, the summary, Play or Resume on the TV, the trailer (on the TV from Plex, or on YouTube),
    Mark watched, then Cast and crew (a person's titles), Seasons or Episodes, Extras, the collection's other titles
    and More like this.  Everything plays on the TV; nothing plays on the phone.  The TV answers the lists
-   (plexphone.js); pictures come straight from the Plex server, its token in a header, never in an address. */
+   (plexphone.js); pictures come straight from the Plex server, its token in a header, never in an address.
+   My media uses the same screens (src "media"): the TV answers in the same shape (mediaphone.js), its titles have
+   the server "media", and their pictures are whole addresses (TMDB, TheTVDB) loaded as they are. */
 package app.tivibro.phone.ui
 
 import app.tivibro.phone.tr
@@ -111,7 +113,10 @@ private fun err(e: Exception) = (e as? TbException)?.message ?: tr("The TV didn'
 private fun clock(ms: Long): String { val s = ms / 1000; val h = s / 3600; val m = s % 3600 / 60; return if (h > 0) "$h:%02d:%02d".format(m, s % 60) else "$m:%02d".format(s % 60) }
 
 @Composable
-fun PlexTab(model: AppModel, id: String, open: String? = null) {
+fun PlexTab(model: AppModel, id: String, open: String? = null, src: String = "plex") {
+    val media = src == "media"
+    // The questions that name no title say which it is for (a title of My media says it with its server).
+    fun ask(op: String) = JSONObject().put("op", op).also { if (media) it.put("src", "media") }
     var libs by remember { mutableStateOf<List<PlexLib>?>(null) }
     var views by remember { mutableStateOf<List<PlexViewName>>(emptyList()) }
     var hasTop by remember { mutableStateOf(false) }
@@ -126,7 +131,7 @@ fun PlexTab(model: AppModel, id: String, open: String? = null) {
     LaunchedEffect(attempt) {
         error = null
         try {
-            val r = model.plex(id, JSONObject().put("op", "libs"))
+            val r = model.plex(id, ask("libs"))
             pics = picsOf(r)
             PlexPicsCache.pics = PlexPicsCache.pics + pics
             hasTop = r.optBoolean("top")
@@ -135,7 +140,7 @@ fun PlexTab(model: AppModel, id: String, open: String? = null) {
             libs = (0 until (r.optJSONArray("libs")?.length() ?: 0)).map { i -> r.getJSONArray("libs").getJSONObject(i).let { PlexLib(it.optString("server"), it.optString("key"), it.optString("title")) } }
         } catch (e: Exception) { error = err(e) }
     }
-    if (libs == null) { PlexWait(error) { attempt++ }; return }
+    if (libs == null) { PlexWait(error, if (media) tr("Getting My media from the TV…") else tr("Getting Plex from the TV…")) { attempt++ }; return }
     BackHandler(stack.size > 1) { stack.removeAt(stack.lastIndex) }
     val screen = stack.last()
     // A title opens its page; a collection or a playlist its titles; a trailer or another extra plays on the TV.
@@ -152,7 +157,7 @@ fun PlexTab(model: AppModel, id: String, open: String? = null) {
         OutlinedTextField(
             value = q, onValueChange = { q = it }, singleLine = true, leadingIcon = { Icon(Icons.Rounded.Search, null) },
             trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, tr("Clear")) } },
-            placeholder = { Text(tr("Search Plex")) }, shape = RoundedCornerShape(28.dp),
+            placeholder = { Text(if (media) tr("Search My media") else tr("Search Plex")) }, shape = RoundedCornerShape(28.dp),
             colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Panel, focusedContainerColor = Panel, unfocusedBorderColor = Line),
             modifier = Modifier.fillMaxWidth().padding(16.dp, 12.dp, 16.dp, 4.dp),
         )
@@ -183,9 +188,9 @@ fun PlexTab(model: AppModel, id: String, open: String? = null) {
             Text(screen.parent?.title ?: screen.person?.tag.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         when {
-            q.isNotBlank() -> PlexSearch(model, id, q, pics, pick)
-            screen.kind == "home" -> PlexRows(model, id, JSONObject().put("op", "home"), pics, pick)
-            screen.kind == "top" -> PlexRows(model, id, JSONObject().put("op", "top"), pics, pick, empty = tr("None of today's streaming Top 10s are in your Plex libraries."))
+            q.isNotBlank() -> PlexSearch(model, id, q, pics, pick, media)
+            screen.kind == "home" -> PlexRows(model, id, ask("home"), pics, pick)
+            screen.kind == "top" -> PlexRows(model, id, ask("top"), pics, pick, empty = if (media) tr("None of today's streaming Top 10s are in My media.") else tr("None of today's streaming Top 10s are in your Plex libraries."))
             screen.kind == "lib" -> {
                 val l = screen.lib!!
                 val ask = JSONObject().put("server", l.server).put("key", l.key)
@@ -203,10 +208,10 @@ fun PlexTab(model: AppModel, id: String, open: String? = null) {
 }
 
 @Composable
-private fun PlexWait(error: String?, retry: () -> Unit) {
+private fun PlexWait(error: String?, waiting: String = "", retry: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         if (error != null) { Text(error, textAlign = TextAlign.Center); Spacer(Modifier.height(16.dp)); Button(onClick = retry) { Text(tr("Try again")) } }
-        else { CircularProgressIndicator(); Spacer(Modifier.height(16.dp)); Text(tr("Getting Plex from the TV…"), color = Muted) }
+        else { CircularProgressIndicator(); Spacer(Modifier.height(16.dp)); if (waiting.isNotBlank()) Text(waiting, color = Muted) }
     }
 }
 
@@ -214,8 +219,9 @@ private fun PlexWait(error: String?, retry: () -> Unit) {
  *  server's own (a poster) or a whole address (a person's photo): the server's transcoder takes both. */
 @Composable
 fun PlexPic(pics: Map<String, PlexPics>, server: String, path: String, w: Int, h: Int, modifier: Modifier = Modifier) {
-    val p = pics[server] ?: return
     if (path.isBlank()) return
+    // My media's pictures (no server details): whole addresses, loaded as they are.
+    val p = pics[server] ?: run { if (path.startsWith("https://")) AsyncImage(model = path, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier); return }
     val url = p.base.trimEnd('/') + "/photo/:/transcode?width=$w&height=$h&minSize=1&upscale=1&url=" + URLEncoder.encode(path, "UTF-8")
     val req = ImageRequest.Builder(LocalContext.current).data(url).addHeader("X-Plex-Token", p.token).crossfade(true).build()
     AsyncImage(model = req, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
@@ -224,6 +230,7 @@ fun PlexPic(pics: Map<String, PlexPics>, server: String, path: String, w: Int, h
 @Composable
 private fun PlexFile(pics: Map<String, PlexPics>, server: String, path: String, modifier: Modifier = Modifier, onFail: () -> Unit) {
     val p = pics[server]
+    if (p == null && path.startsWith("https://")) { AsyncImage(model = path, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart, modifier = modifier, onError = { onFail() }); return }
     if (p == null) { LaunchedEffect(server) { onFail() }; return }
     val req = ImageRequest.Builder(LocalContext.current).data(p.base.trimEnd('/') + path).addHeader("X-Plex-Token", p.token).crossfade(true).build()
     AsyncImage(model = req, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart, modifier = modifier, onError = { onFail() })
@@ -370,16 +377,16 @@ private fun PlexGrid(model: AppModel, id: String, ask: JSONObject, pics0: Map<St
 
 /** Search as you type (after a short pause): movies, shows and episodes on every server picked. */
 @Composable
-private fun PlexSearch(model: AppModel, id: String, q: String, pics0: Map<String, PlexPics>, pick: (PlexItem) -> Unit) {
+private fun PlexSearch(model: AppModel, id: String, q: String, pics0: Map<String, PlexPics>, pick: (PlexItem) -> Unit, media: Boolean = false) {
     var found by remember(q) { mutableStateOf<List<PlexItem>?>(null) }
     var pics by remember(q) { mutableStateOf(pics0) }
     var error by remember(q) { mutableStateOf<String?>(null) }
     LaunchedEffect(q) {
         delay(400)
-        try { val r = model.plex(id, JSONObject().put("op", "search").put("q", q.trim())); pics = picsOf(r).ifEmpty { pics0 }; found = PlexItem.list(r.optJSONArray("items")) } catch (e: Exception) { error = err(e) }
+        try { val r = model.plex(id, JSONObject().put("op", "search").put("q", q.trim()).also { if (media) it.put("src", "media") }); pics = picsOf(r).ifEmpty { pics0 }; found = PlexItem.list(r.optJSONArray("items")) } catch (e: Exception) { error = err(e) }
     }
     val list = found ?: run { PlexWait(error) {}; return }
-    if (list.isEmpty()) { Text(tr("No match for \"{x}\" on Plex.", "x" to q.trim()), color = Muted, modifier = Modifier.padding(28.dp)); return }
+    if (list.isEmpty()) { Text(if (media) tr("No match for \"{x}\" in My media.", "x" to q.trim()) else tr("No match for \"{x}\" on Plex.", "x" to q.trim()), color = Muted, modifier = Modifier.padding(28.dp)); return }
     LazyVerticalGrid(columns = GridCells.Adaptive(108.dp), contentPadding = PaddingValues(12.dp, 4.dp, 12.dp, 32.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(list, key = { i, it -> "$i:${it.key}" }) { _, it -> PlexPoster(it, pics) { pick(it) } }
     }
@@ -387,12 +394,12 @@ private fun PlexSearch(model: AppModel, id: String, q: String, pics0: Map<String
 
 /** What the TV's page says about a title (plexphone.js details): the words it shows and what its buttons do. */
 private data class PlexInfo(val kicker: String, val facts: String, val badges: List<String>, val scores: List<String>, val tagline: String, val people: String,
-                            val trailer: String, val youtube: String, val next: String, val allSeen: Boolean, val logo: String) {
+                            val trailer: String, val youtube: String, val next: String, val allSeen: Boolean, val logo: String, val canMark: Boolean = true) {
     companion object {
         private fun strings(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.optString(it) }.filter { it.isNotBlank() }
         fun from(j: JSONObject?) = PlexInfo(j?.optString("kicker").orEmpty(), j?.optString("facts").orEmpty(), strings(j?.optJSONArray("badges")), strings(j?.optJSONArray("scores")),
             j?.optString("tagline").orEmpty(), j?.optString("people").orEmpty(), j?.optString("trailer").orEmpty(), j?.optString("youtube").orEmpty(),
-            j?.optString("next").orEmpty(), j?.optBoolean("allSeen") == true, j?.optString("logo").orEmpty())
+            j?.optString("next").orEmpty(), j?.optBoolean("allSeen") == true, j?.optString("logo").orEmpty(), j?.optBoolean("canMark", true) != false)
     }
 }
 
@@ -413,7 +420,7 @@ private fun PlexDetails(model: AppModel, id: String, m0: PlexItem, pics0: Map<St
     LaunchedEffect(m0, attempt) {
         error = null
         try {
-            val r = model.plex(id, JSONObject().put("op", "details").put("server", m0.server).put("key", m0.key))
+            val r = model.plex(id, JSONObject().put("op", "details").put("server", m0.server).put("key", m0.key).put("type", m0.type))
             pics = picsOf(r).ifEmpty { pics0 }
             r.optJSONObject("item")?.let { m = PlexItem.from(it) }
             info = PlexInfo.from(r.optJSONObject("info")); rows = PlexRow.list(r.optJSONArray("rows"))
@@ -422,7 +429,7 @@ private fun PlexDetails(model: AppModel, id: String, m0: PlexItem, pics0: Map<St
     fun play(fromStart: Boolean) = model.plexPlay(id, m.server, m.key, fromStart)
     fun mark(on: Boolean) = scope.launch {
         try {
-            model.plex(id, JSONObject().put("op", "watched").put("server", m.server).put("key", m.key).put("on", on))
+            model.plex(id, JSONObject().put("op", "watched").put("server", m.server).put("key", m.key).put("type", m.type).put("on", on))
             model.say(if (on) tr("Marked as watched") else tr("Marked as not watched")); attempt++
         } catch (e: Exception) { model.say(err(e)) }
     }
@@ -460,7 +467,7 @@ private fun PlexDetails(model: AppModel, id: String, m0: PlexItem, pics0: Map<St
                             Button(onClick = { model.plexDo(id, JSONObject().put("op", "next").put("server", m.server).put("key", m.key), tr("Playing on the TV")) }, modifier = Modifier.fillMaxWidth()) {
                                 Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(info!!.next.ifBlank { tr("Play") } + "  " + tr("on TV"))
                             }
-                            OutlinedButton(onClick = { mark(!info!!.allSeen) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text(if (info!!.allSeen) tr("Mark not watched") else tr("Mark watched")) }
+                            if (info!!.canMark) OutlinedButton(onClick = { mark(!info!!.allSeen) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text(if (info!!.allSeen) tr("Mark not watched") else tr("Mark watched")) }
                         }
                         else -> {
                             if (m.offset > 60_000) {

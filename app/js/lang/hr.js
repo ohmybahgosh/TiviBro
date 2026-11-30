@@ -2982,5 +2982,6 @@ I18n.add('hr', {
   "it stays here too": "ostaje i ovdje",
   "out of this group, into another": "iz ove grupe u drugu",
   "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Veliko: jedna polica odjednom, kao prije.  Srednje: polica i pola sljedeće.  Malo: otprilike dvije police, s kraćim naslovom na vrhu.  Također pod Crvenim na početnoj.",
-  "Poster size on the home": "Veličina plakata na početnoj"
+  "Poster size on the home": "Veličina plakata na početnoj",
+  "Specials": "Specijali"
 });

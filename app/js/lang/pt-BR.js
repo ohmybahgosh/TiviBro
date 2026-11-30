@@ -3614,5 +3614,6 @@ I18n.add('pt-BR', {
   "it stays here too": "continua aqui também",
   "out of this group, into another": "sai deste grupo e vai para outro",
   "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Grande: uma fileira por vez, como antes.  Médio: uma fileira e metade da próxima.  Pequeno: cerca de duas fileiras, com o título no topo mais curto.  Também no Vermelho na tela inicial.",
-  "Poster size on the home": "Tamanho dos pôsteres na tela inicial"
+  "Poster size on the home": "Tamanho dos pôsteres na tela inicial",
+  "Specials": "Especiais"
 });
