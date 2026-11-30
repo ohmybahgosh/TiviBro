@@ -169,7 +169,7 @@ var PlexView = (function () {
     var off = Plex.prefs().hiddenRows || {};
     var list = lastHome.map(function (t) { return { label: I18n.raw(t), sub: off[t] ? T('Off') : T('On'), action: function () { if (off[t]) delete off[t]; else off[t] = 1; Plex.setPref('hiddenRows', off); editRows(after); } }; });
     if (!list.length) return U.toast(T('Open the Plex tab\'s Home first.'), 5000);
-    list.push({ label: T('Show every row, as Plex does'), action: function () { Plex.setPref('hiddenRows', {}); editRows(after); } });
+    list.push({ label: T('Reset to default'), action: function () { Plex.setPref('hiddenRows', {}); editRows(after); } });
     UI.menu(T('Arrange home shelves'), list, after || function () { load(); });
   }
   function searchRows(text) {

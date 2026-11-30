@@ -62,7 +62,7 @@ var Arrange = (function () {
   }
   function open(o) {
     build(); opts = o; rows = o.rows.map(function (r) { return { key: r.key, name: r.name, sub: r.sub, off: !!r.off, action: r.action }; });
-    if (o.reset) rows.push({ name: 'Back to the way it was', sub: 'The first order, everything on that starts on', action: function () { o.reset(); } });
+    if (o.reset) rows.push({ name: 'Reset to default', sub: 'The first order, everything on that starts on', action: function () { o.reset(); } });
     at = o.focus ? Math.max(0, rows.map(function (r) { return r.key; }).indexOf(o.focus)) : 0; top = Math.max(0, at - 3); moving = false;
     box.classList.remove('hidden');
     prevHandler = typeof UI !== 'undefined' ? UI.handler : null;

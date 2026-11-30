@@ -314,7 +314,7 @@ var Tour = (function () {
     var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));
     out.push(choice('Theme', 'Every colour at once.  Your own mix: pick an accent and a background.', PIDS, PNAMES, function () { return Views.PALETTES[s.palette] ? s.palette : ''; },
       function (v) { s.palette = v; Views.applyLook(); Store.saveSettings(); draw(); }, function () { var p = Views.palette(s.palette); return p ? p.accent : s.accent; }));
-    if (!Views.PALETTES[s.palette]) out.push(choice('Accent color', 'The colour of whatever is focused.', K.ACCENTS.slice(0, -1), K.ACCENT_NAMES.slice(0, -1), function () { return s.accent; },
+    if (!Views.PALETTES[s.palette]) out.push(choice('Accent colour', 'The colour of whatever is focused.', K.ACCENTS.slice(0, -1), K.ACCENT_NAMES.slice(0, -1), function () { return s.accent; },
       function (v) { s.accentMode = ''; s.accent = v; Views.applyLook(); Store.saveSettings(); draw(); }, function () { return s.accent; }));
     if (!Views.PALETTES[s.palette]) out.push(choice('Background', '', K.THEMES, K.THEME_NAMES, function () { return s.theme || 'dark'; }, function (v) { s.theme = v; Views.applyLook(); Store.saveSettings(); draw(); },
       function () { return K.THEME_INK[s.theme || 'dark']; }));

@@ -16,7 +16,12 @@ const APP = process.env.APP || 'http://127.0.0.1:8078/index.html';
 const RELAY = 'http://127.0.0.1:47811';
 const FILE = path.join(__dirname, '../settings-inventory.json');
 // old label -> new label, for settings renamed in plain words.
-const RENAMED = { 'Play next episode automatically': 'Play the next one automatically',
+const RENAMED = {
+  // One spelling, one set of words for resets, and … on every row that asks something (the settings uniformity pass).
+  'Accent color': 'Accent colour', 'Clear all edits for this playlist': 'Reset this playlist\'s edits', 'Restore default buttons': 'Reset every button',
+  'Restore defaults for this screen': 'Reset this screen', 'Back to the usual order': 'Reset to default', 'Add a library': 'Add a library…', 'Paste a list\'s link': 'Paste a list\'s link…',
+  'Search lists by name': 'Search lists by name…', 'Set a PIN': 'Set a PIN…', 'Add a profile': 'Add a profile…',
+  'Play next episode automatically': 'Play the next one automatically',
   // The same names in Movies and shows, My media and Plex.
   'Sort movies by': 'Order movies by', 'Sort TV shows by': 'Order TV shows by', 'Edit home rows': 'Arrange home shelves', 'Arrange the Movies home': 'Arrange Movies shelves', 'Arrange the Shows home': 'Arrange Shows shelves' };
 // old label -> why it is no longer a row (it must still be reachable another way).

@@ -1916,7 +1916,7 @@ var Media = (function () {
           { label: 'Back', action: function () { arrangeMenu(k); } }
         ].filter(Boolean));
       } };
-    }).concat([{ label: 'Back to the way it was', sub: 'The first order, with Now playing and Upcoming off', action: function () { updatePreferences({ shelfOrder: [], shelfOff: {} }); arrangeMenu(); } }]));
+    }).concat([{ label: 'Reset to default', sub: 'The first order, with Now playing and Upcoming off', action: function () { updatePreferences({ shelfOrder: [], shelfOff: {} }); arrangeMenu(); } }]));
   }
   function sourceMenuPick() {
     var p = MediaStore.preferences(), list = MediaStore.sources();

@@ -265,7 +265,7 @@ if (require.main === module) (async () => {
     await press('ArrowDown', 'The same sections on the TV, the phone and the web editor', 700);
     for (let i = 0; i < 4; i++) await press('ArrowDown', '', 600);
     await section('Appearance', true);
-    await row('Accent color'); await press('ArrowRight', 'Accent color', 1200); await press('ArrowRight', '', 1200); await press('ArrowRight', '', 1400);
+    await row('Accent colour'); await press('ArrowRight', 'Accent colour', 1200); await press('ArrowRight', '', 1200); await press('ArrowRight', '', 1400);
     await shot('tv-settings-look');
     await press('ArrowDown', 'Background', 900);
     await press('ArrowRight', '', 1500); await press('ArrowRight', '', 1500); await press('ArrowRight', '', 1500);
