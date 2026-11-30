@@ -337,6 +337,45 @@ var Player = (function () {
   /* Kodi's licence_key: "URL|Header=v&Header2=v|R{SSM}|R" for a licence server; for ClearKey also
      "kid:key,kid:key" in hex, or the JSON a ClearKey server would answer. */
   var DRM_SYS = { widevine: 'com.widevine.alpha', playready: 'com.microsoft.playready', clearkey: 'org.w3.clearkey' };
+  /* Kodi's licence template, the third and fourth parts of license_key (Widevine and PlayReady servers that wrap the
+     licence).  The request: R{SSM} the challenge as it is, b{SSM} in base64, B{SSM} in base64 made safe for an
+     address, D{SSM} as decimal bytes with commas, inside any text around them ("{"challenge":"b{SSM}"}").  Returns
+     what to send, or null to send the challenge as dash.js made it (no template, or only R{SSM}). */
+  function licBody(tpl, bytes) {
+    tpl = String(tpl || '');
+    if (!tpl || tpl === 'R{SSM}' || !/\{SSM\}/.test(tpl)) return null;
+    var u8 = new Uint8Array(bytes), bin = '';
+    for (var i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    var b64 = btoa(bin), dec = Array.prototype.join.call(u8, ',');
+    return tpl.replace(/R\{SSM\}/g, bin).replace(/b\{SSM\}/g, b64).replace(/B\{SSM\}/g, encodeURIComponent(b64)).replace(/D\{SSM\}/g, dec);
+  }
+  // Bytes from base64 (or base64url), or null.
+  function unB64(t) { try { var bin = atob(String(t).trim().replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; } catch (e) { return null; } }
+  // A field anywhere in parsed JSON, by the last name of a path ("license", "data/license", "a.b;c").
+  function jsonField(o, path) {
+    var name = String(path || '').split(/[\/.;]/).filter(Boolean).pop();
+    if (!name || !o || typeof o !== 'object') return null;
+    if (Object.prototype.hasOwnProperty.call(o, name)) return o[name];
+    for (var k in o) { if (o[k] && typeof o[k] === 'object') { var f = jsonField(o[k], name); if (f != null) return f; } }
+    return null;
+  }
+  /* The licence out of a wrapped answer (the template's fourth part): R or nothing, as it is; B, base64; J<field> or
+     JB<field>, a JSON field holding it in base64; BJ<field>, that JSON sent in base64; HB, what follows a header
+     block.  Returns the licence bytes, or null to leave the answer as it came. */
+  function licUnwrap(spec, bytes) {
+    spec = String(spec || '');
+    if (!spec || spec === 'R') return null;
+    var u8 = new Uint8Array(bytes), text = '';
+    for (var i = 0; i < u8.length; i++) text += String.fromCharCode(u8[i]);
+    if (spec === 'B') return unB64(text);
+    if (spec === 'HB') { var at = text.indexOf('\r\n\r\n'); return at >= 0 ? u8.subarray(at + 4) : null; }
+    var m = /^(BJ|JB|J)(.*)$/.exec(spec);
+    if (!m) return null;
+    try {
+      var f = jsonField(JSON.parse(m[1] === 'BJ' ? atob(text.trim()) : text), m[2]);
+      return typeof f === 'string' ? unB64(f) : null;
+    } catch (e) { return null; }
+  }
   // A host's site, its last two labels ("cdn.jio.com" and "tv.jio.com" are one site), for which headers may go where.
   function siteOf(u) { var m = /^https?:\/\/([^\/?#:]+)/i.exec(String(u || '')); return m ? m[1].toLowerCase().split('.').slice(-2).join('.') : ''; }
   function dashProtection(drm, pw) {
@@ -351,6 +390,8 @@ var Player = (function () {
     } else {
       var parts = key.split('|'), url = parts[0], hdr = {}, ua = '', ref = null;
       if (!/^https?:\/\//i.test(url)) return null;
+      // The request and answer wrappers (Widevine and PlayReady only), used by the licence filters in dashEngine.
+      if (drm.type !== 'clearkey' && pw && (parts[2] || parts[3])) pw.licTpl = { body: parts[2] || '', resp: parts[3] || '' };
       (parts[1] || '').split('&').forEach(function (kv) {
         var i = kv.indexOf('='); if (i <= 0) return;
         var k = kv.slice(0, i).trim(), v = kv.slice(i + 1); try { v = decodeURIComponent(v); } catch (e) {}
@@ -382,6 +423,19 @@ var Player = (function () {
     return out;
   }
   var CK_SCHEME = 'urn:uuid:e2719d58-a985-b3c9-781a-b030af78d30e', CK_W3C = 'urn:uuid:1077efec-c0b2-4d02-ace3-3c1e52e2fb4b', MP4PROT = 'urn:mpeg:dash:mp4protection:2011';
+  // Whether a manifest names a key id (cenc:default_KID) on any of its protection entries.
+  function hasKid(mpd) {
+    var found = false;
+    function look(node) {
+      if (!node || typeof node !== 'object' || found) return;
+      [].concat(node.ContentProtection_asArray || node.ContentProtection || []).forEach(function (c) { if (c && Object.keys(c).some(function (k) { return /default_KID$/i.test(k) && c[k]; })) found = true; });
+    }
+    (mpd && (mpd.Period_asArray || [].concat(mpd.Period || [])) || []).forEach(function (per) {
+      look(per);
+      (per.AdaptationSet_asArray || [].concat(per.AdaptationSet || [])).forEach(function (as) { look(as); (as.Representation_asArray || [].concat(as.Representation || [])).forEach(look); });
+    });
+    return found;
+  }
   /* A ClearKey channel whose stream names only Widevine and PlayReady (issue #201: many live channels are written
      so, and their playlist gives a ClearKey licence).  dash.js offers the TV only the systems the stream names, so
      the TV took Widevine, with no licence server ("No license server URL specified!").  Before dash.js looks, each
@@ -477,8 +531,21 @@ var Player = (function () {
             return Promise.resolve();
           });
         }
+        // A licence server that wants the challenge wrapped, and answers the licence wrapped (Kodi's template).
+        var tpl = drm && drm.type !== 'clearkey' && pw.licTpl;
+        if (tpl && (tpl.body || tpl.resp)) {
+          pl.registerLicenseRequestFilter(function (q) { var b = q.data && licBody(tpl.body, q.data); if (b != null) q.data = b; return Promise.resolve(); });
+          pl.registerLicenseResponseFilter(function (res) { var l = res.data && typeof res.data !== 'string' && licUnwrap(tpl.resp, res.data); if (l) res.data = l.buffer.slice(l.byteOffset, l.byteOffset + l.byteLength); return Promise.resolve(); });
+        }
         var ckSaid = false;
-        if (drm && drm.type === 'clearkey') pl.on(E.MANIFEST_LOADED, function (e) { if (clearKeyOnly(e && e.data) && !ckSaid) { ckSaid = true; Log.info('player', 'ClearKey: the stream names other protection; ClearKey from the playlist is used'); } });
+        if (drm && drm.type === 'clearkey') pl.on(E.MANIFEST_LOADED, function (e) {
+          if (clearKeyOnly(e && e.data) && !ckSaid) { ckSaid = true; Log.info('player', 'ClearKey: the stream names other protection; ClearKey from the playlist is used'); }
+          /* The key id is in the manifest: the session starts from it, and the segments' own "encrypted" events (their
+             Widevine or PlayReady boxes) are left alone.  On LG and Samsung those made dash.js try another system
+             mid-stream (NuvioTV's finding).  Without a key id in the manifest the events are still needed, and with a key
+             server too: there they drive the second try with a plain GET (ckFetch). */
+          if (!ckUrl && hasKid(e && e.data)) { try { pl.updateSettings({ streaming: { protection: { ignoreEmeEncryptedEvent: true } } }); } catch (x) {} }
+        });
         pl.on(E.ERROR, function (ev) {
           if (dead) return;
           var er = ev && ev.error || {}, code = +er.code || 0, msg = er.message || 'DASH error';
@@ -2099,7 +2166,7 @@ var Player = (function () {
 
   return {
     _test: { reconnect: function (why) { reconnect(token, why || 'test'); }, get holding() { return holding; }, get kind() { return st && st.kind; } },
-    PRESETS: PRESETS, memorySafe: memorySafe, get converting() { return !!(cur && cur.conv); }, vodHls: function (u) { return vodHls(u); }, get userPaused() { return !!(st && st.userPaused); }, get memSafe() { return memSafe() ? (typeof Store !== 'undefined' && Store.settings && Store.settings.memSafe === 'on' ? 'turned on in Settings' : safeWhy || (navigator.deviceMemory ? 'this TV has 1 GB of memory or less' : 'an HD or Full HD TV, with about 1 GB of memory')) : ''; }, bind: bind, play: play, _dashProtection: dashProtection, heardAudio: heardAudio, stop: stop, upgrade: upgrade, togglePause: togglePause, setPaused: setPaused, retryNow: retryNow, resync: resync, get syncBlock() { return cur && st && st.kind === 'native' && syncing() ? cur.syncWhy || 'it plays on the TV\'s own player' : ''; }, get startStatus() { return startStatus(); }, on: on,
+    PRESETS: PRESETS, memorySafe: memorySafe, get converting() { return !!(cur && cur.conv); }, vodHls: function (u) { return vodHls(u); }, get userPaused() { return !!(st && st.userPaused); }, get memSafe() { return memSafe() ? (typeof Store !== 'undefined' && Store.settings && Store.settings.memSafe === 'on' ? 'turned on in Settings' : safeWhy || (navigator.deviceMemory ? 'this TV has 1 GB of memory or less' : 'an HD or Full HD TV, with about 1 GB of memory')) : ''; }, bind: bind, play: play, _dashProtection: dashProtection, _licBody: licBody, _licUnwrap: licUnwrap, _hasKid: hasKid, heardAudio: heardAudio, stop: stop, upgrade: upgrade, togglePause: togglePause, setPaused: setPaused, retryNow: retryNow, resync: resync, get syncBlock() { return cur && st && st.kind === 'native' && syncing() ? cur.syncWhy || 'it plays on the TV\'s own player' : ''; }, get startStatus() { return startStatus(); }, on: on,
     seek: seek, seekTo: seekTo, liveWindow: liveWindow, get tshift() { return !!(cur && cur.tshift); }, liveSeek: liveSeek, applyDisplay: applyDisplay, suspend: suspend, resume: resume,
     audioTracks: function () { return eng && eng.audio ? eng.audio() : []; }, describeTrack: describeTrack,
     qualities: function () { return eng && eng.levels ? eng.levels() : []; },

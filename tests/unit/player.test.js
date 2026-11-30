@@ -971,6 +971,34 @@ ok('other files play directly, without subtitle extraction', mp4.calls.length ==
   Object.keys(forms).forEach((f) => { const p = t.P._dashProtection({ type: 'clearkey', key: forms[f] }, {}); ok('ClearKey keys as ' + f, p && JSON.stringify(p['org.w3.clearkey'].clearkeys) === want, JSON.stringify(p)); });
 }
 
+// Kodi's licence template for Widevine and PlayReady servers that wrap the licence: the request built from the
+// challenge, the licence taken out of the answer; and whether a manifest names its key id.
+{
+  const t = setup({});
+  const ch = new Uint8Array([8, 1, 255, 0]).buffer, lic = Buffer.from([1, 2, 3, 250]);
+  ok('R{SSM} or no template: the challenge as dash.js made it', t.P._licBody('R{SSM}', ch) === null && t.P._licBody('', ch) === null);
+  ok('b{SSM} in JSON: base64 inside the text', t.P._licBody('{"challenge":"b{SSM}"}', ch) === '{"challenge":"CAH/AA=="}', t.P._licBody('{"challenge":"b{SSM}"}', ch));
+  ok('B{SSM}: base64 made safe for an address', t.P._licBody('c=B{SSM}', ch) === 'c=CAH%2FAA%3D%3D');
+  ok('D{SSM}: decimal bytes', t.P._licBody('D{SSM}', ch) === '8,1,255,0');
+  const un = (spec, body) => { const r = t.P._licUnwrap(spec, new Uint8Array(Buffer.from(body, 'latin1')).buffer); return r ? Buffer.from(r).toString('hex') : null; };
+  const want = lic.toString('hex'), b64 = lic.toString('base64');
+  ok('R or nothing: the answer as it came', un('R', 'x') === null && un('', 'x') === null);
+  ok('B: the answer in base64', un('B', b64) === want, un('B', b64));
+  ok('JBlicense: a JSON field in base64, found at any depth', un('JBlicense', JSON.stringify({ status: 'ok', data: { license: b64 } })) === want);
+  ok('Jlicense works the same', un('Jlicense', JSON.stringify({ license: b64 })) === want);
+  ok('BJlicense: that JSON sent in base64', un('BJlicense', Buffer.from(JSON.stringify({ license: b64 })).toString('base64')) === want);
+  ok('HB: after the header block', un('HB', 'X-A: 1\r\n\r\n' + lic.toString('latin1')) === want);
+  ok('a field that isn\'t there leaves the answer alone', un('JBnothere', JSON.stringify({ license: b64 })) === null);
+  const pw = {};
+  t.P._dashProtection({ type: 'widevine', key: 'https://lic.example/wv|Content-Type=application/json|{"c":"b{SSM}"}|JBlicense' }, pw);
+  ok('a Widevine licence_key with a template keeps it for the licence filters', pw.licTpl && pw.licTpl.body === '{"c":"b{SSM}"}' && pw.licTpl.resp === 'JBlicense', JSON.stringify(pw.licTpl));
+  const pw2 = {};
+  t.P._dashProtection({ type: 'widevine', key: 'https://lic.example/wv' }, pw2);
+  ok('no template: nothing kept', !pw2.licTpl);
+  const kidMpd = { Period_asArray: [{ AdaptationSet_asArray: [{ ContentProtection_asArray: [{ schemeIdUri: 'urn:mpeg:dash:mp4protection:2011', 'cenc:default_KID': '01234567-89ab-cdef-0123-456789abcdef' }] }] }] };
+  ok('a manifest with cenc:default_KID names its key id', t.P._hasKid(kidMpd) && !t.P._hasKid({ Period_asArray: [{ AdaptationSet_asArray: [{ ContentProtection_asArray: [{ schemeIdUri: 'urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed' }] }] }] }) && !t.P._hasKid(null));
+}
+
 p152.then(() => {
   if (fail) { console.log(fail + ' player test(s) failed'); process.exit(1); }
   console.log('all player tests passed');
