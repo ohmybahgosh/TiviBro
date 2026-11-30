@@ -614,7 +614,10 @@ var Player = (function () {
     m.on(mpegts.Events.PES_PRIVATE_DATA_ARRIVED, function (d) {
       if (!d || d.pid !== -608 || !ccDec) return;
       var b = video && video.buffered, end = b && b.length ? b.end(b.length - 1) * 1000 : null, n = ccDec.realigned || 0;
-      ccDec.feedAt(d.data, d.pts, end);
+      /* A movie or episode is lined up once, at its start: its clock doesn't jump, and reading it in turns (lazyLoad)
+         made the check fire at every turn, starting the captions over each time. */
+      if (!live && n > 0) ccDec.feed(d.data, d.pts - ccDec.shift);
+      else ccDec.feedAt(d.data, d.pts, end);
       // Said once a minute at most: a channel whose clock jumps all the time filled the log with it (issue #112).
       if ((ccDec.realigned || 0) > n) { var now = Date.now(); if (!ccDec.saidAt || now - ccDec.saidAt > 60000) { Log.info('player', 'Captions lined up with the picture again after a jump in the stream\'s clock' + (ccDec.saidAt ? ' (' + (ccDec.realigned - (ccDec.saidN || 0)) + ' times in the last minute)' : '')); ccDec.saidAt = now; ccDec.saidN = ccDec.realigned; } }
     });
