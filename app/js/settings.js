@@ -562,7 +562,7 @@ var Settings = (function () {
       toggle('Mark what\'s new', 'A small dot by what came in since your last visit, and a shelf of them.  Gone once you open it.', function () { return S().mediaNew !== false; }, function (v) { S().mediaNew = v; save(); Media.refresh(); }),
       toggle('Open where you left off', 'My media opens on the tab, and the library grid, you were last on.  Off: always on Home.', function () { return S().mediaResume !== false; }, function (v) { S().mediaResume = v; save(); }),
       autoNextRow(),
-      upNextRow()].concat(also('playback', ['Skip intro', 'Skip credits', 'Skip times from online databases'])).filter(Boolean);
+      upNextRow()].concat(also('playback', ['Skip intro', 'Skip credits', 'Skip times from online databases']), also('vod', ['Hide spoilers'])).filter(Boolean);
   }
 
   /* ---------- Plex: sign in, servers, libraries, who's watching (plex.js) ----------

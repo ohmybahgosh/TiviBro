@@ -418,7 +418,7 @@ var WebEdit = (function () {
       return Settings.phone.ready().then(function () { return inLang(a.lang, function () { return Settings.phone.change(String(a.sec || ''), path, +a.i, String(a.op || ''), a); }); }).then(function (r) { return { msg: r.msg || '', data: { page: r.page, dialog: r.dialog || null } }; });
     },
     mediaPreferences: function (a) {
-      var KEYS = ['language', 'sort', 'showSort', 'sortReverse', 'showSortReverse', 'favoritesInLists', 'shelfOrder', 'shelfOff', 'sourceFilter', 'checkEvery'];
+      var KEYS = ['language', 'sort', 'showSort', 'sortReverse', 'showSortReverse', 'favoritesInLists', 'shelfOrder', 'shelfOff', 'sourceFilter', 'checkEvery', 'pageTrailer', 'topServices'];
       // The preferences, with the shelves named in the asker's language (after a token check inLang is over).
       function saved() {
         var data = KEYS.some(function (k) { return a[k] != null; }) ? Media.updatePreferences(a) : MediaStore.preferences();
