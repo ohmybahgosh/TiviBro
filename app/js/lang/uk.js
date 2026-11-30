@@ -2980,5 +2980,7 @@ I18n.add('uk', {
   "Move to group": "Перемістити до групи",
   "Provider's group": "Група провайдера",
   "it stays here too": "лишиться й тут",
-  "out of this group, into another": "з цієї групи до іншої"
+  "out of this group, into another": "з цієї групи до іншої",
+  "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Великі: одна полиця за раз, як раніше.  Середні: полиця і половина наступної.  Малі: близько двох полиць, а блок із назвою вгорі коротший.  Також через Червону кнопку на головній.",
+  "Poster size on the home": "Розмір постерів на головній"
 });

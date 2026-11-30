@@ -2994,5 +2994,7 @@ I18n.add('pl', {
   "Move to group": "Przenieś do grupy",
   "Provider's group": "Grupa dostawcy",
   "it stays here too": "zostaje też tutaj",
-  "out of this group, into another": "z tej grupy do innej"
+  "out of this group, into another": "z tej grupy do innej",
+  "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Duże: jedna półka naraz, jak dotąd.  Średnie: półka i połowa następnej.  Małe: około dwóch półek, z krótszym tytułem u góry.  Także pod Czerwonym na stronie głównej.",
+  "Poster size on the home": "Rozmiar plakatów na stronie głównej"
 });

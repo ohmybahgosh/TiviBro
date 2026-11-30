@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Smaller posters on the Movies and Shows homes, and the focused one stands out.**  Settings > Movies and shows > Poster size on the home (or Red on the home): Medium shows a shelf and half the next, Small about two shelves.  The poster you're on now grows more, on every poster shelf, so it's easy to spot from the couch (discussion #184).
+
 - **Move or copy a channel into any group from the TV.**  Hold OK on a channel: **Copy to group…** and the new **Move to group…** list the provider's groups as well as your own, so a channel the provider put in the wrong group goes to the right one without making a new group.  Several at once from Select multiple.
 
 - **ClearKey key servers are read whatever they answer.**  A channel's key server can answer with the standard key set, the set in base64, a {"kid":"key"} map or kid:key text, and the keys are taken from any of them.  One that turns down the standard request is asked once more the plain way, as some IPTV key servers want.  A ClearKey channel with no key and no key server uses the one its stream names, as Kodi does.  DASH channels also start and carry on through the DASH player itself, which another webOS app found keeps live DASH from sticking after its first seconds.

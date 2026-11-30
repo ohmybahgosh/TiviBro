@@ -2980,5 +2980,7 @@ I18n.add('ar', {
   "Move to group": "نقل إلى مجموعة",
   "Provider's group": "مجموعة المزوّد",
   "it stays here too": "تبقى هنا أيضًا",
-  "out of this group, into another": "من هذه المجموعة إلى أخرى"
+  "out of this group, into another": "من هذه المجموعة إلى أخرى",
+  "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "كبير: رف واحد في كل مرة، كما في السابق.  متوسط: رف ونصف الرف التالي.  صغير: نحو رفّين، مع جزء عنوان أقصر في الأعلى.  ومتاح أيضاً من الزر الأحمر في الشاشة الرئيسية.",
+  "Poster size on the home": "حجم الملصقات في الشاشة الرئيسية"
 });

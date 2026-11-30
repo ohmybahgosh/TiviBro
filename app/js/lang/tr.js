@@ -2994,5 +2994,7 @@ I18n.add('tr', {
   "Move to group": "Gruba taşı",
   "Provider's group": "Sağlayıcının grubu",
   "it stays here too": "burada da kalır",
-  "out of this group, into another": "bu gruptan çıkar, başka gruba gider"
+  "out of this group, into another": "bu gruptan çıkar, başka gruba gider",
+  "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Büyük: önceki gibi bir seferde bir raf.  Orta: bir raf ve bir sonrakinin yarısı.  Küçük: üstteki başlık alanı daha kısa, yaklaşık iki raf.  Ana ekranda Kırmızı ile de.",
+  "Poster size on the home": "Ana ekranda afiş boyutu"
 });

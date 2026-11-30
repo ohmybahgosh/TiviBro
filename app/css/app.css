@@ -1164,7 +1164,10 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 .media-seeall svg{width:64px;height:64px;margin-bottom:12px;fill:none;stroke:currentColor;stroke-width:1.6}
 .media-monogram{display:block;text-align:center;line-height:340px;font-size:84px;color:var(--dim);font-weight:700}
 .media-tile.sel{z-index:2}
-.media-tile.sel .media-art{box-shadow:0 0 0 5px var(--accent);transform:scale(1.03)}
+.media-tile.sel .media-art{box-shadow:0 0 0 5px var(--accent);transform:scale(1.08)}
+/* The poster grows 8% when focused (discussion #184: 3% was hard to see from the couch); its name moves down with it. */
+.media-tile-title,.media-tile-year{transition:transform 160ms ease}
+.media-tile.sel .media-tile-title,.media-tile.sel .media-tile-year{transform:translateY(14px)}
 body.focus-ring .media-tile.sel .media-art{box-shadow:0 0 0 5px var(--accent),0 0 0 9px #fff}
 .media-tile-title{font-size:22px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:12px;padding:0 3px}
 .media-tile.sel .media-tile-title{color:var(--text)}
@@ -1227,6 +1230,27 @@ body.media-open:not(.full) #clock{text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px
 .vod-wall{position:relative;transition:transform 200ms ease}
 .vod-home.wall .vod-wall-head,.vod-home.wall .vod-wall-box{display:block}
 .vod-home.wall .media-bd,.vod-home.wall .media-hero,.vod-home.wall .media-shelves{display:none}
+/* Poster size on the home (vodhome.js SIZES): Medium and Small posters, and a shorter title block at the top so more shelves fit */
+.vod-home.ps-medium .media-track{height:344px}
+.vod-home.ps-medium .media-tile{width:196px}
+.vod-home.ps-medium .media-art{width:196px;height:294px}
+.vod-home.ps-medium .media-monogram{line-height:280px;font-size:68px}
+.vod-home.ps-medium .media-favorite{top:252px}
+.vod-home.ps-medium .media-hero{height:350px}
+.vod-home.ps-medium .media-shelves{top:420px}
+.vod-home.ps-small .media-track{height:290px}
+.vod-home.ps-small .media-tile{width:160px}
+.vod-home.ps-small .media-art{width:160px;height:240px}
+.vod-home.ps-small .media-monogram{line-height:228px;font-size:56px}
+.vod-home.ps-small .media-favorite{top:200px}
+.vod-home.ps-small .media-tile-title{font-size:20px}
+.vod-home.ps-small .media-tile-year{font-size:17px}
+.vod-home.ps-small .media-hero{height:270px}
+.vod-home.ps-small .media-logo{max-height:96px;margin-bottom:10px}
+.vod-home.ps-small .media-title{font-size:48px;-webkit-line-clamp:1}
+.vod-home.ps-small .media-summary{-webkit-line-clamp:1}
+.vod-home.ps-small .media-shelves{top:336px}
+.vod-home.ps-medium .media-bd,.vod-home.ps-small .media-bd{height:520px}
 body.vod-home-open:not(.full) #clock{text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
 
 /* ---------- Movies on now (onnow.js): the focused movie large over its backdrop, big posters below ---------- */

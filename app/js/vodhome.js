@@ -13,7 +13,30 @@ var VodHome = (function () {
   function T(x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : x; }
   var $ = function (id) { return document.getElementById(id); };
   var built = false, open_ = false, kind = 'movie', A = null, shelves = [], at = 0, pos = {}, views = [], bdImg = null, mode = 'home', wall = null, wallAt = 0, imgs = [], imgBusy = 0;
-  var TILE_STEP = 272, VIS = 7, POOL = VIS + 2, ROW_H = 492, WALL_COLS = 6, WALL_ROW = 470;
+  var TILE_STEP = 272, VIS = 7, POOL = VIS + 2, ROW_H = 492, WALL_COLS = 6, WALL_ROW = 470, size = 'large';
+  /* Poster size (Settings > Movies and shows > Poster size on the home, and Red here; discussion #184).  Each size
+     moves the posters (step), how many are on screen (vis), a shelf's height (row) and the wall's rows; the CSS
+     (.vod-home.ps-medium, .ps-small) sizes the posters and, for the smaller ones, makes the title at the top
+     shorter so more shelves show: Large one shelf and the next one's name, Medium a shelf and half the next,
+     Small about two. */
+  var SIZES = {
+    large: { step: 272, vis: 7, row: 492, cols: 6, wrow: 470 },
+    medium: { step: 220, vis: 8, row: 404, cols: 8, wrow: 392 },
+    small: { step: 182, vis: 10, row: 340, cols: 9, wrow: 330 }
+  };
+  // The size picked, applied: a new size empties the shelves' and the wall's tiles, which draw() and drawWall() make again.
+  function applySize() {
+    var want = SIZES[S().vodPosterSize] ? S().vodPosterSize : 'large', z = SIZES[want], home = $('vodHome');
+    if (home) { home.classList.toggle('ps-medium', want === 'medium'); home.classList.toggle('ps-small', want === 'small'); }
+    if (want === size) return;
+    size = want; TILE_STEP = z.step; VIS = z.vis; POOL = VIS + 2; ROW_H = z.row; WALL_COLS = z.cols; WALL_ROW = z.wrow;
+    views.forEach(function (v) { if (v.el.parentNode) v.el.parentNode.removeChild(v.el); }); views = [];
+    wallViews.forEach(function (t) { if (t.el.parentNode) t.el.parentNode.removeChild(t.el); }); wallViews = [];
+  }
+  function sizeMenu() {
+    var cur = SIZES[S().vodPosterSize] ? S().vodPosterSize : 'large', names = { large: 'Large', medium: 'Medium', small: 'Small' };
+    UI.menu('Poster size', ['large', 'medium', 'small'].map(function (k) { return { label: (k === cur ? '●  ' : '○  ') + names[k], current: k === cur, action: function () { S().vodPosterSize = k; save(); changed(); } }; }));
+  }
   function S() { return Store.settings; }
   function save() { if (Store.saveSettings) Store.saveSettings(); }
   function count(n, one, many) { return n === 1 ? one : many.replace('{n}', n); }
@@ -442,6 +465,7 @@ var VodHome = (function () {
       mode === 'home' && { label: 'Add a Top 10…', sub: 'what\'s most watched on a streaming service in your region', action: topMenu },
       mode === 'home' && token() && { label: 'Add a streaming service…', sub: 'a shelf of what it has that your provider has too', action: function () { addMenu('services'); } },
       mode === 'home' && { label: 'Arrange shelves', sub: 'Move, switch off, pin categories', action: function () { arrangeMenu(s && (s.id.indexOf('holiday:') === 0 ? 'holidays' : s.id)); } },
+      { label: 'Poster size', sub: { large: 'Large', medium: 'Medium', small: 'Small' }[size], action: sizeMenu },
       { label: 'All categories', sub: 'Green', action: function () { A.list(s && s.cat, it); } },
       it && { label: (kind === 'series' ? 'Show' : 'Movie') + ' options', action: function () { A.menu(it); } },
       A.reload && { label: 'Reload movies and shows', sub: 'New titles from your provider', action: function () { A.reload(); } }
@@ -506,7 +530,7 @@ var VodHome = (function () {
     if (s && cur) { var j = s.items.indexOf(cur); if (j >= 0) pos[s.id] = j; }
     if (mode === 'wall' && wall) { var ws = shelves.filter(function (x) { return x.id === wall.id; })[0]; if (ws) { wall.items = ws.items.slice(); wall.title = ws.title; } drawWall(); } else draw();
   }
-  function changed() { if (open_) refresh(); }
+  function changed() { if (open_) { applySize(); refresh(); } }
   // vod.js calls this once its list is loaded (fresh says it's a new visit: back to the top).
   function show(k, api, fresh) {
     setup(); A = api;
@@ -514,7 +538,7 @@ var VodHome = (function () {
     kind = k; open_ = true;
     $('viewVod').classList.add('home-on'); document.body.classList.add('vod-home-open');
     UI.setHandler(keys);
-    refresh(); fetchLists(); fetchTop();
+    applySize(); refresh(); fetchLists(); fetchTop();
   }
   function hide() { open_ = false; if ($('viewVod')) $('viewVod').classList.remove('home-on'); document.body.classList.remove('vod-home-open'); }
   function on() { return S().vodHome !== false; }

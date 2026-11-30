@@ -3106,5 +3106,7 @@ I18n.add('ru', {
   "Move to group": "Переместить в группу",
   "Provider's group": "Группа провайдера",
   "it stays here too": "останется и здесь",
-  "out of this group, into another": "из этой группы в другую"
+  "out of this group, into another": "из этой группы в другую",
+  "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Крупные: одна полка за раз, как раньше.  Средние: полка и половина следующей.  Мелкие: около двух полок, а блок с названием наверху короче.  Также через Красную кнопку на главной.",
+  "Poster size on the home": "Размер постеров на главной"
 });

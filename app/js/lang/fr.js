@@ -2262,5 +2262,7 @@ I18n.add('fr', {
   "Move to group": "Déplacer vers un groupe",
   "Provider's group": "Groupe du fournisseur",
   "it stays here too": "elle reste aussi ici",
-  "out of this group, into another": "sort de ce groupe pour un autre"
+  "out of this group, into another": "sort de ce groupe pour un autre",
+  "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Grand : une rangée à la fois, comme avant.  Moyen : une rangée et la moitié de la suivante.  Petit : environ deux rangées, avec un titre plus court en haut.  Aussi avec Rouge sur l'accueil.",
+  "Poster size on the home": "Taille des affiches sur l'accueil"
 });

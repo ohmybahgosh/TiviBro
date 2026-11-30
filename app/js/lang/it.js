@@ -2994,5 +2994,7 @@ I18n.add('it', {
   "Move to group": "Sposta nel gruppo",
   "Provider's group": "Gruppo del fornitore",
   "it stays here too": "resta anche qui",
-  "out of this group, into another": "esce da questo gruppo e va in un altro"
+  "out of this group, into another": "esce da questo gruppo e va in un altro",
+  "Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.": "Grande: uno scaffale alla volta, come prima.  Medio: uno scaffale e metà del successivo.  Piccolo: circa due scaffali, con il titolo in alto più corto.  Anche con Rosso nella home.",
+  "Poster size on the home": "Dimensione delle locandine nella home"
 });
