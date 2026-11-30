@@ -867,7 +867,7 @@ var Player = (function () {
       if (http === 415 && kind !== 'hls' && window.Hls && Hls.isSupported() && hlsVariant(cur.origUrl || cur.url)) {
         preferHls[cur.origUrl || cur.url] = 1;
         cur.bad = cur.bad || {}; cur.bad.ts = 1; cur.swapFrom = null; cur.noSwap = true;
-        if (!cur.live) vodHls(cur.origUrl || cur.url, true);
+        if (!cur.live) vodHls(cur.origUrl || cur.url, true); else liveHls(cur.origUrl || cur.url, true);
         Log.info('player', cur.live ? 'The portal sends this channel as HLS; playing it that way' : 'The portal sends this movie as HLS; playing it that way, and its other movies too');
         useEngine('hls'); return start(myToken);
       }
@@ -1068,11 +1068,34 @@ var Player = (function () {
      and a portal allowing one at a time refused the next). */
   var VOD_HLS_KEY = 'tivibro.stalkerVodHls';
   function stbOf(url) { var m = /[?&]stb=([^&]+)/.exec(url || ''); return m ? m[1].slice(0, 200) : ''; }
-  function vodHls(url, set) {
-    var k = stbOf(url); if (!k || !/\/stalker\/vod\//.test(url || '')) return false;
-    var o = {}; try { o = JSON.parse(localStorage.getItem(VOD_HLS_KEY) || '{}') || {}; } catch (e) {}
-    if (set) { o[k] = 1; try { localStorage.setItem(VOD_HLS_KEY, JSON.stringify(o)); } catch (e) {} }
+  function vodHls(url, set) { return /\/stalker\/vod\//.test(url || '') && portalMark(VOD_HLS_KEY, url, set); }
+  /* The same for a portal's channels (issue #226): one that refused MPEG-TS (415) for a channel sends them all as HLS,
+     so each channel starts as HLS.  Asking for MPEG-TS first cost a link each time, and on a login allowing one
+     stream the next ask was refused as busy (403). */
+  var LIVE_HLS_KEY = 'tivibro.stalkerLiveHls';
+  function liveHls(url, set) { return /\/stalker\/play\//.test(url || '') && portalMark(LIVE_HLS_KEY, url, set); }
+  // A mark per portal login, kept on the TV under [key]; [set] adds it.  Whether the login has it.
+  function portalMark(key, url, set) {
+    var k = stbOf(url); if (!k) return false;
+    var o = {}; try { o = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) {}
+    if (set && !o[k]) { o[k] = 1; try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) {} }
     return !!o[k];
+  }
+  /* A Stalker address whose portal sends this only as HLS: MPEG-TS from it is refused (415), so the built-in demuxer
+     can't play it, and the TV player is given the HLS address (issue #226: it was given the .ts or .mp4 one, which
+     the portal refused, so 4K movies that hls.js could not open never reached the TV's own HLS player). */
+  function hlsOnly() {
+    var u = cur && (cur.origUrl || cur.url);
+    if (!u || !/\/stalker\/(?:play|vod)\//.test(u) || !hlsVariant(u)) return false;
+    return !!(cur.bad && cur.bad.ts) || (cur.live ? liveHls(u) : vodHls(u));
+  }
+  /* A Stalker movie left after it played, for the channel after it (issue #226): a login allowing one stream keeps
+     counting the movie for a minute or so after it stops, and the channel gets nothing until then.  {stb, at}. */
+  var vodLeft = null;
+  // Whether the current live channel starts within 90 s of leaving a movie on the same portal login.
+  function afterVod() {
+    var u = cur && (cur.origUrl || cur.url);
+    return !!(vodLeft && cur.live && !cur.everPlayed && Date.now() - vodLeft.at < 90000 && stbOf(u) === vodLeft.stb);
   }
   /** Can this TV use pipeline [k] for the current channel? */
   function engineOk(k) {
@@ -1096,7 +1119,7 @@ var Player = (function () {
       var k = order[i];
       if (cur.tried[k]) continue;
       if (cur.late && cur.late[k]) continue;      // it already showed no picture for this channel (issue #73)
-      if (k === 'ts' && !(window.mpegts && mse())) continue;
+      if (k === 'ts' && (!(window.mpegts && mse()) || hlsOnly())) continue;
       if (k === 'dash' && !mse()) continue;
       if (k === 'hls' && !(window.Hls && Hls.isSupported() && (isHlsUrl || hlsVariant(cur.origUrl || cur.url)))) continue;
       return k;
@@ -1128,6 +1151,7 @@ var Player = (function () {
   function useEngine(k) {
     if (!cur.origUrl) cur.origUrl = cur.url;
     if (k === 'hls' && !/\.m3u8(\?|$)/i.test(cur.url)) cur.url = hlsVariant(cur.origUrl);
+    else if (k === 'native' && hlsOnly()) cur.url = hlsVariant(cur.origUrl);   // webOS's own player reads HLS
     else if (k !== 'hls') cur.url = cur.origUrl;
     cur.forceKind = k; cur.forceNative = k === 'native';
   }
@@ -1179,7 +1203,7 @@ var Player = (function () {
   var CLOSED = 'The provider closed the connection to this video and did not let TiviBro back in.  Press OK to try again from where you were.';
   var SLOW_EVERY = 15000, SLOW_FAST = 6000, SLOW_FAST_FOR = 3 * 60000, SLOW_FOR = 20 * 60000;
   function lateEngine(failed, format) {
-    if (isFile() && !/\.m3u8(\?|$)/i.test(cur.origUrl || cur.url)) return null;   // a movie file has one pipeline
+    if (isFile() && !/\.m3u8(\?|$)/i.test(cur.origUrl || cur.url) && !hlsOnly()) return null;   // a movie file has one pipeline
     cur.late = cur.late || {};
     cur.late[failed] = 1;
     var isHlsUrl = /\.m3u8(\?|$)/i.test(cur.origUrl || cur.url);
@@ -1194,7 +1218,7 @@ var Player = (function () {
          player refused it once, then HLS showed nothing eleven times over two minutes; the TV player
          played it in 2 s afterwards). */
       if (cur.tried && cur.tried[k] && !(k === 'native' && format && !cur.nativeAgain)) continue;
-      if (k === 'ts' && !(window.mpegts && mse())) continue;
+      if (k === 'ts' && (!(window.mpegts && mse()) || hlsOnly())) continue;
       if (k === 'dash' && !mse()) continue;
       if (k === 'hls' && !(window.Hls && Hls.isSupported() && (isHlsUrl || hlsVariant(cur.origUrl || cur.url)))) continue;
       if (k === 'native' && cur.tried && cur.tried.native) cur.nativeAgain = 1;
@@ -1468,6 +1492,10 @@ var Player = (function () {
            remembered for the channel (playmemo.js). */
         cur.noPic = cur.noPic || {};
         cur.noPic[st.kind] = (cur.noPic[st.kind] || 0) + 1;
+        if (afterVod() && st.kind === 'hls' && !video.buffered.length) {
+          if (!cur.vodWaitSaid) { cur.vodWaitSaid = true; Log.info('player', 'Just after a movie on this portal: waiting for it to let the movie go, on the same player'); }
+          return reconnect(myToken, 'The provider is still closing the movie (one stream at a time), waiting');
+        }
         if (cur.noPic[st.kind] >= 2 && !cur.swapFrom) {
           // A format the built-in pipelines can't show goes to the TV player first, also for a channel that is
           // back from its other versions (issue #66: HLS, MPEG-TS and HLS again, 53 s, before the TV player).
@@ -1661,6 +1689,8 @@ var Player = (function () {
     lastStats = null;                       // no stale numbers from the last channel in Stream info
     var fmt = Store.settings.format, url0 = opts.url || Source.streamUrl(ch, fmt);
     notePlayed();                                    // the channel left behind may still be counted
+    var left = cur && (cur.origUrl || cur.url);
+    if (left && !cur.live && cur.everPlayed && /\/stalker\/vod\//.test(left)) vodLeft = { stb: stbOf(left), at: Date.now() };
     cur = { ch: ch, url: url0, p: cfg(opts.preview, url0), preview: !!opts.preview, retries: 0, t0: Date.now(),
       forceNative: false, triedNative: false, live: opts.live !== false, startAt: opts.startAt || 0, meta: opts.meta || null,
       timeshift: !!opts.timeshift, urlFn: opts.urlFn || null, pos: opts.startAt || 0,
@@ -1686,6 +1716,7 @@ var Player = (function () {
     if (want === 'hls' && !/\.m3u8(\?|$)/i.test(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) useEngine('hls');
     if (!cur.live && !cur.conv && vodHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its movies as HLS: playing it that way'); useEngine('hls'); }
     else if (!want && cur.live && !cur.timeshift && !cur.tshift && preferHls[cur.url] && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'Using the HLS version of this channel, which played better earlier'); useEngine('hls'); }
+    else if (want !== 'ts' && cur.live && !cur.timeshift && !cur.tshift && liveHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its channels as HLS: playing it that way'); useEngine('hls'); }
     // What this channel needed last time (playmemo.js): its pipeline (unless a format was chosen for it),
     // and the cushion it earned.
     else if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo && Store.settings.engine !== 'native') {
@@ -1715,7 +1746,7 @@ var Player = (function () {
      the sound made into one the TV plays, in a container it opens).  Without the converter it's offered first.  If
      that fails too, the error names what the file holds, so it's clear what the TV couldn't play. */
   function rescue(my) {
-    var url = cur.origUrl || cur.url;
+    var url = hlsOnly() ? hlsVariant(cur.origUrl || cur.url) : cur.origUrl || cur.url;   // a portal refusing .mp4 (issue #226)
     // A login that allows one connection can still be counting the TV player's for a few seconds: one more look then.
     var oneConn = typeof Library !== 'undefined' && Library.maxConn && Library.maxConn((plWrap().pl || {}).id) === 1;
     function probe() {
@@ -2189,7 +2220,7 @@ var Player = (function () {
 
   return {
     _test: { reconnect: function (why) { reconnect(token, why || 'test'); }, get holding() { return holding; }, get kind() { return st && st.kind; } },
-    PRESETS: PRESETS, memorySafe: memorySafe, get converting() { return !!(cur && cur.conv); }, vodHls: function (u) { return vodHls(u); }, get userPaused() { return !!(st && st.userPaused); }, get memSafe() { return memSafe() ? (typeof Store !== 'undefined' && Store.settings && Store.settings.memSafe === 'on' ? 'turned on in Settings' : safeWhy || (navigator.deviceMemory ? 'this TV has 1 GB of memory or less' : 'an HD or Full HD TV, with about 1 GB of memory')) : ''; }, bind: bind, play: play, _dashProtection: dashProtection, _licBody: licBody, _licUnwrap: licUnwrap, _hasKid: hasKid, heardAudio: heardAudio, stop: stop, upgrade: upgrade, togglePause: togglePause, setPaused: setPaused, retryNow: retryNow, resync: resync, get syncBlock() { return cur && st && st.kind === 'native' && syncing() ? cur.syncWhy || 'it plays on the TV\'s own player' : ''; }, get startStatus() { return startStatus(); }, on: on,
+    PRESETS: PRESETS, memorySafe: memorySafe, get converting() { return !!(cur && cur.conv); }, vodHls: function (u) { return vodHls(u); }, get userPaused() { return !!(st && st.userPaused); }, get memSafe() { return memSafe() ? (typeof Store !== 'undefined' && Store.settings && Store.settings.memSafe === 'on' ? 'turned on in Settings' : safeWhy || (navigator.deviceMemory ? 'this TV has 1 GB of memory or less' : 'an HD or Full HD TV, with about 1 GB of memory')) : ''; }, bind: bind, play: play, _dashProtection: dashProtection, _licBody: licBody, _licUnwrap: licUnwrap, _hasKid: hasKid, _hlsOnly: function (c) { var k = cur; cur = c; try { return hlsOnly(); } finally { cur = k; } }, heardAudio: heardAudio, stop: stop, upgrade: upgrade, togglePause: togglePause, setPaused: setPaused, retryNow: retryNow, resync: resync, get syncBlock() { return cur && st && st.kind === 'native' && syncing() ? cur.syncWhy || 'it plays on the TV\'s own player' : ''; }, get startStatus() { return startStatus(); }, on: on,
     seek: seek, seekTo: seekTo, liveWindow: liveWindow, get tshift() { return !!(cur && cur.tshift); }, liveSeek: liveSeek, applyDisplay: applyDisplay, suspend: suspend, resume: resume,
     audioTracks: function () { return eng && eng.audio ? eng.audio() : []; }, describeTrack: describeTrack,
     qualities: function () { return eng && eng.levels ? eng.levels() : []; },

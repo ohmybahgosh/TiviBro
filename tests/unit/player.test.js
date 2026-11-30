@@ -997,6 +997,31 @@ ok('other files play directly, without subtitle extraction', mp4.calls.length ==
   ok('no template: nothing kept', !pw2.licTpl);
   const kidMpd = { Period_asArray: [{ AdaptationSet_asArray: [{ ContentProtection_asArray: [{ schemeIdUri: 'urn:mpeg:dash:mp4protection:2011', 'cenc:default_KID': '01234567-89ab-cdef-0123-456789abcdef' }] }] }] };
   ok('a manifest with cenc:default_KID names its key id', t.P._hasKid(kidMpd) && !t.P._hasKid({ Period_asArray: [{ AdaptationSet_asArray: [{ ContentProtection_asArray: [{ schemeIdUri: 'urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed' }] }] }] }) && !t.P._hasKid(null));
+  // Issue #226: a Stalker portal that refuses MPEG-TS sends everything as HLS.
+  const ls = {}, th = setup({ memo: ls });
+  const live = 'http://127.0.0.1:47811/stalker/play/5630.ts?stb=abc', vod = 'http://127.0.0.1:47811/stalker/vod/128775.mp4?stb=abc';
+  ok('a channel of an unknown portal is not HLS-only', !th.P._hlsOnly({ live: true, url: live }));
+  ok('after a 415 on one channel (MPEG-TS marked bad), it is', th.P._hlsOnly({ live: true, url: live, bad: { ts: 1 } }));
+  ls['tivibro.stalkerLiveHls'] = JSON.stringify({ abc: 1 });
+  ok('the portal\'s mark covers its other channels', th.P._hlsOnly({ live: true, url: live.replace('5630', '1767') }) && !th.P._hlsOnly({ live: true, url: live.replace('abc', 'xyz') }));
+  ok('its movies wait for their own mark', !th.P._hlsOnly({ live: false, url: vod }));
+  ls['tivibro.stalkerVodHls'] = JSON.stringify({ abc: 1 });
+  ok('a movie of a portal sending movies as HLS is HLS-only', th.P._hlsOnly({ live: false, url: vod }));
+  ok('a non-Stalker address never is', !th.P._hlsOnly({ live: true, url: 'http://x/live/u/p/1.ts', bad: { ts: 1 } }));
+  // A 4K movie hls.js can't open goes to the TV's own player with the HLS address, not the .mp4 the portal refuses.
+  th.P.play({ n: '4K film', url: vod }, { live: false, startAt: 0 });
+  for (let i = 0; i < 3; i++) th.last().h.hlsError('hlsError', { type: 'mediaError', details: 'internalException', fatal: true });
+  th.run(3000);
+  ok('issue #226: after hls.js fails, the TV player gets the movie\'s .m3u8', /stalker\/vod\/128775\.m3u8\?stb=abc/.test(th.video._src), th.video._src + ' | ' + th.logs.filter(l => /^Start/.test(l)).join(' | '));
+  // A channel right after a movie on a one-stream login: it waits on HLS instead of the demuxer and the TV player.
+  const tm = setup({ memo: ls });
+  tm.P.play({ n: 'Film', url: vod }, { live: false, startAt: 0 });
+  tm.video.duration = 7200; tm.feed(0, 60); tm.run(3000);
+  tm.P.play({ n: 'CBS', url: live });
+  ok('issue #226: a channel of a portal that sends HLS starts as HLS', tm.logs.some(l => /sends its channels as HLS/.test(l)) && tm.last().kind === 'hls', tm.logs.filter(l => /^Start/.test(l)).pop());
+  tm.run(60000);
+  const starts = tm.logs.filter(l => /^Start "CBS"/.test(l));
+  ok('issue #226: just after the movie it waits on HLS, no other player', starts.length > 1 && starts.every(l => / with hls engine/.test(l)) && tm.logs.some(l => /waiting for it to let the movie go/.test(l)), starts.join(' | '));
 }
 
 p152.then(() => {
