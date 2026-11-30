@@ -934,11 +934,13 @@ body.full .un-hold{display:none}
 .un-words{position:absolute;left:108px;top:200px;width:930px;z-index:2;display:flex;flex-direction:column;gap:22px}
 .un-name{min-height:60px}
 .un-logo{display:block;max-width:840px;max-height:240px;object-fit:contain;object-position:left center;filter:drop-shadow(0 6px 30px rgba(0,0,0,.5))}
-.un-showtitle{font-size:86px;line-height:1.02;font-weight:800;letter-spacing:-1px;color:#fff;text-shadow:0 6px 34px rgba(0,0,0,.5);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* Clamped titles: lines tall enough for g, j, p and y (the clamp cuts at the last line's box), the extra height taken
+   back in the margins so the layout stays where it was. */
+.un-showtitle{font-size:86px;line-height:1.16;margin:-.07em 0;font-weight:800;letter-spacing:-1px;color:#fff;text-shadow:0 6px 34px rgba(0,0,0,.5);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .un-facts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:26px;font-weight:600;color:#d3d9ea;text-shadow:0 2px 12px rgba(0,0,0,.85)}
 .un-chip{padding:4px 12px;border-radius:8px;background:rgba(5,7,15,.55);border:1px solid rgba(255,255,255,.28);color:#fff}
 .un-dot{color:#8f99b8}
-.un-title{font-size:56px;line-height:1.08;font-weight:800;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.8);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.un-title{font-size:56px;line-height:1.18;margin:-.05em 0;font-weight:800;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.8);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .un-desc{font-size:28px;line-height:1.5;color:#d3d9ea;text-shadow:0 2px 12px rgba(0,0,0,.85);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .modal.upnext .mbtns{position:absolute;left:108px;bottom:84px;z-index:2;display:flex;align-items:center}
 .modal.upnext .mbtns .btn{display:flex;align-items:center;height:96px;margin:0 24px 0 0;padding:0 46px;box-sizing:border-box;border-radius:999px;font-size:30px;font-weight:600;background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.25);color:#f2f4fa}
@@ -1009,7 +1011,7 @@ video.mkv-captions-active::cue,video.subs-drawn::cue{color:transparent;backgroun
 .media-hero{position:absolute;left:152px;top:48px;width:780px;height:410px;z-index:1;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7)}
 .media-kicker{font-size:22px;letter-spacing:4px;text-transform:uppercase;color:var(--accent2);margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-logo{display:block;max-width:600px;max-height:150px;object-fit:contain;object-position:left bottom;margin-bottom:18px}
-.media-title{font-size:62px;line-height:1.05;font-weight:800;margin-bottom:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.media-title{font-size:62px;line-height:1.16;font-weight:800;margin:-.055em 0 calc(14px - .055em);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .media-facts{font-size:25px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-summary{font-size:24px;line-height:1.38;opacity:.92;margin-top:10px;max-width:740px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tvdb-credit{font-size:17px;color:var(--text-dim,#8e97b5);margin-top:10px;opacity:.85}
@@ -1259,7 +1261,7 @@ body.vod-home-open:not(.full) #clock{text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 
 .on-fade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,var(--ink) 0,var(--ink) 34%,rgba(0,0,0,0) 72%),linear-gradient(0deg,var(--ink) 0,rgba(0,0,0,0) 45%)}
 .on-info{position:relative;width:860px}
 .on-logo{display:block;max-width:560px;max-height:150px;object-fit:contain;object-position:left bottom;margin-bottom:22px}
-.on-title{font-size:64px;line-height:1.05;color:var(--text);margin-bottom:18px;font-weight:800;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.on-title{font-size:64px;line-height:1.16;color:var(--text);margin:-.055em 0 calc(18px - .055em);font-weight:800;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .on-meta{color:var(--muted);font-size:25px;display:flex;align-items:center;gap:14px;white-space:nowrap}
 .on-where{color:var(--accent-text);font-size:26px;margin-top:10px}
 .on-facts{color:var(--muted);font-size:24px;margin-top:6px}

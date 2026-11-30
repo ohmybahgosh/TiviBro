@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Big titles no longer cut off the bottom of g, j, p and y.**  Up next, the My media movie and show pages and Movies on now clipped the letters' tails on the title's last line ("Reggie" lost the bottom of its g's).
+
 - **Subtitles inside Plex MKV episodes show again.**  On many web episodes the subtitles sit in the file with nothing pointing at them, so TiviBro reads them from the video as it downloads.  Plex videos skipped that step, so the lines came from a second, slower read that fell behind the picture: each line arrived after it was due, and none showed.
 
 - **Stalker portals that only send HLS start channels faster, and right after a movie.**  When a portal turns down a channel as MPEG-TS, TiviBro now starts that portal's other channels as HLS straight away, instead of asking for MPEG-TS first each time (on a login allowing one stream, that ask alone made the next one "busy").  Just after a movie, a channel waits for the portal to let the movie go instead of trying players that can't work there, which took over a minute (issue #226).
