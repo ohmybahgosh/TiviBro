@@ -3596,5 +3596,16 @@ I18n.add('pt-BR', {
   "the collection": "a coleção",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  mover",
   "▼  more": "▼  mais",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Escolha serviços (Netflix, Max, Prime Video e mais): cada um ganha uma linha própria na Home, \"Top 10 na Netflix\", na ordem desse serviço, com os títulos que você tem.  À parte de \"Top 10 do streaming que você tem\", que mistura todos."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Escolha serviços (Netflix, Max, Prime Video e mais): cada um ganha uma linha própria na Home, \"Top 10 na Netflix\", na ordem desse serviço, com os títulos que você tem.  À parte de \"Top 10 do streaming que você tem\", que mistura todos.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "As alfas recebem as novidades primeiro, e algumas coisas quebram entre versões: é para isso que elas são testadas.",
+  "Got it": "Entendi",
+  "Hold OK  send a report with the log, so it can be fixed": "Segure OK  enviar um relatório com o registro, para que possa ser corrigido",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Segure OK num canal que não toca, ou Configurações > Sistema > Relatar um problema.  O registro vai junto, sem logins nem nomes de servidor: sem registro, quase nunca dá para achar o problema.",
+  "How to report a problem": "Como relatar um problema",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Relatar um problema: na barra de menu das alfas e em Configurações > Sistema.  Segurar OK num erro de reprodução também envia um.",
+  "Report sent, thank you": "Relatório enviado, obrigado",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Relatório enviado, obrigado.  É o issue #{n} no GitHub.  O TiviBro avisa quando o desenvolvedor responder.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Não foi possível enviar o relatório ({x}).  Configurações > Sistema > Relatar um problema envia pelo celular.",
+  "You're on an alpha version": "Você está numa versão alfa",
+  "no connection": "sem conexão"
 });

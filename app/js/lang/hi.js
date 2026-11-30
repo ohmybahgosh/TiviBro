@@ -2964,5 +2964,16 @@ I18n.add('hi', {
   "the collection": "संग्रह",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  चलें",
   "▼  more": "▼  और",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "सर्विस चुनें (Netflix, Max, Prime Video और भी): हर एक की Home पर अपनी पंक्ति बनती है, जैसे \"Netflix पर Top 10\", उसी सर्विस के क्रम में, उन टाइटल के साथ जो आपके पास हैं।  \"आपके पास मौजूद स्ट्रीमिंग टॉप 10\" से अलग, जिसमें सब मिले होते हैं।"
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "सर्विस चुनें (Netflix, Max, Prime Video और भी): हर एक की Home पर अपनी पंक्ति बनती है, जैसे \"Netflix पर Top 10\", उसी सर्विस के क्रम में, उन टाइटल के साथ जो आपके पास हैं।  \"आपके पास मौजूद स्ट्रीमिंग टॉप 10\" से अलग, जिसमें सब मिले होते हैं।",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "अल्फ़ा वर्ज़न में नई चीज़ें सबसे पहले आती हैं, और वर्ज़न के बीच कुछ टूट सकता है: इन्हें इसी लिए टेस्ट किया जाता है।",
+  "Got it": "समझ गया",
+  "Hold OK  send a report with the log, so it can be fixed": "OK दबाकर रखें  लॉग के साथ रिपोर्ट भेजें, ताकि इसे ठीक किया जा सके",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "जो चैनल नहीं चल रहा उस पर OK दबाकर रखें, या सेटिंग > सिस्टम > समस्या बताएं।  लॉग आपके लिए भेजा जाता है, लॉगिन और सर्वर के नाम हटाकर: लॉग के बिना समस्या आमतौर पर नहीं मिलती।",
+  "How to report a problem": "समस्या कैसे बताएं",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "समस्या बताएं: अल्फ़ा में मेनू बार में, और सेटिंग > सिस्टम में।  प्लेबैक की गड़बड़ी पर OK दबाकर रखने से भी रिपोर्ट जाती है।",
+  "Report sent, thank you": "रिपोर्ट भेज दी, धन्यवाद",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "रिपोर्ट भेज दी, धन्यवाद।  यह GitHub पर issue #{n} है।  डेवलपर के जवाब देने पर TiviBro आपको बताएगा।",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "रिपोर्ट नहीं भेजी जा सकी ({x})।  सेटिंग > सिस्टम > समस्या बताएं इसे आपके फ़ोन से भेजता है।",
+  "You're on an alpha version": "आप अल्फ़ा वर्ज़न पर हैं",
+  "no connection": "कनेक्शन नहीं"
 });

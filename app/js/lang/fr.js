@@ -2246,5 +2246,16 @@ I18n.add('fr', {
   "the collection": "la collection",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  se déplacer",
   "▼  more": "▼  plus",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Choisissez des services (Netflix, Max, Prime Video et d'autres) : chacun a sa propre rangée sur l'accueil, « Top 10 sur Netflix », dans l'ordre de ce service, avec les titres que vous avez.  En plus de « Top 10 du streaming que vous avez », qui les mélange tous."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Choisissez des services (Netflix, Max, Prime Video et d'autres) : chacun a sa propre rangée sur l'accueil, « Top 10 sur Netflix », dans l'ordre de ce service, avec les titres que vous avez.  En plus de « Top 10 du streaming que vous avez », qui les mélange tous.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Les alphas reçoivent les nouveautés en premier, et certaines choses cassent d'une version à l'autre : c'est à ça que sert le test.",
+  "Got it": "Compris",
+  "Hold OK  send a report with the log, so it can be fixed": "Maintenir OK  envoyer un rapport avec le journal, pour que ce soit corrigé",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Maintenez OK sur une chaîne qui ne se lance pas, ou Réglages > Système > Signaler un problème.  Le journal est envoyé pour vous, sans identifiants ni noms de serveur : sans journal, un problème est rarement trouvé.",
+  "How to report a problem": "Comment signaler un problème",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Signaler un problème : dans la barre de menu des alphas et dans Réglages > Système.  Maintenir OK sur une erreur de lecture en envoie un aussi.",
+  "Report sent, thank you": "Rapport envoyé, merci",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Rapport envoyé, merci.  C'est le ticket #{n} sur GitHub.  TiviBro vous préviendra quand le développeur répondra.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Le rapport n'a pas pu être envoyé ({x}).  Réglages > Système > Signaler un problème l'envoie depuis votre téléphone.",
+  "You're on an alpha version": "Vous utilisez une version alpha",
+  "no connection": "pas de connexion"
 });

@@ -944,6 +944,20 @@ var App = (function () {
     ]);
   }
 
+  /* Once on an alpha: what an alpha is, and that a report with its log is how a problem gets fixed (testers
+     compared an alpha with a finished app, and reports came without logs).  Not over another question or setup;
+     never again once seen ("tivibro.alphaNote"). */
+  function alphaNote() {
+    if (!/alpha/i.test(String(window.TIVIBRO_VERSION || ''))) return;
+    try { if (localStorage.getItem('tivibro.alphaNote')) return; } catch (e) { return; }
+    if (UI.modalOpen || document.body.classList.contains('full')) return setTimeout(alphaNote, 30000);
+    try { localStorage.setItem('tivibro.alphaNote', String(Date.now())); } catch (e) {}
+    UI.menu('You\'re on an alpha version', [
+      { label: 'Got it', sub: 'Alphas get new things first, and some break between versions: that\'s what testing them is for.' },
+      { label: 'How to report a problem', sub: 'Hold OK on a channel that won\'t play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can\'t be found.', action: function () { U.toast('Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.', 9000); } }
+    ]);
+  }
+
   function boot() {
     loading('Starting…');
     Log.info('app', 'TiviBro ' + TIVIBRO_VERSION + ' starting.  ' + navigator.userAgent);
@@ -974,6 +988,7 @@ var App = (function () {
         try { localStorage.setItem('tivibro.crashSeen', key); } catch (e) {}
         setTimeout(function () { offerReport(gone, crash); }, 2000);    // soon: in a loop the next close may not wait
       }
+      if (Store.settings.playlists.length) setTimeout(alphaNote, key ? 30000 : 8000);
       // No playlist: the TV may have cleared TiviBro's storage, with a copy on the helper's (recover.js).
       if (!Store.settings.playlists.length) return Recover.check(setup).then(function (asked) { if (!asked) setup(); }, function () { setup(); });
       Recover.start();

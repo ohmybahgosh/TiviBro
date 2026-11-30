@@ -104,6 +104,8 @@ body.old-video .stage.preview{border-radius:0}
 .spinner i{flex:none;width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .vid-error{position:absolute;left:0;right:0;bottom:0;padding:18px 24px;background:rgba(0,0,0,.75);color:var(--text);font-size:22px}
+/* Under a fullscreen error: Hold OK sends a report with the log (views.js errorShown). */
+.vid-error-hint{margin-top:18px;font-size:22px;color:var(--muted)}
 /* Fullscreen: the message sits in the middle, clear of the info panel, and says what OK does */
 body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate(-50%,-50%);width:1100px;padding:36px 48px;border-radius:16px;
   background:rgba(11,14,26,.92);border:2px solid var(--line);font-size:30px;line-height:1.4;text-align:center}

@@ -3090,5 +3090,16 @@ I18n.add('ru', {
   "the collection": "коллекции",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  перемещение",
   "▼  more": "▼  ещё",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Выберите сервисы (Netflix, Max, Prime Video и другие): каждый получает свой ряд на главном экране, «Топ-10 в Netflix», в порядке этого сервиса, с теми названиями, что у вас есть.  Отдельно от ряда «Топ-10 стримингов, которые у вас есть», где они все вместе."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Выберите сервисы (Netflix, Max, Prime Video и другие): каждый получает свой ряд на главном экране, «Топ-10 в Netflix», в порядке этого сервиса, с теми названиями, что у вас есть.  Отдельно от ряда «Топ-10 стримингов, которые у вас есть», где они все вместе.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Альфа-версии получают новое первыми, и что-то ломается между версиями: для этого их и тестируют.",
+  "Got it": "Понятно",
+  "Hold OK  send a report with the log, so it can be fixed": "Удерживайте OK  отправить отчёт с журналом, чтобы это исправили",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Удерживайте OK на канале, который не играет, или Настройки > Система > Отчёт об ошибке.  Журнал отправится сам, без логинов и имён серверов: без журнала проблему обычно не найти.",
+  "How to report a problem": "Как сообщить о проблеме",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Отчёт об ошибке: в строке меню альфа-версий и в Настройки > Система.  Удержание OK на ошибке воспроизведения тоже отправляет отчёт.",
+  "Report sent, thank you": "Отчёт отправлен, спасибо",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Отчёт отправлен, спасибо.  Это задача #{n} на GitHub.  TiviBro сообщит, когда разработчик ответит.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Не удалось отправить отчёт ({x}).  Настройки > Система > Отчёт об ошибке отправит его с телефона.",
+  "You're on an alpha version": "У вас альфа-версия",
+  "no connection": "нет подключения"
 });

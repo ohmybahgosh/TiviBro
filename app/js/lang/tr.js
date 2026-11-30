@@ -2978,5 +2978,16 @@ I18n.add('tr', {
   "the collection": "seri",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  gezin",
   "▼  more": "▼  daha fazla",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Servisleri seçin (Netflix, Max, Prime Video ve daha fazlası): her biri için ana ekranda kendi satırı olur, \"Netflix'te İlk 10\", servisin kendi sırasıyla ve sende olan yapımlarla.  Hepsini karıştıran \"Sende olan yayın Top 10 listeleri\" satırından ayrıdır."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Servisleri seçin (Netflix, Max, Prime Video ve daha fazlası): her biri için ana ekranda kendi satırı olur, \"Netflix'te İlk 10\", servisin kendi sırasıyla ve sende olan yapımlarla.  Hepsini karıştıran \"Sende olan yayın Top 10 listeleri\" satırından ayrıdır.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Alfa sürümler yenilikleri ilk alır ve sürümler arasında bazı şeyler bozulabilir: test etmenin amacı da bu.",
+  "Got it": "Anladım",
+  "Hold OK  send a report with the log, so it can be fixed": "OK'u basılı tut  düzeltilebilmesi için günlükle birlikte bir bildirim gönder",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Oynamayan bir kanalda OK'u basılı tut ya da Ayarlar > Sistem > Sorun bildir.  Günlük senin için gönderilir, girişler ve sunucu adları çıkarılır: günlük olmadan bir sorun genellikle bulunamaz.",
+  "How to report a problem": "Sorun nasıl bildirilir",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Sorun bildir: alfalarda menü çubuğunda ve Ayarlar > Sistem içinde.  Bir oynatma hatasında OK'u basılı tutmak da bir bildirim gönderir.",
+  "Report sent, thank you": "Bildirim gönderildi, teşekkürler",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Bildirim gönderildi, teşekkürler.  GitHub'da #{n} numaralı konu.  Geliştirici yanıt verdiğinde TiviBro sana haber verir.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Bildirim gönderilemedi ({x}).  Ayarlar > Sistem > Sorun bildir onu telefonundan gönderir.",
+  "You're on an alpha version": "Alfa sürümdesin",
+  "no connection": "bağlantı yok"
 });

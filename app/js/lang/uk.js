@@ -2964,5 +2964,16 @@ I18n.add('uk', {
   "the collection": "колекції",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  переміщення",
   "▼  more": "▼  більше",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Оберіть сервіси (Netflix, Max, Prime Video та інші): кожен отримує окремий рядок на Головній, \"Топ-10 на Netflix\", у порядку цього сервісу, з тими назвами, які у вас є.  Окремо від \"Топ-10 стрімінгових сервісів, які у вас є\", де вони всі разом."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Оберіть сервіси (Netflix, Max, Prime Video та інші): кожен отримує окремий рядок на Головній, \"Топ-10 на Netflix\", у порядку цього сервісу, з тими назвами, які у вас є.  Окремо від \"Топ-10 стрімінгових сервісів, які у вас є\", де вони всі разом.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Альфа-версії отримують нове першими, і щось ламається між версіями: саме для цього їх і тестують.",
+  "Got it": "Зрозуміло",
+  "Hold OK  send a report with the log, so it can be fixed": "Утримуйте OK  надіслати звіт із журналом, щоб це виправили",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Утримуйте OK на каналі, який не відтворюється, або Налаштування > Система > Повідомити про проблему.  Журнал надішлеться за вас, без логінів і назв серверів: без журналу проблему зазвичай не знайти.",
+  "How to report a problem": "Як повідомити про проблему",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Повідомити про проблему: у рядку меню альфа-версій і в Налаштування > Система.  Утримання OK на помилці відтворення теж надсилає звіт.",
+  "Report sent, thank you": "Звіт надіслано, дякуємо",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Звіт надіслано, дякуємо.  Це задача #{n} на GitHub.  TiviBro повідомить, коли розробник відповість.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Не вдалося надіслати звіт ({x}).  Налаштування > Система > Повідомити про проблему надішле його з телефона.",
+  "You're on an alpha version": "У вас альфа-версія",
+  "no connection": "немає з'єднання"
 });

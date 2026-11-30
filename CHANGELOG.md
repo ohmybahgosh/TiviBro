@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Hold OK on a playback error sends a report.**  When a channel or a movie won't play, Hold OK on its error opens an issue straight from the TV, with the log and the logins and server names taken out, and TiviBro tells you when it's answered.  The first time an alpha starts, a short note says what an alpha is and how to report a problem.
+
 - **Reports from TVs with 1 GB of memory show how full it was.**  On these TVs the network helper notes the TV's free memory and the size of TiviBro's page every so often, and every report (including the one sent after TiviBro closed unexpectedly) has the readings, without turning on Detailed logging.
 
 - **No more tries once the provider refuses your login.**  When the provider answers every request with "refused" (HTTP 401 or 403) and TiviBro has said your login is refused, a channel stops trying straight away instead of every few seconds, which some providers count against the account.

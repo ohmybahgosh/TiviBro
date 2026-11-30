@@ -6,6 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **Easiest: send it from the TV.**  Hold OK on the error (or Settings > System > Report a problem) and TiviBro opens the issue for you, with the log and the logins and server names taken out.  A playback problem without a log usually can't be found, so a report from the TV is the one that gets fixed.
+
         **First, run Settings > System > Run connection test** on the TV.  It checks the helper, your login, the channel list, a stream and the guide, step by step, and often says exactly what's wrong.
 
         **Never paste your provider's address, username, password or a stream link.**  Describe the channel instead ("a US sports channel in HEVC 4K").  TiviBro doesn't provide channels: if every app fails on a channel, the problem is the provider.

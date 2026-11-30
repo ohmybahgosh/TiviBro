@@ -2964,5 +2964,16 @@ I18n.add('hr', {
   "the collection": "kolekcije",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  kretanje",
   "▼  more": "▼  više",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Odaberite usluge (Netflix, Max, Prime Video i druge): svaka dobiva svoj red na početnom zaslonu, \"Top 10 na Netflixu\", prema redoslijedu te usluge, s naslovima koje imate.  Odvojeno od \"Streaming Top 10 liste koje imate\", koji ih sve miješa."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Odaberite usluge (Netflix, Max, Prime Video i druge): svaka dobiva svoj red na početnom zaslonu, \"Top 10 na Netflixu\", prema redoslijedu te usluge, s naslovima koje imate.  Odvojeno od \"Streaming Top 10 liste koje imate\", koji ih sve miješa.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Alfa verzije prve dobivaju novosti, a ponešto se pokvari između verzija: zato se i testiraju.",
+  "Got it": "Razumijem",
+  "Hold OK  send a report with the log, so it can be fixed": "Držite OK  pošaljite prijavu s dnevnikom da se može popraviti",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Držite OK na kanalu koji se ne reproducira ili Postavke > Sustav > Prijavi problem.  Dnevnik se šalje umjesto vas, bez prijava i naziva poslužitelja: bez dnevnika problem se obično ne može pronaći.",
+  "How to report a problem": "Kako prijaviti problem",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Prijavi problem: u traci izbornika u alfa verzijama i u Postavke > Sustav.  Držanje OK na pogrešci reprodukcije također šalje prijavu.",
+  "Report sent, thank you": "Prijava poslana, hvala",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Prijava poslana, hvala.  To je prijava #{n} na GitHubu.  TiviBro će vam javiti kad razvojni programer odgovori.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Prijava se nije mogla poslati ({x}).  Postavke > Sustav > Prijavi problem šalje je s vašeg telefona.",
+  "You're on an alpha version": "Koristite alfa verziju",
+  "no connection": "nema veze"
 });

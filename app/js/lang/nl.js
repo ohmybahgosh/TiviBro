@@ -2978,5 +2978,16 @@ I18n.add('nl', {
   "the collection": "de reeks",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  bewegen",
   "▼  more": "▼  meer",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Kies diensten (Netflix, Max, Prime Video en meer): elke dienst krijgt een eigen rij op Home, \"Top 10 op Netflix\", in de volgorde van die dienst, met de titels die je hebt.  Los van \"Streaming-top 10 die je hebt\", die ze allemaal mengt."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Kies diensten (Netflix, Max, Prime Video en meer): elke dienst krijgt een eigen rij op Home, \"Top 10 op Netflix\", in de volgorde van die dienst, met de titels die je hebt.  Los van \"Streaming-top 10 die je hebt\", die ze allemaal mengt.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Alfa's krijgen nieuwe dingen als eerste, en er gaat soms iets stuk tussen versies: daarvoor test je ze.",
+  "Got it": "Begrepen",
+  "Hold OK  send a report with the log, so it can be fixed": "OK ingedrukt houden  stuur een melding met het logboek, zodat het opgelost kan worden",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Houd OK ingedrukt op een zender die niet speelt, of Instellingen > Systeem > Probleem melden.  Het logboek gaat voor je mee, zonder inloggegevens en servernamen: zonder logboek is een probleem meestal niet te vinden.",
+  "How to report a problem": "Zo meld je een probleem",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Probleem melden: in de menubalk van alfa's en in Instellingen > Systeem.  OK ingedrukt houden bij een afspeelfout stuurt er ook een.",
+  "Report sent, thank you": "Melding verstuurd, bedankt",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Melding verstuurd, bedankt.  Het is issue #{n} op GitHub.  TiviBro laat het weten als de ontwikkelaar antwoordt.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "De melding kon niet worden verstuurd ({x}).  Instellingen > Systeem > Probleem melden stuurt hem vanaf je telefoon.",
+  "You're on an alpha version": "Je gebruikt een alfaversie",
+  "no connection": "geen verbinding"
 });

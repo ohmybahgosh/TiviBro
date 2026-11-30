@@ -2980,5 +2980,16 @@ I18n.add('de', {
   "the collection": "die Reihe",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  bewegen",
   "▼  more": "▼  mehr",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Wähle Dienste (Netflix, Max, Prime Video und mehr): Jeder bekommt eine eigene Reihe auf der Startseite, „Top 10 auf Netflix“, in der Reihenfolge des Dienstes, mit den Titeln, die du hast.  Zusätzlich zu „Streaming-Top-10, die du hast“, die alle mischt."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Wähle Dienste (Netflix, Max, Prime Video und mehr): Jeder bekommt eine eigene Reihe auf der Startseite, „Top 10 auf Netflix“, in der Reihenfolge des Dienstes, mit den Titeln, die du hast.  Zusätzlich zu „Streaming-Top-10, die du hast“, die alle mischt.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Alphas bekommen Neues zuerst, und manches geht zwischen Versionen kaputt: Genau dafür werden sie getestet.",
+  "Got it": "Verstanden",
+  "Hold OK  send a report with the log, so it can be fixed": "OK gedrückt halten  Meldung mit dem Protokoll senden, damit es behoben werden kann",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "OK auf einem Sender gedrückt halten, der nicht läuft, oder Einstellungen > System > Problem melden.  Das Protokoll wird für dich mitgeschickt, ohne Logins und Servernamen: Ohne Protokoll lässt sich ein Problem meist nicht finden.",
+  "How to report a problem": "So meldest du ein Problem",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Problem melden: in der Menüleiste der Alphas und unter Einstellungen > System.  OK gedrückt halten bei einem Wiedergabefehler sendet auch eine Meldung.",
+  "Report sent, thank you": "Meldung gesendet, danke",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Meldung gesendet, danke.  Es ist Issue #{n} auf GitHub.  TiviBro sagt dir Bescheid, wenn der Entwickler antwortet.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Die Meldung konnte nicht gesendet werden ({x}).  Einstellungen > System > Problem melden sendet sie über dein Handy.",
+  "You're on an alpha version": "Du nutzt eine Alpha-Version",
+  "no connection": "keine Verbindung"
 });

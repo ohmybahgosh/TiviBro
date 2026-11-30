@@ -2978,5 +2978,16 @@ I18n.add('pl', {
   "the collection": "kolekcji",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  poruszanie",
   "▼  more": "▼  więcej",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Wybierz serwisy (Netflix, Max, Prime Video i inne): każdy dostaje własny rząd na ekranie głównym, „Top 10 na Netflix”, w kolejności tego serwisu, z tytułami, które masz.  Osobno od „Top 10 serwisów, które masz”, gdzie są wszystkie razem."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Wybierz serwisy (Netflix, Max, Prime Video i inne): każdy dostaje własny rząd na ekranie głównym, „Top 10 na Netflix”, w kolejności tego serwisu, z tytułami, które masz.  Osobno od „Top 10 serwisów, które masz”, gdzie są wszystkie razem.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Wersje alfa dostają nowości jako pierwsze i coś czasem psuje się między wersjami: po to się je testuje.",
+  "Got it": "Rozumiem",
+  "Hold OK  send a report with the log, so it can be fixed": "Przytrzymaj OK  wyślij zgłoszenie z dziennikiem, żeby dało się to naprawić",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Przytrzymaj OK na kanale, który nie gra, albo Ustawienia > System > Zgłoś problem.  Dziennik zostanie wysłany za ciebie, bez loginów i nazw serwerów: bez dziennika problemu zwykle nie da się znaleźć.",
+  "How to report a problem": "Jak zgłosić problem",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Zgłoś problem: na pasku menu w wersjach alfa i w Ustawienia > System.  Przytrzymanie OK przy błędzie odtwarzania też je wysyła.",
+  "Report sent, thank you": "Zgłoszenie wysłane, dziękujemy",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Zgłoszenie wysłane, dziękujemy.  To zgłoszenie #{n} na GitHubie.  TiviBro da znać, gdy twórca odpowie.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Nie udało się wysłać zgłoszenia ({x}).  Ustawienia > System > Zgłoś problem wyśle je z telefonu.",
+  "You're on an alpha version": "Używasz wersji alfa",
+  "no connection": "brak połączenia"
 });

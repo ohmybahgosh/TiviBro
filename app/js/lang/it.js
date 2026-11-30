@@ -2978,5 +2978,16 @@ I18n.add('it', {
   "the collection": "la raccolta",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  spostarsi",
   "▼  more": "▼  altro",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Scegli i servizi (Netflix, Max, Prime Video e altri): ognuno ha una riga tutta sua nella Home, \"Top 10 su Netflix\", nell'ordine di quel servizio, con i titoli che hai.  Separata da \"Top 10 dello streaming che hai\", che li mescola tutti."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Scegli i servizi (Netflix, Max, Prime Video e altri): ognuno ha una riga tutta sua nella Home, \"Top 10 su Netflix\", nell'ordine di quel servizio, con i titoli che hai.  Separata da \"Top 10 dello streaming che hai\", che li mescola tutti.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Le alpha ricevono le novità per prime, e qualcosa si rompe tra una versione e l'altra: è a questo che serve testarle.",
+  "Got it": "Ho capito",
+  "Hold OK  send a report with the log, so it can be fixed": "Tieni premuto OK  invia una segnalazione con il registro, così si può correggere",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Tieni premuto OK su un canale che non parte, oppure Impostazioni > Sistema > Segnala un problema.  Il registro viene inviato per te, senza login né nomi dei server: senza registro un problema di solito non si trova.",
+  "How to report a problem": "Come segnalare un problema",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Segnala un problema: nella barra del menu delle alpha e in Impostazioni > Sistema.  Tenere premuto OK su un errore di riproduzione ne invia una anche.",
+  "Report sent, thank you": "Segnalazione inviata, grazie",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Segnalazione inviata, grazie.  È la issue #{n} su GitHub.  TiviBro ti avviserà quando lo sviluppatore risponde.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Impossibile inviare la segnalazione ({x}).  Impostazioni > Sistema > Segnala un problema la invia dal telefono.",
+  "You're on an alpha version": "Stai usando una versione alpha",
+  "no connection": "nessuna connessione"
 });

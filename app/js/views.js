@@ -1360,8 +1360,9 @@ var Views = (function () {
       if (a === 'chup' || a === 'chdown' || a === 'red' || a === 'hold' || a === 'info') tsEnd();
       else return true;
     }
-    // The error message says "Press OK to try again", so OK does exactly that.
+    // The error message says "Press OK to try again", so OK does exactly that; Hold OK sends a report with the log.
     if (a === 'ok' && !verr.classList.contains('hidden')) { Player.retryNow(); U.toast('Trying again'); return true; }
+    if (a === 'hold' && !verr.classList.contains('hidden')) { reportError(); return true; }
     var hidden = $('osd').classList.contains('hidden');
     if (mode === 'vod') {
       // Skip intro or Up next showing (skipper.js): OK does it, Back hides it.
@@ -1976,6 +1977,25 @@ var Views = (function () {
 
   /* ---------- player feedback ---------- */
   var spin = $('spinner'), spinText = $('spinnerText'), verr = $('vidError');
+  /* The player's error, and under it how to send a report: a log is what it takes to find the cause (an alpha's
+     testers were told "send a report", and reports without a log couldn't be followed), so one press sends it. */
+  var errSent = '';
+  function errorShown(msg) {
+    verr.textContent = msg;
+    if (!full) return;
+    var what = playing ? L.name(playing) : vod && vod.meta && vod.meta.title || '';
+    verr.appendChild(U.el('div', 'vid-error-hint', errSent && errSent === what + '|' + msg ? T('Report sent, thank you') : T('Hold OK  send a report with the log, so it can be fixed')));
+  }
+  function reportError() {
+    var what = playing ? L.name(playing) : vod && vod.meta && vod.meta.title || '', msg = verr.firstChild ? String(verr.firstChild.textContent || '') : '', key = what + '|' + msg;
+    if (errSent === key) return U.toast(T('Report sent, thank you'), 3000);
+    errSent = key;
+    U.toast(T('Sending the report…'), 3000);
+    Diag.sendNow('"' + (what || 'A channel') + '" won\'t play', msg, { area: 'Watching fullscreen (quick menu, info panel, zapping)', after: 'from the player\'s error, with Hold OK' }).then(function (j) {
+      U.toast(T('Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.', { n: j.number }), 8000);
+      if (!verr.classList.contains('hidden')) errorShown(msg);
+    }, function (e) { errSent = ''; U.toast(T('The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.', { x: (e && e.message) || T('no connection') }), 9000); });
+  }
   function onPlayerState(s, msg) {
     // The question about a slow start goes once the channel plays, or another one is picked.
     if (slowOpen && (s === 'playing' || playing !== slowOpen)) { slowOpen = null; if (UI.modalOpen) UI.close(); }
@@ -1985,7 +2005,7 @@ var Views = (function () {
     spinText.textContent = s === 'loading' ? (msg || (mode === 'vod' ? T('Loading') : T('Tuning'))) : (msg || T('Buffering'));
     spinPlain = s === 'buffering' && (!msg || msg === 'Buffering');
     verr.classList.toggle('hidden', s !== 'error');
-    if (s === 'error') verr.textContent = msg;
+    if (s === 'error') errorShown(msg);
     if (s === 'ended' && mode === 'vod') endVod();
     // A same-game chain (playChain): anything playing (a backup version included) ends the trying; an error on
     // the chain's channel moves on to the next one.

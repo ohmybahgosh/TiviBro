@@ -2964,5 +2964,16 @@ I18n.add('ar', {
   "the collection": "السلسلة",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  تنقّل",
   "▼  more": "▼  المزيد",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "اختر الخدمات (Netflix وMax وPrime Video وغيرها): كل خدمة تحصل على صف خاص بها في الرئيسية، مثل \"أفضل 10 على Netflix\"، بترتيب تلك الخدمة، مع العناوين الموجودة لديك.  وهو منفصل عن \"قوائم أفضل 10 في البث المتوفرة لديك\" التي تجمعها كلها."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "اختر الخدمات (Netflix وMax وPrime Video وغيرها): كل خدمة تحصل على صف خاص بها في الرئيسية، مثل \"أفضل 10 على Netflix\"، بترتيب تلك الخدمة، مع العناوين الموجودة لديك.  وهو منفصل عن \"قوائم أفضل 10 في البث المتوفرة لديك\" التي تجمعها كلها.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "تحصل نسخ ألفا على الجديد أولًا، وقد يتعطل شيء بين نسخة وأخرى: ولهذا تُختبر.",
+  "Got it": "فهمت",
+  "Hold OK  send a report with the log, so it can be fixed": "اضغط مطولًا على OK  أرسل بلاغًا مع السجل ليمكن إصلاحه",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "اضغط مطولًا على OK في قناة لا تعمل، أو الإعدادات > النظام > الإبلاغ عن مشكلة.  يُرسل السجل عنك، دون بيانات الدخول وأسماء الخوادم: من دون سجل يصعب غالبًا إيجاد المشكلة.",
+  "How to report a problem": "كيف تبلّغ عن مشكلة",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "الإبلاغ عن مشكلة: في شريط القائمة في نسخ ألفا وفي الإعدادات > النظام.  الضغط المطوّل على OK عند خطأ في التشغيل يرسل بلاغًا أيضًا.",
+  "Report sent, thank you": "أُرسل البلاغ، شكرًا",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "أُرسل البلاغ، شكرًا.  إنه البلاغ رقم #{n} على GitHub.  سيخبرك TiviBro عندما يرد المطور.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "تعذّر إرسال البلاغ ({x}).  الإعدادات > النظام > الإبلاغ عن مشكلة يرسله من هاتفك.",
+  "You're on an alpha version": "أنت تستخدم نسخة ألفا",
+  "no connection": "لا يوجد اتصال"
 });

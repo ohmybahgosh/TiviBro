@@ -3087,5 +3087,16 @@ I18n.add('es', {
   "the collection": "la colección",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  mover",
   "▼  more": "▼  más",
-  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Elige servicios (Netflix, Max, Prime Video y más): cada uno tiene su propia fila en Inicio, \"Top 10 en Netflix\", en el orden de ese servicio, con los títulos que tienes.  Aparte de \"Top 10 de streaming que tienes\", que los mezcla todos."
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Elige servicios (Netflix, Max, Prime Video y más): cada uno tiene su propia fila en Inicio, \"Top 10 en Netflix\", en el orden de ese servicio, con los títulos que tienes.  Aparte de \"Top 10 de streaming que tienes\", que los mezcla todos.",
+  "Alphas get new things first, and some break between versions: that's what testing them is for.": "Las alfas reciben las novedades primero, y algunas cosas se rompen entre versiones: para eso se prueban.",
+  "Got it": "Entendido",
+  "Hold OK  send a report with the log, so it can be fixed": "Mantén OK  envía un informe con el registro para que se pueda arreglar",
+  "Hold OK on a channel that won't play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can't be found.": "Mantén OK en un canal que no se reproduce, o Configuración > Sistema > Reportar problema.  Envía el registro por ti, sin usuarios ni nombres de servidor: sin registro, casi nunca se encuentra el problema.",
+  "How to report a problem": "Cómo reportar un problema",
+  "Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.": "Reportar problema: en la barra de menú de las alfas y en Configuración > Sistema.  Mantener OK en un error de reproducción también envía uno.",
+  "Report sent, thank you": "Informe enviado, gracias",
+  "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Informe enviado, gracias.  Es la incidencia #{n} en GitHub.  TiviBro te avisará cuando el desarrollador responda.",
+  "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "No se pudo enviar el informe ({x}).  Configuración > Sistema > Reportar problema lo envía desde tu teléfono.",
+  "You're on an alpha version": "Estás en una versión alfa",
+  "no connection": "sin conexión"
 });

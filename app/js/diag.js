@@ -75,9 +75,12 @@ var Diag = (function () {
      editor's Send report (relay/worker.js, address in tivibro.app/relay.json), so a TV that keeps
      closing can still say why in the few seconds it is up.  Resolves to { url, number }. */
   var RELAY_CONFIG = 'https://tivibro.app/relay.json';
-  function sendNow(title, what) {
+  /* A report straight from the TV, with the log: after a close (the closed session's log), or from the player's
+     error (opts.area: where it happened, opts.after: what it was sent after). */
+  function sendNow(title, what, opts) {
+    opts = opts || {};
     var d = Log.unclean && Log.unclean.doing || {};
-    var area = d.plex ? 'Plex' : d.guide ? 'The guide' : d.player ? 'Watching fullscreen (quick menu, info panel, zapping)' : d.editor ? 'Web editor on a phone or tablet' : 'Something else';
+    var area = opts.area || (d.plex ? 'Plex' : d.guide ? 'The guide' : d.player ? 'Watching fullscreen (quick menu, info panel, zapping)' : d.editor ? 'Web editor on a phone or tablet' : 'Something else');
     var scrub = scrubber(); what = scrub(what);
     var cfgUrl = (Store.settings && Store.settings.relayConfig) || RELAY_CONFIG;          // tests point it at the mock
     return report().then(function (r) {
@@ -85,7 +88,7 @@ var Diag = (function () {
         if (!c || !c.url) throw new Error('report service not available');
         // The helper relays GET only; the report relay sends CORS headers, so this goes straight there.
         return fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-          title: title, area: area, often: Log.unclean && Log.unclean.recent > 1 ? 'Every time' : 'Once', what: what + (Log.unclean ? '  (sent from the TV after it closed unexpectedly)' : '  (sent from the TV after an error)'),
+          title: title, area: area, often: Log.unclean && Log.unclean.recent > 1 ? 'Every time' : 'Once', what: what + (opts.after ? '  (sent from the TV ' + opts.after + ')' : Log.unclean ? '  (sent from the TV after it closed unexpectedly)' : '  (sent from the TV after an error)'),
           steps: '', expected: '', version: r.version, tv: r.tv, log: r.text }) });
       }).then(function (x) { return x.json().catch(function () { return {}; }).then(function (j) { if (!x.ok || !j.ok) throw new Error(j.error || U.httpSays(x.status, 'report')); Log.info('diag', 'Crash report sent: issue #' + j.number); if (window.Reports) Reports.add(j, title); return j; }); });
     });
