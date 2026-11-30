@@ -47,6 +47,9 @@ var Media = (function () {
   /* Posters drawn only on the focused shelf and the ones next to it: the 7 on screen and one more off each side,
      so moving along a shelf slides the next poster in from the edge (already loaded) instead of popping it in. */
   var TILE_STEP = 272, TILE_VIS = 7, TILE_POOL = TILE_VIS + 2, ROW_H = 492;
+  // Continue watching as wide cards (the backdrop, where you are along the bottom), as on the Plex tab.
+  var WIDE_STEP = 412, WIDE_VIS = 5, WIDE_H = 346;
+  function wideShelf(s) { return !!s && s.id === 'continue'; }
   var itemsVL = { current: function () { var s = shelves[shelfAt]; return s && s.movies[shelfPos[s.id] || 0]; }, refresh: function () { refresh(); } };
   function label(m) { return (m.title || m.label || '') + (m.year ? ' (' + m.year + ')' : ''); }
   function nameOf(m) { return m.metadata && m.metadata.title || m.title || m.label || ''; }
@@ -146,11 +149,12 @@ var Media = (function () {
       })(q);
     }
   }
-  function cover(slot, movie, line) {
-    var poster = movie.metadata && movie.metadata.poster || '';
-    // On Home (movies and shows together) a tile says which it is.
-    var kindTag = split && section === 'home' && movie.kind !== 'live' && movie.kind !== 'section' ? (isShow(movie) ? 'TV' : 'Movie') : '';
-    var key = movie.id + '|' + kindTag + '|' + (movie.kind === 'live' ? (movie.live.live ? 1 : 0) + '|' : '') + poster + '|' + (movie.collage ? movie.collage.join(',') + '|' : '') + nameOf(movie) + '|' + (movie.year || movie.metadata && movie.metadata.year || '') + '|' + (line || '');
+  function cover(slot, movie, line, wide) {
+    var mdw = movie.metadata || {}, poster = wide ? (mdw.still || mdw.backdrop || mdw.backdropHd || mdw.poster || '') : (mdw.poster || '');
+    // On Home (movies and shows together) a poster says which it is (a wide card's picture and line say it).
+    var kindTag = !wide && split && section === 'home' && movie.kind !== 'live' && movie.kind !== 'section' ? (isShow(movie) ? 'TV' : 'Movie') : '';
+    slot.el.classList.toggle('wide', !!wide);
+    var key = (wide ? 'w|' : '') + movie.id + '|' + kindTag + '|' + (movie.kind === 'live' ? (movie.live.live ? 1 : 0) + '|' : '') + poster + '|' + (movie.collage ? movie.collage.join(',') + '|' : '') + nameOf(movie) + '|' + (movie.year || movie.metadata && movie.metadata.year || '') + '|' + (line || '');
     if (slot.key === key) return;
     slot.key = key; slot.art.innerHTML = ''; slot.art.appendChild(slot.bar); slot.art.appendChild(slot.tag); slot.art.appendChild(slot.mark);
     if (movie.libArt) {
@@ -727,16 +731,14 @@ var Media = (function () {
   function movieShelves() { return shelvesNow({ phone: true }).filter(function (s) { return s.movies.length || s.id === 'all'; }); }
 
   /* The hero: backdrop, logo or title, facts, plot, and where it stopped. */
-  var bdTimer = null;
+  /* The focused title's backdrop, a moment after the focus rests (holding ◀ ▶ doesn't fetch one per poster passed);
+     the one showing dims meanwhile, so it doesn't stay up as if it were the new title's. */
+  var bdTimer = null, bdShown = null;
   function backdrop(url) {
     clearTimeout(bdTimer);
-    bdTimer = setTimeout(function () {
-      var img = hero && hero.img; if (!img || img._src === url) return;
-      img._src = url; img.classList.remove('on');
-      if (!url) { if (img.removeAttribute) img.removeAttribute('src'); return; }
-      img.onload = function () { if (img._src === url) img.classList.add('on'); }; img.onerror = function () { img.classList.remove('on'); };
-      img.src = wrap(url);
-    }, 140);
+    if (!hero || url === bdShown) return;
+    hero.art.dim();
+    bdTimer = setTimeout(function () { bdShown = url; if (url) hero.art.show('', url); else hero.art.clear(); }, 140);
   }
   function showInfo() {
     var m = itemsVL.current(), box = $('mediaInfo'), s = shelves[shelfAt]; box.innerHTML = '';
@@ -806,17 +808,18 @@ var Media = (function () {
       view.heading.textContent = s.title; view.count.textContent = s.sub || (s.movies.length ? String(s.movies.length) : '');
       view.empty.textContent = MediaStore.sources().length ? 'Nothing here yet.  Green rescans your sources.' : 'Add your first server in Settings › My media.';
       view.empty.classList.toggle('hidden', s.movies.length > 0);
-      var near = Math.abs(row - shelfAt) <= 1;
-      var start = Math.max(0, Math.min(at - 1, s.movies.length - (TILE_VIS - 1))), used = {};
-      for (var i = Math.max(0, start - 1); near && i < Math.min(s.movies.length, start + TILE_VIS + 1); i++) {
+      var near = Math.abs(row - shelfAt) <= 1, wide = wideShelf(s), step = wide ? WIDE_STEP : TILE_STEP, vis = wide ? WIDE_VIS : TILE_VIS;
+      view.el.classList.toggle('wide', wide);
+      var start = Math.max(0, Math.min(at - 1, s.movies.length - (vis - 1))), used = {};
+      for (var i = Math.max(0, start - 1); near && i < Math.min(s.movies.length, start + vis + 1); i++) {
         var slot = view.pool[i % TILE_POOL], m = s.movies[i]; used[i % TILE_POOL] = true;
         // A tile reused for another title (it went off one end and comes back at the other) jumps there; only a
         // tile keeping its title slides.  Otherwise it flew across the row behind the others when scrolling right.
         var jump = slot.el._at !== i || slot.el._row !== row || slot.el.style.display === 'none';
         if (jump) slot.el.style.transition = 'none';
-        slot.el.style.display = ''; slot.el.style.transform = 'translateX(' + (i - start) * TILE_STEP + 'px)';
+        slot.el.style.display = ''; slot.el.style.transform = 'translateX(' + (i - start) * step + 'px)';
         if (jump) { void slot.el.offsetWidth; slot.el.style.transition = ''; }
-        slot.el._at = i; slot.el._row = row; cover(slot, m, s.line ? s.line(m) : '');
+        slot.el._at = i; slot.el._row = row; cover(slot, m, s.line ? s.line(m) : '', wide);
         var mk = posterMark(m); slot.mark.textContent = mk; slot.mark.classList.toggle('done', mk === '✓');
         slot.title.classList.toggle('is-new', isNew(m));
         slot.el.classList.toggle('sel', row === shelfAt && i === at);
@@ -826,7 +829,7 @@ var Media = (function () {
         slot.favorite.textContent = (m.favourite || MediaStore.isFavorite(m.id)) ? '♥' : '';
       }
       view.pool.forEach(function (slot, n) { if (!used[n]) { slot.el.style.display = 'none'; slot.art.innerHTML = ''; slot.key = ''; } });
-      y += s.movies.length ? ROW_H : 130;
+      y += s.movies.length ? (wide ? WIDE_H : ROW_H) : 130;
     });
     $('mediaShelfStage').style.transform = 'translateY(-' + focusedY + 'px)';
     var box = $('mediaItems'); if (box && box.scrollTop) box.scrollTop = 0;   // moved only by the stage's transform: a stray scroll (a focus, an inspector) hid every shelf
@@ -1927,10 +1930,11 @@ var Media = (function () {
   function playNow(m) { if (m.kind === 'show') return play(m, 'next'); play(m, false); }
   function restore() { UI.setHandler(keys);refreshSeries(); if (shelves.length) drawShelves(); hints(); }
   function build() {
-    var v = $('viewMedia'), bd = U.el('div', 'media-bd'), img = U.el('img', 'media-hero-art'), fade = U.el('div', 'media-fade');
-    img.alt = ''; bd.appendChild(img); bd.appendChild(fade);
-    if (v.insertBefore && v.firstChild) v.insertBefore(bd, v.firstChild); else v.appendChild(bd);
-    hero = { img: img };
+    /* The backdrop as on the Plex tab (plexart.js): sharp top right, blurred across the screen, a shade for the words,
+       cross-fading from title to title.  TMDB's picture is the address; the blurred one is its small size. */
+    var v = $('viewMedia'), shade = U.el('div', 'plex-shade');
+    v.insertBefore(shade, v.firstChild);
+    hero = { art: PlexArt.make(v, { soft: true, picture: function (url, w, h, blur) { return Promise.resolve(wrap(blur ? String(url).replace(/\/t\/p\/(w[0-9]+|original)\//, '/t/p/w300/') : url)); } }) };
     var tabs = U.el('div', 'media-tabs hidden'); tabs.id = 'mediaTabs'; tabs.setAttribute('role', 'tablist'); v.appendChild(tabs);
     var bz = U.el('div', 'media-busy hidden'); bz.id = 'mediaBusy'; bz.setAttribute('aria-live', 'polite'); v.appendChild(bz); drawBusy();
     built = true;

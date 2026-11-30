@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **My media looks like the Plex tab.**  A movie's page now has the title's logo, when it would end, badges and the TMDB score, round-ended buttons (Resume from, Play from the start, Trailer, Mark watched, Favorites, More), and rows under them: Cast and crew with their photos, the rest of its collection, and More like this from your own library.  Its trailer can play behind the page (Settings > My media > Trailer on a movie's page, without sound or with sound).  The home has the Plex tab's word tabs and blended backdrop, and Continue watching shows wide cards.
+
 - **The Guide button switch says it needs a rooted TV.**  Settings > Remote and buttons > The TV's Guide button opens TiviBro works only on a TV with the Homebrew Channel, and now says so.
 
 - **No bright line along the top of the screensaver.**  Once a minute the screensaver moves a few pixels so nothing burns in, and on the From your Plex look that left a thin strip of the picture uncovered by its shade at the top edge.  The shade now reaches past the edges.
