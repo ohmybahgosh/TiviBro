@@ -110,7 +110,9 @@ var Convert = (function () {
       '&t=' + (Math.round((conv.t || 0) * 1000) / 1000) + '&a=' + (conv.a | 0) +
       (conv.codec ? '&c=' + encodeURIComponent(conv.codec) + '&ch=' + (conv.channels | 0) + (conv.rate ? '&sr=' + (conv.rate | 0) : '') : '') + (conv.dv === 81 ? '&dv=81' : '') +
       // Dialogue boost and night mode (dialog.js): the converter's filters on the sound (service/convert.js fxChain).
-      (conv.fx && conv.fx.b ? '&b=' + conv.fx.b : '') + (conv.fx && conv.fx.n ? '&n=1' : '') + (conv.fx && conv.fx.l ? '&l=1' : '') + (ua ? '&ua=' + encodeURIComponent(ua) : '');
+      (conv.fx && conv.fx.b ? '&b=' + conv.fx.b : '') + (conv.fx && conv.fx.n ? '&n=1' : '') + (conv.fx && conv.fx.l ? '&l=1' : '') + (ua ? '&ua=' + encodeURIComponent(ua) : '') +
+      // A movie or episode (not a live channel): the helper keeps its conversion while the player pauses reading.
+      (conv.file ? '&f=1' : '');
   }
   // Where the running conversion's picture starts in the movie: { from, first } (service/convert.js firstPts).
   function first() { return ask('/convert/first'); }
@@ -199,12 +201,12 @@ var Convert = (function () {
          (a far Plex server slow to answer the check) until the boost was turned off and on. */
       if (!fx || !/^https?:/i.test(o.url)) return null;
       return ensureKey().then(function () {
-        return { conv: { src: o.url, a: 0, fmt: 'mkv', video: '', codec: '', channels: 0, rate: 0, tracks: [], bad: [], dur: 0, fx: fx }, notice: 'Dialogue boost: the sound goes through the audio converter' };
+        return { conv: { src: o.url, a: 0, fmt: 'mkv', video: '', codec: '', channels: 0, rate: 0, tracks: [], bad: [], dur: 0, fx: fx, file: true }, notice: 'Dialogue boost: the sound goes through the audio converter' };
       }, function () { return null; });
     });
   }
-  // A plan that goes through the converter anyway (a sound the TV can't play, Dolby Vision 8.1): the boost along.
-  function withFx(r, fx) { if (r && r.conv && fx) r.conv.fx = fx; return r; }
+  // A plan that goes through the converter (a movie or an episode: conv.file): the boost along when it's on.
+  function withFx(r, fx) { if (r && r.conv) { r.conv.file = true; if (fx) r.conv.fx = fx; } return r; }
   /* A movie whose sound plays here, with dialogue boost or night mode on: through the converter, the picture copied
      and the chosen sound processed (stereo Dolby Digital out), for the TV's own player (MKV) or TiviBro's (MPEG-TS).
      A Dolby Vision movie always goes to the TV's own player: TiviBro's (the browser's) shows only its HDR10 base,

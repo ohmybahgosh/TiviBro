@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Plex and My media episodes with dialogue boost no longer run dry every few minutes.**  The built-in player stopped reading once the TV's picture buffer was full and never went on, so about every five minutes the picture stopped and the episode started again from where it was.  It now reads about two minutes ahead and goes on when 30 seconds are left, and the converter waits for it.
+
 - **Dialogue boost stays on for the next episode.**  When an episode's sound check took too long (a Plex server far away, still letting go of the last episode), the next episode played without the boost until it was turned off and on.  The check now waits longer with the boost on, and if it still gets no answer, the sound goes through the converter all the same.
 
 - **The screensaver no longer comes on between episodes.**  At the end of a Plex or My media episode, while the next one loaded, the screensaver came straight on: it counted from the last button press, which was before the whole episode.  It now counts from when something last played.

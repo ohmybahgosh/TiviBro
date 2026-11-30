@@ -117,8 +117,9 @@ src.listen(0, '127.0.0.1', () => relay.server.listen(0, '127.0.0.1', async () =>
     const parts = [c1.first]; let got = c1.first.length;
     await new Promise((resolve) => { c1.res.on('data', (d) => { parts.push(d); got += d.length; if (got > 300000) { c1.q.destroy(); resolve(); } }); c1.res.on('end', resolve); });
     const head = Buffer.concat(parts);
-    await wait(200);
-    ok('the player hung up: the conversion keeps going for its return', Convert.busy() && Convert.busy().pid === pid0);
+    // Longer than a live channel's wait (1.5 s here): a movie's player stops reading while its buffer is full.
+    await wait(2500);
+    ok('the player hung up: the conversion keeps going for its return, a movie longer than a live channel', Convert.busy() && Convert.busy().pid === pid0);
     r = await fetch(fastLink, { headers: { Range: 'bytes=' + head.length + '-' } });
     ok('...and its next byte comes back: 206 from there', r.status === 206 && new RegExp('^bytes ' + head.length + '-\\d+/\\d+$').test(r.headers.get('content-range') || ''), [r.status, r.headers.get('content-range')]);
     const tail = Buffer.from(await r.arrayBuffer());
@@ -138,7 +139,7 @@ src.listen(0, '127.0.0.1', () => relay.server.listen(0, '127.0.0.1', async () =>
     r = await fetch(fastLink);
     ok('the start asked for again once it is gone: a new conversion from the beginning', floor0 > 0 && r.status === 200 && proxy.LOG.some((x) => x.event === 'convert restart'), [floor0, r.status]);
     await r.arrayBuffer();
-    ok('...and when the player is gone, the conversion and its spool go too', await until(() => !Convert.session && fs.readdirSync(path.join(tmp, 'store', 'convert')).length === 0, 4000));
+    ok('...and when the player is gone, the conversion and its spool go too (a movie after five times the wait)', await until(() => !Convert.session && fs.readdirSync(path.join(tmp, 'store', 'convert')).length === 0, 10000));
 
     // The player hangs up and doesn't come back: ffmpeg is stopped, nothing left running.
     c1 = await open(slowLink);

@@ -343,7 +343,7 @@ function Session(o) {
   var S = this, path = require('path');
   S.key = o.key; S.id = crypto.randomBytes(4).toString('hex'); S.dir = o.dir; S.p = o.p; S.at = Date.now();
   S.written = 0; S.floor = 0; S.done = false; S.failed = ''; S.readers = []; S.waiters = []; S.maxRead = 0; S.idle = null; S.stopped = '';
-  S.est = o.est || 0; S.bytes = 0; S.speed = ''; S.dv = !!o.dv;
+  S.est = o.est || 0; S.bytes = 0; S.speed = ''; S.dv = !!o.dv; S.file = !!o.file;
   S.seg = function (n) { return path.join(S.dir, 's' + S.id + '-' + n + '.part'); };
   var fd = null, segN = -1, paused = false;
   function open(n) { if (fd !== null) { try { fs.closeSync(fd); } catch (e) {} } segN = n; fd = fs.openSync(S.seg(n), 'w'); }
@@ -414,7 +414,12 @@ function serveFrom(S, req, res, start, log, end) {
   function done() {
     if (closed) return; closed = true;
     S.readers = S.readers.filter(function (r) { return r !== res; });
-    if (!S.readers.length && !S.stopped) S.idle = setTimeout(function () { S.stop('the player went away'); }, IDLE_MS);
+    /* A movie or episode waits five times as long: TiviBro's player stops reading once its picture buffer is full
+       (about two and a half minutes ahead on an LG C2) and asks for the next bytes when it drops to 30 seconds.
+       Stopped after one minute, that next request found nothing (416): the player ran dry and started the
+       conversion again, about every five minutes of a Plex episode with dialogue boost.  Paused this far ahead, ffmpeg
+       costs nothing while it waits. */
+    if (!S.readers.length && !S.stopped) S.idle = setTimeout(function () { S.stop('the player went away'); }, S.file ? IDLE_MS * 5 : IDLE_MS);
   }
   res.on('close', done); req.on('close', done); res.on('finish', done);
   // The next bytes: from the spool's pieces as far as written (and `end`), then waits for ffmpeg's next ones.
@@ -506,7 +511,7 @@ function stream(req, res, ALLOW, log, port, redact) {
   var est = info && info.duration && info.kbps ? Math.round(Math.max(1, info.duration - t) * info.kbps * 125 * 1.25) + 64 * 1048576 : 0;
   var me;
   if (dir) {
-    me = new Session({ key: key, dir: dir, p: p, est: est, log: log, dv: fmt === 'mkv' && !!(info && info.dv) });
+    me = new Session({ key: key, dir: dir, p: p, est: est, log: log, dv: fmt === 'mkv' && !!(info && info.dv), file: !!(info && info.duration > 0) || q.f === '1' });
     session = me;
   } else {
     me = { p: p, at: Date.now(), bytes: 0, speed: '', stopped: '' };

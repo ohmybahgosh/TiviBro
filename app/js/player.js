@@ -574,7 +574,11 @@ var Player = (function () {
        after the first half second anyway; the app's own prebuffer is what keeps the cushion. */
     var m = mpegts.createPlayer({ type: 'mpegts', isLive: live, url: url, hasAudio: tr.a, hasVideo: tr.v }, {
       enableWorker: workerOk, enableStashBuffer: true, stashInitialSize: (live ? Math.min(p.stash, 64) : p.stash) * 1024,
-      lazyLoad: false, deferLoadAfterSourceOpen: false, seekType: 'range',
+      /* A movie or episode (through the converter, a Plex or My media file): read about two minutes ahead, then wait
+         until 30 s are left.  Without it mpegts read until the TV's picture buffer was full, stopped, and never went
+         on (its own resume is only for lazyLoad), so the movie ran dry about every five minutes. */
+      lazyLoad: !live, lazyLoadMaxDuration: Math.max(45, Math.min(p.ahead || 120, 120)), lazyLoadRecoverDuration: 30,
+      deferLoadAfterSourceOpen: false, seekType: 'range',
       autoCleanupSourceBuffer: true, autoCleanupMaxBackwardDuration: p.back, autoCleanupMinBackwardDuration: Math.max(2, p.back / 2),
       liveBufferLatencyChasing: p.chase, liveBufferLatencyMaxLatency: p.chase ? 3 : 60, liveBufferLatencyMinRemain: p.chase ? 0.8 : 3,
       fixAudioTimestampGap: true, reuseRedirectedURL: true
@@ -633,6 +637,16 @@ var Player = (function () {
         var e = m._player_engine;
         if (!e || typeof e._onRequestPauseTransmuxer !== 'function') return false;
         try { e._onRequestPauseTransmuxer(); return true; } catch (x) { Log.debug('player', 'MPEG-TS hold: ' + x.message); return false; }
+      },
+      /* Reading again after mpegts stopped because the TV's picture buffer was full (mpegts 1.8 only goes on by
+         itself after its own lazyLoad pause).  Through its loading controller, so both pauses end the same way. */
+      resume: function () {
+        var e = m._player_engine, lc = e && e._loading_controller;
+        try {
+          // Only when it is paused (true): at the end of a movie the buffer stops growing too.
+          if (lc && lc._paused && typeof lc.resumeTransmuxer === 'function') { lc.resumeTransmuxer(); return true; }
+        } catch (x) { Log.debug('player', 'MPEG-TS resume: ' + x.message); }
+        return false;
       },
       /* Every step on its own (issue #70): one try for all four left the player half alive when unload threw (a
          sound or picture buffer the browser had already dropped).  Its stream kept loading from the provider
@@ -1383,6 +1397,12 @@ var Player = (function () {
         st.pendingReconnect = true;
         Log.info('player', 'The provider sent ' + Math.round(ahead) + 's ahead, faster than real time; stopped reading to save memory, playing it, then reconnecting');
       }
+    }
+    /* A movie or episode whose buffer stopped growing with under 25 s left: mpegts stopped reading when the TV's
+       picture buffer filled and won't go on by itself.  Asked to read again, at most every 15 s. */
+    if (!cur.live && !cur.timeshift && st.started && eng && eng.resume && ahead < 25 && st.growAt && now - st.growAt > 8000 && now - (st.resumedAt || 0) > 15000) {
+      st.resumedAt = now;
+      if (eng.resume()) Log.info('player', 'Reading the stream again with ' + Math.round(ahead) + 's left in the buffer');
     }
     emit('stats', lastStats = { ahead: ahead, target: st.started ? goal : p.prebuffer, cushion: cur.boost || 0, engine: eng ? eng.name : '', info: eng ? eng.info() : '',
       res: video.videoHeight ? video.videoHeight + 'p' : '', state: st.state, most: st.most || 0, cap: p.ahead,
