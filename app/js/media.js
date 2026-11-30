@@ -335,10 +335,12 @@ var Media = (function () {
         (c[part] || []).slice().sort(function (a, b) { return a.r - b.r; }).forEach(function (x) {
           var m = (x.tmdb && byTmdb[String(x.tmdb)]) || byName[norm(x.t)];
           if (!m || seen[m.id]) return;
-          seen[m.id] = 1; list.push(m); rank[m.id] = '#' + x.r;
+          seen[m.id] = 1; list.push(m); rank[m.id] = x.r;
         });
       });
-      return { id: 'top10:' + norm(c.service), title: I18n.t('Top 10 on {x}', { x: c.service }), sub: count(list.length, '1 you have', '{n} you have') + '  ·  FlixPatrol', movies: list, line: function (m) { return rank[m.id] || ''; } };
+      // One list in the chart's order: a service's movies and shows charts side by side (#1, #1, #2 …).
+      list.sort(function (a, b) { return rank[a.id] - rank[b.id]; });
+      return { id: 'top10:' + norm(c.service), title: I18n.t('Top 10 on {x}', { x: c.service }), sub: count(list.length, '1 you have', '{n} you have') + '  ·  FlixPatrol', movies: list, line: function (m) { return rank[m.id] ? '#' + rank[m.id] : ''; } };
     }).filter(function (x) { return x.movies.length; });
   }
   function genresOf(m) { return String(m.metadata && m.metadata.genre || '').split(/\s*,\s*/).filter(Boolean); }
@@ -576,7 +578,10 @@ var Media = (function () {
     var out = [], ar = arrangement(), kinds = has();
     ar.order.forEach(function (k) {
       // A Top 10 row for each service picked (Settings > My media), after the mixed one, on or off on their own.
-      if (k === 'top10') topServiceRows(pool, section === 'top').forEach(function (x) { out.push(x); });
+      if (k === 'top10') {
+        if (!ar.off(k) && built.top10) { built.top10.id = 'top10'; out.push(built.top10); }
+        return topServiceRows(pool, section === 'top').forEach(function (x) { out.push(x); });
+      }
       if (ar.off(k)) return;
       if (k === 'holidays') return holidaysNow().forEach(function (x) {
         var items = hasMovies || live.length ? listItems(['holiday:' + x.h.key], pool) : [];
