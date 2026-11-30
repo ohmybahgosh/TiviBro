@@ -378,7 +378,7 @@ var Subs = (function () {
     return out;
   }
   /* The lines due now, from every subtitle track that's on, drawn over the picture in full screen (4 times a second,
-     startDrawing): at the bottom, or at the top where the file or the intro and credits say so (subplace.js). */
+     startDrawing): at the bottom, or at the top where the subtitle file says so (subplace.js). */
   function drawLines() {
     var v = video();
     if (!v || !v.textTracks || !v.parentNode) return;

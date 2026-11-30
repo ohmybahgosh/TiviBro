@@ -1,5 +1,5 @@
 /* Where subtitle lines go (app/js/subplace.js): the top when the file says so ({\an8}, ASS \an7-9 or \a5-7,
-   WebVTT line:0), drawn in a second box; the rest at the bottom; everything at the top in the intro or credits. */
+   WebVTT line:0), drawn in a second box; the rest at the bottom. */
 'use strict';
 const vm = require('vm'), fs = require('fs'), path = require('path');
 let fail = 0;
@@ -22,6 +22,6 @@ S.show(box, ['Only dialogue']);
 ok('the top box empties and hides', box._top._subText === '' && box._top.style.display === 'none' && box._subText === 'Only dialogue');
 ctx.Skipper = { zone: () => 'credits' };
 S.show(box, ['In the credits']);
-ok('in the intro or credits every line goes to the top', box._top._subText === 'In the credits' && box._subText === '');
+ok('nothing is guessed: a plain line stays at the bottom, credits or not', box._top._subText === '' && box._subText === 'In the credits');
 console.log(fail ? fail + ' subtitle placement test(s) failed' : 'all subtitle placement tests passed');
 process.exit(fail ? 1 : 0);

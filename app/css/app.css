@@ -958,7 +958,7 @@ body.full .un-hold{display:none}
 /* Above the player's panel while it shows (views.js liftSubtitles sets --sub-osd to its height). */
 .mkv-captions,.subs-captions{bottom:calc(var(--sub-bottom,7%) + var(--sub-osd,0px));opacity:var(--sub-op,1);font-weight:var(--sub-weight,400);transition:bottom .25s ease}
 .pgs-captions{-webkit-transform:translateY(calc(0px - var(--sub-osd,0px)));transform:translateY(calc(0px - var(--sub-osd,0px)));transition:transform .25s ease}
-/* Lines the subtitle file puts at the top ({\an8}), and every line in the intro and the credits (subplace.js). */
+/* Lines the subtitle file puts at the top ({\an8}, line:0; subplace.js). */
 .mkv-captions.sub-top,.subs-captions.sub-top{top:6%;bottom:auto}
 .mkv-captions span,.subs-captions span{padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sub-yellow .mkv-captions,.sub-yellow .subs-captions{color:#ffe14d}

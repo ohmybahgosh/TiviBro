@@ -8,7 +8,7 @@
 
 - **Subtitles stay above the player's panel.**  When the timeline and info panel come up, the subtitles move up above it instead of sitting behind it, and back down when it goes.
 
-- **Subtitles move to the top where on-screen words would be covered.**  A subtitle file that puts a line at the top (most do for signs and on-screen text: {\an8} in SRT, the position in ASS, line: in WebVTT) now has it there instead of at the bottom.  In a title's intro and credits (Plex's markers, the file's chapters or the skip databases), every line goes to the top, off the titles and names.
+- **Subtitles move to the top where on-screen words would be covered.**  A subtitle file that puts a line at the top (most do for signs and on-screen text: {\an8} in SRT, the position in ASS, line: in WebVTT) now has it there instead of at the bottom.
 
 - **My media looks like the Plex tab.**  A movie's page now has the title's logo, when it would end, badges and the TMDB score, round-ended buttons (Resume from, Play from the start, Trailer, Mark watched, Favorites, More), and rows under them: Cast and crew with their photos, the rest of its collection, and More like this from your own library.  Its trailer can play behind the page (Settings > My media > Trailer on a movie's page, without sound or with sound).  The home has the Plex tab's word tabs and blended backdrop, and Continue watching shows wide cards.
 
