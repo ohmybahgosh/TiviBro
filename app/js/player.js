@@ -43,6 +43,8 @@ var Player = (function () {
   };
 
   var video = null, eng = null, cur = null, token = 0;
+  // Playing on: through the engine when it has its own play (dash.js: see dashEngine), else the video element.
+  function playIt() { return eng && eng.play ? eng.play() : video.play(); }
   var listeners = { state: [], stats: [], notice: [], trouble: [] };
   var wd = 0, fastWd = 0, st = null;
   var lastStats = null;
@@ -315,6 +317,23 @@ var Player = (function () {
     var bin = ''; for (var i = 0; i + 1 < hex.length; i += 2) bin += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
+  /* ClearKey keys from text, every way playlists and key servers write them (as OTT Navigator and IPTVnator read
+     them): the JWK set a ClearKey server answers, that set in base64, a {"kid": "key"} map, or kid:key pairs; each side
+     hex (a UUID too), base64 or base64url.  { kid: key } in base64url, or null. */
+  function clearKeysOf(text) {
+    var key = String(text || '').trim(), keys = {};
+    if (!/^\s*[\{\[]/.test(key) && /^[A-Za-z0-9+/=_-]{40,}$/.test(key) && key.indexOf(':') < 0) { try { var dec = atob(key.replace(/-/g, '+').replace(/_/g, '/')); if (/^\s*\{/.test(dec)) key = dec; } catch (e) {} }
+    if (/^\s*\{/.test(key)) {
+      try {
+        var kj = JSON.parse(key);
+        if (Array.isArray(kj.keys)) kj.keys.forEach(function (k) { if (k && k.kid && k.k) keys[keyB64(k.kid)] = keyB64(k.k); });
+        else Object.keys(kj).forEach(function (kid) { if (typeof kj[kid] === 'string') keys[keyB64(kid)] = keyB64(kj[kid]); });
+      } catch (e) {}
+    } else key.split(/[,\s]+/).forEach(function (pair) { var m = /^([0-9A-Za-z+/_=-]{16,48}):([0-9A-Za-z+/_=-]{16,48})$/.exec(pair); if (m) keys[keyB64(m[1])] = keyB64(m[2]); });
+    return Object.keys(keys).length ? keys : null;
+  }
+  // The JWK set the ClearKey CDM takes as its licence, from { kid: key } in base64url.
+  function jwkSet(keys) { return JSON.stringify({ keys: Object.keys(keys).map(function (kid) { return { kty: 'oct', kid: kid, k: keys[kid] }; }), type: 'temporary' }); }
   /* Kodi's licence_key: "URL|Header=v&Header2=v|R{SSM}|R" for a licence server; for ClearKey also
      "kid:key,kid:key" in hex, or the JSON a ClearKey server would answer. */
   var DRM_SYS = { widevine: 'com.widevine.alpha', playready: 'com.microsoft.playready', clearkey: 'org.w3.clearkey' };
@@ -322,19 +341,8 @@ var Player = (function () {
     var key = String(drm.key || '').trim(), sys = DRM_SYS[drm.type], out = {}, o = {};
     if (!sys) return null;
     if (drm.type === 'clearkey' && !/^https?:\/\//i.test(key)) {
-      var keys = {};
-      /* The ways playlists write them (as OTT Navigator and IPTVnator read them): the JWK set a ClearKey server answers,
-         that set in base64, a {"kid": "key"} map, or kid:key pairs; each side hex (a UUID too), base64 or base64url. */
-      if (!/^\s*[\{\[]/.test(key) && /^[A-Za-z0-9+/=_-]{40,}$/.test(key) && key.indexOf(':') < 0) { try { var dec = atob(key.replace(/-/g, '+').replace(/_/g, '/')); if (/^\s*\{/.test(dec)) key = dec; } catch (e) {} }
-      if (/^\s*\{/.test(key)) {
-        try {
-          var kj = JSON.parse(key);
-          if (Array.isArray(kj.keys)) kj.keys.forEach(function (k) { if (k && k.kid && k.k) keys[keyB64(k.kid)] = keyB64(k.k); });
-          else Object.keys(kj).forEach(function (kid) { if (typeof kj[kid] === 'string') keys[keyB64(kid)] = keyB64(kj[kid]); });
-        } catch (e) {}
-      }
-      else key.split(/[,\s]+/).forEach(function (pair) { var m = /^([0-9A-Za-z+/_=-]{16,48}):([0-9A-Za-z+/_=-]{16,48})$/.exec(pair); if (m) keys[keyB64(m[1])] = keyB64(m[2]); });
-      if (!Object.keys(keys).length) return null;
+      var keys = clearKeysOf(key);
+      if (!keys) return null;
       o.clearkeys = keys;
     } else {
       var parts = key.split('|'), url = parts[0], hdr = {}, ua = '', ref = null;
@@ -395,6 +403,9 @@ var Player = (function () {
   }
   function dashEngine(url, p, preview, fail, media, tracks) {
     var pw = plWrap(), drm = cur.ch && cur.ch.drm, live = cur.live && !cur.timeshift, dead = false, pl = null, E = null;
+    // Keys this channel's key server gave on a plain GET (ckFetch, below): used as written-in keys from then on.
+    if (drm && drm.type === 'clearkey' && cur.ckKeys) drm = { type: 'clearkey', key: jwkSet(cur.ckKeys) };
+    var ckUrl = drm && drm.type === 'clearkey' && /^https?:\/\//i.test(String(drm.key || '').trim());
     var api = {
       name: 'DASH',
       info: function () { try { var q = pl.getBitrateInfoListFor('video')[pl.getQualityFor('video')]; return q ? Math.round(q.bitrate / 1000) + ' kbps' : ''; } catch (e) { return ''; } },
@@ -404,41 +415,75 @@ var Player = (function () {
       auto: function () { try { return pl.getSettings().streaming.abr.autoSwitchBitrate.video; } catch (e) { return true; } },
       setLevel: function (i) { try { if (i < 0) pl.updateSettings({ streaming: { abr: { autoSwitchBitrate: { video: true } } } }); else { pl.updateSettings({ streaming: { abr: { autoSwitchBitrate: { video: false } } } }); pl.setQualityFor('video', i); } } catch (e) {} },
       setAhead: function (s) { try { if (pl) pl.updateSettings({ streaming: { buffer: { bufferTimeAtTopQuality: s, bufferTimeAtTopQualityLongForm: s } } }); } catch (e) {} },
-      destroy: function () { dead = true; if (pl) { try { pl.reset(); } catch (e) {} pl = null; } }
+      destroy: function () { dead = true; if (pl) { try { pl.reset(); } catch (e) {} pl = null; } },
+      /* Playing again after a wait: through dash.js, not the video element (NuvioTV found an early video.play() left
+         dash.js's live scheduler stuck after its first buffer on webOS and Tizen). */
+      play: function () { try { if (pl) return pl.play(); } catch (e) {} return video.play(); }
     };
     var prot = drm ? dashProtection(drm, pw) : null;
     if (drm && !prot) { setTimeout(function () { if (!dead) fail('media', 'the ' + drm.type + ' licence in the playlist could not be read', false, false, 0); }, 0); return api; }
-    dashLoad().then(function (dj) {
-      if (dead) return;
-      E = dj.MediaPlayer.events;
-      pl = dj.MediaPlayer().create();
-      pl.updateSettings({
-        debug: { logLevel: dj.Debug.LOG_LEVEL_NONE },
-        streaming: {
-          /* Memory-safe TVs (issue #85: a 1 GB TV closed TiviBro on a DASH channel): a smaller cushion, what's
-             been played let go of sooner, and no more than 1080p (a 4K level on a TV that can't show it). */
-          buffer: { bufferTimeAtTopQuality: p.ahead, bufferTimeAtTopQualityLongForm: p.ahead, bufferToKeep: p.back, stableBufferTime: Math.max(4, Math.min(p.ahead, p.prebuffer * 3, memSafe() ? 8 : 60)), fastSwitchEnabled: false, bufferPruningInterval: memSafe() ? 4 : 10 },
-          delay: { liveDelayFragmentCount: live ? Math.round(U.clamp(p.prebuffer / 2 + 2, 3, 6)) : NaN },
-          retryAttempts: { MPD: 4, MediaSegment: 6 },
-          abr: { limitBitrateByPortal: !!preview || memSafe(), usePixelRatioInLimitBitrateByPortal: false }
-        }
-      });
-      // Every request through the helper (the channel's User-Agent and Referer; CORS).
-      pl.extend('RequestModifier', function () { return { modifyRequestHeader: function (x) { return x; }, modifyRequestURL: function (u) { return Net.active ? Net.wrap(u, pw) : u; } }; }, true);
-      if (prot) pl.setProtectionData(prot);
-      var ckSaid = false;
-      if (drm && drm.type === 'clearkey') pl.on(E.MANIFEST_LOADED, function (e) { if (clearKeyOnly(e && e.data) && !ckSaid) { ckSaid = true; Log.info('player', 'ClearKey: the stream names other protection; ClearKey from the playlist is used'); } });
-      pl.on(E.ERROR, function (ev) {
+    /* A ClearKey key server that turned the standard request down (or answered something unreadable): asked once more
+       with a plain GET, as some IPTV key servers want, its answer read whatever its format; with keys, the channel
+       starts again with them.  cb(true) when it does. */
+    function ckFetch(cb) {
+      var sURL = prot && prot['org.w3.clearkey'] && prot['org.w3.clearkey'].serverURL;
+      if (!ckUrl || !sURL || cur.ckTried) return cb(false);
+      cur.ckTried = true;
+      fetch(sURL, { cache: 'no-store' }).then(function (x) { return x.ok ? x.text() : ''; }).then(function (t) {
+        var keys = clearKeysOf(t);
+        if (!keys || dead) return cb(false);
+        cur.ckKeys = keys;
+        Log.info('player', 'ClearKey: the key server answered a plain request; ' + Object.keys(keys).length + ' key(s) used');
+        try { if (pl) pl.reset(); } catch (e) {}
+        pl = null; prot = dashProtection({ type: 'clearkey', key: jwkSet(keys) }, pw); boot(); cb(true);
+      }, function () { cb(false); });
+    }
+    // dash.js with the licence and the channel's own requests; built again by ckFetch with the keys it got.
+    function boot() {
+      dashLoad().then(function (dj) {
         if (dead) return;
-        var er = ev && ev.error || {}, code = +er.code || 0, msg = er.message || 'DASH error';
-        var drmErr = code >= 100 && code < 120 || /key|licen|drm|protect|mediakey/i.test(msg);
-        if (drmErr) return fail('media', 'the ' + (drm ? drm.type : 'DRM') + ' licence was not accepted (' + msg + ')', false, false, 0);
-        var http = (/(\d{3})/.exec(msg) || [])[1];
-        fail(code >= 10 && code < 40 ? 'net' : 'media', msg, false, false, http ? +http : 0);
-      });
-      pl.on(E.STREAM_INITIALIZED, function () { if (st) st.gotInfo = true; tracks(); });
-      pl.initialize(video, Net.active ? Net.wrap(url, pw) : url, true);
-    }, function (e) { if (!dead) fail('media', e.message, false, false, 0); });
+        E = dj.MediaPlayer.events;
+        pl = dj.MediaPlayer().create();
+        pl.updateSettings({
+          debug: { logLevel: dj.Debug.LOG_LEVEL_NONE },
+          streaming: {
+            /* Memory-safe TVs (issue #85: a 1 GB TV closed TiviBro on a DASH channel): a smaller cushion, what's
+               been played let go of sooner, and no more than 1080p (a 4K level on a TV that can't show it). */
+            buffer: { bufferTimeAtTopQuality: p.ahead, bufferTimeAtTopQualityLongForm: p.ahead, bufferToKeep: p.back, stableBufferTime: Math.max(4, Math.min(p.ahead, p.prebuffer * 3, memSafe() ? 8 : 60)), fastSwitchEnabled: false, bufferPruningInterval: memSafe() ? 4 : 10 },
+            delay: { liveDelayFragmentCount: live ? Math.round(U.clamp(p.prebuffer / 2 + 2, 3, 6)) : NaN },
+            retryAttempts: { MPD: 4, MediaSegment: 6 },
+            abr: { limitBitrateByPortal: !!preview || memSafe(), usePixelRatioInLimitBitrateByPortal: false }
+          }
+        });
+        // Every request through the helper (the channel's User-Agent and Referer; CORS).
+        pl.extend('RequestModifier', function () { return { modifyRequestHeader: function (x) { return x; }, modifyRequestURL: function (u) { return Net.active ? Net.wrap(u, pw) : u; } }; }, true);
+        if (prot) pl.setProtectionData(prot);
+        if (ckUrl && prot && prot['org.w3.clearkey'] && prot['org.w3.clearkey'].serverURL) {
+          /* The key server's answer read as text, whatever it is: the standard JWK set, that set in base64, a
+             {"kid": "key"} map or kid:key pairs (key servers answer all of these), turned into the JWK set dash.js wants. */
+          pl.registerLicenseRequestFilter(function (q) { q.responseType = 'text'; return Promise.resolve(); });
+          pl.registerLicenseResponseFilter(function (res) {
+            var t = res.data; if (t && typeof t !== 'string') { try { t = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(t) : String.fromCharCode.apply(null, new Uint8Array(t)); } catch (e) { t = ''; } }
+            var keys = clearKeysOf(t);
+            res.data = keys ? JSON.parse(jwkSet(keys)) : null;
+            return Promise.resolve();
+          });
+        }
+        var ckSaid = false;
+        if (drm && drm.type === 'clearkey') pl.on(E.MANIFEST_LOADED, function (e) { if (clearKeyOnly(e && e.data) && !ckSaid) { ckSaid = true; Log.info('player', 'ClearKey: the stream names other protection; ClearKey from the playlist is used'); } });
+        pl.on(E.ERROR, function (ev) {
+          if (dead) return;
+          var er = ev && ev.error || {}, code = +er.code || 0, msg = er.message || 'DASH error';
+          var drmErr = code >= 100 && code < 120 || /key|licen|drm|protect|mediakey/i.test(msg);
+          if (drmErr) return ckFetch(function (again) { if (!again && !dead) fail('media', 'the ' + (drm ? drm.type : 'DRM') + ' licence was not accepted (' + msg + ')', false, false, 0); });
+          var http = (/(\d{3})/.exec(msg) || [])[1];
+          fail(code >= 10 && code < 40 ? 'net' : 'media', msg, false, false, http ? +http : 0);
+        });
+        pl.on(E.STREAM_INITIALIZED, function () { if (st) st.gotInfo = true; tracks(); });
+        pl.initialize(video, Net.active ? Net.wrap(url, pw) : url, true);
+      }, function (e) { if (!dead) fail('media', e.message, false, false, 0); });
+    }
+    boot();
     return api;
   }
 
@@ -1308,7 +1353,7 @@ var Player = (function () {
         if (!cur.live) { st.from = cur.startAt || cur.pos || 0; st.playMs = 0; }
         if (cur.startAt && !cur.live) { try { video.currentTime = cur.startAt; } catch (e) {} cur.pos = cur.startAt; cur.floor = Math.max(cur.floor || 0, cur.startAt); cur.startAt = 0; }
         if (st.userPaused) return;
-        var pr = video.play();
+        var pr = playIt();
         if (pr && pr.catch) pr.catch(function () {});
       } else if (now - st.at > (cur.swapFrom && !cur.swapPlayed ? 8000 : 15000 + need * 1000) ||
           // The demuxer knows what the stream is (its codecs came) but after 8 s nothing it made could be
@@ -1373,7 +1418,7 @@ var Player = (function () {
       if (ahead >= goal || (ahead >= p.refill && now - st.refillSince > 4000) || now - st.refillSince > waitMax) {
         st.refilling = false; st.lastMove = now;
         if (eng && eng.edge && cur.live && !cur.timeshift && !cur.tshift) eng.edge();
-        var pr2 = video.play(); if (pr2 && pr2.catch) pr2.catch(function () {});
+        var pr2 = playIt(); if (pr2 && pr2.catch) pr2.catch(function () {});
         state('playing');
       } else if (now - st.refillSince > 3000 && now - (st.growAt || st.refillSince) > (cur.server ? SERVER_QUIET : 4000)) {
         // Nothing has arrived for 4s: the provider stopped sending.  A fresh connection usually
@@ -1418,7 +1463,7 @@ var Player = (function () {
       // Paused but not by the viewer: a play() the TV rejected, or a decoder hiccup.  Kick it.
       if (!st.userPaused && now - (st.kicked || 0) > 1000) {
         st.kicked = now;
-        var pk = video.play(); if (pk && pk.catch) pk.catch(function () {});
+        var pk = playIt(); if (pk && pk.catch) pk.catch(function () {});
       }
       if (st.userPaused) { st.lastMove = now; return; }
     }

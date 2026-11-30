@@ -37,10 +37,14 @@ function make(dir, enc) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-dash-'));
   make(path.join(tmp, 'clear'), false); make(path.join(tmp, 'ck'), true); make(path.join(tmp, 'wv'), 'wv');
   let seenUA = '';
-  let licAsked = 0;
+  let licAsked = 0, getAsked = 0;
   const srv = http.createServer((req, res) => {
     // A ClearKey licence server (license_type=clearkey with a license_key address, issue #185): answers the keys as JSON.
     if (/^\/cklic/.test(req.url) && req.method === 'POST') { licAsked++; req.resume(); res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); return res.end(JSON.stringify({ keys: [{ kty: 'oct', kid: 'ASNFZ4mrze8BI0VniavN7w', k: '_ty6mHZUMhD-3LqYdlQyEA' }], type: 'temporary' })); }
+    // Key servers as IPTV playlists have them: one answering kid:key text, one refusing the standard POST and giving
+    // its keys to a plain GET, as base64 of the key set.
+    if (/^\/ckhex/.test(req.url) && req.method === 'POST') { licAsked++; req.resume(); res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }); return res.end('0123456789abcdef0123456789abcdef:fedcba9876543210fedcba9876543210'); }
+    if (/^\/ckget/.test(req.url)) { req.resume(); if (req.method !== 'GET') { res.writeHead(405, { 'Access-Control-Allow-Origin': '*' }); return res.end(); } getAsked++; res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end(Buffer.from(JSON.stringify({ keys: [{ kty: 'oct', kid: 'ASNFZ4mrze8BI0VniavN7w', k: '_ty6mHZUMhD-3LqYdlQyEA' }] })).toString('base64')); }
     const f = path.join(tmp, decodeURIComponent(req.url.split('?')[0]).replace(/\.\./g, ''));
     if (/\.mpd$/.test(f)) seenUA = req.headers['user-agent'] || '';
     if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -102,6 +106,18 @@ function make(dir, enc) {
     await page.waitForFunction(() => window.__lic || window.__perr, null, { timeout: 30000 }).catch(() => {});
     const cw = await ev(() => ({ lic: window.__lic, err: window.__perr, ks: window.__ks }));
     ok('a stream naming only Widevine: ClearKey from the playlist\'s licence server all the same', licAsked > asked0 && cw.lic && cw.lic.keys && cw.ks.indexOf('org.w3.clearkey') >= 0 && !/No license server/.test(cw.err), JSON.stringify(cw));
+    // A key server answering kid:key text instead of the key set: read all the same.
+    await ev(() => { window.__lic = null; window.__perr = ''; });
+    await ev((a) => Player.play({ k: 'dash2d', n: 'DASH ClearKey, hex answer', url: a.u, dash: 1, drm: { type: 'clearkey', key: a.lic } }), { u: BASE + '/ck/stream.mpd', lic: BASE + '/ckhex?id=1' });
+    await page.waitForFunction(() => window.__lic || window.__perr, null, { timeout: 30000 }).catch(() => {});
+    const ch = await ev(() => ({ lic: window.__lic, err: window.__perr }));
+    ok('a key server answering kid:key text: its keys reach the browser', ch.lic && ch.lic.keys && ch.lic.keys[0].kid === 'ASNFZ4mrze8BI0VniavN7w', JSON.stringify(ch));
+    // A key server that refuses the standard POST: asked again with a plain GET, its base64 answer read.
+    await ev(() => { window.__lic = null; window.__perr = ''; });
+    await ev((a) => Player.play({ k: 'dash2e', n: 'DASH ClearKey, GET only', url: a.u, dash: 1, drm: { type: 'clearkey', key: a.lic } }), { u: BASE + '/ck/stream.mpd', lic: BASE + '/ckget?id=2' });
+    await page.waitForFunction(() => window.__lic, null, { timeout: 40000 }).catch(() => {});
+    const cg = await ev(() => ({ lic: window.__lic, err: window.__perr }));
+    ok('a key server that only answers GET: asked once with GET, and its keys reach the browser', getAsked === 1 && cg.lic && cg.lic.keys && cg.lic.keys[0].kid === 'ASNFZ4mrze8BI0VniavN7w', JSON.stringify(cg) + ' GET ' + getAsked);
     // Widevine: a licence server from license_key, its User-Agent through the helper, its Content-Type to the browser.
     // ClearKey ids and keys already in base64 (issue #187), as some playlists write them: the same keys as the hex ones.
     const b64 = await ev(() => Player._dashProtection({ type: 'clearkey', key: 'ASNFZ4mrze8BI0VniavN7w==:/ty6mHZUMhD+3LqYdlQyEA==' }, { pl: null }));
