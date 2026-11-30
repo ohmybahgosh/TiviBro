@@ -3616,7 +3616,7 @@ var Guide = (function () {
     if (vis && zone === 'grid') { UI.hints([['', 'OK  tick or untick', 'ok'], ['', 'CH +/−  a page', 'chup'], ['', 'Back  save and finish', 'back'], ['red', 'All, none, no guide']]); return; }
     var pv = previewing();
     if (zone === 'groups') {
-      UI.hints([['', '▲ ▼  choose a group'], ['', 'OK or ▶  its channels', 'ok'], ['', '◀  menu', 'left'], ['', 'Hold OK  group options', 'hold'],
+      UI.hints([['', '▲ ▼  choose a group'], ['', 'OK or ▶  its channels', 'ok'], ['', '◀  menu', 'left'], typeof Profiles !== 'undefined' && Profiles.kids() ? null : ['', 'Hold OK  group options', 'hold'],
         pv ? ['', I18n.t('Play ▶  watch {x}', { x: L.name(pv) }), 'playpause'] : null, ['', 'Back  menu', 'back']].filter(Boolean));
       return;
     }

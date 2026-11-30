@@ -3153,5 +3153,13 @@ I18n.add('ru', {
   "{x} watches Plex as {y}": "{x} смотрит Plex как {y}",
   "◀ ▶  choose     OK  watch": "◀ ▶  выбрать     OK  смотреть",
   "Is {x} a child?": "{x} это ребёнок?",
-  "In use": "Используется"
+  "In use": "Используется",
+  "Back  buttons": "Назад  кнопки",
+  "Back  the show": "Назад  к сериалу",
+  "Loading episodes…": "Загрузка серий…",
+  "Loading seasons…": "Загрузка сезонов…",
+  "Play {x}": "Смотреть {x}",
+  "▼  episodes": "▼  серии",
+  "▼  seasons": "▼  сезоны",
+  "◀ ▶  move": "◀ ▶  перейти"
 });

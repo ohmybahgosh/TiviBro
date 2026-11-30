@@ -1,6 +1,6 @@
 /* My media's show page (media-showpage.js), in the real app with the real helper and a tiny DLNA server with
-   one show of two seasons: OK on the show opens its seasons as posters, OK on a season its episodes as cards,
-   Back goes to the seasons and then closes; and the TV shows tab's Recently added episodes knows the show.
+   one show of two seasons: OK on the show opens its page with its seasons as posters, OK on a season its episodes
+   as wide cards, Back goes to the show and then closes; and the TV shows tab's Recently added episodes knows the show.
      npm run serve &
      node tests/soak/media-showpage.js */
 'use strict';
@@ -38,14 +38,19 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (!c && x !==
   await page.evaluate((h) => Media.playFile({ kind: 'show', handle: h, id: h, title: 'Harbour' }), shows.items[0].handle);
   await page.waitForTimeout(1500);
   let t = (await page.innerText('#mediaShow')).replace(/\s+/g, ' ');
-  ok('OK on a show opens its page with the seasons as posters', /Harbour/.test(t) && /2 seasons/.test(t) && /Season 1 2 episodes/.test(t) && /Season 2 3 episodes/.test(t) && (await page.locator('#mediaShow .mshp-season').count()) === 2, t);
-  await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); await page.waitForTimeout(1500);
+  const tiles = () => page.locator('#mediaShow .media-tile').count();
+  const shot = (n) => process.env.SHOTS ? page.screenshot({ path: path.join(process.env.SHOTS, n + '.png') }) : null;
+  await shot('show');
+  ok('OK on a show opens its page: Play the next season, then the seasons as posters', /Harbour/.test(t) && /2 seasons/.test(t) && /Play Season 1/.test(t) && /Seasons/.test(t) && (await tiles()) === 2, t);
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); await page.waitForTimeout(1500);
   t = (await page.innerText('#mediaShow')).replace(/\s+/g, ' ');
-  ok('Right and OK: season 2 with its three episodes as cards', /Season 2/.test(t) && (await page.locator('#mediaShow .shp-card').count()) === 3 && /1 of 3/.test(t), t);
+  await shot('season');
+  ok('▼, ▶ and OK: season 2, its three episodes as wide cards, Play its first', /Season 2/.test(t) && /3 episodes/.test(t) && /Play S2 · E1/.test(t) && (await page.locator('#mediaShow .plex-tile-wide').count()) === 3, t);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+  ok('Back: the show again, on its seasons', (await tiles()) === 2 && /2 seasons/.test((await page.innerText('#mediaShow')).replace(/\s+/g, ' ')));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-  ok('Back: the seasons again', (await page.locator('#mediaShow .mshp-season').count()) === 2);
-  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-  ok('Back again closes it', await page.evaluate(() => !MediaShowPage.isOpen() && !document.getElementById('viewMedia').classList.contains('mshp-on')));
+  ok('Back to the buttons, then Back closes it', await page.evaluate(() => !MediaShowPage.isOpen() && !document.getElementById('viewMedia').classList.contains('mshp-on')));
   const nw = await page.evaluate(() => Media.request('library/query', { kind: 'show', sort: 'new' }, 30000));
   ok('Recently added episodes: the show, with its newest episode', nw.total === 1 && /^S\dE\d$/.test(nw.items[0].newEp || ''), JSON.stringify(nw.items[0] || {}).slice(0, 200));
   ok('no page errors', !errors.length, errors.join(' | '));

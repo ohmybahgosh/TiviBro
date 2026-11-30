@@ -3659,5 +3659,13 @@ I18n.add('pt-BR', {
   "{x} in the menu": "{x} no menu",
   "{x} watches Plex as {y}": "{x} assiste o Plex como {y}",
   "◀ ▶  choose     OK  watch": "◀ ▶  escolher     OK  assistir",
-  "In use": "Em uso"
+  "In use": "Em uso",
+  "Back  buttons": "Voltar  botões",
+  "Back  the show": "Voltar  a série",
+  "Loading episodes…": "Carregando episódios…",
+  "Loading seasons…": "Carregando temporadas…",
+  "Play {x}": "Reproduzir {x}",
+  "▼  episodes": "▼  episódios",
+  "▼  seasons": "▼  temporadas",
+  "◀ ▶  move": "◀ ▶  mover"
 });

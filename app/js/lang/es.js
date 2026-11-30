@@ -3150,5 +3150,13 @@ I18n.add('es', {
   "{x} added": "{x} añadido",
   "{x} in the menu": "{x} en el menú",
   "{x} watches Plex as {y}": "{x} ve Plex como {y}",
-  "◀ ▶  choose     OK  watch": "◀ ▶  elegir     OK  ver"
+  "◀ ▶  choose     OK  watch": "◀ ▶  elegir     OK  ver",
+  "Back  buttons": "Atrás  botones",
+  "Back  the show": "Atrás  la serie",
+  "Loading episodes…": "Cargando episodios…",
+  "Loading seasons…": "Cargando temporadas…",
+  "Play {x}": "Reproducir {x}",
+  "▼  episodes": "▼  episodios",
+  "▼  seasons": "▼  temporadas",
+  "◀ ▶  move": "◀ ▶  mover"
 });

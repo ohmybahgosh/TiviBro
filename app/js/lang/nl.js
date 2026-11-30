@@ -3042,5 +3042,13 @@ I18n.add('nl', {
   "{x} in the menu": "{x} in het menu",
   "{x} watches Plex as {y}": "{x} kijkt Plex als {y}",
   "◀ ▶  choose     OK  watch": "◀ ▶  kiezen     OK  kijken",
-  "In use": "In gebruik"
+  "In use": "In gebruik",
+  "Back  buttons": "Terug  knoppen",
+  "Back  the show": "Terug  naar de serie",
+  "Loading episodes…": "Afleveringen laden…",
+  "Loading seasons…": "Seizoenen laden…",
+  "Play {x}": "{x} afspelen",
+  "▼  episodes": "▼  afleveringen",
+  "▼  seasons": "▼  seizoenen",
+  "◀ ▶  move": "◀ ▶  verplaatsen"
 });

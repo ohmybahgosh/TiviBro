@@ -77,6 +77,20 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('the right PIN lets him out', await ev(() => Profiles.current().id) === '', await ev(() => Profiles.current().id));
   ok('back to Bob: every group again', await ev((id) => Library.groups().some((x) => x.id === id), g[1]));
 
+  // A grown-up's own PIN: asked when switching to the profile; a wrong one leaves you where you were.
+  await ev(() => { Store.settings.profiles.filter((p) => p.id === 'ann')[0].pin = Profiles._test.hash('ann', '4321'); Store.saveSettings(); });
+  await ev(() => Profiles.switchTo('ann')); await page.waitForTimeout(400);
+  ok('Ann\'s PIN is asked', await ev(() => UI.modalOpen));
+  for (const d of '1111') await key(d, 120);
+  await page.waitForTimeout(500);
+  ok('a wrong PIN: still Bob', await ev(() => Profiles.current().id) === '' && !(await ev(() => UI.modalOpen)));
+  await ev(() => Profiles.switchTo('ann')); await page.waitForTimeout(400);
+  for (const d of '4321') await key(d, 120);
+  await page.waitForTimeout(600);
+  ok('the right PIN: Ann', await ev(() => Profiles.current().id) === 'ann');
+  await ev(() => Profiles.switchTo('')); await page.waitForTimeout(400);
+  ok('back to Bob, who has no PIN, without a question', await ev(() => Profiles.current().id) === '' && !(await ev(() => UI.modalOpen)));
+
   // Who's watching at start.
   await page.reload();
   await page.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 60000 });
@@ -84,7 +98,9 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('at start: Who\'s watching', await ev(() => !!document.querySelector('.who-screen')));
   await shot('who');
   await key('ArrowRight'); await key('Enter', 800);
-  ok('picking Ann there', await ev(() => Profiles.current().id) === 'ann' && !(await ev(() => !!document.querySelector('.who-screen'))));
+  for (const d of '4321') await key(d, 120);
+  await page.waitForTimeout(600);
+  ok('picking Ann there, with her PIN', await ev(() => Profiles.current().id) === 'ann' && !(await ev(() => !!document.querySelector('.who-screen'))));
 
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();

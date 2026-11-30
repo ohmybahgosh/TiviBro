@@ -3028,5 +3028,14 @@ I18n.add('ar', {
   "{x} added": "أُضيف {x}",
   "{x} in the menu": "{x} في القائمة",
   "{x} watches Plex as {y}": "{x} يشاهد Plex باسم {y}",
-  "◀ ▶  choose     OK  watch": "◀ ▶  اختيار     OK  مشاهدة"
+  "◀ ▶  choose     OK  watch": "◀ ▶  اختيار     OK  مشاهدة",
+  "Back  buttons": "رجوع  الأزرار",
+  "Back  the show": "رجوع  إلى المسلسل",
+  "Loading episodes…": "جارٍ تحميل الحلقات…",
+  "Loading seasons…": "جارٍ تحميل المواسم…",
+  "Play {x}": "تشغيل {x}",
+  "▼  episodes": "▼  الحلقات",
+  "▼  seasons": "▼  المواسم",
+  "◀ ▶  move": "◀ ▶  تنقّل",
+  "{n} seasons": ["{n} موسم", "{n} موسم", "{n} موسمان", "{n} مواسم", "{n} موسمًا", "{n} موسم"]
 });

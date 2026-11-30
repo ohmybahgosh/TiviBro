@@ -3028,5 +3028,14 @@ I18n.add('hr', {
   "{x} in the menu": "{x} u izborniku",
   "{x} watches Plex as {y}": "{x} gleda Plex kao {y}",
   "◀ ▶  choose     OK  watch": "◀ ▶  odaberi     OK  gledaj",
-  "In use": "U upotrebi"
+  "In use": "U upotrebi",
+  "Back  buttons": "Natrag  gumbi",
+  "Back  the show": "Natrag  na seriju",
+  "Loading episodes…": "Učitavanje epizoda…",
+  "Loading seasons…": "Učitavanje sezona…",
+  "Play {x}": "Reproduciraj {x}",
+  "▼  episodes": "▼  epizode",
+  "▼  seasons": "▼  sezone",
+  "◀ ▶  move": "◀ ▶  pomakni",
+  "{n} seasons": ["{n} sezona", "{n} sezone", "{n} sezona"]
 });

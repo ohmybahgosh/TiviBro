@@ -3042,5 +3042,13 @@ I18n.add('tr', {
   "{x} in the menu": "Menüde {x}",
   "{x} watches Plex as {y}": "{x}, Plex'i {y} olarak izliyor",
   "◀ ▶  choose     OK  watch": "◀ ▶  seç     OK  izle",
-  "In use": "Kullanımda"
+  "In use": "Kullanımda",
+  "Back  buttons": "Geri  düğmeler",
+  "Back  the show": "Geri  diziye",
+  "Loading episodes…": "Bölümler yükleniyor…",
+  "Loading seasons…": "Sezonlar yükleniyor…",
+  "Play {x}": "{x} oynat",
+  "▼  episodes": "▼  bölümler",
+  "▼  seasons": "▼  sezonlar",
+  "◀ ▶  move": "◀ ▶  gezin"
 });

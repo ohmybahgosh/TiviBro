@@ -92,6 +92,8 @@ var PlexShelf = (function () {
         paint(true); return true;
       },
       paint: paint,
+      // Puts the focus on row ri's tile ci (a season's page opens on its next episode).
+      focus: function (ri, ci) { if (!rows[ri]) return; at = ri; col[ri] = Math.max(0, Math.min(ci || 0, rows[ri].items.length - 1)); },
       // How far the page scrolls up to show the focused row (the header goes off the top).
       scroll: function () { return tops[at] || 0; }
     };

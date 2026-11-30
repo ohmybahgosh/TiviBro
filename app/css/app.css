@@ -1108,14 +1108,14 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 #viewPlex .media-tile.sel .media-art,.plex-page .media-tile.sel .media-art,body.focus-ring #viewPlex .media-tile.sel .media-art,body.focus-ring .plex-page .media-tile.sel .media-art{box-shadow:none;transform:none}
 #viewPlex .media-hero-art,#viewMedia .media-hero-art,.vod-home .plex-art .media-hero-art{-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.6) 22%,#000 45%)}
 .plex-shade{position:absolute;top:0;right:-12px;bottom:-12px;left:0;background:linear-gradient(180deg,rgba(11,14,26,.8) 0,rgba(11,14,26,0) 22%),linear-gradient(90deg,var(--ink) 0,rgba(11,14,26,.72) 30%,rgba(11,14,26,0) 62%),linear-gradient(0deg,var(--ink) 0,rgba(11,14,26,.86) 40%,rgba(11,14,26,0) 70%),rgba(11,14,26,.35)}
-#viewPlex .media-title.unseen,#viewPlex .media-kicker.unseen,#mediaMovie .media-title.unseen{visibility:hidden}
+#viewPlex .media-title.unseen,#viewPlex .media-kicker.unseen,#mediaMovie .media-title.unseen,#mediaShow .media-title.unseen{visibility:hidden}
 /* Words over a bright backdrop: a shadow under them, and the top of the screen shaded (plex-shade). */
 #viewPlex .media-tab,#viewMedia .media-tab{background:none;border:0;border-radius:10px;padding:6px 2px;font-size:26px;font-weight:500;color:#b3bcd6;text-shadow:0 1px 8px rgba(0,0,0,.75);box-shadow:none;transition:color 140ms ease,background 140ms ease}
 #viewPlex .plex-subs .media-tab{font-size:22px}
 #viewPlex .media-tab.on,#viewMedia .media-tab.on{color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 var(--accent);border-radius:0}
 #viewPlex .plex-subs .media-tab.on{font-weight:600;box-shadow:inset 0 -3px 0 var(--accent)}
 #viewPlex .media-tabs.focus .media-tab.on,#viewMedia .media-tabs.focus .media-tab.on{background:#f2f4fa;color:#0b0e14;box-shadow:none;border-radius:10px;padding:6px 16px;margin:0 -14px;text-shadow:none}
-#viewPlex .media-logo,#mediaMovie .media-logo,#mediaInfo .media-logo{max-width:560px;max-height:120px;margin-bottom:12px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
+#viewPlex .media-logo,#mediaMovie .media-logo,#mediaShow .media-logo,#mediaInfo .media-logo{max-width:560px;max-height:120px;margin-bottom:12px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
 #viewPlex .media-logo.small{max-width:420px;max-height:90px;margin-bottom:10px}
 /* Rows above the focused one fade out: their names and lines peeked over the next row. */
 #viewPlex .media-shelf,#mediaMovie .media-shelf{transition:opacity .2s ease}
@@ -1509,14 +1509,9 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .set-body .opt.jump .ov::after{content:'  ›'}
 .set-body .opt.attn .ov{color:var(--ink);background:var(--ok);font-weight:800;font-size:20px;letter-spacing:2px;padding:4px 14px;border-radius:999px}
 .set-body .opt.attn.focus .ov{background:var(--ink);color:var(--ok)}
-/* My media: a show's own page (media-showpage.js), on the provider Shows page's look (shp-*). */
-#viewMedia.mshp-on #mediaShow{display:block;z-index:28}
-.mshp-row{position:absolute;left:152px;top:440px;font-size:26px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.mshp-seasons{position:absolute;left:152px;top:494px;display:flex;gap:30px}
-.mshp-season{flex:none;width:210px;opacity:.82}
-.mshp-season.sel{opacity:1}
-.mshp-poster{position:relative;width:210px;height:315px;border-radius:14px;overflow:hidden;background:var(--raised);border:4px solid transparent;display:flex;align-items:center;justify-content:center}
-.mshp-season.sel .mshp-poster{border-color:var(--text);transform:scale(1.04)}
+/* My media: a show's own page (media-showpage.js), in the Plex page's layout like the movie page: hidden until a show opens. */
+.plex-page.mshp{display:none}
+#viewMedia.mshp-on .plex-page.mshp{display:block;z-index:28}
 .shp-logo{display:block;max-width:620px;max-height:150px;object-fit:contain;object-position:left bottom;margin:6px 0 16px}
 .shp-logo.small{max-width:360px;max-height:72px;margin:0 0 10px}
 .mshp-noart{font-size:28px;font-weight:700;color:var(--muted);text-align:center;padding:12px}

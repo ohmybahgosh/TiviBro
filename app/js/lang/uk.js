@@ -3028,5 +3028,14 @@ I18n.add('uk', {
   "{x} watches Plex as {y}": "{x} дивиться Plex як {y}",
   "◀ ▶  choose     OK  watch": "◀ ▶  вибрати     OK  дивитися",
   "Is {x} a child?": "{x} це дитина?",
-  "In use": "Використовується"
+  "In use": "Використовується",
+  "Back  buttons": "Назад  кнопки",
+  "Back  the show": "Назад  до серіалу",
+  "Loading episodes…": "Завантаження серій…",
+  "Loading seasons…": "Завантаження сезонів…",
+  "Play {x}": "Дивитися {x}",
+  "▼  episodes": "▼  серії",
+  "▼  seasons": "▼  сезони",
+  "◀ ▶  move": "◀ ▶  перейти",
+  "{n} seasons": ["{n} сезон", "{n} сезони", "{n} сезонів"]
 });

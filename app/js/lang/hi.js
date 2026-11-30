@@ -3028,5 +3028,14 @@ I18n.add('hi', {
   "{x} in the menu": "मेनू में {x}",
   "{x} watches Plex as {y}": "{x} Plex को {y} के रूप में देखता है",
   "◀ ▶  choose     OK  watch": "◀ ▶  चुनें     OK  देखें",
-  "In use": "इस्तेमाल में"
+  "In use": "इस्तेमाल में",
+  "Back  buttons": "वापस  बटन",
+  "Back  the show": "वापस  शो पर",
+  "Loading episodes…": "एपिसोड लोड हो रहे हैं…",
+  "Loading seasons…": "सीज़न लोड हो रहे हैं…",
+  "Play {x}": "{x} चलाएँ",
+  "▼  episodes": "▼  एपिसोड",
+  "▼  seasons": "▼  सीज़न",
+  "◀ ▶  move": "◀ ▶  हिलाएँ",
+  "{n} seasons": ["{n} सीज़न", "{n} सीज़न"]
 });
