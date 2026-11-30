@@ -1360,6 +1360,8 @@ Actions you can give a button in the player: nothing, quick menu, channel guide 
 
 The Movies and Shows screens, and the details (TMDB or TheTVDB) for them and the guide.
 
+Movies and shows, My media and Plex lay out their settings the same way, under the same headings in the same order: **Browsing**, **Home shelves**, **Movie and show pages**, **Playing** and **Details**.  **Hide spoilers**, **Play the next one automatically**, **Up next countdown**, **Still watching?** and **Count as watched at** are one setting each, shown on all three pages: change it on one and the others follow.
+
 <p align="center"><a href="https://tivibro.app/view/#tv-set-vod"><img src="screenshots/tv-set-vod.png" width="60%" alt="Movies and shows"></a></p>
 
 | Setting | Choices | What it does |
@@ -1373,7 +1375,7 @@ The Movies and Shows screens, and the details (TMDB or TheTVDB) for them and the
 | **Movie categories**, **Show categories** | | A switch for each category: switch off the ones you never watch (other languages, kids, sport) and they and their titles leave the list, All and Search.  **Show all** and **Hide all** too.  Easiest on the phone or in the web editor, where the same page has them all.  **Hold OK** on a category in the list hides it too. |
 | **Categories by language** | On · **Off** | A folder for each language when your provider's category names say the language ("HINDI MOVIES", "\|EN\| Action"): open one to see its categories, Back to leave it.  Nothing more is loaded, so it suits TVs with little memory too.  Not with categories ordered by name. |
 | **Open a category as** | **List** · Posters, full screen | A list beside the categories, or the category's titles as a full-screen wall of posters, with the title you're on (its year, length, genre, rating and summary) at the top.  Back goes to the categories. |
-| **Arrange the Movies home**, **Arrange the Shows home** | | Move the home's shelves up or down, switch them off, and pin categories.  **Red** on the Movies or Shows home too. |
+| **Arrange Movies shelves**, **Arrange Shows shelves** | | Move the home's shelves up or down, switch them off, and pin categories.  **Red** on the Movies or Shows home too. |
 | **Reload movies and shows now** | | Both lists again from your provider, for titles added since they last loaded, without reloading the channels.  Also **Red** on the Movies or Shows home. |
 | **Play the next one automatically** | **On** · Off | When an episode ends, Up next shows the next one and starts it when its countdown ends; the same for the next movie of a collection you play.  Off: Up next waits for OK.  Also in My media. |
 | **Up next countdown** *(Play the next one automatically on)* | 5 · **10** · 15 · 20 seconds | How long Up next counts down before the next one starts.  Also in My media. |
@@ -1397,7 +1399,7 @@ Your libraries, like Plex's: each one is a folder of movies or TV shows on a med
 | **Scan all libraries** | | Same as Green on My media: scan every library for movies and episodes. |
 | **Fetch details for all** | | Same as Red > Fetch missing details on My media: look up details for movies, shows and the episodes you have, and refresh outdated language details. |
 | **Edit on a computer** *(on the TV)* | | Shows a code for a computer or phone browser: the web editor's My media page, for typing server logins, fixing many matches at once and TV show episodes. |
-| **Display and shelves ›** | | Sorting (**Sort movies by**, **Sort TV shows by**, **Reverse the movie order**, **Reverse the TV show order**, **Favorites also in lists**, **Metadata language**), **A Top 10 row for each service**, **Trailer on a movie's page** (Off, Without sound, With sound), **Arrange Home shelves**, **Arrange Movies shelves** and **Arrange TV shows shelves** (Red on My media too), **Library poster size**, **Watched marks on posters**, **Mark what's new**, **Open where you left off** and **Play the next one automatically**. |
+| **Browsing, Home shelves, Movie and show pages, Playing, Details** | | The same headings as Movies and shows and Plex.  **Order movies by**, **Order TV shows by**, **Reverse the movie order**, **Reverse the TV show order**, **Favorites also in lists**, **Metadata language**), **A Top 10 row for each service**, **Trailer on a movie's page** (Off, Without sound, With sound), **Arrange Home shelves**, **Arrange Movies shelves** and **Arrange TV shows shelves** (Red on My media too), **Library poster size**, **Watched marks on posters**, **Mark what's new**, **Open where you left off**, and the shared **Hide spoilers**, **Play the next one automatically**, **Up next countdown**, **Still watching?** and **Count as watched at**. |
 | **Trakt ›** | | [Settings: Trakt](#settings-trakt). |
 | **TMDB API token ›** | | Opens [API keys](#settings-api-keys), the one place the token lives: add, test or remove it there. |
 
@@ -1448,7 +1450,7 @@ Sign in to Plex, pick servers and libraries, and how Plex titles play.  See [Ple
 | **Who's watching** | | On a Plex Home: switch to another person, with their PIN. |
 | **Servers** | Your own | Yours and the ones shared with you; pick the ones to show. |
 | **Libraries on** *(each server)* | | Which movie and TV libraries show.  Plex joins the menu once one is picked. |
-| **Edit home rows** | As in Plex | Turn any of your Plex home's rows off; Plex's order stays.  Red on the Plex tab's Home too. |
+| **Arrange home shelves** | As in Plex | Turn any of your Plex home's rows off; Plex's order stays.  Red on the Plex tab's Home too. |
 | **Watchlist row** | On | Your Plex Watchlist on Home, with the titles your servers have. |
 | **Streaming Top 10s you have** | On | One row for all the services together: yesterday's streaming Top 10s in your country (FlixPatrol), only the titles your Plex has, best place first, "#3 on Netflix" under each. |
 | **A Top 10 row for each service** | None | Pick services (Netflix, Max, Prime Video and more): each gets a row of its own, "Top 10 on Netflix", in that service's order, on Home and in each library's Recommended.  Apart from the mixed row above. |
@@ -1456,10 +1458,10 @@ Sign in to Plex, pick servers and libraries, and how Plex titles play.  See [Ple
 | **Quality away from home** | Original | The same, for a server somewhere else.  Lower plays smoother on slow internet. |
 | **Play files as they are** | On | The TV plays the file itself when it can.  Off: the server always converts (for a file that stutters). |
 | **Play the next one automatically**, **Up next countdown** | On, 10 seconds | Up next for Plex episodes, shared with My media. |
-| **Still watching?** | 3 episodes | After this many episodes in a row, Up next waits for OK. |
+| **Still watching?** | 3 episodes | After this many episodes in a row with no button pressed, Up next waits for OK.  One setting for Plex, My media and Movies and shows. |
 | **Theme music** | On | A show's theme plays quietly on its page, and its seasons' and episodes'. |
 | **Trailer on a movie's page** | Off | Without sound or With sound: a movie's trailer from your server plays behind its page two seconds after it opens; **▲** watches it full screen.  Not on TVs with 1 GB of memory. |
-| **Hide spoilers** | Off | Episodes you haven't watched show the show's picture instead of their own, and no story, on the TV and the phone. |
+| **Hide spoilers** | Off | Episodes you haven't watched show the show's picture instead of their own, and no story, on the TV and the phone.  One setting for Plex, My media, Movies and shows and the guide. |
 | **Skip intro**, **Skip credits**, **Seek previews** | | The same rows as in Settings > Playback. |
 | **Sign out of Plex** | | Plex leaves the menu, the phone app and the web editor until you sign in again. |
 

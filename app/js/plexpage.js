@@ -12,7 +12,6 @@ var PlexPage = (function () {
   var RAW = function (s) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(s) : s; };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  var chain = 0;   // episodes started one after another by Up next, for Still watching?
   var item = null, pageArt = null, back = null, btns = [], btnAt = 0, playing = null, timer = 0, session = '', versionOf = {};
   var DIRECT_VIDEO = /^(h264|hevc|h265|vp9|av1|mpeg4)$/i, DIRECT_BOX = /^(mkv|mp4|mov|m4v|mpegts|ts|webm|avi)$/i;
 
@@ -450,7 +449,7 @@ var PlexPage = (function () {
      chapters and a subtitle file kept beside the video go to the player too (a file played as it is). */
   function play(ms, fromUpNext) {
     stopTheme(); stopTrailer(); watchStalls();
-    if (!fromUpNext) { chain = 0; forceCap = null; queue = null; }
+    if (!fromUpNext) { forceCap = null; queue = null; }
     var m = item, v = version(), part = v.Part && v.Part[0];
     if (!part) return U.toast(T('Plex has no file for this one.'), 6000);
     Plex.door(m.server).then(function (key) {
@@ -727,10 +726,10 @@ var PlexPage = (function () {
      then it plays; [onGo] runs first (a queue moves on).  [from] is where to start: -1 where you stopped, else 0. */
   function offerNext(m, nx, force, onGo, from) {
     nx.server = nx.server || m.server;
-    var after = +Plex.prefs().stillAfter || 0, ask = !!after && chain >= after, kept = queue;
+    var kept = queue;   // Still watching? is Up next's own (upnext.js), the same for everything
     var go = function () {
       if (onGo) onGo();
-      chain = ask ? 0 : chain + 1; item = nx;
+      item = nx;
       Plex.call(nx.server, '/library/metadata/' + nx.ratingKey + '?includeMarkers=1').then(function (k) {
         item = (mc(k).Metadata || [])[0] || nx; item.server = nx.server;
         play(from < 0 && item.viewOffset > 60000 ? item.viewOffset : 0, true); queue = kept;
@@ -741,7 +740,7 @@ var PlexPage = (function () {
     Views.stopAll();
     var ep = nx.type === 'episode';
     PlexView.picture(nx.server, ep ? Plex.epPic(nx) || nx.thumb : nx.art || nx.thumb, 1280, 720).then(function (img) {
-      UpNext.show({ auto: !ask, kicker: ask ? T('Still watching?') : undefined, playLabel: ask ? T('Keep watching') : undefined, image: img,
+      UpNext.show({ image: img,
         show: ep ? nx.grandparentTitle : nx.title, season: ep ? nx.parentIndex : null, episode: ep ? nx.index : null,
         line: ep ? T('Season {x}, episode {y}', { x: nx.parentIndex, y: nx.index }) : String(nx.year || ''), title: ep ? nx.title : '',
         runtime: mins(nx.duration) ? T('{n} min', { n: mins(nx.duration) }) : '', desc: Plex.spoiler(nx) ? '' : String(nx.summary || '').slice(0, 400), play: go,

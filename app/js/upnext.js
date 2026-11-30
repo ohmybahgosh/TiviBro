@@ -143,14 +143,31 @@ var UpNext = (function () {
     if (curtain) curtain.classList.add('hidden');
   }
 
+  /* Still watching? (Settings, in Movies and shows, My media and Plex; one setting for all three): after this many
+     episodes started by Up next in a row with no button pressed while they played, Up next waits for OK instead of
+     counting down, so a show doesn't play on all night.  0: never.  Before it was shared it was Plex's own setting. */
+  var chain = 0, chainAt = 0;
+  function stillAfter() {
+    var v = S().stillAfter;
+    if (v == null && typeof Plex !== 'undefined' && Plex.prefs) { try { v = Plex.prefs().stillAfter; } catch (e) { v = 0; } }
+    return +v || 0;
+  }
   /* Shows the screen for o and starts the countdown; at 0 the next one plays.  A screen closed any other way stops
      it, so nothing starts by itself later.  Play keeps the curtain up until the player takes over; going back
      takes it away. */
   function show(o) {
     stop();
+    // A button pressed since the last one started (the remote was used, someone's there): the count starts again.
+    if (typeof UI !== 'undefined' && UI.lastKeyTime && UI.lastKeyTime > chainAt) chain = 0;
+    var after = o.auto === false ? 0 : stillAfter(), ask = !!after && chain >= after;
+    if (ask) { o.auto = false; o.kicker = T('Still watching?'); o.playLabel = T('Keep watching'); }
     var secs = o.auto === false ? 0 : seconds(), mine = run, done = false;
     var body = screen(o);
-    function finish(fn) { if (done) return; done = true; stop(); if (fn === o.play) hold(); else release(); if (fn) fn(); }
+    function finish(fn) {
+      if (done) return; done = true; stop();
+      if (fn === o.play) { chain = ask ? 0 : chain + 1; chainAt = Date.now() + 1000; hold(); } else { chain = 0; release(); }
+      if (fn) fn();
+    }
     var buttons = [{ label: o.playLabel || 'Play now', action: function () { finish(o.play); } }, { label: o.cancelLabel || 'Back to episodes', action: function () { finish(o.cancel); } }];
     UI.panel(o.kicker || 'Up next', body, buttons, function () { finish(o.cancel); }, { look: 'upnext' });
     /* Up next covers the screen once it has faded in (unIn, 0.25 s): the curtain stays until then, or the page showed
@@ -168,5 +185,5 @@ var UpNext = (function () {
     }, 1000);
   }
 
-  return { show: show, stop: stop, seconds: seconds, hold: hold, release: release, _sharp: sharp, _ownTitle: ownTitle, _minutes: minutes };
+  return { show: show, stop: stop, stillAfter: stillAfter, seconds: seconds, hold: hold, release: release, _sharp: sharp, _ownTitle: ownTitle, _minutes: minutes };
 })();

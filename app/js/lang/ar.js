@@ -3037,5 +3037,15 @@ I18n.add('ar', {
   "▼  episodes": "▼  الحلقات",
   "▼  seasons": "▼  المواسم",
   "◀ ▶  move": "◀ ▶  تنقّل",
-  "{n} seasons": ["{n} موسم", "{n} موسم", "{n} موسمان", "{n} مواسم", "{n} موسمًا", "{n} موسم"]
+  "{n} seasons": ["{n} موسم", "{n} موسم", "{n} موسمان", "{n} مواسم", "{n} موسمًا", "{n} موسم"],
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "الفيلم أو الحلقة أو التسجيل الذي يتوقف بعد هذه النقطة (أو في دقيقته الأخيرة) يُعلَّم كمُشاهَد ويخرج من متابعة المشاهدة.  خادم Plex يحتسب ما لديه بنفسه عند 90%.",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "بعد هذا العدد من الحلقات المتتالية دون ضغط أي زر، ينتظر التالي الضغط على OK بدل العدّ التنازلي، حتى لا يستمر المسلسل طوال الليل.  الأمر نفسه في الأفلام والمسلسلات ووسائطي وPlex.",
+  "Arrange Shows shelves": "ترتيب رفوف المسلسلات",
+  "Arrange home shelves": "ترتيب رفوف الصفحة الرئيسية",
+  "Browsing": "التصفح",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "الحلقات التي لم تشاهدها، والحلقات والأفلام الجديدة في الدليل التي لم تُعرض بعد (عدا الأخبار والرياضة)، تعرض العنوان والموسم والحلقة فقط: بلا ملخص ولا عنوان حلقة ولا صورة خاصة.  الأمر نفسه في الأفلام والمسلسلات ووسائطي وPlex والهاتف.",
+  "Home shelves": "رفوف الصفحة الرئيسية",
+  "Movie and show pages": "صفحات الأفلام والمسلسلات",
+  "Order TV shows by": "ترتيب المسلسلات حسب",
+  "Order movies by": "ترتيب الأفلام حسب"
 });

@@ -1,4 +1,4 @@
-/* Settings > My media > Sort TV shows by: the helper's show list by name, first aired or date added.
+/* Settings > My media > Order TV shows by: the helper's show list by name, first aired or date added.
      node tests/unit/media-show-sort.test.js */
 'use strict';
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');

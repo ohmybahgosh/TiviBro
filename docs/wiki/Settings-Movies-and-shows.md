@@ -4,6 +4,8 @@
 
 The Movies and Shows screens, and the details (TMDB or TheTVDB) for them and the guide.
 
+Movies and shows, My media and Plex lay out their settings the same way, under the same headings in the same order: **Browsing**, **Home shelves**, **Movie and show pages**, **Playing** and **Details**.  **Hide spoilers**, **Play the next one automatically**, **Up next countdown**, **Still watching?** and **Count as watched at** are one setting each, shown on all three pages: change it on one and the others follow.
+
 <p align="center"><a href="https://tivibro.app/view/#tv-set-vod"><img src="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/screenshots/tv-set-vod.png" width="60%" alt="Movies and shows"></a></p>
 
 | Setting | Choices | What it does |
@@ -17,7 +19,7 @@ The Movies and Shows screens, and the details (TMDB or TheTVDB) for them and the
 | **Movie categories**, **Show categories** | | A switch for each category: switch off the ones you never watch (other languages, kids, sport) and they and their titles leave the list, All and Search.  **Show all** and **Hide all** too.  Easiest on the phone or in the web editor, where the same page has them all.  **Hold OK** on a category in the list hides it too. |
 | **Categories by language** | On · **Off** | A folder for each language when your provider's category names say the language ("HINDI MOVIES", "\|EN\| Action"): open one to see its categories, Back to leave it.  Nothing more is loaded, so it suits TVs with little memory too.  Not with categories ordered by name. |
 | **Open a category as** | **List** · Posters, full screen | A list beside the categories, or the category's titles as a full-screen wall of posters, with the title you're on (its year, length, genre, rating and summary) at the top.  Back goes to the categories. |
-| **Arrange the Movies home**, **Arrange the Shows home** | | Move the home's shelves up or down, switch them off, and pin categories.  **Red** on the Movies or Shows home too. |
+| **Arrange Movies shelves**, **Arrange Shows shelves** | | Move the home's shelves up or down, switch them off, and pin categories.  **Red** on the Movies or Shows home too. |
 | **Reload movies and shows now** | | Both lists again from your provider, for titles added since they last loaded, without reloading the channels.  Also **Red** on the Movies or Shows home. |
 | **Play the next one automatically** | **On** · Off | When an episode ends, Up next shows the next one and starts it when its countdown ends; the same for the next movie of a collection you play.  Off: Up next waits for OK.  Also in My media. |
 | **Up next countdown** *(Play the next one automatically on)* | 5 · **10** · 15 · 20 seconds | How long Up next counts down before the next one starts.  Also in My media. |

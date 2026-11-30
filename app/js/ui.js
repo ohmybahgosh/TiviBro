@@ -74,11 +74,12 @@ var UI = (function () {
     var go = function () { setTimeout(function () { fn(pnow()); }, 0); };
     if (window.requestAnimationFrame) requestAnimationFrame(go); else setTimeout(go, 16);
   }
+  var lastKeyTime = 0;
   function dispatch(a, e) {
     var h = modalH || handler;
     if (!modalH) nestBack = null;   // a key outside any menu: whatever comes next isn't a nested menu
     if (!h || typeof a !== 'string' || !a) return;
-    keyAt = pressedAt(e); inKey = true;
+    keyAt = pressedAt(e); inKey = true; lastKeyTime = Date.now();
     var late = Math.round(pnow() - keyAt);
     if (late > 400) {
       lateN++; lateMax = Math.max(lateMax, late);
@@ -595,6 +596,7 @@ var UI = (function () {
     get menuLabels() { return modalH ? mItems.map(function (x) { return x.label == null ? x.label : String(x.label); }) : []; },   // every row of the open menu, also those scrolled out of view (tests)
     get pointer() { return pointer; },
     get lastInput() { return lastInput; },
+    get lastKeyTime() { return lastKeyTime; },     // when a button was last handled (Date.now()), for Up next's Still watching?
     get repeating() { return repeating; },     // true while a held arrow is auto-repeating
     get playKey() { return playKey; },
     press: function (a) { dispatch(a, null); },

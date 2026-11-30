@@ -3050,5 +3050,15 @@ I18n.add('pl', {
   "Play {x}": "Odtwórz {x}",
   "▼  episodes": "▼  odcinki",
   "▼  seasons": "▼  sezony",
-  "◀ ▶  move": "◀ ▶  przesuń"
+  "◀ ▶  move": "◀ ▶  przesuń",
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "Film, odcinek lub nagranie zatrzymane od tego miejsca (albo w ostatniej minucie) jest oznaczane jako obejrzane i znika z Oglądaj dalej.  Serwer Plex liczy swoje sam, przy 90%.",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "Po tylu odcinkach z rzędu bez naciśnięcia przycisku Następny czeka na OK zamiast odliczać, żeby serial nie leciał całą noc.  Tak samo w Filmach i serialach, Moich mediach i Plex.",
+  "Arrange Shows shelves": "Ułóż półki Seriali",
+  "Arrange home shelves": "Ułóż półki strony głównej",
+  "Browsing": "Przeglądanie",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "Nieobejrzane odcinki oraz nowe odcinki i filmy w przewodniku, których jeszcze nie wyemitowano (poza wiadomościami i sportem), pokazują tylko tytuł, sezon i odcinek: bez opisu, tytułu odcinka i własnego obrazu.  Tak samo w Filmach i serialach, Moich mediach, Plex i na telefonie.",
+  "Home shelves": "Półki strony głównej",
+  "Movie and show pages": "Strony filmów i seriali",
+  "Order TV shows by": "Sortuj seriale według",
+  "Order movies by": "Sortuj filmy według"
 });

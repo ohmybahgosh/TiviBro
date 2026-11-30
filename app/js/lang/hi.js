@@ -3037,5 +3037,15 @@ I18n.add('hi', {
   "▼  episodes": "▼  एपिसोड",
   "▼  seasons": "▼  सीज़न",
   "◀ ▶  move": "◀ ▶  हिलाएँ",
-  "{n} seasons": ["{n} सीज़न", "{n} सीज़न"]
+  "{n} seasons": ["{n} सीज़न", "{n} सीज़न"],
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "इसके बाद (या आखिरी मिनट में) रोकी गई फ़िल्म, एपिसोड या रिकॉर्डिंग देखी हुई मानी जाती है और देखना जारी रखें से हट जाती है।  Plex सर्वर अपने 90% पर गिनता है।",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "बिना कोई बटन दबाए लगातार इतने एपिसोड के बाद, अगला उलटी गिनती की जगह OK का इंतज़ार करता है, ताकि शो पूरी रात न चले।  फ़िल्में और शो, मेरा मीडिया और Plex में एक जैसा।",
+  "Arrange Shows shelves": "शो की शेल्फ़ सजाएँ",
+  "Arrange home shelves": "होम की शेल्फ़ सजाएँ",
+  "Browsing": "ब्राउज़ करें",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "जो एपिसोड आपने नहीं देखे, और गाइड के नए एपिसोड और फ़िल्में जो अभी प्रसारित नहीं हुए (समाचार या खेल नहीं), सिर्फ़ शीर्षक, सीज़न और एपिसोड दिखाते हैं: कोई सारांश, एपिसोड का नाम या अपनी तस्वीर नहीं।  फ़िल्में और शो, मेरा मीडिया, Plex और फ़ोन में एक जैसा।",
+  "Home shelves": "होम की शेल्फ़",
+  "Movie and show pages": "फ़िल्म और शो के पेज",
+  "Order TV shows by": "शो इस क्रम में",
+  "Order movies by": "फ़िल्में इस क्रम में"
 });

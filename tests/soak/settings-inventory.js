@@ -16,11 +16,13 @@ const APP = process.env.APP || 'http://127.0.0.1:8078/index.html';
 const RELAY = 'http://127.0.0.1:47811';
 const FILE = path.join(__dirname, '../settings-inventory.json');
 // old label -> new label, for settings renamed in plain words.
-const RENAMED = { 'Play next episode automatically': 'Play the next one automatically' };
+const RENAMED = { 'Play next episode automatically': 'Play the next one automatically',
+  // The same names in Movies and shows, My media and Plex.
+  'Sort movies by': 'Order movies by', 'Sort TV shows by': 'Order TV shows by', 'Edit home rows': 'Arrange home shelves', 'Arrange the Movies home': 'Arrange Movies shelves', 'Arrange the Shows home': 'Arrange Shows shelves' };
 // old label -> why it is no longer a row (it must still be reachable another way).
 const GONE = {
   // The second Settings overhaul: pages that are headings on their section now, their rows in place.
-  'Display and shelves': 'a heading on My media', 'Trakt': 'a heading on My media', 'In the player': 'a heading on Remote and buttons',
+  'Display and shelves': 'My media\'s rows are under the same headings as Movies and shows and Plex now (Browsing, Home shelves, Movie and show pages, Playing, Details)', 'Home rows': 'Plex\'s heading is Home shelves now, as in Movies and shows and My media', 'Trakt': 'a heading on My media', 'In the player': 'a heading on Remote and buttons',
   'In the guide': 'a heading on Remote and buttons', 'On the Channels screen': 'a heading on Remote and buttons', 'Quick menu buttons': 'a heading on Remote and buttons',
   // Advanced settings are always in place now, under an Advanced heading, so the switch for them went.
   'Settings shown': 'advanced settings are always shown, under an Advanced heading'

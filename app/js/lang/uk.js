@@ -3037,5 +3037,15 @@ I18n.add('uk', {
   "▼  episodes": "▼  серії",
   "▼  seasons": "▼  сезони",
   "◀ ▶  move": "◀ ▶  перейти",
-  "{n} seasons": ["{n} сезон", "{n} сезони", "{n} сезонів"]
+  "{n} seasons": ["{n} сезон", "{n} сезони", "{n} сезонів"],
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "Фільм, серія чи запис, зупинені далі цього місця (або в останню хвилину), вважаються переглянутими й зникають із «Продовжити перегляд».  Сервер Plex рахує свої сам, на 90 %.",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "Після стількох серій поспіль без натискання кнопок «Далі» чекає OK замість зворотного відліку, щоб серіал не йшов усю ніч.  Однаково у «Фільмах і серіалах», «Моїх медіа» та Plex.",
+  "Arrange Shows shelves": "Розставити полиці серіалів",
+  "Arrange home shelves": "Розставити полиці головної",
+  "Browsing": "Огляд",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "Непереглянуті серії, а також нові серії й фільми в телегіді, що ще не вийшли (крім новин і спорту), показують лише назву, сезон і серію: без опису, назви серії та власного зображення.  Однаково у «Фільмах і серіалах», «Моїх медіа», Plex і на телефоні.",
+  "Home shelves": "Полиці головної",
+  "Movie and show pages": "Сторінки фільмів і серіалів",
+  "Order TV shows by": "Сортувати серіали за",
+  "Order movies by": "Сортувати фільми за"
 });

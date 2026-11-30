@@ -3050,5 +3050,15 @@ I18n.add('tr', {
   "Play {x}": "{x} oynat",
   "▼  episodes": "▼  bölümler",
   "▼  seasons": "▼  sezonlar",
-  "◀ ▶  move": "◀ ▶  gezin"
+  "◀ ▶  move": "◀ ▶  gezin",
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "Buradan sonra (ya da son dakikasında) durdurulan film, bölüm veya kayıt izlendi sayılır ve İzlemeye devam et'ten çıkar.  Plex sunucusu kendininkileri %90'da sayar.",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "Hiç tuşa basılmadan art arda bu kadar bölümden sonra Sıradaki, geri saymak yerine OK bekler; böylece dizi bütün gece oynamaz.  Filmler ve diziler, Medyam ve Plex'te aynı.",
+  "Arrange Shows shelves": "Dizi raflarını düzenle",
+  "Arrange home shelves": "Ana sayfa raflarını düzenle",
+  "Browsing": "Göz at",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "İzlemediğiniz bölümler ile rehberde henüz yayınlanmamış yeni bölüm ve filmler (haber ve spor hariç) yalnızca başlık, sezon ve bölümünü gösterir: özet, bölüm adı veya kendi resmi yok.  Filmler ve diziler, Medyam, Plex ve telefonda aynı.",
+  "Home shelves": "Ana sayfa rafları",
+  "Movie and show pages": "Film ve dizi sayfaları",
+  "Order TV shows by": "Dizileri sırala",
+  "Order movies by": "Filmleri sırala"
 });

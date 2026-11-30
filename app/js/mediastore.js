@@ -210,7 +210,7 @@ var MediaStore = (function () {
   // A movie's picture read from its file (media-vformat.js): { h: height, r: 'DV'|'HDR10'|'HLG'|'SDR'|'' }, or { e: when it failed }.
   function setFormat(id, vf) { var m = lib.filter(function (m) { return m.id === id; })[0]; if (m) { m.vf = vf; return saveSoon(); } return Promise.resolve(); }
   function setMetadata(id, metadata, batch) { var m = lib.filter(function (m) { return m.id === id; })[0]; if (m) { if (metadata) m.metadata = metadata; else delete m.metadata; return batch ? saveSoon() : saveLib(); } return Promise.resolve(); }
-  /* Sort movies by (Settings > My media, and Red on My media): name (A to Z), release, added, rating or
+  /* Order movies by (Settings > My media, and Red on My media): name (A to Z), release, added, rating or
      runtime (newest, highest, longest first), and Reverse turns any of them round. */
   function rating(m) { return +(m.metadata && m.metadata.rating) || 0; }
   // When a movie was added: when TiviBro first saw it, or for the library's first scan the file's own date.

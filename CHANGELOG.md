@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Movies and shows, My media and Plex settings read alike.**  The same headings in the same order (Browsing, Home shelves, Movie and show pages, Playing, Details) and the same names (Order movies by, Arrange home shelves).  Hide spoilers, Still watching? and Count as watched at are one setting each, on all three pages, and Still watching? now works for your provider's shows and My media too.
+
 - **My media's show page looks like Plex's.**  The show's backdrop and logo, its facts and summary, buttons to play the next episode, watch the trailer and mark it watched, then its seasons as posters.  A season opens the same way, with its episodes as wide cards and the focus on the next one to watch.
 
 - **Profiles, and Kids profiles** (discussion #184).  Settings > Profiles > Add a profile gives each person their own Favorites, recent channels, progress in movies and shows, colours and Plex user, with Who's watching at start and the profile in use at the top of the menu.  A Kids profile sees only the channel groups, categories and screens you tick, has no Settings, can't change the lists, and needs the parental PIN to leave.  Nothing changes until you add a profile.

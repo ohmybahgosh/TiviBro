@@ -92,7 +92,7 @@ const dav = http.createServer((req, res) => { res.writeHead(req.headers.authoriz
   ok('and leaves the menu when the last source goes', await ev(() => !document.querySelector('.tab[data-tab="media"]')));
   await ev(() => { Store.settings.advView = true; Views.switchTab('settings'); }); await ev(() => Settings.section('media')); await page.waitForTimeout(300);
   const mst = await R.settingsText(page, 'media');   // every row (the TV shows one part of a page at a time)
-  ok('My media is a settings section', /Add a library/.test(mst) && /Display and shelves/.test(mst), mst.slice(0, 300));
+  ok('My media is a settings section', /Add a library/.test(mst) && /Browsing/.test(mst) && /Home shelves/.test(mst) && /Still watching\?/.test(mst), mst.slice(0, 300));
   await key('ArrowRight'); await key('Enter');     // into the page's rows, OK on the first: Add a library
   ok('Add media in Settings offers generic protocols', /DLNA \/ UPnP/.test(await text('#modal')) && /WebDAV/.test(await text('#modal')));
   await key('Escape');

@@ -2317,5 +2317,14 @@ I18n.add('fr', {
   "Play {x}": "Lire {x}",
   "▼  episodes": "▼  épisodes",
   "▼  seasons": "▼  saisons",
-  "◀ ▶  move": "◀ ▶  déplacer"
+  "◀ ▶  move": "◀ ▶  déplacer",
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "Un film, un épisode ou un enregistrement arrêté à partir d'ici (ou dans sa dernière minute) est marqué comme vu et quitte Reprendre.  Le serveur Plex compte les siens, à 90 %.",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "Après ce nombre d'épisodes d'affilée sans appui sur une touche, À suivre attend OK au lieu du compte à rebours, pour qu'une série ne tourne pas toute la nuit.  Pareil dans Films et séries, Mes médias et Plex.",
+  "Arrange Shows shelves": "Organiser les rayons Séries",
+  "Arrange home shelves": "Organiser les rayons de l'accueil",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "Les épisodes non vus, et les nouveaux épisodes et films du guide pas encore diffusés (hors info et sport), ne gardent que leur titre, saison et épisode : pas de résumé, de titre d'épisode ni d'image propre.  Pareil dans Films et séries, Mes médias, Plex et sur le téléphone.",
+  "Home shelves": "Rayons de l'accueil",
+  "Movie and show pages": "Pages des films et séries",
+  "Order TV shows by": "Trier les séries par",
+  "Order movies by": "Trier les films par"
 });

@@ -95,10 +95,10 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     ok('a Top 10 on Netflix row when picked', (await ev(() => PlexView._test.rows().map((r) => r.title))).indexOf('Top 10 on Netflix') >= 0);
     await shot('5b-top10');
     ok('the Watchlist row: the titles on your Plex Watchlist that your servers have', JSON.stringify(await ev(() => (PlexView._test.rows().filter((r) => r.title === 'Watchlist')[0] || { items: [] }).items.map((x) => x.title))) === '["Northbound"]');
-    // Edit home rows: one turned off, then all back.
+    // Arrange home shelves: one turned off, then all back.
     const homeT = await ev(() => PlexView.homeTitles());
     await ev((t) => { Plex.setPref('hiddenRows', { [t]: 1 }); PlexView.resume(); }, homeT[homeT.length - 1]); await page.waitForTimeout(1500);
-    ok('Edit home rows: a row turned off is gone', (await ev(() => PlexView._test.rows().map((r) => r.title))).indexOf(homeT[homeT.length - 1]) < 0);
+    ok('Arrange home shelves: a row turned off is gone', (await ev(() => PlexView._test.rows().map((r) => r.title))).indexOf(homeT[homeT.length - 1]) < 0);
     await ev(() => { Plex.setPref('hiddenRows', {}); Plex.setPref('topServices', []); PlexView.resume(); }); await page.waitForTimeout(1500);
     // Moving along a row keeps the row's posters as they are (no rebuild), and the hero shows the title's logo.
     const keep = await ev(() => { window.__tile = document.querySelector('#plexStage .media-tile'); PlexView._test.keys('right'); return document.querySelector('#plexStage .media-tile') === window.__tile; });
@@ -291,7 +291,7 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     ok('live updates: the server\'s stamp changes when something is watched elsewhere', /10@100/.test(st1) && /10@200/.test(st2) && st1 !== st2, st1 + ' / ' + st2);
     const th = await ev(() => PlexPage._test.theme());
     ok('a show\'s page plays its theme through the helper', /\/plex\/[0-9a-f]{48}\/library\/metadata\/40\/theme\/1$/.test(th), th);
-    const off = await ev(() => { Plex.setPref('spoilers', true); const r = [Plex.spoiler({ type: 'episode' }), Plex.spoiler({ type: 'episode', viewCount: 1 }), Plex.epPic({ type: 'episode', thumb: '/t', grandparentArt: '/a' })]; Plex.setPref('spoilers', false); return r; });
+    const off = await ev(() => { Store.settings.noSpoilers = true; const r = [Plex.spoiler({ type: 'episode' }), Plex.spoiler({ type: 'episode', viewCount: 1 }), Plex.epPic({ type: 'episode', thumb: '/t', grandparentArt: '/a' })]; Store.settings.noSpoilers = false; return r; });
     ok('Hide spoilers: an unwatched episode hides, a watched one doesn\'t, the show\'s backdrop instead', off[0] === true && off[1] === false && off[2] === '/a', JSON.stringify(off));
     ok('a show\'s page: Resume its next episode, Seasons, Cast and crew', sp.btns[0] === 'Resume S2 · E1' && sp.btns.indexOf('Shuffle') > 0 && sp.rows[0] === 'Seasons' && sp.rows.indexOf('Cast and crew') > 0, sp);
     await shot('6c-show');
@@ -352,7 +352,7 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
       const sv = pg.rows.find((r) => r.label === 'Servers'), svRows = sv ? Settings.phone.page('plex', [sv.i]).rows.map((r) => r.label) : [];
       return { rows, opts: q ? q.options.length : 0, now, svRows };
     });
-    const want = ['Signed in as', 'Servers', 'Edit home rows', 'Watchlist row', 'Streaming Top 10s you have', 'A Top 10 row for each service', 'Quality at home', 'Quality away from home', 'Play files as they are', 'Still watching?', 'Sign out of Plex'];
+    const want = ['Signed in as', 'Servers', 'Arrange home shelves', 'Watchlist row', 'Streaming Top 10s you have', 'A Top 10 row for each service', 'Quality at home', 'Quality away from home', 'Play files as they are', 'Still watching?', 'Sign out of Plex'];
     ok('Settings > Plex on the phone and in the web editor: every row the TV has', want.every((x) => spg.rows.indexOf(x) >= 0), spg.rows);
     ok('...Plex\'s quality list there too', spg.opts >= 9, spg.opts);
     ok('...and changes from the phone reach the TV (quality, playing files as they are, the Watchlist row)', spg.now.q === 20000 && spg.now.d === false && typeof spg.now.w === 'boolean', spg.now);

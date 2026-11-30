@@ -3050,5 +3050,15 @@ I18n.add('nl', {
   "Play {x}": "{x} afspelen",
   "▼  episodes": "▼  afleveringen",
   "▼  seasons": "▼  seizoenen",
-  "◀ ▶  move": "◀ ▶  verplaatsen"
+  "◀ ▶  move": "◀ ▶  verplaatsen",
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "Een film, aflevering of opname die vanaf hier (of in de laatste minuut) stopt, telt als bekeken en verdwijnt uit Verder kijken.  De Plex-server telt die van zichzelf, bij 90%.",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "Na zoveel afleveringen achter elkaar zonder op een knop te drukken wacht Hierna op OK in plaats van af te tellen, zodat een serie niet de hele nacht doorgaat.  Hetzelfde in Films en series, Mijn media en Plex.",
+  "Arrange Shows shelves": "Schappen van Series ordenen",
+  "Arrange home shelves": "Schappen van het beginscherm ordenen",
+  "Browsing": "Bladeren",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "Afleveringen die je niet hebt gezien, en nieuwe afleveringen en films in de gids die nog niet zijn uitgezonden (geen nieuws of sport), tonen alleen titel, seizoen en aflevering: geen samenvatting, afleveringstitel of eigen beeld.  Hetzelfde in Films en series, Mijn media, Plex en op de telefoon.",
+  "Home shelves": "Schappen van het beginscherm",
+  "Movie and show pages": "Film- en seriepagina's",
+  "Order TV shows by": "Series sorteren op",
+  "Order movies by": "Films sorteren op"
 });

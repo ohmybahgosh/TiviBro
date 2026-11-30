@@ -164,13 +164,13 @@ var PlexView = (function () {
     });
   }
   var lastSearch = '', lastHome = [];
-  /* Edit home rows (Red on Home, Settings > Plex): each row of Plex's home on or off; Plex's own order stays. */
+  /* Arrange home shelves (Red on Home, Settings > Plex): each row of Plex's home on or off; Plex's own order stays. */
   function editRows(after) {
     var off = Plex.prefs().hiddenRows || {};
     var list = lastHome.map(function (t) { return { label: I18n.raw(t), sub: off[t] ? T('Off') : T('On'), action: function () { if (off[t]) delete off[t]; else off[t] = 1; Plex.setPref('hiddenRows', off); editRows(after); } }; });
     if (!list.length) return U.toast(T('Open the Plex tab\'s Home first.'), 5000);
     list.push({ label: T('Show every row, as Plex does'), action: function () { Plex.setPref('hiddenRows', {}); editRows(after); } });
-    UI.menu(T('Edit home rows'), list, after || function () { load(); });
+    UI.menu(T('Arrange home shelves'), list, after || function () { load(); });
   }
   function searchRows(text) {
     if (!text) return Promise.resolve([]);
@@ -428,7 +428,7 @@ var PlexView = (function () {
     var t = tabNow(), sub = SUBS[subAt][0], top = stack[stack.length - 1];
     if (top && /^(show|season)$/.test(top.type)) return showOptions(top);
     var top = stack[stack.length - 1];
-    if (t.id !== 'lib' || sub !== 'library' || stack.length) return UI.menu(T('Plex'), (top && /^(collection|playlist)$/.test(top.type) ? allRows(top) : []).concat([{ label: T('Refresh'), action: function () { load(); } }]).concat(t.id === 'home' && !stack.length ? [{ label: T('Edit home rows'), action: function () { editRows(); } }] : []));
+    if (t.id !== 'lib' || sub !== 'library' || stack.length) return UI.menu(T('Plex'), (top && /^(collection|playlist)$/.test(top.type) ? allRows(top) : []).concat([{ label: T('Refresh'), action: function () { load(); } }]).concat(t.id === 'home' && !stack.length ? [{ label: T('Arrange home shelves'), action: function () { editRows(); } }] : []));
     var p = libPrefs(t.lib);
     UI.menu(t.lib.title, [
       { label: T('Sort'), sub: T((SORTS.filter(function (s) { return s[0] === (p.sort || 'addedAt:desc'); })[0] || SORTS[0])[1]), action: function () {

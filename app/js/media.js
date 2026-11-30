@@ -190,7 +190,7 @@ var Media = (function () {
     slot.tag.classList.toggle('on', movie.kind === 'live' && movie.live.live);
   }
 
-  /* Sorting.  Movies: Settings > My media > Sort movies by, or Red here.  TV shows: Sort TV shows by. */
+  /* Sorting.  Movies: Settings > My media > Order movies by, or Red here.  TV shows: Order TV shows by. */
   var SORT = { name: 'Title, A to Z', release: 'Release date, newest first', added: 'Date added, newest first', rating: 'Rating, highest first', runtime: 'Running time, longest first' };
   var SORT_REV = { name: 'Title, Z to A', release: 'Release date, oldest first', added: 'Date added, oldest first', rating: 'Rating, lowest first', runtime: 'Running time, shortest first' };
   var SHOW_SORT = { name: 'Title, A to Z', release: 'First aired, newest first', added: 'Date added, newest first', rating: 'Rating, highest first' };
@@ -918,7 +918,7 @@ var Media = (function () {
     U.toast((r.note || foundText(id, name, res && res.episodeFiles)) + more, r.note || more ? 8000 : 3000);
   }
   /* New media, found by itself (like Plex): a small look at each library when TiviBro starts, when My media
-     opens and every 15 minutes (Settings > My media > Display and shelves), compared with the last look.  Only a
+     opens and every 15 minutes (Settings > My media > Browsing), compared with the last look.  Only a
      library that changed is scanned, quietly, and a toast says what came in.  Nothing is kept in memory but one
      short answer per library; no scan while something plays. */
   var checkTimer = null, lastCheck = 0, checking = false;

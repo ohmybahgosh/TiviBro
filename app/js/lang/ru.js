@@ -3161,5 +3161,14 @@ I18n.add('ru', {
   "Play {x}": "Смотреть {x}",
   "▼  episodes": "▼  серии",
   "▼  seasons": "▼  сезоны",
-  "◀ ▶  move": "◀ ▶  перейти"
+  "◀ ▶  move": "◀ ▶  перейти",
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "Фильм, серия или запись, остановленные дальше этого места (или в последнюю минуту), считаются просмотренными и уходят из «Продолжить просмотр».  Сервер Plex считает свои сам, на 90 %.",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "После стольких серий подряд без нажатия кнопок «Далее» ждёт OK вместо обратного отсчёта, чтобы сериал не шёл всю ночь.  Одинаково в «Фильмах и сериалах», «Моих медиа» и Plex.",
+  "Arrange Shows shelves": "Расставить полки сериалов",
+  "Arrange home shelves": "Расставить полки главной",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "Непросмотренные серии, а также новые серии и фильмы в телегиде, которые ещё не вышли (кроме новостей и спорта), показывают только название, сезон и серию: без описания, названия серии и своей картинки.  Одинаково в «Фильмах и сериалах», «Моих медиа», Plex и на телефоне.",
+  "Home shelves": "Полки главной",
+  "Movie and show pages": "Страницы фильмов и сериалов",
+  "Order TV shows by": "Сортировать сериалы по",
+  "Order movies by": "Сортировать фильмы по"
 });

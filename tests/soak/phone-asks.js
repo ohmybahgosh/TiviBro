@@ -195,9 +195,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const setp = await ask('settings', { op: 'page', sec: 'media', path: [] }, { seal: true });
   const tagged = setp.rows.filter((r) => r.phone).map((r) => r.phone + (r.sid ? ':s' : '')).join();
   ok('Settings > My media: Add media is done on the phone, and the TMDB token is a way to API keys', /media-add/.test(tagged) && setp.rows.some((r) => r.go === 'keys' && r.label === 'TMDB API token'), tagged);
-  // Display and shelves is a heading on the page now (the second Settings overhaul), not a page of its own.
-  const dispAt = setp.rows.findIndex((r) => r.kind === 'head' && r.label === 'Display and shelves');
-  ok('and Sort TV shows by is there, under Display and shelves', dispAt >= 0 && setp.rows.slice(dispAt).some((r) => r.label === 'Sort TV shows by' && r.kind === 'choice' && r.options.length === 4), setp.rows.map((r) => r.label).join(' | '));
+  // Browsing is a heading on the page (the same headings as Movies and shows and Plex), not a page of its own.
+  const dispAt = setp.rows.findIndex((r) => r.kind === 'head' && r.label === 'Browsing');
+  ok('and Order TV shows by is there, under Browsing', dispAt >= 0 && setp.rows.slice(dispAt).some((r) => r.label === 'Order TV shows by' && r.kind === 'choice' && r.options.length === 4), setp.rows.map((r) => r.label).join(' | '));
   ok('a WebDAV address must be a web address', /https?:\/\//.test((await mm('addwebdav', { address: 'nas.local/movies' })).err || ''));
   ok('a server needs looking for first', /again/.test((await mm('adddlna', { i: 0 })).err || ''));
   await ev(() => {

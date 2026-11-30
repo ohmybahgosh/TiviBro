@@ -205,15 +205,18 @@ var Plex = (function () {
      Dolby Vision and stuttering while the server worked.
      direct: play a file as it is when the TV can (off: always the server's converter, for files that stutter). */
   /* topMixed: the "Streaming Top 10s you have" row; topServices: a "Top 10 on X" row each (plextop.js).
-     hiddenRows: home rows turned off in Edit home rows, by title (Plex's own order otherwise).
+     hiddenRows: home rows turned off in Arrange home shelves, by title (Plex's own order otherwise).
      watchRow: the Watchlist row on Home (plextop.js).
      stillAfter: Up next asks "Still watching?" instead of counting down after this many episodes in a row (0: never).
      theme: a show's theme music plays on its page (and its seasons' and episodes').
-     spoilers: unwatched episodes show the show's picture instead of their own, and no summary (see spoiler()).
+     spoilers: (before) Plex's own Hide spoilers, now the shared noSpoilers (see spoiler()).
      pageTrailer: a movie's trailer plays behind its page: 'off', 'quiet' (no sound) or 'sound'. */
-  var PREFS = { homeQuality: 0, awayQuality: 0, direct: true, topMixed: true, topServices: [], hiddenRows: {}, watchRow: true, stillAfter: 3, theme: true, spoilers: false, pageTrailer: 'off' };
+  var PREFS = { homeQuality: 0, awayQuality: 0, direct: true, topMixed: true, topServices: [], hiddenRows: {}, watchRow: true, stillAfter: 3, theme: true, pageTrailer: 'off' };
   // With Hide spoilers on: an episode not watched yet (nor started), whose own picture and summary stay hidden.
-  function spoiler(m) { var p = state.prefs || {}; return !!p.spoilers && !!m && m.type === 'episode' && !(m.viewCount > 0) && !m.viewOffset; }
+  // Hide spoilers is one setting for everything now (Settings, in Movies and shows, My media and Plex: Store's noSpoilers).
+  function spoiler(m) { return !!(typeof Store !== 'undefined' && Store.settings && Store.settings.noSpoilers) && !!m && m.type === 'episode' && !(m.viewCount > 0) && !m.viewOffset; }
+  // Plex's own Hide spoilers from before, carried over once.
+  if (state.prefs && state.prefs.spoilers && typeof Store !== 'undefined' && Store.settings) { Store.settings.noSpoilers = true; delete state.prefs.spoilers; save(); Store.saveSettings(); }
   // With Hide spoilers on, an unwatched episode's picture: the show's backdrop instead of its own ('' otherwise).
   function epPic(m) { return spoiler(m) ? m.grandparentArt || m.art || m.grandparentThumb || '' : ''; }
   // A copy each time (lists and maps too), so a change is kept only through setPref.

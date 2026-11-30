@@ -3037,5 +3037,15 @@ I18n.add('hr', {
   "▼  episodes": "▼  epizode",
   "▼  seasons": "▼  sezone",
   "◀ ▶  move": "◀ ▶  pomakni",
-  "{n} seasons": ["{n} sezona", "{n} sezone", "{n} sezona"]
+  "{n} seasons": ["{n} sezona", "{n} sezone", "{n} sezona"],
+  "A movie, an episode or a recording stopped this far in (or in its last minute) is marked watched and leaves Continue watching.  Plex's server counts its own, at 90%.": "Film, epizoda ili snimka zaustavljena od ovdje (ili u zadnjoj minuti) označava se kao pogledana i nestaje iz Nastavi gledati.  Plex poslužitelj sam broji svoje, na 90 %.",
+  "After this many episodes in a row with no button pressed, Up next waits for OK instead of counting down, so a show doesn't play on all night.  The same in Movies and shows, My media and Plex.": "Nakon ovoliko epizoda zaredom bez pritiska gumba, Sljedeće čeka OK umjesto odbrojavanja, da serija ne ide cijelu noć.  Isto u Filmovima i serijama, Mojim medijima i Plexu.",
+  "Arrange Shows shelves": "Posloži police Serija",
+  "Arrange home shelves": "Posloži police početne",
+  "Browsing": "Pregledavanje",
+  "Episodes you haven't watched, and new episodes and movies in the guide that haven't aired yet (not news or sport), keep only their title, season and episode: no summary, episode title or picture of their own.  The same in Movies and shows, My media, Plex and the phone.": "Epizode koje niste pogledali te nove epizode i filmovi u vodiču koji još nisu emitirani (osim vijesti i sporta) prikazuju samo naslov, sezonu i epizodu: bez sažetka, naslova epizode i vlastite slike.  Isto u Filmovima i serijama, Mojim medijima, Plexu i na mobitelu.",
+  "Home shelves": "Police početne",
+  "Movie and show pages": "Stranice filmova i serija",
+  "Order TV shows by": "Poredaj serije po",
+  "Order movies by": "Poredaj filmove po"
 });

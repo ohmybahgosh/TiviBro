@@ -10,7 +10,7 @@ Sign in to Plex, pick servers and libraries, and how Plex titles play.  See [Ple
 | **Who's watching** | | On a Plex Home: switch to another person, with their PIN. |
 | **Servers** | Your own | Yours and the ones shared with you; pick the ones to show. |
 | **Libraries on** *(each server)* | | Which movie and TV libraries show.  Plex joins the menu once one is picked. |
-| **Edit home rows** | As in Plex | Turn any of your Plex home's rows off; Plex's order stays.  Red on the Plex tab's Home too. |
+| **Arrange home shelves** | As in Plex | Turn any of your Plex home's rows off; Plex's order stays.  Red on the Plex tab's Home too. |
 | **Watchlist row** | On | Your Plex Watchlist on Home, with the titles your servers have. |
 | **Streaming Top 10s you have** | On | One row for all the services together: yesterday's streaming Top 10s in your country (FlixPatrol), only the titles your Plex has, best place first, "#3 on Netflix" under each. |
 | **A Top 10 row for each service** | None | Pick services (Netflix, Max, Prime Video and more): each gets a row of its own, "Top 10 on Netflix", in that service's order, on Home and in each library's Recommended.  Apart from the mixed row above. |
@@ -18,10 +18,10 @@ Sign in to Plex, pick servers and libraries, and how Plex titles play.  See [Ple
 | **Quality away from home** | Original | The same, for a server somewhere else.  Lower plays smoother on slow internet. |
 | **Play files as they are** | On | The TV plays the file itself when it can.  Off: the server always converts (for a file that stutters). |
 | **Play the next one automatically**, **Up next countdown** | On, 10 seconds | Up next for Plex episodes, shared with My media. |
-| **Still watching?** | 3 episodes | After this many episodes in a row, Up next waits for OK. |
+| **Still watching?** | 3 episodes | After this many episodes in a row with no button pressed, Up next waits for OK.  One setting for Plex, My media and Movies and shows. |
 | **Theme music** | On | A show's theme plays quietly on its page, and its seasons' and episodes'. |
 | **Trailer on a movie's page** | Off | Without sound or With sound: a movie's trailer from your server plays behind its page two seconds after it opens; **▲** watches it full screen.  Not on TVs with 1 GB of memory. |
-| **Hide spoilers** | Off | Episodes you haven't watched show the show's picture instead of their own, and no story, on the TV and the phone. |
+| **Hide spoilers** | Off | Episodes you haven't watched show the show's picture instead of their own, and no story, on the TV and the phone.  One setting for Plex, My media, Movies and shows and the guide. |
 | **Skip intro**, **Skip credits**, **Seek previews** | | The same rows as in Settings > Playback. |
 | **Sign out of Plex** | | Plex leaves the menu, the phone app and the web editor until you sign in again. |
 
