@@ -2975,5 +2975,10 @@ I18n.add('hr', {
   "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Prijava poslana, hvala.  To je prijava #{n} na GitHubu.  TiviBro će vam javiti kad razvojni programer odgovori.",
   "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Prijava se nije mogla poslati ({x}).  Postavke > Sustav > Prijavi problem šalje je s vašeg telefona.",
   "You're on an alpha version": "Koristite alfa verziju",
-  "no connection": "nema veze"
+  "no connection": "nema veze",
+  "Move to group…": "Premjesti u grupu…",
+  "Move to group": "Premjesti u grupu",
+  "Provider's group": "Grupa pružatelja",
+  "it stays here too": "ostaje i ovdje",
+  "out of this group, into another": "iz ove grupe u drugu"
 });

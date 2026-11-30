@@ -637,6 +637,40 @@ var Library = (function () {
     return added;
   }
   function removeFrom(gid, k) { var g = custom(gid); if (g) { g.items = g.items.filter(function (x) { return x !== k; }); commit(); } }
+  /* Channels into any real group from the TV, as the web editor does (rogerinho131: "a sports channel the provider
+     put in Movies, moved to its Sports"): one of yours (copyTo), or a provider's (kept in edits.groupAdd, and taken
+     off its groupRemove if it had been moved out of it before).  from: the group they're moved out of (yours: off its
+     list; a provider's: edits.groupRemove), none for a copy.  How many came in that weren't there. */
+  function placeIn(gid, keys, from) {
+    if (!gid || isVirtual(gid) || gid === from) return 0;
+    var e = E(), added = 0;
+    if (isCustom(gid)) added = copyTo(gid, keys);
+    else {
+      keys = keys.filter(function (k) { var c = byKey.get(k); return c && canGroup(c); });
+      var add = (e.groupAdd || (e.groupAdd = {}))[gid] || (e.groupAdd[gid] = []), out = e.groupRemove && e.groupRemove[gid];
+      keys.forEach(function (k) {
+        var c = byKey.get(k), native = c && homeOf(c) === gid;
+        if (out && out[k]) { delete out[k]; added++; }
+        else if (!native && add.indexOf(k) < 0) { add.push(k); added++; }
+      });
+      if (out && !Object.keys(out).length) delete e.groupRemove[gid];
+      if (!add.length) delete e.groupAdd[gid];
+    }
+    if (from && !isVirtual(from)) keys.forEach(function (k) { takeOut(from, k); });
+    commit();
+    return added;
+  }
+  // A channel out of a group: off your group's list, or out of a provider's (groupRemove; groupAdd if it came in).
+  function takeOut(gid, k) {
+    var e = E();
+    if (isCustom(gid)) { var g = custom(gid); if (g) g.items = g.items.filter(function (x) { return x !== k; }); return; }
+    var add = e.groupAdd && e.groupAdd[gid];
+    if (add && add.indexOf(k) >= 0) { e.groupAdd[gid] = add.filter(function (x) { return x !== k; }); if (!e.groupAdd[gid].length) delete e.groupAdd[gid]; }
+    var c = byKey.get(k);
+    if (c && homeOf(c) !== gid) return;            // it was only there as a copy: nothing more to take out
+    (e.groupRemove || (e.groupRemove = {}));
+    (e.groupRemove[gid] || (e.groupRemove[gid] = {}))[k] = 1;
+  }
   // Move a channel up or down inside a group (dir -1 / +1, or more for a page).  Your own groups keep
   // their item list; a provider group gets "Your order" (chanOrder), starting from how it shows now.
   function canReorder(gid) { return !!gid && !isVirtual(gid); }
@@ -754,7 +788,7 @@ var Library = (function () {
     noGuide: noGuide, setNoGuide: setNoGuide, isCustom: isCustom, customGroups: function () { return E().custom; }, find: find, count: count, sample: sample,
     hideChannel: hideChannel, hideGroup: hideGroup, renameChannel: renameChannel,
     createGroup: createGroup, renameGroup: renameGroup, setGroupName: setGroupName, setSort: setSort, sortOf: sortOf, providerName: providerName, deleteGroup: deleteGroup,
-    copyTo: copyTo, removeFrom: removeFrom, moveInGroup: moveInGroup, moveGroup: moveGroup,
+    copyTo: copyTo, removeFrom: removeFrom, placeIn: placeIn, moveInGroup: moveInGroup, moveGroup: moveGroup,
     dataOf: dataOf, setOther: setOther, MIX: MIX, mixed: mixed, mixList: mixList, mixChanged: mixChanged, canGroup: canGroup, get mixRev() { return mixRev; }, dropOther: dropOther, clearOthers: clearOthers, partOf: partOf, maxConn: maxConn, get main() { return main; }, get multi() { return multi(); }, plName: plName,
     otherIds: function () { return others.map(function (x) { return x.id; }); },
     hiddenItems: hiddenItems, allGroups: allGroups, mergedInto: mergedInto, mergedFrom: mergedFrom, mergeGroups: mergeGroups, splitGroup: splitGroup, homeOf: homeOf, versions: versions, versionKey: versionKey, linkVersion: linkVersion, linkedVersion: linkedVersion, findChannels: findChannels, numberCanGrow: numberCanGrow, qualityLabel: qualityLabel, versionTag: versionTag, hideGroups: hideGroups, get epgUrl() { return data.epgUrl; }, get type() { return Store.playlist.type; }

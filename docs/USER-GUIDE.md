@@ -726,7 +726,7 @@ Movies and shows are searchable without opening **Movies** or **Shows** first: S
 
 - **Add to Favorites** puts it in Favorites.
 - **Select multiple…** (in the channel list) lets you copy, favorite or hide several channels at once.
-- **Copy to group** adds it to one of your own groups (make one under **Settings > Channels and groups > New group…**).
+- **Copy to group** adds it to another group, one of your own (make one under **Settings > Channels and groups > New group…**) or one of the provider's, and it stays where it was.  **Move to group** takes it out of the group you're in and puts it in another: a sports channel the provider put in Movies goes to its Sports group.  Both work on several channels at once from **Select multiple…**, and the web editor has the same.
 - **Hide channel** removes it from the lists.  Hidden items come back from **Settings > Channels and groups**, or show them dimmed with **Show hidden items in lists**.
 - **Show or hide channels…** puts a tick on every row of the group, right in the guide or the channel list, hidden channels too (dimmed, unticked).  **OK** ticks or unticks, **CH +/−** turns a page, **Red** has **Show all**, **Hide all**, **Hide channels with no guide information** and **Leave without saving**.  Nothing changes until **Back**, which saves.  It's also in a group's options, and in the guide's **Hold OK** menu.  A hidden channel is hidden in every group.  In the phone app: press and hold a channel, then **Show or hide channels…**.
 - **Rename…** and **Assign guide…** fix a name or a missing guide for that one channel.

@@ -3101,5 +3101,10 @@ I18n.add('ru', {
   "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Отчёт отправлен, спасибо.  Это задача #{n} на GitHub.  TiviBro сообщит, когда разработчик ответит.",
   "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Не удалось отправить отчёт ({x}).  Настройки > Система > Отчёт об ошибке отправит его с телефона.",
   "You're on an alpha version": "У вас альфа-версия",
-  "no connection": "нет подключения"
+  "no connection": "нет подключения",
+  "Move to group…": "Переместить в группу…",
+  "Move to group": "Переместить в группу",
+  "Provider's group": "Группа провайдера",
+  "it stays here too": "останется и здесь",
+  "out of this group, into another": "из этой группы в другую"
 });

@@ -31,6 +31,15 @@ ok('your own group can be sorted too', keys('c_x') === '4,1,3', keys('c_x'));
 edits.groupSort = {}; L.dirty();
 ok('your own group keeps your order', keys('c_x') === '4,1,3');
 
+// From the TV (rogerinho131): a channel moved or copied into a provider's group, and back again.
+edits.groupAdd = {}; edits.groupRemove = {}; edits.groupSort = {}; L.dirty();
+ok('placeIn: moved from News to Sports', L.placeIn('b', ['1'], 'a') === 1 && keys('b') === '3,1' && keys('a') === '2,4', keys('a') + ' | ' + keys('b'));
+ok('copied into Sports: in both', L.placeIn('b', ['2']) === 1 && keys('b') === '3,1,2' && keys('a') === '2,4', keys('a') + ' | ' + keys('b'));
+ok('moved back home: no edits left behind for it', L.placeIn('a', ['1'], 'b') === 1 && keys('a') === '1,2,4' && !(edits.groupAdd.b || []).includes('1') && !(edits.groupRemove.a || {})['1'] && !(edits.groupRemove.b || {})['1'], JSON.stringify([edits.groupAdd, edits.groupRemove]));
+ok('into one of yours, out of a provider\'s', L.placeIn('c_x', ['2'], 'a') >= 0 && keys('c_x').split(',').includes('2') && !keys('a').split(',').includes('2'), keys('c_x') + ' | ' + keys('a'));
+ok('never into All channels', L.placeIn('all', ['3']) === 0);
+edits.groupAdd = {}; edits.groupRemove = {}; L.dirty();
+
 // Moving a group when the list is sorted by name and nothing was moved yet: from the order shown (the phone's drag).
 L.set({ groups: [{ id: 'z', name: 'Zeta' }, { id: 'm', name: 'Mid' }, { id: 'a2', name: 'Alpha' }], channels: [{ k: 'z1', n: 'Z', g: 'z' }, { k: 'm1', n: 'M', g: 'm' }, { k: 'a1', n: 'A', g: 'a2' }] });
 ctx.Store.settings.sortGroups = 'name'; edits.groupOrder = []; L.dirty();

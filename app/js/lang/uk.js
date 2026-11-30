@@ -2975,5 +2975,10 @@ I18n.add('uk', {
   "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Звіт надіслано, дякуємо.  Це задача #{n} на GitHub.  TiviBro повідомить, коли розробник відповість.",
   "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Не вдалося надіслати звіт ({x}).  Налаштування > Система > Повідомити про проблему надішле його з телефона.",
   "You're on an alpha version": "У вас альфа-версія",
-  "no connection": "немає з'єднання"
+  "no connection": "немає з'єднання",
+  "Move to group…": "Перемістити до групи…",
+  "Move to group": "Перемістити до групи",
+  "Provider's group": "Група провайдера",
+  "it stays here too": "лишиться й тут",
+  "out of this group, into another": "з цієї групи до іншої"
 });

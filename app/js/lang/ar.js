@@ -2975,5 +2975,10 @@ I18n.add('ar', {
   "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "أُرسل البلاغ، شكرًا.  إنه البلاغ رقم #{n} على GitHub.  سيخبرك TiviBro عندما يرد المطور.",
   "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "تعذّر إرسال البلاغ ({x}).  الإعدادات > النظام > الإبلاغ عن مشكلة يرسله من هاتفك.",
   "You're on an alpha version": "أنت تستخدم نسخة ألفا",
-  "no connection": "لا يوجد اتصال"
+  "no connection": "لا يوجد اتصال",
+  "Move to group…": "نقل إلى مجموعة…",
+  "Move to group": "نقل إلى مجموعة",
+  "Provider's group": "مجموعة المزوّد",
+  "it stays here too": "تبقى هنا أيضًا",
+  "out of this group, into another": "من هذه المجموعة إلى أخرى"
 });

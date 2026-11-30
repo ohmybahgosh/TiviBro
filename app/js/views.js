@@ -1004,6 +1004,7 @@ var Views = (function () {
       var keys = Array.from(pick);
       UI.menu(pick.size + ' selected', [
         keys.length && { label: 'Copy to group…', action: function () { endPick(); copyMenu(keys, keys.length + ' channels'); } },
+        keys.length && movable(curGroup) && { label: 'Move to group…', action: function () { var from = curGroup; endPick(); copyMenu(keys, keys.length + ' channels', from); } },
         keys.length && { label: 'Add to Favorites', action: function () { var n = L.copyTo(L.FAV, keys); U.toast(n + ' added to Favorites'); endPick(); } },
         keys.length && { label: 'Hide selected', action: function () { keys.forEach(function (k) { L.hideChannel(k, true); }); U.toast('Hidden.  Restore them in Settings.'); endPick(); } },
         { label: 'Select all in group', action: function () { chansVL.items.forEach(function (c) { pick.add(c.k); }); chansVL.refresh(); hintsFor(); } },
@@ -2064,25 +2065,36 @@ var Views = (function () {
   }
 
   /* ---------- menus ---------- */
-  function copyMenu(keys, label) {
-    var items = L.customGroups().map(function (g) {
-      return { label: RAW(g.name), sub: g.items.length + ' channels', action: function () {
-        var n = L.copyTo(g.id, keys), left = keys.some(function (k) { var c = L.find(k); return c && !L.canGroup(c); });
-        if (n || !left) U.toast(n ? 'Copied ' + (n === 1 ? label : n + ' channels') + ' to ' + g.name : 'Already in ' + g.name);   // else copyTo said why
-        refreshLists(true);
-      } };
+  /* Copy to group, or Move to group (from: the group it's in now): your groups, then the provider's, as the web editor
+     has them (a channel the provider put in the wrong group goes to the right one from the TV).  A move takes it out of
+     from; a copy leaves it there. */
+  function copyMenu(keys, label, from) {
+    var move = !!from, verb = move ? 'Moved' : 'Copied';
+    var mine = L.customGroups().filter(function (g) { return g.id !== from; }).map(function (g) {
+      return { label: RAW(g.name), sub: g.items.length + ' channels', action: function () { place(g.id, g.name); } };
     });
+    var theirs = L.allGroups().filter(function (g) { return !g.custom && !g.head && g.id !== from; }).map(function (g) {
+      return { label: RAW(g.name), sub: T('Provider\'s group'), action: function () { place(g.id, g.name); } };
+    });
+    function place(gid, name) {
+      var n = L.placeIn(gid, keys, from), left = keys.some(function (k) { var c = L.find(k); return c && !L.canGroup(c); });
+      if (n || !left) U.toast(n ? verb + ' ' + (n === 1 ? label : n + ' channels') + ' to ' + name : 'Already in ' + name);   // else placeIn said why
+      refreshLists(true);
+    }
+    var items = mine.concat(theirs);
     items.push({ label: 'New group…', action: function () {
       UI.prompt('Name the new group', '', function (name) {
         if (!name.trim()) return;
         var g = L.createGroup(name);
-        var n = L.copyTo(g.id, keys);
+        var n = L.placeIn(g.id, keys, from);
         U.toast('Created ' + g.name + ' with ' + n + (n === 1 ? ' channel' : ' channels'));
         refreshLists(true);
       });
     } });
-    UI.menu('Copy to group', items);
+    UI.menu(move ? T('Move to group') : T('Copy to group'), items);
   }
+  // A group a channel can be moved out of: yours or a provider's, not All channels, Recent and the like.
+  function movable(gid) { return !!gid && !L.isVirtual(gid); }
 
   /* Show or hide channels… (Hold OK on a channel or a group): every channel of the group with a tick,
      hidden ones unticked.  Nothing changes until Back; then one save.  Hiding is everywhere, as always. */
@@ -2161,7 +2173,8 @@ var Views = (function () {
         Teams.follow(team.id, !follow); refreshLists(true);
         U.toast(follow ? 'Stopped following the ' + team.name : 'Following the ' + team.name + '.  Find them in My teams.');
       } },
-      L.canGroup(c) && { tab: 'Organize', label: 'Copy to group…', action: function () { copyMenu([c.k], L.name(c)); } },
+      L.canGroup(c) && { tab: 'Organize', label: 'Copy to group…', sub: 'it stays here too', action: function () { copyMenu([c.k], L.name(c)); } },
+      L.canGroup(c) && movable(gid) && { tab: 'Organize', label: 'Move to group…', sub: 'out of this group, into another', action: function () { copyMenu([c.k], L.name(c), gid); } },
       !full && tab === 'live' && { tab: 'Organize', label: 'Select multiple…', sub: 'copy, favorite or hide several', action: function () { startPick(c.k); } },
       full && chainOthers().length && { tab: 'Channel', label: T('Same game on another channel…'), sub: T('{n} more', { n: chainOthers().length }), action: function () { sameMenu(); } },
       L.versions(c).length ? { tab: 'Channel', label: 'Other versions…', sub: versionsSummary(c), action: function () { versionsMenu(c); } } : { tab: 'Channel', label: 'Link another version…', sub: 'a copy of this channel TiviBro didn\'t find', action: function () { linkVersionMenu(c); } },

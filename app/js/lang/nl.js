@@ -2989,5 +2989,10 @@ I18n.add('nl', {
   "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Melding verstuurd, bedankt.  Het is issue #{n} op GitHub.  TiviBro laat het weten als de ontwikkelaar antwoordt.",
   "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "De melding kon niet worden verstuurd ({x}).  Instellingen > Systeem > Probleem melden stuurt hem vanaf je telefoon.",
   "You're on an alpha version": "Je gebruikt een alfaversie",
-  "no connection": "geen verbinding"
+  "no connection": "geen verbinding",
+  "Move to group…": "Naar groep verplaatsen…",
+  "Move to group": "Naar groep verplaatsen",
+  "Provider's group": "Groep van de aanbieder",
+  "it stays here too": "blijft hier ook staan",
+  "out of this group, into another": "uit deze groep, naar een andere"
 });

@@ -2975,5 +2975,10 @@ I18n.add('hi', {
   "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "रिपोर्ट भेज दी, धन्यवाद।  यह GitHub पर issue #{n} है।  डेवलपर के जवाब देने पर TiviBro आपको बताएगा।",
   "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "रिपोर्ट नहीं भेजी जा सकी ({x})।  सेटिंग > सिस्टम > समस्या बताएं इसे आपके फ़ोन से भेजता है।",
   "You're on an alpha version": "आप अल्फ़ा वर्ज़न पर हैं",
-  "no connection": "कनेक्शन नहीं"
+  "no connection": "कनेक्शन नहीं",
+  "Move to group…": "ग्रुप में ले जाएं…",
+  "Move to group": "ग्रुप में ले जाएं",
+  "Provider's group": "प्रोवाइडर का ग्रुप",
+  "it stays here too": "यहाँ भी रहेगा",
+  "out of this group, into another": "इस ग्रुप से निकालकर दूसरे में"
 });

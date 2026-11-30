@@ -2989,5 +2989,10 @@ I18n.add('tr', {
   "Report sent, thank you.  It is issue #{n} on GitHub.  TiviBro will tell you when the developer answers.": "Bildirim gönderildi, teşekkürler.  GitHub'da #{n} numaralı konu.  Geliştirici yanıt verdiğinde TiviBro sana haber verir.",
   "The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.": "Bildirim gönderilemedi ({x}).  Ayarlar > Sistem > Sorun bildir onu telefonundan gönderir.",
   "You're on an alpha version": "Alfa sürümdesin",
-  "no connection": "bağlantı yok"
+  "no connection": "bağlantı yok",
+  "Move to group…": "Gruba taşı…",
+  "Move to group": "Gruba taşı",
+  "Provider's group": "Sağlayıcının grubu",
+  "it stays here too": "burada da kalır",
+  "out of this group, into another": "bu gruptan çıkar, başka gruba gider"
 });

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Move or copy a channel into any group from the TV.**  Hold OK on a channel: **Copy to group…** and the new **Move to group…** list the provider's groups as well as your own, so a channel the provider put in the wrong group goes to the right one without making a new group.  Several at once from Select multiple.
+
 - **ClearKey key servers are read whatever they answer.**  A channel's key server can answer with the standard key set, the set in base64, a {"kid":"key"} map or kid:key text, and the keys are taken from any of them.  One that turns down the standard request is asked once more the plain way, as some IPTV key servers want.  DASH channels also start and carry on through the DASH player itself, which another webOS app found keeps live DASH from sticking after its first seconds.
 
 - **Every header a playlist gives now goes with the stream.**  Headers after a channel's address ("|cookie=...", "|X-Forwarded-For=..."), #EXTHTTP lines and Kodi's stream_headers are sent with the stream and its licence request, as TiviMate, OTT Navigator and Kodi send them.  Before, only the User-Agent, Referer and Origin were, so channels that need a cookie or a CDN token (Jio's among them) were refused.  ClearKey keys are also read in every form playlists write them: a {"kid":"key"} map, a key set in base64, and key ids with dashes.
