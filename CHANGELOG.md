@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 245, 2026-11-29)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 245
 
 - **My media gets the Plex tab's Top 10s.**  A Top 10 tab with each streaming service's chart (FlixPatrol) and the titles you have, the place big on each poster, and Settings > My media > A Top 10 row for each service to put "Top 10 on Netflix" rows on Home.
 
@@ -16,11 +20,7 @@
 
 - **No bright line along the top of the screensaver.**  Once a minute the screensaver moves a few pixels so nothing burns in, and on the From your Plex look that left a thin strip of the picture uncovered by its shade at the top edge.  The shade now reaches past the edges.
 
-## 0.6.0 (alpha 244, 2026-11-29)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 244
+### In alpha 244
 
 - **Blu-ray picture subtitles show.**  Remuxes often carry only the disc's own subtitles (PGS), which are pictures rather than text, and TiviBro couldn't show them.  They now appear in the subtitle menu with the others and are drawn where the disc put them, in its own colours.
 
