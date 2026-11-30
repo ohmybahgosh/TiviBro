@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 247, 2026-11-30)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 247
 
 - **Plex and My media episodes with dialogue boost no longer run dry every few minutes.**  The built-in player stopped reading once the TV's picture buffer was full and never went on, so about every five minutes the picture stopped and the episode started again from where it was.  It now reads about two minutes ahead and goes on when 30 seconds are left, and the converter waits for it.
 
@@ -8,11 +12,7 @@
 
 - **The screensaver no longer comes on between episodes.**  At the end of a Plex or My media episode, while the next one loaded, the screensaver came straight on: it counted from the last button press, which was before the whole episode.  It now counts from when something last played.
 
-## 0.6.0 (alpha 246, 2026-11-30)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 246
+### In alpha 246
 
 - **The phone app's My media looks like its Plex tab.**  Home, Top 10, Movies, TV shows and Favorites, each with its shelves in rows and a Library of every title, and search.  A movie's page has the backdrop and logo, facts and badges, Play or Resume on the TV, the trailer, Mark watched, its cast, the rest of its collection and More like this; a show's page plays the next episode and lists its seasons and episodes.  Older TVs keep the old tab.
 
