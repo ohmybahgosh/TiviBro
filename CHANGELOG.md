@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **No more reminders for midnight replays of your teams' games.**  A listing between midnight and 5 AM that ESPN's schedule doesn't back up is taken for a replay, and a game ESPN has only the day of (no time yet) no longer gets a reminder at midnight.  Reminders already set for those go by themselves.
+
 - **Movies and shows, My media and Plex settings read alike.**  The same headings in the same order (Browsing, Home shelves, Movie and show pages, Playing, Details) and the same names (Order movies by, Arrange home shelves).  Hide spoilers, Still watching? and Count as watched at are one setting each, on all three pages, and Still watching? now works for your provider's shows and My media too.
 
 - **My media's show page looks like Plex's.**  The show's backdrop and logo, its facts and summary, buttons to play the next episode, watch the trailer and mark it watched, then its seasons as posters.  A season opens the same way, with its episodes as wide cards and the focus on the next one to watch.

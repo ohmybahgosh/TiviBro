@@ -379,6 +379,13 @@ Teams.follow('ncaab:msu', false);
   [a, b, c3, tc].forEach(x => { delete progs[x.k]; chans.splice(chans.indexOf(x), 1); });
 }
 
+// No game at midnight: an overnight listing ESPN can't vouch for is a replay; a game ESPN has only the day of (tbd) keeps the guide's time.
+{
+  const at = (h) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d.getTime(); };
+  ok('overnight: midnight to 5 AM', Teams._overnight(at(0)) && Teams._overnight(at(4)) && !Teams._overnight(at(5)) && !Teams._overnight(at(20)));
+  const team = { id: 'ncaaf:mich', league: 'ncaaf' };
+  ok('a game ESPN has only the day of: the guide\'s time stands', Teams._espnSays(team, at(1), { 'ncaaf:mich': [{ s: at(0), tbd: true }] }) === true && Teams._espnSays(team, at(1), { 'ncaaf:mich': [{ s: at(0) }] }) !== true);
+}
 console.log((fail ? fail + ' of ' : 'all ') + n + ' teams checks ' + (fail ? 'failed' : 'passed'));
 process.exit(fail ? 1 : 0);
 })();

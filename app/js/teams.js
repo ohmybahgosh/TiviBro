@@ -371,8 +371,17 @@ var Teams = (function () {
     var all = espnAll();
     if (!all.length) return list;
     var byTeam = espnByTeam(all);
-    return list.filter(function (g) { var e = espnSays(g.team, g.p.s, byTeam); if (e && e !== true) g.espn = e; return !!e; });
+    return list.filter(function (g) {
+      var e = espnSays(g.team, g.p.s, byTeam);
+      if (e && e !== true) g.espn = e;
+      // ESPN can't tell, and the listing starts between midnight and 5 AM: the overnight replay, not the game (a
+      // "College Football" at 12 AM on FOX Sports 2 the night after the season ended).
+      if (e === true && overnight(g.p.s)) return false;
+      return !!e;
+    });
   }
+  // Between midnight and 5 AM on the TV's clock, when hardly any game a team plays starts.
+  function overnight(s) { var h = new Date(s).getHours(); return h >= 0 && h < 5; }
   function espnByTeam(all) {
     var byTeam = {};
     all.forEach(function (g) {
@@ -402,6 +411,7 @@ var Teams = (function () {
       if (d < 3 * 86400e3) near = true;
       if (d < 3 * 3600e3 && (!best || d < Math.abs(best.s - s))) best = e;
     });
+    if (best && best.tbd) return true;               // ESPN knows the day but not the time: the guide's time stands
     if (best) return best;
     if (near) return false;
     return typeof Sports !== 'undefined' && Sports.covered && Sports.covered(team.league, s) ? false : true;
@@ -414,7 +424,8 @@ var Teams = (function () {
   // ESPN's games on now or still to come before far (gone: the earliest end still counted), finals left out.
   function espnGames(gone, far) {
     if (typeof Sports === 'undefined' || !Sports.netChannels) return [];
-    return espnAll().filter(function (g) { return g.state !== 'post' && g.s + 3 * 3600e3 > gone && g.s <= far && (g.teams.length === 2 || (g.session && follows(F1) && wanted(g.session))); });
+    // A game ESPN has only the day of (tbd: midnight Eastern stands in for its time) gets no channels or reminder yet.
+    return espnAll().filter(function (g) { return !g.tbd && g.state !== 'post' && g.s + 3 * 3600e3 > gone && g.s <= far && (g.teams.length === 2 || (g.session && follows(F1) && wanted(g.session))); });
   }
   /* The ESPN game a channel's listing is (My teams): its teams with scores and records, state and clock, and
      its real start.  null when ESPN has none for it. */
@@ -696,7 +707,8 @@ var Teams = (function () {
        elsewhere, and dropped when it's nowhere (issue: reminders for games that weren't on). */
     if (c && !cur && !l) return null;
     // Still there, unless it is an old game shown again or ESPN rules it out (a replay with no replay flag).
-    var ruled = cur && (oldGame(cur.t) || !espnSays(team, cur.s, espnByTeam(espnAll())));
+    var said = cur ? espnSays(team, cur.s, espnByTeam(espnAll())) : true;
+    var ruled = cur && (oldGame(cur.t) || !said || (said === true && overnight(cur.s) && espnAll().length > 0));
     if (c && cur && !cur.rp && !ruled && matchup(cur.t, c.n) === was) return null;
     // Elsewhere now: the same two teams within 12 hours of when it was set for.
     var far = Math.max(r.s - now, 0) + SAME_GAME, found = null;
@@ -914,6 +926,6 @@ var Teams = (function () {
   return {
     LEAGUES: LEAGUES, get descGen() { return descGen; }, all: function () { return ALL; }, team: function (id) { return BY_ID[id]; }, named: named, norm: norm,
     leagues: leagues, inLeague: inLeague, hasChannel: hasChannel, teamChannels: teamChannels, ofChannel: ofChannel,
-    RULES: 3, _gameTitle: GAME_TITLE, wanted: wanted, F1: F1, recheck: recheck, isGame: isGame, matchup: matchup, aroundGame: aroundGame, SAME_GAME: SAME_GAME, CLOSE: CLOSE, placeholder: placeholder, follows: follows, followed: followed, follow: follow, groupOn: groupOn, remindOn: remindOn, games: games, espnOf: espnOf, list: list, uniform: uniform, gameTitle: gameTitle, gameOn: gameOn, dirty: dirty, nextGame: nextGame, emptyText: emptyText
+    RULES: 3, _gameTitle: GAME_TITLE, _overnight: overnight, _espnSays: espnSays, wanted: wanted, F1: F1, recheck: recheck, isGame: isGame, matchup: matchup, aroundGame: aroundGame, SAME_GAME: SAME_GAME, CLOSE: CLOSE, placeholder: placeholder, follows: follows, followed: followed, follow: follow, groupOn: groupOn, remindOn: remindOn, games: games, espnOf: espnOf, list: list, uniform: uniform, gameTitle: gameTitle, gameOn: gameOn, dirty: dirty, nextGame: nextGame, emptyText: emptyText
   };
 })();
