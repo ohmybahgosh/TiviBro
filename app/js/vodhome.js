@@ -5,7 +5,7 @@
    pin a category.  Green: All categories (vod.js's list, where Hold OK pins one too).  A shelf opens as a
    wall of posters (OK on its last tile, or Red > See all).  My media has its own lists (media.js): each
    screen only shows its own titles.
-   Settings > Movies and shows > Movies and Shows open on: Home or Categories. */
+   Settings > Movies and shows > Opens on: Home or Categories. */
 var VodHome = (function () {
   'use strict';
   var RAW = function (s) { return typeof I18n !== 'undefined' ? I18n.raw(s) : s; };
@@ -14,7 +14,7 @@ var VodHome = (function () {
   var $ = function (id) { return document.getElementById(id); };
   var built = false, open_ = false, kind = 'movie', A = null, shelves = [], at = 0, pos = {}, views = [], bdImg = null, mode = 'home', wall = null, wallAt = 0, imgs = [], imgBusy = 0;
   var TILE_STEP = 272, VIS = 7, POOL = VIS + 2, ROW_H = 492, WALL_COLS = 6, WALL_ROW = 470, size = 'large';
-  /* Poster size (Settings > Movies and shows > Poster size on the home, and Red here; discussion #184).  Each size
+  /* Poster size (Settings > Movies and shows > Poster size, and Red here; discussion #184).  Each size
      moves the posters (step), how many are on screen (vis), a shelf's height (row) and the wall's rows; the CSS
      (.vod-home.ps-medium, .ps-small) sizes the posters and, for the smaller ones, makes the title at the top
      shorter so more shelves show: Large one shelf and the next one's name, Medium a shelf and half the next,

@@ -6,7 +6,7 @@
    rating, genre, year, decade, director, actor, library; several at once); OK opens the title's page and Back comes
    back to the same place.  Collections open the same way: a grid of collections, then a collection's movies.
    Only the rows on screen are drawn, so 10,000 titles scroll as fast as 10.  Poster size (Red, or Settings >
-   My media > Library poster size): small (11 to a row), medium (9), large (7) or extra large (5). */
+   My media > Poster size): small (11 to a row), medium (9), large (7) or extra large (5). */
 var MediaGrid = (function () {
   'use strict';
   // Elements with words on them, in the viewer's language (I18n: titles and names come as RAW and stay as they are).

@@ -9,7 +9,11 @@ var PlexView = (function () {
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
   var $ = function (id) { return document.getElementById(id); };
   var SUBS = [['recommended', 'Recommended'], ['library', 'Library'], ['collections', 'Collections'], ['categories', 'Categories'], ['playlists', 'Playlists']];
-  var TILE = 244, GAP = 28, ROW_H = 540, PAGE = 60, COLS = 6;
+  var TILE = 244, TH = 366, GAP = 28, ROW_H = 540, PAGE = 60, COLS = 6;
+  /* Poster size (Settings > Plex > Browsing, as on Movies and shows and My media): each poster's width and height
+     and how many make a library row.  A row is the poster plus room for its row's title and its own two lines. */
+  var SIZES = { large: [244, 366, 6], medium: [206, 309, 7], small: [178, 267, 8] };
+  function sizeUp() { var z = SIZES[Plex.prefs().posterSize] || SIZES.large; TILE = z[0]; TH = z[1]; COLS = z[2]; ROW_H = TH + 174; }
   var built = false, art = null, open_ = false, tabsList = [], tabAt = 0, subAt = 0, zone = 'rows', rows = [], rowAt = 0, colAt = {}, stack = [], loadSeq = 0, prefs = readPrefs();
 
   function readPrefs() { try { return JSON.parse(localStorage.getItem('tivibro.plexView') || '{}') || {}; } catch (e) { return {}; } }
@@ -180,6 +184,7 @@ var PlexView = (function () {
 
   /* ---------- Loading what the current tab shows ---------- */
   function load(quiet) {
+    sizeUp();
     if (Object.keys(picCache).length > 1500) picCache = {};
     if (Object.keys(details).length > 600) { details = {}; logos = {}; }   // links to old pictures, let go now and then
     var seq = ++loadSeq, t = tabNow(), top = stack[stack.length - 1], sub = (subList()[subAt] || [])[0];
@@ -233,7 +238,7 @@ var PlexView = (function () {
     subsEl.classList.toggle('focus', zone === 'subs');
   }
   function tileHtml(m, i, r, sel) {
-    var wide = r.wide, w = wide ? 400 : TILE, h = wide ? 225 : 366;
+    var wide = r.wide, w = wide ? 400 : TILE, h = wide ? 225 : TH;
     var watched = m.viewCount > 0 && !m.viewOffset, left = m.leafCount && m.viewedLeafCount != null ? m.leafCount - m.viewedLeafCount : 0;
     var prog = m.viewOffset && m.duration ? Math.min(100, Math.round(m.viewOffset / m.duration * 100)) : 0;
     var rank = r.line ? r.line(m) : '';
@@ -251,7 +256,7 @@ var PlexView = (function () {
   /* The rows, built once per read, as shells (a title and an empty track).  Only the rows near the focus have
      their posters in the page (paintFocus fills them as they come near and empties them far away): with every
      row's posters in it the TV spent most of each key press sorting out what to draw. */
-  function trackHtml(r) { return r.items.map(function (m, i) { return tileHtml(m, i, r, false); }).join('') + ring(r.wide ? 400 : TILE, r.wide ? 225 : 366); }
+  function trackHtml(r) { return r.items.map(function (m, i) { return tileHtml(m, i, r, false); }).join('') + ring(r.wide ? 400 : TILE, r.wide ? 225 : TH); }
   function drawRows() {
     var stage = $('plexStage');
     stage.innerHTML = rows.map(function (r, ri) {
@@ -428,7 +433,7 @@ var PlexView = (function () {
     var t = tabNow(), sub = SUBS[subAt][0], top = stack[stack.length - 1];
     if (top && /^(show|season)$/.test(top.type)) return showOptions(top);
     var top = stack[stack.length - 1];
-    if (t.id !== 'lib' || sub !== 'library' || stack.length) return UI.menu(T('Plex'), (top && /^(collection|playlist)$/.test(top.type) ? allRows(top) : []).concat([{ label: T('Refresh'), action: function () { load(); } }]).concat(t.id === 'home' && !stack.length ? [{ label: T('Arrange home shelves'), action: function () { editRows(); } }] : []));
+    if (t.id !== 'lib' || sub !== 'library' || stack.length) return UI.menu(T('Plex'), (top && /^(collection|playlist)$/.test(top.type) ? allRows(top) : []).concat([{ label: T('Refresh'), action: function () { load(); } }]).concat(t.id === 'home' && !stack.length ? [{ label: T('Arrange home shelves'), action: function () { editRows(); } }] : []).concat([sizeItem()]));
     var p = libPrefs(t.lib);
     UI.menu(t.lib.title, [
       { label: T('Sort'), sub: T((SORTS.filter(function (s) { return s[0] === (p.sort || 'addedAt:desc'); })[0] || SORTS[0])[1]), action: function () {
@@ -436,8 +441,16 @@ var PlexView = (function () {
       } },
       { label: T('Unwatched only'), sub: p.unwatched ? T('On') : T('Off'), action: function () { p.unwatched = !p.unwatched; savePrefs(); rowAt = 0; load(); } },
       { label: T('Genre'), sub: p.genre || T('Any'), action: function () { genres(t.lib, p); } },
-      { label: T('Clear filters'), action: function () { delete p.unwatched; delete p.genre; savePrefs(); rowAt = 0; load(); } }
+      { label: T('Clear filters'), action: function () { delete p.unwatched; delete p.genre; savePrefs(); rowAt = 0; load(); } },
+      sizeItem()
     ]);
+  }
+  // Red > Poster size, as on Movies and shows and My media (Settings > Plex > Browsing too).
+  function sizeItem() {
+    var names = { large: 'Large (6 to a row)', medium: 'Medium (7 to a row)', small: 'Small (8 to a row)' }, cur = SIZES[Plex.prefs().posterSize] ? Plex.prefs().posterSize : 'large';
+    return { label: T('Poster size'), sub: T(names[cur]), action: function () {
+      UI.menu(T('Poster size'), ['large', 'medium', 'small'].map(function (k) { return { label: T(names[k]), current: k === cur, action: function () { Plex.setPref('posterSize', k); rowAt = 0; load(); } }; }));
+    } };
   }
   function clock(ms) { var t = Math.floor(ms / 1000), h = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), x = t % 60; return (h ? h + ':' + (mm < 10 ? '0' : '') : '') + mm + ':' + (x < 10 ? '0' : '') + x; }
   /* Hold OK on a title: what Plex offers for it.  A movie or an episode: Resume, Play from the start, Details,
@@ -549,5 +562,7 @@ var PlexView = (function () {
   // A collection (or a show's seasons) from elsewhere: from a title's page it goes on top, so Back returns there.
   function openShow(m) { if (!m.page) stack = []; push(m); zone = 'rows'; UI.setHandler(keys); draw(); load(); }
 
-  return { ring: ring, logoOf: logoOf, open: open, resume: resume, leave: leave, picture: pic, file: raw, details: more, openShow: openShow, openPerson: openPerson, itemOptions: itemOptions, editRows: editRows, read: { home: homeRows, children: childRows, search: searchRows, recommended: recommendedRows, collections: collectionRows, categories: categoryRows, genre: genreItems, playlists: playlistRows, libPrefs: libPrefs, SUBS: SUBS }, homeTitles: function () { return lastHome; }, _test: { stamp: stampNow, zone: function () { return zone + ':' + rowAt + ':' + (colAt[rowAt] || 0) + '/' + (rows[rowAt] ? rows[rowAt].items.length : -1); }, more: more, tab: function (i) { tabAt = i; switched(); }, home: function () { tabAt = 0; switched(); }, tabs: function () { return tabsList; }, rows: function () { return rows; }, keys: keys, focused: focused } };
+  // Settings changed the poster size: the rows again, at the new size, when the Plex tab is open.
+  function resized() { if (open_) load(true); }
+  return { resized: resized, ring: ring, logoOf: logoOf, open: open, resume: resume, leave: leave, picture: pic, file: raw, details: more, openShow: openShow, openPerson: openPerson, itemOptions: itemOptions, editRows: editRows, read: { home: homeRows, children: childRows, search: searchRows, recommended: recommendedRows, collections: collectionRows, categories: categoryRows, genre: genreItems, playlists: playlistRows, libPrefs: libPrefs, SUBS: SUBS }, homeTitles: function () { return lastHome; }, _test: { stamp: stampNow, zone: function () { return zone + ':' + rowAt + ':' + (colAt[rowAt] || 0) + '/' + (rows[rowAt] ? rows[rowAt].items.length : -1); }, more: more, tab: function (i) { tabAt = i; switched(); }, home: function () { tabAt = 0; switched(); }, tabs: function () { return tabsList; }, rows: function () { return rows; }, keys: keys, focused: focused } };
 })();

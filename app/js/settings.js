@@ -35,9 +35,9 @@ var Settings = (function () {
      own in the list on the left).  Only headings: every row stays where it was, and the phone and the web
      editor show the same headings. */
   var SPLIT = { 'Audio language': 'Sound', 'Subtitles automatically': 'Subtitles', 'Subtitle colour': 'How subtitles look',
-    'Movies and Shows open on': 'Browsing', 'Order categories': 'Categories', 'Reload movies and shows now': 'Homes and lists', 'Play the next one automatically': 'While watching',
+    'Order categories': 'Categories', 'Reload movies and shows now': 'Homes and lists', 'Play the next one automatically': 'While watching',
     'Text size': 'Text and panels', 'Channel logos': 'Logos and numbers', 'Show clock': 'Clock and info panel',
-    'Library poster size': 'Posters', 'Arrange Home shelves': 'Shelves', 'Groups in the list': 'Special groups' };
+    'Arrange Home shelves': 'Shelves', 'Groups in the list': 'Special groups' };
   function split(list) {
     var out = [];
     list.forEach(function (it, i) {
@@ -582,12 +582,12 @@ var Settings = (function () {
     var names = { en: 'English', nl: 'Dutch', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian' };
     return [
       head('Browsing'),
-      toggle('Open where you left off', 'My media opens on the tab, and the library grid, you were last on.  Off: always on Home.', function () { return S().mediaResume !== false; }, function (v) { S().mediaResume = v; save(); }),
+      choice('Opens on', 'Home, or the tab and library grid you were last on.', ['home', 'last'], ['Home', 'Where I left off'], function () { return S().mediaResume !== false ? 'last' : 'home'; }, function (v) { S().mediaResume = v === 'last'; save(); }),
       choice('Order movies by', 'Applies to Movies, Favorites and the genre shelves.  Continue watching stays ordered by recent playback.  Red on My media too.', ['name', 'release', 'added', 'rating', 'runtime'], ['Name (A–Z)', 'Release date (newest first)', 'Date added (newest first)', 'Rating (highest first)', 'Running time (longest first)'], function () { return MediaStore.preferences().sort; }, function (v) { Media.updatePreferences({ sort: v }); paint(); }),
       toggle('Reverse the movie order', 'Turns the movie order round: Z to A, oldest, lowest or shortest first.', function () { return MediaStore.preferences().sortReverse; }, function (v) { Media.updatePreferences({ sortReverse: v }); paint(); }),
       choice('Order TV shows by', 'Applies to TV shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.', ['name', 'release', 'added', 'rating'], ['Name (A–Z)', 'First aired (newest first)', 'Date added (newest first)', 'Rating (highest first)'], function () { return MediaStore.preferences().showSort; }, function (v) { Media.updatePreferences({ showSort: v }); paint(); }),
       toggle('Reverse the TV show order', 'Turns the TV show order round: Z to A, oldest or lowest first.', function () { return MediaStore.preferences().showSortReverse; }, function (v) { Media.updatePreferences({ showSortReverse: v }); paint(); }),
-      choice('Library poster size', 'All movies, All shows and Collections: how big the posters are.  Red there too.', ['small', 'medium', 'large', 'xl'], ['Small (11 to a row)', 'Medium (9 to a row)', 'Large (7 to a row)', 'Extra large (5 to a row)'], function () { return S().mediaGridSize || 'medium'; }, function (v) { S().mediaGridSize = v; save(); }),
+      choice('Poster size', 'All movies, All shows and Collections.  Red there too.', ['small', 'medium', 'large', 'xl'], ['Small (11 to a row)', 'Medium (9 to a row)', 'Large (7 to a row)', 'Extra large (5 to a row)'], function () { return S().mediaGridSize || 'medium'; }, function (v) { S().mediaGridSize = v; save(); }),
       toggle('Watched marks on posters', 'As Plex: a show\'s episodes not watched yet in its corner, and ✓ on what you\'ve watched.', function () { return S().mediaMarks !== false; }, function (v) { S().mediaMarks = v; save(); Media.refresh(); }),
       toggle('Mark what\'s new', 'A small dot by what came in since your last visit, and a shelf of them.  Gone once you open it.', function () { return S().mediaNew !== false; }, function (v) { S().mediaNew = v; save(); Media.refresh(); }),
       toggle('Favorites also in lists', 'On: a favorite movie or show is in Favorites and also in Movies or TV shows.  Off: only in Favorites.', function () { return MediaStore.preferences().favoritesInLists; }, function (v) { Media.updatePreferences({ favoritesInLists: v }); paint(); }),
@@ -606,6 +606,78 @@ var Settings = (function () {
       stillRow(),
       watchedAtRow()].concat(also('playback', ['Skip intro', 'Skip credits', 'Skip times from online databases'])).concat([head('Details'),
       choice('Metadata language', 'Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.', Object.keys(names), Object.keys(names).map(function (k) { return names[k]; }), function () { return MediaStore.preferences().language; }, function (v) { Media.updatePreferences({ language: v }); paint(); })]).filter(Boolean);
+  }
+  /* ---------- Plex: sign in, servers, libraries, who's watching (plex.js) ----------
+     Before a server and a library are added, this section is the only place Plex shows. */
+  function plexErr(e) { if (e && e.message !== 'Stopped.') U.toast(e.message || 'Plex did not answer.', 7000); }
+  // The sign-in: a code for plex.tv/link (and a QR with it filled in), or the button that asks for one.
+  function plexSignIn() {
+    var code = Plex.pendingCode(), out = [];
+    if (!code) {
+      out.push(action('Sign in to Plex', 'Shows a code to enter at plex.tv/link on your phone or computer.  No password is typed on the TV.', function () {
+        U.toast('Asking Plex for a code…');
+        Plex.connect(function () { build(); }).then(function (u) { U.toast(T('Signed in to Plex as {x}', { x: u }), 5000); build(); }, function (e) { plexErr(e); build(); });
+      }));
+      return out;
+    }
+    if (typeof qrcode !== 'undefined') {
+      var qb = U.el('div', 'trakt-qr'), qi = U.el('div', 'trakt-qr-img');
+      try { var q = qrcode(0, 'M'); q.addData('https://plex.tv/link/?pin=' + encodeURIComponent(code.code)); q.make(); qi.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { qi = null; }
+      if (qi) { qb.appendChild(qi); var qt = U.el('div', 'trakt-qr-t'); qt.appendChild(U.el('b', '', T('Scan with your phone\'s camera'))); qt.appendChild(U.el('span', '', T('Plex opens with the code filled in.  Sign in to finish.'))); qb.appendChild(qt); out.push({ preview: true, el: qb }); }
+    }
+    var cd = info('2.  Enter this code', code.code); cd.cls = 'trakt-code';
+    var go = action('1.  On a phone or computer, open', 'Then sign in to Plex.  In the phone app, select this to open it with the code filled in.', function () { U.toast(T('Open plex.tv/link and enter {x}', { x: code.code }), 8000); }, function () { return 'plex.tv/link'; });
+    go.phone = 'open-url'; go.epage = 'https://plex.tv/link/?pin=' + encodeURIComponent(code.code);   // the phone app and the web editor open Plex's page
+    out.push(go, cd, info('Waiting for Plex…', 'This page updates by itself'), action('Stop signing in', '', function () { Plex.cancel(); build(); }));
+    return out;
+  }
+  // A server's line: who owns it and how it's reached.
+  function plexServerSub(sv) {
+    var bits = [sv.owned ? T('Yours') : T('Shared with you'), sv.online ? (sv.uri ? (sv.relay ? T('Through Plex Relay (slow)') : sv.local ? T('On your network') : T('Over the internet')) : T('Online')) : T('Off or unreachable')];
+    if (!sv.owned && !Plex.user().pass) bits.push(T('Away from home it needs Plex Pass'));
+    return I18n.raw(bits.join('  ·  '));
+  }
+  // Servers: on or off each (a page, so the phone app shows them too).
+  function plexServers() {
+    var out = [];
+    if (!Plex.servers().length) out.push(info('No Plex servers on this account yet.', ''));
+    Plex.servers().forEach(function (sv) {
+      out.push(toggle(I18n.raw(sv.name), plexServerSub(sv), function () { return Plex.chosen().indexOf(sv) >= 0; }, function (v) { Plex.choose(sv.id, v); }));
+    });
+    out.push(action('Look for servers again', 'After adding a server, or when a friend shares one with you.', function () { U.toast('Asking Plex…'); Plex.loadServers().then(function () { build(); }, plexErr); }));
+    return out;
+  }
+  var plexSecCache = {};
+  // A server's movie and TV libraries, on or off each; read once when the page opens.
+  function plexLibraries(sv) {
+    var list = plexSecCache[sv.id];
+    if (!list) {
+      Plex.sections(sv.id).then(function (l) { plexSecCache[sv.id] = l; build(); }, function (e) { plexSecCache[sv.id] = []; plexErr(e); build(); });
+      return [info(T('Reading the libraries on {x}…', { x: sv.name }), '')];
+    }
+    if (!list.length) return [info('No movie or TV libraries on this server.', '')];
+    return list.map(function (l) {
+      return toggle(I18n.raw(l.title), l.type === 'movie' ? 'Movies' : 'TV shows', function () { return Plex.libs(sv.id).indexOf(l.key) >= 0; }, function (v) {
+        Plex.setLib(sv.id, l.key, v);
+        var keep = Plex.shownLibraries().filter(function (x) { return !(x.server === sv.id && x.key === l.key); });
+        if (v) keep.push(l);
+        Plex.rememberLibraries(keep);
+        if (typeof Views !== 'undefined' && Views.buildTabs) Views.buildTabs();
+      });
+    });
+  }
+  // Plex Home: everyone on the account, and signing in as one of them (with their PIN when they have one).
+  var plexPeople = null;
+  function plexHome() {
+    if (!plexPeople) { Plex.homeUsers().then(function (u) { plexPeople = u; build(); }, function (e) { plexPeople = []; plexErr(e); build(); }); return [info('Reading who\'s on this Plex Home…', '')]; }
+    return plexPeople.map(function (u) {
+      var me = u.name === Plex.user().name;
+      return action(I18n.raw(u.name), I18n.raw((me ? T('Watching now') : u.pin ? T('Has a PIN') : '') + (u.restricted ? (me || u.pin ? '  ·  ' : '') + T('Managed') : '')), function () {
+        if (me) return;
+        function go(pin) { U.toast(T('Switching to {x}…', { x: u.name })); Plex.switchUser(u.uuid, pin).then(function (n) { U.toast(T('Watching as {x}', { x: n }), 5000); plexPeople = null; build(); }, plexErr); }
+        if (u.pin) UI.prompt(T('{x}\'s PIN', { x: u.name }), '', function (p) { go(String(p || '').trim()); }, T('Four numbers.  The number keys on the remote work.'), true); else go();
+      }, function () { return me ? '✓' : ''; });
+    });
   }
   /* Settings > Plex: its movie and show pages (theme music, the trailer, Hide spoilers), then Playing: the most the server
      sends when it converts (at home, away), playing files as they are, and the rows Plex titles share with everything
@@ -628,7 +700,11 @@ var Settings = (function () {
   /* Settings > Plex > Home shelves: Plex's own rows on or off, and the streaming Top 10 rows (plextop.js). */
   function plexRows() {
     var p = Plex.prefs();
-    return [head('Home shelves'),
+    // Browsing first, as on Movies and shows and My media: how big the posters are on Home and in the libraries.
+    return [head('Browsing'),
+      choice('Poster size', 'On Home and in each library.  Smaller fits more to a row.', ['large', 'medium', 'small'], ['Large (6 to a row)', 'Medium (7 to a row)', 'Small (8 to a row)'],
+        function () { return Plex.prefs().posterSize || 'large'; }, function (v) { Plex.setPref('posterSize', v); paint(); if (typeof PlexView !== 'undefined' && PlexView.resized) PlexView.resized(); }),
+      head('Home shelves'),
       action('Arrange home shelves', 'The rows of your Plex home, in Plex\'s order: turn any off.  Red on the Plex tab\'s Home too.', function () { PlexView.editRows(function () { build(); }); }, function () { var n = Object.keys(p.hiddenRows || {}).length; return n ? T('Rows off: {x}', { x: n }) : T('As in Plex'); }),
       toggle('Watchlist row', 'Your Plex Watchlist on Home, with the titles your servers have.  More > Add to Watchlist on a movie\'s page.', function () { return Plex.prefs().watchRow; }, function (v) { Plex.setPref('watchRow', v); paint(); }),
       toggle('Streaming Top 10s you have', 'One row for all the services together: yesterday\'s Top 10s in your country (FlixPatrol), only the movies and shows your Plex has, best place first, with "#3 on Netflix" under each.  On Home.', function () { return Plex.prefs().topMixed; }, function (v) { Plex.setPref('topMixed', v); paint(); }),
@@ -1794,14 +1870,14 @@ var Settings = (function () {
     var s = S(), out = [];
     // The same headings, in the same order, as My media and Plex: Browsing, Home shelves, Movie and show pages, Playing, Details.
     out.push(head('Browsing'));
-    out.push(choice('Movies and Shows open on', 'Home: the title you\'re on large at the top, with poster shelves (Continue watching, My list, Recently added, TMDB\'s lists of your provider\'s titles, and the categories you pin).  Green there opens all categories.  Categories: the list of categories, as before.',
+    out.push(choice('Opens on', 'Home: the title you\'re on large at the top, with poster shelves (Continue watching, My list, Recently added, TMDB\'s lists of your provider\'s titles, and the categories you pin).  Green there opens all categories.  Categories: the list of categories, as before.',
       ['home', 'list'], ['Home', 'Categories'], function () { return s.vodHome === false ? 'list' : 'home'; }, function (v) { s.vodHome = v === 'home'; save(); }));
-    out.push(choice('Order movies and shows', 'In each category, My list and the home\'s category shelves.  All movies and All shows are newest first in the provider\'s order.  Recently added is always newest first.  Red on the home too.',
+    out.push(choice('Order movies and shows by', 'In each category, My list and the home\'s category shelves.  All movies and All shows are newest first in the provider\'s order.  Recently added is always newest first.  Red on the home too.',
       ['provider', 'added', 'name', 'year', 'rating'], ['The provider\'s order', 'Recently added first', 'Name (A–Z)', 'Release year (newest first)', 'Rating (highest first)'],
       function () { return s.vodSort || 'provider'; }, function (v) { s.vodSort = v; save(); if (typeof VodHome !== 'undefined') VodHome.changed(); }));
     out.push(toggle('Reverse the order', 'Turns the order round: Z to A, oldest, lowest or added longest ago first.', function () { return !!s.vodSortReverse; }, function (v) { s.vodSortReverse = v; save(); if (typeof VodHome !== 'undefined') VodHome.changed(); }));
     // Discussion #184: smaller posters so more shelves fit on the home (Red there too).
-    out.push(choice('Poster size on the home', 'Large: one shelf at a time, as before.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.',
+    out.push(choice('Poster size', 'On the Movies and Shows homes.  Large: one shelf at a time.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home.',
       ['large', 'medium', 'small'], ['Large', 'Medium', 'Small'], function () { return s.vodPosterSize || 'large'; }, function (v) { s.vodPosterSize = v; save(); if (typeof VodHome !== 'undefined') VodHome.changed(); }));
     // Discussion #144: the category on every poster of a shelf that mixes categories, not only above the one you're on.
     out.push(toggle('Category under each poster', 'On shelves that mix categories (Recently added, Continue watching, My list, TMDB\'s lists), each poster says which category it\'s in, after its year and rating.  Long names are cut short.', function () { return !!s.vodPosterCat; }, function (v) { s.vodPosterCat = v; save(); if (typeof VodHome !== 'undefined') VodHome.changed(); }));
@@ -2682,10 +2758,10 @@ var Settings = (function () {
       prob('Subtitles or captions', 'Missing, too small, or out of time.', function () { return [
         tip('In fullscreen, OK > Subtitles picks a track, Find subtitles gets them from OpenSubtitles, and Timing moves them earlier or later.'),
         jump('Subtitles automatically', 'On whenever a stream has them.'), jump('Closed captions', 'For live TV channels that send them.'), jump('Subtitle size', 'Bigger or smaller.'),
-        jump('OpenSubtitles key and sign-in', 'Needed for Find subtitles.')]; }),
+        jump(Subs.configured ? 'OpenSubtitles key saved' : 'Set up OpenSubtitles…', 'Needed for Find subtitles.')]; }),
       prob('Movies or shows are missing', 'Movies and Shows, or My media, are empty or not all there.', function () { return [
         tip('Movies and Shows come from your provider and load again with the playlist, or on their own with Reload movies and shows now.  My media scans your own libraries: Green on My media scans again.'),
-        jump('Reload movies and shows now', 'Titles added since they last loaded.'), jump('Movies and Shows open on', 'Home, or the list of categories.'), jump('Scan all libraries', 'Look for added and removed movies and episodes.'), jump('Fetch details for all', 'Posters and details from TMDB.')]; }),
+        jump('Reload movies and shows now', 'Titles added since they last loaded.'), jump('Opens on', 'Home, or the list of categories.'), jump('Scan all libraries', 'Look for added and removed movies and episodes.'), jump('Fetch details for all', 'Posters and details from TMDB.')]; }),
       prob('TiviBro closed by itself, or is slow', 'It quits while playing, or the screens are slow.', function () { return [
         tip('TiviBro says what it was doing when it closed, and offers to send a report.  On TVs with 1 or 2 GB, these settings help most.'),
         jump('Memory-safe playback', 'Holds less video in memory.'), jump('Seek previews', 'Off frees the memory a 4K movie\'s pictures take.'), jump('Public guide fill-in', 'Fewer countries means less to read.'), jump('Keep past days', 'Fewer days of catch-up guide.'),

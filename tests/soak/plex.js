@@ -63,6 +63,14 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     ok('Library: every title, six to a row', (await tiles()).map((x) => x.n).join(',') === '6,4');
     ok('Library: newest first by default', /sort=addedAt%3Adesc/.test(m.state.lastAll), m.state.lastAll);
     await shot('3-library');
+    // Poster size (Settings > Plex > Browsing): small posters, eight to a row, then back to large.
+    await ev(() => { Plex.setPref('posterSize', 'small'); PlexView.resized(); });
+    await page.waitForFunction(() => /10 titles/.test(document.getElementById('plexStage').innerText), null, { timeout: 8000 });
+    await page.waitForTimeout(400);
+    ok('Poster size small: eight to a row, narrower posters', (await tiles()).map((x) => x.n).join(',') === '8,2' && await ev(() => document.querySelector('#plexStage .media-tile').offsetWidth) === 178, (await tiles()).map((x) => x.n).join(','));
+    await shot('3b-library-small');
+    await ev(() => { Plex.setPref('posterSize', 'large'); PlexView.resized(); });
+    await page.waitForFunction(() => document.querySelector('#plexStage .media-tile') && document.querySelector('#plexStage .media-tile').offsetWidth === 244, null, { timeout: 8000 });
     await key('down'); await key('red'); await page.waitForTimeout(300);
     ok('Red on Library: sort and filters', (await ev(() => UI.menuLabels.join('|'))).indexOf('Unwatched only') >= 0, await ev(() => UI.menuLabels));
     await ev(() => { UI.press('down'); UI.press('ok'); });

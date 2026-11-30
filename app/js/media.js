@@ -2030,7 +2030,7 @@ var Media = (function () {
     playToken++;
     if (typeof MediaGrid !== 'undefined' && MediaGrid.isOpen() && !keepState) MediaGrid.dismiss();
     if (!built) build(); UI.setHandler(keys); visitBegin();
-    // Open where you left off (Settings > My media): the tab, and the library grid if one was open.
+    // Opens on: Where I left off (Settings > My media): the tab, and the library grid if one was open.
     var back = !keepState && setting('mediaResume'), was = '';
     if (back) { try { was = localStorage.getItem('tivibro.mediaSection') || ''; } catch (e) {} }
     if (!keepState) { followTop = true; shelfPos = {}; section = SECTIONS.some(function (x) { return x[0] === was; }) ? was : 'home'; tabsFocus = false; query = ''; searchTab = false; }
