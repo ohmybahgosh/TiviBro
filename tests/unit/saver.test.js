@@ -70,6 +70,12 @@ ok('Just dim the screen: dimmed, no look', S.on && S.dimmed);
 S.activity(); ctx.Player = { current: { n: 'x' }, userPaused: true };
 fake += 3 * 60000; tick(); await wait();
 ok('…over a paused video the looks still show', S.on && !S.dimmed);
+S.activity(); ctx.Player = { current: { n: 'Episode 1' }, userPaused: false };
+fake += 45 * 60000; tick(); await wait();
+ok('a whole episode without a button: nothing comes on', !S.on && !S.dark);
+ctx.Player = { current: null, userPaused: false };   // it ended; the next one is loading
+fake += 15000; tick(); await wait();
+ok('the next episode loading straight after: the wait counts from when it stopped playing, not the last button', !S.on && !S.dark);
 S.activity(); ctx.Player = { current: null, userPaused: false };
 ctx.Store.settings.saver = 'off';
 ok('Screensaver off: it never holds the TV\'s back', !S.holds() && !S.enabled());

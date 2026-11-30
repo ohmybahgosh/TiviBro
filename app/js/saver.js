@@ -80,6 +80,9 @@ var Saver = (function () {
       return;
     }
     footageSoon(now);
+    /* The wait counts from when something last played, not only from the last button: a whole episode without a
+       button press, then the next one loading (Plex, My media) is not "idle" for the length of the episode. */
+    if (playing()) last = now;
     if (on) { if (now - shiftAt > 60000) nudge(); if (!dimShown && !only && mixMs() && now - lookAt > mixMs()) pick(); if (!handed && S().saverHour !== 'keep' && now - since > HOUR) handOver(); return; }
     if (due({ enabled: enabled(), hidden: document.hidden, playing: playing(), paused: paused(), idle: now - last, after: after(), pausedAfter: pausedAfter() })) start1();
   }

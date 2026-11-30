@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The screensaver no longer comes on between episodes.**  At the end of a Plex or My media episode, while the next one loaded, the screensaver came straight on: it counted from the last button press, which was before the whole episode.  It now counts from when something last played.
+
 ## 0.6.0 (alpha 246, 2026-11-30)
 
 Pre-release: expect rough edges, and keep a backup before installing.
