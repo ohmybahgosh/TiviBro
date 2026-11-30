@@ -231,6 +231,7 @@ var Views = (function () {
     Player.on('stats', onStats);
     Player.on('notice', function (m) { if (m) U.toast(m, m.length > 40 ? 6000 : 0); });
     Player.on('trouble', function () { downSoon(); });
+    liftSubtitles();
     // Magic Remote in fullscreen: moving the pointer shows the info panel and its button legend,
     // clicking the picture shows or hides it.
     stage.addEventListener('click', function () { if (!full) { if (pipFull()) return; if (playing && mode === 'live') goFull(); return; } var o = $('osd'); if (o.classList.contains('hidden')) osd(true); else o.classList.add('hidden'); });
@@ -1144,6 +1145,19 @@ var Views = (function () {
     im.onerror = function () { nm.textContent = m.title; };
     im.src = m.logo; nm.appendChild(im);
   }
+  /* Subtitles stay above the player's panel: while it shows, --sub-osd is its height, and the subtitles (text and
+     Blu-ray pictures, app.css) move up by that much; back down when it hides.  One observer of the panel's class, no
+     timer. */
+  function liftSubtitles() {
+    var o = $('osd'); if (!o || typeof MutationObserver === 'undefined') return;
+    var root = document.documentElement, last = -1;
+    function set() {
+      var h = full && !o.classList.contains('hidden') ? Math.max(0, o.offsetHeight - 30) : 0;
+      if (h !== last) { last = h; root.style.setProperty('--sub-osd', h + 'px'); }
+    }
+    new MutationObserver(set).observe(o, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(set).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
   function osd(show, ch) {
     if (!full) return;
     if (mode !== 'vod') $('osdName')._logo = '';   // a channel's name goes there instead
@@ -1339,7 +1353,9 @@ var Views = (function () {
     if (overlay) return overlayKeys(a);
     // Paused to the USB drive (the picture let go): OK or Play carries on, Back or Stop is live again.
     if (tsh && !Player.tshift && mode === 'live') {
-      if (a === 'ok' || a === 'playpause') { if (a === 'ok' || UI.playKey !== 'pause') tsResume(); return true; }
+      // Not within a second and a half of pausing: a quick second OK carried on at once, from the paused copy
+      // (behind live) while the panel still said Paused.
+      if (a === 'ok' || a === 'playpause') { if ((a === 'ok' || UI.playKey !== 'pause') && Date.now() - tsh.at > 1500) tsResume(); return true; }
       if (a === 'back' || a === 'stop' || a === 'yellow') { var tc = tsh.c; tsEnd(); afterTs(function () { startChannel(tc, false, function () { osd(true); }); }); return true; }
       if (a === 'chup' || a === 'chdown' || a === 'red' || a === 'hold' || a === 'info') tsEnd();
       else return true;
@@ -2392,7 +2408,7 @@ var Views = (function () {
   function openPanel() {
     if (mode !== 'live' || !playing) { Player.togglePause(); osd(true); return; }
     $('osd').classList.add('hidden');
-    qp = { row: 0, col: 0, rows: [qpActions(), qpRecents()] };
+    qp = { row: 0, col: 0, rows: [qpActions(), qpRecents()], at: Date.now() };
     renderPanel();
     $('qpanel').classList.remove('hidden');
     UI.setHandler(panelKeys);
@@ -2461,8 +2477,11 @@ var Views = (function () {
     b.addEventListener('mousemove', function () { if (UI.pointer && qp && (qp.row !== row || qp.col !== col)) { qp.row = row; qp.col = col; focusPanel(); armPanel(); } });
     b.addEventListener('click', function () { if (!qp) return; qp.row = row; qp.col = col; panelKeys('ok'); });
   }
+  /* The quick panel's keys.  An OK within 400 ms of the panel opening is the same press bouncing, or a second press
+     before the panel was seen: it doesn't press Pause (the first button) behind the viewer's back. */
   function panelKeys(a) {
     if (!qp) return true;
+    if (a === 'ok' && Date.now() - qp.at < 400) return true;
     armPanel();
     var rowItems = qp.rows[qp.row];
     if (a === 'left') qp.col = Math.max(0, qp.col - 1);

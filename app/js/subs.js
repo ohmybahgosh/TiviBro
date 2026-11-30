@@ -162,7 +162,7 @@ var Subs = (function () {
     if (/^\[Script Info\]/m.test(text)) {
       text.split('\n').forEach(function (l) {
         var m = /^Dialogue:\s*[^,]*,(\d+:\d\d:\d\d\.\d\d),(\d+:\d\d:\d\d\.\d\d),(?:[^,]*,){6}(.*)$/.exec(l);
-        if (m) out.push({ s: time(m[1]), e: time(m[2]), text: m[3].replace(/\{[^}]*\}/g, '').replace(/\\N/gi, '\n').trim() });
+        if (m) out.push({ s: time(m[1]), e: time(m[2]), text: top(m[3].replace(/\{[^}]*\}/g, '').replace(/\\N/gi, '\n').trim(), place('tags', m[3])) });
       });
     } else {
       text.split(/\n{2,}/).forEach(function (b) {
@@ -171,12 +171,15 @@ var Subs = (function () {
         if (i >= lines.length) return;
         var m = /([\d:.,]+)\s*-->\s*([\d:.,]+)/.exec(lines[i]);
         if (!m) return;
-        var t = lines.slice(i + 1).join('\n').replace(/\{\\[^}]*\}/g, '').replace(/<(?!\/?[ibu]>)[^>]+>/gi, '').trim();
-        if (t) out.push({ s: time(m[1]), e: time(m[2]), text: t });
+        var raw = lines.slice(i + 1).join('\n'), t = raw.replace(/\{\\[^}]*\}/g, '').replace(/<(?!\/?[ibu]>)[^>]+>/gi, '').trim();
+        if (t) out.push({ s: time(m[1]), e: time(m[2]), text: top(t, place('tags', raw) || place('vtt', lines[i])) });
       });
     }
     return out.filter(function (c) { return isFinite(c.s) && isFinite(c.e) && c.e > c.s; }).sort(function (a, b) { return a.s - b.s; });
   }
+  /* Lines the file puts at the top ({\an8}, line:0): marked for SubPlace (subplace.js), which draws them up there. */
+  function place(kind, x) { return typeof SubPlace !== 'undefined' && (kind === 'tags' ? SubPlace.fromTags(x) : SubPlace.fromVtt(x)); }
+  function top(text, on) { return on && typeof SubPlace !== 'undefined' ? SubPlace.mark(text, true) : text; }
   function video() { return document.getElementById('video'); }
   /* video.addTextTrack: its lines stay put when the player reconnects (a <track> element with no file can
      lose them).  Such a track can't be removed, so when the video ends it is switched off and left out
@@ -186,7 +189,7 @@ var Subs = (function () {
     var v = video(), tr = v.addTextTrack('subtitles', label, lang || '');
     if (!quiet) { for (var i = 0; i < v.textTracks.length; i++) if (v.textTracks[i] !== tr && v.textTracks[i].kind === 'subtitles') v.textTracks[i].mode = 'disabled'; }
     tr.mode = quiet ? 'hidden' : 'showing';
-    cues.forEach(function (c) { try { var p = placed(c.s, c.e), q = new VTTCue(p.s, p.e, c.text); q._s0 = c.s; q._e0 = c.e; tr.addCue(q); } catch (e) {} });
+    cues.forEach(function (c) { try { var p = placed(c.s, c.e), q = typeof SubPlace !== 'undefined' ? SubPlace.cue(p.s, p.e, c.text) : new VTTCue(p.s, p.e, c.text); q._s0 = c.s; q._e0 = c.e; tr.addCue(q); } catch (e) {} });
     added.push(tr);
     version++;
     startDrawing();
@@ -359,7 +362,7 @@ var Subs = (function () {
     for (var i = 0; i < n; i++) {
       var s = c[i].startTime, e = c[i].endTime;
       if (!(e > s)) continue;                       // a line with its end before its start never shows
-      list.push({ s: s, e: e, text: c[i].text });
+      list.push({ s: s, e: e, text: typeof SubPlace !== 'undefined' ? SubPlace.lineOf(c[i]) : c[i].text });
       if (e - s > longest) longest = e - s;
     }
     list.sort(function (a, b) { return a.s - b.s; });
@@ -374,6 +377,8 @@ var Subs = (function () {
     for (var i = lo - 1; i >= 0 && list[i].s > t - longest - 0.001; i--) if (list[i].e > t) out.unshift(list[i].text);
     return out;
   }
+  /* The lines due now, from every subtitle track that's on, drawn over the picture in full screen (4 times a second,
+     startDrawing): at the bottom, or at the top where the file or the intro and credits say so (subplace.js). */
   function drawLines() {
     var v = video();
     if (!v || !v.textTracks || !v.parentNode) return;
@@ -389,7 +394,9 @@ var Subs = (function () {
     if (!board && !drawing) return;
     if (!board) { board = document.createElement('div'); board.className = 'subs-captions'; }
     if (board.parentNode !== stage) stage.appendChild(board);
-    var text = lines.join('\n').replace(/<\/?(?:b|i|u|font)(?:\s[^>]*)?>/gi, '');
+    lines = lines.map(function (l) { return String(l).replace(/<\/?(?:b|i|u|font)(?:\s[^>]*)?>/gi, ''); });
+    if (typeof SubPlace !== 'undefined') return SubPlace.show(board, lines);
+    var text = lines.join('\n');
     if (text !== boardText) { if (U.lines) U.lines(board, text); else board.textContent = text; board.style.display = text ? '' : 'none'; boardText = text; }
   }
   /* Subtitles that turn themselves off (issue #86: on for a while, then gone, still on in the menu, back after

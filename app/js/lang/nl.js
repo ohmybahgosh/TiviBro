@@ -2977,5 +2977,6 @@ I18n.add('nl', {
   "In Favorites  ·  OK takes it out": "In Favorieten  ·  OK haalt hem eruit",
   "the collection": "de reeks",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  bewegen",
-  "▼  more": "▼  meer"
+  "▼  more": "▼  meer",
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Kies diensten (Netflix, Max, Prime Video en meer): elke dienst krijgt een eigen rij op Home, \"Top 10 op Netflix\", in de volgorde van die dienst, met de titels die je hebt.  Los van \"Streaming-top 10 die je hebt\", die ze allemaal mengt."
 });

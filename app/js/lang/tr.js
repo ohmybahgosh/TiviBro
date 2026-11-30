@@ -2977,5 +2977,6 @@ I18n.add('tr', {
   "In Favorites  ·  OK takes it out": "Favorilerde  ·  OK çıkarır",
   "the collection": "seri",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  gezin",
-  "▼  more": "▼  daha fazla"
+  "▼  more": "▼  daha fazla",
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Servisleri seçin (Netflix, Max, Prime Video ve daha fazlası): her biri için ana ekranda kendi satırı olur, \"Netflix'te İlk 10\", servisin kendi sırasıyla ve sende olan yapımlarla.  Hepsini karıştıran \"Sende olan yayın Top 10 listeleri\" satırından ayrıdır."
 });

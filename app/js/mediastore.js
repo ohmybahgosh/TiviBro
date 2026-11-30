@@ -17,6 +17,8 @@ var MediaStore = (function () {
     } catch (e) {}
     return { sources: [], resume: {} };
   }
+  /* My media's preferences: next (when given) changes only what it holds and is checked first; the answer is all of
+     them, with their defaults. */
   function preferences(next) {
     var p = state.preferences || (state.preferences = {}), changed = false;
     if (next && /^(en|nl|de|fr|es|it)$/.test(next.language)) { p.language = next.language; changed = true; }
@@ -32,8 +34,10 @@ var MediaStore = (function () {
     if (next && typeof next.favoritesInLists === 'boolean') { p.favoritesInLists = next.favoritesInLists; changed = true; }
     // A movie's trailer behind its page (media-moviepage.js): off, without sound or with sound.
     if (next && /^(off|quiet|sound)$/.test(next.pageTrailer)) { p.pageTrailer = next.pageTrailer; changed = true; }
+    // The streaming services with a Top 10 row of their own on Home (their FlixPatrol names: "Netflix", "Max").
+    if (next && Array.isArray(next.topServices)) { p.topServices = next.topServices.filter(function (x) { return typeof x === 'string' && x.length < 60; }).slice(0, 20); changed = true; }
     if (changed) save();
-    return { pageTrailer: p.pageTrailer || 'off', checkEvery: p.checkEvery != null ? p.checkEvery : 15, language: p.language || 'en', sort: p.sort || 'name', showSort: p.showSort || 'name', sortReverse: !!p.sortReverse, showSortReverse: !!p.showSortReverse, shelfOrder: (p.shelfOrder || []).slice(), shelfOff: p.shelfOff || {}, sourceFilter: p.sourceFilter || '', favoritesInLists: p.favoritesInLists !== false, tmdbConfigured: !!state.tmdbToken };
+    return { pageTrailer: p.pageTrailer || 'off', topServices: p.topServices || [], checkEvery: p.checkEvery != null ? p.checkEvery : 15, language: p.language || 'en', sort: p.sort || 'name', showSort: p.showSort || 'name', sortReverse: !!p.sortReverse, showSortReverse: !!p.showSortReverse, shelfOrder: (p.shelfOrder || []).slice(), shelfOff: p.shelfOff || {}, sourceFilter: p.sourceFilter || '', favoritesInLists: p.favoritesInLists !== false, tmdbConfigured: !!state.tmdbToken };
   }
   /* Trakt (app/js/trakt.js): the sign-in (tokens, kept like the TMDB token: on this TV, out of backups and
      logs), who it is, what to sync, and the lists shown as shelves. */

@@ -2963,5 +2963,6 @@ I18n.add('uk', {
   "In Favorites  ·  OK takes it out": "В Обраному  ·  OK прибирає",
   "the collection": "колекції",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  переміщення",
-  "▼  more": "▼  більше"
+  "▼  more": "▼  більше",
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Оберіть сервіси (Netflix, Max, Prime Video та інші): кожен отримує окремий рядок на Головній, \"Топ-10 на Netflix\", у порядку цього сервісу, з тими назвами, які у вас є.  Окремо від \"Топ-10 стрімінгових сервісів, які у вас є\", де вони всі разом."
 });

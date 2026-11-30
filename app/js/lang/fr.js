@@ -2245,5 +2245,6 @@ I18n.add('fr', {
   "In Favorites  ·  OK takes it out": "Dans les Favoris  ·  OK le retire",
   "the collection": "la collection",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  se déplacer",
-  "▼  more": "▼  plus"
+  "▼  more": "▼  plus",
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Choisissez des services (Netflix, Max, Prime Video et d'autres) : chacun a sa propre rangée sur l'accueil, « Top 10 sur Netflix », dans l'ordre de ce service, avec les titres que vous avez.  En plus de « Top 10 du streaming que vous avez », qui les mélange tous."
 });

@@ -2963,5 +2963,6 @@ I18n.add('hr', {
   "In Favorites  ·  OK takes it out": "U Favoritima  ·  OK ga uklanja",
   "the collection": "kolekcije",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  kretanje",
-  "▼  more": "▼  više"
+  "▼  more": "▼  više",
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "Odaberite usluge (Netflix, Max, Prime Video i druge): svaka dobiva svoj red na početnom zaslonu, \"Top 10 na Netflixu\", prema redoslijedu te usluge, s naslovima koje imate.  Odvojeno od \"Streaming Top 10 liste koje imate\", koji ih sve miješa."
 });

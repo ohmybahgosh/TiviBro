@@ -547,6 +547,7 @@ var Settings = (function () {
       toggle('Reverse the movie order', 'Turns the movie order round: Z to A, oldest, lowest or shortest first.', function () { return MediaStore.preferences().sortReverse; }, function (v) { Media.updatePreferences({ sortReverse: v }); paint(); }),
       choice('Sort TV shows by', 'Applies to TV shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.', ['name', 'release', 'added', 'rating'], ['Name (A–Z)', 'First aired (newest first)', 'Date added (newest first)', 'Rating (highest first)'], function () { return MediaStore.preferences().showSort; }, function (v) { Media.updatePreferences({ showSort: v }); paint(); }),
       toggle('Reverse the TV show order', 'Turns the TV show order round: Z to A, oldest or lowest first.', function () { return MediaStore.preferences().showSortReverse; }, function (v) { Media.updatePreferences({ showSortReverse: v }); paint(); }),
+      page('A Top 10 row for each service', 'Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, "Top 10 on Netflix", in that service\'s order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.', 'A Top 10 row for each service', mediaTopPick, function () { var n = MediaStore.preferences().topServices.length; return n ? String(n) : T('Off'); }),
       choice('Trailer on a movie\'s page', 'A moment after a movie\'s page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.', ['off', 'quiet', 'sound'], ['Off', 'Without sound', 'With sound'], function () { return MediaStore.preferences().pageTrailer; }, function (v) { Media.updatePreferences({ pageTrailer: v }); paint(); }),
       // With the sorting: what the lists hold and the language of their details (they were under While watching).
       toggle('Favorites also in lists', 'On: a favorite movie or show is in Favorites and also in Movies or TV shows.  Off: only in Favorites.', function () { return MediaStore.preferences().favoritesInLists; }, function (v) { Media.updatePreferences({ favoritesInLists: v }); paint(); }),
@@ -660,6 +661,16 @@ var Settings = (function () {
       toggle('Watchlist row', 'Your Plex Watchlist on Home, with the titles your servers have.  More > Add to Watchlist on a movie\'s page.', function () { return Plex.prefs().watchRow; }, function (v) { Plex.setPref('watchRow', v); paint(); }),
       toggle('Streaming Top 10s you have', 'One row for all the services together: yesterday\'s Top 10s in your country (FlixPatrol), only the movies and shows your Plex has, best place first, with "#3 on Netflix" under each.  On Home.', function () { return Plex.prefs().topMixed; }, function (v) { Plex.setPref('topMixed', v); paint(); }),
       page('A Top 10 row for each service', 'Pick services (Netflix, Max, Prime Video and more): each gets a row of its own, "Top 10 on Netflix", in that service\'s order, with the titles your Plex has.  On Home and in each library\'s Recommended.  Apart from the row above.', 'A Top 10 row for each service', plexTopPick, function () { var n = Plex.prefs().topServices.length; return n ? String(n) : T('None'); })];
+  }
+  // My media's: the services with a chart today (FlixPatrol, vodhome.js), each a row on My media's Home or not.
+  function mediaTopPick() {
+    var tt = typeof VodHome !== 'undefined' && VodHome.top10 ? VodHome.top10(function () { paint(); }) : { charts: [] }, svcs = (tt.charts || []).map(function (c) { return c.service; }).filter(Boolean);
+    if (!svcs.length) return [info('No Top 10s yet.  They come once a day; look again in a minute.', '')];
+    return [info('Each one you turn on gets a row of its own on Home, in that service\'s order.  Streaming Top 10s you have mixes them all in one row.', '')].concat(svcs.map(function (svc) {
+      return toggle(T('Top 10 on {x}', { x: I18n.raw(svc) }), '', function () { return MediaStore.preferences().topServices.indexOf(svc) >= 0; }, function (v) {
+        var l = MediaStore.preferences().topServices.filter(function (x) { return x !== svc; }); if (v) l.push(svc); Media.updatePreferences({ topServices: l }); paint();
+      });
+    }));
   }
   // The services with a chart today, each a row on or off.
   function plexTopPick() {

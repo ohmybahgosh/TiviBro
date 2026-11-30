@@ -195,6 +195,8 @@ var MkvSubs = (function () {
   // (which may itself contain commas).  Timing comes from the block, not Dialogue lines.
   function subtitleText(text, codec) {
     if (codec === PGS_CODEC) return text && !Pgs.is(text) ? Pgs.TAG + text : text;
+    // A line its file puts at the top ({\an8}): marked for SubPlace (subplace.js).
+    var up = typeof SubPlace !== 'undefined' && SubPlace.fromTags(text);
     if (codec === 'S_TEXT/ASS' || codec === 'S_TEXT/SSA') {
       var at = 0;
       for (var i = 0; i < 8; i++) { at = text.indexOf(',', at); if (at < 0) return ''; at++; }
@@ -210,9 +212,10 @@ var MkvSubs = (function () {
     } else text = text.replace(ASS_OVERRIDE, '');
     // The TV overlay draws textContent.  Strip cue markup and decode only text entities,
     // so voice names, styles and timestamps never become visible words or HTML.
-    return text.replace(/<\/?(?:b|i|u|font|v|c|lang|ruby|rt)(?=[\s.>])[^>]*>|<(?:\d+:)?\d{2}:\d{2}\.\d{3}>/gi, '').replace(/&(?:amp|lt|gt|nbsp|quot|apos);/g, function (s) {
+    text = text.replace(/<\/?(?:b|i|u|font|v|c|lang|ruby|rt)(?=[\s.>])[^>]*>|<(?:\d+:)?\d{2}:\d{2}\.\d{3}>/gi, '').replace(/&(?:amp|lt|gt|nbsp|quot|apos);/g, function (s) {
       return { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': '\u00a0', '&quot;': '"', '&apos;': "'" }[s];
     });
+    return up && text.trim() ? SubPlace.mark(text, true) : text;
   }
   // A Block/SimpleBlock's own content: track number as a size-style vint (marker bits
   // stripped, same rule as an element size -- NOT an element ID), then a 2-byte signed

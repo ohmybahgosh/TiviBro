@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **My media gets the Plex tab's Top 10s.**  A Top 10 tab with each streaming service's chart (FlixPatrol) and the titles you have, the place big on each poster, and Settings > My media > A Top 10 row for each service to put "Top 10 on Netflix" rows on Home.
+
+- **A quick second OK on a live channel no longer pauses by mistake.**  OK opens the quick menu with Pause first, and an OK straight after it paused the channel; another carried straight on from the paused copy, 12 seconds behind live.  A second OK that quick is now ignored.
+
+- **Subtitles stay above the player's panel.**  When the timeline and info panel come up, the subtitles move up above it instead of sitting behind it, and back down when it goes.
+
+- **Subtitles move to the top where on-screen words would be covered.**  A subtitle file that puts a line at the top (most do for signs and on-screen text: {\an8} in SRT, the position in ASS, line: in WebVTT) now has it there instead of at the bottom.  In a title's intro and credits (Plex's markers, the file's chapters or the skip databases), every line goes to the top, off the titles and names.
+
 - **My media looks like the Plex tab.**  A movie's page now has the title's logo, when it would end, badges and the TMDB score, round-ended buttons (Resume from, Play from the start, Trailer, Mark watched, Favorites, More), and rows under them: Cast and crew with their photos, the rest of its collection, and More like this from your own library.  Its trailer can play behind the page (Settings > My media > Trailer on a movie's page, without sound or with sound).  The home has the Plex tab's word tabs and blended backdrop, and Continue watching shows wide cards.
 
 - **The Guide button switch says it needs a rooted TV.**  Settings > Remote and buttons > The TV's Guide button opens TiviBro works only on a TV with the Homebrew Channel, and now says so.

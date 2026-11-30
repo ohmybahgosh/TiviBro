@@ -2963,5 +2963,6 @@ I18n.add('ar', {
   "In Favorites  ·  OK takes it out": "في المفضلة  ·  OK يزيله",
   "the collection": "السلسلة",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  تنقّل",
-  "▼  more": "▼  المزيد"
+  "▼  more": "▼  المزيد",
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "اختر الخدمات (Netflix وMax وPrime Video وغيرها): كل خدمة تحصل على صف خاص بها في الرئيسية، مثل \"أفضل 10 على Netflix\"، بترتيب تلك الخدمة، مع العناوين الموجودة لديك.  وهو منفصل عن \"قوائم أفضل 10 في البث المتوفرة لديك\" التي تجمعها كلها."
 });

@@ -154,7 +154,8 @@ var Media = (function () {
     // On Home (movies and shows together) a poster says which it is (a wide card's picture and line say it).
     var kindTag = !wide && split && section === 'home' && movie.kind !== 'live' && movie.kind !== 'section' ? (isShow(movie) ? 'TV' : 'Movie') : '';
     slot.el.classList.toggle('wide', !!wide);
-    var key = (wide ? 'w|' : '') + movie.id + '|' + kindTag + '|' + (movie.kind === 'live' ? (movie.live.live ? 1 : 0) + '|' : '') + poster + '|' + (movie.collage ? movie.collage.join(',') + '|' : '') + nameOf(movie) + '|' + (movie.year || movie.metadata && movie.metadata.year || '') + '|' + (line || '');
+    var rank = /^#(\d+)/.exec(line || '');   // a Top 10's place, big on the poster (as on the Plex tab)
+    var key = (wide ? 'w|' : '') + (rank ? rank[1] + '|' : '') + movie.id + '|' + kindTag + '|' + (movie.kind === 'live' ? (movie.live.live ? 1 : 0) + '|' : '') + poster + '|' + (movie.collage ? movie.collage.join(',') + '|' : '') + nameOf(movie) + '|' + (movie.year || movie.metadata && movie.metadata.year || '') + '|' + (line || '');
     if (slot.key === key) return;
     slot.key = key; slot.art.innerHTML = ''; slot.art.appendChild(slot.bar); slot.art.appendChild(slot.tag); slot.art.appendChild(slot.mark);
     if (movie.libArt) {
@@ -175,6 +176,7 @@ var Media = (function () {
       var over = U.el('div', 'media-seeall'); over.innerHTML = UI.icon('grid'); over.appendChild(U.el('span', '', typeof I18n !== 'undefined' ? I18n.t('See all') : 'See all'));
       slot.art.appendChild(col); slot.art.appendChild(over);
     } else slot.art.appendChild(U.el('span', 'media-monogram', String(nameOf(movie)).slice(0, 1).toUpperCase()));
+    if (rank) slot.art.appendChild(U.el('span', 'plex-rank', rank[1]));
     if (poster) {
       var img = U.el('img', 'media-cover wait'); img.alt = ''; img.width = 240; img.height = 360;
       img.addEventListener('load', function () { this.classList.remove('wait'); });   // fades in over the letter instead of popping
@@ -315,6 +317,30 @@ var Media = (function () {
       line: function (m) { return topRanks[m.id] || ''; } };
   }
 
+  /* "Top 10 on Netflix" for each service picked in Settings > My media > A Top 10 row for each service: that chart's
+     titles you have, in its order, "#3" under each (as on the Plex tab, plextop.js). */
+  function topServiceRows(pool, every) {
+    var want = MediaStore.preferences().topServices || [];
+    if (!want.length && !every) return [];
+    var tt = typeof VodHome !== 'undefined' && VodHome.top10 ? VodHome.top10(topCame) : { charts: [] }, byTmdb = {}, byName = {};
+    var norm = function (t) { return String(t || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ''); };
+    Object.keys(pool).forEach(function (k) {
+      var m = pool[k]; if (m.kind === 'live') return;
+      var id = idsOfMeta(m.metadata).tmdb; if (id) byTmdb[id] = m;
+      var n = norm(m.metadata && m.metadata.title || m.title); if (n && !byName[n]) byName[n] = m;
+    });
+    return (tt.charts || []).filter(function (c) { return every || want.indexOf(c.service) >= 0; }).map(function (c) {
+      var seen = {}, list = [], rank = {};
+      ['all', 'movies', 'shows'].forEach(function (part) {
+        (c[part] || []).slice().sort(function (a, b) { return a.r - b.r; }).forEach(function (x) {
+          var m = (x.tmdb && byTmdb[String(x.tmdb)]) || byName[norm(x.t)];
+          if (!m || seen[m.id]) return;
+          seen[m.id] = 1; list.push(m); rank[m.id] = '#' + x.r;
+        });
+      });
+      return { id: 'top10:' + norm(c.service), title: I18n.t('Top 10 on {x}', { x: c.service }), sub: count(list.length, '1 you have', '{n} you have') + '  ·  FlixPatrol', movies: list, line: function (m) { return rank[m.id] || ''; } };
+    }).filter(function (x) { return x.movies.length; });
+  }
   function genresOf(m) { return String(m.metadata && m.metadata.genre || '').split(/\s*,\s*/).filter(Boolean); }
   function rating(m) { return +(m.metadata && m.metadata.rating) || 0; }
   function count(n, one, many) { return n === 1 ? one : many.replace('{n}', n); }
@@ -356,16 +382,19 @@ var Media = (function () {
   /* Home, Movies, TV shows and Favorites: with both movies and shows, My media opens on a mixed Home (what
      you're watching, Browse, holiday lists, recently added, trending) and each tab has only its own shelves.
      With one kind there are no tabs: every shelf on one page, as before. */
-  var SECTIONS = [['home', 'Home'], ['movies', 'Movies'], ['shows', 'TV shows'], ['favorites', 'Favorites']];
+  var SECTIONS = [['home', 'Home'], ['movies', 'Movies'], ['shows', 'TV shows'], ['favorites', 'Favorites'], ['top', 'Top 10']];
+  // A tab shows when it has something: Favorites once there's a favorite, Top 10 once a chart has come (FlixPatrol).
+  function tabShown(k) { return k === 'favorites' ? !!counts.favorites : k === 'top' ? !!(typeof VodHome !== 'undefined' && VodHome.top10 && (VodHome.top10().charts || []).length) : true; }
   var section = 'home', split = false, tabsFocus = false, counts = {};
   var HOME = { continue: 1, browse: 1, recent: 1, pick: 1, 'tmdb:trending': 1, top10: 1 };
   function inSection(id, sec) {
     if (sec === 'favorites') return id === 'favorites';
+    if (sec === 'top') return id === 'top10' || id.indexOf('top10:') === 0;   // the Top 10 tab: every service's chart
     var tl = traktOf(id); if (tl) return tl.history ? sec !== 'favorites' : tl.tab === sec;   // Recently watched: on every tab, with that tab's kind
     if (id === 'continue' || id === 'fresh') return true;
     if (id === 'favorites') return false;
-    if (sec === 'home') return !!HOME[id] || id === 'holidays' || id.indexOf('holiday:') === 0;
-    if (id === 'browse' || id === 'tmdb:trending' || id === 'top10' || id === 'holidays' || id.indexOf('holiday:') === 0) return false;
+    if (sec === 'home') return !!HOME[id] || id === 'holidays' || id.indexOf('holiday:') === 0 || id.indexOf('top10:') === 0;
+    if (id === 'browse' || id === 'tmdb:trending' || id === 'top10' || id === 'holidays' || id.indexOf('holiday:') === 0 || id.indexOf('top10:') === 0) return false;
     return sec === 'shows' ? !!TV_ONLY[id] : !TV_ONLY[id];
   }
   // When an episode came or aired, in words: today, yesterday, 3 days ago, Nov 2.
@@ -546,6 +575,8 @@ var Media = (function () {
     built['library-shows'] = { title: 'Library', sub: 'All your shows as posters, A to Z, and by genre', movies: opts.phone || counts.shows < GRID_MIN ? [] : [gcard('shows', 'All shows', count(counts.shows, '1 show', '{n} shows'), shP, { type: 'shows' })].concat(catCard('categories-shows', shows.concat(favShows), 'show')) };
     var out = [], ar = arrangement(), kinds = has();
     ar.order.forEach(function (k) {
+      // A Top 10 row for each service picked (Settings > My media), after the mixed one, on or off on their own.
+      if (k === 'top10') topServiceRows(pool, section === 'top').forEach(function (x) { out.push(x); });
       if (ar.off(k)) return;
       if (k === 'holidays') return holidaysNow().forEach(function (x) {
         var items = hasMovies || live.length ? listItems(['holiday:' + x.h.key], pool) : [];
@@ -713,7 +744,7 @@ var Media = (function () {
     bar.innerHTML = '';
     SECTIONS.forEach(function (x) {
       var n = x[0] === 'home' ? '' : counts[x[0]] != null ? String(counts[x[0]]) : '';
-      if (x[0] === 'favorites' && !counts.favorites) return;
+      if (!tabShown(x[0])) return;
       var t = U.el('div', 'media-tab' + (x[0] === section ? ' on' : ''), x[1]);
       if (n) t.appendChild(U.el('b', '', n.replace(/\B(?=(\d{3})+(?!\d))/g, ',')));
       t.addEventListener('click', function () { tabsFocus = false; setSection(x[0]); });
@@ -1900,7 +1931,7 @@ var Media = (function () {
     if (a === 'red') { mediaOptions(); return true; }
     if (a === 'blue') { Settings.openFrom('media'); return true; }          // Back there comes back here
     if (tabsFocus) {
-      var si = SECTIONS.map(function (x) { return x[0]; }).filter(function (k) { return k !== 'favorites' || counts.favorites; }).concat(['search']), cur = searchTab || query ? si.length - 1 : si.indexOf(section);
+      var si = SECTIONS.map(function (x) { return x[0]; }).filter(tabShown).concat(['search']), cur = searchTab || query ? si.length - 1 : si.indexOf(section);
       if (a === 'left' || a === 'right') {
         var nx = si[(cur + (a === 'left' ? -1 : 1) + si.length) % si.length];
         if (nx === 'search') { searchTab = true; drawTabs(); hints(); }
@@ -1933,8 +1964,11 @@ var Media = (function () {
     /* The backdrop as on the Plex tab (plexart.js): sharp top right, blurred across the screen, a shade for the words,
        cross-fading from title to title.  TMDB's picture is the address; the blurred one is its small size. */
     var v = $('viewMedia'), shade = U.el('div', 'plex-shade');
-    v.insertBefore(shade, v.firstChild);
-    hero = { art: PlexArt.make(v, { soft: true, picture: function (url, w, h, blur) { return Promise.resolve(wrap(blur ? String(url).replace(/\/t\/p\/(w[0-9]+|original)\//, '/t/p/w300/') : url)); } }) };
+    var tmdbSize = function (url, blur) { return wrap(blur ? String(url).replace(/\/t\/p\/(w[0-9]+|original)\//, '/t/p/w300/') : url); };
+    if (v.insertBefore && typeof PlexArt !== 'undefined') {
+      v.insertBefore(shade, v.firstChild);
+      hero = { art: PlexArt.make(v, { soft: true, picture: function (url, w, h, blur) { return Promise.resolve(tmdbSize(url, blur)); } }) };
+    }
     var tabs = U.el('div', 'media-tabs hidden'); tabs.id = 'mediaTabs'; tabs.setAttribute('role', 'tablist'); v.appendChild(tabs);
     var bz = U.el('div', 'media-busy hidden'); bz.id = 'mediaBusy'; bz.setAttribute('aria-live', 'polite'); v.appendChild(bz); drawBusy();
     built = true;

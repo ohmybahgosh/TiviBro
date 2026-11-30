@@ -2963,5 +2963,6 @@ I18n.add('hi', {
   "In Favorites  ·  OK takes it out": "पसंदीदा में  ·  OK हटाता है",
   "the collection": "संग्रह",
   "▲ ▼ ◀ ▶  move": "▲ ▼ ◀ ▶  चलें",
-  "▼  more": "▼  और"
+  "▼  more": "▼  और",
+  "Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, \"Top 10 on Netflix\", in that service's order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.": "सर्विस चुनें (Netflix, Max, Prime Video और भी): हर एक की Home पर अपनी पंक्ति बनती है, जैसे \"Netflix पर Top 10\", उसी सर्विस के क्रम में, उन टाइटल के साथ जो आपके पास हैं।  \"आपके पास मौजूद स्ट्रीमिंग टॉप 10\" से अलग, जिसमें सब मिले होते हैं।"
 });

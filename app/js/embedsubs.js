@@ -60,6 +60,8 @@ var EmbedSubs = (function () {
   // near the picture as needed (a long movie's are tens of MB, too much to keep on a TV short of memory).
   var MAX_PICTURE_CHARS = 12000000;
   function isPic(text) { return typeof Pgs !== 'undefined' && Pgs.is(text); }
+  // A line's cue: one its file puts at the top keeps that (SubPlace, subplace.js).
+  function cueOf(st, en, text) { return typeof SubPlace !== 'undefined' ? SubPlace.cue(st, en, text) : new VTTCue(st, en, text); }
 
   /* Text.  TextDecoder exists on every webOS TV (Chromium 38+); the fallback is a complete decoder for
      the hosts without it: U+FFFD for malformed or cut-off sequences (as TextDecoder does), surrogate
@@ -155,11 +157,12 @@ var EmbedSubs = (function () {
           // A picture subtitle stays until the next one of its track (an empty one clears it), at most 30 s.
           if (isPic(list[b].text)) { if (s <= vnow() && s > vnow() - 30 && (!pic || s > pic.s)) pic = { s: s, text: list[b].text }; continue; }
           if (s <= vnow() && e > vnow())
-            lines.push(list[b].text.replace(/<\/?(?:b|i|u|font)(?:\s[^>]*)?>/gi, ''));
+            lines.push((useLive && typeof SubPlace !== 'undefined' ? SubPlace.lineOf(list[b]) : list[b].text).replace(/<\/?(?:b|i|u|font)(?:\s[^>]*)?>/gi, ''));
         }
       }
       drawPicture(pic);
       if (video.classList) video.classList.toggle('mkv-captions-active', selected);
+      if (typeof SubPlace !== 'undefined') return SubPlace.show(overlay, lines);
       var text = lines.join('\n');
       if (text !== lastText) { if (typeof U !== 'undefined' && U.lines) U.lines(overlay, text); else overlay.textContent = text; lastText = text; }
     }
@@ -372,7 +375,7 @@ var EmbedSubs = (function () {
         var list = r.cues[k];
         for (var j = 0; j < list.length; j++) {
           liveHave[lineKey({ track: k, s: list[j].s, text: list[j].text })] = 1;
-          if (!isPic(list[j].text)) liveTracks[k].addCue(new VTTCue(list[j].s, list[j].e, list[j].text));
+          if (!isPic(list[j].text)) liveTracks[k].addCue(cueOf(list[j].s, list[j].e, list[j].text));
         }
         if (typeof Subs !== 'undefined' && Subs.fresh) Subs.fresh(liveTracks[k]);    // a Line up or Timing done before the seek
       }
@@ -407,7 +410,7 @@ var EmbedSubs = (function () {
       if (liveHave[k] || !liveTracks[c.track]) return;
       liveHave[k] = 1;
       if (isPic(c.text)) return keepPicture(c);
-      liveTracks[c.track].addCue(new VTTCue(c.s, c.e, c.text));
+      liveTracks[c.track].addCue(cueOf(c.s, c.e, c.text));
       if (keep === undefined) keep = (rec.textChars || 0) + c.text.length <= MAX_TEXT_CHARS;
       if (keep) { rec.textChars = (rec.textChars || 0) + c.text.length; rec.cues[c.track].push({ s: c.s, e: c.e, text: c.text }); }
     }

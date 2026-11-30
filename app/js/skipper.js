@@ -100,6 +100,17 @@ var Skipper = (function () {
     if (db && db.credits >= d * 0.5 && db.credits < d - 5) return { s: db.credits, e: db.creditsEnd > db.credits ? Math.min(db.creditsEnd, d) : d };
     return null;   // only where the file or the databases mark the credits: no guessing
   }
+  /* Whether the movie or episode playing is in its intro, recap or credits now ('intro' or 'credits', '' else),
+     whatever Skip intro and Skip credits are set to: subtitles go to the top there (subplace.js), off the titles and
+     names on screen. */
+  function zone() {
+    var v = video();
+    if (!v || typeof Views === 'undefined' || Views.mode !== 'vod' || !isFinite(v.duration)) return '';
+    var t = v.currentTime, d = v.duration, c = credits(d);
+    for (var i = 0; i < chaps.length; i++) { var x = chaps[i]; if (INTRO.test(x.t || '') && x.e - x.s <= 600 && t >= x.s && t < x.e) return 'intro'; }
+    if (dbIntroAt(t, d)) return 'intro';
+    return c && t >= c.s && t < c.e ? 'credits' : '';
+  }
   function creditsStart(d) { var c = credits(d); return c ? c.s : -1; }
   /* What Skip credits does, from the credits c of a file d long: { label, kicker, act, end (it ends the file) }.
      A scene after the credits (more than 20 s of file after them) is jumped to; else Up next with its countdown
@@ -210,6 +221,6 @@ var Skipper = (function () {
     if (a === 'back') { hidden[box._id] = 1; hide(); return true; }
     return false;
   }
-  return { chapters: chapters, start: start, key: key, hide: hide, get visible() { return !!shown; },
+  return { chapters: chapters, start: start, key: key, hide: hide, zone: zone, get visible() { return !!shown; },
     _test: { fade: function () { return { faded: faded, shown: shown }; }, setFade: function (ms) { FADE = ms; }, introAt: function (c, t) { chaps = c; return introAt(t); }, dbIntroAt: function (c, x, t, d) { chaps = c; db = x; return dbIntroAt(t, d); }, creditsStart: function (c, x, d) { chaps = c; db = x; return creditsStart(d); }, credits: function (c, x, d) { chaps = c; db = x; return credits(d); }, mode: mode, tick: tick, setHidden: function (h) { hidden = h; }, idsOf: idsOf, INTRO: INTRO, CREDITS: CREDITS } };
 })();

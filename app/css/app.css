@@ -955,7 +955,11 @@ body.full .un-hold{display:none}
 /* Subtitle look (Settings > Playback > Subtitle colour, size and background): lines are one span each, so a box
    hugs each line.  The TV's own drawing (::cue) follows too, except where TiviBro draws instead (below). */
 /* Subtitle position, brightness and weight (Settings > Playback, Size and style in the player): views.js applyLook */
-.mkv-captions,.subs-captions{bottom:var(--sub-bottom,7%);opacity:var(--sub-op,1);font-weight:var(--sub-weight,400)}
+/* Above the player's panel while it shows (views.js liftSubtitles sets --sub-osd to its height). */
+.mkv-captions,.subs-captions{bottom:calc(var(--sub-bottom,7%) + var(--sub-osd,0px));opacity:var(--sub-op,1);font-weight:var(--sub-weight,400);transition:bottom .25s ease}
+.pgs-captions{-webkit-transform:translateY(calc(0px - var(--sub-osd,0px)));transform:translateY(calc(0px - var(--sub-osd,0px)));transition:transform .25s ease}
+/* Lines the subtitle file puts at the top ({\an8}), and every line in the intro and the credits (subplace.js). */
+.mkv-captions.sub-top,.subs-captions.sub-top{top:6%;bottom:auto}
 .mkv-captions span,.subs-captions span{padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sub-yellow .mkv-captions,.sub-yellow .subs-captions{color:#ffe14d}
 .sub-gold .mkv-captions,.sub-gold .subs-captions{color:#f5c542}
@@ -1113,7 +1117,7 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 #viewPlex .media-shelf,#mediaMovie .media-shelf{transition:opacity .2s ease}
 #viewPlex .media-shelf.gone,#mediaMovie .media-shelf.gone{opacity:0}
 #viewPlex .media-shelf.far{display:none}
-.plex-rank{position:absolute;left:10px;bottom:2px;font-size:96px;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:3px rgba(0,0,0,.65);text-shadow:0 4px 18px rgba(0,0,0,.8)}
+.plex-rank{position:absolute;z-index:3;left:10px;bottom:2px;font-size:96px;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:3px rgba(0,0,0,.65);text-shadow:0 4px 18px rgba(0,0,0,.8)}
 .plex-page{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5}
 /* The page reaches past the screen's edges (a TV's picture position can move the app a few pixels), so nothing of the
    Plex tab behind shows along the right or the bottom. */
