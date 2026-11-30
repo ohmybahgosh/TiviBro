@@ -21,8 +21,8 @@ var VodHome = (function () {
      Small about two. */
   var SIZES = {
     large: { step: 272, vis: 7, row: 492, cols: 6, wrow: 470 },
-    medium: { step: 220, vis: 8, row: 404, cols: 8, wrow: 392 },
-    small: { step: 182, vis: 10, row: 340, cols: 9, wrow: 330 }
+    medium: { step: 220, vis: 8, row: 452, cols: 8, wrow: 420 },
+    small: { step: 182, vis: 10, row: 398, cols: 9, wrow: 360 }
   };
   // The size picked, applied: a new size empties the shelves' and the wall's tiles, which draw() and drawWall() make again.
   function applySize() {

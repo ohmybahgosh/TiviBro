@@ -6,7 +6,7 @@
 
 - **The Movies and Shows homes get the Plex tab's backdrop.**  The title you're on is sharp at the top right and softly blurred across the whole screen, cross-fading as you move, as on the Plex tab and My media.
 
-- **Smaller posters on the Movies and Shows homes, and the focused one stands out.**  Settings > Movies and shows > Poster size on the home (or Red on the home): Medium shows a shelf and half the next, Small about two shelves.  The poster you're on now grows more, on every poster shelf, so it's easy to spot from the couch (discussion #184).
+- **Smaller posters on the Movies and Shows homes, and the focused one stands out.**  Settings > Movies and shows > Poster size on the home (or Red on the home): Medium shows a shelf and half the next, Small about two shelves.  The poster you're on now grows twice as much, on every poster shelf, so it's easy to spot from the couch (discussion #184).
 
 - **Move or copy a channel into any group from the TV.**  Hold OK on a channel: **Copy to group…** and the new **Move to group…** list the provider's groups as well as your own, so a channel the provider put in the wrong group goes to the right one without making a new group.  Several at once from Select multiple.
 

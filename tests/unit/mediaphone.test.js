@@ -13,7 +13,7 @@ const going = { id: 'sh1', handle: 'sh1', kind: 'show', continueEpisode: 'ep5', 
 const asked = [];
 const ctx = {
   console, Promise, setTimeout,
-  I18n: { t: (s, v) => String(s).replace(/\{(\w+)\}/g, (a, k) => v && v[k] != null ? v[k] : a), raw: (s) => s },
+  I18n: { t: (s, v) => String(s).replace(/\{(\w+)\}/g, (a, k) => v && v[k] != null ? v[k] : a), raw: (s) => ({ s }) },  // as the TV's: a name not to translate comes back wrapped
   MediaStore: {
     sources: () => [{ id: 's' }], movies: () => [movie, seen],
     resume: (id) => id === 'f1' ? { pos: 600, dur: 6000 } : null, isWatched: (id) => id === 'f2', isFavorite: (id) => id === 'f2',
@@ -39,7 +39,7 @@ const P = ctx.MediaPhone;
 
 (async () => {
   const a = P._test.slim(movie), b = P._test.slim(seen), c = P._test.slim(show), d = P._test.slim(going);
-  ok('a movie: its name, year, whole picture addresses, where it stopped in ms', a.server === 'media' && a.key === 'f1' && a.type === 'movie' && a.title === 'Heat' && a.sub === '1995' && a.thumb.startsWith('https://') && a.offset === 600000 && a.duration === 6000000 && !a.watched, a);
+  ok('a movie: its name, year, whole picture addresses, where it stopped in ms', a.server === 'media' && a.key === 'f1' && a.type === 'movie' && a.title === 'Heat' && typeof a.title === 'string' && a.sub === '1995' && a.thumb.startsWith('https://') && a.offset === 600000 && a.duration === 6000000 && !a.watched, a);
   ok('a watched movie has its mark', b.watched === 1 && b.offset === 0);
   ok('a show: episodes left, by its handle', c.type === 'show' && c.key === 'sh1' && c.left === 6 && !c.watched, c);
   ok('a show part-way through says which episode, with its picture for a wide card', d.sub === 'S1 · E5' && d.wide === 'https://x/still.jpg');

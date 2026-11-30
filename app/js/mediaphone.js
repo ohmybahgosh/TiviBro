@@ -18,7 +18,8 @@ var MediaPhone = (function () {
   'use strict';
   var PAGE = 60, SERVER = 'media';
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
-  var RAW = function (s) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(s) : s; };
+  // Names as plain text: the TV marks its untranslatable names (I18n.raw gives { s }), which the phone takes as they are.
+  function RAW(v) { return v && typeof v === 'object' && v.s != null ? String(v.s) : v == null ? '' : String(v); }
   function R() { return Media.phoneRows; }
   function md(m) { return (m && m.metadata) || {}; }
   function str(v) { return v == null ? '' : String(v); }
@@ -143,9 +144,9 @@ var MediaPhone = (function () {
     });
     var m = movieOf(key);
     return MediaMoviePage.pageData(m).then(function (p) {
-      return { item: slim(m), info: { kicker: p.kicker, facts: p.facts, badges: p.badges, scores: p.score ? [p.score] : [], people: p.people, logo: p.logo, youtube: p.trailer, trailer: p.trailer ? 'yt:' + p.trailer : '', canMark: true },
+      return { item: slim(m), info: { kicker: RAW(p.kicker), facts: p.facts, badges: p.badges, scores: p.score ? [p.score] : [], people: RAW(p.people), logo: p.logo, youtube: p.trailer, trailer: p.trailer ? 'yt:' + p.trailer : '', canMark: true },
         rows: p.rows.map(function (r) {
-          if (r.kind === 'person') return { title: r.title, kind: 'person', wide: false, items: [], people: r.items.map(function (x) { return { tag: x.tag || '', role: x.role || '', thumb: x.thumb || '', id: '', field: '', sec: '' }; }) };
+          if (r.kind === 'person') return { title: r.title, kind: 'person', wide: false, items: [], people: r.items.map(function (x) { return { tag: RAW(x.tag), role: RAW(x.role), thumb: x.thumb || '', id: '', field: '', sec: '' }; }) };
           return { title: r.title, kind: 'poster', wide: false, items: r.items.map(function (t) { return slim(t.movie); }) };
         }) };
     });

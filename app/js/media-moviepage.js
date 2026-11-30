@@ -199,7 +199,7 @@ var MediaMoviePage = (function () {
      recommendations you have, else your movies of the same first genre, best rated first. */
   function rowsOf(m, x, more) {
     var d = md(m), out = [], mine = MediaStore.movies(null), byId = {};
-    var people = x && x.people && x.people.length ? x.people.map(function (p) { return { tag: RAW(p.name), role: RAW(p.role) || JOB[p.job] || '', thumb: p.photo }; })
+    var people = x && x.people && x.people.length ? x.people.map(function (p) { return { tag: RAW(p.name), role: (p.role ? RAW(p.role) : JOB[p.job] || ''), thumb: p.photo }; })
       : (d.directors || []).map(function (n) { return { tag: RAW(n), role: T('Director') }; }).concat(String(d.cast || '').split(/\s*,\s*/).filter(Boolean).map(function (n) { return { tag: RAW(n), role: '' }; }));
     if (people.length) out.push({ title: T('Cast and crew'), kind: 'person', items: people });
     var col = (more || []).filter(function (y) { return y !== m; });

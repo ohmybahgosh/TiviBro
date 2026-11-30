@@ -45,6 +45,7 @@ function init(opts) {
       localStorage.setItem('tivibro.edits.p1', ${JSON.stringify(JSON.stringify(EDITS))});
       sessionStorage.setItem('demoInit', '1'); }`}
     localStorage.setItem('tivibro.devRelay', '47811');
+    localStorage.setItem('tivibro.alphaNote', '1');   // the alpha note (app.js) seen: it would sit over the recordings and the soaks
     // The recordings are remote-only: keep stray pointer events from opening the side menu.
     ['mousemove', 'mouseover', 'mouseout', 'mouseenter', 'mouseleave'].forEach(t => addEventListener(t, e => e.stopImmediatePropagation(), true));
     addEventListener('DOMContentLoaded', () => {
