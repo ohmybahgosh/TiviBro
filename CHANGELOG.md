@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 246, 2026-11-30)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 246
 
 - **The phone app's My media looks like its Plex tab.**  Home, Top 10, Movies, TV shows and Favorites, each with its shelves in rows and a Library of every title, and search.  A movie's page has the backdrop and logo, facts and badges, Play or Resume on the TV, the trailer, Mark watched, its cast, the rest of its collection and More like this; a show's page plays the next episode and lists its seasons and episodes.  Older TVs keep the old tab.
 
@@ -22,11 +26,7 @@
 
 - **No more tries once the provider refuses your login.**  When the provider answers every request with "refused" (HTTP 401 or 403) and TiviBro has said your login is refused, a channel stops trying straight away instead of every few seconds, which some providers count against the account.
 
-## 0.6.0 (alpha 245, 2026-11-29)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 245
+### In alpha 245
 
 - **My media gets the Plex tab's Top 10s.**  A Top 10 tab with each streaming service's chart (FlixPatrol) and the titles you have, the place big on each poster, and Settings > My media > A Top 10 row for each service to put "Top 10 on Netflix" rows on Home.
 
