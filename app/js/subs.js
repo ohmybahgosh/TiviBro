@@ -90,7 +90,7 @@ var Subs = (function () {
         Log.warn('subs', 'Could not check the key: ' + e.message);
         setup(4, after);                                  // no answer just now: keep it, it's checked on the first search
       });
-    }, 'The long code under "API key" on that page.  Typing it from the TiviBro phone app is easiest: Settings > API keys.', true, 'Save');
+    }, 'The long code under "API key" on that page.  Typing it from the TiviBro phone app is easiest: Settings > Online services.', true, 'Save');
     guideStep = 1; guideAt = 0;
     UI.menu('OpenSubtitles is set up', [
       { label: 'Sign in for more downloads (optional)', sub: 'Without signing in: 5 a day (100 with "Under dev" ticked).  Signed in with your free account: 20.', action: function () {

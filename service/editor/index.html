@@ -2019,8 +2019,8 @@ function setRow(r) {
 // An action row: a whole-row button (opening more when its value ends in ›), or, for one that does its job now or deletes something, a real button.
 function setAction(r, d, v) {
   function run() {
-    // A row that opens another section (the TV's link()): open it here.
-    if (r.go && ST.secs && ST.secs.some(function (x) { return x.id === r.go; })) { ST.sec = r.go; ST.path = []; drawSecs(); setLoad(); history.replaceState(null, '', '#settings/' + r.go); return; }
+    // A row that opens another section (the TV's link()): open it here, on the setting it links to (r.lit).
+    if (r.go && ST.secs && ST.secs.some(function (x) { return x.id === r.go; })) { setFound = r.lit || ''; ST.sec = r.go; ST.path = []; drawSecs(); setLoad(); history.replaceState(null, '', '#settings/' + r.go); return; }
     if (r.phone === 'editor' && r.epage && document.getElementById('p-' + r.epage)) show(r.epage); else setChange(r, 'action');
   }
   var val = String(r.value || ''), opens = r.go || /›$/.test(val);

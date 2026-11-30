@@ -158,6 +158,8 @@ data class SetRow(
     val move: Boolean = false,
     /** Changed here while TiviBro wasn't on the TV's screen: the TV makes it when TiviBro is back (the helper keeps it). */
     val pending: Boolean = false,
+    /** With [go]: the row to light up there (a setting's home, linked from another section).  Older TVs send none. */
+    val lit: String = "",
 ) {
     companion object {
         fun from(j: JSONObject) = SetRow(
@@ -165,7 +167,7 @@ data class SetRow(
             j.optBoolean("on"), j.optJSONArray("options")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(), j.optInt("cur", -1), j.optString("swatch"),
             j.optString("phone"), j.optString("sid"), j.optString("epage"), j.optInt("tv") == 1 || j.optBoolean("tv"), j.optString("ptype"),
             j.optString("look"), j.optInt("attn") == 1, j.optString("style"), j.optString("brief"), j.optString("go"), j.optString("tone"),
-            j.optInt("move") == 1, j.optBoolean("pending"),
+            j.optInt("move") == 1, j.optBoolean("pending"), j.optString("lit"),
         )
     }
 }
@@ -337,6 +339,17 @@ fun SettingsTab(model: AppModel, id: String, startSec: String? = null, onGo: (St
               // Chips across the top for a page with several parts: each jumps to its part (the list's item for its heading).
               val jumps = jumpsOf(cards, if (copy) 1 else 0)
               if (jumps.size >= 3) PartChips(jumps, listState)
+              // A search hit or a link to a setting's home: the list opens scrolled to the card the lit row is in.
+              LaunchedEffect(lit, cards.size) {
+                  if (lit.isBlank()) return@LaunchedEffect
+                  var at = if (copy) 1 else 0
+                  for ((head, rows) in cards) {
+                      val start = at
+                      if (head.isNotBlank()) at++
+                      if (rows.any { it.label == lit }) { listState.scrollToItem(start); break }
+                      at++
+                  }
+              }
               LazyColumn(state = listState, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
                   modifier = Modifier.onGloballyPositioned { val y = it.positionInWindow().y; listBox = y to y + it.size.height }) {
                 // From the helper's copy: what works now and what waits for TiviBro.
@@ -353,7 +366,7 @@ fun SettingsTab(model: AppModel, id: String, startSec: String? = null, onGo: (St
                         onChoose = { v -> change("choice", r, JSONObject().put("v", v)) },
                         onCycle = { d -> change("cycle", r, JSONObject().put("dir", d)) },
                         onOpen = { found = ""; path = path + r.i },
-                        onAction = { if (r.go.isNotBlank() && sections?.any { it.id == r.go } != false) { path = emptyList(); sec = r.go } else press(r) },
+                        onAction = { if (r.go.isNotBlank() && sections?.any { it.id == r.go } != false) { found = r.lit; path = emptyList(); sec = r.go } else press(r) },
                         drag = drag)
                   item(key = "c$n") { SetCard {
                     if (rows.any { it.move }) MovableRows(rows, syncing = moving, edges = edges, onMove = { r, by -> moving = true; change("move", r, JSONObject().put("by", by)) }) { r, d -> one(r, d) }

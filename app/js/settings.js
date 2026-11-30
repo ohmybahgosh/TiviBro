@@ -13,10 +13,10 @@ var Settings = (function () {
      ALIAS: old ids, so links, older phone apps and tests still land somewhere sensible. */
   var SECTIONS = [['language', 'Language'], ['playlists', 'Playlists and accounts'], ['connect', 'Phone app and web editor'], ['guide', 'Guide'], ['channels', 'Channels and groups'],
     ['sports', 'Sports'], ['names', 'Channel and group names'], ['playback', 'Playback'], ['audio', 'Audio and subtitles'], ['recording', 'Recording and live pause'], ['remote', 'Remote and buttons'],
-    ['vod', 'Movies and shows'], ['media', 'My media'], ['plex', 'Plex'], ['reminders', 'Reminders and watchlist'], ['profiles', 'Profiles'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['keys', 'API keys'],
+    ['vod', 'Movies and shows'], ['media', 'My media'], ['plex', 'Plex'], ['reminders', 'Reminders and watchlist'], ['profiles', 'Profiles'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['keys', 'Online services'],
     ['backups', 'Backups and restore points'], ['about', 'System']];
   var PAGES = {};
-  var ALIAS = { lang: 'language', groups: 'channels', updates: 'about', diag: 'about', system: 'about', phone: 'connect', editor: 'connect', watchlist: 'reminders', apikeys: 'keys', tokens: 'keys', subtitles: 'audio',
+  var ALIAS = { lang: 'language', groups: 'channels', updates: 'about', diag: 'about', system: 'about', phone: 'connect', editor: 'connect', watchlist: 'reminders', apikeys: 'keys', tokens: 'keys', services: 'keys', subtitles: 'audio',
     movies: 'vod', shows: 'vod', libraries: 'media', accounts: 'playlists', appearance: 'look', trakt: 'media', buttons: 'remote', livepause: 'recording', teams: 'sports', scores: 'sports' };
   var sec = 1, zone = 'nav', sel = 0, items = [], scrollEl = null, rowEls = [];
   // Phone app: test builds only while the Android app is in the works (release builds show the web editor alone).
@@ -88,13 +88,14 @@ var Settings = (function () {
      (Player.memSafe) the channel stops first, as Settings always did, so the two never fill it together. */
   function heavy(fn) { return function () { if (Player.memSafe && Views.pipOn) Views.pipStop('a reload, on a TV short of memory'); return fn.apply(this, arguments); }; }
   function info(label, value) { return { label: label, info: true, value: function () { return value; } }; }
-  /* A row that opens another section: the one place a setting lives (the TMDB token is under API keys, not in four
+  /* A row that opens another section: the one place a setting lives (the TMDB token is under Online services, not in four
      places).  On the phone it opens that section there (rowData's go). */
   function link(label, sub, id, value) { var it = action(label, sub, function () { section(id); }, value || function () { return '›'; }); it.go = id; it.cls = 'jump'; return it; }
-  /* Rows that live in another section, shown here too, where people look for them (the logo library in Guide, live
-     pause in Playback).  The very same rows, found by label in that section's own list: changing one here changes it
-     there, and the phone and the web editor show them in both places too.  A label that section doesn't show right
-     now (Logo library style with the library off) is left out.  Never nested, so two sections can share both ways. */
+  /* Rows that live in another section, linked from here, where people look for them too (the logo library from
+     Guide, live pause from Playback).  Every setting has one home: here it is a link with its name, what it is set
+     to now and where it lives, and OK opens that section on that row (the phone too, through go and lit).  The
+     row is found by label in that section's own list; a label that section doesn't show right now (Logo library
+     style with the library off) is left out.  Never nested, so two sections can link both ways. */
   var alsoBusy = false;
   function also(id, labels) {
     var fn = SEC_FNS[id] || BY_ID[id];
@@ -103,7 +104,15 @@ var Settings = (function () {
     alsoBusy = true;
     try { list = (fn() || []).filter(Boolean); } catch (e) { list = []; }
     alsoBusy = false;
-    return labels.map(function (l) { return list.filter(function (it) { return !it.head && it.label === l; })[0]; }).filter(Boolean);
+    return labels.map(function (l) { return list.filter(function (it) { return !it.head && it.label === l; })[0]; }).filter(Boolean).map(function (it) { return homeLink(id, it); });
+  }
+  // A link to a setting's home (also): its name, its value now, "In Playback", and OK opens Playback on it.
+  function homeLink(id, it) {
+    var where = SECTIONS.filter(function (x) { return x[0] === id; })[0], name = where ? title(where) : id;
+    var r = link(it.label, I18n.raw(T('In {x}', { x: T(name) })), id, function () { var v = ''; try { v = it.value ? String(it.value() || '') : ''; } catch (e) {} return v && v !== '›' ? v : '›'; });
+    r.action = function () { if (section(id)) showRow(it.label); };
+    r.lit = it.label;
+    return r;
   }
   function page(label, sub, title, fn, value) { var it = action(label, sub, function () { push(title, fn); }, value || function () { return '›'; }); it.page = { title: title, fn: fn }; return it; }
   // A setting changed: kept, the page drawn again, and the phone's copy of Settings made again soon (setsnap.js).
@@ -233,8 +242,8 @@ var Settings = (function () {
     out.push(head('Subtitles from OpenSubtitles'));
     out.push(action('Subtitle languages', 'For Find subtitles (Subtitles in a movie or show\'s menu).  Several at once: English and Spanish (Latin America), say.', function () { Subs.langMenu(function () { build(); }); },
       function () { return Subs.langs().map(Subs.langName).join(', '); }));
-    // The key and sign-in are under Settings > API keys, with TMDB's token.
-    out.push(link('OpenSubtitles key and sign-in', Subs.configured ? (Subs.user ? 'Key saved, signed in as ' + Subs.user : 'Key saved') : 'Not set up yet', 'keys', function () { return Subs.configured ? 'Saved' : 'Not set up'; }));
+    // The key and sign-in are under Settings > Online services, with TMDB's token.
+    out.push(serviceLink('OpenSubtitles', Subs.configured ? 'OpenSubtitles key saved' : 'Set up OpenSubtitles…', function () { return Subs.configured ? (Subs.user ? T('Signed in') : T('Set up')) : T('Not set up'); }));
     out.push(choice('Keep downloaded subtitles', 'A movie or episode you come back to gets its subtitles and timing again, without another download.  Kept on this TV only.', [0, 1, 3, 7], ['Off', '1 day', '3 days', 'A week'],
       function () { return s.keepSubs === 0 ? 0 : +s.keepSubs > 0 ? +s.keepSubs : 7; }, function (v) { s.keepSubs = v; if (!v) Subs.forgetKept(); save(); }));
     // Audio sync (avsync.js): last on the page, so the rows above keep their places for the phone app.
@@ -400,12 +409,12 @@ var Settings = (function () {
   function osRows() {
     var out = [];
     // Not set up yet: the step-by-step setup (subs.js setup()), which also comes to the phone app.
-    if (!Subs.configured) out.push(action('Set up OpenSubtitles (step by step)', 'Free, about two minutes: an account, a key for TiviBro, and you\'re done.  Easiest with the TiviBro phone app open on this page.', function () { Subs.setup(0, function () { build(); }); }, function () { return 'Not set up'; }));
-    else out.push(action('OpenSubtitles API key saved', 'Select to replace it.  It stays on this TV, out of backups.', function () {
+    if (!Subs.configured) out.push(action('Set up OpenSubtitles…', 'Free, about two minutes: an account, a key for TiviBro, and you\'re done.  Easiest with the TiviBro phone app open on this page.', function () { Subs.setup(0, function () { build(); }); }, function () { return 'Not set up'; }));
+    else out.push(action('OpenSubtitles key saved', 'Select to replace it.  It stays on this TV, out of backups.', function () {
       UI.prompt('OpenSubtitles API key', '', function (k) { try { Subs.setKey(k); U.toast(k.trim() ? 'API key saved' : 'API key removed'); build(); } catch (e) { U.toast(e.message, 7000); } }, I18n.t('Empty removes it.  Typing is easier from the phone app.'), true);
     }, function () { return Subs.configured ? 'Saved' : 'Not set'; }));
     if (Subs.configured) out.push(action('Test OpenSubtitles key', 'Asks OpenSubtitles now whether the saved key (and your sign-in) work.', function () { U.toast('Checking with OpenSubtitles…'); Subs.test().then(function (m) { U.toast(m, 7000); live(); }, function (e) { U.toast(e.message, 8000); }); }));
-    if (Subs.configured) out.push(action(Subs.user ? 'Signed in as ' + Subs.user : 'Sign in (optional)', 'Without an account OpenSubtitles allows 5 downloads a day; with a free one, 20.', function () {
+    if (Subs.configured) out.push(action(Subs.user ? 'Signed in as ' + Subs.user : 'Sign in to OpenSubtitles…', 'Without an account OpenSubtitles allows 5 downloads a day; with a free one, 20.', function () {
       UI.prompt('OpenSubtitles username', Subs.user, function (u) {
         if (!u.trim()) { Subs.signIn('', ''); U.toast('Signed out'); build(); return; }
         UI.prompt('Password for ' + u.trim(), '', function (p) {
@@ -417,28 +426,40 @@ var Settings = (function () {
     if (Subs.configured) out.push(action('Remove OpenSubtitles key', 'Downloaded subtitles stay where they are.', function () { Subs.setKey(''); Subs.signIn('', ''); U.toast('OpenSubtitles key removed'); build(); }));
     return out;
   }
-  /* Settings > API keys: every key you paste in one place (the TMDB token for posters and details, the
-     OpenSubtitles key for Find subtitles), each with Test.  Typing them is easiest from the phone app. */
+  /* Settings > Online services: every outside account TiviBro can use, in one place and one pattern: what it is
+     for, set it up (Add, Set up or Connect), Test, then Remove or Disconnect.  TMDB's token for posters and details,
+     OpenSubtitles for Find subtitles, Trakt for watch history and lists, and Plex (its sign-in stays on the Plex
+     page, linked here).  The sections that use one link here (serviceLink).  Typing is easiest from the phone. */
   function apiKeys() {
-    return [info('Paste these from the TiviBro phone app (Settings > API keys): a phone keyboard and copy and paste make it quick.', '')]
-      .concat([head('TMDB: movie and show details and posters')]).concat(tmdbRows().filter(Boolean))
-      .concat([head('OpenSubtitles: subtitles for movies and shows')]).concat(osRows())
-      // Trakt has no key to paste (a code on trakt.tv/activate), but its sign-in belongs with the others.  Its history and lists settings stay on My media.
-      .concat(typeof Trakt === 'undefined' ? [] : [head('Trakt: watch history and lists')].concat(traktAccount(), [link('Trakt history and lists', 'What goes to Trakt and comes back, and its lists as shelves: on My media.', 'media')]));
+    var out = [info('Each is optional.  Keys are easiest to paste from the TiviBro phone app or the web editor.', '')]
+      .concat([head('TMDB: details and posters')]).concat(tmdbRows().filter(Boolean))
+      .concat([head('OpenSubtitles: subtitles')]).concat(osRows())
+      // Trakt has no key to paste (a code on trakt.tv/activate).  What goes to it and comes back, and its lists, stay on My media.
+      .concat(typeof Trakt === 'undefined' ? [] : [head('Trakt: watch history and lists')].concat(traktAccount(), [link('Trakt history and lists', 'What goes to Trakt and comes back, and its lists as shelves.', 'media', function () { return T('In {x}', { x: T('My media') }); })]));
+    if (typeof Plex !== 'undefined') out.push(head('Plex: your own server'), link('Plex account', 'Sign in, choose servers and libraries.', 'plex', function () { return Plex.signedIn() ? T('Signed in') : T('Not signed in'); }));
+    return out;
   }
-  /* Your TMDB token: in Settings > API keys, linked from My media and Movies and shows (Movies on now uses it too). */
+  /* A section's row for an online service (TMDB from Movies and shows, OpenSubtitles from Audio and subtitles):
+     its name and whether it is set up, opening Online services on it. */
+  function serviceLink(name, label, state) {
+    var r = link(name, I18n.raw(T('In {x}', { x: T('Online services') })), 'keys', state);
+    r.action = function () { if (section('keys')) showRow(label); };
+    r.lit = label;
+    return r;
+  }
+  /* Your TMDB token: in Settings > Online services, linked from My media and Movies and shows (Movies on now uses it too). */
   function tmdbRows() {
     var hasToken = MediaStore.preferences().tmdbConfigured;
     return [
-      phoneDoes('tmdb-token', action(hasToken ? 'TMDB API token saved' : 'Add TMDB API token', hasToken ? 'Token saved on this TV.  Select to replace it, or use the web editor.' : 'Create your own free API key or Read Access Token at themoviedb.org/settings/api.  The web editor is easier for pasting it.  It gives My media its posters and details, and finds the movies in your guide.', function () { UI.prompt(hasToken ? 'Replace TMDB API token' : 'TMDB API key or Read Access Token', '', function (token) { if (!token.trim()) return; U.toast('Checking TMDB access…'); Media.setTmdbToken(token).then(function () { U.toast('TMDB token saved on this TV'); if (typeof Movies !== 'undefined') Movies.poke(); live(); }, function (e) { U.toast(e.message, 6000); }); }, T('The token stays on this TV and is excluded from backups.'), true); }, function () { return MediaStore.preferences().tmdbConfigured ? 'Saved' : 'Not set'; })),
+      phoneDoes('tmdb-token', action(hasToken ? 'TMDB token saved' : 'Add TMDB token…', hasToken ? 'Token saved on this TV.  Select to replace it, or use the web editor.' : 'Create your own free API key or Read Access Token at themoviedb.org/settings/api.  The web editor is easier for pasting it.  It gives My media its posters and details, and finds the movies in your guide.', function () { UI.prompt(hasToken ? 'Replace TMDB token' : 'TMDB API key or Read Access Token', '', function (token) { if (!token.trim()) return; U.toast('Checking TMDB access…'); Media.setTmdbToken(token).then(function () { U.toast('TMDB token saved on this TV'); if (typeof Movies !== 'undefined') Movies.poke(); live(); }, function (e) { U.toast(e.message, 6000); }); }, T('The token stays on this TV and is excluded from backups.'), true); }, function () { return MediaStore.preferences().tmdbConfigured ? 'Saved' : 'Not set'; })),
       hasToken && action('Test TMDB token', 'Asks TMDB now whether the saved token works.', function () { U.toast('Checking the TMDB token…'); Media.testTmdbToken().then(function (m) { U.toast(m, 5000); }, function (e) { U.toast(e.message, 7000); }); }),
       hasToken && action('Remove TMDB token', 'Saved movie details remain available.', function () { Media.setTmdbToken('').then(function () { if (typeof Movies !== 'undefined') Movies.poke(); live(); }); })
     ].filter(Boolean);
   }
-  // My media and Movies and shows point to the one place the token lives (API keys).
+  // My media and Movies and shows point to the one place the token lives (Online services).
   function tmdbLink() {
     var has = MediaStore.preferences().tmdbConfigured;
-    return link('TMDB API token', has ? 'Saved on this TV.  Test or replace it under API keys.' : 'Not set yet.  It\'s under API keys, with the OpenSubtitles key.', 'keys');
+    return serviceLink('TMDB', has ? 'TMDB token saved' : 'Add TMDB token…', function () { return MediaStore.preferences().tmdbConfigured ? T('Set up') : T('Not set up'); });
   }
   /* ---------- My media: source management and preferences live outside the movie browser ---------- */
   var mediaLoaded = false;
@@ -651,7 +672,7 @@ var Settings = (function () {
   /* ---------- Trakt: watch history both ways, and its lists as My media shelves ---------- */
   var KIND_V = ['both', 'movies', 'shows'], KIND_L = ['Movies and TV shows (Home)', 'Movies (Movies tab)', 'TV shows (TV shows tab)'];
   function traktErr(e) { if (e && e.message !== 'Stopped.') U.toast(e.message || 'Trakt did not answer.', 7000); }
-  /* Trakt's sign-in (connect with a code, sync, disconnect): on My media's Trakt rows and under API keys. */
+  /* Trakt's sign-in (connect with a code, sync, disconnect): under Online services, linked from My media. */
   function traktAccount() {
     var out = [], code = Trakt.pendingCode();
     if (code) {
@@ -682,8 +703,8 @@ var Settings = (function () {
   function trakt() {
     if (typeof Trakt === 'undefined') return [info('Trakt is not available in this version.', '')];
     var out = [info('Trakt keeps what you\'ve watched in step across TiviBro, your phone and other apps, and its lists (your watchlist, your own lists, anyone\'s public list, trending and popular) become shelves on My media that show only what you can watch.  Your Trakt sign-in stays on this TV.  TiviBro uses Trakt but is not endorsed or certified by Trakt.', '')];
-    out.push(head('Account'));
-    out = out.concat(traktAccount());
+    // Connecting lives in Online services with the other accounts; what Trakt does lives here.
+    out.push(head('Account'), serviceLink('Trakt account', Trakt.connected() ? 'Sync now' : 'Connect Trakt', function () { return Trakt.connected() ? I18n.raw(Trakt.user()) : T('Not connected'); }));
     out.push(head('Watch history'),
       toggle('Mark as watched on Trakt', 'When you finish a movie or episode on My media, it goes on your Trakt history (kept and sent later if Trakt can\'t be reached).  Where you stop partway goes to Trakt too, so other apps can continue from there.', function () { return Trakt.settings().watchedOut; }, function (v) { Trakt.setSettings({ watchedOut: v }); paint(); }),
       toggle('Bring my Trakt history in', 'What you watched on other apps shows as watched here, so Next up and Not watched yet follow along, and what you paused elsewhere is in Continue watching.', function () { return Trakt.settings().historyIn; }, function (v) { Trakt.setSettings({ historyIn: v }); paint(); }));
@@ -1822,7 +1843,7 @@ var Settings = (function () {
     out.push(toggle('Series details in the guide', 'For the series in your guide and on the Shows screen: a poster, when it started, its network, genres and rating, and each episode\'s own title and summary (in the guide when it gives the season and episode).  On the Shows screen it fills in what your provider\'s details leave out.  From TMDB or TheTVDB, as set above.  Only a show\'s name and episode numbers leave the TV.',
       function () { return s.guideSeries !== false; }, function (v) { s.guideSeries = v; save(true); if (typeof Series !== 'undefined') Series.poke(); }));
     out.push(tmdbLink());
-    if (!MediaStore.preferences().tmdbConfigured && (Media.metaPref('movie') === 'tmdb' || Media.metaPref('show') === 'tmdb')) out.push(info('Needs a TMDB token: add one under API keys (above), free from themoviedb.org.  The same token gives My media its posters.', ''));
+    if (!MediaStore.preferences().tmdbConfigured && (Media.metaPref('movie') === 'tmdb' || Media.metaPref('show') === 'tmdb')) out.push(info('Needs a TMDB token: add one under Online services (TMDB, above), free from themoviedb.org.  The same token gives My media its posters.', ''));
     return out;
   }
 
@@ -3140,7 +3161,7 @@ var Settings = (function () {
            of them, like No guide wanted or a league's teams) isn't one (I18n.known: the translations have it). */
         var own = typeof it.label === 'string' && (!I18n.known || I18n.known(it.label));
         if (own) out.push({ sec: secId, chain: chain, trail: trail, label: it.label, sub: it.sub || '' });
-        // A page that is another section (API keys from My media) is found under that section, once.
+        // A page that is another section (Online services from My media) is found under that section, once.
         if (it.page && depth < 3 && own && FNS.indexOf(it.page.fn) < 0) { var l2; try { l2 = it.page.fn(); } catch (e) { l2 = null; } walk(secId, l2, chain.concat([it.page]), trail.concat([it.page.title]), depth + 1); }
       });
     }
@@ -3410,6 +3431,7 @@ var Settings = (function () {
     if (it.tv) r.tv = 1;
     if (it.move) r.move = 1;              // can be dragged to another place (op "move")
     if (it.go) r.go = it.go;                // a row that opens another section (link): the phone opens it there
+    if (it.lit) r.lit = String(T(it.lit));  // ...on this row (a setting's home, also): lit up as a search hit is
     // The row's look (the Settings overhaul): its kind, whether it wants you, a tip or a jump, the first sentence.
     r.look = kindOf(it);
     if (it.attn) r.attn = 1;

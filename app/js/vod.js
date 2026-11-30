@@ -959,7 +959,7 @@ var Vod = (function () {
   /* A provider's show with no trailer of its own: TMDB's, with your token (series.js finds the show). */
   var tmdbTr = {}, tmdbTrP = {};
   var saidNoToken = false;
-  /* The TMDB token as of the last trailer look-up.  One added or changed since (Settings > API keys, the phone or
+  /* The TMDB token as of the last trailer look-up.  One added or changed since (Settings > Online services, the phone or
      the web editor) clears what was found without it, so titles with no trailer look again without a restart
      (discussion #36: trailers only showed up after restarting the app). */
   var trTok = null;

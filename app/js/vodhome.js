@@ -171,7 +171,7 @@ var VodHome = (function () {
   /* Red > Add a streaming service… / Add a genre…: the list from TMDB, ★ on the ones already shelves.  OK adds one
      (at the end; Arrange moves it) or takes it off. */
   function addMenu(type) {
-    if (!token()) return U.toast('Rows from TMDB need a TMDB token (Settings > API keys)');
+    if (!token()) return U.toast('Rows from TMDB need a TMDB token (Settings > Online services)');
     U.toast('Loading the list from TMDB…');
     catalog(type, function (list) {
       if (!list.length) return U.toast('TMDB didn\'t answer.  Try again in a moment.');
