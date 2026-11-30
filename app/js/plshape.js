@@ -113,7 +113,8 @@ var PlShape = (function () {
      A pair without a known name ("&seekable=0") is one of Kodi's own options and is left out. */
   function headers(text, out) {
     var parts = String(text || '').split('&');
-    function val(v) { try { return decodeURIComponent(v).trim(); } catch (e) { return v.trim(); } }
+    // A value as written, decoded; double quotes around it come off (a User-Agent with spaces is written "My Player 1.0").
+    function val(v) { try { v = decodeURIComponent(v).trim(); } catch (e) { v = v.trim(); } return v.length > 1 && v.charAt(0) === '"' && v.charAt(v.length - 1) === '"' ? v.slice(1, -1) : v; }
     for (var i = 0; i < parts.length; i++) {
       var eq = parts[i].indexOf('='), name = eq > 0 ? parts[i].slice(0, eq).trim() : '', v = eq > 0 ? val(parts[i].slice(eq + 1)) : '';
       if (!/^[A-Za-z][A-Za-z0-9-]{0,59}$/.test(name) || !v) continue;

@@ -74,6 +74,8 @@ async function netFor(port, playlist) {
   ok('Origin is kept, and a cookie (as TiviMate sends it), but never Host or Kodi\'s own options', ch2[0].hdr && ch2[0].hdr.Origin === 'https://site.example' && ch2[0].hdr.H && ch2[0].hdr.H.Cookie === 'x=1' && !ch2[0].hdr.H.Host && !ch2[0].hdr.H.seekable, JSON.stringify(ch2[0].hdr));
   a = await get(Net.wrap(ch2[0].url, { pl: pl, ua: ch2[0].ua, hdr: ch2[0].hdr }));
   ok('the helper sends the channel\'s Referer, Origin and cookie', a.body === '/three.ts viu R=https://site.example/play O=https://site.example C=x=1', a.body);
+  const ch4 = PlShape.parseM3U('#EXTM3U\n#EXTINF:-1,Five\n' + U + '/five.ts|User-Agent="My Player 1.0"\n').channels;
+  ok('a quoted User-Agent loses its quotes (a value with spaces is written so)', ch4[0].ua === 'My Player 1.0', JSON.stringify(ch4[0]));
   // #EXTHTTP (OTT Navigator's JSON headers) and Kodi's stream_headers, as on Jio's and issue #201's playlists.
   const ch3 = PlShape.parseM3U('#EXTM3U\n#EXTINF:-1,Four\n#EXTHTTP:{"User-Agent":"plaYtv","cookie":"__hdnea__=abc"}\n#KODIPROP:inputstream.adaptive.stream_headers=X-Forwarded-For=59.1.2.3\n' + U + '/four.mpd\n').channels;
   ok('#EXTHTTP and stream_headers: User-Agent, cookie and X-Forwarded-For', ch3[0].ua === 'plaYtv' && ch3[0].hdr && ch3[0].hdr.H.Cookie === '__hdnea__=abc' && ch3[0].hdr.H['X-Forwarded-For'] === '59.1.2.3', JSON.stringify(ch3[0]));

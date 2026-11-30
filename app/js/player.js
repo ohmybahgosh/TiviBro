@@ -337,10 +337,14 @@ var Player = (function () {
   /* Kodi's licence_key: "URL|Header=v&Header2=v|R{SSM}|R" for a licence server; for ClearKey also
      "kid:key,kid:key" in hex, or the JSON a ClearKey server would answer. */
   var DRM_SYS = { widevine: 'com.widevine.alpha', playready: 'com.microsoft.playready', clearkey: 'org.w3.clearkey' };
+  // A host's site, its last two labels ("cdn.jio.com" and "tv.jio.com" are one site), for which headers may go where.
+  function siteOf(u) { var m = /^https?:\/\/([^\/?#:]+)/i.exec(String(u || '')); return m ? m[1].toLowerCase().split('.').slice(-2).join('.') : ''; }
   function dashProtection(drm, pw) {
     var key = String(drm.key || '').trim(), sys = DRM_SYS[drm.type], out = {}, o = {};
     if (!sys) return null;
-    if (drm.type === 'clearkey' && !/^https?:\/\//i.test(key)) {
+    if (drm.type === 'clearkey' && !key) {
+      // ClearKey with nothing more: the licence server the stream's manifest names (its dashif:laurl), as Kodi does.
+    } else if (drm.type === 'clearkey' && !/^https?:\/\//i.test(key)) {
       var keys = clearKeysOf(key);
       if (!keys) return null;
       o.clearkeys = keys;
@@ -359,9 +363,12 @@ var Player = (function () {
       if (Net.active) {
         var own = {}, ct = {};
         Object.keys(hdr).forEach(function (k) { if (/^content-type$/i.test(k)) ct[k] = hdr[k]; else own[k] = hdr[k]; });
-        // The channel's own headers (a cookie, X-Forwarded-For) go to the licence server too, as on OTT Navigator; the
-        // licence's own win.
-        var h2 = Object.assign({}, ref || pw.hdr || {}), both = Object.assign({}, (pw.hdr && pw.hdr.H) || {}, own);
+        /* The channel's own headers (X-Forwarded-For, a provider's) go to the licence server too, as on OTT Navigator;
+           the licence's own win.  Its cookie and Authorization only when the licence server is on the stream's own
+           domain: a login for the stream isn't handed to another company's server. */
+        var chH = Object.assign({}, (pw.hdr && pw.hdr.H) || {}), sameSite = siteOf(url) && siteOf(url) === siteOf(pw.url || '');
+        if (!sameSite) Object.keys(chH).forEach(function (k) { if (/^(cookie|authorization)$/i.test(k)) delete chH[k]; });
+        var h2 = Object.assign({}, ref || pw.hdr || {}), both = Object.assign(chH, own);
         if (Object.keys(both).length) h2.H = both; else delete h2.H;
         o.serverURL = Net.wrap(url, { pl: pw.pl, ua: ua || pw.ua, hdr: h2 });
         hdr = ct;
@@ -420,6 +427,7 @@ var Player = (function () {
          dash.js's live scheduler stuck after its first buffer on webOS and Tizen). */
       play: function () { try { if (pl) return pl.play(); } catch (e) {} return video.play(); }
     };
+    pw.url = url;      // the stream's address, for which of its headers may go to the licence server
     var prot = drm ? dashProtection(drm, pw) : null;
     if (drm && !prot) { setTimeout(function () { if (!dead) fail('media', 'the ' + drm.type + ' licence in the playlist could not be read', false, false, 0); }, 0); return api; }
     /* A ClearKey key server that turned the standard request down (or answered something unreadable): asked once more
