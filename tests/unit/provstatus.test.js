@@ -55,6 +55,9 @@ P._reset(); toasts.length = 0;
 P.note(api, false, 401, 'api'); step(1000); P.note(api, false, 401, 'api'); step(1000); P.note(api, false, 401, 'api');
 const a = P.now()[0] || {};
 ok('a login refused three times: says so, and what to tell them', /login/.test(a.title || '') && /login is refused/.test(a.tell || ''), JSON.stringify(a).slice(0, 200));
+ok('and the player is told to stop trying channels there (issue #221)', P.refused(api) === true);
+P._reset();
+ok('a provider with no refusals is not refused', P.refused(api) === false);
 
 // Requests elsewhere never count against the provider; the helper's own address is ignored.
 P._reset(); toasts.length = 0;

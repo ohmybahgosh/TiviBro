@@ -121,6 +121,10 @@ var ProvStatus = (function () {
       return probe(u).then(function (r) { note(u, r.ok, r.code, 'api'); return { host: h, ok: r.ok, code: r.code }; });
     }).concat([other])).then(function (rs) { emit(); return { providers: rs.slice(0, -1), internet: rs[rs.length - 1] }; });
   }
-  return { note: note, now: now, checkNow: checkNow, classify: classify, hostOf: hostOf, onChange: function (f) { listeners.push(f); },
+  /* Has the provider at this address refused the login lately (401 or 403 again and again, nothing going through)?
+     The player stops trying a channel there then: more tries can't help, and a provider that counts refused tries
+     can lock the account for them (issue #221). */
+  function refused(h) { var s = state(hostOf(h)); return !!(s && s.what === 'auth'); }
+  return { note: note, now: now, checkNow: checkNow, classify: classify, hostOf: hostOf, refused: refused, onChange: function (f) { listeners.push(f); },
     get otherOk() { return otherOk; }, _reset: function () { hosts = {}; told = {}; otherOk = 0; } };
 })();

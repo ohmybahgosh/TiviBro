@@ -746,6 +746,13 @@ var Player = (function () {
         Log.warn('player', 'HTTP ' + http + ': the provider doesn\'t have this channel; not retrying');
         return giveUp(myToken);
       }
+      // The provider refuses the login now (provstatus.js): no more tries and no other engine, which only add refused
+      // requests to the account (issue #221: 403 every few seconds after "Your login is refused").
+      if ((http === 401 || http === 403) && !st.started && typeof ProvStatus !== 'undefined' && ProvStatus.refused && ProvStatus.refused(cur.origUrl || url)) {
+        cur.lastHttp = http;
+        Log.warn('player', 'HTTP ' + http + ': the provider refuses the login now; not retrying');
+        return giveUp(myToken);
+      }
       if (http && !st.started && kind !== 'native') {
         cur.httpFails = (cur.httpFails || 0) + 1;
         cur.lastHttp = http;

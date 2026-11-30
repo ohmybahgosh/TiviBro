@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **No more tries once the provider refuses your login.**  When the provider answers every request with "refused" (HTTP 401 or 403) and TiviBro has said your login is refused, a channel stops trying straight away instead of every few seconds, which some providers count against the account.
+
 ## 0.6.0 (alpha 245, 2026-11-29)
 
 Pre-release: expect rough edges, and keep a backup before installing.
