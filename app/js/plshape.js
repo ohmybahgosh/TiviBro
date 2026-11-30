@@ -96,22 +96,39 @@ var PlShape = (function () {
   var ATTR = /([a-zA-Z0-9\-_]+)="([^"]*)"/g;
   /* Request options after the address, the Kodi and TiviMate way: "http://host/1.ts|User-Agent=Agent&Referer=...".
      They are not part of the address (a provider answers it with an error), so they come off; the
-     User-Agent, Referer and Origin stay with the channel for the helper to send (Net.wrap's ua and hdr). */
+     User-Agent, Referer and Origin stay with the channel for the helper to send (Net.wrap's ua and hdr), and so do
+     the others, as TiviMate, OTT Navigator and Kodi send them: a cookie or CDN token ("cookie=__hdnea__=..." on
+     Jio's channels), "X-Forwarded-For=..." (issue #201's playlist, on 112 DASH channels), a provider's own. */
   var OPTS = /^[A-Za-z][A-Za-z0-9-]*=/;
   function options(url) {
     var bar = url.indexOf('|');
     if (bar < 0 || !OPTS.test(url.slice(bar + 1))) return null;
-    var out = { url: url.slice(0, bar).trim(), ua: '', hdr: null }, parts = url.slice(bar + 1).split('&');
+    var out = { url: url.slice(0, bar).trim(), ua: '', hdr: null };
+    headers(url.slice(bar + 1), out);
+    return out;
+  }
+  // Headers that steer the connection itself: never taken from a playlist.
+  var NOT_SENT = /^(host|content-length|connection|transfer-encoding|te|trailer|upgrade|keep-alive|expect|range|accept-encoding|proxy-.*)$/i;
+  /* "Name=value&Name2=value2" (after a "|", or Kodi's stream_headers) onto out: { ua, hdr: { Referer, Origin, H } }.
+     A pair without a known name ("&seekable=0") is one of Kodi's own options and is left out. */
+  function headers(text, out) {
+    var parts = String(text || '').split('&');
     function val(v) { try { return decodeURIComponent(v).trim(); } catch (e) { return v.trim(); } }
     for (var i = 0; i < parts.length; i++) {
-      var m = /^(user-agent|referr?er|origin)=(.*)$/i.exec(parts[i]);
-      if (!m) continue;
-      var k = m[1].toLowerCase(), v = val(m[2]);
-      if (k === 'user-agent') out.ua = v;
-      // Referer and Origin go with the channel too, for the helper to send (issue #78's follow-up).
-      else if (v && /^https?:\/\//i.test(v)) (out.hdr || (out.hdr = {}))[k === 'origin' ? 'Origin' : 'Referer'] = v.slice(0, 500);
+      var eq = parts[i].indexOf('='), name = eq > 0 ? parts[i].slice(0, eq).trim() : '', v = eq > 0 ? val(parts[i].slice(eq + 1)) : '';
+      if (!/^[A-Za-z][A-Za-z0-9-]{0,59}$/.test(name) || !v) continue;
+      header(out, name, v);
     }
-    return out;
+  }
+  // One header onto out: the User-Agent and Referer and Origin in their places, the rest by name (at most 20).
+  function header(out, name, v) {
+    var k = name.toLowerCase();
+    if (k === 'user-agent') { if (!out.ua) out.ua = String(v).slice(0, 300); return; }
+    // Referer and Origin go with the channel too, for the helper to send (issue #78's follow-up).
+    if (k === 'referer' || k === 'referrer' || k === 'origin') { if (/^https?:\/\//i.test(v)) (out.hdr || (out.hdr = {}))[k === 'origin' ? 'Origin' : 'Referer'] = String(v).slice(0, 500); return; }
+    if (NOT_SENT.test(name) || /^(seekable|verifypeer|noshout|cookies)$/i.test(name)) return;
+    var h = (out.hdr || (out.hdr = {})).H || (out.hdr.H = {});
+    if (Object.keys(h).length < 20) h[k === 'cookie' ? 'Cookie' : name] = String(v).replace(/[\r\n]/g, '').slice(0, 4000);
   }
   /* #KODIPROP and #EXTVLCOPT lines onto the channel: DASH (an .mpd address, or Kodi's manifest_type or
      mimetype), its licence (inputstream.adaptive.license_type and license_key: Widevine, PlayReady or
@@ -144,6 +161,13 @@ var PlShape = (function () {
     if (lt) ch.drm = { type: lt, key: lk.slice(0, 4000) };
     else if (pr['inputstream.adaptive.drm_legacy'] || pr['inputstream.adaptive.drm']) ch.drm = newDrm(pr) || undefined;
     if (!ch.drm) delete ch.drm;
+    // Headers from #EXTHTTP (JSON) and Kodi's stream_headers / manifest_headers ("a=b&c=d"), with the address's own.
+    var more = { ua: ch.ua || '', hdr: ch.hdr || null };
+    if (pr['#exthttp']) { var hj = null; try { hj = JSON.parse(pr['#exthttp']); } catch (e) {} if (hj && typeof hj === 'object') Object.keys(hj).slice(0, 30).forEach(function (k) { if (/^[A-Za-z][A-Za-z0-9-]{0,59}$/.test(k) && typeof hj[k] === 'string' && hj[k]) header(more, k, hj[k]); }); }
+    if (pr['inputstream.adaptive.stream_headers']) headers(pr['inputstream.adaptive.stream_headers'], more);
+    if (pr['inputstream.adaptive.manifest_headers']) headers(pr['inputstream.adaptive.manifest_headers'], more);
+    if (more.ua) ch.ua = more.ua;
+    if (more.hdr) ch.hdr = more.hdr;
     if (!ch.ua && pr['http-user-agent']) ch.ua = pr['http-user-agent'].slice(0, 300);
     var ref = pr['http-referrer'] || pr['http-referer'];
     if (ref && /^https?:\/\//i.test(ref) && !(ch.hdr && ch.hdr.Referer)) (ch.hdr || (ch.hdr = {})).Referer = ref.slice(0, 500);
@@ -173,6 +197,9 @@ var PlShape = (function () {
           while ((a = ATTR.exec(meta))) cur.attrs[a[1].toLowerCase()] = a[2];
         } else if (L.indexOf('#EXTGRP:') === 0 && cur) {
           cur.attrs['group-title'] = cur.attrs['group-title'] || L.slice(8).trim();
+        } else if (L.indexOf('#EXTHTTP:') === 0) {
+          // OTT Navigator's and TiviMate's headers as JSON ({"User-Agent":"...","cookie":"..."}): see withProps.
+          props['#exthttp'] = L.slice(9).trim().slice(0, 8000);
         } else if (L.indexOf('#KODIPROP:') === 0 || L.indexOf('#EXTVLCOPT:') === 0) {
           // Kodi's and VLC's per-channel options, before or after #EXTINF: DASH and its licence (discussion
           // #79), a User-Agent or Referer.  Kept until the channel's address.

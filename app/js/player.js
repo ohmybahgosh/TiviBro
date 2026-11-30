@@ -309,7 +309,8 @@ var Player = (function () {
     return dashLoading;
   }
   // A ClearKey id or key as dash.js takes it (base64url): written as 32 hex digits, or already in base64 (issue #187).
-  function keyB64(v) { return /^[0-9a-f]{32}$/i.test(v) ? b64url(v) : String(v).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  // A key or key id as base64url: from hex (a UUID's dashes too), base64 or base64url.
+  function keyB64(v) { var h = String(v).replace(/-/g, ''); return /^[0-9a-f]{32}$/i.test(h) ? b64url(h) : String(v).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function b64url(hex) {
     var bin = ''; for (var i = 0; i + 1 < hex.length; i += 2) bin += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -322,7 +323,16 @@ var Player = (function () {
     if (!sys) return null;
     if (drm.type === 'clearkey' && !/^https?:\/\//i.test(key)) {
       var keys = {};
-      if (/^\s*\{/.test(key)) { try { (JSON.parse(key).keys || []).forEach(function (k) { if (k.kid && k.k) keys[k.kid] = k.k; }); } catch (e) {} }
+      /* The ways playlists write them (as OTT Navigator and IPTVnator read them): the JWK set a ClearKey server answers,
+         that set in base64, a {"kid": "key"} map, or kid:key pairs; each side hex (a UUID too), base64 or base64url. */
+      if (!/^\s*[\{\[]/.test(key) && /^[A-Za-z0-9+/=_-]{40,}$/.test(key) && key.indexOf(':') < 0) { try { var dec = atob(key.replace(/-/g, '+').replace(/_/g, '/')); if (/^\s*\{/.test(dec)) key = dec; } catch (e) {} }
+      if (/^\s*\{/.test(key)) {
+        try {
+          var kj = JSON.parse(key);
+          if (Array.isArray(kj.keys)) kj.keys.forEach(function (k) { if (k && k.kid && k.k) keys[keyB64(k.kid)] = keyB64(k.k); });
+          else Object.keys(kj).forEach(function (kid) { if (typeof kj[kid] === 'string') keys[keyB64(kid)] = keyB64(kj[kid]); });
+        } catch (e) {}
+      }
       else key.split(/[,\s]+/).forEach(function (pair) { var m = /^([0-9A-Za-z+/_=-]{16,48}):([0-9A-Za-z+/_=-]{16,48})$/.exec(pair); if (m) keys[keyB64(m[1])] = keyB64(m[2]); });
       if (!Object.keys(keys).length) return null;
       o.clearkeys = keys;
@@ -341,7 +351,10 @@ var Player = (function () {
       if (Net.active) {
         var own = {}, ct = {};
         Object.keys(hdr).forEach(function (k) { if (/^content-type$/i.test(k)) ct[k] = hdr[k]; else own[k] = hdr[k]; });
-        var h2 = Object.assign({}, ref || pw.hdr || {}); if (Object.keys(own).length) h2.H = own;
+        // The channel's own headers (a cookie, X-Forwarded-For) go to the licence server too, as on OTT Navigator; the
+        // licence's own win.
+        var h2 = Object.assign({}, ref || pw.hdr || {}), both = Object.assign({}, (pw.hdr && pw.hdr.H) || {}, own);
+        if (Object.keys(both).length) h2.H = both; else delete h2.H;
         o.serverURL = Net.wrap(url, { pl: pw.pl, ua: ua || pw.ua, hdr: h2 });
         hdr = ct;
       } else o.serverURL = url;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Every header a playlist gives now goes with the stream.**  Headers after a channel's address ("|cookie=...", "|X-Forwarded-For=..."), #EXTHTTP lines and Kodi's stream_headers are sent with the stream and its licence request, as TiviMate, OTT Navigator and Kodi send them.  Before, only the User-Agent, Referer and Origin were, so channels that need a cookie or a CDN token (Jio's among them) were refused.  ClearKey keys are also read in every form playlists write them: a {"kid":"key"} map, a key set in base64, and key ids with dashes.
+
 - **Hold OK on a playback error sends a report.**  When a channel or a movie won't play, Hold OK on its error opens an issue straight from the TV, with the log and the logins and server names taken out, and TiviBro tells you when it's answered.  The first time an alpha starts, a short note says what an alpha is and how to report a problem.
 
 - **Reports from TVs with 1 GB of memory show how full it was.**  On these TVs the network helper notes the TV's free memory and the size of TiviBro's page every so often, and every report (including the one sent after TiviBro closed unexpectedly) has the readings, without turning on Detailed logging.

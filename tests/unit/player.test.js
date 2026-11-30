@@ -62,7 +62,7 @@ function setup(opts) {
     ctx.Store.playlist = { id: 'p1' };
   }
   if (opts.mp4Subs) ctx.Mp4Subs = opts.mp4Subs;
-  ctx.window = ctx;
+  ctx.window = ctx; ctx.btoa = btoa; ctx.atob = atob;
   vm.createContext(ctx);
   const load = (f, name) => vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js', f), 'utf8') + '\nthis.' + name + ' = ' + name + ';', ctx);
   load('caps.js', 'Caps'); if (opts.memo) load('playmemo.js', 'PlayMemo'); load('player.js', 'Player');
@@ -960,6 +960,15 @@ ok('other files play directly, without subtitle extraction', mp4.calls.length ==
   t = setup({ settings: { engine: 'native' } });
   t.P.play({ n: 'Plain', url: 'http://p/live/u/p/7.m3u8' });
   ok('...an ordinary channel keeps the TV\'s player', !t.made.length || t.last().kind !== 'hls', t.made.map(x => x.kind).join(','));
+}
+
+// ClearKey keys written every way playlists write them (OTT Navigator's and IPTVnator's forms): all the same key.
+{
+  const t = setup({});
+  const want = JSON.stringify({ AAECAwQFBgcICQoLDA0ODw: 'ABEiM0RVZneImaq7zN3u_w' }), kid = '000102030405060708090a0b0c0d0e0f', key = '00112233445566778899aabbccddeeff';
+  const jwk = JSON.stringify({ keys: [{ kty: 'oct', kid: 'AAECAwQFBgcICQoLDA0ODw', k: 'ABEiM0RVZneImaq7zN3u_w' }], type: 'temporary' });
+  const forms = { 'kid:key hex': kid + ':' + key, 'a UUID kid': '00010203-0405-0607-0809-0a0b0c0d0e0f:' + key, 'the JWK set': jwk, 'the JWK set in base64': Buffer.from(jwk).toString('base64'), 'a {kid: key} map': JSON.stringify({ [kid]: key }) };
+  Object.keys(forms).forEach((f) => { const p = t.P._dashProtection({ type: 'clearkey', key: forms[f] }, {}); ok('ClearKey keys as ' + f, p && JSON.stringify(p['org.w3.clearkey'].clearkeys) === want, JSON.stringify(p)); });
 }
 
 p152.then(() => {
