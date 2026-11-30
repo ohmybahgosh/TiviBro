@@ -72,6 +72,8 @@ var Profiles = (function () {
       save();
       if (typeof Log !== 'undefined') Log.info('profiles', 'Switched to ' + (to.kids ? 'a Kids profile' : to.id ? 'another profile' : 'the first profile'));
       if (typeof Library !== 'undefined') Library.dirty();
+      // Into a Kids profile: a channel outside its groups stops.
+      if (to.kids && typeof Views !== 'undefined' && Views.playing && Library.kidOk && !Library.kidOk(Views.playing)) Views.stopAll();
       if (typeof Views !== 'undefined') { Views.applyLook(); Views.buildTabs(); Views.refreshLists(true); Views.switchTab(Views.home()); }
       U.toast(T('Watching as {x}', { x: RAW(to.name) }), 3000);
       if (done) done();
