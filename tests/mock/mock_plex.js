@@ -55,6 +55,8 @@ function route(state, req, port) {
   if (/^\/library\/parts\/\d+$/.test(p) && req.method === 'PUT') { state.partPut = q; return [200, null]; }
   if (/^\/library\/parts\/7\/indexes\/sd\/\d+$/.test(p)) { state.preview = p; return [200, PNG, 'image/png']; }
   if (p === '/library/streams/3') { state.subFile = true; return [200, '1\n00:00:01,000 --> 00:00:04,000\nHello from Plex\n', 'text/plain']; }
+  // A large MKV part the test hands over (state.bigPart: { body, total }), answered as the part from byte 0.
+  if (p === '/library/parts/8/1700000000/file.mkv' && state.bigPart) return [206, state.bigPart.body, 'video/x-matroska', { 'Content-Range': 'bytes 0-' + (state.bigPart.total - 1) + '/' + state.bigPart.total }];
   if (p === '/library/parts/7/1700000000/file.mkv') { state.range = req.headers.range; return [206, 'MKVBYTES', 'video/x-matroska']; }
   // A show (40) with three episodes (41 to 43), each playing the same file: for Up next and Still watching?
   if (p === '/library/metadata/40/allLeaves') return [200, { MediaContainer: { Metadata: [41, 42, 43].map(function (k, i) { return Object.assign(episode(k, i + 1), { grandparentRatingKey: '40', viewOffset: 0 }); }) } }];
@@ -94,7 +96,7 @@ function start(cb) {
   var srv = http.createServer(function (req, res) {
     state.seen.push({ path: req.url, headers: req.headers });
     var r = route(state, req, srv.address().port);
-    res.writeHead(r[0], { 'Content-Type': r[2] || 'application/json' });
+    res.writeHead(r[0], Object.assign({ 'Content-Type': r[2] || 'application/json' }, r[3] || {}));   // r[3]: more headers
     res.end(r[1] == null ? '' : typeof r[1] === 'string' || Buffer.isBuffer(r[1]) ? r[1] : JSON.stringify(r[1]));
   });
   srv.listen(0, '127.0.0.1', function () { cb({ port: srv.address().port, state: state, close: function (f) { srv.close(f); } }); });

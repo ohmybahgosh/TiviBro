@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Subtitles inside Plex MKV episodes show again.**  On many web episodes the subtitles sit in the file with nothing pointing at them, so TiviBro reads them from the video as it downloads.  Plex videos skipped that step, so the lines came from a second, slower read that fell behind the picture: each line arrived after it was due, and none showed.
+
 - **Stalker portals that only send HLS start channels faster, and right after a movie.**  When a portal turns down a channel as MPEG-TS, TiviBro now starts that portal's other channels as HLS straight away, instead of asking for MPEG-TS first each time (on a login allowing one stream, that ask alone made the next one "busy").  Just after a movie, a channel waits for the portal to let the movie go instead of trying players that can't work there, which took over a minute (issue #226).
 
 - **More 4K movies play on portals that send movies as HLS.**  When the built-in HLS player can't open a movie, the TV's own player now gets the HLS address, as it can play 4K HLS itself.  Before, it was given the .mp4 address, which these portals refuse (issue #226).

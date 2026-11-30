@@ -94,6 +94,18 @@ const ask = (q) => new Promise((ok) => Plex.handle(Object.assign({ cid: 'tv-0123
     assert(fs.readdirSync(pathM.join(process.env.TIVIBRO_KV_DIR, 'plexpics')).some((n) => /\.png$/.test(n)), 'kept in plexpics');
     const vid = await get('/plex/' + d1.key + '/library/parts/7/1700000000/file.mkv', { Range: 'bytes=100-' });
     assert.equal(vid.status, 206); assert.equal(vid.body, 'MKVBYTES'); assert.equal(m.state.range, 'bytes=100-', 'seeking passes on');
+    // An MKV whose subtitles only the passing bytes hold (subscan.js): the door reads them on the way past.
+    const ebml = (id, payload) => { const ids = []; let v = id; while (v > 0) { ids.unshift(v & 0xFF); v = Math.floor(v / 256); } const sz = Buffer.alloc(8); let n = payload.length; for (let i = 7; i >= 1; i--) { sz[i] = n & 0xFF; n = Math.floor(n / 256); } sz[0] = 0x01; return Buffer.concat([Buffer.from(ids), sz, payload]); };
+    const line = Buffer.concat([Buffer.from([0x87, 0, 100, 0]), Buffer.from('Red fruit or dark fruit')]);
+    const big = Buffer.concat([Buffer.alloc(40, 0xEC), ebml(0x1F43B675, Buffer.concat([ebml(0xE7, Buffer.from([0x03, 0xE8])), ebml(0xA3, line)])), Buffer.alloc(1100000, 3)]);
+    m.state.bigPart = { body: big, total: big.length };
+    const Scan = require('../../service/subscan.js');
+    const job = await new Promise((ok) => Scan.scan({ size: big.length, scale: 1000000, tracks: [7], clusters: [40] }, ok));
+    const part = await get('/plex/' + d1.key + '/library/parts/8/1700000000/file.mkv', { Range: 'bytes=0-' });
+    assert.equal(part.status, 206);
+    const seen = await new Promise((ok) => Scan.lines({ key: job.key, since: {} }, ok));
+    assert.deepEqual(seen.lines['7'].map((l) => [l[0], l[2]]), [[1.1, 'Red fruit or dark fruit']], 'the line, read from the door\'s bytes');
+    console.log('PASS a Plex MKV\'s subtitle lines are read from the bytes passing through the door');
     assert.equal((await get('/plex/' + d1.key + '/:/prefs')).status, 404, 'only pictures and video');
     assert.equal((await get('/plex/' + 'f'.repeat(48) + '/photo/:/transcode?url=x')).status, 404, 'an unknown key');
     front.close();

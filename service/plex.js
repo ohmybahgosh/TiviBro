@@ -325,6 +325,14 @@ function doorGet(req, res, ALLOW) {
     var loc = up.headers.location;
     if (/^\/services\/iva\//.test(m[2]) && up.statusCode >= 300 && up.statusCode < 400 && /^https:\/\//.test(String(loc || '')) && String(loc).indexOf(d.token) < 0) head.location = loc;
     res.writeHead(up.statusCode, Object.assign(head, ALLOW));
+    /* A part of an MKV whose subtitles the app asked the helper to watch for (subscan.js, a WEB-DL file whose index
+       covers only the video): read on the way past, as proxy.js and media-stream.js do.  Without it a Plex episode's
+       lines came only from the app reading the file again near the picture, which from a far server fell behind:
+       each line arrived after it was due, so none showed. */
+    if (up.statusCode === 206 && req.method !== 'HEAD' && /^\/library\/parts\//.test(m[2])) {
+      var tap = require('./subscan').tap(up.headers['content-range']);
+      if (tap) up.on('data', tap);
+    }
     up.pipe(res);
   });
   out.on('error', function () { if (!res.headersSent) res.writeHead(502, ALLOW); res.end(); });
