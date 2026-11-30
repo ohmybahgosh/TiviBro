@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Eight new dark themes.**  Settings > Appearance > Theme: Cinema (warm black and gold), Aurora (teal-black and mint), Synthwave (purple and hot pink), Ember (charcoal and orange), Arctic (navy and ice blue), Steel (gunmetal and orange), Crimson (wine and rose red) and Abyss (true black for OLED, with teal).  Their small grey text is easier to read than most other themes'.
+
 - **Big titles no longer cut off the bottom of g, j, p and y.**  Up next, the My media movie and show pages and Movies on now clipped the letters' tails on the title's last line ("Reggie" lost the bottom of its g's).
 
 - **Subtitles inside Plex MKV episodes show again.**  On many web episodes the subtitles sit in the file with nothing pointing at them, so TiviBro reads them from the video as it downloads.  Plex videos skipped that step, so the lines came from a second, slower read that fell behind the picture: each line arrived after it was due, and none showed.

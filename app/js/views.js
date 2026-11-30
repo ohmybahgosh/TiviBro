@@ -293,12 +293,22 @@ var Views = (function () {
     everforest: ['#2d353b', '#343f44', '#3d484d', '#475258', '#d3c6aa', '#9da9a0', '#7a8478', '#a7c080', '#83c092', '#dbbc7f', '#e67e80', '#a7c080', '#272e33'],
     kanagawa:   ['#1f1f28', '#2a2a37', '#363646', '#54546d', '#dcd7ba', '#c8c093', '#727169', '#7e9cd8', '#7fb4ca', '#e6c384', '#ff5d62', '#98bb6c', '#16161d'],
     monokai:    ['#272822', '#2f302a', '#3e3d32', '#49483e', '#f8f8f2', '#cfcfc2', '#75715e', '#a6e22e', '#66d9ef', '#e6db74', '#f92672', '#a6e22e', '#1e1f1c'],
+    // TiviBro's own darks: a ground in one hue, a clear focus colour and a second accent that sits apart from it.
+    cinema:     ['#0c0a0a', '#171313', '#231c1b', '#3a2e2c', '#f4ece4', '#bfae9f', '#8f8073', '#e3b24f', '#e07a5f', '#f0a43a', '#e5484d', '#6fcf97', '#080606'],
+    aurora:     ['#071417', '#0c1f24', '#132c33', '#1f4049', '#e6f6f4', '#96bfbb', '#6c928f', '#4fe3b0', '#9d8cff', '#f2c14e', '#ff6b7a', '#7cc6ff', '#041012'],
+    synthwave:  ['#120a24', '#1b1033', '#261747', '#3a2463', '#f5eaff', '#bba6db', '#8a74ad', '#ff4fa3', '#2de2e6', '#ffd166', '#ff5470', '#6bf2a6', '#0c061a'],
+    ember:      ['#121010', '#1c1817', '#282220', '#3d3330', '#f2ebe6', '#b8aaa2', '#8a7c74', '#ff7a3d', '#ffb35c', '#ffc857', '#ff4d4d', '#7bd88f', '#0b0909'],
+    arctic:     ['#0b1220', '#121b2c', '#1a263b', '#2a3a54', '#eef4fb', '#a3b6cc', '#74869e', '#8fd3ff', '#c9b8ff', '#f4c97a', '#ff7b8a', '#8ee6c0', '#070c16'],
+    steel:      ['#121417', '#1a1d21', '#24282d', '#353a41', '#eceff2', '#a9b0b8', '#7c838d', '#ff9f1c', '#4cc9f0', '#ffd60a', '#ef476f', '#06d6a0', '#0c0e10'],
+    crimson:    ['#140a0c', '#1f1013', '#2c171b', '#45242a', '#f6eaec', '#c9a7ad', '#977a80', '#ff5c77', '#ffb4a2', '#ffc857', '#ff3b3b', '#7bd88f', '#0d0608'],
+    abyss:      ['#000000', '#0a0f10', '#121a1c', '#1f2c2f', '#f0fbfa', '#9cc4c0', '#6d928e', '#2ee6c9', '#5ab0ff', '#ffcf5c', '#ff5c74', '#2ee6c9', '#000000'],
     // Terminal: green phosphor on black, with a few extras in app.css (body.pal-terminal).
     terminal:   ['#000000', '#03120a', '#062414', '#0e3a20', '#4dff88', '#2fd16a', '#1d8a46', '#39ff7a', '#00e5ff', '#ffcc33', '#ff4d6d', '#39ff7a', '#000000']
   };
   var PALETTE_NAMES = { mono: 'Black and white', tokyo: 'Tokyo Night', dracula: 'Dracula', nord: 'Nord', gruvbox: 'Gruvbox', catppuccin: 'Catppuccin Mocha', solarized: 'Solarized Dark',
     onedark: 'One Dark', rosepine: 'Rosé Pine', everforest: 'Everforest', kanagawa: 'Kanagawa', monokai: 'Monokai',
-    graphite: 'Graphite', github: 'GitHub Dark', ayu: 'Ayu Dark', terminal: 'Terminal' };
+    graphite: 'Graphite', github: 'GitHub Dark', ayu: 'Ayu Dark', terminal: 'Terminal',
+    cinema: 'Cinema', aurora: 'Aurora', synthwave: 'Synthwave', ember: 'Ember', arctic: 'Arctic', steel: 'Steel', crimson: 'Crimson', abyss: 'Abyss (OLED)' };
   /* Category colours for a theme: the theme's own colours first (its second accent, warning, live and ok
      colours), then a fixed set; each category gets the one whose hue is furthest from the accent (the focused
      programme's colour) and from those already taken, so no two sit close together. */
