@@ -76,7 +76,8 @@ var LOG = [], LOG_MAX = 300;
 /* What the app needs to tell a crash from the TV being turned off or restarted (app/js/log.js): when
    the TV started (from Node's uptime), and the TV's recent power changes (service.js records them). */
 var SYS = { power: [] };
-function sys() { return { bootAt: Math.round(Date.now() - require('os').uptime() * 1000), power: SYS.power.slice(-10) }; }
+// What the app asks /ping about the TV: when it started, its power changes, and its memory (memlog.js, 1 GB TVs).
+function sys() { return { bootAt: Math.round(Date.now() - require('os').uptime() * 1000), power: SYS.power.slice(-10), mem: require('./memlog').now() || undefined }; }
 /* Like Log.redact in the app.  Hosts whose links are signed (My media's file servers, learned as
    service/media.js resolves a movie) keep only their host. */
 function escRx(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -342,7 +343,7 @@ function create(opts) {
     // An update's signature, checked before the app installs it (updatesig.js).
     if (req.url === '/update/verify' && req.method === 'POST') return require('./updatesig').handle(req, res, ALLOW);
     if (req.url.indexOf('/vod/') === 0) return Vod.handle(req, res, ALLOW, log, ownPort());
-    if (req.url === '/log') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, ALLOW)); return res.end(JSON.stringify({ node: process.version, stats: stats, log: LOG, earlier: EARLIER })); }
+    if (req.url === '/log') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, ALLOW)); return res.end(JSON.stringify({ node: process.version, stats: stats, log: LOG, earlier: EARLIER, mem: require('./memlog').history() })); }
     var xm = /^\/xfer\/([A-Za-z0-9_-]{1,40})$/.exec(req.url);
     if (xm) { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, ALLOW)); return res.end(JSON.stringify(Unzip.progress(xm[1]) || { raw: 0, total: 0, done: false, unknown: true })); }
     // Optional prefixes, in this order: /ua/<base64url user agent>, /hd/<base64url Referer and Origin>, then /unz/<id> (unzip, see unzip.js).

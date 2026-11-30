@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Reports from TVs with 1 GB of memory show how full it was.**  On these TVs the network helper notes the TV's free memory and the size of TiviBro's page every so often, and every report (including the one sent after TiviBro closed unexpectedly) has the readings, without turning on Detailed logging.
+
 - **No more tries once the provider refuses your login.**  When the provider answers every request with "refused" (HTTP 401 or 403) and TiviBro has said your login is refused, a channel stops trying straight away instead of every few seconds, which some providers count against the account.
 
 ## 0.6.0 (alpha 245, 2026-11-29)

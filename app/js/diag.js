@@ -194,7 +194,9 @@ var Diag = (function () {
       if (!j) return ['(the network helper is not running: ' + Net.status() + ')'];
       var stamp = function (t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + U.pad(d.getHours()) + ':' + U.pad(d.getMinutes()) + ':' + U.pad(d.getSeconds()); };
       var earlier = (j.earlier || []).map(function (e) { return scrub(stamp(e.t) + '  ERROR  ' + e.event + (e.e ? '  ' + e.e : '')); });
-      return ['Node ' + j.node + '   requests ' + j.stats.requests + '   errors ' + j.stats.errors].concat(earlier.length ? ['Helper errors kept on the TV (latest ' + earlier.length + '):'].concat(earlier, ['Recent requests:']) : []).concat(j.log.slice(-150).map(function (e) {
+      // The TV's memory, read by the helper on 1 GB TVs (service/memlog.js): what was free, and the TV's web app (TiviBro's page).
+      var memLines = (j.mem || []).map(function (m) { return stamp(m.t) + '  ' + m.free + ' MB free of ' + m.total + (m.web >= 0 ? '   web app ' + m.web + ' MB' : '') + (m.helper >= 0 ? '   helper ' + m.helper + ' MB' : ''); });
+      return (memLines.length ? ['TV memory (latest ' + memLines.length + ' readings):'].concat(memLines, ['']) : []).concat(['Node ' + j.node + '   requests ' + j.stats.requests + '   errors ' + j.stats.errors]).concat(earlier.length ? ['Helper errors kept on the TV (latest ' + earlier.length + '):'].concat(earlier, ['Recent requests:']) : []).concat(j.log.slice(-150).map(function (e) {
         var d = new Date(e.t), ts = U.pad(d.getHours()) + ':' + U.pad(d.getMinutes()) + ':' + U.pad(d.getSeconds());
         // An event's other details (what a portal answered: issue #118's "no link" never said what it tried or got).
         var more = e.event ? Object.keys(e).filter(function (k) { return ['t', 'lv', 'event', 'e', 's', 'ms', 'u'].indexOf(k) < 0 && e[k] != null && e[k] !== ''; }).map(function (k) { return k + '=' + String(typeof e[k] === 'object' ? JSON.stringify(e[k]) : e[k]).slice(0, 120); }).join('  ') : '';

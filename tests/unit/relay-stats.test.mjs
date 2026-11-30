@@ -24,7 +24,9 @@ r = await worker.fetch(req('/stats'), env);
 ok('the numbers need the key', r.status === 403);
 r = await worker.fetch(req('/stats?k=' + 'x'.repeat(32)), env);
 ok('a wrong key gets nothing', r.status === 403);
-r = await post('/stats/github', { date: '2026-10-31', repo: { stars: 12 } }, '1.1.1.1', { 'X-Stats-Key': env.STATS_KEY });
+// Yesterday, so it's always inside the 30 days asked for below (a fixed date fell out of them).
+const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+r = await post('/stats/github', { date: yesterday, repo: { stars: 12 } }, '1.1.1.1', { 'X-Stats-Key': env.STATS_KEY });
 ok('the workflow can store the day\'s GitHub numbers', r.status === 200);
 const all = await (await worker.fetch(req('/stats?days=30', { headers: { 'X-Stats-Key': env.STATS_KEY } }), env)).json();
 const today = all.days.find((d) => d.counts);
