@@ -25,4 +25,4 @@ Five wrong PINs in a row lock the PIN for 30 seconds.
 
 ---
 
-← [Settings: Reminders and watchlist](Settings-Reminders-and-watchlist)  ·  [Home](Home)  ·  [Settings: Appearance](Settings-Appearance) →
+← [Settings: Profiles](Settings-Profiles)  ·  [Home](Home)  ·  [Settings: Appearance](Settings-Appearance) →

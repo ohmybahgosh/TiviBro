@@ -96,7 +96,11 @@ var Store = (function () {
     myTeams: [],                // teams followed, 'league:abbr' (app/js/teams.js), for the My teams group
     teamsGroup: true,           // show the My teams group when teams are followed
     teamsRemind: false,         // reminders for their games, the same way as the watchlist
-    teamsAhead: 6               // hours ahead a game counts for the My teams group
+    teamsAhead: 6,              // hours ahead a game counts for the My teams group
+    // Profiles (profiles.js): none until one is added.  me: the first profile's name and colour; profiles: the others,
+    // [{ id, name, colour, kids, pin, look, allow: { groups: { id: 1 }, cats: { 'movie:<id>': 1 }, tabs: { movies: 1 } } }];
+    // profile: the one in use ('' the first); profileAsk: Who's watching at start (with two or more).
+    me: { name: '', colour: '' }, profiles: [], profile: '', profileAsk: true
   };
 
   var EDIT_DEFAULTS = {
@@ -168,8 +172,64 @@ var Store = (function () {
   function loadEdits() {
     editsKey = 'tivibro.edits.' + (settings.active || 'none');
     edits = merge(clone(EDIT_DEFAULTS), read(editsKey));
-    attached = []; own = {};
+    attached = []; own = {}; inMem = '';
     editsRev++;
+    reapply();
+  }
+  // The profile in use (settings.profile) into memory, after edits were read fresh in the files' layout.
+  function reapply() {
+    var pid = settings.profile;
+    if (pid && profileIds().indexOf(pid) >= 0) { swapPerson(pid); inMem = pid; }
+  }
+
+  /* ---------- profiles (profiles.js) ----------
+     Each profile has its own Favorites, recent channels, last channel, and movie and show progress.  The files keep
+     the first profile's (the one there was before any profile was added) in the plain fields, as always, and every
+     other profile's beside them as "<field>@<profile id>", so a TV with no profiles is exactly as before.  In memory
+     the profile in use has its own in the plain fields, so every screen works unchanged: swapPerson exchanges the
+     two, and anything that reads or writes the files (saves, attaching another playlist, backups) swaps back first
+     (canonical).  The keyed ones go with their playlist's file like the plain ones (keyMaps, groupLists). */
+  var PERSON = { recent: [], last: null, lastGroup: null, watch: {}, resume: {}, watched: {}, myList: [] };
+  var inMem = '';                      // the profile whose fields are in the plain fields now ('' = the first one)
+  function profileIds() { return (settings.profiles || []).map(function (p) { return p && p.id; }).filter(function (id) { return /^[a-z0-9]{1,16}$/.test(String(id || '')); }); }
+  function keyMaps() { var out = KEY_MAPS.slice(); profileIds().forEach(function (id) { out.push('watch@' + id, 'resume@' + id, 'watched@' + id); }); return out; }
+  function groupLists() { return GROUP_LISTS.concat(profileIds().map(function (id) { return 'myList@' + id; })); }
+  function favGroup() { return (edits.custom || []).filter(function (g) { return g && g.id === 'c_fav'; })[0] || null; }
+  // Exchange the plain fields with profile [id]'s (the same call undoes it).  A profile's first use starts empty.
+  function swapPerson(id) {
+    Object.keys(PERSON).forEach(function (f) {
+      var k = f + '@' + id, v = edits[k];
+      edits[k] = edits[f];
+      edits[f] = v === undefined ? clone(PERSON[f]) : v;
+    });
+    var fav = favGroup(), fk = 'favs@' + id, fv = edits[fk];
+    if (fav) { edits[fk] = fav.items; fav.items = Array.isArray(fv) ? fv : []; }
+  }
+  // Run fn with the files' own layout in memory (the first profile's in the plain fields), then put the profile back.
+  function canonical(fn) {
+    var was = inMem;
+    if (was) { swapPerson(was); inMem = ''; }
+    try { return fn(); } finally { if (was) { swapPerson(was); inMem = was; } }
+  }
+  // Use profile [id] ('' the first one): its own Favorites, recents and progress in memory, the last one's saved.
+  function useProfile(id) {
+    id = id && profileIds().indexOf(id) >= 0 ? id : '';
+    if (id === inMem && (settings.profile || '') === id) return;
+    flushEdits();
+    if (inMem) swapPerson(inMem);
+    if (id) swapPerson(id);
+    inMem = id; settings.profile = id;
+    editsRev++;
+    saveSettings();
+  }
+  // A profile's own fields out of the files in use (the profile is being deleted; profiles.js takes it out of settings after).
+  function forgetProfile(id) {
+    if (!id || id === inMem) return;
+    canonical(function () {
+      Object.keys(PERSON).concat(['favs']).forEach(function (f) { delete edits[f + '@' + id]; });
+      Object.keys(own).forEach(function (pl) { Object.keys(PERSON).concat(['favs']).forEach(function (f) { delete own[pl][f + '@' + id]; }); });
+    });
+    saveEdits();
   }
 
   /* ---------- several playlists at once ----------
@@ -221,18 +281,19 @@ var Store = (function () {
     if (kind === 'one' && typeof v === 'string') return fn(v);
     return v;
   }
-  function attach(id) {
+  function attach(id) { return canonical(function () { return attachNow(id); }); }
+  function attachNow(id) {
     if (!id || id === settings.active || attached.indexOf(id) >= 0) return false;
     var mine = merge(clone(EDIT_DEFAULTS), read('tivibro.edits.' + id)), ids = idSet();
     var m = function (k) { return toMem(k, id, ids); };
     attached.push(id);
-    KEY_MAPS.concat(GROUP_MAPS).forEach(function (f) {
+    keyMaps().concat(GROUP_MAPS).forEach(function (f) {
       var src = mine[f]; delete mine[f];
       if (!src || typeof src !== 'object') return;
       var dst = edits[f] && typeof edits[f] === 'object' ? edits[f] : (edits[f] = {});
       for (var k in src) dst[m(k)] = mapValue(f, src[k], m);
     });
-    GROUP_LISTS.forEach(function (f) {
+    groupLists().forEach(function (f) {
       var src = mine[f]; delete mine[f];
       if (Array.isArray(src) && src.length) edits[f] = (Array.isArray(edits[f]) ? edits[f] : []).concat(src.map(m));
     });
@@ -245,7 +306,7 @@ var Store = (function () {
     var out = { '': {} }, ids = idSet(), k;
     for (k in edits) out[''][k] = edits[k];
     attached.forEach(function (id) { var o = {}; for (var x in own[id]) o[x] = own[id][x]; out[id] = o; });
-    KEY_MAPS.concat(GROUP_MAPS).forEach(function (f) {
+    keyMaps().concat(GROUP_MAPS).forEach(function (f) {
       var src = edits[f];
       if (!src || typeof src !== 'object') return;
       var parts = { '': {} };
@@ -257,7 +318,7 @@ var Store = (function () {
       }
       for (var p in parts) out[p][f] = parts[p];
     });
-    GROUP_LISTS.forEach(function (f) {
+    groupLists().forEach(function (f) {
       var src = edits[f];
       if (!Array.isArray(src)) return;
       var parts = { '': [] };
@@ -268,19 +329,21 @@ var Store = (function () {
     return out;
   }
   // Take a playlist out again (turned off, deleted, or another playlist became the first).
-  function detach(id) {
+  function detach(id) { return canonical(function () { return detachNow(id); }); }
+  function detachNow(id) {
     var i = attached.indexOf(id);
     if (i < 0) return false;
     flushEdits();
-    KEY_MAPS.concat(GROUP_MAPS).forEach(function (f) { var o = edits[f]; if (o && typeof o === 'object') for (var k in o) if (ownerOf(k) === id) delete o[k]; });
-    GROUP_LISTS.forEach(function (f) { if (Array.isArray(edits[f])) edits[f] = edits[f].filter(function (k) { return ownerOf(k) !== id; }); });
+    keyMaps().concat(GROUP_MAPS).forEach(function (f) { var o = edits[f]; if (o && typeof o === 'object') for (var k in o) if (ownerOf(k) === id) delete o[k]; });
+    groupLists().forEach(function (f) { if (Array.isArray(edits[f])) edits[f] = edits[f].filter(function (k) { return ownerOf(k) !== id; }); });
     attached.splice(i, 1); delete own[id];
     editsRev++;
     return true;
   }
   // Write now, without waiting for the pause after the last change.
   function flushEdits() { if (writeEdits.cancel) writeEdits.cancel(); writeAll(); }
-  function writeAll() {
+  function writeAll() { canonical(writeNow); }
+  function writeNow() {
     if (frozen) return;
     if (!attached.length) { lsSet(editsKey, JSON.stringify(edits)); return; }
     var parts = split();
@@ -288,7 +351,8 @@ var Store = (function () {
     attached.forEach(function (id) { lsSet('tivibro.edits.' + id, JSON.stringify(parts[id])); });
   }
   // One playlist's edits as its file holds them (backups): from memory when it is loaded.
-  function fileEdits(id) {
+  function fileEdits(id) { return canonical(function () { return fileEditsNow(id); }); }
+  function fileEditsNow(id) {
     if (id === settings.active) return attached.length ? split()[''] : JSON.parse(JSON.stringify(edits));
     if (attached.indexOf(id) >= 0) return split()[id];
     return read('tivibro.edits.' + id);
@@ -514,6 +578,7 @@ var Store = (function () {
     usePlaylist: usePlaylist, upsertPlaylist: upsertPlaylist, removePlaylist: removePlaylist,
     // A key as playlist file's own form has it (a reminder the helper kept for another playlist), in memory's form.
     keyFrom: function (file, k) { return toMem(k, file, idSet()); },
+    useProfile: useProfile, forgetProfile: forgetProfile, get profileInUse() { return inMem; },
     byId: byId, plOf: plOf, loaded: loaded, attach: attach, detach: detach, ownerOf: ownerOf, home: home, fileEdits: fileEdits, flushEdits: flushEdits,
     get attached() { return attached.slice(); },
     // The other playlists that are on (to be loaded beside the first), in settings order.
@@ -531,10 +596,11 @@ var Store = (function () {
     saveSettings: saveSettings, saveEdits: saveEdits, get editsRev() { return editsRev; },
     // Clear the first playlist's edits; the other playlists keep theirs.
     resetEdits: function () {
-      if (!attached.length) { edits = merge(clone(EDIT_DEFAULTS), null); saveEdits(); return; }
+      // Every profile's Favorites and progress go too; the profile in use starts again empty.
+      if (!attached.length) { edits = merge(clone(EDIT_DEFAULTS), null); inMem = ''; reapply(); saveEdits(); return; }
       var keep = attached.slice();
       keep.forEach(detach);
-      edits = merge(clone(EDIT_DEFAULTS), null); flushEdits();
+      edits = merge(clone(EDIT_DEFAULTS), null); inMem = ''; reapply(); flushEdits();
       keep.forEach(attach);
       editsRev++;
     },

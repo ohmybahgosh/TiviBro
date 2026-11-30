@@ -289,8 +289,26 @@ var MediaStore = (function () {
     if (!quiet) save();
   }
   function isWatched(id) { return !!(state.watched && state.watched[id]); }
+  /* Profiles (profiles.js): each has its own resume points, watched marks and favorites.  The one in use has them in
+     the usual fields; the others' wait in people[<profile id>] ('' the first profile).  state.person says whose are
+     in use, so a TV closed in a profile opens with that profile's. */
+  var MINE = ['resume', 'watched', 'favorites'];
+  function useProfile(id) {
+    id = id || '';
+    var was = state.person || '';
+    if (was === id) return;
+    var people = state.people || (state.people = {}), out = {}, back = people[id] || {};
+    MINE.forEach(function (k) { out[k] = state[k] || {}; state[k] = back[k] || {}; });
+    people[was] = out; delete people[id];
+    state.person = id;
+    save();
+  }
+  function forgetProfile(id) { if (id && state.people && state.people[id]) { delete state.people[id]; save(); } }
+  // Opening in a profile whose progress isn't in use here (TiviBro closed between the two saves): follow the store.
+  if (typeof Store !== 'undefined' && Store.profileInUse !== undefined && Store.profileInUse !== (state.person || '')) useProfile(Store.profileInUse);
 
   return {
+    useProfile: useProfile, forgetProfile: forgetProfile,
     gdriveKeys: gdriveKeys, gdriveAccounts: function () { return gdriveKeys().map(function (k) { return k.account; }); },
     preferredSource: function () { return state.preferredMediaSource || null; }, sourcePreference: sourcePreference, migrationError: function () { return migrationError; }, sources: function () { return state.sources.slice(); }, source: source, sourceMode: sourceMode, publicSources: publicSources, addSource: addSource, removeSource: removeSource, smbMoved: smbMoved, setLogin: setLogin, restoreSource: restoreSource,
     tmdbToken: function () { return state.tmdbToken || ''; }, trakt: trakt, setTrakt: setTrakt, sourceUpdate: sourceUpdate, setCheck: setCheck, sortList: sortList, compare: compare, setTmdbToken: setTmdbToken, isFavorite: isFavorite, toggleFavorite: toggleFavorite, sections: sections, preferences: preferences, setMetadata: setMetadata, setFormat: setFormat, markMissed: markMissed, flush: flush, applyScan: applyScan, movies: movies, load: load,

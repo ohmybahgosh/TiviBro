@@ -16,4 +16,4 @@
 
 ---
 
-← [Settings](Settings)  ·  [Home](Home)  ·  [Parental controls](Parental-controls) →
+← [Settings](Settings)  ·  [Home](Home)  ·  [Profiles](Profiles) →

@@ -21,4 +21,4 @@ Set a PIN under **Settings > Parental controls**, then **Hold OK** on any channe
 
 ---
 
-← [Updates](Updates)  ·  [Home](Home)  ·  [Screensaver](Screensaver) →
+← [Profiles](Profiles)  ·  [Home](Home)  ·  [Screensaver](Screensaver) →

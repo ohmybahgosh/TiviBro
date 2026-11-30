@@ -504,6 +504,8 @@ var App = (function () {
      (lean.play), so their loading and the video never use the TV's memory at once.  A channel picked meanwhile
      plays at once, and then this one doesn't start over it. */
   function resumeLast(lean) {
+    // Profiles (profiles.js): Who's watching first, then that profile's own last channel.
+    if (typeof Profiles !== 'undefined' && Profiles.atStart(function () { resumeLast(lean); })) return;
     if (!lean || !lean.play) return Views.resume();
     if (!Store.edits.last || !Store.settings.resumeLast) return;
     Log.info('app', 'TiviBro closed ' + Math.round(earlyClose / 1000) + ' s after starting last time, while playing: the last channel starts in ' + lean.play / 1000 + ' s, once the guide and logos are in');

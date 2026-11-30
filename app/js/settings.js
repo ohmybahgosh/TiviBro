@@ -13,7 +13,7 @@ var Settings = (function () {
      ALIAS: old ids, so links, older phone apps and tests still land somewhere sensible. */
   var SECTIONS = [['language', 'Language'], ['playlists', 'Playlists and accounts'], ['connect', 'Phone app and web editor'], ['guide', 'Guide'], ['channels', 'Channels and groups'],
     ['sports', 'Sports'], ['names', 'Channel and group names'], ['playback', 'Playback'], ['audio', 'Audio and subtitles'], ['recording', 'Recording and live pause'], ['remote', 'Remote and buttons'],
-    ['vod', 'Movies and shows'], ['media', 'My media'], ['plex', 'Plex'], ['reminders', 'Reminders and watchlist'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['keys', 'API keys'],
+    ['vod', 'Movies and shows'], ['media', 'My media'], ['plex', 'Plex'], ['reminders', 'Reminders and watchlist'], ['profiles', 'Profiles'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['keys', 'API keys'],
     ['backups', 'Backups and restore points'], ['about', 'System']];
   var PAGES = {};
   var ALIAS = { lang: 'language', groups: 'channels', updates: 'about', diag: 'about', system: 'about', phone: 'connect', editor: 'connect', watchlist: 'reminders', apikeys: 'keys', tokens: 'keys', subtitles: 'audio',
@@ -2183,6 +2183,85 @@ var Settings = (function () {
     return out;
   }
 
+  /* Settings > Profiles (profiles.js): nothing but Add a profile until there is a second one; then each profile's
+     page (watch as, name, colour, PIN, Plex user, and a Kids profile's picks), and Who's watching at start. */
+  function profilesPage() {
+    var P = Profiles, out = [];
+    if (!P.on()) {
+      out.push(info('One TV, a few people', T('Each profile keeps its own Favorites, recent channels, movie and show progress, and colours.  A Kids profile sees only what you pick.')));
+      out.push(action('Add a profile', '', function () { P.add(function () { build(); Views.buildTabs(); }); }));
+      return out;
+    }
+    P.all().forEach(function (p) {
+      var inUse = p.id === P.current().id;
+      out.push(page(I18n.raw(p.name), (p.kids ? T('Kids') : '') + (inUse ? (p.kids ? '  ·  ' : '') + T('In use') : ''), I18n.raw(p.name), function () { return profileRows(p.id); }));
+    });
+    if (P.all().length < P.MAX) out.push(action('Add a profile', '', function () { P.add(function () { build(); Views.buildTabs(); }); }));
+    out.push(toggle('Ask who\'s watching at start', 'Off: TiviBro opens in the profile used last.  The top of the menu switches either way.', function () { return S().profileAsk !== false; }, function (v) { S().profileAsk = v; save(); }));
+    return out;
+  }
+  // One profile's page.  The profile is read again for every row, so a rename or a new colour shows at once.
+  function profileRows(id) {
+    var P = Profiles, p = P.byId(id), out = [];
+    if (!p) return [info('This profile was deleted', '')];
+    var inUse = p.id === P.current().id;
+    out.push(action(inUse ? T('In use now') : T('Watch as this profile'), '', function () { if (!inUse) P.switchTo(p.id, function () { build(); }); }, function () { return inUse ? '✓' : '›'; }));
+    out.push(action('Name', '', function () { UI.prompt('Profile name', P.byId(id).name, function (n) { P.rename(id, n); build(); Views.buildTabs(); }); }, function () { return I18n.raw(P.byId(id).name); }));
+    out.push(choice('Colour', '', P.COLOURS, P.COLOUR_NAMES, function () { return P.byId(id).colour; }, function (v) { P.setColour(id, v); save(true); Views.buildTabs(); }));
+    if (!p.kids) {
+      out.push(action(p.pin ? T('Change PIN') : T('Set a PIN'), T('Asked when switching to this profile.  Optional.'), function () { P.setPin(id, build); }));
+      if (p.pin) out.push(action('Remove PIN', '', function () { P.clearPin(id); build(); }));
+    }
+    if (typeof Plex !== 'undefined' && Plex.signedIn && Plex.signedIn()) out.push(action('Plex user', 'Who this profile watches Plex as, with their own watched marks and limits.', function () { plexFor(id); },
+      function () { return I18n.raw(Plex.userOf(id) || (inUse ? Plex.user().name || '' : T('The one in use'))); }));
+    if (p.id && !inUse) out.push(action('Delete profile', 'Its Favorites, recent channels and progress go with it.', function () {
+      UI.confirm(T('Delete {x}?', { x: I18n.raw(p.name) }), 'Delete', function () { P.remove(id); pop(); build(); });
+    }));
+    if (p.kids) out = out.concat(kidRows(id));
+    return out;
+  }
+  // A Kids profile's picks: its channel groups, movie and show categories, and screens.
+  function kidRows(id) {
+    var P = Profiles, out = [head('What this profile can watch')], a = function () { return (P.byId(id) || {}).allow || {}; };
+    var count = function (k) { return Object.keys(a()[k] || {}).length; };
+    out.push(page('Channel groups', 'Only the groups ticked here.  Groups the provider adds later stay out.', 'Channel groups', function () {
+      return L.allGroups().filter(function (g) { return !g.head && g.id !== L.FAV; }).map(function (g) {
+        return toggle(I18n.raw(g.name), '', function () { return !!(a().groups || {})[g.id]; }, function (v) { P.setAllow(id, 'groups', g.id, v); paint(); });
+      });
+    }, function () { return count('groups') + ' ›'; }));
+    [['movie', 'Movie categories', T('Only these show in Movies, with its own Continue watching and My list.')], ['series', 'Show categories', T('Only these show in Shows, with its own Continue watching and My list.')]].forEach(function (k) {
+      if (typeof Vod === 'undefined' || Vod.offered().indexOf(k[0]) < 0) return;
+      out.push(page(k[1], k[2], k[1], function () {
+        var cats = Vod.catsFor(k[0]);
+        if (!cats) { Vod.loadCats(k[0]).then(function () { build(); }, function () {}); return [info('Loading categories…', '')]; }
+        return cats.filter(function (c) { return !c.hidden; }).map(function (c) {
+          var key = k[0] + ':' + c.id;
+          return toggle(I18n.raw(c.name), '', function () { return !!(a().cats || {})[key]; }, function (v) { P.setAllow(id, 'cats', key, v); paint(); });
+        });
+      }, function () { return Object.keys(a().cats || {}).filter(function (x) { return x.indexOf(k[0] + ':') === 0; }).length + ' ›'; }));
+    });
+    P.KID_TABS.forEach(function (t) {
+      out.push(toggle(T('{x} in the menu', { x: T(t[1]) }), t[0] === 'plex' ? T('Pick a Plex user for this profile above, so it watches as them.') : '', function () { return !!(a().tabs || {})[t[0]]; }, function (v) { P.setAllow(id, 'tabs', t[0], v); paint(); }));
+    });
+    out.push(info('Leaving this profile asks for the parental PIN.', ''));
+    return out;
+  }
+  // Settings > Profiles > a profile > Plex user: the Plex Home people, with their PIN when they have one.
+  function plexFor(id) {
+    U.toast(T('Reading who\'s on this Plex Home…'), 2000);
+    Plex.homeUsers().then(function (people) {
+      UI.menu('Plex user', people.map(function (u) {
+        return { label: I18n.raw(u.name), sub: u.restricted ? T('Managed') : '', action: function () {
+          function go(pin) {
+            var mine = id === Profiles.current().id, job = mine ? Plex.switchUser(u.uuid, pin) : Plex.userFor(id, u.uuid, pin);
+            job.then(function () { U.toast(T('{x} watches Plex as {y}', { x: I18n.raw(Profiles.byId(id).name), y: u.name }), 4000); build(); }, plexErr);
+          }
+          if (u.pin) UI.prompt(T('{x}\'s PIN', { x: u.name }), '', function (pn) { go(String(pn || '').trim()); }, T('Four numbers.  The number keys on the remote work.'), true); else go();
+        } };
+      }));
+    }, plexErr);
+  }
+
   function diag() {
     var out = [];
     var rp = phoneDoes('editor', action('Report a problem', 'Scan a QR code: your phone fills in a GitHub issue with this TV\'s details and log, logins and server names taken out.  In the phone app it opens the report page there.', function () {
@@ -2711,7 +2790,7 @@ var Settings = (function () {
     return top.concat([page('Fix a problem', 'Channels freeze, no guide, no sound, TiviBro closed or is slow: what to try first.', 'Fix a problem', fixes)].concat(about(),
       [head('Backups'), link('Backups and restore points', 'Everything saved, to put back on this TV or another one.', 'backups')]));
   }
-  var BY_ID = { sports: teamsPage, language: language, playlists: playlists, guide: guide, channels: groups, names: names, reminders: reminders, playback: playback, audio: audioSubs, vod: vodSettings, media: media, plex: plexSection, keys: apiKeys, remote: remote, recording: recordingPage, look: look, parental: parental, backups: backups, connect: connect, about: about };
+  var BY_ID = { sports: teamsPage, language: language, playlists: playlists, guide: guide, channels: groups, names: names, reminders: reminders, playback: playback, audio: audioSubs, vod: vodSettings, media: media, plex: plexSection, keys: apiKeys, remote: remote, recording: recordingPage, look: look, profiles: profilesPage, parental: parental, backups: backups, connect: connect, about: about };
   var SEC_FNS = { playlists: playlistsSection, channels: channelsSection, playback: playbackSection, about: systemSection };
   var FNS = SECTIONS.map(function (x) { return SEC_FNS[x[0]] || BY_ID[x[0]]; });
   // An old section that is now a page: its section, and the row's place in it (or -1).

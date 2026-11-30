@@ -287,6 +287,8 @@ var WebEdit = (function () {
   // A moment for everything else (the remote, the phone app) between big steps (issue #14).
   function breathe(v) { return new Promise(function (r) { setTimeout(function () { r(v); }, 30); }); }
   function apply(j) {
+    // A Kids profile in use (profiles.js): the lists don't change until a grown-up's profile is back.
+    if (typeof Profiles !== 'undefined' && Profiles.kids()) { if (!apply.kidSaid) { apply.kidSaid = true; Log.info('webedit', 'Changes from the web editor wait: a Kids profile is in use'); } return Promise.resolve(); }
     return snap('auto', 'Before changes sent from the computer').catch(function () {}).then(breathe).then(function () {
       writeEdits(j.edits || {}, j.names, j.base, j.nbase);
       return breathe();

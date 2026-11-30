@@ -808,6 +808,7 @@ The sections, in the order the TV lists them.  Every option is explained, with i
 | [**My media**](#settings-my-media) | Your libraries (each with its own page), add a library, look for new files, display and shelves, and Trakt |
 | [**Plex**](#settings-plex) | Sign in, servers and libraries, home rows and Top 10s, quality, Up next, theme music, the trailer on a movie's page, hiding spoilers |
 | [**Reminders and watchlist**](#settings-reminders-and-watchlist) | When reminders come up, the watchlist, every reminder coming up, holding notices during movies |
+| [**Profiles**](#settings-profiles) | Add a profile, each one's name, colour, PIN and Plex user, a Kids profile's channels and screens, Who's watching at start |
 | [**Parental controls**](#settings-parental-controls) | Content filter, PIN, what it protects, blocked groups and channels |
 | [**Appearance**](#settings-appearance) | Burn-in protection and the screensaver, start screen and navigation, theme, accent colour, background, focus style, text size, panels over video, logos, clock, numbers |
 | [**API keys**](#settings-api-keys) | The one place for the TMDB token (movie and show details and posters), the OpenSubtitles key and sign-in, and Trakt |
@@ -842,6 +843,20 @@ The phone app's Settings works while TiviBro is behind another app (YouTube, say
 <p align="center">
   <a href="https://tivibro.app/view/#tv-set-updates"><img src="screenshots/tv-set-updates.png" width="60%" alt="System"></a>
 </p>
+
+### Profiles
+
+One TV, a few people.  **Settings > Profiles > Add a profile** gives someone their own TiviBro: their own **Favorites**, recent channels and last channel, their own place in movies and shows (Continue watching, watched marks, My list, and My media's), their own colours and text size, and on Plex their own Plex Home user.  Playlists, the guide, channel names and groups, playback settings, recordings and reminders are shared.
+
+Until you add a profile nothing changes: no question at start and nothing new in the menu.  You are the first profile, and everything you had stays yours.  With two or more:
+
+- **Who's watching?** comes up when TiviBro starts (turn it off in Settings > Profiles to open in the profile used last).
+- The top of the menu shows the profile in use; **OK** there switches.
+- A profile can have its own PIN, asked when switching to it.
+- Each profile's page has **Plex user**: the Plex Home person it watches as, with their watched marks and limits.  Switching profile switches Plex too.
+- Trakt stays with the first profile, so another profile's watching never goes to your Trakt.
+
+**Kids profiles.**  When you add a profile, say it's for a child.  A Kids profile sees only what you tick on its page: its **Channel groups** (groups the provider adds later stay out), its **Movie categories** and **Show categories**, and which of Movies, Shows, My media and Plex are in its menu.  It has no Settings, no Edit on phone and no Report a problem, its channel options are only about watching (and its own Favorites), and the phone app can't change anything while it's in use.  Leaving it asks for the parental PIN; the first Kids profile asks you to set one if there isn't one yet.
 
 ### Parental controls
 
@@ -1465,6 +1480,17 @@ How reminders behave, the [watchlist](#watchlist), and every reminder waiting to
 | **Cancel all reminders** | | With two or more: cancels every reminder, after asking.  Your watchlist stays and sets new ones as programmes come up. |
 
 The phone app's **Reminders** screen and the web editor's **Reminders and watchlist** page list the same reminders, with the same **Cancel** and **Cancel all**.
+
+### Settings: Profiles
+
+Nothing here but **Add a profile** until there is a second profile.  See [Profiles](#profiles).
+
+| Setting | Choices | What it does |
+|---|---|---|
+| **Add a profile** | | A name, then whether it's for a child.  The first time, your own profile's name too.  Up to 6 profiles. |
+| **A profile's page** | | **Watch as this profile**, **Name**, **Colour**, **Set a PIN** (a grown-up's, optional), **Plex user**, **Delete profile** (not the one in use; its Favorites and progress go with it). |
+| **What this profile can watch** | | A Kids profile's page: **Channel groups**, **Movie categories**, **Show categories**, and Movies, Shows, My media and Plex **in the menu**. |
+| **Ask who's watching at start** | **On** · Off | Off: TiviBro opens in the profile used last. |
 
 ### Settings: Parental controls
 

@@ -162,6 +162,34 @@ var Plex = (function () {
     });
   }
 
+  /* ---------- TiviBro profiles (profiles.js) ----------
+     Each profile watches as its own Plex Home user: switching profile brings back the Plex user it last watched as
+     (picked in Settings > Profiles, or switched to in Settings > Plex while in it).  One never set keeps the one in use.
+     The tokens stay with the Plex sign-in, like the one in use. */
+  function useProfile(from, to) {
+    if (!state.token) return;
+    var m = state.byProfile || (state.byProfile = {}), n = m[to || ''];
+    m[from || ''] = { token: state.token, user: state.user };
+    if (!n || !n.token || n.token === state.token) { save(); return; }
+    state.token = n.token; state.user = n.user; picking = {}; doorKeys = {}; save();
+    loadServers().then(changed, changed);
+  }
+  function forgetProfile(id) { if (state.byProfile && state.byProfile[id]) { delete state.byProfile[id]; save(); } }
+  // The Plex Home person profile [id] watches as (not the profile in use: that's switchUser), with their PIN.
+  function userFor(id, uuid, pin) {
+    var account = state.accountToken || state.token;
+    return req({ op: 'switch', token: account, uuid: uuid, pin: pin }).then(function (r) {
+      return req({ op: 'user', token: r.token }).then(function (u) {
+        state.accountToken = account;
+        (state.byProfile || (state.byProfile = {}))[id || ''] = { token: r.token, user: u.user };
+        save();
+        return (u.user && u.user.name) || '';
+      });
+    });
+  }
+  // The Plex person profile [id] watches as, by name ('' when it follows whoever is in use).
+  function userOf(id) { var n = state.byProfile && state.byProfile[id || '']; return (n && n.user && n.user.name) || ''; }
+
   /* ---------- Watchlist (plex.tv's, the same in every Plex app) ---------- */
   function watchlist() { return req({ op: 'watchlist', token: state.token, act: 'list', soft: true }).then(function (r) { return r.items || []; }); }
   /* A title on or off the Watchlist, by its plex:// guid (its catalogue key is the guid's last part). */
@@ -251,7 +279,7 @@ var Plex = (function () {
     connect: connect, cancel: cancel, pendingCode: pendingCode, signOut: signOut,
     servers: servers, chosen: chosen, server: server, loadServers: loadServers, choose: choose, reach: reach, call: call, door: door,
     sections: sections, libs: libs, setLib: setLib, shownLibraries: shownLibraries, rememberLibraries: rememberLibraries,
-    homeUsers: homeUsers, switchUser: switchUser, prefs: prefs, setPref: setPref, spoiler: spoiler, epPic: epPic, watchlist: watchlist, watch: watch,
+    homeUsers: homeUsers, switchUser: switchUser, useProfile: useProfile, forgetProfile: forgetProfile, userFor: userFor, userOf: userOf, prefs: prefs, setPref: setPref, spoiler: spoiler, epPic: epPic, watchlist: watchlist, watch: watch,
     _test: { state: function () { return state; }, reset: function (s) { state = s || {}; } }
   };
 })();

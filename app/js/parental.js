@@ -24,10 +24,15 @@ var Parental = (function () {
 
   // Run cb now, or after the PIN, depending on what is being opened.
   function gate(kind, target, cb) {
+    // A Kids profile (profiles.js): a channel outside its groups doesn't play, whatever asked for it (a number, a reminder, the phone).
+    if (kind === 'channels' && target && !kidOk(target)) { U.toast(typeof I18n !== 'undefined' ? I18n.t('Not in this profile') : 'Not in this profile'); return; }
     if (!enabled() || unlocked || !scope(kind)) return cb();
     if (kind === 'channels' && target && !Library.isBlocked(target)) return cb();
     check(cb, kind === 'settings' ? 'Enter PIN to open Settings' : 'This channel is blocked');
   }
+
+  // Whether the profile in use may watch channel c (always, outside a Kids profile).
+  function kidOk(c) { return !(typeof Profiles !== 'undefined' && Profiles.kids() && Library.kidOk && !Library.kidOk(c)); }
 
   function setPin(done) {
     UI.pin('Choose a 4 digit PIN', function (a) {
@@ -51,6 +56,7 @@ var Parental = (function () {
     fails++; if (fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; }
     throw Object.assign(new Error('Wrong PIN'), { code: 'pin' });
   }
-  return { gate: gate, change: change, remove: remove, enabled: enabled, phoneOk: phoneOk, lock: function () { unlocked = false; },
-    blockedOk: function (c) { return !enabled() || unlocked || !scope('channels') || !Library.isBlocked(c); } };
+  // ask(title, cb): the PIN now, whatever it guards (leaving a Kids profile, profiles.js).
+  return { gate: gate, ask: function (title, cb) { check(cb, title); }, change: change, remove: remove, enabled: enabled, phoneOk: phoneOk, lock: function () { unlocked = false; },
+    blockedOk: function (c) { return kidOk(c) && (!enabled() || unlocked || !scope('channels') || !Library.isBlocked(c)); } };
 })();

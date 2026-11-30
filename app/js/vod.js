@@ -597,6 +597,7 @@ var Vod = (function () {
     UI.menu('Languages', items, function () { langMenu.last = null; });
   }
   function catMenu(c) {
+    if (kidsOn()) return;                     // a Kids profile hides and pins nothing
     if (c && c.folder) return folderMenu(c);
     if (!c || c.head || c.up) return;
     // Hidden by the category's own playlist (several playlists on).
@@ -735,7 +736,9 @@ var Vod = (function () {
   function folderOpen() { try { return localStorage.getItem('tivibro.vodFolder.' + kind) || ''; } catch (e) { return ''; } }
   function setFolder(f) { try { if (f) localStorage.setItem('tivibro.vodFolder.' + kind, f); else localStorage.removeItem('tivibro.vodFolder.' + kind); } catch (e) {} }
   // With categories ordered by name too: each folder's categories then come from A to Z.
-  function foldersOn() { return !!Store.settings.vodLangFolders; }
+  function foldersOn() { return !!Store.settings.vodLangFolders && !kidsOn(); }
+  // A Kids profile (profiles.js): only the categories picked for it, Continue watching and its own My list.
+  function kidsOn() { return typeof Profiles !== 'undefined' && Profiles.kids(); }
   /* The column's heading names the language folder that's open (issue #173), so it stays in sight while the
      list scrolls; "Categories" otherwise. */
   function colTitle(name) {
@@ -808,6 +811,7 @@ var Vod = (function () {
     out = out.filter(function (r, i) { return !r.head || (out[i + 1] && !out[i + 1].head); });
     if (elsewhere.length) out = out.concat([{ id: '@elsewhere', head: true, name: kind === 'series' ? I18n.t('Probably movies') : I18n.t('Probably shows') }], elsewhere);
     out = out.concat(later);
+    if (kidsOn()) out = out.filter(function (r) { return r.id === CW || r.id === MY || (!r.head && !r.folder && !r.up && !r.adult && r.id !== LANGS && r.id !== ALL && r.id !== NEW && Profiles.catOk(kind, r.id)); });
     return out;
   }
   function continueList() {
@@ -889,7 +893,7 @@ var Vod = (function () {
     var out = [];
     ['movie', 'series'].forEach(function (k) {
       var d = data[k];
-      if (d) d.items.forEach(function (it) { if (!it.adult) out.push({ it: it, kind: k }); });
+      if (d) d.items.forEach(function (it) { if (!it.adult && (!kidsOn() || Profiles.catOk(k, it.cat))) out.push({ it: it, kind: k }); });
     });
     return out;
   }
@@ -1365,7 +1369,7 @@ var Vod = (function () {
   function restore() { UI.setHandler(keys); setZone(zone); }
 
   /* ---------- the home (vodhome.js): poster shelves, the list above is All categories ---------- */
-  function homeOn() { return typeof VodHome !== 'undefined' && VodHome.on(); }
+  function homeOn() { return typeof VodHome !== 'undefined' && VodHome.on() && !kidsOn(); }
   function progressOf(it) {
     var r = resumeOf(idOf(it)), bar = kind === 'series' && !it.ep ? r && r.ep && resumeOf(r.ep) : r;
     return bar && bar.dur ? Math.round(100 * bar.pos / bar.dur) : 0;

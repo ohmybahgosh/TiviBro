@@ -19,6 +19,8 @@ var Trakt = (function () {
 
   function st() { return MediaStore.trakt ? MediaStore.trakt() : {}; }
   function connected() { var t = st(); return !!(t.token && t.token.access); }
+  // Trakt is the first profile's (profiles.js): another profile's watching, a child's above all, never goes to it or comes from it.
+  function mine() { return connected() && !(typeof Profiles !== 'undefined' && Profiles.current().id); }
   function user() { return connected() ? (st().user || {}).name || '' : ''; }
   function settings() { var s = st().settings || {}; return { watchedOut: s.watchedOut !== false, historyIn: s.historyIn !== false }; }
   function changed() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); if (typeof Settings !== 'undefined' && Settings.live) Settings.live(); }
@@ -270,7 +272,7 @@ var Trakt = (function () {
   function queue(entry) { var k = entryKey(entry), q = (st().queue || []).filter(function (x) { return entryKey(x) !== k; }).slice(-999); q.push(entry); MediaStore.setTrakt({ queue: q }); }
   function sendQueue() {
     var q = st().queue || [];
-    if (!q.length || !connected()) return Promise.resolve();
+    if (!q.length || !mine()) return Promise.resolve();
     var adds = q.filter(function (e) { return !e.rm; }), rms = q.filter(function (e) { return e.rm; });
     return (rms.length ? post('/sync/history/remove', bodyOf(rms, false)) : Promise.resolve()).then(function () {
       if (rms.length) { drop(rms); note('info', 'Took ' + rms.length + ' off your Trakt history'); setTimeout(historySoon, 5000); }
@@ -299,19 +301,19 @@ var Trakt = (function () {
      show), as Plex does with its Trakt sync.  movie: 'tmdb:123'; show: 'tmdb:tv:456' with [[season, episode]...]. */
   function markMovie(metadataId, on) {
     var m = /^tmdb:([0-9]+)$/.exec(String(metadataId || ''));
-    if (!m || !connected() || !settings().watchedOut) return;
+    if (!m || !mine() || !settings().watchedOut) return;
     queue({ movie: +m[1], at: Date.now(), rm: !on || undefined }); sendQueue().catch(function (e) { note('warn', 'Not sent to Trakt yet: ' + e.message); });
   }
   function markEpisodes(showMetadataId, eps, on) {
     var m = /^tmdb:tv:([0-9]+)$/.exec(String(showMetadataId || ''));
-    if (!m || !connected() || !settings().watchedOut || !eps || !eps.length) return;
+    if (!m || !mine() || !settings().watchedOut || !eps || !eps.length) return;
     var at = Date.now();
     eps.forEach(function (x) { if (x && x[0] != null && x[1]) queue({ show: +m[1], season: +x[0], episode: +x[1], at: at, rm: !on || undefined }); });
     sendQueue().catch(function (e) { note('warn', 'Not sent to Trakt yet: ' + e.message); });
   }
   // One episode by its library handle (the show's TMDB id from the library).
   function markEpisode(episodeHandle, on) {
-    if (!connected() || !settings().watchedOut || !episodeHandle) return;
+    if (!mine() || !settings().watchedOut || !episodeHandle) return;
     Media.request('library/detail', { kind: 'episode', handle: episodeHandle }, 30000).then(function (ep) {
       if (!ep || ep.error || ep.season == null || !ep.number || !ep.showId) return;
       return Media.request('library/detail', { kind: 'show', handle: ep.showId }, 30000).then(function (sh) { markEpisodes(sh && sh.metadata && sh.metadata.id, [[ep.season, ep.number]], on); });
@@ -319,12 +321,12 @@ var Trakt = (function () {
   }
   function watchedMovie(metadataId) {
     var m = /^tmdb:([0-9]+)$/.exec(String(metadataId || ''));
-    if (!m || !connected() || !settings().watchedOut) return;
+    if (!m || !mine() || !settings().watchedOut) return;
     queue({ movie: +m[1], at: Date.now() }); sendQueue().catch(function (e) { note('warn', 'Watched not sent yet: ' + e.message); });
   }
   // An episode of My media's TV shows: its show's TMDB id from the library.
   function watchedEpisode(episodeHandle) {
-    if (!connected() || !settings().watchedOut || !episodeHandle) return;
+    if (!mine() || !settings().watchedOut || !episodeHandle) return;
     Media.request('library/detail', { kind: 'episode', handle: episodeHandle }, 30000).then(function (ep) {
       if (!ep || ep.error || ep.season == null || !ep.number || !ep.showId) return;
       return Media.request('library/detail', { kind: 'show', handle: ep.showId }, 30000).then(function (sh) {
@@ -338,7 +340,7 @@ var Trakt = (function () {
   /* Trakt's watched history, in: movies you have marked watched; episodes of your shows marked watched in the
      library.  Only what changed on Trakt since the last time (its last_activities). */
   function syncNow(manual) {
-    if (!connected() || syncing) return Promise.resolve(null);
+    if (!mine() || syncing) return Promise.resolve(null);
     syncing = true; status = 'Syncing with Trakt…'; changed();
     var res = { movies: 0, episodes: 0 }, before = st().lastActivities || {};
     return sendQueue().then(function () { return get('/sync/last_activities', true); }).then(function (act) {
@@ -461,7 +463,7 @@ var Trakt = (function () {
   /* Where you stopped, out to Trakt (its playback, so other apps offer to continue): a movie or episode left
      between 2% and 90% in. */
   function paused(item, pct) {
-    if (!connected() || !settings().watchedOut || !item || !(pct >= 2 && pct <= 90)) return;
+    if (!mine() || !settings().watchedOut || !item || !(pct >= 2 && pct <= 90)) return;
     var send = function (body) { body.progress = Math.round(pct * 100) / 100; return post('/scrobble/pause', body).catch(function (e) { note('warn', 'Where you stopped not sent: ' + e.message); }); };
     if (item.kind !== 'episode') { var m = /^tmdb:([0-9]+)$/.exec(String(item.metadata && item.metadata.id || '')); if (m) send({ movie: { ids: { tmdb: +m[1] } } }); return; }
     if (!item.episodeHandle) return;
@@ -475,7 +477,7 @@ var Trakt = (function () {
   }
   var syncTimer = null;
   function syncIfStale(ms) {
-    if (!connected() || syncing || Date.now() - (+st().lastSync || 0) < (ms || 120000)) return;
+    if (!mine() || syncing || Date.now() - (+st().lastSync || 0) < (ms || 120000)) return;
     syncNow(false).catch(function () {});
   }
   function syncSoon(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(function () { syncNow(false).catch(function () {}); syncSoon(SYNC_EVERY); }, ms || 30000); }
@@ -484,7 +486,7 @@ var Trakt = (function () {
   function start() {
     // Connected before Recently watched existed: it's added once, at the top.
     if (connected() && !st().historyOffered) { MediaStore.setTrakt({ historyOffered: true }); if (!has({ type: 'history' })) { var l = lists(); l.unshift(list({ type: 'history' }, 'Recently watched', 'both')); saveLists(l); } }
-    if (connected()) { syncSoon(45000); } itemsSoon(false);
+    if (mine()) { syncSoon(45000); } itemsSoon(false);
   }
   function setSettings(next) { var s = settings(); Object.keys(next || {}).forEach(function (k) { if (k === 'watchedOut' || k === 'historyIn') s[k] = !!next[k]; }); MediaStore.setTrakt({ settings: s }); changed(); }
   function describe() {

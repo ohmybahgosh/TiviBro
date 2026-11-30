@@ -90,13 +90,26 @@ var Views = (function () {
     tabs.push('search', 'editor', 'settings');
     // Test builds: Report a problem one press away (it also stays in Settings > System).
     if (/alpha|beta/i.test(TIVIBRO_VERSION) || Store.settings.reportInMenu) tabs.push('report');
+    /* Profiles (profiles.js): the one in use at the top, OK there for Who's watching; a Kids profile only has the
+       screens picked for it, never Settings, Edit on phone or Report a problem. */
+    if (typeof Profiles !== 'undefined' && Profiles.on()) {
+      tabs = tabs.filter(function (t) { return Profiles.tabOk(t) && !(Profiles.kids() && (t === 'editor' || t === 'settings' || t === 'report' || t === 'onnow' || t === 'sports' || t === 'recordings')); });
+      tabs.unshift('who');
+    }
     var nav = document.querySelector('.tabs');
     nav.innerHTML = '';
     tabs.forEach(function (t) {
       var s = U.el('div', 'tab' + (t === tab ? ' on' : '')); s.setAttribute('data-tab', t);
-      s.innerHTML = '<svg viewBox="0 0 24 24" class="ico">' + ICONS[t] + '</svg>';
-      s.appendChild(U.el('span', 'lbl', T(TAB_LABELS[t])));
-      s.addEventListener('click', function () { closeNav(); if (full) exitFull(true); UI.close(); if (t === 'editor') WebEdit.showJoin(); else if (t === 'report') Diag.openReport(); else switchTab(t); });
+      if (t === 'who') {
+        // The profile in use: its initial in its colour, and its name.
+        var pr = Profiles.current(), face = U.el('span', 'ico who-mini', String(pr.name || '?').charAt(0).toUpperCase());
+        face.style.background = pr.colour; s.appendChild(face);
+        s.appendChild(U.el('span', 'lbl', RAW(pr.name)));
+      } else {
+        s.innerHTML = '<svg viewBox="0 0 24 24" class="ico">' + ICONS[t] + '</svg>';
+        s.appendChild(U.el('span', 'lbl', T(TAB_LABELS[t])));
+      }
+      s.addEventListener('click', function () { closeNav(); if (full) exitFull(true); UI.close(); if (t === 'who') Profiles.choose(); else if (t === 'editor') WebEdit.showJoin(); else if (t === 'report') Diag.openReport(); else switchTab(t); });
       s.addEventListener('mousemove', function () { if (UI.pointer && !document.body.classList.contains('nav-open') && !full) openNavFromPointer(); });
       nav.appendChild(s);
     });
@@ -666,6 +679,7 @@ var Views = (function () {
   var guideSeen = false;
   function switchTab(t) {
     if (tabs.indexOf(t) < 0 && t !== 'live' && t !== 'recordings') t = home();
+    if (t === 'who' || (typeof Profiles !== 'undefined' && !Profiles.tabOk(t)) || (t === 'recordings' && typeof Profiles !== 'undefined' && Profiles.kids())) t = home();
     if (t === 'settings' && tab !== 'settings') return Parental.gate('settings', null, function () { doSwitch(t); });
     doSwitch(t);
   }
@@ -749,7 +763,8 @@ var Views = (function () {
       else if (a === 'down') { tabSel = Math.min(tabs.length - 1, tabSel + 1); paint(); }
       else if (a === 'ok' || a === 'right') {
         // Edit on phone is a shortcut, not a screen: it shows the editor's QR code over the screen you are on.
-        if (tabs[tabSel] === 'editor') { if (a === 'ok') { done(); onBack(); WebEdit.showJoin(); } }
+        if (tabs[tabSel] === 'who') { if (a === 'ok') { done(); onBack(); Profiles.choose(); } }
+        else if (tabs[tabSel] === 'editor') { if (a === 'ok') { done(); onBack(); WebEdit.showJoin(); } }
         else if (tabs[tabSel] === 'report') { if (a === 'ok') { done(); onBack(); Diag.openReport(); } }
         else { done(); if (tabs[tabSel] === tab) onBack(); else switchTab(tabs[tabSel]); }
       }
@@ -2166,6 +2181,9 @@ var Views = (function () {
      Guide.  The player's Options adds Sound and picture in front. */
   // The tab names, for the translation checks (UI.menu translates them as it draws the tabs).
   function TABS_FOR_I18N() { return [T('Sound and picture'), T('Channel'), T('Organize'), T('Guide')]; }
+  /* A Kids profile's options for a channel: what it is and how it plays, and Favorites (its own), never the lists'
+     order, names, groups or guide. */
+  function kidsRows(rows) { return typeof Profiles !== 'undefined' && Profiles.kids() ? rows.filter(function (x) { return x && x.tab !== 'Organize' && x.tab !== 'Guide'; }) : rows; }
   function chanItems(c, gid) {
     var hidden = !!Store.edits.hiddenChannels[c.k];
     var renamed = !!Store.edits.renames[c.k];
@@ -2175,7 +2193,7 @@ var Views = (function () {
     var team = Teams.ofChannel(c), follow = team && Teams.follows(team.id);
     // A movie on now (Movies on now, or any channel the guide shows a matched movie on): its trailer from TMDB.
     var nnM = Epg.nowNext ? Epg.nowNext(c) : null, onM = nnM && typeof Movies !== 'undefined' ? (nnM.now && Movies.of(c, nnM.now)) || (nnM.next && Movies.of(c, nnM.next)) : null;   // on now, or starting next (Movies on now lists both)
-    return [
+    return kidsRows([
       onM && onM.id && typeof MediaMoviePage !== 'undefined' && typeof PalmServiceBridge !== 'undefined' && { tab: 'Channel', label: 'Watch the trailer', sub: RAW(onM.title || ''), action: function () { movieTrailer(onM); } },
       // Another playlist not mixed into Favorites and your groups: neither is offered (one already a favorite can still be taken out).
       (fav || L.canGroup(c)) && { tab: 'Channel', label: fav ? 'Remove from Favorites' : 'Add to Favorites', action: function () { var on = L.toggleFav(c.k); if (on == null) return; U.toast(on ? 'Added to Favorites' : 'Removed from Favorites'); refreshLists(true); } },
@@ -2208,7 +2226,7 @@ var Views = (function () {
       hidden ? { tab: 'Organize', label: 'Show channel', action: function () { L.hideChannel(c.k, false); U.toast('Channel restored'); refreshLists(true); } }
              : { tab: 'Organize', label: 'Hide channel', sub: 'restore from Settings', action: function () { L.hideChannel(c.k, true); U.toast('Hidden.  Restore it in Settings, Channels and groups, Hidden channels.'); refreshLists(true); } },
       { tab: 'Organize', label: 'Hide with the content filter', sub: 'gone from everything, not just this list', action: function () { filterOut('channel', c.n, L.name(c)); } }
-    ];
+    ]);
   }
 
   /* The content filter (filter.js, Settings > Parental controls): a channel or group taken out of
@@ -2746,7 +2764,7 @@ var Views = (function () {
   }
 
   function groupMenu(g) {
-    if (!g) return;
+    if (!g || (typeof Profiles !== 'undefined' && Profiles.kids())) return;   // a Kids profile changes no groups
     var custom = L.isCustom(g.id), virtual = L.isVirtual(g.id);
     var hidden = !!Store.edits.hiddenGroups[g.id], blocked = !!Store.edits.blockedGroups[g.id];
     UI.menu(RAW(g.name), [

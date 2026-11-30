@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Profiles, and Kids profiles** (discussion #184).  Settings > Profiles > Add a profile gives each person their own Favorites, recent channels, progress in movies and shows, colours and Plex user, with Who's watching at start and the profile in use at the top of the menu.  A Kids profile sees only the channel groups, categories and screens you tick, has no Settings, can't change the lists, and needs the parental PIN to leave.  Nothing changes until you add a profile.
+
 - **Eight new dark themes.**  Settings > Appearance > Theme: Cinema (warm black and gold), Aurora (teal-black and mint), Synthwave (purple and hot pink), Ember (charcoal and orange), Arctic (navy and ice blue), Steel (gunmetal and orange), Crimson (wine and rose red) and Abyss (true black for OLED, with teal).  Their small grey text is easier to read than most other themes'.
 
 - **Big titles no longer cut off the bottom of g, j, p and y.**  Up next, the My media movie and show pages and Movies on now clipped the letters' tails on the title's last line ("Reggie" lost the bottom of its g's).

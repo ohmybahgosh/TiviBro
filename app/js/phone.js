@@ -122,6 +122,8 @@ var Phone = (function () {
     Promise.resolve().then(function () {
       var fn = ASK[c.what];
       if (!fn) throw new Error('This TiviBro can\'t answer "' + c.what + '".  Update TiviBro on the TV.');
+      // A Kids profile on the TV (profiles.js): the phone can watch and pick, not change the TV's lists or settings.
+      if (typeof Profiles !== 'undefined' && Profiles.kids() && KIDS_NO[c.what]) throw new Error('A Kids profile is in use on the TV.  Switch profile on the TV first.');
       // In the phone's language (c.lang, from translated phone apps): what the answer builds right away, once
       // that language's dictionary is loaded (the TV loads only the ones in use).
       return need(c.lang).then(function () { return inLang(c.lang, function () { return fn(c.args || {}, c); }); });
@@ -173,6 +175,7 @@ var Phone = (function () {
   function leaveFull() { if (UI.modalOpen) UI.close(); if (Views.full) Views.runAction('exit', 'player'); }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
   var found = [];                        // the media servers the last Look for servers found (mymedia)
+  var KIDS_NO = { settings: 1, chan: 1, vis: 1, recordings: 1, snaps: 1, playlist: 1, restore: 1, mymedia: 1, logs: 1 };
   var ASK = {
     /* The guide for a page of channels: what is on at `at` and the two after it.  Channels whose guide
        isn't loaded yet come back without programmes (and the guide starts loading them); the phone asks

@@ -36,6 +36,7 @@ The sections, in the order the TV lists them.  Every option is explained, with i
 | [**My media**](Settings-My-media) | Your libraries (each with its own page), add a library, look for new files, display and shelves, and Trakt |
 | [**Plex**](Settings-Plex) | Sign in, servers and libraries, home rows and Top 10s, quality, Up next, theme music, the trailer on a movie's page, hiding spoilers |
 | [**Reminders and watchlist**](Settings-Reminders-and-watchlist) | When reminders come up, the watchlist, every reminder coming up, holding notices during movies |
+| [**Profiles**](Settings-Profiles) | Add a profile, each one's name, colour, PIN and Plex user, a Kids profile's channels and screens, Who's watching at start |
 | [**Parental controls**](Settings-Parental-controls) | Content filter, PIN, what it protects, blocked groups and channels |
 | [**Appearance**](Settings-Appearance) | Burn-in protection and the screensaver, start screen and navigation, theme, accent colour, background, focus style, text size, panels over video, logos, clock, numbers |
 | [**API keys**](Settings-API-keys) | The one place for the TMDB token (movie and show details and posters), the OpenSubtitles key and sign-in, and Trakt |

@@ -195,7 +195,26 @@ var Library = (function () {
       Store.saveEdits();
     } catch (err) { Log.warn('library', 'Could not track new groups: ' + err.message); }
   }
-  function dirty() { groupCache.clear(); evCache = null; newCache = null; inShown = null; mixCache = {}; offMemo = {}; if (typeof Teams !== 'undefined') Teams.dirty(); }
+  function dirty() { groupCache.clear(); evCache = null; newCache = null; inShown = null; kidKeys = null; mixCache = {}; offMemo = {}; if (typeof Teams !== 'undefined') Teams.dirty(); }
+
+  /* A Kids profile (profiles.js): only the groups picked for it, its own Favorites and Recent, and All channels made of
+     those.  Everything else (the provider's other groups, Events by time, Recently added, other playlists' headings)
+     is left out of the lists, the guide and Search, and a channel outside them doesn't play (parental.js). */
+  var kidKeys = null;
+  function kidsAllow() { return typeof Profiles !== 'undefined' && Profiles.allow ? Profiles.allow() : null; }
+  function kidGroup(id, a) { return !!(a.groups[id] || (mergedInto(id) && a.groups[mergedInto(id)])); }
+  // The channels of the picked groups (their own, and those copied or moved into them), worked out once per change.
+  function kidKeySet(a) {
+    if (kidKeys) return kidKeys;
+    var e = E(), out = {};
+    data.channels.forEach(function (c) { if (kidGroup(homeOf(c), a)) out[c.k] = 1; });
+    (e.custom || []).forEach(function (g) { if (a.groups[g.id]) g.items.forEach(function (k) { out[k] = 1; }); });
+    if (e.groupAdd) Object.keys(e.groupAdd).forEach(function (g) { if (kidGroup(g, a)) e.groupAdd[g].forEach(function (k) { out[k] = 1; }); });
+    if (e.groupRemove) Object.keys(e.groupRemove).forEach(function (g) { if (kidGroup(g, a)) Object.keys(e.groupRemove[g]).forEach(function (k) { if (homeOf(byKey.get(k) || {}) === g) delete out[k]; }); });
+    return (kidKeys = out);
+  }
+  // May the profile in use see channel c?
+  function kidOk(c) { var a = kidsAllow(); return !a || !!(c && kidKeySet(a)[c.k]); }
 
   /* ---------- mixing playlists (Settings > Playlists and accounts > a playlist > Mix into the first playlist) ----------
      With several playlists on, each other playlist's channels join the first playlist's All channels,
@@ -372,6 +391,7 @@ var Library = (function () {
   var inShown = null;
   function shownAnywhere(c) {
     var e = E();
+    if (!kidOk(c)) return false;
     if (!c || (!S().showHidden && e.hiddenChannels[c.k])) return false;
     if (S().showHidden || !e.hiddenGroups[homeOf(c)]) return true;
     if (!inShown) {
@@ -480,6 +500,9 @@ var Library = (function () {
       }
       out.push({ id: g.id, name: (e.groupRenames && e.groupRenames[g.id]) || (g.p ? cleanGroupOf(g.id, g.name) : cleanGroup(g.name)), hidden: hid, blocked: !!e.blockedGroups[g.id], p: g.p || '' });
     });
+    var ka = kidsAllow();
+    if (ka) out = out.filter(function (g) { return g.id === FAV || g.id === RECENT || g.id === ALL || (!g.head && !isVirtual(g.id) && !!ka.groups[g.id]); })
+      .map(function (g) { return g.id === ALL ? { id: ALL, name: g.name, count: channels(ALL).length } : g; });
     return out;
   }
 
@@ -527,6 +550,7 @@ var Library = (function () {
       }
     }
     if (!showHidden) list = list.filter(function (c) { return !e.hiddenChannels[c.k]; });
+    if (kidsAllow()) list = list.filter(kidOk);
     // Hide channels with nothing on (Settings > Channel and group names): judged on the name the provider sends
     // now, so a channel comes back by itself once an event is named on it.  Favorites keep theirs.
     if (!showHidden && gid !== FAV && anyHideIdle()) list = list.filter(function (c) { return !(hideIdleOf(c) && idle(c)); });
@@ -783,7 +807,7 @@ var Library = (function () {
   }
 
   return {
-    hideChannels: hideChannels, isHidden: isHidden, refilter: refilter, get raw() { return raw; }, idle: idle, ALL: ALL, RECENT: RECENT, FAV: FAV, EVENTS: EVENTS, NEW: NEW, TEAMS: TEAMS, MOVIES: MOVIES, set: set, isNew: isNew, isVirtual: isVirtual, canReorder: canReorder, resetOrder: resetOrder, hasOwnOrder: hasOwnOrder, isFav: isFav, toggleFav: toggleFav, touchRecent: touchRecent, addWatch: addWatch,
+    kidOk: kidOk, hideChannels: hideChannels, isHidden: isHidden, refilter: refilter, get raw() { return raw; }, idle: idle, ALL: ALL, RECENT: RECENT, FAV: FAV, EVENTS: EVENTS, NEW: NEW, TEAMS: TEAMS, MOVIES: MOVIES, set: set, isNew: isNew, isVirtual: isVirtual, canReorder: canReorder, resetOrder: resetOrder, hasOwnOrder: hasOwnOrder, isFav: isFav, toggleFav: toggleFav, touchRecent: touchRecent, addWatch: addWatch,
     shownAnywhere: shownAnywhere, isBlocked: isBlocked, block: block, get data() { return data; }, dirty: dirty, name: name, groups: groups, channels: channels, groupName: groupName,
     noGuide: noGuide, setNoGuide: setNoGuide, isCustom: isCustom, customGroups: function () { return E().custom; }, find: find, count: count, sample: sample,
     hideChannel: hideChannel, hideGroup: hideGroup, renameChannel: renameChannel,
