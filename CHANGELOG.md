@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 248, 2026-11-30)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 248
 
 - **A Plex movie's page shows the rest of its collection again** ("More in The Hunger Games Collection").  TiviBro asked the server for the collection by the wrong number, so the row never came and the log filled with failed Plex calls.
 
@@ -34,11 +38,7 @@
 
 - **More 4K movies play on portals that send movies as HLS.**  When the built-in HLS player can't open a movie, the TV's own player now gets the HLS address, as it can play 4K HLS itself.  Before, it was given the .mp4 address, which these portals refuse (issue #226).
 
-## 0.6.0 (alpha 247, 2026-11-30)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 247
+### In alpha 247
 
 - **Plex and My media episodes with dialogue boost no longer run dry every few minutes.**  The built-in player stopped reading once the TV's picture buffer was full and never went on, so about every five minutes the picture stopped and the episode started again from where it was.  It now reads about two minutes ahead and goes on when 30 seconds are left, and the converter waits for it.
 
