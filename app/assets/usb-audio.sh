@@ -22,8 +22,19 @@
 #      lives in memory only, and the startup hook adds it at every start.  A
 #      start without the hook, or removing the app, leaves a stock TV.
 #
-# It never writes a system partition, mounts over LG's files, restarts a
-# service or kills a process.  It never switches the sound to the USB device
+# webOS 26 moved the switch: audiod there reads audioRenderer's
+# enableUsbSoundOutput from systemprofile instead (LG turns it on in the
+# OLED Flex's layer, as configd did before).  systemprofile merges the JSON
+# files in /var/webos-profile/override into what it answers, but it also
+# saves the merged result in that folder, so a file left there stays on.
+# So on webOS 26 this copies /var/webos-profile into RAM, adds its one
+# override file to the copy, mounts the copy over the folder and asks
+# systemprofile to rescan.  Nothing in /var/webos-profile itself changes:
+# "off" unmounts it, and a start without the hook is a stock TV.  It's found
+# by what audiod reads, not by the webOS version.
+#
+# It never writes a system partition, restarts a service or kills a
+# process.  The only thing it mounts is that RAM copy, on webOS 26.  It never switches the sound to the USB device
 # by itself ("use" does, when asked).  "off" puts the sound back to the
 # output it had before, first, so nobody is left in silence.
 #
@@ -55,7 +66,7 @@
 #
 # Paths can be moved under UA_ROOT for the tests.
 
-VERSION="1.0.3"
+VERSION="1.0.4"
 R="${UA_ROOT:-}"
 HERE=$(cd "$(dirname "$0")" && pwd)
 SELF="$HERE/usb-audio.sh"
@@ -111,6 +122,16 @@ GONE_WAIT="${UA_GONE_WAIT:-5}"
 
 FLAG=usbSoundOutput
 CFG=luna://com.webos.service.config
+# webOS 26: systemprofile's override, on a RAM copy of its folder
+SPROF=luna://com.webos.service.systemprofile
+SP_DIR="$R/var/webos-profile"
+SP_RAM="$RUN/webos-profile"
+SP_SRC=usb-audio-profile
+SP_FILE=override/usb-audio_profile.json
+SP_VALUE='{"audioRenderer":{"enableUsbSoundOutput":true}}'
+MOUNTS="$R/proc/mounts"
+MOUNT="${UA_MOUNT:-mount}"
+UMOUNT="${UA_UMOUNT:-umount}"
 SET=luna://com.webos.service.settings
 
 # ------------------------------------------------------------- helpers
@@ -186,15 +207,92 @@ has_line() { printf '%s\n' "$1" | grep -qx -- "$2"; }
 # Lines that aren't empty
 lines() { printf '%s\n' "$1" | grep -v '^$'; }
 
+# MODE: where this TV's audiod reads the switch.  configd's profile.list
+# (webOS 22 to 25), or systemprofile's audioRenderer (webOS 26)
+mode() {
+    if grep -q enableUsbSoundOutput "$AUDIOD" 2>/dev/null; then MODE=profile; else MODE=configd; fi
+}
+
+# ------------------------------------------------------------- systemprofile (webOS 26)
+#
+# LIVE and STOCK are kept as "lists" here too: they hold the name when the
+# switch is on, so everything else reads them the same way.
+
+# sp_live: LIVE from systemprofile; fails without an audioRenderer profile
+sp_live() {
+    LIVE=''
+    _pa=$(luna -n 1 "$SPROF/getProfiles" '{"names":["audioRenderer"]}' 2>/dev/null | tr -d ' \t\r\n')
+    ok_answer "$_pa" || return 1
+    case "$_pa" in *'"audioRenderer":{'*) ;; *) return 1 ;; esac
+    case "$_pa" in *'"enableUsbSoundOutput":true'*) LIVE=$FLAG ;; esac
+    return 0
+}
+sp_mounted() { awk -v s="$SP_SRC" -v d="$SP_DIR" '$1 == s && $2 == d { f = 1 } END { exit !f }' "$MOUNTS" 2>/dev/null; }
+sp_rescan() { luna -n 1 "$SPROF/debug/rescan" '{}' >/dev/null 2>&1; }
+# sp_wait WANT: systemprofile answers on (1) or off (empty), within 5 seconds
+sp_wait() {
+    _pw=0
+    while :; do
+        sp_live && [ "$(jb "$LIVE")" = "$(jb "$1")" ] && return 0
+        [ "$_pw" -ge "${UA_SP_WAIT:-5}" ] && return 1
+        sleep 1
+        _pw=$((_pw + 1))
+    done
+}
+# Every mount of the copy goes: the TV's mounts are shared, so it also shows
+# in the apps' sandboxes, and systemprofile keeps the folder open (lazy)
+sp_unmount() {
+    awk -v s="$SP_SRC" '$1 == s { print length($2), $2 }' "$MOUNTS" 2>/dev/null | sort -rn | cut -d ' ' -f 2- |
+        while read -r _m; do "$UMOUNT" -l "$_m" 2>/dev/null; done
+    rmdir "$SP_RAM" 2>/dev/null
+    ! awk -v s="$SP_SRC" '$1 == s { f = 1 } END { exit !f }' "$MOUNTS" 2>/dev/null
+}
+sp_on() {
+    if ! sp_mounted; then
+        [ -d "$SP_DIR" ] && [ ! -L "$SP_DIR" ] || return 1
+        secure_run
+        mkdir -p "$SP_RAM" || return 1
+        "$MOUNT" -t tmpfs -o size=8m,mode=0755 "$SP_SRC" "$SP_RAM" || { rmdir "$SP_RAM" 2>/dev/null; return 1; }
+        if ! cp -a "$SP_DIR/." "$SP_RAM/" || ! mkdir -p "$SP_RAM/override" \
+            || ! write_file "$SP_RAM/$SP_FILE" "$SP_VALUE" || ! "$MOUNT" -o bind "$SP_RAM" "$SP_DIR"; then
+            sp_unmount
+            return 1
+        fi
+        log_change profile-mounted "$SP_DIR"
+    fi
+    sp_rescan
+    sp_wait 1 && return 0
+    # systemprofile didn't take it: leave the TV as it was
+    sp_unmount && sp_rescan
+    return 1
+}
+sp_off() {
+    sp_mounted || return 0
+    sp_unmount || return 1
+    log_change profile-unmounted "$SP_DIR"
+    sp_rescan
+    sp_wait ''
+}
+
 # ------------------------------------------------------------- configd
 
 # LIVE: what every service sees now, one name per line
 live_get() {
+    [ "$MODE" = profile ] && { sp_live; return; }
     _la=$(luna -n 1 "$CFG/getConfigs" '{"configNames":["profile.list"]}' 2>/dev/null)
     LIVE=$(printf '%s' "$_la" | helper list 2>/dev/null)
 }
 # STOCK: what LG ships, from the last layer that sets it (no user override)
 stock_get() {
+    if [ "$MODE" = profile ]; then
+        # With the copy mounted, LG's own value is the one under it: off,
+        # since "on" stops when LG turns it on
+        if sp_mounted; then STOCK=''; return 0; fi
+        _sl=$LIVE
+        sp_live || return 1
+        STOCK=$LIVE LIVE=$_sl
+        return 0
+    fi
     _sa=$(luna -n 1 "$CFG/fullDump" '{}' 2>/dev/null)
     _so=$(printf '%s' "$_sa" | helper stock 2>/dev/null)
     _sr=$?
@@ -213,6 +311,11 @@ configd_up() {
 }
 # list_set LINES: write the whole list, read it back
 list_set() {
+    if [ "$MODE" = profile ]; then
+        if has_line "$1" "$FLAG"; then sp_on; else sp_off; fi || return 1
+        live_get
+        return 0
+    fi
     _lj=$(lines "$1" | helper array) || return 1
     _ls=$(luna -n 1 "$CFG/setConfigs" "{\"configs\":{\"profile.list\":$_lj}}" 2>/dev/null)
     ok_answer "$_ls" || return 1
@@ -227,6 +330,7 @@ without_flag() { lines "$1" | grep -vx -- "$FLAG"; }
 # other (someone else's value), nofile or bad
 override_state() {
     OVR=nofile
+    [ "$MODE" = profile ] && { OVR=none; return 0; }
     [ -f "$DB" ] || return 0
     _oo=$(helper override "$DB" 2>/dev/null) || { OVR=bad; return 0; }
     case "$_oo" in
@@ -239,6 +343,7 @@ override_state() {
 }
 
 backup_db() {
+    [ "$MODE" = profile ] && return 0
     [ -f "$DB" ] || return 0
     secure_data
     mkdir -p "$BACKUPS" || return 1
@@ -259,6 +364,7 @@ backup_db() {
 # only when it's stock (+ the name).  CLEAN says what happened.
 clean_override() {
     CLEAN=nofile
+    [ "$MODE" = profile ] && return 0
     [ -f "$DB" ] || return 0
     secure_run
     cp -p "$DB" "$RUN/db.read" || { CLEAN=error; return 1; }
@@ -374,8 +480,13 @@ check_all() {
     [ "$KERNEL" = none ] && _fail kernel
     LIVE='' STOCK='' LIVE_OK='' STOCK_OK=''
     if [ -n "$(find_node)" ]; then
-        if live_get; then LIVE_OK=1; else _fail list; fi
-        if stock_get; then STOCK_OK=1; else _fail stock; fi
+        if [ "$MODE" = profile ]; then
+            if live_get; then LIVE_OK=1; else _fail profile; fi
+            if stock_get; then STOCK_OK=1; fi
+        else
+            if live_get; then LIVE_OK=1; else _fail list; fi
+            if stock_get; then STOCK_OK=1; else _fail stock; fi
+        fi
     fi
     FAILS=$(lines "$FAILS")
     [ -z "$FAILS" ]
@@ -389,6 +500,7 @@ why() {
         kernel) say "This TV's kernel has no USB audio driver, and LG didn't ship one as a module." ;;
         list) say "configd didn't answer with profile.list as a list of names." ;;
         stock) say "configd's layers don't say what LG ships in profile.list." ;;
+        profile) say "systemprofile didn't answer with the audioRenderer profile (webOS 26)." ;;
         *) say "$1" ;;
     esac
 }
@@ -586,7 +698,11 @@ cmd_check() {
         elif has_line "$LIVE" "$FLAG"; then
             say "Yes: it's supported, and it's on."
         else
-            say "Yes: this TV supports it.  \"on\" would add $FLAG to profile.list."
+            if [ "$MODE" = profile ]; then
+                say "Yes: this TV supports it.  \"on\" would turn on audioRenderer's enableUsbSoundOutput in systemprofile, from a RAM copy of its folder."
+            else
+                say "Yes: this TV supports it.  \"on\" would add $FLAG to profile.list."
+            fi
         fi
         [ "$KERNEL" = module ] && say "USB audio is LG's loadable module here: \"on\" loads it."
         return 0
@@ -617,6 +733,7 @@ cmd_on() {
         backup_db on || die "Could not back up $DB.  Nothing was changed."
         _old=$(lines "$LIVE" | tr '\n' ,)
         if ! list_set "$(with_flag "$LIVE")"; then
+            if [ "$MODE" = profile ]; then die "systemprofile didn't take it.  The TV was left as it was."; fi
             die "configd didn't take the new list.  Check \"status\": nothing else was changed."
         fi
         log_change flag-added "$_old"
@@ -676,7 +793,8 @@ undo() {
             backup_db off
             _old=$(lines "$LIVE" | tr '\n' ,)
             if ! list_set "$(without_flag "$LIVE")"; then
-                say "configd didn't take the list without $FLAG.  Nothing else was changed."
+                if [ "$MODE" = profile ]; then say "systemprofile still answers with it on.  Nothing else was changed."
+                else say "configd didn't take the list without $FLAG.  Nothing else was changed."; fi
                 return 1
             fi
             log_change flag-removed "$_old"
@@ -688,7 +806,8 @@ undo() {
                return 1 ;;
         esac
     else
-        say "configd didn't answer, so nothing was turned off."
+        if [ "$MODE" = profile ]; then say "systemprofile didn't answer, so nothing was turned off."
+        else say "configd didn't answer, so nothing was turned off."; fi
         return 1
     fi
     hook_remove
@@ -716,14 +835,20 @@ cmd_apply() {
         else last "uninstalled, but turning off didn't finish: the next start tries again"; fi
         return 0
     fi
-    if ! configd_up "$WAIT"; then last "configd didn't answer"; return 0; fi
+    if ! configd_up "$WAIT"; then
+        if [ "$MODE" = profile ]; then last "systemprofile didn't answer"; else last "configd didn't answer"; fi
+        return 0
+    fi
     if ! stock_get; then last "couldn't read LG's list"; return 0; fi
     if has_line "$STOCK" "$FLAG"; then last "LG already turns it on"; return 0; fi
     grep -q "$FLAG" "$AUDIOD" 2>/dev/null || { last "audiod doesn't know $FLAG (firmware changed?)"; return 0; }
     if ! kernel_load; then last "LG's USB audio module didn't load"; return 0; fi
     if ! has_line "$LIVE" "$FLAG"; then
         backup_db apply
-        if ! list_set "$(with_flag "$LIVE")"; then last "configd didn't take the list"; return 0; fi
+        if ! list_set "$(with_flag "$LIVE")"; then
+            if [ "$MODE" = profile ]; then last "systemprofile didn't take it"; else last "configd didn't take the list"; fi
+            return 0
+        fi
         log_change flag-added "boot"
     fi
     write_file "$ADDED" 1
@@ -903,7 +1028,7 @@ status_json() {
     printf '"device":{"present":%s,"card":%s,"name":%s,"channels":%s,"rates":%s,"playing":%s},' \
         "$(jb "$DEV_NAME")" "$(js "$DEV_CARD")" "$(js "$DEV_NAME")" "$(js "$DEV_CH")" "$(js "$DEV_RATES")" "$(jb "$DEV_PLAYING")"
     printf '"lastApply":{"time":%s,"result":%s},' "$(jn "${_lr%% *}")" "$(js "${_lr#* }")"
-    printf '"webos":%s,"firmware":%s}\n' "$(js "$(webos)")" "$(js "$(firmware)")"
+    printf '"mode":%s,"webos":%s,"firmware":%s}\n' "$(js "$MODE")" "$(js "$(webos)")" "$(js "$(firmware)")"
 }
 
 status_text() {
@@ -944,8 +1069,13 @@ report() {
     say ""
     status_text
     say ""
-    say "Live list: $(lines "$LIVE" | tr '\n' ' ')"
-    say "LG's list: $(lines "$STOCK" | tr '\n' ' ')"
+    if [ "$MODE" = profile ]; then
+        say "Switch: systemprofile audioRenderer (webOS 26)  copy mounted: $(sp_mounted && echo yes || echo no)"
+        say "Live: $(jb "$LIVE")  LG's: $(jb "$STOCK")"
+    else
+        say "Live list: $(lines "$LIVE" | tr '\n' ' ')"
+        say "LG's list: $(lines "$STOCK" | tr '\n' ' ')"
+    fi
     say ""
     say "Sound cards:"
     cat "$ASOUND/cards" 2>/dev/null
@@ -960,6 +1090,8 @@ report() {
 _owner=''
 case "${2:-}" in --owner) _owner=${3:-}; [ -n "$_owner" ] || die "--owner needs an app id" ;; esac
 case "$_owner" in *[!A-Za-z0-9._-]*) die "That isn't an app id: $_owner" ;; esac
+
+mode
 
 case "${1:-status}" in
     status) if [ "${2:-}" = --json ]; then status_json; else status_text; fi ;;
