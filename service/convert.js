@@ -334,6 +334,22 @@ function isStream(url) { return /^\/convert\/[a-f0-9]{32}\/movie\.(mkv|ts)(\?|$)
    after the player last hung up.  The same link (movie, start, track) joins the running session.
    Without storage (the helper only has memory) the output is piped straight to one request, as before. */
 var SEG = 16 * 1048576, AHEAD = 160 * 1048576, BEHIND = 128 * 1048576, IDLE_MS = 60000, WAIT_MS = 30000;
+/* How much a session keeps, by time and by room (Bob, Dec 1: 300 MB is a lot on a 1 GB TV with 700 MB free).  The
+   bytes above are the most: a 4K remux keeps them (about 20 s ahead, 17 behind), a 1080p movie at 8 Mbps only 30 s
+   ahead and 20 behind of its own rate, and all of it at most a quarter of the room left on the storage.  Ahead never
+   goes under 10 seconds or two pieces, which keeps the player fed.  The rate is the probe's, or for a live channel
+   measured once ten seconds have been converted (until then the most). */
+var AHEAD_S = 30, BEHIND_S = 20, MIN_AHEAD_S = 10, ROOM_SHARE = 0.25;
+function spoolLimits(rate, freeB) {
+  var ahead = AHEAD, behind = BEHIND;
+  if (rate > 0) { ahead = Math.min(AHEAD, rate * AHEAD_S); behind = Math.min(BEHIND, rate * BEHIND_S); }
+  var floor = Math.max(2 * SEG, rate > 0 ? rate * MIN_AHEAD_S : 2 * SEG);
+  if (freeB > 0) {
+    var room = freeB * ROOM_SHARE - 2 * SEG;                // the piece being written and the one being read
+    if (ahead + behind > room) { var k = Math.max(0, room) / (ahead + behind); ahead *= k; behind *= k; }
+  }
+  return { ahead: Math.round(Math.max(ahead, Math.min(floor, AHEAD))), behind: Math.round(Math.max(0, behind)) };
+}
 var session = null;
 
 function spoolDir() { try { var Storage = require('./storage'); if (Storage.memory()) return ''; return Storage.sub('convert'); } catch (e) { return ''; } }
@@ -347,6 +363,9 @@ function Session(o) {
   S.key = o.key; S.id = crypto.randomBytes(4).toString('hex'); S.dir = o.dir; S.p = o.p; S.at = Date.now();
   S.written = 0; S.floor = 0; S.done = false; S.failed = ''; S.readers = []; S.waiters = []; S.maxRead = 0; S.idle = null; S.stopped = '';
   S.est = o.est || 0; S.bytes = 0; S.speed = ''; S.dv = !!o.dv; S.file = !!o.file;
+  S.freeB = o.freeB || 0; S.lim = spoolLimits(o.rate || 0, S.freeB);
+  // The stream's rate became known (a live channel, measured): the limits follow it.
+  S.rate = function (bps) { S.lim = spoolLimits(bps, S.freeB); };
   S.seg = function (n) { return path.join(S.dir, 's' + S.id + '-' + n + '.part'); };
   var fd = null, segN = -1, paused = false;
   function open(n) { if (fd !== null) { try { fs.closeSync(fd); } catch (e) {} } segN = n; fd = fs.openSync(S.seg(n), 'w'); }
@@ -364,11 +383,11 @@ function Session(o) {
       writeChunk(buf, off + wrote, cb);
     });
   }
-  S.ahead = function () { return S.written - S.maxRead > AHEAD; };
+  S.ahead = function () { return S.written - S.maxRead > S.lim.ahead; };
   S.check = function () {
     // Far ahead of the player: wait.  Pieces far behind it: gone.
     if (paused && !S.ahead()) { paused = false; S.p.stdout.resume(); }
-    var keep = Math.floor(Math.max(0, S.maxRead - BEHIND) / SEG);
+    var keep = Math.floor(Math.max(0, S.maxRead - S.lim.behind) / SEG);
     while (S.floor / SEG < keep && S.floor + SEG <= S.written) { try { fs.unlinkSync(S.seg(S.floor / SEG)); } catch (e) {} S.floor += SEG; }
   };
   S.p.stdout.on('data', function (d) {
@@ -518,7 +537,10 @@ function stream(req, res, ALLOW, log, port, redact) {
   var est = info && info.duration && info.kbps ? Math.round(Math.max(1, info.duration - t) * info.kbps * 125 * 1.25) + 64 * 1048576 : 0;
   var me;
   if (dir) {
-    me = new Session({ key: key, dir: dir, p: p, est: est, log: log, dv: fmt === 'mkv' && !!(info && info.dv), file: !!(info && info.duration > 0) || q.f === '1' });
+    var freeB = 0; try { var fm = require('./storage')._freeMB(dir); if (fm > 0) freeB = fm * 1048576; } catch (e) {}
+    me = new Session({ key: key, dir: dir, p: p, est: est, log: log, dv: fmt === 'mkv' && !!(info && info.dv), file: !!(info && info.duration > 0) || q.f === '1',
+      rate: info && info.kbps ? info.kbps * 125 : 0, freeB: freeB });
+    log({ lv: 'info', event: 'convert spool', ahead_mb: Math.round(me.lim.ahead / 1048576), behind_mb: Math.round(me.lim.behind / 1048576), free_mb: Math.round(freeB / 1048576) });
     session = me;
   } else {
     me = { p: p, at: Date.now(), bytes: 0, speed: '', stopped: '' };
@@ -538,6 +560,9 @@ function stream(req, res, ALLOW, log, port, redact) {
     var s = String(d), sp = /speed=\s*([\d.]+)x/.exec(s.split(/\r|\n/).filter(function (l) { return /speed=/.test(l); }).pop() || '');
     if (sp) {
       me.speed = sp[1];
+      // No rate from the probe (a live channel): bytes out over the media time converted, once ten seconds are in.
+      var tm = /time=\s*(\d+):(\d+):([\d.]+)/.exec(s), secs = tm ? +tm[1] * 3600 + +tm[2] * 60 + +tm[3] : 0;
+      if (me.rate && !me.rated && !(info && info.kbps) && secs >= 10 && me.bytes > 0) { me.rated = true; me.rate(me.bytes / secs); log({ lv: 'info', event: 'convert spool', rate_mbps: Math.round(me.bytes / secs / 125000), ahead_mb: Math.round(me.lim.ahead / 1048576), behind_mb: Math.round(me.lim.behind / 1048576) }); }
       if (Date.now() - lastLog > 30000) { lastLog = Date.now(); log({ lv: 'info', event: 'convert speed', speed: me.speed + 'x', mb: Math.round(me.bytes / 1048576) }); }
     }
     errTail = (errTail + s.replace(/[^\n]*speed=[^\r\n]*[\r\n]?/g, '')).slice(-1500);
@@ -566,7 +591,8 @@ function stream(req, res, ALLOW, log, port, redact) {
 
 function busy() { return current ? { pid: current.p.pid, since: current.at, speed: current.speed, bytes: current.bytes } : null; }
 // Tests: the spool's sizes.
+function _limits(rate, freeB) { return spoolLimits(rate, freeB); }
 function _sizes(seg, ahead, behind, idle, wait) { SEG = seg; AHEAD = ahead; BEHIND = behind; if (idle) IDLE_MS = idle; if (wait) WAIT_MS = wait; }
 
 module.exports = { firstPts: firstPts, parseProbe: parseProbe, args: args, _cropped: cropped, _needsPts: needsPts, audioArgs: audioArgs, fxChain: fxChain, inputFor: inputFor, isStream: isStream, stream: stream, control: control,
-  busy: busy, stats: stats, _sizes: _sizes, _dvLength: dvLength, get session() { return session; }, get key() { return KEY; }, _forget: function () { probes = {}; probeOrder = []; } };
+  busy: busy, stats: stats, _sizes: _sizes, _limits: _limits, _dvLength: dvLength, get session() { return session; }, get key() { return KEY; }, _forget: function () { probes = {}; probeOrder = []; } };

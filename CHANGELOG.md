@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The audio converter's working space fits the movie and the TV.**  It kept up to 300 MB of a converted movie whatever it was.  Now it keeps about 30 seconds ahead and 20 behind at the movie's own rate (a 4K remux still the most, 300 MB; a 1080p movie about 50), and at most a quarter of the room left on the TV, so a 1 GB TV with little storage isn't filled.
+
 - **Settings > System > Storage.**  What TiviBro keeps on the TV and the room each part takes, with **Clear leftovers** (what deleted playlists left, and an unfinished conversion's or guide load's files) and **Clear kept pictures and guides**.  Deleting a playlist now also removes its movie and show lists from browsing a big portal and its guides, which stayed behind before.  A conversion's working files left by a helper that stopped are cleared when it starts again.
 
 - **The phone app's subtitle button picks subtitles.**  Beside Now playing it opens what the TV is playing has: its subtitle tracks (or Off), closed captions on or off for live TV, Find subtitles on the TV for a movie or episode, and, last, sending a subtitle file from the phone.  Before, it could only send a file.
