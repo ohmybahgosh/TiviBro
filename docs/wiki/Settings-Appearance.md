@@ -53,9 +53,9 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **Clock** | **Automatic** · 12 hours (7:30pm) · 24 hours (19:30) | Under **Clock and info panel**.  How times show everywhere in TiviBro.  Automatic follows the TV's region: 12 hours in the US, 24 hours in most of Europe. |
 | **Show channel numbers** | **On** · Off | Numbers beside channel names in lists and the guide. |
 | **Info panel stays for** | 3 s · **5 s** · 8 s · 12 s | How long the info panel stays up in fullscreen. |
-| **Notifications** | | Every switch for the notes TiviBro shows by itself, in one place: **Guide loading notices** (Settings > Guide), **Background work in the corner**, **Say when changes arrive** (Phone app and web editor), **Alerts for my teams** and **My teams' scores while watching** (Sports), **Hold notices during movies** (Reminders and watchlist) and **Warn before a subscription ends** (Playlists).  Each also stays on its own page. |
-| **Background work in the corner** | **On** · Off | Under **Notifications**, and on My media.  The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs. |
+| **Notices** | | Every switch for the notes TiviBro shows by itself, in one place: **Guide loading notices** (Settings > Guide), **Background work in the corner**, **Say when changes arrive** (Phone app and web editor), **Alerts for my teams** and **My teams' scores while watching** (Sports), **Hold notices during movies** (Reminders and watchlist) and **Warn before a subscription ends** (Playlists).  Each also stays on its own page. |
+| **Background work in the corner** | **On** · Off | Under **Notices**, and on My media.  The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs. |
 
 ---
 
-← [Settings: Parental controls](Settings-Parental-controls)  ·  [Home](Home)  ·  [Settings: API keys](Settings-API-keys) →
+← [Settings: Parental controls](Settings-Parental-controls)  ·  [Home](Home)  ·  [Settings: Online services](Settings-Online-services) →

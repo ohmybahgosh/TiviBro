@@ -60,7 +60,7 @@
 - [Settings: Profiles](Settings-Profiles)
 - [Settings: Parental controls](Settings-Parental-controls)
 - [Settings: Appearance](Settings-Appearance)
-- [Settings: API keys](Settings-API-keys)
+- [Settings: Online services](Settings-Online-services)
 - [Settings: Backups and restore points](Settings-Backups-and-restore-points)
 - [Settings: System](Settings-System)
 

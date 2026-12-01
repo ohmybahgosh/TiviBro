@@ -13,9 +13,9 @@ Your libraries, like Plex's: each one is a folder of movies or TV shows on a med
 | **Scan all libraries** | | Same as Green on My media: scan every library for movies and episodes. |
 | **Fetch details for all** | | Same as Red > Fetch missing details on My media: look up details for movies, shows and the episodes you have, and refresh outdated language details. |
 | **Edit on a computer** *(on the TV)* | | Shows a code for a computer or phone browser: the web editor's My media page, for typing server logins, fixing many matches at once and TV show episodes. |
-| **Browsing, Home shelves, Movie and show pages, Playing, Details** | | The same headings as Movies and shows and Plex.  **Order movies by**, **Order TV shows by**, **Reverse the movie order**, **Reverse the TV show order**, **Favorites also in lists**, **Metadata language**), **A Top 10 row for each service**, **Trailer on a movie's page** (Off, Without sound, With sound), **Arrange Home shelves**, **Arrange Movies shelves** and **Arrange TV shows shelves** (Red on My media too), **Library poster size**, **Watched marks on posters**, **Mark what's new**, **Open where you left off**, and the shared **Hide spoilers**, **Play the next one automatically**, **Up next countdown**, **Still watching?** and **Count as watched at**. |
+| **Browsing, Home shelves, Movie and show pages, Playing, Details** | | The same headings as Movies and shows and Plex.  **Order movies by**, **Order TV shows by**, **Reverse the movie order**, **Reverse the TV show order**, **Favorites also in lists**, **Metadata language**), **A Top 10 row for each service**, **Trailer on a movie's page** (Off, Without sound, With sound), **Arrange Home shelves**, **Arrange Movies shelves** and **Arrange TV shows shelves** (Red on My media too), **Poster size**, **Watched marks on posters**, **Mark what's new**, **Opens on**, and the shared **Hide spoilers**, **Play the next one automatically**, **Up next countdown**, **Still watching?** and **Count as watched at**. |
 | **Trakt ›** | | [Settings: Trakt](Settings-My-media#settings-trakt). |
-| **TMDB API token ›** | | Opens [API keys](Settings-API-keys), the one place the token lives: add, test or remove it there. |
+| **TMDB ›** | | Opens [Online services](Settings-Online-services), the one place the token lives: add, test or remove it there. |
 
 **A library's page:**
 

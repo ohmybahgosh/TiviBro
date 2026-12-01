@@ -22,4 +22,4 @@ See also [Backups and restore points](Backups-and-restore-points) in the web edi
 
 ---
 
-← [Settings: API keys](Settings-API-keys)  ·  [Home](Home)  ·  [Settings: System](Settings-System) →
+← [Settings: Online services](Settings-Online-services)  ·  [Home](Home)  ·  [Settings: System](Settings-System) →

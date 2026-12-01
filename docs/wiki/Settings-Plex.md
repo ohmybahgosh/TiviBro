@@ -10,7 +10,8 @@ Sign in to Plex, pick servers and libraries, and how Plex titles play.  See [Ple
 | **Who's watching** | | On a Plex Home: switch to another person, with their PIN. |
 | **Servers** | Your own | Yours and the ones shared with you; pick the ones to show. |
 | **Libraries on** *(each server)* | | Which movie and TV libraries show.  Plex joins the menu once one is picked. |
-| **Arrange home shelves** | As in Plex | Turn any of your Plex home's rows off; Plex's order stays.  Red on the Plex tab's Home too. |
+| **Poster size** | Large | Large (6 to a row), Medium (7) or Small (8), on Home and in each library.  Red on the Plex tab too. |
+| **Arrange Home shelves** | As in Plex | Move your Plex home's rows up or down and switch any off, the same page as Movies and shows and My media.  Plex's own order until you move one.  Red on the Plex tab's Home too. |
 | **Watchlist row** | On | Your Plex Watchlist on Home, with the titles your servers have. |
 | **Streaming Top 10s you have** | On | One row for all the services together: yesterday's streaming Top 10s in your country (FlixPatrol), only the titles your Plex has, best place first, "#3 on Netflix" under each. |
 | **A Top 10 row for each service** | None | Pick services (Netflix, Max, Prime Video and more): each gets a row of its own, "Top 10 on Netflix", in that service's order, on Home and in each library's Recommended.  Apart from the mixed row above. |

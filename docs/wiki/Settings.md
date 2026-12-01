@@ -15,6 +15,10 @@
 - Something that **wants you**, like an update ready to install, is green with a **NEW** badge, at the top of its page, and its section has a green dot in the menu.
 - Under each name is its first sentence; the whole explanation shows at the bottom of the screen for the row you're on.
 
+**One home for each setting.**  A setting that matters in more than one place (live pause, channel logos, Skip intro, the TMDB token) lives in one section.  The others show it as a link with what it's set to now and where it lives ("In Recording and live pause"); OK opens it there, on that row.
+
+**Long lists.**  A page with more than 25 settings (the cricket teams, Merge groups, hidden channels) starts with **Find in this list…**: type a few letters and only the rows with them in their name stay, until **Show all**.
+
 **Advanced settings.**  Each page shows what most people change first.  The ones people set once, or only to troubleshoot (buffer details, the player engine, stream format, the network helper, learning a button, detailed logging and so on), are at the bottom of the same page under an **Advanced** heading: never behind another row.  **Nothing is more than one page down**: a page only opens for a list (each playlist, Manage groups, hidden channels, Fix a problem).  Search finds any setting.
 
 The sections, in the order the TV lists them.  Every option is explained, with its default, in [Every setting](Settings-Language):
@@ -39,11 +43,11 @@ The sections, in the order the TV lists them.  Every option is explained, with i
 | [**Profiles**](Settings-Profiles) | Add a profile, each one's name, colour, PIN and Plex user, a Kids profile's channels and screens, Who's watching at start |
 | [**Parental controls**](Settings-Parental-controls) | Content filter, PIN, what it protects, blocked groups and channels |
 | [**Appearance**](Settings-Appearance) | Burn-in protection and the screensaver, start screen and navigation, theme, accent colour, background, focus style, text size, panels over video, logos, clock, numbers |
-| [**API keys**](Settings-API-keys) | The one place for the TMDB token (movie and show details and posters), the OpenSubtitles key and sign-in, and Trakt |
+| [**Online services**](Settings-Online-services) | The one place for TMDB (movie and show details and posters), OpenSubtitles, Trakt and your Plex account |
 | [**Backups and restore points**](Settings-Backups-and-restore-points) | Everything saved, to put back on this TV or another one |
 | [**System**](Settings-System) | Fix a problem, your version and updates, about and licences, report a problem, connection and speed tests, logs, what this TV can play, status, provider status |
 
-The phone app's **Settings** tab and the web editor's **Settings** page show the same sections, pages and rows, drawn the same way.  In the phone app, Playback, Guide, Audio and subtitles and Sports are big cards at the top, each saying what it's set to now, with the other sections listed under them.  The search box at the top searches every setting: the results are grouped by section, show where each one lives and, for a switch or a choice, what it's set to.  A long page has chips across its top that jump to each part.  A choice with a few short values shows them all on its row; one with more opens a list from the bottom of the screen, and tapping a value saves it.  There's no Save button: every change is made on the TV straight away.
+The phone app's **Settings** tab and the web editor's **Settings** page show the same sections, pages and rows, drawn the same way.  The TV's Settings home, the phone app's and the web editor's list show the sections in the same four groups: **Watching**, **Library**, **You** and **System**.  The everyday ones are big tiles (cards in the phone app) saying what each is set to now, the rest are listed under them.  The search box at the top searches every setting: the results are grouped by section, show where each one lives and, for a switch or a choice, what it's set to.  A long page has chips across its top that jump to each part.  A choice with a few short values shows them all on its row; one with more opens a list from the bottom of the screen, and tapping a value saves it.  There's no Save button: every change is made on the TV straight away.
 
 The phone app's Settings works while TiviBro is behind another app (YouTube, say) too: it shows the last copy of Settings TiviBro left, with a note saying so.  Switches and choices you change there are made the moment TiviBro is back on screen, and the TV says how many.  Buttons that do something right away (a test, a scan, a restart) need TiviBro on the TV's screen.  A PIN on Settings is asked for as usual.
 

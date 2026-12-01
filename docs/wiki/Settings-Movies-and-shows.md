@@ -10,16 +10,18 @@ Movies and shows, My media and Plex lay out their settings the same way, under t
 
 | Setting | Choices | What it does |
 |---|---|---|
-| **Order movies and shows** | **The provider's order** · Recently added first · Name (A–Z) · Rating (highest first) | The order of titles in each Movies and Shows category and My list.  All movies and All shows stay newest first in the provider's order; Recently added is always newest first. |
+| **Opens on** | **Home** · Categories | Home: the title you're on large over its backdrop, with poster shelves.  Categories: the list of categories, as before. |
+| **Order movies and shows by** | **The provider's order** · Recently added first · Name (A–Z) · Rating (highest first) | The order of titles in each Movies and Shows category and My list.  All movies and All shows stay newest first in the provider's order; Recently added is always newest first. |
 | **Reverse the order** | On · **Off** | Turns the order round: Z to A, oldest, lowest or added longest ago first. |
 | **Category under each poster** | On · **Off** | On shelves that mix categories (Recently added, Continue watching, My list, TMDB's lists), each poster says which category it's in, after its year and rating. |
-| **Poster size on the home** | **Large** · Medium · Small | Large: one shelf at a time.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home. |
+| **Poster size** | **Large** · Medium · Small | On the Movies and Shows homes.  Large: one shelf at a time.  Medium: a shelf and half the next.  Small: about two shelves, with a shorter title block at the top.  Also in Red on the home. |
 | **Count as watched at** | 85% · **90% (as Plex)** · 95% · 98% | A movie, an episode (from your provider or My media) or a recording stopped this far in, or in its last minute, is marked watched and leaves Continue watching. |
 | **Order categories** | **The provider's order** · Name (A–Z) | The order of the categories in the Movies and Shows lists.  Continue watching, My list and the newest titles stay at the top. |
 | **Movie categories**, **Show categories** | | A switch for each category: switch off the ones you never watch (other languages, kids, sport) and they and their titles leave the list, All and Search.  **Show all** and **Hide all** too.  Easiest on the phone or in the web editor, where the same page has them all.  **Hold OK** on a category in the list hides it too. |
 | **Categories by language** | On · **Off** | A folder for each language when your provider's category names say the language ("HINDI MOVIES", "\|EN\| Action"): open one to see its categories, Back to leave it.  Nothing more is loaded, so it suits TVs with little memory too.  Not with categories ordered by name. |
 | **Open a category as** | **List** · Posters, full screen | A list beside the categories, or the category's titles as a full-screen wall of posters, with the title you're on (its year, length, genre, rating and summary) at the top.  Back goes to the categories. |
-| **Arrange Movies shelves**, **Arrange Shows shelves** | | Move the home's shelves up or down, switch them off, and pin categories.  **Red** on the Movies or Shows home too. |
+| **Arrange Movies shelves**, **Arrange Shows shelves** | | Each shelf a switch, in the order it shows: drag ≡ on the phone or in the web editor, hold OK on one on the TV.  **Pin a category…** adds one of yours, **Reset to default** puts them back.  The same page as My media's and Plex's.  **Red** on the Movies or Shows home too, and the ≡ button in the phone app's Movies and Shows tabs. |
+| **A Top 10 row for each service** | None | Pick services (Netflix, Max, Prime Video and more): each gets a shelf of its own on the Movies or Shows home, in that service's order, with the titles your provider has. |
 | **Reload movies and shows now** | | Both lists again from your provider, for titles added since they last loaded, without reloading the channels.  Also **Red** on the Movies or Shows home. |
 | **Play the next one automatically** | **On** · Off | When an episode ends, Up next shows the next one and starts it when its countdown ends; the same for the next movie of a collection you play.  Off: Up next waits for OK.  Also in My media. |
 | **Up next countdown** *(Play the next one automatically on)* | 5 · **10** · 15 · 20 seconds | How long Up next counts down before the next one starts.  Also in My media. |
@@ -28,7 +30,7 @@ Movies and shows, My media and Plex lay out their settings the same way, under t
 | **Shows: details from** | **TMDB, else TheTVDB** · TheTVDB · TMDB only | The same for shows: the guide, your provider's Shows, My media and Up next. |
 | **Movie details in the guide** | **On** · Off | Under **Details in the guide**.  Posters and details for movies in the guide, the **Movie** tag, the [Movies on now](Movies-on-now) group and the Movies on now screen, from TMDB or TheTVDB as set under **Where details come from**.  Only programme titles leave the TV. |
 | **Series details in the guide** | **On** · Off | Under **Details in the guide**.  A series' poster, network, genres and rating in the guide, each episode's own title and summary when the guide gives its season and episode, and what your provider leaves out on the Shows screen ([TV series in the guide](TV-series-in-the-guide)), from TMDB or TheTVDB as set under **Where details come from**.  Only a show's name and episode numbers leave the TV. |
-| **TMDB API token ›** | | Under **Details in the guide**.  Opens [API keys](Settings-API-keys), where the token is added, tested or removed. |
+| **TMDB ›** | | Under **Details in the guide**.  Says whether it's set up and opens [Online services](Settings-Online-services), where the token is added, tested or removed. |
 
 ---
 
