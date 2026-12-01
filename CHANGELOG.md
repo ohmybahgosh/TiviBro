@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 252, 2026-12-01)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 252
 
 - **The TV package no longer carries files from the build machine's own helper** (its saved state, which made a fresh install report that "the helper before stopped without ending", and empty data folders).
 
@@ -16,11 +20,7 @@
 
 - **Converted sound gets a second try when the TV's decoders were still busy** with the channel before, instead of playing without it.
 
-## 0.6.0 (alpha 251, 2026-12-01)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 251
+### In alpha 251
 
 - **A profile's PIN is asked again when you come back to TiviBro.**  Closing TiviBro on webOS usually leaves it running, so reopening went straight into the profile.  Now Who's watching comes back after a few seconds away when the profile in use has a PIN, and at start too even with Who's watching at start off (discussion #184).
 
