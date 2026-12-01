@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 249, 2026-12-01)
 
-- **The audio converter's working space fits the movie and the TV.**  It kept up to 300 MB of a converted movie whatever it was.  Now it keeps about 30 seconds ahead and 20 behind at the movie's own rate (a 4K remux still the most, 300 MB; a 1080p movie about 50), and at most a quarter of the room left on the TV, so a 1 GB TV with little storage isn't filled.
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 249
+
+- **The audio converter's working space fits the movie and the TV.**  It kept up to 300 MB of a converted movie whatever it was.  Now it keeps about 30 seconds ahead and 20 behind at the movie's own rate (a 4K remux still the most, 300 MB; a 1080p movie about 100), and at most a quarter of the room left on the TV, so a 1 GB TV with little storage isn't filled.
 
 - **Settings > System > Storage.**  What TiviBro keeps on the TV and the room each part takes, with **Clear leftovers** (what deleted playlists left, and an unfinished conversion's or guide load's files) and **Clear kept pictures and guides**.  Deleting a playlist now also removes its movie and show lists from browsing a big portal and its guides, which stayed behind before.  A conversion's working files left by a helper that stopped are cleared when it starts again.
 
@@ -32,11 +36,7 @@
 
 - **The public guide waits for the network helper on a TV short of memory, whatever the list's size.**  With the helper stuck, a 1 GB TV read epg.pw's US guide (149 MB) in the app itself and closed (issue #227).  Before, only lists over 20,000 channels waited.
 
-## 0.6.0 (alpha 248, 2026-11-30)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 248
+### In alpha 248
 
 - **A Plex movie's page shows the rest of its collection again** ("More in The Hunger Games Collection").  TiviBro asked the server for the collection by the wrong number, so the row never came and the log filled with failed Plex calls.
 
