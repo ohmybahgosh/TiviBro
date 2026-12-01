@@ -376,12 +376,15 @@ var Teams = (function () {
       if (e && e !== true) g.espn = e;
       // ESPN can't tell, and the listing starts between midnight and 5 AM: the overnight replay, not the game (a
       // "College Football" at 12 AM on FOX Sports 2 the night after the season ended).
-      if (e === true && overnight(g.p.s)) return false;
+      if (e === true && overnight(g.p.s, g.team)) return false;
       return !!e;
     });
   }
-  // Between midnight and 5 AM on the TV's clock, when hardly any game a team plays starts.
-  function overnight(s) { var h = new Date(s).getHours(); return h >= 0 && h < 5; }
+  /* Between midnight and 5 AM on the TV's clock, when hardly any game a team plays starts; for the North American
+     leagues until 9 AM (a "College Football" on FOX Sports 1 at 7 AM is last night's game again).  Soccer, cricket and
+     Formula 1 start early for real, so they keep 5 AM. */
+  var EARLY_US = /^(nfl|ncaaf|nba|ncaab|ncaaw|wnba|nhl|mlb|mls)$/;
+  function overnight(s, team) { var h = new Date(s).getHours(); return h >= 0 && h < (team && EARLY_US.test(String(team.league || '')) ? 9 : 5); }
   function espnByTeam(all) {
     var byTeam = {};
     all.forEach(function (g) {
@@ -708,7 +711,7 @@ var Teams = (function () {
     if (c && !cur && !l) return null;
     // Still there, unless it is an old game shown again or ESPN rules it out (a replay with no replay flag).
     var said = cur ? espnSays(team, cur.s, espnByTeam(espnAll())) : true;
-    var ruled = cur && (oldGame(cur.t) || !said || (said === true && overnight(cur.s) && espnAll().length > 0));
+    var ruled = cur && (oldGame(cur.t) || !said || (said === true && overnight(cur.s, team) && espnAll().length > 0));
     if (c && cur && !cur.rp && !ruled && matchup(cur.t, c.n) === was) return null;
     // Elsewhere now: the same two teams within 12 hours of when it was set for.
     var far = Math.max(r.s - now, 0) + SAME_GAME, found = null;

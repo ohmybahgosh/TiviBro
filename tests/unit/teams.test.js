@@ -383,6 +383,7 @@ Teams.follow('ncaab:msu', false);
 {
   const at = (h) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d.getTime(); };
   ok('overnight: midnight to 5 AM', Teams._overnight(at(0)) && Teams._overnight(at(4)) && !Teams._overnight(at(5)) && !Teams._overnight(at(20)));
+  ok('a North American league\'s game until 9 AM is a replay (FOX Sports 1\'s 7 AM "College Football"); cricket keeps 5 AM', Teams._overnight(at(7), { league: 'ncaaf' }) && !Teams._overnight(at(9), { league: 'ncaaf' }) && !Teams._overnight(at(7), { league: 'cricket' }) && Teams._overnight(at(4), { league: 'cricket' }));
   const team = { id: 'ncaaf:mich', league: 'ncaaf' };
   ok('a game ESPN has only the day of: the guide\'s time stands', Teams._espnSays(team, at(1), { 'ncaaf:mich': [{ s: at(0), tbd: true }] }) === true && Teams._espnSays(team, at(1), { 'ncaaf:mich': [{ s: at(0) }] }) !== true);
 }
