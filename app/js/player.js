@@ -690,7 +690,7 @@ var Player = (function () {
     // A conversion link (conv) is the helper's already; its subtitles come from the movie itself.
     var play = url, pw = plWrap(), ua = pw.ua || (Net.uaFor ? Net.uaFor(pw.pl) : Net.ua);
     if (conv) { url = conv.src; if ((/^https:/i.test(url) || ua || pw.hdr) && Net.active) url = Net.wrap(url, pw); }
-    else if ((/^https:/i.test(url) || ua || pw.hdr) && Net.active) { url = Net.wrap(url, pw); play = url; Log.info('player', 'TV player using the helper' + (ua ? ' (custom User-Agent)' : pw.hdr ? ' (the channel\'s own Referer)' : ' for HTTPS')); }
+    else if ((/^https:/i.test(url) || ua || pw.hdr) && Net.active && !(cur.live && Net.busy)) { url = Net.wrap(url, pw); play = url; Log.info('player', 'TV player using the helper' + (ua ? ' (custom User-Agent)' : pw.hdr ? ' (the channel\'s own Referer)' : ' for HTTPS')); }
     function loadNative(resolved) { video.src = conv ? play : resolved; video.load(); }
     // Resolve the provider entry URL once. Both playback and subtitle ranges use
     // the same resulting session URL; opening the entry separately can evict video.
@@ -823,6 +823,13 @@ var Player = (function () {
     if (cur.urlFn) { cur.url = cur.urlFn(); cur.pos = 0; }  // catch-up: every reconnect resumes where playback got to
     var url = cur.url, p = cur.p, conv = cur.conv;
     var kind = cur.forceKind || (cur.forceNative ? 'native' : pickEngine(url));
+    /* The helper busy (issues #209, #229): its port takes the connection and answers nothing.  A live channel through
+       it waited 17 s a try before the TV's player got it, and converted sound can't come from it.  Meanwhile a channel
+       with an address of its own plays on the TV's player, straight from the provider, as it is. */
+    if (cur.live && !cur.timeshift && Net.busy) {
+      if (conv) { Log.warn('player', 'The network helper is busy: this channel plays without its sound converted'); cur.conv = conv = null; cur.convTried = true; }
+      if (kind !== 'native' && !ownHelper(url)) { Log.info('player', 'The network helper is busy: the TV\'s player plays this channel directly'); kind = 'native'; }
+    }
     if (conv) {
       // A converted movie starts where it should be (resume, reconnect, seek): the stream begins there.
       if (cur.startAt) { conv.t = cur.startAt; cur.startAt = 0; }
@@ -950,7 +957,7 @@ var Player = (function () {
       // A live channel whose sound this TV can't play: the converter, if it's on.
       if (r.unplayable && cur.live && !cur.timeshift && !cur.convTried && window.Convert && Convert.on()) {
         cur.convTried = true;
-        Convert.planLive(cur.origUrl || cur.url, r.unplayable, cur.media.channels, cur.media.rate).then(function (pl) { livePlan(pl, myToken, r.unplayable); });
+        Convert.planLive(liveSrc(), r.unplayable, cur.media.channels, cur.media.rate).then(function (pl) { livePlan(pl, myToken, r.unplayable); });
         return;
       }
       if (r.warn && r.unplayable && !cur.warned && lateConvert(r.unplayable, myToken)) cur.warned = true;
@@ -1944,13 +1951,42 @@ var Player = (function () {
   function liveBoost(my) {
     if (!cur || !cur.live || cur.timeshift || cur.conv || cur.convTried || !window.Convert || !Convert.on() || !Convert.planBoost || !dialogFx()) return false;
     cur.convTried = true;
+    if (Net.busy || (memSafe() && convStalled())) {
+      if (!stallSaid) { stallSaid = true; Log.info('player', 'Dialogue boost: live channels play as they are ' + (Net.busy ? 'while the network helper is busy' : 'on this TV for now (the network helper stopped while converting one)')); }
+      return false;
+    }
     var m = cur.media || {};
-    Convert.planBoost(cur.origUrl || cur.url, (m.audio && m.audio[0]) || '', m.channels, m.rate).then(function (pl) {
+    Convert.planBoost(liveSrc(), (m.audio && m.audio[0]) || '', m.channels, m.rate).then(function (pl) {
       if (my !== token || !cur) return;
       if (pl && pl.conv) livePlan(pl, my, '');
       else Log.info('player', 'Dialogue boost: this channel plays as it is (the audio converter isn\'t ready)');
     });
     return true;
+  }
+  // An address only the helper answers (a Stalker portal's channel): it has no direct way round a busy helper.
+  function ownHelper(url) { return /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(String(url || '')); }
+  /* Live sound through the converter on this TV stopped the helper (issue #229: on a 1 GB webOS 6 TV with 57,000
+     channels it stopped answering a minute or so after each live conversion started, for good).  Once that is seen,
+     live channels play as they are on this TV for a week; movies still convert.  Kept in the settings by time. */
+  var STALL_DAYS = 7, stallSaid = false;
+  function convStalled() {
+    var at = +(Store.settings && Store.settings.liveConvStall) || 0;
+    return at > 0 && Date.now() - at < STALL_DAYS * 86400000;
+  }
+  if (typeof Net !== 'undefined' && Net.onBusy) Net.onBusy(function () {
+    if (!cur || !cur.live || cur.timeshift || !cur.conv) return;
+    var keep = memSafe();
+    Log.warn('player', 'The network helper stopped answering while converting this channel\'s sound' + (keep ? '; live channels play as they are on this TV for ' + STALL_DAYS + ' days' : ''));
+    if (keep) { Store.settings.liveConvStall = Date.now(); try { Store.saveSettings(); } catch (e) {} }
+    convFailed(token, 'the network helper stopped answering');
+  });
+  /* The address the converter reads a live channel from: the one playing.  A portal that sends a channel only as HLS
+     (issue #228) refuses its MPEG-TS address (415), which the converter was given, so every channel's sound boost
+     failed and the channel started over without it. */
+  function liveSrc() {
+    var orig = cur.origUrl || cur.url;
+    if (/^[^?#]*\.m3u8/i.test(cur.url)) return cur.url;
+    return st && st.kind === 'hls' ? hlsVariant(orig) || orig : orig;
   }
   function livePlan(pl, my, codec) {
     if (my !== token || !cur) return;
@@ -1958,7 +1994,7 @@ var Player = (function () {
     if (pl && pl.offer) {
       return Convert.offer(pl.offer, false, function (got) {
         if (my !== token || !cur) return;
-        if (got) return Convert.planLive(cur.origUrl || cur.url, codec, cur.media && cur.media.channels, cur.media && cur.media.rate).then(function (p2) { livePlan(p2 && p2.conv ? p2 : null, my, codec); });
+        if (got) return Convert.planLive(liveSrc(), codec, cur.media && cur.media.channels, cur.media && cur.media.rate).then(function (p2) { livePlan(p2 && p2.conv ? p2 : null, my, codec); });
         if (!cur.warned) { cur.warned = true; notice(Convert.noSound(Caps.unplayable(codec, cur.media && cur.media.channels, null, cur.media && cur.media.rate) || codec)); }
       });
     }

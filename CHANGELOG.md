@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Stalker portals' HLS channels no longer drop every minute.**  Their links carry a token that runs out after about a minute; the player kept reading the old one, got turned away, and the channel started over (7 to 10 seconds of nothing each time, issue #228).  The network helper now hands the player the playlist itself and gets a fresh link from the portal when the old one runs out.
+
+- **Movies and Shows open quickly with a huge catalogue.**  Continue watching, My list, Recently added and the category counts went through every title each time the screen opened; with 100,000 titles that held the remote for seconds on a 1 GB TV (issue #226).
+
+- **A busy network helper no longer holds up channels and logins.**  When the helper stops answering, channels go straight to the TV's player instead of waiting 17 seconds per attempt through it, and logins and lists are asked for directly (issue #229).
+
+- **Dialogue boost on a TV where it stopped the network helper.**  If the helper stops answering while it converts a live channel's sound on a TV short of memory, live channels play as they are on that TV for a week (movies still convert), and the channel carries on at once without it (issue #229).  On portals that send channels only as HLS, the boost now reads the HLS address instead of failing on every channel (issue #228).
+
+- **The public guide isn't read again at every start because one of its files failed.**  A file that timed out counted as never read, so a 1 GB TV read all six files again (four minutes) at every start; it waits six hours now on a TV short of memory.  It also waits while Movies or Shows is open on such a TV (issue #228).
+
 - **Arrange shelves no longer freezes the TV on a provider with a huge Movies or Shows list.**  The page read every title again for each shelf it drew: with 100,000 shows that took minutes on a TV, and the remote and the channel stopped meanwhile (issue #226).  It reads them once now.
 
 - **The public guide waits for the network helper on a TV short of memory, whatever the list's size.**  With the helper stuck, a 1 GB TV read epg.pw's US guide (149 MB) in the app itself and closed (issue #227).  Before, only lists over 20,000 channels waited.

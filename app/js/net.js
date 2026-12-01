@@ -159,11 +159,14 @@ var Net = (function () {
      answering nobody, TiviBro ran without it for the rest of the session, and the next starts hung on the
      splash until webOS let go of the old one.  So missed pings only count; after two minutes of them webOS
      is asked whether it still runs (status), and only no answer there starts it again. */
-  var misses = 0, restarting = false, probing = false, restartListeners = [], busySince = 0;
+  var misses = 0, restarting = false, probing = false, restartListeners = [], busySince = 0, busyListeners = [];
   var PROBE_AFTER = 8;            // missed pings (15 s apart) before webOS is asked: two minutes
   function missed(why) {
     misses++;
-    if (misses === 2) Log.warn('net', 'The network helper is busy or slow (' + why + '); waiting for it');
+    if (misses === 2) {
+      Log.warn('net', 'The network helper is busy or slow (' + why + '); waiting for it');
+      busyListeners.forEach(function (f) { try { f(); } catch (e) {} });
+    }
     if (misses >= PROBE_AFTER) probe(why);
   }
   // webOS asked whether the helper still runs, without touching TiviBro's subscription: alive, keep waiting.
@@ -392,7 +395,10 @@ var Net = (function () {
   }
 
   return {
-    start: start, wrap: wrap, unwrap: unwrap, ping: ping, restart: restart, suspect: suspect, onRestart: function (f) { restartListeners.push(f); }, retryImage: retryImage, get ua() { return ua(); }, uaFor: uaFor,
+    start: start, wrap: wrap, unwrap: unwrap, ping: ping, restart: restart, suspect: suspect, onRestart: function (f) { restartListeners.push(f); },
+    /* Busy: the helper runs but missed its last pings (its port takes the connection and answers nothing, issues #209
+       and #229).  Requests and channels that can do without it go direct meanwhile; onBusy hears when it turns busy. */
+    get busy() { return state === 'on' && !!port && misses >= 2; }, onBusy: function (f) { busyListeners.push(f); }, retryImage: retryImage, get ua() { return ua(); }, uaFor: uaFor,
     // Guides: the helper unzips .gz on every TV.  Without it, only browsers with DecompressionStream can.
     get canUnzip() { return !!useRelay() || typeof DecompressionStream !== 'undefined'; },
     xfer: function (id) { return port ? 'http://127.0.0.1:' + port + '/xfer/' + id : ''; },

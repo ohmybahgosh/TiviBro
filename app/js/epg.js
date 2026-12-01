@@ -1129,9 +1129,11 @@ var Epg = (function () {
      a TV in issue #61 closed TiviBro just after such a reload started during zapping.  The guide it has stays on
      screen; it is read again once nothing plays (or when asked: Settings, a forced reload). */
   var heldBack = null, pubKeys = [];         // pubKeys: the public guide's entries in the cache (ingestPub)
+  /* Movies or Shows open counts too: a big catalogue is in memory there (issue #228: a 1 GB TV with 100,000 shows closed
+     while the public guide was read behind Movies). */
   function holdOff() {
-    var safe = typeof Player !== 'undefined' && !!Player.memSafe, playing = typeof Views !== 'undefined' && !!Views.playing;
-    return safe && playing;
+    var safe = typeof Player !== 'undefined' && !!Player.memSafe, V = typeof Views !== 'undefined' ? Views : null;
+    return safe && !!V && (!!V.playing || V.tab === 'movies' || V.tab === 'shows');
   }
   /* Read again once held() is false (holdOff by default: once nothing plays).  The big list's public guide passes
      bigHold, so it comes in as soon as the guide is on screen. */
@@ -1348,8 +1350,11 @@ var Epg = (function () {
     // es4: read again once after the update that leaves out a guide whose times are hours off (epg.pw US, alpha 214).
     var ckey = 'epgpub:' + p.id, sig = U.hash(p.epgDays + '|' + PubEpg.conf(p).cc.join() + '|' + PubEpg.sportsOn(p) + '|es4');
     var labels = files.map(function (s) { return s.prefix ? s.name + ' ' + s.cc : s.url; });
+    /* Every file needed now was tried last time.  One that failed counts as tried: it is tried again after the wait
+       for failed files (below).  Counted as missing, it made a 1 GB TV read all six files again (four minutes) at
+       every start, since epg.pw timed out each time (issue #228). */
     function covers(c) {
-      var had = {}; (c.report || []).forEach(function (r) { if (r.ok) had[r.url] = 1; });
+      var had = {}; (c.report || []).forEach(function (r) { had[r.url] = 1; });
       return labels.every(function (l) { return had[l]; });
     }
     return useHelper().then(function (h) {
@@ -1372,7 +1377,9 @@ var Epg = (function () {
       var age = c ? Date.now() - c.at : Infinity, hours = +p.epgRefresh, every = hours === 0 ? Infinity : Math.max(12, hours > 0 ? hours : 12) * 3600e3;
       var need = want.some(function (w) { return !cache.has(w); });
       var failed = c && (c.report || []).some(function (r) { return !r.ok; });
-      var stale = !c || c.sig !== sig || age > every || !covers(c) || miss.length > (c.asked || 0) + 20 || need || (failed && age > 3600e3) || (c.retry && Date.now() > c.retry);
+      // A failed file: tried again after an hour, or six on a TV short of memory (the others are read again with it).
+      var failWait = (typeof Player !== 'undefined' && Player.memSafe) || big ? 6 * 3600e3 : 3600e3;
+      var stale = !c || c.sig !== sig || age > every || !covers(c) || miss.length > (c.asked || 0) + 20 || need || (failed && age > failWait) || (c.retry && Date.now() > c.retry);
       if (stale && c && c.sig === sig) Log.info('epg', 'Public guide: reading it again (' + (age > every ? 'due' : !covers(c) ? 'a guide file it hasn\'t read yet' : miss.length > (c.asked || 0) + 20 ? (miss.length - (c.asked || 0)) + ' more channels with no guide' : need ? 'a channel points at one of its channels' : failed ? 'a file failed last time' : 'asked to') + ')');
       var forced = pubForce;
       if (pubForce) { pubForce = false; stale = true; }

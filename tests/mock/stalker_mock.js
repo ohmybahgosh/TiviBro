@@ -2,7 +2,7 @@
    channel list, create_link and the short guide, answering only a registered MAC with its token, as a
    portal does.  Links point at the mock provider's streams.
      node tests/mock/stalker_mock.js            (port 8095; STALKER_PORT, MOCK=<the mock provider>)
-   Or require() it: create({ mac, stream, oneToken }) -> { server, seen } */
+   Or require() it: create({ mac, stream, oneToken }) -> { server, seen }.  stream may be a function: a new link each time. */
 'use strict';
 var http = require('http'), url = require('url');
 
@@ -112,7 +112,7 @@ function create(o) {
       return js(res, { total_items: out.length, max_page_items: 50, data: out });
     }
     if (q.type === 'tv_archive' && q.action === 'create_link') { seen.archive = q.cmd; return js(res, { id: 1, cmd: 'ffmpeg http://127.0.0.1:1/archive/' + encodeURIComponent(q.cmd) + '.ts' }); }
-    if (q.action === 'create_link') { seen.links++; seen.lastCmd = q.cmd; return js(res, { id: 1, cmd: 'ffmpeg ' + stream }); }
+    if (q.action === 'create_link') { seen.links++; seen.lastCmd = q.cmd; return js(res, { id: 1, cmd: 'ffmpeg ' + (typeof stream === 'function' ? stream() : stream) }); }
     if (q.action === 'get_short_epg') {
       var now = Math.floor(Date.now() / 1000);
       return js(res, [0, 1, 2].map(function (i) { return { id: i, name: 'Show ' + (i + 1) + ' on ' + q.ch_id, descr: 'About show ' + (i + 1), start_timestamp: String(now - 1800 + i * 3600), stop_timestamp: String(now + 1800 + i * 3600) }; }));

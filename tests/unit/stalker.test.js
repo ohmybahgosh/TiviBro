@@ -266,9 +266,40 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
   const cmd3 = encodeURIComponent('ffrt http://localhost/ch/3426');
   a = await req('GET', H + '/stalker/play/3275.ts?stb=' + login3 + '&cmd=' + cmd3);
   ok('an HLS link for a channel asked for as MPEG-TS: 415, so the player asks for the .m3u8', a.status === 415 && a.headers['x-tivibro-format'] === 'm3u8', a.status);
-  a = await req('GET', H + '/stalker/play/3275.m3u8?stb=' + login3 + '&cmd=' + cmd3);
-  ok('…and the .m3u8 goes on to the playlist through the relay', a.status === 302 && /\/x\/http\/127\.0\.0\.1:1\/5defb\/mono\.m3u8\?token=abc$/.test(a.headers.location || ''), a.status + ' ' + a.headers.location);
   m3.server.close();
+
+  /* Issue #228: a portal's live HLS link whose token lasts a minute.  The helper answers the playlist itself at the
+     channel's address, keeps the link while the player asks, and swaps it for a fresh one when the edge refuses it. */
+  let good = 't1', issued = 0;
+  const edge = http.createServer((q, s) => {
+    const tok = (/token=([^&]+)/.exec(q.url) || [])[1];
+    if (/mono\.m3u8/.test(q.url)) {
+      if (tok !== good) { s.writeHead(403); return s.end(); }
+      s.writeHead(200, { 'Content-Type': 'application/vnd.apple.mpegurl' });
+      return s.end('#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:7\n#EXTINF:6,\n2026/12/01/a-1.ts?token=' + tok + '\n');
+    }
+    s.writeHead(404); s.end();
+  });
+  await new Promise((f) => edge.listen(0, '127.0.0.1', f));
+  const EP = edge.address().port;
+  const m10 = Mock.create({ stream: () => 'http://127.0.0.1:' + EP + '/5defb/mono.m3u8?token=t' + (++issued) });
+  await new Promise((f) => m10.server.listen(0, '127.0.0.1', f));
+  const login10 = b64({ portal: 'http://127.0.0.1:' + m10.server.address().port + '/stalker_portal/c/', mac: '00:1a:79:00:00:01' });
+  const P10 = H + '/stalker/play/3460.m3u8?stb=' + login10 + '&cmd=' + encodeURIComponent('ffrt http://localhost/ch/4293');
+  a = await req('GET', P10);
+  const seg = (a.body.split('\n').filter((l) => /\.ts/.test(l))[0]) || '';
+  ok('a live HLS link: the playlist comes from the channel\'s own address, no redirect', a.status === 200 && /mpegurl/.test(a.headers['content-type'] || '') && m10.seen.links === 1, a.status + ' ' + a.body);
+  ok('…its segments whole, through the relay (not under /stalker/play/)', /^http:\/\/127\.0\.0\.1:\d+\/ua\/[A-Za-z0-9_-]+\/x\/http\/127\.0\.0\.1:\d+\/5defb\/2026\/12\/01\/a-1\.ts\?token=t1$/.test(seg), seg);
+  a = await req('GET', P10);
+  ok('the player reading it again: the same link, no new ask of the portal', a.status === 200 && m10.seen.links === 1, a.status + ' ' + m10.seen.links);
+  good = 't2';
+  a = await req('GET', P10);
+  ok('the token ran out (403): a fresh link from the portal, and the playlist with it', a.status === 200 && m10.seen.links === 2 && /token=t2/.test(a.body), a.status + ' ' + m10.seen.links + ' ' + a.body);
+  good = 'none';
+  a = await req('GET', P10);
+  ok('a fresh link refused too: the refusal goes to the player, once', a.status === 403 && m10.seen.links === 3, a.status + ' ' + m10.seen.links);
+  ok('links made whole against where the list came from', S._wholeLinks('#EXT-X-KEY:METHOD=AES-128,URI="k.bin"\nseg.ts\nhttp://h.example/x.ts', 'http://127.0.0.1:1/x/http/h.example/a/b.m3u8') === '#EXT-X-KEY:METHOD=AES-128,URI="http://127.0.0.1:1/x/http/h.example/a/k.bin"\nhttp://127.0.0.1:1/x/http/h.example/a/seg.ts\nhttp://h.example/x.ts');
+  m10.server.close(); edge.close();
 
   r.server.close(); m.server.close();
   console.log(fail ? fail + ' failures' : 'all Stalker portal tests passed');

@@ -509,6 +509,84 @@ function sendOn(res, ALLOW, port, to) {
   for (var k in ALLOW) h[k] = ALLOW[k];
   res.writeHead(302, h); res.end();
 }
+/* A live channel's link from the portal (create_link), as a box asks for it when a channel starts.  Some portals
+   leave the channel out of it, or answer with none: then the command's own address, when it is a real one. */
+function liveLink(L, cmd, sid, log, cb) {
+  act(L, { type: 'itv', action: 'create_link', cmd: cmd, series: '', forced_storage: 'undefined', disable_ad: 0, download: 0 }, function (e, js) {
+    var to = linkOf(js && js.cmd) || (/^https?:\/\//i.test(linkOf(cmd)) && !/localhost|127\.0\.0\.1/.test(linkOf(cmd)) ? linkOf(cmd) : '');
+    if (to) { var was = to; to = fillStream(to, cmd, sid); if (to !== was && log) log({ lv: 'info', event: 'stalker link had no channel; filled it in' }); }
+    cb(e, to);
+  });
+}
+
+/* Live HLS from a portal (issue #228).  Its links carry a token that lasts about a minute (".../mono.m3u8?token=...").
+   Sent there with a redirect, the player kept reading that tokened playlist, got 403 once the token ran out, and the
+   channel started again from nothing every minute or so (7 to 10 s without a picture each time).  Now the helper
+   answers the playlist itself, at the channel's own address: it reads the portal's link through the relay (the box's
+   User-Agent), makes the segments' links whole, and keeps the link while the player keeps asking.  A link the server
+   turns away is swapped for a fresh one (create_link again) and read again, which the player never sees.  A link
+   that turns out not to be HLS goes on as before (a redirect). */
+var liveLinks = {};                 // by portal, box and command: { to, at }
+var LIVE_KEEP = 30000;              // a link not asked for in 30 s belongs to an earlier start: a fresh one then
+function liveHls(L, cmd, sid, res, ALLOW, log, port) {
+  var k = keyOf(L) + '|' + cmd, kept = liveLinks[k];
+  if (kept && Date.now() - kept.at < LIVE_KEEP) { kept.at = Date.now(); return read(kept.to, true); }
+  fresh(false);
+  function fresh(again) {
+    liveLink(L, cmd, sid, log, function (e, to) {
+      if (e || !to) { delete liveLinks[k]; return linkFail(res, ALLOW, log, e, 'link'); }
+      if (!isHlsLink(to)) { delete liveLinks[k]; return sendOn(res, ALLOW, port, to); }
+      liveLinks[k] = { to: to, at: Date.now() };
+      if (again && log) log({ lv: 'info', event: 'stalker live link ran out; a fresh one' });
+      read(to, !again);
+    });
+  }
+  function read(to, canRenew) {
+    readList(to, port, function (code, text, from) {
+      if (code === 200 && text) return answerList(res, ALLOW, wholeLinks(text, from));
+      if (canRenew && (code === 401 || code === 403 || code === 404 || code === 410)) { delete liveLinks[k]; return fresh(true); }
+      delete liveLinks[k];
+      res.writeHead(code >= 400 ? code : 502, ALLOW); res.end();
+    });
+  }
+}
+// The playlist, back to the player as text that isn't kept anywhere.
+function answerList(res, ALLOW, text) {
+  if (res.headersSent || res.finished) return;
+  var h = { 'Content-Type': 'application/vnd.apple.mpegurl', 'Cache-Control': 'no-store' };
+  for (var hk in ALLOW) h[hk] = ALLOW[hk];
+  res.writeHead(200, h); res.end(text);
+}
+/* A playlist read through the helper's own relay (the box's User-Agent; the relay already makes links with their own
+   host relayed), following its redirects.  cb(status, text, the relayed address it came from). */
+var LIST_MAX = 2 * 1024 * 1024;
+function readList(to, port, cb, hops) {
+  var m = /^(https?):\/\/(.*)$/i.exec(to), done = false;
+  var at = to.indexOf('http://127.0.0.1:' + port + '/') === 0 ? to : 'http://127.0.0.1:' + port + '/ua/' + b64u(UA) + '/x/' + m[1].toLowerCase() + '/' + m[2];
+  function end(code, text) { if (!done) { done = true; cb(code, text, at); } }
+  var rq = http.get(at, function (r) {
+    var code = r.statusCode;
+    if (code >= 300 && code < 400 && r.headers.location && (hops || 0) < 5) { r.resume(); done = true; return readList(URL_.resolve(at, r.headers.location), port, cb, (hops || 0) + 1); }
+    if (code !== 200) { r.resume(); return end(code, ''); }
+    var parts = [], size = 0;
+    r.on('data', function (d) { size += d.length; if (size > LIST_MAX) { rq.abort(); return end(502, ''); } parts.push(d); });
+    r.on('end', function () { end(200, Buffer.concat(parts).toString('utf8')); });
+    r.on('error', function () { end(502, ''); });
+  });
+  rq.setTimeout(15000, function () { rq.abort(); end(504, ''); });
+  rq.on('error', function () { end(502, ''); });
+}
+/* Every link in a playlist made whole against where it came from: answered from the channel's own address, a relative
+   segment ("2026/12/01/03/19-06006.ts?token=...") would otherwise be looked for under /stalker/play/. */
+function wholeLinks(text, from) {
+  function whole(u) { return /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : URL_.resolve(from, u); }
+  return String(text).split(/\r?\n/).map(function (line) {
+    var l = line.trim();
+    if (!l) return line;
+    if (l.charAt(0) === '#') return line.replace(/URI="([^"]+)"/g, function (x, u) { return 'URI="' + whole(u) + '"'; });
+    return whole(l);
+  }).join('\n');
+}
 function linkFail(res, ALLOW, log, e, what) {
   if (log) log({ lv: 'warn', event: 'stalker ' + what + ' failed', e: e ? e.message : 'no link' });
   res.writeHead(e && e.auth ? 403 : e && e.missing ? 404 : 502, ALLOW); res.end(e ? e.message : 'the portal gave no link');
@@ -780,9 +858,9 @@ function handle(req, res, ALLOW, log, port) {
   if (/^\/stalker\/play\/[A-Za-z0-9_-]+\.[a-z0-9]{2,5}$/.test(route)) {
     var cmd = String(u.query.cmd || '');
     if (!cmd) return send(res, ALLOW, 400, { error: 'no channel' });
-    act(L2, { type: 'itv', action: 'create_link', cmd: cmd, series: '', forced_storage: 'undefined', disable_ad: 0, download: 0 }, function (e, js) {
-      var to = linkOf(js && js.cmd) || (/^https?:\/\//i.test(linkOf(cmd)) && !/localhost|127\.0\.0\.1/.test(linkOf(cmd)) ? linkOf(cmd) : '');
-      if (to) { var was = to; to = fillStream(to, cmd, (/^\/stalker\/play\/([A-Za-z0-9_-]+)\./.exec(route) || [])[1]); if (to !== was && log) log({ lv: 'info', event: 'stalker link had no channel; filled it in' }); }
+    var asked = (/\.([a-z0-9]{2,5})$/.exec(route) || [])[1], sid = (/^\/stalker\/play\/([A-Za-z0-9_-]+)\./.exec(route) || [])[1];
+    if (asked === 'm3u8') return liveHls(L2, cmd, sid, res, ALLOW, log, port);
+    liveLink(L2, cmd, sid, log, function (e, to) {
       if (e || !to) {
         if (log) log({ lv: 'warn', event: 'stalker link failed', e: e ? e.message : 'no link' });
         res.writeHead(e && e.auth ? 403 : 502, ALLOW); return res.end(e ? e.message : 'the portal gave no link');
@@ -790,8 +868,7 @@ function handle(req, res, ALLOW, log, port) {
       /* Issue #88: a portal whose links are HLS playlists (".../mono.m3u8?token=...") for channels whose command
          doesn't say so.  The player asked for MPEG-TS and got a playlist, so every channel "ended" at once.
          415 tells it to ask again for the .m3u8 (player.js), which comes back here and goes on as HLS. */
-      var asked = (/\.([a-z0-9]{2,5})$/.exec(route) || [])[1];
-      if (asked !== 'm3u8' && isHlsLink(to)) {
+      if (isHlsLink(to)) {
         if (log) log({ lv: 'info', event: 'stalker link is HLS; the player asked for ' + asked });
         var h415 = { 'Content-Type': 'text/plain', 'X-TiviBro-Format': 'm3u8' }; for (var hk in ALLOW) h415[hk] = ALLOW[hk];
         res.writeHead(415, h415); return res.end('hls');
@@ -828,4 +905,4 @@ function handle(req, res, ALLOW, log, port) {
   send(res, ALLOW, 404, { error: 'unknown stalker route' });
 }
 
-module.exports = { _dateOf: dateOf, _findDate: findDate, _wait: function (ms) { return ms; }, handle: handle, _login: login, _apis: apis, _linkOf: linkOf, _fillStream: fillStream, _archDays: archDays, _isHlsLink: isHlsLink, _vodLinkOf: vodLinkOf, _shapeOf: shapeOf, _reset: function () { vodMem = {}; progress = {}; } };
+module.exports = { _dateOf: dateOf, _findDate: findDate, _wait: function (ms) { return ms; }, handle: handle, _login: login, _apis: apis, _linkOf: linkOf, _fillStream: fillStream, _archDays: archDays, _isHlsLink: isHlsLink, _wholeLinks: wholeLinks, _liveLinks: function () { return liveLinks; }, _vodLinkOf: vodLinkOf, _shapeOf: shapeOf, _reset: function () { vodMem = {}; progress = {}; } };

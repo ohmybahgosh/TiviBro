@@ -121,7 +121,11 @@ var U = (function () {
     opts = opts || {};
     var id = ++reqId, t0 = Date.now();
     // always: through the helper whenever it runs, even on Connection: Direct (updates, discussion #60).
-    var real = typeof Net !== 'undefined' ? Net.wrap(url, opts.always ? { always: true } : undefined) : url;
+    /* A busy helper (Net.busy, issue #229) answers nothing: a login or a list through it timed out twice (30 s) and
+       the playlist failed to load, though the provider answered the TV directly.  Asked directly meanwhile. */
+    var busy = typeof Net !== 'undefined' && Net.busy && !opts.always;
+    var real = typeof Net !== 'undefined' && !busy ? Net.wrap(url, opts.always ? { always: true } : undefined) : url;
+    if (busy && Net.wrap(url) !== url && typeof Log !== 'undefined') Log.info('http', '#' + id + ' the network helper is busy: asked directly');
     var via = real !== url ? 'helper' : 'direct';
     var tag = '#' + id + ' ' + (opts.label || 'GET');
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;

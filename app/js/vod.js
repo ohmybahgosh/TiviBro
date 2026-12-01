@@ -760,9 +760,9 @@ var Vod = (function () {
      hidden whole (Hide this language) has no folder left, and a folder counts only what it shows (issue #173). */
   function forFolders(cats, hid) { return byLang(cats.filter(function (c) { return !hid[c.id]; }), true); }
   function catList() {
-    var d = data[kind], counts = {};
+    var d = data[kind];
     if (!d) return [];
-    d.items.forEach(function (it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+    var counts = memo(d, 'counts', function () { var n = {}; d.items.forEach(function (it) { n[it.cat] = (n[it.cat] || 0) + 1; }); return n; });
     var mine = E().myList.filter(function (k) { return k.charAt(k.indexOf(':') + 1) === (kind === 'series' ? 's' : 'm'); }).length;
     var cw = continueList().length;
     var out = [];
@@ -774,7 +774,7 @@ var Vod = (function () {
     if (cw) out.push({ id: CW, name: 'Continue watching', count: cw });
     out.push({ id: MY, name: 'My list', count: mine });
     if (d.browse) out.push({ id: ALL, name: kind === 'series' ? 'Newest shows' : 'Newest movies', count: d.recent.filter(function (it) { return !it.adult; }).length });
-    else out.push({ id: ALL, name: kind === 'series' ? 'All shows' : 'All movies', count: d.items.filter(function (it) { return !it.adult; }).length });
+    else out.push({ id: ALL, name: kind === 'series' ? 'All shows' : 'All movies', count: memo(d, 'grown', function () { return d.items.filter(function (it) { return !it.adult; }).length; }) });
     // Recently added (discussion #60): the newest titles across every category, when the provider says when each was added.
     var fresh = recentList().length;
     if (fresh) out.push({ id: NEW, name: 'Recently added', count: fresh });
@@ -814,10 +814,26 @@ var Vod = (function () {
     if (kidsOn()) out = out.filter(function (r) { return r.id === CW || r.id === MY || (!r.head && !r.folder && !r.up && !r.adult && r.id !== LANGS && r.id !== ALL && r.id !== NEW && Profiles.catOk(kind, r.id)); });
     return out;
   }
+  /* What a list works out from all its titles, kept with it until its titles change (another array or another count):
+     the title by key, the count per category, the newest.  With 100,000 titles on a 1 GB TV, working them out at every
+     opening of Movies held the remote for seconds (issue #226). */
+  function memo(d, name, fn) {
+    var c = d._memo;
+    if (!c || c.arr !== d.items || c.n !== d.items.length) c = d._memo = { arr: d.items, n: d.items.length };
+    return name in c ? c[name] : (c[name] = fn());
+  }
+  // Each title's place in the list, by its key: Continue watching and My list look up their few keys.
+  function placeOf(d) { return memo(d, 'place', function () { var m = {}; d.items.forEach(function (it, i) { m[key(it)] = i; }); return m; }); }
+  // Titles for some keys, in the list's own order.
+  function byKeys(d, keys) {
+    var m = placeOf(d), at = [];
+    keys.forEach(function (k) { if (m[k] != null) at.push(m[k]); });
+    return at.sort(function (a, b) { return a - b; }).map(function (i) { return d.items[i]; });
+  }
   function continueList() {
     var d = data[kind]; if (!d) return [];
     var r = E().resume, out = [];
-    d.items.forEach(function (it) { var x = r[key(it)]; if (x && x.pos > 60 && !finished(x.pos, x.dur)) out.push({ it: it, at: x.at }); });
+    byKeys(d, Object.keys(r)).forEach(function (it) { var x = r[key(it)]; if (x && x.pos > 60 && !finished(x.pos, x.dur)) out.push({ it: it, at: x.at }); });
     return out.sort(function (a, b) { return b.at - a.at; }).map(function (x) { return x.it; });
   }
   /* A category as a full-screen wall of posters (Hitesh, issue #118).  On a big portal a category not read yet is
@@ -851,7 +867,7 @@ var Vod = (function () {
     if (cid === CW) return continueList();
     if (cid === LANGS || isNav(cid)) return [];
     if (cid === NEW) return recentList();
-    if (cid === MY) { var m = E().myList; return sorted(d.items.filter(function (it) { return m.indexOf(key(it)) >= 0; })); }
+    if (cid === MY) return sorted(byKeys(d, E().myList));
     if (cid === ALL) return sorted((d.browse ? d.recent : d.items).filter(function (it) { return !it.adult; }), 'added');
     if (d.browse) {
       if (d.catItems[cid]) return sorted(d.catItems[cid].slice());
@@ -859,12 +875,15 @@ var Vod = (function () {
       itemsVL.empty = 'Loading this category from the portal…';
       return [];
     }
-    return sorted(d.items.filter(function (it) { return it.cat === cid; }));
+    var byCat = memo(d, 'byCat', function () { var m = {}; d.items.forEach(function (it) { (m[it.cat] || (m[it.cat] = [])).push(it); }); return m; });
+    return sorted((byCat[cid] || []).slice());
   }
   // The newest 100 titles, newest first: what Recently added shows.
   function recentList() {
     var d = data[kind]; if (!d) return [];
-    return d.items.filter(function (it) { return !it.adult && it.added > 0; }).sort(function (a, b) { return b.added - a.added; }).slice(0, 100);
+    return memo(d, 'recent', function () {
+      return d.items.filter(function (it) { return !it.adult && it.added > 0; }).sort(function (a, b) { return b.added - a.added; }).slice(0, 100);
+    }).slice();
   }
   /* Settings > Movies and shows > Order movies and shows (discussion #60): the provider's own order (All:
      newest first, as always), recently added, A to Z, or rating. */
