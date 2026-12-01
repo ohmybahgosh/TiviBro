@@ -3119,5 +3119,8 @@ I18n.add('hi', {
   "Reading your Plex Home…": "आपका Plex होम पढ़ा जा रहा है…",
   "More settings": "और सेटिंग्स",
   "More settings: {x}": "और सेटिंग्स: {x}",
-  "Personal": "व्यक्तिगत"
+  "Personal": "व्यक्तिगत",
+  "the TV's sound settings service didn't answer": "टीवी की साउंड सेटिंग्स सेवा ने जवाब नहीं दिया",
+  "{x} (webOS 26 method)": "{x} (webOS 26 तरीका)",
+  "Track {x}": "ट्रैक {x}"
 });

@@ -614,6 +614,8 @@ var Phone = (function () {
       var at = Log.seq;
       return Diag.report().then(function (r) { var t = r.text || ''; return { text: t.length > 600000 ? t.slice(-600000) : t, seq: at }; });
     },
+    // The subtitles of what plays now, and choosing among them (views.js subsPhone): the phone's subtitle button.
+    subs: function (a) { return Views.subsPhone(a || {}); },
     // A subtitle file sent from the phone (its text, decoded there): a track on what plays now, switched on.
     subfile: function (a, c) {
       var text = String(a.text || ''), name = String(a.name || 'Subtitles.srt').slice(0, 200);

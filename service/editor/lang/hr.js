@@ -2170,5 +2170,14 @@ I18n.add('hr', {
   "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Kako se Moji mediji otvaraju i slažu, veličina postera, police i detalji nalaze se u Postavkama, iste stranice kao na televizoru i u aplikaciji na mobitelu.",
   "My media settings": "Postavke Mojih medija",
   "Settings › My media": "Postavke › Moji mediji",
-  "TMDB token": "TMDB token"
+  "TMDB token": "TMDB token",
+  ".srt, .vtt, .ass or .ssa": ".srt, .vtt, .ass ili .ssa",
+  "No subtitles in this video.": "U ovom videu nema titlova.",
+  "Nothing is playing on the TV.": "Na televizoru se ništa ne reproducira.",
+  "On the TV, from OpenSubtitles": "Na televizoru, s OpenSubtitlesa",
+  "Send a subtitle file from this phone…": "Pošalji datoteku titlova s ovog telefona…",
+  "This channel sends no subtitle tracks.": "Ovaj kanal ne šalje zapise titlova.",
+  "Update TiviBro on the TV to choose subtitles from here.": "Ažurirajte TiviBro na televizoru da biste odavde birali titlove.",
+  "Find subtitles": "Pronađi titlove",
+  "Subtitles": "Titlovi"
 });

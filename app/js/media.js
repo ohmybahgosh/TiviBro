@@ -317,6 +317,8 @@ var Media = (function () {
       line: function (m) { return topRanks[m.id] || ''; } };
   }
 
+  // A service's own Top 10 shelf: its key in the shelf order and its row's id ("top10:netflix").
+  function topKey(service) { return 'top10:' + String(service || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ''); }
   /* "Top 10 on Netflix" for each service picked in Settings > My media > A Top 10 row for each service: that chart's
      titles you have, in its order, "#3" under each (as on the Plex tab, plextop.js). */
   function topServiceRows(pool, every) {
@@ -340,7 +342,7 @@ var Media = (function () {
       });
       // One list in the chart's order: a service's movies and shows charts side by side (#1, #1, #2 …).
       list.sort(function (a, b) { return rank[a.id] - rank[b.id]; });
-      return { id: 'top10:' + norm(c.service), title: I18n.t('Top 10 on {x}', { x: c.service }), sub: count(list.length, '1 you have', '{n} you have') + '  ·  FlixPatrol', movies: list, line: function (m) { return rank[m.id] ? '#' + rank[m.id] : ''; } };
+      return { id: topKey(c.service), title: I18n.t('Top 10 on {x}', { x: c.service }), sub: count(list.length, '1 you have', '{n} you have') + '  ·  FlixPatrol', movies: list, line: function (m) { return rank[m.id] ? '#' + rank[m.id] : ''; } };
     }).filter(function (x) { return x.movies.length; });
   }
   function genresOf(m) { return String(m.metadata && m.metadata.genre || '').split(/\s*,\s*/).filter(Boolean); }
@@ -380,7 +382,7 @@ var Media = (function () {
   function has() { var l = MediaStore.sources(); if (!l.length) return { movies: true, shows: true };   // nothing added yet: every shelf
     return { movies: l.some(function (s) { return s.contentMode !== 'shows'; }), shows: l.some(function (s) { return s.contentMode && s.contentMode !== 'movies'; }) }; }
   function traktOf(k) { return k.indexOf('trakt:') === 0 ? traktLists().filter(function (t) { return t.id === k; })[0] || { kind: 'both', tab: 'home' } : null; }
-  function fits(k, h) { h = h || has(); var tl = traktOf(k); if (tl) return tl.kind === 'shows' ? h.shows : tl.kind === 'movies' ? h.movies : h.movies || h.shows; return k === 'browse' ? h.movies && h.shows : BOTH[k] ? h.movies || h.shows : TV_ONLY[k] ? h.shows : h.movies; }
+  function fits(k, h) { h = h || has(); if (k.indexOf('top10:') === 0) return h.movies || h.shows; var tl = traktOf(k); if (tl) return tl.kind === 'shows' ? h.shows : tl.kind === 'movies' ? h.movies : h.movies || h.shows; return k === 'browse' ? h.movies && h.shows : BOTH[k] ? h.movies || h.shows : TV_ONLY[k] ? h.shows : h.movies; }
   /* Home, Movies, TV shows and Favorites: with both movies and shows, My media opens on a mixed Home (what
      you're watching, Browse, holiday lists, recently added, trending) and each tab has only its own shelves.
      With one kind there are no tabs: every shelf on one page, as before. */
@@ -470,13 +472,20 @@ var Media = (function () {
   // Trakt's lists (trakt.js) are shelves too, each with its own key ('trakt:abcdefgh'), after TMDB's Trending.
   function traktLists() { return typeof Trakt !== 'undefined' ? Trakt.shelves() : []; }
   function orderAll() { var o = ORDER.slice(), at = o.indexOf('tmdb:trending');   // Trakt's lists before TMDB's
-  traktLists().forEach(function (t, i) { o.splice(at + i, 0, t.id); NAMES[t.id] = /trakt/i.test(t.title) ? t.title : t.title + '  (Trakt)'; }); return o; }   // "Trending movies on Trakt" says so already
+  traktLists().forEach(function (t, i) { o.splice(at + i, 0, t.id); NAMES[t.id] = /trakt/i.test(t.title) ? t.title : t.title + '  (Trakt)'; });
+  /* Each service picked in Settings > My media > A Top 10 row for each service is a shelf of its own, after the mixed
+     one, so Arrange shelves lists it to move or switch off (Bob, Dec 1: they were turned on but Arrange never showed them). */
+  var t10 = o.indexOf('top10') + 1;
+  (MediaStore.preferences().topServices || []).forEach(function (sv, i) { var k = topKey(sv); o.splice(t10 + i, 0, k); NAMES[k] = I18n.t('Top 10 on {x}', { x: sv }); });
+  return o; }   // "Trending movies on Trakt" says so already
   function arrangement() {
     var ORD = orderAll(), p = MediaStore.preferences(), saved = (p.shelfOrder || []).filter(function (k) { return ORD.indexOf(k) >= 0; }), off = p.shelfOff || {};
     // A shelf new to your order goes where it would by default; a Trakt list just added goes above TMDB's lists.
     ORD.forEach(function (k, i) {
       if (saved.indexOf(k) >= 0) return;
       var t = k.indexOf('trakt:') === 0 ? saved.filter(function (x) { return x.indexOf('tmdb:') === 0; })[0] : null;
+      // A service's Top 10 just picked: after the mixed Top 10 and the services already there.
+      if (k.indexOf('top10:') === 0 && saved.indexOf('top10') >= 0) { var after = saved.indexOf('top10'); while (saved[after + 1] && saved[after + 1].indexOf('top10:') === 0) after++; return saved.splice(after + 1, 0, k); }
       saved.splice(t ? saved.indexOf(t) : Math.min(i, saved.length), 0, k);
     });
     return { order: saved, off: function (k) { return off[k] != null ? !!off[k] : LISTS.some(function (l) { return l.key === k && l.off; }); } };
@@ -575,13 +584,17 @@ var Media = (function () {
       .concat(colCount ? [gcard('collections', 'Collections', count(colCount, '1 collection', '{n} collections'), posterOf(all.filter(function (m) { return m.metadata && m.metadata.collection; })), { type: 'collections' })] : [])
       .concat(counts.movies < GRID_MIN ? [] : catCard('categories', all, 'movie')) };
     built['library-shows'] = { title: 'Library', sub: 'All your shows as posters, A to Z, and by genre', movies: opts.phone || counts.shows < GRID_MIN ? [] : [gcard('shows', 'All shows', count(counts.shows, '1 show', '{n} shows'), shP, { type: 'shows' })].concat(catCard('categories-shows', shows.concat(favShows), 'show')) };
-    var out = [], ar = arrangement(), kinds = has();
+    var out = [], ar = arrangement(), kinds = has(), topMade = null;
+    function topRows() { return topMade || (topMade = topServiceRows(pool, (opts.section || section) === 'top')); }
     ar.order.forEach(function (k) {
       // A Top 10 row for each service picked (Settings > My media), after the mixed one, on or off on their own.
       if (k === 'top10') {
         if (!ar.off(k) && built.top10) { built.top10.id = 'top10'; out.push(built.top10); }
-        return topServiceRows(pool, (opts.section || section) === 'top').forEach(function (x) { out.push(x); });
+        // On the Top 10 tab every service's chart, the ones not picked here; the picked ones come at their own place.
+        if ((opts.section || section) === 'top') topRows().forEach(function (x) { if (ar.order.indexOf(x.id) < 0) out.push(x); });
+        return;
       }
+      if (k.indexOf('top10:') === 0) { if (!ar.off(k)) topRows().filter(function (x) { return x.id === k; }).forEach(function (x) { out.push(x); }); return; }
       if (ar.off(k)) return;
       if (k === 'holidays') return holidaysNow().forEach(function (x) {
         var items = hasMovies || live.length ? listItems(['holiday:' + x.h.key], pool) : [];

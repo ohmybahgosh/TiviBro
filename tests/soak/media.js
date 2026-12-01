@@ -96,15 +96,15 @@ const dav = http.createServer((req, res) => { res.writeHead(req.headers.authoriz
   await key('ArrowRight'); await key('Enter');     // into the page's rows, OK on the first: Add a library
   ok('Add media in Settings offers generic protocols', /DLNA \/ UPnP/.test(await text('#modal')) && /WebDAV/.test(await text('#modal')));
   await key('Escape');
-  ok('My media links to the TMDB token under API keys', /TMDB API token/.test(mst), mst.slice(-400));
+  ok('My media links to the TMDB token under Online services', /TMDB/.test(mst) && /Online services/.test(mst), mst.slice(-400));
   // A row on the TV: its section, then ▼ to it (the TV shows a page a part at a time; ▼ goes on into the next part).
   const H = R.helpers(page);
   const openRow = async (sec, label) => { await ev((x) => Settings.section(x), sec); await page.waitForTimeout(300); await key('ArrowRight'); await H.row(label); await key('Enter'); };
-  await openRow('keys', 'Add TMDB API token');
+  await openRow('keys', 'Add TMDB token…');
   ok('TMDB token entry is masked', await page.locator('#modal input').getAttribute('type') === 'password');
   await page.locator('#modal input').fill('mock-user-token-123456789012345'); await key('Enter');
   await page.waitForFunction(() => MediaStore.preferences().tmdbConfigured);
-  await page.waitForFunction(() => Settings.phone.page('keys', []).rows.some((r) => r.label === 'TMDB API token saved'));
+  await page.waitForFunction(() => Settings.phone.page('keys', []).rows.some((r) => r.label === 'TMDB token saved'));
   ok('settings clearly show a saved token and replacement help', /Token saved on this TV/.test(await R.settingsText(page, 'keys')) && await ev(() => Settings.phone.page('keys', []).rows.some((r) => /Select to replace it/.test(r.sub || ''))));
   ok('token is private in settings responses', await ev(() => JSON.stringify(MediaStore.preferences()).indexOf('mock-user-token') < 0));
   await ev(() => Views.switchTab('media')); await page.waitForTimeout(300);
@@ -229,14 +229,14 @@ const dav = http.createServer((req, res) => { res.writeHead(req.headers.authoriz
   await page.waitForTimeout(500);
   ok('Yellow then finds nothing left to fetch', metadataRequests.length === 2, metadataRequests.length);
   ok('source scraping saves details', await ev(() => MediaStore.movies(null).every(m => m.metadata.plot === 'A mock movie description.')));
-  ok('only titles and years (of the folder and of the file) go to the metadata service', metadataRequests.every(q => Object.keys(q).every(k => ['title', 'year', 'alts', 'auto', 'language', 'credential'].includes(k)) && (q.alts || []).every(a => Object.keys(a).every(k => k === 'title' || k === 'year'))));
+  ok('only titles and years (of the folder and of the file) go to the metadata service', metadataRequests.every(q => Object.keys(q).every(k => ['title', 'year', 'alts', 'auto', 'language', 'region', 'credential'].includes(k)) && (q.alts || []).every(a => Object.keys(a).every(k => k === 'title' || k === 'year'))));
   await ev(() => Media._test.rescanCurrent()); await page.waitForTimeout(1000);
   await ev(() => Views.switchTab('media')); await page.waitForTimeout(400);
   ok('a rescan keeps matched details', await ev(() => MediaStore.movies(null).every(m => !!m.metadata)));
   ok('artwork appears on the poster shelves', await ev(() => !!document.querySelector('#mediaItems img.media-cover')));
   ok('the detail panel shows the plot', /A mock movie description/.test(await text('#mediaInfo')));
   await ev(() => Media.open()); await page.waitForTimeout(800);
-  ok('TMDB lists send no titles, only the list and the token', listRequests.length > 0 && listRequests.every(q => Object.keys(q).every(k => ['list', 'kind', 'keyword', 'language', 'credential'].includes(k))), JSON.stringify(listRequests[0]));
+  ok('TMDB lists send no titles, only the list and the token', listRequests.length > 0 && listRequests.every(q => Object.keys(q).every(k => ['list', 'kind', 'keyword', 'language', 'region', 'credential'].includes(k))), JSON.stringify(listRequests[0]));
   await ev(() => Media._test.goShelf('tmdb:trending')); await page.waitForTimeout(200);
   ok('Trending this week shows the movie you have, and nothing you don\'t', await ev(() => { const s = [...document.querySelectorAll('.media-shelf')].find(x => !x.classList.contains('hidden') && x.querySelector('h2').textContent === 'Trending this week'); return !!s && [...s.querySelectorAll('.media-tile')].filter(t => t.style.display !== 'none').length === 1 && /Frozen/.test(s.innerText); }));
 
@@ -297,6 +297,9 @@ const dav = http.createServer((req, res) => { res.writeHead(req.headers.authoriz
   ok('Right switches the shelf it is on off', await ev(() => Media.shelfList()[1].off === true));
   await ev(() => UI.press('right'));
   await ev(() => UI.press('back')); await page.waitForTimeout(200);
+  // A Top 10 row picked for a service is a shelf of its own on Arrange, right after the mixed one (Dec 1).
+  const tops = await ev(() => { MediaStore.preferences({ topServices: ['Netflix', 'HBO Max'] }); const l = Media.shelfList().map(x => x.key); const r = { at: l.indexOf('top10'), n: l.indexOf('top10:netflix'), h: l.indexOf('top10:hbomax'), name: (Media.shelfList().filter(x => x.key === 'top10:netflix')[0] || {}).name }; MediaStore.preferences({ topServices: [] }); return r; });
+  ok('a service\'s Top 10 row shows on Arrange, after the mixed one', tops.n === tops.at + 1 && tops.h === tops.at + 2 && tops.name === 'Top 10 on Netflix', JSON.stringify(tops));
   ok('Back closes the board and My media has the keys again', await ev(() => document.querySelector('.arrange').classList.contains('hidden') && Views.tab === 'media'));
   await ev(() => Media.updatePreferences({ shelfOrder: [], shelfOff: {} }));
 

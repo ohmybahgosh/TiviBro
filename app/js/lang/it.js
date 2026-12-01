@@ -3132,5 +3132,8 @@ I18n.add('it', {
   "Reading your Plex Home…": "Lettura della tua Home di Plex…",
   "More settings": "Altre impostazioni",
   "More settings: {x}": "Altre impostazioni: {x}",
-  "Personal": "Personale"
+  "Personal": "Personale",
+  "the TV's sound settings service didn't answer": "il servizio delle impostazioni audio del televisore non ha risposto",
+  "{x} (webOS 26 method)": "{x} (metodo webOS 26)",
+  "Track {x}": "Traccia {x}"
 });

@@ -2622,6 +2622,40 @@ var Views = (function () {
     if (t) Subs.refresh();
     if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, t || null);
   }
+  /* A subtitle track picked, or none (t null): the viewer's choice for the rest of this playback (see the addtrack
+     handler), remembered for the movie or episode.  From the menu here and from the phone app (subsPhone). */
+  function pickSubtitle(t, tr) {
+    video._subsChoice = true; video._subsRev = (video._subsRev || 0) + 1;
+    video._subsWant = t; video._subsWantKey = t ? (t.label || '') + '|' + (t.language || '') : '';
+    tr.forEach(function (x) { x.mode = x === t ? 'showing' : 'disabled'; });
+    if (t) Subs.refresh();
+    if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, t);
+  }
+  /* The phone app's subtitle button (Bob, Dec 1: it only sent a file, when most people want the subtitles the video
+     already has, or captions on live TV).  With no args: what plays now, its tracks (i, label, on), whether captions
+     apply (live) and are on, and whether Find subtitles can be offered (a movie or episode).  With args: pick a track
+     (i, or -1 for off), switch captions (cc true or false), or open Find subtitles on the TV (find). */
+  function subsPhone(a) {
+    a = a || {};
+    if (!playing && !vod) return { none: true };
+    var tr = subtitleTracks().filter(function (t) { return mode === 'vod' || t.kind === 'subtitles'; });
+    if (a.i != null) {
+      var i = +a.i;
+      if (i >= 0 && !tr[i]) throw new Error('That subtitle isn\'t there any more.');
+      pickSubtitle(i >= 0 ? tr[i] : null, tr);
+    }
+    if (a.cc != null && mode !== 'vod' && !!a.cc !== !!Store.settings.cc) ccToggle();
+    if (a.find && mode === 'vod' && vod) Subs.find(vod.meta);
+    var cc = Player.cc;
+    return {
+      live: mode !== 'vod',
+      tracks: tr.map(function (t, k) { return { i: k, label: String(t.label || t.language || I18n.t('Track {x}', { x: k + 1 })), on: t.mode === 'showing' }; }),
+      // Only a state worth saying (finding them, can't read them); plain Off the phone says in its own words.
+      status: tr.length || !(video && video._mkvSubsState) ? '' : String(subtitleStatus()),
+      cc: mode !== 'vod' ? { on: !!cc.on, label: String(ccLabel()) } : null,
+      find: mode === 'vod' && !!vod
+    };
+  }
   function subtitleMenu() {
     var tr = subtitleTracks().filter(function (t) { return mode === 'vod' || t.kind === 'subtitles'; });
     var settings = [], list = [];
@@ -2644,8 +2678,8 @@ var Views = (function () {
     } else {
       var none = tr.every(function (t) { return t.mode !== 'showing'; });
       // Any choice here (Off too) is the viewer's for the rest of this playback: see the addtrack handler.
-      list.push({ label: 'Off', sub: none ? 'on' : '', current: none, action: function () { video._subsChoice = true; video._subsRev = (video._subsRev || 0) + 1; video._subsWant = null; video._subsWantKey = ''; tr.forEach(function (t) { t.mode = 'disabled'; }); if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, null); } });
-      tr.forEach(function (t, i) { list.push({ label: RAW(t.label || t.language || 'Track ' + (i + 1)), sub: t.mode === 'showing' ? 'on' : '', current: t.mode === 'showing', action: function () { video._subsChoice = true; video._subsRev = (video._subsRev || 0) + 1; video._subsWant = t; video._subsWantKey = (t.label || '') + '|' + (t.language || ''); tr.forEach(function (x) { x.mode = x === t ? 'showing' : 'disabled'; }); Subs.refresh(); if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, t); } }); });
+      list.push({ label: 'Off', sub: none ? 'on' : '', current: none, action: function () { pickSubtitle(null, tr); } });
+      tr.forEach(function (t, i) { list.push({ label: RAW(t.label || t.language || 'Track ' + (i + 1)), sub: t.mode === 'showing' ? 'on' : '', current: t.mode === 'showing', action: function () { pickSubtitle(t, tr); } }); });
     }
     if (!settings.length) return UI.menu('Subtitles', list);
     var it = vod && vod.meta && vod.meta.item || {};
@@ -2941,7 +2975,7 @@ var Views = (function () {
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
     get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get vod() { return vod; }, runAction: runAction,
-    restoreKeys: function () { UI.setHandler(full ? fullKeys : liveKeys); },
+    restoreKeys: function () { UI.setHandler(full ? fullKeys : liveKeys); }, subsPhone: subsPhone,
     // Read-only state for the speed tests (tests/soak/speed.js).
     __sel: function () { return chansVL ? chansVL.sel : 0; }, __gsel: function () { return groupsVL ? groupsVL.sel : 0; }
   };

@@ -356,7 +356,9 @@ var Settings = (function () {
   // Why it can't be turned on here, from the script's reasons.
   function usbWhy(f) {
     var w = { root: T('it needs root through the Homebrew Channel'), node: T('this TV has no node'), audiod: T('this TV\'s sound system has no USB output'),
-      output: T('this TV\'s sound settings have no USB output'), kernel: T('this TV has no USB audio driver'), list: T('the TV\'s model settings can\'t be read'), stock: T('LG\'s own model settings can\'t be read') };
+      output: T('this TV\'s sound settings have no USB output'), kernel: T('this TV has no USB audio driver'), list: T('the TV\'s model settings can\'t be read'), stock: T('LG\'s own model settings can\'t be read'),
+      // USB Audio 1.0.4: on webOS 26 the switch goes through systemprofile, which has to answer with the sound profile.
+      profile: T('the TV\'s sound settings service didn\'t answer') };
     return (f || []).map(function (x) { return w[x] || x; }).join(', ');
   }
   function usbLine() {
@@ -365,6 +367,8 @@ var Settings = (function () {
     if (j.state === 'unavailable') return j.error && !(j.fails || []).length ? T('Couldn\'t check: {x}', { x: j.error }) : T('Not on this TV: {x}', { x: usbWhy(j.fails) });
     if (j.state === 'off') return T('Off');
     var on = j.state === 'lg' ? T('On (LG turned it on for this TV)') : j.others && j.others.length ? T('On, also used by USB Audio') : T('On');
+    // The script's way of turning it on (status --json "mode"): webOS 26 reads the switch from systemprofile, not configd.
+    if (j.mode === 'profile' && j.state !== 'lg') on = T('{x} (webOS 26 method)', { x: on });
     if (!d.present) return T('{x}: plug in USB headphones, a headset or a USB speaker', { x: on });
     return j.usbOutput ? T('{x}: playing through {y}', { x: on, y: d.name }) : T('{x}: {y} plugged in', { x: on, y: d.name });
   }
@@ -3532,6 +3536,7 @@ var Settings = (function () {
     if (on) cameFrom = '';
     if (on) homeBuild(); else if (homeEl) homeEl.classList.add('hidden');
     if (homeEl && on) homeEl.classList.remove('hidden');
+    if (typeof UI !== 'undefined' && UI.hints && (on || homeEl)) { if (on) homeHints(); else pageHints(); }
     moreCue();
     $('viewSettings').classList.toggle('home', on);
     // The corner picture keeps its place between the home and a page, laid out again with the new screen.
@@ -3566,10 +3571,14 @@ var Settings = (function () {
     return true;
   }
 
+  /* The bottom hints: on the home the arrows move between tiles and OK opens one (it said "◀ ▶ change value" there,
+     which only a page's rows do); on a page, the rows' own. */
+  function pageHints() { UI.hints([['', '◀ ▶  change value'], ['', 'OK  select'], ['', 'Back  the list on the left, then Settings'], ['yellow', 'Search settings']]); }
+  function homeHints() { UI.hints([['', '▲ ▼ ◀ ▶  move'], ['', 'OK  open'], ['', 'Back  menu'], ['yellow', 'Search settings']]); }
   function open() {
     if (!stack.length) zone = 'nav';
     UI.setHandler(keys);
-    UI.hints([['', '◀ ▶  change value'], ['', 'OK  select'], ['', 'Back  the list on the left, then Settings'], ['yellow', 'Search settings']]);
+    pageHints();
     build();
     // Coming to Settings from the menu: the home first.  A section opened by name (section(), always called
     // after switching to Settings) hides it again.

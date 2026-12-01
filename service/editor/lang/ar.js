@@ -2170,5 +2170,14 @@ I18n.add('ar', {
   "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "طريقة فتح وسائطي وترتيبها وحجم الملصقات ورفوفها وتفاصيلها كلها في الإعدادات، وهي الصفحات نفسها على التلفاز وفي تطبيق الهاتف.",
   "My media settings": "إعدادات وسائطي",
   "Settings › My media": "الإعدادات › وسائطي",
-  "TMDB token": "رمز TMDB"
+  "TMDB token": "رمز TMDB",
+  ".srt, .vtt, .ass or .ssa": ".srt أو .vtt أو .ass أو .ssa",
+  "No subtitles in this video.": "لا توجد ترجمة في هذا الفيديو.",
+  "Nothing is playing on the TV.": "لا يُعرض شيء على التلفزيون.",
+  "On the TV, from OpenSubtitles": "على التلفزيون، من OpenSubtitles",
+  "Send a subtitle file from this phone…": "إرسال ملف ترجمة من هذا الهاتف…",
+  "This channel sends no subtitle tracks.": "هذه القناة لا ترسل مسارات ترجمة.",
+  "Update TiviBro on the TV to choose subtitles from here.": "حدّث TiviBro على التلفزيون لاختيار الترجمة من هنا.",
+  "Find subtitles": "البحث عن الترجمة",
+  "Subtitles": "الترجمة"
 });

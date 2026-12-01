@@ -2170,5 +2170,14 @@ I18n.add('nl', {
   "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Hoe Mijn media opent en sorteert, de postergrootte, de rijen en de details staan in Instellingen, dezelfde pagina's als op de tv en in de telefoonapp.",
   "My media settings": "Instellingen van Mijn media",
   "Settings › My media": "Instellingen › Mijn media",
-  "TMDB token": "TMDB-token"
+  "TMDB token": "TMDB-token",
+  ".srt, .vtt, .ass or .ssa": ".srt, .vtt, .ass of .ssa",
+  "No subtitles in this video.": "Geen ondertitels in deze video.",
+  "Nothing is playing on the TV.": "Er speelt niets op de tv.",
+  "On the TV, from OpenSubtitles": "Op de tv, van OpenSubtitles",
+  "Send a subtitle file from this phone…": "Een ondertitelbestand van deze telefoon sturen…",
+  "This channel sends no subtitle tracks.": "Dit kanaal stuurt geen ondertitelsporen.",
+  "Update TiviBro on the TV to choose subtitles from here.": "Werk TiviBro op de tv bij om hier ondertitels te kiezen.",
+  "Find subtitles": "Ondertitels zoeken",
+  "Subtitles": "Ondertitels"
 });

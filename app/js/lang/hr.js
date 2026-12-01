@@ -3119,5 +3119,8 @@ I18n.add('hr', {
   "Reading your Plex Home…": "Čitanje tvog Plex početnog zaslona…",
   "More settings": "Više postavki",
   "More settings: {x}": "Više postavki: {x}",
-  "Personal": "Osobno"
+  "Personal": "Osobno",
+  "the TV's sound settings service didn't answer": "usluga postavki zvuka televizora nije odgovorila",
+  "{x} (webOS 26 method)": "{x} (metoda za webOS 26)",
+  "Track {x}": "Zapis {x}"
 });

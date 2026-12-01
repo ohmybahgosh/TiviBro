@@ -176,7 +176,9 @@ fun TvScreen(
     // The clock, for programme progress: once every 20 seconds is plenty.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(20_000); now = System.currentTimeMillis() } }
-    // A subtitle file from this phone for what the TV plays (the button beside it in Now playing).
+    // The subtitle button beside Now playing: the subtitles and captions of what plays (SubsSheet.kt), and from
+    // there a subtitle file from this phone.
+    var subsOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val pickSubs = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
@@ -233,7 +235,7 @@ fun TvScreen(
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             // The full Now playing card on the Remote; elsewhere it's the line above the bottom bar (MiniNow).
-            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { pickSubs.launch(arrayOf("*/*")) }, onPlex = { plexOpen = it; tab = "Plex" })
+            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { subsOpen = true }, onPlex = { plexOpen = it; tab = "Plex" })
             if (state?.busy == true) Surface(color = Panel2, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp).fillMaxWidth()) {
                 Row(Modifier.padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Accent)
@@ -268,6 +270,7 @@ fun TvScreen(
     }
     if (typing) TypeDialog(onDismiss = { typing = false }, onSend = { typing = false; onText(it) })
     chanOptions?.let { c -> ChannelSheet(model, id, c, c.k == state?.channelKey, onPlay = { onPlay(c) }, onSchedule = null, onDismiss = { chanOptions = null }) }
+    if (subsOpen) SubsSheet(model, id, onSendFile = { pickSubs.launch(arrayOf("*/*")) }, onDismiss = { subsOpen = false })
 }
 
 private fun clock(t: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(t))
@@ -347,10 +350,10 @@ private fun MiniNow(st: NowState?, onKey: (String) -> Unit, onRemote: () -> Unit
     }
 }
 
-/** Sends a subtitle file from this phone to what the TV plays. */
+/** Subtitles and captions for what the TV plays (SubsSheet). */
 @Composable
 private fun SubsButton(onSubs: () -> Unit) {
-    IconButton(onClick = onSubs) { Icon(Icons.Rounded.Subtitles, tr("Send a subtitle file to the TV"), tint = TextHi) }
+    IconButton(onClick = onSubs) { Icon(Icons.Rounded.Subtitles, tr("Subtitles"), tint = TextHi) }
 }
 
 @Composable

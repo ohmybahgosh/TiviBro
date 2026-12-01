@@ -1173,6 +1173,10 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 body.focus-ring .media-tile.sel .media-art{box-shadow:0 0 0 5px var(--accent),0 0 0 9px #fff}
 .media-tile-title{font-size:22px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:12px;padding:0 3px}
 .media-tile.sel .media-tile-title{color:var(--text)}
+/* My media and the Movies and Shows homes: the ring sits clear of the title under the poster, as in Plex (Bob, Dec 1: the
+   poster grew 6 % and its ring touched the name).  No growing, and a little more room above the name. */
+#viewMedia .media-tile.sel .media-art,.vod-home .media-tile.sel .media-art{transform:none}
+#viewMedia .media-tile-title,.vod-home .media-tile-title{margin-top:18px}
 .media-tile-year{font-size:19px;color:var(--dim);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-live .media-tile-year{color:var(--accent-text)}
 .media-favorite{position:absolute;top:322px;right:12px;color:#ff6b8a;font-size:26px;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.7)}

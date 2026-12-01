@@ -3132,5 +3132,8 @@ I18n.add('tr', {
   "Reading your Plex Home…": "Plex Ana ekranın okunuyor…",
   "More settings": "Diğer ayarlar",
   "More settings: {x}": "Diğer ayarlar: {x}",
-  "Personal": "Kişisel"
+  "Personal": "Kişisel",
+  "the TV's sound settings service didn't answer": "televizyonun ses ayarları hizmeti yanıt vermedi",
+  "{x} (webOS 26 method)": "{x} (webOS 26 yöntemi)",
+  "Track {x}": "Parça {x}"
 });

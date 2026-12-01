@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The phone app's subtitle button picks subtitles.**  Beside Now playing it opens what the TV is playing has: its subtitle tracks (or Off), closed captions on or off for live TV, Find subtitles on the TV for a movie or episode, and, last, sending a subtitle file from the phone.  Before, it could only send a file.
+
+- **A service's Top 10 row is a shelf of its own in My media's Arrange shelves.**  Turned on in A Top 10 row for each service, it now shows on the Arrange page right after Streaming Top 10s you have, to move or switch off.
+
+- **The selection ring in My media and the Movies and Shows homes no longer touches the title under the poster.**  The poster stays its size when selected, as in Plex, with a little more room above the name.
+
+- **The Settings home's hints fit it.**  ▲ ▼ ◀ ▶ move and OK open, instead of a page's "◀ ▶ change value".
+
+- **USB sound on webOS 26 (USB Audio 1.0.4).**  LG moved the USB sound switch to another settings service on webOS 26; the shared script now turns it on there too.  The status line says "webOS 26 method" when it works that way, and the new "the TV's sound settings service didn't answer" reason is in words.
+
 - **Settings shows when there's more below.**  While part of the Settings home is under the screen's edge, its bottom fades out and a cue says so and names the next group down ("▼ More settings: System").  The "You" group is now called Personal.  It goes once you reach the bottom.
 
 - **Stalker portals' HLS channels no longer drop every minute.**  Their links carry a token that runs out after about a minute; the player kept reading the old one, got turned away, and the channel started over (7 to 10 seconds of nothing each time, issue #228).  The network helper now hands the player the playlist itself and gets a fresh link from the portal when the old one runs out.

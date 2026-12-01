@@ -2176,5 +2176,14 @@ I18n.add('es', {
   "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Cómo se abre y ordena Mis medios, el tamaño de los pósteres, sus filas y sus detalles están en Ajustes, las mismas páginas que en la TV y en la app del teléfono.",
   "My media settings": "Ajustes de Mis medios",
   "Settings › My media": "Ajustes › Mis medios",
-  "TMDB token": "Token de TMDB"
+  "TMDB token": "Token de TMDB",
+  ".srt, .vtt, .ass or .ssa": ".srt, .vtt, .ass o .ssa",
+  "No subtitles in this video.": "No hay subtítulos en este vídeo.",
+  "Nothing is playing on the TV.": "No se está reproduciendo nada en el televisor.",
+  "On the TV, from OpenSubtitles": "En el televisor, de OpenSubtitles",
+  "Send a subtitle file from this phone…": "Enviar un archivo de subtítulos desde este teléfono…",
+  "This channel sends no subtitle tracks.": "Este canal no envía pistas de subtítulos.",
+  "Update TiviBro on the TV to choose subtitles from here.": "Actualiza TiviBro en el televisor para elegir los subtítulos desde aquí.",
+  "Find subtitles": "Buscar subtítulos",
+  "Subtitles": "Subtítulos"
 });

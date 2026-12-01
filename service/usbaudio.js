@@ -4,8 +4,10 @@
    USB Audio homebrew app turns it on for any TV that has it, and TiviBro shares that switch: it ships USB Audio's
    own script (app/assets/usb-audio.sh, with ua.js beside it), unchanged, and runs it as root through the Homebrew
    Channel with its own app id as the owner.  The script keeps one line per app that wants it on, so neither app
-   undoes the other, and it does all the work: TiviBro never touches the shared files, the startup hook or
-   configd itself, and never switches the sound by itself (only when "use" is asked for).
+   undoes the other, and it does all the work: TiviBro never touches the shared files, the startup hook, configd
+   (webOS 22 to 25) or systemprofile (webOS 26, where the script adds its switch on a RAM copy of /var/webos-profile
+   and LG's files never change) itself, and never switches the sound by itself (only when "use" is asked for).
+   status --json says which way it works ("mode": "configd" or "profile").
 
    create({ exec(command, cb(err, stdout)), log, script }) gives { status(cb), turn(on, cb), use(cb), test(side, cb) }.
    exec is the Homebrew Channel's (service.js); without root it fails, and status says so. */

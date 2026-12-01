@@ -2170,5 +2170,14 @@ I18n.add('hi', {
   "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "मेरा मीडिया कैसे खुलता और क्रम में लगता है, पोस्टर का आकार, उसकी शेल्फ़ें और विवरण सेटिंग्स में हैं, वही पेज जो टीवी और फ़ोन ऐप में हैं।",
   "My media settings": "मेरा मीडिया सेटिंग्स",
   "Settings › My media": "सेटिंग्स › मेरा मीडिया",
-  "TMDB token": "TMDB टोकन"
+  "TMDB token": "TMDB टोकन",
+  ".srt, .vtt, .ass or .ssa": ".srt, .vtt, .ass या .ssa",
+  "No subtitles in this video.": "इस वीडियो में सबटाइटल नहीं हैं।",
+  "Nothing is playing on the TV.": "टीवी पर कुछ नहीं चल रहा है।",
+  "On the TV, from OpenSubtitles": "टीवी पर, OpenSubtitles से",
+  "Send a subtitle file from this phone…": "इस फ़ोन से सबटाइटल फ़ाइल भेजें…",
+  "This channel sends no subtitle tracks.": "यह चैनल कोई सबटाइटल ट्रैक नहीं भेजता।",
+  "Update TiviBro on the TV to choose subtitles from here.": "यहाँ से सबटाइटल चुनने के लिए टीवी पर TiviBro अपडेट करें।",
+  "Find subtitles": "सबटाइटल ढूंढें",
+  "Subtitles": "सबटाइटल"
 });

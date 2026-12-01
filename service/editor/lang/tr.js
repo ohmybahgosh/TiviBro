@@ -2170,5 +2170,14 @@ I18n.add('tr', {
   "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Medyam'ın nasıl açılıp sıralandığı, afiş boyutu, rafları ve ayrıntıları Ayarlar'da; TV'dekiyle ve telefon uygulamasındakiyle aynı sayfalar.",
   "My media settings": "Medyam ayarları",
   "Settings › My media": "Ayarlar › Medyam",
-  "TMDB token": "TMDB jetonu"
+  "TMDB token": "TMDB jetonu",
+  ".srt, .vtt, .ass or .ssa": ".srt, .vtt, .ass veya .ssa",
+  "No subtitles in this video.": "Bu videoda altyazı yok.",
+  "Nothing is playing on the TV.": "Televizyonda hiçbir şey oynatılmıyor.",
+  "On the TV, from OpenSubtitles": "Televizyonda, OpenSubtitles'tan",
+  "Send a subtitle file from this phone…": "Bu telefondan bir altyazı dosyası gönder…",
+  "This channel sends no subtitle tracks.": "Bu kanal altyazı parçası göndermiyor.",
+  "Update TiviBro on the TV to choose subtitles from here.": "Altyazıları buradan seçmek için televizyondaki TiviBro'yu güncelleyin.",
+  "Find subtitles": "Altyazı bul",
+  "Subtitles": "Altyazı"
 });

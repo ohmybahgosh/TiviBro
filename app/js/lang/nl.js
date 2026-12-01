@@ -3132,5 +3132,8 @@ I18n.add('nl', {
   "Reading your Plex Home…": "Je Plex-beginscherm wordt gelezen…",
   "More settings": "Meer instellingen",
   "More settings: {x}": "Meer instellingen: {x}",
-  "Personal": "Persoonlijk"
+  "Personal": "Persoonlijk",
+  "the TV's sound settings service didn't answer": "de geluidsinstellingen van de tv gaven geen antwoord",
+  "{x} (webOS 26 method)": "{x} (webOS 26-methode)",
+  "Track {x}": "Spoor {x}"
 });

@@ -2170,5 +2170,14 @@ I18n.add('uk', {
   "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Як відкривається й упорядковується «Моє медіа», розмір постерів, полиці й відомості є в Налаштуваннях, на тих самих сторінках, що на телевізорі та в застосунку на телефоні.",
   "My media settings": "Налаштування «Моє медіа»",
   "Settings › My media": "Налаштування › Моє медіа",
-  "TMDB token": "Токен TMDB"
+  "TMDB token": "Токен TMDB",
+  ".srt, .vtt, .ass or .ssa": ".srt, .vtt, .ass або .ssa",
+  "No subtitles in this video.": "У цьому відео немає субтитрів.",
+  "Nothing is playing on the TV.": "На телевізорі нічого не відтворюється.",
+  "On the TV, from OpenSubtitles": "На телевізорі, з OpenSubtitles",
+  "Send a subtitle file from this phone…": "Надіслати файл субтитрів із цього телефона…",
+  "This channel sends no subtitle tracks.": "Цей канал не передає доріжки субтитрів.",
+  "Update TiviBro on the TV to choose subtitles from here.": "Оновіть TiviBro на телевізорі, щоб вибирати субтитри звідси.",
+  "Find subtitles": "Знайти субтитри",
+  "Subtitles": "Субтитри"
 });

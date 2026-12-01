@@ -3240,5 +3240,8 @@ I18n.add('ru', {
   "Reading your Plex Home…": "Читаем вашу главную Plex…",
   "More settings": "Другие настройки",
   "More settings: {x}": "Другие настройки: {x}",
-  "Personal": "Личное"
+  "Personal": "Личное",
+  "the TV's sound settings service didn't answer": "служба настроек звука телевизора не ответила",
+  "{x} (webOS 26 method)": "{x} (способ webOS 26)",
+  "Track {x}": "Дорожка {x}"
 });
