@@ -62,6 +62,13 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SettingsRemote
+import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -179,9 +186,43 @@ fun TvScreen(
         }
     }
 
+    /* The tabs in four places along the bottom: Remote, Live (Channels, Guide, On now, Sports), Library (Movies,
+       Shows, My media, Plex) and Settings.  Only Live and Library have tabs of their own, as chips under the TV's name;
+       Settings has none, so its pages (Plex's settings, say) never sit under a Plex tab.  Each place opens on the tab
+       last used in it.  The tabs keep their names as ids: shortcuts and links open them by name. */
+    val waiting0 = state == null
+    val tabs0 = listOfNotNull("Remote", "Channels", "Guide", "On now".takeIf { state?.onnow == true || waiting0 && tab == "On now" },
+        "Sports".takeIf { state?.sports == true || waiting0 && tab == "Sports" },
+        "Movies".takeIf { state?.movies != false }, "Shows".takeIf { state?.series != false },
+        "My media".takeIf { state?.media == true || waiting0 && tab == "My media" },
+        "Plex".takeIf { state?.plex == true || waiting0 && tab == "Plex" }, "Settings")
+    val live = listOf("Channels", "Guide", "On now", "Sports").filter { it in tabs0 }
+    val lib = listOf("Movies", "Shows", "My media", "Plex").filter { it in tabs0 }
+    val cur0 = if (tab in tabs0) tab else "Remote"
+    val place = when (cur0) { in live -> "Live"; in lib -> "Library"; "Settings" -> "Settings"; else -> "Remote" }
+    var lastLive by rememberSaveable { mutableStateOf("Guide") }
+    var lastLib by rememberSaveable { mutableStateOf("Movies") }
+    LaunchedEffect(cur0) { if (cur0 in live) lastLive = cur0; if (cur0 in lib) lastLib = cur0 }
     Scaffold(
         containerColor = Ink,
         snackbarHost = { SnackbarHost(snack) },
+        bottomBar = {
+            Column {
+                // Away from the Remote: what the TV plays as one line, tap for the Remote and its full card.
+                if (place != "Remote") MiniNow(state, onKey) { tab = "Remote" }
+                NavigationBar(containerColor = Panel, tonalElevation = 0.dp) {
+                    listOfNotNull("Remote", "Live", "Library".takeIf { lib.isNotEmpty() }, "Settings").forEach { p ->
+                        NavigationBarItem(
+                            selected = p == place,
+                            onClick = { tab = when (p) { "Live" -> lastLive.takeIf { it in live } ?: live.first(); "Library" -> lastLib.takeIf { it in lib } ?: lib.first(); else -> p } },
+                            icon = { Icon(when (p) { "Live" -> Icons.Rounded.LiveTv; "Library" -> Icons.Rounded.VideoLibrary; "Settings" -> Icons.Rounded.Settings; else -> Icons.Rounded.SettingsRemote }, null) },
+                            label = { Text(tr(p), maxLines = 1) },
+                            colors = NavigationBarItemDefaults.colors(selectedIconColor = OnAccent, indicatorColor = Accent, selectedTextColor = TextHi, unselectedIconColor = Muted, unselectedTextColor = Muted),
+                        )
+                    }
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -191,7 +232,8 @@ fun TvScreen(
         },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { pickSubs.launch(arrayOf("*/*")) }, onPlex = { plexOpen = it; tab = "Plex" })
+            // The full Now playing card on the Remote; elsewhere it's the line above the bottom bar (MiniNow).
+            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { pickSubs.launch(arrayOf("*/*")) }, onPlex = { plexOpen = it; tab = "Plex" })
             if (state?.busy == true) Surface(color = Panel2, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp).fillMaxWidth()) {
                 Row(Modifier.padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Accent)
@@ -202,16 +244,11 @@ fun TvScreen(
             val inputs = state?.inputs.orEmpty()
             if (inputs.isNotEmpty()) TypeOnTv(inputs, onType, Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp))
             // Movies and Shows only when the provider has them (an older TiviBro doesn't say: both show).
-            // Until the TV has said what it has, the tab a shortcut opened stays.
-            val waiting = state == null
-            val tabs = listOfNotNull("Remote", "Channels", "Guide", "On now".takeIf { state?.onnow == true || waiting && tab == "On now" },
-                "Sports".takeIf { state?.sports == true || waiting && tab == "Sports" },
-                "Movies".takeIf { state?.movies != false }, "Shows".takeIf { state?.series != false },
-                "My media".takeIf { state?.media == true || waiting && tab == "My media" },
-                "Plex".takeIf { state?.plex == true || waiting && tab == "Plex" }, "Settings")
-            val cur = if (tab in tabs) tab else "Remote"
-            // The tabs as icon chips (TabChips.kt).  Their names are their ids (shortcuts and links open them by name).
-            TabChips(tabs, cur, onPick = { tab = it })
+            // Until the TV has said what it has, the tab a shortcut opened stays (tabs0 above).
+            val cur = cur0
+            // Live's and Library's own tabs as icon chips (TabChips.kt); the Remote and Settings have none.
+            if (place == "Live" && live.size > 1) TabChips(live, cur, onPick = { tab = it })
+            if (place == "Library" && lib.size > 1) TabChips(lib, cur, onPick = { tab = it })
             // Back from another tab goes to the remote first, then to the TV list.
             BackHandler(enabled = cur != "Remote") { tab = "Remote" }
             LaunchedEffect(cur) { if (cur == "Channels" || cur == "Guide") onLoadLineup(false) }
@@ -288,6 +325,24 @@ private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen
                 }
                 else -> Text(when (st.tab) { "guide" -> tr("TiviBro: the guide"); "search" -> "TiviBro: search"; "settings" -> "TiviBro: settings"; "movies" -> "TiviBro: movies"; "shows" -> "TiviBro: shows"; "media" -> tr("TiviBro: my media"); else -> tr("TiviBro is open") }, color = Muted)
             }
+        }
+    }
+}
+
+/** What the TV plays, as one line above the bottom bar away from the Remote: tap for the Remote's full card. */
+@Composable
+private fun MiniNow(st: NowState?, onKey: (String) -> Unit, onRemote: () -> Unit) {
+    if (st == null || !st.open) return
+    val line = when {
+        st.vodTitle.isNotBlank() -> st.vodTitle
+        st.channel.isNotBlank() -> (if (st.number.isNotBlank()) st.number + "  " else "") + st.channel + (st.now?.title?.let { "  ·  $it" } ?: "")
+        else -> return
+    }
+    Surface(color = Panel2, onClick = onRemote, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp, 4.dp, 4.dp, 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (st.vodTitle.isBlank()) { Logo(st.logo, st.number, 32.dp); Spacer(Modifier.width(10.dp)) }
+            Text(line, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            PlayPause(st.paused, onKey)
         }
     }
 }

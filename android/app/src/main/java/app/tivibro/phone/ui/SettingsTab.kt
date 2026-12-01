@@ -177,8 +177,10 @@ private val NATIVE = setOf("media-add", "media-source", "tmdb-token", "add-playl
 /** The buttons that open one of the phone's own screens ([SettingsTab]'s onGo, except the log, shown here). */
 private val SCREENS = setOf("reminders", "backups", "editor")
 /** [away]: from the copy TiviBro left the network helper, because TiviBro isn't on the TV's screen (setsnap.js). */
-private data class SetPage(val title: String, val rows: List<SetRow>, val away: Boolean = false)
-private fun pageOf(j: JSONObject) = SetPage(j.optString("title"), j.optJSONArray("rows")?.let { a -> (0 until a.length()).map { SetRow.from(a.getJSONObject(it)) } }.orEmpty(), j.optBoolean("away"))
+/** [trail]: the page and the pages it is inside, from its section (the TV sends it), for the title "Plex › Playing". */
+private data class SetPage(val title: String, val rows: List<SetRow>, val away: Boolean = false, val trail: List<String> = emptyList())
+private fun pageOf(j: JSONObject) = SetPage(j.optString("title"), j.optJSONArray("rows")?.let { a -> (0 until a.length()).map { SetRow.from(a.getJSONObject(it)) } }.orEmpty(), j.optBoolean("away"),
+    j.optJSONArray("trail")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty())
 
 /** [startSec]: a section to open first (one of the TV's section ids, such as "media").  [onGo] opens one of
     the phone's own screens: "reminders", "backups" or "editor" (with an editor page id, or ""). */
@@ -276,7 +278,12 @@ fun SettingsTab(model: AppModel, id: String, startSec: String? = null, onGo: (St
     Column(Modifier.fillMaxSize()) {
         if (sec != null) Row(Modifier.fillMaxWidth().padding(4.dp, 2.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (path.isNotEmpty()) path = path.dropLast(1) else { sec = null; page = null } }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back")) }
-            Text(page?.title ?: sections?.firstOrNull { it.id == sec }?.title ?: "", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            // Where this page is: its section and the pages it's inside ("Plex › Playing"), as the TV's own trail.
+            val trail = page?.trail.orEmpty()
+            Column(Modifier.weight(1f)) {
+                if (trail.size > 1) Text(trail.dropLast(1).joinToString("  ›  "), color = Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(page?.title ?: sections?.firstOrNull { it.id == sec }?.title ?: "", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             if (busy) CircularProgressIndicator(Modifier.size(18.dp).padding(end = 4.dp), strokeWidth = 2.dp, color = Accent)
             Spacer(Modifier.width(12.dp))
         }

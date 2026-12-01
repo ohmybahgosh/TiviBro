@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The phone app finds its way around more easily.**  Remote, Live (Channels, Guide, On now, Sports), Library (Movies, Shows, My media, Plex) and Settings sit along the bottom; only Live and Library have tabs of their own, so Settings' pages no longer sit under a Plex tab.  Away from the Remote, what the TV plays is one line above the bar, and a settings page says where it is (Plex › Playing).
+
 - **Converted sound no longer fills the TV's storage.**  When the player hung up partway through a piece of the converter's spool, the helper kept that piece open, so its space stayed taken after it was deleted.  On a long Plex episode with its sound converted the TV ran out of storage and the episode dropped and reconnected about every 90 seconds.
 
 - **TiviBro picks up a helper the TV started again by itself.**  webOS sometimes restarts a helper it thinks froze.  TiviBro now notices (the helper says which run it is), gets a new converter key and new Plex doors, and starts a Plex title again where it was, instead of retrying until it gave up.
