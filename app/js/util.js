@@ -303,7 +303,7 @@ var U = (function () {
      (thetvdb.com/api-information).  A line for a details screen, or null when these details aren't TheTVDB's. */
   function tvdbCredit(md) {
     if (!md || !(md.provider === 'TheTVDB' || /^tvdb:/.test(String(md.id || '')))) return null;
-    return el('div', 'tvdb-credit', (typeof T === 'function' ? T('Metadata provided by TheTVDB') : 'Metadata provided by TheTVDB') + '  ·  thetvdb.com');
+    return el('div', 'tvdb-credit', (typeof I18n !== 'undefined' ? I18n.t('Metadata provided by TheTVDB') : 'Metadata provided by TheTVDB') + '  ·  thetvdb.com');
   }
   return {
     watchedFrac: watchedFrac, isWatchedAt: isWatchedAt, tvdbCredit: tvdbCredit,
