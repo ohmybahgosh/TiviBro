@@ -1321,7 +1321,8 @@ var Player = (function () {
     cur.offline = false;
     cur.lastWhy = why;                     // for the spinner on the next try (attemptText)
     cur.retries++;
-    Log.warn('player', 'Reconnect ' + cur.retries + '/' + cur.p.retries + ': ' + why);
+    // Past the budget, a channel that played keeps trying slowly ("Reconnect 20/10" read as a bug in a report).
+    Log.warn('player', 'Reconnect ' + cur.retries + (cur.retries > cur.p.retries ? ' (past the ' + cur.p.retries + ' quick tries)' : '/' + cur.p.retries) + ': ' + why);
     var delay;
     /* Halfway through the retries the next player in line gets its turn (discussion #36): before, every retry went
        to the same player and another was only tried once all of them failed, most of a minute later.  Once per
@@ -1952,6 +1953,15 @@ var Player = (function () {
     var conv = cur.conv;
     // A movie the TV refused as it is (rescue()): playing it as it is again can't work; say what it holds instead.
     if (cur.rescued && !conv.played) { Log.warn('player', 'Converted stream did not start either (' + why + ')'); cur.conv = null; return giveUp(my); }
+    /* The TV's decoders still held by the player before (issue #233: HLS gave way to the converted stream within a
+       second, and webOS said it had no SourceBuffer left): once, a moment later, before giving up the conversion. */
+    if (/limit of SourceBuffer/i.test(why) && !conv.sbRetry) {
+      conv.sbRetry = true;
+      Log.info('player', 'The TV\'s decoders were still busy with the player before; starting the converted sound again in a moment');
+      teardown();
+      cur.timer = setTimeout(function () { if (my === token && cur && cur.conv === conv) start(my); }, 1500);
+      return;
+    }
     Log.warn('player', 'Converted sound did not start (' + why + '); playing the movie as it is');
     if (!conv.played && conv.t && !cur.startAt) cur.startAt = conv.t;
     cur.conv = null; cur.convNotice = ''; cur.noSound = Caps.unplayable(conv.codec, conv.channels, null, conv.rate) || '';
