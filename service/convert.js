@@ -338,6 +338,9 @@ var session = null;
 
 function spoolDir() { try { var Storage = require('./storage'); if (Storage.memory()) return ''; return Storage.sub('convert'); } catch (e) { return ''; } }
 function clearSpool(dir) { try { fs.readdirSync(dir).forEach(function (n) { if (/^s[0-9a-f]+-\d+\.part$/.test(n)) try { fs.unlinkSync(require('path').join(dir, n)); } catch (e) {} }); } catch (e) {} }
+/* At the helper's start nothing is converting: a spool left by a helper that stopped mid-conversion (webOS stops it
+   on a TV short of memory) would otherwise hold up to 300 MB until the next conversion. */
+setTimeout(function () { var d = spoolDir(); if (d && !session) clearSpool(d); }, 0);
 
 function Session(o) {
   var S = this, path = require('path');

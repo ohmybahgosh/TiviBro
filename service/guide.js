@@ -654,4 +654,9 @@ function busy() {
   Object.keys(jobs).forEach(function (k) { var j = jobs[k]; if (j && /download|save/.test(j.phase)) out.push({ k: k.replace(/^.*-/, ''), phase: j.phase, src: j.src + '/' + j.of, mb: Math.round((j.bytes || 0) / 1048576), programmes: j.programmes, s: Math.round((Date.now() - j.started) / 1000) }); });
   return out;
 }
-module.exports = { busy: busy, saidGap: saidGap, hoursOff: hoursOff, movieFlag: movieFlag, withSub: withSub, handle: handle, norm: norm, unprefixed: unprefixed, tagCountry: tagCountry, regional: regional, start: start, status: status, keyOf: keyOf, root: root, find: find, descs: descs };
+/* Guides taken off the storage from outside (usage.js, Settings > System > Storage): what's being loaded goes on, but
+   nothing read from the folders that are gone is kept. */
+function forgetAll() { descIdx = {}; }
+// A guide load under way (any phase), for usage.js: its ".tmp" folder is in use.
+function running() { return Object.keys(jobs).some(function (k) { return !!jobs[k]; }); }
+module.exports = { forgetAll: forgetAll, running: running, busy: busy, saidGap: saidGap, hoursOff: hoursOff, movieFlag: movieFlag, withSub: withSub, handle: handle, norm: norm, unprefixed: unprefixed, tagCountry: tagCountry, regional: regional, start: start, status: status, keyOf: keyOf, root: root, find: find, descs: descs };

@@ -836,6 +836,8 @@ The phone app's Settings works while TiviBro is behind another app (YouTube, say
 
 ### Updates
 
+**Settings > System > Storage** shows what TiviBro keeps on the TV and how much room each part takes: guides, playlists and their lists, movie and show lists, My media, pictures kept for Plex, the audio converter's working space and the screensaver videos.  **Clear leftovers** removes what playlists you've deleted left behind (from older versions; deleting a playlist now takes its lists and guides with it) and work an earlier session didn't finish.  **Clear kept pictures and guides** frees more: they come back by themselves.  Posters for Movies and shows sit in the TV's own web cache, which webOS keeps to a set size and clears when TiviBro is uninstalled.
+
 **Settings > System** shows your version and checks GitHub for a newer one.  TiviBro also checks by itself once a day and shows a short note when there is an update; nothing is installed without you.
 
 - **Install** (rooted TVs with the Homebrew Channel): downloads the new version, checks its fingerprint, installs it, and restarts TiviBro with all your settings.

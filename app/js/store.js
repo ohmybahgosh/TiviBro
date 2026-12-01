@@ -438,6 +438,12 @@ var Store = (function () {
     localStorage.removeItem('tivibro.edits.' + id);
     bigSet('playlist:' + id, null); idbSet('epgpub:' + id, null);
     if (kvOn()) fetch('http://127.0.0.1:' + Net.port + '/vod/forget', { method: 'POST', body: JSON.stringify({ pl: id }) }).catch(function () {});
+    /* Its movie and show lists as a big portal is browsed, the guide copies kept in this browser, and its guides on the
+       helper's storage (rogerinho131, Dec 1: a deleted playlist's space never came back).  Settings > System > Storage
+       clears what older versions left. */
+    ['movie', 'series'].forEach(function (k) { bigSet('vodbrowse:' + String(id).replace(/[^A-Za-z0-9_-]/g, '') + ':' + k, null); idbSet('vod:' + id + ':' + k, null); });
+    idbSet('epg:' + id, null); idbSet('epgAsked:' + id, null);
+    if (typeof Net !== 'undefined' && Net.port) ['main', 'pub'].forEach(function (kind) { fetch('http://127.0.0.1:' + Net.port + '/guide/drop?pl=' + encodeURIComponent(id) + '&kind=' + kind, { cache: 'no-store' }).catch(function () {}); });
     // Its restore points and draft history (see webedit.js; on the helper's storage, or the browser's) go with it.
     bigSet('snaps:' + id, null);
     bigGet('drafts:' + id).then(function (l) { (Array.isArray(l) ? l : []).forEach(function (x) { bigSet('draft:' + id + ':' + x.id, null); }); bigSet('drafts:' + id, null); });

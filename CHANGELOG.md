@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Settings > System > Storage.**  What TiviBro keeps on the TV and the room each part takes, with **Clear leftovers** (what deleted playlists left, and an unfinished conversion's or guide load's files) and **Clear kept pictures and guides**.  Deleting a playlist now also removes its movie and show lists from browsing a big portal and its guides, which stayed behind before.  A conversion's working files left by a helper that stopped are cleared when it starts again.
+
 - **The phone app's subtitle button picks subtitles.**  Beside Now playing it opens what the TV is playing has: its subtitle tracks (or Off), closed captions on or off for live TV, Find subtitles on the TV for a movie or episode, and, last, sending a subtitle file from the phone.  Before, it could only send a file.
 
 - **A service's Top 10 row is a shelf of its own in My media's Arrange shelves.**  Turned on in A Top 10 row for each service, it now shows on the Arrange page right after Streaming Top 10s you have, to move or switch off.

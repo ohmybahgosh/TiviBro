@@ -1,0 +1,30 @@
+// Settings > System > Storage (service/usage.js): the sizes of what TiviBro keeps, what playlists that are gone left
+// (their guides, lists and movie lists) and a spool nobody reads, cleared without touching what is in use.
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-usage-'));
+process.env.TIVIBRO_KV_DIR = dir;
+process.env.TIVIBRO_STORAGE_PLACES = '[]';
+let fail = 0;
+const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + JSON.stringify(x) : '')); if (!c) fail++; };
+const put = (p, mb) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true }); fs.writeFileSync(path.join(dir, p), Buffer.alloc(Math.round(mb * 1048576))); };
+put('guide/keep1-main/desc.json', 2); put('guide/keep1-pub/desc.json', 1); put('guide/gone9-pub/desc.json', 3); put('guide/gone9-main/meta.json', 0.5); put('guide/keep1-pub.tmp/x', 0.25);
+put('kv/playlist~keep1.json', 1); put('kv/playlist~gone9.json', 1); put('kv/vodbrowse~gone9~movie.json', 4); put('kv/draft~gone9~d1.json', 0.1);
+put('kv/logos~US.json', 0.2); put('kv/media~lib.json', 0.3);
+put('vod/keep1-movie.json', 1); put('vod/gone9-series.json', 2);
+put('convert/sab12-3.part', 5); put('plexpics/abc.jpg', 1); put('saver/aurora.mp4', 2);
+const U = require('../../service/usage.js');
+let u = U.usage(['keep1']);
+const area = (id) => (u.areas.find((a) => a.id === id) || {}).mb;
+ok('each area with its size', area('guide') === 6.8 && area('vod') === 3 && area('plexpics') === 1 && area('saver') === 2, u.areas);
+ok('leftovers: a gone playlist\'s guides, lists, movie lists, and a spool no conversion reads', u.leftovers.n === 8 && Math.abs(u.leftovers.mb - 15.9) < 0.2, u.leftovers);
+ok('no playlists said: nothing counts as gone', U._leftovers([]).length === 0);
+const freed = U.clear('leftovers', ['keep1']);
+ok('clearing them frees their space (an unfinished guide load\'s folder too)', Math.abs(freed - 15.9) < 0.2 && !fs.existsSync(path.join(dir, 'guide/keep1-pub.tmp')), freed);
+ok('and keeps the playlist that is still there, logos and My media', fs.existsSync(path.join(dir, 'guide/keep1-main')) && fs.existsSync(path.join(dir, 'kv/playlist~keep1.json')) && fs.existsSync(path.join(dir, 'vod/keep1-movie.json')) && fs.existsSync(path.join(dir, 'kv/logos~US.json')) && fs.existsSync(path.join(dir, 'kv/media~lib.json')));
+ok('the gone one\'s are gone', !fs.existsSync(path.join(dir, 'guide/gone9-pub')) && !fs.existsSync(path.join(dir, 'kv/vodbrowse~gone9~movie.json')) && !fs.existsSync(path.join(dir, 'convert/sab12-3.part')));
+U.clear('kept', ['keep1']);
+ok('kept pictures and guides cleared, the rest stays', !fs.readdirSync(path.join(dir, 'plexpics')).length && !fs.readdirSync(path.join(dir, 'guide')).length && fs.existsSync(path.join(dir, 'saver/aurora.mp4')) && fs.existsSync(path.join(dir, 'kv/playlist~keep1.json')));
+fs.rmSync(dir, { recursive: true, force: true });
+console.log(fail ? fail + ' failures' : 'all storage usage tests passed');
+process.exit(fail ? 1 : 0);

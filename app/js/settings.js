@@ -346,6 +346,45 @@ var Settings = (function () {
      LG's own "USB Device" sound output, which it offers on one model only, shared with the USB Audio app: either
      turns it on, and it stays on while either wants it.  Asked again every 30 s while the page is open (a device
      plugged in or out). */
+  /* Settings > System > Storage (service/usage.js): each kind of thing TiviBro keeps on the TV and its size, what
+     playlists that are gone left (rogerinho131, Dec 1: a deleted playlist's movie lists never gave their space back),
+     and clearing the pictures and guides it keeps, which come back by themselves. */
+  var useSt = { u: null, at: 0, busy: false };
+  // Each area's name (written out with T so the text finder sees them).
+  function useName(id) {
+    return { guide: T('Guides'), kv: T('Playlists, lists and restore points'), vod: T('Movie and show lists'), 'media-v3': T('My media libraries'),
+      plexpics: T('Pictures kept for Plex'), convert: T('Audio converter\'s working space'), saver: T('Screensaver videos'), bin: T('Audio converter and SMB programs') }[id] || id;
+  }
+  function useAsk(what) {
+    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) return Promise.reject(new Error(T('The network helper is not running')));
+    var keep = Store.settings.playlists.map(function (p) { return encodeURIComponent(p.id); }).join(',');
+    var url = 'http://127.0.0.1:' + Net.port + '/storage/' + (what ? 'clear?what=' + what + '&' : 'usage?') + 'keep=' + keep;
+    return Net.ctlFetch(url, { method: what ? 'POST' : 'GET', cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); useSt.u = j; useSt.at = Date.now(); if (stack.length && stack[stack.length - 1].fn === storagePage) build(); if (typeof SetSnap !== 'undefined') SetSnap.soon(); return j; }); });
+  }
+  // A size in words: "12 MB", "1.4 GB".
+  function mbText(n) { return n >= 1024 ? T('{x} GB', { x: (Math.round(n / 102.4) / 10).toLocaleString() }) : T('{x} MB', { x: Math.round(n).toLocaleString() }); }
+  function storagePage() {
+    if (Date.now() - useSt.at > 20000 && !useSt.busy) { useSt.at = Date.now(); useAsk('').catch(function () {}); }
+    var u = useSt.u, out = [];
+    if (!u) return [info('Storage', T('Checking…'))];
+    out.push(head('On this TV'), info('Kept on', u.where + (u.freeMB >= 0 ? ', ' + T('{x} free', { x: mbText(u.freeMB) }) : '')));
+    u.areas.forEach(function (a) { out.push(info(useName(a.id), mbText(a.mb))); });
+    out.push(head('Clear'));
+    var left = u.leftovers || { mb: 0, n: 0 };
+    out.push(action('Clear leftovers…', left.n ? T('{x} from playlists that are gone, and work an earlier session didn\'t finish', { x: mbText(left.mb) }) : T('Nothing left over'), function () {
+      if (!left.n) { U.toast(T('Nothing left over')); return; }
+      UI.confirm(T('Clear {x} that TiviBro no longer uses?', { x: mbText(left.mb) }), 'Clear', function () { clearUse('leftovers'); });
+    }));
+    out.push(action('Clear kept pictures and guides…', 'Pictures kept for Plex and every guide.  They come back by themselves: the guide at the next start, which takes a while on a big playlist.', function () {
+      UI.confirm('Clear the pictures and guides kept on this TV?', 'Clear', function () { clearUse('kept'); });
+    }));
+    out.push(info('Posters for Movies and shows', T('In the TV\'s own web cache, which webOS keeps to a set size by itself')));
+    return out;
+  }
+  function clearUse(what) {
+    useSt.busy = true; U.toast(T('Clearing…'));
+    useAsk(what).then(function (j) { useSt.busy = false; U.toast(T('{x} cleared', { x: mbText(j.freed || 0) })); }, function (e) { useSt.busy = false; U.toast(e.message, 6000); });
+  }
   var usbSt = { st: null, at: 0 };
   function usbAsk(body) {
     if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) return Promise.reject(new Error(T('The network helper is not running')));
@@ -2446,7 +2485,7 @@ var Settings = (function () {
     out.push(info('Network helper', Net.status()));
     // Where playlists, guides and libraries are kept (service/storage.js), and the room left there.
     var st = Net.info && Net.info.store;
-    out.push(info('Storage', st ? st.where + (st.freeMB >= 0 ? ', ' + st.freeMB.toLocaleString() + ' MB free' : '') : 'the TV app\'s own'));
+    out.push(page('Storage', 'What TiviBro keeps on the TV, and clearing what it no longer needs.', 'Storage', storagePage, function () { return st ? st.where + (st.freeMB >= 0 ? ', ' + T('{x} MB free', { x: st.freeMB.toLocaleString() }) : '') : T('the TV app\'s own'); }));
     out.push(info('Network setting', (S().network || 'auto') === 'direct' ? 'Direct' : 'Automatic'));
     if (typeof Convert !== 'undefined') { convFresh(); out.push(convLine()); }
     out.push(info('TiviBro', TIVIBRO_VERSION));
