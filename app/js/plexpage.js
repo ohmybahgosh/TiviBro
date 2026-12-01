@@ -769,6 +769,13 @@ var PlexPage = (function () {
 
   /* From the phone app (plexphone.js): the Plex tab on the TV, then the title played (where you stopped, unless
      fromStart).  Resolves to { title } once it's starting. */
+  /* The helper started again while a Plex title played: its door went with it, so the title starts again where it
+     is, through a new door (plex.js forgets the old ones on the same restart). */
+  if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () {
+    if (!playing || !item || playing.item !== item || !Player.meta || !Player.meta.plex) return;
+    Log.info('plex', 'The network helper is back: starting the title again through a new door');
+    play(Math.max(0, Math.round((Player.position || 0) * 1000)), true);
+  });
   function playKey(server, key, fromStart) {
     if (Views.tab !== 'plex') Views.switchTab('plex');
     if (Views.tab !== 'plex') return Promise.reject(new Error('Plex could not be opened on the TV.'));

@@ -15,7 +15,11 @@ var Settings = (function () {
     ['sports', 'Sports'], ['names', 'Channel and group names'], ['playback', 'Playback'], ['audio', 'Audio and subtitles'], ['recording', 'Recording and live pause'], ['remote', 'Remote and buttons'],
     ['vod', 'Movies and shows'], ['media', 'My media'], ['plex', 'Plex'], ['reminders', 'Reminders and watchlist'], ['profiles', 'Profiles'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['keys', 'Online services'],
     ['backups', 'Backups and restore points'], ['about', 'System']];
-  var PAGES = {};
+  /* Pages that open by an id of their own (Settings.section, and the phone app's and web editor's "settings" with sec):
+     [section, the row's label, or other labels it goes by].  The Arrange pages, from the phone's Movies, Shows, My
+     media and Plex tabs. */
+  var PAGES = { 'arrange-movies': ['vod', 'Arrange Movies shelves'], 'arrange-shows': ['vod', 'Arrange Shows shelves'],
+    'arrange-media': ['media', 'Arrange Home shelves', 'Arrange shelves'], 'arrange-plex': ['plex', 'Arrange Home shelves'] };
   var ALIAS = { lang: 'language', groups: 'channels', updates: 'about', diag: 'about', system: 'about', phone: 'connect', editor: 'connect', watchlist: 'reminders', apikeys: 'keys', tokens: 'keys', services: 'keys', subtitles: 'audio',
     movies: 'vod', shows: 'vod', libraries: 'media', accounts: 'playlists', appearance: 'look', trakt: 'media', buttons: 'remote', livepause: 'recording', teams: 'sports', scores: 'sports' };
   var sec = 1, zone = 'nav', sel = 0, items = [], scrollEl = null, rowEls = [];
@@ -592,10 +596,10 @@ var Settings = (function () {
       toggle('Mark what\'s new', 'A small dot by what came in since your last visit, and a shelf of them.  Gone once you open it.', function () { return S().mediaNew !== false; }, function (v) { S().mediaNew = v; save(); Media.refresh(); }),
       toggle('Favorites also in lists', 'On: a favorite movie or show is in Favorites and also in Movies or TV shows.  Off: only in Favorites.', function () { return MediaStore.preferences().favoritesInLists; }, function (v) { Media.updatePreferences({ favoritesInLists: v }); paint(); }),
       head('Home shelves'),
-      Media.bothKinds && Media.bothKinds() ? action('Arrange Home shelves', 'Continue watching, Browse, holiday lists, Recently added, Pick of the day, Trending and mixed Trakt lists.  Red on My media too.', function () { Media.arrangeShelves('home'); }) : null,
-      Media.bothKinds && Media.bothKinds() ? action('Arrange Movies shelves', 'Recently added movies, collections, genres, decades, directors, 4K and HDR, TMDB\'s and Trakt\'s movie lists.', function () { Media.arrangeShelves('movies'); }) : null,
-      Media.bothKinds && Media.bothKinds() ? action('Arrange TV shows shelves', 'Next up, every show, Needs review, TMDB\'s and Trakt\'s TV lists.', function () { Media.arrangeShelves('shows'); }) : null,
-      Media.bothKinds && Media.bothKinds() ? null : action('Arrange shelves', 'Move My media\'s shelves up or down and switch off the ones you don\'t want: Continue watching, holiday lists, Favorites, Recently added, TMDB\'s and Trakt\'s lists, Movies, TV shows, genres and more.  Red on My media too.', function () { Media.arrangeShelves(); }, function () { var p = MediaStore.preferences(); return p.shelfOrder.length || Object.keys(p.shelfOff).length ? 'Your order' : 'As it comes'; }),
+      Media.bothKinds && Media.bothKinds() ? page('Arrange Home shelves', 'Continue watching, Browse, holiday lists, Recently added, Pick of the day, Trending and mixed Trakt lists.  Red on My media too.', 'Arrange Home shelves', function () { return mediaArrange('home'); }) : null,
+      Media.bothKinds && Media.bothKinds() ? page('Arrange Movies shelves', 'Recently added movies, collections, genres, decades, directors, 4K and HDR, TMDB\'s and Trakt\'s movie lists.', 'Arrange Movies shelves', function () { return mediaArrange('movies'); }) : null,
+      Media.bothKinds && Media.bothKinds() ? page('Arrange TV shows shelves', 'Next up, every show, Needs review, TMDB\'s and Trakt\'s TV lists.', 'Arrange TV shows shelves', function () { return mediaArrange('shows'); }) : null,
+      Media.bothKinds && Media.bothKinds() ? null : page('Arrange shelves', 'Move My media\'s shelves up or down and switch off the ones you don\'t want: Continue watching, holiday lists, Favorites, Recently added, TMDB\'s and Trakt\'s lists, Movies, TV shows, genres and more.  Red on My media too.', 'Arrange shelves', function () { return mediaArrange(''); }, function () { var p = MediaStore.preferences(); return p.shelfOrder.length || Object.keys(p.shelfOff).length ? 'Your order' : 'As it comes'; }),
       page('A Top 10 row for each service', 'Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, "Top 10 on Netflix", in that service\'s order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.', 'A Top 10 row for each service', mediaTopPick, function () { var n = MediaStore.preferences().topServices.length; return n ? String(n) : T('Off'); }),
       head('Movie and show pages'),
       choice('Trailer on a movie\'s page', 'A moment after a movie\'s page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.', ['off', 'quiet', 'sound'], ['Off', 'Without sound', 'With sound'], function () { return MediaStore.preferences().pageTrailer; }, function (v) { Media.updatePreferences({ pageTrailer: v }); paint(); }),
@@ -705,7 +709,7 @@ var Settings = (function () {
       choice('Poster size', 'On Home and in each library.  Smaller fits more to a row.', ['large', 'medium', 'small'], ['Large (6 to a row)', 'Medium (7 to a row)', 'Small (8 to a row)'],
         function () { return Plex.prefs().posterSize || 'large'; }, function (v) { Plex.setPref('posterSize', v); paint(); if (typeof PlexView !== 'undefined' && PlexView.resized) PlexView.resized(); }),
       head('Home shelves'),
-      action('Arrange home shelves', 'The rows of your Plex home, in Plex\'s order: turn any off.  Red on the Plex tab\'s Home too.', function () { PlexView.editRows(function () { build(); }); }, function () { var n = Object.keys(p.hiddenRows || {}).length; return n ? T('Rows off: {x}', { x: n }) : T('As in Plex'); }),
+      page('Arrange Home shelves', 'Move the rows of your Plex home up or down and switch any off.  Plex\'s own order until you move one.  Red on the Plex tab\'s Home too.', 'Arrange Home shelves', plexArrange, function () { var q = Plex.prefs(), n = Object.keys(q.hiddenRows || {}).length; return (q.rowOrder || []).length ? T('Your order') : n ? T('Rows off: {x}', { x: n }) : T('As in Plex'); }),
       toggle('Watchlist row', 'Your Plex Watchlist on Home, with the titles your servers have.  More > Add to Watchlist on a movie\'s page.', function () { return Plex.prefs().watchRow; }, function (v) { Plex.setPref('watchRow', v); paint(); }),
       toggle('Streaming Top 10s you have', 'One row for all the services together: yesterday\'s Top 10s in your country (FlixPatrol), only the movies and shows your Plex has, best place first, with "#3 on Netflix" under each.  On Home.', function () { return Plex.prefs().topMixed; }, function (v) { Plex.setPref('topMixed', v); paint(); }),
       page('A Top 10 row for each service', 'Pick services (Netflix, Max, Prime Video and more): each gets a row of its own, "Top 10 on Netflix", in that service\'s order, with the titles your Plex has.  On Home and in each library\'s Recommended.  Apart from the row above.', 'A Top 10 row for each service', plexTopPick, function () { var n = Plex.prefs().topServices.length; return n ? String(n) : T('None'); })];
@@ -1850,6 +1854,60 @@ var Settings = (function () {
     return out;
   }
 
+  /* ---------- Arrange shelves: one page for Movies and shows, My media and Plex ----------
+     Every shelf a switch, in the order it shows, like Manage groups: on the phone and in the web editor drag ≡ to
+     move one, on the TV hold OK on it.  get() gives the shelves now (vodhome.js, media.js or plexview.js
+     shelfSource: rows of { key, name, off }, save(order, offMap), reset()), or null while they aren't read yet;
+     notYet is the page then. */
+  function arrangePage(get, notYet) {
+    var src = get();
+    if (!src) return notYet;
+    function now(key) { var s2 = get(), r = s2 && s2.rows.filter(function (x) { return x.key === key; })[0]; return { s2: s2, r: r }; }
+    var tip = info('OK switches a shelf on or off.  Hold OK on one to move it.', ''); tip.phoneLabel = 'Switch a shelf on or off.  Drag ≡ to move it.';
+    var out = [tip, head('In this order')];
+    src.rows.forEach(function (r) {
+      var it = toggle(src.raw ? I18n.raw(r.name) : r.name, '', function () { var n = now(r.key); return !!n.r && !n.r.off; }, function (v) {
+        var n = now(r.key); if (!n.s2) return; var off = {}; off[r.key] = !v; n.s2.save(n.s2.rows.map(function (x) { return x.key; }), off); paint();
+      });
+      it.raw = src.raw;
+      it.move = function (by) {
+        var s2 = get(); if (!s2) return;
+        var o = s2.rows.map(function (x) { return x.key; }), a = o.indexOf(r.key), b = Math.max(0, Math.min(o.length - 1, a + by));
+        if (a < 0 || a === b) return;
+        o.splice(b, 0, o.splice(a, 1)[0]); s2.save(o, {}); build();
+      };
+      out.push(it);
+    });
+    out.push(head(''));
+    if (src.pin) out.push(action('Pin a category…', 'A category of yours as a shelf of its own.', function () { src.pin(); }));
+    out.push(action('Reset to default', src.resetSub || '', function () { UI.confirm('Put these shelves back as they came?', 'Reset', function () { src.reset(); build(); }); }));
+    return out;
+  }
+  // Movies and shows: a kind's home shelves, once its list is loaded.
+  function vodArrange(k) {
+    return arrangePage(function () { return VodHome.shelfSource(k); }, [info(k === 'series' ? 'The shows haven\'t loaded yet.' : 'The movies haven\'t loaded yet.', ''),
+      action('Load them now', 'From your provider, as opening Movies or Shows does.', function () { U.toast(T('Loading…')); Vod.loadCats(k).then(function () { build(); }, function (e) { U.toast(e.message || String(e), 6000); }); })]);
+  }
+  // My media: a section's shelves (home, movies, shows; '' with only one kind).
+  function mediaArrange(sec) { return arrangePage(function () { return Media.shelfSource(sec); }, [info('Nothing to arrange yet.', '')]); }
+  // Plex: Home's rows, read from the servers first if the Plex tab hasn't been opened yet.
+  function plexArrange() {
+    return arrangePage(function () { return PlexView.shelfSource(); }, [info('Plex\'s Home hasn\'t been read yet.', ''),
+      action('Read it now', 'From your servers, as opening the Plex tab does.', function () { U.toast(T('Loading…')); PlexView.readHome(function () { build(); }); })]);
+  }
+  /* Movies and shows' Top 10 page, as My media's and Plex's: each service with a chart today, a shelf on the
+     Movies home and on the Shows home, each a switch. */
+  function vodTopPick() {
+    var out = [info('Each one you turn on gets a shelf of its own on that home, in the service\'s order, with the titles your provider has.', '')], any = false;
+    [['movie', 'On the Movies home'], ['series', 'On the Shows home']].forEach(function (x) {
+      var l = VodHome.topSource(x[0]);
+      if (!l || !l.length) return;
+      any = true; out.push(head(x[1]));
+      l.forEach(function (t) { out.push(toggle(T('Top 10 on {x}', { x: I18n.raw(t.service) }), '', t.on, function (v) { t.set(v); paint(); })); });
+    });
+    return any ? out : [info('No Top 10s yet, or Movies and Shows haven\'t loaded.  The charts come once a day; look again in a minute.', '')];
+  }
+
   /* A kind's categories, each a switch (on: shown), with Show all and Hide all; the list loads first if it hasn't. */
   function vodCatRows(k) {
     var l = Vod.catsFor(k);
@@ -1894,8 +1952,9 @@ var Settings = (function () {
       ['list', 'wall'], ['List', 'Posters, full screen'], function () { return s.vodCatWall ? 'wall' : 'list'; }, function (v) { s.vodCatWall = v === 'wall'; save(); }));
     out.push(action('Reload movies and shows now', 'Both lists again from your provider, for titles added since they last loaded.  Your channels stay as they are.  Red on the Movies or Shows home too.', function () { Vod.reloadNow(); }));
     out.push(head('Home shelves'));
-    out.push(action('Arrange Movies shelves', 'Move its shelves up or down, switch them off, and pin categories.  Red on the Movies home too.', function () { Vod.arrange('movie'); }));
-    out.push(action('Arrange Shows shelves', 'Move its shelves up or down, switch them off, and pin categories.  Red on the Shows home too.', function () { Vod.arrange('series'); }));
+    out.push(page('Arrange Movies shelves', 'Move its shelves up or down, switch them off, and pin categories.  Red on the Movies home too.', 'Arrange Movies shelves', function () { return vodArrange('movie'); }));
+    out.push(page('Arrange Shows shelves', 'Move its shelves up or down, switch them off, and pin categories.  Red on the Shows home too.', 'Arrange Shows shelves', function () { return vodArrange('series'); }));
+    out.push(page('A Top 10 row for each service', 'Pick services (Netflix, Max, Prime Video and more): each gets a shelf of its own, "Top 10 on Netflix", in that service\'s order, with the titles your provider has.', 'A Top 10 row for each service', vodTopPick));
     out.push(head('Movie and show pages'), spoilersRow());
     out.push(head('Playing'));
     out.push(autoNextRow());
@@ -2849,7 +2908,7 @@ var Settings = (function () {
     var i = -1; for (var x = 0; x < SECTIONS.length; x++) if (SECTIONS[x][0] === p[0]) i = x;
     if (i < 0) return null;
     var list = shape(FNS[i], SECTIONS[i][1]), n = -1;
-    for (var k = 0; k < list.length; k++) if (list[k] && list[k].page && list[k].label === p[1]) { n = k; break; }
+    for (var k = 0; k < list.length; k++) if (list[k] && list[k].page && p.indexOf(list[k].label, 1) > 0) { n = k; break; }
     return { i: i, n: n, it: list[n] };
   }
   /* A page's parts (the overhaul): its headings split it, and the list on the left shows those parts instead

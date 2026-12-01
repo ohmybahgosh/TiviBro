@@ -34,14 +34,14 @@ import org.json.JSONObject
 private data class MediaScreen(val level: String, val handle: String = "", val bucket: String = "", val title: String = tr("TV shows"))
 
 @Composable
-fun MyMediaTab(model: AppModel, id: String) {
+fun MyMediaTab(model: AppModel, id: String, onArrange: (() -> Unit)? = null) {
     var shows by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GroupChip(tr("Movies"), !shows) { shows = false }
             GroupChip(tr("TV shows"), shows) { shows = true }
         }
-        if (!shows) VodTab(model, id, "media") else MediaShows(model, id)
+        if (!shows) VodTab(model, id, "media", onArrange) else MediaShows(model, id)
     }
 }
 

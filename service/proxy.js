@@ -250,6 +250,8 @@ function create(opts) {
   var pace = Pace.create();            // image hosts that said 429 (pace.js)
   opts = opts || {};
   var stats = { requests: 0, errors: 0, active: 0 };
+  // This helper's run: new each time it starts, so the app can tell webOS started it again behind its back (/ping boot).
+  var boot = require('crypto').randomBytes(6).toString('hex');
   var agentHttp = new http.Agent({ keepAlive: true, maxSockets: 16 });
   var agentHttps = new https.Agent({ keepAlive: true, maxSockets: 16 });
   var editor = Editor.create(log);      // web editor: LAN server is off until the app turns it on
@@ -310,7 +312,7 @@ function create(opts) {
       return res.end('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0}</style></head><body>' +
         '<iframe src="https://www.youtube.com/embed/' + tm[1] + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe></body></html>');
     }
-    if (req.url === '/ping') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, ALLOW)); return res.end(JSON.stringify({ ok: true, key: ctlTag, node: process.version, stats: stats, guide: 2, vod: 3, kv: 1, live: 1, convert: 1, preview: 1, sys: sys(), store: require('./storage').info() })); }
+    if (req.url === '/ping') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, ALLOW)); return res.end(JSON.stringify({ ok: true, key: ctlTag, boot: boot, node: process.version, stats: stats, guide: 2, vod: 3, kv: 1, live: 1, convert: 1, preview: 1, sys: sys(), store: require('./storage').info() })); }
     /* The web editor and the phone app connection are switched on and off from TiviBro only.  On the
        TV the helper hands TiviBro a secret with its start reply (service.js, over luna, which only
        TiviBro may call); without it, a web page in the TV's browser could reach these over localhost. */

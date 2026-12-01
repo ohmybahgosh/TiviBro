@@ -2165,5 +2165,10 @@ I18n.add('hr', {
   "Getting My media from the TV…": "Dohvaćanje Mojih medija s televizora…",
   "No match for \"{x}\" in My media.": "Nema rezultata za „{x}” u Mojim medijima.",
   "None of today's streaming Top 10s are in My media.": "Nijedan od današnjih Top 10 streaming servisa nije u Mojim medijima.",
-  "Search My media": "Pretraži Moje medije"
+  "Search My media": "Pretraži Moje medije",
+  "Arrange shelves": "Posloži police",
+  "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Kako se Moji mediji otvaraju i slažu, veličina postera, police i detalji nalaze se u Postavkama, iste stranice kao na televizoru i u aplikaciji na mobitelu.",
+  "My media settings": "Postavke Mojih medija",
+  "Settings › My media": "Postavke › Moji mediji",
+  "TMDB token": "TMDB token"
 });

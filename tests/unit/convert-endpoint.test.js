@@ -140,6 +140,15 @@ src.listen(0, '127.0.0.1', () => relay.server.listen(0, '127.0.0.1', async () =>
     ok('the start asked for again once it is gone: a new conversion from the beginning', floor0 > 0 && r.status === 200 && proxy.LOG.some((x) => x.event === 'convert restart'), [floor0, r.status]);
     await r.arrayBuffer();
     ok('...and when the player is gone, the conversion and its spool go too (a movie after five times the wait)', await until(() => !Convert.session && fs.readdirSync(path.join(tmp, 'store', 'convert')).length === 0, 10000));
+    // A player that hung up mid-piece leaves no piece open: deleted pieces still open keep their space (Nov 30: 624 MB, out of storage).
+    const openParts = () => { try { return fs.readdirSync('/proc/self/fd').map((f) => { try { return fs.readlinkSync('/proc/self/fd/' + f); } catch (e) { return ''; } }).filter((l) => /\.part/.test(l)); } catch (e) { return []; } };
+    ok('...and no spool piece is left open', await until(() => openParts().length === 0, 3000), openParts());
+    // A player that stops reading (its buffer full) and then hangs up: the piece it was on is let go too.
+    const stuck = await new Promise((resolve) => { const q = http.get(link(0), (res) => { res.once('data', () => { res.pause(); setTimeout(() => resolve(q), 1500); }); }); q.on('error', () => {}); });
+    stuck.destroy();
+    await wait(300);
+    if (Convert.session) Convert.session.stop('test');
+    ok('...a player that stopped reading and hung up leaves no piece open either', await until(() => openParts().length === 0, 3000), openParts());
 
     // The player hangs up and doesn't come back: ffmpeg is stopped, nothing left running.
     c1 = await open(slowLink);

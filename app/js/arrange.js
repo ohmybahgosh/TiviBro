@@ -1,7 +1,8 @@
-/* Arrange shelves (My media, and the Movies and Shows homes): the shelves in a list, moved with the remote.
+/* Arrange shelves (My media, the Movies and Shows homes, and Plex's Home): the shelves in a list, moved with the remote.
    OK picks the shelf up, Up and Down move it, OK (or Back) puts it down; Left or Right switches a shelf on or
-   off.  Every change is saved at once.  The phone app gets a menu instead (media.js, vodhome.js), as its
-   Settings can't show this board.
+   off.  Every change is saved at once.  Red opens it on My media, the Movies and Shows homes and Plex's Home;
+   Settings has the same shelves as a page of switches (settings.js arrangePage), for the phone and the web
+   editor too.
      Arrange.open({ title, rows: [{ key, name, sub, off }], save(order, offMap), reset(), done() }) */
 var Arrange = (function () {
   'use strict';

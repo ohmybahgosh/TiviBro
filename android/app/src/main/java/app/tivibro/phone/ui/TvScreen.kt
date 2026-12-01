@@ -160,6 +160,10 @@ fun TvScreen(
     // A Plex title to open on the Plex tab (from Now on the TV, here or on the home screen).
     var plexOpen by remember { mutableStateOf(if (startTab == "Plex") startSec else null) }
     LaunchedEffect(tab) { if (tab != "Plex") plexOpen = null }      // opened once: Plex starts on Home next time
+    // A Settings page to open on (the Arrange shelves button on Movies, Shows, My media and Plex): cleared on leaving Settings.
+    var setOpen by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(tab) { if (tab != "Settings") setOpen = null }
+    val arrange: (String) -> Unit = { pageId -> setOpen = pageId; tab = "Settings" }
     var chanOptions by remember { mutableStateOf<Chan?>(null) }
     var typing by remember { mutableStateOf(false) }
     // The clock, for programme progress: once every 20 seconds is plenty.
@@ -216,11 +220,11 @@ fun TvScreen(
                 "Guide" -> GuideTab(model, id, lineup, lineupNote, state?.channelKey.orEmpty(), now, onPlay, onOpen = { onOpen(); onLoadLineup(true) }, onRetry = { onLoadLineup(true) }, onReminders = { onGo("reminders", "") })
                 "On now" -> OnNowTab(model, id, state?.channelKey.orEmpty(), now)
                 "Sports" -> SportsTab(model, id, state?.channelKey.orEmpty(), now)
-                "Movies" -> VodTab(model, id, "movie")
-                "Shows" -> VodTab(model, id, "series")
-                "My media" -> if (state?.mediaRows == true) PlexTab(model, id, src = "media") else if ((state?.mediaLibraryVersion ?: 0) >= 2) MyMediaTab(model, id) else VodTab(model, id, "media")
-                "Plex" -> key(plexOpen) { PlexTab(model, id, plexOpen) }
-                "Settings" -> SettingsTab(model, id, startSec = if (startTab == "Settings") startSec else null, onGo = onGo)
+                "Movies" -> VodTab(model, id, "movie", onArrange = { arrange("arrange-movies") })
+                "Shows" -> VodTab(model, id, "series", onArrange = { arrange("arrange-shows") })
+                "My media" -> if (state?.mediaRows == true) PlexTab(model, id, src = "media", onArrange = { arrange("arrange-media") }) else if ((state?.mediaLibraryVersion ?: 0) >= 2) MyMediaTab(model, id, onArrange = { arrange("arrange-media") }) else VodTab(model, id, "media")
+                "Plex" -> key(plexOpen) { PlexTab(model, id, plexOpen, onArrange = { arrange("arrange-plex") }) }
+                "Settings" -> key(setOpen) { SettingsTab(model, id, startSec = setOpen ?: if (startTab == "Settings") startSec else null, onGo = onGo) }
                 else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff)
             }
         }

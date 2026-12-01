@@ -13,7 +13,7 @@ var Net = (function () {
   // Before trusting the helper, prove it answers.  A port with nothing behind it is worse than none.
   function verify(p) {
     return fetch('http://127.0.0.1:' + p + '/ping', { cache: 'no-store' }).then(function (r) { return r.json(); })
-      .then(function (j) { info = j || null; Log.info('net', 'Helper answered ping on port ' + p + ' (' + (Date.now() - t0) + 'ms after start)', j && j.node ? 'node ' + j.node : ''); return true; })
+      .then(function (j) { info = j || null; if (j && j.boot) bootSeen = j.boot; Log.info('net', 'Helper answered ping on port ' + p + ' (' + (Date.now() - t0) + 'ms after start)', j && j.node ? 'node ' + j.node : ''); return true; })
       .catch(function (e) { lastError = 'helper started but does not answer on port ' + p + ': ' + (e && e.message); Log.error('net', lastError); return false; });
   }
   /* The DNS for providers (Settings > Playlists and accounts > DNS, service/dns.js): told to the helper when it starts, again
@@ -199,10 +199,21 @@ var Net = (function () {
     if (!port || restarting) return;
     ping(3000).then(function (ok) { if (ok) misses = 0; else missed(why); });
   }
+  /* The helper's run (/ping boot).  Another one than before: webOS started the helper again without TiviBro asking
+     (it stops a helper it thinks froze), so the keys and doors TiviBro holds are gone with it (the converter's key,
+     Plex's door): the same as a restart TiviBro made (Nov 30: an episode retried 403 and 404 until a reload). */
+  var bootSeen = '';
+  function seenBoot(j) {
+    var b = j && j.boot; if (!b) return;
+    var was = bootSeen; bootSeen = b;
+    if (!was || was === b || restarting) return;
+    Log.warn('net', 'The network helper was started again by the TV: taking up the new one');
+    restartListeners.forEach(function (f) { try { f(port); } catch (e) {} });
+  }
   function ping(ms) {
     if (!port) return Promise.resolve(false);
     return Promise.race([
-      fetch('http://127.0.0.1:' + port + '/ping', { cache: 'no-store' }).then(function (r) { return r.ok; }, function () { return false; }),
+      fetch('http://127.0.0.1:' + port + '/ping', { cache: 'no-store' }).then(function (r) { if (!r.ok) return false; return Promise.resolve().then(function () { return r.json(); }).then(function (j) { seenBoot(j); return true; }, function () { return true; }); }, function () { return false; }),
       new Promise(function (r) { setTimeout(function () { r(false); }, ms || 4000); })
     ]);
   }

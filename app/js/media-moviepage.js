@@ -291,7 +291,7 @@ var MediaMoviePage = (function () {
   function watchTrailer(id, back, what) {
     if (!(typeof Net !== 'undefined' && Net.port && Net.active)) return youtubeApp(id);
     what = what || 'the page';
-    var box = tel('div', 'mmp-trailer'), f = tel('iframe');
+    var box = U.el('div', 'mmp-trailer'), f = U.el('iframe');
     f.src = 'http://127.0.0.1:' + Net.port + '/trailer?v=' + id; f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen'); f.tabIndex = -1;
     box.appendChild(f);
     var tip = U.el('div', 'mmp-trailer-tip', (typeof I18n !== 'undefined' ? I18n.t('Back  returns to {x}      Yellow  open in the YouTube app', { x: I18n.t(what) }) : 'Back  returns to ' + what + '      Yellow  open in the YouTube app'));

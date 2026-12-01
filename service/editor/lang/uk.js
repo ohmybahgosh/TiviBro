@@ -2165,5 +2165,10 @@ I18n.add('uk', {
   "Getting My media from the TV…": "Отримуємо Мої медіа з телевізора…",
   "No match for \"{x}\" in My media.": "Нічого не знайдено за «{x}» у Моїх медіа.",
   "None of today's streaming Top 10s are in My media.": "Жодного з сьогоднішніх Топ-10 стрімінгових сервісів немає в Моїх медіа.",
-  "Search My media": "Пошук у Моїх медіа"
+  "Search My media": "Пошук у Моїх медіа",
+  "Arrange shelves": "Упорядкувати полиці",
+  "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Як відкривається й упорядковується «Моє медіа», розмір постерів, полиці й відомості є в Налаштуваннях, на тих самих сторінках, що на телевізорі та в застосунку на телефоні.",
+  "My media settings": "Налаштування «Моє медіа»",
+  "Settings › My media": "Налаштування › Моє медіа",
+  "TMDB token": "Токен TMDB"
 });

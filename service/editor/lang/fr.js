@@ -2171,5 +2171,10 @@ I18n.add('fr', {
   "Getting My media from the TV…": "Récupération de Mes médias depuis la télé…",
   "No match for \"{x}\" in My media.": "Aucun résultat pour « {x} » dans Mes médias.",
   "None of today's streaming Top 10s are in My media.": "Aucun des Top 10 du jour des services de streaming n'est dans Mes médias.",
-  "Search My media": "Rechercher dans Mes médias"
+  "Search My media": "Rechercher dans Mes médias",
+  "Arrange shelves": "Organiser les étagères",
+  "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "L'ouverture et l'ordre de Mes médias, la taille des affiches, ses étagères et ses détails sont dans Réglages, les mêmes pages que sur la TV et dans l'app du téléphone.",
+  "My media settings": "Réglages de Mes médias",
+  "Settings › My media": "Réglages › Mes médias",
+  "TMDB token": "Jeton TMDB"
 });

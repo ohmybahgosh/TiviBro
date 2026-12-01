@@ -2165,5 +2165,10 @@ I18n.add('nl', {
   "Getting My media from the TV…": "Mijn media ophalen van de tv…",
   "No match for \"{x}\" in My media.": "Niets gevonden voor \"{x}\" in Mijn media.",
   "None of today's streaming Top 10s are in My media.": "Geen van de Top 10's van vandaag van de streamingdiensten staat in Mijn media.",
-  "Search My media": "Zoeken in Mijn media"
+  "Search My media": "Zoeken in Mijn media",
+  "Arrange shelves": "Planken indelen",
+  "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Hoe Mijn media opent en sorteert, de postergrootte, de rijen en de details staan in Instellingen, dezelfde pagina's als op de tv en in de telefoonapp.",
+  "My media settings": "Instellingen van Mijn media",
+  "Settings › My media": "Instellingen › Mijn media",
+  "TMDB token": "TMDB-token"
 });

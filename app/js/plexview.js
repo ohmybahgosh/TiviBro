@@ -111,11 +111,33 @@ var PlexView = (function () {
         if (!items.length || seen[h.title]) return;
         seen[h.title] = 1; out.push({ title: h.title, items: items, wide: /episode/.test((items[0] || {}).type) });
       });
+      out = ordered(out);
       lastHome = out.map(function (x) { return x.title; });
       var off = Plex.prefs().hiddenRows || {};
       return out.filter(function (x) { return !off[x.title]; });
     });
   }
+  /* Your order for Home's rows (Arrange home shelves), by title: the rows you placed in that order, and a row new
+     since keeps its place in Plex's order among them.  No order saved: Plex's own. */
+  function ordered(rows) {
+    var order = Plex.prefs().rowOrder || [];
+    if (!order.length) return rows;
+    var known = rows.filter(function (r) { return order.indexOf(r.title) >= 0; }).sort(function (a, b) { return order.indexOf(a.title) - order.indexOf(b.title); });
+    rows.forEach(function (r, i) { if (order.indexOf(r.title) < 0) known.splice(Math.min(i, known.length), 0, r); });
+    return known;
+  }
+  /* Home's rows for Arrange (the TV's board from Red, and Settings' Arrange page on the TV, the phone and the web
+     editor): each with its title and whether it's off; saving the order and the switches.  Null until Home has
+     been read once (readHome). */
+  function shelfSource() {
+    if (!lastHome.length) return null;
+    var off = Plex.prefs().hiddenRows || {};
+    return { title: 'Arrange home shelves', raw: true, rows: lastHome.map(function (t) { return { key: t, name: t, off: !!off[t] }; }),
+      save: function (order, offMap) { var o = {}; Object.keys(Plex.prefs().hiddenRows || {}).forEach(function (x) { o[x] = 1; }); Object.keys(offMap).forEach(function (x) { if (offMap[x]) o[x] = 1; else delete o[x]; }); Plex.setPref('rowOrder', order); Plex.setPref('hiddenRows', o); lastHome = order.slice(); },
+      reset: function () { Plex.setPref('rowOrder', []); Plex.setPref('hiddenRows', {}); lastHome = []; }, resetSub: 'Plex\'s own order, every row on' };
+  }
+  // Home's rows read now (for Arrange before the Plex tab was opened), then [then].
+  function readHome(then) { homeRows().then(function () { if (then) then(); }, function () { if (then) then(); }); }
   // A library's Recommended tab: the server's own rows for it (as set in Plex's Manage Recommendations).
   function recommendedRows(l) {
     return rowsCall(l.server, '/hubs/sections/' + l.key + '?count=20&includeGuids=1').then(function (j) {
@@ -168,13 +190,14 @@ var PlexView = (function () {
     });
   }
   var lastSearch = '', lastHome = [];
-  /* Arrange home shelves (Red on Home, Settings > Plex): each row of Plex's home on or off; Plex's own order stays. */
+  /* Arrange home shelves (Red on Home): the board shared with Movies and shows and My media (arrange.js), moving
+     rows and switching them off.  Settings > Plex has the same as a page. */
   function editRows(after) {
-    var off = Plex.prefs().hiddenRows || {};
-    var list = lastHome.map(function (t) { return { label: I18n.raw(t), sub: off[t] ? T('Off') : T('On'), action: function () { if (off[t]) delete off[t]; else off[t] = 1; Plex.setPref('hiddenRows', off); editRows(after); } }; });
-    if (!list.length) return U.toast(T('Open the Plex tab\'s Home first.'), 5000);
-    list.push({ label: T('Reset to default'), action: function () { Plex.setPref('hiddenRows', {}); editRows(after); } });
-    UI.menu(T('Arrange home shelves'), list, after || function () { load(); });
+    var src = shelfSource();
+    if (!src) return U.toast(T('Open the Plex tab\'s Home first.'), 5000);
+    if (typeof Arrange === 'undefined') return;
+    Arrange.open({ title: T(src.title), rows: src.rows.map(function (r) { return { key: r.key, name: I18n.raw(r.name), off: r.off }; }), save: src.save, reset: src.reset,
+      done: after || function () { if (open_) load(); } });
   }
   function searchRows(text) {
     if (!text) return Promise.resolve([]);
@@ -564,5 +587,5 @@ var PlexView = (function () {
 
   // Settings changed the poster size: the rows again, at the new size, when the Plex tab is open.
   function resized() { if (open_) load(true); }
-  return { resized: resized, ring: ring, logoOf: logoOf, open: open, resume: resume, leave: leave, picture: pic, file: raw, details: more, openShow: openShow, openPerson: openPerson, itemOptions: itemOptions, editRows: editRows, read: { home: homeRows, children: childRows, search: searchRows, recommended: recommendedRows, collections: collectionRows, categories: categoryRows, genre: genreItems, playlists: playlistRows, libPrefs: libPrefs, SUBS: SUBS }, homeTitles: function () { return lastHome; }, _test: { stamp: stampNow, zone: function () { return zone + ':' + rowAt + ':' + (colAt[rowAt] || 0) + '/' + (rows[rowAt] ? rows[rowAt].items.length : -1); }, more: more, tab: function (i) { tabAt = i; switched(); }, home: function () { tabAt = 0; switched(); }, tabs: function () { return tabsList; }, rows: function () { return rows; }, keys: keys, focused: focused } };
+  return { shelfSource: shelfSource, readHome: readHome, resized: resized, ring: ring, logoOf: logoOf, open: open, resume: resume, leave: leave, picture: pic, file: raw, details: more, openShow: openShow, openPerson: openPerson, itemOptions: itemOptions, editRows: editRows, read: { home: homeRows, children: childRows, search: searchRows, recommended: recommendedRows, collections: collectionRows, categories: categoryRows, genre: genreItems, playlists: playlistRows, libPrefs: libPrefs, SUBS: SUBS }, homeTitles: function () { return lastHome; }, _test: { stamp: stampNow, zone: function () { return zone + ':' + rowAt + ':' + (colAt[rowAt] || 0) + '/' + (rows[rowAt] ? rows[rowAt].items.length : -1); }, more: more, tab: function (i) { tabAt = i; switched(); }, home: function () { tabAt = 0; switched(); }, tabs: function () { return tabsList; }, rows: function () { return rows; }, keys: keys, focused: focused } };
 })();

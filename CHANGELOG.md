@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Converted sound no longer fills the TV's storage.**  When the player hung up partway through a piece of the converter's spool, the helper kept that piece open, so its space stayed taken after it was deleted.  On a long Plex episode with its sound converted the TV ran out of storage and the episode dropped and reconnected about every 90 seconds.
+
+- **TiviBro picks up a helper the TV started again by itself.**  webOS sometimes restarts a helper it thinks froze.  TiviBro now notices (the helper says which run it is), gets a new converter key and new Plex doors, and starts a Plex title again where it was, instead of retrying until it gave up.
+
+- **Settings read alike everywhere, on the TV, in the phone app and in the web editor.**  Every setting has one home; other sections link to it with what it's set to now, and the link opens it there.  API keys is now Online services (TMDB, OpenSubtitles, Trakt and Plex, in one pattern).  Movies and shows, My media and Plex have the same Browsing rows (Opens on, Order by, Poster size, with Poster size new on Plex) and the same Arrange shelves page: a switch on each shelf, drag ≡ on the phone and in the web editor, hold OK on the TV.  Plex's Home rows can be moved now, not only switched off.  Movies and shows gets the Top 10 page My media and Plex have.  One name for resets (Reset to default, always asking first), times written out in full, and … on every row that asks something.  The phone app's Movies, Shows, My media and Plex tabs have an Arrange shelves button.
+
+- **Settings > Plex shows its sign-in, servers, libraries and Who's watching again.**  They went missing in an earlier settings change, and the page stopped with an error.
+
+- **Watching a My media movie's trailer with the network helper on works again.**
+
 - **No more reminders for midnight replays of your teams' games.**  A listing between midnight and 5 AM that ESPN's schedule doesn't back up is taken for a replay, and a game ESPN has only the day of (no time yet) no longer gets a reminder at midnight.  Reminders already set for those go by themselves.
 
 - **Movies and shows, My media and Plex settings read alike.**  The same headings in the same order (Browsing, Home shelves, Movie and show pages, Playing, Details) and the same names (Order movies by, Arrange home shelves).  Hide spoilers, Still watching? and Count as watched at are one setting each, on all three pages, and Still watching? now works for your provider's shows and My media too.

@@ -31,6 +31,8 @@ import androidx.compose.material.icons.rounded.Subscriptions
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -90,3 +92,9 @@ fun TabChips(tabs: List<String>, cur: String, onPick: (String) -> Unit, modifier
     }
 }
 
+/** Arrange shelves, at the end of the Movies, Shows, My media and Plex tabs' search box: opens the TV's Arrange page
+    for that home in Settings, where each shelf is a switch and ≡ drags it (the same page on the TV and in the web editor). */
+@Composable
+fun ArrangeButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) { Icon(Icons.Rounded.DragHandle, tr("Arrange shelves"), tint = Muted) }
+}

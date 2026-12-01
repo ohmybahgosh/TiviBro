@@ -2165,5 +2165,10 @@ I18n.add('hi', {
   "Getting My media from the TV…": "टीवी से मेरा मीडिया लाया जा रहा है…",
   "No match for \"{x}\" in My media.": "मेरा मीडिया में \"{x}\" के लिए कुछ नहीं मिला।",
   "None of today's streaming Top 10s are in My media.": "आज की स्ट्रीमिंग सेवाओं की टॉप 10 में से कुछ भी मेरा मीडिया में नहीं है।",
-  "Search My media": "मेरा मीडिया में खोजें"
+  "Search My media": "मेरा मीडिया में खोजें",
+  "Arrange shelves": "शेल्फ़ सजाएं",
+  "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "मेरा मीडिया कैसे खुलता और क्रम में लगता है, पोस्टर का आकार, उसकी शेल्फ़ें और विवरण सेटिंग्स में हैं, वही पेज जो टीवी और फ़ोन ऐप में हैं।",
+  "My media settings": "मेरा मीडिया सेटिंग्स",
+  "Settings › My media": "सेटिंग्स › मेरा मीडिया",
+  "TMDB token": "TMDB टोकन"
 });

@@ -454,6 +454,36 @@ var VodHome = (function () {
     // Adding a service or genre waits for TMDB's list, which a phone asking through Settings can't: on the TV only.
     }).concat([{ label: 'Pin a category…', action: pinMenu }].concat(phone ? [] : [{ label: 'Add a Top 10…', action: topMenu }, { label: 'Add a streaming service…', sub: 'what it has that your provider has too', action: function () { addMenu('services'); } }, { label: 'Add a genre…', sub: 'from TMDB', action: function () { addMenu('genres'); } }]).concat([{ label: 'Back to the way it was', action: function () { setOrder([], {}); arrangeMenu(); } }])));
   }
+  /* The shelves of one kind's home (movie or series) for Settings' Arrange page and the Top 10 page: each shelf's
+     key, name and whether it's off, saving a new order or switches, and the Top 10 services.  Read with that
+     kind's list from vod.js (Vod.withKind); null until that list is loaded. */
+  function asKind(k, fn) {
+    if (typeof Vod === 'undefined' || !Vod.withKind) return null;
+    return Vod.withKind(k, function () {
+      var was = kind, wasA = A; kind = k; A = Vod.homeApi();
+      try { return A.data() ? fn() : null; } finally { kind = was; A = wasA; }
+    });
+  }
+  function shelfSource(k) {
+    return asKind(k, function () {
+      var ar = arrangement();
+      return { title: 'Arrange ' + (k === 'series' ? 'Shows' : 'Movies') + ' shelves', rows: ar.order.map(function (x) { return { key: x, name: names(x), off: ar.off(x) }; }),
+        save: function (order, off) { asKind(k, function () { var c = cfg(), o = {}; Object.keys(c.off || {}).forEach(function (x) { o[x] = c.off[x]; }); Object.keys(off).forEach(function (x) { o[x] = off[x]; }); setOrder(order, o); return 1; }); },
+        reset: function () { asKind(k, function () { setOrder([], {}); return 1; }); }, resetSub: 'The first order, everything on that starts on',
+        pin: function () { asKind(k, function () { pinMenu(); return 1; }); } };
+    });
+  }
+  // The Top 10 services with a chart for this kind, and each one's shelf on or off (Settings' Top 10 page).
+  function topSource(k) {
+    return asKind(k, function () {
+      fetchTop();
+      return topCharts().filter(function (c) { return topList(c.service).length; }).map(function (c) {
+        var key = 'top:' + c.service;
+        return { service: c.service, on: function () { return !!asKind(k, function () { var ar = arrangement(); return ar.order.indexOf(key) >= 0 && !ar.off(key); }); },
+          set: function (v) { asKind(k, function () { var ar = arrangement(), c0 = cfg(), off = {}; Object.keys(c0.off || {}).forEach(function (x) { off[x] = c0.off[x]; }); off[key] = !v; if (v && ar.order.indexOf(key) < 0) ar.order.push(key); setOrder(ar.order, off); return 1; }); } };
+      });
+    });
+  }
   function pin(id) { var ar = arrangement(), k = 'cat:' + id; if (ar.order.indexOf(k) >= 0) return false; ar.order.push(k); setOrder(ar.order, cfg().off || {}); return true; }
   function pinMenu() {
     var ar = arrangement();
@@ -566,5 +596,5 @@ var VodHome = (function () {
     var t = tmdb.lists['top10:' + region()] || {};
     return { date: t.date || '', charts: t.charts || [] };
   }
-  return { top10: top10, show: show, wallOf: wallOf, hide: hide, arrange: arrange, on: on, changed: changed, restore: restore, pin: pin, get open() { return open_; }, _test: { norm: norm, matched: matched, build: build, set lists(v) { tmdb.lists = v; } } };
+  return { shelfSource: shelfSource, topSource: topSource, top10: top10, show: show, wallOf: wallOf, hide: hide, arrange: arrange, on: on, changed: changed, restore: restore, pin: pin, get open() { return open_; }, _test: { norm: norm, matched: matched, build: build, set lists(v) { tmdb.lists = v; } } };
 })();

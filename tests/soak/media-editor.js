@@ -35,32 +35,13 @@ const R = require('../../scripts/demo/record');
     assert.equal(await ed.inputValue('#mediaAddress'), '');
     console.log('PASS media page uses shared navigation, page and form styling with a generic address');
     assert(await ed.locator('#p-media img[alt="TMDB"]').evaluate(i => i.complete && i.naturalWidth > 0));
-    await ed.selectOption('#mediaLanguage', 'nl');
-    await ed.selectOption('#mediaSort', 'release');
-    await ed.fill('#mediaTmdbToken', 'mock-user-token-123456789012345');
-    await ed.click('#mediaPreferences button[type="submit"]');
-    await tv.waitForFunction(() => MediaStore.preferences().language === 'nl');
-    assert.equal(await tv.evaluate(() => MediaStore.preferences().sort), 'release');
-    assert.equal(await tv.evaluate(() => MediaStore.preferences().tmdbConfigured), true);
-    assert.equal(await ed.inputValue('#mediaTmdbToken'), '');
-    await ed.waitForFunction(() => document.getElementById('mediaTokenLabel').textContent === 'TMDB API token saved on this TV');
-    assert((await ed.textContent('#mediaTokenStatus')).includes('Leave the field blank'));
-    console.log('PASS language, sort and private user-token settings reach the TV, with clear saved status');
-    // Reverse, Favorites also in lists, and the shelves: moved and switched off here, the TV follows.
-    await ed.waitForFunction(() => document.querySelectorAll('#mediaShelves li').length > 10);
-    await ed.check('#mediaSortReverse'); await ed.uncheck('#mediaFavInLists');
-    // Nothing added yet counts as movies and shows: the shelves are listed under Home, Movies and TV shows.
-    assert.deepEqual(await ed.$$eval('#mediaShelves li.shelf-tab', (l) => l.map((x) => x.textContent)), ['Home tab', 'Movies tab', 'TV shows tab']);
-    const rows = ed.locator('#mediaShelves li:not(.shelf-tab)');
-    await rows.nth(0).locator('button').last().click();                                  // Continue watching down one
-    await rows.nth(2).locator('input').uncheck();                                         // and the third off
-    await ed.click('#mediaPreferences button[type="submit"]');
-    await tv.waitForFunction(() => MediaStore.preferences().sortReverse === true);
-    const pr = await tv.evaluate(() => MediaStore.preferences());
-    assert.equal(pr.favoritesInLists, false);
-    assert.equal(pr.shelfOrder[1], 'continue', 'Continue watching moved down one');
-    assert.equal(pr.shelfOff[pr.shelfOrder[2]], true, 'the third shelf is off');
-    console.log('PASS reverse, favorites in lists and the shelves\' order reach the TV from the web editor');
+    // My media's settings are Settings pages here too: Arrange shelves opens the TV's own page, and a switch there reaches the TV.
+    await ed.click('#mediaSetCard [data-set="arrange-media"]');
+    await ed.waitForFunction(() => document.querySelectorAll('#setRows .srow.k-toggle').length > 5, null, { timeout: 15000 });
+    await ed.locator('#setRows .srow.k-toggle').nth(2).click();
+    await tv.waitForFunction(() => Object.keys(MediaStore.preferences().shelfOff || {}).some((k) => MediaStore.preferences().shelfOff[k] === true));
+    console.log('PASS My media settings open as Settings pages, and Arrange shelves reaches the TV');
+    await ed.click('#nav [data-page="media"]');
     await ed.fill('#mediaAddress', 'https://example.invalid/');
     await ed.fill('#mediaUser', 'mock-customer'); await ed.fill('#mediaPass', 'mock-key');
     await ed.click('#mediaAdd button');

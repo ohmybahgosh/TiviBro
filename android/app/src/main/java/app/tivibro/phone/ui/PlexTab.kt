@@ -113,7 +113,7 @@ private fun err(e: Exception) = (e as? TbException)?.message ?: tr("The TV didn'
 private fun clock(ms: Long): String { val s = ms / 1000; val h = s / 3600; val m = s % 3600 / 60; return if (h > 0) "$h:%02d:%02d".format(m, s % 60) else "$m:%02d".format(s % 60) }
 
 @Composable
-fun PlexTab(model: AppModel, id: String, open: String? = null, src: String = "plex") {
+fun PlexTab(model: AppModel, id: String, open: String? = null, src: String = "plex", onArrange: (() -> Unit)? = null) {
     val media = src == "media"
     // The questions that name no title say which it is for (a title of My media says it with its server).
     fun ask(op: String) = JSONObject().put("op", op).also { if (media) it.put("src", "media") }
@@ -156,7 +156,7 @@ fun PlexTab(model: AppModel, id: String, open: String? = null, src: String = "pl
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(
             value = q, onValueChange = { q = it }, singleLine = true, leadingIcon = { Icon(Icons.Rounded.Search, null) },
-            trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, tr("Clear")) } },
+            trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, tr("Clear")) } else if (onArrange != null) ArrangeButton(onArrange) },
             placeholder = { Text(if (media) tr("Search My media") else tr("Search Plex")) }, shape = RoundedCornerShape(28.dp),
             colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Panel, focusedContainerColor = Panel, unfocusedBorderColor = Line),
             modifier = Modifier.fillMaxWidth().padding(16.dp, 12.dp, 16.dp, 4.dp),

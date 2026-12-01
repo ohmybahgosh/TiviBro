@@ -126,6 +126,8 @@ var Plex = (function () {
   /* A door for pictures and video (service/plex.js): a random key in the link stands for the server and its token,
      since the TV's img and video tags can't send it.  One a server, asked for once. */
   var doorKeys = {};
+  // A helper started again has none of the doors: new ones are asked for (Nov 30: 404s on an episode until a reload).
+  if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { doorKeys = {}; });
   function door(id) {
     if (doorKeys[id]) return doorKeys[id];
     doorKeys[id] = reach(id).then(function (s) { return req({ op: 'door', base: s.uri, token: s.token }); }).then(function (r) { return r.key; }, function (e) { doorKeys[id] = null; throw e; });
@@ -206,13 +208,14 @@ var Plex = (function () {
      direct: play a file as it is when the TV can (off: always the server's converter, for files that stutter). */
   /* topMixed: the "Streaming Top 10s you have" row; topServices: a "Top 10 on X" row each (plextop.js).
      hiddenRows: home rows turned off in Arrange home shelves, by title (Plex's own order otherwise).
+     rowOrder: Home's rows in your order, by title (Arrange home shelves); empty is Plex's own.
      posterSize: large, medium or small posters on the Plex tab (Settings > Plex > Browsing).
      watchRow: the Watchlist row on Home (plextop.js).
      stillAfter: Up next asks "Still watching?" instead of counting down after this many episodes in a row (0: never).
      theme: a show's theme music plays on its page (and its seasons' and episodes').
      spoilers: (before) Plex's own Hide spoilers, now the shared noSpoilers (see spoiler()).
      pageTrailer: a movie's trailer plays behind its page: 'off', 'quiet' (no sound) or 'sound'. */
-  var PREFS = { posterSize: 'large', homeQuality: 0, awayQuality: 0, direct: true, topMixed: true, topServices: [], hiddenRows: {}, watchRow: true, stillAfter: 3, theme: true, pageTrailer: 'off' };
+  var PREFS = { posterSize: 'large', rowOrder: [], homeQuality: 0, awayQuality: 0, direct: true, topMixed: true, topServices: [], hiddenRows: {}, watchRow: true, stillAfter: 3, theme: true, pageTrailer: 'off' };
   // With Hide spoilers on: an episode not watched yet (nor started), whose own picture and summary stay hidden.
   // Hide spoilers is one setting for everything now (Settings, in Movies and shows, My media and Plex: Store's noSpoilers).
   function spoiler(m) { return !!(typeof Store !== 'undefined' && Store.settings && Store.settings.noSpoilers) && !!m && m.type === 'episode' && !(m.viewCount > 0) && !m.viewOffset; }

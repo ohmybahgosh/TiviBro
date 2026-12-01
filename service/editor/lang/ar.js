@@ -2165,5 +2165,10 @@ I18n.add('ar', {
   "Getting My media from the TV…": "جارٍ جلب وسائطي من التلفاز…",
   "No match for \"{x}\" in My media.": "لا نتيجة لـ \"{x}\" في وسائطي.",
   "None of today's streaming Top 10s are in My media.": "لا شيء من قوائم أفضل 10 لخدمات البث اليوم موجود في وسائطي.",
-  "Search My media": "البحث في وسائطي"
+  "Search My media": "البحث في وسائطي",
+  "Arrange shelves": "ترتيب الرفوف",
+  "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "طريقة فتح وسائطي وترتيبها وحجم الملصقات ورفوفها وتفاصيلها كلها في الإعدادات، وهي الصفحات نفسها على التلفاز وفي تطبيق الهاتف.",
+  "My media settings": "إعدادات وسائطي",
+  "Settings › My media": "الإعدادات › وسائطي",
+  "TMDB token": "رمز TMDB"
 });

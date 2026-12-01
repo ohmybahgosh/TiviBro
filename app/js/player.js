@@ -2188,7 +2188,8 @@ var Player = (function () {
   }
 
   // The helper started again after it stopped answering (net.js): what was playing through it starts again.
-  if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { if (cur && Net.active) { Log.info('player', 'The network helper is back: starting the stream again'); retryNow(); } });
+  // A Plex title's link names the helper's door, which a new helper doesn't have: plexpage.js starts it again with a new one.
+  if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { if (cur && Net.active && !(cur.meta && cur.meta.plex)) { Log.info('player', 'The network helper is back: starting the stream again'); retryNow(); } });
 
   /* The app going to the background (Home, another input): let the stream go so the decoder and
      the provider connection are free, and pick up where it was on return. */

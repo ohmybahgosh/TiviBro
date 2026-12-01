@@ -2165,5 +2165,10 @@ I18n.add('it', {
   "Getting My media from the TV…": "Recupero de I miei media dalla TV…",
   "No match for \"{x}\" in My media.": "Nessun risultato per \"{x}\" in I miei media.",
   "None of today's streaming Top 10s are in My media.": "Nessuno dei Top 10 di oggi dei servizi di streaming è in I miei media.",
-  "Search My media": "Cerca in I miei media"
+  "Search My media": "Cerca in I miei media",
+  "Arrange shelves": "Riordina le sezioni",
+  "How My media opens and orders, its poster size, its shelves and its details are in Settings, the same pages as on the TV and in the phone app.": "Come si apre e si ordina I miei media, la dimensione delle locandine, le file e i dettagli sono in Impostazioni, le stesse pagine della TV e dell'app sul telefono.",
+  "My media settings": "Impostazioni di I miei media",
+  "Settings › My media": "Impostazioni › I miei media",
+  "TMDB token": "Token TMDB"
 });

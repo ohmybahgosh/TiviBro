@@ -408,11 +408,15 @@ function dvLength(S, from, end) {
 }
 // Serve bytes from `start` (to `end` when given) of session S into res, waiting for bytes not converted yet.
 function serveFrom(S, req, res, start, log, end) {
-  var pos = start, closed = false, reading = false;
+  var pos = start, closed = false, reading = false, rs = null;
   S.readers.push(res);
   clearTimeout(S.idle);
   function done() {
     if (closed) return; closed = true;
+    /* The piece being read lets go of its file: a player that hung up mid-piece left it waiting for 'drain' for
+       ever, its file open, so the piece's space stayed taken after it was deleted (Nov 30: 39 pieces, 624 MB, an
+       episode's spool out of storage every 90 seconds). */
+    if (rs) { try { rs.destroy(); } catch (e) {} rs = null; }
     S.readers = S.readers.filter(function (r) { return r !== res; });
     /* A movie or episode waits five times as long: TiviBro's player stops reading once its picture buffer is full
        (about two and a half minutes ahead on an LG C2) and asks for the next bytes when it drops to 30 seconds.
@@ -438,13 +442,13 @@ function serveFrom(S, req, res, start, log, end) {
     }
     var n = Math.floor(pos / SEG), last = Math.min(S.written, (n + 1) * SEG, end != null ? end + 1 : Infinity) - 1;
     reading = true;
-    var rs = fs.createReadStream(S.seg(n), { start: pos - n * SEG, end: last - n * SEG });
-    rs.on('data', function (d) {
+    var one = rs = fs.createReadStream(S.seg(n), { start: pos - n * SEG, end: last - n * SEG });
+    one.on('data', function (d) {
       pos += d.length; if (pos > S.maxRead) { S.maxRead = pos; S.check(); }
-      if (!res.write(d)) { rs.pause(); res.once('drain', function () { rs.resume(); }); }
+      if (!res.write(d)) { one.pause(); res.once('drain', function () { one.resume(); }); }
     });
-    rs.on('error', function () { reading = false; done(); try { res.destroy(); } catch (e) {} });
-    rs.on('end', function () { reading = false; pump(); });
+    one.on('error', function () { reading = false; done(); try { res.destroy(); } catch (e) {} });
+    one.on('end', function () { reading = false; if (rs === one) rs = null; pump(); });
   }
   pump();
 }

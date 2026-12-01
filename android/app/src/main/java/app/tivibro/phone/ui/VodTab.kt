@@ -83,7 +83,7 @@ private fun err(e: Exception) = (e as? TbException)?.message ?: tr("The TV didn'
 /** [kind] is "movie", "series" or "media" (My media: the TV's own movies, with Continue watching, Favorites and All movies as categories). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VodTab(model: AppModel, id: String, kind: String) {
+fun VodTab(model: AppModel, id: String, kind: String, onArrange: (() -> Unit)? = null) {
     val word = if (kind == "series") tr("shows") else tr("movies")
     var cats by remember(kind) { mutableStateOf<List<VodCat>?>(null) }
     var none by remember(kind) { mutableStateOf(false) }
@@ -140,7 +140,7 @@ fun VodTab(model: AppModel, id: String, kind: String) {
         OutlinedTextField(
             value = q, onValueChange = { q = it }, singleLine = true,
             leadingIcon = { Icon(Icons.Rounded.Search, null) },
-            trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, tr("Clear")) } },
+            trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, tr("Clear")) } else if (onArrange != null) ArrangeButton(onArrange) },
             placeholder = { Text(tr("Search {x}", "x" to word)) },
             shape = RoundedCornerShape(28.dp),
             colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Panel, focusedContainerColor = Panel, unfocusedBorderColor = Line),
