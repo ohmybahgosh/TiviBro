@@ -13,7 +13,7 @@ Your libraries, like Plex's: each one is a folder of movies or TV shows on a med
 | **Scan all libraries** | | Same as Green on My media: scan every library for movies and episodes. |
 | **Fetch details for all** | | Same as Red > Fetch missing details on My media: look up details for movies, shows and the episodes you have, and refresh outdated language details. |
 | **Edit on a computer** *(on the TV)* | | Shows a code for a computer or phone browser: the web editor's My media page, for typing server logins, fixing many matches at once and TV show episodes. |
-| **Browsing, Home shelves, Movie and show pages, Playing, Details** | | The same headings as Movies and shows and Plex.  **Order movies by**, **Order TV shows by**, **Reverse the movie order**, **Reverse the TV show order**, **Favorites also in lists**, **Metadata language**), **A Top 10 row for each service**, **Trailer on a movie's page** (Off, Without sound, With sound), **Arrange Home shelves**, **Arrange Movies shelves** and **Arrange TV shows shelves** (Red on My media too), **Poster size**, **Watched marks on posters**, **Mark what's new**, **Opens on**, and the shared **Hide spoilers**, **Play the next one automatically**, **Up next countdown**, **Still watching?** and **Count as watched at**. |
+| **Browsing, Home shelves, Movie and show pages, Playing, Details** | | The same headings as Movies and shows and Plex.  **Order movies by**, **Order shows by**, **Reverse the movie order**, **Reverse the show order**, **Favorites also in lists**, **Metadata language**), **A Top 10 row for each service**, **Trailer on a movie's page** (Off, Without sound, With sound), **Arrange Home shelves**, **Arrange Movies shelves** and **Arrange Shows shelves** (Red on My media too), **Poster size**, **Watched marks on posters**, **Mark what's new**, **Opens on**, and the shared **Hide spoilers**, **Play the next one automatically**, **Up next countdown**, **Still watching?** and **Count as watched at**. |
 | **Trakt ›** | | [Settings: Trakt](Settings-My-media#settings-trakt). |
 | **TMDB ›** | | Opens [Online services](Settings-Online-services), the one place the token lives: add, test or remove it there. |
 
@@ -21,9 +21,9 @@ Your libraries, like Plex's: each one is a folder of movies or TV shows on a med
 
 | Row | What it does |
 |---|---|
-| **Holds** | **Movies**, **TV shows**, or **Movies and TV shows** (each file sorted by its name).  Decides how files are read and which tab they go to. |
+| **Holds** | **Movies**, **Shows**, or **Movies and shows** (each file sorted by its name).  Decides how files are read and which tab they go to. |
 | **Name** | What My media and Settings call it. |
-| **Show on Home** | On: its Recently added, Continue watching and favorites are on My media's Home.  Off: only on the Movies and TV shows tabs. |
+| **Show on Home** | On: its Recently added, Continue watching and favorites are on My media's Home.  Off: only on the Movies and Shows tabs. |
 | **Scan now**, **Restart scan** | Look for added or removed files; Restart starts over from the first folder.  While it scans: **Pause scan**. |
 | **Fetch movie details** / **Fetch show details** | From TMDB, for this library. |
 | **Not looked up yet** | Movies TMDB hasn't been asked about yet (a lookup that stopped, or no token then).  OK looks them up now; it also happens by itself. |
@@ -31,7 +31,7 @@ Your libraries, like Plex's: each one is a folder of movies or TV shows on a med
 | **More for this library** | Its folder, Dropbox sign-in, pause or restart a scan.  In the phone app: the phone's own form. |
 | **Unmatched movies ›** | The movies TMDB didn't recognise, each with **Fix match** (type the title, pick the right movie) or **Exclude from My media** (a sample, a clip or anything else you don't want there).  The web editor and the phone app have an **Exclude** button beside Fix match. |
 | **Excluded movies ›** | Movies you excluded by hand, kept out through rescans.  **Include** brings one back.  A movie's options on My media can exclude it too. |
-| **Shows that need review** | Episodes TiviBro couldn't place and shows without a match, on the TV shows tab. |
+| **Shows that need review** | Episodes TiviBro couldn't place and shows without a match, on the Shows tab. |
 | **Excluded files** | Trailers, extras and samples left out; include one back. |
 | **Remove library** | Takes it off My media.  Your files stay where they are. |
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **The Plex, My media and Movies and shows screens have no bright line along the top** of the backdrop.
+
+- **My media's tab is called Shows, as in Movies and shows.**
+
+- **A local station's "NFL Football" shows the game when another copy of the same station names it,** on Sunday afternoons with several regional games at once.
+
+- **No team reminders for morning replays:** a North American league's game listed before 9 AM that ESPN doesn't have then (a 7 AM "College Football" on FOX Sports 1) is taken as last night's game again.
+
+- **Converted sound gets a second try when the TV's decoders were still busy** with the channel before, instead of playing without it.
+
 ## 0.6.0 (alpha 251, 2026-12-01)
 
 Pre-release: expect rough edges, and keep a backup before installing.
