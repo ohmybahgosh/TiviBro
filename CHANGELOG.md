@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The TV package no longer carries files from the build machine's own helper** (its saved state, which made a fresh install report that "the helper before stopped without ending", and empty data folders).
+
 - **The Plex, My media and Movies and shows screens have no bright line along the top** of the backdrop.
 
 - **My media's tab is called Shows, as in Movies and shows.**
