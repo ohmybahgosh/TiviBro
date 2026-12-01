@@ -3152,5 +3152,14 @@ I18n.add('uk', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "Запитується щоразу, коли хтось вибирає цей профіль, і під час запуску.  Необов'язково.",
   "OK on a channel in the Channels screen": "OK на каналі на екрані «Канали»",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "«Спершу перегляд» вмикає канал у вікні за першим OK і на весь екран за другим, як у телегіді.  Якщо перегляд на екрані «Канали» увімкнено, канал, на якому ви стоїте, там уже грає.",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Вимк.: TiviBro відкривається в останньому профілі, якщо в нього немає PIN-коду.  Змінити профіль можна вгорі меню будь-коли."
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Вимк.: TiviBro відкривається в останньому профілі, якщо в нього немає PIN-коду.  Змінити профіль можна вгорі меню будь-коли.",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "Діє для серіалів та обраних серіалів, на ТВ і на телефоні.  Продовжити перегляд залишається впорядкованим за останнім відтворенням.",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "Серії, які TiviBro не зміг розмістити, і серіали без збігу.  Відкриває Серіали в розділі Мої медіа.",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "Його «Нещодавно додані», «Продовжити перегляд» та обране на головній сторінці «Мої медіа».  Вимкнено: лише на вкладках «Фільми» та «Серіали».",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "Пересувайте полиці розділу «Мої медіа» вгору або вниз і вимикайте непотрібні: Продовжити перегляд, святкові добірки, Обране, Нещодавно додані, списки TMDB і Trakt, Фільми, Серіали, жанри та інше.  Те саме робить Red у розділі «Мої медіа».",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "Пункт «Фільми чи серіали» визначає, як читаються файли та на яку вкладку вони потрапляють.  «Фільми та серіали» розподіляє кожен файл за його назвою.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "Увімкнено: улюблений фільм чи серіал є в Обраному, а також у Фільмах чи Серіалах.  Вимкнено: лише в Обраному.",
+  "Order shows by": "Сортувати серіали за",
+  "Reverse the show order": "Обернути порядок серіалів",
+  "Turns the show order round: Z to A, oldest or lowest first.": "Змінює порядок серіалів на зворотний: від Я до А, спочатку найстаріші або з найнижчим рейтингом."
 });

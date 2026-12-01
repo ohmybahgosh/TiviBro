@@ -57,7 +57,7 @@ var MediaPhone = (function () {
   function libs() {
     return R().ready().then(function () {
       var t = R().tabs(), out = [];
-      if (t.split) { out.push({ server: SERVER, key: 'movies', title: T('Movies'), type: 'movie' }); out.push({ server: SERVER, key: 'shows', title: T('TV shows'), type: 'show' }); }
+      if (t.split) { out.push({ server: SERVER, key: 'movies', title: T('Movies'), type: 'movie' }); out.push({ server: SERVER, key: 'shows', title: T('Shows'), type: 'show' }); }
       if (t.favorites) out.push({ server: SERVER, key: 'favorites', title: T('Favorites'), type: 'movie' });
       return { libs: out, top: !!t.top, views: [{ id: 'recommended', title: T('Recommended') }, { id: 'library', title: T('Library') }] };
     });

@@ -3165,5 +3165,14 @@ I18n.add('nl', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "Gevraagd telkens als iemand dit profiel kiest, ook bij het starten.  Optioneel.",
   "OK on a channel in the Channels screen": "OK op een zender in het Zenders-scherm",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Eerst voorbeeld speelt hem bij de eerste OK in het venster en gaat bij de tweede naar volledig scherm, zoals in de Gids.  Met Voorbeeld in het Zenders-scherm aan speelt de zender waarop je staat daar al.",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Uit: TiviBro opent in het laatst gebruikte profiel, tenzij dat profiel een pincode heeft.  Bovenaan het menu wissel je altijd van profiel."
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Uit: TiviBro opent in het laatst gebruikte profiel, tenzij dat profiel een pincode heeft.  Bovenaan het menu wissel je altijd van profiel.",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "Geldt voor series en favoriete series, op de tv en de telefoon.  Verder kijken blijft gesorteerd op recent afspelen.",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "Afleveringen die TiviBro niet kon plaatsen, en series zonder overeenkomst.  Opent Series in Mijn media.",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "De onderdelen Recent toegevoegd, Verder kijken en favorieten op het startscherm van Mijn media.  Uit: alleen op de tabbladen Films en Tv-series.",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "Verplaats de rijen van Mijn media omhoog of omlaag en schakel uit wat je niet wilt: Verder kijken, feestdaglijsten, Favorieten, Recent toegevoegd, lijsten van TMDB en Trakt, Films, Series, genres en meer.  Kan ook met Rood op Mijn media.",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "Films of tv-series bepaalt hoe bestanden worden gelezen en naar welk tabblad ze gaan.  Films en tv-series sorteert elk bestand op naam.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "Aan: een favoriete film of serie staat in Favorieten en ook in Films of Series.  Uit: alleen in Favorieten.",
+  "Order shows by": "Series sorteren op",
+  "Reverse the show order": "Volgorde van series omdraaien",
+  "Turns the show order round: Z to A, oldest or lowest first.": "Draait de volgorde van series om: Z naar A, oudste of laagste eerst."
 });

@@ -2429,5 +2429,14 @@ I18n.add('fr', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "Demandé chaque fois que quelqu'un choisit ce profil, au démarrage aussi.  Facultatif.",
   "OK on a channel in the Channels screen": "OK sur une chaîne dans l'écran Chaînes",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Aperçu d'abord la lit dans la fenêtre au premier OK et passe en plein écran au second, comme dans le Guide.  Avec Aperçu sur l'écran Chaînes activé, la chaîne sur laquelle vous êtes y est déjà lue.",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Désactivé : TiviBro s'ouvre sur le dernier profil utilisé, sauf si ce profil a un code PIN.  Le haut du menu permet de changer dans tous les cas."
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Désactivé : TiviBro s'ouvre sur le dernier profil utilisé, sauf si ce profil a un code PIN.  Le haut du menu permet de changer dans tous les cas.",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "S'applique aux séries et aux séries favorites, sur la TV et le téléphone.  Reprendre la lecture reste classé par lecture récente.",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "Les épisodes que TiviBro n'a pas pu classer, et les séries sans correspondance.  Ouvre Séries sur Mes médias.",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "Ses Ajoutés récemment, Reprendre la lecture et favoris sur l'accueil de Mes médias.  Désactivé : seulement sur les onglets Films et Séries.",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "Déplacez les étagères de Mes médias vers le haut ou le bas et désactivez celles que vous ne voulez pas : Reprendre la lecture, listes de fêtes, Favoris, Ajoutés récemment, listes TMDB et Trakt, Films, Séries, genres et plus.  Rouge sur Mes médias aussi.",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "Films ou Séries décide comment les fichiers sont lus et sur quel onglet ils vont.  Films et séries trie chaque fichier par son nom.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "Activé : un film ou une série favori est dans Favoris et aussi dans Films ou Séries.  Désactivé : seulement dans Favoris.",
+  "Order shows by": "Trier les séries par",
+  "Reverse the show order": "Inverser l'ordre des séries",
+  "Turns the show order round: Z to A, oldest or lowest first.": "Inverse l'ordre des séries : de Z à A, le plus ancien ou le plus bas en premier."
 });

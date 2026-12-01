@@ -27,7 +27,9 @@ const RENAMED = {
   'Movies and Shows open on': 'Opens on', 'Open where you left off': 'Opens on', 'Order movies and shows': 'Order movies and shows by', 'Poster size on the home': 'Poster size', 'Library poster size': 'Poster size', 'Set a PIN': 'Set a PIN…', 'Add a profile': 'Add a profile…',
   'Play next episode automatically': 'Play the next one automatically',
   // The same names in Movies and shows, My media and Plex.
-  'Sort movies by': 'Order movies by', 'Sort TV shows by': 'Order TV shows by', 'Edit home rows': 'Arrange home shelves', 'Arrange the Movies home': 'Arrange Movies shelves', 'Arrange the Shows home': 'Arrange Shows shelves' };
+  'Sort movies by': 'Order movies by', 'Sort TV shows by': 'Order shows by', 'Edit home rows': 'Arrange home shelves', 'Arrange the Movies home': 'Arrange Movies shelves', 'Arrange the Shows home': 'Arrange Shows shelves',
+  // My media's tab is Shows, as in Movies and shows (Dec 1).
+  'Arrange TV shows shelves': 'Arrange Shows shelves', 'Reverse the TV show order': 'Reverse the show order' };
 // old label -> why it is no longer a row (it must still be reachable another way).
 const GONE = {
   // The second Settings overhaul: pages that are headings on their section now, their rows in place.

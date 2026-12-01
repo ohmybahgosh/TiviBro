@@ -190,7 +190,7 @@ var Media = (function () {
     slot.tag.classList.toggle('on', movie.kind === 'live' && movie.live.live);
   }
 
-  /* Sorting.  Movies: Settings > My media > Order movies by, or Red here.  TV shows: Order TV shows by. */
+  /* Sorting.  Movies: Settings > My media > Order movies by, or Red here.  Shows: Order shows by. */
   var SORT = { name: 'Title, A to Z', release: 'Release date, newest first', added: 'Date added, newest first', rating: 'Rating, highest first', runtime: 'Running time, longest first' };
   var SORT_REV = { name: 'Title, Z to A', release: 'Release date, oldest first', added: 'Date added, oldest first', rating: 'Rating, lowest first', runtime: 'Running time, shortest first' };
   var SHOW_SORT = { name: 'Title, A to Z', release: 'First aired, newest first', added: 'Date added, newest first', rating: 'Rating, highest first' };
@@ -372,7 +372,7 @@ var Media = (function () {
   /* The shelves and their order (Red > Arrange shelves, saved with the My media preferences).  Groups:
      holidays (each holiday on now), genres (a shelf per genre).  Some lists start switched off. */
   var ORDER = ['library', 'library-shows', 'continue', 'fresh', 'browse', 'holidays', 'favorites', 'pick', 'recent', 'top10', 'new-episodes', 'aired', 'start', 'rediscover', 'tmdb:trending', 'all', 'shows', 'unwatched', 'unseen-top', 'tmdb:popular-movie', 'tmdb:popular-tv', 'tmdb:airing', 'collections', 'genres', 'decades', 'directors', 'hdr', 'short', 'long', 'top', 'tmdb:top-movie', 'tmdb:top-tv', 'tmdb:now', 'tmdb:upcoming', 'review'];
-  var NAMES = { fresh: 'New since your last visit', start: 'Start watching', rediscover: 'Rediscover', continue: 'Continue watching', library: 'Library (all movies, collections)', 'library-shows': 'Library (all shows)', browse: 'Browse (Movies, TV shows, Favorites)', holidays: 'Holiday lists', favorites: 'Favorites', pick: 'Pick of the day', recent: 'Recently added', 'new-episodes': 'Recently added episodes', aired: 'Recently aired', all: 'Movies', shows: 'TV shows',
+  var NAMES = { fresh: 'New since your last visit', start: 'Start watching', rediscover: 'Rediscover', continue: 'Continue watching', library: 'Library (all movies, collections)', 'library-shows': 'Library (all shows)', browse: 'Browse (Movies, Shows, Favorites)', holidays: 'Holiday lists', favorites: 'Favorites', pick: 'Pick of the day', recent: 'Recently added', 'new-episodes': 'Recently added episodes', aired: 'Recently aired', all: 'Movies', shows: 'Shows',
     unwatched: 'Not watched yet', 'unseen-top': 'Highly rated you haven\'t seen', collections: 'Collections (a shelf each)', genres: 'Genres (a shelf each)', decades: 'Decades (a shelf each)',
     directors: 'Directors (a shelf each)', top10: 'Streaming Top 10s you have', hdr: '4K and HDR', short: 'Under 90 minutes', long: 'Long movies', top: 'Top rated in your library', review: 'Needs review' };
   LISTS.forEach(function (l) { NAMES[l.key] = l.title; });
@@ -386,7 +386,7 @@ var Media = (function () {
   /* Home, Movies, TV shows and Favorites: with both movies and shows, My media opens on a mixed Home (what
      you're watching, Browse, holiday lists, recently added, trending) and each tab has only its own shelves.
      With one kind there are no tabs: every shelf on one page, as before. */
-  var SECTIONS = [['home', 'Home'], ['movies', 'Movies'], ['shows', 'TV shows'], ['favorites', 'Favorites'], ['top', 'Top 10']];
+  var SECTIONS = [['home', 'Home'], ['movies', 'Movies'], ['shows', 'Shows'], ['favorites', 'Favorites'], ['top', 'Top 10']];
   // A tab shows when it has something: Favorites once there's a favorite, Top 10 once a chart has come (FlixPatrol).
   function tabShown(k) { return k === 'favorites' ? !!counts.favorites : k === 'top' ? !!(typeof VodHome !== 'undefined' && VodHome.top10 && (VodHome.top10().charts || []).length) : true; }
   var section = 'home', split = false, tabsFocus = false, counts = {};
@@ -526,7 +526,7 @@ var Media = (function () {
     built.start = { title: 'Start watching', sub: 'Shows you haven\'t begun, newest first', movies: startL.length >= 3 ? startL : [] };
     var leftL = shows.filter(function (x) { return x.seen > 0 && x.seen < x.eps && x.seenAt && Date.now() - x.seenAt > 45 * 864e5 && !going[x.id]; }).sort(function (a, b) { return b.seenAt - a.seenAt; }).slice(0, 40);
     built.rediscover = { title: 'Rediscover', sub: 'Shows you started and haven\'t watched in a while', movies: leftL.length >= 2 ? leftL : [] };
-    built.shows = { title: 'TV shows', sub: count(shows.length, '1 show', '{n} shows') + '  ·  ' + sortName('show'), movies: shows };
+    built.shows = { title: 'Shows', sub: count(shows.length, '1 show', '{n} shows') + '  ·  ' + sortName('show'), movies: shows };
     var top = one(all.filter(function (m) { return rating(m) >= 7; }).sort(function (a, b) { return rating(b) - rating(a); })).slice(0, 40);
     built.top = { title: 'Top rated in your library', sub: 'Rated 7 or more on TMDB, highest first', movies: top.length >= 3 ? top : [] };
     built.review = { title: 'Needs review', sub: 'Files TiviBro could not place.  OK to sort them out.', movies: opts.phone || src ? [] : reviewCards };
@@ -571,7 +571,7 @@ var Media = (function () {
     var favList = built.favorites.movies, mvP = posterOf(recent.concat(movies)), shP = posterOf(shows), fvP = posterOf(favList);
     counts = { movies: one(all).length, shows: shows.length + favShows.length, favorites: favList.length };
     var card = function (sec, title, sub, from) { return { id: 'section:' + sec, kind: 'section', section: sec, title: title, year: sub, metadata: { title: title, poster: from && from.metadata.poster || '', backdrop: from && (from.metadata.backdropHd || from.metadata.backdrop) || '', plot: sub } }; };
-    built.browse = { title: 'Browse', sub: 'OK opens it', movies: [card('movies', 'Movies', count(counts.movies, '1 movie', '{n} movies'), mvP), card('shows', 'TV shows', count(counts.shows, '1 show', '{n} shows'), shP)].concat(counts.favorites ? [card('favorites', 'Favorites', count(counts.favorites, '1 favorite', '{n} favorites'), fvP)] : []) };
+    built.browse = { title: 'Browse', sub: 'OK opens it', movies: [card('movies', 'Movies', count(counts.movies, '1 movie', '{n} movies'), mvP), card('shows', 'Shows', count(counts.shows, '1 show', '{n} shows'), shP)].concat(counts.favorites ? [card('favorites', 'Favorites', count(counts.favorites, '1 favorite', '{n} favorites'), fvP)] : []) };
     /* Library: the whole list as a poster grid (media-grid.js), for big libraries (25 titles or more; a smaller
        one fits on its shelf), and the collections. */
     var GRID_MIN = 25;
@@ -1493,7 +1493,7 @@ var Media = (function () {
   function rescanAll(kind) {
     if (scanningAll || Object.keys(scanning).length) { U.toast('A media rescan is already running.'); return Promise.resolve(); }
     var sources = MediaStore.sources().filter(function (s) { var m = s.contentMode || 'movies'; return kind === 'movies' ? m !== 'shows' : kind === 'shows' ? m !== 'movies' : true; });
-    if (!sources.length) { U.toast(MediaStore.sources().length ? 'No library holds ' + (kind === 'shows' ? 'TV shows' : 'movies') + '.' : 'Add a media source in Settings › My media first.', 5000); return Promise.resolve(); }
+    if (!sources.length) { U.toast(MediaStore.sources().length ? 'No library holds ' + (kind === 'shows' ? 'Shows' : 'movies') + '.' : 'Add a media source in Settings › My media first.', 5000); return Promise.resolve(); }
     scanningAll = true;
     var at = 0, failures = 0, kept = 0;
     return MediaStore.load().then(function next() {
@@ -1561,9 +1561,9 @@ var Media = (function () {
       scanning[s.id]&&{label:'Pause scan',action:function(){pausedScans[s.id]=true;ask('scan/control',{sourceId:s.id},15000).then(function(){U.toast('Scan will pause after the current request.');});}},
       !scanning[s.id]&&{label:'Restart scan',action:function(){rescan(s.id,true);}},
       { label: detailsLabel(s), sub: 'TMDB · uses your saved API token', action: function () { sourceDetails(s); } },
-      { label: 'Content: ' + (s.contentMode === 'automatic' ? 'Movies and TV shows' : s.contentMode === 'shows' ? 'TV shows only' : 'Movies only'), action: function () { UI.menu('Source content', ['automatic','movies','shows'].map(function (mode) { return {label:mode === 'automatic' ? 'Movies and TV shows' : mode === 'movies' ? 'Movies only' : 'TV shows only',action:function () { changeSourceMode(s.id,mode).catch(function(e){U.toast(why(e),6000);}); }}; })); } },
+      { label: 'Content: ' + (s.contentMode === 'automatic' ? 'Movies and shows' : s.contentMode === 'shows' ? 'TV shows only' : 'Movies only'), action: function () { UI.menu('Source content', ['automatic','movies','shows'].map(function (mode) { return {label:mode === 'automatic' ? 'Movies and shows' : mode === 'movies' ? 'Movies only' : 'TV shows only',action:function () { changeSourceMode(s.id,mode).catch(function(e){U.toast(why(e),6000);}); }}; })); } },
       { label:'Review excluded files',action:function(){MediaSeries.excluded();} },
-      { label: 'TV shows', action: function () { MediaSeries.open(); } },
+      { label: 'Shows', action: function () { MediaSeries.open(); } },
       { label: 'Rescan', sub: 'Look for added or removed movies and episodes', action: function () { rescan(s.id); } },
       { label: 'Remove', sub: 'Your files stay where they are', action: function () { removeLibrary(s); } }
     ]);
@@ -1859,7 +1859,7 @@ var Media = (function () {
       { label: r ? 'Play from beginning' : 'Play', action: function () { play(m, true); } },
       { label: m.metadata ? 'Change movie details' : 'Find movie details', sub: metaWho('movie') === 'tvdb' ? T('Search TheTVDB and choose the correct match') : T('Search TMDB and choose the correct match'), action: function () { findDetails(m); } },
       m.metadata && { label: 'Remove movie details', action: function () { MediaStore.setMetadata(m.id, null); refresh(); } },
-      { label:'TV shows',action:function () { MediaSeries.open(); } },
+      { label:'Shows',action:function () { MediaSeries.open(); } },
       reviewCards.length > 0 && { label:'Needs review',action:function () { MediaSeries.review(); } },
       copies(m).length > 1 && { label: 'Choose a copy', sub: copies(m).length + ' copies of this movie: the best one for this TV marked', action: function () { chooseCopy(m); } },
       { label: 'Exclude from My media', sub: 'Not a movie you want here (a sample, a clip).  Settings > My media > the library > Excluded movies brings it back.', action: function () { excludeMovie(m); if (back) back(); } },
@@ -1913,7 +1913,7 @@ var Media = (function () {
     var ar = arrangement(), p = MediaStore.preferences(), mine = ar.order.filter(function (k) { return fits(k, h) && (!both || !sec || inSection(k, sec)); });
     function save(order, off) { var rest = ar.order.filter(function (k) { return order.indexOf(k) < 0; }); var o = {}; Object.keys(p.shelfOff || {}).forEach(function (x) { o[x] = p.shelfOff[x]; }); Object.keys(off).forEach(function (x) { o[x] = off[x]; }); updatePreferences({ shelfOrder: order.concat(rest), shelfOff: o }); }
     function label(k) { if (k !== 'holidays') return NAMES[k]; var on = holidaysNow().map(function (x) { return x.h.title.replace(/ movies$/, ''); }); return NAMES[k] + (on.length ? '  (now: ' + on.join(', ') + ')' : ''); }
-    return { title: both && sec ? 'Arrange ' + (sec === 'home' ? 'Home' : sec === 'shows' ? 'TV shows' : 'Movies') + ' shelves' : 'Arrange shelves',
+    return { title: both && sec ? 'Arrange ' + (sec === 'home' ? 'Home' : sec === 'shows' ? 'Shows' : 'Movies') + ' shelves' : 'Arrange shelves',
       rows: mine.map(function (k) { return { key: k, name: label(k), off: ar.off(k) }; }), save: save,
       reset: function () { updatePreferences({ shelfOrder: [], shelfOff: {} }); }, resetSub: 'The first order, with Now playing and Upcoming off' };
   }
@@ -1925,7 +1925,7 @@ var Media = (function () {
     function label(k) { if (k !== 'holidays') return NAMES[k]; var on = holidaysNow().map(function (x) { return x.h.title.replace(/ movies$/, ''); }); return NAMES[k] + (on.length ? '  (now: ' + on.join(', ') + ')' : ''); }
     var phone = typeof Settings !== 'undefined' && Settings.capturing && Settings.capturing();
     if (!phone && typeof Arrange !== 'undefined') {
-      return Arrange.open({ title: both && sec ? 'Arrange ' + (sec === 'home' ? 'Home' : sec === 'shows' ? 'TV shows' : 'Movies') + ' shelves' : 'Arrange My media', focus: focus, rows: mine.map(function (k) { return { key: k, name: label(k), off: ar.off(k) }; }),
+      return Arrange.open({ title: both && sec ? 'Arrange ' + (sec === 'home' ? 'Home' : sec === 'shows' ? 'Shows' : 'Movies') + ' shelves' : 'Arrange My media', focus: focus, rows: mine.map(function (k) { return { key: k, name: label(k), off: ar.off(k) }; }),
         save: function (order, off) { save(order, off); }, reset: function () { updatePreferences({ shelfOrder: [], shelfOff: {} }); },
         done: function () { if (Views.tab === 'media' && !$('viewMedia').classList.contains('hidden')) restore(); else if (typeof Settings !== 'undefined' && Settings.redraw) Settings.redraw(); } });
     }
@@ -1959,7 +1959,7 @@ var Media = (function () {
       { label: 'Arrange shelves', sub: 'Move shelves up or down, switch them off', action: function () { arrangeMenu(s && (s.id.indexOf('holiday:') === 0 ? 'holidays' : s.genre ? 'genres' : s.id)); } },
       MediaStore.sources().length > 1 && { label: typeof I18n === 'undefined' ? 'Show: ' + (src ? RAW(src.name) : 'All sources') : I18n.t('Show: {x}', { x: src ? String(src.name) : I18n.t('All sources') }), action: sourceMenuPick },
       m && { label: m.kind === 'show' ? 'Show options' : m.kind === 'live' ? (m.live.live ? 'Watch now' : 'Remind me') : 'Movie options', action: function () { itemMenu(m); } },
-      has().shows && !(split && section === 'movies') && { label: 'TV shows', action: function () { MediaSeries.open(); } },
+      has().shows && !(split && section === 'movies') && { label: 'Shows', action: function () { MediaSeries.open(); } },
       // Episodes TiviBro couldn't place: not on the Movies tab, where they aren't (only TV shows have them).
       reviewCards.length > 0 && !(split && section === 'movies') && { label: 'Episodes that need review', action: function () { MediaSeries.review(); } }
     ].filter(Boolean));

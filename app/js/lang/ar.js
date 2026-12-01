@@ -3152,5 +3152,14 @@ I18n.add('ar', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "يُطلب كلما اختار أحدٌ هذا الملف، وعند البدء أيضًا.  اختياري.",
   "OK on a channel in the Channels screen": "OK على قناة في شاشة القنوات",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "المعاينة أولًا تشغّلها في النافذة مع أول OK وتنتقل إلى ملء الشاشة مع الثاني، كما في الدليل.  مع تشغيل المعاينة في شاشة القنوات، تُعرض القناة التي تقف عليها هناك من قبل.",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "إيقاف: يفتح TiviBro على آخر ملف مستخدم، ما لم يكن لذلك الملف رمز PIN.  أعلى القائمة يبدّل الملف في كل الأحوال."
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "إيقاف: يفتح TiviBro على آخر ملف مستخدم، ما لم يكن لذلك الملف رمز PIN.  أعلى القائمة يبدّل الملف في كل الأحوال.",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "ينطبق على مسلسلات المفضلة وبقية المسلسلات، على التلفزيون والهاتف.  تبقى متابعة المشاهدة مرتبة حسب آخر تشغيل.",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "حلقات لم يتمكن TiviBro من تحديد مكانها، ومسلسلات بلا تطابق.  يفتح المسلسلات في وسائطي.",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "المضاف حديثًا ومتابعة المشاهدة والمفضلة في الصفحة الرئيسية ضمن وسائطي.  عند الإيقاف: في تبويبي أفلام ومسلسلات فقط.",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "انقل صفوف وسائطي للأعلى أو للأسفل وأوقف ما لا تريده: متابعة المشاهدة، قوائم المناسبات، المفضلة، أُضيف مؤخرًا، قوائم TMDB وTrakt، أفلام، مسلسلات، الأنواع وغيرها.  زر Red في وسائطي أيضًا.",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "اختيار أفلام أو مسلسلات تلفزيونية يحدد كيفية قراءة الملفات والتبويب الذي تذهب إليه.  أما أفلام ومسلسلات تلفزيونية فتصنّف كل ملف حسب اسمه.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "مفعّل: الفيلم أو المسلسل المفضل يظهر في المفضلة وأيضًا في أفلام أو مسلسلات.  معطّل: يظهر في المفضلة فقط.",
+  "Order shows by": "ترتيب المسلسلات حسب",
+  "Reverse the show order": "عكس ترتيب المسلسلات",
+  "Turns the show order round: Z to A, oldest or lowest first.": "يعكس ترتيب المسلسلات: من Z إلى A، الأقدم أو الأدنى أولًا."
 });

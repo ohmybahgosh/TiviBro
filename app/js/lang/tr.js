@@ -3165,5 +3165,14 @@ I18n.add('tr', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "Biri bu profili her seçtiğinde, açılışta da sorulur.  İsteğe bağlı.",
   "OK on a channel in the Channels screen": "Kanallar ekranında bir kanalda OK",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Önce önizleme ilk OK ile pencerede oynatır, ikinci OK ile tam ekrana geçer, Rehberdeki gibi.  Kanallar ekranında önizleme açıksa, üzerinde durduğunuz kanal orada zaten oynar.",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Kapalı: TiviBro, PIN'i yoksa son kullanılan profille açılır.  Menünün üstünden her zaman profil değiştirilebilir."
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Kapalı: TiviBro, PIN'i yoksa son kullanılan profille açılır.  Menünün üstünden her zaman profil değiştirilebilir.",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "TV'de ve telefonda diziler ve favori diziler için geçerlidir.  İzlemeye devam et en son oynatmaya göre sıralı kalır.",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "TiviBro'nun yerleştiremediği bölümler ve eşleşmesi olmayan diziler.  Medyam'daki Diziler'i açar.",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "Medyam'ın ana sayfasındaki Son eklenenler, İzlemeye devam et ve favoriler.  Kapalıyken: yalnızca Filmler ve Diziler sekmelerinde.",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "Medyam raflarını yukarı veya aşağı taşıyın, istemediklerinizi kapatın: İzlemeye devam et, tatil listeleri, Favoriler, Son eklenenler, TMDB ve Trakt listeleri, Filmler, Diziler, türler ve daha fazlası.  Medyam'da Red tuşu da burayı açar.",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "Filmler veya TV dizileri, dosyaların nasıl okunacağını ve hangi sekmeye gideceğini belirler.  Filmler ve TV dizileri ise her dosyayı adına göre ayırır.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "Açık: favori bir film veya dizi Favoriler'de ve ayrıca Filmler veya Diziler'de yer alır.  Kapalı: yalnızca Favoriler'de.",
+  "Order shows by": "Dizileri sırala",
+  "Reverse the show order": "Dizi sıralamasını tersine çevir",
+  "Turns the show order round: Z to A, oldest or lowest first.": "Dizi sırasını ters çevirir: Z'den A'ya, önce en eski veya en düşük."
 });

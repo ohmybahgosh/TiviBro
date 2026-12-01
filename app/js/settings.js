@@ -558,7 +558,7 @@ var Settings = (function () {
     if (typeof Trakt !== 'undefined') out = out.concat(trakt().map(function (it) { return it && it.head && it.label === 'Account' ? head('Trakt') : it; }));
     return out;
   }
-  function kindName(k) { return k === 'shows' ? 'TV shows' : k === 'automatic' ? 'Movies and TV shows' : 'Movies'; }
+  function kindName(k) { return k === 'shows' ? 'Shows' : k === 'automatic' ? 'Movies and shows' : 'Movies'; }
   function where(s) { return (s.type === 'dlna' ? 'DLNA / UPnP' : s.type === 'dropbox' ? 'Dropbox' : s.type === 'gdrive' ? 'Google Drive' : s.type === 'smb' ? 'Windows share' : 'WebDAV') + (s.type === 'dropbox' || s.type === 'gdrive' ? (s.root ? '  ·  ' + s.root : '') : s.type === 'smb' && (s.root || s.where) ? '  ·  ' + (s.root || s.where) : ''); }
   function libraryLine(s) {
     var st = Media.libraryStats ? Media.libraryStats(s.id) : null;
@@ -582,11 +582,11 @@ var Settings = (function () {
     var st = Media.libraryStats(id), pub = MediaStore.publicSources().filter(function (x) { return x.id === id; })[0] || {}, out = [];
     out.push(info(where(pub) + (pub.address ? '  ·  ' + I18n.raw(String(pub.address).replace(/\/\/[^@\/]*@/, '//')) : ''), ''));
     if (st.kind !== 'shows') out.push(info('Movies', st.movies + (st.fourK ? '  (' + st.fourK + ' in 4K)' : '') + '  ·  ' + (st.movies - st.unmatched.length) + ' matched' + (st.waiting ? '  ·  ' + st.waiting + ' not looked up yet' : '')));
-    if (st.kind !== 'movies') out.push(info('TV shows', st.shows + ' shows  ·  ' + st.episodes + ' episode files' + (st.unmatchedShows ? '  ·  ' + st.unmatchedShows + ' unmatched' : '')));
+    if (st.kind !== 'movies') out.push(info('Shows', st.shows + ' shows  ·  ' + st.episodes + ' episode files' + (st.unmatchedShows ? '  ·  ' + st.unmatchedShows + ' unmatched' : '')));
     out.push(head('Library'),
-      choice('Holds', 'Movies or TV shows decides how files are read and which tab they go to.  Movies and TV shows sorts each file by its name.', ['movies', 'shows', 'automatic'], ['Movies', 'TV shows', 'Movies and TV shows'], function () { return (MediaStore.source(id) || {}).contentMode || 'movies'; }, function (v) { Media.changeSourceMode(id, v).then(function () { live(); }, function (e) { U.toast(e.message, 6000); }); }),
+      choice('Holds', 'Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.', ['movies', 'shows', 'automatic'], ['Movies', 'Shows', 'Movies and shows'], function () { return (MediaStore.source(id) || {}).contentMode || 'movies'; }, function (v) { Media.changeSourceMode(id, v).then(function () { live(); }, function (e) { U.toast(e.message, 6000); }); }),
       action('Name', 'What My media and Settings call it.', function () { UI.prompt('Library name', s.name, function (n) { if (!n.trim()) return; try { MediaStore.sourceUpdate(id, { name: n }); Media.refresh(); build(); } catch (e) { U.toast(e.message, 6000); } }); }, function () { return I18n.raw((MediaStore.source(id) || {}).name || ''); }),
-      toggle('Show on Home', 'Its Recently added, Continue watching and favorites on My media\'s Home.  Off: only on the Movies and TV shows tabs.', function () { return !(MediaStore.source(id) || {}).homeOff; }, function (v) { try { MediaStore.sourceUpdate(id, { homeOff: !v }); Media.refresh(); paint(); } catch (e) { U.toast(e.message, 6000); } }),
+      toggle('Show on Home', 'Its Recently added, Continue watching and favorites on My media\'s Home.  Off: only on the Movies and Shows tabs.', function () { return !(MediaStore.source(id) || {}).homeOff; }, function (v) { try { MediaStore.sourceUpdate(id, { homeOff: !v }); Media.refresh(); paint(); } catch (e) { U.toast(e.message, 6000); } }),
       Media.isScanning(id) ? action('Pause scan', 'Stops after the current request.', function () { Media.sourceMenu(s); }) : action('Scan now', 'Look for added or removed files.', heavy(function () { Media.rescan(id); U.toast('Scanning ' + s.name + '…'); })),
       Media.isScanning(id) ? null : action('Restart scan', 'Starts over from the first folder.', heavy(function () { Media.rescan(id, true); })),
       action(Media.detailsLabel(s), 'From TMDB, with your saved API token.', heavy(function () { Media.libraryDetails(id); })),
@@ -596,7 +596,7 @@ var Settings = (function () {
       head('Needs attention'));
     if (st.kind !== 'shows' && st.waiting) out.push(action('Not looked up yet', 'Movies TMDB hasn\'t been asked about yet (a lookup that stopped, or no token then).  OK looks them up now; it also happens by itself.', heavy(function () { Media.lookUpWaiting(id); }), function () { return String(st.waiting); }));
     if (st.kind !== 'shows') out.push(page('Unmatched movies', 'Movies TMDB didn\'t recognise.  Fix match searches by the title you type.', 'Unmatched in ' + I18n.raw(s.name), function () { return unmatched(id); }, function () { var x = Media.libraryStats(id); return String(x.unmatched.length - (x.waiting || 0)); }));
-    if (st.kind !== 'movies') out.push(action('Shows that need review', 'Episodes TiviBro couldn\'t place, and shows without a match.  Opens TV shows on My media.', function () { MediaSeries.review(); }, function () { return st.unmatchedShows ? String(st.unmatchedShows) : ''; }));
+    if (st.kind !== 'movies') out.push(action('Shows that need review', 'Episodes TiviBro couldn\'t place, and shows without a match.  Opens Shows on My media.', function () { MediaSeries.review(); }, function () { return st.unmatchedShows ? String(st.unmatchedShows) : ''; }));
     if (st.kind !== 'shows') out.push(page('Excluded movies', 'Movies you left out of My media by hand.  Include one back from here.', 'Excluded in ' + I18n.raw(s.name), function () { return excludedMovies(id); }, function () { return String(MediaStore.excludedMovies(id).length); }));
     out.push(action('Excluded files', 'Trailers, extras and samples left out.  Include one back from here.', function () { MediaSeries.excluded(regain); }, function () { return '›'; }),
       head('Remove'),
@@ -657,17 +657,17 @@ var Settings = (function () {
       choice('Opens on', 'Home, or the tab and library grid you were last on.', ['home', 'last'], ['Home', 'Where I left off'], function () { return S().mediaResume !== false ? 'last' : 'home'; }, function (v) { S().mediaResume = v === 'last'; save(); }),
       choice('Order movies by', 'Applies to Movies, Favorites and the genre shelves.  Continue watching stays ordered by recent playback.  Red on My media too.', ['name', 'release', 'added', 'rating', 'runtime'], ['Name (A–Z)', 'Release date (newest first)', 'Date added (newest first)', 'Rating (highest first)', 'Running time (longest first)'], function () { return MediaStore.preferences().sort; }, function (v) { Media.updatePreferences({ sort: v }); paint(); }),
       toggle('Reverse the movie order', 'Turns the movie order round: Z to A, oldest, lowest or shortest first.', function () { return MediaStore.preferences().sortReverse; }, function (v) { Media.updatePreferences({ sortReverse: v }); paint(); }),
-      choice('Order TV shows by', 'Applies to TV shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.', ['name', 'release', 'added', 'rating'], ['Name (A–Z)', 'First aired (newest first)', 'Date added (newest first)', 'Rating (highest first)'], function () { return MediaStore.preferences().showSort; }, function (v) { Media.updatePreferences({ showSort: v }); paint(); }),
-      toggle('Reverse the TV show order', 'Turns the TV show order round: Z to A, oldest or lowest first.', function () { return MediaStore.preferences().showSortReverse; }, function (v) { Media.updatePreferences({ showSortReverse: v }); paint(); }),
+      choice('Order shows by', 'Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.', ['name', 'release', 'added', 'rating'], ['Name (A–Z)', 'First aired (newest first)', 'Date added (newest first)', 'Rating (highest first)'], function () { return MediaStore.preferences().showSort; }, function (v) { Media.updatePreferences({ showSort: v }); paint(); }),
+      toggle('Reverse the show order', 'Turns the show order round: Z to A, oldest or lowest first.', function () { return MediaStore.preferences().showSortReverse; }, function (v) { Media.updatePreferences({ showSortReverse: v }); paint(); }),
       choice('Poster size', 'All movies, All shows and Collections.  Red there too.', ['small', 'medium', 'large', 'xl'], ['Small (11 to a row)', 'Medium (9 to a row)', 'Large (7 to a row)', 'Extra large (5 to a row)'], function () { return S().mediaGridSize || 'medium'; }, function (v) { S().mediaGridSize = v; save(); }),
       toggle('Watched marks on posters', 'As Plex: a show\'s episodes not watched yet in its corner, and ✓ on what you\'ve watched.', function () { return S().mediaMarks !== false; }, function (v) { S().mediaMarks = v; save(); Media.refresh(); }),
       toggle('Mark what\'s new', 'A small dot by what came in since your last visit, and a shelf of them.  Gone once you open it.', function () { return S().mediaNew !== false; }, function (v) { S().mediaNew = v; save(); Media.refresh(); }),
-      toggle('Favorites also in lists', 'On: a favorite movie or show is in Favorites and also in Movies or TV shows.  Off: only in Favorites.', function () { return MediaStore.preferences().favoritesInLists; }, function (v) { Media.updatePreferences({ favoritesInLists: v }); paint(); }),
+      toggle('Favorites also in lists', 'On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.', function () { return MediaStore.preferences().favoritesInLists; }, function (v) { Media.updatePreferences({ favoritesInLists: v }); paint(); }),
       head('Home shelves'),
       Media.bothKinds && Media.bothKinds() ? page('Arrange Home shelves', 'Continue watching, Browse, holiday lists, Recently added, Pick of the day, Trending and mixed Trakt lists.  Red on My media too.', 'Arrange Home shelves', function () { return mediaArrange('home'); }) : null,
       Media.bothKinds && Media.bothKinds() ? page('Arrange Movies shelves', 'Recently added movies, collections, genres, decades, directors, 4K and HDR, TMDB\'s and Trakt\'s movie lists.', 'Arrange Movies shelves', function () { return mediaArrange('movies'); }) : null,
-      Media.bothKinds && Media.bothKinds() ? page('Arrange TV shows shelves', 'Next up, every show, Needs review, TMDB\'s and Trakt\'s TV lists.', 'Arrange TV shows shelves', function () { return mediaArrange('shows'); }) : null,
-      Media.bothKinds && Media.bothKinds() ? null : page('Arrange shelves', 'Move My media\'s shelves up or down and switch off the ones you don\'t want: Continue watching, holiday lists, Favorites, Recently added, TMDB\'s and Trakt\'s lists, Movies, TV shows, genres and more.  Red on My media too.', 'Arrange shelves', function () { return mediaArrange(''); }, function () { var p = MediaStore.preferences(); return p.shelfOrder.length || Object.keys(p.shelfOff).length ? 'Your order' : 'As it comes'; }),
+      Media.bothKinds && Media.bothKinds() ? page('Arrange Shows shelves', 'Next up, every show, Needs review, TMDB\'s and Trakt\'s TV lists.', 'Arrange Shows shelves', function () { return mediaArrange('shows'); }) : null,
+      Media.bothKinds && Media.bothKinds() ? null : page('Arrange shelves', 'Move My media\'s shelves up or down and switch off the ones you don\'t want: Continue watching, holiday lists, Favorites, Recently added, TMDB\'s and Trakt\'s lists, Movies, Shows, genres and more.  Red on My media too.', 'Arrange shelves', function () { return mediaArrange(''); }, function () { var p = MediaStore.preferences(); return p.shelfOrder.length || Object.keys(p.shelfOff).length ? 'Your order' : 'As it comes'; }),
       page('A Top 10 row for each service', 'Pick services (Netflix, Max, Prime Video and more): each gets a row of its own on Home, "Top 10 on Netflix", in that service\'s order, with the titles you have.  Apart from Streaming Top 10s you have, which mixes them all.', 'A Top 10 row for each service', mediaTopPick, function () { var n = MediaStore.preferences().topServices.length; return n ? String(n) : T('Off'); }),
       head('Movie and show pages'),
       choice('Trailer on a movie\'s page', 'A moment after a movie\'s page opens, its trailer (from YouTube, through TMDB) plays behind it.  Needs your TMDB token.  Not on TVs with 1 GB of memory.', ['off', 'quiet', 'sound'], ['Off', 'Without sound', 'With sound'], function () { return MediaStore.preferences().pageTrailer; }, function (v) { Media.updatePreferences({ pageTrailer: v }); paint(); }),
@@ -729,7 +729,7 @@ var Settings = (function () {
     }
     if (!list.length) return [info('No movie or TV libraries on this server.', '')];
     return list.map(function (l) {
-      return toggle(I18n.raw(l.title), l.type === 'movie' ? 'Movies' : 'TV shows', function () { return Plex.libs(sv.id).indexOf(l.key) >= 0; }, function (v) {
+      return toggle(I18n.raw(l.title), l.type === 'movie' ? 'Movies' : 'Shows', function () { return Plex.libs(sv.id).indexOf(l.key) >= 0; }, function (v) {
         Plex.setLib(sv.id, l.key, v);
         var keep = Plex.shownLibraries().filter(function (x) { return !(x.server === sv.id && x.key === l.key); });
         if (v) keep.push(l);
@@ -818,7 +818,7 @@ var Settings = (function () {
   }
 
   /* ---------- Trakt: watch history both ways, and its lists as My media shelves ---------- */
-  var KIND_V = ['both', 'movies', 'shows'], KIND_L = ['Movies and TV shows (Home)', 'Movies (Movies tab)', 'TV shows (TV shows tab)'];
+  var KIND_V = ['both', 'movies', 'shows'], KIND_L = ['Movies and shows (Home)', 'Movies (Movies tab)', 'Shows (Shows tab)'];
   function traktErr(e) { if (e && e.message !== 'Stopped.') U.toast(e.message || 'Trakt did not answer.', 7000); }
   /* Trakt's sign-in (connect with a code, sync, disconnect): under Online services, linked from My media. */
   function traktAccount() {

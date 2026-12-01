@@ -31,7 +31,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-private data class MediaScreen(val level: String, val handle: String = "", val bucket: String = "", val title: String = tr("TV shows"))
+private data class MediaScreen(val level: String, val handle: String = "", val bucket: String = "", val title: String = tr("Shows"))
 
 @Composable
 fun MyMediaTab(model: AppModel, id: String, onArrange: (() -> Unit)? = null) {
@@ -39,7 +39,7 @@ fun MyMediaTab(model: AppModel, id: String, onArrange: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GroupChip(tr("Movies"), !shows) { shows = false }
-            GroupChip(tr("TV shows"), shows) { shows = true }
+            GroupChip(tr("Shows"), shows) { shows = true }
         }
         if (!shows) VodTab(model, id, "media", onArrange) else MediaShows(model, id)
     }

@@ -3152,5 +3152,14 @@ I18n.add('hr', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "Traži se svaki put kad netko odabere ovaj profil, i pri pokretanju.  Neobavezno.",
   "OK on a channel in the Channels screen": "OK na kanalu na zaslonu Kanali",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Prvo pregled ga pokreće u prozoru na prvi OK, a na drugi prelazi na cijeli zaslon, kao u Vodiču.  S uključenim pregledom na zaslonu Kanali, kanal na kojem stojite tamo se već reproducira.",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Isključeno: TiviBro se otvara u zadnjem korištenom profilu, osim ako taj profil ima PIN.  Na vrhu izbornika profil se uvijek može promijeniti."
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Isključeno: TiviBro se otvara u zadnjem korištenom profilu, osim ako taj profil ima PIN.  Na vrhu izbornika profil se uvijek može promijeniti.",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "Vrijedi za serije i omiljene serije, na TV-u i na telefonu.  Nastavi gledati ostaje poredano prema nedavnoj reprodukciji.",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "Epizode koje TiviBro nije mogao smjestiti i serije bez podudaranja.  Otvara Serije u odjeljku Moji mediji.",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "Njegovo Nedavno dodano, Nastavi gledati i favoriti na početnoj stranici Mojih medija.  Isključeno: samo na karticama Filmovi i Serije.",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "Pomakni police u Mojim medijima gore ili dolje i isključi one koje ne želiš: Nastavi gledati, blagdanske popise, Favorite, Nedavno dodano, TMDB-ove i Traktove popise, Filmove, Serije, žanrove i više.  Red i na Mojim medijima.",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "Filmovi ili Serije određuje kako se datoteke čitaju i na koju karticu idu.  Filmovi i Serije razvrstava svaku datoteku prema nazivu.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "Uključeno: omiljeni film ili serija nalazi se u Favoritima i u Filmovima ili Serijama.  Isključeno: samo u Favoritima.",
+  "Order shows by": "Poredaj serije po",
+  "Reverse the show order": "Obrni redoslijed serija",
+  "Turns the show order round: Z to A, oldest or lowest first.": "Obrće redoslijed serija: od Z do A, prvo najstarije ili najniže."
 });

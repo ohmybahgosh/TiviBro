@@ -3273,5 +3273,14 @@ I18n.add('ru', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "Запрашивается каждый раз, когда кто-то выбирает этот профиль, и при запуске.  Необязательно.",
   "OK on a channel in the Channels screen": "OK на канале на экране «Каналы»",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "«Сначала превью» включает канал в окне по первому OK и на весь экран по второму, как в телегиде.  Если включено превью на экране «Каналы», канал, на котором вы стоите, там уже играет.",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Выкл.: TiviBro открывается в последнем профиле, если у него нет PIN-кода.  Сменить профиль можно вверху меню в любом случае."
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Выкл.: TiviBro открывается в последнем профиле, если у него нет PIN-кода.  Сменить профиль можно вверху меню в любом случае.",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "Для сериалов и избранных сериалов на ТВ и в телефоне.  «Продолжить просмотр» сортируется по недавнему просмотру.",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "Серии, которые TiviBro не смог определить, и сериалы без совпадений.  Открывает «Сериалы» в «Мои медиа».",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "Её «Недавно добавленные», «Продолжить просмотр» и избранное на «Главная» в «Мои медиа».  Выкл.: только на вкладках «Фильмы» и «Сериалы».",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "Перемещайте полки «Мои медиа» вверх и вниз и отключайте ненужные: «Продолжить просмотр», праздничные подборки, «Избранное», «Недавно добавленные», списки TMDB и Trakt, «Фильмы», «Сериалы», жанры и другое.  Также кнопкой «Красная» в «Мои медиа».",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "«Фильмы» или «Сериалы» определяет, как читаются файлы и на какую вкладку они попадают.  «Фильмы и сериалы» распределяет каждый файл по имени.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "Вкл: избранный фильм или сериал есть в «Избранном», а также в «Фильмах» или «Сериалах».  Выкл: только в «Избранном».",
+  "Order shows by": "Сортировать сериалы по",
+  "Reverse the show order": "Обратный порядок сериалов",
+  "Turns the show order round: Z to A, oldest or lowest first.": "Переворачивает порядок сериалов: от Я до А, сначала старые или с низкой оценкой."
 });

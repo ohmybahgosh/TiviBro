@@ -9,7 +9,7 @@ const ctx={console,Promise,setTimeout,clearTimeout,Store:{settings:{autoNext:fal
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('app/js/media-series.js','utf8'),ctx);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
-ctx.MediaSeries.open();await tick();assert.equal(menus.at(-1).title,'TV shows');
+ctx.MediaSeries.open();await tick();assert.equal(menus.at(-1).title,'Shows');
 menus.at(-1).items[0].action();await tick();assert.equal(menus.at(-1).title,'Harbour');
 menus.at(-1).items[0].action();await tick();assert.equal(menus.at(-1).items[0].label,'S1E2  Return');
 menus.at(-1).items[0].action();await tick();assert.equal(menus.at(-1).title,'S1E2  Return');

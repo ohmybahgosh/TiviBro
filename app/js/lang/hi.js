@@ -3152,5 +3152,14 @@ I18n.add('hi', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "जब भी कोई यह प्रोफ़ाइल चुनता है, शुरू में भी, पूछा जाता है।  वैकल्पिक।",
   "OK on a channel in the Channels screen": "चैनल स्क्रीन में किसी चैनल पर OK",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "पहले प्रीव्यू: पहले OK पर विंडो में चलता है और दूसरे पर फ़ुलस्क्रीन, जैसे गाइड में।  चैनल स्क्रीन पर प्रीव्यू चालू हो तो जिस चैनल पर आप रुके हैं वह वहाँ पहले से चलता है।",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "बंद: TiviBro पिछली बार इस्तेमाल हुई प्रोफ़ाइल में खुलता है, जब तक उस प्रोफ़ाइल का PIN न हो।  मेनू के ऊपर से प्रोफ़ाइल कभी भी बदली जा सकती है।"
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "बंद: TiviBro पिछली बार इस्तेमाल हुई प्रोफ़ाइल में खुलता है, जब तक उस प्रोफ़ाइल का PIN न हो।  मेनू के ऊपर से प्रोफ़ाइल कभी भी बदली जा सकती है।",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "यह शो और पसंदीदा शो पर लागू होता है, TV और फ़ोन दोनों पर।  देखना जारी रखें हाल में चलाए गए क्रम में ही रहता है।",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "ऐसे एपिसोड जिन्हें TiviBro सही जगह नहीं रख पाया, और बिना मैच वाले शो.  मेरा मीडिया में शो खोलता है.",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "इसके हाल में जोड़े गए, देखना जारी रखें और पसंदीदा मेरा मीडिया के होम पर दिखेंगे।  बंद: सिर्फ़ फ़िल्में और शो टैब में।",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "मेरा मीडिया की शेल्फ़ ऊपर-नीचे करें और जो न चाहिए उन्हें बंद करें: देखना जारी रखें, त्योहार की सूचियां, पसंदीदा, हाल में जोड़े गए, TMDB और Trakt की सूचियां, फ़िल्में, शो, जॉनर और बहुत कुछ.  मेरा मीडिया पर Red दबाने से भी यही होगा.",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "फ़िल्में या शो तय करता है कि फ़ाइलें कैसे पढ़ी जाएं और किस टैब में जाएं.  फ़िल्में और शो हर फ़ाइल को उसके नाम से छांटता है.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "चालू: पसंदीदा फ़िल्म या शो पसंदीदा में भी दिखता है और फ़िल्में या शो में भी।  बंद: सिर्फ़ पसंदीदा में।",
+  "Order shows by": "शो इस क्रम में",
+  "Reverse the show order": "शो का क्रम उलटें",
+  "Turns the show order round: Z to A, oldest or lowest first.": "शो का क्रम उलट देता है: Z से A, सबसे पुराना या सबसे कम पहले।"
 });

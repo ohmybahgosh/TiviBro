@@ -3779,5 +3779,14 @@ I18n.add('pt-BR', {
   "Asked whenever someone picks this profile, at start too.  Optional.": "Pedido sempre que alguém escolhe este perfil, também ao abrir.  Opcional.",
   "OK on a channel in the Channels screen": "OK em um canal na tela Canais",
   "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Prévia primeiro toca na janela com o primeiro OK e vai para tela cheia com o segundo, como no Guia.  Com Prévia na tela Canais ligada, o canal em que você está já toca ali.",
-  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Desligado: o TiviBro abre no último perfil usado, a menos que esse perfil tenha PIN.  O topo do menu troca de perfil de qualquer forma."
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Desligado: o TiviBro abre no último perfil usado, a menos que esse perfil tenha PIN.  O topo do menu troca de perfil de qualquer forma.",
+  "Applies to Shows and favorite shows, on the TV and the phone.  Continue watching stays ordered by recent playback.": "Vale para Séries e séries favoritas, na TV e no celular.  Continuar assistindo é ordenado pelo que foi visto mais recentemente.",
+  "Episodes TiviBro couldn't place, and shows without a match.  Opens Shows on My media.": "Episódios que o TiviBro não conseguiu encaixar e séries sem correspondência.  Abre Séries em Minhas mídias.",
+  "Its Recently added, Continue watching and favorites on My media's Home.  Off: only on the Movies and Shows tabs.": "Seus Adicionados recentemente, Continuar assistindo e favoritos no Início de Minhas mídias.  Desligado: só nas abas Filmes e Séries.",
+  "Move My media's shelves up or down and switch off the ones you don't want: Continue watching, holiday lists, Favorites, Recently added, TMDB's and Trakt's lists, Movies, Shows, genres and more.  Red on My media too.": "Suba ou desça as prateleiras de Minhas mídias e desligue as que não quiser: Continuar assistindo, listas de datas festivas, Favoritos, Adicionados recentemente, listas do TMDB e do Trakt, Filmes, Séries, gêneros e mais.  Também no Vermelho em Minhas mídias.",
+  "Movies or Shows decides how files are read and which tab they go to.  Movies and shows sorts each file by its name.": "Filmes ou Séries decide como os arquivos são lidos e para qual aba vão.  Filmes e séries separa cada arquivo pelo nome.",
+  "On: a favorite movie or show is in Favorites and also in Movies or Shows.  Off: only in Favorites.": "Sim: um filme ou série favorito fica em Favoritos e também em Filmes ou Séries.  Não: só em Favoritos.",
+  "Order shows by": "Ordenar séries por",
+  "Reverse the show order": "Inverter a ordem das séries",
+  "Turns the show order round: Z to A, oldest or lowest first.": "Inverte a ordem das séries: de Z a A, mais antigos ou menores primeiro."
 });

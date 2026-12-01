@@ -194,10 +194,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('no sources yet', JSON.stringify((await mm('sources')).sources) === '[]');
   const setp = await ask('settings', { op: 'page', sec: 'media', path: [] }, { seal: true });
   const tagged = setp.rows.filter((r) => r.phone).map((r) => r.phone + (r.sid ? ':s' : '')).join();
-  ok('Settings > My media: Add media is done on the phone, and the TMDB token is a way to API keys', /media-add/.test(tagged) && setp.rows.some((r) => r.go === 'keys' && r.label === 'TMDB API token'), tagged);
+  ok('Settings > My media: Add media is done on the phone, and TMDB is a way to Online services', /media-add/.test(tagged) && setp.rows.some((r) => r.go === 'keys' && r.label === 'TMDB'), tagged);
   // Browsing is a heading on the page (the same headings as Movies and shows and Plex), not a page of its own.
   const dispAt = setp.rows.findIndex((r) => r.kind === 'head' && r.label === 'Browsing');
-  ok('and Order TV shows by is there, under Browsing', dispAt >= 0 && setp.rows.slice(dispAt).some((r) => r.label === 'Order TV shows by' && r.kind === 'choice' && r.options.length === 4), setp.rows.map((r) => r.label).join(' | '));
+  ok('and Order shows by is there, under Browsing', dispAt >= 0 && setp.rows.slice(dispAt).some((r) => r.label === 'Order shows by' && r.kind === 'choice' && r.options.length === 4), setp.rows.map((r) => r.label).join(' | '));
   ok('a WebDAV address must be a web address', /https?:\/\//.test((await mm('addwebdav', { address: 'nas.local/movies' })).err || ''));
   ok('a server needs looking for first', /again/.test((await mm('adddlna', { i: 0 })).err || ''));
   await ev(() => {
@@ -320,7 +320,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const sa = (o) => ask('settings', o, { seal: true });
   await ev(() => { Store.settings.advView = true; });   // every row in place (Advanced view), as the checks below expect
   const secs = await sa({ op: 'sections' });
-  ok('the phone gets the TV\'s settings pages', secs.sections.some((x) => x.id === 'look' && x.title === 'Appearance') && secs.sections.length === 20, secs.sections.length + ' ' + secs.sections.map((x) => x.id).join(' '));
+  ok('the phone gets the TV\'s settings pages', secs.sections.some((x) => x.id === 'look' && x.title === 'Appearance') && secs.sections.length === 21, secs.sections.length + ' ' + secs.sections.map((x) => x.id).join(' '));
   // A phone in Spanish gets them in Spanish, while the TV stays in its own language; a message from later (a
   // restore point list, after the TV looked it up) too.
   // The everyday sections say what they're set to now, for the phone's big cards; the rest say nothing.
@@ -355,7 +355,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const svPg = svRow ? await sa({ op: 'page', sec: 'look', path: [svRow.i] }) : { rows: [] };
   const neb = svPg.rows.find((r) => r.label === 'Nebula'), br = svPg.rows.find((r) => r.label === 'Brightness');
   ok('the phone opens the Screensaver page (looks, brightness)', neb && neb.kind === 'toggle' && br && br.kind === 'choice', JSON.stringify(svPg.rows.map((r) => r.label)).slice(0, 300));
-  if (neb) { await sa({ op: 'toggle', sec: 'look', path: [svRow.i], i: neb.i, on: false }); ok('...and turns a look off on the TV', await ev(() => (Store.settings.saverLooks || {}).nebula) === false); await sa({ op: 'toggle', sec: 'look', path: [svRow.i], i: neb.i, on: true }); }
+  // (Glass: on by default.  Nebula is a download, off until it's turned on, so turning it off changed nothing.)
+  const gls = svPg.rows.find((r) => r.label === 'Glass');
+  if (gls) { await sa({ op: 'toggle', sec: 'look', path: [svRow.i], i: gls.i, on: false }); ok('...and turns a look off on the TV', await ev(() => (Store.settings.saverLooks || {}).glass) === false); await sa({ op: 'toggle', sec: 'look', path: [svRow.i], i: gls.i, on: true }); }
   // The screensaver turning the screen off instead (discussion #184): on the phone too, off at first.
   // The screensaver's switches live on its own page now.
   const svp = svRow ? [svRow.i] : [];
