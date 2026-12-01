@@ -329,7 +329,8 @@ var Sports = (function () {
        2. a local network station (ABC, CBS, FOX, NBC) and the one game of that league ESPN has on that network
           then (Sunday night, Thanksgiving, a national window);
        3. several games on that network at once (the NFL's 1:00 Sunday games on CBS go to different markets): the
-          one with a team from the station's own city ("CBS | DETROIT"), else none, never a guess. */
+          one with a team from the station's own city ("CBS | DETROIT"), else the game another copy of the same
+          station names then (borrowed), else none, never a guess. */
   var LISTING = [[/\bnfl\b/, 'nfl'], [/\b(college|ncaa) football\b|\bncaaf\b|\bcfb\b/, 'ncaaf'], [/\bwnba\b/, 'wnba'], [/\bnba\b/, 'nba'],
     [/\b(college|ncaa|men'?s college) basketball\b|\bncaab\b/, 'ncaab'], [/\bnhl\b/, 'nhl'], [/\bmlb\b/, 'mlb'], [/\bmls\b/, 'mls'], [/\bpremier league\b/, 'epl'], [/\bchampions league\b/, 'ucl']];
   // A title that names only its league ("NFL Football", "Live: NBA Basketball", "College Football 2026"): the league id, else ''.
@@ -393,7 +394,38 @@ var Sports = (function () {
     if (on.length < 2) return null;
     var where = squash(Library.name(c) + ' ' + (Library.groupName ? Library.groupName(c.g) : ''));
     var home = on.filter(function (g) { return g.teams.some(function (t) { var l = squash(t.loc); return l.length > 3 && where.indexOf(l) >= 0; }); });
-    return home.length === 1 ? home[0] : null;
+    return home.length === 1 ? home[0] : borrowed(c, p, net, on);
+  }
+  /* 4. The same station in another copy (providers often carry a market twice, "CBS 19 CLEVELAND" and "US: CBS WOIO
+     CLEVELAND HD", one with a fuller guide): the game that copy's listing names then, when every such copy agrees.
+     Only the same station (its call letters, else its city): another market's CBS shows another regional game. */
+  function borrowed(c, p, net, on) {
+    var me = stationOf(c), pick = null, clash = false;
+    if (!me.call && !me.cities.length) return null;
+    on.forEach(function (g) {
+      channels(g).forEach(function (x) {
+        if (x.c.k === c.k || x.how !== 'guide' || !x.p || !(x.p.s < p.e && x.p.e > p.s) || localNet(x.c) !== net || !sameStation(me, stationOf(x.c))) return;
+        if (pick && pick !== g) clash = true;
+        pick = g;
+      });
+    });
+    return clash ? null : pick;
+  }
+  // A local station's call letters ("WWJ", "KIRO": as written, capitals) and the city words in its name.
+  var NOT_CALL = /^(WEST|WILD|KIDS|KING|WIDE|WORLD|WEEK|WIRE)$/, NOT_CITY = /^(abc|cbs|fox|nbc|east|west|backup|local|locals|live|news|channel|hevc|uhd|fhd)$/;
+  function stationOf(c) {
+    var n = String(Library.name(c) || ''), call = '', cities = [];
+    n.replace(/[A-Za-z]+/g, function (w) {
+      if (!call && /^[KW][A-Z]{2,3}$/.test(w) && !NOT_CALL.test(w)) call = w;
+      else if (w.length >= 4 && !NOT_CITY.test(w.toLowerCase())) cities.push(w.toLowerCase());
+      return w;
+    });
+    return { call: call, cities: cities };
+  }
+  // The same station: the same call letters when both have them, else a city word in common.
+  function sameStation(a, b) {
+    if (a.call && b.call) return a.call === b.call;
+    return a.cities.some(function (w) { return b.cities.indexOf(w) >= 0; });
   }
 
   /* ---------- hiding scores (recorded games, or a game you'll watch later) ----------
