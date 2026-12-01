@@ -835,7 +835,7 @@ var Player = (function () {
        (issue #226, Hitesh: back in TiviBro, the last channel played a few seconds, then 403 for minutes).  The new
        helper's key first; without one, the channel plays with its sound as it is. */
     if (conv && !Convert.key) {
-      Convert.ensureKey().then(function () { if (myToken === token && cur) start(myToken); }, function (e) {
+      Convert.ensureKey().then(function () { if (!Convert.key) throw new Error('no key'); if (myToken === token && cur) start(myToken); }).then(null, function (e) {
         if (myToken !== token || !cur) return;
         Log.warn('player', 'No converter key from the network helper (' + (e && e.message || e) + '): this channel plays without its sound converted');
         cur.conv = null; cur.convTried = true; start(myToken);

@@ -386,7 +386,7 @@ ok('one-connection login: a refused channel says the connection is in use', /all
 // ---- issue #152: a movie the TV refuses outright goes through the converter once, and the error names what it holds ----
 const p152 = (async () => {
   const asked = [];
-  const conv = { on: () => true, status: () => Promise.resolve({ state: 'ready' }), plan: () => Promise.resolve(null), ensureKey: () => Promise.resolve(),
+  const conv = { on: () => true, status: () => Promise.resolve({ state: 'ready' }), plan: () => Promise.resolve(null), ensureKey: () => Promise.resolve(), key: 'k',
     probe: u => { asked.push(u); return Promise.resolve({ video: 'h264', audio: [{ codec: 'dts', channels: 6 }], duration: 6000 }); },
     decide: () => ({ action: 'convert', a: 0, bad: [true] }), fmtFor: () => 'mkv', NAMES: { dts: 'DTS', h264: 'H.264' }, link: () => 'http://127.0.0.1:47811/convert/k/a.mkv', offer() {}, noSound: w => w + ' sound' };
   const t2 = setup({ convert: conv });
