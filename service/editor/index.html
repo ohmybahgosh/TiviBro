@@ -129,6 +129,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;position
 .scard{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:0 0 18px;overflow:hidden}
 .scard.loose{background:none;border:0;border-radius:0;overflow:visible}
 .shead{padding:4px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7da2ff}
+#setSecs .secgrp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
+@media (max-width:760px){#setSecs .secgrp{display:none}}
 .srow{display:flex;align-items:center;gap:16px;padding:14px 18px;border-top:1px solid #222a47}
 .scard > .srow:first-child{border-top:0}
 .srow .sl{flex:1;min-width:0} .srow .sl b{display:block;font-weight:500} .srow .sl small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
@@ -1916,7 +1918,10 @@ function drawSecs() {
     document.querySelectorAll('#nav button[data-page="settings"]').forEach(function (b) { b.classList.toggle('on', (b.dataset.sub || '') === (ST.sec === 'sports' ? 'sports' : '')); });
     var lit = document.querySelector('#nav button.on span'); if (lit) $('navCur').textContent = lit.textContent;
   }
+  // Under the TV's group names (the same groups as its Settings home and the phone app's), when the TV sends them.
+  var lastGroup = null;
   ST.secs.forEach(function (x) {
+    if (x.group && x.group !== lastGroup) { lastGroup = x.group; var h = document.createElement('div'); h.className = 'secgrp'; h.textContent = x.group; n.appendChild(h); }
     var b = document.createElement('button'); b.type = 'button'; b.textContent = x.title; b.className = (x.id === ST.sec ? 'on' : '') + (/update ready/.test(x.title) ? ' attn' : '');
     b.onclick = function () { ST.sec = x.id; ST.path = []; drawSecs(); setLoad(); history.replaceState(null, '', '#settings/' + x.id); };
     n.appendChild(b);

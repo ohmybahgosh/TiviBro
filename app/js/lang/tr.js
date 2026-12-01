@@ -3121,5 +3121,12 @@ I18n.add('tr', {
   "Set up OpenSubtitles…": "OpenSubtitles'ı kur…",
   "Small (8 to a row)": "Küçük (sırada 8)",
   "TMDB: details and posters": "TMDB: ayrıntılar ve afişler",
-  "Your order": "Senin sıran"
+  "Your order": "Senin sıran",
+  "A few letters of a name.": "Bir adın birkaç harfi.",
+  "Find in this list": "Bu listede bul",
+  "Find in this list…": "Bu listede bul…",
+  "Nothing here has that in its name.": "Burada adında bu geçen bir şey yok.",
+  "Screen": "Ekran",
+  "When a reminder comes": "Bir hatırlatma geldiğinde",
+  "Where it records": "Nereye kaydeder"
 });

@@ -107,6 +107,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -232,7 +233,7 @@ fun SettingsTab(model: AppModel, id: String, startSec: String? = null, onGo: (St
     LaunchedEffect(busy) { if (!busy) moving = false }
     fun loadSections() = send("sections") { r ->
         val a = r.optJSONArray("sections") ?: JSONArray()
-        sections = (0 until a.length()).map { a.getJSONObject(it).let { s -> Sec(s.optString("id"), s.optString("title"), s.optString("line")) } }
+        sections = (0 until a.length()).map { a.getJSONObject(it).let { s -> Sec(s.optString("id"), s.optString("title"), s.optString("line"), s.optString("group"), s.optInt("tile") == 1) } }
     }
     fun loadPage() = send("page") { r -> page = pageOf(r) }
     // A reply to a change or an answer: the page again, what the TV would have said, and maybe the next question.
@@ -302,8 +303,23 @@ fun SettingsTab(model: AppModel, id: String, startSec: String? = null, onGo: (St
                                 HitRow(x, query.trim()) { found = x.label; query = ""; path = x.path; sec = x.sec }
                             } } }
                         }
+                    } else if (l.any { it.group.isNotBlank() }) {
+                        // The TV's groups, in its order (the same as on the TV's Settings home and in the web editor): each
+                        // group's everyday sections as big cards with what each is set to now, the rest in a card under them.
+                        l.map { it.group }.distinct().forEach { g ->
+                            val mine = l.filter { it.group == g }
+                            item(key = "h-$g") { SetHead(g) }
+                            val big = mine.filter { it.tile }
+                            if (big.isNotEmpty()) item(key = "b-$g") { BigCards(big) { sid -> path = emptyList(); sec = sid } }
+                            val rows = mine.filter { !it.tile }
+                            if (rows.isNotEmpty()) item(key = "c-$g") { SetCard { rows.forEachIndexed { n, x ->
+                                if (n > 0) HorizontalDivider(color = Line.copy(alpha = 0.5f), thickness = 0.5.dp, modifier = Modifier.padding(start = 64.dp))
+                                SectionRow(x.id, x.title, x.line) { path = emptyList(); sec = x.id }
+                            } } }
+                        }
+                        item(key = "c-log") { SetCard { SectionRow("log", tr("TiviBro log"), tr("What TiviBro on the TV did and what went wrong")) { showLog = true } } }
                     } else {
-                        // The four sections people open most, as big cards with what each is set to now.
+                        // An older TV: the four sections people open most, as big cards with what each is set to now.
                         val big = BIG.mapNotNull { sid -> l.firstOrNull { it.id == sid } }
                         if (big.isNotEmpty()) item(key = "big") { BigCards(big) { sid -> path = emptyList(); sec = sid } }
                         // The rest in groups, each a card, with an icon apiece (SECTION_GROUPS).
@@ -450,6 +466,7 @@ internal fun sectionIcon(id: String): Pair<ImageVector, Color> = when (id) {
     "remote" -> Icons.Rounded.SettingsRemote to Accent2
     "language" -> Icons.Rounded.Translate to Accent2
     "parental" -> Icons.Rounded.Lock to Warn
+    "profiles" -> Icons.Rounded.Person to Accent
     "connect" -> Icons.Rounded.PhoneAndroid to Muted
     "keys" -> Icons.Rounded.Key to Muted
     "backups" -> Icons.Rounded.Restore to Muted

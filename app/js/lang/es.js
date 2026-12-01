@@ -3226,5 +3226,12 @@ I18n.add('es', {
   "Set up OpenSubtitles…": "Configurar OpenSubtitles…",
   "Small (8 to a row)": "Pequeño (8 por fila)",
   "TMDB: details and posters": "TMDB: detalles y pósteres",
-  "Your order": "Tu orden"
+  "Your order": "Tu orden",
+  "A few letters of a name.": "Unas letras de un nombre.",
+  "Find in this list": "Buscar en esta lista",
+  "Find in this list…": "Buscar en esta lista…",
+  "Nothing here has that in its name.": "Nada aquí tiene eso en su nombre.",
+  "Screen": "Pantalla",
+  "When a reminder comes": "Cuando llega un recordatorio",
+  "Where it records": "Dónde graba"
 });

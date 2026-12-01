@@ -3121,5 +3121,12 @@ I18n.add('nl', {
   "Set up OpenSubtitles…": "OpenSubtitles instellen…",
   "Small (8 to a row)": "Klein (8 per rij)",
   "TMDB: details and posters": "TMDB: details en posters",
-  "Your order": "Jouw volgorde"
+  "Your order": "Jouw volgorde",
+  "A few letters of a name.": "Een paar letters van een naam.",
+  "Find in this list": "Zoeken in deze lijst",
+  "Find in this list…": "Zoeken in deze lijst…",
+  "Nothing here has that in its name.": "Niets hier heeft dat in de naam.",
+  "Screen": "Scherm",
+  "When a reminder comes": "Als er een herinnering komt",
+  "Where it records": "Waar het opneemt"
 });

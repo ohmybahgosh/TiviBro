@@ -3108,5 +3108,12 @@ I18n.add('ar', {
   "Set up OpenSubtitles…": "إعداد OpenSubtitles…",
   "Small (8 to a row)": "صغير (8 في الصف)",
   "TMDB: details and posters": "TMDB: التفاصيل والملصقات",
-  "Your order": "ترتيبك"
+  "Your order": "ترتيبك",
+  "A few letters of a name.": "بضعة أحرف من اسم.",
+  "Find in this list": "البحث في هذه القائمة",
+  "Find in this list…": "البحث في هذه القائمة…",
+  "Nothing here has that in its name.": "لا شيء هنا يحمل هذا في اسمه.",
+  "Screen": "الشاشة",
+  "When a reminder comes": "عندما يحين تذكير",
+  "Where it records": "مكان التسجيل"
 });

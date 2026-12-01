@@ -3108,5 +3108,12 @@ I18n.add('uk', {
   "Set up OpenSubtitles…": "Налаштувати OpenSubtitles…",
   "Small (8 to a row)": "Малі (8 у ряд)",
   "TMDB: details and posters": "TMDB: відомості та постери",
-  "Your order": "Ваш порядок"
+  "Your order": "Ваш порядок",
+  "A few letters of a name.": "Кілька літер назви.",
+  "Find in this list": "Знайти в цьому списку",
+  "Find in this list…": "Знайти в цьому списку…",
+  "Nothing here has that in its name.": "Тут жодна назва цього не містить.",
+  "Screen": "Екран",
+  "When a reminder comes": "Коли надходить нагадування",
+  "Where it records": "Куди записується"
 });

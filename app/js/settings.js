@@ -51,8 +51,32 @@ var Settings = (function () {
     });
     return out;
   }
-  function shape(fn) {
+  /* Find in this list: a page with more than 25 settings (82 cricket teams, Merge groups, Hidden channels) starts with
+     a row to type a few letters; only the rows with them in their name stay, under their headings, until Show all.
+     Kept by the page's title (the TV, the phone and the web editor share it), cleared when the TV leaves the page. */
+  var FIND = {}, FIND_AT = 25;
+  function findable(list, title) {
+    var key = String(title || ''), rows = list.filter(function (it) { return !it.head && !it.info && !it.preview; });
+    if (rows.length <= FIND_AT) return list;
+    var q = FIND[key] || '', out = [action('Find in this list…', '', function () {
+      UI.prompt(T('Find in this list'), q, function (t) { FIND[key] = String(t || '').trim(); build(); }, T('A few letters of a name.'));
+    }, function () { return q ? I18n.raw(q) : ''; })];
+    if (!q) return out.concat(list);
+    var low = q.toLowerCase(), hd = null, kept = [];
+    list.forEach(function (it) {
+      if (it.head) { hd = it; return; }
+      if (it.info || it.preview) return;
+      if (String(T(it.label)).toLowerCase().indexOf(low) < 0 && String(it.label && it.label.s != null ? it.label.s : it.label).toLowerCase().indexOf(low) < 0) return;
+      if (hd) { kept.push(hd); hd = null; }
+      kept.push(it);
+    });
+    out.push(action('Show all', '', function () { FIND[key] = ''; build(); }));
+    return out.concat(kept.length ? kept : [info('Nothing here has that in its name.', '')]);
+  }
+  // A page's rows as shown: headings added (split), Find on a long list inside a section (sub), Advanced last.
+  function shape(fn, title, sub) {
     var list = split((fn() || []).filter(Boolean));
+    if (sub) list = findable(list, title);
     if (fn.adv) return list;
     var out = [], adv = [];
     list.forEach(function (it) { if (advanced(it)) adv.push(it); else out.push(it); });
@@ -122,7 +146,7 @@ var Settings = (function () {
   // A setting changed: kept, the page drawn again, and the phone's copy of Settings made again soon (setsnap.js).
   function save(rebuild) { Store.saveSettings(); if (typeof SetSnap !== 'undefined') SetSnap.soon(); if (rebuild) build(); else paint(); }
   function push(title, fn) { stack.push({ title: title, fn: fn, sel: sel }); sel = 0; build(); }
-  function pop() { var p = stack.pop(); sel = p ? p.sel : 0; build(); }
+  function pop() { var p = stack.pop(); if (p) FIND[String(p.title || '')] = ''; sel = p ? p.sel : 0; build(); }
   function relist() { L.dirty(); Views.refreshLists(true); }
   function when(t) { if (!t) return 'never'; var d = new Date(t); return d.toLocaleDateString(U.loc ? U.loc() : undefined, { month: 'short', day: 'numeric' }) + ' ' + U.hhmm(t); }
 
@@ -132,6 +156,7 @@ var Settings = (function () {
   function playback() {
     var s = S(), out = [];
     var P = Player.PRESETS;
+    out.push(head('Buffering'));          // every page starts under a heading, as the rest do
     out.push(choice('Buffer profile',
       'How much video to hold before and during playback.  More buffer means fewer freezes on shaky streams, but channels take a little longer to start.  Automatic learns from each provider: channels start fast where its streams are steady, and with a bigger cushion where they run dry.  A live channel only banks what the provider sends ahead of real time, often 10 to 40 seconds, so the bigger profiles mostly start safer rather than hold more.  Buffer info shows the most a channel has reached.',
       ['auto', 'low', 'balanced', 'stable', 'max', 'custom'], ['Automatic', P.low.label, P.balanced.label, P.stable.label, P.max.label, 'Custom'],
@@ -1984,7 +2009,7 @@ var Settings = (function () {
 
   /* ---------- reminders and watchlist ---------- */
   function reminders() {
-    var s = S(), out = [], rem = Remind.list();
+    var s = S(), out = [head('When a reminder comes')], rem = Remind.list();
     out.push(choice('Remind me before start', '', [0, 1, 2, 5, 10], ['At start', '1 minute', '2 minutes', '5 minutes', '10 minutes'], function () { return +s.remindBefore; }, function (v) { s.remindBefore = v; save(); }));
     out.push(choice('When a reminder starts', '', ['ask', 'switch'], ['Ask me', 'Switch to the channel'], function () { return s.remindAction === 'switch' ? 'switch' : 'ask'; }, function (v) { s.remindAction = v; save(); }));
     out.push(choice('Reminder question stays for', 'Then it closes by itself, in TiviBro and on the TV\'s own alert when TiviBro isn\'t on screen.', [10, 20, 30, 60], ['10 seconds', '20 seconds', '30 seconds', '1 minute'], function () { return +s.remindTimeout || 10; }, function (v) { s.remindTimeout = v; save(); }));
@@ -2148,7 +2173,7 @@ var Settings = (function () {
       function () { return s.saver === 'off' ? T('Off') : s.saverShow === 'dim' ? T('Dim only') : T('{n} looks', { n: SAVER_LOOKS.filter(function (l) { return typeof Saver !== 'undefined' && Saver.lookOn ? Saver.lookOn(l[0]) : true; }).length }); })];
   }
   function look() {
-    var s = S(), out = [];
+    var s = S(), out = [head('Screen')];
     out.push(choice('Burn-in protection', 'For OLED TVs left on the guide or a menu: every 90 seconds the screen moves a few pixels, and after 10 minutes without a key press it dims until you press one.  Fullscreen video is left alone.',
       ['on', 'shift', 'off'], ['Pixel shift and dimming', 'Pixel shift only', 'Off'], function () { return s.burnin === 'shift' || s.burnin === 'off' ? s.burnin : 'on'; }, function (v) { s.burnin = v; save(); if (typeof Burnin !== 'undefined') Burnin._tick(); }));
     out = out.concat(saverRows());
@@ -2838,7 +2863,7 @@ var Settings = (function () {
   function recordingPage() {
     var s = S(), out = [], R = typeof Record !== 'undefined' ? Record : null, sp = R && R.space;
     var gb = function (mb) { return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.max(0, mb) + ' MB'; };
-    out.push(info('Where', ''));
+    out.push(head('Where it records'), info('Where', ''));
     out[out.length - 1].value = function () {
       var x = R && R.space, sh = R && R.share, shName = sh ? sh.name || sh.host : '';
       var shText = sh ? T('Network share: {x}', { x: shName }) + (sh.freeMB > 0 ? ', ' + T('{x} free', { x: gb(sh.freeMB) }) : '') : '';
@@ -2951,7 +2976,7 @@ var Settings = (function () {
     // The part from the row (sel), not grp: a caller may have just moved sel (to a setting found) without grp.
     var g0 = parts[groupOf(sel)], was = key === lastKey && g0 ? { title: g0.title, label: items[sel] && items[sel].label, off: sel - g0.start } : null;
     lastKey = key;
-    items = top ? shape(top.fn, top.title) : sec < 0 ? findPage() : shape(FNS[sec], SECTIONS[sec][1]);
+    items = top ? shape(top.fn, top.title, true) : sec < 0 ? findPage() : shape(FNS[sec], SECTIONS[sec][1]);
     items = items.filter(Boolean);
     parts = sec < 0 && !top ? [{ title: '', start: 0, end: items.length }] : groupsOf(items);
     if (!parts.length) parts = [{ title: '', start: 0, end: items.length }];
@@ -3351,9 +3376,23 @@ var Settings = (function () {
      OK opens a section's page; Back from a section's list comes back here. ---------- */
   var homeEl = null, onHome = false, hsel = -1, hitems = [];
   var TILES = ['guide', 'sports', 'playback', 'audio', 'recording', 'reminders', 'vod', 'media'];
+  /* The sections in four groups, in this order, on the TV's Settings home, the phone app's and the web editor's
+     (sections() sends each one's group): the same places everywhere.  A section no group names goes in the last. */
+  var GROUPS = [['Watching', ['guide', 'sports', 'reminders', 'playback', 'audio', 'recording']],
+    ['Library', ['playlists', 'channels', 'names', 'vod', 'media', 'plex']],
+    ['You', ['profiles', 'parental', 'look', 'remote', 'language']],
+    ['System', ['connect', 'keys', 'backups', 'about']]];
+  function groupOfSec(id) { for (var g = 0; g < GROUPS.length; g++) if (GROUPS[g][1].indexOf(id) >= 0) return g; return GROUPS.length - 1; }
+  // Section ids in their groups' order (the ones shown), each with its group's number.
+  function grouped(ids) {
+    var out = [];
+    GROUPS.forEach(function (g, gi) { g[1].forEach(function (id) { if (ids.indexOf(id) >= 0) out.push({ id: id, g: gi }); }); });
+    ids.forEach(function (id) { if (!out.some(function (x) { return x.id === id; })) out.push({ id: id, g: GROUPS.length - 1 }); });
+    return out;
+  }
   var TILE_ICON = { guide: 'guide', sports: 'sports', playback: 'play', audio: 'audio', recording: 'rec', reminders: 'bell', vod: 'movies', media: 'media',
     // Everything else: small cards with an icon too, so they don't read as tags (discussion #36).
-    language: 'globe', playlists: 'list', connect: 'phone', channels: 'grid', names: 'text', remote: 'remote', parental: 'lock', look: 'palette', keys: 'key', backups: 'box', about: 'gear', plex: 'server' };
+    language: 'globe', playlists: 'list', connect: 'phone', channels: 'grid', names: 'text', remote: 'remote', parental: 'lock', look: 'palette', keys: 'key', backups: 'box', about: 'gear', plex: 'server', profiles: 'person' };
   /* Each tile's line icon (inline SVG on a 24 grid, drawn in the tile colour), the same shapes as the side menu's
      where there's one.  They were CSS boxes before, and four of them came out as plain squares. */
   var TILE_SVG = {
@@ -3376,6 +3415,7 @@ var Settings = (function () {
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     movies: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
     media: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 11l5 3-5 3z"/>',
+    person: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     server: '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 6v3l3-1.5zM11 15v3l3-1.5z"/>'
   };
   function tileIcon(id) { var i = U.el('i', 'sh-ico ico-' + TILE_ICON[id]); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (TILE_SVG[TILE_ICON[id]] || '') + '</svg>'; return i; }
@@ -3416,24 +3456,34 @@ var Settings = (function () {
     card.appendChild(U.el('b', '', st.title)); if (st.sub) card.appendChild(U.el('span', '', st.sub));
     homeEl.appendChild(card);
     if (st.go) { hitems.push({ el: card, row: row, col: 0, go: function () { goSection(st.go); } }); row++; }
-    homeEl.appendChild(U.el('div', 'sh-head', T('Watching')));
-    var grid = U.el('div', 'sh-grid'), col = 0;
-    TILES.filter(function (id) { return ids.indexOf(id) >= 0; }).forEach(function (id) {
-      var i = -1; SECTIONS.forEach(function (x, k) { if (x[0] === id) i = k; });
-      var t = U.el('div', 'sh-tile'); t.appendChild(tileIcon(id));
-      t.appendChild(U.el('b', '', navTitle(SECTIONS[i]))); t.appendChild(U.el('span', '', tileLine(id)));
-      grid.appendChild(t);
-      hitems.push({ el: t, row: row + Math.floor(col / 4), col: col % 4, go: function () { goSection(id); } }); col++;
+    // Each group under its heading: its everyday sections as tiles with what they're set to, the rest as chips.
+    var list = grouped(ids);
+    GROUPS.forEach(function (g, gi) {
+      var mine = list.filter(function (x) { return x.g === gi; }).map(function (x) { return x.id; });
+      if (!mine.length) return;
+      homeEl.appendChild(U.el('div', 'sh-head', T(g[0])));
+      var tiles = mine.filter(function (id) { return TILES.indexOf(id) >= 0; }), rest = mine.filter(function (id) { return TILES.indexOf(id) < 0; });
+      if (tiles.length) {
+        var grid = U.el('div', 'sh-grid'), col = 0;
+        tiles.forEach(function (id) {
+          var i = -1; SECTIONS.forEach(function (x, k) { if (x[0] === id) i = k; });
+          var t = U.el('div', 'sh-tile'); t.appendChild(tileIcon(id));
+          t.appendChild(U.el('b', '', navTitle(SECTIONS[i]))); t.appendChild(U.el('span', '', tileLine(id)));
+          grid.appendChild(t);
+          hitems.push({ el: t, row: row + Math.floor(col / 4), col: col % 4, go: function () { goSection(id); } }); col++;
+        });
+        homeEl.appendChild(grid); row += Math.ceil(col / 4);
+      }
+      if (rest.length) {
+        var chips = U.el('div', 'sh-chips'), c0 = 0;
+        rest.forEach(function (id) {
+          var i = -1; SECTIONS.forEach(function (x, k) { if (x[0] === id) i = k; });
+          var c = U.el('div', 'sh-chip'); if (TILE_ICON[id]) c.appendChild(tileIcon(id)); c.appendChild(U.el('span', '', navTitle(SECTIONS[i]))); chips.appendChild(c);
+          hitems.push({ el: c, chip: true, row: row + Math.floor(c0 / 6), col: c0 % 6, go: function () { goSection(id); } }); c0++;
+        });
+        homeEl.appendChild(chips); row += Math.ceil(c0 / 6);
+      }
     });
-    homeEl.appendChild(grid); row += Math.ceil(col / 4);
-    homeEl.appendChild(U.el('div', 'sh-head', T('Everything else')));
-    var chips = U.el('div', 'sh-chips'); col = 0;
-    ids.filter(function (id) { return TILES.indexOf(id) < 0; }).forEach(function (id) {
-      var i = -1; SECTIONS.forEach(function (x, k) { if (x[0] === id) i = k; });
-      var c = U.el('div', 'sh-chip'); if (TILE_ICON[id]) c.appendChild(tileIcon(id)); c.appendChild(U.el('span', '', navTitle(SECTIONS[i]))); chips.appendChild(c);
-      hitems.push({ el: c, chip: true, row: row + Math.floor(col / 6), col: col % 6, go: function () { goSection(id); } }); col++;
-    });
-    homeEl.appendChild(chips);
     hitems.forEach(function (h, n) { h.el.addEventListener('click', function () { hsel = n; homePaint(); h.go(); }); h.el.addEventListener('mousemove', function () { if (UI.pointer && hsel !== n) { hsel = n; homePaint(); } }); });
     // First time: on the first tile (the search box is one press up).
     if (hsel < 0) hsel = hitems.findIndex(function (h) { return h.el.classList.contains('sh-tile'); });
@@ -3538,7 +3588,7 @@ var Settings = (function () {
       if (!pg) throw new Error('That page has changed on the TV.  Go back and open it again.');
       var named = pg.title && typeof pg.title === 'object' && pg.title.s != null;   // a name kept as written (I18n.raw)
       title = named ? String(pg.title.s) : pg.title;
-      trail.push(named ? pg.title : title); list = shape(pg.fn, title);
+      trail.push(named ? pg.title : title); list = shape(pg.fn, title, true);
       shown0 = named ? pg.title : title;
     });
     return { title: title, shown: shown0, trail: trail, list: list };     // shown: the title, a name still marked as one
@@ -3652,9 +3702,11 @@ var Settings = (function () {
     /* Each section with its title, and for the everyday ones (the home's tiles) the one line saying what it's set to
        now (tileLine), which the phone puts under its big cards.  Blank for the rest. */
     sections: function () {
-      return SECTIONS.filter(function (x, i) { return shown(i); }).map(function (x) {
-        var o = { id: x[0], title: String(T(title(x))) };
-        if (TILES.indexOf(x[0]) >= 0) { var l = tileLine(x[0]); if (l) o.line = String(l); }
+      // In their groups' order, each with its group's name and whether it's an everyday one (a tile on the TV).
+      return grouped(shownIds()).map(function (g) {
+        var x = SECTIONS.filter(function (y) { return y[0] === g.id; })[0];
+        var o = { id: x[0], title: String(T(title(x))), group: String(T(GROUPS[g.g][0])) };
+        if (TILES.indexOf(x[0]) >= 0) { o.tile = 1; var l = tileLine(x[0]); if (l) o.line = String(l); }
         return o;
       });
     },
@@ -3678,7 +3730,7 @@ var Settings = (function () {
           r.chain.forEach(function (pg) {
             var n = list.findIndex(function (it) { var p = it && (it.page || it.phonePage); return p && p.fn === pg.fn; });
             if (n < 0) throw new Error('moved');
-            path.push(n); list = shape(pg.fn, pg.title);
+            path.push(n); list = shape(pg.fn, pg.title, true);
           });
         } catch (e) { return null; }
         return { label: String(T(r.label)), sub: r.sub ? brief(String(T(r.sub))) : '', trail: r.trail.map(function (t) { return String(T(t)); }).join('  ›  '), sec: r.sec, path: path, value: hitValue(list, r.label) };

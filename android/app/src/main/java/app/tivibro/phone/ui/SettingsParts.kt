@@ -62,7 +62,10 @@ import app.tivibro.phone.tr
 import kotlinx.coroutines.launch
 
 /** One of the TV's Settings sections: its id, its title, and for the everyday ones what it's set to now (TV's tileLine). */
-data class Sec(val id: String, val title: String, val line: String = "")
+/** One of the TV's Settings sections: its id, its title, and for the everyday ones what it's set to now (TV's tileLine).
+    [group]: the group it's in on the TV's Settings home (the same groups here and in the web editor); [tile]: an everyday
+    one, a big card.  Older TVs send neither. */
+data class Sec(val id: String, val title: String, val line: String = "", val group: String = "", val tile: Boolean = false)
 
 /** The sections shown as big cards at the top of Settings, in this order. */
 internal val BIG = listOf("playback", "guide", "audio", "sports")

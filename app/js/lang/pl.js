@@ -3121,5 +3121,12 @@ I18n.add('pl', {
   "Set up OpenSubtitles…": "Skonfiguruj OpenSubtitles…",
   "Small (8 to a row)": "Małe (8 w rzędzie)",
   "TMDB: details and posters": "TMDB: szczegóły i plakaty",
-  "Your order": "Twoja kolejność"
+  "Your order": "Twoja kolejność",
+  "A few letters of a name.": "Kilka liter nazwy.",
+  "Find in this list": "Znajdź na tej liście",
+  "Find in this list…": "Znajdź na tej liście…",
+  "Nothing here has that in its name.": "Nic tutaj nie ma tego w nazwie.",
+  "Screen": "Ekran",
+  "When a reminder comes": "Gdy przychodzi przypomnienie",
+  "Where it records": "Gdzie nagrywa"
 });

@@ -3108,5 +3108,12 @@ I18n.add('hr', {
   "Set up OpenSubtitles…": "Postavi OpenSubtitles…",
   "Small (8 to a row)": "Mala (8 u redu)",
   "TMDB: details and posters": "TMDB: detalji i posteri",
-  "Your order": "Tvoj redoslijed"
+  "Your order": "Tvoj redoslijed",
+  "A few letters of a name.": "Nekoliko slova naziva.",
+  "Find in this list": "Traži na ovom popisu",
+  "Find in this list…": "Traži na ovom popisu…",
+  "Nothing here has that in its name.": "Ništa ovdje nema to u nazivu.",
+  "Screen": "Zaslon",
+  "When a reminder comes": "Kad stigne podsjetnik",
+  "Where it records": "Gdje snima"
 });

@@ -3108,5 +3108,12 @@ I18n.add('hi', {
   "Set up OpenSubtitles…": "OpenSubtitles सेट करें…",
   "Small (8 to a row)": "छोटा (एक पंक्ति में 8)",
   "TMDB: details and posters": "TMDB: विवरण और पोस्टर",
-  "Your order": "आपका क्रम"
+  "Your order": "आपका क्रम",
+  "A few letters of a name.": "किसी नाम के कुछ अक्षर।",
+  "Find in this list": "इस सूची में खोजें",
+  "Find in this list…": "इस सूची में खोजें…",
+  "Nothing here has that in its name.": "यहाँ किसी के नाम में यह नहीं है।",
+  "Screen": "स्क्रीन",
+  "When a reminder comes": "जब कोई रिमाइंडर आए",
+  "Where it records": "कहाँ रिकॉर्ड होता है"
 });

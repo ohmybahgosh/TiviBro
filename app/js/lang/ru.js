@@ -3229,5 +3229,12 @@ I18n.add('ru', {
   "Set up OpenSubtitles…": "Настроить OpenSubtitles…",
   "Small (8 to a row)": "Маленькие (8 в ряд)",
   "TMDB: details and posters": "TMDB: сведения и постеры",
-  "Your order": "Ваш порядок"
+  "Your order": "Ваш порядок",
+  "A few letters of a name.": "Несколько букв названия.",
+  "Find in this list": "Найти в этом списке",
+  "Find in this list…": "Найти в этом списке…",
+  "Nothing here has that in its name.": "Здесь ни в одном названии этого нет.",
+  "Screen": "Экран",
+  "When a reminder comes": "Когда приходит напоминание",
+  "Where it records": "Куда записывается"
 });
