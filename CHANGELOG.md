@@ -6,6 +6,10 @@
 
 - **Sunrise from space and the Earth screensavers have a smooth planet edge,** no longer stepped against the bright sky.
 
+- **A channel with converted sound starts again after the TV restarts TiviBro's network helper.**  It answered 403 on every try until another channel was picked: TiviBro now asks the new helper for the converter first (issue #226).
+
+- **Movies and Shows on a big Stalker portal read their categories again in the background without an error** when Movies or Shows hadn't been opened yet (issue #233).
+
 ## 0.6.0 (alpha 250, 2026-12-01)
 
 Pre-release: expect rough edges, and keep a backup before installing.
