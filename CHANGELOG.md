@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A Plex movie's page shows the rest of its collection again** ("More in The Hunger Games Collection").  TiviBro asked the server for the collection by the wrong number, so the row never came and the log filled with failed Plex calls.
+
 - **The phone app finds its way around more easily.**  Remote, Live (Channels, Guide, On now, Sports), Library (Movies, Shows, My media, Plex) and Settings sit along the bottom; only Live and Library have tabs of their own, so Settings' pages no longer sit under a Plex tab.  Away from the Remote, what the TV plays is one line above the bar, and a settings page says where it is (Plex › Playing).
 
 - **Converted sound no longer fills the TV's storage.**  When the player hung up partway through a piece of the converter's spool, the helper kept that piece open, so its space stayed taken after it was deleted.  On a long Plex episode with its sound converted the TV ran out of storage and the episode dropped and reconnected about every 90 seconds.

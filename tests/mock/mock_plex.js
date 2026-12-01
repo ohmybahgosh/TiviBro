@@ -29,6 +29,7 @@ function route(state, req, port) {
   if (p === '/identity') return [200, { MediaContainer: { machineIdentifier: MACHINE, version: '1.42.2' } }];
   if (p === '/library/sections') return [200, { MediaContainer: { Directory: [{ key: '1', type: 'movie', title: 'Movies', updatedAt: state.libChanged || 1 }] } }];
   if (p === '/status/sessions/history/all') return [200, { MediaContainer: { Metadata: [{ ratingKey: '10', viewedAt: state.viewedAt || 100 }] } }];
+  if (p === '/library/sections/1/all' && /collection=7500/.test(q)) return [200, { MediaContainer: { Metadata: MOVIES.slice(0, 3).map(function (m, i) { return movie(10 + i, m); }) } }];
   if (p === '/library/sections/1/all' && /actor=902/.test(q)) { state.actor = true; return [200, { MediaContainer: { Metadata: [movie(18, 'Northbound'), movie(12, 'Paper Kingdoms')] } }]; }
   if (p === '/library/sections/1/all' && /guid=/.test(q)) { var g = decodeURIComponent((/guid=([^&]*)/.exec(q) || [])[1] || ''); return [200, { MediaContainer: { Metadata: g === 'plex://movie/5d776b59ad5437001f79c6f8' ? [movie(18, 'Northbound', { guid: g })] : [] } }]; }
   if (p === '/library/sections/1/all') { state.lastAll = q; var list = /unwatched=1/.test(q) ? MOVIES.slice(3) : MOVIES; return [200, { MediaContainer: { totalSize: list.length, Metadata: list.map(function (m, i) { return movie(10 + i, m); }) } }]; }
@@ -70,7 +71,8 @@ function route(state, req, port) {
   var md = /^\/library\/metadata\/(\d+)$/.exec(p);
   if (md) { var k = +md[1], old = k === 13; return [200, { MediaContainer: { Metadata: [movie(k, MOVIES[k - 10] || 'X', { Image: k === 18 ? [{ type: 'clearLogo', url: '/library/metadata/18/clearLogo/1' }] : undefined, guid: k === 18 ? 'plex://movie/5d776b59ad5437001f79c6f8' : undefined, viewOffset: k === 18 ? 2400000 : 0, librarySectionTitle: 'Movies', rating: 9.2, audienceRating: 8.8,
     Director: [{ tag: 'Ana Ruiz', id: 901 }], Role: [{ tag: 'Mara Quinn', role: 'Captain Vey', id: 902, thumb: '/library/metadata/18/thumb/1' }, { tag: 'Theo Lake', role: 'Pilot', id: 903 }],
-    Collection: k === 18 ? [{ id: 500, tag: 'The Copper Trilogy' }] : undefined,
+    // As Plex sends it: the collection's tag (its id is the tag's, not the collection's ratingKey 500).
+    Collection: k === 18 ? [{ id: 7500, filter: 'collection=7500', tag: 'The Copper Trilogy' }] : undefined,
     Related: k === 18 ? { Hub: [{ title: 'More like Northbound', Metadata: [movie(11, 'Midnight Ferry'), movie(12, 'Paper Kingdoms')] }] } : undefined,
     Marker: [{ type: 'intro', startTimeOffset: 5000, endTimeOffset: 65000 }, { type: 'credits', startTimeOffset: 6900000, endTimeOffset: 7200000, final: true }],
     Chapter: [{ tag: 'Opening', startTimeOffset: 0, endTimeOffset: 600000 }, { tag: 'The ferry', startTimeOffset: 600000, endTimeOffset: 7200000 }],

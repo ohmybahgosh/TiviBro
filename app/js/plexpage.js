@@ -110,9 +110,11 @@ var PlexPage = (function () {
     }, function () {}));
     if (people.length) out.push({ order: 1, title: T('Cast and crew'), kind: 'person', items: people });
     if (extras.length) out.push({ order: 2, title: T('Extras'), kind: 'wide', items: extras });
+    /* Its collections' other titles.  A title's Collection entries are tags (their id is the tag's, not the collection's
+       ratingKey): the library's titles with that tag, as Plex's own filter says (collection=<id>). */
     (m.Collection || []).slice(0, 3).forEach(function (c, n) {
-      if (!c.id) return;
-      jobs.push(Plex.call(m.server, '/library/collections/' + c.id + '/children').then(function (j) {
+      if (!c.id || m.librarySectionID == null) return;
+      jobs.push(Plex.call(m.server, '/library/sections/' + m.librarySectionID + '/all?' + (c.filter || 'collection=' + c.id)).then(function (j) {
         var kids = (mc(j).Metadata || []).filter(function (x) { return String(x.ratingKey) !== String(m.ratingKey); });
         if (kids.length) out.push({ order: 3 + n / 10, title: T('More in {x}', { x: c.tag }), kind: 'poster', items: kids });
       }, function () {}));
