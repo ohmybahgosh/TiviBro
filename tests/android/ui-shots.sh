@@ -71,16 +71,19 @@ echo "The tile opens TiviBro on the TV"
 # The remote, Play on TV, and Now playing following the TV.
 tap "Remote"
 shot 4-remote 5
+# Channels is a tab of Live (along the bottom); Now playing's full card is on the Remote.
+tap "Live"
 tap "Channels"
 shot 5-channels 5
 tap "Big Ten 10"
 shot 6-playing 5
+tap "Remote"
 [ -n "$(find_text "5  Big Ten 10")" ] || { echo "Now playing did not follow the TV"; adb exec-out screencap -p > "$OUT/fail.png"; exit 1; }
 echo "Play on TV works, and Now playing follows the TV"
-tap "Remote"
 tap "OK"
 shot 7-remote-after 3
 # The guide, a channel's schedule, Movies and a movie's details, against the stand-in TV's answers.
+tap "Live"
 tap "Guide"
 shot 8-guide 6
 tap "World Tonight"
@@ -116,11 +119,13 @@ if [ -n "$(find_text "On now")" ]; then
   echo "On now shows posters and opens a movie"
   adb shell input keyevent KEYCODE_BACK; sleep 2
 else echo "On now tab not on screen: skipped"; fi
+tap "Library"   # Movies and Shows are tabs of Library (along the bottom)
 tap "Movies"
 shot 10-movies 6
 tap "Movie 1"
 shot 11-movie 5
 adb shell input keyevent KEYCODE_BACK; sleep 2
+[ -n "$(find_text "Shows")" ] || tap "Library"   # Back may have gone to the Remote
 tap "Shows"
 shot 12-shows 6
 # My media: the TV's own movies, and Play on TV.
