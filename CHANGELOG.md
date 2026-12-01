@@ -10,6 +10,8 @@
 
 - **A local station's "NFL Football" shows the game when another copy of the same station names it,** on Sunday afternoons with several regional games at once.
 
+- **Team reminders read ESPN's schedule for your teams' leagues first,** and a reminder set when the guide named only the league ("College Football") is checked again once the guide names the game, so a replay's reminder goes away.
+
 - **No team reminders for morning replays:** a North American league's game listed before 9 AM that ESPN doesn't have then (a 7 AM "College Football" on FOX Sports 1) is taken as last night's game again.
 
 - **Converted sound gets a second try when the TV's decoders were still busy** with the channel before, instead of playing without it.

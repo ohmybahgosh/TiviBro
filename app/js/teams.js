@@ -698,12 +698,16 @@ var Teams = (function () {
     var id = /^team:(.+)$/.exec((r && r.w) || ''), team = id && BY_ID[id[1]];
     if (!team) return null;
     var c = Library.find(r.k), was = matchup(r.t, c ? c.n : '');
-    if (!was) return null;
     var l = c && typeof Epg !== 'undefined' && Epg.request ? Epg.request(c) : null, cur = null;
     if (c && l && l.length) for (var i = 0; i < l.length; i++) if (l[i].s <= r.s + 10 * 60000 && l[i].e > r.s) { cur = l[i]; break; }
     // An event channel: the game is its name.
     var ev = c && typeof Events !== 'undefined' ? Events.of(c) : null;
     if (ev && ev.title) cur = { s: ev.start, e: ev.end, t: ev.title };
+    /* A reminder titled with the league only ("College Football", the team in the description): the game is what its
+       listing names now.  Such a reminder was never looked at again, and stayed when a fuller guide came in naming it
+       "NCAAF: College Football: Michigan at Ohio State" with the replay flag (a 7 AM FOX Sports 1 replay). */
+    if (!was && cur) was = matchup(cur.t, c ? c.n : '');
+    if (!was) return null;
     /* Still the game where it was set: kept.  Its channel's guide not read yet: left alone.  Gone from there, or
        there as a replay of a game already played (the provider's flag, read after the reminder was set, as with
        NHL Network's afternoon encores), or an event channel gone Offline with nothing in its guide: looked for

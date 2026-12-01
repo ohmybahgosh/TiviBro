@@ -331,6 +331,12 @@ Teams.follow('ncaab:msu', false);
   Teams.dirty();
   const off = Teams.recheck(r);
   ok('reminders: its channel\'s guide is read and empty: gone', off && off.gone, JSON.stringify(off));
+  // Set when the listing named only the league ("NBA Basketball", the team in its description): a fuller guide now
+  // names the game, flagged as a replay.  Looked at by what the listing names: gone.
+  progs[slot.k] = [{ s: t, e: t + 3 * H, t: 'NBA: ' + g, rp: 1 }];
+  Teams.dirty();
+  const lo = Teams.recheck(Object.assign({}, r, { t: 'NBA Basketball' }));
+  ok('reminders: titled with the league only, its listing now a replay of the game: gone', lo && lo.gone && lo.replay, JSON.stringify(lo));
   // Its guide not read yet: left alone.
   delete progs[slot.k];
   ok('reminders: its channel\'s guide not read yet: left alone', Teams.recheck(r) === null);
