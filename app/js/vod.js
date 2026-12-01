@@ -424,7 +424,9 @@ var Vod = (function () {
     function say(t, short) {
       loadingNow[k] = t;
       if (typeof Activity !== 'undefined') Activity.set(id, short || '');
-      if (kind === k && (!data[k] || (data[k].browse && !itemsVL.items.length))) {
+      // (itemsVL is only made when Movies or Shows is first opened: a big portal's categories read again behind the
+      // start came here before it, and the read failed on it, issue #233.)
+      if (kind === k && (!data[k] || (data[k].browse && !(itemsVL && itemsVL.items.length)))) {
         if (itemsVL) { itemsVL.empty = t || 'Loading…'; itemsVL.refresh(); }
         var sum = document.querySelector('#vodHomeInfo .media-summary'); if (sum) sum.textContent = t || I18n.t('Loading…');
       }
