@@ -2428,5 +2428,6 @@ I18n.add('fr', {
   "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} de playlists supprimées et d'un travail qu'une session précédente n'a pas terminé",
   "Asked whenever someone picks this profile, at start too.  Optional.": "Demandé chaque fois que quelqu'un choisit ce profil, au démarrage aussi.  Facultatif.",
   "OK on a channel in the Channels screen": "OK sur une chaîne dans l'écran Chaînes",
-  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Aperçu d'abord la lit dans la fenêtre au premier OK et passe en plein écran au second, comme dans le Guide.  Avec Aperçu sur l'écran Chaînes activé, la chaîne sur laquelle vous êtes y est déjà lue."
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Aperçu d'abord la lit dans la fenêtre au premier OK et passe en plein écran au second, comme dans le Guide.  Avec Aperçu sur l'écran Chaînes activé, la chaîne sur laquelle vous êtes y est déjà lue.",
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Désactivé : TiviBro s'ouvre sur le dernier profil utilisé, sauf si ce profil a un code PIN.  Le haut du menu permet de changer dans tous les cas."
 });

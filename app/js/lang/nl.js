@@ -3164,5 +3164,6 @@ I18n.add('nl', {
   "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} van playlists die weg zijn en van werk dat een eerdere sessie niet afmaakte",
   "Asked whenever someone picks this profile, at start too.  Optional.": "Gevraagd telkens als iemand dit profiel kiest, ook bij het starten.  Optioneel.",
   "OK on a channel in the Channels screen": "OK op een zender in het Zenders-scherm",
-  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Eerst voorbeeld speelt hem bij de eerste OK in het venster en gaat bij de tweede naar volledig scherm, zoals in de Gids.  Met Voorbeeld in het Zenders-scherm aan speelt de zender waarop je staat daar al."
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Eerst voorbeeld speelt hem bij de eerste OK in het venster en gaat bij de tweede naar volledig scherm, zoals in de Gids.  Met Voorbeeld in het Zenders-scherm aan speelt de zender waarop je staat daar al.",
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Uit: TiviBro opent in het laatst gebruikte profiel, tenzij dat profiel een pincode heeft.  Bovenaan het menu wissel je altijd van profiel."
 });

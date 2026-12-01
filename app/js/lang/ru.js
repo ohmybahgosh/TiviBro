@@ -3272,5 +3272,6 @@ I18n.add('ru', {
   "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} от удалённых плейлистов и работы, которую прошлый сеанс не закончил",
   "Asked whenever someone picks this profile, at start too.  Optional.": "Запрашивается каждый раз, когда кто-то выбирает этот профиль, и при запуске.  Необязательно.",
   "OK on a channel in the Channels screen": "OK на канале на экране «Каналы»",
-  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "«Сначала превью» включает канал в окне по первому OK и на весь экран по второму, как в телегиде.  Если включено превью на экране «Каналы», канал, на котором вы стоите, там уже играет."
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "«Сначала превью» включает канал в окне по первому OK и на весь экран по второму, как в телегиде.  Если включено превью на экране «Каналы», канал, на котором вы стоите, там уже играет.",
+  "Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.": "Выкл.: TiviBro открывается в последнем профиле, если у него нет PIN-кода.  Сменить профиль можно вверху меню в любом случае."
 });

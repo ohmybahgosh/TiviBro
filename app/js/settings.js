@@ -2387,7 +2387,7 @@ var Settings = (function () {
       out.push(it);
     });
     if (P.all().length < P.MAX) out.push(action('Add a profile…', '', function () { P.add(function () { build(); Views.buildTabs(); }); }));
-    out.push(toggle('Ask who\'s watching at start', 'Off: TiviBro opens in the profile used last.  The top of the menu switches either way.', function () { return S().profileAsk !== false; }, function (v) { S().profileAsk = v; save(); }));
+    out.push(toggle('Ask who\'s watching at start', 'Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.', function () { return S().profileAsk !== false; }, function (v) { S().profileAsk = v; save(); }));
     return out;
   }
   // One profile's page.  The profile is read again for every row, so a rename or a new colour shows at once.

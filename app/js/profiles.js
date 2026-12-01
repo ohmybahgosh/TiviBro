@@ -152,12 +152,26 @@ var Profiles = (function () {
     UI.setHandler(keys);
   }
   function close() { if (!who) return; var w = who; who = null; if (w.el.parentNode) w.el.parentNode.removeChild(w.el); UI.setHandler(w.prev); }
-  /* At start (app.js, before the last channel plays): Who's watching once, when profiles are on and it isn't turned
-     off.  True when it asked (then() runs after the pick). */
+  // Who's watching is due at a start: profiles on, and it's turned on or the profile in use has a PIN.
+  function due() { return on() && (S().profileAsk !== false || !!current().pin); }
+  /* At start (app.js, before the last channel plays): Who's watching once, when due().  True when it asked (then() runs
+     after the pick). */
   function atStart(then) {
-    if (asked || !on() || S().profileAsk === false) return false;
+    if (asked || !due()) return false;
     asked = true;
     choose(then);
+    return true;
+  }
+  /* Back to TiviBro after it was away (app.js, visibilitychange).  On webOS closing an app mostly hides it, so a reopen
+     never runs the start again and went straight into a profile with a PIN (discussion #184).  Who's watching comes
+     back when due() and the app was away long enough: a few seconds when the profile in use has a PIN, a minute
+     otherwise.  then(same) after the pick; same: the profile in use was picked again.  True when it asked. */
+  var AWAY_PIN = 5000, AWAY = 60000;
+  function relock(awayMs, then) {
+    if (who || !due() || awayMs < (current().pin ? AWAY_PIN : AWAY)) return false;
+    var was = current().id;
+    if (typeof Log !== 'undefined') Log.info('profiles', 'Back after ' + Math.round(awayMs / 1000) + ' s away: Who\'s watching');
+    choose(function () { if (then) then(current().id === was); });
     return true;
   }
 
@@ -228,7 +242,7 @@ var Profiles = (function () {
   return {
     COLOURS: COLOURS, COLOUR_NAMES: COLOUR_NAMES, KID_TABS: KID_TABS, MAX: MAX,
     on: on, all: all, byId: byId, current: current, kids: kids, allow: allow, tabOk: tabOk, catOk: catOk,
-    switchTo: switchTo, choose: choose, asAdmin: asAdmin, atStart: atStart, close: close, get open() { return !!who; },
+    switchTo: switchTo, choose: choose, asAdmin: asAdmin, atStart: atStart, relock: relock, close: close, get open() { return !!who; },
     add: add, rename: rename, setColour: setColour, setPin: setPin, clearPin: clearPin, remove: remove, setAllow: setAllow,
     _test: { swapLook: swapLook, hash: hash }
   };

@@ -118,6 +118,31 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await page.waitForTimeout(600);
   ok('the right PIN: in, the screen gone', await ev(() => Profiles.current().id === 'ann' && !document.querySelector('.who-screen')));
 
+  // Discussion #184 again: closing TiviBro on webOS mostly hides it, so reopening never ran the start.  Back after
+  // being away, Ann (who has a PIN) gets Who's watching again; with Who's watching off too.
+  async function away(ms) {
+    await ev((ms) => {
+      const real = Date.now;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      Date.now = () => real() + ms;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+      Date.now = real;
+    }, ms);
+    await page.waitForTimeout(600);
+  }
+  await away(2000);
+  ok('back after 2 s: no question', await ev(() => !document.querySelector('.who-screen')));
+  await ev(() => { Store.settings.profileAsk = false; Store.saveSettings(); });
+  await away(20000);
+  ok('back after 20 s, Who\'s watching off, in Ann\'s profile (a PIN): Who\'s watching', await ev(() => !!document.querySelector('.who-screen')));
+  await key('Enter', 600);
+  for (const d of '4321') await key(d, 120);
+  await page.waitForTimeout(600);
+  ok('her PIN: back in', await ev(() => Profiles.current().id === 'ann' && !document.querySelector('.who-screen')));
+  await ev(() => { Store.settings.profileAsk = true; Store.saveSettings(); });
+
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();
   console.log(fails ? fails + ' profile check(s) failed' : 'all profile checks passed');

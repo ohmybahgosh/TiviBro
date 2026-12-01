@@ -1023,13 +1023,19 @@ var App = (function () {
     }, 6000);
   }
 
-  // Free the decoder when the TV sends the app to the background; resume on return.
+  /* Free the decoder when the TV sends the app to the background; resume on return.  Back after a while with
+     profiles on, Who's watching first (profiles.js relock): what played comes back only when the same profile is
+     picked again, so another profile never hears the one before it. */
+  var hiddenAt = 0;
   document.addEventListener('visibilitychange', function () {
     if (!ready) return;
     // Movies and catch-up come back where they were, and the spot is saved first in case the TV
     // closes the app while it is in the background.
-    if (document.hidden) { if (Media.pauseScans) Media.pauseScans(); if (Vod.checkpoint) Vod.checkpoint(); Media.checkpoint(); wasPlaying = Player.suspend(); }
-    else if (wasPlaying) { wasPlaying = false; Player.resume(); }
+    if (document.hidden) { hiddenAt = Date.now(); if (Media.pauseScans) Media.pauseScans(); if (Vod.checkpoint) Vod.checkpoint(); Media.checkpoint(); wasPlaying = Player.suspend(); return; }
+    var away = hiddenAt ? Date.now() - hiddenAt : 0, was = wasPlaying;
+    hiddenAt = 0; wasPlaying = false;
+    if (typeof Profiles !== 'undefined' && Profiles.relock(away, function (same) { if (!was) return; if (same) Player.resume(); else Views.stopAll(); })) return;
+    if (was) Player.resume();
   });
 
   return { loadFailure: function (id) { return loadFail[id] || null; }, boot: boot, setup: setup, refresh: refresh, stopReload: stopReload, playlistsChanged: playlistsChanged,

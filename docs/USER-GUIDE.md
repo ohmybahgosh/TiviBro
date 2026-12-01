@@ -859,6 +859,7 @@ Until you add a profile nothing changes: no question at start and nothing new in
 - **Who's watching?** comes up when TiviBro starts (turn it off in Settings > Profiles to open in the profile used last).
 - The top of the menu shows the profile in use; **OK** there switches.
 - A profile can have its own PIN, a Kids profile too.  It's asked every time someone picks that profile, in Who's watching at start too, with the Who's watching screen kept behind it so nothing of the profile shows first.  **Back** there can't skip it.
+- Coming back to TiviBro after it was closed or left in the background asks again: Who's watching returns after a few seconds away when the profile in use has a PIN, or after a minute when Who's watching at start is on.
 - While another profile is in use, opening a different profile's page in Settings > Profiles (its PIN, deleting it) asks for the first profile's PIN, when it has one.
 - Each profile's page has **Plex user**: the Plex Home person it watches as, with their watched marks and limits.  Switching profile switches Plex too.
 - Trakt stays with the first profile, so another profile's watching never goes to your Trakt.
@@ -1502,7 +1503,7 @@ Nothing here but **Add a profile** until there is a second profile.  See [Profil
 | **Add a profile** | | A name, then whether it's for a child.  The first time, your own profile's name too.  Up to 6 profiles. |
 | **A profile's page** | | **Watch as this profile**, **Name**, **Colour**, **Set a PIN** (optional, a Kids profile's too), **Plex user**, **Delete profile** (not the one in use; its Favorites and progress go with it). |
 | **What this profile can watch** | | A Kids profile's page: **Channel groups**, **Movie categories**, **Show categories**, and Movies, Shows, My media and Plex **in the menu**. |
-| **Ask who's watching at start** | **On** · Off | Off: TiviBro opens in the profile used last. |
+| **Ask who's watching at start** | **On** · Off | Off: TiviBro opens in the profile used last, unless that profile has a PIN. |
 
 ### Settings: Parental controls
 
