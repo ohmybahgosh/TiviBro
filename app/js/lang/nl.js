@@ -3128,5 +3128,6 @@ I18n.add('nl', {
   "Nothing here has that in its name.": "Niets hier heeft dat in de naam.",
   "Screen": "Scherm",
   "When a reminder comes": "Als er een herinnering komt",
-  "Where it records": "Waar het opneemt"
+  "Where it records": "Waar het opneemt",
+  "Reading your Plex Home…": "Je Plex-beginscherm wordt gelezen…"
 });

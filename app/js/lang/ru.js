@@ -3236,5 +3236,6 @@ I18n.add('ru', {
   "Nothing here has that in its name.": "Здесь ни в одном названии этого нет.",
   "Screen": "Экран",
   "When a reminder comes": "Когда приходит напоминание",
-  "Where it records": "Куда записывается"
+  "Where it records": "Куда записывается",
+  "Reading your Plex Home…": "Читаем вашу главную Plex…"
 });

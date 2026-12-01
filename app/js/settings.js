@@ -1915,10 +1915,14 @@ var Settings = (function () {
   }
   // My media: a section's shelves (home, movies, shows; '' with only one kind).
   function mediaArrange(sec) { return arrangePage(function () { return Media.shelfSource(sec); }, [info('Nothing to arrange yet.', '')]); }
-  // Plex: Home's rows, read from the servers first if the Plex tab hasn't been opened yet.
+  /* Plex: Home's rows.  Not read yet since TiviBro started (the Plex tab not opened): read from the servers by
+     themselves as the page opens, once, the page showing them when they come (a "Read it now" button looked like
+     Plex wasn't connected). */
+  var plexReading = false;
   function plexArrange() {
-    return arrangePage(function () { return PlexView.shelfSource(); }, [info('Plex\'s Home hasn\'t been read yet.', ''),
-      action('Read it now', 'From your servers, as opening the Plex tab does.', function () { U.toast(T('Loading…')); PlexView.readHome(function () { build(); }); })]);
+    var src = PlexView.shelfSource();
+    if (!src && !plexReading) { plexReading = true; PlexView.readHome(function () { plexReading = false; live(); }); }
+    return arrangePage(function () { return PlexView.shelfSource(); }, [info('Reading your Plex Home…', '')]);
   }
   /* Movies and shows' Top 10 page, as My media's and Plex's: each service with a chart today, a shelf on the
      Movies home and on the Shows home, each a switch. */

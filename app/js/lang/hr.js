@@ -3115,5 +3115,6 @@ I18n.add('hr', {
   "Nothing here has that in its name.": "Ništa ovdje nema to u nazivu.",
   "Screen": "Zaslon",
   "When a reminder comes": "Kad stigne podsjetnik",
-  "Where it records": "Gdje snima"
+  "Where it records": "Gdje snima",
+  "Reading your Plex Home…": "Čitanje tvog Plex početnog zaslona…"
 });

@@ -3128,5 +3128,6 @@ I18n.add('pl', {
   "Nothing here has that in its name.": "Nic tutaj nie ma tego w nazwie.",
   "Screen": "Ekran",
   "When a reminder comes": "Gdy przychodzi przypomnienie",
-  "Where it records": "Gdzie nagrywa"
+  "Where it records": "Gdzie nagrywa",
+  "Reading your Plex Home…": "Odczytywanie ekranu głównego Plex…"
 });

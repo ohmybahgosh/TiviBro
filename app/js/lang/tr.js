@@ -3128,5 +3128,6 @@ I18n.add('tr', {
   "Nothing here has that in its name.": "Burada adında bu geçen bir şey yok.",
   "Screen": "Ekran",
   "When a reminder comes": "Bir hatırlatma geldiğinde",
-  "Where it records": "Nereye kaydeder"
+  "Where it records": "Nereye kaydeder",
+  "Reading your Plex Home…": "Plex Ana ekranın okunuyor…"
 });

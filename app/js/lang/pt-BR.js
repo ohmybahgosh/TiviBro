@@ -3742,5 +3742,6 @@ I18n.add('pt-BR', {
   "Nothing here has that in its name.": "Nada aqui tem isso no nome.",
   "Screen": "Tela",
   "When a reminder comes": "Quando chega um lembrete",
-  "Where it records": "Onde grava"
+  "Where it records": "Onde grava",
+  "Reading your Plex Home…": "Lendo o seu Início do Plex…"
 });

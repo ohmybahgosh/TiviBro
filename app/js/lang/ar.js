@@ -3115,5 +3115,6 @@ I18n.add('ar', {
   "Nothing here has that in its name.": "لا شيء هنا يحمل هذا في اسمه.",
   "Screen": "الشاشة",
   "When a reminder comes": "عندما يحين تذكير",
-  "Where it records": "مكان التسجيل"
+  "Where it records": "مكان التسجيل",
+  "Reading your Plex Home…": "جارٍ قراءة شاشة Plex الرئيسية…"
 });

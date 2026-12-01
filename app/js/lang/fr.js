@@ -2392,5 +2392,6 @@ I18n.add('fr', {
   "Nothing here has that in its name.": "Rien ici n'a cela dans son nom.",
   "Screen": "Écran",
   "When a reminder comes": "Quand un rappel arrive",
-  "Where it records": "Où il enregistre"
+  "Where it records": "Où il enregistre",
+  "Reading your Plex Home…": "Lecture de votre Accueil Plex…"
 });

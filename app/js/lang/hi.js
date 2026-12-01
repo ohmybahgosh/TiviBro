@@ -3115,5 +3115,6 @@ I18n.add('hi', {
   "Nothing here has that in its name.": "यहाँ किसी के नाम में यह नहीं है।",
   "Screen": "स्क्रीन",
   "When a reminder comes": "जब कोई रिमाइंडर आए",
-  "Where it records": "कहाँ रिकॉर्ड होता है"
+  "Where it records": "कहाँ रिकॉर्ड होता है",
+  "Reading your Plex Home…": "आपका Plex होम पढ़ा जा रहा है…"
 });

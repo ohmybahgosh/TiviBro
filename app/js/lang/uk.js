@@ -3115,5 +3115,6 @@ I18n.add('uk', {
   "Nothing here has that in its name.": "Тут жодна назва цього не містить.",
   "Screen": "Екран",
   "When a reminder comes": "Коли надходить нагадування",
-  "Where it records": "Куди записується"
+  "Where it records": "Куди записується",
+  "Reading your Plex Home…": "Читаємо вашу головну Plex…"
 });
