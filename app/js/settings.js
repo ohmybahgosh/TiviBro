@@ -3519,7 +3519,9 @@ var Settings = (function () {
       var mine = list.filter(function (x) { return x.g === gi; }).map(function (x) { return x.id; });
       if (!mine.length) return;
       var hd = U.el('div', 'sh-head', groupName(gi)); hd.setAttribute('data-group', g[0]); homeEl.appendChild(hd);
-      var tiles = mine.filter(function (id) { return TILES.indexOf(id) >= 0; }), rest = mine.filter(function (id) { return TILES.indexOf(id) < 0; });
+      /* Every section a tile of the same size (Bob, Dec 1: the small chips under the tiles were hard to read from the
+         couch).  The phone keeps its tiles and chips (sections() sends tile). */
+      var tiles = mine, rest = [];
       if (tiles.length) {
         var grid = U.el('div', 'sh-grid'), col = 0;
         tiles.forEach(function (id) {

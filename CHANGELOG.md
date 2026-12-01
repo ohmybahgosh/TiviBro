@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The Settings home's sections are all full-size tiles,** easier to read from across the room, and the "More settings" cue is smaller, at the right end of the hints, clear of the tiles.
+
 - **Profile PINs are asked every time.**  Picking a profile with a PIN in Who's watching asks it, the profile used last too, with the Who's watching screen kept behind the PIN box, and Back can't skip it (discussion #184).  A Kids profile can have its own PIN.  While another profile is in use, a different profile's page in Settings > Profiles asks for the first profile's PIN.
 
 - **OK on a channel in the Channels screen** can preview first, then go fullscreen, as the guide can (discussion #230).

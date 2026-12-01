@@ -559,7 +559,7 @@ function stream(req, res, ALLOW, log, port, redact) {
     var onPts = function (d) { firstPts(me.pts, d); if (me.pts.first != null || me.pts.seen > 4194304) { p.stdout.removeListener('data', onPts); if (me.pts.first != null) log({ lv: 'info', event: 'convert picture starts', from_s: t, at_s: Math.round(me.pts.first * 1000) / 1000 }); } };
     p.stdout.on('data', onPts);
   }
-  log({ lv: 'info', event: 'convert start', u: redact(q.u), from_s: t, a: a, fmt: fmt, from: track ? track.codec + ' ' + track.channels + 'ch' : 'not probed', to: choice.out, nice: !!nice(), pipe: pipe, spool: !!dir, pid: p.pid });
+  log({ lv: 'info', event: 'convert start', u: redact(q.u), from_s: t, a: a, fmt: fmt, from: track ? track.codec + ' ' + track.channels + 'ch' : 'not probed', to: fx ? 'ac3 224k stereo (sound effects)' : choice.out, nice: !!nice(), pipe: pipe, spool: !!dir, pid: p.pid });
   var errTail = '', lastLog = Date.now();
   p.stderr.on('data', function (d) {
     var s = String(d), sp = /speed=\s*([\d.]+)x/.exec(s.split(/\r|\n/).filter(function (l) { return /speed=/.test(l); }).pop() || '');

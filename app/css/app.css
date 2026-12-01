@@ -1439,13 +1439,13 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 /* With the corner picture the chips wrap to a third line: a little tighter, and homePaint scrolls the focus into view. */
 #viewSettings.pip.home .set-home{display:flex;flex-direction:column;gap:16px}#viewSettings.pip.home .sh-tile{display:flex;flex-direction:column;padding:18px 22px;gap:8px}#viewSettings.pip.home .sh-chip{width:calc(33.333% - 14px);min-height:60px;padding:8px 12px;font-size:20px}#viewSettings.pip.home .sh-status{padding:16px 24px}
 .set-home.hidden{display:none}
-/* More below the screen's edge (settings.js moreCue): the bottom fades out and a cue names the next group. */
+/* More below the screen's edge (settings.js moreCue): the bottom fades out and a small cue in the hint
+   bar's empty right end names the next group, clear of the tiles (Bob, Dec 1: in the middle it covered them as they scrolled up). */
 .set-home.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 150px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 150px),transparent)}
-.sh-more{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 26px;border-radius:999px;background:var(--raised);border:1px solid var(--accent-text);color:var(--text);font-size:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none;z-index:5}
+.sh-more{position:absolute;right:48px;bottom:-52px;display:flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:var(--raised);border:1px solid var(--line);color:var(--muted);font-size:18px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;z-index:5}
 .sh-more b{color:var(--accent-text);animation:shMore 1.6s ease-in-out infinite}
 .sh-more.hidden{display:none}
 @keyframes shMore{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
-#viewSettings.pip .sh-more{left:calc(50% - 227px)}
 .sh-top{display:flex;align-items:center;gap:28px}
 .sh-title{flex:1;font-size:52px;font-weight:700;letter-spacing:-.02em}
 .sh-find{display:flex;align-items:center;gap:14px;width:620px;padding:16px 24px;border-radius:18px;background:var(--panel);border:2px solid rgba(255,255,255,.08);color:var(--muted);font-size:24px}

@@ -1,4 +1,4 @@
-/* Settings, all of it: the 19 sections (on the TV's Settings home, and in order on the phone with "settings"),
+/* Settings, all of it: the 21 sections (on the TV's Settings home, and in order on the phone with "settings"),
    every page and the pages inside them, no row that still names an old page, the phone's own and
    TV-only rows marked, and a button's question going to the phone instead of the TV's screen.
      node tests/mock/mock_provider.js &  (on :8077)
@@ -16,10 +16,11 @@ let fails = 0;
 const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + String(x).slice(0, 400) : '')); if (!c) fails++; };
 const ctl = (u, body) => fetch(RELAY + u, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then((r) => r.json());
 
-const WANT = [['language', 'Language'], ['playlists', 'Playlists and accounts'], ['connect', 'Phone app and web editor'], ['guide', 'Guide'], ['channels', 'Channels and groups'],
-  ['sports', 'Sports'], ['names', 'Channel and group names'], ['playback', 'Playback'], ['audio', 'Audio and subtitles'], ['recording', 'Recording and live pause'], ['remote', 'Remote and buttons'],
-  ['vod', 'Movies and shows'], ['media', 'My media'], ['reminders', 'Reminders and watchlist'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['keys', 'API keys'],
-  ['backups', 'Backups and restore points'], ['about', 'System']];
+// In the Settings home's groups' order (settings.js GROUPS): Watching, Library, Personal, System.
+const WANT = [['guide', 'Guide'], ['sports', 'Sports'], ['reminders', 'Reminders and watchlist'], ['playback', 'Playback'], ['audio', 'Audio and subtitles'], ['recording', 'Recording and live pause'],
+  ['playlists', 'Playlists and accounts'], ['channels', 'Channels and groups'], ['names', 'Channel and group names'], ['vod', 'Movies and shows'], ['media', 'My media'], ['plex', 'Plex'],
+  ['profiles', 'Profiles'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['remote', 'Remote and buttons'], ['language', 'Language'],
+  ['connect', 'Phone app and web editor'], ['keys', 'Online services'], ['backups', 'Backups and restore points'], ['about', 'System']];
 // Page names that are gone: nothing may still send people there.
 const OLD = [/Groups, sorting, hidden/, /Guide, start screen, reminders/, /Playlists and guide/, /Channel name editor/, /Settings > Channel names\b/, /Settings > Diagnostics/,
   /Changes and restore points/, /Playback and buffering/, /Settings > Remote control/, /Updates and about/, /movies only for now/, /> Network (set )?to Automatic/,
@@ -44,7 +45,7 @@ const OLD = [/Groups, sorting, hidden/, /Guide, start screen, reminders/, /Playl
   await ev(() => { TIVIBRO_VERSION = '0.6.0-alpha.99'; if (UI.modalOpen) UI.close(); Views.switchTab('settings'); Settings.open(); });
   await page.waitForTimeout(600);
 
-  // 1. The sections: every one on the TV's Settings home (tiles for the everyday ones, chips for the rest), and
+  // 1. The sections: every one on the TV's Settings home (all tiles now; chips on the phone), and
   // in order, with their ids, on the phone.
   const home = await ev(() => [].map.call(document.querySelectorAll('.set-home .sh-tile b, .set-home .sh-chip span'), (d) => d.innerText.trim()));
   ok('the TV\'s Settings home has all ' + WANT.length + ' sections', home.slice().sort().join('|') === WANT.map((w) => w[1]).sort().join('|'), home.join(' | '));
