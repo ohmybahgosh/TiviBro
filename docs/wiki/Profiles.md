@@ -8,7 +8,8 @@ Until you add a profile nothing changes: no question at start and nothing new in
 
 - **Who's watching?** comes up when TiviBro starts (turn it off in Settings > Profiles to open in the profile used last).
 - The top of the menu shows the profile in use; **OK** there switches.
-- A profile can have its own PIN, asked when switching to it.
+- A profile can have its own PIN, a Kids profile too.  It's asked every time someone picks that profile, in Who's watching at start too, with the Who's watching screen kept behind it so nothing of the profile shows first.  **Back** there can't skip it.
+- While another profile is in use, opening a different profile's page in Settings > Profiles (its PIN, deleting it) asks for the first profile's PIN, when it has one.
 - Each profile's page has **Plex user**: the Plex Home person it watches as, with their watched marks and limits.  Switching profile switches Plex too.
 - Trakt stays with the first profile, so another profile's watching never goes to your Trakt.
 

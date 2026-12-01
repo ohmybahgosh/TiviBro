@@ -80,5 +80,18 @@ function lookup(client, q) { return new Promise((res, rej) => client.lookup(q, (
   assert.equal(pg.trailer, 'abcdefghijk');
   assert(pageCalls[0].includes('/movie/7?') && pageCalls[0].includes('append_to_response=credits,recommendations,similar,videos'));
   await assert.rejects(lookup(pc, { page: 'tmdb:7&x=1', language: 'en' }), /valid TMDB/);
+  // Discussion #36: a guide title in French ("Le Parrain"), details in English: found by searching in French too.
+  const fr = [];
+  const gl = M.create({ credential: 'demo-token', read: (url, headers, cb) => {
+    fr.push(url);
+    if (url.includes('/search/movie') && url.includes('language=fr-FR')) return cb(null, { results: [{ id: 238, title: 'Le Parrain', original_title: 'The Godfather', release_date: '1972-03-14', vote_count: 20000, popularity: 90 }] });
+    if (url.includes('/search/movie')) return cb(null, { results: [{ id: 238, title: 'The Godfather', original_title: 'The Godfather', release_date: '1972-03-14', vote_count: 20000, popularity: 90 }] });
+    cb(null, { id: 238, title: 'The Godfather', overview: 'Mafia.', release_date: '1972-03-14', genres: [], runtime: 175, images: { posters: [], backdrops: [] } });
+  } });
+  const gfr = await lookup(gl, { guide: 'strong', title: 'Le Parrain', language: 'en', alts: ['fr'] });
+  assert.equal(gfr.metadata && gfr.metadata.id, 'tmdb:238'); assert.equal(gfr.metadata.title, 'The Godfather');
+  assert(fr.some(u => u.includes('/search/movie') && u.includes('language=en-US')) && fr.some(u => u.includes('/search/movie') && u.includes('language=fr-FR')), 'English first, then French');
+  const gno = await lookup(gl, { guide: 'strong', title: 'Le Parrain', language: 'en' });
+  assert(gno.miss, 'without the other language it stays a miss');
   console.log('PASS TMDB locale, per-field fallback, artwork, matching, IMDb migration and missing-key behavior');
 })().catch(e => { console.error(e); process.exitCode = 1; });

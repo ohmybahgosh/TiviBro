@@ -102,6 +102,22 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await page.waitForTimeout(600);
   ok('picking Ann there, with her PIN', await ev(() => Profiles.current().id) === 'ann' && !(await ev(() => !!document.querySelector('.who-screen'))));
 
+  // Discussion #184: every pick asks its PIN (the profile used last too), the screen stays behind the PIN box, and
+  // Back can't step round it.
+  await page.reload();
+  await page.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 60000 });
+  await page.waitForTimeout(2500);
+  ok('at start in Ann\'s profile: Who\'s watching again', await ev(() => !!document.querySelector('.who-screen') && Profiles.current().id === 'ann'));
+  await key('Escape', 600);
+  ok('Back there asks Ann\'s PIN, over the screen (nothing behind shows)', await ev(() => UI.modalOpen && !!document.querySelector('.who-screen') && document.body.classList.contains('who-pin') && +getComputedStyle(document.querySelector('.modal')).zIndex > +getComputedStyle(document.querySelector('.who-screen')).zIndex));
+  for (const d of '1111') await key(d, 120);
+  await page.waitForTimeout(500);
+  ok('a wrong PIN: Who\'s watching stays', await ev(() => !!document.querySelector('.who-screen') && !UI.modalOpen));
+  await key('Enter', 600);
+  for (const d of '4321') await key(d, 120);
+  await page.waitForTimeout(600);
+  ok('the right PIN: in, the screen gone', await ev(() => Profiles.current().id === 'ann' && !document.querySelector('.who-screen')));
+
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();
   console.log(fails ? fails + ' profile check(s) failed' : 'all profile checks passed');

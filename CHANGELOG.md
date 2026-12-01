@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Profile PINs are asked every time.**  Picking a profile with a PIN in Who's watching asks it, the profile used last too, with the Who's watching screen kept behind the PIN box, and Back can't skip it (discussion #184).  A Kids profile can have its own PIN.  While another profile is in use, a different profile's page in Settings > Profiles asks for the first profile's PIN.
+
+- **OK on a channel in the Channels screen** can preview first, then go fullscreen, as the guide can (discussion #230).
+
+- **Movies on now finds movies whose guide titles are in another language.**  A title that finds nothing is looked up again in the language of the channel's country and the TV's own, the details still in yours (discussion #36).
+
+- **The public guide reads at most six files at once on a TV with 2 GB of memory or less** (issue #231: twelve at once while a channel played closed a 2 GB TV).
+
 ## 0.6.0 (alpha 249, 2026-12-01)
 
 Pre-release: expect rough edges, and keep a backup before installing.

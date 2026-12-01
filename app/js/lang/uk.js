@@ -3148,5 +3148,8 @@ I18n.add('uk', {
   "{x} MB": "{x} МБ",
   "{x} MB free": "вільно {x} МБ",
   "{x} cleared": "Очищено {x}",
-  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} від видалених плейлистів і роботи, яку попередній сеанс не завершив"
+  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} від видалених плейлистів і роботи, яку попередній сеанс не завершив",
+  "Asked whenever someone picks this profile, at start too.  Optional.": "Запитується щоразу, коли хтось вибирає цей профіль, і під час запуску.  Необов'язково.",
+  "OK on a channel in the Channels screen": "OK на каналі на екрані «Канали»",
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "«Спершу перегляд» вмикає канал у вікні за першим OK і на весь екран за другим, як у телегіді.  Якщо перегляд на екрані «Канали» увімкнено, канал, на якому ви стоїте, там уже грає."
 });

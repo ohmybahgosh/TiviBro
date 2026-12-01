@@ -51,7 +51,11 @@ var Movies = (function () {
     if (loaded) return loaded;
     loaded = (Store.bigGet ? Store.bigGet(KEY) : Promise.resolve(null)).then(function (v) {
       var now = Date.now();
-      if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { if (v[k] && now - v[k].at < KEEP) cache[k] = v[k]; });
+      /* Misses kept from before titles were also looked up in the guide's own language (discussion #36): dropped once,
+         so they are asked again that way.  Matches stay. */
+      var retry = !Store.settings.moviesLangs;
+      if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { if (v[k] && now - v[k].at < KEEP && !(retry && !v[k].m)) cache[k] = v[k]; });
+      if (retry) { Store.settings.moviesLangs = 1; try { Store.saveSettings(); } catch (e) {} }
       trimCache();
       ver++;
       // The copy from before tvmovies2 (up to 2 MB on the TV's storage): not read any more.
@@ -110,12 +114,23 @@ var Movies = (function () {
       pump();
     });
   }
+  /* The languages a channel's titles may be in, besides the one details come in (discussion #36: a guide with local
+     titles, "Le Parrain", and English details matched nearly nothing): the country its name starts with ("|FR|",
+     "FR:", "DE -"), then the TV's own menu language.  The helper tries them in turn when the first finds no match. */
+  var CC_LANG = { FR: 'fr', BE: 'fr', CH: 'de', DE: 'de', AT: 'de', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', LAT: 'es', IT: 'it', NL: 'nl',
+    PT: 'pt', BR: 'pt', PL: 'pl', TR: 'tr', RU: 'ru', UA: 'uk', HR: 'hr', RS: 'hr', BA: 'hr', IN: 'hi', AE: 'ar', SA: 'ar', EG: 'ar', MA: 'ar', DZ: 'ar', TN: 'ar' };
+  function altLangs(c) {
+    var out = [], own = String((MediaStore.preferences() || {}).language || 'en').slice(0, 2);
+    var m = /^\s*[|\[(]?\s*([A-Za-z]{2,3})\s*[|\]):\-]/.exec((c && c.n) || ''), cc = m ? m[1].toUpperCase() : '';
+    [CC_LANG[cc], String(navigator.language || '').slice(0, 2).toLowerCase()].forEach(function (l) { if (l && l !== own && out.indexOf(l) < 0) out.push(l); });
+    return out;
+  }
   function pump() {
     if (busy || !queue.length || !on() || typeof Media === 'undefined' || !Media.guideLookup) return;
     busy = true;
     var w = queue.shift();
     var d = w.c && Epg.desc ? Epg.desc(w.c, w.p) : '';
-    Media.guideLookup(w.t, w.y, w.st, d).then(function (r) {
+    Media.guideLookup(w.t, w.y, w.st, d, altLangs(w.c)).then(function (r) {
       var m = r && r.metadata;
       cache[w.key] = { at: Date.now(), s: w.st, m: m ? lite(m) : 0 };
       ver++; save();

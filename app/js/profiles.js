@@ -58,11 +58,14 @@ var Profiles = (function () {
   }
 
   /* Switch to profile [id]: its PIN first when it has one; leaving a Kids profile asks for the parental PIN (none set:
-     no question, as nothing guards it).  Then everything follows: lists, progress, look, Plex user, the menu. */
-  function switchTo(id, done) {
+     no question, as nothing guards it).  Then everything follows: lists, progress, look, Plex user, the menu.
+     opts.always: the PIN even for the profile already in use (Who's watching, discussion #184: picking the profile
+     used last skipped it).  opts.cancel: a PIN cancelled or wrong. */
+  function switchTo(id, done, opts) {
+    opts = opts || {};
     var to = byId(id), from = current();
     if (!to) return;
-    if (to.id === from.id) { if (done) done(); return; }
+    if (to.id === from.id) { if (opts.always && to.pin) return askPin(T('{x}\'s PIN', { x: RAW(to.name) }), to, function () { if (done) done(); }, opts.cancel); if (done) done(); return; }
     function go() {
       swapLook(from.id, to.id);
       Store.useProfile(to.id);
@@ -78,19 +81,28 @@ var Profiles = (function () {
       U.toast(T('Watching as {x}', { x: RAW(to.name) }), 3000);
       if (done) done();
     }
-    function own() { if (to.pin) return askPin(T('{x}\'s PIN', { x: RAW(to.name) }), to, go); go(); }
-    if (from.kids && typeof Parental !== 'undefined' && Parental.enabled()) return Parental.ask(T('Parental PIN to leave this profile'), own);
+    function own() { if (to.pin) return askPin(T('{x}\'s PIN', { x: RAW(to.name) }), to, go, opts.cancel); go(); }
+    if (from.kids && typeof Parental !== 'undefined' && Parental.enabled()) return Parental.ask(T('Parental PIN to leave this profile'), own, opts.cancel);
     own();
   }
   // Profile [p]'s own PIN: the action after the right one, a toast after a wrong one (five wrong: 30 s wait).
   var fails = 0, lockUntil = 0;
-  function askPin(title, p, then) {
-    if (Date.now() < lockUntil) { U.toast(T('Too many wrong PINs.  Try again in {n}s', { n: Math.ceil((lockUntil - Date.now()) / 1000) })); return; }
+  function askPin(title, p, then, cancel) {
+    if (Date.now() < lockUntil) { U.toast(T('Too many wrong PINs.  Try again in {n}s', { n: Math.ceil((lockUntil - Date.now()) / 1000) })); if (cancel) cancel(); return; }
     UI.pin(title, function (v) {
       if (hash(p.id, v) === p.pin) { fails = 0; then(); return; }
       if (++fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; }
       U.toast(T('Wrong PIN'));
-    });
+      if (cancel) cancel();
+    }, cancel);
+  }
+  /* Something only the first profile (the TV's owner) may do while another is in use: another profile's PIN, deleting
+     one (discussion #184).  Its PIN first when it has one; in the first profile, at once. */
+  function asAdmin(then) {
+    if (!current().id) return then();
+    var m = me();
+    if (!m.pin) return then();
+    askPin(T('{x}\'s PIN', { x: RAW(m.name) }), m, then);
   }
 
   /* ---------- Who's watching ---------- */
@@ -119,15 +131,25 @@ var Profiles = (function () {
     var prev = UI.getHandler();
     who = { el: el, prev: prev };
     function paint() { [].forEach.call(row.children, function (n, i) { n.classList.toggle('sel', i === at); }); }
-    function pick() { var p = list[at]; close(); switchTo(p.id, done); }
-    paint();
-    UI.setHandler(function (a) {
+    /* The screen stays while a PIN is asked, so nothing of the profile behind it shows (discussion #184); the PIN box
+       comes over it (who-pin).  Every pick asks its PIN, the profile used last too. */
+    function pick() {
+      var p = list[at];
+      document.body.classList.add('who-pin');
+      switchTo(p.id, function () { document.body.classList.remove('who-pin'); close(); if (done) done(); },
+        { always: true, cancel: function () { document.body.classList.remove('who-pin'); if (who) UI.setHandler(keys); } });
+    }
+    // Back: the profile in use, as it was; one with a PIN asks it, so Back can't step round it.
+    function back() { if (current().pin) { at = Math.max(0, list.findIndex(function (p) { return p.id === current().id; })); paint(); return pick(); } close(); if (done) done(); }
+    function keys(a) {
       if (a === 'left' && at > 0) { at--; paint(); }
       else if (a === 'right' && at < list.length - 1) { at++; paint(); }
       else if (a === 'ok') pick();
-      else if (a === 'back') { close(); if (done) done(); }
+      else if (a === 'back') back();
       return true;
-    });
+    }
+    paint();
+    UI.setHandler(keys);
   }
   function close() { if (!who) return; var w = who; who = null; if (w.el.parentNode) w.el.parentNode.removeChild(w.el); UI.setHandler(w.prev); }
   /* At start (app.js, before the last channel plays): Who's watching once, when profiles are on and it isn't turned
@@ -206,7 +228,7 @@ var Profiles = (function () {
   return {
     COLOURS: COLOURS, COLOUR_NAMES: COLOUR_NAMES, KID_TABS: KID_TABS, MAX: MAX,
     on: on, all: all, byId: byId, current: current, kids: kids, allow: allow, tabOk: tabOk, catOk: catOk,
-    switchTo: switchTo, choose: choose, atStart: atStart, close: close, get open() { return !!who; },
+    switchTo: switchTo, choose: choose, asAdmin: asAdmin, atStart: atStart, close: close, get open() { return !!who; },
     add: add, rename: rename, setColour: setColour, setPin: setPin, clearPin: clearPin, remove: remove, setAllow: setAllow,
     _test: { swapLook: swapLook, hash: hash }
   };

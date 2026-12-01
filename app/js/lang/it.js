@@ -3161,5 +3161,8 @@ I18n.add('it', {
   "{x} MB": "{x} MB",
   "{x} MB free": "{x} MB liberi",
   "{x} cleared": "{x} cancellati",
-  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} da playlist che non ci sono più e da lavoro che una sessione precedente non ha finito"
+  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} da playlist che non ci sono più e da lavoro che una sessione precedente non ha finito",
+  "Asked whenever someone picks this profile, at start too.  Optional.": "Chiesto ogni volta che qualcuno sceglie questo profilo, anche all'avvio.  Facoltativo.",
+  "OK on a channel in the Channels screen": "OK su un canale nella schermata Canali",
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Anteprima prima lo riproduce nella finestra al primo OK e passa a schermo intero al secondo, come nella Guida.  Con Anteprima nella schermata Canali attiva, il canale su cui ti trovi è già in riproduzione lì."
 });

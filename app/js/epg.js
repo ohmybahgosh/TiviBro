@@ -1332,7 +1332,10 @@ var Epg = (function () {
        first, and no sports files: 14 files at once closed a 1 GB TV again and again (issue #112). */
     /* A big list counts as short of memory here even with Memory-safe off: twelve files at once restarted a 2 GB TV
        with 57,800 channels twice (issue #210). */
-    if (((typeof Player !== 'undefined' && Player.memSafe) || big) && sfiles.length + cfiles.length > 6) {
+    /* And on a TV with 2 GB or less: twelve files at once while a channel played closed a 2 GB A1 with 5,800 channels
+       (issue #231).  The browser says 2 for 2 GB and less, 4 or 8 above. */
+    var twoGB = navigator.deviceMemory > 0 && navigator.deviceMemory <= 2;
+    if (((typeof Player !== 'undefined' && Player.memSafe) || big || twoGB) && sfiles.length + cfiles.length > 6) {
       sfiles = []; sport = [];
       if (cfiles.length > 6) {
         Log.info('epg', 'Public guide: ' + cfiles.length + ' files is too many for this TV\'s memory; reading 6, for the countries with the most channels');

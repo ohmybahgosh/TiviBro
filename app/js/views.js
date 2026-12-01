@@ -665,7 +665,7 @@ var Views = (function () {
     if (pick) UI.hints([['', 'OK  select or unselect'], ['red', I18n.t('Actions ({n} selected)', { n: pick.size })], ['', 'Back  done']]);
     else if (lvis) UI.hints([['', 'OK  tick or untick', 'ok'], ['', 'CH +/−  a page', 'chup'], ['', 'Back  save and finish', 'back'], ['red', 'All, none, no guide']]);
     else {
-      var h = [['', zone === 'groups' ? 'OK  open group' : 'OK  watch fullscreen', 'ok'], ['', 'Hold OK  options', 'hold'], ['', zone === 'groups' ? 'Back or ◀  menu bar' : 'Back or ◀  groups', 'back']];
+      var h = [['', zone === 'groups' ? 'OK  open group' : Store.settings.chanOk === 'preview' ? 'OK  play in the window, OK again for fullscreen' : 'OK  watch fullscreen', 'ok'], ['', 'Hold OK  options', 'hold'], ['', zone === 'groups' ? 'Back or ◀  menu bar' : 'Back or ◀  groups', 'back']];
       var vlz = zone === 'groups' ? groupsVL : chansVL;
       if (vlz && vlz.items.length > vlz.visible) h.push(['', 'CH +/−  page', 'chup']);
       ['red', 'green', 'yellow', 'blue'].forEach(function (b) {
@@ -869,7 +869,9 @@ var Views = (function () {
       previewDeb.cancel();
       var c = chansVL.current();
       if (!c) return true;
-      if (!playing || playing.k !== c.k || mode !== 'live') startChannel(c, false, goFull);
+      /* Settings > Appearance > OK on a channel in the Channels screen (discussion #230): "Preview first" plays it in
+         the window with the first OK and goes fullscreen with the second, as the Guide can. */
+      if (!playing || playing.k !== c.k || mode !== 'live') { if (Store.settings.chanOk === 'preview') startChannel(c, true); else startChannel(c, false, goFull); }
       else goFull();
     }
     else if (a === 'back') { setZone('groups'); armExit(); }

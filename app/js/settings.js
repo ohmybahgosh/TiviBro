@@ -1731,7 +1731,7 @@ var Settings = (function () {
     tidyRows(out);
     // The Channels screen and where the lists open, from Appearance.
     out.push(head('Channels screen'));
-    out = out.concat(also('look', ['Channels screen in the menu', 'Preview on the Channels screen', 'Lists open on', 'Group to open on']));
+    out = out.concat(also('look', ['Channels screen in the menu', 'Preview on the Channels screen', 'OK on a channel in the Channels screen', 'Lists open on', 'Group to open on']));
     out.push(head('Reset'));
     out.push(action('Reset this playlist\'s edits', 'Removes your groups, renames, guide assignments and hidden items.', function () {
       UI.confirm('Clear every group, rename and hidden item for this playlist?', 'Reset', function () { Store.resetEdits(); relist(); build(); });
@@ -2239,6 +2239,9 @@ var Settings = (function () {
       function () { return s.startTab === 'live' || s.channelsTab === true; }, function (v) { if (s.startTab === 'live') { U.toast('TiviBro starts on the Channels screen, so it stays in the menu'); return; } s.channelsTab = v; save(); Views.buildTabs(); }));
     out.push(toggle('Turn on last channel at launch', '', function () { return s.resumeLast; }, function (v) { s.resumeLast = v; save(); }));
     out.push(toggle('Preview on the Channels screen', 'Plays the channel you rest on.  Turn off on very slow TVs for the snappiest list.', function () { return s.previewPlay; }, function (v) { s.previewPlay = v; save(); }));
+    // Discussion #230: the Channels screen's OK like the Guide's (guideOk).
+    out.push(choice('OK on a channel in the Channels screen', 'Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.',
+      ['full', 'preview'], ['Fullscreen right away', 'Preview first, then fullscreen'], function () { return s.chanOk === 'preview' ? 'preview' : 'full'; }, function (v) { s.chanOk = v; save(); }));
     out.push(toggle('Press Back twice to exit', 'Then the TV asks whether to exit.', function () { return s.exitTwice; }, function (v) { s.exitTwice = v; save(); }));
     out.push(head('Colours'));
     var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));
@@ -2378,7 +2381,10 @@ var Settings = (function () {
     }
     P.all().forEach(function (p) {
       var inUse = p.id === P.current().id;
-      out.push(page(I18n.raw(p.name), (p.kids ? T('Kids') : '') + (inUse ? (p.kids ? '  ·  ' : '') + T('In use') : ''), I18n.raw(p.name), function () { return profileRows(p.id); }));
+      var it = page(I18n.raw(p.name), (p.kids ? T('Kids') : '') + (inUse ? (p.kids ? '  ·  ' : '') + T('In use') : ''), I18n.raw(p.name), function () { return profileRows(p.id); });
+      // Another profile's page, from a profile that isn't the first: the first profile's PIN first (discussion #184).
+      if (!inUse) { var open0 = it.action; it.action = function () { P.asAdmin(open0); }; }
+      out.push(it);
     });
     if (P.all().length < P.MAX) out.push(action('Add a profile…', '', function () { P.add(function () { build(); Views.buildTabs(); }); }));
     out.push(toggle('Ask who\'s watching at start', 'Off: TiviBro opens in the profile used last.  The top of the menu switches either way.', function () { return S().profileAsk !== false; }, function (v) { S().profileAsk = v; save(); }));
@@ -2392,10 +2398,9 @@ var Settings = (function () {
     out.push(action(inUse ? T('In use now') : T('Watch as this profile'), '', function () { if (!inUse) P.switchTo(p.id, function () { build(); }); }, function () { return inUse ? '✓' : '›'; }));
     out.push(action('Name', '', function () { UI.prompt('Profile name', P.byId(id).name, function (n) { P.rename(id, n); build(); Views.buildTabs(); }); }, function () { return I18n.raw(P.byId(id).name); }));
     out.push(choice('Colour', '', P.COLOURS, P.COLOUR_NAMES, function () { return P.byId(id).colour; }, function (v) { P.setColour(id, v); save(true); Views.buildTabs(); }));
-    if (!p.kids) {
-      out.push(action(p.pin ? T('Change PIN…') : T('Set a PIN…'), T('Asked when switching to this profile.  Optional.'), function () { P.setPin(id, build); }));
-      if (p.pin) out.push(action('Remove PIN', '', function () { P.clearPin(id); build(); }));
-    }
+    // Kids profiles can have one too: asked when someone picks it (leaving it still asks for the parental PIN).
+    out.push(action(p.pin ? T('Change PIN…') : T('Set a PIN…'), T('Asked whenever someone picks this profile, at start too.  Optional.'), function () { P.setPin(id, build); }));
+    if (p.pin) out.push(action('Remove PIN', '', function () { P.clearPin(id); build(); }));
     if (typeof Plex !== 'undefined' && Plex.signedIn && Plex.signedIn()) out.push(action('Plex user', 'Who this profile watches Plex as, with their own watched marks and limits.', function () { plexFor(id); },
       function () { return I18n.raw(Plex.userOf(id) || (inUse ? Plex.user().name || '' : T('The one in use'))); }));
     if (p.id && !inUse) out.push(action('Delete profile', 'Its Favorites, recent channels and progress go with it.', function () {

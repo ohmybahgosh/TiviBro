@@ -223,7 +223,7 @@ Long lists: **CH + / −** moves a page at a time everywhere, and holding **▲*
 </p>
 </details>
 
-The **Channels** screen (in the side menu when **Channels screen in the menu** is on, or **Green** in the guide) is the same list in TiviMate's classic layout: groups on the left, channels in the middle, the preview and details on the right.  Resting on a channel plays it in the preview (**Preview in channel list**); **OK** goes fullscreen.  Pick which screen opens first with **Start screen**.
+The **Channels** screen (in the side menu when **Channels screen in the menu** is on, or **Green** in the guide) is the same list in TiviMate's classic layout: groups on the left, channels in the middle, the preview and details on the right.  Resting on a channel plays it in the preview (**Preview on the Channels screen**); **OK** goes fullscreen.  Or set **OK on a channel in the Channels screen** to *Preview first, then fullscreen*, as the guide can: the first **OK** plays it in the window, the second goes fullscreen.  Pick which screen opens first with **Start screen**.
 
 <p align="center">
   <a href="https://tivibro.app/view/#tv-channels"><img src="screenshots/tv-channels.png" width="100%" alt="The Channels screen"></a>
@@ -531,7 +531,7 @@ With your own free TMDB token saved (Settings > Online services), or without one
 - **In the phone app:** an **On now** tab with the same posters and genre shelves; tap one for its backdrop, title logo, plot and channels (watch on the TV, or a reminder for one starting later).  Movies in the phone's guide and schedules show their poster.
 - **The Movies on now screen,** in the side menu while a token is saved: big posters of the movies on now and starting in the next three hours, the one you're on large at the top over its backdrop, with its title logo (or its title when TMDB has no logo), its channel, time left, year, genres, rating and plot.  A movie on several channels is there once.  Each poster says whether it's on: the guide's **LIVE** badge and a progress bar for one playing now, or how soon it starts ("IN 35 MIN", or the time when it's more than an hour off) on a quieter poster for one starting later, and each shelf says what's in it under its name ("9 movies, join in progress", "3 playing now, 2 starting soon").  Under **Playing now** and **Starting soon** come the same movies by genre (playing now first in each) (**Action**, **Comedy**, **Family**…): a shelf for each genre with two or more of them, the biggest first, up to ten.  **OK** watches it fullscreen (Back comes back to Movies on now, on the same movie); for one starting later, **OK** asks whether to set a reminder or watch the channel now (the cursor starts on **Cancel**, so a stray press sets nothing).  **Hold OK** or **Red** lists the channels showing it, soonest first, with a reminder on any of them, or the guide.  A movie on more than five channels shows the first four and **All N showings…** for the rest.
 
-Which programmes are movies: the guide's own **Movie** category, a year in the title ("Bridesmaids (2011)") or "Movie:", anything 75 minutes or longer on a movie channel (HBO, Cinemax, Starz, TCM, a "Movies" group…), and other programmes 80 minutes to 4 hours long that aren't news, sport or a show.  TMDB (or TheTVDB) has the last word: a movie of exactly that title (and year), and for the last kind also well known and not a TV series of the same name.  Only the programme titles (and years) leave the TV.  Answers are kept on the TV for 30 days, so after the first day only a few titles an hour are looked up.  Turn it off with **Movie details in the guide**, or just the group with **Show Movies on now** (Settings > Channels and groups).
+Which programmes are movies: the guide's own **Movie** category, a year in the title ("Bridesmaids (2011)") or "Movie:", anything 75 minutes or longer on a movie channel (HBO, Cinemax, Starz, TCM, a "Movies" group…), and other programmes 80 minutes to 4 hours long that aren't news, sport or a show.  TMDB (or TheTVDB) has the last word: a movie of exactly that title (and year), and for the last kind also well known and not a TV series of the same name.  Only the programme titles (and years) leave the TV.  A guide in another language than your details is fine: a title that finds nothing is looked up again in the language of the channel's country (from its name, "|FR|", "DE:") and in your TV's own menu language, and the details still come in yours.  Answers are kept on the TV for 30 days, so after the first day only a few titles an hour are looked up.  Turn it off with **Movie details in the guide**, or just the group with **Show Movies on now** (Settings > Channels and groups).
 
 ### TV series in the guide
 
@@ -858,7 +858,8 @@ Until you add a profile nothing changes: no question at start and nothing new in
 
 - **Who's watching?** comes up when TiviBro starts (turn it off in Settings > Profiles to open in the profile used last).
 - The top of the menu shows the profile in use; **OK** there switches.
-- A profile can have its own PIN, asked when switching to it.
+- A profile can have its own PIN, a Kids profile too.  It's asked every time someone picks that profile, in Who's watching at start too, with the Who's watching screen kept behind it so nothing of the profile shows first.  **Back** there can't skip it.
+- While another profile is in use, opening a different profile's page in Settings > Profiles (its PIN, deleting it) asks for the first profile's PIN, when it has one.
 - Each profile's page has **Plex user**: the Plex Home person it watches as, with their watched marks and limits.  Switching profile switches Plex too.
 - Trakt stays with the first profile, so another profile's watching never goes to your Trakt.
 
@@ -1499,7 +1500,7 @@ Nothing here but **Add a profile** until there is a second profile.  See [Profil
 | Setting | Choices | What it does |
 |---|---|---|
 | **Add a profile** | | A name, then whether it's for a child.  The first time, your own profile's name too.  Up to 6 profiles. |
-| **A profile's page** | | **Watch as this profile**, **Name**, **Colour**, **Set a PIN** (a grown-up's, optional), **Plex user**, **Delete profile** (not the one in use; its Favorites and progress go with it). |
+| **A profile's page** | | **Watch as this profile**, **Name**, **Colour**, **Set a PIN** (optional, a Kids profile's too), **Plex user**, **Delete profile** (not the one in use; its Favorites and progress go with it). |
 | **What this profile can watch** | | A Kids profile's page: **Channel groups**, **Movie categories**, **Show categories**, and Movies, Shows, My media and Plex **in the menu**. |
 | **Ask who's watching at start** | **On** · Off | Off: TiviBro opens in the profile used last. |
 

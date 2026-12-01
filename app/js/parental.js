@@ -7,8 +7,9 @@ var Parental = (function () {
   function enabled() { return !!Store.settings.pin; }
   function scope(kind) { var s = Store.settings.pinScope; return s === 'both' || s === kind; }
 
-  function check(cb, title) {
-    if (Date.now() < lockUntil) { U.toast('Too many wrong PINs.  Try again in ' + Math.ceil((lockUntil - Date.now()) / 1000) + 's'); return; }
+  // cancel (optional): the PIN box closed, a wrong PIN, or the wait after too many (Who's watching, profiles.js).
+  function check(cb, title, cancel) {
+    if (Date.now() < lockUntil) { U.toast('Too many wrong PINs.  Try again in ' + Math.ceil((lockUntil - Date.now()) / 1000) + 's'); if (cancel) cancel(); return; }
     UI.pin(title || 'Enter PIN', function (v) {
       if (hash(v) === Store.settings.pin) {
         fails = 0;
@@ -18,8 +19,9 @@ var Parental = (function () {
         fails++;
         if (fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; }
         U.toast('Wrong PIN');
+        if (cancel) cancel();
       }
-    });
+    }, cancel);
   }
 
   // Run cb now, or after the PIN, depending on what is being opened.
@@ -57,6 +59,6 @@ var Parental = (function () {
     throw Object.assign(new Error('Wrong PIN'), { code: 'pin' });
   }
   // ask(title, cb): the PIN now, whatever it guards (leaving a Kids profile, profiles.js).
-  return { gate: gate, ask: function (title, cb) { check(cb, title); }, change: change, remove: remove, enabled: enabled, phoneOk: phoneOk, lock: function () { unlocked = false; },
+  return { gate: gate, ask: function (title, cb, cancel) { check(cb, title, cancel); }, change: change, remove: remove, enabled: enabled, phoneOk: phoneOk, lock: function () { unlocked = false; },
     blockedOk: function (c) { return kidOk(c) && (!enabled() || unlocked || !scope('channels') || !Library.isBlocked(c)); } };
 })();

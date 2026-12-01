@@ -3269,5 +3269,8 @@ I18n.add('ru', {
   "{x} MB": "{x} МБ",
   "{x} MB free": "свободно {x} МБ",
   "{x} cleared": "Очищено {x}",
-  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} от удалённых плейлистов и работы, которую прошлый сеанс не закончил"
+  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} от удалённых плейлистов и работы, которую прошлый сеанс не закончил",
+  "Asked whenever someone picks this profile, at start too.  Optional.": "Запрашивается каждый раз, когда кто-то выбирает этот профиль, и при запуске.  Необязательно.",
+  "OK on a channel in the Channels screen": "OK на канале на экране «Каналы»",
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "«Сначала превью» включает канал в окне по первому OK и на весь экран по второму, как в телегиде.  Если включено превью на экране «Каналы», канал, на котором вы стоите, там уже играет."
 });

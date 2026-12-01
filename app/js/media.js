@@ -1236,9 +1236,10 @@ var Media = (function () {
   }
   // A guide programme that may be a movie (movies.js): { metadata } or { miss }.
   // description: the guide's, which tells apart films of one name when there's no year (media-metadata.js).
-  function guideLookup(title, year, strength, description) {
+  // alts: other languages the title may be in (movies.js altLangs), tried by the helper when the first finds nothing.
+  function guideLookup(title, year, strength, description, alts) {
     if (!metaWho('movie')) return Promise.reject(new Error('No TMDB token'));
-    return ask('metadata', metaAuth({ guide: strength || 'weak', title: title, year: year || '', description: String(description || '').slice(0, 1500), language: MediaStore.preferences().language }), 25000)
+    return ask('metadata', metaAuth({ guide: strength || 'weak', title: title, year: year || '', description: String(description || '').slice(0, 1500), language: MediaStore.preferences().language, alts: (alts || []).slice(0, 3) }), 25000)
       .then(function (r) { if (r.error) throw new Error(r.message); return r; });
   }
   /* Where details come from, per kind (Settings > Movies and shows > Movie details from, Show details from), like

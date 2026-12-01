@@ -3148,5 +3148,8 @@ I18n.add('hi', {
   "{x} MB": "{x} MB",
   "{x} MB free": "{x} MB खाली",
   "{x} cleared": "{x} साफ़ किया",
-  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} उन प्लेलिस्ट से जो अब नहीं हैं, और पिछले सत्र के अधूरे काम से"
+  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} उन प्लेलिस्ट से जो अब नहीं हैं, और पिछले सत्र के अधूरे काम से",
+  "Asked whenever someone picks this profile, at start too.  Optional.": "जब भी कोई यह प्रोफ़ाइल चुनता है, शुरू में भी, पूछा जाता है।  वैकल्पिक।",
+  "OK on a channel in the Channels screen": "चैनल स्क्रीन में किसी चैनल पर OK",
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "पहले प्रीव्यू: पहले OK पर विंडो में चलता है और दूसरे पर फ़ुलस्क्रीन, जैसे गाइड में।  चैनल स्क्रीन पर प्रीव्यू चालू हो तो जिस चैनल पर आप रुके हैं वह वहाँ पहले से चलता है।"
 });

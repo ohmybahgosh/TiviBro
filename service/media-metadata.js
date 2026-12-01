@@ -441,8 +441,23 @@ function create(opts) {
     });
     return out.slice(0, 60);
   }
+  /* q.alts: other languages the guide's title may be in ("Le Parrain" is The Godfather only in French, discussion #36):
+     each searched in turn when the one before found no film of that exact title.  Details still come in q.language. */
+  var GUIDE_LOCALES = { pt: 'pt-BR', pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', uk: 'uk-UA', hr: 'hr-HR', hi: 'hi-IN', ar: 'ar-SA' };
   function guideLookup(q, cb) {
-    var language = LOCALES[q.language] ? q.language : 'en', locale = LOCALES[language];
+    var language = LOCALES[q.language] ? q.language : 'en';
+    var alts = (Array.isArray(q.alts) ? q.alts : []).map(function (l) { return String(l || '').slice(0, 2); }).filter(function (l) { return (LOCALES[l] || GUIDE_LOCALES[l]) && l !== language; }).slice(0, 3);
+    var tries = [language].concat(alts);
+    (function next(i) {
+      if (i >= tries.length) return cb(null, { miss: true });
+      guideLookupIn(q, LOCALES[tries[i]] || GUIDE_LOCALES[tries[i]], language, function (e, r) {
+        if (!e && r && r.miss && i + 1 < tries.length) return next(i + 1);
+        cb(e, r);
+      });
+    })(0);
+  }
+  // One language's search for guideLookup: locale for the titles searched, language for the details given.
+  function guideLookupIn(q, locale, language, cb) {
     var title = str(q.title, 200).trim(), year = /^\d{4}$/.test(q.year || '') ? String(q.year) : '', weak = q.guide !== 'strong';
     if (!title || !normal(title)) return cb(null, { miss: true });            // (see guideTvLookup)
     request('/search/movie?query=' + encodeURIComponent(title) + '&language=' + locale + (year ? '&year=' + year : ''), function (e, r) {

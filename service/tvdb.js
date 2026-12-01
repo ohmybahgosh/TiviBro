@@ -125,7 +125,8 @@ var WEAK_MOVIE = 5000;
    year the guide gave (or a year either side).  Several left: the best known (TheTVDB's score; "Dune" is the 2021
    film, not the 1984 one).  A sure one (strong: the guide says Movie, or a year in its title) takes it; an unsure one
    (weak: any long programme) only a film people know (score WEAK_MOVIE or more) with a poster and a summary. */
-function guideMovie(title, year, strong, language, cb) {
+function guideMovie(title, year, strong, language, cb, detailsIn) {
+  var out = detailsIn || language;
   ask('/v1/search?type=movie&q=' + encodeURIComponent(title) + '&lang=' + language, function (e, r) {
     if (e) return cb(e);
     var all = (r && Array.isArray(r.results) ? r.results : []).filter(function (x) { return named(x, title) && (strong || (x.poster && x.overview)); });
@@ -136,12 +137,12 @@ function guideMovie(title, year, strong, language, cb) {
     var got = [];
     // Each candidate's details (kept, like every answer): the best known one wins.
     list.forEach(function (x) {
-      ask('/v1/movie/' + x.id + '?lang=' + language, function (e2, d) {
+      ask('/v1/movie/' + x.id + '?lang=' + out, function (e2, d) {
         got.push(!e2 && d && d.movie ? d.movie : null);
         if (got.length < list.length) return;
         var best = got.filter(Boolean).sort(function (a, b) { return (b.score || 0) - (a.score || 0); })[0];
         if (!best || (!strong && (best.score || 0) < WEAK_MOVIE)) return cb(null, { miss: true });
-        cb(null, { metadata: movie(best, language) });
+        cb(null, { metadata: movie(best, out) });
       });
     });
   });
@@ -166,7 +167,16 @@ function lookup(q, cb) {
   var title = str(q.title, 200).trim(), year = /^(19|20)\d\d$/.test(q.year || '') ? String(q.year) : '', strong = q.guide === 'strong', tv = q.kind === 'tv';
   if (!q.guide) return library(q, title, year, tv, language, cb);
   if (!title || !key(title)) return cb(null, { miss: true });
-  if (!tv) return guideMovie(title, year, strong, language, cb);
+  /* A movie: in q.alts too when the first finds none (discussion #36: local titles), the details in q.language. */
+  if (!tv) {
+    var alts = (Array.isArray(q.alts) ? q.alts : []).map(function (l) { return String(l || '').slice(0, 2); }).filter(function (l) { return LANGS.indexOf(l) >= 0 && l !== language; }).slice(0, 3);
+    return (function next(i) {
+      guideMovie(title, year, strong, i ? alts[i - 1] : language, function (e, r) {
+        if (!e && r && r.miss && i < alts.length) return next(i + 1);
+        cb(e, r);
+      }, language);
+    })(0);
+  }
   var cc3 = CC3[String(q.country || '').toUpperCase()] || '', list = names(title);
   // Each name in turn; a year that finds nothing is tried once without it (a guide's year can be the episode's).
   function tryName(i, withYear) {

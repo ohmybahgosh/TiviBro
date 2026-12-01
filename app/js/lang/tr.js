@@ -3161,5 +3161,8 @@ I18n.add('tr', {
   "{x} MB": "{x} MB",
   "{x} MB free": "{x} MB boş",
   "{x} cleared": "{x} temizlendi",
-  "{x} from playlists that are gone, and work an earlier session didn't finish": "Artık olmayan listelerden ve önceki bir oturumun bitirmediği işten {x}"
+  "{x} from playlists that are gone, and work an earlier session didn't finish": "Artık olmayan listelerden ve önceki bir oturumun bitirmediği işten {x}",
+  "Asked whenever someone picks this profile, at start too.  Optional.": "Biri bu profili her seçtiğinde, açılışta da sorulur.  İsteğe bağlı.",
+  "OK on a channel in the Channels screen": "Kanallar ekranında bir kanalda OK",
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Önce önizleme ilk OK ile pencerede oynatır, ikinci OK ile tam ekrana geçer, Rehberdeki gibi.  Kanallar ekranında önizleme açıksa, üzerinde durduğunuz kanal orada zaten oynar."
 });

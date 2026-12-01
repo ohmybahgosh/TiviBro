@@ -2008,6 +2008,8 @@ body:not(.full) .sp-bug,body.mv-open .sp-bug{display:none}
 
 /* Profiles (profiles.js): Who's watching, full screen, and the profile at the top of the menu. */
 .who-screen{position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:60;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:64px}
+/* A PIN asked from Who's watching comes over it (profiles.js pick). */
+body.who-pin .modal{z-index:70}
 .who-title{margin:0;font-size:64px;font-weight:800;color:var(--text)}
 .who-row{display:flex;gap:56px;justify-content:center}
 .who-one{display:flex;flex-direction:column;align-items:center;gap:18px;width:220px;opacity:.7;transition:opacity .15s,transform .15s}

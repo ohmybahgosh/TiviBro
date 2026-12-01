@@ -3148,5 +3148,8 @@ I18n.add('ar', {
   "{x} MB": "{x} ميغابايت",
   "{x} MB free": "{x} ميغابايت متاحة",
   "{x} cleared": "تم مسح {x}",
-  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} من قوائم لم تعد موجودة ومن عمل لم تُكمله جلسة سابقة"
+  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} من قوائم لم تعد موجودة ومن عمل لم تُكمله جلسة سابقة",
+  "Asked whenever someone picks this profile, at start too.  Optional.": "يُطلب كلما اختار أحدٌ هذا الملف، وعند البدء أيضًا.  اختياري.",
+  "OK on a channel in the Channels screen": "OK على قناة في شاشة القنوات",
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "المعاينة أولًا تشغّلها في النافذة مع أول OK وتنتقل إلى ملء الشاشة مع الثاني، كما في الدليل.  مع تشغيل المعاينة في شاشة القنوات، تُعرض القناة التي تقف عليها هناك من قبل."
 });

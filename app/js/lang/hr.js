@@ -3148,5 +3148,8 @@ I18n.add('hr', {
   "{x} MB": "{x} MB",
   "{x} MB free": "{x} MB slobodno",
   "{x} cleared": "Obrisano {x}",
-  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} s popisa kojih više nema i od posla koji prijašnja sesija nije dovršila"
+  "{x} from playlists that are gone, and work an earlier session didn't finish": "{x} s popisa kojih više nema i od posla koji prijašnja sesija nije dovršila",
+  "Asked whenever someone picks this profile, at start too.  Optional.": "Traži se svaki put kad netko odabere ovaj profil, i pri pokretanju.  Neobavezno.",
+  "OK on a channel in the Channels screen": "OK na kanalu na zaslonu Kanali",
+  "Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.": "Prvo pregled ga pokreće u prozoru na prvi OK, a na drugi prelazi na cijeli zaslon, kao u Vodiču.  S uključenim pregledom na zaslonu Kanali, kanal na kojem stojite tamo se već reproducira."
 });
