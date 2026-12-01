@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Arrange shelves no longer freezes the TV on a provider with a huge Movies or Shows list.**  The page read every title again for each shelf it drew: with 100,000 shows that took minutes on a TV, and the remote and the channel stopped meanwhile (issue #226).  It reads them once now.
+
+- **The public guide waits for the network helper on a TV short of memory, whatever the list's size.**  With the helper stuck, a 1 GB TV read epg.pw's US guide (149 MB) in the app itself and closed (issue #227).  Before, only lists over 20,000 channels waited.
+
 ## 0.6.0 (alpha 248, 2026-11-30)
 
 Pre-release: expect rough edges, and keep a backup before installing.

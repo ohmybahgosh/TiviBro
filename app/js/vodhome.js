@@ -420,29 +420,31 @@ var VodHome = (function () {
     UI.menu('Order ' + word() + 's', Object.keys(SORT).map(function (k) { return { label: (k === how ? '●  ' : '○  ') + SORT[k], current: k === how, action: function () { S().vodSort = k; save(); changed(); } }; })
       .concat([{ label: 'Reverse the order: ' + (S().vodSortReverse ? 'On' : 'Off'), action: function () { S().vodSortReverse = !S().vodSortReverse; save(); changed(); } }]));
   }
-  function names(k) {
+  /* A shelf's name.  [cats]: the categories by id, read once by a caller naming many shelves (catById reads every
+     title of the kind: per shelf, a provider with 100,000 shows froze the TV for minutes, issue #226). */
+  function names(k, cats) {
     if (k === 'continue') return 'Continue watching'; if (k === 'my') return 'My list'; if (k === 'recent') return 'Recently added';
     if (k === 'holidays') return 'Holiday lists';
     var l = LISTS.filter(function (x) { return x.key === k; })[0]; if (l) return l.title;
     if (k.indexOf('top:') === 0) return T('Top 10 on {x}', { x: k.slice(4) });
     if (/^(svc|genre):\d+$/.test(k)) return (k.indexOf('svc:') === 0 ? '' : T('Genre') + ': ') + addedName(k);
-    var c = catById()[k.slice(4)]; return c ? 'Category: ' + c.name : 'A category no longer there';
+    var c = (cats || catById())[k.slice(4)]; return c ? 'Category: ' + c.name : 'A category no longer there';
   }
   function setOrder(order, off) { var c = cfg(); c.order = order; c.off = off; save(); changed(); }
   function arrangeMenu(focus) {
-    var ar = arrangement(), c = cfg();
+    var ar = arrangement(), c = cfg(), cats = catById();
     var phone = typeof Settings !== 'undefined' && Settings.capturing && Settings.capturing();
     if (!phone && typeof Arrange !== 'undefined') {
       return Arrange.open({ title: 'Arrange the ' + (kind === 'series' ? 'Shows' : 'Movies') + ' home', focus: focus,
-        rows: ar.order.map(function (k) { return { key: k, name: RAW(names(k)), off: ar.off(k) }; }).concat([{ name: 'Pin a category…', action: pinMenu }, { name: 'Add a Top 10…', action: topMenu }, { name: 'Add a streaming service…', action: function () { addMenu('services'); } }, { name: 'Add a genre…', action: function () { addMenu('genres'); } }]),
+        rows: ar.order.map(function (k) { return { key: k, name: RAW(names(k, cats)), off: ar.off(k) }; }).concat([{ name: 'Pin a category…', action: pinMenu }, { name: 'Add a Top 10…', action: topMenu }, { name: 'Add a streaming service…', action: function () { addMenu('services'); } }, { name: 'Add a genre…', action: function () { addMenu('genres'); } }]),
         save: function (order, off) { setOrder(order, off); }, reset: function () { setOrder([], {}); },
         done: function () { if (open_) restore(); else if (typeof Settings !== 'undefined' && Settings.redraw) Settings.redraw(); } });
     }
     UI.menu('Arrange ' + (kind === 'series' ? 'Shows' : 'Movies') + ' shelves', ar.order.map(function (k, i) {
       var cat = k.indexOf('cat:') === 0 || /^(svc|genre):\d+$/.test(k) || (k.indexOf('top:') === 0 && k !== 'top:Netflix');
-      return { label: (ar.off(k) ? '○  ' : '●  ') + RAW(names(k)), sub: ar.off(k) ? 'Off' : 'Shelf ' + (i + 1), current: k === focus, action: function () {
+      return { label: (ar.off(k) ? '○  ' : '●  ') + RAW(names(k, cats)), sub: ar.off(k) ? 'Off' : 'Shelf ' + (i + 1), current: k === focus, action: function () {
         function moved(j) { var o = ar.order.slice(); o.splice(i, 1); o.splice(j, 0, k); setOrder(o, c.off || {}); arrangeMenu(k); }
-        UI.menu(RAW(names(k)), [
+        UI.menu(RAW(names(k, cats)), [
           i > 0 && { label: 'Move up', action: function () { moved(i - 1); } },
           i < ar.order.length - 1 && { label: 'Move down', action: function () { moved(i + 1); } },
           i > 0 && { label: 'Move to the top', action: function () { moved(0); } },
@@ -466,8 +468,8 @@ var VodHome = (function () {
   }
   function shelfSource(k) {
     return asKind(k, function () {
-      var ar = arrangement();
-      return { title: 'Arrange ' + (k === 'series' ? 'Shows' : 'Movies') + ' shelves', rows: ar.order.map(function (x) { return { key: x, name: names(x), off: ar.off(x) }; }),
+      var ar = arrangement(), cats = catById();
+      return { title: 'Arrange ' + (k === 'series' ? 'Shows' : 'Movies') + ' shelves', rows: ar.order.map(function (x) { return { key: x, name: names(x, cats), off: ar.off(x) }; }),
         save: function (order, off) { asKind(k, function () { var c = cfg(), o = {}; Object.keys(c.off || {}).forEach(function (x) { o[x] = c.off[x]; }); Object.keys(off).forEach(function (x) { o[x] = off[x]; }); setOrder(order, o); return 1; }); },
         reset: function () { asKind(k, function () { setOrder([], {}); return 1; }); }, resetSub: 'The first order, everything on that starts on',
         pin: function () { asKind(k, function () { pinMenu(); return 1; }); } };
@@ -477,9 +479,11 @@ var VodHome = (function () {
   function topSource(k) {
     return asKind(k, function () {
       fetchTop();
+      // Read once for the page (as Arrange's shelves): on() answers from it, a change draws the page again.
+      var ar0 = arrangement();
       return topCharts().filter(function (c) { return topList(c.service).length; }).map(function (c) {
-        var key = 'top:' + c.service;
-        return { service: c.service, on: function () { return !!asKind(k, function () { var ar = arrangement(); return ar.order.indexOf(key) >= 0 && !ar.off(key); }); },
+        var key = 'top:' + c.service, was = ar0.order.indexOf(key) >= 0 && !ar0.off(key);
+        return { service: c.service, on: function () { return was; },
           set: function (v) { asKind(k, function () { var ar = arrangement(), c0 = cfg(), off = {}; Object.keys(c0.off || {}).forEach(function (x) { off[x] = c0.off[x]; }); off[key] = !v; if (v && ar.order.indexOf(key) < 0) ar.order.push(key); setOrder(ar.order, off); return 1; }); } };
       });
     });

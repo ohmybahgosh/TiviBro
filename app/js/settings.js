@@ -1887,16 +1887,19 @@ var Settings = (function () {
   function arrangePage(get, notYet) {
     var src = get();
     if (!src) return notYet;
-    function now(key) { var s2 = get(), r = s2 && s2.rows.filter(function (x) { return x.key === key; })[0]; return { s2: s2, r: r }; }
+    /* The shelves as read for this drawing of the page: a switch reads its shelf from here, and a change saves and
+       draws the page again (reading the shelves once per row made a page of 30 shelves on a provider with 100,000
+       shows take minutes, issue #226). */
+    function now(key) { var r = src.rows.filter(function (x) { return x.key === key; })[0]; return { s2: src, r: r }; }
     var tip = info('OK switches a shelf on or off.  Hold OK on one to move it.', ''); tip.phoneLabel = 'Switch a shelf on or off.  Drag ≡ to move it.';
     var out = [tip, head('In this order')];
     src.rows.forEach(function (r) {
       var it = toggle(src.raw ? I18n.raw(r.name) : r.name, '', function () { var n = now(r.key); return !!n.r && !n.r.off; }, function (v) {
-        var n = now(r.key); if (!n.s2) return; var off = {}; off[r.key] = !v; n.s2.save(n.s2.rows.map(function (x) { return x.key; }), off); paint();
+        var n = now(r.key); if (!n.s2) return; var off = {}; off[r.key] = !v; n.s2.save(n.s2.rows.map(function (x) { return x.key; }), off); build();
       });
       it.raw = src.raw;
       it.move = function (by) {
-        var s2 = get(); if (!s2) return;
+        var s2 = src;
         var o = s2.rows.map(function (x) { return x.key; }), a = o.indexOf(r.key), b = Math.max(0, Math.min(o.length - 1, a + by));
         if (a < 0 || a === b) return;
         o.splice(b, 0, o.splice(a, 1)[0]); s2.save(o, {}); build();
@@ -1932,7 +1935,7 @@ var Settings = (function () {
       var l = VodHome.topSource(x[0]);
       if (!l || !l.length) return;
       any = true; out.push(head(x[1]));
-      l.forEach(function (t) { out.push(toggle(T('Top 10 on {x}', { x: I18n.raw(t.service) }), '', t.on, function (v) { t.set(v); paint(); })); });
+      l.forEach(function (t) { out.push(toggle(T('Top 10 on {x}', { x: I18n.raw(t.service) }), '', t.on, function (v) { t.set(v); build(); })); });
     });
     return any ? out : [info('No Top 10s yet, or Movies and Shows haven\'t loaded.  The charts come once a day; look again in a minute.', '')];
   }

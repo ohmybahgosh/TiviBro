@@ -1167,7 +1167,7 @@ var Epg = (function () {
   function waitHelper() {
     if (helperWait) return;
     helperWait = true;
-    Log.info('epg', 'The network helper isn\'t running: the guide is read once it is back (a big list on a TV short of memory)');
+    Log.info('epg', 'The network helper isn\'t running: the guide is read once it is back (a TV short of memory)');
     Net.onRestart(function () {
       if (!helperWait) return;
       helperWait = false; hOk = null;
@@ -1290,7 +1290,13 @@ var Epg = (function () {
      three times in a row (issues #210 to #212); a 1 GB TV with the helper stuck read epg.pw's US file in the app
      and closed at 99% (issue #209).  Look again now (force) still reads it. */
   function pubWait(force) {
-    if (force || !bigList()) return '';
+    if (force) return '';
+    /* The public fill-in is extra: on a TV short of memory it is never read in the app's own memory, whatever the
+       list's size.  A 1 GB webOS 5 TV with 15,000 channels and the helper stuck read epg.pw's US file (149 MB) in
+       the app and closed (issue #227). */
+    var short = (typeof Player !== 'undefined' && !!Player.memSafe) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 1);
+    if (short && !Net.port && !(Store.settings && Store.settings.guideInApp)) return 'helper';
+    if (!bigList()) return '';
     return helperGone() ? 'helper' : bigHold() ? 'playing' : '';
   }
   /* What the big list's public guide waits out: a 4K channel, or one that hasn't shown its picture yet (it may be
