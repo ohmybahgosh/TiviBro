@@ -62,10 +62,19 @@ var Watch = (function () {
     }
     if (changed) { Store.saveEdits(); if (typeof Remind !== 'undefined') Remind.sync(true); }
   }
+  /* ESPN's schedule for the followed teams' leagues, read at most every half hour while team reminders are on: what
+     rules out a replay (Teams.espnSays).  When it's in, the guide is looked at again (recheck drops what it rules out). */
+  var espnAt = 0;
+  function espnAhead() {
+    if (typeof Sports === 'undefined' || !Sports.readAhead || !Sports.followedLeagues || Date.now() - espnAt < 30 * 60000) return;
+    espnAt = Date.now();
+    Sports.readAhead(Sports.followedLeagues(), Math.min(3, Math.ceil(ahead() / 86400e3))).then(function () { scan(true); }, function () {});
+  }
   function scan(quiet) {
     tidy();
     recheck(Date.now());
     var teams = typeof Teams !== 'undefined' && Teams.remindOn();
+    if (teams) espnAhead();
     if ((!list().length && !teams) || !L.data.channels.length) return [];
     lastScan = Date.now();
     var s = seen(), now = Date.now(), found = [], remind = Store.settings.watchAction !== 'tell';
