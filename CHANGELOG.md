@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **A profile's PIN is asked again when you come back to TiviBro.**  Closing TiviBro on webOS usually leaves it running, so reopening went straight into the profile.  Now Who's watching comes back after a few seconds away when the profile in use has a PIN, and at start too even with Who's watching at start off (discussion #184).
+
+- **Sunrise from space and the Earth screensavers have a smooth planet edge,** no longer stepped against the bright sky.
+
 ## 0.6.0 (alpha 250, 2026-12-01)
 
 Pre-release: expect rough edges, and keep a backup before installing.
