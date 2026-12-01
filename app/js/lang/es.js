@@ -3235,5 +3235,7 @@ I18n.add('es', {
   "When a reminder comes": "Cuando llega un recordatorio",
   "Where it records": "Dónde graba",
   "Reading your Plex Home…": "Leyendo tu Inicio de Plex…",
-  "More settings": "Más ajustes"
+  "More settings": "Más ajustes",
+  "More settings: {x}": "Más ajustes: {x}",
+  "Personal": "Personal"
 });

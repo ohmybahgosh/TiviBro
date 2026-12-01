@@ -3117,5 +3117,7 @@ I18n.add('hr', {
   "When a reminder comes": "Kad stigne podsjetnik",
   "Where it records": "Gdje snima",
   "Reading your Plex Home…": "Čitanje tvog Plex početnog zaslona…",
-  "More settings": "Više postavki"
+  "More settings": "Više postavki",
+  "More settings: {x}": "Više postavki: {x}",
+  "Personal": "Osobno"
 });

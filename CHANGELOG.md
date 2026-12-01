@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Settings shows when there's more below.**  While part of the Settings home is under the screen's edge, its bottom fades out and a cue names the next group down ("▼ You", "▼ System").  It goes once you reach the bottom.
+- **Settings shows when there's more below.**  While part of the Settings home is under the screen's edge, its bottom fades out and a cue says so and names the next group down ("▼ More settings: System").  The "You" group is now called Personal.  It goes once you reach the bottom.
 
 - **Stalker portals' HLS channels no longer drop every minute.**  Their links carry a token that runs out after about a minute; the player kept reading the old one, got turned away, and the channel started over (7 to 10 seconds of nothing each time, issue #228).  The network helper now hands the player the playlist itself and gets a fresh link from the portal when the old one runs out.
 

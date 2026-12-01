@@ -3238,5 +3238,7 @@ I18n.add('ru', {
   "When a reminder comes": "Когда приходит напоминание",
   "Where it records": "Куда записывается",
   "Reading your Plex Home…": "Читаем вашу главную Plex…",
-  "More settings": "Другие настройки"
+  "More settings": "Другие настройки",
+  "More settings: {x}": "Другие настройки: {x}",
+  "Personal": "Личное"
 });

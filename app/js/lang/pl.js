@@ -3130,5 +3130,7 @@ I18n.add('pl', {
   "When a reminder comes": "Gdy przychodzi przypomnienie",
   "Where it records": "Gdzie nagrywa",
   "Reading your Plex Home…": "Odczytywanie ekranu głównego Plex…",
-  "More settings": "Więcej ustawień"
+  "More settings": "Więcej ustawień",
+  "More settings: {x}": "Więcej ustawień: {x}",
+  "Personal": "Osobiste"
 });

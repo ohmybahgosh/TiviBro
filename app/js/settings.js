@@ -3387,8 +3387,10 @@ var Settings = (function () {
      (sections() sends each one's group): the same places everywhere.  A section no group names goes in the last. */
   var GROUPS = [['Watching', ['guide', 'sports', 'reminders', 'playback', 'audio', 'recording']],
     ['Library', ['playlists', 'channels', 'names', 'vod', 'media', 'plex']],
-    ['You', ['profiles', 'parental', 'look', 'remote', 'language']],
+    ['Personal', ['profiles', 'parental', 'look', 'remote', 'language']],
     ['System', ['connect', 'keys', 'backups', 'about']]];
+  // A group's name in the viewer's language (written out so the text finder sees each one).
+  function groupName(g) { return [T('Watching'), T('Library'), T('Personal'), T('System')][g] || T(GROUPS[g][0]); }
   function groupOfSec(id) { for (var g = 0; g < GROUPS.length; g++) if (GROUPS[g][1].indexOf(id) >= 0) return g; return GROUPS.length - 1; }
   // Section ids in their groups' order (the ones shown), each with its group's number.
   function grouped(ids) {
@@ -3468,7 +3470,7 @@ var Settings = (function () {
     GROUPS.forEach(function (g, gi) {
       var mine = list.filter(function (x) { return x.g === gi; }).map(function (x) { return x.id; });
       if (!mine.length) return;
-      var hd = U.el('div', 'sh-head', T(g[0])); hd.setAttribute('data-group', g[0]); homeEl.appendChild(hd);
+      var hd = U.el('div', 'sh-head', groupName(gi)); hd.setAttribute('data-group', g[0]); homeEl.appendChild(hd);
       var tiles = mine.filter(function (id) { return TILES.indexOf(id) >= 0; }), rest = mine.filter(function (id) { return TILES.indexOf(id) < 0; });
       if (tiles.length) {
         var grid = U.el('div', 'sh-grid'), col = 0;
@@ -3511,7 +3513,7 @@ var Settings = (function () {
   }
   /* More below (Bob, Dec 1: the home's last groups sat under the screen's edge and nothing said so).  While part of
      the home is below the screen, its bottom fades out and a cue above the hint bar names the next group down
-     ("▼ System"), or just "More settings" when the rest is in a group already begun.  Gone at the bottom. */
+     ("▼ More settings: System"), or just "More settings" when the rest is in a group already begun.  Gone at the bottom. */
   var moreEl = null;
   function moreCue() {
     if (!homeEl) return;
@@ -3523,7 +3525,7 @@ var Settings = (function () {
     var next = Array.prototype.filter.call(homeEl.querySelectorAll('.sh-head'), function (h) { return h.offsetTop + 20 > edge - 60; })[0];
     moreEl.innerHTML = '';
     moreEl.appendChild(U.el('b', '', '▼'));
-    moreEl.appendChild(U.el('span', '', next ? next.textContent : T('More settings')));
+    moreEl.appendChild(U.el('span', '', next ? T('More settings: {x}', { x: next.textContent }) : T('More settings')));
   }
   function homeShow(on) {
     onHome = on;
@@ -3730,7 +3732,7 @@ var Settings = (function () {
       // In their groups' order, each with its group's name and whether it's an everyday one (a tile on the TV).
       return grouped(shownIds()).map(function (g) {
         var x = SECTIONS.filter(function (y) { return y[0] === g.id; })[0];
-        var o = { id: x[0], title: String(T(title(x))), group: String(T(GROUPS[g.g][0])) };
+        var o = { id: x[0], title: String(T(title(x))), group: String(groupName(g.g)) };
         if (TILES.indexOf(x[0]) >= 0) { o.tile = 1; var l = tileLine(x[0]); if (l) o.line = String(l); }
         return o;
       });

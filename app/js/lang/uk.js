@@ -3117,5 +3117,7 @@ I18n.add('uk', {
   "When a reminder comes": "Коли надходить нагадування",
   "Where it records": "Куди записується",
   "Reading your Plex Home…": "Читаємо вашу головну Plex…",
-  "More settings": "Інші налаштування"
+  "More settings": "Інші налаштування",
+  "More settings: {x}": "Інші налаштування: {x}",
+  "Personal": "Особисте"
 });
