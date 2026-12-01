@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 250, 2026-12-01)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 250
 
 - **The Settings home's sections are all full-size tiles,** easier to read from across the room, and the "More settings" cue is smaller, at the right end of the hints, clear of the tiles.
 
@@ -12,11 +16,7 @@
 
 - **The public guide reads at most six files at once on a TV with 2 GB of memory or less** (issue #231: twelve at once while a channel played closed a 2 GB TV).
 
-## 0.6.0 (alpha 249, 2026-12-01)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 249
+### In alpha 249
 
 - **The audio converter's working space fits the movie and the TV.**  It kept up to 300 MB of a converted movie whatever it was.  Now it keeps about 30 seconds ahead and 20 behind at the movie's own rate (a 4K remux still the most, 300 MB; a 1080p movie about 100), and at most a quarter of the room left on the TV, so a 1 GB TV with little storage isn't filled.
 
