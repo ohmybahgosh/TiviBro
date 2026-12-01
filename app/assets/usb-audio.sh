@@ -55,7 +55,7 @@
 #
 # Paths can be moved under UA_ROOT for the tests.
 
-VERSION="1.0.2"
+VERSION="1.0.3"
 R="${UA_ROOT:-}"
 HERE=$(cd "$(dirname "$0")" && pwd)
 SELF="$HERE/usb-audio.sh"
