@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 251, 2026-12-01)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 251
 
 - **A profile's PIN is asked again when you come back to TiviBro.**  Closing TiviBro on webOS usually leaves it running, so reopening went straight into the profile.  Now Who's watching comes back after a few seconds away when the profile in use has a PIN, and at start too even with Who's watching at start off (discussion #184).
 
@@ -10,11 +14,7 @@
 
 - **Movies and Shows on a big Stalker portal read their categories again in the background without an error** when Movies or Shows hadn't been opened yet (issue #233).
 
-## 0.6.0 (alpha 250, 2026-12-01)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 250
+### In alpha 250
 
 - **The Settings home's sections are all full-size tiles,** easier to read from across the room, and the "More settings" cue is smaller, at the right end of the hints, clear of the tiles.
 
