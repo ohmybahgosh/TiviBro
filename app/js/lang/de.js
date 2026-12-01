@@ -3131,5 +3131,6 @@ I18n.add('de', {
   "Screen": "Bildschirm",
   "When a reminder comes": "Wenn eine Erinnerung kommt",
   "Where it records": "Wo aufgenommen wird",
-  "Reading your Plex Home…": "Deine Plex-Startseite wird gelesen…"
+  "Reading your Plex Home…": "Deine Plex-Startseite wird gelesen…",
+  "More settings": "Weitere Einstellungen"
 });

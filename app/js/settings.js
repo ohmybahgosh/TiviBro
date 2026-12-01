@@ -3468,7 +3468,7 @@ var Settings = (function () {
     GROUPS.forEach(function (g, gi) {
       var mine = list.filter(function (x) { return x.g === gi; }).map(function (x) { return x.id; });
       if (!mine.length) return;
-      homeEl.appendChild(U.el('div', 'sh-head', T(g[0])));
+      var hd = U.el('div', 'sh-head', T(g[0])); hd.setAttribute('data-group', g[0]); homeEl.appendChild(hd);
       var tiles = mine.filter(function (id) { return TILES.indexOf(id) >= 0; }), rest = mine.filter(function (id) { return TILES.indexOf(id) < 0; });
       if (tiles.length) {
         var grid = U.el('div', 'sh-grid'), col = 0;
@@ -3507,12 +3507,30 @@ var Settings = (function () {
     var top = hsel === 0 ? 0 : h.el.offsetTop - 16, bottom = h.el.offsetTop + h.el.offsetHeight + 24;
     if (bottom > homeEl.scrollTop + homeEl.clientHeight) homeEl.scrollTop = bottom - homeEl.clientHeight;
     else if (top < homeEl.scrollTop) homeEl.scrollTop = Math.max(0, top);
+    moreCue();
+  }
+  /* More below (Bob, Dec 1: the home's last groups sat under the screen's edge and nothing said so).  While part of
+     the home is below the screen, its bottom fades out and a cue above the hint bar names the next group down
+     ("▼ System"), or just "More settings" when the rest is in a group already begun.  Gone at the bottom. */
+  var moreEl = null;
+  function moreCue() {
+    if (!homeEl) return;
+    if (!moreEl) { moreEl = U.el('div', 'sh-more hidden'); $('viewSettings').appendChild(moreEl); }
+    var edge = homeEl.scrollTop + homeEl.clientHeight, below = onHome && !homeEl.classList.contains('hidden') && homeEl.scrollHeight - edge > 8;
+    homeEl.classList.toggle('more', below);
+    moreEl.classList.toggle('hidden', !below);
+    if (!below) return;
+    var next = Array.prototype.filter.call(homeEl.querySelectorAll('.sh-head'), function (h) { return h.offsetTop + 20 > edge - 60; })[0];
+    moreEl.innerHTML = '';
+    moreEl.appendChild(U.el('b', '', '▼'));
+    moreEl.appendChild(U.el('span', '', next ? next.textContent : T('More settings')));
   }
   function homeShow(on) {
     onHome = on;
     if (on) cameFrom = '';
     if (on) homeBuild(); else if (homeEl) homeEl.classList.add('hidden');
     if (homeEl && on) homeEl.classList.remove('hidden');
+    moreCue();
     $('viewSettings').classList.toggle('home', on);
     // The corner picture keeps its place between the home and a page, laid out again with the new screen.
     if (typeof Views !== 'undefined' && Views.pipUpdate) try { Views.pipUpdate(); } catch (e) {}

@@ -3237,5 +3237,6 @@ I18n.add('ru', {
   "Screen": "Экран",
   "When a reminder comes": "Когда приходит напоминание",
   "Where it records": "Куда записывается",
-  "Reading your Plex Home…": "Читаем вашу главную Plex…"
+  "Reading your Plex Home…": "Читаем вашу главную Plex…",
+  "More settings": "Другие настройки"
 });

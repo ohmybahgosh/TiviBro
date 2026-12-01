@@ -3129,5 +3129,6 @@ I18n.add('pl', {
   "Screen": "Ekran",
   "When a reminder comes": "Gdy przychodzi przypomnienie",
   "Where it records": "Gdzie nagrywa",
-  "Reading your Plex Home…": "Odczytywanie ekranu głównego Plex…"
+  "Reading your Plex Home…": "Odczytywanie ekranu głównego Plex…",
+  "More settings": "Więcej ustawień"
 });

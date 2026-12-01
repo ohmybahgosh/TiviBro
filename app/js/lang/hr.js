@@ -3116,5 +3116,6 @@ I18n.add('hr', {
   "Screen": "Zaslon",
   "When a reminder comes": "Kad stigne podsjetnik",
   "Where it records": "Gdje snima",
-  "Reading your Plex Home…": "Čitanje tvog Plex početnog zaslona…"
+  "Reading your Plex Home…": "Čitanje tvog Plex početnog zaslona…",
+  "More settings": "Više postavki"
 });

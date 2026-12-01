@@ -3129,5 +3129,6 @@ I18n.add('nl', {
   "Screen": "Scherm",
   "When a reminder comes": "Als er een herinnering komt",
   "Where it records": "Waar het opneemt",
-  "Reading your Plex Home…": "Je Plex-beginscherm wordt gelezen…"
+  "Reading your Plex Home…": "Je Plex-beginscherm wordt gelezen…",
+  "More settings": "Meer instellingen"
 });

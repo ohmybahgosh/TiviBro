@@ -3116,5 +3116,6 @@ I18n.add('ar', {
   "Screen": "الشاشة",
   "When a reminder comes": "عندما يحين تذكير",
   "Where it records": "مكان التسجيل",
-  "Reading your Plex Home…": "جارٍ قراءة شاشة Plex الرئيسية…"
+  "Reading your Plex Home…": "جارٍ قراءة شاشة Plex الرئيسية…",
+  "More settings": "مزيد من الإعدادات"
 });

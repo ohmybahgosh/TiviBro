@@ -3743,5 +3743,6 @@ I18n.add('pt-BR', {
   "Screen": "Tela",
   "When a reminder comes": "Quando chega um lembrete",
   "Where it records": "Onde grava",
-  "Reading your Plex Home…": "Lendo o seu Início do Plex…"
+  "Reading your Plex Home…": "Lendo o seu Início do Plex…",
+  "More settings": "Mais configurações"
 });

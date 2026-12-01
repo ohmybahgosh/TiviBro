@@ -3129,5 +3129,6 @@ I18n.add('tr', {
   "Screen": "Ekran",
   "When a reminder comes": "Bir hatırlatma geldiğinde",
   "Where it records": "Nereye kaydeder",
-  "Reading your Plex Home…": "Plex Ana ekranın okunuyor…"
+  "Reading your Plex Home…": "Plex Ana ekranın okunuyor…",
+  "More settings": "Diğer ayarlar"
 });

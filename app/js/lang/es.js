@@ -3234,5 +3234,6 @@ I18n.add('es', {
   "Screen": "Pantalla",
   "When a reminder comes": "Cuando llega un recordatorio",
   "Where it records": "Dónde graba",
-  "Reading your Plex Home…": "Leyendo tu Inicio de Plex…"
+  "Reading your Plex Home…": "Leyendo tu Inicio de Plex…",
+  "More settings": "Más ajustes"
 });

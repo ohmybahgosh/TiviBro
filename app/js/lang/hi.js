@@ -3116,5 +3116,6 @@ I18n.add('hi', {
   "Screen": "स्क्रीन",
   "When a reminder comes": "जब कोई रिमाइंडर आए",
   "Where it records": "कहाँ रिकॉर्ड होता है",
-  "Reading your Plex Home…": "आपका Plex होम पढ़ा जा रहा है…"
+  "Reading your Plex Home…": "आपका Plex होम पढ़ा जा रहा है…",
+  "More settings": "और सेटिंग्स"
 });
