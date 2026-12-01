@@ -116,6 +116,13 @@ const server = http.createServer((q, s) => {
     const saved = await ev(() => { var v = Views.vod; return { pos: Player.position, kind: v && v.meta && v.meta.id }; });
     ok('Player.position (what resume points save) is the movie\'s time', saved.pos >= 12, saved);
 
+    // 4b. Issue #226: a helper webOS started again takes the converter's key with it (Net.onRestart clears it).  The
+    // next start asks the new key first, instead of a link with none that the helper turns away (403) every try.
+    await ev(() => { Convert._reset(); Player.seekTo(5); });
+    await page.waitForFunction(() => /&t=5&a=0/.test(document.getElementById('video').getAttribute('src') || ''), null, { timeout: 15000 }).catch(() => {});
+    const src4 = await ev(() => document.getElementById('video').getAttribute('src') || '');
+    ok('key gone (helper started again): the next start asks for it, the link has one', /\/convert\/[a-f0-9]{32}\/movie\.mkv\?.*&t=5&a=0/.test(src4), src4);
+
     // 5. Off: the same movie plays as it is, and says why there is no sound.
     await ev(() => { Player.stop(); window.__notices = []; Store.settings.convertAudio = 'off'; });
     await ev((u) => Views.playVod({ id: 'soak-dts-2', title: 'DTS soak movie', sub: '', item: { ext: 'mkv' }, media: { audio: ['dts'], channels: 6 } }, u, 0, function () {}), MOVIE);
