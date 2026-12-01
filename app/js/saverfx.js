@@ -42,7 +42,12 @@ var SaverFx = (function () {
     ' float a=max(dl-R,0.);col+=vec3(.3,.55,1.)*(exp(-a*22.)*.9+exp(-a*5.)*.12)*(.06+1.5*smoothstep(-.35,.75,side));',
     ' col+=vec3(1.,.55,.25)*exp(-a*30.)*exp(-abs(side)*9.)*.6;float sd=max(dot(rd,L),0.);',
     ' col+=vec3(1.,.8,.6)*(exp(-a*12.)*pow(sd,40.)*2.5+pow(sd,3000.)*6.+pow(sd,200.)*.5);',
-    ' if(h>0.){vec3 n=normalize(ro+(-b-sqrt(h))*rd-cen);vec3 nr=ry(spin)*rx(tilt)*n;',
+    // How much of this pixel the ball covers: its edge blended over two and a half pixels, centred on the edge (the
+    // world's size of a pixel at the edge, -b along the ray), so a bright sky against the dark side isn't stepped.
+    // Just outside the ball the nearest point of it (nq) stands in for the hit.
+    // Blended after the tone curve: before it, the bright sky swamps the mix and the edge still steps.
+    ' float pw=max(-b,.05)/(fov*res.y)*2.5,cov=clamp((R-dl)/pw+.5,0.,1.);vec3 fin=1.-exp(-col*1.25);',
+    ' if(cov>0.){vec3 n=h>0.?normalize(ro+(-b-sqrt(h))*rd-cen):nq;vec3 nr=ry(spin)*rx(tilt)*n;',
     '  vec2 uv=vec2(atan(nr.x,nr.z)/6.2831853+.5,.5-asin(clamp(nr.y,-1.,1.))/3.14159265);',
     '  vec3 day=texture2D(tex0,uv).rgb,night=texture2D(tex1,uv).rgb;float d=dot(n,L);',
     '  float lit=smoothstep(-.08,.35,d);vec3 dc=pow(day,vec3(1.1))*vec3(1.,.97,.92)*max(d,0.)*1.35;',
@@ -50,9 +55,8 @@ var SaverFx = (function () {
     '  float sea=smoothstep(.02,.12,day.b-day.r);float sp=pow(max(dot(reflect(-L,n),-rd),0.),60.)*sea*lit;',
     '  float fr=pow(1.-max(dot(n,-rd),0.),2.6);vec3 g=dc+nc+day*.006+vec3(1.,.9,.75)*sp*.9+vec3(1.,.45,.2)*exp(-abs(d)*18.)*.35;',
     '  g=mix(g,vec3(.35,.6,1.)*(.02+1.4*smoothstep(-.25,.6,d)),fr*.75*smoothstep(-.6,.2,d)+fr*.12);',
-    // The edge blended over about a pixel and a half (the world's size of a pixel there), so it is smooth, not stepped.
-    '  float pw=length(oc)/(fov*res.y)*1.5;col=mix(col,g,clamp((R-dl)/pw,0.,1.));}',
-    ' gl_FragColor=vec4(dither(1.-exp(-col*1.25)),1.);}'
+    '  fin=mix(fin,1.-exp(-g*1.25),cov);}',
+    ' gl_FragColor=vec4(dither(fin),1.);}'
   ].join('\n');
 
   /* Northern lights over a mountain lake: three ribbons with folds and rays, green at the foot turning violet above,
