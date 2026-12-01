@@ -337,18 +337,22 @@ var SEG = 16 * 1048576, AHEAD = 160 * 1048576, BEHIND = 128 * 1048576, IDLE_MS =
 /* How much a session keeps, by time and by room (Bob, Dec 1: 300 MB is a lot on a 1 GB TV with 700 MB free).  The
    bytes above are the most: a 4K remux keeps them (about 20 s ahead, 17 behind), a 1080p movie at 8 Mbps only 30 s
    ahead and 20 behind of its own rate, and all of it at most a quarter of the room left on the storage.  Ahead never
-   goes under 10 seconds or two pieces, which keeps the player fed.  The rate is the probe's, or for a live channel
+   goes under 10 seconds or two pieces, which keeps the player fed, and behind under four pieces (one when the room
+   is that short).  The rate is the probe's, or for a live channel
    measured once ten seconds have been converted (until then the most). */
 var AHEAD_S = 30, BEHIND_S = 20, MIN_AHEAD_S = 10, ROOM_SHARE = 0.25;
 function spoolLimits(rate, freeB) {
   var ahead = AHEAD, behind = BEHIND;
-  if (rate > 0) { ahead = Math.min(AHEAD, rate * AHEAD_S); behind = Math.min(BEHIND, rate * BEHIND_S); }
+  /* Behind keeps at least four pieces (64 MB): LG's player can come back for bytes it already had (after a pause,
+     or its own buffer), and a byte gone from the spool answers 416, which the app doesn't recover from in place. */
+  if (rate > 0) { ahead = Math.min(AHEAD, rate * AHEAD_S); behind = Math.min(BEHIND, Math.max(4 * SEG, rate * BEHIND_S)); }
   var floor = Math.max(2 * SEG, rate > 0 ? rate * MIN_AHEAD_S : 2 * SEG);
   if (freeB > 0) {
     var room = freeB * ROOM_SHARE - 2 * SEG;                // the piece being written and the one being read
     if (ahead + behind > room) { var k = Math.max(0, room) / (ahead + behind); ahead *= k; behind *= k; }
   }
-  return { ahead: Math.round(Math.max(ahead, Math.min(floor, AHEAD))), behind: Math.round(Math.max(0, behind)) };
+  // However little room: one piece behind the furthest read, so a second reader just behind it isn't cut off.
+  return { ahead: Math.round(Math.max(ahead, Math.min(floor, AHEAD))), behind: Math.round(Math.max(Math.min(SEG, BEHIND), behind)) };
 }
 var session = null;
 
@@ -537,7 +541,8 @@ function stream(req, res, ALLOW, log, port, redact) {
   var est = info && info.duration && info.kbps ? Math.round(Math.max(1, info.duration - t) * info.kbps * 125 * 1.25) + 64 * 1048576 : 0;
   var me;
   if (dir) {
-    var freeB = 0; try { var fm = require('./storage')._freeMB(dir); if (fm > 0) freeB = fm * 1048576; } catch (e) {}
+    // The room left, as storage.js last measured it (df at most every 10 minutes: no wait for it here).
+    var freeB = 0; try { var fm = require('./storage').info().freeMB; if (fm > 0) freeB = fm * 1048576; } catch (e) {}
     me = new Session({ key: key, dir: dir, p: p, est: est, log: log, dv: fmt === 'mkv' && !!(info && info.dv), file: !!(info && info.duration > 0) || q.f === '1',
       rate: info && info.kbps ? info.kbps * 125 : 0, freeB: freeB });
     log({ lv: 'info', event: 'convert spool', ahead_mb: Math.round(me.lim.ahead / 1048576), behind_mb: Math.round(me.lim.behind / 1048576), free_mb: Math.round(freeB / 1048576) });
