@@ -1107,7 +1107,8 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 #viewPlex .media-track,.plex-page .media-track{transition:transform 220ms cubic-bezier(.2,.8,.2,1);will-change:transform}
 #viewPlex .media-tile.sel .media-art,.plex-page .media-tile.sel .media-art,body.focus-ring #viewPlex .media-tile.sel .media-art,body.focus-ring .plex-page .media-tile.sel .media-art{box-shadow:none;transform:none}
 #viewPlex .media-hero-art,#viewMedia .media-hero-art,.vod-home .plex-art .media-hero-art{-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.6) 22%,#000 45%)}
-.plex-shade{position:absolute;top:0;right:-12px;bottom:-12px;left:0;background:linear-gradient(180deg,rgba(11,14,26,.8) 0,rgba(11,14,26,0) 22%),linear-gradient(90deg,var(--ink) 0,rgba(11,14,26,.72) 30%,rgba(11,14,26,0) 62%),linear-gradient(0deg,var(--ink) 0,rgba(11,14,26,.86) 40%,rgba(11,14,26,0) 70%),rgba(11,14,26,.35)}
+/* Up past the top too: the blurred backdrop (plex-bg) reaches above the view, and the top few pixels showed it bright, unshaded. */
+.plex-shade{position:absolute;top:-48px;right:-12px;bottom:-12px;left:0;background:linear-gradient(180deg,rgba(11,14,26,.8) 0,rgba(11,14,26,.8) 48px,rgba(11,14,26,0) 22%),linear-gradient(90deg,var(--ink) 0,rgba(11,14,26,.72) 30%,rgba(11,14,26,0) 62%),linear-gradient(0deg,var(--ink) 0,rgba(11,14,26,.86) 40%,rgba(11,14,26,0) 70%),rgba(11,14,26,.35)}
 #viewPlex .media-title.unseen,#viewPlex .media-kicker.unseen,#mediaMovie .media-title.unseen,#mediaShow .media-title.unseen{visibility:hidden}
 /* Words over a bright backdrop: a shadow under them, and the top of the screen shaded (plex-shade). */
 #viewPlex .media-tab,#viewMedia .media-tab{background:none;border:0;border-radius:10px;padding:6px 2px;font-size:26px;font-weight:500;color:#b3bcd6;text-shadow:0 1px 8px rgba(0,0,0,.75);box-shadow:none;transition:color 140ms ease,background 140ms ease}
