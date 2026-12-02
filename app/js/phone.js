@@ -376,8 +376,8 @@ var Phone = (function () {
       if (op === 'sections') return inLangOf(function () { return { sections: Settings.phone.sections() }; });
       if (op === 'find') return inLangOf(function () { return { hits: Settings.phone.find(String(a.q || '').slice(0, 80)) }; });
       return Settings.phone.ready().then(function () {
+        if (op === 'page') return Settings.phone.settled(function () { return inLangOf(function () { return Settings.phone.page(String(a.sec || ''), path); }); });
         return inLangOf(function () {
-          if (op === 'page') return Settings.phone.page(String(a.sec || ''), path);
           return Settings.phone.change(String(a.sec || ''), path, +a.i, op, a);
         });
       });

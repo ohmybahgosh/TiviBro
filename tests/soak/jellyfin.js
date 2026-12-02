@@ -1,7 +1,8 @@
 /* The Jellyfin tab in a browser, against the stand-in Jellyfin server (tests/mock/mock_jellyfin.js): the Plex tab's
    screens made with Jellyfin's kit (plexkit.js).  Out of the menu until a library is added, then Home (Continue
    watching, Latest per library), a library's tabs, posters through the helper's /jf/ door, a movie's page, playing
-   it through the door with progress sent to the server, marks, Settings > Jellyfin with Jellyfin's words, and the
+   it through the door with progress sent to the server, marks, Settings > Jellyfin with Jellyfin's words (its libraries
+   page as the phone gets it, after the read), and the
    Plex tab left as it was.
      MOCK_PORT=8088 node tests/mock/mock_provider.js &
      (cd app && python3 -m http.server 8078 --bind 127.0.0.1) &
@@ -89,6 +90,21 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'jf-sho
     await ev(() => Views.switchTab('settings')); await page.waitForTimeout(400);
     await ev(() => Settings.section('jellyfin')); await page.waitForTimeout(800);
     // The page as the phone app and the web editor get it (every row, not just the TV's visible heading).
+    // The libraries page asked by the phone or the web editor before Settings read them: the answer waits for the read (#240).
+    const libs = await ev(() => {
+      // The Libraries row: on Settings > Jellyfin or a page under it (two deep at most).
+      const rows = (path) => { try { return Settings.phone.page('jellyfin', path).rows || []; } catch (e) { return []; } };
+      const find = (path, depth) => {
+        const r = rows(path), i = r.findIndex((x) => /^Libraries on /.test(x.label));
+        if (i >= 0) return path.concat([i]);
+        if (!depth) return null;
+        for (let j = 0; j < r.length; j++) if (r[j].kind === 'page') { const f = find(path.concat([j]), depth - 1); if (f) return f; }
+        return null;
+      };
+      const at = find([], 2);
+      return !at ? 'no row' : Settings.phone.settled(() => Settings.phone.page('jellyfin', at)).then((p) => p.rows.map((r) => r.label).join(' | '));
+    });
+    ok('the phone and web editor get a server\'s libraries, not "Reading the libraries…"', /Movies/.test(libs) && /Shows/.test(libs) && !/Reading/.test(libs), libs);
     const set = await ev(() => Settings.phone.page('jellyfin', []).rows.map((r) => [r.label, r.sub || ''].join(' ')).join('\n'));
     ok('Settings > Jellyfin: servers, who\'s watching, Browsing, Home shelves, Playing', /Servers/.test(set) && /Who's watching/.test(set) && /Browsing/.test(set) && /Home shelves/.test(set) && /Quality at home/.test(set), set.slice(0, 600));
     ok('Settings > Jellyfin says Jellyfin where Plex\'s said Plex', /your Jellyfin home/.test(set) && !/your Plex home/.test(set) && !/Watchlist row/.test(set), set.slice(0, 1200));

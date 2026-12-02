@@ -723,6 +723,11 @@ var Settings = (function () {
     out.push(action('Look for servers again', 'After adding a server, or when a friend shares one with you.', function () { U.toast('Asking Plex…'); Plex.loadServers().then(function () { build(); }, plexErr); }));
     return out;
   }
+  /* Reads a page starts (a server's libraries, its people, Plex's Home rows).  The TV draws the page again when one
+     comes back; the phone app and the web editor ask for a page once, so they wait for these first (forPhone.settled),
+     else they kept "Reading the libraries…" for good (issue #240). */
+  var reads = [];
+  function reading(p) { reads.push(p); return p; }
   var plexSecCache = {};
   function secKey(A, sv) { return (A.kind || 'plex') + ':' + sv.id; }   // Plex's and Jellyfin's servers kept apart
   // A server's movie and TV libraries, on or off each; read once when the page opens.  A: Plex, or Jellyfin's account.
@@ -730,7 +735,7 @@ var Settings = (function () {
     A = A || Plex;
     var list = plexSecCache[secKey(A, sv)];
     if (!list) {
-      A.sections(sv.id).then(function (l) { plexSecCache[secKey(A, sv)] = l; build(); }, function (e) { plexSecCache[secKey(A, sv)] = []; (A === Plex ? plexErr : jfErr)(e); build(); });
+      reading(A.sections(sv.id)).then(function (l) { plexSecCache[secKey(A, sv)] = l; build(); }, function (e) { plexSecCache[secKey(A, sv)] = []; (A === Plex ? plexErr : jfErr)(e); build(); });
       return [info(T('Reading the libraries on {x}…', { x: sv.name }), '')];
     }
     if (!list.length) return [info('No movie or TV libraries on this server.', '')];
@@ -747,7 +752,7 @@ var Settings = (function () {
   // Plex Home: everyone on the account, and signing in as one of them (with their PIN when they have one).
   var plexPeople = null;
   function plexHome() {
-    if (!plexPeople) { Plex.homeUsers().then(function (u) { plexPeople = u; build(); }, function (e) { plexPeople = []; plexErr(e); build(); }); return [info('Reading who\'s on this Plex Home…', '')]; }
+    if (!plexPeople) { reading(Plex.homeUsers()).then(function (u) { plexPeople = u; build(); }, function (e) { plexPeople = []; plexErr(e); build(); }); return [info('Reading who\'s on this Plex Home…', '')]; }
     return plexPeople.map(function (u) {
       var me = u.name === Plex.user().name;
       return action(I18n.raw(u.name), I18n.raw((me ? T('Watching now') : u.pin ? T('Has a PIN') : '') + (u.restricted ? (me || u.pin ? '  ·  ' : '') + T('Managed') : '')), function () {
@@ -903,7 +908,7 @@ var Settings = (function () {
   // The users of the first picked server: signing in as another, with their password when they have one.
   var jfPeople = null;
   function jfHome() {
-    if (!jfPeople) { Jellyfin.homeUsers().then(function (u) { jfPeople = u; build(); }, function (e) { jfPeople = []; jfErr(e); build(); }); return [info('Reading the server\'s users…', '')]; }
+    if (!jfPeople) { reading(Jellyfin.homeUsers()).then(function (u) { jfPeople = u; build(); }, function (e) { jfPeople = []; jfErr(e); build(); }); return [info('Reading the server\'s users…', '')]; }
     return jfPeople.map(function (u) {
       var me = u.name === Jellyfin.user().name;
       return action(I18n.raw(u.name), me ? T('Watching now') : u.pin ? T('Has a password') : '', function () {
@@ -2076,7 +2081,7 @@ var Settings = (function () {
   function plexArrange(K) {
     K = K || PlexKit.plex;   // Plex's, or Jellyfin's (its own Home rows)
     var V = K.view, src = V.shelfSource();
-    if (!src && !plexReading[K.slug]) { plexReading[K.slug] = true; V.readHome(function () { plexReading[K.slug] = false; live(); }); }
+    if (!src && !plexReading[K.slug]) { plexReading[K.slug] = true; reading(new Promise(function (done) { V.readHome(function () { plexReading[K.slug] = false; live(); done(); }); })); }
     return arrangePage(function () { return V.shelfSource(); }, [info(K.slug === 'plex' ? 'Reading your Plex Home…' : I18n.raw(K.T('Reading your Plex Home…')), '')]);
   }
   /* Movies and shows' Top 10 page, as My media's and Plex's: each service with a chart today, a shelf on the
@@ -3908,6 +3913,15 @@ var Settings = (function () {
     ready: function () {
       if (typeof Convert === 'undefined' || convSt || typeof Net === 'undefined' || !Net.port) return Promise.resolve();
       return Promise.race([Convert.status(true).then(function (x) { convSt = x; convAt = Date.now(); }), new Promise(function (r) { setTimeout(r, 3000); })]);
+    },
+    /* A page for the phone or the web editor, made by make() (in the asker's language): when drawing it started reads
+       (a server's libraries, say), wait for them, up to 20 s, and make it again with what they found. */
+    settled: function (make) {
+      reads = [];
+      var first = make(), w = reads; reads = [];
+      if (!w.length) return Promise.resolve(first);
+      var all = Promise.all(w.map(function (p) { return Promise.resolve(p).catch(function () {}); }));
+      return Promise.race([all, new Promise(function (r) { setTimeout(r, 20000); })]).then(function () { return make(); });
     },
     /* Each section with its title, and for the everyday ones (the home's tiles) the one line saying what it's set to
        now (tileLine), which the phone puts under its big cards.  Blank for the rest. */

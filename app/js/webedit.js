@@ -414,7 +414,7 @@ var WebEdit = (function () {
     // Settings in the editor's language (a.lang, sent by editors that are translated), else the TV's.
     setSections: function (a) { return inLang(a.lang, function () { return { msg: '', data: Settings.phone.sections() }; }); },
     setFind: function (a) { return inLang(a.lang, function () { return { msg: '', data: Settings.phone.find(String(a.q || '').slice(0, 80)) }; }); },
-    setPage: function (a) { return Settings.phone.ready().then(function () { return inLang(a.lang, function () { return { msg: '', data: Settings.phone.page(String(a.sec || ''), Array.isArray(a.path) ? a.path.map(Number) : []) }; }); }); },
+    setPage: function (a) { return Settings.phone.ready().then(function () { return Settings.phone.settled(function () { return inLang(a.lang, function () { return { msg: '', data: Settings.phone.page(String(a.sec || ''), Array.isArray(a.path) ? a.path.map(Number) : []) }; }); }); }); },
     setChange: function (a) {
       var path = Array.isArray(a.path) ? a.path.map(Number) : [];
       return Settings.phone.ready().then(function () { return inLang(a.lang, function () { return Settings.phone.change(String(a.sec || ''), path, +a.i, String(a.op || ''), a); }); }).then(function (r) { return { msg: r.msg || '', data: { page: r.page, dialog: r.dialog || null } }; });
