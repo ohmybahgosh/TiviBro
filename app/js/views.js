@@ -41,7 +41,7 @@ var Views = (function () {
 
   // In the language chosen (app/js/i18n.js).
   function T(x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : v ? String(x).replace(/\{([a-z]+)\}/g, function (a, k) { return v[k] != null ? v[k] : a; }) : x; }
-  var TAB_LABELS = { live: 'Channels', guide: 'Guide', onnow: 'Movies on now', sports: 'Sports', movies: 'Movies', shows: 'Shows', media: 'My media', plex: 'Plex', recordings: 'Recordings', search: 'Search', editor: 'Edit on phone', settings: 'Settings', report: 'Report a problem' };
+  var TAB_LABELS = { live: 'Channels', guide: 'Guide', onnow: 'Movies on now', sports: 'Sports', movies: 'Movies', shows: 'Shows', media: 'My media', plex: 'Plex', jellyfin: 'Jellyfin', recordings: 'Recordings', search: 'Search', editor: 'Edit on phone', settings: 'Settings', report: 'Report a problem' };
   // The guide is home: the app opens on it and Back from any other screen comes back to it.
   function home() { return Store.settings.startTab === 'live' ? 'live' : 'guide'; }
   /* The plain channel list in the menu: most people browse with the guide, so it shows only when
@@ -59,6 +59,7 @@ var Views = (function () {
     media: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 11l5 3-5 3z"/>',
     shows: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/>',
     plex: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 8l4 2.5-4 2.5z"/>',
+    jellyfin: '<path d="M12 3L2.5 20h19z"/><path d="M12 10.5l-3.4 6h6.8z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
     editor: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     recordings: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
@@ -85,6 +86,8 @@ var Views = (function () {
     if (typeof MediaStore !== 'undefined' && MediaStore.sources().length) tabs.push('media');
     // Plex (plexview.js): once a server and a library are added in Settings > Plex, never before.
     if (typeof Plex !== 'undefined' && Plex.added()) tabs.push('plex');
+    // Jellyfin (the same screens, jellyfin.js): once a server and a library are added in Settings > Jellyfin.
+    if (typeof Jellyfin !== 'undefined' && Jellyfin.added()) tabs.push('jellyfin');
     // Recordings (recordings.js): once a USB drive is in the TV, or something's been recorded.
     if (typeof Record !== 'undefined' && Record.shown()) tabs.push('recordings');
     tabs.push('search', 'editor', 'settings');
@@ -687,10 +690,11 @@ var Views = (function () {
     if (lvis && t !== 'live') endListVis(true);
     if (tab === 'media' && t !== 'media') Media.leave();
     if (tab === 'plex' && t !== 'plex' && typeof PlexView !== 'undefined') PlexView.leave();
+    if (tab === 'jellyfin' && t !== 'jellyfin' && typeof JellyView !== 'undefined') JellyView.leave();
     if (tab === 'onnow' && t !== 'onnow') OnNow.leave();
     if (tab === 'sports' && t !== 'sports' && typeof SportsHub !== 'undefined') SportsHub.leave();
     if (tab === 'recordings' && t !== 'recordings' && typeof Recordings !== 'undefined') Recordings.leave();
-    document.body.classList.toggle('media-open', t === 'media' || t === 'plex');
+    document.body.classList.toggle('media-open', t === 'media' || t === 'plex' || t === 'jellyfin');
     if ((tab === 'movies' || tab === 'shows') && t !== 'movies' && t !== 'shows' && typeof VodHome !== 'undefined') VodHome.hide();                 // the clock over a backdrop gets a shadow
     if ((t === 'settings' || t === 'search') && (tab === 'guide' || tab === 'live')) pipFrom = tab;
     tab = t;
@@ -702,7 +706,7 @@ var Views = (function () {
       if (on) tabSel = i;
     });
     if (t !== 'guide') Guide.leave();
-    ['Live', 'Guide', 'Settings', 'Vod', 'Media', 'Plex', 'Onnow', 'Sports', 'Recordings', 'Search'].forEach(function (x) {
+    ['Live', 'Guide', 'Settings', 'Vod', 'Media', 'Plex', 'Jellyfin', 'Onnow', 'Sports', 'Recordings', 'Search'].forEach(function (x) {
       var want = t === 'movies' || t === 'shows' ? 'Vod' : t.charAt(0).toUpperCase() + t.slice(1);
       var v = $('view' + x);
       if (v) v.classList.toggle('hidden', x !== want);
@@ -732,6 +736,7 @@ var Views = (function () {
       else if (t === 'movies' || t === 'shows') Vod.open(t === 'shows' ? 'series' : 'movie');
       else if (t === 'media') Media.open();
       else if (t === 'plex') PlexView.open();
+      else if (t === 'jellyfin') JellyView.open();
       else if (t === 'onnow') OnNow.open();
       else if (t === 'sports') SportsHub.open();
       else if (t === 'recordings') Recordings.open();
@@ -2787,9 +2792,10 @@ var Views = (function () {
     items.forEach(function (it) { it.tab = 'Sound and picture'; });
     if (mode === 'live' && playing) items = items.concat(chanItems(playing, curGroup).filter(Boolean));
     // A Plex title: Plex's own options first, on their own tab (quality, audio, subtitles, playback info, episodes).
-    var plexRows = mode === 'vod' && vod && vod.meta.plex && typeof PlexPage !== 'undefined' ? PlexPage.playerItems() : [];
-    plexRows.forEach(function (it) { it.tab = 'Plex'; });
-    UI.menu(mode === 'vod' && vod ? RAW(vod.meta.title) : playing ? RAW(L.name(playing)) : 'Player', plexRows.concat(qpSlots(items)), null, { tab: plexRows.length ? 'Plex' : 'Sound and picture', nest: true });   // nest: Back in Audio, Subtitles... comes back here
+    var kit = vod && vod.meta.plex && typeof PlexKit !== 'undefined' ? PlexKit.of(vod.meta) : null;   // a Plex or Jellyfin title: its own tab first
+    var plexRows = mode === 'vod' && kit && kit.page ? kit.page.playerItems() : [];
+    plexRows.forEach(function (it) { it.tab = kit.name; });
+    UI.menu(mode === 'vod' && vod ? RAW(vod.meta.title) : playing ? RAW(L.name(playing)) : 'Player', plexRows.concat(qpSlots(items)), null, { tab: plexRows.length ? kit.name : 'Sound and picture', nest: true });   // nest: Back in Audio, Subtitles... comes back here
   }
   /* Options (Red) in the order of the quick menu buttons too (discussion #36: Stream info moved to the front there
      stayed near the end here).  They all sit in its Sound and picture tab, so a viewer's order applies there whole.  The rows that are also quick buttons trade places among themselves; the channel's
@@ -2972,7 +2978,7 @@ var Views = (function () {
     ]);
   }
   // The movie or episode is over (it ended, or Up next at the credits: skipper.js): My media's or the provider's next step.
-  function endVod(force) { if (mode !== 'vod') return; if (vod && vod.meta.plex && typeof PlexPage !== 'undefined') PlexPage.ended(force === true); else if (vod && vod.meta.local) Media.ended(force === true); else Vod.ended(force === true); }
+  function endVod(force) { if (mode !== 'vod') return; if (vod && vod.meta.plex && typeof PlexKit !== 'undefined') PlexKit.of(vod.meta).page.ended(force === true); else if (vod && vod.meta.local) Media.ended(force === true); else Vod.ended(force === true); }
   function stopAll() { tsEnd(); Subs.reset(); if (typeof SeekPrev !== 'undefined') SeekPrev.stop(); if (full) { full = false; document.body.classList.remove('full'); stage.classList.remove('full'); stage.classList.add('preview'); } Player.stop(); playing = null; mode = 'live'; cu = null; vod = null; stage.classList.add('off');  if (pipTab()) pipUpdate(); }
 
   return {

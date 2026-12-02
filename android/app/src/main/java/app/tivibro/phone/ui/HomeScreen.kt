@@ -482,7 +482,7 @@ private fun TvCard(
                         else -> onTab(tv.id, Shortcut.tab(sc, u.caps) ?: tr("Remote"))
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NowOnTv(u) { sec -> onTabAt(tv.id, "Plex", sec) }
+                        NowOnTv(u) { sec -> onTabAt(tv.id, plexTabFor(sec), sec) }
                         // The two used most: Remote big, Guide beside it.
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { open(Shortcut.REMOTE) }, enabled = on, shape = MaterialTheme.shapes.medium, modifier = Modifier.weight(2f).height(60.dp)) {

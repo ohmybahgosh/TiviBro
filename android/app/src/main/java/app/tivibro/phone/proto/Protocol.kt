@@ -372,6 +372,8 @@ data class NowState(
     val nowImg: String = "",
     /** A Plex title's key and type (movie, episode), for opening its page in the Plex tab. */
     val vodPlexKey: String = "", val vodPlexType: String = "",
+    /** "jellyfin" when the title playing is a Jellyfin one (its tab, and its pictures' header). */
+    val vodPlexSrc: String = "",
     val inputs: List<TvInput> = emptyList(),
     /** TiviBro is open but busy (a huge playlist, a big clean-up): presses wait until it's done. */
     val busy: Boolean = false,
@@ -384,6 +386,8 @@ data class NowState(
     val onnow: Boolean = false,
     /** Whether the TV has a Plex server added (its Plex tab); false from an older TiviBro. */
     val plex: Boolean = false,
+    /** Whether the TV has a Jellyfin server and library added (its Jellyfin tab, the Plex tab's screens). */
+    val jellyfin: Boolean = false,
     /** The TV answers My media in the Plex tab's shape (mediaphone.js), so the phone draws it with the same screens. */
     val mediaRows: Boolean = false,
     /** Whether the TV shows Sports (scores tied to its channels): the Sports tab. */
@@ -410,12 +414,14 @@ data class NowState(
                 vodImg = v?.optString("img").orEmpty(), vodPlexServer = v?.optJSONObject("plex")?.optString("s").orEmpty(),
                 vodPlexPath = v?.optJSONObject("plex")?.optString("p").orEmpty(),
                 vodPlexKey = v?.optJSONObject("plex")?.optString("k").orEmpty(), vodPlexType = v?.optJSONObject("plex")?.optString("t").orEmpty(),
+                vodPlexSrc = v?.optJSONObject("plex")?.optString("src").orEmpty(),
                 busy = j.optBoolean("busy"),
                 movies = s?.optJSONObject("vod2")?.optBoolean("movies"), series = s?.optJSONObject("vod2")?.optBoolean("series"),
                 media = s?.optJSONObject("vod2")?.takeIf { it.has("media") }?.optBoolean("media"),
                 mediaLibraryVersion = s?.optJSONObject("vod2")?.optInt("mediaLibraryVersion") ?: 0,
                 onnow = s?.optJSONObject("vod2")?.optBoolean("onnow") == true,
                 plex = s?.optJSONObject("vod2")?.optBoolean("plex") == true,
+                jellyfin = s?.optJSONObject("vod2")?.optBoolean("jellyfin") == true,
                 mediaRows = s?.optJSONObject("vod2")?.optBoolean("mediaRows") == true,
                 sports = s?.optJSONObject("vod2")?.optBoolean("sports") == true,
                 lineupRev = j.optInt("lineupRev"),

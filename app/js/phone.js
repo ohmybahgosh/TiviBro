@@ -403,8 +403,9 @@ var Phone = (function () {
        Dropbox refresh token and the TMDB token cross here, and none of them ever goes back.  A scan can take minutes: after 25
        seconds the answer says it is still going, and the TV finishes it (and says so on screen). */
     // The phone app's Plex tab (plexphone.js): browsing, and playing on the TV.  Sealed: server tokens cross here.
-    // My media's questions come the same way (mediaphone.js): the phone's Plex screens draw both.
-    plex: function (a) { return typeof MediaPhone !== 'undefined' && MediaPhone.mine(a) ? MediaPhone.answer(a) : PlexPhone.answer(a); },
+    // My media's questions come the same way (mediaphone.js), and Jellyfin's (src 'jellyfin', or a title on a Jellyfin
+    // server): the phone's Plex screens draw all three.
+    plex: function (a) { return typeof MediaPhone !== 'undefined' && MediaPhone.mine(a) ? MediaPhone.answer(a) : (typeof JellyPhone !== 'undefined' && (a.src === 'jellyfin' || (a.server && Jellyfin.server(String(a.server)))) ? JellyPhone : PlexPhone).answer(a); },
     mymedia: function (a) {
       var op = String(a.op || 'sources');
       function src() { var s = MediaStore.source(String(a.id || '')); if (!s) throw new Error('That media source no longer exists.'); return s; }
@@ -668,7 +669,8 @@ var Phone = (function () {
          its server, with its key and type so the phone can open its page (the phone asks the server with that server's token, as its Plex tab does).  Never one on this TV. */
       var it = v.meta.item || {}, img = String((it.metadata && it.metadata.poster) || it.cover || it.poster || v.meta.poster || '');
       if (/^https?:\/\//i.test(img) && !/^https?:\/\/(127\.|localhost|\[::1\])/i.test(img)) out.vod.img = img.slice(0, 600);
-      if (v.meta.plexPic && v.meta.plexPic.p) out.vod.plex = { s: String(v.meta.plexPic.s || ''), p: String(v.meta.plexPic.p).slice(0, 300), k: String(v.meta.plexPic.k || '').slice(0, 20), t: String(v.meta.plexPic.t || '').slice(0, 20) };
+      if (v.meta.plexPic && v.meta.plexPic.p) out.vod.plex = { s: String(v.meta.plexPic.s || ''), p: String(v.meta.plexPic.p).slice(0, 300), k: String(v.meta.plexPic.k || '').slice(0, 40), t: String(v.meta.plexPic.t || '').slice(0, 20) };
+      if (v.meta.plexPic && v.meta.plexPic.p && v.meta.kit && out.vod.plex) out.vod.plex.src = String(v.meta.kit);
       out.paused = !!Player.paused;
     } else if (c) {
       var nn = Epg.peek(c), now = nn && nn.now, next = nn && nn.next;
@@ -688,7 +690,7 @@ var Phone = (function () {
     if (ins.length) out.inputs = ins;
     // Movies and Shows tabs on the phone only when the provider has them.
     var vk = Vod.offered();          // several playlists on: any of them
-    out.vod2 = { mediaLibraryVersion:2, movies: vk.indexOf('movie') >= 0, series: vk.indexOf('series') >= 0, media: typeof MediaStore !== 'undefined' && MediaStore.sources().length > 0, onnow: typeof Movies !== 'undefined' && Movies.on(), sports: typeof SportsHub !== 'undefined' && Store.settings.sportsTab !== false, plex: typeof Plex !== 'undefined' && Plex.added(), mediaRows: typeof MediaPhone !== 'undefined' };
+    out.vod2 = { mediaLibraryVersion:2, movies: vk.indexOf('movie') >= 0, series: vk.indexOf('series') >= 0, media: typeof MediaStore !== 'undefined' && MediaStore.sources().length > 0, onnow: typeof Movies !== 'undefined' && Movies.on(), sports: typeof SportsHub !== 'undefined' && Store.settings.sportsTab !== false, plex: typeof Plex !== 'undefined' && Plex.added(), jellyfin: typeof Jellyfin !== 'undefined' && Jellyfin.added(), mediaRows: typeof MediaPhone !== 'undefined' };
     // Recordings on the phone's home screen: once the TV has a USB drive or recordings, and how many record now.
     if (typeof Record !== 'undefined' && Record.base()) out.rec = { on: Record.shown(), now: Record.recs.filter(function (r) { return r.status === 'recording'; }).length };
     return out;

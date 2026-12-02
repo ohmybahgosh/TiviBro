@@ -1068,13 +1068,13 @@ body.full .activity,body.mgr-open .activity{display:none}
 /* The Plex tab (plexview.js): My media's look, with Plex's navigation as words as Plex's TV app has it: the tabs (the
    open one bold, underlined in the accent), and under them a library's views, smaller, where ▼ from the tabs goes.
    With the focus up there, the focused word is a white pill. */
-#viewPlex .plex-nav{position:absolute;left:152px;top:22px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-#viewPlex .plex-nav .media-tabs{position:static;gap:38px;align-items:center}
-#viewPlex .plex-nav .plex-subs{gap:30px}
-#viewPlex .media-hero{top:146px;height:316px}
+#viewPlex .plex-nav,#viewJellyfin .plex-nav{position:absolute;left:152px;top:22px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#viewPlex .plex-nav .media-tabs,#viewJellyfin .plex-nav .media-tabs{position:static;gap:38px;align-items:center}
+#viewPlex .plex-nav .plex-subs,#viewJellyfin .plex-nav .plex-subs{gap:30px}
+#viewPlex .media-hero,#viewJellyfin .media-hero{top:146px;height:316px}
 /* Plex's backdrops without hard edges: the picture blurred over the whole screen, the sharp one top right fading
    out to the left and the bottom, and a shade where the words and rows are. */
-#viewPlex,#viewMedia,.plex-page,.vod-home{background:var(--ink)}
+#viewPlex,#viewJellyfin,#viewMedia,.plex-page,.vod-home{background:var(--ink)}
 .plex-bg{position:absolute;top:0;right:0;bottom:0;left:0;background-size:cover;background-position:center;opacity:0;transition:opacity .5s ease;transform:scale(1.08)}
 /* Two backdrop layers (plexart.js) that cross-fade.  The sharp picture is 1000x563 scaled 1.5 by the graphics chip
    to its 1500x844 place: decoding the full-size one cost the TV most of a key press. */
@@ -1097,31 +1097,31 @@ body.full .activity,body.mgr-open .activity{display:none}
 .plex-art.on.stale{opacity:.3;transition:opacity .25s ease}
 .plex-art .plex-bg{opacity:1;transition:none}
 .plex-art .media-hero-art{opacity:1;transition:none}
-#viewPlex .media-bd,#viewMedia .media-bd,.plex-page .media-bd,.vod-home .plex-art .media-bd{width:1000px;height:563px;-webkit-transform:scale(1.5);transform:scale(1.5);-webkit-transform-origin:100% 0;transform-origin:100% 0;background:transparent;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)}
+#viewPlex .media-bd,#viewJellyfin .media-bd,#viewMedia .media-bd,.plex-page .media-bd,.vod-home .plex-art .media-bd{width:1000px;height:563px;-webkit-transform:scale(1.5);transform:scale(1.5);-webkit-transform-origin:100% 0;transform-origin:100% 0;background:transparent;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)}
 /* The focus ring glides from poster to poster, and the row slides, both on the graphics chip. */
 .plex-ring{position:absolute;top:1px;left:-7px;box-sizing:border-box;border:5px solid var(--accent);border-radius:20px;pointer-events:none;opacity:0;transition:transform 170ms cubic-bezier(.2,.8,.2,1),opacity 120ms ease;will-change:transform}
 .plex-ring.round{border-radius:50%}
 .media-shelf.active .plex-ring{opacity:1}
 body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 /* Layers that stay (no layer made and dropped at each key press): the ring and the rows' tracks. */
-#viewPlex .media-track,.plex-page .media-track{transition:transform 220ms cubic-bezier(.2,.8,.2,1);will-change:transform}
-#viewPlex .media-tile.sel .media-art,.plex-page .media-tile.sel .media-art,body.focus-ring #viewPlex .media-tile.sel .media-art,body.focus-ring .plex-page .media-tile.sel .media-art{box-shadow:none;transform:none}
-#viewPlex .media-hero-art,#viewMedia .media-hero-art,.vod-home .plex-art .media-hero-art{-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.6) 22%,#000 45%)}
+#viewPlex .media-track,#viewJellyfin .media-track,.plex-page .media-track{transition:transform 220ms cubic-bezier(.2,.8,.2,1);will-change:transform}
+#viewPlex .media-tile.sel .media-art,#viewJellyfin .media-tile.sel .media-art,.plex-page .media-tile.sel .media-art,body.focus-ring #viewPlex .media-tile.sel .media-art,body.focus-ring #viewJellyfin .media-tile.sel .media-art,body.focus-ring .plex-page .media-tile.sel .media-art{box-shadow:none;transform:none}
+#viewPlex .media-hero-art,#viewJellyfin .media-hero-art,#viewMedia .media-hero-art,.vod-home .plex-art .media-hero-art{-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.6) 22%,#000 45%)}
 /* Up past the top too: the blurred backdrop (plex-bg) reaches above the view, and the top few pixels showed it bright, unshaded. */
 .plex-shade{position:absolute;top:-48px;right:-12px;bottom:-12px;left:0;background:linear-gradient(180deg,rgba(11,14,26,.8) 0,rgba(11,14,26,.8) 48px,rgba(11,14,26,0) 22%),linear-gradient(90deg,var(--ink) 0,rgba(11,14,26,.72) 30%,rgba(11,14,26,0) 62%),linear-gradient(0deg,var(--ink) 0,rgba(11,14,26,.86) 40%,rgba(11,14,26,0) 70%),rgba(11,14,26,.35)}
-#viewPlex .media-title.unseen,#viewPlex .media-kicker.unseen,#mediaMovie .media-title.unseen,#mediaShow .media-title.unseen{visibility:hidden}
+#viewPlex .media-title.unseen,#viewJellyfin .media-title.unseen,#viewPlex .media-kicker.unseen,#viewJellyfin .media-kicker.unseen,#mediaMovie .media-title.unseen,#mediaShow .media-title.unseen{visibility:hidden}
 /* Words over a bright backdrop: a shadow under them, and the top of the screen shaded (plex-shade). */
-#viewPlex .media-tab,#viewMedia .media-tab{background:none;border:0;border-radius:10px;padding:6px 2px;font-size:26px;font-weight:500;color:#b3bcd6;text-shadow:0 1px 8px rgba(0,0,0,.75);box-shadow:none;transition:color 140ms ease,background 140ms ease}
-#viewPlex .plex-subs .media-tab{font-size:22px}
-#viewPlex .media-tab.on,#viewMedia .media-tab.on{color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 var(--accent);border-radius:0}
-#viewPlex .plex-subs .media-tab.on{font-weight:600;box-shadow:inset 0 -3px 0 var(--accent)}
-#viewPlex .media-tabs.focus .media-tab.on,#viewMedia .media-tabs.focus .media-tab.on{background:#f2f4fa;color:#0b0e14;box-shadow:none;border-radius:10px;padding:6px 16px;margin:0 -14px;text-shadow:none}
-#viewPlex .media-logo,#mediaMovie .media-logo,#mediaShow .media-logo,#mediaInfo .media-logo{max-width:560px;max-height:120px;margin-bottom:12px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
-#viewPlex .media-logo.small{max-width:420px;max-height:90px;margin-bottom:10px}
+#viewPlex .media-tab,#viewJellyfin .media-tab,#viewMedia .media-tab{background:none;border:0;border-radius:10px;padding:6px 2px;font-size:26px;font-weight:500;color:#b3bcd6;text-shadow:0 1px 8px rgba(0,0,0,.75);box-shadow:none;transition:color 140ms ease,background 140ms ease}
+#viewPlex .plex-subs .media-tab,#viewJellyfin .plex-subs .media-tab{font-size:22px}
+#viewPlex .media-tab.on,#viewJellyfin .media-tab.on,#viewMedia .media-tab.on{color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 var(--accent);border-radius:0}
+#viewPlex .plex-subs .media-tab.on,#viewJellyfin .plex-subs .media-tab.on{font-weight:600;box-shadow:inset 0 -3px 0 var(--accent)}
+#viewPlex .media-tabs.focus .media-tab.on,#viewJellyfin .media-tabs.focus .media-tab.on,#viewMedia .media-tabs.focus .media-tab.on{background:#f2f4fa;color:#0b0e14;box-shadow:none;border-radius:10px;padding:6px 16px;margin:0 -14px;text-shadow:none}
+#viewPlex .media-logo,#viewJellyfin .media-logo,#mediaMovie .media-logo,#mediaShow .media-logo,#mediaInfo .media-logo{max-width:560px;max-height:120px;margin-bottom:12px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
+#viewPlex .media-logo.small,#viewJellyfin .media-logo.small{max-width:420px;max-height:90px;margin-bottom:10px}
 /* Rows above the focused one fade out: their names and lines peeked over the next row. */
-#viewPlex .media-shelf,#mediaMovie .media-shelf{transition:opacity .2s ease}
-#viewPlex .media-shelf.gone,#mediaMovie .media-shelf.gone{opacity:0}
-#viewPlex .media-shelf.far{display:none}
+#viewPlex .media-shelf,#viewJellyfin .media-shelf,#mediaMovie .media-shelf{transition:opacity .2s ease}
+#viewPlex .media-shelf.gone,#viewJellyfin .media-shelf.gone,#mediaMovie .media-shelf.gone{opacity:0}
+#viewPlex .media-shelf.far,#viewJellyfin .media-shelf.far{display:none}
 .plex-rank{position:absolute;z-index:3;left:10px;bottom:2px;font-size:96px;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:3px rgba(0,0,0,.65);text-shadow:0 4px 18px rgba(0,0,0,.8)}
 .plex-page{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5}
 /* The page reaches past the screen's edges (a TV's picture position can move the app a few pixels), so nothing of the

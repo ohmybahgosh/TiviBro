@@ -4,10 +4,12 @@
    Drawn with My media's shelf and poster styles (app.css .media-*).
    Keys: ▲ ▼ between rows (and up to the tabs), ◀ ▶ along a row and between tabs, OK opens, Red: filter and sort
    (Library) or rows (Home), Left at a row's start or Back: the side menu.  Chromium 53-compatible. */
-var PlexView = (function () {
+/* Made once for each media server (plexkit.js): K is its kit, K.acct its account. */
+function makePlexView(K) {
   'use strict';
-  var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
-  var $ = function (id) { return document.getElementById(id); };
+  var Plex = K.acct;
+  var T = K.T;   // Plex's words, with Jellyfin's name on the Jellyfin tab
+  var $ = function (id) { return id === 'viewPlex' ? document.getElementById(K.viewId) : document.getElementById(K.el(id)); };   // plexHero is jfHero on the Jellyfin tab
   var SUBS = [['recommended', 'Recommended'], ['library', 'Library'], ['collections', 'Collections'], ['categories', 'Categories'], ['playlists', 'Playlists']];
   var TILE = 244, TH = 366, GAP = 28, ROW_H = 540, PAGE = 60, COLS = 6;
   /* Poster size (Settings > Plex > Browsing, as on Movies and shows and My media): each poster's width and height
@@ -16,8 +18,8 @@ var PlexView = (function () {
   function sizeUp() { var z = SIZES[Plex.prefs().posterSize] || SIZES.large; TILE = z[0]; TH = z[1]; COLS = z[2]; ROW_H = TH + 174; }
   var built = false, art = null, open_ = false, tabsList = [], tabAt = 0, subAt = 0, zone = 'rows', rows = [], rowAt = 0, colAt = {}, stack = [], loadSeq = 0, prefs = readPrefs();
 
-  function readPrefs() { try { return JSON.parse(localStorage.getItem('tivibro.plexView') || '{}') || {}; } catch (e) { return {}; } }
-  function savePrefs() { try { localStorage.setItem('tivibro.plexView', JSON.stringify(prefs)); } catch (e) {} }
+  function readPrefs() { try { return JSON.parse(localStorage.getItem(K.key('View')) || '{}') || {}; } catch (e) { return {}; } }
+  function savePrefs() { try { localStorage.setItem(K.key('View'), JSON.stringify(prefs)); } catch (e) {} }
   function esc(s) { return U.esc ? U.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
   function build() {
@@ -28,10 +30,10 @@ var PlexView = (function () {
     // and a shade on the left and bottom for the words: no picture with hard edges.
     v.innerHTML = '<div class="plex-shade"></div>' +
       // One line, as Plex's own TV app: the tabs as words, and a library's views after a thin line (plex-nav).
-      '<div class="plex-nav"><div class="media-tabs" id="plexTabs"></div><div class="media-tabs plex-subs" id="plexSubs"></div></div>' +
-      '<div class="media-hero" id="plexHero"></div>' +
-      '<div class="media-shelves" id="plexRows"><div class="media-shelf-stage" id="plexStage"></div></div><div class="plex-empty hidden" id="plexEmpty"></div>';
-    art = PlexArt.make(v);
+      '<div class="plex-nav"><div class="media-tabs" id="' + K.id + 'Tabs"></div><div class="media-tabs plex-subs" id="' + K.id + 'Subs"></div></div>' +
+      '<div class="media-hero" id="' + K.id + 'Hero"></div>' +
+      '<div class="media-shelves" id="' + K.id + 'Rows"><div class="media-shelf-stage" id="' + K.id + 'Stage"></div></div><div class="plex-empty hidden" id="' + K.id + 'Empty"></div>';
+    art = PlexArt.make(v, { kit: K });
   }
 
   /* ---------- What the tabs are ---------- */
@@ -40,7 +42,7 @@ var PlexView = (function () {
     tabsList = [{ id: 'home', label: T('Home') }].concat(Plex.shownLibraries().filter(function (l) { return Plex.libs(l.server).indexOf(l.key) >= 0 && Plex.chosen().some(function (s) { return s.id === l.server; }); })
       .map(function (l) { return { id: 'lib', lib: l, label: l.title }; }),
       // Top 10: each streaming service's chart (FlixPatrol) with the titles your Plex has, all on one page.
-      typeof PlexTop !== 'undefined' && PlexTop.services().length ? [{ id: 'top', label: T('Top 10') }] : [],
+      K.top && K.top.services().length ? [{ id: 'top', label: T('Top 10') }] : [],
       [{ id: 'search', label: T('Search') }]);
     if (tabAt >= tabsList.length) tabAt = 0;
   }
@@ -64,13 +66,13 @@ var PlexView = (function () {
   function pic(server, path, w, h, more) {
     if (!path || !Net.port) return Promise.resolve('');
     return Plex.door(server).then(function (k) {
-      return 'http://127.0.0.1:' + Net.port + '/plex/' + k + '/photo/:/transcode?width=' + w + '&height=' + h + '&minSize=1&upscale=1' + (more || '') + '&url=' + encodeURIComponent(path);
+      return 'http://127.0.0.1:' + Net.port + K.door + k + '/photo/:/transcode?width=' + w + '&height=' + h + '&minSize=1&upscale=1' + (more || '') + '&url=' + encodeURIComponent(path);
     }, function () { return ''; });
   }
   // A file the server keeps for a title (its title logo, a PNG with a clear background), through the door as it is.
   function raw(server, path) {
     if (!path || !Net.port) return Promise.resolve('');
-    return Plex.door(server).then(function (k) { return 'http://127.0.0.1:' + Net.port + '/plex/' + k + path; }, function () { return ''; });
+    return Plex.door(server).then(function (k) { return 'http://127.0.0.1:' + Net.port + K.door + k + path; }, function () { return ''; });
   }
   /* A title's details the rows don't carry (the Top 10's, a hub's short entries): summary, rating, length, and its
      title logo (Plex's clearLogo; an episode's is its show's).  Read once a title, when it's first focused. */
@@ -104,7 +106,7 @@ var PlexView = (function () {
       var c = [].concat.apply([], r[0]).filter(function (m) { return shownLib(m.server, m.librarySectionID); }).sort(function (a, b) { return (b.lastViewedAt || 0) - (a.lastViewedAt || 0); });
       if (c.length) out.push({ title: T('Continue watching'), items: c, wide: true });
       var again = function () { if (open_ && tabNow().id === 'home' && !stack.length) load(); };
-      if (typeof PlexTop !== 'undefined') out = out.concat(PlexTop.watchRow(again), PlexTop.rows(null, again));
+      if (K.top) out = out.concat(K.top.watchRow(again), K.top.rows(null, again));
       [].concat.apply([], r[1]).forEach(function (h) {
         if (/continue|ondeck/i.test(h.id || '')) return;
         var items = h.items.filter(function (m) { return m.librarySectionID == null || shownLib(m.server, m.librarySectionID); });
@@ -143,7 +145,7 @@ var PlexView = (function () {
     return rowsCall(l.server, '/hubs/sections/' + l.key + '?count=20&includeGuids=1').then(function (j) {
       var own = (mc(j).Hub || []).map(function (h) { return { title: h.title, items: itemsOf({ MediaContainer: h }, l.server) }; }).filter(function (r) { return r.items.length; });
       // The Top 10 rows too, kept to this library.
-      var tops = typeof PlexTop !== 'undefined' ? PlexTop.rows(function (m) { return m.server === l.server && String(m.librarySectionID) === String(l.key); }, function () { if (open_ && tabNow().lib === l && SUBS[subAt][0] === 'recommended' && !stack.length) load(); }) : [];
+      var tops = K.top ? K.top.rows(function (m) { return m.server === l.server && String(m.librarySectionID) === String(l.key); }, function () { if (open_ && tabNow().lib === l && SUBS[subAt][0] === 'recommended' && !stack.length) load(); }) : [];
       return tops.concat(own);
     });
   }
@@ -213,7 +215,7 @@ var PlexView = (function () {
     var seq = ++loadSeq, t = tabNow(), top = stack[stack.length - 1], sub = (subList()[subAt] || [])[0];
     var p = top ? childRows(top) : t.id === 'home' ? homeRows() : t.id === 'search' ? searchRows(lastSearch) :
       // Top 10: every service's chart on one page, its movies then its shows, the services in FlixPatrol's order.
-      t.id === 'top' ? Promise.resolve([].concat.apply([], PlexTop.services().map(function (svc) { return PlexTop.chartRows(svc, function () { if (open_ && tabNow().id === 'top' && !stack.length) load(); }); }))) :
+      t.id === 'top' ? Promise.resolve([].concat.apply([], K.top.services().map(function (svc) { return K.top.chartRows(svc, function () { if (open_ && tabNow().id === 'top' && !stack.length) load(); }); }))) :
       sub === 'recommended' ? recommendedRows(t.lib) : sub === 'library' ? libraryRows(t.lib) : sub === 'collections' ? collectionRows(t.lib) : sub === 'categories' ? categoryRows(t.lib) : playlistRows();
     if (!rows.length) empty(T('Loading…'));   // reading again over rows already drawn: no "Loading" on top of them
     var kept = quiet ? colAt : {};          // a quiet read (live updates) keeps where you are in each row
@@ -360,8 +362,8 @@ var PlexView = (function () {
     if (heroKey !== k) {
       heroKey = k;
       el.innerHTML = '<div class="media-kicker">' + esc(ep ? 'S' + m.parentIndex + ' · E' + m.index + '  ' + (m.title || '') : (rows[rowAt].title || '')) + '</div>' +
-        '<div class="media-title unseen" id="plexHeroName">' + esc(name) + '</div><div class="media-facts" id="plexHeroFacts">' + esc(facts) + '</div>' +
-        '<div class="media-summary" id="plexHeroSum">' + esc(sum) + '</div>';
+        '<div class="media-title unseen" id="' + K.id + 'HeroName">' + esc(name) + '</div><div class="media-facts" id="' + K.id + 'HeroFacts">' + esc(facts) + '</div>' +
+        '<div class="media-summary" id="' + K.id + 'HeroSum">' + esc(sum) + '</div>';
     } else { $('plexHeroFacts').textContent = facts; $('plexHeroSum').textContent = sum; }
     if (k in logos) placeLogo(m.server, k, name);
   }
@@ -437,13 +439,13 @@ var PlexView = (function () {
   function pop() {
     var m = stack.pop(), w = m._was;
     if (w && w.rows.length) { rows = w.rows; rowAt = w.row; colAt = w.col; empty(''); draw(); } else load();
-    if (m.page && typeof PlexPage !== 'undefined' && PlexPage.reshow()) return;
+    if (m.page && K.page && K.page.reshow()) return;
     UI.setHandler(keys);
   }
   function openItem(m) {
     if (/^(collection|playlist|filter)$/.test(m.type)) { push(m); load(); return; }
     // A movie, an episode, a show or a season: its own page, as in Plex.
-    if (typeof PlexPage !== 'undefined') PlexPage.open(m, restore);
+    if (K.page) K.page.open(m, restore);
   }
   /* A person from a page's Cast and crew: their titles in that title's library, in place on the Plex tab. */
   function openPerson(from, p) {
@@ -485,20 +487,20 @@ var PlexView = (function () {
     if (/^(show|season)$/.test(m.type)) return showOptions(m);
     if (/^(collection|playlist)$/.test(m.type)) return UI.menu(I18n.raw(m.title), [{ label: T('Open'), action: function () { openItem(m); } }].concat(allRows(m)));
     if (!/^(movie|episode)$/.test(m.type)) return UI.menu(I18n.raw(m.title), [{ label: T('Open'), action: function () { openItem(m); } }]);
-    var list = [], watched = m.viewCount > 0 && !m.viewOffset, play = function (fromStart) { return function () { PlexPage.playKey(m.server, String(m.ratingKey), fromStart).catch(function (e) { U.toast(e.message, 6000); }); }; };
+    var list = [], watched = m.viewCount > 0 && !m.viewOffset, play = function (fromStart) { return function () { K.page.playKey(m.server, String(m.ratingKey), fromStart).catch(function (e) { U.toast(e.message, 6000); }); }; };
     if (m.viewOffset > 60000) list.push({ label: T('Resume from {x}', { x: clock(m.viewOffset) }), action: play(false) });
     list.push({ label: m.viewOffset > 60000 ? T('Play from the start') : T('Play'), action: play(true) });
-    list.push({ label: T('Details'), action: function () { PlexPage.open(m, restore); } });
+    list.push({ label: T('Details'), action: function () { K.page.open(m, restore); } });
     list.push({ label: watched ? T('Mark not watched') : T('Mark watched'), action: function () { markOne(m, !watched); } });
     if (m.viewOffset) list.push({ label: T('Remove from Continue watching'), action: function () {
       Plex.call(m.server, '/actions/removeFromContinueWatching?ratingKey=' + m.ratingKey, 'put').then(function () { U.toast(T('Removed from Continue watching')); load(); }, function (e) { U.toast(e.message, 6000); });
     } });
-    if (m.type === 'movie' && m.guid && typeof PlexTop !== 'undefined') {
-      var on = PlexTop.onWatch(m);
-      list.push({ label: on ? T('Remove from Watchlist') : T('Add to Watchlist'), action: function () { Plex.watch(m.guid, !on).then(function () { PlexTop.changedWatch(); U.toast(on ? T('Removed from your Watchlist') : T('Added to your Watchlist')); }, function (e) { U.toast(e.message, 6000); }); } });
+    if (m.type === 'movie' && m.guid && K.top && K.slug === 'plex') {
+      var on = K.top.onWatch(m);
+      list.push({ label: on ? T('Remove from Watchlist') : T('Add to Watchlist'), action: function () { Plex.watch(m.guid, !on).then(function () { K.top.changedWatch(); U.toast(on ? T('Removed from your Watchlist') : T('Added to your Watchlist')); }, function (e) { U.toast(e.message, 6000); }); } });
     }
-    if (m.type === 'episode' && m.grandparentRatingKey) list.push({ label: T('Go to show'), action: function () { PlexPage.open({ ratingKey: m.grandparentRatingKey, type: 'show', title: m.grandparentTitle, server: m.server }, restore); } });
-    if (m.type === 'episode' && m.parentRatingKey) list.push({ label: T('Go to season'), action: function () { PlexPage.open({ ratingKey: m.parentRatingKey, type: 'season', title: m.parentTitle, server: m.server }, restore); } });
+    if (m.type === 'episode' && m.grandparentRatingKey) list.push({ label: T('Go to show'), action: function () { K.page.open({ ratingKey: m.grandparentRatingKey, type: 'show', title: m.grandparentTitle, server: m.server }, restore); } });
+    if (m.type === 'episode' && m.parentRatingKey) list.push({ label: T('Go to season'), action: function () { K.page.open({ ratingKey: m.parentRatingKey, type: 'season', title: m.parentTitle, server: m.server }, restore); } });
     UI.menu(I18n.raw(m.type === 'episode' ? (m.grandparentTitle || '') + '  ·  ' + (m.title || '') : m.title), list);
   }
   // One movie or episode watched or not, on the server.
@@ -511,15 +513,15 @@ var PlexView = (function () {
     Plex.call(m.server, '/library/metadata/' + m.ratingKey + '/allLeaves').then(function (j) {
       var eps = mc(j).Metadata || [], next = eps.filter(function (e) { return e.viewOffset; })[0] || eps.filter(function (e) { return !e.viewCount; })[0];
       var rows = [];
-      if (next) rows.push({ label: T('Play S{x} · E{y}', { x: next.parentIndex, y: next.index }), sub: I18n.raw(next.title || ''), action: function () { PlexPage.playKey(m.server, String(next.ratingKey), false).catch(function (e) { U.toast(e.message, 6000); }); } });
-      if (eps.length > 1) rows.push({ label: T('Shuffle'), action: function () { PlexPage.playAll(m.server, eps, true); } });
+      if (next) rows.push({ label: T('Play S{x} · E{y}', { x: next.parentIndex, y: next.index }), sub: I18n.raw(next.title || ''), action: function () { K.page.playKey(m.server, String(next.ratingKey), false).catch(function (e) { U.toast(e.message, 6000); }); } });
+      if (eps.length > 1) rows.push({ label: T('Shuffle'), action: function () { K.page.playAll(m.server, eps, true); } });
       rows.push({ label: T('Mark all watched'), action: function () { markAll(m, true); } }, { label: T('Mark all not watched'), action: function () { markAll(m, false); } }, { label: T('Refresh'), action: function () { load(); } });
       UI.menu(I18n.raw(m.title), rows);
     }, function (e) { U.toast(e.message, 6000); });
   }
   // Play all and Shuffle for a collection or a playlist: its titles read, then played in order or mixed up.
   function allRows(m) {
-    var go = function (shuffle) { return function () { childRows(m).then(function (rs) { PlexPage.playAll(m.server, [].concat.apply([], rs.map(function (r) { return r.items; })), shuffle); }, function (e) { U.toast(e.message, 6000); }); }; };
+    var go = function (shuffle) { return function () { childRows(m).then(function (rs) { K.page.playAll(m.server, [].concat.apply([], rs.map(function (r) { return r.items; })), shuffle); }, function (e) { U.toast(e.message, 6000); }); }; };
     return [{ label: T('Play all'), action: go(false) }, { label: T('Shuffle'), action: go(true) }];
   }
   /* ---------- Live updates ---------- */
@@ -532,10 +534,10 @@ var PlexView = (function () {
     liveStamp = '';
     liveTimer = setInterval(function () {
       var pg = $('plexPage');
-      if (!open_ || Views.tab !== 'plex' || (pg && !pg.classList.contains('hidden')) || Views.mode === 'vod' || document.hidden) return;
+      if (!open_ || Views.tab !== K.tab || (pg && !pg.classList.contains('hidden')) || Views.mode === 'vod' || document.hidden) return;
       stampNow().then(function (s) {
         var was = liveStamp; liveStamp = s;
-        if (was && s !== was && open_ && tabNow().id !== 'search') { Log.info('plex', 'Something changed on the server: rows read again'); load(true); }
+        if (was && s !== was && open_ && tabNow().id !== 'search') { Log.info(K.slug, 'Something changed on the server: rows read again'); load(true); }
       });
     }, 60000);
   }
@@ -562,9 +564,9 @@ var PlexView = (function () {
   // Opened from the menu: where you were last (the tab), from the top.
   function open() {
     // A title's page left open when another screen was picked from the side menu: the tab starts without it.
-    if (typeof PlexPage !== 'undefined' && PlexPage.close) PlexPage.close();
+    if (K.page && K.page.close) K.page.close();
     build(); open_ = true; makeTabs();
-    if (typeof Log !== 'undefined') Log.state('plex', 'browsing Plex');   // a report sent from here says Plex
+    if (typeof Log !== 'undefined') Log.state(K.slug, 'browsing ' + K.name);   // a report sent from here says Plex (or Jellyfin)
     if (prefs.tab) tabsList.forEach(function (x, i) { if ((x.id === 'lib' ? x.lib.server + ':' + x.lib.key : x.id) === prefs.tab) tabAt = i; });
     if (tabNow().id === 'search' && !lastSearch) tabAt = 0;      // an empty Search opens on Home
     subAt = firstSub();
@@ -580,12 +582,15 @@ var PlexView = (function () {
     UI.setHandler(keys); draw(); load();
   }
   // Off the Plex tab: a report sent now isn't about Plex, unless a Plex title is still playing.
-  function leave() { open_ = false; loadSeq++; clearInterval(liveTimer); liveTimer = 0; if (typeof PlexPage !== 'undefined' && PlexPage.quiet) PlexPage.quiet(); if (typeof Log !== 'undefined' && !(Views.vod && Views.vod.meta && Views.vod.meta.plex)) Log.state('plex', ''); }
+  function leave() { open_ = false; loadSeq++; clearInterval(liveTimer); liveTimer = 0; if (K.page && K.page.quiet) K.page.quiet(); if (typeof Log !== 'undefined' && !(Views.vod && Views.vod.meta && Views.vod.meta.plex && PlexKit.of(Views.vod.meta) === K)) Log.state(K.slug, ''); }
 
   // A collection (or a show's seasons) from elsewhere: from a title's page it goes on top, so Back returns there.
   function openShow(m) { if (!m.page) stack = []; push(m); zone = 'rows'; UI.setHandler(keys); draw(); load(); }
 
   // Settings changed the poster size: the rows again, at the new size, when the Plex tab is open.
   function resized() { if (open_) load(true); }
-  return { shelfSource: shelfSource, readHome: readHome, resized: resized, ring: ring, logoOf: logoOf, open: open, resume: resume, leave: leave, picture: pic, file: raw, details: more, openShow: openShow, openPerson: openPerson, itemOptions: itemOptions, editRows: editRows, read: { home: homeRows, children: childRows, search: searchRows, recommended: recommendedRows, collections: collectionRows, categories: categoryRows, genre: genreItems, playlists: playlistRows, libPrefs: libPrefs, SUBS: SUBS }, homeTitles: function () { return lastHome; }, _test: { stamp: stampNow, zone: function () { return zone + ':' + rowAt + ':' + (colAt[rowAt] || 0) + '/' + (rows[rowAt] ? rows[rowAt].items.length : -1); }, more: more, tab: function (i) { tabAt = i; switched(); }, home: function () { tabAt = 0; switched(); }, tabs: function () { return tabsList; }, rows: function () { return rows; }, keys: keys, focused: focused } };
-})();
+  var api = { shelfSource: shelfSource, readHome: readHome, resized: resized, ring: ring, logoOf: logoOf, open: open, resume: resume, leave: leave, picture: pic, file: raw, details: more, openShow: openShow, openPerson: openPerson, itemOptions: itemOptions, editRows: editRows, read: { home: homeRows, children: childRows, search: searchRows, recommended: recommendedRows, collections: collectionRows, categories: categoryRows, genre: genreItems, playlists: playlistRows, libPrefs: libPrefs, SUBS: SUBS }, homeTitles: function () { return lastHome; }, _test: { stamp: stampNow, zone: function () { return zone + ':' + rowAt + ':' + (colAt[rowAt] || 0) + '/' + (rows[rowAt] ? rows[rowAt].items.length : -1); }, more: more, tab: function (i) { tabAt = i; switched(); }, home: function () { tabAt = 0; switched(); }, tabs: function () { return tabsList; }, rows: function () { return rows; }, keys: keys, focused: focused } };
+  K.view = api;
+  return api;
+}
+var PlexView = makePlexView(PlexKit.plex), JellyView = makePlexView(PlexKit.jellyfin);

@@ -10,10 +10,10 @@ var PlexArt = (function () {
   var W = 1000, H = 563, BLUR_W = 480, BLUR_H = 270;
 
   /* Two layers in el (before the words).  Returns show(server, path) and clear().  opts.picture(path, w, h, blur) gives
-     the addresses where they aren't a Plex server's (My media: TMDB's); with opts.soft the blurred one is a small
+     the addresses where they aren't a Plex server's (My media: TMDB's), opts.kit the server's kit (plexkit.js: Plex's when none); with opts.soft the blurred one is a small
      picture drawn into a tiny canvas that the screen stretches, a blur that costs the TV nothing. */
   function make(el, opts) {
-    var pic = function (server, path, w, h, blur) { return opts && opts.picture ? opts.picture(path, w, h, blur) : PlexView.picture(server, path, w, h, blur); };
+    var pic = function (server, path, w, h, blur) { return opts && opts.picture ? opts.picture(path, w, h, blur) : ((opts && opts.kit) || PlexKit.plex).view.picture(server, path, w, h, blur); };
     var soft = !!(opts && opts.soft);
     var sets = [0, 1].map(function () {
       var d = document.createElement('div');

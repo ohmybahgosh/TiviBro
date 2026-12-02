@@ -28,4 +28,4 @@ Sign in to Plex, pick servers and libraries, and how Plex titles play.  See [Ple
 
 ---
 
-← [Settings: My media](Settings-My-media)  ·  [Home](Home)  ·  [Settings: Reminders and watchlist](Settings-Reminders-and-watchlist) →
+← [Settings: My media](Settings-My-media)  ·  [Home](Home)  ·  [Settings: Jellyfin](Settings-Jellyfin) →

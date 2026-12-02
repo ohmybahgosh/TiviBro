@@ -60,6 +60,7 @@ private fun tabIcon(t: String): ImageVector = when (t) {
     "Shows" -> Icons.Rounded.Tv
     "My media" -> Icons.Rounded.VideoLibrary
     "Plex" -> Icons.Rounded.Subscriptions
+    "Jellyfin" -> Icons.Rounded.VideoLibrary
     else -> Icons.Rounded.Settings
 }
 

@@ -750,7 +750,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val s = st?.vodPlexServer.orEmpty()
         if (s.isBlank() || PlexPicsCache.pics.containsKey(s) || !picsAsked.add("$id:$s")) return
         viewModelScope.launch {
-            runCatching { plex(id, JSONObject().put("op", "libs")) }.onSuccess { PlexPicsCache.pics = PlexPicsCache.pics + picsOf(it) }
+            runCatching { plex(id, JSONObject().put("op", "libs").also { if (st?.vodPlexSrc == "jellyfin") it.put("src", "jellyfin") }) }.onSuccess { PlexPicsCache.pics = PlexPicsCache.pics + picsOf(it) }
                 .onFailure { picsAsked.remove("$id:$s") }
         }
     }

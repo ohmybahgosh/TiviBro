@@ -72,7 +72,7 @@ const P = c.Plex;
   console.log('PASS a refused sign-in signs out, and Plex leaves the menu');
 
   // Top 10 matching (plextop.js): by TMDB id when both have one, else the same kind and name.
-  vm.runInContext(fs.readFileSync('app/js/plextop.js', 'utf8') + '\nthis.PlexTop = PlexTop;', c);
+  vm.runInContext(['app/js/jellyfin.js', 'app/js/plexkit.js', 'app/js/plextop.js'].map(function (f) { return fs.readFileSync(f, 'utf8'); }).join('\n') + '\nthis.PlexTop = PlexTop;', c);
   const same = c.PlexTop._test.same;
   assert(same({ type: 'movie', title: 'Dune', Guid: [{ id: 'tmdb://438631' }] }, { t: 'Dune', tmdb: 438631, kind: 'movie' }));
   assert(!same({ type: 'movie', title: 'Dune', Guid: [{ id: 'tmdb://841' }] }, { t: 'Dune', tmdb: 438631, kind: 'movie' }), 'the 1984 Dune is not the chart\'s');

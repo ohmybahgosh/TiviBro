@@ -131,6 +131,7 @@ var Diag = (function () {
     });
     // Plex: its servers' names and addresses, and the tokens (plex.js secrets).
     try { if (window.Plex && Plex.secrets) hosts = hosts.concat(Plex.secrets()); } catch (e) {}
+    try { if (window.Jellyfin && Jellyfin.secrets) hosts = hosts.concat(Jellyfin.secrets()); } catch (e) {}   // Jellyfin's the same way
     // My media logins too (a share's or WebDAV password, a Dropbox token), though nothing logs them.
     try { (window.MediaStore ? MediaStore.sources() : []).forEach(function (m) { [m.pass, m.refresh].forEach(function (x) { x = String(x || '').trim(); if (x.length >= 3) hosts.push([x, '***']); }); }); } catch (e) {}
     hosts.sort(function (a, b) { return b[0].length - a[0].length; });
@@ -185,6 +186,8 @@ var Diag = (function () {
       // Plex: the account and servers by how they're reached (no names), and how the last Plex title played.
       ['Plex', window.Plex && Plex.diag ? Plex.diag() : 'not in this version'],
       ['Plex last played', window.PlexPage && PlexPage.diag ? PlexPage.diag() : 'nothing'],
+      ['Jellyfin', window.Jellyfin && Jellyfin.diag ? Jellyfin.diag() : 'not in this version'],
+      ['Jellyfin last played', window.JellyPage && JellyPage.diag ? JellyPage.diag() : 'nothing'],
       ['Detailed logging', Log.verbose ? 'on' : 'off'],
       ['Last session', Log.unclean ? 'closed unexpectedly, ' + scrub(Log.unclean.text) + (Log.unclean.recent > 1 ? ' (' + Log.unclean.recent + ' times in the last hour)' : '') : 'ended normally'],
       ['Memory now', (function () { var mb = Log.heapMB ? Log.heapMB() : 0; return mb ? mb + ' MB used' : 'unknown (this TV doesn\'t say)'; })()],

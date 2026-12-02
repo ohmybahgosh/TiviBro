@@ -16,7 +16,7 @@ var Profiles = (function () {
   var COLOUR_NAMES = ['Blue', 'Orange', 'Mint', 'Pink', 'Amber', 'Violet', 'Teal', 'Red'];
   var LOOK = ['accent', 'theme', 'palette', 'accentMode', 'accentHue', 'accentLight', 'textSize'];
   // The screens a Kids profile can be given, besides the channels and the guide (always) and Search (its own things only).
-  var KID_TABS = [['movies', 'Movies'], ['shows', 'Shows'], ['media', 'My media'], ['plex', 'Plex']];
+  var KID_TABS = [['movies', 'Movies'], ['shows', 'Shows'], ['media', 'My media'], ['plex', 'Plex'], ['jellyfin', 'Jellyfin']];
   var MAX = 6, asked = false;
 
   function S() { return Store.settings; }
@@ -71,6 +71,7 @@ var Profiles = (function () {
       Store.useProfile(to.id);
       if (typeof MediaStore !== 'undefined' && MediaStore.useProfile) MediaStore.useProfile(to.id);
       if (typeof Plex !== 'undefined' && Plex.useProfile) Plex.useProfile(from.id, to.id);
+      if (typeof Jellyfin !== 'undefined' && Jellyfin.useProfile) Jellyfin.useProfile(from.id, to.id);   // each profile its own Jellyfin user too
       if (to.kids && typeof Parental !== 'undefined') Parental.lock();
       save();
       if (typeof Log !== 'undefined') Log.info('profiles', 'Switched to ' + (to.kids ? 'a Kids profile' : to.id ? 'another profile' : 'the first profile'));
@@ -225,6 +226,7 @@ var Profiles = (function () {
     Store.forgetProfile(id);
     if (typeof MediaStore !== 'undefined' && MediaStore.forgetProfile) MediaStore.forgetProfile(id);
     if (typeof Plex !== 'undefined' && Plex.forgetProfile) Plex.forgetProfile(id);
+    if (typeof Jellyfin !== 'undefined' && Jellyfin.forgetProfile) Jellyfin.forgetProfile(id);
     S().profiles = others().filter(function (p) { return p.id !== id; });
     save();
     if (typeof Views !== 'undefined') Views.buildTabs();

@@ -5,12 +5,14 @@
 
    Matching: each chart title is looked up once a day with Plex's own search on every server picked, and taken when
    its TMDB id (Plex's Guid list) is the chart's, or else its kind and name are.  What was found (or not) is kept
-   for the day in localStorage 'tivibro.plexTop', so the rows come at once after the first look.
+   for the day in localStorage 'tivibro.plexTop' (Jellyfin's 'tivibro.jellyfinTop'), so the rows come at once after the first look.
    Chromium 53-compatible. */
-var PlexTop = (function () {
+/* Made once for each media server (plexkit.js): K is its kit, K.acct its account. */
+function makePlexTop(K) {
   'use strict';
-  var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
-  var KEY = 'tivibro.plexTop', AT_ONCE = 2, TOP_MAX = 40;
+  var Plex = K.acct;
+  var T = K.T;   // Plex's words, with Jellyfin's name on the Jellyfin tab
+  var KEY = K.key('Top'), AT_ONCE = 2, TOP_MAX = 40;
   var found = read(), busy = false, waiting = [];
 
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } }
@@ -172,5 +174,8 @@ var PlexTop = (function () {
     return out;
   }
 
-  return { rows: rows, chartRows: chartRows, watchRow: watchRow, onWatch: onWatch, changedWatch: changedWatch, services: services, look: look, _test: { same: same, wanted: wanted, norm: norm, reset: function () { found = {}; busy = false; save(); } } };
-})();
+  var api = { rows: rows, chartRows: chartRows, watchRow: watchRow, onWatch: onWatch, changedWatch: changedWatch, services: services, look: look, _test: { same: same, wanted: wanted, norm: norm, reset: function () { found = {}; busy = false; save(); } } };
+  K.top = api;
+  return api;
+}
+var PlexTop = makePlexTop(PlexKit.plex), JellyTop = makePlexTop(PlexKit.jellyfin);

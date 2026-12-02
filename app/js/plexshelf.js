@@ -40,15 +40,15 @@ var PlexShelf = (function () {
   }
 
   /* A set of rows in el, for one server.  Returns what the page needs to move around them.  opts.picture(path, w, h)
-     gives a picture's address (a promise) where it isn't a Plex server's (My media: path is already the address). */
+     gives a picture's address (a promise) where it isn't a Plex server's (My media: path is already the address); opts.kit the server's kit (plexkit.js: Plex's when none). */
   function make(el, server, rows, opts) {
-    var picture = (opts && opts.picture) || function (path, w, h) { return PlexView.picture(server, path, w, h); };
+    var V = ((opts && opts.kit) || PlexKit.plex).view, picture = (opts && opts.picture) || function (path, w, h) { return V.picture(server, path, w, h); };
     var at = 0, col = {}, asked = {}, tops = [], y = 0;
     rows.forEach(function (r) { tops.push(y); y += height(r.kind); });
     el.innerHTML = rows.map(function (r, ri) {
       return '<div class="media-shelf" style="top:' + tops[ri] + 'px;height:' + height(r.kind) + 'px"><div class="media-shelf-title"><h2>' + esc(r.title) + '</h2></div>' +
         '<div class="media-track">' + r.items.map(function (m, i) { return tile(m, r.kind, i); }).join('') +
-        PlexView.ring((SIZE[r.kind] || SIZE.poster)[0], (SIZE[r.kind] || SIZE.poster)[1]) + '</div></div>';
+        V.ring((SIZE[r.kind] || SIZE.poster)[0], (SIZE[r.kind] || SIZE.poster)[1]) + '</div></div>';
     }).join('');
     // The ring on the focused tile, the row slid so it stays in view, pictures for the rows around.
     function paint(on) {

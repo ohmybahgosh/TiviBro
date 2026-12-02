@@ -396,7 +396,8 @@ function server(q, cb) {
   var path = String(q.path || '');
   if (/(^|\/)\.\.?(\/|$)|%2e|%2f/i.test(path.split('?')[0])) return cb(failure('bad'));
   var fin = function (f, data) { cb(f || { status: 200, data: data }); };
-  if (q.op === 'get') return get(q, path, fin);
+  // Plex marks and reports with GET (/:/scrobble, /:/timeline): those are changes, whatever the method.
+  if (q.op === 'get' && !/^\/(:\/(scrobble|unscrobble|timeline)|actions\/)/.test(path)) return get(q, path, fin);
   change(q, String(q.op).toUpperCase(), path, fin);
 }
 

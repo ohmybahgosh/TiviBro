@@ -6,11 +6,13 @@
    stopping here and finishing in Plex's app (or the other way) picks up where you were; 90% counts as watched, as
    in Plex.  Skip intro and Skip credits use Plex's own markers (skipper.js); an episode's end brings Up next.
    Chromium 53-compatible. */
-var PlexPage = (function () {
+/* Made once for each media server (plexkit.js): K is its kit, K.acct its account. */
+function makePlexPage(K) {
   'use strict';
-  var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
+  var Plex = K.acct;
+  var T = K.T;   // Plex's words, with Jellyfin's name on the Jellyfin tab
   var RAW = function (s) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(s) : s; };
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = function (id) { return id === 'viewPlex' ? document.getElementById(K.viewId) : document.getElementById(K.el(id)); };   // plexHero is jfHero on the Jellyfin tab
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   var item = null, pageArt = null, back = null, btns = [], btnAt = 0, playing = null, timer = 0, session = '', versionOf = {};
   var DIRECT_VIDEO = /^(h264|hevc|h265|vp9|av1|mpeg4)$/i, DIRECT_BOX = /^(mkv|mp4|mov|m4v|mpegts|ts|webm|avi)$/i;
@@ -37,7 +39,7 @@ var PlexPage = (function () {
       rowsFor(full).then(function (rows) {
         if (item !== full) return;
         var el = $('plexPageRows'); if (!el || !rows.length) return;
-        shelf = PlexShelf.make(el, full.server, rows);
+        shelf = PlexShelf.make(el, full.server, rows, { kit: K });
       });
     }, function (e) { U.toast(e.message, 6000); });
   }
@@ -66,20 +68,20 @@ var PlexPage = (function () {
   function draw() {
     var el = $('plexPage');
     // Built once: the backdrop's two layers stay, so going from page to page cross-fades between their pictures.
-    if (!el) { el = U.el('div', 'plex-page'); el.id = 'plexPage'; el.innerHTML = '<div class="plex-shade"></div><div class="plex-page-body" id="plexPageBody"></div>'; $('viewPlex').appendChild(el); pageArt = PlexArt.make(el); }
+    if (!el) { el = U.el('div', 'plex-page'); el.id = K.id + 'Page'; el.innerHTML = '<div class="plex-shade"></div><div class="plex-page-body" id="' + K.id + 'PageBody"></div>'; $('viewPlex').appendChild(el); pageArt = PlexArt.make(el, { kit: K }); }
     el.classList.remove('hidden');
     var m = item, ep = m.type === 'episode', v = version(), plays = /^(movie|episode)$/.test(m.type);
     var scores = (m.rating ? '<span class="plex-score">' + esc(T('Critics {x}', { x: Math.round(m.rating * 10) + '%' })) + '</span>' : '') + (m.audienceRating ? '<span class="plex-score">' + esc(T('Audience {x}', { x: Math.round(m.audienceRating * 10) + '%' })) + '</span>' : '');
     var people = ((m.Director || []).slice(0, 1).map(function (d) { return T('Directed by {x}', { x: d.tag }); }).concat((m.Genre || []).slice(0, 3).map(function (g) { return g.tag; }))).join('  ·  ');
     btns = buttons();
-    var kicker = ep ? m.grandparentTitle : m.type === 'season' ? m.parentTitle : (m.librarySectionTitle || 'Plex');
+    var kicker = ep ? m.grandparentTitle : m.type === 'season' ? m.parentTitle : (m.librarySectionTitle || K.name);
     $('plexPageBody').innerHTML =
-      '<div class="plex-page-scroll" id="plexPageScroll"><div class="plex-page-top"><div class="media-kicker" id="plexPageKicker">' + esc(kicker) + '</div>' +
-      '<div class="media-title" id="plexPageName">' + esc(m.title) + '</div><div class="media-facts">' + esc(facts(m)) + '</div>' +
+      '<div class="plex-page-scroll" id="' + K.id + 'PageScroll"><div class="plex-page-top"><div class="media-kicker" id="' + K.id + 'PageKicker">' + esc(kicker) + '</div>' +
+      '<div class="media-title" id="' + K.id + 'PageName">' + esc(m.title) + '</div><div class="media-facts">' + esc(facts(m)) + '</div>' +
       '<div class="plex-badges">' + (plays ? badges(v).map(function (b) { return '<span class="plex-badge">' + esc(b) + '</span>'; }).join('') : '') + scores + '</div>' +
       '<div class="media-summary plex-summary">' + esc(Plex.spoiler(m) ? '' : m.summary || '') + '</div><div class="plex-people">' + esc(people) + '</div></div>' +
-      '<div class="plex-btns" id="plexPageBtns">' + btns.map(function (b, i) { return '<div class="plex-btn' + (i === btnAt ? ' sel' : '') + (b.main ? ' main' : '') + '">' + esc(b.label) + '</div>'; }).join('') + '</div>' +
-      '<div class="plex-page-track">' + (plays ? track() : '') + '</div><div class="plex-page-rows" id="plexPageRows"></div></div>';
+      '<div class="plex-btns" id="' + K.id + 'PageBtns">' + btns.map(function (b, i) { return '<div class="plex-btn' + (i === btnAt ? ' sel' : '') + (b.main ? ' main' : '') + '">' + esc(b.label) + '</div>'; }).join('') + '</div>' +
+      '<div class="plex-page-track">' + (plays ? track() : '') + '</div><div class="plex-page-rows" id="' + K.id + 'PageRows"></div></div>';
     pageArt.show(m.server, m.art || m.grandparentArt || m.parentArt || m.thumb);
     logo(m);
   }
@@ -132,8 +134,8 @@ var PlexPage = (function () {
     if (t) t.classList.add('unseen');   // the name waits unseen until it's known whether a logo takes its place
     var showName = function () { if (t) t.classList.remove('unseen'); };
     // A movie's or show's own list of pictures has its logo (no wait for the details); an episode's is its show's.
-    var own = small ? '' : PlexView.logoOf(m);
-    (own ? Promise.resolve({ logo: own }) : PlexView.details(m)).then(function (d) { return d.logo && item === m ? PlexView.file(m.server, d.logo) : ''; }).then(function (u) {
+    var own = small ? '' : K.view.logoOf(m);
+    (own ? Promise.resolve({ logo: own }) : K.view.details(m)).then(function (d) { return d.logo && item === m ? K.view.file(m.server, d.logo) : ''; }).then(function (u) {
       if (!u || !t || item !== m) return showName();
       var lg = U.el('img', 'media-logo' + (small ? ' small' : '')); lg.alt = small ? m.grandparentTitle || m.parentTitle || '' : m.title || '';
       lg.onload = function () { if (t.parentNode) t.parentNode.replaceChild(lg, t); };
@@ -198,10 +200,10 @@ var PlexPage = (function () {
     } });
     if (part) rows.push({ label: T('Audio'), action: function () { pickStream(part, 2); } }, { label: T('Subtitles'), action: function () { pickStream(part, 3); } });
     // The Watchlist (Plex's, the same in every Plex app).
-    if (/^(movie|show)$/.test(m.type) && m.guid && typeof PlexTop !== 'undefined') {
-      var on = PlexTop.onWatch(m);
+    if (/^(movie|show)$/.test(m.type) && m.guid && K.top) {
+      var on = K.top.onWatch(m);
       rows.push({ label: on ? T('Remove from Watchlist') : T('Add to Watchlist'), action: function () {
-        Plex.watch(m.guid, !on).then(function () { PlexTop.changedWatch(); U.toast(on ? T('Removed from your Watchlist') : T('Added to your Watchlist')); }, function (e) { U.toast(e.message, 6000); });
+        Plex.watch(m.guid, !on).then(function () { K.top.changedWatch(); U.toast(on ? T('Removed from your Watchlist') : T('Added to your Watchlist')); }, function (e) { U.toast(e.message, 6000); });
       } });
     }
     if (m.viewOffset) rows.push({ label: T('Remove from Continue watching'), action: function () {
@@ -288,7 +290,7 @@ var PlexPage = (function () {
       var f = shelf.focused();
       if (a === 'ok') { if (f && f.item) pick(f.row, f.item); return true; }
       // Hold OK or Red on a title in a row: its options (play, watched, Watchlist...), as on the Plex tab.
-      if ((a === 'hold' || a === 'red') && f && f.item && f.row.kind !== 'person' && /^(movie|episode|show|season)$/.test(f.item.type)) { f.item.server = f.item.server || item.server; PlexView.itemOptions(f.item); return true; }
+      if ((a === 'hold' || a === 'red') && f && f.item && f.row.kind !== 'person' && /^(movie|episode|show|season)$/.test(f.item.type)) { f.item.server = f.item.server || item.server; K.view.itemOptions(f.item); return true; }
       if (shelf.move(a)) { paint(); return true; }
       return true;
     }
@@ -303,9 +305,9 @@ var PlexPage = (function () {
   }
   // OK on a row's tile: a person's titles, an extra plays, anything else opens its own page.
   function pick(row, x) {
-    if (row.kind === 'person') { hide(); PlexView.openPerson(item, x); return; }
+    if (row.kind === 'person') { hide(); K.view.openPerson(item, x); return; }
     if (x.type === 'clip' || x.subtype) { x.server = item.server; playOther(x); return; }
-    if (x.type === 'collection' || x.type === 'playlist') { hide(); x.page = true; PlexView.openShow(x); return; }
+    if (x.type === 'collection' || x.type === 'playlist') { hide(); x.page = true; K.view.openShow(x); return; }
     openFrom(x);
   }
   function close() { hide(); btnAt = 0; zone = 'btns'; }
@@ -331,7 +333,7 @@ var PlexPage = (function () {
     var p = m.type === 'show' ? m.theme : m.type === 'season' ? m.parentTheme : m.type === 'episode' ? m.grandparentTheme : '';
     if (!p || !Plex.prefs().theme || (Views.vod && Views.mode === 'vod')) return stopTheme();
     Plex.door(m.server).then(function (key) {
-      var src = 'http://127.0.0.1:' + Net.port + '/plex/' + key + p;
+      var src = 'http://127.0.0.1:' + Net.port + K.door + key + p;
       if (item !== m || (themeAudio && themeSrc === src)) return;
       stopTheme();
       themeAudio = new Audio(src); themeAudio.volume = 0.35; themeSrc = src;
@@ -359,7 +361,7 @@ var PlexPage = (function () {
         var vid = document.createElement('video');
         vid.className = 'plex-trailer'; vid.muted = how !== 'sound'; vid.volume = 0.6; vid.setAttribute('playsinline', '');
         // Plex's own trailers come at 750 kbps unless asked: 5000 is the best they have (8000 falls back to the smallest).
-        vid.src = 'http://127.0.0.1:' + Net.port + '/plex/' + r[1] + String(part.key).replace(/([?&]bitrate=)\d+/, '$15000');
+        vid.src = 'http://127.0.0.1:' + Net.port + K.door + r[1] + String(part.key).replace(/([?&]bitrate=)\d+/, '$15000');
         vid.addEventListener('loadedmetadata', function () { fit(vid, false); });
         vid.addEventListener('playing', function () { fit(vid, full); vid.classList.add('on'); hint(true); if (how === 'sound') stopTheme(); });
         vid.addEventListener('timeupdate', function () { if (full) bar(false); });
@@ -455,33 +457,33 @@ var PlexPage = (function () {
     var m = item, v = version(), part = v.Part && v.Part[0];
     if (!part) return U.toast(T('Plex has no file for this one.'), 6000);
     Plex.door(m.server).then(function (key) {
-      var base = 'http://127.0.0.1:' + Net.port + '/plex/' + key, url, converting = converts(v), cap = quality();
+      var base = 'http://127.0.0.1:' + Net.port + K.door + key, url, converting = converts(v), cap = quality();
       if (!converting) url = base + part.key;
       else url = base + '/video/:/transcode/universal/start.m3u8?path=' + encodeURIComponent('/library/metadata/' + m.ratingKey) + '&mediaIndex=' + Math.max(0, (m.Media || []).indexOf(v)) + '&partIndex=0&protocol=hls&fastSeek=1&directPlay=0&directStream=1&directStreamAudio=1&videoQuality=100' + (cap ? '&maxVideoBitrate=' + cap + resFor(cap) : '') + '&subtitles=burn&copyts=1&offset=0&session=' + newSession();
-      var meta = { id: 'plex:' + m.server + ':' + m.ratingKey, plex: true, plexPic: { s: m.server, p: m.type === 'episode' ? m.grandparentThumb || m.thumb || '' : m.thumb || '', k: String(m.ratingKey), t: m.type || '' }, serverConvert: converting,
+      var meta = { id: K.slug + ':' + m.server + ':' + m.ratingKey, plex: true, kit: K.slug, plexPic: { s: m.server, p: m.type === 'episode' ? m.grandparentThumb || m.thumb || '' : m.thumb || '', k: String(m.ratingKey), t: m.type || '' }, serverConvert: converting,
         // A file played as it is from a server away from home: its upload is often barely faster than the film, so the
         // player waits for the same cushion as for a converted one (Player padConverted).
         farServer: !converting && !!Plex.server(m.server) && !Plex.server(m.server).local, plexNext: m.type === 'episode' ? 'episode' : '', title: m.type === 'episode' ? m.grandparentTitle + '  S' + m.parentIndex + ' · E' + m.index : m.title, sub: m.type === 'episode' ? m.title : [m.year, m.contentRating].filter(Boolean).join('  ·  '), marks: marks(m), chapters: converting ? [] : chapters(m) };
       if (!converting && /(^|,)sd(,|$)/.test(part.indexes || '')) meta.pics = function (t) { return base + '/library/parts/' + part.id + '/indexes/sd/' + Math.round(t * 1000); };
       playing = { item: m, meta: meta, converting: converting, last: 0, scrobbled: false };
       lastPlay = describe(m, v, converting, cap);
-      if (typeof Log !== 'undefined') { Log.info('plex', 'Playing: ' + lastPlay); Log.state('plex', 'playing a Plex ' + (m.type || 'title') + (converting ? ', converted by the server' : ', as the file is')); }
+      if (typeof Log !== 'undefined') { Log.info(K.slug, 'Playing: ' + lastPlay); Log.state(K.slug, 'playing a ' + K.name + ' ' + (m.type || 'title') + (converting ? ', converted by the server' : ', as the file is')); }
       /* The converter's playlist covers the whole title (it converts from wherever the player asks), so both ways
          start the player where you stopped and its times are the title's own (progress to Plex, Skip intro). */
       // Back from watching: to the title's page when it was open (its buttons take the keys again), else the Plex tab.
       var page = $('plexPage'), fromPage = !!(page && !page.classList.contains('hidden'));
-      Views.playVod(meta, url, ms / 1000, function () { report('stopped'); stopTimer(); if (typeof Log !== 'undefined') Log.state('plex', 'browsing Plex'); if (fromPage && item) { var el = $('plexPage'); if (el) el.classList.remove('hidden'); fresh(); paint(); UI.setHandler(keys); } else if (PlexView.resume) PlexView.resume(); });
+      Views.playVod(meta, url, ms / 1000, function () { report('stopped'); stopTimer(); if (typeof Log !== 'undefined') Log.state(K.slug, 'browsing ' + K.name); if (fromPage && item) { var el = $('plexPage'); if (el) el.classList.remove('hidden'); fresh(); paint(); UI.setHandler(keys); } else if (K.view.resume) K.view.resume(); });
       startTimer();
       // The title logo over the timeline (an episode shows its show's), once it's known.
-      var own = m.type === 'episode' ? '' : PlexView.logoOf(m);
-      (own ? Promise.resolve({ logo: own }) : PlexView.details(m)).then(function (d) { if (d.logo && playing && playing.meta === meta) { meta.logo = base + d.logo; if (Views.refreshVodMeta) Views.refreshVodMeta(); } }, function () {});
+      var own = m.type === 'episode' ? '' : K.view.logoOf(m);
+      (own ? Promise.resolve({ logo: own }) : K.view.details(m)).then(function (d) { if (d.logo && playing && playing.meta === meta) { meta.logo = base + d.logo; if (Views.refreshVodMeta) Views.refreshVodMeta(); } }, function () {});
       if (!converting) { sideSubtitle(base, part, playing); inFileSubtitle(part, playing); }
       // Dolby Vision or HDR converted down: the server turns it into an ordinary picture (tone mapping, when it's on
       // in the server's settings), which is heavy work; Original keeps it.
       var vs1 = ((v.Part && v.Part[0] && v.Part[0].Stream) || []).filter(function (x) { return x.streamType === 1; })[0] || {};
       var hdr = vs1.DOVIPresent || /smpte2084|arib-std-b67/i.test(vs1.colorTrc || '') || /HDR|Dolby Vision/i.test(vs1.displayTitle || '');
-      if (converting && hdr) U.toast(T('{x} is converting this {y} movie to a lower quality, so it plays without HDR.  Quality > Original keeps it.', { x: (Plex.server(m.server) || {}).name || 'Plex', y: vs1.DOVIPresent ? 'Dolby Vision' : 'HDR' }), 8000);
-      else if (converting) U.toast(T('{x} is converting this one for the TV', { x: (Plex.server(m.server) || {}).name || 'Plex' }), 5000);
+      if (converting && hdr) U.toast(T('{x} is converting this {y} movie to a lower quality, so it plays without HDR.  Quality > Original keeps it.', { x: (Plex.server(m.server) || {}).name || K.name, y: vs1.DOVIPresent ? 'Dolby Vision' : 'HDR' }), 8000);
+      else if (converting) U.toast(T('{x} is converting this one for the TV', { x: (Plex.server(m.server) || {}).name || K.name }), 5000);
       notices(m);
     }, function (e) { U.toast(e.message, 6000); });
   }
@@ -502,10 +504,10 @@ var PlexPage = (function () {
       if (playing !== p) return;
       fetch(base + s.key, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (text) {
         if (!text || playing !== p) return;
-        try { Subs.addText((s.language || s.displayTitle || 'Plex') + '.' + (s.codec || 'srt'), text); } catch (e) { if (typeof Log !== 'undefined') Log.warn('plex', 'Plex\'s subtitle file: ' + e.message); }
+        try { Subs.addText((s.language || s.displayTitle || K.name) + '.' + (s.codec || 'srt'), text); } catch (e) { if (typeof Log !== 'undefined') Log.warn(K.slug, 'Plex\'s subtitle file: ' + e.message); }
       }, function (e) {
         if (++tries < 2) return setTimeout(get, 3000);
-        if (typeof Log !== 'undefined') Log.warn('plex', 'Plex\'s subtitle file could not be read: ' + (e && e.message || e));
+        if (typeof Log !== 'undefined') Log.warn(K.slug, 'Plex\'s subtitle file could not be read: ' + (e && e.message || e));
       });
     }
     (function look() {
@@ -530,8 +532,8 @@ var PlexPage = (function () {
   var told = {};
   function notices(m) {
     var s = Plex.server(m.server) || {}, day = new Date().toDateString(), k = m.server + day;
-    if (told[k]) return; told[k] = 1;
-    if (s.relay) U.toast(T('{x} is reached through Plex\'s relay, so video is 2 Mbps at most.  Turning on Remote Access on the server helps.', { x: s.name || 'Plex' }), 8000);
+    if (told[k] || K.slug !== 'plex') return; told[k] = 1;   // Plex's relay and Plex Pass: nothing like them on Jellyfin
+    if (s.relay) U.toast(T('{x} is reached through Plex\'s relay, so video is 2 Mbps at most.  Turning on Remote Access on the server helps.', { x: s.name || K.name }), 8000);
     else if (!s.local && !Plex.user().pass) U.toast(T('Away from home, Plex plays only with Plex Pass (yours or the server owner\'s) or a Remote Watch Pass.'), 8000);
   }
   // Plex's intro and credits markers, as Skip intro and Skip credits take them (seconds).
@@ -634,7 +636,7 @@ var PlexPage = (function () {
     if (!playing || playing.converting) return restart();
     var s = (part.Stream || []).filter(function (x) { return x.id === id; })[0];
     if (!s) return Views.showText(null);
-    if (s.key) return Plex.door(playing.item.server).then(function (k) { sideSubtitle('http://127.0.0.1:' + Net.port + '/plex/' + k, part, playing); });
+    if (s.key) return Plex.door(playing.item.server).then(function (k) { sideSubtitle('http://127.0.0.1:' + Net.port + K.door + k, part, playing); });
     // Inside the file: the same place among the file's subtitles, else the same language.
     var inFile = (part.Stream || []).filter(function (x) { return x.streamType === 3 && !x.key; }), at = inFile.indexOf(s);
     var tracks = Views.subtitleTracks(), lang = String(s.languageCode || s.language || '').slice(0, 2).toLowerCase();
@@ -648,7 +650,7 @@ var PlexPage = (function () {
      title is playing. */
   function playerItems() {
     var p = playing; if (!p) return [];
-    var m = p.item, v = version(m), part = v.Part && v.Part[0], out = [], cap = quality(), srv = (Plex.server(m.server) || {}).name || 'Plex';
+    var m = p.item, v = version(m), part = v.Part && v.Part[0], out = [], cap = quality(), srv = (Plex.server(m.server) || {}).name || K.name;
     var sel = function (type) { var x = (part && part.Stream || []).filter(function (s) { return s.streamType === type && s.selected; })[0]; return x ? RAW(x.displayTitle || x.language || '') : (type === 3 ? T('Off') : ''); };
     out.push({ label: T('Quality'), sub: p.converting ? (cap ? qLabel(cap) : T('Converted by {x}', { x: RAW(srv) })) : T('Original  ·  plays as it is'), action: function () {
       // Each with a few plain words (what it looks like, what internet it needs), as Plex lists them.
@@ -666,7 +668,7 @@ var PlexPage = (function () {
     if (m.type === 'episode') {
       out.push({ label: T('Next episode'), action: function () { step(m, 1); } }, { label: T('Previous episode'), action: function () { step(m, -1); } });
     }
-    out.push({ label: T('Mark watched'), sub: T('and stop'), action: function () { Plex.call(m.server, '/:/scrobble?identifier=com.plexapp.plugins.library&key=' + m.ratingKey).then(function () { if (playing) playing.scrobbled = true; U.toast(T('Marked as watched')); Views.stopAll(); if (PlexView.resume) PlexView.resume(); }); } });
+    out.push({ label: T('Mark watched'), sub: T('and stop'), action: function () { Plex.call(m.server, '/:/scrobble?identifier=com.plexapp.plugins.library&key=' + m.ratingKey).then(function () { if (playing) playing.scrobbled = true; U.toast(T('Marked as watched')); Views.stopAll(); if (K.view.resume) K.view.resume(); }); } });
     return out;
   }
   // What's playing and how, as Plex's Playback info shows it.
@@ -684,7 +686,7 @@ var PlexPage = (function () {
       var t = (mc(j).TranscodeSession || []).filter(function (x) { return String(x.key || '').indexOf(session) >= 0; })[0];
       if (t) {
         lastPlay = lastPlay.replace(/; server said: .*$/, '') + '; server said: video ' + t.videoDecision + ', audio ' + t.audioDecision + ', speed ' + t.speed + (t.throttled ? ' (throttled)' : '') + (t.transcodeHwEncoding || t.transcodeHwDecoding ? ', graphics chip' : ', processor');
-        if (typeof Log !== 'undefined') Log.info('plex', 'Converting: ' + JSON.stringify({ video: t.videoDecision, audio: t.audioDecision, from: t.sourceVideoCodec, to: t.videoCodec, size: t.width + 'x' + t.height, speed: t.speed, throttled: t.throttled, hw: t.transcodeHwRequested, hwDecode: t.transcodeHwDecoding, hwEncode: t.transcodeHwEncoding }));
+        if (typeof Log !== 'undefined') Log.info(K.slug, 'Converting: ' + JSON.stringify({ video: t.videoDecision, audio: t.audioDecision, from: t.sourceVideoCodec, to: t.videoCodec, size: t.width + 'x' + t.height, speed: t.speed, throttled: t.throttled, hw: t.transcodeHwRequested, hwDecode: t.transcodeHwDecoding, hwEncode: t.transcodeHwEncoding }));
         var how = function (d) { return d === 'copy' ? T('as it is') : d === 'transcode' ? T('converted') : RAW(d || ''); };
         rows.splice(1, 0,
           { label: T('Picture'), sub: RAW([how(t.videoDecision), t.sourceVideoCodec && t.videoCodec && t.videoDecision === 'transcode' ? String(t.sourceVideoCodec).toUpperCase() + ' → ' + String(t.videoCodec).toUpperCase() : '', t.width ? t.width + '×' + t.height : '', t.transcodeHwEncoding || t.transcodeHwDecoding ? T('by the graphics chip') : t.videoDecision === 'transcode' ? T('by the processor') : ''].filter(Boolean).join('  ·  ')) },
@@ -741,7 +743,7 @@ var PlexPage = (function () {
     if (typeof UpNext !== 'undefined') UpNext.hold();
     Views.stopAll();
     var ep = nx.type === 'episode';
-    PlexView.picture(nx.server, ep ? Plex.epPic(nx) || nx.thumb : nx.art || nx.thumb, 1280, 720).then(function (img) {
+    K.view.picture(nx.server, ep ? Plex.epPic(nx) || nx.thumb : nx.art || nx.thumb, 1280, 720).then(function (img) {
       UpNext.show({ image: img,
         show: ep ? nx.grandparentTitle : nx.title, season: ep ? nx.parentIndex : null, episode: ep ? nx.index : null,
         line: ep ? T('Season {x}, episode {y}', { x: nx.parentIndex, y: nx.index }) : String(nx.year || ''), title: ep ? nx.title : '',
@@ -766,7 +768,7 @@ var PlexPage = (function () {
   function afterEnd(m) {
     Views.stopAll();
     var to = m.type === 'episode' && m.grandparentRatingKey ? { ratingKey: m.grandparentRatingKey, type: 'show', title: m.grandparentTitle, server: m.server } : m;
-    open(to, back || function () { if (PlexView.resume) PlexView.resume(); });
+    open(to, back || function () { if (K.view.resume) K.view.resume(); });
   }
 
   /* From the phone app (plexphone.js): the Plex tab on the TV, then the title played (where you stopped, unless
@@ -774,18 +776,18 @@ var PlexPage = (function () {
   /* The helper started again while a Plex title played: its door went with it, so the title starts again where it
      is, through a new door (plex.js forgets the old ones on the same restart). */
   if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () {
-    if (!playing || !item || playing.item !== item || !Player.meta || !Player.meta.plex) return;
-    Log.info('plex', 'The network helper is back: starting the title again through a new door');
+    if (!playing || !item || playing.item !== item || !Player.meta || !Player.meta.plex || PlexKit.of(Player.meta) !== K) return;
+    Log.info(K.slug, 'The network helper is back: starting the title again through a new door');
     play(Math.max(0, Math.round((Player.position || 0) * 1000)), true);
   });
   function playKey(server, key, fromStart) {
-    if (Views.tab !== 'plex') Views.switchTab('plex');
-    if (Views.tab !== 'plex') return Promise.reject(new Error('Plex could not be opened on the TV.'));
+    if (Views.tab !== K.tab) Views.switchTab(K.tab);
+    if (Views.tab !== K.tab) return Promise.reject(new Error('Plex could not be opened on the TV.'));
     if (document.body.classList.contains('nav-open') && Views.closeNav) Views.closeNav();
     return Plex.call(server, '/library/metadata/' + key + '?includeMarkers=1&includeChapters=1&includeGuids=1').then(function (j) {
       var m = (mc(j).Metadata || [])[0];
       if (!m || !/^(movie|episode)$/.test(m.type)) throw new Error('That one doesn\'t play by itself.  Pick a movie or an episode.');
-      m.server = server; item = m; back = function () { if (PlexView.resume) PlexView.resume(); };
+      m.server = server; item = m; back = function () { if (K.view.resume) K.view.resume(); };
       play(!fromStart && m.viewOffset > 60000 ? m.viewOffset : 0);
       return { title: m.type === 'episode' ? m.grandparentTitle + ' S' + m.parentIndex + ' · E' + m.index : m.title };
     });
@@ -796,7 +798,7 @@ var PlexPage = (function () {
      season the label of its Play button (the episode it would play). */
   function pageData(server, key) {
     var k = /^[0-9]{1,12}$/.test(String(key || '')) ? String(key) : '';
-    if (!k) return Promise.reject(new Error('That isn\'t a Plex title.'));
+    if (!k) return Promise.reject(new Error(T('That isn\'t a Plex title.')));
     return Plex.call(server, '/library/metadata/' + k + '?includeExtras=1&includeRelated=1&includeOnDeck=1&includeGuids=1&includeImages=1').then(function (j) {
       var m = (mc(j).Metadata || [])[0];
       if (!m) throw new Error('Plex has no title by that key.');
@@ -804,7 +806,7 @@ var PlexPage = (function () {
       var plays = /^(movie|episode)$/.test(m.type), v = (m.Media || [])[0] || {}, nx = m.OnDeck && m.OnDeck.Metadata && m.OnDeck.Metadata[0];
       var trailer = ((m.Extras && m.Extras.Metadata) || []).filter(function (x) { return x.subtype === 'trailer' || x.extraType === 1; })[0];
       var info = {
-        kicker: m.type === 'episode' ? m.grandparentTitle : m.type === 'season' ? m.parentTitle : (m.librarySectionTitle || 'Plex'),
+        kicker: m.type === 'episode' ? m.grandparentTitle : m.type === 'season' ? m.parentTitle : (m.librarySectionTitle || K.name),
         facts: facts(m), badges: plays ? badges(v) : [], tagline: m.tagline || '',
         scores: [m.rating ? T('Critics {x}', { x: Math.round(m.rating * 10) + '%' }) : '', m.audienceRating ? T('Audience {x}', { x: Math.round(m.audienceRating * 10) + '%' }) : ''].filter(Boolean),
         people: ((m.Director || []).slice(0, 1).map(function (d) { return T('Directed by {x}', { x: d.tag }); }).concat((m.Genre || []).slice(0, 3).map(function (g) { return g.tag; }))).join('  ·  '),
@@ -812,8 +814,8 @@ var PlexPage = (function () {
         next: /^(show|season)$/.test(m.type) ? (nx ? (nx.viewOffset > 60000 ? T('Resume S{x} · E{y}', { x: nx.parentIndex, y: nx.index }) : T('Play S{x} · E{y}', { x: nx.parentIndex, y: nx.index })) : T('Play')) : '',
         allSeen: !!(m.leafCount && m.viewedLeafCount >= m.leafCount), logo: ''
       };
-      var small = m.type === 'episode' || m.type === 'season', own = small ? '' : PlexView.logoOf(m);
-      return (own ? Promise.resolve({ logo: own }) : PlexView.details(m)).then(function (d) { info.logo = d.logo || ''; }, function () {})
+      var small = m.type === 'episode' || m.type === 'season', own = small ? '' : K.view.logoOf(m);
+      return (own ? Promise.resolve({ logo: own }) : K.view.details(m)).then(function (d) { info.logo = d.logo || ''; }, function () {})
         .then(function () { return youtube(m); }).then(function (y) { info.youtube = y || ''; }).then(function () { return rowsFor(m); })
         .then(function (rows) { return { m: m, info: info, rows: rows }; });
     });
@@ -833,14 +835,14 @@ var PlexPage = (function () {
   }
   // From the phone app: a trailer or another extra played on the TV (as Trailer on the page does).
   function playExtra(server, key) {
-    if (Views.tab !== 'plex') Views.switchTab('plex');
-    back = function () { if (PlexView.resume) PlexView.resume(); };
+    if (Views.tab !== K.tab) Views.switchTab(K.tab);
+    back = function () { if (K.view.resume) K.view.resume(); };
     playOther({ server: server, ratingKey: String(key) });
     return Promise.resolve({ ok: true });
   }
   // From the phone app: a show's or a season's next episode played on the TV (its Play button).
   function playNextKey(server, key) {
-    if (Views.tab !== 'plex') Views.switchTab('plex');
+    if (Views.tab !== K.tab) Views.switchTab(K.tab);
     playNext({ server: server, ratingKey: String(key) });
     return Promise.resolve({ ok: true });
   }
@@ -849,5 +851,8 @@ var PlexPage = (function () {
     return Plex.call(server, (on ? '/:/scrobble' : '/:/unscrobble') + '?identifier=com.plexapp.plugins.library&key=' + encodeURIComponent(String(key))).then(function () { return { on: !!on }; });
   }
 
-  return { quiet: function () { stopTheme(); stopTrailer(); }, diag: diag, open: open, ended: ended, playAll: playAll, shuffleOf: shuffleOf, close: close, reshow: reshow, playKey: playKey, playerItems: playerItems, pageData: pageData, playExtra: playExtra, playNextKey: playNextKey, markKey: markKey, _test: { theme: function () { return themeSrc; }, full: function () { return full; }, trailer: function () { return trailerLast; }, stalled: stalled, lowerQuality: lowerQuality, quality: quality, marks: marks, badges: badges, direct: direct, converts: converts, chapters: chapters, item: function () { return item; }, keys: keys, buttons: function () { return btns; }, shelf: function () { return shelf; } } };
-})();
+  var api = { quiet: function () { stopTheme(); stopTrailer(); }, diag: diag, open: open, ended: ended, playAll: playAll, shuffleOf: shuffleOf, close: close, reshow: reshow, playKey: playKey, playerItems: playerItems, pageData: pageData, playExtra: playExtra, playNextKey: playNextKey, markKey: markKey, _test: { theme: function () { return themeSrc; }, full: function () { return full; }, trailer: function () { return trailerLast; }, stalled: stalled, lowerQuality: lowerQuality, quality: quality, marks: marks, badges: badges, direct: direct, converts: converts, chapters: chapters, item: function () { return item; }, keys: keys, buttons: function () { return btns; }, shelf: function () { return shelf; } } };
+  K.page = api;
+  return api;
+}
+var PlexPage = makePlexPage(PlexKit.plex), JellyPage = makePlexPage(PlexKit.jellyfin);

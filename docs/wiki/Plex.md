@@ -30,4 +30,4 @@ Watch your Plex server in TiviBro.  **Plex** joins the menu once you sign in and
 
 ---
 
-← [My media](My-media)  ·  [Home](Home)  ·  [Search](Search) →
+← [My media](My-media)  ·  [Home](Home)  ·  [Jellyfin](Jellyfin) →

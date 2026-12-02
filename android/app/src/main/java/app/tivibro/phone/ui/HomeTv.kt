@@ -197,6 +197,9 @@ fun NowPoster(c: NowState, modifier: Modifier) {
     else AsyncImage(c.vodImg.ifBlank { c.nowImg }, null, contentScale = ContentScale.Crop, modifier = modifier)
 }
 
-/** What the Plex tab needs to open the title on the TV (server, key, type, title), or null when it isn't a Plex one. */
+/** What the Plex tab needs to open the title on the TV (server, key, type, title, and "jellyfin" for a Jellyfin
+ *  title), or null when it isn't a Plex or Jellyfin one. */
 fun plexOpenSec(c: NowState): String? =
-    if (c.vodPlexKey.isBlank() || c.vodTitle.isBlank()) null else listOf(c.vodPlexServer, c.vodPlexKey, c.vodPlexType, c.vodTitle).joinToString("\t")
+    if (c.vodPlexKey.isBlank() || c.vodTitle.isBlank()) null else listOf(c.vodPlexServer, c.vodPlexKey, c.vodPlexType, c.vodTitle, c.vodPlexSrc).joinToString("\t")
+/** The tab that opens what [plexOpenSec] hands over: Jellyfin's for a Jellyfin title, else Plex's. */
+fun plexTabFor(sec: String): String = if (sec.split('\t').getOrNull(4) == "jellyfin") "Jellyfin" else "Plex"

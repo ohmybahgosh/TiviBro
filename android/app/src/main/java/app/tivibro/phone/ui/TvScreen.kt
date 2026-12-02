@@ -164,9 +164,9 @@ fun TvScreen(
     onPowerOff: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(startTab.ifBlank { "Remote" }) }
-    // A Plex title to open on the Plex tab (from Now on the TV, here or on the home screen).
-    var plexOpen by remember { mutableStateOf(if (startTab == "Plex") startSec else null) }
-    LaunchedEffect(tab) { if (tab != "Plex") plexOpen = null }      // opened once: Plex starts on Home next time
+    // A Plex (or Jellyfin) title to open on its tab (from Now on the TV, here or on the home screen).
+    var plexOpen by remember { mutableStateOf(if (startTab == "Plex" || startTab == "Jellyfin") startSec else null) }
+    LaunchedEffect(tab) { if (tab != "Plex" && tab != "Jellyfin") plexOpen = null }      // opened once: it starts on Home next time
     // A Settings page to open on (the Arrange shelves button on Movies, Shows, My media and Plex): cleared on leaving Settings.
     var setOpen by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(tab) { if (tab != "Settings") setOpen = null }
@@ -197,9 +197,10 @@ fun TvScreen(
         "Sports".takeIf { state?.sports == true || waiting0 && tab == "Sports" },
         "Movies".takeIf { state?.movies != false }, "Shows".takeIf { state?.series != false },
         "My media".takeIf { state?.media == true || waiting0 && tab == "My media" },
-        "Plex".takeIf { state?.plex == true || waiting0 && tab == "Plex" }, "Settings")
+        "Plex".takeIf { state?.plex == true || waiting0 && tab == "Plex" },
+        "Jellyfin".takeIf { state?.jellyfin == true || waiting0 && tab == "Jellyfin" }, "Settings")
     val live = listOf("Channels", "Guide", "On now", "Sports").filter { it in tabs0 }
-    val lib = listOf("Movies", "Shows", "My media", "Plex").filter { it in tabs0 }
+    val lib = listOf("Movies", "Shows", "My media", "Plex", "Jellyfin").filter { it in tabs0 }
     val cur0 = if (tab in tabs0) tab else "Remote"
     val place = when (cur0) { in live -> "Live"; in lib -> "Library"; "Settings" -> "Settings"; else -> "Remote" }
     var lastLive by rememberSaveable { mutableStateOf("Guide") }
@@ -235,7 +236,7 @@ fun TvScreen(
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             // The full Now playing card on the Remote; elsewhere it's the line above the bottom bar (MiniNow).
-            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { subsOpen = true }, onPlex = { plexOpen = it; tab = "Plex" })
+            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { subsOpen = true }, onPlex = { plexOpen = it; tab = plexTabFor(it) })
             if (state?.busy == true) Surface(color = Panel2, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp).fillMaxWidth()) {
                 Row(Modifier.padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Accent)
@@ -263,6 +264,7 @@ fun TvScreen(
                 "Shows" -> VodTab(model, id, "series", onArrange = { arrange("arrange-shows") })
                 "My media" -> if (state?.mediaRows == true) PlexTab(model, id, src = "media", onArrange = { arrange("arrange-media") }) else if ((state?.mediaLibraryVersion ?: 0) >= 2) MyMediaTab(model, id, onArrange = { arrange("arrange-media") }) else VodTab(model, id, "media")
                 "Plex" -> key(plexOpen) { PlexTab(model, id, plexOpen, onArrange = { arrange("arrange-plex") }) }
+                "Jellyfin" -> key(plexOpen) { PlexTab(model, id, plexOpen, src = "jellyfin", onArrange = { arrange("arrange-jellyfin") }) }
                 "Settings" -> key(setOpen) { SettingsTab(model, id, startSec = setOpen ?: if (startTab == "Settings") startSec else null, onGo = onGo) }
                 else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff)
             }

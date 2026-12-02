@@ -20,4 +20,4 @@ The phone app's **Reminders** screen and the web editor's **Reminders and watchl
 
 ---
 
-← [Settings: Plex](Settings-Plex)  ·  [Home](Home)  ·  [Settings: Profiles](Settings-Profiles) →
+← [Settings: Jellyfin](Settings-Jellyfin)  ·  [Home](Home)  ·  [Settings: Profiles](Settings-Profiles) →
