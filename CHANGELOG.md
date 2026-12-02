@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 258, 2026-12-02)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 258
 
 - **The set-up tour covers more:** pausing and rewinding live TV, dialogue boost and Multiview, what's set up besides your channels (Movies and Shows, My media, Plex) with Settings opening on one of them after Apply, and profiles or a Kids profile for a family TV.  Its explanations, tips and summary are translated into every language now.
 
@@ -14,11 +18,7 @@
 
 - **Logos of a group you haven't opened yet** are ready when you get there: TiviBro fetches them while you rest on the group beside it (issue #241).
 
-## 0.6.0 (alpha 257, 2026-12-02)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 257
+### In alpha 257
 
 - **Channel logos show at once when you switch groups,** instead of loading again one by one (issue #241).
 
