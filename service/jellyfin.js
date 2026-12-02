@@ -449,14 +449,23 @@ function doorGet(req, res, ALLOW) {
   var u = URL.parse(d.base + t.path), lib = u.protocol === 'http:' ? http : https, h = headers({ cid: d.cid, name: d.name }, d.token);
   delete h.Accept;
   if (req.headers.range) h.Range = req.headers.range;
-  var up = lib.request({ hostname: u.hostname, port: u.port, path: u.path, method: req.method, headers: h, ca: lib === https ? CA : undefined }, function (r) {
-    var out = {}; ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control'].forEach(function (k) { if (r.headers[k]) out[k] = r.headers[k]; });
-    res.writeHead(r.statusCode, Object.assign(out, ALLOW));
-    r.pipe(res);
-  });
-  up.on('error', function () { if (!res.headersSent) res.writeHead(502, ALLOW); res.end(); });
-  req.on('close', function () { up.abort(); });
-  up.end();
+  // The system's certificates first, then TiviBro's own (media-ca: older webOS lacks newer roots), as call() does.
+  var up = null, gone = false;
+  function send(withCa) {
+    up = lib.request({ hostname: u.hostname, port: u.port, path: u.path, method: req.method, headers: h, ca: withCa ? CA : undefined }, function (r) {
+      var out = {}; ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control'].forEach(function (k) { if (r.headers[k]) out[k] = r.headers[k]; });
+      res.writeHead(r.statusCode, Object.assign(out, ALLOW));
+      r.pipe(res);
+    });
+    up.on('error', function () {
+      if (!withCa && lib === https && !res.headersSent && !gone) return send(true);
+      if (!res.headersSent) res.writeHead(502, ALLOW);
+      res.end();
+    });
+    up.end();
+  }
+  req.on('close', function () { gone = true; if (up) up.abort(); });
+  send(false);
 }
 
 /* The /media/jellyfin route. */

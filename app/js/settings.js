@@ -25,7 +25,8 @@ var Settings = (function () {
   var sec = 1, zone = 'nav', sel = 0, items = [], scrollEl = null, rowEls = [];
   // Phone app: test builds only while the Android app is in the works (release builds show the web editor alone).
   function phoneOK() { return /alpha|beta/i.test(TIVIBRO_VERSION); }
-  function shown(i) { return !!SECTIONS[i]; }
+  // Settings > Jellyfin only once Jellyfin is offered (jellyfin.js preview: it's still being built).
+  function shown(i) { return !!SECTIONS[i] && (SECTIONS[i][0] !== 'jellyfin' || (typeof Jellyfin !== 'undefined' && Jellyfin.preview())); }
   /* Advanced settings (was Appearance > Advanced view, and before that Settings shown): the ones people set once or
      only to troubleshoot sit at the bottom of their page under an Advanced heading, always there, never behind
      another row.  The phone and the web editor see the same rows (rowsOf). */
@@ -2508,6 +2509,9 @@ var Settings = (function () {
     if (p.pin) out.push(action('Remove PIN', '', function () { P.clearPin(id); build(); }));
     if (typeof Plex !== 'undefined' && Plex.signedIn && Plex.signedIn()) out.push(action('Plex user', 'Who this profile watches Plex as, with their own watched marks and limits.', function () { plexFor(id); },
       function () { return I18n.raw(Plex.userOf(id) || (inUse ? Plex.user().name || '' : T('The one in use'))); }));
+    // The same for Jellyfin, in Plex's words with Jellyfin's name.
+    if (typeof Jellyfin !== 'undefined' && Jellyfin.preview() && Jellyfin.signedIn()) out.push(action(I18n.raw(PlexKit.jellyfin.T('Plex user')), I18n.raw(PlexKit.jellyfin.T('Who this profile watches Plex as, with their own watched marks and limits.')), function () { jfFor(id); },
+      function () { return I18n.raw(Jellyfin.userOf(id) || (inUse ? Jellyfin.user().name || '' : T('The one in use'))); }));
     if (p.id && !inUse) out.push(action('Delete profile', 'Its Favorites, recent channels and progress go with it.', function () {
       UI.confirm(T('Delete {x}?', { x: I18n.raw(p.name) }), 'Delete', function () { P.remove(id); pop(); build(); });
     }));
@@ -2535,12 +2539,28 @@ var Settings = (function () {
       }, function () { return Object.keys(a().cats || {}).filter(function (x) { return x.indexOf(k[0] + ':') === 0; }).length + ' ›'; }));
     });
     P.KID_TABS.forEach(function (t) {
+      if (t[0] === 'jellyfin' && !(typeof Jellyfin !== 'undefined' && Jellyfin.preview())) return;   // not offered yet
       out.push(toggle(T('{x} in the menu', { x: T(t[1]) }), t[0] === 'plex' ? T('Pick a Plex user for this profile above, so it watches as them.') : '', function () { return !!(a().tabs || {})[t[0]]; }, function (v) { P.setAllow(id, 'tabs', t[0], v); paint(); }));
     });
     out.push(info('Leaving this profile asks for the parental PIN.', ''));
     return out;
   }
   // Settings > Profiles > a profile > Plex user: the Plex Home people, with their PIN when they have one.
+  // Settings > Profiles > a profile > Jellyfin user: the server's users, with their password when they have one.
+  function jfFor(id) {
+    U.toast(T('Reading the server\'s users…'), 2000);
+    Jellyfin.homeUsers().then(function (people) {
+      UI.menu(I18n.raw(PlexKit.jellyfin.T('Plex user')), people.map(function (u) {
+        return { label: I18n.raw(u.name), sub: u.pin ? T('Has a password') : '', action: function () {
+          function go(pw) {
+            var mine = id === Profiles.current().id, job = mine ? Jellyfin.switchUser(u.uuid, pw) : Jellyfin.userFor(id, u.uuid, pw);
+            job.then(function () { U.toast(PlexKit.jellyfin.T('{x} watches Plex as {y}', { x: Profiles.byId(id).name, y: u.name }), 4000); build(); }, jfErr);
+          }
+          if (u.pin) UI.prompt(T('{x}\'s password', { x: u.name }), '', function (pw) { go(String(pw || '')); }, '', true); else go('');
+        } };
+      }));
+    }, jfErr);
+  }
   function plexFor(id) {
     U.toast(T('Reading who\'s on this Plex Home…'), 2000);
     Plex.homeUsers().then(function (people) {

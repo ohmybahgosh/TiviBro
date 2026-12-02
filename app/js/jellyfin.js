@@ -91,6 +91,9 @@ var Jellyfin = (function () {
     if (!s) return Promise.reject(new Error(T('That Jellyfin server is gone.')));
     return req({ op: 'login', base: s.base, user: name, pw: pw }).then(function (r) { return signedInTo(s, r); });
   }
+  /* Not offered yet (still being built): Settings > Jellyfin shows only once turned on here (tests, and Jellyfin.preview(true)
+     on a test TV), or on a TV already signed in to a server. */
+  function preview(on) { if (on != null) { state.preview = !!on; save(); changed(); } return !!state.preview || signedIn(); }
   function pendingCode() { return pending; }
   function cancel() { polling++; pending = null; }
   // Signing out of one server, or of all of them (Plex's signOut): the servers stay, without their sign-in.
@@ -197,7 +200,7 @@ var Jellyfin = (function () {
   }
 
   return {
-    kind: 'jellyfin', diag: diag, secrets: secrets,
+    kind: 'jellyfin', preview: preview, diag: diag, secrets: secrets,
     QUALITY: Plex.QUALITY, qualityName: Plex.qualityName, qualityOf: Plex.qualityOf,
     signedIn: signedIn, added: added, user: user, describe: describe, onChange: onChange,
     find: find, addServer: addServer, removeServer: removeServer, connect: connect, login: login, cancel: cancel, pendingCode: pendingCode, signOut: signOut,

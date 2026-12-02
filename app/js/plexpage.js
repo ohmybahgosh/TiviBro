@@ -35,7 +35,11 @@ function makePlexPage(K) {
       '?includeMarkers=1&includeChapters=1&includeExtras=1&includeRelated=1&includeGuids=1';
     Plex.call(m.server, '/library/metadata/' + m.ratingKey + q).then(function (j) {
       var full = (mc(j).Metadata || [])[0]; if (!full || item !== m) return;
-      full.server = m.server; item = full; draw(); UI.setHandler(keys); theme(full); backTrailer(full);
+      full.server = m.server;
+      // The library it was opened from, when the server doesn't say (Jellyfin's single titles): the kicker and a person's titles need it.
+      if (!full.librarySectionTitle && m.librarySectionTitle) full.librarySectionTitle = m.librarySectionTitle;
+      if (full.librarySectionID == null && m.librarySectionID != null) full.librarySectionID = m.librarySectionID;
+      item = full; draw(); UI.setHandler(keys); theme(full); backTrailer(full);
       rowsFor(full).then(function (rows) {
         if (item !== full) return;
         var el = $('plexPageRows'); if (!el || !rows.length) return;

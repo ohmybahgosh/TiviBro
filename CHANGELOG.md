@@ -4,8 +4,6 @@
 
 - **The Settings home keeps its spacing on older TVs** (webOS 6 and before): the status card and the rows of sections were squeezed together and the last row hid under the hints (issue #237).
 
-- **Jellyfin,** laid out as the Plex tab: Home, each library with its own tabs, Search, movie and show pages, watched marks and progress kept on the server, who's watching, and the same settings.  Add a server in **Settings > Jellyfin** (found on your network or by its address) and sign in with Quick Connect or a name and password.  In the phone app too.
-
 - **A live channel with converted sound opens at live again** when TiviBro is reopened soon after closing.  It picked up where it was left, further behind each time (issue #226).
 
 ## 0.6.0 (alpha 253, 2026-12-01)
