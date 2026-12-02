@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 257, 2026-12-02)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 257
 
 - **Channel logos show at once when you switch groups,** instead of loading again one by one (issue #241).
 
@@ -10,11 +14,7 @@
 
 - **Reports from frozen helpers** now carry what the helper was last doing on rooted TVs (the part of alpha 256's report change that didn't reach them).
 
-## 0.6.0 (alpha 256, 2026-12-02)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 256
+### In alpha 256
 
 - **Plex's libraries show in the phone app and the web editor** instead of "Reading the libraries…" for good (issue #240).
 
