@@ -50,7 +50,8 @@ function read(body, size, status) {
   /* The old way first, for comparison: the whole answer as one string, then JSON.parse.  The heap is read where
      each way holds the most (a timer can't run while JSON.parse holds the thread): right after the parse, with
      the string and the titles both alive; and as each title arrives when read as it comes. */
-  const heap = () => process.memoryUsage().heapUsed;
+  // The heap and the memory outside it (a big string or the answer's pieces can live there, by Node version).
+  const heap = () => { const m = process.memoryUsage(); return m.heapUsed + m.external; };
   const measure = async (read) => {
     if (global.gc) global.gc();
     const sv = await serve(big, 65536), b0 = heap();
