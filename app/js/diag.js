@@ -157,6 +157,27 @@ var Diag = (function () {
         .replace(/\/\/([^/\s:@]+):([^/\s@]+)@/g, '//***:***@');
     };
   }
+  /* The helper's black box (service/lag.js), the copy it keeps in the app's own folder: when the helper doesn't
+     answer, what it was doing and how much memory the TV had at its last looks, oldest first (issue #238: a helper
+     frozen for good is never followed by one that reads its own copy).  [] when there is none. */
+  function helperBox(scrub) {
+    return new Promise(function (done) {
+      var x = new XMLHttpRequest();
+      try { x.open('GET', 'helper-state.json?' + Date.now()); } catch (e) { return done([]); }
+      x.onerror = function () { done([]); };
+      x.onload = function () {
+        var b = null; try { b = JSON.parse(x.responseText); } catch (e) {}
+        if (!b || !Array.isArray(b.shots) || !b.shots.length) return done([]);
+        var last = b.shots[b.shots.length - 1], ago = function (t) { return Math.round((Date.now() - t) / 1000) + ' s ago'; };
+        var lines = b.shots.map(function (o) {
+          var c = Object.keys(o).filter(function (k) { return k !== 't'; }).map(function (k) { return k + '=' + (typeof o[k] === 'object' ? JSON.stringify(o[k]) : o[k]); });
+          return scrub(ago(o.t) + '  ' + c.join('  ').slice(0, 300));
+        });
+        done(['', 'The helper\'s own record (' + (b.open ? 'it had not ended; last look ' + ago(last.t) : 'it ended normally ' + ago(b.at || last.t)) + '), oldest first:'].concat(lines));
+      };
+      try { x.send(); } catch (e) { done([]); }
+    });
+  }
   function report() {
     var scrub = scrubber(), s = Store.settings, p = Store.playlist || {}, c = Caps.probe();
     var tv = (c.model || 'unknown model') + (c.year ? ' (' + c.year + ')' : '') + ', webOS ' + (c.webos || '?');
@@ -188,7 +209,7 @@ var Diag = (function () {
       ['Plex last played', window.PlexPage && PlexPage.diag ? PlexPage.diag() : 'nothing'],
       ['Jellyfin', window.Jellyfin && Jellyfin.diag ? Jellyfin.diag() : 'not in this version'],
       ['Jellyfin last played', window.JellyPage && JellyPage.diag ? JellyPage.diag() : 'nothing'],
-      ['Detailed logging', Log.verbose ? 'on' : 'off'],
+      ['Detailed logging', Log.verboseWhy || (Log.verbose ? 'on' : 'off')],
       ['Last session', Log.unclean ? 'closed unexpectedly, ' + scrub(Log.unclean.text) + (Log.unclean.recent > 1 ? ' (' + Log.unclean.recent + ' times in the last hour)' : '') : 'ended normally'],
       ['Memory now', (function () { var mb = Log.heapMB ? Log.heapMB() : 0; return mb ? mb + ' MB used' : 'unknown (this TV doesn\'t say)'; })()],
       ['TV memory', (navigator.deviceMemory ? navigator.deviceMemory + ' GB (as the browser reports it)' : 'not reported') + (Player.memSafe ? '; playback memory-safe: ' + Player.memSafe : '')]
@@ -197,7 +218,7 @@ var Diag = (function () {
     var app = Log.lines(true).map(scrub);
     var trouble = app.filter(function (l) { return /^\d\d:\d\d:\d\d  (ERROR|WARN)/.test(l); }).slice(-25);
     return Net.helperLog().then(function (j) {
-      if (!j) return ['(the network helper is not running: ' + Net.status() + ')'];
+      if (!j) return helperBox(scrub).then(function (box) { return ['(the network helper is not running: ' + Net.status() + ')'].concat(box); });
       var stamp = function (t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + U.pad(d.getHours()) + ':' + U.pad(d.getMinutes()) + ':' + U.pad(d.getSeconds()); };
       var earlier = (j.earlier || []).map(function (e) { return scrub(stamp(e.t) + '  ERROR  ' + e.event + (e.e ? '  ' + e.e : '')); });
       // The TV's memory, read by the helper on 1 GB TVs (service/memlog.js): what was free, and the TV's web app (TiviBro's page).

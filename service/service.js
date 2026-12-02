@@ -279,6 +279,8 @@ function lagDoing() {
   var d = Lag.mem();
   if (relay) d.requests = relay.stats.active;
   try { var g = require('./guide').busy(); if (g.length) d.guide = g; } catch (e) {}
+  // The TV's own memory (memlog.js, 1 GB TVs only): free, and TiviBro's page's size, in MB.
+  try { var m = require('./memlog').history().slice(-1)[0]; if (m) { d.tvFreeMB = m.free; if (m.web >= 0) d.pageMB = m.web; } } catch (e) {}
   return d;
 }
 Lag.create({ log: function (o) { proxy.log(o); }, doing: lagDoing });
@@ -292,7 +294,10 @@ function recentLine(x) {
   path = (q >= 0 ? path.slice(0, q) : path).split('/').pop().slice(0, 40);
   return (x.s || '...') + ' ' + path + (action ? '?action=' + action[1] : '');
 }
+// The app's folder beside this one on the TV (…/applications/app.tivibro.tv), where the app can read the box's copy.
+var appDir = require('path').join(__dirname, '..', '..', 'applications', 'app.tivibro.tv');
 var box = Lag.blackbox({ file: require('path').join(__dirname, 'helper-state.json'), spare: require('path').join(require('os').tmpdir(), 'tivibro-helper-state.json'), log: function (o) { proxy.log(o); }, doing: lagDoing,
+  copy: require('fs').existsSync(appDir) ? require('path').join(appDir, 'helper-state.json') : null,
   recent: function () { return proxy.LOG.slice(-4).map(recentLine); } });
 proxy.watchLog(function () { box.mark(); });
 process.on('exit', function () { box.close(); });

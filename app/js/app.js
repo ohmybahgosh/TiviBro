@@ -756,6 +756,8 @@ var App = (function () {
       ps = { until: now + (n > 1 ? 7 : 3) * 86400e3, n: n };
       try { localStorage.setItem(PLAYSAFE, JSON.stringify(ps)); } catch (e) {}
       live = true;
+      // On a 1 GB TV, the next close's report with every request and buffer event (log.js autoVerbose).
+      if (Player.lowMemory && Player.lowMemory()) Log.autoVerbose(3, 'closed while playing on a TV with about 1 GB');
     }
     if (live) Player.memorySafe('TiviBro closed while playing ' + (ps.n > 1 ? ps.n + ' times this week' : 'once lately'));
   }

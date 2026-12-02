@@ -147,6 +147,7 @@ var Net = (function () {
     if (toldStuck || busyStarts < 3) return;
     toldStuck = true;
     Log.warn('net', 'The network helper from before has stayed stuck through ' + busyStarts + ' starts; the viewer was told');
+    if (typeof Player !== 'undefined' && Player.lowMemory && Player.lowMemory()) Log.autoVerbose(3, 'the network helper froze on a TV with about 1 GB');
     function T(x) { return typeof I18n !== 'undefined' ? I18n.t(x) : x; }
     if (typeof U !== 'undefined' && U.toast) U.toast(T('TiviBro\'s network helper is stuck on this TV.  Channels still play without it; restarting the TV frees it.'), 12000);
   }

@@ -12,6 +12,14 @@ var Log = (function () {
   var buf = [], MAX = 800, KEEP = 300, saved = [];
   var seq = 0;           // lines kept this session so far: each line in buf has its number (n), for since()
   var verbose = localStorage.getItem('tivibro.logVerbose') === '1';
+  /* Detailed logging turned on by TiviBro itself for a few days (autoVerbose: a 1 GB TV that closed while playing, or
+     whose helper froze), so the report sent after the next close has every request and buffer event (#235, #238).
+     { until, why, off }: off when the viewer turned it off meanwhile, which stands until it runs out. */
+  var auto = null;
+  try { auto = JSON.parse(localStorage.getItem('tivibro.logAuto') || 'null'); } catch (e) {}
+  function autoOn() { return !!(auto && !auto.off && auto.until > Date.now()); }
+  function detailed() { return verbose || autoOn(); }
+  function saveAuto() { try { localStorage.setItem('tivibro.logAuto', JSON.stringify(auto)); } catch (e) {} }
   var session = Date.now().toString(36);
 
   /* Hosts whose links are signed (My media: the file server a WebDAV service sends a movie to): the whole
@@ -130,10 +138,10 @@ var Log = (function () {
   }
 
   function add(lv, cat, msg, data) {
-    if (lv === 'debug' && !verbose && !sinkOn) return;
+    if (lv === 'debug' && !detailed() && !sinkOn) return;
     var e = { t: Date.now(), lv: lv, c: cat, m: redact(msg + (data != null ? '  ' + fmt(data) : '')).slice(0, 1200), s: session };
     if (sinkOn) sinkQ.push(line(e));
-    if (lv === 'debug' && !verbose) return;      // sink-only: keep the on-screen log readable
+    if (lv === 'debug' && !detailed()) return;      // sink-only: keep the on-screen log readable
     e.n = ++seq;
     buf.push(e);
     if (buf.length > MAX) buf.splice(0, buf.length - MAX);
@@ -233,8 +241,19 @@ var Log = (function () {
     get seq() { return seq; },
     doing: function () { return Object.assign({}, doing); },   // what TiviBro is busy with now (state()), for a report's area
     clear: function () { buf = []; saved = []; try { localStorage.removeItem('tivibro.log'); } catch (e) {} },
-    get verbose() { return verbose; },
-    set verbose(v) { verbose = !!v; localStorage.setItem('tivibro.logVerbose', v ? '1' : '0'); },
+    get verbose() { return detailed(); },
+    // The viewer's choice: off also ends TiviBro's own few days (kept off until they run out).
+    set verbose(v) { verbose = !!v; localStorage.setItem('tivibro.logVerbose', v ? '1' : '0'); if (!v && autoOn()) { auto.off = true; saveAuto(); } },
+    /* On by TiviBro itself for days, saying why; not again while the viewer's "off" stands.  Each new reason moves
+       the end out. */
+    autoVerbose: function (days, why) {
+      if (verbose || (auto && auto.off && auto.until > Date.now())) return;
+      var was = autoOn();
+      auto = { until: Date.now() + days * 86400e3, why: String(why || '') }; saveAuto();
+      if (!was) add('info', 'log', 'Detailed logging on by itself for ' + days + ' days: ' + auto.why);
+    },
+    // How Detailed logging came to be on, for the report: 'on', 'on by itself until <date> (<why>)', or 'off'.
+    get verboseWhy() { return verbose ? 'on' : autoOn() ? 'on by itself until ' + new Date(auto.until).toISOString().slice(0, 10) + ' (' + auto.why + ')' : 'off'; },
     get count() { return buf.length; },
     // What the app is doing, kept for the next start if TiviBro closes unexpectedly: state('guide', 'loading ...'), state('guide', '') when done.
     state: state,

@@ -57,10 +57,14 @@ function blackbox(o) {
           JSON.stringify(was.shots.map(function (x) { var c = {}; Object.keys(x).forEach(function (k) { if (k !== 't') c[k] = x[k]; }); c.ago = Math.round((last.t - x.t) / 1000) + ' s before'; return c; })).slice(0, 560) });
     }
   } catch (e) {}
-  // Write where it can: the helper's own folder, else the spare (once moved there, it stays).
+  /* Write where it can: the helper's own folder, else the spare (once moved there, it stays).  And a copy where the
+     app can read it (o.copy, its own folder): a helper frozen for good is never followed by one that reads the file,
+     so the app puts the copy in its report instead (issue #238).  A copy that fails is given up. */
+  var copy = o.copy || null;
   function save(open) {
-    var body = JSON.stringify({ open: open, shots: shots });
+    var body = JSON.stringify({ open: open, at: now(), shots: shots });
     try { fs.writeFileSync(file, body); } catch (e) { if (o.spare && file !== o.spare) { file = o.spare; try { fs.writeFileSync(file, body); } catch (e2) {} } }
+    if (copy) { try { fs.writeFileSync(copy, body); } catch (e) { copy = null; } }
   }
   function write() {
     if (closed) return;
