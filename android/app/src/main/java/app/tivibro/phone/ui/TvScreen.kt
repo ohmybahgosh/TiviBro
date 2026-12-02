@@ -42,7 +42,6 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.Home
@@ -179,6 +178,11 @@ fun TvScreen(
     // The subtitle button beside Now playing: the subtitles and captions of what plays (SubsSheet.kt), and from
     // there a subtitle file from this phone.
     var subsOpen by remember { mutableStateOf(false) }
+    // The Remote's quick buttons (QuickButtons.kt): what the TV has now, a button's sheet open, the edit list open.
+    val quick = remember(id) { QuickLink(model, id) }
+    var quickSheet by remember { mutableStateOf<QuickItem?>(null) }
+    var quickEdit by remember { mutableStateOf(false) }
+    var quickRev by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     val pickSubs = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
@@ -266,13 +270,22 @@ fun TvScreen(
                 "Plex" -> key(plexOpen) { PlexTab(model, id, plexOpen, onArrange = { arrange("arrange-plex") }) }
                 "Jellyfin" -> key(plexOpen) { PlexTab(model, id, plexOpen, src = "jellyfin", onArrange = { arrange("arrange-jellyfin") }) }
                 "Settings" -> key(setOpen) { SettingsTab(model, id, startSec = setOpen ?: if (startTab == "Settings") startSec else null, onGo = onGo) }
-                else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff)
+                else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff,
+                    top = { QuickGrid(quick, id, state?.open == true, state?.channelKey.orEmpty() + "|" + state?.vodTitle.orEmpty(), onSubs = { subsOpen = true }, onSheet = { quickSheet = it }, onEdit = { quickEdit = true }, editRev = quickRev) },
+                    bottom = { QuickGo(quick, state, onTab = { tab = it }, onOld = onAction) })
             }
         }
     }
     if (typing) TypeDialog(onDismiss = { typing = false }, onSend = { typing = false; onText(it) })
     chanOptions?.let { c -> ChannelSheet(model, id, c, c.k == state?.channelKey, onPlay = { onPlay(c) }, onSchedule = null, onDismiss = { chanOptions = null }) }
     if (subsOpen) SubsSheet(model, id, onSendFile = { pickSubs.launch(arrayOf("*/*")) }, onDismiss = { subsOpen = false })
+    quickSheet?.let { q ->
+        key(q.id) {
+            QuickSheet(quick, q, onOther = { other -> quickSheet = quick.now?.items?.firstOrNull { it.id == other } ?: QuickItem(other, QuickPrefs.name(other), "", false) },
+                onDismiss = { quickSheet = null; scope.launch { quick.ask() } })
+        }
+    }
+    if (quickEdit) QuickEdit(id, name, onDone = { quickEdit = false; quickRev++ })
 }
 
 private fun clock(t: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(t))
@@ -389,7 +402,8 @@ private fun Key(icon: ImageVector?, label: String, onClick: () -> Unit, modifier
 }
 
 @Composable
-private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) -> Unit, onVolume: (String) -> Unit, onType: () -> Unit, onPowerOff: () -> Unit = {}) {
+private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) -> Unit, onVolume: (String) -> Unit, onType: () -> Unit, onPowerOff: () -> Unit = {},
+                   top: @Composable () -> Unit = {}, bottom: @Composable () -> Unit = {}) {
     var askOff by remember { mutableStateOf(false) }
     if (askOff) AlertDialog(
         onDismissRequest = { askOff = false }, containerColor = Panel,
@@ -398,15 +412,16 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
         confirmButton = { TextButton(onClick = { askOff = false; onPowerOff() }) { Text(tr("Turn off")) } },
         dismissButton = { TextButton(onClick = { askOff = false }) { Text(tr("Cancel")) } },
     )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp, 16.dp, 20.dp, 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        // The quick buttons (QuickGrid) over the remote; the Guide moved to the tiles under it (QuickGo).
+        top()
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Key(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), { onKey("back") })
             Key(Icons.Rounded.Home, tr("Channels"), { onAction("live") })
-            Key(Icons.Rounded.DateRange, tr("Guide"), { onAction("guide") })
             Key(Icons.Rounded.Keyboard, tr("Type a search"), onType)
             Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad)
         }
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(20.dp))
         // The pad: arrows round OK.  Hold OK for options, as on the remote.
         Box(Modifier.size(248.dp).clip(CircleShape).background(Panel).border(1.dp, Line, CircleShape)) {
             Key(Icons.Rounded.KeyboardArrowUp, tr("Up"), { onKey("up") }, Modifier.align(Alignment.TopCenter).padding(top = 8.dp), color = Color.Transparent)
@@ -442,6 +457,8 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
             Key(Icons.Rounded.Info, tr("Info"), { onKey("info") }, size = 44.dp)
         }
         Spacer(Modifier.height(18.dp))
+        bottom()
+        Spacer(Modifier.height(6.dp))
         // Channel numbers, like the remote's: tap 1 2 to go to 12.  Last goes back to the channel before.
         var pad by remember { mutableStateOf(false) }
         TextButton(onClick = { pad = !pad }) { Icon(Icons.Rounded.Dialpad, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(if (pad) tr("Hide numbers") else tr("Channel numbers")) }

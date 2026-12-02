@@ -2718,6 +2718,178 @@ var Views = (function () {
       find: mode === 'vod' && !!vod
     };
   }
+  /* ---------- the phone's quick buttons (phone.js ask "quick") ----------
+     The phone's Remote shows the TV's quick actions as buttons, each with its value now (the dialogue boost level,
+     the audio track, how far behind live, a recording, the sleep timer...), and opens a sheet of choices for the
+     ones that have them.  quickPhone answers with every button that applies to what plays now, in the phone's
+     language (phone.js runs it inside I18n.within), after making the change the phone asked for.  Changes go
+     through the same functions as the TV's own menus, so the TV shows its usual toast. */
+  var QUICK_IDS = ['dialog', 'audio', 'subs', 'sync', 'pause', 'rec', 'multi', 'sleep', 'cc', 'picture', 'quality', 'fav', 'start', 'versions', 'scores', 'info', 'reconnect'];
+  // How far behind live the picture is ("−2:10"), or '' at live.
+  function behindText() {
+    var w = behindLive();
+    if (!w) return '';
+    var s = Math.round(w.behind), m = Math.floor(s / 60);
+    return '−' + m + ':' + ('0' + s % 60).slice(-2);
+  }
+  // The programme on channel c right now, or null.
+  function progNow(c) { var nn = c && Epg.nowNext(c), t = Date.now(); return nn && nn.now && nn.now.s <= t && nn.now.e > t ? nn.now : null; }
+  // Whether one of the followed teams is playing now (the quick panel's Scores button).
+  function teamPlaying() {
+    return typeof Sports !== 'undefined' && typeof Teams !== 'undefined' && !!Teams.follows && Sports.all().some(function (g) { return g.state === 'in' && g.teams.some(function (t) { return t.id && Teams.follows(t.id); }); });
+  }
+  /* The sound buttons: dialogue boost, audio track, subtitles and audio sync.  { label, v, on } or null when the
+     button doesn't apply (one audio track, no subtitles on a live channel). */
+  function quickSound(id) {
+    if (id === 'dialog') return typeof Dialog === 'undefined' ? null : { label: 'Dialogue boost', v: Dialog.label(), on: Dialog.level() !== 'off' || Dialog.night() || Dialog.even() };
+    if (id === 'audio') {
+      var tr = Player.audioTracks();
+      return tr.length > 1 ? { label: 'Audio track', v: (tr.filter(function (t) { return t.on; })[0] || {}).label || '', on: false } : null;
+    }
+    if (id === 'subs') {
+      var st = subtitleTracks().filter(function (t) { return mode === 'vod' || t.kind === 'subtitles'; }), shown = st.filter(function (t) { return t.mode === 'showing'; })[0];
+      if (!st.length && mode !== 'vod') return null;
+      return { label: 'Subtitles', v: shown ? String(shown.label || shown.language || T('On')) : subtitleStatus(), on: !!shown };
+    }
+    if (id === 'sync') return { label: 'Audio sync', v: T(syncLabel()), on: typeof AvSync !== 'undefined' && !!AvSync.wanted() };
+    return undefined;
+  }
+  /* The channel's buttons: rewind (live pause and the rewind buffer), record, Multiview, from the start, favorite,
+     other versions and the scores corner.  Same shape as quickSound; undefined for an id that isn't one of these. */
+  function quickChannel(id, c) {
+    var live = c && mode !== 'vod';
+    if (id === 'pause') {
+      if (!c || (mode !== 'live' && mode !== 'catchup')) return null;
+      var pz = Player.paused || (tsh && !Player.tshift), b = behindText();
+      return { label: 'Rewind', v: pz ? T('Paused') : mode === 'catchup' ? T('Catch-up') : b || T('Live'), on: !!(pz || b || mode === 'catchup') };
+    }
+    if (id === 'rec') {
+      if (!live || typeof Record === 'undefined' || !Record.base()) return null;
+      var p = progNow(c), r = Record.of(c, p);
+      if (r && r.status === 'recording') return { label: 'Recording', v: T('since {x}', { x: U.hhmm(r.startedAt || r.start) }), on: true };
+      return { label: 'Record', v: p ? T('until {x}', { x: U.hhmm(p.e) }) : T('an hour'), on: false };
+    }
+    if (id === 'multi') return live && mode === 'live' && typeof Multiview !== 'undefined' ? { label: 'Multiview', v: Multiview.open ? T('On') : T('more channels'), on: !!Multiview.open } : null;
+    if (id === 'start') return c && c.arch && progNow(c) && mode === 'live' ? { label: 'From start', v: T('catch-up'), on: false } : null;
+    if (id === 'fav') return c ? { label: 'Favorite', v: L.isFav(c.k) ? T('On') : T('Off'), on: L.isFav(c.k) } : null;
+    if (id === 'versions') return c && L.versions(c).length ? { label: 'Other versions', v: versionsSummary(c), on: false } : null;
+    if (id === 'scores') return teamPlaying() ? { label: 'Scores', v: Store.settings.sportsBar === false ? T('Off') : T('On'), on: Store.settings.sportsBar !== false } : null;
+    if (id === 'cc') return live ? { label: 'Closed captions', v: ccLabel(), on: !!Player.cc.on } : null;
+    return undefined;
+  }
+  /* The picture and player buttons: sleep timer, aspect, video quality, stream info and reconnect. */
+  function quickPlayer(id) {
+    if (id === 'sleep') return { label: 'Sleep timer', v: sleepAt ? U.hhmm(sleepAt) : T('Off'), on: !!sleepAt };
+    if (id === 'picture') return { label: 'Aspect', v: T(Player.aspectName(Player.displayFor(aspectTarget()))), on: false };
+    if (id === 'quality') return Player.qualities().length > 1 ? { label: 'Video quality', v: qualityLabel(), on: !Player.qualityAuto() } : null;
+    if (id === 'info') return { label: 'Stream info', v: String(Player.engine || ''), on: false };
+    if (id === 'reconnect') return { label: 'Reconnect', v: '', on: false };
+    return null;
+  }
+  // One quick button, or null when it doesn't apply now.
+  function quickItem(id, c) {
+    var x = quickSound(id);
+    if (x === undefined) x = quickChannel(id, c);
+    if (x === undefined) x = quickPlayer(id);
+    if (!x) return null;
+    return { id: id, label: T(x.label), v: String(x.v || ''), on: !!x.on };
+  }
+  /* A tap on a button with nothing to choose from: it acts at once (record, Multiview, favorite, captions, from the
+     start, reconnect) or opens the TV's own menu for it (other versions, stream info). */
+  function quickRun(id, c) {
+    if (id === 'rec') { var p = progNow(c), r = Record.of(c, p); if (r && r.status === 'recording') Record.stop(r.id).then(function () { U.toast(T('Recording stopped')); }); else Record.now(c, p); }
+    else if (id === 'multi') { if (Multiview.open) Multiview.close(); else Multiview.again(c, lastPlayed); }
+    else if (id === 'fav') { var on = L.toggleFav(c.k); if (on != null) { U.toast(on ? 'Added to Favorites' : 'Removed from Favorites'); refreshLists(true); } }
+    else if (id === 'cc') ccToggle();
+    else if (id === 'start') watchFromStart(c);
+    else if (id === 'reconnect') { Player.retryNow(); U.toast('Reconnecting'); }
+    else if (id === 'versions') versionsMenu(c);
+    else if (id === 'info') streamInfo();
+    else if (id === 'scores') { Store.settings.sportsBar = Store.settings.sportsBar === false; Store.saveSettings(); if (typeof SportsLive !== 'undefined' && SportsLive.refresh) SportsLive.refresh(); }
+    else throw new Error('Unknown quick button');
+  }
+  /* A choice made in one of the phone's sheets: dialogue boost (level, night, even), an audio track (i), audio sync
+     (ms, absolute), the sleep timer (min, 0 for off), the rewind sheet (op), the aspect (k) or video quality (q). */
+  function quickSet(id, a, c) {
+    if (id === 'dialog') {
+      var was = Dialog.fx();
+      Dialog.set(a.level != null ? String(a.level) : null, a.night != null ? !!a.night : null, a.even != null ? !!a.even : null);
+      if (Player.current && JSON.stringify(was) !== JSON.stringify(Dialog.fx())) Player.resync();
+      U.toast(T('Dialogue boost: {x}', { x: Dialog.label() }), 3000);
+    } else if (id === 'audio') {
+      var t = Player.audioTracks()[+a.i];
+      if (!t) throw new Error('That audio track isn\'t there any more.');
+      Player.setAudio(t.id);
+      if (mode === 'vod' && vod && Subs.rememberAudio) Subs.rememberAudio(vod.meta, t);
+    } else if (id === 'sync') AvSync.move(+a.ms || 0);
+    else if (id === 'sleep') { var m = +a.min || 0; sleepAt = m > 0 ? Date.now() + m * 60000 : 0; sleepWarned = false; U.toast(sleepAt ? T('Playback stops at {x}', { x: U.hhmm(sleepAt) }) : T('Sleep timer off')); }
+    else if (id === 'pause') quickRewind(String(a.op || ''), c);
+    else if (id === 'picture') Player.setAspect(String(a.k), aspectTarget());
+    else if (id === 'quality') Player.setQuality(+a.q);
+    else throw new Error('Unknown quick button');
+  }
+  // The rewind sheet's buttons: pause or play, back or forward by the skip, back to live, from the start.
+  function quickRewind(op, c) {
+    if (op === 'play') playPause();
+    else if (op === 'back') rewindLive();
+    else if (op === 'fwd') forward();
+    else if (op === 'live') { if (mode === 'catchup') backToLive(); else if (lw) lwLive(); else if (Player.tshift || tsh) { Player.liveSeek(1e6); } }
+    else if (op === 'start') watchFromStart(c);
+  }
+  /* What a sheet shows: the choices and which is on.  Only the buttons with a sheet have one. */
+  function quickDetail(id, c) {
+    if (id === 'dialog') return { level: Dialog.level(), night: !!Dialog.night(), even: !!Dialog.even() };
+    if (id === 'audio') return { tracks: Player.audioTracks().map(function (t, i) { return { i: i, label: String(t.label || T('Track {x}', { x: i + 1 })), on: !!t.on }; }) };
+    if (id === 'sync') return { ms: typeof AvSync !== 'undefined' ? AvSync.wanted() : 0, says: typeof AvSync !== 'undefined' ? String(AvSync.says(AvSync.wanted())) : '' };
+    if (id === 'sleep') return { at: sleepAt, mins: [15, 30, 45, 60, 90, 120] };
+    if (id === 'pause') {
+      var pz = Player.paused || (tsh && !Player.tshift), w = behindLive();
+      return { paused: !!pz, behind: w ? Math.round(w.behind) : 0, skip: +(Store.settings.skip || 30), catchup: mode === 'catchup',
+        back: !!(Player.tshift || Player.liveWindow() || (c && c.arch) || cu), start: !!(c && c.arch && progNow(c)), pause: !!(Player.paused || tsOn() || Player.liveWindow()) };
+    }
+    if (id === 'picture') { var on = Player.displayFor(aspectTarget()); return { list: Player.ASPECTS.map(function (x) { return { k: x[0], label: T(x[1]), on: x[0] === on }; }) }; }
+    if (id === 'quality') return { auto: Player.qualityAuto(), list: Player.qualities().map(function (x) { return { q: x.id, label: String(x.label), on: !!x.on && !Player.qualityAuto() }; }) };
+    return null;
+  }
+  /* The three tiles under the remote: what's next on this channel (Guide), the movies on now (On now, with a TMDB token)
+     and a followed team's game (Sports: playing now, else the next one today).  Each { t, sub } or null. */
+  function quickGo(c) {
+    var out = { guide: null, onnow: null, sports: null }, nn = c && Epg.nowNext(c);
+    if (nn && nn.next) out.guide = { t: T('Next: {x}', { x: nn.next.t || '' }), sub: U.hhmm(nn.next.s) + '  ' + L.name(c) };
+    if (tabs.indexOf('onnow') >= 0 && typeof Movies !== 'undefined' && Movies.on()) {
+      var sh = Movies.shelves(), m = sh.on[0];
+      out.onnow = { t: I18n.t('{n} movies on now', { n: sh.on.length }), sub: m ? m.m.title + (m.list[0] ? '  ·  ' + L.name(m.list[0].c) : '') : '' };
+    }
+    if (tabs.indexOf('sports') >= 0 && typeof Sports !== 'undefined' && typeof Teams !== 'undefined' && Teams.follows) {
+      var mine = Sports.all().filter(function (g) { return g.state !== 'post' && g.teams.some(function (t) { return t.id && Teams.follows(t.id); }); })
+        .sort(function (a, b) { return (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1) || a.s - b.s; })[0];
+      if (mine) out.sports = { t: mine.teams.map(function (t) { return t.abbr + (mine.state === 'in' && !Sports.hidden(mine) && t.score != null ? ' ' + t.score : ''); }).join('  '),
+        sub: mine.state === 'in' ? String(mine.detail || T('Live')) : U.hhmm(mine.s) };
+    }
+    return out;
+  }
+  /* A press on the phone's quick buttons, made in the TV's own language (its toasts): { id, set: {...} } a choice from
+     a sheet, { id, run: true } a tap that acts at once, { go } a tile under the remote (guide, onnow, sports). */
+  function quickAct(a) {
+    a = a || {};
+    var c = mode === 'vod' ? null : playing;
+    if (a.go) { if (a.go === 'guide' || tabs.indexOf(a.go) >= 0) leaveTo(a.go); return; }
+    if (!a.id) return;
+    if (QUICK_IDS.indexOf(a.id) < 0) throw new Error('Unknown quick button');
+    if (!playing && !vod) throw new Error('Nothing is playing on the TV.');
+    if (a.set) quickSet(a.id, a.set, c);
+    else if (a.run) quickRun(a.id, c);
+  }
+  /* The phone's quick buttons now (see QUICK_IDS above), in the phone's language: { none, go } when nothing plays,
+     else { items, go }, and with { detail: id } that button's sheet too. */
+  function quickPhone(a) {
+    a = a || {};
+    var c = mode === 'vod' ? null : playing;
+    if (!playing && !vod) return { none: true, items: [], go: quickGo(null) };
+    var out = { items: QUICK_IDS.map(function (id) { return quickItem(id, c); }).filter(Boolean), go: quickGo(c) };
+    if (a.detail) out.detail = quickDetail(String(a.detail), c);
+    return out;
+  }
   function subtitleMenu() {
     var tr = subtitleTracks().filter(function (t) { return mode === 'vod' || t.kind === 'subtitles'; });
     var settings = [], list = [];
@@ -3038,7 +3210,7 @@ var Views = (function () {
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
     get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get vod() { return vod; }, runAction: runAction,
-    restoreKeys: function () { UI.setHandler(full ? fullKeys : liveKeys); }, subsPhone: subsPhone,
+    restoreKeys: function () { UI.setHandler(full ? fullKeys : liveKeys); }, subsPhone: subsPhone, quickPhone: quickPhone, quickAct: quickAct,
     // Read-only state for the speed tests (tests/soak/speed.js).
     __sel: function () { return chansVL ? chansVL.sel : 0; }, __gsel: function () { return groupsVL ? groupsVL.sel : 0; }
   };

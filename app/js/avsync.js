@@ -164,6 +164,6 @@ var AvSync = (function () {
   }
 
   install();
-  return { install: install, use: use, wanted: wanted, keyFor: keyFor, set: set, count: count, forgetAll: forgetAll, open: open, close: close, says: says,
+  return { install: install, use: use, wanted: wanted, move: change, keyFor: keyFor, set: set, count: count, forgetAll: forgetAll, open: open, close: close, says: says,
     get movable() { return movable(); }, get isOpen() { return !!el; }, _test: { kindOf: kindOf, keys: keys, pairs: function () { return pairs; } } };
 })();

@@ -617,6 +617,14 @@ var Phone = (function () {
     },
     // The subtitles of what plays now, and choosing among them (views.js subsPhone): the phone's subtitle button.
     subs: function (a) { return Views.subsPhone(a || {}); },
+    /* The Remote's quick buttons (views.js quickPhone): a press first (in the TV's language, for its toasts), then the
+       buttons as they are now in the phone's.  A change takes a moment to show (a new audio track, a sound move), so
+       the phone asks again shortly after. */
+    quick: function (a, c) {
+      a = a || {};
+      Views.quickAct(a);
+      return need(c && c.lang).then(function () { return inLang(c && c.lang, function () { return Views.quickPhone(a); }); });
+    },
     // A subtitle file sent from the phone (its text, decoded there): a track on what plays now, switched on.
     subfile: function (a, c) {
       var text = String(a.text || ''), name = String(a.name || 'Subtitles.srt').slice(0, 200);
