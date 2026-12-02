@@ -162,8 +162,12 @@ var Views = (function () {
   // A logo that fails to load: try the helper, then the library's logo, then hide it.  A hidden one is asked
   // for once more a minute later: a logo host that said "too many requests" (HTTP 429) usually answers by then,
   // and the helper paces its images meanwhile (service/pace.js).
+  var viaHelper = {};    // a logo that failed straight and was asked through the helper: its helper address, for next time
+  function logoSrc(lg) { return viaHelper[lg] || lg; }
+  if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { viaHelper = {}; });   // a new helper, new addresses
   function logoFailed(img, c) {
-    if (Net.retryImage(img)) return;
+    var was = img.src;
+    if (Net.retryImage(img)) { if (img.src !== was) viaHelper[was] = img.src; return; }
     var alt = c && Logos.mode() !== 'off' ? Logos.url(c) : '';
     if (alt && img._alt !== alt && img.src !== alt) { img._alt = alt; img.src = alt; return; }
     img.style.visibility = 'hidden';
@@ -180,6 +184,21 @@ var Views = (function () {
     }, 60000);
   }
 
+  /* Logos shown lately, kept in memory (issue #241).  The channel list and the guide reuse their rows, so a group
+     switch gives each row another logo; once no row showed a logo, the TV let it go, and showing it again fetched it
+     again (a few hundred ms each on a C2, even from hosts that allow hours of caching), so a group's logos came in
+     one by one every time.  Each logo that loads is held by an Image kept here, the newest LOGO_KEEP of them (fewer
+     on TVs short of memory: kept logos are small files, the TV drops their pictures when they're off screen). */
+  var keptLogos = {}, keptOrder = [];
+  function keepLogo(src) {
+    if (!src || /^data:/.test(src)) return;
+    var max = Player.memSafe ? 300 : 900;
+    if (keptLogos[src]) { var i = keptOrder.indexOf(src); if (i >= 0) keptOrder.splice(i, 1); keptOrder.push(src); return; }
+    var im = new Image(); im.decoding = 'async'; im.src = src;
+    keptLogos[src] = im; keptOrder.push(src);
+    while (keptOrder.length > max) delete keptLogos[keptOrder.shift()];
+  }
+
   // Only what changed: writing the same words again still makes the TV lay the row out again.
   function txt(el, s) { s = s == null ? '' : String(s); if (el.textContent !== s) el.textContent = s; }
   function renderChan(row, c) {
@@ -187,6 +206,7 @@ var Views = (function () {
       row._num = U.el('span', 'num'); row._img = U.el('img', 'logo');
       row._img.decoding = 'async';
       row._img.onerror = function () { logoFailed(this, row._c); };
+      row._img.onload = function () { keepLogo(this.src); };
       var box = U.el('div', 'txt');
       row._n = U.el('span', 'name'); row._s = U.el('span', 'sub'); row._p = U.el('div', 'pbar'); row._pi = U.el('i');
       row._p.appendChild(row._pi);
@@ -204,7 +224,7 @@ var Views = (function () {
     if (row._logo !== lg + '#' + logoRev) {
       row._logo = lg + '#' + logoRev; row._img._alt = '';
       row._img.style.visibility = lg ? '' : 'hidden';
-      if (lg) { row._img.removeAttribute('src'); row._img.src = lg; } else row._img.removeAttribute('src');
+      if (lg) { row._img.removeAttribute('src'); row._img.src = logoSrc(lg); } else row._img.removeAttribute('src');
     }
     var locked = !Parental.blockedOk(c);
     txt(row._n, L.name(c));
@@ -2998,7 +3018,7 @@ var Views = (function () {
     pipUpdate: pipUpdate, pipStop: pipStop, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, startChannel: startChannel, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
-    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, logosChanged: logosChanged, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
+    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, logosChanged: logosChanged, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
     get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get vod() { return vod; }, runAction: runAction,
@@ -3049,7 +3069,7 @@ var Guide = (function () {
       var r = U.el('div', 'grow'), ch = U.el('div', 'gch'), pr = U.el('div', 'gprogs'), pin = U.el('div', 'gpin');
       pr.appendChild(pin);                       // the programmes, in a layer that can slide when the guide scrolls in time
       ch.appendChild(U.el('span', 'num'));
-      var img = U.el('img', 'logo'); img.decoding = 'async'; img.onerror = function () { Views.logoFailed(this, this._c); }; ch.appendChild(img);
+      var img = U.el('img', 'logo'); img.decoding = 'async'; img.onerror = function () { Views.logoFailed(this, this._c); }; img.onload = function () { Views.keepLogo(this.src); }; ch.appendChild(img);
       ch.appendChild(U.el('span', 'n'));
       var chips = U.el('span', 'gchips'), cuEl = U.el('span', 'cu'), qEl = U.el('span', 'qtag'), dEl = U.el('span', 'deadtag', 'didn\'t play the last 2 times');
       dEl.style.display = 'none';
@@ -3380,7 +3400,7 @@ var Guide = (function () {
       r.dEl.style.display = dead ? '' : 'none';         // not playing lately (issue #37)
     }
     r.img._c = c;
-    if (r.img._src !== lg + '#' + Views.logoRev) { r.img._src = lg + '#' + Views.logoRev; r.img._alt = ''; r.img.style.visibility = lg ? '' : 'hidden'; if (lg) { r.img.removeAttribute('src'); r.img.src = lg; } }
+    if (r.img._src !== lg + '#' + Views.logoRev) { r.img._src = lg + '#' + Views.logoRev; r.img._alt = ''; r.img.style.visibility = lg ? '' : 'hidden'; if (lg) { r.img.removeAttribute('src'); r.img.src = Views.logoSrc(lg); } }
     var locked = !Parental.blockedOk(c);
     var l = locked ? [] : progsOf(c), t1 = t0 + WIN, n = 0, nowT = Date.now();
     var segs = [];
