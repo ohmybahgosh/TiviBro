@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A live channel with converted sound opens at live again** when TiviBro is reopened soon after closing.  It picked up where it was left, further behind each time (issue #226).
+
 ## 0.6.0 (alpha 253, 2026-12-01)
 
 Pre-release: expect rough edges, and keep a backup before installing.

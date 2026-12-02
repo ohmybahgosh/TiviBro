@@ -143,6 +143,17 @@ src.listen(0, '127.0.0.1', () => relay.server.listen(0, '127.0.0.1', async () =>
     // A player that hung up mid-piece leaves no piece open: deleted pieces still open keep their space (Nov 30: 624 MB, out of storage).
     const openParts = () => { try { return fs.readdirSync('/proc/self/fd').map((f) => { try { return fs.readlinkSync('/proc/self/fd/' + f); } catch (e) { return ''; } }).filter((l) => /\.part/.test(l)); } catch (e) { return []; } };
     ok('...and no spool piece is left open', await until(() => openParts().length === 0, 3000), openParts());
+    // A live channel opened again (TiviBro closed and reopened within the minute, issue #226): from the start of the
+    // spool it played 15 s, then 35 s behind live.  Asked for from the start with nobody reading: a fresh conversion.
+    {
+      const c2 = await open(link(0));
+      await wait(500); c2.q.destroy(); await wait(300);
+      const S0 = Convert.session;
+      if (S0) { S0.file = false; S0.at -= 10000; S0.floor = 0; }      // its start still in the spool
+      const r2 = await fetch(link(0));
+      ok('a live channel asked for again with nobody reading: a fresh conversion, at live', S0 && r2.status === 200 && Convert.session !== S0 && proxy.LOG.some((x) => x.event === 'convert restart' && /live/.test(x.why || '')), [!!S0, r2.status, Convert.session === S0, S0 && S0.readers.length, S0 && S0.stopped, proxy.LOG.slice(-4).map((x) => x.event + ':' + (x.why || ''))]);
+      await r2.arrayBuffer().catch(() => {});
+    }
     // A player that stops reading (its buffer full) and then hangs up: the piece it was on is let go too.
     const stuck = await new Promise((resolve) => { const q = http.get(link(0), (res) => { res.once('data', () => { res.pause(); setTimeout(() => resolve(q), 1500); }); }); q.on('error', () => {}); });
     stuck.destroy();

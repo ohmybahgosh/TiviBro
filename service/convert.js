@@ -502,6 +502,14 @@ function stream(req, res, ALLOW, log, port, redact) {
     log({ lv: 'info', event: 'convert restart', why: 'the start was asked for again', had_mb: Math.round(S.written / 1048576) });
     S.stop('asked for from the start again'); S = null;
   }
+  /* A live channel asked for from the start again, with nobody reading it (TiviBro closed and opened again within a
+     minute, or the player reconnecting): the start of the spool is the past.  It played from where it was left, 15
+     then 35 seconds behind live (issue #226).  A fresh conversion, at live.  (A second opener while one reads, or
+     one in its first seconds, still joins.) */
+  if (S && dir && !S.file && from === 0 && !S.readers.length && Date.now() - S.at > 8000) {
+    log({ lv: 'info', event: 'convert restart', why: 'a live channel asked for again: live, not where it was left', had_mb: Math.round(S.written / 1048576) });
+    S.stop('asked for again, live'); S = null;
+  }
   // A later byte of the running conversion: from the spool.
   if (S && dir) {
     if (from < S.floor || (S.done && !S.stopped && from >= S.written)) { res.writeHead(416, Object.assign({ 'Content-Range': 'bytes */' + S.written }, ALLOW)); return res.end(); }
