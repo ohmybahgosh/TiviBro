@@ -1191,6 +1191,17 @@ var Views = (function () {
     new MutationObserver(set).observe(o, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(set).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
+  /* The channel's logo in the info panel, before its number and name (none for a movie, or when Settings >
+     Playback has it off).  A logo that doesn't load hides itself. */
+  function osdLogo(c) {
+    var im = $('osdChLogo'); if (!im) return;
+    var want = c && Store.settings.osdLogo !== false ? logoOf(c) || '' : '';
+    if (!want) { im.classList.add('hidden'); im.removeAttribute('src'); return; }
+    if (im.getAttribute('src') === want && !im._bad) { im.classList.remove('hidden'); return; }
+    im._bad = false; im.onerror = function () { im._bad = true; im.classList.add('hidden'); };
+    im.onload = function () { if (!im._bad) im.classList.remove('hidden'); };
+    im.src = want;
+  }
   function osd(show, ch) {
     if (!full) return;
     if (mode !== 'vod') $('osdName')._logo = '';   // a channel's name goes there instead
@@ -1200,7 +1211,7 @@ var Views = (function () {
     if (poster) { var want = mode === 'vod' && vod && vod.meta.poster || ''; if ((poster.getAttribute('src') || '') !== want) { if (want) poster.src = want; else poster.removeAttribute('src'); } }
     if (mode === 'vod' && vod) {
       var m = vod.meta;
-      $('osdNum').textContent = ''; osdTitle(m); $('osdGroup').textContent = m.sub || '';
+      $('osdNum').textContent = ''; osdTitle(m); $('osdGroup').textContent = m.sub || ''; osdLogo(null);
       var d = Player.duration, pos = vs.pending != null ? vs.pending : Player.position, jump = vs.pending != null ? vs.pending - Player.position : 0;
       $('osdNow').textContent = fmtDur(pos) + ' / ' + (d ? fmtDur(d) : '--:--') + (vs.pending != null ? '   (' + (jump < 0 ? '−' : '+') + fmtDur(Math.abs(jump)) + ')' : Player.paused ? '   ' + T('paused') : '') + (d ? '   ' + I18n.t('ends {x}', { x: U.hhmm(Date.now() + (d - pos) * 1000) }) : '');
       $('osdBar').style.width = d ? Math.round(100 * pos / d) + '%' : '0';
@@ -1209,7 +1220,7 @@ var Views = (function () {
       if (typeof SeekPrev !== 'undefined') SeekPrev.show(vs.pending != null ? vs.pending : hoverT, d, vs.pending != null ? vs.dir : 0);
     } else if (mode === 'catchup' && cu) {
       var c0 = cu.c, dur = (cu.p.e - cu.p.s) / 1000, at = cu.pending != null ? cu.pending : cu.off + Player.position;
-      $('osdNum').textContent = Store.settings.showNumbers ? c0.num : ''; $('osdName').textContent = L.name(c0); $('osdGroup').textContent = T('Catch-up');
+      $('osdNum').textContent = Store.settings.showNumbers ? c0.num : ''; $('osdName').textContent = L.name(c0); $('osdGroup').textContent = T('Catch-up'); osdLogo(c0);
       $('osdNow').textContent = U.hhmm(cu.p.s + at * 1000) + '   ' + cu.p.t + '   (' + fmtDur(at) + ' / ' + fmtDur(dur) + ')';
       $('osdBar').style.width = Math.round(100 * U.clamp(at / dur, 0, 1)) + '%';
       $('osdNext').textContent = I18n.t('Left and right skip {n}s', { n: Store.settings.skip }) + '    ' + T('Yellow or Back returns to live');
@@ -1218,6 +1229,7 @@ var Views = (function () {
       if (!c) return;
       $('osdNum').textContent = Store.settings.showNumbers ? c.num : '';
       $('osdName').textContent = L.name(c);
+      osdLogo(c);
       var st = Player.stats, media = '';
       if (Store.settings.osdMedia !== false && c === playing && video.videoHeight) media = '   ·   ' + (Player.mediaInfo ? Caps.label(Object.assign({}, Player.mediaInfo, { height: video.videoHeight })) : video.videoHeight + 'p') + (st && st.engine ? '  ' + st.engine : '') + (c.arch ? '   ·   ↺ catch-up' : '');
       $('osdGroup').textContent = L.groupName(c.g) + (L.isFav(c.k) ? '   ★' : '') + media;

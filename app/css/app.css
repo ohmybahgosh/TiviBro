@@ -113,6 +113,8 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 /* fullscreen OSD */
 .osd{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:40px 80px 56px;background:linear-gradient(transparent,rgba(7,9,18,.92) 40%)}
 .osd-top{display:flex;align-items:baseline;gap:24px}
+/* The channel's logo before its number and name (discussion #239; Settings > Playback can turn it off). */
+.osd-chlogo{align-self:center;height:64px;max-width:150px;object-fit:contain;border-radius:10px}
 .osd-num{font-size:40px;color:var(--accent-text);font-variant-numeric:tabular-nums}
 .osd-name{font-size:44px;font-weight:700}
 .osd-logo{display:block;max-width:560px;max-height:110px;margin-bottom:6px;filter:drop-shadow(0 4px 16px rgba(0,0,0,.7))}

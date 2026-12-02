@@ -3217,5 +3217,7 @@ I18n.add('ar', {
   "Waiting for the Quick Connect code": "بانتظار رمز Quick Connect",
   "Your Jellyfin movies and shows in TiviBro, laid out as the Plex tab, with watched marks and progress kept on the server.  Once a server and a library are added, Jellyfin gets its own place in the menu, the phone app and the web editor.": "أفلامك ومسلسلاتك من Jellyfin في TiviBro، مرتبة مثل تبويب Plex، مع علامات المشاهدة والتقدم محفوظة على الخادم.  بعد إضافة خادم ومكتبة، يحصل Jellyfin على مكانه في القائمة وتطبيق الهاتف ومحرر الويب.",
   "{n} servers": ["{n} خادم", "{n} خادم", "{n} خادمان", "{n} خوادم", "{n} خادمًا", "{n} خادم"],
-  "{x}'s password": "كلمة مرور {x}"
+  "{x}'s password": "كلمة مرور {x}",
+  "Channel logo in the info panel": "شعار القناة في لوحة المعلومات",
+  "Before the channel's number and name.": "قبل رقم القناة واسمها."
 });

@@ -6,6 +6,8 @@ Pre-release: expect rough edges, and keep a backup before installing.
 
 ### New in alpha 254
 
+- **The channel's logo in the info panel,** before its number and name (discussion #239).  Settings > Playback can turn it off.
+
 - **The Settings home keeps its spacing on older TVs** (webOS 6 and before): the status card and the rows of sections were squeezed together and the last row hid under the hints (issue #237).
 
 - **A live channel with converted sound opens at live again** when TiviBro is reopened soon after closing.  It picked up where it was left, further behind each time (issue #226).

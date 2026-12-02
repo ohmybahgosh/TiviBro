@@ -3230,5 +3230,7 @@ I18n.add('nl', {
   "Waiting for the Quick Connect code": "Wachten op de Quick Connect-code",
   "Your Jellyfin movies and shows in TiviBro, laid out as the Plex tab, with watched marks and progress kept on the server.  Once a server and a library are added, Jellyfin gets its own place in the menu, the phone app and the web editor.": "Je Jellyfin-films en -series in TiviBro, ingedeeld zoals het Plex-tabblad, met bekeken-markeringen en voortgang op de server.  Zodra een server en een bibliotheek zijn toegevoegd, krijgt Jellyfin een eigen plek in het menu, de telefoonapp en de webeditor.",
   "{n} servers": ["{n} server", "{n} servers"],
-  "{x}'s password": "Wachtwoord van {x}"
+  "{x}'s password": "Wachtwoord van {x}",
+  "Channel logo in the info panel": "Zenderlogo in het infopaneel",
+  "Before the channel's number and name.": "Voor het nummer en de naam van de zender."
 });

@@ -76,6 +76,7 @@ var Store = (function () {
     backups: 'auto',            // a channel that stops: auto (switch to another version) | ask | off
     osdOnZap: true,             // info panel when switching channels
     osdMedia: true,             // resolution and player in the info panel
+    osdLogo: true,              // the channel's logo before its name in the info panel (discussion #239)
     autoSubs: false,            // turn subtitles on when a stream has them
     ffStep: 120,                // seconds for RW / FF while watching catch-up or movies
     showFav: true,              // Favorites group in the lists
