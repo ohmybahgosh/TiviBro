@@ -40,6 +40,7 @@ function makePlexPage(K) {
       if (!full.librarySectionTitle && m.librarySectionTitle) full.librarySectionTitle = m.librarySectionTitle;
       if (full.librarySectionID == null && m.librarySectionID != null) full.librarySectionID = m.librarySectionID;
       item = full; draw(); UI.setHandler(keys); theme(full); backTrailer(full);
+      ytButton(full);
       rowsFor(full).then(function (rows) {
         if (item !== full) return;
         var el = $('plexPageRows'); if (!el || !rows.length) return;
@@ -171,6 +172,7 @@ function makePlexPage(K) {
     out.push({ label: m.viewOffset > 60000 ? T('Play from the start') : T('Play'), main: !(m.viewOffset > 60000), act: function () { play(0); } });
     var trailer = ((m.Extras && m.Extras.Metadata) || []).filter(function (x) { return x.subtype === 'trailer' || x.extraType === 1; })[0];
     if (trailer) out.push({ label: T('Trailer'), act: function () { trailer.server = m.server; playOther(trailer); } });
+    else if (m._yt) out.push({ label: T('Trailer'), act: function () { ytTrailer(m._yt); } });
     var watched = m.viewCount > 0 && !m.viewOffset;
     out.push({ label: watched ? T('Mark not watched') : T('Mark watched'), act: function () { mark(!watched); } });
     out.push({ label: T('More'), act: more });
@@ -189,6 +191,18 @@ function makePlexPage(K) {
       if (on) { item.viewCount = (item.viewCount || 0) + 1; item.viewOffset = 0; item.viewedLeafCount = item.leafCount; } else { item.viewCount = 0; item.viewedLeafCount = 0; }
       U.toast(on ? T('Marked as watched') : T('Marked as not watched')); redrawButtons();
     }, function (e) { U.toast(e.message, 6000); });
+  }
+  /* No trailer from the server (Jellyfin's usual case, and Plex titles without extras): the YouTube one, as My media
+     finds it (youtube() below), added as a Trailer button once it's known. */
+  function ytButton(m) {
+    if (!/^(movie|show)$/.test(m.type) || ((m.Extras && m.Extras.Metadata) || []).some(function (x) { return x.subtype === 'trailer' || x.extraType === 1; })) return;
+    youtube(m).then(function (y) { if (y && item === m) { m._yt = y; redrawButtons(); } });
+  }
+  // A YouTube trailer over the page (My media's player); Back returns to the page, or runs after (from the phone).
+  function ytTrailer(id, after) {
+    if (typeof MediaMoviePage === 'undefined' || !MediaMoviePage.watchTrailer) return;
+    stopTheme(); stopTrailer();
+    MediaMoviePage.watchTrailer(id, after || function () { if (item) { UI.setHandler(keys); paint(); } });
   }
   // The buttons again (their words changed), the rest of the page as it is.
   function redrawButtons() {
@@ -821,7 +835,8 @@ function makePlexPage(K) {
       };
       var small = m.type === 'episode' || m.type === 'season', own = small ? '' : K.view.logoOf(m);
       return (own ? Promise.resolve({ logo: own }) : K.view.details(m)).then(function (d) { info.logo = d.logo || ''; }, function () {})
-        .then(function () { return youtube(m); }).then(function (y) { info.youtube = y || ''; }).then(function () { return rowsFor(m); })
+        // No trailer from the server: the YouTube one plays on the TV too ('yt:' and its id, playExtra).
+        .then(function () { return youtube(m); }).then(function (y) { info.youtube = y || ''; if (!info.trailer && y) info.trailer = 'yt:' + y; }).then(function () { return rowsFor(m); })
         .then(function (rows) { return { m: m, info: info, rows: rows }; });
     });
   }
@@ -841,6 +856,8 @@ function makePlexPage(K) {
   // From the phone app: a trailer or another extra played on the TV (as Trailer on the page does).
   function playExtra(server, key) {
     if (Views.tab !== K.tab) Views.switchTab(K.tab);
+    var yt = /^yt:([A-Za-z0-9_-]{6,20})$/.exec(String(key));
+    if (yt) { ytTrailer(yt[1], function () { if (K.view.resume) K.view.resume(); }); return Promise.resolve({ ok: true }); }   // a YouTube trailer (pageData's info.trailer)
     back = function () { if (K.view.resume) K.view.resume(); };
     playOther({ server: server, ratingKey: String(key) });
     return Promise.resolve({ ok: true });

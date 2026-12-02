@@ -143,7 +143,7 @@ function makePlexPhone(K) {
       if (op === 'search') return K.view.read.search(String(a.q || '').slice(0, 100)).then(function (rows) { return withPics({ items: [].concat.apply([], rows.map(function (r) { return r.items; })).filter(function (x) { return /^(movie|show|episode)$/.test(x.type); }).slice(0, 60).map(slim) }); });
       if (op === 'play') { known(a.server); return K.page.playKey(a.server, okKey(a.key), !!a.fromStart); }
       if (op === 'next') { known(a.server); return K.page.playNextKey(a.server, okKey(a.key)); }
-      if (op === 'extra') { known(a.server); return K.page.playExtra(a.server, okKey(a.key)); }
+      if (op === 'extra') { known(a.server); return K.page.playExtra(a.server, /^yt:[A-Za-z0-9_-]{6,20}$/.test(String(a.key || '')) ? String(a.key) : okKey(a.key)); }   // 'yt:': a YouTube trailer
       if (op === 'watched') { known(a.server); return K.page.markKey(a.server, okKey(a.key), !!a.on); }
     } catch (e) { return Promise.reject(e); }
     return Promise.reject(new Error('The TV doesn\'t know that Plex question.'));
