@@ -292,6 +292,8 @@ var MediaMoviePage = (function () {
   function watchTrailer(id, back, what) {
     if (!(typeof Net !== 'undefined' && Net.port && Net.active)) return youtubeApp(id);
     what = what || 'the page';
+    // One at a time: a trailer asked for again (the phone's button pressed twice) replaces the one showing.
+    [].slice.call(document.querySelectorAll('.mmp-trailer')).forEach(function (x) { x.remove(); });
     var box = U.el('div', 'mmp-trailer'), f = U.el('iframe');
     /* YouTube won't play some trailers inside another app (age-restricted, or kept to YouTube by their owner): the
        page says so (service/proxy.js fullTrailerPage), and the next of TMDB's trailers is tried, then the TV's

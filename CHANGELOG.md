@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Trailers YouTube won't play inside other apps** (age-restricted, or kept to YouTube by their owner) **now play anyway:** TiviBro tries the movie's next trailer, then opens it in the TV's YouTube app, instead of showing YouTube's refusal.
+
+- **A Plex movie or show with no trailer of its own gets its YouTube trailer:** a Trailer button on its page, and Trailer on TV in the phone app.
+
+- **A slow Plex server's converted video is given time to start** instead of being retried just before it would have played.
+
 ## 0.6.0 (alpha 254, 2026-12-02)
 
 Pre-release: expect rough edges, and keep a backup before installing.
