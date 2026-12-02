@@ -294,13 +294,18 @@ function recentLine(x) {
   path = (q >= 0 ? path.slice(0, q) : path).split('/').pop().slice(0, 40);
   return (x.s || '...') + ' ' + path + (action ? '?action=' + action[1] : '');
 }
-// The app's folder beside this one on the TV (…/applications/app.tivibro.tv), where the app can read the box's copy.
-var appDir = require('path').join(__dirname, '..', '..', 'applications', 'app.tivibro.tv');
 var box = Lag.blackbox({ file: require('path').join(__dirname, 'helper-state.json'), spare: require('path').join(require('os').tmpdir(), 'tivibro-helper-state.json'), log: function (o) { proxy.log(o); }, doing: lagDoing,
-  copy: require('fs').existsSync(appDir) ? require('path').join(appDir, 'helper-state.json') : null,
   recent: function () { return proxy.LOG.slice(-4).map(recentLine); } });
 proxy.watchLog(function () { box.mark(); });
 process.on('exit', function () { box.close(); });
+/* The box where the app can read it (issue #238): a helper frozen for good is never followed by one that reads its
+   file, so Report a problem reads it instead (diag.js helperBox).  webOS keeps the helper out of the app's folder,
+   so on a rooted TV a link to the box goes there, as root through the Homebrew Channel, once each start (an install
+   or update replaces the folder).  Not rooted: no link, and the report goes without it. */
+(function () {
+  var p = require('path'), file = p.join(__dirname, 'helper-state.json'), link = p.join(__dirname, '..', '..', 'applications', 'app.tivibro.tv', 'helper-state.json');
+  lcall('luna://org.webosbrew.hbchannel.service/exec', { command: 'ln -sf ' + JSON.stringify(file) + ' ' + JSON.stringify(link) }, function () {});
+})();
 // webOS ends an idle helper with SIGTERM: a normal end, so the box is closed first (Node's default would skip 'exit').
 ['SIGTERM', 'SIGINT'].forEach(function (sig) { try { process.on(sig, function () { box.close(); process.exit(0); }); } catch (e) {} });
 

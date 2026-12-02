@@ -157,7 +157,7 @@ var Diag = (function () {
         .replace(/\/\/([^/\s:@]+):([^/\s@]+)@/g, '//***:***@');
     };
   }
-  /* The helper's black box (service/lag.js), the copy it keeps in the app's own folder: when the helper doesn't
+  /* The helper's black box (service/lag.js), through the link to it in the app's own folder (service.js, rooted TVs): when the helper doesn't
      answer, what it was doing and how much memory the TV had at its last looks, oldest first (issue #238: a helper
      frozen for good is never followed by one that reads its own copy).  [] when there is none. */
   function helperBox(scrub) {

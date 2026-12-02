@@ -61,13 +61,4 @@ assert.equal(logs.length, 1, 'and read from it by the next helper');
   c.tick();
   assert.equal(JSON.parse(files['state.json']).shots.pop().last[0], 'later', '...the 15 s looks carry on');
 }
-// A copy where the app can read it (#238): the same looks, and given up when it can't be written.
-{
-  const d = box({ copy: 'app/state.json' }); t += 2000; d.write();
-  assert.equal(files['app/state.json'], files['state.json'], 'the copy is the same as the helper\'s own file');
-  assert.ok(JSON.parse(files['app/state.json']).at === t, 'with when it was written');
-  let tries = 0; const lock = { readFileSync: fs.readFileSync, writeFileSync: (f, x) => { if (f === 'ro/state.json') { tries++; throw new Error('EACCES'); } files[f] = x; } };
-  const g = box({ copy: 'ro/state.json', fs: lock }); g.write(); g.write();
-  assert.equal(tries, 1, 'a copy that can\'t be written is tried once');
-}
 console.log('PASS helper black box: a frozen helper\'s last looks reach the next start, a normal end says nothing, a locked folder uses the spare');
