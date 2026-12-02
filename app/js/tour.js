@@ -5,7 +5,9 @@
    first, so the web editor can undo it.  Run it again any time from Settings > Playlists and accounts >
    the playlist > Set-up tour.
    Steps: welcome, countries, channel names, East and West, local channels, event channels, your teams, clutter,
-   logos, look, and a summary with tips.
+   logos, guide, watching live TV (pause, rewind, dialogue boost, Multiview), more to watch (Movies and shows, My
+   media, Plex, Jellyfin), who's watching (profiles, Kids), look, and a summary with tips.  The last three's
+   sign-ins and profiles can't be done inside the tour: a pick there opens that part of Settings once it's applied.
    Several playlists on: it works on one playlist at a time, the one whose page it was opened from
    (opts.pl; the first playlist when not given): its channels (Library.dataOf), names and event settings. */
 var Tour = (function () {
@@ -18,6 +20,11 @@ var Tour = (function () {
   function S() { return Store.settings; }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function plural(n, a, b) { return fmt(n) + ' ' + (n === 1 ? a : (b || a + 's')); }
+  /* Text for the screen.  T marks English that I18n.page translates as the tour is drawn (so scripts/i18n-check.js
+     finds it); text with numbers or names in it goes through I18n.t with the parts filled in, whole, so every
+     language can order it its own way. */
+  function T(s) { return s; }
+
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function cyc(list, cur, dir) { var i = list.indexOf(cur); if (i < 0) i = 0; return list[(i + dir + list.length) % list.length]; }
 
@@ -96,18 +103,21 @@ var Tour = (function () {
 
   /* ---------- steps ---------- */
   var STEPS = [
-    { id: 'welcome', title: 'Welcome', rail: 'Welcome', rows: welcomeRows },
-    { id: 'countries', title: 'Keep the countries you watch', rail: 'Countries', lead: 'Read from group names, the codes channels start with and the divider sections in the list.  Hide the ones you never watch.', when: function () { return st.sv.countries.length > 1; }, rows: countryRows },
-    { id: 'names', title: 'Clean channel names', rail: 'Channel names', lead: 'Providers pack names with tags: "USA | ESPN FHD ◉".  TiviBro shows "ESPN" and leaves your playlist alone.', rows: nameRows },
-    { id: 'feeds', title: 'East or West?', rail: 'East and West', lead: function () { return plural(st.sv.feeds.pairs, 'channel') + ' come twice, on East and on West (Pacific) time.  Keep the feed you watch.  Channels that only come in one feed are left alone.'; }, when: function () { return st.sv.feeds.pairs > 0; }, rows: feedRows },
-    { id: 'locals', title: 'Your local channels', rail: 'Local channels', lead: function () { return 'Your provider carries ' + plural(st.sv.locals.chans.length, 'local station') + ' for ' + plural(st.sv.locals.cities.length, 'city', 'cities') + '.  Tick yours, or a few nearby: the other cities are hidden, and yours can go together in one Local channels group.  ◀ ▶ jump between letters.'; }, when: function () { return st.sv.locals.cities.length > 1; }, rows: localRows },
-    { id: 'events', title: 'Sports and pay-per-view', rail: 'Sports and PPV', lead: function () { return 'Pay-per-view and sports passes put the game and its time in the channel name.  TiviBro reads it and builds the guide from it.  ' + plural(st.sv.events, 'event channel') + ' here.'; }, when: function () { return st.sv.events > 0; }, rows: eventRows },
-    { id: 'teams', title: 'Your teams', rail: 'Your teams', lead: 'TiviBro finds your teams\' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team\'s channel.', when: function () { return typeof Teams !== 'undefined' && Teams.leagues && Teams.leagues().length > 0; }, rows: teamRows },
-    { id: 'clutter', title: 'Clear the clutter', rail: 'Clutter', lead: 'Everything hidden stays one click away: Settings > Channels and groups, or hold OK on a channel.', rows: clutterRows },
-    { id: 'logos', title: 'Channel logos', rail: 'Logos', lead: 'For channels with no logo, from two open projects, iptv-org and tv-logos, matched by guide id, name and country, and a local station\'s call sign.  TiviBro hosts no images: each logo loads from its project.', rows: logoRows },
-    { id: 'guide', title: 'A guide for every channel', rail: 'Guide', lead: 'Channels your provider sends no guide for can get one from two free public guides, epg.pw and iptv-epg.org, matched by guide id, a local station\'s call sign or the name.  Your provider\'s guide always comes first.  TiviBro hosts nothing: the TV downloads the files from them.', rows: guideRows },
-    { id: 'look', title: 'Make it yours', rail: 'Look and start', lead: 'Colours, text size and what TiviBro opens on.  Buffering, buttons and parental controls are in Settings.', rows: lookRows },
-    { id: 'done', title: 'All set', rail: 'Summary', lead: 'Here is what Apply does.  Hidden never means deleted: everything stays one press away in Settings > Channels and groups, and a restore point is saved first so the web editor can undo it all.', rows: doneRows }
+    { id: 'welcome', title: 'Welcome', rail: T('Welcome'), rows: welcomeRows },
+    { id: 'countries', title: 'Keep the countries you watch', rail: T('Countries'), lead: T('Read from group names, the codes channels start with and the divider sections in the list.  Hide the ones you never watch.'), when: function () { return st.sv.countries.length > 1; }, rows: countryRows },
+    { id: 'names', title: 'Clean channel names', rail: T('Channel names'), lead: T('Providers pack names with tags: "USA | ESPN FHD ◉".  TiviBro shows "ESPN" and leaves your playlist alone.'), rows: nameRows },
+    { id: 'feeds', title: 'East or West?', rail: T('East and West'), lead: function () { return I18n.t('{n} channels come twice, on East and on West (Pacific) time.  Keep the feed you watch.  Channels that only come in one feed are left alone.', { n: fmt(st.sv.feeds.pairs) }); }, when: function () { return st.sv.feeds.pairs > 0; }, rows: feedRows },
+    { id: 'locals', title: 'Your local channels', rail: T('Local channels'), lead: function () { return I18n.t('Your provider carries {x} for {y}.  Tick yours, or a few nearby: the other cities are hidden, and yours can go together in one Local channels group.  ◀ ▶ jump between letters.', { x: I18n.t('{n} local stations', { n: fmt(st.sv.locals.chans.length) }), y: I18n.t('{n} cities', { n: fmt(st.sv.locals.cities.length) }) }); }, when: function () { return st.sv.locals.cities.length > 1; }, rows: localRows },
+    { id: 'events', title: 'Sports and pay-per-view', rail: T('Sports and PPV'), lead: function () { return I18n.t('Pay-per-view and sports passes put the game and its time in the channel name.  TiviBro reads it and builds the guide from it.  {n} event channels here.', { n: fmt(st.sv.events) }); }, when: function () { return st.sv.events > 0; }, rows: eventRows },
+    { id: 'teams', title: 'Your teams', rail: T('Your teams'), lead: T('TiviBro finds your teams\' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team\'s channel.'), when: function () { return typeof Teams !== 'undefined' && Teams.leagues && Teams.leagues().length > 0; }, rows: teamRows },
+    { id: 'clutter', title: 'Clear the clutter', rail: T('Clutter'), lead: T('Everything hidden stays one click away: Settings > Channels and groups, or hold OK on a channel.'), rows: clutterRows },
+    { id: 'logos', title: 'Channel logos', rail: T('Logos'), lead: T('For channels with no logo, from two open projects, iptv-org and tv-logos, matched by guide id, name and country, and a local station\'s call sign.  TiviBro hosts no images: each logo loads from its project.'), rows: logoRows },
+    { id: 'guide', title: 'A guide for every channel', rail: T('Guide'), lead: T('Channels your provider sends no guide for can get one from two free public guides, epg.pw and iptv-epg.org, matched by guide id, a local station\'s call sign or the name.  Your provider\'s guide always comes first.  TiviBro hosts nothing: the TV downloads the files from them.'), rows: guideRows },
+    { id: 'watch', title: 'Watching live TV', rail: T('Watching'), lead: T('Pause and rewind what you watch, clearer voices, and two channels at once.  These take effect now.'), rows: watchRows },
+    { id: 'more', title: 'More to watch', rail: T('More to watch'), lead: T('Besides your channels, TiviBro plays your provider\'s movies and shows, your own files, and your media server, each in its own place in the menu with posters, progress and Up next.'), rows: moreRows },
+    { id: 'people', title: 'Who\'s watching?', rail: T('Profiles'), lead: T('With profiles, everyone keeps their own Favorites, recent channels, progress and look.  A Kids profile sees only the channels and screens you pick, and needs the parental PIN to leave.'), when: function () { return typeof Profiles !== 'undefined' && !Profiles.on(); }, rows: peopleRows },
+    { id: 'look', title: 'Make it yours', rail: T('Look and start'), lead: T('Colours, text size and what TiviBro opens on.  Buffering, buttons and parental controls are in Settings.'), rows: lookRows },
+    { id: 'done', title: 'All set', rail: T('Summary'), lead: T('Here is what Apply does.  Hidden never means deleted: everything stays one press away in Settings > Channels and groups, and a restore point is saved first so the web editor can undo it all.'), rows: doneRows }
   ];
   // One step on its own (Settings > Channels and groups > Tidy up): that step, then the summary.
   function steps() { return STEPS.filter(function (s) { return (!st || !st.only || s.id === st.only || s.id === 'done') && (!s.when || s.when()); }); }
@@ -118,32 +128,32 @@ var Tour = (function () {
     card(fmt(sv.channels), 'channels');
     card(fmt(sv.groups), 'groups');
     if (sv.countries.length) card(fmt(sv.countries.length), sv.countries.length === 1 ? 'country' : 'countries');
-    if (sv.events) card(fmt(sv.events), 'event channels');
-    if (sv.feeds.pairs) card(fmt(sv.feeds.pairs), 'channels in East + West');
-    if (sv.locals.cities.length) card(fmt(sv.locals.cities.length), 'local cities');
-    if (sv.dupeExtra) card(fmt(sv.dupeExtra), 'extra copies');
-    if (p.vod && (p.vod.movies || p.vod.series)) card(p.vod.movies && p.vod.series ? 'Movies + Shows' : p.vod.movies ? 'Movies' : 'Shows', 'on demand');
+    if (sv.events) card(fmt(sv.events), T('event channels'));
+    if (sv.feeds.pairs) card(fmt(sv.feeds.pairs), T('channels in East + West'));
+    if (sv.locals.cities.length) card(fmt(sv.locals.cities.length), T('local cities'));
+    if (sv.dupeExtra) card(fmt(sv.dupeExtra), T('extra copies'));
+    if (p.vod && (p.vod.movies || p.vod.series)) card(p.vod.movies && p.vod.series ? T('Movies + Shows') : p.vod.movies ? T('Movies') : T('Shows'), T('on demand'));
     out.push(custom(cards));
     // Asked before anything else shows (filter.js): on for a new TV until answered.
     out.push(toggle('Hide adult channels', 'Adult, XXX, 18+ and the like, from the guide, lists, Search and the phone app.  Change it, or add your own words, in Settings > Parental controls.',
-      function () { return !!Filter.conf().adult; }, function (v) { Filter.setAdult(v); Views.filterChanged(); st.sv = survey(); st.planned = null; draw(); }, 'Yes, hide them', 'No, show them'));
+      function () { return !!Filter.conf().adult; }, function (v) { Filter.setAdult(v); Views.filterChanged(); st.sv = survey(); st.planned = null; draw(); }, T('Yes, hide them'), T('No, show them')));
     out.push(action('Tidy up here, step by step', 'About two minutes with the remote.  Nothing changes until the last screen.', function () { go(1); }, function () { return '›'; }));
     out.push(action('Tidy up on a phone or computer', 'Scan a code with your phone: Smart clean-up, renaming, sorting and backups with a real keyboard.', remote, function () { return '›'; }));
-    out.push(action('Skip, start watching', 'Run this again any time: Settings > Playlists and accounts > ' + (p.name || 'the playlist') + ' > Set-up tour.', function () { finish(false); }, function () { return ''; }));
+    out.push(action('Skip, start watching', I18n.t('Run this again any time: Settings > Playlists and accounts > {x} > Set-up tour.', { x: p.name || I18n.t('the playlist') }), function () { finish(false); }, function () { return ''; }));
     return out;
   }
 
   function countryRows() {
     var out = [], ch = st.ch;
     out.push(action('Keep every country', '', function () { st.sv.countries.forEach(function (x) { ch.cc[x.p] = true; }); ch.ccNone = true; draw(); }));
-    out.push(action('Keep only ' + (st.sv.countries[0] ? st.sv.countries[0].name : ''), 'The biggest one in this playlist.', function () { st.sv.countries.forEach(function (x, i) { ch.cc[x.p] = i === 0; }); draw(); }));
+    out.push(action(I18n.t('Keep only {x}', { x: st.sv.countries[0] ? st.sv.countries[0].name : '' }), T('The biggest one in this playlist.'), function () { st.sv.countries.forEach(function (x, i) { ch.cc[x.p] = i === 0; }); draw(); }));
     out.push(head('Countries and regions, biggest first'));
     st.sv.countries.forEach(function (x) {
-      out.push(toggle(I18n.raw(x.name), plural(x.chans, 'channel') + ' in ' + plural(x.groups.length, 'group'), function () { return ch.cc[x.p] !== false; }, function (v) { ch.cc[x.p] = v; draw(); }, 'Keep', 'Hide'));
+      out.push(toggle(I18n.raw(x.name), I18n.t('{n} channels', { n: fmt(x.chans) }) + '  ·  ' + I18n.t('{n} groups', { n: fmt(x.groups.length) }), function () { return ch.cc[x.p] !== false; }, function (v) { ch.cc[x.p] = v; draw(); }, T('Keep'), T('Hide')));
     });
     out.push(head('Everything else'));
-    out.push(toggle('Groups with no country', 'Sports, pay-per-view and event groups, 24/7 channels and the like.', function () { return ch.ccNone; }, function (v) { ch.ccNone = v; draw(); }, 'Keep', 'Hide'));
-    out.push(note('Hidden groups leave the guide, All channels and Search, and nothing is deleted: bring any back in Settings > Channels and groups.'));
+    out.push(toggle('Groups with no country', 'Sports, pay-per-view and event groups, 24/7 channels and the like.', function () { return ch.ccNone; }, function (v) { ch.ccNone = v; draw(); }, T('Keep'), T('Hide')));
+    out.push(note(T('Hidden groups leave the guide, All channels and Search, and nothing is deleted: bring any back in Settings > Channels and groups.')));
     return out;
   }
 
@@ -182,25 +192,25 @@ var Tour = (function () {
     out.push(choice('Keep', '', ['east', 'west', 'both'], ['East feeds', 'West feeds', 'Both'],
       function () { return ch.feed; }, function (v) { ch.feed = v; draw(); }));
     var drop = ch.feed === 'east' ? 'west' : 'east', gs = st.sv.t.feedGroups(drop);
-    if (ch.feed !== 'both' && gs.length) out.push(toggle('Also hide groups named ' + (drop === 'west' ? 'West' : 'East'), gs.slice(0, 4).map(function (g) { return g.name; }).join(', '), function () { return ch.feedGroups; }, function (v) { ch.feedGroups = v; draw(); }));
-    if (ch.feed !== 'both') out.push(note('The ' + (drop === 'west' ? 'West' : 'East') + ' feed is not a backup: it runs hours apart, so TiviBro never switches to it by itself.  Your other qualities of the same feed still are.'));
-    out.push(head(plural(fp.pairs, 'channel') + ' come in both feeds, for example'));
+    if (ch.feed !== 'both' && gs.length) out.push(toggle(I18n.t(drop === 'west' ? 'Also hide groups named West' : 'Also hide groups named East'), gs.slice(0, 4).map(function (g) { return g.name; }).join(', '), function () { return ch.feedGroups; }, function (v) { ch.feedGroups = v; draw(); }));
+    if (ch.feed !== 'both') out.push(note(I18n.t(drop === 'west' ? 'The West feed is not a backup: it runs hours apart, so TiviBro never switches to it by itself.  Your other qualities of the same feed still are.' : 'The East feed is not a backup: it runs hours apart, so TiviBro never switches to it by itself.  Your other qualities of the same feed still are.')));
+    out.push(head(I18n.t('{n} channels come in both feeds, for example', { n: fmt(fp.pairs) })));
     fp.examples.forEach(function (x) { out.push(info(I18n.raw(x.east.n + '    ⇄    ' + x.west.n), '')); });
     return out;
   }
 
   function localRows() {
     var li = st.sv.locals, ch = st.ch, out = [], n = Object.keys(ch.cities).length;
-    out.push(toggle('Keep stations with no city', 'National feeds in the local groups.', function () { return ch.cityNone; }, function (v) { ch.cityNone = v; draw(); }, 'Keep', 'Hide'));
+    out.push(toggle('Keep stations with no city', 'National feeds in the local groups.', function () { return ch.cityNone; }, function (v) { ch.cityNone = v; draw(); }, T('Keep'), T('Hide')));
     out.push(toggle('Put them together in "Local channels"', 'One group with your stations, by city and network.', function () { return ch.cityGroup; }, function (v) { ch.cityGroup = v; draw(); }));
-    if (ch.cityGroup) out.push(toggle('Then hide the network groups', li.groups.slice(0, 4).map(function (g) { return g.name; }).join(', ') + (li.groups.length > 4 ? '…' : '') + ': your stations show up once.', function () { return ch.cityHideNets; }, function (v) { ch.cityHideNets = v; draw(); }));
-    if (ch.cityGroup && ch.cityHideNets) out.push(note('Hiding the network groups does not hide your stations: they stay in Local channels.'));
-    if (n) out.push(action('Clear my cities', 'Keeps every city again.', function () { ch.cities = {}; draw(); }, function () { return plural(n, 'picked', 'picked'); }));
-    out.push(head(n ? 'Keeping ' + Object.keys(ch.cities).map(Tidy.titleCase).join(', ') : 'No city picked: every city is kept'));
+    if (ch.cityGroup) out.push(toggle('Then hide the network groups', I18n.t('{x}: your stations show up once.', { x: li.groups.slice(0, 4).map(function (g) { return g.name; }).join(', ') + (li.groups.length > 4 ? '…' : '') }), function () { return ch.cityHideNets; }, function (v) { ch.cityHideNets = v; draw(); }));
+    if (ch.cityGroup && ch.cityHideNets) out.push(note(T('Hiding the network groups does not hide your stations: they stay in Local channels.')));
+    if (n) out.push(action('Clear my cities', 'Keeps every city again.', function () { ch.cities = {}; draw(); }, function () { return I18n.t('{n} picked', { n: fmt(n) }); }));
+    out.push(head(n ? I18n.t('Keeping {x}', { x: Object.keys(ch.cities).map(Tidy.titleCase).join(', ') }) : T('No city picked: every city is kept')));
     li.cities.forEach(function (c) {
-      var r = toggle(Tidy.titleCase(c.city) + (c.st ? '  ' + c.st : ''), Object.keys(c.nets).sort().join(' · ') + '  ·  ' + plural(c.n, 'station'), function () { return !!ch.cities[c.city]; },
+      var r = toggle(Tidy.titleCase(c.city) + (c.st ? '  ' + c.st : ''), Object.keys(c.nets).sort().join(' · ') + '  ·  ' + I18n.t('{n} stations', { n: fmt(c.n) }), function () { return !!ch.cities[c.city]; },
         function (v) { if (v) ch.cities[c.city] = 1; else delete ch.cities[c.city]; draw(); });
-      r.value = function () { return ch.cities[c.city] ? 'Keep' : n ? 'Hide' : ''; };
+      r.value = function () { return ch.cities[c.city] ? T('Keep') : n ? T('Hide') : ''; };
       r.letter = c.city.charAt(0);
       r.cycle = null; r.action = function () { if (ch.cities[c.city]) delete ch.cities[c.city]; else ch.cities[c.city] = 1; draw(); };
       out.push(r);
@@ -216,7 +226,7 @@ var Tour = (function () {
       out.push(toggle('Events by time', 'A group with every event on now or in the next two weeks, soonest first.', function () { return ev.group !== false; }, function (v) { ev.group = v; draw(); }));
       out.push(choice('Times with no time zone are in', 'Names that say ET, PT or UK are read that way.', Events.ZONE_CHOICES, Events.ZONE_LABELS, function () { return ev.tz || 'auto'; }, function (v) { ev.tz = v; draw(); }));
     }
-    if (st.sv.idle) out.push(toggle('Hide channels with nothing on', plural(st.sv.idle, 'channel') + ' have nothing on right now: "Off Air", "No Event Scheduled", an empty slot like "PPV 09 |", or an event that ended hours ago.  They come back by themselves when a new event is named.', function () { return !!n.hideIdle; }, function (v) { n.hideIdle = v; draw(); }));
+    if (st.sv.idle) out.push(toggle('Hide channels with nothing on', I18n.t('{n} channels have nothing on right now: "Off Air", "No Event Scheduled", an empty slot like "PPV 09 |", or an event that ended hours ago.  They come back by themselves when a new event is named.', { n: fmt(st.sv.idle) }), function () { return !!n.hideIdle; }, function (v) { n.hideIdle = v; draw(); }));
     if (st.sv.upcoming.length) {
       out.push(head('Coming up'));
       st.sv.upcoming.forEach(function (x) { out.push(info(Events.when(x.e.start) + '   ' + x.e.title, x.e.short || '')); });
@@ -235,19 +245,21 @@ var Tour = (function () {
     return out;
   }
 
-  var DUPES = ['off', 'fhd', 'best', 'hd', 'sd'], DUPE_L = ['Keep them all', 'Keep Full HD', 'Keep the best (4K first)', 'Keep HD (lighter)', 'Keep SD (slow internet)'];
+  // DUPE_S: the copy kept, as the summary says it ("extra copies (Full HD shown, ...)").
+  var DUPE_S = [T('all'), T('Full HD'), T('the best'), T('HD'), T('SD')];
+  var DUPES = ['off', 'fhd', 'best', 'hd', 'sd'], DUPE_L = [T('Keep them all'), T('Keep Full HD'), T('Keep the best (4K first)'), T('Keep HD (lighter)'), T('Keep SD (slow internet)')];
   function clutterRows() {
     var sv = st.sv, ch = st.ch, out = [], S_ = S();
-    if (sv.dividers.length) out.push(toggle('Hide divider groups', plural(sv.dividers.length, 'group') + ' like "' + sv.dividers[0].name + '" that only split the list into sections.', function () { return ch.dividers; }, function (v) { ch.dividers = v; draw(); }, 'Hide', 'Keep'));
-    out.push(toggle('Hide empty groups', 'Groups with no channels, or none left after the steps before.', function () { return ch.empty; }, function (v) { ch.empty = v; draw(); }, 'Hide', 'Keep'));
+    if (sv.dividers.length) out.push(toggle('Hide divider groups', I18n.t('{x} like "{y}" that only split the list into sections.', { x: I18n.t('{n} groups', { n: fmt(sv.dividers.length) }), y: sv.dividers[0].name }), function () { return ch.dividers; }, function (v) { ch.dividers = v; draw(); }, T('Hide'), T('Keep')));
+    out.push(toggle('Hide empty groups', 'Groups with no channels, or none left after the steps before.', function () { return ch.empty; }, function (v) { ch.empty = v; draw(); }, T('Hide'), T('Keep')));
     if (sv.dupeSets) {
-      out.push(choice('Same channel more than once', plural(sv.dupeSets, 'channel') + ' come in several qualities or copies (' + fmt(sv.dupeExtra) + ' extra).  Pick which copy shows in your lists.',
+      out.push(choice('Same channel more than once', I18n.t('{x} come in several qualities or copies ({y} extra).  Pick which copy shows in your lists.', { x: I18n.t('{n} channels', { n: fmt(sv.dupeSets) }), y: fmt(sv.dupeExtra) }),
         DUPES, DUPE_L, function () { return ch.dupes; }, function (v) { ch.dupes = v; draw(); }));
-      if (ch.dupes !== 'off') out.push(note('Hidden copies are still your backups.  If the copy you keep stops working, TiviBro switches to another one by itself, and hold OK > Other versions lists them all.'));
+      if (ch.dupes !== 'off') out.push(note(T('Hidden copies are still your backups.  If the copy you keep stops working, TiviBro switches to another one by itself, and hold OK > Other versions lists them all.')));
     }
     out.push(action('Hide groups with these words…', 'Comma separated, like PPV, 24/7, Radio, Adult.', function () {
       UI.prompt('Hide groups whose name contains', ch.words, function (v) { ch.words = v; draw(); }, 'Comma separated.  Upper and lower case do not matter.');
-    }, function () { return ch.words.trim() || 'None'; }));
+    }, function () { return ch.words.trim() || T('None'); }));
     out.push(choice('Groups the provider adds later', 'Hide them keeps a tidy list tidy after the provider adds groups.', ['show', 'hide'], ['Show them', 'Hide them'],
       function () { return S_.newGroups === 'hide' ? 'hide' : 'show'; }, function (v) { S_.newGroups = v; Store.saveSettings(); draw(); }));
     return out;
@@ -255,16 +267,16 @@ var Tour = (function () {
 
   function logoStrip() {
     var box = U.el('div', 'tour-logos'), st_ = Logos.status;
-    if (Logos.mode() === 'off') { box.appendChild(U.el('div', 'tour-note', 'Off: channels show the playlist\'s and the guide\'s logos only.')); return box; }
-    if (st_.state === 'loading') { box.appendChild(U.el('div', 'tour-note', 'Looking up logos for your channels…')); return box; }
+    if (Logos.mode() === 'off') { box.appendChild(U.el('div', 'tour-note', T('Off: channels show the playlist\'s and the guide\'s logos only.'))); return box; }
+    if (st_.state === 'loading') { box.appendChild(U.el('div', 'tour-note', T('Looking up logos for your channels…'))); return box; }
     if (st_.state === 'error') {
       if (!st.logoWarned) { st.logoWarned = true; Log.warn('tour', 'Logo library: ' + st_.error); }
-      box.appendChild(U.el('div', 'tour-note err', 'The logo library could not be reached just now, so channels keep the logos they have.  Check the TV\'s internet; TiviBro tries again each time it starts.'));
+      box.appendChild(U.el('div', 'tour-note err', T('The logo library could not be reached just now, so channels keep the logos they have.  Check the TV\'s internet; TiviBro tries again each time it starts.')));
       return box;
     }
     var chans = DATA().channels, own = function (c) { return Views.ownLogo(c); };
     var cov = st.cov || (st.cov = Logos.coverage(chans, own));
-    box.appendChild(U.el('div', 'tour-note', 'Found ' + plural(cov.found, 'logo') + ' for your ' + fmt(cov.total) + ' channels, ' + fmt(cov.filled) + ' of them for channels with none.'));
+    box.appendChild(U.el('div', 'tour-note', I18n.t('Found {x} for your {y} channels, {z} of them for channels with none.', { x: I18n.t('{n} logos', { n: fmt(cov.found) }), y: fmt(cov.total), z: fmt(cov.filled) })));
     var row = U.el('div', 'tour-logo-row'), shown = 0, seen = {};
     for (var i = 0; i < chans.length && shown < 8; i += Math.max(1, Math.floor(chans.length / 400))) {
       var c = chans[i], u = Logos.mode() === 'all' || !own(c) ? Logos.url(c) : '';
@@ -301,17 +313,76 @@ var Tour = (function () {
     var p = P(), out = [], cf = PubEpg.conf(p), ps = Epg.pubStatus;
     out.push(toggle('Fill in from public guides', 'Only for channels with no other guide.', function () { return PubEpg.conf(p).on; }, function (v) { PubEpg.set(p, { on: v }); Store.upsertPlaylist(p); Epg.refresh(Library, false); draw(); }));
     if (cf.on) {
-      if (ps && ps.at && !ps.none) out.push(info('Filled in so far', plural(ps.filled, 'channel') + ' of ' + ps.asked + ' with no other guide' + (ps.countries.length ? ', from the guides for ' + ps.countries.map(PubEpg.name).join(', ') : '')));
+      if (ps && ps.at && !ps.none) out.push(info('Filled in so far', ps.countries.length ? I18n.t('{x} of {y} with no other guide, from the guides for {z}', { x: I18n.t('{n} channels', { n: fmt(ps.filled) }), y: fmt(ps.asked), z: ps.countries.map(PubEpg.name).join(', ') }) : I18n.t('{x} of {y} with no other guide', { x: I18n.t('{n} channels', { n: fmt(ps.filled) }), y: fmt(ps.asked) })));
       else if (ps && ps.none) out.push(info('Nothing to fill in', ps.none));
-      else out.push(info('Looking', 'TiviBro looks once your own guide has loaded.  It keeps going in the background.'));
-      out.push(note('Countries are picked from your channels.  Change them, or turn this off, in Settings > Guide > Public guide fill-in.  A wrong match: hold OK on the channel > Assign guide.'));
+      else out.push(info('Looking', T('TiviBro looks once your own guide has loaded.  It keeps going in the background.')));
+      out.push(note(T('Countries are picked from your channels.  Change them, or turn this off, in Settings > Guide > Public guide fill-in.  A wrong match: hold OK on the channel > Assign guide.')));
     }
     return out;
   }
 
+  /* Watching live TV: pause and the rewind buffer (record.js, views.js), dialogue boost (dialog.js), and Multiview
+     (multiview.js).  Like the look, these change at once. */
+  function watchRows() {
+    var s = S(), out = [];
+    out.push(toggle('Pause live TV', 'Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it.', function () { return s.livePause !== false; }, function (v) { s.livePause = v; Store.saveSettings(); draw(); }));
+    if (s.livePause !== false && typeof Record !== 'undefined' && Record.canBuffer && Record.canBuffer()) {
+      out.push(choice('Rewind buffer', 'Keeps the channel you watch fullscreen on the USB drive or network share the whole time, so ◀ goes back to something you just missed without pausing first.', [0, 30, 60, 120], ['Off', '30 minutes', '1 hour', '2 hours'],
+        function () { return +s.rewindBuffer || 0; }, function (v) { s.rewindBuffer = v; Store.saveSettings(); draw(); }));
+    }
+    if (typeof Dialog !== 'undefined') {
+      out.push(choice('Dialogue boost', 'Voices clearer over music and effects.  The sound goes through TiviBro\'s converter, so channels take a second longer to start.', ['off', 'low', 'high'], ['Off', 'Low', 'High'],
+        function () { return Dialog.level(); }, function (v) { Dialog.set(v); draw(); }));
+    }
+    out.push(note(T('Multiview: two channels side by side, for two games at once.  OK while watching > Multiview, or hold OK on a channel > Watch in Multiview.')));
+    return out;
+  }
+  /* More to watch: what's there and what's set up (the provider's Movies and Shows, My media, Plex, and Jellyfin
+     while it's being tried), and which of them Settings opens on after Apply (st.ch.next). */
+  function moreRows() {
+    var out = [], ch = st.ch, p = P(), vod = p.vod && (p.vod.movies || p.vod.series);
+    out.push(info('Movies and Shows', vod ? (p.vod.movies && p.vod.series ? T('From your provider, in Movies and Shows') : p.vod.movies ? T('From your provider, in Movies') : T('From your provider, in Shows')) : T('Your provider sends none')));
+    var ms = typeof MediaStore !== 'undefined' && MediaStore.sources ? MediaStore.sources().length : 0;
+    out.push(info('My media', ms ? I18n.t('{n} sources', { n: fmt(ms) }) : T('Not set up')));
+    out.push(note(T('My media plays your own movies and shows from a USB drive, a network share (Windows, a NAS, WebDAV), Dropbox or Google Drive, with posters and details from TMDB.')));
+    var px = typeof Plex !== 'undefined' && Plex.signedIn();
+    out.push(info('Plex', px ? I18n.t('Signed in as {x}', { x: Plex.user().name || 'Plex' }) : T('Not set up')));
+    var jf = typeof Jellyfin !== 'undefined' && Jellyfin.preview && Jellyfin.preview();
+    if (jf) out.push(info('Jellyfin', Jellyfin.signedIn() ? I18n.t('Signed in as {x}', { x: Jellyfin.user().name || 'Jellyfin' }) : T('Not set up')));
+    out.push(note(jf ? T('Plex and Jellyfin: your server\'s libraries in their own tab, with Continue watching, watched marks and progress kept on the server.') : T('Plex: your server\'s libraries in their own tab, with Continue watching, watched marks and progress kept on the server.')));
+    var ids = ['', 'media', 'plex'];
+    if (jf) ids.push('jellyfin');
+    if (vod) ids.push('vod');
+    if (typeof Profiles !== 'undefined' && !Profiles.on()) ids.push('profiles', 'kids');
+    var names = ids.map(function (k) { return NEXT_L[k] || T('Nothing, start watching'); });
+    if (!st.phone) out.push(choice('After Apply, open', 'One of them to set up right after the tour.', ids, names, function () { return ids.indexOf(ch.next) >= 0 ? ch.next : ''; }, function (v) { ch.next = v; draw(); }));
+    return out;
+  }
+  /* Who's watching (profiles.js), while this TV has one profile: whether to set up profiles or a Kids profile after
+     Apply (st.ch.next, shared with More to watch: one place to go next). */
+  function peopleRows() {
+    var ch = st.ch, out = [];
+    if (st.phone) { out.push(note(T('Profiles are added on the TV, or in the phone app\'s Settings > Profiles.'))); return out; }
+    out.push(choice('Who uses this TV?', '', ['', 'profiles', 'kids'], ['Just me', 'A few of us: set up profiles after Apply', 'Children too: add a Kids profile after Apply'],
+      function () { return ch.next === 'profiles' || ch.next === 'kids' ? ch.next : ''; }, function (v) { ch.next = v; draw(); }));
+    out.push(note(T('Each profile can have its own PIN, colours and Plex user.  Settings > Profiles, any time; TiviBro asks who\'s watching when it starts once there are two.')));
+    return out;
+  }
+  // Where After Apply goes (st.ch.next): the Settings section, and Add a Kids profile there.
+  var NEXT = { media: 'media', plex: 'plex', jellyfin: 'jellyfin', vod: 'vod', profiles: 'profiles', kids: 'profiles' };
+  var NEXT_L = { media: T('Settings > My media'), plex: T('Settings > Plex'), jellyfin: T('Settings > Jellyfin'), vod: T('Settings > Movies and shows'), profiles: T('Settings > Profiles'), kids: T('Add a Kids profile') };
+  function goNext(next) {
+    if (!NEXT[next] || typeof Settings === 'undefined') return;
+    setTimeout(function () {
+      Views.switchTab('settings');
+      Settings.section(NEXT[next]);
+      if (next === 'kids' && typeof Profiles !== 'undefined') Profiles.add(function () { if (Settings.redraw) Settings.redraw(); });
+    }, 300);
+  }
+
   function lookRows() {
     var s = S(), out = [], K = Settings.LOOK;
-    var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));
+    var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = [T('Your own mix')].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));
     out.push(choice('Theme', 'Every colour at once.  Your own mix: pick an accent and a background.', PIDS, PNAMES, function () { return Views.PALETTES[s.palette] ? s.palette : ''; },
       function (v) { s.palette = v; Views.applyLook(); Store.saveSettings(); draw(); }, function () { var p = Views.palette(s.palette); return p ? p.accent : s.accent; }));
     if (!Views.PALETTES[s.palette]) out.push(choice('Accent colour', 'The colour of whatever is focused.', K.ACCENTS.slice(0, -1), K.ACCENT_NAMES.slice(0, -1), function () { return s.accent; },
@@ -331,54 +402,68 @@ var Tour = (function () {
   function doneRows() {
     var pl = plan(), out = [], cards = U.el('div', 'tour-stats');
     function card(v, l) { var d = U.el('div', 'tour-stat'); d.appendChild(U.el('b', '', v)); d.appendChild(U.el('span', '', cardLabel(v, l))); cards.appendChild(d); }
-    card(fmt(pl.chans), 'channels to watch'); card(fmt(pl.groups), 'groups');
-    if (pl.hidC) card(fmt(pl.hidC), 'channels hidden');
-    if (pl.hidG) card(fmt(pl.hidG), 'groups hidden');
+    card(fmt(pl.chans), T('channels to watch')); card(fmt(pl.groups), T('groups'));
+    if (pl.hidC) card(fmt(pl.hidC), T('channels hidden'));
+    if (pl.hidG) card(fmt(pl.hidG), T('groups hidden'));
     out.push(custom(cards));
     out.push(head('Your choices: OK on one to change it'));
     choices().forEach(function (x) { out.push(action(x[1], '', function () { jump(x[0]); }, function () { return x[2]; })); });
     out.push(head('Good to know'));
     var tips = U.el('div', 'tour-tips');
-    [['Hold OK on a channel', 'Favorites, other versions, reminders, hide, block, assign a guide.'],
-      ['OK while watching', 'The quick menu: audio, subtitles, quality, picture, sleep timer, from start.'],
-      ['Catch-up', 'Channels marked ↺ replay the last days: go back in the guide and press OK.'],
-      ['The phone app', 'A remote with a keyboard, the guide, your teams\' scores and every setting: Settings > Phone app and web editor > Pair the TiviBro app.'],
-      ['Your teams', 'Settings > Sports: pick them by league.  Their games go in My teams.'],
-      ['The web editor', 'Edit on phone in the side menu: Smart clean-up, renaming, your own groups, guide matching, backups.'],
-      ['Run this again', 'Settings > Playlists and accounts > ' + (P().name || 'the playlist') + ' > Set-up tour.']].forEach(function (x) {
+    [[T('Hold OK on a channel'), T('Favorites, other versions, reminders, hide, block, assign a guide.')],
+      [T('OK while watching'), T('The quick menu: audio, subtitles, quality, picture, sleep timer, from start.')],
+      [T('Catch-up'), T('Channels marked ↺ replay the last days: go back in the guide and press OK.')],
+      [T('Pause, record and rewind'), T('OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use a USB drive or a network share when there is one.')],
+      [T('Multiview'), T('Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.')],
+      [T('Profiles and Kids'), T('Settings > Profiles: everyone with their own Favorites, progress and look; a Kids profile with only what you pick.')],
+      [T('Plex and My media'), T('Your server and your own files, in their own tabs: Settings > Plex, Settings > My media.')],
+      [T('Sound'), T('Settings > Audio and subtitles: dialogue boost, Even out the volume, audio language, and USB headphones and speakers on a rooted TV.')],
+      [T('The phone app'), T('A remote with a keyboard, the guide, your teams\' scores and every setting: Settings > Phone app and web editor > Pair the TiviBro app….')],
+      [T('Your teams'), T('Settings > Sports: pick them by league.  Their games go in My teams.')],
+      [T('The web editor'), T('Edit on phone in the side menu: Smart clean-up, renaming, your own groups, guide matching, backups.')],
+      [T('Run this again'), I18n.t('Settings > Playlists and accounts > {x} > Set-up tour.', { x: P().name || I18n.t('the playlist') })]].forEach(function (x) {
       var d = U.el('div', 'tour-tip'); d.appendChild(U.el('b', '', x[0])); d.appendChild(U.el('span', '', x[1])); tips.appendChild(d);
     });
     out.push(custom(tips));
     return out;
   }
 
-  // One line per step for the summary: [step id, label, what it will do].
+  /* One line per step for the summary: [step id, label, what it will do].  Each line's parts are translated as they're
+     put together (I18n.t), since a line made of several doesn't match one text in the dictionaries. */
   function choices() {
     var ch = st.ch, sv = st.sv, s = S(), out = [], ids = steps().map(function (x) { return x.id; });
     function has(id) { return ids.indexOf(id) >= 0; }
+    function list(a) { return a.filter(Boolean).join(', '); }
     if (has('countries')) {
       var keep = sv.countries.filter(function (x) { return ch.cc[x.p] !== false; }).map(function (x) { return x.name; });
-      out.push(['countries', 'Countries', (keep.length === sv.countries.length ? 'Every country' : keep.length ? 'Keep ' + (keep.length > 3 ? plural(keep.length, 'country', 'countries') : keep.join(', ')) : 'None') + (ch.ccNone ? '' : ', no-country groups hidden')]);
+      out.push(['countries', T('Countries'), list([keep.length === sv.countries.length ? I18n.t('Every country') : keep.length ? I18n.t('Keep {x}', { x: keep.length > 3 ? I18n.t('{n} countries', { n: fmt(keep.length) }) : keep.join(', ') }) : I18n.t('None'),
+        !ch.ccNone && I18n.t('no-country groups hidden')])]);
     }
     var nr = Names.RULES.filter(function (r) { return ch.names.rules[r.id] != null ? !!ch.names.rules[r.id] : r.on; }).length;
-    out.push(['names', 'Channel names', ch.names.enabled ? 'Cleaned, ' + nr + ' of ' + Names.RULES.length + ' rules' + (ch.names.groups ? ', groups too' : '') : 'As the provider sends them']);
-    if (has('feeds')) out.push(['feeds', 'East and West', ch.feed === 'both' ? 'Keep both' : 'Keep ' + (ch.feed === 'east' ? 'East' : 'West') + (ch.feedGroups ? ', other feed\'s groups hidden' : '')]);
+    out.push(['names', T('Channel names'), ch.names.enabled ? list([I18n.t('Cleaned, {x} of {y} rules', { x: nr, y: Names.RULES.length }), ch.names.groups && I18n.t('groups too')]) : I18n.t('As the provider sends them')]);
+    if (has('feeds')) out.push(['feeds', T('East and West'), ch.feed === 'both' ? I18n.t('Keep both') : list([I18n.t(ch.feed === 'east' ? 'Keep East' : 'Keep West'), ch.feedGroups && I18n.t('other feed\'s groups hidden')])]);
     if (has('locals')) {
-      var cs = Object.keys(ch.cities).map(Tidy.titleCase);
-      out.push(['locals', 'Local channels', !cs.length ? 'Every city' : (cs.length > 3 ? plural(cs.length, 'city', 'cities') : cs.join(', ')) + (ch.cityGroup ? ' in Local channels' + (ch.cityHideNets ? ', network groups hidden' : '') : '')]);
+      var cs = Object.keys(ch.cities).map(Tidy.titleCase), cities = cs.length > 3 ? I18n.t('{n} cities', { n: fmt(cs.length) }) : cs.join(', ');
+      out.push(['locals', T('Local channels'), !cs.length ? I18n.t('Every city') : list([ch.cityGroup ? I18n.t('{x} in Local channels', { x: cities }) : cities, ch.cityGroup && ch.cityHideNets && I18n.t('network groups hidden')])]);
     }
-    if (has('events')) out.push(['events', 'Sports and PPV', st.ch.events.on === false ? 'Off' : 'Read from names' + (st.ch.events.group !== false ? ', Events by time' : '') + (ch.names.hideIdle ? ', nothing-on hidden' : '')]);
-    if (has('teams')) { var sp = ch.sports, on = [sp.group && 'My teams group', sp.bar && 'scores corner', sp.alerts && 'alerts'].filter(Boolean); out.push(['teams', 'Your teams', on.length ? on.join(', ') : 'All off']); }
+    if (has('events')) out.push(['events', T('Sports and PPV'), st.ch.events.on === false ? I18n.t('Off') : list([I18n.t('Read from names'), st.ch.events.group !== false && I18n.t('Events by time'), ch.names.hideIdle && I18n.t('nothing-on hidden')])]);
+    if (has('teams')) { var sp = ch.sports, on = list([sp.group && I18n.t('My teams group'), sp.bar && I18n.t('scores corner'), sp.alerts && I18n.t('alerts')]); out.push(['teams', T('Your teams'), on || I18n.t('All off')]); }
     var cl = [];
-    if (sv.dividers.length && ch.dividers) cl.push('dividers');
-    if (ch.empty) cl.push('empty groups');
-    if (sv.dupeSets && ch.dupes !== 'off') cl.push('extra copies (' + DUPE_L[DUPES.indexOf(ch.dupes)].replace(/^Keep /, '').replace(/ \(.*\)$/, '') + ' shown, the rest kept as backups)');
+    if (sv.dividers.length && ch.dividers) cl.push(I18n.t('dividers'));
+    if (ch.empty) cl.push(I18n.t('empty groups'));
+    if (sv.dupeSets && ch.dupes !== 'off') cl.push(I18n.t('extra copies ({x} shown, the rest kept as backups)', { x: I18n.t(DUPE_S[DUPES.indexOf(ch.dupes)]) }));
     if (ch.words.trim()) cl.push('"' + ch.words.trim() + '"');
-    out.push(['clutter', 'Clutter', cl.length ? 'Hide ' + cl.join(', ') : 'Nothing hidden']);
-    out.push(['logos', 'Logos', !s.logoLib || s.logoLib === 'off' ? 'Playlist and guide logos only' : (s.logoLib === 'all' ? 'Library for every channel' : 'Fill in missing') + ', ' + ({ original: 'original logos', set: 'matching set', colour: 'cleaned up, in colour' }[Logos.style()] || 'cleaned up')]);
-    out.push(['guide', 'Guide', PubEpg.conf(P()).on ? 'Public guides fill in channels with no guide' : 'Your sources and the provider\'s guide only']);
+    out.push(['clutter', T('Clutter'), cl.length ? I18n.t('Hide {x}', { x: cl.join(', ') }) : I18n.t('Nothing hidden')]);
+    var styleName = { original: T('original logos'), set: T('matching set'), colour: T('cleaned up, in colour') }[Logos.style()] || T('cleaned up');
+    out.push(['logos', T('Logos'), !s.logoLib || s.logoLib === 'off' ? I18n.t('Playlist and guide logos only') : list([I18n.t(s.logoLib === 'all' ? 'Library for every channel' : 'Fill in missing'), I18n.t(styleName)])]);
+    out.push(['guide', T('Guide'), PubEpg.conf(P()).on ? I18n.t('Public guides fill in channels with no guide') : I18n.t('Your sources and the provider\'s guide only')]);
+    var dl = typeof Dialog !== 'undefined' ? Dialog.level() : 'off', rb = +s.rewindBuffer || 0, buf = rb && typeof Record !== 'undefined' && Record.canBuffer && Record.canBuffer();
+    var RB = { 30: T('30 minutes'), 60: T('1 hour'), 120: T('2 hours') }, DB = { off: T('Dialogue boost off'), low: T('Dialogue boost low'), high: T('Dialogue boost high') };
+    out.push(['watch', T('Watching'), list([s.livePause === false ? I18n.t('No live pause') : buf ? I18n.t('Rewind buffer {x}', { x: I18n.t(RB[rb] || RB[30]) }) : I18n.t('Pause live TV'), I18n.t(DB[dl] || DB.off)])]);
+    if (!st.phone) out.push(['more', T('After Apply'), I18n.t(NEXT_L[ch.next] || T('Start watching'))]);
     var K = Settings.LOOK, ai = K.ACCENTS.indexOf(s.accent), ti = K.THEMES.indexOf(s.theme || 'dark');
-    out.push(['look', 'Look and start', (Views.PALETTES[s.palette] ? Views.PALETTE_NAMES[s.palette] : (ai >= 0 ? K.ACCENT_NAMES[ai] : 'Custom colour') + ' on ' + (ti >= 0 ? K.THEME_NAMES[ti] : 'Midnight')) + ', opens on ' + (s.startTab === 'live' ? 'Channels' : 'Guide')]);
+    var colours = Views.PALETTES[s.palette] ? I18n.t(Views.PALETTE_NAMES[s.palette]) : I18n.t('{x} on {y}', { x: I18n.t(ai >= 0 ? K.ACCENT_NAMES[ai] : T('Custom colour')), y: I18n.t(ti >= 0 ? K.THEME_NAMES[ti] : T('Midnight')) });
+    out.push(['look', T('Look and start'), list([colours, I18n.t(s.startTab === 'live' ? 'opens on Channels' : 'opens on Guide')])]);
     return st.only ? out.filter(function (x) { return x[0] === st.only; }) : out;
   }
   function jump(id) {
@@ -391,19 +476,19 @@ var Tour = (function () {
     st.remote = true;
     root.innerHTML = '';
     var wrap = U.el('div', 'tour-remote');
-    wrap.appendChild(U.el('h1', '', 'Tidy up on a phone or computer'));
-    wrap.appendChild(U.el('p', 'lead', 'Scan the code with your phone\'s camera, or open the address on a computer on the same network.  Smart clean-up opens there, signed in.  Changes show up on the TV as you send them.'));
+    wrap.appendChild(U.el('h1', '', T('Tidy up on a phone or computer')));
+    wrap.appendChild(U.el('p', 'lead', T('Scan the code with your phone\'s camera, or open the address on a computer on the same network.  Smart clean-up opens there, signed in.  Changes show up on the TV as you send them.')));
     var box = U.el('div', 'tour-remote-box'), qr = U.el('div', 'tour-qr'), txt = U.el('div', 'tour-remote-txt');
     box.appendChild(qr); box.appendChild(txt); wrap.appendChild(box);
-    var bar = U.el('div', 'tour-foot'), back = U.el('div', 'btn focus', 'Back to the tour'), done = U.el('div', 'btn', 'Done, start watching');
+    var bar = U.el('div', 'tour-foot'), back = U.el('div', 'btn focus', T('Back to the tour')), done = U.el('div', 'btn', T('Done, start watching'));
     bar.appendChild(back); bar.appendChild(done); wrap.appendChild(bar);
     root.appendChild(wrap);
     var f = 0;
     function paintB() { back.classList.toggle('focus', f === 0); done.classList.toggle('focus', f === 1); }
     back.addEventListener('click', function () { f = 0; UI.press('ok'); });
     done.addEventListener('click', function () { f = 1; UI.press('ok'); });
-    function show(s) { WebEdit.drawJoin(qr, txt, 'tools', s, 'Waiting for a phone or computer…', 'Connected.  Send your changes there, then press Done.'); }
-    txt.appendChild(U.el('div', 'remote-s', 'Starting the editor…'));
+    function show(s) { WebEdit.drawJoin(qr, txt, 'tools', s, T('Waiting for a phone or computer…'), T('Connected.  Send your changes there, then press Done.')); }
+    txt.appendChild(U.el('div', 'remote-s', T('Starting the editor…')));
     WebEdit.onStatus = function (s) { if (st && st.remote) show(s); };
     (WebEdit.on ? Promise.resolve(WebEdit.status) : WebEdit.start()).then(show, function (e) { txt.innerHTML = ''; txt.appendChild(U.el('div', 'msg err', e.message)); });
     UI.setHandler(function (a) {
@@ -452,14 +537,14 @@ var Tour = (function () {
     // Right: the step.
     var main = U.el('div', 'tour-main');
     var top = U.el('div', 'tour-top');
-    top.appendChild(U.el('div', 'tour-kicker', 'Step ' + (st.step + 1) + ' of ' + list.length));
-    if (step.id !== 'welcome') { var pl = plan(); top.appendChild(U.el('div', 'tour-chip', 'Keeps ' + fmt(pl.chans) + ' of ' + fmt(st.sv.channels) + ' channels')); }
+    top.appendChild(U.el('div', 'tour-kicker', I18n.t('Step {x} of {y}', { x: st.step + 1, y: list.length })));
+    if (step.id !== 'welcome') { var pl = plan(); top.appendChild(U.el('div', 'tour-chip', I18n.t('Keeps {x} of {y} channels', { x: fmt(pl.chans), y: fmt(st.sv.channels) }))); }
     main.appendChild(top);
-    main.appendChild(U.el('h1', '', step.id === 'welcome' ? (st.first ? 'Your playlist is in' : 'Set-up tour') : step.title));
+    main.appendChild(U.el('h1', '', step.id === 'welcome' ? (st.first ? T('Your playlist is in') : T('Set-up tour')) : step.title));
     var lead = typeof step.lead === 'function' ? step.lead() : step.lead;
     if (lead) main.appendChild(U.el('p', 'lead', lead));
-    if (step.id === 'welcome') main.appendChild(U.el('p', 'lead', st.current ? 'Your setup as it is now is filled in on every step: the countries you kept, your feed, your cities.  Change what you like, then Apply.' :
-      (P().name || 'Your playlist') + ' loaded.  Here is what it has, and a quick way to make it yours: keep the countries you watch, clean the names, pick East or West and your city, and choose logos and colours.'));
+    if (step.id === 'welcome') main.appendChild(U.el('p', 'lead', st.current ? T('Your setup as it is now is filled in on every step: the countries you kept, your feed, your cities.  Change what you like, then Apply.') :
+      I18n.t('{x} loaded.  Here is what it has, and a quick way to make it yours: keep the countries you watch, clean the names, pick East or West and your city, set up pause, your media and profiles, and choose logos and colours.', { x: P().name || I18n.t('Your playlist') })));
     var view = U.el('div', 'tour-view'), scroll = U.el('div', 'tour-scroll');
     st.rowEls = st.items.map(function (it, i) {
       if (it.custom) return it.el;
@@ -591,8 +676,10 @@ var Tour = (function () {
       Store.upsertPlaylist(p); Store.saveEdits();
       Names.invalidate(); Events.reset(); Library.dirty();
       Log.info('tour', 'Set-up tour applied: hid ' + pl.hidG + ' groups and ' + pl.hidC + ' channels; ' + pl.chans + ' channels in ' + pl.groups + ' groups shown');
-      U.toast('Done.  ' + plural(pl.chans, 'channel') + ' in ' + plural(pl.groups, 'group') + '.', 4000);
+      U.toast(I18n.t('Done.  {x} in {y}.', { x: I18n.t('{n} channels', { n: fmt(pl.chans) }), y: I18n.t('{n} groups', { n: fmt(pl.groups) }) }), 4000);
+      var next = !st.phone && st.ch.next;
       finish(true);
+      if (next) goNext(next);
     });
   }
   function finish(applied) {
@@ -647,14 +734,14 @@ var Tour = (function () {
     if (only !== 'clutter') { ch.dividers = false; ch.empty = false; ch.dupes = 'off'; ch.words = ''; }
   }
   // Whether a step has anything to do for this playlist (East and West needs channels in both feeds...).
-  var NONE = { countries: 'This playlist has channels from one country only.', feeds: 'No channel in this playlist comes in both an East and a West feed.', locals: 'This playlist has no local stations for more than one city.' };
+  var NONE = { countries: T('This playlist has channels from one country only.'), feeds: T('No channel in this playlist comes in both an East and a West feed.'), locals: T('This playlist has no local stations for more than one city.') };
 
   /* opts: { first: true right after connecting, done(applied), only: one step's id } */
   function open(opts) {
     if (window.Views && Views.pipStop) Views.pipStop('the set-up tour');       // it covers the screen
     opts = opts || {};
     init(opts);
-    if (st.only && steps().length < 2) { var why = NONE[st.only] || 'Nothing to do here for this playlist.'; st = null; U.toast(why, 5000); return; }
+    if (st.only && steps().length < 2) { var why = NONE[st.only] || T('Nothing to do here for this playlist.'); st = null; U.toast(I18n.t(why), 5000); return; }
     root.classList.remove('hidden', 'kb');
     root.classList.add('tourmode');
     UI.setHandler(keys);
@@ -670,7 +757,7 @@ var Tour = (function () {
     st.sv.countries.forEach(function (x) { cc[x.p] = inList ? x.p === region : true; });
     st.ch = { cc: cc, ccNone: true, names: clone(p.names || Names.defaults()), events: clone(p.events || {}), feed: st.sv.feeds.pairs ? 'east' : 'both', feedGroups: true,
       cities: {}, cityNone: true, cityGroup: true, cityHideNets: true, dividers: true, empty: true, dupes: st.sv.dupeSets ? 'fhd' : 'off', words: '',
-      sports: { group: S().teamsGroup !== false, bar: S().sportsBar !== false, alerts: S().sportsAlerts !== false } };
+      sports: { group: S().teamsGroup !== false, bar: S().sportsBar !== false, alerts: S().sportsAlerts !== false }, next: '' };
     if (!opts.first) fromCurrent();
     st.only = opts.only || '';
     if (st.only) neutral(st.only);
@@ -694,17 +781,17 @@ var Tour = (function () {
     if (!st && phoneDone && (phoneDone.only || '') !== (only || '')) phoneDone = null;
     if (!st) {
       if (phoneDone && Date.now() - phoneDone.at < 120000) {
-        return [note(phoneDone.applied ? 'Applied on the TV.  Everything hidden stays one press away in Settings > Channels and groups.' : 'Closed without changes.'),
+        return [note(phoneDone.applied ? T('Applied on the TV.  Everything hidden stays one press away in Settings > Channels and groups.') : T('Closed without changes.')),
           action(only ? 'Again' : 'Run the set-up tour again', '', function () { phoneDone = null; init({ phone: true, pl: pl, only: only }); }, function () { return '›'; })];
       }
       init({ phone: true, pl: pl, only: only });
-      if (st.only && steps().length < 2) { var why = NONE[st.only] || 'Nothing to do here for this playlist.'; st = null; return [note(why)]; }
+      if (st.only && steps().length < 2) { var why = NONE[st.only] || T('Nothing to do here for this playlist.'); st = null; return [note(why)]; }
     }
     var list = steps(), step = list[st.step], out = [];
-    out.push(head('Step ' + (st.step + 1) + ' of ' + list.length + ':  ' + (step.id === 'welcome' ? (st.first ? 'Your playlist is in' : 'Set-up tour') : step.title)));
+    out.push(head(I18n.t('Step {x} of {y}: {z}', { x: st.step + 1, y: list.length, z: I18n.t(step.id === 'welcome' ? (st.first ? T('Your playlist is in') : T('Set-up tour')) : step.title) })));
     var lead = typeof step.lead === 'function' ? step.lead() : step.lead;
-    if (lead) out.push(note(lead));
-    if (step.id !== 'welcome') { var pl = plan(); out.push(info('Keeps', fmt(pl.chans) + ' of ' + fmt(st.sv.channels) + ' channels')); }
+    if (lead) out.push(note(I18n.t(lead)));
+    if (step.id !== 'welcome') { var pl = plan(); out.push(info('Keeps', I18n.t('{x} of {y} channels', { x: fmt(pl.chans), y: fmt(st.sv.channels) }))); }
     step.rows().forEach(function (it) {
       if (it.custom) { var t = textOf(it.el); if (t) out.push(note(t)); return; }
       if (it.action === remote || /on a phone or computer/i.test(it.label || '')) return;      // already on the phone

@@ -122,6 +122,31 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await shot('tv-tour-guide');
   await next();
 
+  // Watching live TV: pause and dialogue boost change at once; Multiview is explained.
+  ok('watching step', await step() === 'watch', await step());
+  ok('watching: pause, dialogue boost and Multiview', /Pause live TV/.test(await text()) && /Dialogue boost/.test(await text()) && /Multiview/.test(await text()));
+  const db0 = await ev(() => Dialog.level());
+  for (let n = 0; n < 10 && !/^Dialogue boost/.test(await focused()); n++) await key('ArrowDown', 100);
+  await key('ArrowRight', 300);
+  ok('watching: dialogue boost changes at once', await ev(() => Dialog.level()) !== db0, await ev(() => Dialog.level()));
+  await key('ArrowLeft', 300);
+  await shot('tv-tour-watch');
+  await next();
+
+  // More to watch: what's set up, and Settings opening on one of them after Apply.
+  ok('more step', await step() === 'more', await step());
+  const more = await text();
+  ok('more: Movies and Shows, My media and Plex, with what is set up', /Movies and Shows/.test(more) && /My media/.test(more) && /Plex/.test(more) && /Not set up/.test(more), more.replace(/\s+/g, ' ').slice(0, 300));
+  ok('more: Jellyfin stays out while it is hidden', !/Jellyfin/.test(more));
+  await shot('tv-tour-more');
+  await next();
+
+  // Who's watching (one profile so far): set up profiles or a Kids profile after Apply.
+  ok('profiles step', await step() === 'people', await step());
+  ok('profiles: just me, a few of us, children too', /Who uses this TV\?/.test(await text()) && /Just me/.test(await text()));
+  await shot('tv-tour-people');
+  await next();
+
   ok('look step', await step() === 'look', await step());
   const acc0 = await ev(() => (Store.settings.palette || '') + '|' + Store.settings.accent);
   await key('ArrowRight', 400);
@@ -132,10 +157,10 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
 
   ok('summary step', await step() === 'done', await step());
   const promised = await ev(() => Tour.plan().chans);
-  ok('summary: tips', /Hold OK on a channel/.test(await text()) && /Catch-up/.test(await text()));
+  ok('summary: tips', /Hold OK on a channel/.test(await text()) && /Catch-up/.test(await text()) && /Multiview/.test(await text()) && /Profiles and Kids/.test(await text()) && /Plex and My media/.test(await text()));
   await shot('tv-tour-done');
   const t = await text();
-  ok('summary: your choices, one per step', /Your choices/.test(t) && /Detroit in Local channels, network groups hidden/.test(t) && /Keep East/.test(t) && /extra copies \(Full HD shown, the rest kept as backups\)/.test(t), t.replace(/\s+/g, ' ').slice(0, 400));
+  ok('summary: your choices, one per step', /Your choices/.test(t) && /Detroit in Local channels, network groups hidden/.test(t) && /Keep East/.test(t) && /extra copies \(Full HD shown, the rest kept as backups\)/.test(t) && /Dialogue boost off/.test(t) && /After Apply/.test(t) && /Start watching/.test(t), t.replace(/\s+/g, ' ').slice(0, 400));
   ok('summary: Apply is focused first', await focused() === 'Apply and start watching', await focused());
   for (let n = 0; n < 20 && !/^Local channels$/.test(await focused()); n++) await key('ArrowUp', 120);
   ok('summary: OK on a choice opens its step', /^Local channels$/.test(await focused()) && (await key('Enter', 600), await step()) === 'locals', await step());
