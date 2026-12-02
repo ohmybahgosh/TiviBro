@@ -1,16 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 253, 2026-12-01)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 253
 
 - **A profile's PIN is asked as soon as TiviBro opens,** before the other playlists load, and again when the TV brings it back from the background or opens it while it was still running (discussion #184).
 
 - **▲ full screen keeps changing channel while the info bar is up,** as ▼ does, on channels with catch-up too.  The timeline is for the bar opened with Info or ▶.
 
-## 0.6.0 (alpha 252, 2026-12-01)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 252
+### In alpha 252
 
 - **The TV package no longer carries files from the build machine's own helper** (its saved state, which made a fresh install report that "the helper before stopped without ending", and empty data folders).
 
