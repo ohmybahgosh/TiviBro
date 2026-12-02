@@ -141,6 +141,21 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   for (const d of '4321') await key(d, 120);
   await page.waitForTimeout(600);
   ok('her PIN: back in', await ev(() => Profiles.current().id === 'ann' && !document.querySelector('.who-screen')));
+  // Discussion #184 once more (webOS 25): a TV that freezes the page instead of hiding it, and a launch while TiviBro
+  // was still open.  Both ask again.
+  await ev(() => { const real = Date.now; document.dispatchEvent(new Event('freeze')); Date.now = () => real() + 20000; document.dispatchEvent(new Event('resume')); Date.now = real; });
+  await page.waitForTimeout(600);
+  ok('frozen and resumed 20 s later: Who\'s watching', await ev(() => !!document.querySelector('.who-screen')));
+  await key('Enter', 600);
+  for (const d of '4321') await key(d, 120);
+  await page.waitForTimeout(600);
+  await ev(() => { const real = Date.now; Date.now = () => real() + 60000; document.dispatchEvent(new CustomEvent('webOSRelaunch', { detail: {} })); Date.now = real; });
+  await page.waitForTimeout(600);
+  ok('launched again from the TV\'s home a minute after the last button: Who\'s watching', await ev(() => !!document.querySelector('.who-screen')));
+  await key('Enter', 600);
+  for (const d of '4321') await key(d, 120);
+  await page.waitForTimeout(600);
+  ok('her PIN again: back in', await ev(() => Profiles.current().id === 'ann' && !document.querySelector('.who-screen')));
   await ev(() => { Store.settings.profileAsk = true; Store.saveSettings(); });
 
   ok('no page errors', !errs.length, errs.join(' | '));

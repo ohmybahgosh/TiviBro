@@ -399,6 +399,7 @@ var App = (function () {
     // guide loads after first paint so it never delays the channel list.
     // On a TV short of memory the last channel also waits for them: putting a big second playlist in the lists
     // while a channel starts holds both at once, and a 1 GB TV closed TiviBro just then (issue #81).
+    askWho();
     var gen = ++startGen, last = Store.edits.last, later = !!(Store.others().length && (last && !Library.find(last) || memSafe()));
     openOthers(gen).then(function () {
       if (gen !== startGen) return;
@@ -503,9 +504,19 @@ var App = (function () {
   /* The last channel at launch.  After such an early close it waits until the guide and the logo library are in
      (lean.play), so their loading and the video never use the TV's memory at once.  A channel picked meanwhile
      plays at once, and then this one doesn't start over it. */
+  /* Who's watching at start, as soon as the channel list is up (discussion #184).  It waited for the last channel to
+     resume, which on a TV with several playlists waits for the others to open (minutes on a big portal, or never when
+     the start began again meanwhile), and the profile in use was open without its PIN until then.  whoWaits: what
+     waits for the pick (the last channel). */
+  var whoWaits = null;
+  function askWho() {
+    if (typeof Profiles === 'undefined') return;
+    var w = [];
+    if (Profiles.atStart(function () { var l = whoWaits || []; whoWaits = null; l.forEach(function (f) { f(); }); })) whoWaits = w;
+  }
   function resumeLast(lean) {
-    // Profiles (profiles.js): Who's watching first, then that profile's own last channel.
-    if (typeof Profiles !== 'undefined' && Profiles.atStart(function () { resumeLast(lean); })) return;
+    // Profiles (profiles.js): Who's watching first (askWho), then that profile's own last channel.
+    if (whoWaits) { whoWaits.push(function () { resumeLast(lean); }); return; }
     if (!lean || !lean.play) return Views.resume();
     if (!Store.edits.last || !Store.settings.resumeLast) return;
     Log.info('app', 'TiviBro closed ' + Math.round(earlyClose / 1000) + ' s after starting last time, while playing: the last channel starts in ' + lean.play / 1000 + ' s, once the guide and logos are in');
@@ -910,6 +921,7 @@ var App = (function () {
     try { if (sys && sys.activate) sys.activate(); } catch (err) {}
     if (Phone.launched(rawParams(e && e.detail))) return;
     if (Launch.handle(e && e.detail)) Log.info('app', 'Brought forward to open something');
+    else relaunched();
   });
 
   /* Another playlist becomes the first one (or the only one): everything opens again, the others
@@ -1032,11 +1044,22 @@ var App = (function () {
     // Movies and catch-up come back where they were, and the spot is saved first in case the TV
     // closes the app while it is in the background.
     if (document.hidden) { hiddenAt = Date.now(); if (Media.pauseScans) Media.pauseScans(); if (Vod.checkpoint) Vod.checkpoint(); Media.checkpoint(); wasPlaying = Player.suspend(); return; }
-    var away = hiddenAt ? Date.now() - hiddenAt : 0, was = wasPlaying;
+    cameBack(hiddenAt ? Date.now() - hiddenAt : 0);
+  });
+  /* A page the TV froze in the background instead of hiding it (Chromium's freeze and resume), and a launch while
+     TiviBro was still open (webOSRelaunch with nothing to open): back from away all the same, so a profile's PIN is
+     asked (discussion #184: reopened on webOS 25, it went straight into the profile).  Away from the last button
+     press when nothing said when it left. */
+  document.addEventListener('freeze', function () { if (ready && !hiddenAt) hiddenAt = Date.now(); });
+  document.addEventListener('resume', function () { if (ready && !document.hidden) cameBack(hiddenAt ? Date.now() - hiddenAt : 0); });
+  function relaunched() { if (ready && !document.hidden) cameBack(Date.now() - (hiddenAt || UI.lastInput || Date.now())); }
+  // Back in front after [away] ms: Who's watching when it's due (profiles.js relock), then what played.
+  function cameBack(away) {
+    var was = wasPlaying;
     hiddenAt = 0; wasPlaying = false;
     if (typeof Profiles !== 'undefined' && Profiles.relock(away, function (same) { if (!was) return; if (same) Player.resume(); else Views.stopAll(); })) return;
     if (was) Player.resume();
-  });
+  }
 
   return { loadFailure: function (id) { return loadFail[id] || null; }, boot: boot, setup: setup, refresh: refresh, stopReload: stopReload, playlistsChanged: playlistsChanged,
     // Another playlist's login changed (web editor): open it again from its new copy.
