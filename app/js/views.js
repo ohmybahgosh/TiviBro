@@ -1437,8 +1437,12 @@ var Views = (function () {
       else if (a === 'back' || a === 'down' || a === 'up') { scrubEnd(); osd(true); }
       return true;
     }
-    // The info bar up on a channel with something to go back to: ▲ takes the timeline's dot (TiviMate does this).
-    if (a === 'up' && mode === 'live' && !hidden && canScrub()) { scrubStart(); return true; }
+    /* The info bar up on a channel with something to go back to: ▲ takes the timeline's dot (TiviMate does this).
+       When ▲ changes channels, only the bar the viewer opened (barAsked: Info, or ▶ as set): the bar a channel start
+       brings up took ▲ too, so ▼ went on to the next channel and ▲ only once, the second press landing on the
+       timeline (reported on Reddit: "up button goes only once"). */
+    var upZaps = /^ch(prev|next)$/.test(Keymap.get('player', 'up') || '');
+    if (a === 'up' && mode === 'live' && !hidden && canScrub() && (!upZaps || barAsked)) { scrubStart(); return true; }
     /* Behind live (a rewind, a pause carried on, the timeline): ◀ ▶ move back and forth whatever they are set to, so
        a Magic Remote (no ⏪ ⏩ buttons) can go forward again; at the live edge ▶ is what it's set to (Info). */
     if ((lw || behindLive()) && mode === 'live') {
@@ -1472,9 +1476,12 @@ var Views = (function () {
     if (a === 'back') { if (!hidden) { $('osd').classList.add('hidden'); return true; } exitFull(); return true; }
     if (a.indexOf('num') === 0) { zapDigit(a.slice(3)); return true; }
     var act = Keymap.get('player', a === 'hold' ? 'long:ok' : a);
+    // The info bar opened on purpose (barAsked above); any other button, a channel change too, and it's not.
+    barAsked = act === 'osd';
     if (act) runAction(act, 'player');
     return true;
   }
+  var barAsked = false;
 
   /* ---------- the channel guide over the video (channels with what's on now) ---------- */
   function openOverlay() {
