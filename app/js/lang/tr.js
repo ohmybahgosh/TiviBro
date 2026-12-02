@@ -3409,5 +3409,6 @@ I18n.add('tr', {
   "cleaned up": "temizlenmiş",
   "cleaned up, in colour": "temizlenmiş, renkli",
   "matching set": "uyumlu set",
-  "original logos": "orijinal logolar"
+  "original logos": "orijinal logolar",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Görüntü {y} çözünürlükte {x}, bu TV en fazla 4K oynatabilir"
 });

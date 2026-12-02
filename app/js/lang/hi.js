@@ -3396,5 +3396,6 @@ I18n.add('hi', {
   "cleaned up": "साफ़ किए हुए",
   "cleaned up, in colour": "साफ़ किए हुए, रंगीन",
   "matching set": "एक जैसा सेट",
-  "original logos": "असली लोगो"
+  "original logos": "असली लोगो",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "इसकी तस्वीर {y} में {x} है, और यह टीवी 4K तक ही चलाता है"
 });

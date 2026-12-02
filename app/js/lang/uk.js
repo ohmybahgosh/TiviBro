@@ -3396,5 +3396,6 @@ I18n.add('uk', {
   "cleaned up": "очищені",
   "cleaned up, in colour": "очищені, кольорові",
   "matching set": "єдиний набір",
-  "original logos": "оригінальні логотипи"
+  "original logos": "оригінальні логотипи",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Зображення у форматі {x}, {y}, а цей телевізор відтворює не більше 4K"
 });

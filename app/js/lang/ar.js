@@ -3396,5 +3396,6 @@ I18n.add('ar', {
   "cleaned up": "منظّفة",
   "cleaned up, in colour": "منظّفة وملوّنة",
   "matching set": "مجموعة متناسقة",
-  "original logos": "الشعارات الأصلية"
+  "original logos": "الشعارات الأصلية",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "الصورة {x} بدقة {y}، وهذا التلفاز يشغّل حتى 4K فقط"
 });

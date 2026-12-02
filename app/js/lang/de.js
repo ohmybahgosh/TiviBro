@@ -3411,5 +3411,6 @@ I18n.add('de', {
   "cleaned up": "aufgeräumt",
   "cleaned up, in colour": "aufgeräumt, in Farbe",
   "matching set": "passendes Set",
-  "original logos": "Original-Logos"
+  "original logos": "Original-Logos",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Das Bild ist {x} in {y}, und dieser Fernseher spielt bis 4K ab"
 });

@@ -3396,5 +3396,6 @@ I18n.add('hr', {
   "cleaned up": "očišćeni",
   "cleaned up, in colour": "očišćeni, u boji",
   "matching set": "usklađen set",
-  "original logos": "originalni logotipi"
+  "original logos": "originalni logotipi",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Slika je {x} u {y}, a ovaj TV reproducira najviše 4K"
 });

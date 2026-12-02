@@ -3487,5 +3487,6 @@ I18n.add('ru', {
   "Custom colour": "Свой цвет",
   "cleaned up": "очищенные",
   "matching set": "подходящий набор",
-  "original logos": "оригинальные логотипы"
+  "original logos": "оригинальные логотипы",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Изображение в формате {x}, {y}, а этот телевизор воспроизводит не больше 4K"
 });

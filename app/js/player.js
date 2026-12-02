@@ -1182,6 +1182,8 @@ var Player = (function () {
     if (typeof Library === 'undefined' || !Library.maxConn || Library.maxConn((plWrap().pl || {}).id) !== 1) return '';
     return 'Your provider allows one connection at a time on this login, and it seems to be in use (error ' + http + '): another TV or app, a recording, or a stream that hasn\'t closed yet.  Stop the other one, or wait a few seconds, then press OK.';
   }
+  // An LG 8K model (OLED Z, NanoCell 95 and 99, QNED 95 and 99, SM99): decodes pictures bigger than 4K.
+  function tv8k() { var m = (typeof Caps !== 'undefined' && Caps.probe().model) || ''; return /OLED\d{2}Z|NANO9[59]|QNED9[59]|SM99/i.test(m); }
   /* Every engine has failed to start this channel or movie.  A live channel that played before keeps reconnecting; a
      movie the TV refused outright gets one try through the converter (rescue()); otherwise the error that best says
      why: the provider's HTTP answer, DRM, DASH, or what the file holds when the helper could read it. */
@@ -1819,6 +1821,7 @@ var Player = (function () {
         'This TV\'s player couldn\'t open this video.  Often the sound is one the TV can\'t play (DTS on many LG TVs from 2020 to 2022), or the file is packed in a way it doesn\'t read.  ' +
         'The audio converter (2 MB, kept on the TV\'s storage) can repack it into a form the TV plays, turning the sound into Dolby Digital.  Get it and try again?');
     }, function () { giveUp(my); });
+    // What the file holds (the helper's probe): too big a picture says so; otherwise the converter repacks it.
     function look() {
       probe().then(function (info) {
         if (my !== token || !cur) return;
@@ -1826,6 +1829,15 @@ var Player = (function () {
         if (!vid && !aud.length) { Log.warn('player', 'The helper could not read this file either'); return giveUp(my); }
         var name = function (c) { return Convert.NAMES[c] || String(c || '?').toUpperCase(); };
         cur.fileInfo = 'Its picture is ' + (vid ? name(vid) : 'unknown') + ' and its sound ' + (aud.length ? aud.map(function (t) { return name(t.codec); }).join(', ') : 'none');
+        /* A picture bigger than 4K (issue #242: an 8K HEVC movie) on a TV that isn't an 8K model: the TV's decoder
+           refuses it, and the converter can't make it smaller (decoding 8K video takes far more than a TV's
+           processor), so say so instead of trying the converter and naming only the codecs. */
+        if ((info.w > 4096 || info.h > 2304) && !tv8k()) {
+          var size = info.w >= 7000 ? '8K (' + info.w + 'x' + info.h + ')' : info.w + 'x' + info.h;
+          cur.fileInfo = I18n.t('Its picture is {x} in {y}, and this TV plays up to 4K', { x: vid ? name(vid) : '?', y: size });
+          Log.warn('player', 'Refused file: its picture is ' + size + ', bigger than this TV decodes');
+          return giveUp(my);
+        }
         Log.info('player', 'Refused file: ' + cur.fileInfo + '; trying it through the converter');
         var d = Convert.decide(aud, Caps.probe(), { lang: Store.settings.audioLang === 'orig' ? '' : Store.settings.audioLang || '' }), a = d.a != null ? d.a : 0, t = aud[a] || {};
         return Convert.ensureKey().then(function () {

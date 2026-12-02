@@ -3409,5 +3409,6 @@ I18n.add('nl', {
   "cleaned up": "opgeschoond",
   "cleaned up, in colour": "opgeschoond, in kleur",
   "matching set": "bijpassende set",
-  "original logos": "originele logo's"
+  "original logos": "originele logo's",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Het beeld is {x} in {y}, en deze tv speelt tot 4K af"
 });

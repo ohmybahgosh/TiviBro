@@ -6,6 +6,8 @@
 
 - **A channel with sound but no picture on TiviBro's own players switches to the TV's player by itself** after 5 seconds, and remembers it for that channel (issue #243).
 
+- **A movie bigger than 4K says so** ("in 8K, and this TV plays up to 4K") instead of only naming its formats, without a pointless try through the converter (issue #242).
+
 - **Problem reports mask more:** a stream's server and its signed path, when the channel played through TiviBro's helper.
 
 - **Logos of a group you haven't opened yet** are ready when you get there: TiviBro fetches them while you rest on the group beside it (issue #241).

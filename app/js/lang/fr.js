@@ -2646,5 +2646,6 @@ I18n.add('fr', {
   "Custom colour": "Couleur personnalisée",
   "cleaned up": "nettoyées",
   "matching set": "jeu assorti",
-  "original logos": "logos d'origine"
+  "original logos": "logos d'origine",
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "L'image est en {x} et en {y}, et ce téléviseur lit jusqu'à la 4K"
 });
