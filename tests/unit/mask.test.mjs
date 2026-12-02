@@ -16,6 +16,11 @@ same('Helper replied  {"returnValue":true,"port":47811,"ctl":"197ba610decdd091e5
 same('body="relay error: getaddrinfo ENOTFOUND line.example-panel.top"', 'body="relay error: getaddrinfo ENOTFOUND <server>"', 'a server name in a DNS error from the helper (issue #93)');
 same('helper: connect ECONNREFUSED 203.0.113.7:443  url=https://<provider>/get.php', 'helper: connect ECONNREFUSED <server>:443  url=https://<provider>/get.php', 'an address and port in a refused connection (issue #93)');
 same("Hostname/IP does not match certificate's altnames: Host: tv.example.net. is not in the cert's altnames: DNS:*.cdn.example.org, DNS:cdn.example.org", "Hostname/IP does not match certificate's altnames: Host: <server>. is not in the cert's altnames: DNS:<server>, DNS:<server>", 'server names in a certificate error');
+{
+  const x = m('Start "Channel" with ts engine via helper  http://127.0.0.1:47811/x/http/9680426.cdn.example/hlsr/ShoJV0NcEgMVDVQBUAlUVlEBUwMGUVBXAQQDXwANUF0GDwIBAwJTDgIaSUEXREVVBwg6DFUXC1cABgZKGkARAENnCFISDhIAAQBVV1YGFRxEEQwIVBcLVB8XQA9cF1hHBQhUBwMDEhUVXR0XAUJZUQo6AQBHXFIBEQ9eE1RZTkdeVj5SVVlRV1MaX0FUEhsSDxYVRwtbRAhfGRIEUUEQBEVdQwwSAAMBAhpJQQdfQl4SFxxHCxdkNxEZEgNAQQcLQlEOWBIOElQETV1BSBJeQzkXABZFR1QFXlBCRAIXUkcdGgxXSGtTVllWAAAQWVheFUdfRwAXHUZeWl4PTFoQOkFRBRQKFgEAAABUQRk=/EJRTH4BN/GJRSY9PK/3336/***/3336_279.ts');
+  ok('a link through the helper: its server and signed path masked, the file name kept (issue #243)', !/cdn\.example|ShoJV0/.test(x) && /\/x\/http\/<provider>\/hlsr\/\*\*\*\//.test(x) && /3336_279\.ts$/.test(x), x);
+  same('http://127.0.0.1:47811/x/https/raw.githubusercontent.com/a/b.png', 'http://127.0.0.1:47811/x/https/raw.githubusercontent.com/a/b.png', 'left alone: a logo through the helper from GitHub');
+}
 const rep = (s) => m(s, { addresses: true });
 ok('a report: any public IPv4 address', rep('dns 198.51.100.23 answered nothing; tv at 203.0.113.9') === 'dns <address> answered nothing; tv at <address>', rep('dns 198.51.100.23 answered nothing; tv at 203.0.113.9'));
 for (const keep of ['Mozilla/5.0 Chrome/87.0.4280.88 Safari/537.36', 'TV 192.168.1.20 on 10.0.0.1', 'webOS 6.3.1.2-x', 'DNS 1.1.1.1 / 8.8.8.8 / 9.9.9.9, ControlD 76.76.2.11'])

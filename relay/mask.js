@@ -6,7 +6,8 @@
    What goes: logins in query strings (username=, password=, token=, api_key= ...), user:pass@ in a link,
    the two login parts of Xtream stream links (/live/, /movie/, /series/, /timeshift/ and the short form)
    with the provider's server name, the helper's control key ("ctl" in the log), and server names in the
-   helper's network errors, and a box's MAC address and play tokens, also inside an encoded link.  Plain ES module. */
+   helper's network errors, links through the helper with the server in their path, and a box's MAC address and
+   play tokens, also inside an encoded link.  Plain ES module. */
 const QUERY = /([?&](?:username|user|password|pass|pwd|token|access_token|api_key|apikey|auth|sig|signature|key|mac|play_token|stream_token|stb|sn|serial|device_id|hash)=)[^&\s"'<>)\]]+/gi;
 /* A box's MAC address (a Stalker portal's login): the first half stays, the rest goes.  Also as %3A. */
 const MAC = /\b([0-9A-F]{2}(?::|%3A|-)[0-9A-F]{2}(?::|%3A|-)[0-9A-F]{2})(?:(?::|%3A|-)[0-9A-F]{2}){3}\b/gi;
@@ -21,6 +22,13 @@ const XTREAM = /(\b[a-z][a-z0-9+.-]*:\/\/)(<[a-z]+>(?::\d+)?|[^/\s"'<>)\]]+)\/(l
 const SHORT = /(\b[a-z][a-z0-9+.-]*:\/\/)(<[a-z]+>(?::\d+)?|[^/\s"'<>)\]]+)\/[^/\s"'<>?#)\]]+\/[^/\s"'<>?#)\]]+\/(\d+(?:\.[a-z0-9]{2,5})?)(?=[\s"'<>?#)\]]|$)/gim;
 // (A server name can be one masked already: <provider>:80.)
 const CTL = /("ctl"\s*:\s*")[0-9a-f]{8,}(")/gi;
+/* A link through the TV's helper (http://127.0.0.1:47811/x/http/server/...): the server is in the path, and a
+   signed stream path after it can carry a long token with base64's = and + (issue #243). */
+const HELPERX = /\/x\/(https?)\/([^/\s"'<>)\]?#]+)((?:\/[^\s"'<>)\]?#]*)?)/gi;
+function helperPath(m, scheme, h, rest) {
+  if (KEEP.test(h)) return m;
+  return '/x/' + scheme + '/' + host(h) + rest.replace(/\/(?=[^/]*[0-9])(?=[^/]*[A-Za-z])[A-Za-z0-9_=+-]{16,}(?=\/|$)/g, '/***');
+}
 /* Server names in network errors from the TV's helper (Node): "getaddrinfo ENOTFOUND line.example.top",
    "connect ECONNREFUSED 203.0.113.7:443", and certificate errors ("Host: x.example. is not in the cert's
    altnames: DNS:a.example").  A name typed on the first screen and never saved went out like this (issue #93). */
@@ -48,6 +56,7 @@ export function maskSecrets(s, opt) {
     // The short form looks like plenty of ordinary links, so only one that looks like a stream: a port
     // on the server (IPTV panels nearly always have one) or a stream file at the end.
     .replace(SHORT, (m, scheme, h, id) => KEEP.test(h) || !(/:\d+$/.test(h) || /\.(ts|m3u8|mp4|mkv|avi)$/i.test(id)) ? m : scheme + host(h) + '/***/***/' + id)
+    .replace(HELPERX, helperPath)
     .replace(CTL, '$1***$2')
     .replace(NETERR, (m, code, h, port) => KEEP.test(h) ? m : code + ' <server>' + (port || ''))
     .replace(CERT, (m, a, h, b) => KEEP.test(h) ? m : a + '<server>' + b)

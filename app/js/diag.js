@@ -145,6 +145,8 @@ var Diag = (function () {
       s = s.replace(/"([^"\n]{1,160})"/g, function (m, n) { return adult(n) ? '"(an adult channel)"' : m; });
       hosts.forEach(function (h) { s = s.split(h[0]).join(h[1]); s = s.split(h[0].toUpperCase()).join(h[1]); });
       s = s.replace(/(\b[a-z][a-z0-9+.-]*:\/\/)(?:[^\/\s@]*@)?([^\/\s:'"?#<>]+)/gi, function (m, scheme, host) { return KEEP.test(host) ? m : scheme + '<server>'; });
+      // A link through the helper (http://127.0.0.1:port/x/http/host/...) has the server in its path (issue #243).
+      s = s.replace(/\/x\/(https?)\/([^\/\s:'"?#<>]+)/gi, function (m, scheme, host) { return KEEP.test(host) ? m : '/x/' + scheme + '/<server>'; });
       /* And server names in the helper's network errors ("getaddrinfo ENOTFOUND name", "connect ECONNREFUSED
          address:443", certificate names): a server typed on the first screen and not saved went out so (issue #93). */
       s = s.replace(/\b(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|EADDRNOTAVAIL)\s+([a-z0-9-]+(?:\.[a-z0-9-]+)+)(:\d+)?/gi, function (m, code, host, port) { return KEEP.test(host) ? m : code + ' <server>' + (port || ''); })
