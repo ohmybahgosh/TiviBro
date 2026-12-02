@@ -3232,5 +3232,6 @@ I18n.add('tr', {
   "{n} servers": ["{n} sunucu", "{n} sunucu"],
   "{x}'s password": "{x} şifresi",
   "Channel logo in the info panel": "Bilgi panelinde kanal logosu",
-  "Before the channel's number and name.": "Kanalın numarası ve adından önce."
+  "Before the channel's number and name.": "Kanalın numarası ve adından önce.",
+  "YouTube plays this trailer only in its own app: opening it": "YouTube bu fragmanı yalnızca kendi uygulamasında oynatıyor: açılıyor"
 });

@@ -3219,5 +3219,6 @@ I18n.add('ar', {
   "{n} servers": ["{n} خادم", "{n} خادم", "{n} خادمان", "{n} خوادم", "{n} خادمًا", "{n} خادم"],
   "{x}'s password": "كلمة مرور {x}",
   "Channel logo in the info panel": "شعار القناة في لوحة المعلومات",
-  "Before the channel's number and name.": "قبل رقم القناة واسمها."
+  "Before the channel's number and name.": "قبل رقم القناة واسمها.",
+  "YouTube plays this trailer only in its own app: opening it": "يعرض YouTube هذا الإعلان التشويقي في تطبيقه فقط: جارٍ فتحه"
 });

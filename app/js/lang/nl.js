@@ -3232,5 +3232,6 @@ I18n.add('nl', {
   "{n} servers": ["{n} server", "{n} servers"],
   "{x}'s password": "Wachtwoord van {x}",
   "Channel logo in the info panel": "Zenderlogo in het infopaneel",
-  "Before the channel's number and name.": "Voor het nummer en de naam van de zender."
+  "Before the channel's number and name.": "Voor het nummer en de naam van de zender.",
+  "YouTube plays this trailer only in its own app: opening it": "YouTube speelt deze trailer alleen in de eigen app af: die wordt geopend"
 });

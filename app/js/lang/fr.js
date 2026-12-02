@@ -2496,5 +2496,6 @@ I18n.add('fr', {
   "{n} servers": ["{n} serveur", "{n} serveurs"],
   "{x}'s password": "Mot de passe de {x}",
   "Channel logo in the info panel": "Logo de la chaîne dans le panneau d'infos",
-  "Before the channel's number and name.": "Avant le numéro et le nom de la chaîne."
+  "Before the channel's number and name.": "Avant le numéro et le nom de la chaîne.",
+  "YouTube plays this trailer only in its own app: opening it": "YouTube ne lit cette bande-annonce que dans sa propre app : ouverture"
 });

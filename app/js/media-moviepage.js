@@ -17,6 +17,7 @@ var MediaMoviePage = (function () {
   // The page: { m, back, hist (movies opened from its rows, for Back), zone 'btns' | 'rows', at, more, trailer, extras }
   var pg = null, btns = [], shelf = null, art = null;
   var trailers = {}, extrasOf = {};   // per TMDB id, for this session: the YouTube id, the page's extras
+  var alts = {};                       // per YouTube id: TMDB's next best trailers, for when YouTube won't play it here
   var SCROLL_TOP = 770;
   var JOB = { Director: T('Director'), Creator: T('Creator'), Actor: '' };
 
@@ -52,7 +53,7 @@ var MediaMoviePage = (function () {
     var id = md(m).id;
     extras(id, function (x) {
       if (!pg || pg.m !== m) return;
-      pg.extras = x; if (x && x.trailer) { trailers[id] = x.trailer; pg.trailer = x.trailer; }
+      pg.extras = x; if (x && x.trailer) { trailers[id] = x.trailer; pg.trailer = x.trailer; if (x.trailers) alts[x.trailer] = x.trailers; }
       redrawButtons(); rows(); backTrailer();
     });
     // TheTVDB's matches and older answers: the trailer on its own.
@@ -79,7 +80,7 @@ var MediaMoviePage = (function () {
     }, function () { cb(''); });
     if (!/^tmdb:(tv:)?[0-9]+$/.test(id) || !MediaStore.tmdbToken()) return cb('');
     Media.request('metadata', { credential: MediaStore.tmdbToken(), videos: id, language: MediaStore.preferences().language }, 20000).then(function (r) {
-      trailers[id] = r && r.trailer || ''; cb(trailers[id]);
+      trailers[id] = r && r.trailer || ''; if (r && r.trailers && r.trailer) alts[r.trailer] = r.trailers; cb(trailers[id]);
     }, function () { cb(''); });
   }
   function close(keepBack) {
@@ -292,6 +293,23 @@ var MediaMoviePage = (function () {
     if (!(typeof Net !== 'undefined' && Net.port && Net.active)) return youtubeApp(id);
     what = what || 'the page';
     var box = U.el('div', 'mmp-trailer'), f = U.el('iframe');
+    /* YouTube won't play some trailers inside another app (age-restricted, or kept to YouTube by their owner): the
+       page says so (service/proxy.js fullTrailerPage), and the next of TMDB's trailers is tried, then the TV's
+       YouTube app, which plays it for a signed-in account.  The viewer never sees YouTube's refusal. */
+    var tried = [id], list = (alts[id] || [id]).slice();
+    function onMsg(e) {
+      var d = e && e.data;
+      if (!d || d.tivibroTrailer !== 'error' || !tr || tr.box !== box || e.source !== f.contentWindow) return;
+      var next = list.filter(function (x) { return tried.indexOf(x) < 0; })[0];
+      if (typeof Log !== 'undefined') Log.info('media', 'YouTube won\'t play trailer ' + tried[tried.length - 1] + ' here (' + d.code + ')' + (next ? ': trying another' : ': opening the YouTube app'));
+      if (next) { tried.push(next); f.src = 'http://127.0.0.1:' + Net.port + '/trailer?v=' + next; return; }
+      window.removeEventListener('message', onMsg);
+      box.remove(); tr = null;
+      U.toast(T('YouTube plays this trailer only in its own app: opening it'), 5000);
+      youtubeApp(id);
+      if (back) back();
+    }
+    window.addEventListener('message', onMsg);
     f.src = 'http://127.0.0.1:' + Net.port + '/trailer?v=' + id; f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen'); f.tabIndex = -1;
     box.appendChild(f);
     var tip = U.el('div', 'mmp-trailer-tip', (typeof I18n !== 'undefined' ? I18n.t('Back  returns to {x}      Yellow  open in the YouTube app', { x: I18n.t(what) }) : 'Back  returns to ' + what + '      Yellow  open in the YouTube app'));
@@ -303,6 +321,7 @@ var MediaMoviePage = (function () {
     tr = { box: box };
     UI.setHandler(function (a) {
       if (a === 'back' || a === 'yellow' || a === 'stop') {
+        window.removeEventListener('message', onMsg);
         box.remove(); tr = null;
         if (a === 'yellow') youtubeApp(id);
         if (back) back();

@@ -3219,5 +3219,6 @@ I18n.add('hi', {
   "{n} servers": ["{n} सर्वर", "{n} सर्वर"],
   "{x}'s password": "{x} का पासवर्ड",
   "Channel logo in the info panel": "जानकारी पैनल में चैनल का लोगो",
-  "Before the channel's number and name.": "चैनल के नंबर और नाम से पहले।"
+  "Before the channel's number and name.": "चैनल के नंबर और नाम से पहले।",
+  "YouTube plays this trailer only in its own app: opening it": "YouTube यह ट्रेलर सिर्फ़ अपने ऐप में चलाता है: उसे खोल रहे हैं"
 });

@@ -3219,5 +3219,6 @@ I18n.add('hr', {
   "{n} servers": ["{n} poslužitelj", "{n} poslužitelja", "{n} poslužitelja"],
   "{x}'s password": "Zaporka za {x}",
   "Channel logo in the info panel": "Logotip kanala na informacijskoj ploči",
-  "Before the channel's number and name.": "Ispred broja i naziva kanala."
+  "Before the channel's number and name.": "Ispred broja i naziva kanala.",
+  "YouTube plays this trailer only in its own app: opening it": "YouTube ovu najavu reproducira samo u svojoj aplikaciji: otvaram je"
 });

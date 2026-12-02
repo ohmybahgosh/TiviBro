@@ -129,7 +129,9 @@ function pageOf(r, tv, language) {
   var vids = (r.videos && Array.isArray(r.videos.results) ? r.videos.results : []).filter(function (v) { return v && v.site === 'YouTube' && /^[A-Za-z0-9_-]{11}$/.test(v.key || ''); });
   var score = function (v) { return (v.type === 'Trailer' ? 8 : v.type === 'Teaser' ? 4 : 0) + (v.official ? 2 : 0) + (v.iso_639_1 === language ? 1 : 0); };
   vids.sort(function (a, b) { return score(b) - score(a); });
-  return { people: people.slice(0, 30), similar: similar.slice(0, 60), trailer: vids.length && score(vids[0]) >= 4 ? vids[0].key : '' };
+  var good = vids.filter(function (v) { return score(v) >= 4; }).slice(0, 5).map(function (v) { return v.key; });
+  // trailers: the next best ones too, for when YouTube won't play the first inside TiviBro (age-restricted, say).
+  return { people: people.slice(0, 30), similar: similar.slice(0, 60), trailer: good[0] || '', trailers: good };
 }
 // Where the viewer is, for age ratings: the app's region (q.region, "GB"), else the language's country (en-US: US).
 function regionOf(q, locale) { return /^[A-Z]{2}$/.test(String(q && q.region || '')) ? q.region : String(locale || 'en-US').split('-')[1] || 'US'; }
@@ -147,7 +149,8 @@ function create(opts) {
     if (q.check) return request('/configuration', function (e) { cb(e, e ? null : { ok: true }); });
     var language = LOCALES[q.language] ? q.language : 'en', locale = LOCALES[language];
     /* A movie's or show's trailer for its page in My media (q.videos with its TMDB id): TMDB's YouTube videos,
-       an official trailer in your language first, then English, then a teaser.  { trailer: YouTube id or '' }. */
+       an official trailer in your language first, then English, then a teaser.  { trailer: YouTube id or '', trailers: the best
+       five, best first }. */
     if (q.videos) {
       var vm = /^tmdb:(tv:)?([1-9][0-9]*)$/.exec(String(q.videos));
       if (!vm) return cb(new Error('Choose a valid TMDB title.'));
@@ -156,7 +159,8 @@ function create(opts) {
         var list = (r && Array.isArray(r.results) ? r.results : []).filter(function (v) { return v && v.site === 'YouTube' && /^[A-Za-z0-9_-]{11}$/.test(v.key || ''); });
         var score = function (v) { return (v.type === 'Trailer' ? 8 : v.type === 'Teaser' ? 4 : 0) + (v.official ? 2 : 0) + (v.iso_639_1 === language ? 1 : 0); };
         list.sort(function (a, b) { return score(b) - score(a); });
-        cb(null, { trailer: list.length && score(list[0]) >= 4 ? list[0].key : '' });
+        var good = list.filter(function (v) { return score(v) >= 4; }).slice(0, 5).map(function (v) { return v.key; });
+        cb(null, { trailer: good[0] || '', trailers: good });   // the next best too (see pageOf)
       });
     }
     /* A movie's or show's page in My media (q.page with its TMDB id), in one request: its cast and crew with their

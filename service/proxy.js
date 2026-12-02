@@ -193,6 +193,17 @@ function backTrailerPage(id, sound) {
     'events:{onReady:function(e){' + (sound ? 'e.target.setVolume(60);' : 'e.target.mute();') + 'e.target.playVideo()},onStateChange:function(e){if(e.data===1)say("playing");else if(e.data===0)say("ended")},onError:function(){say("error")}}})}' +
     '</script><script src="https://www.youtube.com/iframe_api"></script></body></html>';
 }
+/* The trailer full screen (media-moviepage.js watchTrailer, /trailer?v=<id>): YouTube's player with its controls and
+   sound, through the iframe API so it can say when YouTube won't play it here (age-restricted, or the owner turned
+   off playing elsewhere: errors 101, 150, 152): postMessage({ tivibroTrailer: 'error' }), and TiviBro tries the next
+   trailer or the YouTube app, which can play it for a signed-in grown-up.  Only the 11-character id goes in. */
+function fullTrailerPage(id) {
+  return '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{position:fixed;left:0;top:0;width:100%;height:100%}</style></head><body><div id="p"></div>' +
+    '<script>function say(s,c){try{parent.postMessage({tivibroTrailer:s,code:c},"*")}catch(e){}}' +
+    'function onYouTubeIframeAPIReady(){new YT.Player("p",{videoId:"' + id + '",playerVars:{autoplay:1,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0},' +
+    'events:{onReady:function(e){e.target.playVideo()},onStateChange:function(e){if(e.data===1)say("playing");else if(e.data===0)say("ended")},onError:function(e){say("error",e.data)}}})}' +
+    '</script><script src="https://www.youtube.com/iframe_api"></script></body></html>';
+}
 function sameText(a, b) {
   var x = Buffer.from(String(a || '')), y = Buffer.from(String(b || ''));
   return x.length === y.length && require('crypto').timingSafeEqual(x, y);
@@ -311,8 +322,7 @@ function create(opts) {
     if (tm && tm[3]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin-when-cross-origin' }); return res.end(backTrailerPage(tm[1], tm[3] === 'sound')); }
     if (tm) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
-      return res.end('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0}</style></head><body>' +
-        '<iframe src="https://www.youtube.com/embed/' + tm[1] + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe></body></html>');
+      return res.end(fullTrailerPage(tm[1]));
     }
     if (req.url === '/ping') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, ALLOW)); return res.end(JSON.stringify({ ok: true, key: ctlTag, boot: boot, node: process.version, stats: stats, guide: 2, vod: 3, kv: 1, live: 1, convert: 1, preview: 1, sys: sys(), store: require('./storage').info() })); }
     /* The web editor and the phone app connection are switched on and off from TiviBro only.  On the
