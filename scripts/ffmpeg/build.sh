@@ -229,6 +229,8 @@ FF_COMPONENTS=(
   --enable-filter=aresample,aformat,anull,pan,abuffer,abuffersink,atrim,asetpts,anullsink,buffer,buffersink,scale,format,null,highpass,equalizer,acompressor,alimiter
   # From tb8: dynaudnorm (Even out the volume, service/convert.js fxChain) and volume.
   --enable-filter=dynaudnorm,volume
+  # From tb9: bwdif (LGPL, with NEON on aarch64), for Multiview's pictures of interlaced (1080i) channels (service/multiview.js).
+  --enable-filter=bwdif
 )
 
 FF_BASE=(
@@ -428,7 +430,7 @@ smoke_test() {
   "$q" "$bin" -hide_banner -h bsf=dovi_rpu 2>/dev/null | grep -q "p81" || { echo "  FAIL: dovi_rpu p81 missing" >&2; fail=1; }
   "$q" "$bin" -hide_banner -h bsf=dovi_rpu 2>/dev/null | grep -q "crop" || { echo "  FAIL: dovi_rpu crop missing" >&2; fail=1; }
   grep -qE "E +sup " <<<"$("$q" "$bin" -hide_banner -muxers 2>/dev/null)" || { echo "  FAIL: muxer sup missing" >&2; fail=1; }
-  for need in dynaudnorm volume; do
+  for need in dynaudnorm volume bwdif; do
     "$q" "$bin" -hide_banner -filters 2>/dev/null | grep -qE " $need " || { echo "  FAIL: filter $need missing" >&2; fail=1; }
   done
   local dmx; dmx="$("$q" "$bin" -hide_banner -demuxers 2>/dev/null)"

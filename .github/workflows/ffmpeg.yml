@@ -10,7 +10,7 @@ on:
       tag:
         description: Release tag to create or update
         required: true
-        default: ffmpeg-7.1-tb8
+        default: ffmpeg-7.1-tb9
 
 permissions:
   contents: write
