@@ -68,7 +68,7 @@ var Multiview = (function () {
 
   // A box: the video (main: the stage sits in it), pictures, or "Add a channel".
   function paint(b, i) {
-    if (b.img && (i === main || !b.c)) { stopPic(b); }
+    if (b.img && !b.keep && (i === main || !b.c)) { stopPic(b); }
     b.el.classList.toggle('main', i === main);
     b.el.classList.toggle('on', i === sel);
     b.el.classList.toggle('empty', !b.c);
@@ -123,12 +123,47 @@ var Multiview = (function () {
     s.style.left = b.r[0] + 'px'; s.style.top = b.r[1] + 'px'; s.style.width = b.r[2] + 'px'; s.style.height = b.r[3] + 'px';
   }
 
+  /* Whether a swap can hold a third connection for a moment: the two channels from different playlists, or a
+     login allowing three or more (Library.maxConn; unknown counts as no). */
+  function roomy(a, b) {
+    var pl = function (x) { var p = Store.plOf ? Store.plOf(x) : null; return p && p.id || ''; };
+    if (!a || !a.c) return false;
+    return pl(a.c) !== pl(b.c) || (Library.maxConn ? +Library.maxConn(pl(b.c)) || 0 : 0) >= 3;
+  }
+  /* A swap with room for a third connection, without a black box: the old channel's pictures start in its box
+     while its video still plays there (up to 4 s for their first picture), then the new channel's video starts
+     hidden while its box keeps showing its moving pictures, and shows in their place once it plays (or after 10 s).
+     webOS can't copy a frame of the video (drawImage gives black), so a still of it isn't possible. */
+  function swapSmooth(b, a) {
+    var v = document.getElementById('video'), s = stage(), done = false, gone = false;
+    b.keep = true;
+    paint(a, boxes.indexOf(a));                       // the old channel's pictures, under its video for now
+    function shown() {
+      if (done) return; done = true;
+      if (v) v.removeEventListener('playing', shown);
+      s.classList.remove('mv-wait'); b.keep = false; stopPic(b); paint(b, boxes.indexOf(b));
+    }
+    function go() {
+      if (gone || !open) return; gone = true;
+      s.classList.add('mv-wait'); placeStage();
+      if (v) v.addEventListener('playing', shown);
+      setTimeout(shown, 10000);
+      Views.startChannel(b.c, true);
+    }
+    if (a.img) a.img.el.addEventListener('load', go);
+    setTimeout(go, 4000);
+  }
+
   // The box with sound: its pictures stop first (a provider connection back), then its channel plays as video.
   function makeMain(i) {
     var b = boxes[i];
     if (!b || !b.c || i === main) return;
     var was = main;
     main = i;
+    if (was >= 0 && b.img && roomy(boxes[was], b)) {
+      Log.info('multiview', 'Sound from ' + Library.name(b.c) + ', pictures for ' + Library.name(boxes[was].c) + ' (both kept moving while they swap)');
+      return swapSmooth(b, boxes[was]);
+    }
     /* Its last picture stays in the box, still, until the video has its first frame (or 8 seconds), so the box
        doesn't go black while the channel connects; the other box's pictures follow as soon as the video let go. */
     if (b.img) { hold(b); stopPic(b); }
@@ -320,7 +355,7 @@ var Multiview = (function () {
     boxes.forEach(function (b) { if (b.img) { stopPic(b); } });
     if (root) { root.remove(); root = null; }
     document.body.classList.remove('mv-open');
-    var s = stage(); s.classList.remove('mv');
+    var s = stage(); s.classList.remove('mv', 'mv-wait');
     Log.info('multiview', 'Closed');
     if (full !== false && Views.playing) Views.goFull(); else Views.restoreKeys();
     return true;

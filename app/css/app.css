@@ -1813,6 +1813,7 @@ body.full .burn-veil{display:none}
 #mv{position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:6;pointer-events:none}
 body.mv-open #osd,body.mv-open #clock,body.mv-open .qpanel{display:none!important}
 .stage.mv{z-index:5;border-radius:10px}
+.stage.mv.mv-wait{visibility:hidden}
 .stage .mv-still{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;z-index:0}
 .mv-title{position:absolute;left:48px;top:12px;font-size:30px;font-weight:700;color:#fff;text-shadow:0 2px 8px #000}
 .mv-box{position:absolute;border-radius:10px;background:#000;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.14)}

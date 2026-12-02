@@ -82,11 +82,14 @@ function tile(req, res, ALLOW, log, port, q) {
   try { t.p = cp.spawn('nice', ['-n', '10', bin].concat(args(input, w, f, smooth)), { stdio: ['ignore', 'pipe', 'pipe'] }); }
   catch (e) { try { t.p = cp.spawn(bin, args(input, w, f, smooth), { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e2) { return res.end(); } }
   var err = '', busy = false, pend = [], step = 1000 / f, next = 0, timer = null, gaps = [], lastOut = 0;
+  var CUSHION = Math.max(4, Math.round(f * 0.4)), avgQ = -1;     // pictures held before showing, and the queue's average
   t.p.stderr.on('data', function (d) { if (err.length < 2000) err += d; });
   /* An even pace: ffmpeg hands pictures over in bursts (a channel's data comes in pieces), and an <img> shows each
-     the moment it comes, which looks choppy even at 30 a second.  So they wait in a short queue and go out one per
-     1/f of a second: a little faster while the queue grows, a little slower when it runs low (it starts with eight,
-     about a quarter of a second behind, enough for the bursts seen on a C2). */
+     the moment it comes, which looks choppy even at 30 a second.  So they wait in a queue and go out one per 1/f of
+     a second.  The queue starts with CUSHION (about 0.4 s) and is steered back to it gently, by at most 4% faster or
+     slower from its average over about a second: the earlier steering (25% faster past 20 waiting, 10% slower under
+     3) swung with every burst, and the pictures visibly sped up and slowed down.  Past two seconds behind it skips
+     back to the cushion once, rather than dropping a picture here and there. */
   function send(jpg) {
     t.frames++; t.bytes += jpg.length;
     if (t.frames === 1 && log) log({ lv: 'info', event: 'multiview tile first picture', id: t.id, ms: Date.now() - t.t0, w: w });
@@ -105,7 +108,8 @@ function tile(req, res, ALLOW, log, port, q) {
     busy = behind();
     if (busy) t.dropped++, t.behind = (t.behind || 0) + 1, pend.shift();   // the app hasn't taken the last ones: skip this
     else send(pend.shift());
-    next += step * (pend.length > 20 ? 0.8 : pend.length > 12 ? 0.92 : pend.length < 3 ? 1.1 : 1);
+    avgQ = avgQ < 0 ? pend.length : avgQ * 0.97 + pend.length * 0.03;            // about a second's average
+    next += step * Math.max(0.96, Math.min(1.04, 1 - (avgQ - CUSHION) * 0.004));
     var now = Date.now();
     if (next < now - step * 3) next = now;                       // far behind (a stall): from now
     timer = setTimeout(tick, Math.max(0, next - now));
@@ -113,8 +117,8 @@ function tile(req, res, ALLOW, log, port, q) {
   t.p.stdout.on('data', splitter(function (jpg) {
     if (t.closed) return;
     pend.push(jpg);
-    while (pend.length > 45) { pend.shift(); t.dropped++; }            // more than a second and a half behind: catch up
-    if (!timer && (next || pend.length >= 8 || !t.frames)) { if (!next) next = Date.now(); timer = setTimeout(tick, 0); }
+    if (pend.length > f * 2) { t.dropped += pend.length - CUSHION; pend.splice(0, pend.length - CUSHION); avgQ = CUSHION; }   // two seconds behind: skip back once
+    if (!timer && (next || pend.length >= CUSHION || !t.frames)) { if (!next) next = Date.now(); timer = setTimeout(tick, 0); }
   }));
   t.queued = function () { return pend.length; };
   t.pace = function () {
