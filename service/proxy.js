@@ -200,7 +200,7 @@ function backTrailerPage(id, sound) {
 function fullTrailerPage(id) {
   return '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{position:fixed;left:0;top:0;width:100%;height:100%}</style></head><body><div id="p"></div>' +
     '<script>function say(s,c){try{parent.postMessage({tivibroTrailer:s,code:c},"*")}catch(e){}}' +
-    'function onYouTubeIframeAPIReady(){new YT.Player("p",{videoId:"' + id + '",playerVars:{autoplay:1,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0},' +
+    'function onYouTubeIframeAPIReady(){new YT.Player("p",{videoId:"' + id + '",playerVars:{autoplay:1,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0,disablekb:1},' +
     'events:{onReady:function(e){e.target.playVideo()},onStateChange:function(e){if(e.data===1)say("playing");else if(e.data===0)say("ended")},onError:function(e){say("error",e.data)}}})}' +
     '</script><script src="https://www.youtube.com/iframe_api"></script></body></html>';
 }

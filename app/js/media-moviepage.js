@@ -299,7 +299,10 @@ var MediaMoviePage = (function () {
     var tried = [id], list = (alts[id] || [id]).slice();
     function onMsg(e) {
       var d = e && e.data;
-      if (!d || d.tivibroTrailer !== 'error' || !tr || tr.box !== box || e.source !== f.contentWindow) return;
+      if (!d || !d.tivibroTrailer || !tr || tr.box !== box || e.source !== f.contentWindow) return;
+      // YouTube's player can take the focus as it starts: the keys come back to TiviBro, so Back always works.
+      try { window.focus(); if (document.activeElement === f) f.blur(); } catch (x) {}
+      if (d.tivibroTrailer !== 'error') return;
       var next = list.filter(function (x) { return tried.indexOf(x) < 0; })[0];
       if (typeof Log !== 'undefined') Log.info('media', 'YouTube won\'t play trailer ' + tried[tried.length - 1] + ' here (' + d.code + ')' + (next ? ': trying another' : ': opening the YouTube app'));
       if (next) { tried.push(next); f.src = 'http://127.0.0.1:' + Net.port + '/trailer?v=' + next; return; }
