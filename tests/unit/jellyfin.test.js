@@ -89,6 +89,13 @@ M.start(async (srv) => {
     ok('the file through the door', r.s === 200 && r.b === 'MKV!' && srv.state.streamed.indexOf(mv.ratingKey) >= 0);
     r = await get('/jf/' + d.key + '/video/:/transcode/universal/start.m3u8?path=' + encodeURIComponent('/library/metadata/' + mv.ratingKey) + '&protocol=hls&maxVideoBitrate=8000&offset=600&session=s1');
     ok('the converter: sent to Jellyfin\'s HLS playlist through the same door, from 10 minutes, at most 8 Mbps', r.s === 302 && r.h.location.indexOf('/jf/' + d.key + '/Videos/' + mv.ratingKey + '/master.m3u8?') === 0 && /StartTimeTicks=6000000000/.test(r.h.location) && /MaxStreamingBitrate=8000000/.test(r.h.location), r.h.location);
+    ok('...converting the picture under a cap (not a copy), at the size asked', /EnableAutoStreamCopy=false/.test(r.h.location) && /VideoBitrate=7808000/.test(r.h.location), r.h.location);
+    const byP = async (id) => (await g('/library/sections/' + M.LIB_M + '/all?actor=' + id)).MediaContainer;
+    ok('a person\'s titles: Cast and crew carry the person\'s id, and actor= finds their films', mv.Role[0].id === 'p2' && (await byP('p2')).Metadata.length === 5 && (await byP('nobody')).Metadata.length === 0);
+    const sub = mv.Media[0].Part[0].Stream.filter((s) => s.streamType === 3)[0];
+    ok('a stream\'s id is Jellyfin\'s index plus one (0 is "off" on the screens)', sub.id === 3 && sub.index === 2, sub);
+    const r2 = await get('/jf/' + d.key + '/video/:/transcode/universal/start.m3u8?path=' + encodeURIComponent('/library/metadata/' + mv.ratingKey) + '&audioStreamID=2&subtitleStreamID=3&session=s2');
+    ok('...and back to Jellyfin\'s index when converting: sound 1, subtitles 2 burned in', /AudioStreamIndex=1&/.test(r2.h.location) && /SubtitleStreamIndex=2&/.test(r2.h.location) && /BreakOnNonKeyFrames=false/.test(r2.h.location), r2.h.location);
     r = await get(r.h.location);
     ok('...whose playlist comes back', r.s === 200 && /^#EXTM3U/.test(r.b));
     ok('a door path that isn\'t a picture or a video is refused', (await get('/jf/' + d.key + '/System/Configuration')).s === 404 && (await get('/jf/' + 'f'.repeat(48) + mv.thumb)).s === 404);

@@ -93,6 +93,7 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'jf-sho
     ok('Settings > Jellyfin: servers, who\'s watching, Browsing, Home shelves, Playing', /Servers/.test(set) && /Who's watching/.test(set) && /Browsing/.test(set) && /Home shelves/.test(set) && /Quality at home/.test(set), set.slice(0, 600));
     ok('Settings > Jellyfin says Jellyfin where Plex\'s said Plex', /your Jellyfin home/.test(set) && !/your Plex home/.test(set) && !/Watchlist row/.test(set), set.slice(0, 1200));
     await shot('4-settings');
+    ok('Online services links to Settings > Jellyfin', await ev(() => Settings.phone.page('keys', []).rows.some((r) => r.label === 'Jellyfin')));
     // The phone's Plex screens ask with src 'jellyfin'.
     const ph = await ev(() => JellyPhone.answer({ op: 'libs' }));
     ok('the phone\'s questions with src jellyfin: the libraries and where its pictures come from', ph.libs.length === 2 && Object.keys(ph.pics).length === 1 && ph.pics[Object.keys(ph.pics)[0]].kind === 'jellyfin', ph);

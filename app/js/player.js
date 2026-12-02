@@ -1497,7 +1497,10 @@ var Player = (function () {
         if (st.userPaused) return;
         var pr = playIt();
         if (pr && pr.catch) pr.catch(function () {});
-      } else if (now - st.at > (cur.swapFrom && !cur.swapPlayed ? 8000 : 15000 + need * 1000) ||
+      /* A media server's converter (cur.server) gets until after its own "start on what there is" time (SERVER_QUIET,
+         above): a slow server's first pieces (a Jellyfin seek restarts its converter, about 13 s on a busy one) were
+         given up on at 23 s with 6 s already buffered, just before they would have played. */
+      } else if (now - st.at > (cur.swapFrom && !cur.swapPlayed ? 8000 : cur.server ? SERVER_QUIET + 8000 + need * 1000 : 15000 + need * 1000) ||
           // The demuxer knows what the stream is (its codecs came) but after 8 s nothing it made could be
           // buffered: a format this pipeline can't play here, not a slow connection (issue #56: ESPN 3 ARG,
           // MP3 sound, 17 s twice on MPEG-TS, then the TV player played it in 1.3 s).  The same for HLS once its

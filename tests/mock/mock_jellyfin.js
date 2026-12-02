@@ -83,6 +83,7 @@ function route(state, req, res, body) {
       if (q.ParentId) { var inLib = i._lib === q.ParentId, child = i.ParentId === q.ParentId, under = child || i.SeriesId === q.ParentId; if (q.Recursive === 'true' ? !(inLib || under) : !child && !(inLib && (i.Type === 'Movie' || i.Type === 'Series'))) return false; }
       if (q.SearchTerm && i.Name.toLowerCase().indexOf(String(q.SearchTerm).toLowerCase()) < 0) return false;
       if (q.Genres && (i.Genres || []).indexOf(q.Genres) < 0) return false;
+      if (q.PersonIds && !(i.People || []).some(function (p) { return p.Id === q.PersonIds; })) return false;
       if (q.Filters === 'IsUnplayed' && state.played[uid + i.Id]) return false;
       if (q.Filters === 'IsPlayed' && !state.played[uid + i.Id]) return false;
       if (q.AnyProviderIdEquals) { var pv = String(q.AnyProviderIdEquals).split('.'); if (!i.ProviderIds || i.ProviderIds[pv[0]] !== pv[1]) return false; }

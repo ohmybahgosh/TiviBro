@@ -511,6 +511,8 @@ var Settings = (function () {
       // Trakt has no key to paste (a code on trakt.tv/activate).  What goes to it and comes back, and its lists, stay on My media.
       .concat(typeof Trakt === 'undefined' ? [] : [head('Trakt: watch history and lists')].concat(traktAccount(), [link('Trakt history and lists', 'What goes to Trakt and comes back, and its lists as shelves.', 'media', function () { return T('In {x}', { x: T('My media') }); })]));
     if (typeof Plex !== 'undefined') out.push(head('Plex: your own server'), link('Plex account', 'Sign in, choose servers and libraries.', 'plex', function () { return Plex.signedIn() ? T('Signed in') : T('Not signed in'); }));
+    // Jellyfin's servers live in Settings > Jellyfin (offered once Jellyfin is: jellyfin.js preview).
+    if (typeof Jellyfin !== 'undefined' && Jellyfin.preview()) out.push(link('Jellyfin', 'Find one on your network or add it by its address, then sign in.', 'jellyfin', function () { return Jellyfin.signedIn() ? T('Signed in') : T('Not signed in'); }));
     return out;
   }
   /* A section's row for an online service (TMDB from Movies and shows, OpenSubtitles from Audio and subtitles):

@@ -149,13 +149,13 @@ function sec(d) { var t = d ? Date.parse(d) : NaN; return isNaN(t) || t < 0 ? un
 function img(id, type) { return '/Items/' + id + '/Images/' + type; }
 // Plex's names for a picture's size: "4k", "1080", "720", "sd".
 function resolution(w, h) { return w >= 3200 || h >= 2000 ? '4k' : w >= 1800 || h >= 1000 ? '1080' : w >= 1200 || h >= 700 ? '720' : 'sd'; }
-/* An item's streams as Plex's Stream list: 1 video, 2 sound, 3 subtitles; id is Jellyfin's stream index (what the
-   player asks the server's converter for). */
+/* An item's streams as Plex's Stream list: 1 video, 2 sound, 3 subtitles; id is Jellyfin's stream index plus one
+   (Plex's screens take id 0 for subtitles off, and an outside subtitle file is Jellyfin's index 0), index is its own. */
 function streams(i, ms) {
   return (ms.MediaStreams || []).map(function (s) {
     var t = s.Type === 'Video' ? 1 : s.Type === 'Audio' ? 2 : s.Type === 'Subtitle' ? 3 : 0;
     if (!t) return null;
-    var o = { id: s.Index, streamType: t, index: s.Index, codec: String(s.Codec || '').toLowerCase(), displayTitle: s.DisplayTitle || '', extendedDisplayTitle: s.DisplayTitle || '', language: s.Language || '', languageCode: s.Language || '', title: s.Title || '' };
+    var o = { id: s.Index + 1, streamType: t, index: s.Index, codec: String(s.Codec || '').toLowerCase(), displayTitle: s.DisplayTitle || '', extendedDisplayTitle: s.DisplayTitle || '', language: s.Language || '', languageCode: s.Language || '', title: s.Title || '' };
     if (t === 1) { o.width = s.Width; o.height = s.Height; o.bitrate = s.BitRate ? Math.round(s.BitRate / 1000) : undefined; if (s.VideoRangeType && /DOVI/i.test(s.VideoRangeType)) o.DOVIPresent = true; }
     if (t === 2) { o.channels = s.Channels; o.audioChannelLayout = s.ChannelLayout || ''; o.selected = s.Index === ms.DefaultAudioStreamIndex; }
     if (t === 3) {
@@ -186,9 +186,9 @@ function plexItem(i, lib) {
     thumb: tags.Primary ? img(i.Id, 'Primary') : t === 'episode' && i.SeriesId ? img(i.SeriesId, 'Primary') : undefined,
     art: (i.BackdropImageTags || []).length ? img(i.Id, 'Backdrop') : i.ParentBackdropItemId ? img(i.ParentBackdropItemId, 'Backdrop') : undefined,
     Genre: (i.Genres || []).map(function (g) { return { tag: g }; }),
-    Director: (i.People || []).filter(function (p) { return p.Type === 'Director'; }).map(function (p) { return { tag: p.Name }; }),
+    Director: (i.People || []).filter(function (p) { return p.Type === 'Director'; }).map(function (p) { return { tag: p.Name, id: p.Id, thumb: p.PrimaryImageTag ? img(p.Id, 'Primary') : '' }; }),
     Writer: (i.People || []).filter(function (p) { return p.Type === 'Writer'; }).map(function (p) { return { tag: p.Name }; }),
-    Role: (i.People || []).filter(function (p) { return p.Type === 'Actor' || p.Type === 'GuestStar'; }).slice(0, 30).map(function (p) { return { tag: p.Name, role: p.Role || '', thumb: p.PrimaryImageTag ? img(p.Id, 'Primary') : '' }; }),
+    Role: (i.People || []).filter(function (p) { return p.Type === 'Actor' || p.Type === 'GuestStar'; }).slice(0, 30).map(function (p) { return { tag: p.Name, id: p.Id, role: p.Role || '', thumb: p.PrimaryImageTag ? img(p.Id, 'Primary') : '' }; }),
     Guid: Object.keys(i.ProviderIds || {}).map(function (k) { return { id: k.toLowerCase() + '://' + i.ProviderIds[k] }; })
   };
   if (tags.Logo) m.Image = [{ type: 'clearLogo', url: img(i.Id, 'Logo') }];
@@ -262,6 +262,8 @@ function get(q, path, cb) {
     o.IncludeItemTypes = a.collection ? '' : a.type === '2' || (lib && lib.type === 'show' && a.type !== '1') ? 'Series' : 'Movie';
     if (a.unwatched === '1') o.Filters = 'IsUnplayed';
     if (a.genre) o.Genres = a.genre;
+    // A person's titles (Cast and crew on a page): Plex's actor= or director= with the person's id.
+    var who = String(a.actor || a.director || ''); if (who) { if (!validId(who)) return cb(failure('bad')); o.PersonIds = who; }
     if (a.guid) { var g = /^([a-z]+):\/\/(.+)$/.exec(a.guid); if (!g) return cb(null, container([])); o.AnyProviderIdEquals = g[1].charAt(0).toUpperCase() + g[1].slice(1) + '.' + g[2]; }
     items(q, o, lib, function (f2, list2, total) { cb(f2, f2 ? null : container(list2, { totalSize: total, offset: start, librarySectionID: m[1] })); });
   });
@@ -440,8 +442,9 @@ function translate(rest, key) {
       if (size) { o.MaxWidth = +size[1]; o.MaxHeight = +size[2]; }
     } else { o.MaxStreamingBitrate = 120000000; o.BreakOnNonKeyFrames = 'false'; }
     if (a.offset && +a.offset > 0) o.StartTimeTicks = Math.round(+a.offset * 1e7);
-    if (a.audioStreamID) o.AudioStreamIndex = a.audioStreamID;
-    if (a.subtitleStreamID) { o.SubtitleStreamIndex = a.subtitleStreamID; o.SubtitleMethod = 'Encode'; }
+    // The screens' stream ids are Jellyfin's index plus one (streams()).
+    if (+a.audioStreamID > 0) o.AudioStreamIndex = +a.audioStreamID - 1;
+    if (+a.subtitleStreamID > 0) { o.SubtitleStreamIndex = +a.subtitleStreamID - 1; o.SubtitleMethod = 'Encode'; }
     return { redirect: '/jf/' + key + '/Videos/' + m[1] + '/master.m3u8?' + qs(o) };
   }
   return DOOR_PATHS.test(x.p) ? { path: rest } : null;
