@@ -1440,6 +1440,9 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 /* With the corner picture the chips wrap to a third line: a little tighter, and homePaint scrolls the focus into view. */
 #viewSettings.pip.home .set-home{display:flex;flex-direction:column;gap:16px}#viewSettings.pip.home .sh-tile{display:flex;flex-direction:column;padding:18px 22px;gap:8px}#viewSettings.pip.home .sh-chip{width:calc(33.333% - 14px);min-height:60px;padding:8px 12px;font-size:20px}#viewSettings.pip.home .sh-status{padding:16px 24px}
 .set-home.hidden{display:none}
+/* Each part keeps its own height: older TVs (Chromium 79, webOS 6) squeezed the status card and the rows of
+   tiles into each other and under the hint bar (issue #237).  The list moves by scrolling, never by shrinking. */
+.set-home > *{flex-shrink:0}
 /* More below the screen's edge (settings.js moreCue): the bottom fades out and a small cue in the hint
    bar's empty right end names the next group, clear of the tiles (Bob, Dec 1: in the middle it covered them as they scrolled up). */
 .set-home.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 150px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 150px),transparent)}
