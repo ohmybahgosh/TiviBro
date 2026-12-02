@@ -28,11 +28,11 @@ var crypto = require('crypto'), zlib = require('zlib'), cp = require('child_proc
 var Storage = require('./storage');
 
 /* ---------- the release (the lead fills in the hashes after running the build) ---------- */
-var TAG = 'ffmpeg-7.1-tb8';   // tb8: dovi_rpu crop (a cropped Dolby Vision picture's L5 bars cleared, either way, any profile), the sup muxer and demuxer, dynaudnorm and volume; tb7: VC-1, VP8/VP9, MPEG-1, ALAC, WMA and LATM decoders, MPEG-PS, ASF, Ogg and WAV files, spdif (IEC 61937) out; tb6: the dialogue boost filters (highpass, equalizer, acompressor, alimiter); tb5: built for speed (-O3, not --enable-small) and with HLS, for Multiview; tb4: no L5 letterbox for a cropped remux; tb3: dovi_rpu with p81 (Dolby Vision 7 as 8.1, convert.js); tb2: video decoders and JPEG for seek previews
+var TAG = 'ffmpeg-7.1-tb9';   // tb9: bwdif (Multiview's interlaced channels); tb8: dovi_rpu crop (a cropped Dolby Vision picture's L5 bars cleared, either way, any profile), the sup muxer and demuxer, dynaudnorm and volume; tb7: VC-1, VP8/VP9, MPEG-1, ALAC, WMA and LATM decoders, MPEG-PS, ASF, Ogg and WAV files, spdif (IEC 61937) out; tb6: the dialogue boost filters (highpass, equalizer, acompressor, alimiter); tb5: built for speed (-O3, not --enable-small) and with HLS, for Multiview; tb4: no L5 letterbox for a cropped remux; tb3: dovi_rpu with p81 (Dolby Vision 7 as 8.1, convert.js); tb2: video decoders and JPEG for seek previews
 var BASE = 'https://github.com/ohmybahgosh/TiviBro/releases/download/' + TAG + '/';
 var SHA256 = {
-  armv7: '4dc279c1e7793a8176e0e476fb8a3849706ba3029b30625c4d57f2893763e72f',
-  aarch64: '538ab0f78d63e289ef8795142bd910d299fa87d868370218af1576e84e2eae15'
+  armv7: 'b23e041ef7c7a7240bd589e82c27039e2af392e84121de873f6e3501f4d1ab34',
+  aarch64: 'def4d06da48a4a20edaec16c440ad2bd9dcdce909e84016d264250f7b3f6d04e'
 };
 var MAX_BYTES = 16 * 1024 * 1024;           // the .gz is about 3 MB; anything far bigger is not it
 

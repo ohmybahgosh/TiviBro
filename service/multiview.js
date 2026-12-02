@@ -42,7 +42,9 @@ function args(input, w, f, smooth) {
        with it. */
     .concat(['-re']).concat([
     '-i', input, '-an', '-sn', '-dn',
-    '-vf', 'scale=' + w + ':-2', '-pix_fmt', 'yuvj420p',
+    /* Interlaced channels (most US cable news and sports at 1080i) deinterlaced first, only the frames marked so
+       (bwdif, from converter tb9): scaled as they were, each picture mixed two moments and motion stuttered. */
+    '-vf', 'bwdif=mode=send_frame:deint=interlaced,scale=' + w + ':-2', '-pix_fmt', 'yuvj420p',
     '-c:v', 'mjpeg', '-q:v', '7', '-r', String(f),
     '-f', 'mjpeg', 'pipe:1']);
 }
