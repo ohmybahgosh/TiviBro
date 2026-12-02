@@ -429,9 +429,16 @@ function translate(rest, key) {
   if (x.p === '/video/:/transcode/universal/start.m3u8') {
     var m = /^\/library\/metadata\/([A-Za-z0-9-]+)$/.exec(String(a.path || ''));
     if (!m) return null;
-    var o = { MediaSourceId: a.mediaSourceId || m[1], VideoCodec: 'h264', AudioCodec: 'aac,ac3,eac3', TranscodingMaxAudioChannels: 6, SegmentContainer: 'ts', MinSegments: 1, BreakOnNonKeyFrames: 'true',
+    var o = { MediaSourceId: a.mediaSourceId || m[1], VideoCodec: 'h264', AudioCodec: 'aac,ac3,eac3', TranscodingMaxAudioChannels: 6, SegmentContainer: 'ts', MinSegments: 1,
       PlaySessionId: a.session || crypto.randomBytes(8).toString('hex'), DeviceId: 'tivibro' };
-    if (a.maxVideoBitrate) o.MaxStreamingBitrate = nOf(a.maxVideoBitrate, 0) * 1000; else o.MaxStreamingBitrate = 120000000;
+    /* A quality cap: the picture really made smaller (Jellyfin copies an H.264 picture as it is unless told not to),
+       at most that rate and size, with pieces cut where the playlist says (so a seek lands where it should).  No cap:
+       the picture copied when it can, cut at its own keyframes. */
+    var cap = nOf(a.maxVideoBitrate, 0), size = /^(\d+)x(\d+)$/.exec(String(a.videoResolution || ''));
+    if (cap > 0) {
+      o.MaxStreamingBitrate = cap * 1000; o.VideoBitrate = Math.max(300000, cap * 1000 - 192000); o.EnableAutoStreamCopy = 'false'; o.AllowVideoStreamCopy = 'false'; o.BreakOnNonKeyFrames = 'true';
+      if (size) { o.MaxWidth = +size[1]; o.MaxHeight = +size[2]; }
+    } else { o.MaxStreamingBitrate = 120000000; o.BreakOnNonKeyFrames = 'false'; }
     if (a.offset && +a.offset > 0) o.StartTimeTicks = Math.round(+a.offset * 1e7);
     if (a.audioStreamID) o.AudioStreamIndex = a.audioStreamID;
     if (a.subtitleStreamID) { o.SubtitleStreamIndex = a.subtitleStreamID; o.SubtitleMethod = 'Encode'; }
