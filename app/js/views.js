@@ -199,6 +199,22 @@ var Views = (function () {
     while (keptOrder.length > max) delete keptLogos[keptOrder.shift()];
   }
 
+  /* Logos ready before they're needed (issue #241, on alpha 257: logos came at once on a group seen before, but a
+     group seen for the first time still filled in one by one, 300 to 800 ms).  While the remote rests on a group in
+     the list, that group's first screenful and the groups either side of it are fetched and kept (keepLogo), so
+     the next group opened, or one step further, has its logos already.  list: the group list's items, i: the one
+     focused. */
+  var WARM_ROWS = 14;
+  function warmGroup(gid) {
+    if (!gid) return;
+    var chans; try { chans = L.channels(gid) || []; } catch (e) { return; }
+    for (var k = 0; k < chans.length && k < WARM_ROWS; k++) { var lg = logoOf(chans[k]); if (lg) keepLogo(logoSrc(lg)); }
+  }
+  var warmDeb = U.debounce(function (list, i) {
+    [i, i + 1, i - 1].forEach(function (j) { var g = list && list[j]; if (g && !g.head) warmGroup(g.id); });
+  }, 150);
+  function warmAround(list, i) { warmDeb(list, i); }
+
   // Only what changed: writing the same words again still makes the TV lay the row out again.
   function txt(el, s) { s = s == null ? '' : String(s); if (el.textContent !== s) el.textContent = s; }
   function renderChan(row, c) {
@@ -609,7 +625,7 @@ var Views = (function () {
     if (groupLocked(g)) { curGroup = g.id; chansVL.setItems([], 0); $('chanTitle').textContent = g.name + '  locked'; return; }
     showGroup(g.id); Store.edits.lastGroup = g.id; Store.saveEdits();
   }, 220);
-  function onGroupSel(i, g) { groupDeb(g); }
+  function onGroupSel(i, g) { groupDeb(g); warmAround(groupsVL.items, i); }
 
   var previewDeb = U.debounce(function () {
     var c = chansVL.current();
@@ -3018,7 +3034,7 @@ var Views = (function () {
     pipUpdate: pipUpdate, pipStop: pipStop, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, startChannel: startChannel, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
-    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, logosChanged: logosChanged, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
+    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
     get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get vod() { return vod; }, runAction: runAction,
@@ -3178,6 +3194,7 @@ var Guide = (function () {
     gid = g.id; remember();
     setHead(L.groupName(gid));
     groupDeb();
+    Views.warmAround(groupsVL.items, i);
   }
   function remember() { Views.group = gid; Store.edits.lastGroup = gid; Store.saveEdits(); }
 
