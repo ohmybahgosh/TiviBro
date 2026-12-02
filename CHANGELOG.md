@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 255, 2026-12-02)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 255
 
 - **Trailers YouTube won't play inside other apps** (age-restricted, or kept to YouTube by their owner) **now play anyway:** TiviBro tries the movie's next trailer, then opens it in the TV's YouTube app, instead of showing YouTube's refusal.
 
@@ -8,11 +12,7 @@
 
 - **A slow Plex server's converted video is given time to start** instead of being retried just before it would have played.
 
-## 0.6.0 (alpha 254, 2026-12-02)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 254
+### In alpha 254
 
 - **The channel's logo in the info panel,** before its number and name (discussion #239).  Settings > Playback can turn it off.
 
