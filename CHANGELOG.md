@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Multiview swaps without a black box:** with a login that allows three connections or more, or channels from two playlists, both boxes keep moving while the sound changes over.  The box without sound moves at an even pace, without speeding up and slowing down.
+
+- **The rewind buffer recovers faster** after the provider drops a channel: the TV's own player takes over after 6 seconds without a picture, instead of 40.
+
+- **Reports from frozen helpers** now carry what the helper was last doing on rooted TVs (the part of alpha 256's report change that didn't reach them).
+
 ## 0.6.0 (alpha 256, 2026-12-02)
 
 Pre-release: expect rough edges, and keep a backup before installing.
