@@ -1,16 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 254, 2026-12-02)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 254
 
 - **The Settings home keeps its spacing on older TVs** (webOS 6 and before): the status card and the rows of sections were squeezed together and the last row hid under the hints (issue #237).
 
 - **A live channel with converted sound opens at live again** when TiviBro is reopened soon after closing.  It picked up where it was left, further behind each time (issue #226).
 
-## 0.6.0 (alpha 253, 2026-12-01)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 253
+### In alpha 253
 
 - **A profile's PIN is asked as soon as TiviBro opens,** before the other playlists load, and again when the TV brings it back from the background or opens it while it was still running (discussion #184).
 
