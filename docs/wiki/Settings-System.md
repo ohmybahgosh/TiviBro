@@ -44,7 +44,7 @@ Your version, new versions from GitHub, and finding out what's wrong.  See [Upda
 | **View app log with earlier sessions** | | Includes the sessions before, useful after a crash or restart. |
 | **View network helper log** | | Every request the helper made: status, time, size, and the network error if any. |
 | **Report a problem in the menu** | On · **Off** | Release versions: puts **Report a problem** at the bottom of the menu bar, one press from anywhere (test versions always have it). |
-| **Detailed logging** | On · **Off** | Also logs every request and buffer event.  Turn it on while chasing a problem.  It stays on until you turn it off. |
+| **Detailed logging** | On · **Off** | Also logs every request and buffer event.  Turn it on while chasing a problem.  It stays on until you turn it off.  On a TV with 1 GB of memory, TiviBro turns it on by itself for three days after it closes while playing or its helper freezes, so the next report says why; turning it off ends that. |
 | **Clear log** | | Empties the log. |
 | **What this TV can play ›** | | Every video, HDR and sound format, and which player handles it on this TV.  It combines the TV's own answers with what LG TVs are known to do (Dolby Vision and DTS aren't always reported correctly).  **Converted sound** says which formats the audio converter turns into Dolby Digital on this TV, and **Audio converter** whether it is there. |
 | **Playing now** | (information) | The current stream's format and player. |

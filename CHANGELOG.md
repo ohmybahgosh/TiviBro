@@ -1,10 +1,16 @@
 # Changelog
 
-## 0.6.0 (alpha 255, 2026-12-02)
+## 0.6.0 (alpha 256, 2026-12-02)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 255
+### New in alpha 256
+
+- **Plex's libraries show in the phone app and the web editor** instead of "Reading the libraries…" for good (issue #240).
+
+- **Better reports from TVs with 1 GB of memory:** after TiviBro closes while playing, or its helper freezes, Detailed logging turns on by itself for three days, and a report now includes what a frozen helper was last doing and the TV's free memory (issues #235, #238).
+
+### In alpha 255
 
 - **Trailers YouTube won't play inside other apps** (age-restricted, or kept to YouTube by their owner) **now play anyway:** TiviBro tries the movie's next trailer, then opens it in the TV's YouTube app, instead of showing YouTube's refusal.
 
