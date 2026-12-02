@@ -849,6 +849,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
   <a href="https://github.com/abada89" title="abada89: 5 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/185412895?v=4&amp;s=96" width="48" height="48" alt="abada89"></a>
   <a href="https://github.com/Hitesh04444" title="Hitesh04444: 5 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/289120057?v=4&amp;s=96" width="48" height="48" alt="Hitesh04444"></a>
   <a href="https://github.com/LordDonkey" title="LordDonkey: 2 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/52051804?v=4&amp;s=96" width="48" height="48" alt="LordDonkey"></a>
+  <a href="https://github.com/alexta96" title="alexta96: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/18394821?v=4&amp;s=96" width="48" height="48" alt="alexta96"></a>
   <a href="https://github.com/bl4xor" title="bl4xor: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/123498914?v=4&amp;s=96" width="48" height="48" alt="bl4xor"></a>
   <a href="https://github.com/doubleraz" title="doubleraz: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/260060622?v=4&amp;s=96" width="48" height="48" alt="doubleraz"></a>
   <a href="https://github.com/rogerinho131" title="rogerinho131: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/357815305?v=4&amp;s=96" width="48" height="48" alt="rogerinho131"></a>
@@ -861,6 +862,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
 - **[abada89](https://github.com/abada89)**: 5 ideas and bug reports
 - **[Hitesh04444](https://github.com/Hitesh04444)**: 5 ideas and bug reports
 - **[LordDonkey](https://github.com/LordDonkey)**: 2 ideas and bug reports
+- **[alexta96](https://github.com/alexta96)**: 1 idea or bug report
 - **[bl4xor](https://github.com/bl4xor)**: 1 idea or bug report
 - **[doubleraz](https://github.com/doubleraz)**: 1 idea or bug report
 - **[rogerinho131](https://github.com/rogerinho131)**: 1 idea or bug report
