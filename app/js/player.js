@@ -1500,7 +1500,10 @@ var Player = (function () {
       /* A media server's converter (cur.server) gets until after its own "start on what there is" time (SERVER_QUIET,
          above): a slow server's first pieces (a Jellyfin seek restarts its converter, about 13 s on a busy one) were
          given up on at 23 s with 6 s already buffered, just before they would have played. */
-      } else if (now - st.at > (cur.swapFrom && !cur.swapPlayed ? 8000 : cur.server ? SERVER_QUIET + 8000 + need * 1000 : 15000 + need * 1000) ||
+      /* The rewind buffer (cur.tshift) is the channel's copy on the TV's own drive: it starts in a second or two, so
+         once it has played, 6 s without a picture is the copy's player stuck, not the provider (a provider drop left HLS at 0.1 s
+         buffered across a break in the copy for 19 s, twice, before the TV player played it at once). */
+      } else if (now - st.at > (cur.swapFrom && !cur.swapPlayed ? 8000 : cur.server ? SERVER_QUIET + 8000 + need * 1000 : cur.tshift && cur.everPlayed ? 6000 + need * 1000 : 15000 + need * 1000) ||
           // The demuxer knows what the stream is (its codecs came) but after 8 s nothing it made could be
           // buffered: a format this pipeline can't play here, not a slow connection (issue #56: ESPN 3 ARG,
           // MP3 sound, 17 s twice on MPEG-TS, then the TV player played it in 1.3 s).  The same for HLS once its
@@ -1519,7 +1522,8 @@ var Player = (function () {
           if (!cur.vodWaitSaid) { cur.vodWaitSaid = true; Log.info('player', 'Just after a movie on this portal: waiting for it to let the movie go, on the same player'); }
           return reconnect(myToken, 'The provider is still closing the movie (one stream at a time), waiting');
         }
-        if (cur.noPic[st.kind] >= 2 && !cur.swapFrom) {
+        // On the rewind buffer once is enough (the copy is there; see the 6 s above).
+        if ((cur.noPic[st.kind] >= 2 || (cur.tshift && cur.everPlayed && st.kind === 'hls')) && !cur.swapFrom) {
           // A format the built-in pipelines can't show goes to the TV player first, also for a channel that is
           // back from its other versions (issue #66: HLS, MPEG-TS and HLS again, 53 s, before the TV player).
           var np = lateEngine(st.kind, fmtFail);
