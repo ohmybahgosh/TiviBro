@@ -801,7 +801,8 @@ function makePlexPage(K) {
      rows (rowsFor), the facts and badges as the page writes them, whether it has a trailer, and for a show or a
      season the label of its Play button (the episode it would play). */
   function pageData(server, key) {
-    var k = /^[0-9]{1,12}$/.test(String(key || '')) ? String(key) : '';
+    // Plex's keys are numbers; Jellyfin's are 32 hex digits.
+    var k = /^([0-9]{1,12}|[0-9a-f]{32})$/.test(String(key || '')) ? String(key) : '';
     if (!k) return Promise.reject(new Error(T('That isn\'t a Plex title.')));
     return Plex.call(server, '/library/metadata/' + k + '?includeExtras=1&includeRelated=1&includeOnDeck=1&includeGuids=1&includeImages=1').then(function (j) {
       var m = (mc(j).Metadata || [])[0];

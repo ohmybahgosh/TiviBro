@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Subscriptions
 import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.rounded.ChangeHistory
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,7 +61,7 @@ private fun tabIcon(t: String): ImageVector = when (t) {
     "Shows" -> Icons.Rounded.Tv
     "My media" -> Icons.Rounded.VideoLibrary
     "Plex" -> Icons.Rounded.Subscriptions
-    "Jellyfin" -> Icons.Rounded.VideoLibrary
+    "Jellyfin" -> Icons.Rounded.ChangeHistory
     else -> Icons.Rounded.Settings
 }
 

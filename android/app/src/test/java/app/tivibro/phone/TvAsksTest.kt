@@ -79,7 +79,7 @@ class TvAsksTest {
         assertEquals("Sports", Shortcut.tab(Shortcut.SPORTS, null))
         assertTrue(Shortcut.RECORDINGS in Shortcut.forTv(NowState(rev = 1, open = true, rec = true)))
         assertFalse(Shortcut.RECORDINGS in Shortcut.forTv(NowState(rev = 1, open = true, rec = false)))
-        val all = NowState(rev = 1, open = true, movies = true, series = true, media = true, onnow = true, rec = true, sports = true, plex = true)
+        val all = NowState(rev = 1, open = true, movies = true, series = true, media = true, onnow = true, rec = true, sports = true, plex = true, jellyfin = true)
         assertEquals(Shortcut.entries.toList(), Shortcut.forTv(all))
         val none = NowState(rev = 1, open = true, movies = false, series = false, media = false, onnow = false)
         assertFalse(Shortcut.VOD in Shortcut.forTv(none))
@@ -90,6 +90,10 @@ class TvAsksTest {
         assertFalse(Shortcut.PLEX in unknown)
         assertEquals(Shortcut.PLEX, Shortcut.forTv(all)[Shortcut.forTv(all).indexOf(Shortcut.MEDIA) + 1])
         assertEquals("Plex", Shortcut.tab(Shortcut.PLEX, all))
+        // Jellyfin: right after Plex, once the TV has a Jellyfin library; it opens the Jellyfin tab.
+        assertFalse(Shortcut.JELLYFIN in unknown)
+        assertEquals(Shortcut.JELLYFIN, Shortcut.forTv(all)[Shortcut.forTv(all).indexOf(Shortcut.PLEX) + 1])
+        assertEquals("Jellyfin", Shortcut.tab(Shortcut.JELLYFIN, all))
     }
 
     @Test fun recordingsFromTheTv() {
