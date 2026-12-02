@@ -185,7 +185,21 @@ function dirOf(k) { return path.join(root(), k); }
 function readMeta(k) { try { return JSON.parse(fs.readFileSync(path.join(dirOf(k), 'meta.json'), 'utf8')); } catch (e) { return null; } }
 
 /* ---------- one load ---------- */
-var jobs = {}, descIdx = {};
+var jobs = {}, descIdx = {}, idxUsed = {};
+/* A guide's description index (channel id -> where its descriptions are in desc.json), read when a description is
+   asked for.  It was kept for good: on a big list with several guides, a few MB of small objects in the helper's
+   memory all day on 1 GB TVs (issue #244).  Let go 2 minutes after its last use; reading it again is quick. */
+function loadIdx(k) {
+  try { descIdx[k] = JSON.parse(fs.readFileSync(path.join(dirOf(k), 'desc.idx'), 'utf8')); } catch (e) { return null; }
+  idxUsed[k] = Date.now();
+  return descIdx[k];
+}
+setInterval(function () {
+  var now = Date.now();
+  Object.keys(descIdx).forEach(function (k) { if (now - (idxUsed[k] || 0) > 120000) { delete descIdx[k]; delete idxUsed[k]; } });
+}, 60000).unref();
+// What this keeps in memory now, for the helper's own record (service.js lagDoing).
+function held() { return Object.keys(descIdx).length; }
 
 function start(body, log) {
   var k = keyOf(body.pl, body.kind), old = jobs[k];
@@ -525,8 +539,8 @@ function status(k) {
   return o;
 }
 function desc(k, id, cb) {
-  var ix = descIdx[k];
-  if (!ix) { try { ix = descIdx[k] = JSON.parse(fs.readFileSync(path.join(dirOf(k), 'desc.idx'), 'utf8')); } catch (e) { return cb(null, []); } }
+  var ix = descIdx[k]; if (ix) idxUsed[k] = Date.now();
+  if (!ix) { ix = loadIdx(k); if (!ix) return cb(null, []); }
   var at = ix[id];
   if (!at) return cb(null, []);
   fs.open(path.join(dirOf(k), 'desc.json'), 'r', function (err, fd) {
@@ -540,8 +554,8 @@ function desc(k, id, cb) {
    page of channels), cut to `cut` characters: { id: text }.  [[id, i], ...], i the programme's place in that
    channel's list.  One file, read a channel at a time; at most 200 asked. */
 function descs(k, want, cut, cb) {
-  var ix = descIdx[k];
-  if (!ix) { try { ix = descIdx[k] = JSON.parse(fs.readFileSync(path.join(dirOf(k), 'desc.idx'), 'utf8')); } catch (e) { return cb(null, {}); } }
+  var ix = descIdx[k]; if (ix) idxUsed[k] = Date.now();
+  if (!ix) { ix = loadIdx(k); if (!ix) return cb(null, {}); }
   var list = (want || []).filter(function (w) { return w && ix[w[0]] && +w[1] >= 0; }).slice(0, 200), out = {}, n = 0;
   if (!list.length) return cb(null, out);
   fs.open(path.join(dirOf(k), 'desc.json'), 'r', function (err, fd) {
@@ -562,8 +576,8 @@ function descs(k, want, cut, cb) {
    characters.  For Search and My teams: a local station's "NFL Football" says the teams only there.
    Read in 4 MB steps, and only a channel whose descriptions match is parsed. */
 function find(k, words, max, cb) {
-  var ix = descIdx[k];
-  if (!ix) { try { ix = descIdx[k] = JSON.parse(fs.readFileSync(path.join(dirOf(k), 'desc.idx'), 'utf8')); } catch (e) { return cb(null, []); } }
+  var ix = descIdx[k]; if (ix) idxUsed[k] = Date.now();
+  if (!ix) { ix = loadIdx(k); if (!ix) return cb(null, []); }
   var terms = (words || []).map(function (w) { return String(w).trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'); }).filter(function (w) { return w.length >= 2; }).slice(0, 400);
   if (!terms.length) return cb(null, []);
   var rx = new RegExp('(?:^|[^a-z0-9\u00c0-\uffff])(?:' + terms.join('|') + ')(?![a-z0-9\u00c0-\uffff])', 'i');
@@ -659,4 +673,4 @@ function busy() {
 function forgetAll() { descIdx = {}; }
 // A guide load under way (any phase), for usage.js: its ".tmp" folder is in use.
 function running() { return Object.keys(jobs).some(function (k) { return !!jobs[k]; }); }
-module.exports = { forgetAll: forgetAll, running: running, busy: busy, saidGap: saidGap, hoursOff: hoursOff, movieFlag: movieFlag, withSub: withSub, handle: handle, norm: norm, unprefixed: unprefixed, tagCountry: tagCountry, regional: regional, start: start, status: status, keyOf: keyOf, root: root, find: find, descs: descs };
+module.exports = { held: held, forgetAll: forgetAll, running: running, busy: busy, saidGap: saidGap, hoursOff: hoursOff, movieFlag: movieFlag, withSub: withSub, handle: handle, norm: norm, unprefixed: unprefixed, tagCountry: tagCountry, regional: regional, start: start, status: status, keyOf: keyOf, root: root, find: find, descs: descs };

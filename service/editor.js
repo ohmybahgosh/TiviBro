@@ -77,7 +77,7 @@ function create(log) {
   log = log || function () {};
   var st = {
     server: null, port: 0, password: '', tokens: {},
-    snapshot: null, snapRev: 0,          // what the app last sent
+    snapshot: null, snapRev: 0, chanBuf: null,   // what the app last sent: the channel list as text (channelsText), the rest as it came
     chanRev: 0,                          // bumps only when the channel list itself changes (issue #14)
     pending: null, pendingRev: 0,        // what a browser last saved, not yet applied by the app
     appliedRev: 0,                       // newest browser save the app has applied
@@ -111,6 +111,18 @@ function create(log) {
     res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer' });
     res.end(body);
+  }
+  /* The channel list as text (issue #244): kept as a parsed list, 57,000 channels were tens of MB of small
+     objects in the helper's memory for as long as the editor or the phone app was on, on TVs with 1 GB, and
+     every garbage collection walked them all (the helper "held up" 3 to 4 s at a time).  A Buffer is one
+     block outside the helper's heap; /api/state splices it back into its answer. */
+  function channelsText(j) {
+    return Buffer.from(JSON.stringify({ groups: Array.isArray(j.groups) ? j.groups : [], channels: Array.isArray(j.channels) ? j.channels : [] }).slice(1, -1), 'utf8');
+  }
+  // { ...head, data: { ...rest, groups, channels } } as one Buffer, the channel list from st.chanBuf.
+  function withChannels(head, rest) {
+    var h = JSON.stringify(head), r = JSON.stringify(rest);
+    return Buffer.concat([Buffer.from(h.slice(0, -1) + (h.length > 2 ? ',' : '') + '"data":{', 'utf8'), st.chanBuf, Buffer.from((r.length > 2 ? ',' + r.slice(1) : '}') + '}', 'utf8')]);
   }
   function readJSON(req, cb) {
     var chunks = [], size = 0, done = false;
@@ -170,15 +182,15 @@ function create(log) {
     if (Date.now() - st.tokens[tok] > TOKEN_MS) { delete st.tokens[tok]; delete st.seen[tok]; return send(res, 401, { error: 'Please log in' }); }
     st.seen[tok] = Date.now();
     if (u === '/api/state' && req.method === 'GET') {
-      if (!st.snapshot) return send(res, 503, { error: 'The TV has not sent its channel list yet.  Keep TiviBro open on the TV.' });
+      if (!st.snapshot || !st.chanBuf) return send(res, 503, { error: 'The TV has not sent its channel list yet.  Keep TiviBro open on the TV.' });
       // A browser that already has this channel list gets the rest only (megabytes less to send and redraw).
       var have = +((/[?&]have=(\d+)/.exec(req.url) || [])[1] || 0);
       if (have && have === st.snapshot.chanRev) {
-        var lite = {}; Object.keys(st.snapshot).forEach(function (k) { if (k !== 'channels' && k !== 'groups') lite[k] = st.snapshot[k]; });
+        var lite = {}; Object.keys(st.snapshot).forEach(function (k) { lite[k] = st.snapshot[k]; });
         lite.sameChannels = true;
         return send(res, 200, { rev: st.snapRev, appliedRev: st.appliedRev, data: lite });
       }
-      return send(res, 200, { rev: st.snapRev, appliedRev: st.appliedRev, data: st.snapshot });
+      return send(res, 200, withChannels({ rev: st.snapRev, appliedRev: st.appliedRev }, st.snapshot));
     }
     if (u === '/api/rev' && req.method === 'GET') return send(res, 200, { rev: st.snapRev, pendingRev: st.pendingRev, appliedRev: st.appliedRev, progress: st.progress, tvSeen: st.tvSeen || 0, now: Date.now(), stuck: stuck(), draftSeq: st.draftSeq, draftAck: st.draftAck });
     if (u === '/api/draft' && req.method === 'POST') {
@@ -323,9 +335,10 @@ function create(log) {
       return readJSON(req, function (err, j) {
         if (err || !j) return send(res, 400, { error: 'bad snapshot' });
         // The app sends the channel list only when it changed; otherwise it says keepChannels.
-        if (j.keepChannels && !st.snapshot) return send(res, 200, { ok: false, needChannels: true });
-        if (j.keepChannels && st.snapshot) { j.groups = st.snapshot.groups; j.channels = st.snapshot.channels; j.chanRev = st.chanRev; }
-        else { st.chanRev++; j.chanRev = st.chanRev; }
+        if (j.keepChannels && (!st.snapshot || !st.chanBuf)) return send(res, 200, { ok: false, needChannels: true });
+        if (j.keepChannels) j.chanRev = st.chanRev;
+        else { st.chanRev++; j.chanRev = st.chanRev; st.chanBuf = channelsText(j); }
+        delete j.groups; delete j.channels;
         delete j.keepChannels;
         st.snapshot = j; st.snapRev++;
         if (j.appliedRev) st.appliedRev = Math.max(st.appliedRev, +j.appliedRev);

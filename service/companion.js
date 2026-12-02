@@ -770,6 +770,8 @@ function create(opts) {
   }
 
   return {
+    // What this keeps in memory, for the helper's own record (issue #244): the phone's channel list, the Settings copy's languages.
+    held: function () { return { lineup: lineup && lineup.data ? lineup.data.channels.length : 0, snapLangs: snap && snap.langs ? Object.keys(snap.langs).length : 0 }; },
     control: control, start: start, stop: stop, status: status,
     closePairing: function () { pairing = null; },
     // TiviBro closed: phones see it at once; its long polls are over.

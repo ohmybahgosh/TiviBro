@@ -8,6 +8,8 @@
 
 - **A movie bigger than 4K says so** ("in 8K, and this TV plays up to 4K") instead of only naming its formats, without a pointless try through the converter (issue #242).
 
+- **Less memory in TiviBro's background helper on TVs with 1 GB:** the web editor's and phone app's copy of a big channel list is kept as one block instead of tens of thousands of small pieces, the guide's description index is let go when not in use, and Movies and Shows lists are kept for one minute instead of three.  Its own record in a report now says what it was holding (issue #244).
+
 - **Problem reports mask more:** a stream's server and its signed path, when the channel played through TiviBro's helper.
 
 - **Logos of a group you haven't opened yet** are ready when you get there: TiviBro fetches them while you rest on the group beside it (issue #241).

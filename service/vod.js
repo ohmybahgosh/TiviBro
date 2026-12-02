@@ -80,7 +80,9 @@ function getJSON(url, cb, ms) {
 var streamArray = require('./jsonstream').streamArray;
 
 /* ---------- the full lists, kept here ---------- */
-var memo = {}, MEMO_MS = 3 * 60000;
+/* The lists last read, kept a few minutes for the next screen; one minute on a TV with about 1 GB or less, where
+   100,000 titles in the helper's memory weigh on everything else (issue #244). */
+var memo = {}, MEMO_MS = (require('os').totalmem() < 1600 * 1048576 ? 1 : 3) * 60000;
 function dir() { return Kv.sub('vod'); }
 function fileOf(pl, kind) { return path.join(dir(), String(pl || 'p').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) + '-' + kind + '.json'); }
 function readList(pl, kind, cb) {
@@ -94,6 +96,8 @@ function readList(pl, kind, cb) {
     cb(d && d.v === 2 && Array.isArray(d.rows) ? keep(pl, kind, d) : null);
   });
 }
+// What this keeps in memory now: the lists and their titles, for the helper's own record (service.js lagDoing).
+function held() { var n = 0; Object.keys(memo).forEach(function (k) { n += (memo[k].d && memo[k].d.rows || []).length; }); return { lists: Object.keys(memo).length, titles: n }; }
 function keep(pl, kind, d) {
   memo[pl + '|' + kind] = { d: d, used: Date.now() };
   return d;
@@ -301,4 +305,4 @@ function readBody(req, res, ALLOW, cb) {
   });
 }
 
-module.exports = { handle: handle, find: find, slim: slim, shown: shown, forget: forget, saveM3u: saveM3u, _streamArray: streamArray };
+module.exports = { held: held, handle: handle, find: find, slim: slim, shown: shown, forget: forget, saveM3u: saveM3u, _streamArray: streamArray };

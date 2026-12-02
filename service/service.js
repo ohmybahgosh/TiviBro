@@ -279,6 +279,12 @@ function lagDoing() {
   var d = Lag.mem();
   if (relay) d.requests = relay.stats.active;
   try { var g = require('./guide').busy(); if (g.length) d.guide = g; } catch (e) {}
+  /* What the helper holds that can be big (issue #244: 78 MB of heap on a 1 GB TV with nothing playing): memory
+     outside the heap (buffers), the Movies and Shows lists kept for a few minutes, the guides' description indexes. */
+  try { var ex = process.memoryUsage().external; if (typeof ex === 'number') d.extMB = Math.round(ex / 1048576); } catch (e) {}
+  try { var vh = require('./vod').held(); if (vh.lists) d.vod = vh.lists + ' lists, ' + vh.titles + ' titles'; } catch (e) {}
+  try { var gi = require('./guide').held(); if (gi) d.guideIdx = gi; } catch (e) {}
+  try { var ch = companion && companion.held ? companion.held() : null; if (ch && ch.lineup) d.phoneList = ch.lineup; if (ch && ch.snapLangs) d.phoneSettings = ch.snapLangs + ' languages'; } catch (e) {}
   // The TV's own memory (memlog.js, 1 GB TVs only): free, and TiviBro's page's size, in MB.
   try { var m = require('./memlog').history().slice(-1)[0]; if (m) { d.tvFreeMB = m.free; if (m.web >= 0) d.pageMB = m.web; } } catch (e) {}
   return d;
