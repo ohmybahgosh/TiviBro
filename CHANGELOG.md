@@ -4,6 +4,8 @@
 
 - **The set-up tour covers more:** pausing and rewinding live TV, dialogue boost and Multiview, what's set up besides your channels (Movies and Shows, My media, Plex) with Settings opening on one of them after Apply, and profiles or a Kids profile for a family TV.  Its explanations, tips and summary are translated into every language now.
 
+- **A channel with sound but no picture on TiviBro's own players switches to the TV's player by itself** after 5 seconds, and remembers it for that channel (issue #243).
+
 - **Problem reports mask more:** a stream's server and its signed path, when the channel played through TiviBro's helper.
 
 - **Logos of a group you haven't opened yet** are ready when you get there: TiviBro fetches them while you rest on the group beside it (issue #241).

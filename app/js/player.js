@@ -1221,6 +1221,33 @@ var Player = (function () {
   // be back within seconds of the provider), then every 15s.
   var CLOSED = 'The provider closed the connection to this video and did not let TiviBro back in.  Press OK to try again from where you were.';
   var SLOW_EVERY = 15000, SLOW_FAST = 6000, SLOW_FAST_FOR = 3 * 60000, SLOW_FOR = 20 * 60000;
+  /* Sound but no picture (issue #243: HD channels on a 2022 TV played sound only on TiviBro's own players, both
+     pictures and sound on the TV's).  The video's decoded frame count stays at 0 while the clock runs: the
+     built-in players handed the picture to a decoder that shows nothing.  Some TVs may never count frames, so
+     this only acts on a TV that has counted them before (FRAMES_SEEN, kept), 5 s into the playing.  Then the
+     TV's own player is tried, and remembered for the channel when it plays (playmemo.js). */
+  var FRAMES_SEEN = 'tivibro.framesSeen';
+  function framesShown() {
+    try {
+      var q = video.getVideoPlaybackQuality ? video.getVideoPlaybackQuality() : null;
+      var n = q ? q.totalVideoFrames : video.webkitDecodedFrameCount;
+      return typeof n === 'number' ? n : -1;
+    } catch (e) { return -1; }
+  }
+  function soundOnly(now, myToken) {
+    if (st.picChecked || !st.startedAt || (st.kind !== 'ts' && st.kind !== 'hls')) return false;
+    var n = framesShown();
+    if (n > 0) { st.picChecked = true; try { if (!localStorage.getItem(FRAMES_SEEN)) localStorage.setItem(FRAMES_SEEN, '1'); } catch (e) {} return false; }
+    var seen = false; try { seen = localStorage.getItem(FRAMES_SEEN) === '1'; } catch (e) {}
+    if (n !== 0 || !seen || now - st.startedAt < 5000 || !video.videoWidth) return false;
+    st.picChecked = true;
+    var np = lateEngine(st.kind, true);
+    if (!np) return false;
+    Log.warn('player', 'Sound but no picture after 5 s on the ' + ENGINE_NAMES[st.kind] + '; trying the ' + ENGINE_NAMES[np]);
+    useEngine(np);
+    reconnect(myToken, 'No picture, only sound');
+    return true;
+  }
   function lateEngine(failed, format) {
     if (isFile() && !/\.m3u8(\?|$)/i.test(cur.origUrl || cur.url) && !hlsOnly()) return null;   // a movie file has one pipeline
     cur.late = cur.late || {};
@@ -1475,7 +1502,7 @@ var Player = (function () {
       // converts: that waits for its cushion like any start).
       if (cur.startAt && isFile() && !cur.server && video.readyState >= 1) ready = true;
       if (ready) {
-        st.started = true; st.lastMove = now;
+        st.started = true; st.lastMove = now; st.startedAt = now;
         if (!cur.audioPicked) { cur.audioPicked = true; preferAudio(); }
         if (cur.conv) Log.info('player', 'Converted sound playing from ' + Math.round(cur.conv.t) + 's');
         if (cur.slow) { Log.info('player', 'Channel is back after ' + Math.round((now - cur.slowSince) / 1000) + 's'); notice('Back on air'); }
@@ -1601,6 +1628,7 @@ var Player = (function () {
       cur.starved = true;
       return reconnect(myToken, 'The stream slowed down, reconnecting before it runs out');
     }
+    if (t !== st.lastT && !video.paused && soundOnly(now, myToken)) return;
     if (t !== st.lastT && !video.paused) {
       if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo && st.watchAt && now - st.watchAt < 2000) PlayMemo.watched(memoHost(), now - st.watchAt);
       st.watchAt = now;
