@@ -106,6 +106,13 @@ jobs:
               --title "TiviBro ${TAG#v}" --notes-file dist/notes.md --verify-tag $PRE
           fi
 
+      - name: Announce it on Discord
+        # #announcements on the TiviBro Discord (scripts/discord-release.js); a missing secret skips it.
+        continue-on-error: true
+        env:
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+        run: node scripts/discord-release.js "${TAG#v}" "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+
       - name: Update the Homebrew Channel repository (homebrew branch)
         # Served as https://raw.githubusercontent.com/<repo>/homebrew/repo.json, which TVs can fetch.
         run: |

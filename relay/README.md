@@ -21,3 +21,14 @@ A small Cloudflare Worker that lets people send **Report a problem** from the we
 - `POST /stats/github`: the Stats workflow (`.github/workflows/stats.yml`, `scripts/stats/collect.js`) stores the day's GitHub numbers every morning.
 - `GET /stats?days=N`: everything, for tivibro.app/stats.  Both need the secret `STATS_KEY` (`npx wrangler secret put STATS_KEY`), also kept as the repo secret `TB_STATS_KEY`.
 - The workflow also needs the repo secret `TB_STATS_TOKEN`: a fine-grained token for this repo with **Administration: read** (GitHub's traffic numbers need it), nothing else.
+
+## The Discord bug bot
+
+The TiviBro Discord server's app (`discord.js`, routed from `worker.js`), answering Discord's interactions over HTTP, so nothing has to stay connected:
+
+- `POST /discord`: the app's **Interactions Endpoint URL** (`https://tivibro-report.theboxmod.workers.dev/discord`).  Discord signs each request with the app's key; anything else gets 401.
+- `/report` (anyone): a form (a few words, what happened, steps, TiviBro version, TV) that becomes a GitHub issue labelled `bug` and `triage`, masked like a TV report, with the link posted back in Discord.  Three an hour per member.
+- **Send to GitHub** (right-click a message, members with Manage Messages): that message as an issue, named after its forum post, with a link back to Discord.
+- `GET /discord/setup`: writes those two commands to the server (harmless to call again).
+- Settings in `wrangler.toml`: `DISCORD_GUILD_ID`, `DISCORD_APP_ID`, `DISCORD_PUBLIC_KEY` (all public).  The secret: `npx wrangler secret put DISCORD_BOT_TOKEN` (the app's Bot page, Reset Token).
+- Releases are announced in #announcements by the Release workflow (`scripts/discord-release.js`, repo secret `DISCORD_RELEASE_WEBHOOK`); #github-feed gets GitHub's own webhook (the channel's webhook URL with `/github` on the end, in the repo's Settings > Webhooks).
