@@ -1062,6 +1062,7 @@ The TiviBro app for Android is a remote and a second screen for this TV.  Pair a
   - **Name it**, **Duplicate**, **Add playlists from another backup** (the playlists, with their edits, that this one doesn't have) and **Save a copy as a file**.
   - **Delete** asks twice.
   - Then **Restore** the new backup on the TV when you're ready.
+- **Add an M3U playlist file**: in **Settings > Playlists and accounts > Add playlist…**, pick **M3U playlist file on this phone** and choose an .m3u or .m3u8 file (40 MB at most).  The TV keeps a copy and reads its channels from it, with no address or login typed.  The web editor's **Add a playlist > M3U** takes a file the same way.  To update it, add the new file and remove the old playlist.  A file playlist isn't in backups: add the file again on another TV.
 - **Add a playlist from a link**: in your provider's email or message, choose **Share**, then **TiviBro**.  The app says what it found (the password stays hidden), you pick the TV, and the TV checks the login and loads the channels.  If it won't add, **What the TV tried** under the message shows the TV's log of each try, with logins masked.
 
 The app, the web editor and the TV share one colour scheme.  The app also turns the TV on (Wake-on-LAN and Bluetooth) and has a Quick Settings tile that opens TiviBro on the TV.
