@@ -76,8 +76,8 @@
 <tr>
 <td valign="top">
 
-**🍿 Plex, built in**<br>
-<sub>Your server in its own tab: home rows, libraries, title pages, Shuffle, theme music, trailers, Plex's quality list and subtitle search.</sub>
+**🍿 Plex and Jellyfin, built in**<br>
+<sub>Your servers in their own tabs: home rows, libraries, title pages, Shuffle, theme music, trailers, the server's quality list and subtitles.</sub>
 
 </td>
 <td valign="top">
@@ -175,30 +175,48 @@
 </tr>
 </table>
 
-## New in alpha 239
+## New in alpha 259
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🎧 USB headphones and speakers, a first on LG TVs
+### 🪼 Jellyfin, built in
 
-LG built a whole **USB Device** sound output into its TVs and turned it on for one model.  On a rooted TV, **Settings > Audio and subtitles > USB sound output** turns it on: plug in USB headphones, a headset or a USB speaker and the TV plays through it, in LG's own Sound Out menu, with the volume buttons, mute and lip sync working.  It shares one switch with the [USB Audio](https://github.com/ohmybahgosh/WEBOS-USB-AUDIO) homebrew app, so either can turn it on.
+Your Jellyfin server in its own tab, laid out like the Plex tab: Home with Continue watching and Next up, each library with its own tabs, Search, movie and show pages, the server's own quality list and subtitles, and watched marks and progress kept on the server.  Find it on your network or type its address, then sign in with Quick Connect.  Several servers side by side, and in the phone app too.  [How to set it up](docs/USER-GUIDE.md#jellyfin)
 
 </td>
 <td width="50%" valign="top">
 
-### 🔕 Quieter, when you want it
+### 🗄️ Servers and storage, in one place
 
-**Guide loading notices** can show only failures, or nothing, and **Say when changes arrive** turns off the notes for changes from the phone or the web editor.  **Check for updates** keeps working when GitHub limits your network, and **◀** on a Plex title's page opens the side menu.
+A new tile on the Settings home where you add everything TiviBro reads from outside your playlist: Plex, Jellyfin, a media server, a Windows or network share, WebDAV, Dropbox and Google Drive, as big cards.  Every server and library you've added is listed there.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🎛️ Quick buttons on the phone's remote
+
+Dialogue boost, audio track, subtitles, audio sync, rewind, record, Multiview and the sleep timer, each showing what it's set to, one tap from the phone app's Remote, with nothing popping up over the picture.  Plus Guide, On now and Sports tiles.
+
+</td>
+<td width="50%" valign="top">
+
+### 📄 An M3U playlist as a file
+
+No address or login to type: pick an .m3u file in the web editor or the phone app, and the TV keeps it and reads its channels from it ([discussion #246](https://github.com/ohmybahgosh/TiviBro/discussions/246)).
 
 </td>
 </tr>
 </table>
 
 <details>
-<summary><b>Earlier highlights: DTS and TrueHD on the TV (237), Formula 1 and cricket sides (235), the OLED screensaver and cricket (234), Plex (229), dialogue boost (221), skip intro (208) and Sports (189)</b></summary>
+<summary><b>Earlier highlights: USB headphones and speakers (239), DTS and TrueHD on the TV (237), Formula 1 and cricket sides (235), the OLED screensaver and cricket (234), Plex (229), dialogue boost (221), skip intro (208) and Sports (189)</b></summary>
 <br>
+
+**🎧 Alpha 239: USB headphones and speakers, a first on LG TVs.**  On a rooted TV, **Settings > Audio and subtitles > USB sound output** turns on LG's own USB sound output: plug in USB headphones, a headset or a USB speaker and the TV plays through it, with the volume buttons, mute and lip sync working.  [Release notes](https://github.com/ohmybahgosh/TiviBro/releases/tag/v0.6.0-alpha.239)
 
 **🔊 Alpha 237: DTS and Dolby TrueHD decoded on the TV.**  On a rooted TV, TiviBro puts back the decoders LG left out with [DTS Restore Plus](https://github.com/josippapez/dts_restore_plus) by josippapez, so DTS-HD MA and TrueHD play at full quality, with no second app.  My media plays older video files too.  [Release notes](https://github.com/ohmybahgosh/TiviBro/releases/tag/v0.6.0-alpha.237)
 
