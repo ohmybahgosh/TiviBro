@@ -355,15 +355,36 @@ var Vod = (function () {
       }, function (e) { Log.warn('vod', 'A big portal: reading its categories again failed: ' + (e && e.message || e)); });
     }, 60000);
   }
+  /* How many titles of the categories read so far are kept on the TV (discussion #248: on a 1 GB TV the copy grew
+     to tens of thousands of titles, every save of it failed, and each category opened tried again).  The copy is
+     smaller than what's held while browsing: the categories read last, up to this many titles. */
+  function keepMax(d) { return d.keepMax || (window.Player && Player.memSafe ? 12000 : 40000); }
+  // The categories read last whose titles fit in max (the newest one always, even when it alone is bigger).
+  function keptCats(d, max) {
+    var ci = {}, order = [], n = 0;
+    for (var i = d.catOrder.length - 1; i >= 0; i--) {
+      var cid = d.catOrder[i], l = d.catItems[cid];
+      if (!Array.isArray(l)) continue;
+      if (order.length && n + l.length > max) break;
+      ci[cid] = l; order.unshift(cid); n += l.length;
+    }
+    return { catItems: ci, catOrder: order, titles: n };
+  }
   var saveT = {};
+  /* The copy kept on the TV, a few seconds after the last change.  A save that fails (the TV's storage refused it)
+     halves what the next one keeps; one that fails at the smallest size stops saving until the next start. */
   function saveBrowse(k, d) {
-    if (!d || !d.browse || !d.p) return;
+    if (!d || !d.browse || !d.p || d.noKeep) return;
     var key = browseKey(k, d.p);
     clearTimeout(saveT[key]);
     saveT[key] = setTimeout(function () {
-      var ci = {}, order = d.catOrder.filter(function (cid) { return Array.isArray(d.catItems[cid]); });
-      order.forEach(function (cid) { ci[cid] = d.catItems[cid]; });
-      Store.bigSet(key, { v: 1, sig: Source.sig(d.p), at: d.at, cats: d.cats, recent: d.recent, total: d.total, adultCat: d.adultCat, catItems: ci, catOrder: order, catsV: d.catsV || 1 });
+      var c = keptCats(d, keepMax(d)), what = k === 'series' ? 'shows' : 'movies';
+      Promise.resolve(Store.bigSet(key, { v: 1, sig: Source.sig(d.p), at: d.at, cats: d.cats, recent: d.recent, total: d.total, adultCat: d.adultCat, catItems: c.catItems, catOrder: c.catOrder, catsV: d.catsV || 1 })).then(function (ok) {
+        if (ok !== false) return;
+        if (c.titles <= 1000) { d.noKeep = true; Log.warn('vod', 'A big portal: its ' + what + ' could not be kept on the TV; not trying again until TiviBro starts again'); return; }
+        d.keepMax = Math.max(1000, Math.floor(c.titles / 2));
+        Log.warn('vod', 'A big portal: ' + c.titles + ' ' + what + ' were too many to keep on the TV; keeping at most ' + d.keepMax);
+      }, function () {});
     }, 3000);
   }
   // Xtream-shaped titles from the helper to the app's own items.
@@ -1662,5 +1683,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { saveBrowse: saveBrowse, keptCats: keptCats, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();
