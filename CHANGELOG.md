@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 265, 2026-12-03)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 265
 
 - **A Stalker portal's collections open like folders** (discussion #248): a collection with folders in it ("English collection" with Horror, Comedy and more) shows once in the category list.  OK opens it, with its own titles and its folders by their short names, and Back leaves it.
 
@@ -8,11 +12,7 @@
 
 - **Report a problem works when the network helper doesn't start** (issue #256): the phone's report page needs the helper, so a TV without it couldn't send a report at all.  Report a problem now sends it straight from the TV in that case, with the log and what the helper last said.
 
-## 0.6.0 (alpha 264, 2026-12-03)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 264
+### In alpha 264
 
 - **Faster button presses on a big Stalker portal on 1 GB TVs** (discussion #248): opening a category with 2,000 titles made the remote wait up to 2 seconds while the TV sorted and saved every title read so far.  Only the newest titles are looked for now, titles are added without going through the whole list again, and the copy kept on the TV is saved once the remote has rested for a moment.
 
