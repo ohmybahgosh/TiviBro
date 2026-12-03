@@ -3567,5 +3567,9 @@ I18n.add('ru', {
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Плеер телевизора не показывает другие звуковые дорожки этого фильма.  Аудиоконвертер может прочитать их и воспроизвести выбранную.",
   "Track {n}": "Дорожка {n}",
   "OK opens its folders": "OK открывает её папки",
-  "OK goes back to every category": "OK возвращает ко всем категориям"
+  "OK goes back to every category": "OK возвращает ко всем категориям",
+  "Show a group's channels": "Показывать каналы группы",
+  "As you move": "При перемещении",
+  "When you press OK": "По нажатию OK",
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "По нажатию OK: при прокрутке групп перемещается только выделение, чтобы на медленных телевизорах было быстрее, а OK показывает группу.  Категории в Фильмах и Сериалах работают так же."
 });

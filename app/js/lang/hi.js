@@ -3477,5 +3477,9 @@ I18n.add('hi', {
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "TV का प्लेयर इस मूवी के दूसरे ऑडियो ट्रैक नहीं दिखाता।  ऑडियो कन्वर्टर उन्हें पढ़कर आपका चुना ट्रैक चला सकता है।",
   "Track {n}": "ट्रैक {n}",
   "OK opens its folders": "OK दबाने पर इसके फ़ोल्डर खुलेंगे",
-  "OK goes back to every category": "OK दबाने पर सभी श्रेणियां दिखेंगी"
+  "OK goes back to every category": "OK दबाने पर सभी श्रेणियां दिखेंगी",
+  "Show a group's channels": "समूह के चैनल दिखाएं",
+  "As you move": "चलते समय",
+  "When you press OK": "OK दबाने पर",
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "OK दबाने पर: समूहों में चलने से सिर्फ़ चुनाव हिलता है, ताकि धीमे टीवी पर स्क्रॉल तेज़ हो, और OK समूह दिखाता है।  फ़िल्में और शो की श्रेणियां भी ऐसे ही काम करती हैं।"
 });

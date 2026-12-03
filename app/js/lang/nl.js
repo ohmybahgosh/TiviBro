@@ -3490,5 +3490,9 @@ I18n.add('nl', {
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "De speler van de tv toont de andere audiosporen van deze film niet.  De audioconverter kan ze lezen en het spoor afspelen dat je kiest.",
   "Track {n}": "Spoor {n}",
   "OK opens its folders": "OK opent de mappen",
-  "OK goes back to every category": "OK gaat terug naar alle categorieën"
+  "OK goes back to every category": "OK gaat terug naar alle categorieën",
+  "Show a group's channels": "Kanalen van een groep tonen",
+  "As you move": "Tijdens het bewegen",
+  "When you press OK": "Als je op OK drukt",
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Als je op OK drukt: door de groepen bladeren verplaatst alleen de selectie, zodat het sneller gaat op trage tv's, en OK toont de groep.  Categorieën in Films en Series werken net zo."
 });

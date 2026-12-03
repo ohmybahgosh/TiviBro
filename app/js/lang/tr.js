@@ -3490,5 +3490,9 @@ I18n.add('tr', {
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "TV'nin oynatıcısı bu filmin diğer ses parçalarını göstermiyor.  Ses dönüştürücü onları okuyup seçtiğinizi oynatabilir.",
   "Track {n}": "Parça {n}",
   "OK opens its folders": "OK klasörlerini açar",
-  "OK goes back to every category": "OK tüm kategorilere geri döner"
+  "OK goes back to every category": "OK tüm kategorilere geri döner",
+  "Show a group's channels": "Bir grubun kanallarını göster",
+  "As you move": "Gezinirken",
+  "When you press OK": "OK'e basınca",
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "OK'e basınca: gruplar arasında gezinmek yalnızca seçimi taşır, yavaş TV'lerde daha hızlı kaydırmak için, ve OK grubu gösterir.  Filmler ve Diziler'deki kategoriler de aynı şekilde çalışır."
 });

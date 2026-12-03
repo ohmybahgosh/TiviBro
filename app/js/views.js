@@ -656,7 +656,9 @@ var Views = (function () {
     if (groupLocked(g)) { curGroup = g.id; chansVL.setItems([], 0); chanTitle(g.name + '  locked'); return; }
     showGroup(g.id); Store.edits.lastGroup = g.id; Store.saveEdits();
   }, 220);
-  function onGroupSel(i, g) { groupDeb(g); warmAround(groupsVL.items, i); if (barOn()) drawBar(); }
+  /* Settings > Appearance > Show a group's channels: When you press OK (discussion #258) leaves the channels as they are
+     while the groups scroll; OK or Right shows the group (the key handler below). */
+  function onGroupSel(i, g) { if (!Store.settings.groupsOnOk) groupDeb(g); warmAround(groupsVL.items, i); if (barOn()) drawBar(); }
 
   /* ---------- groups as a bar over the channels (discussion #250) ----------
      Settings > Appearance > Channels screen layout.  The group column goes (#viewLive.bar, app.css) and a bar over

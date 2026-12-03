@@ -2,6 +2,7 @@
    Thriller) shows once in the list and opens to its own titles and its folders by their short names, with a row back
    and Back out of it.  A category opened as a full-screen poster wall reads past its newest 2,000 titles when you
    near the wall's end, as the list beside the categories does, and the wall grows, the same poster still focused.
+   Show a group's channels: When you press OK (discussion #258) reads a category only on OK.
      node tests/mock/mock_provider.js &
      npm run serve &
      node tests/soak/stalker-folders.js        (starts its own mock portal) */
@@ -73,6 +74,22 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     await page.waitForFunction(() => /2,?084 movies/.test((document.getElementById('vodWallHead') || {}).textContent || ''), null, { timeout: 120000 }).catch(() => {});
     ok('near the end, the wall reads on and grows to all 2,084 (title 20 is a show)', /2,?084 movies/.test(await head()), await head());
     ok('the same poster stays focused', await ev(() => { const s = document.querySelector('#vodWall .sel'); return s ? s.textContent : ''; }) === focused);
+    // Discussion #258: Show a group's channels: When you press OK.  Moving through the categories reads none of them;
+    // OK reads and shows the one you're on.
+    await ev(() => UI.press('back')); await page.waitForTimeout(800);             // the wall: back to the categories
+    await ev(() => { Store.settings.groupsOnOk = true; localStorage.setItem('tivibro.vodCat.movie', '_my'); Vod.reset(); });
+    await ev(() => Views.switchTab('settings')); await page.waitForTimeout(300);
+    await ev(() => Views.switchTab('movies')); await page.waitForTimeout(1500);
+    const reads = () => ev(() => Log.lines().map((l) => l.msg || l).filter((l) => /Category \S+: \d+/.test(l)).length);
+    if (/OK\s+play/.test(await ev(() => document.body.innerText))) { await ev(() => UI.press('left')); await page.waitForTimeout(500); }   // to the categories
+    const r0 = await reads();
+    for (let i = 0; i < 4; i++) { await ev(() => UI.press('down')); await page.waitForTimeout(400); }
+    await page.waitForTimeout(1500);
+    ok('with When you press OK, moving through the categories reads none of them', (await reads()) === r0 && (await ev(() => Vod._test.curCat())) !== '_my', (await reads()) + ' vs ' + r0 + ' on ' + (await ev(() => Vod._test.curCat())));
+    await ev(() => UI.press('ok'));
+    await page.waitForFunction((n) => Log.lines().map((l) => l.msg || l).filter((l) => /Category \S+: \d+/.test(l)).length > n, r0, { timeout: 30000 }).catch(() => {});
+    ok('...and OK reads the one you are on', (await reads()) > r0, await ev(() => Vod._test.curCat()));
+    await ev(() => { Store.settings.groupsOnOk = false; });
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close(); m.server.close();

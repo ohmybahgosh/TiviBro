@@ -1135,7 +1135,8 @@ var Vod = (function () {
   var adultUnlocked = false;
   function adultOpen() { return adultUnlocked || !Parental.enabled() || (Store.settings.pinScope !== 'channels' && Store.settings.pinScope !== 'both'); }
   // The category you're on, kept for the next time Movies or Shows opens (issue #173).
-  function onCat(i, c) { catDeb(c); if (zone === 'cats') hints(); try { if (c && c.id != null) localStorage.setItem('tivibro.vodCat.' + kind, String(c.id)); } catch (e) {} }
+  // Settings > Appearance > Show a group's channels: When you press OK (discussion #258): OK or Right shows the category.
+  function onCat(i, c) { if (!Store.settings.groupsOnOk || !c || isNav(c.id) || c.id === LANGS) catDeb(c); if (zone === 'cats') hints(); try { if (c && c.id != null) localStorage.setItem('tivibro.vodCat.' + kind, String(c.id)); } catch (e) {} }
   function keptCat() { try { return localStorage.getItem('tivibro.vodCat.' + kind); } catch (e) { return null; } }
   var infoDeb = U.debounce(fetchInfo, 400);
   function onItem() {

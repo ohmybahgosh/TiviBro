@@ -3477,5 +3477,9 @@ I18n.add('hr', {
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Player televizora ne prikazuje ostale audio zapise ovog filma.  Audio pretvarač ih može pročitati i pustiti onaj koji odabereš.",
   "Track {n}": "Zapis {n}",
   "OK opens its folders": "OK otvara njezine mape",
-  "OK goes back to every category": "OK vraća na sve kategorije"
+  "OK goes back to every category": "OK vraća na sve kategorije",
+  "Show a group's channels": "Prikaži kanale grupe",
+  "As you move": "Dok se pomičeš",
+  "When you press OK": "Kad pritisneš OK",
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Kad pritisneš OK: kretanje kroz grupe samo pomiče odabir, za brže pomicanje na sporim televizorima, a OK prikazuje grupu.  Kategorije u Filmovima i Serijama rade isto."
 });

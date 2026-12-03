@@ -1,6 +1,7 @@
 /* The Channels screen with the groups as a bar over the channels (Settings > Appearance > Channels screen layout,
    discussion #250): the group column goes, the bar names the group and its neighbours, Left and Right change the
-   group, Back opens the menu bar, and switching back to columns puts the group column back.
+   group, Back opens the menu bar, and switching back to columns puts the group column back.  Show a group's channels:
+   When you press OK (discussion #258) leaves the channels as they are while the groups scroll, until OK.
      node tests/soak/group-bar.js      (mock provider on :8077, the dev relay, npm run serve)
    SHOTS=dir saves screenshots of both layouts there. */
 'use strict';
@@ -55,6 +56,21 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await press('left');
   st = await ev(() => ({ z: Views.zone, t: Views.tab, nav: document.body.className, d: getComputedStyle(document.querySelector('#viewLive .col.groups')).display }));
   ok('back on columns, Left goes to the groups again', st.z === 'groups' && st.d !== 'none', JSON.stringify(st));
+  // Discussion #258: Show a group's channels: When you press OK.  Moving through the groups leaves the channels as they
+  // are; OK shows the group.  Movies' categories the same.
+  const row2 = await ev(() => Settings.phone.page('look', []).rows.filter((r) => r.label === 'Show a group\'s channels')[0]);
+  ok('Appearance has Show a group\'s channels', !!row2 && /As you move/.test(row2.value), JSON.stringify(row2));
+  await ev(() => { Store.settings.groupsOnOk = true; });
+  if (await ev(() => Views.zone) !== 'groups') await press('left');
+  const before = await ev(() => Views.group);
+  await press('down', 2); await page.waitForTimeout(600);
+  ok('with When you press OK, moving through the groups doesn\'t show them', await ev(() => Views.group) === before && await ev(() => Views.zone) === 'groups', await ev(() => Views.group));
+  await press('ok');
+  ok('...and OK shows the group', await ev(() => Views.group) !== before && await ev(() => Views.zone) === 'channels');
+  await ev(() => { Store.settings.groupsOnOk = false; });
+  await press('left'); const b2 = await ev(() => Views.group);   // from the channels, Left goes back to the groups
+  await press('down'); await page.waitForTimeout(600);
+  ok('As you move (the default): the group shows while moving, as before', await ev(() => Views.group) !== b2);
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();
   console.log(fails ? fails + ' failed' : 'all passed');

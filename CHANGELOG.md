@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Groups that open with OK** (discussion #258): Settings > Appearance > Show a group's channels > When you press OK.  Moving through the groups (and the categories in Movies and Shows) only moves, for faster scrolling on slow TVs, and OK shows the one you're on.
+
 ## 0.6.0 (alpha 265, 2026-12-03)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -2504,6 +2504,9 @@ var Settings = (function () {
     // Discussion #250: the groups as a bar over the channel list (views.js liveLayout), Left and Right change the group.
     out.push(choice('Channels screen layout', 'As a bar: no group column, so the channels are larger, with the group\'s name over them.  Left and Right change the group, and Back opens the menu bar.',
       ['columns', 'bar'], ['Groups beside the channels', 'Groups as a bar over the channels'], function () { return s.liveLayout === 'bar' ? 'bar' : 'columns'; }, function (v) { s.liveLayout = v; save(); Views.applyLook(); }));
+    // Discussion #258: on a slow TV, a group's channels (or a category's titles) only when OK is pressed on it.
+    out.push(choice('Show a group\'s channels', 'When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.',
+      ['move', 'ok'], ['As you move', 'When you press OK'], function () { return s.groupsOnOk ? 'ok' : 'move'; }, function (v) { s.groupsOnOk = v === 'ok'; save(); }));
     out.push(toggle('Press Back twice to exit', 'Then the TV asks whether to exit.', function () { return s.exitTwice; }, function (v) { s.exitTwice = v; save(); }));
     out.push(head('Colours'));
     var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));

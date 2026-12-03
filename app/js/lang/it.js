@@ -3490,5 +3490,9 @@ I18n.add('it', {
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Il player della TV non elenca le altre tracce audio di questo film.  Il convertitore audio può leggerle e riprodurre quella che scegli.",
   "Track {n}": "Traccia {n}",
   "OK opens its folders": "OK apre le sue cartelle",
-  "OK goes back to every category": "OK torna a tutte le categorie"
+  "OK goes back to every category": "OK torna a tutte le categorie",
+  "Show a group's channels": "Mostra i canali di un gruppo",
+  "As you move": "Mentre ti sposti",
+  "When you press OK": "Quando premi OK",
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Quando premi OK: scorrendo i gruppi si sposta solo la selezione, per scorrere più veloce sui TV lenti, e OK mostra il gruppo.  Le categorie di Film e Serie funzionano allo stesso modo."
 });

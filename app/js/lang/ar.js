@@ -3477,5 +3477,9 @@ I18n.add('ar', {
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "مشغّل التلفاز لا يعرض المسارات الصوتية الأخرى لهذا الفيلم.  يستطيع محوّل الصوت قراءتها وتشغيل المسار الذي تختاره.",
   "Track {n}": "المسار {n}",
   "OK opens its folders": "OK يفتح مجلداتها",
-  "OK goes back to every category": "OK يعود إلى كل الفئات"
+  "OK goes back to every category": "OK يعود إلى كل الفئات",
+  "Show a group's channels": "عرض قنوات المجموعة",
+  "As you move": "أثناء التنقل",
+  "When you press OK": "عند الضغط على OK",
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "عند الضغط على OK: التنقل بين المجموعات يحرك التحديد فقط، لتمرير أسرع على أجهزة التلفاز البطيئة، وOK يعرض المجموعة.  فئات الأفلام والمسلسلات تعمل بالطريقة نفسها."
 });
