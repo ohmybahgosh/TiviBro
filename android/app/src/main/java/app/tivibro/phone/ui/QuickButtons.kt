@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -193,39 +194,43 @@ fun QuickGrid(link: QuickLink, tv: String, open: Boolean, playKey: String, onSub
             Text(tr("Quick").uppercase(), color = Muted, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, letterSpacing = 0.6.sp, modifier = Modifier.weight(1f))
             TextButton(onClick = onEdit) { Text(tr("Edit"), color = Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
         }
-        shown.chunked(4).forEach { row ->
+        // Two wide columns (design canvas, Remote D): the whole name and its state fit, nothing cut to a first word.
+        shown.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { q -> QuickTileButton(q, Modifier.weight(1f)) { tap(q) } }
-                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
 }
 
-/** One quick button: its icon, its name and its value, lit (blue ring) when it's doing something now. */
+/** One quick button: its icon on a square, its whole name and its value beside it, lit (blue ring) when it's doing
+    something now. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QuickTileButton(q: QuickItem, modifier: Modifier, onClick: () -> Unit) {
     val look = LOOKS[q.id]
     val haptic = LocalHapticFeedback.current
     val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier.height(72.dp).clip(shape).background(if (q.on) LIT else Panel).border(1.dp, if (q.on) Accent else Panel, shape)
+    Row(
+        modifier.height(58.dp).clip(shape).background(if (q.on) LIT else Panel).border(1.5.dp, if (q.on) Accent else Panel, shape)
             .combinedClickable(onClickLabel = q.label, onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() })
-            .padding(horizontal = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (look != null) Icon(look.icon, null, tint = look.tint, modifier = Modifier.size(22.dp))
-        Text(shortName(q), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = TextHi)
-        if (q.v.isNotBlank()) Text(q.v, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (q.on) Color(0xFF9FB6FF) else Muted)
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(if (q.on) Color(0xFF24366B) else Color(0xFF1D2540)), contentAlignment = Alignment.Center) {
+            if (look != null) Icon(look.icon, null, tint = look.tint, modifier = Modifier.size(20.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(q.label, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = TextHi)
+            if (q.v.isNotBlank()) Text(q.v, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (q.on) Color(0xFF9FB6FF) else Muted)
+        }
     }
 }
 
 /** The background of a lit button. */
 internal val LIT = Color(0xFF16244A)
 
-/** A button's name on its tile: the TV's, its first word when it's long ("Dialogue boost" fits as "Dialogue"). */
-private fun shortName(q: QuickItem): String = if (q.label.length > 11 && ' ' in q.label) q.label.substringBefore(' ') else q.label
 
 /**
  * The three tiles under the remote: Guide (what's next), On now (the movies on now) and Sports (a followed team's

@@ -2242,5 +2242,6 @@ I18n.add('it', {
   "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Questa non è una playlist M3U: non ha nessuna riga #EXTM3U o #EXTINF.",
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Questa playlist è un file tenuto sulla TV.  I tuoi gruppi, preferiti e nomi cambiati restano sui canali che sono anche nel nuovo file.",
   "Together they are too big for a playlist (40 MB at most).": "Insieme sono troppo grandi per una playlist (al massimo 40 MB).",
-  "Box model": "Modello del box"
+  "Box model": "Modello del box",
+  "Nothing playing": "Niente in riproduzione"
 });

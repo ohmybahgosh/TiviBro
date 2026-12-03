@@ -421,40 +421,36 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
             Key(Icons.Rounded.Keyboard, tr("Type a search"), onType)
             Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad)
         }
-        Spacer(Modifier.height(20.dp))
-        // The pad: arrows round OK.  Hold OK for options, as on the remote.
-        Box(Modifier.size(248.dp).clip(CircleShape).background(Panel).border(1.dp, Line, CircleShape)) {
-            Key(Icons.Rounded.KeyboardArrowUp, tr("Up"), { onKey("up") }, Modifier.align(Alignment.TopCenter).padding(top = 8.dp), color = Color.Transparent)
-            Key(Icons.Rounded.KeyboardArrowDown, tr("Down"), { onKey("down") }, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), color = Color.Transparent)
-            Key(Icons.Rounded.KeyboardArrowLeft, tr("Left"), { onKey("left") }, Modifier.align(Alignment.CenterStart).padding(start = 8.dp), color = Color.Transparent)
-            Key(Icons.Rounded.KeyboardArrowRight, tr("Right"), { onKey("right") }, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp), color = Color.Transparent)
-            Key(null, "OK", { onKey("ok") }, Modifier.align(Alignment.Center), size = 96.dp, color = Accent, tint = OnAccent, onLong = { onKey("hold") })
-        }
-        Text(tr("Hold OK for options"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 8.dp))
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(16.dp))
+        /* CH and VOL beside the pad, and the play keys in one row under it (design canvas, Remote D): it all fits without
+           the empty band the separate CH, play and VOL row left under the pad, which leaves room for the quick buttons. */
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Pill("CH", { onKey("chup") }, { onKey("chdown") }, Icons.Rounded.KeyboardArrowUp, Icons.Rounded.KeyboardArrowDown)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Key(Icons.Rounded.PlayArrow, tr("Play or pause"), { onKey("playpause") }, size = 64.dp)
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Key(Icons.Rounded.FastRewind, tr("Rewind"), { onKey("rew") }, size = 48.dp)
-                    Key(Icons.Rounded.FastForward, tr("Fast forward"), { onKey("ff") }, size = 48.dp)
-                }
+            // The pad: arrows round OK.  Hold OK for options, as on the remote.
+            Box(Modifier.size(212.dp).clip(CircleShape).background(Panel).border(1.dp, Line, CircleShape)) {
+                Key(Icons.Rounded.KeyboardArrowUp, tr("Up"), { onKey("up") }, Modifier.align(Alignment.TopCenter).padding(top = 6.dp), color = Color.Transparent)
+                Key(Icons.Rounded.KeyboardArrowDown, tr("Down"), { onKey("down") }, Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp), color = Color.Transparent)
+                Key(Icons.Rounded.KeyboardArrowLeft, tr("Left"), { onKey("left") }, Modifier.align(Alignment.CenterStart).padding(start = 6.dp), color = Color.Transparent)
+                Key(Icons.Rounded.KeyboardArrowRight, tr("Right"), { onKey("right") }, Modifier.align(Alignment.CenterEnd).padding(end = 6.dp), color = Color.Transparent)
+                Key(null, "OK", { onKey("ok") }, Modifier.align(Alignment.Center), size = 86.dp, color = Accent, tint = OnAccent, onLong = { onKey("hold") })
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Pill(if (volume != null && volume.level >= 0) "${volume.level}" else "VOL", { onVolume("up") }, { onVolume("down") }, Icons.Rounded.Add, Icons.Rounded.Remove)
-                Spacer(Modifier.height(8.dp))
-                Key(if (volume?.muted == true) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, tr("Mute"), { onVolume("mute") }, size = 44.dp,
-                    tint = if (volume?.muted == true) Bad else TextHi)
-            }
+            Pill(if (volume != null && volume.level >= 0) "${volume.level}" else "VOL", { onVolume("up") }, { onVolume("down") }, Icons.Rounded.Add, Icons.Rounded.Remove)
         }
-        Spacer(Modifier.height(24.dp))
+        Text(tr("Hold OK for options"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Key(Icons.Rounded.FastRewind, tr("Rewind"), { onKey("rew") }, size = 52.dp)
+            Key(Icons.Rounded.PlayArrow, tr("Play or pause"), { onKey("playpause") }, size = 52.dp)
+            Key(Icons.Rounded.FastForward, tr("Fast forward"), { onKey("ff") }, size = 52.dp)
+            Key(if (volume?.muted == true) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, tr("Mute"), { onVolume("mute") }, size = 52.dp,
+                tint = if (volume?.muted == true) Bad else TextHi)
+            Key(Icons.Rounded.Info, tr("Info"), { onKey("info") }, size = 52.dp)
+        }
+        Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             listOf("red" to Color(0xFFE5484D), "green" to Color(0xFF30A46C), "yellow" to Color(0xFFF5D90A), "blue" to Color(0xFF3E63DD)).forEach { (k, c) ->
-                Box(Modifier.size(width = 52.dp, height = 28.dp).clip(RoundedCornerShape(14.dp)).background(c).clickable(onClickLabel = k) { onKey(k) })
+                Box(Modifier.size(width = 60.dp, height = 28.dp).clip(RoundedCornerShape(14.dp)).background(c).clickable(onClickLabel = k) { onKey(k) })
             }
-            Key(Icons.Rounded.Info, tr("Info"), { onKey("info") }, size = 44.dp)
         }
         Spacer(Modifier.height(18.dp))
         bottom()

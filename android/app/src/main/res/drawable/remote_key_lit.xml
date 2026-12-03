@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A quick button of the Remote widget that is doing something now (dialogue boost on, recording): lit blue. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF16244A" />
+    <stroke android:width="1.5dp" android:color="#FF5B8CFF" />
+    <corners android:radius="14dp" />
+</shape>

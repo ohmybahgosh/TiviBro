@@ -2242,5 +2242,6 @@ I18n.add('hr', {
   "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "To nije M3U playlista: nema redak #EXTM3U ni #EXTINF.",
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Ova playlista je datoteka spremljena na TV-u.  Tvoje grupe, favoriti i preimenovanja ostaju uz kanale koji su i u novoj datoteci.",
   "Together they are too big for a playlist (40 MB at most).": "Zajedno su prevelike za playlistu (najviše 40 MB).",
-  "Box model": "Model uređaja"
+  "Box model": "Model uređaja",
+  "Nothing playing": "Ništa se ne reproducira"
 });

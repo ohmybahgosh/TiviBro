@@ -146,6 +146,6 @@ class WidgetAndRemindersTest {
         assertEquals(R.layout.widget_remote_small, app.tivibro.phone.widget.RemoteWidget.layoutFor(320, 150))
         assertEquals(R.layout.widget_remote_wide, app.tivibro.phone.widget.RemoteWidget.layoutFor(380, 280))
         assertEquals(R.layout.widget_remote, app.tivibro.phone.widget.RemoteWidget.layoutFor(300, 560))
-        assertEquals(R.layout.widget_remote_full, app.tivibro.phone.widget.RemoteWidget.layoutFor(380, 760))
+        assertEquals(R.layout.widget_remote_tall, app.tivibro.phone.widget.RemoteWidget.layoutFor(380, 760))
     }
 }

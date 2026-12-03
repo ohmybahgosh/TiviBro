@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Roomier quick buttons in the phone app:** two wide tiles a row, each with its full name, a bigger icon and what it's set to now.
+
+- **A tidier remote on the phone:** CH and VOL sit either side of the pad, and rewind, play, fast forward, mute and info share one row under it.
+
+- **The remote widget makes use of a tall spot:** stretched to about 4x5 or taller it shows what's playing (with pause) and your first four quick buttons, and the number pad folds into a 123 key.
+
 ## 0.6.0 (alpha 262, 2026-12-03)
 
 Pre-release: expect rough edges, and keep a backup before installing.

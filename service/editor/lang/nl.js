@@ -2242,5 +2242,6 @@ I18n.add('nl', {
   "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Dat is geen M3U-afspeellijst: er staat geen #EXTM3U- of #EXTINF-regel in.",
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Deze afspeellijst is een bestand dat op de tv bewaard wordt.  Je groepen, favorieten en hernoemingen blijven bij zenders die ook in het nieuwe bestand staan.",
   "Together they are too big for a playlist (40 MB at most).": "Samen zijn ze te groot voor een afspeellijst (hooguit 40 MB).",
-  "Box model": "Boxmodel"
+  "Box model": "Boxmodel",
+  "Nothing playing": "Er speelt niets"
 });
