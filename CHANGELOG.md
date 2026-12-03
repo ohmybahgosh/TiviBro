@@ -6,6 +6,8 @@ Pre-release: expect rough edges, and keep a backup before installing.
 
 ### New in alpha 263
 
+- **A Stalker portal's folders show without waiting a day** (discussion #248): a big portal's categories kept on the TV from before were used as they were for up to a day, so the folders alpha 262 brought didn't show.  A list kept by an older version is now read again in the background a minute after Movies or Shows opens.
+
 - **Audio track for movies whose tracks the TV's player doesn't list** (issue #251): many MKV movies on webOS 6 and older showed no Audio track in the options.  When the file has more than one, Audio track lists them, and the one you pick plays through the audio converter from the same point (offered first if it isn't on the TV).
 
 - **A Stalker portal's big categories go past their newest 2,000** (discussion #248): near the end of a category's list, the next 2,000 are read, and so on while the portal has more.  Shows categories show their folders too, like movie categories ("Hindi Series / Drama").

@@ -316,7 +316,7 @@ var Vod = (function () {
       var cats = (r[0] || []).map(function (x) { return { id: String(x.category_id), name: x.category_name || 'Other' }; });
       var adultCat = {}; cats.forEach(function (c) { if (VodView.ADULT.test(c.name)) adultCat[c.id] = 1; });
       var items = rowsOf(k, r[1] || [], adultCat);
-      return { browse: true, p: p, at: Date.now(), cats: cats, items: items, recent: items.slice(), langs: {}, keep: null, total: total, adultCat: adultCat, catItems: {}, catOrder: [] };
+      return { browse: true, p: p, at: Date.now(), cats: cats, items: items, recent: items.slice(), langs: {}, keep: null, total: total, adultCat: adultCat, catItems: {}, catOrder: [], catsV: CATS_V };
     }, function (e) { stop(); throw e; });
   }
   /* A big portal's categories, newest titles and the categories read so far, kept on the TV (issue #118: "after
@@ -328,13 +328,17 @@ var Vod = (function () {
      categories and newest titles are read again behind it (refreshBrowse), and the categories already read
      stay.  Only a copy older than a week, or from a playlist that changed, starts over. */
   var BROWSE_KEEP = 7 * 24 * 3600e3;
+  /* What a category list is made of, as TiviBro reads it now: 2 has a portal's folders (discussion #248).  A copy kept
+     with an older one is read again behind it as a stale one is, even when it's young: else the folders a new version
+     brings didn't show until the copy was a day old. */
+  var CATS_V = 2;
   function keptBrowse(k, p, c) {
     if (!c || c.v !== 1 || c.sig !== Source.sig(p) || !Array.isArray(c.cats) || !(Date.now() - c.at < BROWSE_KEEP)) return null;
     var items = (c.recent || []).slice(), have = {};
     items.forEach(function (it) { have[it.id] = 1; });
     (c.catOrder || []).forEach(function (cid) { (c.catItems[cid] || []).forEach(function (it) { if (!have[it.id]) { have[it.id] = 1; items.push(it); } }); });
     Log.info('vod', 'A big portal: its ' + (k === 'series' ? 'shows' : 'movies') + ' as kept on the TV (' + Math.round((Date.now() - c.at) / 60000) + ' min old), no new read');
-    return { browse: true, p: p, at: c.at, cats: c.cats, items: items, recent: c.recent || [], langs: {}, keep: null, total: c.total, adultCat: c.adultCat || {}, catItems: c.catItems || {}, catOrder: c.catOrder || [], stale: !(Date.now() - c.at < browseAge(p)) };
+    return { browse: true, p: p, at: c.at, cats: c.cats, items: items, recent: c.recent || [], langs: {}, keep: null, total: c.total, adultCat: c.adultCat || {}, catItems: c.catItems || {}, catOrder: c.catOrder || [], catsV: c.catsV || 1, stale: !(Date.now() - c.at < browseAge(p)) || c.catsV !== CATS_V };
   }
   /* A stale copy's categories and newest titles, read again a minute after it's shown (so the start isn't
      slowed), and put into it: new titles come in, the categories read before stay as they were. */
@@ -344,7 +348,7 @@ var Vod = (function () {
       browse(k, p, d.total).then(function (f) {
         var have = {};
         d.items.forEach(function (it) { have[it.id] = 1; });
-        d.cats = f.cats; d.adultCat = f.adultCat; d.recent = f.recent; d.at = f.at;
+        d.cats = f.cats; d.adultCat = f.adultCat; d.recent = f.recent; d.at = f.at; d.catsV = CATS_V;
         f.recent.forEach(function (it) { if (!have[it.id]) { have[it.id] = 1; d.items.unshift(it); } });
         saveBrowse(k, d);
         Log.info('vod', 'A big portal: its ' + (k === 'series' ? 'shows' : 'movies') + ' categories and newest titles read again');
@@ -359,7 +363,7 @@ var Vod = (function () {
     saveT[key] = setTimeout(function () {
       var ci = {}, order = d.catOrder.filter(function (cid) { return Array.isArray(d.catItems[cid]); });
       order.forEach(function (cid) { ci[cid] = d.catItems[cid]; });
-      Store.bigSet(key, { v: 1, sig: Source.sig(d.p), at: d.at, cats: d.cats, recent: d.recent, total: d.total, adultCat: d.adultCat, catItems: ci, catOrder: order });
+      Store.bigSet(key, { v: 1, sig: Source.sig(d.p), at: d.at, cats: d.cats, recent: d.recent, total: d.total, adultCat: d.adultCat, catItems: ci, catOrder: order, catsV: d.catsV || 1 });
     }, 3000);
   }
   // Xtream-shaped titles from the helper to the app's own items.
