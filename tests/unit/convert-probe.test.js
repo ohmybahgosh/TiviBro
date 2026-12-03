@@ -42,6 +42,11 @@ ok('7.1 is mixed down to 5.1 (E-AC-3 in ffmpeg cannot carry 7.1)', C.audioArgs({
 ok('stereo FLAC to a smaller AC-3', C.audioArgs({ codec: 'flac', channels: 2 }).args.join(' ') === '-c:a ac3 -b:a 224k');
 ok('AC-3 the TV plays is copied, not re-encoded', C.audioArgs({ codec: 'ac3', channels: 6 }).args.join(' ') === '-c:a copy');
 ok('an unknown track converts as 5.1', C.audioArgs(null).args.join(' ') === '-c:a ac3 -b:a 640k');
+// A TV whose built-in player won't play Dolby Digital asks for AAC (&ao=aac): Dolby Digital is converted too.
+ok('AAC asked for: DTS 5.1 becomes AAC 384k', C.audioArgs({ codec: 'dts', channels: 6 }, true).args.join(' ') === '-c:a aac -b:a 384k');
+ok('AAC asked for: Dolby Digital is not copied', C.audioArgs({ codec: 'ac3', channels: 6 }, true).args.join(' ') === '-c:a aac -b:a 384k');
+ok('AAC asked for: AAC is still copied', C.audioArgs({ codec: 'aac', channels: 2 }, true).args.join(' ') === '-c:a copy');
+ok('AAC asked for: dialogue boost as stereo AAC', / -c:a aac -b:a 192k -ac 2 /.test(C.args({ input: 'http://x/m.mkv', t: 10, a: 0, fmt: 'ts', fx: 'x', aac: true }).join(' ')));
 
 let a = C.args({ input: 'http://127.0.0.1:47811/x/http/h/m.mkv', t: 600, a: 1, fmt: 'mkv', track: { codec: 'dts', channels: 6 } });
 const j = a.join(' ');

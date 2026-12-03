@@ -1532,6 +1532,7 @@ var Player = (function () {
       /* The rewind buffer (cur.tshift) is the channel's copy on the TV's own drive: it starts in a second or two, so
          once it has played, 6 s without a picture is the copy's player stuck, not the provider (a provider drop left HLS at 0.1 s
          buffered across a break in the copy for 19 s, twice, before the TV player played it at once). */
+      } else if (ac3Stuck(now, ahead, myToken)) { return;
       } else if (now - st.at > (cur.swapFrom && !cur.swapPlayed ? 8000 : cur.server ? SERVER_QUIET + 8000 + need * 1000 : cur.tshift && cur.everPlayed ? 6000 + need * 1000 : 15000 + need * 1000) ||
           // The demuxer knows what the stream is (its codecs came) but after 8 s nothing it made could be
           // buffered: a format this pipeline can't play here, not a slow connection (issue #56: ESPN 3 ARG,
@@ -1865,6 +1866,18 @@ var Player = (function () {
   }
 
   /* ---------- sound the TV can't play (convert.js) ---------- */
+  /* A converted movie or channel on the built-in player whose picture and sound both decode but whose clock never
+     moves, 8 s in with plenty buffered: Dolby Digital this TV's built-in player has stopped playing (Bob's C2, Dec 2:
+     dialogue boost reconnected eight times and gave up; AAC played at once).  Kept (Convert.setNoAc3), and the
+     conversion starts again with AAC sound.  True when it acted. */
+  function ac3Stuck(now, ahead, myToken) {
+    if (!cur || !cur.conv || st.kind !== 'ts' || typeof Convert === 'undefined' || !Convert.noAc3 || Convert.noAc3()) return false;
+    if (now - st.at < 8000 || video.readyState > 1 || ahead < 4 || !video.videoWidth || !(video.webkitAudioDecodedByteCount > 0)) return false;
+    Convert.setNoAc3();
+    Log.warn('player', 'Converted sound as Dolby Digital decodes but never plays on this TV\'s built-in player: AAC from now on');
+    reconnect(myToken, 'The sound again as AAC');
+    return true;
+  }
   // At a converted movie's end: within its last 3 seconds (its length from the helper's probe).
   function convAtEnd(t) { var d = cur && cur.conv && cur.conv.dur; return isFile() && d > 120 && t + base() >= d - 3; }
   function base() { return cur && cur.conv ? cur.conv.base || 0 : 0; }

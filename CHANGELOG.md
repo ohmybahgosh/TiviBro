@@ -8,6 +8,8 @@
 
 - **Quick buttons on the phone app's Remote:** dialogue boost, audio track, subtitles, audio sync, rewind, record, Multiview and the sleep timer, each showing what it's set to.  The ones with choices open them on the phone, so nothing pops up over the picture.  Edit picks which buttons show for each TV.  Under the remote, Guide, On now and Sports open on the TV.
 
+- **Dialogue boost no longer reconnects forever on a TV whose built-in player stopped playing Dolby Digital** (seen with DTS Restore Plus on): TiviBro notices within seconds and sends the boosted sound as AAC from then on.
+
 - **Options > Subtitles on a Plex or Jellyfin title says which subtitle is showing** when the title was resumed with the one you picked before.  It said Off.
 
 - **Searching Settings from the search box works again:** the results showed behind the Settings home.  Long section names on the Settings home wrap instead of being cut off.

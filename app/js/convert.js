@@ -103,6 +103,12 @@ var Convert = (function () {
     if (key) return Promise.resolve(key);
     return ask('/convert/key').then(function (j) { key = j.key || ''; if (!key) throw new Error('no key'); return key; });
   }
+  /* Dolby Digital the TV's built-in player won't play (Bob's C2, Dec 2, with DTS Restore Plus on: a converted movie's
+     picture decoded and its sound too, but the clock never moved, eight tries; the same piece with AAC sound played at
+     once).  Seen once (player.js ac3Stuck), kept: the converter then sends AAC to the built-in player (&ao=aac). */
+  var NO_AC3 = 'tivibro.mseNoAc3';
+  function noAc3() { try { return localStorage.getItem(NO_AC3) === '1'; } catch (e) { return false; } }
+  function setNoAc3() { try { localStorage.setItem(NO_AC3, '1'); } catch (e) {} }
   // conv: { src, a, t, fmt, codec, channels }
   function link(conv) {
     var ua = typeof Net !== 'undefined' ? Net.ua : '';
@@ -112,7 +118,7 @@ var Convert = (function () {
       // Dialogue boost and night mode (dialog.js): the converter's filters on the sound (service/convert.js fxChain).
       (conv.fx && conv.fx.b ? '&b=' + conv.fx.b : '') + (conv.fx && conv.fx.n ? '&n=1' : '') + (conv.fx && conv.fx.l ? '&l=1' : '') + (ua ? '&ua=' + encodeURIComponent(ua) : '') +
       // A movie or episode (not a live channel): the helper keeps its conversion while the player pauses reading.
-      (conv.file ? '&f=1' : '');
+      (conv.file ? '&f=1' : '') + (conv.fmt === 'ts' && noAc3() ? '&ao=aac' : '');
   }
   // Where the running conversion's picture starts in the movie: { from, first } (service/convert.js firstPts).
   function first() { return ask('/convert/first'); }
@@ -292,6 +298,6 @@ var Convert = (function () {
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); })
       .then(function (j) { var on = j.state === 'on'; Caps.setExtra({ dts: on, truehd: on }); if (on) Log.info('convert', 'This TV decodes DTS and TrueHD itself' + (j.by === 'other' ? ' (DTS Restore Plus, its own app)' : ' (DTS Restore Plus, through TiviBro)') + ': nothing to convert'); return j; });
   }
-  return { first: first, tvDecoders: tvDecoders, _forSync: forSync, _forBoost: forBoost, fmtFor: fmtFor, on: on, status: status, get: get, remove: remove, describe: describe, decide: decide, link: link, plan: plan, planLive: planLive, planBoost: planBoost, offer: offer, noSound: noSound,
+  return { first: first, noAc3: noAc3, setNoAc3: setNoAc3, tvDecoders: tvDecoders, _forSync: forSync, _forBoost: forBoost, fmtFor: fmtFor, on: on, status: status, get: get, remove: remove, describe: describe, decide: decide, link: link, plan: plan, planLive: planLive, planBoost: planBoost, offer: offer, noSound: noSound,
     probe: probe, ensureKey: ensureKey, NAMES: NAMES, _dv81: dv81, get key() { return key; }, _reset: function () { key = ''; st = null; probes = {}; } };
 })();

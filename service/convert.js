@@ -94,15 +94,17 @@ function parseProbe(text) {
 /* ---------- the arguments ---------- */
 /* What the chosen track becomes: copied when the TV plays it already, otherwise AC-3.  ffmpeg's E-AC-3
    encoder can't make 7.1 (it quietly drops channels), so 7.1 is mixed down to 5.1 AC-3. */
-function audioArgs(track) {
+/* aac: the app asked for AAC instead (&ao=aac): a TV whose built-in player stopped playing Dolby Digital (Bob's C2,
+   Dec 2, with DTS Restore Plus on: the picture decoded, the clock never moved), so Dolby Digital isn't copied either. */
+function audioArgs(track, aac) {
   var codec = track && track.codec || '', rate = track && track.rate || 0;
   // Above 48 kHz (AAC at 96 kHz on a live channel): the TV can't decode it, and AC-3 has no such rate.
   var hi = rate > 48000, ar = hi ? ['-ar', '48000'] : [], note = hi ? ', ' + Math.round(rate / 1000) + ' kHz to 48 kHz' : '';
-  if (PLAYABLE[codec] && !hi) return { args: ['-c:a', 'copy'], out: codec + ' (copied)' };
-  var ch = track && track.channels || 6;
-  if (ch > 6) return { args: ['-c:a', 'ac3', '-b:a', '640k', '-ac', '6'].concat(ar), out: 'ac3 640k 5.1 (mixed down from ' + ch + ' channels)' + note };
-  if (ch <= 2) return { args: ['-c:a', 'ac3', '-b:a', '224k'].concat(ar), out: 'ac3 224k ' + (ch === 1 ? 'mono' : 'stereo') + note };
-  return { args: ['-c:a', 'ac3', '-b:a', '640k'].concat(ar), out: 'ac3 640k ' + ch + ' channels' + note };
+  if (PLAYABLE[codec] && !hi && !(aac && (codec === 'ac3' || codec === 'eac3'))) return { args: ['-c:a', 'copy'], out: codec + ' (copied)' };
+  var ch = track && track.channels || 6, c = aac ? 'aac' : 'ac3', big = aac ? '384k' : '640k', small = aac ? '192k' : '224k';
+  if (ch > 6) return { args: ['-c:a', c, '-b:a', big, '-ac', '6'].concat(ar), out: c + ' ' + big + ' 5.1 (mixed down from ' + ch + ' channels)' + note };
+  if (ch <= 2) return { args: ['-c:a', c, '-b:a', small].concat(ar), out: c + ' ' + small + ' ' + (ch === 1 ? 'mono' : 'stereo') + note };
+  return { args: ['-c:a', c, '-b:a', big].concat(ar), out: c + ' ' + big + ' ' + ch + ' channels' + note };
 }
 /* Dialogue boost and night mode (app/js/dialog.js, from ffmpeg-7.1-tb6): the sound folded to stereo (a surround
    track's centre goes to both sides), what both speakers share lifted over what differs (pan), the low rumble
@@ -126,7 +128,7 @@ function fxChain(boost, night, even) {
   f.push('alimiter=limit=0.9');
   return f.join(',');
 }
-// o: { input, pipe, t, a, fmt, track, fx, pace, genpts }
+// o: { input, pipe, t, a, fmt, track, fx, aac, pace, genpts }
 function args(o) {
   var a = ['-hide_banner', '-nostdin', '-loglevel', 'error', '-stats', '-stats_period', '5'];
   var t = o.t > 0 ? String(Math.round(o.t * 1000) / 1000) : '';
@@ -156,8 +158,8 @@ function args(o) {
      marks the disc's bars (L5): the TV drew bands over the picture.  Cleared, as p81 does for profile 7
      (ffmpeg-7.1-tb8's crop). */
   else if (o.dvCrop) a.push('-bsf:v', 'dovi_rpu=crop=1');
-  // Dialogue boost or night mode: the chosen sound through fxChain, out as stereo Dolby Digital (the TV plays it).
-  a = a.concat(o.fx ? ['-af', o.fx, '-c:a', 'ac3', '-b:a', '224k', '-ac', '2'] : audioArgs(o.track).args);
+  // Dialogue boost or night mode: the chosen sound through fxChain, out as stereo Dolby Digital (the TV plays it), or AAC (o.aac).
+  a = a.concat(o.fx ? ['-af', o.fx, '-c:a', o.aac ? 'aac' : 'ac3', '-b:a', o.aac ? '192k' : '224k', '-ac', '2'] : audioArgs(o.track, o.aac).args);
   a.push('-sn', '-dn', '-max_muxing_queue_size', '1024');
   if (o.fmt === 'ts' && t && !o.pipe) a.push('-mpegts_copyts', '1');
   if (o.fmt === 'ts') a.push('-f', 'mpegts', 'pipe:1');
@@ -490,7 +492,8 @@ function stream(req, res, ALLOW, log, port, redact) {
   var h = Object.assign({ 'Content-Type': fmt === 'ts' ? 'video/mp2t' : 'video/x-matroska', 'Cache-Control': 'no-store', 'Accept-Ranges': dir ? 'bytes' : 'none' }, ALLOW);
   // &b=low|high, &n=1, &l=1: dialogue boost, night mode and even volume (fxChain).
   var fx = fxChain(q.b, q.n === '1', q.l === '1');
-  var key = [fmt, q.u, q.ua || '', t, a, q.c || '', q.dv || '', fx].join('|');
+  var aac = q.ao === 'aac';                          // the sound as AAC (audioArgs)
+  var key = [fmt, q.u, q.ua || '', t, a, q.c || '', q.dv || '', fx, aac ? 'aac' : ''].join('|');
   var S = session && session.key === key && !session.stopped ? session : null;
   log({ lv: 'info', event: 'convert request', range: req.headers.range || undefined, joins: S ? Math.round(S.written / 1048576) + ' MB converted' : undefined, method: req.method === 'HEAD' ? 'HEAD' : undefined });
   if (req.method === 'HEAD') { res.writeHead(200, h); return res.end(); }
@@ -537,14 +540,14 @@ function stream(req, res, ALLOW, log, port, redact) {
   var p81 = q.dv === '81' && !!(info && info.dv === 7 && P81);
   // A cropped Dolby Vision film going to the TV's player (MKV): its bars cleared, whatever brought it here.
   var dvCrop = !p81 && fmt === 'mkv' && !!(info && info.dvCrop);
-  var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, dvCrop: dvCrop, fx: fx, pace: !!(info && info.duration > 0), genpts: needsPts(info) });
+  var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, dvCrop: dvCrop, fx: fx, aac: aac, pace: !!(info && info.duration > 0), genpts: needsPts(info) });
   if (fx) log({ lv: 'info', event: 'convert dialogue boost', boost: q.b || '', night: q.n === '1', even: q.l === '1' });
   if (p81) log({ lv: 'info', event: 'convert dolby vision 7 to 8.1' });
   if (dvCrop) log({ lv: 'info', event: 'convert dolby vision bars cleared', size: info.w + 'x' + info.h });
   var p;
   try { p = spawn(bin, list); } catch (e) { res.writeHead(500, ALLOW); return res.end('could not start the converter'); }
   stats.started++;
-  var choice = audioArgs(track);
+  var choice = audioArgs(track, aac);
   // The guess at the size: the source's rate over what is left of it, with room to spare.
   var est = info && info.duration && info.kbps ? Math.round(Math.max(1, info.duration - t) * info.kbps * 125 * 1.25) + 64 * 1048576 : 0;
   var me;
@@ -567,7 +570,7 @@ function stream(req, res, ALLOW, log, port, redact) {
     var onPts = function (d) { firstPts(me.pts, d); if (me.pts.first != null || me.pts.seen > 4194304) { p.stdout.removeListener('data', onPts); if (me.pts.first != null) log({ lv: 'info', event: 'convert picture starts', from_s: t, at_s: Math.round(me.pts.first * 1000) / 1000 }); } };
     p.stdout.on('data', onPts);
   }
-  log({ lv: 'info', event: 'convert start', u: redact(q.u), from_s: t, a: a, fmt: fmt, from: track ? track.codec + ' ' + track.channels + 'ch' : 'not probed', to: fx ? 'ac3 224k stereo (sound effects)' : choice.out, nice: !!nice(), pipe: pipe, spool: !!dir, pid: p.pid });
+  log({ lv: 'info', event: 'convert start', u: redact(q.u), from_s: t, a: a, fmt: fmt, from: track ? track.codec + ' ' + track.channels + 'ch' : 'not probed', to: fx ? (aac ? 'aac 192k' : 'ac3 224k') + ' stereo (sound effects)' : choice.out, nice: !!nice(), pipe: pipe, spool: !!dir, pid: p.pid });
   var errTail = '', lastLog = Date.now();
   p.stderr.on('data', function (d) {
     var s = String(d), sp = /speed=\s*([\d.]+)x/.exec(s.split(/\r|\n/).filter(function (l) { return /speed=/.test(l); }).pop() || '');
