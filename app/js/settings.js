@@ -3640,7 +3640,8 @@ var Settings = (function () {
     top.appendChild(U.el('div', 'sh-title', T('Settings')));
     var find = U.el('div', 'sh-find'); find.appendChild(U.el('span', '', T('Search: subtitles, buffer, clock…'))); find.appendChild(U.el('b', 'k-yellow')); find.appendChild(U.el('em', '', T('Yellow')));
     top.appendChild(find); homeEl.appendChild(top);
-    hitems.push({ el: find, row: row, col: 0, go: function () { onHome = false; openFind(); } });
+    // OK on the box: the home steps aside first, as Yellow does (it stayed over the results and took no keys).
+    hitems.push({ el: find, row: row, col: 0, go: function () { homeShow(false); openFind(); } });
     row++;
     var card = U.el('div', 'sh-status' + (st.attn ? ' attn' : ''));
     card.appendChild(U.el('b', '', st.title)); if (st.sub) card.appendChild(U.el('span', '', st.sub));

@@ -1462,7 +1462,8 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .sh-head{font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text);margin-top:6px}
 .sh-grid{display:flex;flex-wrap:wrap;margin:-10px}
 .sh-tile{display:flex;flex-direction:column;gap:10px;box-sizing:border-box;width:calc(25% - 20px);margin:10px;padding:24px 26px;border-radius:22px;background:var(--panel);border:2px solid rgba(255,255,255,.08);min-width:0}
-.sh-tile b{font-size:29px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* A section's name wraps onto a second line rather than being cut (Bob, Dec 2: "Playlists and acc..." with bigger text or the preview window). */
+.sh-tile b{font-size:29px;font-weight:700;line-height:1.15;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;hyphens:auto}
 .sh-tile span{font-size:20px;color:var(--muted);min-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Everything else: six small cards a row, an icon and the name (two lines at most), not pills that read as tags. */
 .sh-chips{display:flex;flex-wrap:wrap;margin:-7px}
