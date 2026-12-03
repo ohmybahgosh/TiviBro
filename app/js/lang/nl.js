@@ -3486,5 +3486,7 @@ I18n.add('nl', {
   "Device ID 2": "Apparaat-ID 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Alleen als je provider er een gaf.  Leeg: gemaakt van het MAC-adres.",
   "Serial number (optional)": "Serienummer (optioneel)",
-  "Loading more of this category…": "Meer uit deze categorie laden…"
+  "Loading more of this category…": "Meer uit deze categorie laden…",
+  "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "De speler van de tv toont de andere audiosporen van deze film niet.  De audioconverter kan ze lezen en het spoor afspelen dat je kiest.",
+  "Track {n}": "Spoor {n}"
 });

@@ -3473,5 +3473,7 @@ I18n.add('hr', {
   "Device ID 2": "ID uređaja 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Samo ako ti ga je davatelj dao.  Prazno: izrađuje se iz MAC adrese.",
   "Serial number (optional)": "Serijski broj (neobavezno)",
-  "Loading more of this category…": "Učitavam još iz ove kategorije…"
+  "Loading more of this category…": "Učitavam još iz ove kategorije…",
+  "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Player televizora ne prikazuje ostale audio zapise ovog filma.  Audio pretvarač ih može pročitati i pustiti onaj koji odabereš.",
+  "Track {n}": "Zapis {n}"
 });

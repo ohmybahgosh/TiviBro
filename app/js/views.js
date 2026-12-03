@@ -1080,7 +1080,7 @@ var Views = (function () {
   function chName(n) { return n >= 8 ? '7.1' : n === 7 ? '6.1' : n === 6 ? '5.1' : n === 2 ? 'stereo' : n === 1 ? 'mono' : n ? n + ' channels' : ''; }
   function audioMenu() {
     var tracks = Player.audioTracks();
-    if (tracks.length < 2) { U.toast('This stream has one audio track'); return; }
+    if (tracks.length < 2) return fileAudio();
     var show = function (info) {
       var a = info && info.audio && info.audio.length === tracks.length ? info.audio : null;
       UI.menu('Audio track', tracks.map(function (t, i) {
@@ -1098,6 +1098,30 @@ var Views = (function () {
     // The file's own track list (cached after the first time), or the plain one if it takes more than 2 s.
     var done = false, t0 = setTimeout(function () { if (!done) { done = true; show(null); } }, 2000);
     Convert.probe(src).then(function (info) { if (done) return; done = true; clearTimeout(t0); show(info); }, function () { if (done) return; done = true; clearTimeout(t0); show(null); });
+  }
+  /* The TV's own player lists one audio track or none for many MKV movies on webOS 6 and older (issue #251): the
+     file's own tracks (Convert.probe, the converter's program), and the one picked plays through the helper
+     (Player.fileAudio).  Without the converter it's offered first; a live channel has just what it says. */
+  function fileAudio() {
+    var src = mode === 'vod' && vod && typeof SeekPrev !== 'undefined' ? SeekPrev._source(vod.url) : '';
+    var one = function () { U.toast('This stream has one audio track'); };
+    if (!src || typeof Convert === 'undefined' || !Convert.probe || !Player.fileAudio) return one();
+    var list = function () {
+      Convert.probe(src).then(function (info) {
+        var a = info && info.audio || [];
+        if (a.length < 2) return one();
+        UI.menu('Audio track', a.map(function (x, i) {
+          var lang = Subs.langName ? Subs.langName(U.lang(x.lang || '') || '') : '';
+          var sound = [CODEC_NAMES[x.codec] || String(x.codec || '').toUpperCase(), chName(x.channels)].filter(Boolean).join(' ');
+          return { label: [lang || T('Track {n}', { n: i + 1 }), sound].filter(Boolean).join('  ·  '), sub: i === 0 ? T('playing') : x.title || '', current: i === 0,
+            action: function () { if (i) Player.fileAudio(i, info); } };
+        }));
+      }, one);
+    };
+    Convert.status(true).then(function (s) {
+      if (s && s.state === 'ready') return list();
+      Convert.offer('', false, function (got) { if (got) list(); }, T('The TV\'s player doesn\'t list this movie\'s other audio tracks.  The audio converter can read them and play the one you pick.'));
+    }, one);
   }
   function sleepMenu() {
     UI.menu('Sleep timer', [15, 30, 45, 60, 90, 120].map(function (m) {
@@ -2485,7 +2509,7 @@ var Views = (function () {
       renderPanel();
     } });
     var tracks = Player.audioTracks();
-    if (tracks.length > 1) add('audio', { label: 'Audio', icon: 'audio', v: (tracks.filter(function (t) { return t.on; })[0] || {}).label || '', run: function () { closePanel(); audioMenu(); } });
+    if (tracks.length > 1 || Player.moreInFile()) add('audio', { label: 'Audio', icon: 'audio', v: (tracks.filter(function (t) { return t.on; })[0] || {}).label || '', run: function () { closePanel(); audioMenu(); } });
     // Dialogue boost and night mode (dialog.js): one press away, as on the Options list.
     if ((c || mode === 'vod') && typeof Dialog !== 'undefined') add('dialog', { label: 'Dialogue boost', icon: 'dialog', v: Dialog.label(), run: function () { closePanel(); dialogMenu(); } });
     if (c || mode === 'vod') add('sync', { label: 'Audio sync', icon: 'sync', v: syncLabel(), run: function () { closePanel(); audioSync(); } });
@@ -3074,7 +3098,7 @@ var Views = (function () {
     if (mode === 'vod' && vod) items.push({ label: 'Restart from beginning', action: function () { if (vod.meta.local && Media.seeking) Media.seeking(0); Player.seek(-1e7); } });
     if (typeof Dialog !== 'undefined' && (playing || vod)) items.push({ label: 'Dialogue boost', sub: Dialog.label() + '  ·  ' + T('voices clearer, night mode'), action: dialogMenu });
     var tracks = Player.audioTracks();
-    if (tracks.length > 1) items.push({ label: 'Audio track', sub: (tracks.filter(function (t) { return t.on; })[0] || {}).label, action: audioMenu });
+    if (tracks.length > 1 || Player.moreInFile()) items.push({ label: 'Audio track', sub: (tracks.filter(function (t) { return t.on; })[0] || {}).label, action: audioMenu });
     items.push({ label: 'Audio sync', sub: T(syncLabel()) + '  ·  ' + T('when the sound and the lips don\'t match'), action: audioSync });
     items.push({ label: 'Aspect', sub: Player.aspectName(Player.displayFor(aspectTarget())), action: pictureMenu });
     if (Player.qualities().length > 1) items.push({ label: 'Video quality', sub: qualityLabel(), action: qualityMenu });

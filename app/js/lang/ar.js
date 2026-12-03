@@ -3473,5 +3473,7 @@ I18n.add('ar', {
   "Device ID 2": "معرّف الجهاز 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "فقط إذا أعطاك مزوّدك واحدًا.  فارغ: يُنشأ من عنوان MAC.",
   "Serial number (optional)": "الرقم التسلسلي (اختياري)",
-  "Loading more of this category…": "جارٍ تحميل المزيد من هذه الفئة…"
+  "Loading more of this category…": "جارٍ تحميل المزيد من هذه الفئة…",
+  "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "مشغّل التلفاز لا يعرض المسارات الصوتية الأخرى لهذا الفيلم.  يستطيع محوّل الصوت قراءتها وتشغيل المسار الذي تختاره.",
+  "Track {n}": "المسار {n}"
 });

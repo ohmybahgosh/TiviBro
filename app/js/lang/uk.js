@@ -3473,5 +3473,7 @@ I18n.add('uk', {
   "Device ID 2": "ID пристрою 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Лише якщо провайдер його дав.  Порожньо: створюється з MAC-адреси.",
   "Serial number (optional)": "Серійний номер (необов'язково)",
-  "Loading more of this category…": "Завантажую ще з цієї категорії…"
+  "Loading more of this category…": "Завантажую ще з цієї категорії…",
+  "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Плеєр телевізора не показує інші звукові доріжки цього фільму.  Аудіоконвертер може прочитати їх і відтворити вибрану.",
+  "Track {n}": "Доріжка {n}"
 });

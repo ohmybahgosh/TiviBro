@@ -3486,5 +3486,7 @@ I18n.add('tr', {
   "Device ID 2": "Cihaz kimliği 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Yalnızca sağlayıcınız verdiyse.  Boş: MAC adresinden oluşturulur.",
   "Serial number (optional)": "Seri numarası (isteğe bağlı)",
-  "Loading more of this category…": "Bu kategoriden daha fazlası yükleniyor…"
+  "Loading more of this category…": "Bu kategoriden daha fazlası yükleniyor…",
+  "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "TV'nin oynatıcısı bu filmin diğer ses parçalarını göstermiyor.  Ses dönüştürücü onları okuyup seçtiğinizi oynatabilir.",
+  "Track {n}": "Parça {n}"
 });

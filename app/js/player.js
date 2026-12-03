@@ -1973,6 +1973,7 @@ var Player = (function () {
   /* The movie file's own audio tracks, read by the subtitle reader (mkvsubs.js) as it starts: when none
      of them is one this TV plays, the converter is offered (or used) from here. */
   function heardAudio(codecs) {
+    if (cur && codecs) cur.fileAudioN = codecs.length;        // how many the file has, listed by the TV or not (issue #251)
     if (!cur || !codecs || !codecs.length || cur.live || cur.conv) return;
     var c = Caps.probe(), bad = codecs.filter(function (a) { return Caps.unplayable(a, 0, c); });
     if (bad.length < codecs.length) return;
@@ -1998,6 +1999,20 @@ var Player = (function () {
       else useConv({ src: cur.url, a: r.track, fmt: Convert.fmtFor(r.video), codec: t.codec, channels: t.channels || 0, tracks: r.tracks, bad: r.bad, dur: r.dur || 0 }, '');
     }
     start(my);
+  }
+  /* A movie the TV's own player plays without listing its audio tracks (an MKV on webOS 6 and older, issue #251): a
+     track picked from the file's own list (Convert.probe, views.js fileAudio) goes through the helper from where
+     playback is, the way a track the TV can't switch to does (applyPlan): just that track is copied, or converted
+     when the TV can't play its sound. */
+  function fileAudio(i, info) {
+    var t = info && info.audio && info.audio[i];
+    if (!cur || cur.live || cur.conv || !t || !window.Convert) return;
+    var at = Math.max(0.1, position());
+    Log.info('player', 'Audio track ' + (i + 1) + ' of the file (' + (t.codec || '?') + '), which the TV\'s player doesn\'t list: through the helper from ' + Math.round(at) + 's');
+    teardown(); st = null; state('loading');
+    cur.startAt = at; cur.retries = 0;
+    useConv({ src: cur.url, a: i, fmt: Convert.fmtFor(info.video), codec: t.codec, channels: t.channels || 0, tracks: info.audio, bad: [], dur: info.duration || 0 }, '');
+    start(token);
   }
   // A track picked from the audio menu: converted sound restarts with it, from where playback is.
   function switchConv(i, t) {
@@ -2341,7 +2356,9 @@ var Player = (function () {
     _test: { reconnect: function (why) { reconnect(token, why || 'test'); }, get holding() { return holding; }, get kind() { return st && st.kind; } },
     PRESETS: PRESETS, memorySafe: memorySafe, lowMemory: lowMemory, get converting() { return !!(cur && cur.conv); }, vodHls: function (u) { return vodHls(u); }, get userPaused() { return !!(st && st.userPaused); }, get memSafe() { return memSafe() ? (typeof Store !== 'undefined' && Store.settings && Store.settings.memSafe === 'on' ? 'turned on in Settings' : safeWhy || (navigator.deviceMemory ? 'this TV has 1 GB of memory or less' : 'an HD or Full HD TV, with about 1 GB of memory')) : ''; }, bind: bind, play: play, _dashProtection: dashProtection, _licBody: licBody, _licUnwrap: licUnwrap, _hasKid: hasKid, _hlsOnly: function (c) { var k = cur; cur = c; try { return hlsOnly(); } finally { cur = k; } }, heardAudio: heardAudio, stop: stop, upgrade: upgrade, togglePause: togglePause, setPaused: setPaused, retryNow: retryNow, resync: resync, get syncBlock() { return cur && st && st.kind === 'native' && syncing() ? cur.syncWhy || 'it plays on the TV\'s own player' : ''; }, get startStatus() { return startStatus(); }, on: on,
     seek: seek, seekTo: seekTo, liveWindow: liveWindow, get tshift() { return !!(cur && cur.tshift); }, liveSeek: liveSeek, applyDisplay: applyDisplay, suspend: suspend, resume: resume,
-    audioTracks: function () { return eng && eng.audio ? eng.audio() : []; }, describeTrack: describeTrack,
+    audioTracks: function () { return eng && eng.audio ? eng.audio() : []; }, describeTrack: describeTrack, fileAudio: fileAudio,
+    // More audio tracks in the movie file than the TV's player lists (views.js shows Audio track for them).
+    moreInFile: function () { return !!(cur && !cur.conv && cur.fileAudioN > 1 && (eng && eng.audio ? eng.audio() : []).length < 2); },
     qualities: function () { return eng && eng.levels ? eng.levels() : []; },
     qualityAuto: function () { return !!(eng && eng.auto && eng.auto()); },
     setQuality: function (i) { if (eng && eng.setLevel) eng.setLevel(i); },

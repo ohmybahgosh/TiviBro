@@ -4069,5 +4069,7 @@ I18n.add('pt-BR', {
   "Device ID 2": "ID do dispositivo 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Só se o provedor tiver dado um.  Vazio: criado a partir do endereço MAC.",
   "Serial number (optional)": "Número de série (opcional)",
-  "Loading more of this category…": "Carregando mais desta categoria…"
+  "Loading more of this category…": "Carregando mais desta categoria…",
+  "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "O player da TV não mostra as outras faixas de áudio deste filme.  O conversor de áudio pode lê-las e tocar a que você escolher.",
+  "Track {n}": "Faixa {n}"
 });

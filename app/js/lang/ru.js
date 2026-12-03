@@ -3563,5 +3563,7 @@ I18n.add('ru', {
   "Device ID 2": "ID устройства 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Только если провайдер его дал.  Пусто: создаётся из MAC-адреса.",
   "Serial number (optional)": "Серийный номер (необязательно)",
-  "Loading more of this category…": "Загружаю ещё из этой категории…"
+  "Loading more of this category…": "Загружаю ещё из этой категории…",
+  "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Плеер телевизора не показывает другие звуковые дорожки этого фильма.  Аудиоконвертер может прочитать их и воспроизвести выбранную.",
+  "Track {n}": "Дорожка {n}"
 });
