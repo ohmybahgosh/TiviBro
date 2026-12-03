@@ -1,16 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 260, 2026-12-02)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 260
 
 - **Skip intro and Skip credits on Plex with converted sound:** with dialogue boost on (or the sound converted for the TV), Skip intro and Skip credits read the conversion's clock instead of the film's and never showed.  Plex's Skip intro no longer gives way to a Recap chapter in the file.  A film with several credits markers (the credits broken by scenes) gets a Skip credits for each, as on Plex, and a Plex or Jellyfin movie whose server marks no credits takes them from the online skip databases.
 
 - **Playlist files can be replaced, added to and backed up** (discussion #246): Edit a file playlist in the web editor, or open it in the phone app's Settings, to send a new file in its place or to add another file's channels to it (channels it already has are skipped).  Your groups, favorites and renames stay with the channels that are in the new file too.  Pick several files at once to make one playlist of them.  Backups now carry playlist files, and a restore puts them back.
 
-## 0.6.0 (alpha 259, 2026-12-02)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 259
+### In alpha 259
 
 - **Jellyfin,** laid out as the Plex tab: Home, each library with its own tabs, Search, movie and show pages, watched marks and progress kept on the server, who's watching, and the same settings.  Add a server in **Settings > Servers and storage** (found on your network or by its address) and sign in with Quick Connect or a name and password.  Several servers work side by side.  In the phone app too.
 
