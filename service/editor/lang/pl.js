@@ -2241,5 +2241,6 @@ I18n.add('pl', {
   "Replace it with a file (.m3u, .m3u8)": "Zastąp go plikiem (.m3u, .m3u8)",
   "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "To nie jest playlista M3U: nie ma w niej wiersza #EXTM3U ani #EXTINF.",
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Ta playlista to plik przechowywany na telewizorze.  Twoje grupy, ulubione i zmienione nazwy zostają przy kanałach, które są też w nowym pliku.",
-  "Together they are too big for a playlist (40 MB at most).": "Razem są za duże na playlistę (najwyżej 40 MB)."
+  "Together they are too big for a playlist (40 MB at most).": "Razem są za duże na playlistę (najwyżej 40 MB).",
+  "Box model": "Model dekodera"
 });

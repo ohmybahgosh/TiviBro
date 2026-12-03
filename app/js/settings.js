@@ -4,6 +4,8 @@ var Settings = (function () {
   var $ = U.$, S = function () { return Store.settings; }, L = Library;
   // Shown in the language chosen (app/js/i18n.js); the rows themselves are written in English.
   function T(x, v) { return x && typeof x === 'string' && typeof I18n !== 'undefined' ? I18n.t(x, v) : x; }
+  // A Stalker portal's Box model: '' is Automatic (service/stalker.js MODELS).
+  var BOX_MODELS = ['', 'MAG250', 'MAG254', 'MAG256', 'MAG270', 'MAG322', 'MAG324', 'MAG351', 'MAG424', 'MAG520'];
   var nav = $('setNav'), body = $('setBody');
   /* The sections (the second Settings overhaul: things were "2-3 nested clicks" away): every setting is in a
      section, at most one page down, and a page only holds a list (each playlist, Manage groups, hidden channels, Fix
@@ -1451,6 +1453,13 @@ var Settings = (function () {
       : action('Connection', xc ? 'Server, username and password' : stk ? 'Portal address and MAC address' : 'Playlist address', function () { App.setup(p.id); }, function () { return xc ? p.server : stk ? p.portal : p.m3u; }));
     conn.sid = p.id; conn.ptype = file ? 'file' : p.type; if (file) conn.pref = p.m3u;
     out.push(conn);
+    /* A Stalker portal's Box model (discussion #248): the MAG box TiviBro says it is.  Automatic tries the common
+       ones until the portal lets one in (service/stalker.js); a portal set up for one box takes only that one. */
+    if (stk) out.push(choice('Box model', 'The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.', BOX_MODELS, BOX_MODELS.map(function (m, i) { return i ? m : 'Automatic'; }),
+      function () { return p.model || ''; }, function (v) {
+        p.model = v; persist(p); paint();
+        if (!p.off) App.refresh(true, active ? undefined : p.id);
+      }));
     out.push(action('User-Agent', 'Only if your provider asks for a specific one.  Sent by the network helper for this playlist.', function () {
       UI.prompt('User-Agent (empty = default)', p.ua || '', function (v) { p.ua = v.trim(); persist(p); build(); U.toast(p.ua ? 'User-Agent set.  Reload channels to use it everywhere.' : 'Default User-Agent'); });
     }, function () { return p.ua ? p.ua.slice(0, 28) + (p.ua.length > 28 ? '…' : '') : 'Default'; }));

@@ -4,7 +4,7 @@
 
    Routes (127.0.0.1 only):
      POST /stalker/channels   { stb: <the login, below> }  (with TiviBro's secret, like /live/)
-       -> { groups, channels, portal, exp }   each channel's url is "stalker:<cmd>"; exp: the subscription's end (ms, 0: not said)
+       -> { groups, channels, portal, exp, model }   model: the box model the portal let in; each channel's url is "stalker:<cmd>"; exp: the subscription's end (ms, 0: not said)
      GET  /stalker/play/<id>.<ext>?stb=<login>&cmd=<cmd>
        -> 302 to the stream, through the relay with the box's User-Agent: the portal makes a fresh link
           (create_link) every time a channel starts, as a box does.
@@ -19,6 +19,17 @@ var http = require('http'), https = require('https'), URL_ = require('url'), cry
 
 var UA = 'Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3';
 var BODY_MAX = 16 * 1024, TEXT_MAX = 200 * 1024 * 1024;
+/* The MAG box TiviBro says it is (discussion #248: a portal that only lets in MAG270s).  Portals that check look
+   at the model in X-User-Agent and get_profile's stb_type, and some at its firmware line.  A login with no model
+   (the playlist's Box model on Automatic) starts as a MAG250 and tries the others in turn when the portal turns
+   that one away; the one that got in is kept with the session and told to the app. */
+var MODELS = ['MAG250', 'MAG254', 'MAG256', 'MAG270', 'MAG322', 'MAG324', 'MAG351', 'MAG424', 'MAG520'];
+var AUTO_TRY = ['MAG250', 'MAG270', 'MAG254', 'MAG322', 'MAG424'];
+function box(model) {
+  var m = MODELS.indexOf(model) >= 0 ? model : 'MAG250', n = m.slice(3);
+  return { model: m, hw: m === 'MAG250' ? '1.7-BD-00' : '2.6-IB-00',
+    ver: 'ImageDescription: 0.2.18-r23-' + n + '; ImageDate: Wed Aug 29 10:49:53 EEST 2018; PORTAL version: 5.6.2; API Version: JS API version: 343; STB API version: 146; Player Engine version: 0x58c' };
+}
 
 /* One JSON answer.  A second one for the same request is dropped: it threw "write after end" and restarted the
    helper (issue #193: a movie's details read before its list answered twice). */
@@ -45,7 +56,8 @@ function login(o) {
   return {
     portal: portal.replace(/\/+$/, ''), mac: mac,
     sn: String(o.sn || hex('md5', mac).slice(0, 13)), id1: String(o.id1 || hex('sha256', mac)), id2: String(o.id2 || o.id1 || hex('sha256', mac)),
-    sig: String(o.sig || hex('sha256', mac + (o.sn || ''))), tz: String(o.tz || 'UTC')
+    sig: String(o.sig || hex('sha256', mac + (o.sn || ''))), tz: String(o.tz || 'UTC'),
+    model: MODELS.indexOf(String(o.model || '')) >= 0 ? String(o.model) : ''     // '': Automatic
   };
 }
 /* Where the portal answers: "http://host/c/" is the box's address for "http://host/server/load.php";
@@ -59,7 +71,7 @@ function apis(portal) {
 }
 
 function headersFor(L, s) {
-  var h = { 'User-Agent': UA, 'X-User-Agent': 'Model: MAG250; Link: WiFi', 'Accept': '*/*',
+  var h = { 'User-Agent': UA, 'X-User-Agent': 'Model: ' + box(s && s.model || L.model).model + '; Link: WiFi', 'Accept': '*/*',
     'Cookie': 'mac=' + encodeURIComponent(L.mac) + '; stb_lang=en; timezone=' + encodeURIComponent(L.tz),
     'Referer': (s && s.api ? s.api.replace(/\/(?:server\/load\.php|portal\.php)$/, '') : L.portal) + '/c/' };
   if (s && s.token) h.Authorization = 'Bearer ' + s.token;
@@ -121,25 +133,34 @@ function rawCall(L, s, params, cb) {
    keeps one token per MAC, so parallel handshakes would undo each other.  fresh: the session that failed
    (its time), made again only if no newer one came meanwhile. */
 var sessions = {}, pending = {}, SESSION_FOR = 30 * 60000;
-function keyOf(L) { return L.portal + '|' + L.mac; }
+function keyOf(L) { return L.portal + '|' + L.mac + '|' + (L.model || ''); }   // a model chosen is another session
 function session(L, fresh, cb0) {
   var k = keyOf(L), s = sessions[k];
   if (s && (!fresh || s.at > fresh) && Date.now() - s.at < SESSION_FOR) return cb0(null, s);
   if (pending[k]) return pending[k].push(cb0);
   pending[k] = [cb0];
   function cb(e, t) { var l = pending[k] || []; delete pending[k]; for (var n = 0; n < l.length; n++) l[n](e, t); }
-  var list = s && s.api ? [s.api] : apis(L.portal), i = 0, lastErr = null;
+  /* Each address the portal may answer at, and with no model chosen each box model in turn while the portal turns
+     the box away (a refusal, or get_profile's "not allowed"), not when it says the subscription expired. */
+  var list = s && s.api ? [s.api] : apis(L.portal), models = L.model ? [L.model] : s && s.model ? [s.model].concat(AUTO_TRY.filter(function (x) { return x !== s.model; })) : AUTO_TRY;
+  var i = 0, mi = 0, lastErr = null;
   (function next() {
     if (i >= list.length) return cb(lastErr || new Error('no Stalker portal at that address'));
-    var t = { api: list[i++], token: '', at: Date.now() };
+    var t = { api: list[i], token: '', at: Date.now(), model: models[mi] };
+    function refused(e) { lastErr = e; if (++mi < models.length) return next(); return cb(e); }
+    function nextApi(e) { lastErr = e; i++; mi = 0; next(); }
     call(L, t, { type: 'stb', action: 'handshake', token: '', prehash: '' }, function (e, js) {
-      if (e || !js || !js.token) { lastErr = e || new Error('the portal gave no token'); return next(); }
+      if (e && e.auth && mi + 1 < models.length) return refused(e);
+      if (e || !js || !js.token) return nextApi(e || new Error('the portal gave no token'));
       t.token = String(js.token);
-      call(L, t, { type: 'stb', action: 'get_profile', hd: 1, ver: 'ImageDescription: 0.2.18-r23-250; ImageDate: Wed Aug 29 10:49:53 EEST 2018; PORTAL version: 5.6.2; API Version: JS API version: 343; STB API version: 146; Player Engine version: 0x58c',
-        num_banks: 2, sn: L.sn, stb_type: 'MAG250', client_type: 'STB', image_version: 218, video_out: 'hdmi', device_id: L.id1, device_id2: L.id2, signature: L.sig,
-        auth_second_step: 1, hw_version: '1.7-BD-00', not_valid_token: 0, api_signature: 262, timestamp: Math.floor(Date.now() / 1000) }, function (e2, prof) {
-        if (e2 && e2.auth) return cb(e2);
-        if (prof && (prof.status === 2 || /block|disabled|expired/i.test(String(prof.msg || '')))) return cb(err('the portal says this box is not allowed' + (prof.msg ? ': ' + String(prof.msg).slice(0, 120) : ''), true));
+      var b = box(t.model);
+      call(L, t, { type: 'stb', action: 'get_profile', hd: 1, ver: b.ver,
+        num_banks: 2, sn: L.sn, stb_type: b.model, client_type: 'STB', image_version: 218, video_out: 'hdmi', device_id: L.id1, device_id2: L.id2, signature: L.sig,
+        auth_second_step: 1, hw_version: b.hw, not_valid_token: 0, api_signature: 262, timestamp: Math.floor(Date.now() / 1000) }, function (e2, prof) {
+        if (e2 && e2.auth) return refused(e2);
+        var said = String(prof && prof.msg || '');
+        if (prof && /expired/i.test(said)) return cb(err('the portal says this box is not allowed: ' + said.slice(0, 120), true));
+        if (prof && (prof.status === 2 || /block|disabled|not allowed|stb.?type|model/i.test(said))) return refused(err('the portal says this box is not allowed' + (said ? ': ' + said.slice(0, 120) : ''), true));
         t.prof = prof && typeof prof === 'object' ? { exp: findDate(prof) } : null;
         sessions[k] = t;
         cb(null, t);
@@ -846,7 +867,7 @@ function handle(req, res, ALLOW, log, port) {
         if (e) { if (log) log({ lv: 'warn', event: 'stalker list failed', e: e.message }); return send(res, ALLOW, e.auth ? 401 : 502, { error: e.message, auth: !!e.auth }); }
         if (log) log({ lv: 'info', event: 'stalker list', n: d.channels.length, groups: d.groups.length, ms: Date.now() - t0 });
         expiry(L, function (exp) {
-          send(res, ALLOW, 200, { groups: d.groups, channels: d.channels, portal: (sessions[keyOf(L)] || {}).api ? 'found' : '', exp: exp });
+          send(res, ALLOW, 200, { groups: d.groups, channels: d.channels, portal: (sessions[keyOf(L)] || {}).api ? 'found' : '', exp: exp, model: (sessions[keyOf(L)] || {}).model || '' });
         }, log);
       });
     });
@@ -905,4 +926,4 @@ function handle(req, res, ALLOW, log, port) {
   send(res, ALLOW, 404, { error: 'unknown stalker route' });
 }
 
-module.exports = { _dateOf: dateOf, _findDate: findDate, _wait: function (ms) { return ms; }, handle: handle, _login: login, _apis: apis, _linkOf: linkOf, _fillStream: fillStream, _archDays: archDays, _isHlsLink: isHlsLink, _wholeLinks: wholeLinks, _liveLinks: function () { return liveLinks; }, _vodLinkOf: vodLinkOf, _shapeOf: shapeOf, _reset: function () { vodMem = {}; progress = {}; } };
+module.exports = { MODELS: MODELS, _dateOf: dateOf, _findDate: findDate, _wait: function (ms) { return ms; }, handle: handle, _login: login, _apis: apis, _linkOf: linkOf, _fillStream: fillStream, _archDays: archDays, _isHlsLink: isHlsLink, _wholeLinks: wholeLinks, _liveLinks: function () { return liveLinks; }, _vodLinkOf: vodLinkOf, _shapeOf: shapeOf, _reset: function () { vodMem = {}; progress = {}; } };

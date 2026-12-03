@@ -3468,5 +3468,7 @@ I18n.add('pl', {
   "The new file works: {n} channel.  Saved.": ["Nowy plik działa: {n} kanał.  Zapisano.", "Nowy plik działa: {n} kanały.  Zapisano.", "Nowy plik działa: {n} kanałów.  Zapisano."],
   "The new file works: {n} channels.  Saved.": ["Nowy plik działa: {n} kanał.  Zapisano.", "Nowy plik działa: {n} kanały.  Zapisano.", "Nowy plik działa: {n} kanałów.  Zapisano."],
   "The playlist has {n} channel now.": ["Playlista ma teraz {n} kanał.", "Playlista ma teraz {n} kanały.", "Playlista ma teraz {n} kanałów."],
-  "The playlist has {n} channels now.": ["Playlista ma teraz {n} kanał.", "Playlista ma teraz {n} kanały.", "Playlista ma teraz {n} kanałów."]
+  "The playlist has {n} channels now.": ["Playlista ma teraz {n} kanał.", "Playlista ma teraz {n} kanały.", "Playlista ma teraz {n} kanałów."],
+  "Box model": "Model dekodera",
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Dekoder MAG, dla którego dostawca skonfigurował ten portal.  Automatycznie próbuje popularnych modeli, aż portal któryś wpuści."
 });

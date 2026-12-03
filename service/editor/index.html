@@ -897,6 +897,7 @@ var Store = { settings: { lang: (function () {
             <label class="f full stk hidden">Portal address<input id="aPortal" type="url" data-raw placeholder="http://provider.com:8080/c/"></label>
             <label class="f stk hidden">MAC address<input id="aMac" type="text" autocomplete="off" placeholder="00:1A:79:12:34:56"></label>
             <label class="f stk hidden">Serial number (optional)<input id="aSn" type="text" autocomplete="off"></label>
+            <label class="f stk hidden">Box model<select id="aModel"><option value="">Automatic</option><option data-raw>MAG250</option><option data-raw>MAG254</option><option data-raw>MAG256</option><option data-raw>MAG270</option><option data-raw>MAG322</option><option data-raw>MAG324</option><option data-raw>MAG351</option><option data-raw>MAG424</option><option data-raw>MAG520</option></select></label>
             <div class="full stk hidden muted small">The portal address your provider gave for a MAG box, and the MAC address they registered.  Like any login, it stays on the TV.</div>
             <label class="f full">Guide address (optional)<input id="aEpg" type="url" placeholder="XMLTV link, .xml or .xml.gz"></label>
             <label class="muted small full"><input type="checkbox" id="aUse"> Switch the TV to this playlist when it is added</label>
@@ -4341,7 +4342,7 @@ function useLink() {
 $('addForm').addEventListener('submit', function (e) {
   e.preventDefault();
   if (!useLink()) return;
-  var args = { type: addType, name: $('aName').value, server: $('aServer').value, user: $('aUser').value, pass: $('aPass').value, m3u: $('aM3u').value, portal: $('aPortal').value, mac: $('aMac').value, sn: $('aSn').value, epg: $('aEpg').value, use: $('aUse').checked };
+  var args = { type: addType, name: $('aName').value, server: $('aServer').value, user: $('aUser').value, pass: $('aPass').value, m3u: $('aM3u').value, portal: $('aPortal').value, mac: $('aMac').value, sn: $('aSn').value, model: $('aModel').value, epg: $('aEpg').value, use: $('aUse').checked };
   /* An M3U file instead of an address (discussion #246): sent to the TV first, which keeps it and answers its
      "tivibro-file:" address; then added like any playlist. */
   var files = addType === 'm3u' && !args.m3u.trim() && $('aM3uFile').files;

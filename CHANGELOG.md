@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **A channel whose sound switches codec no longer throws an error** (issue #247): a frame of another codec in the middle of an E-AC-3 (or AC-3, AAC) channel's sound is skipped.
+
+- **Stalker portals set up for one MAG box** (discussion #248): a portal that only lets in, say, a MAG270 now works.  TiviBro tries the common box models until the portal lets one in, and **Box model** (in the playlist's settings, and when adding a portal from the phone app or the web editor) picks one for good.
+
 ## 0.6.0 (alpha 260, 2026-12-02)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -2241,5 +2241,6 @@ I18n.add('tr', {
   "Replace it with a file (.m3u, .m3u8)": "Bir dosyayla değiştir (.m3u, .m3u8)",
   "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Bu bir M3U oynatma listesi değil: içinde #EXTM3U veya #EXTINF satırı yok.",
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Bu oynatma listesi TV'de tutulan bir dosya.  Gruplarınız, favorileriniz ve değiştirdiğiniz adlar yeni dosyada da olan kanallarda kalır.",
-  "Together they are too big for a playlist (40 MB at most).": "Birlikte bir oynatma listesi için çok büyükler (en fazla 40 MB)."
+  "Together they are too big for a playlist (40 MB at most).": "Birlikte bir oynatma listesi için çok büyükler (en fazla 40 MB).",
+  "Box model": "Kutu modeli"
 });

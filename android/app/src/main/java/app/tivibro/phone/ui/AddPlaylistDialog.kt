@@ -54,6 +54,9 @@ private val TYPES get() = listOf(
     "stalker" to tr("Stalker portal (portal address and MAC address)"),
 )
 
+/** A Stalker portal's Box model: "" is Automatic (the TV tries the common ones, service/stalker.js MODELS). */
+private val BOX_MODELS = listOf("", "MAG250", "MAG254", "MAG256", "MAG270", "MAG322", "MAG324", "MAG351", "MAG424", "MAG520")
+
 @Composable
 fun AddPlaylistDialog(model: AppModel, id: String, onDone: (added: Boolean) -> Unit) = PlaylistDialog(model, id, null, "", "", "", onDone)
 
@@ -79,6 +82,8 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
     var portal by remember { mutableStateOf("") }
     var mac by remember { mutableStateOf("") }
     var sn by remember { mutableStateOf("") }
+    var boxModel by remember { mutableStateOf("") }       // a Stalker portal's Box model: "" Automatic (discussion #248)
+    var modelOpen by remember { mutableStateOf(false) }
     var epg by remember { mutableStateOf("") }
     var use by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
@@ -97,7 +102,7 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
         when (type) {
             "xtream" -> a.put("type", "xtream").put("server", server.trim()).put("user", user.trim()).put("pass", pass)
             "m3u" -> a.put("type", "m3u").put("m3u", m3u.trim())
-            "stalker" -> a.put("type", "stalker").put("portal", portal.trim()).put("mac", mac.trim()).put("sn", sn.trim())
+            "stalker" -> a.put("type", "stalker").put("portal", portal.trim()).put("mac", mac.trim()).put("sn", sn.trim()).put("model", boxModel)
             "file" -> {}                     // added below, once the TV has the file
             else -> a.put("link", link.trim())
         }
@@ -162,6 +167,17 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(mac, { mac = it.trim() }, label = { Text(tr("MAC address")) }, placeholder = { Text("00:1A:79:12:34:56") }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(sn, { sn = it.trim() }, label = { Text(tr("Serial number (optional)")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
+                        // The MAG box the provider set the portal up for (editing: Settings has it as Box model).
+                        if (!editing) {
+                            Text(tr("Box model"), style = MaterialTheme.typography.labelMedium, color = Muted, modifier = Modifier.padding(top = 8.dp))
+                            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { modelOpen = true }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(boxModel.ifBlank { tr("Automatic") }, modifier = Modifier.weight(1f))
+                                Icon(Icons.Rounded.ArrowDropDown, tr("Choose"))
+                                DropdownMenu(expanded = modelOpen, onDismissRequest = { modelOpen = false }) {
+                                    BOX_MODELS.forEach { m -> DropdownMenuItem(text = { Text(m.ifBlank { tr("Automatic") }) }, onClick = { boxModel = m; modelOpen = false }) }
+                                }
+                            }
+                        }
                         Text(tr("The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number only if your provider gave you one."), color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
                     else -> {

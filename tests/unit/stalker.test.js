@@ -43,6 +43,20 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
   ok('the end found under other names, or in a free text field (discussion #134)', FD({ tariff_expired_date: '2026-12-31' }) === '2026-12-31' && FD({ account_end: '31.12.2026' }) === '31.12.2026' && FD({ fname: 'Hitesh', comment: 'Expires 31-12-2026' }) === 'Expires 31-12-2026' && FD({ created: '2026-01-01', fname: 'x' }) === '' && FD({ phone: '' , end_date: '0000-00-00' }) === '');
   ok('it logged in as a MAG box: handshake, then get_profile', m.seen.actions[0] === 'handshake' && m.seen.profile && /MAG200/.test(m.seen.ua) && /MAG250/.test(m.seen.xua), JSON.stringify(m.seen));
 
+  // A portal that lets in only MAG270s (discussion #248): Automatic finds it; a model chosen is the only one tried.
+  for (const atHs of [false, true]) {
+    const m7 = Mock.create({ stream: 'http://127.0.0.1:1/live/stream.ts', model: 'MAG270', modelAtHandshake: atHs });
+    await new Promise((f) => m7.server.listen(0, '127.0.0.1', f));
+    const p7 = 'http://127.0.0.1:' + m7.server.address().port + '/c/';
+    const auto = await req('POST', H + '/stalker/channels', { stb: b64({ portal: p7, mac: '00:1a:79:00:00:01' }) }, { 'X-TiviBro-Ctl': 'secret' });
+    const ad = JSON.parse(auto.body || '{}');
+    ok('a MAG270-only portal' + (atHs ? ' (turned away at the handshake)' : '') + ': Automatic tries the models and says MAG270 got in', auto.status === 200 && ad.channels.length === 3 && ad.model === 'MAG270' && m7.seen.stb === 'MAG270' && /MAG270/.test(m7.seen.xua), auto.body.slice(0, 200));
+    const fixed = await req('POST', H + '/stalker/channels', { stb: b64({ portal: p7, mac: '00:1a:79:00:00:01', model: 'MAG254' }) }, { 'X-TiviBro-Ctl': 'secret' });
+    ok('…and with MAG254 chosen it is refused, saying so', fixed.status !== 200 && /not allowed|refused/.test(fixed.body), fixed.status + ' ' + fixed.body.slice(0, 160));
+    m7.server.close();
+  }
+  ok('a model that isn\'t a MAG box is Automatic', S._login({ portal: 'http://p.example/c/', mac: '00:1A:79:00:00:01', model: 'X1' }).model === '' && S._login({ portal: 'http://p.example/c/', mac: '00:1A:79:00:00:01', model: 'MAG270' }).model === 'MAG270');
+
   a = await req('GET', H + '/stalker/play/101.ts?stb=' + login + '&cmd=' + encodeURIComponent('ffmpeg http://localhost/ch/101'));
   const loc = a.headers.location || '';
   ok('a channel starting: the portal makes a link, the player goes there through the relay with the box\'s User-Agent', a.status === 302 && m.seen.links === 1 && m.seen.lastCmd === 'ffmpeg http://localhost/ch/101' && /^http:\/\/127\.0\.0\.1:\d+\/ua\/[A-Za-z0-9_-]+\/x\/http\/127\.0\.0\.1:1\/live\/stream\.ts$/.test(loc), a.status + ' ' + loc);

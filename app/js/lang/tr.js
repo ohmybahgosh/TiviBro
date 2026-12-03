@@ -3468,5 +3468,7 @@ I18n.add('tr', {
   "The new file works: {n} channel.  Saved.": ["Yeni dosya çalışıyor: {n} kanal.  Kaydedildi.", "Yeni dosya çalışıyor: {n} kanal.  Kaydedildi."],
   "The new file works: {n} channels.  Saved.": ["Yeni dosya çalışıyor: {n} kanal.  Kaydedildi.", "Yeni dosya çalışıyor: {n} kanal.  Kaydedildi."],
   "The playlist has {n} channel now.": ["Oynatma listesinde artık {n} kanal var.", "Oynatma listesinde artık {n} kanal var."],
-  "The playlist has {n} channels now.": ["Oynatma listesinde artık {n} kanal var.", "Oynatma listesinde artık {n} kanal var."]
+  "The playlist has {n} channels now.": ["Oynatma listesinde artık {n} kanal var.", "Oynatma listesinde artık {n} kanal var."],
+  "Box model": "Kutu modeli",
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Sağlayıcınızın bu portalı kurduğu MAG kutusu.  Otomatik, portal birini kabul edene kadar yaygın olanları dener."
 });

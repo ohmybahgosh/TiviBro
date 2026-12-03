@@ -3468,5 +3468,7 @@ I18n.add('nl', {
   "The new file works: {n} channel.  Saved.": ["Het nieuwe bestand werkt: {n} zender.  Opgeslagen.", "Het nieuwe bestand werkt: {n} zenders.  Opgeslagen."],
   "The new file works: {n} channels.  Saved.": ["Het nieuwe bestand werkt: {n} zender.  Opgeslagen.", "Het nieuwe bestand werkt: {n} zenders.  Opgeslagen."],
   "The playlist has {n} channel now.": ["De afspeellijst heeft nu {n} zender.", "De afspeellijst heeft nu {n} zenders."],
-  "The playlist has {n} channels now.": ["De afspeellijst heeft nu {n} zender.", "De afspeellijst heeft nu {n} zenders."]
+  "The playlist has {n} channels now.": ["De afspeellijst heeft nu {n} zender.", "De afspeellijst heeft nu {n} zenders."],
+  "Box model": "Boxmodel",
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "De MAG-box waarvoor je provider dit portaal heeft ingesteld.  Automatisch probeert de gangbare tot het portaal er een toelaat."
 });

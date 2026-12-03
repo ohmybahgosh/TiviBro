@@ -2703,5 +2703,7 @@ I18n.add('fr', {
   "The new file works: {n} channel.  Saved.": ["Le nouveau fichier fonctionne : {n} chaîne.  Enregistré.", "Le nouveau fichier fonctionne : {n} chaînes.  Enregistré."],
   "The new file works: {n} channels.  Saved.": ["Le nouveau fichier fonctionne : {n} chaîne.  Enregistré.", "Le nouveau fichier fonctionne : {n} chaînes.  Enregistré."],
   "The playlist has {n} channel now.": ["La liste a maintenant {n} chaîne.", "La liste a maintenant {n} chaînes."],
-  "The playlist has {n} channels now.": ["La liste a maintenant {n} chaîne.", "La liste a maintenant {n} chaînes."]
+  "The playlist has {n} channels now.": ["La liste a maintenant {n} chaîne.", "La liste a maintenant {n} chaînes."],
+  "Box model": "Modèle de boîtier",
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Le boîtier MAG pour lequel votre fournisseur a configuré ce portail.  Automatique essaie les plus courants jusqu'à ce que le portail en accepte un."
 });

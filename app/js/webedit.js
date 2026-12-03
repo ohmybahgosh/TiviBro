@@ -566,6 +566,7 @@ var WebEdit = (function () {
         : { id: '', name: clean(a.name), type: xc ? 'xtream' : 'm3u', server: clean(a.server), user: clean(a.user), pass: clean(a.pass), m3u: clean(a.m3u) };
       if (stk && !(/^https?:\/\//i.test(p.portal) && p.mac)) throw fail('Enter the portal address (starting with http) and the MAC address, like 00:1A:79:12:34:56.');
       if (stk && !p.sn) delete p.sn;
+      if (stk && /^MAG\d{3}$/.test(clean(a.model))) p.model = clean(a.model);    // Box model; none: Automatic (discussion #248)
       if (xc && !(p.server && p.user && p.pass) && !Source.credsFromLink(p.server)) throw fail('Enter the server, username and password.');
       if (!xc && !stk && !p.m3u) throw fail('Enter the playlist address.');
       if (!p.name) p.name = xc ? (p.user || 'Xtream') : stk ? 'Stalker portal' : 'M3U playlist';

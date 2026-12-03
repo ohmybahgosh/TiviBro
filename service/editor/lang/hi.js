@@ -2241,5 +2241,6 @@ I18n.add('hi', {
   "Replace it with a file (.m3u, .m3u8)": "इसे एक फ़ाइल से बदलें (.m3u, .m3u8)",
   "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "यह M3U प्लेलिस्ट नहीं है: इसमें कोई #EXTM3U या #EXTINF लाइन नहीं है।",
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "यह प्लेलिस्ट TV पर रखी एक फ़ाइल है।  आपके ग्रुप, पसंदीदा और बदले गए नाम उन चैनलों पर बने रहते हैं जो नई फ़ाइल में भी हैं।",
-  "Together they are too big for a playlist (40 MB at most).": "साथ में ये प्लेलिस्ट के लिए बहुत बड़ी हैं (ज़्यादा से ज़्यादा 40 MB)।"
+  "Together they are too big for a playlist (40 MB at most).": "साथ में ये प्लेलिस्ट के लिए बहुत बड़ी हैं (ज़्यादा से ज़्यादा 40 MB)।",
+  "Box model": "बॉक्स मॉडल"
 });

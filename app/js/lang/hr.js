@@ -3455,5 +3455,7 @@ I18n.add('hr', {
   "The new file works: {n} channel.  Saved.": ["Nova datoteka radi: {n} kanal.  Spremljeno.", "Nova datoteka radi: {n} kanala.  Spremljeno.", "Nova datoteka radi: {n} kanala.  Spremljeno."],
   "The new file works: {n} channels.  Saved.": ["Nova datoteka radi: {n} kanal.  Spremljeno.", "Nova datoteka radi: {n} kanala.  Spremljeno.", "Nova datoteka radi: {n} kanala.  Spremljeno."],
   "The playlist has {n} channel now.": ["Playlista sada ima {n} kanal.", "Playlista sada ima {n} kanala.", "Playlista sada ima {n} kanala."],
-  "The playlist has {n} channels now.": ["Playlista sada ima {n} kanal.", "Playlista sada ima {n} kanala.", "Playlista sada ima {n} kanala."]
+  "The playlist has {n} channels now.": ["Playlista sada ima {n} kanal.", "Playlista sada ima {n} kanala.", "Playlista sada ima {n} kanala."],
+  "Box model": "Model uređaja",
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "MAG uređaj za koji je tvoj pružatelj postavio ovaj portal.  Automatski isprobava uobičajene dok portal ne pusti jedan."
 });

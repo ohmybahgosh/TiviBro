@@ -2241,5 +2241,6 @@ I18n.add('ar', {
   "Replace it with a file (.m3u, .m3u8)": "استبدله بملف (‎.m3u، ‎.m3u8)",
   "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "هذه ليست قائمة تشغيل M3U: لا يوجد فيها سطر #EXTM3U أو #EXTINF.",
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "قائمة التشغيل هذه ملف محفوظ على التلفاز.  تبقى مجموعاتك ومفضلتك والأسماء التي غيّرتها مع القنوات الموجودة في الملف الجديد أيضًا.",
-  "Together they are too big for a playlist (40 MB at most).": "معًا هي أكبر من أن تكون قائمة تشغيل واحدة (40 ميغابايت على الأكثر)."
+  "Together they are too big for a playlist (40 MB at most).": "معًا هي أكبر من أن تكون قائمة تشغيل واحدة (40 ميغابايت على الأكثر).",
+  "Box model": "طراز الجهاز"
 });

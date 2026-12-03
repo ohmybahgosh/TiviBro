@@ -274,7 +274,7 @@ var Source = (function () {
   function stalkerMac(m) { m = String(m || '').trim().toUpperCase().replace(/-/g, ':'); if (/^[0-9A-F]{12}$/.test(m)) m = m.replace(/(..)(?!$)/g, '$1:'); return /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(m) ? m : ''; }
   function stb(p) {
     var o = { portal: String(p.portal || '').trim(), mac: stalkerMac(p.mac) };
-    ['sn', 'id1', 'id2', 'sig'].forEach(function (k) { if (p[k]) o[k] = String(p[k]).trim(); });
+    ['sn', 'id1', 'id2', 'sig', 'model'].forEach(function (k) { if (p[k]) o[k] = String(p[k]).trim(); });   // model: the MAG box it says it is ('' Automatic)
     try { o.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { o.tz = 'UTC'; }
     return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
@@ -283,7 +283,9 @@ var Source = (function () {
     if (!Net.port) return Promise.reject(Object.assign(new Error('A Stalker portal needs the network helper, which is not running.  Restart TiviBro, or set Connection to Automatic.'), { kind: 'helper' }));
     Log.info('stalker', 'Loading the portal\'s channels via the helper :' + Net.port + ' (MAC ' + String(stalkerMac(p.mac)).slice(0, 8) + ':**:**:**)');
     return viaHelper('/stalker/channels', { stb: stb(p) }).then(function (j) {
-      if (j._status === 401) throw Object.assign(new Error('The portal turned this MAC address down: ' + (j.error || 'not allowed') + '.  Check the MAC address with your provider.'), { kind: 'auth' });
+      if (j._status === 401) throw Object.assign(new Error('The portal turned this box down: ' + (j.error || 'not allowed') + '.  Check the MAC address with your provider, and which MAG box they set it up for (the playlist\'s Box model in Settings > Playlists and accounts).'), { kind: 'auth' });
+      // Box model on Automatic: the one the portal let in (discussion #248), shown with the setting.
+      if (j.model && !p.model && p.modelFound !== j.model) { p.modelFound = j.model; Log.info('stalker', 'The portal let in a ' + j.model); }
       if (j._status !== 200 || !Array.isArray(j.channels)) throw Object.assign(new Error(j.error ? 'The portal: ' + j.error : U.httpSays(j._status)), { kind: 'http' });
       Log.info('stalker', 'The helper loaded ' + j.channels.length + ' channels in ' + j.groups.length + ' groups in ' + (Date.now() - t0) + 'ms');
       if (!j.channels.length) throw Object.assign(new Error('The portal answered but has no channels for this MAC address.'), { kind: 'parse' });
@@ -345,7 +347,7 @@ var Source = (function () {
     return e.message || String(e);
   }
 
-  function sig(p) { return U.hash([p.id, p.type, p.server, p.user, p.pass, p.m3u].concat(p.type === 'stalker' ? [p.portal, p.mac, p.sn] : []).join('|')); }
+  function sig(p) { return U.hash([p.id, p.type, p.server, p.user, p.pass, p.m3u].concat(p.type === 'stalker' ? [p.portal, p.mac, p.sn].concat(p.model ? [p.model] : []) : []).join('|')); }
 
   function cred(p) { return encodeURIComponent(p.user) + '/' + encodeURIComponent(p.pass); }
   /* Every channel plays from its own playlist's server and login (Store.plOf: with several playlists on,

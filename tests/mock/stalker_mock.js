@@ -41,9 +41,13 @@ function create(o) {
     seen.actions.push(q.action);
     var mac = decodeURIComponent((/mac=([^;]+)/.exec(req.headers.cookie || '') || [])[1] || '').toUpperCase();
     if (mac !== MAC) { seen.refused++; res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('Authorization failed.'); }
+    /* o.model: a portal that lets in only that box (discussion #248): get_profile says not allowed to the others;
+       o.modelAtHandshake: it turns them away at the handshake already. */
+    var xm = (/Model: (MAG\d+)/.exec(req.headers['x-user-agent'] || '') || [])[1];
+    if (o.model && o.modelAtHandshake && q.action === 'handshake' && xm !== o.model) { seen.refused++; res.writeHead(403); return res.end('Forbidden'); }
     if (q.action === 'handshake') { seen.handshakes = (seen.handshakes || 0) + 1; if (o.oneToken) TOKEN = 'TOK' + (++n); return js(res, { token: TOKEN, random: 'x' }); }
     if (req.headers.authorization !== 'Bearer ' + TOKEN) { seen.refused++; res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('Authorization failed.'); }
-    if (q.action === 'get_profile') { seen.profile = true; return js(res, { id: 1, status: 0, name: 'box' }); }
+    if (q.action === 'get_profile') { seen.stb = q.stb_type; if (o.model && q.stb_type !== o.model) return js(res, { id: 1, status: 2, msg: 'STB type not allowed' }); seen.profile = true; return js(res, { id: 1, status: 0, name: 'box' }); }
     if (q.type === 'account_info' && q.action === 'get_main_info') return js(res, { mac: q.mac || '', phone: 'November 30, 2026, 11:59 pm' });
     if (q.action === 'get_genres') return js(res, [{ id: '*', title: 'All' }, { id: '1', title: 'News' }, { id: '2', title: 'Sports' }]);
     if (q.action === 'get_all_channels') return js(res, { total_items: chans.length, data: chans });

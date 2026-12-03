@@ -3455,5 +3455,7 @@ I18n.add('hi', {
   "The new file works: {n} channel.  Saved.": ["नई फ़ाइल काम करती है: {n} चैनल।  सेव हो गया।", "नई फ़ाइल काम करती है: {n} चैनल।  सेव हो गया।"],
   "The new file works: {n} channels.  Saved.": ["नई फ़ाइल काम करती है: {n} चैनल।  सेव हो गया।", "नई फ़ाइल काम करती है: {n} चैनल।  सेव हो गया।"],
   "The playlist has {n} channel now.": ["प्लेलिस्ट में अब {n} चैनल है।", "प्लेलिस्ट में अब {n} चैनल हैं।"],
-  "The playlist has {n} channels now.": ["प्लेलिस्ट में अब {n} चैनल है।", "प्लेलिस्ट में अब {n} चैनल हैं।"]
+  "The playlist has {n} channels now.": ["प्लेलिस्ट में अब {n} चैनल है।", "प्लेलिस्ट में अब {n} चैनल हैं।"],
+  "Box model": "बॉक्स मॉडल",
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "वह MAG बॉक्स जिसके लिए आपके प्रोवाइडर ने यह पोर्टल सेट किया है।  ऑटोमैटिक आम मॉडल आज़माता है जब तक पोर्टल किसी एक को अंदर न आने दे।"
 });

@@ -3468,5 +3468,7 @@ I18n.add('it', {
   "The new file works: {n} channel.  Saved.": ["Il nuovo file funziona: {n} canale.  Salvato.", "Il nuovo file funziona: {n} canali.  Salvato."],
   "The new file works: {n} channels.  Saved.": ["Il nuovo file funziona: {n} canale.  Salvato.", "Il nuovo file funziona: {n} canali.  Salvato."],
   "The playlist has {n} channel now.": ["Ora la playlist ha {n} canale.", "Ora la playlist ha {n} canali."],
-  "The playlist has {n} channels now.": ["Ora la playlist ha {n} canale.", "Ora la playlist ha {n} canali."]
+  "The playlist has {n} channels now.": ["Ora la playlist ha {n} canale.", "Ora la playlist ha {n} canali."],
+  "Box model": "Modello del box",
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Il box MAG per cui il tuo provider ha configurato questo portale.  Automatico prova quelli più comuni finché il portale ne accetta uno."
 });
