@@ -1011,13 +1011,14 @@ var WebEdit = (function () {
 var Backup = (function () {
   'use strict';
   var KEEP_LOCAL = ['editorPass', 'editorPort', 'editorPortRandom', 'keyAliases', 'lastBackup', 'sawPointer', 'sawInfo'];   // belong to this TV, not the backup
+  var FILE = /^tivibro-file:[a-f0-9]{16}$/;   // a playlist sent as a file (Store.isFile)
   var FILES_MAX = 12 * 1024 * 1024;   // gzipped and in base64: a sealed backup must still fit the restore's 25 MB
 
   /* The playlists sent as files (service/m3ufiles.js), packed by the helper: { files: { address: gzip base64 },
      left: names of the playlists whose file didn't fit or couldn't be read }.  Nothing when the helper is away. */
   function packFiles(pls) {
     var out = { files: {}, left: [] }, size = 0;
-    var list = pls.filter(function (p) { return Store.isFile(p.m3u); });
+    var list = pls.filter(function (p) { return FILE.test(p.m3u || ''); });
     return list.reduce(function (chain, p) {
       return chain.then(function () {
         if (out.files[p.m3u]) return;
@@ -1033,7 +1034,7 @@ var Backup = (function () {
   // A backup's playlist files put back on this TV under their own addresses, before its settings are used.
   function unpackFiles(files) {
     return Promise.all(Object.keys(files || {}).map(function (u) {
-      var r = Store.isFile(u) && Store.fileCall('/live/file-unpack', { u: u, gz: files[u] });
+      var r = FILE.test(u) && Store.fileCall('/live/file-unpack', { u: u, gz: files[u] });
       if (!r) return null;
       return r.then(function (j) { if (j && j.error) Log.warn('backup', 'Playlist file not put back: ' + j.error); }, function () { Log.warn('backup', 'Playlist file not put back'); });
     }));
