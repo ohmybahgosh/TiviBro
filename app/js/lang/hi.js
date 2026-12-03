@@ -3397,5 +3397,10 @@ I18n.add('hi', {
   "cleaned up, in colour": "साफ़ किए हुए, रंगीन",
   "matching set": "एक जैसा सेट",
   "original logos": "असली लोगो",
-  "Its picture is {x} in {y}, and this TV plays up to 4K": "इसकी तस्वीर {y} में {x} है, और यह टीवी 4K तक ही चलाता है"
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "इसकी तस्वीर {y} में {x} है, और यह टीवी 4K तक ही चलाता है",
+  "Next: {x}": "अगला: {x}",
+  "Playback stops at {x}": "प्लेबैक {x} पर रुकेगा",
+  "an hour": "एक घंटा",
+  "more channels": "और चैनल",
+  "{n} movies on now": ["अभी {n} फ़िल्म चल रही है", "अभी {n} फ़िल्में चल रही हैं"]
 });

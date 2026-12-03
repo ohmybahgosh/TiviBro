@@ -2647,5 +2647,8 @@ I18n.add('fr', {
   "cleaned up": "nettoyées",
   "matching set": "jeu assorti",
   "original logos": "logos d'origine",
-  "Its picture is {x} in {y}, and this TV plays up to 4K": "L'image est en {x} et en {y}, et ce téléviseur lit jusqu'à la 4K"
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "L'image est en {x} et en {y}, et ce téléviseur lit jusqu'à la 4K",
+  "Next: {x}": "Suivant : {x}",
+  "Playback stops at {x}": "La lecture s'arrête à {x}",
+  "{n} movies on now": ["{n} film diffusé en ce moment", "{n} films diffusés en ce moment"]
 });

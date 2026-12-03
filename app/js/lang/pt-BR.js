@@ -3994,5 +3994,9 @@ I18n.add('pt-BR', {
   "cleaned up": "limpos",
   "matching set": "conjunto combinando",
   "original logos": "logos originais",
-  "Its picture is {x} in {y}, and this TV plays up to 4K": "A imagem é {x} em {y}, e esta TV reproduz até 4K"
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "A imagem é {x} em {y}, e esta TV reproduz até 4K",
+  "Next: {x}": "A seguir: {x}",
+  "Playback stops at {x}": "A reprodução para às {x}",
+  "an hour": "uma hora",
+  "{n} movies on now": ["{n} filme passando agora", "{n} filmes passando agora"]
 });

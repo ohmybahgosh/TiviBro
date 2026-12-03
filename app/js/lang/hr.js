@@ -3397,5 +3397,10 @@ I18n.add('hr', {
   "cleaned up, in colour": "očišćeni, u boji",
   "matching set": "usklađen set",
   "original logos": "originalni logotipi",
-  "Its picture is {x} in {y}, and this TV plays up to 4K": "Slika je {x} u {y}, a ovaj TV reproducira najviše 4K"
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Slika je {x} u {y}, a ovaj TV reproducira najviše 4K",
+  "Next: {x}": "Sljedeće: {x}",
+  "Playback stops at {x}": "Reprodukcija staje u {x}",
+  "an hour": "sat vremena",
+  "more channels": "još kanala",
+  "{n} movies on now": ["{n} film upravo traje", "{n} filma upravo traju", "{n} filmova upravo traje"]
 });

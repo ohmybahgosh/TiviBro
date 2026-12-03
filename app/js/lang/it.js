@@ -3410,5 +3410,10 @@ I18n.add('it', {
   "cleaned up, in colour": "ripuliti, a colori",
   "matching set": "set coordinato",
   "original logos": "loghi originali",
-  "Its picture is {x} in {y}, and this TV plays up to 4K": "L'immagine è {x} in {y} e questo televisore riproduce fino al 4K"
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "L'immagine è {x} in {y} e questo televisore riproduce fino al 4K",
+  "Next: {x}": "Prossimo: {x}",
+  "Playback stops at {x}": "La riproduzione si ferma alle {x}",
+  "an hour": "un'ora",
+  "more channels": "altri canali",
+  "{n} movies on now": ["{n} film in onda ora", "{n} film in onda ora"]
 });

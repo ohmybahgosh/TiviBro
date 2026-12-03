@@ -3410,5 +3410,10 @@ I18n.add('tr', {
   "cleaned up, in colour": "temizlenmiş, renkli",
   "matching set": "uyumlu set",
   "original logos": "orijinal logolar",
-  "Its picture is {x} in {y}, and this TV plays up to 4K": "Görüntü {y} çözünürlükte {x}, bu TV en fazla 4K oynatabilir"
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Görüntü {y} çözünürlükte {x}, bu TV en fazla 4K oynatabilir",
+  "Next: {x}": "Sıradaki: {x}",
+  "Playback stops at {x}": "Oynatma {x} saatinde durur",
+  "an hour": "bir saat",
+  "more channels": "daha fazla kanal",
+  "{n} movies on now": ["Şu an {n} film var", "Şu an {n} film var"]
 });

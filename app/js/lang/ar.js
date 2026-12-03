@@ -3397,5 +3397,10 @@ I18n.add('ar', {
   "cleaned up, in colour": "منظّفة وملوّنة",
   "matching set": "مجموعة متناسقة",
   "original logos": "الشعارات الأصلية",
-  "Its picture is {x} in {y}, and this TV plays up to 4K": "الصورة {x} بدقة {y}، وهذا التلفاز يشغّل حتى 4K فقط"
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "الصورة {x} بدقة {y}، وهذا التلفاز يشغّل حتى 4K فقط",
+  "Next: {x}": "التالي: {x}",
+  "Playback stops at {x}": "يتوقف التشغيل عند {x}",
+  "an hour": "ساعة",
+  "more channels": "المزيد من القنوات",
+  "{n} movies on now": ["{n} أفلام تُعرض الآن", "{n} فيلم يُعرض الآن", "{n} فيلمان يُعرضان الآن", "{n} أفلام تُعرض الآن", "{n} فيلمًا تُعرض الآن", "{n} فيلم يُعرض الآن"]
 });

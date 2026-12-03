@@ -3410,5 +3410,10 @@ I18n.add('nl', {
   "cleaned up, in colour": "opgeschoond, in kleur",
   "matching set": "bijpassende set",
   "original logos": "originele logo's",
-  "Its picture is {x} in {y}, and this TV plays up to 4K": "Het beeld is {x} in {y}, en deze tv speelt tot 4K af"
+  "Its picture is {x} in {y}, and this TV plays up to 4K": "Het beeld is {x} in {y}, en deze tv speelt tot 4K af",
+  "Next: {x}": "Hierna: {x}",
+  "Playback stops at {x}": "Afspelen stopt om {x}",
+  "an hour": "een uur",
+  "more channels": "meer zenders",
+  "{n} movies on now": ["{n} film nu bezig", "{n} films nu bezig"]
 });
