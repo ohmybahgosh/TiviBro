@@ -20,6 +20,7 @@
     "soak:chaos": "node tests/soak/chaos.js",
     "soak:monkey": "node tests/soak/monkey.js",
     "soak:zap": "node tests/soak/zap.js",
+    "soak:catchup-past": "node tests/soak/catchup-past.js",
     "soak:speed": "node tests/soak/speed.js",
     "soak:editor": "node tests/soak/editor.js",
     "soak:drafts": "node tests/soak/drafts.js",

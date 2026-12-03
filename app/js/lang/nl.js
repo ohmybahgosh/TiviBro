@@ -3494,5 +3494,6 @@ I18n.add('nl', {
   "Show a group's channels": "Kanalen van een groep tonen",
   "As you move": "Tijdens het bewegen",
   "When you press OK": "Als je op OK drukt",
-  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Als je op OK drukt: door de groepen bladeren verplaatst alleen de selectie, zodat het sneller gaat op trage tv's, en OK toont de groep.  Categorieën in Films en Series werken net zo."
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Als je op OK drukt: door de groepen bladeren verplaatst alleen de selectie, zodat het sneller gaat op trage tv's, en OK toont de groep.  Categorieën in Films en Series werken net zo.",
+  "Looking for past programmes…": "Eerdere programma's zoeken…"
 });

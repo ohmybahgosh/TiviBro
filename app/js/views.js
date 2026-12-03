@@ -1992,9 +1992,19 @@ var Views = (function () {
     if (!nn || !nn.now) { U.toast('No guide information to start from'); return; }
     playCatchup(c, nn.now, 0);
   }
+  /* Catch-up: the channel's past programmes to pick from.  From the guide; when it has none (a guide that starts at
+     the current time, issue #260), asked of the provider (Epg.pastOf) before saying there are none. */
   function catchupList(c) {
     var list = (Epg.request(c) || []).filter(function (p) { return p.e < Date.now() && p.s > Date.now() - c.arch * 86400e3; }).reverse();
-    if (!list.length) { U.toast(Epg.xml ? 'No past programmes in the guide' : 'Open the Guide and go left to browse older programmes'); return; }
+    if (list.length) return catchupMenu(c, list);
+    U.toast('Looking for past programmes…', 4000);
+    Epg.pastOf(c).then(function (past) {
+      if (past.length) return catchupMenu(c, past);
+      U.toast(Epg.xml ? 'No past programmes in the guide' : 'Open the Guide and go left to browse older programmes');
+    });
+  }
+  // The past programmes as a menu, newest first (40 at most); OK plays one from its start.
+  function catchupMenu(c, list) {
     UI.menu('Catch-up: ' + L.name(c), list.slice(0, 40).map(function (p) {
       return { label: p.t ? RAW(p.t) : 'Programme', sub: new Date(p.s).toLocaleDateString(U.loc ? U.loc() : undefined, { weekday: 'short' }) + ' ' + U.hhmm(p.s), action: function () { playCatchup(c, p, 0); } };
     }));

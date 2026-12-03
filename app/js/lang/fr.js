@@ -2729,5 +2729,6 @@ I18n.add('fr', {
   "Show a group's channels": "Afficher les chaînes d'un groupe",
   "As you move": "En se déplaçant",
   "When you press OK": "En appuyant sur OK",
-  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "En appuyant sur OK : parcourir les groupes ne fait que déplacer la sélection, pour défiler plus vite sur les téléviseurs lents, et OK affiche le groupe.  Les catégories de Films et Séries fonctionnent de la même façon."
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "En appuyant sur OK : parcourir les groupes ne fait que déplacer la sélection, pour défiler plus vite sur les téléviseurs lents, et OK affiche le groupe.  Les catégories de Films et Séries fonctionnent de la même façon.",
+  "Looking for past programmes…": "Recherche des programmes passés…"
 });

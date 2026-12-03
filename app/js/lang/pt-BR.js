@@ -4077,5 +4077,6 @@ I18n.add('pt-BR', {
   "Show a group's channels": "Mostrar os canais de um grupo",
   "As you move": "Ao se mover",
   "When you press OK": "Ao apertar OK",
-  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Ao apertar OK: percorrer os grupos só move a seleção, para rolar mais rápido em TVs lentas, e OK mostra o grupo.  As categorias de Filmes e Séries funcionam do mesmo jeito."
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Ao apertar OK: percorrer os grupos só move a seleção, para rolar mais rápido em TVs lentas, e OK mostra o grupo.  As categorias de Filmes e Séries funcionam do mesmo jeito.",
+  "Looking for past programmes…": "Procurando programas anteriores…"
 });

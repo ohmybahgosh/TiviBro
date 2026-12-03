@@ -3494,5 +3494,6 @@ I18n.add('pl', {
   "Show a group's channels": "Pokazuj kanały grupy",
   "As you move": "Podczas przewijania",
   "When you press OK": "Po naciśnięciu OK",
-  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Po naciśnięciu OK: przewijanie grup tylko przesuwa zaznaczenie, żeby na wolnych telewizorach szło szybciej, a OK pokazuje grupę.  Kategorie w Filmach i Serialach działają tak samo."
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Po naciśnięciu OK: przewijanie grup tylko przesuwa zaznaczenie, żeby na wolnych telewizorach szło szybciej, a OK pokazuje grupę.  Kategorie w Filmach i Serialach działają tak samo.",
+  "Looking for past programmes…": "Szukanie minionych programów…"
 });

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Catch-up when the guide has no past programmes** (issue #260): Earlier programmes… said "No past programmes in the guide" on every channel when a provider's guide starts at the current time.  On Xtream Codes it now asks the provider for that channel's past programmes and lists those.
+
 ## 0.6.0 (alpha 266, 2026-12-03)
 
 Pre-release: expect rough edges, and keep a backup before installing.

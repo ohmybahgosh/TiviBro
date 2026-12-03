@@ -311,6 +311,26 @@ var Epg = (function () {
     }).catch(function () { failed(); cache.set(k, { at: Date.now() - TTL + 60000, list: [] }); });
   }
 
+  /* A channel's past programmes straight from its provider (issue #260: a guide that only starts at the current time
+     leaves catch-up with nothing to list, though the provider keeps the recordings).  Xtream's get_simple_data_table
+     sends the channel's whole schedule, past days included, with has_archive on the recorded ones (used only when the
+     provider marks any, as some send 0 on all).  Newest first, within the channel's archive days; [] when the
+     provider has none, isn't Xtream, or doesn't answer. */
+  function pastOf(ch) {
+    var p = ch && PL(ch);
+    if (!p || p.type !== 'xtream' || !ch.id || !(ch.arch > 0)) return Promise.resolve([]);
+    var off = (+p.epgOffset || 0) * 60000, now = Date.now(), from = now - ch.arch * 86400e3;
+    return U.getJSON(Source.api(p, 'get_simple_data_table', '&stream_id=' + encodeURIComponent(ch.id)), 20000).then(function (r) {
+      var arr = (r && Array.isArray(r.epg_listings)) ? r.epg_listings : [];
+      var marked = arr.some(function (x) { return +x.has_archive === 1; });
+      return arr.filter(function (x) { return !marked || +x.has_archive === 1; }).map(function (x) {
+        var s = +x.start_timestamp ? +x.start_timestamp * 1000 : Date.parse(String(x.start || '').replace(' ', 'T') + 'Z');
+        var e = +x.stop_timestamp ? +x.stop_timestamp * 1000 : Date.parse(String(x.end || x.stop || '').replace(' ', 'T') + 'Z');
+        return { s: s + off, e: e + off, t: U.b64utf8(x.title), d: U.b64utf8(x.description) };
+      }).filter(function (x) { return isFinite(x.s) && x.e > x.s && x.e < now && x.s > from; }).sort(function (a, b) { return b.s - a.s; });
+    }, function () { return []; });
+  }
+
   /* Event channels (events.js): when the guide has nothing for a channel whose name carries the
      event and its time, the guide shows that event at its time instead. */
   // A guide list as shown: team channels' "Next game" blocks become the game (Events.games), once per list.
@@ -1507,7 +1527,7 @@ var Epg = (function () {
   }
 
   return { _flag: { progFlag: progFlag, readFlag: readFlag },
-    untangle: untangle, pubPick: function (miss) { return pubPick(miss); }, init: init, request: request, nowNext: nowNext, search: search, during: during, findDesc: findDesc, keyOf: keyOf, epgId: epgId, assign: assign, norm: norm, desc: desc, snippets: snippets,
+    untangle: untangle, pastOf: pastOf, pubPick: function (miss) { return pubPick(miss); }, init: init, request: request, nowNext: nowNext, search: search, during: during, findDesc: findDesc, keyOf: keyOf, epgId: epgId, assign: assign, norm: norm, desc: desc, snippets: snippets,
     get inHelper() { return hMode; },
     // A channel's guide id as its own playlist's guide names it (without an alias's playlist id).
     guideId: function (ch) { var id = epgId(ch); return id ? bare(id) : ''; },

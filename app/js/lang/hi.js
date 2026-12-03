@@ -3481,5 +3481,6 @@ I18n.add('hi', {
   "Show a group's channels": "समूह के चैनल दिखाएं",
   "As you move": "चलते समय",
   "When you press OK": "OK दबाने पर",
-  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "OK दबाने पर: समूहों में चलने से सिर्फ़ चुनाव हिलता है, ताकि धीमे टीवी पर स्क्रॉल तेज़ हो, और OK समूह दिखाता है।  फ़िल्में और शो की श्रेणियां भी ऐसे ही काम करती हैं।"
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "OK दबाने पर: समूहों में चलने से सिर्फ़ चुनाव हिलता है, ताकि धीमे टीवी पर स्क्रॉल तेज़ हो, और OK समूह दिखाता है।  फ़िल्में और शो की श्रेणियां भी ऐसे ही काम करती हैं।",
+  "Looking for past programmes…": "पिछले कार्यक्रम खोजे जा रहे हैं…"
 });

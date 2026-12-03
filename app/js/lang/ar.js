@@ -3481,5 +3481,6 @@ I18n.add('ar', {
   "Show a group's channels": "عرض قنوات المجموعة",
   "As you move": "أثناء التنقل",
   "When you press OK": "عند الضغط على OK",
-  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "عند الضغط على OK: التنقل بين المجموعات يحرك التحديد فقط، لتمرير أسرع على أجهزة التلفاز البطيئة، وOK يعرض المجموعة.  فئات الأفلام والمسلسلات تعمل بالطريقة نفسها."
+  "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "عند الضغط على OK: التنقل بين المجموعات يحرك التحديد فقط، لتمرير أسرع على أجهزة التلفاز البطيئة، وOK يعرض المجموعة.  فئات الأفلام والمسلسلات تعمل بالطريقة نفسها.",
+  "Looking for past programmes…": "جارٍ البحث عن البرامج السابقة…"
 });

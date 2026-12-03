@@ -317,6 +317,12 @@ const server = http.createServer((req, res) => {
       const now = Date.now(), list = (sched.get(+q.stream_id) || []).filter(x => x.e > now).slice(0, +q.limit || 6);
       return send(res, 200, { epg_listings: list.map(x => ({ title: b64(x.t), description: b64(x.d), start_timestamp: String(x.s / 1000), stop_timestamp: String(x.e / 1000) })) });
     }
+    // A channel's whole schedule, past included, the recorded ones marked (catch-up when the guide has no past: issue #260).
+    if (a === 'get_simple_data_table') {
+      const now = Date.now(), st = streams.find(x => x.stream_id === +q.stream_id), list = sched.get(+q.stream_id) || [];
+      return send(res, 200, { epg_listings: list.map(x => ({ title: b64(x.t), description: b64(x.d), start_timestamp: String(x.s / 1000), stop_timestamp: String(x.e / 1000),
+        now_playing: x.s <= now && x.e > now ? 1 : 0, has_archive: st && st.tv_archive && x.e < now ? 1 : 0 })) });
+    }
     if (a === 'get_vod_categories') return send(res, 200, MOVIE_CATS.map((n, i) => ({ category_id: String(100 + i), category_name: n })));
     if (a === 'get_vod_streams') return send(res, 200, MOVIES.map((m, i) => ({ num: i + 1, name: m[0], stream_id: 5000 + i, stream_icon: `http://127.0.0.1:${PORT}/poster/m${i}.svg`, rating: String(m[3]), category_id: String(100 + m[1]), container_extension: 'mp4', added: String(1761000000 - i * 86400) })));
     if (a === 'get_vod_info') { const i = +q.vod_id - 5000, m = MOVIES[i] || MOVIES[0]; return send(res, 200, { info: { plot: (SHOWS.movies[i % SHOWS.movies.length] || ['', ''])[1], genre: m[4], cast: 'Alex Rivera, Jordan Lee, Sam Okafor', director: 'Morgan Hale', duration: '01:52:00', releasedate: m[2] + '-05-01', movie_image: `http://127.0.0.1:${PORT}/poster/m${i}.svg`, youtube_trailer: 'aBcDeFgHiJk' }, movie_data: { stream_id: 5000 + i, container_extension: 'mp4' } }); }
