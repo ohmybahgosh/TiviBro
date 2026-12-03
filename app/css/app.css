@@ -2050,11 +2050,12 @@ body.who-pin .modal{z-index:70}
 /* Channels screen with the groups as a bar over the channels (Settings > Appearance > Channels screen layout,
    discussion #250): no group column, so the channel list is wider with larger rows (views.js sets its rowH to
    match --row) and the preview grows with the info column.  The bar: the group in the accent, its neighbours dim
-   either side, ◀ ▶ step through them. */
+   either side, ◀ ▶ step through them.  The channels take 40% and the preview side 60% (discussion #250: a bigger
+   picture on a TV under 32 inches); the preview is 16:9 across the info column. */
 .group-bar{display:none}
 #viewLive.bar .col.groups,#viewLive.bar #chanTitle{display:none}
-#viewLive.bar .col.channels{width:1000px}
-#viewLive.bar .preview-slot{height:382px}
+#viewLive.bar .col.channels{width:672px}
+#viewLive.bar .preview-slot{height:567px}
 #viewLive.bar .group-bar{display:flex;align-items:center;gap:14px;height:60px;margin-bottom:10px;flex:none;font-size:24px;white-space:nowrap}
 #viewLive.bar .gb-prev,#viewLive.bar .gb-next{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:var(--muted);cursor:pointer}
 #viewLive.bar .gb-next{justify-content:flex-end}

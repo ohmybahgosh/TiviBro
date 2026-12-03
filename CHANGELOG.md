@@ -4,6 +4,8 @@
 
 - **Big Stalker portals on 1 GB TVs keep their opened categories again** (discussion #248): after a few dozen categories with subfolders were opened, the copy kept on the TV grew too big for a small TV to save, and every category opened tried again.  The copy now keeps the categories you opened last, as many as the TV can save, and stops trying after a save the TV refuses.
 
+- **A bigger preview with the groups bar** (discussion #250): in Settings > Appearance > Channels screen layout, the groups-as-a-bar layout now gives the channels 40% of the width and the preview 60%, so the picture is larger on smaller TVs.
+
 ## 0.6.0 (alpha 263, 2026-12-03)
 
 Pre-release: expect rough edges, and keep a backup before installing.

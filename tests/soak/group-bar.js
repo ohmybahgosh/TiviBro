@@ -33,7 +33,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await page.waitForTimeout(600);
   const look = await ev(() => ({ col: getComputedStyle(document.querySelector('#viewLive .col.groups')).display, bar: getComputedStyle(document.getElementById('groupBar')).display,
     w: document.querySelector('#viewLive .col.channels').getBoundingClientRect().width, cur: document.querySelector('#groupBar .gb-cur b').textContent }));
-  ok('the bar shows instead of the group column, and the channels are wider', look.col === 'none' && look.bar === 'flex' && look.w > 900 && look.cur, JSON.stringify(look));
+  ok('the bar shows instead of the group column, the channels take 40% and the preview side 60%', look.col === 'none' && look.bar === 'flex' && look.w > 600 && look.w < 720 && look.cur, JSON.stringify(look));
   await shot('bar.png');
 
   const g0 = await ev(() => Views.group);
