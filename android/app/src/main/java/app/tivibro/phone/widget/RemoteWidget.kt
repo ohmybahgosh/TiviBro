@@ -120,7 +120,7 @@ class RemoteWidget : AppWidgetProvider() {
             "power" -> tr("Turn on or off"); "mute" -> tr("Mute"); "up" -> tr("Up"); "down" -> tr("Down"); "left" -> tr("Left"); "right" -> tr("Right")
             "ok" -> "OK"; "back" -> tr("Back"); "playpause" -> tr("Play or pause"); "info" -> tr("Info"); "volup" -> tr("Volume up"); "voldown" -> tr("Volume down")
             "chup" -> tr("Channel up"); "chdown" -> tr("Channel down"); "red" -> tr("Red"); "green" -> tr("Green"); "yellow" -> tr("Yellow"); "blue" -> tr("Blue")
-            "open" -> tr("Open TiviBro on the TV"); "a:live" -> tr("Channels"); "a:menu" -> tr("Menu"); "a:guide" -> tr("Guide"); "rew" -> tr("Rewind"); "ff" -> tr("Fast forward")
+            "open" -> tr("Open TiviBro on the TV"); "a:home" -> tr("Home"); "a:menu" -> tr("Menu"); "a:guide" -> tr("Guide"); "rew" -> tr("Rewind"); "ff" -> tr("Fast forward")
             "pad" -> tr("Channel numbers"); "q0", "q1", "q2", "q3" -> tr("Quick")
             else -> b.removePrefix("num")
         }
@@ -205,7 +205,8 @@ class RemoteWidget : AppWidgetProvider() {
                     if (pr != null && pr.end > pr.start) now.put("p", (1000L * (t - pr.start) / (pr.end - pr.start)).coerceIn(0, 1000).toInt())
                 }
             }
-            val q = if (st?.open == true) runCatching { withContext(Dispatchers.IO) { QuickNow.from(c.ask("quick", JSONObject(), noOpen = true)) } }.getOrNull() else null
+            // TvClient.ask answers { ok, data } (or { pending }): the quick buttons are in data.
+            val q = if (st?.open == true) runCatching { withContext(Dispatchers.IO) { c.ask("quick", JSONObject(), noOpen = true).optJSONObject("data")?.let { QuickNow.from(it) } } }.getOrNull() else null
             val chosen = QuickPrefs.load(ctx, tv.id)
             val have = q?.takeIf { !it.none }?.items?.associateBy { it.id } ?: emptyMap()
             val four = org.json.JSONArray()
