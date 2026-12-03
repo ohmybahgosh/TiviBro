@@ -2224,5 +2224,14 @@ I18n.add('ru', {
   "adapts to your connection": "подстраивается под ваше подключение",
   "{n} s ahead": ["{n} с вперёд", "{n} с вперёд", "{n} с вперёд"],
   "{n} s back": ["{n} с назад", "{n} с назад", "{n} с назад"],
-  "{x} behind live": "Отставание от эфира: {x}"
+  "{x} behind live": "Отставание от эфира: {x}",
+  "An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it.": "Файл .m3u или .m3u8, не больше 40 МБ.  Телевизор хранит копию и берёт из неё каналы.  Чтобы обновить плейлист, отправьте новый файл.",
+  "Choose a file…": "Выбрать файл…",
+  "Choose another file…": "Выбрать другой файл…",
+  "M3U playlist (its address, or a file)": "Плейлист M3U (адрес или файл)",
+  "M3U playlist file on this phone": "Файл плейлиста M3U на этом телефоне",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Или файл плейлиста с этого компьютера или телефона (.m3u, .m3u8)",
+  "Sending the file to the TV…": "Отправляем файл на телевизор…",
+  "That file is too big for a playlist (40 MB at most).": "Файл слишком большой для плейлиста (не больше 40 МБ).",
+  "The TV didn't keep the file.": "Телевизор не сохранил файл."
 });

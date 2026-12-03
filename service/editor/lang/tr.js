@@ -2218,5 +2218,14 @@ I18n.add('tr', {
   "catch-up": "geriye dönük izleme",
   "{n} s ahead": ["{n} sn ileride", "{n} sn ileride"],
   "{n} s back": ["{n} sn geride", "{n} sn geride"],
-  "{x} behind live": "Canlının {x} gerisinde"
+  "{x} behind live": "Canlının {x} gerisinde",
+  "An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it.": "En fazla 40 MB boyutunda bir .m3u veya .m3u8 dosyası.  TV bir kopyasını saklar ve kanallarını bu kopyadan okur.  Güncellemek için yeni bir dosya gönderin.",
+  "Choose a file…": "Dosya seç…",
+  "Choose another file…": "Başka bir dosya seç…",
+  "M3U playlist (its address, or a file)": "M3U oynatma listesi (adresi veya bir dosya)",
+  "M3U playlist file on this phone": "Bu telefondaki M3U oynatma listesi dosyası",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Veya bu bilgisayardan ya da telefondan bir oynatma listesi dosyası (.m3u, .m3u8)",
+  "Sending the file to the TV…": "Dosya TV'ye gönderiliyor…",
+  "That file is too big for a playlist (40 MB at most).": "Bu dosya bir oynatma listesi için çok büyük (en fazla 40 MB).",
+  "The TV didn't keep the file.": "TV dosyayı saklamadı."
 });

@@ -2218,5 +2218,14 @@ I18n.add('hr', {
   "catch-up": "gledanje unatrag",
   "{n} s ahead": ["{n} s unaprijed", "{n} s unaprijed", "{n} s unaprijed"],
   "{n} s back": ["{n} s unatrag", "{n} s unatrag", "{n} s unatrag"],
-  "{x} behind live": "{x} iza uživo"
+  "{x} behind live": "{x} iza uživo",
+  "An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it.": "Datoteka .m3u ili .m3u8, najviše 40 MB.  TV zadržava kopiju i iz nje čita kanale.  Pošaljite novu datoteku za ažuriranje.",
+  "Choose a file…": "Odaberi datoteku…",
+  "Choose another file…": "Odaberi drugu datoteku…",
+  "M3U playlist (its address, or a file)": "M3U playlista (adresa ili datoteka)",
+  "M3U playlist file on this phone": "Datoteka M3U playliste na ovom telefonu",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Ili datoteka playliste s ovog računala ili telefona (.m3u, .m3u8)",
+  "Sending the file to the TV…": "Slanje datoteke na TV…",
+  "That file is too big for a playlist (40 MB at most).": "Ta je datoteka prevelika za playlistu (najviše 40 MB).",
+  "The TV didn't keep the file.": "TV nije zadržao datoteku."
 });

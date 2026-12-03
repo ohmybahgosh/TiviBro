@@ -2218,5 +2218,14 @@ I18n.add('hi', {
   "catch-up": "कैच-अप",
   "{n} s ahead": ["{n} सेकंड आगे", "{n} सेकंड आगे"],
   "{n} s back": ["{n} सेकंड पीछे", "{n} सेकंड पीछे"],
-  "{x} behind live": "लाइव से {x} पीछे"
+  "{x} behind live": "लाइव से {x} पीछे",
+  "An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it.": "एक .m3u या .m3u8 फ़ाइल, ज़्यादा से ज़्यादा 40 MB की।  TV उसकी एक कॉपी रखता है और उसी से चैनल पढ़ता है।  अपडेट करने के लिए नई फ़ाइल भेजें।",
+  "Choose a file…": "फ़ाइल चुनें…",
+  "Choose another file…": "दूसरी फ़ाइल चुनें…",
+  "M3U playlist (its address, or a file)": "M3U प्लेलिस्ट (उसका पता, या एक फ़ाइल)",
+  "M3U playlist file on this phone": "इस फ़ोन पर M3U प्लेलिस्ट फ़ाइल",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8)": "या इस कंप्यूटर या फ़ोन से प्लेलिस्ट फ़ाइल (.m3u, .m3u8)",
+  "Sending the file to the TV…": "फ़ाइल TV पर भेजी जा रही है…",
+  "That file is too big for a playlist (40 MB at most).": "यह फ़ाइल प्लेलिस्ट के लिए बहुत बड़ी है (ज़्यादा से ज़्यादा 40 MB)।",
+  "The TV didn't keep the file.": "TV ने फ़ाइल नहीं रखी।"
 });

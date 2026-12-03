@@ -2218,5 +2218,14 @@ I18n.add('ar', {
   "catch-up": "إعادة المشاهدة",
   "{n} s ahead": ["{n} ث للأمام", "{n} ث للأمام", "{n} ث للأمام", "{n} ث للأمام", "{n} ث للأمام", "{n} ث للأمام"],
   "{n} s back": ["{n} ث للخلف", "{n} ث للخلف", "{n} ث للخلف", "{n} ث للخلف", "{n} ث للخلف", "{n} ث للخلف"],
-  "{x} behind live": "{x} خلف البث المباشر"
+  "{x} behind live": "{x} خلف البث المباشر",
+  "An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it.": "ملف m3u. أو m3u8. بحجم أقصاه 40 ميغابايت.  يحتفظ التلفزيون بنسخة منه ويقرأ القنوات منها.  أرسل ملفًا جديدًا لتحديثها.",
+  "Choose a file…": "اختر ملفًا…",
+  "Choose another file…": "اختر ملفًا آخر…",
+  "M3U playlist (its address, or a file)": "قائمة تشغيل M3U (عنوانها أو ملف)",
+  "M3U playlist file on this phone": "ملف قائمة تشغيل M3U على هذا الهاتف",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8)": "أو ملف قائمة تشغيل من هذا الكمبيوتر أو الهاتف (m3u. أو m3u8.)",
+  "Sending the file to the TV…": "جارٍ إرسال الملف إلى التلفزيون…",
+  "That file is too big for a playlist (40 MB at most).": "هذا الملف أكبر من أن يكون قائمة تشغيل (الحد الأقصى 40 ميغابايت).",
+  "The TV didn't keep the file.": "لم يحتفظ التلفزيون بالملف."
 });

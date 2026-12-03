@@ -2218,5 +2218,14 @@ I18n.add('de', {
   "catch-up": "Replay",
   "{n} s ahead": ["{n} Sek. vor", "{n} Sek. vor"],
   "{n} s back": ["{n} Sek. zurück", "{n} Sek. zurück"],
-  "{x} behind live": "{x} hinter Live"
+  "{x} behind live": "{x} hinter Live",
+  "An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it.": "Eine .m3u- oder .m3u8-Datei, höchstens 40 MB.  Der TV behält eine Kopie und liest die Sender daraus.  Zum Aktualisieren sende eine neue Datei.",
+  "Choose a file…": "Datei auswählen…",
+  "Choose another file…": "Andere Datei auswählen…",
+  "M3U playlist (its address, or a file)": "M3U-Playlist (Adresse oder Datei)",
+  "M3U playlist file on this phone": "M3U-Playlist-Datei auf diesem Handy",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Oder eine Playlist-Datei von diesem Computer oder Handy (.m3u, .m3u8)",
+  "Sending the file to the TV…": "Datei wird an den TV gesendet…",
+  "That file is too big for a playlist (40 MB at most).": "Diese Datei ist zu groß für eine Playlist (höchstens 40 MB).",
+  "The TV didn't keep the file.": "Der TV hat die Datei nicht behalten."
 });

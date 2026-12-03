@@ -2218,5 +2218,14 @@ I18n.add('uk', {
   "catch-up": "архів передач",
   "{n} s ahead": ["на {n} с уперед", "на {n} с уперед", "на {n} с уперед"],
   "{n} s back": ["на {n} с назад", "на {n} с назад", "на {n} с назад"],
-  "{x} behind live": "{x} позаду ефіру"
+  "{x} behind live": "{x} позаду ефіру",
+  "An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it.": "Файл .m3u або .m3u8, не більше 40 МБ.  ТВ зберігає копію й бере з неї канали.  Щоб оновити, надішліть новий файл.",
+  "Choose a file…": "Виберіть файл…",
+  "Choose another file…": "Виберіть інший файл…",
+  "M3U playlist (its address, or a file)": "Плейлист M3U (адреса або файл)",
+  "M3U playlist file on this phone": "Файл плейлиста M3U на цьому телефоні",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Або файл плейлиста з цього комп'ютера чи телефона (.m3u, .m3u8)",
+  "Sending the file to the TV…": "Надсилаємо файл на ТВ…",
+  "That file is too big for a playlist (40 MB at most).": "Цей файл завеликий для плейлиста (не більше 40 МБ).",
+  "The TV didn't keep the file.": "ТВ не зберіг файл."
 });

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 259, 2026-12-02)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 259
 
 - **Jellyfin,** laid out as the Plex tab: Home, each library with its own tabs, Search, movie and show pages, watched marks and progress kept on the server, who's watching, and the same settings.  Add a server in **Settings > Servers and storage** (found on your network or by its address) and sign in with Quick Connect or a name and password.  Several servers work side by side.  In the phone app too.
 
@@ -18,11 +22,7 @@
 
 - **Searching Settings from the search box works again:** the results showed behind the Settings home.  Long section names on the Settings home wrap instead of being cut off.
 
-## 0.6.0 (alpha 258, 2026-12-02)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 258
+### In alpha 258
 
 - **The set-up tour covers more:** pausing and rewinding live TV, dialogue boost and Multiview, what's set up besides your channels (Movies and Shows, My media, Plex) with Settings opening on one of them after Apply, and profiles or a Kids profile for a family TV.  Its explanations, tips and summary are translated into every language now.
 

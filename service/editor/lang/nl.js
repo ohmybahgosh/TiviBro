@@ -2218,5 +2218,14 @@ I18n.add('nl', {
   "catch-up": "terugkijken",
   "{n} s ahead": ["{n} sec vooruit", "{n} sec vooruit"],
   "{n} s back": ["{n} sec terug", "{n} sec terug"],
-  "{x} behind live": "{x} achter live"
+  "{x} behind live": "{x} achter live",
+  "An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it.": "Een .m3u- of .m3u8-bestand, maximaal 40 MB.  De tv bewaart een kopie en leest er de zenders uit.  Stuur een nieuw bestand om de lijst bij te werken.",
+  "Choose a file…": "Kies een bestand…",
+  "Choose another file…": "Kies een ander bestand…",
+  "M3U playlist (its address, or a file)": "M3U-afspeellijst (het adres of een bestand)",
+  "M3U playlist file on this phone": "M3U-afspeellijstbestand op deze telefoon",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Of een afspeellijstbestand van deze computer of telefoon (.m3u, .m3u8)",
+  "Sending the file to the TV…": "Bestand naar de tv sturen…",
+  "That file is too big for a playlist (40 MB at most).": "Dat bestand is te groot voor een afspeellijst (maximaal 40 MB).",
+  "The TV didn't keep the file.": "De tv heeft het bestand niet bewaard."
 });
