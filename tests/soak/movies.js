@@ -66,10 +66,10 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   // Settings: the switches under Movies and shows, with the way to the token; the token rows under API keys.
   await ev(() => { Views.switchTab('settings'); Settings.section('vod'); });
   const st = await R.settingsText(page, 'vod');
-  ok('Settings > Movies and shows: Details in the guide and the way to the token', /Details in the guide/.test(st) && /Movie details in the guide/.test(st) && /TMDB API token/.test(st), st.slice(0, 400));
+  ok('Settings > Movies and shows: Details in the guide and the way to the token (a TMDB row in Online services)', /Details in the guide/.test(st) && /Movie details in the guide/.test(st) && /TMDB[\s\S]{0,40}In Online services/.test(st), st.slice(0, 400));
   await ev(() => Settings.section('keys'));
   const kt = await R.settingsText(page, 'keys');
-  ok('Settings > API keys: the token rows', /TMDB API token saved/.test(kt) && /Test TMDB token/.test(kt), kt.slice(0, 400));
+  ok('Settings > API keys: the token rows', /TMDB token saved/.test(kt) && /Test TMDB token/.test(kt), kt.slice(0, 400));
   const gs = await ev(() => Settings.phone.page('channels', []).rows.find((r) => r.label === 'Groups in the list'));
   const gl = gs && await ev((i) => Settings.phone.page('channels', [i]).rows.map((r) => r.label).join('|'), gs.i);
   ok('Settings > Channels and groups > Groups in the list: Show Movies on now', /Show Movies on now/.test(gl || ''), gl);
