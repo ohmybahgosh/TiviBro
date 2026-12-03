@@ -467,8 +467,9 @@ var Vod = (function () {
   /* A big category past its newest CAT_MAX (discussion #248: 999+ titles in each folder of a portal's collection):
      resting near the end of its list reads the next CAT_MAX of the portal's titles (&from=, service/stalker.js),
      and so on while the portal has more.  catNext: where the next read starts (counted in the portal's titles,
-     shows among them, so a read can overlap the last one: titles already there aren't added twice). */
-  function moreCat(d, k, cid) {
+     shows among them, so a read can overlap the last one: titles already there aren't added twice).  then: called once
+     new titles are in (the poster wall grows with them). */
+  function moreCat(d, k, cid, then) {
     var have = d.catItems[cid], next = d.catNext || (d.catNext = {});
     if (!Array.isArray(have) || d.reading || !d.p || d.p.type !== 'stalker') return;          // only a portal reads from a place
     var from = next[cid] != null ? next[cid] : have.length >= CAT_MAX ? CAT_MAX : 0;
@@ -486,6 +487,7 @@ var Vod = (function () {
       d.catItems[cid] = have.concat(add);
       addItems(d, add);
       saveBrowse(k, d);
+      if (then) then();
       Log.info('vod', 'Category ' + cid + ': ' + add.length + ' more, ' + d.catItems[cid].length + ' in all');
       // Still on it: the list grows under the title you're on.
       if (kind === k && data[k] === d && catsVL && catsVL.current() && catsVL.current().id === cid) {
@@ -703,7 +705,8 @@ var Vod = (function () {
   function catMenu(c) {
     if (kidsOn()) return;                     // a Kids profile hides and pins nothing
     if (c && c.folder) return folderMenu(c);
-    if (!c || c.head || c.up) return;
+    if (!c || c.head || c.up || c.subUp) return;
+    if (c.subOf) return catMenu(Object.assign({}, c, { id: c.subOf, subOf: null }));   // a collection's row: the collection's own menu
     // Hidden by the category's own playlist (several playlists on).
     var home = catHome(c.id), p = prefs(home.p), h = p.hide || (p.hide = {}), list = h[kind] || (h[kind] = []);
     var items = [];
@@ -837,6 +840,40 @@ var Vod = (function () {
      opens its categories, with a row back to every language.  Only rows change: nothing more is read or kept, so a
      1 GB TV with a 60,000-title portal is no worse off.  The open folder is kept per kind, like the category. */
   var FOLDER = '@folder:', UP = '@up';
+  /* A Stalker portal's folders (discussion #248: "English collection" with Horror, Comedy... in it).  Its subfolders come
+     as categories "158~4496" named "English collection / Horror" (service/stalker.js subFolders): the list shows the
+     collection once, as a row that opens it, and inside it the collection's own titles and its subfolders by their
+     short names, under a row back.  SUB + parent id: the row that opens one; SUBUP: the row back. */
+  var SUB = '@sub:';
+  var SUBUP = '@subup';
+  function subOpen() { try { return localStorage.getItem('tivibro.vodSub.' + kind) || ''; } catch (e) { return ''; } }
+  function setSub(v) { try { if (v) localStorage.setItem('tivibro.vodSub.' + kind, v); else localStorage.removeItem('tivibro.vodSub.' + kind); } catch (e) {} }
+  function parentOf(id) { var m = /^(.+)~[^~]+$/.exec(String(id)); return m ? m[1] : ''; }
+  // The categories (rows of a big portal) with subfolders put in their collections; labels: the names shown.
+  function bySub(cats, labels) {
+    var kids = {};
+    cats.forEach(function (c) { var pid = !c.head && parentOf(c.id); if (pid) (kids[pid] || (kids[pid] = [])).push(c); });
+    if (!Object.keys(kids).length) return cats;
+    var open = subOpen();
+    if (open && kids[open]) {
+      var parent = cats.filter(function (c) { return String(c.id) === open; })[0];
+      colTitle(parent ? labels[parent.id] || parent.name : '');
+      return [{ id: SUBUP, name: '‹ ' + I18n.t('Categories'), subUp: true }].concat(parent ? [parent] : [], kids[open]);
+    }
+    return cats.filter(function (c) { return c.head || !parentOf(c.id); }).map(function (c) {
+      var k = kids[String(c.id)];
+      return k ? { id: SUB + c.id, name: labels[c.id] || c.name, subOf: String(c.id), count: k.length, pl: c.pl || '' } : c;
+    });
+  }
+  // A subfolder's name inside its collection: "Horror", not "English collection / Horror".
+  function shortName(name) { var at = String(name).lastIndexOf(' / '); return at > 0 ? String(name).slice(at + 3) : name; }
+  // Into a collection (its row) or back out of it (the row back), on the row it came from.
+  function openSub(c) {
+    var left = subOpen();
+    setSub(c.subUp ? '' : c.subOf);
+    var cl = catList(), at = c.subUp ? cl.findIndex(function (x) { return x.subOf === left; }) : cl.findIndex(function (x) { return !x.subUp && !x.head; });
+    catsVL.setItems(cl, Math.max(0, at)); onCat(catsVL.sel, catsVL.current()); hints();
+  }
   function folderOpen() { try { return localStorage.getItem('tivibro.vodFolder.' + kind) || ''; } catch (e) { return ''; } }
   function setFolder(f) { try { if (f) localStorage.setItem('tivibro.vodFolder.' + kind, f); else localStorage.removeItem('tivibro.vodFolder.' + kind); } catch (e) {} }
   // With categories ordered by name too: each folder's categories then come from A to Z.
@@ -895,13 +932,15 @@ var Vod = (function () {
     else if (!d.multi && Store.settings.vodCatSort !== 'name' && d.browse) cats = byLang(cats);
     colTitle('');
     if (!d.multi && foldersOn()) cats = inFolders(cats);
+    var inSub = false;
+    if (!d.multi && d.browse && !kidsOn()) { cats = bySub(cats, labels); inSub = cats.some(function (c) { return c.subUp; }); }
     cats.forEach(function (c) {
-      if (c.head || c.folder || c.up) { out.push(c); return; }
+      if (c.head || c.folder || c.up || c.subOf || c.subUp) { out.push(c); return; }
       if ((!counts[c.id] && !d.browse) || hid[c.id]) return;
       /* A big portal lists every category under both Movies and Shows (issue #118: "ENGLISH | SERIES" in Movies, with
          0 movies, its shows in Shows only): one found empty leaves the list, unless it's the one you're on. */
       if (d.browse && d.catItems[c.id] && !d.catItems[c.id].length && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) return;
-      var name = labels[c.id];
+      var name = inSub ? shortName(labels[c.id] || c.name) : labels[c.id];
       // A big portal browsed by category: every category, its count once it's been opened.
       var n = d.browse ? (d.catItems[c.id] ? d.catItems[c.id].length : '') : counts[c.id];
       var adult = !!(d.adultCat && d.adultCat[c.id]), row = { id: c.id, name: name, count: n, adult: adult, pl: c.pl || '' };
@@ -915,7 +954,7 @@ var Vod = (function () {
     out = out.filter(function (r, i) { return !r.head || (out[i + 1] && !out[i + 1].head); });
     if (elsewhere.length) out = out.concat([{ id: '@elsewhere', head: true, name: kind === 'series' ? I18n.t('Probably movies') : I18n.t('Probably shows') }], elsewhere);
     out = out.concat(later);
-    if (kidsOn()) out = out.filter(function (r) { return r.id === CW || r.id === MY || (!r.head && !r.folder && !r.up && !r.adult && r.id !== LANGS && r.id !== ALL && r.id !== NEW && Profiles.catOk(kind, r.id)); });
+    if (kidsOn()) out = out.filter(function (r) { return r.id === CW || r.id === MY || (!r.head && !r.folder && !r.up && !r.subOf && !r.subUp && !r.adult && r.id !== LANGS && r.id !== ALL && r.id !== NEW && Profiles.catOk(kind, r.id)); });
     return out;
   }
   /* What a list works out from all its titles, kept with it until its titles change (another array or another count):
@@ -961,6 +1000,8 @@ var Vod = (function () {
       if (kind !== k || !catsVL || catsVL.current() !== c) return;
       if (!list.length) { itemsVL.empty = 'Nothing here'; itemsVL.setItems([], 0); setZone('items'); return; }
       homeMode = true; showFromHome = false;
+      // A big portal's category past its newest 2,000: the wall reads on near its end too (discussion #248).
+      var more = d && d.browse ? function () { moreCat(d, k, c.id, function () { VodHome.wallGrow(c.id, itemsFor(c.id)); }); } : null;
       VodHome.wallOf(k, homeApi, c, list, function () {
         homeMode = false; VodHome.hide(); UI.setHandler(keys);
         // Back on the same category (opening a show from the wall builds the list again).
@@ -968,11 +1009,11 @@ var Vod = (function () {
         if (i >= 0 && catsVL.current() !== catsVL.items[i]) catsVL.select(i);
         var cc = catsVL.current(); if (cc && cc.id === c.id) { itemsVL.setItems(itemsFor(c.id), 0); onItem(); }
         setZone('cats'); hints();
-      });
+      }, more);
     })();
   }
   // A folder row or the row back out of one: rows that open other rows, not titles.
-  function isNav(cid) { return cid === UP || String(cid).indexOf(FOLDER) === 0; }
+  function isNav(cid) { return cid === UP || cid === SUBUP || String(cid).indexOf(FOLDER) === 0 || String(cid).indexOf(SUB) === 0; }
   function itemsFor(cid) {
     var d = data[kind];
     if (!d) return [];
@@ -1087,7 +1128,7 @@ var Vod = (function () {
     if (episodes) { if (c && c.season != null) { itemsVL.setItems(seasonEps(c.season), 0); onItem(); } return; }
     if (!c || c.head) return;
     var shut = c.adult && !adultOpen();
-    itemsVL.empty = c.id === LANGS ? 'Press OK to pick which languages show' : c.folder ? T('OK opens this language\'s categories') : c.up ? T('OK goes back to every language') : shut ? 'Press OK and enter the PIN' : 'Nothing here';
+    itemsVL.empty = c.id === LANGS ? 'Press OK to pick which languages show' : c.folder ? T('OK opens this language\'s categories') : c.up ? T('OK goes back to every language') : c.subOf ? T('OK opens its folders') : c.subUp ? T('OK goes back to every category') : shut ? 'Press OK and enter the PIN' : 'Nothing here';
     itemsVL.setItems(shut ? [] : itemsFor(c.id), 0); onItem();
   }, 200);
   // With a PIN set (Settings > Parental controls, for channels), adult categories open only after it.
@@ -1482,6 +1523,7 @@ var Vod = (function () {
       else if (a === 'chdown') catsVL.page(1);
       else if ((a === 'ok' || a === 'right') && catsVL.current() && catsVL.current().id === LANGS) { if (a === 'ok') langMenu(); }
       else if ((a === 'ok' || a === 'right') && catsVL.current() && (catsVL.current().folder || catsVL.current().up)) openFolder(catsVL.current());
+      else if ((a === 'ok' || a === 'right') && catsVL.current() && (catsVL.current().subOf || catsVL.current().subUp)) openSub(catsVL.current());
       else if (a === 'right' || a === 'ok') {
         catDeb.cancel(); var c = catsVL.current();
         var go = function () {
@@ -1491,6 +1533,7 @@ var Vod = (function () {
         if (c && c.adult && !adultOpen()) Parental.gate('channels', null, function () { adultUnlocked = true; go(); }); else go();
       }
       else if (a === 'red' || a === 'hold' || a === 'info') catMenu(catsVL.current());
+      else if (a === 'back' && subOpen() && catList().some(function (x) { return x.subUp; })) openSub({ subUp: true });   // out of a portal's collection first
       else if (a === 'back' && foldersOn() && folderOpen() && catList().some(function (x) { return x.up; })) openFolder({ up: true });   // out of a language's folder first
       else if (a === 'back' || a === 'left') { if (homeOn()) toHome(); else Views.tabBar(restore); }
       else if (a === 'green') { if (homeOn()) toHome(); else Views.switchTab('guide'); }
@@ -1731,5 +1774,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();

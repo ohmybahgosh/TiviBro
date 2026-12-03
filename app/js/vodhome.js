@@ -367,7 +367,7 @@ var VodHome = (function () {
   /* ---------- the wall: one shelf's every title as posters ---------- */
   var wallViews = [];
   function openWall(s) {
-    wall = { id: s.id, cat: s.cat, title: s.title, items: s.items.slice(), back: s.back || null }; wallAt = Math.max(0, pos[s.id] || 0); mode = 'wall';
+    wall = { id: s.id, cat: s.cat, title: s.title, items: s.items.slice(), back: s.back || null, more: s.more || null }; wallAt = Math.max(0, pos[s.id] || 0); mode = 'wall';
     $('vodHome').classList.add('wall'); drawWall();
   }
   function closeWall() {
@@ -377,9 +377,19 @@ var VodHome = (function () {
     draw();
   }
   // A category from the categories list as a full-screen wall of posters (Settings > Movies and shows > Open a category as).
-  function wallOf(k, api, c, items, back) {
+  /* more: asked for when you near the wall's last rows (a big portal's category past its newest 2,000, discussion #248:
+     the list read more there, the wall never did); its titles come back through wallGrow. */
+  function wallOf(k, api, c, items, back, more) {
     show(k, api, false);
-    openWall({ id: 'catwall:' + c.id, cat: c.id, title: c.name, items: items, back: back });
+    openWall({ id: 'catwall:' + c.id, cat: c.id, title: c.name, items: items, back: back, more: more });
+  }
+  // A category's wall, still open, with more titles: the same title stays focused.
+  function wallGrow(cat, items) {
+    if (mode !== 'wall' || !wall || wall.cat !== cat || items.length <= wall.items.length) return;
+    var at = wall.items[wallAt];
+    wall.items = items.slice();
+    var i = wall.items.indexOf(at); if (i >= 0) wallAt = i;
+    drawWall();
   }
   /* The wall's top: the shelf, then the title you're on with its details and summary, as the home's top shows
      (discussion #36: no way to see a movie's details with posters full screen). */
@@ -412,6 +422,7 @@ var VodHome = (function () {
     });
     box.style.transform = 'translateY(' + -(r - first) * WALL_ROW + 'px)';
     pump(); hints();
+    if (wall.more && wallAt >= wall.items.length - WALL_COLS * 3) wall.more();      // the last three rows: read on
   }
 
   /* ---------- Red ---------- */
@@ -600,5 +611,5 @@ var VodHome = (function () {
     var t = tmdb.lists['top10:' + region()] || {};
     return { date: t.date || '', charts: t.charts || [] };
   }
-  return { shelfSource: shelfSource, topSource: topSource, top10: top10, show: show, wallOf: wallOf, hide: hide, arrange: arrange, on: on, changed: changed, restore: restore, pin: pin, get open() { return open_; }, _test: { norm: norm, matched: matched, build: build, set lists(v) { tmdb.lists = v; } } };
+  return { shelfSource: shelfSource, topSource: topSource, top10: top10, show: show, wallOf: wallOf, wallGrow: wallGrow, hide: hide, arrange: arrange, on: on, changed: changed, restore: restore, pin: pin, get open() { return open_; }, _test: { norm: norm, matched: matched, build: build, set lists(v) { tmdb.lists = v; } } };
 })();

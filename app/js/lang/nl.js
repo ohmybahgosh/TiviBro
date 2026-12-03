@@ -3488,5 +3488,7 @@ I18n.add('nl', {
   "Serial number (optional)": "Serienummer (optioneel)",
   "Loading more of this category…": "Meer uit deze categorie laden…",
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "De speler van de tv toont de andere audiosporen van deze film niet.  De audioconverter kan ze lezen en het spoor afspelen dat je kiest.",
-  "Track {n}": "Spoor {n}"
+  "Track {n}": "Spoor {n}",
+  "OK opens its folders": "OK opent de mappen",
+  "OK goes back to every category": "OK gaat terug naar alle categorieën"
 });

@@ -3475,5 +3475,7 @@ I18n.add('ar', {
   "Serial number (optional)": "الرقم التسلسلي (اختياري)",
   "Loading more of this category…": "جارٍ تحميل المزيد من هذه الفئة…",
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "مشغّل التلفاز لا يعرض المسارات الصوتية الأخرى لهذا الفيلم.  يستطيع محوّل الصوت قراءتها وتشغيل المسار الذي تختاره.",
-  "Track {n}": "المسار {n}"
+  "Track {n}": "المسار {n}",
+  "OK opens its folders": "OK يفتح مجلداتها",
+  "OK goes back to every category": "OK يعود إلى كل الفئات"
 });

@@ -3562,5 +3562,7 @@ I18n.add('es', {
   "Serial number (optional)": "Número de serie (opcional)",
   "Loading more of this category…": "Cargando más de esta categoría…",
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "El reproductor de la TV no muestra las otras pistas de audio de esta película.  El conversor de audio puede leerlas y reproducir la que elijas.",
-  "Track {n}": "Pista {n}"
+  "Track {n}": "Pista {n}",
+  "OK opens its folders": "OK abre sus carpetas",
+  "OK goes back to every category": "OK vuelve a todas las categorías"
 });

@@ -3565,5 +3565,7 @@ I18n.add('ru', {
   "Serial number (optional)": "Серийный номер (необязательно)",
   "Loading more of this category…": "Загружаю ещё из этой категории…",
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Плеер телевизора не показывает другие звуковые дорожки этого фильма.  Аудиоконвертер может прочитать их и воспроизвести выбранную.",
-  "Track {n}": "Дорожка {n}"
+  "Track {n}": "Дорожка {n}",
+  "OK opens its folders": "OK открывает её папки",
+  "OK goes back to every category": "OK возвращает ко всем категориям"
 });

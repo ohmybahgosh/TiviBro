@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A Stalker portal's collections open like folders** (discussion #248): a collection with folders in it ("English collection" with Horror, Comedy and more) shows once in the category list.  OK opens it, with its own titles and its folders by their short names, and Back leaves it.
+
+- **More than 2,000 titles in a category with posters full screen** (discussion #248): near the end of the wall of posters, the next 2,000 are read and the wall grows, as the list already did.
+
 - **Report a problem works when the network helper doesn't start** (issue #256): the phone's report page needs the helper, so a TV without it couldn't send a report at all.  Report a problem now sends it straight from the TV in that case, with the log and what the helper last said.
 
 ## 0.6.0 (alpha 264, 2026-12-03)

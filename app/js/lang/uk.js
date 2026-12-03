@@ -3475,5 +3475,7 @@ I18n.add('uk', {
   "Serial number (optional)": "Серійний номер (необов'язково)",
   "Loading more of this category…": "Завантажую ще з цієї категорії…",
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Плеєр телевізора не показує інші звукові доріжки цього фільму.  Аудіоконвертер може прочитати їх і відтворити вибрану.",
-  "Track {n}": "Доріжка {n}"
+  "Track {n}": "Доріжка {n}",
+  "OK opens its folders": "OK відкриває її папки",
+  "OK goes back to every category": "OK повертає до всіх категорій"
 });

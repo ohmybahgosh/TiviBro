@@ -3488,5 +3488,7 @@ I18n.add('tr', {
   "Serial number (optional)": "Seri numarası (isteğe bağlı)",
   "Loading more of this category…": "Bu kategoriden daha fazlası yükleniyor…",
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "TV'nin oynatıcısı bu filmin diğer ses parçalarını göstermiyor.  Ses dönüştürücü onları okuyup seçtiğinizi oynatabilir.",
-  "Track {n}": "Parça {n}"
+  "Track {n}": "Parça {n}",
+  "OK opens its folders": "OK klasörlerini açar",
+  "OK goes back to every category": "OK tüm kategorilere geri döner"
 });

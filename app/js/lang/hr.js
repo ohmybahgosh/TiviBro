@@ -3475,5 +3475,7 @@ I18n.add('hr', {
   "Serial number (optional)": "Serijski broj (neobavezno)",
   "Loading more of this category…": "Učitavam još iz ove kategorije…",
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "Player televizora ne prikazuje ostale audio zapise ovog filma.  Audio pretvarač ih može pročitati i pustiti onaj koji odabereš.",
-  "Track {n}": "Zapis {n}"
+  "Track {n}": "Zapis {n}",
+  "OK opens its folders": "OK otvara njezine mape",
+  "OK goes back to every category": "OK vraća na sve kategorije"
 });

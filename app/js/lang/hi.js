@@ -3475,5 +3475,7 @@ I18n.add('hi', {
   "Serial number (optional)": "सीरियल नंबर (वैकल्पिक)",
   "Loading more of this category…": "इस कैटेगरी से और लोड हो रहा है…",
   "The TV's player doesn't list this movie's other audio tracks.  The audio converter can read them and play the one you pick.": "TV का प्लेयर इस मूवी के दूसरे ऑडियो ट्रैक नहीं दिखाता।  ऑडियो कन्वर्टर उन्हें पढ़कर आपका चुना ट्रैक चला सकता है।",
-  "Track {n}": "ट्रैक {n}"
+  "Track {n}": "ट्रैक {n}",
+  "OK opens its folders": "OK दबाने पर इसके फ़ोल्डर खुलेंगे",
+  "OK goes back to every category": "OK दबाने पर सभी श्रेणियां दिखेंगी"
 });
