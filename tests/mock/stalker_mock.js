@@ -51,7 +51,10 @@ function create(o) {
     if (q.type === 'account_info' && q.action === 'get_main_info') return js(res, { mac: q.mac || '', phone: 'November 30, 2026, 11:59 pm' });
     if (q.action === 'get_genres') return js(res, [{ id: '*', title: 'All' }, { id: '1', title: 'News' }, { id: '2', title: 'Sports' }]);
     if (q.action === 'get_all_channels') return js(res, { total_items: chans.length, data: chans });
-    if (q.type === 'vod' && q.action === 'get_categories') return js(res, [{ id: '*', title: 'All' }, { id: '10', title: 'Films' }, { id: '11', title: 'More films' }]);
+    // o.folders: category 10 (alias "films") has genres 1 (Romance: titles 1-5) and 2 (Thriller: 6-15), as folders.
+    if (q.type === 'vod' && q.action === 'get_categories') return js(res, [{ id: '*', title: 'All' }, { id: '10', title: 'Films', alias: 'films' }, { id: '11', title: 'More films', alias: 'more' }]);
+    if (q.type === 'vod' && q.action === 'get_genres_by_category_alias') { seen.genreAsks = (seen.genreAsks || 0) + 1; return js(res, o.folders && q.cat_alias === 'films' ? [{ id: '*', title: 'All' }, { id: '1', title: 'Romance' }, { id: '2', title: 'Thriller' }] : []); }
+    if (o.folders && q.type === 'vod' && q.action === 'get_ordered_list' && q.genre && q.genre !== '*' && q.category === '10') return page(vods.filter(function (x, i) { return x.category_id === '10' && (q.genre === '1' ? i < 5 : i >= 5 && i < 15); }), q.p, res);
     if (limit > 0 && seen.profile && q.action !== 'handshake' && q.action !== 'get_profile') { limit--; seen.limited = (seen.limited || 0) + 1; res.writeHead(429, { 'Retry-After': '1' }); return res.end('slow down'); }
     // seriesFailOnce: the first ask for the shows' categories fails (a busy portal), the next one answers.
     if (o.series && o.seriesFailOnce && q.type === 'series' && q.action === 'get_categories' && !seen.seriesFailed) { seen.seriesFailed = true; res.writeHead(500); return res.end(); }

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Dialogue boost works on channels that play as HLS:** the converter asks for a channel's playlist the way ffmpeg does (from the start), and the helper then passed it on without making its segment links go through it, so every segment failed and the channel never started with the boost on.
+
+- **A Stalker portal's folders inside a category** (discussion #248): a category's genres ("English Collection" with Romance, Thriller, History...) show as categories of their own, "English Collection / Romance", each with its own newest 2,000 titles.
+
 - **The playlist's channel logos come at once when you switch groups** (issue #241): a logo host that tells the TV not to keep its logos had them fetched again every time a group opened.  Logos that loaded are now kept in memory and drawn straight from there (not on TVs with 1 GB, which keep them as before).
 
 - **Scrolling a Stalker portal's movie categories no longer swamps the TV** (issue #249): one category is read at a time, the newest one you rest on next, and the progress note asks the helper once however many reads are waiting.

@@ -278,10 +278,50 @@ function vodCats(L, cb) {
   if (V.cats && Date.now() - V.catsAt < VOD_FOR) return cb(null, V.cats);
   act(L, { type: 'vod', action: 'get_categories' }, function (e, js) {
     if (e) return cb(e);
-    V.cats = (Array.isArray(js) ? js : []).filter(function (c) { return c && c.id != null && String(c.id) !== '*'; })
-      .map(function (c) { return { category_id: String(c.id), category_name: String(c.title || c.name || 'Movies'), parent_id: 0 }; });
-    V.catsAt = Date.now(); cb(null, V.cats);
+    var list = (Array.isArray(js) ? js : []).filter(function (c) { return c && c.id != null && String(c.id) !== '*'; });
+    subFolders(L, list, function (subs) {
+      var out = [];
+      list.forEach(function (c) {
+        var id = String(c.id), name = String(c.title || c.name || 'Movies');
+        out.push({ category_id: id, category_name: name, parent_id: 0 });
+        (subs[id] || []).forEach(function (g) { out.push({ category_id: id + '~' + g.id, category_name: name + ' / ' + g.title, parent_id: id }); });
+      });
+      V.cats = out; V.catsAt = Date.now(); cb(null, out);
+    });
   });
+}
+/* A category's folders (discussion #248: "English Collection" holds Romance, Thriller, History... of 999+ movies
+   each, which OTT Navigator shows as folders): the portal's genres for the category's alias
+   (get_genres_by_category_alias).  They become categories of their own, "English Collection / Romance", id
+   "<category>~<genre>", read with category=<category>&genre=<genre>.  Four at once, at most SUB_WAIT ms in all:
+   what didn't come by then is asked next time (each answer is kept as long as the categories).  A portal without
+   them answers nothing or an error, and nothing changes. */
+var SUB_WAIT = 8000, SUB_MAX = 150;
+function subFolders(L, list, cb) {
+  var V = vodOf(L), G = V.genres || (V.genres = {}), out = {}, todo = [], done = false;
+  list.slice(0, SUB_MAX).forEach(function (c) {
+    if (!c.alias) return;
+    var id = String(c.id), kept = G[id];
+    if (kept && Date.now() - kept.at < VOD_FOR) out[id] = kept.list; else todo.push(c);
+  });
+  function finish() { if (!done) { done = true; clearTimeout(timer); cb(out); } }
+  var timer = setTimeout(finish, todo.length ? SUB_WAIT : 0), i = 0, running = 0;
+  (function pump() {
+    if (done) return;
+    if (i >= todo.length && !running) return finish();
+    while (running < 4 && i < todo.length) {
+      (function (c) {
+        running++;
+        act(L, { type: 'vod', action: 'get_genres_by_category_alias', cat_alias: String(c.alias) }, function (e, js) {
+          running--;
+          var gs = !e && Array.isArray(js) ? js.filter(function (g) { return g && g.id != null && String(g.id) !== '*' && String(g.id) !== String(c.id); })
+            .map(function (g) { return { id: String(g.id).replace(/~/g, ''), title: String(g.title || g.name || g.id) }; }) : [];
+          if (!e) G[String(c.id)] = { at: Date.now(), list: gs };
+          if (!done) { out[String(c.id)] = gs; pump(); }
+        });
+      })(todo[i++]);
+    }
+  })();
 }
 // A category's titles ('*': every one), page by page (a portal sends a dozen or so at a time), four at once.
 /* How far a whole list has come ('*' only), for the app's "Loading movies: 4,200 of 34,384" (issue #118: a portal
@@ -293,7 +333,8 @@ function vodPages(L, cat, cb0, type, max) {
   /* A category's titles: category=<id> with genre=* (what other players send; issue #118: genre=<the category's
      id> gave every Shows category 0 titles on a big portal).  A portal that files its titles by genre instead
      gets genre=<id> once, when the first answer is empty.  Shows (type=series) also say movie_id=0. */
-  var genre = '*';
+  var genre = '*', sub = /^([^~]+)~(.+)$/.exec(cat || '');
+  if (sub) { cat = sub[1]; genre = sub[2]; }                // a category's folder (subFolders): its genre
   function page(n, then) {
     var q = { type: type || 'vod', action: 'get_ordered_list', category: cat, genre: genre, sortby: 'added', fav: 0, p: n };
     if (type === 'series') { q.movie_id = 0; q.season_id = 0; q.episode_id = 0; }
@@ -306,7 +347,7 @@ function vodPages(L, cat, cb0, type, max) {
   function count(d) { if (P && d) P.got += d.length; }
   page(1, function first1(e, js) {
     if (e) return cb(e);
-    if (cat !== '*' && genre === '*' && !(js && Array.isArray(js.data) && js.data.length)) { genre = cat; return page(1, first1); }
+    if (cat !== '*' && genre === '*' && !sub && !(js && Array.isArray(js.data) && js.data.length)) { genre = cat; return page(1, first1); }
     var first = js && Array.isArray(js.data) ? js.data : [], total = +(js && js.total_items) || first.length, per = +(js && js.max_page_items) || first.length || 1;
     if (P) { P.total = total; count(first); }
     // max: only the newest max titles (a big portal's Recently added, or one category of it, issue #118).

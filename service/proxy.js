@@ -399,9 +399,13 @@ function create(opts) {
     var withToken = StreamAuth.pathFor(u.host, u.path || '/');
     if (withToken !== u.path) u.path = withToken;
     if (req.body) { headers['Content-Type'] = req.headers['content-type'] || 'application/octet-stream'; headers['Content-Length'] = req.body.length; }
+    var wholePl = /\.m3u8$/i.test(path.split('?')[0]) && /^bytes=0-$/.test(String(req.headers.range || ''));
     if (unz) headers['Accept-Encoding'] = 'gzip, deflate';      // the helper unzips, so ask for the smallest transfer
     else {
-      if (req.headers.range) headers.Range = req.headers.range;
+      /* A playlist asked for "from the start" (ffmpeg sends Range: bytes=0- on everything) is read whole, so it can be
+         rewritten: with the range passed on, its root-relative segment links stayed as they were, and the converter
+         (dialogue boost on an HLS channel, ABC | DETROIT | WXYZ) got 404 for every segment and nothing to play. */
+      if (req.headers.range && !wholePl) headers.Range = req.headers.range;
       // HLS playlists are read here (see rewriteHls), so ask for them unzipped.
       if (req.headers['accept-encoding'] && !/\.m3u8$/i.test(path.split('?')[0])) headers['Accept-Encoding'] = req.headers['accept-encoding'];
     }
@@ -501,7 +505,7 @@ function create(opts) {
         ur.on('end', function () { if (xfer) xfer.done = true; finish(); });
         return;
       }
-      if (!unz && code === 200 && req.method !== 'HEAD' && !req.headers.range && isHlsRequest(u.pathname, ur.headers['content-type']) &&
+      if (!unz && code === 200 && req.method !== 'HEAD' && (!req.headers.range || wholePl) && isHlsRequest(u.pathname, ur.headers['content-type']) &&
           !(ur.headers['content-encoding'] && ur.headers['content-encoding'] !== 'identity') && !(+ur.headers['content-length'] > HLS_MAX)) {
         var parts = [], size = 0, passed = false;
         ur.on('data', function (d) {

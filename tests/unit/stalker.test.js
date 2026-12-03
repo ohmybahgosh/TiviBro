@@ -55,6 +55,20 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
     ok('…and with MAG254 chosen it is refused, saying so', fixed.status !== 200 && /not allowed|refused/.test(fixed.body), fixed.status + ' ' + fixed.body.slice(0, 160));
     m7.server.close();
   }
+  // A category's folders (discussion #248): genres for its alias, as categories of their own, read by their genre.
+  {
+    const mf = Mock.create({ stream: 'http://127.0.0.1:1/live/stream.ts', folders: true });
+    await new Promise((f) => mf.server.listen(0, '127.0.0.1', f));
+    const lf = b64({ portal: 'http://127.0.0.1:' + mf.server.address().port + '/c/', mac: '00:1a:79:00:00:01' });
+    const cats = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_categories', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
+    ok('a category\'s folders come after it as "Films / Romance", "Films / Thriller"', cats.map((c) => c.category_id + '=' + c.category_name).join(',') === '10=Films,10~1=Films / Romance,10~2=Films / Thriller,11=More films' && cats[1].parent_id === '10', JSON.stringify(cats));
+    const rom = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_streams&category_id=10~2', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
+    ok('…and a folder is read by its genre', rom.length === 10, rom.length);
+    const again = mf.seen.genreAsks;
+    await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_categories', null, { 'X-TiviBro-Ctl': 'secret' });
+    ok('…asked once, then kept', mf.seen.genreAsks === again && again === 2, mf.seen.genreAsks);
+    mf.server.close();
+  }
   ok('a model that isn\'t a MAG box is Automatic', S._login({ portal: 'http://p.example/c/', mac: '00:1A:79:00:00:01', model: 'X1' }).model === '' && S._login({ portal: 'http://p.example/c/', mac: '00:1A:79:00:00:01', model: 'MAG270' }).model === 'MAG270');
 
   a = await req('GET', H + '/stalker/play/101.ts?stb=' + login + '&cmd=' + encodeURIComponent('ffmpeg http://localhost/ch/101'));

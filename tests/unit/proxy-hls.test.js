@@ -44,6 +44,9 @@ async function follow(url) { for (let i = 0; i < 5; i++) { const r = await get(u
   const s7 = await get(new URL(seg7, pl.url).href), s8 = await get(new URL(seg8, pl.url).href);
   ok('and both segments load', s7.body === 'SEG /hlsr/seg7.ts?t=1' && s8.body === 'SEG /live/u/p/seg8.ts', s7.body + ' | ' + s8.body);
 
+  // ffmpeg (the converter, dialogue boost) asks with Range: bytes=0-: the playlist is still read whole and rewritten.
+  const ff = await new Promise((res) => require('http').get(B + '/ua/YWJj/x/http/' + edge + '/live/u/p/1.m3u8?token=x', { headers: { Range: 'bytes=0-' } }, (r2) => { let b = ''; r2.on('data', (d) => b += d); r2.on('end', () => res({ status: r2.statusCode, body: b })); }));
+  ok('a playlist asked for from the start (ffmpeg\'s Range: bytes=0-) is rewritten too', ff.status === 200 && ff.body.indexOf(B + '/ua/YWJj/x/http/' + edge + '/hlsr/seg7.ts?t=1') >= 0, ff.status + ' ' + ff.body.slice(0, 200));
   const m = await get(B + '/x/http/' + edge + '/master.m3u8');
   ok('a master playlist with relative links passes unchanged', m.body === '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlow/index.m3u8\n', m.body);
   const iptv = await get(B + '/x/http/' + P + '/get.php');
