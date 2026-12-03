@@ -2243,5 +2243,6 @@ I18n.add('tr', {
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Bu oynatma listesi TV'de tutulan bir dosya.  Gruplarınız, favorileriniz ve değiştirdiğiniz adlar yeni dosyada da olan kanallarda kalır.",
   "Together they are too big for a playlist (40 MB at most).": "Birlikte bir oynatma listesi için çok büyükler (en fazla 40 MB).",
   "Box model": "Kutu modeli",
-  "Nothing playing": "Hiçbir şey oynatılmıyor"
+  "Nothing playing": "Hiçbir şey oynatılmıyor",
+  "Playing": "Oynatılıyor"
 });

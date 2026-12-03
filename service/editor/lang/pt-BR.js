@@ -2249,5 +2249,6 @@ I18n.add('pt-BR', {
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Esta lista é um arquivo guardado na TV.  Seus grupos, favoritos e nomes alterados continuam nos canais que também estão no arquivo novo.",
   "Together they are too big for a playlist (40 MB at most).": "Juntos, são grandes demais para uma lista (até 40 MB).",
   "Box model": "Modelo do aparelho",
-  "Nothing playing": "Nada tocando"
+  "Nothing playing": "Nada tocando",
+  "Playing": "Reproduzindo"
 });

@@ -2243,5 +2243,6 @@ I18n.add('pl', {
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Ta playlista to plik przechowywany na telewizorze.  Twoje grupy, ulubione i zmienione nazwy zostają przy kanałach, które są też w nowym pliku.",
   "Together they are too big for a playlist (40 MB at most).": "Razem są za duże na playlistę (najwyżej 40 MB).",
   "Box model": "Model dekodera",
-  "Nothing playing": "Nic nie jest odtwarzane"
+  "Nothing playing": "Nic nie jest odtwarzane",
+  "Playing": "Odtwarzanie"
 });

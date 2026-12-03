@@ -2243,5 +2243,6 @@ I18n.add('uk', {
   "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Цей плейлист зберігається на телевізорі як файл.  Ваші групи, обране та перейменування залишаються в каналів, які є і в новому файлі.",
   "Together they are too big for a playlist (40 MB at most).": "Разом вони завеликі для плейлиста (не більше 40 МБ).",
   "Box model": "Модель приставки",
-  "Nothing playing": "Нічого не відтворюється"
+  "Nothing playing": "Нічого не відтворюється",
+  "Playing": "Відтворюється"
 });
