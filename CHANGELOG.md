@@ -1,16 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 264, 2026-12-03)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 264
+
+- **Faster button presses on a big Stalker portal on 1 GB TVs** (discussion #248): opening a category with 2,000 titles made the remote wait up to 2 seconds while the TV sorted and saved every title read so far.  Only the newest titles are looked for now, titles are added without going through the whole list again, and the copy kept on the TV is saved once the remote has rested for a moment.
 
 - **Big Stalker portals on 1 GB TVs keep their opened categories again** (discussion #248): after a few dozen categories with subfolders were opened, the copy kept on the TV grew too big for a small TV to save, and every category opened tried again.  The copy now keeps the categories you opened last, as many as the TV can save, and stops trying after a save the TV refuses.
 
 - **A bigger preview with the groups bar** (discussion #250): in Settings > Appearance > Channels screen layout, the groups-as-a-bar layout now gives the channels 40% of the width and the preview 60%, so the picture is larger on smaller TVs.
 
-## 0.6.0 (alpha 263, 2026-12-03)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 263
+### In alpha 263
 
 - **A Stalker portal's folders show without waiting a day** (discussion #248): a big portal's categories kept on the TV from before were used as they were for up to a day, so the folders alpha 262 brought didn't show.  A list kept by an older version is now read again in the background a minute after Movies or Shows opens.
 
