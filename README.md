@@ -324,7 +324,7 @@ TiviMate set the bar for IPTV on a TV, and TiviBro follows its layout on purpose
 </td>
 <td valign="top">
 <a href="docs/media/settings.mp4"><img src="docs/media/settings.gif" width="100%" alt="Settings and appearance"></a>
-<b>Make it yours.</b>  Sixteen themes or your own mix of accents and backgrounds, larger text, a focus outline for across the room, all live.
+<b>Make it yours.</b>  24 themes or your own mix of accents and backgrounds, larger text, a focus outline for across the room, all live.
 </td>
 </tr>
 <tr>

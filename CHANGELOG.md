@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **OK on a faded Skip intro button brings it back instead of pausing:** the button fades after a few seconds; OK now shows the player's controls with the button again, and a second OK skips.
+
 - **Dialogue boost works on channels that play as HLS:** the converter asks for a channel's playlist the way ffmpeg does (from the start), and the helper then passed it on without making its segment links go through it, so every segment failed and the channel never started with the boost on.
 
 - **A Stalker portal's folders inside a category** (discussion #248): a category's genres ("English Collection" with Romance, Thriller, History...) show as categories of their own, "English Collection / Romance", each with its own newest 2,000 titles.

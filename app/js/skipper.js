@@ -233,6 +233,6 @@ var Skipper = (function () {
     if (a === 'back') { hidden[box._id] = 1; hide(); return true; }
     return false;
   }
-  return { chapters: chapters, start: start, key: key, hide: hide, get visible() { return !!shown; },
+  return { chapters: chapters, start: start, key: key, hide: hide, get visible() { return !!shown; }, get waiting() { return !!shown && faded; },   // waiting: faded, back with the controls
     _test: { fade: function () { return { faded: faded, shown: shown }; }, setFade: function (ms) { FADE = ms; }, introAt: function (c, t) { chaps = c; return introAt(t); }, dbIntroAt: function (c, x, t, d) { chaps = c; db = x; return dbIntroAt(t, d); }, creditsStart: function (c, x, d) { chaps = c; db = x; return creditsStart(d); }, credits: function (c, x, d) { chaps = c; db = x; return credits(d); }, mode: mode, tick: tick, setHidden: function (h) { hidden = h; }, setServer: function (v) { fromServer = v; }, idsOf: idsOf, INTRO: INTRO, CREDITS: CREDITS } };
 })();

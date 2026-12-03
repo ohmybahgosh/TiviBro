@@ -130,6 +130,7 @@ const reset = () => { K.reset(); asked = []; answers = {}; };
     ok('the intro button shows', !cls.has('hidden') && S.fade().shown === 'intro:10');
     await new Promise((r) => setTimeout(r, 60)); play(21, [], { intro: [10, 70], credits: -1 });
     ok('...and fades after its time, still the intro\'s', cls.has('hidden') && S.fade().faded && !ctx.Skipper.key('ok') && video.currentTime === 21);
+    ok('...waiting for the controls (views.js: OK then brings them, not a pause)', ctx.Skipper.waiting === true);
     osdCls.delete('hidden'); play(22, [], { intro: [10, 70], credits: -1 });
     ok('...back with the player\'s controls, and OK then skips', !cls.has('hidden') && ctx.Skipper.key('ok') && video.currentTime === 70);
     // Frozen's first chapter is a story chapter; a Plex movie has no Skip intro at all.

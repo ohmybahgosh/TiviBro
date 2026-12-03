@@ -1500,6 +1500,8 @@ var Views = (function () {
       else if (a === 'rew') vodSeek(-(+Store.settings.ffStep || 120), true);
       else if (a === 'ff') vodSeek(+Store.settings.ffStep || 120, true);
       else if (a === 'chup') vodSeek(600);
+      // The Skip intro button faded (skipper.js): OK brings the controls and it back (a second OK skips), not a pause.
+      else if (a === 'ok' && hidden && typeof Skipper !== 'undefined' && Skipper.waiting) osd(true);
       else if (a === 'ok') { Player.togglePause(); osd(true); }
       else if (a === 'playpause') playPause();
       else if (a === 'red' || a === 'hold') playerMenu();
@@ -1544,6 +1546,8 @@ var Views = (function () {
       else if (a === 'rew') cuSeek(-(+Store.settings.ffStep || 120) * seekAccel(-1));
       else if (a === 'ff') cuSeek((+Store.settings.ffStep || 120) * seekAccel(1));
       else if (a === 'up' || a === 'chup') cuSeek(300);
+      // The Skip intro button faded (skipper.js): OK brings the controls and it back (a second OK skips), not a pause.
+      else if (a === 'ok' && hidden && typeof Skipper !== 'undefined' && Skipper.waiting) osd(true);
       else if (a === 'ok') { Player.togglePause(); osd(true); }
       else if (a === 'playpause') playPause();
       else if (a === 'red' || a === 'hold') playerMenu();
