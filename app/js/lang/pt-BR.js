@@ -4053,5 +4053,10 @@ I18n.add('pt-BR', {
   "The playlist has {n} channel now.": ["A lista agora tem {n} canal.", "A lista agora tem {n} canais."],
   "The playlist has {n} channels now.": ["A lista agora tem {n} canal.", "A lista agora tem {n} canais."],
   "Box model": "Modelo do aparelho",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "O aparelho MAG para o qual seu provedor configurou este portal.  Automático tenta os mais comuns até o portal aceitar um."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "O aparelho MAG para o qual seu provedor configurou este portal.  Automático tenta os mais comuns até o portal aceitar um.",
+  "Channels screen layout": "Layout da tela de canais",
+  "Groups beside the channels": "Grupos ao lado dos canais",
+  "Groups as a bar over the channels": "Grupos como barra acima dos canais",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Como barra: sem a coluna de grupos, os canais ficam maiores, com o nome do grupo acima deles.  Esquerda e Direita trocam de grupo, e Voltar abre o menu.",
+  "◀ ▶  groups": "◀ ▶  grupos"
 });

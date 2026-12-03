@@ -3457,5 +3457,10 @@ I18n.add('hi', {
   "The playlist has {n} channel now.": ["प्लेलिस्ट में अब {n} चैनल है।", "प्लेलिस्ट में अब {n} चैनल हैं।"],
   "The playlist has {n} channels now.": ["प्लेलिस्ट में अब {n} चैनल है।", "प्लेलिस्ट में अब {n} चैनल हैं।"],
   "Box model": "बॉक्स मॉडल",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "वह MAG बॉक्स जिसके लिए आपके प्रोवाइडर ने यह पोर्टल सेट किया है।  ऑटोमैटिक आम मॉडल आज़माता है जब तक पोर्टल किसी एक को अंदर न आने दे।"
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "वह MAG बॉक्स जिसके लिए आपके प्रोवाइडर ने यह पोर्टल सेट किया है।  ऑटोमैटिक आम मॉडल आज़माता है जब तक पोर्टल किसी एक को अंदर न आने दे।",
+  "Channels screen layout": "चैनल स्क्रीन का लेआउट",
+  "Groups beside the channels": "ग्रुप चैनलों के बगल में",
+  "Groups as a bar over the channels": "ग्रुप चैनलों के ऊपर बार में",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "बार में: ग्रुप का कॉलम नहीं, इसलिए चैनल बड़े दिखते हैं, ऊपर ग्रुप के नाम के साथ।  बाएँ और दाएँ से ग्रुप बदलता है, और Back से मेन्यू बार खुलता है।",
+  "◀ ▶  groups": "◀ ▶  ग्रुप"
 });

@@ -305,6 +305,9 @@ var Views = (function () {
       onHover: function () { if (zone !== 'channels') setZone('channels'); }, onClick: function () { UI.press('ok'); } });
     ovVL = new VList($('ovList'), { render: renderChan, empty: 'No channels', visible: 11, onClick: function () { UI.press('ok'); } });
     ovVL.setActive(true);
+    // The group bar (Channels screen layout "bar"): clicking a neighbour's name steps to it.
+    $('groupBar').querySelector('.gb-prev').addEventListener('click', function () { barStep(-1); });
+    $('groupBar').querySelector('.gb-next').addEventListener('click', function () { barStep(1); });
     Player.bind(video);
     Player.on('state', onPlayerState);
     Player.on('stats', onStats);
@@ -466,6 +469,7 @@ var Views = (function () {
     // same), or also a progress bar in the cell ('fill'), or that and a coloured cell ('color').
     var nst = s.nowStyle === 'fill' || s.nowStyle === 'color' ? s.nowStyle : 'line';
     if (nst === 'line') b.add('now-off'); else if (nst === 'color') b.add('now-color');
+    if (chansVL) liveLayout();
     b.toggle('nums-even', s.numFont === 'even');
     b.toggle('nums-mono', s.numFont === 'mono');
     b.toggle('noguidenames', s.guideNames === false);
@@ -643,16 +647,54 @@ var Views = (function () {
     if (want) { var i = list.findIndex(function (c) { return c.k === want; }); if (i >= 0) sel = i; }
     chansVL.empty = emptyFor(gid);
     chansVL.setItems(list, sel);
-    $('chanTitle').textContent = L.groupName(gid) + '  ' + list.length;
+    chanTitle(L.groupName(gid) + '  ' + list.length);
     updateInfo();
   }
   function groupLocked(g) { return g && g.blocked && !Parental.blockedOk({ k: '', g: g.id }); }
   var groupDeb = U.debounce(function (g) {
     if (!g || g.id === curGroup) return;
-    if (groupLocked(g)) { curGroup = g.id; chansVL.setItems([], 0); $('chanTitle').textContent = g.name + '  locked'; return; }
+    if (groupLocked(g)) { curGroup = g.id; chansVL.setItems([], 0); chanTitle(g.name + '  locked'); return; }
     showGroup(g.id); Store.edits.lastGroup = g.id; Store.saveEdits();
   }, 220);
-  function onGroupSel(i, g) { groupDeb(g); warmAround(groupsVL.items, i); }
+  function onGroupSel(i, g) { groupDeb(g); warmAround(groupsVL.items, i); if (barOn()) drawBar(); }
+
+  /* ---------- groups as a bar over the channels (discussion #250) ----------
+     Settings > Appearance > Channels screen layout.  The group column goes (#viewLive.bar, app.css) and a bar over
+     the channel list names the group with its neighbours either side; Left and Right on the channels step through
+     the groups.  groupsVL still holds the groups and the selection, hidden, so headings are stepped over, holding an
+     arrow speeds up, and a locked group or the wait before a group opens work as they do in the column. */
+  function barOn() { return Store.settings.liveLayout === 'bar'; }
+  // The group dir steps away from the selected one (past the ends round to the other end), or null when it's the same.
+  function barNeighbour(dir) {
+    var it = groupsVL.items, n = it.length, i = groupsVL.sel;
+    for (var k = 1; k < n; k++) { var x = it[((i + dir * k) % n + n) % n]; if (x && !x.head) return x; }
+    return null;
+  }
+  // The bar's three names: the group's in the accent with its channel count (or "locked"), its neighbours dim.
+  function drawBar() {
+    var bar = $('groupBar'), g = groupsVL.current();
+    var prev = barNeighbour(-1), next = barNeighbour(1), one = !prev || prev === g;
+    bar.querySelector('.gb-cur b').textContent = g ? g.name : '';
+    bar.querySelector('.gb-cur small').textContent = !g ? '' : groupLocked(g) ? T('locked') : g.id === curGroup ? String(chansVL.items.length) : g.count != null ? String(g.count) : '';
+    bar.querySelector('.gb-prev span').textContent = one ? '' : prev.name;
+    bar.querySelector('.gb-next span').textContent = one ? '' : next.name;
+    bar.querySelector('.gb-prev').style.visibility = bar.querySelector('.gb-next').style.visibility = one ? 'hidden' : '';
+  }
+  // The channel column's title, and the group bar (which shows the same) when it's on.
+  function chanTitle(t) { $('chanTitle').textContent = t; if (barOn()) drawBar(); }
+  function barStep(dir) { groupsVL.move(dir, true); drawBar(); }
+  /* The layout from the setting, on start and when it changes: the channel rows' height (app.css's --row for the
+     bar) and the preview's place follow, and the focus leaves the hidden group column. */
+  function liveLayout() {
+    var on = barOn(), v = $('viewLive');
+    if (v.classList.contains('bar') === on && chansVL.rowH === (on ? 84 : 76)) return;
+    v.classList.toggle('bar', on);
+    chansVL.rowH = on ? 84 : 76; chansVL.fit(); chansVL.top = -1; chansVL.ensure(true); chansVL.draw(true);
+    if (on) { if (zone === 'groups') setZone('channels'); drawBar(); }
+    if (tab === 'live' && !full) { placePreview(); hintsFor(); }
+  }
+  // Back from the channels with the bar, and from the group column: the menu bar, or out of TiviBro when armed.
+  function groupsBack() { if (bankedBack()) { /* pressed before the screen caught up */ } else if (exitArmed()) exitApp(true); else tabBar(function () { UI.setHandler(liveKeys); setZone(liveZone); }, true); }
 
   var previewDeb = U.debounce(function () {
     var c = chansVL.current();
@@ -720,6 +762,7 @@ var Views = (function () {
   }
 
   function setZone(z) {
+    if (z === 'groups' && barOn()) z = 'channels';        // no group column to go to with the group bar
     zone = z;
     liveZone = z;
     groupsVL.setActive(z === 'groups');
@@ -731,7 +774,8 @@ var Views = (function () {
     if (pick) UI.hints([['', 'OK  select or unselect'], ['red', I18n.t('Actions ({n} selected)', { n: pick.size })], ['', 'Back  done']]);
     else if (lvis) UI.hints([['', 'OK  tick or untick', 'ok'], ['', 'CH +/−  a page', 'chup'], ['', 'Back  save and finish', 'back'], ['red', 'All, none, no guide']]);
     else {
-      var h = [['', zone === 'groups' ? 'OK  open group' : Store.settings.chanOk === 'preview' ? 'OK  play in the window, OK again for fullscreen' : 'OK  watch fullscreen', 'ok'], ['', 'Hold OK  options', 'hold'], ['', zone === 'groups' ? 'Back or ◀  menu bar' : 'Back or ◀  groups', 'back']];
+      var h = [['', zone === 'groups' ? 'OK  open group' : Store.settings.chanOk === 'preview' ? 'OK  play in the window, OK again for fullscreen' : 'OK  watch fullscreen', 'ok'], ['', 'Hold OK  options', 'hold'],
+        barOn() ? ['', '◀ ▶  groups'] : null, ['', barOn() ? 'Back  menu bar' : zone === 'groups' ? 'Back or ◀  menu bar' : 'Back or ◀  groups', 'back']].filter(Boolean);
       var vlz = zone === 'groups' ? groupsVL : chansVL;
       if (vlz && vlz.items.length > vlz.visible) h.push(['', 'CH +/−  page', 'chup']);
       ['red', 'green', 'yellow', 'blue'].forEach(function (b) {
@@ -925,14 +969,15 @@ var Views = (function () {
         if (groupLocked(g)) Parental.gate('channels', { k: '', g: g.id }, go);
         else { if (g.id !== curGroup) showGroup(g.id); setZone('channels'); }
       }
-      else if (a === 'back') { if (bankedBack()) { /* pressed before the screen caught up */ } else if (exitArmed()) exitApp(true); else tabBar(function () { UI.setHandler(liveKeys); setZone(liveZone); }, true); }
+      else if (a === 'back') groupsBack();
       return true;
     }
     if (a === 'up') chansVL.move(-1, true);
     else if (a === 'down') chansVL.move(1, true);
     else if (a === 'chup') chansVL.page(-1);
     else if (a === 'chdown') chansVL.page(1);
-    else if (a === 'left') setZone('groups');
+    else if (a === 'left') { if (barOn()) barStep(-1); else setZone('groups'); }
+    else if (a === 'right' && barOn()) barStep(1);
     else if (a === 'ok') {
       previewDeb.cancel();
       var c = chansVL.current();
@@ -942,7 +987,7 @@ var Views = (function () {
       if (!playing || playing.k !== c.k || mode !== 'live') { if (Store.settings.chanOk === 'preview') startChannel(c, true); else startChannel(c, false, goFull); }
       else goFull();
     }
-    else if (a === 'back') { setZone('groups'); armExit(); }
+    else if (a === 'back') { if (barOn()) groupsBack(); else { setZone('groups'); armExit(); } }
     return true;
   }
 
@@ -2238,11 +2283,12 @@ var Views = (function () {
     listVisHead(); hintsFor();
     U.toast('Untick the channels to hide.  Back saves.', 3500);
   }
-  function listVisHead() { var all = chansVL.items; $('chanTitle').textContent = L.groupName(lvis.gid) + '  ' + all.filter(function (c) { return lvis.on[c.k]; }).length + ' of ' + all.length + ' shown'; }
+  function listVisHead() { $('viewLive').classList.add('vis-edit'); var all = chansVL.items; $('chanTitle').textContent = L.groupName(lvis.gid) + '  ' + all.filter(function (c) { return lvis.on[c.k]; }).length + ' of ' + all.length + ' shown'; }
   function endListVis(keep) {
     if (!lvis) return;
     var v = lvis, change = {}, hid = 0, shown = 0, cur = chansVL.current();
     lvis = null;
+    $('viewLive').classList.remove('vis-edit');
     if (keep) Object.keys(v.on).forEach(function (k) { if (v.on[k] !== v.was[k]) { change[k] = !v.on[k]; if (v.on[k]) shown++; else hid++; } });
     if (hid || shown) { L.hideChannels(change); U.toast([hid ? hid + ' hidden' : '', shown ? shown + ' shown' : ''].filter(Boolean).join(', ') + '.  Hidden channels are hidden in every group.', 4000); }
     else if (!keep) U.toast('Nothing changed');
@@ -3144,7 +3190,7 @@ var Views = (function () {
     var list = L.channels(curGroup, !!lvis);
     chansVL.empty = emptyFor(curGroup);
     chansVL.setItems(list, Math.min(oldSel, list.length - 1));
-    $('chanTitle').textContent = L.groupName(curGroup) + '  ' + list.length;
+    chanTitle(L.groupName(curGroup) + '  ' + list.length);
     if (lvis) listVisHead();
     if (tab === 'guide' && !UI.modalOpen && !full) Guide.refresh();
     updateInfo();

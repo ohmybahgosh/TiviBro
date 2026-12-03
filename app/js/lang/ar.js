@@ -3457,5 +3457,10 @@ I18n.add('ar', {
   "The playlist has {n} channel now.": ["قائمة التشغيل فيها الآن {n} قناة.", "قائمة التشغيل فيها الآن قناة واحدة ({n}).", "قائمة التشغيل فيها الآن قناتان ({n}).", "قائمة التشغيل فيها الآن {n} قنوات.", "قائمة التشغيل فيها الآن {n} قناة.", "قائمة التشغيل فيها الآن {n} قناة."],
   "The playlist has {n} channels now.": ["قائمة التشغيل فيها الآن {n} قناة.", "قائمة التشغيل فيها الآن قناة واحدة ({n}).", "قائمة التشغيل فيها الآن قناتان ({n}).", "قائمة التشغيل فيها الآن {n} قنوات.", "قائمة التشغيل فيها الآن {n} قناة.", "قائمة التشغيل فيها الآن {n} قناة."],
   "Box model": "طراز الجهاز",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "جهاز MAG الذي أعدّ مزوّدك هذه البوابة له.  يجرّب الخيار التلقائي الطرازات الشائعة حتى تقبل البوابة أحدها."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "جهاز MAG الذي أعدّ مزوّدك هذه البوابة له.  يجرّب الخيار التلقائي الطرازات الشائعة حتى تقبل البوابة أحدها.",
+  "Channels screen layout": "تخطيط شاشة القنوات",
+  "Groups beside the channels": "المجموعات بجانب القنوات",
+  "Groups as a bar over the channels": "المجموعات كشريط فوق القنوات",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "كشريط: بدون عمود المجموعات، فتصبح القنوات أكبر واسم المجموعة فوقها.  يمين ويسار يغيّران المجموعة، والرجوع يفتح شريط القائمة.",
+  "◀ ▶  groups": "◀ ▶  المجموعات"
 });

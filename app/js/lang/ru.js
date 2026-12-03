@@ -3547,5 +3547,10 @@ I18n.add('ru', {
   "The playlist has {n} channel now.": ["Теперь в плейлисте {n} канал.", "Теперь в плейлисте {n} канала.", "Теперь в плейлисте {n} каналов."],
   "The playlist has {n} channels now.": ["Теперь в плейлисте {n} канал.", "Теперь в плейлисте {n} канала.", "Теперь в плейлисте {n} каналов."],
   "Box model": "Модель приставки",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Приставка MAG, под которую провайдер настроил этот портал.  «Автоматически» перебирает распространённые модели, пока портал не пустит одну из них."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Приставка MAG, под которую провайдер настроил этот портал.  «Автоматически» перебирает распространённые модели, пока портал не пустит одну из них.",
+  "Channels screen layout": "Вид экрана каналов",
+  "Groups beside the channels": "Группы рядом с каналами",
+  "Groups as a bar over the channels": "Группы полосой над каналами",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Полосой: без колонки групп каналы крупнее, а название группы над ними.  Влево и Вправо меняют группу, Назад открывает меню.",
+  "◀ ▶  groups": "◀ ▶  группы"
 });

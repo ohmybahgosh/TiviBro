@@ -2487,6 +2487,9 @@ var Settings = (function () {
     // Discussion #230: the Channels screen's OK like the Guide's (guideOk).
     out.push(choice('OK on a channel in the Channels screen', 'Preview first plays it in the window with the first OK and goes fullscreen with the second, as the Guide can.  With Preview on the Channels screen on, the channel you rest on already plays there.',
       ['full', 'preview'], ['Fullscreen right away', 'Preview first, then fullscreen'], function () { return s.chanOk === 'preview' ? 'preview' : 'full'; }, function (v) { s.chanOk = v; save(); }));
+    // Discussion #250: the groups as a bar over the channel list (views.js liveLayout), Left and Right change the group.
+    out.push(choice('Channels screen layout', 'As a bar: no group column, so the channels are larger, with the group\'s name over them.  Left and Right change the group, and Back opens the menu bar.',
+      ['columns', 'bar'], ['Groups beside the channels', 'Groups as a bar over the channels'], function () { return s.liveLayout === 'bar' ? 'bar' : 'columns'; }, function (v) { s.liveLayout = v; save(); Views.applyLook(); }));
     out.push(toggle('Press Back twice to exit', 'Then the TV asks whether to exit.', function () { return s.exitTwice; }, function (v) { s.exitTwice = v; save(); }));
     out.push(head('Colours'));
     var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));

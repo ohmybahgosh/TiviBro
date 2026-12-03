@@ -1,0 +1,62 @@
+/* The Channels screen with the groups as a bar over the channels (Settings > Appearance > Channels screen layout,
+   discussion #250): the group column goes, the bar names the group and its neighbours, Left and Right change the
+   group, Back opens the menu bar, and switching back to columns puts the group column back.
+     node tests/soak/group-bar.js      (mock provider on :8077, the dev relay, npm run serve)
+   SHOTS=dir saves screenshots of both layouts there. */
+'use strict';
+const { chromium } = require('playwright');
+const path = require('path');
+const R = require('../../scripts/demo/record.js');
+const APP = process.env.APP || 'http://127.0.0.1:8078/index.html';
+let fails = 0;
+const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + String(x).slice(0, 300) : '')); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch();
+  const page = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.addInitScript(R.init({ time: R.primeTime() })[0]);
+  await page.goto(APP);
+  const ev = (f, a) => page.evaluate(f, a);
+  const press = async (k, n) => { for (let i = 0; i < (n || 1); i++) { await ev((k) => UI.press(k), k); await page.waitForTimeout(120); } await page.waitForTimeout(500); };
+  const shot = (name) => process.env.SHOTS ? page.screenshot({ path: path.join(process.env.SHOTS, name) }) : null;
+  await page.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 60000 });
+  await page.waitForTimeout(1000);
+  await ev(() => { Store.settings.liveLayout = 'columns'; Store.settings.previewPlay = false; Store.settings.channelsTab = true; Views.buildTabs(); Views.applyLook(); Views.switchTab('live'); });
+  await page.waitForTimeout(800);
+  await shot('columns.png');
+
+  // The setting is in Appearance, for the TV, the phone and the editor.
+  const row = await ev(() => Settings.phone.page('look', []).rows.filter((r) => r.label === 'Channels screen layout')[0]);
+  ok('Appearance has the layout choice', !!row && /beside/.test(row.value), JSON.stringify(row));
+
+  await ev(() => { Store.settings.liveLayout = 'bar'; Views.applyLook(); });
+  await page.waitForTimeout(600);
+  const look = await ev(() => ({ col: getComputedStyle(document.querySelector('#viewLive .col.groups')).display, bar: getComputedStyle(document.getElementById('groupBar')).display,
+    w: document.querySelector('#viewLive .col.channels').getBoundingClientRect().width, cur: document.querySelector('#groupBar .gb-cur b').textContent }));
+  ok('the bar shows instead of the group column, and the channels are wider', look.col === 'none' && look.bar === 'flex' && look.w > 900 && look.cur, JSON.stringify(look));
+  await shot('bar.png');
+
+  const g0 = await ev(() => Views.group);
+  const next = await ev(() => document.querySelector('#groupBar .gb-next span').textContent);
+  await press('right');
+  let st = await ev(() => ({ g: Views.group, name: document.querySelector('#groupBar .gb-cur b').textContent, zone: Views.zone }));
+  ok('Right opens the next group, the one the bar named', st.g !== g0 && st.name === next && st.zone === 'channels', JSON.stringify(st) + ' next ' + next);
+  await press('left');
+  ok('Left goes back to it', await ev(() => Views.group) === g0);
+  await press('down', 2);
+  ok('Up and Down still move through the channels', await ev(() => Views.__sel()) === 2);
+  await press('back');
+  ok('Back opens the menu bar', await ev(() => document.body.classList.contains('nav-open')));
+  await press('right');          // the menu bar's Right on this screen goes back to it
+  ok('the group column is never focused with the bar', await ev(() => Views.zone) === 'channels');
+
+  await ev(() => { Store.settings.liveLayout = 'columns'; Views.applyLook(); });
+  await page.waitForTimeout(500);
+  await press('left');
+  st = await ev(() => ({ z: Views.zone, t: Views.tab, nav: document.body.className, d: getComputedStyle(document.querySelector('#viewLive .col.groups')).display }));
+  ok('back on columns, Left goes to the groups again', st.z === 'groups' && st.d !== 'none', JSON.stringify(st));
+  ok('no page errors', !errs.length, errs.join(' | '));
+  await b.close();
+  console.log(fails ? fails + ' failed' : 'all passed');
+  process.exit(fails ? 1 : 0);
+})();

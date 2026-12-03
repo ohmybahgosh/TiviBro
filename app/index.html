@@ -25,10 +25,14 @@
 <span id="clock" class="clock"></span>
 <div id="app">
 
-  <!-- LIVE: groups | channels | preview -->
+  <!-- LIVE: groups | channels | preview.  With Settings > Appearance > Channels screen layout on "bar" (#viewLive.bar)
+       the group column goes and #groupBar over the channels names the group and its neighbours (views.js drawBar). -->
   <section id="viewLive" class="view">
     <div class="col groups"><div class="col-title">Groups</div><div id="groupList" class="vlist"></div></div>
-    <div class="col channels"><div class="col-title" id="chanTitle">Channels</div><div id="chanList" class="vlist"></div></div>
+    <div class="col channels">
+      <div id="groupBar" class="group-bar"><span class="gb-prev"><i>‹</i><span></span></span><span class="gb-cur"><b></b><small></small></span><span class="gb-next"><span></span><i>›</i></span></div>
+      <div class="col-title" id="chanTitle">Channels</div><div id="chanList" class="vlist"></div>
+    </div>
     <div class="col info">
       <div id="previewSlot" class="preview-slot"></div>
       <div id="infoNow" class="info-now"></div>

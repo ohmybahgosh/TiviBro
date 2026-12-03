@@ -29,7 +29,7 @@ Long lists: **CH + / −** moves a page at a time everywhere, and holding **▲*
 </p>
 </details>
 
-The **Channels** screen (in the side menu when **Channels screen in the menu** is on, or **Green** in the guide) is the same list in TiviMate's classic layout: groups on the left, channels in the middle, the preview and details on the right.  Resting on a channel plays it in the preview (**Preview on the Channels screen**); **OK** goes fullscreen.  Or set **OK on a channel in the Channels screen** to *Preview first, then fullscreen*, as the guide can: the first **OK** plays it in the window, the second goes fullscreen.  Pick which screen opens first with **Start screen**.
+The **Channels** screen (in the side menu when **Channels screen in the menu** is on, or **Green** in the guide) is the same list in TiviMate's classic layout: groups on the left, channels in the middle, the preview and details on the right.  Resting on a channel plays it in the preview (**Preview on the Channels screen**); **OK** goes fullscreen.  Or set **OK on a channel in the Channels screen** to *Preview first, then fullscreen*, as the guide can: the first **OK** plays it in the window, the second goes fullscreen.  Pick which screen opens first with **Start screen**.  With **Channels screen layout** on *Groups as a bar over the channels*, the group column goes: the group's name sits over a wider channel list with its neighbours either side, **Left** and **Right** change the group, and **Back** opens the menu bar.
 
 <p align="center">
   <a href="https://tivibro.app/view/#tv-channels"><img src="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/screenshots/tv-channels.png" width="100%" alt="The Channels screen"></a>

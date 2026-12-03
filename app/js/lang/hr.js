@@ -3457,5 +3457,10 @@ I18n.add('hr', {
   "The playlist has {n} channel now.": ["Playlista sada ima {n} kanal.", "Playlista sada ima {n} kanala.", "Playlista sada ima {n} kanala."],
   "The playlist has {n} channels now.": ["Playlista sada ima {n} kanal.", "Playlista sada ima {n} kanala.", "Playlista sada ima {n} kanala."],
   "Box model": "Model uređaja",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "MAG uređaj za koji je tvoj pružatelj postavio ovaj portal.  Automatski isprobava uobičajene dok portal ne pusti jedan."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "MAG uređaj za koji je tvoj pružatelj postavio ovaj portal.  Automatski isprobava uobičajene dok portal ne pusti jedan.",
+  "Channels screen layout": "Raspored zaslona Kanali",
+  "Groups beside the channels": "Grupe pokraj kanala",
+  "Groups as a bar over the channels": "Grupe kao traka iznad kanala",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Kao traka: bez stupca grupa, pa su kanali veći, s nazivom grupe iznad njih.  Lijevo i desno mijenjaju grupu, a Natrag otvara traku izbornika.",
+  "◀ ▶  groups": "◀ ▶  grupe"
 });

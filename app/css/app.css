@@ -2046,3 +2046,30 @@ body.who-pin .modal{z-index:70}
 .ap-line{font-size:21px;color:var(--text);opacity:.85;line-height:1.35;margin-top:8px}
 .ap-how{font-style:normal;font-size:19px;color:var(--accent);margin-top:6px}
 .ap-foot{font-size:22px;color:var(--muted);margin-top:24px;white-space:pre-wrap}
+
+/* Channels screen with the groups as a bar over the channels (Settings > Appearance > Channels screen layout,
+   discussion #250): no group column, so the channel list is wider with larger rows (views.js sets its rowH to
+   match --row) and the preview grows with the info column.  The bar: the group in the accent, its neighbours dim
+   either side, ◀ ▶ step through them. */
+.group-bar{display:none}
+#viewLive.bar .col.groups,#viewLive.bar #chanTitle{display:none}
+#viewLive.bar .col.channels{width:1000px}
+#viewLive.bar .preview-slot{height:382px}
+#viewLive.bar .group-bar{display:flex;align-items:center;gap:14px;height:60px;margin-bottom:10px;flex:none;font-size:24px;white-space:nowrap}
+#viewLive.bar .gb-prev,#viewLive.bar .gb-next{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:var(--muted);cursor:pointer}
+#viewLive.bar .gb-next{justify-content:flex-end}
+#viewLive.bar .gb-prev span,#viewLive.bar .gb-next span{overflow:hidden;text-overflow:ellipsis}
+#viewLive.bar .group-bar i{font-style:normal;font-size:34px;line-height:1;color:var(--text);flex:none}
+#viewLive.bar .gb-cur{flex:none;max-width:520px;display:flex;align-items:baseline;gap:12px;padding:8px 24px;border-radius:30px;background:var(--accent);color:var(--on-accent)}
+#viewLive.bar .gb-cur b{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+#viewLive.bar .gb-cur small{font-size:20px;color:var(--on-accent-dim);flex:none}
+#viewLive.bar #chanList{--row:84px}
+#viewLive.bar .row .name{font-size:30px}
+#viewLive.bar .row .sub{font-size:23px}
+#viewLive.bar .row .logo{width:100px;height:60px}
+#viewLive.bar .row .num{width:72px}
+body.ts-l #viewLive.bar .row .name{font-size:32px}
+body.ts-s #viewLive.bar .row .name{font-size:25px}
+/* Ticking channels to show (the list's own title says how many): the title instead of the bar. */
+#viewLive.bar.vis-edit #chanTitle{display:block}
+#viewLive.bar.vis-edit .group-bar{display:none}

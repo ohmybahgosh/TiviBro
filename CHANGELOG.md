@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A second layout for the Channels screen, with the groups as a bar over the channels** (discussion #250): Settings > Appearance > Channels screen layout.  The group column goes, so the channel list is wider with larger names, logos and programme titles, and the preview is larger too.  Left and Right change the group, Up and Down move through the channels, and Back opens the menu bar.
+
 - **Roomier quick buttons in the phone app:** two wide tiles a row, each with its full name, a bigger icon and what it's set to now.
 
 - **A tidier remote on the phone:** CH and VOL sit either side of the pad, and rewind, play, fast forward, mute and info share one row under it.

@@ -90,3 +90,6 @@
 .nogap .who-screen > * + *{margin-top:64px}
 .nogap .who-row > * + *{margin-left:56px}
 .nogap .who-one > * + *{margin-top:18px}
+.nogap #viewLive.bar .group-bar > * + *{margin-left:14px}
+.nogap #viewLive.bar .gb-prev > * + *,.nogap #viewLive.bar .gb-next > * + *{margin-left:12px}
+.nogap #viewLive.bar .gb-cur > * + *{margin-left:12px}

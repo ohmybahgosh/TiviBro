@@ -2705,5 +2705,10 @@ I18n.add('fr', {
   "The playlist has {n} channel now.": ["La liste a maintenant {n} chaîne.", "La liste a maintenant {n} chaînes."],
   "The playlist has {n} channels now.": ["La liste a maintenant {n} chaîne.", "La liste a maintenant {n} chaînes."],
   "Box model": "Modèle de boîtier",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Le boîtier MAG pour lequel votre fournisseur a configuré ce portail.  Automatique essaie les plus courants jusqu'à ce que le portail en accepte un."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Le boîtier MAG pour lequel votre fournisseur a configuré ce portail.  Automatique essaie les plus courants jusqu'à ce que le portail en accepte un.",
+  "Channels screen layout": "Disposition de l'écran Chaînes",
+  "Groups beside the channels": "Groupes à côté des chaînes",
+  "Groups as a bar over the channels": "Groupes en barre au-dessus des chaînes",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "En barre : plus de colonne des groupes, les chaînes sont donc plus grandes, avec le nom du groupe au-dessus.  Gauche et Droite changent de groupe, et Retour ouvre la barre de menu.",
+  "◀ ▶  groups": "◀ ▶  groupes"
 });

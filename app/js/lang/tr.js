@@ -3470,5 +3470,10 @@ I18n.add('tr', {
   "The playlist has {n} channel now.": ["Oynatma listesinde artık {n} kanal var.", "Oynatma listesinde artık {n} kanal var."],
   "The playlist has {n} channels now.": ["Oynatma listesinde artık {n} kanal var.", "Oynatma listesinde artık {n} kanal var."],
   "Box model": "Kutu modeli",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Sağlayıcınızın bu portalı kurduğu MAG kutusu.  Otomatik, portal birini kabul edene kadar yaygın olanları dener."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Sağlayıcınızın bu portalı kurduğu MAG kutusu.  Otomatik, portal birini kabul edene kadar yaygın olanları dener.",
+  "Channels screen layout": "Kanallar ekranı düzeni",
+  "Groups beside the channels": "Gruplar kanalların yanında",
+  "Groups as a bar over the channels": "Gruplar kanalların üstünde bir çubukta",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Çubuk olarak: grup sütunu yok, bu yüzden kanallar daha büyük ve grubun adı üstlerinde.  Sol ve Sağ grubu değiştirir, Geri menü çubuğunu açar.",
+  "◀ ▶  groups": "◀ ▶  gruplar"
 });

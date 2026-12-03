@@ -3457,5 +3457,10 @@ I18n.add('uk', {
   "The playlist has {n} channel now.": ["Тепер у плейлисті {n} канал.", "Тепер у плейлисті {n} канали.", "Тепер у плейлисті {n} каналів."],
   "The playlist has {n} channels now.": ["Тепер у плейлисті {n} канал.", "Тепер у плейлисті {n} канали.", "Тепер у плейлисті {n} каналів."],
   "Box model": "Модель приставки",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Приставка MAG, під яку провайдер налаштував цей портал.  «Автоматично» перебирає поширені моделі, доки портал не пустить одну з них."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Приставка MAG, під яку провайдер налаштував цей портал.  «Автоматично» перебирає поширені моделі, доки портал не пустить одну з них.",
+  "Channels screen layout": "Вигляд екрана «Канали»",
+  "Groups beside the channels": "Групи поруч із каналами",
+  "Groups as a bar over the channels": "Групи смугою над каналами",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Смугою: без колонки груп канали більші, а назва групи над ними.  Вліво і Вправо змінюють групу, Назад відкриває меню.",
+  "◀ ▶  groups": "◀ ▶  групи"
 });

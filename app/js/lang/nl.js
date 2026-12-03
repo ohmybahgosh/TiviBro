@@ -3470,5 +3470,10 @@ I18n.add('nl', {
   "The playlist has {n} channel now.": ["De afspeellijst heeft nu {n} zender.", "De afspeellijst heeft nu {n} zenders."],
   "The playlist has {n} channels now.": ["De afspeellijst heeft nu {n} zender.", "De afspeellijst heeft nu {n} zenders."],
   "Box model": "Boxmodel",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "De MAG-box waarvoor je provider dit portaal heeft ingesteld.  Automatisch probeert de gangbare tot het portaal er een toelaat."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "De MAG-box waarvoor je provider dit portaal heeft ingesteld.  Automatisch probeert de gangbare tot het portaal er een toelaat.",
+  "Channels screen layout": "Indeling van het zenderscherm",
+  "Groups beside the channels": "Groepen naast de zenders",
+  "Groups as a bar over the channels": "Groepen als balk boven de zenders",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Als balk: geen groepenkolom, dus grotere zenders, met de naam van de groep erboven.  Links en Rechts wisselen van groep, en Terug opent de menubalk.",
+  "◀ ▶  groups": "◀ ▶  groepen"
 });

@@ -3470,5 +3470,10 @@ I18n.add('pl', {
   "The playlist has {n} channel now.": ["Playlista ma teraz {n} kanał.", "Playlista ma teraz {n} kanały.", "Playlista ma teraz {n} kanałów."],
   "The playlist has {n} channels now.": ["Playlista ma teraz {n} kanał.", "Playlista ma teraz {n} kanały.", "Playlista ma teraz {n} kanałów."],
   "Box model": "Model dekodera",
-  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Dekoder MAG, dla którego dostawca skonfigurował ten portal.  Automatycznie próbuje popularnych modeli, aż portal któryś wpuści."
+  "The MAG box your provider set this portal up for.  Automatic tries the common ones until the portal lets one in.": "Dekoder MAG, dla którego dostawca skonfigurował ten portal.  Automatycznie próbuje popularnych modeli, aż portal któryś wpuści.",
+  "Channels screen layout": "Układ ekranu Kanały",
+  "Groups beside the channels": "Grupy obok kanałów",
+  "Groups as a bar over the channels": "Grupy jako pasek nad kanałami",
+  "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Jako pasek: bez kolumny grup, więc kanały są większe, z nazwą grupy nad nimi.  W lewo i W prawo zmieniają grupę, a Wstecz otwiera pasek menu.",
+  "◀ ▶  groups": "◀ ▶  grupy"
 });
