@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 262, 2026-12-03)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 262
 
 - **OK on a faded Skip intro button brings it back instead of pausing:** the button fades after a few seconds; OK now shows the player's controls with the button again, and a second OK skips.
 
@@ -12,11 +16,7 @@
 
 - **Scrolling a Stalker portal's movie categories no longer swamps the TV** (issue #249): one category is read at a time, the newest one you rest on next, and the progress note asks the helper once however many reads are waiting.
 
-## 0.6.0 (alpha 261, 2026-12-02)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 261
+### In alpha 261
 
 - **A channel whose sound switches codec no longer throws an error** (issue #247): a frame of another codec in the middle of an E-AC-3 (or AC-3, AAC) channel's sound is skipped.
 
