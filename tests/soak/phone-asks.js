@@ -478,6 +478,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const half = await C.ask(cred, 'playlist', { type: 'xtream', server: 'http://127.0.0.1:8077', user: 'demo' }, { seal: true }).catch((e) => e);
   ok('a login with a field missing is turned down, with the reason', half.code === 'tv' && /server, username and password/.test(half.message), half.message);
   // Its connection changed from the phone (Settings > Playlists and accounts > the playlist > Connection): a row the phone does itself.
+  // An M3U file from the phone (discussion #246): kept on the TV (POST /v1/m3u), then added by its tivibro-file: address.
+  let m3uText = '#EXTM3U\n'; for (let i = 0; i < 12; i++) m3uText += '#EXTINF:-1 group-title="From a file",File channel ' + i + '\nhttp://127.0.0.1:8077/live/demo/demo/' + (i + 1) + '.ts\n';
+  const kept = await C.call(cred, 'POST', '/v1/m3u', { text: m3uText });
+  ok('an M3U file from the phone is kept on the TV', kept && /^tivibro-file:[a-f0-9]{16}$/.test(kept.ref) && kept.channels === 12, JSON.stringify(kept));
+  const fromFile = await ask('playlist', { type: 'm3u', m3u: kept.ref, name: 'From a file' }, { seal: true });
+  ok('…and added as a playlist, its channels read from the file', fromFile && /Added "From a file" with 12 channels/.test(fromFile.msg), JSON.stringify(fromFile));
   const pid = await p2.evaluate(() => Store.settings.playlists.find((p) => p.name === 'Typed on the phone').id);
   const rows = await p2.evaluate((id) => { Store.settings.advView = true; const r = Settings.phone.page('playlists', []).rows; const i = r.findIndex((x) => x.kind === 'page' && /Typed on the phone/.test(x.label)); return i >= 0 ? Settings.phone.page('playlists', [r[i].i]).rows : []; }, pid);
   const conn = rows.find((r) => r.label === 'Connection');

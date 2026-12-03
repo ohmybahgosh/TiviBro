@@ -433,7 +433,12 @@ var Store = (function () {
     saveSettings();
     return p;
   }
+  /* A playlist removed: its settings, edits, channel list, guides and Movies and Shows lists everywhere they're kept
+     (this browser, the helper's storage), its restore points, and a file it was sent as. */
   function removePlaylist(id) {
+    // A playlist sent as a file (discussion #246): the helper lets its copy go (service/m3ufiles.js).
+    var gone = (settings.playlists || []).filter(function (x) { return x.id === id; })[0];
+    if (gone && /^tivibro-file:/.test(gone.m3u || '') && typeof Net !== 'undefined' && Net.port && Net.ctlFetch) Net.ctlFetch('http://127.0.0.1:' + Net.port + '/live/forget-file', { method: 'POST', body: JSON.stringify({ u: gone.m3u }) }).catch(function () {});
     detach(id);
     settings.playlists = settings.playlists.filter(function (x) { return x.id !== id; });
     localStorage.removeItem('tivibro.edits.' + id);

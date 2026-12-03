@@ -40,6 +40,7 @@ var PAIR_MS = 10 * 60000;              // a pairing code lasts ten minutes
 var PAIR_TRIES = 5;                    // wrong tries before the code stops working
 var SKEW_MS = 5 * 60000;               // signed requests: how far the phone's time may be from the TV's
 var MAX_BODY = 64 * 1024;
+var MAX_M3U_BODY = 48 * 1024 * 1024;   // an M3U playlist file (40 MB at most, m3ufiles.js) as JSON
 var MAX_ASK_BODY = 40 * 1024 * 1024;   // a backup sent back to the TV (Restore) can be large
 var MAX_PHONES = 12;
 var CODE_ABC = 'ACDEFHJKMNPQRTWXY3479';   // nothing that can be misread: no 0/O, 1/I/L, 2/Z, 5/S, 6/G, 8/B, U/V
@@ -562,6 +563,16 @@ function create(opts) {
           }
           return phoneAsk(j, p, reply);
         }
+        // An M3U playlist file from the phone (m3ufiles.js, discussion #246): kept here; the phone then adds "tivibro-file:<id>".
+        if (pathOnly === '/v1/m3u' && req.method === 'POST') {
+          var mj = parse(buf);
+          if (!mj || typeof mj.text !== 'string') return reply(400, { error: 'No playlist file came.', code: 'bad' });
+          return require('./m3ufiles').save(mj.text, function (e, r) {
+            if (e) return reply(400, { error: e.message, code: 'bad' });
+            log({ lv: 'info', event: 'companion: playlist file kept', phone: p.name, channels: r.channels });
+            reply(200, { ok: true, ref: r.ref, channels: r.channels });
+          });
+        }
         if (pathOnly === '/v1/info' && req.method === 'GET') return reply(200, info(p));
         if (pathOnly === '/v1/open' && req.method === 'POST') {
           return openApp({ companion: { open: true } }, function (e) { if (e) return reply(502, { error: 'Could not open TiviBro on the TV: ' + e.message, code: 'launch' }); reply(200, { ok: true }); });
@@ -580,7 +591,7 @@ function create(opts) {
         }
         reply(404, { error: 'not found', code: 'missing' });
       });
-    }, pathOnly === '/v1/ask' ? MAX_ASK_BODY : MAX_BODY);
+    }, pathOnly === '/v1/ask' ? MAX_ASK_BODY : pathOnly === '/v1/m3u' ? MAX_M3U_BODY : MAX_BODY);
   }
 
   /* ---------- discovery (UDP) ---------- */

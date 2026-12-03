@@ -183,18 +183,23 @@ var Source = (function () {
 
   function loadM3U(p) {
     var t0 = Date.now(), raw = p.m3u.trim();
-    var list = hasScheme(raw) ? [raw, swapScheme(raw)] : ['http://' + raw, 'https://' + raw], used = list[0];
+    /* A playlist sent as a file (discussion #246): kept by TiviBro's helper (service/m3ufiles.js), which reads it from
+       there; it has no address on the web to try instead. */
+    var file = /^tivibro-file:[a-f0-9]{16}$/.test(raw);
+    if (file && !helperLive()) return Promise.reject(new Error('This playlist is a file kept by TiviBro\'s network helper, which isn\'t running.  See Settings > System.'));
+    var list = file ? [raw] : hasScheme(raw) ? [raw, swapScheme(raw)] : ['http://' + raw, 'https://' + raw], used = list[0];
     Log.info('m3u', 'Loading playlist ' + raw + ' via ' + (helperLive() ? 'helper :' + Net.port : 'direct'));
     function fetchList(i) {
       used = list[i];
       if (helperLive()) {
-        return viaHelper('/live/m3u', { u: relayed(list[i]), keep: keepIt(), pl: p.id || '', sig: sig(p) }).then(function (j) {
+        return viaHelper('/live/m3u', { u: file ? raw : relayed(list[i]), keep: keepIt(), pl: p.id || '', sig: sig(p) }).then(function (j) {
           if (j._status === 422) return { notM3u: j.head || '' };
           if (j._status !== 200 || !Array.isArray(j.channels)) throw new Error(j.error || 'HTTP ' + j._status);
           return { shaped: j };
         }).catch(function (e) {
           if (stopping) throw stopped();
           var big = tooBig(e, 'm3u'); if (big) throw big;
+          if (file) throw e;
           Log.warn('m3u', 'The helper could not load ' + list[i] + ' (' + (e && e.message || e) + '), loading it here');
           return direct(i);
         });

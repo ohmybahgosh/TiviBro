@@ -885,7 +885,7 @@ var Store = { settings: { lang: (function () {
           <div class="row"><h3 class="grow" style="margin:0">Add a playlist</h3><div class="seg addseg" id="addSeg"><button data-t="link" class="on">Full link</button><button data-t="xtream">Xtream Codes</button><button data-t="m3u">M3U</button><button data-t="stalker">Stalker portal</button></div></div>
           <p style="margin-top:8px">The TV logs in and loads the channel list before saving, so you know it works.</p>
           <form id="addForm" class="form">
-            <label class="f full">Playlist type<select id="aTypeSel"><option value="link">Paste the full link from your provider</option><option value="xtream">Xtream Codes (server, username, password)</option><option value="m3u">M3U playlist address</option><option value="stalker">Stalker portal (portal address and MAC address)</option></select></label>
+            <label class="f full">Playlist type<select id="aTypeSel"><option value="link">Paste the full link from your provider</option><option value="xtream">Xtream Codes (server, username, password)</option><option value="m3u">M3U playlist (its address, or a file)</option><option value="stalker">Stalker portal (portal address and MAC address)</option></select></label>
             <label class="f full">Name (optional)<input id="aName" type="text" placeholder="e.g. Living room provider"></label>
             <label class="f full lnk">Full link<input id="aLink" type="url" autocomplete="off" data-raw placeholder="http://provider.com:8080/get.php?username=…&password=…&type=m3u_plus"></label>
             <div class="full lnk muted small" id="aLinkNote">Paste the whole link your provider sent, the long one with username and password in it (it often has get.php).  TiviBro fills in the server, username and password for you.</div>
@@ -893,6 +893,7 @@ var Store = { settings: { lang: (function () {
             <label class="f xc hidden">Username<input id="aUser" type="text" autocomplete="off"></label>
             <label class="f xc hidden">Password<input id="aPass" type="password" autocomplete="new-password"></label>
             <label class="f full m3u hidden">Playlist address<input id="aM3u" type="url" data-raw placeholder="http://provider.com/get.php?username=…&type=m3u_plus"></label>
+            <label class="f full m3u hidden">Or a playlist file from this computer or phone (.m3u, .m3u8)<input id="aM3uFile" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,audio/mpegurl,application/vnd.apple.mpegurl,application/x-mpegurl,text/plain"></label>
             <label class="f full stk hidden">Portal address<input id="aPortal" type="url" data-raw placeholder="http://provider.com:8080/c/"></label>
             <label class="f stk hidden">MAC address<input id="aMac" type="text" autocomplete="off" placeholder="00:1A:79:12:34:56"></label>
             <label class="f stk hidden">Serial number (optional)<input id="aSn" type="text" autocomplete="off"></label>
@@ -4287,6 +4288,14 @@ $('aLink').addEventListener('input', function () {
     : tr('No login in this link, so it will be added as an M3U playlist.');
   n.className = 'full lnk small ' + (r && !r.bare ? 'ok' : 'muted');
 });
+// An M3U playlist file to the TV (POST /api/m3u-file, service/m3ufiles.js): its "tivibro-file:<id>" address.
+function sendM3uFile(f) {
+  if (f.size > 40 * 1024 * 1024) return Promise.reject(new Error(tr('That file is too big for a playlist (40 MB at most).')));
+  msg('addMsg', 'busy', tr('Sending the file to the TV…'));
+  return f.text().then(function (t) {
+    return fetch('/api/m3u-file', { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Token': token || '' }, body: t });
+  }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ref) throw new Error(j.error || ('HTTP ' + r.status)); return j.ref; }); });
+}
 // Turns the Full link into the Xtream Codes or M3U fields, shown filled in.  False when it can't.
 function useLink() {
   if (addType !== 'link') return true;
@@ -4301,7 +4310,11 @@ $('addForm').addEventListener('submit', function (e) {
   e.preventDefault();
   if (!useLink()) return;
   var args = { type: addType, name: $('aName').value, server: $('aServer').value, user: $('aUser').value, pass: $('aPass').value, m3u: $('aM3u').value, portal: $('aPortal').value, mac: $('aMac').value, sn: $('aSn').value, epg: $('aEpg').value, use: $('aUse').checked };
-  busyBtn($('aGo'), command('addPlaylist', args, 300000, cmdMsg('addMsg', tr('The TV is logging in and loading the channel list.  This can take a minute…')))).then(function (r) {
+  /* An M3U file instead of an address (discussion #246): sent to the TV first, which keeps it and answers its
+     "tivibro-file:" address; then added like any playlist. */
+  var file = addType === 'm3u' && !args.m3u.trim() && $('aM3uFile').files[0];
+  var sent = file ? sendM3uFile(file).then(function (ref) { args.m3u = ref; if (!args.name.trim()) args.name = file.name.replace(/\.(m3u8?|txt)$/i, ''); }) : Promise.resolve();
+  busyBtn($('aGo'), sent.then(function () { return command('addPlaylist', args, 300000, cmdMsg('addMsg', tr('The TV is logging in and loading the channel list.  This can take a minute…'))); })).then(function (r) {
     msg('addMsg', 'ok', r.msg); $('addForm').reset(); addTypeTo('link'); setTimeout(function () { load(!!args.use).catch(function () {}); }, 2500);
   }).catch(function (err) {
     msg('addMsg', 'bad', err.message);

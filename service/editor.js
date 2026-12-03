@@ -192,6 +192,20 @@ function create(log) {
       }
       return send(res, 200, withChannels({ rev: st.snapRev, appliedRev: st.appliedRev }, st.snapshot));
     }
+    /* An M3U playlist file chosen in the browser (Add a playlist > A file, discussion #246): its text as it is, kept on
+       the TV (m3ufiles.js); the page then adds the playlist with the "tivibro-file:<id>" address this answers. */
+    if (u === '/api/m3u-file' && req.method === 'POST') {
+      var mc = [], ms = 0, mdone = false, M3uFiles = require('./m3ufiles');
+      req.on('data', function (d) { ms += d.length; if (ms > M3uFiles.MAX && !mdone) { mdone = true; send(res, 413, { error: 'That file is too big for a playlist (40 MB at most).' }); req.destroy(); return; } mc.push(d); });
+      return req.on('end', function () {
+        if (mdone) return; mdone = true;
+        M3uFiles.save(Buffer.concat(mc).toString('utf8'), function (e, r) {
+          if (e) return send(res, 400, { error: e.message });
+          log({ lv: 'info', event: 'editor: playlist file kept', channels: r.channels });
+          send(res, 200, { ok: true, ref: r.ref, channels: r.channels });
+        });
+      });
+    }
     if (u === '/api/rev' && req.method === 'GET') return send(res, 200, { rev: st.snapRev, pendingRev: st.pendingRev, appliedRev: st.appliedRev, progress: st.progress, tvSeen: st.tvSeen || 0, now: Date.now(), stuck: stuck(), draftSeq: st.draftSeq, draftAck: st.draftAck });
     if (u === '/api/draft' && req.method === 'POST') {
       // Autosaved work that hasn't been sent: the app keeps it on the TV, with a version history,

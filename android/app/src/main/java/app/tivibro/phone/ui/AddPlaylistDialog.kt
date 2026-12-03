@@ -1,10 +1,13 @@
 /* Add a playlist from the phone, all of it here (Settings > Playlists and accounts > Add playlist…): pick the playlist
-   type, fill in the full link, an Xtream Codes login, an M3U address or a Stalker portal and MAC, and the TV tests and adds it the way
-   the web editor's Add a playlist does.  The login is sealed on its way to the TV. */
+   type, fill in the full link, an Xtream Codes login, an M3U address or a Stalker portal and MAC, or pick an M3U file on this phone
+   (sent to the TV and kept there, discussion #246), and the TV tests and adds it the way the web editor's Add a playlist does.
+   The login is sealed on its way to the TV. */
 package app.tivibro.phone.ui
 
 import app.tivibro.phone.tr
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
@@ -24,6 +27,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +50,7 @@ private val TYPES get() = listOf(
     "link" to tr("Paste the full link from your provider"),
     "xtream" to tr("Xtream Codes (server, username, password)"),
     "m3u" to tr("M3U playlist address"),
+    "file" to tr("M3U playlist file on this phone"),
     "stalker" to tr("Stalker portal (portal address and MAC address)"),
 )
 
@@ -77,6 +82,9 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var tried by remember { mutableStateOf<List<String>>(emptyList()) }
+    // An M3U file picked on this phone (type "file").
+    var file by remember { mutableStateOf<android.net.Uri?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) file = uri }
     val ready = if (editing) listOf(name, server, user, pass, m3u, portal, mac, sn).any { it.isNotBlank() } else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); else -> link.isNotBlank() }
 
     fun add() {
@@ -87,10 +95,19 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
             "xtream" -> a.put("type", "xtream").put("server", server.trim()).put("user", user.trim()).put("pass", pass)
             "m3u" -> a.put("type", "m3u").put("m3u", m3u.trim())
             "stalker" -> a.put("type", "stalker").put("portal", portal.trim()).put("mac", mac.trim()).put("sn", sn.trim())
+            "file" -> {}                     // added below, once the TV has the file
             else -> a.put("link", link.trim())
         }
         scope.launch {
-            try { model.say(model.addPlaylistWith(id, a)); onDone(true) }
+            try {
+                // A file goes to the TV first; then it's added by the address the TV gives it.
+                file?.takeIf { type == "file" }?.let { f ->
+                    val (ref, fname) = model.sendM3uFile(id, f)
+                    a.put("type", "m3u").put("m3u", ref)
+                    if (name.isBlank()) a.put("name", fname)
+                }
+                model.say(model.addPlaylistWith(id, a)); onDone(true)
+            }
             catch (e: TbException) { error = e.message; tried = e.details }
             catch (e: Exception) { error = tr("The TV didn't answer.  Is it on, and on the same network?") }
             busy = false
@@ -123,6 +140,13 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                     }
                     "m3u" -> OutlinedTextField(m3u, { m3u = it.trim() }, label = { Text(tr("Playlist address")) }, placeholder = { Text("http://provider.com/get.php?…&type=m3u_plus") }, enabled = !busy,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
+                    "file" -> {
+                        OutlinedButton(onClick = { pick.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                            Text(if (file == null) tr("Choose a file…") else tr("Choose another file…"))
+                        }
+                        file?.let { Text(it.lastPathSegment?.substringAfterLast('/') ?: "", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
+                        Text(tr("An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it."), color = Muted, style = MaterialTheme.typography.bodySmall)
+                    }
                     "stalker" -> {
                         OutlinedTextField(portal, { portal = it.trim() }, label = { Text(tr("Portal address")) }, placeholder = { Text("http://provider.com:8080/c/") }, singleLine = true, enabled = !busy,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())

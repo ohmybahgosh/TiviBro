@@ -586,7 +586,8 @@ var Phone = (function () {
       if (a.type === 'xtream' || a.type === 'm3u') {
         var t = a.type === 'xtream' ? { type: 'xtream', server: String(a.server || '').trim(), user: String(a.user || '').trim(), pass: String(a.pass || '') } : { type: 'm3u', m3u: String(a.m3u || '').trim() };
         if (t.type === 'xtream' && !(t.server && t.user && t.pass)) throw new Error('Fill in the server, username and password.');
-        if (t.type === 'm3u' && !/^https?:\/\//i.test(t.m3u)) throw new Error('Enter the whole playlist address, starting with http:// or https://.');
+        // A file sent first (POST /v1/m3u, service/m3ufiles.js) comes as its "tivibro-file:<id>" address.
+        if (t.type === 'm3u' && !/^https?:\/\//i.test(t.m3u) && !/^tivibro-file:[a-f0-9]{16}$/.test(t.m3u)) throw new Error('Enter the whole playlist address, starting with http:// or https://.');
         t.name = String(a.name || '').slice(0, 60); t.epg = String(a.epg || ''); if (a.use) t.use = true;
         return WebEdit.run('addPlaylist', t);
       }

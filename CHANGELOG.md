@@ -4,6 +4,8 @@
 
 - **Jellyfin,** laid out as the Plex tab: Home, each library with its own tabs, Search, movie and show pages, watched marks and progress kept on the server, who's watching, and the same settings.  Add a server in **Settings > Servers and storage** (found on your network or by its address) and sign in with Quick Connect or a name and password.  Several servers work side by side.  In the phone app too.
 
+- **An M3U playlist as a file** (discussion #246): in the web editor's or the phone app's Add a playlist, pick an .m3u file instead of typing an address or a login.  The TV keeps a copy and reads its channels from it.
+
 - **Settings > Servers and storage:** one place to add Plex, Jellyfin, a media server, a Windows or network share, WebDAV, Dropbox or Google Drive, as big cards.  Every server and library you've added is listed there, each with its own page.
 
 - **Quick buttons on the phone app's Remote:** dialogue boost, audio track, subtitles, audio sync, rewind, record, Multiview and the sleep timer, each showing what it's set to.  The ones with choices open them on the phone, so nothing pops up over the picture.  Edit picks which buttons show for each TV.  Under the remote, Guide, On now and Sports open on the TV.

@@ -14,6 +14,7 @@
    Any other failure answers 502 and the app loads the list itself, as before.
    Plain ES5 and callbacks for Node 0.12 (webOS 4). */
 'use strict';
+var M3uFiles = require('./m3ufiles');
 var http = require('http');
 var PlShape = (function () {
   try { return require('./editor/plshape.js'); } catch (e) {}
@@ -81,7 +82,7 @@ function reply(res, ALLOW, obj, keep, log) {
 
 function handle(req, res, ALLOW, log, port) {
   var route = req.url.split('?')[0];
-  if (req.method !== 'POST' || (route !== '/live/xtream' && route !== '/live/m3u')) return send(res, ALLOW, 404, { error: 'unknown live route' });
+  if (req.method !== 'POST' || (route !== '/live/xtream' && route !== '/live/m3u' && route !== '/live/forget-file')) return send(res, ALLOW, 404, { error: 'unknown live route' });
   var body = '', over = false;
   req.on('data', function (c) { if (over) return; body += c; if (body.length > BODY_MAX) { over = true; send(res, ALLOW, 413, { error: 'too large' }); } });
   req.on('end', function () {
@@ -90,7 +91,10 @@ function handle(req, res, ALLOW, log, port) {
     // Only this helper's own relay addresses: never a way to reach anything else.
     var mine = new RegExp('^http://127\\.0\\.0\\.1:' + port + '/(?:ua/[A-Za-z0-9_-]+/)?x/https?/');
     var u = String(q && q.u || ''), uc = String(q && q.uc || '');
-    if (!mine.test(u) || (route === '/live/xtream' && !mine.test(uc))) return send(res, ALLOW, 400, { error: 'not a relay address' });
+    // A playlist sent as a file (m3ufiles.js, discussion #246): read from TiviBro's storage; forget-file: its playlist was removed.
+    var isFile = route !== '/live/xtream' && M3uFiles.isRef(u);
+    if (route === '/live/forget-file') { if (isFile) M3uFiles.remove(u); return send(res, ALLOW, 200, { ok: true }); }
+    if (!isFile && (!mine.test(u) || (route === '/live/xtream' && !mine.test(uc)))) return send(res, ALLOW, 400, { error: 'not a relay address' });
     var t0 = Date.now();
     if (route === '/live/xtream') {
       getJSON(uc, function (e1, cats) {
@@ -109,7 +113,7 @@ function handle(req, res, ALLOW, log, port) {
       });
       return;
     }
-    getText(u, function (e, t, size) {
+    (isFile ? M3uFiles.read : getText)(u, function (e, t, size) {
       if (e) { if (log) log({ lv: 'warn', event: 'live list failed', e: e.message }); return send(res, ALLOW, 502, { error: e.message }); }
       if (t.indexOf('#EXTM3U') < 0 && t.indexOf('#EXTINF') < 0) return send(res, ALLOW, 422, { kind: 'parse', error: 'not an M3U playlist', head: t.slice(0, 200) });
       // Movies and shows in the list become Movies and Shows (kept here for /vod/, vod.js), not channels.

@@ -76,7 +76,8 @@ var WebEdit = (function () {
     return PORTS.indexOf(p) >= 0 ? p : 8787;
   }
   function newRandomPort() { var s = Store.settings; s.editorPort = 'random'; s.editorPortRandom = randomPort(); Store.saveSettings(); return s.editorPortRandom; }
-  function host(u) { var m = /^(?:https?:\/\/)?([^/:?#]+)/i.exec(u || ''); return m ? m[1] : ''; }
+  // A playlist's server, as the editor shows it (a playlist sent as a file has none: it's kept on the TV).
+  function host(u) { if (/^tivibro-file:/.test(u || '')) return 'a file on this TV'; var m = /^(?:https?:\/\/)?([^/:?#]+)/i.exec(u || ''); return m ? m[1] : ''; }
 
   /* The first playlist's name rules, with the other playlists' that are on in pl (several playlists on;
      the editor's Names page edits each, writeEdits puts each back with its own playlist). */
