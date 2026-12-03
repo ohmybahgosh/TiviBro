@@ -66,9 +66,26 @@ var Diag = (function () {
     }).catch(function (e) { show('Helper log', ['Could not read the helper log: ' + e.message]); });
   }
 
-  // The QR code to the web editor's Report a problem page (Settings > System, the menu, after a crash).
+  /* The QR code to the web editor's Report a problem page (Settings > System, the menu, after a crash).  That page is
+     served by the network helper, so a TV whose helper doesn't start (issue #256) couldn't send a report at all: it
+     sends one straight from the TV instead, as after a crash. */
   function openReport(keepOn) {
+    if (!Net.port) return reportWithoutHelper();
     WebEdit.showJoin('report', null, { keepOn: !!keepOn, title: I18n.t('Report a problem'), lead: I18n.t('Scan the code with your phone\'s camera (or open the address on a computer).  Describe what happened there; the TV adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.') });
+  }
+
+  // The helper isn't running: the report goes from the TV, with what the helper last said.
+  function reportWithoutHelper() {
+    var why = 'The network helper is not running' + ': ' + (Net.lastError || Net.state || 'no answer');
+    UI.menu('Report a problem', [
+      { label: 'Send a report now', sub: 'straight from the TV, with the log, logins and server names taken out', action: function () {
+        U.toast('Sending the report…', 3000);
+        sendNow('The network helper does not start', why, { area: 'Something else', after: 'from Report a problem, without the network helper' }).then(function (j) {
+          U.toast('Report sent, thank you.  It is issue #' + j.number + ' on GitHub.  TiviBro will tell you when the developer answers.', 8000);
+        }, function (e) { U.toast('The report could not be sent (' + ((e && e.message) || 'no connection') + ').', 9000); });
+      } },
+      { label: 'Not now', sub: why.length > 90 ? why.slice(0, 88) + '…' : why }
+    ]);
   }
 
   /* Send a crash report straight from the TV, no phone needed: through the same relay as the web

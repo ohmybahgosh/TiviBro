@@ -55,6 +55,17 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const qr = await c.ev(() => document.body.innerText);
   ok('Report with my phone opens the Report a problem code', /Report a problem/.test(qr) && /Scan the code/.test(qr), qr.slice(0, 120));
   await c.ev(() => UI.close && UI.close());
+  // Issue #256: with the network helper not running, the phone's report page can't open, so Report a problem
+  // sends the report straight from the TV, saying why.
+  await c.ev(() => { window.__port = Object.getOwnPropertyDescriptor(Net, 'port'); Object.defineProperty(Net, 'port', { get: () => 0, configurable: true }); Diag.openReport(); });
+  await c.page.waitForTimeout(800);
+  const nh = await menuText(c.ev);
+  ok('without the helper, Report a problem offers to send it from the TV', /Send a report now/.test(nh) && /network helper is not running/.test(nh) && !/Scan the code/.test(nh), nh);
+  await c.page.keyboard.press('Enter');
+  await c.page.waitForFunction(() => /Report sent/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+  const nhSent = await (await fetch(MOCK + '/last-report')).json();
+  ok('...and sends it, with the log and what the helper last said', /network helper does not start/.test(nhSent.title) && /network helper is not running/.test(nhSent.what) && /^# TiviBro problem report/.test(nhSent.log || ''), JSON.stringify(Object.assign({}, nhSent, { log: (nhSent.log || '').slice(0, 40) })));
+  await c.ev(() => { Object.defineProperty(Net, 'port', window.__port); UI.close && UI.close(); });
   // Asked once: a restart of this (healthy) session asks nothing.
   await c.ev(() => Log.closing());
   const fine = await c.ctx.storageState(); await c.ctx.close();
