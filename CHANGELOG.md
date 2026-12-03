@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased
-
-- **Catch-up when the guide has no past programmes** (issue #260): Earlier programmes… said "No past programmes in the guide" on every channel when a provider's guide starts at the current time.  On Xtream Codes it now asks the provider for that channel's past programmes and lists those.
-
-## 0.6.0 (alpha 266, 2026-12-03)
+## 0.6.0 (alpha 267, 2026-12-03)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 266
+### New in alpha 267
+
+- **Catch-up when the guide has no past programmes** (issue #260): Earlier programmes… said "No past programmes in the guide" on every channel when a provider's guide starts at the current time.  On Xtream Codes it now asks the provider for that channel's past programmes and lists those.
+
+### In alpha 266
 
 - **Groups that open with OK** (discussion #258): Settings > Appearance > Show a group's channels > When you press OK.  Moving through the groups (and the categories in Movies and Shows) only moves, for faster scrolling on slow TVs, and OK shows the one you're on.
 

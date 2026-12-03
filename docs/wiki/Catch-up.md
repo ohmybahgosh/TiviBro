@@ -8,6 +8,8 @@ Channels marked **↺** keep recent programmes on your provider's servers.
 2. **OK** on a past programme replays it from the start.  **Hold OK** for more choices, including **Earlier programmes…** for a list by day.
 3. While replaying: **◀ ▶** skip 30 seconds (keep pressing and each press jumps further), **▲ ▼** skip 5 minutes, **⏪ ⏩** jump further, **❙❙** pauses, and **Yellow** or **Back** returns to live.
 
+When your guide has no past programmes for a channel (some providers' guides start at the current time), **Earlier programmes…** asks an Xtream Codes provider for that channel's past programmes instead.
+
 From live TV, **From start** in the quick menu restarts the current programme.  Step sizes are under **Settings > Playback > Catch-up and seeking**.
 
 <p align="center"><a href="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/media/catchup.mp4"><img src="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/media/catchup.gif" width="100%" alt="Replaying a programme with catch-up"></a></p>
