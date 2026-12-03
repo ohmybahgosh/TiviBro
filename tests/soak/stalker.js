@@ -71,7 +71,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     const wr = await ev((a) => WebEdit.run('addPlaylist', { type: 'stalker', name: 'Portal two', portal: a.portal, mac: '001A79000001' }).then((r) => String(r.msg), (e) => 'ERR ' + e.message), { portal });
     ok('the web editor and phone add a Stalker portal too (a MAC without colons is read)', /Added "Portal two" with 3 channels/.test(wr), wr);
     const bad = await ev((a) => WebEdit.run('addPlaylist', { type: 'stalker', name: 'Wrong', portal: a.portal, mac: '00:1A:79:99:99:99' }).then((r) => String(r.msg), (e) => 'ERR ' + e.message), { portal });
-    ok('a MAC the portal doesn\'t know: says to check it with the provider', /^ERR .*turned this MAC address down.*Check the MAC address/.test(bad), bad);
+    ok('a MAC the portal doesn\'t know: says to check it with the provider', /^ERR .*turned this box down.*Check the MAC address.*Box model/.test(bad), bad);
     // Issue #118: a big portal's movies take minutes the first time; the Movies screen and the corner chip say how far it has come.
     const m2 = Mock.create({ mac: '00:1A:79:00:00:01', titles: 420, pageMs: 700 });
     await new Promise((f) => m2.server.listen(0, '127.0.0.1', f));

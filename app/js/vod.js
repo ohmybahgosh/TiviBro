@@ -373,10 +373,19 @@ var Vod = (function () {
     });
   }
   // A category's titles, once (the newest CAT_MAX); shown when they come if it's still the one picked.
+  /* One category read at a time (issue #249: scrolling a Stalker portal's categories on a 1 GB TV started one read
+     and one progress watcher per category passed, about 40 at once; the helper stopped answering and the TV
+     closed).  A category asked for while another is read waits, and only the newest one asked for is kept. */
   function browseCat(d, k, cid) {
     if (d.catItems[cid] || d.catItems[cid] === null) return;
+    if (d.reading) { d.nextCat = cid; return; }
     d.catItems[cid] = null;                                   // being read
-    var stop = watchPortal(k, d.p);
+    d.reading = cid;
+    var stop0 = watchPortal(k, d.p), stop = function () {
+      stop0(); d.reading = null;
+      var n = d.nextCat; d.nextCat = null;
+      if (n) setTimeout(function () { browseCat(d, k, n); }, 0);
+    };
     U.getJSON(Source.api(d.p, k === 'series' ? 'get_series' : 'get_vod_streams', '&category_id=' + encodeURIComponent(cid) + '&max=' + CAT_MAX), 15 * 60000).then(function (list) {
       stop();
       var items = rowsOf(k, list, d.adultCat);
@@ -417,8 +426,16 @@ var Vod = (function () {
   }
   /* "Loading movies from the portal: 4,200 of 34,384": on the Movies or Shows screen while it waits, and in the
      corner (activity.js) on every other screen, from the helper's count (stalker.js /stalker/progress). */
-  var loadingNow = {};
+  var loadingNow = {}, watchers = {};
+  /* One watcher per kind and playlist, shared by every read that wants it (a refcount): several reads at once
+     asked the helper several times every 3 s.  The returned function lets go; the last one stops it. */
   function watchPortal(k, p) {
+    var key = k + ':' + p.id, w = watchers[key], done = false;
+    if (!w) w = watchers[key] = { n: 0, stop: watchOne(k, p) };
+    w.n++;
+    return function () { if (done) return; done = true; if (--w.n <= 0) { w.stop(); if (watchers[key] === w) delete watchers[key]; } };
+  }
+  function watchOne(k, p) {
     var id = 'portal-' + k, what = k === 'series' ? 'shows' : 'movies', stopped = false, timer = null;
     var fmt = function (n) { return Number(n).toLocaleString(); };
     function say(t, short) {
@@ -433,6 +450,7 @@ var Vod = (function () {
     }
     function tick() {
       if (stopped) return;
+      if (Net.busy) { timer = setTimeout(tick, 3000); return; }      // the helper is busy: don't add to it
       U.getJSON('http://127.0.0.1:' + Net.port + '/stalker/progress?stb=' + Source.stb(p), 5000).then(function (j) {
         if (stopped) return;
         var x = j && (k === 'series' ? j.series || j.movie : j.movie);

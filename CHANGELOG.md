@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The playlist's channel logos come at once when you switch groups** (issue #241): a logo host that tells the TV not to keep its logos had them fetched again every time a group opened.  Logos that loaded are now kept in memory and drawn straight from there (not on TVs with 1 GB, which keep them as before).
+
+- **Scrolling a Stalker portal's movie categories no longer swamps the TV** (issue #249): one category is read at a time, the newest one you rest on next, and the progress note asks the helper once however many reads are waiting.
+
 ## 0.6.0 (alpha 261, 2026-12-02)
 
 Pre-release: expect rough edges, and keep a backup before installing.

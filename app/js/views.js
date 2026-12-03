@@ -163,7 +163,9 @@ var Views = (function () {
   // for once more a minute later: a logo host that said "too many requests" (HTTP 429) usually answers by then,
   // and the helper paces its images meanwhile (service/pace.js).
   var viaHelper = {};    // a logo that failed straight and was asked through the helper: its helper address, for next time
-  function logoSrc(lg) { return viaHelper[lg] || lg; }
+  function plainSrc(lg) { return viaHelper[lg] || lg; }
+  // The address to show a logo from: its kept copy in memory when there is one (keepLogo), else its own.
+  function logoSrc(lg) { var s = plainSrc(lg); return keptBlob[s] || s; }
   if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { viaHelper = {}; });   // a new helper, new addresses
   function logoFailed(img, c) {
     var was = img.src;
@@ -189,14 +191,39 @@ var Views = (function () {
      again (a few hundred ms each on a C2, even from hosts that allow hours of caching), so a group's logos came in
      one by one every time.  Each logo that loads is held by an Image kept here, the newest LOGO_KEEP of them (fewer
      on TVs short of memory: kept logos are small files, the TV drops their pictures when they're off screen). */
-  var keptLogos = {}, keptOrder = [];
+  /* Still not instant on alpha 261 with the playlist's logos, and fine with the guide's: a kept Image only helps when
+     the logo's host lets the TV reuse it.  A host that says no-cache (many providers' panels do) is asked again each
+     time a row shows the logo, kept or not.  So a logo that loaded is also read once through the helper into memory
+     (a blob: address, keptBlob), and rows show that copy from then on, without asking the host.  Logos over
+     BLOB_MAX stay as they are. */
+  var keptLogos = {}, keptOrder = [], keptBlob = {}, BLOB_MAX = 300 * 1024;
   function keepLogo(src) {
-    if (!src || /^data:/.test(src)) return;
+    if (!src || /^(data|blob):/.test(src)) return;
     var max = Player.memSafe ? 300 : 900;
     if (keptLogos[src]) { var i = keptOrder.indexOf(src); if (i >= 0) keptOrder.splice(i, 1); keptOrder.push(src); return; }
     var im = new Image(); im.decoding = 'async'; im.src = src;
     keptLogos[src] = im; keptOrder.push(src);
-    while (keptOrder.length > max) delete keptLogos[keptOrder.shift()];
+    copyLogo(src);
+    while (keptOrder.length > max) forgetLogo(keptOrder.shift());
+  }
+  // The logo's bytes in memory, read through the helper (it answers any host, with CORS), as a blob: address.
+  function copyLogo(src) {
+    // Not on TVs short of memory (1 GB): there the Image alone, as before.
+    if (Player.memSafe || typeof fetch === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL || !Net.port) return;
+    var mine = 'http://127.0.0.1:' + Net.port + '/', via = src.indexOf(mine) === 0 ? src : Net.wrap(src, { always: true });
+    if (via.indexOf(mine) !== 0) return;
+    fetch(via).then(function (r) {
+      if (!r.ok || !/^image\//i.test(r.headers.get('content-type') || '')) return null;
+      return r.blob();
+    }).then(function (b) {
+      if (!b || b.size > BLOB_MAX || !keptLogos[src] || keptBlob[src]) return;
+      keptBlob[src] = URL.createObjectURL(b);
+      keptLogos[src] = true;          // the copy holds it now, not the Image
+    }).catch(function () {});
+  }
+  function forgetLogo(src) {
+    if (keptBlob[src]) { try { URL.revokeObjectURL(keptBlob[src]); } catch (e) {} delete keptBlob[src]; }
+    delete keptLogos[src];
   }
 
   /* Logos ready before they're needed (issue #241, on alpha 257: logos came at once on a group seen before, but a
@@ -208,7 +235,7 @@ var Views = (function () {
   function warmGroup(gid) {
     if (!gid) return;
     var chans; try { chans = L.channels(gid) || []; } catch (e) { return; }
-    for (var k = 0; k < chans.length && k < WARM_ROWS; k++) { var lg = logoOf(chans[k]); if (lg) keepLogo(logoSrc(lg)); }
+    for (var k = 0; k < chans.length && k < WARM_ROWS; k++) { var lg = logoOf(chans[k]); if (lg) keepLogo(plainSrc(lg)); }
   }
   var warmDeb = U.debounce(function (list, i) {
     [i, i + 1, i - 1].forEach(function (j) { var g = list && list[j]; if (g && !g.head) warmGroup(g.id); });
@@ -240,7 +267,7 @@ var Views = (function () {
     if (row._logo !== lg + '#' + logoRev) {
       row._logo = lg + '#' + logoRev; row._img._alt = '';
       row._img.style.visibility = lg ? '' : 'hidden';
-      if (lg) { row._img.removeAttribute('src'); row._img.src = logoSrc(lg); } else row._img.removeAttribute('src');
+      if (lg) { var ls = logoSrc(lg); row._img.decoding = /^blob:/.test(ls) ? 'sync' : 'async'; row._img.removeAttribute('src'); row._img.src = ls; } else row._img.removeAttribute('src');   // a copy in memory: drawn with the row
     }
     var locked = !Parental.blockedOk(c);
     txt(row._n, L.name(c));
@@ -3206,7 +3233,7 @@ var Views = (function () {
     pipUpdate: pipUpdate, pipStop: pipStop, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, startChannel: startChannel, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
-    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
+    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
     get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get vod() { return vod; }, runAction: runAction,
