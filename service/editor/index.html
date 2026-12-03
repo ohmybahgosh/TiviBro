@@ -897,6 +897,8 @@ var Store = { settings: { lang: (function () {
             <label class="f full stk hidden">Portal address<input id="aPortal" type="url" data-raw placeholder="http://provider.com:8080/c/"></label>
             <label class="f stk hidden">MAC address<input id="aMac" type="text" autocomplete="off" placeholder="00:1A:79:12:34:56"></label>
             <label class="f stk hidden">Serial number (optional)<input id="aSn" type="text" autocomplete="off"></label>
+            <label class="f stk hidden">Device ID 1 (optional)<input id="aId1" type="text" autocomplete="off"></label>
+            <label class="f stk hidden">Device ID 2 (optional)<input id="aId2" type="text" autocomplete="off"></label>
             <label class="f stk hidden">Box model<select id="aModel"><option value="">Automatic</option><option data-raw>MAG250</option><option data-raw>MAG254</option><option data-raw>MAG256</option><option data-raw>MAG270</option><option data-raw>MAG322</option><option data-raw>MAG324</option><option data-raw>MAG351</option><option data-raw>MAG424</option><option data-raw>MAG520</option></select></label>
             <div class="full stk hidden muted small">The portal address your provider gave for a MAG box, and the MAC address they registered.  Like any login, it stays on the TV.</div>
             <label class="f full">Guide address (optional)<input id="aEpg" type="url" placeholder="XMLTV link, .xml or .xml.gz"></label>
@@ -4254,7 +4256,8 @@ function editPlaylist(p) {
     '<label class="f full">' + tr('User-Agent (only if your provider asks for one)') + '<input id="eUa" type="text" value="' + esc(p.ua) + '" placeholder="' + tr('Default') + '"></label>' +
     '<div class="full muted small" style="margin-top:6px"><b>' + tr('Change the login') + '</b>' + tr('.  Leave these empty to keep the current one.  A new login is tested before it is saved.') + '</div>' +
     (p.type === 'm3u' ? (p.file ? '' : '<label class="f full">' + tr('Playlist address') + '<input id="eM3u" type="url"></label>') + fileRows(p) :
-      p.type === 'stalker' ? '<label class="f full">' + tr('Portal address') + '<input id="ePortal" type="url" placeholder="' + esc(p.host) + '"></label><label class="f">' + tr('MAC address') + '<input id="eMac" type="text" autocomplete="off" placeholder="00:1A:79:12:34:56"></label>' :
+      p.type === 'stalker' ? '<label class="f full">' + tr('Portal address') + '<input id="ePortal" type="url" placeholder="' + esc(p.host) + '"></label><label class="f">' + tr('MAC address') + '<input id="eMac" type="text" autocomplete="off" placeholder="00:1A:79:12:34:56"></label>' +
+        '<label class="f">' + tr('Device ID 1 (optional)') + '<input id="eId1" type="text" autocomplete="off"></label><label class="f">' + tr('Device ID 2 (optional)') + '<input id="eId2" type="text" autocomplete="off"></label>' :
       '<label class="f full">' + tr('Server') + '<input id="eServer" type="text" placeholder="' + esc(p.host) + '"></label><label class="f">' + tr('Username') + '<input id="eUser" type="text" autocomplete="off"></label><label class="f">' + tr('Password') + '<input id="ePass" type="password" autocomplete="new-password"></label>') +
     '<button class="hidden"></button></form><div id="eMsg"></div>', function () {
     var ro = REF.map(function (x) { return { v: x[0], l: x[1] }; });
@@ -4264,7 +4267,7 @@ function editPlaylist(p) {
     var args = { id: p.id, name: $('eName').value, ua: $('eUa').value, plRefresh: $('eRef')._dd.value, epgRefresh: $('eGRef')._dd.value };
     // An M3U playlist with a file chosen: the file goes first (editWithFile); else its address, if typed.
     if (p.type === 'm3u' && $('eFile').files.length) return editWithFile(p, args, $('eFile').files, p.file && $('eAdd').checked);
-    if (p.type === 'm3u') { if ($('eM3u')) args.m3u = $('eM3u').value; } else if ($('ePortal')) { args.portal = $('ePortal').value; args.mac = $('eMac').value; } else { args.server = $('eServer').value; args.user = $('eUser').value; args.pass = $('ePass').value; }
+    if (p.type === 'm3u') { if ($('eM3u')) args.m3u = $('eM3u').value; } else if ($('ePortal')) { args.portal = $('ePortal').value; args.mac = $('eMac').value; args.id1 = $('eId1').value; args.id2 = $('eId2').value; } else { args.server = $('eServer').value; args.user = $('eUser').value; args.pass = $('ePass').value; }
     busyBtn($('eGo'), command('updatePlaylist', args, 300000, cmdMsg('eMsg', tr('Saving on the TV…')))).then(function (r) { msg('eMsg', 'ok', r.msg); setTimeout(function () { closeModal(); load(false).catch(function () {}); }, 1200); }).catch(function (err) { msg('eMsg', 'bad', err.message); });
   }, 'eGo']]);
 }
@@ -4342,7 +4345,7 @@ function useLink() {
 $('addForm').addEventListener('submit', function (e) {
   e.preventDefault();
   if (!useLink()) return;
-  var args = { type: addType, name: $('aName').value, server: $('aServer').value, user: $('aUser').value, pass: $('aPass').value, m3u: $('aM3u').value, portal: $('aPortal').value, mac: $('aMac').value, sn: $('aSn').value, model: $('aModel').value, epg: $('aEpg').value, use: $('aUse').checked };
+  var args = { type: addType, name: $('aName').value, server: $('aServer').value, user: $('aUser').value, pass: $('aPass').value, m3u: $('aM3u').value, portal: $('aPortal').value, mac: $('aMac').value, sn: $('aSn').value, id1: $('aId1').value, id2: $('aId2').value, model: $('aModel').value, epg: $('aEpg').value, use: $('aUse').checked };
   /* An M3U file instead of an address (discussion #246): sent to the TV first, which keeps it and answers its
      "tivibro-file:" address; then added like any playlist. */
   var files = addType === 'm3u' && !args.m3u.trim() && $('aM3uFile').files;

@@ -387,6 +387,8 @@ var WebEdit = (function () {
   /* ---------- browser actions ---------- */
   function find(id) { return Store.settings.playlists.filter(function (p) { return p.id === id; })[0]; }
   function clean(v) { return typeof v === 'string' ? v.trim() : ''; }
+  // A Stalker device id as typed (usually 64 hex digits): no spaces, at most 128 characters; '' when it isn't one.
+  function devId(v) { v = clean(v); return /^[^\s]{1,128}$/.test(v) ? v : ''; }
   /* The login for a share from the web editor: typed, or (saved: a library's id) the one saved with a
      library on that server, which the page never sees.  name0: the server's name found on the network. */
   function smbEditorLogin(a, at) {
@@ -566,6 +568,8 @@ var WebEdit = (function () {
         : { id: '', name: clean(a.name), type: xc ? 'xtream' : 'm3u', server: clean(a.server), user: clean(a.user), pass: clean(a.pass), m3u: clean(a.m3u) };
       if (stk && !(/^https?:\/\//i.test(p.portal) && p.mac)) throw fail('Enter the portal address (starting with http) and the MAC address, like 00:1A:79:12:34:56.');
       if (stk && !p.sn) delete p.sn;
+      // Device ids a portal may check besides the MAC (discussion #248); none: made from the MAC (service/stalker.js login).
+      if (stk) ['id1', 'id2'].forEach(function (k) { var v = devId(a[k]); if (v) p[k] = v; });
       if (stk && /^MAG\d{3}$/.test(clean(a.model))) p.model = clean(a.model);    // Box model; none: Automatic (discussion #248)
       if (xc && !(p.server && p.user && p.pass) && !Source.credsFromLink(p.server)) throw fail('Enter the server, username and password.');
       if (!xc && !stk && !p.m3u) throw fail('Enter the playlist address.');
@@ -587,7 +591,7 @@ var WebEdit = (function () {
       if (typeof a.ua === 'string') p.ua = a.ua.trim();
       if (a.plRefresh != null) p.plRefresh = +a.plRefresh;
       if (a.epgRefresh != null) p.epgRefresh = +a.epgRefresh;
-      var login = p.type === 'm3u' ? clean(a.m3u) : p.type === 'stalker' ? (clean(a.portal) || clean(a.mac) || clean(a.sn)) : (clean(a.server) || clean(a.user) || clean(a.pass));
+      var login = p.type === 'm3u' ? clean(a.m3u) : p.type === 'stalker' ? (clean(a.portal) || clean(a.mac) || clean(a.sn) || devId(a.id1) || devId(a.id2)) : (clean(a.server) || clean(a.user) || clean(a.pass));
       if (!login) { Store.upsertPlaylist(p); return Promise.resolve({ msg: M('Saved "{x}"', { x: p.name }) }); }
       var test = JSON.parse(JSON.stringify(p));
       if (p.type === 'm3u') test.m3u = clean(a.m3u);
@@ -595,6 +599,7 @@ var WebEdit = (function () {
         if (clean(a.portal)) test.portal = clean(a.portal);
         if (clean(a.mac)) { test.mac = Source.stalkerMac(a.mac); if (!test.mac) throw fail('That is not a MAC address: like 00:1A:79:12:34:56.'); }
         if (clean(a.sn)) test.sn = clean(a.sn);
+        ['id1', 'id2'].forEach(function (k) { if (devId(a[k])) test[k] = devId(a[k]); });
       }
       else { if (clean(a.server)) test.server = clean(a.server); if (clean(a.user)) test.user = clean(a.user); if (clean(a.pass)) test.pass = clean(a.pass); }
       /* A playlist file sent again (Edit > Replace it with a file, or Add another file to it, discussion #246): the

@@ -3475,5 +3475,15 @@ I18n.add('pl', {
   "Groups beside the channels": "Grupy obok kanałów",
   "Groups as a bar over the channels": "Grupy jako pasek nad kanałami",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Jako pasek: bez kolumny grup, więc kanały są większe, z nazwą grupy nad nimi.  W lewo i W prawo zmieniają grupę, a Wstecz otwiera pasek menu.",
-  "◀ ▶  groups": "◀ ▶  grupy"
+  "◀ ▶  groups": "◀ ▶  grupy",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "Puste: tworzone z adresu MAC.  Łatwiej wpisać w aplikacji na telefon.",
+  "From the MAC": "Z adresu MAC",
+  "Serial number": "Numer seryjny",
+  "That has spaces in it or is too long": "Zawiera spacje lub jest za długie",
+  "Device ID 1 (optional)": "ID urządzenia 1 (opcjonalnie)",
+  "Device ID 2 (optional)": "ID urządzenia 2 (opcjonalnie)",
+  "Device ID 1": "ID urządzenia 1",
+  "Device ID 2": "ID urządzenia 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "Tylko jeśli dostawca go podał.  Puste: tworzone z adresu MAC.",
+  "Serial number (optional)": "Numer seryjny (opcjonalnie)"
 });

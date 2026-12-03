@@ -2244,5 +2244,8 @@ I18n.add('pl', {
   "Together they are too big for a playlist (40 MB at most).": "Razem są za duże na playlistę (najwyżej 40 MB).",
   "Box model": "Model dekodera",
   "Nothing playing": "Nic nie jest odtwarzane",
-  "Playing": "Odtwarzanie"
+  "Playing": "Odtwarzanie",
+  "Device ID 1 (optional)": "ID urządzenia 1 (opcjonalnie)",
+  "Device ID 2 (optional)": "ID urządzenia 2 (opcjonalnie)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Adres portalu, który dostawca podał dla dekodera MAG, i adres MAC, który zarejestrował.  Numer seryjny i ID urządzenia tylko wtedy, gdy dostawca je podał."
 });

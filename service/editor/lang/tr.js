@@ -2244,5 +2244,8 @@ I18n.add('tr', {
   "Together they are too big for a playlist (40 MB at most).": "Birlikte bir oynatma listesi için çok büyükler (en fazla 40 MB).",
   "Box model": "Kutu modeli",
   "Nothing playing": "Hiçbir şey oynatılmıyor",
-  "Playing": "Oynatılıyor"
+  "Playing": "Oynatılıyor",
+  "Device ID 1 (optional)": "Cihaz kimliği 1 (isteğe bağlı)",
+  "Device ID 2 (optional)": "Cihaz kimliği 2 (isteğe bağlı)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Sağlayıcınızın MAG kutusu için verdiği portal adresi ve kaydettiği MAC adresi.  Seri numarası ve cihaz kimlikleri yalnızca sağlayıcınız verdiyse."
 });

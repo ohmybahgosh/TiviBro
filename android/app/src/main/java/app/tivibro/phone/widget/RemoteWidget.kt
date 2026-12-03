@@ -103,7 +103,7 @@ class RemoteWidget : AppWidgetProvider() {
             R.id.rw_power to "power", R.id.rw_mute to "mute", R.id.rw_up to "up", R.id.rw_down to "down", R.id.rw_left to "left", R.id.rw_right to "right",
             R.id.rw_ok to "ok", R.id.rw_back to "back", R.id.rw_play to "playpause", R.id.rw_info to "info", R.id.rw_volup to "volup", R.id.rw_voldown to "voldown",
             R.id.rw_chup to "chup", R.id.rw_chdown to "chdown", R.id.rw_red to "red", R.id.rw_green to "green", R.id.rw_yellow to "yellow", R.id.rw_blue to "blue",
-            R.id.rw_open to "open", R.id.rw_home to "a:live", R.id.rw_menu to "a:menu", R.id.rw_guide to "a:guide", R.id.rw_rew to "rew", R.id.rw_ff to "ff",
+            R.id.rw_open to "open", R.id.rw_home to "a:home", R.id.rw_menu to "a:menu", R.id.rw_guide to "a:guide", R.id.rw_rew to "rew", R.id.rw_ff to "ff",
             R.id.rw_n0 to "num0", R.id.rw_n1 to "num1", R.id.rw_n2 to "num2", R.id.rw_n3 to "num3", R.id.rw_n4 to "num4",
             R.id.rw_n5 to "num5", R.id.rw_n6 to "num6", R.id.rw_n7 to "num7", R.id.rw_n8 to "num8", R.id.rw_n9 to "num9",
             R.id.rw_pad to "pad", R.id.rw_q0 to "q0", R.id.rw_q1 to "q1", R.id.rw_q2 to "q2", R.id.rw_q3 to "q3")

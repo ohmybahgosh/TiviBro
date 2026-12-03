@@ -3552,5 +3552,15 @@ I18n.add('ru', {
   "Groups beside the channels": "Группы рядом с каналами",
   "Groups as a bar over the channels": "Группы полосой над каналами",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Полосой: без колонки групп каналы крупнее, а название группы над ними.  Влево и Вправо меняют группу, Назад открывает меню.",
-  "◀ ▶  groups": "◀ ▶  группы"
+  "◀ ▶  groups": "◀ ▶  группы",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "Пусто: создаётся из MAC-адреса.  Вводить удобнее в приложении на телефоне.",
+  "From the MAC": "Из MAC",
+  "Serial number": "Серийный номер",
+  "That has spaces in it or is too long": "Есть пробелы или слишком длинно",
+  "Device ID 1 (optional)": "ID устройства 1 (необязательно)",
+  "Device ID 2 (optional)": "ID устройства 2 (необязательно)",
+  "Device ID 1": "ID устройства 1",
+  "Device ID 2": "ID устройства 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "Только если провайдер его дал.  Пусто: создаётся из MAC-адреса.",
+  "Serial number (optional)": "Серийный номер (необязательно)"
 });

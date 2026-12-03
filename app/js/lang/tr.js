@@ -3475,5 +3475,15 @@ I18n.add('tr', {
   "Groups beside the channels": "Gruplar kanalların yanında",
   "Groups as a bar over the channels": "Gruplar kanalların üstünde bir çubukta",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Çubuk olarak: grup sütunu yok, bu yüzden kanallar daha büyük ve grubun adı üstlerinde.  Sol ve Sağ grubu değiştirir, Geri menü çubuğunu açar.",
-  "◀ ▶  groups": "◀ ▶  gruplar"
+  "◀ ▶  groups": "◀ ▶  gruplar",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "Boş: MAC adresinden oluşturulur.  Telefon uygulamasından yazmak daha kolay.",
+  "From the MAC": "MAC adresinden",
+  "Serial number": "Seri numarası",
+  "That has spaces in it or is too long": "Boşluk içeriyor ya da çok uzun",
+  "Device ID 1 (optional)": "Cihaz kimliği 1 (isteğe bağlı)",
+  "Device ID 2 (optional)": "Cihaz kimliği 2 (isteğe bağlı)",
+  "Device ID 1": "Cihaz kimliği 1",
+  "Device ID 2": "Cihaz kimliği 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "Yalnızca sağlayıcınız verdiyse.  Boş: MAC adresinden oluşturulur.",
+  "Serial number (optional)": "Seri numarası (isteğe bağlı)"
 });

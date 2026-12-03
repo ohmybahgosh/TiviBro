@@ -3462,5 +3462,15 @@ I18n.add('uk', {
   "Groups beside the channels": "Групи поруч із каналами",
   "Groups as a bar over the channels": "Групи смугою над каналами",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Смугою: без колонки груп канали більші, а назва групи над ними.  Вліво і Вправо змінюють групу, Назад відкриває меню.",
-  "◀ ▶  groups": "◀ ▶  групи"
+  "◀ ▶  groups": "◀ ▶  групи",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "Порожньо: створюється з MAC-адреси.  Вводити зручніше в застосунку на телефоні.",
+  "From the MAC": "З MAC",
+  "Serial number": "Серійний номер",
+  "That has spaces in it or is too long": "Є пробіли або задовго",
+  "Device ID 1 (optional)": "ID пристрою 1 (необов'язково)",
+  "Device ID 2 (optional)": "ID пристрою 2 (необов'язково)",
+  "Device ID 1": "ID пристрою 1",
+  "Device ID 2": "ID пристрою 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "Лише якщо провайдер його дав.  Порожньо: створюється з MAC-адреси.",
+  "Serial number (optional)": "Серійний номер (необов'язково)"
 });

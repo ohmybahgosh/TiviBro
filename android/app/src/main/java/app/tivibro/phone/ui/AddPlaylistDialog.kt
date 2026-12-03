@@ -82,6 +82,8 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
     var portal by remember { mutableStateOf("") }
     var mac by remember { mutableStateOf("") }
     var sn by remember { mutableStateOf("") }
+    var id1 by remember { mutableStateOf("") }            // device ids a portal may check besides the MAC (discussion #248)
+    var id2 by remember { mutableStateOf("") }
     var boxModel by remember { mutableStateOf("") }       // a Stalker portal's Box model: "" Automatic (discussion #248)
     var modelOpen by remember { mutableStateOf(false) }
     var epg by remember { mutableStateOf("") }
@@ -93,7 +95,7 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
     var files by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
     var addTo by remember { mutableStateOf(false) }      // editing a file playlist: add the new file's channels to it
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if (uris.isNotEmpty()) files = uris }
-    val ready = if (editing) files.isNotEmpty() || listOf(name, server, user, pass, m3u, portal, mac, sn).any { it.isNotBlank() } else if (type == "file") files.isNotEmpty() else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); else -> link.isNotBlank() }
+    val ready = if (editing) files.isNotEmpty() || listOf(name, server, user, pass, m3u, portal, mac, sn, id1, id2).any { it.isNotBlank() } else if (type == "file") files.isNotEmpty() else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); else -> link.isNotBlank() }
 
     fun add() {
         busy = true; error = null; tried = emptyList()
@@ -102,7 +104,7 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
         when (type) {
             "xtream" -> a.put("type", "xtream").put("server", server.trim()).put("user", user.trim()).put("pass", pass)
             "m3u" -> a.put("type", "m3u").put("m3u", m3u.trim())
-            "stalker" -> a.put("type", "stalker").put("portal", portal.trim()).put("mac", mac.trim()).put("sn", sn.trim()).put("model", boxModel)
+            "stalker" -> a.put("type", "stalker").put("portal", portal.trim()).put("mac", mac.trim()).put("sn", sn.trim()).put("id1", id1.trim()).put("id2", id2.trim()).put("model", boxModel)
             "file" -> {}                     // added below, once the TV has the file
             else -> a.put("link", link.trim())
         }
@@ -167,6 +169,8 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(mac, { mac = it.trim() }, label = { Text(tr("MAC address")) }, placeholder = { Text("00:1A:79:12:34:56") }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(sn, { sn = it.trim() }, label = { Text(tr("Serial number (optional)")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(id1, { id1 = it.trim() }, label = { Text(tr("Device ID 1 (optional)")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(id2, { id2 = it.trim() }, label = { Text(tr("Device ID 2 (optional)")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
                         // The MAG box the provider set the portal up for (editing: Settings has it as Box model).
                         if (!editing) {
                             Text(tr("Box model"), style = MaterialTheme.typography.labelMedium, color = Muted, modifier = Modifier.padding(top = 8.dp))
@@ -178,7 +182,7 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                                 }
                             }
                         }
-                        Text(tr("The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number only if your provider gave you one."), color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Text(tr("The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them."), color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
                     else -> {
                         OutlinedTextField(link, { link = it.trim() }, label = { Text(tr("Full link")) }, placeholder = { Text("http://provider.com:8080/get.php?username=…") }, enabled = !busy,

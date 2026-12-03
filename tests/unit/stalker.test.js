@@ -69,6 +69,17 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
     ok('…asked once, then kept', mf.seen.genreAsks === again && again === 2, mf.seen.genreAsks);
     mf.server.close();
   }
+  // Device ids the provider gave (discussion #248) go to the portal as they are; none: made from the MAC.
+  {
+    const mi = Mock.create({ stream: 'http://127.0.0.1:1/live/stream.ts' });
+    await new Promise((f) => mi.server.listen(0, '127.0.0.1', f));
+    const pi = 'http://127.0.0.1:' + mi.server.address().port + '/c/';
+    await req('POST', H + '/stalker/channels', { stb: b64({ portal: pi, mac: '00:1a:79:00:00:01', sn: 'SN123', id1: 'AAA111', id2: 'BBB222' }) }, { 'X-TiviBro-Ctl': 'secret' });
+    ok('a serial and device ids given are sent to the portal', mi.seen.ids && mi.seen.ids.join(',') === 'SN123,AAA111,BBB222', JSON.stringify(mi.seen.ids));
+    const L = S._login({ portal: pi, mac: '00:1a:79:00:00:02' });
+    ok('…and without them they are made from the MAC', /^[0-9A-F]{64}$/.test(L.id1) && L.id2 === L.id1 && L.sn.length === 13);
+    mi.server.close();
+  }
   ok('a model that isn\'t a MAG box is Automatic', S._login({ portal: 'http://p.example/c/', mac: '00:1A:79:00:00:01', model: 'X1' }).model === '' && S._login({ portal: 'http://p.example/c/', mac: '00:1A:79:00:00:01', model: 'MAG270' }).model === 'MAG270');
 
   a = await req('GET', H + '/stalker/play/101.ts?stb=' + login + '&cmd=' + encodeURIComponent('ffmpeg http://localhost/ch/101'));

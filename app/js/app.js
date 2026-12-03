@@ -128,7 +128,13 @@ var App = (function () {
         // A Stalker (Ministra) portal: the address a MAG box is given and the MAC the provider registered.
         row('Portal address', 'portal', 'url'); row('MAC address', 'mac');
         setupEl.appendChild(U.el('div', 'net', 'The portal address your provider gave for a MAG box (it often ends in /c/), and the MAC address they registered, like 00:1A:79:12:34:56.'));
-        row('Serial number (optional)', 'sn');
+        // The labels through I18n.t so the text finder (scripts/i18n-check.js) sees them; I18n.page leaves them as they are.
+        row(I18n.t('Serial number (optional)'), 'sn');
+        // What else the provider may have set the portal up with (discussion #248): the box, and its device ids.
+        var md = U.el('div', 'field'); md.appendChild(U.el('label', '', 'Box model'));
+        md.appendChild(pick(p.model || I18n.t('Automatic'), nextModel));
+        setupEl.appendChild(md); fields.push({ el: md, kind: 'model' });
+        row(I18n.t('Device ID 1 (optional)'), 'id1'); row(I18n.t('Device ID 2 (optional)'), 'id2');
       }
       else row('Playlist URL', 'm3u', 'url');
       if (!editing) row('Guide URL (optional)', 'guide', 'url');
@@ -255,10 +261,12 @@ var App = (function () {
       render();
       return true;
     }
+    // ◀ ▶ on Box model: Automatic, then each MAG box (Settings.BOX_MODELS), round.
+    function nextModel(d) { var l = Settings.BOX_MODELS, i = l.indexOf(p.model || ''); p.model = l[(Math.max(i, 0) + (d || 1) + l.length) % l.length]; if (!p.model) delete p.model; render(); }
     function nextType(d) { var order = editing ? ['xtream', 'm3u', 'stalker'] : ['link', 'xtream', 'm3u', 'stalker']; p.type = order[(order.indexOf(p.type) + (d || 1) + order.length) % order.length]; render(); }
     function current() {
       var t = Object.assign({}, p);
-      ['server', 'user', 'pass', 'm3u', 'portal', 'mac', 'sn'].forEach(function (k) { if (t[k]) t[k] = String(t[k]).trim(); });
+      ['server', 'user', 'pass', 'm3u', 'portal', 'mac', 'sn', 'id1', 'id2'].forEach(function (k) { if (t[k]) t[k] = String(t[k]).trim(); });
       if (t.guide && t.guide.trim()) t.epgSources = [{ url: t.guide.trim(), offset: 0 }];
       return Store.normalize(t);
     }
@@ -282,7 +290,7 @@ var App = (function () {
       if (!test.name) test.name = test.type === 'xtream' ? (test.user || 'Xtream') : test.type === 'stalker' ? 'Stalker portal' : 'M3U playlist';
       if (test.guide && test.guide.trim()) test.epgSources = [{ url: test.guide.trim(), offset: 0 }];
       delete test.guide;
-      ['server', 'user', 'pass', 'm3u', 'portal', 'mac', 'sn'].forEach(function (k) { if (test[k]) test[k] = String(test[k]).trim(); });
+      ['server', 'user', 'pass', 'm3u', 'portal', 'mac', 'sn', 'id1', 'id2'].forEach(function (k) { if (test[k]) test[k] = String(test[k]).trim(); });
       if (test.type === 'stalker' && !(/^https?:\/\//i.test(test.portal || '') && Source.stalkerMac(test.mac))) { msg.className = 'msg err'; msg.textContent = 'Enter the portal address (starting with http) and the MAC address, like 00:1A:79:12:34:56.'; return; }
       if (test.type === 'stalker') test.mac = Source.stalkerMac(test.mac);
       if (test.type === 'xtream' && !(test.server && ((test.user && test.pass) || Source.credsFromLink(test.server)))) { msg.className = 'msg err'; msg.textContent = 'Enter the server, username and password.'; return; }
@@ -330,12 +338,14 @@ var App = (function () {
         else if (cur.kind === 'lang') nextLang(a === 'left' ? -1 : 1);
         else if (cur.toggle && document.activeElement !== cur.input) cur.toggle();
         else if (cur.kind === 'type') nextType(a === 'left' ? -1 : 1);
+        else if (cur.kind === 'model') nextModel(a === 'left' ? -1 : 1);
         else if ((cur.kind === 'go' || cur.kind === 'test' || cur.kind === 'log' || cur.kind === 'report') && a === 'right' && fields[f + 1]) { f++; paint(); }
         else if ((cur.kind === 'test' || cur.kind === 'log' || cur.kind === 'report' || cur.kind === 'cancel') && a === 'left') { f--; paint(); }
       }
       else if (a === 'ok') {
         if (cur.kind === 'input') cur.input.focus();
         else if (cur.kind === 'type') nextType();
+        else if (cur.kind === 'model') nextModel(1);
         else if (cur.kind === 'lang') nextLang(1);
         else if (cur.kind === 'go') connect();
         else if (cur.kind === 'net') toggleNet();

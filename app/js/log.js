@@ -42,7 +42,7 @@ var Log = (function () {
       // A Stalker portal's server, when its link carries the MAC or a play token.
       .replace(/(\b[a-z][a-z0-9+.-]*:\/\/)([^\/\s"'<>]+)(\/[^\s"'<>]*?[?&](?:mac|play_token)=)/gi, function (m, a, h, b) { return /^(localhost|127\.)/.test(h) ? m : a + '<provider>' + b; })
       .replace(/\/media-stream\/[a-f0-9]{48}/gi, '/media-stream/***')
-      .replace(/([?&](?:sig|signature|token|auth|key|expires|hash|md5|stb|play_token|stream_token|mac|sn|serial|device_id)=)[^&\s"']*/gi, '$1***')
+      .replace(/([?&](?:sig|signature|token|auth|key|expires|hash|md5|stb|play_token|stream_token|mac|sn|serial|device_id2?)=)[^&\s"']*/gi, '$1***')
       /* A login or token as a part of a link's path (http://server/iptv/LFHEHUY57267Z8/204/index.m3u8, issues #169 and
          #170): a part of 10 or more letters and digits mixed (base64's = and + too: issue #243's signed path), no dot,
          is masked.  A channel number, a file name

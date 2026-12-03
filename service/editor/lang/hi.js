@@ -2244,5 +2244,8 @@ I18n.add('hi', {
   "Together they are too big for a playlist (40 MB at most).": "साथ में ये प्लेलिस्ट के लिए बहुत बड़ी हैं (ज़्यादा से ज़्यादा 40 MB)।",
   "Box model": "बॉक्स मॉडल",
   "Nothing playing": "कुछ नहीं चल रहा",
-  "Playing": "चल रहा है"
+  "Playing": "चल रहा है",
+  "Device ID 1 (optional)": "डिवाइस ID 1 (वैकल्पिक)",
+  "Device ID 2 (optional)": "डिवाइस ID 2 (वैकल्पिक)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "पोर्टल का पता जो आपके प्रोवाइडर ने MAG बॉक्स के लिए दिया, और MAC पता जो उन्होंने रजिस्टर किया।  सीरियल नंबर और डिवाइस ID तभी, जब प्रोवाइडर ने दिए हों।"
 });

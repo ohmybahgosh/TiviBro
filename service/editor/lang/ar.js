@@ -2244,5 +2244,8 @@ I18n.add('ar', {
   "Together they are too big for a playlist (40 MB at most).": "معًا هي أكبر من أن تكون قائمة تشغيل واحدة (40 ميغابايت على الأكثر).",
   "Box model": "طراز الجهاز",
   "Nothing playing": "لا شيء قيد التشغيل",
-  "Playing": "قيد التشغيل"
+  "Playing": "قيد التشغيل",
+  "Device ID 1 (optional)": "معرّف الجهاز 1 (اختياري)",
+  "Device ID 2 (optional)": "معرّف الجهاز 2 (اختياري)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "عنوان البوابة الذي أعطاه مزوّدك لجهاز MAG، وعنوان MAC الذي سجّلوه.  الرقم التسلسلي ومعرّفات الجهاز فقط إذا أعطاك مزوّدك إياها."
 });

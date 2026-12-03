@@ -417,7 +417,7 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
         top()
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Key(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), { onKey("back") })
-            Key(Icons.Rounded.Home, tr("Channels"), { onAction("live") })
+            Key(Icons.Rounded.Home, tr("Home"), { onAction("home") })      // the TV's start screen (the Guide, or Channels)
             Key(Icons.Rounded.Keyboard, tr("Type a search"), onType)
             Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad)
         }

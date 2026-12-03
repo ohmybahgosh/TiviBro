@@ -2244,5 +2244,8 @@ I18n.add('hr', {
   "Together they are too big for a playlist (40 MB at most).": "Zajedno su prevelike za playlistu (najviše 40 MB).",
   "Box model": "Model uređaja",
   "Nothing playing": "Ništa se ne reproducira",
-  "Playing": "Reproducira se"
+  "Playing": "Reproducira se",
+  "Device ID 1 (optional)": "ID uređaja 1 (neobavezno)",
+  "Device ID 2 (optional)": "ID uređaja 2 (neobavezno)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Adresa portala koju je davatelj dao za MAG uređaj i MAC adresa koju je registrirao.  Serijski broj i ID uređaja samo ako ti ih je davatelj dao."
 });

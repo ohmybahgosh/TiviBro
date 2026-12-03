@@ -1460,6 +1460,20 @@ var Settings = (function () {
         p.model = v; persist(p); paint();
         if (!p.off) App.refresh(true, active ? undefined : p.id);
       }));
+    /* What else a box sends besides the MAC (discussion #248): a portal that checks them needs the ones the provider
+       gave.  Empty: made from the MAC (service/stalker.js login), as most players do. */
+    if (stk) [['sn', T('Serial number')], ['id1', T('Device ID 1')], ['id2', T('Device ID 2')]].forEach(function (f) {
+      out.push(action(f[1], T('Only if your provider gave you one.  Empty: made from the MAC address.'), function () {
+        UI.prompt(f[1], p[f[0]] || '', function (v) {
+          v = v.trim();
+          if (/\s/.test(v) || v.length > 128) { U.toast('That has spaces in it or is too long'); return; }
+          if (v === (p[f[0]] || '')) return;
+          if (v) p[f[0]] = v; else delete p[f[0]];
+          persist(p); build();
+          if (!p.off) App.refresh(true, active ? undefined : p.id);
+        }, T('Empty: made from the MAC address.  Typing is easier from the phone app.'));
+      }, function () { return p[f[0]] ? (p[f[0]].length > 20 ? p[f[0]].slice(0, 20) + '…' : p[f[0]]) : T('From the MAC'); }));
+    });
     out.push(action('User-Agent', 'Only if your provider asks for a specific one.  Sent by the network helper for this playlist.', function () {
       UI.prompt('User-Agent (empty = default)', p.ua || '', function (v) { p.ua = v.trim(); persist(p); build(); U.toast(p.ua ? 'User-Agent set.  Reload channels to use it everywhere.' : 'Default User-Agent'); });
     }, function () { return p.ua ? p.ua.slice(0, 28) + (p.ua.length > 28 ? '…' : '') : 'Default'; }));
@@ -4154,6 +4168,6 @@ var Settings = (function () {
   function regain() { UI.setHandler(keys); build(); }
   // The home too when it's showing (the language can change while it is: the TV's own, or a dictionary still loading).
   function redraw() { if (document.getElementById('viewSettings').classList.contains('hidden')) return; if (onHome) homeBuild(); else build(); }
-  return { capturing: function () { return !!cap; }, dns: { ids: DNS_IDS, names: DNS_NAMES, ask: askDns }, open: open, openFrom: openFrom, redraw: redraw, regain: regain, assignGuide: assignGuide, section: section, showRow: showRow, openPlaylist: openPlaylist, openTeams: openTeams, live: live, reset: function () { stack = []; sel = 0; }, phone: forPhone, placeHelp: function () { var h = document.getElementById('setHelp'); if (h && !h.classList.contains('empty')) underNow(h); },
+  return { BOX_MODELS: BOX_MODELS, capturing: function () { return !!cap; }, dns: { ids: DNS_IDS, names: DNS_NAMES, ask: askDns }, open: open, openFrom: openFrom, redraw: redraw, regain: regain, assignGuide: assignGuide, section: section, showRow: showRow, openPlaylist: openPlaylist, openTeams: openTeams, live: live, reset: function () { stack = []; sel = 0; }, phone: forPhone, placeHelp: function () { var h = document.getElementById('setHelp'); if (h && !h.classList.contains('empty')) underNow(h); },
     LOOK: { ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, THEMES: THEMES, THEME_NAMES: THEME_NAMES, THEME_INK: THEME_INK } };
 })();

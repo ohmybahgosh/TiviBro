@@ -3462,5 +3462,15 @@ I18n.add('hr', {
   "Groups beside the channels": "Grupe pokraj kanala",
   "Groups as a bar over the channels": "Grupe kao traka iznad kanala",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Kao traka: bez stupca grupa, pa su kanali veći, s nazivom grupe iznad njih.  Lijevo i desno mijenjaju grupu, a Natrag otvara traku izbornika.",
-  "◀ ▶  groups": "◀ ▶  grupe"
+  "◀ ▶  groups": "◀ ▶  grupe",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "Prazno: izrađuje se iz MAC adrese.  Tipkanje je lakše iz aplikacije za mobitel.",
+  "From the MAC": "Iz MAC adrese",
+  "Serial number": "Serijski broj",
+  "That has spaces in it or is too long": "Ima razmake ili je predugo",
+  "Device ID 1 (optional)": "ID uređaja 1 (neobavezno)",
+  "Device ID 2 (optional)": "ID uređaja 2 (neobavezno)",
+  "Device ID 1": "ID uređaja 1",
+  "Device ID 2": "ID uređaja 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "Samo ako ti ga je davatelj dao.  Prazno: izrađuje se iz MAC adrese.",
+  "Serial number (optional)": "Serijski broj (neobavezno)"
 });

@@ -2710,5 +2710,15 @@ I18n.add('fr', {
   "Groups beside the channels": "Groupes à côté des chaînes",
   "Groups as a bar over the channels": "Groupes en barre au-dessus des chaînes",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "En barre : plus de colonne des groupes, les chaînes sont donc plus grandes, avec le nom du groupe au-dessus.  Gauche et Droite changent de groupe, et Retour ouvre la barre de menu.",
-  "◀ ▶  groups": "◀ ▶  groupes"
+  "◀ ▶  groups": "◀ ▶  groupes",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "Vide : créé à partir de l'adresse MAC.  La saisie est plus facile depuis l'application mobile.",
+  "From the MAC": "Depuis la MAC",
+  "Serial number": "Numéro de série",
+  "That has spaces in it or is too long": "Contient des espaces ou est trop long",
+  "Device ID 1 (optional)": "ID d'appareil 1 (facultatif)",
+  "Device ID 2 (optional)": "ID d'appareil 2 (facultatif)",
+  "Device ID 1": "ID d'appareil 1",
+  "Device ID 2": "ID d'appareil 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "Seulement si votre fournisseur vous en a donné un.  Vide : créé à partir de l'adresse MAC.",
+  "Serial number (optional)": "Numéro de série (facultatif)"
 });

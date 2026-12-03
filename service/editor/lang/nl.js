@@ -2244,5 +2244,8 @@ I18n.add('nl', {
   "Together they are too big for a playlist (40 MB at most).": "Samen zijn ze te groot voor een afspeellijst (hooguit 40 MB).",
   "Box model": "Boxmodel",
   "Nothing playing": "Er speelt niets",
-  "Playing": "Wordt afgespeeld"
+  "Playing": "Wordt afgespeeld",
+  "Device ID 1 (optional)": "Apparaat-ID 1 (optioneel)",
+  "Device ID 2 (optional)": "Apparaat-ID 2 (optioneel)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Het portaladres dat je provider voor een MAG-box gaf, en het MAC-adres dat ze registreerden.  Een serienummer en apparaat-ID's alleen als je provider ze gaf."
 });

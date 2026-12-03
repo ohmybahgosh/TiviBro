@@ -3462,5 +3462,15 @@ I18n.add('hi', {
   "Groups beside the channels": "ग्रुप चैनलों के बगल में",
   "Groups as a bar over the channels": "ग्रुप चैनलों के ऊपर बार में",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "बार में: ग्रुप का कॉलम नहीं, इसलिए चैनल बड़े दिखते हैं, ऊपर ग्रुप के नाम के साथ।  बाएँ और दाएँ से ग्रुप बदलता है, और Back से मेन्यू बार खुलता है।",
-  "◀ ▶  groups": "◀ ▶  ग्रुप"
+  "◀ ▶  groups": "◀ ▶  ग्रुप",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "खाली: MAC पते से बनता है।  फ़ोन ऐप से टाइप करना आसान है।",
+  "From the MAC": "MAC से",
+  "Serial number": "सीरियल नंबर",
+  "That has spaces in it or is too long": "इसमें स्पेस है या यह बहुत लंबा है",
+  "Device ID 1 (optional)": "डिवाइस ID 1 (वैकल्पिक)",
+  "Device ID 2 (optional)": "डिवाइस ID 2 (वैकल्पिक)",
+  "Device ID 1": "डिवाइस ID 1",
+  "Device ID 2": "डिवाइस ID 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "तभी, जब प्रोवाइडर ने दिया हो।  खाली: MAC पते से बनता है।",
+  "Serial number (optional)": "सीरियल नंबर (वैकल्पिक)"
 });

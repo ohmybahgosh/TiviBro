@@ -347,7 +347,7 @@ var Source = (function () {
     return e.message || String(e);
   }
 
-  function sig(p) { return U.hash([p.id, p.type, p.server, p.user, p.pass, p.m3u].concat(p.type === 'stalker' ? [p.portal, p.mac, p.sn].concat(p.model ? [p.model] : []) : []).join('|')); }
+  function sig(p) { return U.hash([p.id, p.type, p.server, p.user, p.pass, p.m3u].concat(p.type === 'stalker' ? [p.portal, p.mac, p.sn].concat(p.model ? [p.model] : [], p.id1 || p.id2 ? [p.id1 || '', p.id2 || ''] : []) : []).join('|')); }
 
   function cred(p) { return encodeURIComponent(p.user) + '/' + encodeURIComponent(p.pass); }
   /* Every channel plays from its own playlist's server and login (Store.plOf: with several playlists on,

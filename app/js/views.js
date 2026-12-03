@@ -1025,6 +1025,8 @@ var Views = (function () {
       case 'recordings': if (typeof Record !== 'undefined') { if (full) exitFull(true); Record.open(); } return;
       case 'playpause': playPause(); return;
       case 'guide': leaveTo('guide'); return;
+      // The phone remote's Home key: the start screen (Settings > Appearance > Start screen), from anywhere.
+      case 'home': leaveTo(home()); return;
       case 'search': leaveTo('search'); return;
       case 'settings': leaveTo('settings'); return;
       case 'editor': WebEdit.showJoin(); return;

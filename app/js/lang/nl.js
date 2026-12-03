@@ -3475,5 +3475,15 @@ I18n.add('nl', {
   "Groups beside the channels": "Groepen naast de zenders",
   "Groups as a bar over the channels": "Groepen als balk boven de zenders",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "Als balk: geen groepenkolom, dus grotere zenders, met de naam van de groep erboven.  Links en Rechts wisselen van groep, en Terug opent de menubalk.",
-  "◀ ▶  groups": "◀ ▶  groepen"
+  "◀ ▶  groups": "◀ ▶  groepen",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "Leeg: gemaakt van het MAC-adres.  Typen gaat makkelijker in de telefoon-app.",
+  "From the MAC": "Uit het MAC-adres",
+  "Serial number": "Serienummer",
+  "That has spaces in it or is too long": "Dat bevat spaties of is te lang",
+  "Device ID 1 (optional)": "Apparaat-ID 1 (optioneel)",
+  "Device ID 2 (optional)": "Apparaat-ID 2 (optioneel)",
+  "Device ID 1": "Apparaat-ID 1",
+  "Device ID 2": "Apparaat-ID 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "Alleen als je provider er een gaf.  Leeg: gemaakt van het MAC-adres.",
+  "Serial number (optional)": "Serienummer (optioneel)"
 });

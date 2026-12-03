@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Stalker portals: Box model when you add one, and device IDs** (discussion #248): the TV's own set-up screen now has Box model too, so a portal that only lets in a MAG270 can be added straight away.  A portal that checks the box's device IDs or serial number gets the ones your provider gave you, typed in when you add it (TV, phone app or web editor) or later in Settings > Playlists and accounts > the portal.
+
+- **The phone remote's Home button opens your start screen** (the Guide, or Channels if TiviBro starts there), from anywhere, fullscreen included.  It always opened the Channels screen before.
+
 - **A second layout for the Channels screen, with the groups as a bar over the channels** (discussion #250): Settings > Appearance > Channels screen layout.  The group column goes, so the channel list is wider with larger names, logos and programme titles, and the preview is larger too.  Left and Right change the group, Up and Down move through the channels, and Back opens the menu bar.
 
 - **Roomier quick buttons in the phone app:** two wide tiles a row, each with its full name, a bigger icon and what it's set to now.

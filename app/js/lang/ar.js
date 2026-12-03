@@ -3462,5 +3462,15 @@ I18n.add('ar', {
   "Groups beside the channels": "المجموعات بجانب القنوات",
   "Groups as a bar over the channels": "المجموعات كشريط فوق القنوات",
   "As a bar: no group column, so the channels are larger, with the group's name over them.  Left and Right change the group, and Back opens the menu bar.": "كشريط: بدون عمود المجموعات، فتصبح القنوات أكبر واسم المجموعة فوقها.  يمين ويسار يغيّران المجموعة، والرجوع يفتح شريط القائمة.",
-  "◀ ▶  groups": "◀ ▶  المجموعات"
+  "◀ ▶  groups": "◀ ▶  المجموعات",
+  "Empty: made from the MAC address.  Typing is easier from the phone app.": "فارغ: يُنشأ من عنوان MAC.  الكتابة أسهل من تطبيق الهاتف.",
+  "From the MAC": "من عنوان MAC",
+  "Serial number": "الرقم التسلسلي",
+  "That has spaces in it or is too long": "فيه مسافات أو أنه طويل جدًا",
+  "Device ID 1 (optional)": "معرّف الجهاز 1 (اختياري)",
+  "Device ID 2 (optional)": "معرّف الجهاز 2 (اختياري)",
+  "Device ID 1": "معرّف الجهاز 1",
+  "Device ID 2": "معرّف الجهاز 2",
+  "Only if your provider gave you one.  Empty: made from the MAC address.": "فقط إذا أعطاك مزوّدك واحدًا.  فارغ: يُنشأ من عنوان MAC.",
+  "Serial number (optional)": "الرقم التسلسلي (اختياري)"
 });

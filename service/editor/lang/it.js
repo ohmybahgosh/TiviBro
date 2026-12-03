@@ -2244,5 +2244,8 @@ I18n.add('it', {
   "Together they are too big for a playlist (40 MB at most).": "Insieme sono troppo grandi per una playlist (al massimo 40 MB).",
   "Box model": "Modello del box",
   "Nothing playing": "Niente in riproduzione",
-  "Playing": "In riproduzione"
+  "Playing": "In riproduzione",
+  "Device ID 1 (optional)": "ID dispositivo 1 (facoltativo)",
+  "Device ID 2 (optional)": "ID dispositivo 2 (facoltativo)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "L'indirizzo del portale che il tuo provider ha dato per un box MAG, e l'indirizzo MAC che ha registrato.  Numero di serie e ID dispositivo solo se il provider te li ha dati."
 });

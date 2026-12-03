@@ -2244,5 +2244,8 @@ I18n.add('uk', {
   "Together they are too big for a playlist (40 MB at most).": "Разом вони завеликі для плейлиста (не більше 40 МБ).",
   "Box model": "Модель приставки",
   "Nothing playing": "Нічого не відтворюється",
-  "Playing": "Відтворюється"
+  "Playing": "Відтворюється",
+  "Device ID 1 (optional)": "ID пристрою 1 (необов'язково)",
+  "Device ID 2 (optional)": "ID пристрою 2 (необов'язково)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Адреса порталу, яку провайдер дав для приставки MAG, і MAC-адреса, яку він зареєстрував.  Серійний номер та ID пристрою лише якщо провайдер їх дав."
 });

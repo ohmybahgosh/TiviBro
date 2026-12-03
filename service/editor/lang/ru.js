@@ -2250,5 +2250,8 @@ I18n.add('ru', {
   "Together they are too big for a playlist (40 MB at most).": "Вместе они слишком большие для плейлиста (не больше 40 МБ).",
   "Box model": "Модель приставки",
   "Nothing playing": "Ничего не воспроизводится",
-  "Playing": "Воспроизводится"
+  "Playing": "Воспроизводится",
+  "Device ID 1 (optional)": "ID устройства 1 (необязательно)",
+  "Device ID 2 (optional)": "ID устройства 2 (необязательно)",
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Адрес портала, который провайдер дал для приставки MAG, и MAC-адрес, который он зарегистрировал.  Серийный номер и ID устройства только если провайдер их дал."
 });
