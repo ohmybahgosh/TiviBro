@@ -2227,5 +2227,19 @@ I18n.add('ar', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "أو ملف قائمة تشغيل من هذا الكمبيوتر أو الهاتف (m3u. أو m3u8.)",
   "Sending the file to the TV…": "جارٍ إرسال الملف إلى التلفزيون…",
   "That file is too big for a playlist (40 MB at most).": "هذا الملف أكبر من أن يكون قائمة تشغيل (الحد الأقصى 40 ميغابايت).",
-  "The TV didn't keep the file.": "لم يحتفظ التلفزيون بالملف."
+  "The TV didn't keep the file.": "لم يحتفظ التلفزيون بالملف.",
+  "That file is empty.": "هذا الملف فارغ.",
+  "A file on this TV": "ملف على هذا التلفاز",
+  "Add its channels to the ones this playlist has, instead of replacing them": "أضف قنواته إلى قنوات قائمة التشغيل هذه بدلًا من استبدالها",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "ملف ‎.m3u أو ‎.m3u8 بحجم 40 ميغابايت على الأكثر (اختر عدة ملفات لتصنع منها قائمة تشغيل واحدة).  يحتفظ التلفاز بنسخة منه ويقرأ القنوات منها.",
+  "Choose a new file…": "اختر ملفًا جديدًا…",
+  "Choose other files…": "اختر ملفات أخرى…",
+  "Every channel in that file is already in this playlist.": "كل قنوات هذا الملف موجودة بالفعل في قائمة التشغيل هذه.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "أو ملف قائمة تشغيل من هذا الكمبيوتر أو الهاتف (‎.m3u، ‎.m3u8؛ اختر عدة ملفات لتصنع منها قائمة تشغيل واحدة)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "أو استخدم ملف قائمة تشغيل بدلًا من ذلك (‎.m3u، ‎.m3u8)",
+  "Or use a playlist file instead…": "أو استخدم ملف قائمة تشغيل بدلًا من ذلك…",
+  "Replace it with a file (.m3u, .m3u8)": "استبدله بملف (‎.m3u، ‎.m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "هذه ليست قائمة تشغيل M3U: لا يوجد فيها سطر #EXTM3U أو #EXTINF.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "قائمة التشغيل هذه ملف محفوظ على التلفاز.  تبقى مجموعاتك ومفضلتك والأسماء التي غيّرتها مع القنوات الموجودة في الملف الجديد أيضًا.",
+  "Together they are too big for a playlist (40 MB at most).": "معًا هي أكبر من أن تكون قائمة تشغيل واحدة (40 ميغابايت على الأكثر)."
 });

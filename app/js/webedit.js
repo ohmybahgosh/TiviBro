@@ -107,6 +107,7 @@ var WebEdit = (function () {
         // Never the address itself (it can hold a login): the host, the file name, and a fingerprint the
         // editor matches against its list of free guides.
         exp: p.exp || 0,
+        file: Store.isFile(p.m3u) ? p.m3u : '',      // sent as a file: its address on the TV, for Add another file
         epgSources: (p.epgSources || []).map(function (x) { return { host: host(x.url), file: fileOf(x.url), id: U.hash(String(x.url).trim()), offset: x.offset || 0 }; }) };
     });
   }
@@ -570,7 +571,7 @@ var WebEdit = (function () {
       if (!p.name) p.name = xc ? (p.user || 'Xtream') : stk ? 'Stalker portal' : 'M3U playlist';
       if (clean(a.epg)) p.epgSources = [{ url: clean(a.epg), offset: 0 }];
       p.id = 'p' + Date.now().toString(36);
-      return loadAndSave(p).then(function (data) {
+      return loadAndSave(p).catch(function (e) { Store.forgetFile(p.m3u); throw e; }).then(function (data) {   // a file sent for it isn't kept
         if (!a.use && Store.settings.playlists.length === 1) { a.use = true; App.tourNext(); }   // first playlist on a fresh TV: then the set-up tour
         var vod = data.vodSkipped ? MJ('  ', M('Left out {n} movies and series episodes: a list this big keeps its live channels.', { n: data.vodSkipped.toLocaleString() })) : '';
         activity('Added ' + p.name + ': ' + data.channels.length.toLocaleString() + ' channels.' + vod + (a.use ? '  Opening the guide…' : ''), 'ok');
@@ -595,10 +596,16 @@ var WebEdit = (function () {
         if (clean(a.sn)) test.sn = clean(a.sn);
       }
       else { if (clean(a.server)) test.server = clean(a.server); if (clean(a.user)) test.user = clean(a.user); if (clean(a.pass)) test.pass = clean(a.pass); }
-      return loadAndSave(test).then(function (data) {
+      /* A playlist file sent again (Edit > Replace it with a file, or Add another file to it, discussion #246): the
+         new file is kept only if it loads, and the old one is let go once the playlist uses the new one. */
+      var was = p.m3u, file = Store.isFile(test.m3u);
+      return loadAndSave(test).catch(function (e) { if (test.m3u !== was) Store.forgetFile(test.m3u); throw e; }).then(function (data) {
         Object.assign(p, test);
+        if (was !== p.m3u) Store.forgetFile(was);
         if (p.id === Store.settings.active) App.switchPlaylist(p.id);
         else if (Library.otherIds().indexOf(p.id) >= 0) App.reopenOther(p.id);
+        if (file && +a.added > 0) return { msg: MJ(MN(+a.added, 'Added {n} channel from the file.', 'Added {n} channels from the file.'), '  ', MN(data.channels.length, 'The playlist has {n} channel now.', 'The playlist has {n} channels now.')) };
+        if (file) return { msg: MN(data.channels.length, 'The new file works: {n} channel.  Saved.', 'The new file works: {n} channels.  Saved.') };
         return { msg: MN(data.channels.length, 'New login works: {n} channel.  Saved.', 'New login works: {n} channels.  Saved.') };
       });
     },
@@ -765,7 +772,14 @@ var WebEdit = (function () {
       });
     },
     // The editor's checklist ticks "Download a backup" from this (any phone or computer, any time).
-    backup: function () { return Backup.create().then(function (b) { Store.settings.lastBackup = Date.now(); Store.saveSettings(); lastSig = ''; return { msg: M('Backup ready'), data: b }; }); },
+    backup: function () {
+      return Backup.create().then(function (b) {
+        Store.settings.lastBackup = Date.now(); Store.saveSettings(); lastSig = '';
+        // Playlist files too big for it (or unreadable): said, so they can be sent again after a restore.
+        var left = b.filesLeft ? MJ('  ', M('Not in it: the file of {x}.  Keep that file to send it again after restoring.', { x: b.filesLeft.join(', ') })) : '';
+        return { msg: MJ(M('Backup ready'), left), data: b };
+      });
+    },
     restore: function (a) {
       activity('Restoring your backup…');
       return Backup.restore(a.data).then(function (info) {
@@ -991,11 +1005,39 @@ var WebEdit = (function () {
 })();
 
 /* Backup and restore of everything TiviBro keeps: settings, every playlist (with its login),
-   and each playlist's groups, favorites, hidden items, renames and guide assignments.
-   Channel lists and the guide are not included; they reload from the provider. */
+   and each playlist's groups, favorites, hidden items, renames and guide assignments, and the playlists sent as
+   files (gzipped, up to FILES_MAX in all).  Channel lists and the guide are not included; they reload from the
+   provider. */
 var Backup = (function () {
   'use strict';
   var KEEP_LOCAL = ['editorPass', 'editorPort', 'editorPortRandom', 'keyAliases', 'lastBackup', 'sawPointer', 'sawInfo'];   // belong to this TV, not the backup
+  var FILES_MAX = 12 * 1024 * 1024;   // gzipped and in base64: a sealed backup must still fit the restore's 25 MB
+
+  /* The playlists sent as files (service/m3ufiles.js), packed by the helper: { files: { address: gzip base64 },
+     left: names of the playlists whose file didn't fit or couldn't be read }.  Nothing when the helper is away. */
+  function packFiles(pls) {
+    var out = { files: {}, left: [] }, size = 0;
+    var list = pls.filter(function (p) { return Store.isFile(p.m3u); });
+    return list.reduce(function (chain, p) {
+      return chain.then(function () {
+        if (out.files[p.m3u]) return;
+        var r = Store.fileCall('/live/file-pack', { u: p.m3u });
+        if (!r) { out.left.push(p.name || 'Playlist'); return; }
+        return r.then(function (j) {
+          if (!j || !j.gz || size + j.gz.length > FILES_MAX) { out.left.push(p.name || 'Playlist'); return; }
+          size += j.gz.length; out.files[p.m3u] = j.gz;
+        }, function () { out.left.push(p.name || 'Playlist'); });
+      });
+    }, Promise.resolve()).then(function () { return out; });
+  }
+  // A backup's playlist files put back on this TV under their own addresses, before its settings are used.
+  function unpackFiles(files) {
+    return Promise.all(Object.keys(files || {}).map(function (u) {
+      var r = Store.isFile(u) && Store.fileCall('/live/file-unpack', { u: u, gz: files[u] });
+      if (!r) return null;
+      return r.then(function (j) { if (j && j.error) Log.warn('backup', 'Playlist file not put back: ' + j.error); }, function () { Log.warn('backup', 'Playlist file not put back'); });
+    }));
+  }
 
   // Everything needed to rebuild this setup on a fresh TV: settings, every playlist with its login,
   // each playlist's edits, and each playlist's restore points.  The helper encrypts it before it
@@ -1009,8 +1051,11 @@ var Backup = (function () {
     KEEP_LOCAL.forEach(function (k) { delete s[k]; });
     return Promise.all(s.playlists.map(function (p) {
       return Store.bigGet('snaps:' + p.id).then(function (l) { if (Array.isArray(l) && l.length) snaps[p.id] = l; }, function () {});
-    })).then(function () {
-      return { app: 'TiviBro', kind: 'backup', format: 2, version: TIVIBRO_VERSION, created: new Date().toISOString(), settings: s, edits: edits, snaps: snaps };
+    })).then(function () { return packFiles(s.playlists); }).then(function (f) {
+      var b = { app: 'TiviBro', kind: 'backup', format: 2, version: TIVIBRO_VERSION, created: new Date().toISOString(), settings: s, edits: edits, snaps: snaps };
+      if (Object.keys(f.files).length) b.files = f.files;
+      if (f.left.length) { b.filesLeft = f.left; Log.warn('backup', f.left.length + ' playlist file(s) left out of the backup'); }
+      return b;
     });
   }
   function check(b) {
@@ -1020,6 +1065,10 @@ var Backup = (function () {
   }
   function restore(b) {
     check(b);
+    return unpackFiles(b.files).then(function () { return restoreSettings(b); });
+  }
+  // The backup's settings, edits and restore points in place of this TV's (TiviBro restarts after).
+  function restoreSettings(b) {
     Store.freeze();
     var cur = Store.settings, next = JSON.parse(JSON.stringify(b.settings));
     KEEP_LOCAL.forEach(function (k) { if (cur[k] != null) next[k] = cur[k]; });

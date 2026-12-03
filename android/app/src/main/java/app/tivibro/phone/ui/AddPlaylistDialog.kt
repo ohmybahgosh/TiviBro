@@ -55,15 +55,17 @@ private val TYPES get() = listOf(
 )
 
 @Composable
-fun AddPlaylistDialog(model: AppModel, id: String, onDone: (added: Boolean) -> Unit) = PlaylistDialog(model, id, null, "", "", onDone)
+fun AddPlaylistDialog(model: AppModel, id: String, onDone: (added: Boolean) -> Unit) = PlaylistDialog(model, id, null, "", "", "", onDone)
 
 /** A playlist's connection changed from the phone (Settings > Playlists and accounts > the playlist > Connection): its type stays,
-    and a field left blank keeps what the TV has.  [now]: the server, list or portal it uses now. */
+    and a field left blank keeps what the TV has.  [now]: the server, list or portal it uses now.  A playlist sent as a file
+    (type "file", [ref] its address on the TV): a new file replaces it, or its channels are added to it. */
 @Composable
-fun EditPlaylistDialog(model: AppModel, id: String, plId: String, plType: String, now: String, onDone: (changed: Boolean) -> Unit) = PlaylistDialog(model, id, plId, plType, now, onDone)
+fun EditPlaylistDialog(model: AppModel, id: String, plId: String, plType: String, now: String, onDone: (changed: Boolean) -> Unit, ref: String = "") =
+    PlaylistDialog(model, id, plId, plType, now, ref, onDone)
 
 @Composable
-private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editType: String, now: String, onDone: (added: Boolean) -> Unit) {
+private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editType: String, now: String, ref: String, onDone: (added: Boolean) -> Unit) {
     val scope = rememberCoroutineScope()
     val editing = editId != null
     var type by remember { mutableStateOf(if (editing) editType.ifBlank { "xtream" } else "link") }
@@ -82,10 +84,11 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var tried by remember { mutableStateOf<List<String>>(emptyList()) }
-    // An M3U file picked on this phone (type "file").
-    var file by remember { mutableStateOf<android.net.Uri?>(null) }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) file = uri }
-    val ready = if (editing) listOf(name, server, user, pass, m3u, portal, mac, sn).any { it.isNotBlank() } else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); else -> link.isNotBlank() }
+    // M3U files picked on this phone (type "file", or an M3U playlist being edited): several make one playlist.
+    var files by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
+    var addTo by remember { mutableStateOf(false) }      // editing a file playlist: add the new file's channels to it
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if (uris.isNotEmpty()) files = uris }
+    val ready = if (editing) files.isNotEmpty() || listOf(name, server, user, pass, m3u, portal, mac, sn).any { it.isNotBlank() } else if (type == "file") files.isNotEmpty() else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); else -> link.isNotBlank() }
 
     fun add() {
         busy = true; error = null; tried = emptyList()
@@ -100,11 +103,12 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
         }
         scope.launch {
             try {
-                // A file goes to the TV first; then it's added by the address the TV gives it.
-                file?.takeIf { type == "file" }?.let { f ->
-                    val (ref, fname) = model.sendM3uFile(id, f)
-                    a.put("type", "m3u").put("m3u", ref)
-                    if (name.isBlank()) a.put("name", fname)
+                // Files go to the TV first; then the playlist is added (or changed) by the address the TV gives them.
+                if (files.isNotEmpty() && (type == "file" || type == "m3u")) {
+                    val sent = model.sendM3uFile(id, files, if (editing && type == "file" && addTo && ref.isNotBlank()) ref else null)
+                    a.put("type", "m3u").put("m3u", sent.ref)
+                    if (sent.added > 0) a.put("added", sent.added)
+                    if (name.isBlank() && !editing) a.put("name", sent.name)
                 }
                 model.say(model.addPlaylistWith(id, a)); onDone(true)
             }
@@ -138,14 +142,20 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                         OutlinedTextField(user, { user = it.trim() }, label = { Text(tr("Username")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
                         SecretField(pass, { pass = it }, tr("Password"), enabled = !busy)
                     }
-                    "m3u" -> OutlinedTextField(m3u, { m3u = it.trim() }, label = { Text(tr("Playlist address")) }, placeholder = { Text("http://provider.com/get.php?…&type=m3u_plus") }, enabled = !busy,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
+                    "m3u" -> {
+                        OutlinedTextField(m3u, { m3u = it.trim() }, label = { Text(tr("Playlist address")) }, placeholder = { Text("http://provider.com/get.php?…&type=m3u_plus") }, enabled = !busy && files.isEmpty(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
+                        // Editing: the playlist can become a file instead.
+                        if (editing) FilePick(files, !busy, tr("Or use a playlist file instead…")) { pick.launch(arrayOf("*/*")) }
+                    }
                     "file" -> {
-                        OutlinedButton(onClick = { pick.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                            Text(if (file == null) tr("Choose a file…") else tr("Choose another file…"))
+                        if (editing) Text(tr("This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too."), color = Muted, style = MaterialTheme.typography.bodySmall)
+                        FilePick(files, !busy, if (editing) tr("Choose a new file…") else tr("Choose a file…")) { pick.launch(arrayOf("*/*")) }
+                        if (editing && ref.isNotBlank()) Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { addTo = !addTo }, verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = addTo, onCheckedChange = { addTo = it }, enabled = !busy)
+                            Text(tr("Add its channels to the ones this playlist has, instead of replacing them"))
                         }
-                        file?.let { Text(it.lastPathSegment?.substringAfterLast('/') ?: "", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
-                        Text(tr("An .m3u or .m3u8 file, 40 MB at most.  The TV keeps a copy and reads its channels from it.  Send a new file to update it."), color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Text(tr("An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it."), color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
                     "stalker" -> {
                         OutlinedTextField(portal, { portal = it.trim() }, label = { Text(tr("Portal address")) }, placeholder = { Text("http://provider.com:8080/c/") }, singleLine = true, enabled = !busy,
@@ -178,6 +188,15 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
         confirmButton = { TextButton(enabled = !busy && ready, onClick = { add() }) { Text(if (editing) tr("Test and save") else tr("Add and test")) } },
         dismissButton = { TextButton(enabled = !busy, onClick = { onDone(false) }) { Text(tr("Cancel")) } },
     )
+}
+
+/** A button to pick M3U files, and the names of those picked. */
+@Composable
+private fun FilePick(files: List<android.net.Uri>, enabled: Boolean, label: String, pick: () -> Unit) {
+    OutlinedButton(onClick = pick, enabled = enabled, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(if (files.isEmpty()) label else tr("Choose other files…"))
+    }
+    files.forEach { Text(it.lastPathSegment?.substringAfterLast('/') ?: "", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
 }
 
 /** What the TV tried, from its log, for a playlist that wouldn't add (issue #87): folded away under the

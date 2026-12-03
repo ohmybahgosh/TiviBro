@@ -3457,5 +3457,16 @@ I18n.add('nl', {
   "{n} Jellyfin servers": ["{n} Jellyfin-server", "{n} Jellyfin-servers"],
   "{n} Plex server": ["{n} Plex-server", "{n} Plex-servers"],
   "{n} Plex servers": ["{n} Plex-server", "{n} Plex-servers"],
-  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ kiezen   OK volgende   Terug annuleren.  Typen gaat makkelijker in de app op je telefoon: Instellingen > Servers en opslag."
+  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ kiezen   OK volgende   Terug annuleren.  Typen gaat makkelijker in de app op je telefoon: Instellingen > Servers en opslag.",
+  "A file on this TV": "Een bestand op deze tv",
+  "Added {n} channel from the file.": ["{n} zender uit het bestand toegevoegd.", "{n} zenders uit het bestand toegevoegd."],
+  "Added {n} channels from the file.": ["{n} zender uit het bestand toegevoegd.", "{n} zenders uit het bestand toegevoegd."],
+  "Not in it: the file of {x}.  Keep that file to send it again after restoring.": "Niet erin: het bestand van {x}.  Bewaar dat bestand om het na het terugzetten opnieuw te sturen.",
+  "Playlist file": "Afspeellijstbestand",
+  "Replace it or add another file from the phone app or the web editor.": "Vervang het of voeg een ander bestand toe vanuit de telefoon-app of de webeditor.",
+  "Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).": "Gestuurd vanaf een telefoon of computer.  Om het te vervangen of er een ander bestand aan toe te voegen: de telefoon-app (deze pagina) of de webeditor (Afspeellijsten > Bewerken).",
+  "The new file works: {n} channel.  Saved.": ["Het nieuwe bestand werkt: {n} zender.  Opgeslagen.", "Het nieuwe bestand werkt: {n} zenders.  Opgeslagen."],
+  "The new file works: {n} channels.  Saved.": ["Het nieuwe bestand werkt: {n} zender.  Opgeslagen.", "Het nieuwe bestand werkt: {n} zenders.  Opgeslagen."],
+  "The playlist has {n} channel now.": ["De afspeellijst heeft nu {n} zender.", "De afspeellijst heeft nu {n} zenders."],
+  "The playlist has {n} channels now.": ["De afspeellijst heeft nu {n} zender.", "De afspeellijst heeft nu {n} zenders."]
 });

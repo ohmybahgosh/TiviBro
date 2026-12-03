@@ -2227,5 +2227,19 @@ I18n.add('uk', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Або файл плейлиста з цього комп'ютера чи телефона (.m3u, .m3u8)",
   "Sending the file to the TV…": "Надсилаємо файл на ТВ…",
   "That file is too big for a playlist (40 MB at most).": "Цей файл завеликий для плейлиста (не більше 40 МБ).",
-  "The TV didn't keep the file.": "ТВ не зберіг файл."
+  "The TV didn't keep the file.": "ТВ не зберіг файл.",
+  "That file is empty.": "Цей файл порожній.",
+  "A file on this TV": "Файл на цьому телевізорі",
+  "Add its channels to the ones this playlist has, instead of replacing them": "Додати його канали до каналів цього плейлиста, а не замінювати їх",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "Файл .m3u або .m3u8, не більше 40 МБ (виберіть кілька, щоб зробити з них один плейлист).  Телевізор зберігає копію і читає канали з неї.",
+  "Choose a new file…": "Вибрати новий файл…",
+  "Choose other files…": "Вибрати інші файли…",
+  "Every channel in that file is already in this playlist.": "Усі канали з цього файлу вже є в цьому плейлисті.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "Або файл плейлиста з цього комп'ютера чи телефона (.m3u, .m3u8; виберіть кілька, щоб зробити з них один плейлист)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "Або використати натомість файл плейлиста (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "Або використати натомість файл плейлиста…",
+  "Replace it with a file (.m3u, .m3u8)": "Замінити файлом (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Це не плейлист M3U: у ньому немає рядка #EXTM3U або #EXTINF.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Цей плейлист зберігається на телевізорі як файл.  Ваші групи, обране та перейменування залишаються в каналів, які є і в новому файлі.",
+  "Together they are too big for a playlist (40 MB at most).": "Разом вони завеликі для плейлиста (не більше 40 МБ)."
 });

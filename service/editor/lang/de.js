@@ -2227,5 +2227,19 @@ I18n.add('de', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Oder eine Playlist-Datei von diesem Computer oder Handy (.m3u, .m3u8)",
   "Sending the file to the TV…": "Datei wird an den TV gesendet…",
   "That file is too big for a playlist (40 MB at most).": "Diese Datei ist zu groß für eine Playlist (höchstens 40 MB).",
-  "The TV didn't keep the file.": "Der TV hat die Datei nicht behalten."
+  "The TV didn't keep the file.": "Der TV hat die Datei nicht behalten.",
+  "That file is empty.": "Die Datei ist leer.",
+  "A file on this TV": "Eine Datei auf diesem TV",
+  "Add its channels to the ones this playlist has, instead of replacing them": "Die Sender zu denen dieser Playlist hinzufügen, statt sie zu ersetzen",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "Eine .m3u- oder .m3u8-Datei, höchstens 40 MB (wähle mehrere, um eine Playlist daraus zu machen).  Der TV behält eine Kopie und liest die Sender daraus.",
+  "Choose a new file…": "Neue Datei wählen…",
+  "Choose other files…": "Andere Dateien wählen…",
+  "Every channel in that file is already in this playlist.": "Alle Sender dieser Datei sind schon in dieser Playlist.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "Oder eine Playlist-Datei von diesem Computer oder Handy (.m3u, .m3u8; wähle mehrere, um eine Playlist daraus zu machen)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "Oder stattdessen eine Playlist-Datei verwenden (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "Oder stattdessen eine Playlist-Datei verwenden…",
+  "Replace it with a file (.m3u, .m3u8)": "Durch eine Datei ersetzen (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Das ist keine M3U-Playlist: Sie hat keine #EXTM3U- oder #EXTINF-Zeile.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Diese Playlist ist eine Datei auf dem TV.  Deine Gruppen, Favoriten und Umbenennungen bleiben bei Sendern, die auch in der neuen Datei sind.",
+  "Together they are too big for a playlist (40 MB at most).": "Zusammen sind sie zu groß für eine Playlist (höchstens 40 MB)."
 });

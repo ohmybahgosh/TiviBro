@@ -3457,5 +3457,16 @@ I18n.add('pl', {
   "{n} Jellyfin servers": ["{n} serwer Jellyfin", "{n} serwery Jellyfin", "{n} serwerów Jellyfin"],
   "{n} Plex server": ["{n} serwer Plex", "{n} serwery Plex", "{n} serwerów Plex"],
   "{n} Plex servers": ["{n} serwer Plex", "{n} serwery Plex", "{n} serwerów Plex"],
-  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ wybierz   OK dalej   Wstecz anuluj.  Łatwiej wpisywać w aplikacji na telefonie: Ustawienia > Serwery i pamięć."
+  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ wybierz   OK dalej   Wstecz anuluj.  Łatwiej wpisywać w aplikacji na telefonie: Ustawienia > Serwery i pamięć.",
+  "A file on this TV": "Plik na tym telewizorze",
+  "Added {n} channel from the file.": ["Dodano {n} kanał z pliku.", "Dodano {n} kanały z pliku.", "Dodano {n} kanałów z pliku."],
+  "Added {n} channels from the file.": ["Dodano {n} kanał z pliku.", "Dodano {n} kanały z pliku.", "Dodano {n} kanałów z pliku."],
+  "Not in it: the file of {x}.  Keep that file to send it again after restoring.": "Nie ma w niej: pliku {x}.  Zachowaj ten plik, by wysłać go ponownie po przywróceniu.",
+  "Playlist file": "Plik playlisty",
+  "Replace it or add another file from the phone app or the web editor.": "Zastąp go albo dodaj kolejny plik w aplikacji na telefon lub w edytorze internetowym.",
+  "Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).": "Wysłany z telefonu lub komputera.  Aby go zastąpić albo dodać do niego kolejny plik: aplikacja na telefon (ta strona) lub edytor internetowy (Playlisty > Edytuj).",
+  "The new file works: {n} channel.  Saved.": ["Nowy plik działa: {n} kanał.  Zapisano.", "Nowy plik działa: {n} kanały.  Zapisano.", "Nowy plik działa: {n} kanałów.  Zapisano."],
+  "The new file works: {n} channels.  Saved.": ["Nowy plik działa: {n} kanał.  Zapisano.", "Nowy plik działa: {n} kanały.  Zapisano.", "Nowy plik działa: {n} kanałów.  Zapisano."],
+  "The playlist has {n} channel now.": ["Playlista ma teraz {n} kanał.", "Playlista ma teraz {n} kanały.", "Playlista ma teraz {n} kanałów."],
+  "The playlist has {n} channels now.": ["Playlista ma teraz {n} kanał.", "Playlista ma teraz {n} kanały.", "Playlista ma teraz {n} kanałów."]
 });

@@ -2233,5 +2233,19 @@ I18n.add('ru', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Или файл плейлиста с этого компьютера или телефона (.m3u, .m3u8)",
   "Sending the file to the TV…": "Отправляем файл на телевизор…",
   "That file is too big for a playlist (40 MB at most).": "Файл слишком большой для плейлиста (не больше 40 МБ).",
-  "The TV didn't keep the file.": "Телевизор не сохранил файл."
+  "The TV didn't keep the file.": "Телевизор не сохранил файл.",
+  "That file is empty.": "Этот файл пуст.",
+  "A file on this TV": "Файл на этом телевизоре",
+  "Add its channels to the ones this playlist has, instead of replacing them": "Добавить его каналы к каналам этого плейлиста, а не заменять их",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "Файл .m3u или .m3u8, не больше 40 МБ (выберите несколько, чтобы сделать из них один плейлист).  Телевизор хранит копию и читает каналы из неё.",
+  "Choose a new file…": "Выбрать новый файл…",
+  "Choose other files…": "Выбрать другие файлы…",
+  "Every channel in that file is already in this playlist.": "Все каналы из этого файла уже есть в этом плейлисте.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "Или файл плейлиста с этого компьютера или телефона (.m3u, .m3u8; выберите несколько, чтобы сделать из них один плейлист)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "Или использовать вместо этого файл плейлиста (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "Или использовать вместо этого файл плейлиста…",
+  "Replace it with a file (.m3u, .m3u8)": "Заменить файлом (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Это не плейлист M3U: в нём нет строки #EXTM3U или #EXTINF.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Этот плейлист хранится на телевизоре как файл.  Ваши группы, избранное и переименования сохраняются у каналов, которые есть и в новом файле.",
+  "Together they are too big for a playlist (40 MB at most).": "Вместе они слишком большие для плейлиста (не больше 40 МБ)."
 });

@@ -3459,5 +3459,16 @@ I18n.add('de', {
   "{n} Jellyfin servers": ["{n} Jellyfin-Server", "{n} Jellyfin-Server"],
   "{n} Plex server": ["{n} Plex-Server", "{n} Plex-Server"],
   "{n} Plex servers": ["{n} Plex-Server", "{n} Plex-Server"],
-  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ wählen   OK weiter   Zurück abbrechen.  Eingeben geht einfacher in der Handy-App: Einstellungen > Server und Speicher."
+  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ wählen   OK weiter   Zurück abbrechen.  Eingeben geht einfacher in der Handy-App: Einstellungen > Server und Speicher.",
+  "A file on this TV": "Eine Datei auf diesem TV",
+  "Added {n} channel from the file.": ["{n} Sender aus der Datei hinzugefügt.", "{n} Sender aus der Datei hinzugefügt."],
+  "Added {n} channels from the file.": ["{n} Sender aus der Datei hinzugefügt.", "{n} Sender aus der Datei hinzugefügt."],
+  "Not in it: the file of {x}.  Keep that file to send it again after restoring.": "Nicht enthalten: die Datei von {x}.  Behalte diese Datei, um sie nach dem Wiederherstellen erneut zu senden.",
+  "Playlist file": "Playlist-Datei",
+  "Replace it or add another file from the phone app or the web editor.": "Ersetze sie oder füge eine weitere Datei hinzu, in der Handy-App oder im Web-Editor.",
+  "Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).": "Von einem Handy oder Computer gesendet.  Zum Ersetzen oder um eine weitere Datei hinzuzufügen: die Handy-App (diese Seite) oder der Web-Editor (Playlists > Bearbeiten).",
+  "The new file works: {n} channel.  Saved.": ["Die neue Datei funktioniert: {n} Sender.  Gespeichert.", "Die neue Datei funktioniert: {n} Sender.  Gespeichert."],
+  "The new file works: {n} channels.  Saved.": ["Die neue Datei funktioniert: {n} Sender.  Gespeichert.", "Die neue Datei funktioniert: {n} Sender.  Gespeichert."],
+  "The playlist has {n} channel now.": ["Die Playlist hat jetzt {n} Sender.", "Die Playlist hat jetzt {n} Sender."],
+  "The playlist has {n} channels now.": ["Die Playlist hat jetzt {n} Sender.", "Die Playlist hat jetzt {n} Sender."]
 });

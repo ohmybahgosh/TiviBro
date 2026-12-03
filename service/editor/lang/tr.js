@@ -2227,5 +2227,19 @@ I18n.add('tr', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Veya bu bilgisayardan ya da telefondan bir oynatma listesi dosyası (.m3u, .m3u8)",
   "Sending the file to the TV…": "Dosya TV'ye gönderiliyor…",
   "That file is too big for a playlist (40 MB at most).": "Bu dosya bir oynatma listesi için çok büyük (en fazla 40 MB).",
-  "The TV didn't keep the file.": "TV dosyayı saklamadı."
+  "The TV didn't keep the file.": "TV dosyayı saklamadı.",
+  "That file is empty.": "Bu dosya boş.",
+  "A file on this TV": "Bu TV'de bir dosya",
+  "Add its channels to the ones this playlist has, instead of replacing them": "Kanallarını değiştirmek yerine bu oynatma listesindekilere ekle",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "En fazla 40 MB'lık bir .m3u veya .m3u8 dosyası (tek bir oynatma listesi yapmak için birkaç tane seçin).  TV bir kopyasını tutar ve kanallarını ondan okur.",
+  "Choose a new file…": "Yeni bir dosya seç…",
+  "Choose other files…": "Başka dosyalar seç…",
+  "Every channel in that file is already in this playlist.": "O dosyadaki tüm kanallar zaten bu oynatma listesinde.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "Ya da bu bilgisayardan veya telefondan bir oynatma listesi dosyası (.m3u, .m3u8; tek bir liste yapmak için birkaç tane seçin)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "Ya da onun yerine bir oynatma listesi dosyası kullan (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "Ya da onun yerine bir oynatma listesi dosyası kullan…",
+  "Replace it with a file (.m3u, .m3u8)": "Bir dosyayla değiştir (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Bu bir M3U oynatma listesi değil: içinde #EXTM3U veya #EXTINF satırı yok.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Bu oynatma listesi TV'de tutulan bir dosya.  Gruplarınız, favorileriniz ve değiştirdiğiniz adlar yeni dosyada da olan kanallarda kalır.",
+  "Together they are too big for a playlist (40 MB at most).": "Birlikte bir oynatma listesi için çok büyükler (en fazla 40 MB)."
 });

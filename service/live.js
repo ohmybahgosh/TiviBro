@@ -21,7 +21,7 @@ var PlShape = (function () {
   return require('../app/js/plshape.js');                     // the dev relay, from the repository
 })();
 
-var BODY_MAX = 64 * 1024, TEXT_MAX = 400 * 1024 * 1024;
+var BODY_MAX = 64 * 1024, UNPACK_MAX = 30 * 1024 * 1024, TEXT_MAX = 400 * 1024 * 1024;
 
 function send(res, ALLOW, code, obj) {
   var h = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
@@ -80,11 +80,27 @@ function reply(res, ALLOW, obj, keep, log) {
   });
 }
 
+var LIVE_ROUTES = { '/live/xtream': 1, '/live/m3u': 1, '/live/forget-file': 1, '/live/keep-files': 1, '/live/file-pack': 1, '/live/file-unpack': 1 };
+
+/* Playlist files (m3ufiles.js) for the app: keep-files lets go of files no playlist uses ({ keep: addresses }),
+   file-pack answers a file for a backup ({ u } -> { gz }), file-unpack puts one back from a backup ({ u, gz }). */
+function fileRoute(route, q, u, res, ALLOW, log) {
+  if (route === '/live/keep-files') {
+    return M3uFiles.tidy(Array.isArray(q.keep) ? q.keep : [], function (n) {
+      if (n && log) log({ lv: 'info', event: 'playlist files let go', n: n });
+      send(res, ALLOW, 200, { ok: true, removed: n });
+    });
+  }
+  if (!M3uFiles.isRef(u)) return send(res, ALLOW, 400, { error: 'not a playlist file' });
+  if (route === '/live/file-pack') return M3uFiles.pack(u, function (e, gz) { send(res, ALLOW, e ? 404 : 200, e ? { error: e.message } : { gz: gz }); });
+  M3uFiles.unpack(u, q.gz, function (e) { send(res, ALLOW, e ? 400 : 200, e ? { error: e.message } : { ok: true }); });
+}
+
 function handle(req, res, ALLOW, log, port) {
   var route = req.url.split('?')[0];
-  if (req.method !== 'POST' || (route !== '/live/xtream' && route !== '/live/m3u' && route !== '/live/forget-file')) return send(res, ALLOW, 404, { error: 'unknown live route' });
-  var body = '', over = false;
-  req.on('data', function (c) { if (over) return; body += c; if (body.length > BODY_MAX) { over = true; send(res, ALLOW, 413, { error: 'too large' }); } });
+  if (req.method !== 'POST' || !LIVE_ROUTES[route]) return send(res, ALLOW, 404, { error: 'unknown live route' });
+  var body = '', over = false, max = route === '/live/file-unpack' ? UNPACK_MAX : BODY_MAX;   // a backup's copy of a file can be large
+  req.on('data', function (c) { if (over) return; body += c; if (body.length > max) { over = true; send(res, ALLOW, 413, { error: 'too large' }); } });
   req.on('end', function () {
     if (over) return;
     var q; try { q = JSON.parse(body); } catch (e) { return send(res, ALLOW, 400, { error: 'bad request' }); }
@@ -94,6 +110,7 @@ function handle(req, res, ALLOW, log, port) {
     // A playlist sent as a file (m3ufiles.js, discussion #246): read from TiviBro's storage; forget-file: its playlist was removed.
     var isFile = route !== '/live/xtream' && M3uFiles.isRef(u);
     if (route === '/live/forget-file') { if (isFile) M3uFiles.remove(u); return send(res, ALLOW, 200, { ok: true }); }
+    if (route === '/live/keep-files' || route === '/live/file-pack' || route === '/live/file-unpack') return fileRoute(route, q, u, res, ALLOW, log);
     if (!isFile && (!mine.test(u) || (route === '/live/xtream' && !mine.test(uc)))) return send(res, ALLOW, 400, { error: 'not a relay address' });
     var t0 = Date.now();
     if (route === '/live/xtream') {

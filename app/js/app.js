@@ -46,6 +46,7 @@ var App = (function () {
   /* ---------- setup screen ----------
      target: undefined (first run), 'new' (add another), or a playlist id (edit). */
   function setup(target) {
+    if (!keptFiles) { keptFiles = true; setTimeout(Store.keepFiles, 120000); }   // playlist files nothing uses (m3ufiles.js tidy)
     window.__tbBooted = true;              // the setup screen counts as started
     // Opened from Settings while a channel played in its corner: the setup screen covers it, so it stops.
     if (window.Views && Views.pipStop) Views.pipStop('the set-up screen');
@@ -372,6 +373,7 @@ var App = (function () {
     Log.info('app', 'This M3U list has ' + v.movies + ' movies and ' + v.series + ' shows: they are in Movies and Shows');
     return true;
   }
+  var keptFiles = false;
   function start(data, fromCache) {
     noteVod(Store.playlist, data);
     Source.setTz(data.tz); Events.setProviderTz(data.tz);

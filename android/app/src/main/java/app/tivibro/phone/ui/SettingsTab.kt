@@ -161,6 +161,8 @@ data class SetRow(
     val pending: Boolean = false,
     /** With [go]: the row to light up there (a setting's home, linked from another section).  Older TVs send none. */
     val lit: String = "",
+    /** edit-playlist of a playlist sent as a file (ptype "file"): its "tivibro-file:" address, for adding another file to it. */
+    val pref: String = "",
 ) {
     companion object {
         fun from(j: JSONObject) = SetRow(
@@ -168,7 +170,7 @@ data class SetRow(
             j.optBoolean("on"), j.optJSONArray("options")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(), j.optInt("cur", -1), j.optString("swatch"),
             j.optString("phone"), j.optString("sid"), j.optString("epage"), j.optInt("tv") == 1 || j.optBoolean("tv"), j.optString("ptype"),
             j.optString("look"), j.optInt("attn") == 1, j.optString("style"), j.optString("brief"), j.optString("go"), j.optString("tone"),
-            j.optInt("move") == 1, j.optBoolean("pending"), j.optString("lit"),
+            j.optInt("move") == 1, j.optBoolean("pending"), j.optString("lit"), j.optString("pref"),
         )
     }
 }
@@ -414,7 +416,7 @@ fun SettingsTab(model: AppModel, id: String, startSec: String? = null, onGo: (St
             "media-source" -> MediaSourceDialog(model, id, r.sid, done)
             "tmdb-token" -> TmdbTokenDialog(model, id, r.value == "Saved" || r.value == tr("Saved"), done)   // the TV answers in the app's language
             "add-playlist" -> AddPlaylistDialog(model, id, done)
-            "edit-playlist" -> EditPlaylistDialog(model, id, r.sid, r.ptype, r.value, done)
+            "edit-playlist" -> EditPlaylistDialog(model, id, r.sid, r.ptype, r.value, done, r.pref)
         }
     }
     picking?.let { r -> ChoiceSheet(r, onDismiss = { picking = null }) { n -> picking = null; change("choice", r, JSONObject().put("v", n)) } }

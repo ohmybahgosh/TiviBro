@@ -647,22 +647,32 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         r.optString("msg").ifBlank { tr("Sent to the TV.") }
     }
 
+    /** A playlist file kept on the TV: its address, a name from its file's, and how many channels it added ([add]). */
+    data class M3uSent(val ref: String, val name: String, val added: Int)
+
     /**
-     * An M3U playlist file picked on this phone, kept on the TV (discussion #246: a playlist without typing a login, as
-     * Smart IPTV has).  Read here as UTF-8, at most 40 MB.  Returns its "tivibro-file:" address and the file's name,
-     * for adding it with [addPlaylistWith].
+     * M3U playlist files picked on this phone, kept on the TV as one (discussion #246: a playlist without typing a login,
+     * as Smart IPTV has).  Read here as UTF-8, at most 40 MB together; each file's #EXTM3U line after the first is left
+     * out.  [add]: a file playlist's address, whose channels these join (Change the connection > Add to it).
+     * Returns its "tivibro-file:" address for [addPlaylistWith].
      */
-    suspend fun sendM3uFile(id: String, from: android.net.Uri): Pair<String, String> = withContext(Dispatchers.IO) {
+    suspend fun sendM3uFile(id: String, from: List<android.net.Uri>, add: String? = null): M3uSent = withContext(Dispatchers.IO) {
         val app = getApplication<Application>()
         val tv = tv(id) ?: throw TbException(tr("This TV is no longer paired."))
         var name = "Playlist.m3u"
-        app.contentResolver.query(from, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) name = c.getString(0) ?: name }
-        val bytes = app.contentResolver.openInputStream(from)?.use { it.readBytes() } ?: throw TbException(tr("Couldn't open the file."))
-        if (bytes.size > 40 * 1048576) throw TbException(tr("That file is too big for a playlist (40 MB at most)."))
-        val r = TvClient(tv, 120_000).m3uFile(String(bytes, Charsets.UTF_8))
+        app.contentResolver.query(from.first(), arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) name = c.getString(0) ?: name }
+        var size = 0
+        val texts = from.mapIndexed { i, u ->
+            val bytes = app.contentResolver.openInputStream(u)?.use { it.readBytes() } ?: throw TbException(tr("Couldn't open the file."))
+            size += bytes.size
+            if (size > 40 * 1048576) throw TbException(tr("That file is too big for a playlist (40 MB at most)."))
+            val t = String(bytes, Charsets.UTF_8)
+            if (i == 0) t else t.replaceFirst(Regex("^\\s*#EXTM3U[^\\n]*\\n?", RegexOption.IGNORE_CASE), "")
+        }
+        val r = TvClient(tv, 120_000).m3uFile(texts.joinToString("\n"), add)
         val ref = r.optString("ref")
         if (ref.isBlank()) throw TbException(r.optString("error").ifBlank { tr("The TV didn't keep the file.") })
-        ref to name.replace(Regex("\\.(m3u8?|txt)$", RegexOption.IGNORE_CASE), "")
+        M3uSent(ref, name.replace(Regex("\\.(m3u8?|txt)$", RegexOption.IGNORE_CASE), "") + if (from.size > 1) " + " + (from.size - 1) else "", r.optInt("added"))
     }
 
     /** A page of the guide.  Rows whose guide the TV is still loading are asked for again. */

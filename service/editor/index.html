@@ -893,7 +893,7 @@ var Store = { settings: { lang: (function () {
             <label class="f xc hidden">Username<input id="aUser" type="text" autocomplete="off"></label>
             <label class="f xc hidden">Password<input id="aPass" type="password" autocomplete="new-password"></label>
             <label class="f full m3u hidden">Playlist address<input id="aM3u" type="url" data-raw placeholder="http://provider.com/get.php?username=…&type=m3u_plus"></label>
-            <label class="f full m3u hidden">Or a playlist file from this computer or phone (.m3u, .m3u8)<input id="aM3uFile" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,audio/mpegurl,application/vnd.apple.mpegurl,application/x-mpegurl,text/plain"></label>
+            <label class="f full m3u hidden">Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)<input id="aM3uFile" type="file" multiple accept=".m3u,.m3u8,.txt,audio/x-mpegurl,audio/mpegurl,application/vnd.apple.mpegurl,application/x-mpegurl,text/plain"></label>
             <label class="f full stk hidden">Portal address<input id="aPortal" type="url" data-raw placeholder="http://provider.com:8080/c/"></label>
             <label class="f stk hidden">MAC address<input id="aMac" type="text" autocomplete="off" placeholder="00:1A:79:12:34:56"></label>
             <label class="f stk hidden">Serial number (optional)<input id="aSn" type="text" autocomplete="off"></label>
@@ -4226,7 +4226,7 @@ function renderPlaylists() {
   var pls = D.playlists || [];
   $('plList').innerHTML = pls.map(function (p) {
     return '<div class="card pl' + (p.off ? ' off' : '') + '"><h3>' + esc(p.name) + (p.active ? ' <span class="chip acc">' + tr('On the TV') + '</span>' : '') + (p.off ? ' <span class="chip">' + tr('Off') + '</span>' : '') + '</h3>' +
-      '<div class="meta">' + expiryOf(p) + (p.type === 'm3u' ? tr('M3U playlist') : p.type === 'stalker' ? tr('Stalker portal') : tr('Xtream Codes')) + '  ·  ' + esc(p.host || tr('no address')) + '<br>' + tr('Channels reload: {x}', { x: esc(refLabel(p.plRefresh)) }) + '  ·  ' + tr('Guide reload: {x}', { x: esc(refLabel(p.epgRefresh)) }) + (p.ua ? '<br>User-Agent: ' + esc(p.ua) : '') + '</div>' +
+      '<div class="meta">' + expiryOf(p) + (p.type === 'm3u' ? tr('M3U playlist') : p.type === 'stalker' ? tr('Stalker portal') : tr('Xtream Codes')) + '  ·  ' + esc(p.file ? tr('A file on this TV') : p.host || tr('no address')) + '<br>' + tr('Channels reload: {x}', { x: esc(refLabel(p.plRefresh)) }) + '  ·  ' + tr('Guide reload: {x}', { x: esc(refLabel(p.epgRefresh)) }) + (p.ua ? '<br>User-Agent: ' + esc(p.ua) : '') + '</div>' +
       '<div class="row">' + (p.active ? '<button data-pl="refresh" data-id="' + p.id + '">' + tr('Reload channels') + '</button>' : p.off ? '' : '<button class="primary" data-pl="use" data-id="' + p.id + '">' + tr('Use on the TV') + '</button>') +
       '<button data-pl="edit" data-id="' + p.id + '">' + tr('Edit') + '</button>' + (pls.length > 1 ? '<button data-pl="' + (p.off ? 'on' : 'off') + '" data-id="' + p.id + '">' + (p.off ? tr('Turn on') : tr('Turn off')) + '</button><button class="ghost danger" data-pl="del" data-id="' + p.id + '">' + tr('Delete') + '</button>' : '') + '</div><div id="plmsg-' + p.id + '"></div></div>';
   }).join('');
@@ -4252,7 +4252,7 @@ function editPlaylist(p) {
     '<label class="f">' + tr('Reload channel list') + '<div class="dd" id="eRef" style="width:100%"></div></label><label class="f">' + tr('Reload guide') + '<div class="dd" id="eGRef" style="width:100%"></div></label>' +
     '<label class="f full">' + tr('User-Agent (only if your provider asks for one)') + '<input id="eUa" type="text" value="' + esc(p.ua) + '" placeholder="' + tr('Default') + '"></label>' +
     '<div class="full muted small" style="margin-top:6px"><b>' + tr('Change the login') + '</b>' + tr('.  Leave these empty to keep the current one.  A new login is tested before it is saved.') + '</div>' +
-    (p.type === 'm3u' ? '<label class="f full">' + tr('Playlist address') + '<input id="eM3u" type="url"></label>' :
+    (p.type === 'm3u' ? (p.file ? '' : '<label class="f full">' + tr('Playlist address') + '<input id="eM3u" type="url"></label>') + fileRows(p) :
       p.type === 'stalker' ? '<label class="f full">' + tr('Portal address') + '<input id="ePortal" type="url" placeholder="' + esc(p.host) + '"></label><label class="f">' + tr('MAC address') + '<input id="eMac" type="text" autocomplete="off" placeholder="00:1A:79:12:34:56"></label>' :
       '<label class="f full">' + tr('Server') + '<input id="eServer" type="text" placeholder="' + esc(p.host) + '"></label><label class="f">' + tr('Username') + '<input id="eUser" type="text" autocomplete="off"></label><label class="f">' + tr('Password') + '<input id="ePass" type="password" autocomplete="new-password"></label>') +
     '<button class="hidden"></button></form><div id="eMsg"></div>', function () {
@@ -4261,9 +4261,27 @@ function editPlaylist(p) {
     $('epf').addEventListener('submit', function (e) { e.preventDefault(); $('eGo').click(); });
   }, [[tr('Cancel'), 'ghost', closeModal], [tr('Save'), 'primary', function () {
     var args = { id: p.id, name: $('eName').value, ua: $('eUa').value, plRefresh: $('eRef')._dd.value, epgRefresh: $('eGRef')._dd.value };
-    if ($('eM3u')) args.m3u = $('eM3u').value; else if ($('ePortal')) { args.portal = $('ePortal').value; args.mac = $('eMac').value; } else { args.server = $('eServer').value; args.user = $('eUser').value; args.pass = $('ePass').value; }
+    // An M3U playlist with a file chosen: the file goes first (editWithFile); else its address, if typed.
+    if (p.type === 'm3u' && $('eFile').files.length) return editWithFile(p, args, $('eFile').files, p.file && $('eAdd').checked);
+    if (p.type === 'm3u') { if ($('eM3u')) args.m3u = $('eM3u').value; } else if ($('ePortal')) { args.portal = $('ePortal').value; args.mac = $('eMac').value; } else { args.server = $('eServer').value; args.user = $('eUser').value; args.pass = $('ePass').value; }
     busyBtn($('eGo'), command('updatePlaylist', args, 300000, cmdMsg('eMsg', tr('Saving on the TV…')))).then(function (r) { msg('eMsg', 'ok', r.msg); setTimeout(function () { closeModal(); load(false).catch(function () {}); }, 1200); }).catch(function (err) { msg('eMsg', 'bad', err.message); });
   }, 'eGo']]);
+}
+/* An M3U playlist's file rows in Edit (discussion #246): a file playlist is replaced by a new file or has another
+   added to it; one with an address can become a file playlist. */
+function fileRows(p) {
+  var file = '<label class="f full">' + (p.file ? tr('Replace it with a file (.m3u, .m3u8)') : tr('Or use a playlist file instead (.m3u, .m3u8)')) +
+    '<input id="eFile" type="file" multiple accept=".m3u,.m3u8,.txt,audio/x-mpegurl,audio/mpegurl,application/vnd.apple.mpegurl,application/x-mpegurl,text/plain"></label>';
+  if (!p.file) return file;
+  return '<div class="full muted small">' + tr('This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.') + '</div>' + file +
+    '<label class="f full chk"><input id="eAdd" type="checkbox"> ' + tr('Add its channels to the ones this playlist has, instead of replacing them') + '</label>';
+}
+// Edit with a file chosen: the file goes to the TV first, then the playlist switches to it (tested before saving).
+function editWithFile(p, args, files, add) {
+  return busyBtn($('eGo'), sendM3uFile(files, add ? p.file : null).then(function (j) {
+    args.m3u = j.ref; if (j.added) args.added = j.added;
+    return command('updatePlaylist', args, 300000, cmdMsg('eMsg', tr('Saving on the TV…')));
+  })).then(function (r) { msg('eMsg', 'ok', r.msg); setTimeout(function () { closeModal(); load(false).catch(function () {}); }, 1500); }).catch(function (err) { msg('eMsg', 'bad', err.message); });
 }
 // Full link (issue #11): paste what the provider sent; the Xtream Codes or M3U section fills in from it.
 var addType = 'link';
@@ -4288,14 +4306,28 @@ $('aLink').addEventListener('input', function () {
     : tr('No login in this link, so it will be added as an M3U playlist.');
   n.className = 'full lnk small ' + (r && !r.bare ? 'ok' : 'muted');
 });
-// An M3U playlist file to the TV (POST /api/m3u-file, service/m3ufiles.js): its "tivibro-file:<id>" address.
-function sendM3uFile(f) {
-  if (f.size > 40 * 1024 * 1024) return Promise.reject(new Error(tr('That file is too big for a playlist (40 MB at most).')));
-  msg('addMsg', 'busy', tr('Sending the file to the TV…'));
-  return f.text().then(function (t) {
-    return fetch('/api/m3u-file', { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Token': token || '' }, body: t });
-  }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ref) throw new Error(j.error || ('HTTP ' + r.status)); return j.ref; }); });
+/* M3U playlist files to the TV (POST /api/m3u-file, service/m3ufiles.js): its answer { ref: the "tivibro-file:<id>"
+   address, channels, added }.  Several files go as one playlist (each one's #EXTM3U line after the first left out).
+   add: a file playlist's address, whose channels these join (Edit > Add another file to it). */
+function sendM3uFile(files, add) {
+  files = [].slice.call(files || []);
+  var size = files.reduce(function (n, f) { return n + f.size; }, 0);
+  if (size > 40 * 1024 * 1024) return Promise.reject(new Error(tr('That file is too big for a playlist (40 MB at most).')));
+  msg(add != null ? 'eMsg' : 'addMsg', 'busy', tr('Sending the file to the TV…'));
+  return Promise.all(files.map(function (f) { return f.text(); })).then(function (texts) {
+    var t = texts.map(function (x, i) { return i ? x.replace(/^\s*#EXTM3U[^\n]*\n?/i, '') : x; }).join('\n');
+    return fetch('/api/m3u-file' + (add ? '?add=' + encodeURIComponent(add) : ''), { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Token': token || '' }, body: t });
+  }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ref) throw new Error(j.error ? m3uError(j.error) : 'HTTP ' + r.status); return j; }); });
 }
+/* The TV's answer about a file in this page's language: its helper (service/m3ufiles.js) answers in English, and
+   these are the answers it can give. */
+function m3uError(e) {
+  var known = [tr('That file is empty.'), tr('That file is too big for a playlist (40 MB at most).'), tr('That isn\'t an M3U playlist: it has no #EXTM3U or #EXTINF line.'),
+    tr('Every channel in that file is already in this playlist.'), tr('Together they are too big for a playlist (40 MB at most).')];
+  return known.length ? tr(e) : e;
+}
+// A playlist's name from its file's (or the first of several files').
+function fileName(files) { var f = files[0]; return f.name.replace(/\.(m3u8?|txt)$/i, '') + (files.length > 1 ? ' + ' + (files.length - 1) : ''); }
 // Turns the Full link into the Xtream Codes or M3U fields, shown filled in.  False when it can't.
 function useLink() {
   if (addType !== 'link') return true;
@@ -4312,8 +4344,8 @@ $('addForm').addEventListener('submit', function (e) {
   var args = { type: addType, name: $('aName').value, server: $('aServer').value, user: $('aUser').value, pass: $('aPass').value, m3u: $('aM3u').value, portal: $('aPortal').value, mac: $('aMac').value, sn: $('aSn').value, epg: $('aEpg').value, use: $('aUse').checked };
   /* An M3U file instead of an address (discussion #246): sent to the TV first, which keeps it and answers its
      "tivibro-file:" address; then added like any playlist. */
-  var file = addType === 'm3u' && !args.m3u.trim() && $('aM3uFile').files[0];
-  var sent = file ? sendM3uFile(file).then(function (ref) { args.m3u = ref; if (!args.name.trim()) args.name = file.name.replace(/\.(m3u8?|txt)$/i, ''); }) : Promise.resolve();
+  var files = addType === 'm3u' && !args.m3u.trim() && $('aM3uFile').files;
+  var sent = files && files.length ? sendM3uFile(files).then(function (j) { args.m3u = j.ref; if (!args.name.trim()) args.name = fileName(files); }) : Promise.resolve();
   busyBtn($('aGo'), sent.then(function () { return command('addPlaylist', args, 300000, cmdMsg('addMsg', tr('The TV is logging in and loading the channel list.  This can take a minute…'))); })).then(function (r) {
     msg('addMsg', 'ok', r.msg); $('addForm').reset(); addTypeTo('link'); setTimeout(function () { load(!!args.use).catch(function () {}); }, 2500);
   }).catch(function (err) {

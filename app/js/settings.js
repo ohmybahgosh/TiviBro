@@ -1443,8 +1443,13 @@ var Settings = (function () {
     out.push(action('Name', '', function () { UI.prompt('Playlist name', p.name, function (v) { if (v.trim()) { p.name = v.trim(); persist(p); build(); } }); }, function () { return I18n.raw(p.name); }));
     var stk = p.type === 'stalker';
     // On the phone: its own form (AddPlaylistDialog in edit mode), not the TV's setup screen.
-    var conn = phoneDoes('edit-playlist', action('Connection', xc ? 'Server, username and password' : stk ? 'Portal address and MAC address' : 'Playlist address', function () { App.setup(p.id); }, function () { return xc ? p.server : stk ? p.portal : p.m3u; }));
-    conn.sid = p.id; conn.ptype = p.type;
+    var file = Store.isFile(p.m3u);
+    /* A playlist sent as a file (discussion #246): replaced, or another file added to it, from the phone app or the
+       web editor (a TV has no files to pick); the phone gets its address (pref) for adding another file. */
+    var conn = phoneDoes('edit-playlist', file
+      ? action('Playlist file', 'Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).', function () { U.toast('Replace it or add another file from the phone app or the web editor.'); }, function () { return T('A file on this TV'); })
+      : action('Connection', xc ? 'Server, username and password' : stk ? 'Portal address and MAC address' : 'Playlist address', function () { App.setup(p.id); }, function () { return xc ? p.server : stk ? p.portal : p.m3u; }));
+    conn.sid = p.id; conn.ptype = file ? 'file' : p.type; if (file) conn.pref = p.m3u;
     out.push(conn);
     out.push(action('User-Agent', 'Only if your provider asks for a specific one.  Sent by the network helper for this playlist.', function () {
       UI.prompt('User-Agent (empty = default)', p.ua || '', function (v) { p.ua = v.trim(); persist(p); build(); U.toast(p.ua ? 'User-Agent set.  Reload channels to use it everywhere.' : 'Default User-Agent'); });
@@ -3948,7 +3953,7 @@ var Settings = (function () {
     else if (it.action) { r.kind = 'action'; r.value = v; }
     else { r.kind = 'info'; r.value = v; }
     if (it.swatch) try { r.swatch = it.swatch() || ''; } catch (e) {}
-    if (it.phone) { r.phone = it.phone; if (it.sid) r.sid = it.sid; if (it.epage) r.epage = it.epage; if (it.ptype) r.ptype = it.ptype; }
+    if (it.phone) { r.phone = it.phone; if (it.sid) r.sid = it.sid; if (it.epage) r.epage = it.epage; if (it.ptype) r.ptype = it.ptype; if (it.pref) r.pref = it.pref; }
     if (it.tv) r.tv = 1;
     if (it.move) r.move = 1;              // can be dragged to another place (op "move")
     if (it.go) r.go = it.go;                // a row that opens another section (link): the phone opens it there

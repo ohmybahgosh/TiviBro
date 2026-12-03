@@ -3444,5 +3444,16 @@ I18n.add('hr', {
   "{n} Jellyfin servers": ["{n} Jellyfin poslužitelj", "{n} Jellyfin poslužitelja", "{n} Jellyfin poslužitelja"],
   "{n} Plex server": ["{n} Plex poslužitelj", "{n} Plex poslužitelja", "{n} Plex poslužitelja"],
   "{n} Plex servers": ["{n} Plex poslužitelj", "{n} Plex poslužitelja", "{n} Plex poslužitelja"],
-  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ odabir   OK dalje   Natrag odustani.  Tipkanje je lakše u aplikaciji na telefonu: Postavke > Poslužitelji i pohrana."
+  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ odabir   OK dalje   Natrag odustani.  Tipkanje je lakše u aplikaciji na telefonu: Postavke > Poslužitelji i pohrana.",
+  "A file on this TV": "Datoteka na ovom TV-u",
+  "Added {n} channel from the file.": ["Dodan je {n} kanal iz datoteke.", "Dodana su {n} kanala iz datoteke.", "Dodano je {n} kanala iz datoteke."],
+  "Added {n} channels from the file.": ["Dodan je {n} kanal iz datoteke.", "Dodana su {n} kanala iz datoteke.", "Dodano je {n} kanala iz datoteke."],
+  "Not in it: the file of {x}.  Keep that file to send it again after restoring.": "Nije u njoj: datoteka playliste {x}.  Zadrži tu datoteku da je ponovno pošalješ nakon vraćanja.",
+  "Playlist file": "Datoteka playliste",
+  "Replace it or add another file from the phone app or the web editor.": "Zamijeni je ili dodaj još jednu datoteku iz aplikacije na telefonu ili web uređivača.",
+  "Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).": "Poslano s telefona ili računala.  Da je zamijeniš ili joj dodaš još jednu datoteku: aplikacija na telefonu (ova stranica) ili web uređivač (Playliste > Uredi).",
+  "The new file works: {n} channel.  Saved.": ["Nova datoteka radi: {n} kanal.  Spremljeno.", "Nova datoteka radi: {n} kanala.  Spremljeno.", "Nova datoteka radi: {n} kanala.  Spremljeno."],
+  "The new file works: {n} channels.  Saved.": ["Nova datoteka radi: {n} kanal.  Spremljeno.", "Nova datoteka radi: {n} kanala.  Spremljeno.", "Nova datoteka radi: {n} kanala.  Spremljeno."],
+  "The playlist has {n} channel now.": ["Playlista sada ima {n} kanal.", "Playlista sada ima {n} kanala.", "Playlista sada ima {n} kanala."],
+  "The playlist has {n} channels now.": ["Playlista sada ima {n} kanal.", "Playlista sada ima {n} kanala.", "Playlista sada ima {n} kanala."]
 });

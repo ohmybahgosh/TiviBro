@@ -2233,5 +2233,19 @@ I18n.add('es', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "O un archivo de lista de este computador o teléfono (.m3u, .m3u8)",
   "Sending the file to the TV…": "Enviando el archivo al televisor…",
   "That file is too big for a playlist (40 MB at most).": "Ese archivo es demasiado grande para una lista (40 MB como máximo).",
-  "The TV didn't keep the file.": "El televisor no guardó el archivo."
+  "The TV didn't keep the file.": "El televisor no guardó el archivo.",
+  "That file is empty.": "Ese archivo está vacío.",
+  "A file on this TV": "Un archivo en este televisor",
+  "Add its channels to the ones this playlist has, instead of replacing them": "Añadir sus canales a los que ya tiene esta lista, en lugar de reemplazarlos",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "Un archivo .m3u o .m3u8, de 40 MB como máximo (elige varios para hacer una sola lista con ellos).  El televisor guarda una copia y lee sus canales de ella.",
+  "Choose a new file…": "Elegir un archivo nuevo…",
+  "Choose other files…": "Elegir otros archivos…",
+  "Every channel in that file is already in this playlist.": "Todos los canales de ese archivo ya están en esta lista.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "O un archivo de lista de este ordenador o teléfono (.m3u, .m3u8; elige varios para hacer una sola lista con ellos)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "O usar un archivo de lista en su lugar (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "O usar un archivo de lista en su lugar…",
+  "Replace it with a file (.m3u, .m3u8)": "Reemplazarlo por un archivo (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Eso no es una lista M3U: no tiene ninguna línea #EXTM3U ni #EXTINF.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Esta lista es un archivo guardado en el televisor.  Tus grupos, favoritos y nombres cambiados se mantienen en los canales que también estén en el archivo nuevo.",
+  "Together they are too big for a playlist (40 MB at most).": "Juntos son demasiado grandes para una lista (40 MB como máximo)."
 });

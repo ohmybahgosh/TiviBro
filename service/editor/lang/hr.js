@@ -2227,5 +2227,19 @@ I18n.add('hr', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Ili datoteka playliste s ovog računala ili telefona (.m3u, .m3u8)",
   "Sending the file to the TV…": "Slanje datoteke na TV…",
   "That file is too big for a playlist (40 MB at most).": "Ta je datoteka prevelika za playlistu (najviše 40 MB).",
-  "The TV didn't keep the file.": "TV nije zadržao datoteku."
+  "The TV didn't keep the file.": "TV nije zadržao datoteku.",
+  "That file is empty.": "Ta datoteka je prazna.",
+  "A file on this TV": "Datoteka na ovom TV-u",
+  "Add its channels to the ones this playlist has, instead of replacing them": "Dodaj njezine kanale onima koje ova playlista ima, umjesto da ih zamijeni",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "Datoteka .m3u ili .m3u8, najviše 40 MB (odaberi nekoliko da od njih napraviš jednu playlistu).  TV čuva kopiju i iz nje čita kanale.",
+  "Choose a new file…": "Odaberi novu datoteku…",
+  "Choose other files…": "Odaberi druge datoteke…",
+  "Every channel in that file is already in this playlist.": "Svi kanali iz te datoteke već su na ovoj playlisti.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "Ili datoteka playliste s ovog računala ili telefona (.m3u, .m3u8; odaberi nekoliko da od njih napraviš jednu playlistu)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "Ili umjesto toga koristi datoteku playliste (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "Ili umjesto toga koristi datoteku playliste…",
+  "Replace it with a file (.m3u, .m3u8)": "Zamijeni je datotekom (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "To nije M3U playlista: nema redak #EXTM3U ni #EXTINF.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Ova playlista je datoteka spremljena na TV-u.  Tvoje grupe, favoriti i preimenovanja ostaju uz kanale koji su i u novoj datoteci.",
+  "Together they are too big for a playlist (40 MB at most).": "Zajedno su prevelike za playlistu (najviše 40 MB)."
 });

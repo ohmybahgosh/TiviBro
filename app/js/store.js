@@ -433,14 +433,29 @@ var Store = (function () {
     saveSettings();
     return p;
   }
+  /* Playlist files kept by the helper (service/m3ufiles.js, "tivibro-file:" addresses).  isFile: is it one.  files: what
+     the playlists use.  forgetFile: one no playlist uses any more is let go (removed, replaced, or a failed add).
+     keepFiles: the helper lets go of any it keeps that no playlist uses (sent more than a day ago).  fileCall: a
+     request to the helper about them, null when it isn't running. */
+  function isFile(u) { return /^tivibro-file:[a-f0-9]{16}$/.test(String(u || '')); }
+  function files() { return (settings.playlists || []).map(function (p) { return p.m3u; }).filter(isFile); }
+  function fileCall(route, body) {
+    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) return null;
+    return Net.ctlFetch('http://127.0.0.1:' + Net.port + route, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function forgetFile(u) {
+    if (!isFile(u) || files().indexOf(u) >= 0) return;
+    var r = fileCall('/live/forget-file', { u: u }); if (r) r.catch(function () {});
+  }
+  function keepFiles() { var r = fileCall('/live/keep-files', { keep: files() }); if (r) r.catch(function () {}); }
   /* A playlist removed: its settings, edits, channel list, guides and Movies and Shows lists everywhere they're kept
      (this browser, the helper's storage), its restore points, and a file it was sent as. */
   function removePlaylist(id) {
     // A playlist sent as a file (discussion #246): the helper lets its copy go (service/m3ufiles.js).
     var gone = (settings.playlists || []).filter(function (x) { return x.id === id; })[0];
-    if (gone && /^tivibro-file:/.test(gone.m3u || '') && typeof Net !== 'undefined' && Net.port && Net.ctlFetch) Net.ctlFetch('http://127.0.0.1:' + Net.port + '/live/forget-file', { method: 'POST', body: JSON.stringify({ u: gone.m3u }) }).catch(function () {});
     detach(id);
     settings.playlists = settings.playlists.filter(function (x) { return x.id !== id; });
+    if (gone) forgetFile(gone.m3u);          // after: a file still used by another playlist stays
     localStorage.removeItem('tivibro.edits.' + id);
     bigSet('playlist:' + id, null); idbSet('epgpub:' + id, null);
     if (kvOn()) fetch('http://127.0.0.1:' + Net.port + '/vod/forget', { method: 'POST', body: JSON.stringify({ pl: id }) }).catch(function () {});
@@ -588,6 +603,7 @@ var Store = (function () {
     get playlist() { return playlist(); },
     normalize: normalize,
     usePlaylist: usePlaylist, upsertPlaylist: upsertPlaylist, removePlaylist: removePlaylist,
+    isFile: isFile, forgetFile: forgetFile, keepFiles: keepFiles, fileCall: fileCall,
     // A key as playlist file's own form has it (a reminder the helper kept for another playlist), in memory's form.
     keyFrom: function (file, k) { return toMem(k, file, idSet()); },
     useProfile: useProfile, forgetProfile: forgetProfile, get profileInUse() { return inMem; },

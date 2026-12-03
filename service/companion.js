@@ -567,11 +567,13 @@ function create(opts) {
         if (pathOnly === '/v1/m3u' && req.method === 'POST') {
           var mj = parse(buf);
           if (!mj || typeof mj.text !== 'string') return reply(400, { error: 'No playlist file came.', code: 'bad' });
-          return require('./m3ufiles').save(mj.text, function (e, r) {
+          var mf = require('./m3ufiles');
+          // add: its channels join that playlist's (Change the connection > Add another file).
+          return mf.save(mj.text, function (e, r) {
             if (e) return reply(400, { error: e.message, code: 'bad' });
-            log({ lv: 'info', event: 'companion: playlist file kept', phone: p.name, channels: r.channels });
-            reply(200, { ok: true, ref: r.ref, channels: r.channels });
-          });
+            log({ lv: 'info', event: 'companion: playlist file kept', phone: p.name, channels: r.channels, added: r.added });
+            reply(200, { ok: true, ref: r.ref, channels: r.channels, added: r.added });
+          }, mf.isRef(mj.add) ? { add: mj.add } : null);
         }
         if (pathOnly === '/v1/info' && req.method === 'GET') return reply(200, info(p));
         if (pathOnly === '/v1/open' && req.method === 'POST') {

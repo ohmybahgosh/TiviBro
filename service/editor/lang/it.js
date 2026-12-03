@@ -2227,5 +2227,19 @@ I18n.add('it', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Oppure un file di playlist da questo computer o telefono (.m3u, .m3u8)",
   "Sending the file to the TV…": "Invio del file alla TV…",
   "That file is too big for a playlist (40 MB at most).": "Il file è troppo grande per una playlist (al massimo 40 MB).",
-  "The TV didn't keep the file.": "La TV non ha conservato il file."
+  "The TV didn't keep the file.": "La TV non ha conservato il file.",
+  "That file is empty.": "Quel file è vuoto.",
+  "A file on this TV": "Un file su questa TV",
+  "Add its channels to the ones this playlist has, instead of replacing them": "Aggiungi i suoi canali a quelli di questa playlist, invece di sostituirli",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "Un file .m3u o .m3u8, al massimo 40 MB (scegline più di uno per farne una sola playlist).  La TV ne tiene una copia e ne legge i canali.",
+  "Choose a new file…": "Scegli un nuovo file…",
+  "Choose other files…": "Scegli altri file…",
+  "Every channel in that file is already in this playlist.": "Tutti i canali di quel file sono già in questa playlist.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "Oppure un file playlist da questo computer o telefono (.m3u, .m3u8; scegline più di uno per farne una sola playlist)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "Oppure usa un file playlist al suo posto (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "Oppure usa un file playlist al suo posto…",
+  "Replace it with a file (.m3u, .m3u8)": "Sostituiscilo con un file (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Questa non è una playlist M3U: non ha nessuna riga #EXTM3U o #EXTINF.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Questa playlist è un file tenuto sulla TV.  I tuoi gruppi, preferiti e nomi cambiati restano sui canali che sono anche nel nuovo file.",
+  "Together they are too big for a playlist (40 MB at most).": "Insieme sono troppo grandi per una playlist (al massimo 40 MB)."
 });

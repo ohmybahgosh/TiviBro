@@ -3457,5 +3457,16 @@ I18n.add('tr', {
   "{n} Jellyfin servers": ["{n} Jellyfin sunucusu", "{n} Jellyfin sunucusu"],
   "{n} Plex server": ["{n} Plex sunucusu", "{n} Plex sunucusu"],
   "{n} Plex servers": ["{n} Plex sunucusu", "{n} Plex sunucusu"],
-  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ seç   OK sonraki   Geri iptal.  Yazmak telefon uygulamasında daha kolay: Ayarlar > Sunucular ve depolama."
+  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ seç   OK sonraki   Geri iptal.  Yazmak telefon uygulamasında daha kolay: Ayarlar > Sunucular ve depolama.",
+  "A file on this TV": "Bu TV'de bir dosya",
+  "Added {n} channel from the file.": ["Dosyadan {n} kanal eklendi.", "Dosyadan {n} kanal eklendi."],
+  "Added {n} channels from the file.": ["Dosyadan {n} kanal eklendi.", "Dosyadan {n} kanal eklendi."],
+  "Not in it: the file of {x}.  Keep that file to send it again after restoring.": "İçinde yok: {x} dosyası.  Geri yükledikten sonra yeniden göndermek için o dosyayı tutun.",
+  "Playlist file": "Oynatma listesi dosyası",
+  "Replace it or add another file from the phone app or the web editor.": "Telefon uygulamasından veya web düzenleyiciden değiştirin ya da başka bir dosya ekleyin.",
+  "Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).": "Bir telefondan veya bilgisayardan gönderildi.  Değiştirmek veya ona başka bir dosya eklemek için: telefon uygulaması (bu sayfa) veya web düzenleyici (Oynatma listeleri > Düzenle).",
+  "The new file works: {n} channel.  Saved.": ["Yeni dosya çalışıyor: {n} kanal.  Kaydedildi.", "Yeni dosya çalışıyor: {n} kanal.  Kaydedildi."],
+  "The new file works: {n} channels.  Saved.": ["Yeni dosya çalışıyor: {n} kanal.  Kaydedildi.", "Yeni dosya çalışıyor: {n} kanal.  Kaydedildi."],
+  "The playlist has {n} channel now.": ["Oynatma listesinde artık {n} kanal var.", "Oynatma listesinde artık {n} kanal var."],
+  "The playlist has {n} channels now.": ["Oynatma listesinde artık {n} kanal var.", "Oynatma listesinde artık {n} kanal var."]
 });

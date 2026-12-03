@@ -3534,5 +3534,16 @@ I18n.add('ru', {
   "{n} Jellyfin servers": ["{n} сервер Jellyfin", "{n} сервера Jellyfin", "{n} серверов Jellyfin"],
   "{n} Plex server": ["{n} сервер Plex", "{n} сервера Plex", "{n} серверов Plex"],
   "{n} Plex servers": ["{n} сервер Plex", "{n} сервера Plex", "{n} серверов Plex"],
-  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ выбор   OK далее   Назад отмена.  Вводить проще в приложении на телефоне: Настройки > Серверы и хранилище."
+  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ выбор   OK далее   Назад отмена.  Вводить проще в приложении на телефоне: Настройки > Серверы и хранилище.",
+  "A file on this TV": "Файл на этом телевизоре",
+  "Added {n} channel from the file.": ["Добавлен {n} канал из файла.", "Добавлено {n} канала из файла.", "Добавлено {n} каналов из файла."],
+  "Added {n} channels from the file.": ["Добавлен {n} канал из файла.", "Добавлено {n} канала из файла.", "Добавлено {n} каналов из файла."],
+  "Not in it: the file of {x}.  Keep that file to send it again after restoring.": "Не вошёл: файл плейлиста {x}.  Сохраните этот файл, чтобы отправить его снова после восстановления.",
+  "Playlist file": "Файл плейлиста",
+  "Replace it or add another file from the phone app or the web editor.": "Замените его или добавьте ещё один файл в приложении на телефоне или в веб-редакторе.",
+  "Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).": "Отправлен с телефона или компьютера.  Чтобы заменить его или добавить к нему ещё один файл: приложение на телефоне (эта страница) или веб-редактор (Плейлисты > Изменить).",
+  "The new file works: {n} channel.  Saved.": ["Новый файл работает: {n} канал.  Сохранено.", "Новый файл работает: {n} канала.  Сохранено.", "Новый файл работает: {n} каналов.  Сохранено."],
+  "The new file works: {n} channels.  Saved.": ["Новый файл работает: {n} канал.  Сохранено.", "Новый файл работает: {n} канала.  Сохранено.", "Новый файл работает: {n} каналов.  Сохранено."],
+  "The playlist has {n} channel now.": ["Теперь в плейлисте {n} канал.", "Теперь в плейлисте {n} канала.", "Теперь в плейлисте {n} каналов."],
+  "The playlist has {n} channels now.": ["Теперь в плейлисте {n} канал.", "Теперь в плейлисте {n} канала.", "Теперь в плейлисте {n} каналов."]
 });

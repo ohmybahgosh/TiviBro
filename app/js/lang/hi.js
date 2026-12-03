@@ -3444,5 +3444,16 @@ I18n.add('hi', {
   "{n} Jellyfin servers": ["{n} Jellyfin सर्वर", "{n} Jellyfin सर्वर"],
   "{n} Plex server": ["{n} Plex सर्वर", "{n} Plex सर्वर"],
   "{n} Plex servers": ["{n} Plex सर्वर", "{n} Plex सर्वर"],
-  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ चुनें   OK आगे   Back रद्द करें.  फ़ोन ऐप में टाइप करना आसान है: सेटिंग > सर्वर और स्टोरेज."
+  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ चुनें   OK आगे   Back रद्द करें.  फ़ोन ऐप में टाइप करना आसान है: सेटिंग > सर्वर और स्टोरेज.",
+  "A file on this TV": "इस TV पर एक फ़ाइल",
+  "Added {n} channel from the file.": ["फ़ाइल से {n} चैनल जोड़ा गया।", "फ़ाइल से {n} चैनल जोड़े गए।"],
+  "Added {n} channels from the file.": ["फ़ाइल से {n} चैनल जोड़ा गया।", "फ़ाइल से {n} चैनल जोड़े गए।"],
+  "Not in it: the file of {x}.  Keep that file to send it again after restoring.": "इसमें नहीं है: {x} की फ़ाइल।  रीस्टोर करने के बाद दोबारा भेजने के लिए वह फ़ाइल रखें।",
+  "Playlist file": "प्लेलिस्ट फ़ाइल",
+  "Replace it or add another file from the phone app or the web editor.": "इसे बदलें या दूसरी फ़ाइल जोड़ें, फ़ोन ऐप या वेब एडिटर से।",
+  "Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).": "फ़ोन या कंप्यूटर से भेजी गई।  इसे बदलने या इसमें दूसरी फ़ाइल जोड़ने के लिए: फ़ोन ऐप (यह पेज) या वेब एडिटर (प्लेलिस्ट > एडिट)।",
+  "The new file works: {n} channel.  Saved.": ["नई फ़ाइल काम करती है: {n} चैनल।  सेव हो गया।", "नई फ़ाइल काम करती है: {n} चैनल।  सेव हो गया।"],
+  "The new file works: {n} channels.  Saved.": ["नई फ़ाइल काम करती है: {n} चैनल।  सेव हो गया।", "नई फ़ाइल काम करती है: {n} चैनल।  सेव हो गया।"],
+  "The playlist has {n} channel now.": ["प्लेलिस्ट में अब {n} चैनल है।", "प्लेलिस्ट में अब {n} चैनल हैं।"],
+  "The playlist has {n} channels now.": ["प्लेलिस्ट में अब {n} चैनल है।", "प्लेलिस्ट में अब {n} चैनल हैं।"]
 });

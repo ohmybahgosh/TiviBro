@@ -319,8 +319,9 @@ class TvClient(private val tv: Tv, private val timeoutMs: Int = 8000) {
         }
     }
 
-    /** An M3U playlist file kept on the TV (service/m3ufiles.js, discussion #246): { ref: "tivibro-file:<id>", channels }. */
-    fun m3uFile(text: String): JSONObject = call("POST", "/v1/m3u", JSONObject().put("text", text))
+    /** An M3U playlist file kept on the TV (service/m3ufiles.js, discussion #246): { ref: "tivibro-file:<id>", channels, added }.
+        [add]: a file playlist's address, whose channels this file's join (a new file; older TVs replace instead). */
+    fun m3uFile(text: String, add: String? = null): JSONObject = call("POST", "/v1/m3u", JSONObject().put("text", text).apply { if (add != null) put("add", add) })
     fun info(): JSONObject = call("GET", "/v1/info")
     fun key(k: String) { call("POST", "/v1/key", JSONObject().put("key", k)) }
     fun action(a: String) { call("POST", "/v1/action", JSONObject().put("action", a)) }

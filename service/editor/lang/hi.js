@@ -2227,5 +2227,19 @@ I18n.add('hi', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "या इस कंप्यूटर या फ़ोन से प्लेलिस्ट फ़ाइल (.m3u, .m3u8)",
   "Sending the file to the TV…": "फ़ाइल TV पर भेजी जा रही है…",
   "That file is too big for a playlist (40 MB at most).": "यह फ़ाइल प्लेलिस्ट के लिए बहुत बड़ी है (ज़्यादा से ज़्यादा 40 MB)।",
-  "The TV didn't keep the file.": "TV ने फ़ाइल नहीं रखी।"
+  "The TV didn't keep the file.": "TV ने फ़ाइल नहीं रखी।",
+  "That file is empty.": "वह फ़ाइल खाली है।",
+  "A file on this TV": "इस TV पर एक फ़ाइल",
+  "Add its channels to the ones this playlist has, instead of replacing them": "इसके चैनल इस प्लेलिस्ट के चैनलों में जोड़ें, उन्हें बदलने के बजाय",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "एक .m3u या .m3u8 फ़ाइल, ज़्यादा से ज़्यादा 40 MB (कई चुनें तो उनसे एक प्लेलिस्ट बनेगी)।  TV उसकी एक कॉपी रखता है और चैनल उसी से पढ़ता है।",
+  "Choose a new file…": "नई फ़ाइल चुनें…",
+  "Choose other files…": "दूसरी फ़ाइलें चुनें…",
+  "Every channel in that file is already in this playlist.": "उस फ़ाइल के सभी चैनल इस प्लेलिस्ट में पहले से हैं।",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "या इस कंप्यूटर या फ़ोन से एक प्लेलिस्ट फ़ाइल (.m3u, .m3u8; कई चुनें तो उनसे एक प्लेलिस्ट बनेगी)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "या इसकी जगह प्लेलिस्ट फ़ाइल इस्तेमाल करें (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "या इसकी जगह प्लेलिस्ट फ़ाइल इस्तेमाल करें…",
+  "Replace it with a file (.m3u, .m3u8)": "इसे एक फ़ाइल से बदलें (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "यह M3U प्लेलिस्ट नहीं है: इसमें कोई #EXTM3U या #EXTINF लाइन नहीं है।",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "यह प्लेलिस्ट TV पर रखी एक फ़ाइल है।  आपके ग्रुप, पसंदीदा और बदले गए नाम उन चैनलों पर बने रहते हैं जो नई फ़ाइल में भी हैं।",
+  "Together they are too big for a playlist (40 MB at most).": "साथ में ये प्लेलिस्ट के लिए बहुत बड़ी हैं (ज़्यादा से ज़्यादा 40 MB)।"
 });

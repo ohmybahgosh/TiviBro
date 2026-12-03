@@ -2692,5 +2692,16 @@ I18n.add('fr', {
   "{n} Jellyfin servers": ["{n} serveur Jellyfin", "{n} serveurs Jellyfin"],
   "{n} Plex server": ["{n} serveur Plex", "{n} serveurs Plex"],
   "{n} Plex servers": ["{n} serveur Plex", "{n} serveurs Plex"],
-  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ choisir   OK suivant   Retour annuler.  Saisir le texte est plus simple dans l'appli du téléphone : Réglages > Serveurs et stockage."
+  "◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.": "◀ ▶ ▲ ▼ choisir   OK suivant   Retour annuler.  Saisir le texte est plus simple dans l'appli du téléphone : Réglages > Serveurs et stockage.",
+  "A file on this TV": "Un fichier sur ce téléviseur",
+  "Added {n} channel from the file.": ["{n} chaîne ajoutée depuis le fichier.", "{n} chaînes ajoutées depuis le fichier."],
+  "Added {n} channels from the file.": ["{n} chaîne ajoutée depuis le fichier.", "{n} chaînes ajoutées depuis le fichier."],
+  "Not in it: the file of {x}.  Keep that file to send it again after restoring.": "Pas inclus : le fichier de {x}.  Gardez ce fichier pour l'envoyer de nouveau après la restauration.",
+  "Playlist file": "Fichier de liste",
+  "Replace it or add another file from the phone app or the web editor.": "Remplacez-le ou ajoutez un autre fichier depuis l'application mobile ou l'éditeur web.",
+  "Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).": "Envoyé depuis un téléphone ou un ordinateur.  Pour le remplacer ou y ajouter un autre fichier : l'application mobile (cette page) ou l'éditeur web (Listes de lecture > Modifier).",
+  "The new file works: {n} channel.  Saved.": ["Le nouveau fichier fonctionne : {n} chaîne.  Enregistré.", "Le nouveau fichier fonctionne : {n} chaînes.  Enregistré."],
+  "The new file works: {n} channels.  Saved.": ["Le nouveau fichier fonctionne : {n} chaîne.  Enregistré.", "Le nouveau fichier fonctionne : {n} chaînes.  Enregistré."],
+  "The playlist has {n} channel now.": ["La liste a maintenant {n} chaîne.", "La liste a maintenant {n} chaînes."],
+  "The playlist has {n} channels now.": ["La liste a maintenant {n} chaîne.", "La liste a maintenant {n} chaînes."]
 });

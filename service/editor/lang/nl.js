@@ -2227,5 +2227,19 @@ I18n.add('nl', {
   "Or a playlist file from this computer or phone (.m3u, .m3u8)": "Of een afspeellijstbestand van deze computer of telefoon (.m3u, .m3u8)",
   "Sending the file to the TV…": "Bestand naar de tv sturen…",
   "That file is too big for a playlist (40 MB at most).": "Dat bestand is te groot voor een afspeellijst (maximaal 40 MB).",
-  "The TV didn't keep the file.": "De tv heeft het bestand niet bewaard."
+  "The TV didn't keep the file.": "De tv heeft het bestand niet bewaard.",
+  "That file is empty.": "Dat bestand is leeg.",
+  "A file on this TV": "Een bestand op deze tv",
+  "Add its channels to the ones this playlist has, instead of replacing them": "Voeg de zenders toe aan die van deze afspeellijst, in plaats van ze te vervangen",
+  "An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it.": "Een .m3u- of .m3u8-bestand, hooguit 40 MB (kies er meerdere om er één afspeellijst van te maken).  De tv bewaart een kopie en leest de zenders daaruit.",
+  "Choose a new file…": "Kies een nieuw bestand…",
+  "Choose other files…": "Kies andere bestanden…",
+  "Every channel in that file is already in this playlist.": "Alle zenders in dat bestand staan al in deze afspeellijst.",
+  "Or a playlist file from this computer or phone (.m3u, .m3u8; pick several to make one playlist of them)": "Of een afspeellijstbestand van deze computer of telefoon (.m3u, .m3u8; kies er meerdere om er één afspeellijst van te maken)",
+  "Or use a playlist file instead (.m3u, .m3u8)": "Of gebruik in plaats daarvan een afspeellijstbestand (.m3u, .m3u8)",
+  "Or use a playlist file instead…": "Of gebruik in plaats daarvan een afspeellijstbestand…",
+  "Replace it with a file (.m3u, .m3u8)": "Vervang het door een bestand (.m3u, .m3u8)",
+  "That isn't an M3U playlist: it has no #EXTM3U or #EXTINF line.": "Dat is geen M3U-afspeellijst: er staat geen #EXTM3U- of #EXTINF-regel in.",
+  "This playlist is a file kept on the TV.  Your groups, favorites and renames stay with channels that are in the new file too.": "Deze afspeellijst is een bestand dat op de tv bewaard wordt.  Je groepen, favorieten en hernoemingen blijven bij zenders die ook in het nieuwe bestand staan.",
+  "Together they are too big for a playlist (40 MB at most).": "Samen zijn ze te groot voor een afspeellijst (hooguit 40 MB)."
 });
