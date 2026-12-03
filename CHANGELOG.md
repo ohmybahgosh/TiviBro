@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 266, 2026-12-03)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 266
 
 - **Groups that open with OK** (discussion #258): Settings > Appearance > Show a group's channels > When you press OK.  Moving through the groups (and the categories in Movies and Shows) only moves, for faster scrolling on slow TVs, and OK shows the one you're on.
 
@@ -10,11 +14,7 @@
 
 - **Show pictures without TMDB** (#259): on the Shows home, the big picture behind the selected show stayed black unless TMDB knew the show.  It now uses the provider's backdrop, or else the poster, and so does the Movies home.  And a show's poster is found wherever the provider puts it, not only where most do.
 
-## 0.6.0 (alpha 265, 2026-12-03)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 265
+### In alpha 265
 
 - **A Stalker portal's collections open like folders** (discussion #248): a collection with folders in it ("English collection" with Horror, Comedy and more) shows once in the category list.  OK opens it, with its own titles and its folders by their short names, and Back leaves it.
 

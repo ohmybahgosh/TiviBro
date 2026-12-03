@@ -7,7 +7,7 @@ Without a TMDB token, movies and shows still get their posters, details, trailer
 **Where details come from** (Settings > Movies and shows), like Plex's agents, for movies and for shows on their own: **TMDB, else TheTVDB** (the default: TMDB with your token, TheTVDB without one), **TheTVDB** (always, token or not) or **TMDB only**.  Change one and the guide and My media move to it on their own; a title the new source doesn't have keeps what it had.
 
 - **The guide:** series details, each episode's title and summary, and **Movies on now**.
-- **Movies and Shows:** what your provider leaves out of a show, and trailers.
+- **Movies and Shows:** what your provider leaves out of a show, and trailers.  A movie or show your provider sends no poster for, or a broken one, gets TheTVDB's when it has the title (only titles on screen are looked up, and each answer is kept on the TV for 30 days).
 - **My media:** your movies and shows matched on their own (**Fetch details**, **Find movie details**, **Find show**), with their seasons and episodes.
 - **Up next:** the show's logo art and the next episode's picture and summary.
 - **Skip intro and credits:** TheIntroDB and IntroDB find the times by TheTVDB's and IMDb's ids, so they work without a token too.
