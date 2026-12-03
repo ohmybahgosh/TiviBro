@@ -419,7 +419,7 @@ var Vod = (function () {
   function rowsOf(k, list, adultCat) {
     return (list || []).map(function (x) {
       var it = k === 'series'
-        ? seriesRow([x.series_id, x.name || '', x.cover || '', String(x.plot || '').slice(0, 300), x.rating || '', (x.releaseDate || x.release_date || '').slice(0, 4), String(x.category_id), +x.last_modified || 0, ytId(x.youtube_trailer || x.trailer)])
+        ? seriesRow([x.series_id, x.name || '', seriesArt(x), String(x.plot || '').slice(0, 300), x.rating || '', (x.releaseDate || x.release_date || '').slice(0, 4), String(x.category_id), +x.last_modified || 0, ytId(x.youtube_trailer || x.trailer), firstOf(x.backdrop_path)])
         : movieRow([x.stream_id, x.name || '', x.stream_icon || '', x.rating || '', x.container_extension || 'mp4', String(x.category_id), +x.added || 0]);
       if (adultCat && adultCat[it.cat]) it.adult = 1;
       return it;
@@ -624,7 +624,12 @@ var Vod = (function () {
     });
   }
   function movieRow(x) { return ({ id: x[0], name: x[1], cover: x[2], rating: x[3], ext: x[4] || 'mp4', cat: x[5], added: x[6] }); }
-  function seriesRow(x) { return ({ id: x[0], name: x[1], cover: x[2], plot: x[3], rating: x[4], year: x[5], cat: x[6], added: x[7], trailer: x[8] || '' }); }
+  function seriesRow(x) { return ({ id: x[0], name: x[1], cover: x[2], plot: x[3], rating: x[4], year: x[5], cat: x[6], added: x[7], trailer: x[8] || '', bd: x[9] || '' }); }
+  // A show's poster: providers differ in where they put it.  Most send cover; some leave it empty and send the picture
+  // as cover_big, stream_icon or only a backdrop (a list or a single link).
+  function seriesArt(x) { return String(x.cover || x.cover_big || x.stream_icon || firstOf(x.backdrop_path)).trim(); }
+  // The first of a provider's backdrops (sent as a list or a single link), or ''.
+  function firstOf(v) { return String([].concat(v || [])[0] || '').trim(); }
   // A YouTube id from what a provider sends: the id itself or a whole YouTube link.
   function ytId(v) { var yt = String(v || '').trim(), m = /(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/.exec(yt); return m ? m[1] : /^[A-Za-z0-9_-]{11}$/.test(yt) ? yt : ''; }
   function fetchItems(k, p) {
@@ -633,7 +638,7 @@ var Vod = (function () {
       return Source.vodList(k, p).then(function (list) {
         return (list || []).map(function (x) {
           return k === 'series'
-            ? seriesRow([x.series_id, x.name || '', x.cover || '', String(x.plot || '').slice(0, 300), x.rating || '', (x.releaseDate || x.release_date || '').slice(0, 4), String(x.category_id), +x.last_modified || 0, ytId(x.youtube_trailer || x.trailer)])
+            ? seriesRow([x.series_id, x.name || '', seriesArt(x), String(x.plot || '').slice(0, 300), x.rating || '', (x.releaseDate || x.release_date || '').slice(0, 4), String(x.category_id), +x.last_modified || 0, ytId(x.youtube_trailer || x.trailer), firstOf(x.backdrop_path)])
             : movieRow([x.stream_id, x.name || '', x.stream_icon || '', x.rating || '', x.container_extension || 'mp4', String(x.category_id), +x.added || 0]);
         });
       });
@@ -1571,12 +1576,13 @@ var Vod = (function () {
     if (kind === 'series' && !it.ep) { var er = r && r.ep && resumeOf(r.ep); return er ? r.l + ': stopped at ' + Math.floor(er.pos / 60) + ' of ' + Math.floor(er.dur / 60) + ' min' : r && r.l ? 'Up next: ' + r.l : ''; }
     return r && r.dur ? 'Stopped at ' + Math.floor(r.pos / 60) + ' of ' + Math.floor(r.dur / 60) + ' min' : isWatched(idOf(it)) ? '✓  Watched' : '';
   }
-  // What the home's top shows: the provider's details for a movie (asked for once), TMDB's for a show.
+  // What the home's top shows: the provider's details for a movie (asked for once), TMDB's for a show.  A show's
+  // picture behind it falls back to the provider's backdrop, then its poster, so it isn't black without TMDB (#259).
   function detailsOf(it, then) {
     if (kind === 'series') {
       if (then) showTrailer(it, true);                  // its trailer from TMDB for the options, as in the list
       var tv = typeof Series !== 'undefined' ? Series.show(it.name, it.year, 'strong') : null;
-      return { plot: it.plot && it.plot.length >= 40 ? it.plot : (tv && tv.plot) || it.plot || '', genre: tv && tv.genre, year: it.year || (tv && tv.year), rating: tv && tv.rating, backdrop: tv && (tv.backdropHd || tv.backdrop) || '', logo: tv && tv.logo || '', cast: tv && tv.cast };
+      return { plot: it.plot && it.plot.length >= 40 ? it.plot : (tv && tv.plot) || it.plot || '', genre: tv && tv.genre, year: it.year || (tv && tv.year), rating: tv && tv.rating, backdrop: (tv && (tv.backdropHd || tv.backdrop)) || it.bd || it.cover || '', logo: tv && tv.logo || '', cast: tv && tv.cast };
     }
     tokenCheck();
     var k = key(it), m = info.get(k);
@@ -1775,5 +1781,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();
