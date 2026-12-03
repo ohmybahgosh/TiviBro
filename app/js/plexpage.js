@@ -481,7 +481,8 @@ function makePlexPage(K) {
       var meta = { id: K.slug + ':' + m.server + ':' + m.ratingKey, plex: true, kit: K.slug, plexPic: { s: m.server, p: m.type === 'episode' ? m.grandparentThumb || m.thumb || '' : m.thumb || '', k: String(m.ratingKey), t: m.type || '' }, serverConvert: converting,
         // A file played as it is from a server away from home: its upload is often barely faster than the film, so the
         // player waits for the same cushion as for a converted one (Player padConverted).
-        farServer: !converting && !!Plex.server(m.server) && !Plex.server(m.server).local, plexNext: m.type === 'episode' ? 'episode' : '', title: m.type === 'episode' ? m.grandparentTitle + '  S' + m.parentIndex + ' · E' + m.index : m.title, sub: m.type === 'episode' ? m.title : [m.year, m.contentRating].filter(Boolean).join('  ·  '), marks: marks(m), chapters: converting ? [] : chapters(m) };
+        farServer: !converting && !!Plex.server(m.server) && !Plex.server(m.server).local, plexNext: m.type === 'episode' ? 'episode' : '', title: m.type === 'episode' ? m.grandparentTitle + '  S' + m.parentIndex + ' · E' + m.index : m.title, sub: m.type === 'episode' ? m.title : [m.year, m.contentRating].filter(Boolean).join('  ·  '), marks: marks(m), chapters: converting ? [] : chapters(m),
+        ids: m.type === 'movie' ? guidIds(m) : null };   // for skip times from the databases when the server marks no credits
       if (!converting && /(^|,)sd(,|$)/.test(part.indexes || '')) meta.pics = function (t) { return base + '/library/parts/' + part.id + '/indexes/sd/' + Math.round(t * 1000); };
       playing = { item: m, meta: meta, converting: converting, last: 0, scrobbled: false };
       lastPlay = describe(m, v, converting, cap);
@@ -555,13 +556,23 @@ function makePlexPage(K) {
     else if (!s.local && !Plex.user().pass) U.toast(T('Away from home, Plex plays only with Plex Pass (yours or the server owner\'s) or a Remote Watch Pass.'), 8000);
   }
   // Plex's intro and credits markers, as Skip intro and Skip credits take them (seconds).
+  /* A film can have several credits markers (the credits broken by scenes, the last one "final"): each is in
+     creditsAll as [start, end] (end -1: the file's end), each with its own Skip credits, as on Plex. */
   function marks(m) {
-    var out = { intro: null, recap: null, credits: -1, creditsEnd: -1 };
+    var out = { intro: null, recap: null, credits: -1, creditsEnd: -1, creditsAll: [] };
     (m.Marker || []).forEach(function (k) {
       if (k.type === 'intro' && !out.intro) out.intro = [k.startTimeOffset / 1000, k.endTimeOffset / 1000];
-      if (k.type === 'credits' && out.credits < 0) { out.credits = k.startTimeOffset / 1000; out.creditsEnd = k.final ? -1 : k.endTimeOffset / 1000; }
+      if (k.type === 'credits') out.creditsAll.push([k.startTimeOffset / 1000, k.final ? -1 : k.endTimeOffset / 1000]);
     });
+    out.creditsAll.sort(function (a, b) { return a[0] - b[0]; });
+    if (out.creditsAll.length) { out.credits = out.creditsAll[0][0]; out.creditsEnd = out.creditsAll[0][1]; }
     return out.intro || out.credits >= 0 ? out : null;
+  }
+  // A title's ids in its server's guids (tmdb://, imdb://, tvdb://): { tmdb, imdb, tvdb }.
+  function guidIds(m) {
+    var out = {};
+    (m.Guid || []).forEach(function (g) { var x = /^(tmdb|imdb|tvdb):\/\/(\w+)$/.exec(String(g.id || '')); if (x && !out[x[1]]) out[x[1]] = x[2]; });
+    return out;
   }
   /* Where you are, to Plex every 10 s (and at pause and stop); 90% marks it watched, as Plex does. */
   function startTimer() { stopTimer(); timer = setInterval(function () { report(Player.paused ? 'paused' : 'playing'); }, 10000); }

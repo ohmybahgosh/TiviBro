@@ -142,6 +142,35 @@ const reset = () => { K.reset(); asked = []; answers = {}; };
     ok('a Plex episode keeps its intro', S.fade().shown === 'intro:10');
     S.setFade(6000); ctx.document.getElementById = () => video;
   }
+  // Converted (dialogue boost, converted sound): the video plays the conversion from where it was asked (its own
+  // clock from 0, no full length), so the times are the player's and Skip asks the player for the place.
+  {
+    const seeks = [];
+    ctx.Store.settings = { skipCreditsMode: 'button' }; ctx.Views.vodMeta = { plex: true, plexNext: '' }; S.setHidden({});
+    ctx.Player = { converting: true, position: 7710, duration: 7900, seekTo: (t) => seeks.push(t) };
+    video.duration = Infinity;
+    play(30, [], { intro: null, credits: 7700, creditsEnd: 7800 });
+    ok('converted: Skip credits shows at the title\'s time, not the conversion\'s', S.fade().shown === 'credits:7700', S.fade().shown);
+    ok('...and OK asks the player for the place after them', ctx.Skipper.key('ok') && seeks[0] === 7800 && video.currentTime === 30, seeks);
+    // Plex's several credits markers (The Ballad of Songbirds & Snakes: three, the last "final"): each its own button.
+    ctx.Player = { converting: false }; video.duration = 9430; S.setHidden({}); seeks.length = 0;
+    const many = { intro: null, credits: 8599, creditsEnd: 8669, creditsAll: [[8599, 8669], [8745, 8801], [8837, -1]] };
+    play(8600, [], many); const one = S.fade().shown; ctx.Skipper.key('ok');
+    ok('several credits markers: the first jumps past itself', one === 'credits:8599' && video.currentTime === 8669, one + ' ' + video.currentTime);
+    play(8700, [], many); const gap = S.fade().shown;
+    play(8750, [], many); const two = S.fade().shown;
+    play(8900, [], many); const last = S.fade().shown;
+    ok('...nothing between them, then the second, then the final one', gap === '' && two === 'credits:8745' && last === 'credits:8837', [gap, two, last]);
+    video.duration = 2900;
+  }
+  // A Plex episode with a Recap chapter and Plex's own intro marker (Best Medicine 2x9): the marker still shows.
+  {
+    const recapChap = [{ s: 2, e: 49, t: 'Recap' }];
+    S.setServer(true);
+    ok('a server\'s intro marker shows though the file has a Recap chapter', JSON.stringify(S.dbIntroAt(recapChap, { intro: [450, 475] }, 458, 2600)) === JSON.stringify({ s: 450, e: 475, t: 'intro' }));
+    S.setServer(false);
+    ok('...the databases\' intro gives way only to an intro chapter, not a recap one', !!S.dbIntroAt(recapChap, { intro: [450, 475] }, 458, 2600) && !S.dbIntroAt([{ s: 440, e: 480, t: 'Intro' }], { intro: [450, 475] }, 458, 2600));
+  }
   ctx.Store.settings = {};
 
   // What the title is asked by.
@@ -158,6 +187,7 @@ const reset = () => { K.reset(); asked = []; answers = {}; };
   ok('a movie matched on TheTVDB', await ids({ local: true, item: { kind: 'movie', metadata: { id: 'tvdb:movie:169', imdb: 'tt0133093', tmdb: '603' } } }) === E({ kind: 'movie', tvdb: '169', imdb: 'tt0133093' }));
   ok('a provider\'s episode: the show\'s TMDB id from its details', await ids({ provider: true, showTmdb: '1399', item: { ep: true, season: 1, num: 4 } }) === E({ kind: 'episode', tmdb: '1399', season: 1, episode: 4 }));
   ok('a provider\'s movie: from Vod, none when unknown', await ids({ provider: true, item: { id: 7 } }) === JSON.stringify({ kind: 'movie', tmdb: '603' }) && await ids({ provider: true, item: { id: 8 } }) === 'null');
+  ok('a Plex movie: its server\'s ids', await ids({ plex: true, plexNext: '', ids: { tmdb: '131631', imdb: 'tt1951265' } }) === E({ kind: 'movie', tmdb: '131631', imdb: 'tt1951265' }));
   ok('a recording or a show with no id: nothing', await ids({ item: { recording: true } }) === 'null' && await ids({ provider: true, item: { ep: true, season: 1, num: 4 } }) === 'null');
 
   console.log(fail ? fail + ' FAILED' : 'all passed');

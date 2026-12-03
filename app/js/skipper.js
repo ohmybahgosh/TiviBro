@@ -35,7 +35,7 @@ var Skipper = (function () {
   /* The databases' times for what plays: { intro: [s, e], recap: [s, e], credits: s, creditsEnd: e } in seconds (an
      end of -1: the end of the file; credits -1: none), or null.  dbFor: the movie they were asked for (a newer start
      drops older answers); dbAsk: what to ask, once the file's length is known (tick). */
-  var db = null, dbFor = null, dbAsk = null;
+  var db = null, dbFor = null, dbAsk = null, fromServer = false;   // fromServer: db's intro is the server's marker
 
   function S() { return (typeof Store !== 'undefined' && Store.settings) || {}; }
   /* Settings > Playback > Skip intro / Skip credits: 'button', 'auto' or 'off'.  Before these, one switch (Skip
@@ -48,6 +48,13 @@ var Skipper = (function () {
   // Settings > Playback > Skip times from online databases (on unless turned off), while either skip is on.
   function online() { return (mode('intro') !== 'off' || mode('credits') !== 'off') && S().skipOnline !== false; }
   function video() { return document.getElementById('video'); }
+  /* Where the title is and how long it is, and going to a time.  Converted (dialogue boost, converted sound): the
+     video element plays the conversion, which starts where it was asked and has no full length, so these come from
+     the player (its position and the title's length) and a jump asks it for a new conversion from there. */
+  function conv() { return typeof Player !== 'undefined' && Player.converting; }
+  function now(v) { return conv() ? Player.position : v.currentTime; }
+  function len(v) { return conv() ? Player.duration : v.duration; }
+  function jump(v, t) { if (conv() && Player.seekTo) Player.seekTo(t); else v.currentTime = t; }
   function chapters(list) { chaps = list || []; hidden = {}; hide(); bind(); }
   function bind() {
     if (bound) return; var v = video(); if (!v) return;
@@ -78,25 +85,33 @@ var Skipper = (function () {
     if (meta && meta.local && typeof Media !== 'undefined' && Media.upNext) return Media.upNext();
     return meta && meta.seriesKey ? 'episode' : '';   // a provider's episode (vod.js plays the next one when it ends)
   }
-  /* The databases' intro or recap playing at t: { s, e, t: 'intro'|'recap' } (e at most the file's end d), or null.
-     Not while the file's own chapters have an intro: those come first. */
+  /* The databases' or the server's intro or recap playing at t: { s, e, t: 'intro'|'recap' } (e at most the file's
+     end d), or null.  The databases' give way to the file's own chapter of the same kind (an intro chapter to their
+     intro, a recap chapter to their recap); a Plex or Jellyfin marker never does (a recap chapter hid Plex's intro). */
   function dbIntroAt(t, d) {
-    if (!db || hasIntroChapter()) return null;
+    if (!db) return null;
     var list = [['intro', db.intro], ['recap', db.recap]];
     for (var i = 0; i < list.length; i++) {
-      var x = list[i][1]; if (!x) continue;
+      var x = list[i][1]; if (!x || (!fromServer && hasChapter(list[i][0]))) continue;
       var e = x[1] < 0 ? d : Math.min(x[1], d);
       if (e - x[0] >= 5 && e - x[0] <= 600 && t >= x[0] + 0.5 && t < e - 2) return { s: x[0], e: e, t: list[i][0] };
     }
     return null;
   }
-  function hasIntroChapter() { for (var i = 0; i < chaps.length; i++) if (INTRO.test(chaps[i].t || '')) return true; return false; }
+  // The file has a chapter of that kind: 'intro' (Intro, Opening...) or 'recap' (Recap, Previously on).
+  function hasChapter(kind) {
+    for (var i = 0; i < chaps.length; i++) { var n = chaps[i].t || ''; if (INTRO.test(n) && /recap|previously/i.test(n) === (kind === 'recap')) return true; }
+    return false;
+  }
   function introAt(t) { for (var i = 0; i < chaps.length; i++) { var c = chaps[i]; if (INTRO.test(c.t || '') && c.e - c.s >= 10 && c.e - c.s <= 600 && t >= c.s + 0.5 && t < c.e - 3) return c; } return null; }
   /* The credits of a file d seconds long: { s, e } (e: where they end, d when they run to the end), or null.
-     The file's chapter first; else the databases', in the second half (a time from another cut of the film is
-     more likely to be off, so not too early) and before the end. */
-  function credits(d) {
+     The file's chapter first; else the server's marker playing at t; else the databases', in the second half (a time
+     from another cut of the film is more likely to be off, so not too early) and before the end. */
+  function credits(d, t) {
     for (var i = 0; i < chaps.length; i++) { var c = chaps[i]; if (CREDITS.test(c.t || '') && c.s >= d * 0.8 && c.s < d - 5) return { s: c.s, e: Math.min(c.e || d, d) }; }
+    // A server's several credits markers (plexpage.js marks): the one playing at t, else the first.
+    var all = db && db.creditsAll || [];
+    for (var j = 0; t != null && j < all.length; j++) { var e = all[j][1] < 0 ? d : Math.min(all[j][1], d); if (t >= all[j][0] && t < e) return { s: all[j][0], e: e }; }
     if (db && db.credits >= d * 0.5 && db.credits < d - 5) return { s: db.credits, e: db.creditsEnd > db.credits ? Math.min(db.creditsEnd, d) : d };
     return null;   // only where the file or the databases mark the credits: no guessing
   }
@@ -105,22 +120,22 @@ var Skipper = (function () {
      A scene after the credits (more than 20 s of file after them) is jumped to; else Up next with its countdown
      (Views.endVod: the same as the file ending), or the movie ends. */
   function creditsAction(c, d, v) {
-    if (c.e < d - 20) return { label: T('Skip credits'), kicker: '', end: false, act: function () { v.currentTime = c.e; Log.info('player', 'Skipped the credits to ' + Math.round(c.e) + ' s'); } };
+    if (c.e < d - 20) return { label: T('Skip credits'), kicker: '', end: false, act: function () { jump(v, c.e); Log.info('player', 'Skipped the credits to ' + Math.round(c.e) + ' s'); } };
     var nk = nextKind();
     return { label: T('Skip credits'), kicker: nk ? T('Up next') : '', end: true, act: function () { Log.info('player', 'Skipped the credits' + (nk ? ': up next' : '')); Views.endVod(false); } };
   }
   function tick() {
     var v = video();
-    if (!v || typeof Views === 'undefined' || Views.mode !== 'vod' || !document.body.classList.contains('full') || v.paused || !isFinite(v.duration)) { if (shown) hide(); return; }
-    var t = v.currentTime, d = v.duration, im = mode('intro'), cm = mode('credits');
+    if (!v || typeof Views === 'undefined' || Views.mode !== 'vod' || !document.body.classList.contains('full') || v.paused || !(isFinite(len(v)) && len(v) > 0)) { if (shown) hide(); return; }
+    var t = now(v), d = len(v), im = mode('intro'), cm = mode('credits');
     if (dbAsk) ask(d);
     var intro = im === 'off' || plexMovie() ? null : introAt(t) || dbIntroAt(t, d);
     if (intro) {
       var recap = /recap|previously/i.test(intro.t);
-      offer('intro:' + intro.s, im, recap ? T('Skip recap') : T('Skip intro'), '', recap ? T('Recap skipped') : T('Intro skipped'), function () { v.currentTime = intro.e; Log.info('player', 'Skipped the ' + (recap ? 'recap' : 'intro') + ' to ' + Math.round(intro.e) + ' s'); });
+      offer('intro:' + intro.s, im, recap ? T('Skip recap') : T('Skip intro'), '', recap ? T('Recap skipped') : T('Intro skipped'), function () { jump(v, intro.e); Log.info('player', 'Skipped the ' + (recap ? 'recap' : 'intro') + ' to ' + Math.round(intro.e) + ' s'); });
       return fadeTick();
     }
-    var c = cm === 'off' ? null : credits(d);
+    var c = cm === 'off' ? null : credits(d, t);
     if (c && t >= c.s && t < c.e - 1) {
       var a = creditsAction(c, d, v);
       // By itself, a movie or episode ends only in its last quarter; earlier, the button.
@@ -143,9 +158,11 @@ var Skipper = (function () {
      file's length is known (TheIntroDB matches its times to it).  Nothing for live TV, a recording, or with the
      setting off. */
   function start(meta) {
-    db = null; dbFor = meta || null; dbAsk = null;
-    // A Plex title brings its own markers (plexpage.js marks): those, and nothing asked of the databases.
-    if (meta && meta.marks) { db = meta.marks; return; }
+    db = null; dbFor = meta || null; dbAsk = null; fromServer = !!(meta && meta.marks && (meta.marks.intro || meta.marks.recap));
+    /* A Plex or Jellyfin title brings its server's markers (plexpage.js marks): those.  Credits the server hasn't
+       marked (Plex marks them only with its credits detection on) are asked of the databases, by the title's ids. */
+    if (meta && meta.marks) db = meta.marks;
+    if (meta && meta.marks && meta.marks.credits >= 0) return;
     if (!meta || !online() || (meta.item && meta.item.recording) || typeof Media === 'undefined' || !Media.request) return;
     dbAsk = meta;
   }
@@ -160,21 +177,25 @@ var Skipper = (function () {
       if (key && !q.imdb) q.credential = key;      // only to find the IMDb id IntroDB wants (never logged)
       return Media.request('skipdb', q, 20000).then(function (r) {
         if (dbFor !== meta || !r || r.error) return;
-        db = { intro: r.intro || null, recap: r.recap || null, credits: r.credits >= 0 ? r.credits : -1, creditsEnd: r.creditsEnd > 0 ? r.creditsEnd : -1 };
+        // The server's own intro (a Plex or Jellyfin marker) stays; the databases' fill in the rest.
+        var had = meta.marks || {};
+        db = { intro: had.intro || r.intro || null, recap: had.recap || r.recap || null, credits: r.credits >= 0 ? r.credits : -1, creditsEnd: r.creditsEnd > 0 ? r.creditsEnd : -1 };
         if (r.from && r.from.length) Log.info('player', 'Skip times from ' + r.from.join(' and '));
       });
     }).catch(function () {});
   }
-  /* What the databases know the title by: { kind, tvdb, tmdb, imdb, season, episode }, or null.
-     My media: a movie's id, a show's (its card, else the library) with the episode's season and number.
-     The provider's: a show's TMDB id from its details, else the show series.js matched (vod.js showIds); a
-     movie's TMDB id from its row or details, else the movie found by its name (TMDB or TheTVDB).
-     A title matched on TheTVDB goes by its TheTVDB id (TheIntroDB's own) and its IMDb id (IntroDB's). */
+  // The ids to ask by (a TheTVDB id goes instead of a TMDB one), with an episode's season and number; null: none.
   function pick(kind, ids, season, episode) {
     var q = { kind: kind, tvdb: ids.tvdb || '', tmdb: ids.tvdb ? '' : ids.tmdb || '', imdb: ids.imdb || '' };
     if (kind === 'episode') { q.season = season; q.episode = episode; if (!(episode > 0)) return null; }
     return q.tvdb || q.tmdb || q.imdb ? q : null;
   }
+  /* What the databases know the title by: { kind, tvdb, tmdb, imdb, season, episode }, or null.
+     My media: a movie's id, a show's (its card, else the library) with the episode's season and number.
+     The provider's: a show's TMDB id from its details, else the show series.js matched (vod.js showIds); a
+     movie's TMDB id from its row or details, else the movie found by its name (TMDB or TheTVDB).  Plex or
+     Jellyfin: the server's ids (plexpage.js guidIds).
+     A title matched on TheTVDB goes by its TheTVDB id (TheIntroDB's own) and its IMDb id (IntroDB's). */
   function idsOf(meta) {
     var it = meta.item || {}, of = Media.idsOfMeta || function () { return {}; };
     if (meta.local && it.kind === 'episode' && it.showId) {
@@ -183,6 +204,8 @@ var Skipper = (function () {
       return Media.request('library/detail', { kind: 'show', handle: it.showId }, 30000).then(function (sh) { return pick('episode', of(sh && sh.metadata), se, en); });
     }
     if (meta.local) return Promise.resolve(pick('movie', of(it.metadata)));
+    // A Plex or Jellyfin title: its server's ids (plexpage.js: tmdb, imdb, tvdb; a show's for an episode).
+    if (meta.plex && meta.ids) return Promise.resolve(pick(meta.plexNext === 'episode' ? 'episode' : 'movie', meta.ids, +meta.season || 0, +meta.episode || 0));
     if (it.ep) return Promise.resolve(+it.num ? pick('episode', meta.showIds || { tmdb: meta.showTmdb }, +it.season || 0, +it.num) : null);
     if (meta.provider && typeof Vod !== 'undefined' && Vod.movieTmdb) return Vod.movieTmdb(it).then(function (id) {
       if (id) return { kind: 'movie', tmdb: id };
@@ -211,5 +234,5 @@ var Skipper = (function () {
     return false;
   }
   return { chapters: chapters, start: start, key: key, hide: hide, get visible() { return !!shown; },
-    _test: { fade: function () { return { faded: faded, shown: shown }; }, setFade: function (ms) { FADE = ms; }, introAt: function (c, t) { chaps = c; return introAt(t); }, dbIntroAt: function (c, x, t, d) { chaps = c; db = x; return dbIntroAt(t, d); }, creditsStart: function (c, x, d) { chaps = c; db = x; return creditsStart(d); }, credits: function (c, x, d) { chaps = c; db = x; return credits(d); }, mode: mode, tick: tick, setHidden: function (h) { hidden = h; }, idsOf: idsOf, INTRO: INTRO, CREDITS: CREDITS } };
+    _test: { fade: function () { return { faded: faded, shown: shown }; }, setFade: function (ms) { FADE = ms; }, introAt: function (c, t) { chaps = c; return introAt(t); }, dbIntroAt: function (c, x, t, d) { chaps = c; db = x; return dbIntroAt(t, d); }, creditsStart: function (c, x, d) { chaps = c; db = x; return creditsStart(d); }, credits: function (c, x, d) { chaps = c; db = x; return credits(d); }, mode: mode, tick: tick, setHidden: function (h) { hidden = h; }, setServer: function (v) { fromServer = v; }, idsOf: idsOf, INTRO: INTRO, CREDITS: CREDITS } };
 })();
