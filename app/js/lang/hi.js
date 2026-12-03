@@ -3472,5 +3472,6 @@ I18n.add('hi', {
   "Device ID 1": "डिवाइस ID 1",
   "Device ID 2": "डिवाइस ID 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "तभी, जब प्रोवाइडर ने दिया हो।  खाली: MAC पते से बनता है।",
-  "Serial number (optional)": "सीरियल नंबर (वैकल्पिक)"
+  "Serial number (optional)": "सीरियल नंबर (वैकल्पिक)",
+  "Loading more of this category…": "इस कैटेगरी से और लोड हो रहा है…"
 });

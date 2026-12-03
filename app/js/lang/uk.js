@@ -3472,5 +3472,6 @@ I18n.add('uk', {
   "Device ID 1": "ID пристрою 1",
   "Device ID 2": "ID пристрою 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Лише якщо провайдер його дав.  Порожньо: створюється з MAC-адреси.",
-  "Serial number (optional)": "Серійний номер (необов'язково)"
+  "Serial number (optional)": "Серійний номер (необов'язково)",
+  "Loading more of this category…": "Завантажую ще з цієї категорії…"
 });

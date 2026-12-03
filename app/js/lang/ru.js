@@ -3562,5 +3562,6 @@ I18n.add('ru', {
   "Device ID 1": "ID устройства 1",
   "Device ID 2": "ID устройства 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Только если провайдер его дал.  Пусто: создаётся из MAC-адреса.",
-  "Serial number (optional)": "Серийный номер (необязательно)"
+  "Serial number (optional)": "Серийный номер (необязательно)",
+  "Loading more of this category…": "Загружаю ещё из этой категории…"
 });

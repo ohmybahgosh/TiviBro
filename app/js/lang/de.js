@@ -3487,5 +3487,6 @@ I18n.add('de', {
   "Device ID 1": "Geräte-ID 1",
   "Device ID 2": "Geräte-ID 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Nur wenn dein Anbieter dir eine gegeben hat.  Leer: aus der MAC-Adresse gebildet.",
-  "Serial number (optional)": "Seriennummer (optional)"
+  "Serial number (optional)": "Seriennummer (optional)",
+  "Loading more of this category…": "Lade mehr aus dieser Kategorie…"
 });

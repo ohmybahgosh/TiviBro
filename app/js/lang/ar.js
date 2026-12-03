@@ -3472,5 +3472,6 @@ I18n.add('ar', {
   "Device ID 1": "معرّف الجهاز 1",
   "Device ID 2": "معرّف الجهاز 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "فقط إذا أعطاك مزوّدك واحدًا.  فارغ: يُنشأ من عنوان MAC.",
-  "Serial number (optional)": "الرقم التسلسلي (اختياري)"
+  "Serial number (optional)": "الرقم التسلسلي (اختياري)",
+  "Loading more of this category…": "جارٍ تحميل المزيد من هذه الفئة…"
 });

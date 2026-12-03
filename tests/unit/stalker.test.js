@@ -68,6 +68,13 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
     await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_categories', null, { 'X-TiviBro-Ctl': 'secret' });
     ok('…asked once, then kept', mf.seen.genreAsks === again && again === 2, mf.seen.genreAsks);
     mf.server.close();
+    // Shows categories have folders too (a shows module of its own).
+    const ms = Mock.create({ stream: 'http://127.0.0.1:1/live/stream.ts', folders: true, series: true });
+    await new Promise((f) => ms.server.listen(0, '127.0.0.1', f));
+    const ls = b64({ portal: 'http://127.0.0.1:' + ms.server.address().port + '/c/', mac: '00:1a:79:00:00:01' });
+    const scats = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + ls + '&action=get_series_categories', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
+    ok('a shows category\'s folders come after it as well', scats.map((c) => c.category_id + '=' + c.category_name).join(',') === '70=HINDI | TV SERIALS,70~3=HINDI | TV SERIALS / Drama,71=URDU | TV SERIALS', JSON.stringify(scats));
+    ms.server.close();
   }
   // Device ids the provider gave (discussion #248) go to the portal as they are; none: made from the MAC.
   {
@@ -170,6 +177,15 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
   const login7 = b64({ portal: 'http://127.0.0.1:' + m7.server.address().port + '/stalker_portal/c/', mac: '00:1a:79:00:00:01' });
   const newest = await req('GET', H + '/stalker/xc/player_api.php?stb=' + login7 + '&action=get_vod_streams&max=40');
   ok('max=40: about 40 of 300, three pages read, not 22', JSON.parse(newest.body).length >= 38 && JSON.parse(newest.body).length <= 42 && m7.seen.vodPages === 3, JSON.parse(newest.body).length + ' ' + m7.seen.vodPages);
+  // The next ones after the newest (discussion #248: a category of 999+ in each folder, app/js/vod.js moreCat): from=n skips them.
+  // (Titles 501 to 800, newest first as the portal sends them; from counts the portal's titles, shows among them.)
+  await req('GET', H + '/stalker/xc/player_api.php?stb=' + login7 + '&action=get_vod_streams');
+  const more = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + login7 + '&action=get_vod_streams&max=40&from=290')).body);
+  ok('from=290: the last 10, from where it said', more.length === 10 && String(more[0].stream_id) === '791' && String(more[9].stream_id) === '800', more.length + ' ' + (more[0] && more[0].stream_id));
+  m7.seen.vodPages = 0;
+  require('../../service/stalker.js')._reset();
+  const more2 = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + login7 + '&action=get_vod_streams&max=40&from=100')).body);
+  ok('…and read from the portal, the pages before it aren\'t asked for', more2.length >= 40 && String(more2[0].stream_id) === '601' && m7.seen.vodPages <= 5, more2.length + ' pages ' + m7.seen.vodPages);
   m7.server.close();
   m6.server.close();
 

@@ -410,6 +410,37 @@ var Vod = (function () {
       if (kind === k && data[k] === d) { itemsVL.empty = 'Could not load this category: ' + (e && e.message || e); itemsVL.refresh(); }
     });
   }
+  /* A big category past its newest CAT_MAX (discussion #248: 999+ titles in each folder of a portal's collection):
+     resting near the end of its list reads the next CAT_MAX of the portal's titles (&from=, service/stalker.js),
+     and so on while the portal has more.  catNext: where the next read starts (counted in the portal's titles,
+     shows among them, so a read can overlap the last one: titles already there aren't added twice). */
+  function moreCat(d, k, cid) {
+    var have = d.catItems[cid], next = d.catNext || (d.catNext = {});
+    if (!Array.isArray(have) || d.reading || !d.p || d.p.type !== 'stalker') return;          // only a portal reads from a place
+    var from = next[cid] != null ? next[cid] : have.length >= CAT_MAX ? CAT_MAX : 0;
+    if (!from) return;
+    next[cid] = 0;                                            // asked; set again when more may come
+    d.reading = cid;
+    var done = function () { d.reading = null; var n = d.nextCat; d.nextCat = null; if (n) setTimeout(function () { browseCat(d, k, n); }, 0); };
+    U.toast(I18n.t('Loading more of this category…'), 3000);
+    U.getJSON(Source.api(d.p, k === 'series' ? 'get_series' : 'get_vod_streams', '&category_id=' + encodeURIComponent(cid) + '&max=' + CAT_MAX + '&from=' + from), 15 * 60000).then(function (list) {
+      done();
+      var seen = {}; have.forEach(function (it) { seen[it.id] = 1; });
+      var add = rowsOf(k, list || [], d.adultCat).filter(function (it) { return !seen[it.id]; });
+      if ((list || []).length) next[cid] = from + CAT_MAX;      // a full read or a part: there may be more past it
+      if (!add.length) { if (!(list || []).length) next[cid] = 0; return; }
+      d.catItems[cid] = have.concat(add);
+      var all = {}; d.items.forEach(function (it) { all[it.id] = 1; });
+      add.forEach(function (it) { if (!all[it.id]) d.items.push(it); });
+      saveBrowse(k, d);
+      Log.info('vod', 'Category ' + cid + ': ' + add.length + ' more, ' + d.catItems[cid].length + ' in all');
+      // Still on it: the list grows under the title you're on.
+      if (kind === k && data[k] === d && catsVL && catsVL.current() && catsVL.current().id === cid) {
+        var at = itemsVL.current(), l = itemsFor(cid);
+        itemsVL.setItems(l, Math.max(0, l.indexOf(at)));
+      }
+    }, function () { done(); next[cid] = from; });
+  }
   /* The playlist was loaded again from the provider (when TiviBro starts, on its schedule, or Reload channels
      now): its movies and shows are fetched again too, once each.  Before, a playlist set to reload at every
      start (or only when asked) kept the first movie list it ever got (issue #110). */
@@ -993,7 +1024,12 @@ var Vod = (function () {
   function onCat(i, c) { catDeb(c); if (zone === 'cats') hints(); try { if (c && c.id != null) localStorage.setItem('tivibro.vodCat.' + kind, String(c.id)); } catch (e) {} }
   function keptCat() { try { return localStorage.getItem('tivibro.vodCat.' + kind); } catch (e) { return null; } }
   var infoDeb = U.debounce(fetchInfo, 400);
-  function onItem() { showInfo(); infoDeb(); }
+  function onItem() {
+    showInfo(); infoDeb();
+    // Near the end of a big portal's category (its newest CAT_MAX shown): the next ones (moreCat).
+    var d = data[kind], c = catsVL && catsVL.current();
+    if (d && d.browse && c && Array.isArray(d.catItems[c.id]) && itemsVL.sel >= itemsVL.items.length - 30) moreCat(d, kind, c.id);
+  }
 
   /* A provider's show with no trailer of its own: TMDB's, with your token (series.js finds the show). */
   var tmdbTr = {}, tmdbTrP = {};

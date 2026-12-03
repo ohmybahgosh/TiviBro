@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A Stalker portal's big categories go past their newest 2,000** (discussion #248): near the end of a category's list, the next 2,000 are read, and so on while the portal has more.  Shows categories show their folders too, like movie categories ("Hindi Series / Drama").
+
 - **Stalker portals: Box model when you add one, and device IDs** (discussion #248): the TV's own set-up screen now has Box model too, so a portal that only lets in a MAG270 can be added straight away.  A portal that checks the box's device IDs or serial number gets the ones your provider gave you, typed in when you add it (TV, phone app or web editor) or later in Settings > Playlists and accounts > the portal.
 
 - **The phone remote's Home button opens your start screen** (the Guide, or Channels if TiviBro starts there), from anywhere, fullscreen included.  It always opened the Channels screen before.

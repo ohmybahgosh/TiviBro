@@ -279,14 +279,15 @@ function vodCats(L, cb) {
   act(L, { type: 'vod', action: 'get_categories' }, function (e, js) {
     if (e) return cb(e);
     var list = (Array.isArray(js) ? js : []).filter(function (c) { return c && c.id != null && String(c.id) !== '*'; });
-    subFolders(L, list, function (subs) {
+    subFolders(L, list, function (subs, whole) {
       var out = [];
       list.forEach(function (c) {
         var id = String(c.id), name = String(c.title || c.name || 'Movies');
         out.push({ category_id: id, category_name: name, parent_id: 0 });
         (subs[id] || []).forEach(function (g) { out.push({ category_id: id + '~' + g.id, category_name: name + ' / ' + g.title, parent_id: id }); });
       });
-      V.cats = out; V.catsAt = Date.now(); cb(null, out);
+      // Folders that didn't come in time: the categories are asked for again in a minute, not in three hours.
+      V.cats = out; V.catsAt = whole ? Date.now() : Date.now() - VOD_FOR + 60000; cb(null, out);
     });
   });
 }
@@ -297,14 +298,23 @@ function vodCats(L, cb) {
    what didn't come by then is asked next time (each answer is kept as long as the categories).  A portal without
    them answers nothing or an error, and nothing changes. */
 var SUB_WAIT = 8000, SUB_MAX = 150;
-function subFolders(L, list, cb) {
-  var V = vodOf(L), G = V.genres || (V.genres = {}), out = {}, todo = [], done = false;
+/* type: 'vod' (movies) or 'series' (a shows module of its own).  cb(folders by category id, whole: every category
+   answered); V.subNote says how it went, for the log (xc logs it with the categories). */
+function subFolders(L, list, cb, type) {
+  type = type === 'series' ? 'series' : 'vod';
+  var V = vodOf(L), G = V[type === 'series' ? 'sgenres' : 'genres'] || (V[type === 'series' ? 'sgenres' : 'genres'] = {}), out = {}, todo = [], done = false;
   list.slice(0, SUB_MAX).forEach(function (c) {
     if (!c.alias) return;
     var id = String(c.id), kept = G[id];
     if (kept && Date.now() - kept.at < VOD_FOR) out[id] = kept.list; else todo.push(c);
   });
-  function finish() { if (!done) { done = true; clearTimeout(timer); cb(out); } }
+  function finish() {
+    if (done) return;
+    done = true; clearTimeout(timer);
+    var got = Object.keys(out), full = got.filter(function (id) { return out[id].length; }).length, whole = i >= todo.length && !running;
+    V.subNote = { type: type, cats: list.length, alias: list.filter(function (c) { return c.alias; }).length, asked: todo.length, answered: got.length, withFolders: full, whole: whole };
+    cb(out, whole);
+  }
   var timer = setTimeout(finish, todo.length ? SUB_WAIT : 0), i = 0, running = 0;
   (function pump() {
     if (done) return;
@@ -312,7 +322,7 @@ function subFolders(L, list, cb) {
     while (running < 4 && i < todo.length) {
       (function (c) {
         running++;
-        act(L, { type: 'vod', action: 'get_genres_by_category_alias', cat_alias: String(c.alias) }, function (e, js) {
+        act(L, { type: type, action: 'get_genres_by_category_alias', cat_alias: String(c.alias) }, function (e, js) {
           running--;
           var gs = !e && Array.isArray(js) ? js.filter(function (g) { return g && g.id != null && String(g.id) !== '*' && String(g.id) !== String(c.id); })
             .map(function (g) { return { id: String(g.id).replace(/~/g, ''), title: String(g.title || g.name || g.id) }; }) : [];
@@ -329,7 +339,8 @@ function subFolders(L, list, cb) {
 var progress = {};
 function progOf(L, type) { var k = keyOf(L); return (progress[k] || (progress[k] = {}))[type === 'series' ? 'series' : 'movie'] || null; }
 function setProg(L, type, v) { var k = keyOf(L); (progress[k] || (progress[k] = {}))[type === 'series' ? 'series' : 'movie'] = v; }
-function vodPages(L, cat, cb0, type, max) {
+/* from: titles to skip first (the next CAT_MAX of a big category, app/js/vod.js moreCat): whole pages before it aren't read. */
+function vodPages(L, cat, cb0, type, max, from) {
   /* A category's titles: category=<id> with genre=* (what other players send; issue #118: genre=<the category's
      id> gave every Shows category 0 titles on a big portal).  A portal that files its titles by genre instead
      gets genre=<id> once, when the first answer is empty.  Shows (type=series) also say movie_id=0. */
@@ -351,9 +362,11 @@ function vodPages(L, cat, cb0, type, max) {
     var first = js && Array.isArray(js.data) ? js.data : [], total = +(js && js.total_items) || first.length, per = +(js && js.max_page_items) || first.length || 1;
     if (P) { P.total = total; count(first); }
     // max: only the newest max titles (a big portal's Recently added, or one category of it, issue #118).
-    var pages = Math.min(PAGES_MAX, Math.ceil(total / per), max > 0 ? Math.ceil(max / per) : Infinity), got = {}, next = 2, running = 0, stop = false, finished = false, fails = 0;
-    if (P && max > 0) P.total = Math.min(total, pages * per);
-    if (pages <= 1 || !first.length) return cb(null, first);
+    var skip = from > 0 ? Math.floor(from / per) : 0, cut = from > 0 ? from - skip * per : 0;     // whole pages passed over, then titles
+    var pages = Math.min(PAGES_MAX, Math.ceil(total / per), max > 0 ? skip + Math.ceil((max + cut) / per) : Infinity), got = {}, next = skip > 0 ? skip + 1 : 2, running = 0, stop = false, finished = false, fails = 0;
+    if (P && max > 0) P.total = Math.min(total, (pages - skip) * per);
+    if (skip > 0) { if (P) P.got = 0; first = []; if (next > pages) return cb(null, []); }
+    else if (pages <= 1 || !first.length) return cb(null, first.slice(cut));
     (function pump() {
       while (running < 2 && next <= pages && !stop) {
         (function (n) {
@@ -367,8 +380,8 @@ function vodPages(L, cat, cb0, type, max) {
       }
       if (running || finished || (next <= pages && !stop)) return;
       finished = true;
-      var out = first; for (var i = 2; i < next; i++) if (got[i]) out = out.concat(got[i]);   // a page that failed: the rest still count
-      cb(null, out);
+      var out = first; for (var i = skip > 0 ? skip + 1 : 2; i < next; i++) if (got[i]) out = out.concat(got[i]);   // a page that failed: the rest still count
+      cb(null, cut ? out.slice(cut) : out);
     })();
   });
 }
@@ -380,10 +393,11 @@ function shared(k, cb, start) {
   reading[k] = [cb];
   start(function (e, v) { var l = reading[k] || []; delete reading[k]; l.forEach(function (f) { f(e, v); }); });
 }
-function vodItems(L, cat, cb, max) {
-  var V = vodOf(L), key = (cat || '*') + (max > 0 ? '~' + max : ''), hit = V.lists[key];
+function vodItems(L, cat, cb, max, from) {
+  from = from > 0 ? from : 0;
+  var V = vodOf(L), key = (cat || '*') + (max > 0 ? '~' + max : '') + (from ? '@' + from : ''), hit = V.lists[key];
   if (hit && Date.now() - hit.at < VOD_FOR) return cb(null, hit.items);
-  if (max > 0 && V.lists[cat || '*'] && Date.now() - V.lists[cat || '*'].at < VOD_FOR) return cb(null, V.lists[cat || '*'].items.slice(0, max));
+  if (max > 0 && V.lists[cat || '*'] && Date.now() - V.lists[cat || '*'].at < VOD_FOR) return cb(null, V.lists[cat || '*'].items.slice(from, from + max));
   shared(keyOf(L) + '|vod|' + key, cb, function (cb) { vodPages(L, cat || '*', function (e, list) {
     if (e) return cb(e);
     var items = list.filter(function (x) { return x && x.id != null; }).map(function (x) { return slim(x, L); });
@@ -391,7 +405,7 @@ function vodItems(L, cat, cb, max) {
     keepCmds(L);
     V.lists[key] = { at: Date.now(), items: items };
     cb(null, items);
-  }, 'vod', max); });
+  }, 'vod', max, from); });
 }
 /* Shows.  Newer portals keep them in a module of their own (type=series, with its own categories): those are
    the shows other players list, and the movie module has only a few marked as series (issue #113: 58 of a
@@ -409,24 +423,33 @@ function seriesCats(L, cb) {
     if (e) return cb(e);
     if (!list.length) { S.own = false; return vodCats(L, cb); }
     S.own = true;
-    S.cats = list.map(function (c) { return { category_id: String(c.id), category_name: String(c.title || c.name || 'Shows'), parent_id: 0 }; });
-    S.catsAt = Date.now(); cb(null, S.cats);
+    // A shows category's folders too, as the movies' (subFolders; "Hindi Series / Drama"), read by their genre.
+    subFolders(L, list, function (subs, whole) {
+      var out = [];
+      list.forEach(function (c) {
+        var id = String(c.id), name = String(c.title || c.name || 'Shows');
+        out.push({ category_id: id, category_name: name, parent_id: 0 });
+        (subs[id] || []).forEach(function (g) { out.push({ category_id: id + '~' + g.id, category_name: name + ' / ' + g.title, parent_id: id }); });
+      });
+      S.cats = out; S.catsAt = whole ? Date.now() : Date.now() - VOD_FOR + 60000; cb(null, S.cats);
+    }, 'series');
   });
 }
-function showItems(L, cat, cb, max) {
+function showItems(L, cat, cb, max, from) {
+  from = from > 0 ? from : 0;
   var S = seriesOf(L);
-  function fromVod() { vodItems(L, cat, function (e, items) { cb(e, e ? null : items.filter(function (x) { return x.series; })); }, max); }
-  if (S.own === null) return seriesCats(L, function (e) { if (S.own === null) return e ? cb(e) : fromVod(); showItems(L, cat, cb, max); });
+  function fromVod() { vodItems(L, cat, function (e, items) { cb(e, e ? null : items.filter(function (x) { return x.series; })); }, max, from); }
+  if (S.own === null) return seriesCats(L, function (e) { if (S.own === null) return e ? cb(e) : fromVod(); showItems(L, cat, cb, max, from); });
   if (!S.own) return fromVod();
-  var key = (cat || '*') + (max > 0 ? '~' + max : ''), hit = S.lists[key];
+  var key = (cat || '*') + (max > 0 ? '~' + max : '') + (from ? '@' + from : ''), hit = S.lists[key];
   if (hit && Date.now() - hit.at < VOD_FOR) return cb(null, hit.items);
-  if (max > 0 && S.lists[cat || '*'] && Date.now() - S.lists[cat || '*'].at < VOD_FOR) return cb(null, S.lists[cat || '*'].items.slice(0, max));
+  if (max > 0 && S.lists[cat || '*'] && Date.now() - S.lists[cat || '*'].at < VOD_FOR) return cb(null, S.lists[cat || '*'].items.slice(from, from + max));
   shared(keyOf(L) + '|series|' + key, cb, function (cb) { vodPages(L, cat || '*', function (e, list) {
     if (e) return cb(e);
     var items = list.filter(function (x) { return x && x.id != null; }).map(function (x) { var y = slim(x, L); y.series = true; y.module = 'series'; return y; });
     S.lists[key] = { at: Date.now(), items: items };
     cb(null, items);
-  }, 'series', max); });
+  }, 'series', max, from); });
 }
 function findItem(L, id, show) {
   var V = vodOf(L), S = seriesOf(L), hit = null;
@@ -526,16 +549,18 @@ function seasons(L, x, cb, alt, log) {
   });
 }
 function xc(L, q, res, ALLOW, log) {
-  var a = String(q.action || ''), cat = q.category_id ? String(q.category_id) : '*', max = Math.max(0, Math.min(50000, +q.max | 0));
+  var a = String(q.action || ''), cat = q.category_id ? String(q.category_id) : '*', max = Math.max(0, Math.min(50000, +q.max | 0)), from = Math.max(0, Math.min(1e6, +q.from | 0));
   function fail(e) { send(res, ALLOW, e.auth ? 401 : 502, { error: e.message }); }
-  if (a === 'get_vod_categories') return vodCats(L, function (e, c) { e ? fail(e) : send(res, ALLOW, 200, c); });
-  if (a === 'get_series_categories') return seriesCats(L, function (e, c) { e ? fail(e) : send(res, ALLOW, 200, c); });
-  if (a === 'get_series') return showItems(L, cat, function (e, items) { e ? fail(e) : send(res, ALLOW, 200, items.map(asShow)); }, max);
+  // With the categories, how their folders went (discussion #248), for a problem report: how many have an alias, answered, have folders.
+  var noted = function () { var n = vodOf(L).subNote; if (n && log) { log({ lv: 'info', event: 'stalker folders', mainInfo: JSON.stringify(n) }); vodOf(L).subNote = null; } };
+  if (a === 'get_vod_categories') return vodCats(L, function (e, c) { noted(); e ? fail(e) : send(res, ALLOW, 200, c); });
+  if (a === 'get_series_categories') return seriesCats(L, function (e, c) { noted(); e ? fail(e) : send(res, ALLOW, 200, c); });
+  if (a === 'get_series') return showItems(L, cat, function (e, items) { e ? fail(e) : send(res, ALLOW, 200, items.map(asShow)); }, max, from);
   if (a === 'get_vod_streams') {
     return vodItems(L, cat, function (e, items) {
       if (e) return fail(e);
       send(res, ALLOW, 200, items.filter(function (x) { return !x.series; }).map(asMovie));
-    }, max);
+    }, max, from);
   }
   /* How many titles the portal has (its first page says): a big one (233,000 shows, issue #118) is browsed by
      category instead of read whole (app/js/vod.js). */

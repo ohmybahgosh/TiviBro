@@ -3472,5 +3472,6 @@ I18n.add('hr', {
   "Device ID 1": "ID uređaja 1",
   "Device ID 2": "ID uređaja 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Samo ako ti ga je davatelj dao.  Prazno: izrađuje se iz MAC adrese.",
-  "Serial number (optional)": "Serijski broj (neobavezno)"
+  "Serial number (optional)": "Serijski broj (neobavezno)",
+  "Loading more of this category…": "Učitavam još iz ove kategorije…"
 });

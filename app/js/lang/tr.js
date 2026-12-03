@@ -3485,5 +3485,6 @@ I18n.add('tr', {
   "Device ID 1": "Cihaz kimliği 1",
   "Device ID 2": "Cihaz kimliği 2",
   "Only if your provider gave you one.  Empty: made from the MAC address.": "Yalnızca sağlayıcınız verdiyse.  Boş: MAC adresinden oluşturulur.",
-  "Serial number (optional)": "Seri numarası (isteğe bağlı)"
+  "Serial number (optional)": "Seri numarası (isteğe bağlı)",
+  "Loading more of this category…": "Bu kategoriden daha fazlası yükleniyor…"
 });
