@@ -458,6 +458,7 @@ var Vod = (function () {
         var c = catsVL.current(), cl = catList();
         catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; })));
         if (c && c.id === cid && zone !== 'items') { itemsVL.empty = 'Nothing here'; itemsVL.setItems(itemsFor(cid), 0); onItem(); }
+        if (c && c.id === cid) readOn();
       }
     }, function (e) {
       stop(); delete d.catItems[cid];
@@ -468,8 +469,8 @@ var Vod = (function () {
      resting near the end of its list reads the next CAT_MAX of the portal's titles (&from=, service/stalker.js),
      and so on while the portal has more.  catNext: where the next read starts (counted in the portal's titles,
      shows among them, so a read can overlap the last one: titles already there aren't added twice).  then: called once
-     new titles are in (the poster wall grows with them). */
-  function moreCat(d, k, cid, then) {
+     new titles are in (the poster wall grows with them).  quiet: read in the background (readOn), without a toast. */
+  function moreCat(d, k, cid, then, quiet) {
     var have = d.catItems[cid], next = d.catNext || (d.catNext = {});
     if (!Array.isArray(have) || d.reading || !d.p || d.p.type !== 'stalker') return;          // only a portal reads from a place
     var from = next[cid] != null ? next[cid] : have.length >= CAT_MAX ? CAT_MAX : 0;
@@ -477,13 +478,14 @@ var Vod = (function () {
     next[cid] = 0;                                            // asked; set again when more may come
     d.reading = cid;
     var done = function () { d.reading = null; var n = d.nextCat; d.nextCat = null; if (n) setTimeout(function () { browseCat(d, k, n); }, 0); };
-    U.toast(I18n.t('Loading more of this category…'), 3000);
+    if (!quiet) U.toast(I18n.t('Loading more of this category…'), 3000);
     U.getJSON(Source.api(d.p, k === 'series' ? 'get_series' : 'get_vod_streams', '&category_id=' + encodeURIComponent(cid) + '&max=' + CAT_MAX + '&from=' + from), 15 * 60000).then(function (list) {
       done();
+      readOn();                                                 // the next part, if this one is still open
       var seen = {}; have.forEach(function (it) { seen[it.id] = 1; });
       var add = rowsOf(k, list || [], d.adultCat).filter(function (it) { return !seen[it.id]; });
       if ((list || []).length) next[cid] = from + CAT_MAX;      // a full read or a part: there may be more past it
-      if (!add.length) { if (!(list || []).length) next[cid] = 0; return; }
+      if (!add.length) { if (!(list || []).length) next[cid] = 0; countRow(d, k, cid); return; }
       d.catItems[cid] = have.concat(add);
       addItems(d, add);
       saveBrowse(k, d);
@@ -494,7 +496,35 @@ var Vod = (function () {
         var at = itemsVL.current(), l = itemsFor(cid);
         itemsVL.setItems(l, Math.max(0, l.indexOf(at)));
       }
+      countRow(d, k, cid);
     }, function () { done(); next[cid] = from; });
+  }
+  /* The category you're on reads on by itself (discussion #248: a folder looked stuck at 2,000, because more was read
+     only at the very end of its list, and the list is in A to Z order, so the rest belonged all through it).  While
+     it's open, the portal's next CAT_MAX come in the background, one part at a time and only while the remote rests,
+     until the portal has no more or the category holds READ_MAX (fewer on a TV with 1 GB of memory). */
+  var READ_MAX = { safe: 12000, full: 40000 }, REST = 2500, readT = null;
+  function readOn() {
+    clearTimeout(readT);
+    readT = setTimeout(function () {
+      var d = data[kind], c = catsVL && catsVL.current();
+      if (!d || !d.browse || !c || !mayGrow(d, c.id) || d.reading) return;
+      if (Date.now() - (UI.lastKeyTime || 0) < REST) return readOn();
+      var max = window.Player && Player.memSafe ? READ_MAX.safe : READ_MAX.full;
+      if (d.catItems[c.id].length >= max) return;
+      moreCat(d, kind, c.id, function () { if (typeof VodHome !== 'undefined' && VodHome.wallGrow) VodHome.wallGrow(c.id, itemsFor(c.id)); }, true);
+    }, REST);
+  }
+  // A category's count in the list as it grows (with + while more may come), the list staying where it is.
+  function countRow(d, k, cid) {
+    if (kind !== k || data[k] !== d || !catsVL) return;
+    catsVL.items.forEach(function (r) { if (r.id === cid) r.count = d.catItems[cid].length + (mayGrow(d, cid) ? '+' : ''); });
+    catsVL.refresh();
+  }
+  // A big portal's category that may have more than it holds: read CAT_MAX or more and not yet found to end.
+  function mayGrow(d, cid) {
+    var have = d.catItems && d.catItems[cid], next = d.catNext || {};
+    return Array.isArray(have) && have.length >= CAT_MAX && next[cid] !== 0 && !!d.p && d.p.type === 'stalker';
   }
   /* The playlist was loaded again from the provider (when TiviBro starts, on its schedule, or Reload channels
      now): its movies and shows are fetched again too, once each.  Before, a playlist set to reload at every
@@ -625,6 +655,10 @@ var Vod = (function () {
   }
   function movieRow(x) { return ({ id: x[0], name: x[1], cover: x[2], rating: x[3], ext: x[4] || 'mp4', cat: x[5], added: x[6] }); }
   function seriesRow(x) { return ({ id: x[0], name: x[1], cover: x[2], plot: x[3], rating: x[4], year: x[5], cat: x[6], added: x[7], trailer: x[8] || '', bd: x[9] || '' }); }
+  // A title of this screen with no picture to show: TheTVDB's poster, when it has one (artfill.js).
+  function artFill(it) { if (it && !it.ep && typeof ArtFill !== 'undefined') ArtFill.want(it, kind); }
+  // A poster found: the titles on screen are drawn again (VodHome draws its own).
+  if (typeof ArtFill !== 'undefined') ArtFill.onChange(function (k) { if (k === kind && itemsVL) { itemsVL.refresh(); showInfo(); } });
   // A show's poster: providers differ in where they put it.  Most send cover; some leave it empty and send the picture
   // as cover_big, stream_icon or only a backdrop (a list or a single link).
   function seriesArt(x) { return String(x.cover || x.cover_big || x.stream_icon || firstOf(x.backdrop_path)).trim(); }
@@ -773,13 +807,16 @@ var Vod = (function () {
   }
   function renderItem(row, it) {
     if (!row._n) {
-      row._img = U.el('img', 'poster'); row._img.decoding = 'async'; row._img.onerror = function () { if (!Net.retryImage(this, true)) this.style.visibility = 'hidden'; };
+      // A picture that won't load: TheTVDB's poster instead, if it has one (artfill.js).
+      row._img = U.el('img', 'poster'); row._img.decoding = 'async'; row._img.onerror = function () { if (!Net.retryImage(this, true)) { this.style.visibility = 'hidden'; artFill(row._it); } };
       var b = U.el('div', 'txt'); row._n = U.el('span', 'name'); row._s = U.el('span', 'sub'); row._p = U.el('div', 'pbar'); row._pi = U.el('i'); row._p.appendChild(row._pi);
       b.appendChild(row._n); b.appendChild(row._s); b.appendChild(row._p);
       row._t = U.el('span', 'tag');
       row.appendChild(row._img); row.appendChild(b); row.appendChild(row._t);
     }
     var img = it.cover || '';
+    row._it = it;
+    if (!img) artFill(it);
     if (row._src !== img) { row._src = img; row._img.style.visibility = img ? 'visible' : 'hidden'; row._img._tries = 0; if (img) row._img.src = img; else row._img.removeAttribute('src'); }
     row._n.textContent = it.ep ? it.label : it.name;
     var d = data[kind], many = d && (!d.keep || Object.keys(d.keep).length > 2) && Object.keys(d.langs || {}).length > 2;
@@ -947,7 +984,7 @@ var Vod = (function () {
       if (d.browse && d.catItems[c.id] && !d.catItems[c.id].length && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) return;
       var name = inSub ? shortName(labels[c.id] || c.name) : labels[c.id];
       // A big portal browsed by category: every category, its count once it's been opened.
-      var n = d.browse ? (d.catItems[c.id] ? d.catItems[c.id].length : '') : counts[c.id];
+      var n = d.browse ? (d.catItems[c.id] ? d.catItems[c.id].length + (mayGrow(d, c.id) ? '+' : '') : '') : counts[c.id];
       var adult = !!(d.adultCat && d.adultCat[c.id]), row = { id: c.id, name: name, count: n, adult: adult, pl: c.pl || '' };
       if (adult) { later.push(row); return; }
       if (otherKind(d, c) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) { elsewhere.push(row); return; }
@@ -1135,6 +1172,7 @@ var Vod = (function () {
     var shut = c.adult && !adultOpen();
     itemsVL.empty = c.id === LANGS ? 'Press OK to pick which languages show' : c.folder ? T('OK opens this language\'s categories') : c.up ? T('OK goes back to every language') : c.subOf ? T('OK opens its folders') : c.subUp ? T('OK goes back to every category') : shut ? 'Press OK and enter the PIN' : 'Nothing here';
     itemsVL.setItems(shut ? [] : itemsFor(c.id), 0); onItem();
+    readOn();
   }, 200);
   // With a PIN set (Settings > Parental controls, for channels), adult categories open only after it.
   var adultUnlocked = false;
@@ -1576,8 +1614,8 @@ var Vod = (function () {
     if (kind === 'series' && !it.ep) { var er = r && r.ep && resumeOf(r.ep); return er ? r.l + ': stopped at ' + Math.floor(er.pos / 60) + ' of ' + Math.floor(er.dur / 60) + ' min' : r && r.l ? 'Up next: ' + r.l : ''; }
     return r && r.dur ? 'Stopped at ' + Math.floor(r.pos / 60) + ' of ' + Math.floor(r.dur / 60) + ' min' : isWatched(idOf(it)) ? '✓  Watched' : '';
   }
-  // What the home's top shows: the provider's details for a movie (asked for once), TMDB's for a show.  A show's
-  // picture behind it falls back to the provider's backdrop, then its poster, so it isn't black without TMDB (#259).
+  // What the home's top shows: the provider's details for a movie (asked for once), TMDB's for a show.  The picture
+  // behind it falls back to the provider's backdrop, then the poster, so it isn't black without one (issue #259).
   function detailsOf(it, then) {
     if (kind === 'series') {
       if (then) showTrailer(it, true);                  // its trailer from TMDB for the options, as in the list
@@ -1588,7 +1626,7 @@ var Vod = (function () {
     var k = key(it), m = info.get(k);
     if (m === undefined && then) loadInfo(it, then);
     if (!m) return { plot: it.plot || '' };
-    return { plot: m.plot, genre: m.genre, cast: m.cast, director: m.director, dur: niceDur(m.dur), year: m.year, backdrop: m.backdrop, media: m.media ? Caps.label(m.media) : '' };
+    return { plot: m.plot, genre: m.genre, cast: m.cast, director: m.director, dur: niceDur(m.dur), year: m.year, backdrop: m.backdrop || it.cover || '', media: m.media ? Caps.label(m.media) : '' };
   }
   // Leave the home for the list: on a category (or All), on a title.
   function toList(cid, it) {
@@ -1781,5 +1819,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, mayGrow: mayGrow, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();

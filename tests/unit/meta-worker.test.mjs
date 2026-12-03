@@ -27,7 +27,7 @@ globalThis.fetch = async (url, init = {}) => {
       { type: 23, image: ART + 'clearlogo/l.png', language: 'eng', score: 1 }, { type: 2, image: 'https://evil.example/x.jpg', language: 'deu', score: 99 }],
     characters: [{ personName: 'Jack Lowden', peopleType: 'Actor', sort: 2, isFeatured: true }, { personName: 'Gary Oldman', peopleType: 'Actor', sort: 1, isFeatured: true }, { personName: 'Someone', peopleType: 'Director', sort: 0 }],
     seasons: [{ number: 1, type: { type: 'official' } }, { number: 0, type: { type: 'official' } }, { number: 1, type: { type: 'dvd' } }, { number: 2, type: { type: 'official' } }] });
-  if (/\/search\?type=movie/.test(url)) return reply([{ tvdb_id: '1406', name: 'Dune', year: '1984', director: 'David Lynch', remote_ids: [{ id: 'tt0087182', sourceName: 'IMDB' }, { id: '841', sourceName: 'TheMovieDB.com' }] }]);
+  if (/\/search\?type=movie/.test(url)) return reply([{ tvdb_id: '1406', name: 'Dune', year: '1984', director: 'David Lynch', remote_ids: [{ id: 'tt0087182', sourceName: 'IMDB' }, { id: '841', sourceName: 'TheMovieDB.com' }], image_url: ART + 'mp.jpg' }]);
   if (/\/movies\/1406\/extended/.test(url)) return reply({ id: 1406, name: 'Dune', year: '1984', runtime: 137, score: 36856, first_release: { date: '1984-12-14' },
     remoteIds: [{ id: 'tt0087182', sourceName: 'IMDB' }, { id: '841', sourceName: 'TheMovieDB.com' }], trailers: [{ url: 'https://www.youtube.com/watch?v=WHh8dzxTSNw', language: 'eng' }],
     artworks: [{ type: 14, image: ART + 'mp.jpg', thumbnail: ART + 'mp_t.jpg', language: 'eng' }, { type: 15, image: ART + 'mb.jpg', thumbnail: ART + 'mb_t.jpg', language: null }, { type: 25, image: ART + 'ml.png', language: 'eng' }],
@@ -73,6 +73,18 @@ ok('a refused token: logs in again once and answers', r.ok === true && calls.fil
 r = await (await get('/v1/series/999')).json();
 ok('a show TheTVDB doesn\'t have: null', r.ok && r.show === null);
 ok('nonsense is refused', (await get('/v1/search?q=')).status === 400 && (await get('/v1/series/abc')).status === 404 && (await get('/v1/search?q=x&year=19')).status === 400);
+// Posters for a screenful of tiles: each title from the kept search, a near name gives nothing.
+const P = (t, type) => get('/v1/posters?lang=en' + (type ? '&type=' + type : '') + '&t=' + encodeURIComponent(JSON.stringify(t)));
+let n0 = calls.length;
+r = await (await P([['Slow Horses', 2022], ['Caballos lentos', ''], ['Slow Horse', '']])).json();
+ok('posters: by name, by another name, none for a near name', JSON.stringify(r.posters) === JSON.stringify([ART + 'posters/a_t.jpg', ART + 'posters/a_t.jpg', '']), JSON.stringify(r));
+r = await (await P([['Dune', 1984]], 'movie')).json();
+ok('a movie\'s poster', r.posters[0] === ART + 'mp.jpg', JSON.stringify(r));
+n0 = calls.length;
+await P([['Slow Horses', 2022]]); await get('/v1/search?q=Slow%20Horses&lang=en');
+ok('asked again, and the same search, from the edge cache', calls.length === n0, calls.length - n0);
+ok('posters: nonsense and too many refused', (await P([])).status === 400 && (await P([['', 2000]])).status === 400 &&
+  (await P(Array.from({ length: 9 }, (_, i) => ['T' + i, '']))).status === 400 && (await get('/v1/posters?t=nope')).status === 400);
 r = await worker.fetch(new Request('https://meta.example/v1/search?q=x', { method: 'POST', body: '{}' }), env, ctx);
 ok('only GET', r.status === 405);
 r = await (await worker.fetch(new Request('https://meta.example/'), {}, ctx)).json();

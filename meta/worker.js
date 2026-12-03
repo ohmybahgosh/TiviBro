@@ -16,6 +16,10 @@
      -> { ok, movie: { id, title, year, releaseDate, plot, genre, country, originalLanguage, runtime, poster, backdrop,
                        backdropHd, logo, cast, directors, imdb, tmdb, trailer, score } }
    imdb and tmdb: the same title on IMDb and TMDB (skip times and subtitles are found by them); trailer: a YouTube id.
+   GET /v1/posters?type=movie&lang=en&t=[["Dune",1984],["Heat",""]]   (shows unless type=movie; at most POSTERS_MAX)
+     -> { ok, posters: ['https://artworks.thetvdb.com/...', ''] }   a poster for each title, '' when none is known
+     For the tiles a provider sends no picture for (or a broken one): one ask for a screenful, each title answered
+     from the same kept search as /v1/search, so TVs asking about the same titles reach TheTVDB once.
    GET /v1/top10?country=US -> streaming services' Top 10s in a country, from FlixPatrol (see top10.js)
    GET /  -> { ok, service: 'tivibro-meta', ready }
 
@@ -107,6 +111,46 @@ async function search(env, q, year, l3, type) {
   }, ids(x.remote_ids)));
   return { ok: true, results };
 }
+/* ---------- posters for a screenful of titles ---------- */
+// At most this many titles an ask: each may need TheTVDB and the edge cache, within a Worker's 50 subrequests.
+const POSTERS_MAX = 8;
+// A name for comparing: lower case, accents dropped, without "The" in front, "&" as "and", letters and digits only.
+function nameKey(v) {
+  return str(v, 200).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/^\s*the\s+/, '').replace(/[^a-z0-9]/g, '');
+}
+// TheTVDB writes a country or year after a name several titles share: "The Office (US)", "Shameless (2011)".
+function bareName(v) { return str(v, 200).replace(/\s*\((?:[A-Z]{2,3}|(?:19|20)\d\d)\)\s*$/, ''); }
+/* The poster of the title named exactly so (or by one of its other names), the one from that year (a year either
+   side, as providers and TheTVDB differ) before any other.  A near name gives nothing: no poster beats a wrong one. */
+function posterOf(results, name, year) {
+  const want = nameKey(name);
+  if (!want) return '';
+  const named = results.filter(r => r && [r.name, r.original].concat(r.aliases || []).some(n => nameKey(n) === want || nameKey(bareName(n)) === want));
+  const y = +year, hit = (y && named.filter(r => Math.abs(+r.year - y) <= 1)[0]) || named.filter(r => !y || !r.year)[0] || named[0];
+  return hit && hit.poster || '';
+}
+// Each title's poster from the kept search (as /v1/search keeps it).  An ask that couldn't reach TheTVDB isn't kept.
+async function posters(request, env, ctx, type, l3, list) {
+  const url = new URL(request.url), failed = [];
+  const out = await Promise.all(list.map(async ([name, year]) => {
+    try {
+      const q = new Request(url.origin + '/v1/search?q=' + encodeURIComponent(name) + (type === 'movie' ? '&type=movie' : '') + '&lang=' + (url.searchParams.get('lang') || 'en'));
+      const r = await (await cached(q, ctx, TTL.search, () => search(env, name, '', l3, type))).json();
+      return posterOf(r.results || [], name, year);
+    } catch (e) { failed.push(e); return ''; }
+  }));
+  if (failed.length === list.length) throw failed[0];
+  return json({ ok: true, posters: out }, 200, failed.length ? 0 : TTL.search);
+}
+// The titles of a /v1/posters ask: [[name, year], ...], names kept short, at most POSTERS_MAX; null when not that shape.
+function titlesOf(raw) {
+  let list;
+  try { list = JSON.parse(raw || ''); } catch (e) { return null; }
+  if (!Array.isArray(list) || !list.length || list.length > POSTERS_MAX) return null;
+  const out = list.map(x => Array.isArray(x) ? [str(x[0], 120).trim(), /^(19|20)\d\d$/.test(String(x[1] || '')) ? String(x[1]) : ''] : null);
+  return out.every(x => x && x[0]) ? out : null;
+}
+
 // The best of a kind of artwork: in the viewer's language, then none (no words on it), then English; highest score.
 function best(arts, type, l3, plainFirst) {
   const list = arts.filter(a => a && a.type === type && art(a.image));
@@ -204,6 +248,11 @@ async function route(request, env, ctx) {
   if (m) {
     const id = m[1], season = +m[2];
     return cached(request, ctx, TTL.episodes, async () => ({ ok: true, episodes: (await episodes(env, id, l3, ctx)).filter(e => e.season === season) }));
+  }
+  if (p === '/v1/posters') {
+    const list = titlesOf(url.searchParams.get('t')), type = url.searchParams.get('type') === 'movie' ? 'movie' : 'series';
+    if (!list) return json({ error: 'bad request' }, 400);
+    return posters(request, env, ctx, type, l3, list);
   }
   // Streaming Top 10s by country (top10.js): kept in KV and asked of FlixPatrol at most once a day.
   if (p === '/v1/top10') {

@@ -254,11 +254,20 @@ var VodHome = (function () {
       (function (job) {
         var done = false;
         function fin(bad) { if (done) return; done = true; imgBusy--; job.img.onload = job.img.onerror = null; if (bad && job.img.parentNode) job.img.parentNode.removeChild(job.img); pump(); }
-        job.img.onload = function () { fin(false); }; job.img.onerror = function () { var im = job.img; if (Net.retryImage(im, true)) { fin(false); im.onload = null; im.onerror = function () { if (!Net.retryImage(im, true) && im.parentNode) im.parentNode.removeChild(im); }; } else fin(true); };
+        job.img.onload = function () { fin(false); }; job.img.onerror = function () { var im = job.img; if (Net.retryImage(im, true)) { fin(false); im.onload = null; im.onerror = function () { if (!Net.retryImage(im, true) && im.parentNode) { im.parentNode.removeChild(im); fill(job.it); } }; } else { fin(true); fill(job.it); } };
         job.img.src = job.url;
       })(q);
     }
   }
+  /* A title with no picture to show (none sent, or it won't load): TheTVDB's poster, when it has one (artfill.js).
+     A poster found redraws what's on screen, once for a screenful. */
+  var fillT = null;
+  function fill(it) { if (it && typeof ArtFill !== 'undefined') ArtFill.want(it, kind); }
+  if (typeof ArtFill !== 'undefined') ArtFill.onChange(function (k) {
+    if (!open_ || k !== kind) return;
+    clearTimeout(fillT);
+    fillT = setTimeout(function () { if (!open_) return; if (mode === 'wall') { if (wall) drawWall(); } else draw(); }, 300);
+  });
   function tile() {
     var el = U.el('div', 'media-tile'), art = U.el('div', 'media-art'), name = U.el('div', 'media-tile-title'), sub = U.el('div', 'media-tile-year'), bar = U.el('div', 'media-progress'), fill = U.el('i'), tag = U.el('span', 'media-tag'), mark = U.el('span', 'media-favorite');
     bar.appendChild(fill); el.appendChild(mark); el.appendChild(art); el.appendChild(name); el.appendChild(sub);
@@ -272,7 +281,8 @@ var VodHome = (function () {
     if (t.key !== k) {
       t.key = k; t.art.innerHTML = ''; t.art.appendChild(t.bar); t.art.appendChild(t.tag);
       t.art.appendChild(U.el('span', 'media-monogram', String(it.name || '?').slice(0, 1).toUpperCase()));
-      if (it.cover) { var img = U.el('img', 'media-cover wait'); img.alt = ''; img.decoding = 'async'; img.addEventListener('load', function () { this.classList.remove('wait'); }); t.art.appendChild(img); imgs.push({ img: img, url: it.cover }); }
+      if (!it.cover) fill(it);
+      if (it.cover) { var img = U.el('img', 'media-cover wait'); img.alt = ''; img.decoding = 'async'; img.addEventListener('load', function () { this.classList.remove('wait'); }); t.art.appendChild(img); imgs.push({ it: it, img: img, url: it.cover }); }
       t.name.textContent = it.name;
     }
     var p = A.progress(it);

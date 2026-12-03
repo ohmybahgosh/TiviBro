@@ -4,7 +4,11 @@
 
 - **Groups that open with OK** (discussion #258): Settings > Appearance > Show a group's channels > When you press OK.  Moving through the groups (and the categories in Movies and Shows) only moves, for faster scrolling on slow TVs, and OK shows the one you're on.
 
-- **Show pictures without TMDB** (#259): on the Shows home, the big picture behind the selected show stayed black unless TMDB knew the show.  It now uses the provider's backdrop, or else the show's poster, as Movies does.  And a show's poster is found wherever the provider puts it, not only where most do.
+- **A big portal's categories read on by themselves** (discussion #248): a category past its newest 2,000 reads the rest in the background while you stay on it, 2,000 at a time and only while the remote rests, instead of waiting for you to reach the end of an A to Z list.  Its count reads 2000+ until the portal has no more.
+
+- **Posters from TheTVDB** for movies and shows your provider sends no poster for, or a broken one.  Only titles on screen are looked up, a screenful at a time, and each answer is kept on the TV for 30 days.  Off with Movie or Show details from: TMDB only.
+
+- **Show pictures without TMDB** (#259): on the Shows home, the big picture behind the selected show stayed black unless TMDB knew the show.  It now uses the provider's backdrop, or else the poster, and so does the Movies home.  And a show's poster is found wherever the provider puts it, not only where most do.
 
 ## 0.6.0 (alpha 265, 2026-12-03)
 

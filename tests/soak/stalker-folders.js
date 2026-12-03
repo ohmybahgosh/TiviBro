@@ -1,7 +1,7 @@
 /* A big Stalker portal's categories (discussion #248).  A collection with folders (category 10 "Films" with Romance and
    Thriller) shows once in the list and opens to its own titles and its folders by their short names, with a row back
-   and Back out of it.  A category opened as a full-screen poster wall reads past its newest 2,000 titles when you
-   near the wall's end, as the list beside the categories does, and the wall grows, the same poster still focused.
+   and Back out of it.  A category past its newest 2,000 titles reads the rest by itself while it's open and the
+   remote rests (its count 2000+ until the portal has no more), and the poster wall shows them all.
    Show a group's channels: When you press OK (discussion #258) reads a category only on OK.
      node tests/mock/mock_provider.js &
      npm run serve &
@@ -26,6 +26,8 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const ev = (f, a) => page.evaluate(f, a);
   try {
     await page.waitForFunction(() => window.Library && Library.count() > 0 && Net.port, null, { timeout: 60000 });
+    // No "subscription ended" message over the screens (the mock portal's end date is in the past).
+    await ev(() => { Store.settings.subWarnDays = 0; });
     // The portal as the only playlist, browsed by category (portalBrowseOver: tests only), categories open as posters.
     const added = await ev((u) => WebEdit.run('addPlaylist', { type: 'stalker', name: 'Big portal', portal: u, mac: '00:1A:79:00:00:01' }).then((r) => String(r.msg), (e) => 'ERR ' + e.message), portal);
     const id = await ev(() => (Store.settings.playlists.find((x) => x.name === 'Big portal') || {}).id);
@@ -58,36 +60,49 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     await ev(() => Views.switchTab('movies'));
     await page.waitForFunction(() => Vod._test.curCat() === '11', null, { timeout: 60000 }).catch(() => {});
     ok('Movies opens on the big category', await ev(() => Vod._test.curCat()) === '11', await ev(() => Vod._test.curCat()));
-    await page.waitForTimeout(1500);
+    // Left open, with the remote resting, it reads on by itself (discussion #248: no need to scroll to its end), its
+    // count saying more may come (2000+) until the portal has no more.
+    const count11 = () => ev(() => String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count));
+    await page.waitForFunction(() => /\+$/.test(String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count)), null, { timeout: 60000 }).catch(() => {});
+    ok('a category of the newest 2,000 says more may come', /^200[01]\+$/.test(await count11()), await count11());
+    await page.waitForFunction(() => String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count) === '2084', null, { timeout: 120000 }).catch(() => {});
+    ok('left open, it reads the rest by itself: all 2,084, no + once the portal has no more', (await count11()) === '2084', await count11());
+    await page.waitForTimeout(500);
     // OK on the category itself (the category list, not its titles) opens it as posters.
     await page.waitForTimeout(300);
     await ev(() => UI.press('left')); await page.waitForTimeout(500);
     await ev(() => UI.press('ok'));
     await page.waitForTimeout(3000);
     const head = () => ev(() => (document.getElementById('vodWallHead') || {}).textContent || '');
-    await page.waitForFunction(() => /2,?00[01] movies/.test((document.getElementById('vodWallHead') || {}).textContent || ''), null, { timeout: 120000 }).catch(() => {});
-    ok('the wall opens with the newest 2,000', /2,?00[01] movies/.test(await head()), await head());
-    // To the end of the wall: the next ones are read and the wall grows.
+    await page.waitForFunction(() => /2,?084 movies/.test((document.getElementById('vodWallHead') || {}).textContent || ''), null, { timeout: 120000 }).catch(() => {});
+    ok('the wall opens with all 2,084 read (title 20 is a show)', /2,?084 movies/.test(await head()), await head());
     await ev(() => { for (let i = 0; i < 340; i++) UI.press('down'); });
     await page.waitForTimeout(1000);
-    const focused = await ev(() => { const s = document.querySelector('#vodWall .sel'); return s ? s.textContent : ''; });
-    await page.waitForFunction(() => /2,?084 movies/.test((document.getElementById('vodWallHead') || {}).textContent || ''), null, { timeout: 120000 }).catch(() => {});
-    ok('near the end, the wall reads on and grows to all 2,084 (title 20 is a show)', /2,?084 movies/.test(await head()), await head());
-    ok('the same poster stays focused', await ev(() => { const s = document.querySelector('#vodWall .sel'); return s ? s.textContent : ''; }) === focused);
+    ok('the wall goes to its end', /2,?084 movies/.test(await head()) && !!(await ev(() => document.querySelector('#vodWall .sel'))));
     // Discussion #258: Show a group's channels: When you press OK.  Moving through the categories reads none of them;
     // OK reads and shows the one you're on.
     await ev(() => UI.press('back')); await page.waitForTimeout(800);             // the wall: back to the categories
-    await ev(() => { Store.settings.groupsOnOk = true; localStorage.setItem('tivibro.vodCat.movie', '_my'); Vod.reset(); });
+    await page.waitForTimeout(4000);                                             // the last save of what was read (it waits for the remote to rest)
+    // Starting again with no categories kept from before (the ones read above would otherwise need no reading).
+    await ev(() => { Store.settings.groupsOnOk = true; localStorage.setItem('tivibro.vodCat.movie', '_my'); return Store.bigSet('vodbrowse:' + String(Store.playlist.id).replace(/[^A-Za-z0-9_-]/g, '') + ':movie', null); });
+    await ev(() => Vod.reset());
     await ev(() => Views.switchTab('settings')); await page.waitForTimeout(300);
     await ev(() => Views.switchTab('movies')); await page.waitForTimeout(1500);
-    const reads = () => ev(() => Log.lines().map((l) => l.msg || l).filter((l) => /Category \S+: \d+/.test(l)).length);
+    await page.waitForFunction(() => Vod._test.catList().some((c) => String(c.id) === '11') && /OK|Categories/.test(document.body.innerText), null, { timeout: 120000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    // Category reads counted as they're logged (the log keeps only its newest lines, so counting them there drifts).
+    await ev(() => { window.__reads = 0; const info = Log.info; Log.info = function (a, m) { if (/^Category \S+: \d+/.test(String(m))) window.__reads++; return info.apply(this, arguments); }; });
+    const reads = () => ev(() => window.__reads);
     if (/OK\s+play/.test(await ev(() => document.body.innerText))) { await ev(() => UI.press('left')); await page.waitForTimeout(500); }   // to the categories
     const r0 = await reads();
-    for (let i = 0; i < 4; i++) { await ev(() => UI.press('down')); await page.waitForTimeout(400); }
+    // Down to a category not read yet (its count still empty), reading none on the way.
+    const unread = () => ev(() => { const c = Vod._test.catList().find((x) => String(x.id) === Vod._test.curCat()); return !!c && !/^[@_]/.test(String(c.id)) && c.count === ''; });
+    for (let i = 0; i < 12 && !(await unread()); i++) { await ev(() => UI.press('down')); await page.waitForTimeout(400); }
     await page.waitForTimeout(1500);
+    ok('a category not read yet is found', await unread(), await ev(() => Vod._test.curCat()));
     ok('with When you press OK, moving through the categories reads none of them', (await reads()) === r0 && (await ev(() => Vod._test.curCat())) !== '_my', (await reads()) + ' vs ' + r0 + ' on ' + (await ev(() => Vod._test.curCat())));
     await ev(() => UI.press('ok'));
-    await page.waitForFunction((n) => Log.lines().map((l) => l.msg || l).filter((l) => /Category \S+: \d+/.test(l)).length > n, r0, { timeout: 30000 }).catch(() => {});
+    await page.waitForFunction((n) => window.__reads > n, r0, { timeout: 120000 }).catch(() => {});
     ok('...and OK reads the one you are on', (await reads()) > r0, await ev(() => Vod._test.curCat()));
     await ev(() => { Store.settings.groupsOnOk = false; });
   } catch (e) { ok('harness: ' + e.message, false); }
