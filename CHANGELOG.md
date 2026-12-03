@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 263, 2026-12-03)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 263
 
 - **Audio track for movies whose tracks the TV's player doesn't list** (issue #251): many MKV movies on webOS 6 and older showed no Audio track in the options.  When the file has more than one, Audio track lists them, and the one you pick plays through the audio converter from the same point (offered first if it isn't on the TV).
 
@@ -18,11 +22,7 @@
 
 - **The remote widget makes use of a tall spot:** stretched to about 4x5 or taller it shows what's playing (with pause) and your first four quick buttons, and the number pad folds into a 123 key.
 
-## 0.6.0 (alpha 262, 2026-12-03)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 262
+### In alpha 262
 
 - **OK on a faded Skip intro button brings it back instead of pausing:** the button fades after a few seconds; OK now shows the player's controls with the button again, and a second OK skips.
 
