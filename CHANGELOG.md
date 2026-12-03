@@ -10,6 +10,8 @@
 
 - **Dialogue boost no longer reconnects forever on a TV whose built-in player stopped playing Dolby Digital** (seen with DTS Restore Plus on): TiviBro notices within seconds and sends the boosted sound as AAC from then on.
 
+- **DTS and TrueHD turned on from TiviBro can be turned off again:** with the decoders' newest release, Settings thought another app had turned them on and refused.
+
 - **Options > Subtitles on a Plex or Jellyfin title says which subtitle is showing** when the title was resumed with the one you picked before.  It said Off.
 
 - **Searching Settings from the search box works again:** the results showed behind the Settings home.  Long section names on the Settings home wrap instead of being cut off.

@@ -29,6 +29,9 @@ background() {
       (cd "$2/restore" && sh install.sh) > "$OUT" 2>&1
       r=$(grep -E '^(APPLIED|REFUSED)=' "$OUT" | tail -1)
       [ -n "$r" ] || r="FAILED=$(tail -1 "$OUT" | tr -d '\r' | cut -c1-160)"
+      # Their newer release (webos25-2.86.8) ends with "install complete" and no APPLIED= line: on is on.  Without the
+      # mark, Settings took it for another app's and wouldn't turn it off (Bob's C2, Dec 2).
+      case "$r" in FAILED=*) live && r="APPLIED=${r#FAILED=}" ;; esac
       case "$r" in APPLIED=*) : > "$MARK" ;; esac
     else
       (cd "$2/restore" && sh uninstall.sh) > "$OUT" 2>&1
