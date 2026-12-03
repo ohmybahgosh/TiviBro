@@ -110,6 +110,24 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'jf-sho
     ok('Settings > Jellyfin says Jellyfin where Plex\'s said Plex', /your Jellyfin home/.test(set) && !/your Plex home/.test(set) && !/Watchlist row/.test(set), set.slice(0, 1200));
     await shot('4-settings');
     ok('Online services links to Settings > Jellyfin', await ev(() => Settings.phone.page('keys', []).rows.some((r) => r.label === 'Jellyfin')));
+    // Settings > Servers and storage: the server with its libraries, and Add as a page on the phone and cards on the TV.
+    const srv = await ev(() => Settings.phone.page('servers', []).rows.map((r) => [r.label, r.sub || '', r.value || ''].join(' ')).join('\n'));
+    ok('Servers and storage lists the Jellyfin server and its libraries', /Test Jellyfin Signed in as Sam 2 libraries/.test(srv) && /Add a server or storage/.test(srv), srv);
+    const addp = await ev(() => { const r = Settings.phone.page('servers', []).rows; const i = r.findIndex((x) => /Add a server or storage/.test(x.label)); return r[i].kind + ' | ' + Settings.phone.page('servers', [r[i].i]).rows.map((x) => x.label).join(' | '); });
+    ok('…its Add is a page on the phone: Plex, Jellyfin, your own files', /^page \|.*Plex.*Jellyfin.*Your own files/.test(addp), addp);
+    await ev(() => Settings.section('servers')); await page.waitForTimeout(600);
+    await shot('5-servers');
+    await key('right'); await key('ok'); await page.waitForTimeout(600);
+    const cards = await ev(() => [].map.call(document.querySelectorAll('.addpick .ap-card b'), (b) => b.textContent));
+    ok('…and cards on the TV: Plex, Jellyfin, DLNA, a share, WebDAV, Dropbox, Google Drive', cards.length === 7 && cards[1] === 'Jellyfin', cards);
+    await shot('5-add');
+    // Jellyfin's card: step 1, the servers found on the network (none here) and Type its address.
+    await key('ok'); await page.waitForFunction(() => AddPick.isOpen, null, { timeout: 12000 });
+    const step = await ev(() => document.querySelector('.addpick').innerText);
+    ok('Jellyfin\'s card: step 1 with Type its address', /Step 1 of 2/.test(step) && /Type its address/.test(step), step);
+    await shot('6-jellyfin-step1');
+    await key('back');
+    ok('Back closes the cards', await ev(() => !AddPick.isOpen));
     // The phone's Plex screens ask with src 'jellyfin'.
     const ph = await ev(() => JellyPhone.answer({ op: 'libs' }));
     ok('the phone\'s questions with src jellyfin: the libraries and where its pictures come from', ph.libs.length === 2 && Object.keys(ph.pics).length === 1 && ph.pics[Object.keys(ph.pics)[0]].kind === 'jellyfin', ph);

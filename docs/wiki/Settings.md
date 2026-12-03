@@ -36,8 +36,10 @@ The sections, in the order the TV lists them.  Every option is explained, with i
 | [**Audio and subtitles**](Settings-Audio-and-subtitles) | Audio language, surround and the audio converter, subtitles and closed captions and how they look, subtitle languages for OpenSubtitles |
 | [**Recording and live pause**](Settings-Recording-and-live-pause) | Recording to a USB drive, pausing live TV and the rewind buffer |
 | [**Remote and buttons**](Settings-Remote-and-buttons) | Up and Down in fullscreen, each button in the player, the guide and the Channels screen, the quick menu's buttons, learning a button |
+| [**Servers and storage**](Settings-Servers-and-storage) | Add Plex, Jellyfin, a media server, a share, WebDAV, Dropbox or Google Drive; every server and library you've added |
 | [**Movies and shows**](Settings-Movies-and-shows) | Where they open, the order, next episode, hiding spoilers, where details come from (TMDB or TheTVDB) |
 | [**My media**](Settings-My-media) | Your libraries (each with its own page), add a library, look for new files, display and shelves, and Trakt |
+| [**Jellyfin**](Settings-Jellyfin) | Servers, signing in to each, libraries, who's watching, the same rows as Plex |
 | [**Plex**](Settings-Plex) | Sign in, servers and libraries, home rows and Top 10s, quality, Up next, theme music, the trailer on a movie's page, hiding spoilers |
 | [**Reminders and watchlist**](Settings-Reminders-and-watchlist) | When reminders come up, the watchlist, every reminder coming up, holding notices during movies |
 | [**Profiles**](Settings-Profiles) | Add a profile, each one's name, colour, PIN and Plex user, a Kids profile's channels and screens, Who's watching at start |

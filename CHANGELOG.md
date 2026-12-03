@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Jellyfin,** laid out as the Plex tab: Home, each library with its own tabs, Search, movie and show pages, watched marks and progress kept on the server, who's watching, and the same settings.  Add a server in **Settings > Servers and storage** (found on your network or by its address) and sign in with Quick Connect or a name and password.  Several servers work side by side.  In the phone app too.
+
+- **Settings > Servers and storage:** one place to add Plex, Jellyfin, a media server, a Windows or network share, WebDAV, Dropbox or Google Drive, as big cards.  Every server and library you've added is listed there, each with its own page.
+
+- **Quick buttons on the phone app's Remote:** dialogue boost, audio track, subtitles, audio sync, rewind, record, Multiview and the sleep timer, each showing what it's set to.  The ones with choices open them on the phone, so nothing pops up over the picture.  Edit picks which buttons show for each TV.  Under the remote, Guide, On now and Sports open on the TV.
+
+- **Searching Settings from the search box works again:** the results showed behind the Settings home.  Long section names on the Settings home wrap instead of being cut off.
+
 ## 0.6.0 (alpha 258, 2026-12-02)
 
 Pre-release: expect rough edges, and keep a backup before installing.

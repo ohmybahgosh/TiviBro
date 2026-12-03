@@ -34,4 +34,4 @@ Movies and shows, My media and Plex lay out their settings the same way, under t
 
 ---
 
-← [Settings: Remote and buttons](Settings-Remote-and-buttons)  ·  [Home](Home)  ·  [Settings: My media](Settings-My-media) →
+← [Settings: Remote and buttons](Settings-Remote-and-buttons)  ·  [Home](Home)  ·  [Settings: Servers and storage](Settings-Servers-and-storage) →

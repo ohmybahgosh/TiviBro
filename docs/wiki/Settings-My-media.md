@@ -56,4 +56,4 @@ Lists refresh every 6 hours.  TiviBro uses Trakt but is not endorsed or certifie
 
 ---
 
-← [Settings: Movies and shows](Settings-Movies-and-shows)  ·  [Home](Home)  ·  [Settings: Plex](Settings-Plex) →
+← [Settings: Servers and storage](Settings-Servers-and-storage)  ·  [Home](Home)  ·  [Settings: Plex](Settings-Plex) →

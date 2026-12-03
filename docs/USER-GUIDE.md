@@ -2,9 +2,9 @@
 
 Everything TiviBro does, on the TV and from your computer.  Every picture here comes from a made-up demo provider, so the channel names are invented.
 
-**On the TV:** [First start](#first-start) · [The set-up tour](#the-set-up-tour) · [Channel logos](#channel-logos) · [The remote](#the-remote) · [The guide](#the-guide) · [Groups and the menu](#groups-and-the-menu) · [Watching fullscreen](#watching-fullscreen) · [Other versions of a channel](#other-versions-of-a-channel) · [Event channels](#event-channels-pay-per-view-and-sports-passes) · [My teams](#my-teams) · [Sports](#sports) · [Movies on now](#movies-on-now) · [My media](#my-media) · [Plex](#plex) · [Catch-up](#catch-up) · [Movies and shows](#movies-and-shows) · [Search](#search) · [Favorites, hiding and your own groups](#favorites-hiding-and-your-own-groups) · [Reminders](#reminders) · [Settings](#settings) · [Updates](#updates) · [Parental controls](#parental-controls) · [Screensaver](#screensaver)
+**On the TV:** [First start](#first-start) · [The set-up tour](#the-set-up-tour) · [Channel logos](#channel-logos) · [The remote](#the-remote) · [The guide](#the-guide) · [Groups and the menu](#groups-and-the-menu) · [Watching fullscreen](#watching-fullscreen) · [Other versions of a channel](#other-versions-of-a-channel) · [Event channels](#event-channels-pay-per-view-and-sports-passes) · [My teams](#my-teams) · [Sports](#sports) · [Movies on now](#movies-on-now) · [My media](#my-media) · [Plex](#plex) · [Jellyfin](#jellyfin) · [Catch-up](#catch-up) · [Movies and shows](#movies-and-shows) · [Search](#search) · [Favorites, hiding and your own groups](#favorites-hiding-and-your-own-groups) · [Reminders](#reminders) · [Settings](#settings) · [Updates](#updates) · [Parental controls](#parental-controls) · [Screensaver](#screensaver)
 
-**Every setting:** [Playlists](#settings-playlists-and-accounts) · [Phone app and web editor](#settings-phone-app-and-web-editor) · [Guide](#settings-guide) · [Channels and groups](#settings-channels-and-groups) · [Sports](#settings-sports) · [Channel and group names](#settings-channel-and-group-names) · [Playback](#settings-playback) · [Audio and subtitles](#settings-audio-and-subtitles) · [Recording and live pause](#settings-recording-and-live-pause) · [Remote and buttons](#settings-remote-and-buttons) · [Movies and shows](#settings-movies-and-shows) · [My media](#settings-my-media) · [Trakt](#settings-trakt) · [Plex](#settings-plex) · [Reminders and watchlist](#settings-reminders-and-watchlist) · [Parental controls](#settings-parental-controls) · [Appearance](#settings-appearance) · [Online services](#settings-online-services) · [Backups and restore points](#settings-backups-and-restore-points) · [System](#settings-system)
+**Every setting:** [Playlists](#settings-playlists-and-accounts) · [Phone app and web editor](#settings-phone-app-and-web-editor) · [Guide](#settings-guide) · [Channels and groups](#settings-channels-and-groups) · [Sports](#settings-sports) · [Channel and group names](#settings-channel-and-group-names) · [Playback](#settings-playback) · [Audio and subtitles](#settings-audio-and-subtitles) · [Recording and live pause](#settings-recording-and-live-pause) · [Remote and buttons](#settings-remote-and-buttons) · [Servers and storage](#settings-servers-and-storage) · [Movies and shows](#settings-movies-and-shows) · [My media](#settings-my-media) · [Trakt](#settings-trakt) · [Plex](#settings-plex) · [Jellyfin](#settings-jellyfin) · [Reminders and watchlist](#settings-reminders-and-watchlist) · [Parental controls](#settings-parental-controls) · [Appearance](#settings-appearance) · [Online services](#settings-online-services) · [Backups and restore points](#settings-backups-and-restore-points) · [System](#settings-system)
 
 **From your computer:** [Turning on the web editor](#turning-on-the-web-editor) · [Drafts and Send to TV](#drafts-and-send-to-tv) · [Channels and groups](#channels-and-groups) · [Smart clean-up](#smart-clean-up) · [Channel and group names](#channel-and-group-names) · [The programme guide](#the-programme-guide) · [Reminders and watchlist](#reminders-and-watchlist) · [Playlists](#playlists) · [My media in the editor](#my-media-in-the-editor) · [Backups and restore points](#backups-and-restore-points)
 
@@ -707,6 +707,20 @@ Watch your Plex server in TiviBro.  **Plex** joins the menu once you sign in and
 
 **In the phone app**, **Plex** has its own shortcut on the home screen and sits next to My media in Settings.  Its tab is laid out like the TV's: **Home**, **Top 10** and each library with its views (Recommended, Library, Collections, Categories, Playlists), in the same rows.  Tap a title for its page: backdrop and logo, facts and scores, the summary, **Play** or **Resume** on the TV, the trailer (on the TV, or on YouTube), **Mark watched**, then its cast (tap someone for their titles), seasons and episodes, extras and More like this.  While a Plex title plays, **Now on the TV** on the phone's home screen shows its poster; tap it to open its page.  While the TV shows the sign-in code, the phone app's **Settings > Plex** opens Plex's page with the code filled in.
 
+### Jellyfin
+
+Watch your Jellyfin servers in TiviBro, laid out exactly as the Plex tab.  **Jellyfin** joins the menu once you sign in to a server and pick a library in **Settings > Servers and storage** (or **Settings > Jellyfin**): until then it doesn't show anywhere, on the TV, in the phone app or in the web editor.
+
+**Adding a server.**  **Settings > Servers and storage > Add a server or storage > Jellyfin** lists the Jellyfin servers that answer on your home network.  One somewhere else: **Type its address** (its address and port, as in its Dashboard > Networking; 8096 when you leave the port out).
+
+**Signing in.**  Open the server's page and pick **Sign in with Quick Connect**: the TV shows a code to approve in any Jellyfin app where you're signed in (its Settings > Quick Connect), so no password is typed on the TV.  Quick Connect has to be on in the server's Dashboard.  Or **Sign in with a name and password**.  Each server keeps its own sign-in.
+
+**The Jellyfin tab** works as the Plex tab: **Home** with Continue watching, Next up and the newest in each library, then a tab per library (Recommended, Library, Collections, Categories), and **Search**.  A movie or an episode opens its page, and plays as the file is when the TV can, or through the server's own converter.  Where you stop goes back to the server every 10 seconds, and watched marks are the server's, so you can carry on in any Jellyfin app.  Skip intro uses the server's intro markers when it has them.
+
+**Who's watching** switches to another user on the server (with their password, if they have one).  Each [profile](#profiles) can watch as its own Jellyfin user.
+
+**In the phone app**, Jellyfin has its own tab, drawn like the Plex tab.
+
 ### Search
 
 **Search** in the menu finds channels and programmes in the guide (now, later today, the coming days and on catch-up) as you type, and also your Movies and Shows.  Below the box, **Everything**, **On now**, **Coming up**, **Replays**, **Channels** and **Movies & Shows** narrow the results (**◀ ▶** on that row).  Each programme shows once, even when several copies of the channel carry it, with **Today**, **Tomorrow** or the day and its time.  **OK** watches, replays, opens a show's episodes, or sets a reminder (**OK** again cancels it); **Hold OK** gives channel options.  **Yellow** adds what you typed to your [watchlist](#watchlist).  A channel you were watching keeps playing in the top corner; **Hold OK** on the filters goes back to it in fullscreen.
@@ -812,8 +826,10 @@ The sections, in the order the TV lists them.  Every option is explained, with i
 | [**Audio and subtitles**](#settings-audio-and-subtitles) | Audio language, surround and the audio converter, subtitles and closed captions and how they look, subtitle languages for OpenSubtitles |
 | [**Recording and live pause**](#settings-recording-and-live-pause) | Recording to a USB drive, pausing live TV and the rewind buffer |
 | [**Remote and buttons**](#settings-remote-and-buttons) | Up and Down in fullscreen, each button in the player, the guide and the Channels screen, the quick menu's buttons, learning a button |
+| [**Servers and storage**](#settings-servers-and-storage) | Add Plex, Jellyfin, a media server, a share, WebDAV, Dropbox or Google Drive; every server and library you've added |
 | [**Movies and shows**](#settings-movies-and-shows) | Where they open, the order, next episode, hiding spoilers, where details come from (TMDB or TheTVDB) |
 | [**My media**](#settings-my-media) | Your libraries (each with its own page), add a library, look for new files, display and shelves, and Trakt |
+| [**Jellyfin**](#settings-jellyfin) | Servers, signing in to each, libraries, who's watching, the same rows as Plex |
 | [**Plex**](#settings-plex) | Sign in, servers and libraries, home rows and Top 10s, quality, Up next, theme music, the trailer on a movie's page, hiding spoilers |
 | [**Reminders and watchlist**](#settings-reminders-and-watchlist) | When reminders come up, the watchlist, every reminder coming up, holding notices during movies |
 | [**Profiles**](#settings-profiles) | Add a profile, each one's name, colour, PIN and Plex user, a Kids profile's channels and screens, Who's watching at start |
@@ -1401,6 +1417,17 @@ Movies and shows, My media and Plex lay out their settings the same way, under t
 | **Series details in the guide** | **On** · Off | Under **Details in the guide**.  A series' poster, network, genres and rating in the guide, each episode's own title and summary when the guide gives its season and episode, and what your provider leaves out on the Shows screen ([TV series in the guide](#tv-series-in-the-guide)), from TMDB or TheTVDB as set under **Where details come from**.  Only a show's name and episode numbers leave the TV. |
 | **TMDB ›** | | Under **Details in the guide**.  Says whether it's set up and opens [Online services](#settings-online-services), where the token is added, tested or removed. |
 
+### Settings: Servers and storage
+
+Everything TiviBro reads from outside your playlist, in one place: Plex and Jellyfin servers and your own movies and shows (My media's libraries).  It's the wide tile at the start of **Library** on the Settings home.  Add as many as you like: two Plex servers, a Jellyfin at a friend's, a share on your computer.
+
+| Settings > Servers and storage | What it does |
+|---|---|
+| **Add a server or storage…** | Big cards on the TV: **Plex** (sign in with a code at plex.tv/link), **Jellyfin** (the servers found on your network, or type its address, then sign in), **Media server (DLNA)**, **Windows or network share**, **WebDAV**, **Dropbox** and **Google Drive** (these two sign in from the phone app).  In the phone app and the web editor it's a page with the same choices. |
+| **Plex** | Each server on your Plex account, yours and friends'.  Its page: **Show in TiviBro** and which libraries show.  **More Plex settings** opens [Settings > Plex](#settings-plex). |
+| **Jellyfin** | Each Jellyfin server you've added.  Its page: sign in, **Show in TiviBro**, its libraries, sign out, remove.  **More Jellyfin settings** opens [Settings > Jellyfin](#settings-jellyfin). |
+| **My media libraries** | Each library, with its own page (see [Settings > My media](#settings-my-media)). |
+
 ### Settings: My media
 
 Your libraries, like Plex's: each one is a folder of movies or TV shows on a media server (DLNA / UPnP, a Windows or network share, WebDAV, Dropbox or Google Drive).  The [My media](#my-media) screen keeps the shelves full-width; managing libraries stays here.  The phone app's **Settings > My media** does all of this too, with the typing on the phone.
@@ -1480,6 +1507,19 @@ Sign in to Plex, pick servers and libraries, and how Plex titles play.  See [Ple
 | **Hide spoilers** | Off | Episodes you haven't watched show the show's picture instead of their own, and no story, on the TV and the phone.  One setting for Plex, My media, Movies and shows and the guide. |
 | **Skip intro**, **Skip credits**, **Seek previews** | | The same rows as in Settings > Playback. |
 | **Sign out of Plex** | | Plex leaves the menu, the phone app and the web editor until you sign in again. |
+
+### Settings: Jellyfin
+
+Jellyfin servers, signing in to each, and the same rows as Settings > Plex.  See [Jellyfin](#jellyfin).
+
+| Settings > Jellyfin | Default | What it does |
+|---|---|---|
+| **Servers** | | Find servers on your network, or add one by its address.  Each server's page: sign in (Quick Connect, or a name and password), **Show in TiviBro**, its libraries, sign out, remove. |
+| **Who's watching** | | Switch to another user on the server, with their password if they have one. |
+| **Poster size**, **Arrange Home shelves**, **Streaming Top 10s you have**, **A Top 10 row for each service** | | As in [Settings > Plex](#settings-plex), for Jellyfin's tab.  No Watchlist row: Jellyfin has no Watchlist. |
+| **Theme music**, **Trailer on a movie's page**, **Hide spoilers** | | As in Settings > Plex. |
+| **Quality at home**, **Quality away from home**, **Play files as they are** | Original, Original, On | As in Settings > Plex, for what the Jellyfin server converts. |
+| **Sign out of Jellyfin** | | Every server here: Jellyfin leaves the menu, the phone app and the web editor until you sign in again. |
 
 ### Settings: Reminders and watchlist
 

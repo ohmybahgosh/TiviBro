@@ -1462,6 +1462,8 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .sh-head{font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text);margin-top:6px}
 .sh-grid{display:flex;flex-wrap:wrap;margin:-10px}
 .sh-tile{display:flex;flex-direction:column;gap:10px;box-sizing:border-box;width:calc(25% - 20px);margin:10px;padding:24px 26px;border-radius:22px;background:var(--panel);border:2px solid rgba(255,255,255,.08);min-width:0}
+/* Servers and storage: two tiles wide, first in Library. */
+.sh-tile.wide{width:calc(50% - 20px)}
 /* A section's name wraps onto a second line rather than being cut (Bob, Dec 2: "Playlists and acc..." with bigger text or the preview window). */
 .sh-tile b{font-size:29px;font-weight:700;line-height:1.15;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;hyphens:auto}
 .sh-tile span{font-size:20px;color:var(--muted);min-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2028,3 +2030,19 @@ body.who-pin .modal{z-index:70}
 .who-kids{padding:4px 14px;border-radius:999px;background:var(--raised);color:var(--muted);font-size:22px;font-weight:700}
 .who-hint{font-size:26px;color:var(--muted);white-space:pre}
 .tab .who-mini{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:800;font-size:22px;line-height:1}
+/* The card picker over the screen (addpick.js): Settings > Servers and storage > Add, and Jellyfin's servers found. */
+.addpick{position:absolute;top:0;right:0;bottom:0;left:0;z-index:31;background:radial-gradient(ellipse at center,rgba(7,9,18,.7),rgba(7,9,18,.9));display:flex;align-items:center;justify-content:center}
+.ap-box{width:1520px;max-width:88%;box-sizing:border-box;padding:44px 50px 36px;border-radius:30px;background:var(--panel);border:2px solid var(--line)}
+.ap-title{font-size:40px;font-weight:800}
+.ap-sub{font-size:23px;color:var(--muted);margin-top:8px}
+.ap-head{font-size:18px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent);margin:30px 0 4px}
+.ap-row{display:flex;flex-wrap:wrap;margin:0 -9px}
+.ap-card{box-sizing:border-box;margin:9px;min-height:150px;padding:20px 24px;border-radius:22px;background:var(--raised);border:3px solid transparent;display:flex;flex-direction:column;justify-content:flex-start;cursor:pointer}
+.ap-c1{width:calc(100% - 18px);min-height:96px}.ap-c2{width:calc(50% - 18px)}.ap-c3{width:calc(33.333% - 18px)}.ap-c4{width:calc(25% - 18px)}
+.ap-card.focus{border-color:#fff;background:var(--accent-text,#16244a);background:rgba(91,140,255,.2);box-shadow:0 0 0 6px rgba(91,140,255,.25)}
+.ap-top{display:flex;align-items:center}
+.ap-mark{width:52px;height:52px;flex-shrink:0;margin-right:14px;border-radius:14px;color:#0b0e1a;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;background:var(--accent)}
+.ap-top b{font-size:28px;font-weight:800;line-height:1.15}
+.ap-line{font-size:21px;color:var(--text);opacity:.85;line-height:1.35;margin-top:8px}
+.ap-how{font-style:normal;font-size:19px;color:var(--accent);margin-top:6px}
+.ap-foot{font-size:22px;color:var(--muted);margin-top:24px;white-space:pre-wrap}

@@ -12,7 +12,7 @@ var Settings = (function () {
      under an Advanced heading instead of behind another row.  PAGES: old ids that are pages now (none left);
      ALIAS: old ids, so links, older phone apps and tests still land somewhere sensible. */
   var SECTIONS = [['language', 'Language'], ['playlists', 'Playlists and accounts'], ['connect', 'Phone app and web editor'], ['guide', 'Guide'], ['channels', 'Channels and groups'],
-    ['sports', 'Sports'], ['names', 'Channel and group names'], ['playback', 'Playback'], ['audio', 'Audio and subtitles'], ['recording', 'Recording and live pause'], ['remote', 'Remote and buttons'],
+    ['sports', 'Sports'], ['names', 'Channel and group names'], ['servers', 'Servers and storage'], ['playback', 'Playback'], ['audio', 'Audio and subtitles'], ['recording', 'Recording and live pause'], ['remote', 'Remote and buttons'],
     ['vod', 'Movies and shows'], ['media', 'My media'], ['plex', 'Plex'], ['jellyfin', 'Jellyfin'], ['reminders', 'Reminders and watchlist'], ['profiles', 'Profiles'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['keys', 'Online services'],
     ['backups', 'Backups and restore points'], ['about', 'System']];
   /* Pages that open by an id of their own (Settings.section, and the phone app's and web editor's "settings" with sec):
@@ -21,12 +21,12 @@ var Settings = (function () {
   var PAGES = { 'arrange-movies': ['vod', 'Arrange Movies shelves'], 'arrange-shows': ['vod', 'Arrange Shows shelves'],
     'arrange-media': ['media', 'Arrange Home shelves', 'Arrange shelves'], 'arrange-plex': ['plex', 'Arrange Home shelves'], 'arrange-jellyfin': ['jellyfin', 'Arrange Home shelves'] };
   var ALIAS = { lang: 'language', groups: 'channels', updates: 'about', diag: 'about', system: 'about', phone: 'connect', editor: 'connect', watchlist: 'reminders', apikeys: 'keys', tokens: 'keys', services: 'keys', subtitles: 'audio',
-    movies: 'vod', shows: 'vod', libraries: 'media', accounts: 'playlists', appearance: 'look', trakt: 'media', buttons: 'remote', livepause: 'recording', teams: 'sports', scores: 'sports' };
+    movies: 'vod', shows: 'vod', libraries: 'media', accounts: 'playlists', appearance: 'look', trakt: 'media', buttons: 'remote', livepause: 'recording', teams: 'sports', scores: 'sports', storage: 'servers', cloud: 'servers' };
   var sec = 1, zone = 'nav', sel = 0, items = [], scrollEl = null, rowEls = [];
   // Phone app: test builds only while the Android app is in the works (release builds show the web editor alone).
   function phoneOK() { return /alpha|beta/i.test(TIVIBRO_VERSION); }
-  // Settings > Jellyfin only once Jellyfin is offered (jellyfin.js preview: it's still being built).
-  function shown(i) { return !!SECTIONS[i] && (SECTIONS[i][0] !== 'jellyfin' || (typeof Jellyfin !== 'undefined' && Jellyfin.preview())); }
+  // Every section is offered (Settings > Jellyfin was hidden while it was being built).
+  function shown(i) { return !!SECTIONS[i]; }
   /* Advanced settings (was Appearance > Advanced view, and before that Settings shown): the ones people set once or
      only to troubleshoot sit at the bottom of their page under an Advanced heading, always there, never behind
      another row.  The phone and the web editor see the same rows (rowsOf). */
@@ -511,8 +511,8 @@ var Settings = (function () {
       // Trakt has no key to paste (a code on trakt.tv/activate).  What goes to it and comes back, and its lists, stay on My media.
       .concat(typeof Trakt === 'undefined' ? [] : [head('Trakt: watch history and lists')].concat(traktAccount(), [link('Trakt history and lists', 'What goes to Trakt and comes back, and its lists as shelves.', 'media', function () { return T('In {x}', { x: T('My media') }); })]));
     if (typeof Plex !== 'undefined') out.push(head('Plex: your own server'), link('Plex account', 'Sign in, choose servers and libraries.', 'plex', function () { return Plex.signedIn() ? T('Signed in') : T('Not signed in'); }));
-    // Jellyfin's servers live in Settings > Jellyfin (offered once Jellyfin is: jellyfin.js preview).
-    if (typeof Jellyfin !== 'undefined' && Jellyfin.preview()) out.push(link('Jellyfin', 'Find one on your network or add it by its address, then sign in.', 'jellyfin', function () { return Jellyfin.signedIn() ? T('Signed in') : T('Not signed in'); }));
+    // Jellyfin's servers live in Settings > Jellyfin.
+    if (typeof Jellyfin !== 'undefined') out.push(link('Jellyfin', 'Find one on your network or add it by its address, then sign in.', 'jellyfin', function () { return Jellyfin.signedIn() ? T('Signed in') : T('Not signed in'); }));
     return out;
   }
   /* A section's row for an online service (TMDB from Movies and shows, OpenSubtitles from Audio and subtitles):
@@ -686,14 +686,16 @@ var Settings = (function () {
   /* ---------- Plex: sign in, servers, libraries, who's watching (plex.js) ----------
      Before a server and a library are added, this section is the only place Plex shows. */
   function plexErr(e) { if (e && e.message !== 'Stopped.') U.toast(e.message || 'Plex did not answer.', 7000); }
+  // Asks Plex for a sign-in code; the page shows it (plexSignIn) and updates when Plex says it was entered.
+  function plexStart() {
+    U.toast('Asking Plex for a code…');
+    Plex.connect(function () { build(); }).then(function (u) { U.toast(T('Signed in to Plex as {x}', { x: u }), 5000); build(); }, function (e) { plexErr(e); build(); });
+  }
   // The sign-in: a code for plex.tv/link (and a QR with it filled in), or the button that asks for one.
   function plexSignIn() {
     var code = Plex.pendingCode(), out = [];
     if (!code) {
-      out.push(action('Sign in to Plex', 'Shows a code to enter at plex.tv/link on your phone or computer.  No password is typed on the TV.', function () {
-        U.toast('Asking Plex for a code…');
-        Plex.connect(function () { build(); }).then(function (u) { U.toast(T('Signed in to Plex as {x}', { x: u }), 5000); build(); }, function (e) { plexErr(e); build(); });
-      }));
+      out.push(action('Sign in to Plex', 'Shows a code to enter at plex.tv/link on your phone or computer.  No password is typed on the TV.', plexStart));
       return out;
     }
     if (typeof qrcode !== 'undefined') {
@@ -847,11 +849,12 @@ var Settings = (function () {
     return list;
   }
   // A server picked by its address (typed: "192.168.1.20:8096" or "https://jellyfin.example.org").
-  function jfAddByAddress() {
+  // then: what to do with the server once it answered (Servers and storage opens its page to sign in); else the page is drawn again.
+  function jfAddByAddress(then) {
     UI.prompt(T('Jellyfin server address'), '', function (a) {
       a = String(a || '').trim(); if (!a) return;
       U.toast(T('Asking the server…'));
-      Jellyfin.addServer(a).then(function (sv) { U.toast(T('Found {x}', { x: sv.name }), 4000); build(); }, jfErr);
+      Jellyfin.addServer(a).then(function (sv) { U.toast(T('Found {x}', { x: sv.name }), 4000); if (typeof then === 'function') then(sv); else build(); }, jfErr);
     }, T('Its address and port, as in its Dashboard > Networking.  8096 when no port is given.'));
   }
   // Servers that answered on the home network, each one added with OK.
@@ -903,7 +906,7 @@ var Settings = (function () {
     Jellyfin.servers().forEach(function (sv) {
       out.push(page(I18n.raw(sv.name), sv.token ? I18n.raw(T('Signed in as {x}', { x: (sv.user && sv.user.name) || '' })) : 'Not signed in', I18n.raw(sv.name), function () { return jfServer(sv); }, function () { return Jellyfin.chosen().indexOf(sv) >= 0 ? T('On') : '›'; }));
     });
-    return out.concat(action('Find servers on my network', 'Jellyfin servers on the same network answer at once.', jfFind), action('Add a server by its address', 'One somewhere else, or one that didn\'t answer.', jfAddByAddress));
+    return out.concat(action('Find servers on my network', 'Jellyfin servers on the same network answer at once.', jfFind), action('Add a server by its address', 'One somewhere else, or one that didn\'t answer.', function () { jfAddByAddress(); }));
   }
   // The users of the first picked server: signing in as another, with their password when they have one.
   var jfPeople = null;
@@ -928,6 +931,120 @@ var Settings = (function () {
     out = out.concat(jfWords(plexRows(PlexKit.jellyfin)), jfWords(plexPlaying(PlexKit.jellyfin)));
     out.push(head('Sign out'), action('Sign out of Jellyfin', 'Every server here: Jellyfin leaves the menu, the phone app and the web editor until you sign in again.', function () { UI.confirm('Sign out of Jellyfin on this TV?', 'Sign out', function () { Jellyfin.signOut(); jfPeople = null; build(); if (typeof Views !== 'undefined' && Views.buildTabs) Views.buildTabs(); }); }));
     return out;
+  }
+
+  /* ---------- Servers and storage: everything TiviBro reads from outside the playlist, in one place ----------
+     Bob, Dec 2: one box in Settings where people add their Plex, Jellyfin and cloud storage, easy to find, with room
+     for several servers of each.  Its rows: Add (the card picker on the TV, addpick.js; a page of the same choices on
+     the phone and in the web editor), then every Plex server, Jellyfin server and My media library, each opening its
+     own page.  Plex, Jellyfin and My media keep their own sections for how things look (shelves, order, quality). */
+  var JF_TINT = '#a78bfa', PLEX_TINT = '#f5a524', MEDIA_TINT = '#3ddc97';
+  function libCount(n) { return n === 1 ? T('{n} library', { n: n }) : T('{n} libraries', { n: n }); }
+  // The home tile's line: what's connected, or what can be.
+  function serversLine() {
+    var bits = [], p = typeof Plex !== 'undefined' && Plex.signedIn() ? Plex.chosen().length : 0, j = typeof Jellyfin !== 'undefined' ? Jellyfin.chosen().length : 0;
+    var m = typeof MediaStore !== 'undefined' ? MediaStore.sources().length : 0;
+    if (p) bits.push(p === 1 ? T('{n} Plex server', { n: p }) : T('{n} Plex servers', { n: p }));
+    if (j) bits.push(j === 1 ? T('{n} Jellyfin server', { n: j }) : T('{n} Jellyfin servers', { n: j }));
+    if (m) bits.push(libCount(m));
+    return bits.length ? bits.join('  ·  ') : T('Plex, Jellyfin, shares, Dropbox and Google Drive');
+  }
+  // One Plex server's page: on in TiviBro or not, and which of its libraries show.
+  function plexServerPage(sv) {
+    var on = Plex.chosen().indexOf(sv) >= 0;
+    var out = [info(plexServerSub(sv), ''), toggle('Show in TiviBro', 'Its libraries on the Plex tab.', function () { return Plex.chosen().indexOf(sv) >= 0; }, function (v) { Plex.choose(sv.id, v); if (Views.buildTabs) Views.buildTabs(); build(); })];
+    return on ? out.concat(head('Libraries'), plexLibraries(sv)) : out;
+  }
+  // Plex's rows: signing in, or each server on the account (several, yours and friends').
+  function serverRowsPlex() {
+    if (typeof Plex === 'undefined') return [];
+    var out = [head('Plex')];
+    if (!Plex.signedIn()) return out.concat(page('Sign in to Plex', 'Your Plex servers, and the ones friends share with you.', 'Plex', plexSignIn));
+    if (!Plex.servers().length) out.push(info('No Plex servers on this account yet.', ''));
+    Plex.servers().forEach(function (sv) {
+      out.push(page(I18n.raw(sv.name), plexServerSub(sv), I18n.raw(sv.name), function () { return plexServerPage(sv); },
+        function () { return Plex.chosen().indexOf(sv) >= 0 ? libCount(Plex.libs(sv.id).length) : T('Off'); }));
+    });
+    return out.concat(link('More Plex settings', 'Who\'s watching, Home shelves, quality and signing out.', 'plex'));
+  }
+  // Jellyfin's rows: each server added (several, each signed in by itself).
+  function serverRowsJf() {
+    if (typeof Jellyfin === 'undefined') return [];
+    var out = [head('Jellyfin')];
+    if (!Jellyfin.servers().length) out.push(info('No Jellyfin servers yet.', ''));
+    Jellyfin.servers().forEach(function (sv) {
+      out.push(page(I18n.raw(sv.name), sv.token ? I18n.raw(T('Signed in as {x}', { x: (sv.user && sv.user.name) || '' })) : 'Not signed in', I18n.raw(sv.name), function () { return jfServer(sv); },
+        function () { return !sv.token ? T('Sign in') : Jellyfin.chosen().indexOf(sv) >= 0 ? libCount(Jellyfin.libs(sv.id).length) : T('Off'); }));
+    });
+    return Jellyfin.signedIn() ? out.concat(link('More Jellyfin settings', 'Who\'s watching, Home shelves, quality and signing out.', 'jellyfin')) : out;
+  }
+  // My media's libraries: a folder each on a share, a media server, WebDAV, Dropbox or Google Drive.
+  function serverRowsMedia() {
+    if (typeof MediaStore === 'undefined') return [];
+    if (!mediaLoaded) { mediaLoaded = true; MediaStore.load().then(live); }
+    var out = [head('My media libraries')];
+    if (!MediaStore.sources().length) out.push(info('No libraries yet', 'Your own movies and shows, from a share, a media server or cloud storage.'));
+    MediaStore.publicSources().forEach(function (s) {
+      var row = page(I18n.raw(s.name), libraryLine(s), I18n.raw(s.name), function () { return library(s.id); }, function () { return libraryValue(s.id); });
+      row.sid = s.id; out.push(row);
+    });
+    return MediaStore.sources().length ? out.concat(link('More My media settings', 'Home shelves, details from TMDB, Trakt and scanning.', 'media')) : out;
+  }
+  // The choices to add, as rows: the phone app's and the web editor's Add page (the TV shows them as cards, tvAdd).
+  function addRows() {
+    return [info('Add as many as you like.  Each one can be removed again from its own page.', ''),
+      link('Plex', 'Your Plex libraries, and ones friends share with you.  Sign in with a code at plex.tv/link.', 'plex'),
+      link('Jellyfin', 'A Jellyfin server at home or elsewhere.  Found on your network, or by its address.', 'jellyfin'),
+      phoneDoes('media-add', action('Your own files (My media)', 'A media server (DLNA), a Windows or network share, WebDAV, Dropbox or Google Drive.', function () { Media.addMenu(); }))];
+  }
+  // Plex from the picker: its sign-in started at once, or its servers when already signed in.
+  function plexAdd() {
+    if (Plex.signedIn()) { push('Plex servers', plexServers); return; }
+    push('Plex', plexSignIn);
+    if (!Plex.pendingCode()) plexStart();
+  }
+  // A Jellyfin server picked or typed: added, then its own page, where it signs in (step 2).
+  function jfAdded(sv) { push(I18n.raw(sv.name), function () { return jfServer(sv); }); }
+  function jfAddBase(base) { U.toast(T('Asking the server…')); Jellyfin.addServer(base).then(jfAdded, jfErr); }
+  /* Jellyfin from the picker, step 1: the servers that answered on the home network as cards, and Type its address.
+     Ones already added say so and open their page. */
+  function jfAdd() {
+    U.toast(T('Looking on your network…'));
+    var show = function (found) {
+      var have = Jellyfin.servers();
+      AddPick.open({ title: T('Add a Jellyfin server'), sub: T('Step 1 of 2: which server'),
+        sections: [
+          { head: T('Found on your network'), cols: 1, cards: found.map(function (f) {
+            var mine = have.filter(function (x) { return x.base === f.base || (f.id && x.id === f.id); })[0];
+            return { name: I18n.raw(f.name || f.base), line: I18n.raw(f.base || ''), how: mine ? T('Added already: opens its page') : T('Next: sign in'), mark: 'J', tint: JF_TINT,
+              run: mine ? function () { jfAdded(mine); } : function () { jfAddBase(f.base); } };
+          }) },
+          { head: found.length ? T('Not listed?') : T('None answered on your network'), cols: 1, cards: [{ name: T('Type its address…'), line: T('Like 192.168.1.20:8096 or jellyfin.example.com'), run: function () { jfAddByAddress(jfAdded); } }] }],
+        foot: T('Step 2 signs in: Quick Connect (a code you approve in a Jellyfin app) or a name and password.  Then pick which of its libraries show.') });
+    };
+    Jellyfin.find().then(show, function () { show([]); });
+  }
+  // On the TV, Add opens the cards: media servers, then your own files (My media's kinds of library).
+  function tvAdd() {
+    var media = function (k) { return function () { Media.addKind(k); }; };
+    AddPick.open({ title: T('Add a server or storage'), sub: T('What do you want TiviBro to read?  You can add more than one of each.'),
+      sections: [
+        { head: T('Media servers'), cols: 3, cards: [
+          { name: 'Plex', line: T('Your Plex libraries, and ones friends share with you.'), how: T('Sign in with a code at plex.tv/link'), mark: 'P', tint: PLEX_TINT, run: plexAdd },
+          { name: 'Jellyfin', line: T('A Jellyfin server at home or elsewhere.'), how: T('Found on your network, or type its address'), mark: 'J', tint: JF_TINT, run: jfAdd },
+          { name: T('Media server (DLNA)'), line: T('A NAS, router or computer that shares media on your network.'), how: T('Found on your network'), mark: 'D', tint: '#33e1ff', run: media('dlna') }] },
+        { head: T('Your own files (My media)'), color: MEDIA_TINT, cols: 4, cards: [
+          { name: T('Windows or network share'), line: T('A folder on a computer or NAS.'), how: T('Its name and login'), run: media('smb') },
+          { name: 'WebDAV', line: T('A WebDAV folder, like premiumize.'), how: T('Address and login'), run: media('webdav') },
+          { name: 'Dropbox', line: T('Movies and shows in your Dropbox.'), how: T('Sign in on your phone'), run: media('dropbox') },
+          { name: 'Google Drive', line: T('Movies and shows in your Drive.'), how: T('Add its key on your phone'), run: media('gdrive') }] }],
+      at: 1, foot: T('◀ ▶ ▲ ▼ pick   OK next   Back cancel.  Typing is easier in the phone app: Settings > Servers and storage.') });
+  }
+  function serversSection() {
+    var add = page('Add a server or storage…', 'Plex, Jellyfin, a media server (DLNA), a Windows or network share, WebDAV, Dropbox or Google Drive.', 'Add a server or storage', addRows);
+    add.action = tvAdd;          // the TV opens the cards; the phone and the web editor open the page (rowData's kind page)
+    return [info('Everything TiviBro reads from outside your playlist.  Add as many servers as you like: two Plex servers, a Jellyfin at a friend\'s, a share on your computer.', ''), add]
+      .concat(serverRowsPlex(), serverRowsJf(), serverRowsMedia());
   }
 
   /* ---------- Trakt: watch history both ways, and its lists as My media shelves ---------- */
@@ -2518,7 +2635,7 @@ var Settings = (function () {
     if (typeof Plex !== 'undefined' && Plex.signedIn && Plex.signedIn()) out.push(action('Plex user', 'Who this profile watches Plex as, with their own watched marks and limits.', function () { plexFor(id); },
       function () { return I18n.raw(Plex.userOf(id) || (inUse ? Plex.user().name || '' : T('The one in use'))); }));
     // The same for Jellyfin, in Plex's words with Jellyfin's name.
-    if (typeof Jellyfin !== 'undefined' && Jellyfin.preview() && Jellyfin.signedIn()) out.push(action(I18n.raw(PlexKit.jellyfin.T('Plex user')), I18n.raw(PlexKit.jellyfin.T('Who this profile watches Plex as, with their own watched marks and limits.')), function () { jfFor(id); },
+    if (typeof Jellyfin !== 'undefined' && Jellyfin.signedIn()) out.push(action(I18n.raw(PlexKit.jellyfin.T('Plex user')), I18n.raw(PlexKit.jellyfin.T('Who this profile watches Plex as, with their own watched marks and limits.')), function () { jfFor(id); },
       function () { return I18n.raw(Jellyfin.userOf(id) || (inUse ? Jellyfin.user().name || '' : T('The one in use'))); }));
     if (p.id && !inUse) out.push(action('Delete profile', 'Its Favorites, recent channels and progress go with it.', function () {
       UI.confirm(T('Delete {x}?', { x: I18n.raw(p.name) }), 'Delete', function () { P.remove(id); pop(); build(); });
@@ -2547,7 +2664,7 @@ var Settings = (function () {
       }, function () { return Object.keys(a().cats || {}).filter(function (x) { return x.indexOf(k[0] + ':') === 0; }).length + ' ›'; }));
     });
     P.KID_TABS.forEach(function (t) {
-      if (t[0] === 'jellyfin' && !(typeof Jellyfin !== 'undefined' && Jellyfin.preview())) return;   // not offered yet
+      if (t[0] === 'jellyfin' && typeof Jellyfin === 'undefined') return;
       out.push(toggle(T('{x} in the menu', { x: T(t[1]) }), t[0] === 'plex' ? T('Pick a Plex user for this profile above, so it watches as them.') : '', function () { return !!(a().tabs || {})[t[0]]; }, function (v) { P.setAllow(id, 'tabs', t[0], v); paint(); }));
     });
     out.push(info('Leaving this profile asks for the parental PIN.', ''));
@@ -3112,7 +3229,7 @@ var Settings = (function () {
     return top.concat([page('Fix a problem', 'Channels freeze, no guide, no sound, TiviBro closed or is slow: what to try first.', 'Fix a problem', fixes)].concat(about(),
       [head('Backups'), link('Backups and restore points', 'Everything saved, to put back on this TV or another one.', 'backups')]));
   }
-  var BY_ID = { sports: teamsPage, language: language, playlists: playlists, guide: guide, channels: groups, names: names, reminders: reminders, playback: playback, audio: audioSubs, vod: vodSettings, media: media, plex: plexSection, jellyfin: jellyfinSection, keys: apiKeys, remote: remote, recording: recordingPage, look: look, profiles: profilesPage, parental: parental, backups: backups, connect: connect, about: about };
+  var BY_ID = { sports: teamsPage, language: language, playlists: playlists, guide: guide, channels: groups, names: names, reminders: reminders, playback: playback, audio: audioSubs, vod: vodSettings, media: media, servers: serversSection, plex: plexSection, jellyfin: jellyfinSection, keys: apiKeys, remote: remote, recording: recordingPage, look: look, profiles: profilesPage, parental: parental, backups: backups, connect: connect, about: about };
   var SEC_FNS = { playlists: playlistsSection, channels: channelsSection, playback: playbackSection, about: systemSection };
   var FNS = SECTIONS.map(function (x) { return SEC_FNS[x[0]] || BY_ID[x[0]]; });
   // An old section that is now a page: its section, and the row's place in it (or -1).
@@ -3563,11 +3680,11 @@ var Settings = (function () {
      it (TILES first, the rest as chips, in SECTIONS order), so nothing is harder to reach than before.
      OK opens a section's page; Back from a section's list comes back here. ---------- */
   var homeEl = null, onHome = false, hsel = -1, hitems = [];
-  var TILES = ['guide', 'sports', 'playback', 'audio', 'recording', 'reminders', 'vod', 'media'];
+  var TILES = ['guide', 'sports', 'playback', 'audio', 'recording', 'reminders', 'servers', 'vod', 'media'];
   /* The sections in four groups, in this order, on the TV's Settings home, the phone app's and the web editor's
      (sections() sends each one's group): the same places everywhere.  A section no group names goes in the last. */
   var GROUPS = [['Watching', ['guide', 'sports', 'reminders', 'playback', 'audio', 'recording']],
-    ['Library', ['playlists', 'channels', 'names', 'vod', 'media', 'plex', 'jellyfin']],
+    ['Library', ['servers', 'playlists', 'channels', 'names', 'vod', 'media', 'plex', 'jellyfin']],
     ['Personal', ['profiles', 'parental', 'look', 'remote', 'language']],
     ['System', ['connect', 'keys', 'backups', 'about']]];
   // A group's name in the viewer's language (written out so the text finder sees each one).
@@ -3582,7 +3699,7 @@ var Settings = (function () {
   }
   var TILE_ICON = { guide: 'guide', sports: 'sports', playback: 'play', audio: 'audio', recording: 'rec', reminders: 'bell', vod: 'movies', media: 'media',
     // Everything else: small cards with an icon too, so they don't read as tags (discussion #36).
-    language: 'globe', playlists: 'list', connect: 'phone', channels: 'grid', names: 'text', remote: 'remote', parental: 'lock', look: 'palette', keys: 'key', backups: 'box', about: 'gear', plex: 'server', jellyfin: 'server', profiles: 'person' };
+    language: 'globe', playlists: 'list', connect: 'phone', channels: 'grid', names: 'text', remote: 'remote', parental: 'lock', look: 'palette', keys: 'key', backups: 'box', about: 'gear', plex: 'server', jellyfin: 'server', servers: 'servers', profiles: 'person' };
   /* Each tile's line icon (inline SVG on a 24 grid, drawn in the tile colour), the same shapes as the side menu's
      where there's one.  They were CSS boxes before, and four of them came out as plain squares. */
   var TILE_SVG = {
@@ -3606,6 +3723,7 @@ var Settings = (function () {
     movies: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
     media: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 11l5 3-5 3z"/>',
     person: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    servers: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/>',
     server: '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 6v3l3-1.5zM11 15v3l3-1.5z"/>'
   };
   function tileIcon(id) { var i = U.el('i', 'sh-ico ico-' + TILE_ICON[id]); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (TILE_SVG[TILE_ICON[id]] || '') + '</svg>'; return i; }
@@ -3619,6 +3737,7 @@ var Settings = (function () {
       else if (id === 'audio') out = s.subsAuto ? T('Subtitles automatically') : T('Subtitles off');
       else if (id === 'recording') { var sp = typeof Record !== 'undefined' && Record.space; out = sp ? T('USB drive, {x} free', { x: Math.round(sp.freeMB / 1024) + ' GB' }) : (typeof Record !== 'undefined' && Record.share ? T('Network share') : T('No USB drive')); }
       else if (id === 'reminders') { var r = (Store.edits.reminders || []).length; out = r ? (r === 1 ? T('{n} reminder', { n: r }) : T('{n} reminders', { n: r })) : T('None set'); }
+      else if (id === 'servers') out = serversLine();
       else if (id === 'media') { var m = typeof MediaStore !== 'undefined' ? MediaStore.sources().length : 0; out = m ? (m === 1 ? T('{n} library', { n: m }) : T('{n} libraries', { n: m })) : T('No libraries yet'); }
     } catch (e) { out = ''; }
     return out;
@@ -3660,10 +3779,11 @@ var Settings = (function () {
         var grid = U.el('div', 'sh-grid'), col = 0;
         tiles.forEach(function (id) {
           var i = -1; SECTIONS.forEach(function (x, k) { if (x[0] === id) i = k; });
-          var t = U.el('div', 'sh-tile'); t.appendChild(tileIcon(id));
+          // Servers and storage is twice as wide, first in Library: where every server and cloud folder is added.
+          var wide = id === 'servers', t = U.el('div', 'sh-tile' + (wide ? ' wide' : '')); t.appendChild(tileIcon(id));
           t.appendChild(U.el('b', '', navTitle(SECTIONS[i]))); t.appendChild(U.el('span', '', tileLine(id)));
           grid.appendChild(t);
-          hitems.push({ el: t, row: row + Math.floor(col / 4), col: col % 4, go: function () { goSection(id); } }); col++;
+          hitems.push({ el: t, row: row + Math.floor(col / 4), col: col % 4, go: function () { goSection(id); } }); col += wide ? 2 : 1;
         });
         homeEl.appendChild(grid); row += Math.ceil(col / 4);
       }

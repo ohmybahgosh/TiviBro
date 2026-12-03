@@ -347,7 +347,7 @@ var Tour = (function () {
     out.push(note(T('My media plays your own movies and shows from a USB drive, a network share (Windows, a NAS, WebDAV), Dropbox or Google Drive, with posters and details from TMDB.')));
     var px = typeof Plex !== 'undefined' && Plex.signedIn();
     out.push(info('Plex', px ? I18n.t('Signed in as {x}', { x: Plex.user().name || 'Plex' }) : T('Not set up')));
-    var jf = typeof Jellyfin !== 'undefined' && Jellyfin.preview && Jellyfin.preview();
+    var jf = typeof Jellyfin !== 'undefined';
     if (jf) out.push(info('Jellyfin', Jellyfin.signedIn() ? I18n.t('Signed in as {x}', { x: Jellyfin.user().name || 'Jellyfin' }) : T('Not set up')));
     out.push(note(jf ? T('Plex and Jellyfin: your server\'s libraries in their own tab, with Continue watching, watched marks and progress kept on the server.') : T('Plex: your server\'s libraries in their own tab, with Continue watching, watched marks and progress kept on the server.')));
     var ids = ['', 'media', 'plex'];
