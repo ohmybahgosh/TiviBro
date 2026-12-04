@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Multiview shows up to four channels**: Green goes from two boxes to four (a 2x2 grid) and back, and a third channel added makes it four.  A login without a connection left for another box says so at once.
+
 ## 0.6.0 (alpha 276, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.

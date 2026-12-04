@@ -67,4 +67,4 @@ It tries hard never to just stop:
 
 ---
 
-← [Groups and the menu](Groups-and-the-menu)  ·  [Home](Home)  ·  [Multiview: two channels side by side](Multiview-two-channels-side-by-side) →
+← [Groups and the menu](Groups-and-the-menu)  ·  [Home](Home)  ·  [Multiview: up to four channels](Multiview-up-to-four-channels) →

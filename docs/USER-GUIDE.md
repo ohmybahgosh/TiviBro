@@ -76,7 +76,7 @@ The first screen counts your channels, groups, countries, event channels, East a
 | **Clear the clutter** | Divider groups, empty groups, the same channel more than once (keep Full HD, the default, or the best, HD, SD or every copy; the copies you hide are still backups: TiviBro switches to one by itself if yours stops working, and they stay under hold OK > Other versions), groups with words like PPV or Adult, and whether groups the provider adds later show up. |
 | **Channel logos** | The [logo library](#channel-logos), its style, and which logo wins when the playlist and the guide both have one, with logos it found for your channels. |
 | **A guide for every channel** | Filling in channels your provider sends no guide for from two free public guides. |
-| **Watching live TV** | **Pause live TV**, the **Rewind buffer** (when there's a USB drive or a network share), and **Dialogue boost**, with how to open [Multiview](#multiview-two-channels-side-by-side).  These change as you pick them. |
+| **Watching live TV** | **Pause live TV**, the **Rewind buffer** (when there's a USB drive or a network share), and **Dialogue boost**, with how to open [Multiview](#multiview-up-to-four-channels).  These change as you pick them. |
 | **More to watch** | What's set up besides your channels: your provider's Movies and Shows, [My media](#my-media) and [Plex](#plex).  **After Apply, open** takes you straight to one of them in Settings when the tour ends, to sign in or add a source. |
 | **Who's watching?** | Only while the TV has one profile: just you, a few of you (Settings > Profiles opens after Apply), or children too (adding a Kids profile starts after Apply).  See [Profiles](#profiles). |
 | **Make it yours** | Accent colour, background, text size, start screen, turning on the last channel at launch, the preview in the list, and what happens when a channel stops working.  Colours change as you pick them. |
@@ -298,21 +298,22 @@ It tries hard never to just stop:
 - **DTS, Dolby TrueHD and FLAC surround:** some sound the TV can't play at all.  TiviBro converts it for you, see [Sound the TV can't play](#sound-the-tv-cant-play).
 - **Settings > System > What this TV can play** lists every format and which player handles it on your TV.
 
-### Multiview: two channels side by side
+### Multiview: up to four channels
 
-Watch two channels at once, like two games.  In fullscreen, open the quick menu and choose **Multiview**, or hold OK on a channel and choose **Watch in Multiview**.
+Watch two or four channels at once, like several games.  In fullscreen, open the quick menu and choose **Multiview**, or hold OK on a channel and choose **Watch in Multiview**.
 
 - The box with the sound icon is the channel you hear.  It plays as normal video, as smooth as fullscreen.
-- The other box is live video without sound, up to 30 frames a second, made by the network helper on the TV.
-- **◀ ▶** move between the boxes.  **OK** on the other box gives it the sound.  OK on an empty box picks a channel for it in a small guide over the boxes, both still playing: your groups on the left (Favorites, Recent and the rest, as in the guide, with **Search by name** at the top), the group's channels on the right with their logo, what's on now with how far in it is, and what's next.  **◀ ▶** move between the two lists, **OK** picks, **Back** closes.  It opens on the box's own group and channel.
+- The other boxes are live video without sound, made by the network helper on the TV: up to 30 frames a second with two boxes, up to 20 with four.
+- **Green** goes from two boxes to four (a grid of 2 by 2) and back.  Adding a third channel makes it four by itself.  Back to two works once only two channels are left (take the others out with **Yellow**).
+- **◀ ▶ ▲ ▼** move between the boxes.  **OK** on another box gives it the sound.  OK on an empty box picks a channel for it in a small guide over the boxes, both still playing: your groups on the left (Favorites, Recent and the rest, as in the guide, with **Search by name** at the top), the group's channels on the right with their logo, what's on now with how far in it is, and what's next.  **◀ ▶** move between the two lists, **OK** picks, **Back** closes.  It opens on the box's own group and channel.
 - **Red** changes the box's channel, and **Yellow** takes it out.
-- **Blue**, **Play**, **Back**, or OK on the box with sound go fullscreen on that channel.  Multiview in the quick menu brings the same two channels back.
+- **Blue**, **Play**, **Back**, or OK on the box with sound go fullscreen on that channel.  Multiview in the quick menu brings the same channels back.
 
 <p align="center"><img src="screenshots/tv-multiview.png" width="70%" alt="Multiview: two channels side by side"></p>
 
 Good to know:
 
-- Each box uses one of your provider's connections, as watching a channel does.  A login that allows one connection can't show a second channel.  Settings > Playlists and accounts shows how many yours allows.
+- Each box uses one of your provider's connections, as watching a channel does.  A login that allows one connection can't show a second channel, and four boxes need four (TiviBro says so when a login has none left).  Settings > Playlists and accounts shows how many yours allows.
 - webOS lets an app play one video at a time, so only the box with sound is real video.  The other is made on the TV's processor, a little behind (about a third of a second).
 - It needs the network helper and the converter TiviBro uses for sound the TV can't play (it comes with TiviBro).  It works on any webOS TV, rooted or not; newer TVs (a 2022 C2 and later) make the smoothest pictures.
 
