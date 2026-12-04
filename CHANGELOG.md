@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased
-
-- **A helper that froze is still in the next report after the TV is unplugged** (issue #256): on TVs that aren't rooted, the network helper's last moments and its kept errors were written where they didn't survive turning the TV off at the wall, so the next report couldn't say what it was doing.  They are now kept on the TV's storage.
-
-## 0.6.0 (alpha 275, 2026-12-04)
+## 0.6.0 (alpha 276, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 275
+### New in alpha 276
+
+- **A helper that froze is still in the next report after the TV is unplugged** (issue #256): on TVs that aren't rooted, the network helper's last moments and its kept errors were written where they didn't survive turning the TV off at the wall, so the next report couldn't say what it was doing.  They are now kept on the TV's storage.
+
+### In alpha 275
 
 - **The set-up screen's Report a problem offers Send a report now too** (issue #256): on a TV with no playlist yet it still opened only the phone's code.
 
