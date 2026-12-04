@@ -139,6 +139,10 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     // The box's own player behind the page's video element (boxvideo.js): its properties and events, then the element back.
     const bv = await page.evaluate(async () => {
       const v = document.createElement('video'); document.body.appendChild(v);
+      // A card under the video's place (the guide's corner): hidden while the box's picture is there, back after.
+      Object.assign(v.style, { position: 'fixed', left: '100px', top: '100px', width: '400px', height: '225px', zIndex: 50 });
+      const card = document.createElement('div'); Object.assign(card.style, { position: 'fixed', left: '120px', top: '120px', width: '300px', height: '150px', zIndex: 10, background: 'rgb(26, 29, 33)' });
+      document.body.appendChild(card);
       const seen = []; ['loadedmetadata', 'playing', 'timeupdate', 'pause', 'seeked', 'ended'].forEach((e) => v.addEventListener(e, () => seen.push(e)));
       Store.settings.boxPlayer = true;
       const usable = BoxVideo.on();
@@ -147,7 +151,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       Object.assign(window.__box, { state: 'ready', playing: true, pos: 12.5, dur: 5400, buf: 40, w: 3840, h: 2160, audio: [{ id: '0:0', lang: 'en', label: 'English 5.1', codec: 'audio/eac3', ch: 6, on: true }, { id: '0:1', lang: 'fr', label: '', codec: 'audio/ac3', ch: 2, on: false }] });
       await wait(600);
-      const at = { hidden: v.style.opacity === '0', t: v.currentTime, d: v.duration, w: v.videoWidth, rs: v.readyState, ahead: v.buffered.end(0) - v.currentTime, paused: v.paused, tracks: v.audioTracks.length };
+      const at = { card: card.style.visibility, hidden: v.style.opacity === '0', t: v.currentTime, d: v.duration, w: v.videoWidth, rs: v.readyState, ahead: v.buffered.end(0) - v.currentTime, paused: v.paused, tracks: v.audioTracks.length };
       v.audioTracks[1].enabled = true; const fr = window.__box.audio[1].on;
       // Closed captions from the box's player: a placed line (row 14 of 15) and one without a place (the bottom row).
       window.__box.cc = [{ t: 'ROLL UP\nHELLO THERE', l: -2, lt: 1, p: 0.5 }, { t: '>> NEWS', l: null, lt: 1, p: null }]; await wait(300);
@@ -166,13 +170,15 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       window.__box.state = 'ended'; await wait(400);
       BoxVideo.detach();
       const subRetired = subTr ? Subs.gone(subTr) && subTr.mode === 'disabled' : false;
+      const cardBack = card.style.visibility; card.remove();
       const back = { own: !Object.getOwnPropertyDescriptor(v, 'currentTime'), t: v.currentTime, stops: window.__boxStops, bg: v.style.background, op: v.style.opacity };
       Store.settings.boxPlayer = false; v.remove();
       // Dialogue boost is the box's own with its player: not through the converter.
       const conv = (function () { Store.settings.boxPlayer = true; const f = Dialog.fx; Dialog.fx = () => ({ b: 'medium' }); const r = Convert.noAc3(); Dialog.fx = f; return r; })();
-      return { usable, opened: window.__boxOpen, at, fr, cc, ccSeen, ccGone, subCues, subLeft, subPicked, subRetired, paused, seen, back, rect: window.__boxRect, picked, noAc3: conv };
+      return { cardBack, usable, opened: window.__boxOpen, at, fr, cc, ccSeen, ccGone, subCues, subLeft, subPicked, subRetired, paused, seen, back, rect: window.__boxRect, picked, noAc3: conv };
     }).catch((e) => ({ error: e.message }));
     ok('the box\'s own player plays behind the video element: time, length, size, buffer and tracks from it', bv.usable && bv.opened && bv.opened.o.ua === 'TB' && bv.at.t === 12.5 && bv.at.d === 5400 && bv.at.w === 3840 && bv.at.rs === 4 && bv.at.ahead > 27 && !bv.at.paused && bv.at.tracks === 2 && bv.fr && bv.at.hidden, JSON.stringify(bv));
+    ok('...and what lies under its picture is hidden while it plays (the guide corner\'s card), and back after', bv.at.card === 'hidden' && bv.cardBack === '', bv.at.card + ' / ' + bv.cardBack);
     ok('...its events reach the page (loadedmetadata, playing, timeupdate, seeked, pause, ended), and the picture is placed', ['loadedmetadata', 'playing', 'timeupdate', 'seeked', 'pause', 'ended'].every((e) => (bv.seen || []).indexOf(e) >= 0) && bv.paused && Array.isArray(bv.rect), JSON.stringify(bv.seen));
     ok('...with dialogue boost, the sound language and frame-rate matching sent to the box, and the tracks callback once they are known', bv.opened && bv.opened.o.fx && bv.opened.o.fx.b === 'medium' && bv.opened.o.lang === 'fr' && bv.opened.o.matchRate === true && bv.picked === 1, JSON.stringify(bv.opened) + ' picked ' + bv.picked);
     ok('...and AC-3 isn\'t converted on a box with its own player', bv.noAc3 === false, String(bv.noAc3));

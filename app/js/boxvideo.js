@@ -48,7 +48,28 @@ var BoxVideo = (function () {
     if (k === att.rect) return;
     att.rect = k;
     Platform.box.rect(r.left, r.top, r.width, r.height, window.innerWidth);
+    under(r);
   }
+  /* The page under the picture made see-through too: on webOS the video element is drawn over what lies beneath it,
+     but here the box's picture is behind the whole page, so anything under the element hid it (the guide's corner
+     showed its channel card instead of the channel, seen on the Shield).  What sits wholly inside the picture is
+     hidden, larger things lose their background; both come back when the picture moves or stops (unhide). */
+  function under(r) {
+    unhide();
+    if (!document.elementsFromPoint || r.width < 2) return;
+    var v = att.video, seen = [], pts = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]];
+    pts.forEach(function (p) {
+      var l = document.elementsFromPoint(r.left + r.width * p[0], r.top + r.height * p[1]), i = l.indexOf(v);
+      if (i < 0) return;
+      l.slice(i + 1).forEach(function (el) { if (seen.indexOf(el) < 0 && !el.contains(v)) seen.push(el); });
+    });
+    seen.forEach(function (el) {
+      var b = el.getBoundingClientRect(), inside = b.left >= r.left - 2 && b.top >= r.top - 2 && b.right <= r.right + 2 && b.bottom <= r.bottom + 2;
+      att.hid.push([el, el.style.visibility, el.style.background]);
+      if (inside) el.style.visibility = 'hidden'; else el.style.background = 'transparent';
+    });
+  }
+  function unhide() { (att.hid || []).forEach(function (x) { x[0].style.visibility = x[1]; x[0].style.background = x[2]; }); att.hid = []; }
   // The video element and the page around it see-through while the box plays under them; put back on detach.
   function clear(video) {
     var out = [];
@@ -77,7 +98,7 @@ var BoxVideo = (function () {
   function attach(video, url, opts) {
     detach();
     opts = opts || {};
-    att = { video: video, snap: {}, seeking: false, rect: '', faded: clear(video), tracks: typeof opts.tracks === 'function' ? opts.tracks : null };
+    att = { video: video, snap: {}, seeking: false, rect: '', hid: [], faded: clear(video), tracks: typeof opts.tracks === 'function' ? opts.tracks : null };
     /* The element itself unseen: with no source of its own, Android's WebView draws its grey "play" picture in it,
        over the box's picture (seen on a Shield).  Its place on the page still sets where the picture goes. */
     att.opacity = video.style.opacity; video.style.opacity = '0';
@@ -156,6 +177,7 @@ var BoxVideo = (function () {
     var a = att; att = null;
     clearInterval(a.timer);
     PROPS.forEach(function (k) { delete a.video[k]; });
+    (a.hid || []).forEach(function (x) { x[0].style.visibility = x[1]; x[0].style.background = x[2]; });
     a.faded.forEach(function (x) { x[0].style.background = x[1]; });
     a.video.style.opacity = a.opacity || '';
     // Its subtitle tracks can't be taken off the element: switched off and left out of the menus (Subs.retire).
