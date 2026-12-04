@@ -1,0 +1,59 @@
+package app.tivibro.phone.tv
+
+import android.app.Activity
+import android.content.Context
+import app.tivibro.phone.BuildConfig
+import app.tivibro.phone.proto.AppRelease
+import app.tivibro.phone.proto.AppUpdate
+import app.tivibro.phone.update.UpdateStep
+import app.tivibro.phone.update.Updater
+import app.tivibro.tv.TvApp
+import org.json.JSONObject
+
+/**
+ * The TV face's updates (android/tv TvApp), with the phone app's own updater: the release APK from GitHub, checked
+ * and handed to Android's installer (update/Updater.kt), or Google Play for the Play build.  Only in an APK built
+ * with the TV face (app/build.gradle.kts adds src/tv then).
+ */
+class PhoneTvApp : TvApp {
+    @Volatile private var checking = false
+    @Volatile private var checked = false
+    @Volatile private var found: AppRelease? = null
+    @Volatile private var error = ""
+
+    override fun checkUpdate(ctx: Context) {
+        if (checking || !BuildConfig.SELF_UPDATE) return
+        checking = true; error = ""
+        Thread({
+            try { found = AppUpdate.check(BuildConfig.VERSION_NAME); checked = true }
+            catch (e: Exception) { error = e.message ?: "The update check failed." }
+            finally { checking = false }
+        }, "tivibro-tv-update").start()
+    }
+
+    /* The same states app/js/update.js uses on webOS, so Settings shows them the same way. */
+    override fun updateState(ctx: Context): String {
+        val o = JSONObject()
+        val r = found
+        if (r != null) o.put("version", r.version).put("pre", r.version.contains("-")).put("size", r.size)
+        val step = Updater.step.value
+        val state = when {
+            !BuildConfig.SELF_UPDATE -> "store"
+            step is UpdateStep.Downloading -> { if (step.total > 0) o.put("progress", step.done * 100 / step.total); "installing" }
+            step is UpdateStep.Installing || step is UpdateStep.Confirm || step is UpdateStep.NeedsPermission -> "installing"
+            step is UpdateStep.Done -> "installed"
+            step is UpdateStep.Failed -> { o.put("error", step.message); "error" }
+            checking -> "checking"
+            error.isNotEmpty() -> { o.put("error", error); "error" }
+            r != null -> "available"
+            checked -> "current"
+            else -> "idle"
+        }
+        return o.put("state", state).toString()
+    }
+
+    override fun installUpdate(activity: Activity) {
+        val r = found ?: return
+        activity.runOnUiThread { Updater.start(activity, r) }
+    }
+}

@@ -25,8 +25,17 @@ var Platform = (function () {
     try { A.exit(); return true; } catch (e) { return false; }
   }
 
+  /* The Android app's own updater (TvApp in android/tv, the phone app's update/Updater.kt), for app/js/update.js:
+     check() starts a look, state() says where it is ({ state, version, pre, size, progress, error }), install()
+     hands the release to Android's installer.  null off Android or with an app that hasn't it. */
+  var updates = A && A.updateState ? {
+    check: function () { try { A.checkUpdate(); } catch (e) {} },
+    state: function () { try { return JSON.parse(A.updateState()) || {}; } catch (e) { return {}; } },
+    install: function () { A.installUpdate(); }
+  } : null;
+
   return {
-    android: !!A,
+    android: !!A, updates: updates,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit
   };

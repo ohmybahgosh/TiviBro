@@ -79,6 +79,8 @@ android {
     // The web editor, for editing a backup on the phone without the TV (OfflineEditorScreen.kt): the
     // same files the TV's helper serves (service/editor), copied in at build time.
     sourceSets["main"].assets.srcDir("build/generated/editorAssets")
+    // The TV face's side in this app (src/tv: its updates through this app's updater), only with the TV face.
+    if (tvFace) sourceSets["main"].java.srcDir("src/tv/java")
     if (forPlay) sourceSets["release"].manifest.srcFile("src/play/AndroidManifest.xml")
 }
 

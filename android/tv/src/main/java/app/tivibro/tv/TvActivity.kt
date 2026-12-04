@@ -100,6 +100,11 @@ class TvActivity : Activity() {
                 .put("memMB", mem.totalMem / 1048576).toString()
         }
 
+        /** Updates, the Android app's way (TvApp, app/js/update.js): start a check, where it is, install. */
+        @JavascriptInterface fun checkUpdate() { TvHooks.app?.checkUpdate(app) }
+        @JavascriptInterface fun updateState(): String = TvHooks.app?.updateState(app) ?: "{\"state\":\"store\"}"
+        @JavascriptInterface fun installUpdate() { TvHooks.app?.installUpdate(activity) }
+
         /** The app's version, for reports. */
         @JavascriptInterface fun version(): String =
             try { app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }

@@ -30,7 +30,13 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
   await page.addInitScript((j) => {
     try { localStorage.removeItem('tivibro.devRelay'); } catch (e) {}
     window.__started = 0;
-    window.TiviBroAndroid = { startHelper: () => { window.__started++; }, helperInfo: () => j, version: () => 'test', exit: () => {} };
+    // Its updater as PhoneTvApp answers: a check finds 0.6.0-alpha.999, an install downloads it.
+    let up = { state: 'idle' };
+    window.__installs = 0;
+    window.TiviBroAndroid = { startHelper: () => { window.__started++; }, helperInfo: () => j, version: () => 'test', exit: () => {},
+      checkUpdate: () => { up = { state: 'checking' }; setTimeout(() => { up = { state: 'available', version: '0.6.0-alpha.999', pre: true, size: 70000000 }; }, 600); },
+      updateState: () => JSON.stringify(up),
+      installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
   try {
     await page.goto(APP);
@@ -49,7 +55,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     /* The settings audit (webOS-only rows stay off a box, and the box changes nothing on webOS): every row label two
        pages deep, as the phone app reads them, here and on a page with no Android bridge. */
     const WEBOS_ONLY = ['Decode DTS and TrueHD on the TV', 'DTS and TrueHD decoders', 'USB sound output', 'USB sound', 'The TV\'s Guide button opens TiviBro', 'The TV\'s Guide button',
-      'Turn the screen off instead', 'Dolby Vision 7 (UHD Blu-ray)', 'Your remote', 'Use the Magic Remote buttons', 'Check for updates', 'Include test versions', 'Go back to an earlier version'];
+      'Turn the screen off instead', 'Dolby Vision 7 (UHD Blu-ray)', 'Your remote', 'Use the Magic Remote buttons', 'Include test versions', 'Go back to an earlier version'];
     const labels = (pg) => pg.evaluate(async () => {
       const out = new Set(), F = Settings.phone;
       const secs = F.sections().sections || F.sections();
@@ -82,6 +88,18 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     const lost = WEBOS_ONLY.filter((l) => MAYBE.indexOf(l) < 0 && tv.labels.indexOf(l) < 0);
     ok('without the bridge (webOS), every one of them is still in Settings', !lost.length, lost.join(' | '));
     ok('...and the Recording section too', tv.secs.indexOf('recording') >= 0, tv.secs.join(','));
+    // Updates through the Android app: a check finds the release, Settings offers it, and installing goes to the app.
+    const upd = await page.evaluate(async () => {
+      await Update.installer();
+      await Update.check(false);
+      const before = { state: Update.state.state, v: Update.state.latest && Update.state.latest.version, installer: Update.state.installer };
+      Update.install();
+      await new Promise((r) => setTimeout(r, 800));
+      return Object.assign(before, { after: Update.state.state, progress: Update.state.progress, installs: window.__installs });
+    });
+    ok('a box finds its update through the Android app', upd.state === 'available' && upd.v === '0.6.0-alpha.999' && upd.installer === 'android', JSON.stringify(upd));
+    ok('...and installs it through the app, with its progress', upd.installs === 1 && upd.after === 'installing' && upd.progress === 40, JSON.stringify(upd));
+    ok('Settings on a box offers Check for updates', box.labels.indexOf('Check for updates') >= 0);
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close(); helper.kill();

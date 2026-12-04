@@ -105,8 +105,43 @@ var Update = (function () {
   }
   /* Looks for a newer release: GitHub's list (or tivibro.app's when GitHub limits this network), then the chosen
      release's manifest for the IPK's checksum and signature.  quiet: the start's own check (a toast, not an error). */
+  /* ---------- on an Android box (platform.js, android/tv) ----------
+     The Android app updates itself: its release APK from GitHub through Android's installer, or Google Play (state
+     'store', nothing to do here).  The app says where it is (Platform.updates, the same states as here);
+     these ask it every half second until it settles. */
+  function box() { return typeof Platform !== 'undefined' && Platform.android && !!Platform.updates; }
+  function boxState() { return box() ? Platform.updates.state() : {}; }
+  function boxFollow(until, max) {
+    return new Promise(function (res) {
+      var end = Date.now() + max;
+      (function look() {
+        var b = boxState(), r = b.version ? { version: b.version, pre: !!b.pre, size: b.size || 0, notes: [] } : st.latest;
+        set({ state: b.state === 'idle' ? 'checking' : b.state === 'store' ? 'current' : b.state, latest: r, error: b.error || '', progress: b.progress || 0, status: '', checked: Date.now() });
+        if (until(b.state) || Date.now() > end) return res(st);
+        setTimeout(look, 500);
+      })();
+    });
+  }
+  function boxCheck(quiet) {
+    Platform.updates.check();
+    return boxFollow(function (x) { return x !== 'checking' && x !== 'idle'; }, 20000).then(function () {
+      if (st.state === 'available' && quiet) U.toast('TiviBro ' + st.latest.version + ' is available.  Settings > System.', 9000);
+      if (st.state === 'available') Log.info('update', 'Update available: ' + st.latest.version + ' (running ' + current() + ')');
+      return st;
+    });
+  }
+  function boxInstall() {
+    if (st.state !== 'available') return Promise.reject(new Error('Check for updates first.'));
+    try { Platform.updates.install(); } catch (e) { return Promise.reject(e); }
+    Log.info('update', 'Installing ' + st.latest.version + ' through Android');
+    return boxFollow(function (x) { return x === 'installed' || x === 'error' || x === 'available' || x === 'current'; }, 15 * 60000);
+  }
+
+  /* Looks for a newer release: on webOS the newest GitHub release's IPK manifest (tivibro.app when GitHub limits
+     this network), on an Android box the app's own updater (boxCheck).  quiet: at start or on the timer. */
   function check(quiet) {
     if (st.state === 'checking' || st.state === 'installing') return Promise.resolve(st);
+    if (box()) return boxCheck(quiet);
     set({ state: 'checking', error: '' });
     return U.getJSON(API, 15000, 'releases', true).then(function (list) {
       if (!Array.isArray(list) && list && /rate limit/i.test(list.message || '')) { Log.info('update', 'GitHub is limiting requests from this network: checking tivibro.app instead'); return fromSite(wantPre()); }
@@ -291,6 +326,8 @@ var Update = (function () {
   var probe = null;
   function installer() {
     if (probe) return probe;
+    // An Android box installs through Android (boxInstall), unless Google Play updates it.
+    if (box()) { var store = boxState().state === 'store'; set({ installer: store ? '' : 'android', installerWhy: store ? 'Google Play' : '' }); probe = Promise.resolve(!store); return probe; }
     probe = new Promise(function (res) {
       var done = false, t = setTimeout(function () { finish(false, 'no answer'); }, 4000);
       function finish(ok, why) { if (done) return; done = true; clearTimeout(t); set({ installer: ok ? 'hbchannel' : '' , installerWhy: why || '' }); res(ok); }
@@ -318,6 +355,7 @@ var Update = (function () {
   }
   var job = null;
   function install() {
+    if (box()) return boxInstall();
     var r = st.latest;
     if (!r || !r.ipkUrl || !r.sha256) return Promise.reject(new Error('Check for updates first.'));
     return installer().then(function (ok) {

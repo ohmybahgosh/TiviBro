@@ -2925,9 +2925,9 @@ var Settings = (function () {
   }
   function updates() {
     var s = S(), out = [], st = Update.state, r = st.latest, cur = Update.current;
-    // On a box the Android app updates itself (Google Play, or its own check), and update.js counts and installs on
-    // webOS only: TiviBro's version, and nothing to install from here.
-    if (onBox()) return [info('TiviBro', cur + (Update.isPre(cur) ? '   (test version)' : ''))];
+    // On a box from Google Play, Play updates it: TiviBro's version only.  Otherwise the Android app's own updater
+    // (update.js boxInstall): the same rows as on a TV, less the Homebrew Channel's.
+    if (onBox() && Update.state.installer === '' && Update.state.installerWhy === 'Google Play') return [info('TiviBro', cur + (Update.isPre(cur) ? '   (test version)' : ''))];
     Update.installer();          // finds out once whether this TV can install by itself
     out.push(info('TiviBro', cur + (Update.isPre(cur) ? '   (test version)' : '')));
     var stat = info('Status', ''); stat.value = function () { return Update.describe(); }; out.push(stat);
@@ -2937,7 +2937,7 @@ var Settings = (function () {
       out.push(info('Released', (r.published ? when(Date.parse(r.published)) : '') + (r.size ? '   ' + (r.size / 1048576).toFixed(1) + ' MB' : '')));
       if (st.state === 'available') {
         // The one thing to do here: in the theme's "go" colour, with a NEW badge, so it isn't missed among the rows.
-        if (st.installer === 'hbchannel') { var go = action('Install ' + r.version + ' now', 'Downloads it, checks its fingerprint and installs it through the Homebrew Channel.  TiviBro then restarts by itself, with all your settings.', function () {
+        if (st.installer === 'hbchannel' || st.installer === 'android') { var go = action('Install ' + r.version + ' now', onBox() ? '' : 'Downloads it, checks its fingerprint and installs it through the Homebrew Channel.  TiviBro then restarts by itself, with all your settings.', function () {
           UI.confirm('Install TiviBro ' + r.version + '?', 'Install and restart', function () { Update.install().catch(function (e) { U.toast(e.message, 6000); }); });
         }, function () { return 'NEW'; }); go.attn = true; out.push(go); }
         else if (st.installer === '') out.push((function (x) { x.attn = true; return x; })(info('Install it from a computer or the Homebrew Channel', 'This TV can\'t install updates by itself (that needs a rooted TV with the Homebrew Channel).  The release page has the IPK and instructions: github.com/' + Update.REPO + '/releases')));
@@ -2948,11 +2948,13 @@ var Settings = (function () {
     }
     out.push(head('Options'));
     out.push(toggle('Check automatically', 'When TiviBro starts and every 6 hours while it is open.  Nothing is installed without asking you.', function () { return s.updateAuto !== false; }, function (v) { s.updateAuto = v; save(); }));
-    out.push(toggle('Count this TV in the install numbers', 'Once a day, and when a new version first starts, TiviBro says which version it is (and whether it is new or an update) and which webOS this TV has.  The count also notes the country it came from, to see which languages to add next.  Nothing else: no address is kept, no ID, nothing about your channels or playlists.', function () { return s.countMe !== false; }, function (v) { s.countMe = v; save(); }));
-    out.push(toggle('Include test versions', 'Alpha and beta builds: new features first, and some rough edges.', function () { return Update.wantPre; }, function (v) { s.updatePre = v; save(); }));
-    var how = info('Installing on this TV', ''); how.value = function () { var i = Update.state.installer; return i === 'hbchannel' ? 'Yes, through the Homebrew Channel' : i === '' ? 'From a computer only (not rooted)' : 'Checking…'; }; out.push(how);
+    // On a box: the APK's releases have no test-version choice, nothing is counted (update.js countMe is webOS's), and
+    // Android installs: those rows and going back are webOS's.
+    if (!onBox()) out.push(toggle('Count this TV in the install numbers', 'Once a day, and when a new version first starts, TiviBro says which version it is (and whether it is new or an update) and which webOS this TV has.  The count also notes the country it came from, to see which languages to add next.  Nothing else: no address is kept, no ID, nothing about your channels or playlists.', function () { return s.countMe !== false; }, function (v) { s.countMe = v; save(); }));
+    if (!onBox()) out.push(toggle('Include test versions', 'Alpha and beta builds: new features first, and some rough edges.', function () { return Update.wantPre; }, function (v) { s.updatePre = v; save(); }));
+    var how = info('Installing on this TV', ''); how.value = function () { var i = Update.state.installer; return i === 'hbchannel' ? 'Yes, through the Homebrew Channel' : i === '' ? 'From a computer only (not rooted)' : 'Checking…'; }; if (!onBox()) out.push(how);
     // Going back (update.js): an earlier release, installed the same checked way, with your settings saved first.
-    if (st.state !== 'installing' && st.state !== 'installed') out.push(page('Go back to an earlier version', 'If an update caused trouble.  Your settings and edits are saved first; recordings and your playlist aren\'t touched.', 'Go back to an earlier version', rollbackPage));
+    if (st.state !== 'installing' && st.state !== 'installed' && !onBox()) out.push(page('Go back to an earlier version', 'If an update caused trouble.  Your settings and edits are saved first; recordings and your playlist aren\'t touched.', 'Go back to an earlier version', rollbackPage));
     var sv = Update.snaps();
     if (sv.length) {
       out.push(head('Settings saved before going back'));

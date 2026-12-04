@@ -26,6 +26,7 @@ android {
 
     defaultConfig {
         minSdk = 26
+        consumerProguardFiles("consumer-rules.pro")
         // Phones and boxes are ARM; x86_64 is for the Android TV emulator.  TB_TV_ABIS (comma separated) narrows it,
         // for a smaller test APK.
         ndk { abiFilters += (System.getenv("TB_TV_ABIS") ?: "arm64-v8a,armeabi-v7a,x86_64").split(",").map { it.trim() } }
