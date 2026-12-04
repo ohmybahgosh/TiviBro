@@ -4,6 +4,8 @@
 
 - **The update card on the Settings page fits when it's selected**: its left edge was cut off.
 
+- **The reading note no longer gets stuck** (discussion #248): a folder left while its total was coming in kept its "Reading Comedy: 2,002 of 7,491" note in the corner for good, over Settings and everywhere, while nothing was being read for it.  The note now shows only for the folder being read, and follows the one you're on.
+
 - **Reports can't carry hidden orders**: text in a report, a Discord report or a GitHub post that hides instructions meant for an AI (invisible characters, a comment the page doesn't show, an encoded blob) is taken out, and a post with text like that gets a needs-review label and a note, so a person reads it first.  A "Fixed now" like that no longer closes its report.
 
 ## 0.6.0 (alpha 269, 2026-12-04)

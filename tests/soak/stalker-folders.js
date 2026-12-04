@@ -97,6 +97,17 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     await ev(() => { for (let i = 0; i < 340; i++) UI.press('down'); });
     await page.waitForTimeout(1000);
     ok('the wall goes to its end', /2,?084 movies/.test(await head()) && !!(await ev(() => document.querySelector('#vodWall .sel'))));
+    /* The corner note shows only for the category being read (discussion #248: a folder left while its portal total
+       came in kept "Reading Comedy: 2,002 of 7,491" up for good over Settings, while another folder was being read). */
+    const note = await ev(() => {
+      const d = { catItems: { zz: new Array(2002).fill({}) }, catNext: { zz: 2002 }, catAll: { zz: 7491 }, p: { type: 'stalker' }, reading: 'other' };
+      const has = () => Activity.list().some((t) => /7,?491/.test(t));
+      Vod._test.readChip(d, 'movie', 'zz', true); const whileOther = has();
+      d.reading = 'zz'; Vod._test.readChip(d, 'movie', 'zz', true); const whileItself = has();
+      Vod._test.readChip(null, 'movie'); return { whileOther, whileItself, after: has() };
+    });
+    ok('the reading note is not shown for a folder while another one reads', !note.whileOther, JSON.stringify(note));
+    ok('...but is while it reads itself, and goes when reading stops', note.whileItself && !note.after, JSON.stringify(note));
     // Discussion #258: Show a group's channels: When you press OK.  Moving through the categories reads none of them;
     // OK reads and shows the one you're on.
     await ev(() => UI.press('back')); await page.waitForTimeout(800);             // the wall: back to the categories

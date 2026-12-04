@@ -459,7 +459,8 @@ var Vod = (function () {
         var c = catsVL.current(), cl = catList();
         catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; })));
         if (c && c.id === cid && zone !== 'items') { itemsVL.empty = 'Nothing here'; itemsVL.setItems(itemsFor(cid), 0); onItem(); }
-        if (c && c.id === cid) readOn();
+        // The corner note follows the category you're on now (another may have been picked while this one read).
+        readOn();
       }
     }, function (e) {
       stop(); delete d.catItems[cid];
@@ -547,12 +548,14 @@ var Vod = (function () {
     }, function () {});
   }
   /* The corner chip (activity.js) while a category reads on: on every screen, so it's seen while watching too
-     (discussion #248: "not showing scanning bar so I am confused").  reading: a part is being read now.  d null:
-     the reading has stopped (another category, the end, or as much as this TV keeps), and the chip goes. */
-
+     (discussion #248: "not showing scanning bar so I am confused").  reading: a part of this category is being read
+     now (a read of another one doesn't count: a folder left while its total came in kept its note up for good,
+     "Reading Comedy: 2,002 of 7,491" over Settings, discussion #248).  d null: the reading has stopped (another
+     category, the end, or as much as this TV keeps), and the chip goes. */
   function readChip(d, k, cid, reading) {
     if (typeof Activity === 'undefined') return;
     var id = 'vod-read';
+    reading = reading && !!d && d.reading === cid;
     if (!d || !mayGrow(d, cid) || (!reading && !(catsVL && catsVL.current() && catsVL.current().id === cid))) return Activity.set(id, '');
     var n = d.catItems[cid].length, all = d.catAll && d.catAll[cid], c = catsVL && catsVL.current(), name = c && c.id === cid ? c.name : catName({ cat: cid }) || '';
     var max = window.Player && Player.memSafe ? READ_MAX.safe : READ_MAX.full;
@@ -1861,5 +1864,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, readChip: readChip, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();
