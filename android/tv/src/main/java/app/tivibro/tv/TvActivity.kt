@@ -87,6 +87,10 @@ class TvActivity : Activity() {
         return true
     }
 
+    // On screen or not, for reminders (Reminders.fire stays quiet while TiviBro shows: the page asks itself).
+    override fun onResume() { super.onResume(); shown = true }
+    override fun onPause() { shown = false; super.onPause() }
+
     override fun onDestroy() {
         web.destroy()
         super.onDestroy()
@@ -122,6 +126,15 @@ class TvActivity : Activity() {
         @JavascriptInterface fun updateState(): String = TvHooks.app?.updateState(app) ?: "{\"state\":\"store\"}"
         @JavascriptInterface fun installUpdate() { TvHooks.app?.installUpdate(activity) }
 
+        /** The page's reminders (app/js/remind.js), as alarms that work while TiviBro is away (Reminders). */
+        @JavascriptInterface fun setReminders(json: String) {
+            Reminders.set(app, json)
+            // Android 13 and later ask before an app shows notifications: once, when there's a reminder to show.
+            if (android.os.Build.VERSION.SDK_INT >= 33 && json.contains("\"k\"") &&
+                app.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                activity.runOnUiThread { activity.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7) }
+        }
+
         /** The tivibro:// link TiviBro was started with, once (app/js/platform.js launchUri); "" when none. */
         @JavascriptInterface fun launchUri(): String { val u = activity.startUri; activity.startUri = ""; return u }
 
@@ -140,6 +153,9 @@ class TvActivity : Activity() {
     }
 
     companion object {
+        /** TiviBro is on screen (resumed). */
+        @Volatile var shown = false
+
         /** Remote buttons that open a screen: Guide the TV guide, DVR the recordings (launch.js actions). */
         val OPENS = mapOf(KeyEvent.KEYCODE_GUIDE to "tivibro://guide", KeyEvent.KEYCODE_DVR to "tivibro://view/recordings")
 

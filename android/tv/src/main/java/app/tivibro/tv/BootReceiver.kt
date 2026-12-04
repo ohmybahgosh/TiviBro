@@ -9,11 +9,12 @@ import android.util.Log
 /**
  * The box has just started: the network helper starts too while a recording is still due (service/android.js keeps
  * boot.json with the end of the last one scheduled), so a power cut or a restart doesn't make it miss.  Otherwise
- * nothing runs until TiviBro is opened.
+ * nothing runs until TiviBro is opened.  The reminders' alarms are set again (Reminders).
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != "android.intent.action.LOCKED_BOOT_COMPLETED") return
+        Reminders.reschedule(context)                          // alarms don't survive a restart
         if (!due(context)) return
         val start = Intent(context, HelperService::class.java)
         try {

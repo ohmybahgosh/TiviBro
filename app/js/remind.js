@@ -1,13 +1,16 @@
 /* Reminders outside the app: hands the reminders to the helper (service/remind.js), which shows a
    webOS alert at reminder time even while TiviBro is closed or another input is on, and opens
    TiviBro on the channel when Watch is pressed.  Also tells the helper whether TiviBro is on
-   screen, so the TV never shows the same reminder twice. */
+   screen, so the TV never shows the same reminder twice.  On an Android box the app does it
+   instead (Platform.reminders, android/tv Reminders.kt). */
 var Remind = (function () {
   'use strict';
   var L = Library, lastSig = '', timer = 0;
 
   function bridge() { return typeof PalmServiceBridge !== 'undefined' ? new PalmServiceBridge() : null; }
   function luna(method, params) {
+    // An Android box: its app keeps them as alarms (Platform.reminders); it knows itself whether TiviBro is on screen.
+    if (typeof Platform !== 'undefined' && Platform.android) return method === 'reminders' ? Platform.reminders(params) : true;
     var b = bridge();
     if (!b) return false;
     b.onservicecallback = function (msg) {

@@ -41,8 +41,15 @@ var Platform = (function () {
     try { return String(A.launchUri() || ''); } catch (e) { return ''; }
   }
 
+  /* The reminders to the Android app (android/tv Reminders.kt), which keeps them as alarms while TiviBro is away:
+     what app/js/remind.js sends the helper on webOS ({ pid, before, close, list }).  False off Android. */
+  function reminders(p) {
+    if (!A || !A.setReminders) return false;
+    try { A.setReminders(JSON.stringify(p)); return true; } catch (e) { return false; }
+  }
+
   return {
-    android: !!A, updates: updates, launchUri: launchUri,
+    android: !!A, updates: updates, launchUri: launchUri, reminders: reminders,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit
   };

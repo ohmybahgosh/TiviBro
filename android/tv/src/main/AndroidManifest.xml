@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- The helper starts at power-on while a recording is due (BootReceiver). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Reminders while TiviBro is away show as notifications (Reminders.kt). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- An Android TV box is the target, a phone still installs it: neither the TV launcher nor a touch screen is
          required. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -39,6 +41,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <receiver android:name="app.tivibro.tv.ReminderReceiver" android:exported="false" />
         <!-- The network helper (Node), in a process of its own: see HelperService.kt. -->
         <service android:name="app.tivibro.tv.HelperService" android:process=":helper" android:exported="false"
             android:foregroundServiceType="specialUse">

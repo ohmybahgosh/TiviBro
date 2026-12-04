@@ -37,6 +37,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       checkUpdate: () => { up = { state: 'checking' }; setTimeout(() => { up = { state: 'available', version: '0.6.0-alpha.999', pre: true, size: 70000000 }; }, 600); },
       updateState: () => JSON.stringify(up),
       launchUri: () => { const u = window.__launch || ''; window.__launch = ''; return u; },
+      setReminders: (j) => { window.__rem = j; },
       installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
   try {
@@ -112,6 +113,17 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     await page.evaluate(() => Launch.handle('tivibro://guide'));
     await page.waitForTimeout(1500);
     const g = await page.evaluate(() => ({ tab: String(Views.tab), pending: Launch.pending && Launch.pending.action, n: Library.count() }));
+    // Reminders go to the Android app as alarms (Reminders.kt), not to luna; its Watch link opens the reminder.
+    const rem = await page.evaluate(() => {
+      const c = { k: 'test:1' }, s = Date.now() + 3600e3;                   // no channel needed: the box page may have none yet
+      (Store.edits.reminders = Store.edits.reminders || []).push({ k: c.k, s: s, e: s + 1800e3, t: 'Test show' });
+      Remind.sync(true);
+      const got = JSON.parse(window.__rem || '{}'), r = (got.list || [])[0] || {};
+      const back = Launch.parse('tivibro://reminder?pid=' + encodeURIComponent(got.pid || '') + '&k=' + encodeURIComponent(r.k || '') + '&s=' + r.s);
+      Store.edits.reminders.pop(); Remind.sync(true);
+      return { pid: got.pid, k: r.k === c.k, t: r.t, back: back && back.action === 'reminder' && back.k === c.k && +back.s === s, after: (JSON.parse(window.__rem || '{}').list || []).length };
+    }).catch((e) => ({ error: e.message }));
+    ok('reminders go to the Android app, and its Watch link opens the reminder', rem.k && rem.t === 'Test show' && rem.back && rem.after === 0, JSON.stringify(rem));
     ok('...and the guide opens (or waits for the channels)', g.tab === 'guide' || (!g.n && g.pending === 'guide'), JSON.stringify(g));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
