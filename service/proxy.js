@@ -119,8 +119,9 @@ function redact(u) {
 }
 /* The helper's own errors (an uncaught exception, a failed guide load) are also kept on the TV's
    storage, last 30, so a report made after the helper restarted still has them (/log "earlier"). */
-var ERRS = require('path').join(__dirname, 'helper-errors.json'), EARLIER = [];
-try { EARLIER = JSON.parse(require('fs').readFileSync(ERRS, 'utf8')) || []; } catch (e) {}
+var OLD_ERRS = require('path').join(__dirname, 'helper-errors.json'), ERRS = require('./storage').keepPath('helper-errors.json', __dirname), EARLIER = [];
+// Where they are kept now, else where helpers before alpha 276 kept them (the helper's own folder).
+[ERRS, OLD_ERRS].forEach(function (f) { if (!EARLIER.length) { try { EARLIER = JSON.parse(require('fs').readFileSync(f, 'utf8')) || []; } catch (e) {} } });
 // Something that wants to know when the helper logs (the black box, service.js); one at a time.
 var onLog = null;
 function watchLog(f) { onLog = f; }

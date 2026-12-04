@@ -70,4 +70,21 @@ assert.equal(logs.length, 1, 'and read from it by the next helper');
   c.tick();
   assert.equal(JSON.parse(files['state.json']).shots.pop().last[0], 'later', '...the 15 s looks carry on');
 }
+// Issue #256: the box on kept storage first.  A box an older helper left open in the temp folder is told once (the
+// newest of the places), then closed there, and the new one goes to kept storage, read from there next time.
+{
+  logs.length = 0;
+  files['tmp2.json'] = JSON.stringify({ open: true, at: t, shots: [{ t: t - 2000, up: 118, rssMB: 60 }] });
+  files['kept.json'] = JSON.stringify({ open: false, at: t - 86400000, shots: [] });
+  t += 60000;
+  const k = box({ file: 'kept.json', spare: ['own.json', 'tmp2.json'] });
+  assert.equal(logs.length, 1, 'the open box in the temp folder is told');
+  assert.ok(/up":118/.test(logs[0].e), logs[0].e);
+  assert.equal(JSON.parse(files['tmp2.json']).open, false, 'and closed there, so it is told once');
+  assert.ok(JSON.parse(files['kept.json']).open && k.file() === 'kept.json', 'the new box is on kept storage');
+  t += 5000; k.write();
+  logs.length = 0; t += 30000;
+  box({ file: 'kept.json', spare: ['own.json', 'tmp2.json'] });
+  assert.equal(logs.length, 1, 'a freeze after that is found on kept storage');
+}
 console.log('PASS helper black box: a frozen helper\'s last looks reach the next start, a normal end says nothing, a locked folder uses the spare');

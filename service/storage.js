@@ -88,4 +88,13 @@ function info() {
 }
 function memory() { try { base(); return !!INFO.memory; } catch (e) { return true; } }
 
-module.exports = { base: base, sub: sub, info: info, memory: memory, _lockDown: lockDown, _freeMB: freeMB };
+/* A small file the helper keeps for its next start (its black box, its errors): on the kept storage when there is
+   one, in a "helper" folder.  A TV not rooted can keep the helper's own folder read-only, and memory (/tmp) goes
+   with the TV's power, so what a frozen helper left was lost by the time anyone looked (issue #256).  Without kept
+   storage: the helper's own folder (own), as before. */
+function keepPath(name, own) {
+  try { if (info().kept) return path.join(sub('helper'), name); } catch (e) {}
+  return path.join(own, name);
+}
+
+module.exports = { base: base, sub: sub, info: info, memory: memory, keepPath: keepPath, _lockDown: lockDown, _freeMB: freeMB };

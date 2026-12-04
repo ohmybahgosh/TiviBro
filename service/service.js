@@ -304,7 +304,10 @@ function recentLine(x) {
   path = (q >= 0 ? path.slice(0, q) : path).split('/').pop().slice(0, 40);
   return (x.s || '...') + ' ' + path + (action ? '?action=' + action[1] : '');
 }
-var box = Lag.blackbox({ file: require('path').join(__dirname, 'helper-state.json'), spare: require('path').join(require('os').tmpdir(), 'tivibro-helper-state.json'), log: function (o) { proxy.log(o); }, doing: lagDoing, watch: require('./freezewatch').describe,
+/* The box on the TV's kept storage first (storage.js keepPath), so it outlives an unplug (issue #256); the helper's
+   own folder and the temp folder as spares, and where older helpers left theirs. */
+var box = Lag.blackbox({ file: require('./storage').keepPath('helper-state.json', __dirname),
+  spare: [require('path').join(__dirname, 'helper-state.json'), require('path').join(require('os').tmpdir(), 'tivibro-helper-state.json')], log: function (o) { proxy.log(o); }, doing: lagDoing, watch: require('./freezewatch').describe,
   recent: function () { return proxy.LOG.slice(-4).map(recentLine); } });
 proxy.watchLog(function () { box.mark(); });
 process.on('exit', function () { box.close(); });
@@ -313,7 +316,7 @@ process.on('exit', function () { box.close(); });
    so on a rooted TV a link to the box goes there, as root through the Homebrew Channel, once each start (an install
    or update replaces the folder).  Not rooted: no link, and the report goes without it. */
 (function () {
-  var p = require('path'), file = p.join(__dirname, 'helper-state.json'), link = p.join(__dirname, '..', '..', 'applications', 'app.tivibro.tv', 'helper-state.json');
+  var p = require('path'), file = box.file(), link = p.join(__dirname, '..', '..', 'applications', 'app.tivibro.tv', 'helper-state.json');
   lcall('luna://org.webosbrew.hbchannel.service/exec', { command: 'ln -sf ' + JSON.stringify(file) + ' ' + JSON.stringify(link) }, function () {});
 })();
 // webOS ends an idle helper with SIGTERM: a normal end, so the box is closed first (Node's default would skip 'exit').

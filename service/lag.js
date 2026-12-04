@@ -39,17 +39,19 @@ var BOX_EVERY = 15000, BOX_KEEP = 6, BOX_EARLY = 120000, BOX_EARLY_EVERY = 2000,
    logs something: issue #178's helper froze within 15 s of starting, so its box only ever held the look taken as it
    started.  After that only the 15 s looks, to spare the TV's flash while a channel plays for hours.
    blackbox({ file, spare, doing(), recent(), log(o), every, keep, early, earlyEvery, now, fs })  file, doing and
-   log are needed; spare is a second place to write (a temp folder) for a TV where the first can't be written.
+   log are needed; spare is another place to write (or a list of them, tried in turn) for a TV where the first
+   can't be written, and the places the helper before may have left its box.
    Returns { write(), tick(), mark(), close(), stop() }: tick() is what the timer calls (it writes when a look is
    due), write() looks now, mark() looks now unless one was just taken, close() on a normal exit. */
 function blackbox(o) {
   var fs = o.fs || require('fs'), every = o.every || BOX_EVERY, keep = o.keep || BOX_KEEP, now = o.now || Date.now, shots = [], timer = null, started = now();
   var early = o.early != null ? o.early : BOX_EARLY, earlyEvery = o.earlyEvery || BOX_EARLY_EVERY, lastWrite = 0, closed = false;
   // What the helper before left: open (it didn't end normally) with its last snapshots.
-  var file = o.file;
+  var file = o.file, places = [o.file].concat(o.spare || []);
   try {
     var was = null;
-    [o.file, o.spare].forEach(function (f) { if (was || !f) return; try { was = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {} });
+    // The newest of what's there (an older helper may have left one elsewhere).
+    places.forEach(function (f) { if (!f) return; try { var b = JSON.parse(fs.readFileSync(f, 'utf8')); if (!was || (b.at || 0) > (was.at || 0)) was = b; } catch (e) {} });
     if (was && was.open && Array.isArray(was.shots) && was.shots.length) {
       var last = was.shots[was.shots.length - 1];
       o.log({ lv: 'error', event: 'helper before stopped without ending', shots: was.shots,
@@ -61,11 +63,15 @@ function blackbox(o) {
           JSON.stringify(was.shots.map(function (x) { var c = {}; Object.keys(x).forEach(function (k) { if (k !== 't') c[k] = x[k]; }); c.ago = Math.round((last.t - x.t) / 1000) + ' s before'; return c; })).slice(0, 560) });
     }
   } catch (e) {}
-  // Write where it can: the helper's own folder, else the spare (once moved there, it stays).  'at': when written.
+  /* Write where it can: the first place, else the next that takes it (once moved, it stays).  'at': when written.
+     Older copies in the other places are told as closed, so one left by an older helper isn't told again. */
   function save(open) {
     var body = JSON.stringify({ open: open, at: now(), shots: shots });
-    try { fs.writeFileSync(file, body); } catch (e) { if (o.spare && file !== o.spare) { file = o.spare; try { fs.writeFileSync(file, body); } catch (e2) {} } }
+    for (var i = places.indexOf(file); i < places.length; i++) {
+      try { fs.writeFileSync(places[i], body); file = places[i]; return; } catch (e) {}
+    }
   }
+  places.forEach(function (f) { if (f && f !== o.file) { try { if (JSON.parse(fs.readFileSync(f, 'utf8')).open) fs.writeFileSync(f, JSON.stringify({ open: false })); } catch (e) {} } });
   function write() {
     if (closed) return;
     var d = {};
@@ -82,7 +88,7 @@ function blackbox(o) {
   function mark() { var t = now(); if (t - started < BOX_MARK_FOR && t - lastWrite >= BOX_MARK_GAP) write(); }
   write();                                   // this helper's own first look at once: what came before is told only once
   if (o.timer !== false) { timer = setInterval(tick, Math.min(earlyEvery, every)); if (timer.unref) timer.unref(); }
-  return { write: write, tick: tick, mark: mark,
+  return { write: write, tick: tick, mark: mark, file: function () { return file; },
     close: function () { closed = true; clearInterval(timer); save(false); }, stop: function () { clearInterval(timer); } };
 }
 
