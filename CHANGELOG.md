@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Plex servers shared by a friend load** (issue #240): TiviBro tried a server's addresses one after another, a few seconds each, and with a friend's server the TV stopped waiting before it reached the one that works (often Plex's relay).  It now tries them all at once and takes the best that answers.
+
 ## 0.6.0 (alpha 272, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.

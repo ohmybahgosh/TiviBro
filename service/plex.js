@@ -157,23 +157,46 @@ function serverOf(r) {
   };
 }
 
-/* Tries a server's connections in the order Plex users expect (on the network, then remote, relay last), a few
-   seconds each, and answers with the first whose /identity is this server.  Local ones are also tried as plain
-   http when the server allows it, since old TVs can't check plex.direct certificates. */
+// How long a connection that answered waits for better ones still being tried.
+var GRACE = 1500;
+/* Tries a server's connections, all at once, and answers with the best one whose /identity is this server: in the
+   order Plex users expect (on the network, then remote, relay last).  One that answers is taken as soon as every
+   better one has failed, or after GRACE ms more if a better one is still being tried.  Local ones are also tried as
+   plain http when the server allows it, since old TVs can't check plex.direct certificates.  All at once (issue #240):
+   one after another, a few seconds each, a friend's server with its home addresses, plain-http copies and remote
+   ones took longer than the TV waits, and its relay, the one that answered, was never reached. */
 function pick(q, cb) {
-  var s = q.server || {}, tries = order(s), i = 0;
-  if (!validToken(s.token) || !tries.length) return cb(failure('bad'));
-  (function next() {
-    if (i >= tries.length) return cb(failure('unreachable'));
-    var t = tries[i++];
-    if (!allowedBase(t.uri)) return next();
+  var s = q.server || {}, tries = order(s).filter(function (t) { return allowedBase(t.uri); });
+  if (!validToken(s.token) || !order(s).length) return cb(failure('bad'));
+  if (!tries.length) return cb(failure('unreachable'));
+  var ok = [], settled = [], done = false, timer = null;
+  // The best that answered: the lowest place in tries.
+  function finish() {
+    if (done) return;
+    done = true; clearTimeout(timer);
+    var b = ok.sort(function (a, c) { return a - c; })[0];
+    if (b == null) return cb(failure('unreachable'));
+    cb({ uri: tries[b].uri, local: tries[b].local, relay: tries[b].relay });
+  }
+  // After each answer: take the best so far once nothing better can still answer, or give the better ones a moment.
+  function decide() {
+    if (done) return;
+    if (settled.filter(Boolean).length === tries.length) return finish();
+    if (!ok.length) return;
+    var best = Math.min.apply(null, ok), waiting = false;
+    for (var j = 0; j < best; j++) if (!settled[j]) waiting = true;
+    if (!waiting) return finish();
+    if (!timer) timer = setTimeout(finish, GRACE);
+  }
+  tries.forEach(function (t, i) {
     var h = headers({ cid: q.cid, token: s.token, name: q.name }); h['X-TiviBro-Quick'] = '1';
     call('GET', t.uri + '/identity', h, null, function (e, r) {
       var mc = r && r.json && r.json.MediaContainer;
-      if (e || !mc || (s.id && mc.machineIdentifier !== s.id)) return next();
-      cb({ uri: t.uri, local: t.local, relay: t.relay });
+      if (!e && mc && !(s.id && mc.machineIdentifier !== s.id)) ok.push(i);
+      settled[i] = true;
+      decide();
     });
-  })();
+  });
 }
 function order(s) {
   var c = (s.connections || []).filter(function (x) { return x && typeof x.uri === 'string'; }), out = [];

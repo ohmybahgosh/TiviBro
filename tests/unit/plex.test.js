@@ -58,6 +58,25 @@ const ask = (q) => new Promise((ok) => Plex.handle(Object.assign({ cid: 'tv-0123
     assert.equal((await ask({ op: 'pick', server: Object.assign({}, list[0], { id: 'someone-else' }) })).error, 'unreachable', 'another server at that address is not it');
     console.log('PASS picks the first connection that answers as this server');
 
+    /* Issue #240: a friend's server, whose home addresses don't answer here, reached by its relay.  Tried one after
+       another, six that never answer took longer than the TV waits; tried all at once, the relay is picked in about
+       the time one of them takes to give up.  Of two that answer, the better one (on the network) wins. */
+    const hang = require('http').createServer(() => {});           // takes the connection, never answers
+    await new Promise((f) => hang.listen(0, '127.0.0.1', f));
+    const dead = Array.from({ length: 6 }, () => ({ uri: 'http://127.0.0.1:' + hang.address().port, local: true, relay: false }));
+    const good = { uri: 'http://127.0.0.1:' + m.port, local: false, relay: true };
+    let t0 = Date.now();
+    const viaRelay = await ask({ op: 'pick', server: Object.assign({}, list[0], { connections: dead.concat([good]) }) });
+    assert.ok(viaRelay.uri === good.uri && viaRelay.relay && Date.now() - t0 < 6000, 'the relay, soon: ' + JSON.stringify(viaRelay) + ' in ' + (Date.now() - t0) + ' ms');
+    // A second way to the same server (a relay in front of it): the mock's answers passed along.
+    const relay2 = require('http').createServer((q, r) => { const u = require('http').request({ host: '127.0.0.1', port: m.port, path: q.url, method: q.method, headers: q.headers }, (a) => { r.writeHead(a.statusCode, a.headers); a.pipe(r); }); q.pipe(u); });
+    await new Promise((f) => relay2.listen(0, '127.0.0.1', f));
+    const viaRelay2 = { uri: 'http://127.0.0.1:' + relay2.address().port, local: false, relay: true };
+    const both = await ask({ op: 'pick', server: Object.assign({}, list[0], { connections: [{ uri: good.uri, local: true, relay: false }].concat(dead, [viaRelay2]) }) });
+    assert.ok(both.local && !both.relay, 'a home one that answers wins over the relay: ' + JSON.stringify(both));
+    hang.close(); relay2.close();
+    console.log('PASS a server\'s connections are tried all at once: the relay of a friend\'s server is reached in time, a home one still wins');
+
     const base = picked.uri, st = Mock.SERVER_TOKEN;
     const secs = await ask({ op: 'get', base, path: '/library/sections', token: st });
     assert.equal(secs.data.MediaContainer.Directory[0].title, 'Movies');
