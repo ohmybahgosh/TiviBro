@@ -3506,5 +3506,9 @@ I18n.add('nl', {
   "Not allowed": "Niet toegestaan",
   "Open TiviBro for reminders": "TiviBro openen voor herinneringen",
   "This box has no such setting": "Deze box heeft zo'n instelling niet",
-  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Als TiviBro niet in beeld is, kan een herinnering het alleen op de zender openen als 'Weergeven over andere apps' voor TiviBro is toegestaan.  Druk op OK om die instelling te openen."
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Als TiviBro niet in beeld is, kan een herinnering het alleen op de zender openen als 'Weergeven over andere apps' voor TiviBro is toegestaan.  Druk op OK om die instelling te openen.",
+  "Two boxes": "Twee vakken",
+  "Four boxes": "Vier vakken",
+  "Take channels out first (Yellow), so two are left": "Haal eerst zenders weg (Geel), zodat er twee overblijven",
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Deze login staat {n} verbinding tegelijk toe, dus een andere zender ervan kan nu niet spelen.  Een zender uit een andere playlist wel.", "Deze login staat {n} verbindingen tegelijk toe, dus een andere zender ervan kan nu niet spelen.  Een zender uit een andere playlist wel."]
 });

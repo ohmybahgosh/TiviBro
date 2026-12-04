@@ -3493,5 +3493,9 @@ I18n.add('hr', {
   "Not allowed": "Nije dopušteno",
   "Open TiviBro for reminders": "Otvori TiviBro za podsjetnike",
   "This box has no such setting": "Ovaj uređaj nema takvu postavku",
-  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Kad TiviBro nije na zaslonu, podsjetnik ga može otvoriti na kanalu samo ako je za TiviBro dopušten „Prikaz preko drugih aplikacija”.  Pritisni OK za otvaranje te postavke."
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Kad TiviBro nije na zaslonu, podsjetnik ga može otvoriti na kanalu samo ako je za TiviBro dopušten „Prikaz preko drugih aplikacija”.  Pritisni OK za otvaranje te postavke.",
+  "Two boxes": "Dva okvira",
+  "Four boxes": "Četiri okvira",
+  "Take channels out first (Yellow), so two are left": "Prvo makni kanale (Žuta), da ostanu dva",
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Ova prijava dopušta {n} vezu odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može.", "Ova prijava dopušta {n} veze odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može.", "Ova prijava dopušta {n} veza odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može."]
 });

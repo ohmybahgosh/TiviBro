@@ -3506,5 +3506,9 @@ I18n.add('pl', {
   "Not allowed": "Niedozwolone",
   "Open TiviBro for reminders": "Otwieraj TiviBro dla przypomnień",
   "This box has no such setting": "To urządzenie nie ma takiego ustawienia",
-  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Gdy TiviBro nie jest na ekranie, przypomnienie może otworzyć je na kanale tylko wtedy, gdy dla TiviBro dozwolone jest „Wyświetlanie nad innymi aplikacjami”.  Naciśnij OK, aby otworzyć to ustawienie."
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Gdy TiviBro nie jest na ekranie, przypomnienie może otworzyć je na kanale tylko wtedy, gdy dla TiviBro dozwolone jest „Wyświetlanie nad innymi aplikacjami”.  Naciśnij OK, aby otworzyć to ustawienie.",
+  "Two boxes": "Dwa okna",
+  "Four boxes": "Cztery okna",
+  "Take channels out first (Yellow), so two are left": "Najpierw usuń kanały (Żółty), aby zostały dwa",
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["To konto pozwala na {n} połączenie naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może.", "To konto pozwala na {n} połączenia naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może.", "To konto pozwala na {n} połączeń naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może."]
 });

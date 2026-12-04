@@ -3493,5 +3493,9 @@ I18n.add('hi', {
   "Not allowed": "अनुमति नहीं है",
   "Open TiviBro for reminders": "रिमाइंडर के लिए TiviBro खोलें",
   "This box has no such setting": "इस बॉक्स में ऐसी कोई सेटिंग नहीं है",
-  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "जब TiviBro स्क्रीन पर नहीं होता, तो रिमाइंडर उसे चैनल पर तभी खोल सकता है जब TiviBro के लिए \"दूसरे ऐप्लिकेशन के ऊपर दिखाएं\" की अनुमति हो।  वह सेटिंग खोलने के लिए OK दबाएं।"
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "जब TiviBro स्क्रीन पर नहीं होता, तो रिमाइंडर उसे चैनल पर तभी खोल सकता है जब TiviBro के लिए \"दूसरे ऐप्लिकेशन के ऊपर दिखाएं\" की अनुमति हो।  वह सेटिंग खोलने के लिए OK दबाएं।",
+  "Two boxes": "दो बॉक्स",
+  "Four boxes": "चार बॉक्स",
+  "Take channels out first (Yellow), so two are left": "पहले चैनल हटाएं (पीला), ताकि दो बचें",
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["यह लॉगिन एक साथ {n} कनेक्शन की अनुमति देता है, इसलिए इसका दूसरा चैनल अभी नहीं चल सकता।  किसी दूसरी प्लेलिस्ट का चैनल चल सकता है।", "यह लॉगिन एक साथ {n} कनेक्शन की अनुमति देता है, इसलिए इसका दूसरा चैनल अभी नहीं चल सकता।  किसी दूसरी प्लेलिस्ट का चैनल चल सकता है।"]
 });

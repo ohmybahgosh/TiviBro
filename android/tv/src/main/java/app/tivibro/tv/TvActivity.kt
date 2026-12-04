@@ -116,7 +116,7 @@ class TvActivity : Activity() {
     override fun onPause() { shown = false; super.onPause() }
 
     override fun onDestroy() {
-        box.stop()
+        box.stop(); box.tilesStop()
         web.destroy()
         super.onDestroy()
     }
@@ -178,6 +178,11 @@ class TvActivity : Activity() {
         @JavascriptInterface fun boxStop() { activity.runOnUiThread { activity.box.stop() } }
         @JavascriptInterface fun boxAudio(id: String) { activity.runOnUiThread { activity.box.audio(id) } }
         @JavascriptInterface fun boxText(id: String) { activity.runOnUiThread { activity.box.text(id) } }
+        /* Multiview's other boxes as videos of their own (BoxPlayer tiles). */
+        @JavascriptInterface fun boxTileOpen(id: String, url: String, opts: String) { activity.runOnUiThread { activity.box.tileOpen(id, url, opts) } }
+        @JavascriptInterface fun boxTileRect(id: String, x: Double, y: Double, w: Double, h: Double, pageWidth: Double) { activity.runOnUiThread { activity.box.tileRect(id, x, y, w, h, pageWidth) } }
+        @JavascriptInterface fun boxTileStop(id: String) { activity.runOnUiThread { activity.box.tileStop(id) } }
+        @JavascriptInterface fun boxTileState(id: String): String = activity.box.tileState(id)
         @JavascriptInterface fun boxRect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) { activity.runOnUiThread { activity.box.rect(x, y, w, h, pageWidth) } }
         /** The sounds the box decodes or passes on to the receiver, as JSON (BoxPlayer.caps). */
         @JavascriptInterface fun boxCaps(): String = BoxPlayer.caps(activity)

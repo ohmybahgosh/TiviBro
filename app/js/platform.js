@@ -68,8 +68,27 @@ var Platform = (function () {
     seek: function (s) { A.boxSeek(s); }, rate: function (r) { A.boxRate(r); }, stop: function () { A.boxStop(); },
     audio: function (id) { A.boxAudio(String(id)); }, text: function (id) { if (A.boxText) A.boxText(String(id || '')); }, rect: function (x, y, w, h, pw) { A.boxRect(x, y, w, h, pw); },
     state: function () { try { return A.boxState(); } catch (e) { return '{}'; } },
-    caps: function () { try { return A.boxCaps ? A.boxCaps() : '{}'; } catch (e) { return '{}'; } }
+    caps: function () { try { return A.boxCaps ? A.boxCaps() : '{}'; } catch (e) { return '{}'; } },
+    // Multiview's other boxes as videos of their own: tile(id, url, opts JSON), tileRect, tileStop, tileState JSON.
+    tiles: !!A.boxTileOpen, tile: function (id, u, o) { A.boxTileOpen(String(id), u, o || '{}'); },
+    tileRect: function (id, x, y, w, h, pw) { A.boxTileRect(String(id), x, y, w, h, pw); }, tileStop: function (id) { A.boxTileStop(String(id)); },
+    tileState: function (id) { try { return A.boxTileState(String(id)); } catch (e) { return '{}'; } }
   } : null;
+
+  /* Android's WebView draws a video element with no picture as a big grey play button (seen on the Shield: a stopped
+     channel left it full screen, where webOS shows black).  Every video element gets a see-through poster instead,
+     those on the page now and those made later. */
+  var CLEAR = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  function noPlayButton(v) { if (v && v.tagName === 'VIDEO' && !v.getAttribute('poster')) v.setAttribute('poster', CLEAR); }
+  if (A && typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+    var seeVideos = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('video'), noPlayButton);
+      new MutationObserver(function (ms) {
+        ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes || [], function (n) { noPlayButton(n); if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('video'), noPlayButton); }); });
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', seeVideos); else seeVideos();
+  }
 
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, box: box,

@@ -54,22 +54,24 @@ var BoxVideo = (function () {
      but here the box's picture is behind the whole page, so anything under the element hid it (the guide's corner
      showed its channel card instead of the channel, seen on the Shield).  What sits wholly inside the picture is
      hidden, larger things lose their background; both come back when the picture moves or stops (unhide). */
-  function under(r) {
-    unhide();
+  function under(r) { unhide(); hideUnder(att.video, r, att.hid); }
+  // What lies under element el (at r) on the page: hidden when wholly inside r, else see-through; kept in list to undo.
+  function hideUnder(el0, r, list) {
     if (!document.elementsFromPoint || r.width < 2) return;
-    var v = att.video, seen = [], pts = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]];
+    var seen = [], pts = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]];
     pts.forEach(function (p) {
-      var l = document.elementsFromPoint(r.left + r.width * p[0], r.top + r.height * p[1]), i = l.indexOf(v);
+      var l = document.elementsFromPoint(r.left + r.width * p[0], r.top + r.height * p[1]), i = l.indexOf(el0);
       if (i < 0) return;
-      l.slice(i + 1).forEach(function (el) { if (seen.indexOf(el) < 0 && !el.contains(v)) seen.push(el); });
+      l.slice(i + 1).forEach(function (el) { if (seen.indexOf(el) < 0 && !el.contains(el0)) seen.push(el); });
     });
     seen.forEach(function (el) {
       var b = el.getBoundingClientRect(), inside = b.left >= r.left - 2 && b.top >= r.top - 2 && b.right <= r.right + 2 && b.bottom <= r.bottom + 2;
-      att.hid.push([el, el.style.visibility, el.style.background]);
+      list.push([el, el.style.visibility, el.style.background]);
       if (inside) el.style.visibility = 'hidden'; else el.style.background = 'transparent';
     });
   }
-  function unhide() { (att.hid || []).forEach(function (x) { x[0].style.visibility = x[1]; x[0].style.background = x[2]; }); att.hid = []; }
+  function undo(list) { list.forEach(function (x) { x[0].style.visibility = x[1]; x[0].style.background = x[2]; }); list.length = 0; }
+  function unhide() { undo(att.hid || (att.hid = [])); }
   // The video element and the page around it see-through while the box plays under them; put back on detach.
   function clear(video) {
     var out = [];
@@ -184,5 +186,29 @@ var BoxVideo = (function () {
     if (a.text) Object.keys(a.text).forEach(function (id) { if (typeof Subs !== 'undefined' && Subs.retire) Subs.retire(a.text[id]); else a.text[id].mode = 'disabled'; });
     Platform.box.stop();
   }
-  return { on: on, attach: attach, detach: detach, cc: cc, get attached() { return !!att; }, get ccSeen() { return !!(att && att.ccSeen); } };
+  /* Multiview's other boxes as videos of their own on a box (android/tv BoxPlayer tiles), without sound: el is the box's
+     picture element on the page, kept see-through (with what lies under it) while the box's video plays behind the
+     page where el is.  Returns { el, stop(), state() }; state().err says when it failed (Multiview then falls back
+     to the helper's moving pictures).  null when the box can't. */
+  var tileN = 0;
+  function tile(el, url, opts) {
+    if (!on() || !Platform.box.tiles) return null;
+    var id = 't' + (++tileN), t = { rect: '', hid: [], bg: el.style.background, gone: false };
+    el.style.background = 'transparent';
+    Platform.box.tile(id, url, JSON.stringify({ ua: (opts && opts.ua) || '' }));
+    function placeTile() {
+      if (t.gone || !el.isConnected) return;
+      var r = el.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+      if (k === t.rect) return;
+      t.rect = k; Platform.box.tileRect(id, r.left, r.top, r.width, r.height, window.innerWidth);
+      undo(t.hid);
+      // Its box and the page around it see-through (as clear() does for the main video), and what lies under it.
+      for (var a = el.parentNode; a && a.style; a = a.parentNode) { t.hid.push([a, a.style.visibility, a.style.background]); a.style.background = 'transparent'; }
+      hideUnder(el, r, t.hid);
+    }
+    t.timer = setInterval(placeTile, 500); setTimeout(placeTile, 0);
+    return { el: el, state: function () { try { return JSON.parse(Platform.box.tileState(id) || '{}'); } catch (e) { return {}; } },
+      stop: function () { if (t.gone) return; t.gone = true; clearInterval(t.timer); undo(t.hid); el.style.background = t.bg; Platform.box.tileStop(id); } };
+  }
+  return { on: on, attach: attach, detach: detach, cc: cc, tile: tile, get attached() { return !!att; }, get ccSeen() { return !!(att && att.ccSeen); } };
 })();

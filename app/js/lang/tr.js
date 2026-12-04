@@ -3506,5 +3506,9 @@ I18n.add('tr', {
   "Not allowed": "İzin verilmedi",
   "Open TiviBro for reminders": "Hatırlatmalar için TiviBro'yu aç",
   "This box has no such setting": "Bu cihazda böyle bir ayar yok",
-  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "TiviBro ekranda değilken bir hatırlatma onu kanalda yalnızca TiviBro için \"Diğer uygulamaların üzerinde göster\" izni varsa açabilir.  Bu ayarı açmak için OK'a basın."
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "TiviBro ekranda değilken bir hatırlatma onu kanalda yalnızca TiviBro için \"Diğer uygulamaların üzerinde göster\" izni varsa açabilir.  Bu ayarı açmak için OK'a basın.",
+  "Two boxes": "İki kutu",
+  "Four boxes": "Dört kutu",
+  "Take channels out first (Yellow), so two are left": "Önce kanalları çıkarın (Sarı), iki tane kalsın",
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Bu giriş aynı anda {n} bağlantıya izin veriyor, bu yüzden ondan başka bir kanal şimdi oynatılamaz.  Başka bir oynatma listesinden bir kanal oynatılabilir.", "Bu giriş aynı anda {n} bağlantıya izin veriyor, bu yüzden ondan başka bir kanal şimdi oynatılamaz.  Başka bir oynatma listesinden bir kanal oynatılabilir."]
 });

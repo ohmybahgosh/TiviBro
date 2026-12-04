@@ -3583,5 +3583,8 @@ I18n.add('ru', {
   "Not allowed": "Не разрешено",
   "Open TiviBro for reminders": "Открывать TiviBro для напоминаний",
   "This box has no such setting": "На этой приставке нет такой настройки",
-  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Когда TiviBro не на экране, напоминание может открыть его на канале, только если для TiviBro разрешено «Поверх других приложений».  Нажмите OK, чтобы открыть эту настройку."
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Когда TiviBro не на экране, напоминание может открыть его на канале, только если для TiviBro разрешено «Поверх других приложений».  Нажмите OK, чтобы открыть эту настройку.",
+  "Two boxes": "Два окна",
+  "Take channels out first (Yellow), so two are left": "Сначала уберите каналы (Жёлтая), чтобы осталось два",
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Этот логин позволяет {n} подключение одновременно, поэтому ещё один его канал сейчас не запустится.  Канал из другого плейлиста запустится.", "Этот логин позволяет {n} подключения одновременно, поэтому ещё один его канал сейчас не запустится.  Канал из другого плейлиста запустится.", "Этот логин позволяет {n} подключений одновременно, поэтому ещё один его канал сейчас не запустится.  Канал из другого плейлиста запустится."]
 });

@@ -6,10 +6,10 @@
    provider, so a login allowing one connection can't.  Two boxes only (a solid two rather than a choppy four;
    the helper and the layout could do four).
 
-   Keys: ◀ ▶ move between boxes, OK gives that box the sound (or picks a channel for an empty box: your groups,
-   then their channels, as in the guide), Red changes the box's channel, Yellow takes it out, and Blue, Play, Back
-   or OK on the box with sound go fullscreen on that channel.  Multiview in the quick menu comes back to the same
-   two channels. */
+   Keys: ◀ ▶ ▲ ▼ move between boxes, OK gives that box the sound (or picks a channel for an empty box: your groups,
+   then their channels, as in the guide), Red changes the box's channel, Yellow takes it out, Green goes from two
+   boxes to four (a 2x2 grid, the others lighter) and back, and Blue, Play, Back or OK on the box with sound go
+   fullscreen on that channel.  Multiview in the quick menu comes back to the same channels. */
 var Multiview = (function () {
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : s; };
   var last = [], open = false, boxes = [], sel = 0, main = -1, root = null, key = '', layout = 2, statT = 0;
@@ -57,9 +57,11 @@ var Multiview = (function () {
       root.appendChild(el);
     });
     var hints = U.el('div', 'mv-hints');
-    [['', 'OK  sound from this box'], ['red', 'Change channel'], ['yellow', 'Take it out'], ['blue', 'Fullscreen']].forEach(function (h) {
+    // Green's words as two literal calls, so both are found and translated.
+    var green = layout > 2 ? T('Two boxes') : T('Four boxes');
+    [['', T('OK  sound from this box')], ['red', T('Change channel')], ['green', green], ['yellow', T('Take it out')], ['blue', T('Fullscreen')]].forEach(function (h) {
       if (!h) return;
-      var sp = U.el('span', h[0] ? 'mv-k ' + h[0] : 'mv-k', T(h[1])); hints.appendChild(sp);
+      var sp = U.el('span', h[0] ? 'mv-k ' + h[0] : 'mv-k', h[1]); hints.appendChild(sp);
     });
     root.appendChild(hints);
     document.body.appendChild(root);
@@ -77,6 +79,8 @@ var Multiview = (function () {
     b.label.textContent = name;
     if (i === main) b.label.insertAdjacentHTML('afterbegin', '<svg class="mv-snd" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>');
     if (b.c && i !== main && !b.img) {
+      var vid = boxTile(b);
+      if (vid) { b.el.insertBefore(vid.el, b.label); b.img = vid; return; }
       var pic = Pic(tileUrl(b.c, 640), function () {
         if (b.img !== pic) return;
         // Once: the helper may have started again since (a new key), or the channel stopped for a moment.
@@ -91,10 +95,25 @@ var Multiview = (function () {
     }
   }
 
+  /* On an Android box with its own player: the box's channel as a video of its own (BoxVideo.tile), its sound off,
+     instead of the helper's pictures (a box has decoders to spare, a TV has one).  When that video fails (no decoder
+     left, the stream refused), this box goes back to the pictures. */
+  function boxTile(b) {
+    if (typeof BoxVideo === 'undefined' || !BoxVideo.tile || b.noTile) return null;
+    var c = b.c, el = U.el('div', 'mv-pic mv-tile'), pl = Store.plOf ? Store.plOf(c) : null;
+    var t = BoxVideo.tile(el, Net.wrap(Source.streamUrl(c, 'ts'), { pl: pl, ua: c.ua || '', hdr: c.hdr || null }), {});
+    if (!t) return null;
+    var w = { el: el, video: true, stop: function () { clearInterval(chk); t.stop(); el.remove(); } };
+    var chk = setInterval(function () {
+      if (b.img !== w) return clearInterval(chk);
+      if (t.state().err) { clearInterval(chk); b.noTile = true; Log.warn('multiview', 'The box couldn\'t play ' + Library.name(c) + ' as video; pictures instead'); stopPic(b); paint(b, boxes.indexOf(b)); }
+    }, 2000);
+    return w;
+  }
   function stopPic(b) { if (b.img) { b.img.stop(); b.img = null; } }
   // A still of a box's pictures, shown where the video goes until the video plays.
   function hold(b) {
-    var img = b.img && b.img.el;
+    var img = b.img && !b.img.video && b.img.el;
     if (!img || !img.naturalWidth) return;
     var cv = document.createElement('canvas'); cv.className = 'mv-pic mv-still';
     cv.width = img.naturalWidth; cv.height = img.naturalHeight;
@@ -123,12 +142,13 @@ var Multiview = (function () {
     s.style.left = b.r[0] + 'px'; s.style.top = b.r[1] + 'px'; s.style.width = b.r[2] + 'px'; s.style.height = b.r[3] + 'px';
   }
 
-  /* Whether a swap can hold a third connection for a moment: the two channels from different playlists, or a
-     login allowing three or more (Library.maxConn; unknown counts as no). */
+  /* Whether a swap can hold one connection more for a moment: the two channels from different playlists, or a login
+     allowing more than its boxes use now (two boxes: three; four boxes: five) (Library.maxConn; unknown counts as no). */
   function roomy(a, b) {
     var pl = function (x) { var p = Store.plOf ? Store.plOf(x) : null; return p && p.id || ''; };
     if (!a || !a.c) return false;
-    return pl(a.c) !== pl(b.c) || (Library.maxConn ? +Library.maxConn(pl(b.c)) || 0 : 0) >= 3;
+    var used = boxes.filter(function (o) { return o.c && pl(o.c) === pl(b.c); }).length;
+    return pl(a.c) !== pl(b.c) || (Library.maxConn ? +Library.maxConn(pl(b.c)) || 0 : 0) > Math.max(2, used);
   }
   /* A swap with room for a third connection, without a black box: the old channel's pictures start in its box
      while its video still plays there (up to 4 s for their first picture), then the new channel's video starts
@@ -150,7 +170,7 @@ var Multiview = (function () {
       setTimeout(shown, 10000);
       Views.startChannel(b.c, true);
     }
-    if (a.img) a.img.el.addEventListener('load', go);
+    if (a.img && !a.img.video) a.img.el.addEventListener('load', go);
     setTimeout(go, 4000);
   }
 
@@ -270,17 +290,25 @@ var Multiview = (function () {
     boxes.forEach(function (b, i) { if (b.img && i !== main) stopPic(b); });
     boxes.forEach(paint);
   }
+  /* A channel into box i: refused at once when its login has no connection left for it (one box per connection),
+     else its pictures start (or, in the box with sound, the channel plays as the video). */
   function setBox(i, c) {
     var b = boxes[i], before = filled();
     /* Two channels of a playlist whose login allows one connection: the provider refuses the second (or drops the
        first).  Said at once, instead of a box that never starts.  A channel of another playlist is fine. */
     var pl = function (x) { var p = Store.plOf ? Store.plOf(x) : null; return p && p.id || ''; };
-    if (c && Library.maxConn && Library.maxConn(pl(c)) === 1 && boxes.some(function (o, k) { return k !== i && o.c && pl(o.c) === pl(c); })) {
+    var most = c && Library.maxConn ? +Library.maxConn(pl(c)) || 0 : 0, same = boxes.filter(function (o, k) { return k !== i && o.c && pl(o.c) === pl(c); }).length;
+    if (most === 1 && same) {
       U.toast(T('This login allows one connection, so a second channel from it can\'t play at the same time.  A channel from another playlist can.'), 7000);
       return;
     }
+    // Four boxes: one connection each, which a login allowing two or three can't give.
+    if (most > 1 && same >= most) {
+      U.toast(T('This login allows {n} connections at once, so another channel from it can\'t play now.  A channel from another playlist can.', { n: most }), 7000);
+      return;
+    }
     if (b.img) { stopPic(b); }
-    b.c = c; b.retried = false; b.el.classList.remove('failed');
+    b.c = c; b.retried = false; b.noTile = false; b.el.classList.remove('failed');
     if (i === main) { Views.startChannel(c, true); }
     paint(b, i);
     if (main < 0) makeMain(i);
@@ -300,6 +328,27 @@ var Multiview = (function () {
     regear(before);
   }
 
+  /* Two boxes or four.  Going to four keeps the channels and adds empty boxes; back to two keeps the box with sound and
+     the next channel, and only when no more than two are filled (else it says to take one out first). */
+  function relayout(n) {
+    if (n === layout) return;
+    if (n < layout && filled() > n) { U.toast(T('Take channels out first (Yellow), so two are left'), 5000); return; }
+    var before = filled(), keep = boxes.filter(function (b) { return b.c; });
+    // The box with sound first when going down, so it stays the video; the others keep their order.
+    if (n < layout && main >= 0) keep.sort(function (x, y) { return (y === boxes[main]) - (x === boxes[main]); });
+    var had = main >= 0 ? boxes[main] : null;
+    boxes.forEach(function (b) { if (b.img) stopPic(b); });
+    var next = n < layout ? keep.slice(0, n) : boxes.slice();
+    while (next.length < n) next.push({ c: null });
+    boxes = next.map(function (b) { return { c: b.c }; });
+    main = had ? boxes.findIndex(function (b) { return b.c && b.c.k === had.c.k; }) : -1;
+    layout = n; sel = Math.min(sel, n - 1);
+    build(); placeStage();
+    UI.setHandler(keys);
+    Log.info('multiview', n + ' boxes');
+    regear(before);
+  }
+
   function keys(a) {
     var n = boxes.length, cols = 2, r = Math.floor(sel / cols);
     if (a === 'left' || a === 'right') { var c2 = (sel % cols) + (a === 'right' ? 1 : -1); if (c2 >= 0 && c2 < cols && r * cols + c2 < n) sel = r * cols + c2; }
@@ -307,6 +356,7 @@ var Multiview = (function () {
     else if (a === 'ok') { if (!boxes[sel].c) pick(sel); else if (sel !== main) makeMain(sel); else return close(true); }
     else if (a === 'red') pick(sel);
     else if (a === 'yellow') remove(sel);
+    else if (a === 'green') { relayout(layout > 2 ? 2 : 4); return true; }
     else if (a === 'blue' || a === 'play' || a === 'playpause') return close(true);
     else if (a === 'back') return close(true);
     else return true;
@@ -319,8 +369,8 @@ var Multiview = (function () {
     if (!can()) { U.toast(T('Multiview needs the network helper, which isn\'t running.  Restart TiviBro.'), 6000); return; }
     Convert.ensureKey().then(function (k) {
       key = k; open = true;
-      var list = [first].concat((others || []).filter(function (c) { return c && c.k !== first.k; })).slice(0, 2);
-      layout = 2;
+      var list = [first].concat((others || []).filter(function (c) { return c && c.k !== first.k; })).slice(0, 4);
+      layout = list.length > 2 ? 4 : 2;
       boxes = []; for (var i = 0; i < layout; i++) boxes.push({ c: list[i] || null });
       sel = boxes.length > 1 && !boxes[1].c ? 1 : 0; main = -1;
       document.body.classList.add('mv-open');
@@ -366,6 +416,8 @@ var Multiview = (function () {
     if (!open || !c) return false;
     if (boxes.some(function (b) { return b.c && b.c.k === c.k; })) return true;
     var i = boxes.findIndex(function (b) { return !b.c; });
+    // Both boxes filled: a third channel makes it four boxes.
+    if (i < 0 && layout === 2) { relayout(4); i = boxes.findIndex(function (b) { return !b.c; }); }
     if (i < 0) i = main === 0 ? 1 : 0;
     setBox(i, c);
     return true;
@@ -376,7 +428,7 @@ var Multiview = (function () {
   function again(c, before) {
     var others = last.filter(function (x) { return x && c && x.k !== c.k; });
     if (!others.length && before) others = [before];
-    start(c, others.slice(0, 1));
+    start(c, others.slice(0, 3));
   }
 
   return { start: start, again: again, close: close, add: add, get open() { return open; }, _rects: rects };

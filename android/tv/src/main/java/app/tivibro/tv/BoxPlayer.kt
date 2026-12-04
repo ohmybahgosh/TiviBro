@@ -46,6 +46,10 @@ import org.json.JSONObject
 @OptIn(UnstableApi::class)
 class BoxPlayer(private val activity: android.app.Activity, private val root: FrameLayout, private val web: WebView) {
     companion object {
+        /** Multiview's other boxes as video at once (the box with sound is the main player): three makes four boxes, and
+         *  one more for the moment a swap keeps the old box moving while the new one starts. */
+        const val MAX_TILES = 4
+
         /* The sounds the page may need converted, by the names it uses (caps.js): the box's decoder types for each,
            and Android's encoding for sending it on to a receiver as it is.  FLAC and ALAC are never sent on. */
         private val SOUNDS = listOf(
@@ -151,7 +155,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         player = null
         surface?.let { root.removeView(it) }
         surface = null
-        web.setBackgroundColor(Color.BLACK)
+        if (tiles.isEmpty()) web.setBackgroundColor(Color.BLACK)
         snapshot = "{\"state\":\"idle\"}"
         cues = emptyList()
     }
@@ -177,6 +181,57 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             .setOverrideForType(TrackSelectionOverride(grp.mediaTrackGroup, t)).build()
         tick()
     }
+
+    /* ---------- Multiview's other boxes (app/js/multiview.js) ----------
+       On webOS the other boxes are the helper's moving pictures (one decoder for video).  A box has several decoders,
+       so each other box is a real video here: a player of its own, its sound off, on a SurfaceView of its own behind
+       the page where the box is.  At most MAX_TILES; the page falls back to the pictures when one fails. */
+    private class Tile(val player: ExoPlayer, val view: SurfaceView) { @Volatile var state = "{\"state\":\"idle\"}" }
+    private val tiles = java.util.concurrent.ConcurrentHashMap<String, Tile>()
+    private val refused = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
+
+    /** A box's channel, muted, by its id (the page's box): opts { ua }. */
+    fun tileOpen(id: String, url: String, opts: String) {
+        tileStop(id)
+        // No room: said in its state, so the page shows that box as pictures instead of a box that stays black.
+        if (tiles.size >= MAX_TILES) { refused.add(id); return }
+        val o = try { JSONObject(opts) } catch (e: Exception) { JSONObject() }
+        val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
+        o.optString("ua").takeIf { it.isNotEmpty() }?.let { http.setUserAgent(it) }
+        val p = ExoPlayer.Builder(ctx).setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
+        p.volume = 0f
+        // No sound or subtitles decoded for a box without sound: its decoders are the picture's alone.
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
+        val sv = SurfaceView(ctx)
+        root.addView(sv, 0, FrameLayout.LayoutParams(1, 1))
+        p.setVideoSurfaceView(sv)
+        val t = Tile(p, sv)
+        p.addListener(object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                val st = when (player.playbackState) { Player.STATE_BUFFERING -> "buffering"; Player.STATE_READY -> "ready"; Player.STATE_ENDED -> "ended"; else -> "idle" }
+                t.state = JSONObject().put("state", st).put("playing", player.isPlaying).put("w", player.videoSize.width).put("err", player.playerError?.errorCodeName ?: "").toString()
+            }
+        })
+        tiles[id] = t
+        web.setBackgroundColor(Color.TRANSPARENT)
+        p.setMediaItem(MediaItem.fromUri(url)); p.playWhenReady = true; p.prepare()
+    }
+    /** Where the box is on the page (its CSS pixels and the page's width, as [rect]). */
+    fun tileRect(id: String, x: Double, y: Double, w: Double, h: Double, pageWidth: Double) {
+        val t = tiles[id] ?: return
+        val k = if (pageWidth > 0) web.width / pageWidth else 1.0
+        val lp = FrameLayout.LayoutParams((w * k).toInt().coerceAtLeast(1), (h * k).toInt().coerceAtLeast(1))
+        lp.leftMargin = (x * k).toInt(); lp.topMargin = (y * k).toInt()
+        t.view.layoutParams = lp
+    }
+    fun tileStop(id: String) {
+        val t = tiles.remove(id) ?: return
+        t.player.release(); root.removeView(t.view)
+        if (tiles.isEmpty() && player == null) web.setBackgroundColor(Color.BLACK)
+    }
+    fun tilesStop() { tiles.keys.toList().forEach { tileStop(it) } }
+    /** A box's state as JSON ({ state, playing, w, err }), read from the bridge's thread. */
+    fun tileState(id: String): String = tiles[id]?.state ?: if (id in refused) "{\"state\":\"gone\",\"err\":\"full\"}" else "{\"state\":\"gone\"}"
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) { tick() }

@@ -45,6 +45,8 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       boxSeek: (s) => { window.__box.pos = s; window.__box.state = 'buffering'; }, boxRate: () => {}, boxStop: () => { window.__boxStops = (window.__boxStops || 0) + 1; window.__box = null; },
       boxAudio: (id) => { window.__box.audio.forEach((t) => { t.on = t.id === id; }); }, boxText: (id) => { (window.__boxText = window.__boxText || []).push(id); }, boxRect: (x, y, w, h, pw) => { window.__boxRect = [x, y, w, h, pw]; },
       boxState: () => JSON.stringify(window.__box || { state: 'idle' }),
+      boxTileOpen: (id, u) => { (window.__tiles = window.__tiles || {})[id] = { u, rect: null }; }, boxTileRect: (id, x, y, w, h) => { if (window.__tiles[id]) window.__tiles[id].rect = [x, y, w, h]; },
+      boxTileStop: (id) => { delete window.__tiles[id]; }, boxTileState: (id) => JSON.stringify(window.__tiles && window.__tiles[id] ? { state: 'ready' } : { state: 'gone' }),
       overlay: () => !!window.__overlay, askOverlay: () => { window.__askedOverlay = (window.__askedOverlay || 0) + 1; return true; },
       installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
@@ -109,6 +111,8 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     });
     ok('a box finds its update through the Android app', upd.state === 'available' && upd.v === '0.6.0-alpha.999' && upd.installer === 'android', JSON.stringify(upd));
     ok('...and installs it through the app, with its progress', upd.installs === 1 && upd.after === 'installing' && upd.progress === 40, JSON.stringify(upd));
+    const pos = await page.evaluate(() => { const v = document.createElement('video'); document.body.appendChild(v); return new Promise((r) => setTimeout(() => { const o = [document.getElementById('video').getAttribute('poster'), v.getAttribute('poster')]; v.remove(); r(o); }, 50)); });
+    ok('video elements get a see-through poster on a box (no grey play button), made later ones too', pos.every((x) => /^data:image\/gif/.test(x || '')), JSON.stringify(pos));
     ok('Settings on a box offers Check for updates', box.labels.indexOf('Check for updates') >= 0);
     ok('...and Open TiviBro for reminders (Display over other apps)', box.labels.indexOf('Open TiviBro for reminders') >= 0, box.labels.filter((l) => /remind/i.test(l)).join(' | '));
     // Links and the remote's Guide button (TvActivity OPENS): a link the box was started with is read once, through

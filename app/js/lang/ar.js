@@ -3493,5 +3493,9 @@ I18n.add('ar', {
   "Not allowed": "غير مسموح",
   "Open TiviBro for reminders": "فتح TiviBro للتذكيرات",
   "This box has no such setting": "لا يحتوي هذا الجهاز على هذا الإعداد",
-  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "عندما لا يكون TiviBro على الشاشة، لا يمكن للتذكير فتحه على القناة إلا إذا كان «الظهور فوق التطبيقات الأخرى» مسموحًا لـ TiviBro.  اضغط OK لفتح هذا الإعداد."
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "عندما لا يكون TiviBro على الشاشة، لا يمكن للتذكير فتحه على القناة إلا إذا كان «الظهور فوق التطبيقات الأخرى» مسموحًا لـ TiviBro.  اضغط OK لفتح هذا الإعداد.",
+  "Two boxes": "مربعان",
+  "Four boxes": "أربعة مربعات",
+  "Take channels out first (Yellow), so two are left": "أزل قنوات أولًا (الأصفر) ليبقى اثنان",
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["يسمح تسجيل الدخول هذا بعدد {n} من الاتصالات معًا، لذا لا يمكن تشغيل قناة أخرى منه الآن.  يمكن تشغيل قناة من قائمة أخرى.", "يسمح تسجيل الدخول هذا بعدد {n} من الاتصالات معًا، لذا لا يمكن تشغيل قناة أخرى منه الآن.  يمكن تشغيل قناة من قائمة أخرى.", "يسمح تسجيل الدخول هذا بعدد {n} من الاتصالات معًا، لذا لا يمكن تشغيل قناة أخرى منه الآن.  يمكن تشغيل قناة من قائمة أخرى.", "يسمح تسجيل الدخول هذا بعدد {n} من الاتصالات معًا، لذا لا يمكن تشغيل قناة أخرى منه الآن.  يمكن تشغيل قناة من قائمة أخرى.", "يسمح تسجيل الدخول هذا بعدد {n} من الاتصالات معًا، لذا لا يمكن تشغيل قناة أخرى منه الآن.  يمكن تشغيل قناة من قائمة أخرى.", "يسمح تسجيل الدخول هذا بعدد {n} من الاتصالات معًا، لذا لا يمكن تشغيل قناة أخرى منه الآن.  يمكن تشغيل قناة من قائمة أخرى."]
 });
