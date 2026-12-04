@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Every folder you've read stays read, through restarts, updates and playlist reloads** (discussion #248, issue #266): a big portal's folders were kept only up to about 12,000 titles on a 1 GB TV, so one big folder pushed the others out and they were scanned again after an update, and each reload of the playlist threw all of them away.  Each folder is now kept on the TV's storage on its own (up to about 100,000 titles on a 1 GB TV), opens from there without asking the portal, and carries on reading from where it stopped.  On 1 GB TVs fewer folders are held in memory at once, since a folder let go now comes back from the TV.
+
 - **Plex servers shared by a friend load** (issue #240): TiviBro tried a server's addresses one after another, a few seconds each, and with a friend's server the TV stopped waiting before it reached the one that works (often Plex's relay).  It now tries them all at once and takes the best that answers.
 
 ## 0.6.0 (alpha 272, 2026-12-04)

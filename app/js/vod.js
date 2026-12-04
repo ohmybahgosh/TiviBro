@@ -212,6 +212,10 @@ var Vod = (function () {
   /* Several playlists: at most this many titles of one kind in memory together (the first playlist's
      always load, as before); fewer on a TV with 1 GB, or memory-safe after closing while playing. */
   function vodMax() { return window.Player && Player.memSafe ? 60000 : 200000; }
+  /* A big portal's titles held in memory while browsing by category.  Less than vodMax on a 1 GB TV (issue #266: it
+     closed with 130 MB free while folders read on during playback): a category let go comes back from the TV's
+     storage (saveNow), not from the portal. */
+  function browseMax() { return window.Player && Player.memSafe ? 30000 : vodMax(); }
   function load(k, again) {
     if (data[k] && !again) return Promise.resolve(data[k]);
     if (asking[k] && !again) return asking[k];
@@ -267,13 +271,26 @@ var Vod = (function () {
     if (rk && again) return Promise.resolve(view(k, rk, p));
     // A Stalker portal: how big first.  Over BIG titles it's browsed by category, not read whole (issue #118).
     if (p.type === 'stalker' && helped(p) && sources(k).length <= 1) {
-      var fresh = wantFresh(k, p);
-      return (fresh ? Promise.resolve(null) : Store.bigGet(browseKey(k, p)).catch(function () { return null; })).then(function (c) {
+      /* The playlist loaded again (at the start when it's due, on its schedule): the categories read so far stay, and
+         only the portal's category list and newest titles are read again (discussion #248: each of those reloads threw
+         every folder read away, so after an update, a restart with the playlist due, all of them were scanned again).
+         Reload movies and shows (hard) starts over. */
+      var fresh = wantFresh(k, p), hard = wantHard(k, p), hk = k + ':' + p.id, had = heldBrowse[hk];
+      if (had && !hard && Source.sig(had.p) === Source.sig(p)) { had.p = p; if (fresh) refreshBrowse(k, p, had, 20000); return Promise.resolve(had); }
+      delete heldBrowse[hk];
+      return (hard ? Promise.resolve(null) : Store.bigGet(browseKey(k, p)).catch(function () { return null; })).then(function (c) {
         var kept = keptBrowse(k, p, c);
-        if (kept) { if (kept.stale) refreshBrowse(k, p, kept); return kept; }
+        if (kept) {
+          heldBrowse[hk] = kept;
+          if (kept.stale || fresh) refreshBrowse(k, p, kept, fresh ? 20000 : 60000);
+          if (Object.keys(kept.dirty).length) saveBrowse(k, kept);            // an older copy, written the new way
+          loadKept(k, kept);
+          return kept;
+        }
+        if (Store.bigDrop) Store.bigDrop(browseKey(k, p) + ':c:');               // categories of a copy too old, or another login's
         return U.getJSON(Source.api(p, 'count', '&kind=' + k), 30000).then(function (j) {
           var n = +(j && j.total) || 0;
-          return n > bigPortal() ? browse(k, p, n).then(function (d) { saveBrowse(k, d); return d; }) : full();
+          return n > bigPortal() ? browse(k, p, n).then(function (d) { heldBrowse[hk] = d; saveBrowse(k, d); return d; }) : full();
         }, function () { return full(); });
       });
     }
@@ -316,33 +333,56 @@ var Vod = (function () {
       var cats = (r[0] || []).map(function (x) { return { id: String(x.category_id), name: x.category_name || 'Other' }; });
       var adultCat = {}; cats.forEach(function (c) { if (VodView.ADULT.test(c.name)) adultCat[c.id] = 1; });
       var items = rowsOf(k, r[1] || [], adultCat);
-      return { browse: true, p: p, at: Date.now(), cats: cats, items: items, recent: items.slice(), langs: {}, keep: null, total: total, adultCat: adultCat, catItems: {}, catOrder: [], catsV: CATS_V };
+      return { browse: true, p: p, at: Date.now(), cats: cats, items: items, recent: items.slice(), langs: {}, keep: null, total: total, adultCat: adultCat, catItems: {}, catOrder: [], catNext: {}, catAll: {}, disk: {}, diskOrder: [], dirty: {}, catsV: CATS_V };
     }, function (e) { stop(); throw e; });
   }
-  /* A big portal's categories, newest titles and the categories read so far, kept on the TV (issue #118: "after
-     the update all movies and series scanning again").  Used again for as long as the playlist's refresh says
-     (a day when it has none), unless the playlist was just loaded again from the provider. */
+  /* A big portal kept on the TV (issue #118: "after the update all movies and series scanning again"; discussion #248:
+     "after update again old scanning lost").  Two parts:
+       - its main record (browseKey): the categories, the newest titles, and an index of the categories read, disk
+         ({ category: titles }) and diskOrder (opened longest ago first), with where each one's reading had got to;
+       - each category read, in a record of its own (catKey), written only when it changed.
+     Before, one record held the categories read last up to 12,000 titles on a 1 GB TV, so one folder of 18,000 pushed
+     all the others out and they were scanned again after every restart.  Now up to diskMax() titles stay, the category
+     opened longest ago going first, and only what changed is turned into text (a category, not the whole copy).
+     Used again for a month; past the playlist's refresh (a day when it has none) its categories and newest titles are
+     read again behind it.  Another login, or Reload movies and shows, starts over. */
   function browseKey(k, p) { return 'vodbrowse:' + String(p.id).replace(/[^A-Za-z0-9_-]/g, '') + ':' + k; }
+  // A category's own record: its id as is when it's plain and short, else shortened with a hash (the helper's keys are plain).
+  function catKey(k, p, cid) {
+    var s = String(cid), safe = s.replace(/[^A-Za-z0-9_-]/g, '_');
+    if (safe !== s || safe.length > 24) {
+      var h = 0;
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      safe = safe.slice(0, 12) + '_' + (h >>> 0).toString(36);
+    }
+    return browseKey(k, p) + ':c:' + safe;
+  }
   function browseAge(p) { var h = +p.plRefresh; return (h > 0 ? h : 24) * 3600e3; }
-  /* Past that age the copy is still used (issue #173: "after an update it starts scanning all over again"): its
-     categories and newest titles are read again behind it (refreshBrowse), and the categories already read
-     stay.  Only a copy older than a week, or from a playlist that changed, starts over. */
-  var BROWSE_KEEP = 7 * 24 * 3600e3;
+  var BROWSE_KEEP = 30 * 24 * 3600e3, KEEP_V = 2;
   /* What a category list is made of, as TiviBro reads it now: 2 has a portal's folders (discussion #248).  A copy kept
      with an older one is read again behind it as a stale one is, even when it's young: else the folders a new version
      brings didn't show until the copy was a day old. */
   var CATS_V = 2;
+  /* A big portal's lists in memory, by kind and playlist, kept through a reload of the playlist (loadOne): only a
+     reset for another reason (a playlist added or taken out) lets them go. */
+  var heldBrowse = {};
+  /* The copy from the TV, ready to browse: the newest titles at once, the categories read later (loadKept).  A copy
+     from before (v 1) still holds its categories itself: they're taken in, and written each on its own at the next save. */
   function keptBrowse(k, p, c) {
-    if (!c || c.v !== 1 || c.sig !== Source.sig(p) || !Array.isArray(c.cats) || !(Date.now() - c.at < BROWSE_KEEP)) return null;
-    var items = (c.recent || []).slice(), have = {};
-    items.forEach(function (it) { have[it.id] = 1; });
-    (c.catOrder || []).forEach(function (cid) { (c.catItems[cid] || []).forEach(function (it) { if (!have[it.id]) { have[it.id] = 1; items.push(it); } }); });
-    Log.info('vod', 'A big portal: its ' + (k === 'series' ? 'shows' : 'movies') + ' as kept on the TV (' + Math.round((Date.now() - c.at) / 60000) + ' min old), no new read');
-    return { browse: true, p: p, at: c.at, cats: c.cats, items: items, recent: c.recent || [], langs: {}, keep: null, total: c.total, adultCat: c.adultCat || {}, catItems: c.catItems || {}, catOrder: c.catOrder || [], catNext: c.catNext || {}, catAll: c.catAll || {}, catsV: c.catsV || 1, stale: !(Date.now() - c.at < browseAge(p)) || c.catsV !== CATS_V };
+    if (!c || (c.v !== 1 && c.v !== KEEP_V) || c.sig !== Source.sig(p) || !Array.isArray(c.cats) || !(Date.now() - c.at < BROWSE_KEEP)) return null;
+    var d = { browse: true, p: p, at: c.at, cats: c.cats, items: (c.recent || []).slice(), recent: c.recent || [], langs: {}, keep: null, total: c.total, adultCat: c.adultCat || {},
+      catItems: {}, catOrder: [], catNext: c.catNext || {}, catAll: c.catAll || {}, disk: c.disk || {}, diskOrder: (c.diskOrder || []).slice(), dirty: {},
+      catsV: c.catsV || 1, stale: !(Date.now() - c.at < browseAge(p)) || c.catsV !== CATS_V };
+    if (c.v === 1) (c.catOrder || []).forEach(function (cid) {
+      var l = c.catItems && c.catItems[cid];
+      if (Array.isArray(l)) { d.catItems[cid] = l; d.catOrder.push(cid); d.dirty[cid] = 1; addItems(d, l); }
+    });
+    Log.info('vod', 'A big portal: its ' + (k === 'series' ? 'shows' : 'movies') + ' as kept on the TV (' + Math.round((Date.now() - c.at) / 60000) + ' min old, ' + d.diskOrder.length + ' categories read), no new read');
+    return d;
   }
-  /* A stale copy's categories and newest titles, read again a minute after it's shown (so the start isn't
-     slowed), and put into it: new titles come in, the categories read before stay as they were. */
-  function refreshBrowse(k, p, d) {
+  /* A stale copy's categories and newest titles, read again a while after it's shown (so the start isn't slowed), and
+     put into it: new titles come in, the categories read before stay as they were. */
+  function refreshBrowse(k, p, d, wait) {
     d.stale = false;
     setTimeout(function () {
       browse(k, p, d.total).then(function (f) {
@@ -351,24 +391,55 @@ var Vod = (function () {
         f.recent.forEach(function (it) { if (!have[it.id]) { have[it.id] = 1; add.push(it); } });
         d.items = add.concat(d.items); d.haveLen = d.items.length;
         saveBrowse(k, d);
+        catsChanged(d, k);
         Log.info('vod', 'A big portal: its ' + (k === 'series' ? 'shows' : 'movies') + ' categories and newest titles read again');
       }, function (e) { Log.warn('vod', 'A big portal: reading its categories again failed: ' + (e && e.message || e)); });
-    }, 60000);
+    }, wait == null ? 60000 : wait);
   }
-  /* How many titles of the categories read so far are kept on the TV (discussion #248: on a 1 GB TV the copy grew
-     to tens of thousands of titles, every save of it failed, and each category opened tried again).  The copy is
-     smaller than what's held while browsing: the categories read last, up to this many titles. */
+  /* How many titles of the kept categories come back into memory by themselves after a start (the ones opened last),
+     so Search, My list and Continue watching find them as before; the others are read from the TV when opened. */
   function keepMax(d) { return d.keepMax || (window.Player && Player.memSafe ? 12000 : 40000); }
-  // The categories read last whose titles fit in max (the newest one always, even when it alone is bigger).
-  function keptCats(d, max) {
-    var ci = {}, order = [], n = 0;
-    for (var i = d.catOrder.length - 1; i >= 0; i--) {
-      var cid = d.catOrder[i], l = d.catItems[cid];
-      if (!Array.isArray(l)) continue;
-      if (order.length && n + l.length > max) break;
-      ci[cid] = l; order.unshift(cid); n += l.length;
-    }
-    return { catItems: ci, catOrder: order, titles: n };
+  /* How many titles stay on the TV's storage, all categories together: about 30 MB on a 1 GB TV.  A save the TV
+     refuses halves it (saveNow). */
+  function diskMax(d) { return d.diskMax || (window.Player && Player.memSafe ? 100000 : 300000); }
+  // A category read from the TV's storage: its titles, or null when its record is gone or isn't this category's.
+  function fromDisk(d, k, cid) {
+    if (d.disk[cid] === 0) return Promise.resolve([]);                  // found empty: no record of its own
+    return Promise.resolve(Store.bigGet(catKey(k, d.p, cid))).then(function (r) {
+      return r && String(r.cid) === String(cid) && Array.isArray(r.items) ? r.items : null;
+    }, function () { return null; });
+  }
+  // The categories kept, back into memory a few seconds after the start, opened last first, up to keepMax titles.
+  function loadKept(k, d) {
+    var order = d.diskOrder.slice().reverse(), n = 0, max = keepMax(d), g = gen;
+    setTimeout(function next() {
+      if (g !== gen && heldBrowse[k + ':' + d.p.id] !== d) return;              // let go meanwhile
+      var cid = order.shift();
+      if (cid == null || n >= max) return catsChanged(d, k);
+      if (d.catItems[cid] !== undefined || d.disk[cid] == null) return next();
+      if (d.reading) return setTimeout(next, 1000);                       // a category asked for goes first
+      fromDisk(d, k, cid).then(function (items) {
+        if (items && d.catItems[cid] === undefined) { d.catItems[cid] = items; d.catOrder.unshift(cid); addItems(d, items); n += items.length; }
+        else if (!items) delete d.disk[cid];
+        setTimeout(next, 0);
+      });
+    }, 5000);
+  }
+  // The category list again, its counts with it, staying on the category you're on.
+  function catsChanged(d, k) {
+    if (kind !== k || data[k] !== d || !catsVL) return;
+    var c = catsVL.current(), cl = catList();
+    catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; })));
+  }
+  /* A category opened: last in both orders (memory's and the TV's), so it's the last to be let go.  True when that
+     changed something to save. */
+  function touch(d, cid) {
+    var moved = false;
+    [d.catOrder, d.diskOrder].forEach(function (o) {
+      var i = o ? o.indexOf(cid) : -1;
+      if (i >= 0 && i < o.length - 1) { o.splice(i, 1); o.push(cid); moved = true; }
+    });
+    return moved;
   }
   /* Which titles a big portal's list already has, by id: kept with it and added to as titles come, so opening a
      category doesn't go through all of them again (60,000 on a 1 GB TV took about a third of a second there).
@@ -390,9 +461,7 @@ var Vod = (function () {
   var saveT = {};
   /* The copy kept on the TV, a few seconds after the last change and only once the remote has rested for a moment
      (discussion #248: turning the copy into text took up to two seconds on a 1 GB TV, and it came while the next
-     category was being picked, so presses waited).  A minute at most, so a long browse still gets saved.  A save
-     that fails (the TV's storage refused it) halves what the next one keeps; one that fails at the smallest size
-     stops saving until the next start. */
+     category was being picked, so presses waited).  A minute at most, so a long browse still gets saved. */
   var REST_MS = 2500, REST_MAX = 60000;
   function remoteRested() { return !(typeof UI !== 'undefined' && UI.lastKeyTime && Date.now() - UI.lastKeyTime < REST_MS); }
   function saveBrowse(k, d) {
@@ -405,23 +474,58 @@ var Vod = (function () {
     };
     saveT[key] = setTimeout(later, 3000);
   }
-  // The save itself: the categories read last that fit, and what to keep next time if the TV refuses it.
+  /* The save itself: the categories that changed, one at a time (only one category's text made at once), then the
+     oldest ones past diskMax let go, then the main record.  A category the TV refuses halves what's kept; refused at
+     the smallest size, saving stops until the next start. */
   function saveNow(k, d, key) {
-    var c = keptCats(d, keepMax(d)), what = k === 'series' ? 'shows' : 'movies';
-    /* With each kept category, where its reading had got to and how many the portal has (discussion #248: after a
-       restart or an update, a folder read to 18,000 started again from its newest 2,000, and the corner note had no
-       total).  Not for one being read right now: its place is "asking" (0), which would read as finished. */
-    var next = {}, all = {};
-    c.catOrder.forEach(function (cid) {
-      if (d.catNext && d.catNext[cid] != null && d.reading !== cid) next[cid] = d.catNext[cid];
-      if (d.catAll && d.catAll[cid] > 0) all[cid] = d.catAll[cid];
+    var what = k === 'series' ? 'shows' : 'movies', cids = Object.keys(d.dirty || {}), refused = 0, chain = Promise.resolve();
+    d.dirty = {}; d.disk = d.disk || {}; d.diskOrder = d.diskOrder || [];
+    cids.forEach(function (cid) {
+      var items = Array.isArray(d.catItems[cid]) ? d.catItems[cid] : d.unsaved && d.unsaved[cid];
+      if (!items) return;
+      chain = chain.then(function () {
+        if (d.noKeep) return;
+        var put = items.length ? Store.bigSet(catKey(k, d.p, cid), { v: KEEP_V, cid: cid, items: items }) : true;     // an empty one: in the index only
+        return Promise.resolve(put).then(function (ok) {
+          if (ok === false) { refused++; return; }
+          d.disk[cid] = items.length;
+          if (d.diskOrder.indexOf(cid) < 0) d.diskOrder.push(cid);
+          if (d.unsaved) delete d.unsaved[cid];
+        }, function () { refused++; });
+      });
     });
-    Promise.resolve(Store.bigSet(key, { v: 1, sig: Source.sig(d.p), at: d.at, cats: d.cats, recent: d.recent, total: d.total, adultCat: d.adultCat, catItems: c.catItems, catOrder: c.catOrder, catNext: next, catAll: all, catsV: d.catsV || 1 })).then(function (ok) {
-      if (ok !== false) return;
-      if (c.titles <= 1000) { d.noKeep = true; Log.warn('vod', 'A big portal: its ' + what + ' could not be kept on the TV; not trying again until TiviBro starts again'); return; }
-      d.keepMax = Math.max(1000, Math.floor(c.titles / 2));
-      Log.warn('vod', 'A big portal: ' + c.titles + ' ' + what + ' were too many to keep on the TV; keeping at most ' + d.keepMax);
+    return chain.then(function () {
+      trimKept(k, d);
+      if (refused) {
+        if (diskMax(d) <= 4 * CAT_MAX) { d.noKeep = true; Log.warn('vod', 'A big portal: its ' + what + ' could not be kept on the TV; not trying again until TiviBro starts again'); }
+        else { d.diskMax = Math.max(4 * CAT_MAX, Math.floor(diskMax(d) / 2)); trimKept(k, d); Log.warn('vod', 'A big portal: the TV refused to keep more of its ' + what + '; keeping at most ' + d.diskMax); }
+      }
+      /* With each kept category, where its reading had got to and how many the portal has (discussion #248: after a
+         restart or an update, a folder read to 18,000 started again from its newest 2,000, and the corner note had no
+         total).  Not for one being read right now: its place is "asking" (0), which would read as finished. */
+      var next = {}, all = {};
+      d.diskOrder.forEach(function (cid) {
+        if (d.catNext && d.catNext[cid] != null && d.reading !== cid) next[cid] = d.catNext[cid];
+        if (d.catAll && d.catAll[cid] > 0) all[cid] = d.catAll[cid];
+      });
+      return Store.bigSet(key, { v: KEEP_V, sig: Source.sig(d.p), at: d.at, cats: d.cats, recent: d.recent, total: d.total, adultCat: d.adultCat, disk: d.disk, diskOrder: d.diskOrder, catNext: next, catAll: all, catsV: d.catsV || 1 });
+    }).then(function (ok) {
+      if (ok === false && !d.noKeep) { d.noKeep = true; Log.warn('vod', 'A big portal: its ' + what + ' could not be kept on the TV; not trying again until TiviBro starts again'); }
     }, function () {});
+  }
+  /* The categories on the TV past diskMax, opened longest ago first, let go (the last one opened always stays, even
+     when it alone is bigger).  Answers how many titles stay. */
+  function trimKept(k, d) {
+    var n = 0, max = diskMax(d);
+    for (var c in d.disk) n += d.disk[c];
+    d.diskOrder = d.diskOrder.filter(function (cid) { return d.disk[cid] != null; });
+    while (n > max && d.diskOrder.length > 1) {
+      var gone = d.diskOrder.shift();
+      n -= d.disk[gone];
+      if (d.disk[gone]) Store.bigSet(catKey(k, d.p, gone), null);
+      delete d.disk[gone];
+    }
+    return n;
   }
   // Xtream-shaped titles from the helper to the app's own items.
   function rowsOf(k, list, adultCat) {
@@ -433,7 +537,8 @@ var Vod = (function () {
       return it;
     });
   }
-  // A category's titles, once (the newest CAT_MAX); shown when they come if it's still the one picked.
+  /* A category's titles, once (the newest CAT_MAX); shown when they come if it's still the one picked.  One kept on
+     the TV comes from there, with no read of the portal (discussion #248), and reads on from where it had got to. */
   /* One category read at a time (issue #249: scrolling a Stalker portal's categories on a 1 GB TV started one read
      and one progress watcher per category passed, about 40 at once; the helper stopped answering and the TV
      closed).  A category asked for while another is read waits, and only the newest one asked for is kept. */
@@ -442,30 +547,44 @@ var Vod = (function () {
     if (d.reading) { d.nextCat = cid; return; }
     d.catItems[cid] = null;                                   // being read
     d.reading = cid;
-    var stop0 = watchPortal(k, d.p), stop = function () {
-      stop0(); d.reading = null;
+    var watching = null, stop = function () {
+      if (watching) watching();
+      d.reading = null;
       var n = d.nextCat; d.nextCat = null;
       if (n) setTimeout(function () { browseCat(d, k, n); }, 0);
     };
-    U.getJSON(Source.api(d.p, k === 'series' ? 'get_series' : 'get_vod_streams', '&category_id=' + encodeURIComponent(cid) + '&max=' + CAT_MAX), 15 * 60000).then(function (list) {
+    var portal = function () {
+      watching = watchPortal(k, d.p);
+      return U.getJSON(Source.api(d.p, k === 'series' ? 'get_series' : 'get_vod_streams', '&category_id=' + encodeURIComponent(cid) + '&max=' + CAT_MAX), 15 * 60000)
+        .then(function (list) { return { items: rowsOf(k, list, d.adultCat) }; });
+    };
+    var kept = d.disk && d.disk[cid] != null;
+    (kept ? fromDisk(d, k, cid).then(function (items) {
+      if (items) return { items: items, kept: true };
+      delete d.disk[cid];                                     // its record is gone: from the portal after all
+      return portal();
+    }) : portal()).then(function (r) {
       stop();
-      var items = rowsOf(k, list, d.adultCat);
+      var items = r.items;
       d.catItems[cid] = items; d.catOrder.push(cid);
-      // Kept for My list, Continue watching and Search too, within what this TV holds (the oldest category read goes first).
+      if (r.kept) touch(d, cid); else (d.dirty || (d.dirty = {}))[cid] = 1;
+      // Kept for My list, Continue watching and Search too, within what this TV holds (the category opened longest ago goes first).
       addItems(d, items);
-      while (d.items.length > vodMax() && d.catOrder.length > 1) {
+      while (d.items.length > browseMax() && d.catOrder.length > 1) {
         var gone = d.catOrder.shift(), drop = {}, keep = {}; (d.catItems[gone] || []).forEach(function (it) { drop[it.id] = 1; });
         d.recent.forEach(function (it) { keep[it.id] = 1; });
+        // Not saved yet: kept aside until the save (it stays on the TV's storage, read from there when opened again).
+        if (d.dirty && d.dirty[gone]) (d.unsaved || (d.unsaved = {}))[gone] = d.catItems[gone];
         delete d.catItems[gone];
         d.items = d.items.filter(function (it) { return !drop[it.id] || keep[it.id]; });
         d.have = null;                                          // made again when next needed
       }
       saveBrowse(k, d);
-      Log.info('vod', 'Category ' + cid + ': ' + items.length + (items.length >= CAT_MAX ? ' (the newest ' + CAT_MAX + ')' : '') + ' ' + (k === 'series' ? 'shows' : 'movies'));
-      if (items.length >= CAT_MAX) allOf(d, k, cid);
+      Log.info('vod', 'Category ' + cid + ': ' + items.length + (!r.kept && items.length >= CAT_MAX ? ' (the newest ' + CAT_MAX + ')' : '') + ' ' + (k === 'series' ? 'shows' : 'movies') + (r.kept ? ', kept on the TV' : ''));
+      if (items.length >= CAT_MAX && !r.kept) allOf(d, k, cid);
       if (kind === k && data[k] === d && catsVL) {
-        var c = catsVL.current(), cl = catList();
-        catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; })));
+        var c = catsVL.current();
+        catsChanged(d, k);
         if (c && c.id === cid && zone !== 'items') { itemsVL.empty = 'Nothing here'; itemsVL.setItems(itemsFor(cid), 0); onItem(); }
         // The corner note follows the category you're on now (another may have been picked while this one read).
         readOn();
@@ -499,8 +618,9 @@ var Vod = (function () {
       var seen = {}; have.forEach(function (it) { seen[it.id] = 1; });
       var add = rowsOf(k, list || [], d.adultCat).filter(function (it) { return !seen[it.id]; });
       if ((list || []).length) next[cid] = from + CAT_MAX;      // a full read or a part: there may be more past it
-      if (!add.length) { if (!(list || []).length) next[cid] = 0; countRow(d, k, cid); readChip(d, k, cid, false); return; }
+      if (!add.length) { if (!(list || []).length) { next[cid] = 0; saveBrowse(k, d); } countRow(d, k, cid); readChip(d, k, cid, false); return; }
       d.catItems[cid] = have.concat(add);
+      (d.dirty || (d.dirty = {}))[cid] = 1;
       addItems(d, add);
       saveBrowse(k, d);
       if (then) then();
@@ -537,7 +657,10 @@ var Vod = (function () {
   /* A category's count as the list shows it: how many are read, and while more may come, how many the portal has
      ("4000/9812"), or "+" until that is known. */
   function countText(d, cid) {
-    var n = d.catItems[cid].length, all = d.catAll && d.catAll[cid];
+    var l = d.catItems[cid], kept = d.disk && d.disk[cid];
+    // Kept on the TV, not in memory now: how many are kept, "+" while more may come.
+    if (!Array.isArray(l)) return kept ? (kept >= CAT_MAX && (d.catNext || {})[cid] !== 0 ? kept + '+' : kept) : '';
+    var n = l.length, all = d.catAll && d.catAll[cid];
     return mayGrow(d, cid) ? (all > n ? n + '/' + all : n + '+') : n;
   }
   // A category's count in the list as it grows, the list staying where it is.
@@ -586,6 +709,9 @@ var Vod = (function () {
      start (or only when asked) kept the first movie list it ever got (issue #110). */
   var freshAt = 0, freshDone = {};
   function wantFresh(k, p) { var key = k + ':' + p.id; if (!freshAt || freshDone[key] >= freshAt) return false; freshDone[key] = freshAt; return true; }
+  // Reload movies and shows asked for (reloadNow): a big portal starts over too, its categories read again.
+  var hardAt = 0, hardDone = {};
+  function wantHard(k, p) { var key = k + ':' + p.id; if (!hardAt || hardDone[key] >= hardAt) return false; hardDone[key] = hardAt; return true; }
   function fromHelper(k, p) {
     var t0 = Date.now(), body = listBody(k, p, wantFresh(k, p)), portal = p.type === 'stalker';
     // A Stalker portal sends a dozen titles a page: a big one takes minutes the first time (issue #118), so wait, and say how far it has come.
@@ -902,9 +1028,9 @@ var Vod = (function () {
   var SHOWISH = /\b(series|serie|serial|serials|shows?|tv\s?shows?|web\s?series|dizi|dizileri|novelas?|seasons?|episodes?|s[eé]ries)\b/i;
   var MOVIEISH = /\b(movies?|films?|cinema|kino|filmes?|pel[ií]culas?)\b/i;
   function otherKind(d, c) {
-    if (!d.browse || d.catItems[c.id]) return false;                  // read: its own count says
+    if (!d.browse || d.catItems[c.id] || (d.disk && d.disk[c.id] != null)) return false;          // read: its own count says
     var o = data[kind === 'series' ? 'movie' : 'series'];
-    if (o && o.browse && o.catItems && o.catItems[c.id] && o.catItems[c.id].length) return true;
+    if (o && o.browse && ((o.catItems && o.catItems[c.id] && o.catItems[c.id].length) || (o.disk && o.disk[c.id] > 0))) return true;
     return nameSays(kind === 'series' ? 'movie' : 'series', c.name);
   }
   // The category's name says it's this kind only ("WEB SERIES" for series, "HINDI MOVIES" for movie).
@@ -1036,10 +1162,10 @@ var Vod = (function () {
       if ((!counts[c.id] && !d.browse) || hid[c.id]) return;
       /* A big portal lists every category under both Movies and Shows (issue #118: "ENGLISH | SERIES" in Movies, with
          0 movies, its shows in Shows only): one found empty leaves the list, unless it's the one you're on. */
-      if (d.browse && d.catItems[c.id] && !d.catItems[c.id].length && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) return;
+      if (d.browse && (d.catItems[c.id] ? !d.catItems[c.id].length : d.disk && d.disk[c.id] === 0) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) return;
       var name = inSub ? shortName(labels[c.id] || c.name) : labels[c.id];
       // A big portal browsed by category: every category, its count once it's been opened.
-      var n = d.browse ? (d.catItems[c.id] ? countText(d, c.id) : '') : counts[c.id];
+      var n = d.browse ? countText(d, c.id) : counts[c.id];
       var adult = !!(d.adultCat && d.adultCat[c.id]), row = { id: c.id, name: name, count: n, adult: adult, pl: c.pl || '' };
       if (adult) { later.push(row); return; }
       if (otherKind(d, c) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) { elsewhere.push(row); return; }
@@ -1120,7 +1246,7 @@ var Vod = (function () {
     if (cid === MY) return sorted(byKeys(d, E().myList));
     if (cid === ALL) return sorted((d.browse ? d.recent : d.items).filter(function (it) { return !it.adult; }), 'added');
     if (d.browse) {
-      if (d.catItems[cid]) return sorted(d.catItems[cid].slice());
+      if (d.catItems[cid]) { if (touch(d, cid)) saveBrowse(kind, d); return sorted(d.catItems[cid].slice()); }
       browseCat(d, kind, cid);
       itemsVL.empty = 'Loading this category from the portal…';
       return [];
@@ -1712,7 +1838,7 @@ var Vod = (function () {
     if (reloading) { U.toast('Already reloading movies and shows'); return; }
     var kinds = ['movie', 'series'].filter(function (k) { return sources(k).length; });
     if (!kinds.length) { U.toast('No playlist with movies or shows'); return; }
-    reloading = true; Vod.reset(true); U.toast('Reloading movies and shows');
+    reloading = true; hardAt = Date.now(); Vod.reset(true); U.toast('Reloading movies and shows');
     var counts = [];
     kinds.reduce(function (pr, k) {
       return pr.then(function () { return load(k).then(function (d) { counts.push((d ? d.browse ? d.total : d.items.length : 0) + (k === 'series' ? ' shows' : ' movies')); }, function (e) { Log.warn('vod', 'Reload of the ' + (k === 'series' ? 'shows' : 'movies') + ' failed: ' + (e && e.message || e)); }); });
@@ -1874,5 +2000,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, readChip: readChip, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, readChip: readChip, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, saveNow: saveNow, keptBrowse: keptBrowse, loadKept: loadKept, browseCat: browseCat, trimKept: trimKept, catKey: catKey, touch: touch, loadOne: loadOne, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); else heldBrowse = {}; gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();

@@ -463,6 +463,7 @@ var Store = (function () {
        helper's storage (rogerinho131, Dec 1: a deleted playlist's space never came back).  Settings > System > Storage
        clears what older versions left. */
     ['movie', 'series'].forEach(function (k) { bigSet('vodbrowse:' + String(id).replace(/[^A-Za-z0-9_-]/g, '') + ':' + k, null); idbSet('vod:' + id + ':' + k, null); });
+    bigDrop('vodbrowse:' + String(id).replace(/[^A-Za-z0-9_-]/g, '') + ':');            // its categories, each kept on its own
     idbSet('epg:' + id, null); idbSet('epgAsked:' + id, null);
     if (typeof Net !== 'undefined' && Net.port) ['main', 'pub'].forEach(function (kind) { fetch('http://127.0.0.1:' + Net.port + '/guide/drop?pl=' + encodeURIComponent(id) + '&kind=' + kind, { cache: 'no-store' }).catch(function () {}); });
     // Its restore points and draft history (see webedit.js; on the helper's storage, or the browser's) go with it.
@@ -595,6 +596,17 @@ var Store = (function () {
     });
   }
 
+  /* Every key on the helper's storage that starts with prefix, let go (a big portal's categories, each kept on its own:
+     app/js/vod.js catKey).  Nothing without the helper. */
+  function bigDrop(prefix) {
+    if (!kvOn()) return Promise.resolve(0);
+    return kv('/kv/list?p=' + encodeURIComponent(prefix)).then(function (r) { return r.ok ? r.json() : { items: [] }; }).then(function (j) {
+      var l = ((j && j.items) || []).filter(function (x) { return String(x.k).indexOf(prefix) === 0; });
+      l.forEach(function (x) { bigSet(x.k, null); });
+      return l.length;
+    }).catch(function () { return 0; });
+  }
+
   function freeze() { frozen = true; }
   return {
     freeze: freeze,
@@ -632,6 +644,6 @@ var Store = (function () {
       keep.forEach(attach);
       editsRev++;
     },
-    idbGet: idbGet, idbSet: idbSet, bigGet: bigGet, bigSet: bigSet, DEFAULTS: DEFAULTS
+    idbGet: idbGet, idbSet: idbSet, bigGet: bigGet, bigSet: bigSet, bigDrop: bigDrop, DEFAULTS: DEFAULTS
   };
 })();

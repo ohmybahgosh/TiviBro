@@ -114,12 +114,19 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     await page.waitForTimeout(4000);                                             // the last save of what was read (it waits for the remote to rest)
     /* Discussion #248: started again (a restart or an update), a category read to its end is kept with where its
        reading got to: it isn't read again from its newest 2,000, and its count has no "+" (nothing more to come). */
-    await ev(() => { window.__again = 0; const info = Log.info; Log.info = function (a, m) { if (/^Category 11: /.test(String(m))) window.__again++; return info.apply(this, arguments); }; });
+    await ev(() => { window.__again = 0; const info = Log.info; Log.info = function (a, m) { if (/^Category 11: /.test(String(m)) && !/kept on the TV/.test(String(m))) window.__again++; return info.apply(this, arguments); }; });
     await ev(() => Vod.reset());
     await ev(() => Views.switchTab('settings')); await page.waitForTimeout(300);
     await ev(() => Views.switchTab('movies')); await page.waitForTimeout(8000);
     const again = await ev(() => ({ reads: window.__again, row: (Vod._test.catList().find((c) => String(c.id) === '11') || {}).count }));
     ok('after a restart, a category read to its end is not read again', again.reads === 0 && String(again.row) === '2084', JSON.stringify(again));
+    /* Discussion #248 ("after update again old scanning lost"): the playlist loaded again, at the start when it's due or
+       on its schedule, used to throw every category read away.  They stay; only the category list is read again. */
+    await ev(() => { window.__again = 0; Vod.reset(true); });
+    await ev(() => Views.switchTab('settings')); await page.waitForTimeout(300);
+    await ev(() => Views.switchTab('movies')); await page.waitForTimeout(3000);
+    const fresh = await ev(() => ({ reads: window.__again, row: (Vod._test.catList().find((c) => String(c.id) === '11') || {}).count }));
+    ok('after the playlist loads again, a category read is still there, not read again', fresh.reads === 0 && String(fresh.row) === '2084', JSON.stringify(fresh));
     // Starting again with no categories kept from before (the ones read above would otherwise need no reading).
     await ev(() => { Store.settings.groupsOnOk = true; localStorage.setItem('tivibro.vodCat.movie', '_my'); return Store.bigSet('vodbrowse:' + String(Store.playlist.id).replace(/[^A-Za-z0-9_-]/g, '') + ':movie', null); });
     await ev(() => Vod.reset());

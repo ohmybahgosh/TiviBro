@@ -74,7 +74,7 @@ function list(prefix, cb) {
 function handle(req, res, ALLOW, log) {
   var u = req.url.split('?'), route = u[0], m = /(?:^|&)k=([^&]*)/.exec(u[1] || ''), k = m ? decodeURIComponent(m[1]) : '';
   if (req.method === 'GET' && route === '/kv/list') {
-    var pm = /(?:^|&)p=([A-Za-z0-9:_-]{1,40})(?:&|$)/.exec(u[1] || '');
+    var pm = /(?:^|&)p=([A-Za-z0-9:_-]{1,80})(?:&|$)/.exec(u[1] || '');
     if (!pm) return send(res, ALLOW, 400, { error: 'bad prefix' });
     if (!onDisk()) return send(res, ALLOW, 200, { items: [] });
     return list(pm[1], function (items) { send(res, ALLOW, 200, { items: items }); });
