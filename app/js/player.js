@@ -710,7 +710,8 @@ var Player = (function () {
     var item = cur.meta && cur.meta.item || {}, container = item.ext || item.container_extension || ((/\.([a-z0-9]{2,4})$/i.exec(String(item.file || '')) || [])[1] || '').toLowerCase();
     if (!cur.live && (/\.mkv(\?|#|$)/i.test(url) || /^mkv$/i.test(container)) && typeof MkvSubs !== 'undefined') reader = MkvSubs;
     else if (!cur.live && typeof Mp4Subs !== 'undefined' && Mp4Subs.isMp4(url, container)) reader = Mp4Subs;
-    if (reader && !onBox) subs = reader.extract(url, video, loadNative, container);       // the box shows a file's own subtitles itself (not yet)
+    // On a box too: the subtitle lines are drawn by the page (subs.js) on the box player's clock.
+    if (reader) subs = reader.extract(url, video, loadNative, container);
     else loadNative(play);
     var at0 = video.audioTracks, onAdd = at0 && at0.addEventListener ? U.debounce(tracks, 300) : null;
     if (onAdd) at0.addEventListener('addtrack', onAdd);
