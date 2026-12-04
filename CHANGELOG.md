@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased
-
-- **The set-up screen's Report a problem offers Send a report now too** (issue #256): on a TV with no playlist yet it still opened only the phone's code.
-
-## 0.6.0 (alpha 274, 2026-12-04)
+## 0.6.0 (alpha 275, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 274
+### New in alpha 275
+
+- **The set-up screen's Report a problem offers Send a report now too** (issue #256): on a TV with no playlist yet it still opened only the phone's code.
+
+### In alpha 274
 
 - **Report a problem sends with one press** (issue #256): it showed only a code to scan with a phone.  It now offers Send a report now, straight from the TV with the log, as after a crash, or Report with my phone to describe what happened.
 
