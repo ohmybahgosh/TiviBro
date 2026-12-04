@@ -160,6 +160,7 @@ class TvActivity : Activity() {
         @JavascriptInterface fun boxRate(r: Double) { activity.runOnUiThread { activity.box.rate(r.toFloat()) } }
         @JavascriptInterface fun boxStop() { activity.runOnUiThread { activity.box.stop() } }
         @JavascriptInterface fun boxAudio(id: String) { activity.runOnUiThread { activity.box.audio(id) } }
+        @JavascriptInterface fun boxText(id: String) { activity.runOnUiThread { activity.box.text(id) } }
         @JavascriptInterface fun boxRect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) { activity.runOnUiThread { activity.box.rect(x, y, w, h, pageWidth) } }
         /** The sounds the box decodes or passes on to the receiver, as JSON (BoxPlayer.caps). */
         @JavascriptInterface fun boxCaps(): String = BoxPlayer.caps(activity)

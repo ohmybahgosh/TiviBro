@@ -39,6 +39,7 @@ var BoxVideo = (function () {
     if (s.err && !o.err) fire('error');
     // The tracks known: the player picks the preferred one (preferAudio), as after the element's addtrack.
     if ((s.audio || []).length && !(o.audio || []).length && att.tracks) att.tracks();
+    texts(s);
     place();
   }
   /* The picture where the video element is, sent when it moved (the guide's corner, full screen, a preview). */
@@ -100,6 +101,33 @@ var BoxVideo = (function () {
     att.timer = setInterval(poll, 250);
     fire('loadstart');
   }
+  /* The box's subtitle tracks (HLS and DASH subtitles, a file's own) as the video element's text tracks, so the
+     Subtitles menu lists them and the page draws them (subs.js) as any other: made once the box knows them, the one
+     showing chosen on the box (Platform.box.text), and its lines added as cues on the box's clock.  The box only says
+     what is on screen now, so a line runs from when it came until the next one replaces it (its end set then) or
+     the screen clears (taken off).  The last 30 lines are kept. */
+  function texts(s) {
+    var l = s.text || [], v = att.video;
+    if (l.length && !att.text && v.addTextTrack) {
+      att.text = {};
+      l.forEach(function (t) {
+        var tr = v.addTextTrack('subtitles', t.label || '', t.lang || ''); tr.mode = 'disabled';
+        att.text[t.id] = tr;
+      });
+    }
+    if (!att.text) return;
+    var want = '';
+    Object.keys(att.text).forEach(function (id) { if (att.text[id].mode === 'showing') want = id; });
+    if (want !== (att.textOn || '')) { att.textOn = want; att.subCue = null; att.subText = ''; Platform.box.text(want); return; }
+    if (!want) return;
+    var tr = att.text[want], line = (s.sub || []).map(function (c) { return String(c.t); }).join('\n'), pos = +s.pos || 0;
+    if (line === att.subText) return;
+    att.subText = line;
+    if (att.subCue) { if (line) att.subCue.endTime = Math.max(att.subCue.startTime + 0.05, pos); else try { tr.removeCue(att.subCue); } catch (e) {} }
+    att.subCue = null;
+    if (line && typeof VTTCue !== 'undefined') { try { att.subCue = new VTTCue(pos, pos + 3600, line); tr.addCue(att.subCue); } catch (e) {} }
+    while (tr.cues && tr.cues.length > 30) { try { tr.removeCue(tr.cues[0]); } catch (e) { break; } }
+  }
   /* The closed captions the box's player shows now (BoxPlayer ccJson), as captions.js gives a screen: { key, lines:
      [{ row 1-15, col 0-31, text }] }, for player.js ccDraw.  null when none are showing.  Lines without a place go at
      the bottom, in order; a line as a fraction of the height or a row number (negative from the bottom). */
@@ -121,6 +149,8 @@ var BoxVideo = (function () {
     clearInterval(a.timer);
     PROPS.forEach(function (k) { delete a.video[k]; });
     a.faded.forEach(function (x) { x[0].style.background = x[1]; });
+    // Its subtitle tracks can't be taken off the element: switched off and left out of the menus (Subs.retire).
+    if (a.text) Object.keys(a.text).forEach(function (id) { if (typeof Subs !== 'undefined' && Subs.retire) Subs.retire(a.text[id]); else a.text[id].mode = 'disabled'; });
     Platform.box.stop();
   }
   return { on: on, attach: attach, detach: detach, cc: cc, get attached() { return !!att; }, get ccSeen() { return !!(att && att.ccSeen); } };

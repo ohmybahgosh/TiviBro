@@ -87,6 +87,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     private var modeBefore = -1
     private var cues: List<Cue> = emptyList()
     private var ccPicked = false
+    private var textPick = ""
 
     /** Where the player is, as JSON, for the page (app/js/boxvideo.js): kept fresh by [tick]. */
     @Volatile var snapshot = "{\"state\":\"idle\"}"
@@ -118,7 +119,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         root.addView(sv, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         p.setVideoSurfaceView(sv)
         web.setBackgroundColor(Color.TRANSPARENT)
-        player = p; surface = sv; error = ""; errorCode = 0; cues = emptyList(); ccPicked = false
+        player = p; surface = sv; error = ""; errorCode = 0; cues = emptyList(); ccPicked = false; textPick = ""
         // The page's preferred sound language first (Settings > Audio and subtitles), before any track is picked.
         o.optString("lang").takeIf { it.isNotEmpty() }?.let { p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setPreferredAudioLanguage(it).build() }
         p.setMediaItem(MediaItem.fromUri(url))
@@ -190,15 +191,33 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
        the page reads and draws those, app/js/subs.js).  Their lines go to the page in the snapshot ("cc"), which draws
        them as it draws the TV's (player.js ccDraw), when Closed captions is on. */
     private fun pickCaptions(tracks: Tracks) {
-        if (ccPicked) return
+        if (ccPicked || textPick.isNotEmpty()) return
         val p = player ?: return
-        val grp = tracks.groups.firstOrNull { g ->
-            g.type == C.TRACK_TYPE_TEXT && (0 until g.length).any { val f = g.getTrackFormat(it); f.sampleMimeType == MimeTypes.APPLICATION_CEA608 || f.codecs == MimeTypes.APPLICATION_CEA608 }
-        } ?: return
+        val grp = tracks.groups.firstOrNull { g -> g.type == C.TRACK_TYPE_TEXT && (0 until g.length).any { isCc(g.getTrackFormat(it)) } } ?: return
         ccPicked = true
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
             .setOverrideForType(TrackSelectionOverride(grp.mediaTrackGroup, 0)).build()
     }
+
+    /* A subtitle track by its id from the snapshot ("<group>:<track>", the page's Subtitles menu), or "" for none:
+       the closed captions come back then, when the channel has them.  One text track plays at a time. */
+    fun text(id: String) {
+        val p = player ?: return
+        textPick = id; cues = emptyList()
+        if (id.isEmpty()) {
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT).build()
+            ccPicked = false; pickCaptions(p.currentTracks); tick(); return
+        }
+        val (g, t) = id.split(":").map { it.toIntOrNull() ?: -1 }.let { (it.getOrElse(0) { -1 }) to (it.getOrElse(1) { -1 }) }
+        val grp = p.currentTracks.groups.getOrNull(g) ?: return
+        if (grp.type != C.TRACK_TYPE_TEXT || t !in 0 until grp.length) return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            .setOverrideForType(TrackSelectionOverride(grp.mediaTrackGroup, t)).build()
+        tick()
+    }
+
+    // Is this one closed captions inside the video (CEA-608), not a subtitle track of its own.
+    private fun isCc(f: androidx.media3.common.Format) = f.sampleMimeType == MimeTypes.APPLICATION_CEA608 || f.codecs == MimeTypes.APPLICATION_CEA608
 
     // The captions on screen now: text, line (and whether it's a fraction of the height or a row) and position across.
     private fun ccJson(): JSONArray {
@@ -243,6 +262,16 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val state = when (p.playbackState) { Player.STATE_BUFFERING -> "buffering"; Player.STATE_READY -> "ready"; Player.STATE_ENDED -> "ended"; else -> "idle" }
         val dur = p.duration
         val audio = JSONArray()
+        // The subtitle tracks (HLS and DASH subtitles, a file's own), for the page's Subtitles menu; captions apart.
+        val text = JSONArray()
+        p.currentTracks.groups.forEachIndexed { g, grp ->
+            if (grp.type != C.TRACK_TYPE_TEXT) return@forEachIndexed
+            for (t in 0 until grp.length) {
+                val f = grp.getTrackFormat(t)
+                if (isCc(f)) continue
+                text.put(JSONObject().put("id", "$g:$t").put("lang", f.language ?: "").put("label", f.label ?: "").put("on", grp.isTrackSelected(t)))
+            }
+        }
         p.currentTracks.groups.forEachIndexed { g, grp ->
             if (grp.type != C.TRACK_TYPE_AUDIO) return@forEachIndexed
             for (t in 0 until grp.length) {
@@ -256,7 +285,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             .put("pos", p.currentPosition / 1000.0).put("dur", if (dur == C.TIME_UNSET) -1.0 else dur / 1000.0)
             .put("buf", p.bufferedPosition / 1000.0).put("live", p.isCurrentMediaItemLive)
             .put("w", p.videoSize.width).put("h", p.videoSize.height).put("rate", p.playbackParameters.speed.toDouble())
-            .put("audio", audio).put("cc", ccJson()).put("err", error).put("errCode", errorCode).toString()
+            .put("audio", audio).put("text", text).put(if (textPick.isEmpty()) "cc" else "sub", ccJson()).put("err", error).put("errCode", errorCode).toString()
         main.postDelayed(ticker, 200)
     }
 }

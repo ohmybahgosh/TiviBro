@@ -197,6 +197,8 @@ var Subs = (function () {
     return tr;
   }
   function gone(t) { return dead.indexOf(t) >= 0; }
+  // A track made elsewhere whose video ended (the box's own player's subtitles, boxvideo.js): off, and left out from now on.
+  function retire(t) { if (!t || gone(t)) return; try { t.mode = 'disabled'; } catch (e) {} dead.push(t); version++; }
   /* Subtitle files beside a My media video (service/sidecar.js; St Denis Medical's .srt that Plex showed and
      TiviBro didn't): q { source, path } for a movie or { source, handle } for an episode.  Each comes in as a
      track named for its language (and Forced or SDH), in the Subtitles menu, and one turns on as embedded
@@ -760,7 +762,7 @@ var Subs = (function () {
     try { localStorage.setItem(AMEMO, JSON.stringify(all)); } catch (e) {}
   }
 
-  return { addText: addText, fromAfar: fromAfar, pickFile: pickFile, sidecar: sidecar, memoFor: memoFor, remember: remember, audioFor: audioFor, rememberAudio: rememberAudio, showKey: showKey, find: find, gone: gone, forget: forget, refresh: applyDelay, fresh: fresh, timingOf: timingOf, autoOn: autoOn, timingMenu: timingMenu, lineUpMenu: lineUpMenu, langMenu: langMenu, reset: reset, restore: restore, setup: setup, test: test, forgetKept: forgetKept, setKey: setKey, signIn: signIn, langs: langs, langName: langName,
+  return { retire: retire, addText: addText, fromAfar: fromAfar, pickFile: pickFile, sidecar: sidecar, memoFor: memoFor, remember: remember, audioFor: audioFor, rememberAudio: rememberAudio, showKey: showKey, find: find, gone: gone, forget: forget, refresh: applyDelay, fresh: fresh, timingOf: timingOf, autoOn: autoOn, timingMenu: timingMenu, lineUpMenu: lineUpMenu, langMenu: langMenu, reset: reset, restore: restore, setup: setup, test: test, forgetKept: forgetKept, setKey: setKey, signIn: signIn, langs: langs, langName: langName,
     get delay() { return delay; }, get rate() { return rate; }, get timing() { return timingSummary(); }, setRate: setRate, draw: drawLines, get configured() { return !!state.key; }, get user() { return state.user || ''; }, get allowed() { return state.allowed || 0; },
     _test: { nameLang: nameLang, keepOn: keepOn, listed: listed, shortName: shortName, keep: keep, parse: parse, align: align, clean: clean, guess: guess, shift: shift, addTrack: addTrack, linesAt: linesAt, snapshot: snapshot, setRate: setRate, lineUp: lineUp, applyDelay: applyDelay } };
 })();

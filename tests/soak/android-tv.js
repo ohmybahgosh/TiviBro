@@ -43,7 +43,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       boxOpen: (u, o) => { window.__boxOpen = { u, o: JSON.parse(o) }; window.__box = { state: 'buffering', want: true, pos: 0, dur: -1, buf: 0, w: 0, h: 0, audio: [] }; },
       boxPlay: () => { window.__box.want = true; }, boxPause: () => { window.__box.want = false; window.__box.playing = false; },
       boxSeek: (s) => { window.__box.pos = s; window.__box.state = 'buffering'; }, boxRate: () => {}, boxStop: () => { window.__boxStops = (window.__boxStops || 0) + 1; window.__box = null; },
-      boxAudio: (id) => { window.__box.audio.forEach((t) => { t.on = t.id === id; }); }, boxRect: (x, y, w, h, pw) => { window.__boxRect = [x, y, w, h, pw]; },
+      boxAudio: (id) => { window.__box.audio.forEach((t) => { t.on = t.id === id; }); }, boxText: (id) => { (window.__boxText = window.__boxText || []).push(id); }, boxRect: (x, y, w, h, pw) => { window.__boxRect = [x, y, w, h, pw]; },
       boxState: () => JSON.stringify(window.__box || { state: 'idle' }),
       installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
@@ -150,15 +150,25 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       // Closed captions from the box's player: a placed line (row 14 of 15) and one without a place (the bottom row).
       window.__box.cc = [{ t: 'HELLO THERE', l: -2, lt: 1, p: 0.5 }, { t: '>> NEWS', l: null, lt: 1, p: null }]; await wait(300);
       const cc = BoxVideo.cc(), ccSeen = BoxVideo.ccSeen; window.__box.cc = []; await wait(300); const ccGone = BoxVideo.cc();
+      // Subtitle tracks from the box: listed as the element's text tracks, the one turned on chosen on the box, its lines drawn as cues.
+      window.__box.text = [{ id: '2:0', lang: 'es', label: 'Español', on: false }]; await wait(300);
+      const subTr = Array.from(v.textTracks).filter((t) => t.label === 'Español')[0];
+      if (subTr) subTr.mode = 'showing'; await wait(300);
+      window.__box.sub = [{ t: 'Hola' }]; window.__box.pos = 20; await wait(300);
+      window.__box.sub = [{ t: 'Adiós' }]; window.__box.pos = 22; await wait(300);
+      const subCues = subTr ? Array.from(subTr.cues).map((c) => [c.startTime, Math.round(c.endTime), c.text]) : null;
+      window.__box.sub = []; window.__box.pos = 24; await wait(300);
+      const subLeft = subTr ? subTr.cues.length : -1, subPicked = window.__boxText;
       v.currentTime = 600; await wait(150); window.__box.state = 'ready'; await wait(400);
       v.pause(); await wait(400); const paused = v.paused;
       window.__box.state = 'ended'; await wait(400);
       BoxVideo.detach();
+      const subRetired = subTr ? Subs.gone(subTr) && subTr.mode === 'disabled' : false;
       const back = { own: !Object.getOwnPropertyDescriptor(v, 'currentTime'), t: v.currentTime, stops: window.__boxStops, bg: v.style.background };
       Store.settings.boxPlayer = false; v.remove();
       // Dialogue boost is the box's own with its player: not through the converter.
       const conv = (function () { Store.settings.boxPlayer = true; const f = Dialog.fx; Dialog.fx = () => ({ b: 'medium' }); const r = Convert.noAc3(); Dialog.fx = f; return r; })();
-      return { usable, opened: window.__boxOpen, at, fr, cc, ccSeen, ccGone, paused, seen, back, rect: window.__boxRect, picked, noAc3: conv };
+      return { usable, opened: window.__boxOpen, at, fr, cc, ccSeen, ccGone, subCues, subLeft, subPicked, subRetired, paused, seen, back, rect: window.__boxRect, picked, noAc3: conv };
     }).catch((e) => ({ error: e.message }));
     ok('the box\'s own player plays behind the video element: time, length, size, buffer and tracks from it', bv.usable && bv.opened && bv.opened.o.ua === 'TB' && bv.at.t === 12.5 && bv.at.d === 5400 && bv.at.w === 3840 && bv.at.rs === 4 && bv.at.ahead > 27 && !bv.at.paused && bv.at.tracks === 2 && bv.fr, JSON.stringify(bv));
     ok('...its events reach the page (loadedmetadata, playing, timeupdate, seeked, pause, ended), and the picture is placed', ['loadedmetadata', 'playing', 'timeupdate', 'seeked', 'pause', 'ended'].every((e) => (bv.seen || []).indexOf(e) >= 0) && bv.paused && Array.isArray(bv.rect), JSON.stringify(bv.seen));
