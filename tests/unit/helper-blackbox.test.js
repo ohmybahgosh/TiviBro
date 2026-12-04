@@ -28,6 +28,15 @@ assert.equal(e.lv, 'error', 'as an error, so it is kept for the next problem rep
 assert.ok(/ended without closing/.test(e.e) && /30 s ago/.test(e.e), e.e);
 assert.ok(e.shots[0].rssMB < e.shots[5].rssMB && /public 3 of 6/.test(e.e) && /guide read/.test(e.e), 'memory climbing and what it was doing: ' + e.e);
 
+// What the freeze watch saw (freezewatch.js describe) comes right after the time, before the looks.
+{
+  logs.length = 0;
+  const w = box(); w.write();
+  t += 10000;
+  box({ watch: () => 'freeze watch: both stopped together' });
+  const said = logs[logs.length - 1].e;
+  assert.ok(/s ago; freeze watch: both stopped together; its last/.test(said), said);
+}
 // A helper that ends normally: nothing said next time.
 const b = box(); b.write(); b.close();
 logs.length = 0;

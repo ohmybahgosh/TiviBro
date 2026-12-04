@@ -36,6 +36,21 @@ const ended = (c, ms) => new Promise((r) => { const t = setTimeout(() => r(null)
   // Its watch ends with it.
   await new Promise((r) => setTimeout(r, 2500));
   assert.ok(kids.every((p) => { try { process.kill(+p, 0); return false; } catch (e) { return true; } }), 'the watch ends when the helper ends');
+  /* What the next helper says about the one before (describe(), for lag.js's "stopped without ending"): its last
+     heartbeat and its watch's last pass, written here as a helper and its loop would have left them. */
+  const says = (beatAgo, watchAgo) => {
+    const now = Math.floor(Date.now() / 1000);
+    fs.writeFileSync(path.join(dir, 'tivibro-helper-beat'), String(now - beatAgo));
+    if (watchAgo == null) { try { fs.unlinkSync(path.join(dir, 'tivibro-helper-watch')); } catch (e) {} } else fs.writeFileSync(path.join(dir, 'tivibro-helper-watch'), String(now - watchAgo));
+    return cp.execFileSync(process.execPath, ['-e', `const w = require(${JSON.stringify(W)}); w.start({ dir: ${JSON.stringify(dir)}${SH ? ', sh: ' + JSON.stringify(SH) : ''} }); console.log(w.describe()); process.exit(0);`]).toString().trim();
+  };
+  let d = says(588, 575);
+  assert.ok(/last heartbeat 588 s ago/.test(d) && /both stopped together/.test(d), 'a watch that stopped with the helper: ' + d);
+  d = says(600, 300);
+  assert.ok(/went on after the helper stopped/.test(d), 'a watch that went on: ' + d);
+  d = says(600, null);
+  assert.ok(/not running/.test(d), 'no watch on record: ' + d);
+  assert.ok(fs.existsSync(path.join(dir, 'tivibro-helper-watch')), 'the new watch writes its own first pass');
   fs.readdirSync(dir).forEach((f) => fs.unlinkSync(path.join(dir, f))); fs.rmdirSync(dir);
   console.log('all freeze watch checks passed (' + (process.env.FW_SH || (SH ? 'BusyBox sh' : '/bin/sh')) + ')');
 })().catch((e) => { console.error('FAIL ' + e.message); process.exit(1); });

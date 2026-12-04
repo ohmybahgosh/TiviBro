@@ -7,15 +7,20 @@
    helper logs it, so the next report says so.
    If webOS pauses the helper and the loop together (TiviBro in the background), the loop notices it slept far longer
    than it asked, and starts counting again instead of stopping a helper that was only paused.  Ends by itself when the
-   helper ends.  Only where /bin/sh is (webOS, Linux).  Plain ES5 for Node 0.12 (webOS 4). */
+   helper ends.  Only where /bin/sh is (webOS, Linux).
+   The loop also writes the time of each of its own passes (tivibro-helper-watch).  When a helper stops without
+   ending, the next one compares the two (describe(), added to lag.js's "stopped without ending"): a loop that
+   stopped with the helper says webOS stopped them both, which no watch beside the helper can get past (issue #209:
+   a 1 GB webOS 6 TV whose helper froze for seven minutes and the watch never fired).  Plain ES5 for Node 0.12. */
 'use strict';
 var fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 var BEAT = 15000, STUCK = 180, NAP = 30;
 
 /* The shell loop: $1 the helper's pid, $2 the heartbeat file, $3 the note, $4 how long to sleep, $5 seconds without a
-   heartbeat that mean frozen.  A sleep that took more than twice as long as asked means it was paused too. */
-var LOOP = 'P=$1; F=$2; N=$3; S=$4; X=$5; L=$(date +%s); ' +
-  'while kill -0 "$P" 2>/dev/null; do sleep "$S"; T=$(date +%s); ' +
+   heartbeat that mean frozen, $6 the file for its own passes.  A sleep that took more than twice as long as asked
+   means it was paused too. */
+var LOOP = 'P=$1; F=$2; N=$3; S=$4; X=$5; W=$6; L=$(date +%s); echo $L > "$W"; ' +
+  'while kill -0 "$P" 2>/dev/null; do sleep "$S"; T=$(date +%s); echo $T > "$W"; ' +
   'if [ $((T - L)) -gt $((S * 2)) ]; then L=$T; continue; fi; L=$T; ' +
   'B=$(cat "$F" 2>/dev/null); case "$B" in ""|*[!0-9]*) continue;; esac; ' +
   'if [ $((T - B)) -gt "$X" ]; then echo $((T - B)) > "$N"; kill -9 "$P"; exit 0; fi; done';
@@ -25,7 +30,11 @@ function start(o) {
   o = o || {};
   var sh = o.sh || '/bin/sh';
   if (!fs.existsSync(sh)) return false;
-  var dir = o.dir || os.tmpdir(), beat = path.join(dir, 'tivibro-helper-beat'), note = path.join(dir, 'tivibro-helper-stopped');
+  var dir = o.dir || os.tmpdir(), beat = path.join(dir, 'tivibro-helper-beat'), note = path.join(dir, 'tivibro-helper-stopped'), watch = path.join(dir, 'tivibro-helper-watch');
+  // What the helper before and its loop left (their last times), for describe(), before this helper writes its own.
+  var secs = function (f) { try { var v = +String(fs.readFileSync(f, 'utf8')).trim(); return v > 0 ? v : 0; } catch (e) { return 0; } };
+  before = { beat: secs(beat), watch: secs(watch), now: Math.floor(Date.now() / 1000) };
+  try { fs.unlinkSync(watch); } catch (e) {}
   // The helper before froze and this loop stopped it: said once, then the note goes.
   try {
     var secs = +String(fs.readFileSync(note, 'utf8')).trim();
@@ -37,11 +46,25 @@ function start(o) {
   write();
   var t = setInterval(write, o.beat || BEAT); if (t.unref) t.unref();
   try {
-    var c = cp.spawn(sh, ['-c', LOOP, 'tivibro-freezewatch', String(process.pid), beat, note, String(o.nap || NAP), String(o.stuck || STUCK)], { stdio: 'ignore' });
+    var c = cp.spawn(sh, ['-c', LOOP, 'tivibro-freezewatch', String(process.pid), beat, note, String(o.nap || NAP), String(o.stuck || STUCK), watch], { stdio: 'ignore' });
     c.on('error', function (e) { if (o.log) o.log({ lv: 'warn', event: 'freeze watch did not start', e: e.message }); });
     if (c.unref) c.unref();
   } catch (e) { if (o.log) o.log({ lv: 'warn', event: 'freeze watch did not start', e: e.message }); return false; }
   return true;
 }
 
-module.exports = { start: start };
+/* The helper before's last heartbeat and its loop's last pass, in words, for lag.js's "stopped without ending" line:
+   '' when this helper didn't start the watch or nothing was left. */
+var before = null;
+function describe() {
+  if (!before || !before.beat) return '';
+  var b = before.now - before.beat, w = before.watch ? before.now - before.watch : -1;
+  var text = 'freeze watch: its last heartbeat ' + b + ' s ago, ';
+  if (w < 0) return text + 'no pass of the watch on record (it was not running)';
+  text += 'the watch\'s last pass ' + w + ' s ago';
+  // The loop passes every NAP seconds: one that stopped within two passes of the heartbeat stopped with the helper.
+  if (Math.abs(b - w) <= NAP * 2 + 15) return text + ' (both stopped together: webOS stopped or paused the helper and its watch)';
+  return text + (b - w >= STUCK ? ' (the watch went on after the helper stopped)' : ' (the watch stopped a little after the helper)');
+}
+
+module.exports = { start: start, describe: describe };

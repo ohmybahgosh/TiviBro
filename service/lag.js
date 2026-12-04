@@ -53,7 +53,11 @@ function blackbox(o) {
     if (was && was.open && Array.isArray(was.shots) && was.shots.length) {
       var last = was.shots[was.shots.length - 1];
       o.log({ lv: 'error', event: 'helper before stopped without ending', shots: was.shots,
-        e: 'the helper before ended without closing (frozen and stopped by webOS, or the TV lost power) ' + Math.round((now() - last.t) / 1000) + ' s ago; its last ' + was.shots.length + ' looks, oldest first: ' +
+        e: 'the helper before ended without closing (frozen and stopped by webOS, or the TV lost power) ' + Math.round((now() - last.t) / 1000) + ' s ago; ' +
+          // What the freeze watch saw (freezewatch.js describe): whether its loop stopped with the helper.  First, so a
+          // report that shortens the line still has it.
+          (o.watch ? (function () { try { var w = o.watch(); return w ? w + '; ' : ''; } catch (e) { return ''; } })() : '') +
+          'its last ' + was.shots.length + ' looks, oldest first: ' +
           JSON.stringify(was.shots.map(function (x) { var c = {}; Object.keys(x).forEach(function (k) { if (k !== 't') c[k] = x[k]; }); c.ago = Math.round((last.t - x.t) / 1000) + ' s before'; return c; })).slice(0, 560) });
     }
   } catch (e) {}

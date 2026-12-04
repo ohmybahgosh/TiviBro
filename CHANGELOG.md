@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Reports say more about a network helper that stopped** (issue #209): when the helper froze or was stopped, the next report now says whether the watch beside it stopped at the same moment, which tells a freeze inside TiviBro from the TV stopping both.
+
 ## 0.6.0 (alpha 270, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -304,7 +304,7 @@ function recentLine(x) {
   path = (q >= 0 ? path.slice(0, q) : path).split('/').pop().slice(0, 40);
   return (x.s || '...') + ' ' + path + (action ? '?action=' + action[1] : '');
 }
-var box = Lag.blackbox({ file: require('path').join(__dirname, 'helper-state.json'), spare: require('path').join(require('os').tmpdir(), 'tivibro-helper-state.json'), log: function (o) { proxy.log(o); }, doing: lagDoing,
+var box = Lag.blackbox({ file: require('path').join(__dirname, 'helper-state.json'), spare: require('path').join(require('os').tmpdir(), 'tivibro-helper-state.json'), log: function (o) { proxy.log(o); }, doing: lagDoing, watch: require('./freezewatch').describe,
   recent: function () { return proxy.LOG.slice(-4).map(recentLine); } });
 proxy.watchLog(function () { box.mark(); });
 process.on('exit', function () { box.close(); });
