@@ -461,6 +461,34 @@ function showItems(L, cat, cb, max, from) {
     cb(null, items);
   }, 'series', max, from); });
 }
+/* A search of the whole portal (Ministra's get_ordered_list with search=): what Search finds on a big portal browsed by
+   category, read or not (discussion #248: movies from folders read before weren't found after a restart, and ones in
+   folders never read never could be).  The first SEARCH_PAGES pages; kept as a list of their own, so playing one
+   finds its link (findItem), and only the last SEARCH_KEEP searches are kept.  type: 'vod' or 'series'. */
+var SEARCH_PAGES = 3, SEARCH_KEEP = 8;
+function searchItems(L, type, text, cb) {
+  var V = type === 'series' ? seriesOf(L) : vodOf(L), key = 'search:' + text.toLowerCase(), hit = V.lists[key], out = [];
+  if (hit && Date.now() - hit.at < VOD_FOR) return cb(null, hit.items);
+  (function page(p) {
+    var q = { type: type, action: 'get_ordered_list', category: '*', genre: '*', sortby: 'added', fav: 0, p: p, search: text };
+    if (type === 'series') { q.movie_id = 0; q.season_id = 0; q.episode_id = 0; }
+    act(L, q, function (e, js) {
+      if (e) return p === 1 ? cb(e) : finish();
+      var d = js && Array.isArray(js.data) ? js.data : [], total = +(js && js.total_items) || 0, per = +(js && js.max_page_items) || d.length || 1;
+      out = out.concat(d);
+      if (d.length && p < SEARCH_PAGES && p * per < total) return page(p + 1);
+      finish();
+    });
+  })(1);
+  function finish() {
+    var items = out.filter(function (x) { return x && x.id != null; }).map(function (x) { var y = slim(x, L); if (type === 'series') { y.series = true; y.module = 'series'; } return y; });
+    if (type !== 'series') { items.forEach(function (x) { if (x.cmd) V.cmd[x.id] = x.cmd; if (x.tmp !== -1) V.tmp[x.id] = x.tmp; }); keepCmds(L); }
+    var old = Object.keys(V.lists).filter(function (k) { return k.indexOf('search:') === 0; });
+    if (old.length >= SEARCH_KEEP) old.sort(function (a, b) { return V.lists[a].at - V.lists[b].at; }).slice(0, old.length - SEARCH_KEEP + 1).forEach(function (k) { delete V.lists[k]; });
+    V.lists[key] = { at: Date.now(), items: items };
+    cb(null, items);
+  }
+}
 function findItem(L, id, show) {
   var V = vodOf(L), S = seriesOf(L), hit = null;
   [show ? S.lists : null, V.lists, show ? null : S.lists].forEach(function (lists) {
@@ -566,6 +594,21 @@ function xc(L, q, res, ALLOW, log) {
   if (a === 'get_vod_categories') return vodCats(L, function (e, c) { noted(); e ? fail(e) : send(res, ALLOW, 200, c); });
   if (a === 'get_series_categories') return seriesCats(L, function (e, c) { noted(); e ? fail(e) : send(res, ALLOW, 200, c); });
   if (a === 'get_series') return showItems(L, cat, function (e, items) { e ? fail(e) : send(res, ALLOW, 200, items.map(asShow)); }, max, from);
+  /* search_vod / search_series &q=<words>: the portal's own search (searchItems), as get_vod_streams / get_series rows.
+     Shows from a portal with no shows module of its own are its titles marked as shows. */
+  if (a === 'search_vod' || a === 'search_series') {
+    var text = String(q.q || '').trim().slice(0, 60);
+    if (text.length < 2) return send(res, ALLOW, 200, []);
+    var shows = a === 'search_series', S2 = seriesOf(L);
+    var go = function () {
+      searchItems(L, shows && S2.own ? 'series' : 'vod', text, function (e, items) {
+        if (e) return fail(e);
+        send(res, ALLOW, 200, items.filter(function (x) { return shows ? x.series : !x.series; }).map(shows ? asShow : asMovie));
+      });
+    };
+    if (shows && S2.own === null) return seriesCats(L, function () { go(); });
+    return go();
+  }
   if (a === 'get_vod_streams') {
     return vodItems(L, cat, function (e, items) {
       if (e) return fail(e);

@@ -98,6 +98,8 @@ function create(o) {
       if (q.movie_id !== '505' && q.movie_id !== '520') return js(res, { total_items: 0, data: [] });
       return js(res, { total_items: 2, data: [{ id: q.movie_id + ':1', name: 'Season 1', series: [1, 2, 3], cmd: 'eyJzZWFzb24iOjF9' }, { id: q.movie_id + ':2', name: 'Season 2', series: [1, 2], cmd: 'eyJzZWFzb24iOjJ9' }] });
     }
+    // The portal's search (search=): titles whose name has the words, every category.
+    if (q.type === 'vod' && q.action === 'get_ordered_list' && q.search) { seen.searches = (seen.searches || 0) + 1; return page(vods.filter(function (x) { return x.name.toLowerCase().indexOf(String(q.search).toLowerCase()) >= 0; }), q.p, res); }
     if (q.type === 'vod' && q.action === 'get_ordered_list') return page(vods.filter(function (x) { return q.category === '*' || !q.category || x.category_id === q.category; }), q.p, res);
     /* xtreamVod: a portal built on an Xtream panel (issue #118): its movies' commands are base64 JSON with the
        stream_id, and "/media/file_<id>.mpg" gets no link ("nothing_to_play"), as do titles past 520. */

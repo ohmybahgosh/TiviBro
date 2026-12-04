@@ -447,7 +447,14 @@ var Store = (function () {
     if (!isFile(u) || files().indexOf(u) >= 0) return;
     var r = fileCall('/live/forget-file', { u: u }); if (r) r.catch(function () {});
   }
-  function keepFiles() { var r = fileCall('/live/keep-files', { keep: files() }); if (r) r.catch(function () {}); }
+  /* Only while a playlist is a file (issues #256, #268: a webOS 5 TV's helper stopped answering for good a few seconds
+     after this call, two minutes after the set-up screen opened, every time; not proven, so it's said in the log). */
+  function keepFiles() {
+    var keep = files();
+    if (!keep.length) return;
+    if (window.Log) Log.info('store', 'Asking the helper to let go of playlist files no playlist uses');
+    var r = fileCall('/live/keep-files', { keep: keep }); if (r) r.catch(function () {});
+  }
   /* A playlist removed: its settings, edits, channel list, guides and Movies and Shows lists everywhere they're kept
      (this browser, the helper's storage), its restore points, and a file it was sent as. */
   function removePlaylist(id) {

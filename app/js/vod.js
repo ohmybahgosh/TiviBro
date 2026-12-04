@@ -825,10 +825,26 @@ var Vod = (function () {
     var ks = offered().filter(function (k) { return !data[k]; });
     return ks.length > 0 && ks.every(function (k) { var ps = sources(k); return ps.length > 0 && ps.every(function (p) { return helped(p) && p.type !== 'stalker'; }); });   // a portal: loaded (or browsed by category, issue #118), never read whole to search
   }
+  /* A big portal browsed by category is loaded (issue #118): Search asks the portal itself as well (findRemote),
+     since only the categories opened are in memory (discussion #248: movies from folders read before a restart, or
+     never read, weren't found). */
+  function portalSearch() { return ['movie', 'series'].some(function (k) { var d = data[k]; return !!(d && d.browse && d.p && d.p.type === 'stalker'); }); }
+  // The portal's own search (service/stalker.js search_vod / search_series): its titles with every word in the name.
+  function portalFind(k, words, out) {
+    var d = data[k];
+    if (!d || !d.browse || !d.p || d.p.type !== 'stalker') return Promise.resolve();
+    return U.getJSON(Source.api(d.p, k === 'series' ? 'search_series' : 'search_vod', '&q=' + encodeURIComponent(words.join(' '))), 60000).then(function (list) {
+      rowsOf(k, list || [], d.adultCat).forEach(function (it) {
+        var n = String(it.name || '').toLowerCase();
+        if (it.adult || (kidsOn() && !Profiles.catOk(k, it.cat)) || !words.every(function (w) { return n.indexOf(w) >= 0; })) return;
+        out.push({ it: it, kind: k });
+      });
+    }, function (e) { Log.warn('vod', 'Search on the portal: ' + (e && e.message || e)); });
+  }
   function findRemote(text) {
     var words = String(text || '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
     var ks = offered().filter(function (k) { return !data[k]; }), out = [];
-    return Promise.all(ks.map(function (k) {
+    return Promise.all(['movie', 'series'].map(function (k) { return portalFind(k, words, out); }).concat(ks.map(function (k) {
       return Promise.all(sources(k).map(function (p, n) {
         var body = listBody(k, p, false); body.words = words; body.max = 200;
         return postJSON('http://127.0.0.1:' + Net.port + '/vod/find', body, 120000).then(function (j) {
@@ -836,7 +852,7 @@ var Vod = (function () {
           (j && j.rows || []).forEach(function (r) { var it = rowItem(k, r); if (n) it.pl = p.id; out.push({ it: it, kind: k }); });
         }, function (e) { Log.warn('vod', 'Search through the helper: ' + (e && e.message || e)); });
       }));
-    })).then(function () { return out; });
+    }))).then(function () { return out; });
   }
   // Without the helper: the full list is cached in the browser's storage and kept in memory.
   // force: ask the provider even when a copy is kept (the helper had none).  An empty copy is never kept as fresh.
@@ -2020,5 +2036,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, readChip: readChip, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, saveNow: saveNow, keptBrowse: keptBrowse, loadKept: loadKept, browseCat: browseCat, trimKept: trimKept, catKey: catKey, touch: touch, loadOne: loadOne, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); else heldBrowse = {}; gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, readChip: readChip, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, saveNow: saveNow, keptBrowse: keptBrowse, loadKept: loadKept, browseCat: browseCat, trimKept: trimKept, catKey: catKey, touch: touch, loadOne: loadOne, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, portalSearch: portalSearch, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); else heldBrowse = {}; gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();

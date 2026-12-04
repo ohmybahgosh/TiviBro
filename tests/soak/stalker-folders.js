@@ -127,6 +127,9 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     await ev(() => Views.switchTab('movies')); await page.waitForTimeout(3000);
     const fresh = await ev(() => ({ reads: window.__again, row: (Vod._test.catList().find((c) => String(c.id) === '11') || {}).count }));
     ok('after the playlist loads again, a category read is still there, not read again', fresh.reads === 0 && String(fresh.row) === '2084', JSON.stringify(fresh));
+    // Search on a big portal asks the portal too: a film in a category never opened here is found (discussion #248).
+    const found = await ev(() => Vod.findRemote('portal title 7').then((l) => l.filter((x) => x.kind === 'movie').map((x) => x.it.name)));
+    ok('Search finds a film from a category never read, through the portal\'s own search', found.indexOf('Portal Title 7') >= 0, JSON.stringify(found.slice(0, 5)));
     // Starting again with no categories kept from before (the ones read above would otherwise need no reading).
     await ev(() => { Store.settings.groupsOnOk = true; localStorage.setItem('tivibro.vodCat.movie', '_my'); return Store.bigSet('vodbrowse:' + String(Store.playlist.id).replace(/[^A-Za-z0-9_-]/g, '') + ':movie', null); });
     await ev(() => Vod.reset());

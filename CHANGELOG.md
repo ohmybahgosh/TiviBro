@@ -6,6 +6,8 @@ Pre-release: expect rough edges, and keep a backup before installing.
 
 ### New in alpha 274
 
+- **Search finds any movie or show on a big portal** (discussion #248): on a portal browsed by folder, Search only knew the folders open in memory, so after a restart movies from folders read earlier weren't found.  It now asks the portal's own search too, so it finds titles from every folder, read or not.
+
 - **A collection's folders open at once once the collection has been read** (discussion #248): after reading a whole collection (16,714 English movies), opening its Action or Drama folder read that folder from the portal all over again.  When the portal says which folders each title is in, a folder now comes straight from the collection already read, complete, with nothing to scan.
 
 ### In alpha 273

@@ -65,6 +65,10 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
     const rom = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_streams&category_id=10~2', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
     ok('…and a folder is read by its genre', rom.length === 10, rom.length);
     const films = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_streams&category_id=10', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
+    const found = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=search_vod&q=title%2022', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
+    ok('search_vod: the portal\'s own search, every category (discussion #248)', found.length === 1 && found[0].name === 'Portal Title 22' && mf.seen.searches === 1, JSON.stringify(found));
+    const shows = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=search_series&q=title%2020', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
+    ok('search_series: a portal without a shows module finds its titles marked as shows', shows.length === 1 && shows[0].series_id === '520', JSON.stringify(shows));
     ok('…and a collection\'s titles say which folders they are in (cat_genres; title 5 is a show)', films.length === 14 && films.filter((x) => x.cat_genres === '1').length === 4 && films.filter((x) => x.cat_genres === '2').length === 10, JSON.stringify(films.map((x) => x.cat_genres)));
     const again = mf.seen.genreAsks;
     await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_categories', null, { 'X-TiviBro-Ctl': 'secret' });

@@ -236,9 +236,15 @@ var Search = (function () {
     if (filter === 'all' || filter === 'movies') {
       var vs = [];
       // A TV short of memory: the helper's matches (they arrive a moment later), not every title.
-      var lean = Vod.lean && Vod.lean();
-      if (lean && remoteVod.q !== q) askVod(q);
-      (lean ? (remoteVod.q === q ? remoteVod.items : []) : Vod.allItems()).forEach(function (x) {
+      var lean = Vod.lean && Vod.lean(), portal = !lean && Vod.portalSearch && Vod.portalSearch();
+      if ((lean || portal) && remoteVod.q !== q) askVod(q);
+      var pool = lean ? (remoteVod.q === q ? remoteVod.items : []) : Vod.allItems();
+      // A big portal: what the portal's own search found (a moment later) too, besides the categories opened.
+      if (portal && remoteVod.q === q) {
+        var seen = {}; pool.forEach(function (x) { seen[x.kind + ':' + x.it.id] = 1; });
+        pool = pool.concat(remoteVod.items.filter(function (x) { return !seen[x.kind + ':' + x.it.id]; }));
+      }
+      pool.forEach(function (x) {
         var t = x.it.name || '', m = quality(t, q, word);
         if (m >= 0) vs.push({ x: x, m: m, len: t.length });
       });
