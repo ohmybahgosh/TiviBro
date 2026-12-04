@@ -22,6 +22,8 @@ function create(o) {
   for (var v = 1; v <= (+o.titles || 30); v++) vods.push({ id: String(500 + v), name: 'Portal Title ' + v, category_id: v <= 15 ? '10' : '11', cmd: o.xtreamVod ? Buffer.from('{"type":"movie","stream_id":"' + (500 + v) + '","stream_source":null}').toString('base64') : v === 3 ? 'eyJ0eXBlIjoibW92aWUiLCJpZCI6NTAzfQ==' : '/media/file_' + (500 + v) + '.mpg',
     screenshot_uri: 'http://img.example/' + v + '.jpg', rating_imdb: '7.' + (v % 10), added: '2026-10-' + ('0' + (v % 28 + 1)).slice(-2) + ' 12:00:00', is_series: v === 5 || v === 20 ? '1' : '0',
     year: '2020', description: 'About title ' + v, director: 'A. Director', actors: 'Someone', genres_str: 'Drama', time: 95 });
+  // o.folders: the Films titles say which of its folders they're in, as Ministra does (cat_genre_id_1: Romance 1-5, Thriller 6-15).
+  if (o.folders) vods.forEach(function (x, i) { if (x.category_id === '10') x.cat_genre_id_1 = i < 5 ? '1' : '2'; });
   /* o.staticVod: rows that say they need no temporary link (both flags '0') with an address of their own; title 2
      needs one (use_http_tmp_link '1'). */
   if (o.staticVod) vods.forEach(function (x, i) { x.use_http_tmp_link = i === 1 ? '1' : '0'; x.use_load_balancing = '0'; x.cmd = 'ffmpeg http://cdn.example/movie/' + x.id + '.mp4'; });

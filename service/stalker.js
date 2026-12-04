@@ -264,7 +264,15 @@ function slim(x, L) {
   return { id: String(x.id), name: String(x.name || x.o_name || 'Untitled'), cover: art(L, x.screenshot_uri) || art(L, x.cover) || art(L, x.screenshot) || '',
     rating: String(x.rating_imdb || x.rating_kinopoisk || x.rating || ''), cat: String(x.category_id || ''), added: when(x.added), series: +x.is_series === 1 || x.is_series === true,
     year: String(x.year || '').slice(0, 4), plot: String(x.description || '').slice(0, 1500), cmd: String(x.cmd || ''), director: String(x.director || ''), cast: String(x.actors || ''),
-    genre: String(x.genres_str || x.genre || ''), mins: +x.time || 0, tmp: tmpOf(x) };
+    genre: String(x.genres_str || x.genre || ''), mins: +x.time || 0, tmp: tmpOf(x), cg: catGenres(x) };
+}
+/* The category's folders a title is in (Ministra's cat_genre_id_1 to 4: the ids get_genres_by_category_alias gives,
+   subFolders), "5,12", or '' when the portal doesn't say.  With them the app fills a folder from its collection
+   already read, instead of reading the folder again (discussion #248). */
+function catGenres(x) {
+  var out = [];
+  for (var i = 1; i <= 4; i++) { var g = x['cat_genre_id_' + i]; if (g != null && g !== '' && String(g) !== '0') out.push(String(g)); }
+  return out.join(',');
 }
 /* Whether a title needs a temporary link from the portal (use_http_tmp_link or use_load_balancing set): 1 yes, 0 no
    (both flags there and off), -1 not said.  The portal's own player calls create_link only for 1. */
@@ -461,8 +469,8 @@ function findItem(L, id, show) {
   });
   return hit;
 }
-function asMovie(x) { return { stream_id: x.id, num: 0, name: x.name, stream_type: 'movie', stream_icon: x.cover, rating: x.rating, added: String(x.added || ''), category_id: x.cat, container_extension: extOf(x.cmd) }; }
-function asShow(x) { return { series_id: x.id, num: 0, name: x.name, cover: x.cover, plot: x.plot, rating: x.rating, releaseDate: x.year, category_id: x.cat, last_modified: String(x.added || '') }; }
+function asMovie(x) { var o = { stream_id: x.id, num: 0, name: x.name, stream_type: 'movie', stream_icon: x.cover, rating: x.rating, added: String(x.added || ''), category_id: x.cat, container_extension: extOf(x.cmd) }; if (x.cg) o.cat_genres = x.cg; return o; }
+function asShow(x) { var o = { series_id: x.id, num: 0, name: x.name, cover: x.cover, plot: x.plot, rating: x.rating, releaseDate: x.year, category_id: x.cat, last_modified: String(x.added || '') }; if (x.cg) o.cat_genres = x.cg; return o; }
 function infoOf(x) {
   return { name: x.name, plot: x.plot, description: x.plot, movie_image: x.cover, cover_big: x.cover, cover: x.cover, rating: x.rating, releasedate: x.year, director: x.director, cast: x.cast,
     genre: x.genre, duration_secs: x.mins * 60, duration: x.mins ? Math.floor(x.mins / 60) + ':' + ('0' + x.mins % 60).slice(-2) + ':00' : '' };

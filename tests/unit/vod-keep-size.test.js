@@ -127,6 +127,19 @@ const catSaves = () => saves.filter((x) => /:c:/.test(x.k) && x.v);
   browseCat(d, 'movie', 'c5'); await tick();
   assert.ok(asked.some((u) => /category_id=c5/.test(u)) && d.catItems.c5.length === 1 && d.dirty.c5, 'read from the portal, to be kept again');
 
+  /* A collection read to its end, its titles saying which folders they're in (it.cg): a folder comes from it with
+     no read of the portal, whole (discussion #248: each folder of a collection of 16,714 was scanned again). */
+  asked.length = 0;
+  d.catItems.col = Array.from({ length: 3000 }, (_, i) => ({ id: 800000 + i, cg: i % 3 === 0 ? '7,9' : '8' }));
+  d.catNext.col = 0;
+  browseCat(d, 'movie', 'col~9'); await tick();
+  assert.strictEqual(asked.length, 0, 'a folder of a whole collection: no read of the portal');
+  assert.strictEqual(d.catItems['col~9'].length, 1000, 'its titles from the collection');
+  assert.ok(d.catNext['col~9'] === 0 && d.catAll['col~9'] === 1000 && d.dirty['col~9'], 'whole: nothing more to read, and kept');
+  d.catNext.half = 4000; d.catItems.half = d.catItems.col.slice();
+  browseCat(d, 'movie', 'half~8'); await tick();
+  assert.ok(asked.some((u) => /category_id=half~8/.test(u)), 'a collection read only in part: the folder is read from the portal');
+
   // Ids the helper's keys can't hold as they are.
   [catKey('movie', P, 'a b/c'), catKey('series', P, 'x'.repeat(200)), catKey('movie', P, '1~2')].forEach((k) => assert.ok(/^[A-Za-z0-9:_-]{1,80}$/.test(k), k));
   assert.notStrictEqual(catKey('movie', P, 'a b'), catKey('movie', P, 'a_b'), 'two ids made plain the same way stay two records');

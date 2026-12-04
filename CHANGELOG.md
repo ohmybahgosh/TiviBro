@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A collection's folders open at once once the collection has been read** (discussion #248): after reading a whole collection (16,714 English movies), opening its Action or Drama folder read that folder from the portal all over again.  When the portal says which folders each title is in, a folder now comes straight from the collection already read, complete, with nothing to scan.
+
 ## 0.6.0 (alpha 273, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.

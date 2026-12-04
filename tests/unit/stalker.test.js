@@ -64,6 +64,8 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
     ok('a category\'s folders come after it as "Films / Romance", "Films / Thriller"', cats.map((c) => c.category_id + '=' + c.category_name).join(',') === '10=Films,10~1=Films / Romance,10~2=Films / Thriller,11=More films' && cats[1].parent_id === '10', JSON.stringify(cats));
     const rom = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_streams&category_id=10~2', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
     ok('…and a folder is read by its genre', rom.length === 10, rom.length);
+    const films = JSON.parse((await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_streams&category_id=10', null, { 'X-TiviBro-Ctl': 'secret' })).body || '[]');
+    ok('…and a collection\'s titles say which folders they are in (cat_genres; title 5 is a show)', films.length === 14 && films.filter((x) => x.cat_genres === '1').length === 4 && films.filter((x) => x.cat_genres === '2').length === 10, JSON.stringify(films.map((x) => x.cat_genres)));
     const again = mf.seen.genreAsks;
     await req('GET', H + '/stalker/xc/player_api.php?stb=' + lf + '&action=get_vod_categories', null, { 'X-TiviBro-Ctl': 'secret' });
     ok('…asked once, then kept', mf.seen.genreAsks === again && again === 2, mf.seen.genreAsks);

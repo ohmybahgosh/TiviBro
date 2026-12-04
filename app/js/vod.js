@@ -534,6 +534,7 @@ var Vod = (function () {
         ? seriesRow([x.series_id, x.name || '', seriesArt(x), String(x.plot || '').slice(0, 300), x.rating || '', (x.releaseDate || x.release_date || '').slice(0, 4), String(x.category_id), +x.last_modified || 0, ytId(x.youtube_trailer || x.trailer), firstOf(x.backdrop_path)])
         : movieRow([x.stream_id, x.name || '', x.stream_icon || '', x.rating || '', x.container_extension || 'mp4', String(x.category_id), +x.added || 0]);
       if (adultCat && adultCat[it.cat]) it.adult = 1;
+      if (x.cat_genres) it.cg = String(x.cat_genres);          // the collection's folders it's in (fromCollection)
       return it;
     });
   }
@@ -558,16 +559,21 @@ var Vod = (function () {
       return U.getJSON(Source.api(d.p, k === 'series' ? 'get_series' : 'get_vod_streams', '&category_id=' + encodeURIComponent(cid) + '&max=' + CAT_MAX), 15 * 60000)
         .then(function (list) { return { items: rowsOf(k, list, d.adultCat) }; });
     };
-    var kept = d.disk && d.disk[cid] != null;
+    var kept = d.disk && d.disk[cid] != null, mine = fromCollection(d, cid);
+    if (mine) { watching = null; Promise.resolve({ items: mine, whole: true }).then(done, failed); return; }
     (kept ? fromDisk(d, k, cid).then(function (items) {
       if (items) return { items: items, kept: true };
       delete d.disk[cid];                                     // its record is gone: from the portal after all
       return portal();
-    }) : portal()).then(function (r) {
+    }) : portal()).then(done, failed);
+    // The titles in: kept, shown if it's still the category picked, and saved.
+    function done(r) {
       stop();
       var items = r.items;
       d.catItems[cid] = items; d.catOrder.push(cid);
       if (r.kept) touch(d, cid); else (d.dirty || (d.dirty = {}))[cid] = 1;
+      // Filled from its whole collection: nothing more to read, and the count is all of it.
+      if (r.whole) { (d.catNext || (d.catNext = {}))[cid] = 0; (d.catAll || (d.catAll = {}))[cid] = items.length; }
       // Kept for My list, Continue watching and Search too, within what this TV holds (the category opened longest ago goes first).
       addItems(d, items);
       while (d.items.length > browseMax() && d.catOrder.length > 1) {
@@ -580,8 +586,8 @@ var Vod = (function () {
         d.have = null;                                          // made again when next needed
       }
       saveBrowse(k, d);
-      Log.info('vod', 'Category ' + cid + ': ' + items.length + (!r.kept && items.length >= CAT_MAX ? ' (the newest ' + CAT_MAX + ')' : '') + ' ' + (k === 'series' ? 'shows' : 'movies') + (r.kept ? ', kept on the TV' : ''));
-      if (items.length >= CAT_MAX && !r.kept) allOf(d, k, cid);
+      Log.info('vod', 'Category ' + cid + ': ' + items.length + (!r.kept && !r.whole && items.length >= CAT_MAX ? ' (the newest ' + CAT_MAX + ')' : '') + ' ' + (k === 'series' ? 'shows' : 'movies') + (r.kept ? ', kept on the TV' : r.whole ? ', from its collection already read' : ''));
+      if (items.length >= CAT_MAX && !r.kept && !r.whole) allOf(d, k, cid);
       if (kind === k && data[k] === d && catsVL) {
         var c = catsVL.current();
         catsChanged(d, k);
@@ -589,10 +595,24 @@ var Vod = (function () {
         // The corner note follows the category you're on now (another may have been picked while this one read).
         readOn();
       }
-    }, function (e) {
+    }
+    function failed(e) {
       stop(); delete d.catItems[cid];
       if (kind === k && data[k] === d) { itemsVL.empty = 'Could not load this category: ' + (e && e.message || e); itemsVL.refresh(); }
-    });
+    }
+  }
+  /* A collection's folder ("English Collection / Action", id "<collection>~<folder>") from the collection itself, when
+     that has been read to its end and the portal says which folders each title is in (it.cg, service/stalker.js
+     catGenres): no read of the portal (discussion #248: "the scanning starts all over again from zero" for each
+     folder of a collection of 16,714 already read).  null when it can't be told. */
+  function fromCollection(d, cid) {
+    var m = /^(.+)~([^~]+)$/.exec(String(cid));
+    if (!m) return null;
+    var p = m[1], g = m[2], l = d.catItems[p], all = d.catAll && d.catAll[p];
+    if (!Array.isArray(l) || d.reading === p || !l.length) return null;
+    var whole = (d.catNext && d.catNext[p] === 0) || (all > 0 && l.length >= all) || l.length < CAT_MAX;
+    if (!whole || !l.some(function (it) { return it.cg; })) return null;
+    return l.filter(function (it) { return it.cg && (',' + it.cg + ',').indexOf(',' + g + ',') >= 0; });
   }
   /* A big category past its newest CAT_MAX (discussion #248: 999+ titles in each folder of a portal's collection):
      resting near the end of its list reads the next CAT_MAX of the portal's titles (&from=, service/stalker.js),
