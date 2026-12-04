@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 269, 2026-12-04)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 269
 
 - **A network helper that freezes is started again** (issues #256, #261): on a webOS 5 TV the helper stopped answering for good a couple of minutes after it started, and TiviBro could only wait for it.  A small watch beside it now stops a helper that hasn't moved for three minutes, so a fresh one starts, and the next report says it happened.  The memory readings on 1 GB TVs can no longer hold the helper up.
 
@@ -10,11 +14,7 @@
 
 - **Reports leave out home-network addresses** (issue #261): the TV's or a phone's address on its own becomes "<home address>".
 
-## 0.6.0 (alpha 268, 2026-12-03)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 268
+### In alpha 268
 
 - **A big portal's category shows how far it has been read** (discussion #248): its count says how many are read of how many the portal has (4000/9812), and a note in the corner says "Reading Horror: 4,000 of 9,812 (40%)" on every screen.  It keeps reading while you watch a channel or a movie, and waits while you press buttons or a channel is starting.
 
