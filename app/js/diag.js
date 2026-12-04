@@ -71,9 +71,9 @@ var Diag = (function () {
      sends one straight from the TV instead, as after a crash. */
   function openReport(keepOn) {
     if (!Net.port) return reportWithoutHelper();
-    if (keepOn) return withPhone(true);
     /* Two ways (issue #256: "it asks scanning the code or putting the address on a computer", with no one-press send
-       as after a crash): one press sends the report from the TV, or the phone adds what happened. */
+       as after a crash): one press sends the report from the TV, or the phone adds what happened.  The set-up
+       screen's button too (keepOn: the set-up screen stays under the phone's code). */
     UI.menu('Report a problem', [
       { label: 'Send a report now', sub: 'straight from the TV, with the log, logins and server names taken out', action: function () {
         U.toast('Sending the report…', 3000);
@@ -81,7 +81,7 @@ var Diag = (function () {
           U.toast('Report sent, thank you.  It is issue #' + j.number + ' on GitHub.  TiviBro will tell you when the developer answers.', 8000);
         }, function (e) { U.toast('The report could not be sent (' + ((e && e.message) || 'no connection') + ').', 9000); });
       } },
-      { label: 'Report with my phone', sub: 'add what you were doing; scan a code with your phone', action: function () { withPhone(false); } },
+      { label: 'Report with my phone', sub: 'add what you were doing; scan a code with your phone', action: function () { withPhone(!!keepOn); } },
       { label: 'Not now' }
     ]);
   }

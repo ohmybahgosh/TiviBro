@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The set-up screen's Report a problem offers Send a report now too** (issue #256): on a TV with no playlist yet it still opened only the phone's code.
+
 ## 0.6.0 (alpha 274, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.
