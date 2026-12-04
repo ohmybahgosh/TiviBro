@@ -3499,5 +3499,7 @@ I18n.add('pl', {
   "Reading {x}: {n} of {all} ({p}%)": "Wczytywanie {x}: {n} z {all} ({p}%)",
   "Reading {x}: {n} so far": "Wczytywanie {x}: na razie {n}",
   "Use the box's own player": "Używaj odtwarzacza przystawki",
-  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Odtwarza odtwarzaczem przystawki: dźwięk Dolby i DTS trafia do soundbara lub amplitunera, a HDR jest pokazywany tak, jak pozwala telewizor.  Nowość: jeśli coś się nie odtwarza, wyłącz to."
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Odtwarza odtwarzaczem przystawki: dźwięk Dolby i DTS trafia do soundbara lub amplitunera, a HDR jest pokazywany tak, jak pozwala telewizor.  Nowość: jeśli coś się nie odtwarza, wyłącz to.",
+  "Match the video's frame rate": "Dopasuj liczbę klatek do filmu",
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Przystawka przełącza telewizor na liczbę klatek filmu (24 dla większości filmów, 50 lub 60 dla telewizji), żeby ruch był płynny.  Przy przełączaniu ekran może na chwilę zrobić się czarny."
 });

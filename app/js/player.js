@@ -169,7 +169,8 @@ var Player = (function () {
   // Is a sound delay set for what plays (Audio sync)?
   function syncing() { return !!(window.AvSync && AvSync.wanted()); }
   // Dialogue boost or night mode (dialog.js): { b, n } for the converter, or null.
-  function dialogFx() { return window.Dialog ? Dialog.fx() : null; }
+  // Not through the converter with the box's own player: the box shapes the sound itself (boxvideo.js, BoxSound.kt).
+  function dialogFx() { return window.Dialog && !(typeof BoxVideo !== 'undefined' && BoxVideo.on()) ? Dialog.fx() : null; }
   /* Why this plays on the TV's own player although a sound delay is set (that player can't move the sound), in words
      for the Audio sync bar.  Discussion #60: a channel only the TV's player played showed nothing being moved. */
   function whyNative(url) {
@@ -696,7 +697,8 @@ var Player = (function () {
     // On a box with its own player on (boxvideo.js): the box plays it, behind this element.
     var onBox = typeof BoxVideo !== 'undefined' && BoxVideo.on();
     function loadNative(resolved) {
-      if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live });
+      if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live, tracks: tracks,
+        fx: window.Dialog ? Dialog.fx() : null, lang: Store.settings.audioLang || '', matchRate: !!Store.settings.boxMatchRate });
       video.src = conv ? play : resolved; video.load();
     }
     // Resolve the provider entry URL once. Both playback and subtitle ranges use

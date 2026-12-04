@@ -198,6 +198,8 @@ var Settings = (function () {
     // An Android box: its own player (app/js/boxvideo.js), for surround sound to the receiver and HDR.  Off while it's new.
     if (onBox() && Platform.box) out.push(toggle('Use the box\'s own player', 'Plays with the box\'s own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won\'t play, turn it off.',
       function () { return !!s.boxPlayer; }, function (v) { s.boxPlayer = v; save(); Views.pipRestart(); }));
+    if (onBox() && Platform.box && s.boxPlayer) out.push(toggle('Match the video\'s frame rate', 'The box switches the TV to the video\'s frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.',
+      function () { return !!s.boxMatchRate; }, function (v) { s.boxMatchRate = v; save(); Views.pipRestart(); }));
     if (Store.playlist.type === 'xtream') out.push(choice('Stream format', 'MPEG-TS usually switches channels faster.  HLS copes better with a weak connection.  One channel can have its own: hold OK on it > Stream format.',
       ['ts', 'm3u8'], ['MPEG-TS', 'HLS'], function () { return s.format; }, function (v) { s.format = v; save(); Views.pipRestart(); }));
     // Channels with a stream format of their own (Hold OK on a channel > Stream format).

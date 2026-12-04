@@ -3486,5 +3486,7 @@ I18n.add('uk', {
   "Reading {x}: {n} of {all} ({p}%)": "Читаємо {x}: {n} з {all} ({p}%)",
   "Reading {x}: {n} so far": "Читаємо {x}: поки {n}",
   "Use the box's own player": "Використовувати плеєр приставки",
-  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Відтворює плеєром самої приставки: звук Dolby і DTS іде на саундбар або ресивер, а HDR показується так, як уміє телевізор.  Нове: якщо щось не відтворюється, вимкніть це."
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Відтворює плеєром самої приставки: звук Dolby і DTS іде на саундбар або ресивер, а HDR показується так, як уміє телевізор.  Нове: якщо щось не відтворюється, вимкніть це.",
+  "Match the video's frame rate": "Підлаштовувати частоту кадрів",
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Приставка перемикає телевізор на частоту кадрів відео (24 для більшості фільмів, 50 або 60 для ТБ), щоб рух був плавним.  Під час перемикання екран може ненадовго стати чорним."
 });

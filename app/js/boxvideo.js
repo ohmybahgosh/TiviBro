@@ -8,7 +8,7 @@
    The box draws the picture under the page: while it plays, the video element and everything around it are
    transparent, and the picture is placed where the element is (Platform.box.rect).  Behind Settings > Playback >
    Use the box's own player (boxPlayer), off until it has been tried on boxes.  Nothing of this on webOS.
-   attach(video, url, opts{ ua, start, live }), detach(video), on(). */
+   attach(video, url, opts{ ua, start, live, tracks(), fx, lang, matchRate }), detach(video), on(). */
 var BoxVideo = (function () {
   'use strict';
   var PROPS = ['currentTime', 'duration', 'paused', 'buffered', 'readyState', 'videoWidth', 'videoHeight', 'seeking', 'ended', 'error',
@@ -37,6 +37,8 @@ var BoxVideo = (function () {
     if (s.buf !== o.buf) fire('progress');
     if (s.state === 'ended' && o.state !== 'ended') fire('ended');
     if (s.err && !o.err) fire('error');
+    // The tracks known: the player picks the preferred one (preferAudio), as after the element's addtrack.
+    if ((s.audio || []).length && !(o.audio || []).length && att.tracks) att.tracks();
     place();
   }
   /* The picture where the video element is, sent when it moved (the guide's corner, full screen, a preview). */
@@ -74,7 +76,7 @@ var BoxVideo = (function () {
   function attach(video, url, opts) {
     detach();
     opts = opts || {};
-    att = { video: video, snap: {}, seeking: false, rect: '', faded: clear(video) };
+    att = { video: video, snap: {}, seeking: false, rect: '', faded: clear(video), tracks: typeof opts.tracks === 'function' ? opts.tracks : null };
     var S = function () { return att ? att.snap : {}; }, def = function (k, get, set) { Object.defineProperty(video, k, { configurable: true, get: get, set: set }); };
     def('currentTime', function () { return +S().pos || 0; }, function (v) { att.seeking = true; Platform.box.seek(+v || 0); fire('seeking'); });
     def('duration', function () { var s = S(); return s.dur > 0 && !s.live ? s.dur : s.live ? Infinity : NaN; });
@@ -92,7 +94,9 @@ var BoxVideo = (function () {
     def('pause', function () { return function () { S().want = false; Platform.box.pause(); }; });
     def('load', function () { return function () {}; });
     def('getVideoPlaybackQuality', function () { return function () { return { droppedVideoFrames: 0, totalVideoFrames: 0 }; }; });
-    Platform.box.open(url, JSON.stringify({ ua: opts.ua || '', start: +opts.start || 0, live: !!opts.live }));
+    /* fx: dialogue boost, night mode, even volume (dialog.js fx) for the box's own effects; lang: the preferred sound
+       language; matchRate: the box's display at the video's frame rate. */
+    Platform.box.open(url, JSON.stringify({ ua: opts.ua || '', start: +opts.start || 0, live: !!opts.live, fx: opts.fx || {}, lang: opts.lang || '', matchRate: !!opts.matchRate }));
     att.timer = setInterval(poll, 250);
     fire('loadstart');
   }

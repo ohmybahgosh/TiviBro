@@ -4082,5 +4082,7 @@ I18n.add('pt-BR', {
   "Reading {x}: {n} of {all} ({p}%)": "Lendo {x}: {n} de {all} ({p}%)",
   "Reading {x}: {n} so far": "Lendo {x}: {n} até agora",
   "Use the box's own player": "Usar o player do próprio aparelho",
-  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Reproduz com o player do próprio aparelho: o som Dolby e DTS vai para a sua soundbar ou receiver, e o HDR aparece como a TV permitir.  Novo: se algo não tocar, desligue."
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Reproduz com o player do próprio aparelho: o som Dolby e DTS vai para a sua soundbar ou receiver, e o HDR aparece como a TV permitir.  Novo: se algo não tocar, desligue.",
+  "Match the video's frame rate": "Ajustar à taxa de quadros do vídeo",
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "O aparelho muda a TV para a taxa de quadros do vídeo (24 na maioria dos filmes, 50 ou 60 na TV), para o movimento ficar suave.  A tela pode ficar preta por um instante ao mudar."
 });

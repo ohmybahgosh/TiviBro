@@ -3499,5 +3499,7 @@ I18n.add('tr', {
   "Reading {x}: {n} of {all} ({p}%)": "{x} okunuyor: {n} / {all} (%{p})",
   "Reading {x}: {n} so far": "{x} okunuyor: şimdiye kadar {n}",
   "Use the box's own player": "Kutunun kendi oynatıcısını kullan",
-  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Kutunun kendi oynatıcısıyla oynatır: Dolby ve DTS sesi soundbar'ınıza veya alıcınıza gider, HDR televizyonun gösterebildiği gibi görünür.  Yeni: bir şey oynamazsa kapatın."
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Kutunun kendi oynatıcısıyla oynatır: Dolby ve DTS sesi soundbar'ınıza veya alıcınıza gider, HDR televizyonun gösterebildiği gibi görünür.  Yeni: bir şey oynamazsa kapatın.",
+  "Match the video's frame rate": "Videonun kare hızına uy",
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Kutu, hareketin akıcı olması için televizyonu videonun kare hızına geçirir (çoğu filmde 24, TV'de 50 veya 60).  Geçiş sırasında ekran bir an kararabilir."
 });

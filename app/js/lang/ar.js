@@ -3486,5 +3486,7 @@ I18n.add('ar', {
   "Reading {x}: {n} of {all} ({p}%)": "جارٍ قراءة {x}: {n} من {all} ({p}%)",
   "Reading {x}: {n} so far": "جارٍ قراءة {x}: {n} حتى الآن",
   "Use the box's own player": "استخدام مشغّل الجهاز نفسه",
-  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "يشغّل بمشغّل الجهاز نفسه: يذهب صوت Dolby وDTS إلى مكبّر الصوت أو جهاز الاستقبال، ويظهر HDR كما يستطيع التلفاز.  جديد: إن لم يعمل شيء، أوقفه."
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "يشغّل بمشغّل الجهاز نفسه: يذهب صوت Dolby وDTS إلى مكبّر الصوت أو جهاز الاستقبال، ويظهر HDR كما يستطيع التلفاز.  جديد: إن لم يعمل شيء، أوقفه.",
+  "Match the video's frame rate": "مطابقة معدّل إطارات الفيديو",
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "يحوّل الجهاز التلفاز إلى معدّل إطارات الفيديو (24 لمعظم الأفلام، و50 أو 60 للتلفاز)، لتكون الحركة سلسة.  قد تصبح الشاشة سوداء لحظة عند التحويل."
 });

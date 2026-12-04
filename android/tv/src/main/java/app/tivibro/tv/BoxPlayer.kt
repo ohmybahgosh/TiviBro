@@ -18,6 +18,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioCapabilities
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import org.json.JSONArray
 import org.json.JSONObject
@@ -34,7 +37,7 @@ import org.json.JSONObject
  * one thing read from the bridge's own thread.
  */
 @OptIn(UnstableApi::class)
-class BoxPlayer(private val root: FrameLayout, private val web: WebView) {
+class BoxPlayer(private val activity: android.app.Activity, private val root: FrameLayout, private val web: WebView) {
     private val main = Handler(Looper.getMainLooper())
     private val ctx = root.context
     private var player: ExoPlayer? = null
@@ -42,6 +45,10 @@ class BoxPlayer(private val root: FrameLayout, private val web: WebView) {
     private var seq = 0
     private var error = ""
     private var errorCode = 0
+    private var sound: BoxSound? = null
+    private var fx = JSONObject()
+    private var matchRate = false
+    private var modeBefore = -1
 
     /** Where the player is, as JSON, for the page (app/js/boxvideo.js): kept fresh by [tick]. */
     @Volatile var snapshot = "{\"state\":\"idle\"}"
@@ -55,9 +62,18 @@ class BoxPlayer(private val root: FrameLayout, private val web: WebView) {
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
         o.optString("ua").takeIf { it.isNotEmpty() }?.let { http.setUserAgent(it) }
-        // The box's decoders first; sound the box can't decode goes to the receiver as it is (passthrough), as the
-        // TV's audio settings allow.
-        val renderers = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
+        fx = o.optJSONObject("fx") ?: JSONObject()
+        matchRate = o.optBoolean("matchRate")
+        val shaping = BoxSound.wanted(fx)
+        /* The box's decoders first; sound the box can't decode goes to the receiver as it is (passthrough), as the box's
+           audio settings allow.  With dialogue boost or night mode on, the sound is decoded here instead (no
+           passthrough), so the box's audio effects can shape it (BoxSound). */
+        val renderers = object : DefaultRenderersFactory(ctx) {
+            @Suppress("DEPRECATION")
+            override fun buildAudioSink(context: android.content.Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? =
+                if (!shaping) super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
+                else DefaultAudioSink.Builder().setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES).build()
+        }.setEnableDecoderFallback(true)
         val p = ExoPlayer.Builder(ctx, renderers).setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
         p.addListener(listener)
         val sv = SurfaceView(ctx)
@@ -65,6 +81,8 @@ class BoxPlayer(private val root: FrameLayout, private val web: WebView) {
         p.setVideoSurfaceView(sv)
         web.setBackgroundColor(Color.TRANSPARENT)
         player = p; surface = sv; error = ""; errorCode = 0
+        // The page's preferred sound language first (Settings > Audio and subtitles), before any track is picked.
+        o.optString("lang").takeIf { it.isNotEmpty() }?.let { p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setPreferredAudioLanguage(it).build() }
         p.setMediaItem(MediaItem.fromUri(url))
         val start = (o.optDouble("start", 0.0) * 1000).toLong()
         if (start > 0) p.seekTo(start)
@@ -81,6 +99,8 @@ class BoxPlayer(private val root: FrameLayout, private val web: WebView) {
     /** Stops and lets the box's decoders go; the WebView covers the screen again. */
     fun stop() {
         main.removeCallbacks(ticker)
+        sound?.release(); sound = null
+        restoreMode()
         player?.let { it.removeListener(listener); it.release() }
         player = null
         surface?.let { root.removeView(it) }
@@ -113,10 +133,39 @@ class BoxPlayer(private val root: FrameLayout, private val web: WebView) {
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) { tick() }
+        // The sound's session: the box's effects go on it (dialogue boost, night mode, even volume).
+        override fun onAudioSessionIdChanged(audioSessionId: Int) {
+            sound?.release()
+            sound = if (BoxSound.wanted(fx)) BoxSound.on(audioSessionId, fx) else null
+        }
+        override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { if (matchRate) matchMode() }
         override fun onPlayerError(e: PlaybackException) { error = e.errorCodeName + ": " + (e.message ?: ""); errorCode = e.errorCode; tick() }
     }
 
     private val ticker = Runnable { tick() }
+
+    /* The box's display mode at the video's frame rate (24p films at 24 Hz, 50 Hz channels at 50): the mode with the
+       box's current resolution whose refresh rate is a whole multiple of the video's, the closest one; nothing when
+       none is.  The mode before comes back on stop.  Off unless the page asks (matchRate). */
+    private fun matchMode() {
+        val p = player ?: return
+        val fps = p.videoFormat?.frameRate ?: return
+        if (fps <= 0f || android.os.Build.VERSION.SDK_INT < 23) return
+        val display = activity.windowManager.defaultDisplay
+        val now = display.mode
+        val fits = display.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
+            .filter { val k = it.refreshRate / fps; k >= 0.99f && Math.abs(k - Math.round(k)) < 0.01f }
+        val best = fits.minByOrNull { it.refreshRate } ?: return
+        if (best.modeId == now.modeId) return
+        if (modeBefore < 0) modeBefore = now.modeId
+        val a = activity.window.attributes; a.preferredDisplayModeId = best.modeId; activity.window.attributes = a
+    }
+    // The display mode as it was before the video, once it stops.
+    private fun restoreMode() {
+        if (modeBefore < 0 || android.os.Build.VERSION.SDK_INT < 23) return
+        val a = activity.window.attributes; a.preferredDisplayModeId = 0; activity.window.attributes = a
+        modeBefore = -1
+    }
 
     /* The snapshot made again, and again in a fifth of a second while a video is open: state, position, length,
        how far it has loaded, the picture's size, the audio tracks and any error. */

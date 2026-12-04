@@ -39,7 +39,7 @@ class TvActivity : Activity() {
         root.setBackgroundColor(android.graphics.Color.BLACK)
         root.addView(web)
         setContentView(root)
-        box = BoxPlayer(root, web)
+        box = BoxPlayer(this, root, web)
         hideBars()
         val assets = WebViewAssetLoader.Builder().addPathHandler("/web/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply {

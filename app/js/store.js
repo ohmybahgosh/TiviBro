@@ -10,6 +10,7 @@ var Store = (function () {
     active: '',
     engine: 'auto',          // auto | mse | native
     boxPlayer: false,        // an Android box: play with the box's own player (boxvideo.js)
+    boxMatchRate: false,     // ...and switch the display to the video's frame rate (BoxPlayer.kt matchMode)
     network: 'auto',         // auto | relay | direct   (see net.js)
     format: 'ts',            // ts | m3u8   (Xtream live URL extension)
     buffer: 'auto',          // auto | low | balanced | stable | max | custom  (auto: learns per provider, playmemo.js)

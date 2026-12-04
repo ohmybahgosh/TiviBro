@@ -3486,5 +3486,7 @@ I18n.add('hi', {
   "Reading {x}: {n} of {all} ({p}%)": "{x} पढ़ा जा रहा है: {all} में से {n} ({p}%)",
   "Reading {x}: {n} so far": "{x} पढ़ा जा रहा है: अब तक {n}",
   "Use the box's own player": "बॉक्स का अपना प्लेयर इस्तेमाल करें",
-  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "बॉक्स के अपने प्लेयर से चलाता है: Dolby और DTS साउंड आपके साउंडबार या रिसीवर पर जाता है, और HDR वैसा दिखता है जैसा TV दिखा सके।  नया: अगर कुछ न चले, तो इसे बंद करें।"
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "बॉक्स के अपने प्लेयर से चलाता है: Dolby और DTS साउंड आपके साउंडबार या रिसीवर पर जाता है, और HDR वैसा दिखता है जैसा TV दिखा सके।  नया: अगर कुछ न चले, तो इसे बंद करें।",
+  "Match the video's frame rate": "वीडियो की फ़्रेम रेट अपनाएँ",
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "बॉक्स TV को वीडियो की फ़्रेम रेट पर बदल देता है (ज़्यादातर फ़िल्मों के लिए 24, TV के लिए 50 या 60), ताकि हरकत स्मूथ रहे।  बदलते समय स्क्रीन एक पल के लिए काली हो सकती है।"
 });

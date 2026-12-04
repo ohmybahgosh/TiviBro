@@ -3486,5 +3486,7 @@ I18n.add('hr', {
   "Reading {x}: {n} of {all} ({p}%)": "Čitanje {x}: {n} od {all} ({p} %)",
   "Reading {x}: {n} so far": "Čitanje {x}: zasad {n}",
   "Use the box's own player": "Koristi player uređaja",
-  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Reproducira playerom samog uređaja: Dolby i DTS zvuk ide na soundbar ili prijemnik, a HDR se prikazuje kako TV može.  Novo: ako se nešto ne reproducira, isključite ovo."
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Reproducira playerom samog uređaja: Dolby i DTS zvuk ide na soundbar ili prijemnik, a HDR se prikazuje kako TV može.  Novo: ako se nešto ne reproducira, isključite ovo.",
+  "Match the video's frame rate": "Prilagodi brzini sličica videa",
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Uređaj prebacuje TV na brzinu sličica videa (24 za većinu filmova, 50 ili 60 za TV), da kretanje bude glatko.  Pri prebacivanju ekran može na trenutak pocrnjeti."
 });
