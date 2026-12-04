@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Folders already read stay read after a restart or an update** (discussion #248): a big portal's folder read to thousands of titles started again from its newest 2,000, and the corner note had no total.  TiviBro now keeps where each folder's reading had got to, and how many titles the portal has, with the folder.
+
 ## 0.6.0 (alpha 271, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.

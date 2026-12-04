@@ -338,7 +338,7 @@ var Vod = (function () {
     items.forEach(function (it) { have[it.id] = 1; });
     (c.catOrder || []).forEach(function (cid) { (c.catItems[cid] || []).forEach(function (it) { if (!have[it.id]) { have[it.id] = 1; items.push(it); } }); });
     Log.info('vod', 'A big portal: its ' + (k === 'series' ? 'shows' : 'movies') + ' as kept on the TV (' + Math.round((Date.now() - c.at) / 60000) + ' min old), no new read');
-    return { browse: true, p: p, at: c.at, cats: c.cats, items: items, recent: c.recent || [], langs: {}, keep: null, total: c.total, adultCat: c.adultCat || {}, catItems: c.catItems || {}, catOrder: c.catOrder || [], catsV: c.catsV || 1, stale: !(Date.now() - c.at < browseAge(p)) || c.catsV !== CATS_V };
+    return { browse: true, p: p, at: c.at, cats: c.cats, items: items, recent: c.recent || [], langs: {}, keep: null, total: c.total, adultCat: c.adultCat || {}, catItems: c.catItems || {}, catOrder: c.catOrder || [], catNext: c.catNext || {}, catAll: c.catAll || {}, catsV: c.catsV || 1, stale: !(Date.now() - c.at < browseAge(p)) || c.catsV !== CATS_V };
   }
   /* A stale copy's categories and newest titles, read again a minute after it's shown (so the start isn't
      slowed), and put into it: new titles come in, the categories read before stay as they were. */
@@ -408,7 +408,15 @@ var Vod = (function () {
   // The save itself: the categories read last that fit, and what to keep next time if the TV refuses it.
   function saveNow(k, d, key) {
     var c = keptCats(d, keepMax(d)), what = k === 'series' ? 'shows' : 'movies';
-    Promise.resolve(Store.bigSet(key, { v: 1, sig: Source.sig(d.p), at: d.at, cats: d.cats, recent: d.recent, total: d.total, adultCat: d.adultCat, catItems: c.catItems, catOrder: c.catOrder, catsV: d.catsV || 1 })).then(function (ok) {
+    /* With each kept category, where its reading had got to and how many the portal has (discussion #248: after a
+       restart or an update, a folder read to 18,000 started again from its newest 2,000, and the corner note had no
+       total).  Not for one being read right now: its place is "asking" (0), which would read as finished. */
+    var next = {}, all = {};
+    c.catOrder.forEach(function (cid) {
+      if (d.catNext && d.catNext[cid] != null && d.reading !== cid) next[cid] = d.catNext[cid];
+      if (d.catAll && d.catAll[cid] > 0) all[cid] = d.catAll[cid];
+    });
+    Promise.resolve(Store.bigSet(key, { v: 1, sig: Source.sig(d.p), at: d.at, cats: d.cats, recent: d.recent, total: d.total, adultCat: d.adultCat, catItems: c.catItems, catOrder: c.catOrder, catNext: next, catAll: all, catsV: d.catsV || 1 })).then(function (ok) {
       if (ok !== false) return;
       if (c.titles <= 1000) { d.noKeep = true; Log.warn('vod', 'A big portal: its ' + what + ' could not be kept on the TV; not trying again until TiviBro starts again'); return; }
       d.keepMax = Math.max(1000, Math.floor(c.titles / 2));
@@ -475,7 +483,9 @@ var Vod = (function () {
   function moreCat(d, k, cid, then, quiet) {
     var have = d.catItems[cid], next = d.catNext || (d.catNext = {});
     if (!Array.isArray(have) || d.reading || !d.p || d.p.type !== 'stalker') return;          // only a portal reads from a place
-    var from = next[cid] != null ? next[cid] : have.length >= CAT_MAX ? CAT_MAX : 0;
+    /* Where to go on: as asked last time, else past what's already here (whole reads of CAT_MAX: the portal counts
+       its shows among them, so this can overlap the last read, never skip any). */
+    var from = next[cid] != null ? next[cid] : have.length >= CAT_MAX ? Math.floor(have.length / CAT_MAX) * CAT_MAX : 0;
     if (!from) return;
     next[cid] = 0;                                            // asked; set again when more may come
     d.reading = cid;
