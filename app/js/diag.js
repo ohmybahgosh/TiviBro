@@ -169,8 +169,11 @@ var Diag = (function () {
       s = s.replace(/\b(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|EADDRNOTAVAIL)\s+([a-z0-9-]+(?:\.[a-z0-9-]+)+)(:\d+)?/gi, function (m, code, host, port) { return KEEP.test(host) ? m : code + ' <server>' + (port || ''); })
         .replace(/(\b(?:Host|IP):\s*)([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\.?\s+is not in the cert)/gi, function (m, a, host, b) { return KEEP.test(host) ? m : a + '<server>' + b; })
         .replace(/\b(DNS|IP Address):([a-z0-9*-]+(?:\.[a-z0-9-]+)+)/gi, function (m, a, host) { return KEEP.test(host.replace(/^\*\./, '')) ? m : a + ':<server>'; })
-        // Any other public IPv4 address (not a version number like Chrome/87.0.4280.88).
-        .replace(/(^|[^\w.\/:-])((?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3})(?![\w.-])/g, function (m, pre, ip) { return KEEP.test(ip) || /^(0\.|169\.254\.|255\.|1\.1\.1\.1$|1\.0\.0\.1$|8\.8\.8\.8$|8\.8\.4\.4$|9\.9\.9\.9$|149\.112\.112\.112$|208\.67\.22[02]\.22[02]$|94\.140\.1[45]\.1[45]$|76\.76\.(2|10)\.\d+$)/.test(ip) ? m : pre + '<address>'; });
+        /* Any other IPv4 address on its own, not in a link (not a version number like Chrome/87.0.4280.88): a public one
+           becomes <address>, one on the home network <home address> (issue #261: the TV's own address was in a report,
+           in "Web editor on port 8787 at ...", and its owner asked for it out).  A link to a server at home keeps its
+           address (the links above), as it says which server a media source uses. */
+        .replace(/(^|[^\w.\/:-])((?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3})(?![\w.-])/g, function (m, pre, ip) { if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)) return pre + '<home address>'; return KEEP.test(ip) || /^(0\.|169\.254\.|255\.|1\.1\.1\.1$|1\.0\.0\.1$|8\.8\.8\.8$|8\.8\.4\.4$|9\.9\.9\.9$|149\.112\.112\.112$|208\.67\.22[02]\.22[02]$|94\.140\.1[45]\.1[45]$|76\.76\.(2|10)\.\d+$)/.test(ip) ? m : pre + '<address>'; });
       return s
         .replace(/((?:token|key|auth|sig|signature|hash|session|sid|user|username|u|p)=)[^&\s"']+/gi, '$1***')
         .replace(/\/\/([^/\s:@]+):([^/\s@]+)@/g, '//***:***@');

@@ -271,6 +271,8 @@ function release() {
 
 // The helper checks on itself while TiviBro uses it, and exits for a fresh start when it is stuck (watchdog.js).
 watchdog = require('./watchdog').create({ port: function () { return relay ? port : 0; }, busy: function () { return subs > 0; }, log: function (o) { proxy.log(o); } });
+// And from outside, for a freeze the helper's own watchdog can't see from inside (freezewatch.js, issues #256, #261).
+try { require('./freezewatch').start({ log: function (o) { proxy.log(o); } }); } catch (e) { proxy.log({ lv: 'warn', event: 'freeze watch failed', e: e.message }); }
 // The TV's memory in the log on 1 GB TVs, so a report after TiviBro closed shows what filled it (memlog.js).
 try { require('./memlog').start(function (o) { proxy.log(o); }); } catch (e) { proxy.log({ lv: 'warn', event: 'memory log failed', e: e.message }); }
 // And when its own work holds it up (a late timer), how long and what it was doing (lag.js, issue #172).

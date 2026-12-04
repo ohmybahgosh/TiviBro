@@ -41,6 +41,7 @@ const ALT = /\b(DNS|IP Address):([a-z0-9*-]+(?:\.[a-z0-9-]+)+)/gi;
 const IPV4 = /(^|[^\w./:-])((?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3})(?![\w.-])/g;
 // Our own sites and well-known places keep their name: a link to them is never a login.
 const KEEP = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|(.*\.)?(tivibro\.app|ohmybahgosh\.dev|github\.com|githubusercontent\.com|jsdelivr\.net|iptv-org\.github\.io)(:\d+)?$)/i;
+const HOME = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
 const DNS = /^(1\.1\.1\.1|1\.0\.0\.1|8\.8\.8\.8|8\.8\.4\.4|9\.9\.9\.9|149\.112\.112\.112|208\.67\.22[02]\.22[02]|94\.140\.1[45]\.1[45]|76\.76\.(2|10)\.\d+)$/;
 // A name already masked keeps its port, so masking again changes nothing.
 function host(h) { return KEEP.test(h) || h.charAt(0) === '<' ? h : '<provider>'; }
@@ -61,5 +62,6 @@ export function maskSecrets(s, opt) {
     .replace(NETERR, (m, code, h, port) => KEEP.test(h) ? m : code + ' <server>' + (port || ''))
     .replace(CERT, (m, a, h, b) => KEEP.test(h) ? m : a + '<server>' + b)
     .replace(ALT, (m, a, h) => KEEP.test(h.replace(/^\*\./, '')) ? m : a + ':<server>');
-  return opt && opt.addresses ? out.replace(IPV4, (m, pre, ip) => KEEP.test(ip) || DNS.test(ip) || /^(0\.|169\.254\.|255\.)/.test(ip) ? m : pre + '<address>') : out;
+  // A home-network address on its own (the TV's, a phone's) leaves a report too (issue #261); one in a link stays.
+  return opt && opt.addresses ? out.replace(IPV4, (m, pre, ip) => HOME.test(ip) ? pre + '<home address>' : KEEP.test(ip) || DNS.test(ip) || /^(0\.|169\.254\.|255\.)/.test(ip) ? m : pre + '<address>') : out;
 }

@@ -75,6 +75,10 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     await page.waitForFunction(() => /Reading/.test((document.getElementById('activity') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
     if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/chip-live.png' });
     ok('while a channel plays, the corner says how far the category has been read', /Reading .*2,?001 of 2,?085 \(95%\)/.test(await chip()), await chip());
+    // ...and goes on saying it for as long as the part is being read, the count keeping its total (they went away for
+    // the whole of every read before, and it looked as if reading had stopped, discussion #248).
+    await page.waitForTimeout(1500);
+    ok('the note stays up while the part is read, and the count keeps its total', /Reading .*of 2,?085/.test(await chip()) && /\/2085$/.test(await count11()), (await chip()) + ' | ' + (await count11()));
     await page.waitForFunction(() => String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count) === '2084', null, { timeout: 120000 }).catch(() => {});
     ok('and it reads the rest while the channel plays: all 2,084, no "of" once the portal has no more', (await count11()) === '2084', await count11());
     await page.waitForFunction(() => !/Reading/.test((document.getElementById('activity') || {}).textContent || ''), null, { timeout: 10000 }).catch(() => {});

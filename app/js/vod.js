@@ -506,7 +506,8 @@ var Vod = (function () {
      only at the very end of its list, and the list is in A to Z order, so the rest belonged all through it).  While
      it's open, the portal's next CAT_MAX come in the background, one part at a time and only while the remote rests,
      until the portal has no more or the category holds READ_MAX (fewer on a TV with 1 GB of memory). */
-  var READ_MAX = { safe: 12000, full: 40000 }, REST = 2500, readT = null;
+  // 16,000 on a 1 GB TV: about 6 MB of titles (discussion #248: a folder of 13,366 stopped short at 12,000).
+  var READ_MAX = { safe: 16000, full: 40000 }, REST = 2500, readT = null;
   function readOn() {
     clearTimeout(readT);
     readT = setTimeout(function () {
@@ -560,10 +561,12 @@ var Vod = (function () {
     Activity.set(id, all > n ? I18n.t('Reading {x}: {n} of {all} ({p}%)', { x: name, n: fmt(n), all: fmt(all), p: Math.floor(n * 100 / all) })
       : I18n.t('Reading {x}: {n} so far', { x: name, n: fmt(n) }));
   }
-  // A big portal's category that may have more than it holds: read CAT_MAX or more and not yet found to end.
+  /* A big portal's category that may have more than it holds: read CAT_MAX or more and not yet found to end, or being
+     read on right now (moreCat sets catNext to 0 while it asks: before, the corner note and the count's total went
+     away for the whole of every read, and it looked as if reading had stopped, discussion #248). */
   function mayGrow(d, cid) {
     var have = d.catItems && d.catItems[cid], next = d.catNext || {};
-    return Array.isArray(have) && have.length >= CAT_MAX && next[cid] !== 0 && !!d.p && d.p.type === 'stalker';
+    return Array.isArray(have) && have.length >= CAT_MAX && (next[cid] !== 0 || d.reading === cid) && !!d.p && d.p.type === 'stalker';
   }
   /* The playlist was loaded again from the provider (when TiviBro starts, on its schedule, or Reload channels
      now): its movies and shows are fetched again too, once each.  Before, a playlist set to reload at every

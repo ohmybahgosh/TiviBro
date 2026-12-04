@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **A network helper that freezes is started again** (issues #256, #261): on a webOS 5 TV the helper stopped answering for good a couple of minutes after it started, and TiviBro could only wait for it.  A small watch beside it now stops a helper that hasn't moved for three minutes, so a fresh one starts, and the next report says it happened.  The memory readings on 1 GB TVs can no longer hold the helper up.
+
+- **The reading note stays up** (discussion #248): the corner note and the folder's total went away while each part was read, so it looked as if reading had stopped.  A folder now reads up to 16,000 titles on a 1 GB TV (12,000 before).
+
+- **Plex libraries that time out** (issue #240): a call that runs out of time now looks for another way to the server and tries again, as an unreachable server already did.
+
+- **Reports leave out home-network addresses** (issue #261): the TV's or a phone's address on its own becomes "<home address>".
+
 ## 0.6.0 (alpha 268, 2026-12-03)
 
 Pre-release: expect rough edges, and keep a backup before installing.

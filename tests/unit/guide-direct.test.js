@@ -103,7 +103,10 @@ const G = { sig: 's1', at: 1 };
     assert.equal(s('getaddrinfo ENOTFOUND saved.example.net'), 'getaddrinfo ENOTFOUND <provider>');
     assert.equal(s("Host: tv.example.org. is not in the cert's altnames: DNS:cdn.example.org"), "Host: <server>. is not in the cert's altnames: DNS:<server>");
     assert.equal(s('dns 198.51.100.23 answered nothing'), 'dns <address> answered nothing');
-    for (const keep of ['connect ECONNREFUSED 127.0.0.1:47811', 'ETIMEDOUT after 15001ms', 'Chromium 87.0.4280.88', 'Chrome/87.0.4280.88', 'TV 192.168.1.20']) assert.equal(s(keep), keep);
+    for (const keep of ['connect ECONNREFUSED 127.0.0.1:47811', 'ETIMEDOUT after 15001ms', 'Chromium 87.0.4280.88', 'Chrome/87.0.4280.88', 'http://192.168.1.20:32400/library']) assert.equal(s(keep), keep);
+    // The TV's or a phone's own home address on its own leaves too (issue #261); a link to a server at home keeps it.
+    assert.equal(s('Web editor on port 8787 at 192.168.168.102'), 'Web editor on port 8787 at <home address>');
+    assert.equal(s('editor save  [rev=29  from=10.0.0.47]'), 'editor save  [rev=29  from=<home address>]');
   });
   if (fails) process.exitCode = 1;
 })();

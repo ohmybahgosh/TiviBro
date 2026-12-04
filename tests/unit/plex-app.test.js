@@ -52,6 +52,13 @@ const P = c.Plex;
   answers.get = oldGet;
   console.log('PASS a server that doesn\'t answer is named in the message');
 
+  // A call the TV stopped waiting for (issue #240): the connection is looked for again too, and the call tried once more.
+  const picks = asked.filter((q) => q.op === 'pick').length; let slowOnce = true;
+  c.Media.request = ((real) => (route, q) => (q.op === 'get' && slowOnce ? (slowOnce = false, asked.push(q), Promise.reject(new Error('The media request timed out.  Please try again.'))) : real(route, q)))(c.Media.request);
+  const libs = await P.call('srv1', '/library/sections');
+  assert.ok(libs.MediaContainer && asked.filter((q) => q.op === 'pick').length === picks + 1, 'a request that ran out of time looks for the server again and tries once more');
+  console.log('PASS a request that ran out of time tries another way to the server');
+
   assert.equal(await P.switchUser('kid1', '1234'), 'Kids');
   assert.equal(asked.filter((q) => q.op === 'switch')[0].pin, '1234');
   assert.equal(P._test.state().accountToken, 'acct-token-1', 'the account sign-in is kept to switch back');

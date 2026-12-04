@@ -110,15 +110,19 @@ var Plex = (function () {
     return picking[id];
   }
   /* A call to a server (GET unless said).  One failure tries the server's connections again, once; still nothing,
-     and the message names the server (it's off, asleep or offline, not the TV). */
+     and the message names the server (it's off, asleep or offline, not the TV).  A call that ran out of time counts
+     as a failure too (issue #240: a friend's server's libraries timed out every time; the connection kept from before
+     was never looked for again, as only "unreachable" did that). */
   function call(id, path, method) {
     function go(s) { return req({ op: method || 'get', base: s.uri, path: path, token: s.token }); }
     return reach(id).then(go).catch(function (e) {
-      if (e.kind !== 'unreachable') throw e;
+      if (e.kind !== 'unreachable' && !timedOut(e)) throw e;
+      note('info', 'Plex: looking for another way to the server after ' + (e.kind || 'a request that ran out of time') + ' (' + how(server(id)) + ')');
       return reach(id, true).then(go);
     }).then(function (r) { return r.data || {}; }, function (e) {
-      // In the log (and so a report) by what failed, never the server's name or address: the path without its query.
-      note('warn', 'Plex call failed: ' + (method || 'get').toUpperCase() + ' ' + String(path).split('?')[0] + ' (' + (e.kind || e.message || 'error') + ')');
+      // In the log (and so a report) by what failed, never the server's name or address: the path without its query,
+      // and which kind of connection it went by.
+      note('warn', 'Plex call failed: ' + (method || 'get').toUpperCase() + ' ' + String(path).split('?')[0] + ' (' + (e.kind || e.message || 'error') + '; ' + how(server(id)) + ')');
       if (e.kind === 'unreachable') { var s = server(id); e.message = T('{x} didn\'t answer.  Is it on and online?', { x: s ? s.name : 'Plex' }); }
       throw e;
     });
@@ -134,6 +138,10 @@ var Plex = (function () {
     return doorKeys[id];
   }
   function container(j) { return (j && j.MediaContainer) || {}; }
+  // A request the TV stopped waiting for (media.js ask), not an answer from the server.
+  function timedOut(e) { return /timed out/i.test(String(e && e.message || '')); }
+  // The kind of connection a server is reached by, for the log: on this network, over the internet, or Plex's relay.
+  function how(s) { return !s || !s.uri ? 'no connection yet' : s.relay ? 'Plex relay' : s.local ? 'local network' : 'internet'; }
 
   /* ---------- Libraries ---------- */
   /* A server's movie and TV libraries (music and photos aren't shown in TiviBro). */

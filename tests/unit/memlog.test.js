@@ -6,11 +6,16 @@ let fail = 0;
 const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (!c && x !== undefined ? '  ' + JSON.stringify(x) : '')); if (!c) fail++; };
 
 ok('MB from a /proc line', M._kb('MemTotal:     1015808 kB\nMemAvailable:   212344 kB\n', 'MemAvailable') === 207 && M._kb('x', 'MemTotal') === -1);
-const s = M._sample();
+(async () => {
+const s = await new Promise((r) => M._sample(r));
 ok('a reading of this machine: free and total in MB', s && s.total > 0 && s.free >= 0 && s.free <= s.total, s);
 ok('the first reading is always worth a line', M._worth({ free: 500, web: 300 }, Date.now()));
 const big = s && s.total > 1600;
 ok('nothing on a TV with more memory (this machine has ' + (s && s.total) + ' MB)', !big || M.start(() => {}) === false);
+// The reads don't hold up the helper (issues #256, #261): the loop goes on while a look is under way.
+let ran = false; const t0 = Date.now(); M._sample(() => {}); setImmediate(() => { ran = Date.now() - t0 < 50; });
+await new Promise((r) => setTimeout(r, 30));
+ok('a look never holds up the helper', ran);
 const lines = [];
 ok('started when asked to', M.start((o) => lines.push(o), { force: true, every: 20 }));
 setTimeout(() => {
@@ -22,4 +27,5 @@ setTimeout(() => {
   ok('stopped: nothing kept', M.history().length === 0 && !M.now());
   console.log(fail ? fail + ' memory log test(s) failed' : 'all memory log tests passed');
   process.exit(fail ? 1 : 0);
-}, 150);
+}, 300);
+})();
