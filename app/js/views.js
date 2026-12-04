@@ -936,6 +936,7 @@ var Views = (function () {
     Log.info('views', 'Exit from the remote');
     Log.closing();
     try { stopAll(); } catch (e) {}
+    if (typeof Platform !== 'undefined' && Platform.exit()) return;                     // the Android app closes itself (android/tv)
     try { window.close(); } catch (e) {}
     setTimeout(function () {
       try { if (window.webOS && webOS.platformBack) webOS.platformBack(); else if (window.PalmSystem && PalmSystem.platformBack) PalmSystem.platformBack(); } catch (e) {}

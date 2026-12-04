@@ -134,6 +134,35 @@ jobs:
           status: completed
           whatsNewDirectory: whatsnew
 
+  # The TV face (android/tv: TiviBro itself on an Android TV box), still off in released APKs: built here so it keeps
+  # building, and kept as a test APK for a box (ARM only, debug key).  Never attached to a release.
+  tv-face:
+    name: Build the TV face (test APK)
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c   # v4, pinned
+        with:
+          gradle-version: '8.11.1'
+      - name: Build
+        working-directory: android
+        env:
+          TB_TV: '1'
+          TB_TV_ABIS: arm64-v8a,armeabi-v7a
+          TB_VERSION_NAME: tv-dev.${{ github.run_number }}
+          TB_VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tivibro-tv-face-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+
   screens:
     name: Run it on an emulator
     needs: apk

@@ -202,7 +202,7 @@ var Diag = (function () {
   }
   function report() {
     var scrub = scrubber(), s = Store.settings, p = Store.playlist || {}, c = Caps.probe();
-    var tv = (c.model || 'unknown model') + (c.year ? ' (' + c.year + ')' : '') + ', webOS ' + (c.webos || '?');
+    var tv = (typeof Platform !== 'undefined' && Platform.android) ? Platform.name() : (c.model || 'unknown model') + (c.year ? ' (' + c.year + ')' : '') + ', webOS ' + (c.webos || '?');
     var engine = (/Chrome\/([\d.]+)/.exec(navigator.userAgent) || [])[1];
     var facts = [
       ['TiviBro', TIVIBRO_VERSION], ['TV', tv], ['Browser engine', engine ? 'Chromium ' + engine : navigator.userAgent.slice(0, 80)],

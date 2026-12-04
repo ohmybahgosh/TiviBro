@@ -117,6 +117,8 @@ var Caps = (function () {
   }
   // Model name from the TV, for the DTS rule.  Optional: without it the TV's own answer is used.
   function loadSystemInfo() {
+    // An Android box (the Android app's TV face): its model from the app; the rest of this is webOS's.
+    if (typeof Platform !== 'undefined' && Platform.android) { sysInfo.model = Platform.device().model || ''; if (window.Log) Log.info('caps', 'Android box: ' + Platform.name()); return; }
     if (typeof PalmServiceBridge === 'undefined') return;
     try {
       var b = new PalmServiceBridge();

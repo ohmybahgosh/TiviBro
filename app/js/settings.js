@@ -333,7 +333,8 @@ var Settings = (function () {
     return j.state ? T('Off: DTS and TrueHD are converted to Dolby Digital') : T('Checking…');
   }
   function tvDecoderRows() {
-    if (typeof Convert === 'undefined' || !Convert.tvDecoders) return [];
+    // LG's decoders and the Homebrew Channel: nothing of it on an Android box (platform.js, android/tv).
+    if (typeof Convert === 'undefined' || !Convert.tvDecoders || (typeof Platform !== 'undefined' && Platform.android)) return [];
     var rooted = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel', out = [head('DTS and TrueHD on this TV')];
     if (!rooted) return out.concat([info('DTS and TrueHD decoders', 'On a rooted TV (the Homebrew Channel), TiviBro can put back the DTS and Dolby TrueHD decoders LG left out.  On this TV they\'re converted to Dolby Digital instead.')]);
     if (Date.now() - decSt.at > 30000) { decSt.at = Date.now(); decAsk(null).catch(function () {}); }
@@ -418,6 +419,7 @@ var Settings = (function () {
   /* The rows at the end of Settings > Audio and subtitles: on a rooted TV the switch, where it stands, Send sound to the
      USB device and a test tone; on any other TV, a line saying what root would give. */
   function usbRows() {
+    if (typeof Platform !== 'undefined' && Platform.android) return [];                 // LG's USB sound output: webOS only
     var rooted = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel', out = [head('USB headphones and speakers')];
     if (!rooted) return out.concat([info('USB sound', 'On a rooted TV (the Homebrew Channel), TiviBro can turn on the USB sound output LG built into the TV, for USB headphones, headsets and speakers.')]);
     if (Date.now() - usbSt.at > 30000) { usbSt.at = Date.now(); usbAsk(null).catch(function () {}); }
@@ -1195,6 +1197,7 @@ var Settings = (function () {
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); });
   }
   function guideKeyRows() {
+    if (typeof Platform !== 'undefined' && Platform.android) return [];                 // the TV's own Guide button belongs to webOS
     var rooted = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel';
     if (!rooted) return [info('The TV\'s Guide button', 'Can open TiviBro\'s guide on a rooted TV (the Homebrew Channel).  Elsewhere it belongs to the TV.')];
     if (Date.now() - guideKey.at > 30000) {
@@ -2425,7 +2428,8 @@ var Settings = (function () {
     out.push(choice('What it shows', 'Just dim the screen: no clock or pictures, TiviBro stays faintly visible behind a dark veil.  Over a paused video the looks still show.', ['looks', 'dim'], ['The looks below', 'Just dim the screen'], function () { return s.saverShow === 'dim' ? 'dim' : 'looks'; }, function (v) { s.saverShow = v; save(); }));
     // Only a rooted TV lets TiviBro turn its screen off (discussion #184): elsewhere the row says so.
     var rootedTv = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel';
-    out.push(toggle('Turn the screen off instead', rootedTv ? 'With nothing playing, the screen goes off as the TV\'s own Screen off does, rather than show a look.  Any button turns it back on.  Over a paused video the looks still show.'
+    // Not on an Android box (platform.js): the box's own screensaver and sleep handle the screen there.
+    if (!(typeof Platform !== 'undefined' && Platform.android)) out.push(toggle('Turn the screen off instead', rootedTv ? 'With nothing playing, the screen goes off as the TV\'s own Screen off does, rather than show a look.  Any button turns it back on.  Over a paused video the looks still show.'
       : T('Needs a rooted TV (the Homebrew Channel): other TVs don\'t let an app turn their screen off, so the screen dims instead.'), function () { return !!s.saverScreenOff; }, function (v) { s.saverScreenOff = v; save(); }));
     out.push(choice('Over a paused video', 'A paused picture is the hardest on an OLED screen.', [0, 2, 5, 10], ['Never', 'After 2 minutes', 'After 5 minutes', 'After 10 minutes'], function () { return s.saverPaused === 0 || s.saverPaused === '0' ? 0 : +s.saverPaused || 5; }, function (v) { s.saverPaused = v; save(); }));
     out.push(head('Looks'));

@@ -31,7 +31,7 @@ STAGE="$(mktemp -d)"; T="$(mktemp -d)"; trap 'rm -rf "$STAGE" "$T"' EXIT
 stage_app "$STAGE"                                                 # app/ with hashed script names (_common.sh)
 # The helper as the repository has it: not what a dev helper keeps beside it (service/data: test playlists, guides,
 # movie lists and downloads, tens of MB) or its own state files.
-mkdir -p "$STAGE/service" && ( cd "$ROOT/service" && tar cf - --exclude=./data --exclude=./helper-state.json --exclude='*.tmp' . ) | ( cd "$STAGE/service" && tar xf - )
+mkdir -p "$STAGE/service" && ( cd "$ROOT/service" && tar cf - --exclude=./data --exclude=./helper-state.json --exclude='*.tmp' --exclude=./android.js . ) | ( cd "$STAGE/service" && tar xf - )
 ares ares-package $MIN -o "$ROOT/dist" "$STAGE/app" "$STAGE/service"
 [ -f "$IPK" ] || { echo "Expected $IPK was not produced" >&2; exit 1; }
 # USB Audio's helper as it is (ares-package minified it): the TV's startup hook compares the copies both apps ship.
@@ -42,6 +42,8 @@ for p in "usr/palm/applications/$APP_ID/appinfo.json" "usr/palm/services/$SVC_ID
   [ -f "$T/$p" ] || { echo "IPK is missing $p" >&2; exit 1; }
 done
 [ -d "$T/usr/palm/services/$SVC_ID/data" ] && { echo "IPK holds the dev helper's data folder" >&2; exit 1; }
+# The Android app's helper start (service/android.js, android/tv) is for Android boxes only: never in a TV package.
+[ -e "$T/usr/palm/services/$SVC_ID/android.js" ] && { echo "IPK holds service/android.js (Android only)" >&2; exit 1; }
 if grep -oiE "<script[^>]*[[:space:]]src[[:space:]]*=[[:space:]]*[\"'][^\"']*" "$T/usr/palm/applications/$APP_ID/index.html" | grep -vE '\.[0-9a-f]{10}\.js$' | grep -viE "[\"']([a-z]+:)?//"; then
   echo "IPK index.html loads the scripts above under their plain names" >&2; exit 1
 fi

@@ -91,6 +91,15 @@ class TvActivity : Activity() {
             return if (f.exists()) f.readText() else ""
         }
 
+        /** The box, for reports and Settings (app/js/platform.js): maker, model, Android version and memory. */
+        @JavascriptInterface fun device(): String {
+            val mem = ActivityManager.MemoryInfo().also { (app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(it) }
+            return org.json.JSONObject()
+                .put("manufacturer", android.os.Build.MANUFACTURER).put("model", android.os.Build.MODEL)
+                .put("android", android.os.Build.VERSION.RELEASE).put("sdk", android.os.Build.VERSION.SDK_INT)
+                .put("memMB", mem.totalMem / 1048576).toString()
+        }
+
         /** The app's version, for reports. */
         @JavascriptInterface fun version(): String =
             try { app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
