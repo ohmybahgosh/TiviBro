@@ -147,6 +147,9 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       await wait(600);
       const at = { t: v.currentTime, d: v.duration, w: v.videoWidth, rs: v.readyState, ahead: v.buffered.end(0) - v.currentTime, paused: v.paused, tracks: v.audioTracks.length };
       v.audioTracks[1].enabled = true; const fr = window.__box.audio[1].on;
+      // Closed captions from the box's player: a placed line (row 14 of 15) and one without a place (the bottom row).
+      window.__box.cc = [{ t: 'HELLO THERE', l: -2, lt: 1, p: 0.5 }, { t: '>> NEWS', l: null, lt: 1, p: null }]; await wait(300);
+      const cc = BoxVideo.cc(), ccSeen = BoxVideo.ccSeen; window.__box.cc = []; await wait(300); const ccGone = BoxVideo.cc();
       v.currentTime = 600; await wait(150); window.__box.state = 'ready'; await wait(400);
       v.pause(); await wait(400); const paused = v.paused;
       window.__box.state = 'ended'; await wait(400);
@@ -155,7 +158,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       Store.settings.boxPlayer = false; v.remove();
       // Dialogue boost is the box's own with its player: not through the converter.
       const conv = (function () { Store.settings.boxPlayer = true; const f = Dialog.fx; Dialog.fx = () => ({ b: 'medium' }); const r = Convert.noAc3(); Dialog.fx = f; return r; })();
-      return { usable, opened: window.__boxOpen, at, fr, paused, seen, back, rect: window.__boxRect, picked, noAc3: conv };
+      return { usable, opened: window.__boxOpen, at, fr, cc, ccSeen, ccGone, paused, seen, back, rect: window.__boxRect, picked, noAc3: conv };
     }).catch((e) => ({ error: e.message }));
     ok('the box\'s own player plays behind the video element: time, length, size, buffer and tracks from it', bv.usable && bv.opened && bv.opened.o.ua === 'TB' && bv.at.t === 12.5 && bv.at.d === 5400 && bv.at.w === 3840 && bv.at.rs === 4 && bv.at.ahead > 27 && !bv.at.paused && bv.at.tracks === 2 && bv.fr, JSON.stringify(bv));
     ok('...its events reach the page (loadedmetadata, playing, timeupdate, seeked, pause, ended), and the picture is placed', ['loadedmetadata', 'playing', 'timeupdate', 'seeked', 'pause', 'ended'].every((e) => (bv.seen || []).indexOf(e) >= 0) && bv.paused && Array.isArray(bv.rect), JSON.stringify(bv.seen));

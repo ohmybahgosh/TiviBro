@@ -764,7 +764,7 @@ var Player = (function () {
   /* ---------- closed captions ----------
      CEA-608 captions in the video (US channels).  The built-in demuxer: decoded by Captions
      (captions.js) and drawn here over the picture.  The HLS engine: hls.js makes a "captions" text
-     track that the TV draws; this shows or hides it.  The TV player: not possible from an app.
+     track that the TV draws; this shows or hides it.  The TV player: not possible from an app.  The box's own player on Android: its lines (boxvideo.js cc), drawn here.
      Shown only fullscreen, when Settings > Audio and subtitles > Closed captions (or the quick menu) is on. */
   var ccDec = null, ccEl = null, ccLast = '', ccStarted = 0;
   var CC_SIZE = { s: 0.040, m: 0.048, l: 0.060 };
@@ -776,7 +776,9 @@ var Player = (function () {
     var want = ccOn() && full && st && st.started;
     // hls.js: its own captions track.
     ccTracks().forEach(function (t, i) { var m = want && kind === 'hls' && i === 0 ? 'showing' : 'hidden'; if (t.mode !== m) t.mode = m; });
-    var lines = want && kind === 'ts' && ccDec ? ccDec.screenAt(video.currentTime * 1000) : null;
+    var box = typeof BoxVideo !== 'undefined' && BoxVideo.attached;
+    // The box's own player decodes them itself (boxvideo.js cc); the built-in demuxer's through Captions.
+    var lines = !want ? null : box ? BoxVideo.cc() : kind === 'ts' && ccDec ? ccDec.screenAt(video.currentTime * 1000) : null;
     var key = lines ? lines.key + '|' + (Store.settings.ccSize || 'm') : '';
     if (key === ccLast) return;
     ccLast = key;
@@ -798,8 +800,9 @@ var Player = (function () {
   setInterval(function () { try { ccDraw(); } catch (e) {} if (ccDec && video && st && st.started) ccDec.trim(video.currentTime * 1000 - 5000); }, 200);
   // What the quick menu says: on or off, and whether this channel sends any.
   function ccState() {
-    var kind = st && st.kind, found = kind === 'ts' ? !!(ccDec && ccDec.seen) : kind === 'hls' ? ccTracks().length > 0 : false;
-    return { on: ccOn(), engine: kind || '', found: found, possible: kind === 'ts' || kind === 'hls', waited: ccStarted && Date.now() - ccStarted > 12000 };
+    var kind = st && st.kind, box = typeof BoxVideo !== 'undefined' && BoxVideo.attached;
+    var found = box ? BoxVideo.ccSeen : kind === 'ts' ? !!(ccDec && ccDec.seen) : kind === 'hls' ? ccTracks().length > 0 : false;
+    return { on: ccOn(), engine: kind || '', found: found, possible: box || kind === 'ts' || kind === 'hls', waited: ccStarted && Date.now() - ccStarted > 12000 };
   }
 
   /* ---------- lifecycle ---------- */

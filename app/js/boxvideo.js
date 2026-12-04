@@ -100,6 +100,20 @@ var BoxVideo = (function () {
     att.timer = setInterval(poll, 250);
     fire('loadstart');
   }
+  /* The closed captions the box's player shows now (BoxPlayer ccJson), as captions.js gives a screen: { key, lines:
+     [{ row 1-15, col 0-31, text }] }, for player.js ccDraw.  null when none are showing.  Lines without a place go at
+     the bottom, in order; a line as a fraction of the height or a row number (negative from the bottom). */
+  function cc() {
+    var l = (att && att.snap && att.snap.cc) || [];
+    if (!l.length) return null;
+    att.ccSeen = true;
+    var lines = l.map(function (c, i) {
+      var row = c.l == null ? 15 - (l.length - 1 - i) : c.lt === 0 ? Math.round(c.l * 15) : c.l < 0 ? 16 + c.l : c.l + 1;
+      var col = c.p == null ? 4 : Math.round((c.p - 0.1) / 0.8 * 32);
+      return { row: Math.max(1, Math.min(15, row)), col: Math.max(0, Math.min(31, col)), text: String(c.t) };
+    });
+    return { key: lines.map(function (x) { return x.row + ':' + x.col + ':' + x.text; }).join('|'), lines: lines };
+  }
   // The box's player stopped and the element its own again, its page opaque as it was.
   function detach() {
     if (!att) return;
@@ -109,5 +123,5 @@ var BoxVideo = (function () {
     a.faded.forEach(function (x) { x[0].style.background = x[1]; });
     Platform.box.stop();
   }
-  return { on: on, attach: attach, detach: detach, get attached() { return !!att; } };
+  return { on: on, attach: attach, detach: detach, cc: cc, get attached() { return !!att; }, get ccSeen() { return !!(att && att.ccSeen); } };
 })();

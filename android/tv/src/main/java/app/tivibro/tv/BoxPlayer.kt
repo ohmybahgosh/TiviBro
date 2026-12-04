@@ -10,10 +10,14 @@ import android.widget.FrameLayout
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
+import androidx.media3.common.text.Cue
+import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -49,6 +53,8 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     private var fx = JSONObject()
     private var matchRate = false
     private var modeBefore = -1
+    private var cues: List<Cue> = emptyList()
+    private var ccPicked = false
 
     /** Where the player is, as JSON, for the page (app/js/boxvideo.js): kept fresh by [tick]. */
     @Volatile var snapshot = "{\"state\":\"idle\"}"
@@ -80,7 +86,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         root.addView(sv, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         p.setVideoSurfaceView(sv)
         web.setBackgroundColor(Color.TRANSPARENT)
-        player = p; surface = sv; error = ""; errorCode = 0
+        player = p; surface = sv; error = ""; errorCode = 0; cues = emptyList(); ccPicked = false
         // The page's preferred sound language first (Settings > Audio and subtitles), before any track is picked.
         o.optString("lang").takeIf { it.isNotEmpty() }?.let { p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setPreferredAudioLanguage(it).build() }
         p.setMediaItem(MediaItem.fromUri(url))
@@ -107,6 +113,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         surface = null
         web.setBackgroundColor(Color.BLACK)
         snapshot = "{\"state\":\"idle\"}"
+        cues = emptyList()
     }
 
     /* The picture where the page's video element is: its rectangle in the page's CSS pixels, and the page's width
@@ -138,11 +145,40 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             sound?.release()
             sound = if (BoxSound.wanted(fx)) BoxSound.on(audioSessionId, fx) else null
         }
+        override fun onTracksChanged(tracks: Tracks) { pickCaptions(tracks) }
+        override fun onCues(cueGroup: CueGroup) { cues = cueGroup.cues; tick() }
         override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { if (matchRate) matchMode() }
         override fun onPlayerError(e: PlaybackException) { error = e.errorCodeName + ": " + (e.message ?: ""); errorCode = e.errorCode; tick() }
     }
 
     private val ticker = Runnable { tick() }
+
+    /* Closed captions in the video (CEA-608, US channels): the player finds them in TS and HLS by itself, but picks a
+       text track only when asked, so the captions track is chosen once it shows up (none of the file's own subtitles:
+       the page reads and draws those, app/js/subs.js).  Their lines go to the page in the snapshot ("cc"), which draws
+       them as it draws the TV's (player.js ccDraw), when Closed captions is on. */
+    private fun pickCaptions(tracks: Tracks) {
+        if (ccPicked) return
+        val p = player ?: return
+        val grp = tracks.groups.firstOrNull { g ->
+            g.type == C.TRACK_TYPE_TEXT && (0 until g.length).any { val f = g.getTrackFormat(it); f.sampleMimeType == MimeTypes.APPLICATION_CEA608 || f.codecs == MimeTypes.APPLICATION_CEA608 }
+        } ?: return
+        ccPicked = true
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            .setOverrideForType(TrackSelectionOverride(grp.mediaTrackGroup, 0)).build()
+    }
+
+    // The captions on screen now: text, line (and whether it's a fraction of the height or a row) and position across.
+    private fun ccJson(): JSONArray {
+        val out = JSONArray()
+        cues.forEach { c ->
+            val t = c.text?.toString()?.trim() ?: return@forEach
+            if (t.isEmpty()) return@forEach
+            out.put(JSONObject().put("t", t).put("l", if (c.line == Cue.DIMEN_UNSET) JSONObject.NULL else c.line.toDouble())
+                .put("lt", c.lineType).put("p", if (c.position == Cue.DIMEN_UNSET) JSONObject.NULL else c.position.toDouble()))
+        }
+        return out
+    }
 
     /* The box's display mode at the video's frame rate (24p films at 24 Hz, 50 Hz channels at 50): the mode with the
        box's current resolution whose refresh rate is a whole multiple of the video's, the closest one; nothing when
@@ -188,7 +224,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             .put("pos", p.currentPosition / 1000.0).put("dur", if (dur == C.TIME_UNSET) -1.0 else dur / 1000.0)
             .put("buf", p.bufferedPosition / 1000.0).put("live", p.isCurrentMediaItemLive)
             .put("w", p.videoSize.width).put("h", p.videoSize.height).put("rate", p.playbackParameters.speed.toDouble())
-            .put("audio", audio).put("err", error).put("errCode", errorCode).toString()
+            .put("audio", audio).put("cc", ccJson()).put("err", error).put("errCode", errorCode).toString()
         main.postDelayed(ticker, 200)
     }
 }
