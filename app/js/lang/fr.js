@@ -2730,5 +2730,7 @@ I18n.add('fr', {
   "As you move": "En se déplaçant",
   "When you press OK": "En appuyant sur OK",
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "En appuyant sur OK : parcourir les groupes ne fait que déplacer la sélection, pour défiler plus vite sur les téléviseurs lents, et OK affiche le groupe.  Les catégories de Films et Séries fonctionnent de la même façon.",
-  "Looking for past programmes…": "Recherche des programmes passés…"
+  "Looking for past programmes…": "Recherche des programmes passés…",
+  "Reading {x}: {n} of {all} ({p}%)": "Lecture de {x} : {n} sur {all} ({p} %)",
+  "Reading {x}: {n} so far": "Lecture de {x} : {n} pour l'instant"
 });

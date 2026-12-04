@@ -3572,5 +3572,7 @@ I18n.add('ru', {
   "As you move": "При перемещении",
   "When you press OK": "По нажатию OK",
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "По нажатию OK: при прокрутке групп перемещается только выделение, чтобы на медленных телевизорах было быстрее, а OK показывает группу.  Категории в Фильмах и Сериалах работают так же.",
-  "Looking for past programmes…": "Ищем прошедшие передачи…"
+  "Looking for past programmes…": "Ищем прошедшие передачи…",
+  "Reading {x}: {n} of {all} ({p}%)": "Читаем {x}: {n} из {all} ({p}%)",
+  "Reading {x}: {n} so far": "Читаем {x}: пока {n}"
 });

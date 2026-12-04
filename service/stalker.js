@@ -344,7 +344,7 @@ function vodPages(L, cat, cb0, type, max, from) {
   /* A category's titles: category=<id> with genre=* (what other players send; issue #118: genre=<the category's
      id> gave every Shows category 0 titles on a big portal).  A portal that files its titles by genre instead
      gets genre=<id> once, when the first answer is empty.  Shows (type=series) also say movie_id=0. */
-  var genre = '*', sub = /^([^~]+)~(.+)$/.exec(cat || '');
+  var asked = cat || '*', genre = '*', sub = /^([^~]+)~(.+)$/.exec(cat || '');
   if (sub) { cat = sub[1]; genre = sub[2]; }                // a category's folder (subFolders): its genre
   function page(n, then) {
     var q = { type: type || 'vod', action: 'get_ordered_list', category: cat, genre: genre, sortby: 'added', fav: 0, p: n };
@@ -352,7 +352,9 @@ function vodPages(L, cat, cb0, type, max, from) {
     act(L, q, then);
   }
   // Any list being read (the whole one, or a category's on a big portal): the newest one says how far it has come.
-  var whole = true, P = { got: 0, total: 0, at: Date.now(), cat: cat };
+  // cat: the category (or folder) asked for; all: how many titles the portal says it has in all (the app shows how
+  // far it has read, discussion #248).
+  var whole = true, P = { got: 0, total: 0, all: 0, at: Date.now(), cat: asked };
   setProg(L, type, P);
   function cb(e, list) { if (whole) { P.done = true; P.failed = !!e; P.got = list ? list.length : P.got; } cb0(e, list); }
   function count(d) { if (P && d) P.got += d.length; }
@@ -360,7 +362,7 @@ function vodPages(L, cat, cb0, type, max, from) {
     if (e) return cb(e);
     if (cat !== '*' && genre === '*' && !sub && !(js && Array.isArray(js.data) && js.data.length)) { genre = cat; return page(1, first1); }
     var first = js && Array.isArray(js.data) ? js.data : [], total = +(js && js.total_items) || first.length, per = +(js && js.max_page_items) || first.length || 1;
-    if (P) { P.total = total; count(first); }
+    if (P) { P.total = total; P.all = total; count(first); }
     // max: only the newest max titles (a big portal's Recently added, or one category of it, issue #118).
     var skip = from > 0 ? Math.floor(from / per) : 0, cut = from > 0 ? from - skip * per : 0;     // whole pages passed over, then titles
     var pages = Math.min(PAGES_MAX, Math.ceil(total / per), max > 0 ? skip + Math.ceil((max + cut) / per) : Infinity), got = {}, next = skip > 0 ? skip + 1 : 2, running = 0, stop = false, finished = false, fails = 0;
@@ -974,7 +976,7 @@ function handle(req, res, ALLOW, log, port) {
   var am = /^\/stalker\/archive\/([A-Za-z0-9_-]{1,40})\.[a-z0-9]{2,5}$/.exec(route);
   if (am) { var st = +u.query.start || 0; if (!st) return send(res, ALLOW, 400, { error: 'no start time' }); return archive(L2, am[1], st, res, ALLOW, log, port); }
   if (route === '/stalker/progress') {
-    var pv = function (t) { var x = progOf(L2, t); return x ? { got: x.got, total: x.total, done: !!x.done, failed: !!x.failed, secs: Math.round((Date.now() - x.at) / 1000) } : null; };
+    var pv = function (t) { var x = progOf(L2, t); return x ? { got: x.got, total: x.total, all: x.all || 0, cat: x.cat || '', done: !!x.done, failed: !!x.failed, secs: Math.round((Date.now() - x.at) / 1000) } : null; };
     return send(res, ALLOW, 200, { movie: pv('vod'), series: pv('series') });
   }
   if (route === '/stalker/epg') {

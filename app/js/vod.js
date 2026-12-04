@@ -454,6 +454,7 @@ var Vod = (function () {
       }
       saveBrowse(k, d);
       Log.info('vod', 'Category ' + cid + ': ' + items.length + (items.length >= CAT_MAX ? ' (the newest ' + CAT_MAX + ')' : '') + ' ' + (k === 'series' ? 'shows' : 'movies'));
+      if (items.length >= CAT_MAX) allOf(d, k, cid);
       if (kind === k && data[k] === d && catsVL) {
         var c = catsVL.current(), cl = catList();
         catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; })));
@@ -479,13 +480,15 @@ var Vod = (function () {
     d.reading = cid;
     var done = function () { d.reading = null; var n = d.nextCat; d.nextCat = null; if (n) setTimeout(function () { browseCat(d, k, n); }, 0); };
     if (!quiet) U.toast(I18n.t('Loading more of this category…'), 3000);
+    readChip(d, k, cid, true);
     U.getJSON(Source.api(d.p, k === 'series' ? 'get_series' : 'get_vod_streams', '&category_id=' + encodeURIComponent(cid) + '&max=' + CAT_MAX + '&from=' + from), 15 * 60000).then(function (list) {
       done();
       readOn();                                                 // the next part, if this one is still open
+      allOf(d, k, cid);
       var seen = {}; have.forEach(function (it) { seen[it.id] = 1; });
       var add = rowsOf(k, list || [], d.adultCat).filter(function (it) { return !seen[it.id]; });
       if ((list || []).length) next[cid] = from + CAT_MAX;      // a full read or a part: there may be more past it
-      if (!add.length) { if (!(list || []).length) next[cid] = 0; countRow(d, k, cid); return; }
+      if (!add.length) { if (!(list || []).length) next[cid] = 0; countRow(d, k, cid); readChip(d, k, cid, false); return; }
       d.catItems[cid] = have.concat(add);
       addItems(d, add);
       saveBrowse(k, d);
@@ -497,7 +500,7 @@ var Vod = (function () {
         itemsVL.setItems(l, Math.max(0, l.indexOf(at)));
       }
       countRow(d, k, cid);
-    }, function () { done(); next[cid] = from; });
+    }, function () { done(); next[cid] = from; readChip(d, k, cid, false); });
   }
   /* The category you're on reads on by itself (discussion #248: a folder looked stuck at 2,000, because more was read
      only at the very end of its list, and the list is in A to Z order, so the rest belonged all through it).  While
@@ -508,18 +511,54 @@ var Vod = (function () {
     clearTimeout(readT);
     readT = setTimeout(function () {
       var d = data[kind], c = catsVL && catsVL.current();
-      if (!d || !d.browse || !c || !mayGrow(d, c.id) || d.reading) return;
-      if (Date.now() - (UI.lastKeyTime || 0) < REST) return readOn();
+      if (d && d.reading) return;                               // a read under way calls readOn again when it ends
+      if (!d || !d.browse || !c || !mayGrow(d, c.id)) return readChip(null, kind);
+      /* Also while something plays (discussion #248: reading on while watching), but not while the remote is in use or
+         a channel or movie is starting or catching up: the helper's work is then the picture's. */
+      var ps = window.Player && Player.state;
+      if (Date.now() - (UI.lastKeyTime || 0) < REST || ps === 'loading' || ps === 'buffering') return readOn();
       var max = window.Player && Player.memSafe ? READ_MAX.safe : READ_MAX.full;
-      if (d.catItems[c.id].length >= max) return;
+      if (d.catItems[c.id].length >= max) return readChip(null, kind);
       moreCat(d, kind, c.id, function () { if (typeof VodHome !== 'undefined' && VodHome.wallGrow) VodHome.wallGrow(c.id, itemsFor(c.id)); }, true);
     }, REST);
   }
-  // A category's count in the list as it grows (with + while more may come), the list staying where it is.
+  /* A category's count as the list shows it: how many are read, and while more may come, how many the portal has
+     ("4000/9812"), or "+" until that is known. */
+  function countText(d, cid) {
+    var n = d.catItems[cid].length, all = d.catAll && d.catAll[cid];
+    return mayGrow(d, cid) ? (all > n ? n + '/' + all : n + '+') : n;
+  }
+  // A category's count in the list as it grows, the list staying where it is.
   function countRow(d, k, cid) {
     if (kind !== k || data[k] !== d || !catsVL) return;
-    catsVL.items.forEach(function (r) { if (r.id === cid) r.count = d.catItems[cid].length + (mayGrow(d, cid) ? '+' : ''); });
+    catsVL.items.forEach(function (r) { if (r.id === cid) r.count = countText(d, cid); });
     catsVL.refresh();
+  }
+  /* How many titles the portal has in a category, from the helper's count of its last read (stalker.js
+     /stalker/progress: the portal's own total), asked once a read of CAT_MAX or more is in. */
+  function allOf(d, k, cid) {
+    if (!d.p || d.p.type !== 'stalker' || !Net.port) return;
+    U.getJSON('http://127.0.0.1:' + Net.port + '/stalker/progress?stb=' + Source.stb(d.p), 5000).then(function (j) {
+      var x = j && (k === 'series' ? j.series : j.movie);
+      if (!x || String(x.cat) !== String(cid) || !(x.all > 0)) return;
+      (d.catAll || (d.catAll = {}))[cid] = x.all;
+      countRow(d, k, cid); readChip(d, k, cid, !!d.reading);
+    }, function () {});
+  }
+  /* The corner chip (activity.js) while a category reads on: on every screen, so it's seen while watching too
+     (discussion #248: "not showing scanning bar so I am confused").  reading: a part is being read now.  d null:
+     the reading has stopped (another category, the end, or as much as this TV keeps), and the chip goes. */
+
+  function readChip(d, k, cid, reading) {
+    if (typeof Activity === 'undefined') return;
+    var id = 'vod-read';
+    if (!d || !mayGrow(d, cid) || (!reading && !(catsVL && catsVL.current() && catsVL.current().id === cid))) return Activity.set(id, '');
+    var n = d.catItems[cid].length, all = d.catAll && d.catAll[cid], c = catsVL && catsVL.current(), name = c && c.id === cid ? c.name : catName({ cat: cid }) || '';
+    var max = window.Player && Player.memSafe ? READ_MAX.safe : READ_MAX.full;
+    if (n >= max) return Activity.set(id, '');
+    var fmt = function (v) { return Number(v).toLocaleString(); };
+    Activity.set(id, all > n ? I18n.t('Reading {x}: {n} of {all} ({p}%)', { x: name, n: fmt(n), all: fmt(all), p: Math.floor(n * 100 / all) })
+      : I18n.t('Reading {x}: {n} so far', { x: name, n: fmt(n) }));
   }
   // A big portal's category that may have more than it holds: read CAT_MAX or more and not yet found to end.
   function mayGrow(d, cid) {
@@ -984,7 +1023,7 @@ var Vod = (function () {
       if (d.browse && d.catItems[c.id] && !d.catItems[c.id].length && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) return;
       var name = inSub ? shortName(labels[c.id] || c.name) : labels[c.id];
       // A big portal browsed by category: every category, its count once it's been opened.
-      var n = d.browse ? (d.catItems[c.id] ? d.catItems[c.id].length + (mayGrow(d, c.id) ? '+' : '') : '') : counts[c.id];
+      var n = d.browse ? (d.catItems[c.id] ? countText(d, c.id) : '') : counts[c.id];
       var adult = !!(d.adultCat && d.adultCat[c.id]), row = { id: c.id, name: name, count: n, adult: adult, pl: c.pl || '' };
       if (adult) { later.push(row); return; }
       if (otherKind(d, c) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) { elsewhere.push(row); return; }
@@ -1819,5 +1858,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, mayGrow: mayGrow, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { readOn: readOn, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, keptCats: keptCats, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, findRemote: findRemote, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();

@@ -3497,5 +3497,7 @@ I18n.add('de', {
   "As you move": "Beim Bewegen",
   "When you press OK": "Wenn du OK drückst",
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Wenn du OK drückst: Beim Blättern durch die Gruppen wird nur die Auswahl bewegt, damit es auf langsamen Fernsehern schneller geht, und OK zeigt die Gruppe.  Kategorien in Filme und Serien funktionieren genauso.",
-  "Looking for past programmes…": "Vergangene Sendungen werden gesucht…"
+  "Looking for past programmes…": "Vergangene Sendungen werden gesucht…",
+  "Reading {x}: {n} of {all} ({p}%)": "{x} wird gelesen: {n} von {all} ({p} %)",
+  "Reading {x}: {n} so far": "{x} wird gelesen: bisher {n}"
 });

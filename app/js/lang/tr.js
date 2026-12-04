@@ -3495,5 +3495,7 @@ I18n.add('tr', {
   "As you move": "Gezinirken",
   "When you press OK": "OK'e basınca",
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "OK'e basınca: gruplar arasında gezinmek yalnızca seçimi taşır, yavaş TV'lerde daha hızlı kaydırmak için, ve OK grubu gösterir.  Filmler ve Diziler'deki kategoriler de aynı şekilde çalışır.",
-  "Looking for past programmes…": "Geçmiş programlar aranıyor…"
+  "Looking for past programmes…": "Geçmiş programlar aranıyor…",
+  "Reading {x}: {n} of {all} ({p}%)": "{x} okunuyor: {n} / {all} (%{p})",
+  "Reading {x}: {n} so far": "{x} okunuyor: şimdiye kadar {n}"
 });

@@ -3482,5 +3482,7 @@ I18n.add('hr', {
   "As you move": "Dok se pomičeš",
   "When you press OK": "Kad pritisneš OK",
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Kad pritisneš OK: kretanje kroz grupe samo pomiče odabir, za brže pomicanje na sporim televizorima, a OK prikazuje grupu.  Kategorije u Filmovima i Serijama rade isto.",
-  "Looking for past programmes…": "Traženje prošlih emisija…"
+  "Looking for past programmes…": "Traženje prošlih emisija…",
+  "Reading {x}: {n} of {all} ({p}%)": "Čitanje {x}: {n} od {all} ({p} %)",
+  "Reading {x}: {n} so far": "Čitanje {x}: zasad {n}"
 });

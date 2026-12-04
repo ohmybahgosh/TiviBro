@@ -5,7 +5,7 @@
    Show a group's channels: When you press OK (discussion #258) reads a category only on OK.
      node tests/mock/mock_provider.js &
      npm run serve &
-     node tests/soak/stalker-folders.js        (starts its own mock portal) */
+     node tests/soak/stalker-folders.js        (starts its own mock portal; SHOTS=<dir> saves screenshots) */
 'use strict';
 const { chromium } = require('playwright');
 const R = require('../../scripts/demo/record.js');
@@ -15,7 +15,7 @@ let fails = 0;
 const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + String(x).slice(0, 400) : '')); if (!c) fails++; };
 (async () => {
   // 2,100 titles: category 10 has 15, category 11 the other 2,085, 2,084 of them movies (more than one read of 2,000).
-  const m = Mock.create({ mac: '00:1A:79:00:00:01', titles: 2100, folders: true });
+  const opts = { mac: '00:1A:79:00:00:01', titles: 2100, folders: true }, m = Mock.create(opts);   // opts.pageMs: slower pages, set below
   await new Promise((f) => m.server.listen(0, '127.0.0.1', f));
   const portal = 'http://127.0.0.1:' + m.server.address().port + '/stalker_portal/c/';
   const b = await chromium.launch();
@@ -61,12 +61,26 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     await page.waitForFunction(() => Vod._test.curCat() === '11', null, { timeout: 60000 }).catch(() => {});
     ok('Movies opens on the big category', await ev(() => Vod._test.curCat()) === '11', await ev(() => Vod._test.curCat()));
     // Left open, with the remote resting, it reads on by itself (discussion #248: no need to scroll to its end), its
-    // count saying more may come (2000+) until the portal has no more.
+    // count saying how many of the portal's it has (2001/2085) until the portal has no more.  It goes on while a
+    // channel plays on another screen, and the corner chip says how far it has come.
     const count11 = () => ev(() => String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count));
-    await page.waitForFunction(() => /\+$/.test(String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count)), null, { timeout: 60000 }).catch(() => {});
-    ok('a category of the newest 2,000 says more may come', /^200[01]\+$/.test(await count11()), await count11());
+    await page.waitForFunction(() => /[+/]/.test(String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count)), null, { timeout: 60000 }).catch(() => {});
+    opts.pageMs = 900;                                           // the rest comes slowly, so it's read while the channel plays
+    await page.waitForFunction(() => /\/2085$/.test(String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count)), null, { timeout: 30000 }).catch(() => {});
+    ok('a category of the newest 2,000 says how many the portal has', /^200[01]\/2085$/.test(await count11()), await count11());
+    if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/count.png' });
+    await ev(() => Views.switchTab('live')); await page.waitForTimeout(500);
+    await ev(() => new Promise((r) => Views.startChannel(Library.data.channels[0], false, r)));
+    const chip = () => ev(() => (document.getElementById('activity') || {}).textContent || '');
+    await page.waitForFunction(() => /Reading/.test((document.getElementById('activity') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
+    if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/chip-live.png' });
+    ok('while a channel plays, the corner says how far the category has been read', /Reading .*2,?001 of 2,?085 \(95%\)/.test(await chip()), await chip());
     await page.waitForFunction(() => String((Vod._test.catList().find((c) => String(c.id) === '11') || {}).count) === '2084', null, { timeout: 120000 }).catch(() => {});
-    ok('left open, it reads the rest by itself: all 2,084, no + once the portal has no more', (await count11()) === '2084', await count11());
+    ok('and it reads the rest while the channel plays: all 2,084, no "of" once the portal has no more', (await count11()) === '2084', await count11());
+    await page.waitForFunction(() => !/Reading/.test((document.getElementById('activity') || {}).textContent || ''), null, { timeout: 10000 }).catch(() => {});
+    ok('the chip goes when it is done', !/Reading/.test(await chip()), await chip());
+    opts.pageMs = 0;
+    await ev(() => Views.stopAll()); await ev(() => Views.switchTab('movies')); await page.waitForTimeout(1500);
     await page.waitForTimeout(500);
     // OK on the category itself (the category list, not its titles) opens it as posters.
     await page.waitForTimeout(300);

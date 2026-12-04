@@ -1,14 +1,16 @@
 # Changelog
 
-## Unreleased
-
-- **Less memory on 1 GB TVs with very big lists** (issues #209, #244, #245): editing a list of 57,000 channels from the web editor while a channel played made the network helper swing by up to 200 MB with each save, and webOS closed TiviBro.  The channel list now goes to the helper as it is, without being read and written again, it isn't sent again on every save, and the phone app's copy is kept as text.  On TVs with about 1 GB, the helper also lets go of what big work leaves behind (a guide, a big portal's movie list, the editor's or the phone's list) a few seconds after it.
-
-## 0.6.0 (alpha 267, 2026-12-03)
+## 0.6.0 (alpha 268, 2026-12-03)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 267
+### New in alpha 268
+
+- **A big portal's category shows how far it has been read** (discussion #248): its count says how many are read of how many the portal has (4000/9812), and a note in the corner says "Reading Horror: 4,000 of 9,812 (40%)" on every screen.  It keeps reading while you watch a channel or a movie, and waits while you press buttons or a channel is starting.
+
+- **Less memory on 1 GB TVs with very big lists** (issues #209, #244, #245): editing a list of 57,000 channels from the web editor while a channel played made the network helper swing by up to 200 MB with each save, and webOS closed TiviBro.  The channel list now goes to the helper as it is, without being read and written again, it isn't sent again on every save, and the phone app's copy is kept as text.  On TVs with about 1 GB, the helper also lets go of what big work leaves behind (a guide, a big portal's movie list, the editor's or the phone's list) a few seconds after it.
+
+### In alpha 267
 
 - **Catch-up when the guide has no past programmes** (issue #260): Earlier programmes… said "No past programmes in the guide" on every channel when a provider's guide starts at the current time.  On Xtream Codes it now asks the provider for that channel's past programmes and lists those.
 
