@@ -39,6 +39,12 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       launchUri: () => { const u = window.__launch || ''; window.__launch = ''; return u; },
       setReminders: (j) => { window.__rem = j; },
       keepAwake: (on) => { (window.__awake = window.__awake || []).push(on); },
+      // The box's own player as BoxPlayer.kt answers: a snapshot the test moves (window.__box).
+      boxOpen: (u, o) => { window.__boxOpen = { u, o: JSON.parse(o) }; window.__box = { state: 'buffering', want: true, pos: 0, dur: -1, buf: 0, w: 0, h: 0, audio: [] }; },
+      boxPlay: () => { window.__box.want = true; }, boxPause: () => { window.__box.want = false; window.__box.playing = false; },
+      boxSeek: (s) => { window.__box.pos = s; window.__box.state = 'buffering'; }, boxRate: () => {}, boxStop: () => { window.__boxStops = (window.__boxStops || 0) + 1; window.__box = null; },
+      boxAudio: (id) => { window.__box.audio.forEach((t) => { t.on = t.id === id; }); }, boxRect: (x, y, w, h, pw) => { window.__boxRect = [x, y, w, h, pw]; },
+      boxState: () => JSON.stringify(window.__box || { state: 'idle' }),
       installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
   try {
@@ -128,6 +134,29 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     // The screen: kept on through the app's flag only while something plays or TiviBro is in use (awake.js on a box).
     const aw = await page.evaluate(() => ({ state: Awake.status.state, calls: window.__awake || [] }));
     ok('on a box the screensaver is the box\'s own, held off through the app (keepAwake)', aw.state === 'android' && aw.calls.length >= 1 && aw.calls.every((x) => typeof x === 'boolean'), JSON.stringify(aw));
+    // The box's own player behind the page's video element (boxvideo.js): its properties and events, then the element back.
+    const bv = await page.evaluate(async () => {
+      const v = document.createElement('video'); document.body.appendChild(v);
+      const seen = []; ['loadedmetadata', 'playing', 'timeupdate', 'pause', 'seeked', 'ended'].forEach((e) => v.addEventListener(e, () => seen.push(e)));
+      Store.settings.boxPlayer = true;
+      const usable = BoxVideo.on();
+      BoxVideo.attach(v, 'http://127.0.0.1:47811/x/movie.mkv', { ua: 'TB', live: false });
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      Object.assign(window.__box, { state: 'ready', playing: true, pos: 12.5, dur: 5400, buf: 40, w: 3840, h: 2160, audio: [{ id: '0:0', lang: 'en', label: 'English 5.1', codec: 'audio/eac3', ch: 6, on: true }, { id: '0:1', lang: 'fr', label: '', codec: 'audio/ac3', ch: 2, on: false }] });
+      await wait(600);
+      const at = { t: v.currentTime, d: v.duration, w: v.videoWidth, rs: v.readyState, ahead: v.buffered.end(0) - v.currentTime, paused: v.paused, tracks: v.audioTracks.length };
+      v.audioTracks[1].enabled = true; const fr = window.__box.audio[1].on;
+      v.currentTime = 600; await wait(150); window.__box.state = 'ready'; await wait(400);
+      v.pause(); await wait(400); const paused = v.paused;
+      window.__box.state = 'ended'; await wait(400);
+      BoxVideo.detach();
+      const back = { own: !Object.getOwnPropertyDescriptor(v, 'currentTime'), t: v.currentTime, stops: window.__boxStops, bg: v.style.background };
+      Store.settings.boxPlayer = false; v.remove();
+      return { usable, opened: window.__boxOpen, at, fr, paused, seen, back, rect: window.__boxRect };
+    }).catch((e) => ({ error: e.message }));
+    ok('the box\'s own player plays behind the video element: time, length, size, buffer and tracks from it', bv.usable && bv.opened && bv.opened.o.ua === 'TB' && bv.at.t === 12.5 && bv.at.d === 5400 && bv.at.w === 3840 && bv.at.rs === 4 && bv.at.ahead > 27 && !bv.at.paused && bv.at.tracks === 2 && bv.fr, JSON.stringify(bv));
+    ok('...its events reach the page (loadedmetadata, playing, timeupdate, seeked, pause, ended), and the picture is placed', ['loadedmetadata', 'playing', 'timeupdate', 'seeked', 'pause', 'ended'].every((e) => (bv.seen || []).indexOf(e) >= 0) && bv.paused && Array.isArray(bv.rect), JSON.stringify(bv.seen));
+    ok('...and detach gives the element back, the box\'s player stopped', bv.back && bv.back.own && bv.back.t === 0 && bv.back.stops >= 1 && bv.back.bg === '', JSON.stringify(bv.back));
     ok('...and the guide opens (or waits for the channels)', g.tab === 'guide' || (!g.n && g.pending === 'guide'), JSON.stringify(g));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));

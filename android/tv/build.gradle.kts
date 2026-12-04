@@ -52,6 +52,10 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     // The phone app's version, so both resolve to the one copy.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // The box's own player (BoxPlayer.kt): MPEG-TS and MP4/MKV in the core, HLS and DASH as their own modules.
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.11.1")
+    implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
 }
 
 /* nodejs-mobile, fetched and checked (see nodeZipSha256), unpacked to build/nodejs-mobile (bin/<abi>/libnode.so,

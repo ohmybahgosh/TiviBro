@@ -3574,5 +3574,7 @@ I18n.add('ru', {
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "По нажатию OK: при прокрутке групп перемещается только выделение, чтобы на медленных телевизорах было быстрее, а OK показывает группу.  Категории в Фильмах и Сериалах работают так же.",
   "Looking for past programmes…": "Ищем прошедшие передачи…",
   "Reading {x}: {n} of {all} ({p}%)": "Читаем {x}: {n} из {all} ({p}%)",
-  "Reading {x}: {n} so far": "Читаем {x}: пока {n}"
+  "Reading {x}: {n} so far": "Читаем {x}: пока {n}",
+  "Use the box's own player": "Использовать плеер приставки",
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Воспроизводит плеером самой приставки: звук Dolby и DTS идёт на саундбар или ресивер, а HDR показывается так, как умеет телевизор.  Новое: если что-то не воспроизводится, выключите это."
 });

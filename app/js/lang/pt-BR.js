@@ -4080,5 +4080,7 @@ I18n.add('pt-BR', {
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Ao apertar OK: percorrer os grupos só move a seleção, para rolar mais rápido em TVs lentas, e OK mostra o grupo.  As categorias de Filmes e Séries funcionam do mesmo jeito.",
   "Looking for past programmes…": "Procurando programas anteriores…",
   "Reading {x}: {n} of {all} ({p}%)": "Lendo {x}: {n} de {all} ({p}%)",
-  "Reading {x}: {n} so far": "Lendo {x}: {n} até agora"
+  "Reading {x}: {n} so far": "Lendo {x}: {n} até agora",
+  "Use the box's own player": "Usar o player do próprio aparelho",
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Reproduz com o player do próprio aparelho: o som Dolby e DTS vai para a sua soundbar ou receiver, e o HDR aparece como a TV permitir.  Novo: se algo não tocar, desligue."
 });

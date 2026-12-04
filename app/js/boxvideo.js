@@ -1,0 +1,109 @@
+/* The box's own player behind the page's video element, on an Android TV box (android/tv BoxPlayer.kt, Media3).  The
+   player (player.js) uses it where it would use the TV's own player on webOS: the video element keeps its place on
+   the page, and while a video plays on the box its media properties (currentTime, duration, paused, buffered,
+   readyState, the picture's size, audioTracks...) and play(), pause() answer for the box's player, and its events
+   (loadedmetadata, playing, waiting, timeupdate, pause, ended, error...) come from it.  So the rest of TiviBro (the
+   player's watchdog, the info bar, seeking, audio tracks) works unchanged.
+
+   The box draws the picture under the page: while it plays, the video element and everything around it are
+   transparent, and the picture is placed where the element is (Platform.box.rect).  Behind Settings > Playback >
+   Use the box's own player (boxPlayer), off until it has been tried on boxes.  Nothing of this on webOS.
+   attach(video, url, opts{ ua, start, live }), detach(video), on(). */
+var BoxVideo = (function () {
+  'use strict';
+  var PROPS = ['currentTime', 'duration', 'paused', 'buffered', 'readyState', 'videoWidth', 'videoHeight', 'seeking', 'ended', 'error',
+    'playbackRate', 'audioTracks', 'play', 'pause', 'load', 'getVideoPlaybackQuality'];
+  var att = null;          // { video, snap, timer, seeking, want, rect, faded }
+
+  // Is the box's own player to be used: on a box that has it, with the setting on.
+  function on() {
+    return typeof Platform !== 'undefined' && !!Platform.box && typeof Store !== 'undefined' && !!(Store.settings && Store.settings.boxPlayer);
+  }
+  function fire(type) { if (att) { try { att.video.dispatchEvent(new Event(type)); } catch (e) {} } }
+
+  /* What the box's player says now (Platform.box.state), compared with what it said before: the video element's
+     events for what changed. */
+  function poll() {
+    if (!att) return;
+    var s; try { s = JSON.parse(Platform.box.state() || '{}'); } catch (e) { s = {}; }
+    var o = att.snap || {}; att.snap = s;
+    if (s.w && !o.w) { fire('loadedmetadata'); fire('loadeddata'); fire('canplay'); }
+    if (s.dur !== o.dur) fire('durationchange');
+    if (s.state === 'buffering' && o.state !== 'buffering' && o.state) fire('waiting');
+    if (s.playing && !o.playing) fire('playing');
+    if (!s.playing && o.playing && !s.want) fire('pause');
+    if (att.seeking && s.state === 'ready') { att.seeking = false; fire('seeked'); }
+    if (s.pos !== o.pos) fire('timeupdate');
+    if (s.buf !== o.buf) fire('progress');
+    if (s.state === 'ended' && o.state !== 'ended') fire('ended');
+    if (s.err && !o.err) fire('error');
+    place();
+  }
+  /* The picture where the video element is, sent when it moved (the guide's corner, full screen, a preview). */
+  function place() {
+    var r = att.video.getBoundingClientRect(), k = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), window.innerWidth].join(',');
+    if (k === att.rect) return;
+    att.rect = k;
+    Platform.box.rect(r.left, r.top, r.width, r.height, window.innerWidth);
+  }
+  // The video element and the page around it see-through while the box plays under them; put back on detach.
+  function clear(video) {
+    var out = [];
+    for (var el = video; el && el.style; el = el.parentNode) { out.push([el, el.style.background]); el.style.background = 'transparent'; }
+    return out;
+  }
+  // Media errors as the page's video element gives them: 2 network, 3 decode, 4 the format (Media3's error codes by thousands).
+  function mediaError(s) {
+    if (!s.err) return null;
+    var c = +s.errCode || 0, code = c >= 2000 && c < 3000 ? 2 : c >= 4000 && c < 5000 ? 3 : 4;
+    return { code: code, message: String(s.err) };
+  }
+  // The box's audio tracks as the video element's audioTracks: label, language, and enabled to switch.
+  function tracks() {
+    var l = (att && att.snap && att.snap.audio) || [], out = l.map(function (t) {
+      var x = { id: t.id, label: t.label || '', language: t.lang || '', kind: 'main' };
+      Object.defineProperty(x, 'enabled', { get: function () { return !!t.on; }, set: function (v) { if (v) Platform.box.audio(t.id); } });
+      return x;
+    });
+    out.addEventListener = out.removeEventListener = function () {};
+    return out;
+  }
+
+  /* The box's player for this video element, playing url.  The element's own media properties are covered by the
+     box's until detach. */
+  function attach(video, url, opts) {
+    detach();
+    opts = opts || {};
+    att = { video: video, snap: {}, seeking: false, rect: '', faded: clear(video) };
+    var S = function () { return att ? att.snap : {}; }, def = function (k, get, set) { Object.defineProperty(video, k, { configurable: true, get: get, set: set }); };
+    def('currentTime', function () { return +S().pos || 0; }, function (v) { att.seeking = true; Platform.box.seek(+v || 0); fire('seeking'); });
+    def('duration', function () { var s = S(); return s.dur > 0 && !s.live ? s.dur : s.live ? Infinity : NaN; });
+    def('paused', function () { var s = S(); return s.want === false; });
+    def('buffered', function () { var s = S(), on = s.buf > 0; return { length: on ? 1 : 0, start: function () { return s.live ? Math.max(0, (+s.pos || 0) - 30) : 0; }, end: function () { return +s.buf || 0; } }; });
+    def('readyState', function () { var s = S(); return s.state === 'ready' ? 4 : s.w ? 2 : 0; });
+    def('videoWidth', function () { return +S().w || 0; });
+    def('videoHeight', function () { return +S().h || 0; });
+    def('seeking', function () { return !!(att && att.seeking); });
+    def('ended', function () { return S().state === 'ended'; });
+    def('error', function () { return mediaError(S()); });
+    def('playbackRate', function () { return +S().rate || 1; }, function (v) { Platform.box.rate(+v || 1); });
+    def('audioTracks', function () { return tracks(); });
+    def('play', function () { return function () { S().want = true; Platform.box.play(); return Promise.resolve(); }; });
+    def('pause', function () { return function () { S().want = false; Platform.box.pause(); }; });
+    def('load', function () { return function () {}; });
+    def('getVideoPlaybackQuality', function () { return function () { return { droppedVideoFrames: 0, totalVideoFrames: 0 }; }; });
+    Platform.box.open(url, JSON.stringify({ ua: opts.ua || '', start: +opts.start || 0, live: !!opts.live }));
+    att.timer = setInterval(poll, 250);
+    fire('loadstart');
+  }
+  // The box's player stopped and the element its own again, its page opaque as it was.
+  function detach() {
+    if (!att) return;
+    var a = att; att = null;
+    clearInterval(a.timer);
+    PROPS.forEach(function (k) { delete a.video[k]; });
+    a.faded.forEach(function (x) { x[0].style.background = x[1]; });
+    Platform.box.stop();
+  }
+  return { on: on, attach: attach, detach: detach, get attached() { return !!att; } };
+})();

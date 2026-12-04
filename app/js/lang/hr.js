@@ -3484,5 +3484,7 @@ I18n.add('hr', {
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Kad pritisneš OK: kretanje kroz grupe samo pomiče odabir, za brže pomicanje na sporim televizorima, a OK prikazuje grupu.  Kategorije u Filmovima i Serijama rade isto.",
   "Looking for past programmes…": "Traženje prošlih emisija…",
   "Reading {x}: {n} of {all} ({p}%)": "Čitanje {x}: {n} od {all} ({p} %)",
-  "Reading {x}: {n} so far": "Čitanje {x}: zasad {n}"
+  "Reading {x}: {n} so far": "Čitanje {x}: zasad {n}",
+  "Use the box's own player": "Koristi player uređaja",
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Reproducira playerom samog uređaja: Dolby i DTS zvuk ide na soundbar ili prijemnik, a HDR se prikazuje kako TV može.  Novo: ako se nešto ne reproducira, isključite ovo."
 });

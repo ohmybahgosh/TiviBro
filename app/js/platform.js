@@ -54,8 +54,18 @@ var Platform = (function () {
     try { A.keepAwake(!!on); } catch (e) {}
   }
 
+  /* The box's own player (android/tv BoxPlayer.kt), for app/js/boxvideo.js: open(url, opts JSON), play, pause,
+     seek(s), rate(r), stop, audio(id), rect(x, y, w, h, pageWidth), state() JSON.  null off a box or with an app
+     that hasn't it. */
+  var box = A && A.boxOpen ? {
+    open: function (u, o) { A.boxOpen(u, o); }, play: function () { A.boxPlay(); }, pause: function () { A.boxPause(); },
+    seek: function (s) { A.boxSeek(s); }, rate: function (r) { A.boxRate(r); }, stop: function () { A.boxStop(); },
+    audio: function (id) { A.boxAudio(String(id)); }, rect: function (x, y, w, h, pw) { A.boxRect(x, y, w, h, pw); },
+    state: function () { try { return A.boxState(); } catch (e) { return '{}'; } }
+  } : null;
+
   return {
-    android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake,
+    android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit
   };

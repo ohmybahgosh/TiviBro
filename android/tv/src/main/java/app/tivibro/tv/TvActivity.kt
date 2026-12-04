@@ -26,6 +26,7 @@ import androidx.webkit.WebViewAssetLoader
  */
 class TvActivity : Activity() {
     private lateinit var web: WebView
+    private lateinit var box: BoxPlayer
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,7 +34,12 @@ class TvActivity : Activity() {
         // On while TiviBro starts; then the page says (Bridge.keepAwake, app/js/awake.js).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         web = WebView(this)
-        setContentView(web)
+        // The WebView over the box's own player's picture (BoxPlayer puts its SurfaceView under it).
+        val root = android.widget.FrameLayout(this)
+        root.setBackgroundColor(android.graphics.Color.BLACK)
+        root.addView(web)
+        setContentView(root)
+        box = BoxPlayer(root, web)
         hideBars()
         val assets = WebViewAssetLoader.Builder().addPathHandler("/web/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply {
@@ -93,6 +99,7 @@ class TvActivity : Activity() {
     override fun onPause() { shown = false; super.onPause() }
 
     override fun onDestroy() {
+        box.stop()
         web.destroy()
         super.onDestroy()
     }
@@ -144,6 +151,18 @@ class TvActivity : Activity() {
                 else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
         }
+
+        /* The box's own player (BoxPlayer; app/js/boxvideo.js): on the main thread, as the player wants. */
+        @JavascriptInterface fun boxOpen(url: String, opts: String) { activity.runOnUiThread { activity.box.open(url, opts) } }
+        @JavascriptInterface fun boxPlay() { activity.runOnUiThread { activity.box.play() } }
+        @JavascriptInterface fun boxPause() { activity.runOnUiThread { activity.box.pause() } }
+        @JavascriptInterface fun boxSeek(sec: Double) { activity.runOnUiThread { activity.box.seek(sec) } }
+        @JavascriptInterface fun boxRate(r: Double) { activity.runOnUiThread { activity.box.rate(r.toFloat()) } }
+        @JavascriptInterface fun boxStop() { activity.runOnUiThread { activity.box.stop() } }
+        @JavascriptInterface fun boxAudio(id: String) { activity.runOnUiThread { activity.box.audio(id) } }
+        @JavascriptInterface fun boxRect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) { activity.runOnUiThread { activity.box.rect(x, y, w, h, pageWidth) } }
+        /** Where the box's player is, as JSON (BoxPlayer.snapshot). */
+        @JavascriptInterface fun boxState(): String = activity.box.snapshot
 
         /** The tivibro:// link TiviBro was started with, once (app/js/platform.js launchUri); "" when none. */
         @JavascriptInterface fun launchUri(): String { val u = activity.startUri; activity.startUri = ""; return u }

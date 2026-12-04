@@ -3497,5 +3497,7 @@ I18n.add('tr', {
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "OK'e basınca: gruplar arasında gezinmek yalnızca seçimi taşır, yavaş TV'lerde daha hızlı kaydırmak için, ve OK grubu gösterir.  Filmler ve Diziler'deki kategoriler de aynı şekilde çalışır.",
   "Looking for past programmes…": "Geçmiş programlar aranıyor…",
   "Reading {x}: {n} of {all} ({p}%)": "{x} okunuyor: {n} / {all} (%{p})",
-  "Reading {x}: {n} so far": "{x} okunuyor: şimdiye kadar {n}"
+  "Reading {x}: {n} so far": "{x} okunuyor: şimdiye kadar {n}",
+  "Use the box's own player": "Kutunun kendi oynatıcısını kullan",
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Kutunun kendi oynatıcısıyla oynatır: Dolby ve DTS sesi soundbar'ınıza veya alıcınıza gider, HDR televizyonun gösterebildiği gibi görünür.  Yeni: bir şey oynamazsa kapatın."
 });

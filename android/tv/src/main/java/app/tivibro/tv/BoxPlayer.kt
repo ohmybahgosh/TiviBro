@@ -1,0 +1,145 @@
+package app.tivibro.tv
+
+import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
+import android.view.SurfaceView
+import android.view.ViewGroup
+import android.webkit.WebView
+import android.widget.FrameLayout
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * The box's own player (Media3 ExoPlayer) under the TV app's WebView, for what the WebView can't play well: AC-3,
+ * E-AC-3 and DTS sent on to the receiver, HDR, and the box's own decoders for anything else.  The page uses it as it
+ * uses the TV's own player on webOS (app/js/boxvideo.js puts it behind the page's video element), through
+ * TvActivity.Bridge: open, play, pause, seek, stop, rate, audio, rect, and a snapshot of where it is ([snapshot]),
+ * read by the page a few times a second.
+ *
+ * The picture is a SurfaceView behind the WebView, placed where the page's video element is ([rect]); the WebView is
+ * transparent while it plays.  Everything here runs on the main thread (the bridge posts to it); [snapshot] is the
+ * one thing read from the bridge's own thread.
+ */
+@OptIn(UnstableApi::class)
+class BoxPlayer(private val root: FrameLayout, private val web: WebView) {
+    private val main = Handler(Looper.getMainLooper())
+    private val ctx = root.context
+    private var player: ExoPlayer? = null
+    private var surface: SurfaceView? = null
+    private var seq = 0
+    private var error = ""
+    private var errorCode = 0
+
+    /** Where the player is, as JSON, for the page (app/js/boxvideo.js): kept fresh by [tick]. */
+    @Volatile var snapshot = "{\"state\":\"idle\"}"
+        private set
+
+    /* A video from its address (the network helper's, usually): opts { ua, start (seconds), live }.  Any video before
+       it stops first. */
+    fun open(url: String, opts: String) {
+        stop()
+        val o = try { JSONObject(opts) } catch (e: Exception) { JSONObject() }
+        val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
+        o.optString("ua").takeIf { it.isNotEmpty() }?.let { http.setUserAgent(it) }
+        // The box's decoders first; sound the box can't decode goes to the receiver as it is (passthrough), as the
+        // TV's audio settings allow.
+        val renderers = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
+        val p = ExoPlayer.Builder(ctx, renderers).setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
+        p.addListener(listener)
+        val sv = SurfaceView(ctx)
+        root.addView(sv, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        p.setVideoSurfaceView(sv)
+        web.setBackgroundColor(Color.TRANSPARENT)
+        player = p; surface = sv; error = ""; errorCode = 0
+        p.setMediaItem(MediaItem.fromUri(url))
+        val start = (o.optDouble("start", 0.0) * 1000).toLong()
+        if (start > 0) p.seekTo(start)
+        p.playWhenReady = true
+        p.prepare()
+        tick()
+    }
+
+    fun play() { player?.play(); tick() }
+    fun pause() { player?.pause(); tick() }
+    fun seek(sec: Double) { player?.seekTo((sec * 1000).toLong().coerceAtLeast(0)); tick() }
+    fun rate(r: Float) { player?.playbackParameters = PlaybackParameters(r.coerceIn(0.25f, 4f)); tick() }
+
+    /** Stops and lets the box's decoders go; the WebView covers the screen again. */
+    fun stop() {
+        main.removeCallbacks(ticker)
+        player?.let { it.removeListener(listener); it.release() }
+        player = null
+        surface?.let { root.removeView(it) }
+        surface = null
+        web.setBackgroundColor(Color.BLACK)
+        snapshot = "{\"state\":\"idle\"}"
+    }
+
+    /* The picture where the page's video element is: its rectangle in the page's CSS pixels, and the page's width
+       (window.innerWidth), so it scales to the WebView's real pixels whatever the box's density. */
+    fun rect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) {
+        val sv = surface ?: return
+        val k = if (pageWidth > 0) web.width / pageWidth else 1.0
+        val lp = FrameLayout.LayoutParams((w * k).toInt().coerceAtLeast(1), (h * k).toInt().coerceAtLeast(1))
+        lp.leftMargin = (x * k).toInt(); lp.topMargin = (y * k).toInt()
+        sv.layoutParams = lp
+    }
+
+    /* An audio track by its id from the snapshot ("<group>:<track>"), chosen over the player's own choice. */
+    fun audio(id: String) {
+        val p = player ?: return
+        val (g, t) = id.split(":").map { it.toIntOrNull() ?: -1 }.let { (it.getOrElse(0) { -1 }) to (it.getOrElse(1) { -1 }) }
+        val groups = p.currentTracks.groups
+        val grp = groups.getOrNull(g) ?: return
+        if (grp.type != C.TRACK_TYPE_AUDIO || t !in 0 until grp.length) return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .setOverrideForType(TrackSelectionOverride(grp.mediaTrackGroup, t)).build()
+        tick()
+    }
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) { tick() }
+        override fun onPlayerError(e: PlaybackException) { error = e.errorCodeName + ": " + (e.message ?: ""); errorCode = e.errorCode; tick() }
+    }
+
+    private val ticker = Runnable { tick() }
+
+    /* The snapshot made again, and again in a fifth of a second while a video is open: state, position, length,
+       how far it has loaded, the picture's size, the audio tracks and any error. */
+    private fun tick() {
+        main.removeCallbacks(ticker)
+        val p = player ?: return
+        val state = when (p.playbackState) { Player.STATE_BUFFERING -> "buffering"; Player.STATE_READY -> "ready"; Player.STATE_ENDED -> "ended"; else -> "idle" }
+        val dur = p.duration
+        val audio = JSONArray()
+        p.currentTracks.groups.forEachIndexed { g, grp ->
+            if (grp.type != C.TRACK_TYPE_AUDIO) return@forEachIndexed
+            for (t in 0 until grp.length) {
+                val f = grp.getTrackFormat(t)
+                audio.put(JSONObject().put("id", "$g:$t").put("lang", f.language ?: "").put("label", f.label ?: "")
+                    .put("codec", f.sampleMimeType ?: "").put("ch", f.channelCount).put("on", grp.isTrackSelected(t))
+                    .put("ok", grp.isTrackSupported(t)))
+            }
+        }
+        snapshot = JSONObject().put("seq", ++seq).put("state", state).put("playing", p.isPlaying).put("want", p.playWhenReady)
+            .put("pos", p.currentPosition / 1000.0).put("dur", if (dur == C.TIME_UNSET) -1.0 else dur / 1000.0)
+            .put("buf", p.bufferedPosition / 1000.0).put("live", p.isCurrentMediaItemLive)
+            .put("w", p.videoSize.width).put("h", p.videoSize.height).put("rate", p.playbackParameters.speed.toDouble())
+            .put("audio", audio).put("err", error).put("errCode", errorCode).toString()
+        main.postDelayed(ticker, 200)
+    }
+}

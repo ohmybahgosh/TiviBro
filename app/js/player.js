@@ -157,6 +157,8 @@ var Player = (function () {
        Player setting: ◀ moves inside it there, and the TV's own player gave no window to move in, so ◀ only ever
        said nothing was kept (issue #180, with the Player set to the TV's own). */
     if (cur && cur.tshift && isHls && mse() && window.Hls && Hls.isSupported()) return 'hls';
+    // A box with its own player on (boxvideo.js): it plays everything else, MPEG-TS and HLS included, with the box's decoders.
+    if (typeof BoxVideo !== 'undefined' && BoxVideo.on() && !syncing()) return 'native';
     // Audio sync on this channel (avsync.js) needs TiviBro's own player: the TV's has no way to move the sound.
     if ((s === 'native' && !syncing()) || !mse() || fallbackHosts[hostOf(url)] === 'native') return 'native';
     if (isHls) return window.Hls && Hls.isSupported() ? 'hls' : 'native';
@@ -691,7 +693,12 @@ var Player = (function () {
     var play = url, pw = plWrap(), ua = pw.ua || (Net.uaFor ? Net.uaFor(pw.pl) : Net.ua);
     if (conv) { url = conv.src; if ((/^https:/i.test(url) || ua || pw.hdr) && Net.active) url = Net.wrap(url, pw); }
     else if ((/^https:/i.test(url) || ua || pw.hdr) && Net.active && !(cur.live && Net.busy)) { url = Net.wrap(url, pw); play = url; Log.info('player', 'TV player using the helper' + (ua ? ' (custom User-Agent)' : pw.hdr ? ' (the channel\'s own Referer)' : ' for HTTPS')); }
-    function loadNative(resolved) { video.src = conv ? play : resolved; video.load(); }
+    // On a box with its own player on (boxvideo.js): the box plays it, behind this element.
+    var onBox = typeof BoxVideo !== 'undefined' && BoxVideo.on();
+    function loadNative(resolved) {
+      if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live });
+      video.src = conv ? play : resolved; video.load();
+    }
     // Resolve the provider entry URL once. Both playback and subtitle ranges use
     // the same resulting session URL; opening the entry separately can evict video.
     // MKV and MP4 files carry subtitles the TV's player doesn't show: their reader finds them.
@@ -701,7 +708,7 @@ var Player = (function () {
     var item = cur.meta && cur.meta.item || {}, container = item.ext || item.container_extension || ((/\.([a-z0-9]{2,4})$/i.exec(String(item.file || '')) || [])[1] || '').toLowerCase();
     if (!cur.live && (/\.mkv(\?|#|$)/i.test(url) || /^mkv$/i.test(container)) && typeof MkvSubs !== 'undefined') reader = MkvSubs;
     else if (!cur.live && typeof Mp4Subs !== 'undefined' && Mp4Subs.isMp4(url, container)) reader = Mp4Subs;
-    if (reader) subs = reader.extract(url, video, loadNative, container);
+    if (reader && !onBox) subs = reader.extract(url, video, loadNative, container);       // the box shows a file's own subtitles itself (not yet)
     else loadNative(play);
     var at0 = video.audioTracks, onAdd = at0 && at0.addEventListener ? U.debounce(tracks, 300) : null;
     if (onAdd) at0.addEventListener('addtrack', onAdd);
@@ -709,7 +716,7 @@ var Player = (function () {
       // Abort reads at the old position and replay cached cues while extraction
       // waits for the seek to finish and the playback buffer to refill.
       reanchor: function () { if (subs) { subs.cancel(); subs = reader ? reader.extract(url, video, null, container) : null; } },
-      destroy: function () { if (subs) subs.cancel(); if (onAdd) { onAdd.cancel(); at0.removeEventListener('addtrack', onAdd); } },
+      destroy: function () { if (subs) subs.cancel(); if (onAdd) { onAdd.cancel(); at0.removeEventListener('addtrack', onAdd); } if (onBox) BoxVideo.detach(); },
       audio: function () {
         var at = video.audioTracks, out = [];
         if (at) for (var i = 0; i < at.length; i++) out.push({ id: i, label: at[i].label || at[i].language || ('Track ' + (i + 1)), lang: at[i].language || '', kind: at[i].kind || '', on: at[i].enabled });

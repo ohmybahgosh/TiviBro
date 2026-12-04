@@ -109,7 +109,8 @@ var Convert = (function () {
   var NO_AC3 = 'tivibro.mseNoAc3';
   /* AAC instead of AC-3 from the converter: on a TV whose browser player refused AC-3 (player.js ac3Stuck), and on an
      Android box (platform.js), where the WebView's player has no AC-3 at all. */
-  function noAc3() { if (typeof Platform !== 'undefined' && Platform.android) return true; try { return localStorage.getItem(NO_AC3) === '1'; } catch (e) { return false; } }
+  // A box plays AC-3 only with its own player (boxvideo.js), which sends it on to the receiver; its WebView can't.
+  function noAc3() { if (typeof Platform !== 'undefined' && Platform.android) return !(typeof BoxVideo !== 'undefined' && BoxVideo.on()); try { return localStorage.getItem(NO_AC3) === '1'; } catch (e) { return false; } }
   function setNoAc3() { try { localStorage.setItem(NO_AC3, '1'); } catch (e) {} }
   // conv: { src, a, t, fmt, codec, channels }
   function link(conv) {

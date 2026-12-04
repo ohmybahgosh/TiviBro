@@ -9,6 +9,7 @@ var Store = (function () {
     playlists: [],           // [{ id, name, type, server, user, pass, m3u, epg }]
     active: '',
     engine: 'auto',          // auto | mse | native
+    boxPlayer: false,        // an Android box: play with the box's own player (boxvideo.js)
     network: 'auto',         // auto | relay | direct   (see net.js)
     format: 'ts',            // ts | m3u8   (Xtream live URL extension)
     buffer: 'auto',          // auto | low | balanced | stable | max | custom  (auto: learns per provider, playmemo.js)

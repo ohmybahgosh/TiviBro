@@ -3484,5 +3484,7 @@ I18n.add('ar', {
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "عند الضغط على OK: التنقل بين المجموعات يحرك التحديد فقط، لتمرير أسرع على أجهزة التلفاز البطيئة، وOK يعرض المجموعة.  فئات الأفلام والمسلسلات تعمل بالطريقة نفسها.",
   "Looking for past programmes…": "جارٍ البحث عن البرامج السابقة…",
   "Reading {x}: {n} of {all} ({p}%)": "جارٍ قراءة {x}: {n} من {all} ({p}%)",
-  "Reading {x}: {n} so far": "جارٍ قراءة {x}: {n} حتى الآن"
+  "Reading {x}: {n} so far": "جارٍ قراءة {x}: {n} حتى الآن",
+  "Use the box's own player": "استخدام مشغّل الجهاز نفسه",
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "يشغّل بمشغّل الجهاز نفسه: يذهب صوت Dolby وDTS إلى مكبّر الصوت أو جهاز الاستقبال، ويظهر HDR كما يستطيع التلفاز.  جديد: إن لم يعمل شيء، أوقفه."
 });

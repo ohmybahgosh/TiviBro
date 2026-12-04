@@ -3497,5 +3497,7 @@ I18n.add('nl', {
   "When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.": "Als je op OK drukt: door de groepen bladeren verplaatst alleen de selectie, zodat het sneller gaat op trage tv's, en OK toont de groep.  Categorieën in Films en Series werken net zo.",
   "Looking for past programmes…": "Eerdere programma's zoeken…",
   "Reading {x}: {n} of {all} ({p}%)": "{x} wordt gelezen: {n} van {all} ({p}%)",
-  "Reading {x}: {n} so far": "{x} wordt gelezen: {n} tot nu toe"
+  "Reading {x}: {n} so far": "{x} wordt gelezen: {n} tot nu toe",
+  "Use the box's own player": "De eigen speler van de box gebruiken",
+  "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Speelt af met de eigen speler van de box: Dolby- en DTS-geluid gaat naar je soundbar of receiver, en HDR wordt getoond zoals de tv dat kan.  Nieuw: speelt iets niet af, zet dit dan uit."
 });
