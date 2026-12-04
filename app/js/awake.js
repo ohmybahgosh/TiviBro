@@ -98,7 +98,31 @@ var Awake = (function () {
      not only buttons: they never reach the TV's idle timer as a press. */
   var seen = 0;
   function used() { var t = Date.now(); if (t - seen > 2000) { seen = t; inputAt = t; } }
+  /* An Android box: no question comes, so the answer is given ahead, the Android way: the screen kept on (the app's
+     FLAG_KEEP_SCREEN_ON, Platform.keepAwake) while the screensaver should wait, and let go when it may start, then
+     the box's own screensaver (Daydream) comes after its idle time.  Looked at every 10 seconds and when the player
+     changes. */
+  var boxOn = null, boxTimer = null;
+  function boxCheck() {
+    var p = playerNow(), now = Date.now(), hid = hiddenNow();
+    if (busy(p, hid)) playedAt = now;
+    var on = wait(p, hid, now, playedAt, inputAt) || (!hid && typeof Saver !== 'undefined' && !!Saver.holds());
+    if (on === boxOn) return;
+    boxOn = on;
+    Platform.keepAwake(on);
+    log('info', on ? 'Screen kept on: something plays or TiviBro is in use' : 'The box may start its screensaver: nothing playing');
+  }
+  /* Starts listening: on a box, the keep-awake check (boxCheck); on webOS, the power service's question
+     (registerScreenSaverRequest), with typing and the pointer counted as use. */
   function start() {
+    if (typeof Platform !== 'undefined' && Platform.android) {
+      if (boxTimer) return;
+      state = 'android';
+      if (typeof Player !== 'undefined' && Player.on) Player.on('state', function () { onPlayer(); boxCheck(); });
+      boxTimer = setInterval(boxCheck, 10000);
+      boxCheck();
+      return;
+    }
     if (!start.listening && typeof document !== 'undefined' && document.addEventListener) {
       start.listening = true;
       ['input', 'mousemove', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, used, true); });

@@ -30,6 +30,7 @@ class TvActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // On while TiviBro starts; then the page says (Bridge.keepAwake, app/js/awake.js).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         web = WebView(this)
         setContentView(web)
@@ -133,6 +134,15 @@ class TvActivity : Activity() {
             if (android.os.Build.VERSION.SDK_INT >= 33 && json.contains("\"k\"") &&
                 app.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 activity.runOnUiThread { activity.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7) }
+        }
+
+        /** The screen kept on while something plays or TiviBro is in use, else let go so the box's own screensaver
+            can start (app/js/awake.js decides, as it answers webOS's screensaver question). */
+        @JavascriptInterface fun keepAwake(on: Boolean) {
+            activity.runOnUiThread {
+                if (on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
         }
 
         /** The tivibro:// link TiviBro was started with, once (app/js/platform.js launchUri); "" when none. */

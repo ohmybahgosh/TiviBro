@@ -48,8 +48,14 @@ var Platform = (function () {
     try { A.setReminders(JSON.stringify(p)); return true; } catch (e) { return false; }
   }
 
+  // The screen kept on (true) or let go to the box's screensaver (false): app/js/awake.js on a box.
+  function keepAwake(on) {
+    if (!A || !A.keepAwake) return;
+    try { A.keepAwake(!!on); } catch (e) {}
+  }
+
   return {
-    android: !!A, updates: updates, launchUri: launchUri, reminders: reminders,
+    android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit
   };

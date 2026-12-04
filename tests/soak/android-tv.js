@@ -38,6 +38,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       updateState: () => JSON.stringify(up),
       launchUri: () => { const u = window.__launch || ''; window.__launch = ''; return u; },
       setReminders: (j) => { window.__rem = j; },
+      keepAwake: (on) => { (window.__awake = window.__awake || []).push(on); },
       installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
   try {
@@ -124,6 +125,9 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       return { pid: got.pid, k: r.k === c.k, t: r.t, back: back && back.action === 'reminder' && back.k === c.k && +back.s === s, after: (JSON.parse(window.__rem || '{}').list || []).length };
     }).catch((e) => ({ error: e.message }));
     ok('reminders go to the Android app, and its Watch link opens the reminder', rem.k && rem.t === 'Test show' && rem.back && rem.after === 0, JSON.stringify(rem));
+    // The screen: kept on through the app's flag only while something plays or TiviBro is in use (awake.js on a box).
+    const aw = await page.evaluate(() => ({ state: Awake.status.state, calls: window.__awake || [] }));
+    ok('on a box the screensaver is the box\'s own, held off through the app (keepAwake)', aw.state === 'android' && aw.calls.length >= 1 && aw.calls.every((x) => typeof x === 'boolean'), JSON.stringify(aw));
     ok('...and the guide opens (or waits for the channels)', g.tab === 'guide' || (!g.n && g.pending === 'guide'), JSON.stringify(g));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
