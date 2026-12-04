@@ -1181,6 +1181,17 @@ var Player = (function () {
     return (cur.everPlayed ? T('The channel dropped: {x}.', { x: problem }) : T('This channel is having trouble starting: {x}.', { x: problem })) + '\n' + doing + '…';
   }
   function T(s, o) { var t = typeof I18n !== 'undefined' ? I18n.t(s) : s; return t.replace(/\{(\w+)\}/g, function (a, k) { return o && o[k] != null ? o[k] : a; }); }
+  // The box's own player plays this (boxvideo.js): not TiviBro's own players, nor what they learnt per channel.
+  function boxOn() { return typeof BoxVideo !== 'undefined' && BoxVideo.on() && !syncing(); }
+  /* The HLS version of this channel: on TiviBro's HLS player, or on the box's own player when it's on, which reads
+     HLS itself (a channel remembered for HLS went to the WebView's player, seen on the Shield). */
+  function useHls() {
+    if (!boxOn()) return useEngine('hls');
+    if (!cur.origUrl) cur.origUrl = cur.url;
+    var v = /\.m3u8(\?|$)/i.test(cur.url) ? cur.url : hlsVariant(cur.origUrl);
+    if (v) cur.url = v;
+    cur.forceKind = 'native'; cur.forceNative = true;
+  }
   function useEngine(k) {
     if (!cur.origUrl) cur.origUrl = cur.url;
     if (k === 'hls' && !/\.m3u8(\?|$)/i.test(cur.url)) cur.url = hlsVariant(cur.origUrl);
@@ -1785,15 +1796,15 @@ var Player = (function () {
     var want = cur.live && !cur.timeshift && !cur.tshift ? streamFormat(ch) : '';
     if (want === 'ts' && /\/live\/[^?]+\.m3u8(\?|$)/i.test(cur.url)) { cur.url = cur.url.replace(/\.m3u8(\?|$)/i, '.ts$1'); cur.usual = pickEngine(cur.url); }
     if (want) Log.info('player', 'Stream format for this channel: ' + (want === 'hls' ? 'HLS' : 'MPEG-TS') + ' (chosen for it)');
-    if (want === 'hls' && !/\.m3u8(\?|$)/i.test(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) useEngine('hls');
-    if (!cur.live && !cur.conv && vodHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its movies as HLS: playing it that way'); useEngine('hls'); }
-    else if (!want && cur.live && !cur.timeshift && !cur.tshift && preferHls[cur.url] && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'Using the HLS version of this channel, which played better earlier'); useEngine('hls'); }
-    else if (want !== 'ts' && cur.live && !cur.timeshift && !cur.tshift && liveHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its channels as HLS: playing it that way'); useEngine('hls'); }
+    if (want === 'hls' && !/\.m3u8(\?|$)/i.test(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) useHls();
+    if (!cur.live && !cur.conv && vodHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its movies as HLS: playing it that way'); useHls(); }
+    else if (!want && cur.live && !cur.timeshift && !cur.tshift && preferHls[cur.url] && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'Using the HLS version of this channel, which played better earlier'); useHls(); }
+    else if (want !== 'ts' && cur.live && !cur.timeshift && !cur.tshift && liveHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its channels as HLS: playing it that way'); useHls(); }
     // What this channel needed last time (playmemo.js): its pipeline (unless a format was chosen for it),
     // and the cushion it earned.
     else if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo && Store.settings.engine !== 'native') {
       var memo = PlayMemo.get(ch);
-      if (!want && memo.engine && memo.engine !== cur.usual && engineOk(memo.engine) && !(memo.engine === 'native' && syncing())) { Log.info('player', 'Starting with the ' + (memo.engine === 'hls' ? 'HLS version' : ENGINE_NAMES[memo.engine]) + ', which played this channel last time'); useEngine(memo.engine); }
+      if (!want && !boxOn() && memo.engine && memo.engine !== cur.usual && engineOk(memo.engine) && !(memo.engine === 'native' && syncing())) { Log.info('player', 'Starting with the ' + (memo.engine === 'hls' ? 'HLS version' : ENGINE_NAMES[memo.engine]) + ', which played this channel last time'); useEngine(memo.engine); }
       if (memo.boost && !cur.preview) { cur.boost = memo.boost; cur.boostAt = Date.now(); }
     }
     // The player this channel starts on (its chosen format, or what played it before): Try again starts there too.
