@@ -1791,7 +1791,10 @@ var Views = (function () {
     if (Record.space) return 'usb';
     return Record.pauseShare ? 'share' : 'tv';
   }
-  var TS_PLACE = { usb: 'the USB drive', share: 'the network share', tv: 'the TV\'s storage' };
+  var TS_PLACE_TV = { usb: 'the USB drive', share: 'the network share', tv: 'the TV\'s storage' };
+  // On an Android box the drive is the box's storage, a USB drive or an SD card: its name from the helper (Record.space).
+  var TS_PLACE = { get usb() { return typeof Platform !== 'undefined' && Platform.android && Record.space && Record.space.name ? Record.space.name : TS_PLACE_TV.usb; },
+    share: TS_PLACE_TV.share, tv: TS_PLACE_TV.tv };
   /* Rewind buffer (Settings > Playback): minutes kept while watching fullscreen, 0 when off.  The channel then
      plays from its copy on the drive the whole time (a few seconds behind live), so ◀ goes back without pausing
      first.  The first piece is cut a second in (timeshift.js), and the drive's playlist waits for it, so a channel
