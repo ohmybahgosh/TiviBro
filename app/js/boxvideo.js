@@ -138,10 +138,15 @@ var BoxVideo = (function () {
     var l = (att && att.snap && att.snap.cc) || [];
     if (!l.length) return null;
     att.ccSeen = true;
-    var lines = l.map(function (c, i) {
+    /* A cue can hold several lines (roll-up captions: three, joined by line breaks): one row each, the last on the
+       cue's row, the others above it. */
+    var lines = [];
+    l.forEach(function (c, i) {
       var row = c.l == null ? 15 - (l.length - 1 - i) : c.lt === 0 ? Math.round(c.l * 15) : c.l < 0 ? 16 + c.l : c.l + 1;
-      var col = c.p == null ? 4 : Math.round((c.p - 0.1) / 0.8 * 32);
-      return { row: Math.max(1, Math.min(15, row)), col: Math.max(0, Math.min(31, col)), text: String(c.t) };
+      var col = c.p == null ? 4 : Math.round((c.p - 0.1) / 0.8 * 32), parts = String(c.t).split('\n');
+      parts.forEach(function (t, k) {
+        lines.push({ row: Math.max(1, Math.min(15, row - (parts.length - 1 - k))), col: Math.max(0, Math.min(31, col)), text: t });
+      });
     });
     return { key: lines.map(function (x) { return x.row + ':' + x.col + ':' + x.text; }).join('|'), lines: lines };
   }

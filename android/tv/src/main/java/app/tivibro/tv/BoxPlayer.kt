@@ -113,13 +113,20 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
                 if (!shaping) super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
                 else DefaultAudioSink.Builder().setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES).build()
         }.setEnableDecoderFallback(true)
-        val p = ExoPlayer.Builder(ctx, renderers).setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
+        /* Closed captions inside an MPEG-TS stream (most IPTV): the extractor exposes them only when told to look for
+           them (seen on the Shield: a US channel's CEA-608 captions, which the page's own demuxer found, never showed). */
+        val extractors = androidx.media3.extractor.DefaultExtractorsFactory().setTsSubtitleFormats(listOf(
+            androidx.media3.common.Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).setAccessibilityChannel(1).build()))
+        val p = ExoPlayer.Builder(ctx, renderers).setMediaSourceFactory(DefaultMediaSourceFactory(http, extractors)).build()
         p.addListener(listener)
         val sv = SurfaceView(ctx)
         root.addView(sv, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         p.setVideoSurfaceView(sv)
         web.setBackgroundColor(Color.TRANSPARENT)
         player = p; surface = sv; error = ""; errorCode = 0; cues = emptyList(); ccPicked = false; textPick = ""
+        /* No subtitle track until the page picks one (boxvideo.js texts) or captions turn up (pickCaptions): Media3
+           would otherwise turn on a stream's DEFAULT subtitles by itself, which the page doesn't show (seen on the Shield). */
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
         // The page's preferred sound language first (Settings > Audio and subtitles), before any track is picked.
         o.optString("lang").takeIf { it.isNotEmpty() }?.let { p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setPreferredAudioLanguage(it).build() }
         p.setMediaItem(MediaItem.fromUri(url))
@@ -191,6 +198,10 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
        the page reads and draws those, app/js/subs.js).  Their lines go to the page in the snapshot ("cc"), which draws
        them as it draws the TV's (player.js ccDraw), when Closed captions is on. */
     private fun pickCaptions(tracks: Tracks) {
+        // What text the player found, in the box's log (adb logcat -s TiviBroBox), for checking captions on a real box.
+        tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }.forEach { g ->
+            (0 until g.length).forEach { android.util.Log.i("TiviBroBox", "text track " + g.getTrackFormat(it).let { f -> "${f.sampleMimeType} ${f.codecs} ${f.language} ${f.accessibilityChannel}" }) }
+        }
         if (ccPicked || textPick.isNotEmpty()) return
         val p = player ?: return
         val grp = tracks.groups.firstOrNull { g -> g.type == C.TRACK_TYPE_TEXT && (0 until g.length).any { isCc(g.getTrackFormat(it)) } } ?: return
@@ -205,7 +216,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val p = player ?: return
         textPick = id; cues = emptyList()
         if (id.isEmpty()) {
-            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT).build()
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
             ccPicked = false; pickCaptions(p.currentTracks); tick(); return
         }
         val (g, t) = id.split(":").map { it.toIntOrNull() ?: -1 }.let { (it.getOrElse(0) { -1 }) to (it.getOrElse(1) { -1 }) }
@@ -285,7 +296,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             .put("pos", p.currentPosition / 1000.0).put("dur", if (dur == C.TIME_UNSET) -1.0 else dur / 1000.0)
             .put("buf", p.bufferedPosition / 1000.0).put("live", p.isCurrentMediaItemLive)
             .put("w", p.videoSize.width).put("h", p.videoSize.height).put("rate", p.playbackParameters.speed.toDouble())
-            .put("audio", audio).put("text", text).put(if (textPick.isEmpty()) "cc" else "sub", ccJson()).put("err", error).put("errCode", errorCode).toString()
+            .put("audio", audio).put("text", text).put(if (textPick.isEmpty()) "cc" else "sub", ccJson()).put("ccTrack", ccPicked).put("err", error).put("errCode", errorCode).toString()
         main.postDelayed(ticker, 200)
     }
 }

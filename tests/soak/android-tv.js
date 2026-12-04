@@ -148,7 +148,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       const at = { hidden: v.style.opacity === '0', t: v.currentTime, d: v.duration, w: v.videoWidth, rs: v.readyState, ahead: v.buffered.end(0) - v.currentTime, paused: v.paused, tracks: v.audioTracks.length };
       v.audioTracks[1].enabled = true; const fr = window.__box.audio[1].on;
       // Closed captions from the box's player: a placed line (row 14 of 15) and one without a place (the bottom row).
-      window.__box.cc = [{ t: 'HELLO THERE', l: -2, lt: 1, p: 0.5 }, { t: '>> NEWS', l: null, lt: 1, p: null }]; await wait(300);
+      window.__box.cc = [{ t: 'ROLL UP\nHELLO THERE', l: -2, lt: 1, p: 0.5 }, { t: '>> NEWS', l: null, lt: 1, p: null }]; await wait(300);
       const cc = BoxVideo.cc(), ccSeen = BoxVideo.ccSeen; window.__box.cc = []; await wait(300); const ccGone = BoxVideo.cc();
       // Subtitle tracks from the box: listed as the element's text tracks, the one turned on chosen on the box, its lines drawn as cues.
       window.__box.text = [{ id: '2:0', lang: 'es', label: 'Español', on: false }]; await wait(300);

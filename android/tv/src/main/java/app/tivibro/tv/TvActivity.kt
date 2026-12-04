@@ -191,6 +191,10 @@ class TvActivity : Activity() {
         @JavascriptInterface fun version(): String =
             try { app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
+        /** When the app was last installed or updated (ms): a session cut short then wasn't a crash (app/js/log.js). */
+        @JavascriptInterface fun updatedAt(): Double =
+            try { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime.toDouble() } catch (e: Exception) { 0.0 }
+
         /** Leaves TiviBro (the page's Exit). */
         @JavascriptInterface fun exit() { activity.runOnUiThread { activity.finish() } }
 

@@ -166,6 +166,8 @@ var Log = (function () {
     if (!run || !run.open || run.s === session) return null;
     var why = '';
     if (run.v && run.v !== TIVIBRO_VERSION) why = 'TiviBro was updated';
+    // On an Android box the app's install time says it (a test build keeps its version).
+    else if (typeof Platform !== 'undefined' && Platform.updatedAt && Platform.updatedAt() > (run.t || 0)) why = 'TiviBro was updated';
     else if (sys && run.boot && Math.abs(sys.bootAt - run.boot) > 120000) why = 'the TV restarted';
     else if (sys && (sys.power || []).some(function (p) { return p.t >= (run.t || 0) - 20000; })) why = 'the TV was turned off';
     if (why) { add('info', 'app', 'The last session ended when ' + why + ', ' + describe(run)); return null; }
