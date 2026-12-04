@@ -28,7 +28,12 @@ var Settings = (function () {
   // Phone app: test builds only while the Android app is in the works (release builds show the web editor alone).
   function phoneOK() { return /alpha|beta/i.test(TIVIBRO_VERSION); }
   // Every section is offered (Settings > Jellyfin was hidden while it was being built).
-  function shown(i) { return !!SECTIONS[i]; }
+  function shown(i) { return !!SECTIONS[i] && !(onBox() && BOX_HIDDEN.indexOf(SECTIONS[i][0]) >= 0); }
+  /* The Android app's TV face (platform.js, android/tv): what only LG TVs and webOS have stays out of its Settings,
+     and so does what isn't built for a box yet.  On webOS, onBox() is false and nothing here changes. */
+  function onBox() { return typeof Platform !== 'undefined' && Platform.android; }
+  // Sections a box leaves out for now: recording and live pause go to a USB drive or a share through webOS's helpers.
+  var BOX_HIDDEN = ['recording'];
   /* Advanced settings (was Appearance > Advanced view, and before that Settings shown): the ones people set once or
      only to troubleshoot sit at the bottom of their page under an Advanced heading, always there, never behind
      another row.  The phone and the web editor see the same rows (rowsOf). */
@@ -216,7 +221,8 @@ var Settings = (function () {
       ['auto', 'on', 'off'], ['Automatic', 'Always on', 'Off'], function () { return s.memSafe || 'auto'; }, function (v) { s.memSafe = v; save(); }));
     out.push(choice('Seek previews', 'A picture of the movie or episode where you\'re seeking to, over the bar, made on the TV from what plays (nothing of your library is read).  Automatic: with Memory-safe playback on, only for movies up to 1080p and nothing made ahead.  Red in the player too.',
       ['auto', 'on', 'off'], ['Automatic', 'On, 4K too', 'Off'], function () { return s.seekPreviews || 'auto'; }, function (v) { s.seekPreviews = v; save(); }));
-    out.push(choice('Dolby Vision 7 (UHD Blu-ray)', 'A UHD Blu-ray remux\'s Dolby Vision (profile 7) shows only as HDR10 on LG TVs.  Automatic: played as profile 8.1 through the converter, in Dolby Vision (the base picture with its Dolby Vision brightness data, as dovi_tool makes it).  Off: HDR10, as before.',
+    // How LG TVs show a UHD Blu-ray's Dolby Vision: not a box's question.
+    if (!onBox()) out.push(choice('Dolby Vision 7 (UHD Blu-ray)', 'A UHD Blu-ray remux\'s Dolby Vision (profile 7) shows only as HDR10 on LG TVs.  Automatic: played as profile 8.1 through the converter, in Dolby Vision (the base picture with its Dolby Vision brightness data, as dovi_tool makes it).  Off: HDR10, as before.',
       ['auto', 'off'], ['Automatic, in Dolby Vision', 'Off, HDR10'], function () { return s.dv7 === 'off' ? 'off' : 'auto'; }, function (v) { s.dv7 = v; save(); }));
     /* Skip intro and Skip credits (skipper.js), each a button, by itself or off, as Plex Pass has them.  Before
        these, one switch (skipIntro) turned both off: Off there is Off here. */
@@ -293,7 +299,8 @@ var Settings = (function () {
     // The converter takes the setting when the stream starts: what plays starts again with it.
     function dialogMoved() { if (typeof Player !== 'undefined' && Player.current && Player.resync) Player.resync(); }
     // Dialogue boost, night mode and even volume (dialog.js): last, after Audio sync, so the rows above keep their places for the phone app.
-    if (typeof Dialog !== 'undefined') {
+    // Not on a box yet: they need the converter, which is built for LG TVs (convert.js, ffmpeg.js).
+    if (typeof Dialog !== 'undefined' && !onBox()) {
       out.push(head('Dialogue'));
       out.push(choice('Dialogue boost', 'Voices clearer over music and effects: what both speakers share (where voices are) is lifted, the low boom trimmed and the voice band brought forward.  While it\'s on, the sound goes through the audio converter and comes back as stereo Dolby Digital: a channel takes a second or two longer to start, the rewind buffer isn\'t used, and sound isn\'t sent straight to a soundbar (passthrough).',
         ['off', 'low', 'high'], ['Off', 'Low', 'High'], function () { return Dialog.level(); }, function (v) { Dialog.set(v, null); dialogMoved(); }));
@@ -334,7 +341,7 @@ var Settings = (function () {
   }
   function tvDecoderRows() {
     // LG's decoders and the Homebrew Channel: nothing of it on an Android box (platform.js, android/tv).
-    if (typeof Convert === 'undefined' || !Convert.tvDecoders || (typeof Platform !== 'undefined' && Platform.android)) return [];
+    if (typeof Convert === 'undefined' || !Convert.tvDecoders || onBox()) return [];
     var rooted = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel', out = [head('DTS and TrueHD on this TV')];
     if (!rooted) return out.concat([info('DTS and TrueHD decoders', 'On a rooted TV (the Homebrew Channel), TiviBro can put back the DTS and Dolby TrueHD decoders LG left out.  On this TV they\'re converted to Dolby Digital instead.')]);
     if (Date.now() - decSt.at > 30000) { decSt.at = Date.now(); decAsk(null).catch(function () {}); }
@@ -419,7 +426,7 @@ var Settings = (function () {
   /* The rows at the end of Settings > Audio and subtitles: on a rooted TV the switch, where it stands, Send sound to the
      USB device and a test tone; on any other TV, a line saying what root would give. */
   function usbRows() {
-    if (typeof Platform !== 'undefined' && Platform.android) return [];                 // LG's USB sound output: webOS only
+    if (onBox()) return [];                 // LG's USB sound output: webOS only
     var rooted = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel', out = [head('USB headphones and speakers')];
     if (!rooted) return out.concat([info('USB sound', 'On a rooted TV (the Homebrew Channel), TiviBro can turn on the USB sound output LG built into the TV, for USB headphones, headsets and speakers.')]);
     if (Date.now() - usbSt.at > 30000) { usbSt.at = Date.now(); usbAsk(null).catch(function () {}); }
@@ -456,7 +463,7 @@ var Settings = (function () {
   }
   function convLine() { var r = info('Audio converter', ''); r.value = function () { return Net.port ? Convert.describe(convSt) : 'needs the network helper'; }; return r; }
   function converterRows() {
-    if (typeof Convert === 'undefined') return [];
+    if (typeof Convert === 'undefined' || onBox()) return [];     // the converter is built for LG TVs only, for now
     var s = S(), out = [];
     convFresh();
     out.push(choice('Convert audio the TV can\'t play', 'Some movies have only sound this TV can\'t decode: DTS on LG TVs from 2020 to 2022, Dolby TrueHD on every LG TV, and FLAC surround.  Automatic turns that sound into Dolby Digital while the movie plays, with a small audio converter kept on the TV.  The picture is not touched.  Off plays them as they are, often without sound.',
@@ -1159,10 +1166,11 @@ var Settings = (function () {
     /* Which remote: what the recommended buttons follow.  A Magic Remote has no Play / Pause, Stop, ◀◀ ▶▶, Record or
        Info, so what those do goes on Hold of a colour button (keymap.js MAGIC), one button away. */
     var seen = Keymap.remote();
-    out.push(choice('Your remote', 'Detect it: TiviBro goes by what it has seen (' + (seen.magic ? 'a Magic Remote' : seen.info ? 'a standard remote, with Info' : 'nothing sure yet') + ').  The recommended buttons below follow it.',
+    // LG's Magic Remote or LG's standard one: a box's remote is neither.
+    if (!onBox()) out.push(choice('Your remote', 'Detect it: TiviBro goes by what it has seen (' + (seen.magic ? 'a Magic Remote' : seen.info ? 'a standard remote, with Info' : 'nothing sure yet') + ').  The recommended buttons below follow it.',
       ['auto', 'magic', 'standard'], ['Detect it', 'Magic Remote', 'Standard remote'],
       function () { return S().remoteKind || 'auto'; }, function (v) { S().remoteKind = v === 'auto' ? '' : v; save(); build(); }));
-    if (Keymap.magicRemote()) out.push(action('Use the Magic Remote buttons', 'In fullscreen, Hold Red records, Hold Yellow pauses and Hold Blue shows stream info.  Hold Red records in the guide and lists too, and Hold Blue gives a show\'s details in the guide.  OK in fullscreen has them all as well.', function () {
+    if (Keymap.magicRemote() && !onBox()) out.push(action('Use the Magic Remote buttons', 'In fullscreen, Hold Red records, Hold Yellow pauses and Hold Blue shows stream info.  Hold Red records in the guide and lists too, and Hold Blue gives a show\'s details in the guide.  OK in fullscreen has them all as well.', function () {
       var n = Keymap.useMagic(); build(); U.toast(n ? n + (n === 1 ? ' button set' : ' buttons set') + ' for a Magic Remote' : 'Already set for a Magic Remote');
     }));
     // Each screen's buttons in place (they were four pages).
@@ -1197,7 +1205,7 @@ var Settings = (function () {
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); });
   }
   function guideKeyRows() {
-    if (typeof Platform !== 'undefined' && Platform.android) return [];                 // the TV's own Guide button belongs to webOS
+    if (onBox()) return [];                 // the TV's own Guide button belongs to webOS
     var rooted = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel';
     if (!rooted) return [info('The TV\'s Guide button', 'Can open TiviBro\'s guide on a rooted TV (the Homebrew Channel).  Elsewhere it belongs to the TV.')];
     if (Date.now() - guideKey.at > 30000) {
@@ -2429,7 +2437,7 @@ var Settings = (function () {
     // Only a rooted TV lets TiviBro turn its screen off (discussion #184): elsewhere the row says so.
     var rootedTv = typeof Update !== 'undefined' && Update.state && Update.state.installer === 'hbchannel';
     // Not on an Android box (platform.js): the box's own screensaver and sleep handle the screen there.
-    if (!(typeof Platform !== 'undefined' && Platform.android)) out.push(toggle('Turn the screen off instead', rootedTv ? 'With nothing playing, the screen goes off as the TV\'s own Screen off does, rather than show a look.  Any button turns it back on.  Over a paused video the looks still show.'
+    if (!onBox()) out.push(toggle('Turn the screen off instead', rootedTv ? 'With nothing playing, the screen goes off as the TV\'s own Screen off does, rather than show a look.  Any button turns it back on.  Over a paused video the looks still show.'
       : T('Needs a rooted TV (the Homebrew Channel): other TVs don\'t let an app turn their screen off, so the screen dims instead.'), function () { return !!s.saverScreenOff; }, function (v) { s.saverScreenOff = v; save(); }));
     out.push(choice('Over a paused video', 'A paused picture is the hardest on an OLED screen.', [0, 2, 5, 10], ['Never', 'After 2 minutes', 'After 5 minutes', 'After 10 minutes'], function () { return s.saverPaused === 0 || s.saverPaused === '0' ? 0 : +s.saverPaused || 5; }, function (v) { s.saverPaused = v; save(); }));
     out.push(head('Looks'));
@@ -2882,7 +2890,8 @@ var Settings = (function () {
         UI.prompt('Name this TV', ps.ownName || ps.name, function (n) { Phone.rename(n).then(build, function (e) { U.toast(e.message, 5000); }); });
       }, function () { return Phone.status ? Phone.status.name : ''; }));
       out.push(info('Address', (ps.ips && ps.ips.length ? ps.ips.join(', ') : 'no network address') + ', port ' + ps.port));
-      out.push(info('To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV\'s settings (General, Devices, External devices, or Connection, depending on the model).', ''));
+      // Turning the TV on from the phone is LG's (Wi-Fi and Bluetooth wake): not a box's.
+      if (!onBox()) out.push(info('To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV\'s settings (General, Devices, External devices, or Connection, depending on the model).', ''));
       out.push(info('Only phones you pair here can connect.  The pairing code never crosses the network, and everything a phone sends is signed with a key only that phone and this TV have.', ''));
     }
     return out;
@@ -2917,6 +2926,9 @@ var Settings = (function () {
   }
   function updates() {
     var s = S(), out = [], st = Update.state, r = st.latest, cur = Update.current;
+    // On a box the Android app updates itself (Google Play, or its own check), and update.js counts and installs on
+    // webOS only: TiviBro's version, and nothing to install from here.
+    if (onBox()) return [info('TiviBro', cur + (Update.isPre(cur) ? '   (test version)' : ''))];
     Update.installer();          // finds out once whether this TV can install by itself
     out.push(info('TiviBro', cur + (Update.isPre(cur) ? '   (test version)' : '')));
     var stat = info('Status', ''); stat.value = function () { return Update.describe(); }; out.push(stat);
@@ -3179,9 +3191,10 @@ var Settings = (function () {
         tip('A channel with the wrong programmes: Hold OK on it in the Guide > Choose guide channel.  Every programme too early or late: the time offset below.'),
         jump('Provider guide', 'Per channel, or the full file.'), jump('Guide sources', 'Add an XMLTV address when your provider has none.'), jump('Public guide fill-in', 'Free guides for channels nothing else covers.'),
         jump('Provider guide time offset', 'When every programme is too early or too late.'), jump('Reload guide now', 'Read the guide again now.')]; }),
+      // The tip and the converter are LG's (DTS on LG TVs): a box gets the tracks and languages only.
       prob('No sound, or the wrong language', 'Silence, or another language than you want.', function () { return [
-        tip('In fullscreen, OK > Audio picks another track for what is playing.  Movies with DTS sound have no sound on many LG TVs: the converter below fixes that.'),
-        jump('Audio language', 'The language tried first.'), jump('Prefer surround sound', 'The 5.1 or Dolby track when there is one.'), jump('Convert audio the TV can\'t play', 'DTS and TrueHD on LG TVs.')]; }),
+        onBox() ? null : tip('In fullscreen, OK > Audio picks another track for what is playing.  Movies with DTS sound have no sound on many LG TVs: the converter below fixes that.'),
+        jump('Audio language', 'The language tried first.'), jump('Prefer surround sound', 'The 5.1 or Dolby track when there is one.'), onBox() ? null : jump('Convert audio the TV can\'t play', 'DTS and TrueHD on LG TVs.')].filter(Boolean); }),
       prob('Subtitles or captions', 'Missing, too small, or out of time.', function () { return [
         tip('In fullscreen, OK > Subtitles picks a track, Find subtitles gets them from OpenSubtitles, and Timing moves them earlier or later.'),
         jump('Subtitles automatically', 'On whenever a stream has them.'), jump('Closed captions', 'For live TV channels that send them.'), jump('Subtitle size', 'Bigger or smaller.'),

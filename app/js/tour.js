@@ -330,7 +330,7 @@ var Tour = (function () {
       out.push(choice('Rewind buffer', 'Keeps the channel you watch fullscreen on the USB drive or network share the whole time, so ◀ goes back to something you just missed without pausing first.', [0, 30, 60, 120], ['Off', '30 minutes', '1 hour', '2 hours'],
         function () { return +s.rewindBuffer || 0; }, function (v) { s.rewindBuffer = v; Store.saveSettings(); draw(); }));
     }
-    if (typeof Dialog !== 'undefined') {
+    if (typeof Dialog !== 'undefined' && Dialog.available) {
       out.push(choice('Dialogue boost', 'Voices clearer over music and effects.  The sound goes through TiviBro\'s converter, so channels take a second longer to start.', ['off', 'low', 'high'], ['Off', 'Low', 'High'],
         function () { return Dialog.level(); }, function (v) { Dialog.set(v); draw(); }));
     }

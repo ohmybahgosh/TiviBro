@@ -1801,7 +1801,7 @@ var Views = (function () {
      again, and no channel played at all. */
   var bufBroken = 0, BUF_REST = 10 * 60e3;
   // Not while dialogue boost is on: the converter reads the channel itself (dialog.js).
-  function tsAlways() { var m = +Store.settings.rewindBuffer || 0; return m > 0 && !(window.Dialog && Dialog.wanted()) && tsOn() && Record.canBuffer() && Date.now() - bufBroken > BUF_REST ? m : 0; }
+  function tsAlways() { var m = +Store.settings.rewindBuffer || 0; return m > 0 && !(window.Dialog && Dialog.fx()) && tsOn() && Record.canBuffer() && Date.now() - bufBroken > BUF_REST ? m : 0; }
   function startBuffered(c) {
     var my = tsh = { c: c, at: Date.now(), id: null, always: true };
     Player.stop();
@@ -2524,7 +2524,7 @@ var Views = (function () {
     var tracks = Player.audioTracks();
     if (tracks.length > 1 || Player.moreInFile()) add('audio', { label: 'Audio', icon: 'audio', v: (tracks.filter(function (t) { return t.on; })[0] || {}).label || '', run: function () { closePanel(); audioMenu(); } });
     // Dialogue boost and night mode (dialog.js): one press away, as on the Options list.
-    if ((c || mode === 'vod') && typeof Dialog !== 'undefined') add('dialog', { label: 'Dialogue boost', icon: 'dialog', v: Dialog.label(), run: function () { closePanel(); dialogMenu(); } });
+    if ((c || mode === 'vod') && typeof Dialog !== 'undefined' && Dialog.available) add('dialog', { label: 'Dialogue boost', icon: 'dialog', v: Dialog.label(), run: function () { closePanel(); dialogMenu(); } });
     if (c || mode === 'vod') add('sync', { label: 'Audio sync', icon: 'sync', v: syncLabel(), run: function () { closePanel(); audioSync(); } });
     // Live captions (CEA-608) have their own switch; Subtitles is for real subtitle tracks.
     var subs = subtitleTracks().filter(function (t) { return mode === 'vod' || t.kind === 'subtitles'; });
@@ -2543,6 +2543,8 @@ var Views = (function () {
   function qpOrder() {
     var o = (Store.settings.qpOrder || []).filter(function (id) { return QP_BUTTONS.some(function (b) { return b[0] === id; }); });
     QP_BUTTONS.forEach(function (b) { if (o.indexOf(b[0]) < 0) o.push(b[0]); });
+    // An Android box (platform.js) has no recording, live pause or dialogue boost yet: their buttons aren't offered.
+    if (typeof Platform !== 'undefined' && Platform.android) o = o.filter(function (id) { return ['pause', 'rec', 'dialog'].indexOf(id) < 0; });
     return o;
   }
   function qpOrdered(a) {
@@ -2857,7 +2859,7 @@ var Views = (function () {
   /* The sound buttons: dialogue boost, audio track, subtitles and audio sync.  { label, v, on } or null when the
      button doesn't apply (one audio track, no subtitles on a live channel). */
   function quickSound(id) {
-    if (id === 'dialog') return typeof Dialog === 'undefined' ? null : { label: 'Dialogue boost', v: Dialog.label(), on: Dialog.level() !== 'off' || Dialog.night() || Dialog.even() };
+    if (id === 'dialog') return typeof Dialog === 'undefined' || !Dialog.available ? null : { label: 'Dialogue boost', v: Dialog.label(), on: Dialog.level() !== 'off' || Dialog.night() || Dialog.even() };
     if (id === 'audio') {
       var tr = Player.audioTracks();
       return tr.length > 1 ? { label: 'Audio track', v: (tr.filter(function (t) { return t.on; })[0] || {}).label || '', on: false } : null;
@@ -3109,7 +3111,7 @@ var Views = (function () {
        then the channel's own rows (chanItems: Channel, Organize, Guide). */
     if (mode === 'catchup') items.push({ label: 'Back to live', action: backToLive });
     if (mode === 'vod' && vod) items.push({ label: 'Restart from beginning', action: function () { if (vod.meta.local && Media.seeking) Media.seeking(0); Player.seek(-1e7); } });
-    if (typeof Dialog !== 'undefined' && (playing || vod)) items.push({ label: 'Dialogue boost', sub: Dialog.label() + '  ·  ' + T('voices clearer, night mode'), action: dialogMenu });
+    if (typeof Dialog !== 'undefined' && Dialog.available && (playing || vod)) items.push({ label: 'Dialogue boost', sub: Dialog.label() + '  ·  ' + T('voices clearer, night mode'), action: dialogMenu });
     var tracks = Player.audioTracks();
     if (tracks.length > 1 || Player.moreInFile()) items.push({ label: 'Audio track', sub: (tracks.filter(function (t) { return t.on; })[0] || {}).label, action: audioMenu });
     items.push({ label: 'Audio sync', sub: T(syncLabel()) + '  ·  ' + T('when the sound and the lips don\'t match'), action: audioSync });

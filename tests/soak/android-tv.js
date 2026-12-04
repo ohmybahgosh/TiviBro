@@ -46,6 +46,39 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     ok('Back (461) reaches the app as back', await page.evaluate(() => UI.isDown('back')));
     await press(403);
     ok('Red (403) reaches the app as red', await page.evaluate(() => UI.isDown('red')));
+    /* The settings audit (webOS-only rows stay off a box, and the box changes nothing on webOS): every row label two
+       pages deep, as the phone app reads them, here and on a page with no Android bridge. */
+    const WEBOS_ONLY = ['Decode DTS and TrueHD on the TV', 'DTS and TrueHD decoders', 'USB sound output', 'USB sound', 'The TV\'s Guide button opens TiviBro', 'The TV\'s Guide button',
+      'Turn the screen off instead', 'Dolby Vision 7 (UHD Blu-ray)', 'Your remote', 'Use the Magic Remote buttons', 'Convert audio the TV can\'t play', 'Get the converter now',
+      'Dialogue boost', 'Night mode', 'Even out the volume', 'Check for updates', 'Include test versions', 'Go back to an earlier version'];
+    const labels = (pg) => pg.evaluate(async () => {
+      const out = new Set(), F = Settings.phone;
+      const secs = F.sections().sections || F.sections();
+      for (const x of secs) {
+        const p = await F.settled(() => F.page(x.id, []));
+        (p.rows || []).forEach((r, i) => { out.add(String(r.label || '')); });
+        for (const [i, r] of (p.rows || []).entries()) if (r.kind === 'page') { try { (F.page(x.id, [i]).rows || []).forEach((q) => out.add(String(q.label || ''))); } catch (e) {} }
+      }
+      return { labels: [...out], secs: secs.map((x) => x.id) };
+    });
+    await page.evaluate(() => { TIVIBRO_VERSION = '0.6.0-alpha.99'; Store.settings.setLevel = 'all'; });
+    const box = await labels(page);
+    const leaked = WEBOS_ONLY.filter((l) => box.labels.indexOf(l) >= 0);
+    ok('no webOS-only setting on a box', !leaked.length, leaked.join(' | '));
+    ok('no Recording section on a box (not built for one yet)', box.secs.indexOf('recording') < 0, box.secs.join(','));
+    ok('the box still has its everyday settings', ['Playback', 'Guide'].every((x) => box.secs.some((id) => id === x.toLowerCase())) || box.secs.length > 10, box.secs.join(','));
+    // The same page on webOS terms (no bridge): every one of those rows is still there.
+    const tvPage = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
+    await tvPage.addInitScript(R.init({ time: Date.now() })[0]);
+    await tvPage.goto(APP);
+    await tvPage.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 60000 }).catch(() => {});
+    await tvPage.evaluate(() => { TIVIBRO_VERSION = '0.6.0-alpha.99'; Store.settings.setLevel = 'all'; });
+    const tv = await labels(tvPage);
+    // Rows that show only with a rooted TV, the converter's state or a Magic Remote seen: not expected in the test browser.
+    const MAYBE = ['Decode DTS and TrueHD on the TV', 'USB sound output', 'The TV\'s Guide button opens TiviBro', 'Use the Magic Remote buttons', 'Get the converter now', 'Go back to an earlier version', 'Check for updates', 'Include test versions'];
+    const lost = WEBOS_ONLY.filter((l) => MAYBE.indexOf(l) < 0 && tv.labels.indexOf(l) < 0);
+    ok('without the bridge (webOS), every one of them is still in Settings', !lost.length, lost.join(' | '));
+    ok('...and the Recording section too', tv.secs.indexOf('recording') >= 0, tv.secs.join(','));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close(); helper.kill();

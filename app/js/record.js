@@ -12,7 +12,9 @@ var Record = (function () {
   var last = { recs: [], at: 0 }, drive = false, space = null, parts = [], pick = '', pauseHere = false, pauseShare = false, share = null;
 
   function T(s, o) { var t = typeof I18n !== 'undefined' ? I18n.t(s) : s; return t.replace(/\{(\w+)\}/g, function (a, k) { return o && o[k] != null ? o[k] : a; }); }
-  function base() { return Net.port ? 'http://127.0.0.1:' + Net.port : ''; }
+  /* The helper's address, or '' when recording can't be offered: no helper, or an Android box (platform.js), where
+     recording isn't built yet (every Record and live pause entry asks here first, so they all stay away there). */
+  function base() { return Net.port && !(typeof Platform !== 'undefined' && Platform.android) ? 'http://127.0.0.1:' + Net.port : ''; }
   function api(path, body) {
     if (!base()) return Promise.reject(new Error('TiviBro\'s helper isn\'t running, and it does the recording'));
     var init = body ? { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' };
