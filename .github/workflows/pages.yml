@@ -75,7 +75,7 @@ jobs:
       - name: List the site
         run: |
           ls -R _site | head -50
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
