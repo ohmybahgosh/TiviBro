@@ -12,6 +12,9 @@ val releaseStore = System.getenv("TB_KEYSTORE")
 // GitHub (update/Updater.kt) and the permission to install apps.  Everything else is the same as the APK.
 val tbStore = System.getenv("TB_STORE") ?: "github"
 val forPlay = tbStore == "play"
+// TB_TV=1 (or -PtvFace=1): the TV face goes in too (android/tv: TiviBro itself on an Android TV box).  Off by default
+// while it's being built, so the released phone app has none of it.
+val tvFace = System.getenv("TB_TV") == "1" || (project.findProperty("tvFace")?.toString() == "1")
 
 android {
     namespace = "app.tivibro.phone"
@@ -25,6 +28,9 @@ android {
         versionName = tbVersionName
         buildConfigField("boolean", "SELF_UPDATE", if (forPlay) "false" else "true")
         buildConfigField("String", "STORE", "\"$tbStore\"")
+        buildConfigField("boolean", "TV_FACE", if (tvFace) "true" else "false")
+        // The TV face's Node, for these CPUs only when TB_TV_ABIS names them (a smaller test APK).
+        if (tvFace) System.getenv("TB_TV_ABIS")?.let { abis -> ndk { abiFilters += abis.split(",").map { it.trim() } } }
     }
 
     signingConfigs {
@@ -66,6 +72,8 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+    // The TV face's Node (about 60 MB a CPU) compressed in the APK and unpacked at install: a third of the download.
+    if (tvFace) packaging { jniLibs { useLegacyPackaging = true } }
     // isIncludeAndroidResources: Robolectric's tests (WidgetRenderTest) need the app's layouts and drawables.
     testOptions { unitTests.isReturnDefaultValues = true; unitTests.isIncludeAndroidResources = true }
     // The web editor, for editing a backup on the phone without the TV (OfflineEditorScreen.kt): the
@@ -106,6 +114,7 @@ dependencies {
     // The Google Play build: does Play have a newer version for this phone (update/PlayUpdate.kt)?
     implementation("com.google.android.play:app-update:2.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    if (tvFace) implementation(project(":tv"))
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

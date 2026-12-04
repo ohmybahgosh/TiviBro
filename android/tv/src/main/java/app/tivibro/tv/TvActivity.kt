@@ -1,0 +1,121 @@
+package app.tivibro.tv
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.webkit.WebViewAssetLoader
+
+/**
+ * TiviBro on an Android TV box: the TV app (app/, as assets under web/) in a full-screen WebView, the same page
+ * webOS shows.  It is served from https://appassets.androidplatform.net/web/ (WebViewAssetLoader), so storage
+ * works as on a web page.  The page talks to the network helper (HelperService) on 127.0.0.1 as on a TV, and to
+ * this activity through window.TiviBroAndroid ([Bridge]).  The remote's buttons that the WebView doesn't pass on
+ * as webOS's key codes are sent in as those codes ([KEYS]).
+ */
+class TvActivity : Activity() {
+    private lateinit var web: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        web = WebView(this)
+        setContentView(web)
+        hideBars()
+        val assets = WebViewAssetLoader.Builder().addPathHandler("/web/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            // Providers' streams are often plain http while the page is https: let the player have them.
+            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                assets.shouldInterceptRequest(request.url)
+        }
+        web.addJavascriptInterface(Bridge(this), "TiviBroAndroid")
+        web.loadUrl("https://appassets.androidplatform.net/web/index.html")
+    }
+
+    // Full screen: no status or navigation bar over the TV app.
+    @Suppress("DEPRECATION")
+    private fun hideBars() {
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+    }
+
+    /* The remote: buttons in KEYS go to the page as webOS's key codes (Back, the colour buttons, channel and media
+       buttons), down and up.  The arrows, OK and the numbers reach the page by themselves. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val code = KEYS[event.keyCode] ?: return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+            val type = if (event.action == KeyEvent.ACTION_DOWN) "keydown" else "keyup"
+            web.evaluateJavascript(
+                "(function(c,t){var e=new KeyboardEvent(t,{bubbles:true,cancelable:true});" +
+                    "Object.defineProperty(e,'keyCode',{get:function(){return c}});Object.defineProperty(e,'which',{get:function(){return c}});" +
+                    "(document.activeElement||document.body).dispatchEvent(e)})($code,'$type')", null)
+        }
+        return true
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+
+    /** What the page can ask of the app (window.TiviBroAndroid).  Called on the WebView's own thread. */
+    class Bridge(private val activity: TvActivity) {
+        private val app: Context = activity.applicationContext
+
+        /** Starts the helper if it isn't running (a ready file left by one that ended is thrown away first). */
+        @JavascriptInterface fun startHelper() {
+            if (!helperAlive()) HelperService.readyFile(app).delete()
+            app.startService(Intent(app, HelperService::class.java))
+        }
+
+        /** The helper's { port, ctl, key, node } as JSON once it listens, or "" until then. */
+        @JavascriptInterface fun helperInfo(): String {
+            val f = HelperService.readyFile(app)
+            return if (f.exists()) f.readText() else ""
+        }
+
+        /** The app's version, for reports. */
+        @JavascriptInterface fun version(): String =
+            try { app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
+
+        /** Leaves TiviBro (the page's Exit). */
+        @JavascriptInterface fun exit() { activity.runOnUiThread { activity.finish() } }
+
+        // Is the helper's process (":helper") running now?
+        private fun helperAlive(): Boolean {
+            val am = app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            return am.runningAppProcesses?.any { it.processName == app.packageName + ":helper" } == true
+        }
+    }
+
+    companion object {
+        /** Android key codes to the webOS key codes the TV app knows (app/js/util.js KEY, ui.js action). */
+        val KEYS = mapOf(
+            KeyEvent.KEYCODE_BACK to 461,
+            KeyEvent.KEYCODE_PROG_RED to 403, KeyEvent.KEYCODE_PROG_GREEN to 404,
+            KeyEvent.KEYCODE_PROG_YELLOW to 405, KeyEvent.KEYCODE_PROG_BLUE to 406,
+            KeyEvent.KEYCODE_CHANNEL_UP to 33, KeyEvent.KEYCODE_CHANNEL_DOWN to 34,
+            KeyEvent.KEYCODE_MEDIA_PLAY to 415, KeyEvent.KEYCODE_MEDIA_PAUSE to 19,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE to 10252, KeyEvent.KEYCODE_MEDIA_STOP to 413,
+            KeyEvent.KEYCODE_MEDIA_REWIND to 412, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD to 417,
+            KeyEvent.KEYCODE_MEDIA_RECORD to 416, KeyEvent.KEYCODE_INFO to 457, KeyEvent.KEYCODE_MENU to 457
+        )
+    }
+}

@@ -5,3 +5,5 @@ local.properties
 *.iml
 .idea/
 release.jks
+.cxx/
+tv/build/

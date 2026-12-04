@@ -66,6 +66,25 @@ var Net = (function () {
   // The helper's port last time (it keeps it from start to start), for check() before the next start.
   function lastPort() { try { return +localStorage.getItem('tivibro.helperPort') || 0; } catch (e) { return 0; } }
 
+  /* On an Android TV box (the Android app's TV face, android/tv): the app runs the helper (service/android.js)
+     with its own Node and says where it listens once it does (helperInfo: { port, ctl, key } as JSON, or '').
+     Asked every quarter second until then; the first start unpacks the helper, so it may take a while. */
+  function android(ms) {
+    var A = window.TiviBroAndroid, end = Date.now() + ms;
+    try { A.startHelper(); } catch (e) { lastError = 'the app could not start the helper: ' + e.message; state = 'off'; return settle(); }
+    (function look() {
+      var j = null;
+      try { j = JSON.parse(A.helperInfo() || 'null'); } catch (e) { j = null; }
+      if (j && j.port) {
+        ctl = String(j.ctl || ''); key = String(j.key || ''); port = +j.port; state = 'on';
+        Log.info('net', 'Helper started by the Android app after ' + (Date.now() - t0) + 'ms', j.node ? 'node ' + j.node : '');
+        return settle();
+      }
+      if (Date.now() > end) { lastError = 'the Android app\'s helper did not start within ' + (ms / 1000) + 's'; state = 'off'; return settle(); }
+      setTimeout(look, 250);
+    })();
+  }
+
   // Start the helper and keep a subscription open: that is what keeps the service alive.
   function start(timeoutMs) {
     return new Promise(function (resolve) {
@@ -75,6 +94,7 @@ var Net = (function () {
       state = 'starting'; t0 = Date.now(); lastError = ''; var tries = 0;
       var dev = +localStorage.getItem('tivibro.devRelay');     // browser testing only
       if (dev) { Log.info('net', 'Using development relay on port ' + dev); port = dev; state = 'on'; return settle(); }
+      if (window.TiviBroAndroid) return android(timeoutMs || 20000);
       if (typeof PalmServiceBridge === 'undefined') { lastError = 'PalmServiceBridge is missing (not running on webOS?)'; state = 'off'; return settle(); }
       var timer = setTimeout(function () {
         if (state === 'starting') { lastError = 'no answer from luna://app.tivibro.tv.service within ' + ((timeoutMs || 6000) / 1000) + 's'; state = 'off'; settle(); }

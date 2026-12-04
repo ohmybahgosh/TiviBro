@@ -1,0 +1,52 @@
+/* The helper on an Android TV box (the Android app's TV face, android/tv): what service.js is on webOS, without
+   webOS.  The app's HelperService runs this file with the Node built into the app (nodejs-mobile), in a process
+   of its own, and passes what it needs in the environment:
+     TIVIBRO_DATA     the app's own folder (storage, the phone app connection's state, the ready file)
+     TIVIBRO_CTL      the key the TV page uses for the helper's control routes (made new at every start)
+     TIVIBRO_VERSION  the app's version, TIVIBRO_MODEL the box's model and Android version
+   When the relay listens, it writes helper-ready.json ({ port, ctl, key }) in TIVIBRO_DATA: the page asks the app
+   for it (net.js, window.TiviBroAndroid) instead of luna's start answer.  Nothing here runs on webOS. */
+'use strict';
+var fs = require('fs'), path = require('path'), crypto = require('crypto');
+var DATA = process.env.TIVIBRO_DATA || path.join(__dirname, 'data-android');
+var CTL = process.env.TIVIBRO_CTL || crypto.randomBytes(16).toString('hex');
+var READY = path.join(DATA, 'helper-ready.json');
+// The helper's storage (kv.js, storage.js) in the app's folder: Android gives an app no other place to write.
+if (!process.env.TIVIBRO_KV_DIR) process.env.TIVIBRO_KV_DIR = path.join(DATA, 'kv');
+try { fs.mkdirSync(process.env.TIVIBRO_KV_DIR, { recursive: true }); } catch (e) {}
+try { fs.unlinkSync(READY); } catch (e) {}
+
+var proxy = require('./proxy.js');
+var PORTS = [47811, 47812, 47813, 47814, 47815];
+var relay = null, port = 0;
+
+// The phone app connection, as on a TV: the box shows up in the phone's TV list and takes its commands.
+var companion = require('./companion').create({
+  dir: DATA, log: function (o) { proxy.log(o); }, version: process.env.TIVIBRO_VERSION || 'android',
+  launch: function (params, cb) { cb(null); },                 // TiviBro is already open: the page reads the asks itself
+  sysinfo: function (cb) { cb({ model: process.env.TIVIBRO_MODEL || 'Android TV', webos: '', name: process.env.TIVIBRO_NAME || '' }); },
+  app: function () { return { open: true, visible: true }; },
+  editor: function () { return relay ? relay.editor : null; }
+});
+
+/* The relay on the first free port of PORTS (another app may hold one).  On success the ready file says where,
+   with the control key and its tag (the same tag service.js sends to webOS's page). */
+function listen(i) {
+  if (i >= PORTS.length) { proxy.log({ lv: 'error', event: 'no free port', tried: PORTS }); return; }
+  relay = proxy.create({ companion: companion, ctl: CTL });
+  relay.server.once('error', function (e) {
+    proxy.log({ lv: 'error', event: 'listen failed', port: PORTS[i], e: e.code || e.message });
+    relay = null; listen(i + 1);
+  });
+  relay.server.listen(PORTS[i], '127.0.0.1', function () {
+    port = PORTS[i];
+    proxy.log({ lv: 'info', event: 'relay listening (Android)', port: port });
+    var key = crypto.createHash('sha256').update('tivibro-ctl-tag\n' + CTL).digest('hex').slice(0, 16);
+    try { fs.writeFileSync(READY, JSON.stringify({ port: port, ctl: CTL, key: key, node: process.version })); } catch (e) { proxy.log({ lv: 'error', event: 'ready file not written', e: e.message }); }
+    if (companion.on) companion.start(function () { proxy.log({ lv: 'info', event: 'phone app connection', port: companion.port }); });
+  });
+}
+listen(0);
+
+// Never let one bad request end the helper: logged, and it goes on (the app starts a new one only if it dies).
+process.on('uncaughtException', function (e) { proxy.log({ lv: 'error', event: 'uncaught', e: String(e && e.stack || e).slice(0, 600) }); });

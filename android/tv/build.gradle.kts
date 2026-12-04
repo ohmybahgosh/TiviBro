@@ -1,0 +1,81 @@
+/* The TV face (TiviBro itself on an Android TV, Google TV or Fire OS box): a library the phone app takes in only
+   when the TV face is turned on (TB_TV=1 or -PtvFace=1, see app/build.gradle.kts).  Off, the APK is today's phone
+   app with none of this inside.
+
+   What it holds: TvActivity (a full-screen WebView showing the TV app, app/ copied in at build time), HelperService
+   (the network helper, service/ copied in, run by the Node built into nodejs-mobile in a process of its own) and
+   the small C++ glue that starts that Node. */
+import java.security.MessageDigest
+
+plugins {
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+}
+
+// nodejs-mobile's Android build: Node 18 as a shared library for each CPU, with its headers.  Downloaded once
+// and checked against this hash (a changed file fails the build rather than ship something unknown).
+val nodeVersion = "18.20.4"
+val nodeZipSha256 = "bd7321eaa1a7602fbe0bb87302df2d79d87835cf4363fbdd17c350dbb485c2af"
+val nodeDir = layout.buildDirectory.dir("nodejs-mobile").get().asFile
+
+android {
+    namespace = "app.tivibro.tv"
+    compileSdk = 36
+    ndkVersion = "27.2.12479018"
+
+    defaultConfig {
+        minSdk = 26
+        // Phones and boxes are ARM; x86_64 is for the Android TV emulator.  TB_TV_ABIS (comma separated) narrows it,
+        // for a smaller test APK.
+        ndk { abiFilters += (System.getenv("TB_TV_ABIS") ?: "arm64-v8a,armeabi-v7a,x86_64").split(",").map { it.trim() } }
+        externalNativeBuild { cmake { arguments += listOf("-DNODE_DIR=" + nodeDir.absolutePath, "-DANDROID_STL=c++_shared") } }
+    }
+    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    // libnode.so goes in beside the glue; the TV app and the helper go in as assets.
+    sourceSets["main"].jniLibs.srcDir(File(nodeDir, "bin"))
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/tvAssets"))
+}
+
+dependencies {
+    implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.core:core-ktx:1.13.1")
+    // The phone app's version, so both resolve to the one copy.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+}
+
+/* nodejs-mobile, fetched and checked (see nodeZipSha256), unpacked to build/nodejs-mobile (bin/<abi>/libnode.so,
+   include/node). */
+val fetchNode by tasks.registering {
+    val zip = File(nodeDir.parentFile, "nodejs-mobile-v$nodeVersion-android.zip")
+    outputs.dir(nodeDir)
+    doLast {
+        if (File(nodeDir, "bin/arm64-v8a/libnode.so").exists()) return@doLast
+        if (!zip.exists()) {
+            zip.parentFile.mkdirs()
+            uri("https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v$nodeVersion/nodejs-mobile-v$nodeVersion-android.zip")
+                .toURL().openStream().use { input -> zip.outputStream().use { input.copyTo(it) } }
+        }
+        val sum = MessageDigest.getInstance("SHA-256").digest(zip.readBytes()).joinToString("") { "%02x".format(it) }
+        if (sum != nodeZipSha256) { zip.delete(); throw GradleException("nodejs-mobile zip has the wrong SHA-256: $sum") }
+        project.copy { from(zipTree(zip)); into(nodeDir) }
+    }
+}
+
+/* The TV app (app/) and the helper (service/) as assets, under web/ and helper/.  The helper's big optional parts
+   (the converter, the SMB program, the screensaver footage data) stay out: they are fetched when needed, as on a TV. */
+val copyTvAssets by tasks.registering(Copy::class) {
+    into(layout.buildDirectory.dir("generated/tvAssets"))
+    from("../../app") { into("web") }
+    from("../../service") {
+        into("helper")
+        exclude("data/**", "ffmpeg-bundle/**", "smb-bundle/**", "node_modules/**", "companion.json", "*.log")
+    }
+}
+
+tasks.named("preBuild") { dependsOn(fetchNode, copyTvAssets) }
+tasks.matching { it.name.startsWith("configureCMake") || it.name.startsWith("buildCMake") }.configureEach { dependsOn(fetchNode) }
