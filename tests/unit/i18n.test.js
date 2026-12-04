@@ -137,5 +137,21 @@ ok('Polish plural forms', [1, 2, 4, 5, 12, 22, 25, 112].map((n) => I.plural('pl'
 // Arabic: zero, one, two, few (3-10), many (11-99), other (100-102); right to left (html.rtl).
 ok('Arabic plural forms', [0, 1, 2, 3, 10, 11, 99, 100, 102, 103, 111, 1.5].map((n) => I.plural('ar', n)).join() === '0,1,2,3,3,4,4,5,5,3,4,5');
 ok('Arabic reads right to left, the rest left to right', I.rtl('ar') && I.rtl('ar-EG') && !I.rtl('en') && !I.rtl('hi'));
+/* The quick menu's buttons say different things in every language (issue #257: in German "Channel guide" and "TV guide"
+   were both "TV-Guide", so the menu showed TV-Guide twice). */
+{
+  const labels = [...new Set([...fs.readFileSync(path.join(APP, 'views.js'), 'utf8').matchAll(/add\('\w+', \{ label: '([^']+)'/g)].map((m) => m[1]))];
+  const same = [];
+  fs.readdirSync(path.join(APP, 'lang')).filter((f) => f !== 'keys.js').forEach((f) => {
+    const text = fs.readFileSync(path.join(APP, 'lang', f), 'utf8'), seen = {};
+    labels.forEach((l) => {
+      const m = new RegExp('\\n\\s*' + JSON.stringify(l).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*("(?:[^"\\\\]|\\\\.)*")').exec(text);
+      if (!m) return;
+      const t = JSON.parse(m[1]);
+      if (seen[t]) same.push(f + ': ' + seen[t] + ' and ' + l + ' are both "' + t + '"'); else seen[t] = l;
+    });
+  });
+  ok('the quick menu\'s ' + labels.length + ' buttons read differently in every language', labels.length > 10 && !same.length, same.join(' | '));
+}
 console.log(fails ? fails + ' failures' : 'all language checks passed');
 process.exit(fails ? 1 : 0);

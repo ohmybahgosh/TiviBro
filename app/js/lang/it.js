@@ -319,7 +319,7 @@ I18n.add('it', {
   "Cancelled": "Annullata",
   "Cannot move that guide source.": "Impossibile spostare questa fonte della guida.",
   "Caption size": "Dimensione dei sottotitoli",
-  "Captions": "Sottotitoli",
+  "Captions": "Sottotitoli (CC)",
   "Carry on later from Settings > Audio and subtitles": "Continua più tardi da Impostazioni > Audio e sottotitoli",
   "Catalan": "Catalano",
   "Catch-up and seeking": "Catch-up e ricerca",

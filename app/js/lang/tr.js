@@ -319,7 +319,7 @@ I18n.add('tr', {
   "Cancelled": "İptal edildi",
   "Cannot move that guide source.": "Bu rehber kaynağı taşınamıyor.",
   "Caption size": "Altyazı boyutu",
-  "Captions": "Altyazı",
+  "Captions": "Altyazı (CC)",
   "Carry on later from Settings > Audio and subtitles": "Daha sonra Ayarlar > Ses ve altyazı bölümünden devam edebilirsiniz",
   "Catalan": "Katalanca",
   "Catch-up and seeking": "Geriye dönük izleme ve ileri/geri sarma",

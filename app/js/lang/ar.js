@@ -360,7 +360,7 @@ I18n.add('ar', {
   "Cancelled": "تم الإلغاء",
   "Cannot move that guide source.": "لا يمكن نقل مصدر الدليل هذا.",
   "Caption size": "حجم الترجمة",
-  "Captions": "الترجمة",
+  "Captions": "الترجمة المغلقة",
   "Carry on later from Settings > Audio and subtitles": "تابع لاحقًا من الإعدادات > الصوت والترجمة",
   "Cast and crew": "الممثلون وفريق العمل",
   "Catalan": "الكتالونية",

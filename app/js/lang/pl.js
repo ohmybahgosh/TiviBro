@@ -318,7 +318,7 @@ I18n.add('pl', {
   "Cancelled": "Anulowano",
   "Cannot move that guide source.": "Nie można przenieść tego źródła przewodnika.",
   "Caption size": "Rozmiar napisów",
-  "Captions": "Napisy",
+  "Captions": "Napisy (CC)",
   "Carry on later from Settings > Audio and subtitles": "Kontynuuj później w Ustawienia > Dźwięk i napisy",
   "Catalan": "Kataloński",
   "Catch-up and seeking": "Catch-up i przewijanie",

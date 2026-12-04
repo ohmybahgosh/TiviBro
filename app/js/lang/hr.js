@@ -360,7 +360,7 @@ I18n.add('hr', {
   "Cancelled": "Otkazano",
   "Cannot move that guide source.": "Taj izvor vodiča nije moguće premjestiti.",
   "Caption size": "Veličina titlova",
-  "Captions": "Titlovi",
+  "Captions": "Titlovi (CC)",
   "Carry on later from Settings > Audio and subtitles": "Nastavi kasnije u Postavke > Zvuk i titlovi",
   "Cast and crew": "Glumci i ekipa",
   "Catalan": "Katalonski",

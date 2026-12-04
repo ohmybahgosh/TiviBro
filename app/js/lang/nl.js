@@ -319,7 +319,7 @@ I18n.add('nl', {
   "Cancelled": "Geannuleerd",
   "Cannot move that guide source.": "Die gidsbron kan niet worden verplaatst.",
   "Caption size": "Grootte van ondertitels",
-  "Captions": "Ondertitels",
+  "Captions": "Ondertitels (CC)",
   "Carry on later from Settings > Audio and subtitles": "Ga later verder via Instellingen > Audio en ondertitels",
   "Catalan": "Catalaans",
   "Catch-up and seeking": "Terugkijken en spoelen",
