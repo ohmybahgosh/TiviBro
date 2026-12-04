@@ -106,9 +106,21 @@ ok('AAC at 48 kHz plays', !C.route({ video: 'h264', range: 'SDR', audio: ['aac']
   ok('box: AAC at 96 kHz plays (Android\'s decoder takes it)', C.unplayable('aac', 2, null, 96000) === '');
   ctx.Dialog = { fx: () => ({ b: 'medium', n: false, l: false }) };
   ok('box: with dialogue boost the sound is decoded on the box, so DTS needs the converter', C.unplayable('dts', 6) === 'DTS');
+  ok('box: AC-3 with a decoder plays with dialogue boost too', C.unplayable('ac3', 6) === '');
   ctx.BoxVideo = { on: () => false };
   ok('box player off: the WebView\'s answer as before', C.unplayable('mlp', 8, tv) === 'Dolby TrueHD');
   delete ctx.Store; delete ctx.BoxVideo; delete ctx.Platform; delete ctx.Dialog;
+}
+
+// A Shield: no AC-3 decoder, the receiver takes AC-3 as it is.  Fine until dialogue boost decodes the sound on the box.
+{
+  const c2 = { console, Store: { settings: { boxPlayer: true } }, BoxVideo: { on: () => true },
+    Platform: { box: { caps: () => JSON.stringify({ dec: { ac3: false, eac3: false, dts: false }, pass: { ac3: true, eac3: true, dts: false } }) } } };
+  vm.createContext(c2);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js/caps.js'), 'utf8') + '\nthis.Caps = Caps;', c2);
+  ok('Shield: AC-3 plays (passed on to the receiver)', c2.Caps.unplayable('ac3', 6) === '');
+  c2.Dialog = { fx: () => ({ b: 'high', n: false, l: false }) };
+  ok('Shield with dialogue boost: AC-3 and E-AC-3 need the converter (no decoder on the box)', c2.Caps.unplayable('ac3', 6) === 'Dolby Digital' && c2.Caps.unplayable('eac3', 6) === 'Dolby Digital Plus');
 }
 
 if (fail) { console.log(fail + ' caps test(s) failed'); process.exit(1); }

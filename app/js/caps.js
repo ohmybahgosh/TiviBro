@@ -276,7 +276,9 @@ var Caps = (function () {
     var fx = typeof Dialog !== 'undefined' && Dialog.fx ? Dialog.fx() : null;
     return { dec: boxCaps.dec || {}, pass: fx && (fx.b || fx.n || fx.l) ? {} : boxCaps.pass || {} };
   }
-  var BOX_SAYS = { dts: 'DTS', truehd: 'Dolby TrueHD', flac: 'FLAC surround', alac: 'Apple Lossless (ALAC)' };
+  /* What the box is asked about.  Dolby Digital too: a box can have no AC-3 decoder at all and only pass it on (a
+     Shield), so with dialogue boost on (sound decoded on the box) it played silent: the converter makes AAC then. */
+  var BOX_SAYS = { dts: 'DTS', truehd: 'Dolby TrueHD', flac: 'FLAC surround', alac: 'Apple Lossless (ALAC)', ac3: 'Dolby Digital', eac3: 'Dolby Digital Plus' };
   function unplayable(codec, channels, c, rate) {
     var a = audioCodec(codec);
     if (a === 'dca') a = 'dts';

@@ -78,6 +78,9 @@ var BoxVideo = (function () {
     detach();
     opts = opts || {};
     att = { video: video, snap: {}, seeking: false, rect: '', faded: clear(video), tracks: typeof opts.tracks === 'function' ? opts.tracks : null };
+    /* The element itself unseen: with no source of its own, Android's WebView draws its grey "play" picture in it,
+       over the box's picture (seen on a Shield).  Its place on the page still sets where the picture goes. */
+    att.opacity = video.style.opacity; video.style.opacity = '0';
     var S = function () { return att ? att.snap : {}; }, def = function (k, get, set) { Object.defineProperty(video, k, { configurable: true, get: get, set: set }); };
     def('currentTime', function () { return +S().pos || 0; }, function (v) { att.seeking = true; Platform.box.seek(+v || 0); fire('seeking'); });
     def('duration', function () { var s = S(); return s.dur > 0 && !s.live ? s.dur : s.live ? Infinity : NaN; });
@@ -149,6 +152,7 @@ var BoxVideo = (function () {
     clearInterval(a.timer);
     PROPS.forEach(function (k) { delete a.video[k]; });
     a.faded.forEach(function (x) { x[0].style.background = x[1]; });
+    a.video.style.opacity = a.opacity || '';
     // Its subtitle tracks can't be taken off the element: switched off and left out of the menus (Subs.retire).
     if (a.text) Object.keys(a.text).forEach(function (id) { if (typeof Subs !== 'undefined' && Subs.retire) Subs.retire(a.text[id]); else a.text[id].mode = 'disabled'; });
     Platform.box.stop();

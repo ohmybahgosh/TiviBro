@@ -110,7 +110,9 @@ var Convert = (function () {
   /* AAC instead of AC-3 from the converter: on a TV whose browser player refused AC-3 (player.js ac3Stuck), and on an
      Android box (platform.js), where the WebView's player has no AC-3 at all. */
   // A box plays AC-3 only with its own player (boxvideo.js), which sends it on to the receiver; its WebView can't.
-  function noAc3() { if (typeof Platform !== 'undefined' && Platform.android) return !(typeof BoxVideo !== 'undefined' && BoxVideo.on()); try { return localStorage.getItem(NO_AC3) === '1'; } catch (e) { return false; } }
+  /* Sound converted to AAC rather than AC-3: on a TV whose player failed AC-3 (ac3Stuck), on a box's WebView, and on a
+     box's own player that can't play AC-3 right now (no decoder, and dialogue boost decoding the sound there). */
+  function noAc3() { if (typeof Platform !== 'undefined' && Platform.android) return !(typeof BoxVideo !== 'undefined' && BoxVideo.on()) || !!Caps.unplayable('ac3', 6); try { return localStorage.getItem(NO_AC3) === '1'; } catch (e) { return false; } }
   function setNoAc3() { try { localStorage.setItem(NO_AC3, '1'); } catch (e) {} }
   // conv: { src, a, t, fmt, codec, channels }
   function link(conv) {
@@ -121,7 +123,8 @@ var Convert = (function () {
       // Dialogue boost and night mode (dialog.js): the converter's filters on the sound (service/convert.js fxChain).
       (conv.fx && conv.fx.b ? '&b=' + conv.fx.b : '') + (conv.fx && conv.fx.n ? '&n=1' : '') + (conv.fx && conv.fx.l ? '&l=1' : '') + (ua ? '&ua=' + encodeURIComponent(ua) : '') +
       // A movie or episode (not a live channel): the helper keeps its conversion while the player pauses reading.
-      (conv.file ? '&f=1' : '') + (conv.fmt === 'ts' && noAc3() ? '&ao=aac' : '');
+      // AAC where AC-3 won't play: TiviBro's own player (MPEG-TS) on such a TV, and either kind on an Android box.
+      (conv.file ? '&f=1' : '') + ((conv.fmt === 'ts' || (typeof Platform !== 'undefined' && Platform.android)) && noAc3() ? '&ao=aac' : '');
   }
   // Where the running conversion's picture starts in the movie: { from, first } (service/convert.js firstPts).
   function first() { return ask('/convert/first'); }
