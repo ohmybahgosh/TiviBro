@@ -1474,6 +1474,9 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .sh-chip .sh-ico svg{left:8px;top:8px;width:24px;height:24px}
 .sh-chip span{min-width:0;overflow:hidden;overflow-wrap:break-word;word-break:break-word;-webkit-hyphens:auto;hyphens:auto}
 .set-home .focus{background:var(--raised);border-color:#fff;color:var(--text);transform:scale(1.03);box-shadow:0 14px 36px rgba(0,0,0,.45)}
+/* The status card runs the whole width: 3% of it was more than the page's 18 px of room, and its left edge was cut off when
+   focused (an update ready).  It grows by 1.2% instead, about the same few pixels as a tile. */
+.set-home .sh-status.focus{transform:scale(1.012)}
 .sh-ico{display:block;width:44px;height:44px;border-radius:12px;background:rgba(91,140,255,.18);color:var(--accent-text);position:relative}
 .sh-ico svg{position:absolute;left:9px;top:9px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ico-sports,.ico-bell{background:rgba(255,180,94,.18);color:#ffb45e}

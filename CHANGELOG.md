@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The update card on the Settings page fits when it's selected**: its left edge was cut off.
+
 ## 0.6.0 (alpha 269, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.
