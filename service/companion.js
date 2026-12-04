@@ -148,7 +148,8 @@ function create(opts) {
   function changed() { if (opts.onChange) try { opts.onChange(); } catch (e) {} }
 
   function version() { return st.version || opts.version || ''; }
-  function tvName() { return st.name || (sys && sys.name) || (sys && sys.model ? 'LG ' + sys.model : 'LG TV'); }
+  // The name the phone app lists: the viewer's own, the TV's (or box's) device name, else its model.  "LG" only on webOS.
+  function tvName() { var lg = !(sys && sys.webos === ''); return st.name || (sys && sys.name) || (sys && sys.model ? (lg ? 'LG ' : '') + sys.model : lg ? 'LG TV' : 'Android TV'); }
   function phoneView(p) { return { id: p.id, name: p.name, model: p.model, platform: p.platform, added: p.added, seen: p.seen || 0, ip: p.ip || '' }; }
   function addresses() { return ips().map(function (a) { return a.ip; }); }
 

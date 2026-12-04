@@ -27,6 +27,12 @@ class HelperService : Service() {
         return START_STICKY
     }
 
+    // The device name from the box's settings, else its maker and model ("NVIDIA SHIELD Android TV").
+    private fun boxName(): String {
+        val set = try { android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.DEVICE_NAME) } catch (e: Exception) { null }
+        return set?.trim()?.takeIf { it.isNotEmpty() } ?: listOf(Build.MANUFACTURER, Build.MODEL).filter { !it.isNullOrBlank() }.joinToString(" ")
+    }
+
     /* The helper's files unpacked from the APK (when the app was installed or updated since the last time), its
        settings in the environment, then Node until it ends.  When it ends the process goes too, so the next
        start is a fresh one. */
@@ -36,6 +42,8 @@ class HelperService : Service() {
             Os.setenv("TIVIBRO_DATA", dataDir(this).absolutePath, true)
             Os.setenv("TIVIBRO_VERSION", versionName(), true)
             Os.setenv("TIVIBRO_MODEL", "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}", true)
+            // The box's name as its owner set it (Settings > Device name: "Living room Shield"), for the phone app's TV list.
+            Os.setenv("TIVIBRO_NAME", boxName(), true)
             Os.setenv("TMPDIR", cacheDir.absolutePath, true)
             // The converter and the SMB reader, unpacked by Android with the app's native libraries (bundleTools in
             // build.gradle.kts): the helper runs them from there, as on a TV it runs its unpacked copies.
