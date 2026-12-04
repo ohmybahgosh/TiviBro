@@ -46,8 +46,23 @@ class TvActivity : Activity() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 assets.shouldInterceptRequest(request.url)
         }
+        startUri = linkOf(intent)
         web.addJavascriptInterface(Bridge(this), "TiviBroAndroid")
         web.loadUrl("https://appassets.androidplatform.net/web/index.html")
+    }
+
+    /* A tivibro:// link (docs/LAUNCH-API.md) that started TiviBro waits for the page to ask (Bridge.launchUri); one
+       that comes while it's open goes to the page's Launch at once. */
+    @Volatile private var startUri = ""
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        linkOf(intent).takeIf { it.isNotEmpty() }?.let { open(it) }
+    }
+    private fun linkOf(i: Intent?): String = i?.data?.takeIf { it.scheme == "tivibro" }?.toString() ?: ""
+
+    // Something to open, given to the page's Launch (app/js/launch.js) as a tivibro:// link.
+    private fun open(uri: String) {
+        web.evaluateJavascript("window.Launch&&Launch.handle(" + org.json.JSONObject.quote(uri) + ")", null)
     }
 
     // Full screen: no status or navigation bar over the TV app.
@@ -59,6 +74,8 @@ class TvActivity : Activity() {
     /* The remote: buttons in KEYS go to the page as webOS's key codes (Back, the colour buttons, channel and media
        buttons), down and up.  The arrows, OK and the numbers reach the page by themselves. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // The remote's Guide and DVR buttons open those screens, as the TV's Guide button does on a rooted LG TV.
+        OPENS[event.keyCode]?.let { if (event.action == KeyEvent.ACTION_UP) open(it); return true }
         val code = KEYS[event.keyCode] ?: return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
             val type = if (event.action == KeyEvent.ACTION_DOWN) "keydown" else "keyup"
@@ -105,6 +122,9 @@ class TvActivity : Activity() {
         @JavascriptInterface fun updateState(): String = TvHooks.app?.updateState(app) ?: "{\"state\":\"store\"}"
         @JavascriptInterface fun installUpdate() { TvHooks.app?.installUpdate(activity) }
 
+        /** The tivibro:// link TiviBro was started with, once (app/js/platform.js launchUri); "" when none. */
+        @JavascriptInterface fun launchUri(): String { val u = activity.startUri; activity.startUri = ""; return u }
+
         /** The app's version, for reports. */
         @JavascriptInterface fun version(): String =
             try { app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
@@ -120,6 +140,9 @@ class TvActivity : Activity() {
     }
 
     companion object {
+        /** Remote buttons that open a screen: Guide the TV guide, DVR the recordings (launch.js actions). */
+        val OPENS = mapOf(KeyEvent.KEYCODE_GUIDE to "tivibro://guide", KeyEvent.KEYCODE_DVR to "tivibro://view/recordings")
+
         /** Android key codes to the webOS key codes the TV app knows (app/js/util.js KEY, ui.js action). */
         val KEYS = mapOf(
             KeyEvent.KEYCODE_BACK to 461,

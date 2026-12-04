@@ -34,8 +34,15 @@ var Platform = (function () {
     install: function () { A.installUpdate(); }
   } : null;
 
+  /* What the box asked TiviBro to open when it started it (a tivibro:// link from another app or a launcher, see
+     docs/LAUNCH-API.md), once; '' when nothing.  Links that come while TiviBro is open go straight to Launch. */
+  function launchUri() {
+    if (!A || !A.launchUri) return '';
+    try { return String(A.launchUri() || ''); } catch (e) { return ''; }
+  }
+
   return {
-    android: !!A, updates: updates,
+    android: !!A, updates: updates, launchUri: launchUri,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit
   };

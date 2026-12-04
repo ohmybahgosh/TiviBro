@@ -113,6 +113,8 @@ function call(method, url, body, headers) {
   r = await call('POST', '/record/schedule', { url: base + '/ts', title: 'Later', start: Date.now() + 400, end: Date.now() + 60000 });
   const sId = r.j.id;
   ok('scheduled: waits', r.j.status === 'scheduled');
+  // An Android box starts its helper at power-on while one is due (android.js boot.json).
+  ok('dueUntil: the end of the last one still due', R.dueUntil() >= Date.now() + 59000, R.dueUntil());
   await wait(1000);
   rec = (await call('GET', '/record/list')).j.recs.filter((x) => x.id === sId)[0];
   ok('scheduled: started by the clock', rec.status === 'recording', JSON.stringify(rec));

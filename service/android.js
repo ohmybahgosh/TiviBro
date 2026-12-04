@@ -48,5 +48,18 @@ function listen(i) {
 }
 listen(0);
 
+/* Whether the box should start the helper at power-on (BootReceiver in android/tv reads boot.json): while a
+   recording is still due, so it isn't missed after a power cut or a restart.  Looked at once a minute. */
+var BOOT = path.join(DATA, 'boot.json'), bootWas = -1;
+function bootNote() {
+  var until = 0; try { until = require('./record').dueUntil(); } catch (e) {}
+  if (until === bootWas) return;
+  bootWas = until;
+  try { fs.writeFileSync(BOOT, JSON.stringify({ until: until, at: Date.now() })); } catch (e) {}
+}
+setTimeout(bootNote, 5000);
+var bootT = setInterval(bootNote, 60000);
+if (bootT.unref) bootT.unref();
+
 // Never let one bad request end the helper: logged, and it goes on (the app starts a new one only if it dies).
 process.on('uncaughtException', function (e) { proxy.log({ lv: 'error', event: 'uncaught', e: String(e && e.stack || e).slice(0, 600) }); });

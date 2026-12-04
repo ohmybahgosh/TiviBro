@@ -36,6 +36,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     window.TiviBroAndroid = { startHelper: () => { window.__started++; }, helperInfo: () => j, version: () => 'test', exit: () => {},
       checkUpdate: () => { up = { state: 'checking' }; setTimeout(() => { up = { state: 'available', version: '0.6.0-alpha.999', pre: true, size: 70000000 }; }, 600); },
       updateState: () => JSON.stringify(up),
+      launchUri: () => { const u = window.__launch || ''; window.__launch = ''; return u; },
       installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
   try {
@@ -100,6 +101,18 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     ok('a box finds its update through the Android app', upd.state === 'available' && upd.v === '0.6.0-alpha.999' && upd.installer === 'android', JSON.stringify(upd));
     ok('...and installs it through the app, with its progress', upd.installs === 1 && upd.after === 'installing' && upd.progress === 40, JSON.stringify(upd));
     ok('Settings on a box offers Check for updates', box.labels.indexOf('Check for updates') >= 0);
+    // Links and the remote's Guide button (TvActivity OPENS): a link the box was started with is read once, through
+    // Platform, and the Guide button opens the TV guide through Launch as TvActivity sends it.
+    const link = await page.evaluate(() => { window.__launch = 'tivibro://view/recordings'; const a = Launch.parse(Launch.launchParams()); return { a: a, again: Launch.launchParams() }; });
+    ok('the link a box started TiviBro with goes to Launch, once', link.a && link.a.action === 'view' && link.a.name === 'recordings' && !link.again, JSON.stringify(link));
+    const opens = /"tivibro:\/\/guide"/.test(kt) && /KEYCODE_GUIDE to "tivibro:\/\/guide"/.test(kt);
+    const openJs = (/"(window\.Launch&&Launch\.handle\(" \+)/.exec(kt) || [])[1];
+    ok('TvActivity maps the Guide button to the guide', opens && !!openJs);
+    await page.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 60000 }).catch(() => {});
+    await page.evaluate(() => Launch.handle('tivibro://guide'));
+    await page.waitForTimeout(1500);
+    const g = await page.evaluate(() => ({ tab: String(Views.tab), pending: Launch.pending && Launch.pending.action, n: Library.count() }));
+    ok('...and the guide opens (or waits for the channels)', g.tab === 'guide' || (!g.n && g.pending === 'guide'), JSON.stringify(g));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close(); helper.kill();

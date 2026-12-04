@@ -95,6 +95,12 @@ function needed() {
   var until = 0; (state && state.recs || []).forEach(function (r) { if ((r.status === 'scheduled' || r.status === 'recording') && r.end > until) until = r.end; });
   try { fs.writeFileSync(f, JSON.stringify({ until: until, at: Date.now() })); fs.chmodSync(f, 420); } catch (e) {}
 }
+// The end of the last recording scheduled or running (0 when none): an Android box starts its helper at power-on
+// while one is still due (service/android.js boot.json, android/tv BootReceiver).
+function dueUntil() {
+  var until = 0; (load().recs || []).forEach(function (r) { if ((r.status === 'scheduled' || r.status === 'recording') && r.end > until) until = r.end; });
+  return until;
+}
 // A path for the root shell line that starts the agent, in single quotes (a space or $ in it stays text).
 function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
 function neededFile() { try { return path.join(require('./storage').sub('rec'), 'needed.json'); } catch (e) { return ''; } }
@@ -967,4 +973,4 @@ function handleHere(req, res, ALLOW) {
   });
 }
 
-module.exports = { handle: handle, start: start, drives: drives, setCall: setCall, _tick: tick, _reset: function () { TS._stopAll(); Object.keys(run).forEach(function (k) { halt(byId(k) || { id: k }); }); state = null; }, _nameFor: nameFor, _libPlace: libPlace, _tidy: tidy, _convArgs: convArgs };
+module.exports = { handle: handle, start: start, drives: drives, dueUntil: dueUntil, setCall: setCall, _tick: tick, _reset: function () { TS._stopAll(); Object.keys(run).forEach(function (k) { halt(byId(k) || { id: k }); }); state = null; }, _nameFor: nameFor, _libPlace: libPlace, _tidy: tidy, _convArgs: convArgs };

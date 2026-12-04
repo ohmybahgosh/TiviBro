@@ -161,7 +161,11 @@ var Launch = (function () {
     var o = pending; pending = null;
     setTimeout(function () { try { run(o); } catch (e) { Log.warn('app', 'Could not open ' + o.action + ': ' + (e && e.message)); } }, 600);
   }
-  function launchParams() { var sys = window.webOSSystem || window.PalmSystem; return sys && sys.launchParams; }
+  // What TiviBro was started with: webOS's launch params, or on an Android box the link it was opened with (platform.js).
+  function launchParams() {
+    if (typeof Platform !== 'undefined' && Platform.android) return Platform.launchUri() || null;
+    var sys = window.webOSSystem || window.PalmSystem; return sys && sys.launchParams;
+  }
   return { onReminder: function (fn) { onReminder = fn; }, parse: parse, fromUri: fromUri, handle: handle, ready: ready, launchParams: launchParams, get pending() { return pending; } };
 })();
 if (typeof module !== 'undefined') module.exports = Launch;
