@@ -82,9 +82,14 @@ function sys() { return { bootAt: Math.round(Date.now() - require('os').uptime()
    service/media.js resolves a movie) keep only their host. */
 function escRx(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 // Who may use the relay (create's server): TiviBro's own pages and the TV's player, at the TV's own address.
+/* TiviBro's own page where it has an https origin of its own: the Android TV face serves the TV app from the APK
+   at https://appassets.androidplatform.net (android/tv TvActivity), which android.js names here.  Never on webOS. */
+var OWN_ORIGINS = [];
+function allowOrigin(o) { if (OWN_ORIGINS.indexOf(o) < 0) OWN_ORIGINS.push(o); }
 function ownOrigin(o) {
   if (o == null || o === '') return true;                    // the player, the helper's own requests, curl
   o = String(o).trim();
+  if (OWN_ORIGINS.indexOf(o.replace(/\/$/, '')) >= 0) return true;
   /* Only web sites are turned away: a page opened in the TV's browser has an http(s) Origin.  TiviBro's own
      page says "null" or "file://" on most TVs, but some webOS versions name an app scheme of their own
      (issue #89: a webOS 6 TV got "helper answered 403" for the web editor and Report a problem). */
@@ -694,5 +699,5 @@ function create(opts) {
   return { server: server, stats: stats, editor: editor };
 }
 
-module.exports = { _ownOrigin: ownOrigin, _sameHost: sameHost, SYS: SYS, sys: sys, create: create, target: target, liveKey: liveKey, keyStart: keyStart, pesPts: pesPts, lastPts: lastPts, relayed: relayed, rewriteHls: rewriteHls, log: log, watchLog: watchLog, redact: redact, LOG: LOG,
+module.exports = { allowOrigin: allowOrigin, _ownOrigin: ownOrigin, _sameHost: sameHost, SYS: SYS, sys: sys, create: create, target: target, liveKey: liveKey, keyStart: keyStart, pesPts: pesPts, lastPts: lastPts, relayed: relayed, rewriteHls: rewriteHls, log: log, watchLog: watchLog, redact: redact, LOG: LOG,
   _dns: { lookup: cachedLookup, cache: dnsCache, forget: forgetHost } };

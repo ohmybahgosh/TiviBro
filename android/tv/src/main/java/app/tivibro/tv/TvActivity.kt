@@ -41,11 +41,24 @@ class TvActivity : Activity() {
         setContentView(root)
         box = BoxPlayer(this, root, web)
         hideBars()
-        val assets = WebViewAssetLoader.Builder().addPathHandler("/web/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        /* The TV app at https://appassets.androidplatform.net/web/..., from the APK's assets/web/.  A path handler is
+           given the path after its prefix ("index.html"), and AssetsPathHandler opens that from the assets' root, so
+           the web/ folder goes back on (the first build on a real box showed "Webpage not available"). */
+        val files = WebViewAssetLoader.AssetsPathHandler(this)
+        val assets = WebViewAssetLoader.Builder().addPathHandler("/web/") { path -> files.handle("web/$path") }.build()
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
+            /* The page is laid out for a 1920-wide screen (index.html's viewport, as on webOS).  WebView ignores a
+               viewport's width unless told to use it: on a Shield (density 2) the page was 960 wide and drawn twice
+               too big.  With it, the page's 1920 fill the screen whatever the box's density. */
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            // Text at the page's own sizes: no font boosting for "small" text and no system text zoom (the Shield's
+            // drew every line about twice the size, running off the right edge).
+            layoutAlgorithm = WebSettings.LayoutAlgorithm.NORMAL
+            textZoom = 100
             // Providers' streams are often plain http while the page is https: let the player have them.
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         }
@@ -55,6 +68,10 @@ class TvActivity : Activity() {
         }
         startUri = linkOf(intent)
         web.addJavascriptInterface(Bridge(this), "TiviBroAndroid")
+        /* The page's 1920 CSS pixels across the screen: its viewport says initial-scale=1 (right on webOS), which on a
+           box with density 2 and a 1920-pixel screen made the page twice the screen's width, only its left half shown.
+           The scale from the screen's real width (resources.displayMetrics) wins over the page's. */
+        web.setInitialScale(Math.max(1, Math.round(resources.displayMetrics.widthPixels * 100f / 1920f)))
         web.loadUrl("https://appassets.androidplatform.net/web/index.html")
     }
 

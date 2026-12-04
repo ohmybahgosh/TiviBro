@@ -17,6 +17,8 @@ try { fs.mkdirSync(process.env.TIVIBRO_KV_DIR, { recursive: true }); } catch (e)
 try { fs.unlinkSync(READY); } catch (e) {}
 
 var proxy = require('./proxy.js');
+// The TV app's page comes from the APK at this https origin (TvActivity's WebViewAssetLoader): the relay lets it in.
+proxy.allowOrigin('https://appassets.androidplatform.net');
 var PORTS = [47811, 47812, 47813, 47814, 47815];
 var relay = null, port = 0;
 
