@@ -19,6 +19,7 @@ class HelperService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        foreground()
         if (!started) {
             started = true
             Thread({ run() }, "tivibro-helper").start()
@@ -36,6 +37,12 @@ class HelperService : Service() {
             Os.setenv("TIVIBRO_VERSION", versionName(), true)
             Os.setenv("TIVIBRO_MODEL", "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}", true)
             Os.setenv("TMPDIR", cacheDir.absolutePath, true)
+            // The converter and the SMB reader, unpacked by Android with the app's native libraries (bundleTools in
+            // build.gradle.kts): the helper runs them from there, as on a TV it runs its unpacked copies.
+            val libs = applicationInfo.nativeLibraryDir
+            File(libs, "libtivibro_ffmpeg.so").takeIf { it.exists() }?.let { Os.setenv("TIVIBRO_FFMPEG", it.absolutePath, true) }
+            File(libs, "libtivibro_smb.so").takeIf { it.exists() }?.let { Os.setenv("TIVIBRO_SMB", it.absolutePath, true) }
+            Os.setenv("TIVIBRO_DRIVES", drives(), true)
             val exit = NodeRunner.start(arrayOf("node", File(code, "android.js").absolutePath))
             Log.w(TAG, "helper ended with $exit")
         } catch (e: Throwable) {
@@ -45,11 +52,39 @@ class HelperService : Service() {
         android.os.Process.killProcess(android.os.Process.myPid())
     }
 
+    /* Where recordings and live pause may go (service/record.js drives): the app's own folder on each storage the box
+       has, its own and every USB drive or SD card, which an app may write without asking.  Named as Android names
+       them ("Internal shared storage", "SanDisk USB drive"), the box's own first. */
+    private fun drives(): String {
+        val sm = getSystemService(Context.STORAGE_SERVICE) as android.os.storage.StorageManager
+        val list = org.json.JSONArray()
+        getExternalFilesDirs(null).filterNotNull().forEach { dir ->
+            val name = try { sm.getStorageVolume(dir)?.getDescription(this) } catch (e: Exception) { null } ?: dir.absolutePath
+            list.put(org.json.JSONObject().put("dir", dir.absolutePath).put("name", name))
+        }
+        return list.toString()
+    }
+
+    /* Kept running while TiviBro is away (a recording, live pause, the phone app's link): a foreground service,
+       with the quiet notification Android asks for. */
+    private fun foreground() {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(android.app.NotificationChannel(CHANNEL, "TiviBro helper", android.app.NotificationManager.IMPORTANCE_MIN))
+        val n = (if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") android.app.Notification.Builder(this))
+            .setContentTitle("TiviBro").setContentText("Ready for recordings and the phone app")
+            .setSmallIcon(android.R.drawable.ic_media_play).setOngoing(true).build()
+        try {
+            if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            else startForeground(1, n)
+        } catch (e: Exception) { Log.w(TAG, "could not run in the foreground", e) }
+    }
+
     private fun versionName(): String =
         try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
     companion object {
         private const val TAG = "TiviBroHelper"
+        private const val CHANNEL = "tivibro-helper"
         @Volatile private var started = false
 
         /** Where the helper keeps its data (storage, the phone link's state, the ready file). */

@@ -180,7 +180,15 @@ function writable(d) { try { var t = path.join(d, '.tivibro-w'); fs.writeFileSyn
 function drives() {
   var out = [];
   seen = [];
-  ROOTS.forEach(function (USB) {
+  /* An Android box (service/android.js): the app names the places it may write, its own folder on the box's storage
+     and on each USB drive or SD card (TIVIBRO_DRIVES, [{ dir, name }]), as webOS's mounts are named below. */
+  var given = null; try { if (process.env.TIVIBRO_DRIVES) given = JSON.parse(process.env.TIVIBRO_DRIVES); } catch (e) { given = null; }
+  if (given) given.forEach(function (g) {
+    if (!g || !g.dir || out.some(function (o) { return o.name === g.name; })) return;
+    try { fs.mkdirSync(g.dir, { recursive: true }); } catch (e) {}
+    if (writable(g.dir)) out.push({ dir: g.dir, name: String(g.name || g.dir), freeMB: require('./storage')._freeMB(g.dir) });
+  });
+  if (!given) ROOTS.forEach(function (USB) {
     var disks = []; try { disks = fs.readdirSync(USB); } catch (e) { return; }
     disks.forEach(function (d) {
       var parts = []; try { parts = fs.readdirSync(path.join(USB, d)); } catch (e) {}

@@ -6,6 +6,7 @@
    (the network helper, service/ copied in, run by the Node built into nodejs-mobile in a process of its own) and
    the small C++ glue that starts that Node. */
 import java.security.MessageDigest
+import java.util.zip.GZIPInputStream
 
 plugins {
     id("com.android.library")
@@ -38,7 +39,11 @@ android {
     kotlinOptions { jvmTarget = "17" }
     // libnode.so goes in beside the glue; the TV app and the helper go in as assets.
     sourceSets["main"].jniLibs.srcDir(File(nodeDir, "bin"))
+    // The converter (ffmpeg) and the SMB reader, the TV's own static ARM builds, as lib*.so so Android unpacks them
+    // where an app may run programs (nativeLibraryDir): see bundleTools below and HelperService.kt.
+    sourceSets["main"].jniLibs.srcDir(layout.buildDirectory.dir("nativeTools"))
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/tvAssets"))
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/tvLicenses"))
 }
 
 dependencies {
@@ -77,5 +82,31 @@ val copyTvAssets by tasks.registering(Copy::class) {
     }
 }
 
-tasks.named("preBuild") { dependsOn(fetchNode, copyTvAssets) }
+/* The audio converter and the SMB reader: the same releases the TV package carries (scripts/ffmpeg/bundle.sh and
+   scripts/smb/bundle.sh fetch them, checked against the SHA-256 in service/ffmpeg.js and smb.js), unpacked for each
+   ARM CPU as libtivibro_ffmpeg.so and libtivibro_smb.so.  Static Linux programs: they run on Android as they are.
+   Their licences go in beside the TV app (assets/licenses). */
+val bundleTools by tasks.registering {
+    val out = layout.buildDirectory.dir("nativeTools").get().asFile
+    val lic = layout.buildDirectory.dir("generated/tvLicenses/licenses").get().asFile
+    outputs.dirs(out, lic)
+    doLast {
+        val root = rootProject.projectDir.parentFile
+        listOf("ffmpeg", "smb").forEach { tool ->
+            val bundle = File(root, "service/$tool-bundle")
+            if (!File(bundle, "tivibro-$tool-aarch64.gz").exists()) {
+                project.exec { commandLine("bash", File(root, "scripts/$tool/bundle.sh").absolutePath) }
+            }
+            mapOf("arm64-v8a" to "aarch64", "armeabi-v7a" to "armv7").forEach { (abi, arch) ->
+                val gz = File(bundle, "tivibro-$tool-$arch.gz")
+                if (!gz.exists()) return@forEach                       // not published yet (the SMB reader can be): left out
+                val dest = File(out, "$abi/libtivibro_$tool.so").apply { parentFile.mkdirs() }
+                GZIPInputStream(gz.inputStream()).use { input -> dest.outputStream().use { input.copyTo(it) } }
+            }
+            bundle.listFiles { f -> !f.name.endsWith(".gz") }?.forEach { f -> f.copyTo(File(lic, "$tool/${f.name}"), overwrite = true) }
+        }
+    }
+}
+
+tasks.named("preBuild") { dependsOn(fetchNode, copyTvAssets, bundleTools) }
 tasks.matching { it.name.startsWith("configureCMake") || it.name.startsWith("buildCMake") }.configureEach { dependsOn(fetchNode) }

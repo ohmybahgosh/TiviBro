@@ -175,6 +175,11 @@ function call(method, url, body, headers) {
   dv = await call('POST', '/record/drive', { name: 'sdz9' });
   ok('a partition that isn\'t there: refused', dv.code === 404, dv.code);
   await call('POST', '/record/drive', { name: '' });
+  // An Android box (service/android.js): the app names its folders on the box's storage and its USB drives.
+  process.env.TIVIBRO_DRIVES = JSON.stringify([{ dir: path.join(tmp, 'box', 'own'), name: 'Internal shared storage' }, { dir: path.join(tmp, 'box', 'usb'), name: 'SanDisk USB drive' }]);
+  dv = await call('GET', '/record/drives');
+  ok('on a box, the places the app names, in its order, made if missing', dv.j.drives.map((d) => d.name).join('|') === 'Internal shared storage|SanDisk USB drive' && fs.existsSync(path.join(tmp, 'box', 'usb')), JSON.stringify(dv.j.drives));
+  delete process.env.TIVIBRO_DRIVES;
   R._reset(); srv.close();
   fs.rmSync(tmp, { recursive: true, force: true });
   if (fail) { console.log(fail + ' recording test(s) failed'); process.exit(1); }

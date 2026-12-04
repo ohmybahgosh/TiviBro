@@ -2543,8 +2543,6 @@ var Views = (function () {
   function qpOrder() {
     var o = (Store.settings.qpOrder || []).filter(function (id) { return QP_BUTTONS.some(function (b) { return b[0] === id; }); });
     QP_BUTTONS.forEach(function (b) { if (o.indexOf(b[0]) < 0) o.push(b[0]); });
-    // An Android box (platform.js) has no recording, live pause or dialogue boost yet: their buttons aren't offered.
-    if (typeof Platform !== 'undefined' && Platform.android) o = o.filter(function (id) { return ['pause', 'rec', 'dialog'].indexOf(id) < 0; });
     return o;
   }
   function qpOrdered(a) {

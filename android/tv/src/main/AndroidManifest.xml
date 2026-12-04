@@ -3,6 +3,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The helper keeps running for recordings, live pause and the phone app while TiviBro is away (HelperService). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- An Android TV box is the target, a phone still installs it: neither the TV launcher nor a touch screen is
          required. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -22,6 +25,10 @@
             </intent-filter>
         </activity>
         <!-- The network helper (Node), in a process of its own: see HelperService.kt. -->
-        <service android:name="app.tivibro.tv.HelperService" android:process=":helper" android:exported="false" />
+        <service android:name="app.tivibro.tv.HelperService" android:process=":helper" android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="A local media server for the TV app: records TV programmes and buffers live TV while the app is in the background" />
+        </service>
     </application>
 </manifest>

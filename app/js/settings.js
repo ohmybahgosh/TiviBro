@@ -32,8 +32,8 @@ var Settings = (function () {
   /* The Android app's TV face (platform.js, android/tv): what only LG TVs and webOS have stays out of its Settings,
      and so does what isn't built for a box yet.  On webOS, onBox() is false and nothing here changes. */
   function onBox() { return typeof Platform !== 'undefined' && Platform.android; }
-  // Sections a box leaves out for now: recording and live pause go to a USB drive or a share through webOS's helpers.
-  var BOX_HIDDEN = ['recording'];
+  // Sections a box leaves out for now (none: recording goes to the box's storage, its USB drives or a share).
+  var BOX_HIDDEN = [];
   /* Advanced settings (was Appearance > Advanced view, and before that Settings shown): the ones people set once or
      only to troubleshoot sit at the bottom of their page under an Advanced heading, always there, never behind
      another row.  The phone and the web editor see the same rows (rowsOf). */
@@ -299,8 +299,7 @@ var Settings = (function () {
     // The converter takes the setting when the stream starts: what plays starts again with it.
     function dialogMoved() { if (typeof Player !== 'undefined' && Player.current && Player.resync) Player.resync(); }
     // Dialogue boost, night mode and even volume (dialog.js): last, after Audio sync, so the rows above keep their places for the phone app.
-    // Not on a box yet: they need the converter, which is built for LG TVs (convert.js, ffmpeg.js).
-    if (typeof Dialog !== 'undefined' && !onBox()) {
+    if (typeof Dialog !== 'undefined') {
       out.push(head('Dialogue'));
       out.push(choice('Dialogue boost', 'Voices clearer over music and effects: what both speakers share (where voices are) is lifted, the low boom trimmed and the voice band brought forward.  While it\'s on, the sound goes through the audio converter and comes back as stereo Dolby Digital: a channel takes a second or two longer to start, the rewind buffer isn\'t used, and sound isn\'t sent straight to a soundbar (passthrough).',
         ['off', 'low', 'high'], ['Off', 'Low', 'High'], function () { return Dialog.level(); }, function (v) { Dialog.set(v, null); dialogMoved(); }));
@@ -463,7 +462,7 @@ var Settings = (function () {
   }
   function convLine() { var r = info('Audio converter', ''); r.value = function () { return Net.port ? Convert.describe(convSt) : 'needs the network helper'; }; return r; }
   function converterRows() {
-    if (typeof Convert === 'undefined' || onBox()) return [];     // the converter is built for LG TVs only, for now
+    if (typeof Convert === 'undefined') return [];
     var s = S(), out = [];
     convFresh();
     out.push(choice('Convert audio the TV can\'t play', 'Some movies have only sound this TV can\'t decode: DTS on LG TVs from 2020 to 2022, Dolby TrueHD on every LG TV, and FLAC surround.  Automatic turns that sound into Dolby Digital while the movie plays, with a small audio converter kept on the TV.  The picture is not touched.  Off plays them as they are, often without sound.',
@@ -3191,10 +3190,10 @@ var Settings = (function () {
         tip('A channel with the wrong programmes: Hold OK on it in the Guide > Choose guide channel.  Every programme too early or late: the time offset below.'),
         jump('Provider guide', 'Per channel, or the full file.'), jump('Guide sources', 'Add an XMLTV address when your provider has none.'), jump('Public guide fill-in', 'Free guides for channels nothing else covers.'),
         jump('Provider guide time offset', 'When every programme is too early or too late.'), jump('Reload guide now', 'Read the guide again now.')]; }),
-      // The tip and the converter are LG's (DTS on LG TVs): a box gets the tracks and languages only.
+      // The tip speaks of LG TVs: a box gets the rows without it.
       prob('No sound, or the wrong language', 'Silence, or another language than you want.', function () { return [
         onBox() ? null : tip('In fullscreen, OK > Audio picks another track for what is playing.  Movies with DTS sound have no sound on many LG TVs: the converter below fixes that.'),
-        jump('Audio language', 'The language tried first.'), jump('Prefer surround sound', 'The 5.1 or Dolby track when there is one.'), onBox() ? null : jump('Convert audio the TV can\'t play', 'DTS and TrueHD on LG TVs.')].filter(Boolean); }),
+        jump('Audio language', 'The language tried first.'), jump('Prefer surround sound', 'The 5.1 or Dolby track when there is one.'), jump('Convert audio the TV can\'t play', 'DTS and TrueHD on LG TVs.')].filter(Boolean); }),
       prob('Subtitles or captions', 'Missing, too small, or out of time.', function () { return [
         tip('In fullscreen, OK > Subtitles picks a track, Find subtitles gets them from OpenSubtitles, and Timing moves them earlier or later.'),
         jump('Subtitles automatically', 'On whenever a stream has them.'), jump('Closed captions', 'For live TV channels that send them.'), jump('Subtitle size', 'Bigger or smaller.'),
@@ -3225,7 +3224,8 @@ var Settings = (function () {
       var shText = sh ? T('Network share: {x}', { x: shName }) + (sh.freeMB > 0 ? ', ' + T('{x} free', { x: gb(sh.freeMB) }) : '') : '';
       return x ? T('USB drive, {x} free of {y}', { x: gb(x.freeMB), y: gb(x.totalMB) }) + (sh ? '  ·  ' + shText : '') : sh ? shText : R && R.canPause() ? T('No USB drive: pause uses the TV\'s own storage (10 minutes)') : T('No USB drive');
     };
-    if (!sp && !(R && R.share)) out.push(info('Record to a USB drive on a rooted TV, or to a network share on any TV.  webOS keeps USB drives from apps installed in developer mode; on a rooted TV (the Homebrew Channel) TiviBro\'s helper reaches them.  A network share works without root: a Windows or Samba share (a PC, Mac, NAS or router) or WebDAV (Synology, QNAP, TrueNAS, Unraid, Nextcloud).  Add it as a library in My media, then choose it below.  Live pause then goes there too, for hours.  Without either, live pause keeps up to 10 minutes in the TV\'s own storage.', ''));
+    // webOS words for a TV with no drive or share yet: a box always has its own storage (TIVIBRO_DRIVES), so not there.
+    if (!sp && !(R && R.share) && !onBox()) out.push(info('Record to a USB drive on a rooted TV, or to a network share on any TV.  webOS keeps USB drives from apps installed in developer mode; on a rooted TV (the Homebrew Channel) TiviBro\'s helper reaches them.  A network share works without root: a Windows or Samba share (a PC, Mac, NAS or router) or WebDAV (Synology, QNAP, TrueNAS, Unraid, Nextcloud).  Add it as a library in My media, then choose it below.  Live pause then goes there too, for hours.  Without either, live pause keeps up to 10 minutes in the TV\'s own storage.', ''));
     // A network share: a WebDAV or Windows (SMB) library from My media (its address and login).
     if (R) out.push(action('Network share', 'Record to a share on your network (a PC, Mac or NAS): no USB drive or root needed.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.', function () {
       var libs = typeof MediaStore !== 'undefined' ? MediaStore.sources().filter(function (x) { return x.type === 'webdav' || x.type === 'smb'; }) : [];

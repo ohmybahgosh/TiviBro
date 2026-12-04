@@ -26,9 +26,9 @@ var Dialog = (function () {
   // Any one on: the sound goes through the converter.
   function wanted() { return level() !== 'off' || night() || even(); }
   // For the converter's link (Convert.link): &b=low|high, &n=1, &l=1.  null when all are off.
-  /* It runs in the helper's converter, built for LG TVs only: not on an Android box (platform.js), where every
-     place that offers it asks available first, and fx() is null even with a setting kept from a TV's backup. */
-  var available = !(typeof Platform !== 'undefined' && Platform.android);
+  /* It runs in the helper's converter.  available: whether this device can offer it at all (every place that
+     offers it asks first); true on webOS and on an Android box, which carries the converter too (android/tv). */
+  var available = true;
   function fx() { return available && wanted() ? { b: level() === 'off' ? '' : level(), n: night(), l: even() } : null; }
   function set(lvl, nightOn, evenOn) {
     var s = S();
