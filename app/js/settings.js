@@ -2337,6 +2337,10 @@ var Settings = (function () {
     out.push(choice('Remind me before start', '', [0, 1, 2, 5, 10], ['At start', '1 minute', '2 minutes', '5 minutes', '10 minutes'], function () { return +s.remindBefore; }, function (v) { s.remindBefore = v; save(); }));
     out.push(choice('When a reminder starts', '', ['ask', 'switch'], ['Ask me', 'Switch to the channel'], function () { return s.remindAction === 'switch' ? 'switch' : 'ask'; }, function (v) { s.remindAction = v; save(); }));
     out.push(choice('Reminder question stays for', 'Then it closes by itself, in TiviBro and on the TV\'s own alert when TiviBro isn\'t on screen.', [10, 20, 30, 60], ['10 seconds', '20 seconds', '30 seconds', '1 minute'], function () { return +s.remindTimeout || 10; }, function (v) { s.remindTimeout = v; save(); }));
+    /* On a box: Android lets a reminder open TiviBro over another app only with "Display over other apps" on for it
+       (android/tv Reminders.kt); else the reminder is only a notification, which Google TV doesn't pop up. */
+    if (onBox() && Platform.overlay() !== null) out.push(tvOnly(action('Open TiviBro for reminders', 'When TiviBro isn\'t on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.',
+      function () { if (!Platform.askOverlay()) U.toast(I18n.t('This box has no such setting')); }, function () { return Platform.overlay() ? I18n.t('Allowed') : I18n.t('Not allowed'); })));
     out.push(toggle('Hold notices during movies', 'Watchlist finds and the like wait while a movie or episode plays full screen, and show when you stop or leave full screen.  Reminders you set still come on time.', function () { return s.holdNotices !== false; }, function (v) { s.holdNotices = v; save(); }));
     // Reminders for your teams' games, from Sports.
     out = out.concat(also('sports', ['Remind me before their games']));

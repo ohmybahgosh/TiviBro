@@ -103,6 +103,10 @@ object Reminders {
         val n = Notification.Builder(c, CHANNEL).setContentTitle(title).setContentText(text)
             .setSmallIcon(android.R.drawable.ic_media_play).setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(tap).setAutoCancel(true)
+            /* As a full-screen intent too: Google TV shows no pop-up for a notification (seen on the Shield: it only sat in
+               the notifications list), but opens a full-screen one's screen, as alarm clocks do.  Android 14 and later
+               allow that only to apps the viewer lets; elsewhere it stays a notification. */
+            .setFullScreenIntent(tap, true)
             .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Watch", tap).build()).build()
         try { nm.notify((pid + k + s).hashCode(), n) } catch (e: SecurityException) { Log.w(TAG, "notifications not allowed", e) }
         // Android 10 and later keep apps in the background from opening themselves; older boxes and Fire OS let it.

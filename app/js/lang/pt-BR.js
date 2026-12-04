@@ -4084,5 +4084,10 @@ I18n.add('pt-BR', {
   "Use the box's own player": "Usar o player do próprio aparelho",
   "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Reproduz com o player do próprio aparelho: o som Dolby e DTS vai para a sua soundbar ou receiver, e o HDR aparece como a TV permitir.  Novo: se algo não tocar, desligue.",
   "Match the video's frame rate": "Ajustar à taxa de quadros do vídeo",
-  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "O aparelho muda a TV para a taxa de quadros do vídeo (24 na maioria dos filmes, 50 ou 60 na TV), para o movimento ficar suave.  A tela pode ficar preta por um instante ao mudar."
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "O aparelho muda a TV para a taxa de quadros do vídeo (24 na maioria dos filmes, 50 ou 60 na TV), para o movimento ficar suave.  A tela pode ficar preta por um instante ao mudar.",
+  "Allowed": "Permitido",
+  "Not allowed": "Não permitido",
+  "Open TiviBro for reminders": "Abrir o TiviBro para lembretes",
+  "This box has no such setting": "Este aparelho não tem essa configuração",
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Quando o TiviBro não está na tela, um lembrete só pode abri-lo no canal se \"Sobrepor a outros apps\" estiver permitido para o TiviBro.  Pressione OK para abrir essa configuração."
 });

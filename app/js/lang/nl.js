@@ -3501,5 +3501,10 @@ I18n.add('nl', {
   "Use the box's own player": "De eigen speler van de box gebruiken",
   "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Speelt af met de eigen speler van de box: Dolby- en DTS-geluid gaat naar je soundbar of receiver, en HDR wordt getoond zoals de tv dat kan.  Nieuw: speelt iets niet af, zet dit dan uit.",
   "Match the video's frame rate": "Beeldfrequentie van de video volgen",
-  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "De box zet de tv op de beeldfrequentie van de video (24 voor de meeste films, 50 of 60 voor tv), zodat beweging vloeiend is.  Het scherm kan even zwart worden bij het omschakelen."
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "De box zet de tv op de beeldfrequentie van de video (24 voor de meeste films, 50 of 60 voor tv), zodat beweging vloeiend is.  Het scherm kan even zwart worden bij het omschakelen.",
+  "Allowed": "Toegestaan",
+  "Not allowed": "Niet toegestaan",
+  "Open TiviBro for reminders": "TiviBro openen voor herinneringen",
+  "This box has no such setting": "Deze box heeft zo'n instelling niet",
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Als TiviBro niet in beeld is, kan een herinnering het alleen op de zender openen als 'Weergeven over andere apps' voor TiviBro is toegestaan.  Druk op OK om die instelling te openen."
 });

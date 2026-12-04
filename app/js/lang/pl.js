@@ -3501,5 +3501,10 @@ I18n.add('pl', {
   "Use the box's own player": "Używaj odtwarzacza przystawki",
   "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Odtwarza odtwarzaczem przystawki: dźwięk Dolby i DTS trafia do soundbara lub amplitunera, a HDR jest pokazywany tak, jak pozwala telewizor.  Nowość: jeśli coś się nie odtwarza, wyłącz to.",
   "Match the video's frame rate": "Dopasuj liczbę klatek do filmu",
-  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Przystawka przełącza telewizor na liczbę klatek filmu (24 dla większości filmów, 50 lub 60 dla telewizji), żeby ruch był płynny.  Przy przełączaniu ekran może na chwilę zrobić się czarny."
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Przystawka przełącza telewizor na liczbę klatek filmu (24 dla większości filmów, 50 lub 60 dla telewizji), żeby ruch był płynny.  Przy przełączaniu ekran może na chwilę zrobić się czarny.",
+  "Allowed": "Dozwolone",
+  "Not allowed": "Niedozwolone",
+  "Open TiviBro for reminders": "Otwieraj TiviBro dla przypomnień",
+  "This box has no such setting": "To urządzenie nie ma takiego ustawienia",
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Gdy TiviBro nie jest na ekranie, przypomnienie może otworzyć je na kanale tylko wtedy, gdy dla TiviBro dozwolone jest „Wyświetlanie nad innymi aplikacjami”.  Naciśnij OK, aby otworzyć to ustawienie."
 });

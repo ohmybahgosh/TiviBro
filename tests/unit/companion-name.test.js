@@ -27,6 +27,13 @@ function nameWith(sys) {
   ok('an Android box without a name: its model, no LG', box === 'NVIDIA SHIELD Android TV, Android 11', box);
   const named = await nameWith({ model: 'NVIDIA SHIELD Android TV, Android 11', webos: '', name: 'Living room Shield' });
   ok('an Android box with a device name: that name', named === 'Living room Shield', named);
+  // Before the connection is turned on (Settings > Phone app shows the name): the box's name, not "LG TV".
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-name-'));
+    const c = Companion.create({ dir, version: 'test', log: () => {}, launch: (p, cb) => cb(null), sysinfo: (cb) => cb({ model: 'X', webos: '', name: 'SHIELD' }), app: () => ({}), editor: () => null });
+    const n = c.status().name; fs.rmSync(dir, { recursive: true, force: true });
+    ok('off: the box\'s name already', n === 'SHIELD', n);
+  }
   if (fails) { console.log(fails + ' name check(s) failed'); process.exit(1); }
   console.log('all companion name checks passed');
   process.exit(0);

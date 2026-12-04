@@ -2736,5 +2736,10 @@ I18n.add('fr', {
   "Use the box's own player": "Utiliser le lecteur du boîtier",
   "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Lit avec le lecteur du boîtier : le son Dolby et DTS va vers votre barre de son ou votre ampli, et le HDR s'affiche comme le téléviseur le permet.  Nouveau : si quelque chose ne se lit pas, désactivez-le.",
   "Match the video's frame rate": "Adapter à la fréquence de la vidéo",
-  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Le boîtier passe le téléviseur à la fréquence d'images de la vidéo (24 pour la plupart des films, 50 ou 60 pour la TV), pour un mouvement fluide.  L'écran peut devenir noir un instant au changement."
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Le boîtier passe le téléviseur à la fréquence d'images de la vidéo (24 pour la plupart des films, 50 ou 60 pour la TV), pour un mouvement fluide.  L'écran peut devenir noir un instant au changement.",
+  "Allowed": "Autorisé",
+  "Not allowed": "Non autorisé",
+  "Open TiviBro for reminders": "Ouvrir TiviBro pour les rappels",
+  "This box has no such setting": "Ce boîtier n'a pas ce réglage",
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Quand TiviBro n'est pas à l'écran, un rappel ne peut l'ouvrir sur la chaîne que si « Afficher par-dessus d'autres applis » est autorisé pour TiviBro.  Appuyez sur OK pour ouvrir ce réglage."
 });

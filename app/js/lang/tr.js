@@ -3501,5 +3501,10 @@ I18n.add('tr', {
   "Use the box's own player": "Kutunun kendi oynatıcısını kullan",
   "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Kutunun kendi oynatıcısıyla oynatır: Dolby ve DTS sesi soundbar'ınıza veya alıcınıza gider, HDR televizyonun gösterebildiği gibi görünür.  Yeni: bir şey oynamazsa kapatın.",
   "Match the video's frame rate": "Videonun kare hızına uy",
-  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Kutu, hareketin akıcı olması için televizyonu videonun kare hızına geçirir (çoğu filmde 24, TV'de 50 veya 60).  Geçiş sırasında ekran bir an kararabilir."
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Kutu, hareketin akıcı olması için televizyonu videonun kare hızına geçirir (çoğu filmde 24, TV'de 50 veya 60).  Geçiş sırasında ekran bir an kararabilir.",
+  "Allowed": "İzin verildi",
+  "Not allowed": "İzin verilmedi",
+  "Open TiviBro for reminders": "Hatırlatmalar için TiviBro'yu aç",
+  "This box has no such setting": "Bu cihazda böyle bir ayar yok",
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "TiviBro ekranda değilken bir hatırlatma onu kanalda yalnızca TiviBro için \"Diğer uygulamaların üzerinde göster\" izni varsa açabilir.  Bu ayarı açmak için OK'a basın."
 });

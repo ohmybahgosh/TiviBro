@@ -45,6 +45,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       boxSeek: (s) => { window.__box.pos = s; window.__box.state = 'buffering'; }, boxRate: () => {}, boxStop: () => { window.__boxStops = (window.__boxStops || 0) + 1; window.__box = null; },
       boxAudio: (id) => { window.__box.audio.forEach((t) => { t.on = t.id === id; }); }, boxText: (id) => { (window.__boxText = window.__boxText || []).push(id); }, boxRect: (x, y, w, h, pw) => { window.__boxRect = [x, y, w, h, pw]; },
       boxState: () => JSON.stringify(window.__box || { state: 'idle' }),
+      overlay: () => !!window.__overlay, askOverlay: () => { window.__askedOverlay = (window.__askedOverlay || 0) + 1; return true; },
       installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
   try {
@@ -109,6 +110,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     ok('a box finds its update through the Android app', upd.state === 'available' && upd.v === '0.6.0-alpha.999' && upd.installer === 'android', JSON.stringify(upd));
     ok('...and installs it through the app, with its progress', upd.installs === 1 && upd.after === 'installing' && upd.progress === 40, JSON.stringify(upd));
     ok('Settings on a box offers Check for updates', box.labels.indexOf('Check for updates') >= 0);
+    ok('...and Open TiviBro for reminders (Display over other apps)', box.labels.indexOf('Open TiviBro for reminders') >= 0, box.labels.filter((l) => /remind/i.test(l)).join(' | '));
     // Links and the remote's Guide button (TvActivity OPENS): a link the box was started with is read once, through
     // Platform, and the Guide button opens the TV guide through Launch as TvActivity sends it.
     const link = await page.evaluate(() => { window.__launch = 'tivibro://view/recordings'; const a = Launch.parse(Launch.launchParams()); return { a: a, again: Launch.launchParams() }; });

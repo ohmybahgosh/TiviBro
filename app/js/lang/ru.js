@@ -3578,5 +3578,10 @@ I18n.add('ru', {
   "Use the box's own player": "Использовать плеер приставки",
   "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "Воспроизводит плеером самой приставки: звук Dolby и DTS идёт на саундбар или ресивер, а HDR показывается так, как умеет телевизор.  Новое: если что-то не воспроизводится, выключите это.",
   "Match the video's frame rate": "Подстраивать частоту кадров",
-  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Приставка переключает телевизор на частоту кадров видео (24 для большинства фильмов, 50 или 60 для ТВ), чтобы движение было плавным.  При переключении экран может ненадолго стать чёрным."
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "Приставка переключает телевизор на частоту кадров видео (24 для большинства фильмов, 50 или 60 для ТВ), чтобы движение было плавным.  При переключении экран может ненадолго стать чёрным.",
+  "Allowed": "Разрешено",
+  "Not allowed": "Не разрешено",
+  "Open TiviBro for reminders": "Открывать TiviBro для напоминаний",
+  "This box has no such setting": "На этой приставке нет такой настройки",
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Когда TiviBro не на экране, напоминание может открыть его на канале, только если для TiviBro разрешено «Поверх других приложений».  Нажмите OK, чтобы открыть эту настройку."
 });

@@ -3488,5 +3488,10 @@ I18n.add('hi', {
   "Use the box's own player": "बॉक्स का अपना प्लेयर इस्तेमाल करें",
   "Plays with the box's own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won't play, turn it off.": "बॉक्स के अपने प्लेयर से चलाता है: Dolby और DTS साउंड आपके साउंडबार या रिसीवर पर जाता है, और HDR वैसा दिखता है जैसा TV दिखा सके।  नया: अगर कुछ न चले, तो इसे बंद करें।",
   "Match the video's frame rate": "वीडियो की फ़्रेम रेट अपनाएँ",
-  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "बॉक्स TV को वीडियो की फ़्रेम रेट पर बदल देता है (ज़्यादातर फ़िल्मों के लिए 24, TV के लिए 50 या 60), ताकि हरकत स्मूथ रहे।  बदलते समय स्क्रीन एक पल के लिए काली हो सकती है।"
+  "The box switches the TV to the video's frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.": "बॉक्स TV को वीडियो की फ़्रेम रेट पर बदल देता है (ज़्यादातर फ़िल्मों के लिए 24, TV के लिए 50 या 60), ताकि हरकत स्मूथ रहे।  बदलते समय स्क्रीन एक पल के लिए काली हो सकती है।",
+  "Allowed": "अनुमति है",
+  "Not allowed": "अनुमति नहीं है",
+  "Open TiviBro for reminders": "रिमाइंडर के लिए TiviBro खोलें",
+  "This box has no such setting": "इस बॉक्स में ऐसी कोई सेटिंग नहीं है",
+  "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "जब TiviBro स्क्रीन पर नहीं होता, तो रिमाइंडर उसे चैनल पर तभी खोल सकता है जब TiviBro के लिए \"दूसरे ऐप्लिकेशन के ऊपर दिखाएं\" की अनुमति हो।  वह सेटिंग खोलने के लिए OK दबाएं।"
 });

@@ -155,6 +155,7 @@ function create(opts) {
 
   // For TiviBro on the TV (over the localhost relay).
   function status() {
+    if (!sys) readSys();                                 // its name even before the phone app connection is on (a box said "LG TV")
     var pr = pairing && pairing.until > Date.now() ? pairing : null;
     var a = addresses();
     return {

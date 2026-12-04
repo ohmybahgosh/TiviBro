@@ -14,6 +14,10 @@ var Platform = (function () {
     if (A && A.device) { try { dev = JSON.parse(A.device()) || {}; } catch (e) { dev = {}; } }
     return dev;
   }
+  /* Reminders bringing TiviBro forward on a box: Android allows it only with "Display over other apps" on for TiviBro.
+     overlay(): on or not (null off a box); askOverlay(): opens the box's page for it (false when it has none). */
+  function overlay() { try { return A && A.overlay ? !!A.overlay() : null; } catch (e) { return null; } }
+  function askOverlay() { try { return !!(A && A.askOverlay && A.askOverlay()); } catch (e) { return false; } }
   // When the app was installed or updated on the box (ms), 0 when unknown: an update ends the running TiviBro.
   function updatedAt() { try { return A && A.updatedAt ? +A.updatedAt() || 0 : 0; } catch (e) { return 0; } }
   // The box in words for reports and Settings: "NVIDIA SHIELD Android TV, Android 11".
@@ -70,6 +74,6 @@ var Platform = (function () {
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
-    device: device, name: name, exit: exit, updatedAt: updatedAt
+    device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay
   };
 })();

@@ -195,6 +195,16 @@ class TvActivity : Activity() {
         @JavascriptInterface fun updatedAt(): Double =
             try { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime.toDouble() } catch (e: Exception) { 0.0 }
 
+        /** Whether reminders may bring TiviBro forward: "Display over other apps" on for it (Reminders.fire). */
+        @JavascriptInterface fun overlay(): Boolean = android.os.Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(app)
+
+        /* The box's own page for that setting, for this app (Settings > Reminders on a box).  false when the box has
+           no such page. */
+        @JavascriptInterface fun askOverlay(): Boolean = try {
+            activity.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + app.packageName)))
+            true
+        } catch (e: Exception) { false }
+
         /** Leaves TiviBro (the page's Exit). */
         @JavascriptInterface fun exit() { activity.runOnUiThread { activity.finish() } }
 
