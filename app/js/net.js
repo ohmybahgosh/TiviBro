@@ -94,7 +94,7 @@ var Net = (function () {
       state = 'starting'; t0 = Date.now(); lastError = ''; var tries = 0;
       var dev = +localStorage.getItem('tivibro.devRelay');     // browser testing only
       if (dev) { Log.info('net', 'Using development relay on port ' + dev); port = dev; state = 'on'; return settle(); }
-      if (window.TiviBroAndroid) return android(timeoutMs || 20000);
+      if (typeof window !== 'undefined' && window.TiviBroAndroid) return android(timeoutMs || 20000);
       if (typeof PalmServiceBridge === 'undefined') { lastError = 'PalmServiceBridge is missing (not running on webOS?)'; state = 'off'; return settle(); }
       var timer = setTimeout(function () {
         if (state === 'starting') { lastError = 'no answer from luna://app.tivibro.tv.service within ' + ((timeoutMs || 6000) / 1000) + 's'; state = 'off'; settle(); }
