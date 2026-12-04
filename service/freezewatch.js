@@ -29,7 +29,8 @@ var LOOP = 'P=$1; F=$2; N=$3; S=$4; X=$5; W=$6; L=$(date +%s); echo $L > "$W"; '
 function start(o) {
   o = o || {};
   var sh = o.sh || '/bin/sh';
-  if (!fs.existsSync(sh)) return false;
+  // Said once either way, so a report shows whether a frozen helper had its watch (issues #256, #262).
+  if (!fs.existsSync(sh)) { if (o.log) o.log({ lv: 'warn', event: 'freeze watch did not start', e: 'no ' + sh + ' for the helper' }); return false; }
   var dir = o.dir || os.tmpdir(), beat = path.join(dir, 'tivibro-helper-beat'), note = path.join(dir, 'tivibro-helper-stopped'), watch = path.join(dir, 'tivibro-helper-watch');
   // What the helper before and its loop left (their last times), for describe(), before this helper writes its own.
   var secs = function (f) { try { var v = +String(fs.readFileSync(f, 'utf8')).trim(); return v > 0 ? v : 0; } catch (e) { return 0; } };
@@ -49,6 +50,7 @@ function start(o) {
     var c = cp.spawn(sh, ['-c', LOOP, 'tivibro-freezewatch', String(process.pid), beat, note, String(o.nap || NAP), String(o.stuck || STUCK), watch], { stdio: 'ignore' });
     c.on('error', function (e) { if (o.log) o.log({ lv: 'warn', event: 'freeze watch did not start', e: e.message }); });
     if (c.unref) c.unref();
+    if (o.log) o.log({ lv: 'info', event: 'freeze watch on', pid: c.pid });
   } catch (e) { if (o.log) o.log({ lv: 'warn', event: 'freeze watch did not start', e: e.message }); return false; }
   return true;
 }
