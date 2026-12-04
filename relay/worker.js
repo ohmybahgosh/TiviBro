@@ -53,6 +53,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 function json(obj, status) { return new Response(JSON.stringify(obj), { status: status || 200, headers: Object.assign({ 'Content-Type': 'application/json' }, CORS) }); }
 
 import { maskSecrets } from './mask.js';
+import { check, plain as shown, note } from './guard.js';
 import { interaction as discordInteraction, setup as discordSetup } from './discord.js';
 
 // Logins and servers, once more: query logins and tokens, user:pass@, Xtream stream paths (the short form
@@ -64,7 +65,13 @@ function scrub(s) {
     .replace(/\/(live|movie|series|timeshift)\/[^/\s]+\/[^/\s]+\//gi, '/$1/***/***/')
     .replace(/(\b[a-z][a-z0-9+.-]*:\/\/)(?:[^/\s@]*@)?([^/\s:'"?#<>)\]]+)/gi, function (m, scheme, host) { return KEEP.test(host) ? m : scheme + '<server>'; });
 }
-function field(v, max) { return scrub(v).replace(/\r/g, '').trim().slice(0, max); }
+/* A field from a viewer: masked, and anything hiding orders to an AI taken out (guard.js).  seen (a Set) collects
+   why the report needs a person's look, for the needs-review label and the note at its top. */
+function field(v, max, seen) {
+  const g = check(scrub(v));
+  if (seen) g.flags.forEach((f) => seen.add(f));
+  return g.text.replace(/\r/g, '').trim().slice(0, max);
+}
 // No @mentions or issue references from outside: a zero-width space breaks them.
 function quiet(s) { return s.replace(/@(?=\w)/g, '@\u200b').replace(/#(?=\d)/g, '#\u200b'); }
 
@@ -86,17 +93,17 @@ function body(r, max) {
   const fence = s => '```text\n' + s.replace(/```/g, "'''") + '\n```';
   const head = [
     '### Where is the problem?', r.area, '',
-    '### What happened?', quiet(r.what) || '_No answer_', '',
-    '### How do you get there?', quiet(r.steps) || '_No answer_', '',
-    '### What did you expect?', quiet(r.expected) || '_No answer_', '',
+    '### What happened?', quiet(shown(r.what)) || '_No answer_', '',
+    '### How do you get there?', quiet(shown(r.steps)) || '_No answer_', '',
+    '### What did you expect?', quiet(shown(r.expected)) || '_No answer_', '',
     '### How often?', r.often, '',
     '### TiviBro version', r.version, '',
-    '### TV model and webOS version', r.tv || '_Unknown_', ''
+    '### TV model and webOS version', shown(r.tv) || '_Unknown_', ''
   ];
-  if (r.browser) head.push('### Web editor problems only - browser and device', r.browser, '');
+  if (r.browser) head.push('### Web editor problems only - browser and device', shown(r.browser), '');
   head.push('### Log', '');
   const foot = '\n\n<sub>Sent from the TV with Report a problem, through the TiviBro report relay.  Logins and server names were masked on the TV and again here.</sub>';
-  let text = head.join('\n');
+  let text = (r.flags && r.flags.length ? note(r.flags) + '\n' : '') + head.join('\n');
   let log = r.log;
   const room = (max || ISSUE_MAX) - text.length - foot.length - 200;
   let cut = '';
@@ -111,11 +118,13 @@ async function report(request, env) {
   if (len > MAX_BODY) return json({ error: 'That report is too big.' }, 413);
   let j;
   try { const t = await request.text(); if (t.length > MAX_BODY) return json({ error: 'That report is too big.' }, 413); j = JSON.parse(t); } catch (e) { return json({ error: 'That report could not be read.' }, 400); }
+  const seen = new Set();
   const r = {
-    title: field(j.title, 120), area: AREAS.indexOf(j.area) >= 0 ? j.area : 'Something else', often: OFTEN.indexOf(j.often) >= 0 ? j.often : 'Once',
-    what: field(j.what, 4000), steps: field(j.steps, 3000), expected: field(j.expected, 2000),
-    version: field(j.version, 40), tv: field(j.tv, 120), browser: field(j.browser, 200), log: field(j.log, MAX_BODY)
+    title: field(j.title, 120, seen), area: AREAS.indexOf(j.area) >= 0 ? j.area : 'Something else', often: OFTEN.indexOf(j.often) >= 0 ? j.often : 'Once',
+    what: field(j.what, 4000, seen), steps: field(j.steps, 3000, seen), expected: field(j.expected, 2000, seen),
+    version: field(j.version, 40), tv: field(j.tv, 120, seen), browser: field(j.browser, 200, seen), log: field(j.log, MAX_BODY, seen)
   };
+  r.flags = [...seen];
   // Only real TiviBro reports: a version like 0.6.0 or 0.6.0-alpha.15, something said, and the TV's log header.
   if (!/^\d+\.\d+\.\d+(-[a-z]+\.\d+)?$/.test(r.version)) return json({ error: 'That does not look like a TiviBro report.' }, 400);
   if (r.what.length < 3) return json({ error: 'Say what happened first.' }, 400);
@@ -130,7 +139,7 @@ async function report(request, env) {
     res = await fetch('https://api.github.com/repos/' + env.REPO + '/issues', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'tivibro-report-relay', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: '[Bug]: ' + quiet(r.title || r.area), body: body(r, max), labels: ['bug', 'triage', 'from-tv'].concat(r.area === 'Plex' ? ['plex'] : []) })
+      body: JSON.stringify({ title: '[Bug]: ' + quiet(r.title || r.area), body: body(r, max), labels: ['bug', 'triage', 'from-tv'].concat(r.area === 'Plex' ? ['plex'] : [], r.flags.length ? ['needs-review'] : []) })
     });
     if (res.ok || !(res.status >= 500 || res.status === 422)) break;
     console.log('GitHub ' + res.status + ' with a ' + max + ' character report; trying a shorter one: ' + (await res.text()).slice(0, 200));
@@ -196,7 +205,9 @@ async function followup(request, env) {
   try { const t = await request.text(); if (t.length > MAX_BODY) return json({ error: 'That is too big.' }, 413); j = JSON.parse(t); } catch (e) { return json({ error: 'That could not be read.' }, 400); }
   const n = /^\d{1,7}$/.test(String(j.n)) ? +j.n : 0;
   if (!n || !same(j.key, await reportKey(env, n))) return json({ error: 'That report is not from this TV.' }, 403);
-  const r = { what: field(j.what, 2000), version: field(j.version, 40), tv: field(j.tv, 120), log: field(j.log, MAX_BODY) };
+  const seen = new Set();
+  const r = { what: field(j.what, 2000, seen), version: field(j.version, 40), tv: field(j.tv, 120, seen), log: field(j.log, MAX_BODY, seen) };
+  const flags = [...seen];
   if (!VER.test(r.version) || !/^# TiviBro problem report/.test(r.log)) return json({ error: 'That does not look like a TiviBro report.' }, 400);
   /* Fixed in a newer TiviBro than the TV has (the newest version the developer's replies name): update first.  Old
      versions keep sending Still happening from the reply screen (issue #91: a TV on alpha 132, months after the fix). */
@@ -214,9 +225,9 @@ async function followup(request, env) {
     let log = r.log, cut = '';
     const room = max - 3000;
     if (log.length > room) { log = log.slice(log.length - room); log = log.slice(log.indexOf('\n') + 1); cut = 'The start of the log was cut to fit; this is the newest part.\n\n'; }
-    return [FOLLOW_MARK, '### Still happening', '', quiet(r.what) || '_No note_', '', 'TiviBro ' + r.version + (r.tv ? ' on ' + r.tv : '') + '.', '',
+    return [FOLLOW_MARK].concat(flags.length ? [note(flags)] : [], ['### Still happening', '', quiet(shown(r.what)) || '_No note_', '', 'TiviBro ' + r.version + (r.tv ? ' on ' + shown(r.tv) : '') + '.', '',
       '<details><summary>Log from now (app and network helper)</summary>', '', cut + fence(log), '', '</details>', '',
-      '<sub>Sent from the TV with Still happening, through the TiviBro report relay.  Logins and server names were masked on the TV and again here.</sub>'].join('\n');
+      '<sub>Sent from the TV with Still happening, through the TiviBro report relay.  Logins and server names were masked on the TV and again here.</sub>']).join('\n');
   };
   let c = null;
   for (const max of SIZES) {
@@ -226,6 +237,7 @@ async function followup(request, env) {
   }
   if (!c.ok) { console.log('GitHub ' + c.status + ': ' + (await c.text()).slice(0, 300)); return json({ error: 'GitHub did not take it (' + c.status + ').' }, 502); }
   const made = await c.json();
+  if (flags.length) await gh(env, '/issues/' + n + '/labels', { method: 'POST', body: JSON.stringify({ labels: ['needs-review'] }) });
   if (issue.state === 'closed') await gh(env, '/issues/' + n, { method: 'PATCH', body: JSON.stringify({ state: 'open' }) });
   return json({ ok: true, url: made.html_url, reopened: issue.state === 'closed' });
 }
@@ -236,7 +248,9 @@ async function fixed(request, env) {
   try { const t = await request.text(); if (t.length > 20000) return json({ error: 'That is too big.' }, 413); j = JSON.parse(t); } catch (e) { return json({ error: 'That could not be read.' }, 400); }
   const n = /^\d{1,7}$/.test(String(j.n)) ? +j.n : 0;
   if (!n || !same(j.key, await reportKey(env, n))) return json({ error: 'That report is not from this TV.' }, 403);
-  const r = { what: field(j.what, 2000), version: field(j.version, 40), tv: field(j.tv, 120) };
+  const seen = new Set();
+  const r = { what: field(j.what, 2000, seen), version: field(j.version, 40), tv: field(j.tv, 120, seen) };
+  const flags = [...seen];
   if (!VER.test(r.version)) return json({ error: 'That does not look like TiviBro.' }, 400);
   /* Fixed in a newer TiviBro than the TV has (the newest version the developer's replies name): update first.  Old
      versions keep sending Still happening from the reply screen (issue #91: a TV on alpha 132, months after the fix). */
@@ -249,12 +263,14 @@ async function fixed(request, env) {
   if (!st.ok) return json({ error: 'GitHub could not find that report (' + st.status + ').' }, 502);
   const issue = await st.json();
   if (!(issue.labels || []).some(l => (l.name || l) === 'from-tv')) return json({ error: 'That report is not from a TV.' }, 403);
-  const body = [FOLLOW_MARK, '### Fixed now', '', quiet(r.what) || '_No note_', '', 'TiviBro ' + r.version + (r.tv ? ' on ' + r.tv : '') + '.', '',
-    '<sub>Sent from the TV with Fixed now, through the TiviBro report relay.  The report was closed with it; Still happening on the TV opens it again.</sub>'].join('\n');
+  const body = [FOLLOW_MARK].concat(flags.length ? [note(flags)] : [], ['### Fixed now', '', quiet(shown(r.what)) || '_No note_', '', 'TiviBro ' + r.version + (r.tv ? ' on ' + shown(r.tv) : '') + '.', '',
+    '<sub>Sent from the TV with Fixed now, through the TiviBro report relay.  The report was closed with it; Still happening on the TV opens it again.</sub>']).join('\n');
   const c = await gh(env, '/issues/' + n + '/comments', { method: 'POST', body: JSON.stringify({ body }) });
   if (!c.ok) { console.log('GitHub ' + c.status + ': ' + (await c.text()).slice(0, 300)); return json({ error: 'GitHub did not take it (' + c.status + ').' }, 502); }
   const made = await c.json();
   let closed = issue.state === 'closed';
+  // One that needs a person's look stays open for them (and gets the label), whatever it says.
+  if (flags.length) { await gh(env, '/issues/' + n + '/labels', { method: 'POST', body: JSON.stringify({ labels: ['needs-review'] }) }); return json({ ok: true, url: made.html_url, closed }); }
   if (!closed) { const p = await gh(env, '/issues/' + n, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'completed' }) }); closed = p.ok; }
   return json({ ok: true, url: made.html_url, closed });
 }
@@ -341,7 +357,7 @@ export default {
       try { return await fixed(request, env); } catch (e) { console.log('fixed error: ' + (e && e.stack || e)); return json({ error: 'The report relay had a problem.' }, 500); }
     }
     if (request.method === 'POST' && url.pathname === '/discord') {
-      try { return await discordInteraction(request, env, ctx, { field, quiet, gh }); } catch (e) { console.log('discord error: ' + (e && e.stack || e)); return json({ error: 'discord' }, 500); }
+      try { return await discordInteraction(request, env, ctx, { field, quiet, gh, plain: shown, note }); } catch (e) { console.log('discord error: ' + (e && e.stack || e)); return json({ error: 'discord' }, 500); }
     }
     if (request.method === 'GET' && url.pathname === '/discord/setup') return json(await discordSetup(env));
     if (request.method === 'POST' && url.pathname === '/report') {

@@ -4,6 +4,8 @@
 
 - **The update card on the Settings page fits when it's selected**: its left edge was cut off.
 
+- **Reports can't carry hidden orders**: text in a report, a Discord report or a GitHub post that hides instructions meant for an AI (invisible characters, a comment the page doesn't show, an encoded blob) is taken out, and a post with text like that gets a needs-review label and a note, so a person reads it first.  A "Fixed now" like that no longer closes its report.
+
 ## 0.6.0 (alpha 269, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.

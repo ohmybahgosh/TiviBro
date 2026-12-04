@@ -59,13 +59,14 @@ async function tooMany(env, user) {
 }
 
 // The issue, as the TV's reports look (same headings), with where it came from on Discord.
+// r.flags: why it needs a person's look (worker.js field, guard.js), shown first.
 function issueBody(h, r, from) {
-  return ['### What happened?', h.quiet(r.what || '') || '_No answer_', '', '### How do you get there?', h.quiet(r.steps || '') || '_No answer_', '',
-    '### TiviBro version', r.version || '_Not given_', '', '### TV model and webOS version', r.tv || '_Unknown_', '',
-    '<sub>' + from + '  Logins and server names were masked.  A log helps: in TiviBro, Settings > System > Report a problem.</sub>'].join('\n');
+  return (r.flags && r.flags.length ? [h.note(r.flags)] : []).concat(['### What happened?', h.quiet(h.plain(r.what || '')) || '_No answer_', '', '### How do you get there?', h.quiet(h.plain(r.steps || '')) || '_No answer_', '',
+    '### TiviBro version', h.plain(r.version || '') || '_Not given_', '', '### TV model and webOS version', h.plain(r.tv || '') || '_Unknown_', '',
+    '<sub>' + from + '  Logins and server names were masked.  A log helps: in TiviBro, Settings > System > Report a problem.</sub>']).join('\n');
 }
-async function openIssue(env, h, title, text) {
-  const res = await h.gh(env, '/issues', { method: 'POST', body: JSON.stringify({ title: '[Bug]: ' + h.quiet(title), body: text, labels: ['bug', 'triage'] }) });
+async function openIssue(env, h, title, text, flagged) {
+  const res = await h.gh(env, '/issues', { method: 'POST', body: JSON.stringify({ title: '[Bug]: ' + h.quiet(title), body: text, labels: ['bug', 'triage'].concat(flagged ? ['needs-review'] : []) }) });
   if (!res.ok) throw new Error('GitHub answered ' + res.status + ': ' + (await res.text()).slice(0, 200));
   return res.json();
 }
@@ -78,10 +79,13 @@ function finish(env, i, content) {
 /* /report sent: the form's answers as an issue.  The answer shows in the channel, so others see it was taken. */
 async function fromForm(env, i, h) {
   const d = i.data, user = (i.member && i.member.user) || i.user || {};
-  const r = { what: h.field(valueOf(d, 'what'), 3000), steps: h.field(valueOf(d, 'steps'), 2000), version: h.field(valueOf(d, 'version'), 40), tv: h.field(valueOf(d, 'tv'), 120) };
+  const seen = new Set();
+  const r = { what: h.field(valueOf(d, 'what'), 3000, seen), steps: h.field(valueOf(d, 'steps'), 2000, seen), version: h.field(valueOf(d, 'version'), 40, seen), tv: h.field(valueOf(d, 'tv'), 120, seen) };
+  const title = h.field(valueOf(d, 'title'), 100, seen);
+  r.flags = [...seen];
   try {
     if (await tooMany(env, user.id || 'x')) return await finish(env, i, 'That is a few reports in an hour.  Try again later, or use Report a problem in TiviBro (Settings > System).');
-    const issue = await openIssue(env, h, h.field(valueOf(d, 'title'), 100), issueBody(h, r, 'Reported on the TiviBro Discord with /report.'));
+    const issue = await openIssue(env, h, title, issueBody(h, r, 'Reported on the TiviBro Discord with /report.'), r.flags.length > 0);
     await finish(env, i, 'Thanks, this is now GitHub issue #' + issue.number + ': <' + issue.html_url + '>.  Follow it there, and add a log with Report a problem in TiviBro (Settings > System) if you can.');
   } catch (e) { console.log('discord report: ' + e.message); await finish(env, i, 'GitHub did not take it just now.  Please try again in a few minutes, or use Report a problem in TiviBro (Settings > System).'); }
 }
@@ -96,15 +100,15 @@ async function fromMessage(env, i, h) {
       const c = await fetch(API + '/channels/' + i.channel_id, { headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN } });
       if (c.ok) { const ch = await c.json(); if (ch.type === 11 || ch.type === 12) title = ch.name || ''; }
     }
-    const text = h.field(m.content || '', 4000);
+    const seen = new Set(), text = h.field(m.content || '', 4000, seen);
     if (!text) return await finish(env, i, 'That message has no text to send.');
-    const issue = await openIssue(env, h, h.field(title || text.split('\n')[0], 100),
-      issueBody(h, { what: text }, 'From the TiviBro Discord (' + where + '), sent by a moderator.'));
+    const head = h.field(title || text.split('\n')[0], 100, seen);
+    const issue = await openIssue(env, h, head, issueBody(h, { what: text, flags: [...seen] }, 'From the TiviBro Discord (' + where + '), sent by a moderator.'), seen.size > 0);
     await finish(env, i, 'Sent to GitHub as issue #' + issue.number + ': <' + issue.html_url + '>.  Updates are posted there.');
   } catch (e) { console.log('discord send: ' + e.message); await finish(env, i, 'GitHub did not take it: ' + e.message.slice(0, 150)); }
 }
 
-/* POST /discord.  h: worker.js's helpers (field, quiet, gh), so the masking and the GitHub token are the relay's own. */
+/* POST /discord.  h: worker.js's helpers (field, quiet, gh, plain, note), so the masking and the GitHub token are the relay's own. */
 export async function interaction(request, env, ctx, h) {
   const body = await request.text();
   if (!(await verified(request, env, body))) return new Response('bad signature', { status: 401 });
