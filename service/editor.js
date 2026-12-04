@@ -18,6 +18,7 @@
    app.  Logins are rate limited per address.  Plain ES5 for the old Node on webOS TVs (see compat.js). */
 'use strict';
 require('./compat');                 // older Node on older webOS: fill in what is missing
+var relieve = require('./relieve');  // the garbage of a big channel list let go of on 1 GB TVs
 var http = require('http');
 var fs = require('fs');
 var path = require('path');
@@ -106,11 +107,14 @@ function create(log) {
   }
 
   function send(res, code, obj, type) {
-    var body = typeof obj === 'string' || Buffer.isBuffer(obj) ? obj : JSON.stringify(obj);
+    // An array of Buffers is written piece by piece (withChannels): a 12 MB channel list isn't copied for each answer.
+    var parts = Array.isArray(obj) && obj.every(Buffer.isBuffer) ? obj : null;
+    var body = parts ? null : typeof obj === 'string' || Buffer.isBuffer(obj) ? obj : JSON.stringify(obj);
     // Never inside another site's frame (a page could trick a click through it), no address sent on to links.
     res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer' });
-    res.end(body);
+    if (!parts) return res.end(body);
+    parts.forEach(function (b, i) { if (i < parts.length - 1) res.write(b); else res.end(b); });
   }
   /* The channel list as text (issue #244): kept as a parsed list, 57,000 channels were tens of MB of small
      objects in the helper's memory for as long as the editor or the phone app was on, on TVs with 1 GB, and
@@ -119,10 +123,55 @@ function create(log) {
   function channelsText(j) {
     return Buffer.from(JSON.stringify({ groups: Array.isArray(j.groups) ? j.groups : [], channels: Array.isArray(j.channels) ? j.channels : [] }).slice(1, -1), 'utf8');
   }
-  // { ...head, data: { ...rest, groups, channels } } as one Buffer, the channel list from st.chanBuf.
+  // { ...head, data: { ...rest, groups, channels } } in pieces, the channel list st.chanBuf itself (not copied).
   function withChannels(head, rest) {
     var h = JSON.stringify(head), r = JSON.stringify(rest);
-    return Buffer.concat([Buffer.from(h.slice(0, -1) + (h.length > 2 ? ',' : '') + '"data":{', 'utf8'), st.chanBuf, Buffer.from((r.length > 2 ? ',' + r.slice(1) : '}') + '}', 'utf8')]);
+    return [Buffer.from(h.slice(0, -1) + (h.length > 2 ? ',' : '') + '"data":{', 'utf8')].concat(st.chanBuf, [Buffer.from((r.length > 2 ? ',' + r.slice(1) : '}') + '}', 'utf8')]);
+  }
+  /* A request body as the Buffers it came in (at most MAX_BODY in all): not joined into one, which would hold it twice. */
+  function readParts(req, cb) {
+    var chunks = [], size = 0, done = false;
+    req.on('data', function (d) {
+      size += d.length;
+      if (size > MAX_BODY && !done) { done = true; cb(new Error('too large')); req.destroy(); return; }
+      chunks.push(d);
+    });
+    req.on('end', function () { if (!done) { done = true; cb(null, chunks); } });
+  }
+  /* A snapshot sent split (?split=1): the rest as one line of JSON, a newline, then the channel list as the app wrote
+     it ({"groups":[...],"channels":[...]}).  The channel list is kept as the bytes it came in, never read into objects:
+     read and written back, 57,600 channels made the helper about 200 MB bigger over five saves from the editor, on a
+     1 GB TV that closed TiviBro while someone edited (issues #244, #245); this way, about 20 MB.
+     The list is kept as the pieces it came in (st.chanBuf, an array of Buffers), so it is held once.
+     cb(err, rest, chanParts). */
+  function readSplit(req, cb) {
+    readParts(req, function (err, parts) {
+      if (err) return cb(err);
+      // The newline: in which piece, and where (no Buffer indexOf on Node 0.12, webOS 4).
+      var p = 0, at = -1, head = [], rest;
+      for (; p < parts.length && at < 0; p++) {
+        for (var i = 0; i < parts[p].length; i++) if (parts[p][i] === 10) { at = i; break; }
+        head.push(at < 0 ? parts[p] : parts[p].slice(0, at));
+      }
+      if (at < 0) return cb(new Error('no channel list'));
+      try { rest = JSON.parse(Buffer.concat(head).toString('utf8')); } catch (e) { return cb(e); }
+      var list = [parts[p - 1].slice(at + 1)].concat(parts.slice(p)).filter(function (b) { return b.length; });
+      // The channel list's own braces go: what's kept is "groups":[...],"channels":[...], as channelsText makes it.
+      while (list.length) {
+        var last = list[list.length - 1], z = last.length;
+        while (z > 0 && (last[z - 1] === 10 || last[z - 1] === 13 || last[z - 1] === 32)) z--;
+        if (z) { list[list.length - 1] = last.slice(0, z); break; }
+        list.pop();
+      }
+      var lead = [], got = 0;
+      for (var k = 0; k < list.length && got < 11; k++) { lead.push(list[k]); got += list[k].length; }
+      var first = Buffer.concat(lead).slice(0, 11).toString('binary');
+      var tail = list.length ? list[list.length - 1] : null;
+      if (first !== '{"groups":[' || !tail || tail[tail.length - 1] !== 125) return cb(new Error('bad channel list'));
+      list[0] = list[0].slice(1);
+      list[list.length - 1] = list[list.length - 1].slice(0, list[list.length - 1].length - 1);
+      cb(null, rest, list);
+    });
   }
   function readJSON(req, cb) {
     var chunks = [], size = 0, done = false;
@@ -346,13 +395,24 @@ function create(log) {
         start(port, j.password, function (e, s) { if (e) return send(res, 409, { error: e.message }); send(res, 200, s); });
       });
     }
+    if (u === '/editor/snapshot' && req.method === 'POST' && /[?&]split=1(&|$)/.test(req.url)) {
+      return readSplit(req, function (err, j, chans) {
+        if (err || !j || typeof j !== 'object') return send(res, 400, { error: 'bad snapshot' });
+        st.chanRev++; j.chanRev = st.chanRev; st.chanBuf = chans;
+        relieve.soon('editor list');
+        delete j.groups; delete j.channels; delete j.keepChannels;
+        st.snapshot = j; st.snapRev++;
+        if (j.appliedRev) st.appliedRev = Math.max(st.appliedRev, +j.appliedRev);
+        send(res, 200, { ok: true, rev: st.snapRev });
+      });
+    }
     if (u === '/editor/snapshot' && req.method === 'POST') {
       return readJSON(req, function (err, j) {
         if (err || !j) return send(res, 400, { error: 'bad snapshot' });
         // The app sends the channel list only when it changed; otherwise it says keepChannels.
         if (j.keepChannels && (!st.snapshot || !st.chanBuf)) return send(res, 200, { ok: false, needChannels: true });
         if (j.keepChannels) j.chanRev = st.chanRev;
-        else { st.chanRev++; j.chanRev = st.chanRev; st.chanBuf = channelsText(j); }
+        else { st.chanRev++; j.chanRev = st.chanRev; st.chanBuf = channelsText(j); relieve.soon('editor list'); }
         delete j.groups; delete j.channels;
         delete j.keepChannels;
         st.snapshot = j; st.snapRev++;

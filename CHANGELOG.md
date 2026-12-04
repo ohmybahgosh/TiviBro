@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Less memory on 1 GB TVs with very big lists** (issues #209, #244, #245): editing a list of 57,000 channels from the web editor while a channel played made the network helper swing by up to 200 MB with each save, and webOS closed TiviBro.  The channel list now goes to the helper as it is, without being read and written again, it isn't sent again on every save, and the phone app's copy is kept as text.  On TVs with about 1 GB, the helper also lets go of what big work leaves behind (a guide, a big portal's movie list, the editor's or the phone's list) a few seconds after it.
+
 ## 0.6.0 (alpha 267, 2026-12-03)
 
 Pre-release: expect rough edges, and keep a backup before installing.

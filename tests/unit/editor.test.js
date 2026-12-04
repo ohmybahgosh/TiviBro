@@ -47,6 +47,34 @@ function req(url, method, body, token) {
   a = await req(L + '/api/state', 'GET', null, T);
   ok('browser gets the snapshot', a.status === 200 && a.json.data.channels.length === 1);
   ok('snapshot holds no stream links or logins', !/password|server|url/i.test(JSON.stringify(a.json.data)));
+  // The channel list sent split (issues #244, #245): the rest on one line, then the list as the app wrote it, kept as bytes.
+  const raw = (url, text) => new Promise((res) => { const u = new URL(url), q = http.request({ hostname: u.hostname, port: u.port, path: u.pathname + u.search, method: 'POST', headers: { 'Content-Type': 'application/json' } }, (rs) => { let b = ''; rs.on('data', (d) => b += d); rs.on('end', () => res({ status: rs.statusCode, text: b })); }); q.end(text); });
+  const chans = JSON.stringify({ groups: [{ id: 'g1', name: 'News' }, { id: 'g2', name: 'Sport ⚽' }], channels: [{ k: 'x1', n: 'CNN', g: 'g1' }, { k: 'x2', n: 'Ü Sport\nHD', g: 'g2' }] });
+  a = await raw(C + '/editor/snapshot?split=1', JSON.stringify({ playlist: { name: 'P' }, edits: { hiddenGroups: {} } }) + '\n' + chans);
+  ok('a split snapshot is taken', a.status === 200 && /"ok":true/.test(a.text), a.text);
+  a = await req(L + '/api/state', 'GET', null, T);
+  ok('the browser gets its channel list whole, accents and all', a.status === 200 && a.json.data.channels.length === 2 && a.json.data.channels[1].n === 'Ü Sport\nHD' && a.json.data.groups[1].name === 'Sport ⚽' && a.json.data.playlist.name === 'P', a.text.slice(0, 300));
+  // The same, arriving a few bytes at a time (the newline and the braces split between pieces, as a network can).
+  const trickle = (url, text) => new Promise((res) => {
+    const u = new URL(url), b = Buffer.from(text), s = require('net').connect(+u.port, u.hostname);
+    s.setNoDelay(true); let got = '', i = 0;
+    s.on('data', (d) => { got += d; }); s.on('end', () => res(got));
+    s.write('POST ' + u.pathname + u.search + ' HTTP/1.1\r\nHost: ' + u.host + '\r\nContent-Type: application/json\r\nContent-Length: ' + b.length + '\r\nConnection: close\r\n\r\n');
+    const next = () => { if (i >= b.length) return; s.write(b.slice(i, i + 5)); i += 5; setTimeout(next, 2); };
+    next();
+  });
+  const chans2 = JSON.stringify({ groups: [{ id: 'g9', name: 'Kids' }], channels: [{ k: 'x9', n: 'Toon ☺', g: 'g9' }, { k: 'x8', n: 'Nick', g: 'g9' }, { k: 'x7', n: 'Disney', g: 'g9' }] });
+  const t = await trickle(C + '/editor/snapshot?split=1', JSON.stringify({ playlist: { name: 'Q' } }) + '\n' + chans2 + '\n');
+  ok('a split snapshot arriving in small pieces is taken', /"ok":true/.test(t), t.slice(0, 400));
+  a = await req(L + '/api/state', 'GET', null, T);
+  ok('and the browser gets that list whole', a.status === 200 && a.json.data.channels.length === 3 && a.json.data.channels[0].n === 'Toon ☺' && a.json.data.groups[0].name === 'Kids' && a.json.data.playlist.name === 'Q', a.text.slice(0, 300));
+  a = await raw(C + '/editor/snapshot?split=1', JSON.stringify({ playlist: { name: 'P' } }) + '\n' + '[1,2]');
+  ok('a split snapshot whose list is not a channel list is refused', a.status === 400 && /bad snapshot/.test(a.text), a.text);
+  a = await raw(C + '/editor/snapshot?split=1', '{"playlist":');
+  ok('and one without its list', a.status === 400);
+  a = await req(L + '/api/state', 'GET', null, T);
+  ok('a refused one leaves the last list as it was', a.json.data.channels.length === 3);
+  await req(C + '/editor/snapshot', 'POST', { playlist: { name: 'P' }, groups: [{ id: 'g1', name: 'News' }], channels: [{ k: 'x1', n: 'CNN', g: 'g1' }], edits: { hiddenGroups: {} } });
   a = await req(L + '/api/save', 'POST', { edits: { hiddenGroups: { g1: 1 } } }, T);
   ok('browser save accepted', a.status === 200 && a.json.pendingRev === 1);
   a = await req(C + '/editor/pending?since=0');

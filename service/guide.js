@@ -517,6 +517,7 @@ function start(body, log) {
      kept this whole load's state alive with it: on issue #178's TV (57,000 channels, a full provider guide) the
      helper held over 400 MB after the guide was stored, on a TV with 1 GB for everything. */
   function letGo() {
+    require('./relieve').soon('guide');
     job.cancel = function () { stopped = true; };
     look = {}; winner = {}; idx = {}; ids = []; firstSrc = []; count = []; since = {}; want = {};
     icons = {}; chans = []; matches = {}; best = {}; claimed = {}; pubMatch = {}; pubWant = {}; pk = {}; names = {}; past = {};

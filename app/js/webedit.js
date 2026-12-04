@@ -112,10 +112,12 @@ var WebEdit = (function () {
     });
   }
   /* The channel list part of the snapshot, as JSON, made again only when the channels or their guide
-     change: with a huge playlist it is most of the work, and edits alone don't change it (issue #14). */
-  var chanJson = { key: null, data: null, json: '' }, sentChans = null;
+     change: with a huge playlist it is most of the work, and edits alone don't change it (issue #14).  Once an hour
+     too, for which channels have guide data now.  It was once a minute: with 57,000 channels and the editor saving
+     every half minute, each save rebuilt 12 MB of text and sent it all again (issues #244, #245). */
+  var chanJson = { key: null, data: null, json: '' }, sentChans = null, noSplit = false;
   function channelsJson(d, gc) {
-    var key = [Store.playlist.id, d.channels.length, d.groups.length, Math.floor(Date.now() / 60000), Epg.status && Epg.status.at, Epg.pubStatus && Epg.pubStatus.at, gc.length].join(':');
+    var key = [Store.playlist.id, d.channels.length, d.groups.length, Math.floor(Date.now() / 3600000), Epg.status && Epg.status.at, Epg.pubStatus && Epg.pubStatus.at, gc.length].join(':');
     if (chanJson.data === d && chanJson.key === key) return chanJson.json;
     var json = JSON.stringify({
       // Several playlists on: the other playlists' groups say whose they are (pl, the playlist's name).
@@ -148,6 +150,8 @@ var WebEdit = (function () {
       appliedRev: appliedRev
     };
   }
+  /* Sends the editor (through the helper) what the TV has now: the edits and settings it shows, and the channel list
+     only when that changed since the helper last got it.  force: send even when nothing seems to have changed. */
   function push(force) {
     var s = sig();
     if (!force && s === lastSig) return Promise.resolve();
@@ -159,11 +163,19 @@ var WebEdit = (function () {
     var keep = sentChans === ch;
     if (keep) snap.keepChannels = true;
     var rest = JSON.stringify(snap);
-    var body = keep ? rest : ch.slice(0, -1) + (rest.length > 2 ? ',' + rest.slice(1) : '}');
-    return call('/editor/snapshot', null, body).then(function (r) {
+    /* The channel list goes after the rest, on its own line (split): the helper keeps its bytes as they are instead of
+       reading 57,000 channels into objects and writing them back on every save (issues #244, #245).  A helper from
+       before this answers "bad snapshot": then the old way, one JSON object, for as long as this helper runs. */
+    var split = !keep && !noSplit;
+    var body = keep ? rest : split ? rest + '\n' + ch : ch.slice(0, -1) + (rest.length > 2 ? ',' + rest.slice(1) : '}');
+    return call('/editor/snapshot' + (split ? '?split=1' : ''), null, body).then(function (r) {
       if (r && r.needChannels) { sentChans = null; lastSig = ''; return push(true); }      // the helper restarted
       sentChans = ch; if (!keep) Log.debug('webedit', 'Sent the channel list to the editor (' + Library.data.channels.length + ' channels)'); })
-      .catch(function (e) { lastSig = ''; sentChans = null; Log.warn('webedit', 'Could not send the channel list to the editor: ' + e.message); });
+      .catch(function (e) {
+        lastSig = ''; sentChans = null;
+        if (split && /bad snapshot/.test(e.message)) { noSplit = true; Log.info('webedit', 'This network helper takes the channel list the old way'); return push(true); }
+        Log.warn('webedit', 'Could not send the channel list to the editor: ' + e.message);
+      });
   }
 
   /* ---------- browser edits ---------- */

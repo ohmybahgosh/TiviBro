@@ -270,6 +270,8 @@ function handle(req, res, ALLOW, log, port) {
   // A Stalker portal's list can take minutes (issue #118): older Node closes a quiet connection after 2.
   if (req.method === 'POST' && (route === '/vod/list' || route === '/vod/find') && req.socket && req.socket.setTimeout) req.socket.setTimeout(31 * 60000);
   if (req.method === 'POST' && route === '/vod/find') return readBody(req, res, ALLOW, function (q) { find(q || {}, res, ALLOW, log, port); });
+  // A big portal's list read and answered: its garbage let go of on 1 GB TVs (relieve.js).
+  if (req.method === 'POST' && /^\/vod\/(list|find|slim)$/.test(route)) res.on('finish', function () { require('./relieve').soon('vod list'); });
   if (req.method === 'POST' && route === '/vod/list') return readBody(req, res, ALLOW, function (q) { list(q || {}, res, ALLOW, log, port); });
   if (req.method === 'POST' && route === '/vod/m3u') return readBody(req, res, ALLOW, function (q) { m3u(q || {}, res, ALLOW); });
   if (req.method === 'POST' && route === '/vod/forget') return readBody(req, res, ALLOW, function (q) { if (q && q.pl) forget(str(q.pl)); send(res, ALLOW, 200, { ok: true }); });

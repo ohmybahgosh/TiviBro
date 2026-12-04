@@ -167,8 +167,9 @@ function create(opts) {
   }
 
   /* ---------- the phone API (LAN) ---------- */
+  // obj: what to answer, or its JSON text already made (the phone's channel list, phoneLineup).
   function send(res, code, obj, key, nonce) {
-    var body = JSON.stringify(obj);
+    var body = typeof obj === 'string' ? obj : JSON.stringify(obj);
     var h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
     if (key && nonce) h['X-TiviBro-Sig'] = hmac(key, 'tivibro-res-v1\n' + nonce + '\n' + code + '\n' + sha256(Buffer.from(body, 'utf8')));
     res.writeHead(code, h);
@@ -357,7 +358,9 @@ function create(opts) {
     if (!fresh && appOpen()) { wantLineup = true; flushApp(); }
     if (!lineup) return reply(200, { ok: true, pending: appOpen(), closed: !appOpen() });
     if (lineup.rev === have) return reply(200, { ok: true, rev: lineup.rev, same: true, pending: !fresh && appOpen() });
-    reply(200, { ok: true, rev: lineup.rev, at: lineup.at, groups: lineup.data.groups || [], channels: lineup.data.channels || [], pending: !fresh && appOpen() });
+    // The list is kept as its JSON text (lineup.text): spliced in, not read back into objects.
+    var head = JSON.stringify({ ok: true, rev: lineup.rev, at: lineup.at, pending: !fresh && appOpen() });
+    reply(200, head.slice(0, -1) + ',' + lineup.text + '}');
   }
   function phoneCommand(path, buf, p, reply) {
     var j = parse(buf) || {}, cmd = null;
@@ -772,7 +775,13 @@ function create(opts) {
       }
       if (u === '/companion/lineup' && req.method === 'POST') {
         lineupRev++;
-        lineup = { rev: lineupRev, at: Date.now(), data: { groups: Array.isArray(j.groups) ? j.groups : [], channels: Array.isArray(j.channels) ? j.channels : [] } };
+        /* Kept as text, not objects (issue #244, as the editor's list): up to 30,000 channels as small objects were
+           megabytes of the helper's heap for as long as it ran, walked by every garbage collection on 1 GB TVs. */
+        var chans = Array.isArray(j.channels) ? j.channels : [];
+        lineup = { rev: lineupRev, at: Date.now(), count: chans.length,
+          text: JSON.stringify({ groups: Array.isArray(j.groups) ? j.groups : [], channels: chans }).slice(1, -1) };
+        j = null; chans = null;
+        require('./relieve').soon('phone list');
         // Phones following the TV (GET /v1/state) hear of it at once (lineupRev), and fetch the new list.
         tvState = { rev: tvState.rev + 1, data: tvState.data, at: tvState.at }; flushPhones();
         wantLineup = false;
@@ -784,7 +793,7 @@ function create(opts) {
 
   return {
     // What this keeps in memory, for the helper's own record (issue #244): the phone's channel list, the Settings copy's languages.
-    held: function () { return { lineup: lineup && lineup.data ? lineup.data.channels.length : 0, snapLangs: snap && snap.langs ? Object.keys(snap.langs).length : 0 }; },
+    held: function () { return { lineup: lineup ? lineup.count : 0, snapLangs: snap && snap.langs ? Object.keys(snap.langs).length : 0 }; },
     control: control, start: start, stop: stop, status: status,
     closePairing: function () { pairing = null; },
     // TiviBro closed: phones see it at once; its long polls are over.

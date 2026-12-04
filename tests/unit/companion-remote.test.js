@@ -88,6 +88,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('TiviBro can send a big list (6,000 channels)', sent.code === 200);
   l = await C.call(cred, 'GET', '/v1/lineup');
   ok('the phone gets it', l.channels.length === 6000 && l.groups[0].name === 'Sports' && !l.pending, JSON.stringify(Object.assign({}, l, { channels: l.channels && l.channels.length })));
+  ok('whole, as TiviBro sent it (kept as text in the helper, issue #244)', l.rev > 0 && l.at > 0 && l.channels[5999].now.t === 'Programme 5999' && l.channels[5999].logo === 'http://logos.example/5999.png' && l.groups[0].keys.join() === 'k1,k2');
   const l2 = await C.call(cred, 'GET', '/v1/lineup?rev=' + l.rev);
   ok('and next time only hears it is the same', l2.same === true && !l2.channels);
 
