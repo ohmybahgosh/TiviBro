@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 270, 2026-12-04)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 270
 
 - **The update card on the Settings page fits when it's selected**: its left edge was cut off.
 
@@ -8,11 +12,7 @@
 
 - **Reports can't carry hidden orders**: text in a report, a Discord report or a GitHub post that hides instructions meant for an AI (invisible characters, a comment the page doesn't show, an encoded blob) is taken out, and a post with text like that gets a needs-review label and a note, so a person reads it first.  A "Fixed now" like that no longer closes its report.
 
-## 0.6.0 (alpha 269, 2026-12-04)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 269
+### In alpha 269
 
 - **A network helper that freezes is started again** (issues #256, #261): on a webOS 5 TV the helper stopped answering for good a couple of minutes after it started, and TiviBro could only wait for it.  A small watch beside it now stops a helper that hasn't moved for three minutes, so a fresh one starts, and the next report says it happened.  The memory readings on 1 GB TVs can no longer hold the helper up.
 
