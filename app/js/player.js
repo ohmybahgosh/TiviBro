@@ -860,7 +860,8 @@ var Player = (function () {
       if (cur.startAt) { conv.t = cur.startAt; cur.startAt = 0; }
       conv.base = conv.t || 0; conv.checked = false;
       url = Convert.link(conv);
-      kind = conv.fmt === 'ts' && window.mpegts && mse() && Caps.probe().mse.ac3 ? 'ts' : 'native';
+      // On a box with its own player on, the box plays the converted stream too (its AC-3 to the receiver).
+      kind = conv.fmt === 'ts' && window.mpegts && mse() && Caps.probe().mse.ac3 && !(typeof BoxVideo !== 'undefined' && BoxVideo.on()) ? 'ts' : 'native';
     }
     // Known codecs up front (a movie's details): route before anything loads.
     if (!conv && !cur.forceKind && !cur.forceNative && kind !== 'native' && cur.media && !cur.routed) {

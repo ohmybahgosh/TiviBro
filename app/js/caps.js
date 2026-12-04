@@ -265,12 +265,28 @@ var Caps = (function () {
      TV, or its own app): { dts, truehd }, set from the helper's /companion/soundpack (Convert.tvDecoders). */
   var extra = { dts: false, truehd: false };
   function setExtra(o) { extra = { dts: !!(o && o.dts), truehd: !!(o && o.truehd) }; }
+  /* On an Android box with its own player on (boxvideo.js), the box plays the sound, not the WebView: what it can play
+     (BoxPlayer.caps, asked once): { dec: its decoders, pass: what the receiver or TV on its HDMI takes as it is }.
+     Passing on doesn't count while dialogue boost, night mode or even volume shape the sound on the box (decoded
+     there).  null when the WebView plays. */
+  var boxCaps = null;
+  function boxAudio() {
+    if (typeof BoxVideo === 'undefined' || !BoxVideo.on() || !Platform.box.caps) return null;
+    if (!boxCaps) { try { boxCaps = JSON.parse(Platform.box.caps()) || {}; } catch (e) { boxCaps = {}; } if (typeof Log !== 'undefined') Log.info('caps', 'The box\'s own player plays: ' + JSON.stringify(boxCaps)); }
+    var fx = typeof Dialog !== 'undefined' && Dialog.fx ? Dialog.fx() : null;
+    return { dec: boxCaps.dec || {}, pass: fx && (fx.b || fx.n || fx.l) ? {} : boxCaps.pass || {} };
+  }
+  var BOX_SAYS = { dts: 'DTS', truehd: 'Dolby TrueHD', flac: 'FLAC surround', alac: 'Apple Lossless (ALAC)' };
   function unplayable(codec, channels, c, rate) {
-    c = c || probe();
     var a = audioCodec(codec);
     if (a === 'dca') a = 'dts';
+    if (a === 'mlp') a = 'truehd';
+    var box = boxAudio();
+    // The box's answer for the sounds it was asked about: a decoder, or a receiver that takes it as it is.
+    if (box) return BOX_SAYS[a] && !(a === 'flac' && channels <= 2) && box.dec[a] === false && !box.pass[a] ? BOX_SAYS[a] : '';
+    c = c || probe();
     if (a === 'dts' && !c.dts && !extra.dts) return 'DTS';
-    if ((a === 'truehd' || a === 'mlp') && !c.tv.truehd && !extra.truehd) return 'Dolby TrueHD';
+    if (a === 'truehd' && !c.tv.truehd && !extra.truehd) return 'Dolby TrueHD';
     if (a === 'flac' && channels > 2) return 'FLAC surround';
     // Apple Lossless: no webOS TV has a decoder for it (the TV's own codec list has none); the converter's from tb7.
     if (a === 'alac') return 'Apple Lossless (ALAC)';

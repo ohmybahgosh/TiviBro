@@ -161,6 +161,8 @@ class TvActivity : Activity() {
         @JavascriptInterface fun boxStop() { activity.runOnUiThread { activity.box.stop() } }
         @JavascriptInterface fun boxAudio(id: String) { activity.runOnUiThread { activity.box.audio(id) } }
         @JavascriptInterface fun boxRect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) { activity.runOnUiThread { activity.box.rect(x, y, w, h, pageWidth) } }
+        /** The sounds the box decodes or passes on to the receiver, as JSON (BoxPlayer.caps). */
+        @JavascriptInterface fun boxCaps(): String = BoxPlayer.caps(activity)
         /** Where the box's player is, as JSON (BoxPlayer.snapshot). */
         @JavascriptInterface fun boxState(): String = activity.box.snapshot
 

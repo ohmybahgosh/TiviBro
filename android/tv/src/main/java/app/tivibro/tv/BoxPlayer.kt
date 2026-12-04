@@ -1,6 +1,8 @@
 package app.tivibro.tv
 
+import android.content.Context
 import android.graphics.Color
+import android.media.MediaCodecList
 import android.os.Handler
 import android.os.Looper
 import android.view.SurfaceView
@@ -8,6 +10,7 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -42,6 +45,35 @@ import org.json.JSONObject
  */
 @OptIn(UnstableApi::class)
 class BoxPlayer(private val activity: android.app.Activity, private val root: FrameLayout, private val web: WebView) {
+    companion object {
+        /* The sounds the page may need converted, by the names it uses (caps.js): the box's decoder types for each,
+           and Android's encoding for sending it on to a receiver as it is.  FLAC and ALAC are never sent on. */
+        private val SOUNDS = listOf(
+            Triple("dts", listOf(MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD), C.ENCODING_DTS),
+            Triple("truehd", listOf(MimeTypes.AUDIO_TRUEHD), C.ENCODING_DOLBY_TRUEHD),
+            Triple("ac3", listOf(MimeTypes.AUDIO_AC3), C.ENCODING_AC3),
+            Triple("eac3", listOf(MimeTypes.AUDIO_E_AC3), C.ENCODING_E_AC3),
+            Triple("flac", listOf(MimeTypes.AUDIO_FLAC), C.ENCODING_INVALID),
+            Triple("alac", listOf(MimeTypes.AUDIO_ALAC), C.ENCODING_INVALID))
+
+        /** What the box can play of those, for the page (caps.js boxAudio): { dec: { dts: true... }, pass: {...} },
+         *  dec its own decoders, pass what the receiver or TV on its HDMI takes as it is (not while the box's effects
+         *  shape the sound: BoxSound decodes it then).  The page sends the rest through the audio converter. */
+        fun caps(ctx: Context): String {
+            val types = try {
+                MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder }.flatMap { it.supportedTypes.asList() }.map { it.lowercase() }.toSet()
+            } catch (e: Exception) { emptySet() }
+            @Suppress("DEPRECATION")
+            val out = try { AudioCapabilities.getCapabilities(ctx, AudioAttributes.DEFAULT, null) } catch (e: Exception) { AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES }
+            val dec = JSONObject(); val pass = JSONObject()
+            SOUNDS.forEach { (name, mimes, enc) ->
+                dec.put(name, mimes.any { it.lowercase() in types })
+                pass.put(name, enc != C.ENCODING_INVALID && out.supportsEncoding(enc))
+            }
+            return JSONObject().put("dec", dec).put("pass", pass).toString()
+        }
+    }
+
     private val main = Handler(Looper.getMainLooper())
     private val ctx = root.context
     private var player: ExoPlayer? = null

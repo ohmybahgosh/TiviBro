@@ -95,5 +95,21 @@ r = C.route(m, 'auto', tv);
 ok('AAC at 96 kHz is sound this TV can\'t play', r.unplayable === 'aac' && C.unplayable('aac', 1, tv, 96000) === 'AAC at 96 kHz', JSON.stringify(r));
 ok('AAC at 48 kHz plays', !C.route({ video: 'h264', range: 'SDR', audio: ['aac'], rate: 48000, channels: 2 }, 'auto', tv).unplayable && !C.unplayable('aac', 2, tv, 48000) && !C.unplayable('aac', 2, tv));
 
+// An Android box with its own player on: the box's decoders and its receiver decide (BoxPlayer.caps), not the WebView.
+{
+  ctx.Store = { settings: { boxPlayer: true } };
+  ctx.BoxVideo = { on: () => true };
+  ctx.Platform = { box: { caps: () => JSON.stringify({ dec: { dts: false, truehd: false, flac: true, alac: false, ac3: true }, pass: { dts: true, truehd: false } }) } };
+  ok('box: DTS plays (the receiver takes it as it is)', C.unplayable('dca', 6) === '');
+  ok('box: TrueHD with no decoder or receiver for it goes to the converter', C.unplayable('mlp', 8) === 'Dolby TrueHD');
+  ok('box: FLAC surround plays on its decoder, ALAC doesn\'t', C.unplayable('flac', 6) === '' && C.unplayable('alac', 2) === 'Apple Lossless (ALAC)');
+  ok('box: AAC at 96 kHz plays (Android\'s decoder takes it)', C.unplayable('aac', 2, null, 96000) === '');
+  ctx.Dialog = { fx: () => ({ b: 'medium', n: false, l: false }) };
+  ok('box: with dialogue boost the sound is decoded on the box, so DTS needs the converter', C.unplayable('dts', 6) === 'DTS');
+  ctx.BoxVideo = { on: () => false };
+  ok('box player off: the WebView\'s answer as before', C.unplayable('mlp', 8, tv) === 'Dolby TrueHD');
+  delete ctx.Store; delete ctx.BoxVideo; delete ctx.Platform; delete ctx.Dialog;
+}
+
 if (fail) { console.log(fail + ' caps test(s) failed'); process.exit(1); }
 console.log('all caps tests passed');
