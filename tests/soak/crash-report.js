@@ -51,7 +51,11 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const sent = await (await fetch(MOCK + '/last-report')).json();
   ok('Send a report now sends it from the TV, no phone', await c.ev(() => /Report sent, thank you\.\s+It is issue #42/.test(document.body.innerText)) &&
     /closed unexpectedly/.test(sent.title) && sent.area === 'The guide' && /^# TiviBro problem report/.test(sent.log || '') && /iptv-epg/.test(sent.what) && /^\d+\.\d+\.\d+/.test(sent.version || ''), JSON.stringify(Object.assign({}, sent, { log: (sent.log || '').slice(0, 40) })));
-  await c.ev(() => Diag.openReport()); await c.page.waitForTimeout(1500);
+  // Issue #256: Report a problem offers one press from the TV, or the phone.
+  await c.ev(() => Diag.openReport()); await c.page.waitForTimeout(800);
+  const two = await menuText(c.ev);
+  ok('Report a problem offers to send it now from the TV, or with the phone', /Send a report now/.test(two) && /Report with my phone/.test(two), two);
+  await c.page.keyboard.press('ArrowDown'); await c.page.keyboard.press('Enter'); await c.page.waitForTimeout(1500);
   const qr = await c.ev(() => document.body.innerText);
   ok('Report with my phone opens the Report a problem code', /Report a problem/.test(qr) && /Scan the code/.test(qr), qr.slice(0, 120));
   await c.ev(() => UI.close && UI.close());

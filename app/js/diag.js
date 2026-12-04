@@ -71,6 +71,22 @@ var Diag = (function () {
      sends one straight from the TV instead, as after a crash. */
   function openReport(keepOn) {
     if (!Net.port) return reportWithoutHelper();
+    if (keepOn) return withPhone(true);
+    /* Two ways (issue #256: "it asks scanning the code or putting the address on a computer", with no one-press send
+       as after a crash): one press sends the report from the TV, or the phone adds what happened. */
+    UI.menu('Report a problem', [
+      { label: 'Send a report now', sub: 'straight from the TV, with the log, logins and server names taken out', action: function () {
+        U.toast('Sending the report…', 3000);
+        sendNow('Report from the TV', 'Sent with Report a problem, without a description', { after: 'from Report a problem' }).then(function (j) {
+          U.toast('Report sent, thank you.  It is issue #' + j.number + ' on GitHub.  TiviBro will tell you when the developer answers.', 8000);
+        }, function (e) { U.toast('The report could not be sent (' + ((e && e.message) || 'no connection') + ').', 9000); });
+      } },
+      { label: 'Report with my phone', sub: 'add what you were doing; scan a code with your phone', action: function () { withPhone(false); } },
+      { label: 'Not now' }
+    ]);
+  }
+  // The phone's report page: a code to scan, where the phone describes it and opens the issue.
+  function withPhone(keepOn) {
     WebEdit.showJoin('report', null, { keepOn: !!keepOn, title: I18n.t('Report a problem'), lead: I18n.t('Scan the code with your phone\'s camera (or open the address on a computer).  Describe what happened there; the TV adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.') });
   }
 
