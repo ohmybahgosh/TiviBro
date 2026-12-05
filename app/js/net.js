@@ -68,20 +68,27 @@ var Net = (function () {
 
   /* On an Android TV box (the Android app's TV face, android/tv): the app runs the helper (service/android.js)
      with its own Node and says where it listens once it does (helperInfo: { port, ctl, key } as JSON, or '').
-     Asked every quarter second until then; the first start unpacks the helper, so it may take a while. */
+     Asked every quarter second until then; the first start unpacks the helper, so it may take a while: at least
+     12 s are waited (the app asks for 6, and a Shield took 5.9 s, a Fire TV Stick more).  Past that TiviBro goes on
+     without it, still looking for a minute and a half: a helper that comes late is taken up as one that came back
+     (onRestart), instead of leaving the box without it until TiviBro is opened again (seen on a Fire TV Stick). */
   function android(ms) {
-    var A = window.TiviBroAndroid, end = Date.now() + ms;
+    var A = window.TiviBroAndroid, wait = Math.max(ms, 12000), end = Date.now() + wait, late = Date.now() + 90000, given = false;
     try { A.startHelper(); } catch (e) { lastError = 'the app could not start the helper: ' + e.message; state = 'off'; return settle(); }
     (function look() {
       var j = null;
       try { j = JSON.parse(A.helperInfo() || 'null'); } catch (e) { j = null; }
       if (j && j.port) {
+        if (given && (port || state === 'starting')) return;        // started again meanwhile (restart): that one answers
         ctl = String(j.ctl || ''); key = String(j.key || ''); port = +j.port; state = 'on';
-        Log.info('net', 'Helper started by the Android app after ' + (Date.now() - t0) + 'ms', j.node ? 'node ' + j.node : '');
-        return settle();
+        Log.info('net', 'Helper started by the Android app after ' + (Date.now() - t0) + 'ms' + (given ? ', after TiviBro went on without it' : ''), j.node ? 'node ' + j.node : '');
+        if (!given) return settle();
+        restartListeners.forEach(function (f) { try { f(port); } catch (e) {} });
+        return;
       }
-      if (Date.now() > end) { lastError = 'the Android app\'s helper did not start within ' + (ms / 1000) + 's'; state = 'off'; return settle(); }
-      setTimeout(look, 250);
+      if (!given && Date.now() > end) { given = true; lastError = 'the Android app\'s helper did not start within ' + (wait / 1000) + 's'; state = 'off'; settle(); }
+      if (Date.now() > late) return;
+      setTimeout(look, given ? 1000 : 250);
     })();
   }
 
