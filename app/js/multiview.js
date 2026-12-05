@@ -60,7 +60,7 @@ var Multiview = (function () {
     // Green's words as two literal calls, so both are found and translated.
     var green = layout > 2 ? T('Two boxes') : T('Four boxes');
     [['', T('OK  sound from this box')], ['red', T('Change channel')], ['green', green], ['yellow', T('Take it out')], ['blue', T('Fullscreen')], ['', T('Hold OK  more')]].forEach(function (h) {
-      if (!h) return;
+      if (!h || (h[0] && typeof Keymap !== 'undefined' && Keymap.colors && !Keymap.colors())) return;    // no colour buttons: Hold OK has them
       var sp = U.el('span', h[0] ? 'mv-k ' + h[0] : 'mv-k', h[1]); hints.appendChild(sp);
     });
     root.appendChild(hints);

@@ -1426,7 +1426,7 @@ var Views = (function () {
       var canBack = Player.tshift || (Store.settings.rewindLeft !== false && (!!Player.liveWindow() || (playing && playing.arch)));
       if (g('left')) chip('left', '◀  ' + (Keymap.get('player', 'left') === 'rewind' && !canBack ? 'Last channel' : g('left')));
       if (g('right')) chip('right', '▶  ' + g('right'));
-      ['red', 'green', 'yellow', 'blue'].forEach(function (b) { if (g(b)) chip(b, g(b), b); });
+      if (Keymap.colors()) ['red', 'green', 'yellow', 'blue'].forEach(function (b) { if (g(b)) chip(b, g(b), b); });
       chip('back', 'Back  ' + (fullFrom === 'live' ? 'Channels' : fullFrom === 'onnow' ? 'Movies on now' : fullFrom === 'sports' ? 'Sports' : fullFrom === 'media' ? 'My media' : 'Guide'));
     }
     var sig = JSON.stringify(items);

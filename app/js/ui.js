@@ -110,6 +110,8 @@ var UI = (function () {
   document.addEventListener('visibilitychange', resetHeld);
 
   document.addEventListener('keydown', function (e) {
+    // A colour button seen: this remote has them (Keymap.colors, for the legends on an Android box).
+    if (e.keyCode >= 403 && e.keyCode <= 406 && typeof Keymap !== 'undefined' && Keymap.sawColor) Keymap.sawColor();
     // Burn-in protection: the first key after the screen dimmed only wakes it.
     if (typeof Burnin !== 'undefined' && Burnin.activity()) { e.preventDefault(); e.stopPropagation(); return; }
     keyMode();
@@ -510,8 +512,11 @@ var UI = (function () {
   setInterval(clock, 15000); clock();
 
   var lastHints = [], lastSig = '', lastFirst = null;
+  var COLORS = { red: 1, green: 1, yellow: 1, blue: 1 };
   function hints(list) {
-    list = (list || []).filter(Boolean);
+    // A remote without colour buttons (most Android TV boxes): their hints left out (Keymap.colors).
+    var noColors = typeof Keymap !== 'undefined' && Keymap.colors && !Keymap.colors();
+    list = (list || []).filter(function (x) { return x && !(noColors && COLORS[x[0]]); });
     // The guide asks on every move: the same hints again change nothing (no rebuilding, no measuring).
     var sig = (typeof I18n !== 'undefined' ? I18n.lang() : '') + JSON.stringify(list), h = U.$('hints');
     if (sig === lastSig && h.firstChild === lastFirst) return;           // (the side menu puts back what it covered)

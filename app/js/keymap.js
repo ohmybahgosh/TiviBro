@@ -138,6 +138,11 @@ var Keymap = (function () {
   }
   /* Which remote is in use.  webOS doesn't say, so TiviBro goes by what it has seen: the Magic Remote's
      pointer, and the Info button (key 457, which most Magic Remotes don't have).  Remembered on this TV. */
+  /* Colour buttons: every LG remote has them, most Android TV remotes (the Shield's, Google TV's) don't.  On a box
+     the button legends leave Red, Green, Yellow and Blue out until one has been pressed there (sawColors, this
+     device's own: webedit.js KEEP_LOCAL); what they do is also on Hold OK, the side menu or the OK menu. */
+  function colors() { return !(typeof Platform !== 'undefined' && Platform.android) || !!(Store.settings || {}).sawColors; }
+  function sawColor() { if (Store.settings && !Store.settings.sawColors) { Store.settings.sawColors = true; Store.saveSettings(); } }
   function remote() {
     var s = Store.settings || {};
     return { pointer: !!s.sawPointer, info: !!s.sawInfo, magic: !!s.sawPointer && !s.sawInfo };
@@ -166,7 +171,7 @@ var Keymap = (function () {
   }
 
   return {
-    BUTTONS: BUTTONS, ACTIONS: ACTIONS, SHORT: SHORT, CONTEXT_ACTIONS: CONTEXT_ACTIONS, DEFAULTS: DEFAULTS,
+    colors: colors, sawColor: sawColor, BUTTONS: BUTTONS, ACTIONS: ACTIONS, SHORT: SHORT, CONTEXT_ACTIONS: CONTEXT_ACTIONS, DEFAULTS: DEFAULTS,
     // What a button should do on a screen: out of the box, or with a Magic Remote its colour-button stand-ins (MAGIC).
     defaultOf: recommended, magicRemote: magicRemote, missing: missing, useMagic: useMagic, MAGIC: MAGIC,
     get: get, set: set, reset: reset, label: label, hasLong: hasLong, fixed: fixed, remote: remote, buttonsFor: buttonsFor, bufferHint: bufferHint,

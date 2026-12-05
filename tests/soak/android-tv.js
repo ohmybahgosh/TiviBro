@@ -209,6 +209,16 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       return out;
     });
     ok('...the box\'s picture follows Aspect: Original with bars, Zoom past the sides, Fill the whole screen', String(fits.contain) === '0,138,1920,804' && fits.cover[1] === 0 && fits.cover[3] === 1080 && fits.cover[2] > 2500 && String(fits.fill) === '0,0,1920,1080', JSON.stringify(fits));
+    // A box remote without colour buttons: their legends are left out until one is pressed.
+    const legends = await page.evaluate(() => {
+      const was = Store.settings.sawColors; delete Store.settings.sawColors;
+      UI.hints([['red', 'Options'], ['', 'OK  Play']]); const before = document.getElementById('hints').textContent;
+      document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 403, bubbles: true }));
+      UI.hints([['red', 'Options'], ['', 'OK  Watch']]); const after = document.getElementById('hints').textContent;
+      if (was) Store.settings.sawColors = was; else delete Store.settings.sawColors;
+      return { before, after };
+    });
+    ok('...colour button legends wait for a colour button on a box', !/Options/.test(legends.before) && /Play/.test(legends.before) && /Options/.test(legends.after), JSON.stringify(legends));
     ok('...and the guide opens (or waits for the channels)', g.tab === 'guide' || (!g.n && g.pending === 'guide'), JSON.stringify(g));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
