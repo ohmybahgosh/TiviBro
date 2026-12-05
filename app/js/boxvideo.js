@@ -8,7 +8,7 @@
    The box draws the picture under the page: while it plays, the video element and everything around it are
    transparent, and the picture is placed where the element is (Platform.box.rect).  Behind Settings > Playback >
    Use the box's own player (boxPlayer), off until it has been tried on boxes.  Nothing of this on webOS.
-   attach(video, url, opts{ ua, start, live, tracks(), fx, lang, matchRate }), detach(video), on(). */
+   attach(video, url, opts{ ua, start, live, tracks(), fx, lang, box }), detach(video), on(). */
 var BoxVideo = (function () {
   'use strict';
   var PROPS = ['currentTime', 'duration', 'paused', 'buffered', 'readyState', 'videoWidth', 'videoHeight', 'seeking', 'ended', 'error',
@@ -122,8 +122,8 @@ var BoxVideo = (function () {
     def('load', function () { return function () {}; });
     def('getVideoPlaybackQuality', function () { return function () { return { droppedVideoFrames: 0, totalVideoFrames: 0 }; }; });
     /* fx: dialogue boost, night mode, even volume (dialog.js fx) for the box's own effects; lang: the preferred sound
-       language; matchRate: the box's display at the video's frame rate. */
-    Platform.box.open(url, JSON.stringify({ ua: opts.ua || '', start: +opts.start || 0, live: !!opts.live, fx: opts.fx || {}, lang: opts.lang || '', matchRate: !!opts.matchRate }));
+       language; box: Settings > Playback > The box's player (player.js boxOpts). */
+    Platform.box.open(url, JSON.stringify({ ua: opts.ua || '', start: +opts.start || 0, live: !!opts.live, fx: opts.fx || {}, lang: opts.lang || '', box: opts.box || {} }));
     att.timer = setInterval(poll, 250);
     fire('loadstart');
   }

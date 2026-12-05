@@ -687,6 +687,12 @@ var Player = (function () {
     try { return localStorage.getItem(MP3_KEY) === '1'; } catch (e) { return false; }
   }
 
+  /* Settings > Playback > The box's player, for BoxPlayer.kt: rate 'off' | 'play' | 'stay', wait (seconds after a
+     frame-rate switch), decoder 'hw' | 'sw', tunnel, pass (surround to the receiver), buffer 'small' | 'normal' | 'large'. */
+  function boxOpts() {
+    var s = Store.settings;
+    return { rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, buffer: s.boxBuffer || 'normal' };
+  }
   function nativeEngine(url, tracks, conv) {
     // HTTPS on the TV's own player can fail on self-signed or unusual certificates, which IPTV
     // panels often have.  The helper accepts them and passes Range requests through for seeking.
@@ -698,7 +704,7 @@ var Player = (function () {
     var onBox = typeof BoxVideo !== 'undefined' && BoxVideo.on();
     function loadNative(resolved) {
       if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live, tracks: tracks,
-        fx: window.Dialog ? Dialog.fx() : null, lang: Store.settings.audioLang || '', matchRate: !!Store.settings.boxMatchRate });
+        fx: window.Dialog ? Dialog.fx() : null, lang: Store.settings.audioLang || '', box: boxOpts() });
       video.src = conv ? play : resolved; video.load();
     }
     // Resolve the provider entry URL once. Both playback and subtitle ranges use

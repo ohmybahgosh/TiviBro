@@ -151,7 +151,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       Store.settings.boxPlayer = true;
       const usable = BoxVideo.on();
       let picked = 0;
-      BoxVideo.attach(v, 'http://127.0.0.1:47811/x/movie.mkv', { ua: 'TB', live: false, tracks: () => { picked++; }, fx: { b: 'medium', n: true }, lang: 'fr', matchRate: true });
+      BoxVideo.attach(v, 'http://127.0.0.1:47811/x/movie.mkv', { ua: 'TB', live: false, tracks: () => { picked++; }, fx: { b: 'medium', n: true }, lang: 'fr', box: { rate: 'stay', wait: 2, decoder: 'sw', tunnel: true, pass: false, buffer: 'large' } });
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       Object.assign(window.__box, { state: 'ready', playing: true, pos: 12.5, dur: 5400, buf: 40, w: 3840, h: 2160, audio: [{ id: '0:0', lang: 'en', label: 'English 5.1', codec: 'audio/eac3', ch: 6, on: true }, { id: '0:1', lang: 'fr', label: '', codec: 'audio/ac3', ch: 2, on: false }] });
       await wait(600);
@@ -184,7 +184,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     ok('the box\'s own player plays behind the video element: time, length, size, buffer and tracks from it', bv.usable && bv.opened && bv.opened.o.ua === 'TB' && bv.at.t === 12.5 && bv.at.d === 5400 && bv.at.w === 3840 && bv.at.rs === 4 && bv.at.ahead > 27 && !bv.at.paused && bv.at.tracks === 2 && bv.fr && bv.at.hidden, JSON.stringify(bv));
     ok('...and what lies under its picture is hidden while it plays (the guide corner\'s card), and back after', bv.at.card === 'hidden' && bv.cardBack === '', bv.at.card + ' / ' + bv.cardBack);
     ok('...its events reach the page (loadedmetadata, playing, timeupdate, seeked, pause, ended), and the picture is placed', ['loadedmetadata', 'playing', 'timeupdate', 'seeked', 'pause', 'ended'].every((e) => (bv.seen || []).indexOf(e) >= 0) && bv.paused && Array.isArray(bv.rect), JSON.stringify(bv.seen));
-    ok('...with dialogue boost, the sound language and frame-rate matching sent to the box, and the tracks callback once they are known', bv.opened && bv.opened.o.fx && bv.opened.o.fx.b === 'medium' && bv.opened.o.lang === 'fr' && bv.opened.o.matchRate === true && bv.picked === 1, JSON.stringify(bv.opened) + ' picked ' + bv.picked);
+    ok('...with dialogue boost, the sound language and the box\'s player settings (frame rate, decoder, tunneling, passthrough, buffer) sent to the box, and the tracks callback once they are known', bv.opened && bv.opened.o.fx && bv.opened.o.fx.b === 'medium' && bv.opened.o.lang === 'fr' && bv.opened.o.box && bv.opened.o.box.rate === 'stay' && bv.opened.o.box.wait === 2 && bv.opened.o.box.tunnel === true && bv.opened.o.box.pass === false && bv.picked === 1, JSON.stringify(bv.opened) + ' picked ' + bv.picked);
     ok('...and AC-3 isn\'t converted on a box with its own player', bv.noAc3 === false, String(bv.noAc3));
     ok('...and detach gives the element back, the box\'s player stopped', bv.back && bv.back.own && bv.back.t === 0 && bv.back.stops >= 1 && bv.back.bg === '' && bv.back.op === '', JSON.stringify(bv.back));
     ok('...and the guide opens (or waits for the channels)', g.tab === 'guide' || (!g.n && g.pending === 'guide'), JSON.stringify(g));

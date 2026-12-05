@@ -274,7 +274,9 @@ var Caps = (function () {
     if (typeof BoxVideo === 'undefined' || !BoxVideo.on() || !Platform.box.caps) return null;
     if (!boxCaps) { try { boxCaps = JSON.parse(Platform.box.caps()) || {}; } catch (e) { boxCaps = {}; } if (typeof Log !== 'undefined') Log.info('caps', 'The box\'s own player plays: ' + JSON.stringify(boxCaps)); }
     var fx = typeof Dialog !== 'undefined' && Dialog.fx ? Dialog.fx() : null;
-    return { dec: boxCaps.dec || {}, pass: fx && (fx.b || fx.n || fx.l) ? {} : boxCaps.pass || {} };
+    // Surround sound to the receiver switched off (Settings > Playback > The box's player): nothing passes on either.
+    var noPass = Store.settings && Store.settings.boxPass === false;
+    return { dec: boxCaps.dec || {}, pass: noPass || (fx && (fx.b || fx.n || fx.l)) ? {} : boxCaps.pass || {} };
   }
   /* What the box is asked about.  Dolby Digital too: a box can have no AC-3 decoder at all and only pass it on (a
      Shield), so with dialogue boost on (sound decoded on the box) it played silent: the converter makes AAC then. */

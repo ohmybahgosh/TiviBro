@@ -23,7 +23,10 @@ import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioCapabilities
 import androidx.media3.exoplayer.audio.AudioSink
@@ -88,6 +91,8 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     private var sound: BoxSound? = null
     private var fx = JSONObject()
     private var matchRate = false
+    private var keepMode = false      // Stay switched: the display mode isn't put back between videos
+    private var rateWait = 0          // seconds the video waits after a switch (the TV or receiver catching up)
     private var modeBefore = -1
     private var cues: List<Cue> = emptyList()
     private var ccPicked = false
@@ -106,22 +111,45 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
         o.optString("ua").takeIf { it.isNotEmpty() }?.let { http.setUserAgent(it) }
         fx = o.optJSONObject("fx") ?: JSONObject()
-        matchRate = o.optBoolean("matchRate")
+        /* Settings > Playback > The box's player (player.js boxOpts): rate 'off' | 'play' | 'stay', wait (seconds after a
+           switch), decoder 'hw' | 'sw', tunnel, pass (surround to the receiver), buffer 'small' | 'normal' | 'large'.
+           matchRate is the older form of rate 'play'. */
+        val box = o.optJSONObject("box") ?: JSONObject()
+        val rateMode = box.optString("rate", if (o.optBoolean("matchRate")) "play" else "off")
+        matchRate = rateMode != "off"; keepMode = rateMode == "stay"
+        rateWait = box.optInt("wait", 0).coerceIn(0, 10)
         val shaping = BoxSound.wanted(fx)
+        val decodeHere = shaping || !box.optBoolean("pass", true)
         /* The box's decoders first; sound the box can't decode goes to the receiver as it is (passthrough), as the box's
            audio settings allow.  With dialogue boost or night mode on, the sound is decoded here instead (no
            passthrough), so the box's audio effects can shape it (BoxSound). */
         val renderers = object : DefaultRenderersFactory(ctx) {
             @Suppress("DEPRECATION")
             override fun buildAudioSink(context: android.content.Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? =
-                if (!shaping) super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
+                if (!decodeHere) super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
                 else DefaultAudioSink.Builder().setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES).build()
         }.setEnableDecoderFallback(true)
+        // Software first: the box's software video decoders before its chip's, for a channel the chip shows wrong.
+        if (box.optString("decoder") == "sw") renderers.setMediaCodecSelector { mime, secure, tunneling ->
+            val list = MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling)
+            if (MimeTypes.isVideo(mime)) list.sortedBy { if (it.softwareOnly) 0 else 1 } else list
+        }
+        /* How much video is kept ahead (Media3's defaults are Normal): Smaller starts sooner, Larger rides out a shaky
+           connection.  Milliseconds: least kept, most kept, before starting, before going on after running dry. */
+        val load = when (box.optString("buffer")) {
+            "small" -> DefaultLoadControl.Builder().setBufferDurationsMs(15000, 30000, 1000, 2000).build()
+            "large" -> DefaultLoadControl.Builder().setBufferDurationsMs(60000, 120000, 4000, 8000).build()
+            else -> DefaultLoadControl()
+        }
+        /* Tunneled playback: the video chip keeps picture and sound together.  Not while the box's effects shape the
+           sound (BoxSound works on the player's own audio session). */
+        val selector = DefaultTrackSelector(ctx)
+        if (box.optBoolean("tunnel") && !shaping) selector.setParameters(selector.buildUponParameters().setTunnelingEnabled(true))
         /* Closed captions inside an MPEG-TS stream (most IPTV): the extractor exposes them only when told to look for
            them (seen on the Shield: a US channel's CEA-608 captions, which the page's own demuxer found, never showed). */
         val extractors = androidx.media3.extractor.DefaultExtractorsFactory().setTsSubtitleFormats(listOf(
             androidx.media3.common.Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).setAccessibilityChannel(1).build()))
-        val p = ExoPlayer.Builder(ctx, renderers).setMediaSourceFactory(DefaultMediaSourceFactory(http, extractors)).build()
+        val p = ExoPlayer.Builder(ctx, renderers).setMediaSourceFactory(DefaultMediaSourceFactory(http, extractors)).setLoadControl(load).setTrackSelector(selector).build()
         p.addListener(listener)
         val sv = SurfaceView(ctx)
         root.addView(sv, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -150,7 +178,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     fun stop() {
         main.removeCallbacks(ticker)
         sound?.release(); sound = null
-        restoreMode()
+        if (!keepMode) restoreMode()
         player?.let { it.removeListener(listener); it.release() }
         player = null
         surface?.let { root.removeView(it) }
@@ -312,7 +340,13 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         if (best.modeId == now.modeId) return
         if (modeBefore < 0) modeBefore = now.modeId
         val a = activity.window.attributes; a.preferredDisplayModeId = best.modeId; activity.window.attributes = a
+        // The TV (and a receiver) show nothing for a moment while they switch: the video waits, then goes on.
+        if (rateWait > 0 && p.playWhenReady) {
+            p.playWhenReady = false
+            main.postDelayed({ if (player === p) p.playWhenReady = true }, rateWait * 1000L)
+        }
     }
+
     // The display mode as it was before the video, once it stops.
     private fun restoreMode() {
         if (modeBefore < 0 || android.os.Build.VERSION.SDK_INT < 23) return

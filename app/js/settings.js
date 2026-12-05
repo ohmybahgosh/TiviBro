@@ -25,13 +25,38 @@ var Settings = (function () {
   var ALIAS = { lang: 'language', groups: 'channels', updates: 'about', diag: 'about', system: 'about', phone: 'connect', editor: 'connect', watchlist: 'reminders', apikeys: 'keys', tokens: 'keys', services: 'keys', subtitles: 'audio',
     movies: 'vod', shows: 'vod', libraries: 'media', accounts: 'playlists', appearance: 'look', trakt: 'media', buttons: 'remote', livepause: 'recording', teams: 'sports', scores: 'sports', storage: 'servers', cloud: 'servers' };
   var sec = 1, zone = 'nav', sel = 0, items = [], scrollEl = null, rowEls = [];
-  // Phone app: test builds only while the Android app is in the works (release builds show the web editor alone).
-  function phoneOK() { return /alpha|beta/i.test(TIVIBRO_VERSION); }
+  /* Phone app: test builds only while the Android app is in the works (release builds show the web editor alone).
+     Always on an Android box: it is the Android app, and its page carries the plain version (a Shield showed no
+     Pair the TiviBro app). */
+  function phoneOK() { return /alpha|beta/i.test(TIVIBRO_VERSION) || onBox(); }
   // Every section is offered (Settings > Jellyfin was hidden while it was being built).
   function shown(i) { return !!SECTIONS[i] && !(onBox() && BOX_HIDDEN.indexOf(SECTIONS[i][0]) >= 0); }
   /* The Android app's TV face (platform.js, android/tv): what only LG TVs and webOS have stays out of its Settings,
      and so does what isn't built for a box yet.  On webOS, onBox() is false and nothing here changes. */
   function onBox() { return typeof Platform !== 'undefined' && Platform.android; }
+  // The box's frame-rate matching: 'off', 'play' (back when the video stops) or 'stay'; boxMatchRate was its first form.
+  function boxRate() { var s = Store.settings; return s.boxRate || (s.boxMatchRate ? 'play' : 'off'); }
+  /* Settings > Playback > The box's player: what an Android box's own player (BoxPlayer.kt) can be told, as box
+     players offer it.  Each change opens the video again (Views.pipRestart). */
+  function boxPlayerPage() {
+    var s = Store.settings, out = [], save = function () { Store.saveSettings(); Views.pipRestart(); };
+    out.push(head('Picture'));
+    out.push(choice('Match the video\'s frame rate', 'The box switches the TV to the video\'s frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.  Stay switched doesn\'t switch back between channels, so changing channels is quicker.',
+      ['off', 'play', 'stay'], ['Off', 'While playing', 'Stay switched'], boxRate, function (v) { s.boxRate = v; delete s.boxMatchRate; save(); }));
+    if (boxRate() !== 'off') out.push(choice('Wait after switching', 'Some TVs and receivers take a moment to show the picture and play the sound after the frame rate changes.  The video waits this long, so the start isn\'t missed.',
+      [0, 1, 2, 3, 5], ['No wait', '1 second', '2 seconds', '3 seconds', '5 seconds'], function () { return +s.boxRateWait || 0; }, function (v) { s.boxRateWait = v; save(); }));
+    out.push(choice('Video decoder', 'Hardware is the box\'s own video chip: smooth 4K and HDR.  Software can play a channel the chip shows wrong (green or broken pictures), with more work for the box.',
+      ['hw', 'sw'], ['Hardware first', 'Software first'], function () { return s.boxDecoder || 'hw'; }, function (v) { s.boxDecoder = v; save(); }));
+    out.push(toggle('Tunneled playback', 'The video chip keeps sound and picture together itself: smoother 4K on some boxes, like the Shield.  Not used while dialogue boost, night mode or even volume is on.  Turn it off if channels stutter or have no sound.',
+      function () { return !!s.boxTunnel; }, function (v) { s.boxTunnel = v; save(); }));
+    out.push(head('Sound'));
+    out.push(toggle('Surround sound to the receiver', 'Dolby and DTS go to your soundbar or receiver as they are (passthrough).  Off: the box makes stereo sound itself, for TVs and soundbars that go silent with surround.',
+      function () { return s.boxPass !== false; }, function (v) { s.boxPass = v; save(); }));
+    out.push(head('Buffer'));
+    out.push(choice('Buffer before playing', 'How much video the box keeps ahead.  Larger rides out a shaky connection; smaller starts channels sooner.',
+      ['small', 'normal', 'large'], ['Smaller', 'Normal', 'Larger'], function () { return s.boxBuffer || 'normal'; }, function (v) { s.boxBuffer = v; save(); }));
+    return out;
+  }
   // Sections a box leaves out for now (none: recording goes to the box's storage, its USB drives or a share).
   var BOX_HIDDEN = [];
   /* Advanced settings (was Appearance > Advanced view, and before that Settings shown): the ones people set once or
@@ -198,8 +223,7 @@ var Settings = (function () {
     // An Android box: its own player (app/js/boxvideo.js), for surround sound to the receiver and HDR.  Off while it's new.
     if (onBox() && Platform.box) out.push(toggle('Use the box\'s own player', 'Plays with the box\'s own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won\'t play, turn it off.',
       function () { return !!s.boxPlayer; }, function (v) { s.boxPlayer = v; save(); Views.pipRestart(); }));
-    if (onBox() && Platform.box && s.boxPlayer) out.push(toggle('Match the video\'s frame rate', 'The box switches the TV to the video\'s frame rate (24 for most films, 50 or 60 for TV), so motion is smooth.  The screen may go black for a moment when it switches.',
-      function () { return !!s.boxMatchRate; }, function (v) { s.boxMatchRate = v; save(); Views.pipRestart(); }));
+    if (onBox() && Platform.box && s.boxPlayer) out.push(page('The box\'s player', 'Frame rate, surround sound, tunneled playback, decoders and buffer, for the box\'s own player.', 'The box\'s player', boxPlayerPage, function () { return boxRate() === 'off' ? T('Frame rate off') : T('Frame rate on'); }));
     if (Store.playlist.type === 'xtream') out.push(choice('Stream format', 'MPEG-TS usually switches channels faster.  HLS copes better with a weak connection.  One channel can have its own: hold OK on it > Stream format.',
       ['ts', 'm3u8'], ['MPEG-TS', 'HLS'], function () { return s.format; }, function (v) { s.format = v; save(); Views.pipRestart(); }));
     // Channels with a stream format of their own (Hold OK on a channel > Stream format).
