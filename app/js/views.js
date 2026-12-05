@@ -3351,7 +3351,7 @@ var Views = (function () {
     manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
-    get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get vod() { return vod; }, runAction: runAction,
+    get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get lastPlayed() { return lastPlayed; }, get vod() { return vod; }, runAction: runAction,
     restoreKeys: function () { UI.setHandler(full ? fullKeys : liveKeys); }, subsPhone: subsPhone, quickPhone: quickPhone, quickAct: quickAct,
     // Read-only state for the speed tests (tests/soak/speed.js).
     __sel: function () { return chansVL ? chansVL.sel : 0; }, __gsel: function () { return groupsVL ? groupsVL.sel : 0; }
@@ -4251,6 +4251,8 @@ var Guide = (function () {
     // Recording to a USB drive (record.js): the programme on now or later.
     var recIt = typeof Record !== 'undefined' ? Record.menuItem(c, h.p) : null;
     if (recIt) items.push(recIt);
+    // Record every episode, and a recording by time (recrules.js).
+    if (typeof RecRules !== 'undefined') RecRules.menuItems(c, h.p).forEach(function (x) { items.push(x); });
     // Where new recordings go: the share when one is chosen and there's no drive (or Record to says the share).
     if (typeof Record !== 'undefined' && Record.recs.length) {
       var onShare = !!Record.share && (!Record.space || Store.settings.recTo === 'share');

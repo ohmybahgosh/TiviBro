@@ -343,6 +343,8 @@ var UI = (function () {
       var at = rows.indexOf(mSel);
       if (a === 'up') { if (at > 0) { mSel = rows[at - 1]; drawMenu(); } else if (rows.length > 2 && !repeating) { mSel = rows[rows.length - 1]; drawMenu(); } }
       else if (a === 'down') { if (at < rows.length - 1) { mSel = rows[at + 1]; drawMenu(); } else if (rows.length > 2 && !repeating) { mSel = rows[0]; drawMenu(); } }
+      // A row with a value to change (a form: recrules.js): Left and Right step it, Channel up and down by more.
+      else if ((a === 'left' || a === 'right' || a === 'chup' || a === 'chdown') && mItems[mSel] && mItems[mSel].step) { mItems[mSel].step(a === 'left' || a === 'chdown' ? -1 : 1, a === 'chup' || a === 'chdown'); drawMenu(); }
       else if ((a === 'left' || a === 'right') && tabs.length) { var n = tab + (a === 'left' ? -1 : 1); if (n >= 0 && n < tabs.length) { tab = n; show(); } }
       else if (a === 'ok') {
         var it = mItems[mSel], at0 = mSel, tab0 = tab;
@@ -395,7 +397,8 @@ var UI = (function () {
   }
 
   /* typing(value, setHint): called as you type (My media's search shows results behind the box as you go). */
-  function prompt(title, value, done, hint, secret, okLabel, typing) {
+  /* cancelled(): Cancel or Back (a form that opened it goes back to itself). */
+  function prompt(title, value, done, hint, secret, okLabel, typing, cancelled) {
     heading(title);
     mBody.innerHTML = '';
     var inp = U.el('input');
@@ -408,7 +411,8 @@ var UI = (function () {
     }
     var ok = U.el('div', 'mi', T(okLabel || 'Save')), cancel = U.el('div', 'mi', T('Cancel'));
     ok.addEventListener('click', function () { var v = inp.value; close(); done(v); });
-    cancel.addEventListener('click', function () { close(); });
+    var drop = function () { close(); if (cancelled) cancelled(); };
+    cancel.addEventListener('click', drop);
     mBody.appendChild(ok); mBody.appendChild(cancel);
     modal.classList.remove('hidden');
     var f = 0;
@@ -421,8 +425,8 @@ var UI = (function () {
       else if (a === 'ok') {
         if (f === 0) inp.focus();
         else if (f === 1) { var v2 = inp.value; close(); done(v2); }
-        else close();
-      } else if (a === 'back') close();
+        else drop();
+      } else if (a === 'back') drop();
       return true;
     };
   }

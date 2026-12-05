@@ -9,7 +9,7 @@ var Record = (function () {
   // Minutes before and after a programme (Settings > Recording and live pause), 2 and 5 at first.
   function padB() { var v = Store.settings.recPadBefore; return (v == null ? 2 : +v) * 60000; }
   function padA() { var v = Store.settings.recPadAfter; return (v == null ? 5 : +v) * 60000; }
-  var last = { recs: [], at: 0 }, drive = false, space = null, parts = [], pick = '', pauseHere = false, pauseShare = false, share = null;
+  var last = { recs: [], at: 0 }, rules = [], drive = false, space = null, parts = [], pick = '', pauseHere = false, pauseShare = false, share = null;
 
   function T(s, o) { var t = typeof I18n !== 'undefined' ? I18n.t(s) : s; return t.replace(/\{(\w+)\}/g, function (a, k) { return o && o[k] != null ? o[k] : a; }); }
   // The helper's address, or '' without one (every Record and live pause entry asks here first).
@@ -78,7 +78,7 @@ var Record = (function () {
   function list() {
     return api('/record/list').then(function (j) {
       var was = sig(last.recs), had = shown();
-      last = { recs: j.recs || [], at: Date.now() }; space = j.drive || null; drive = !!space; parts = j.drives || []; pick = j.pick || ''; pauseHere = !!j.pauseHere; pauseShare = !!j.pauseShare; share = j.target || null;
+      last = { recs: j.recs || [], at: Date.now() }; rules = j.rules || []; space = j.drive || null; drive = !!space; parts = j.drives || []; pick = j.pick || ''; pauseHere = !!j.pauseHere; pauseShare = !!j.pauseShare; share = j.target || null;
       // The guide marks what's recording, so it's redrawn when that changes.
       if (shown() !== had && typeof Views !== 'undefined' && Views.buildTabs) Views.buildTabs();
       if (sig(last.recs) !== was && typeof Guide !== 'undefined' && Guide.vis) try { Guide.draw(); } catch (e) {}
@@ -123,6 +123,29 @@ var Record = (function () {
       return list();
     }, fail(q, true));
   }
+  /* For a recording rule (recrules.js): exactly start to end (the rule's sweep has already added the minutes either
+     side for a programme), with the rule's id and the episode it is.  The list isn't asked again for each one. */
+  function scheduleRaw(ch, o) {
+    var u = recUrls(ch);
+    return api('/record/schedule', { dest: dest(), url: u.url, alt: u.alt, key: ch.k, logo: logo(ch), desc: o.desc || '', ep: o.ep || '', title: o.title || L.name(ch), channel: L.name(ch), start: o.start, end: o.end, rule: o.rule || '', epk: o.epk || '' });
+  }
+  // Recording rules kept by the helper: { op: 'save', rule } or { op: 'delete', id, cancel }; the rules after.
+  function ruleOp(body) { return api('/record/rule', body).then(function (j) { rules = j.rules || []; return list().then(function () { return rules; }); }); }
+
+  /* The provider's connection limit (its account says how many at once; 0 when it doesn't), and how many recordings
+     on the same provider overlap start to end.  A recording uses a connection of its own, and so does watching. */
+  function limitOf(ch) { var pl = Store.plOf ? Store.plOf(ch) : null; return L.maxConn ? L.maxConn(pl && pl.id || '') : 0; }
+  function samePl(ch, r) { var c = r.key && L.find ? L.find(r.key) : null, a = Store.plOf ? Store.plOf(ch) : null; return !c || !Store.plOf || Store.plOf(c) === a; }
+  function overlapping(ch, start, end, skip) {
+    return last.recs.filter(function (r) { return r.id !== skip && (r.status === 'scheduled' || r.status === 'recording') && r.start < end && r.end > start && samePl(ch, r); }).length;
+  }
+  /* Before scheduling by hand: when this one would make more recordings at once than the provider allows, asked
+     first (the provider would refuse one, or cut the channel you're watching). */
+  function guard(ch, start, end, go) {
+    var max = limitOf(ch), n = overlapping(ch, start, end);
+    if (!max || n + 1 <= max || typeof UI === 'undefined') return go();
+    UI.confirm(T('Your provider allows {x} at once, and {n} other recordings overlap this one.  Record anyway?', { x: max, n: n }), 'Record anyway', go);
+  }
   function stop(id, q) { return api('/record/stop', { id: id }).then(list, fail(q)); }
   /* Convert to MP4 (service/record.js): one file with TMDB's details inside, for Plex and Apple TV; MKV when MP4
      can't hold the channel's sound or picture.  Runs on the TV in the background. */
@@ -155,8 +178,8 @@ var Record = (function () {
     if (!base()) return null;
     var now0 = Date.now(), r = of(ch, p);
     if (r) return { label: r.status === 'recording' ? 'Stop recording' : 'Cancel recording', icon: 'stop', sub: r.status === 'recording' ? T('since {t}', { t: U.hhmm(r.startedAt || r.start) }) : U.hhmm(r.start), action: function () { stop(r.id); } };
-    if (p && p.e > now0 && p.s > now0) return { label: 'Record', icon: 'rec', sub: onBox() ? U.hhmm(p.s) : T('{t}, to a USB drive', { t: U.hhmm(p.s) }), action: function () { schedule(ch, p); } };
-    if (p && p.s <= now0 && p.e > now0) return { label: 'Record', icon: 'rec', sub: T('from now until {t}', { t: U.hhmm(p.e) }), action: function () { now(ch, p); } };
+    if (p && p.e > now0 && p.s > now0) return { label: 'Record', icon: 'rec', sub: onBox() ? U.hhmm(p.s) : T('{t}, to a USB drive', { t: U.hhmm(p.s) }), action: function () { guard(ch, p.s - padB(), p.e + padA(), function () { schedule(ch, p); }); } };
+    if (p && p.s <= now0 && p.e > now0) return { label: 'Record', icon: 'rec', sub: T('from now until {t}', { t: U.hhmm(p.e) }), action: function () { guard(ch, Date.now(), p.e + padA(), function () { now(ch, p); }); } };
     return null;
   }
 
@@ -244,5 +267,6 @@ var Record = (function () {
   // Subtitle files on a USB drive (subs.js Load a subtitle file): 'browse' { path } or 'get' { path, lang }.
   function subs(op, body) { return api('/record/subs/' + (op === 'get' ? 'get' : 'browse'), body || {}); }
   return { subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, urlFor: urlFor,
+    scheduleRaw: scheduleRaw, ruleOp: ruleOp, limitOf: limitOf, overlapping: overlapping, guard: guard, padB: padB, padA: padA, get rules() { return rules; },
     get recs() { return last.recs; } };
 })();

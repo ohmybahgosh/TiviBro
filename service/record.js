@@ -156,6 +156,7 @@ function lengthOf(r) {
 function pub(r) {
   return { id: r.id, title: r.title, channel: r.channel, start: r.start, end: r.end, status: r.status, bytes: r.bytes || 0, parts: (r.parts || []).length,
     kind: r.kind || '', error: r.error || '', drive: r.driveName || '', startedAt: r.startedAt || 0, gaps: r.gaps || 0, dur: lengthOf(r), endedAt: r.endedAt || 0, logo: r.logo || '', key: r.key || '', desc: r.desc || '', ep: r.ep || '', meta: r.meta || null,
+    rule: r.rule || '', epk: r.epk || '',
     where: isDav(r) ? 'share' : r.parts && r.parts.length ? 'usb' : '', net: isDav(r) && /^smb:/.test(String(r.davAddr || '')) ? 'smb' : '', conv: r.conv ? { running: !!r.conv.running, pct: r.conv.pct || 0, done: r.conv.done || '', error: r.conv.error || '' } : null, folder: r.parts && r.parts[0] ? path.dirname(r.parts[0]).split(FOLDER).pop().replace(/^\//, '') : '' };
 }
 /* The drive's room (df), looked at every 30 s at most: free and total MB. */
@@ -388,14 +389,43 @@ function finish(r) {
   r.status = r.bytes > 0 ? 'done' : 'failed';
   if (!r.bytes && !r.error) r.error = 'nothing arrived from the provider';
   note('info', 'recording ' + r.status, { title: r.title, mb: Math.round((r.bytes || 0) / 1048576), gaps: r.gaps || 0 });
-  save(); tidy(r);
+  save(); tidy(r); keepOnly(r);
 }
 function fail(r, why) {
   if (!r.endedAt && r.startedAt) r.endedAt = Date.now();
   halt(r);
   r.status = r.bytes > 0 ? 'done' : 'failed'; r.error = why;
   note('warn', 'recording failed', { title: r.title, e: why });
-  save(); tidy(r);
+  save(); tidy(r); keepOnly(r);
+}
+/* ---------- recording rules (app/js/recrules.js) ----------
+   Kept here with the recordings, so the phone and the web editor see them and they outlive the app's storage.  The app
+   reads the guide and schedules what a rule matches (a series by its title; a time on chosen days); here they're only
+   stored, and a rule's "keep the last N" is applied as each of its recordings finishes. */
+function cleanRule(q) {
+  var r = q && typeof q === 'object' ? q : {}, kind = r.kind === 'time' ? 'time' : r.kind === 'series' ? 'series' : '';
+  if (!kind) return null;
+  var out = { id: /^[a-z0-9]{1,40}$/i.test(String(r.id || '')) ? String(r.id) : 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    kind: kind, title: String(r.title || '').slice(0, 200), key: String(r.key || '').slice(0, 200), channel: String(r.channel || '').slice(0, 200),
+    keep: Math.max(0, Math.min(50, +r.keep || 0)), created: +r.created || Date.now() };
+  if (kind === 'series') { out.any = !!r.any; out.newOnly = !!r.newOnly; if (!out.title) return null; }
+  else {
+    out.start = +r.start || 0; out.dur = Math.max(60000, Math.min(12 * 3600e3, +r.dur || 0));
+    out.days = (Array.isArray(r.days) ? r.days : []).map(Number).filter(function (d, i, l) { return d >= 0 && d <= 6 && l.indexOf(d) === i; }).sort();
+    if (!out.start || !out.key) return null;
+  }
+  return out;
+}
+// A rule's recordings past its "keep the last N": the oldest finished ones go (never one being watched or converted).
+function keepOnly(r) {
+  var rule = r.rule && (load().rules || []).filter(function (x) { return x.id === r.rule; })[0];
+  if (!rule || !rule.keep) return;
+  var mine = load().recs.filter(function (x) { return x.rule === rule.id && x.status === 'done'; }).sort(function (a, b) { return b.start - a.start; });
+  mine.slice(rule.keep).forEach(function (old) {
+    if ((watched[old.id] && watched[old.id].n > 0) || (old.conv && old.conv.running)) return;
+    note('info', 'recording rule: an older one goes (keep ' + rule.keep + ')', { title: old.title });
+    drop(old);
+  });
 }
 
 /* ---------- for Plex, Jellyfin, Kodi and Infuse (discussion #94) ---------- */
@@ -717,7 +747,9 @@ function newId() { return 'r' + Date.now().toString(36) + Math.random().toString
 function okUrl(u) { return /^http:\/\/127\.0\.0\.1:\d+\//.test(String(u || '')); }     // the relay only: no recording of arbitrary addresses
 function add(q, scheduled) {
   var now = Date.now(), r = { id: newId(), url: String(q.url), alt: okUrl(q.alt) && q.alt !== q.url ? String(q.alt) : '', key: String(q.key || '').slice(0, 200), desc: String(q.desc || '').slice(0, 1500), ep: String(q.ep || '').slice(0, 40), logo: String(q.logo || '').slice(0, 500), title: String(q.title || q.channel || 'Recording').slice(0, 200), channel: String(q.channel || '').slice(0, 200),
-    start: scheduled ? +q.start : now, end: +q.end, status: 'scheduled', drive: q.drive ? String(q.drive) : '', dest: q.dest === 'share' ? 'share' : '', bytes: 0, parts: [] };
+    start: scheduled ? +q.start : now, end: +q.end, status: 'scheduled', drive: q.drive ? String(q.drive) : '', dest: q.dest === 'share' ? 'share' : '', bytes: 0, parts: [],
+    // From a recording rule (app/js/recrules.js): the rule's id, and the episode it is (for "new episodes only").
+    rule: /^[a-z0-9]{1,40}$/i.test(String(q.rule || '')) ? String(q.rule) : '', epk: String(q.epk || '').slice(0, 200) };
   load().recs.push(r); save();
   if (!scheduled || r.start <= now) begin(r);
   return r;
@@ -860,7 +892,7 @@ function handleHere(req, res, ALLOW) {
     tick();
     var dl = drives(), sp0 = dl.length ? space(dl[0].dir) : null;
     var tg0 = target(); shareRoom(tg0);
-    return send(res, ALLOW, 200, { target: tg0 ? { type: tg0.type, name: tg0.name || '', host: tg0.type === 'smb' ? String(tg0.host || tg0.server || '') : (Dav.base(tg0) || { u: {} }).u.hostname || '', user: tg0.user || '', pause: tg0.pause !== false, freeMB: tg0.address === room.address ? room.freeMB : -1 } : null, recs: load().recs.map(pub), drive: sp0 ? { name: dl[0].name, freeMB: sp0.freeMB, totalMB: sp0.totalMB, low: sp0.freeMB >= 0 && sp0.freeMB < LOW_MB } : null, drives: dl.length > 1 ? dl.map(function (d) { return { name: d.name, freeMB: d.freeMB }; }) : undefined, pick: load().drive || '',
+    return send(res, ALLOW, 200, { target: tg0 ? { type: tg0.type, name: tg0.name || '', host: tg0.type === 'smb' ? String(tg0.host || tg0.server || '') : (Dav.base(tg0) || { u: {} }).u.hostname || '', user: tg0.user || '', pause: tg0.pause !== false, freeMB: tg0.address === room.address ? room.freeMB : -1 } : null, recs: load().recs.map(pub), rules: load().rules || [], drive: sp0 ? { name: dl[0].name, freeMB: sp0.freeMB, totalMB: sp0.totalMB, low: sp0.freeMB >= 0 && sp0.freeMB < LOW_MB } : null, drives: dl.length > 1 ? dl.map(function (d) { return { name: d.name, freeMB: d.freeMB }; }) : undefined, pick: load().drive || '',
       pauseHere: !dl.length && (!!tvRoom() || !!(pauseToShare() && tg0)), pauseShare: !dl.length && !!(pauseToShare() && tg0) });
   }
   var fm = /^\/record\/file\/([A-Za-z0-9]+)(?:\/[^\/]*)?$/.exec(p);       // "/rec.ts" after the id tells the player what it is
@@ -952,6 +984,27 @@ function handleHere(req, res, ALLOW) {
       if (!drives().length && !target()) return send(res, ALLOW, 409, { error: 'Plug in a USB drive, or choose a network share in Settings > Recording, to record to.', code: 'nodrive' });
       return send(res, ALLOW, 200, pub(add(q, p === '/record/schedule')));
     }
+    /* Recording rules: { op: 'save', rule, reset } adds or changes one; { op: 'delete', id, cancel } removes it.
+       cancel, and reset (a rule changed, so the app schedules again): its recordings still to come go from the list
+       (they hold no files).  Answers with every rule. */
+    if (p === '/record/rule') {
+      var st0 = load(); st0.rules = st0.rules || [];
+      var unplan = function (id) { st0.recs = st0.recs.filter(function (x) { return !(x.rule === id && x.status === 'scheduled'); }); };
+      if (q.op === 'save') {
+        var nr = cleanRule(q.rule); if (!nr) return send(res, ALLOW, 400, { error: 'not a recording rule' });
+        if (!st0.rules.some(function (x) { return x.id === nr.id; }) && st0.rules.length >= 100) return send(res, ALLOW, 409, { error: 'That\'s 100 rules already.' });
+        st0.rules = st0.rules.filter(function (x) { return x.id !== nr.id; }).concat([nr]);
+        if (q.reset) unplan(nr.id);
+        note('info', 'recording rule saved', { kind: nr.kind, title: nr.title });
+      } else if (q.op === 'delete') {
+        var rid = String(q.id || '');
+        st0.rules = st0.rules.filter(function (x) { return x.id !== rid; });
+        if (q.cancel) unplan(rid);
+        note('info', 'recording rule removed');
+      } else return send(res, ALLOW, 400, { error: 'bad op' });
+      save();
+      return send(res, ALLOW, 200, { ok: true, rules: st0.rules });
+    }
     var r = byId(String(q.id || ''));
     if (!r) return send(res, ALLOW, 404, { error: 'no such recording' });
     if (p === '/record/stop') {
@@ -962,28 +1015,27 @@ function handleHere(req, res, ALLOW) {
     // What TMDB knows about it (the app asks, with your token): poster, backdrop, plot, year, genre, rating.
     if (p === '/record/meta') { r.meta = cleanMeta(q.meta); save(); tidy(r); return send(res, ALLOW, 200, pub(r)); }
     if (p === '/record/convert') { var cw = convert(r); return cw ? send(res, ALLOW, 409, { error: cw }) : send(res, ALLOW, 200, pub(r)); }
-    if (p === '/record/delete' && isDav(r)) {
-      halt(r);
-      var dt = davFor(r), ddir = {};
-      (r.parts || []).concat(sides(r)).forEach(function (f) { if (!isDavPath(f)) return; ddir[path.dirname(relOf(f))] = 1; Net(dt).del(dt, relOf(f), function () {}); });
-      // The folder goes too when nothing else is in it (a show's poster.jpg alone counts as nothing).
-      setTimeout(function () { Object.keys(ddir).forEach(function (d) { davPrune(dt, d); }); }, 1500);
-      state.recs = state.recs.filter(function (x) { return x !== r; }); save();
-      return send(res, ALLOW, 200, { ok: true });
-    }
-    if (p === '/record/delete') {
-      halt(r);
-      if (conv[r.id]) { r.conv.cancelled = true; try { conv[r.id].kill('SIGKILL'); } catch (x) {} }
-      if (r.conv && r.conv.tmp) { try { fs.unlinkSync(r.conv.tmp); } catch (x) {} }
-      var droot = r.parts && r.parts[0] ? rootOf(r.parts[0]) : '', ddirs = {};
-      (r.parts || []).concat(sides(r)).forEach(function (f) { ddirs[path.dirname(f)] = 1; try { fs.unlinkSync(f); } catch (x) {} });
-      // The folder's poster.jpg goes with the last recording in it.
-      Object.keys(ddirs).forEach(function (d) { try { var l = fs.readdirSync(d); if (l.length === 1 && l[0] === 'poster.jpg') fs.unlinkSync(path.join(d, 'poster.jpg')); } catch (x) {} prune(d, droot); });
-      state.recs = state.recs.filter(function (x) { return x !== r; }); save();
-      return send(res, ALLOW, 200, { ok: true });
-    }
+    if (p === '/record/delete') { drop(r); return send(res, ALLOW, 200, { ok: true }); }
     send(res, ALLOW, 404, { error: 'no such route' });
   });
 }
 
-module.exports = { handle: handle, start: start, drives: drives, dueUntil: dueUntil, dueNext: dueNext, setCall: setCall, _tick: tick, _reset: function () { TS._stopAll(); Object.keys(run).forEach(function (k) { halt(byId(k) || { id: k }); }); state = null; }, _nameFor: nameFor, _libPlace: libPlace, _tidy: tidy, _convArgs: convArgs };
+/* A recording and its files gone (Delete, or a rule's "keep the last N"): on the share, or the drive with the folders
+   it leaves empty (a show's poster.jpg alone counts as nothing). */
+function drop(r) {
+  halt(r);
+  if (isDav(r)) {
+    var dt = davFor(r), ddir = {};
+    (r.parts || []).concat(sides(r)).forEach(function (f) { if (!isDavPath(f)) return; ddir[path.dirname(relOf(f))] = 1; Net(dt).del(dt, relOf(f), function () {}); });
+    setTimeout(function () { Object.keys(ddir).forEach(function (d) { davPrune(dt, d); }); }, 1500);
+  } else {
+    if (conv[r.id]) { r.conv.cancelled = true; try { conv[r.id].kill('SIGKILL'); } catch (x) {} }
+    if (r.conv && r.conv.tmp) { try { fs.unlinkSync(r.conv.tmp); } catch (x) {} }
+    var droot = r.parts && r.parts[0] ? rootOf(r.parts[0]) : '', ddirs = {};
+    (r.parts || []).concat(sides(r)).forEach(function (f) { ddirs[path.dirname(f)] = 1; try { fs.unlinkSync(f); } catch (x) {} });
+    Object.keys(ddirs).forEach(function (d) { try { var l = fs.readdirSync(d); if (l.length === 1 && l[0] === 'poster.jpg') fs.unlinkSync(path.join(d, 'poster.jpg')); } catch (x) {} prune(d, droot); });
+  }
+  state.recs = state.recs.filter(function (x) { return x !== r; }); save();
+}
+
+module.exports = { handle: handle, start: start, drives: drives, dueUntil: dueUntil, dueNext: dueNext, setCall: setCall, _tick: tick, _reset: function () { TS._stopAll(); Object.keys(run).forEach(function (k) { halt(byId(k) || { id: k }); }); state = null; }, _nameFor: nameFor, _libPlace: libPlace, _tidy: tidy, _convArgs: convArgs, _keepOnly: keepOnly };

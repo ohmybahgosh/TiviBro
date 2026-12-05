@@ -1773,6 +1773,7 @@ body.full .burn-veil{display:none}
 .recs .rc-badge{flex:none;font-size:18px;font-weight:600;padding:3px 12px;border-radius:7px;margin-left:16px}
 .recs .rc-badge.rec{background:var(--air);color:#fff}
 .recs .rc-badge.new{background:var(--raised);color:var(--accent2)}
+.recs .rc-badge.over{background:var(--raised);color:#f0b429}
 .recs .rc-row.focus .rc-badge.new{background:var(--on-accent);color:var(--accent)}
 .recs .rc-chev{flex:none;font-size:28px;margin-left:16px;color:var(--muted)}
 .recs .rc-row.focus .rc-chev{color:inherit}

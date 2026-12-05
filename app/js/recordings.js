@@ -32,7 +32,22 @@ var Recordings = (function () {
     var out = [];
     function head(t, n) { out.push({ head: true, label: T(t), n: n }); }
     if (now.length) { head('Recording now', now.length); now.forEach(function (r) { out.push({ r: r }); }); }
-    if (later.length) { head('Scheduled', later.length); later.forEach(function (r) { out.push({ r: r }); }); }
+    if (later.length) {
+      head('Scheduled', later.length);
+      // A rule's recordings (a week of them, every day): one row at its next, that opens to the rest.
+      var byRule = {};
+      later.forEach(function (r) { if (r.rule) (byRule[r.rule] = byRule[r.rule] || []).push(r); });
+      later.forEach(function (r) {
+        var g = r.rule && byRule[r.rule];
+        if (!g || g.length < 2) return out.push({ r: r });
+        if (g[0] !== r) return;
+        out.push({ show: 'u' + r.rule, list: g, title: r.title, later: true });
+        if (openShows['u' + r.rule]) g.forEach(function (x) { out.push({ r: x, inShow: 'u' + r.rule }); });
+      });
+    }
+    // Recording rules (recrules.js): a series, or a time on chosen days; OK changes or stops one.
+    var rules = Record.rules || [];
+    if (rules.length) { head('Recording rules', rules.length); rules.forEach(function (u) { out.push({ rule: u }); }); }
     if (done.length) {
       head('Recorded', done.length);
       // A show recorded more than once: one row, opened with OK, its recordings newest first under it.
@@ -49,7 +64,7 @@ var Recordings = (function () {
     return out;
   }
   function focusable(i) { return items[i] && !items[i].head; }
-  function keyOf(it) { return it ? (it.r ? 'r:' + it.r.id : it.show ? 's:' + it.show : '') : ''; }
+  function keyOf(it) { return it ? (it.r ? 'r:' + it.r.id : it.show ? 's:' + it.show : it.rule ? 'u:' + it.rule.id : '') : ''; }
 
   function render() {
     if (!built) return;
@@ -101,13 +116,21 @@ var Recordings = (function () {
     var bits = [Record.whenOf(r)];
     if (r.channel && r.channel !== r.title) bits.push(r.channel);
     if (r.status === 'scheduled') bits.push(U.hhmm(r.start) + ' – ' + U.hhmm(r.end));
+    if (r.status === 'scheduled' && over(r)) bits.push(T('more at once than your provider allows'));
     else if (r.dur) bits.push(len(r.dur));
     if (r.bytes) bits.push(Record.sizeOf(r.bytes));
     if (r.conv && r.conv.running) bits.push(T('converting {n}%', { n: r.conv.pct || 0 }));
     if (r.status !== 'done' && r.status !== 'recording' && r.error) bits.push(r.error);
     return bits.filter(Boolean).join('   ·   ');
   }
+  /* A scheduled one that would make more recordings at once than the provider allows (its account says how many):
+     it may fail, or cut the channel being watched. */
+  function over(r) {
+    var c = r.key && Library.find ? Library.find(r.key) : null, max = c ? Record.limitOf(c) : 0;
+    return !!max && Record.overlapping(c, r.start, r.end, r.id) + 1 > max;
+  }
   function iconOf(it) {
+    if (it.rule) return it.rule.kind === 'series' ? 'rec' : 'history';
     if (it.show) return 'folder';
     var s = it.r.status;
     return s === 'recording' ? 'rec' : s === 'scheduled' ? 'history' : s === 'done' ? 'play' : 'warn';
@@ -121,7 +144,7 @@ var Recordings = (function () {
     items.slice(top, top + VISIBLE).forEach(function (it, k) {
       var i = top + k;
       if (it.head) { var h = U.el('div', 'rc-headrow'); h.appendChild(document.createTextNode(it.label)); h.appendChild(U.el('span', 'rc-n', String(it.n))); list.appendChild(h); return; }
-      var row = U.el('div', 'rc-row' + (i === sel ? ' focus' : '') + (it.inShow ? ' sub' : '') + (it.r ? ' st-' + it.r.status : ' show'));
+      var row = U.el('div', 'rc-row' + (i === sel ? ' focus' : '') + (it.inShow ? ' sub' : '') + (it.r ? ' st-' + it.r.status : it.rule ? ' rule' : ' show'));
       // Selecting: a box on what can be deleted (not one still recording, not a show's row).
       if (picking) row.appendChild(U.el('span', 'rc-tick' + (it.r && it.r.status !== 'recording' ? (picking[it.r.id] ? ' on' : '') : ' none')));
       // Its poster when TMDB knows it (record.js asks), else what it is.
@@ -129,17 +152,22 @@ var Recordings = (function () {
       if (mt && mt.poster) { var pw = U.el('span', 'rc-poster'), pim = U.el('img'); pim.src = mt.poster; pim.alt = ''; pim.decoding = 'async'; pim.onerror = function () { pw.innerHTML = UI.icon(iconOf(it)); pw.className = 'rc-ic'; }; pw.appendChild(pim); row.appendChild(pw); }
       else { var ic = U.el('span', 'rc-ic'); ic.innerHTML = UI.icon(iconOf(it)); row.appendChild(ic); }
       var txt = U.el('div', 'rc-txt');
-      if (it.show) {
+      if (it.rule) {
+        txt.appendChild(U.el('b', '', RAW(it.rule.title || it.rule.channel)));
+        txt.appendChild(U.el('small', '', RecRules.describe(it.rule)));
+      } else if (it.show) {
         txt.appendChild(U.el('b', '', RAW(it.title)));
-        txt.appendChild(U.el('small', '', T('{n} recordings', { n: it.list.length }) + '   ·   ' + T('newest {x}', { x: Record.whenOf(it.list[0]) })));
+        txt.appendChild(U.el('small', '', it.later ? T('{n} scheduled', { n: it.list.length }) + '   ·   ' + T('next {x}', { x: Record.whenOf(it.list[0]) })
+          : T('{n} recordings', { n: it.list.length }) + '   ·   ' + T('newest {x}', { x: Record.whenOf(it.list[0]) })));
       } else {
         txt.appendChild(U.el('b', '', RAW(it.inShow ? Record.whenOf(it.r) : it.r.title)));
-        txt.appendChild(U.el('small', '', it.inShow ? [it.r.dur ? len(it.r.dur) : '', it.r.bytes ? Record.sizeOf(it.r.bytes) : ''].filter(Boolean).join('   ·   ') : subOf(it.r)));
+        txt.appendChild(U.el('small', '', it.inShow ? (it.r.status === 'scheduled' ? U.hhmm(it.r.start) + ' – ' + U.hhmm(it.r.end) : [it.r.dur ? len(it.r.dur) : '', it.r.bytes ? Record.sizeOf(it.r.bytes) : ''].filter(Boolean).join('   ·   ')) : subOf(it.r)));
         var f = seen(it.r);
         if (it.r.status === 'done' && f > 0.02) { var bar = U.el('i', 'rc-seen'), fill = U.el('b'); fill.style.width = Math.round(f * 100) + '%'; bar.appendChild(fill); txt.appendChild(bar); }
       }
       row.appendChild(txt);
-      if (it.r && it.r.status === 'recording') row.appendChild(U.el('span', 'rc-badge rec', T('REC')));
+      if (it.r && it.r.status === 'scheduled' && over(it.r)) row.appendChild(U.el('span', 'rc-badge over', T('LIMIT')));
+      else if (it.r && it.r.status === 'recording') row.appendChild(U.el('span', 'rc-badge rec', T('REC')));
       else if (it.r && it.r.status === 'done' && !Record.posOf(it.r.id)) row.appendChild(U.el('span', 'rc-badge new', T('NEW')));
       else if (it.show) row.appendChild(U.el('span', 'rc-chev', openShows[it.show] ? '▾' : '▸'));
       row.addEventListener('click', function () { sel = i; draw(); ok(); });
@@ -154,6 +182,7 @@ var Recordings = (function () {
     var el = $('rcSide'), it = items[sel];
     el.innerHTML = '';
     if (!it || it.head) return;
+    if (it.rule) return ruleSide(it.rule, el);
     var r = it.r || it.list[0], mt = metaOf(it);
     // TMDB's backdrop behind the top of the panel, and its poster; else the channel's logo.
     var bd = mt && (mt.backdropHd || mt.backdrop);
@@ -164,6 +193,12 @@ var Recordings = (function () {
     if (mt) { var f0 = [mt.year, mt.genre, mt.rating ? '★ ' + mt.rating : ''].filter(Boolean).join('   ·   '); if (f0) el.appendChild(U.el('div', 'rc-tmdb', f0)); }
     if (r.ep && !it.show) el.appendChild(U.el('div', 'rc-ep', r.ep));
     if (r.channel && r.channel !== r.title) el.appendChild(U.el('div', 'rc-ch', RAW(r.channel)));
+    if (it.later) {
+      el.appendChild(U.el('div', 'rc-facts', T('{n} scheduled', { n: it.list.length }) + '   ·   ' + T('next {x}', { x: Record.whenOf(it.list[0]) })));
+      var u = Record.rules.filter(function (x) { return x.id === it.list[0].rule; })[0];
+      if (u) el.appendChild(U.el('div', 'rc-facts', RecRules.describe(u)));
+      return;
+    }
     if (it.show) {
       var total = 0, bytes = 0; it.list.forEach(function (x) { total += x.dur || 0; bytes += x.bytes || 0; });
       el.appendChild(U.el('div', 'rc-facts', T('{n} recordings', { n: it.list.length }) + '   ·   ' + len(total) + '   ·   ' + Record.sizeOf(bytes)));
@@ -198,11 +233,27 @@ var Recordings = (function () {
       el.appendChild(w);
     }
   }
+  // A rule on the right: what it records, and what it has scheduled and recorded.
+  function ruleSide(u, el) {
+    el.classList.remove('has-bd');
+    el.appendChild(U.el('h2', '', RAW(u.title || u.channel)));
+    el.appendChild(U.el('div', 'rc-meta', u.kind === 'series' ? T('Records every episode') : T('Records at a set time')));
+    el.appendChild(U.el('div', 'rc-facts', RecRules.describe(u)));
+    var mine = Record.recs.filter(function (r) { return r.rule === u.id; });
+    var soon = mine.filter(function (r) { return r.status === 'scheduled'; }).sort(function (a, b) { return a.start - b.start; });
+    var got = mine.filter(function (r) { return r.status === 'done'; }).length;
+    el.appendChild(U.el('div', 'rc-facts', T('{n} scheduled', { n: soon.length }) + '   ·   ' + T('{n} recorded', { n: got })));
+    if (soon[0]) el.appendChild(U.el('div', 'rc-facts', T('Next: {x}', { x: Record.whenOf(soon[0]) + (soon[0].channel !== u.channel ? '  ·  ' + soon[0].channel : '') })));
+    var left = RecRules.skippedOf(u.id);
+    if (left) el.appendChild(U.el('div', 'rc-err', T('{n} left out: more at once than your provider allows', { n: left })));
+    if (u.kind === 'series' && !soon.length) el.appendChild(U.el('p', 'rc-plot', T('Nothing coming up in the guide yet.  TiviBro looks again whenever the guide loads, and every half hour.')));
+  }
   function hints() {
     if (!open_ || Views.tab !== 'recordings') return;
     if (picking) { var n = Object.keys(picking).length; return UI.hints([['', 'OK  tick or untick', 'ok'], ['red', n ? T('Delete {n}', { n: n }) : 'Delete'], ['', 'Back  done', 'back']]); }
     var it = items[sel];
     if (!it) return UI.hints([['', 'Back  menu', 'back']]);
+    if (it.rule) return UI.hints([['', 'OK  change or stop', 'ok'], ['', 'Back  menu', 'back'], ['red', 'Options']]);
     var okSay = it.show ? (openShows[it.show] ? 'OK  close' : 'OK  open') : it.r.status === 'scheduled' ? 'OK  options' : it.r.bytes > 0 ? (Record.posOf(it.r.id) && seen(it.r) > 0.02 && seen(it.r) < (U.watchedFrac ? U.watchedFrac() : 0.9) ? 'OK  resume' : 'OK  watch') : 'OK  options';
     UI.hints([['', okSay, 'ok'], ['', 'Hold OK  options', 'hold'], ['', 'Back  menu', 'back'], ['red', 'Options']]);
   }
@@ -212,6 +263,7 @@ var Recordings = (function () {
   function ok() {
     var it = items[sel];
     if (!it || it.head) return;
+    if (it.rule) { if (!picking) RecRules.options(it.rule); return; }
     if (picking) { if (it.r && it.r.status === 'recording') { U.toast(T('Stop a recording before deleting it')); return; } if (it.r) { if (picking[it.r.id]) delete picking[it.r.id]; else picking[it.r.id] = 1; draw(); } else if (it.show) { openShows[it.show] = true; render(); } return; }
     if (it.show) { openShows[it.show] = !openShows[it.show]; render(); return; }
     if (it.r.bytes > 0 && (it.r.status === 'done' || it.r.status === 'recording')) return watch(it.r, false);
@@ -221,10 +273,14 @@ var Recordings = (function () {
   function options() {
     var it = items[sel];
     if (!it || it.head) return;
+    if (it.rule) return RecRules.options(it.rule);
     var out = [];
     if (it.show) {
       out.push({ label: openShows[it.show] ? 'Close' : 'Show its recordings', icon: 'folder', action: function () { openShows[it.show] = !openShows[it.show]; render(); } });
-      out.push({ label: T('Delete all {n}', { n: it.list.length }), icon: 'trash', action: function () { ask(it.list); } });
+      // A rule's recordings still to come: the rule is what to change (deleting them, the rule would schedule them again).
+      var u0 = it.later && Record.rules.filter(function (x) { return x.id === it.list[0].rule; })[0];
+      if (u0) out.push({ label: 'Change or stop the rule…', icon: 'edit', sub: RecRules.describe(u0), action: function () { RecRules.options(u0); } });
+      else out.push({ label: T('Delete all {n}', { n: it.list.length }), icon: 'trash', action: function () { ask(it.list); } });
     } else {
       var r = it.r, p = Record.posOf(r.id);
       if (r.bytes > 0 && r.status === 'done') {
@@ -240,7 +296,16 @@ var Recordings = (function () {
       if (p && r.status === 'done') out.push({ label: 'Mark as not watched', icon: 'eye', action: function () { Record.forget(r.id); render(); } });
     }
     out.push({ label: 'Select several…', icon: 'check', sub: T('to delete more than one'), action: function () { picking = {}; if (it.r && it.r.status !== 'recording') picking[it.r.id] = 1; draw(); } });
+    out.push(newItem());
     UI.menu(RAW(it.show ? it.title : it.r.title), out, null, { sub: it.r ? Record.whenOf(it.r) : '' });
+  }
+  /* New recording…: a custom recording on the channel playing or played last (the guide's Hold OK menu has it for any
+     channel). */
+  function newItem() {
+    var c = Views.playing || Views.lastPlayed;
+    return { label: 'New recording…', icon: 'rec', sub: c ? RAW(Library.name(c)) : T('Hold OK on a channel in the guide'), action: function () {
+      if (c) RecRules.timeForm(c); else U.toast(T('In the guide, Hold OK on a channel and choose Custom recording'), 5000);
+    } };
   }
   function ask(list) {
     list = list.filter(function (r) { return r.status !== 'recording'; });
