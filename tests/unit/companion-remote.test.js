@@ -59,6 +59,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('actions and text go through, text cleaned', n.cmds.length === 2 && n.cmds[0].action === 'guide' && n.cmds[1].text === 'michigan b', JSON.stringify(n.cmds));
   let e = await C.call(cred, 'POST', '/v1/key', { key: 'power' }).catch((x) => x);
   ok('keys TiviBro doesn\'t know are refused', e.code === 'bad');
+  // The phone's Home button (the TV's start screen): it said "unknown action".
+  const home = await C.call(cred, 'POST', '/v1/action', { action: 'home' }).catch((x) => x);
+  ok('Home from the phone is an action the TV takes', !home.code, JSON.stringify(home));
   e = await C.call(cred, 'POST', '/v1/action', { action: 'exit-app-and-format' }).catch((x) => x);
   ok('so are actions', e.code === 'bad');
 

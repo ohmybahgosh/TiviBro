@@ -187,6 +187,17 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     ok('...with dialogue boost, the sound language and the box\'s player settings (frame rate, decoder, tunneling, passthrough, buffer) sent to the box, and the tracks callback once they are known', bv.opened && bv.opened.o.fx && bv.opened.o.fx.b === 'medium' && bv.opened.o.lang === 'fr' && bv.opened.o.box && bv.opened.o.box.rate === 'stay' && bv.opened.o.box.wait === 2 && bv.opened.o.box.tunnel === true && bv.opened.o.box.pass === false && bv.picked === 1, JSON.stringify(bv.opened) + ' picked ' + bv.picked);
     ok('...and AC-3 isn\'t converted on a box with its own player', bv.noAc3 === false, String(bv.noAc3));
     ok('...and detach gives the element back, the box\'s player stopped', bv.back && bv.back.own && bv.back.t === 0 && bv.back.stops >= 1 && bv.back.bg === '' && bv.back.op === '', JSON.stringify(bv.back));
+    // A sound the box can't play (AC-3 on a Shield while its effects decode the sound): the player is told once.
+    const ns = await page.evaluate(async () => {
+      const v = document.createElement('video'); document.body.appendChild(v); Store.settings.boxPlayer = true;
+      const got = [];
+      BoxVideo.attach(v, 'http://127.0.0.1:47811/x/live.ts', { live: true, unplayable: (c, ch) => got.push(c + '/' + ch) });
+      Object.assign(window.__box, { state: 'ready', playing: true, w: 1920, h: 1080, audio: [{ id: '1:0', codec: 'audio/ac3', ch: 6, on: false, ok: false }] });
+      await new Promise((r) => setTimeout(r, 700));
+      BoxVideo.detach(); v.remove(); Store.settings.boxPlayer = false;
+      return got;
+    });
+    ok('...and a sound the box can\'t play is reported once, so the converter takes it (AC-3 on a Shield with dialogue boost)', ns.length === 1 && ns[0] === 'ac3/6', JSON.stringify(ns));
     ok('...and the guide opens (or waits for the channels)', g.tab === 'guide' || (!g.n && g.pending === 'guide'), JSON.stringify(g));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));

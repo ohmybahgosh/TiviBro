@@ -312,7 +312,7 @@ function create(opts) {
   /* ---------- remote and Play on TV ---------- */
   var KEYS = ['ok', 'hold', 'up', 'down', 'left', 'right', 'back', 'chup', 'chdown', 'playpause', 'stop', 'rew', 'ff', 'info', 'red', 'green', 'yellow', 'blue',
     'num0', 'num1', 'num2', 'num3', 'num4', 'num5', 'num6', 'num7', 'num8', 'num9'];
-  var ACTIONS = ['guide', 'search', 'settings', 'live', 'movies', 'shows', 'last', 'fav', 'favorites', 'recents', 'audio', 'picture', 'exit', 'restart', 'reconnect', 'list', 'panel', 'osd', 'menu'];
+  var ACTIONS = ['home', 'guide', 'search', 'settings', 'live', 'movies', 'shows', 'last', 'fav', 'favorites', 'recents', 'audio', 'picture', 'exit', 'restart', 'reconnect', 'list', 'panel', 'osd', 'menu'];
   var CMD_TTL = 40000, HOLD = 20000;
 
   /* TiviBro running and on screen.  Sent to the background (Home, another input or app), webOS soon pauses it:

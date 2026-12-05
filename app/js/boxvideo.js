@@ -8,7 +8,7 @@
    The box draws the picture under the page: while it plays, the video element and everything around it are
    transparent, and the picture is placed where the element is (Platform.box.rect).  Behind Settings > Playback >
    Use the box's own player (boxPlayer), off until it has been tried on boxes.  Nothing of this on webOS.
-   attach(video, url, opts{ ua, start, live, tracks(), fx, lang, box }), detach(video), on(). */
+   attach(video, url, opts{ ua, start, live, tracks(), unplayable(codec, channels), fx, lang, box }), detach(video), on(). */
 var BoxVideo = (function () {
   'use strict';
   var PROPS = ['currentTime', 'duration', 'paused', 'buffered', 'readyState', 'videoWidth', 'videoHeight', 'seeking', 'ended', 'error',
@@ -39,8 +39,21 @@ var BoxVideo = (function () {
     if (s.err && !o.err) fire('error');
     // The tracks known: the player picks the preferred one (preferAudio), as after the element's addtrack.
     if ((s.audio || []).length && !(o.audio || []).length && att.tracks) att.tracks();
+    /* Tracks known but none the box can play (ok false), once: AC-3 on a Shield, which has no AC-3 decoder, while
+       dialogue boost has the sound decoded on the box, or with surround to the receiver off.  The player then sends
+       the sound through the converter (player.js boxSound). */
+    var aud = s.audio || [];
+    if (!att.noSound && s.state === 'ready' && aud.length && !aud.some(function (a) { return a.ok; }) && att.unplayable) {
+      att.noSound = true;
+      att.unplayable(soundCodec(aud[0].codec), +aud[0].ch || 2);
+    }
     texts(s);
     place();
+  }
+  // A Media3 sound type as the codec names caps.js and the converter use: 'audio/ac3' -> 'ac3', 'audio/vnd.dts' -> 'dts'.
+  function soundCodec(mime) {
+    var m = String(mime || '').toLowerCase().replace(/^audio\//, '');
+    return m === 'vnd.dts' || m === 'vnd.dts.hd' ? 'dts' : m === 'true-hd' ? 'truehd' : m === 'mp4a-latm' ? 'aac' : m;
   }
   /* The picture where the video element is, sent when it moved (the guide's corner, full screen, a preview). */
   function place() {
@@ -100,7 +113,8 @@ var BoxVideo = (function () {
   function attach(video, url, opts) {
     detach();
     opts = opts || {};
-    att = { video: video, snap: {}, seeking: false, rect: '', hid: [], faded: clear(video), tracks: typeof opts.tracks === 'function' ? opts.tracks : null };
+    att = { video: video, snap: {}, seeking: false, rect: '', hid: [], faded: clear(video), tracks: typeof opts.tracks === 'function' ? opts.tracks : null,
+      unplayable: typeof opts.unplayable === 'function' ? opts.unplayable : null };
     /* The element itself unseen: with no source of its own, Android's WebView draws its grey "play" picture in it,
        over the box's picture (seen on a Shield).  Its place on the page still sets where the picture goes. */
     att.opacity = video.style.opacity; video.style.opacity = '0';

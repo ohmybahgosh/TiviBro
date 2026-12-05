@@ -693,6 +693,22 @@ var Player = (function () {
     var s = Store.settings;
     return { rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, buffer: s.boxBuffer || 'normal' };
   }
+  /* The box's own player can't play any of this channel's sounds (boxvideo.js): a Shield has no AC-3 decoder, so
+     with dialogue boost on (the sound decoded on the box) or surround to the receiver off, Dolby Digital went silent.
+     A live channel goes through the converter once (AAC on a box, convert.js noAc3). */
+  function boxSound(codec, channels) {
+    var my = token;
+    if (!cur || !cur.live || cur.timeshift || cur.convTried || !window.Convert || !Convert.on()) {
+      if (cur && !cur.warned) { cur.warned = true; notice(window.Convert ? Convert.noSound(Caps.unplayable(codec, channels) || String(codec).toUpperCase()) : 'No sound'); }
+      return;
+    }
+    cur.convTried = true;
+    Log.info('player', 'The box can\'t play this channel\'s ' + codec + ' sound as it is set up: through the audio converter');
+    cur.media = merge(cur.media, { audio: [codec], channels: channels });
+    /* The converter does the boost then, as on webOS (stereo AAC), and the box plays that as it is: the box's own
+       effects on the converter's 5.1 AAC failed to decode on the Shield ("playback stalled"). */
+    Convert.planLive(liveSrc(), codec, channels, 0).then(function (pl) { livePlan(pl, my, codec); });
+  }
   function nativeEngine(url, tracks, conv) {
     // HTTPS on the TV's own player can fail on self-signed or unusual certificates, which IPTV
     // panels often have.  The helper accepts them and passes Range requests through for seeking.
@@ -703,8 +719,8 @@ var Player = (function () {
     // On a box with its own player on (boxvideo.js): the box plays it, behind this element.
     var onBox = typeof BoxVideo !== 'undefined' && BoxVideo.on();
     function loadNative(resolved) {
-      if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live, tracks: tracks,
-        fx: window.Dialog ? Dialog.fx() : null, lang: Store.settings.audioLang || '', box: boxOpts() });
+      if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live, tracks: tracks, unplayable: conv ? null : boxSound,
+        fx: window.Dialog && !(conv && conv.fx) ? Dialog.fx() : null, lang: Store.settings.audioLang || '', box: boxOpts() });
       video.src = conv ? play : resolved; video.load();
     }
     // Resolve the provider entry URL once. Both playback and subtitle ranges use
