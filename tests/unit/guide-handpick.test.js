@@ -4,13 +4,13 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),acorn=require('
 const src=fs.readFileSync('app/js/epg.js','utf8');
 const ast=acorn.parse(src,{ecmaVersion:2016});
 const init=ast.body.find(n=>n.type==='VariableDeclaration').declarations[0].init.callee.body.body;
-const names=['handId','missing','epgId','own'];
+const names=['handId','missing','epgId','own','given'];
 const code=init.filter(n=>n.type==='FunctionDeclaration'&&names.includes(n.id.name)).map(n=>src.slice(n.start,n.end)).join('\n');
 let fails=0;
 function check(name,fn){try{fn();console.log('PASS '+name);}catch(e){fails++;console.error('FAIL '+name+': '+e.message);}}
 function world(map){
   const chans=[{k:'cw',n:'CW | DETROIT 50 WKBD',epg:'CWWKBD.us'},{k:'abc',n:'ABC | DETROIT',epg:'abc.us'},{k:'pl',n:'Pluto US | Crime',epg:''}];
-  const c={PUB_ID:/^\w+:[A-Z]{2}\//,pubMatched:{},matched:{},alias:{},votes:{},
+  const c={PUB_ID:/^\w+:[A-Z]{2}\//,pubMatched:{},matched:{},alias:{},votes:{},doubt:{},
     live:id=>id==='abc.us'||id==='good.us',shortAllowed:()=>false,
     Store:{edits:{epgMap:map}},P:()=>({}),PL:()=>({}),
     PubEpg:{conf:()=>({on:true}),appId:()=>''},

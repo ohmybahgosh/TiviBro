@@ -3151,6 +3151,8 @@ var Views = (function () {
     items.push({ label: 'Sleep timer', sub: sleepAt ? T('Stops at {x}', { x: U.hhmm(sleepAt) }) : 'Off', action: sleepMenu });
     items.push({ label: 'Stream info', sub: 'and the buffer', action: function () { streamInfo(); } });
     items.push({ label: 'Reconnect stream', action: function () { Player.retryNow(); } });
+    // An Android box: Picture in picture and Watch in another player (boxapp.js).
+    if (typeof BoxApp !== 'undefined') items = items.concat(BoxApp.menuItems());
     items.forEach(function (it) { it.tab = 'Sound and picture'; });
     if (mode === 'live' && playing) items = items.concat(chanItems(playing, curGroup).filter(Boolean));
     // A Plex title: Plex's own options first, on their own tab (quality, audio, subtitles, playback info, episodes).

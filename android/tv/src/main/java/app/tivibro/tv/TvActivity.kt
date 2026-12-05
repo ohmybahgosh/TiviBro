@@ -16,6 +16,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
 
 /**
  * TiviBro on an Android TV box: the TV app (app/, as assets under web/) in a full-screen WebView, the same page
@@ -25,8 +26,10 @@ import androidx.webkit.WebViewAssetLoader
  * as webOS's key codes are sent in as those codes ([KEYS]).
  */
 class TvActivity : Activity() {
-    private lateinit var web: WebView
+    lateinit var web: WebView
+        private set
     private lateinit var box: BoxPlayer
+    private lateinit var root: android.widget.FrameLayout
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +43,8 @@ class TvActivity : Activity() {
         root.addView(web)
         setContentView(root)
         box = BoxPlayer(this, root, web)
+        root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, orr, ob -> if (r - l != orr - ol || b - t != ob - ot) sized(r - l, b - t) }
+        this.root = root
         hideBars()
         /* The TV app at https://appassets.androidplatform.net/web/..., from the APK's assets/web/.  A path handler is
            given the path after its prefix ("index.html"), and AssetsPathHandler opens that from the assets' root, so
@@ -128,9 +133,47 @@ class TvActivity : Activity() {
         try { @Suppress("DEPRECATION") startActivityForResult(ask, VOICE) } catch (e: Exception) { open("tivibro://search") }
     }
 
-    @Deprecated("Activity's own result call, used for the speech recogniser (listen)")
+    /* A file from the box's storage or a USB stick, with the box's own file picker (Settings > Playlists and accounts >
+       Add a playlist file from the box): copied into the app's cache (picked/), where the helper reads it
+       (service/live.js picked), and the page told (the tivibro-picked event: { path, name } or { error }).  Boxes
+       without Android's picker may have a file manager that answers GET_CONTENT; with neither, error is "none". */
+    fun pickFile() {
+        val open = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        val get = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        // Android TV's stand-ins for the picker only say it isn't there (seen on the onn 4K Pro): they don't count.
+        fun real(i: Intent) = packageManager.queryIntentActivities(i, 0).filter { !it.activityInfo.packageName.contains("frameworkpackagestubs") }
+        val ask = listOf(open, get).map { it to real(it) }.firstOrNull { it.second.isNotEmpty() }
+        if (ask == null) { picked(JSONObject().put("error", "none")); return }
+        val (i, who) = ask
+        // One that answers: straight to it; several (a file manager beside Android's): the box asks which.
+        val go = if (who.size == 1) i.setClassName(who[0].activityInfo.packageName, who[0].activityInfo.name) else Intent.createChooser(i, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS,
+            packageManager.queryIntentActivities(i, 0).filter { it.activityInfo.packageName.contains("frameworkpackagestubs") }.map { android.content.ComponentName(it.activityInfo.packageName, it.activityInfo.name) }.toTypedArray())
+        try { @Suppress("DEPRECATION") startActivityForResult(go, PICK) } catch (e: Exception) { picked(JSONObject().put("error", "none")) }
+    }
+    // The picked file copied in the background (at most 40 MB, as a playlist file), then the page told.
+    private fun copyPicked(uri: android.net.Uri) {
+        Thread {
+            val out = JSONObject()
+            try {
+                val name = contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: "playlist.m3u"
+                val dir = java.io.File(cacheDir, "picked").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+                val to = java.io.File(dir, java.util.UUID.randomUUID().toString() + ".m3u")
+                var n = 0L
+                contentResolver.openInputStream(uri)?.use { input -> to.outputStream().use { o ->
+                    val buf = ByteArray(65536)
+                    while (true) { val r = input.read(buf); if (r < 0) break; n += r; if (n > 40L * 1024 * 1024) break; o.write(buf, 0, r) }
+                } } ?: throw java.io.IOException("unreadable")
+                if (n > 40L * 1024 * 1024) { to.delete(); out.put("error", "big") } else out.put("path", to.absolutePath).put("name", name)
+            } catch (e: Exception) { out.put("error", "read") }
+            runOnUiThread { picked(out) }
+        }.start()
+    }
+    private fun picked(o: JSONObject) { web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tivibro-picked',{detail:$o}))", null) }
+
+    @Deprecated("Activity's own result call, used for the speech recogniser (listen) and the file picker (pickFile)")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == PICK) { data?.data?.takeIf { resultCode == RESULT_OK }?.let { copyPicked(it) } ?: picked(JSONObject().put("error", "cancel")); return }
         if (requestCode != VOICE || resultCode != RESULT_OK) return
         val words = data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty()
         if (words.isNotEmpty()) open("tivibro://search?q=" + java.net.URLEncoder.encode(words, "UTF-8").replace("+", "%20"))
@@ -165,6 +208,68 @@ class TvActivity : Activity() {
         box.stop(); box.tilesStop()
         web.destroy()
         super.onDestroy()
+    }
+
+    /* ---------- Picture in picture ----------
+       The picture keeps playing in a small window over the box's home screen and other apps: Home while a channel or
+       a video plays full screen (when the page allows it, [pipReady]), or Options > Picture in picture ([pip]).  The
+       page is laid out 1920 wide for the whole screen, so in the small window the WebView keeps the screen's size and
+       is drawn smaller (scaleX/scaleY from its top left corner), and the box's own player is placed again (BoxPlayer.refit).
+       The page is told (the tivibro-pip event) so it hides everything but the picture.  Boxes without picture in picture
+       (most Fire TV models) say so through [pipCan]. */
+    /** Full screen playback is on, so Home may shrink it into picture in picture (Bridge.pipReady). */
+    @Volatile var pipOk = false
+    // The window's size outside picture in picture: what the WebView keeps while the window is small.
+    private var fullW = 0
+    private var fullH = 0
+    // Does this box do picture in picture at all?
+    fun pipCan(): Boolean = android.os.Build.VERSION.SDK_INT >= 26 && packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    // The small window's shape: the screen's (the page draws the picture inside it as on the full screen).
+    private fun pipParams(): android.app.PictureInPictureParams {
+        val w = if (fullW > 0) fullW else resources.displayMetrics.widthPixels
+        val h = if (fullH > 0) fullH else resources.displayMetrics.heightPixels
+        val b = android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(w, h))
+        // Android 12 and newer shrink it themselves on Home, smoothly, while the page allows it.
+        if (android.os.Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(pipOk && pipAuto)
+        return b.build()
+    }
+    /** Home shrinks the picture (the viewer's setting, Settings > Playback; the page passes it with pipReady). */
+    @Volatile var pipAuto = true
+    // The page says whether Home may shrink the picture now.
+    fun pipReady(on: Boolean, auto: Boolean) {
+        if (on == pipOk && auto == pipAuto) return
+        pipOk = on; pipAuto = auto
+        if (pipCan()) try { setPictureInPictureParams(pipParams()) } catch (e: Exception) {}
+    }
+    /** Into picture in picture now (Options > Picture in picture).  False when the box can't. */
+    fun pip(): Boolean = pipCan() && try { enterPictureInPictureMode(pipParams()) } catch (e: Exception) { false }
+    // Home on Android 8 to 11 (12 and newer shrink by themselves, see pipParams).
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (android.os.Build.VERSION.SDK_INT < 31 && pipOk && pipAuto) pip()
+    }
+    override fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(inPip, newConfig)
+        sized(root.width, root.height)
+    }
+    // What the page was last told (tivibro-pip): said from sized, which every change goes through (on the Shield the
+    // mode's own callback didn't come, the window's new size did).
+    private var toldPip = false
+    // The window changed size: the WebView at the full screen's size drawn to fit the small window, or back.
+    private fun sized(w: Int, h: Int) {
+        if (w <= 0 || h <= 0) return
+        if (isInPictureInPictureMode != toldPip) {
+            toldPip = isInPictureInPictureMode
+            web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tivibro-pip',{detail:$toldPip}))", null)
+        }
+        val small = isInPictureInPictureMode && fullW > 0 && fullH > 0
+        if (!small) { fullW = w; fullH = h }
+        web.pivotX = 0f; web.pivotY = 0f
+        web.scaleX = if (small) w.toFloat() / fullW else 1f
+        web.scaleY = if (small) h.toFloat() / fullH else 1f
+        val want = if (small) android.widget.FrameLayout.LayoutParams(fullW, fullH) else android.widget.FrameLayout.LayoutParams(-1, -1)
+        if (web.layoutParams?.width != want.width || web.layoutParams?.height != want.height) web.layoutParams = want
+        web.post { box.refit() }
     }
 
     /** What the page can ask of the app (window.TiviBroAndroid).  Called on the WebView's own thread. */
@@ -297,6 +402,34 @@ class TvActivity : Activity() {
         /** Brings up the box's keyboard for the page's focused text box (search.js: only when OK is pressed there). */
         @JavascriptInterface fun keyboard() { activity.runOnUiThread { activity.showKeyboard() } }
 
+        /** Picture in picture (TvActivity.pip): can the box, Home may shrink now (and the viewer allows it), shrink now. */
+        @JavascriptInterface fun pipCan(): Boolean = activity.pipCan()
+        @JavascriptInterface fun pipReady(on: Boolean, auto: Boolean) { activity.runOnUiThread { activity.pipReady(on, auto) } }
+        @JavascriptInterface fun pip() { activity.runOnUiThread { if (!activity.pip()) activity.web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tivibro-pip-failed'))", null) } }
+
+        /** Options > Watch in another player: the stream (through the helper, so the playlist's User-Agent and headers
+            still go with it) handed to a video player the viewer picks.  [posMs] where a movie was (MX Player, Just
+            Player and others start there).  False when no other player is installed. */
+        @JavascriptInterface fun openExternal(url: String, title: String, mime: String, posMs: Double): Boolean {
+            val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(url), mime.ifBlank { "video/*" })
+                .putExtra("title", title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+            if (posMs > 0) i.putExtra("position", posMs.toInt())
+            val others = app.packageManager.queryIntentActivities(i, 0).filter { it.activityInfo.packageName != app.packageName && !it.activityInfo.packageName.contains("frameworkpackagestubs") }
+            if (others.isEmpty()) return false
+            // The box's own chooser, without TiviBro in it: one installed player opens straight away.
+            val go = if (others.size == 1) i.setPackage(others[0].activityInfo.packageName)
+                else Intent.createChooser(i, title).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(activity.componentName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            activity.runOnUiThread { try { activity.startActivity(go) } catch (e: Exception) { activity.web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tivibro-external-failed'))", null) } }
+            return true
+        }
+
+        /** A file from the box's own file picker (TvActivity.pickFile); the answer comes as the tivibro-picked event. */
+        @JavascriptInterface fun pickFile() { activity.runOnUiThread { activity.pickFile() } }
+
+        /** The box's home screen rows (HomeRows.kt): does the box have them, and what they show now (boxapp.js). */
+        @JavascriptInterface fun homeCan(): Boolean = HomeRows.can(app)
+        @JavascriptInterface fun setHomeRows(json: String) { HomeRows.set(app, json) }
+
         /** Leaves TiviBro (the page's Exit). */
         @JavascriptInterface fun exit() { activity.runOnUiThread { activity.finish() } }
 
@@ -313,6 +446,8 @@ class TvActivity : Activity() {
 
         /** startActivityForResult's number for voice search (listen). */
         const val VOICE = 7
+        /** startActivityForResult's number for the file picker (pickFile). */
+        const val PICK = 8
 
         /** Remote buttons that open a screen: Guide the TV guide, DVR the recordings (launch.js actions). */
         val OPENS = mapOf(KeyEvent.KEYCODE_GUIDE to "tivibro://guide", KeyEvent.KEYCODE_DVR to "tivibro://view/recordings")

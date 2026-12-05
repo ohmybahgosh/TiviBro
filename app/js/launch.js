@@ -137,6 +137,8 @@ var Launch = (function () {
       case 'channel': { var c = channel(o); return c ? play(c) : U.toast('No channel ' + what(o) + ' in this playlist'); }
       case 'team': return team(o);
       case 'last': return Views.runAction('last', 'list');
+      // A movie or episode from the box's Continue watching row (boxapp.js), by its key there.
+      case 'resume': return typeof BoxApp !== 'undefined' && BoxApp.resume(String(o.q || '')) ? null : U.toast('That isn\'t in Continue watching any more');
       case 'guide': return Views.switchTab('guide');
       case 'search': Views.switchTab('search'); if (o.q) Search.query(String(o.q)); return;
       case 'settings': Views.switchTab('settings'); if (o.section) Settings.section(String(o.section)); return;

@@ -229,6 +229,12 @@ var Settings = (function () {
     // An Android box: its own player (app/js/boxvideo.js), for surround sound to the receiver and HDR.  On by default (store.js).
     if (onBox() && Platform.box) out.push(toggle('Use the box\'s own player', 'Plays with the box\'s own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won\'t play, turn it off.',
       function () { return !!s.boxPlayer; }, function (v) { s.boxPlayer = v; save(); Views.pipRestart(); }));
+    // Home while something plays full screen: keep it playing in a small window (boxapp.js).  On unless turned off.
+    if (onBox() && typeof BoxApp !== 'undefined' && BoxApp.pipCan()) out.push(toggle('Picture in picture on Home', 'Home while a channel or video plays full screen keeps it playing in a corner over the box\'s home screen and other apps.  OK on it there brings TiviBro back.',
+      function () { return s.boxPip !== false; }, function (v) { s.boxPip = v; save(); }));
+    // Continue watching and Favorites on the box's own home screen (boxapp.js).  On unless turned off.
+    if (onBox() && typeof BoxApp !== 'undefined' && BoxApp.homeCan()) out.push(toggle('Rows on the box\'s home screen', 'Movies and episodes you\'re part-way through in the box\'s Continue watching, and your Favorites in a row of their own on Android TV\'s home screen.',
+      function () { return s.boxHome !== false; }, function (v) { s.boxHome = v; save(); BoxApp.sendHome(); }));
     if (onBox() && Platform.box && s.boxPlayer) out.push(page('The box\'s player', 'Frame rate, surround sound, tunneled playback, decoders and buffer, for the box\'s own player.', 'The box\'s player', boxPlayerPage, function () { return boxRate() === 'off' ? T('Frame rate off') : T('Frame rate on'); }));
     if (Store.playlist.type === 'xtream') out.push(choice('Stream format', 'MPEG-TS usually switches channels faster.  HLS copes better with a weak connection.  One channel can have its own: hold OK on it > Stream format.',
       ['ts', 'm3u8'], ['MPEG-TS', 'HLS'], function () { return s.format; }, function (v) { s.format = v; save(); Views.pipRestart(); }));
@@ -1322,6 +1328,8 @@ var Settings = (function () {
     // From the phone app: its own Add a playlist form (AddPlaylistDialog), with the playlist type to pick.
     var addPl = phoneDoes('add-playlist', action('Add playlist…', 'Each playlist keeps its own groups, favorites, hidden items, guide and name rules.  Adding one from the phone app is easier: share your provider\'s link to it.', function () { App.setup('new'); }));
     out.push(addPl);
+    // An Android box: an M3U file from its storage or a USB stick, with the box's own file picker (boxapp.js).
+    if (onBox() && Platform.pickFile) out.push(action('Add a playlist file from the box…', 'An M3U file on the box\'s storage or a USB stick.  The box\'s file picker opens to choose it.', function () { BoxApp.pickPlaylist(); }));
     // Several playlists: each one's switch here too, without opening its page (discussion #36).
     if (s.playlists.length > 1) {
       out.push(head('Playlists on or off'));
@@ -2997,10 +3005,10 @@ var Settings = (function () {
       out.push(info('Released', (r.published ? when(Date.parse(r.published)) : '') + (r.size ? '   ' + (r.size / 1048576).toFixed(1) + ' MB' : '')));
       if (st.state === 'available') {
         // The one thing to do here: in the theme's "go" colour, with a NEW badge, so it isn't missed among the rows.
-        if (st.installer === 'hbchannel' || st.installer === 'android') { var go = action('Install ' + r.version + ' now', onBox() ? '' : 'Downloads it, checks its fingerprint and installs it through the Homebrew Channel.  TiviBro then restarts by itself, with all your settings.', function () {
+        if (st.installer === 'hbchannel' || st.installer === 'android' || (onBox() && st.installerWhy !== 'Google Play')) { var go = action('Install ' + r.version + ' now', onBox() ? '' : 'Downloads it, checks its fingerprint and installs it through the Homebrew Channel.  TiviBro then restarts by itself, with all your settings.', function () {
           UI.confirm('Install TiviBro ' + r.version + '?', 'Install and restart', function () { Update.install().catch(function (e) { U.toast(e.message, 6000); }); });
         }, function () { return 'NEW'; }); go.attn = true; out.push(go); }
-        else if (st.installer === '') out.push((function (x) { x.attn = true; return x; })(info('Install it from a computer or the Homebrew Channel', 'This TV can\'t install updates by itself (that needs a rooted TV with the Homebrew Channel).  The release page has the IPK and instructions: github.com/' + Update.REPO + '/releases')));
+        else if (st.installer === '' && !onBox()) out.push((function (x) { x.attn = true; return x; })(info('Install it from a computer or the Homebrew Channel', 'This TV can\'t install updates by itself (that needs a rooted TV with the Homebrew Channel).  The release page has the IPK and instructions: github.com/' + Update.REPO + '/releases')));
       }
       out.push(page('What\'s new', '', 'What\'s new in ' + r.version, function () {
         return (r.notes && r.notes.length ? r.notes : ['No notes for this release.']).map(function (n) { return info(n, ''); });
@@ -3349,9 +3357,13 @@ var Settings = (function () {
     // An update ready: first thing on the page, in the "go" colour, so it can't be missed (it was one row among many).
     var st = typeof Update !== 'undefined' ? Update.state : null, top = [];
     if (st && st.state === 'available' && st.latest) {
-      var v = st.latest.version, ready = st.installer === 'hbchannel'
-        ? action('TiviBro ' + v + ' is ready to install', 'Press OK to install it.  TiviBro restarts by itself, with all your settings.', function () { UI.confirm('Install TiviBro ' + v + '?', 'Install and restart', function () { Update.install().catch(function (e) { U.toast(e.message, 6000); }); }); }, function () { return 'NEW'; })
-        : info('TiviBro ' + v + ' is out', 'Install it from a computer or the Homebrew Channel');
+      /* A box installs with its own updater (installer 'android'), as a rooted TV does with the Homebrew Channel; it
+         said "Install it from a computer or the Homebrew Channel" on a Shield, as that line's value pill. */
+      var v = st.latest.version, self = st.installer === 'hbchannel' || st.installer === 'android' || (onBox() && st.installerWhy !== 'Google Play');   // a box not from Google Play installs itself, known or not yet
+      var ready = self
+        ? action('TiviBro ' + v + ' is ready to install', onBox() ? T('Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.') : 'Press OK to install it.  TiviBro restarts by itself, with all your settings.',
+          function () { UI.confirm('Install TiviBro ' + v + '?', 'Install and restart', function () { Update.install().catch(function (e) { U.toast(e.message, 6000); }); }); }, function () { return 'NEW'; })
+        : action('TiviBro ' + v + ' is out', onBox() ? T('Google Play updates TiviBro on this box.') : T('Install it from a computer or the Homebrew Channel'), function () {}, function () { return 'NEW'; });
       ready.attn = true; ready.keep = true; top.push(ready);
     }
     return top.concat([page('Fix a problem', 'Channels freeze, no guide, no sound, TiviBro closed or is slow: what to try first.', 'Fix a problem', fixes)].concat(about(),

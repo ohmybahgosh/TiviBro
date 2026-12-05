@@ -80,7 +80,7 @@ function reply(res, ALLOW, obj, keep, log) {
   });
 }
 
-var LIVE_ROUTES = { '/live/xtream': 1, '/live/m3u': 1, '/live/forget-file': 1, '/live/keep-files': 1, '/live/file-pack': 1, '/live/file-unpack': 1 };
+var LIVE_ROUTES = { '/live/xtream': 1, '/live/m3u': 1, '/live/forget-file': 1, '/live/keep-files': 1, '/live/file-pack': 1, '/live/file-unpack': 1, '/live/file-picked': 1 };
 
 /* Playlist files (m3ufiles.js) for the app: keep-files lets go of files no playlist uses ({ keep: addresses }),
    file-pack answers a file for a backup ({ u } -> { gz }), file-unpack puts one back from a backup ({ u, gz }). */
@@ -96,6 +96,23 @@ function fileRoute(route, q, u, res, ALLOW, log) {
   M3uFiles.unpack(u, q.gz, function (e) { send(res, ALLOW, e ? 400 : 200, e ? { error: e.message } : { ok: true }); });
 }
 
+/* An M3U file picked on an Android box (android/tv TvActivity.pickFile copies it to the app's cache, picked/): kept as
+   a playlist file like one sent from the phone ({ path } -> { ref, channels }), and the copy let go.  Only a file in
+   that folder: never a way to read anything else. */
+function picked(q, res, ALLOW, log) {
+  var base = process.env.TMPDIR ? require('path').join(process.env.TMPDIR, 'picked') + require('path').sep : '';
+  var f = require('path').resolve(String(q && q.path || ''));
+  if (!base || f.indexOf(base) !== 0) return send(res, ALLOW, 400, { error: 'not a picked file' });
+  require('fs').readFile(f, 'utf8', function (e, text) {
+    require('fs').unlink(f, function () {});
+    if (e) return send(res, ALLOW, 404, { error: 'The file wasn\'t there any more.  Pick it again.' });
+    M3uFiles.save(text, function (e2, r) {
+      if (log) log({ lv: e2 ? 'warn' : 'info', event: 'playlist file from the box', channels: r && r.channels, error: e2 ? e2.message : null });
+      send(res, ALLOW, e2 ? 400 : 200, e2 ? { error: e2.message } : r);
+    });
+  });
+}
+
 function handle(req, res, ALLOW, log, port) {
   var route = req.url.split('?')[0];
   if (req.method !== 'POST' || !LIVE_ROUTES[route]) return send(res, ALLOW, 404, { error: 'unknown live route' });
@@ -109,6 +126,7 @@ function handle(req, res, ALLOW, log, port) {
     var u = String(q && q.u || ''), uc = String(q && q.uc || '');
     // A playlist sent as a file (m3ufiles.js, discussion #246): read from TiviBro's storage; forget-file: its playlist was removed.
     var isFile = route !== '/live/xtream' && M3uFiles.isRef(u);
+    if (route === '/live/file-picked') return picked(q, res, ALLOW, log);
     if (route === '/live/forget-file') { if (isFile) M3uFiles.remove(u); return send(res, ALLOW, 200, { ok: true }); }
     if (route === '/live/keep-files' || route === '/live/file-pack' || route === '/live/file-unpack') return fileRoute(route, q, u, res, ALLOW, log);
     if (!isFile && (!mine.test(u) || (route === '/live/xtream' && !mine.test(uc)))) return send(res, ALLOW, 400, { error: 'not a relay address' });

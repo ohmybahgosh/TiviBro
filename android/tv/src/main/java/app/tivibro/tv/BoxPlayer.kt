@@ -237,9 +237,20 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     /* The picture where the page's video element is: its rectangle in the page's CSS pixels, and the page's width
        (window.innerWidth), so it scales to the WebView's real pixels whatever the box's density. */
     fun rect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) {
-        val k = if (pageWidth > 0) web.width / pageWidth else 1.0
+        page = doubleArrayOf(x, y, w, h, pageWidth)
+        val k = scale(pageWidth)
         area = intArrayOf((x * k).toInt(), (y * k).toInt(), (w * k).toInt().coerceAtLeast(1), (h * k).toInt().coerceAtLeast(1))
         fit()
+    }
+    // The page's last rect, kept so the picture can be placed again when the window changes size (refit).
+    private var page: DoubleArray? = null
+    /* Screen pixels per CSS pixel: the WebView's width as drawn (in picture-in-picture the activity keeps the WebView
+       at the screen's size and shrinks it with scaleX, see TvActivity.pip), over the page's width. */
+    private fun scale(pageWidth: Double): Double = if (pageWidth > 0) web.width * web.scaleX / pageWidth else 1.0
+    /** The picture placed again after the window changed size (picture-in-picture in and out). */
+    fun refit() {
+        page?.let { rect(it[0], it[1], it[2], it[3], it[4]) }
+        tilePages.toMap().forEach { (id, r) -> tileRect(id, r[0], r[1], r[2], r[3], r[4]) }
     }
     /* The picture exactly where the page says (boxvideo.js picture()): the page works out Original, Fill, Zoom and the
        fixed shapes (player.js aspectFit) from the video's size in the snapshot, so the surface is never stretched to a
@@ -319,12 +330,16 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     /** Where the box is on the page (its CSS pixels and the page's width, as [rect]). */
     fun tileRect(id: String, x: Double, y: Double, w: Double, h: Double, pageWidth: Double) {
         val t = tiles[id] ?: return
-        val k = if (pageWidth > 0) web.width / pageWidth else 1.0
+        tilePages[id] = doubleArrayOf(x, y, w, h, pageWidth)
+        val k = scale(pageWidth)
         val lp = FrameLayout.LayoutParams((w * k).toInt().coerceAtLeast(1), (h * k).toInt().coerceAtLeast(1))
         lp.leftMargin = (x * k).toInt(); lp.topMargin = (y * k).toInt()
         t.view.layoutParams = lp
     }
+    // Each tile's last rect on the page, for refit.
+    private val tilePages = HashMap<String, DoubleArray>()
     fun tileStop(id: String) {
+        tilePages.remove(id)
         val t = tiles.remove(id) ?: return
         t.player.release(); root.removeView(t.view)
         if (tiles.isEmpty() && player == null) web.setBackgroundColor(Color.BLACK)

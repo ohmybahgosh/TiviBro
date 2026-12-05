@@ -16,6 +16,10 @@ var Tidy = (function () {
   var LN = LET + '0-9';
   var DIVIDER_RE = new RegExp('^\\s*[^' + LN + '\\s]{2,}.*[^' + LN + '\\s]{2,}\\s*$|^\\s*[-=#*~_•·]{3,}');
   var PLAIN_RE = new RegExp('[^' + LN + '\\s|:\\[\\]()\\/&+-]+', 'g');
+  /* Groups that belong to no country though they sit among one country's groups: league passes, events, replays,
+     streaming services' event slots, free streaming apps' channels and adult channels ("ESPN +", "FloHockey", "NCAA Football", "PPV Events" under a
+     section of UK groups were counted as UK, and the guide fill-in fetched the UK's guide for them). */
+  var NO_COUNTRY_RE = /\b(ncaa\w*|nfl|nba|wnba|nhl|mlb|mls|ahl|ohl|whl|chl|epl|efl|uefa|laliga|la liga|serie a|bundesliga|ligue 1|eredivisie|ppv|pay-?per-?view|pass|replays?|events?|espn ?\+|espn plus|flo ?(?:sports|hockey|racing|college|football|wrestling|grappling)?|dazn|fubo|peacock|paramount ?\+|sec ?\+|acc ?extra|big ?10|big ?ten|b1g|racex?|racing|f1|formula|nascar|indycar|motogp|ufc|wwe|aew|boxing|wrestling|adults?|xxx|18\+|for adults|tubi|pluto(?: ?tv)?|samsung tv|xumo|stirr|distro ?tv|roku channel)(?=\W|$)/i;
   var WORD_RE = new RegExp('[^' + LN + '\\s\\/-]+', 'g');
   var CITY_JUNK_RE = new RegExp('[^' + LET + "\\s.'&-]", 'g');
   var TITLE_RE = new RegExp("(^|[\\s\\-'])[" + LET + ']', 'g');
@@ -167,11 +171,11 @@ var Tidy = (function () {
 
     function countryMap() {
       return once('cc', function () {
-        var m = {}, section = '', sec = 0, secOf = {}, own = {};
+        var m = {}, section = '', sec = 0, secOf = {}, own = {}, names = {};
         groups.forEach(function (g) {
           var plain = String(g.name || '').replace(PLAIN_RE, ' ').trim();
           if (isDivider(g.name)) { section = ccNorm(prefixOf(plain + ' ')) || ccWord(plain); m[g.id] = section; sec++; return; }
-          secOf[g.id] = sec;
+          secOf[g.id] = sec; names[g.id] = plain;
           var code = ccNorm(prefixOf(plain)) || ccWord(plain);
           if (!code) {
             var by = {}, chans = chansOf(g.id);
@@ -180,14 +184,14 @@ var Tidy = (function () {
             if (best && chans.length >= 3 && by[best] >= chans.length * 0.6) code = best;
           }
           own[g.id] = code;
-          m[g.id] = code || section;
+          m[g.id] = code || (NO_COUNTRY_RE.test(plain) ? '' : section);
         });
         // A section without a country in its divider (or the groups before the first divider) takes the
         // country most of its groups name, when that is clear: "ABC Locals" among "USA EAST", "USA News"...
         var tally = {};
         Object.keys(secOf).forEach(function (id) { var t = tally[secOf[id]] || (tally[secOf[id]] = { n: 0, by: {} }); t.n++; if (own[id]) t.by[own[id]] = (t.by[own[id]] || 0) + 1; });
         Object.keys(secOf).forEach(function (id) {
-          if (m[id]) return;
+          if (m[id] || NO_COUNTRY_RE.test(names[id] || '')) return;
           var t = tally[secOf[id]], coded = 0, best = '';
           Object.keys(t.by).forEach(function (k) { coded += t.by[k]; if (!best || t.by[k] > t.by[best]) best = k; });
           if (best && t.by[best] >= 3 && t.by[best] >= coded * 0.6 && coded >= t.n * 0.4) m[id] = best;

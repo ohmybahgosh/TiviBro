@@ -56,6 +56,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.11.1")
     implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
+    // The box's home screen rows (HomeRows.kt): Continue watching (Watch Next) and a Favorites channel.
+    implementation("androidx.tvprovider:tvprovider:1.1.0")
 }
 
 /* nodejs-mobile, fetched and checked (see nodeZipSha256), unpacked to build/nodejs-mobile (bin/<abi>/libnode.so,

@@ -69,6 +69,21 @@ t('epgshare01: third, through the helper, a country in several files gets each, 
   assert.strictEqual(P.sourceOf('epgshare01:GR/ERT1.gr').name, 'epgshare01');
   assert.strictEqual(P.supported('JM'), true);
 });
+t('a region\'s channel that ends with its country goes to that country (Caribbean groups of Central American channels)', () => {
+  const groups = [{ id: 'c', name: 'Caribbean' }], channels = [{ n: 'CAR | BTV PAN', g: 'c' }, { n: 'CAR | HCH TV HND', g: 'c' }, { n: 'CAR | Canal 8 GTM', g: 'c' }, { n: 'CAR | Canal Par', g: 'c' }];
+  const ctx = global.Tidy.make({ groups, channels });
+  assert.deepStrictEqual(channels.map((c) => P.countryOf(ctx, c)), ['PA', 'HN', 'GT', 'CARIB']);
+});
+t('league passes, events and free app channels under a country\'s divider belong to no country', () => {
+  const groups = [{ id: 'd', name: '⫘⫘⫘ UK ⫘⫘⫘' }, { id: 'u', name: 'UK Soccer' }, { id: 'e', name: 'ESPN +' }, { id: 'f', name: '⛸ FloHockey' }, { id: 'n', name: '⬬ NCAA Football' },
+    { id: 'p', name: 'Pay-Per-View Events 1' }, { id: 't', name: 'Tubi' }, { id: 's', name: 'Sky Cinema' }];
+  const ctx = global.Tidy.make({ groups, channels: [] });
+  assert.deepStrictEqual(['u', 'e', 'f', 'n', 'p', 't', 's'].map(ctx.groupCountry), ['UK', '', '', '', '', '', 'UK']);
+});
+t('accents don\'t keep a channel from its guide', () => {
+  assert.deepStrictEqual(K('BR | TVCOM MACEIÓ'), K('TVCom Maceio'));
+  assert.strictEqual(require('../../service/guide.js').norm('Télé-Québec'), 'telequebec');
+});
 t('the helper\'s guide reader normalises names exactly like the app (service/guide.js and epg.js)', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../../app/js/epg.js'), 'utf8');
   const m = /function norm\(s\) \{[\s\S]*?\n  \}/.exec(src);

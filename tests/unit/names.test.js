@@ -14,6 +14,8 @@ const cases = [
   ['US | ESPN (Backup)', 'ESPN'], ['CNN (East)', 'CNN (East)'], ['HBO 2 FHD H265', 'HBO 2'], ['FOX 5 ⁶⁰ᶠᵖˢ', 'FOX 5'],
   ['IN - Star Plus', 'Star Plus'], ['NO | NRK1', 'NRK1'], ['UK: ITV 1 +1', 'ITV 1 +1'], ['Discovery Channel SD', 'Discovery Channel'],
   ['USA: E! Entertainment', 'E! Entertainment'], ['ENT | Bravo', 'Bravo'], ['LOCALS | NBC 4', 'NBC 4'], ['PPV 12', 'PPV 12'],
+  // A dot, star or smiley after the quality tag (a real Argentine list) goes with it; a name's own dot stays.
+  ['ARG | EL NUEVE HD*', 'EL NUEVE'], ['ARG | EL NUEVE HD.', 'EL NUEVE'], ['ARG | EL TRECE HD :)', 'EL TRECE'], ['Channel 4.', 'Channel 4.'],
 ];
 let fail = 0;
 for (const [i, o] of cases) { const r = Names.cleanWith(D, i); if (r !== o) { fail++; console.log('FAIL', JSON.stringify(i), '->', JSON.stringify(r), 'want', JSON.stringify(o)); } }

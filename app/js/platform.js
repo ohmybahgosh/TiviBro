@@ -86,6 +86,29 @@ var Platform = (function () {
     tileSound: function (id, on) { if (A.boxTileSound) A.boxTileSound(String(id), !!on); }, sound: function (on) { if (A.boxSound) A.boxSound(!!on); }
   } : null;
 
+  /* Picture in picture (android/tv TvActivity.pip): can() the box does it at all; ready(on, auto) full screen playback
+     is on now and whether Home may shrink it; now() shrinks it at once.  null off a box or with an app that hasn't it. */
+  var pip = A && A.pipCan ? {
+    can: function () { try { return !!A.pipCan(); } catch (e) { return false; } },
+    ready: function (on, auto) { try { A.pipReady(!!on, !!auto); } catch (e) {} },
+    now: function () { try { A.pip(); } catch (e) {} }
+  } : null;
+  /* Another video player on the box (TvActivity.Bridge.openExternal): the stream, its title and where a movie was (ms).
+     False when there is no other player.  null off a box or with an app that hasn't it. */
+  var external = A && A.openExternal ? function (url, title, posMs) {
+    try { return !!A.openExternal(String(url), String(title || ''), '', +posMs || 0); } catch (e) { return false; }
+  } : null;
+
+  /* The box's home screen rows (android/tv HomeRows.kt), for boxapp.js: can() the box has them (Android TV and Google
+     TV; not Fire TV), set(json) what they show now.  null off a box or with an app that hasn't them. */
+  var home = A && A.homeCan ? {
+    can: function () { try { return !!A.homeCan(); } catch (e) { return false; } },
+    set: function (j) { try { A.setHomeRows(String(j)); } catch (e) {} }
+  } : null;
+
+  // A file from the box's own file picker (TvActivity.pickFile): the answer comes as the tivibro-picked event.  null off a box.
+  var pickFile = A && A.pickFile ? function () { try { A.pickFile(); } catch (e) {} } : null;
+
   /* Android's WebView draws a video element with no picture as a big grey play button (seen on the Shield: a stopped
      channel left it full screen, where webOS shows black).  Every video element gets a see-through poster instead,
      those on the page now and those made later. */
@@ -104,6 +127,7 @@ var Platform = (function () {
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
-    device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard
+    device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard,
+    pip: pip, external: external, home: home, pickFile: pickFile
   };
 })();

@@ -94,7 +94,8 @@ var Names = (function () {
     }
     if (r.quality) {
       // Needs a space or separator in front, so "WHD" and "TSN4" are untouched.
-      suf.push(new RegExp('(?:\\s+|\\s*' + SEP + '\\s*)[\\[(]?\\s*(?:' + alt(QUALITY) + ')\\s*[\\])]?\\s*$', 'i'));
+      // A dot, star or smiley after the tag ("EL TRECE HD.", "EL NUEVE HD*", "EL TRECE HD :)") goes with it.
+      suf.push(new RegExp('(?:\\s+|\\s*' + SEP + '\\s*)[\\[(]?\\s*(?:' + alt(QUALITY) + ')\\s*[\\])]?\\s*(?:[.*]+|:\\))?\\s*$', 'i'));
       suf.push(new RegExp('\\s*[\\[(]\\s*(?:' + alt(QUALITY) + ')\\s*[\\])]\\s*$', 'i'));
     }
     if (r.feeds) {

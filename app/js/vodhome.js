@@ -309,7 +309,9 @@ var VodHome = (function () {
   }
   function current() { if (mode === 'wall') return wall && wall.items[wallAt]; var s = shelves[at]; return s && s.items[pos[s.id] || 0]; }
   function draw() {
-    var y = 0, focusY = 0;
+    // jumped: the tiles moved without sliding, given their slide back after one layout for all of them (one per tile
+    // made a held button on the Movies home lag on a Fire TV stick and the onn 4K).
+    var y = 0, focusY = 0, jumped = [];
     while (views.length < shelves.length) views.push(makeShelf());
     views.forEach(function (v, row) {
       var s = shelves[row];
@@ -325,14 +327,14 @@ var VodHome = (function () {
         var t = v.pool[i % POOL]; used[i % POOL] = 1;
         // A tile reused for another title jumps there; only one keeping its title slides.
         var jump = t._at !== i || t._row !== row || t.el.style.display === 'none';
-        if (jump) t.el.style.transition = 'none';
+        if (jump) { t.el.style.transition = 'none'; jumped.push(t.el); }
         t.el.style.display = ''; t.el.style.transform = 'translateX(' + (i - start) * TILE_STEP + 'px)'; t._row = row; t._at = i;
-        if (jump) { void t.el.offsetWidth; t.el.style.transition = ''; }
         fillTile(t, s.items[i], !s.cat, s.ranks && s.ranks[A.key(s.items[i])]); t.el.classList.toggle('sel', row === at && i === i0);
       }
       v.pool.forEach(function (t, n) { if (!used[n]) { t.el.style.display = 'none'; t.art.innerHTML = ''; t.key = ''; } });
       y += ROW_H;
     });
+    if (jumped.length) { void jumped[0].offsetWidth; jumped.forEach(function (e) { e.style.transition = ''; }); }
     $('vodHomeStage').style.transform = 'translateY(-' + focusY + 'px)';
     heroSoon(); pump(); hints();
   }

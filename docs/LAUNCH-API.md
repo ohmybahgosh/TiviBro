@@ -56,6 +56,7 @@ A link maps one-to-one onto the `open` object:
 | `search` | `q` | Search, with the words already typed in. |
 | `settings` | `section` | Settings, opened on a section: for example `keys`, `recording`, `guide`, `media`, `playback` or `about`. |
 | `last` | none | The channel watched before. |
+| `resume` | `q` | A movie or episode from an Android TV box's Continue watching row, by the key TiviBro gave it there.  Only the row's own links use it. |
 | `reminder` | `pid`, `k`, `s` | What the TV's reminder alert sends with Watch.  Launchers don't need it. |
 
 **How channels are matched:**

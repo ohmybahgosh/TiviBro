@@ -2093,3 +2093,6 @@ body.ts-s #viewLive.bar .row .name{font-size:25px}
 .welcome-t{font-size:36px;font-weight:700}
 .welcome-s{color:var(--muted);font-size:24px;margin-top:6px}
 .welcome-opt.focus .welcome-s{color:var(--text)}
+/* Picture in picture on an Android box (boxapp.js): only the picture in the small window, no screens, menus or toasts. */
+body.box-pip>*:not(#stage){display:none!important}
+body.box-pip #stage .vid-error{display:none}

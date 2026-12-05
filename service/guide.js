@@ -32,7 +32,10 @@ var DESC_MAX = 1000;
 
 // Same as Epg.norm in app/js/epg.js (tests compare them).
 function norm(s) {
-  return String(s || '').toLowerCase()
+  // Accents off first ("TVCOM MACEIÓ" is the guide's "TVCom Maceio"): the letters outside a-z would go next.
+  var t = String(s || '').toLowerCase().replace(/ß/g, 'ss');
+  if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return t
     .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
     .replace(/\b(hd|fhd|uhd|4k|sd|hevc|h265|raw|east|west|backup|us|usa|uk|ca)\b/g, ' ')
     .replace(/[^a-z0-9]+/g, '');

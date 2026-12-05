@@ -21,13 +21,33 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- Options > Watch in another player: the video players on the box, to offer them (Bridge.openExternal). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" android:mimeType="video/*" />
+        </intent>
+        <!-- Add a playlist file from the box: Android's file picker, or a file manager (TvActivity.pickFile). -->
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
+
     <application android:banner="@drawable/tv_banner">
+        <!-- supportsPictureInPicture: a channel or video keeps playing small over other apps (TvActivity.pip). -->
         <activity
             android:name="app.tivibro.tv.TvActivity"
             android:exported="true"
             android:label="TiviBro"
             android:screenOrientation="landscape"
             android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
             <intent-filter>

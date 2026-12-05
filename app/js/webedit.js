@@ -587,7 +587,8 @@ var WebEdit = (function () {
       return { msg: 'ok' };
     },
     addPlaylist: function (a) {
-      activity('Your phone or computer sent a playlist.  Checking the login and loading the channels…');
+      // from 'box': a file picked on this box (boxapp.js), not sent from a phone or computer.
+      activity(a.from === 'box' ? 'Loading the channels from the playlist file…' : 'Your phone or computer sent a playlist.  Checking the login and loading the channels…');
       var stk = a.type === 'stalker', xc = !stk && a.type !== 'm3u';
       var p = stk ? { id: '', name: clean(a.name), type: 'stalker', portal: clean(a.portal), mac: Source.stalkerMac(a.mac), sn: clean(a.sn) }
         : { id: '', name: clean(a.name), type: xc ? 'xtream' : 'm3u', server: clean(a.server), user: clean(a.user), pass: clean(a.pass), m3u: clean(a.m3u) };

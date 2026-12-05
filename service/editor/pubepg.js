@@ -134,6 +134,10 @@ var PubEpg = (function () {
   // Regions in playlists that are really several countries.
   var ALSO = { LAT: ['MX', 'AR', 'CO'], EXYU: ['RS', 'HR', 'BA'], NORDIC: ['SE', 'NO', 'DK'], CARIB: ['DO'], ARAB: [], AFRICA: ['ZA', 'NG'] };
   var AUTO_MAX = 4, MANUAL_MAX = 8, MIN_MISSING = 3;
+  // Central American, Caribbean and South American countries as providers put them after a name in those regions' groups.
+  var END_CODES = { PAN: 'PA', GTM: 'GT', GUA: 'GT', HND: 'HN', HON: 'HN', SLV: 'SV', NIC: 'NI', CRI: 'CR', DOM: 'DO', RD: 'DO', VEN: 'VE', COL: 'CO', ECU: 'EC',
+    PER: 'PE', BOL: 'BO', CHL: 'CL', ARG: 'AR', URY: 'UY', URU: 'UY', PRY: 'PY', PAR: 'PY', MEX: 'MX', JAM: 'JM' };
+  var END_CC = new RegExp('\\s[([]?(' + Object.keys(END_CODES).join('|') + ')[)\\]]?\\s*$');      // in capitals only: "Canal Par" is no Paraguay
 
   function code(c) { c = String(c || '').toUpperCase(); return c === 'UK' ? 'GB' : c; }
   function supported(c) { c = code(c); return SOURCES.some(function (s) { return s.cc.indexOf(c) >= 0; }); }
@@ -177,7 +181,9 @@ var PubEpg = (function () {
          "CW | DETROIT 50 WKBD" (the channel number before it).  The network as a "CW |" prefix is not a country here. */
       new RegExp('^\\s*' + NET + '\\b.*(?:[|:\\u2013-]\\s*|\\s)([KW][A-Z]{2,3})(?:(?:-(?:DT|LD|TV|CD)|DT)(\\d)?)?\\s*$').exec(full);
     if (m && !/^(WEST|WWE|KIDS|WILD|WOW|WIRE|WAVE|WORK|KISS|WISE)$/.test(m[1])) out.push(['cs:' + m[1] + (m[2] && m[2] !== '1' ? ':' + m[2] : ''), 1]);
-    var s = raw.toLowerCase().replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
+    var s = raw.toLowerCase().replace(/ß/g, 'ss');
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');        // accents off: "Canal Uno Bogotá" is "bogota" in the guide
+    s = s.replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
     var t = s.replace(/\b(hd|fhd|uhd|4k|sd|hevc|h265|raw|east|eastern|west|pacific|backup|us|usa|uk|ca|network|channel|tv|the)\b/g, ' ').replace(/[^a-z0-9]+/g, '');
     // "USA Network" is all stop words: keep it whole.
     if (t.length < 2) t = s.replace(/\b(hd|fhd|uhd|4k|sd|east|eastern|west|pacific)\b/g, ' ').replace(/[^a-z0-9]+/g, '');
@@ -191,6 +197,8 @@ var PubEpg = (function () {
      country prefix on its name, or its guide id's ending ("CNN.us"). */
   function countryOf(ctx, c) {
     var g = ctx.groupCountry(c.g);
+    // A region's channels that say their country at the end: "CAR | BTV PAN" is Panama's, "CAR | HCH TV HND" Honduras's.
+    if (ALSO[g]) { var e = END_CC.exec(c.n || ''); if (e) return END_CODES[e[1].toUpperCase()]; }
     if (g) return g;
     var p = Tidy.ccNorm(Tidy.prefixOf(c.n));
     if (p) return p;

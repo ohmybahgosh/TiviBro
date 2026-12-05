@@ -2475,6 +2475,8 @@ var Player = (function () {
     bestAudio: bestAudio, describeTrack: describeTrack,
     get stats() { return lastStats; },
     get current() { return cur && cur.ch; },
+    // The address playing now as the provider gives it (before the helper or a converter), for another player (boxapp.js).
+    get streamUrl() { return cur ? cur.origUrl || cur.url : ''; },
     get live() { return !cur || cur.live; },
     get meta() { return cur && cur.meta; },
     // What the stream is: "4K  HEVC  Dolby Vision 8  E-AC-3 5.1", once known.

@@ -114,7 +114,10 @@ var Epg = (function () {
 
   // Same normaliser in the page and in the worker (injected as source).
   function norm(s) {
-    return String(s || '').toLowerCase()
+    // Accents off first ("TVCOM MACEIÓ" is the guide's "TVCom Maceio"): the letters outside a-z would go next.
+    var t = String(s || '').toLowerCase().replace(/ß/g, 'ss');
+    if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return t
       .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
       .replace(/\b(hd|fhd|uhd|4k|sd|hevc|h265|raw|east|west|backup|us|usa|uk|ca)\b/g, ' ')
       .replace(/[^a-z0-9]+/g, '');
@@ -160,6 +163,38 @@ var Epg = (function () {
     return '';
   }
 
+  /* ---------- guide ids a provider got wrong ----------
+     Some providers give one guide id to many unrelated channels: on a real list "actionplus.us" stood for 24 channels
+     (BBC Two, NESN, a Pittsburgh ABC station...), "Dubai.ae" for 10 and "0" for 723, so each showed another channel's
+     programmes.  An id 4 or more channels share is kept only for those whose name fits it (its letters, or a local
+     station's call sign: "CITY NEWS TORONTO" fits citytvtoronto.ca, "CBS | BEAUMONT | KFDM" fits KFDM-DT.us_locals1);
+     the others are matched by name, or by the public guide, as channels with no id.  An id of only zeros is none. */
+  var doubt = {};
+  function given(ch) { return doubt[ch.k] ? '' : ch.epg || ''; }
+  // The letters of a guide id that say which channel it is: "KFDM-DT.us_locals1" -> "kfdm", "citytvtoronto.ca" -> "citytvtoronto".
+  function stem(id) { return String(id).toLowerCase().replace(/(?:\.[a-z]{2}(?:_[a-z0-9]+)?|@[\w-]*)$/, '').replace(/-?dt\d?$/, '').replace(/[^a-z0-9]/g, ''); }
+  function fits(ch, st) {
+    var key = norm(String(unprefixed(ch.n) || ch.n).replace(/&/g, ' and ')), cs = /\b([KW][A-Z]{3})\b/.exec(String(ch.n || '').toUpperCase());
+    if (cs && st.indexOf(cs[1].toLowerCase()) >= 0) return true;
+    return key.length > 1 && (st.indexOf(key) >= 0 || key.indexOf(st) >= 0 || (key.length >= 4 && st.indexOf(key.slice(0, 4)) >= 0));
+  }
+  function doubts() {
+    doubt = {};
+    var by = {};
+    Library.data.channels.forEach(function (ch) {
+      if (!ch.epg) return;
+      if (/^0+$/.test(ch.epg)) { doubt[ch.k] = 1; return; }
+      var k = (ch.p || '') + '\n' + ch.epg; (by[k] || (by[k] = [])).push(ch);
+    });
+    var n = 0;
+    Object.keys(by).forEach(function (k) {
+      var list = by[k]; if (list.length < 4) return;
+      var st = stem(list[0].epg);
+      list.forEach(function (ch) { if (!st || !fits(ch, st)) { doubt[ch.k] = 1; n++; } });
+    });
+    if (n && typeof Log !== 'undefined') Log.info('epg', n + ' channels share a guide id with channels unlike them; matched by name instead');
+  }
+
   function P() { return Store.playlist; }
   // The playlist a channel belongs to (several playlists on), else the first.
   function PL(ch) { return Store.plOf ? Store.plOf(ch) : P(); }
@@ -178,7 +213,7 @@ var Epg = (function () {
        fill-in passed them over (missing()). */
     if (m && (PUB_ID.test(m) || !pubMatched[ch.k] || live(m))) return m;
     if (m) return pubMatched[ch.k];
-    var id = own(ch, matched[ch.k] || ch.epg || '');
+    var id = own(ch, matched[ch.k] || given(ch));
     // Per-channel provider guide: an XMLTV source's listings that disagree with it give way to it (vote).
     if (id && votes[ch.k] && votes[ch.k][0] === 'p' && votes[ch.k][2] === id && shortAllowed(ch)) return '';
     // The public guide only stands in where your sources and the provider's have nothing (or nothing
@@ -207,7 +242,7 @@ var Epg = (function () {
      in localStorage so it's settled once, not every start. */
   var votes = (function () { try { return JSON.parse(localStorage.getItem('tivibro.guideVotes') || '{}') || {}; } catch (e) { return {}; } })(), voteSave = 0;
   function vote(ch, list) {
-    var id = own(ch, matched[ch.k] || ch.epg || ''), x = id && cache.get(id);
+    var id = own(ch, matched[ch.k] || given(ch)), x = id && cache.get(id);
     if (!x || !list || !list.length || !(typeof PubEpg !== 'undefined' && PubEpg.alike)) return;
     if (id === ch.epg) tzCheck(ch, list, x.list);
     var v = PubEpg.alike(list, x.list, Date.now()) ? 'x' : 'p', was = votes[ch.k];
@@ -698,14 +733,16 @@ var Epg = (function () {
       var seenId = {}; chList.forEach(function (x) { seenId[x[0]] = 1; });
       (c.channels || []).forEach(function (x) { if (!seenId[x[0]]) chList.push(x); });
       statusOf[other] = { at: c.at || 0, sources: c.report || [] };
+      doubts();
       if (c.matches && pl.nameMatch) Library.data.channels.forEach(function (ch) {
-        if (ch.p !== other || (ch.epg && cache.has(ch.epg))) return;
+        if (ch.p !== other || (given(ch) && cache.has(ch.epg))) return;
         var mid = byName(c.matches, ch);
-        if (mid) matched[ch.k] = mid;
+        if (mid && !(doubt[ch.k] && mid === ch.epg)) matched[ch.k] = mid;
       });
       return;
     }
     cache.clear(); idPl = {}; alias = {};
+    doubts();
     findMemo = {}; for (k in c.map) cache.set(k, { at: t + 1e12, list: untangle(c.map[k]) });   // XML data does not expire per row
     icons = c.icons || {};
     chList = c.channels || [];
@@ -715,9 +752,9 @@ var Epg = (function () {
     if (c.matches && P().nameMatch) {
       Library.data.channels.forEach(function (ch) {
         if (ch.p) return;                                       // another playlist's: its own guide matches it
-        if (ch.epg && cache.has(ch.epg)) return;
+        if (given(ch) && cache.has(ch.epg)) return;
         var id = byName(c.matches, ch);
-        if (id) matched[ch.k] = id;
+        if (id && !(doubt[ch.k] && id === ch.epg)) matched[ch.k] = id;      // not back to the id it was doubted for
       });
     }
   }
@@ -1254,7 +1291,7 @@ var Epg = (function () {
       if (Library.noGuide(ch)) return false;                    // no guide wanted
       if (ch.p && !PubEpg.conf(PL(ch)).on) return false;        // its playlist has public fill-in off
       if (!ch.p && !first) return false;
-      var id = handId(ch) || own(ch, matched[ch.k] || ch.epg || '');
+      var id = handId(ch) || own(ch, matched[ch.k] || given(ch));
       if (id && live(id)) return false;
       // Per-channel provider guides can't be checked ahead, except for app channels (Pluto TV), whose
       // own guide is the better one anyway.
@@ -1424,7 +1461,7 @@ var Epg = (function () {
         function add(k) { if (seen[k]) return; seen[k] = 1; (pk[k] || (pk[k] = [])).push([ch.k, pd, cc]); }
         PubEpg.keys(Library.name(ch)).keys.forEach(function (x) { add(x[0]); });
         PubEpg.keys(ch.n).keys.forEach(function (x) { add(x[0]); });
-        if (ch.epg) add('id:' + ch.epg);
+        if (given(ch)) add('id:' + ch.epg);
         var hid = handId(ch); if (hid) add('id:' + hid);
         var aid = PubEpg.appId ? PubEpg.appId(hid || ch.epg) : '';          // "US_5ca5…" is "5ca5…" in Pluto's own guide
         // With no country: the app's file may be for every country (Plex, Roku), and an app's id is exact anyway.
