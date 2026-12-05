@@ -18,8 +18,7 @@ body:
         - One-line installer on a rooted TV
         - Developer Mode with ares-install
         - Updating from inside TiviBro (Settings > Updates and about)
-        - Android TV, Google TV or Fire TV: the APK from GitHub releases (Downloader or adb)
-        - Android TV or Google TV: Google Play
+        - Android TV, Google TV or Fire TV: an APK (a test build, with Downloader or adb)
     validations:
       required: true
   - type: textarea

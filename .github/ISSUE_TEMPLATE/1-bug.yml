@@ -108,8 +108,7 @@ body:
         - Homebrew Channel (tivibro.app/repo or /testing)
         - One-line installer on a rooted TV
         - Developer Mode with ares-install
-        - Android TV, Google TV or Fire TV: the APK from GitHub releases
-        - Android TV or Google TV: Google Play
+        - Android TV, Google TV or Fire TV: an APK (a test build)
         - Something else
   - type: input
     id: browser
