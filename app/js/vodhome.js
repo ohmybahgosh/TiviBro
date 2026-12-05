@@ -557,7 +557,9 @@ var VodHome = (function () {
       return true;
     }
     var s = shelves[at], i = s ? pos[s.id] || 0 : 0;
-    if (a === 'back' || (a === 'left' && i === 0)) Views.tabBar(restore);
+    // Back from further down or along: the first shelf's start first; from there, the menu.
+    if (a === 'back' && (at > 0 || i > 0)) { at = 0; if (shelves[0]) pos[shelves[0].id] = 0; draw(); }
+    else if (a === 'back' || (a === 'left' && i === 0)) Views.tabBar(restore);
     else if (a === 'up') { if (at > 0) { at--; draw(); } else if (!UI.repeating && shelves.length > 2) { at = shelves.length - 1; draw(); } }
     else if (a === 'down') { if (at < shelves.length - 1) { at++; draw(); } else if (!UI.repeating && shelves.length > 2) { at = 0; draw(); } }
     else if (s && (a === 'left' || a === 'right' || a === 'chup' || a === 'chdown')) {

@@ -527,9 +527,13 @@ var SportsHub = (function () {
     return true;
   }
 
+  /* The hub's buttons: along and between the rows of cards, a card's page, and Back (to the first row's start, then
+     the menu). */
   function keys(a) {
     lastKey = Date.now();
     var r = rows[row];
+    // Back from further down or along: the first row's start first; from there, the menu.
+    if (a === 'back' && (row > 0 || (r && pos[r.id] > 0))) { row = 0; if (rows[0]) pos[rows[0].id] = 0; draw(); return true; }
     if (a === 'back') { Views.tabBar(restore); return true; }
     if (a === 'blue') { pickLeagues(); return true; }
     if (!r) { if (a === 'left') Views.tabBar(restore); return true; }

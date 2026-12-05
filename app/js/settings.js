@@ -3984,7 +3984,12 @@ var Settings = (function () {
       } else if (a === 'up') Views.tabBar(function () { UI.setHandler(keys); homePaint(); });
     } else if (a === 'ok') { h.go(); return true; }
     else if (a === 'yellow' || a === 'search') { homeShow(false); openFind(); return true; }
-    else if (a === 'back') { Views.tabBar(function () { UI.setHandler(keys); homePaint(); }); return true; }
+    else if (a === 'back') {
+      // Further down the page: back to its first tile first; from there, the menu.
+      var first = hitems.findIndex(function (x) { return x.el.classList.contains('sh-tile'); });
+      if (first >= 0 && hsel > first) { hsel = first; homePaint(); return true; }
+      Views.tabBar(function () { UI.setHandler(keys); homePaint(); }); return true;
+    }
     else if (a === 'green') { Views.switchTab('live'); return true; }
     homePaint();
     return true;

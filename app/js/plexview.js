@@ -401,7 +401,13 @@ function makePlexView(K) {
 
   /* ---------- Keys ---------- */
   function keys(a) {
-    if (a === 'back') { if (stack.length) { pop(); return true; } Views.tabBar(restore); return true; }
+    /* Back: out of a collection or a show first; then, from the rows, up to the bar above them (the library's own
+       tabs, like Collections, or the top tabs) with the list back at its start; from a bar, the menu. */
+    if (a === 'back') {
+      if (stack.length) { pop(); return true; }
+      if (zone === 'rows') { rowAt = 0; colAt = {}; zone = subList().length ? 'subs' : 'tabs'; moved(); return true; }
+      Views.tabBar(restore); return true;
+    }
     if (zone === 'tabs') return tabKeys(a);
     if (zone === 'subs') return subKeys(a);
     var r = rows[rowAt], c = colAt[rowAt] || 0;

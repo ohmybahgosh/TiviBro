@@ -1997,6 +1997,9 @@ var Media = (function () {
     if (a === 'up') moveShelf(-1);
     else if (a === 'down') moveShelf(1);
     else if (a === 'back' && query) endSearch();
+    // Back from further down: up to the tabs (or the first shelf) first; from there, the menu.
+    else if (a === 'back' && split) { shelfAt = 0; tabsFocus = true; drawTabs(); drawShelves(); hints(); }
+    else if (a === 'back' && (shelfAt > 0 || at > 0)) { shelfAt = 0; if (shelves[0]) shelfPos[shelves[0].id] = 0; drawShelves(); hints(); }
     else if (a === 'back' || (a === 'left' && at === 0)) Views.tabBar(restore);
     else if (s && (a === 'left' || a === 'right' || a === 'chup' || a === 'chdown')) {
       shelfPos[s.id] = Math.max(0, Math.min(s.movies.length - 1, at + (a === 'left' ? -1 : a === 'right' ? 1 : a === 'chup' ? -6 : 6))); drawShelves(); hints();

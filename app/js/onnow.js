@@ -199,6 +199,8 @@ var OnNow = (function () {
 
   function keys(a) {
     var r = rows[row];
+    // Back from further down or along: the first row's start first; from there, the menu.
+    if (a === 'back' && (row > 0 || (r && pos[r.id] > 0))) { row = 0; if (rows[0]) pos[rows[0].id] = 0; draw(); return true; }
     if (a === 'back') { Views.tabBar(restore); return true; }
     if (a === 'blue') { Settings.openFrom('keys'); return true; }          // Back there comes back here
     if (!r) { if (a === 'left') Views.tabBar(restore); return true; }

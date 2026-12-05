@@ -256,7 +256,13 @@ var Recordings = (function () {
   }
 
   function keys(a) {
-    if (a === 'back') { if (picking) { picking = null; draw(); return true; } Views.tabBar(restore); return true; }
+    if (a === 'back') {
+      if (picking) { picking = null; draw(); return true; }
+      // Further down the list: back to its top first; from there, the menu.
+      var first = next(-1, 1);
+      if (first >= 0 && sel > first) { sel = first; draw(); return true; }
+      Views.tabBar(restore); return true;
+    }
     if (a === 'left') { Views.tabBar(restore); return true; }
     if (!items.length) return true;
     if (a === 'up' || a === 'down') { var n = next(sel, a === 'up' ? -1 : 1); if (n >= 0) { sel = n; draw(); } }
