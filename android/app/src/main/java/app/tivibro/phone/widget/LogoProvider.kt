@@ -32,7 +32,8 @@ class LogoProvider : ContentProvider() {
     override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
 
     companion object {
-        const val AUTHORITY = "app.tivibro.phone.logos"
+        // The app's own id in it, so a test build (app.tivibro.phone.debug) installs beside the release app.
+        val AUTHORITY = app.tivibro.phone.BuildConfig.APPLICATION_ID + ".logos"
         private val NAME = Regex("^[0-9a-f]{40}\\.png$")
         /** The address of a logo file kept by SportsWidgetWorker. */
         fun uri(f: File): Uri = Uri.parse("content://$AUTHORITY/${f.name}")

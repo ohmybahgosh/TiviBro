@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **TiviBro for Android TV, Google TV and Fire TV**: the full app on a box, with the box's own player (Dolby and DTS to a receiver, HDR, matching the frame rate), Multiview with up to four live videos, recording and live pause to the box's storage, voice search from the remote, and the phone app.  Install `tivibro-tv-<version>.apk` from the release, or type `tivibro.app/tv` into Downloader on a Fire TV.  It updates itself.  The phone app stays its own small APK.
 - **Multiview on an Android TV or Fire TV box moves the sound without a black box**: OK on another box now just moves the sound there, and every box keeps playing.  It used to tune both channels again, which left a box black for a few seconds.  OK on the box with sound (or Back) goes fullscreen on that channel.
 - **Multiview opened from the guide no longer shows the guide over the boxes** on an Android TV or Fire TV box.
 - **Four-channel Multiview on a Fire TV stick stays up**: on an Android TV or Fire TV box, the other boxes now fetch their channels themselves with a small buffer, and the network helper is kept at TiviBro's own priority while TiviBro is on screen.  On a 1.7 GB Fire TV stick, Android had closed the helper for memory in four-box Multiview.

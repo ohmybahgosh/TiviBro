@@ -30,7 +30,7 @@
       var list = JSON.parse(x.responseText);
       for (var i = 0; i < list.length; i++) {
         if (list[i].draft) continue;
-        var a = (list[i].assets || []).filter(function (f) { return /\.apk$/i.test(f.name); })[0];
+        var a = (list[i].assets || []).filter(function (f) { return /\.apk$/i.test(f.name) && !/^tivibro-tv-|debug/i.test(f.name); })[0];   // the phone APK, not the Android TV one
         if (a) { m.innerHTML = 'Downloading <b>' + a.name + '</b> (' + list[i].tag_name + ')…<br><small>On your phone, open it from your downloads to install.</small>'; leave(a.browser_download_url, true); return; }
       }
     } catch (e) {}

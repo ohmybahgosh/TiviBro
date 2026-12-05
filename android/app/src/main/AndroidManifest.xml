@@ -106,7 +106,7 @@
              public ESPN logos only. -->
         <provider
             android:name=".widget.LogoProvider"
-            android:authorities="app.tivibro.phone.logos"
+            android:authorities="${applicationId}.logos"
             android:exported="true" />
         <!-- The Sports widget (widget/SportsWidget.kt) and the service that gives it its rows. -->
         <receiver

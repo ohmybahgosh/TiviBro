@@ -41,15 +41,22 @@ object AppUpdate {
         val hex = t.substring(7).lowercase()
         return hex.takeIf { it.length == 64 && it.all { c -> c in '0'..'9' || c in 'a'..'f' } }
     }
-    /** The newest release with an APK, from the API's answer. */
-    fun pick(list: JSONArray): AppRelease? {
+    /* Which of a release's APKs is this app's: tivibro-tv-<version>.apk for an app with the TV face (Android TV and
+       Fire TV boxes: the phone APK has none of the box's player or helper, so a box never takes it, and a release
+       without a TV APK is skipped), the phone APK otherwise.  The phone APK is uploaded first, so phone apps from
+       before this rule, which take the first APK, still get it. */
+    fun mine(name: String, tv: Boolean): Boolean =
+        name.endsWith(".apk") && !name.contains("debug") && name.startsWith("tivibro-tv-") == tv
+
+    /** The newest release with an APK for this app ([tv]: the build with the TV face), from the API's answer. */
+    fun pick(list: JSONArray, tv: Boolean = app.tivibro.phone.BuildConfig.TV_FACE): AppRelease? {
         var best: AppRelease? = null
         for (i in 0 until list.length()) {
             val r = list.optJSONObject(i) ?: continue
             if (r.optBoolean("draft")) continue
             val tag = r.optString("tag_name"); if (key(tag) == null) continue
             val assets = r.optJSONArray("assets") ?: continue
-            val apk = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }.firstOrNull { it.optString("name").endsWith(".apk") && !it.optString("name").contains("debug") } ?: continue
+            val apk = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }.firstOrNull { mine(it.optString("name"), tv) } ?: continue
             val v = tag.removePrefix("v")
             val sha = if (apk.isNull("digest")) null else digest(apk.optString("digest"))
             val size = apk.optLong("size", 0L).coerceAtLeast(0L)

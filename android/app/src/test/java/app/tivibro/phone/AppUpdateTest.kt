@@ -37,6 +37,17 @@ class AppUpdateTest {
         val r = AppUpdate.pick(list)!!
         assertEquals("0.6.0-alpha.64", r.version); assertEquals("u64", r.apk); assertEquals("p64", r.page)
     }
+    @Test fun phoneAndBoxEachTakeTheirOwnApk() {
+        // A release with both: the phone app takes the phone APK, the app with the TV face (a box) the TV one; a
+        // release without a TV APK is no update for a box.
+        val list = JSONArray("""[
+          {"tag_name":"v0.6.0-alpha.279","assets":[{"name":"tivibro-phone-0.6.0-alpha.279.apk","browser_download_url":"p279"}]},
+          {"tag_name":"v0.6.0-alpha.278","assets":[{"name":"tivibro-phone-0.6.0-alpha.278.apk","browser_download_url":"p278"},{"name":"tivibro-tv-0.6.0-alpha.278.apk","browser_download_url":"t278"},{"name":"tivibro-tv-0.6.0-alpha.278-debug.apk","browser_download_url":"d"}]}]""")
+        assertEquals("p279", AppUpdate.pick(list, tv = false)!!.apk)
+        val box = AppUpdate.pick(list, tv = true)!!
+        assertEquals("0.6.0-alpha.278", box.version); assertEquals("t278", box.apk)
+        assertNull(AppUpdate.pick(JSONArray("""[{"tag_name":"v0.6.0-alpha.277","assets":[{"name":"tivibro-phone-0.6.0-alpha.277.apk"}]}]"""), tv = true))
+    }
     @Test fun testBuildsNeverAsk() { assertNull(AppUpdate.check("0.1.0-dev")) }
     @Test fun picksSizeAndDigest() {
         val list = JSONArray("""[
