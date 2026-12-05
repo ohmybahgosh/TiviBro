@@ -437,7 +437,9 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         snapshot = JSONObject().put("seq", ++seq).put("state", state).put("playing", p.isPlaying).put("want", p.playWhenReady)
             .put("pos", p.currentPosition / 1000.0).put("dur", if (dur == C.TIME_UNSET) -1.0 else dur / 1000.0)
             .put("buf", p.bufferedPosition / 1000.0).put("live", p.isCurrentMediaItemLive)
-            .put("w", Math.round(p.videoSize.width * p.videoSize.pixelWidthHeightRatio)).put("h", p.videoSize.height)   // w as shown (anamorphic pixels).put("rate", p.playbackParameters.speed.toDouble())
+            // w as shown (anamorphic pixels); win: how far the stream can be gone back in (a live pause buffer's playlist)
+            .put("w", Math.round(p.videoSize.width * p.videoSize.pixelWidthHeightRatio)).put("h", p.videoSize.height).put("rate", p.playbackParameters.speed.toDouble())
+            .put("win", if (dur == C.TIME_UNSET || dur <= 0) 0.0 else dur / 1000.0)
             .put("audio", audio).put("text", text).put(if (textPick.isEmpty()) "cc" else "sub", ccJson()).put("ccTrack", ccPicked).put("err", error).put("errCode", errorCode).toString()
         main.postDelayed(ticker, 200)
     }

@@ -134,6 +134,8 @@ var BoxVideo = (function () {
     att.opacity = video.style.opacity; video.style.opacity = '0';
     var S = function () { return att ? att.snap : {}; }, def = function (k, get, set) { Object.defineProperty(video, k, { configurable: true, get: get, set: set }); };
     def('currentTime', function () { return +S().pos || 0; }, function (v) { att.seeking = true; Platform.box.seek(+v || 0); fire('seeking'); });
+    // How far it can be gone back in: a live pause buffer's playlist (win), or a file's length.
+    def('seekable', function () { var s = S(), e = s.win > 0 ? +s.win : s.dur > 0 && !s.live ? +s.dur : 0; return { length: e > 0 ? 1 : 0, start: function () { return 0; }, end: function () { return e; } }; });
     def('duration', function () { var s = S(); return s.dur > 0 && !s.live ? s.dur : s.live ? Infinity : NaN; });
     def('paused', function () { var s = S(); return s.want === false; });
     def('buffered', function () { var s = S(), on = s.buf > 0; return { length: on ? 1 : 0, start: function () { return s.live ? Math.max(0, (+s.pos || 0) - 30) : 0; }, end: function () { return +s.buf || 0; } }; });

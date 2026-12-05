@@ -156,6 +156,8 @@ var Player = (function () {
     /* Live pause's buffer (an HLS playlist from the helper) always plays on TiviBro's HLS player, whatever the
        Player setting: ◀ moves inside it there, and the TV's own player gave no window to move in, so ◀ only ever
        said nothing was kept (issue #180, with the Player set to the TV's own). */
+    // On a box with its own player on, the box plays it too (the WebView has no Dolby: AC-3 channels were silent).
+    if (cur && cur.tshift && isHls && typeof BoxVideo !== 'undefined' && BoxVideo.on()) return 'native';
     if (cur && cur.tshift && isHls && mse() && window.Hls && Hls.isSupported()) return 'hls';
     // A box with its own player on (boxvideo.js): it plays everything else, MPEG-TS and HLS included, with the box's decoders.
     if (typeof BoxVideo !== 'undefined' && BoxVideo.on()) return 'native';
@@ -744,6 +746,7 @@ var Player = (function () {
     if (onBox && !conv && cur.live && liveBoost(token)) { cur.boxWait = true; return; }
     function loadNative(resolved) {
       if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live, tracks: tracks, unplayable: conv ? null : boxSound,
+        start: cur.tshift && cur.tsFrom >= 0 ? cur.tsFrom : 0,           // live pause's buffer: where it was left
         fx: window.Dialog && !(conv && conv.fx) ? Dialog.fx() : null, lang: Store.settings.audioLang || '', box: boxOpts() });
       video.src = conv ? play : resolved; video.load();
     }
@@ -2290,7 +2293,8 @@ var Player = (function () {
   function liveWindow() {
     // A DASH channel's own window, or live pause's buffer on the USB drive (HLS, from where it started).
     // (The drive's copy counts while it buffers too: ◀ there must never fall through to another channel.)
-    if (!video || !cur || !cur.live || cur.timeshift || !st || !(st.kind === 'dash' || (cur.tshift && st.kind === 'hls')) || !(playing() || cur.tshift)) return null;
+    var tsKind = st && (st.kind === 'hls' || (st.kind === 'native' && boxOn()));     // the box's player plays live pause on a box
+    if (!video || !cur || !cur.live || cur.timeshift || !st || !(st.kind === 'dash' || (cur.tshift && tsKind)) || !(playing() || cur.tshift)) return null;
     var r = video.seekable;
     if (!r || !r.length) return null;
     var a = r.start(0), b = r.end(r.length - 1);
