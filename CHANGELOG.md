@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (alpha 277, 2026-12-04)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 277
 
 - **Backups bring back everything**: My media's libraries and their logins (Google Drive and Dropbox too), where each movie stopped and what you watched, Trakt, your TMDB token, the Plex and Jellyfin sign-ins and OpenSubtitles now go into backups, which are always encrypted.  Restoring a TV's backup on an Android TV box keeps the box's remote buttons.
 - **The phone app's Home button works**: it said "unknown action" instead of going to the guide (or Channels).
@@ -11,11 +15,7 @@
 - **Rename and order Movies and Shows categories** (discussion #276): Hold OK on a category > Rename gives it your own name (empty goes back to the provider's), and Move puts the categories in your own order.
 - **Continue watching and All movies / All shows can leave the category list** (discussion #275): Settings > Movies and shows.  The home's shelves keep their own switches (Red > Arrange shelves).
 
-## 0.6.0 (alpha 276, 2026-12-04)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 276
+### In alpha 276
 
 - **A helper that froze is still in the next report after the TV is unplugged** (issue #256): on TVs that aren't rooted, the network helper's last moments and its kept errors were written where they didn't survive turning the TV off at the wall, so the next report couldn't say what it was doing.  They are now kept on the TV's storage.
 

@@ -6,7 +6,7 @@ Two kinds of safety net, on one page.
 
 <p align="center"><a href="https://tivibro.app/view/#tv-set-backups"><img src="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/screenshots/tv-set-backups.png" width="60%" alt="Backups and restore points"></a></p>
 
-- **A backup** holds everything: playlists with their logins, groups, favorites, names, guide matches and settings.  It lives off the TV: in the TiviBro phone app, or as a locked file from the web editor (or the phone app).
+- **A backup** holds everything: playlists with their logins, groups, favorites, names, guide matches and settings, and your accounts and services: My media's libraries with their logins (Google Drive and Dropbox too), where each movie stopped and what you watched, Trakt, your TMDB token, the Plex and Jellyfin sign-ins and OpenSubtitles.  Restored on another TV or an Android TV box, it brings all of it.  A backup is always encrypted.  It lives off the TV: in the TiviBro phone app, or as a locked file from the web editor (or the phone app).
 - **A restore point** lives on this TV and puts back your channel edits for this playlist: groups, hidden items, names and guide matches.  Your playlists and logins stay as they are.  With several playlists on, a point belongs to the first playlist and covers every playlist that was on when it was made (the web editor lists them); restoring it leaves the others as they are.
 
 | Setting | What it does |
