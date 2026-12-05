@@ -496,7 +496,7 @@ var Settings = (function () {
     if (typeof Convert === 'undefined') return [];
     var s = S(), out = [];
     convFresh();
-    out.push(choice('Convert audio the TV can\'t play', 'Some movies have only sound this TV can\'t decode: DTS on LG TVs from 2020 to 2022, Dolby TrueHD on every LG TV, and FLAC surround.  Automatic turns that sound into Dolby Digital while the movie plays, with a small audio converter kept on the TV.  The picture is not touched.  Off plays them as they are, often without sound.',
+    out.push(choice(onBox() ? T('Convert audio the box can\'t play') : T('Convert audio the TV can\'t play'), onBox() ? T('Some movies and channels have sound this box can\'t decode or pass on to your TV or soundbar (often DTS, Dolby TrueHD, or Dolby Digital with dialogue boost on).  Automatic turns that sound into AAC while it plays, with a small audio converter kept on the box.  The picture is not touched.  Off plays them as they are, often without sound.') : T('Some movies have only sound this TV can\'t decode: DTS on LG TVs from 2020 to 2022, Dolby TrueHD on every LG TV, and FLAC surround.  Automatic turns that sound into Dolby Digital while the movie plays, with a small audio converter kept on the TV.  The picture is not touched.  Off plays them as they are, often without sound.'),
       ['auto', 'off'], ['Automatic', 'Off'], function () { return s.convertAudio === 'off' ? 'off' : 'auto'; }, function (v) { s.convertAudio = v; save(); }));
     out.push(convLine());
     var ready = convSt && convSt.state === 'ready';
@@ -1210,7 +1210,7 @@ var Settings = (function () {
     out.push(page('Quick menu buttons', 'Which buttons show when you press OK in fullscreen, and in what order.', 'Quick menu buttons', quickButtons));
     out.push(head('Extra buttons'));
     out = out.concat(guideKeyRows());
-    out.push(tvOnly(action('Learn a button', 'For keys the app does not know yet.  Press this, then press the button.  Some buttons belong to the TV (Home, Live TV, the TV\'s own Guide, Input, Settings): webOS acts on them before TiviBro hears them, so they leave TiviBro and can\'t be learned.', function () {
+    out.push(tvOnly(action('Learn a button', onBox() ? T('For keys the app does not know yet.  Press this, then press the button.  Some buttons belong to the box (Home, the Google Assistant, Input): Android acts on them before TiviBro hears them, so they can\'t be learned.') : T('For keys the app does not know yet.  Press this, then press the button.  Some buttons belong to the TV (Home, Live TV, the TV\'s own Guide, Input, Settings): webOS acts on them before TiviBro hears them, so they leave TiviBro and can\'t be learned.'), function () {
       U.toast('Press the button to learn', 5000);
       UI.captureNext(function (code, known) {
         if (known && Keymap.BUTTONS.some(function (b) { return b[0] === known; })) { U.toast('That is ' + Keymap.label(known) + ', already supported'); return; }
@@ -3115,7 +3115,7 @@ var Settings = (function () {
   function backups() {
     var out = [];
     loadSnaps();
-    out.push(info('Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings) and lives off the TV: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.', ''));
+    out.push(info('Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.', ''));
     out.push(head('Backups'));
     out.push(phoneDoes('backups', action('In the TiviBro phone app', 'Backups > Back up now, or every week by itself.  Restore puts one back on this TV or a new one.', function () { U.toast('Open the TiviBro app on your phone, then Backups', 5000); })));
     out.push(phoneDoes('editor', action('As a file, from the web editor', 'Backups and restore points > Download a locked backup.  It needs a passphrase you choose.', function () { WebEdit.showJoin('backup', build); }, function () { return '›'; })));
@@ -3303,7 +3303,8 @@ var Settings = (function () {
     out.push(choice('Rewind buffer', onBox() ? T('Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.') : T('Keeps the channel you watch fullscreen on the USB drive or network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower, and the drive or share is written all the time.  Needs Pause live TV on, and a USB drive or a network share.'),
       [0, 30, 60, 120], ['Off', '30 minutes', '1 hour', '2 hours'], function () { return +s.rewindBuffer || 0; }, function (v) { s.rewindBuffer = v; save(); }));
     out.push(head('Buttons'));
-    out.push(info('A Magic Remote has no Pause or REC button: in fullscreen, OK opens the quick menu, which starts with Pause, Rewind and Record, and in the guide Hold OK has Record.  On a remote with ● REC, it records what\'s on (in the guide, the programme you\'re on).  Any button can be set to Record or Recordings: Remote and buttons.', ''));
+    // A Magic Remote's words: an LG TV's remote, not a box's.
+    if (!onBox()) out.push(info('A Magic Remote has no Pause or REC button: in fullscreen, OK opens the quick menu, which starts with Pause, Rewind and Record, and in the guide Hold OK has Record.  On a remote with ● REC, it records what\'s on (in the guide, the programme you\'re on).  Any button can be set to Record or Recordings: Remote and buttons.', ''));
     out.push(link('Remote and buttons', 'What each button does in the player, the guide and the lists.', 'remote'));
     return out;
   }

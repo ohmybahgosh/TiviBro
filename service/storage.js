@@ -53,7 +53,8 @@ function lockDown(d) {
 
 function choose() {
   if (process.env.TIVIBRO_KV_DIR) {
-    if (writable(process.env.TIVIBRO_KV_DIR)) return { dir: process.env.TIVIBRO_KV_DIR, where: 'set by TIVIBRO_KV_DIR', kept: true };
+    // An Android box sets it to the app's own folder (android.js): said so, not the variable's name.
+    if (writable(process.env.TIVIBRO_KV_DIR)) return { dir: process.env.TIVIBRO_KV_DIR, where: process.env.TIVIBRO_DATA ? 'the app\'s own storage' : 'set by TIVIBRO_KV_DIR', kept: true };
   }
   var ok = PLACES.filter(function (p) { return writable(p.dir); }).map(function (p) { return { dir: p.dir, where: p.where, kept: true, data: hasData(p.dir), free: freeMB(p.dir) }; });
   var withData = ok.filter(function (p) { return p.data; }), pool = withData.length ? withData : ok;
