@@ -11,6 +11,8 @@ The same TiviBro on Android TV and Google TV (Android 8 or newer: NVIDIA Shield,
 
 From a computer: `adb install tivibro-tv-<version>.apk`, with the file from the [latest release](https://github.com/ohmybahgosh/TiviBro/releases).  Google Play and the Amazon Appstore come later.
 
+**This is the first release for boxes, so expect some bugs, and please report them:** Settings > System > **Report a problem**, then **Send a report now** (the box's log goes with it, logins and server names taken out) or **Report with my phone** to add what happened.  On a channel that won't play, hold OK on the error.  You can also open an issue on GitHub and pick Android TV or Fire TV in the form.
+
 ## Homebrew Channel (rooted TVs)
 
 The easiest way on a rooted TV, with updates from the TV itself:

@@ -286,6 +286,7 @@ module.exports = [
     '<li><b>Open TiviBro and add your playlist</b> with the QR code on the first screen, or restore a backup from your LG TV: backups work across both.</li>',
     '</ol>',
     '<p class="callout">From a computer instead: <code>adb install tivibro-tv-&lt;version&gt;.apk</code> with the file from the <a href="https://github.com/ohmybahgosh/TiviBro/releases">latest release</a>.  Google Play and the Amazon Appstore come later.</p>',
+    '<p class="callout"><b>The first release for boxes, so expect some bugs.</b>  Please report them: on the box, <b>Settings &gt; System &gt; Report a problem</b>, then <b>Send a report now</b> (the log goes with it, logins taken out) or <b>Report with my phone</b> to say what happened.</p>',
     fig('tv-first-run', 'TiviBro\'s first screen after installing, with the QR code for phone set-up', 'After installing: the first screen, ready for your playlist.'),
     '<h2>The phone app (optional)</h2>',
     '<p>TiviBro for Android pairs with your TV for a remote, Play on TV and <b>Turn on</b>, and updates itself.  <a href="/apk/">Download the newest APK</a>, open it on your phone to install, then open <b>Settings &gt; Phone app and web editor</b> on the TV and pair it.</p>',

@@ -976,6 +976,7 @@ var App = (function () {
      compared an alpha with a finished app, and reports came without logs).  Not over another question or setup;
      never again once seen ("tivibro.alphaNote"). */
   function alphaNote() {
+    if (typeof Platform !== 'undefined' && Platform.android) return boxNote();
     if (!/alpha/i.test(String(window.TIVIBRO_VERSION || ''))) return;
     try { if (localStorage.getItem('tivibro.alphaNote')) return; } catch (e) { return; }
     if (UI.modalOpen || document.body.classList.contains('full')) return setTimeout(alphaNote, 30000);
@@ -983,6 +984,18 @@ var App = (function () {
     UI.menu('You\'re on an alpha version', [
       { label: 'Got it', sub: 'Alphas get new things first, and some break between versions: that\'s what testing them is for.' },
       { label: 'How to report a problem', sub: 'Hold OK on a channel that won\'t play, or Settings > System > Report a problem.  It sends the log for you, with logins and server names taken out: without a log, a problem usually can\'t be found.', action: function () { U.toast('Report a problem: in the menu bar on alphas, and in Settings > System.  Hold OK on a playback error sends one too.', 9000); } }
+    ]);
+  }
+
+  /* Once on an Android TV or Fire TV box (alpha 278 is the first release there): expect bugs, and how to report one,
+     so the first testers send reports with logs.  Never again once seen ("tivibro.boxNote"). */
+  function boxNote() {
+    try { if (localStorage.getItem('tivibro.boxNote')) return; } catch (e) { return; }
+    if (UI.modalOpen || document.body.classList.contains('full')) return setTimeout(boxNote, 30000);
+    try { localStorage.setItem('tivibro.boxNote', String(Date.now())); } catch (e) {}
+    UI.menu('TiviBro on Android TV is brand new', [
+      { label: 'Got it', sub: 'This is the first release for Android TV, Google TV and Fire TV, so expect some bugs.  Every report helps fix them.' },
+      { label: 'How to report a problem', sub: 'Settings > System > Report a problem.  Send a report now sends this box\'s log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won\'t play.', action: function () { Diag.openReport(); } }
     ]);
   }
 

@@ -86,7 +86,7 @@ jobs:
             echo '- **Developer Mode:** `ares-install app.tivibro.tv_'"$PKG_VERSION"'_all.ipk`'
             echo '- **Rooted TV, over SSH or Telnet:** `curl -fsSL https://github.com/'"$GITHUB_REPOSITORY"'/releases/download/'"$TAG"'/install.sh | sh -s -- --tag '"$TAG"'`'
             echo '- **From inside TiviBro (rooted TV with the Homebrew Channel):** Settings > Updates and about > Check for updates'
-            echo '- **Android TV, Google TV or Fire TV:** `tivibro-tv-'"${TAG#v}"'.apk` below (added a few minutes after the release), or type `tivibro.app/tv` into Downloader on the box.  It updates itself after that.'
+            echo '- **Android TV, Google TV or Fire TV:** `tivibro-tv-'"${TAG#v}"'.apk` below (added a few minutes after the release), or type `tivibro.app/tv` into Downloader on the box.  It updates itself after that.  New on boxes: expect some bugs, and please report them from Settings > System > Report a problem on the box.'
             echo '- **Android phone (the remote and companion app):** `tivibro-phone-'"${TAG#v}"'.apk` below, or [tivibro.app/apk](https://tivibro.app/apk/)'
             echo
             echo "SHA-256 of the IPK: \`$(sha256sum dist/*.ipk | cut -d' ' -f1)\`"

@@ -186,6 +186,15 @@ TiviBro runs on Android TV and Google TV (Android 8 or newer) and on Fire TV (Fi
 - Not on a box, as Android already does it: USB sound output, DTS Restore Plus and the rooted TV's Guide button setting.
 - The phone app finds and pairs with a box as it does with an LG TV (by the box's own name).  Turning the box on from the phone isn't there: a box wakes with the TV over HDMI.
 
+**Reporting a problem.**  Alpha 278 is the first release for boxes, so expect some bugs: TiviBro says so once after setup.  Please report what goes wrong:
+
+1. On the box, open **Settings > System > Report a problem**.
+2. **Send a report now** sends it straight away, with the box's model, Android version and log (logins and server names taken out), as a GitHub issue.  TiviBro tells you when the developer answers.
+3. Or **Report with my phone**: scan the code, say what you were doing and what happened, and your phone opens the issue.
+4. A channel that won't play: hold OK on the error to send a report from there.
+
+You can also [open an issue](https://github.com/ohmybahgosh/TiviBro/issues/new/choose) on GitHub yourself and pick **Android TV or Google TV box** or **Amazon Fire TV** under what TiviBro runs on.
+
 ### The guide
 
 The guide is the home screen.  The channel you are on plays in the window at the top left, with the programme details beside it.
