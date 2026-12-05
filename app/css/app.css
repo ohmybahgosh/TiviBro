@@ -55,7 +55,7 @@ body.nums-mono,body.nums-mono input{font-family:"TiviBro Mono Digits","LG Smart 
   border-radius:10px;white-space:nowrap;will-change:transform}
 .vlist .row.sel{background:var(--panel)}
 .vlist.active .row.sel{background:var(--accent);color:var(--on-accent)}
-.vlist.active .row.sel .sub,.vlist.active .row.sel .num{color:var(--on-accent-dim)}
+.vlist.active .row.sel .sub,.vlist.active .row.sel .num,.vlist.active .row.sel .tag{color:var(--on-accent-dim)}
 .vlist.active .row.sel .pbar{background:rgba(0,0,0,.18)}
 .vlist.active .row.sel .pbar i{background:var(--on-accent)}
 .row .num{width:64px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;flex:none;white-space:nowrap;overflow:hidden}
