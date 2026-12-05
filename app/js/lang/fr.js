@@ -516,7 +516,6 @@ I18n.add('fr', {
   "The other playlists' guides": 'Les guides des autres listes de lecture',
   "The provider's guide, your guide sources and public fill-in for this playlist": 'Le guide du fournisseur, vos sources de guide et le complément public pour cette liste de lecture',
   "The provider's order": 'L\'ordre du fournisseur',
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": 'L\'ordre du fournisseur, ou par nom de A à Z.  Reprendre la lecture, Ma liste et les titres les plus récents restent en haut.',
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": 'Les signalements envoyés par cette TV, et si le développeur a répondu.  TiviBro vous prévient aussi quand l\'un reçoit une réponse.',
   "The rules below also tidy group names: \"USA | Sports\" becomes \"Sports\".  Your group prefixes and suffixes (further down) apply either way.": 'Les règles ci-dessous nettoient aussi les noms de groupes : « USA | Sports » devient « Sports ».  Vos préfixes et suffixes de groupe (plus bas) s\'appliquent dans tous les cas.',
   "The shape of the picture for every channel and video: Original, Fill (stretched to the screen), Zoom (fills it, edges cropped), 4:3, 14:9 (a little wider than 4:3), 16:9 (for a squashed picture), 21:9 (a 2.35:1 film fills the screen) or 4:3 to 16:9.  A channel or video can have its own from the quick menu, which also has Film shape for any wide film (IMAX 1.90, 2.39 and so on) and Stretch wider for a picture squeezed sideways.": 'Le format de l\'image pour chaque chaîne et vidéo : Original, Remplir (étiré à l\'écran), Zoom (remplit, bords rognés), 4:3, 14:9 (un peu plus large que 4:3), 16:9 (pour une image écrasée), 21:9 (un film en 2,35:1 remplit l\'écran) ou 4:3 vers 16:9.  Une chaîne ou vidéo peut avoir le sien depuis le menu rapide, qui propose aussi Format du film pour tout film large (IMAX 1,90, 2,39, etc.) et Étirer plus large pour une image compressée sur les côtés.',
@@ -2784,5 +2783,17 @@ I18n.add('fr', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "Deux filets de sécurité.  Une sauvegarde contient tout (listes avec leurs identifiants, groupes, favoris, noms, associations de guide, réglages, et vos comptes : Mes médias, Plex, Jellyfin, Trakt, OpenSubtitles) et reste hors de la TV, toujours chiffrée : dans l'app TiviBro du téléphone, ou en fichier verrouillé depuis l'éditeur web.  Un point de restauration reste sur cette TV et remet vos modifications de chaînes (groupes, éléments masqués, noms, associations de guide) pour cette liste.",
   "Open TiviBro when the box turns on": "Ouvrir TiviBro à l'allumage du boîtier",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Comme l'app d'un boîtier TV : TiviBro s'ouvre tout seul au démarrage du boîtier.  Il faut autoriser Affichage par-dessus d'autres applis pour TiviBro ; l'activer ouvre ce réglage s'il ne l'est pas encore.",
-  "{d}, {x} free": "{d}, {x} libres"
+  "{d}, {x} free": "{d}, {x} libres",
+  "Continue watching in the categories": "Reprendre la lecture dans les catégories",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "En haut de la liste des catégories.  Désactivé, il quitte la liste ; le titre garde quand même l'endroit où vous vous êtes arrêté.  Les rayons de l'accueil ont leurs propres interrupteurs (Rouge là-bas > Organiser les rayons).",
+  "All movies and All shows in the categories": "Tous les films et Toutes les séries dans les catégories",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "En haut de la liste des catégories, tous les titres au même endroit.  La recherche les trouve toujours tous.",
+  "Name for {x}": "Nom pour {x}",
+  "Rename": "Renommer",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "L'ordre du fournisseur (ou le vôtre : maintenez OK sur une catégorie > Déplacer), ou par nom de A à Z.  Reprendre la lecture, Ma liste et les titres les plus récents restent en haut.  Maintenez OK sur une catégorie > Renommer pour lui donner votre propre nom.",
+  "put the categories in your own order": "mettre les catégories dans votre ordre",
+  "the provider calls it {x}": "le fournisseur l'appelle {x}",
+  "Order movie categories": "Ordonner les catégories de films",
+  "Order show categories": "Ordonner les catégories de séries",
+  "No storage to record to": "Aucun stockage pour enregistrer"
 });

@@ -2152,7 +2152,6 @@ I18n.add('hr', {
   "The preview shows once the library has loaded.": "Pregled se prikazuje kad se knjižnica učita.",
   "The provider's guide, your guide sources and public fill-in for this playlist": "Vodič pružatelja, tvoji izvori vodiča i javno nadopunjavanje za ovu playlistu",
   "The provider's order": "Redoslijed pružatelja",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "Redoslijed pružatelja ili po nazivu od A do Z.  Nastavi gledati, Moj popis i najnoviji naslovi ostaju na vrhu.",
   "The report could not be sent (": "Prijava nije poslana (",
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": "Prijave koje je ovaj TV poslao i je li programer odgovorio.  TiviBro te također obavijesti kad neka dobije odgovor.",
   "The rows of your Plex home, in Plex's order: turn any off.  Red on the Plex tab's Home too.": "Redovi tvoje Plex početne, redoslijedom kako ih ima Plex: isključi bilo koji.  Isto radi i Red na početnoj kartici Plexa.",
@@ -3536,5 +3535,17 @@ I18n.add('hr', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "Dvije vrste sigurnosne mreže.  Sigurnosna kopija sadrži sve (popise s prijavama, grupe, favorite, nazive, dodjele vodiča, postavke i tvoje račune: Moji mediji, Plex, Jellyfin, Trakt, OpenSubtitles) i nalazi se izvan televizora, uvijek šifrirana: u aplikaciji TiviBro na telefonu ili kao zaključana datoteka iz web uređivača.  Točka vraćanja nalazi se na ovom televizoru i vraća promjene kanala (grupe, skrivene stavke, nazive, dodjele vodiča) za ovaj popis.",
   "Open TiviBro when the box turns on": "Otvori TiviBro kad se uređaj uključi",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Kao vlastita aplikacija TV uređaja: TiviBro se sam otvara kad se uređaj pokrene.  Treba dopustiti Prikaz preko drugih aplikacija za TiviBro; uključivanje otvara tu postavku ako još nije.",
-  "{d}, {x} free": "{d}, slobodno {x}"
+  "{d}, {x} free": "{d}, slobodno {x}",
+  "Continue watching in the categories": "Nastavi gledati u kategorijama",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "Na vrhu popisa kategorija.  Isključeno ga miče s popisa; naslov i dalje pamti gdje ste stali.  Police početnog zaslona imaju svoje prekidače (tamo Crveno > Raspored polica).",
+  "All movies and All shows in the categories": "Svi filmovi i Sve serije u kategorijama",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "Na vrhu popisa kategorija, svi naslovi na jednom mjestu.  Pretraga ih i dalje sve pronalazi.",
+  "Name for {x}": "Naziv za {x}",
+  "Rename": "Preimenuj",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "Redoslijed pružatelja (ili vaš: držite OK na kategoriji > Premjesti) ili po nazivu od A do Z.  Nastavi gledati, Moj popis i najnoviji naslovi ostaju na vrhu.  Držite OK na kategoriji > Preimenuj da joj date svoj naziv.",
+  "put the categories in your own order": "složite kategorije svojim redom",
+  "the provider calls it {x}": "pružatelj je zove {x}",
+  "Order movie categories": "Redoslijed kategorija filmova",
+  "Order show categories": "Redoslijed kategorija serija",
+  "No storage to record to": "Nema prostora za snimanje"
 });

@@ -1964,7 +1964,6 @@ I18n.add('ru', {
   "Forward (live pause or catch-up)": "Вперёд (пауза эфира или архив)",
   "Timeline: move back and forth in what's kept": "Шкала: перемещение по сохранённому",
   "Order categories": "Порядок категорий",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "Порядок провайдера или по названию от А до Я.  «Продолжить просмотр», «Мой список» и новинки остаются сверху.",
   "Open a category as": "Открывать категорию как",
   "A list beside the categories, or a full-screen wall of posters (Back goes to the categories).": "Список рядом с категориями или стена постеров на весь экран (Назад возвращает к категориям).",
   "List": "Список",
@@ -3625,5 +3624,17 @@ I18n.add('ru', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "Два вида страховки.  Резервная копия хранит всё (плейлисты с логинами, группы, избранное, названия, привязки телегида, настройки и ваши аккаунты: «Мои медиа», Plex, Jellyfin, Trakt, OpenSubtitles) и находится вне телевизора, всегда зашифрованная: в приложении TiviBro на телефоне или как защищённый файл из веб-редактора.  Точка восстановления хранится на этом телевизоре и возвращает изменения каналов (группы, скрытое, названия, привязки телегида) для этого плейлиста.",
   "Open TiviBro when the box turns on": "Открывать TiviBro при включении приставки",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Как собственное приложение приставки: TiviBro запускается сам после включения приставки.  Нужно разрешить для TiviBro «Поверх других приложений»; при включении откроется эта настройка, если нужно.",
-  "{d}, {x} free": "{d}, свободно {x}"
+  "{d}, {x} free": "{d}, свободно {x}",
+  "Continue watching in the categories": "«Продолжить просмотр» в категориях",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "Вверху списка категорий.  Если выключить, пункт уходит из списка; место, где вы остановились, всё равно запоминается.  У полок главной свои переключатели (там Красная > Порядок полок).",
+  "All movies and All shows in the categories": "«Все фильмы» и «Все сериалы» в категориях",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "Вверху списка категорий, все названия в одном месте.  Поиск по-прежнему находит всё.",
+  "Name for {x}": "Название для {x}",
+  "Rename": "Переименовать",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "Порядок провайдера (или ваш: удерживайте OK на категории > Переместить) или по названию от А до Я.  «Продолжить просмотр», «Мой список» и новинки остаются вверху.  Удерживайте OK на категории > Переименовать, чтобы дать своё название.",
+  "put the categories in your own order": "расставить категории в своём порядке",
+  "the provider calls it {x}": "у провайдера: {x}",
+  "Order movie categories": "Порядок категорий фильмов",
+  "Order show categories": "Порядок категорий сериалов",
+  "No storage to record to": "Некуда записывать"
 });

@@ -2152,7 +2152,6 @@ I18n.add('uk', {
   "The preview shows once the library has loaded.": "Попередній перегляд з'явиться, коли бібліотека завантажиться.",
   "The provider's guide, your guide sources and public fill-in for this playlist": "Телепрограма провайдера, ваші джерела телепрограми й доповнення публічною телепрограмою для цього плейлиста",
   "The provider's order": "Порядок провайдера",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "Порядок провайдера або за назвою від А до Я.  Продовжити перегляд, Мій список і найновіші назви залишаються вгорі.",
   "The report could not be sent (": "Не вдалося надіслати звіт (",
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": "Звіти, які надіслав цей ТВ, і чи відповів розробник.  TiviBro також повідомить, коли на звіт надійде відповідь.",
   "The rows of your Plex home, in Plex's order: turn any off.  Red on the Plex tab's Home too.": "Рядки вашої домашньої сторінки Plex у порядку Plex: будь-який можна вимкнути.  Red на домашній сторінці вкладки Plex робить те саме.",
@@ -3536,5 +3535,17 @@ I18n.add('uk', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "Два види страховки.  Резервна копія зберігає все (плейлисти з логінами, групи, обране, назви, прив'язки телепрограми, налаштування та ваші облікові записи: «Мої медіа», Plex, Jellyfin, Trakt, OpenSubtitles) і лежить поза телевізором, завжди зашифрована: у застосунку TiviBro на телефоні або як захищений файл із веб-редактора.  Точка відновлення зберігається на цьому телевізорі й повертає зміни каналів (групи, приховане, назви, прив'язки телепрограми) для цього плейлиста.",
   "Open TiviBro when the box turns on": "Відкривати TiviBro під час увімкнення приставки",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Як власний застосунок приставки: TiviBro запускається сам після увімкнення приставки.  Потрібно дозволити для TiviBro «Поверх інших застосунків»; увімкнення відкриє це налаштування, якщо потрібно.",
-  "{d}, {x} free": "{d}, вільно {x}"
+  "{d}, {x} free": "{d}, вільно {x}",
+  "Continue watching in the categories": "«Продовжити перегляд» у категоріях",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "Угорі списку категорій.  Якщо вимкнути, пункт зникає зі списку; місце, де ви зупинилися, все одно запам’ятовується.  Полиці головної мають власні перемикачі (там Червона > Порядок полиць).",
+  "All movies and All shows in the categories": "«Усі фільми» і «Усі серіали» в категоріях",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "Угорі списку категорій, усі назви в одному місці.  Пошук і далі знаходить усе.",
+  "Name for {x}": "Назва для {x}",
+  "Rename": "Перейменувати",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "Порядок провайдера (або ваш: утримуйте OK на категорії > Перемістити) чи за назвою від А до Я.  «Продовжити перегляд», «Мій список» і новинки лишаються вгорі.  Утримуйте OK на категорії > Перейменувати, щоб дати власну назву.",
+  "put the categories in your own order": "розставити категорії у своєму порядку",
+  "the provider calls it {x}": "у провайдера: {x}",
+  "Order movie categories": "Порядок категорій фільмів",
+  "Order show categories": "Порядок категорій серіалів",
+  "No storage to record to": "Немає куди записувати"
 });

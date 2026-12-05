@@ -958,6 +958,9 @@ var Vod = (function () {
     });
     UI.menu('Languages', items, function () { langMenu.last = null; });
   }
+  /* Hold OK on a category: pin it to the home, rename it, put the categories in your own order, hide it, pick
+     languages, or bring the hidden ones back.  Continue watching, My list, All and Recently added have none of
+     the first four. */
   function catMenu(c) {
     if (kidsOn()) return;                     // a Kids profile hides and pins nothing
     if (c && c.folder) return folderMenu(c);
@@ -968,6 +971,8 @@ var Vod = (function () {
     var items = [];
     if (c.id !== CW && c.id !== MY && c.id !== ALL && c.id !== NEW && c.id !== LANGS) {
       if (homeOn()) items.push({ label: 'Pin to the ' + (kind === 'series' ? 'Shows' : 'Movies') + ' home', sub: 'a shelf of its own on the home screen', action: function () { if (VodHome.pin(c.id)) U.toast(c.name + ' is a shelf on the home now'); else U.toast(c.name + ' is already on the home'); } });
+      items.push({ label: 'Rename', sub: ownName(c.id) ? T('the provider calls it {x}', { x: RAW((d0(c.id) || c).name) }) : '', action: function () { renameCat(c); } });
+      if (Store.settings.vodCatSort !== 'name') items.push({ label: 'Move', sub: 'put the categories in your own order', action: function () { moveCats(String(c.id)); } });
       items.push({ label: 'Hide this category', sub: 'its titles leave All and Search too', action: function () { list.push(home.id); Store.upsertPlaylist(home.p); U.toast(c.name + ' hidden'); reshow(); } });
     }
     if (data[kind] && Object.keys(data[kind].langs).filter(Boolean).length > 1) items.push({ label: 'Languages…', action: langMenu });
@@ -1009,11 +1014,56 @@ var Vod = (function () {
   function stars(r) { r = Math.round(parseFloat(r) * 10) / 10; return r > 0 ? '★ ' + r : ''; }
   // Each category's name as shown: cleaned by the name rules, unless that makes it the same as another's (then the provider's own).
   function catLabels(d) {
-    if (d._labels) return d._labels;
+    // Made again when your own names change (Rename, or a restored backup): they're part of the key.
+    var own = JSON.stringify(vodPls().map(function (q) { var n = prefs(q).names; return n && n[kind] || 0; }));
+    if (d._labels && d._labelsOwn === own) return d._labels;
+    d._labelsOwn = own;
     var clean = {}, same = {}, out = {}, key = function (c) { return (c.pl || '') + '|' + String(clean[c.id]).toLowerCase(); };
     d.cats.forEach(function (c) { clean[c.id] = cleanCat(c.name, c.pl); same[key(c)] = (same[key(c)] || 0) + 1; });
     d.cats.forEach(function (c) { out[c.id] = same[key(c)] > 1 ? c.name : clean[c.id]; });
+    // A name you gave a category (Hold OK > Rename, discussion #276) wins over the provider's and the name rules.
+    d.cats.forEach(function (c) { var own = ownName(c.id); if (own) out[c.id] = own; });
     return (d._labels = out);
+  }
+  /* Your own names and order for categories (discussion #276), kept with the category's playlist as the hidden ones
+     are: vodPrefs.names[kind][id] and vodPrefs.order[kind] (ids, first to last). */
+  // The provider's own category (its name before yours).
+  function d0(id) { var d = data[kind]; return d ? d.cats.filter(function (x) { return String(x.id) === String(id); })[0] : null; }
+  function ownName(id) { var home = catHome(id), n = prefs(home.p).names; return n && n[kind] && n[kind][home.id] || ''; }
+  function ownOrder(cats, d) {
+    var at = {}, any = false;
+    cats.forEach(function (c) { var home = catHome(c.id), o = (prefs(home.p).order || {})[kind]; if (o && o.length) { var i = o.indexOf(home.id); if (i >= 0) { at[c.id] = i; any = true; } } });
+    if (!any) return cats;
+    // Categories you placed in their saved order; the rest keep their place after them (each playlist apart).
+    return cats.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) {
+      if (d.multi && (a.c.pl || '') !== (b.c.pl || '')) return a.i - b.i;
+      var x = a.c.id in at ? at[a.c.id] : 1e6 + a.i, y = b.c.id in at ? at[b.c.id] : 1e6 + b.i;
+      return x - y;
+    }).map(function (x) { return x.c; });
+  }
+  function renameCat(c) {
+    var home = catHome(c.id);
+    UI.prompt(T('Name for {x}', { x: RAW(c.name) }), ownName(c.id) || '', function (v) {
+      var p = prefs(home.p), n = p.names || (p.names = {}), m = n[kind] || (n[kind] = {});
+      v = String(v || '').trim();
+      if (v) m[home.id] = v; else delete m[home.id];          // empty: back to the provider's name
+      Store.upsertPlaylist(home.p);
+      reshow();
+    });
+  }
+  // Move: every category of this kind in the Arrange list (OK picks one up, Up and Down move it).
+  function moveCats(focus) {
+    var d = data[kind]; if (!d || typeof Arrange === 'undefined') return;
+    var labels = catLabels(d), cats = ownOrder(d.cats.filter(function (c) { return !c.head; }), d);
+    Arrange.open({ title: kind === 'series' ? T('Order show categories') : T('Order movie categories'), focus: focus,
+      rows: cats.map(function (c) { return { key: String(c.id), name: RAW(labels[c.id] || c.name) }; }),
+      save: function (order) {
+        var by = {};
+        order.forEach(function (id) { var home = catHome(id), p = prefs(home.p), o = p.order || (p.order = {}); (by[home.p.id] = by[home.p.id] || { p: home.p, ids: [] }).ids.push(home.id); o[kind] = by[home.p.id].ids; });
+        Object.keys(by).forEach(function (k) { Store.upsertPlaylist(by[k].p); });
+      },
+      reset: function () { vodPls().forEach(function (q) { var o = prefs(q).order; if (o && o[kind]) { delete o[kind]; Store.upsertPlaylist(q); } }); },
+      done: function () { reshow(); } });
   }
   function cleanCat(n, pl) { var p = pl && Store.byId ? Store.byId(pl) : null; return p && p.names ? Names.cleanGroupWith(p.names, n) : Names.cleanGroup(n); }
 
@@ -1171,10 +1221,12 @@ var Vod = (function () {
       var on = d.keep ? Object.keys(d.keep).filter(function (c) { return c && d.langs[c]; }) : codes;
       out.push({ id: LANGS, name: 'Languages', count: on.length === codes.length ? 'all' : on.slice(0, 2).join(', ') + (on.length > 2 ? ' +' + (on.length - 2) : '') + (on.length ? '' : 'untagged') });
     }
-    if (cw) out.push({ id: CW, name: 'Continue watching', count: cw });
+    // Continue watching and All can be left out of the list (Settings > Movies and shows, discussion #275).
+    var st = Store.settings;
+    if (cw && st.vodListCW !== false) out.push({ id: CW, name: 'Continue watching', count: cw });
     out.push({ id: MY, name: 'My list', count: mine });
-    if (d.browse) out.push({ id: ALL, name: kind === 'series' ? 'Newest shows' : 'Newest movies', count: d.recent.filter(function (it) { return !it.adult; }).length });
-    else out.push({ id: ALL, name: kind === 'series' ? 'All shows' : 'All movies', count: memo(d, 'grown', function () { return d.items.filter(function (it) { return !it.adult; }).length; }) });
+    if (st.vodListAll !== false) out.push(d.browse ? { id: ALL, name: kind === 'series' ? 'Newest shows' : 'Newest movies', count: d.recent.filter(function (it) { return !it.adult; }).length }
+      : { id: ALL, name: kind === 'series' ? 'All shows' : 'All movies', count: memo(d, 'grown', function () { return d.items.filter(function (it) { return !it.adult; }).length; }) });
     // Recently added (discussion #60): the newest titles across every category, when the provider says when each was added.
     var fresh = recentList().length;
     if (fresh) out.push({ id: NEW, name: 'Recently added', count: fresh });
@@ -1184,6 +1236,7 @@ var Vod = (function () {
        times, one per language (issue #118).  Names that would come out the same keep the provider's own. */
     var labels = catLabels(d), cats = d.cats;
     // Settings > Movies and shows > Order categories: by name (each playlist's own, several playlists on).
+    if (Store.settings.vodCatSort !== 'name') cats = ownOrder(cats, d);
     if (Store.settings.vodCatSort === 'name') cats = d.cats.slice().sort(function (a, b) { return d.multi && (a.pl || '') !== (b.pl || '') ? 0 : String(labels[a.id] || a.name).localeCompare(String(labels[b.id] || b.name), undefined, { sensitivity: 'base', numeric: true }); });
     var elsewhere = [];
     // A big portal by language, when its category names say (no playlist headings then: one portal).
@@ -1327,7 +1380,7 @@ var Vod = (function () {
   var catNames = null, catNamesFor = null;
   function catName(it) {
     var d = data[kind]; if (!d) return '';
-    if (catNamesFor !== d) { catNames = catLabels(d); catNamesFor = d; }
+    if (catNamesFor !== d || catNames !== d._labels) { catNames = catLabels(d); catNamesFor = d; }
     return catNames[it.cat] || '';
   }
 

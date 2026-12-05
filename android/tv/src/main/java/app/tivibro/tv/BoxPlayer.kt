@@ -152,7 +152,9 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         // Software first: the box's software video decoders before its chip's, for a channel the chip shows wrong.
         if (box.optString("decoder") == "sw") renderers.setMediaCodecSelector { mime, secure, tunneling ->
             val list = MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling)
-            if (MimeTypes.isVideo(mime)) list.sortedBy { if (it.softwareOnly) 0 else 1 } else list
+            /* The Shield lists Android's own decoder by its old name (OMX.google.h264.decoder) without the software
+               flag, so the name counts too. */
+            if (MimeTypes.isVideo(mime)) list.sortedBy { if (it.softwareOnly || it.name.startsWith("OMX.google.") || it.name.startsWith("c2.android.")) 0 else 1 } else list
         }
         /* How much video is kept ahead (Media3's defaults are Normal): Smaller starts sooner, Larger rides out a shaky
            connection.  Milliseconds: least kept, most kept, before starting, before going on after running dry. */

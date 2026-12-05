@@ -2318,8 +2318,13 @@ var Settings = (function () {
       ['large', 'medium', 'small'], ['Large', 'Medium', 'Small'], function () { return s.vodPosterSize || 'large'; }, function (v) { s.vodPosterSize = v; save(); if (typeof VodHome !== 'undefined') VodHome.changed(); }));
     // Discussion #144: the category on every poster of a shelf that mixes categories, not only above the one you're on.
     out.push(toggle('Category under each poster', 'On shelves that mix categories (Recently added, Continue watching, My list, TMDB\'s lists), each poster says which category it\'s in, after its year and rating.  Long names are cut short.', function () { return !!s.vodPosterCat; }, function (v) { s.vodPosterCat = v; save(); if (typeof VodHome !== 'undefined') VodHome.changed(); }));
-    out.push(choice('Order categories', 'The provider\'s order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.',
+    out.push(choice('Order categories', 'The provider\'s order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.',
       ['provider', 'name'], ['The provider\'s order', 'Name (A–Z)'], function () { return s.vodCatSort === 'name' ? 'name' : 'provider'; }, function (v) { s.vodCatSort = v; save(); if (typeof Vod !== 'undefined' && Vod.recats) Vod.recats(); }));
+    // Discussion #275: Continue watching and All movies / All shows in the category list, or not (the home's shelves: Red > Arrange shelves there).
+    out.push(toggle('Continue watching in the categories', 'At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home\'s shelves have their own switches (Red there > Arrange shelves).',
+      function () { return s.vodListCW !== false; }, function (v) { s.vodListCW = v; save(); if (typeof Vod !== 'undefined' && Vod.recats) Vod.recats(); }));
+    out.push(toggle('All movies and All shows in the categories', 'At the top of the category list, every title in one place.  Search still finds them all.',
+      function () { return s.vodListAll !== false; }, function (v) { s.vodListAll = v; save(); if (typeof Vod !== 'undefined' && Vod.recats) Vod.recats(); }));
     // Discussion #119: every category of each kind with a switch, here, on the phone and in the web editor.
     if (typeof Vod !== 'undefined' && Vod.catsFor) [['movie', 'Movie categories'], ['series', 'Show categories']].forEach(function (x) {
       out.push(page(x[1], 'Switch off the categories you never watch (other languages, kids, sport): they and their titles leave the list, All and Search.  Hold OK on a category in the list does the same.', x[1], function () { return vodCatRows(x[0]); },

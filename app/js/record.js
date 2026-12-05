@@ -148,12 +148,14 @@ var Record = (function () {
       return r.status === 'recording' ? r.start < p.e : r.start <= p.s + padB() + 1000;
     })[0] || null;
   }
+  // An Android box (it records to its own storage, not a USB drive in a TV).
+  function onBox() { return typeof Platform !== 'undefined' && !!Platform.box; }
   // For the guide's Hold OK menu: Record or Stop recording, for a programme on now or later.
   function menuItem(ch, p) {
     if (!base()) return null;
     var now0 = Date.now(), r = of(ch, p);
     if (r) return { label: r.status === 'recording' ? 'Stop recording' : 'Cancel recording', icon: 'stop', sub: r.status === 'recording' ? T('since {t}', { t: U.hhmm(r.startedAt || r.start) }) : U.hhmm(r.start), action: function () { stop(r.id); } };
-    if (p && p.e > now0 && p.s > now0) return { label: 'Record', icon: 'rec', sub: T('{t}, to a USB drive', { t: U.hhmm(p.s) }), action: function () { schedule(ch, p); } };
+    if (p && p.e > now0 && p.s > now0) return { label: 'Record', icon: 'rec', sub: onBox() ? U.hhmm(p.s) : T('{t}, to a USB drive', { t: U.hhmm(p.s) }), action: function () { schedule(ch, p); } };
     if (p && p.s <= now0 && p.e > now0) return { label: 'Record', icon: 'rec', sub: T('from now until {t}', { t: U.hhmm(p.e) }), action: function () { now(ch, p); } };
     return null;
   }
@@ -170,7 +172,7 @@ var Record = (function () {
   function menuList() {
     list().then(function (recs) {
       if (!recs.length) return drives().then(function (d) {
-        UI.menu('Recordings', [{ label: d.length ? 'Nothing recorded yet' : 'No USB drive', sub: d.length ? 'Hold OK on a programme in the guide > Record.' : 'Plug a USB drive into the TV to record to.' }]);
+        UI.menu('Recordings', [{ label: d.length ? 'Nothing recorded yet' : onBox() ? 'No storage to record to' : 'No USB drive', sub: d.length ? 'Hold OK on a programme in the guide > Record.' : onBox() ? 'The box has no room to record to.' : 'Plug a USB drive into the TV to record to.' }]);
       });
       recs = recs.slice().sort(function (a, b) { return (b.startedAt || b.start) - (a.startedAt || a.start); });
       UI.menu('Recordings', recs.map(function (r) {

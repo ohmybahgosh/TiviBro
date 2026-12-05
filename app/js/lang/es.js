@@ -1961,7 +1961,6 @@ I18n.add('es', {
   "Forward (live pause or catch-up)": "Adelantar (pausa en vivo o catch-up)",
   "Timeline: move back and forth in what's kept": "Línea de tiempo: moverse por lo guardado",
   "Order categories": "Ordenar categorías",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "El orden del proveedor, o por nombre de la A a la Z.  Seguir viendo, Mi lista y lo más nuevo quedan arriba.",
   "Open a category as": "Abrir una categoría como",
   "A list beside the categories, or a full-screen wall of posters (Back goes to the categories).": "Una lista junto a las categorías, o un muro de pósteres a pantalla completa (Atrás vuelve a las categorías).",
   "List": "Lista",
@@ -3622,5 +3621,17 @@ I18n.add('es', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "Dos tipos de red de seguridad.  Una copia de seguridad lo guarda todo (listas con sus accesos, grupos, favoritos, nombres, asignaciones de guía, ajustes y tus cuentas: Mis medios, Plex, Jellyfin, Trakt, OpenSubtitles) y vive fuera del TV, siempre cifrada: en la app TiviBro del teléfono o como archivo bloqueado desde el editor web.  Un punto de restauración vive en este TV y devuelve tus cambios de canales (grupos, elementos ocultos, nombres, asignaciones de guía) de esta lista.",
   "Open TiviBro when the box turns on": "Abrir TiviBro al encender la caja",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Como la app propia de una caja de TV: TiviBro se abre sola cuando arranca la caja.  Necesita permitir Mostrar sobre otras apps para TiviBro; al activarlo se abre ese ajuste si hace falta.",
-  "{d}, {x} free": "{d}, {x} libres"
+  "{d}, {x} free": "{d}, {x} libres",
+  "Continue watching in the categories": "Seguir viendo en las categorías",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "Arriba en la lista de categorías.  Desactivado lo quita de la lista; el título sigue recordando dónde te quedaste.  Los estantes del inicio tienen sus propios interruptores (Rojo allí > Ordenar estantes).",
+  "All movies and All shows in the categories": "Todas las películas y Todas las series en las categorías",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "Arriba en la lista de categorías, todos los títulos en un sitio.  La búsqueda los sigue encontrando todos.",
+  "Name for {x}": "Nombre para {x}",
+  "Rename": "Cambiar nombre",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "El orden del proveedor (o el tuyo: mantén OK en una categoría > Mover), o por nombre de la A a la Z.  Seguir viendo, Mi lista y los títulos más nuevos quedan arriba.  Mantén OK en una categoría > Cambiar nombre le pone tu propio nombre.",
+  "put the categories in your own order": "pon las categorías en tu propio orden",
+  "the provider calls it {x}": "el proveedor la llama {x}",
+  "Order movie categories": "Ordenar categorías de películas",
+  "Order show categories": "Ordenar categorías de series",
+  "No storage to record to": "No hay espacio para grabar"
 });

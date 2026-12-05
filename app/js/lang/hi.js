@@ -2152,7 +2152,6 @@ I18n.add('hi', {
   "The preview shows once the library has loaded.": "लाइब्रेरी लोड होने के बाद प्रीव्यू दिखेगा.",
   "The provider's guide, your guide sources and public fill-in for this playlist": "इस प्लेलिस्ट के लिए प्रोवाइडर का गाइड, आपके गाइड सोर्स और पब्लिक गाइड फ़िल-इन",
   "The provider's order": "प्रोवाइडर का क्रम",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "प्रोवाइडर के क्रम में, या नाम के अनुसार A से Z तक।  देखना जारी रखें, मेरी लिस्ट और सबसे नए टाइटल ऊपर ही रहते हैं।",
   "The report could not be sent (": "रिपोर्ट नहीं भेजी जा सकी (",
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": "इस TV से भेजी गई रिपोर्ट, और डेवलपर ने जवाब दिया या नहीं।  किसी का जवाब आने पर TiviBro आपको बताता भी है।",
   "The rows of your Plex home, in Plex's order: turn any off.  Red on the Plex tab's Home too.": "आपके Plex होम की पंक्तियाँ, Plex के क्रम में: जो चाहें बंद करें।  Plex टैब के होम में भी Red से।",
@@ -3536,5 +3535,17 @@ I18n.add('hi', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "दो तरह की सुरक्षा।  बैकअप में सब कुछ रहता है (लॉगिन सहित प्लेलिस्ट, ग्रुप, पसंदीदा, नाम, गाइड मिलान, सेटिंग्स, और आपके खाते: मेरी मीडिया, Plex, Jellyfin, Trakt, OpenSubtitles) और यह टीवी से बाहर, हमेशा एन्क्रिप्ट होकर रहता है: फ़ोन के TiviBro ऐप में, या वेब एडिटर से लॉक की गई फ़ाइल के रूप में।  रिस्टोर पॉइंट इसी टीवी पर रहता है और इस प्लेलिस्ट के चैनल बदलाव (ग्रुप, छिपाए गए आइटम, नाम, गाइड मिलान) वापस लाता है।",
   "Open TiviBro when the box turns on": "बॉक्स चालू होने पर TiviBro खोलें",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "टीवी बॉक्स के अपने ऐप की तरह: बॉक्स शुरू होते ही TiviBro अपने आप खुल जाता है।  इसके लिए TiviBro को दूसरे ऐप्स के ऊपर दिखाने की अनुमति चाहिए; इसे चालू करने पर वह सेटिंग खुलती है अगर अनुमति नहीं है।",
-  "{d}, {x} free": "{d}, {x} खाली"
+  "{d}, {x} free": "{d}, {x} खाली",
+  "Continue watching in the categories": "श्रेणियों में देखना जारी रखें",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "श्रेणी सूची में सबसे ऊपर।  बंद करने पर यह सूची से हट जाता है; शीर्षक फिर भी याद रखता है कि आप कहाँ रुके थे।  होम की शेल्फ़ के अपने स्विच हैं (वहाँ लाल > शेल्फ़ क्रम)।",
+  "All movies and All shows in the categories": "श्रेणियों में सभी फ़िल्में और सभी शो",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "श्रेणी सूची में सबसे ऊपर, सभी शीर्षक एक जगह।  खोज फिर भी सब ढूँढ लेती है।",
+  "Name for {x}": "{x} के लिए नाम",
+  "Rename": "नाम बदलें",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "प्रदाता का क्रम (या आपका अपना: किसी श्रेणी पर OK दबाए रखें > ले जाएं), या A से Z नाम से।  देखना जारी रखें, मेरी सूची और सबसे नए शीर्षक ऊपर रहते हैं।  किसी श्रेणी पर OK दबाए रखें > नाम बदलें से उसे अपना नाम दें।",
+  "put the categories in your own order": "श्रेणियों को अपने क्रम में रखें",
+  "the provider calls it {x}": "प्रदाता इसे {x} कहता है",
+  "Order movie categories": "फ़िल्म श्रेणियों का क्रम",
+  "Order show categories": "शो श्रेणियों का क्रम",
+  "No storage to record to": "रिकॉर्ड करने के लिए कोई स्टोरेज नहीं"
 });

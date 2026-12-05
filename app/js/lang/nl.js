@@ -1921,7 +1921,6 @@ I18n.add('nl', {
   "The portal has no link for this video.  Press OK to try again.": "Het portaal heeft geen link voor deze video.  Druk op OK om het opnieuw te proberen.",
   "The provider's guide, your guide sources and public fill-in for this playlist": "De gids van de provider, je gidsbronnen en de openbare gidsaanvulling voor deze afspeellijst",
   "The provider's order": "De volgorde van de provider",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "De volgorde van de provider, of op naam van A tot Z.  Verder kijken, Mijn lijst en de nieuwste titels blijven bovenaan.",
   "The report could not be sent (": "Het rapport kon niet worden verzonden (",
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": "De meldingen die deze tv heeft verstuurd, en of de ontwikkelaar heeft geantwoord.  TiviBro laat het je ook weten als er een antwoord komt.",
   "The rules below also tidy group names: \"USA | Sports\" becomes \"Sports\".  Your group prefixes and suffixes (further down) apply either way.": "De regels hieronder maken ook groepsnamen netter: \"USA | Sport\" wordt \"Sport\".  Je groepsvoorvoegsels en -achtervoegsels (verderop) gelden in beide gevallen.",
@@ -3549,5 +3548,17 @@ I18n.add('nl', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "Twee soorten vangnet.  Een back-up bevat alles (playlists met hun logins, groepen, favorieten, namen, gidskoppelingen, instellingen en je accounts: Mijn media, Plex, Jellyfin, Trakt, OpenSubtitles) en staat buiten de tv, altijd versleuteld: in de TiviBro-app op je telefoon of als vergrendeld bestand uit de webeditor.  Een herstelpunt staat op deze tv en zet je zenderwijzigingen (groepen, verborgen items, namen, gidskoppelingen) voor deze playlist terug.",
   "Open TiviBro when the box turns on": "TiviBro openen als de box aangaat",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Zoals de eigen app van een tv-box: TiviBro komt vanzelf op als de box start.  Hiervoor moet Weergeven over andere apps voor TiviBro toegestaan zijn; aanzetten opent die instelling als dat nog niet zo is.",
-  "{d}, {x} free": "{d}, {x} vrij"
+  "{d}, {x} free": "{d}, {x} vrij",
+  "Continue watching in the categories": "Verder kijken in de categorieën",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "Bovenaan de categorielijst.  Uit haalt het uit de lijst; de titel onthoudt nog steeds waar je was.  De schappen van het beginscherm hebben eigen schakelaars (daar Rood > Schappen ordenen).",
+  "All movies and All shows in the categories": "Alle films en Alle series in de categorieën",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "Bovenaan de categorielijst, alle titels op één plek.  Zoeken vindt ze nog steeds allemaal.",
+  "Name for {x}": "Naam voor {x}",
+  "Rename": "Hernoemen",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "De volgorde van de aanbieder (of je eigen: houd OK op een categorie > Verplaatsen), of op naam van A tot Z.  Verder kijken, Mijn lijst en de nieuwste titels blijven bovenaan.  Houd OK op een categorie > Hernoemen om er je eigen naam aan te geven.",
+  "put the categories in your own order": "zet de categorieën in je eigen volgorde",
+  "the provider calls it {x}": "de aanbieder noemt het {x}",
+  "Order movie categories": "Filmcategorieën ordenen",
+  "Order show categories": "Seriecategorieën ordenen",
+  "No storage to record to": "Geen opslag om op te nemen"
 });

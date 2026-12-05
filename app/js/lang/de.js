@@ -1881,7 +1881,6 @@ I18n.add('de', {
   "The portal has no link for this video.  Press OK to try again.": "Das Portal hat keinen Link für dieses Video.  Drücke OK, um es erneut zu versuchen.",
   "The provider's guide, your guide sources and public fill-in for this playlist": "Der Guide des Anbieters, deine Guide-Quellen und Öffentliche Guides ergänzen für diese Playlist",
   "The provider's order": "Die Reihenfolge des Anbieters",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "Die Reihenfolge des Anbieters oder nach Namen von A bis Z.  Weiterschauen, Merkliste und die neuesten Titel bleiben oben.",
   "The report could not be sent (": "Die Meldung konnte nicht gesendet werden (",
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": "Die Meldungen, die dieser TV gesendet hat, und ob der Entwickler geantwortet hat.  TiviBro sagt dir auch Bescheid, wenn eine Antwort kommt.",
   "The rules below also tidy group names: \"USA | Sports\" becomes \"Sports\".  Your group prefixes and suffixes (further down) apply either way.": "Die folgenden Regeln räumen auch Gruppennamen auf: „USA | Sport“ wird zu „Sport“.  Deine Gruppenpräfixe und -suffixe (weiter unten) gelten in jedem Fall.",
@@ -3551,5 +3550,17 @@ I18n.add('de', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "Zwei Arten von Sicherheitsnetz.  Eine Sicherung enthält alles (Playlists mit ihren Logins, Gruppen, Favoriten, Namen, EPG-Zuordnungen, Einstellungen und deine Konten: Meine Medien, Plex, Jellyfin, Trakt, OpenSubtitles) und liegt außerhalb des Fernsehers, immer verschlüsselt: in der TiviBro-App auf dem Handy oder als gesperrte Datei aus dem Web-Editor.  Ein Wiederherstellungspunkt liegt auf diesem Fernseher und stellt deine Senderänderungen (Gruppen, ausgeblendete Einträge, Namen, EPG-Zuordnungen) für diese Playlist wieder her.",
   "Open TiviBro when the box turns on": "TiviBro beim Einschalten der Box öffnen",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Wie die eigene App einer TV-Box: TiviBro startet von selbst, wenn die Box hochfährt.  Dafür muss „Über anderen Apps einblenden“ für TiviBro erlaubt sein; beim Einschalten öffnet sich diese Einstellung, falls nötig.",
-  "{d}, {x} free": "{d}, {x} frei"
+  "{d}, {x} free": "{d}, {x} frei",
+  "Continue watching in the categories": "Weiterschauen in den Kategorien",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "Oben in der Kategorienliste.  Aus nimmt es aus der Liste; der Titel merkt sich trotzdem, wo du aufgehört hast.  Die Regale der Startseite haben eigene Schalter (dort Rot > Regale anordnen).",
+  "All movies and All shows in the categories": "Alle Filme und Alle Serien in den Kategorien",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "Oben in der Kategorienliste, alle Titel an einem Ort.  Die Suche findet weiterhin alle.",
+  "Name for {x}": "Name für {x}",
+  "Rename": "Umbenennen",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "Die Reihenfolge des Anbieters (oder deine eigene: OK auf einer Kategorie halten > Verschieben) oder nach Name von A bis Z.  Weiterschauen, Meine Liste und die neuesten Titel bleiben oben.  OK auf einer Kategorie halten > Umbenennen gibt ihr deinen eigenen Namen.",
+  "put the categories in your own order": "die Kategorien in deine eigene Reihenfolge bringen",
+  "the provider calls it {x}": "beim Anbieter: {x}",
+  "Order movie categories": "Filmkategorien anordnen",
+  "Order show categories": "Serienkategorien anordnen",
+  "No storage to record to": "Kein Speicher zum Aufnehmen"
 });

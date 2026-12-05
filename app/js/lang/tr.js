@@ -1921,7 +1921,6 @@ I18n.add('tr', {
   "The portal has no link for this video.  Press OK to try again.": "Portalda bu video için bağlantı yok.  Tekrar denemek için OK'a basın.",
   "The provider's guide, your guide sources and public fill-in for this playlist": "Sağlayıcının rehberi, rehber kaynaklarınız ve bu oynatma listesi için herkese açık rehber tamamlama",
   "The provider's order": "Sağlayıcının sıralaması",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "Sağlayıcının sıralaması veya A'dan Z'ye ada göre.  İzlemeye devam et, İzleme listesi ve en yeni yapımlar en üstte kalır.",
   "The report could not be sent (": "Rapor gönderilemedi (",
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": "Bu TV'nin gönderdiği bildirimler ve geliştiricinin yanıtlayıp yanıtlamadığı.  Bir bildirime yanıt geldiğinde TiviBro size ayrıca haber verir.",
   "The rules below also tidy group names: \"USA | Sports\" becomes \"Sports\".  Your group prefixes and suffixes (further down) apply either way.": "Aşağıdaki kurallar grup adlarını da düzenler: \"USA | Sports\" \"Sports\" olur.  Grup ön ekleriniz ve son ekleriniz (daha aşağıda) her durumda uygulanır.",
@@ -3549,5 +3548,17 @@ I18n.add('tr', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "İki tür güvenlik ağı.  Yedek her şeyi tutar (girişleriyle oynatma listeleri, gruplar, favoriler, adlar, rehber eşleştirmeleri, ayarlar ve hesaplarınız: Medyam, Plex, Jellyfin, Trakt, OpenSubtitles) ve TV'nin dışında, her zaman şifreli durur: telefondaki TiviBro uygulamasında veya web düzenleyiciden kilitli bir dosya olarak.  Geri yükleme noktası bu TV'de durur ve bu listenin kanal değişikliklerini (gruplar, gizlenenler, adlar, rehber eşleştirmeleri) geri getirir.",
   "Open TiviBro when the box turns on": "Kutu açılınca TiviBro'yu aç",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Bir TV kutusunun kendi uygulaması gibi: kutu açılınca TiviBro kendiliğinden gelir.  TiviBro için Diğer uygulamaların üzerinde göster izni gerekir; bunu açmak, izin yoksa o ayarı açar.",
-  "{d}, {x} free": "{d}, {x} boş"
+  "{d}, {x} free": "{d}, {x} boş",
+  "Continue watching in the categories": "Kategorilerde İzlemeye devam et",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "Kategori listesinin en üstünde.  Kapalıyken listeden çıkar; başlık kaldığınız yeri yine hatırlar.  Ana sayfanın rafları için ayrı anahtarlar var (orada Kırmızı > Rafları düzenle).",
+  "All movies and All shows in the categories": "Kategorilerde Tüm filmler ve Tüm diziler",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "Kategori listesinin en üstünde, tüm başlıklar tek yerde.  Arama yine hepsini bulur.",
+  "Name for {x}": "{x} için ad",
+  "Rename": "Yeniden adlandır",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "Sağlayıcının sırası (ya da sizinki: bir kategoride OK'yi basılı tutun > Taşı) veya A'dan Z'ye ada göre.  İzlemeye devam et, Listem ve en yeni başlıklar en üstte kalır.  Bir kategoride OK'yi basılı tutun > Yeniden adlandır ile kendi adınızı verin.",
+  "put the categories in your own order": "kategorileri kendi sıranıza koyun",
+  "the provider calls it {x}": "sağlayıcıdaki adı: {x}",
+  "Order movie categories": "Film kategorilerini sırala",
+  "Order show categories": "Dizi kategorilerini sırala",
+  "No storage to record to": "Kayıt için depolama yok"
 });

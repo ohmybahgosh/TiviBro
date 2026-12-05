@@ -289,6 +289,15 @@ const SERIES = [{ series_id: 9, name: '[SE] Nocturne', cover: 'c.jpg', plot: 'p'
     for (const f of ['names.js', 'vodview.js', 'vod.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js', f), 'utf8') + '\n;this.Vod = typeof Vod !== "undefined" ? Vod : this.Vod;', c, { filename: f });
     await c.Vod.prepare();
     ok('the helper with no movies at all: the app gets the list itself (issue #110)', c.Vod.allItems().length === 2 && slims === 1, c.Vod.allItems().length + ' ' + slims);
+    // Discussion #275: All movies can be left out of the category list.
+    const ids = () => c.Vod._test.catList().map((x) => String(x.id));
+    const withAll = ids(); c.Store.settings.vodListAll = false; const without = ids(); delete c.Store.settings.vodListAll;
+    ok('All movies leaves the category list when switched off, and comes back', without.length === withAll.length - 1 && ids().length === withAll.length, [withAll, without]);
+    // Discussion #276: a category's own name, kept with its playlist.
+    const pl = c.Store.playlist; pl.vodPrefs = pl.vodPrefs || {}; pl.vodPrefs.names = { movie: { 1: 'My films' } };
+    const d = JSON.parse(JSON.stringify(c.Vod._test.catList().filter((x) => String(x.id) === '1')[0] || null));
+    ok('a category shows the name you gave it', !!d && (d.label === 'My films' || d.name === 'My films'), JSON.stringify(d) + ' ' + JSON.stringify(c.Vod._test.catList().map((x) => [x.id, x.name, x.label])));
+    delete pl.vodPrefs.names;
     c.Vod.reset(); helperTotal = 50; slims = 0;
     await c.Vod.prepare();
     ok('a list the filters hide (total > 0) is left alone', c.Vod.allItems().length === 0 && slims === 0, c.Vod.allItems().length + ' ' + slims);

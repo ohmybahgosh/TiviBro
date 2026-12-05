@@ -81,9 +81,11 @@ var Recordings = (function () {
     el.innerHTML = '';
     var sh = Record.share;
     if (!sp && sh) { el.appendChild(U.el('span', 'rc-dname', T('Network share: {x}', { x: sh.name || sh.host || 'WebDAV' }))); return; }
-    if (!sp) { el.appendChild(U.el('span', 'rc-nodrive', loaded ? T('No USB drive') : '')); return; }
+    // An Android box records to its own storage (or a USB drive or SD card it names; record.js drives()).
+    var box = typeof Platform !== 'undefined' && !!Platform.box;
+    if (!sp) { el.appendChild(U.el('span', 'rc-nodrive', loaded ? (box ? T('No storage to record to') : T('No USB drive')) : '')); return; }
     var gb = function (mb) { return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.max(0, mb) + ' MB'; };
-    el.appendChild(U.el('span', 'rc-dname', T('USB drive')));
+    el.appendChild(U.el('span', 'rc-dname', box ? sp.name || T('The box\'s storage') : T('USB drive')));
     if (sp.totalMB > 0) {
       var bar = U.el('i', 'rc-dbar' + (sp.low ? ' low' : '')), f = U.el('b');
       f.style.width = Math.round(100 * (1 - Math.max(0, sp.freeMB) / sp.totalMB)) + '%';

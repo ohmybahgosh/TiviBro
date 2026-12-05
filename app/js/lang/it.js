@@ -1921,7 +1921,6 @@ I18n.add('it', {
   "The portal has no link for this video.  Press OK to try again.": "Il portale non ha un link per questo video.  Premi OK per riprovare.",
   "The provider's guide, your guide sources and public fill-in for this playlist": "La guida del provider, le tue fonti della guida e la guida pubblica di riserva per questa playlist",
   "The provider's order": "L'ordine del provider",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "L'ordine del provider, oppure per nome dalla A alla Z.  Continua a guardare, Da guardare e i titoli più recenti restano in alto.",
   "The report could not be sent (": "Impossibile inviare la segnalazione (",
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": "Le segnalazioni inviate da questa TV e se lo sviluppatore ha risposto.  TiviBro ti avvisa anche quando ne arriva una risposta.",
   "The rules below also tidy group names: \"USA | Sports\" becomes \"Sports\".  Your group prefixes and suffixes (further down) apply either way.": "Le regole qui sotto sistemano anche i nomi dei gruppi: \"USA | Sports\" diventa \"Sports\".  I tuoi prefissi e suffissi dei gruppi (più in basso) valgono comunque.",
@@ -3549,5 +3548,17 @@ I18n.add('it', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "Due tipi di rete di sicurezza.  Un backup contiene tutto (playlist con i loro accessi, gruppi, preferiti, nomi, abbinamenti della guida, impostazioni e i tuoi account: I miei media, Plex, Jellyfin, Trakt, OpenSubtitles) e sta fuori dalla TV, sempre cifrato: nell'app TiviBro sul telefono o come file bloccato dall'editor web.  Un punto di ripristino sta su questa TV e rimette le modifiche ai canali (gruppi, elementi nascosti, nomi, abbinamenti della guida) di questa playlist.",
   "Open TiviBro when the box turns on": "Apri TiviBro all'accensione del box",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "Come l'app di un TV box: TiviBro si apre da solo all'avvio del box.  Serve consentire Mostra sopra altre app per TiviBro; attivandolo si apre quell'impostazione se non lo è ancora.",
-  "{d}, {x} free": "{d}, {x} liberi"
+  "{d}, {x} free": "{d}, {x} liberi",
+  "Continue watching in the categories": "Continua a guardare nelle categorie",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "In cima all'elenco delle categorie.  Spento lo toglie dall'elenco; il titolo ricorda comunque dove ti eri fermato.  Gli scaffali della home hanno i propri interruttori (Rosso lì > Disponi scaffali).",
+  "All movies and All shows in the categories": "Tutti i film e Tutte le serie nelle categorie",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "In cima all'elenco delle categorie, tutti i titoli in un posto.  La ricerca li trova comunque tutti.",
+  "Name for {x}": "Nome per {x}",
+  "Rename": "Rinomina",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "L'ordine del provider (o il tuo: tieni premuto OK su una categoria > Sposta), o per nome dalla A alla Z.  Continua a guardare, La mia lista e i titoli più recenti restano in cima.  Tieni premuto OK su una categoria > Rinomina per darle il tuo nome.",
+  "put the categories in your own order": "metti le categorie nel tuo ordine",
+  "the provider calls it {x}": "il provider la chiama {x}",
+  "Order movie categories": "Ordina le categorie dei film",
+  "Order show categories": "Ordina le categorie delle serie",
+  "No storage to record to": "Nessuno spazio per registrare"
 });

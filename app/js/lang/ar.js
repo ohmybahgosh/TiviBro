@@ -2152,7 +2152,6 @@ I18n.add('ar', {
   "The preview shows once the library has loaded.": "تظهر المعاينة بعد تحميل المكتبة.",
   "The provider's guide, your guide sources and public fill-in for this playlist": "دليل المزوّد ومصادر الدليل الخاصة بك واستكمال الدليل من مصادر عامة لقائمة التشغيل هذه",
   "The provider's order": "ترتيب المزوّد",
-  "The provider's order, or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.": "ترتيب المزوّد، أو حسب الاسم من A إلى Z.  تبقى متابعة المشاهدة وقائمة المشاهدة وأحدث العناوين في الأعلى.",
   "The report could not be sent (": "تعذر إرسال البلاغ (",
   "The reports this TV sent, and whether the developer has answered.  TiviBro also tells you when one gets a reply.": "البلاغات التي أرسلها هذا التلفزيون، وهل ردّ عليها المطوّر.  كما يُعلمك TiviBro عند وصول رد على أحدها.",
   "The rows of your Plex home, in Plex's order: turn any off.  Red on the Plex tab's Home too.": "صفوف الصفحة الرئيسية في Plex بترتيب Plex: أوقف ما تشاء منها.  وزر Red في الصفحة الرئيسية لتبويب Plex أيضًا.",
@@ -3536,5 +3535,17 @@ I18n.add('ar', {
   "Two kinds of safety net.  A backup holds everything (playlists with their logins, groups, favorites, names, guide matches, settings, and your accounts: My media, Plex, Jellyfin, Trakt, OpenSubtitles) and lives off the TV, always encrypted: in the TiviBro phone app, or as a locked file from the web editor.  A restore point lives on this TV and puts back your channel edits (groups, hidden items, names, guide matches) for this playlist.": "نوعان من شبكات الأمان.  النسخة الاحتياطية تحفظ كل شيء (القوائم ببيانات دخولها، المجموعات، المفضلة، الأسماء، مطابقات الدليل، الإعدادات، وحساباتك: وسائطي وPlex وJellyfin وTrakt وOpenSubtitles) وتبقى خارج التلفزيون، مشفّرة دائماً: في تطبيق TiviBro على الهاتف أو كملف مقفل من محرر الويب.  نقطة الاستعادة تبقى على هذا التلفزيون وتعيد تعديلات القنوات (المجموعات، العناصر المخفية، الأسماء، مطابقات الدليل) لهذه القائمة.",
   "Open TiviBro when the box turns on": "افتح TiviBro عند تشغيل الجهاز",
   "Like a TV box's own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn't yet.": "مثل تطبيق جهاز التلفزيون الخاص: يفتح TiviBro من تلقاء نفسه بعد تشغيل الجهاز.  يحتاج إلى السماح بالظهور فوق التطبيقات الأخرى لـ TiviBro؛ تشغيل هذا يفتح ذلك الإعداد إن لم يكن مسموحاً بعد.",
-  "{d}, {x} free": "{d}، {x} متاحة"
+  "{d}, {x} free": "{d}، {x} متاحة",
+  "Continue watching in the categories": "متابعة المشاهدة في الفئات",
+  "At the top of the category list.  Off leaves it out of the list; the title still remembers where you stopped.  The home's shelves have their own switches (Red there > Arrange shelves).": "في أعلى قائمة الفئات.  عند الإيقاف يُزال من القائمة؛ ويظل العنوان يتذكر أين توقفت.  لرفوف الصفحة الرئيسية مفاتيحها الخاصة (الأحمر هناك > ترتيب الرفوف).",
+  "All movies and All shows in the categories": "كل الأفلام وكل المسلسلات في الفئات",
+  "At the top of the category list, every title in one place.  Search still finds them all.": "في أعلى قائمة الفئات، كل العناوين في مكان واحد.  يظل البحث يجدها كلها.",
+  "Name for {x}": "اسم لـ {x}",
+  "Rename": "إعادة التسمية",
+  "The provider's order (or your own: Hold OK on a category > Move), or by name from A to Z.  Continue watching, My list and the newest titles stay at the top.  Hold OK on a category > Rename gives it your own name.": "ترتيب المزوّد (أو ترتيبك: اضغط مطولًا على OK على فئة > نقل)، أو حسب الاسم من A إلى Z.  تبقى متابعة المشاهدة وقائمتي وأحدث العناوين في الأعلى.  اضغط مطولًا على OK على فئة > إعادة التسمية لتمنحها اسمك.",
+  "put the categories in your own order": "رتّب الفئات بترتيبك الخاص",
+  "the provider calls it {x}": "يسميها المزوّد {x}",
+  "Order movie categories": "ترتيب فئات الأفلام",
+  "Order show categories": "ترتيب فئات المسلسلات",
+  "No storage to record to": "لا توجد مساحة للتسجيل"
 });
