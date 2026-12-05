@@ -1095,10 +1095,12 @@ var Epg = (function () {
     var now = Date.now();
     var run = Date.now().toString(36);
     var msg = { sources: srcs.map(function (s, i) {
-      // Through the helper, guides arrive already unzipped (.gz, gzip-encoded, or gzipped without saying so).
-      var id = Net.active ? 'g' + run + i : '';
+      // Through the helper, guides arrive already unzipped (.gz, gzip-encoded, or gzipped without saying so).  The helper
+      // reads these addresses itself and only over http, so they go through its relay on Connection: Direct too (always):
+      // an https guide failed there ("Protocol https: not supported") and the guide kept saving (discussion #36).
+      var id = Net.port ? 'g' + run + i : '';
       var label = s.provider ? 'provider guide' : s.prefix ? s.name + ' ' + s.cc : s.url;
-      return { url: Net.wrap(s.url, id ? { unzip: id } : null), xfer: id ? Net.xfer(id) : '', label: label, provider: !!s.provider, key: U.hash(s.url), known: sizes()[U.hash(s.url)] || 0, host: s.provider ? label : s.prefix ? 'public guide, ' + label : hostOf(s.url), offset: s.offset || 0,
+      return { url: Net.wrap(s.url, id ? { unzip: id, always: true } : null), xfer: id ? Net.xfer(id) : '', label: label, provider: !!s.provider, key: U.hash(s.url), known: sizes()[U.hash(s.url)] || 0, host: s.provider ? label : s.prefix ? 'public guide, ' + label : hostOf(s.url), offset: s.offset || 0,
         pub: s.prefix ? { prefix: s.prefix, cc: s.cc, name: s.name } : null };
     }),
       ids: Object.keys(ids), past: ids, names: names, from: now - days * 86400e3, recent: now - 3 * 3600e3, to: now + 2 * 86400e3,

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Guides with an https address load on Connection: Direct**: the network helper read them only over http there, so an https guide failed and Guide saving never finished (discussion #36).
 - **Reports after a stuck network helper show what it did last**: the stuck helper's last looks come newest first and in full, so the moments before it stopped reach the report (issue #256).
 
 ## 0.6.0 (alpha 278, 2026-12-05)
