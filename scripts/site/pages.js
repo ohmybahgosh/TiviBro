@@ -40,7 +40,7 @@ module.exports = [
     '<tr><td>Picture and sound</td><td>Whatever the box decodes, through HDMI</td><td>The TV\'s own hardware decoder, no extra box in between</td></tr>',
     '<tr><td>The TiviMate look</td><td>The real thing</td><td>TiviBro follows TiviMate\'s guide-first layout on purpose</td></tr>',
     '</tbody></table></div>',
-    '<p>If you already own an Android box, TiviMate on it is a fine choice.  If you want the LG TV to do it alone, read on.</p>',
+    '<p>If you already own an Android box, TiviMate on it is a fine choice, and so is TiviBro: it runs on Android TV and Fire TV too, free (<a href="/how-to-install/#android-tv">install it</a>).  If you want the LG TV to do it alone, read on.</p>',
     '<h2>TiviBro: built to feel like TiviMate, on webOS</h2>',
     '<p>TiviBro is a free, open-source IPTV player that runs on the TV itself, on LG webOS 4 (2018) and newer.  You bring your own Xtream Codes login or M3U playlist with an XMLTV guide; TiviBro provides no channels.</p>',
     fig('tv-guide', 'The TiviBro guide on an LG TV, with the playing channel in the window at the top left', 'The guide is the home screen, like TiviMate: the channel plays in the window, programmes beside it.'),
@@ -245,12 +245,12 @@ module.exports = [
 // ------------------------------------------------------------------------------------------------
 {
   slug: 'how-to-install', footer: 'How to install', crumb: 'How to install',
-  title: 'How to install TiviBro on an LG TV: Homebrew Channel, SSH or Developer Mode',
-  description: 'Install the free TiviBro IPTV player on an LG webOS TV three ways: add tivibro.app/repo to the Homebrew Channel, run one command over SSH, or use LG Developer Mode with no root.',
+  title: 'How to install TiviBro on an LG TV, Android TV or Fire TV',
+  description: 'Install the free TiviBro IPTV player on an LG webOS TV (the Homebrew Channel, one command over SSH, or LG Developer Mode with no root), or on an Android TV, Google TV or Fire TV with Downloader and tivibro.app/tv.',
   short: 'Three ways to install TiviBro on an LG TV, with or without root.',
   kicker: 'Install', h1: 'How to install TiviBro on an LG TV',
   published: '2026-11-08', image: 'img/shots/tv-first-run.webp',
-  lead: 'TiviBro isn\'t in the LG Content Store.  It installs as a homebrew app, three ways.  Pick the one that suits your TV.',
+  lead: 'TiviBro isn\'t in the LG Content Store.  On an LG TV it installs as a homebrew app, three ways.  On an Android TV, Google TV or Fire TV, Downloader installs it in a minute.  Pick the one that suits your TV.',
   answer: '<b>Short answer:</b>  On a rooted TV, open the Homebrew Channel, go to Settings, Add repository, and enter <code>https://tivibro.app/repo</code>.  TiviBro shows up in the app list with updates.  No root?  Install the file from the latest release with LG\'s Developer Mode.',
   body: [
     '<h2>Before you start</h2><ul>',
@@ -277,6 +277,15 @@ module.exports = [
     '<li><b>Install it</b> with <code>ares-install -d yourTV app.tivibro.tv_*.ipk</code>, or build from source with <code>npm run build</code> and <code>npm run install:tv</code>.</li>',
     '</ol>',
     '<p class="callout">Developer Mode sessions run out after a while unless you extend them, which is LG\'s rule for Developer Mode apps.  The Homebrew Channel has no such limit and updates TiviBro for you.</p>',
+    '<h2 id="android-tv">Android TV, Google TV and Fire TV</h2>',
+    '<p>The same TiviBro runs on Android TV and Google TV (Android 8 or newer: NVIDIA Shield, onn, Chromecast with Google TV, Sony, TCL, Hisense) and on Fire TV sticks, Cubes and TVs (Fire OS 7 or newer).  On a box it uses the box\'s own player, which passes Dolby and DTS on to a receiver and plays HDR, and Multiview shows up to four channels.  It updates itself.</p>',
+    '<ol class="steps-list">',
+    '<li><b>Install Downloader</b> (by AFTVnews) from the Amazon Appstore or Google Play.</li>',
+    '<li><b>Let it install apps.</b>  Fire TV: <b>Settings &gt; My Fire TV &gt; Developer options &gt; Install unknown apps</b>, then turn it on for Downloader.  No Developer options?  In <b>Settings &gt; My Fire TV &gt; About</b>, press OK seven times on the device name.  Android TV: <b>Settings &gt; Apps &gt; Security and restrictions</b> (or <b>Device Preferences &gt; Security</b>).</li>',
+    '<li><b>Download TiviBro.</b>  In Downloader, enter <code>tivibro.app/tv</code>, press Go, and choose <b>Install</b> when it\'s downloaded.</li>',
+    '<li><b>Open TiviBro and add your playlist</b> with the QR code on the first screen, or restore a backup from your LG TV: backups work across both.</li>',
+    '</ol>',
+    '<p class="callout">From a computer instead: <code>adb install tivibro-tv-&lt;version&gt;.apk</code> with the file from the <a href="https://github.com/ohmybahgosh/TiviBro/releases">latest release</a>.  Google Play and the Amazon Appstore come later.</p>',
     fig('tv-first-run', 'TiviBro\'s first screen after installing, with the QR code for phone set-up', 'After installing: the first screen, ready for your playlist.'),
     '<h2>The phone app (optional)</h2>',
     '<p>TiviBro for Android pairs with your TV for a remote, Play on TV and <b>Turn on</b>, and updates itself.  <a href="/apk/">Download the newest APK</a>, open it on your phone to install, then open <b>Settings &gt; Phone app and web editor</b> on the TV and pair it.</p>',
@@ -294,7 +303,8 @@ module.exports = [
     ['Is TiviBro in the LG Content Store?', 'Not yet.  It installs as a homebrew app: the Homebrew Channel on a rooted TV, one command over SSH, or LG\'s Developer Mode without root.'],
     ['Do I need to root my LG TV?', 'No.  Root with the Homebrew Channel gives you updates on the TV itself, but TiviBro also installs in Developer Mode with LG\'s own tools.'],
     ['How do I update TiviBro?', 'From the Homebrew Channel (it shows Update), from Settings, System inside TiviBro, or by running the install command again.'],
-    ['Which LG TVs does it run on?', 'LG TVs with webOS 4 (2018) and newer, up to webOS 26.  It is in use on real TVs from a 2019 OLED to a 2022 C2 on webOS 25.']
+    ['Which LG TVs does it run on?', 'LG TVs with webOS 4 (2018) and newer, up to webOS 26.  It is in use on real TVs from a 2019 OLED to a 2022 C2 on webOS 25.'],
+    ['Does TiviBro run on Android TV or Fire TV?', 'Yes, as the same app: type tivibro.app/tv into Downloader on the box.  Android 8 or newer, which on Fire TV means Fire OS 7 or newer.']
   ],
   related: ['xtream-codes-lg-tv', 'm3u-lg-tv', 'features']
 },

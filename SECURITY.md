@@ -4,7 +4,7 @@
 
 Please report security problems **privately**: on GitHub, open the **Security** tab and choose **Report a vulnerability**.  Only the maintainer sees it.  Don't open a public issue.
 
-Helpful to include: what an attacker could do, how to reproduce it, the TiviBro version (Settings > Updates and about), and the TV model and webOS version.  You'll get an answer as soon as possible; fixes go out in the next release, with credit if you'd like it.
+Helpful to include: what an attacker could do, how to reproduce it, the TiviBro version (Settings > Updates and about), and the TV or box model and its webOS or Android version.  You'll get an answer as soon as possible; fixes go out in the next release, with credit if you'd like it.
 
 ## What TiviBro protects
 

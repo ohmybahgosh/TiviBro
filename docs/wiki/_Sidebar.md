@@ -9,6 +9,7 @@
 - [The set-up tour](The-set-up-tour)
 - [Channel logos](Channel-logos)
 - [The remote](The-remote)
+- [On an Android TV or Fire TV box](On-an-Android-TV-or-Fire-TV-box)
 - [The guide](The-guide)
 - [Groups and the menu](Groups-and-the-menu)
 - [Watching fullscreen](Watching-fullscreen)

@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h3 align="center">The ultimate IPTV player for LG webOS</h3>
+<h3 align="center">The ultimate IPTV player for LG webOS and Android TV</h3>
 
 <p align="center">
   Free and open source.  Built to feel like TiviMate, then go further.<br>
@@ -14,13 +14,15 @@
 
 <p align="center">
   <a href="#install"><img alt="Install on your LG TV" src="https://img.shields.io/badge/Install_on_your_LG_TV-5B8CFF?style=for-the-badge&logo=lg&logoColor=white"></a>
-  <a href="https://tivibro.app/apk/"><img alt="Get the Android app" src="https://img.shields.io/badge/Android_app-3DDC97?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="#android-tv-google-tv-and-fire-tv"><img alt="Install on Android TV or Fire TV" src="https://img.shields.io/badge/Android_TV_and_Fire_TV-3DDC97?style=for-the-badge&logo=androidtv&logoColor=white"></a>
+  <a href="https://tivibro.app/apk/"><img alt="Get the Android app" src="https://img.shields.io/badge/Phone_app-8F9BBF?style=for-the-badge&logo=android&logoColor=white"></a>
   <a href="https://tivibro.app"><img alt="tivibro.app" src="https://img.shields.io/badge/tivibro.app-141A2E?style=for-the-badge&logo=googlechrome&logoColor=33E1FF"></a>
   <a href="docs/USER-GUIDE.md"><img alt="User guide" src="https://img.shields.io/badge/User_guide-8F9BBF?style=for-the-badge&logo=readthedocs&logoColor=white"></a>
 </p>
 
 <p align="center">
   <img alt="Platform: LG webOS 4 to 26" src="https://img.shields.io/badge/webOS-4%20to%2026-5B8CFF?style=flat-square">
+  <img alt="Platform: Android TV, Google TV and Fire TV, Android 8 and newer" src="https://img.shields.io/badge/Android%20TV%20%C2%B7%20Fire%20TV-Android%208%2B-3DDC97?style=flat-square">
   <a href="https://github.com/ohmybahgosh/TiviBro/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ohmybahgosh/TiviBro?include_prereleases&style=flat-square&color=33E1FF&label=release"></a>
   <a href="https://github.com/ohmybahgosh/TiviBro/releases"><img alt="Downloads" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ftivibro.app%2Fbadges%2Fdownloads.json"></a>
   <img alt="Price: free" src="https://img.shields.io/badge/price-free-3DDC97?style=flat-square">
@@ -48,7 +50,7 @@
 </p>
 
 > [!NOTE]
-> **Looking for TiviMate on an LG TV?**  TiviMate is Android only, so it can't run on webOS.  TiviBro is the webOS IPTV player built to feel like it: a guide-first layout, catch-up, your own groups and clean channel names, set up from your phone.  **TiviBro does not provide any channels, streams or playlists:** you bring your own legal subscription.
+> **Looking for TiviMate on an LG TV?**  TiviMate is Android only, so it can't run on webOS.  TiviBro is the webOS IPTV player built to feel like it: a guide-first layout, catch-up, your own groups and clean channel names, set up from your phone.  **Now on Android TV, Google TV and Fire TV too**, with the same features free and the box's own player for Dolby, DTS and HDR.  **TiviBro does not provide any channels, streams or playlists:** you bring your own legal subscription.
 
 ## Highlights
 
@@ -266,7 +268,8 @@ TiviMate set the bar for IPTV on a TV, and TiviBro follows its layout on purpose
 
 | | TiviBro | TiviMate |
 |---|---|---|
-| Runs on LG webOS TVs | ✅ | ❌ Android TV and Fire TV |
+| Runs on LG webOS TVs | ✅ | ❌ Android TV and Fire TV only |
+| Runs on Android TV, Google TV and Fire TV | ✅ Free | ✅ Premium for most features |
 | Price | Free, every feature | Free version, Premium paid |
 | Catch-up, multiple playlists, backups | ✅ Free | Premium |
 | Open source | ✅ MIT | ❌ |
@@ -283,7 +286,7 @@ TiviMate set the bar for IPTV on a TV, and TiviBro follows its layout on purpose
 | Set up by scanning a QR code with your phone | ✅ From the first screen | ❌ Type it with the remote |
 | Fills in missing channel logos | ✅ Two open logo libraries, two styles | ❌ |
 | Recording | ✅ Free, to a USB drive (rooted TVs) or a PC or NAS share (any TV) | ✅ Premium |
-| Two channels at once (Multiview) | ✅ Free, on LG webOS | ✅ Premium, on Android TV |
+| Multiview | ✅ Free: two on an LG TV, up to four on an Android TV or Fire TV box | ✅ Premium |
 | Pause and rewind any live channel, not only catch-up | ✅ With a timeline and a rewind buffer | ❌ |
 | Link a channel's other copies yourself | ✅ | ❌ |
 
@@ -652,13 +655,14 @@ A backup holds every playlist with its login, your groups, favorites, names, gui
 ## Install
 
 > [!WARNING]
-> **TiviBro is in alpha, getting ready for its first beta.**  It runs every day on real LG TVs, from a 2019 webOS 4 OLED to webOS 25 sets.  Expect some rough edges, and keep a backup before updating (**Backups and restore points** in the phone app or the web editor).
+> **TiviBro is in alpha, getting ready for its first beta.**  It runs every day on real LG TVs, from a 2019 webOS 4 OLED to webOS 25 sets, and on an NVIDIA Shield and a Fire TV Stick 4K Max.  Expect some rough edges, and keep a backup before updating (**Backups and restore points** in the phone app or the web editor).
 
 | | How | Updates |
 |---|---|---|
 | 🍺 **Homebrew Channel** (rooted TVs) | Add the repository `https://tivibro.app/repo` | From the Homebrew Channel, or inside TiviBro |
 | 💻 **One line over SSH** (rooted TVs) | `curl -fsSL https://tivibro.app/install \| sh` | Run it again |
 | 🛠️ **Developer Mode** (any TV) | Build and install from this repository | Install the new build |
+| 📺 **Android TV, Google TV, Fire TV** | Type `tivibro.app/tv` into Downloader, or the `tivibro-tv` APK from a [release](https://github.com/ohmybahgosh/TiviBro/releases) | Updates itself |
 | 📱 **Phone app** (Android) | [Download the APK](https://tivibro.app/apk/), or [join the Google Play test](https://tivibro.app/android-test/) | Updates itself |
 
 <details>
@@ -725,6 +729,25 @@ npm run launch
 </details>
 
 <details>
+<summary><b>📺 Android TV, Google TV and Fire TV</b></summary>
+<br>
+
+<a id="android-tv-google-tv-and-fire-tv"></a>
+TiviBro runs on Android TV and Google TV boxes and TVs (NVIDIA Shield, onn, Chromecast with Google TV, Sony, TCL, Hisense) and on Fire TV sticks, Cubes and TVs: Android 8 or newer, which on Fire TV means Fire OS 7 or 8.  It's the same TiviBro as on an LG TV, plus what a box can do: its own player passes Dolby Digital, Dolby Atmos, DTS and TrueHD on to a receiver, plays HDR and Dolby Vision, and can switch to the video's frame rate; Multiview shows up to four live videos; the remote's microphone searches.  It updates itself.
+
+**Fire TV:**
+
+1. Install **Downloader** (by AFTVnews) from the Amazon Appstore.
+2. Settings > My Fire TV > Developer options > **Install unknown apps**: turn it on for Downloader.  (No Developer options?  Settings > My Fire TV > About: press OK on the device name seven times.)
+3. In Downloader, type `tivibro.app/tv` and press Go.  Choose **Install** when it's downloaded.
+
+**Android TV and Google TV:** the same with Downloader from Google Play, or any file manager: allow it to install unknown apps (Settings > Apps > Security and restrictions, or Device Preferences > Security), then open `tivibro.app/tv`.  Or from a computer: `adb install tivibro-tv-<version>.apk`.
+
+Then add your playlist with the QR code on the first screen, or restore a backup from your LG TV: a backup made on either works on the other.  Google Play and the Amazon Appstore come later.
+
+</details>
+
+<details>
 <summary><b>📱 The phone app</b></summary>
 <br>
 
@@ -760,7 +783,7 @@ Something broke?  Report it from the TV, with no cables or log copying:
 
 1. On the TV: **Settings > System > Report a problem**.  On the first screen, when the login won't work, **Report a problem** sits beside **View log**.
 2. Scan the QR code with your phone (or open the address on a computer).  The web editor opens on **Report a problem**, signed in.
-3. Say where the problem is and what happened.  The TV adds its TiviBro version, TV model and webOS, a few settings, and the app and network helper logs.  Everything that will be shared is shown on the page first.
+3. Say where the problem is and what happened.  The TV adds its TiviBro version, its model and its webOS or Android version, a few settings, and the app and network helper logs.  Everything that will be shared is shown on the page first.
 4. **Save the log file**, then **Open the GitHub form**: it is filled in with what you typed, the TV's details and the recent errors.  Drag the log file in and press **Create**.  You need a free GitHub account.
 
 Before the report leaves the TV, usernames, passwords and tokens are masked and every provider, guide and unknown server name becomes `<provider>`, `<guide>` or `<server>`.  After a crash, TiviBro says so the next time it starts and points you here.
@@ -785,7 +808,8 @@ app/              The webOS web app (what runs on the TV)
   css/  img/      Styles, icons, splash and logo
   vendor/         hls.js, mpegts.js (patched, see PATCHES.md) and dash.js (loaded only for DASH channels)
 service/          webOS JS service: localhost relay + LAN web editor (service/editor/)
-android/          The phone app (Kotlin, Jetpack Compose)
+android/          The Android app: the phone app (Kotlin, Jetpack Compose) and, in android/tv, TiviBro itself on an
+                  Android TV box (the same app/ in a WebView, the helper under Node, Media3 for the box's player)
 tests/            Unit tests (Node), Playwright suites, dev relay
 scripts/          build, install, launch, sim, inspect, serve, lint, bump-version
 logos/            Brand artwork; logos/clean/ holds the cleaned, ready-to-use files

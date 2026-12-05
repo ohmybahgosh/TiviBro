@@ -226,7 +226,7 @@ var Settings = (function () {
     out.push(choice('Player engine',
       'Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.',
       ['auto', 'mse', 'native'], ['Automatic', 'Built-in demuxer', 'TV player'], function () { return s.engine; }, function (v) { s.engine = v; save(); Views.pipRestart(); }));
-    // An Android box: its own player (app/js/boxvideo.js), for surround sound to the receiver and HDR.  Off while it's new.
+    // An Android box: its own player (app/js/boxvideo.js), for surround sound to the receiver and HDR.  On by default (store.js).
     if (onBox() && Platform.box) out.push(toggle('Use the box\'s own player', 'Plays with the box\'s own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won\'t play, turn it off.',
       function () { return !!s.boxPlayer; }, function (v) { s.boxPlayer = v; save(); Views.pipRestart(); }));
     if (onBox() && Platform.box && s.boxPlayer) out.push(page('The box\'s player', 'Frame rate, surround sound, tunneled playback, decoders and buffer, for the box\'s own player.', 'The box\'s player', boxPlayerPage, function () { return boxRate() === 'off' ? T('Frame rate off') : T('Frame rate on'); }));

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TiviBro: Free IPTV Player for LG webOS TVs, TiviMate-style</title>
-<meta name="description" content="TiviBro is a free, open-source IPTV player for LG webOS TVs, built to feel like TiviMate and go further.  Bring your own Xtream Codes or M3U: a real TV guide, catch-up, a free DVR (record and pause live TV, with timeshift), movies and shows, sports and PPV, all set up from your phone.">
+<title>TiviBro: Free IPTV Player for LG webOS and Android TV, TiviMate-style</title>
+<meta name="description" content="TiviBro is a free, open-source IPTV player for LG webOS TVs, Android TV, Google TV and Fire TV, built to feel like TiviMate and go further.  Bring your own Xtream Codes or M3U: a real TV guide, catch-up, a free DVR (record and pause live TV, with timeshift), movies and shows, sports and PPV, all set up from your phone.">
 <meta name="theme-color" content="#0B0E1A">
 <meta name="color-scheme" content="dark">
 <!-- Google Analytics 4: put the measurement ID here (G-XXXXXXXXXX) to turn it on.  See site/analytics.js. -->
@@ -15,12 +15,12 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tivibro.app/">
-<meta property="og:title" content="TiviBro: the ultimate IPTV player for LG webOS">
-<meta property="og:description" content="A free, guide-first IPTV player for LG webOS TVs, with a free DVR: record, pause and rewind live TV.  Set it up from your phone.  Built to feel like TiviMate and go further.">
+<meta property="og:title" content="TiviBro: the ultimate IPTV player for LG webOS and Android TV">
+<meta property="og:description" content="A free, guide-first IPTV player for LG webOS TVs, Android TV and Fire TV, with a free DVR: record, pause and rewind live TV.  Set it up from your phone.  Built to feel like TiviMate and go further.">
 <meta property="og:image" content="https://tivibro.app/img/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="TiviBro: the ultimate IPTV player for LG webOS.  Free, guide-first, and set up from your phone.">
+<meta property="og:image:alt" content="TiviBro: the ultimate IPTV player for LG webOS and Android TV.  Free, guide-first, and set up from your phone.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,9 +30,9 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"WebSite","@id":"https://tivibro.app/#website","url":"https://tivibro.app/","name":"TiviBro","publisher":{"@id":"https://ohmybahgosh.dev/#person"}},
- {"@type":"SoftwareApplication","@id":"https://tivibro.app/#app","name":"TiviBro","alternateName":"TiviBro for LG webOS","url":"https://tivibro.app/",
-  "description":"A free, open-source IPTV player for LG webOS TVs, built to feel like TiviMate.  Plays your own Xtream Codes or M3U subscription with an XMLTV guide.",
-  "applicationCategory":"MultimediaApplication","applicationSubCategory":"IPTV player","operatingSystem":"LG webOS 4 and newer",
+ {"@type":"SoftwareApplication","@id":"https://tivibro.app/#app","name":"TiviBro","alternateName":["TiviBro for LG webOS","TiviBro for Android TV"],"url":"https://tivibro.app/",
+  "description":"A free, open-source IPTV player for LG webOS TVs, Android TV, Google TV and Fire TV, built to feel like TiviMate.  Plays your own Xtream Codes or M3U subscription with an XMLTV guide.",
+  "applicationCategory":"MultimediaApplication","applicationSubCategory":"IPTV player","operatingSystem":"LG webOS 4 and newer, Android TV 8 and newer, Fire OS 7 and newer",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
   "image":"https://tivibro.app/img/social-preview.png","screenshot":"https://tivibro.app/img/guide-poster.webp",
   "downloadUrl":"https://github.com/ohmybahgosh/TiviBro/releases","installUrl":"https://tivibro.app/#install",
@@ -110,15 +110,17 @@
   <div class="floor" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy reveal">
-      <a class="pill" href="#new"><span class="dot"></span><span id="ver">0.6.0 alpha</span><span class="sep">·</span><b>New: Plex built in, and now in 14 languages</b> <span aria-hidden="true">→</span></a>
-      <h1>The ultimate IPTV player <span class="grad">for LG webOS.</span></h1>
-      <p class="lead">A free, guide-first IPTV player for LG webOS.  Bring your own Xtream Codes, M3U or Stalker portal subscription; TiviBro gives it a real TV guide, catch-up, <b>a free DVR and timeshift</b> (record from the guide, pause and rewind any live channel), movies and shows, and an editor to tame thousands of channels.  Built to feel like TiviMate, and go further.</p>
+      <a class="pill" href="#new"><span class="dot"></span><span id="ver">0.6.0 alpha</span><span class="sep">·</span><b>New: now on Android TV and Fire TV</b> <span aria-hidden="true">→</span></a>
+      <h1>The ultimate IPTV player <span class="grad">for LG webOS and Android TV.</span></h1>
+      <p class="lead">A free, guide-first IPTV player for LG webOS TVs, and now for Android TV, Google TV and Fire TV.  Bring your own Xtream Codes, M3U or Stalker portal subscription; TiviBro gives it a real TV guide, catch-up, <b>a free DVR and timeshift</b> (record from the guide, pause and rewind any live channel), movies and shows, and an editor to tame thousands of channels.  Built to feel like TiviMate, and go further.</p>
       <div class="cta">
         <a class="btn primary lg" href="#install">Install on your LG TV <svg class="i" width="18" height="18"><use href="#i-arrow"/></svg></a>
-        <a class="btn ghost lg" href="/apk/"><svg class="i" width="18" height="18"><use href="#i-phone"/></svg> Android app (APK)</a>
+        <a class="btn primary lg" href="#install-atv">Android TV and Fire TV <svg class="i" width="18" height="18"><use href="#i-arrow"/></svg></a>
+        <a class="btn ghost lg" href="/apk/"><svg class="i" width="18" height="18"><use href="#i-phone"/></svg> Phone app (APK)</a>
       </div>
       <ul class="hero-facts">
-        <li><b>webOS 4 to 26</b><span>2018 TVs and newer</span></li>
+        <li><b>webOS 4 to 26</b><span>2018 LG TVs and newer</span></li>
+        <li><b>Android TV</b><span>Google TV and Fire TV too</span></li>
         <li><b>$0</b><span>every feature, MIT</span></li>
         <li><b>~3 s</b><span>to load 9,800 channels</span></li>
       </ul>
@@ -339,7 +341,8 @@
     <div class="vs reveal">
       <div class="vs-head"><div class="vs-f"><span class="kicker">Side by side</span></div><div class="vs-col me"><b>TiviBro</b><span>Free, every feature</span></div><div class="vs-col"><b>TiviMate</b><span>Free, Premium paid</span></div></div>
       <div class="vs-group">Getting started</div>
-      <div class="vs-row"><div class="vs-f">Runs on LG webOS TVs</div><div class="vs-c me yes" data-l="TiviBro"><svg class="i"><use href="#i-check"/></svg><span>Yes, webOS 4 to 26</span></div><div class="vs-c no" data-l="TiviMate"><svg class="i"><use href="#i-x"/></svg><span>No, Android TV and Fire TV</span></div></div>
+      <div class="vs-row"><div class="vs-f">Runs on LG webOS TVs</div><div class="vs-c me yes" data-l="TiviBro"><svg class="i"><use href="#i-check"/></svg><span>Yes, webOS 4 to 26</span></div><div class="vs-c no" data-l="TiviMate"><svg class="i"><use href="#i-x"/></svg><span>No, Android TV and Fire TV only</span></div></div>
+      <div class="vs-row"><div class="vs-f">Runs on Android TV and Fire TV</div><div class="vs-c me yes" data-l="TiviBro"><svg class="i"><use href="#i-check"/></svg><span>Yes, free</span></div><div class="vs-c yes" data-l="TiviMate"><svg class="i"><use href="#i-check"/></svg><span>Yes</span></div></div>
       <div class="vs-row"><div class="vs-f">Price</div><div class="vs-c me yes" data-l="TiviBro"><svg class="i"><use href="#i-check"/></svg><span>Free, every feature</span></div><div class="vs-c part" data-l="TiviMate"><svg class="i"><use href="#i-part"/></svg><span>Premium for the good parts</span></div></div>
       <div class="vs-row"><div class="vs-f">Open source</div><div class="vs-c me yes" data-l="TiviBro"><svg class="i"><use href="#i-check"/></svg><span>Yes, MIT</span></div><div class="vs-c no" data-l="TiviMate"><svg class="i"><use href="#i-x"/></svg><span>No</span></div></div>
       <div class="vs-row"><div class="vs-f">Set up by scanning a QR code with your phone</div><div class="vs-c me yes" data-l="TiviBro"><svg class="i"><use href="#i-check"/></svg><span>From the first screen</span></div><div class="vs-c no" data-l="TiviMate"><svg class="i"><use href="#i-x"/></svg><span>Type it with the remote</span></div></div>
@@ -541,6 +544,7 @@
       <button role="tab" aria-selected="true" data-tab="hbc">Homebrew Channel</button>
       <button role="tab" aria-selected="false" data-tab="root">Rooted TV, one line</button>
       <button role="tab" aria-selected="false" data-tab="dev">Developer Mode</button>
+      <button role="tab" aria-selected="false" data-tab="atv" id="install-atv">Android TV and Fire TV</button>
     </div>
     <div class="panel reveal" data-panel="hbc">
       <p><b>The easiest way on a rooted TV, with updates from the TV itself.</b>  Compatible with Homebrew Channel 0.8.0.</p>
@@ -566,8 +570,18 @@
         <li>Install it with <code>ares-install -d yourTV app.tivibro.tv_*.ipk</code>, or build from source with <code>npm run build</code> and <code>npm run install:tv</code>.</li>
       </ol>
     </div>
+    <div class="panel" data-panel="atv" hidden>
+      <p><b>On an Android TV, Google TV or Fire TV box or TV (Android 8 or newer, Fire OS 7 or newer).</b>  The same TiviBro, with the box's own player for Dolby, DTS and HDR, and up to four channels in Multiview.  It updates itself.</p>
+      <ol class="steps">
+        <li>Install <b>Downloader</b> (by AFTVnews) from the Amazon Appstore or Google Play.</li>
+        <li>Let it install apps: on a Fire TV, <b>Settings, My Fire TV, Developer options, Install unknown apps</b> (no Developer options?  Press OK seven times on the device name in <b>About</b>); on Android TV, <b>Settings, Apps, Security and restrictions</b>.</li>
+        <li>In Downloader, enter this address and choose <b>Install</b> when it's downloaded:
+          <div class="copy"><code>tivibro.app/tv</code><button type="button">Copy</button></div></li>
+        <li>Open TiviBro and scan the QR code on the first screen with your phone to add your playlist, or restore a backup from your LG TV.</li>
+      </ol>
+    </div>
     <p class="note center"><b>The phone app:</b> TiviBro for Android pairs with your TV for a remote, Play on TV and Turn on, and updates itself.  <a href="/apk/">Download the newest APK</a>, open it on your phone to install, then open <b>Settings > Phone app and web editor</b> on the TV and pair it.  Rather use Google Play?  <a href="/android-test/">Join the Play test</a>: Google needs testers to keep it for 14 days before it can be published.</p>
-    <p class="note center">TiviBro is in alpha testing on real LG TVs (webOS 4 to 26), with beta next.  Expect some rough edges, keep a backup before updating, and report bugs in <a href="https://github.com/ohmybahgosh/TiviBro/issues">Issues</a>.</p>
+    <p class="note center">TiviBro is in alpha testing on real LG TVs (webOS 4 to 26), an NVIDIA Shield and a Fire TV Stick 4K Max, with beta next.  Expect some rough edges, keep a backup before updating, and report bugs in <a href="https://github.com/ohmybahgosh/TiviBro/issues">Issues</a>.</p>
   </div>
 </section>
 
@@ -576,7 +590,8 @@
   <div class="wrap narrow faq">
     <div class="head center reveal"><p class="kicker">Questions</p><h2>Good to know.</h2></div>
     <details class="reveal"><summary>Does TiviBro come with channels?</summary><p>No.  TiviBro is a player.  It plays your own subscription from your provider, as an Xtream Codes login, an M3U playlist with an XMLTV guide, or a Stalker portal.</p></details>
-    <details class="reveal"><summary>Which TVs does it run on?</summary><p>LG TVs with webOS 4 (2018) to webOS 26.  It is built and tuned for webOS 25 and tested on the browser and Node engines of older webOS versions.</p></details>
+    <details class="reveal"><summary>Which TVs does it run on?</summary><p>LG TVs with webOS 4 (2018) to webOS 26.  It is built and tuned for webOS 25 and tested on the browser and Node engines of older webOS versions.  It also runs on Android TV and Google TV (Android 8 or newer) and on Fire TV (Fire OS 7 or newer), as the same app with the box's own player.</p></details>
+    <details class="reveal"><summary>Is there TiviBro for Android TV or Fire TV?</summary><p>Yes.  Type <code>tivibro.app/tv</code> into Downloader on the box to install it.  It's the same TiviBro, free, plus what a box can do: Dolby Digital, Atmos, DTS and TrueHD passed on to a receiver, HDR and Dolby Vision, matching the frame rate, up to four channels in Multiview and voice search from the remote.  A backup from your LG TV restores on it, and the other way round.  Google Play and the Amazon Appstore come later.</p></details>
     <details class="reveal"><summary>Do I have to type my login with the remote?</summary><p>No.  Scan the QR code on the first screen with your phone and type it there, or restore a backup from another TV.</p></details>
     <details class="reveal"><summary>What's the "network helper"?</summary><p>A part of TiviBro that runs in the background on the TV and fetches your channels, guide and streams for the app, because webOS won't let an app talk to most IPTV servers directly.  It talks to your own provider, and to the free public guides when it fills in channels your provider leaves blank.  It never sends your logins anywhere else.  Leave Connection on Automatic.</p></details>
     <details class="reveal"><summary>Where does the guide come from if my provider doesn't send one?</summary><p>From your provider first, then any guide addresses you add.  Channels still blank get listings from two free, community-run guides, epg.pw and iptv-epg.org, matched by guide id, a local station's call sign or the name.  That never replaces a guide you already have, and you can turn it off or pick the countries in Settings.</p></details>
@@ -626,7 +641,7 @@
 <!-- ========== CTA BAND ========== -->
 <section class="cta-band">
   <div class="wrap reveal">
-    <h2>Give your LG TV the IPTV player it deserves.</h2>
+    <h2>Give your TV the IPTV player it deserves.</h2>
     <p>Free, open source, and set up from your phone in minutes.</p>
     <div class="cta center">
       <a class="btn primary lg" href="#install">Install TiviBro <svg class="i" width="18" height="18"><use href="#i-arrow"/></svg></a>
@@ -661,10 +676,10 @@
       <a href="privacy/">Privacy</a>
       <a href="#" id="consentLink" hidden>Cookie settings</a>
     </nav>
-    <p class="legal">TiviBro is an independent project.  It is not affiliated with LG Electronics or TiviMate, and it provides no channels, streams or playlists.</p>
+    <p class="legal">TiviBro is an independent project.  It is not affiliated with LG Electronics, Google, Amazon or TiviMate, and it provides no channels, streams or playlists.</p>
   </div>
 </footer>
-<script src="analytics.js?v=7" defer></script>
+<script src="analytics.js?v=8" defer></script>
 <script src="allfeatures.js?v=1" defer></script>
 
 <script>
@@ -685,6 +700,9 @@
       panels.forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== t.getAttribute('data-tab'); if (!p.hidden) p.classList.add('in'); });
     });
   });
+  // tivibro.app/#install-atv (the hero's Android TV button, and links from elsewhere): that tab, opened.
+  function atvTab() { if (location.hash === '#install-atv') { var t = document.getElementById('install-atv'); if (t) t.click(); } }
+  window.addEventListener('hashchange', atvTab); atvTab();
   // Copy buttons
   $$('.copy button').forEach(function (b) {
     b.addEventListener('click', function () {

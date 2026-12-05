@@ -5,7 +5,7 @@ No.  TiviBro is a player.  You need your own subscription: an Xtream Codes login
 Yes.  No accounts, no ads, no tracking, MIT licensed.  The only thing TiviBro sends about itself is an anonymous daily count of TVs by version, which you can switch off ([details](Privacy-and-security#install-numbers)).
 
 **Which TVs work?**
-LG TVs from webOS 4 (2018) to webOS 26.  webOS 25 is the main target and is tested in the webOS 25 Simulator; older versions share the same code with fallbacks.  See [webOS compatibility](https://github.com/ohmybahgosh/TiviBro/blob/main/docs/COMPATIBILITY.md).
+LG TVs from webOS 4 (2018) to webOS 26, and Android TV, Google TV and Fire TV boxes and TVs (Android 8 or newer, Fire OS 7 or newer; [installing](Installing#android-tv-google-tv-and-fire-tv)).  On LG TVs, webOS 25 is the main target and is tested in the webOS 25 Simulator; older versions share the same code with fallbacks.  See [webOS compatibility](https://github.com/ohmybahgosh/TiviBro/blob/main/docs/COMPATIBILITY.md).
 
 **Is it a TiviMate port?**
 No.  It is built from scratch for webOS, with the TiviMate way of working in mind: guide first, preview then fullscreen, quick menu, groups beside the guide.  See [TiviMate parity](https://github.com/ohmybahgosh/TiviBro/blob/main/docs/TIVIMATE-PARITY.md) for a feature-by-feature list.

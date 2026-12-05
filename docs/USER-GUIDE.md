@@ -1,8 +1,8 @@
 # TiviBro user guide
 
-Everything TiviBro does, on the TV and from your computer.  Every picture here comes from a made-up demo provider, so the channel names are invented.
+Everything TiviBro does, on an LG TV or an Android TV, Google TV or Fire TV box, and from your computer.  Every picture here comes from a made-up demo provider, so the channel names are invented.
 
-**On the TV:** [First start](#first-start) · [The set-up tour](#the-set-up-tour) · [Channel logos](#channel-logos) · [The remote](#the-remote) · [The guide](#the-guide) · [Groups and the menu](#groups-and-the-menu) · [Watching fullscreen](#watching-fullscreen) · [Other versions of a channel](#other-versions-of-a-channel) · [Event channels](#event-channels-pay-per-view-and-sports-passes) · [My teams](#my-teams) · [Sports](#sports) · [Movies on now](#movies-on-now) · [My media](#my-media) · [Plex](#plex) · [Jellyfin](#jellyfin) · [Catch-up](#catch-up) · [Movies and shows](#movies-and-shows) · [Search](#search) · [Favorites, hiding and your own groups](#favorites-hiding-and-your-own-groups) · [Reminders](#reminders) · [Settings](#settings) · [Updates](#updates) · [Parental controls](#parental-controls) · [Screensaver](#screensaver)
+**On the TV:** [First start](#first-start) · [The set-up tour](#the-set-up-tour) · [Channel logos](#channel-logos) · [The remote](#the-remote) · [On an Android TV or Fire TV box](#on-an-android-tv-or-fire-tv-box) · [The guide](#the-guide) · [Groups and the menu](#groups-and-the-menu) · [Watching fullscreen](#watching-fullscreen) · [Other versions of a channel](#other-versions-of-a-channel) · [Event channels](#event-channels-pay-per-view-and-sports-passes) · [My teams](#my-teams) · [Sports](#sports) · [Movies on now](#movies-on-now) · [My media](#my-media) · [Plex](#plex) · [Jellyfin](#jellyfin) · [Catch-up](#catch-up) · [Movies and shows](#movies-and-shows) · [Search](#search) · [Favorites, hiding and your own groups](#favorites-hiding-and-your-own-groups) · [Reminders](#reminders) · [Settings](#settings) · [Updates](#updates) · [Parental controls](#parental-controls) · [Screensaver](#screensaver)
 
 **Every setting:** [Playlists](#settings-playlists-and-accounts) · [Phone app and web editor](#settings-phone-app-and-web-editor) · [Guide](#settings-guide) · [Channels and groups](#settings-channels-and-groups) · [Sports](#settings-sports) · [Channel and group names](#settings-channel-and-group-names) · [Playback](#settings-playback) · [Audio and subtitles](#settings-audio-and-subtitles) · [Recording and live pause](#settings-recording-and-live-pause) · [Remote and buttons](#settings-remote-and-buttons) · [Servers and storage](#settings-servers-and-storage) · [Movies and shows](#settings-movies-and-shows) · [My media](#settings-my-media) · [Trakt](#settings-trakt) · [Plex](#settings-plex) · [Jellyfin](#settings-jellyfin) · [Reminders and watchlist](#settings-reminders-and-watchlist) · [Parental controls](#settings-parental-controls) · [Appearance](#settings-appearance) · [Online services](#settings-online-services) · [Backups and restore points](#settings-backups-and-restore-points) · [System](#settings-system)
 
@@ -159,12 +159,32 @@ A few things work the way you would guess from other TV apps:
 - In a confirmation ("Delete this playlist?"), **Cancel** is selected first, so a stray **OK** never deletes anything.
 - With the Magic Remote, clicking outside a pop-up closes it, clicking the progress bar in a movie or catch-up jumps there, and on Settings rows you can click the **‹ ›** arrows to change a value.
 
+On an Android TV or Fire TV box, see [On an Android TV or Fire TV box](#on-an-android-tv-or-fire-tv-box) for its remote.
+
 Buttons can be remapped under **Settings > Remote and buttons**, including keys TiviBro does not know yet (**Learn a button**).  **Button tester** shows what the TV sends for each key.  Every button, its default and the actions you can give it are listed in [Settings: Remote and buttons](#settings-remote-and-buttons).
 
 <p align="center">
   <a href="https://tivibro.app/view/#tv-set-remote-player"><img src="screenshots/tv-set-remote-player.png" width="49%" alt="Buttons in the player"></a>
   <a href="https://tivibro.app/view/#tv-set-quick-menu"><img src="screenshots/tv-set-quick-menu.png" width="49%" alt="Quick menu buttons"></a>
 </p>
+
+### On an Android TV or Fire TV box
+
+TiviBro runs on Android TV and Google TV (Android 8 or newer) and on Fire TV (Fire OS 7 or newer) as the same app, with the same screens, settings and backups as on an LG TV.  To install it, type `tivibro.app/tv` into Downloader on the box ([Installing](https://github.com/ohmybahgosh/TiviBro/wiki/Installing) has every step).  A backup made on an LG TV restores on a box and the other way round; the box keeps its own remote buttons.
+
+**The remote.**  The arrows, OK, Back, Play/Pause, Rewind, Fast forward and Channel up and down do what they do on an LG remote.  The menu button (☰) opens the quick menu.  Most box remotes, a Fire TV remote and a Shield remote included, have no colour buttons: what they do is on **Hold OK** and in the quick menu, and the button legends leave them out until a colour button has been pressed on that box.  A remote's **Guide** button opens the guide and its **DVR** button Recordings.  The **microphone** button searches: say a channel, a show or a team and Search opens with it.  Fire TV keeps its Home, Live, Recents, Settings and app buttons for itself.
+
+**The box's own player** (on by default: **Settings > Playback > The box's player**) plays Dolby Digital, Dolby Digital Plus and Atmos, DTS and TrueHD as the box allows: passed on to a soundbar or receiver, or decoded on the box.  It plays HDR and Dolby Vision, and can switch the TV to the video's frame rate (**Match the video's frame rate**).  It also offers the video decoder, tunneled playback, surround to the receiver and the buffer size.  Sound the box can neither play nor pass on goes through the audio converter, as on an LG TV.
+
+**Multiview** shows up to four live videos: each box is a real video, not pictures.  OK on another box moves the sound there without tuning anything again, and OK on the box with sound (or Back) goes fullscreen on that channel.
+
+**What's different on a box:**
+
+- Recording and live pause use the box's storage, a USB drive or an SD card (**Settings > Recording and live pause**), or a network share, with no rooting.
+- **Open TiviBro when the box turns on** (Settings > Playback > The box's player) starts TiviBro at power-on.  Allow **Display over other apps** for TiviBro in the box's settings for it, and for reminders to bring TiviBro forward.
+- Updates: **Settings > System** checks GitHub and installs the new version over the old one, with your settings kept.  The box asks once to let TiviBro install apps.
+- Not on a box, as Android already does it: USB sound output, DTS Restore Plus and the rooted TV's Guide button setting.
+- The phone app finds and pairs with a box as it does with an LG TV (by the box's own name).  Turning the box on from the phone isn't there: a box wakes with the TV over HDMI.
 
 ### The guide
 
@@ -314,7 +334,8 @@ Watch two or four channels at once, like several games.  In fullscreen, open the
 Good to know:
 
 - Each box uses one of your provider's connections, as watching a channel does.  A login that allows one connection can't show a second channel, and four boxes need four (TiviBro says so when a login has none left).  Settings > Playlists and accounts shows how many yours allows.
-- webOS lets an app play one video at a time, so only the box with sound is real video.  The other is made on the TV's processor, a little behind (about a third of a second).
+- On an Android TV or Fire TV box every box is real video, and OK moves the sound between boxes without tuning again ([On an Android TV or Fire TV box](#on-an-android-tv-or-fire-tv-box)).
+- webOS lets an app play one video at a time, so on an LG TV only the box with sound is real video.  The other is made on the TV's processor, a little behind (about a third of a second).
 - It needs the network helper and the converter TiviBro uses for sound the TV can't play (it comes with TiviBro).  It works on any webOS TV, rooted or not; newer TVs (a 2022 C2 and later) make the smoothest pictures.
 
 ### DASH channels and protected channels
@@ -868,6 +889,7 @@ The phone app's Settings works while TiviBro is behind another app (YouTube, say
 - **What's new** lists the changes in that version.
 - **Include test versions** also offers alpha and beta builds.  It is on when you are running one.
 - On TVs that aren't rooted, the page tells you the new version is out; install it from a computer as before.
+- On an Android TV or Fire TV box, **Install** downloads the new version from GitHub and installs it over the old one, settings kept.  The first time, the box asks you to let TiviBro install apps.
 - **Go back to an earlier version** (rooted TVs): lists the releases before yours.  Pick one and TiviBro checks it like an update (its fingerprint and TiviBro's signature), saves everything it keeps on the TV first (settings, channel edits, favorites, reminders, plus a restore point), then installs it.  Recordings, your playlist and My media aren't touched.  Automatic update checks turn off so the newer version isn't offered straight back.  After you update again, **Settings saved before going back** puts back exactly what you had.  Releases from before signatures can't be checked, so they aren't offered; the releases page on GitHub has them.
 
 <p align="center">

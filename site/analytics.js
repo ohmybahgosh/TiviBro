@@ -64,7 +64,7 @@
        view_section           section_name (once per page view, after a second with half of it, or half the screen, showing)
        click_apk_download     link_location: the section with the /apk/ link
        download_apk           (no parameters) /apk/ found the newest APK and is starting the download */
-  var METHOD = { hbc: 'homebrew', root: 'rooted', dev: 'devmode' };
+  var METHOD = { hbc: 'homebrew', root: 'rooted', dev: 'devmode', atv: 'androidtv' };
   function track(name, params) { if (loaded) gtag('event', name, params || {}); }
   function sectionOf(el) { var s = el.closest && el.closest('section[id], header, footer'); return s ? (s.id || s.tagName.toLowerCase()) : 'page'; }
   document.addEventListener('click', function (e) {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The box's own player is on by default on Android TV and Fire TV**: Dolby and DTS to the receiver, HDR, and live videos in every Multiview box from the first start.  Settings > Playback turns it off.
 - **TiviBro for Android TV, Google TV and Fire TV**: the full app on a box, with the box's own player (Dolby and DTS to a receiver, HDR, matching the frame rate), Multiview with up to four live videos, recording and live pause to the box's storage, voice search from the remote, and the phone app.  Install `tivibro-tv-<version>.apk` from the release, or type `tivibro.app/tv` into Downloader on a Fire TV.  It updates itself.  The phone app stays its own small APK.
 - **Multiview on an Android TV or Fire TV box moves the sound without a black box**: OK on another box now just moves the sound there, and every box keeps playing.  It used to tune both channels again, which left a box black for a few seconds.  OK on the box with sound (or Back) goes fullscreen on that channel.
 - **Multiview opened from the guide no longer shows the guide over the boxes** on an Android TV or Fire TV box.

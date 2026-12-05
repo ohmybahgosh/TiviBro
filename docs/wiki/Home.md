@@ -1,6 +1,6 @@
 <p align="center"><img src="https://github.com/ohmybahgosh/TiviBro/raw/main/logos/clean/tivibro-wordmark.png" width="380" alt="tiviBro"></p>
 
-<p align="center"><b>The ultimate IPTV player for LG webOS.</b><br>A free, guide-first IPTV player for LG webOS, built to feel like TiviMate and go further.<br><a href="https://tivibro.app">tivibro.app</a></p>
+<p align="center"><b>The ultimate IPTV player for LG webOS and Android TV.</b><br>A free, guide-first IPTV player for LG webOS TVs, and now for Android TV, Google TV and Fire TV, built to feel like TiviMate and go further.<br><a href="https://tivibro.app">tivibro.app</a></p>
 
 <p align="center"><a href="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/media/guide.mp4"><img src="https://github.com/ohmybahgosh/TiviBro/raw/main/docs/media/guide.gif" width="100%" alt="The TiviBro guide"></a></p>
 
@@ -20,7 +20,7 @@ Welcome to the TiviBro wiki.  It explains every screen and every setting on the 
 
 > TiviBro does not provide any channels, streams or playlists.  You bring your own legal subscription (Xtream Codes, M3U with XMLTV, or a Stalker portal).
 
-> TiviBro is in alpha testing on real LG TVs (webOS 4 to 26), with beta next.  Expect some rough edges, and keep a backup before updating.
+> TiviBro is in alpha testing on real LG TVs (webOS 4 to 26), an NVIDIA Shield and a Fire TV Stick 4K Max, with beta next.  Expect some rough edges, and keep a backup before updating.
 
 In 🇺🇸 English, 🇩🇪 German, 🇪🇸 🇲🇽 Spanish, 🇫🇷 French, 🇮🇹 Italian, 🇳🇱 Dutch, 🇵🇱 Polish, 🇧🇷 🇵🇹 Portuguese, 🇷🇺 Russian, 🇹🇷 Turkish, 🇺🇦 Ukrainian, 🇭🇷 Croatian, 🇮🇳 Hindi and 🇸🇦 Arabic ([Language](Language)).
 
@@ -76,10 +76,12 @@ TiviMate set the bar for IPTV on a TV, and TiviBro follows its layout on purpose
 | 🔁 **Switches to a working copy by itself** | Same channel in FHD, HD and SD?  When one dies, TiviBro moves to the next version on its own and tells you. |
 | 🙈 **Hides channels with nothing on** | Event channels that say "Off Air" or "No Event Scheduled" stay out of the way, and come back by themselves when an event is named. |
 | 📺 **Made for LG TVs** | Runs on the TV itself, webOS 4 to 26.  No Android box or Fire Stick needed. |
+| 📦 **And for Android TV and Fire TV** | The same app on a box, free, with its own player for Dolby, DTS and HDR and up to four channels in Multiview.  [Install it](Installing#android-tv-google-tv-and-fire-tv) with Downloader and `tivibro.app/tv`. |
 
 | | TiviBro | TiviMate |
 |---|---|---|
-| Runs on LG webOS TVs | ✅ | ❌ Android TV and Fire TV |
+| Runs on LG webOS TVs | ✅ | ❌ Android TV and Fire TV only |
+| Runs on Android TV and Fire TV | ✅ Free | ✅ Premium for most features |
 | Price | Free, every feature | Free version, Premium paid |
 | Catch-up, multiple playlists, backups | ✅ Free | Premium |
 | Recording | ✅ Free, to a USB drive (rooted TVs) or a PC or NAS share (any TV) | Premium |

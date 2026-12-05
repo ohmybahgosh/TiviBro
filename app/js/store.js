@@ -9,7 +9,7 @@ var Store = (function () {
     playlists: [],           // [{ id, name, type, server, user, pass, m3u, epg }]
     active: '',
     engine: 'auto',          // auto | mse | native
-    boxPlayer: false,        // an Android box: play with the box's own player (boxvideo.js)
+    boxPlayer: true,         // an Android box: play with the box's own player (boxvideo.js); nothing on webOS
     boxMatchRate: false,     // ...and switch the display to the video's frame rate (the first form of boxRate)
     // Settings > Playback > The box's player (player.js boxOpts, BoxPlayer.kt): boxRate 'off' | 'play' | 'stay',
     // boxRateWait (seconds), boxDecoder 'hw' | 'sw', boxTunnel, boxPass (surround to the receiver), boxBuffer.

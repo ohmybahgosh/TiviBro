@@ -34,4 +34,4 @@ Where the guide comes from (your provider, your own sources, public fill-in, and
 
 ---
 
-← [The remote](The-remote)  ·  [Home](Home)  ·  [Groups and the menu](Groups-and-the-menu) →
+← [On an Android TV or Fire TV box](On-an-Android-TV-or-Fire-TV-box)  ·  [Home](Home)  ·  [Groups and the menu](Groups-and-the-menu) →

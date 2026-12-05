@@ -12,6 +12,7 @@
 
 - [ ] `npm run lint` and `npm test` pass
 - [ ] Tried on a real LG TV (model and webOS version: )
+- [ ] Android TV changes: tried on a box (model and Android version: )
 - [ ] Tried in the webOS Simulator or `npm run serve`
 - [ ] Old TVs: `bash tests/engines/run.sh browser` (Chromium 53 to 87) for app changes
 - [ ] The soak test for the area, if there is one (`npm run soak:tour`, `soak:editor`, `soak:editor-mobile`, `soak:events`...)

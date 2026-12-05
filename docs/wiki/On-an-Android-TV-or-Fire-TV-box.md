@@ -1,0 +1,23 @@
+<!-- Generated from docs/USER-GUIDE.md by scripts/wiki/build.js.  Edit the guide, not this page. -->
+
+*On the TV*
+
+TiviBro runs on Android TV and Google TV (Android 8 or newer) and on Fire TV (Fire OS 7 or newer) as the same app, with the same screens, settings and backups as on an LG TV.  To install it, type `tivibro.app/tv` into Downloader on the box ([Installing](https://github.com/ohmybahgosh/TiviBro/wiki/Installing) has every step).  A backup made on an LG TV restores on a box and the other way round; the box keeps its own remote buttons.
+
+**The remote.**  The arrows, OK, Back, Play/Pause, Rewind, Fast forward and Channel up and down do what they do on an LG remote.  The menu button (☰) opens the quick menu.  Most box remotes, a Fire TV remote and a Shield remote included, have no colour buttons: what they do is on **Hold OK** and in the quick menu, and the button legends leave them out until a colour button has been pressed on that box.  A remote's **Guide** button opens the guide and its **DVR** button Recordings.  The **microphone** button searches: say a channel, a show or a team and Search opens with it.  Fire TV keeps its Home, Live, Recents, Settings and app buttons for itself.
+
+**The box's own player** (on by default: **Settings > Playback > The box's player**) plays Dolby Digital, Dolby Digital Plus and Atmos, DTS and TrueHD as the box allows: passed on to a soundbar or receiver, or decoded on the box.  It plays HDR and Dolby Vision, and can switch the TV to the video's frame rate (**Match the video's frame rate**).  It also offers the video decoder, tunneled playback, surround to the receiver and the buffer size.  Sound the box can neither play nor pass on goes through the audio converter, as on an LG TV.
+
+**Multiview** shows up to four live videos: each box is a real video, not pictures.  OK on another box moves the sound there without tuning anything again, and OK on the box with sound (or Back) goes fullscreen on that channel.
+
+**What's different on a box:**
+
+- Recording and live pause use the box's storage, a USB drive or an SD card (**Settings > Recording and live pause**), or a network share, with no rooting.
+- **Open TiviBro when the box turns on** (Settings > Playback > The box's player) starts TiviBro at power-on.  Allow **Display over other apps** for TiviBro in the box's settings for it, and for reminders to bring TiviBro forward.
+- Updates: **Settings > System** checks GitHub and installs the new version over the old one, with your settings kept.  The box asks once to let TiviBro install apps.
+- Not on a box, as Android already does it: USB sound output, DTS Restore Plus and the rooted TV's Guide button setting.
+- The phone app finds and pairs with a box as it does with an LG TV (by the box's own name).  Turning the box on from the phone isn't there: a box wakes with the TV over HDMI.
+
+---
+
+← [The remote](The-remote)  ·  [Home](Home)  ·  [The guide](The-guide) →

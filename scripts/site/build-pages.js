@@ -78,7 +78,7 @@ function footer() {
     '      <a href="/videos/">Videos</a>\n      <a href="/ideas/">Vote on ideas</a>\n      <a href="https://github.com/ohmybahgosh/TiviBro">GitHub</a>\n      <a href="https://github.com/ohmybahgosh/TiviBro/wiki">User guide</a>\n      <a href="/privacy/">Privacy</a>\n' +
     '      <a href="#" id="consentLink" hidden>Cookie settings</a>\n    </nav>\n' +
     '    <p class="legal">TiviBro is an independent project.  It is not affiliated with LG Electronics or TiviMate, and it provides no channels, streams or playlists.</p>\n  </div>\n</footer>\n' +
-    '<script src="/analytics.js?v=7" defer></script>\n<script>\n(function () {\n' +
+    '<script src="/analytics.js?v=8" defer></script>\n<script>\n(function () {\n' +
     '  var mb = document.getElementById("menu-btn");\n' +
     '  mb.addEventListener("click", function () { var on = !document.body.classList.contains("menu-open"); document.body.classList.toggle("menu-open", on); mb.setAttribute("aria-expanded", on); });\n' +
     '  [].forEach.call(document.querySelectorAll(".copy button"), function (b) { b.addEventListener("click", function () {\n' +

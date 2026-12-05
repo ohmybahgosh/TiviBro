@@ -30,6 +30,8 @@ A few things work the way you would guess from other TV apps:
 - In a confirmation ("Delete this playlist?"), **Cancel** is selected first, so a stray **OK** never deletes anything.
 - With the Magic Remote, clicking outside a pop-up closes it, clicking the progress bar in a movie or catch-up jumps there, and on Settings rows you can click the **‹ ›** arrows to change a value.
 
+On an Android TV or Fire TV box, see [On an Android TV or Fire TV box](On-an-Android-TV-or-Fire-TV-box) for its remote.
+
 Buttons can be remapped under **Settings > Remote and buttons**, including keys TiviBro does not know yet (**Learn a button**).  **Button tester** shows what the TV sends for each key.  Every button, its default and the actions you can give it are listed in [Settings: Remote and buttons](Settings-Remote-and-buttons).
 
 <p align="center">
@@ -39,4 +41,4 @@ Buttons can be remapped under **Settings > Remote and buttons**, including keys 
 
 ---
 
-← [Channel logos](Channel-logos)  ·  [Home](Home)  ·  [The guide](The-guide) →
+← [Channel logos](Channel-logos)  ·  [Home](Home)  ·  [On an Android TV or Fire TV box](On-an-Android-TV-or-Fire-TV-box) →

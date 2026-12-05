@@ -1,4 +1,15 @@
-TiviBro is built for **webOS 25** and runs on LG TVs from webOS 4 (2018) to webOS 26.  Older TVs get the same features, with a few fallbacks; see [webOS compatibility](https://github.com/ohmybahgosh/TiviBro/blob/main/docs/COMPATIBILITY.md).
+TiviBro is built for **webOS 25** and runs on LG TVs from webOS 4 (2018) to webOS 26.  Older TVs get the same features, with a few fallbacks; see [webOS compatibility](https://github.com/ohmybahgosh/TiviBro/blob/main/docs/COMPATIBILITY.md).  It also runs on **Android TV, Google TV and Fire TV**: see [below](#android-tv-google-tv-and-fire-tv).
+
+## Android TV, Google TV and Fire TV
+
+The same TiviBro on Android TV and Google TV (Android 8 or newer: NVIDIA Shield, onn, Chromecast with Google TV, Sony, TCL, Hisense) and on Fire TV sticks, Cubes and TVs (Fire OS 7 or newer).  It updates itself.  What's different on a box: [On an Android TV or Fire TV box](On-an-Android-TV-or-Fire-TV-box).
+
+1. Install **Downloader** (by AFTVnews) from the Amazon Appstore or Google Play.
+2. Let it install apps.  Fire TV: **Settings > My Fire TV > Developer options > Install unknown apps**, then turn it on for Downloader.  No Developer options?  In **Settings > My Fire TV > About**, press OK seven times on the device name.  Android TV: **Settings > Apps > Security and restrictions** (or **Device Preferences > Security**).
+3. In Downloader, enter `tivibro.app/tv`, press Go, and choose **Install** when it's downloaded.
+4. Open TiviBro and add your playlist with the QR code on the first screen, or restore a backup from your LG TV.
+
+From a computer: `adb install tivibro-tv-<version>.apk`, with the file from the [latest release](https://github.com/ohmybahgosh/TiviBro/releases).  Google Play and the Amazon Appstore come later.
 
 ## Homebrew Channel (rooted TVs)
 

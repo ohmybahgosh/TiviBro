@@ -16,7 +16,8 @@ Watch two or four channels at once, like several games.  In fullscreen, open the
 Good to know:
 
 - Each box uses one of your provider's connections, as watching a channel does.  A login that allows one connection can't show a second channel, and four boxes need four (TiviBro says so when a login has none left).  Settings > Playlists and accounts shows how many yours allows.
-- webOS lets an app play one video at a time, so only the box with sound is real video.  The other is made on the TV's processor, a little behind (about a third of a second).
+- On an Android TV or Fire TV box every box is real video, and OK moves the sound between boxes without tuning again ([On an Android TV or Fire TV box](On-an-Android-TV-or-Fire-TV-box)).
+- webOS lets an app play one video at a time, so on an LG TV only the box with sound is real video.  The other is made on the TV's processor, a little behind (about a third of a second).
 - It needs the network helper and the converter TiviBro uses for sound the TV can't play (it comes with TiviBro).  It works on any webOS TV, rooted or not; newer TVs (a 2022 C2 and later) make the smoothest pictures.
 
 ---

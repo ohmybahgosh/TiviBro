@@ -7,7 +7,7 @@
 
    The box draws the picture under the page: while it plays, the video element and everything around it are
    transparent, and the picture is placed where the element is (Platform.box.rect).  Behind Settings > Playback >
-   Use the box's own player (boxPlayer), off until it has been tried on boxes.  Nothing of this on webOS.
+   Use the box's own player (boxPlayer, on by default since the first release for boxes).  Nothing of this on webOS.
    attach(video, url, opts{ ua, start, live, tracks(), unplayable(codec, channels), fx, lang, box }), detach(video), on(). */
 var BoxVideo = (function () {
   'use strict';

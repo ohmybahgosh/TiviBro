@@ -10,6 +10,7 @@
 - **What's new** lists the changes in that version.
 - **Include test versions** also offers alpha and beta builds.  It is on when you are running one.
 - On TVs that aren't rooted, the page tells you the new version is out; install it from a computer as before.
+- On an Android TV or Fire TV box, **Install** downloads the new version from GitHub and installs it over the old one, settings kept.  The first time, the box asks you to let TiviBro install apps.
 - **Go back to an earlier version** (rooted TVs): lists the releases before yours.  Pick one and TiviBro checks it like an update (its fingerprint and TiviBro's signature), saves everything it keeps on the TV first (settings, channel edits, favorites, reminders, plus a restore point), then installs it.  Recordings, your playlist and My media aren't touched.  Automatic update checks turn off so the newer version isn't offered straight back.  After you update again, **Settings saved before going back** puts back exactly what you had.  Releases from before signatures can't be checked, so they aren't offered; the releases page on GitHub has them.
 
 <p align="center">
