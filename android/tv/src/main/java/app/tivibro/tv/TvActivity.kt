@@ -101,6 +101,8 @@ class TvActivity : Activity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // The remote's Guide and DVR buttons open those screens, as the TV's Guide button does on a rooted LG TV.
         OPENS[event.keyCode]?.let { if (event.action == KeyEvent.ACTION_UP) open(it); return true }
+        // The remote's search (microphone) button: say what to look for, and Search opens with it.
+        if (event.keyCode == KeyEvent.KEYCODE_SEARCH) { if (event.action == KeyEvent.ACTION_UP) listen(); return true }
         val code = KEYS[event.keyCode] ?: return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
             val type = if (event.action == KeyEvent.ACTION_DOWN) "keydown" else "keyup"
@@ -110,6 +112,23 @@ class TvActivity : Activity() {
                     "(document.activeElement||document.body).dispatchEvent(e)})($code,'$type')", null)
         }
         return true
+    }
+
+    /* Voice search: the box's speech recogniser (Google's on most boxes) hears the words and Search opens with them
+       (onActivityResult).  A box without one opens Search to type in. */
+    private fun listen() {
+        val ask = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        try { @Suppress("DEPRECATION") startActivityForResult(ask, VOICE) } catch (e: Exception) { open("tivibro://search") }
+    }
+
+    @Deprecated("Activity's own result call, used for the speech recogniser (listen)")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != VOICE || resultCode != RESULT_OK) return
+        val words = data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty()
+        if (words.isNotEmpty()) open("tivibro://search?q=" + java.net.URLEncoder.encode(words, "UTF-8").replace("+", "%20"))
     }
 
     // On screen or not, for reminders (Reminders.fire stays quiet while TiviBro shows: the page asks itself).
@@ -249,6 +268,9 @@ class TvActivity : Activity() {
     companion object {
         /** TiviBro is on screen (resumed). */
         @Volatile var shown = false
+
+        /** startActivityForResult's number for voice search (listen). */
+        const val VOICE = 7
 
         /** Remote buttons that open a screen: Guide the TV guide, DVR the recordings (launch.js actions). */
         val OPENS = mapOf(KeyEvent.KEYCODE_GUIDE to "tivibro://guide", KeyEvent.KEYCODE_DVR to "tivibro://view/recordings")
