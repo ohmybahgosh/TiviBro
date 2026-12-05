@@ -52,6 +52,9 @@
 > [!NOTE]
 > **Looking for TiviMate on an LG TV?**  TiviMate is Android only, so it can't run on webOS.  TiviBro is the webOS IPTV player built to feel like it: a guide-first layout, catch-up, your own groups and clean channel names, set up from your phone.  **Now on Android TV, Google TV and Fire TV too**, with the same features free and the box's own player for Dolby, DTS and HDR.  **TiviBro does not provide any channels, streams or playlists:** you bring your own legal subscription.
 
+> [!TIP]
+> **🎉 New in alpha 278: TiviBro for Android TV, Google TV and Fire TV.**  The full TiviBro on a box, free, with the box's own player (Dolby, Atmos, DTS and TrueHD to your receiver, HDR and Dolby Vision, matching the frame rate) and Multiview with up to four live videos.  On a Fire TV, type `tivibro.app/tv` into Downloader.  [How to install](#android-tv-google-tv-and-fire-tv)
+
 ## Highlights
 
 <table>
@@ -172,6 +175,43 @@
 
 **💸 Free and open source**<br>
 <sub>Every feature free.  MIT licensed, no account, no ads, no tracking.</sub>
+
+</td>
+</tr>
+</table>
+
+## New in alpha 278: Android TV, Google TV and Fire TV
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📺 The full TiviBro on a box
+
+The guide, catch-up, Movies and Shows, My media, Plex, Jellyfin, Sports, the web editor and the phone app: everything from the LG version, free, on an NVIDIA Shield, an onn or Chromecast with Google TV, a Google TV set or a Fire TV (Android 8 or newer, Fire OS 7 or newer).  A backup from your LG TV restores on it.  It updates itself.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔊 The box's own player
+
+Dolby Digital, Atmos, DTS and TrueHD go to your soundbar or receiver as they are, HDR and Dolby Vision play as the TV allows, and the box can switch to the video's frame rate.  Decoder, tunneled playback and buffer settings are under Settings > Playback.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🖼️ Multiview with four live videos
+
+Every box is real video on a box, and OK moves the sound to another box without tuning again.  Recording and live pause go to the box's storage, a USB drive or an SD card, no rooting needed.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎙️ Made for its remote
+
+The microphone button searches, Guide and DVR buttons open those screens, and remotes without colour buttons (Fire TV, Shield) get every colour action on Hold OK and the menu button.  Install: type `tivibro.app/tv` into Downloader.
 
 </td>
 </tr>
