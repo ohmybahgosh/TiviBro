@@ -792,6 +792,10 @@ var Views = (function () {
   function switchTab(t) {
     if (tabs.indexOf(t) < 0 && t !== 'live' && t !== 'recordings') t = home();
     if (t === 'who' || (typeof Profiles !== 'undefined' && !Profiles.tabOk(t)) || (t === 'recordings' && typeof Profiles !== 'undefined' && Profiles.kids())) t = home();
+    /* Fullscreen is left first: a tivibro:// link (the box's Guide button, launch.js) or a phone asking for a screen
+       while a channel played full left the page full with the screen under it, and the remote went nowhere (seen on
+       a Shield). */
+    if (full) exitFull(true);
     if (t === 'settings' && tab !== 'settings') return Parental.gate('settings', null, function () { doSwitch(t); });
     doSwitch(t);
   }
