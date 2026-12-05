@@ -68,7 +68,8 @@ var Record = (function () {
     var ask = r.ep && Media.tvByName ? Media.tvByName(t, y, 'weak') : Media.guideLookup(t, y, 'weak', r.desc || '');
     ask.then(function (res) {
       var m = res && res.metadata;
-      return api('/record/meta', { id: r.id, meta: m ? lite(m) : { miss: true } }).then(function () { return list(); });
+      // The recording may be gone meanwhile (deleted, or a rule's scheduled one dropped): nothing to keep then.
+      return api('/record/meta', { id: r.id, meta: m ? lite(m) : { miss: true } }).then(function () { return list(); }, function () {});
     }, function () {}).then(function () { metaBusy = false; setTimeout(enrich, 1500); });
   }
   // The guide's match for this programme, if Movies on now has one already: no lookup needed.

@@ -77,6 +77,7 @@ fun ChannelSheet(
     var hiding by remember { mutableStateOf(false) }
     var managing by remember { mutableStateOf(false) }
     var fav by remember { mutableStateOf(c.fav) }
+    var custom by remember { mutableStateOf(false) }
 
     LaunchedEffect(c.k) {
         try { info = model.chanEdit(id, c.k, "info") }
@@ -116,6 +117,8 @@ fun ChannelSheet(
                     busy = false
                 }
             }
+            // A recording at a time of your own, once or on chosen days (a recording rule on the TV).
+            Option(Icons.Rounded.FiberManualRecord, tr("Custom recording…"), sub = tr("a time and length, once or on chosen days")) { custom = true }
             Option(if (fav) Icons.Rounded.Star else Icons.Rounded.StarOutline, if (fav) tr("Remove from Favorites") else tr("Add to Favorites")) {
                 fav = !fav; model.favorite(id, c.k, fav)
             }
@@ -151,6 +154,7 @@ fun ChannelSheet(
         onExtra = { renaming = false; change("rename", JSONObject().put("name", "")) },
         onDismiss = { renaming = false }) { n -> renaming = false; change("rename", JSONObject().put("name", n)) }
     if (newGroup) NameDialog(tr("New group"), "", tr("Create"), onDismiss = { newGroup = false }) { n -> newGroup = false; change("newgroup", JSONObject().put("name", n)) }
+    if (custom) RuleDialog(model, id, "time", c.k, info?.name ?: c.name, info?.name ?: c.name, null) { l -> custom = false; if (l != null) onDismiss() }
     if (managing) VisibilityScreen(model, id, group, c.k) { managing = false; onDismiss() }
     if (hiding) AlertDialog(
         onDismissRequest = { hiding = false }, containerColor = Panel,

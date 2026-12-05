@@ -222,11 +222,47 @@ var RecRules = (function () {
   // A rule kept by the helper, then swept at once; what it scheduled is said.
   function refresh() { if (typeof Recordings !== 'undefined' && typeof Views !== 'undefined' && Views.tab === 'recordings') Recordings.render(); }
   function saved(nr, was, say) {
-    // A rule changed: what it had scheduled goes, and the sweep schedules again by the new rule.
-    Record.ruleOp({ op: 'save', rule: nr, reset: !!was }).then(function () { return sweep(); }).then(function (n) {
-      U.toast(say + (n ? '.  ' + T('{n} scheduled', { n: n }) : '') + (skippedOf(nr.id) ? '.  ' + T('{n} left out: more at once than your provider allows', { n: skippedOf(nr.id) }) : ''), 6000);
-      refresh();
-    }, function (e) { U.toast(T('Couldn\'t save it: {x}', { x: e && e.message || '' }), 6000); });
+    store(nr, was, say).then(function (line) { U.toast(line, 6000); refresh(); }, function (e) { U.toast(T('Couldn\'t save it: {x}', { x: e && e.message || '' }), 6000); });
+  }
+  /* The rule kept by the helper (a rule changed: what it had scheduled goes, and the sweep schedules again by it),
+     then swept; answers with what to say: say, how many it scheduled and how many it left out. */
+  function store(nr, was, say) {
+    return Record.ruleOp({ op: 'save', rule: nr, reset: !!was }).then(function (rules) {
+      var id = nr.id || (rules.filter(function (u) { return u.kind === nr.kind && u.key === nr.key && u.title === nr.title; }).pop() || {}).id;
+      return sweep().then(function (n) {
+        return say + (n ? '.  ' + T('{n} scheduled', { n: n }) : '') + (skippedOf(id) ? '.  ' + T('{n} left out: more at once than your provider allows', { n: skippedOf(id) }) : '');
+      });
+    });
+  }
+  /* From the phone app (phone.js, the recordings ask's op 'rule'): a rule made or changed there.  spec: { id (to
+     change one), kind 'series' or 'time', k (the channel), title, any, nw (new episodes only), keep, start, dur, days }.
+     A time with no days is one recording at that time, as Custom recording's Once is on the TV.  Answers with the
+     line the phone shows. */
+  function fromPhone(spec) {
+    var ch = chOf(String(spec.k || '')), was = spec.id ? Record.rules.filter(function (u) { return u.id === spec.id; })[0] : null;
+    if (!ch && !(was && was.kind === 'series')) return Promise.reject(new Error(T('Its channel isn\'t in your lists any more')));
+    var keep = U.clamp(+spec.keep || 0, 0, 50), title = String(spec.title || '').trim();
+    if (spec.kind === 'series') {
+      if (!title) return Promise.reject(new Error('not a recording rule'));
+      return store({ id: was ? was.id : '', kind: 'series', title: title, key: ch ? ch.k : was.key, channel: ch ? Library.name(ch) : was.channel, any: !!spec.any, newOnly: !!spec.nw, keep: keep, created: was ? was.created : Date.now() },
+        was, T('Recording every episode of {x}', { x: title }));
+    }
+    var start = +spec.start || 0, dur = U.clamp(+spec.dur || 0, 5 * 60000, 12 * 3600e3), days = (spec.days || []).map(Number).filter(function (d, i, l) { return d >= 0 && d <= 6 && l.indexOf(d) === i; }).sort();
+    title = title || Library.name(ch);
+    if (!start) return Promise.reject(new Error('not a recording rule'));
+    if (!days.length) {
+      if (start + dur <= Date.now()) return Promise.reject(new Error(T('That time has passed')));
+      return (was ? Record.ruleOp({ op: 'delete', id: was.id, cancel: true }) : Promise.resolve()).then(function () {
+        return Record.scheduleRaw(ch, { start: start, end: start + dur, title: title });
+      }).then(function () { return Record.list(); }).then(function () { refresh(); return T('Will record {x}', { x: title }) + ', ' + dateSay(start) + ' ' + U.hhmm(start); });
+    }
+    var t = new Date(start), n = new Date(), at = new Date(n.getFullYear(), n.getMonth(), n.getDate(), t.getHours(), t.getMinutes()).getTime();
+    return store({ id: was ? was.id : '', kind: 'time', key: ch.k, channel: Library.name(ch), title: title.slice(0, 200), start: at, dur: dur, days: days, keep: keep, created: was ? was.created : Date.now() },
+      was, T('Will record {x}', { x: title }) + ', ' + daysSay(days) + ' ' + U.hhmm(at)).then(function (line) { refresh(); return line; });
+  }
+  // Stop a rule from the phone: its recordings still to come go, what it recorded stays.
+  function stopRule(id) {
+    return Record.ruleOp({ op: 'delete', id: String(id || ''), cancel: true }).then(function () { refresh(); return T('Stopped.  What it recorded stays.'); });
   }
   /* Stop a rule: its recordings still to come are cancelled, what it recorded stays. */
   function remove(rule) {
@@ -286,7 +322,7 @@ var RecRules = (function () {
     timer = setInterval(function () { Record.list().then(sweep, function () {}); }, 30 * 60000);
   }
 
-  return { start: start, sweep: sweep, menuItems: menuItems, options: options, describe: describe, skippedOf: skippedOf, timeForm: timeForm,
+  return { start: start, sweep: sweep, menuItems: menuItems, options: options, describe: describe, skippedOf: skippedOf, timeForm: timeForm, fromPhone: fromPhone, stopRule: stopRule,
     _occurrences: occurrences, _pickSeries: pickSeries, _epKey: epKey };
 })();
 if (typeof module !== 'undefined') module.exports = RecRules;

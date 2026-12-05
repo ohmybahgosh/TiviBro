@@ -114,6 +114,22 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   rl = await ask('recordings', { op: 'stop', id: rlive.id });
   ok('Stop recording from the phone keeps what was recorded', rl.items.find((r) => r.id === rlive.id).st !== 'recording' && /stopped/.test(rl.msg), rl.msg);
   await ask('recordings', { op: 'delete', id: rlive.id });
+  // Recording rules from the phone (recrules.js fromPhone): a custom recording every weekday, changed, then stopped.
+  const at0 = Date.now() + 3 * 3600e3;
+  rl = await ask('recordings', { op: 'rule', rule: { kind: 'time', k, title: 'Phone rule', start: at0, dur: 1800000, days: [1, 2, 3, 4, 5], keep: 2 } });
+  const pr = (rl.rules || []).find((u) => u.t === 'Phone rule');
+  ok('a custom recording on chosen days from the phone is a rule on the TV', !!pr && pr.kind === 'time' && pr.days.join() === '1,2,3,4,5' && pr.keep === 2 && pr.n >= 3 && /Will record/.test(rl.msg), JSON.stringify(rl.rules) + ' ' + rl.msg);
+  ok('its recordings carry the rule', rl.items.filter((r) => r.rule === (pr && pr.id)).length === (pr && pr.n));
+  rl = await ask('recordings', { op: 'rule', rule: { id: pr.id, kind: 'time', k, title: 'Phone rule', start: at0, dur: 3600000, days: [0, 6], keep: 0 } });
+  const pr2 = rl.rules.find((u) => u.id === pr.id);
+  ok('changed from the phone: the same rule, scheduled again by it', pr2 && pr2.days.join() === '0,6' && pr2.dur === 3600000 && rl.items.filter((r) => r.rule === pr.id && r.st === 'scheduled').every((r) => r.e - r.s === 3600000), JSON.stringify(pr2));
+  rl = await ask('recordings', { op: 'unrule', id: pr.id });
+  ok('and stopped from the phone, with what it had scheduled', !rl.rules.some((u) => u.id === pr.id) && !rl.items.some((r) => r.rule === pr.id) && /Stopped/.test(rl.msg), rl.msg);
+  rl = await ask('recordings', { op: 'rule', rule: { kind: 'series', k, title: fut.t, nw: 1 } });
+  const ps = rl.rules.find((u) => u.kind === 'series');
+  ok('Every episode from the phone is a series rule', !!ps && ps.t === fut.t && ps.nw === 1 && /every episode/i.test(rl.msg), JSON.stringify(rl.rules));
+  rl = await ask('recordings', { op: 'unrule', id: ps.id });
+  for (const r of rl.items) { if (r.st === 'recording' || r.st === 'scheduled') await ask('recordings', { op: 'stop', id: r.id }); await ask('recordings', { op: 'delete', id: r.id }).catch(() => {}); }
   const st0 = await ev(() => JSON.stringify(Phone && typeof Record !== 'undefined' ? Record.shown() : null));
   ok('the TV tells the phone it records', st0 === 'true', st0);
 

@@ -96,6 +96,8 @@ data class Recording(
     val pos: Int, val watched: Boolean,
     /** Convert to MP4 offered (the TV says it can be); conv: "running 40", "mp4", "mkv", "error: ..." or ""; folder on the drive. */
     val canConvert: Boolean = false, val conv: String = "", val folder: String = "",
+    /** The recording rule that scheduled it ("" when set by hand). */
+    val rule: String = "",
 ) {
     val converting get() = conv.startsWith("running")
     val recording get() = status == "recording"
@@ -110,7 +112,7 @@ data class RecDrive(val name: String, val freeMB: Long, val totalMB: Long, val l
 
 /** What the Recordings screen gets back for every request: a line to show, the drive (null: none in the TV), the list,
  *  and whether the TV is an Android box (it records to its own storage, so the screen speaks of the box). */
-data class RecList(val msg: String, val drive: RecDrive?, val items: List<Recording>, val box: Boolean = false) {
+data class RecList(val msg: String, val drive: RecDrive?, val items: List<Recording>, val box: Boolean = false, val rules: List<RecRule> = emptyList()) {
     companion object {
         fun from(j: JSONObject): RecList {
             val d = j.optJSONObject("drive")?.let { RecDrive(it.str("name"), it.optLong("freeMB", -1), it.optLong("totalMB", -1), it.optBoolean("low")) }
@@ -119,9 +121,27 @@ data class RecList(val msg: String, val drive: RecDrive?, val items: List<Record
                 val id = r.str("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 Recording(id, r.str("t"), r.str("ch"), r.str("k"), r.str("st"), r.optLong("s"), r.optLong("e"), r.optLong("at"), r.optLong("b"), r.optInt("dur"),
                     r.str("err"), r.str("ep"), r.str("d"), r.str("logo"), r.str("poster"), r.optInt("pos"), r.optInt("w") == 1,
-                    r.optInt("cv") == 1, r.str("conv"), r.str("folder"))
+                    r.optInt("cv") == 1, r.str("conv"), r.str("folder"), r.str("rule"))
             }
-            return RecList(j.str("msg"), d, items, j.optInt("box") == 1)
+            val ra = j.optJSONArray("rules")
+            val rules = if (ra == null) emptyList() else (0 until ra.length()).mapNotNull { ra.optJSONObject(it) }.mapNotNull { u ->
+                val id = u.str("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val da = u.optJSONArray("days")
+                RecRule(id, u.str("kind"), u.str("t"), u.str("k"), u.str("ch"), u.optInt("any") == 1, u.optInt("nw") == 1, u.optInt("keep"),
+                    u.optLong("s"), u.optLong("dur"), if (da == null) emptyList() else (0 until da.length()).map { da.optInt(it) }, u.str("say"), u.optInt("n"), u.optInt("left"))
+            }
+            return RecList(j.str("msg"), d, items, j.optInt("box") == 1, rules)
         }
     }
+}
+
+/** A recording rule on the TV (app/js/recrules.js): a series ([kind] "series": [title] on channel [key] or [any], [newOnly])
+ *  or a time ([kind] "time": [start]'s time of day for [dur] ms on [days], 0 Sunday to 6 Saturday).  [keep]: only the
+ *  last that many (0 all).  [say]: the TV's own line for it; [scheduled] now, and [left] out over the provider's limit. */
+data class RecRule(
+    val id: String, val kind: String, val title: String, val key: String, val channel: String,
+    val any: Boolean, val newOnly: Boolean, val keep: Int, val start: Long, val dur: Long, val days: List<Int>,
+    val say: String, val scheduled: Int, val left: Int,
+) {
+    val series get() = kind == "series"
 }

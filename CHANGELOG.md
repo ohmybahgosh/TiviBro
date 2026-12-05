@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Recording rules in the phone app**: a programme's **Every episode** and a channel's **Custom recording…** set them from the phone, and the Recordings screen lists them, to change or stop.
+- **A 1 GB TV no longer closes when the network helper comes back during a channel**: TiviBro started the channel again although it was playing, and read the guide at the same moment (issue #286).  A playing channel is now left alone, and on a TV short of memory the guide waits until nothing plays.
+- **tivibro.app/tv works in Downloader again**: the page stopped on "Finding the newest TiviBro".
+- **On a box, the guide's Recordings… names the box's storage**, not a USB drive.
+
 ## 0.6.0 (alpha 279, 2026-12-05)
 
 Pre-release: expect rough edges, and keep a backup before installing.

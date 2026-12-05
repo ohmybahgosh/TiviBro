@@ -134,6 +134,7 @@ fun ProgrammeSheet(model: AppModel, id: String, key: String, start: Long, first:
     // Recording it on the TV's USB drive: null until changed here, then "rec", "sched" or "" and the recording's id.
     var rec by remember { mutableStateOf<Pair<String, String>?>(null) }
     var recBusy by remember { mutableStateOf(false) }
+    var every by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val now = System.currentTimeMillis()
     LaunchedEffect(key, start) {
@@ -227,6 +228,11 @@ fun ProgrammeSheet(model: AppModel, id: String, key: String, start: Long, first:
                             Text(when (rs) { "rec" -> tr("Stop recording"); "sched" -> tr("Cancel recording"); else -> tr("Record") })
                         }
                     }
+                    // Record every episode: a series rule on the TV (it finds the showings in its guide).
+                    if (p.end > now && p.title.isNotBlank()) OutlinedButton(onClick = { every = true }) {
+                        Icon(Icons.Rounded.FiberManualRecord, null, Modifier.size(18.dp), tint = Accent); Spacer(Modifier.width(6.dp)); Text(tr("Every episode"))
+                    }
+                    if (every) RuleDialog(model, id, "series", x?.key ?: key, p.title, x?.channel.orEmpty(), null) { every = false }
                     if (onSchedule != null) TextButton(onClick = { onDismiss(); onSchedule() }) { Text(tr("Channel schedule")) }
                 }
                 if (x.more.isNotEmpty()) {

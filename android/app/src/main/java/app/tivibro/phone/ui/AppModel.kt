@@ -859,6 +859,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return RecList.from(ask(id, "recordings", a, timeoutMs = if (op == "list") 30_000 else 25_000, tries = if (op == "list") 2 else 1))
     }
 
+    /** A recording rule made or changed ([rule]: id to change one, kind, k, title, any, nw, keep, start, dur, days), or
+        stopped ([stopId]): the TV answers with the recordings, the rules and a line to show. */
+    suspend fun recordingRule(id: String, rule: JSONObject? = null, stopId: String = ""): RecList {
+        val a = if (rule != null) JSONObject().put("op", "rule").put("rule", rule) else JSONObject().put("op", "unrule").put("id", stopId)
+        return RecList.from(ask(id, "recordings", a, timeoutMs = 45_000, tries = 1))
+    }
+
     /** Restore points on the TV: [op] list, make (with a [name]), restore or delete (with the point's [pointId]). */
     suspend fun snaps(id: String, op: String = "list", name: String = "", pointId: String = ""): Pair<String, List<RestorePoint>> {
         val a = JSONObject().put("op", op)

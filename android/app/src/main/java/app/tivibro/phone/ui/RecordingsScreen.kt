@@ -1,7 +1,8 @@
 /* The recordings on the TV's USB drive (ask "recordings", app/js/phone.js): the drive and its room at the top,
    then Recording now, Scheduled, Recorded and Didn't record, as on the TV's Recordings screen.  Tap one: watch it on
    the TV (where it was left, or from the start), stop or cancel it, or delete it.  New ones are set from the Guide
-   (a programme's Record button) or a channel's Record now. */
+   (a programme's Record button) or a channel's Record now.  Recording rules (Every episode on a programme, Custom
+   recording on a channel) are listed after Scheduled: tap one to change or stop it. */
 package app.tivibro.phone.ui
 
 import app.tivibro.phone.tr
@@ -67,6 +68,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.tivibro.phone.proto.RecDrive
 import app.tivibro.phone.proto.RecList
+import app.tivibro.phone.proto.RecRule
 import app.tivibro.phone.proto.Recording
 import app.tivibro.phone.proto.TbException
 import coil.compose.AsyncImage
@@ -112,6 +114,7 @@ fun RecordingsScreen(model: AppModel, id: String, name: String, snack: SnackbarH
     var attempt by remember { mutableIntStateOf(0) }
     var picked by remember { mutableStateOf<Recording?>(null) }
     var deleting by remember { mutableStateOf<Recording?>(null) }
+    var ruling by remember { mutableStateOf<RecRule?>(null) }
 
     fun run(op: String, r: Recording? = null, fromStart: Boolean = false, quiet: Boolean = false) {
         if (!quiet) { busy = true; error = null }
@@ -176,7 +179,10 @@ fun RecordingsScreen(model: AppModel, id: String, name: String, snack: SnackbarH
                 recGroups(g.items).forEach { (title, list) ->
                     item(key = "h:$title") { Text(title, color = Muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp)) }
                     items(list, key = { it.id }) { r -> RecRow(r, enabled = !busy) { picked = r } }
+                    // The rules come after what's scheduled, as on the TV.
+                    if (title == tr("Scheduled") || (g.items.none { it.scheduled } && title == tr("Recording now"))) rulesPart(g.rules, busy) { ruling = it }
                 }
+                if (g.items.none { it.scheduled || it.recording }) rulesPart(g.rules, busy) { ruling = it }
             }
         }
     }
@@ -208,6 +214,10 @@ fun RecordingsScreen(model: AppModel, id: String, name: String, snack: SnackbarH
             },
             confirmButton = { TextButton(onClick = { picked = null }) { Text(tr("Close")) } },
         )
+    }
+
+    ruling?.let { u ->
+        RuleDialog(model, id, u.kind, u.key, u.title, u.channel, u) { l -> ruling = null; if (l != null) got = l }
     }
 
     deleting?.let { r ->
@@ -282,6 +292,30 @@ private fun RecRow(r: Recording, enabled: Boolean, onClick: () -> Unit) {
                 if (more.isNotBlank()) Text(more, color = if (r.error.isNotBlank() && !r.done && !r.recording) Bad else Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (r.done && r.dur > 0 && r.pos > 0 && !r.watched) LinearProgressIndicator(progress = { (r.pos.toFloat() / r.dur).coerceIn(0f, 1f) }, color = Accent, trackColor = Panel2,
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(3.dp))
+            }
+        }
+    }
+}
+
+/* The Recording rules heading and a row for each rule (none: nothing). */
+private fun androidx.compose.foundation.lazy.LazyListScope.rulesPart(rules: List<RecRule>, busy: Boolean, onPick: (RecRule) -> Unit) {
+    if (rules.isEmpty()) return
+    item(key = "h:rules") { Text(tr("Recording rules"), color = Muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp)) }
+    items(rules, key = { "u:" + it.id }) { u -> RuleRow(u, enabled = !busy) { onPick(u) } }
+}
+
+/* A rule: what it records, how often, and what it has scheduled. */
+@Composable
+private fun RuleRow(u: RecRule, enabled: Boolean, onClick: () -> Unit) {
+    Surface(color = Panel, shape = MaterialTheme.shapes.medium) {
+        Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(12.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (u.series) Icons.Rounded.FiberManualRecord else Icons.Rounded.Replay, null, tint = Accent, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(u.title.ifBlank { u.channel }, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(u.say.ifBlank { if (u.series) tr("Records every episode") else daysLine(u.days.toSet()) }, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val more = listOf(if (u.scheduled > 0) tr("{n} scheduled", "n" to u.scheduled) else "", if (u.left > 0) tr("{n} left out: more at once than your provider allows", "n" to u.left) else "").filter { it.isNotBlank() }.joinToString("  ·  ")
+                if (more.isNotBlank()) Text(more, color = if (u.left > 0) Bad else Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

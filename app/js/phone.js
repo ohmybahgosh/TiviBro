@@ -519,7 +519,9 @@ var Phone = (function () {
     /* Recordings on the TV's USB drive (the phone's Recordings screen, and Record on a programme or channel): op
        'list' (the default), 'add' (a programme: k, s; on now records from now, later is scheduled), 'now' (a channel
        from now: k), 'stop' (recording or scheduled: id), 'delete' (id), 'convert' (id: to one MP4 with its details), 'watch' (id, from: 'start' or resume).
-       Every op answers with the list, the drive and a line to show. */
+       'rule' (a recording rule made or changed: rule { id, kind 'series' or 'time', k, title, any, nw, keep, start, dur,
+       days }, RecRules.fromPhone) and 'unrule' (a rule stopped: id).
+       Every op answers with the list, the drive, the rules and a line to show. */
     recordings: function (a) {
       if (typeof Record === 'undefined' || !Record.base()) throw new Error('TiviBro\'s helper isn\'t running on the TV, and it does the recording.');
       var op = String(a.op || 'list'), id = String(a.id || '');
@@ -536,7 +538,14 @@ var Phone = (function () {
                 err: r.status !== 'done' && r.error ? String(r.error).slice(0, 200) : '', ep: r.ep || '', d: String(r.desc || m.plot || '').slice(0, 600), logo: r.logo || '', poster: m.poster || '',
                 pos: ps && ps.t > 0 ? Math.round(ps.t) : 0, w: watched(r) ? 1 : 0,
                 // Convert to MP4: cv 1 when it can be, conv: 'running 40', 'mp4', 'mkv' or the reason it failed; folder: where it is on the drive.
-                cv: Record.canConvert && Record.canConvert(r) ? 1 : 0, conv: r.conv ? (r.conv.running ? 'running ' + (r.conv.pct || 0) : r.conv.done || (r.conv.error ? 'error: ' + String(r.conv.error).slice(0, 160) : '')) : '', folder: r.folder || '' };
+                cv: Record.canConvert && Record.canConvert(r) ? 1 : 0, conv: r.conv ? (r.conv.running ? 'running ' + (r.conv.pct || 0) : r.conv.done || (r.conv.error ? 'error: ' + String(r.conv.error).slice(0, 160) : '')) : '', folder: r.folder || '',
+                rule: r.rule || '' };
+            }),
+            // Recording rules (recrules.js): say is the TV's own line for it; n scheduled now, left over the provider's limit.
+            rules: (Record.rules || []).map(function (u) {
+              return { id: u.id, kind: u.kind, t: u.title || '', k: u.key || '', ch: u.channel || '', any: u.any ? 1 : 0, nw: u.newOnly ? 1 : 0, keep: u.keep || 0,
+                s: u.start || 0, dur: u.dur || 0, days: u.days || [], say: typeof RecRules !== 'undefined' ? RecRules.describe(u) : '',
+                n: Record.recs.filter(function (r) { return r.rule === u.id && r.status === 'scheduled'; }).length, left: typeof RecRules !== 'undefined' ? RecRules.skippedOf(u.id) : 0 };
             }) };
         });
       };
@@ -562,6 +571,8 @@ var Phone = (function () {
         if (r2.status === 'recording') throw new Error('Stop the recording first.');
         return Record.remove(r2.id, true).then(then('Deleted ' + r2.title + '.'));
       }
+      if (op === 'rule' && typeof RecRules !== 'undefined') return RecRules.fromPhone(a.rule || {}).then(function (m) { return out(m); });
+      if (op === 'unrule' && typeof RecRules !== 'undefined') return RecRules.stopRule(id).then(function (m) { return out(m); });
       if (op === 'watch') {
         var r3 = one();
         if (!(r3.bytes > 0)) throw new Error('Nothing recorded yet.');

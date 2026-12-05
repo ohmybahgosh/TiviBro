@@ -4256,7 +4256,9 @@ var Guide = (function () {
     // Where new recordings go: the share when one is chosen and there's no drive (or Record to says the share).
     if (typeof Record !== 'undefined' && Record.recs.length) {
       var onShare = !!Record.share && (!Record.space || Store.settings.recTo === 'share');
-      items.push({ label: 'Recordings…', icon: 'film', sub: onShare ? 'on the network share' : 'on the USB drive', action: function () { Record.open(); } });
+      // A box records to its own storage (or the drive or card it names), not a USB drive in a TV.
+      var box = typeof Platform !== 'undefined' && !!Platform.box;
+      items.push({ label: 'Recordings…', icon: 'film', sub: onShare ? 'on the network share' : box ? (Record.space && Record.space.name) || T('The box\'s storage') : 'on the USB drive', action: function () { Record.open(); } });
     }
     if (h.p && h.p.s > now) items.push(hasReminder(c, h.p) ? { label: 'Cancel reminder', icon: 'belloff', sub: U.hhmm(h.p.s), action: function () { toggleReminder(c, h.p); } }
       : { label: 'Remind me', icon: 'bell', sub: U.hhmm(h.p.s), action: function () { toggleReminder(c, h.p); } });
