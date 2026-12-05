@@ -281,6 +281,7 @@ var Caps = (function () {
   /* What the box is asked about.  Dolby Digital too: a box can have no AC-3 decoder at all and only pass it on (a
      Shield), so with dialogue boost on (sound decoded on the box) it played silent: the converter makes AAC then. */
   var BOX_SAYS = { dts: 'DTS', truehd: 'Dolby TrueHD', flac: 'FLAC surround', alac: 'Apple Lossless (ALAC)', ac3: 'Dolby Digital', eac3: 'Dolby Digital Plus' };
+  // Sound this TV or box can't play (the reason, as above), from the box's answer, the browser's or what LG TVs lack.
   function unplayable(codec, channels, c, rate) {
     var a = audioCodec(codec);
     if (a === 'dca') a = 'dts';
@@ -289,6 +290,10 @@ var Caps = (function () {
     // The box's answer for the sounds it was asked about: a decoder, or a receiver that takes it as it is.
     if (box) return BOX_SAYS[a] && !(a === 'flac' && channels <= 2) && box.dec[a] === false && !box.pass[a] ? BOX_SAYS[a] : '';
     c = c || probe();
+    /* Neither of the page's players can play it (the browser says so for both): an Android box's WebView has no
+       Dolby Digital, so a channel with audio sync set (played by the WebView, not the box's player) went silent or
+       couldn't be moved.  Android only: webOS goes by what LG TVs are known to play. */
+    if (typeof Platform !== 'undefined' && Platform.android && BOX_SAYS[a] && c.mse && c.mse[a] === false && c.tv && c.tv[a] === false && a !== 'flac') return BOX_SAYS[a];
     if (a === 'dts' && !c.dts && !extra.dts) return 'DTS';
     if (a === 'truehd' && !c.tv.truehd && !extra.truehd) return 'Dolby TrueHD';
     if (a === 'flac' && channels > 2) return 'FLAC surround';

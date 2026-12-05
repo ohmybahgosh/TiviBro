@@ -158,7 +158,7 @@ var Player = (function () {
        said nothing was kept (issue #180, with the Player set to the TV's own). */
     if (cur && cur.tshift && isHls && mse() && window.Hls && Hls.isSupported()) return 'hls';
     // A box with its own player on (boxvideo.js): it plays everything else, MPEG-TS and HLS included, with the box's decoders.
-    if (typeof BoxVideo !== 'undefined' && BoxVideo.on() && !syncing()) return 'native';
+    if (typeof BoxVideo !== 'undefined' && BoxVideo.on()) return 'native';
     // Audio sync on this channel (avsync.js) needs TiviBro's own player: the TV's has no way to move the sound.
     if ((s === 'native' && !syncing()) || !mse() || fallbackHosts[hostOf(url)] === 'native') return 'native';
     if (isHls) return window.Hls && Hls.isSupported() ? 'hls' : 'native';
@@ -166,11 +166,13 @@ var Player = (function () {
     return 'native';
   }
 
-  // Is a sound delay set for what plays (Audio sync)?
-  function syncing() { return !!(window.AvSync && AvSync.wanted()); }
+  /* Is a sound delay set for what plays (Audio sync), for the page's players to apply?  Not with the box's own player
+     on: it moves the sound itself (BoxPlayer.kt, boxOpts sync), which it can do for Dolby sound the WebView can't play. */
+  function syncing() { return !!(window.AvSync && AvSync.wanted()) && !(typeof BoxVideo !== 'undefined' && BoxVideo.on()); }
   // Dialogue boost or night mode (dialog.js): { b, n } for the converter, or null.
   // Not through the converter with the box's own player: the box shapes the sound itself (boxvideo.js, BoxSound.kt).
-  function dialogFx() { return window.Dialog && !(typeof BoxVideo !== 'undefined' && BoxVideo.on()) ? Dialog.fx() : null; }
+  // Through the converter unless the box's own player plays (it shapes the sound itself); with audio sync set it doesn't.
+  function dialogFx() { return window.Dialog && !boxOn() ? Dialog.fx() : null; }
   /* Why this plays on the TV's own player although a sound delay is set (that player can't move the sound), in words
      for the Audio sync bar.  Discussion #60: a channel only the TV's player played showed nothing being moved. */
   function whyNative(url) {
@@ -687,11 +689,12 @@ var Player = (function () {
     try { return localStorage.getItem(MP3_KEY) === '1'; } catch (e) { return false; }
   }
 
-  /* Settings > Playback > The box's player, for BoxPlayer.kt: rate 'off' | 'play' | 'stay', wait (seconds after a
+  /* Settings > Playback > The box's player, for BoxPlayer.kt, and the channel's audio sync (ms, sound later when
+     positive): rate 'off' | 'play' | 'stay', wait (seconds after a
      frame-rate switch), decoder 'hw' | 'sw', tunnel, pass (surround to the receiver), buffer 'small' | 'normal' | 'large'. */
   function boxOpts() {
     var s = Store.settings;
-    return { rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, buffer: s.boxBuffer || 'normal' };
+    return { sync: window.AvSync ? +AvSync.wanted() || 0 : 0, rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, buffer: s.boxBuffer || 'normal' };
   }
   /* The box's own player can't play any of this channel's sounds (boxvideo.js): a Shield has no AC-3 decoder, so
      with dialogue boost on (the sound decoded on the box) or surround to the receiver off, Dolby Digital went silent.
@@ -708,6 +711,21 @@ var Player = (function () {
     /* The converter does the boost then, as on webOS (stereo AAC), and the box plays that as it is: the box's own
        effects on the converter's 5.1 AAC failed to decode on the Shield ("playback stalled"). */
     Convert.planLive(liveSrc(), codec, channels, 0).then(function (pl) { livePlan(pl, my, codec); });
+  }
+  /* The browser refused a live channel's sound type before the first frame ("The type provided ('audio/mp4;
+     codecs=ac-3') is unsupported"): an Android box's WebView has no Dolby Digital, and with audio sync set it is
+     the WebView that plays (seen on a Shield: the channel went to the TV player and the sound couldn't be moved).
+     Android only: the converter makes AAC and this engine plays it, the sound movable.  true when it's asked. */
+  var REFUSED = { 'ac-3': 'ac3', 'ec-3': 'eac3', dtsc: 'dts', 'dts': 'dts', mlpa: 'truehd' };
+  function soundRefused(detail, my) {
+    var m = /codecs=["']?([a-z0-9.-]+)/i.exec(String(detail && detail.message ? detail.message : detail || '')), codec = m && REFUSED[m[1].toLowerCase()];
+    if (!codec || typeof Platform === 'undefined' || !Platform.android || !cur || !cur.live || cur.timeshift || !window.Convert || !Convert.on()) return false;
+    // Already asked (the stream's details came first, media above): this engine waits for the converter's answer.
+    if (cur.convTried) return !!cur.convAsking;
+    cur.convTried = true; cur.convAsking = true;
+    Log.info('player', 'This box\'s browser can\'t play the channel\'s ' + codec + ' sound: through the audio converter');
+    Convert.planLive(liveSrc(), codec, 6, 0).then(function (pl) { livePlan(pl, my, codec); });
+    return true;
   }
   function nativeEngine(url, tracks, conv) {
     // HTTPS on the TV's own player can fail on self-signed or unusual certificates, which IPTV
@@ -983,6 +1001,7 @@ var Player = (function () {
         // move every channel there for the rest of the session.  This channel tries the next pipeline all the same.
         if (earlyNet && !Net.active) fallbackHosts[hostOf(url)] = 'native';
         else if (earlyNet) Net.suspect('a stream could not reach it');
+        if (type === 'media' && soundRefused(detail, myToken)) return;
         var alt = nextEngine(kind);
         if (alt) { Log.info('player', 'Trying the ' + ENGINE_NAMES[alt] + ' after a ' + type + ' error'); useEngine(alt); return start(myToken); }
         return giveUp(myToken);
@@ -1004,7 +1023,7 @@ var Player = (function () {
       if (!r.unplayable && liveBoost(myToken)) return;
       // A live channel whose sound this TV can't play: the converter, if it's on.
       if (r.unplayable && cur.live && !cur.timeshift && !cur.convTried && window.Convert && Convert.on()) {
-        cur.convTried = true;
+        cur.convTried = true; cur.convAsking = true;
         Convert.planLive(liveSrc(), r.unplayable, cur.media.channels, cur.media.rate).then(function (pl) { livePlan(pl, myToken, r.unplayable); });
         return;
       }
@@ -1204,7 +1223,7 @@ var Player = (function () {
   }
   function T(s, o) { var t = typeof I18n !== 'undefined' ? I18n.t(s) : s; return t.replace(/\{(\w+)\}/g, function (a, k) { return o && o[k] != null ? o[k] : a; }); }
   // The box's own player plays this (boxvideo.js): not TiviBro's own players, nor what they learnt per channel.
-  function boxOn() { return typeof BoxVideo !== 'undefined' && BoxVideo.on() && !syncing(); }
+  function boxOn() { return typeof BoxVideo !== 'undefined' && BoxVideo.on(); }
   /* The HLS version of this channel: on TiviBro's HLS player, or on the box's own player when it's on, which reads
      HLS itself (a channel remembered for HLS went to the WebView's player, seen on the Shield). */
   function useHls() {
@@ -2134,6 +2153,7 @@ var Player = (function () {
   }
   function livePlan(pl, my, codec) {
     if (my !== token || !cur) return;
+    cur.convAsking = false;
     if (pl && pl.conv) { useConv(pl.conv, pl.notice); return start(my); }
     if (pl && pl.offer) {
       return Convert.offer(pl.offer, false, function (got) {

@@ -29,6 +29,7 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioCapabilities
+import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -118,6 +119,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val rateMode = box.optString("rate", if (o.optBoolean("matchRate")) "play" else "off")
         matchRate = rateMode != "off"; keepMode = rateMode == "stay"
         rateWait = box.optInt("wait", 0).coerceIn(0, 10)
+        val syncUs = box.optLong("sync", 0L).coerceIn(-5000L, 5000L) * 1000L
         val shaping = BoxSound.wanted(fx)
         val decodeHere = shaping || !box.optBoolean("pass", true)
         /* The box's decoders first; sound the box can't decode goes to the receiver as it is (passthrough), as the box's
@@ -125,9 +127,19 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
            passthrough), so the box's audio effects can shape it (BoxSound). */
         val renderers = object : DefaultRenderersFactory(ctx) {
             @Suppress("DEPRECATION")
-            override fun buildAudioSink(context: android.content.Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? =
-                if (!decodeHere) super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
-                else DefaultAudioSink.Builder().setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES).build()
+            override fun buildAudioSink(context: android.content.Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? {
+                val sink = if (!decodeHere) super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
+                    else DefaultAudioSink.Builder().setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES).build()
+                /* Audio sync (the page's Audio sync, ms, sound later when positive): the picture follows the sound's
+                   clock, so the clock is reported that much ahead and the picture shows that much sooner against the
+                   sound.  Works for passed-on Dolby too, which the WebView can't play to move. */
+                return if (syncUs == 0L || sink == null) sink else object : ForwardingAudioSink(sink) {
+                    override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
+                        val p = super.getCurrentPositionUs(sourceEnded)
+                        return if (p == AudioSink.CURRENT_POSITION_NOT_SET) p else (p + syncUs).coerceAtLeast(0)
+                    }
+                }
+            }
         }.setEnableDecoderFallback(true)
         // Software first: the box's software video decoders before its chip's, for a channel the chip shows wrong.
         if (box.optString("decoder") == "sw") renderers.setMediaCodecSelector { mime, secure, tunneling ->
