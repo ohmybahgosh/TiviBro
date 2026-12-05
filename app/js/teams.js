@@ -223,6 +223,12 @@ var Teams = (function () {
   ALL.forEach(function (x) {
     x.full.concat(x.nk, x.city ? [x.city] : [], x.schools || []).forEach(function (w) { w.trim().split(' ').forEach(function (y) { if (y) { var l = BY_WORD[y] || (BY_WORD[y] = []); if (l[l.length - 1] !== x) l.push(x); } }); });
   });
+  /* Teams by abbreviation ("DET"), and each team's place in ALL: named() asked about every team of every league
+     with each programme only to find the few its words had flagged, a second of every look through the guide on
+     a TV box.  With ALL it now looks at the flagged teams and those whose abbreviation is in the text, in ALL's
+     order. */
+  var BY_ABBR = {};
+  ALL.forEach(function (x, i) { x._i = i; (BY_ABBR[x.abbr] || (BY_ABBR[x.abbr] = [])).push(x); });
   var flagged = [];
   // A nickname that stands alone in the original text: not "Parkland Rangers".
   function nickAlone(x, text) {
@@ -236,7 +242,33 @@ var Teams = (function () {
     }
     return false;
   }
+  // named()'s teams out of ALL that can be named: the flagged ones and those whose abbreviation is in up, in ALL's order.
+  function mayHit(up) {
+    var out = [], had = {};
+    flagged.forEach(function (x) { if (!had[x.id]) { had[x.id] = 1; out.push(x); } });     // a school can be flagged twice
+    if (up) up.split(' ').forEach(function (w) { (BY_ABBR[w] || []).forEach(function (x) { if (!had[x.id]) { had[x.id] = 1; out.push(x); } }); });
+    return out.sort(function (a, b) { return a._i - b._i; });
+  }
+  /* named() over ALL, kept by text, context and abbrs: the guide repeats a title on a channel day after day, and
+     each look through it asked again.  The hits' _tag and _full (oneSide() and games() read them right after)
+     are kept with them.  Let go every ten minutes (season() follows the date) or past 20,000. */
+  var namedMemo = {}, namedN = 0, namedAt = 0;
   function named(text, ctx, teams, abbrs) {
+    if (teams !== ALL) return named1(text, ctx, teams, abbrs);
+    var now = Date.now(), key = String(text || '') + '\u0001' + String(ctx || '') + '\u0001' + (abbrs ? 1 : 0), m;
+    if (namedN > 20000 || now - namedAt > 600000) { namedMemo = {}; namedN = 0; namedAt = now; }
+    if ((m = namedMemo[key])) {
+      flagged.forEach(function (x) { x._school = x._full = x._nick = x._city = 0; });
+      flagged = m.hits.slice();
+      m.hits.forEach(function (x, i) { x._tag = m.f[i][0]; x._full = m.f[i][1]; });
+      return m.hits.slice();
+    }
+    var hits = named1(text, ctx, teams, abbrs);
+    namedMemo[key] = { hits: hits.slice(), f: hits.map(function (x) { return [x._tag, x._full]; }) }; namedN++;
+    return hits;
+  }
+  // named()'s work: the teams of the given list a text names.
+  function named1(text, ctx, teams, abbrs) {
     text = String(text || '');
     var t = norm(text), cn = norm(ctx || ''), c = cn + t, hits = [], code = {}, word = {}, k;
     var minor = MINOR.test(text + ' ' + (ctx || ''));
@@ -288,6 +320,7 @@ var Teams = (function () {
     }
     function n(m, l) { return m[l] ? Object.keys(m[l]).length : 0; }
     var up = abbrs ? ' ' + text.replace(/[^A-Za-z0-9]+/g, ' ') + ' ' : '';
+    teams = teams === ALL ? mayHit(up) : teams;
     teams.forEach(function (x) {
       var l = x.league, hit = (x._full && (!x.schools || x._tag || (n(seen, l) >= 2 && season(l)))) || x._school ||
         (x._nick && (word[l] || n(seen, l) >= 2)) ||
@@ -522,7 +555,7 @@ var Teams = (function () {
        before the full one: this ran on every programme at every start and held the remote up for seconds. */
     var pre = new RegExp(words.map(function (w) { var k = w.trim().split(' ').sort(function (a, b) { return b.length - a.length; })[0]; return k === 'and' ? '(?:and|&)' : k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).filter(Boolean).join('|')), looked1 = {}, played = {};
     var fold = function (t) { var l = t.toLowerCase(); return /[^\x00-\x7f]/.test(l) && l.normalize ? l.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : l; };
-    Epg.search(function (t) { var v = looked1[t]; if (v === undefined) v = looked1[t] = pre.test(fold(t)) && quick.test(norm(t)); return v; }, 4000).forEach(function (r) {
+    Epg.search(function (t) { var v = looked1[t]; if (v === undefined) v = looked1[t] = pre.test(fold(t)) && quick.test(norm(t)); return v; }, 4000, gone).forEach(function (r) {
       var c = Library.find(r.key) || byEpg[r.key], p = r.p;
       if (c && Library.mixed && !Library.mixed(c, 'teams')) c = byEpg[r.key] || null;     // a playlist not mixed into My teams
       // Team channels' "Next game: Lions at Vikings at 11/02/2026 01:00 PM" blocks: the game is at that time.

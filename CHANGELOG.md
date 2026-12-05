@@ -4,7 +4,7 @@
 
 - **Multiview shows up to four channels**: Green goes from two boxes to four (a 2x2 grid) and back, and a third channel added makes it four.  A login without a connection left for another box says so at once.
 - **Multiview menu on Hold OK**: sound from this box, change or add a channel, two or four boxes, take it out, fullscreen.  For remotes without colour buttons.
-- **Smoother guide with sports on**: moving through the guide no longer stops for a second now and then while live scores come in (the search for games in the guide waits until the remote is put down).
+- **Smoother guide with sports on**: moving through the guide no longer stops for a second now and then while live scores come in (the search for games in the guide waits until the remote is put down, and takes about half as long).
 
 ## 0.6.0 (alpha 276, 2026-12-04)
 

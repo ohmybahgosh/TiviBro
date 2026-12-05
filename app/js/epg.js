@@ -1468,12 +1468,19 @@ var Epg = (function () {
       for (var i = lo; i < l.length && l[i].s < to; i++) if (l[i].e > from && l[i].e > l[i].s) cb(k, l[i]);
     });
   }
-  function search(q, limit) {
+  /* Programmes whose title passes q (a function, or text to find): [{ key, p }], on now first, then coming, then
+     gone.  from: leave out programmes that started more than a day before it (each list, in start order, entered
+     by a binary search), for My teams, which looked through days of past programmes on every channel only to
+     drop them.  A day back, so a long listing still on at from is kept. */
+  function search(q, limit, from) {
     var test = typeof q === 'function' ? q : (function (s) { s = String(s).toLowerCase(); return function (t) { return t.toLowerCase().indexOf(s) >= 0; }; })(q);
     var out = [], CAP = 20000;
     cache.forEach(function (v, k) {
-      if (out.length >= CAP || !v.list) return;
-      for (var i = 0; i < v.list.length; i++) { var p = v.list[i]; if (p.t && p.e > p.s && test(p.t)) out.push({ key: k, p: p }); }
+      var l = v.list;
+      if (out.length >= CAP || !l) return;
+      var lo = 0, hi = l.length;
+      if (from) while (lo < hi) { var mid = (lo + hi) >> 1; if (l[mid].s < from - 864e5) lo = mid + 1; else hi = mid; }
+      for (var i = lo; i < l.length; i++) { var p = l[i]; if (p.t && p.e > p.s && test(p.t)) out.push({ key: k, p: p }); }
     });
     var now = Date.now(), rank = function (x) { return x.p.s <= now && x.p.e > now ? 0 : x.p.s > now ? 1 : 2; };
     out.sort(function (a, b) { var d = rank(a) - rank(b); return d || (rank(a) === 2 ? b.p.s - a.p.s : a.p.s - b.p.s); });
