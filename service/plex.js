@@ -53,15 +53,17 @@ var SERVER_PATHS = [
 ];
 
 /* The headers Plex asks every app to send.  cid must be the TV's own id; the name is the TV's (shown in Plex's
-   dashboard as the player). */
+   dashboard as the player).  On an Android box (service/android.js sets TIVIBRO_MODEL) it says Android and the
+   box's model, not an LG TV (a Shield and a Fire TV Stick showed in Plex as "TiviBro on LG TV (webOS)"). */
+var ON_BOX = !!process.env.TIVIBRO_MODEL;
 function headers(q) {
   var h = {
     Accept: 'application/json',
     'X-Plex-Product': 'TiviBro',
     'X-Plex-Version': VERSION,
     'X-Plex-Client-Identifier': q.cid,
-    'X-Plex-Platform': 'webOS',
-    'X-Plex-Device': 'LG TV',
+    'X-Plex-Platform': ON_BOX ? 'Android' : 'webOS',
+    'X-Plex-Device': ON_BOX ? cleanName(String(process.env.TIVIBRO_MODEL).split(',')[0]) || 'Android TV' : 'LG TV',
     'X-Plex-Device-Name': cleanName(q.name) || 'TiviBro',
     'X-Plex-Provides': 'player'
   };

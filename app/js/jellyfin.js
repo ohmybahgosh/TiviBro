@@ -21,7 +21,17 @@ var Jellyfin = (function () {
     if (!state.cid) { state.cid = 'tivibro-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); save(); }
     return state.cid;
   }
-  function tvName() { var s = typeof Store !== 'undefined' && Store.settings; return (s && s.deviceName) || 'TiviBro on LG TV'; }
+  /* The name the server shows this player by: one you set, else "TiviBro on" the box's own name (its device name, as
+     phones see it) or "TiviBro on LG TV". */
+  function tvName() {
+    var s = typeof Store !== 'undefined' && Store.settings;
+    if (s && s.deviceName) return s.deviceName;
+    if (typeof Platform !== 'undefined' && Platform.box) {
+      var n = (typeof Phone !== 'undefined' && Phone.status && Phone.status.name) || (Platform.device && Platform.device().model) || 'Android TV';
+      return 'TiviBro on ' + n;
+    }
+    return 'TiviBro on LG TV';
+  }
   /* One helper call.  A refused sign-in (error 'login') on a server signs out of that server here. */
   function req(q, ms) {
     q.cid = cid(); q.name = tvName();

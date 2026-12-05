@@ -3660,5 +3660,6 @@ I18n.add('ru', {
   "On the box, in \"TiviBro Recordings\"": "На приставке, в «TiviBro Recordings»",
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Настройки > Звук и субтитры: усиление диалогов, выравнивание громкости и язык звука.  Настройки > Воспроизведение > Плеер приставки: объёмный звук на ресивер и частота кадров.",
   "The box has no room to record to.": "На приставке нет места для записи.",
-  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "До четырёх каналов сразу: OK во время просмотра > Мультиэкран.  OK на окне даёт ему звук."
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "До четырёх каналов сразу: OK во время просмотра > Мультиэкран.  OK на окне даёт ему звук.",
+  "Name this box": "Название приставки"
 });

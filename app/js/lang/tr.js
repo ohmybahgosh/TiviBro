@@ -3587,5 +3587,6 @@ I18n.add('tr', {
   "On the box, in \"TiviBro Recordings\"": "Kutuda, \"TiviBro Recordings\" içinde",
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Ayarlar > Ses ve altyazı: diyalog güçlendirme, Sesi dengele ve ses dili.  Ayarlar > Oynatma > Kutunun oynatıcısı: alıcıya surround ses ve kare hızı.",
   "The box has no room to record to.": "Kutuda kayıt için yer yok.",
-  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Aynı anda dört kanala kadar: İzlerken OK > Çoklu görünüm.  Bir kutuda OK sesi ona verir."
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Aynı anda dört kanala kadar: İzlerken OK > Çoklu görünüm.  Bir kutuda OK sesi ona verir.",
+  "Name this box": "Bu kutuyu adlandır"
 });

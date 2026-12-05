@@ -3589,5 +3589,6 @@ I18n.add('de', {
   "On the box, in \"TiviBro Recordings\"": "Auf der Box, in „TiviBro Recordings“",
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Einstellungen > Audio und Untertitel: Dialogverstärkung, Lautstärke ausgleichen und Audiosprache.  Einstellungen > Wiedergabe > Der Player der Box: Surround-Ton an den Receiver und Bildrate.",
   "The box has no room to record to.": "Die Box hat keinen Platz zum Aufnehmen.",
-  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Bis zu vier Sender auf einmal: OK beim Schauen > Multiview.  OK auf einem Feld gibt ihm den Ton."
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Bis zu vier Sender auf einmal: OK beim Schauen > Multiview.  OK auf einem Feld gibt ihm den Ton.",
+  "Name this box": "Diese Box benennen"
 });

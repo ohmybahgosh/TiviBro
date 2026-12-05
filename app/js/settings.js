@@ -2936,7 +2936,7 @@ var Settings = (function () {
         }, function () { return '›'; }));
       });
       out.push(action(onBox() ? 'This box\'s name' : 'This TV\'s name', onBox() ? T('How phones show this box.') : T('How phones show this TV.'), function () {
-        UI.prompt('Name this TV', ps.ownName || ps.name, function (n) { Phone.rename(n).then(build, function (e) { U.toast(e.message, 5000); }); });
+        UI.prompt(onBox() ? T('Name this box') : 'Name this TV', ps.ownName || ps.name, function (n) { Phone.rename(n).then(build, function (e) { U.toast(e.message, 5000); }); });
       }, function () { return Phone.status ? Phone.status.name : ''; }));
       out.push(info('Address', (ps.ips && ps.ips.length ? ps.ips.join(', ') : 'no network address') + ', port ' + ps.port));
       // Turning the TV on from the phone is LG's (Wi-Fi and Bluetooth wake): not a box's.

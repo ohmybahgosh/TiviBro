@@ -3574,5 +3574,6 @@ I18n.add('hi', {
   "On the box, in \"TiviBro Recordings\"": "बॉक्स पर, \"TiviBro Recordings\" में",
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "सेटिंग्स > ऑडियो और उपशीर्षक: डायलॉग बूस्ट, आवाज़ बराबर करें और ऑडियो भाषा।  सेटिंग्स > प्लेबैक > बॉक्स का प्लेयर: रिसीवर पर सराउंड साउंड और फ़्रेम रेट।",
   "The box has no room to record to.": "बॉक्स में रिकॉर्ड करने की जगह नहीं है।",
-  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "एक साथ चार चैनल तक: देखते समय OK > मल्टीव्यू।  किसी बॉक्स पर OK उसे आवाज़ देता है।"
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "एक साथ चार चैनल तक: देखते समय OK > मल्टीव्यू।  किसी बॉक्स पर OK उसे आवाज़ देता है।",
+  "Name this box": "इस बॉक्स का नाम रखें"
 });

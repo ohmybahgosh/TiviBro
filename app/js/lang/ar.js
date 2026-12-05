@@ -3574,5 +3574,6 @@ I18n.add('ar', {
   "On the box, in \"TiviBro Recordings\"": "على الجهاز، في \"TiviBro Recordings\"",
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "الإعدادات > الصوت والترجمة: تعزيز الحوار، وموازنة مستوى الصوت، ولغة الصوت.  الإعدادات > التشغيل > مشغل الجهاز: الصوت المحيطي إلى جهاز الاستقبال ومعدل الإطارات.",
   "The box has no room to record to.": "لا توجد مساحة على الجهاز للتسجيل.",
-  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "حتى أربع قنوات معًا: OK أثناء المشاهدة > عرض متعدد.  OK على مربع يمنحه الصوت."
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "حتى أربع قنوات معًا: OK أثناء المشاهدة > عرض متعدد.  OK على مربع يمنحه الصوت.",
+  "Name this box": "تسمية هذا الجهاز"
 });
