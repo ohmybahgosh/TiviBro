@@ -80,14 +80,17 @@ jobs:
             RAW="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/homebrew"
             case "$TAG" in *-*) echo; echo "> **Test build.**  Expect rough edges, and keep a backup.  The Homebrew Channel shows it as version $PKG_VERSION.";; esac
             echo
+            # Which APK is which (testers asked: both look like the phone app on a tablet).
+            echo '**Which download?**  `app.tivibro.tv_…_all.ipk` is for LG webOS TVs.  `tivibro-tv-….apk` is TiviBro itself for Android TV, Google TV and Fire TV boxes.  `tivibro-phone-….apk` is the remote and companion app for Android phones and tablets.  The TV APK on a phone or tablet only shows the companion app, so use the phone APK there.'
+            echo
             echo '<details><summary>Install</summary>'
             echo
             echo '- **Homebrew Channel:** in its Settings, add the repository `https://tivibro.app/repo` (or `https://tivibro.app/testing` for test builds as they come out).  The long form, `'"$RAW"'/repo.json`, works too'
             echo '- **Developer Mode:** `ares-install app.tivibro.tv_'"$PKG_VERSION"'_all.ipk`'
             echo '- **Rooted TV, over SSH or Telnet:** `curl -fsSL https://github.com/'"$GITHUB_REPOSITORY"'/releases/download/'"$TAG"'/install.sh | sh -s -- --tag '"$TAG"'`'
             echo '- **From inside TiviBro (rooted TV with the Homebrew Channel):** Settings > Updates and about > Check for updates'
-            echo '- **Android TV, Google TV or Fire TV:** `tivibro-tv-'"${TAG#v}"'.apk` below (added a few minutes after the release), or type `tivibro.app/tv` into Downloader on the box.  It updates itself after that.  New on boxes: expect some bugs, and please report them from Settings > System > Report a problem on the box.'
-            echo '- **Android phone (the remote and companion app):** `tivibro-phone-'"${TAG#v}"'.apk` below, or [tivibro.app/apk](https://tivibro.app/apk/)'
+            echo '- **Android TV, Google TV or Fire TV box:** `tivibro-tv-'"${TAG#v}"'.apk` below (added a few minutes after the release), or type `tivibro.app/tv` into Downloader on the box.  It updates itself after that.  New on boxes: expect some bugs, and please report them from Settings > System > Report a problem on the box.'
+            echo '- **Android phone or tablet (the remote and companion app):** `tivibro-phone-'"${TAG#v}"'.apk` below, or [tivibro.app/apk](https://tivibro.app/apk/).  Not the TV APK: on a phone or tablet that only shows the same companion app, in a much bigger download.'
             echo
             echo "SHA-256 of the IPK: \`$(sha256sum dist/*.ipk | cut -d' ' -f1)\`"
             echo
