@@ -83,7 +83,12 @@ class TvActivity : Activity() {
         super.onNewIntent(intent)
         linkOf(intent).takeIf { it.isNotEmpty() }?.let { open(it) }
     }
-    private fun linkOf(i: Intent?): String = i?.data?.takeIf { it.scheme == "tivibro" }?.toString() ?: ""
+    // A tivibro:// link this was opened with; a reminder's takes its notification away (Reminders.clearNote).
+    private fun linkOf(i: Intent?): String {
+        val u = i?.data?.takeIf { it.scheme == "tivibro" } ?: return ""
+        if (u.host == "reminder") Reminders.clearNote(this, u)
+        return u.toString()
+    }
 
     // Something to open, given to the page's Launch (app/js/launch.js) as a tivibro:// link.
     private fun open(uri: String) {

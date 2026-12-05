@@ -551,16 +551,22 @@ var Views = (function () {
         ], null, { notice: true }); closeSoon(r.t); }
         return;
       }
-      var watchIt = function () { startChannel(c, false, function () { if (!full) goFull(); else osd(true); }); };
-      if (Store.settings.remindAction === 'switch' && !late) { U.toast('Reminder: switching to ' + L.name(c) + ' for ' + r.t, 4000); watchIt(); return; }
-      UI.menu((late ? 'Started at ' + U.hhmm(r.s) : 'Starting ' + (r.s > now ? 'at ' + U.hhmm(r.s) : 'now')) + ':  ' + r.t, [
-        { label: 'Watch ' + L.name(c), sub: late ? 'live' : '', action: watchIt },
-        late && c.arch && { label: 'Watch from the start', sub: 'catch-up', action: function () { playCatchup(c, p, 0); } },
-        { label: 'Dismiss' }
-      ], null, { notice: true });
-      closeSoon(r.t);
+      remindAsk(r, c, p, now);
       return;
     }
+  }
+  /* A reminder's time, on screen: switch at once (Settings: Switch to the channel) or ask, with Watch from the start
+     when it began a while ago and the channel has catch-up.  The question closes by itself (closeSoon). */
+  function remindAsk(r, c, p, now) {
+    var late = r.s < now - 120000;
+    var watchIt = function () { startChannel(c, false, function () { if (!full) goFull(); else osd(true); }); };
+    if (Store.settings.remindAction === 'switch' && !late) { U.toast('Reminder: switching to ' + L.name(c) + ' for ' + r.t, 4000); watchIt(); return; }
+    UI.menu((late ? 'Started at ' + U.hhmm(r.s) : 'Starting ' + (r.s > now ? 'at ' + U.hhmm(r.s) : 'now')) + ':  ' + r.t, [
+      { label: 'Watch ' + L.name(c), sub: late ? 'live' : '', action: watchIt },
+      late && c.arch && { label: 'Watch from the start', sub: 'catch-up', action: function () { playCatchup(c, p, 0); } },
+      { label: 'Dismiss' }
+    ], null, { notice: true });
+    closeSoon(r.t);
   }
   // The reminder question closes by itself after "Reminder question stays for" (10 s unless set), if still up.
   function closeSoon(t) {
@@ -592,6 +598,9 @@ var Views = (function () {
     Log.info('views', 'Opened from a reminder: ' + (r ? r.t : q.k));
     var p = r ? { s: r.s, e: r.e, t: r.t } : null;
     if (UI.modalOpen) UI.close();
+    /* Brought forward by itself at reminder time (an Android box, q.ask): the question, as when TiviBro is on screen,
+       rather than the channel at once (that's for Watch pressed on the alert or the notification). */
+    if (q.ask && r && p && p.e > now) return remindAsk(r, c, p, now);
     if (p && p.e <= now && c.arch) return playCatchup(c, p, 0);
     if (p && p.s < now - 120000 && c.arch) {
       playChain(sameShowing(c, p), 'reminder');

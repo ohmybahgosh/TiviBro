@@ -81,6 +81,13 @@ object Reminders {
         return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
+    /** Takes a reminder's notification away once TiviBro has opened on it (TvActivity, a tivibro://reminder link). */
+    fun clearNote(c: Context, uri: Uri) {
+        val k = uri.getQueryParameter("k") ?: return
+        val id = ((uri.getQueryParameter("pid") ?: "") + k + (uri.getQueryParameter("s") ?: "0").toLongOrNull()).hashCode()
+        (c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(id)
+    }
+
     /** The link that opens TiviBro on a reminder's channel (Launch's "reminder" action). */
     fun link(pid: String, k: String, s: Long): String =
         "tivibro://reminder?pid=" + Uri.encode(pid) + "&k=" + Uri.encode(k) + "&s=" + s
@@ -109,8 +116,12 @@ object Reminders {
             .setFullScreenIntent(tap, true)
             .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Watch", tap).build()).build()
         try { nm.notify((pid + k + s).hashCode(), n) } catch (e: SecurityException) { Log.w(TAG, "notifications not allowed", e) }
-        // Android 10 and later keep apps in the background from opening themselves; older boxes and Fire OS let it.
-        try { c.startActivity(open) } catch (e: Exception) { Log.i(TAG, "not brought forward: " + e.message) }
+        /* Android 10 and later keep apps in the background from opening themselves; older boxes, Fire OS and an app
+           allowed to draw over others are let.  Brought forward by itself, TiviBro asks first (ask=1), as it does when
+           a reminder comes while it's on screen; Watch on the notification goes straight to the channel. */
+        val forward = Intent(Intent.ACTION_VIEW, Uri.parse(link(pid, k, s) + "&ask=1"), c, TvActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        try { c.startActivity(forward) } catch (e: Exception) { Log.i(TAG, "not brought forward: " + e.message) }
     }
 }
 

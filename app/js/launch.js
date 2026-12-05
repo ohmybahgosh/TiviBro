@@ -129,9 +129,11 @@ var Launch = (function () {
   function run(o) {
     var a = o.action;
     Log.info('app', 'Opened for ' + a + (what(o) ? ' ' + String(what(o)).slice(0, 60) : ''));
+    // TiviBro's own screensaver goes away first: a reminder that opened a channel stayed under it (seen on a Shield).
+    if (typeof Saver !== 'undefined' && Saver.on) Saver.activity();
     if (Views.full && a !== 'channel' && a !== 'team' && a !== 'last' && a !== 'reminder') Views.runAction('exit', 'player');
     switch (a) {
-      case 'reminder': return onReminder ? onReminder({ pid: o.pid, k: o.k, s: +o.s }) : Views.openReminder({ pid: o.pid, k: o.k, s: +o.s });
+      case 'reminder': return onReminder ? onReminder({ pid: o.pid, k: o.k, s: +o.s, ask: o.ask === '1' }) : Views.openReminder({ pid: o.pid, k: o.k, s: +o.s, ask: o.ask === '1' });
       case 'channel': { var c = channel(o); return c ? play(c) : U.toast('No channel ' + what(o) + ' in this playlist'); }
       case 'team': return team(o);
       case 'last': return Views.runAction('last', 'list');
