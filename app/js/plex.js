@@ -1,6 +1,6 @@
 /* Plex: sign in with a code (plex.tv/link), pick servers and libraries, and talk to them.  Calls go through the
-   helper (service/plex.js); the sign-in is kept here, on this TV only (localStorage 'tivibro.plex', out of backups
-   and logs, like Trakt's).  Nothing Plex shows in the menu, the phone app or the web editor until a server and a
+   helper (service/plex.js); the sign-in is kept here (localStorage 'tivibro.plex', out of logs and problem reports,
+   in backups, which are always encrypted: webedit.js Backup).  Nothing Plex shows in the menu, the phone app or the web editor until a server and a
    library are added in Settings > Plex (Plex.added()).  The Plex tab, its rows and playing come from plexview.js.
    Chromium 53-compatible. */
 var Plex = (function () {

@@ -697,7 +697,6 @@ I18n.add('es', {
   "Seconds buffered before a channel starts playing.": "Segundos en búfer antes de que un canal empiece a reproducirse.",
   "Seconds from the beginning of the file": "Segundos desde el inicio del archivo",
   "Select one to look for a guide for it again.": "Elige uno para buscarle una guía otra vez.",
-  "Select to replace it.  It stays on this TV, out of backups.": "Selecciona para reemplazarlo.  Queda en este TV, fuera de las copias de seguridad.",
   "Send with the log": "Enviar con el registro",
   "Separate": "Separar",
   "Serbian": "Serbio",
@@ -3605,5 +3604,17 @@ I18n.add('es', {
   "Tunneled playback": "Reproducción en túnel",
   "Video decoder": "Decodificador de vídeo",
   "Wait after switching": "Esperar tras el cambio",
-  "While playing": "Durante la reproducción"
+  "While playing": "Durante la reproducción",
+  "Select to replace it.  Backups carry it, encrypted.": "Selecciona para reemplazarlo.  Las copias de seguridad lo incluyen, cifrado.",
+  "Drive": "Unidad",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Guarda el canal que ves a pantalla completa en la caja o en una carpeta de red todo el tiempo, para que ◀ vuelva a algo que te acabas de perder sin pausar antes (como un grabador).  Los canales empiezan uno o dos segundos más lentos.  Necesita Pausar la TV en directo activado.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Pausa retiene el canal y Reproducir sigue desde donde pausaste, con ◀ ▶ para ir adelante y atrás, hasta 2 horas en la caja o en una carpeta de red.  Desactivado: la pausa dura lo que el búfer del reproductor y luego Reproducir va en directo.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Graba en una carpeta de tu red (un PC, Mac o NAS) en vez de en la caja.  Elige una de tus bibliotecas de Mis medios en una carpeta de Windows o WebDAV.  La pausa en directo también va allí.",
+  "The box": "La caja",
+  "The box's storage": "Almacenamiento de la caja",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Dónde van en la caja las grabaciones y la pausa en directo: su propio almacenamiento, una unidad USB o una tarjeta SD.",
+  "With both the box's drive and a network share, where new recordings go.": "Con la unidad de la caja y una carpeta de red, a dónde van las grabaciones nuevas.",
+  "{d}, {x} free of {y}": "{d}, {x} libres de {y}",
+  "Decoded surround as stereo": "Surround decodificado en estéreo",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "El surround que la caja decodifica ella misma (AAC, Opus o FLAC con más de dos canales, de Plex o Mis medios) sale en estéreo, que acepta cualquier TV o barra de sonido.  Desactivado: todos los canales, para un receptor en el HDMI de la caja que acepte sonido multicanal; en un TV puede crepitar."
 });

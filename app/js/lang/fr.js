@@ -458,7 +458,6 @@ I18n.add('fr', {
   "Search settings": 'Rechercher dans les réglages', "Seconds buffered before a channel starts playing.": 'Secondes mises en mémoire tampon avant que la chaîne commence à jouer.',
   "Select one to look for a guide for it again.": 'Sélectionnez-en une pour lui rechercher un guide à nouveau.', "Select one to stop hiding it.": 'Sélectionnez-en une pour ne plus la masquer.',
   "Select one to unblock it.": 'Sélectionnez-en une pour la débloquer.',
-  "Select to replace it.  It stays on this TV, out of backups.": 'Sélectionnez pour le remplacer.  Il reste sur cette TV, hors des sauvegardes.',
   "Sends what you've watched and brings in what you watched elsewhere.": 'Envoie ce que vous avez regardé et récupère ce que vous avez regardé ailleurs.',
   "Services and data, with thanks": 'Services et données, avec nos remerciements', "Set a reminder": 'Programmer un rappel',
   "Set up OpenSubtitles (step by step)": 'Configurer OpenSubtitles (étape par étape)', "Set-up tour": 'Visite guidée de configuration',
@@ -2767,5 +2766,17 @@ I18n.add('fr', {
   "Tunneled playback": "Lecture tunnelisée",
   "Video decoder": "Décodeur vidéo",
   "Wait after switching": "Attendre après le changement",
-  "While playing": "Pendant la lecture"
+  "While playing": "Pendant la lecture",
+  "Select to replace it.  Backups carry it, encrypted.": "Sélectionnez pour le remplacer.  Les sauvegardes l'incluent, chiffré.",
+  "Drive": "Lecteur",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Garde la chaîne que vous regardez en plein écran sur le boîtier ou un partage réseau en permanence, pour que ◀ revienne à ce que vous venez de manquer sans mettre en pause avant (comme un enregistreur).  Les chaînes démarrent une ou deux secondes plus lentement.  Nécessite Pause du direct activée.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Pause garde la chaîne, et Lecture reprend là où vous vous êtes arrêté, avec ◀ ▶ pour avancer et reculer, jusqu'à 2 heures sur le boîtier ou un partage réseau.  Désactivé : la pause dure autant que la mémoire tampon du lecteur, puis Lecture repasse en direct.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Enregistrer sur un partage de votre réseau (PC, Mac ou NAS) plutôt que sur le boîtier.  Choisissez une de vos bibliothèques Mes médias sur un partage Windows ou WebDAV.  La pause du direct y va aussi.",
+  "The box": "Le boîtier",
+  "The box's storage": "Stockage du boîtier",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Où vont les enregistrements et la pause du direct sur le boîtier : son stockage, une clé USB ou une carte SD.",
+  "With both the box's drive and a network share, where new recordings go.": "Avec le stockage du boîtier et un partage réseau, où vont les nouveaux enregistrements.",
+  "{d}, {x} free of {y}": "{d}, {x} libres sur {y}",
+  "Decoded surround as stereo": "Surround décodé en stéréo",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Le surround que le boîtier décode lui-même (AAC, Opus ou FLAC à plus de deux canaux, de Plex ou Mes médias) sort en stéréo, que tout téléviseur et toute barre de son acceptent.  Désactivé : tous les canaux, pour un ampli sur la sortie HDMI du boîtier qui accepte le son multicanal ; sur un téléviseur, il peut grésiller."
 });

@@ -1617,7 +1617,6 @@ I18n.add('pl', {
   "Select one to stop hiding it.": "Wybierz pozycję, aby przestać ją ukrywać.",
   "Select one to unblock it.": "Wybierz pozycję, aby ją odblokować.",
   "Select several…": "Zaznacz kilka…",
-  "Select to replace it.  It stays on this TV, out of backups.": "Wybierz, aby to zastąpić.  Zostaje na tym telewizorze, poza kopiami zapasowymi.",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "Wyślij plik z aplikacji TiviBro na telefonie (pilot, obok tego, co jest odtwarzane) albo z Przeglądu w edytorze internetowym.",
   "Send a report now": "Wyślij zgłoszenie teraz",
   "Send with the log": "Wyślij z dziennikiem",
@@ -3532,5 +3531,17 @@ I18n.add('pl', {
   "Tunneled playback": "Odtwarzanie tunelowe",
   "Video decoder": "Dekoder wideo",
   "Wait after switching": "Czekaj po przełączeniu",
-  "While playing": "Podczas odtwarzania"
+  "While playing": "Podczas odtwarzania",
+  "Select to replace it.  Backups carry it, encrypted.": "Wybierz, aby to zastąpić.  Kopie zapasowe go zawierają, zaszyfrowany.",
+  "Drive": "Dysk",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Cały czas zapisuje kanał oglądany na pełnym ekranie na dekoderze lub w udziale sieciowym, więc ◀ cofa do tego, co właśnie przegapiłeś, bez wcześniejszej pauzy (jak nagrywarka).  Kanały startują sekundę lub dwie wolniej.  Wymaga włączonej pauzy telewizji na żywo.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Pauza zatrzymuje kanał, a Odtwórz wznawia od miejsca pauzy, z ◀ ▶ do przewijania, do 2 godzin na dekoderze lub w udziale sieciowym.  Wyłączone: pauza trwa tyle, ile bufor odtwarzacza, potem Odtwórz jest na żywo.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Nagrywaj do udziału w sieci (PC, Mac lub NAS) zamiast na dekoder.  Wybierz jedną z bibliotek Moich multimediów na udziale Windows lub WebDAV.  Pauza na żywo też tam trafia.",
+  "The box": "Dekoder",
+  "The box's storage": "Pamięć dekodera",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Gdzie na dekoderze trafiają nagrania i pauza na żywo: jego pamięć, dysk USB lub karta SD.",
+  "With both the box's drive and a network share, where new recordings go.": "Gdy jest dysk dekodera i udział sieciowy: gdzie trafiają nowe nagrania.",
+  "{d}, {x} free of {y}": "{d}, wolne {x} z {y}",
+  "Decoded surround as stereo": "Dekodowany dźwięk przestrzenny jako stereo",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Dźwięk przestrzenny dekodowany przez sam dekoder (AAC, Opus lub FLAC z więcej niż dwoma kanałami, z Plex lub Moich multimediów) wychodzi jako stereo, które przyjmie każdy telewizor i soundbar.  Wyłączone: wszystkie kanały, dla amplitunera na HDMI dekodera, który przyjmuje dźwięk wielokanałowy; na telewizorze może trzeszczeć."
 });

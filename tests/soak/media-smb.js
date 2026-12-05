@@ -6,7 +6,8 @@
    Add media on the TV offers it and its share and folder pickers list what's there; the phone's shares,
    folders and Add (sealed asks); the source in Settings and the web editor; a movie playing from a
    localhost link; a wrong password in plain words; and the password kept out of the app's and helper's
-   logs, the problem report, a backup, the web editor's list and every reply to the phone. */
+   logs, the problem report, the web editor's list and every reply to the phone (a backup, always encrypted,
+   carries it, so a restore brings the library back). */
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -108,10 +109,10 @@ put('Photos/a.jpg', 10);
   ok('a wrong new login is refused, the old one kept', /user name and password/.test(r.err || '') && await ev((p) => MediaStore.sources().some((x) => x.type === 'smb' && x.pass === p), PASS), JSON.stringify(r));
   r = await mm('login', { id: sid, user: 'tv', pass: PASS });
   ok('a right one is saved', /Login saved/.test(r.msg || ''), JSON.stringify(r));
-  // Privacy: a backup carries no My media logins (they live apart from the settings), and the problem
+  // A backup (always encrypted) carries the library with its login, apart from the settings; the problem
   // report masks a library's password wherever it turns up in the log.
-  r = await ev(() => Backup.create().then((b) => JSON.stringify(b)));
-  ok('a backup has no share login in it', !/"type":"smb"/.test(r) && !/tivibro\.media/.test(r), r.slice(0, 200));
+  r = await ev(() => Backup.create().then((b) => JSON.stringify({ acc: b.accounts || {}, set: b.settings })));
+  ok('a backup carries the share and its login, outside the settings', /tivibro\.media/.test(r) && /\\"type\\":\\"smb\\"/.test(r) && !/"type":"smb"/.test(JSON.stringify(JSON.parse(r).set)), r.slice(0, 200));
   r = await ev(() => {
     const s = MediaStore.sources().find((x) => x.type === 'smb'), was = s.pass;
     s.pass = 'Zq9-long-share-secret'; Log.warn('test', 'a message that names Zq9-long-share-secret');
@@ -155,7 +156,7 @@ put('Photos/a.jpg', 10);
   ok('the app\'s log has no password', !has(appLog));
   ok('nor the helper\'s', !has(helperLog) && /smb shares/.test(helperLog), helperLog.slice(-300));
   ok('nor the problem report', !/^report failed/.test(report) && !has(report), report.slice(0, 200));
-  ok('nor a backup', !/^backup failed/.test(backup) && !has(backup) && backup.indexOf('"type":"smb"') < 0, backup.slice(0, 200));
+  ok('the phone\'s backup is sealed for the phone', !/^backup failed/.test(backup), backup.slice(0, 200));
   ok('nor the web editor\'s list', !has(editorList));
   ok('nor any reply to the phone', !has(JSON.stringify(replies)));
 

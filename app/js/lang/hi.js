@@ -1812,7 +1812,6 @@ I18n.add('hi', {
   "Select one to stop hiding it.": "इसे दिखाना फिर से शुरू करने के लिए किसी एक को चुनें।",
   "Select one to unblock it.": "इसे अनब्लॉक करने के लिए किसी एक को चुनें।",
   "Select several…": "कई चुनें…",
-  "Select to replace it.  It stays on this TV, out of backups.": "बदलने के लिए चुनें।  यह इसी TV पर रहता है, बैकअप में नहीं जाता।",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "इसके बजाय TiviBro फ़ोन ऐप (रिमोट, जो चल रहा है उसके बगल में) या वेब एडिटर के ओवरव्यू से फ़ाइल भेजें।",
   "Send a report now": "अभी रिपोर्ट भेजें",
   "Send with the log": "लॉग के साथ भेजें",
@@ -3519,5 +3518,17 @@ I18n.add('hi', {
   "Tunneled playback": "टनल प्लेबैक",
   "Video decoder": "वीडियो डिकोडर",
   "Wait after switching": "बदलने के बाद इंतज़ार",
-  "While playing": "चलाते समय"
+  "While playing": "चलाते समय",
+  "Select to replace it.  Backups carry it, encrypted.": "बदलने के लिए चुनें।  बैकअप में यह एन्क्रिप्ट होकर रहता है।",
+  "Drive": "ड्राइव",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "आप जो चैनल फ़ुलस्क्रीन देख रहे हैं उसे लगातार बॉक्स या नेटवर्क शेयर पर रखता है, ताकि ◀ बिना पहले रोके अभी छूटी चीज़ पर लौट जाए (DVR की तरह)।  चैनल एक-दो सेकंड धीमे शुरू होते हैं।  लाइव टीवी रोकें चालू होना चाहिए।",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "रोकें चैनल को थामे रखता है, और चलाएँ वहीं से आगे बढ़ता है जहाँ आपने रोका था, ◀ ▶ से आगे-पीछे, बॉक्स या नेटवर्क शेयर पर 2 घंटे तक।  बंद: रोकना प्लेयर के बफ़र जितना ही चलता है, फिर चलाएँ लाइव होता है।",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "बॉक्स की जगह अपने नेटवर्क के किसी शेयर (PC, Mac या NAS) पर रिकॉर्ड करें।  Windows शेयर या WebDAV पर अपनी मेरी मीडिया लाइब्रेरी में से एक चुनें।  लाइव रोकना भी वहीं जाता है।",
+  "The box": "बॉक्स",
+  "The box's storage": "बॉक्स का स्टोरेज",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "बॉक्स पर रिकॉर्डिंग और लाइव रोकना कहाँ जाते हैं: उसका अपना स्टोरेज, USB ड्राइव या SD कार्ड।",
+  "With both the box's drive and a network share, where new recordings go.": "बॉक्स के ड्राइव और नेटवर्क शेयर दोनों होने पर नई रिकॉर्डिंग कहाँ जाएँ।",
+  "{d}, {x} free of {y}": "{d}, {y} में से {x} खाली",
+  "Decoded surround as stereo": "डिकोड किया सराउंड स्टीरियो में",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "बॉक्स जो सराउंड खुद डिकोड करता है (Plex या मेरी मीडिया से, दो से ज़्यादा चैनल वाला AAC, Opus या FLAC), वह स्टीरियो में बाहर जाता है, जिसे हर टीवी और साउंडबार लेता है।  बंद: सभी चैनल, बॉक्स के HDMI पर ऐसे रिसीवर के लिए जो मल्टीचैनल आवाज़ लेता हो; टीवी पर यह चटक सकता है।"
 });

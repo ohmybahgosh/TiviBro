@@ -1812,7 +1812,6 @@ I18n.add('ar', {
   "Select one to stop hiding it.": "اختر عنصرًا لإلغاء إخفائه.",
   "Select one to unblock it.": "اختر عنصرًا لإلغاء حظره.",
   "Select several…": "تحديد عدة عناصر…",
-  "Select to replace it.  It stays on this TV, out of backups.": "اختر لاستبداله.  يبقى على هذا التلفزيون وخارج النسخ الاحتياطية.",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "أرسل ملفًا من تطبيق TiviBro على الهاتف (جهاز التحكم، بجوار ما يُشغَّل) أو من نظرة عامة في محرر الويب بدلًا من ذلك.",
   "Send a report now": "إرسال تقرير الآن",
   "Send with the log": "إرسال مع السجل",
@@ -3519,5 +3518,17 @@ I18n.add('ar', {
   "Tunneled playback": "التشغيل النفقي",
   "Video decoder": "فك ترميز الفيديو",
   "Wait after switching": "الانتظار بعد التبديل",
-  "While playing": "أثناء التشغيل"
+  "While playing": "أثناء التشغيل",
+  "Select to replace it.  Backups carry it, encrypted.": "اختر لاستبداله.  تحمله النسخ الاحتياطية مشفّراً.",
+  "Drive": "محرك الأقراص",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "يحفظ القناة التي تشاهدها بملء الشاشة على الجهاز أو مجلد شبكة طوال الوقت، فيعود ◀ إلى ما فاتك للتو دون إيقاف مؤقت أولاً (مثل جهاز تسجيل).  تبدأ القنوات أبطأ بثانية أو اثنتين.  يتطلب تشغيل إيقاف البث المباشر مؤقتاً.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "الإيقاف المؤقت يُبقي القناة، ويكمل التشغيل من حيث توقفت، مع ◀ ▶ للتنقل ذهاباً وإياباً، حتى ساعتين على الجهاز أو مجلد شبكة.  عند الإيقاف: يدوم الإيقاف المؤقت بقدر ذاكرة المشغل المؤقتة، ثم يعود التشغيل مباشراً.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "سجّل في مجلد على شبكتك (حاسوب أو Mac أو NAS) بدلاً من الجهاز.  اختر إحدى مكتبات وسائطي على مشاركة Windows أو WebDAV.  الإيقاف المؤقت المباشر يذهب إلى هناك أيضاً.",
+  "The box": "الجهاز",
+  "The box's storage": "تخزين الجهاز",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "أين تذهب التسجيلات والإيقاف المؤقت المباشر على الجهاز: تخزينه أو محرك USB أو بطاقة SD.",
+  "With both the box's drive and a network share, where new recordings go.": "مع وجود تخزين الجهاز ومجلد شبكة: أين تذهب التسجيلات الجديدة.",
+  "{d}, {x} free of {y}": "{d}، {x} متاحة من {y}",
+  "Decoded surround as stereo": "الصوت المحيطي المفكوك كستيريو",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "الصوت المحيطي الذي يفك الجهاز ترميزه بنفسه (AAC أو Opus أو FLAC بأكثر من قناتين، من Plex أو وسائطي) يخرج ستيريو، يقبله كل تلفزيون ومكبر صوت.  عند الإيقاف: كل القنوات، لجهاز استقبال على HDMI الجهاز يقبل الصوت متعدد القنوات؛ على التلفزيون قد يطقطق."
 });

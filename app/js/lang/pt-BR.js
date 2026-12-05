@@ -1083,7 +1083,6 @@ I18n.add('pt-BR', {
   "Seconds buffered before a channel starts playing.": "Segundos em buffer antes de um canal começar a reproduzir.",
   "Seconds from the beginning of the file": "Segundos desde o início do arquivo",
   "Select one to look for a guide for it again.": "Escolha um para procurar um guia para ele de novo.",
-  "Select to replace it.  It stays on this TV, out of backups.": "Selecione para substituir.  Fica nesta TV, fora dos backups.",
   "Send with the log": "Enviar com o registro",
   "Separate": "Separar",
   "Serbian": "Sérvio",
@@ -4114,5 +4113,17 @@ I18n.add('pt-BR', {
   "Tunneled playback": "Reprodução em túnel",
   "Video decoder": "Decodificador de vídeo",
   "Wait after switching": "Esperar após trocar",
-  "While playing": "Durante a reprodução"
+  "While playing": "Durante a reprodução",
+  "Select to replace it.  Backups carry it, encrypted.": "Selecione para substituir.  Os backups o incluem, criptografado.",
+  "Drive": "Unidade",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Guarda o canal que você assiste em tela cheia no aparelho ou numa pasta de rede o tempo todo, para ◀ voltar a algo que você acabou de perder sem pausar antes (como um gravador).  Os canais começam um ou dois segundos mais devagar.  Precisa de Pausar a TV ao vivo ligado.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Pausar segura o canal, e Reproduzir continua de onde você pausou, com ◀ ▶ para ir e voltar, até 2 horas no aparelho ou numa pasta de rede.  Desligado: a pausa dura o quanto durar o buffer do player, depois Reproduzir fica ao vivo.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Grave numa pasta da sua rede (PC, Mac ou NAS) em vez do aparelho.  Escolha uma das suas bibliotecas de Minha mídia numa pasta do Windows ou WebDAV.  A pausa ao vivo também vai para lá.",
+  "The box": "O aparelho",
+  "The box's storage": "Armazenamento do aparelho",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Para onde vão as gravações e a pausa ao vivo no aparelho: o armazenamento dele, um pendrive ou um cartão SD.",
+  "With both the box's drive and a network share, where new recordings go.": "Com o armazenamento do aparelho e uma pasta de rede, para onde vão as novas gravações.",
+  "{d}, {x} free of {y}": "{d}, {x} livres de {y}",
+  "Decoded surround as stereo": "Surround decodificado em estéreo",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "O surround que o aparelho decodifica sozinho (AAC, Opus ou FLAC com mais de dois canais, do Plex ou de Minha mídia) sai em estéreo, que qualquer TV e soundbar aceita.  Desligado: todos os canais, para um receiver no HDMI do aparelho que aceite som multicanal; numa TV pode chiar."
 });

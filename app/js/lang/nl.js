@@ -1618,7 +1618,6 @@ I18n.add('nl', {
   "Select one to stop hiding it.": "Selecteer er een om hem niet meer te verbergen.",
   "Select one to unblock it.": "Selecteer er een om de blokkade op te heffen.",
   "Select several…": "Meerdere selecteren…",
-  "Select to replace it.  It stays on this TV, out of backups.": "Selecteer om te vervangen.  Het blijft op deze tv en zit niet in back-ups.",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "Stuur in plaats daarvan een bestand vanuit de TiviBro-app op je telefoon (de afstandsbediening, naast wat er speelt) of via het overzicht van de webeditor.",
   "Send a report now": "Nu een melding sturen",
   "Send with the log": "Met het logboek versturen",
@@ -3532,5 +3531,17 @@ I18n.add('nl', {
   "Tunneled playback": "Getunneld afspelen",
   "Video decoder": "Videodecoder",
   "Wait after switching": "Wachten na omschakelen",
-  "While playing": "Tijdens het afspelen"
+  "While playing": "Tijdens het afspelen",
+  "Select to replace it.  Backups carry it, encrypted.": "Selecteer om te vervangen.  Back-ups bevatten het, versleuteld.",
+  "Drive": "Schijf",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Houdt de zender die je schermvullend kijkt de hele tijd bij op de box of een netwerkmap, zodat ◀ teruggaat naar iets wat je net miste zonder eerst te pauzeren (zoals een recorder).  Zenders starten een of twee seconden trager.  Live-tv pauzeren moet aan staan.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Pauze houdt de zender vast en Afspelen gaat verder waar je pauzeerde, met ◀ ▶ om heen en weer te gaan, tot 2 uur op de box of een netwerkmap.  Uit: de pauze duurt zo lang als de buffer van de speler, daarna is Afspelen live.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Neem op naar een map in je netwerk (pc, Mac of NAS) in plaats van op de box.  Kies een van je Mijn media-bibliotheken op een Windows-share of WebDAV.  Live pauzeren gaat daar ook heen.",
+  "The box": "De box",
+  "The box's storage": "Opslag van de box",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Waar opnames en live pauzeren op de box komen: de eigen opslag, een USB-stick of een SD-kaart.",
+  "With both the box's drive and a network share, where new recordings go.": "Met zowel de opslag van de box als een netwerkmap: waar nieuwe opnames heen gaan.",
+  "{d}, {x} free of {y}": "{d}, {x} vrij van {y}",
+  "Decoded surround as stereo": "Gedecodeerde surround als stereo",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Surround die de box zelf decodeert (AAC, Opus of FLAC met meer dan twee kanalen, uit Plex of Mijn media) gaat als stereo naar buiten, wat elke tv en soundbar aankan.  Uit: alle kanalen, voor een receiver op de HDMI van de box die meerkanaalsgeluid aankan; op een tv kan het kraken."
 });

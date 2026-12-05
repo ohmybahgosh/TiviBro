@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Backups bring back everything**: My media's libraries and their logins (Google Drive and Dropbox too), where each movie stopped and what you watched, Trakt, your TMDB token, the Plex and Jellyfin sign-ins and OpenSubtitles now go into backups, which are always encrypted.  Restoring a TV's backup on an Android TV box keeps the box's remote buttons.
 - **The phone app's Home button works**: it said "unknown action" instead of going to the guide (or Channels).
 - **Multiview shows up to four channels**: Green goes from two boxes to four (a 2x2 grid) and back, and a third channel added makes it four.  A login without a connection left for another box says so at once.
 - **Multiview menu on Hold OK**: sound from this box, change or add a channel, two or four boxes, take it out, fullscreen.  For remotes without colour buttons.

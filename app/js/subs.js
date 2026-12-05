@@ -10,7 +10,8 @@
      that best matches a subtitle already in time, like AutoSubSync does with a reference subtitle.
    - Drawing: TiviBro draws the lines itself (drawLines), exactly the ones whose time includes now, and
      hides the TV's own drawing of them, which could leave a line stuck on screen after its times moved.
-   The key and login stay on this TV (localStorage 'tivibro.subs'), out of backups and problem reports. */
+   The key and login are kept in localStorage 'tivibro.subs', out of problem reports; backups carry them (always
+   encrypted: webedit.js Backup). */
 var Subs = (function () {
   'use strict';
   var KEY = 'tivibro.subs';

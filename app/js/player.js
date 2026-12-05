@@ -171,8 +171,11 @@ var Player = (function () {
   function syncing() { return !!(window.AvSync && AvSync.wanted()) && !(typeof BoxVideo !== 'undefined' && BoxVideo.on()); }
   // Dialogue boost or night mode (dialog.js): { b, n } for the converter, or null.
   // Not through the converter with the box's own player: the box shapes the sound itself (boxvideo.js, BoxSound.kt).
-  // Through the converter unless the box's own player plays (it shapes the sound itself); with audio sync set it doesn't.
-  function dialogFx() { return window.Dialog && !boxOn() ? Dialog.fx() : null; }
+  /* Dialogue boost, night mode, even volume: through the converter, on a box with its own player too.  The box's own
+     effects (BoxSound) on its decoded sound were hard to hear on a movie and crackled on the Shield, and a Shield
+     can't decode Dolby to shape it at all; the converter's boost is the one heard on every LG TV, as stereo AAC
+     that the box plays as it is.  The box's effects are left for when the converter can't (nativeEngine). */
+  function dialogFx() { return window.Dialog ? Dialog.fx() : null; }
   /* Why this plays on the TV's own player although a sound delay is set (that player can't move the sound), in words
      for the Audio sync bar.  Discussion #60: a channel only the TV's player played showed nothing being moved. */
   function whyNative(url) {
@@ -691,10 +694,10 @@ var Player = (function () {
 
   /* Settings > Playback > The box's player, for BoxPlayer.kt, and the channel's audio sync (ms, sound later when
      positive): rate 'off' | 'play' | 'stay', wait (seconds after a
-     frame-rate switch), decoder 'hw' | 'sw', tunnel, pass (surround to the receiver), buffer 'small' | 'normal' | 'large'. */
+     frame-rate switch), decoder 'hw' | 'sw', tunnel, pass (surround to the receiver), stereo (decoded surround as stereo), buffer 'small' | 'normal' | 'large'. */
   function boxOpts() {
     var s = Store.settings;
-    return { sync: window.AvSync ? +AvSync.wanted() || 0 : 0, rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, buffer: s.boxBuffer || 'normal' };
+    return { sync: window.AvSync ? +AvSync.wanted() || 0 : 0, rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, stereo: s.boxStereo !== false, buffer: s.boxBuffer || 'normal' };
   }
   /* The box's own player can't play any of this channel's sounds (boxvideo.js): a Shield has no AC-3 decoder, so
      with dialogue boost on (the sound decoded on the box) or surround to the receiver off, Dolby Digital went silent.
@@ -736,6 +739,9 @@ var Player = (function () {
     else if ((/^https:/i.test(url) || ua || pw.hdr) && Net.active && !(cur.live && Net.busy)) { url = Net.wrap(url, pw); play = url; Log.info('player', 'TV player using the helper' + (ua ? ' (custom User-Agent)' : pw.hdr ? ' (the channel\'s own Referer)' : ' for HTTPS')); }
     // On a box with its own player on (boxvideo.js): the box plays it, behind this element.
     var onBox = typeof BoxVideo !== 'undefined' && BoxVideo.on();
+    /* A live channel with dialogue boost (or night mode, even volume) on a box: the converter's boost from the start,
+       as the built-in demuxer's media callback asks it on a TV (liveBoost); the box's own effects only if it can't. */
+    if (onBox && !conv && cur.live && liveBoost(token)) { cur.boxWait = true; return; }
     function loadNative(resolved) {
       if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live, tracks: tracks, unplayable: conv ? null : boxSound,
         fx: window.Dialog && !(conv && conv.fx) ? Dialog.fx() : null, lang: Store.settings.audioLang || '', box: boxOpts() });
@@ -2122,7 +2128,11 @@ var Player = (function () {
     Convert.planBoost(liveSrc(), (m.audio && m.audio[0]) || '', m.channels, m.rate).then(function (pl) {
       if (my !== token || !cur) return;
       if (pl && pl.conv) livePlan(pl, my, '');
-      else Log.info('player', 'Dialogue boost: this channel plays as it is (the audio converter isn\'t ready)');
+      else {
+        Log.info('player', 'Dialogue boost: this channel plays as it is (the audio converter isn\'t ready)');
+        // A box waiting for it (nativeEngine) plays the channel now, its own effects shaping the sound.
+        if (cur.boxWait) { cur.boxWait = false; start(my); }
+      }
     });
     return true;
   }

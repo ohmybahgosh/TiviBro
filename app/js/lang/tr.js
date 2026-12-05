@@ -1618,7 +1618,6 @@ I18n.add('tr', {
   "Select one to stop hiding it.": "Artık gizlememek için birini seçin.",
   "Select one to unblock it.": "Engelini kaldırmak için birini seçin.",
   "Select several…": "Birkaçını seç…",
-  "Select to replace it.  It stays on this TV, out of backups.": "Değiştirmek için seçin.  Bu TV'de kalır, yedeklere dahil edilmez.",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "Bunun yerine TiviBro telefon uygulamasından (uzaktan kumanda, oynatılanın yanında) ya da web düzenleyicinin Genel bakış bölümünden dosya gönderin.",
   "Send a report now": "Şimdi rapor gönder",
   "Send with the log": "Günlükle birlikte gönder",
@@ -3532,5 +3531,17 @@ I18n.add('tr', {
   "Tunneled playback": "Tünelli oynatma",
   "Video decoder": "Video kod çözücü",
   "Wait after switching": "Geçişten sonra bekle",
-  "While playing": "Oynatırken"
+  "While playing": "Oynatırken",
+  "Select to replace it.  Backups carry it, encrypted.": "Değiştirmek için seçin.  Yedekler onu şifreli olarak içerir.",
+  "Drive": "Sürücü",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Tam ekran izlediğiniz kanalı sürekli kutuda veya bir ağ paylaşımında tutar; böylece ◀ önce duraklatmadan az önce kaçırdığınız yere döner (kayıt cihazı gibi).  Kanallar bir iki saniye daha yavaş başlar.  Canlı TV'yi duraklat açık olmalı.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Duraklat kanalı tutar, Oynat duraklattığınız yerden devam eder, ◀ ▶ ile ileri geri gidilir; kutuda veya bir ağ paylaşımında 2 saate kadar.  Kapalı: duraklatma oynatıcının arabelleği kadar sürer, sonra Oynat canlıdır.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Kutu yerine ağınızdaki bir paylaşıma (PC, Mac veya NAS) kaydedin.  Windows paylaşımında veya WebDAV'da Medyam kitaplıklarınızdan birini seçin.  Canlı duraklatma da oraya gider.",
+  "The box": "Kutu",
+  "The box's storage": "Kutunun depolaması",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Kutuda kayıtların ve canlı duraklatmanın gittiği yer: kendi depolaması, bir USB sürücü veya SD kart.",
+  "With both the box's drive and a network share, where new recordings go.": "Hem kutunun sürücüsü hem bir ağ paylaşımı varken yeni kayıtların gittiği yer.",
+  "{d}, {x} free of {y}": "{d}, {y} içinde {x} boş",
+  "Decoded surround as stereo": "Çözülen surround stereo olarak",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Kutunun kendisinin çözdüğü surround (Plex'ten veya Medyam'dan, ikiden fazla kanallı AAC, Opus veya FLAC) her TV'nin ve soundbar'ın kabul ettiği stereo olarak çıkar.  Kapalı: tüm kanallar, kutunun HDMI'sindeki çok kanallı sesi kabul eden bir alıcı için; bir TV'de cızırtı yapabilir."
 });

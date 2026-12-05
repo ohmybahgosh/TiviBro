@@ -705,7 +705,6 @@ I18n.add('ru', {
   "Seconds buffered before a channel starts playing.": "Секунд буферизации перед началом воспроизведения канала.",
   "Seconds from the beginning of the file": "Секунды от начала файла",
   "Select one to look for a guide for it again.": "Выберите, чтобы снова поискать для него телегид.",
-  "Select to replace it.  It stays on this TV, out of backups.": "Выберите, чтобы заменить.  Он хранится на этом телевизоре, вне резервных копий.",
   "Send with the log": "Отправить с журналом",
   "Separate": "Отделить",
   "Serbian": "Сербский",
@@ -3608,5 +3607,17 @@ I18n.add('ru', {
   "Video decoder": "Видеодекодер",
   "Wait after switching": "Ждать после переключения",
   "While playing": "Во время воспроизведения",
-  "Hardware is the box's own video chip: smooth 4K and HDR.  Software can play a channel the chip shows wrong (green or broken pictures), with more work for the box.": "Аппаратный декодер: видеочип приставки: плавные 4K и HDR.  Программный может воспроизвести канал, который чип показывает неправильно (зелёная или битая картинка), но нагружает приставку больше."
+  "Hardware is the box's own video chip: smooth 4K and HDR.  Software can play a channel the chip shows wrong (green or broken pictures), with more work for the box.": "Аппаратный декодер: видеочип приставки: плавные 4K и HDR.  Программный может воспроизвести канал, который чип показывает неправильно (зелёная или битая картинка), но нагружает приставку больше.",
+  "Select to replace it.  Backups carry it, encrypted.": "Выберите, чтобы заменить.  Резервные копии его содержат, в зашифрованном виде.",
+  "Drive": "Накопитель",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Всё время сохраняет канал, который вы смотрите на весь экран, на приставке или в сетевой папке, чтобы ◀ возвращала к пропущенному без паузы (как рекордер).  Каналы запускаются на секунду-две медленнее.  Нужна включённая пауза эфира.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Пауза удерживает канал, а Воспроизведение продолжает с места паузы, с ◀ ▶ для перемотки, до 2 часов на приставке или в сетевой папке.  Выкл.: пауза длится, пока хватает буфера плеера, затем Воспроизведение идёт в прямом эфире.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Записывать в папку в вашей сети (ПК, Mac или NAS) вместо приставки.  Выберите одну из библиотек «Мои медиа» в папке Windows или WebDAV.  Пауза эфира тоже идёт туда.",
+  "The box": "Приставка",
+  "The box's storage": "Память приставки",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Куда на приставке идут записи и пауза эфира: её память, USB-накопитель или SD-карта.",
+  "With both the box's drive and a network share, where new recordings go.": "Если есть и накопитель приставки, и сетевая папка: куда идут новые записи.",
+  "{d}, {x} free of {y}": "{d}, свободно {x} из {y}",
+  "Decoded surround as stereo": "Декодированный объёмный звук как стерео",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Объёмный звук, который приставка декодирует сама (AAC, Opus или FLAC больше чем с двумя каналами, из Plex или «Моих медиа»), выводится как стерео, которое примет любой телевизор и саундбар.  Выкл.: все каналы, для ресивера на HDMI приставки, принимающего многоканальный звук; на телевизоре может трещать."
 });

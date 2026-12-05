@@ -1812,7 +1812,6 @@ I18n.add('uk', {
   "Select one to stop hiding it.": "Виберіть, щоб більше не приховувати.",
   "Select one to unblock it.": "Виберіть, щоб розблокувати.",
   "Select several…": "Вибрати кілька…",
-  "Select to replace it.  It stays on this TV, out of backups.": "Виберіть, щоб замінити.  Вона залишається на цьому ТВ і не потрапляє в резервні копії.",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "Натомість надішліть файл із телефонного застосунку TiviBro (пульт, поруч із тим, що відтворюється) або з Огляду у вебредакторі.",
   "Send a report now": "Надіслати звіт зараз",
   "Send with the log": "Надіслати з журналом",
@@ -3519,5 +3518,17 @@ I18n.add('uk', {
   "Video decoder": "Відеодекодер",
   "Wait after switching": "Чекати після перемикання",
   "While playing": "Під час відтворення",
-  "Hardware is the box's own video chip: smooth 4K and HDR.  Software can play a channel the chip shows wrong (green or broken pictures), with more work for the box.": "Апаратний декодер: відеочип приставки: плавні 4K і HDR.  Програмний може відтворити канал, який чип показує неправильно (зелена чи зламана картинка), але більше навантажує приставку."
+  "Hardware is the box's own video chip: smooth 4K and HDR.  Software can play a channel the chip shows wrong (green or broken pictures), with more work for the box.": "Апаратний декодер: відеочип приставки: плавні 4K і HDR.  Програмний може відтворити канал, який чип показує неправильно (зелена чи зламана картинка), але більше навантажує приставку.",
+  "Select to replace it.  Backups carry it, encrypted.": "Виберіть, щоб замінити.  Резервні копії його містять, у зашифрованому вигляді.",
+  "Drive": "Накопичувач",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Увесь час зберігає канал, який ви дивитеся на весь екран, на приставці або в мережевій папці, щоб ◀ повертала до пропущеного без паузи (як рекордер).  Канали запускаються на секунду-дві повільніше.  Потрібна увімкнена пауза ефіру.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Пауза утримує канал, а Відтворення продовжує з місця паузи, з ◀ ▶ для перемотування, до 2 годин на приставці або в мережевій папці.  Вимк.: пауза триває, доки вистачає буфера плеєра, далі Відтворення йде наживо.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Записувати в папку у вашій мережі (ПК, Mac або NAS) замість приставки.  Виберіть одну з бібліотек «Мої медіа» в папці Windows або WebDAV.  Пауза ефіру теж іде туди.",
+  "The box": "Приставка",
+  "The box's storage": "Пам'ять приставки",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Куди на приставці йдуть записи й пауза ефіру: її пам'ять, USB-накопичувач або SD-карта.",
+  "With both the box's drive and a network share, where new recordings go.": "Якщо є і накопичувач приставки, і мережева папка: куди йдуть нові записи.",
+  "{d}, {x} free of {y}": "{d}, вільно {x} з {y}",
+  "Decoded surround as stereo": "Декодований об'ємний звук як стерео",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Об'ємний звук, який приставка декодує сама (AAC, Opus або FLAC з понад двома каналами, з Plex або «Моїх медіа»), виводиться як стерео, яке прийме будь-який телевізор і саундбар.  Вимк.: усі канали, для ресивера на HDMI приставки, що приймає багатоканальний звук; на телевізорі може тріщати."
 });

@@ -226,11 +226,12 @@ function reset() { Object.keys(Dropbox._tokens).forEach((k) => delete Dropbox._t
   ok('the app keeps the token with the source', M.source(sid).refresh === REFRESH && M.source(sid).root === '/Media/Movies');
   ok('the list for screens and the web editor leaves it out', JSON.stringify(M.publicSources()).indexOf(REFRESH) < 0 && M.publicSources()[0].root === '/Media/Movies' && M.publicSources()[0].type === 'dropbox');
   ok('only in the media store, not the settings', Object.keys(ls).join() === 'tivibro.media');
-  // A backup (webedit.js Backup) carries the settings, not the media store.
+  /* A backup (webedit.js Backup) carries the media store too, so a restore on another TV or box signs in to
+     Dropbox again; backups are always encrypted.  The settings, which problem reports carry, never have it. */
   const web = fs.readFileSync(path.join(__dirname, '../../app/js/webedit.js'), 'utf8');
   vm.runInContext(web.slice(web.indexOf('var Backup = (function')), ctx);
   const backup = await vm.runInContext('Backup.create()', ctx);
-  ok('a backup never has the refresh token', backup.kind === 'backup' && JSON.stringify(backup).indexOf(REFRESH) < 0);
+  ok('a backup carries the Dropbox sign-in (backups are encrypted), the settings never do', backup.kind === 'backup' && JSON.stringify(backup.accounts || {}).indexOf(REFRESH) >= 0 && JSON.stringify(backup.settings).indexOf(REFRESH) < 0);
 
   // The phone's My media asks (phone.js), answered through a pretend helper.
   const answers = [], queue = [];

@@ -1,7 +1,7 @@
 /* My media: what the TV remembers about the viewer's own movies.  Sources and where each movie stopped
    stay in localStorage under their own key, and the library in the helper's persistent storage (IndexedDB in a browser), so all of it belongs to the TV
-   rather than a playlist.  Keeping them out of the settings also keeps source logins out of backups and
-   problem reports, which carry the settings.  Like playlist logins, they are stored unencrypted.
+   rather than a playlist.  Keeping them out of the settings also keeps source logins out of problem reports,
+   which carry the settings; backups carry them, encrypted (webedit.js Backup ACCOUNTS).  Like playlist logins, they are stored unencrypted.
 
    A scan that fails, stops early or finds nothing never takes movies away: a disk that is unplugged or
    still being indexed shouldn't empty the list.  Signed links are never kept, they expire. */
@@ -39,8 +39,8 @@ var MediaStore = (function () {
     if (changed) save();
     return { pageTrailer: p.pageTrailer || 'off', topServices: p.topServices || [], checkEvery: p.checkEvery != null ? p.checkEvery : 15, language: p.language || 'en', sort: p.sort || 'name', showSort: p.showSort || 'name', sortReverse: !!p.sortReverse, showSortReverse: !!p.showSortReverse, shelfOrder: (p.shelfOrder || []).slice(), shelfOff: p.shelfOff || {}, sourceFilter: p.sourceFilter || '', favoritesInLists: p.favoritesInLists !== false, tmdbConfigured: !!state.tmdbToken };
   }
-  /* Trakt (app/js/trakt.js): the sign-in (tokens, kept like the TMDB token: on this TV, out of backups and
-     logs), who it is, what to sync, and the lists shown as shelves. */
+  /* Trakt (app/js/trakt.js): the sign-in (tokens, kept like the TMDB token: out of logs, in encrypted
+     backups), who it is, what to sync, and the lists shown as shelves. */
   function trakt() { return state.trakt || {}; }
   function setTrakt(next) {
     var t = state.trakt || (state.trakt = {});

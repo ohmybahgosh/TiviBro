@@ -1586,7 +1586,6 @@ I18n.add('de', {
   "Select one to stop hiding it.": "Wähle einen aus, um ihn nicht mehr auszublenden.",
   "Select one to unblock it.": "Wähle einen aus, um ihn zu entsperren.",
   "Select several…": "Mehrere auswählen…",
-  "Select to replace it.  It stays on this TV, out of backups.": "Zum Ersetzen auswählen.  Bleibt auf diesem TV und ist nicht in Sicherungen enthalten.",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "Sende stattdessen eine Datei aus der TiviBro-Handy-App (die Fernbedienung, neben der Wiedergabe) oder über die Übersicht im Web-Editor.",
   "Send a report now": "Jetzt Bericht senden",
   "Send with the log": "Mit Protokoll senden",
@@ -3534,5 +3533,17 @@ I18n.add('de', {
   "Tunneled playback": "Getunnelte Wiedergabe",
   "Video decoder": "Videodecoder",
   "Wait after switching": "Nach dem Umschalten warten",
-  "While playing": "Während der Wiedergabe"
+  "While playing": "Während der Wiedergabe",
+  "Select to replace it.  Backups carry it, encrypted.": "Zum Ersetzen auswählen.  Sicherungen enthalten ihn, verschlüsselt.",
+  "Drive": "Laufwerk",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Speichert den Sender, den du im Vollbild siehst, die ganze Zeit auf der Box oder einer Netzwerkfreigabe, damit ◀ ohne vorheriges Pausieren zu etwas zurückgeht, das du gerade verpasst hast (wie ein Festplattenrekorder).  Sender starten ein bis zwei Sekunden langsamer.  Live-TV pausieren muss an sein.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Pause hält den Sender an, und Wiedergabe macht dort weiter, wo du pausiert hast, mit ◀ ▶ zum Hin- und Herspringen, bis zu 2 Stunden auf der Box oder einer Netzwerkfreigabe.  Aus: Die Pause hält so lange wie der Puffer des Players, dann ist Wiedergabe live.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Auf eine Freigabe in deinem Netzwerk (PC, Mac oder NAS) statt auf die Box aufnehmen.  Wähle eine deiner Meine-Medien-Bibliotheken auf einer Windows-Freigabe oder WebDAV.  Live-Pause landet ebenfalls dort.",
+  "The box": "Die Box",
+  "The box's storage": "Speicher der Box",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Wohin auf der Box Aufnahmen und Live-Pause gehen: ihr eigener Speicher, ein USB-Laufwerk oder eine SD-Karte.",
+  "With both the box's drive and a network share, where new recordings go.": "Mit dem Laufwerk der Box und einer Netzwerkfreigabe: wohin neue Aufnahmen gehen.",
+  "{d}, {x} free of {y}": "{d}, {x} frei von {y}",
+  "Decoded surround as stereo": "Dekodierten Surround als Stereo",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Surround, den die Box selbst dekodiert (AAC, Opus oder FLAC mit mehr als zwei Kanälen, aus Plex oder Meine Medien), wird als Stereo ausgegeben, das jeder Fernseher und jede Soundbar annimmt.  Aus: alle Kanäle, für einen Receiver am HDMI der Box, der Mehrkanalton annimmt; an einem Fernseher kann es knacken."
 });

@@ -1023,12 +1023,30 @@ var WebEdit = (function () {
 })();
 
 /* Backup and restore of everything TiviBro keeps: settings, every playlist (with its login),
-   and each playlist's groups, favorites, hidden items, renames and guide assignments, and the playlists sent as
-   files (gzipped, up to FILES_MAX in all).  Channel lists and the guide are not included; they reload from the
-   provider. */
+   and each playlist's groups, favorites, hidden items, renames and guide assignments, the playlists sent as
+   files (gzipped, up to FILES_MAX in all), and the accounts and services kept apart from the settings (ACCOUNTS:
+   My media's libraries with their logins, Google Drive and Dropbox among them, Trakt, the TMDB token, where each
+   movie stopped and what was watched; the Plex and Jellyfin sign-ins; OpenSubtitles).  Every way a backup leaves
+   the TV is encrypted (the web editor's passphrase, a USB drive's, the phone app's own store), and a backup moves to
+   another TV or box as a whole: users expect a full restore.  Channel lists and the guide are not included; they
+   reload from the provider, and My media's library is found again by a scan. */
 var Backup = (function () {
   'use strict';
   var KEEP_LOCAL = ['editorPass', 'editorPort', 'editorPortRandom', 'keyAliases', 'lastBackup', 'sawPointer', 'sawInfo'];   // belong to this TV, not the backup
+  /* Kept in localStorage under their own keys, out of the settings so problem reports (which carry the settings)
+     never hold these logins: mediastore.js, plex.js, jellyfin.js, subs.js.  Each restored whole, but for the
+     Plex and Jellyfin client id (cid), which names this TV or box to the server and stays its own. */
+  var ACCOUNTS = ['tivibro.media', 'tivibro.plex', 'tivibro.jellyfin', 'tivibro.subs',
+    // ...and the choices kept beside them: Plex's and Jellyfin's views (plexkit.js), My media's sort and section,
+    // the sound and subtitle picked for each title (subs.js).
+    'tivibro.plexView', 'tivibro.jellyfinView', 'tivibro.gridSort', 'tivibro.mediaSection', 'tivibro.audioMemo', 'tivibro.subsMemo'],
+    OWN_ID = { 'tivibro.plex': 'cid', 'tivibro.jellyfin': 'cid' };
+  /* Settings of the device itself, kept as they are here when the backup comes from the other kind of device (an LG
+     TV's backup on an Android box, or the other way): the remote's (a Magic Remote's buttons, colour buttons above
+     all, aren't on a box's remote; keyAliases, the learned buttons, is this device's always: KEEP_LOCAL), and the
+     box's own player's, which an LG TV doesn't have. */
+  var REMOTE = ['keymap', 'remoteKind', 'boxPlayer', 'boxMatchRate', 'boxRate', 'boxRateWait', 'boxDecoder', 'boxTunnel', 'boxPass', 'boxStereo', 'boxBuffer'];
+  function platform() { return typeof Platform !== 'undefined' && Platform.android ? 'android' : 'webos'; }
   var FILE = /^tivibro-file:[a-f0-9]{16}$/;   // a playlist sent as a file (Store.isFile)
   var FILES_MAX = 12 * 1024 * 1024;   // gzipped and in base64: a sealed backup must still fit the restore's 25 MB
 
@@ -1071,11 +1089,36 @@ var Backup = (function () {
     return Promise.all(s.playlists.map(function (p) {
       return Store.bigGet('snaps:' + p.id).then(function (l) { if (Array.isArray(l) && l.length) snaps[p.id] = l; }, function () {});
     })).then(function () { return packFiles(s.playlists); }).then(function (f) {
-      var b = { app: 'TiviBro', kind: 'backup', format: 2, version: TIVIBRO_VERSION, created: new Date().toISOString(), settings: s, edits: edits, snaps: snaps };
+      var b = { app: 'TiviBro', kind: 'backup', format: 2, version: TIVIBRO_VERSION, platform: platform(), created: new Date().toISOString(), settings: s, edits: edits, snaps: snaps, accounts: accounts() };
       if (Object.keys(f.files).length) b.files = f.files;
       if (f.left.length) { b.filesLeft = f.left; Log.warn('backup', f.left.length + ' playlist file(s) left out of the backup'); }
       return b;
     });
+  }
+  // ACCOUNTS as they are on this TV: { key: the stored text }, those that hold anything.
+  function accounts() {
+    var out = {};
+    ACCOUNTS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v && v !== '{}' && v !== 'null') out[k] = v; } catch (e) {} });
+    return out;
+  }
+  /* The backup's accounts in place of this TV's (a backup without them, from before, leaves this TV's alone).  The
+     client id that names this TV to Plex or Jellyfin stays this TV's (OWN_ID); without one here, a new one is made. */
+  function restoreAccounts(a) {
+    var n = 0;
+    ACCOUNTS.forEach(function (k) {
+      var v = a && a[k];
+      if (typeof v !== 'string' || !v) return;
+      var own = OWN_ID[k];
+      if (own) {
+        try {
+          var o = JSON.parse(v), mine = (JSON.parse(localStorage.getItem(k) || 'null') || {})[own];
+          if (mine) o[own] = mine; else delete o[own];
+          v = JSON.stringify(o);
+        } catch (e) { return; }
+      }
+      try { localStorage.setItem(k, v); n++; } catch (e) { Log.warn('backup', 'Could not restore ' + k + ': ' + e.message); }
+    });
+    return n;
   }
   function check(b) {
     if (!b || b.app !== 'TiviBro' || b.kind !== 'backup') throw new Error('This is not a TiviBro backup file.');
@@ -1091,14 +1134,18 @@ var Backup = (function () {
     Store.freeze();
     var cur = Store.settings, next = JSON.parse(JSON.stringify(b.settings));
     KEEP_LOCAL.forEach(function (k) { if (cur[k] != null) next[k] = cur[k]; });
+    // A backup from the other kind of device (one without a platform is an LG TV's): this device's remote stays.
+    var other = (b.platform || 'webos') !== platform();
+    if (other) REMOTE.forEach(function (k) { if (cur[k] !== undefined) next[k] = cur[k]; else delete next[k]; });
     if (!next.playlists.some(function (p) { return p.id === next.active; })) next.active = next.playlists[0] ? next.playlists[0].id : '';
     // Old edits for playlists that are not in the backup are left alone; the backup's replace the rest.
     Object.keys(b.edits || {}).forEach(function (id) { if (b.edits[id]) localStorage.setItem('tivibro.edits.' + id, JSON.stringify(b.edits[id])); });
     localStorage.setItem('tivibro.settings', JSON.stringify(next));
-    Log.info('backup', 'Restored a backup from ' + b.created + ' with ' + next.playlists.length + ' playlist(s)');
+    var acc = restoreAccounts(b.accounts);
+    Log.info('backup', 'Restored a backup from ' + b.created + ' with ' + next.playlists.length + ' playlist(s)' + (other ? ' (from ' + (b.platform || 'webos') + ': this device\'s remote and player settings kept)' : '') + (acc ? ' and ' + acc + ' account and service record(s) (My media, Plex, Jellyfin, OpenSubtitles and their choices)' : ''));
     var snaps = b.snaps || {};
     return Promise.all(Object.keys(snaps).map(function (id) { return Array.isArray(snaps[id]) ? Store.bigSet('snaps:' + id, snaps[id]).catch(function () {}) : null; }))
-      .then(function () { return { playlists: next.playlists.length }; });
+      .then(function () { return { playlists: next.playlists.length, accounts: acc }; });
   }
   return { create: create, restore: restore, check: check };
 })();

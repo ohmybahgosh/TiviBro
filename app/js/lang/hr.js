@@ -1812,7 +1812,6 @@ I18n.add('hr', {
   "Select one to stop hiding it.": "Odaberi jedan da ga prestaneš skrivati.",
   "Select one to unblock it.": "Odaberi jedan da ga odblokiraš.",
   "Select several…": "Odaberi nekoliko…",
-  "Select to replace it.  It stays on this TV, out of backups.": "Odaberi za zamjenu.  Ostaje na ovom TV-u, izvan sigurnosnih kopija.",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "Umjesto toga pošalji datoteku iz TiviBro aplikacije na mobitelu (daljinski, pored onoga što se reproducira) ili iz Pregleda u web uređivaču.",
   "Send a report now": "Pošalji izvješće sada",
   "Send with the log": "Pošalji sa zapisnikom",
@@ -3519,5 +3518,17 @@ I18n.add('hr', {
   "Tunneled playback": "Tunelirana reprodukcija",
   "Video decoder": "Video dekoder",
   "Wait after switching": "Čekaj nakon prebacivanja",
-  "While playing": "Tijekom reprodukcije"
+  "While playing": "Tijekom reprodukcije",
+  "Select to replace it.  Backups carry it, encrypted.": "Odaberi za zamjenu.  Sigurnosne kopije ga sadrže, šifriranog.",
+  "Drive": "Pogon",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Kanal koji gledaš preko cijelog zaslona stalno sprema na uređaj ili mrežnu mapu, pa se ◀ vraća na ono što si upravo propustio bez prethodne pauze (kao snimač).  Kanali kreću sekundu-dvije sporije.  Treba uključiti pauziranje TV-a uživo.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Pauza zadržava kanal, a Reproduciraj nastavlja gdje si stao, s ◀ ▶ za kretanje naprijed i natrag, do 2 sata na uređaju ili mrežnoj mapi.  Isključeno: pauza traje koliko i međuspremnik playera, zatim je Reproduciraj uživo.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Snimaj u mapu na mreži (PC, Mac ili NAS) umjesto na uređaj.  Odaberi jednu od knjižnica Moji mediji na Windows dijeljenju ili WebDAV-u.  I pauza uživo ide tamo.",
+  "The box": "Uređaj",
+  "The box's storage": "Pohrana uređaja",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Kamo na uređaju idu snimke i pauza uživo: njegova pohrana, USB pogon ili SD kartica.",
+  "With both the box's drive and a network share, where new recordings go.": "Kad postoje i pogon uređaja i mrežna mapa: kamo idu nove snimke.",
+  "{d}, {x} free of {y}": "{d}, slobodno {x} od {y}",
+  "Decoded surround as stereo": "Dekodirani surround kao stereo",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Surround koji uređaj sam dekodira (AAC, Opus ili FLAC s više od dva kanala, iz Plexa ili Mojih medija) izlazi kao stereo, koji prima svaki televizor i soundbar.  Isključeno: svi kanali, za prijemnik na HDMI-ju uređaja koji prima višekanalni zvuk; na televizoru može pucketati."
 });

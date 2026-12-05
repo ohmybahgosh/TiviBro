@@ -3,7 +3,7 @@
    (service/jellyfin.js) answers their Plex-shaped calls from the Jellyfin server.  Unlike Plex there's no account
    over the servers: each server keeps its own sign-in (a token and the user), found on the network or typed, and
    signed in to with Quick Connect (a code approved in a Jellyfin app) or a name and password.  Kept on this TV only
-   (localStorage 'tivibro.jellyfin', out of backups and logs).  Nothing shows in the menu, the phone app or the web
+   (localStorage 'tivibro.jellyfin', out of logs; in backups, which are encrypted: webedit.js Backup).  Nothing shows in the menu, the phone app or the web
    editor until a server and a library are added in Settings > Jellyfin (Jellyfin.added()).  Chromium 53-compatible. */
 var Jellyfin = (function () {
   'use strict';

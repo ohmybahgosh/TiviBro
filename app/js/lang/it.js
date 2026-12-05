@@ -1618,7 +1618,6 @@ I18n.add('it', {
   "Select one to stop hiding it.": "Selezionane uno per non nasconderlo più.",
   "Select one to unblock it.": "Selezionane uno per sbloccarlo.",
   "Select several…": "Seleziona più elementi…",
-  "Select to replace it.  It stays on this TV, out of backups.": "Seleziona per sostituirlo.  Resta su questa TV, fuori dai backup.",
   "Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor's Overview instead.": "Invia invece un file dall'app TiviBro per telefono (il telecomando, accanto a ciò che è in riproduzione) o dalla Panoramica dell'editor web.",
   "Send a report now": "Invia una segnalazione ora",
   "Send with the log": "Invia con il log",
@@ -3532,5 +3531,17 @@ I18n.add('it', {
   "Tunneled playback": "Riproduzione in tunnel",
   "Video decoder": "Decoder video",
   "Wait after switching": "Attesa dopo il cambio",
-  "While playing": "Durante la riproduzione"
+  "While playing": "Durante la riproduzione",
+  "Select to replace it.  Backups carry it, encrypted.": "Seleziona per sostituirlo.  I backup lo includono, cifrato.",
+  "Drive": "Unità",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.": "Tiene il canale che guardi a schermo intero sul box o su una cartella di rete per tutto il tempo, così ◀ torna a qualcosa che hai appena perso senza mettere prima in pausa (come un videoregistratore).  I canali partono uno o due secondi più lenti.  Serve Pausa della TV in diretta attiva.",
+  "Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player's buffer, then Play is live.": "Pausa trattiene il canale e Riproduci riprende da dove ti sei fermato, con ◀ ▶ per andare avanti e indietro, fino a 2 ore sul box o su una cartella di rete.  Disattivato: la pausa dura quanto il buffer del player, poi Riproduci è in diretta.",
+  "Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.": "Registra su una cartella della tua rete (PC, Mac o NAS) invece che sul box.  Scegli una delle tue librerie I miei media su una cartella Windows o WebDAV.  Anche la pausa in diretta va lì.",
+  "The box": "Il box",
+  "The box's storage": "Memoria del box",
+  "Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.": "Dove vanno sul box le registrazioni e la pausa in diretta: la sua memoria, un'unità USB o una scheda SD.",
+  "With both the box's drive and a network share, where new recordings go.": "Con l'unità del box e una cartella di rete, dove vanno le nuove registrazioni.",
+  "{d}, {x} free of {y}": "{d}, {x} liberi su {y}",
+  "Decoded surround as stereo": "Surround decodificato in stereo",
+  "Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box's HDMI that takes multichannel sound; on a TV it can crackle.": "Il surround che il box decodifica da sé (AAC, Opus o FLAC con più di due canali, da Plex o I miei media) esce in stereo, che ogni TV e soundbar accetta.  Disattivato: tutti i canali, per un ricevitore sull'HDMI del box che accetta audio multicanale; su una TV può gracchiare."
 });

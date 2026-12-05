@@ -52,6 +52,8 @@ var Settings = (function () {
     out.push(head('Sound'));
     out.push(toggle('Surround sound to the receiver', 'Dolby and DTS go to your soundbar or receiver as they are (passthrough).  Off: the box makes stereo sound itself, for TVs and soundbars that go silent with surround.',
       function () { return s.boxPass !== false; }, function (v) { s.boxPass = v; save(); }));
+    out.push(toggle('Decoded surround as stereo', 'Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box\'s HDMI that takes multichannel sound; on a TV it can crackle.',
+      function () { return s.boxStereo !== false; }, function (v) { s.boxStereo = v; save(); }));
     out.push(head('Buffer'));
     out.push(choice('Buffer before playing', 'How much video the box keeps ahead.  Larger rides out a shaky connection; smaller starts channels sooner.',
       ['small', 'normal', 'large'], ['Smaller', 'Normal', 'Larger'], function () { return s.boxBuffer || 'normal'; }, function (v) { s.boxBuffer = v; save(); }));
@@ -523,7 +525,7 @@ var Settings = (function () {
     var out = [];
     // Not set up yet: the step-by-step setup (subs.js setup()), which also comes to the phone app.
     if (!Subs.configured) out.push(action('Set up OpenSubtitles…', 'Free, about two minutes: an account, a key for TiviBro, and you\'re done.  Easiest with the TiviBro phone app open on this page.', function () { Subs.setup(0, function () { build(); }); }, function () { return 'Not set up'; }));
-    else out.push(action('OpenSubtitles key saved', 'Select to replace it.  It stays on this TV, out of backups.', function () {
+    else out.push(action('OpenSubtitles key saved', 'Select to replace it.  Backups carry it, encrypted.', function () {
       UI.prompt('OpenSubtitles API key', '', function (k) { try { Subs.setKey(k); U.toast(k.trim() ? 'API key saved' : 'API key removed'); build(); } catch (e) { U.toast(e.message, 7000); } }, I18n.t('Empty removes it.  Typing is easier from the phone app.'), true);
     }, function () { return Subs.configured ? 'Saved' : 'Not set'; }));
     if (Subs.configured) out.push(action('Test OpenSubtitles key', 'Asks OpenSubtitles now whether the saved key (and your sign-in) work.', function () { U.toast('Checking with OpenSubtitles…'); Subs.test().then(function (m) { U.toast(m, 7000); live(); }, function (e) { U.toast(e.message, 8000); }); }));
@@ -3257,12 +3259,14 @@ var Settings = (function () {
     out[out.length - 1].value = function () {
       var x = R && R.space, sh = R && R.share, shName = sh ? sh.name || sh.host : '';
       var shText = sh ? T('Network share: {x}', { x: shName }) + (sh.freeMB > 0 ? ', ' + T('{x} free', { x: gb(sh.freeMB) }) : '') : '';
+      // On a box: the drive by its own name (the box's storage, a USB drive, an SD card; record.js drives()).
+      if (x && onBox()) return T('{d}, {x} free of {y}', { d: x.name || T('The box\'s storage'), x: gb(x.freeMB), y: gb(x.totalMB) }) + (sh ? '  ·  ' + shText : '');
       return x ? T('USB drive, {x} free of {y}', { x: gb(x.freeMB), y: gb(x.totalMB) }) + (sh ? '  ·  ' + shText : '') : sh ? shText : R && R.canPause() ? T('No USB drive: pause uses the TV\'s own storage (10 minutes)') : T('No USB drive');
     };
     // webOS words for a TV with no drive or share yet: a box always has its own storage (TIVIBRO_DRIVES), so not there.
     if (!sp && !(R && R.share) && !onBox()) out.push(info('Record to a USB drive on a rooted TV, or to a network share on any TV.  webOS keeps USB drives from apps installed in developer mode; on a rooted TV (the Homebrew Channel) TiviBro\'s helper reaches them.  A network share works without root: a Windows or Samba share (a PC, Mac, NAS or router) or WebDAV (Synology, QNAP, TrueNAS, Unraid, Nextcloud).  Add it as a library in My media, then choose it below.  Live pause then goes there too, for hours.  Without either, live pause keeps up to 10 minutes in the TV\'s own storage.', ''));
     // A network share: a WebDAV or Windows (SMB) library from My media (its address and login).
-    if (R) out.push(action('Network share', 'Record to a share on your network (a PC, Mac or NAS): no USB drive or root needed.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.', function () {
+    if (R) out.push(action('Network share', onBox() ? T('Record to a share on your network (a PC, Mac or NAS) instead of the box.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.') : T('Record to a share on your network (a PC, Mac or NAS): no USB drive or root needed.  Choose one of your My media libraries on a Windows share or WebDAV.  Live pause goes there too.'), function () {
       var libs = typeof MediaStore !== 'undefined' ? MediaStore.sources().filter(function (x) { return x.type === 'webdav' || x.type === 'smb'; }) : [];
       var items = libs.map(function (x) { var where = x.type === 'smb' ? '\\\\' + (x.host || x.server) + '\\' + x.share : x.address; return { label: x.name || where, icon: 'folder', sub: where, action: function () {
         U.toast(T('Checking that TiviBro can write there…'), 3000);
@@ -3274,11 +3278,11 @@ var Settings = (function () {
     }, function () { var sh = R.share; return sh ? (sh.name || sh.host) + ' ›' : T('None') + ' ›'; }));
     /* A drive with two or more partitions (discussion #199): which one recordings and live pause use.  The list is
        what the helper last said; the first partition is used until one is picked. */
-    if (R && R.parts && R.parts.length > 1) out.push(choice('USB drive', 'The drive\'s partition recordings and live pause go to.', R.parts.map(function (d) { return d.name; }),
+    if (R && R.parts && R.parts.length > 1) out.push(choice(onBox() ? T('Drive') : T('USB drive'), onBox() ? T('Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.') : T('The drive\'s partition recordings and live pause go to.'), R.parts.map(function (d) { return d.name; }),
       R.parts.map(function (d) { return d.name + (d.freeMB >= 0 ? '  ·  ' + T('{x} free', { x: gb(d.freeMB) }) : ''); }),
       function () { return R.pick && R.parts.some(function (d) { return d.name === R.pick; }) ? R.pick : R.parts[0].name; },
       function (v) { R.setDrive(v).then(build, function (e) { U.toast(e && e.message || 'No answer from the helper', 6000); }); }));
-    if (R && R.share && sp) out.push(choice('Record to', 'With both a USB drive and a network share, where new recordings go.', ['', 'share'], ['USB drive', 'Network share'],
+    if (R && R.share && sp) out.push(choice('Record to', onBox() ? T('With both the box\'s drive and a network share, where new recordings go.') : T('With both a USB drive and a network share, where new recordings go.'), ['', 'share'], [onBox() ? T('The box') : T('USB drive'), T('Network share')],
       function () { return s.recTo === 'share' ? 'share' : ''; }, function (v) { s.recTo = v; save(); }));
     if (R) out.push(action('Open Recordings', 'Watch, stop, cancel or delete recordings.', function () { Views.switchTab('recordings'); }, function () { var n = R.recs.length; return n ? n + ' ›' : '›'; }));
     out.push(head('Recording'));
@@ -3292,11 +3296,11 @@ var Settings = (function () {
       UI.confirm(T('Delete {n} watched recordings?', { n: done.length }), 'Delete', function () { (function one(i) { if (i >= done.length) { U.toast(T('Deleted {n} recordings', { n: done.length })); return build(); } R.remove(done[i].id).then(function () { one(i + 1); }, function () { one(i + 1); }); })(0); });
     }));
     out.push(head('Live pause'));
-    out.push(toggle('Pause live TV', 'Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it.  On a USB drive (a rooted TV) or a network share it keeps up to 2 hours; without either, up to 10 minutes in the TV\'s own storage.  Off: pause holds for as long as the player\'s buffer, then Play is live.',
+    out.push(toggle('Pause live TV', onBox() ? T('Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it, up to 2 hours on the box or a network share.  Off: pause holds for as long as the player\'s buffer, then Play is live.') : T('Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it.  On a USB drive (a rooted TV) or a network share it keeps up to 2 hours; without either, up to 10 minutes in the TV\'s own storage.  Off: pause holds for as long as the player\'s buffer, then Play is live.'),
       function () { return s.livePause !== false; }, function (v) { s.livePause = v; save(); }));
     if (R && R.share && !sp) out.push(toggle('Live pause on the network share', 'Keeps paused TV on the share chosen for recordings, up to 2 hours.  Off: the TV\'s own storage, 10 minutes.',
       function () { return R.pauseShare; }, function (v) { R.setSharePause(v).then(build, function (e) { U.toast(e && e.message || 'No answer from the helper', 6000); }); }));
-    out.push(choice('Rewind buffer', 'Keeps the channel you watch fullscreen on the USB drive or network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower, and the drive or share is written all the time.  Needs Pause live TV on, and a USB drive or a network share.',
+    out.push(choice('Rewind buffer', onBox() ? T('Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower.  Needs Pause live TV on.') : T('Keeps the channel you watch fullscreen on the USB drive or network share the whole time, so ◀ goes back to something you just missed without pausing first (like a DVR).  Channels start a second or two slower, and the drive or share is written all the time.  Needs Pause live TV on, and a USB drive or a network share.'),
       [0, 30, 60, 120], ['Off', '30 minutes', '1 hour', '2 hours'], function () { return +s.rewindBuffer || 0; }, function (v) { s.rewindBuffer = v; save(); }));
     out.push(head('Buttons'));
     out.push(info('A Magic Remote has no Pause or REC button: in fullscreen, OK opens the quick menu, which starts with Pause, Rewind and Record, and in the guide Hold OK has Record.  On a remote with ● REC, it records what\'s on (in the guide, the programme you\'re on).  Any button can be set to Record or Recordings: Remote and buttons.', ''));

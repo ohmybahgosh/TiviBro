@@ -55,12 +55,15 @@ var BoxVideo = (function () {
     var m = String(mime || '').toLowerCase().replace(/^audio\//, '');
     return m === 'vnd.dts' || m === 'vnd.dts.hd' ? 'dts' : m === 'true-hd' ? 'truehd' : m === 'mp4a-latm' ? 'aac' : m;
   }
+  /* The page's width in CSS pixels, as wide as the WebView: the layout's, not window.innerWidth, which on a Shield
+     said 2009 for a 1920 page (the zoomed-out viewport) and put the box's picture short of the right and bottom. */
+  function pageWidth() { return (document.documentElement && document.documentElement.clientWidth) || window.innerWidth; }
   /* The picture where the video element is, sent when it moved (the guide's corner, full screen, a preview). */
   function place() {
-    var r = att.video.getBoundingClientRect(), k = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), window.innerWidth].join(',');
+    var r = att.video.getBoundingClientRect(), k = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), pageWidth()].join(',');
     if (k === att.rect) return;
     att.rect = k;
-    Platform.box.rect(r.left, r.top, r.width, r.height, window.innerWidth);
+    Platform.box.rect(r.left, r.top, r.width, r.height, pageWidth());
     under(r);
   }
   /* The page under the picture made see-through too: on webOS the video element is drawn over what lies beneath it,
@@ -214,7 +217,7 @@ var BoxVideo = (function () {
       if (t.gone || !el.isConnected) return;
       var r = el.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
       if (k === t.rect) return;
-      t.rect = k; Platform.box.tileRect(id, r.left, r.top, r.width, r.height, window.innerWidth);
+      t.rect = k; Platform.box.tileRect(id, r.left, r.top, r.width, r.height, pageWidth());
       undo(t.hid);
       // Its box and the page around it see-through (as clear() does for the main video), and what lies under it.
       for (var a = el.parentNode; a && a.style; a = a.parentNode) { t.hid.push([a, a.style.visibility, a.style.background]); a.style.background = 'transparent'; }

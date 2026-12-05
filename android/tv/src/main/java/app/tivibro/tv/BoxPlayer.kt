@@ -23,6 +23,8 @@ import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.common.audio.ChannelMixingAudioProcessor
+import androidx.media3.common.audio.ChannelMixingMatrix
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
@@ -120,6 +122,9 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         matchRate = rateMode != "off"; keepMode = rateMode == "stay"
         rateWait = box.optInt("wait", 0).coerceIn(0, 10)
         val syncUs = box.optLong("sync", 0L).coerceIn(-5000L, 5000L) * 1000L
+        /* Surround the box decodes itself (AAC 7.1 from a Plex movie, Opus, FLAC) as stereo: played as 8 channels of
+           PCM on the Shield into a TV, the sound crackled with underruns.  Dolby passed on is untouched. */
+        val stereo = box.optBoolean("stereo", true)
         val shaping = BoxSound.wanted(fx)
         val decodeHere = shaping || !box.optBoolean("pass", true)
         /* The box's decoders first; sound the box can't decode goes to the receiver as it is (passthrough), as the box's
@@ -128,8 +133,11 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val renderers = object : DefaultRenderersFactory(ctx) {
             @Suppress("DEPRECATION")
             override fun buildAudioSink(context: android.content.Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? {
-                val sink = if (!decodeHere) super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
-                    else DefaultAudioSink.Builder().setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES).build()
+                // Decoded surround to stereo (stereo on): before, unless the page asks for every channel.
+                val b = DefaultAudioSink.Builder(context).setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                if (stereo) b.setAudioProcessors(arrayOf(downmix()))
+                if (decodeHere) b.setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
+                val sink: AudioSink? = b.build()
                 /* Audio sync (the page's Audio sync, ms, sound later when positive): the picture follows the sound's
                    clock, so the clock is reported that much ahead and the picture shows that much sooner against the
                    sound.  Works for passed-on Dolby too, which the WebView can't play to move. */
@@ -181,6 +189,30 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         tick()
     }
 
+    /* Mixing 6 or 8 decoded channels (Android's order: front left, front right, centre, LFE, back left, back right,
+       then side left, side right) into stereo, the centre (voices) and the rest at -3 dB, the LFE left out, scaled
+       so a loud scene doesn't clip. */
+    private fun downmix(): ChannelMixingAudioProcessor {
+        val p = ChannelMixingAudioProcessor()
+        fun matrix(n: Int): ChannelMixingMatrix {
+            val c = FloatArray(n * 2)
+            fun put(ch: Int, l: Float, r: Float) { c[ch * 2] = l; c[ch * 2 + 1] = r }
+            val m = 0.707f
+            put(0, 1f, 0f); put(1, 0f, 1f); put(2, m, m); put(3, 0f, 0f); put(4, m, 0f); put(5, 0f, m)
+            if (n == 8) { put(6, m, 0f); put(7, 0f, m) }
+            val sum = 1f + m + m + (if (n == 8) m else 0f)
+            for (i in c.indices) c[i] /= sum
+            return ChannelMixingMatrix(n, 2, c)
+        }
+        p.putChannelMixingMatrix(ChannelMixingMatrix.createForConstantGain(1, 2))
+        p.putChannelMixingMatrix(ChannelMixingMatrix.createForConstantGain(2, 2))
+        p.putChannelMixingMatrix(matrix(6))
+        p.putChannelMixingMatrix(matrix(8))
+        // Other counts (3, 4, 5, 7 channels) as they are: a count with no matrix would stop the sound altogether.
+        for (n in listOf(3, 4, 5, 7)) p.putChannelMixingMatrix(ChannelMixingMatrix(n, n, FloatArray(n * n) { if (it / n == it % n) 1f else 0f }))
+        return p
+    }
+
     fun play() { player?.play(); tick() }
     fun pause() { player?.pause(); tick() }
     fun seek(sec: Double) { player?.seekTo((sec * 1000).toLong().coerceAtLeast(0)); tick() }
@@ -203,10 +235,26 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     /* The picture where the page's video element is: its rectangle in the page's CSS pixels, and the page's width
        (window.innerWidth), so it scales to the WebView's real pixels whatever the box's density. */
     fun rect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) {
-        val sv = surface ?: return
         val k = if (pageWidth > 0) web.width / pageWidth else 1.0
-        val lp = FrameLayout.LayoutParams((w * k).toInt().coerceAtLeast(1), (h * k).toInt().coerceAtLeast(1))
-        lp.leftMargin = (x * k).toInt(); lp.topMargin = (y * k).toInt()
+        area = intArrayOf((x * k).toInt(), (y * k).toInt(), (w * k).toInt().coerceAtLeast(1), (h * k).toInt().coerceAtLeast(1))
+        fit()
+    }
+    /* The picture inside the page's rectangle at the video's own shape, bars where it doesn't fill (as the page's video
+       element shows it): the surface was stretched to the rectangle, and a 2.39:1 film looked squeezed (seen on the
+       Shield with a Plex movie).  Again when the video's size is known or changes. */
+    private var area: IntArray? = null
+    private fun fit() {
+        val sv = surface ?: return
+        val a = area ?: return
+        var x = a[0]; var y = a[1]; var w = a[2]; var h = a[3]
+        val vs = player?.videoSize
+        if (vs != null && vs.width > 0 && vs.height > 0) {
+            val shape = vs.width * vs.pixelWidthHeightRatio / vs.height
+            if (w.toFloat() / h > shape) { val nw = (h * shape).toInt(); x += (w - nw) / 2; w = nw }
+            else { val nh = (w / shape).toInt(); y += (h - nh) / 2; h = nh }
+        }
+        val lp = FrameLayout.LayoutParams(w.coerceAtLeast(1), h.coerceAtLeast(1))
+        lp.leftMargin = x; lp.topMargin = y
         sv.layoutParams = lp
     }
 
@@ -282,7 +330,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         }
         override fun onTracksChanged(tracks: Tracks) { pickCaptions(tracks) }
         override fun onCues(cueGroup: CueGroup) { cues = cueGroup.cues; tick() }
-        override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { if (matchRate) matchMode() }
+        override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { fit(); if (matchRate) matchMode() }
         override fun onPlayerError(e: PlaybackException) { error = e.errorCodeName + ": " + (e.message ?: ""); errorCode = e.errorCode; tick() }
     }
 
