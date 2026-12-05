@@ -210,6 +210,9 @@ class TvActivity : Activity() {
             true
         } catch (e: Exception) { false }
 
+        /** Open TiviBro when the box turns on (Settings > Playback > The box's player): kept for BootReceiver. */
+        @JavascriptInterface fun setBootOpen(on: Boolean) { BootReceiver.setOpen(app, on) }
+
         /** Leaves TiviBro (the page's Exit). */
         @JavascriptInterface fun exit() { activity.runOnUiThread { activity.finish() } }
 

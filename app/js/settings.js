@@ -54,6 +54,10 @@ var Settings = (function () {
       function () { return s.boxPass !== false; }, function (v) { s.boxPass = v; save(); }));
     out.push(toggle('Decoded surround as stereo', 'Surround the box decodes itself (AAC, Opus or FLAC with more than two channels, from Plex or My media) goes out as stereo, which every TV and soundbar takes.  Off: every channel, for a receiver on the box\'s HDMI that takes multichannel sound; on a TV it can crackle.',
       function () { return s.boxStereo !== false; }, function (v) { s.boxStereo = v; save(); }));
+    out.push(head('The box'));
+    // Open at power-on (BootReceiver): Android 10 and later need Display over other apps for it, asked here.
+    out.push(toggle('Open TiviBro when the box turns on', 'Like a TV box\'s own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn\'t yet.',
+      function () { return !!s.bootOpen; }, function (v) { s.bootOpen = v; Store.saveSettings(); Platform.setBootOpen(v); if (v && Platform.overlay() === false && !Platform.askOverlay()) U.toast(T('This box has no such setting')); }));
     out.push(head('Buffer'));
     out.push(choice('Buffer before playing', 'How much video the box keeps ahead.  Larger rides out a shaky connection; smaller starts channels sooner.',
       ['small', 'normal', 'large'], ['Smaller', 'Normal', 'Larger'], function () { return s.boxBuffer || 'normal'; }, function (v) { s.boxBuffer = v; save(); }));

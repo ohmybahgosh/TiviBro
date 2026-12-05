@@ -17,6 +17,8 @@ var Platform = (function () {
   /* Reminders bringing TiviBro forward on a box: Android allows it only with "Display over other apps" on for TiviBro.
      overlay(): on or not (null off a box); askOverlay(): opens the box's page for it (false when it has none). */
   function overlay() { try { return A && A.overlay ? !!A.overlay() : null; } catch (e) { return null; } }
+  // Open TiviBro when the box turns on (android/tv BootReceiver); nothing off a box.
+  function setBootOpen(on) { try { if (A && A.setBootOpen) A.setBootOpen(!!on); } catch (e) {} }
   function askOverlay() { try { return !!(A && A.askOverlay && A.askOverlay()); } catch (e) { return false; } }
   // When the app was installed or updated on the box (ms), 0 when unknown: an update ends the running TiviBro.
   function updatedAt() { try { return A && A.updatedAt ? +A.updatedAt() || 0 : 0; } catch (e) { return 0; } }
@@ -93,6 +95,6 @@ var Platform = (function () {
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
-    device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay
+    device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen
   };
 })();

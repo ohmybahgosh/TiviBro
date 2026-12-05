@@ -15,12 +15,28 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != "android.intent.action.LOCKED_BOOT_COMPLETED") return
         Reminders.reschedule(context)                          // alarms don't survive a restart
+        /* Open TiviBro at power-on, as a box's own TV app would (the page's setting, setOpen).  Android 10 and later
+           let an app open a screen from here only with "Display over other apps" allowed for it. */
+        if (opens(context) && (Build.VERSION.SDK_INT < 29 || android.provider.Settings.canDrawOverlays(context))) {
+            try {
+                context.startActivity(Intent(context, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                Log.i("TiviBroHelper", "opened at power-on")
+                return                                         // TiviBro starts the helper itself
+            } catch (e: Exception) { Log.w("TiviBroHelper", "could not open at power-on", e) }
+        }
         if (!due(context)) return
         val start = Intent(context, HelperService::class.java)
         try {
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(start) else context.startService(start)
             Log.i("TiviBroHelper", "started at power-on: a recording is due")
         } catch (e: Exception) { Log.w("TiviBroHelper", "could not start at power-on", e) }
+    }
+
+    companion object {
+        private const val PREFS = "tivibro-boot"
+        // The page's choice: open TiviBro when the box turns on.
+        fun setOpen(c: Context, on: Boolean) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("open", on).apply() }
+        fun opens(c: Context): Boolean = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("open", false)
     }
 
     // A recording scheduled or running that hasn't ended (boot.json's until is later than now).

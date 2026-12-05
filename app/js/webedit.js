@@ -1045,7 +1045,7 @@ var Backup = (function () {
      TV's backup on an Android box, or the other way): the remote's (a Magic Remote's buttons, colour buttons above
      all, aren't on a box's remote; keyAliases, the learned buttons, is this device's always: KEEP_LOCAL), and the
      box's own player's, which an LG TV doesn't have. */
-  var REMOTE = ['keymap', 'remoteKind', 'boxPlayer', 'boxMatchRate', 'boxRate', 'boxRateWait', 'boxDecoder', 'boxTunnel', 'boxPass', 'boxStereo', 'boxBuffer'];
+  var REMOTE = ['keymap', 'remoteKind', 'boxPlayer', 'boxMatchRate', 'boxRate', 'boxRateWait', 'boxDecoder', 'boxTunnel', 'boxPass', 'boxStereo', 'boxBuffer', 'bootOpen'];
   function platform() { return typeof Platform !== 'undefined' && Platform.android ? 'android' : 'webos'; }
   var FILE = /^tivibro-file:[a-f0-9]{16}$/;   // a playlist sent as a file (Store.isFile)
   var FILES_MAX = 12 * 1024 * 1024;   // gzipped and in base64: a sealed backup must still fit the restore's 25 MB
