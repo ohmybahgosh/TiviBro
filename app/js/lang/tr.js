@@ -3576,5 +3576,9 @@ I18n.add('tr', {
   "The box is set to {x}.": "Kutu {x} olarak ayarlı.",
   "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "Burada bir dil seçmezseniz TiviBro televizyonun dilini kullanır.  Henüz çevrilmemiş yerler İngilizce görünür.",
   "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "Burada bir dil seçmezseniz TiviBro kutunun dilini kullanır.  Henüz çevrilmemiş yerler İngilizce görünür.",
-  "In the Android app": "Android uygulamasında"
+  "In the Android app": "Android uygulamasında",
+  "Automatic: the box's language": "Otomatik: kutunun dili",
+  "This box's name": "Bu kutunun adı",
+  "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Yerleşik oynatıcı, TV oynatıcısı ve kutunun kendi oynatıcısı için video, HDR ve ses biçimleri.",
+  "What this box can play": "Bu kutunun oynatabildikleri"
 });

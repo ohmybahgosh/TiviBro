@@ -3576,5 +3576,9 @@ I18n.add('nl', {
   "The box is set to {x}.": "De box staat op {x}.",
   "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro gebruikt de taal van de tv, tenzij je hier een kiest.  Wat nog niet vertaald is, verschijnt in het Engels.",
   "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro gebruikt de taal van de box, tenzij je hier een kiest.  Wat nog niet vertaald is, verschijnt in het Engels.",
-  "In the Android app": "In de Android-app"
+  "In the Android app": "In de Android-app",
+  "Automatic: the box's language": "Automatisch: de taal van de box",
+  "This box's name": "Naam van deze box",
+  "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Video-, HDR- en geluidsformaten voor de ingebouwde speler, de tv-speler en de eigen speler van de box.",
+  "What this box can play": "Wat deze box kan afspelen"
 });

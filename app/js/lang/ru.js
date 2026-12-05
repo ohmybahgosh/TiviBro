@@ -3649,5 +3649,9 @@ I18n.add('ru', {
   "The box is set to {x}.": "На приставке выбран {x}.",
   "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro использует язык телевизора, если вы не выберете другой здесь.  То, что ещё не переведено, показывается по-английски.",
   "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro использует язык приставки, если вы не выберете другой здесь.  То, что ещё не переведено, показывается по-английски.",
-  "In the Android app": "В приложении для Android"
+  "In the Android app": "В приложении для Android",
+  "Automatic: the box's language": "Автоматически: язык приставки",
+  "This box's name": "Имя этой приставки",
+  "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Форматы видео, HDR и звука для встроенного плеера, плеера ТВ и собственного плеера приставки.",
+  "What this box can play": "Что воспроизводит эта приставка"
 });

@@ -2810,5 +2810,9 @@ I18n.add('fr', {
   "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro est dans la langue du téléviseur, sauf si vous en choisissez une ici.  Ce qui n'est pas encore traduit s'affiche en anglais.",
   "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro est dans la langue du boîtier, sauf si vous en choisissez une ici.  Ce qui n'est pas encore traduit s'affiche en anglais.",
   "The channels from the last load stay.": "Les chaînes du dernier chargement restent.",
-  "In the Android app": "Dans l'appli Android"
+  "In the Android app": "Dans l'appli Android",
+  "Automatic: the box's language": "Automatique : la langue du boîtier",
+  "This box's name": "Nom de ce boîtier",
+  "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Formats vidéo, HDR et son, pour le lecteur intégré, le lecteur de la TV et le lecteur du boîtier lui-même.",
+  "What this box can play": "Ce que ce boîtier peut lire"
 });

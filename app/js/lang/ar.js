@@ -3563,5 +3563,9 @@ I18n.add('ar', {
   "The box is set to {x}.": "الجهاز مضبوط على {x}.",
   "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "يستخدم TiviBro لغة التلفزيون ما لم تختر لغة هنا.  ما لم يُترجم بعد يظهر بالإنجليزية.",
   "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "يستخدم TiviBro لغة الجهاز ما لم تختر لغة هنا.  ما لم يُترجم بعد يظهر بالإنجليزية.",
-  "In the Android app": "في تطبيق Android"
+  "In the Android app": "في تطبيق Android",
+  "Automatic: the box's language": "تلقائي: لغة الجهاز",
+  "This box's name": "اسم هذا الجهاز",
+  "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "صيغ الفيديو وHDR والصوت للمشغل المدمج ومشغل التلفزيون ومشغل الجهاز نفسه.",
+  "What this box can play": "ما يستطيع هذا الجهاز تشغيله"
 });

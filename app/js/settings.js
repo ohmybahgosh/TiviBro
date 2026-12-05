@@ -72,7 +72,7 @@ var Settings = (function () {
     'Player engine', 'Stream format', 'Channels with their own format', 'Connection', 'Network helper', 'Buffer meter', 'Buffer info on demand', 'When a channel stops working',
     'HDR and Dolby Vision', 'Keep the picture while reconnecting', 'Black screen while switching', 'Show stream details in the info panel', 'Memory-safe playback', 'Fallback audio language',
     'Keep downloaded subtitles', 'Audio converter', 'Learn a button', 'Button tester', 'Reset every button', 'Detailed logging', 'User-Agent', 'Provider guide time offset',
-    'Reset watch time', 'View network helper log', 'Clear log', 'What this TV can play', 'Report a problem in the menu', 'Count this TV in the install numbers'];
+    'Reset watch time', 'View network helper log', 'Clear log', 'What this TV can play', 'What this box can play', 'Report a problem in the menu', 'Count this TV in the install numbers'];
   function advanced(it) { return !!(it && !it.head && !it.preview && !it.keep && ADV.indexOf(it.label) >= 0); }
   /* Headings added before a row, so no part of a page runs long on the TV (where each heading is a part of its
      own in the list on the left).  Only headings: every row stays where it was, and the phone and the web
@@ -2822,7 +2822,8 @@ var Settings = (function () {
     if (!/alpha|beta/i.test(TIVIBRO_VERSION)) out.push(toggle('Report a problem in the menu', 'Puts Report a problem at the bottom of the menu bar, one press from anywhere.', function () { return !!S().reportInMenu; }, function (v) { S().reportInMenu = v; save(); Views.buildTabs(); }));
     out.push(toggle('Detailed logging', 'Also logs every request and buffer event.  Turn on while chasing a problem.', function () { return Log.verbose; }, function (v) { Log.verbose = v; paint(); }));
     out.push(action('Clear log', '', function () { Log.clear(); U.toast('Log cleared'); }));
-    out.push(page('What this TV can play', 'Video, HDR and sound formats, for the built-in player and the TV player.', 'What this TV can play', function () {
+    var canPlay = onBox() ? 'What this box can play' : 'What this TV can play';
+    out.push(page(onBox() ? 'What this box can play' : 'What this TV can play', onBox() ? T('Video, HDR and sound formats, for the built-in player, the TV player and the box\'s own player.') : T('Video, HDR and sound formats, for the built-in player and the TV player.'), canPlay, function () {
       var o = [info(onBox() ? T('From the box\'s own answers: the built-in player and the TV player are the box\'s web view, the box\'s player is its own (Settings > Playback).') : T('From the TV\'s own answers plus what LG TVs are known to do.  Dolby Vision and DTS are not always reported correctly, so the known rules win.'), '')];
       Caps.report().forEach(function (r) { o.push(info(r[0], r[1])); });
       if (typeof Convert !== 'undefined') { convFresh(); o.push(convLine()); }

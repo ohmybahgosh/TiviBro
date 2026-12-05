@@ -3563,5 +3563,9 @@ I18n.add('hr', {
   "The box is set to {x}.": "Uređaj je postavljen na {x}.",
   "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro je na jeziku televizora osim ako ovdje ne odaberete drugi.  Ono što još nije prevedeno prikazuje se na engleskom.",
   "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro je na jeziku uređaja osim ako ovdje ne odaberete drugi.  Ono što još nije prevedeno prikazuje se na engleskom.",
-  "In the Android app": "U aplikaciji za Android"
+  "In the Android app": "U aplikaciji za Android",
+  "Automatic: the box's language": "Automatski: jezik uređaja",
+  "This box's name": "Naziv ovog uređaja",
+  "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Formati videa, HDR-a i zvuka za ugrađeni player, TV player i vlastiti player uređaja.",
+  "What this box can play": "Što ovaj uređaj može reproducirati"
 });

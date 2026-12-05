@@ -3563,5 +3563,9 @@ I18n.add('hi', {
   "The box is set to {x}.": "बॉक्स {x} पर सेट है।",
   "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "जब तक आप यहाँ कोई भाषा न चुनें, TiviBro टीवी की भाषा में रहता है।  जो अभी अनूदित नहीं है वह अंग्रेज़ी में दिखता है।",
   "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "जब तक आप यहाँ कोई भाषा न चुनें, TiviBro बॉक्स की भाषा में रहता है।  जो अभी अनूदित नहीं है वह अंग्रेज़ी में दिखता है।",
-  "In the Android app": "Android ऐप में"
+  "In the Android app": "Android ऐप में",
+  "Automatic: the box's language": "स्वचालित: बॉक्स की भाषा",
+  "This box's name": "इस बॉक्स का नाम",
+  "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "बिल्ट-इन प्लेयर, टीवी प्लेयर और बॉक्स के अपने प्लेयर के लिए वीडियो, HDR और साउंड फ़ॉर्मैट।",
+  "What this box can play": "यह बॉक्स क्या चला सकता है"
 });

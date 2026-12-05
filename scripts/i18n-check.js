@@ -19,6 +19,8 @@ const RULES = [
   // Settings and the tour: the label, and the line under it.
   new RegExp(`\\b(?:toggle|choice|action|page|tvOnly\\(action|phoneDoes\\('\\w+', action)\\(\\s*${STR}(?:\\s*,\\s*${STR})?`, 'g'),
   new RegExp(`\\b(?:head|info)\\(\\s*${STR}`, 'g'),
+  // A row whose words depend on the device: action(onBox() ? 'This box\'s name' : 'This TV\'s name', ...): both sides.
+  new RegExp(`\\b(?:toggle|choice|action|page|head|info|jump)\\(\\s*!?[A-Za-z_.]+\\(\\)\\s*\\?\\s*${STR}\\s*:\\s*${STR}`, 'g'),
   new RegExp(`\\b(?:label|sub|title|hint|empty)\\s*:\\s*${STR}`, 'g'),
   new RegExp(`\\b(?:U|UI)\\.(?:toast|menu|confirm|prompt|panel|pin|notify)\\(\\s*${STR}(?:\\s*,\\s*${STR})?`, 'g'),
   new RegExp(`\\bI18n\\.t\\(\\s*${STR}`, 'g'),
