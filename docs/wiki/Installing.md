@@ -9,6 +9,16 @@ The same TiviBro on Android TV and Google TV (Android 8 or newer: NVIDIA Shield,
 3. In Downloader, enter `tivibro.app/tv`, press Go, and choose **Install** when it's downloaded.
 4. Open TiviBro and add your playlist with the QR code on the first screen, or restore a backup from your LG TV.
 
+### Moving from your LG TV to a box (or back)
+
+1. **Back up the LG TV.**  In the TiviBro phone app: **Backups > Back up now**.  Or on a computer: open the web editor (its address is under **Settings > Phone app and web editor** on the TV), then **Backups and restore points > Download locked backup** and choose a passphrase.
+2. **Install TiviBro on the box:** type `tivibro.app/tv` into Downloader ([steps](#android-tv-google-tv-and-fire-tv)).
+3. **On the box's first screen**, choose **Set up or restore from a phone or computer** and scan the code with your phone (or open the address it shows on a computer).
+4. **Restore:** in the phone app, **Backups > Restore on** your box; on a computer, **Restore a backup**, pick the file and type the passphrase.
+5. TiviBro restarts with your playlists and logins, groups, favorites, names, guide matches, settings and accounts (Plex, Jellyfin, My media, Trakt, OpenSubtitles).  The box keeps its own remote buttons and player settings.
+
+It works the other way round too, and between two boxes or two TVs.
+
 From a computer: `adb install tivibro-tv-<version>.apk`, with the file from the [latest release](https://github.com/ohmybahgosh/TiviBro/releases).  Google Play and the Amazon Appstore come later.
 
 **This is the first release for boxes, so expect some bugs, and please report them:** Settings > System > **Report a problem**, then **Send a report now** (the box's log goes with it, logins and server names taken out) or **Report with my phone** to add what happened.  On a channel that won't play, hold OK on the error.  You can also open an issue on GitHub and pick Android TV or Fire TV in the form.

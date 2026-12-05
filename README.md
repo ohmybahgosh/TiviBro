@@ -55,6 +55,21 @@
 > [!TIP]
 > **🎉 New in alpha 278: TiviBro for Android TV, Google TV and Fire TV.**  The full TiviBro on a box, free, with the box's own player (Dolby, Atmos, DTS and TrueHD to your receiver, HDR and Dolby Vision, matching the frame rate) and Multiview with up to four live videos.  On a Fire TV, type `tivibro.app/tv` into Downloader.  [How to install](#android-tv-google-tv-and-fire-tv).  It's the first release for boxes, so expect some bugs, and please report them from **Settings > System > Report a problem** on the box.
 
+<a id="moving-from-an-lg-tv-to-a-box"></a>
+<details open>
+<summary><b>📦 Moving from your LG TV to a box (or back): one backup brings everything</b></summary>
+<br>
+
+1. **Back up the LG TV.**  In the TiviBro phone app: **Backups > Back up now**.  Or on a computer: open the web editor (its address is under **Settings > Phone app and web editor** on the TV), then **Backups and restore points > Download locked backup** and choose a passphrase.
+2. **Install TiviBro on the box:** type `tivibro.app/tv` into Downloader ([steps](#android-tv-google-tv-and-fire-tv)).
+3. **On the box's first screen**, choose **Set up or restore from a phone or computer** and scan the code with your phone (or open the address it shows on a computer).
+4. **Restore:** in the phone app, **Backups > Restore on** your box; on a computer, **Restore a backup**, pick the file and type the passphrase.
+5. TiviBro restarts with your playlists and logins, groups, favorites, names, guide matches, settings and accounts (Plex, Jellyfin, My media, Trakt, OpenSubtitles).  The box keeps its own remote buttons and player settings.
+
+It works the other way round too, and between two boxes or two TVs.
+
+</details>
+
 ## Highlights
 
 <table>
