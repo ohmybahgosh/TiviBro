@@ -3510,5 +3510,7 @@ I18n.add('nl', {
   "Two boxes": "Twee vakken",
   "Four boxes": "Vier vakken",
   "Take channels out first (Yellow), so two are left": "Haal eerst zenders weg (Geel), zodat er twee overblijven",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Deze login staat {n} verbinding tegelijk toe, dus een andere zender ervan kan nu niet spelen.  Een zender uit een andere playlist wel.", "Deze login staat {n} verbindingen tegelijk toe, dus een andere zender ervan kan nu niet spelen.  Een zender uit een andere playlist wel."]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Deze login staat {n} verbinding tegelijk toe, dus een andere zender ervan kan nu niet spelen.  Een zender uit een andere playlist wel.", "Deze login staat {n} verbindingen tegelijk toe, dus een andere zender ervan kan nu niet spelen.  Een zender uit een andere playlist wel."],
+  "Hold OK  more": "Houd OK ingedrukt  meer",
+  "Sound from this box": "Geluid van dit vak"
 });

@@ -2745,5 +2745,7 @@ I18n.add('fr', {
   "Two boxes": "Deux cases",
   "Four boxes": "Quatre cases",
   "Take channels out first (Yellow), so two are left": "Retirez d'abord des chaînes (Jaune) pour qu'il en reste deux",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Cet identifiant permet {n} connexion à la fois, donc une autre de ses chaînes ne peut pas être lue maintenant.  Une chaîne d'une autre playlist peut l'être.", "Cet identifiant permet {n} connexions à la fois, donc une autre de ses chaînes ne peut pas être lue maintenant.  Une chaîne d'une autre playlist peut l'être."]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Cet identifiant permet {n} connexion à la fois, donc une autre de ses chaînes ne peut pas être lue maintenant.  Une chaîne d'une autre playlist peut l'être.", "Cet identifiant permet {n} connexions à la fois, donc une autre de ses chaînes ne peut pas être lue maintenant.  Une chaîne d'une autre playlist peut l'être."],
+  "Hold OK  more": "Maintenir OK  plus",
+  "Sound from this box": "Son de cette case"
 });

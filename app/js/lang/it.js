@@ -3510,5 +3510,7 @@ I18n.add('it', {
   "Two boxes": "Due riquadri",
   "Four boxes": "Quattro riquadri",
   "Take channels out first (Yellow), so two are left": "Togli prima dei canali (Giallo), così ne restano due",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Questo login consente {n} connessione alla volta, quindi un altro suo canale non può essere riprodotto ora.  Un canale di un'altra playlist sì.", "Questo login consente {n} connessioni alla volta, quindi un altro suo canale non può essere riprodotto ora.  Un canale di un'altra playlist sì."]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Questo login consente {n} connessione alla volta, quindi un altro suo canale non può essere riprodotto ora.  Un canale di un'altra playlist sì.", "Questo login consente {n} connessioni alla volta, quindi un altro suo canale non può essere riprodotto ora.  Un canale di un'altra playlist sì."],
+  "Hold OK  more": "Tieni premuto OK  altro",
+  "Sound from this box": "Audio da questo riquadro"
 });

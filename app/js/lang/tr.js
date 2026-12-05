@@ -3510,5 +3510,7 @@ I18n.add('tr', {
   "Two boxes": "İki kutu",
   "Four boxes": "Dört kutu",
   "Take channels out first (Yellow), so two are left": "Önce kanalları çıkarın (Sarı), iki tane kalsın",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Bu giriş aynı anda {n} bağlantıya izin veriyor, bu yüzden ondan başka bir kanal şimdi oynatılamaz.  Başka bir oynatma listesinden bir kanal oynatılabilir.", "Bu giriş aynı anda {n} bağlantıya izin veriyor, bu yüzden ondan başka bir kanal şimdi oynatılamaz.  Başka bir oynatma listesinden bir kanal oynatılabilir."]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Bu giriş aynı anda {n} bağlantıya izin veriyor, bu yüzden ondan başka bir kanal şimdi oynatılamaz.  Başka bir oynatma listesinden bir kanal oynatılabilir.", "Bu giriş aynı anda {n} bağlantıya izin veriyor, bu yüzden ondan başka bir kanal şimdi oynatılamaz.  Başka bir oynatma listesinden bir kanal oynatılabilir."],
+  "Hold OK  more": "OK'u basılı tut  daha fazla",
+  "Sound from this box": "Sesi bu kutudan al"
 });

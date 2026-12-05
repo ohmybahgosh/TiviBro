@@ -177,7 +177,12 @@ var Sports = (function () {
       if (typeof Log !== 'undefined') Log.warn('sports', lg.name + ' scores not loaded: ' + (e && e.message));
       store[lg.id][key] = { at: Date.now(), games: old ? old.games : [], err: e && e.message || 'no answer' };
       return store[lg.id][key];
-    }).then(function (d) { delete busy[bk]; chanCache = null; return d; });
+    }).then(function (d) {
+      /* A new board: each game's channels are worked out again (one gone live keeps its channel), but the guide
+         isn't looked through again unless the teams playing changed (guideGames), which held the remote up for a
+         second whenever a live game's score came in. */
+      delete busy[bk]; if (chanCache) chanCache.games = {}; return d;
+    });
     return busy[bk];
   }
   /* Today for every league shown and tomorrow (a league with nothing today shows tomorrow), and the week ahead
@@ -489,16 +494,49 @@ var Sports = (function () {
   }
   /* The guide's games for every team playing in the next day and a half, worked out at most every two minutes:
      team id -> [{ c, p, pair }]. */
-  var chanCache = null, BOOT = Date.now();
+  var chanCache = null, BOOT = Date.now(), lastKey = 0, redo = 0, playing = null;
+  // The remote's last key: a look through the whole guide waits until it has been put down (redoLater, below).
+  if (typeof document !== 'undefined') document.addEventListener('keydown', function () { lastKey = Date.now(); }, true);
   /* The guide's listings of today's and tomorrow's games, by team id: { 'ncaaf:mich': [{ c, p, team, pair }] }, from
-     teams.js (titles, event channels, and descriptions).  Kept two minutes, or until new description finds arrive. */
+     teams.js (titles, event channels, and descriptions).  Kept ten minutes, or until new description finds arrive
+     or the teams playing change (two minutes at least between looks).  Looking again takes about a second on a TV box, and the guide asks on every move
+     (a listing's game, the score corner), so an older answer is given while the remote is in use and the new one
+     is worked out once it's put down. */
   function guideGames() {
     var now = Date.now();
     var dg = typeof Teams !== 'undefined' ? Teams.descGen : 0;     // new description finds (a game named only there): look again
-    if (chanCache && now - chanCache.at < 120000 && chanCache.of === Library.data.channels && chanCache.dg === dg) return chanCache.map;
-    var ids = {}, map = {};
+    var pl = teamsPlaying(now), ids = pl.ids, sig = pl.sig, c = chanCache;
+    if (c && c.of === Library.data.channels) {
+      var age = now - c.at;
+      if (age < 120000 || (c.found && age < 600000 && c.dg === dg && c.sig === sig)) return c.map;
+      redoLater();
+      return c.map;
+    }
+    return lookGuide(now, dg, ids, sig);
+  }
+  // The teams playing (playingIds), worked out again for a new board or once a minute (games end), not on every ask.
+  function teamsPlaying(now) {
+    var boards = boardsNow();
+    if (!playing || now - playing.at > 60000 || boards.length !== playing.boards.length || boards.some(function (b, i) { return b !== playing.boards[i]; })) {
+      var pi = playingIds(now); playing = { boards: boards, at: now, ids: pi, sig: Object.keys(pi).sort().join(',') };
+    }
+    return playing;
+  }
+  // Every board kept (each league's days), so a new one is noticed: a few dozen at most.
+  function boardsNow() {
+    var out = [];
+    Object.keys(store).forEach(function (lg) { Object.keys(store[lg]).forEach(function (d) { out.push(store[lg][d].games); }); });
+    return out;
+  }
+  // Every team in a game that isn't over, starting within a day and a half: id -> 1.
+  function playingIds(now) {
+    var ids = {};
     all().forEach(function (g) { if (g.s < now + 36 * 3600e3 && (g.state !== 'post')) g.teams.forEach(function (t) { if (t.id) ids[t.id] = 1; }); });
-    var list = [];
+    return ids;
+  }
+  // guideGames' look through the guide, kept in chanCache.
+  function lookGuide(now, dg, ids, sig) {
+    var map = {}, list = [];
     /* Your teams are looked for on their own, with the same words as the guide's My teams group, so a game named
        only in a programme's description (a local CBS station's "College Football") is found the same way there
        and here.  Asked together with every other team, the description search stopped at its limit first. */
@@ -513,8 +551,19 @@ var Sports = (function () {
     var had = {};
     list.forEach(function (x) { var hk = x.c.k + '|' + x.team.id + '|' + x.p.s; if (had[hk]) return; had[hk] = 1; (map[x.team.id] || (map[x.team.id] = [])).push(x); });
     // Nothing found yet (the guide is still loading after a start): look again in 10 seconds, not 2 minutes.
-    chanCache = { at: list.length || now - BOOT > 300000 ? now : now - 110000, of: Library.data.channels, dg: dg, map: map, games: {} };
+    chanCache = { at: list.length || now - BOOT > 300000 ? now : now - 110000, of: Library.data.channels, dg: dg, sig: sig, found: list.length > 0, map: map, games: {} };
     return map;
+  }
+  // guideGames' look again, once no key has been pressed for three seconds; then the guide and cards redraw.
+  function redoLater() {
+    if (redo) return;
+    redo = setTimeout(function tick() {
+      if (Date.now() - lastKey < 3000) { redo = setTimeout(tick, 500); return; }
+      redo = 0;
+      var now = Date.now(), pl = teamsPlaying(now);
+      lookGuide(now, typeof Teams !== 'undefined' ? Teams.descGen : 0, pl.ids, pl.sig);
+      listingMemo = {}; changed();
+    }, 500);
   }
   /* [{ c, p, how: 'guide' | 'net', net }] for a game, best first: the guide naming both teams, then one team at
      the right time, then the networks ESPN names.  A Favorite comes first among equals. */

@@ -3497,5 +3497,7 @@ I18n.add('hi', {
   "Two boxes": "दो बॉक्स",
   "Four boxes": "चार बॉक्स",
   "Take channels out first (Yellow), so two are left": "पहले चैनल हटाएं (पीला), ताकि दो बचें",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["यह लॉगिन एक साथ {n} कनेक्शन की अनुमति देता है, इसलिए इसका दूसरा चैनल अभी नहीं चल सकता।  किसी दूसरी प्लेलिस्ट का चैनल चल सकता है।", "यह लॉगिन एक साथ {n} कनेक्शन की अनुमति देता है, इसलिए इसका दूसरा चैनल अभी नहीं चल सकता।  किसी दूसरी प्लेलिस्ट का चैनल चल सकता है।"]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["यह लॉगिन एक साथ {n} कनेक्शन की अनुमति देता है, इसलिए इसका दूसरा चैनल अभी नहीं चल सकता।  किसी दूसरी प्लेलिस्ट का चैनल चल सकता है।", "यह लॉगिन एक साथ {n} कनेक्शन की अनुमति देता है, इसलिए इसका दूसरा चैनल अभी नहीं चल सकता।  किसी दूसरी प्लेलिस्ट का चैनल चल सकता है।"],
+  "Hold OK  more": "OK दबाए रखें  और",
+  "Sound from this box": "इस बॉक्स की आवाज़"
 });

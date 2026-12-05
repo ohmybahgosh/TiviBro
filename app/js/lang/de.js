@@ -3512,5 +3512,7 @@ I18n.add('de', {
   "Two boxes": "Zwei Felder",
   "Four boxes": "Vier Felder",
   "Take channels out first (Yellow), so two are left": "Erst Sender entfernen (Gelb), sodass zwei bleiben",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Dieser Login erlaubt {n} Verbindung gleichzeitig, daher kann jetzt kein weiterer Sender davon laufen.  Ein Sender aus einer anderen Playlist schon.", "Dieser Login erlaubt {n} Verbindungen gleichzeitig, daher kann jetzt kein weiterer Sender davon laufen.  Ein Sender aus einer anderen Playlist schon."]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Dieser Login erlaubt {n} Verbindung gleichzeitig, daher kann jetzt kein weiterer Sender davon laufen.  Ein Sender aus einer anderen Playlist schon.", "Dieser Login erlaubt {n} Verbindungen gleichzeitig, daher kann jetzt kein weiterer Sender davon laufen.  Ein Sender aus einer anderen Playlist schon."],
+  "Hold OK  more": "OK halten  mehr",
+  "Sound from this box": "Ton aus diesem Feld"
 });

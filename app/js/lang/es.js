@@ -3583,5 +3583,7 @@ I18n.add('es', {
   "When TiviBro isn't on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.": "Cuando TiviBro no está en pantalla, un recordatorio solo puede abrirlo en el canal si «Mostrar sobre otras apps» está permitido para TiviBro.  Pulsa OK para abrir ese ajuste.",
   "Two boxes": "Dos recuadros",
   "Take channels out first (Yellow), so two are left": "Quita canales primero (Amarillo) para que queden dos",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Este inicio de sesión permite {n} conexión a la vez, así que otro canal de él no puede reproducirse ahora.  Un canal de otra lista sí.", "Este inicio de sesión permite {n} conexiones a la vez, así que otro canal de él no puede reproducirse ahora.  Un canal de otra lista sí."]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Este inicio de sesión permite {n} conexión a la vez, así que otro canal de él no puede reproducirse ahora.  Un canal de otra lista sí.", "Este inicio de sesión permite {n} conexiones a la vez, así que otro canal de él no puede reproducirse ahora.  Un canal de otra lista sí."],
+  "Hold OK  more": "Mantén OK  más",
+  "Sound from this box": "Sonido de este recuadro"
 });

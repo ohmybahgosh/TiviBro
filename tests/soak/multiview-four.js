@@ -59,6 +59,15 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     bx = await boxes();
     ok('▶ moves to the box beside it', bx[3].on, JSON.stringify(bx.map((x) => x.on)));
 
+    // Hold OK: the box's menu.  Sound from this box moves the sound there (the remote without colour buttons).
+    await page.keyboard.down('Enter'); await page.waitForTimeout(800); await page.keyboard.up('Enter'); await page.waitForTimeout(400);
+    const items = await ev(() => Array.from(document.querySelectorAll('#modal:not(.hidden) #modalBody > div')).map((x) => x.textContent.trim()));
+    ok('Hold OK opens the box\'s menu', items.some((x) => /Sound from this box/.test(x)) && items.some((x) => /Take it out/.test(x)), JSON.stringify(items));
+    await ev(() => { const el = Array.from(document.querySelectorAll('#modal:not(.hidden) #modalBody > div')).find((x) => /Sound from this box/.test(x.textContent)); if (el) el.click(); });
+    await page.waitForTimeout(500);
+    bx = await boxes();
+    ok('...Sound from this box gives that box the sound', bx[3].main && !bx[0].main, JSON.stringify(bx.map((x) => x.main)));
+
     // Back to two refused while four are filled; after taking two out (Yellow), Green goes back to two.
     await page.keyboard.press('KeyG'); await page.waitForTimeout(500);
     ok('Green with four channels stays at four (take channels out first)', (await boxes()).length === 4);

@@ -3497,5 +3497,7 @@ I18n.add('hr', {
   "Two boxes": "Dva okvira",
   "Four boxes": "Četiri okvira",
   "Take channels out first (Yellow), so two are left": "Prvo makni kanale (Žuta), da ostanu dva",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Ova prijava dopušta {n} vezu odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može.", "Ova prijava dopušta {n} veze odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može.", "Ova prijava dopušta {n} veza odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može."]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["Ova prijava dopušta {n} vezu odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može.", "Ova prijava dopušta {n} veze odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može.", "Ova prijava dopušta {n} veza odjednom, pa još jedan njezin kanal sada ne može raditi.  Kanal s drugog popisa može."],
+  "Hold OK  more": "Drži OK  više",
+  "Sound from this box": "Zvuk iz ovog okvira"
 });

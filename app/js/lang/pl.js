@@ -3510,5 +3510,7 @@ I18n.add('pl', {
   "Two boxes": "Dwa okna",
   "Four boxes": "Cztery okna",
   "Take channels out first (Yellow), so two are left": "Najpierw usuń kanały (Żółty), aby zostały dwa",
-  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["To konto pozwala na {n} połączenie naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może.", "To konto pozwala na {n} połączenia naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może.", "To konto pozwala na {n} połączeń naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może."]
+  "This login allows {n} connections at once, so another channel from it can't play now.  A channel from another playlist can.": ["To konto pozwala na {n} połączenie naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może.", "To konto pozwala na {n} połączenia naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może.", "To konto pozwala na {n} połączeń naraz, więc kolejny kanał z niego nie może teraz grać.  Kanał z innej playlisty może."],
+  "Hold OK  more": "Przytrzymaj OK  więcej",
+  "Sound from this box": "Dźwięk z tego okna"
 });

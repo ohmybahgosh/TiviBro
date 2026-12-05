@@ -9,7 +9,7 @@
    Keys: ◀ ▶ ▲ ▼ move between boxes, OK gives that box the sound (or picks a channel for an empty box: your groups,
    then their channels, as in the guide), Red changes the box's channel, Yellow takes it out, Green goes from two
    boxes to four (a 2x2 grid, the others lighter) and back, and Blue, Play, Back or OK on the box with sound go
-   fullscreen on that channel.  Multiview in the quick menu comes back to the same channels. */
+   fullscreen on that channel.  Hold OK (or Info) lists all of these, for remotes without colour buttons.  Multiview in the quick menu comes back to the same channels. */
 var Multiview = (function () {
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : s; };
   var last = [], open = false, boxes = [], sel = 0, main = -1, root = null, key = '', layout = 2, statT = 0;
@@ -59,7 +59,7 @@ var Multiview = (function () {
     var hints = U.el('div', 'mv-hints');
     // Green's words as two literal calls, so both are found and translated.
     var green = layout > 2 ? T('Two boxes') : T('Four boxes');
-    [['', T('OK  sound from this box')], ['red', T('Change channel')], ['green', green], ['yellow', T('Take it out')], ['blue', T('Fullscreen')]].forEach(function (h) {
+    [['', T('OK  sound from this box')], ['red', T('Change channel')], ['green', green], ['yellow', T('Take it out')], ['blue', T('Fullscreen')], ['', T('Hold OK  more')]].forEach(function (h) {
       if (!h) return;
       var sp = U.el('span', h[0] ? 'mv-k ' + h[0] : 'mv-k', h[1]); hints.appendChild(sp);
     });
@@ -349,6 +349,19 @@ var Multiview = (function () {
     regear(before);
   }
 
+  /* Everything the colour buttons do, in a menu (Hold OK, or Info / the menu button): for remotes without colour
+     buttons, like most Android TV boxes' and Fire TV's. */
+  function actions(i) {
+    var b = boxes[i];
+    UI.menu(b && b.c ? Library.name(b.c) : T('Multiview'), [
+      b && b.c && i !== main ? { label: T('Sound from this box'), action: function () { makeMain(i); boxes.forEach(paint); } } : null,
+      { label: b && b.c ? T('Change channel') : T('Add a channel'), action: function () { pick(i); } },
+      { label: layout > 2 ? T('Two boxes') : T('Four boxes'), action: function () { relayout(layout > 2 ? 2 : 4); } },
+      b && b.c ? { label: T('Take it out'), action: function () { remove(i); } } : null,
+      { label: T('Fullscreen'), action: function () { close(true); } }
+    ]);
+  }
+
   function keys(a) {
     var n = boxes.length, cols = 2, r = Math.floor(sel / cols);
     if (a === 'left' || a === 'right') { var c2 = (sel % cols) + (a === 'right' ? 1 : -1); if (c2 >= 0 && c2 < cols && r * cols + c2 < n) sel = r * cols + c2; }
@@ -357,6 +370,7 @@ var Multiview = (function () {
     else if (a === 'red') pick(sel);
     else if (a === 'yellow') remove(sel);
     else if (a === 'green') { relayout(layout > 2 ? 2 : 4); return true; }
+    else if (a === 'hold' || a === 'info' || a === 'menu') { actions(sel); return true; }
     else if (a === 'blue' || a === 'play' || a === 'playpause') return close(true);
     else if (a === 'back') return close(true);
     else return true;
