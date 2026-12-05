@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 class SportsWidget : AppWidgetProvider() {
     override fun onEnabled(ctx: Context) = SportsWidgetWorker.start(ctx)
     override fun onDisabled(ctx: Context) = SportsWidgetWorker.stop(ctx)
+    override fun onDeleted(ctx: Context, ids: IntArray) = WidgetTvs.forget(ctx, ids)
 
     override fun onUpdate(ctx: Context, wm: AppWidgetManager, ids: IntArray) {
         ids.forEach { draw(ctx, wm, it) }
@@ -49,7 +50,9 @@ class SportsWidget : AppWidgetProvider() {
                     i.hasExtra("back") -> { DetailOpen.close(app, widget); drawAll(app) }
                     i.hasExtra("open") -> open(app, widget, i.getStringExtra("open").orEmpty())
                     i.hasExtra("url") -> link(app, i.getStringExtra("url").orEmpty())
-                    else -> play(app, i.getStringExtra("team").orEmpty(), i.getStringExtra("what").orEmpty(), i.getStringExtra("k").orEmpty())
+                    // The TV's name in the title row: the next paired TV for this widget.
+                    i.hasExtra("tv") -> { WidgetTvs.next(app, widget)?.let { Toast.makeText(app, tr("Games from this widget now play on {x}", "x" to it.name), Toast.LENGTH_SHORT).show() }; drawAll(app) }
+                    else -> play(app, widget, i.getStringExtra("team").orEmpty(), i.getStringExtra("what").orEmpty(), i.getStringExtra("k").orEmpty())
                 }
             }
         }
@@ -72,10 +75,10 @@ class SportsWidget : AppWidgetProvider() {
             .onFailure { Toast.makeText(app, tr("Couldn't open that"), Toast.LENGTH_SHORT).show() }
     }
 
-    // A game tapped: played on the TV picked in the app (or the only one), in TvReach's scope (a receiver is let go of within seconds).
+    // A game tapped: played on this widget's TV (WidgetTvs), in TvReach's scope (a receiver is let go of within seconds).
     // [k]: a channel picked in the inner card, played as it is; otherwise the team's game, its channels tried in turn.
-    private fun play(app: Context, team: String, what: String, k: String = "") {
-        val tv = TvStore(app).tileChoice()
+    private fun play(app: Context, widget: Int, team: String, what: String, k: String = "") {
+        val tv = WidgetTvs.get(app, widget)
         if (tv == null) { Toast.makeText(app, tr("Pair a TV in the app"), Toast.LENGTH_LONG).show(); return }
         if (team.isBlank() && k.isBlank()) return
         Toast.makeText(app, tr("Putting {x} on {y}…", "x" to what, "y" to tv.name), Toast.LENGTH_SHORT).show()
@@ -130,6 +133,16 @@ class SportsWidget : AppWidgetProvider() {
             // One per widget (its id in it), so a game opens in the widget it was tapped in.
             v.setPendingIntentTemplate(R.id.sw_list, PendingIntent.getBroadcast(ctx, 2000 + id, Intent(ctx, WidgetTaps::class.java).setAction(PLAY).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE))
+            // Its TV, with several paired (tap: the next one).
+            val tv = WidgetTvs.get(ctx, id)
+            val several = tv != null && WidgetTvs.several(ctx)
+            v.setViewVisibility(R.id.sw_tv, if (several) android.view.View.VISIBLE else android.view.View.GONE)
+            if (several) {
+                v.setTextViewText(R.id.sw_tv, tv!!.name + "  ▾")
+                v.setContentDescription(R.id.sw_tv, tr("Games play on {x}.  Tap to switch to another TV.", "x" to tv.name))
+                v.setOnClickPendingIntent(R.id.sw_tv, PendingIntent.getBroadcast(ctx, 3000 + id, Intent(ctx, WidgetTaps::class.java).setAction(PLAY)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("tv", true), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            }
             v.setOnClickPendingIntent(R.id.sw_title, PendingIntent.getActivity(ctx, 2, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             v.setOnClickPendingIntent(R.id.sw_refresh, PendingIntent.getBroadcast(ctx, 3, Intent(ctx, WidgetTaps::class.java).setAction(REFRESH), PendingIntent.FLAG_IMMUTABLE))
             wm.updateAppWidget(id, v)

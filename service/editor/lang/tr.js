@@ -2273,5 +2273,14 @@ I18n.add('tr', {
   "Arrows and OK": "Oklar ve OK",
   "Other page": "Diğer sayfa",
   "Swipe for more  ›": "Daha fazlası için kaydırın  ›",
-  "‹  Swipe back to the remote": "‹  Kumandaya dönmek için kaydırın"
+  "‹  Swipe back to the remote": "‹  Kumandaya dönmek için kaydırın",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "Daha sonra widget'taki TV adına dokunarak veya widget ayarlarından değiştirebilirsiniz.",
+  "Games from this widget now play on {x}": "Bu widget'tan maçlar artık {x} üzerinde oynuyor",
+  "Games play on {x}.  Tap to switch to another TV.": "Maçlar {x} üzerinde oynuyor.  Başka bir TV'ye geçmek için dokunun.",
+  "Options (Hold OK)": "Seçenekler (OK basılı tut)",
+  "Pair another TV in the app to switch between them": "Aralarında geçiş yapmak için uygulamada başka bir TV eşleştirin",
+  "Picked": "Seçildi",
+  "Switch to another TV": "Başka bir TV'ye geç",
+  "This remote is now for {x}": "Bu kumanda artık {x} için",
+  "Which TV is this widget for?": "Bu widget hangi TV için?"
 });

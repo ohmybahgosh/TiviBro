@@ -75,6 +75,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Which TV a widget is for: when it's added, and from its settings (widget/WidgetPickActivity.kt). -->
+        <activity
+            android:name=".widget.WidgetPickActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.TiviBro.Pick">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- The outcome of an update in place, sent by PackageInstaller through the app's own PendingIntent. -->
         <receiver
             android:name=".update.UpdateReceiver"

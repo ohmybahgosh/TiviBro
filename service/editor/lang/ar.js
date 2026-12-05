@@ -2273,5 +2273,14 @@ I18n.add('ar', {
   "Arrows and OK": "الأسهم وOK",
   "Other page": "الصفحة الأخرى",
   "Swipe for more  ›": "اسحب للمزيد  ›",
-  "‹  Swipe back to the remote": "‹  اسحب للرجوع إلى جهاز التحكم"
+  "‹  Swipe back to the remote": "‹  اسحب للرجوع إلى جهاز التحكم",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "غيّره لاحقًا بالنقر على اسم التلفزيون في الأداة، أو من إعدادات الأداة.",
+  "Games from this widget now play on {x}": "تُعرض مباريات هذه الأداة الآن على {x}",
+  "Games play on {x}.  Tap to switch to another TV.": "تُعرض المباريات على {x}.  انقر للتبديل إلى تلفزيون آخر.",
+  "Options (Hold OK)": "الخيارات (اضغط مطولًا على OK)",
+  "Pair another TV in the app to switch between them": "اقرن تلفزيونًا آخر في التطبيق للتبديل بينهما",
+  "Picked": "مختار",
+  "Switch to another TV": "التبديل إلى تلفزيون آخر",
+  "This remote is now for {x}": "جهاز التحكم هذا الآن لـ {x}",
+  "Which TV is this widget for?": "لأي تلفزيون هذه الأداة؟"
 });

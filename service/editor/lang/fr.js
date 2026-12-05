@@ -2279,5 +2279,14 @@ I18n.add('fr', {
   "Arrows and OK": "Flèches et OK",
   "Other page": "Autre page",
   "Swipe for more  ›": "Glissez pour plus  ›",
-  "‹  Swipe back to the remote": "‹  Glissez pour revenir à la télécommande"
+  "‹  Swipe back to the remote": "‹  Glissez pour revenir à la télécommande",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "Changez-la plus tard en touchant le nom de la TV sur le widget, ou dans les réglages du widget.",
+  "Games from this widget now play on {x}": "Les matchs de ce widget passent maintenant sur {x}",
+  "Games play on {x}.  Tap to switch to another TV.": "Les matchs passent sur {x}.  Touchez pour passer à une autre TV.",
+  "Options (Hold OK)": "Options (OK maintenu)",
+  "Pair another TV in the app to switch between them": "Associez une autre TV dans l'appli pour passer de l'une à l'autre",
+  "Picked": "Choisie",
+  "Switch to another TV": "Passer à une autre TV",
+  "This remote is now for {x}": "Cette télécommande est maintenant pour {x}",
+  "Which TV is this widget for?": "Pour quelle TV est ce widget ?"
 });

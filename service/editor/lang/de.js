@@ -2273,5 +2273,14 @@ I18n.add('de', {
   "Arrows and OK": "Pfeile und OK",
   "Other page": "Andere Seite",
   "Swipe for more  ›": "Wischen für mehr  ›",
-  "‹  Swipe back to the remote": "‹  Zurück zur Fernbedienung wischen"
+  "‹  Swipe back to the remote": "‹  Zurück zur Fernbedienung wischen",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "Später änderbar: auf den Namen des TVs im Widget tippen oder in den Widget-Einstellungen.",
+  "Games from this widget now play on {x}": "Spiele aus diesem Widget laufen jetzt auf {x}",
+  "Games play on {x}.  Tap to switch to another TV.": "Spiele laufen auf {x}.  Tippen, um zu einem anderen TV zu wechseln.",
+  "Options (Hold OK)": "Optionen (OK halten)",
+  "Pair another TV in the app to switch between them": "Kopple einen weiteren TV in der App, um zwischen ihnen zu wechseln",
+  "Picked": "Gewählt",
+  "Switch to another TV": "Zu einem anderen TV wechseln",
+  "This remote is now for {x}": "Diese Fernbedienung ist jetzt für {x}",
+  "Which TV is this widget for?": "Für welchen TV ist dieses Widget?"
 });

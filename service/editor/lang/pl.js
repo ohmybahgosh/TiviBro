@@ -2273,5 +2273,14 @@ I18n.add('pl', {
   "Arrows and OK": "Strzałki i OK",
   "Other page": "Druga strona",
   "Swipe for more  ›": "Przesuń, aby zobaczyć więcej  ›",
-  "‹  Swipe back to the remote": "‹  Przesuń, aby wrócić do pilota"
+  "‹  Swipe back to the remote": "‹  Przesuń, aby wrócić do pilota",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "Zmienisz to później, dotykając nazwy telewizora na widżecie lub w ustawieniach widżetu.",
+  "Games from this widget now play on {x}": "Mecze z tego widżetu lecą teraz na {x}",
+  "Games play on {x}.  Tap to switch to another TV.": "Mecze lecą na {x}.  Dotknij, aby przełączyć na inny telewizor.",
+  "Options (Hold OK)": "Opcje (przytrzymaj OK)",
+  "Pair another TV in the app to switch between them": "Sparuj w aplikacji kolejny telewizor, aby przełączać się między nimi",
+  "Picked": "Wybrany",
+  "Switch to another TV": "Przełącz na inny telewizor",
+  "This remote is now for {x}": "Ten pilot jest teraz dla {x}",
+  "Which TV is this widget for?": "Dla którego telewizora jest ten widżet?"
 });

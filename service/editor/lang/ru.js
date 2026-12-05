@@ -2279,5 +2279,14 @@ I18n.add('ru', {
   "Arrows and OK": "Стрелки и OK",
   "Other page": "Другая страница",
   "Swipe for more  ›": "Проведите для других кнопок  ›",
-  "‹  Swipe back to the remote": "‹  Проведите назад к пульту"
+  "‹  Swipe back to the remote": "‹  Проведите назад к пульту",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "Позже это можно изменить, нажав на название телевизора в виджете, или в настройках виджета.",
+  "Games from this widget now play on {x}": "Игры из этого виджета теперь идут на {x}",
+  "Games play on {x}.  Tap to switch to another TV.": "Игры идут на {x}.  Нажмите, чтобы выбрать другой телевизор.",
+  "Options (Hold OK)": "Параметры (удерживать OK)",
+  "Pair another TV in the app to switch between them": "Свяжите в приложении ещё один телевизор, чтобы переключаться между ними",
+  "Picked": "Выбрано",
+  "Switch to another TV": "Другой телевизор",
+  "This remote is now for {x}": "Этот пульт теперь для {x}",
+  "Which TV is this widget for?": "Для какого телевизора этот виджет?"
 });

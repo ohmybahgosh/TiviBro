@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A press on one of the Remote widget's arrows: a soft glow round the finger, kept inside the ring by its size. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#405B8CFF" />

@@ -2273,5 +2273,14 @@ I18n.add('nl', {
   "Arrows and OK": "Pijlen en OK",
   "Other page": "Andere pagina",
   "Swipe for more  ›": "Veeg voor meer  ›",
-  "‹  Swipe back to the remote": "‹  Veeg terug naar de afstandsbediening"
+  "‹  Swipe back to the remote": "‹  Veeg terug naar de afstandsbediening",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "Wijzig het later door op de naam van de tv op de widget te tikken, of in de instellingen van de widget.",
+  "Games from this widget now play on {x}": "Wedstrijden uit deze widget spelen nu op {x}",
+  "Games play on {x}.  Tap to switch to another TV.": "Wedstrijden spelen op {x}.  Tik om naar een andere tv te wisselen.",
+  "Options (Hold OK)": "Opties (OK ingedrukt houden)",
+  "Pair another TV in the app to switch between them": "Koppel nog een tv in de app om ertussen te wisselen",
+  "Picked": "Gekozen",
+  "Switch to another TV": "Naar een andere tv",
+  "This remote is now for {x}": "Deze afstandsbediening is nu voor {x}",
+  "Which TV is this widget for?": "Voor welke tv is deze widget?"
 });

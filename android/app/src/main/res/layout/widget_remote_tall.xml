@@ -49,11 +49,11 @@
             <TextView android:id="@+id/rw_voldown" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="−" android:textColor="#FFFFFFFF" android:textSize="22sp"/>
         </LinearLayout>
         <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp"/>
-        <FrameLayout android:layout_width="176dp" android:layout_height="176dp" android:background="@drawable/remote_ring">
-            <TextView android:id="@+id/rw_up" android:layout_width="88dp" android:layout_height="52dp" android:layout_gravity="top|center_horizontal" android:gravity="center" android:text="▲" android:textColor="#FFC9D1E3" android:textSize="15sp"/>
-            <TextView android:id="@+id/rw_down" android:layout_width="88dp" android:layout_height="52dp" android:layout_gravity="bottom|center_horizontal" android:gravity="center" android:text="▼" android:textColor="#FFC9D1E3" android:textSize="15sp"/>
-            <TextView android:id="@+id/rw_left" android:layout_width="52dp" android:layout_height="88dp" android:layout_gravity="start|center_vertical" android:gravity="center" android:text="◀" android:textColor="#FFC9D1E3" android:textSize="15sp"/>
-            <TextView android:id="@+id/rw_right" android:layout_width="52dp" android:layout_height="88dp" android:layout_gravity="end|center_vertical" android:gravity="center" android:text="▶" android:textColor="#FFC9D1E3" android:textSize="15sp"/>
+        <FrameLayout android:layout_width="184dp" android:layout_height="184dp" android:background="@drawable/remote_ring">
+            <TextView android:id="@+id/rw_up" android:layout_width="184dp" android:layout_height="66dp" android:background="@drawable/remote_pad_press" android:layout_gravity="top|center_horizontal" android:gravity="center" android:text="▲" android:textColor="#FFC9D1E3" android:textSize="18sp"/>
+            <TextView android:id="@+id/rw_down" android:layout_width="184dp" android:layout_height="66dp" android:background="@drawable/remote_pad_press" android:layout_gravity="bottom|center_horizontal" android:gravity="center" android:text="▼" android:textColor="#FFC9D1E3" android:textSize="18sp"/>
+            <TextView android:id="@+id/rw_left" android:layout_width="66dp" android:layout_height="184dp" android:background="@drawable/remote_pad_press" android:layout_gravity="start|center_vertical" android:gravity="center" android:text="◀" android:textColor="#FFC9D1E3" android:textSize="18sp"/>
+            <TextView android:id="@+id/rw_right" android:layout_width="66dp" android:layout_height="184dp" android:background="@drawable/remote_pad_press" android:layout_gravity="end|center_vertical" android:gravity="center" android:text="▶" android:textColor="#FFC9D1E3" android:textSize="18sp"/>
             <TextView android:id="@+id/rw_ok" android:layout_width="74dp" android:layout_height="74dp" android:layout_gravity="center" android:background="@drawable/remote_ok" android:gravity="center" android:text="OK" android:textColor="#FFFFFFFF" android:textSize="20sp" android:textStyle="bold"/>
         </FrameLayout>
         <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp"/>
@@ -63,6 +63,7 @@
             <TextView android:id="@+id/rw_chdown" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="∨" android:textColor="#FFFFFFFF" android:textSize="22sp"/>
         </LinearLayout>
     </LinearLayout>
+    <TextView android:id="@+id/rw_hold" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_marginTop="4dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/remote_key" android:gravity="center" android:text="OK ⋯  Options" android:textColor="#FFC9D1E3" android:textSize="12sp" android:textStyle="bold"/>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         <ImageView android:id="@+id/rw_back" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:layout_margin="3dp" android:background="@drawable/remote_key" android:padding="11dp" android:scaleType="fitCenter" android:src="@drawable/ic_back"/>

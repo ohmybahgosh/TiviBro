@@ -11,7 +11,7 @@ import android.content.Intent
 class WidgetTaps : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
         when (i.action) {
-            RemoteWidget.PRESS -> RemoteWidget().press(ctx.applicationContext, i.getStringExtra("b").orEmpty())
+            RemoteWidget.PRESS -> RemoteWidget().press(ctx.applicationContext, i.getStringExtra("b").orEmpty(), i.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0))
             SportsWidget.PLAY, SportsWidget.REFRESH -> SportsWidget().tap(ctx, i)
         }
     }

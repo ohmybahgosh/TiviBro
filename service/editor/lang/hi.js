@@ -2273,5 +2273,14 @@ I18n.add('hi', {
   "Arrows and OK": "तीर और OK",
   "Other page": "दूसरा पेज",
   "Swipe for more  ›": "और के लिए स्वाइप करें  ›",
-  "‹  Swipe back to the remote": "‹  रिमोट पर वापस जाने के लिए स्वाइप करें"
+  "‹  Swipe back to the remote": "‹  रिमोट पर वापस जाने के लिए स्वाइप करें",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "बाद में विजेट पर TV के नाम पर टैप करके, या विजेट की सेटिंग में बदलें।",
+  "Games from this widget now play on {x}": "इस विजेट से मैच अब {x} पर चलेंगे",
+  "Games play on {x}.  Tap to switch to another TV.": "मैच {x} पर चलते हैं।  दूसरे TV पर जाने के लिए टैप करें।",
+  "Options (Hold OK)": "विकल्प (OK दबाए रखें)",
+  "Pair another TV in the app to switch between them": "उनके बीच बदलने के लिए ऐप में दूसरा TV पेयर करें",
+  "Picked": "चुना गया",
+  "Switch to another TV": "दूसरे TV पर जाएँ",
+  "This remote is now for {x}": "यह रिमोट अब {x} के लिए है",
+  "Which TV is this widget for?": "यह विजेट किस TV के लिए है?"
 });

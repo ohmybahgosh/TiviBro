@@ -77,7 +77,7 @@ class SportsWidgetWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
 
         // The TV's followed teams, from its Sports, when TiviBro is open on it (never opened for this).
         private fun learnFromTv(app: Context) {
-            val tv = TvStore(app).tileChoice() ?: return
+            val tv = ids(app).firstOrNull()?.let { WidgetTvs.get(app, it) } ?: TvStore(app).tileChoice() ?: return      // the first widget's TV
             runCatching {
                 val r = TvClient(tv, 20_000).ask("sports", JSONObject().put("op", "list"), noOpen = true)
                 r.optJSONObject("data")?.let { MyTeams.learn(app, SportsList.from(it)) }

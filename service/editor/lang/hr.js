@@ -2273,5 +2273,14 @@ I18n.add('hr', {
   "Arrows and OK": "Strelice i OK",
   "Other page": "Druga stranica",
   "Swipe for more  ›": "Povuci za više  ›",
-  "‹  Swipe back to the remote": "‹  Povuci natrag na daljinski"
+  "‹  Swipe back to the remote": "‹  Povuci natrag na daljinski",
+  "Change it later by tapping the TV's name on the widget, or in the widget's settings.": "Promijeni kasnije dodirom naziva TV-a na widgetu ili u postavkama widgeta.",
+  "Games from this widget now play on {x}": "Utakmice iz ovog widgeta sada idu na {x}",
+  "Games play on {x}.  Tap to switch to another TV.": "Utakmice idu na {x}.  Dodirni za prebacivanje na drugi TV.",
+  "Options (Hold OK)": "Opcije (drži OK)",
+  "Pair another TV in the app to switch between them": "Upari još jedan TV u aplikaciji za prebacivanje između njih",
+  "Picked": "Odabrano",
+  "Switch to another TV": "Prebaci na drugi TV",
+  "This remote is now for {x}": "Ovaj daljinski je sada za {x}",
+  "Which TV is this widget for?": "Za koji je TV ovaj widget?"
 });
