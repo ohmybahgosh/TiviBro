@@ -31,13 +31,15 @@
       for (var i = 0; i < list.length; i++) {
         if (list[i].draft) continue;
         var a = (list[i].assets || []).filter(function (f) { return /^tivibro-tv-.*\.apk$/i.test(f.name) && !/debug/i.test(f.name); })[0];
-        if (a) { m.innerHTML = 'Downloading <b>' + a.name + '</b> (' + list[i].tag_name + ')…<br><small>When it's downloaded, choose Install.  The box may ask you to allow installing apps from this app first.</small>'; leave(a.browser_download_url, true); return; }
+        if (a) { m.innerHTML = 'Downloading <b>' + a.name + '</b> (' + list[i].tag_name + ')…<br><small>When it\'s downloaded, choose Install.  The box may ask you to allow installing apps from this app first.</small>'; leave(a.browser_download_url, true); return; }
       }
     } catch (e) {}
     fallback();
   };
   x.onerror = x.ontimeout = fallback;
   x.send();
+  // A browser that never answers at all (no timeout support): the releases page after 12 s.
+  setTimeout(function () { if (x.readyState !== 4) { x.abort(); fallback(); } }, 12000);
 })();
 </script>
 </body></html>
