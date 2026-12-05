@@ -4,11 +4,17 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 280, 2026-12-05)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 280
+
 - **[Android TV] Picture in picture**: Home while a channel or video plays full screen keeps it playing in a corner over the box's home screen and other apps, and Options > **Picture in picture** does it at once.  Settings > Playback > Picture in picture on Home turns it off.
 - **[Android TV] Watch in another player**: Options > **Watch in another player…** hands what's playing to VLC, MX Player or another player on the box, with the playlist's User-Agent still sent.  A movie starts where it was in players that take it.
 - **[Android TV] Continue watching and Favorites on the box's home screen**: movies and episodes you're part-way through show in the box's Continue watching row (Android TV and Google TV), and your Favorites get a TiviBro Favorites row on Android TV's home screen.  Settings > Playback > Rows on the box's home screen turns them off.
 - **[Android TV] The update card on a box offers to install**: Settings > System said "Install it from a computer or the Homebrew Channel" on an Android TV box, in a squeezed button.  It now installs the new version with the box's own updater.
-- **[Android TV] A bigger TiviBro name on the box's home screen banner.**
+- **[Android TV] A bigger TiviBro name on the box's home screen banner**: the banner in the box's apps row showed TiviBro small.
 - **[Android TV] Add a playlist file from the box**: Settings > Playlists and accounts > **Add a playlist file from the box…** opens the box's file picker for an M3U file on its storage or a USB stick.  Boxes without a picker (most Google TV boxes) need a file manager such as X-plore.
 - **[All] Channels the provider gave someone else's guide get their own**: some providers give one guide id to many unrelated channels (on one real list, 24 channels showed the same channel's programmes).  Those channels are now matched by name or by the public guide instead, and a guide id of "0" counts as none.
 - **[All] The public guide fills the right countries**: league passes, events, adult and free-app groups that sit under a country's divider no longer count as that country (a list's US sports passes made TiviBro fetch the UK's guide), and Caribbean and Latin channels that end with their country ("CAR | BTV PAN") get that country's guide.
@@ -21,11 +27,7 @@
 - **[Website] tivibro.app/tv works in Downloader again**: the page stopped on "Finding the newest TiviBro".
 - **[Android TV] On a box, the guide's Recordings… names the box's storage**, not a USB drive.
 
-## 0.6.0 (alpha 279, 2026-12-05)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 279
+### In alpha 279
 
 - **Record every episode, and recordings that repeat**: in the guide, Hold OK on a programme > **Record every episode…** (this channel or any, every showing or new ones only, keep all or the last few), or **Custom recording…** for a channel at a time and length, once or on chosen days.  The rules are listed on the Recordings screen, where OK changes or stops one.  TiviBro schedules what each finds in the week ahead, and the recordings happen with TiviBro closed.
 - **Recording past your provider's connection limit asks first**: a rule never schedules more at once than the provider allows, and a scheduled recording that would go over is marked on the Recordings screen.

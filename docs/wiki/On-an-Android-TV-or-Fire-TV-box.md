@@ -20,6 +20,14 @@ It works the other way round too, and between two boxes or two TVs.
 
 **Multiview** shows up to four live videos: each box is a real video, not pictures.  OK on another box moves the sound there without tuning anything again, and OK on the box with sound (or Back) goes fullscreen on that channel.
 
+**Picture in picture.**  Press Home while a channel or a video plays full screen and it keeps playing in a corner over the box's home screen and other apps.  Select the small window (or open TiviBro again) to bring it back full screen.  **Options > Picture in picture** does it at once, and **Settings > Playback > Picture in picture on Home** turns the Home part off.  Most boxes do it; the rows aren't shown on one that can't.
+
+**Watch in another player.**  **Options > Watch in another player…** hands what's playing to VLC, MX Player, Just Player or another player on the box (the box asks which, when there are several).  It goes through the network helper, so the playlist's User-Agent and headers still go with it, and a movie starts where it was in players that take that.  Back in TiviBro, it carries on as before.
+
+**On the box's home screen.**  Movies and episodes from your provider that you're part-way through show in the box's **Continue watching** row (Android TV and Google TV), and select one to carry on in TiviBro.  On Android TV's own home screen your Favorites also get a **TiviBro Favorites** row, and select a channel to play it.  Google TV keeps only Continue watching, and Fire TV shows neither.  **Settings > Playback > Rows on the box's home screen** turns them off.
+
+**A playlist file from the box.**  **Settings > Playlists and accounts > Add a playlist file from the box…** opens the box's file picker: choose an M3U file on the box's storage or a USB stick, and it's added as a playlist (up to 40 MB, as one sent from the phone).  Most Google TV boxes, the onn 4K included, have no picker of their own: install a file manager such as X-plore or FX File Explorer, and TiviBro uses it.  Without one, send the file from the phone app or the web editor.
+
 **What's different on a box:**
 
 - Recording and live pause use the box's storage, a USB drive or an SD card (**Settings > Recording and live pause**), or a network share, with no rooting.  **Drive** lists the Movies folder of each first: recordings there (in **TiviBro Recordings**) stay if TiviBro is removed, and Plex, Kodi or a file manager on the box can see them.  The other choice, TiviBro's own folder, is removed with the app.  Live pause always uses TiviBro's own folder.

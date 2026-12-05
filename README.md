@@ -195,6 +195,43 @@ It works the other way round too, and between two boxes or two TVs.
 </tr>
 </table>
 
+## New in alpha 280: picture in picture and the box's home screen
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📺 Picture in picture
+
+On an Android TV or Google TV box, press Home while a channel or video plays and it keeps playing in a corner over the home screen and your other apps.  Or **Options > Picture in picture**.
+
+</td>
+<td width="50%" valign="top">
+
+### 🏠 On the box's home screen
+
+Movies and episodes you're part-way through show in the box's **Continue watching** row, and your Favorites get a **TiviBro Favorites** row on Android TV's home screen.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ▶️ Watch in another player
+
+**Options > Watch in another player** hands what's playing to VLC, MX Player or another player on the box, and **Add a playlist file from the box** reads an M3U file from its storage or a USB stick.
+
+</td>
+<td width="50%" valign="top">
+
+### 🗓️ Better guides, everywhere
+
+Channels a provider gave someone else's guide id now get their own, the public guide fills the right countries, and accented names find their guide.
+
+</td>
+</tr>
+</table>
+
 ## New in alpha 279: series recording and set-up from your phone
 
 <table>
