@@ -239,22 +239,15 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         area = intArrayOf((x * k).toInt(), (y * k).toInt(), (w * k).toInt().coerceAtLeast(1), (h * k).toInt().coerceAtLeast(1))
         fit()
     }
-    /* The picture inside the page's rectangle at the video's own shape, bars where it doesn't fill (as the page's video
-       element shows it): the surface was stretched to the rectangle, and a 2.39:1 film looked squeezed (seen on the
-       Shield with a Plex movie).  Again when the video's size is known or changes. */
+    /* The picture exactly where the page says (boxvideo.js picture()): the page works out Original, Fill, Zoom and the
+       fixed shapes (player.js aspectFit) from the video's size in the snapshot, so the surface is never stretched to a
+       shape the page didn't choose (a 2.39:1 film looked squeezed).  Zoom may reach past the screen: it's cut there. */
     private var area: IntArray? = null
     private fun fit() {
         val sv = surface ?: return
         val a = area ?: return
-        var x = a[0]; var y = a[1]; var w = a[2]; var h = a[3]
-        val vs = player?.videoSize
-        if (vs != null && vs.width > 0 && vs.height > 0) {
-            val shape = vs.width * vs.pixelWidthHeightRatio / vs.height
-            if (w.toFloat() / h > shape) { val nw = (h * shape).toInt(); x += (w - nw) / 2; w = nw }
-            else { val nh = (w / shape).toInt(); y += (h - nh) / 2; h = nh }
-        }
-        val lp = FrameLayout.LayoutParams(w.coerceAtLeast(1), h.coerceAtLeast(1))
-        lp.leftMargin = x; lp.topMargin = y
+        val lp = FrameLayout.LayoutParams(a[2].coerceAtLeast(1), a[3].coerceAtLeast(1))
+        lp.leftMargin = a[0]; lp.topMargin = a[1]
         sv.layoutParams = lp
     }
 
@@ -444,7 +437,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         snapshot = JSONObject().put("seq", ++seq).put("state", state).put("playing", p.isPlaying).put("want", p.playWhenReady)
             .put("pos", p.currentPosition / 1000.0).put("dur", if (dur == C.TIME_UNSET) -1.0 else dur / 1000.0)
             .put("buf", p.bufferedPosition / 1000.0).put("live", p.isCurrentMediaItemLive)
-            .put("w", p.videoSize.width).put("h", p.videoSize.height).put("rate", p.playbackParameters.speed.toDouble())
+            .put("w", Math.round(p.videoSize.width * p.videoSize.pixelWidthHeightRatio)).put("h", p.videoSize.height)   // w as shown (anamorphic pixels).put("rate", p.playbackParameters.speed.toDouble())
             .put("audio", audio).put("text", text).put(if (textPick.isEmpty()) "cc" else "sub", ccJson()).put("ccTrack", ccPicked).put("err", error).put("errCode", errorCode).toString()
         main.postDelayed(ticker, 200)
     }

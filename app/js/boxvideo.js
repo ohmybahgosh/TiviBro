@@ -60,11 +60,22 @@ var BoxVideo = (function () {
   function pageWidth() { return (document.documentElement && document.documentElement.clientWidth) || window.innerWidth; }
   /* The picture where the video element is, sent when it moved (the guide's corner, full screen, a preview). */
   function place() {
-    var r = att.video.getBoundingClientRect(), k = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), pageWidth()].join(',');
+    var r = att.video.getBoundingClientRect(), p = picture(r), k = [Math.round(p.left), Math.round(p.top), Math.round(p.width), Math.round(p.height), pageWidth()].join(',');
     if (k === att.rect) return;
     att.rect = k;
-    Platform.box.rect(r.left, r.top, r.width, r.height, pageWidth());
+    Platform.box.rect(p.left, p.top, p.width, p.height, pageWidth());
     under(r);
+  }
+  /* Where the picture itself shows inside the element's box r (as drawn, transforms included): what object-fit
+     makes of the video's shape, as the page's own video would (player.js applyDisplay sets Original, Fill, Zoom or
+     a fixed shape as object-fit and a scale).  Fill (and the fixed shapes, which scale a filled box) is the box itself;
+     Original fits inside it with bars, Zoom covers it and runs past.  The box's picture is placed there. */
+  function picture(r) {
+    var s = att.snap || {}, vw = +s.w, vh = +s.h, fit = att.video.style.objectFit || 'contain';
+    if (!vw || !vh || !r.width || !r.height || fit === 'fill') return r;
+    var A = vw / vh, w, h;
+    if ((fit === 'cover') === (r.width / r.height < A)) { h = r.height; w = h * A; } else { w = r.width; h = w / A; }
+    return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
   }
   /* The page under the picture made see-through too: on webOS the video element is drawn over what lies beneath it,
      but here the box's picture is behind the whole page, so anything under the element hid it (the guide's corner

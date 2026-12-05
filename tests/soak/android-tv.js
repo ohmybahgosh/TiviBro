@@ -198,6 +198,17 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       return got;
     });
     ok('...and a sound the box can\'t play is reported once, so the converter takes it (AC-3 on a Shield with dialogue boost)', ns.length === 1 && ns[0] === 'ac3/6', JSON.stringify(ns));
+    // The picture's place for each Aspect: Original fits a 2.39:1 film with bars, Zoom covers the screen, Fill fills it.
+    const fits = await page.evaluate(async () => {
+      const v = document.createElement('video'); v.style.cssText = 'position:fixed;left:0;top:0;width:1920px;height:1080px'; document.body.appendChild(v); Store.settings.boxPlayer = true;
+      BoxVideo.attach(v, 'http://127.0.0.1:47811/x/film.mkv', { live: false });
+      Object.assign(window.__box, { state: 'ready', w: 3840, h: 1608, audio: [] });
+      const out = {};
+      for (const f of ['contain', 'cover', 'fill']) { v.style.objectFit = f; await new Promise((r) => setTimeout(r, 400)); out[f] = (window.__boxRect || []).slice(0, 4).map(Math.round); }
+      BoxVideo.detach(); v.remove(); Store.settings.boxPlayer = false;
+      return out;
+    });
+    ok('...the box\'s picture follows Aspect: Original with bars, Zoom past the sides, Fill the whole screen', String(fits.contain) === '0,138,1920,804' && fits.cover[1] === 0 && fits.cover[3] === 1080 && fits.cover[2] > 2500 && String(fits.fill) === '0,0,1920,1080', JSON.stringify(fits));
     ok('...and the guide opens (or waits for the channels)', g.tab === 'guide' || (!g.n && g.pending === 'guide'), JSON.stringify(g));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
