@@ -3304,7 +3304,7 @@ var Settings = (function () {
     }, function () { var sh = R.share; return sh ? (sh.name || sh.host) + ' ›' : T('None') + ' ›'; }));
     /* A drive with two or more partitions (discussion #199): which one recordings and live pause use.  The list is
        what the helper last said; the first partition is used until one is picked. */
-    if (R && R.parts && R.parts.length > 1) out.push(choice(onBox() ? T('Drive') : T('USB drive'), onBox() ? T('Where on the box recordings and live pause go: its own storage, a USB drive or an SD card.') : T('The drive\'s partition recordings and live pause go to.'), R.parts.map(function (d) { return d.name; }),
+    if (R && R.parts && R.parts.length > 1) out.push(choice(onBox() ? T('Drive') : T('USB drive'), onBox() ? T('Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro\'s own folder.') : T('The drive\'s partition recordings and live pause go to.'), R.parts.map(function (d) { return d.name; }),
       R.parts.map(function (d) { return d.name + (d.freeMB >= 0 ? '  ·  ' + T('{x} free', { x: gb(d.freeMB) }) : ''); }),
       function () { return R.pick && R.parts.some(function (d) { return d.name === R.pick; }) ? R.pick : R.parts[0].name; },
       function (v) { R.setDrive(v).then(build, function (e) { U.toast(e && e.message || 'No answer from the helper', 6000); }); }));

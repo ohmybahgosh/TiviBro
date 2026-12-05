@@ -3589,5 +3589,6 @@ I18n.add('hr', {
   "Restore a backup file": "Vrati datoteku sigurnosne kopije",
   "Set up with my phone": "Postavi mobitelom",
   "Type your playlist login here with the remote.": "Ovdje daljinskim upravljačem upiši prijavu za svoju playlistu.",
-  "Welcome to TiviBro": "Dobro došli u TiviBro"
+  "Welcome to TiviBro": "Dobro došli u TiviBro",
+  "Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro's own folder.": "Gdje uređaj snima: na vlastitu pohranu, USB disk ili SD karticu.  U mapi Movies snimke ostaju i ako se TiviBro ukloni, a Plex ili Kodi na uređaju ih vide; pauza uživo tada koristi TiviBrovu vlastitu mapu."
 });

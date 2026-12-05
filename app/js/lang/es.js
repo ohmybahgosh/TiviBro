@@ -3672,5 +3672,6 @@ I18n.add('es', {
   "Restore a backup file": "Restaurar un archivo de copia de seguridad",
   "Set up with my phone": "Configurar con mi teléfono",
   "Type your playlist login here with the remote.": "Escribe aquí el inicio de sesión de tu lista con el control remoto.",
-  "Welcome to TiviBro": "Bienvenido a TiviBro"
+  "Welcome to TiviBro": "Bienvenido a TiviBro",
+  "Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro's own folder.": "Dónde guarda el aparato las grabaciones: su almacenamiento, una memoria USB o una tarjeta SD.  En una carpeta Movies se quedan aunque quites TiviBro, y Plex o Kodi en el aparato pueden verlas; la pausa en directo usa entonces la carpeta propia de TiviBro."
 });

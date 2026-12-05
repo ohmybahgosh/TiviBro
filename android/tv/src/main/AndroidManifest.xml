@@ -48,6 +48,8 @@
             </intent-filter>
         </receiver>
         <receiver android:name="app.tivibro.tv.ReminderReceiver" android:exported="false" />
+        <!-- Wakes a sleeping box for a scheduled recording (RecWake). -->
+        <receiver android:name="app.tivibro.tv.RecWake" android:exported="false" />
         <!-- The network helper (Node), in a process of its own: see HelperService.kt. -->
         <service android:name="app.tivibro.tv.HelperService" android:process=":helper" android:exported="false"
             android:foregroundServiceType="specialUse">

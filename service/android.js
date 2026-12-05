@@ -50,17 +50,21 @@ function listen(i) {
 }
 listen(0);
 
-/* Whether the box should start the helper at power-on (BootReceiver in android/tv reads boot.json): while a
-   recording is still due, so it isn't missed after a power cut or a restart.  Looked at once a minute. */
-var BOOT = path.join(DATA, 'boot.json'), bootWas = -1;
+/* What the box's side needs to know about recordings (android/tv reads boot.json): until when one is due, so the
+   helper starts at power-on (BootReceiver) after a power cut or a restart; when the next one starts and whether one
+   is recording, so a box that sleeps is woken for it and kept awake while it records (RecWake).  Looked at every
+   10 seconds, written only when it changed. */
+var BOOT = path.join(DATA, 'boot.json'), bootWas = '';
 function bootNote() {
-  var until = 0; try { until = require('./record').dueUntil(); } catch (e) {}
-  if (until === bootWas) return;
-  bootWas = until;
-  try { fs.writeFileSync(BOOT, JSON.stringify({ until: until, at: Date.now() })); } catch (e) {}
+  var until = 0, d = { next: 0, recording: false };
+  try { var R = require('./record'); until = R.dueUntil(); d = R.dueNext(); } catch (e) {}
+  var k = until + '|' + d.next + '|' + d.recording;
+  if (k === bootWas) return;
+  bootWas = k;
+  try { fs.writeFileSync(BOOT, JSON.stringify({ until: until, next: d.next, recording: d.recording, at: Date.now() })); } catch (e) {}
 }
 setTimeout(bootNote, 5000);
-var bootT = setInterval(bootNote, 60000);
+var bootT = setInterval(bootNote, 10000);
 if (bootT.unref) bootT.unref();
 
 // Never let one bad request end the helper: logged, and it goes on (the app starts a new one only if it dies).

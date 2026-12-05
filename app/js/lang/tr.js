@@ -3602,5 +3602,6 @@ I18n.add('tr', {
   "Restore a backup file": "Bir yedek dosyasını geri yükle",
   "Set up with my phone": "Telefonumla kur",
   "Type your playlist login here with the remote.": "Oynatma listenizin girişini buraya kumandayla yazın.",
-  "Welcome to TiviBro": "TiviBro'ya hoş geldiniz"
+  "Welcome to TiviBro": "TiviBro'ya hoş geldiniz",
+  "Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro's own folder.": "Kutunun kayıtları nereye aldığı: kendi depolaması, bir USB bellek veya SD kart.  Movies klasöründe kayıtlar TiviBro kaldırılsa da kalır ve kutudaki Plex veya Kodi onları görebilir; canlı duraklatma o zaman TiviBro'nun kendi klasörünü kullanır."
 });

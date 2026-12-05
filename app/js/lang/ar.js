@@ -3589,5 +3589,6 @@ I18n.add('ar', {
   "Restore a backup file": "استعادة ملف نسخة احتياطية",
   "Set up with my phone": "الإعداد باستخدام هاتفي",
   "Type your playlist login here with the remote.": "اكتب هنا بيانات دخول قائمة التشغيل باستخدام جهاز التحكم.",
-  "Welcome to TiviBro": "مرحبًا بك في TiviBro"
+  "Welcome to TiviBro": "مرحبًا بك في TiviBro",
+  "Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro's own folder.": "أين يسجّل الجهاز: في مساحته الخاصة أو على ذاكرة USB أو بطاقة SD.  في مجلد Movies تبقى التسجيلات حتى لو أُزيل TiviBro، ويستطيع Plex أو Kodi على الجهاز رؤيتها؛ ويستخدم الإيقاف المؤقت للبث المباشر حينها مجلد TiviBro الخاص."
 });

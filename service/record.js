@@ -101,6 +101,16 @@ function dueUntil() {
   var until = 0; (load().recs || []).forEach(function (r) { if ((r.status === 'scheduled' || r.status === 'recording') && r.end > until) until = r.end; });
   return until;
 }
+/* For an Android box's wake-ups (service/android.js boot.json, android/tv RecWake): when the next scheduled
+   recording starts (0 when none) and whether one is recording now. */
+function dueNext() {
+  var now = Date.now(), next = 0, recording = false;
+  (load().recs || []).forEach(function (r) {
+    if (r.status === 'recording') recording = true;
+    if (r.status === 'scheduled' && r.end > now && (!next || r.start < next)) next = r.start;
+  });
+  return { next: next, recording: recording };
+}
 // A path for the root shell line that starts the agent, in single quotes (a space or $ in it stays text).
 function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
 function neededFile() { try { return path.join(require('./storage').sub('rec'), 'needed.json'); } catch (e) { return ''; } }
@@ -181,18 +191,20 @@ function driveError(e) {
 
 /* ---------- drives ---------- */
 var seen = [];      // what drives() looked at and why it was left out, for /record/drives and the log
-function writable(d) { try { var t = path.join(d, '.tivibro-w'); fs.writeFileSync(t, '1'); fs.unlinkSync(t); return true; } catch (e) { seen.push(d + ': ' + e.code); return false; } }
+// media: a box's shared Movies folder, where Android lets an app write only video files (a test file named as one).
+function writable(d, media) { try { var t = path.join(d, media ? '.tivibro-w.ts' : '.tivibro-w'); fs.writeFileSync(t, '1'); fs.unlinkSync(t); return true; } catch (e) { seen.push(d + ': ' + e.code); return false; } }
 // The USB partitions webOS mounted that TiviBro can write to: [{ dir, name, freeMB }], the one picked first.
 function drives() {
   var out = [];
   seen = [];
   /* An Android box (service/android.js): the app names the places it may write, its own folder on the box's storage
-     and on each USB drive or SD card (TIVIBRO_DRIVES, [{ dir, name }]), as webOS's mounts are named below. */
+     and on each USB drive or SD card, and the shared Movies folder where Android lets it (TIVIBRO_DRIVES,
+     [{ dir, name, media }]), as webOS's mounts are named below.  media: video files only (no live pause there). */
   var given = null; try { if (process.env.TIVIBRO_DRIVES) given = JSON.parse(process.env.TIVIBRO_DRIVES); } catch (e) { given = null; }
   if (given) given.forEach(function (g) {
     if (!g || !g.dir || out.some(function (o) { return o.name === g.name; })) return;
     try { fs.mkdirSync(g.dir, { recursive: true }); } catch (e) {}
-    if (writable(g.dir)) out.push({ dir: g.dir, name: String(g.name || g.dir), freeMB: require('./storage')._freeMB(g.dir) });
+    if (writable(g.dir, g.media)) out.push({ dir: g.dir, name: String(g.name || g.dir), freeMB: require('./storage')._freeMB(g.dir), media: !!g.media });
   });
   if (!given) ROOTS.forEach(function (USB) {
     var disks = []; try { disks = fs.readdirSync(USB); } catch (e) { return; }
@@ -611,7 +623,7 @@ function convert(r) {
   function dropCover() { if (cover) { try { fs.unlinkSync(cover); } catch (e) {} cover = ''; } }
   function attempt(mkv, hevc) {
     if (!byId(r.id)) return dropCover();
-    var ext = mkv ? '.mkv' : '.mp4', tmp = path.join(dir, '.' + base + ext + '.part'), err = '', withCover = !mkv && !!cover;
+    var ext = mkv ? '.mkv' : '.mp4', tmp = path.join(dir, '.' + base + '.part' + ext), err = '', withCover = !mkv && !!cover;
     r.conv.tmp = tmp; r.conv.as = mkv ? 'mkv' : 'mp4';
     var fromFile = r.kind === 'mp4' ? r.parts[0] : '';
     var p; try { p = cp.spawn('nice', ['-n', '10', bin].concat(convArgs(r, tmp, mkv, poster, hevc, fromFile, withCover ? cover : '', nv)), { stdio: [fromFile ? 'ignore' : 'pipe', 'ignore', 'pipe'] }); }
@@ -864,7 +876,8 @@ function handleHere(req, res, ALLOW) {
         if (!okUrl(q.url)) return send(res, ALLOW, 400, { error: 'not a relayed address' });
         // Where the pause goes: a USB drive; else the network share chosen for recordings (hours, any TV); else a
         // short one in the TV's own storage.
-        var dv = drives(), tgp = !dv.length && pauseToShare() ? target() : null;
+        // A box's shared Movies folder takes only video files: pause goes to one of its other places.
+        var dv = drives().filter(function (d) { return !d.media; }), tgp = !dv.length && pauseToShare() ? target() : null;
         var small = !dv.length && !tgp, where = dv.length ? folderOn(dv[0].dir) : tgp ? FOLDER : tvRoom();
         if (!where) return send(res, ALLOW, 409, { error: 'Plug in a USB drive to pause live TV.', code: 'nodrive' });
         var tsr = TS.post(p, q, where, small, tgp ? { t: tgp, M: Net(tgp) } : null);
@@ -973,4 +986,4 @@ function handleHere(req, res, ALLOW) {
   });
 }
 
-module.exports = { handle: handle, start: start, drives: drives, dueUntil: dueUntil, setCall: setCall, _tick: tick, _reset: function () { TS._stopAll(); Object.keys(run).forEach(function (k) { halt(byId(k) || { id: k }); }); state = null; }, _nameFor: nameFor, _libPlace: libPlace, _tidy: tidy, _convArgs: convArgs };
+module.exports = { handle: handle, start: start, drives: drives, dueUntil: dueUntil, dueNext: dueNext, setCall: setCall, _tick: tick, _reset: function () { TS._stopAll(); Object.keys(run).forEach(function (k) { halt(byId(k) || { id: k }); }); state = null; }, _nameFor: nameFor, _libPlace: libPlace, _tidy: tidy, _convArgs: convArgs };

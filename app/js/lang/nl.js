@@ -3602,5 +3602,6 @@ I18n.add('nl', {
   "Restore a backup file": "Een back-upbestand terugzetten",
   "Set up with my phone": "Instellen met mijn telefoon",
   "Type your playlist login here with the remote.": "Typ hier de inloggegevens van je afspeellijst met de afstandsbediening.",
-  "Welcome to TiviBro": "Welkom bij TiviBro"
+  "Welcome to TiviBro": "Welkom bij TiviBro",
+  "Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro's own folder.": "Waar de box opneemt: de eigen opslag, een USB-stick of een SD-kaart.  In een map Movies blijven opnames staan als TiviBro wordt verwijderd, en Plex of Kodi op de box kan ze zien; live pauzeren gebruikt dan de eigen map van TiviBro."
 });

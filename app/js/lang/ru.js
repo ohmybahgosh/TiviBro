@@ -3675,5 +3675,6 @@ I18n.add('ru', {
   "Restore a backup file": "Восстановить файл резервной копии",
   "Set up with my phone": "Настроить с телефона",
   "Type your playlist login here with the remote.": "Введите здесь логин плейлиста с пульта.",
-  "Welcome to TiviBro": "Добро пожаловать в TiviBro"
+  "Welcome to TiviBro": "Добро пожаловать в TiviBro",
+  "Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro's own folder.": "Куда приставка записывает: во встроенную память, на USB-накопитель или SD-карту.  В папке Movies записи остаются, даже если удалить TiviBro, и Plex или Kodi на приставке их видят; пауза эфира тогда использует собственную папку TiviBro."
 });

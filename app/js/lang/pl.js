@@ -3602,5 +3602,6 @@ I18n.add('pl', {
   "Restore a backup file": "Przywróć plik kopii zapasowej",
   "Set up with my phone": "Skonfiguruj telefonem",
   "Type your playlist login here with the remote.": "Wpisz tutaj login playlisty za pomocą pilota.",
-  "Welcome to TiviBro": "Witaj w TiviBro"
+  "Welcome to TiviBro": "Witaj w TiviBro",
+  "Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro's own folder.": "Gdzie przystawka nagrywa: na własną pamięć, pendrive lub kartę SD.  W folderze Movies nagrania zostają nawet po usunięciu TiviBro, a Plex lub Kodi na przystawce je widzą; pauza na żywo używa wtedy własnego folderu TiviBro."
 });

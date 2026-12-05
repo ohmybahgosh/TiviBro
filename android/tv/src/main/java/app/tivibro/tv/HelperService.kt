@@ -27,6 +27,8 @@ class HelperService : Service() {
         if (!started) {
             started = true
             Thread({ run() }, "tivibro-helper").start()
+            // Recordings on a box that sleeps (RecWake): boot.json looked at every 10 seconds.
+            Thread({ while (true) { try { RecWake.check(applicationContext, dataDir(this)) } catch (e: Exception) {}; Thread.sleep(10_000) } }, "tivibro-recwake").apply { isDaemon = true }.start()
         }
         return START_STICKY
     }
@@ -64,18 +66,34 @@ class HelperService : Service() {
         android.os.Process.killProcess(android.os.Process.myPid())
     }
 
-    /* Where recordings and live pause may go (service/record.js drives): the app's own folder on each storage the box
-       has, its own and every USB drive or SD card, which an app may write without asking.  Named as Android names
-       them ("Internal shared storage", "SanDisk USB drive"), the box's own first. */
+    /* Where recordings and live pause may go (service/record.js drives).  First the shared Movies folder of the box's
+       storage and of each USB drive or SD card, where Android lets an app write video files without asking (from
+       Android 11): recordings there stay when TiviBro is removed, and Plex, Kodi or a file manager on the box can see
+       them.  Live pause can't go there (its pieces aren't all video files), so the app's own folder on each storage
+       follows, which Android removes with the app.  Each is tried first; one Android refuses is left out.  Named
+       as Android names the storage ("Internal shared storage", "SanDisk USB drive"), the box's own first. */
     private fun drives(): String {
         val sm = getSystemService(Context.STORAGE_SERVICE) as android.os.storage.StorageManager
         val list = org.json.JSONArray()
-        getExternalFilesDirs(null).filterNotNull().forEach { dir ->
-            val name = try { sm.getStorageVolume(dir)?.getDescription(this) } catch (e: Exception) { null } ?: dir.absolutePath
-            list.put(org.json.JSONObject().put("dir", dir.absolutePath).put("name", name))
+        val own = getExternalFilesDirs(null).filterNotNull()
+        val name = { dir: File -> try { sm.getStorageVolume(dir)?.getDescription(this) } catch (e: Exception) { null } ?: dir.absolutePath }
+        if (Build.VERSION.SDK_INT >= 30) own.forEach { dir ->
+            val vol = try { sm.getStorageVolume(dir) } catch (e: Exception) { null } ?: return@forEach
+            val root = vol.directory ?: return@forEach
+            val movies = File(root, android.os.Environment.DIRECTORY_MOVIES)
+            if (mediaOk(movies)) list.put(org.json.JSONObject().put("dir", movies.absolutePath).put("name", name(dir) + " · Movies").put("media", true))      // the folder's own name
         }
+        own.forEach { dir -> list.put(org.json.JSONObject().put("dir", dir.absolutePath).put("name", name(dir))) }
         return list.toString()
     }
+
+    // Whether a video file can be written in [movies]/TiviBro Recordings (a small test file, removed again).
+    private fun mediaOk(movies: File): Boolean = try {
+        val d = File(movies, "TiviBro Recordings").apply { mkdirs() }
+        val t = File(d, ".tivibro-probe.ts")
+        t.writeBytes(byteArrayOf(0x47)); t.delete()
+        true
+    } catch (e: Exception) { Log.i(TAG, "can't record to $movies: ${e.message}"); false }
 
     /* Kept running while TiviBro is away (a recording, live pause, the phone app's link): a foreground service,
        with the quiet notification Android asks for. */

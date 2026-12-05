@@ -3604,5 +3604,6 @@ I18n.add('de', {
   "Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.": "Gekoppelt mit {x}.  Mach am Handy weiter: kopiere deine Einstellungen von einem anderen TV oder einer Box, stelle eine Sicherung wieder her oder füge deine Playlist hinzu.  Dieser Bildschirm geht von selbst weiter.",
   "Restore a backup file": "Sicherungsdatei wiederherstellen",
   "Set up with my phone": "Mit meinem Handy einrichten",
-  "Type your playlist login here with the remote.": "Gib hier die Logindaten deiner Playlist mit der Fernbedienung ein."
+  "Type your playlist login here with the remote.": "Gib hier die Logindaten deiner Playlist mit der Fernbedienung ein.",
+  "Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro's own folder.": "Wohin die Box aufnimmt: ihr eigener Speicher, ein USB-Laufwerk oder eine SD-Karte.  In einem Movies-Ordner bleiben Aufnahmen, auch wenn TiviBro entfernt wird, und Plex oder Kodi auf der Box sehen sie; die Live-Pause nutzt dann TiviBros eigenen Ordner."
 });
