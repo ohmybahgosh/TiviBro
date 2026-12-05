@@ -2292,7 +2292,7 @@ I18n.add('pl', {
   "since {t}": "od {t}",
   "since {x}": "od {x}",
   "starts {x}": "zaczyna się {x}",
-  "straight from the TV, with the log, logins and server names taken out": "prosto z telewizora, bez dziennika, loginów i nazw serwerów",
+  "straight from the TV, with the log, logins and server names taken out": "prosto z telewizora, z dziennikiem, bez loginów i nazw serwerów",
   "subtitles come too late": "napisy pojawiają się za późno",
   "subtitles come too soon": "napisy pojawiają się za wcześnie",
   "the group and its channels, gone from everything": "grupa i jej kanały, usunięte ze wszystkiego",
@@ -3588,5 +3588,7 @@ I18n.add('pl', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Ustawienia > Dźwięk i napisy: wzmocnienie dialogów, Wyrównaj głośność i język dźwięku.  Ustawienia > Odtwarzanie > Odtwarzacz przystawki: dźwięk przestrzenny do amplitunera i liczba klatek.",
   "The box has no room to record to.": "Przystawka nie ma miejsca na nagrania.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Do czterech kanałów naraz: OK podczas oglądania > Multiview.  OK na okienku daje mu dźwięk.",
-  "Name this box": "Nazwij tę przystawkę"
+  "Name this box": "Nazwij tę przystawkę",
+  "straight from this box, with the log, logins and server names taken out": "prosto z tej przystawki, z dziennikiem, bez loginów i nazw serwerów",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Zeskanuj kod aparatem telefonu (lub otwórz adres na komputerze).  Opisz tam, co się stało; przystawka doda wersję, model i dziennik, bez loginów i nazw serwerów, a telefon otworzy gotowe do wysłania zgłoszenie na GitHubie."
 });

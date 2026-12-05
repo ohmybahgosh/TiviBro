@@ -2293,7 +2293,7 @@ I18n.add('it', {
   "since {t}": "da {t}",
   "since {x}": "da {x}",
   "starts {x}": "inizia {x}",
-  "straight from the TV, with the log, logins and server names taken out": "direttamente dalla TV, senza log, credenziali di accesso e nomi dei server",
+  "straight from the TV, with the log, logins and server names taken out": "direttamente dalla TV, con il log, senza credenziali di accesso e nomi dei server",
   "subtitles come too late": "i sottotitoli arrivano troppo tardi",
   "subtitles come too soon": "i sottotitoli arrivano troppo presto",
   "the group and its channels, gone from everything": "il gruppo e i suoi canali, spariti da tutto",
@@ -3588,5 +3588,7 @@ I18n.add('it', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Impostazioni > Audio e sottotitoli: dialoghi in evidenza, Uniforma il volume e lingua audio.  Impostazioni > Riproduzione > Il player del box: audio surround al ricevitore e frequenza fotogrammi.",
   "The box has no room to record to.": "Il box non ha spazio per registrare.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Fino a quattro canali insieme: OK mentre guardi > Multiview.  OK su un riquadro gli dà l'audio.",
-  "Name this box": "Dai un nome a questo box"
+  "Name this box": "Dai un nome a questo box",
+  "straight from this box, with the log, logins and server names taken out": "direttamente da questo box, con il log, senza credenziali di accesso e nomi dei server",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Scansiona il codice con la fotocamera del telefono (o apri l'indirizzo su un computer).  Descrivi lì cosa è successo; il box aggiunge versione, modello e log, senza login né nomi dei server, e il telefono apre una segnalazione GitHub pronta da inviare."
 });

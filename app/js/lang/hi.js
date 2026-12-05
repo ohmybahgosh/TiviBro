@@ -2573,7 +2573,7 @@ I18n.add('hi', {
   "since {t}": "{t} से",
   "since {x}": "{x} से",
   "starts {x}": "{x} पर शुरू होगा",
-  "straight from the TV, with the log, logins and server names taken out": "सीधे TV से, लॉग, लॉगिन और सर्वर के नाम हटाकर",
+  "straight from the TV, with the log, logins and server names taken out": "सीधे TV से, लॉग के साथ, लॉगिन और सर्वर के नाम हटाकर",
   "subtitles come too late": "सबटाइटल बहुत देर से आते हैं",
   "subtitles come too soon": "सबटाइटल बहुत जल्दी आते हैं",
   "the group and its channels, gone from everything": "ग्रुप और उसके चैनल, सब जगह से हट जाएंगे",
@@ -3575,5 +3575,7 @@ I18n.add('hi', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "सेटिंग्स > ऑडियो और उपशीर्षक: डायलॉग बूस्ट, आवाज़ बराबर करें और ऑडियो भाषा।  सेटिंग्स > प्लेबैक > बॉक्स का प्लेयर: रिसीवर पर सराउंड साउंड और फ़्रेम रेट।",
   "The box has no room to record to.": "बॉक्स में रिकॉर्ड करने की जगह नहीं है।",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "एक साथ चार चैनल तक: देखते समय OK > मल्टीव्यू।  किसी बॉक्स पर OK उसे आवाज़ देता है।",
-  "Name this box": "इस बॉक्स का नाम रखें"
+  "Name this box": "इस बॉक्स का नाम रखें",
+  "straight from this box, with the log, logins and server names taken out": "सीधे इस बॉक्स से, लॉग के साथ, लॉगिन और सर्वर के नाम हटाकर",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "कोड को फ़ोन के कैमरे से स्कैन करें (या कंप्यूटर पर यह पता खोलें)।  वहाँ बताएं कि क्या हुआ; यह बॉक्स अपना वर्शन, मॉडल और लॉग जोड़ देता है, लॉगिन और सर्वर के नाम हटाकर, और आपका फ़ोन भेजने के लिए तैयार GitHub issue खोल देता है।"
 });

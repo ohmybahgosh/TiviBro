@@ -281,7 +281,11 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val o = try { JSONObject(opts) } catch (e: Exception) { JSONObject() }
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
         o.optString("ua").takeIf { it.isNotEmpty() }?.let { http.setUserAgent(it) }
-        val p = ExoPlayer.Builder(ctx).setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
+        /* A small buffer: a box without sound is live and only looked at, and the default (up to 50 s of video each)
+           took well over 100 MB for four boxes, enough on a 1.7 GB Fire TV stick for Android to close the helper. */
+        val load = DefaultLoadControl.Builder().setBufferDurationsMs(4000, 10000, 1500, 2500)
+            .setTargetBufferBytes(8 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build()
+        val p = ExoPlayer.Builder(ctx).setMediaSourceFactory(DefaultMediaSourceFactory(http)).setLoadControl(load).build()
         p.volume = 0f
         // No sound or subtitles decoded for a box without sound: its decoders are the picture's alone.
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()

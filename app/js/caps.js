@@ -311,7 +311,7 @@ var Caps = (function () {
     function yn(b) { return b ? 'yes' : 'no'; }
     var onBox = typeof Platform !== 'undefined' && !!Platform.box, box = onBox ? boxAudio() : null;
     // A box names itself (no webOS or LG model), and with its own player on says what that player does with each sound.
-    if (onBox) rows.push(['Box', Platform.name ? Platform.name() : 'Android TV box']);
+    if (onBox) rows.push(['Box', typeof Platform !== 'undefined' && Platform.name ? Platform.name() : 'Android TV box']);
     else rows.push(['webOS', c.webos ? String(c.webos) : 'not webOS'], ['TV model', c.model || 'unknown'], ['Model year', c.year ? String(c.year) : 'unknown']);
     VIDEO.forEach(function (x) { rows.push([x[1], 'built-in ' + yn(c.mse[x[0]]) + '   TV player ' + yn(c.tv[x[0]])]); });
     AUDIO.forEach(function (x) {

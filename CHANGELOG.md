@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Four-channel Multiview on a Fire TV stick stays up**: on an Android TV or Fire TV box, the other boxes now fetch their channels themselves with a small buffer, and the network helper is kept at TiviBro's own priority while TiviBro is on screen.  On a 1.7 GB Fire TV stick, Android had closed the helper for memory in four-box Multiview.
+- **Subtitle files work on an Android TV or Fire TV box**: a subtitle file sent from the phone or the web editor, or a Plex subtitle file beside the video, said nothing was playing when the box's own player was on.
+- **Report a problem on a box** says the report comes from the box, not the TV.
+- **The GitHub issue forms ask what TiviBro runs on** (an LG TV, an Android TV or Google TV box, or a Fire TV), with Multiview, recording, Jellyfin, the remote and the box's sound and picture as their own areas.
 - **Dialogue boost Low is easier to hear**: the voice band is lifted more (7 dB instead of 5) with a little less boom.  High is unchanged.
 - **The tour says Multiview shows up to four channels** (it still said two).
 - **Watch on a reminder no longer leaves the screensaver over the channel**: when TiviBro's own screensaver was up, opening TiviBro on a reminder (or any link from a launcher or Home Assistant) started the channel under it.

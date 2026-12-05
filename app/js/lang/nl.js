@@ -2293,7 +2293,7 @@ I18n.add('nl', {
   "since {t}": "sinds {t}",
   "since {x}": "sinds {x}",
   "starts {x}": "begint {x}",
-  "straight from the TV, with the log, logins and server names taken out": "rechtstreeks van de tv, zonder het logboek, de inloggegevens en de servernamen",
+  "straight from the TV, with the log, logins and server names taken out": "rechtstreeks van de tv, met het logboek, zonder inloggegevens en servernamen",
   "subtitles come too late": "ondertitels komen te laat",
   "subtitles come too soon": "ondertitels komen te vroeg",
   "the group and its channels, gone from everything": "de groep en de zenders daarvan, overal verdwenen",
@@ -3588,5 +3588,7 @@ I18n.add('nl', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Instellingen > Audio en ondertiteling: dialoogversterking, Volume gelijkmaken en audiotaal.  Instellingen > Afspelen > De speler van de box: surroundgeluid naar je receiver en beeldfrequentie.",
   "The box has no room to record to.": "De box heeft geen ruimte om op te nemen.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Tot vier zenders tegelijk: OK tijdens het kijken > Multiview.  OK op een vak geeft het geluid.",
-  "Name this box": "Deze box een naam geven"
+  "Name this box": "Deze box een naam geven",
+  "straight from this box, with the log, logins and server names taken out": "rechtstreeks van deze box, met het logboek, zonder inloggegevens en servernamen",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Scan de code met de camera van je telefoon (of open het adres op een computer).  Beschrijf daar wat er gebeurde; de box voegt versie, model en logbestand toe, zonder logins en servernamen, en je telefoon opent een kant-en-klare GitHub-melding."
 });

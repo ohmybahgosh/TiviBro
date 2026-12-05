@@ -1,5 +1,5 @@
 name: Something doesn't work
-description: A bug in TiviBro on the TV or in the web editor.
+description: A bug in TiviBro on an LG TV, an Android TV, Google TV or Fire TV box, or in the web editor.
 title: "[Bug]: "
 labels: [bug, triage]
 body:
@@ -9,6 +9,17 @@ body:
         Thanks for taking the time.  **Never paste your provider's address, username, password or a stream link**, here or in a log or screenshot.  TiviBro masks logins in its own log, but check before you post.
 
         Channel won't play or the guide is empty?  The **Channels, streams or guide** form asks the right questions for that.
+  - type: dropdown
+    id: device
+    attributes:
+      label: What is TiviBro running on?
+      options:
+        - LG TV (webOS)
+        - Android TV or Google TV box (Shield, onn, Chromecast with Google TV, a TV with Google TV built in)
+        - Amazon Fire TV (a stick, a Cube or a Fire TV)
+        - Only the web editor or the phone app
+    validations:
+      required: true
   - type: dropdown
     id: area
     attributes:
@@ -21,6 +32,9 @@ body:
         - Movies and Shows from my provider (the Movies and Shows tabs)
         - My media (my own files: a media server, NAS, Google Drive or Dropbox)
         - Plex
+        - Jellyfin
+        - Multiview
+        - Recording or live pause
         - The phone app (Android)
         - Search
         - Set-up tour
@@ -31,6 +45,8 @@ body:
         - Web editor on a phone or tablet
         - Backup and restore
         - Updates
+        - The remote's buttons (Android TV and Fire TV remotes included)
+        - Sound or picture on an Android TV or Fire TV box (the box's player, passthrough, frame rate)
         - Something else
     validations:
       required: true
@@ -79,9 +95,9 @@ body:
   - type: input
     id: tv
     attributes:
-      label: TV model and webOS version
-      description: On the TV, Settings > General > About this TV (the menu names vary a little by year).
-      placeholder: OLED65C3 (2023), webOS 23
+      label: TV or box model, and its webOS or Android version
+      description: "LG TV: Settings > General > About this TV.  Android TV or Google TV: Settings > System > About.  Fire TV: Settings > My Fire TV > About.  Settings > System > Report a problem in TiviBro fills this in for you."
+      placeholder: OLED65C3 (2023), webOS 23  /  NVIDIA SHIELD Android TV, Android 11
     validations:
       required: true
   - type: dropdown
@@ -92,6 +108,8 @@ body:
         - Homebrew Channel (tivibro.app/repo or /testing)
         - One-line installer on a rooted TV
         - Developer Mode with ares-install
+        - Android TV, Google TV or Fire TV: the APK from GitHub releases
+        - Android TV or Google TV: Google Play
         - Something else
   - type: input
     id: browser

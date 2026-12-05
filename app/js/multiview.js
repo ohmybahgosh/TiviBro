@@ -96,17 +96,26 @@ var Multiview = (function () {
   }
 
   /* On an Android box with its own player: the box's channel as a video of its own (BoxVideo.tile), its sound off,
-     instead of the helper's pictures (a box has decoders to spare, a TV has one).  When that video fails (no decoder
-     left, the stream refused), this box goes back to the pictures. */
+     instead of the helper's pictures (a box has decoders to spare, a TV has one).
+     The box's player fetches the stream itself, with the playlist's User-Agent, as the main video does: four streams
+     through the helper kept it busy, and on a 1.7 GB Fire TV stick Android closed the helper for memory, every
+     box with it.  A channel with its own headers (hdr), or one the box couldn't open directly (a certificate it
+     doesn't trust, say), goes through the helper; when that fails too, this box goes back to the pictures. */
   function boxTile(b) {
     if (typeof BoxVideo === 'undefined' || !BoxVideo.tile || b.noTile) return null;
     var c = b.c, el = U.el('div', 'mv-pic mv-tile'), pl = Store.plOf ? Store.plOf(c) : null;
-    var t = BoxVideo.tile(el, Net.wrap(Source.streamUrl(c, 'ts'), { pl: pl, ua: c.ua || '', hdr: c.hdr || null }), {});
+    var url = Source.streamUrl(c, 'ts'), viaHelper = !!(b.tileWrap || c.hdr) && Net.active;
+    var ua = c.ua || (Net.uaFor ? Net.uaFor(pl || Store.playlist) : Net.ua) || '';
+    var t = BoxVideo.tile(el, viaHelper ? Net.wrap(url, { pl: pl, ua: c.ua || '', hdr: c.hdr || null }) : url, { ua: viaHelper ? '' : ua });
     if (!t) return null;
     var w = { el: el, video: true, stop: function () { clearInterval(chk); t.stop(); el.remove(); } };
     var chk = setInterval(function () {
       if (b.img !== w) return clearInterval(chk);
-      if (t.state().err) { clearInterval(chk); b.noTile = true; Log.warn('multiview', 'The box couldn\'t play ' + Library.name(c) + ' as video; pictures instead'); stopPic(b); paint(b, boxes.indexOf(b)); }
+      if (!t.state().err) return;
+      clearInterval(chk);
+      if (!viaHelper && Net.active) { b.tileWrap = true; Log.info('multiview', 'The box couldn\'t open ' + Library.name(c) + ' directly; through the helper'); }
+      else { b.noTile = true; Log.warn('multiview', 'The box couldn\'t play ' + Library.name(c) + ' as video; pictures instead'); }
+      stopPic(b); paint(b, boxes.indexOf(b));
     }, 2000);
     return w;
   }
@@ -308,7 +317,7 @@ var Multiview = (function () {
       return;
     }
     if (b.img) { stopPic(b); }
-    b.c = c; b.retried = false; b.noTile = false; b.el.classList.remove('failed');
+    b.c = c; b.retried = false; b.noTile = false; b.tileWrap = false; b.el.classList.remove('failed');
     if (i === main) { Views.startChannel(c, true); }
     paint(b, i);
     if (main < 0) makeMain(i);

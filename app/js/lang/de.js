@@ -2218,7 +2218,7 @@ I18n.add('de', {
   "since {t}": "seit {t}",
   "since {x}": "seit {x}",
   "starts {x}": "beginnt {x}",
-  "straight from the TV, with the log, logins and server names taken out": "direkt vom TV, ohne Protokoll, Logins und Servernamen",
+  "straight from the TV, with the log, logins and server names taken out": "direkt vom TV, mit Protokoll, ohne Logins und Servernamen",
   "subtitles come too late": "Untertitel kommen zu spät",
   "subtitles come too soon": "Untertitel kommen zu früh",
   "the group and its channels, gone from everything": "die Gruppe und ihre Sender, überall entfernt",
@@ -3590,5 +3590,7 @@ I18n.add('de', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Einstellungen > Audio und Untertitel: Dialogverstärkung, Lautstärke ausgleichen und Audiosprache.  Einstellungen > Wiedergabe > Der Player der Box: Surround-Ton an den Receiver und Bildrate.",
   "The box has no room to record to.": "Die Box hat keinen Platz zum Aufnehmen.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Bis zu vier Sender auf einmal: OK beim Schauen > Multiview.  OK auf einem Feld gibt ihm den Ton.",
-  "Name this box": "Diese Box benennen"
+  "Name this box": "Diese Box benennen",
+  "straight from this box, with the log, logins and server names taken out": "direkt von dieser Box, mit Protokoll, ohne Logins und Servernamen",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Scanne den Code mit der Handykamera (oder öffne die Adresse auf einem Computer).  Beschreibe dort, was passiert ist; die Box ergänzt Version, Modell und Protokoll, ohne Logins und Servernamen, und dein Handy öffnet ein GitHub-Issue, das nur noch gesendet werden muss."
 });

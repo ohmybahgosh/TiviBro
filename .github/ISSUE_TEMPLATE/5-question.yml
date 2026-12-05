@@ -17,4 +17,4 @@ body:
     id: version
     attributes:
       label: TiviBro version and TV, if it matters
-      placeholder: 0.6.0-alpha.11 on an OLED65C3 (webOS 23)
+      placeholder: 0.6.0-alpha.11 on an OLED65C3 (webOS 23), or on a Fire TV Stick 4K Max

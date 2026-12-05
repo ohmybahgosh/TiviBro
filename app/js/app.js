@@ -962,7 +962,7 @@ var App = (function () {
     var what = gone ? 'TiviBro closed unexpectedly last time' + (gone.recent > 1 ? ' (' + gone.recent + ' times in the last hour)' : '') : 'TiviBro hit an error last time';
     var sub = gone ? gone.text : crash.m;
     UI.menu(what, [
-      { label: 'Send a report now', sub: 'straight from the TV, with the log, logins and server names taken out', action: function () {
+      { label: 'Send a report now', sub: Diag.nowSub(), action: function () {
         U.toast('Sending the report…', 3000);
         Diag.sendNow(what, sub).then(function (j) { U.toast('Report sent, thank you.  It is issue #' + j.number + ' on GitHub.  TiviBro will tell you when the developer answers.', 8000); },
           function (e) { U.toast('The report could not be sent (' + ((e && e.message) || 'no connection') + ').  Settings > System > Report a problem sends it from your phone.', 9000); });

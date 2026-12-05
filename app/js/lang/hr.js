@@ -2573,7 +2573,7 @@ I18n.add('hr', {
   "since {t}": "od {t}",
   "since {x}": "od {x}",
   "starts {x}": "počinje {x}",
-  "straight from the TV, with the log, logins and server names taken out": "izravno s TV-a, bez zapisnika, prijava i naziva poslužitelja",
+  "straight from the TV, with the log, logins and server names taken out": "izravno s TV-a, sa zapisnikom, bez prijava i naziva poslužitelja",
   "subtitles come too late": "titlovi kasne",
   "subtitles come too soon": "titlovi dolaze prerano",
   "the group and its channels, gone from everything": "grupa i njezini kanali, nestaju posvuda",
@@ -3575,5 +3575,7 @@ I18n.add('hr', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Postavke > Zvuk i titlovi: pojačanje dijaloga, Ujednači glasnoću i jezik zvuka.  Postavke > Reprodukcija > Player uređaja: prostorni zvuk na prijemnik i broj sličica.",
   "The box has no room to record to.": "Uređaj nema prostora za snimanje.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Do četiri kanala odjednom: OK tijekom gledanja > Multiview.  OK na okviru daje mu zvuk.",
-  "Name this box": "Nazovi ovaj uređaj"
+  "Name this box": "Nazovi ovaj uređaj",
+  "straight from this box, with the log, logins and server names taken out": "izravno s ovog uređaja, sa zapisnikom, bez prijava i naziva poslužitelja",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Skenirajte kod kamerom telefona (ili otvorite adresu na računalu).  Tamo opišite što se dogodilo; uređaj dodaje svoju verziju, model i dnevnik, bez prijava i naziva poslužitelja, a telefon otvara GitHub prijavu spremnu za slanje."
 });

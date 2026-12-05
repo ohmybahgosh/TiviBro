@@ -3658,5 +3658,7 @@ I18n.add('es', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Ajustes > Audio y subtítulos: realce de diálogos, Igualar el volumen e idioma del audio.  Ajustes > Reproducción > El reproductor del aparato: sonido envolvente al receptor y frecuencia de imagen.",
   "The box has no room to record to.": "El aparato no tiene espacio para grabar.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Hasta cuatro canales a la vez: OK mientras ves > Multivista.  OK en un recuadro le da el sonido.",
-  "Name this box": "Nombre de este aparato"
+  "Name this box": "Nombre de este aparato",
+  "straight from this box, with the log, logins and server names taken out": "directo desde este aparato, con el registro, sin inicios de sesión ni nombres de servidores",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Escanea el código con la cámara del teléfono (o abre la dirección en un ordenador).  Describe allí lo que pasó; este aparato añade su versión, modelo y registro, sin usuarios ni nombres de servidor, y tu teléfono abre un issue de GitHub listo para enviar."
 });

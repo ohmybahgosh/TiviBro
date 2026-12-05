@@ -2293,7 +2293,7 @@ I18n.add('tr', {
   "since {t}": "{t} beri",
   "since {x}": "{x} beri",
   "starts {x}": "{x} başlıyor",
-  "straight from the TV, with the log, logins and server names taken out": "doğrudan TV'den, günlük, girişler ve sunucu adları çıkarılmış olarak",
+  "straight from the TV, with the log, logins and server names taken out": "doğrudan TV'den, günlükle birlikte, girişler ve sunucu adları çıkarılmış olarak",
   "subtitles come too late": "altyazı çok geç geliyor",
   "subtitles come too soon": "altyazı çok erken geliyor",
   "the group and its channels, gone from everything": "grup ve kanalları, her yerden kalkar",
@@ -3588,5 +3588,7 @@ I18n.add('tr', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Ayarlar > Ses ve altyazı: diyalog güçlendirme, Sesi dengele ve ses dili.  Ayarlar > Oynatma > Kutunun oynatıcısı: alıcıya surround ses ve kare hızı.",
   "The box has no room to record to.": "Kutuda kayıt için yer yok.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Aynı anda dört kanala kadar: İzlerken OK > Çoklu görünüm.  Bir kutuda OK sesi ona verir.",
-  "Name this box": "Bu kutuyu adlandır"
+  "Name this box": "Bu kutuyu adlandır",
+  "straight from this box, with the log, logins and server names taken out": "doğrudan bu kutudan, günlükle birlikte, girişler ve sunucu adları çıkarılmış olarak",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Kodu telefonunuzun kamerasıyla tarayın (veya adresi bir bilgisayarda açın).  Ne olduğunu orada anlatın; bu kutu sürümünü, modelini ve günlüğünü (giriş bilgileri ve sunucu adları çıkarılmış olarak) ekler, telefonunuz da göndermeye hazır bir GitHub kaydı açar."
 });

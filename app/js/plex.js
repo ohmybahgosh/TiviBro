@@ -26,7 +26,7 @@ var Plex = (function () {
     var s = typeof Store !== 'undefined' && Store.settings;
     if (s && s.deviceName) return s.deviceName;
     if (typeof Platform !== 'undefined' && Platform.box) {
-      var n = (typeof Phone !== 'undefined' && Phone.status && Phone.status.name) || (Platform.device && Platform.device().model) || 'Android TV';
+      var n = (typeof Phone !== 'undefined' && Phone.status && Phone.status.name) || (typeof Platform !== 'undefined' && Platform.device && Platform.device().model) || 'Android TV';
       return 'TiviBro on ' + n;
     }
     return 'TiviBro on LG TV';

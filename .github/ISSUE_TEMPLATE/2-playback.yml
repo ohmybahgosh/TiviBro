@@ -12,6 +12,17 @@ body:
 
         **Never paste your provider's address, username, password or a stream link.**  Describe the channel instead ("a US sports channel in HEVC 4K").  TiviBro doesn't provide channels: if every app fails on a channel, the problem is the provider.
   - type: dropdown
+    id: device
+    attributes:
+      label: What is TiviBro running on?
+      options:
+        - LG TV (webOS)
+        - Android TV or Google TV box (Shield, onn, Chromecast with Google TV, a TV with Google TV built in)
+        - Amazon Fire TV (a stick, a Cube or a Fire TV)
+        - Only the web editor or the phone app
+    validations:
+      required: true
+  - type: dropdown
     id: what
     attributes:
       label: What's wrong?
@@ -19,6 +30,7 @@ body:
         - A channel won't start
         - A channel starts, then freezes or buffers
         - Picture but no sound, or sound but no picture
+        - Surround sound, Dolby or DTS to a soundbar or receiver (passthrough)
         - Every channel fails
         - Catch-up or a movie won't play
         - The guide is empty or wrong for some channels
@@ -79,8 +91,8 @@ body:
   - type: input
     id: tv
     attributes:
-      label: TV model and webOS version
-      placeholder: OLED65C3 (2023), webOS 23
+      label: TV or box model, and its webOS or Android version
+      placeholder: OLED65C3 (2023), webOS 23  /  Fire TV Stick 4K Max, Fire OS 8
     validations:
       required: true
   - type: textarea

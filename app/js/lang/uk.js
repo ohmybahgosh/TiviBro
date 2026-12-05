@@ -2573,7 +2573,7 @@ I18n.add('uk', {
   "since {t}": "з {t}",
   "since {x}": "з {x}",
   "starts {x}": "починається {x}",
-  "straight from the TV, with the log, logins and server names taken out": "прямо з ТВ, без журналу, логінів і назв серверів",
+  "straight from the TV, with the log, logins and server names taken out": "прямо з ТВ, з журналом, без логінів і назв серверів",
   "subtitles come too late": "субтитри запізнюються",
   "subtitles come too soon": "субтитри йдуть раніше",
   "the group and its channels, gone from everything": "група та її канали, видалені звідусіль",
@@ -3575,5 +3575,7 @@ I18n.add('uk', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Налаштування > Звук і субтитри: підсилення діалогів, вирівнювання гучності й мова звуку.  Налаштування > Відтворення > Плеєр приставки: об'ємний звук на ресивер і частота кадрів.",
   "The box has no room to record to.": "На приставці немає місця для запису.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "До чотирьох каналів одночасно: OK під час перегляду > Мультиперегляд.  OK на вікні дає йому звук.",
-  "Name this box": "Назва приставки"
+  "Name this box": "Назва приставки",
+  "straight from this box, with the log, logins and server names taken out": "прямо з цієї приставки, з журналом, без логінів і назв серверів",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Скануйте код камерою телефона (або відкрийте адресу на комп'ютері).  Опишіть там, що сталося; приставка додасть свою версію, модель і журнал, з якого вилучено логіни й назви серверів, а телефон відкриє готове до надсилання звернення на GitHub."
 });

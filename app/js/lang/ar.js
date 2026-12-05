@@ -2573,7 +2573,7 @@ I18n.add('ar', {
   "since {t}": "منذ {t}",
   "since {x}": "منذ {x}",
   "starts {x}": "يبدأ {x}",
-  "straight from the TV, with the log, logins and server names taken out": "مباشرة من التلفزيون، بعد حذف السجل وبيانات الدخول وأسماء الخوادم",
+  "straight from the TV, with the log, logins and server names taken out": "مباشرة من التلفزيون، مع السجل، بعد حذف بيانات الدخول وأسماء الخوادم",
   "subtitles come too late": "الترجمة تأتي متأخرة جدًا",
   "subtitles come too soon": "الترجمة تأتي مبكرة جدًا",
   "the group and its channels, gone from everything": "المجموعة وقنواتها، تُحذف من كل مكان",
@@ -3575,5 +3575,7 @@ I18n.add('ar', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "الإعدادات > الصوت والترجمة: تعزيز الحوار، وموازنة مستوى الصوت، ولغة الصوت.  الإعدادات > التشغيل > مشغل الجهاز: الصوت المحيطي إلى جهاز الاستقبال ومعدل الإطارات.",
   "The box has no room to record to.": "لا توجد مساحة على الجهاز للتسجيل.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "حتى أربع قنوات معًا: OK أثناء المشاهدة > عرض متعدد.  OK على مربع يمنحه الصوت.",
-  "Name this box": "تسمية هذا الجهاز"
+  "Name this box": "تسمية هذا الجهاز",
+  "straight from this box, with the log, logins and server names taken out": "مباشرة من هذا الجهاز، مع السجل، بعد حذف بيانات الدخول وأسماء الخوادم",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "امسح الرمز بكاميرا هاتفك (أو افتح العنوان على حاسوب).  صف ما حدث هناك؛ يضيف هذا الجهاز إصداره وطرازه وسجله، بعد حذف بيانات الدخول وأسماء الخوادم، ويفتح هاتفك مشكلة على GitHub جاهزة للإرسال."
 });

@@ -16,7 +16,11 @@ import java.io.File
  * page reads that through the bridge (TvActivity.Bridge.helperInfo).
  */
 class HelperService : Service() {
-    override fun onBind(intent: Intent?): IBinder? = null
+    /* TvActivity binds to the helper while TiviBro is on screen (BIND_IMPORTANT), so Android ranks the helper's
+       process with the app's own instead of as a background service, and doesn't close it first when memory runs
+       low (a 1.7 GB Fire TV stick did, in four-box Multiview).  The binding carries nothing: the page talks to the
+       helper over 127.0.0.1. */
+    override fun onBind(intent: Intent?): IBinder = android.os.Binder()
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         foreground()

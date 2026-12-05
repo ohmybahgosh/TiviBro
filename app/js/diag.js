@@ -69,15 +69,19 @@ var Diag = (function () {
   /* The QR code to the web editor's Report a problem page (Settings > System, the menu, after a crash).  That page is
      served by the network helper, so a TV whose helper doesn't start (issue #256) couldn't send a report at all: it
      sends one straight from the TV instead, as after a crash. */
+  // On an Android TV or Fire TV box, the report comes from the box, not "the TV" (Platform.android).
+  function onBox() { return typeof Platform !== 'undefined' && !!Platform.android; }
+  // The one-press send's line, in the report menus here and after a crash (app.js offerReport).
+  function nowSub() { var box = onBox(); return I18n.t(box ? 'straight from this box, with the log, logins and server names taken out' : 'straight from the TV, with the log, logins and server names taken out'); }
   function openReport(keepOn) {
     if (!Net.port) return reportWithoutHelper();
     /* Two ways (issue #256: "it asks scanning the code or putting the address on a computer", with no one-press send
        as after a crash): one press sends the report from the TV, or the phone adds what happened.  The set-up
        screen's button too (keepOn: the set-up screen stays under the phone's code). */
     UI.menu('Report a problem', [
-      { label: 'Send a report now', sub: 'straight from the TV, with the log, logins and server names taken out', action: function () {
+      { label: 'Send a report now', sub: nowSub(), action: function () {
         U.toast('Sending the report…', 3000);
-        sendNow('Report from the TV', 'Sent with Report a problem, without a description', { after: 'from Report a problem' }).then(function (j) {
+        sendNow(onBox() ? 'Report from the box' : 'Report from the TV', 'Sent with Report a problem, without a description', { after: 'from Report a problem' }).then(function (j) {
           U.toast('Report sent, thank you.  It is issue #' + j.number + ' on GitHub.  TiviBro will tell you when the developer answers.', 8000);
         }, function (e) { U.toast('The report could not be sent (' + ((e && e.message) || 'no connection') + ').', 9000); });
       } },
@@ -87,14 +91,15 @@ var Diag = (function () {
   }
   // The phone's report page: a code to scan, where the phone describes it and opens the issue.
   function withPhone(keepOn) {
-    WebEdit.showJoin('report', null, { keepOn: !!keepOn, title: I18n.t('Report a problem'), lead: I18n.t('Scan the code with your phone\'s camera (or open the address on a computer).  Describe what happened there; the TV adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.') });
+    var box = onBox();
+    WebEdit.showJoin('report', null, { keepOn: !!keepOn, title: I18n.t('Report a problem'), lead: I18n.t(box ? 'Scan the code with your phone\'s camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.' : 'Scan the code with your phone\'s camera (or open the address on a computer).  Describe what happened there; the TV adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.') });
   }
 
   // The helper isn't running: the report goes from the TV, with what the helper last said.
   function reportWithoutHelper() {
     var why = 'The network helper is not running' + ': ' + (Net.lastError || Net.state || 'no answer');
     UI.menu('Report a problem', [
-      { label: 'Send a report now', sub: 'straight from the TV, with the log, logins and server names taken out', action: function () {
+      { label: 'Send a report now', sub: nowSub(), action: function () {
         U.toast('Sending the report…', 3000);
         sendNow('The network helper does not start', why, { area: 'Something else', after: 'from Report a problem, without the network helper' }).then(function (j) {
           U.toast('Report sent, thank you.  It is issue #' + j.number + ' on GitHub.  TiviBro will tell you when the developer answers.', 8000);
@@ -121,7 +126,7 @@ var Diag = (function () {
         if (!c || !c.url) throw new Error('report service not available');
         // The helper relays GET only; the report relay sends CORS headers, so this goes straight there.
         return fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-          title: title, area: area, often: Log.unclean && Log.unclean.recent > 1 ? 'Every time' : 'Once', what: what + (opts.after ? '  (sent from the TV ' + opts.after + ')' : Log.unclean ? '  (sent from the TV after it closed unexpectedly)' : '  (sent from the TV after an error)'),
+          title: title, area: area, often: Log.unclean && Log.unclean.recent > 1 ? 'Every time' : 'Once', what: what + '  (sent from the ' + (onBox() ? 'box' : 'TV') + ' ' + (opts.after ? opts.after : Log.unclean ? 'after it closed unexpectedly' : 'after an error') + ')',
           steps: '', expected: '', version: r.version, tv: r.tv, log: r.text }) });
       }).then(function (x) { return x.json().catch(function () { return {}; }).then(function (j) { if (!x.ok || !j.ok) throw new Error(j.error || U.httpSays(x.status, 'report')); Log.info('diag', 'Crash report sent: issue #' + j.number); if (window.Reports) Reports.add(j, title); return j; }); });
     });
@@ -667,5 +672,5 @@ var Diag = (function () {
   }
 
   /* scrub: the report's name removal (scrubber()) for other text going off the TV, such as the phone's live log. */
-  return { scrub: function (lines) { var f = scrubber(); return lines.map(f); }, report: report, openReport: openReport, sendNow: sendNow, followup: followup, fixedNow: fixedNow, run: run, speedTest: speedTest, showLog: showLog, showHelperLog: showHelperLog, close: close, get open() { return box && !box.classList.contains('hidden'); } };
+  return { scrub: function (lines) { var f = scrubber(); return lines.map(f); }, report: report, openReport: openReport, sendNow: sendNow, nowSub: nowSub, followup: followup, fixedNow: fixedNow, run: run, speedTest: speedTest, showLog: showLog, showHelperLog: showHelperLog, close: close, get open() { return box && !box.classList.contains('hidden'); } };
 })();

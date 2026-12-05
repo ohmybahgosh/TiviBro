@@ -138,6 +138,23 @@ class TvActivity : Activity() {
 
     // On screen or not, for reminders (Reminders.fire stays quiet while TiviBro shows: the page asks itself).
     override fun onResume() { super.onResume(); shown = true }
+
+    /* While TiviBro is on screen, the helper is held at the app's own importance (HelperService.onBind): bound
+       without BIND_AUTO_CREATE, so the binding waits for the helper the page starts and follows it when it starts
+       again; let go when TiviBro goes to the background, where the helper is a foreground service as before. */
+    private val helperLink = object : android.content.ServiceConnection {
+        override fun onServiceConnected(name: android.content.ComponentName?, service: android.os.IBinder?) {}
+        override fun onServiceDisconnected(name: android.content.ComponentName?) {}
+    }
+    private var helperBound = false
+    override fun onStart() {
+        super.onStart()
+        helperBound = try { bindService(Intent(this, HelperService::class.java), helperLink, Context.BIND_IMPORTANT) } catch (e: Exception) { false }
+    }
+    override fun onStop() {
+        if (helperBound) { try { unbindService(helperLink) } catch (e: Exception) {}; helperBound = false }
+        super.onStop()
+    }
     override fun onPause() { shown = false; super.onPause() }
 
     override fun onDestroy() {

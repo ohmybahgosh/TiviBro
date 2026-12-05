@@ -576,10 +576,13 @@ var Subs = (function () {
     for (var i = w.length - 1; i >= 0 && i >= w.length - 3; i--) if (LANG_IN_NAME[w[i]]) return LANG_IN_NAME[w[i]];
     return '';
   }
+  /* Something plays on the page's video element: its own source, or, on an Android TV or Fire TV box, the box's
+     player behind it (BoxVideo.attached), where the element has no source and the lines still go on its tracks. */
+  function hasPicture(v) { return !!(v.currentSrc || v.src || (typeof BoxVideo !== 'undefined' && BoxVideo.attached)); }
   // The text of one file as a track on what's playing: { label, lines }, or an error saying why not.
   function addText(name, text) {
     var v = video();
-    if (!v || !(v.currentSrc || v.src) || typeof Views === 'undefined' || !(Views.mode === 'vod' || Views.playing)) throw new Error('Nothing is playing on the TV.  Start the movie, episode or channel first.');
+    if (!v || !hasPicture(v) || typeof Views === 'undefined' || !(Views.mode === 'vod' || Views.playing)) throw new Error('Nothing is playing on the TV.  Start the movie, episode or channel first.');
     var cues = parse(text);
     if (!cues.length) throw new Error('That file had no subtitles TiviBro can read.');
     var lang = nameLang(name), stem = String(name || 'Subtitles').replace(/^.*[\/\\]/, '').replace(/\.[^.]+$/, '');
@@ -765,7 +768,7 @@ var Subs = (function () {
     try { localStorage.setItem(AMEMO, JSON.stringify(all)); } catch (e) {}
   }
 
-  return { retire: retire, addText: addText, fromAfar: fromAfar, pickFile: pickFile, sidecar: sidecar, memoFor: memoFor, remember: remember, audioFor: audioFor, rememberAudio: rememberAudio, showKey: showKey, find: find, gone: gone, forget: forget, refresh: applyDelay, fresh: fresh, timingOf: timingOf, autoOn: autoOn, timingMenu: timingMenu, lineUpMenu: lineUpMenu, langMenu: langMenu, reset: reset, restore: restore, setup: setup, test: test, forgetKept: forgetKept, setKey: setKey, signIn: signIn, langs: langs, langName: langName,
+  return { retire: retire, addText: addText, hasPicture: hasPicture, fromAfar: fromAfar, pickFile: pickFile, sidecar: sidecar, memoFor: memoFor, remember: remember, audioFor: audioFor, rememberAudio: rememberAudio, showKey: showKey, find: find, gone: gone, forget: forget, refresh: applyDelay, fresh: fresh, timingOf: timingOf, autoOn: autoOn, timingMenu: timingMenu, lineUpMenu: lineUpMenu, langMenu: langMenu, reset: reset, restore: restore, setup: setup, test: test, forgetKept: forgetKept, setKey: setKey, signIn: signIn, langs: langs, langName: langName,
     get delay() { return delay; }, get rate() { return rate; }, get timing() { return timingSummary(); }, setRate: setRate, draw: drawLines, get configured() { return !!state.key; }, get user() { return state.user || ''; }, get allowed() { return state.allowed || 0; },
     _test: { nameLang: nameLang, keepOn: keepOn, listed: listed, shortName: shortName, keep: keep, parse: parse, align: align, clean: clean, guess: guess, shift: shift, addTrack: addTrack, linesAt: linesAt, snapshot: snapshot, setRate: setRate, lineUp: lineUp, applyDelay: applyDelay } };
 })();

@@ -518,7 +518,7 @@ function makePlexPage(K) {
     if (!s || !/^(srt|ass|ssa|vtt|webvtt|smi|sub)$/i.test(s.codec || 'srt') || typeof Subs === 'undefined') return;
     var tries = 0, polls = 0;
     // The player has this title's file (Subs.addText needs a video to put the lines on; they're kept across a switch of engine).
-    function ready() { var v = document.querySelector('video'); return !!(v && (v.currentSrc || v.src) && Player.state !== 'idle'); }
+    function ready() { var v = document.querySelector('video'); return !!(v && Subs.hasPicture(v) && Player.state !== 'idle'); }
     function get() {
       if (playing !== p) return;
       fetch(base + s.key, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (text) {

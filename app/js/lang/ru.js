@@ -3661,5 +3661,7 @@ I18n.add('ru', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Настройки > Звук и субтитры: усиление диалогов, выравнивание громкости и язык звука.  Настройки > Воспроизведение > Плеер приставки: объёмный звук на ресивер и частота кадров.",
   "The box has no room to record to.": "На приставке нет места для записи.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "До четырёх каналов сразу: OK во время просмотра > Мультиэкран.  OK на окне даёт ему звук.",
-  "Name this box": "Название приставки"
+  "Name this box": "Название приставки",
+  "straight from this box, with the log, logins and server names taken out": "прямо с этой приставки, с журналом, без логинов и имён серверов",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Отсканируйте код камерой телефона (или откройте адрес на компьютере).  Опишите там, что случилось; приставка добавит версию, модель и журнал без логинов и имён серверов, а телефон откроет готовое к отправке обращение на GitHub."
 });

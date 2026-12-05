@@ -2822,5 +2822,7 @@ I18n.add('fr', {
   "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Réglages > Audio et sous-titres : renfort des dialogues, Égaliser le volume et langue audio.  Réglages > Lecture > Le lecteur du boîtier : son surround vers l'ampli et fréquence d'image.",
   "The box has no room to record to.": "Le boîtier n'a pas de place pour enregistrer.",
   "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Jusqu'à quatre chaînes à la fois : OK pendant la lecture > Multi-écrans.  OK sur une case lui donne le son.",
-  "Name this box": "Nommer ce boîtier"
+  "Name this box": "Nommer ce boîtier",
+  "straight from this box, with the log, logins and server names taken out": "directement depuis ce boîtier, avec le journal, les identifiants et les noms de serveur retirés",
+  "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Scannez le code avec l'appareil photo de votre téléphone (ou ouvrez l'adresse sur un ordinateur).  Décrivez ce qui s'est passé là-bas ; ce boîtier ajoute sa version, son modèle et son journal, sans les identifiants ni les noms de serveur, et votre téléphone ouvre un ticket GitHub prêt à envoyer."
 });
