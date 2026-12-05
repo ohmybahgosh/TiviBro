@@ -189,10 +189,15 @@ var Update = (function () {
      Settings, System. */
   function countMe() {
     if (Store.settings.countMe === false) return;
-    // Real TVs only: not the simulator, tests or a desktop browser.  An installed app runs from the
-    // TV's storage (file:); test pages are served over http and may pretend to be a TV.
-    if (typeof PalmServiceBridge === 'undefined' || !/Web0S|webOS/i.test(navigator.userAgent) || /HeadlessChrome|Electron/i.test(navigator.userAgent)) return;
-    if (location.protocol !== 'file:') return;
+    /* Real TVs and boxes only: not the simulator, tests or a desktop browser.  An installed LG app runs from the
+       TV's storage (file:); test pages are served over http and may pretend to be a TV.  An Android TV or Fire TV
+       box is the app's own page with the box's bridge (Platform's android flag); its debug builds aren't counted. */
+    var box = typeof Platform !== 'undefined' && !!Platform.android;
+    if (box) { if (!/-[a-z]+\.\d+$/.test(current())) return; }
+    else {
+      if (typeof PalmServiceBridge === 'undefined' || !/Web0S|webOS/i.test(navigator.userAgent) || /HeadlessChrome|Electron/i.test(navigator.userAgent)) return;
+      if (location.protocol !== 'file:') return;
+    }
     var today = new Date().toISOString().slice(0, 10), ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     /* Installs and updates are counted here too, the first time a version starts: most TVs install
        through the Homebrew Channel or Developer Mode, where install.sh (which also counts them) never
@@ -207,9 +212,12 @@ var Update = (function () {
       fetch((Store.settings.relayConfig || 'https://tivibro.app/relay.json'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (cfg) {
         var url = String(cfg && cfg.url || '').replace(/\/report$/, '/count');
         if (!/^https:\/\//.test(url) && !/^http:\/\/127\.0\.0\.1/.test(url)) return;
-        var w = typeof Caps !== 'undefined' ? Caps.webosVersion(navigator.userAgent) : 0;
+        var w = !box && typeof Caps !== 'undefined' ? Caps.webosVersion(navigator.userAgent) : 0;
+        // A box: Fire TV (Amazon's AFT models) or Android TV, and its Android version.
+        var av = (/Android (\d+)/.exec(navigator.userAgent) || [])[1] || '';
+        var what = box ? { p: /\bAFT\w*\b|Amazon/i.test(navigator.userAgent) ? 'fire' : 'android', a: av } : { w: w ? String(w) : '' };
         return Promise.all(sends.map(function (x) {
-          return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ e: x.e, v: current(), w: w ? String(w) : '' }) }).then(function (r) { if (r.ok) x.done(); });
+          return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify((function () { var o = { e: x.e, v: current() }; for (var k in what) o[k] = what[k]; return o; })()) }).then(function (r) { if (r.ok) x.done(); });
         }));
       }).catch(function () {});
     }, 60000);

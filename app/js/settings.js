@@ -72,7 +72,7 @@ var Settings = (function () {
     'Player engine', 'Stream format', 'Channels with their own format', 'Connection', 'Network helper', 'Buffer meter', 'Buffer info on demand', 'When a channel stops working',
     'HDR and Dolby Vision', 'Keep the picture while reconnecting', 'Black screen while switching', 'Show stream details in the info panel', 'Memory-safe playback', 'Fallback audio language',
     'Keep downloaded subtitles', 'Audio converter', 'Learn a button', 'Button tester', 'Reset every button', 'Detailed logging', 'User-Agent', 'Provider guide time offset',
-    'Reset watch time', 'View network helper log', 'Clear log', 'What this TV can play', 'What this box can play', 'Report a problem in the menu', 'Count this TV in the install numbers'];
+    'Reset watch time', 'View network helper log', 'Clear log', 'What this TV can play', 'What this box can play', 'Report a problem in the menu', 'Count this TV in the install numbers', 'Count this box in the install numbers'];
   function advanced(it) { return !!(it && !it.head && !it.preview && !it.keep && ADV.indexOf(it.label) >= 0); }
   /* Headings added before a row, so no part of a page runs long on the TV (where each heading is a part of its
      own in the list on the left).  Only headings: every row stays where it was, and the phone and the web
@@ -2999,8 +2999,10 @@ var Settings = (function () {
     }
     out.push(head('Options'));
     out.push(toggle('Check automatically', 'When TiviBro starts and every 6 hours while it is open.  Nothing is installed without asking you.', function () { return s.updateAuto !== false; }, function (v) { s.updateAuto = v; save(); }));
-    // On a box: the APK's releases have no test-version choice, nothing is counted (update.js countMe is webOS's), and
+    // On a box: the APK's releases have no test-version choice, the count is in a box's words (update.js countMe), and
     // Android installs: those rows and going back are webOS's.
+    // A box counts itself too (update.js countMe): said in a box's words.
+    if (onBox()) out.push(toggle('Count this box in the install numbers', 'Once a day, and when a new version first starts, TiviBro says which version it is (and whether it is new or an update), whether this is an Android TV or Fire TV box, and its Android version.  The count also notes the country it came from, to see which languages to add next.  Nothing else: no address is kept, no ID, nothing about your channels or playlists.', function () { return s.countMe !== false; }, function (v) { s.countMe = v; save(); }));
     if (!onBox()) out.push(toggle('Count this TV in the install numbers', 'Once a day, and when a new version first starts, TiviBro says which version it is (and whether it is new or an update) and which webOS this TV has.  The count also notes the country it came from, to see which languages to add next.  Nothing else: no address is kept, no ID, nothing about your channels or playlists.', function () { return s.countMe !== false; }, function (v) { s.countMe = v; save(); }));
     if (!onBox()) out.push(toggle('Include test versions', 'Alpha and beta builds: new features first, and some rough edges.', function () { return Update.wantPre; }, function (v) { s.updatePre = v; save(); }));
     var how = info('Installing on this TV', ''); how.value = function () { var i = Update.state.installer; return i === 'hbchannel' ? 'Yes, through the Homebrew Channel' : i === '' ? 'From a computer only (not rooted)' : 'Checking…'; }; if (!onBox()) out.push(how);

@@ -28,7 +28,8 @@
    Nothing is stored except the counters (a hash of the address, kept for an hour or a day).
 
    Install numbers (also here, so there is one small service to look after):
-     POST /count  JSON { e: 'install' | 'update' | 'active', v: '0.6.0-alpha.31', w: '25' }
+     POST /count  JSON { e: 'install' | 'update' | 'active', v: '0.6.0-alpha.31', w: '25' }  (an LG TV: webOS 25)
+                  or { e, v, p: 'android' | 'fire', a: '11' }  (an Android TV or Fire TV box: Android 11)
        install.sh counts an install or an update; TiviBro counts itself once a day ("active"),
        unless switched off in Settings, Updates.  Each network is counted once a day per kind; only
        the day's totals are kept (by kind, version, webOS version and the country Cloudflare saw), never an address or an id.
@@ -288,13 +289,19 @@ async function count(request, env) {
   try { j = JSON.parse((await request.text()).slice(0, 2000)); } catch (e) { return json({ error: 'bad' }, 400); }
   const e = KINDS.indexOf(j.e) >= 0 ? j.e : null, v = VER.test(String(j.v || '')) ? String(j.v) : null, w = /^\d{1,2}$/.test(String(j.w || '')) ? String(j.w) : '?';
   if (!e || !v) return json({ error: 'bad' }, 400);
-  // Once a day per network and kind: a hash of the address, forgotten after two days.
-  const d = day(), seen = 's:' + d + ':' + e + ':' + await hash((request.headers.get('cf-connecting-ip') || '?') + '|' + d);
+  // What it runs on: an LG TV unless it says it's a box (older TiviBros never say).  a: the box's Android version.
+  const p = j.p === 'android' || j.p === 'fire' ? j.p : 'webos', a = /^\d{1,2}$/.test(String(j.a || '')) ? String(j.a) : '?';
+  /* Once a day per network, kind and (for a box) what it is: a hash of the address, forgotten after two days.  A
+     home with an LG TV and a box counts both; an LG TV's key is the same as before boxes were counted. */
+  const d = day(), seen = 's:' + d + ':' + e + (p === 'webos' ? '' : ':' + p) + ':' + await hash((request.headers.get('cf-connecting-ip') || '?') + '|' + d);
   if (await env.STATS.get(seen)) return json({ ok: true, counted: false });
   await env.STATS.put(seen, '1', { expirationTtl: 172800 });
   const key = 'n:' + d, cur = JSON.parse(await env.STATS.get(key) || '{}');
   cur[e] = cur[e] || {}; cur[e][v] = (cur[e][v] || 0) + 1;
-  if (e === 'active') { cur.webos = cur.webos || {}; cur.webos[w] = (cur.webos[w] || 0) + 1; }
+  if (e === 'active' && p === 'webos') { cur.webos = cur.webos || {}; cur.webos[w] = (cur.webos[w] || 0) + 1; }
+  if (e === 'active' && p !== 'webos') { cur.android = cur.android || {}; cur.android[p + ':' + a] = (cur.android[p + ':' + a] || 0) + 1; }
+  // Per kind, what it ran on (from Dec 2026: days before have only LG TVs).
+  cur.plat = cur.plat || {}; cur.plat[e] = cur.plat[e] || {}; cur.plat[e][p] = (cur.plat[e][p] || 0) + 1;
   // The country Cloudflare saw the count come from (two letters, never the address): per kind, in the same day's totals.
   const cc = country(request);
   cur.cc = cur.cc || {}; cur.cc[e] = cur.cc[e] || {}; cur.cc[e][cc] = (cur.cc[e][cc] || 0) + 1;

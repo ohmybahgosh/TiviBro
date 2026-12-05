@@ -14,6 +14,13 @@ r = await (await post('/count', { e: 'active', v: '0.6.0-alpha.31', w: '25' })).
 ok('once a day per network', r.counted === false);
 await post('/count', { e: 'active', v: '0.6.0-alpha.30', w: '6' }, '5.6.7.8');
 await post('/count', { e: 'install', v: '0.6.0-alpha.31' }, '5.6.7.8');
+// A box in the same home as a TV counts as its own, by what it is and its Android version.
+r = await (await post('/count', { e: 'active', v: '0.6.0-alpha.31', p: 'fire', a: '11' })).json();
+ok('a Fire TV box in the same home counts too', r.counted === true);
+r = await (await post('/count', { e: 'active', v: '0.6.0-alpha.31', p: 'android', a: '12' })).json();
+ok('and an Android TV box', r.counted === true);
+r = await (await post('/count', { e: 'active', v: '0.6.0-alpha.31', p: 'fire', a: '11' })).json();
+ok('a box once a day per network too', r.counted === false);
 r = await post('/count', { e: 'active', v: 'hello' }, '9.9.9.9');
 ok('nonsense is refused', r.status === 400);
 r = await post('/count', { e: 'delete-everything', v: '0.6.0' }, '9.9.9.9');
@@ -35,6 +42,7 @@ const fromCc = (cc, ip) => { const r = req('/count', { method: 'POST', body: JSO
 await fromCc('DE', '7.7.7.1'); await fromCc('de', '7.7.7.2'); await fromCc('T1', '7.7.7.3'); await fromCc(null, '7.7.7.4');
 const cc = JSON.parse(kv.get('n:' + new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()))).cc;
 ok('countries per kind: from Cloudflare, Tor and none as unknown, a header ignored', cc.active.DE === 2 && cc.active['?'] >= 2 && !cc.active.FR && cc.install['?'] === 1, JSON.stringify(cc));
+ok('boxes are counted by what they are, apart from webOS', today && today.counts.android['fire:11'] === 1 && today.counts.android['android:12'] === 1 && today.counts.plat.active.fire === 1 && today.counts.plat.active.android === 1 && today.counts.plat.active.webos === 2 && !today.counts.webos['?'], JSON.stringify(today && today.counts));
 ok('the dashboard gets them', today && today.counts.active['0.6.0-alpha.31'] >= 1 && today.counts.active['0.6.0-alpha.30'] === 1 && today.counts.webos['25'] === 1 && today.counts.webos['6'] === 1 && today.counts.install['0.6.0-alpha.31'] === 1, JSON.stringify(all));
 ok('with GitHub\'s', all.days.some((d) => d.github && d.github.repo.stars === 12));
 console.log(fails ? fails + ' FAILED' : 'all relay stats checks passed');

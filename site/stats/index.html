@@ -128,7 +128,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     for (var d = first; d <= today(); d = addDays(d, 1)) days.push(d);
     var tv = days.map(function (date) {
       var c = (byDate[date] || {}).counts || {};
-      return { date: date, active: sum(c.active), install: sum(c.install), update: sum(c.update), versions: c.active || {}, webos: c.webos || {}, cc: (c.cc || {}).active || null };
+      // plat: what each counted device ran on (LG TV, Android TV box, Fire TV box), from Dec 2026; android: boxes by Android version.
+      return { date: date, active: sum(c.active), install: sum(c.install), update: sum(c.update), versions: c.active || {}, webos: c.webos || {}, cc: (c.cc || {}).active || null,
+        plat: (c.plat || {}).active || null, platInstall: (c.plat || {}).install || null, android: c.android || {} };
     });
     // GitHub traffic and GA4's daily numbers: each date from the newest snapshot that has it.
     var views = {}, clones = {}, ga = {}, gaLast = null;
@@ -139,12 +141,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     });
     // Downloads: totals from the newest snapshot; new ones per day from the change between snapshots.
     function dl(g) {
-      var t = { tv: 0, phone: 0, other: 0 };
-      (g && g.releases || []).forEach(function (r) { r.assets.forEach(function (a) { t[/\.ipk$/.test(a.name) ? 'tv' : /\.apk$/.test(a.name) ? 'phone' : 'other'] += a.downloads; }); });
+      var t = { tv: 0, box: 0, phone: 0, other: 0 };
+      (g && g.releases || []).forEach(function (r) { r.assets.forEach(function (a) { t[/\.ipk$/.test(a.name) ? 'tv' : /^tivibro-tv-.*\.apk$/.test(a.name) ? 'box' : /\.apk$/.test(a.name) ? 'phone' : 'other'] += a.downloads; }); });
       return t;
     }
     var dlDaily = {}, prev = null;
-    snaps.forEach(function (s) { var t = dl(s.github); if (prev) dlDaily[s.date] = { tv: Math.max(0, t.tv - prev.tv), phone: Math.max(0, t.phone - prev.phone) }; prev = t; });
+    snaps.forEach(function (s) { var t = dl(s.github); if (prev) dlDaily[s.date] = { tv: Math.max(0, t.tv - prev.tv), box: Math.max(0, t.box - prev.box), phone: Math.max(0, t.phone - prev.phone) }; prev = t; });
     // Stars and forks: dated history when GitHub gave it, plus each snapshot's own count.
     var cum = function (dates) { var out = {}; (dates || []).map(d10).sort().forEach(function (x, i) { out[x] = i + 1; }); return out; };
     var stars = cum(last && last.stars), forks = cum(last && last.forks);
@@ -174,7 +176,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     var lab = range ? range + ' days' : 'all time';
 
     var h = '<section id="overview"><h2>Overview <small>' + (range ? 'last ' + lab : 'since ' + (dates[0] || 'now')) + ', complete days, Eastern time</small></h2><div class="kpis">' +
-      kpi('TVs yesterday', fmt(y.active), delta(y.active, (done[done.length - 8] || {}).active, 'vs a week before'), done.slice(-30).map(function (d) { return d.active; }), '#3ddc97') +
+      kpi('TVs and boxes yesterday', fmt(y.active), delta(y.active, (done[done.length - 8] || {}).active, 'vs a week before'), done.slice(-30).map(function (d) { return d.active; }), '#3ddc97') +
+      kpi('Boxes yesterday', y.plat ? fmt((y.plat.android || 0) + (y.plat.fire || 0)) : '–', y.plat ? '<i>' + fmt(y.plat.android || 0) + ' Android TV, ' + fmt(y.plat.fire || 0) + ' Fire TV</i>' : '<i>counted from the relay update in Dec 2026</i>', done.slice(-30).map(function (d) { return d.plat ? (d.plat.android || 0) + (d.plat.fire || 0) : 0; }), '#f5c451') +
       kpi('TVs, 7-day average', fmt(avg(wk, 'active'), 1), delta(avg(wk, 'active'), wk0.length ? avg(wk0, 'active') : null, 'vs the week before'), null) +
       kpi('Installs', fmt(tot(win, 'install')), delta(tot(win, 'install'), before.length === n ? tot(before, 'install') : null, 'vs previous ' + lab), win.map(function (d) { return d.install; }), '#5b8cff') +
       kpi('Updates', fmt(tot(win, 'update')), delta(tot(win, 'update'), before.length === n ? tot(before, 'update') : null, 'vs previous ' + lab), win.map(function (d) { return d.update; }), '#33e1ff') +
@@ -183,15 +186,23 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       kpi('Countries', fmt(Object.keys(ccs).filter(function (k) { return k !== '?'; }).length), '<i>' + (ccDays ? 'with a TV, ' + lab : now && now.cc ? 'today so far (counting began Nov 25)' : 'counting begins with the relay update') + '</i>', null) +
       kpi('GitHub views, 14 days', fmt(lastN(M.views, 14, 'count')), '<i>' + fmt(lastN(M.views, 14, 'uniques')) + ' unique</i>', null) +
       kpi('Stars', fmt(M.last && M.last.repo.stars), '<i>' + fmt(M.last && M.last.repo.forks) + ' forks, ' + fmt(M.last && M.last.repo.watchers) + ' watching</i>', null) +
-      kpi('Downloads', fmt(M.dlNow.tv + M.dlNow.phone), '<i>' + fmt(M.dlNow.tv) + ' TV, ' + fmt(M.dlNow.phone) + ' phone, all releases</i>', null) +
+      kpi('Downloads', fmt(M.dlNow.tv + M.dlNow.box + M.dlNow.phone), '<i>' + fmt(M.dlNow.tv) + ' LG TV, ' + fmt(M.dlNow.box) + ' box, ' + fmt(M.dlNow.phone) + ' phone, all releases</i>', null) +
       '</div></section>';
 
     // TVs
     var vTot = {}; win.forEach(function (d) { Object.keys(d.versions).forEach(function (v) { add(vTot, v, d.versions[v]); }); });
     var wTot = {}; done.slice(-7).forEach(function (d) { Object.keys(d.webos).forEach(function (w) { add(wTot, w, d.webos[w]); }); });
-    h += '<section id="tvs"><h2>TVs <small>each TV counts itself once a day</small></h2><div class="grid">' +
-      box('TVs running TiviBro', 'per day, the line is the 7-day average', '<div class="cv tall"><canvas id="cActive"></canvas></div>', 'w8') +
+    // What they run on and the boxes' Android versions, last 7 days (days counted that way only: from Dec 2026).
+    var pTot = {}, aTot = {}, wk7 = done.slice(-7).filter(function (d) { return d.plat; });
+    if (!wk7.length && now && now.plat) wk7 = [now];
+    wk7.forEach(function (d) { Object.keys(d.plat).forEach(function (k) { add(pTot, k, d.plat[k]); }); Object.keys(d.android).forEach(function (k) { add(aTot, k, d.android[k]); }); });
+    var PLAT = { webos: 'LG webOS TV', android: 'Android TV / Google TV', fire: 'Fire TV' };
+    var aName = function (k) { var x = k.split(':'); return (x[0] === 'fire' ? 'Fire TV' : 'Android TV') + ', Android ' + (x[1] === '?' ? '?' : x[1]); };
+    h += '<section id="tvs"><h2>TVs and boxes <small>each TV or box counts itself once a day</small></h2><div class="grid">' +
+      box('TVs and boxes running TiviBro', 'per day, the line is the 7-day average', '<div class="cv tall"><canvas id="cActive"></canvas></div>', 'w8') +
       box('webOS', 'TV-days, last 7 days', bars(sorted(wTot).map(function (r) { return [WEBOS[r[0]] || (r[0] === '?' ? 'Unknown' : 'webOS ' + r[0]), r[1]]; }), true), 'w4') +
+      box('What it runs on', wk7.length ? 'device-days, last 7 days' : '', wk7.length ? bars(sorted(pTot).map(function (r) { return [PLAT[r[0]] || r[0], r[1]]; }), true) : '<div class="empty">Counted by kind from the relay update in Dec 2026 (boxes counted themselves from then).</div>', 'w4') +
+      box('Android TV and Fire TV', 'box-days, last 7 days', Object.keys(aTot).length ? bars(sorted(aTot).map(function (r) { return [aName(r[0]), r[1]]; }), true) : '<div class="empty">No boxes counted yet.</div>', 'w8') +
       box('Installs and updates', 'per day', '<div class="cv"><canvas id="cInst"></canvas></div>') +
       box('Countries', ccDays ? 'TV-days, ' + lab : 'today so far', Object.keys(ccs).length ? bars(sorted(ccs).slice(0, 14).map(function (r) { return [country(r[0]), r[1]]; }), true) :
         '<div class="empty">Countries are counted from the relay update on Nov 25, 2026.  They fill in as TVs check in.</div>') +
@@ -230,9 +241,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       box('Stars and forks', '', '<div class="cv"><canvas id="cStars"></canvas></div>') + box('Clones', 'per day, mostly bots', '<div class="cv"><canvas id="cClones"></canvas></div>') +
       box('Where visitors come from', '14 days', bars((last && last.referrers || []).map(function (r) { return [r.referrer, r.count, fmt(r.uniques) + ' unique']; }))) +
       box('Most visited', '14 days', bars((last && last.paths || []).slice(0, 10).map(function (p) { return [p.path.replace(/^\/ohmybahgosh\/TiviBro/, '') || '/', p.count, fmt(p.uniques) + ' unique']; }))) +
-      box('Downloads by release', '', '<div class="scroll">' + table(['Release', 'Published', 'TV', 'Phone', 'Installer'], (last && last.releases || []).slice(0, 15).map(function (r) { var t = M.dl({ releases: [r] }); return [r.tag, d10(r.published || ''), t.tv, t.phone, t.other]; })) + '</div>', 'w12') +
+      box('Downloads by release', '', '<div class="scroll">' + table(['Release', 'Published', 'LG TV', 'Box', 'Phone', 'Installer'], (last && last.releases || []).slice(0, 15).map(function (r) { var t = M.dl({ releases: [r] }); return [r.tag, d10(r.published || ''), t.tv, t.box, t.phone, t.other]; })) + '</div>', 'w12') +
       '</div></section>' +
-      '<p class="note">TVs count themselves once a day with their version, webOS version and (from Nov 25, 2026) the country Cloudflare sees, never an address or an ID, and only if Count this TV is on.  An install or update is counted the first time that version starts.  Days are Eastern time (UTC before Nov 25, 2026); today is left out of totals and trends until it ends.  GitHub keeps traffic for 14 days and GA4 is read for the last 30, so the daily Stats run keeps the history.  Site numbers count only visitors who chose Allow.</p>';
+      '<p class="note">TVs and boxes count themselves once a day with their version, webOS or Android version and what they are (LG TV, Android TV or Fire TV, from Dec 2026) and (from Nov 25, 2026) the country Cloudflare sees, never an address or an ID, and only if Count this TV is on.  An install or update is counted the first time that version starts.  Days are Eastern time (UTC before Nov 25, 2026); today is left out of totals and trends until it ends.  GitHub keeps traffic for 14 days and GA4 is read for the last 30, so the daily Stats run keeps the history.  Site numbers count only visitors who chose Allow.</p>';
     main.innerHTML = h;
     if (window.Chart) charts_(win, done, dates, n, vTot, g, T);
   }
@@ -262,7 +273,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     mk('cViews', 'line', vd.map(short), [line('Views', vd.map(function (k) { return M.views[k].count; }), '#5b8cff', true), line('Unique', vd.map(function (k) { return M.views[k].uniques; }), '#33e1ff')]);
     mk('cClones', 'line', cd.map(short), [line('Clones', cd.map(function (k) { return M.clones[k].count; }), '#5b8cff', true), line('Unique', cd.map(function (k) { return M.clones[k].uniques; }), '#33e1ff')]);
     var dd = Object.keys(M.dlDaily).sort().filter(function (d) { return !range || d >= addDays(T, -range); });
-    mk('cDl', 'bar', dd.map(short), [bar('TV', dd.map(function (k) { return M.dlDaily[k].tv; }), '#5b8cff'), bar('Phone', dd.map(function (k) { return M.dlDaily[k].phone; }), '#33e1ff')], { stack: true });
+    mk('cDl', 'bar', dd.map(short), [bar('TV', dd.map(function (k) { return M.dlDaily[k].tv; }), '#5b8cff'), bar('Box', dd.map(function (k) { return M.dlDaily[k].box || 0; }), '#f5c451'), bar('Phone', dd.map(function (k) { return M.dlDaily[k].phone; }), '#33e1ff')], { stack: true });
     var sd = Object.keys(Object.assign({}, M.stars, M.forks)).sort(), cs = null, cf = null;
     var sv = sd.map(function (d) { cs = M.stars[d] || cs; return cs; }), fv = sd.map(function (d) { cf = M.forks[d] || cf; return cf; });
     var keep = sd.map(function (d) { return !range || d >= addDays(T, -range); });
