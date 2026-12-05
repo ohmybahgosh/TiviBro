@@ -2,10 +2,14 @@
 
 ## Unreleased
 
-- **Recording rules in the phone app**: a programme's **Every episode** and a channel's **Custom recording…** set them from the phone, and the Recordings screen lists them, to change or stop.
-- **A 1 GB TV no longer closes when the network helper comes back during a channel**: TiviBro started the channel again although it was playing, and read the guide at the same moment (issue #286).  A playing channel is now left alone, and on a TV short of memory the guide waits until nothing plays.
-- **tivibro.app/tv works in Downloader again**: the page stopped on "Finding the newest TiviBro".
-- **On a box, the guide's Recordings… names the box's storage**, not a USB drive.
+<!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
+
+- **[All] Search what you want** (discussion #277): Settings > Appearance > Search turns channels and the guide, movies and shows in Search on or off, each on its own.  Movies and Shows are separate filters now, and Yellow on the Movies or Shows home searches only that kind.
+- **[Android TV] No "Tuning" over a channel that's already playing**: a channel taken to fullscreen from the guide's window while it was still starting kept "Tuning" over the picture for 4 to 5 seconds on Android TV boxes.
+- **[Phone app] Recording rules in the phone app**: a programme's **Every episode** and a channel's **Custom recording…** set them from the phone, and the Recordings screen lists them, to change or stop.
+- **[LG webOS] A 1 GB TV no longer closes when the network helper comes back during a channel**: TiviBro started the channel again although it was playing, and read the guide at the same moment (issue #286).  A playing channel is now left alone, and on a TV short of memory the guide waits until nothing plays.
+- **[Website] tivibro.app/tv works in Downloader again**: the page stopped on "Finding the newest TiviBro".
+- **[Android TV] On a box, the guide's Recordings… names the box's storage**, not a USB drive.
 
 ## 0.6.0 (alpha 279, 2026-12-05)
 

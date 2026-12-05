@@ -52,4 +52,13 @@ if (!out.length) { console.error('No changes listed for ' + arg + ' in CHANGELOG
 const title = stage ? `**New in ${stage} ${num}**` : `**New in ${ver}**`;
 // Alpha builds lead up to the first beta: the notes say so first.
 const lead = stage === 'alpha' ? ['These updates are in preparation for the first beta.', ''] : [];
-process.stdout.write([...lead, title, '', ...out.map(t => '- ' + short(t)), '', `Every detail: [changelog](${FULL})`].join('\n') + '\n');
+/* Where each change applies: a headline starts with its platform in brackets ("**[Android TV] ...**"); none is
+   everywhere.  The notes group them, everywhere first, the tag left out of the line. */
+const PLACES = [['All', 'Everywhere'], ['LG webOS', 'LG webOS TVs'], ['Android TV', 'Android TV, Google TV and Fire TV'], ['Phone app', 'The phone app'], ['Website', 'The website']];
+function place(t) { const p = /^\[([^\]]+)\]\s*/.exec(t); return p ? [p[1], t.slice(p[0].length)] : ['All', t]; }
+const groups = PLACES.map(([k, name]) => [name, out.map(short).map(place).filter(([w]) => w === k).map(([, t]) => '- ' + t)]);
+// A tag that isn't one of the places above stays with its line, under Everywhere.
+out.map(short).map(place).filter(([w]) => !PLACES.some(([k]) => k === w)).forEach(([w, t]) => groups[0][1].push('- [' + w + '] ' + t));
+const used = groups.filter(([, l]) => l.length);
+const listed = used.length === 1 && used[0][0] === 'Everywhere' ? used[0][1] : [].concat(...used.map(([name, l], i) => (i ? [''] : []).concat(['*' + name + '*'], l)));
+process.stdout.write([...lead, title, '', ...listed, '', `Every detail: [changelog](${FULL})`].join('\n') + '\n');
