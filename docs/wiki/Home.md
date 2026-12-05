@@ -51,6 +51,7 @@ In 🇺🇸 English, 🇩🇪 German, 🇪🇸 🇲🇽 Spanish, 🇫🇷 French
 | Feature | In TiviBro | Elsewhere |
 |---|---|---|
 | ⏺️ **DVR: record from the guide** | ✅ Free, to a USB drive or to a PC or NAS share on any TV | TiviMate Premium, Plex Pass |
+| 🔁 **Record every episode, and repeating recordings** | ✅ Free: any channel, new episodes only, keep the last few | TiviMate Premium, Plex Pass |
 | ⏸️ **Pause and rewind live TV** | ✅ Free, on every channel | TiviMate: catch-up channels only, Premium |
 | ⏭️ **Skip intro, recap and credits** | ✅ Free, as a button or automatic | Plex Pass |
 | 🗣️ **Dialogue boost and night mode** | ✅ Free, on channels, movies and shows | Plex Pass |
@@ -85,6 +86,7 @@ TiviMate set the bar for IPTV on a TV, and TiviBro follows its layout on purpose
 | Price | Free, every feature | Free version, Premium paid |
 | Catch-up, multiple playlists, backups | ✅ Free | Premium |
 | Recording | ✅ Free, to a USB drive (rooted TVs) or a PC or NAS share (any TV) | Premium |
+| Record every episode, custom and repeating recordings | ✅ Free | Premium |
 | Pause and rewind any live channel | ✅ With a timeline and a rewind buffer | Catch-up channels only |
 | Two channels at once (Multiview) | ✅ Free | Premium |
 | Open source | ✅ MIT | ❌ |

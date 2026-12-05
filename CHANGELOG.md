@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.6.0 (alpha 279, 2026-12-05)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 279
+
+- **Record every episode, and recordings that repeat**: in the guide, Hold OK on a programme > **Record every episode…** (this channel or any, every showing or new ones only, keep all or the last few), or **Custom recording…** for a channel at a time and length, once or on chosen days.  The rules are listed on the Recordings screen, where OK changes or stops one.  TiviBro schedules what each finds in the week ahead, and the recordings happen with TiviBro closed.
+- **Recording past your provider's connection limit asks first**: a rule never schedules more at once than the provider allows, and a scheduled recording that would go over is marked on the Recordings screen.
 - **A first screen that sets up a new TV or box from your phone**: a fresh TiviBro asks how to set it up.  **Set up with my phone** pairs the phone app, which then offers to copy everything from another TV or box, restore a backup (this TV's own earlier ones first, or a backup file), or add a playlist; the TV moves on by itself.  **Restore a backup file** opens the web editor's code, and **Start fresh** is the usual form.  A TV still being set up shows **Set up** in the phone app too.
 - **The phone app's remote wakes a box from its screensaver**: on an Android TV or Fire TV box, the box's own screensaver (or TiviBro's) stayed up while the phone's buttons went to TiviBro underneath.  The first press now takes it away, as the box's remote does.
 - **Screensaver footage plays on a Fire TV Stick**: it showed black there.
@@ -16,11 +24,7 @@
 - **Guides with an https address load on Connection: Direct**: the network helper read them only over http there, so an https guide failed and Guide saving never finished (discussion #36).
 - **Reports after a stuck network helper show what it did last**: the stuck helper's last looks come newest first and in full, so the moments before it stopped reach the report (issue #256).
 
-## 0.6.0 (alpha 278, 2026-12-05)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 278
+### In alpha 278
 
 - **TiviBro for Android TV, Google TV and Fire TV**: the full app on a box, with the box's own player (Dolby and DTS to a receiver, HDR, matching the frame rate), Multiview with up to four live videos, recording and live pause to the box's storage, voice search from the remote, and the phone app.  Install `tivibro-tv-<version>.apk` from the release, or type `tivibro.app/tv` into Downloader on a Fire TV.  It updates itself.  The phone app stays its own small APK.  **It's the first release for boxes: expect some bugs, and please report them** from Settings > System > Report a problem (Send a report now, or Report with my phone to say what happened).
 - **First release for Android TV and Fire TV: expect some bugs, and please report them** (Settings > System > Report a problem on the box: Send a report now, or Report with my phone to say what happened).  A one-time note on the box says so too.

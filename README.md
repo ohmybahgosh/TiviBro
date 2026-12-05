@@ -195,6 +195,43 @@ It works the other way round too, and between two boxes or two TVs.
 </tr>
 </table>
 
+## New in alpha 279: series recording and set-up from your phone
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏺️ Record every episode
+
+In the guide, Hold OK on a programme > **Record every episode**: on its channel or any channel, every showing or new episodes only, keeping all or the last few.  TiviBro finds them in the guide for the week ahead, and they record with TiviBro closed.  The rules are on the Recordings screen.
+
+</td>
+<td width="50%" valign="top">
+
+### 🗓️ Custom and repeating recordings
+
+**Custom recording** records a channel at a time and length you choose, once, every day, Monday to Friday, the weekend or days you pick.  TiviBro never schedules more at once than your provider allows, and asks before you go over.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 📱 Set up a new TV or box from your phone
+
+A fresh TiviBro asks how to set it up: pair the phone app, then copy everything from another TV or box, restore a backup or add a playlist, all from the phone.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎮 A remote that stays put
+
+The phone app's remote is one big pad (hold an arrow to move along a list, hold OK for options) that no longer moves around, with the quick buttons a swipe away.  Each home-screen widget picks its own TV.  On a box, recordings can go to its Movies folder, and a sleeping box wakes to record.
+
+</td>
+</tr>
+</table>
+
 ## New in alpha 278: Android TV, Google TV and Fire TV
 
 <table>
@@ -302,6 +339,7 @@ Everything in TiviBro is free, including the things other players and media serv
 | Feature | In TiviBro | Elsewhere |
 |---|---|---|
 | ⏺️ **DVR: record from the guide** | ✅ Free, to a USB drive or to a PC or NAS share on any TV | TiviMate Premium, Plex Pass |
+| 🔁 **Record every episode, and repeating recordings** | ✅ Free: any channel, new episodes only, keep the last few | TiviMate Premium, Plex Pass |
 | ⏸️ **Pause and rewind live TV** | ✅ Free, on every channel | TiviMate: catch-up channels only, Premium |
 | ⏭️ **Skip intro, recap and credits** | ✅ Free, as a button or automatic | Plex Pass |
 | 🗣️ **Dialogue boost and night mode** | ✅ Free, on channels, movies and shows | Plex Pass |
@@ -341,6 +379,7 @@ TiviMate set the bar for IPTV on a TV, and TiviBro follows its layout on purpose
 | Set up by scanning a QR code with your phone | ✅ From the first screen | ❌ Type it with the remote |
 | Fills in missing channel logos | ✅ Two open logo libraries, two styles | ❌ |
 | Recording | ✅ Free, to a USB drive (rooted TVs) or a PC or NAS share (any TV) | ✅ Premium |
+| Record every episode, custom and repeating recordings | ✅ Free | ✅ Premium |
 | Multiview | ✅ Free: two on an LG TV, up to four on an Android TV or Fire TV box | ✅ Premium |
 | Pause and rewind any live channel, not only catch-up | ✅ With a timeline and a rewind buffer | ❌ |
 | Link a channel's other copies yourself | ✅ | ❌ |
@@ -478,7 +517,7 @@ Your own movies and TV shows next to your playlist: from a home media server (DL
 <summary><b>⏺️ Recording, live pause and rewind</b></summary>
 <br>
 
-Record from the guide to a USB drive on a rooted TV, or to a Windows, Samba or WebDAV share on any TV, with a **Recordings** screen (posters, resume, delete several at once).  **Pause any live channel** and carry on from there, even without catch-up, and the optional **rewind buffer** lets ◀ go back to something you just missed.  ▲ puts a dot on the timeline to watch from anywhere you have.  Without a drive or share, pause still works for 10 minutes on any TV.  [How it works](docs/USER-GUIDE.md#recording-live-pause-and-rewind)
+Record from the guide to a USB drive on a rooted TV, or to a Windows, Samba or WebDAV share on any TV, with a **Recordings** screen (posters, resume, delete several at once).  **Record every episode** of a show (any channel, new ones only, keep the last few) or a **custom recording** at a time you choose, once or on chosen days.  **Pause any live channel** and carry on from there, even without catch-up, and the optional **rewind buffer** lets ◀ go back to something you just missed.  ▲ puts a dot on the timeline to watch from anywhere you have.  Without a drive or share, pause still works for 10 minutes on any TV.  [How it works](docs/USER-GUIDE.md#recording-live-pause-and-rewind)
 
 </details>
 

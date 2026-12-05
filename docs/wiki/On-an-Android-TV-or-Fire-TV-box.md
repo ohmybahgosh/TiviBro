@@ -22,7 +22,8 @@ It works the other way round too, and between two boxes or two TVs.
 
 **What's different on a box:**
 
-- Recording and live pause use the box's storage, a USB drive or an SD card (**Settings > Recording and live pause**), or a network share, with no rooting.
+- Recording and live pause use the box's storage, a USB drive or an SD card (**Settings > Recording and live pause**), or a network share, with no rooting.  **Drive** lists the Movies folder of each first: recordings there (in **TiviBro Recordings**) stay if TiviBro is removed, and Plex, Kodi or a file manager on the box can see them.  The other choice, TiviBro's own folder, is removed with the app.  Live pause always uses TiviBro's own folder.
+- A box that has gone to sleep wakes for a scheduled recording (two minutes before) and stays awake while it records, with the screen off.
 - **Open TiviBro when the box turns on** (Settings > Playback > The box's player) starts TiviBro at power-on.  Allow **Display over other apps** for TiviBro in the box's settings for it, and for reminders to bring TiviBro forward.
 - Updates: **Settings > System** checks GitHub and installs the new version over the old one, with your settings kept.  The box asks once to let TiviBro install apps.
 - Not on a box, as Android already does it: USB sound output, DTS Restore Plus and the rooted TV's Guide button setting.
