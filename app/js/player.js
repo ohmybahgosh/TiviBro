@@ -2403,7 +2403,15 @@ var Player = (function () {
 
   // The helper started again after it stopped answering (net.js): what was playing through it starts again.
   // A Plex title's link names the helper's door, which a new helper doesn't have: plexpage.js starts it again with a new one.
-  if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { if (cur && Net.active && !(cur.meta && cur.meta.plex)) { Log.info('player', 'The network helper is back: starting the stream again'); retryNow(); } });
+  /* A stream that is playing (moved in the last few seconds) didn't go through the stuck helper, or it would have
+     stopped: it is left as it is, and the next channel uses the helper.  Starting it again for nothing put two
+     pipelines on a 1 GB webOS 4 TV at once, and it closed TiviBro (issue #286). */
+  function flowing() { return playing() && !!st && Date.now() - st.lastMove < 4000; }
+  if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () {
+    if (!cur || !Net.active || (cur.meta && cur.meta.plex)) return;
+    if (flowing()) { Log.info('player', 'The network helper is back; the stream plays without it, so it is left as it is'); return; }
+    Log.info('player', 'The network helper is back: starting the stream again'); retryNow();
+  });
 
   /* The app going to the background (Home, another input): let the stream go so the decoder and
      the provider connection are free, and pick up where it was on return. */

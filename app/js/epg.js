@@ -1195,6 +1195,9 @@ var Epg = (function () {
     Net.onRestart(function () {
       if (!helperWait) return;
       helperWait = false; hOk = null;
+      /* Something playing on a TV short of memory: read once nothing plays.  A 1 GB webOS 4 TV closed TiviBro about
+         40 s after the helper came back while a channel played, every time (issue #286). */
+      if (holdOff()) { holdBack('guide'); return; }
       Log.info('epg', 'The network helper is back: reading the guide now');
       init(Library);
     });
