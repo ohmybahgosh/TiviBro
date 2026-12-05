@@ -137,7 +137,8 @@ function log(entry) {
   if (LOG.length > LOG_MAX) LOG.splice(0, LOG.length - LOG_MAX);
   if (entry.e || entry.lv === 'error') console.error('[tivibro-helper]', JSON.stringify(entry));
   if (entry.lv === 'error' && entry.event) {
-    EARLIER.push({ t: entry.t, event: entry.event, e: String(entry.e || '').slice(0, 600) });
+    // A frozen helper's black box (lag.js) carries several looks: up to 1,600 characters; other errors 600.
+    EARLIER.push({ t: entry.t, event: entry.event, e: String(entry.e || '').slice(0, entry.shots ? 1600 : 600) });
     EARLIER = EARLIER.slice(-30);
     try { require('fs').writeFile(ERRS, JSON.stringify(EARLIER), function () {}); } catch (x) {}
   }

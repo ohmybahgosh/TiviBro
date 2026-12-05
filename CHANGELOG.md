@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Reports after a stuck network helper show what it did last**: the stuck helper's last looks come newest first and in full, so the moments before it stopped reach the report (issue #256).
+
 ## 0.6.0 (alpha 278, 2026-12-05)
 
 Pre-release: expect rough edges, and keep a backup before installing.

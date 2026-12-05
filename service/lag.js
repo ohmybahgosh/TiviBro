@@ -32,7 +32,7 @@ var BOX_EVERY = 15000, BOX_KEEP = 6, BOX_EARLY = 120000, BOX_EARLY_EVERY = 2000,
    what held it up, and webOS ends it without a word.  Every few seconds the helper writes what it is doing (its
    memory, requests, a guide being read, its latest log events) to a small file; a helper that ends normally marks
    the file closed.  The next helper reads it: still open means the one before was killed (frozen and stopped by
-   webOS, or the TV losing power), and its last snapshots are logged as an error (so they reach the next problem report), oldest first to show memory climbing.
+   webOS, or the TV losing power), and its last snapshots are logged as an error (so they reach the next problem report), newest first (a shortened report still has the last look before the freeze).
 
    Every 15 s keeps flash writes low (under 6,000 a day) and still holds the minute before a freeze.  The first two
    minutes look every 2 s, and for its first ten minutes mark() writes at once (at most once a second) when the helper
@@ -59,8 +59,10 @@ function blackbox(o) {
           // What the freeze watch saw (freezewatch.js describe): whether its loop stopped with the helper.  First, so a
           // report that shortens the line still has it.
           (o.watch ? (function () { try { var w = o.watch(); return w ? w + '; ' : ''; } catch (e) { return ''; } })() : '') +
-          'its last ' + was.shots.length + ' looks, oldest first: ' +
-          JSON.stringify(was.shots.map(function (x) { var c = {}; Object.keys(x).forEach(function (k) { if (k !== 't') c[k] = x[k]; }); c.ago = Math.round((last.t - x.t) / 1000) + ' s before'; return c; })).slice(0, 560) });
+          // Newest first: a report shortens the line, and the look just before the freeze is the one that counts
+          // (issue #256: oldest first, only the look 10 s before the end got through).
+          'its last ' + was.shots.length + ' looks, newest first: ' +
+          JSON.stringify(was.shots.slice().reverse().map(function (x) { var c = {}; Object.keys(x).forEach(function (k) { if (k !== 't') c[k] = x[k]; }); c.ago = Math.round((last.t - x.t) / 1000) + ' s before'; return c; })).slice(0, 1500) });
     }
   } catch (e) {}
   /* Write where it can: the first place, else the next that takes it (once moved, it stays).  'at': when written.
