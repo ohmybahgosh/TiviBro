@@ -112,7 +112,8 @@ function audioArgs(track, aac) {
    clips.  High is the chain tried on a C2 against the plain sound (Nov 25: "perfect"); Low is a gentler one.
    Night mode compresses harder, for loud scenes with the volume low.  '' when neither is on. */
 var BOOST = {
-  low: 'pan=stereo|c0=0.8*c0+0.2*c1|c1=0.2*c0+0.8*c1,highpass=f=100,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=2800:t=q:w=0.9:g=5',
+  // Low, Dec 5: +5 dB in the voice band was hard to hear on a Shield and a C2; +7 with a little less boom.
+  low: 'pan=stereo|c0=0.75*c0+0.25*c1|c1=0.25*c0+0.75*c1,highpass=f=110,equalizer=f=250:t=q:w=1:g=-3,equalizer=f=2800:t=q:w=0.9:g=7',
   high: 'pan=stereo|c0=0.65*c0+0.35*c1|c1=0.35*c0+0.65*c1,highpass=f=120,equalizer=f=250:t=q:w=1:g=-4,equalizer=f=2800:t=q:w=0.9:g=9'
 };
 function fxChain(boost, night, even) {

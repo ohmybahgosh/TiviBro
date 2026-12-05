@@ -54,7 +54,7 @@ assert.strictEqual(C.fxChain('', false), '', 'off: no filters');
 assert.strictEqual(C.fxChain('loud', false), '', 'an unknown level from a link: no filters');
 const low = C.fxChain('low', false), high = C.fxChain('high', false), night = C.fxChain('', true);
 assert.ok(/^aresample=48000,aformat=channel_layouts=stereo,pan=stereo/.test(low) && /alimiter=limit=0\.9$/.test(low), low);
-assert.ok(/equalizer=f=2800:t=q:w=0\.9:g=5/.test(low) && /equalizer=f=2800:t=q:w=0\.9:g=9/.test(high), 'High lifts the voice band more than Low');
+assert.ok(/equalizer=f=2800:t=q:w=0\.9:g=7/.test(low) && /equalizer=f=2800:t=q:w=0\.9:g=9/.test(high), 'High lifts the voice band more than Low');
 assert.ok(!/pan=/.test(night) && /acompressor=threshold=0\.05:ratio=6/.test(night), 'night mode alone: no voice lift, the stronger compressor');
 assert.ok(/ratio=6/.test(C.fxChain('high', true)), 'both: the night compressor');
 // Only filters the converter is built with (scripts/ffmpeg/build.sh --enable-filter).

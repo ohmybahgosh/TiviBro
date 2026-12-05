@@ -2,7 +2,7 @@
 
 TiviBro itself is under the [MIT License](LICENSE), copyright (c) 2026 OhMyBahGosh.  It is built with the
 work of others, listed here with their licenses.  This file ships inside the TV app (`THIRD-PARTY-NOTICES.md`
-next to `index.html`), and the TV shows the same list under **Settings > Updates, about and diagnostics >
+next to `index.html`), and the TV shows the same list under **Settings > System >
 Open-source licenses and credits**.  The phone app shows its own list under **About** (the ⓘ at the top).
 
 ## In the TV app
@@ -39,6 +39,21 @@ checked by SHA-256, to a `soundpack-<their tag>` release here, and the helper (`
 `service/soundpack.sh`) downloads it only when that setting is turned on.  The package holds its licenses and its
 written offer for the corresponding source (`restore/licenses/`); the source is at
 <https://github.com/josippapez/dts_restore_plus>.  It is not part of TiviBro's MIT license.
+
+## On an Android TV or Google TV box (the Android app's TV face)
+
+The same Android app is TiviBro itself on a box: the TV app above in a web view, the network helper above run by
+Node.js, and the box's own player.  It adds:
+
+| Component | Version | License | Where |
+|---|---|---|---|
+| [AndroidX Media3](https://github.com/androidx/media) (ExoPlayer, HLS, DASH): the box's own player | 1.11.1 | Apache-2.0 | `android/tv` |
+| AndroidX WebKit and Core | 1.12.1, 1.13.1 | Apache-2.0 | `android/tv` |
+| Kotlin standard library and kotlinx.coroutines | | Apache-2.0 | `android/tv` |
+| [Node.js](https://nodejs.org), as built by [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile): runs the network helper | 18.20.4 | MIT, with the licenses of the parts Node.js bundles | `licenses/node-LICENSE.txt` in the app's assets (from `android/tv/licenses/`) |
+
+The converter (FFmpeg) and the SMB reader run on the box as the same programs as on a TV, with their licenses in
+the app's assets (`licenses/ffmpeg`, `licenses/smb`).  The Apache-2.0 text is in `app/vendor/hls-1.5.20.LICENSE.txt`.
 
 ## In the phone app (Android)
 

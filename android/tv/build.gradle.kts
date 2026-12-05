@@ -81,6 +81,12 @@ val fetchNode by tasks.registering {
 val copyTvAssets by tasks.registering(Copy::class) {
     into(layout.buildDirectory.dir("generated/tvAssets"))
     from("../../app") { into("web") }
+    // TiviBro's license and the third-party notices beside index.html, as in the TV package (scripts/_common.sh); the
+    // licenses of what only the box carries go with the converter's and SMB reader's (assets/licenses: Node.js's
+    // text, since nodejs-mobile ships none of its own).
+    from("../../LICENSE") { into("web"); rename { "LICENSE.txt" } }
+    from("../../THIRD-PARTY-NOTICES.md") { into("web") }
+    from("licenses") { into("licenses") }
     from("../../service") {
         into("helper")
         exclude("data/**", "ffmpeg-bundle/**", "smb-bundle/**", "node_modules/**", "companion.json", "*.log")
