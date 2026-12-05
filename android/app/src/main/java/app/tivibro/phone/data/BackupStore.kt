@@ -62,6 +62,9 @@ class BackupStore(context: Context) {
         SavedBackup(tvId, f, m.getLong("at"), m.optString("version"), m.optInt("playlists"), m.optBoolean("auto"), f.length(), m.optString("label"))
     }.getOrNull()
 
+    /** Every TV with backups on this phone (by its id), paired now or not. */
+    fun tvIds(): List<String> = (root.listFiles { f -> f.isDirectory } ?: emptyArray()).map { it.name }
+
     fun list(tvId: String): List<SavedBackup> = (dir(tvId).listFiles { f -> f.name.endsWith(".tbk") } ?: emptyArray()).mapNotNull { read(tvId, it) }.sortedByDescending { it.at }
 
     /** The backup itself, as the TV made it. */

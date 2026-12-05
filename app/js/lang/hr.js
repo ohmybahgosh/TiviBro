@@ -3580,5 +3580,14 @@ I18n.add('hr', {
   "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Skenirajte kod kamerom telefona (ili otvorite adresu na računalu).  Tamo opišite što se dogodilo; uređaj dodaje svoju verziju, model i dnevnik, bez prijava i naziva poslužitelja, a telefon otvara GitHub prijavu spremnu za slanje.",
   "TiviBro on Android TV is brand new": "TiviBro na Android TV-u potpuno je nov",
   "This is the first release for Android TV, Google TV and Fire TV, so expect some bugs.  Every report helps fix them.": "Ovo je prvo izdanje za Android TV, Google TV i Fire TV pa očekujte poneku grešku.  Svaka prijava pomaže da ih ispravimo.",
-  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Postavke > Sustav > Prijavi problem.  Pošalji izvješće sada šalje dnevnik ovog uređaja, bez prijava i naziva poslužitelja; Prijavi putem mog telefona omogućuje da dodate što se dogodilo.  Ili držite OK na kanalu koji se ne pokreće."
+  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Postavke > Sustav > Prijavi problem.  Pošalji izvješće sada šalje dnevnik ovog uređaja, bez prijava i naziva poslužitelja; Prijavi putem mog telefona omogućuje da dodate što se dogodilo.  Ili držite OK na kanalu koji se ne pokreće.",
+  "How do you want to set up this TV?": "Kako želiš postaviti ovaj TV?",
+  "How do you want to set up this box?": "Kako želiš postaviti ovaj uređaj?",
+  "Open a backup file in your phone or computer's web browser.  No app needed.": "Otvori datoteku sigurnosne kopije u pregledniku mobitela ili računala.  Aplikacija nije potrebna.",
+  "Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.": "Upari TiviBro aplikaciju na mobitelu, zatim kopiraj sve s drugog TV-a ili uređaja, vrati sigurnosnu kopiju ili dodaj playlistu s mobitela.",
+  "Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.": "Upareno s {x}.  Završi na mobitelu: kopiraj postavke s drugog TV-a ili uređaja, vrati sigurnosnu kopiju ili dodaj playlistu.  Ovaj zaslon sam ide dalje.",
+  "Restore a backup file": "Vrati datoteku sigurnosne kopije",
+  "Set up with my phone": "Postavi mobitelom",
+  "Type your playlist login here with the remote.": "Ovdje daljinskim upravljačem upiši prijavu za svoju playlistu.",
+  "Welcome to TiviBro": "Dobro došli u TiviBro"
 });

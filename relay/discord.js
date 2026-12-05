@@ -44,7 +44,7 @@ function form() {
     box('what', 'What happened, and what you expected', 2, true, 3000, 'No logins, playlist links or MAC addresses, please'),
     box('steps', 'How do you get there?', 2, false, 2000, 'Open Movies, pick a category...'),
     box('version', 'TiviBro version (Settings > System)', 1, true, 40, '0.6.0-alpha.263'),
-    box('tv', 'TV model and webOS version', 1, false, 120, 'LG OLED55C1, webOS 6')
+    box('tv', 'TV or box, and its system', 1, false, 120, 'LG OLED55C1, webOS 6')
   ] };
 }
 const valueOf = (data, id) => { for (const row of data.components || []) for (const c of row.components || []) if (c.custom_id === id) return c.value || ''; return ''; };
@@ -62,7 +62,7 @@ async function tooMany(env, user) {
 // r.flags: why it needs a person's look (worker.js field, guard.js), shown first.
 function issueBody(h, r, from) {
   return (r.flags && r.flags.length ? [h.note(r.flags)] : []).concat(['### What happened?', h.quiet(h.plain(r.what || '')) || '_No answer_', '', '### How do you get there?', h.quiet(h.plain(r.steps || '')) || '_No answer_', '',
-    '### TiviBro version', h.plain(r.version || '') || '_Not given_', '', '### TV model and webOS version', h.plain(r.tv || '') || '_Unknown_', '',
+    '### TiviBro version', h.plain(r.version || '') || '_Not given_', '', '### TV or box, and its system', h.plain(r.tv || '') || '_Unknown_', '',
     '<sub>' + from + '  Logins and server names were masked.  A log helps: in TiviBro, Settings > System > Report a problem.</sub>']).join('\n');
 }
 async function openIssue(env, h, title, text, flagged) {

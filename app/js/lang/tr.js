@@ -3593,5 +3593,14 @@ I18n.add('tr', {
   "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Kodu telefonunuzun kamerasıyla tarayın (veya adresi bir bilgisayarda açın).  Ne olduğunu orada anlatın; bu kutu sürümünü, modelini ve günlüğünü (giriş bilgileri ve sunucu adları çıkarılmış olarak) ekler, telefonunuz da göndermeye hazır bir GitHub kaydı açar.",
   "TiviBro on Android TV is brand new": "Android TV'de TiviBro yepyeni",
   "This is the first release for Android TV, Google TV and Fire TV, so expect some bugs.  Every report helps fix them.": "Bu, Android TV, Google TV ve Fire TV için ilk sürüm, bu yüzden bazı hatalar olabilir.  Her rapor bunları düzeltmeye yardımcı olur.",
-  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Ayarlar > Sistem > Sorun bildir.  Şimdi rapor gönder, bu kutunun günlüğünü giriş bilgileri ve sunucu adları çıkarılmış olarak gönderir; Telefonumla bildir ne olduğunu eklemenizi sağlar.  Ya da oynatılmayan bir kanalda OK'u basılı tutun."
+  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Ayarlar > Sistem > Sorun bildir.  Şimdi rapor gönder, bu kutunun günlüğünü giriş bilgileri ve sunucu adları çıkarılmış olarak gönderir; Telefonumla bildir ne olduğunu eklemenizi sağlar.  Ya da oynatılmayan bir kanalda OK'u basılı tutun.",
+  "How do you want to set up this TV?": "Bu TV'yi nasıl kurmak istersiniz?",
+  "How do you want to set up this box?": "Bu kutuyu nasıl kurmak istersiniz?",
+  "Open a backup file in your phone or computer's web browser.  No app needed.": "Telefonunuzun veya bilgisayarınızın web tarayıcısında bir yedek dosyası açın.  Uygulama gerekmez.",
+  "Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.": "TiviBro telefon uygulamasını eşleştirin, sonra diğer TV'nizden veya kutunuzdan her şeyi kopyalayın, bir yedeği geri yükleyin ya da oynatma listenizi telefondan ekleyin.",
+  "Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.": "{x} ile eşleşti.  Telefonunuzda bitirin: ayarlarınızı başka bir TV'den veya kutudan kopyalayın, bir yedeği geri yükleyin ya da oynatma listenizi ekleyin.  Bu ekran kendiliğinden ilerler.",
+  "Restore a backup file": "Bir yedek dosyasını geri yükle",
+  "Set up with my phone": "Telefonumla kur",
+  "Type your playlist login here with the remote.": "Oynatma listenizin girişini buraya kumandayla yazın.",
+  "Welcome to TiviBro": "TiviBro'ya hoş geldiniz"
 });

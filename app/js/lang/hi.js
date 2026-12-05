@@ -3580,5 +3580,14 @@ I18n.add('hi', {
   "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "कोड को फ़ोन के कैमरे से स्कैन करें (या कंप्यूटर पर यह पता खोलें)।  वहाँ बताएं कि क्या हुआ; यह बॉक्स अपना वर्शन, मॉडल और लॉग जोड़ देता है, लॉगिन और सर्वर के नाम हटाकर, और आपका फ़ोन भेजने के लिए तैयार GitHub issue खोल देता है।",
   "TiviBro on Android TV is brand new": "Android TV पर TiviBro बिल्कुल नया है",
   "This is the first release for Android TV, Google TV and Fire TV, so expect some bugs.  Every report helps fix them.": "यह Android TV, Google TV और Fire TV के लिए पहली रिलीज़ है, इसलिए कुछ बग मिल सकते हैं।  हर रिपोर्ट उन्हें ठीक करने में मदद करती है।",
-  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "सेटिंग > सिस्टम > समस्या बताएं।  अभी रिपोर्ट भेजें इस बॉक्स का लॉग भेजता है, लॉगिन और सर्वर के नाम हटाकर; अपने फ़ोन से रिपोर्ट करें से आप बता सकते हैं कि क्या हुआ।  या जो चैनल नहीं चलता उस पर OK दबाकर रखें।"
+  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "सेटिंग > सिस्टम > समस्या बताएं।  अभी रिपोर्ट भेजें इस बॉक्स का लॉग भेजता है, लॉगिन और सर्वर के नाम हटाकर; अपने फ़ोन से रिपोर्ट करें से आप बता सकते हैं कि क्या हुआ।  या जो चैनल नहीं चलता उस पर OK दबाकर रखें।",
+  "How do you want to set up this TV?": "आप इस TV को कैसे सेट अप करना चाहते हैं?",
+  "How do you want to set up this box?": "आप इस बॉक्स को कैसे सेट अप करना चाहते हैं?",
+  "Open a backup file in your phone or computer's web browser.  No app needed.": "अपने फ़ोन या कंप्यूटर के वेब ब्राउज़र में बैकअप फ़ाइल खोलें।  किसी ऐप की ज़रूरत नहीं।",
+  "Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.": "TiviBro फ़ोन ऐप पेयर करें, फिर अपने दूसरे TV या बॉक्स से सब कुछ कॉपी करें, बैकअप रिस्टोर करें, या फ़ोन से अपनी प्लेलिस्ट जोड़ें।",
+  "Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.": "{x} से पेयर हो गया।  फ़ोन पर पूरा करें: किसी दूसरे TV या बॉक्स से अपनी सेटिंग कॉपी करें, बैकअप रिस्टोर करें, या अपनी प्लेलिस्ट जोड़ें।  यह स्क्रीन अपने आप आगे बढ़ेगी।",
+  "Restore a backup file": "बैकअप फ़ाइल रिस्टोर करें",
+  "Set up with my phone": "मेरे फ़ोन से सेट अप करें",
+  "Type your playlist login here with the remote.": "रिमोट से यहाँ अपनी प्लेलिस्ट का लॉगिन टाइप करें।",
+  "Welcome to TiviBro": "TiviBro में आपका स्वागत है"
 });

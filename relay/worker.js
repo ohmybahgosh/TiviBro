@@ -98,7 +98,7 @@ function body(r, max) {
     '### What did you expect?', quiet(shown(r.expected)) || '_No answer_', '',
     '### How often?', r.often, '',
     '### TiviBro version', r.version, '',
-    '### TV model and webOS version', shown(r.tv) || '_Unknown_', ''
+    '### TV or box, and its system', shown(r.tv) || '_Unknown_', ''
   ];
   if (r.browser) head.push('### Web editor problems only - browser and device', shown(r.browser), '');
   head.push('### Log', '');

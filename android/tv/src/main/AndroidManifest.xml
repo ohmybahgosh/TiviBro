@@ -14,6 +14,8 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- "Display over other apps", which the viewer can allow: Android then lets a reminder bring TiviBro forward. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- A button from the phone app wakes the box out of its own screensaver (Bridge.wakeScreen). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- An Android TV box is the target, a phone still installs it: neither the TV launcher nor a touch screen is
          required. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />

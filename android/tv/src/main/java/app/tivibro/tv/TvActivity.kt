@@ -147,6 +147,10 @@ class TvActivity : Activity() {
         override fun onServiceDisconnected(name: android.content.ComponentName?) {}
     }
     private var helperBound = false
+    /** Whether TiviBro's window has the focus: it loses it while the box's own screensaver (Daydream) covers it. */
+    @Volatile var focused = true
+    override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); focused = hasFocus }
+
     override fun onStart() {
         super.onStart()
         helperBound = try { bindService(Intent(this, HelperService::class.java), helperLink, Context.BIND_IMPORTANT) } catch (e: Exception) { false }
@@ -228,6 +232,20 @@ class TvActivity : Activity() {
                 if (on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
+        }
+
+        /** A button from the phone app (app/js/phone.js): wakes the box as a remote press would, which ends its own
+            screensaver (a wake lock that wakes the screen, let go at once).  True when TiviBro was covered (the
+            screensaver showed), so the page uses that press up, as the remote's first press is. */
+        @JavascriptInterface fun wakeScreen(): Boolean {
+            val covered = !activity.focused
+            if (covered) runCatching {
+                val pm = activity.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                @Suppress("DEPRECATION")
+                pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP or android.os.PowerManager.ON_AFTER_RELEASE, "tivibro:phone")
+                    .acquire(1500)
+            }
+            return covered
         }
 
         /* The box's own player (BoxPlayer; app/js/boxvideo.js): on the main thread, as the player wants. */

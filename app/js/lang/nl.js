@@ -3593,5 +3593,14 @@ I18n.add('nl', {
   "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Scan de code met de camera van je telefoon (of open het adres op een computer).  Beschrijf daar wat er gebeurde; de box voegt versie, model en logbestand toe, zonder logins en servernamen, en je telefoon opent een kant-en-klare GitHub-melding.",
   "TiviBro on Android TV is brand new": "TiviBro op Android TV is gloednieuw",
   "This is the first release for Android TV, Google TV and Fire TV, so expect some bugs.  Every report helps fix them.": "Dit is de eerste versie voor Android TV, Google TV en Fire TV, dus verwacht wat fouten.  Elke melding helpt ze op te lossen.",
-  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Instellingen > Systeem > Probleem melden.  Nu een melding sturen stuurt het logboek van deze box, zonder inloggegevens en servernamen; Melden met mijn telefoon laat je vertellen wat er gebeurde.  Of houd OK ingedrukt op een zender die niet speelt."
+  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Instellingen > Systeem > Probleem melden.  Nu een melding sturen stuurt het logboek van deze box, zonder inloggegevens en servernamen; Melden met mijn telefoon laat je vertellen wat er gebeurde.  Of houd OK ingedrukt op een zender die niet speelt.",
+  "How do you want to set up this TV?": "Hoe wil je deze tv instellen?",
+  "How do you want to set up this box?": "Hoe wil je deze box instellen?",
+  "Open a backup file in your phone or computer's web browser.  No app needed.": "Open een back-upbestand in de browser van je telefoon of computer.  Geen app nodig.",
+  "Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.": "Koppel de TiviBro-telefoonapp en kopieer daarna alles van je andere tv of box, zet een back-up terug of voeg je afspeellijst toe vanaf de telefoon.",
+  "Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.": "Gekoppeld met {x}.  Maak het af op je telefoon: kopieer je instellingen van een andere tv of box, zet een back-up terug of voeg je afspeellijst toe.  Dit scherm gaat vanzelf verder.",
+  "Restore a backup file": "Een back-upbestand terugzetten",
+  "Set up with my phone": "Instellen met mijn telefoon",
+  "Type your playlist login here with the remote.": "Typ hier de inloggegevens van je afspeellijst met de afstandsbediening.",
+  "Welcome to TiviBro": "Welkom bij TiviBro"
 });

@@ -3663,5 +3663,14 @@ I18n.add('es', {
   "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Escanea el código con la cámara del teléfono (o abre la dirección en un ordenador).  Describe allí lo que pasó; este aparato añade su versión, modelo y registro, sin usuarios ni nombres de servidor, y tu teléfono abre un issue de GitHub listo para enviar.",
   "TiviBro on Android TV is brand new": "TiviBro en Android TV es totalmente nuevo",
   "This is the first release for Android TV, Google TV and Fire TV, so expect some bugs.  Every report helps fix them.": "Es la primera versión para Android TV, Google TV y Fire TV, así que habrá algunos fallos.  Cada informe ayuda a corregirlos.",
-  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Configuración > Sistema > Reportar problema.  Enviar un informe ahora envía el registro de este aparato, sin inicios de sesión ni nombres de servidor; Informar con mi teléfono te deja añadir lo que pasó.  O mantén OK en un canal que no se reproduce."
+  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Configuración > Sistema > Reportar problema.  Enviar un informe ahora envía el registro de este aparato, sin inicios de sesión ni nombres de servidor; Informar con mi teléfono te deja añadir lo que pasó.  O mantén OK en un canal que no se reproduce.",
+  "How do you want to set up this TV?": "¿Cómo quieres configurar esta TV?",
+  "How do you want to set up this box?": "¿Cómo quieres configurar este aparato?",
+  "Open a backup file in your phone or computer's web browser.  No app needed.": "Abre un archivo de copia de seguridad en el navegador de tu teléfono o computadora.  No hace falta ninguna app.",
+  "Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.": "Vincula la app TiviBro del teléfono y luego copia todo desde tu otra TV o aparato, restaura una copia de seguridad o añade tu lista desde el teléfono.",
+  "Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.": "Vinculado con {x}.  Termina en tu teléfono: copia tu configuración desde otra TV o aparato, restaura una copia de seguridad o añade tu lista.  Esta pantalla avanza sola.",
+  "Restore a backup file": "Restaurar un archivo de copia de seguridad",
+  "Set up with my phone": "Configurar con mi teléfono",
+  "Type your playlist login here with the remote.": "Escribe aquí el inicio de sesión de tu lista con el control remoto.",
+  "Welcome to TiviBro": "Bienvenido a TiviBro"
 });

@@ -44,6 +44,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const found = await C.discover(600, { host: '127.0.0.1' });
   ok('discovery answers on UDP 47810', found.length === 1 && found[0].id === s.id && found[0].port === 47810, JSON.stringify(found));
 
+  // The first screen (no playlist yet): phones are told, so the phone app can offer to set the TV up.
+  ok('hello: not on the first screen by default', h.setup === false, JSON.stringify(h));
+  await ctl(c, '/companion/set', { setup: true });
+  ok('hello says TiviBro is on its first screen', (await C.hello(T)).setup === true);
+
   // Pairing only while the TV shows a code.
   let e = await C.pair(T, 'AAAA-BBBB-CCCC', { name: 'Pixel' }).catch((x) => x);
   ok('no pairing unless opened on the TV', e.code === 'closed', e.message);
@@ -64,6 +69,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const code = s.pairing.code.toLowerCase().replace(/-/g, ' ');
   const cred = await C.pair(T, code, { name: 'Pixel 8', model: 'Pixel 8', platform: 'android' });
   ok('the right code pairs (typed any way) and the TV proves it knows the code', cred.phone && cred.tv.id === s.id && Buffer.from(cred.key, 'base64').length === 32);
+  ok('pairing says the TV still needs setting up', cred.tv.setup === true, JSON.stringify(cred.tv));
   s = (await ctl(c, '/companion/status')).j;
   ok('the TV lists the phone, says it paired, and stores no code', s.phones.length === 1 && s.phones[0].name === 'Pixel 8' && s.pairing.paired.name === 'Pixel 8' && !('key' in s.phones[0]));
   e = await C.pair(T, s.pairing.code, { name: 'Second' }).catch((x) => x);
@@ -74,6 +80,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Signed requests.
   const info = await C.call(cred, 'GET', '/v1/info');
   ok('info: model, webOS, MAC for waking, TiviBro state', info.model === 'OLED55C2' && info.webos === '7.3.0' && Array.isArray(info.ips) && info.tivibro.open === false && info.phone.name === 'Pixel 8', JSON.stringify(info));
+  ok('info: still on the first screen', info.setup === true);
+  await ctl(c, '/companion/set', { setup: false });
+  ok('a playlist added: phones are told it is set up', (await C.call(cred, 'GET', '/v1/info')).setup === false && (await C.hello(T)).setup === false);
   let r = await C.call(cred, 'GET', '/v1/info', undefined, { raw: true, sig: 'f'.repeat(64) });
   ok('a wrong signature is refused', r.status === 401 && r.json.code === 'signature');
   const nonce = crypto.randomBytes(18).toString('base64');

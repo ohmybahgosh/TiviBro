@@ -15,6 +15,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await page.addInitScript(() => { if (!sessionStorage.getItem('fresh')) { localStorage.clear(); sessionStorage.setItem('fresh', '1'); } localStorage.setItem('tivibro.devRelay', '47811'); });
   await page.goto(APP);
   const ev = (f, a) => page.evaluate(f, a);
+  await require('./_welcome.js')(page);
   await page.waitForFunction(() => document.querySelector('#viewSetup input'), null, { timeout: 30000 });
   const rows = () => ev(() => [].slice.call(document.querySelectorAll('#viewSetup .field label')).map(l => l.textContent));
   const r0 = await rows();

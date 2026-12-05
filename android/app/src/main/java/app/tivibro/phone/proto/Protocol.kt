@@ -235,7 +235,15 @@ object Pairing {
     }
 
     /** Pair with the code shown on the TV.  The code itself is never sent. */
-    fun pair(host: String, port: Int, code: String, phoneName: String, phoneModel: String, expectId: String? = null): Tv {
+    fun pair(host: String, port: Int, code: String, phoneName: String, phoneModel: String, expectId: String? = null): Tv =
+        pairFull(host, port, code, phoneName, phoneModel, expectId).tv
+
+    /** A TV just paired, and whether TiviBro there is still on its first screen with no playlist (welcome.js on the TV). */
+    data class Paired(val tv: Tv, val setup: Boolean)
+
+    /* Pairing itself: the TV's hello, the proof of the code, and the phone's key opened.  setup comes from the TV's
+       answer (a TV whose helper predates it says nothing: false). */
+    fun pairFull(host: String, port: Int, code: String, phoneName: String, phoneModel: String, expectId: String? = null): Paired {
         val h = hello(host, port)
         if (expectId != null && h.id != expectId) throw TbException(tr("That address is a different TV."), "other")
         val kp = Crypto.pairKey(code, h.id)
@@ -254,8 +262,8 @@ object Pairing {
         val k = j.getJSONObject("key")
         val key = Crypto.openKey(kp, unb64(k.getString("iv")), unb64(k.getString("data")), unb64(k.getString("tag")), phoneId)
         val tv = j.getJSONObject("tv")
-        return Tv(id = tv.getString("id"), name = tv.optString("name", h.name), host = host, port = port, phoneId = phoneId, key = key,
-            offset = h.now - System.currentTimeMillis(), version = tv.optString("version", ""))
+        return Paired(Tv(id = tv.getString("id"), name = tv.optString("name", h.name), host = host, port = port, phoneId = phoneId, key = key,
+            offset = h.now - System.currentTimeMillis(), version = tv.optString("version", "")), tv.optBoolean("setup"))
     }
 }
 

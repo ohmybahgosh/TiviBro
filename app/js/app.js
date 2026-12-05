@@ -45,11 +45,17 @@ var App = (function () {
 
   /* ---------- setup screen ----------
      target: undefined (first run), 'new' (add another), or a playlist id (edit). */
-  function setup(target) {
+  var welcomed = false;      // the first screen's choice was made (welcome.js); Back on the form shows it again
+  // then: 'remote' opens straight on the web editor's QR code (Restore a backup file on the first screen).
+  function setup(target, then) {
     if (!keptFiles) { keptFiles = true; setTimeout(Store.keepFiles, 120000); }   // playlist files nothing uses (m3ufiles.js tidy)
     window.__tbBooted = true;              // the setup screen counts as started
     // Opened from Settings while a channel played in its corner: the setup screen covers it, so it stops.
     if (window.Views && Views.pipStop) Views.pipStop('the set-up screen');
+    // A TV or box with no playlist: first, how to set it up (with the phone app, a backup file, or here).
+    if (!target && !welcomed && typeof Welcome !== 'undefined') {
+      return Welcome.show(setupEl, function (how) { welcomed = true; setup(undefined, how === 'file' ? 'remote' : ''); });
+    }
     var editing = target && target !== 'new';
     var existing = editing ? Store.settings.playlists.filter(function (x) { return x.id === target; })[0] : null;
     // A new playlist starts on Full link: paste what the provider sent and TiviBro fills in the rest (#11).
@@ -218,7 +224,7 @@ var App = (function () {
     function leave() { setupEl.classList.add('hidden'); if (ready) Views.switchTab('settings'); }
 
     // Fresh TV: start the web editor so a computer can restore a backup (logins included) or add a playlist.
-    function remote() {
+    function remote(fromWelcome) {
       setupEl.innerHTML = '';
       setupEl.classList.remove('withjoin');
       setupEl.appendChild(U.el('h1', '', 'Set up from a phone or computer'));
@@ -231,7 +237,7 @@ var App = (function () {
       WebEdit.onStatus = function (s) { if (setupEl.contains(box)) show(s); };
       editorFor(box, show, function (e) { info.innerHTML = ''; info.appendChild(U.el('div', 'msg err', e.message)); });
       UI.setHandler(function (a) {
-        if (a === 'back' || a === 'ok') { WebEdit.onStatus = null; setup(target); }
+        if (a === 'back' || a === 'ok') { WebEdit.onStatus = null; if (fromWelcome) welcomed = false; setup(target); }
         return true;
       });
     }
@@ -357,10 +363,11 @@ var App = (function () {
         else if (cur.kind === 'cancel') leave();
       }
       else if (a === 'back' && canCancel) leave();
+      else if (a === 'back' && !target && typeof Welcome !== 'undefined') { welcomed = false; setup(); }   // back to the first screen
       else if (a === 'back' && !target) Views.exitApp(true);      // first screen: Back twice closes TiviBro
       return true;
     });
-    render();
+    if (then === 'remote') remote(true); else render();
   }
 
   function loading(text) {
@@ -386,6 +393,8 @@ var App = (function () {
   var keptFiles = false;
   function start(data, fromCache) {
     noteVod(Store.playlist, data);
+    if (typeof Phone !== 'undefined' && Phone.setupMode) Phone.setupMode(false);      // set up: phones stop offering to
+
     Source.setTz(data.tz); Events.setProviderTz(data.tz);
     Library.set(data);
     /* A TV short of memory with a big list (1 GB TVs with 28,000 to 57,000 channels closed TiviBro 10 to 30 seconds

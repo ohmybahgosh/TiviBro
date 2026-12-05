@@ -87,6 +87,8 @@ data class TvUi(
     val busy: String? = null,
     /** What TiviBro on the TV said it has (movies, shows, My media, On now), for the home screen's shortcuts; null until known. */
     val caps: NowState? = null,
+    /** TiviBro there is on its first screen with no playlist yet: the home screen offers Set up. */
+    val setup: Boolean = false,
 )
 
 /** A Dropbox sign-in for one TV: [stage] is waiting (the browser is open, [url]), exchanging, ready (pick a folder) or failed ([error]). */
@@ -98,7 +100,12 @@ private const val DROPBOX_WAIT_MS = 10 * 60_000L
     adapter (LG-USB-2-ETH0), a TV can take two minutes or more to join the network. */
 private const val WAKE_LONG_MS = 180_000L
 
-data class Pairing0(val busy: Boolean = false, val error: String? = null, val done: Tv? = null)
+/** Pairing as it goes: [setup] when the TV just paired is still on its first screen (no playlist), so Set up opens next. */
+data class Pairing0(val busy: Boolean = false, val error: String? = null, val done: Tv? = null, val setup: Boolean = false)
+
+/** Backups on the phone that can set up a new TV (SetupScreen.kt), by the TV they came from: [mine] when that is this
+    same TV before (its own id, or a paired TV with the same name and model: a reinstall gets a new id). */
+data class SetupSource(val tvId: String, val title: String, val mine: Boolean, val backups: List<SavedBackup>)
 
 /** LG's own network service (the one LG's apps use to control the TV) answers on 3000 or 3001 whenever the TV is on,
  *  TiviBro or not: how the app tells "on, TiviBro's connection not up yet" from "off". */
@@ -225,11 +232,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 return@withContext true
             }
             val open = info.optJSONObject("tivibro")?.optBoolean("open") == true
+            val fresh = open && info.optBoolean("setup")
             // What TiviBro has, for the shortcuts (one quick look, only while it is open).
             val caps = if (open) runCatching { TvClient(t, 4000).state(0, false) }.getOrNull()?.takeIf { it.open } else null
-            setUi(tv.id) { it.copy(power = Power.ON, standby = false, tivibroOpen = open, caps = caps ?: it.caps) }
+            setUi(tv.id) { it.copy(power = Power.ON, standby = false, tivibroOpen = open, caps = caps ?: it.caps, setup = fresh) }
             plexPicsFor(tv.id, caps)
-            if (open && backups.due(tv.id) && backingUp.add(tv.id)) viewModelScope.launch { try { runCatching { autoBackup(t) } } finally { backingUp.remove(tv.id) } }
+            // Not a TV still being set up: its weekly backup would hold nothing, and push a real one out.
+            if (open && !fresh && backups.due(tv.id) && backingUp.add(tv.id)) viewModelScope.launch { try { runCatching { autoBackup(t) } } finally { backingUp.remove(tv.id) } }
             true
         } catch (e: TbException) {
             if (e.code == "unpaired") { setUi(tv.id) { it.copy(power = Power.UNPAIRED) }; true }
@@ -890,6 +899,39 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         tr("Restored {x} playlist(s).  TiviBro is restarting on the TV.", "x" to r.optInt("playlists"))
     }
 
+    /* ---------- setting up a new TV (SetupScreen.kt) ---------- */
+
+    /** The phone's backups that could set up TV [id], this same TV's first, then the newest.  Empty ones (made while a
+        TV had no playlist) are left out. */
+    fun setupSources(id: String): List<SetupSource> {
+        val me = tv(id) ?: return emptyList()
+        val known = _tvs.value.associateBy { it.tv.id }
+        return backups.tvIds().mapNotNull { tid ->
+            val list = backups.list(tid).filter { it.playlists > 0 }
+            if (list.isEmpty()) return@mapNotNull null
+            val o = known[tid]?.tv
+            val mine = tid == id || (o != null && me.model.isNotBlank() && o.model == me.model && o.name == me.name)
+            val title = when {
+                mine -> tr("Earlier backups of {x}", "x" to me.name)
+                o != null -> tr("From {x}", "x" to o.name)
+                else -> tr("From a TV that is no longer paired")
+            }
+            SetupSource(tid, title, mine, list)
+        }.sortedWith(compareByDescending<SetupSource> { it.mine }.thenByDescending { it.backups.first().at })
+    }
+
+    /** Copies everything from paired TV [from] to [to]: a backup made on [from] now (kept on this phone too), restored
+        on [to], where TiviBro restarts.  [step] says how far it got, for the screen. */
+    suspend fun transfer(from: String, to: String, step: (String) -> Unit): String = withContext(Dispatchers.IO) {
+        val src = tv(from) ?: throw TbException(tr("This TV is no longer paired."))
+        step(tr("Asking {x} for everything…", "x" to src.name))
+        val b = ask(from, "backup", seal = true, timeoutMs = 60_000, tries = 2).optJSONObject("backup") ?: throw TbException(tr("The TV sent no backup."))
+        if ((b.optJSONObject("settings")?.optJSONArray("playlists")?.length() ?: 0) == 0) throw TbException(tr("{x} has no playlist to copy.", "x" to src.name))
+        val saved = backups.save(from, b, auto = false)
+        step(tr("Putting it on {x}…", "x" to (tv(to)?.name ?: tr("the TV"))))
+        restore(to, saved)
+    }
+
     /* ---------- backups on the phone, without the TV (discussion #23) ---------- */
 
     /** The web editor's channel list, kept for editing this TV's backups without the TV (EditorScreen KEEP).
@@ -1084,10 +1126,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun pair(host: String, port: Int, code: String, expectId: String?) = viewModelScope.launch {
         _pair.value = Pairing0(busy = true)
         try {
-            val tv = withContext(Dispatchers.IO) { Pairing.pair(host, port, code, phoneName, phoneModel, expectId) }
+            val (tv, fresh) = withContext(Dispatchers.IO) { Pairing.pairFull(host, port, code, phoneName, phoneModel, expectId) }
             store.upsert(tv)
-            _tvs.update { l -> l.filterNot { it.tv.id == tv.id } + TvUi(tv) }
-            _pair.value = Pairing0(done = tv)
+            _tvs.update { l -> l.filterNot { it.tv.id == tv.id } + TvUi(tv, setup = fresh) }
+            _pair.value = Pairing0(done = tv, setup = fresh)
             say(tr("Paired with {x}", "x" to tv.name))
             check(tv)
         } catch (e: TbException) {

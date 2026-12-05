@@ -75,6 +75,7 @@ import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -139,6 +140,8 @@ fun HomeScreen(
     onTile: (String) -> Unit,
     onRepair: (String) -> Unit,
     onBackups: (String) -> Unit,
+    /** A TV still on TiviBro's first screen: set it up from the phone (SetupScreen.kt). */
+    onSetup: (String) -> Unit = {},
     /** Sets a TV's address by hand: its id and what was typed. */
     onAddress: (String, String) -> Unit = { _, _ -> },
     /** Turns a TV off (standby). */
@@ -273,7 +276,7 @@ fun HomeScreen(
                             bleLog = bleLog, onBleListen = onBleListen, onAddress = onAddress, onOff = onOff, onRecordings = onRecordings, onTabAt = onTabAt,
                             appUpdate = if (BuildConfig.SELF_UPDATE) AppUpdateTile(checking, rel != null && relHidden.not(), ::checkNow)
                                 else AppUpdateTile(checking, playNew && relHidden.not(), ::checkPlay),
-                            position = page, count = tvs.size, onSwitch = { switching = true })
+                            position = page, count = tvs.size, onSwitch = { switching = true }, onSetup = onSetup)
                     }
                     if (tvs.size > 1) item(key = "dots") { PageDots(tvs.size, page) }
                     if (u.power == Power.ON) item(key = "soon") { ComingUp(u.tv.id) { onReminders(u.tv.id) } }
@@ -397,6 +400,7 @@ private fun TvCard(
     onRecordings: (String) -> Unit = {},
     /** Which of [count] TVs this is; [onSwitch] opens the list of them (tapping the name, with several). */
     position: Int = 0, count: Int = 1, onSwitch: () -> Unit = {},
+    onSetup: (String) -> Unit = {},
 ) {
     var addressing by remember { mutableStateOf<String?>(null) }
     val tv = u.tv
@@ -484,6 +488,14 @@ private fun TvCard(
                         else -> onTab(tv.id, Shortcut.tab(sc, u.caps) ?: tr("Remote"))
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // TiviBro there has no playlist yet: setting it up comes first.
+                        if (u.setup && on) Surface(color = Panel2, shape = MaterialTheme.shapes.medium) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                                Text(tr("{x} has no playlist yet.", "x" to tv.name), style = MaterialTheme.typography.bodyMedium)
+                                Spacer(Modifier.height(8.dp))
+                                Button(onClick = { onSetup(tv.id) }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(tr("Set up {x}", "x" to tv.name), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            }
+                        }
                         NowOnTv(u) { sec -> onTabAt(tv.id, plexTabFor(sec), sec) }
                         // The two used most: Remote big, Guide beside it.
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

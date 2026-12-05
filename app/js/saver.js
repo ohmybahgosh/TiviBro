@@ -15,7 +15,7 @@
      bounce   the TiviBro V gliding corner to corner like the old DVD screensaver, a new colour at each wall.
    A look with nothing to show (no Plex, no game, no footage yet, no WebGL) is skipped; the clock when none is left.
    Settings: saver ('off' turns it off), saverLooks ({ name: false } leaves one out; the video looks are off until turned on),
-   saverMix (minutes per look, 0: stay on one), saverBright ('low' | 'mid' | 'full': the layer's opacity),
+   saverMix (minutes per look, 0: stay on one), saverBright ('low' | 'mid' | 'full': how much of the looks shows through a black veil),
    saverAfter and saverPaused (minutes; saverPaused 0: never over a paused video), saverHour ('keep': never hand over
    to the TV).
    Nothing stands still: the pictures move, the clock and cards glide on slow paths (drift, every frame, by fractions
@@ -131,7 +131,7 @@ var Saver = (function () {
     on = true; since = Date.now(); handed = false; look = ''; dimShown = !!dim; only = which || '';
     if (only) delete broken[only];          // a preview tries that look again
     if (!el) { el = document.createElement('div'); el.id = 'saver'; el.className = 'saver'; document.body.appendChild(el); }
-    el.innerHTML = '<div class="saver-layer" id="saverLayer"></div>';
+    el.innerHTML = '<div class="saver-layer" id="saverLayer"></div><div class="saver-veil" id="saverVeil"></div>';
     if (dim) el.classList.add('dim'); else el.classList.remove('dim');
     el.classList.add('on');
     if (dim) { if (typeof Log !== 'undefined') Log.info('app', 'Screensaver on (dimmed)'); return; }
@@ -161,7 +161,10 @@ var Saver = (function () {
     var l = document.getElementById('saverLayer'); if (!l) return;
     var p = SHIFT[Math.floor(Math.random() * SHIFT.length)];
     l.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
-    l.style.opacity = bright();
+    /* Brightness: a black veil over the layer, not the layer's own opacity.  A video inside a see-through layer
+       came out black on a Fire TV Stick (its video is drawn on a separate surface), so no footage showed there. */
+    var veil = document.getElementById('saverVeil');
+    if (veil) veil.style.opacity = String(Math.round((1 - bright()) * 100) / 100);
   }
   function memSafe() { return typeof Player !== 'undefined' && !!Player.memSafe; }
   function gl() { return typeof SaverFx !== 'undefined' && SaverFx.ok(); }

@@ -372,7 +372,9 @@ body.pointer .set-preview{cursor:pointer}
 @keyframes menuIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
 /* Menus (UI.menu) as a panel down the right: the picture stays in view on the left.  Tabs across the top when the
    rows carry them (the player's Options: Sound and picture, Channel, Organize, Guide). */
-.modal.side{justify-content:flex-end;align-items:stretch;background:linear-gradient(90deg,rgba(7,9,18,0) 25%,rgba(7,9,18,.72))}
+/* The shade beside a side menu.  A long, dark gradient shows steps (bands) on a big TV, so a faint grain on top
+   (img/dither.png: white at 0 to 3 of 255) breaks them up. */
+.modal.side{justify-content:flex-end;align-items:stretch;background:url(../img/dither.png),linear-gradient(90deg,rgba(7,9,18,0) 25%,rgba(7,9,18,.72))}
 .modal.side .modal-box{width:780px;max-height:none;height:100%;box-sizing:border-box;border-radius:0;padding:56px 26px 32px;
   box-shadow:-30px 0 80px rgba(0,0,0,.5),-1px 0 0 rgba(255,255,255,.08)}
 .modal.side .modal-box.enter{animation:sideIn .18s ease-out}
@@ -1615,7 +1617,8 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .saver.on{opacity:1}
 /* Just dim the screen: the same dark veil as the old dimming (.burn-veil.on), TiviBro still faintly behind it. */
 .saver.dim{background:rgba(0,0,0,.7)}
-.saver.dim .saver-layer{display:none}
+.saver.dim .saver-layer,.saver.dim .saver-veil{display:none}
+.saver-veil{position:absolute;top:0;left:0;width:1920px;height:1080px;background:#000;opacity:.2;pointer-events:none;transition:opacity 1.5s ease}
 .saver-layer{position:absolute;top:0;left:0;width:1920px;height:1080px;transition:transform 4s ease,opacity 1.5s ease}
 /* The moving picture (saverfx.js, a small canvas scaled up) or the space station footage, faded in once drawn. */
 /* The pictures and their shades reach 12px past every edge: once a minute the whole layer moves up to 8px (saver.js
@@ -2081,3 +2084,11 @@ body.ts-s #viewLive.bar .row .name{font-size:25px}
 /* Ticking channels to show (the list's own title says how many): the title instead of the bar. */
 #viewLive.bar.vis-edit #chanTitle{display:block}
 #viewLive.bar.vis-edit .group-bar{display:none}
+/* The first screen with no playlist (welcome.js): the language, then three big choices. */
+.welcome-list{margin-top:28px;width:1300px}
+.welcome-opt{padding:26px 34px;margin:0 0 16px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer}
+.welcome-opt.star{border-color:var(--line)}
+.welcome-opt.focus{background:var(--raised);border-color:var(--accent)}
+.welcome-t{font-size:36px;font-weight:700}
+.welcome-s{color:var(--muted);font-size:24px;margin-top:6px}
+.welcome-opt.focus .welcome-s{color:var(--text)}

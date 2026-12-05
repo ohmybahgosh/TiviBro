@@ -451,11 +451,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await p2.goto(APP);
   /* The dev helper kept a copy of the first TV's settings (recover.js): a cleared TV offers to put it back.  This
      one starts fresh. */
-  await p2.waitForFunction(() => (document.querySelector('#viewSetup input') || /were cleared/.test((document.querySelector('.modal') || {}).textContent || '')) && window.Phone, null, { timeout: 30000 });
-  if (!(await p2.evaluate(() => !!document.querySelector('#viewSetup input')))) {
-    await p2.keyboard.press('ArrowDown'); await p2.waitForTimeout(300); await p2.keyboard.press('Enter');      // Start fresh
-    await p2.waitForFunction(() => document.querySelector('#viewSetup input'), null, { timeout: 30000 });
-  }
+  await p2.waitForFunction(() => (document.querySelector('#viewSetup .welcome-opt') || /were cleared/.test((document.querySelector('.modal') || {}).textContent || '')) && window.Phone, null, { timeout: 30000 });
+  await require('./_welcome.js')(p2);      // Start fresh (that offer, then the first screen), for the form
+  await p2.waitForFunction(() => document.querySelector('#viewSetup input'), null, { timeout: 30000 });
   await p2.waitForTimeout(2500);
   for (let i = 0; i < 8; i++) { st = await C.call(cred, 'GET', '/v1/state'); if (st.state && st.state.inputs && st.state.inputs.some((x) => x.label === 'Full link')) break; await wait(700); }
   const fields = (st.state && st.state.inputs) || [];

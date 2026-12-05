@@ -3580,5 +3580,14 @@ I18n.add('ar', {
   "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "امسح الرمز بكاميرا هاتفك (أو افتح العنوان على حاسوب).  صف ما حدث هناك؛ يضيف هذا الجهاز إصداره وطرازه وسجله، بعد حذف بيانات الدخول وأسماء الخوادم، ويفتح هاتفك مشكلة على GitHub جاهزة للإرسال.",
   "TiviBro on Android TV is brand new": "TiviBro على Android TV جديد تمامًا",
   "This is the first release for Android TV, Google TV and Fire TV, so expect some bugs.  Every report helps fix them.": "هذا أول إصدار لـ Android TV وGoogle TV وFire TV، لذا توقّع بعض الأخطاء.  كل تقرير يساعد على إصلاحها.",
-  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "الإعدادات > النظام > الإبلاغ عن مشكلة.  «إرسال تقرير الآن» يرسل سجل هذا الجهاز بعد حذف بيانات الدخول وأسماء الخوادم، و«الإبلاغ باستخدام هاتفي» يتيح لك وصف ما حدث.  أو اضغط مطولًا على OK في قناة لا تعمل."
+  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "الإعدادات > النظام > الإبلاغ عن مشكلة.  «إرسال تقرير الآن» يرسل سجل هذا الجهاز بعد حذف بيانات الدخول وأسماء الخوادم، و«الإبلاغ باستخدام هاتفي» يتيح لك وصف ما حدث.  أو اضغط مطولًا على OK في قناة لا تعمل.",
+  "How do you want to set up this TV?": "كيف تريد إعداد هذا التلفزيون؟",
+  "How do you want to set up this box?": "كيف تريد إعداد هذا الجهاز؟",
+  "Open a backup file in your phone or computer's web browser.  No app needed.": "افتح ملف نسخة احتياطية في متصفح هاتفك أو حاسوبك.  لا حاجة إلى أي تطبيق.",
+  "Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.": "اقرن تطبيق TiviBro على الهاتف، ثم انسخ كل شيء من تلفزيونك أو جهازك الآخر، أو استعد نسخة احتياطية، أو أضف قائمة التشغيل من الهاتف.",
+  "Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.": "تم الإقران مع {x}.  أكمل على هاتفك: انسخ إعداداتك من تلفزيون أو جهاز آخر، أو استعد نسخة احتياطية، أو أضف قائمة التشغيل.  تنتقل هذه الشاشة وحدها.",
+  "Restore a backup file": "استعادة ملف نسخة احتياطية",
+  "Set up with my phone": "الإعداد باستخدام هاتفي",
+  "Type your playlist login here with the remote.": "اكتب هنا بيانات دخول قائمة التشغيل باستخدام جهاز التحكم.",
+  "Welcome to TiviBro": "مرحبًا بك في TiviBro"
 });

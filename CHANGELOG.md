@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A first screen that sets up a new TV or box from your phone**: a fresh TiviBro asks how to set it up.  **Set up with my phone** pairs the phone app, which then offers to copy everything from another TV or box, restore a backup (this TV's own earlier ones first, or a backup file), or add a playlist; the TV moves on by itself.  **Restore a backup file** opens the web editor's code, and **Start fresh** is the usual form.  A TV still being set up shows **Set up** in the phone app too.
+- **The phone app's remote wakes a box from its screensaver**: on an Android TV or Fire TV box, the box's own screensaver (or TiviBro's) stayed up while the phone's buttons went to TiviBro underneath.  The first press now takes it away, as the box's remote does.
+- **Screensaver footage plays on a Fire TV Stick**: it showed black there.
+- **The shade beside a side menu no longer shows bands** on a big TV.
 - **Guides with an https address load on Connection: Direct**: the network helper read them only over http there, so an https guide failed and Guide saving never finished (discussion #36).
 - **Reports after a stuck network helper show what it did last**: the stuck helper's last looks come newest first and in full, so the moments before it stopped reach the report (issue #256).
 

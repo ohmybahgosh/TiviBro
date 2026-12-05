@@ -45,7 +45,7 @@ var Phone = (function () {
   // After the helper is up: tell it our version (phones see it), pick up a request from a phone.
   function start() {
     if (!base()) return;
-    call('/companion/set', { version: TIVIBRO_VERSION }).then(set).then(function (s) {
+    call('/companion/set', { version: TIVIBRO_VERSION, setup: setupNow }).then(set).then(function (s) {
       if (s.on) { Log.info('phone', 'Phone app connection is on, port ' + s.port + ', ' + s.phones.length + ' phone(s) paired'); loop(); }
     }).catch(function (e) { Log.warn('phone', 'Phone app connection: ' + (e && e.message)); });
     poll();
@@ -90,6 +90,13 @@ var Phone = (function () {
       return;
     }
     if (c.type === 'ask') return answer(c);
+    /* A button from the phone takes TiviBro's screensaver (or the dimmed screen) away first, as the remote's first
+       press does (ui.js), and is used up doing it: it went to the screen under the screensaver, so the phone's
+       remote seemed to do nothing while the screensaver showed.  Play on TV goes ahead anyway. */
+    var woke = typeof Burnin !== 'undefined' && Burnin.activity && Burnin.activity();
+    // On a box, its own screensaver (Daydream) may be over TiviBro: the phone's button ends it, as the remote's would.
+    if (typeof Platform !== 'undefined' && Platform.wakeScreen && Platform.wakeScreen()) woke = true;
+    if (woke && (c.type === 'key' || c.type === 'action')) { Log.info('phone', 'From ' + (c.from || 'a phone') + ': ' + (c.key || c.action) + ' took the screensaver away'); return; }
     try {
       Log.info('phone', 'From ' + (c.from || 'a phone') + ': ' + c.type + ' ' + (c.key || c.action || c.k || c.text || ''));
       if (c.type === 'key') { UI.press(c.key); }
@@ -624,6 +631,8 @@ var Phone = (function () {
        the phone asks again shortly after. */
     quick: function (a, c) {
       a = a || {};
+      // A quick button pressed (not the phone just looking): the screensaver goes, as for a key.
+      if ((a.go || a.id) && typeof Burnin !== 'undefined' && Burnin.activity) Burnin.activity();
       Views.quickAct(a);
       return need(c && c.lang).then(function () { return inLang(c && c.lang, function () { return Views.quickPhone(a); }); });
     },
@@ -784,6 +793,15 @@ var Phone = (function () {
     deadT = setTimeout(function () { deadT = 0; lineupAt = 0; sendLineup(); }, 5000);
   });
 
+  /* On the first screen with no playlist (welcome.js), or not any more: the helper tells phones, so the phone app
+     offers to set this TV up when it pairs.  Said again by start() after the helper (re)starts. */
+  var setupNow = false;
+  function setupMode(on) {
+    if (setupNow === !!on) return;
+    setupNow = !!on;
+    if (base()) call('/companion/set', { setup: setupNow }).then(set).catch(function () {});
+  }
+
   function turn(on) {
     return call('/companion/set', { on: !!on }).then(set).then(function (s) {
       Log.info('phone', 'Phone app connection turned ' + (on ? 'on' : 'off'));
@@ -806,7 +824,9 @@ var Phone = (function () {
 
   /* Pair a phone: a QR code for the TiviBro phone app (it carries the code), and the code to type.
      A new code comes by itself when one runs out; closing the screen closes pairing. */
-  function showPair(after) {
+  // opts.setup: from the first screen (welcome.js): once paired, the phone app takes over and this screen says so.
+  function showPair(after, opts) {
+    opts = opts || {};
     Parental.gate('settings', null, function () {
       var wrap = U.el('div', 'pair'), qr = U.el('div', 'join-qr pair-qr'), side = U.el('div', 'pair-side');
       var steps = U.el('ol', 'pair-steps');
@@ -826,7 +846,8 @@ var Phone = (function () {
           done = true;
           wrap.classList.add('ok');
           stat.className = 'pair-stat ok';
-          stat.textContent = '✓  ' + I18n.t('Paired with {x}.  You can close this screen.', { x: p.paired.name });
+          stat.textContent = '✓  ' + (opts.setup ? I18n.t('Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.', { x: p.paired.name })
+            : I18n.t('Paired with {x}.  You can close this screen.', { x: p.paired.name }));
           left.textContent = '';
           return;
         }
@@ -857,13 +878,17 @@ var Phone = (function () {
       call('/companion/pair', { open: true }).then(function (s) {
         set(s); draw(s);
         clearInterval(fast);
-        fast = setInterval(function () { refresh().then(draw).catch(function () {}); }, 1000);
+        fast = setInterval(function () {
+          // Set up from the phone (a playlist added, a backup restored): TiviBro moved on, so this screen goes.
+          if (opts.gone && opts.gone()) { UI.close(); return; }
+          refresh().then(draw).catch(function () {});
+        }, 1000);
       }, function (e) { stat.className = 'pair-stat err'; stat.textContent = e.message; });
     });
   }
 
   return {
-    start: start, refresh: refresh, sendLineup: function () { lineupAt = 0; sendLineup(); }, launched: launched, turn: turn, rename: rename, forget: forget, showPair: showPair, ago: ago,
+    start: start, refresh: refresh, setupMode: setupMode, sendLineup: function () { lineupAt = 0; sendLineup(); }, launched: launched, turn: turn, rename: rename, forget: forget, showPair: showPair, ago: ago,
     get status() { return st; },
     set onChange(fn) { onChange = fn; }
   };

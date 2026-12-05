@@ -110,6 +110,10 @@ function create(opts) {
   (function () { try { fs.accessSync(FILE); } catch (e) { var a = altFile(); try { if (a) { fs.accessSync(a); FILE = a; } } catch (e2) {} } })();
   var st = load();
   var server = null, udp = null, port = 0, pairing = null, nonces = {}, fails = {}, sys = null, sysAt = 0, wantEditor = 0, udpCount = { t: 0, n: 0 };
+  /* TiviBro is on its first screen with no playlist yet (welcome.js): phones are told when they pair and when they
+     look, so the phone app can offer to set the TV up (copy from another TV, restore a backup, add a playlist).
+     Only in memory: TiviBro says so again each time it starts. */
+  var setupMode = false;
   /* The remote and Play on TV (phase 2).  Phones queue commands, which TiviBro on the TV picks up with
      a long poll (/companion/next) and carries out; TiviBro sends what it is playing (/companion/state)
      and, when a phone asks, its channel list (/companion/lineup).  Phones wait for changes with a
@@ -199,7 +203,7 @@ function create(opts) {
   }
 
   function hello() {
-    return { app: 'TiviBro', api: API, id: st.id, name: tvName(), version: version(), pairing: !!(pairing && !pairing.paired && pairing.until > Date.now()), now: Date.now() };
+    return { app: 'TiviBro', api: API, id: st.id, name: tvName(), version: version(), pairing: !!(pairing && !pairing.paired && pairing.until > Date.now()), setup: setupMode, now: Date.now() };
   }
 
   function pair(req, res, buf, who) {
@@ -232,7 +236,7 @@ function create(opts) {
       log({ lv: 'info', event: 'companion: phone paired', phone: name, from: who });
       changed();
       send(res, 200, {
-        ok: true, tv: { id: st.id, name: tvName(), api: API, version: version() }, phone: id,
+        ok: true, tv: { id: st.id, name: tvName(), api: API, version: version(), setup: setupMode }, phone: id,
         key: { iv: iv.toString('base64'), data: data.toString('base64'), tag: c.getAuthTag().toString('base64') },
         proof: hmac(kp, 'tivibro-paired-v1\n' + id + '\n' + j.nonce)
       });
@@ -268,7 +272,7 @@ function create(opts) {
     var a = ips(), app = opts.app ? opts.app() : {}, ed = opts.editor && opts.editor();
     if (Date.now() - sysAt > 5 * 60000) readSys();
     return {
-      ok: true, app: 'TiviBro', api: API, id: st.id, name: tvName(), version: version(),
+      ok: true, app: 'TiviBro', api: API, id: st.id, name: tvName(), version: version(), setup: setupMode,
       model: sys && sys.model || '', webos: sys && sys.webos || '',
       mac: a.length ? a[0].mac : '', macs: a.map(function (x) { return x.mac; }).filter(Boolean).concat(sys && sys.macs || []).filter(function (m, i, l) { return l.indexOf(m) === i; }),
       // Every card above, built-in Wi-Fi and Ethernet too (LG's ThinQ app wakes both): a TV on a USB Ethernet
@@ -708,6 +712,7 @@ function create(opts) {
       if (u === '/companion/set' && req.method === 'POST') {
         if (typeof j.name === 'string') st.name = cleanText(j.name, 40);
         if (typeof j.version === 'string') st.version = cleanText(j.version, 40);
+        if (typeof j.setup === 'boolean' && j.setup !== setupMode) { setupMode = j.setup; log({ lv: 'info', event: 'companion: ' + (j.setup ? 'TiviBro is on its first screen (no playlist yet)' : 'TiviBro has a playlist') }); }
         if (typeof j.on === 'boolean' && j.on !== st.on) {
           st.on = j.on;
           log({ lv: 'info', event: 'companion turned ' + (j.on ? 'on' : 'off') });

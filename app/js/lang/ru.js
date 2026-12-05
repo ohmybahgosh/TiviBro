@@ -3666,5 +3666,14 @@ I18n.add('ru', {
   "Scan the code with your phone's camera (or open the address on a computer).  Describe what happened there; this box adds its version, model and log, with logins and server names taken out, and your phone opens a GitHub issue ready to send.": "Отсканируйте код камерой телефона (или откройте адрес на компьютере).  Опишите там, что случилось; приставка добавит версию, модель и журнал без логинов и имён серверов, а телефон откроет готовое к отправке обращение на GitHub.",
   "TiviBro on Android TV is brand new": "TiviBro для Android TV совсем новый",
   "This is the first release for Android TV, Google TV and Fire TV, so expect some bugs.  Every report helps fix them.": "Это первый выпуск для Android TV, Google TV и Fire TV, поэтому ошибки возможны.  Каждый отчёт помогает их исправить.",
-  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Настройки > Система > Отчёт об ошибке.  «Отправить отчёт сейчас» отправит журнал этой приставки без логинов и имён серверов; «Сообщить с телефона» позволит описать, что случилось.  Или удерживайте OK на канале, который не воспроизводится."
+  "Settings > System > Report a problem.  Send a report now sends this box's log, with logins and server names taken out; Report with my phone lets you add what happened.  Or hold OK on a channel that won't play.": "Настройки > Система > Отчёт об ошибке.  «Отправить отчёт сейчас» отправит журнал этой приставки без логинов и имён серверов; «Сообщить с телефона» позволит описать, что случилось.  Или удерживайте OK на канале, который не воспроизводится.",
+  "How do you want to set up this TV?": "Как настроить этот телевизор?",
+  "How do you want to set up this box?": "Как настроить эту приставку?",
+  "Open a backup file in your phone or computer's web browser.  No app needed.": "Откройте файл резервной копии в браузере телефона или компьютера.  Приложение не нужно.",
+  "Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.": "Свяжите приложение TiviBro на телефоне, затем скопируйте всё с другого телевизора или приставки, восстановите резервную копию или добавьте плейлист с телефона.",
+  "Paired with {x}.  Finish on your phone: copy your settings from another TV or box, restore a backup, or add your playlist.  This screen moves on by itself.": "Связано с {x}.  Закончите на телефоне: скопируйте настройки с другого телевизора или приставки, восстановите резервную копию или добавьте плейлист.  Этот экран сменится сам.",
+  "Restore a backup file": "Восстановить файл резервной копии",
+  "Set up with my phone": "Настроить с телефона",
+  "Type your playlist login here with the remote.": "Введите здесь логин плейлиста с пульта.",
+  "Welcome to TiviBro": "Добро пожаловать в TiviBro"
 });

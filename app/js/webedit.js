@@ -957,13 +957,14 @@ var WebEdit = (function () {
     showBanner();
   }
   /* A big banner along the bottom of the screen, readable from across the room on a small TV, while a
-     QR code screen is up (the first screen, Set up from a phone or computer, Edit on phone). */
+     QR code screen is up (the first screen and the set-up form, Set up from a phone or computer, Edit on phone). */
   function showBanner() {
     if (!banner) { banner = U.el('div', 'join-banner hidden'); banner.setAttribute('role', 'status'); document.body.appendChild(banner);
       // Someone using the TV's remote has moved on: the banner stops covering the screen (a busy one stays).
       var away = function () { if (act && act.kind !== 'busy' && banner.className.indexOf('hidden') < 0) { act = null; showBanner(); } };
       document.addEventListener('keydown', away, true); document.addEventListener('mousedown', away, true); }
-    var qr = [].slice.call(document.querySelectorAll('.join-qr')).some(function (q) { return q.offsetParent !== null; });
+    // The first screen (welcome.js) counts too: a phone or computer may already be setting the TV up from there.
+    var qr = [].slice.call(document.querySelectorAll('.join-qr, .welcome-list')).some(function (q) { return q.offsetParent !== null; });
     var on = act && qr && Date.now() - act.at < 10 * 60000;
     banner.className = 'join-banner ' + (on ? act.kind : 'hidden');
     if (on && banner.textContent !== act.text) banner.textContent = act.text;

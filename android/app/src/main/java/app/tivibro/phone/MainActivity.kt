@@ -48,6 +48,7 @@ import app.tivibro.phone.ble.BleWaker
 import app.tivibro.phone.ui.AddScreen
 import app.tivibro.phone.ui.BackupsScreen
 import app.tivibro.phone.ui.ShareScreen
+import app.tivibro.phone.ui.SetupScreen
 import app.tivibro.phone.work.BackupWorker
 import app.tivibro.phone.work.ReminderSyncWorker
 import app.tivibro.phone.notify.PhoneReminders
@@ -168,7 +169,13 @@ private fun App(model: AppModel, link: MutableStateFlow<String?>, shared: Mutabl
     }
     LaunchedEffect(share) { share?.let { shareText = it; shared.value = null; nav.navigate("share") } }
     LaunchedEffect(pairing.done) {
-        if (pairing.done != null) { nav.popBackStack("home", inclusive = false); model.resetPairing() }
+        val done = pairing.done
+        if (done != null) {
+            nav.popBackStack("home", inclusive = false)
+            // A TV still on TiviBro's first screen (no playlist): set it up next (SetupScreen.kt).
+            if (pairing.setup) nav.navigate("setup/${done.id}")
+            model.resetPairing()
+        }
     }
 
     // One TV's screen on a tab (and, for Settings, a section), its other screens, and the editor on a page.
@@ -230,6 +237,7 @@ private fun App(model: AppModel, link: MutableStateFlow<String?>, shared: Mutabl
                 onTile = { model.tileTv = it; tile = it; model.say(tr("The Quick Settings tile now opens TiviBro on this TV")) },
                 onRepair = { nav.navigate("add") },
                 onBackups = { id -> go(id, "backups") },
+                onSetup = { id -> nav.navigate("setup/$id") },
                 bleLog = { model.bleLog() },
                 onBleListen = { model.bleListen(it) },
             )
@@ -248,6 +256,10 @@ private fun App(model: AppModel, link: MutableStateFlow<String?>, shared: Mutabl
         }
         composable("share") {
             ShareScreen(model, shareText, tvs, onBack = { nav.popBackStack() }, onPair = { nav.navigate("add") })
+        }
+        composable("setup/{id}") { e ->
+            val id = e.arguments?.getString("id").orEmpty()
+            SetupScreen(model, id, tvs, snack, onBack = { nav.popBackStack() }, onDone = { nav.popBackStack("home", inclusive = false) })
         }
         composable("backups/{id}") { e ->
             val id = e.arguments?.getString("id").orEmpty()

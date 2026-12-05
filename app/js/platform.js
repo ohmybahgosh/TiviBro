@@ -59,6 +59,11 @@ var Platform = (function () {
   }
 
   // The screen kept on (true) or let go to the box's screensaver (false): app/js/awake.js on a box.
+  // A phone app button: wake the box out of its own screensaver.  True when it was showing (the press is used up).
+  function wakeScreen() {
+    if (!A || !A.wakeScreen) return false;
+    try { return !!A.wakeScreen(); } catch (e) { return false; }
+  }
   function keepAwake(on) {
     if (!A || !A.keepAwake) return;
     try { A.keepAwake(!!on); } catch (e) {}
@@ -97,7 +102,7 @@ var Platform = (function () {
   }
 
   return {
-    android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, box: box,
+    android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard
   };

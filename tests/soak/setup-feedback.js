@@ -23,6 +23,7 @@ function req(url, method, body, token) {
   await page.addInitScript(() => { if (!sessionStorage.getItem('fresh')) { localStorage.clear(); sessionStorage.setItem('fresh', '1'); } localStorage.setItem('tivibro.devRelay', '47811'); });
   await page.goto(APP);
   const ev = (f, a) => page.evaluate(f, a);
+  await require('./_welcome.js')(page);      // the set-up form, with its QR code
   await page.waitForFunction(() => window.WebEdit && WebEdit.on && WebEdit.addresses().length, null, { timeout: 30000 });
   const port = await ev(() => WebEdit.port()), pass = await ev(() => WebEdit.password());
   const E = 'http://127.0.0.1:' + port;
