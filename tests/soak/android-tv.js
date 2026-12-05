@@ -84,7 +84,8 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     ok('no webOS-only setting on a box', !leaked.length, leaked.join(' | '));
     ok('the Recording section is on a box too (its own storage and USB drives)', box.secs.indexOf('recording') >= 0, box.secs.join(','));
     // The box carries the converter (android/tv bundleTools): its rows and dialogue boost are there as on a TV.
-    const SAME = ['Convert audio the TV can\'t play', 'Dialogue boost', 'Night mode', 'Even out the volume'];
+    // (The converter's row is worded for the box there: "Convert audio the box can't play".)
+    const SAME = ['Convert audio the box can\'t play', 'Dialogue boost', 'Night mode', 'Even out the volume'];
     const missing = SAME.filter((l) => box.labels.indexOf(l) < 0);
     ok('the converter and dialogue boost are on a box too', !missing.length, missing.join(' | '));
     ok('the box still has its everyday settings', ['Playback', 'Guide'].every((x) => box.secs.some((id) => id === x.toLowerCase())) || box.secs.length > 10, box.secs.join(','));

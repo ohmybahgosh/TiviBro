@@ -56,7 +56,7 @@ const Mock = require('../mock/mock_plex.js');
   const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  ' + JSON.stringify(x).slice(0, 400))); if (!c) fails++; };
   ok('every section is there (' + out.secs.length + ')', ['sports', 'plex', 'look', 'media', 'about'].every((x) => out.secs.indexOf(x) >= 0), out.secs);
   ok('every page opens and every row is whole (' + out.pages + ' pages, ' + out.rows + ' rows)', !out.problems.length && out.pages > 40, out.problems);
-  const TV = ['Open it in a phone\'s browser (QR code)', 'Learn a button', 'Button tester', 'Edit on a computer', 'Preview'];
+  const TV = ['Open it in a phone\'s browser (QR code)', 'Learn a button', 'Button tester', 'Edit on a computer', 'Preview', 'Preview one look'];
   ok('only the TV\'s own rows are marked for the TV', out.tv.length === TV.length && out.tv.every((x) => TV.some((t) => x.endsWith('› ' + t))), out.tv);
   ok('no page errors', !errs.length, errs);
   await b.close(); process.exit(fails ? 1 : 0);

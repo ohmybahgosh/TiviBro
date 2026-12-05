@@ -183,7 +183,6 @@ I18n.add('ru', {
   "Automatic: the TV's language": "Автоматически: язык телевизора", "The TV is set to {x}.": "Язык телевизора: {x}.",
   "{x} (English: not in TiviBro yet)": "{x} (английский: этого языка в TiviBro пока нет)", "Language: {x}": "Язык: {x}",
   "Language: automatic, the TV's language": "Язык: автоматически, как на телевизоре", "English": "Английский", "Spanish": "Испанский", "Russian": "Русский",
-  "TiviBro is in the TV's own language unless you choose one here.  Spanish and Russian are new: anything not translated yet shows in English.": "TiviBro использует язык телевизора, если здесь не выбран другой.  Испанский и русский добавлены недавно: то, что ещё не переведено, показывается на английском.",
   "Something reads wrong, or you'd like TiviBro in your language?  Settings > System > Report a problem, or a discussion on GitHub.": "Что-то переведено неверно или хотите TiviBro на своём языке?  Настройки > Система > Отчёт об ошибке, или обсуждение на GitHub.",
   "TiviBro is in {x}, your TV's language.  Settings > Language changes it.": "TiviBro работает на языке телевизора: {x}.  Сменить язык можно в разделе «Настройки > Язык»."
 });
@@ -781,7 +780,6 @@ I18n.add('ru', {
   "That is": "Это",
   "That subtitle took too long to read.  Try again, or use Timing.": "Эти субтитры читались слишком долго.  Попробуйте снова или откройте «Синхронизацию».",
   "The .com site (not the old .org one).  Press Sign up, and confirm the email they send.": "Сайт .com (не старый .org).  Нажмите Sign up и подтвердите письмо, которое придёт.",
-  "The TV is set to": "Язык телевизора:",
   "The TV's storage for TiviBro is full, so recent changes could not be saved.  Try clearing old reminders or watch history.": "Хранилище телевизора для TiviBro заполнено, поэтому последние изменения не сохранены.  Попробуйте удалить старые напоминания или историю просмотра.",
   "The channels from the last load stay.": "Каналы из прошлой загрузки останутся.",
   "The colour buttons, Play, Info, Stop and Hold OK.  Arrows, OK and Back stay fixed so you can always get around.": "Цветные кнопки, Play, Info, Stop и удержание OK.  Стрелки, OK и Назад не меняются, чтобы вы всегда могли перемещаться.",
@@ -3638,5 +3636,18 @@ I18n.add('ru', {
   "Order show categories": "Порядок категорий сериалов",
   "No storage to record to": "Некуда записывать",
   "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "«Автоматически» использует сетевой помощник: часть TiviBro, которая работает в фоне на приставке и загружает каналы, телегид и потоки для приложения.  «Напрямую» обращается к провайдеру прямо из приложения, это работает только с серверами, которые это разрешают.  Списки каналов всё равно загружаются через помощник, когда он работает, чтобы большой список не закрыл TiviBro.",
-  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Потом он закрывается сам.  Когда TiviBro не на экране, приставка показывает уведомление, которое остаётся, пока вы его не откроете или не смахнёте."
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Потом он закрывается сам.  Когда TiviBro не на экране, приставка показывает уведомление, которое остаётся, пока вы его не откроете или не смахнёте.",
+  "DTS and TrueHD the box can't play or pass on.": "DTS и TrueHD, которые приставка не может ни воспроизвести, ни передать.",
+  "In the box's web cache, which Android keeps to a set size by itself": "В веб-кэше приставки, размер которого Android ограничивает сам",
+  "OK turns a button on or off.  Hold OK on one to move it.  Buttons only appear when they apply: Audio needs two or more tracks.": "OK включает или выключает кнопку.  Удерживайте OK на кнопке, чтобы переместить её.  Кнопки появляются, только когда нужны: для «Звука» нужно две дорожки или больше.",
+  "Shows what the app sees when you press a button.  The box's Home button never reaches TiviBro.": "Показывает, что получает приложение при нажатии кнопки.  Кнопка «Домой» приставки до TiviBro не доходит.",
+  "Switch a button on or off.  Drag ≡ to move it.  Buttons only appear when they apply: Audio needs two or more tracks.": "Включите или выключите кнопку.  Перетащите ≡, чтобы переместить.  Кнопки появляются, только когда нужны: для «Звука» нужно две дорожки или больше.",
+  "From the box's own answers: the built-in player and the TV player are the box's web view, the box's player is its own (Settings > Playback).": "По ответам самой приставки: встроенный плеер и плеер ТВ работают в веб-окне приставки, а плеер приставки у неё свой (Настройки > Воспроизведение).",
+  "Switch a button on or off.  Drag ≡ to move it.  Buttons only appear when they apply: Audio needs two or more tracks, Record a USB drive or share.": "Включите или выключите кнопку.  Перетащите ≡, чтобы переместить.  Кнопки появляются, только когда нужны: для «Звука» нужно две дорожки или больше, для «Записи» нужен USB-накопитель или общая папка.",
+  "How phones show this box.": "Как телефоны видят эту приставку.",
+  "Language: automatic, the box's language": "Язык: автоматически, язык приставки",
+  "The box is set to {x}.": "На приставке выбран {x}.",
+  "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro использует язык телевизора, если вы не выберете другой здесь.  То, что ещё не переведено, показывается по-английски.",
+  "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro использует язык приставки, если вы не выберете другой здесь.  То, что ещё не переведено, показывается по-английски.",
+  "In the Android app": "В приложении для Android"
 });

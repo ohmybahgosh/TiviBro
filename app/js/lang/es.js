@@ -181,7 +181,6 @@ I18n.add('es', {
   "Automatic: the TV's language": "Automático: el idioma de la TV", "The TV is set to {x}.": "La TV está en {x}.",
   "{x} (English: not in TiviBro yet)": "{x} (inglés: aún no está en TiviBro)", "Language: {x}": "Idioma: {x}",
   "Language: automatic, the TV's language": "Idioma: automático, el de la TV", "English": "Inglés", "Spanish": "Español", "Russian": "Ruso",
-  "TiviBro is in the TV's own language unless you choose one here.  Spanish and Russian are new: anything not translated yet shows in English.": "TiviBro usa el idioma de la TV salvo que elijas otro aquí.  El español y el ruso son nuevos: lo que aún no está traducido aparece en inglés.",
   "Something reads wrong, or you'd like TiviBro in your language?  Settings > System > Report a problem, or a discussion on GitHub.": "¿Algo se lee mal, o quieres TiviBro en tu idioma?  Configuración > Sistema > Reportar problema, o una discusión en GitHub.",
   "TiviBro is in {x}, your TV's language.  Settings > Language changes it.": "TiviBro está en {x}, el idioma de tu TV.  Configuración > Idioma lo cambia."
 });
@@ -771,7 +770,6 @@ I18n.add('es', {
   "That is": "Ese es",
   "That subtitle took too long to read.  Try again, or use Timing.": "Ese subtítulo tardó demasiado en leerse.  Inténtalo de nuevo, o usa Sincronía.",
   "The .com site (not the old .org one).  Press Sign up, and confirm the email they send.": "El sitio .com (no el viejo .org).  Presiona Sign up y confirma el correo que te envían.",
-  "The TV is set to": "El TV está en",
   "The TV's storage for TiviBro is full, so recent changes could not be saved.  Try clearing old reminders or watch history.": "El almacenamiento del TV para TiviBro está lleno, así que no se guardaron los cambios recientes.  Prueba borrar recordatorios viejos o el historial.",
   "The channels from the last load stay.": "Los canales de la última carga se quedan.",
   "The colour buttons, Play, Info, Stop and Hold OK.  Arrows, OK and Back stay fixed so you can always get around.": "Los botones de color, Play, Info, Stop y mantener OK.  Las flechas, OK y Atrás no cambian para que siempre puedas moverte.",
@@ -3635,5 +3633,18 @@ I18n.add('es', {
   "Order show categories": "Ordenar categorías de series",
   "No storage to record to": "No hay espacio para grabar",
   "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "Automático usa el asistente de red: una parte de TiviBro que funciona en segundo plano en el aparato y trae tus canales, la guía y las emisiones para la app.  Directo pide al proveedor directamente desde la app, lo que solo funciona con servidores que lo permiten.  Las listas de canales se siguen cargando a través del asistente cuando está activo, para que una grande no cierre TiviBro.",
-  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Después se cierra sola.  Cuando TiviBro no está en pantalla, el aparato muestra una notificación, que se queda hasta que la abras o la borres."
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Después se cierra sola.  Cuando TiviBro no está en pantalla, el aparato muestra una notificación, que se queda hasta que la abras o la borres.",
+  "DTS and TrueHD the box can't play or pass on.": "DTS y TrueHD que el aparato no puede reproducir ni enviar.",
+  "From the box's own answers: the built-in player and the TV player are the box's web view, the box's player is its own (Settings > Playback).": "Según las respuestas del propio aparato: el reproductor integrado y el reproductor de la TV son la vista web del aparato; el reproductor del aparato es el suyo propio (Ajustes > Reproducción).",
+  "In the box's web cache, which Android keeps to a set size by itself": "En la caché web del aparato, que Android mantiene con un tamaño fijo por sí solo",
+  "OK turns a button on or off.  Hold OK on one to move it.  Buttons only appear when they apply: Audio needs two or more tracks.": "OK activa o desactiva un botón.  Mantén OK en uno para moverlo.  Los botones solo aparecen cuando sirven: Audio necesita dos o más pistas.",
+  "Shows what the app sees when you press a button.  The box's Home button never reaches TiviBro.": "Muestra lo que la app ve cuando pulsas un botón.  El botón Inicio del aparato nunca llega a TiviBro.",
+  "Switch a button on or off.  Drag ≡ to move it.  Buttons only appear when they apply: Audio needs two or more tracks, Record a USB drive or share.": "Activa o desactiva un botón.  Arrastra ≡ para moverlo.  Los botones solo aparecen cuando sirven: Audio necesita dos o más pistas, Grabar una memoria USB o una carpeta compartida.",
+  "Switch a button on or off.  Drag ≡ to move it.  Buttons only appear when they apply: Audio needs two or more tracks.": "Activa o desactiva un botón.  Arrastra ≡ para moverlo.  Los botones solo aparecen cuando sirven: Audio necesita dos o más pistas.",
+  "How phones show this box.": "Cómo ven los teléfonos este aparato.",
+  "Language: automatic, the box's language": "Idioma: automático, el del aparato",
+  "The box is set to {x}.": "El aparato está en {x}.",
+  "TiviBro is in the TV's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro usa el idioma del televisor salvo que elijas otro aquí.  Lo que aún no está traducido se muestra en inglés.",
+  "TiviBro is in the box's own language unless you choose one here.  Anything not translated yet shows in English.": "TiviBro usa el idioma del aparato salvo que elijas otro aquí.  Lo que aún no está traducido se muestra en inglés.",
+  "In the Android app": "En la app de Android"
 });

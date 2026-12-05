@@ -309,8 +309,16 @@ var Caps = (function () {
   function report() {
     var c = probe(), rows = [];
     function yn(b) { return b ? 'yes' : 'no'; }
-    rows.push(['webOS', c.webos ? String(c.webos) : 'not webOS'], ['TV model', c.model || 'unknown'], ['Model year', c.year ? String(c.year) : 'unknown']);
-    VIDEO.concat(AUDIO).forEach(function (x) { rows.push([x[1], 'built-in ' + yn(c.mse[x[0]]) + '   TV player ' + yn(c.tv[x[0]])]); });
+    var onBox = typeof Platform !== 'undefined' && !!Platform.box, box = onBox ? boxAudio() : null;
+    // A box names itself (no webOS or LG model), and with its own player on says what that player does with each sound.
+    if (onBox) rows.push(['Box', Platform.name ? Platform.name() : 'Android TV box']);
+    else rows.push(['webOS', c.webos ? String(c.webos) : 'not webOS'], ['TV model', c.model || 'unknown'], ['Model year', c.year ? String(c.year) : 'unknown']);
+    VIDEO.forEach(function (x) { rows.push([x[1], 'built-in ' + yn(c.mse[x[0]]) + '   TV player ' + yn(c.tv[x[0]])]); });
+    AUDIO.forEach(function (x) {
+      var k = x[0], line = 'built-in ' + yn(c.mse[k]) + '   TV player ' + yn(c.tv[k]);
+      if (box && k in BOX_SAYS) line += '   box\'s player ' + (box.pass[k] ? 'to the receiver' : box.dec[k] ? 'decodes' : 'no');
+      rows.push([x[1], line]);
+    });
     CONTAINERS.forEach(function (x) { rows.push([x[1] + ' files', 'TV player ' + yn(c.containers[x[0]])]); });
     // What the audio converter (Settings > Audio and subtitles) turns into Dolby Digital on this TV.
     var conv = [unplayable('dts', 6, c), unplayable('truehd', 8, c), unplayable('flac', 6, c), unplayable('alac', 2, c)].filter(Boolean);

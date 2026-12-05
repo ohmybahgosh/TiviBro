@@ -427,7 +427,7 @@ var Settings = (function () {
     out.push(action('Clear kept pictures and guides…', 'Pictures kept for Plex and every guide.  They come back by themselves: the guide at the next start, which takes a while on a big playlist.', function () {
       UI.confirm('Clear the pictures and guides kept on this TV?', 'Clear', function () { clearUse('kept'); });
     }));
-    out.push(info('Posters for Movies and shows', T('In the TV\'s own web cache, which webOS keeps to a set size by itself')));
+    out.push(info('Posters for Movies and shows', onBox() ? T('In the box\'s web cache, which Android keeps to a set size by itself') : T('In the TV\'s own web cache, which webOS keeps to a set size by itself')));
     return out;
   }
   function clearUse(what) {
@@ -1224,7 +1224,7 @@ var Settings = (function () {
         Keymap.learn(code); U.toast('Learned button ' + code + '.  Assign it under In the player, In the guide or On the Channels screen.'); build();
       });
     })));
-    out.push(tvOnly(action('Button tester', 'Shows what the app sees when you press a button.  The TV\'s own buttons (Home, Live TV, Guide, Input) never reach TiviBro.', function () {
+    out.push(tvOnly(action('Button tester', onBox() ? T('Shows what the app sees when you press a button.  The box\'s Home button never reaches TiviBro.') : T('Shows what the app sees when you press a button.  The TV\'s own buttons (Home, Live TV, Guide, Input) never reach TiviBro.'), function () {
       U.toast('Press any button', 5000);
       UI.captureNext(function (code, known) { U.toast('Key code ' + code + (known ? ':  ' + Keymap.label(known) : ':  not assigned'), 4000); });
     })));
@@ -1867,8 +1867,9 @@ var Settings = (function () {
   function quickButtons() {
     var out = [], off = S().qpHidden || (S().qpHidden = {}), order = Views.qpOrder();
     var name = {}; Views.QP_BUTTONS.forEach(function (b) { name[b[0]] = b[1]; });
-    var tip = info('OK turns a button on or off.  Hold OK on one to move it.  Buttons only appear when they apply: Audio needs two or more tracks, Record a USB drive or share.', '');
-    tip.phoneLabel = 'Switch a button on or off.  Drag ≡ to move it.  Buttons only appear when they apply: Audio needs two or more tracks, Record a USB drive or share.';
+    // A box records to its own storage, so Record needs no USB drive there (two literal texts each, so both are translated).
+    var tip = info(onBox() ? T('OK turns a button on or off.  Hold OK on one to move it.  Buttons only appear when they apply: Audio needs two or more tracks.') : T('OK turns a button on or off.  Hold OK on one to move it.  Buttons only appear when they apply: Audio needs two or more tracks, Record a USB drive or share.'), '');
+    tip.phoneLabel = onBox() ? T('Switch a button on or off.  Drag ≡ to move it.  Buttons only appear when they apply: Audio needs two or more tracks.') : T('Switch a button on or off.  Drag ≡ to move it.  Buttons only appear when they apply: Audio needs two or more tracks, Record a USB drive or share.');
     out.push(tip);
     out.push(head('In this order'));
     order.forEach(function (id, i) {
@@ -2822,7 +2823,7 @@ var Settings = (function () {
     out.push(toggle('Detailed logging', 'Also logs every request and buffer event.  Turn on while chasing a problem.', function () { return Log.verbose; }, function (v) { Log.verbose = v; paint(); }));
     out.push(action('Clear log', '', function () { Log.clear(); U.toast('Log cleared'); }));
     out.push(page('What this TV can play', 'Video, HDR and sound formats, for the built-in player and the TV player.', 'What this TV can play', function () {
-      var o = [info('From the TV\'s own answers plus what LG TVs are known to do.  Dolby Vision and DTS are not always reported correctly, so the known rules win.', '')];
+      var o = [info(onBox() ? T('From the box\'s own answers: the built-in player and the TV player are the box\'s web view, the box\'s player is its own (Settings > Playback).') : T('From the TV\'s own answers plus what LG TVs are known to do.  Dolby Vision and DTS are not always reported correctly, so the known rules win.'), '')];
       Caps.report().forEach(function (r) { o.push(info(r[0], r[1])); });
       if (typeof Convert !== 'undefined') { convFresh(); o.push(convLine()); }
       return o;
@@ -2838,7 +2839,8 @@ var Settings = (function () {
     out.push(info('TiviBro', TIVIBRO_VERSION));
     out.push(info('Browser engine', (/Chrome\/([\d.]+)/.exec(navigator.userAgent) || [])[1] || navigator.userAgent.slice(0, 60)));
     out.push(info('Channels loaded', String(L.count())));
-    out.push(info('Debug from a computer', 'ares-inspect --device <tv> --app app.tivibro.tv --open'));
+    // On a box: adb, then chrome://inspect in Chrome on the computer (the page is a WebView).
+    out.push(info('Debug from a computer', onBox() ? 'adb connect <box>, then chrome://inspect' : 'ares-inspect --device <tv> --app app.tivibro.tv --open'));
     return out;
   }
 
@@ -2932,7 +2934,7 @@ var Settings = (function () {
           ]);
         }, function () { return '›'; }));
       });
-      out.push(action('This TV\'s name', 'How phones show this TV.', function () {
+      out.push(action(onBox() ? 'This box\'s name' : 'This TV\'s name', onBox() ? T('How phones show this box.') : T('How phones show this TV.'), function () {
         UI.prompt('Name this TV', ps.ownName || ps.name, function (n) { Phone.rename(n).then(build, function (e) { U.toast(e.message, 5000); }); });
       }, function () { return Phone.status ? Phone.status.name : ''; }));
       out.push(info('Address', (ps.ips && ps.ips.length ? ps.ips.join(', ') : 'no network address') + ', port ' + ps.port));
@@ -3033,13 +3035,23 @@ var Settings = (function () {
       L2('dash.js 4.7.4', 'BSD-3-Clause'),
       L2('QR Code Generator, Kazuhiko Arase', 'MIT'),
       L2('Roboto and Roboto Mono (digits)', 'Apache-2.0'),
-      L2('DejaVu Sans (symbols)', 'Bitstream Vera'),
+      L2('DejaVu Sans (symbols)', 'Bitstream Vera')
+    ].concat(onBox() ? [
+      // The Android app around the page on a box: the box's own player and the helper's Node.
+      head('In the Android app'),
+      L2('AndroidX Media3 1.11.1 (the box\'s player)', 'Apache-2.0'),
+      L2('Node.js 18.20.4 (nodejs-mobile, runs the network helper)', 'MIT'),
+      L2('AndroidX and Kotlin', 'Apache-2.0')
+    ] : []).concat([
       head('In the network helper'),
       L2('FFmpeg 7.1.1 (the audio converter)', 'LGPL v3+'),
       L2('Mbed TLS 3.6.5', 'Apache-2.0'),
       info('FFmpeg is unmodified, built from ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz by scripts/ffmpeg/build.sh in TiviBro\'s repository.  It runs as a separate program, which you can replace with your own build.', ''),
+    ]).concat(onBox() ? [] : [
+      // LG TVs only (rooted ones), so not on a box.
       L2('DTS Restore Plus, by josippapez', 'LGPL-2.1'),
-      info('DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.', ''),
+      info('DTS and TrueHD on a rooted TV come from the DTS Restore Plus project (github.com/josippapez/dts_restore_plus), with big thanks to josippapez and everyone who tested it.  Downloaded only when you turn it on, unchanged, with its licenses and source offer.', '')
+    ]).concat([
       head('Services and data, with thanks'),
       L2('TMDB', 'Movie and show details and posters'),
       info('This product uses the TMDB API but is not endorsed or certified by TMDB.', ''),
@@ -3057,7 +3069,7 @@ var Settings = (function () {
       L2('iptv-org/database', 'Logos, Unlicense'),
       info('Channel logos are trademarks of their owners.', ''),
       L2('epg.pw, iptv-epg.org, epgshare01, i.mjh.nz, EPGTalk', 'Public guides')
-    ];
+    ]);
   }
 
   // Each section's page, by id, so reordering SECTIONS can never show one section under another's name.
@@ -3162,13 +3174,13 @@ var Settings = (function () {
     var out = [], d = I18n.detected(), cur = I18n.setting();
     function pickIt(code) {
       I18n.use(code, function () {
-        U.toast(code === 'auto' ? 'Language: automatic, the TV\'s language' : I18n.t('Language: {x}', { x: I18n.name(I18n.lang()) }));
+        U.toast(code === 'auto' ? (onBox() ? T('Language: automatic, the box\'s language') : T('Language: automatic, the TV\'s language')) : I18n.t('Language: {x}', { x: I18n.name(I18n.lang()) }));
         build();
       });
     }
-    out.push(info('TiviBro is in the TV\'s own language unless you choose one here.  Spanish and Russian are new: anything not translated yet shows in English.', ''));
+    out.push(info(onBox() ? T('TiviBro is in the box\'s own language unless you choose one here.  Anything not translated yet shows in English.') : T('TiviBro is in the TV\'s own language unless you choose one here.  Anything not translated yet shows in English.'), ''));
     var tvName = d.supported ? I18n.name(d.code) : d.locale + ' (English: not in TiviBro yet)';
-    var auto = action('Automatic: the TV\'s language', 'The TV is set to ' + tvName + '.', function () { pickIt('auto'); }, function () { return cur === 'auto' ? '✓' : ''; });
+    var auto = action(onBox() ? 'Automatic: the box\'s language' : 'Automatic: the TV\'s language', onBox() ? T('The box is set to {x}.', { x: tvName }) : T('The TV is set to {x}.', { x: tvName }), function () { pickIt('auto'); }, function () { return cur === 'auto' ? '✓' : ''; });
     out.push(auto);
     out.push(head('Languages'));
     I18n.langs().forEach(function (l) {
@@ -3242,7 +3254,7 @@ var Settings = (function () {
       // The tip speaks of LG TVs: a box gets the rows without it.
       prob('No sound, or the wrong language', 'Silence, or another language than you want.', function () { return [
         onBox() ? null : tip('In fullscreen, OK > Audio picks another track for what is playing.  Movies with DTS sound have no sound on many LG TVs: the converter below fixes that.'),
-        jump('Audio language', 'The language tried first.'), jump('Prefer surround sound', 'The 5.1 or Dolby track when there is one.'), jump('Convert audio the TV can\'t play', 'DTS and TrueHD on LG TVs.')].filter(Boolean); }),
+        jump('Audio language', 'The language tried first.'), jump('Prefer surround sound', 'The 5.1 or Dolby track when there is one.'), jump(onBox() ? 'Convert audio the box can\'t play' : 'Convert audio the TV can\'t play', onBox() ? T('DTS and TrueHD the box can\'t play or pass on.') : T('DTS and TrueHD on LG TVs.'))].filter(Boolean); }),
       prob('Subtitles or captions', 'Missing, too small, or out of time.', function () { return [
         tip('In fullscreen, OK > Subtitles picks a track, Find subtitles gets them from OpenSubtitles, and Timing moves them earlier or later.'),
         jump('Subtitles automatically', 'On whenever a stream has them.'), jump('Closed captions', 'For live TV channels that send them.'), jump('Subtitle size', 'Bigger or smaller.'),
