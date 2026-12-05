@@ -2247,5 +2247,9 @@ I18n.add('ar', {
   "Playing": "قيد التشغيل",
   "Device ID 1 (optional)": "معرّف الجهاز 1 (اختياري)",
   "Device ID 2 (optional)": "معرّف الجهاز 2 (اختياري)",
-  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "عنوان البوابة الذي أعطاه مزوّدك لجهاز MAG، وعنوان MAC الذي سجّلوه.  الرقم التسلسلي ومعرّفات الجهاز فقط إذا أعطاك مزوّدك إياها."
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "عنوان البوابة الذي أعطاه مزوّدك لجهاز MAG، وعنوان MAC الذي سجّلوه.  الرقم التسلسلي ومعرّفات الجهاز فقط إذا أعطاك مزوّدك إياها.",
+  "\"{x}\" is deleted from the box.  It can't be undone.": "يُحذف \"{x}\" من الجهاز.  لا يمكن التراجع عن ذلك.",
+  "No storage to record to": "لا توجد مساحة للتسجيل",
+  "The box has no room to record to.": "لا توجد مساحة على الجهاز للتسجيل.",
+  "The box's storage": "مساحة تخزين الجهاز"
 });

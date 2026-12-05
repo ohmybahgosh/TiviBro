@@ -108,8 +108,9 @@ data class Recording(
 /** The TV's USB drive: [freeMB] and [totalMB] are -1 when not known yet; [low] when it's nearly full. */
 data class RecDrive(val name: String, val freeMB: Long, val totalMB: Long, val low: Boolean)
 
-/** What the Recordings screen gets back for every request: a line to show, the drive (null: none in the TV), the list. */
-data class RecList(val msg: String, val drive: RecDrive?, val items: List<Recording>) {
+/** What the Recordings screen gets back for every request: a line to show, the drive (null: none in the TV), the list,
+ *  and whether the TV is an Android box (it records to its own storage, so the screen speaks of the box). */
+data class RecList(val msg: String, val drive: RecDrive?, val items: List<Recording>, val box: Boolean = false) {
     companion object {
         fun from(j: JSONObject): RecList {
             val d = j.optJSONObject("drive")?.let { RecDrive(it.str("name"), it.optLong("freeMB", -1), it.optLong("totalMB", -1), it.optBoolean("low")) }
@@ -120,7 +121,7 @@ data class RecList(val msg: String, val drive: RecDrive?, val items: List<Record
                     r.str("err"), r.str("ep"), r.str("d"), r.str("logo"), r.str("poster"), r.optInt("pos"), r.optInt("w") == 1,
                     r.optInt("cv") == 1, r.str("conv"), r.str("folder"))
             }
-            return RecList(j.str("msg"), d, items)
+            return RecList(j.str("msg"), d, items, j.optInt("box") == 1)
         }
     }
 }

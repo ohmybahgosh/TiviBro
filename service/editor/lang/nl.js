@@ -2247,5 +2247,9 @@ I18n.add('nl', {
   "Playing": "Wordt afgespeeld",
   "Device ID 1 (optional)": "Apparaat-ID 1 (optioneel)",
   "Device ID 2 (optional)": "Apparaat-ID 2 (optioneel)",
-  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Het portaladres dat je provider voor een MAG-box gaf, en het MAC-adres dat ze registreerden.  Een serienummer en apparaat-ID's alleen als je provider ze gaf."
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Het portaladres dat je provider voor een MAG-box gaf, en het MAC-adres dat ze registreerden.  Een serienummer en apparaat-ID's alleen als je provider ze gaf.",
+  "\"{x}\" is deleted from the box.  It can't be undone.": "\"{x}\" wordt van de box verwijderd.  Dit kan niet ongedaan worden gemaakt.",
+  "No storage to record to": "Geen opslag om op te nemen",
+  "The box has no room to record to.": "De box heeft geen ruimte om op te nemen.",
+  "The box's storage": "Opslag van de box"
 });

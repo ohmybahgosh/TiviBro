@@ -2247,5 +2247,9 @@ I18n.add('hi', {
   "Playing": "चल रहा है",
   "Device ID 1 (optional)": "डिवाइस ID 1 (वैकल्पिक)",
   "Device ID 2 (optional)": "डिवाइस ID 2 (वैकल्पिक)",
-  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "पोर्टल का पता जो आपके प्रोवाइडर ने MAG बॉक्स के लिए दिया, और MAC पता जो उन्होंने रजिस्टर किया।  सीरियल नंबर और डिवाइस ID तभी, जब प्रोवाइडर ने दिए हों।"
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "पोर्टल का पता जो आपके प्रोवाइडर ने MAG बॉक्स के लिए दिया, और MAC पता जो उन्होंने रजिस्टर किया।  सीरियल नंबर और डिवाइस ID तभी, जब प्रोवाइडर ने दिए हों।",
+  "\"{x}\" is deleted from the box.  It can't be undone.": "\"{x}\" बॉक्स से हटा दिया जाएगा।  इसे वापस नहीं किया जा सकता।",
+  "No storage to record to": "रिकॉर्ड करने के लिए कोई स्टोरेज नहीं",
+  "The box has no room to record to.": "बॉक्स में रिकॉर्ड करने की जगह नहीं है।",
+  "The box's storage": "बॉक्स का स्टोरेज"
 });

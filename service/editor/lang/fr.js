@@ -2253,5 +2253,9 @@ I18n.add('fr', {
   "Playing": "En cours de lecture",
   "Device ID 1 (optional)": "ID d'appareil 1 (facultatif)",
   "Device ID 2 (optional)": "ID d'appareil 2 (facultatif)",
-  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "L'adresse du portail que votre fournisseur a donnée pour un boîtier MAG, et l'adresse MAC qu'il a enregistrée.  Un numéro de série et des ID d'appareil seulement si votre fournisseur vous les a donnés."
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "L'adresse du portail que votre fournisseur a donnée pour un boîtier MAG, et l'adresse MAC qu'il a enregistrée.  Un numéro de série et des ID d'appareil seulement si votre fournisseur vous les a donnés.",
+  "\"{x}\" is deleted from the box.  It can't be undone.": "« {x} » est supprimé du boîtier.  Impossible d'annuler.",
+  "No storage to record to": "Aucun stockage pour enregistrer",
+  "The box has no room to record to.": "Le boîtier n'a pas de place pour enregistrer.",
+  "The box's storage": "Stockage du boîtier"
 });

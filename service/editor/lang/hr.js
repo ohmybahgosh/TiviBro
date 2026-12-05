@@ -2247,5 +2247,9 @@ I18n.add('hr', {
   "Playing": "Reproducira se",
   "Device ID 1 (optional)": "ID uređaja 1 (neobavezno)",
   "Device ID 2 (optional)": "ID uređaja 2 (neobavezno)",
-  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Adresa portala koju je davatelj dao za MAG uređaj i MAC adresa koju je registrirao.  Serijski broj i ID uređaja samo ako ti ih je davatelj dao."
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Adresa portala koju je davatelj dao za MAG uređaj i MAC adresa koju je registrirao.  Serijski broj i ID uređaja samo ako ti ih je davatelj dao.",
+  "\"{x}\" is deleted from the box.  It can't be undone.": "\"{x}\" briše se s uređaja.  To se ne može poništiti.",
+  "No storage to record to": "Nema prostora za snimanje",
+  "The box has no room to record to.": "Uređaj nema prostora za snimanje.",
+  "The box's storage": "Pohrana uređaja"
 });

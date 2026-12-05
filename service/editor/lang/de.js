@@ -2247,5 +2247,9 @@ I18n.add('de', {
   "Nothing playing": "Nichts läuft",
   "Device ID 1 (optional)": "Geräte-ID 1 (optional)",
   "Device ID 2 (optional)": "Geräte-ID 2 (optional)",
-  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Die Portal-Adresse, die dein Anbieter für eine MAG-Box angegeben hat, und die MAC-Adresse, die er registriert hat.  Seriennummer und Geräte-IDs nur, wenn dein Anbieter sie dir gegeben hat."
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Die Portal-Adresse, die dein Anbieter für eine MAG-Box angegeben hat, und die MAC-Adresse, die er registriert hat.  Seriennummer und Geräte-IDs nur, wenn dein Anbieter sie dir gegeben hat.",
+  "\"{x}\" is deleted from the box.  It can't be undone.": "„{x}“ wird von der Box gelöscht.  Das lässt sich nicht rückgängig machen.",
+  "No storage to record to": "Kein Speicher zum Aufnehmen",
+  "The box has no room to record to.": "Die Box hat keinen Platz zum Aufnehmen.",
+  "The box's storage": "Speicher der Box"
 });

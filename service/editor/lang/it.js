@@ -2247,5 +2247,9 @@ I18n.add('it', {
   "Playing": "In riproduzione",
   "Device ID 1 (optional)": "ID dispositivo 1 (facoltativo)",
   "Device ID 2 (optional)": "ID dispositivo 2 (facoltativo)",
-  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "L'indirizzo del portale che il tuo provider ha dato per un box MAG, e l'indirizzo MAC che ha registrato.  Numero di serie e ID dispositivo solo se il provider te li ha dati."
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "L'indirizzo del portale che il tuo provider ha dato per un box MAG, e l'indirizzo MAC che ha registrato.  Numero di serie e ID dispositivo solo se il provider te li ha dati.",
+  "\"{x}\" is deleted from the box.  It can't be undone.": "\"{x}\" viene eliminato dal box.  Non si può annullare.",
+  "No storage to record to": "Nessuno spazio per registrare",
+  "The box has no room to record to.": "Il box non ha spazio per registrare.",
+  "The box's storage": "Memoria del box"
 });

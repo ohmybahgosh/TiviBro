@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -163,12 +164,12 @@ fun RecordingsScreen(model: AppModel, id: String, name: String, snack: SnackbarH
             g == null -> Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 error?.let { e -> item { Text(e, color = Bad, style = MaterialTheme.typography.bodySmall) } }
-                item { DriveLine(g.drive) }
+                item { DriveLine(g.drive, g.box) }
                 if (g.items.isEmpty()) item {
                     Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(tr("Nothing recorded yet"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
-                        Text(if (g.drive == null) tr("Plug a USB drive into the TV to record to.") else tr("Record from the Guide: tap a programme, then Record.  Or tap a channel, then Record now."),
+                        Text(if (g.drive == null) (if (g.box) tr("The box has no room to record to.") else tr("Plug a USB drive into the TV to record to.")) else tr("Record from the Guide: tap a programme, then Record.  Or tap a channel, then Record now."),
                             color = Muted, textAlign = TextAlign.Center)
                     }
                 }
@@ -213,7 +214,7 @@ fun RecordingsScreen(model: AppModel, id: String, name: String, snack: SnackbarH
         AlertDialog(
             onDismissRequest = { deleting = null }, containerColor = Panel,
             title = { Text(tr("Delete this recording?")) },
-            text = { Text(tr("\"{x}\" is deleted from the USB drive in the TV.  It can't be undone.", "x" to r.title)) },
+            text = { Text(if (got?.box == true) tr("\"{x}\" is deleted from the box.  It can't be undone.", "x" to r.title) else tr("\"{x}\" is deleted from the USB drive in the TV.  It can't be undone.", "x" to r.title)) },
             confirmButton = { TextButton(onClick = { deleting = null; run("delete", r) }) { Text(tr("Delete"), color = Bad) } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("Keep it")) } },
         )
@@ -230,15 +231,15 @@ private fun ActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 }
 
 @Composable
-private fun DriveLine(d: RecDrive?) {
+private fun DriveLine(d: RecDrive?, box: Boolean) {
     Surface(color = Panel, shape = MaterialTheme.shapes.medium) {
         Row(Modifier.fillMaxWidth().padding(14.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Usb, null, tint = if (d == null) Muted else if (d.low) Bad else Accent, modifier = Modifier.size(22.dp))
+            Icon(if (box) Icons.Rounded.Storage else Icons.Rounded.Usb, null, tint = if (d == null) Muted else if (d.low) Bad else Accent, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                if (d == null) Text(tr("No USB drive in the TV"), fontWeight = FontWeight.SemiBold)
+                if (d == null) Text(if (box) tr("No storage to record to") else tr("No USB drive in the TV"), fontWeight = FontWeight.SemiBold)
                 else {
-                    Text(d.name.ifBlank { tr("USB drive") }, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(d.name.ifBlank { if (box) tr("The box's storage") else tr("USB drive") }, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (d.freeMB >= 0 && d.totalMB > 0) {
                         Text(tr("{x} free of {y}", "x" to (if (d.freeMB >= 1024) String.format(Locale.US, "%.1f GB", d.freeMB / 1024.0) else "${d.freeMB} MB"),
                             "y" to String.format(Locale.US, "%.0f GB", d.totalMB / 1024.0)) + (if (d.low) tr("  ·  nearly full") else ""),

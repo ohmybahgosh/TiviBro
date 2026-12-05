@@ -521,7 +521,8 @@ var Phone = (function () {
       var out = function (msg) {
         return Record.drives().catch(function () { return []; }).then(function (dv) {
           var sp = Record.space;
-          return { msg: msg || '', drive: sp ? { name: sp.name || '', freeMB: sp.freeMB, totalMB: sp.totalMB, low: !!sp.low } : dv.length ? { name: dv[0].name || '', freeMB: -1, totalMB: -1 } : null,
+          // box: an Android box records to its own storage (or a card or drive the box has), not a USB drive in a TV.
+          return { msg: msg || '', box: typeof Platform !== 'undefined' && Platform.box ? 1 : 0, drive: sp ? { name: sp.name || '', freeMB: sp.freeMB, totalMB: sp.totalMB, low: !!sp.low } : dv.length ? { name: dv[0].name || '', freeMB: -1, totalMB: -1 } : null,
             items: Record.recs.map(function (r) {
               var ps = Record.posOf(r.id), m = r.meta || {};
               return { id: r.id, t: r.title || '', ch: r.channel || '', k: r.key || '', st: r.status, s: r.start, e: r.end, at: r.startedAt || 0, b: r.bytes || 0, dur: r.dur || 0,

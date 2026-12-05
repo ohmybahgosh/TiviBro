@@ -2253,5 +2253,9 @@ I18n.add('ru', {
   "Playing": "Воспроизводится",
   "Device ID 1 (optional)": "ID устройства 1 (необязательно)",
   "Device ID 2 (optional)": "ID устройства 2 (необязательно)",
-  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Адрес портала, который провайдер дал для приставки MAG, и MAC-адрес, который он зарегистрировал.  Серийный номер и ID устройства только если провайдер их дал."
+  "The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them.": "Адрес портала, который провайдер дал для приставки MAG, и MAC-адрес, который он зарегистрировал.  Серийный номер и ID устройства только если провайдер их дал.",
+  "\"{x}\" is deleted from the box.  It can't be undone.": "«{x}» удаляется с приставки.  Отменить нельзя.",
+  "No storage to record to": "Некуда записывать",
+  "The box has no room to record to.": "На приставке нет места для записи.",
+  "The box's storage": "Память приставки"
 });
