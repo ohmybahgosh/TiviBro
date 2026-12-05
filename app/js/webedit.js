@@ -151,8 +151,21 @@ var WebEdit = (function () {
     };
   }
   /* Sends the editor (through the helper) what the TV has now: the edits and settings it shows, and the channel list
-     only when that changed since the helper last got it.  force: send even when nothing seems to have changed. */
+     only when that changed since the helper last got it.  force: send even when nothing seems to have changed.
+     One at a time: two at the start (the editor starting and its first look for changes) both sent the whole
+     channel list, since neither knew the other had (seen on a Shield with 9,902 channels).  A push asked for while
+     one is on its way waits for it, and then finds the list already sent. */
+  var inFlight = null;
   function push(force) {
+    var run = function () { return pushOnce(force); };
+    var p = inFlight ? inFlight.then(run, run) : run();
+    inFlight = p;
+    var clear = function () { if (inFlight === p) inFlight = null; };
+    p.then(clear, clear);
+    return p;
+  }
+  // One push (push() above keeps them in line): the snapshot, with the channel list only when the helper lacks it.
+  function pushOnce(force) {
     var s = sig();
     if (!force && s === lastSig) return Promise.resolve();
     var snap = snapshot(); if (!snap) return Promise.resolve();
@@ -169,11 +182,11 @@ var WebEdit = (function () {
     var split = !keep && !noSplit;
     var body = keep ? rest : split ? rest + '\n' + ch : ch.slice(0, -1) + (rest.length > 2 ? ',' + rest.slice(1) : '}');
     return call('/editor/snapshot' + (split ? '?split=1' : ''), null, body).then(function (r) {
-      if (r && r.needChannels) { sentChans = null; lastSig = ''; return push(true); }      // the helper restarted
+      if (r && r.needChannels) { sentChans = null; lastSig = ''; return pushOnce(true); }      // the helper restarted
       sentChans = ch; if (!keep) Log.debug('webedit', 'Sent the channel list to the editor (' + Library.data.channels.length + ' channels)'); })
       .catch(function (e) {
         lastSig = ''; sentChans = null;
-        if (split && /bad snapshot/.test(e.message)) { noSplit = true; Log.info('webedit', 'This network helper takes the channel list the old way'); return push(true); }
+        if (split && /bad snapshot/.test(e.message)) { noSplit = true; Log.info('webedit', 'This network helper takes the channel list the old way'); return pushOnce(true); }
         Log.warn('webedit', 'Could not send the channel list to the editor: ' + e.message);
       });
   }
