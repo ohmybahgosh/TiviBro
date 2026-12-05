@@ -3340,7 +3340,6 @@ I18n.add('ar', {
   "This playlist has no local stations for more than one city.": "لا تضم قائمة التشغيل هذه محطات محلية لأكثر من مدينة.",
   "TiviBro finds your teams' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team's channel.": "يعثر TiviBro على مباريات فرقك في قنواتك ويضعها في مجموعة فرقي ويعرض نتائجها في زاوية الشاشة أثناء مشاهدتك شيئًا آخر.  اختر الفرق بعد الجولة من الإعدادات > رياضة، أو اضغط مطولًا على OK في قناة الفريق.",
   "TiviBro looks once your own guide has loaded.  It keeps going in the background.": "يبحث TiviBro بعد تحميل دليلك.  ويواصل العمل في الخلفية.",
-  "Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.": "قناتان جنبًا إلى جنب: OK أثناء المشاهدة > عرض متعدد.  اضغط OK على مربع ليحصل على الصوت.",
   "Voices clearer over music and effects.  The sound goes through TiviBro's converter, so channels take a second longer to start.": "أصوات أوضح فوق الموسيقى والمؤثرات.  يمر الصوت عبر محوّل TiviBro، لذا تتأخر القنوات ثانية إضافية في البدء.",
   "Watching live TV": "مشاهدة التلفزيون المباشر",
   "Who uses this TV?": "من يستخدم هذا التلفزيون؟",
@@ -3567,5 +3566,13 @@ I18n.add('ar', {
   "Automatic: the box's language": "تلقائي: لغة الجهاز",
   "This box's name": "اسم هذا الجهاز",
   "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "صيغ الفيديو وHDR والصوت للمشغل المدمج ومشغل التلفزيون ومشغل الجهاز نفسه.",
-  "What this box can play": "ما يستطيع هذا الجهاز تشغيله"
+  "What this box can play": "ما يستطيع هذا الجهاز تشغيله",
+  "From the box's storage or a My media library": "من مساحة تخزين الجهاز أو مكتبة وسائطي",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.": "يُبقي القناة التي تشاهدها بملء الشاشة على الجهاز أو مجلد شبكة طوال الوقت، كي يعود ◀ إلى ما فاتك للتو دون إيقاف مؤقت أولًا.",
+  "No storage or My media library to look in": "لا توجد مساحة تخزين أو مكتبة وسائطي للبحث فيها",
+  "OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box's storage or a network share.": "OK أثناء المشاهدة: إيقاف مؤقت، أو تسجيل هذا البرنامج، أو ◀ للرجوع.  تستخدم التسجيلات والإيقاف المؤقت للبث مساحة تخزين الجهاز أو مجلد شبكة.",
+  "On the box, in \"TiviBro Recordings\"": "على الجهاز، في \"TiviBro Recordings\"",
+  "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "الإعدادات > الصوت والترجمة: تعزيز الحوار، وموازنة مستوى الصوت، ولغة الصوت.  الإعدادات > التشغيل > مشغل الجهاز: الصوت المحيطي إلى جهاز الاستقبال ومعدل الإطارات.",
+  "The box has no room to record to.": "لا توجد مساحة على الجهاز للتسجيل.",
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "حتى أربع قنوات معًا: OK أثناء المشاهدة > عرض متعدد.  OK على مربع يمنحه الصوت."
 });

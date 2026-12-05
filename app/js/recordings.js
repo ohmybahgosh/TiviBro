@@ -67,8 +67,10 @@ var Recordings = (function () {
     if (empty) {
       em.innerHTML = '';
       var sp = Record.space;
-      em.appendChild(U.el('b', '', !loaded ? T('Looking for recordings…') : err ? T('Recordings aren\'t available') : sp ? T('Nothing recorded yet') : T('Plug in a USB drive to record')));
+      var box = (typeof Platform !== 'undefined' && !!Platform.box);
+      em.appendChild(U.el('b', '', !loaded ? T('Looking for recordings…') : err ? T('Recordings aren\'t available') : sp ? T('Nothing recorded yet') : box ? T('No storage to record to') : T('Plug in a USB drive to record')));
       em.appendChild(U.el('p', '', err ? err : sp ? T('In the guide, Hold OK on a programme and choose Record.  While watching, the quick menu has Record too.')
+        : box ? T('The box has no room to record to.')
         : T('TiviBro records to a USB drive in the TV, into a "TiviBro Recordings" folder.  It needs a rooted TV (the Homebrew Channel): webOS keeps USB drives from apps installed in developer mode.')));
       $('rcSide').innerHTML = '';
       hints();

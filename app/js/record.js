@@ -179,7 +179,7 @@ var Record = (function () {
         var st = STATUS[r.status] || r.status;
         var sub = [whenOf(r), r.channel !== r.title ? r.channel : '', r.bytes ? sizeOf(r.bytes) : '', st, r.error && r.status !== 'done' ? r.error : ''].filter(Boolean).join('  ·  ');
         return { label: r.title, icon: r.status === 'recording' ? 'rec' : r.status === 'scheduled' ? 'history' : 'play', sub: sub, action: function () { options(r); } };
-      }), null, { sub: T('On the USB drive, in "TiviBro Recordings"') });
+      }), null, { sub: onBox() ? T('On the box, in "TiviBro Recordings"') : T('On the USB drive, in "TiviBro Recordings"') });
     }, function (e) { U.toast(T(explain(e)), 6000); });
   }
   function options(r) {

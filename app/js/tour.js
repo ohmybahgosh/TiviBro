@@ -327,7 +327,7 @@ var Tour = (function () {
     var s = S(), out = [];
     out.push(toggle('Pause live TV', 'Pause keeps the channel, and Play carries on from where you paused, with ◀ ▶ to go back and forth in it.', function () { return s.livePause !== false; }, function (v) { s.livePause = v; Store.saveSettings(); draw(); }));
     if (s.livePause !== false && typeof Record !== 'undefined' && Record.canBuffer && Record.canBuffer()) {
-      out.push(choice('Rewind buffer', 'Keeps the channel you watch fullscreen on the USB drive or network share the whole time, so ◀ goes back to something you just missed without pausing first.', [0, 30, 60, 120], ['Off', '30 minutes', '1 hour', '2 hours'],
+      out.push(choice('Rewind buffer', (typeof Platform !== 'undefined' && !!Platform.box) ? T('Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.') : T('Keeps the channel you watch fullscreen on the USB drive or network share the whole time, so ◀ goes back to something you just missed without pausing first.'), [0, 30, 60, 120], ['Off', '30 minutes', '1 hour', '2 hours'],
         function () { return +s.rewindBuffer || 0; }, function (v) { s.rewindBuffer = v; Store.saveSettings(); draw(); }));
     }
     if (typeof Dialog !== 'undefined' && Dialog.available) {
@@ -409,15 +409,15 @@ var Tour = (function () {
     out.push(head('Your choices: OK on one to change it'));
     choices().forEach(function (x) { out.push(action(x[1], '', function () { jump(x[0]); }, function () { return x[2]; })); });
     out.push(head('Good to know'));
-    var tips = U.el('div', 'tour-tips');
+    var tips = U.el('div', 'tour-tips'), box = (typeof Platform !== 'undefined' && !!Platform.box);   // an Android box: its storage and its player, not USB drives and LG's sound
     [[T('Hold OK on a channel'), T('Favorites, other versions, reminders, hide, block, assign a guide.')],
       [T('OK while watching'), T('The quick menu: audio, subtitles, quality, picture, sleep timer, from start.')],
       [T('Catch-up'), T('Channels marked ↺ replay the last days: go back in the guide and press OK.')],
-      [T('Pause, record and rewind'), T('OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use a USB drive or a network share when there is one.')],
-      [T('Multiview'), T('Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.')],
+      [T('Pause, record and rewind'), box ? T('OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box\'s storage or a network share.') : T('OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use a USB drive or a network share when there is one.')],
+      [T('Multiview'), T('Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.')],
       [T('Profiles and Kids'), T('Settings > Profiles: everyone with their own Favorites, progress and look; a Kids profile with only what you pick.')],
       [T('Plex and My media'), T('Your server and your own files, in their own tabs: Settings > Plex, Settings > My media.')],
-      [T('Sound'), T('Settings > Audio and subtitles: dialogue boost, Even out the volume, audio language, and USB headphones and speakers on a rooted TV.')],
+      [T('Sound'), box ? T('Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box\'s player: surround sound to your receiver and frame rate.') : T('Settings > Audio and subtitles: dialogue boost, Even out the volume, audio language, and USB headphones and speakers on a rooted TV.')],
       [T('The phone app'), T('A remote with a keyboard, the guide, your teams\' scores and every setting: Settings > Phone app and web editor > Pair the TiviBro app….')],
       [T('Your teams'), T('Settings > Sports: pick them by league.  Their games go in My teams.')],
       [T('The web editor'), T('Edit on phone in the side menu: Smart clean-up, renaming, your own groups, guide matching, backups.')],

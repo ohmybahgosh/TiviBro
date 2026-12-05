@@ -3948,7 +3948,6 @@ I18n.add('pt-BR', {
   "The web editor": "O Editor web",
   "TiviBro finds your teams' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team's channel.": "O TiviBro encontra os jogos dos seus times nos seus canais, coloca todos em um grupo Meus times e mostra os placares em um canto enquanto você assiste a outra coisa.  Escolha os times depois do tour em Configurações > Esportes ou segure OK em um canal do time.",
   "TiviBro looks once your own guide has loaded.  It keeps going in the background.": "O TiviBro procura quando o seu guia terminar de carregar.  Ele continua em segundo plano.",
-  "Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.": "Dois canais lado a lado: OK durante a reprodução > Multiview.  OK em uma caixa dá o som a ela.",
   "Voices clearer over music and effects.  The sound goes through TiviBro's converter, so channels take a second longer to start.": "Vozes mais claras sobre música e efeitos.  O som passa pelo conversor do TiviBro, então os canais demoram um segundo a mais para iniciar.",
   "Watching live TV": "Assistindo TV ao vivo",
   "Who uses this TV?": "Quem usa esta TV?",
@@ -4159,5 +4158,13 @@ I18n.add('pt-BR', {
   "Automatic: the box's language": "Automático: o idioma do aparelho",
   "This box's name": "Nome deste aparelho",
   "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Formatos de vídeo, HDR e som, para o player integrado, o player da TV e o player do próprio aparelho.",
-  "What this box can play": "O que este aparelho reproduz"
+  "What this box can play": "O que este aparelho reproduz",
+  "From the box's storage or a My media library": "Do armazenamento do aparelho ou de uma biblioteca de Minhas mídias",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.": "Mantém o canal que você vê em tela cheia no aparelho ou numa pasta de rede o tempo todo, para que ◀ volte a algo que você perdeu sem pausar antes.",
+  "No storage or My media library to look in": "Sem armazenamento nem biblioteca de Minhas mídias para procurar",
+  "OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box's storage or a network share.": "OK enquanto assiste: pausar, gravar este programa ou ◀ para voltar.  As gravações e a pausa ao vivo usam o armazenamento do aparelho ou uma pasta de rede.",
+  "On the box, in \"TiviBro Recordings\"": "No aparelho, em \"TiviBro Recordings\"",
+  "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Configurações > Áudio e legendas: realce de diálogos, Equalizar o volume e idioma do áudio.  Configurações > Reprodução > O player do aparelho: som surround para o receiver e taxa de quadros.",
+  "The box has no room to record to.": "O aparelho não tem espaço para gravar.",
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Até quatro canais ao mesmo tempo: OK enquanto assiste > Multivisão.  OK num quadro dá o som a ele."
 });

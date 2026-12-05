@@ -3340,7 +3340,6 @@ I18n.add('uk', {
   "This playlist has no local stations for more than one city.": "У цьому плейлисті немає місцевих станцій більш ніж для одного міста.",
   "TiviBro finds your teams' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team's channel.": "TiviBro знаходить матчі ваших команд на ваших каналах, збирає їх у групу Мої команди й показує їхній рахунок у куті, поки ви дивитеся щось інше.  Оберіть команди після огляду в Налаштування > Спорт або утримуйте OK на каналі команди.",
   "TiviBro looks once your own guide has loaded.  It keeps going in the background.": "TiviBro перевіряє, щойно завантажиться ваша телепрограма.  Далі це триває у фоновому режимі.",
-  "Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.": "Два канали поруч: OK під час перегляду > Мультиперегляд.  OK на вікні вмикає в ньому звук.",
   "Voices clearer over music and effects.  The sound goes through TiviBro's converter, so channels take a second longer to start.": "Голоси чіткіші на тлі музики й ефектів.  Звук проходить через конвертер TiviBro, тому канали запускаються на секунду довше.",
   "Watching live TV": "Перегляд телебачення наживо",
   "Who uses this TV?": "Хто дивиться цей ТВ?",
@@ -3567,5 +3566,13 @@ I18n.add('uk', {
   "Automatic: the box's language": "Автоматично: мова приставки",
   "This box's name": "Назва цієї приставки",
   "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Формати відео, HDR і звуку для вбудованого плеєра, плеєра ТВ і власного плеєра приставки.",
-  "What this box can play": "Що відтворює ця приставка"
+  "What this box can play": "Що відтворює ця приставка",
+  "From the box's storage or a My media library": "Зі сховища приставки або бібліотеки «Мої медіа»",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.": "Увесь час тримає канал, який ви дивитеся на весь екран, на приставці або в мережевій папці, щоб ◀ повертав до пропущеного без паузи.",
+  "No storage or My media library to look in": "Немає сховища чи бібліотеки «Мої медіа» для пошуку",
+  "OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box's storage or a network share.": "OK під час перегляду: пауза, запис цієї передачі або ◀ назад.  Записи й пауза ефіру використовують сховище приставки або мережеву папку.",
+  "On the box, in \"TiviBro Recordings\"": "На приставці, у «TiviBro Recordings»",
+  "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Налаштування > Звук і субтитри: підсилення діалогів, вирівнювання гучності й мова звуку.  Налаштування > Відтворення > Плеєр приставки: об'ємний звук на ресивер і частота кадрів.",
+  "The box has no room to record to.": "На приставці немає місця для запису.",
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "До чотирьох каналів одночасно: OK під час перегляду > Мультиперегляд.  OK на вікні дає йому звук."
 });

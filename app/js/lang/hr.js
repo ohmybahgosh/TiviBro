@@ -3340,7 +3340,6 @@ I18n.add('hr', {
   "This playlist has no local stations for more than one city.": "Ova playlista nema lokalnih postaja za više od jednog grada.",
   "TiviBro finds your teams' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team's channel.": "TiviBro na vašim kanalima pronalazi utakmice vaših timova, stavlja ih u grupu Moji timovi i drži njihove rezultate u kutu dok gledate nešto drugo.  Odaberite timove nakon vodiča u Postavke > Sport ili držite OK na kanalu tima.",
   "TiviBro looks once your own guide has loaded.  It keeps going in the background.": "TiviBro traži kad se učita vaš vlastiti vodič.  Nastavlja u pozadini.",
-  "Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.": "Dva kanala jedan pored drugog: OK tijekom gledanja > Multiview.  OK na okviru daje mu zvuk.",
   "Voices clearer over music and effects.  The sound goes through TiviBro's converter, so channels take a second longer to start.": "Glasovi jasniji od glazbe i efekata.  Zvuk prolazi kroz TiviBro pretvarač, pa se kanali pokreću sekundu dulje.",
   "Watching live TV": "Gledanje TV-a uživo",
   "Who uses this TV?": "Tko koristi ovaj TV?",
@@ -3567,5 +3566,13 @@ I18n.add('hr', {
   "Automatic: the box's language": "Automatski: jezik uređaja",
   "This box's name": "Naziv ovog uređaja",
   "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Formati videa, HDR-a i zvuka za ugrađeni player, TV player i vlastiti player uređaja.",
-  "What this box can play": "Što ovaj uređaj može reproducirati"
+  "What this box can play": "Što ovaj uređaj može reproducirati",
+  "From the box's storage or a My media library": "Iz pohrane uređaja ili biblioteke Moji mediji",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.": "Kanal koji gledate preko cijelog zaslona cijelo vrijeme drži na uređaju ili mrežnoj mapi, pa ◀ vraća na ono što ste upravo propustili bez prethodne pauze.",
+  "No storage or My media library to look in": "Nema pohrane ni biblioteke Moji mediji za pretraživanje",
+  "OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box's storage or a network share.": "OK tijekom gledanja: pauza, snimi ovu emisiju ili ◀ za povratak.  Snimke i pauza uživo koriste pohranu uređaja ili mrežnu mapu.",
+  "On the box, in \"TiviBro Recordings\"": "Na uređaju, u \"TiviBro Recordings\"",
+  "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Postavke > Zvuk i titlovi: pojačanje dijaloga, Ujednači glasnoću i jezik zvuka.  Postavke > Reprodukcija > Player uređaja: prostorni zvuk na prijemnik i broj sličica.",
+  "The box has no room to record to.": "Uređaj nema prostora za snimanje.",
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Do četiri kanala odjednom: OK tijekom gledanja > Multiview.  OK na okviru daje mu zvuk."
 });

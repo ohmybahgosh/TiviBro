@@ -600,10 +600,12 @@ var Subs = (function () {
      share or online folder, then their folders down to a subtitle file. */
   function pickFile() {
     var places = [];
-    if (typeof Record !== 'undefined' && Record.space) places.push({ label: 'USB drive', sub: 'Its folders', action: function () { browseUsb(''); } });
+    // On an Android box the drive is the box's own storage (or the card or drive it names).
+    var box = (typeof Platform !== 'undefined' && !!Platform.box);
+    if (typeof Record !== 'undefined' && Record.space) places.push({ label: box ? (Record.space.name ? I18n.raw(Record.space.name) : I18n.t('The box\'s storage')) : 'USB drive', sub: 'Its folders', action: function () { browseUsb(''); } });
     (typeof MediaStore !== 'undefined' ? MediaStore.sources() : []).filter(function (x) { return x.type === 'smb' || x.type === 'webdav' || x.type === 'dropbox' || x.type === 'gdrive'; })
       .forEach(function (x) { places.push({ label: I18n.raw(x.name || x.type), sub: 'My media library', action: function () { browseLib(x, '', []); } }); });
-    if (!places.length) return UI.menu('Load a subtitle file', [{ label: 'No USB drive or My media library to look in', sub: 'Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor\'s Overview instead.' }]);
+    if (!places.length) return UI.menu('Load a subtitle file', [{ label: box ? I18n.t('No storage or My media library to look in') : 'No USB drive or My media library to look in', sub: 'Send a file from the TiviBro phone app (the remote, next to what plays) or the web editor\'s Overview instead.' }]);
     UI.menu('Load a subtitle file', places);
   }
   // One folder's list: its subtitle files and folders, with a way back up (trail: the folders above).

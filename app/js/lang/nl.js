@@ -3353,7 +3353,6 @@ I18n.add('nl', {
   "This playlist has no local stations for more than one city.": "Deze afspeellijst heeft geen lokale zenders voor meer dan één stad.",
   "TiviBro finds your teams' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team's channel.": "TiviBro vindt de wedstrijden van je teams op je zenders, zet ze in een groep Mijn teams en toont de standen in een hoek terwijl je iets anders kijkt.  Kies de teams na de rondleiding in Instellingen > Sport, of houd OK ingedrukt op de zender van een team.",
   "TiviBro looks once your own guide has loaded.  It keeps going in the background.": "TiviBro kijkt zodra je eigen gids is geladen.  Het gaat op de achtergrond door.",
-  "Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.": "Twee zenders naast elkaar: OK tijdens het kijken > Multiview.  OK op een vak geeft dat het geluid.",
   "Voices clearer over music and effects.  The sound goes through TiviBro's converter, so channels take a second longer to start.": "Stemmen duidelijker boven muziek en effecten.  Het geluid gaat via de omzetter van TiviBro, dus zenders hebben een seconde langer nodig om te starten.",
   "Watching live TV": "Live tv kijken",
   "Who uses this TV?": "Wie gebruikt deze tv?",
@@ -3580,5 +3579,13 @@ I18n.add('nl', {
   "Automatic: the box's language": "Automatisch: de taal van de box",
   "This box's name": "Naam van deze box",
   "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Video-, HDR- en geluidsformaten voor de ingebouwde speler, de tv-speler en de eigen speler van de box.",
-  "What this box can play": "Wat deze box kan afspelen"
+  "What this box can play": "Wat deze box kan afspelen",
+  "From the box's storage or a My media library": "Uit de opslag van de box of een Mijn media-bibliotheek",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.": "Houdt de zender die je schermvullend kijkt de hele tijd op de box of een netwerkmap, zodat ◀ teruggaat naar iets wat je net miste zonder eerst te pauzeren.",
+  "No storage or My media library to look in": "Geen opslag of Mijn media-bibliotheek om in te zoeken",
+  "OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box's storage or a network share.": "OK tijdens het kijken: pauzeren, dit programma opnemen of ◀ om terug te gaan.  Opnames en live pauze gebruiken de opslag van de box of een netwerkmap.",
+  "On the box, in \"TiviBro Recordings\"": "Op de box, in \"TiviBro Recordings\"",
+  "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Instellingen > Audio en ondertiteling: dialoogversterking, Volume gelijkmaken en audiotaal.  Instellingen > Afspelen > De speler van de box: surroundgeluid naar je receiver en beeldfrequentie.",
+  "The box has no room to record to.": "De box heeft geen ruimte om op te nemen.",
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Tot vier zenders tegelijk: OK tijdens het kijken > Multiview.  OK op een vak geeft het geluid."
 });

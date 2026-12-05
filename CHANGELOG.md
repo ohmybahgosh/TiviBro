@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The tour says Multiview shows up to four channels** (it still said two).
 - **Watch on a reminder no longer leaves the screensaver over the channel**: when TiviBro's own screensaver was up, opening TiviBro on a reminder (or any link from a launcher or Home Assistant) started the channel under it.
 - **Dialogue boost works with live pause on**: turning the boost on while a channel played from the rewind buffer kept the channel in the buffer, and the boost never came.  The channel now starts again through the converter, and goes back into the buffer when the boost is turned off.
 

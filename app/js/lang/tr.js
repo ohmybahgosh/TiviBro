@@ -3353,7 +3353,6 @@ I18n.add('tr', {
   "This playlist has no local stations for more than one city.": "Bu oynatma listesinde birden fazla şehir için yerel kanal yok.",
   "TiviBro finds your teams' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team's channel.": "TiviBro takımlarınızın maçlarını kanallarınızda bulur, Takımlarım grubuna koyar ve siz başka bir şey izlerken skorlarını köşede gösterir.  Takımları turdan sonra Ayarlar > Spor bölümünden seçin veya bir takımın kanalında OK'e basılı tutun.",
   "TiviBro looks once your own guide has loaded.  It keeps going in the background.": "TiviBro, kendi rehberiniz yüklendikten sonra bakar.  Arka planda devam eder.",
-  "Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.": "İki kanal yan yana: izlerken OK > Multiview.  Bir kutuda OK'e basmak sesi ona verir.",
   "Voices clearer over music and effects.  The sound goes through TiviBro's converter, so channels take a second longer to start.": "Sesler müzik ve efektlerin üzerinde daha net.  Ses TiviBro'nun dönüştürücüsünden geçer, bu yüzden kanallar bir saniye geç açılır.",
   "Watching live TV": "Canlı TV izleme",
   "Who uses this TV?": "Bu TV'yi kim kullanıyor?",
@@ -3580,5 +3579,13 @@ I18n.add('tr', {
   "Automatic: the box's language": "Otomatik: kutunun dili",
   "This box's name": "Bu kutunun adı",
   "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Yerleşik oynatıcı, TV oynatıcısı ve kutunun kendi oynatıcısı için video, HDR ve ses biçimleri.",
-  "What this box can play": "Bu kutunun oynatabildikleri"
+  "What this box can play": "Bu kutunun oynatabildikleri",
+  "From the box's storage or a My media library": "Kutunun depolamasından ya da bir Medyam kütüphanesinden",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.": "Tam ekran izlediğiniz kanalı sürekli kutuda ya da bir ağ paylaşımında tutar; böylece ◀ önce duraklatmadan kaçırdığınız yere döner.",
+  "No storage or My media library to look in": "Bakılacak depolama ya da Medyam kütüphanesi yok",
+  "OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box's storage or a network share.": "İzlerken OK: duraklat, bu programı kaydet ya da geri gitmek için ◀.  Kayıtlar ve canlı duraklatma kutunun depolamasını ya da bir ağ paylaşımını kullanır.",
+  "On the box, in \"TiviBro Recordings\"": "Kutuda, \"TiviBro Recordings\" içinde",
+  "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Ayarlar > Ses ve altyazı: diyalog güçlendirme, Sesi dengele ve ses dili.  Ayarlar > Oynatma > Kutunun oynatıcısı: alıcıya surround ses ve kare hızı.",
+  "The box has no room to record to.": "Kutuda kayıt için yer yok.",
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Aynı anda dört kanala kadar: İzlerken OK > Çoklu görünüm.  Bir kutuda OK sesi ona verir."
 });

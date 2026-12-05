@@ -3340,7 +3340,6 @@ I18n.add('hi', {
   "This playlist has no local stations for more than one city.": "इस प्लेलिस्ट में एक से ज़्यादा शहर के लोकल स्टेशन नहीं हैं।",
   "TiviBro finds your teams' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team's channel.": "TiviBro आपके चैनलों पर आपकी टीमों के मैच ढूँढता है, उन्हें मेरी टीमें ग्रुप में रखता है और जब आप कुछ और देख रहे हों तो उनका स्कोर कोने में दिखाता है।  टूर के बाद सेटिंग > स्पोर्ट्स में टीमें चुनें, या किसी टीम के चैनल पर OK दबाए रखें।",
   "TiviBro looks once your own guide has loaded.  It keeps going in the background.": "आपकी अपनी गाइड लोड होने के बाद TiviBro एक बार देखता है।  यह बैकग्राउंड में चलता रहता है।",
-  "Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.": "दो चैनल साथ-साथ: देखते समय OK > मल्टीव्यू।  किसी बॉक्स पर OK दबाने से उसमें आवाज़ आती है।",
   "Voices clearer over music and effects.  The sound goes through TiviBro's converter, so channels take a second longer to start.": "संगीत और इफ़ेक्ट के ऊपर आवाज़ें ज़्यादा साफ़।  आवाज़ TiviBro के कन्वर्टर से गुज़रती है, इसलिए चैनल शुरू होने में एक सेकंड ज़्यादा लगता है।",
   "Watching live TV": "लाइव TV देखना",
   "Who uses this TV?": "यह TV कौन इस्तेमाल करता है?",
@@ -3567,5 +3566,13 @@ I18n.add('hi', {
   "Automatic: the box's language": "स्वचालित: बॉक्स की भाषा",
   "This box's name": "इस बॉक्स का नाम",
   "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "बिल्ट-इन प्लेयर, टीवी प्लेयर और बॉक्स के अपने प्लेयर के लिए वीडियो, HDR और साउंड फ़ॉर्मैट।",
-  "What this box can play": "यह बॉक्स क्या चला सकता है"
+  "What this box can play": "यह बॉक्स क्या चला सकता है",
+  "From the box's storage or a My media library": "बॉक्स के स्टोरेज या My media लाइब्रेरी से",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.": "फ़ुलस्क्रीन में देखे जा रहे चैनल को हर समय बॉक्स या नेटवर्क शेयर पर रखता है, ताकि ◀ बिना पहले रोके अभी छूटी चीज़ पर लौट जाए।",
+  "No storage or My media library to look in": "खोजने के लिए कोई स्टोरेज या My media लाइब्रेरी नहीं",
+  "OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box's storage or a network share.": "देखते समय OK: रोकें, यह कार्यक्रम रिकॉर्ड करें, या ◀ से पीछे जाएँ।  रिकॉर्डिंग और लाइव पॉज़ बॉक्स के स्टोरेज या नेटवर्क शेयर का उपयोग करते हैं।",
+  "On the box, in \"TiviBro Recordings\"": "बॉक्स पर, \"TiviBro Recordings\" में",
+  "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "सेटिंग्स > ऑडियो और उपशीर्षक: डायलॉग बूस्ट, आवाज़ बराबर करें और ऑडियो भाषा।  सेटिंग्स > प्लेबैक > बॉक्स का प्लेयर: रिसीवर पर सराउंड साउंड और फ़्रेम रेट।",
+  "The box has no room to record to.": "बॉक्स में रिकॉर्ड करने की जगह नहीं है।",
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "एक साथ चार चैनल तक: देखते समय OK > मल्टीव्यू।  किसी बॉक्स पर OK उसे आवाज़ देता है।"
 });

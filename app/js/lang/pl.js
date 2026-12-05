@@ -3353,7 +3353,6 @@ I18n.add('pl', {
   "This playlist has no local stations for more than one city.": "Ta playlista nie ma stacji lokalnych z więcej niż jednego miasta.",
   "TiviBro finds your teams' games on your channels, puts them in a My teams group and keeps their scores in a corner while you watch something else.  Pick the teams after the tour in Settings > Sports, or hold OK on a team's channel.": "TiviBro znajduje mecze Twoich drużyn na Twoich kanałach, umieszcza je w grupie Moje drużyny i trzyma ich wyniki w rogu ekranu, gdy oglądasz coś innego.  Wybierz drużyny po zakończeniu przewodnika konfiguracji w Ustawienia > Sport albo przytrzymaj OK na kanale drużyny.",
   "TiviBro looks once your own guide has loaded.  It keeps going in the background.": "TiviBro szuka, gdy wczyta się Twój przewodnik.  Dalej działa w tle.",
-  "Two channels side by side: OK while watching > Multiview.  OK on a box gives it the sound.": "Dwa kanały obok siebie: OK podczas oglądania > Multiview.  OK na oknie włącza w nim dźwięk.",
   "Voices clearer over music and effects.  The sound goes through TiviBro's converter, so channels take a second longer to start.": "Głosy wyraźniejsze na tle muzyki i efektów.  Dźwięk przechodzi przez konwerter TiviBro, więc kanały uruchamiają się o sekundę dłużej.",
   "Watching live TV": "Oglądanie telewizji na żywo",
   "Who uses this TV?": "Kto korzysta z tego telewizora?",
@@ -3580,5 +3579,13 @@ I18n.add('pl', {
   "Automatic: the box's language": "Automatycznie: język przystawki",
   "This box's name": "Nazwa tej przystawki",
   "Video, HDR and sound formats, for the built-in player, the TV player and the box's own player.": "Formaty wideo, HDR i dźwięku dla wbudowanego odtwarzacza, odtwarzacza TV i własnego odtwarzacza przystawki.",
-  "What this box can play": "Co odtwarza ta przystawka"
+  "What this box can play": "Co odtwarza ta przystawka",
+  "From the box's storage or a My media library": "Z pamięci przystawki lub biblioteki Moje media",
+  "Keeps the channel you watch fullscreen on the box or a network share the whole time, so ◀ goes back to something you just missed without pausing first.": "Przez cały czas trzyma kanał oglądany na pełnym ekranie na przystawce lub w udziale sieciowym, żeby ◀ wracał do tego, co właśnie przegapiłeś, bez wcześniejszej pauzy.",
+  "No storage or My media library to look in": "Brak pamięci lub biblioteki Moje media do przeszukania",
+  "OK while watching: pause, record this programme, or ◀ to go back.  Recordings and live pause use the box's storage or a network share.": "OK podczas oglądania: pauza, nagraj ten program albo ◀, by się cofnąć.  Nagrania i pauza na żywo używają pamięci przystawki lub udziału sieciowego.",
+  "On the box, in \"TiviBro Recordings\"": "Na przystawce, w „TiviBro Recordings”",
+  "Settings > Audio and subtitles: dialogue boost, Even out the volume and audio language.  Settings > Playback > The box's player: surround sound to your receiver and frame rate.": "Ustawienia > Dźwięk i napisy: wzmocnienie dialogów, Wyrównaj głośność i język dźwięku.  Ustawienia > Odtwarzanie > Odtwarzacz przystawki: dźwięk przestrzenny do amplitunera i liczba klatek.",
+  "The box has no room to record to.": "Przystawka nie ma miejsca na nagrania.",
+  "Up to four channels at once: OK while watching > Multiview.  OK on a box gives it the sound.": "Do czterech kanałów naraz: OK podczas oglądania > Multiview.  OK na okienku daje mu dźwięk."
 });

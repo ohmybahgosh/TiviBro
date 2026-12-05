@@ -137,7 +137,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('more step', await step() === 'more', await step());
   const more = await text();
   ok('more: Movies and Shows, My media and Plex, with what is set up', /Movies and Shows/.test(more) && /My media/.test(more) && /Plex/.test(more) && /Not set up/.test(more), more.replace(/\s+/g, ' ').slice(0, 300));
-  ok('more: Jellyfin stays out while it is hidden', !/Jellyfin/.test(more));
+  ok('more: Jellyfin is there too (out since alpha 259)', /Jellyfin/.test(more), more.replace(/\s+/g, ' ').slice(0, 300));
   await shot('tv-tour-more');
   await next();
 
