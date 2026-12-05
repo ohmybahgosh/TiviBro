@@ -3651,5 +3651,11 @@ I18n.add('hr', {
   "{n} left out: more at once than your provider allows": ["{n} izostavljena: više istodobno nego što pružatelj dopušta", "{n} izostavljene: više istodobno nego što pružatelj dopušta", "{n} izostavljenih: više istodobno nego što pružatelj dopušta"],
   "{n} recorded": ["{n} snimljena", "{n} snimljene", "{n} snimljenih"],
   "{n} scheduled": ["{n} zakazana", "{n} zakazane", "{n} zakazanih"],
-  "Starts at": "Počinje u"
+  "Starts at": "Počinje u",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "Nazivi kanala i svaki program koji je vodič učitao.  Isključeno: Pretraga pronalazi samo filmove i serije.",
+  "Channels and the guide in Search": "Kanali i vodič u Pretrazi",
+  "Movies in Search": "Filmovi u Pretrazi",
+  "Shows in Search": "Serije u Pretrazi",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "Filmovi vašeg pružatelja.  Žuta na početnoj stranici Filmova traži samo filmove.",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "Serije vašeg pružatelja.  Žuta na početnoj stranici Serija traži samo serije."
 });

@@ -363,6 +363,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   pg = await sa({ op: 'toggle', sec: 'look', i: clock.i, on: !clock.on });
   ok('a toggle from the phone changes the TV', await ev(() => Store.settings.showClock) === !clock.on && pg.page.rows.find((r) => r.label === 'Show clock').on === !clock.on);
   await sa({ op: 'toggle', sec: 'look', i: clock.i, on: clock.on });
+  // What Search looks through (discussion #277): the phone gets the three switches and can turn one off.
+  const lookRows = pg.page.rows, sMov = lookRows.find((r) => r.label === 'Movies in Search');
+  ok('the phone gets the Search switches', !!sMov && sMov.kind === 'toggle' && sMov.on === true && lookRows.some((r) => r.label === 'Channels and the guide in Search') && lookRows.some((r) => r.label === 'Shows in Search'));
+  if (sMov) {
+    await sa({ op: 'toggle', sec: 'look', i: sMov.i, on: false });
+    ok('and Movies in Search off from the phone leaves the Movies filter out of Search', await ev(() => Store.settings.searchMovies === false));
+    await sa({ op: 'toggle', sec: 'look', i: sMov.i, on: true });
+  }
   pg = await sa({ op: 'choice', sec: 'look', i: nums.i, v: 1 });
   ok('a choice from the phone changes the TV', await ev(() => Store.settings.numFont) === 'even' && await ev(() => document.body.classList.contains('nums-even')));
   await sa({ op: 'choice', sec: 'look', i: nums.i, v: 0 });

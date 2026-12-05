@@ -542,7 +542,8 @@ var VodHome = (function () {
   function keys(a) {
     if (a === 'red') { options(); return true; }
     if (a === 'green') { var s0 = mode === 'wall' ? wall : shelves[at]; A.list(s0 && s0.cat, current()); return true; }
-    if (a === 'yellow') { Views.switchTab('search'); return true; }
+    // Search for this kind only (discussion #277): movies from the Movies home, shows from the Shows home.
+    if (a === 'yellow') { Views.switchTab('search'); Search.open(undefined, kind === 'series' ? 'shows' : 'movies'); return true; }
     if (a === 'blue') { Settings.openFrom('vod'); return true; }            // Back there comes back here
     if (a === 'hold' || a === 'info') { if (current()) A.menu(current()); return true; }
     if (a === 'ok') { ok(); return true; }

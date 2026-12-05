@@ -3736,5 +3736,11 @@ I18n.add('ru', {
   "{n} left out: more at once than your provider allows": ["{n} пропущена: больше одновременно, чем позволяет провайдер", "{n} пропущены: больше одновременно, чем позволяет провайдер", "{n} пропущено: больше одновременно, чем позволяет провайдер"],
   "{n} recorded": ["{n} записана", "{n} записаны", "{n} записано"],
   "{n} scheduled": ["{n} запланирована", "{n} запланированы", "{n} запланировано"],
-  "Starts at": "Начало в"
+  "Starts at": "Начало в",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "Названия каналов и все передачи, загруженные в гид.  Если выключить, Поиск находит только фильмы и сериалы.",
+  "Channels and the guide in Search": "Каналы и гид в Поиске",
+  "Movies in Search": "Фильмы в Поиске",
+  "Shows in Search": "Сериалы в Поиске",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "Фильмы вашего провайдера.  Жёлтая кнопка на главной Фильмов ищет только фильмы.",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "Сериалы вашего провайдера.  Жёлтая кнопка на главной Сериалов ищет только сериалы."
 });

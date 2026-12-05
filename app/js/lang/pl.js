@@ -3664,5 +3664,11 @@ I18n.add('pl', {
   "{n} left out: more at once than your provider allows": ["{n} pominięte: więcej naraz, niż pozwala dostawca", "{n} pominięte: więcej naraz, niż pozwala dostawca", "{n} pominiętych: więcej naraz, niż pozwala dostawca"],
   "{n} recorded": ["{n} nagrane", "{n} nagrane", "{n} nagranych"],
   "{n} scheduled": ["{n} zaplanowane", "{n} zaplanowane", "{n} zaplanowanych"],
-  "Starts at": "Początek o"
+  "Starts at": "Początek o",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "Nazwy kanałów i każdy program wczytany przez przewodnik.  Wyłączone: Szukaj znajduje tylko filmy i seriale.",
+  "Channels and the guide in Search": "Kanały i przewodnik w Szukaj",
+  "Movies in Search": "Filmy w Szukaj",
+  "Shows in Search": "Seriale w Szukaj",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "Filmy twojego dostawcy.  Żółty na stronie głównej Filmów szuka tylko filmów.",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "Seriale twojego dostawcy.  Żółty na stronie głównej Seriali szuka tylko seriali."
 });

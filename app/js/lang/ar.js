@@ -3651,5 +3651,11 @@ I18n.add('ar', {
   "{n} left out: more at once than your provider allows": ["{n} تُرك: أكثر في الوقت نفسه مما يسمح به مزوّدك", "{n} تُرك: أكثر في الوقت نفسه مما يسمح به مزوّدك", "{n} تُركا: أكثر في الوقت نفسه مما يسمح به مزوّدك", "{n} تُركت: أكثر في الوقت نفسه مما يسمح به مزوّدك", "{n} تُرك: أكثر في الوقت نفسه مما يسمح به مزوّدك", "{n} تُرك: أكثر في الوقت نفسه مما يسمح به مزوّدك"],
   "{n} recorded": ["{n} مسجّل", "{n} مسجّل", "{n} مسجّلان", "{n} مسجّلة", "{n} مسجّلًا", "{n} مسجّل"],
   "{n} scheduled": ["{n} مجدول", "{n} مجدول", "{n} مجدولان", "{n} مجدولة", "{n} مجدولًا", "{n} مجدول"],
-  "Starts at": "يبدأ في"
+  "Starts at": "يبدأ في",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "أسماء القنوات وكل برنامج حمّله الدليل.  عند الإيقاف، يجد البحث الأفلام والمسلسلات فقط.",
+  "Channels and the guide in Search": "القنوات والدليل في البحث",
+  "Movies in Search": "الأفلام في البحث",
+  "Shows in Search": "المسلسلات في البحث",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "أفلام مزوّدك.  الزر الأصفر في صفحة الأفلام يبحث في الأفلام فقط.",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "مسلسلات مزوّدك.  الزر الأصفر في صفحة المسلسلات يبحث في المسلسلات فقط."
 });

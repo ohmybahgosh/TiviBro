@@ -3664,5 +3664,11 @@ I18n.add('nl', {
   "{n} left out: more at once than your provider allows": ["{n} overgeslagen: meer tegelijk dan je provider toestaat", "{n} overgeslagen: meer tegelijk dan je provider toestaat"],
   "{n} recorded": ["{n} opgenomen", "{n} opgenomen"],
   "{n} scheduled": ["{n} gepland", "{n} gepland"],
-  "Starts at": "Begint om"
+  "Starts at": "Begint om",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "Zendernamen en elk programma dat de gids heeft geladen.  Uit: Zoeken vindt alleen films en series.",
+  "Channels and the guide in Search": "Zenders en gids in Zoeken",
+  "Movies in Search": "Films in Zoeken",
+  "Shows in Search": "Series in Zoeken",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "De films van je provider.  Geel op het Films-startscherm zoekt alleen films.",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "De series van je provider.  Geel op het Series-startscherm zoekt alleen series."
 });

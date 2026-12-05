@@ -3651,5 +3651,11 @@ I18n.add('hi', {
   "{n} left out: more at once than your provider allows": ["{n} छोड़ा गया: आपके प्रोवाइडर की अनुमति से ज़्यादा एक साथ", "{n} छोड़े गए: आपके प्रोवाइडर की अनुमति से ज़्यादा एक साथ"],
   "{n} recorded": ["{n} रिकॉर्ड हुआ", "{n} रिकॉर्ड हुए"],
   "{n} scheduled": ["{n} शेड्यूल", "{n} शेड्यूल"],
-  "Starts at": "शुरू होने का समय"
+  "Starts at": "शुरू होने का समय",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "चैनलों के नाम और गाइड में लोड हर कार्यक्रम।  बंद होने पर Search सिर्फ़ फ़िल्में और शो ढूँढता है।",
+  "Channels and the guide in Search": "Search में चैनल और गाइड",
+  "Movies in Search": "Search में फ़िल्में",
+  "Shows in Search": "Search में शो",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "आपके प्रोवाइडर की फ़िल्में।  फ़िल्मों के होम पर पीला बटन सिर्फ़ फ़िल्में ढूँढता है।",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "आपके प्रोवाइडर के शो।  शो के होम पर पीला बटन सिर्फ़ शो ढूँढता है।"
 });

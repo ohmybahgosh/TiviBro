@@ -3664,5 +3664,11 @@ I18n.add('tr', {
   "{n} left out: more at once than your provider allows": ["{n} dışarıda kaldı: sağlayıcınızın izin verdiğinden fazlası aynı anda", "{n} dışarıda kaldı: sağlayıcınızın izin verdiğinden fazlası aynı anda"],
   "{n} recorded": ["{n} kaydedildi", "{n} kaydedildi"],
   "{n} scheduled": ["{n} zamanlandı", "{n} zamanlandı"],
-  "Starts at": "Başlangıç"
+  "Starts at": "Başlangıç",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "Kanal adları ve rehberin yüklediği tüm programlar.  Kapalıyken Arama yalnızca filmleri ve dizileri bulur.",
+  "Channels and the guide in Search": "Aramada kanallar ve rehber",
+  "Movies in Search": "Aramada filmler",
+  "Shows in Search": "Aramada diziler",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "Sağlayıcınızın filmleri.  Filmler ana sayfasında Sarı yalnızca film arar.",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "Sağlayıcınızın dizileri.  Diziler ana sayfasında Sarı yalnızca dizi arar."
 });

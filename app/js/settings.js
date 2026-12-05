@@ -2568,6 +2568,15 @@ var Settings = (function () {
     out.push(choice('Show a group\'s channels', 'When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK shows the group.  Categories in Movies and Shows work the same way.',
       ['move', 'ok'], ['As you move', 'When you press OK'], function () { return s.groupsOnOk ? 'ok' : 'move'; }, function (v) { s.groupsOnOk = v === 'ok'; save(); }));
     out.push(toggle('Press Back twice to exit', 'Then the TV asks whether to exit.', function () { return s.exitTwice; }, function (v) { s.exitTwice = v; save(); }));
+    /* Discussion #277: what Search looks through, each on its own.  Yellow on the Movies or Shows home searches just
+       that kind (search.js open's filter). */
+    out.push(head('Search'));
+    out.push(toggle('Channels and the guide in Search', 'Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.',
+      function () { return s.searchLive !== false; }, function (v) { s.searchLive = v; save(); }));
+    out.push(toggle('Movies in Search', 'Your provider\'s movies.  Yellow on the Movies home searches only movies.',
+      function () { return s.searchMovies !== false; }, function (v) { s.searchMovies = v; save(); }));
+    out.push(toggle('Shows in Search', 'Your provider\'s shows.  Yellow on the Shows home searches only shows.',
+      function () { return s.searchShows !== false; }, function (v) { s.searchShows = v; save(); }));
     out.push(head('Colours'));
     var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));
     var th = choice('Theme', 'Every colour at once: Black and white, Tokyo Night, Dracula, Nord, Gruvbox and more.  Your own mix: choose a background and an accent below.', PIDS, PNAMES,

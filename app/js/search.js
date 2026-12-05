@@ -4,7 +4,19 @@ var Search = (function () {
   'use strict';
   var $ = U.$, L = Library;
   var input, vl, chipBox, zone = 'input', built = false, filter = 'all';
-  var FILTERS = [['all', 'Everything'], ['now', 'On now'], ['later', 'Coming up'], ['replay', 'Replays'], ['channels', 'Channels'], ['movies', 'Movies & Shows']];
+  var ALL_FILTERS = [['all', 'Everything'], ['now', 'On now'], ['later', 'Coming up'], ['replay', 'Replays'], ['channels', 'Channels'], ['movies', 'Movies'], ['shows', 'Shows']];
+  /* What Search looks through (Settings > Appearance > Search, discussion #277): channels and the guide, movies, shows.
+     The filters for what's off are left out. */
+  function on(kind) { var s = Store.settings || {}; return kind === 'live' ? s.searchLive !== false : kind === 'movie' ? s.searchMovies !== false : s.searchShows !== false; }
+  function filters() {
+    return ALL_FILTERS.filter(function (f) {
+      if (f[0] === 'movies') return on('movie');
+      if (f[0] === 'shows') return on('series');
+      if (f[0] === 'all') return true;
+      return on('live');
+    });
+  }
+  var FILTERS = filters();
 
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   // Whole words for the watchlist ("Cars" is not "Oscars"), anywhere for typed searches.
@@ -124,6 +136,17 @@ var Search = (function () {
     }
   }
 
+  // The filter chips, for what Search looks through now (drawn again when Settings changes it).
+  function chips() {
+    FILTERS = filters();
+    if (!FILTERS.some(function (f) { return f[0] === filter; })) filter = 'all';
+    chipBox.innerHTML = '';
+    FILTERS.forEach(function (f) {
+      var b = U.el('span', 'schip', I18n.t(f[1])); b.setAttribute('data-f', f[0]);
+      b.addEventListener('click', function () { zone = 'chips'; setFilter(f[0]); paint(); });
+      chipBox.appendChild(b);
+    });
+  }
   function build() {
     var v = $('viewSearch');
     v.innerHTML = '';
@@ -132,11 +155,7 @@ var Search = (function () {
     input.type = 'text'; input.placeholder = I18n.t('Channel, movie, show, team or name'); input.spellcheck = false;
     wrap.appendChild(input);
     chipBox = U.el('div', 'search-chips');
-    FILTERS.forEach(function (f) {
-      var b = U.el('span', 'schip', I18n.t(f[1])); b.setAttribute('data-f', f[0]);
-      b.addEventListener('click', function () { zone = 'chips'; setFilter(f[0]); paint(); });
-      chipBox.appendChild(b);
-    });
+    chips();
     wrap.appendChild(chipBox);
     var list = U.el('div', 'vlist search-list');
     wrap.appendChild(list);
@@ -207,7 +226,7 @@ var Search = (function () {
        "BIG10 10: Michigan vs Ohio State"): those show that text, and its time when the name has one,
        so it is clear why they matched. */
     var seenEv = {}, nCh = 0, nIn = 0;
-    if (filter === 'all' || filter === 'channels') {
+    if ((filter === 'all' || filter === 'channels') && on('live')) {
       var all = (L.mixList ? L.mixList('search') : L.data.channels);
       for (var i = 0; i < all.length && nCh + nIn < 300; i++) {
         var c = all[i];
@@ -223,7 +242,8 @@ var Search = (function () {
         } else add({ c: c, raw: x || c.n }, x || c.n, 'inname');
       }
     }
-    if (filter !== 'channels' && filter !== 'movies') {
+    var vodOnly = filter === 'movies' || filter === 'shows';
+    if (filter !== 'channels' && !vodOnly && on('live')) {
       find(q, { mine: true }).slice(0, 600).forEach(function (r) {
         if (r.p.ev && seenEv[r.p.t.toLowerCase() + '|' + r.p.s]) return;
         var p = r.p, on = p.s <= now && p.e > now;
@@ -233,7 +253,9 @@ var Search = (function () {
         add(r, p.t, on ? 'now' : p.s > now ? 'later' : 'replay', p.e <= now ? -p.s : p.s);
       });
     }
-    if (filter === 'all' || filter === 'movies') {
+    // Movies, shows or both: what the filter asks for, of what Search looks through.
+    var kinds = { movie: on('movie') && filter !== 'shows', series: on('series') && filter !== 'movies' };
+    if ((filter === 'all' || vodOnly) && (kinds.movie || kinds.series)) {
       var vs = [];
       // A TV short of memory: the helper's matches (they arrive a moment later), not every title.
       var lean = Vod.lean && Vod.lean(), portal = !lean && Vod.portalSearch && Vod.portalSearch();
@@ -245,6 +267,7 @@ var Search = (function () {
         pool = pool.concat(remoteVod.items.filter(function (x) { return !seen[x.kind + ':' + x.it.id]; }));
       }
       pool.forEach(function (x) {
+        if (!kinds[x.kind]) return;
         var t = x.it.name || '', m = quality(t, q, word);
         if (m >= 0) vs.push({ x: x, m: m, len: t.length });
       });
@@ -256,11 +279,11 @@ var Search = (function () {
     var out = cand.slice(0, 500).map(function (x) { return x.it; });
     var vst = Vod.searchState;
     vl.empty = filter === 'channels' ? 'No channel has that name.' :
-      filter === 'movies' ? (vst === 'loading' ? 'Loading your movies and shows…' : vst === 'none' ? 'This provider has no movies or shows.' : 'No movie or show has that name.') :
+      vodOnly ? (vst === 'loading' ? 'Loading your movies and shows…' : vst === 'none' ? 'This provider has no movies or shows.' : filter === 'shows' ? 'No show has that name.' : 'No movie has that name.') :
       (Epg.xml ? 'Nothing found.  Programmes are searchable once the guide has loaded them.' : 'Nothing found.  Programmes are searchable once the guide has loaded them (add an XMLTV guide in Settings > Guide to search every channel).');
     vl.setItems(out, 0);
     if (zone === 'list' && !out.length) { zone = 'chips'; paint(); }
-    if (filter !== 'channels' && filter !== 'movies') inDescriptions(q, out);
+    if (filter !== 'channels' && !vodOnly && on('live')) inDescriptions(q, out);
   }
   /* Then programmes that have it only in their description (a local station's "NFL Football" says
      "Minnesota Vikings at Detroit Lions" there).  Found a moment later, and added after the rest. */
@@ -413,12 +436,15 @@ var Search = (function () {
     return true;
   }
 
-  // q: open with this search already typed (the watchlist's "Show in search").
-  function open(q) {
+  /* q: open with this search already typed (the watchlist's "Show in search").  only: one filter to open on
+     ('movies' or 'shows' from Yellow on their home), with the box ready to type. */
+  function open(q, only) {
     if (!built) build();
+    chips();
     zone = 'input';
     UI.setHandler(keys);
     if (typeof q === 'string') { input.value = q; filter = 'later'; zone = 'list'; }
+    if (only && FILTERS.some(function (f) { return f[0] === only; })) { filter = only; if (typeof q !== 'string') input.value = ''; }
     if (!input.value) history(); else run();
     // Back to Search after watching something from it: on the results, at the one picked, not in the
     // keyboard again (issue #63).

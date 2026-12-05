@@ -3651,5 +3651,11 @@ I18n.add('uk', {
   "{n} left out: more at once than your provider allows": ["{n} пропущено: більше одночасно, ніж дозволяє провайдер", "{n} пропущено: більше одночасно, ніж дозволяє провайдер", "{n} пропущено: більше одночасно, ніж дозволяє провайдер"],
   "{n} recorded": ["{n} записано", "{n} записано", "{n} записано"],
   "{n} scheduled": ["{n} заплановано", "{n} заплановано", "{n} заплановано"],
-  "Starts at": "Початок о"
+  "Starts at": "Початок о",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "Назви каналів і кожна передача, яку завантажив гід.  Якщо вимкнути, Пошук знаходить лише фільми й серіали.",
+  "Channels and the guide in Search": "Канали й гід у Пошуку",
+  "Movies in Search": "Фільми в Пошуку",
+  "Shows in Search": "Серіали в Пошуку",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "Фільми вашого провайдера.  Жовта кнопка на головній Фільмів шукає лише фільми.",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "Серіали вашого провайдера.  Жовта кнопка на головній Серіалів шукає лише серіали."
 });

@@ -3666,5 +3666,11 @@ I18n.add('de', {
   "{n} left out: more at once than your provider allows": ["{n} ausgelassen: mehr gleichzeitig, als dein Anbieter erlaubt", "{n} ausgelassen: mehr gleichzeitig, als dein Anbieter erlaubt"],
   "{n} recorded": ["{n} aufgenommen", "{n} aufgenommen"],
   "{n} scheduled": ["{n} geplant", "{n} geplant"],
-  "Starts at": "Beginnt um"
+  "Starts at": "Beginnt um",
+  "Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.": "Sendernamen und jede Sendung, die der Guide geladen hat.  Aus, findet die Suche nur Filme und Serien.",
+  "Channels and the guide in Search": "Sender und Guide in der Suche",
+  "Movies in Search": "Filme in der Suche",
+  "Shows in Search": "Serien in der Suche",
+  "Your provider's movies.  Yellow on the Movies home searches only movies.": "Die Filme deines Anbieters.  Gelb auf der Filme-Startseite sucht nur Filme.",
+  "Your provider's shows.  Yellow on the Shows home searches only shows.": "Die Serien deines Anbieters.  Gelb auf der Serien-Startseite sucht nur Serien."
 });
