@@ -3547,5 +3547,7 @@ I18n.add('hr', {
   "the provider calls it {x}": "pružatelj je zove {x}",
   "Order movie categories": "Redoslijed kategorija filmova",
   "Order show categories": "Redoslijed kategorija serija",
-  "No storage to record to": "Nema prostora za snimanje"
+  "No storage to record to": "Nema prostora za snimanje",
+  "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "Automatski koristi mrežnog pomoćnika: dio TiviBroa koji radi u pozadini na uređaju i dohvaća kanale, vodič i streamove za aplikaciju.  Izravno pita pružatelja ravno iz aplikacije, što radi samo sa poslužiteljima koji to dopuštaju.  Popisi kanala i dalje se učitavaju preko pomoćnika kad radi, kako veliki popis ne bi zatvorio TiviBro.",
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Zatim se sam zatvori.  Kad TiviBro nije na zaslonu, uređaj umjesto toga prikazuje obavijest, koja ostaje dok je ne otvorite ili obrišete."
 });

@@ -4142,5 +4142,7 @@ I18n.add('pt-BR', {
   "the provider calls it {x}": "o provedor chama de {x}",
   "Order movie categories": "Ordenar categorias de filmes",
   "Order show categories": "Ordenar categorias de séries",
-  "No storage to record to": "Sem espaço para gravar"
+  "No storage to record to": "Sem espaço para gravar",
+  "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "Automático usa o assistente de rede: uma parte do TiviBro que roda em segundo plano no aparelho e busca seus canais, o guia e as transmissões para o app.  Direto pede ao provedor direto pelo app, o que só funciona com servidores que permitem.  As listas de canais continuam carregando pelo assistente quando ele está rodando, para que uma lista grande não feche o TiviBro.",
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Depois ela fecha sozinha.  Quando o TiviBro não está na tela, o aparelho mostra uma notificação, que fica até você abrir ou limpar."
 });

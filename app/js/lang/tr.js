@@ -3560,5 +3560,7 @@ I18n.add('tr', {
   "the provider calls it {x}": "sağlayıcıdaki adı: {x}",
   "Order movie categories": "Film kategorilerini sırala",
   "Order show categories": "Dizi kategorilerini sırala",
-  "No storage to record to": "Kayıt için depolama yok"
+  "No storage to record to": "Kayıt için depolama yok",
+  "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "Otomatik, ağ yardımcısını kullanır: TiviBro'nun kutuda arka planda çalışan ve uygulama için kanallarınızı, rehberi ve yayınları getiren parçası.  Doğrudan, sağlayıcıya doğrudan uygulamadan sorar; bu yalnızca izin veren sunucularla çalışır.  Kanal listeleri yardımcı çalışırken yine onun üzerinden yüklenir, böylece büyük bir liste TiviBro'yu kapatmaz.",
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Sonra kendiliğinden kapanır.  TiviBro ekranda değilken kutu bunun yerine bir bildirim gösterir; açana ya da silene kadar kalır."
 });

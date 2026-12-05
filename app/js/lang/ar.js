@@ -3547,5 +3547,7 @@ I18n.add('ar', {
   "the provider calls it {x}": "يسميها المزوّد {x}",
   "Order movie categories": "ترتيب فئات الأفلام",
   "Order show categories": "ترتيب فئات المسلسلات",
-  "No storage to record to": "لا توجد مساحة للتسجيل"
+  "No storage to record to": "لا توجد مساحة للتسجيل",
+  "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "يستخدم «تلقائي» مساعد الشبكة: جزء من TiviBro يعمل في الخلفية على الجهاز ويجلب قنواتك والدليل والبث للتطبيق.  «مباشر» يطلب من المزوّد مباشرة من التطبيق، ولا يعمل ذلك إلا مع الخوادم التي تسمح به.  تظل قوائم القنوات تُحمَّل عبر المساعد عندما يعمل، كي لا تغلق قائمة كبيرة TiviBro.",
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "ثم يُغلق من تلقاء نفسه.  عندما لا يكون TiviBro على الشاشة، يعرض الجهاز إشعارًا بدلًا من ذلك، يبقى حتى تفتحه أو تمسحه."
 });

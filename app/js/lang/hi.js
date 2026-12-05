@@ -3547,5 +3547,7 @@ I18n.add('hi', {
   "the provider calls it {x}": "प्रदाता इसे {x} कहता है",
   "Order movie categories": "फ़िल्म श्रेणियों का क्रम",
   "Order show categories": "शो श्रेणियों का क्रम",
-  "No storage to record to": "रिकॉर्ड करने के लिए कोई स्टोरेज नहीं"
+  "No storage to record to": "रिकॉर्ड करने के लिए कोई स्टोरेज नहीं",
+  "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "स्वचालित नेटवर्क सहायक का उपयोग करता है: TiviBro का एक हिस्सा जो बॉक्स पर पृष्ठभूमि में चलता है और ऐप के लिए आपके चैनल, गाइड और स्ट्रीम लाता है।  सीधे ऐप से सीधे प्रदाता से माँगता है, जो केवल उन सर्वरों के साथ काम करता है जो इसकी अनुमति देते हैं।  सहायक चलने पर चैनल सूचियाँ फिर भी उसी से लोड होती हैं, ताकि बड़ी सूची TiviBro को बंद न करे।",
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "फिर यह अपने आप बंद हो जाता है।  जब TiviBro स्क्रीन पर नहीं होता, तो बॉक्स इसके बजाय एक सूचना दिखाता है, जो तब तक रहती है जब तक आप उसे खोलें या हटाएँ नहीं।"
 });

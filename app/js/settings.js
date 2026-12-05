@@ -237,7 +237,9 @@ var Settings = (function () {
     if (own.length) out.push(action('Channels with their own format', own.slice(0, 4).map(function (k) { var c = L.find(k); return c ? L.name(c) + ': ' + (Store.edits.streamFmt[k] === 'hls' ? 'HLS' : 'MPEG-TS') : ''; }).filter(Boolean).join(',  ') + (own.length > 4 ? '  …' : ''), function () {
       UI.confirm('Use the setting above for every channel?', 'Clear ' + own.length + (own.length === 1 ? ' channel' : ' channels'), function () { Store.edits.streamFmt = {}; Store.saveEdits(); build(); U.toast('Every channel uses the setting above'); });
     }, function () { return String(own.length); }));
-    out.push(choice('Connection', 'Automatic uses the network helper: a part of TiviBro that runs in the background on the TV and fetches your channels, guide and streams for the app.  webOS needs it for most providers.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can\'t close TiviBro.',
+    // A box needs no word about webOS (two literal texts, so both are translated).
+    out.push(choice('Connection', onBox() ? T('Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can\'t close TiviBro.')
+      : T('Automatic uses the network helper: a part of TiviBro that runs in the background on the TV and fetches your channels, guide and streams for the app.  webOS needs it for most providers.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can\'t close TiviBro.'),
       ['auto', 'direct'], ['Automatic (recommended)', 'Direct'], function () { return s.network || 'auto'; }, function (v) { s.network = v; save(); Views.pipRestart(); }));
     out.push(info('Network helper', Net.port ? 'running' : 'not running'));
     out.push(choice('HDR and Dolby Vision', 'Automatic plays Dolby Vision through the TV player, which switches the screen into Dolby Vision itself, and keeps HDR10 and HLG on the built-in player for its steadier buffering.  Choose TV player for all HDR if HDR pictures look washed out or grey.',
@@ -332,7 +334,8 @@ var Settings = (function () {
     /* Turned on while the TV's player has the sound: the stream starts again on TiviBro's (Player.resync).  On
        TiviBro's player already, Dialog.set changed it in place. */
     // The converter takes the setting when the stream starts: what plays starts again with it.
-    function dialogMoved() { if (typeof Player !== 'undefined' && Player.current && Player.resync) Player.resync(); }
+    // Through Views when it's there: a channel in the rewind buffer has to leave it for the boost (Views.soundChanged).
+    function dialogMoved() { if (typeof Views !== 'undefined' && Views.soundChanged) Views.soundChanged(); else if (typeof Player !== 'undefined' && Player.current && Player.resync) Player.resync(); }
     // Dialogue boost, night mode and even volume (dialog.js): last, after Audio sync, so the rows above keep their places for the phone app.
     if (typeof Dialog !== 'undefined') {
       out.push(head('Dialogue'));
@@ -2371,7 +2374,7 @@ var Settings = (function () {
     var s = S(), out = [head('When a reminder comes')], rem = Remind.list();
     out.push(choice('Remind me before start', '', [0, 1, 2, 5, 10], ['At start', '1 minute', '2 minutes', '5 minutes', '10 minutes'], function () { return +s.remindBefore; }, function (v) { s.remindBefore = v; save(); }));
     out.push(choice('When a reminder starts', '', ['ask', 'switch'], ['Ask me', 'Switch to the channel'], function () { return s.remindAction === 'switch' ? 'switch' : 'ask'; }, function (v) { s.remindAction = v; save(); }));
-    out.push(choice('Reminder question stays for', 'Then it closes by itself, in TiviBro and on the TV\'s own alert when TiviBro isn\'t on screen.', [10, 20, 30, 60], ['10 seconds', '20 seconds', '30 seconds', '1 minute'], function () { return +s.remindTimeout || 10; }, function (v) { s.remindTimeout = v; save(); }));
+    out.push(choice('Reminder question stays for', onBox() ? T('Then it closes by itself.  When TiviBro isn\'t on screen, the box shows a notification instead, which stays until you open or clear it.') : T('Then it closes by itself, in TiviBro and on the TV\'s own alert when TiviBro isn\'t on screen.'), [10, 20, 30, 60], ['10 seconds', '20 seconds', '30 seconds', '1 minute'], function () { return +s.remindTimeout || 10; }, function (v) { s.remindTimeout = v; save(); }));
     /* On a box: Android lets a reminder open TiviBro over another app only with "Display over other apps" on for it
        (android/tv Reminders.kt); else the reminder is only a notification, which Google TV doesn't pop up. */
     if (onBox() && Platform.overlay() !== null) out.push(tvOnly(action('Open TiviBro for reminders', 'When TiviBro isn\'t on screen, a reminder can open it on the channel only with Display over other apps allowed for TiviBro.  Press OK to open that setting.',

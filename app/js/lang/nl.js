@@ -3560,5 +3560,7 @@ I18n.add('nl', {
   "the provider calls it {x}": "de aanbieder noemt het {x}",
   "Order movie categories": "Filmcategorieën ordenen",
   "Order show categories": "Seriecategorieën ordenen",
-  "No storage to record to": "Geen opslag om op te nemen"
+  "No storage to record to": "Geen opslag om op te nemen",
+  "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "Automatisch gebruikt de netwerkhelper: een deel van TiviBro dat op de achtergrond op de box draait en je zenders, gids en streams voor de app ophaalt.  Direct vraagt de aanbieder rechtstreeks vanuit de app, wat alleen werkt met servers die dat toestaan.  Zenderlijsten laden nog steeds via de helper als die draait, zodat een grote lijst TiviBro niet sluit.",
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Daarna sluit hij vanzelf.  Als TiviBro niet in beeld is, toont de box in plaats daarvan een melding, die blijft tot je hem opent of wist."
 });

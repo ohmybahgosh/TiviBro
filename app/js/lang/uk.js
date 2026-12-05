@@ -3547,5 +3547,7 @@ I18n.add('uk', {
   "the provider calls it {x}": "у провайдера: {x}",
   "Order movie categories": "Порядок категорій фільмів",
   "Order show categories": "Порядок категорій серіалів",
-  "No storage to record to": "Немає куди записувати"
+  "No storage to record to": "Немає куди записувати",
+  "Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can't close TiviBro.": "«Автоматично» використовує мережевий помічник: частину TiviBro, що працює у фоні на приставці й завантажує канали, телегід і потоки для застосунку.  «Напряму» звертається до провайдера просто із застосунку, це працює лише із серверами, які це дозволяють.  Списки каналів усе одно завантажуються через помічник, коли він працює, щоб великий список не закрив TiviBro.",
+  "Then it closes by itself.  When TiviBro isn't on screen, the box shows a notification instead, which stays until you open or clear it.": "Потім він закривається сам.  Коли TiviBro не на екрані, приставка показує натомість сповіщення, яке лишається, доки ви його не відкриєте чи не змахнете."
 });

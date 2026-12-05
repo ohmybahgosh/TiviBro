@@ -2937,7 +2937,7 @@ var Views = (function () {
     if (id === 'dialog') {
       var was = Dialog.fx();
       Dialog.set(a.level != null ? String(a.level) : null, a.night != null ? !!a.night : null, a.even != null ? !!a.even : null);
-      if (Player.current && JSON.stringify(was) !== JSON.stringify(Dialog.fx())) Player.resync();
+      if (Player.current && JSON.stringify(was) !== JSON.stringify(Dialog.fx())) soundChanged();
       U.toast(T('Dialogue boost: {x}', { x: Dialog.label() }), 3000);
     } else if (id === 'audio') {
       var t = Player.audioTracks()[+a.i];
@@ -3082,12 +3082,22 @@ var Views = (function () {
      or this movie.  The OSD steps aside while it's open so the lips stay in sight. */
   /* Dialogue boost, night mode and even volume (dialog.js), while something plays: the level, and the two switches.
      Heard at once on TiviBro's own player; from the TV's, the stream starts again on TiviBro's. */
+  /* Dialogue boost, night mode or even volume changed: what plays starts again with it.  A live channel in the rewind
+     buffer (live pause) starts again from the channel itself, since the converter reads the channel and the buffer
+     is off while those are on (tsAlways); turned off again, it goes back into the buffer.  Before, the channel stayed
+     in the buffer and the boost never came (seen on a Shield with live pause on). */
+  function soundChanged() {
+    if (!Player.current) return;
+    var buffered = !!(tsh && tsh.always);
+    if (mode === 'live' && playing && !(tsh && tsh.keep) && buffered !== !!tsAlways()) startChannel(playing, false);
+    else Player.resync();
+  }
   function dialogMenu() {
     var pick = function (lvl, night, even) {
       var was = Dialog.fx();
       Dialog.set(lvl, night, even);
       // The converter takes the setting when the stream starts, so what plays starts again with it.
-      if (Player.current && JSON.stringify(was) !== JSON.stringify(Dialog.fx())) Player.resync();
+      if (Player.current && JSON.stringify(was) !== JSON.stringify(Dialog.fx())) soundChanged();
       U.toast(T('Dialogue boost: {x}', { x: Dialog.label() }), 3000);
     };
     var lvl = Dialog.level(), night = Store.settings.nightMode === true;
@@ -3328,7 +3338,7 @@ var Views = (function () {
     endVod: endVod, get vodMeta() { return mode === 'vod' && vod ? vod.meta : null; },
     pipUpdate: pipUpdate, pipStop: pipStop, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
-    closeNav: closeNav, chanMenu: chanMenu, startChannel: startChannel, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
+    closeNav: closeNav, chanMenu: chanMenu, startChannel: startChannel, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
     manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },

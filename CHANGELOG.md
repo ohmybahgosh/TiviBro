@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Dialogue boost works with live pause on**: turning the boost on while a channel played from the rewind buffer kept the channel in the buffer, and the boost never came.  The channel now starts again through the converter, and goes back into the buffer when the boost is turned off.
+
 ## 0.6.0 (alpha 277, 2026-12-04)
 
 Pre-release: expect rough edges, and keep a backup before installing.
