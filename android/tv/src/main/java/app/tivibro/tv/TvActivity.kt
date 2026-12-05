@@ -68,6 +68,7 @@ class TvActivity : Activity() {
         }
         startUri = linkOf(intent)
         web.addJavascriptInterface(Bridge(this), "TiviBroAndroid")
+        watchKeyboard()
         /* The page's 1920 CSS pixels across the screen: its viewport says initial-scale=1 (right on webOS), which on a
            box with density 2 and a 1920-pixel screen made the page twice the screen's width, only its left half shown.
            The scale from the screen's real width (resources.displayMetrics) wins over the page's. */
@@ -122,6 +123,25 @@ class TvActivity : Activity() {
     }
 
     /** What the page can ask of the app (window.TiviBroAndroid).  Called on the WebView's own thread. */
+    /* Tells the page when the box's keyboard goes away (Back on the keyboard, or its Done), so the search box lets go
+       of focus: a text box that keeps focus with no keyboard up gives the next OK to the keyboard, which then types
+       its first key.  Android 11 and newer (the keyboard's insets); older boxes just don't get the event. */
+    private fun watchKeyboard() {
+        if (android.os.Build.VERSION.SDK_INT < 30) return
+        var up = false
+        web.viewTreeObserver.addOnGlobalLayoutListener {
+            val now = web.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) ?: false
+            if (up && !now) web.evaluateJavascript("window.dispatchEvent(new Event('tivibro-keyboard-gone'))", null)
+            up = now
+        }
+    }
+
+    // The keyboard for the page's focused text box (Bridge.keyboard).
+    fun showKeyboard() {
+        // No web.requestFocus() here: on a Shield it moved the page's focus off the search box.
+        (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(web, 0)
+    }
+
     class Bridge(private val activity: TvActivity) {
         private val app: Context = activity.applicationContext
 
@@ -212,6 +232,9 @@ class TvActivity : Activity() {
 
         /** Open TiviBro when the box turns on (Settings > Playback > The box's player): kept for BootReceiver. */
         @JavascriptInterface fun setBootOpen(on: Boolean) { BootReceiver.setOpen(app, on) }
+
+        /** Brings up the box's keyboard for the page's focused text box (search.js: only when OK is pressed there). */
+        @JavascriptInterface fun keyboard() { activity.runOnUiThread { activity.showKeyboard() } }
 
         /** Leaves TiviBro (the page's Exit). */
         @JavascriptInterface fun exit() { activity.runOnUiThread { activity.finish() } }

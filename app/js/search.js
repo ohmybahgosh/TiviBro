@@ -353,9 +353,19 @@ var Search = (function () {
   function paint() {
     vl.setActive(zone === 'list'); input.classList.toggle('focus', zone === 'input');
     paintChips();
-    if (zone === 'input') input.focus(); else input.blur();
+    if (zone === 'input' && !onBox()) input.focus(); else input.blur();
     hints();
   }
+  /* On an Android box a focused search box takes OK itself: the box's keyboard comes up on the press and then
+     types its first key ("q") when OK is let go.  So on a box the search box is focused only once OK has been let
+     go (UI dispatches OK on release), with the keyboard brought up by the app, and lets go of focus again when
+     the keyboard goes away (TvActivity's 'tivibro-keyboard-gone'). */
+  function onBox() { return typeof Platform !== 'undefined' && !!Platform.box; }
+  function typeNow() {
+    input.focus();
+    if (onBox() && Platform.keyboard) Platform.keyboard();
+  }
+  window.addEventListener('tivibro-keyboard-gone', function () { if (document.activeElement === input) input.blur(); });
   function hints() {
     var it = zone === 'list' && vl.current(), now = Date.now(), ok = 'OK  type';
     if (zone === 'chips') ok = '◀ ▶  what to show';
@@ -382,7 +392,7 @@ var Search = (function () {
     if (zone === 'input') {
       if (a === 'down' || a === 'submit') { zone = 'chips'; paint(); }
       else if (a === 'up') { input.blur(); Views.tabBar(function () { UI.setHandler(keys); zone = 'input'; paint(); }); }
-      else if (a === 'ok') input.focus();
+      else if (a === 'ok') typeNow();
       else if (a === 'back') Views.tabBar(function () { UI.setHandler(keys); zone = 'input'; paint(); });
       return true;
     }

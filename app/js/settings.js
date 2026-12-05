@@ -3830,7 +3830,7 @@ var Settings = (function () {
       else if (id === 'sports') { var n = Teams.followed().length; out = n ? (n === 1 ? T('{n} team', { n: n }) : T('{n} teams', { n: n })) + (s.sportsBar !== false ? '  ·  ' + T('scores on') : '') : T('No teams yet'); }
       else if (id === 'playback') out = s.memSafe ? T('Memory-safe') : '';
       else if (id === 'audio') out = s.subsAuto ? T('Subtitles automatically') : T('Subtitles off');
-      else if (id === 'recording') { var sp = typeof Record !== 'undefined' && Record.space; out = sp ? T('USB drive, {x} free', { x: Math.round(sp.freeMB / 1024) + ' GB' }) : (typeof Record !== 'undefined' && Record.share ? T('Network share') : T('No USB drive')); }
+      else if (id === 'recording') { var sp = typeof Record !== 'undefined' && Record.space; out = sp && onBox() ? T('{d}, {x} free', { d: sp.name || T('The box\'s storage'), x: Math.round(sp.freeMB / 1024) + ' GB' }) : sp ? T('USB drive, {x} free', { x: Math.round(sp.freeMB / 1024) + ' GB' }) : (typeof Record !== 'undefined' && Record.share ? T('Network share') : T('No USB drive')); }
       else if (id === 'reminders') { var r = (Store.edits.reminders || []).length; out = r ? (r === 1 ? T('{n} reminder', { n: r }) : T('{n} reminders', { n: r })) : T('None set'); }
       else if (id === 'servers') out = serversLine();
       else if (id === 'media') { var m = typeof MediaStore !== 'undefined' ? MediaStore.sources().length : 0; out = m ? (m === 1 ? T('{n} library', { n: m }) : T('{n} libraries', { n: m })) : T('No libraries yet'); }
@@ -3852,7 +3852,9 @@ var Settings = (function () {
     var ids = shownIds(), st = homeStatus(), row = 0;
     var top = U.el('div', 'sh-top');
     top.appendChild(U.el('div', 'sh-title', T('Settings')));
-    var find = U.el('div', 'sh-find'); find.appendChild(U.el('span', '', T('Search: subtitles, buffer, clock…'))); find.appendChild(U.el('b', 'k-yellow')); find.appendChild(U.el('em', '', T('Yellow')));
+    var find = U.el('div', 'sh-find'); find.appendChild(U.el('span', '', T('Search: subtitles, buffer, clock…')));
+    // Yellow on a remote that has it; on one without (most Android boxes), OK on the box itself (hitems below).
+    if (Keymap.colors()) { find.appendChild(U.el('b', 'k-yellow')); find.appendChild(U.el('em', '', T('Yellow'))); }
     top.appendChild(find); homeEl.appendChild(top);
     // OK on the box: the home steps aside first, as Yellow does (it stayed over the results and took no keys).
     hitems.push({ el: find, row: row, col: 0, go: function () { homeShow(false); openFind(); } });

@@ -19,6 +19,8 @@ var Platform = (function () {
   function overlay() { try { return A && A.overlay ? !!A.overlay() : null; } catch (e) { return null; } }
   // Open TiviBro when the box turns on (android/tv BootReceiver); nothing off a box.
   function setBootOpen(on) { try { if (A && A.setBootOpen) A.setBootOpen(!!on); } catch (e) {} }
+  // The box's keyboard for the focused text box (search.js); nothing off a box.
+  function keyboard() { try { if (A && A.keyboard) A.keyboard(); } catch (e) {} }
   function askOverlay() { try { return !!(A && A.askOverlay && A.askOverlay()); } catch (e) { return false; } }
   // When the app was installed or updated on the box (ms), 0 when unknown: an update ends the running TiviBro.
   function updatedAt() { try { return A && A.updatedAt ? +A.updatedAt() || 0 : 0; } catch (e) { return 0; } }
@@ -95,6 +97,6 @@ var Platform = (function () {
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
-    device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen
+    device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard
   };
 })();
