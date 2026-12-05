@@ -85,7 +85,7 @@ var App = (function () {
       if (!target) {
         var ld = U.el('div', 'field lang');
         ld.appendChild(U.el('label', '', 'Language'));
-        ld.appendChild(pick(I18n.name(I18n.lang()) + (I18n.setting() === 'auto' ? '  (TV)' : ''), nextLang));
+        ld.appendChild(pick(I18n.name(I18n.lang()) + (I18n.setting() === 'auto' ? (typeof Platform !== 'undefined' && Platform.android ? '  (box)' : '  (TV)') : ''), nextLang));
         setupEl.appendChild(ld); fields.push({ el: ld, kind: 'lang' });
         if (firstDraw) f = 1;
       }
