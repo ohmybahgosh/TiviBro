@@ -2275,5 +2275,9 @@ I18n.add('ru', {
   "{x} has no playlist to copy.": "На {x} нет плейлиста для копирования.",
   "{x} has no playlist yet.": "На {x} пока нет плейлиста.",
   "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "На {x} пока нет плейлиста.  Выберите способ настройки: всё произойдёт на телевизоре само.",
-  "Not now": "Не сейчас"
+  "Not now": "Не сейчас",
+  "Arrows and OK": "Стрелки и OK",
+  "Other page": "Другая страница",
+  "Swipe for more  ›": "Проведите для других кнопок  ›",
+  "‹  Swipe back to the remote": "‹  Проведите назад к пульту"
 });

@@ -412,64 +412,80 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
         confirmButton = { TextButton(onClick = { askOff = false; onPowerOff() }) { Text(tr("Turn off")) } },
         dismissButton = { TextButton(onClick = { askOff = false }) { Text(tr("Cancel")) } },
     )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        // The quick buttons (QuickGrid) over the remote; the Guide moved to the tiles under it (QuickGo).
-        top()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Key(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), { onKey("back") })
-            Key(Icons.Rounded.Home, tr("Home"), { onAction("home") })      // the TV's start screen (the Guide, or Channels)
-            Key(Icons.Rounded.Keyboard, tr("Type a search"), onType)
-            Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad)
-        }
-        Spacer(Modifier.height(16.dp))
-        /* CH and VOL beside the pad, and the play keys in one row under it (design canvas, Remote D): it all fits without
-           the empty band the separate CH, play and VOL row left under the pad, which leaves room for the quick buttons. */
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Pill("CH", { onKey("chup") }, { onKey("chdown") }, Icons.Rounded.KeyboardArrowUp, Icons.Rounded.KeyboardArrowDown)
-            // The pad: arrows round OK.  Hold OK for options, as on the remote.
-            Box(Modifier.size(212.dp).clip(CircleShape).background(Panel).border(1.dp, Line, CircleShape)) {
-                Key(Icons.Rounded.KeyboardArrowUp, tr("Up"), { onKey("up") }, Modifier.align(Alignment.TopCenter).padding(top = 6.dp), color = Color.Transparent)
-                Key(Icons.Rounded.KeyboardArrowDown, tr("Down"), { onKey("down") }, Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp), color = Color.Transparent)
-                Key(Icons.Rounded.KeyboardArrowLeft, tr("Left"), { onKey("left") }, Modifier.align(Alignment.CenterStart).padding(start = 6.dp), color = Color.Transparent)
-                Key(Icons.Rounded.KeyboardArrowRight, tr("Right"), { onKey("right") }, Modifier.align(Alignment.CenterEnd).padding(end = 6.dp), color = Color.Transparent)
-                Key(null, "OK", { onKey("ok") }, Modifier.align(Alignment.Center), size = 86.dp, color = Accent, tint = OnAccent, onLong = { onKey("hold") })
-            }
-            Pill(if (volume != null && volume.level >= 0) "${volume.level}" else "VOL", { onVolume("up") }, { onVolume("down") }, Icons.Rounded.Add, Icons.Rounded.Remove)
-        }
-        Text(tr("Hold OK for options"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Key(Icons.Rounded.FastRewind, tr("Rewind"), { onKey("rew") }, size = 52.dp)
-            Key(Icons.Rounded.PlayArrow, tr("Play or pause"), { onKey("playpause") }, size = 52.dp)
-            Key(Icons.Rounded.FastForward, tr("Fast forward"), { onKey("ff") }, size = 52.dp)
-            Key(if (volume?.muted == true) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, tr("Mute"), { onVolume("mute") }, size = 52.dp,
-                tint = if (volume?.muted == true) Bad else TextHi)
-            Key(Icons.Rounded.Info, tr("Info"), { onKey("info") }, size = 52.dp)
-        }
-        Spacer(Modifier.height(16.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            listOf("red" to Color(0xFFE5484D), "green" to Color(0xFF30A46C), "yellow" to Color(0xFFF5D90A), "blue" to Color(0xFF3E63DD)).forEach { (k, c) ->
-                Box(Modifier.size(width = 60.dp, height = 28.dp).clip(RoundedCornerShape(14.dp)).background(c).clickable(onClickLabel = k) { onKey(k) })
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        bottom()
-        Spacer(Modifier.height(6.dp))
-        // Channel numbers, like the remote's: tap 1 2 to go to 12.  Last goes back to the channel before.
-        var pad by remember { mutableStateOf(false) }
-        TextButton(onClick = { pad = !pad }) { Icon(Icons.Rounded.Dialpad, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(if (pad) tr("Hide numbers") else tr("Channel numbers")) }
-        if (pad) Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("last", "0", "ok")).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    row.forEach { k ->
-                        when (k) {
-                            "last" -> Key(Icons.Rounded.History, tr("Last channel"), { onAction("last") }, size = 60.dp)
-                            "ok" -> Key(null, "OK", { onKey("ok") }, size = 60.dp, color = Accent, tint = OnAccent, text = "OK")
-                            else -> Key(null, k, { onKey("num$k") }, size = 60.dp, text = k)
+    /* Two pages, side by side (swipe, or tap the line at the bottom).  The first is the remote itself and never moves:
+       it sits at the bottom of the screen, its size set by the phone's screen alone, so the pad stays under the thumb
+       whatever shows above it (what's playing, a box to type into).  Everything that comes and goes is on the second. */
+    val pager = androidx.compose.foundation.pager.rememberPagerState { 2 }
+    val scope = rememberCoroutineScope()
+    val screen = androidx.compose.ui.platform.LocalConfiguration.current
+    val padSize = minOf((screen.screenWidthDp - 32 - 2 * 64 - 16).dp, (screen.screenHeightDp * 0.36f).dp, 320.dp).coerceAtLeast(190.dp)
+    Column(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.pager.HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Bottom) { page ->
+            if (page == 0) Column(Modifier.fillMaxSize().padding(16.dp, 4.dp, 16.dp, 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Key(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), { onKey("back") }, size = 60.dp)
+                    Key(Icons.Rounded.Home, tr("Home"), { onAction("home") }, size = 60.dp)      // the TV's start screen (the Guide, or Channels)
+                    Key(Icons.Rounded.Keyboard, tr("Type a search"), onType, size = 60.dp)
+                    Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad, size = 60.dp)
+                }
+                Spacer(Modifier.height(18.dp))
+                // CH and VOL beside the pad; the pad (RemotePad.kt): each quarter of the circle an arrow, OK in the middle.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Pill("CH", { onKey("chup") }, { onKey("chdown") }, Icons.Rounded.KeyboardArrowUp, Icons.Rounded.KeyboardArrowDown)
+                    DPad(padSize, onKey)
+                    Pill(if (volume != null && volume.level >= 0) "${volume.level}" else "VOL", { onVolume("up") }, { onVolume("down") }, Icons.Rounded.Add, Icons.Rounded.Remove)
+                }
+                Text(tr("Hold OK for options"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    Key(Icons.Rounded.PlayArrow, tr("Play or pause"), { onKey("playpause") }, size = 60.dp)
+                    Key(if (volume?.muted == true) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, tr("Mute"), { onVolume("mute") }, size = 60.dp,
+                        tint = if (volume?.muted == true) Bad else TextHi)
+                    Key(Icons.Rounded.Info, tr("Info"), { onKey("info") }, size = 60.dp)
+                }
+            } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                // The quick buttons (QuickGrid), the play keys, the colour keys, the tiles (QuickGo) and channel numbers.
+                top()
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Key(Icons.Rounded.FastRewind, tr("Rewind"), { onKey("rew") }, size = 52.dp)
+                    Key(Icons.Rounded.PlayArrow, tr("Play or pause"), { onKey("playpause") }, size = 52.dp)
+                    Key(Icons.Rounded.FastForward, tr("Fast forward"), { onKey("ff") }, size = 52.dp)
+                    Key(if (volume?.muted == true) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp, tr("Mute"), { onVolume("mute") }, size = 52.dp,
+                        tint = if (volume?.muted == true) Bad else TextHi)
+                    Key(Icons.Rounded.Info, tr("Info"), { onKey("info") }, size = 52.dp)
+                }
+                Spacer(Modifier.height(16.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    listOf("red" to Color(0xFFE5484D), "green" to Color(0xFF30A46C), "yellow" to Color(0xFFF5D90A), "blue" to Color(0xFF3E63DD)).forEach { (k, c) ->
+                        Box(Modifier.size(width = 60.dp, height = 32.dp).clip(RoundedCornerShape(16.dp)).background(c).clickable(onClickLabel = k) { onKey(k) })
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+                bottom()
+                Spacer(Modifier.height(14.dp))
+                // Channel numbers, like the remote's: tap 1 2 to go to 12.  Last goes back to the channel before.
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("last", "0", "ok")).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            row.forEach { k ->
+                                when (k) {
+                                    "last" -> Key(Icons.Rounded.History, tr("Last channel"), { onAction("last") }, size = 60.dp)
+                                    "ok" -> Key(null, "OK", { onKey("ok") }, size = 60.dp, color = Accent, tint = OnAccent, text = "OK")
+                                    else -> Key(null, k, { onKey("num$k") }, size = 60.dp, text = k)
+                                }
+                            }
                         }
                     }
                 }
             }
+        }
+        // Which page, and the way to the other: two dots and a line to tap.
+        Row(Modifier.fillMaxWidth().clickable(onClickLabel = tr("Other page")) { scope.launch { pager.animateScrollToPage(1 - pager.currentPage) } }.padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            repeat(2) { i -> Box(Modifier.padding(horizontal = 4.dp).size(8.dp).clip(CircleShape).background(if (pager.currentPage == i) Accent else Line)) }
+            Spacer(Modifier.width(12.dp))
+            Text(if (pager.currentPage == 0) tr("Swipe for more  ›") else tr("‹  Swipe back to the remote"), color = Muted, style = MaterialTheme.typography.labelMedium)
         }
     }
 }

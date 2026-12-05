@@ -6,6 +6,7 @@
 - **The phone app's remote wakes a box from its screensaver**: on an Android TV or Fire TV box, the box's own screensaver (or TiviBro's) stayed up while the phone's buttons went to TiviBro underneath.  The first press now takes it away, as the box's remote does.
 - **Screensaver footage plays on a Fire TV Stick**: it showed black there.
 - **The shade beside a side menu no longer shows bands** on a big TV.
+- **The phone app's remote: a big pad that stays put**: each quarter of the circle is an arrow (keep one pressed to move along a list), OK in the middle (keep it pressed for options), with Back, Home, CH, VOL, play and mute around it.  It sits at the bottom of the screen and no longer moves when what's playing or the quick buttons change.  Swipe for the second page: the quick buttons, rewind and fast forward, the colour keys and channel numbers.
 - **Back goes to the top before the menu**: scrolled down in Plex (a library's Collections, say), My media, Movies and Shows, On now, Sports, Recordings or the Settings page, Back first goes back up to the top (the tabs above the list, or the first row); Back again opens the menu.  It used to open the menu straight away.
 - **Guides with an https address load on Connection: Direct**: the network helper read them only over http there, so an https guide failed and Guide saving never finished (discussion #36).
 - **Reports after a stuck network helper show what it did last**: the stuck helper's last looks come newest first and in full, so the moments before it stopped reach the report (issue #256).

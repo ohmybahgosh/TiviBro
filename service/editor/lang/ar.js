@@ -2269,5 +2269,9 @@ I18n.add('ar', {
   "{x} has no playlist to copy.": "لا توجد على {x} قائمة تشغيل لنسخها.",
   "{x} has no playlist yet.": "لا توجد على {x} قائمة تشغيل بعد.",
   "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "لا توجد على {x} قائمة تشغيل بعد.  اختر طريقة الإعداد: كل شيء يحدث على التلفزيون وحده.",
-  "Not now": "ليس الآن"
+  "Not now": "ليس الآن",
+  "Arrows and OK": "الأسهم وOK",
+  "Other page": "الصفحة الأخرى",
+  "Swipe for more  ›": "اسحب للمزيد  ›",
+  "‹  Swipe back to the remote": "‹  اسحب للرجوع إلى جهاز التحكم"
 });

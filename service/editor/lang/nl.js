@@ -2269,5 +2269,9 @@ I18n.add('nl', {
   "{x} has no playlist to copy.": "{x} heeft geen afspeellijst om te kopiëren.",
   "{x} has no playlist yet.": "{x} heeft nog geen afspeellijst.",
   "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "{x} heeft nog geen afspeellijst.  Kies hoe je het instelt: alles gebeurt vanzelf op de tv.",
-  "Not now": "Niet nu"
+  "Not now": "Niet nu",
+  "Arrows and OK": "Pijlen en OK",
+  "Other page": "Andere pagina",
+  "Swipe for more  ›": "Veeg voor meer  ›",
+  "‹  Swipe back to the remote": "‹  Veeg terug naar de afstandsbediening"
 });

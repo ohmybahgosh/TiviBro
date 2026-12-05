@@ -2269,5 +2269,9 @@ I18n.add('de', {
   "Your playlists with their logins, channel edits, favorites, groups and settings.  TiviBro opens on {x} for a moment if it isn't open, and restarts on {y}.": "Deine Playlists mit ihren Logins, Senderänderungen, Favoriten, Gruppen und Einstellungen.  TiviBro öffnet sich kurz auf {x}, falls es nicht offen ist, und startet auf {y} neu.",
   "{x} has no playlist to copy.": "{x} hat keine Playlist zum Kopieren.",
   "{x} has no playlist yet.": "{x} hat noch keine Playlist.",
-  "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "{x} hat noch keine Playlist.  Wähle, wie du es einrichten willst: alles passiert von selbst am TV."
+  "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "{x} hat noch keine Playlist.  Wähle, wie du es einrichten willst: alles passiert von selbst am TV.",
+  "Arrows and OK": "Pfeile und OK",
+  "Other page": "Andere Seite",
+  "Swipe for more  ›": "Wischen für mehr  ›",
+  "‹  Swipe back to the remote": "‹  Zurück zur Fernbedienung wischen"
 });

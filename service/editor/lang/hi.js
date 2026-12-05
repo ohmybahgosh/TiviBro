@@ -2269,5 +2269,9 @@ I18n.add('hi', {
   "{x} has no playlist to copy.": "{x} पर कॉपी करने के लिए कोई प्लेलिस्ट नहीं है।",
   "{x} has no playlist yet.": "{x} पर अभी कोई प्लेलिस्ट नहीं है।",
   "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "{x} पर अभी कोई प्लेलिस्ट नहीं है।  चुनें कि इसे कैसे सेट अप करना है: सब कुछ TV पर अपने आप होगा।",
-  "Not now": "अभी नहीं"
+  "Not now": "अभी नहीं",
+  "Arrows and OK": "तीर और OK",
+  "Other page": "दूसरा पेज",
+  "Swipe for more  ›": "और के लिए स्वाइप करें  ›",
+  "‹  Swipe back to the remote": "‹  रिमोट पर वापस जाने के लिए स्वाइप करें"
 });

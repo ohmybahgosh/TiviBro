@@ -2269,5 +2269,9 @@ I18n.add('hr', {
   "{x} has no playlist to copy.": "{x} nema playlistu za kopiranje.",
   "{x} has no playlist yet.": "{x} još nema playlistu.",
   "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "{x} još nema playlistu.  Odaberi kako ga postaviti: sve se događa samo na TV-u.",
-  "Not now": "Ne sada"
+  "Not now": "Ne sada",
+  "Arrows and OK": "Strelice i OK",
+  "Other page": "Druga stranica",
+  "Swipe for more  ›": "Povuci za više  ›",
+  "‹  Swipe back to the remote": "‹  Povuci natrag na daljinski"
 });

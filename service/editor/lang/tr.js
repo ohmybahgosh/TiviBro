@@ -2269,5 +2269,9 @@ I18n.add('tr', {
   "{x} has no playlist to copy.": "{x} cihazında kopyalanacak oynatma listesi yok.",
   "{x} has no playlist yet.": "{x} cihazında henüz oynatma listesi yok.",
   "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "{x} cihazında henüz oynatma listesi yok.  Nasıl kurulacağını seçin: her şey TV'de kendiliğinden olur.",
-  "Not now": "Şimdi değil"
+  "Not now": "Şimdi değil",
+  "Arrows and OK": "Oklar ve OK",
+  "Other page": "Diğer sayfa",
+  "Swipe for more  ›": "Daha fazlası için kaydırın  ›",
+  "‹  Swipe back to the remote": "‹  Kumandaya dönmek için kaydırın"
 });

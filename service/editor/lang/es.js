@@ -2275,5 +2275,9 @@ I18n.add('es', {
   "{x} has no playlist to copy.": "{x} no tiene ninguna lista que copiar.",
   "{x} has no playlist yet.": "{x} todavía no tiene ninguna lista.",
   "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "{x} todavía no tiene ninguna lista.  Elige cómo configurarla: todo pasa solo en la TV.",
-  "Not now": "Ahora no"
+  "Not now": "Ahora no",
+  "Arrows and OK": "Flechas y OK",
+  "Other page": "Otra página",
+  "Swipe for more  ›": "Desliza para ver más  ›",
+  "‹  Swipe back to the remote": "‹  Desliza para volver al control"
 });

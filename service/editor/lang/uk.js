@@ -2269,5 +2269,9 @@ I18n.add('uk', {
   "{x} has no playlist to copy.": "На {x} немає плейлиста для копіювання.",
   "{x} has no playlist yet.": "На {x} ще немає плейлиста.",
   "{x} has no playlist yet.  Pick how to set it up: everything happens on the TV by itself.": "На {x} ще немає плейлиста.  Виберіть спосіб налаштування: усе відбудеться на ТВ само.",
-  "Not now": "Не зараз"
+  "Not now": "Не зараз",
+  "Arrows and OK": "Стрілки та OK",
+  "Other page": "Інша сторінка",
+  "Swipe for more  ›": "Проведіть, щоб побачити більше  ›",
+  "‹  Swipe back to the remote": "‹  Проведіть назад до пульта"
 });
