@@ -83,8 +83,15 @@ jobs:
           # The Android TV APK: the same app, signed with the same key, with the TV face (android/tv) for 64-bit and
           # 32-bit ARM boxes (a Shield is 64-bit, Fire TV sticks run 32-bit).  Phones keep the small phone APK; the
           # updater gives each its own (proto/AppUpdate.kt mine).
-          TB_TV=1 TB_TV_ABIS=arm64-v8a,armeabi-v7a gradle --no-daemon assembleRelease
+          # Its build number is 100000 more than the phone's: Google Play wants each build of the app numbered apart, and
+          # a box with the GitHub APK and one from Play's TV track (below) can then each update over the other.
+          TV_CODE=$((100000 + TB_VERSION_CODE))
+          TB_VERSION_CODE=$TV_CODE TB_TV=1 TB_TV_ABIS=arm64-v8a,armeabi-v7a gradle --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "../dist-apk/tivibro-tv-${{ steps.v.outputs.name }}.apk"
+          # The bundle for Google Play's Android TV track (leanback required, Play's own updates): kept with this run's
+          # files until the Android TV form factor is turned on in Play Console (android/README.md).
+          TB_VERSION_CODE=$TV_CODE TB_TV=1 TB_PLAY_TV=1 TB_STORE=play gradle --no-daemon bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab "../dist-apk/tivibro-tv-${{ steps.v.outputs.name }}-play.aab"
           rm -f "${TB_KEYSTORE:-/nonexistent}"
           ls -la ../dist-apk
 

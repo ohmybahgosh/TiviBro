@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bundle for Google Play's Android TV track (TB_PLAY_TV=1 with TB_TV=1 and TB_STORE=play, app/build.gradle.kts):
+     as the Play build (src/play), and the TV launcher required, so Play offers it to TVs and boxes only.  Merged over
+     the main manifest for release builds only. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-feature android:name="android.software.leanback" android:required="true" tools:replace="android:required" />
+</manifest>

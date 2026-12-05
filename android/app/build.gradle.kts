@@ -15,6 +15,9 @@ val forPlay = tbStore == "play"
 // TB_TV=1 (or -PtvFace=1): the TV face goes in too (android/tv: TiviBro itself on an Android TV box).  Off by default
 // while it's being built, so the released phone app has none of it.
 val tvFace = System.getenv("TB_TV") == "1" || (project.findProperty("tvFace")?.toString() == "1")
+// TB_PLAY_TV=1: the bundle for Google Play's Android TV track (with TB_TV=1 and TB_STORE=play): leanback required, so
+// Play gives it to TVs and boxes only, while phones keep the phone bundle on the other tracks.
+val playTv = System.getenv("TB_PLAY_TV") == "1"
 
 android {
     namespace = "app.tivibro.phone"
@@ -81,7 +84,7 @@ android {
     sourceSets["main"].assets.srcDir("build/generated/editorAssets")
     // The TV face's side in this app (src/tv: its updates through this app's updater), only with the TV face.
     if (tvFace) sourceSets["main"].java.srcDir("src/tv/java")
-    if (forPlay) sourceSets["release"].manifest.srcFile("src/play/AndroidManifest.xml")
+    if (forPlay) sourceSets["release"].manifest.srcFile(if (playTv) "src/playtv/AndroidManifest.xml" else "src/play/AndroidManifest.xml")
 }
 
 val copyEditor by tasks.registering(Copy::class) {
