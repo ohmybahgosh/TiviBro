@@ -724,7 +724,7 @@ var Player = (function () {
   var REFUSED = { 'ac-3': 'ac3', 'ec-3': 'eac3', dtsc: 'dts', 'dts': 'dts', mlpa: 'truehd' };
   function soundRefused(detail, my) {
     var m = /codecs=["']?([a-z0-9.-]+)/i.exec(String(detail && detail.message ? detail.message : detail || '')), codec = m && REFUSED[m[1].toLowerCase()];
-    if (!codec || typeof Platform === 'undefined' || !Platform.android || !cur || !cur.live || cur.timeshift || !window.Convert || !Convert.on()) return false;
+    if (!codec || !(typeof Platform !== 'undefined' && Platform.android) || !cur || !cur.live || cur.timeshift || !window.Convert || !Convert.on()) return false;
     // Already asked (the stream's details came first, media above): this engine waits for the converter's answer.
     if (cur.convTried) return !!cur.convAsking;
     cur.convTried = true; cur.convAsking = true;
