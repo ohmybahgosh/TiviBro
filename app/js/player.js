@@ -1575,6 +1575,11 @@ var Player = (function () {
       // reconnect never sits for long).
       var need = cur.boost && cur.everPlayed && cur.starved ? Math.min(Math.max(p.prebuffer, refillGoal()), p.prebuffer + 2) : p.prebuffer;
       var ready = video.readyState >= 2 && (ahead >= need || now - st.at > (cur.server ? SERVER_QUIET : 4000) + need * 1000);
+      /* Already playing (its clock has run on a second since the first picture): it shows, so it has started.  The box's
+         own player plays as soon as it can, and a window brought to fullscreen before its start ended waited for the
+         fullscreen cushion with "Tuning" over the moving picture for 4 to 5 s. */
+      if (st.clock0 == null && video.readyState >= 2) st.clock0 = video.currentTime;
+      if (!ready && st.clock0 != null && !video.paused && video.currentTime - st.clock0 > 1) ready = true;
       // A movie resuming part way through: the TV player buffers at the new spot after the seek (not one a server
       // converts: that waits for its cushion like any start).
       if (cur.startAt && isFile() && !cur.server && video.readyState >= 1) ready = true;
