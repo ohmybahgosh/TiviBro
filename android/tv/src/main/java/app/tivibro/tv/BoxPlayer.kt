@@ -303,6 +303,19 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         web.setBackgroundColor(Color.TRANSPARENT)
         p.setMediaItem(MediaItem.fromUri(url)); p.playWhenReady = true; p.prepare()
     }
+    /* Multiview's sound moved between boxes without tuning anything again (multiview.js hear): the box given the
+       sound decodes its audio track and plays it, the one it left stops decoding it.  Retuning both channels to
+       swap them went black for a few seconds, and briefly needed a provider connection more than the boxes use. */
+    fun tileSound(id: String, on: Boolean) {
+        val t = tiles[id] ?: return
+        t.player.trackSelectionParameters = t.player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !on).build()
+        t.player.volume = if (on) 1f else 0f
+    }
+    /** The main video's sound off or back (Multiview's sound in another box), the same way. */
+    fun sound(on: Boolean) {
+        val p = player ?: return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !on).build()
+    }
     /** Where the box is on the page (its CSS pixels and the page's width, as [rect]). */
     fun tileRect(id: String, x: Double, y: Double, w: Double, h: Double, pageWidth: Double) {
         val t = tiles[id] ?: return

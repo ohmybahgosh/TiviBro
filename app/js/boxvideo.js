@@ -216,11 +216,11 @@ var BoxVideo = (function () {
     if (a.text) Object.keys(a.text).forEach(function (id) { if (typeof Subs !== 'undefined' && Subs.retire) Subs.retire(a.text[id]); else a.text[id].mode = 'disabled'; });
     Platform.box.stop();
   }
+  var tileN = 0;
   /* Multiview's other boxes as videos of their own on a box (android/tv BoxPlayer tiles), without sound: el is the box's
      picture element on the page, kept see-through (with what lies under it) while the box's video plays behind the
-     page where el is.  Returns { el, stop(), state() }; state().err says when it failed (Multiview then falls back
+     page where el is.  Returns { el, stop(), state(), sound(on) }; state().err says when it failed (Multiview then falls back
      to the helper's moving pictures).  null when the box can't. */
-  var tileN = 0;
   function tile(el, url, opts) {
     if (!on() || !Platform.box.tiles) return null;
     var id = 't' + (++tileN), t = { rect: '', hid: [], bg: el.style.background, gone: false };
@@ -238,7 +238,13 @@ var BoxVideo = (function () {
     }
     t.timer = setInterval(placeTile, 500); setTimeout(placeTile, 0);
     return { el: el, state: function () { try { return JSON.parse(Platform.box.tileState(id) || '{}'); } catch (e) { return {}; } },
+      sound: function (on) { if (!t.gone) Platform.box.tileSound(id, on); },
       stop: function () { if (t.gone) return; t.gone = true; clearInterval(t.timer); undo(t.hid); el.style.background = t.bg; Platform.box.tileStop(id); } };
   }
-  return { on: on, attach: attach, detach: detach, cc: cc, tile: tile, get attached() { return !!att; }, get ccSeen() { return !!(att && att.ccSeen); } };
+  // The main video's sound off or back (Multiview's sound from another box): the box's player, or the page's own.
+  function sound(on) {
+    if (att) { if (Platform.box.sound) Platform.box.sound(on); return; }
+    var v = document.getElementById('video'); if (v) v.muted = !on;
+  }
+  return { on: on, attach: attach, detach: detach, cc: cc, tile: tile, sound: sound, get attached() { return !!att; }, get ccSeen() { return !!(att && att.ccSeen); } };
 })();

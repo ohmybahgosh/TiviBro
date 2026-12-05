@@ -76,7 +76,9 @@ var Platform = (function () {
     // Multiview's other boxes as videos of their own: tile(id, url, opts JSON), tileRect, tileStop, tileState JSON.
     tiles: !!A.boxTileOpen, tile: function (id, u, o) { A.boxTileOpen(String(id), u, o || '{}'); },
     tileRect: function (id, x, y, w, h, pw) { A.boxTileRect(String(id), x, y, w, h, pw); }, tileStop: function (id) { A.boxTileStop(String(id)); },
-    tileState: function (id) { try { return A.boxTileState(String(id)); } catch (e) { return '{}'; } }
+    tileState: function (id) { try { return A.boxTileState(String(id)); } catch (e) { return '{}'; } },
+    // Multiview's sound from another box: a tile's sound on or off, the main video's sound off or back.
+    tileSound: function (id, on) { if (A.boxTileSound) A.boxTileSound(String(id), !!on); }, sound: function (on) { if (A.boxSound) A.boxSound(!!on); }
   } : null;
 
   /* Android's WebView draws a video element with no picture as a big grey play button (seen on the Shield: a stopped

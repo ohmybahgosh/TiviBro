@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Multiview on an Android TV or Fire TV box moves the sound without a black box**: OK on another box now just moves the sound there, and every box keeps playing.  It used to tune both channels again, which left a box black for a few seconds.  OK on the box with sound (or Back) goes fullscreen on that channel.
+- **Multiview opened from the guide no longer shows the guide over the boxes** on an Android TV or Fire TV box.
 - **Four-channel Multiview on a Fire TV stick stays up**: on an Android TV or Fire TV box, the other boxes now fetch their channels themselves with a small buffer, and the network helper is kept at TiviBro's own priority while TiviBro is on screen.  On a 1.7 GB Fire TV stick, Android had closed the helper for memory in four-box Multiview.
 - **Subtitle files work on an Android TV or Fire TV box**: a subtitle file sent from the phone or the web editor, or a Plex subtitle file beside the video, said nothing was playing when the box's own player was on.
 - **Report a problem on a box** says the report comes from the box, not the TV.

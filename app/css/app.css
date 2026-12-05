@@ -1818,6 +1818,9 @@ body.full .burn-veil{display:none}
 /* Multiview (multiview.js): the box with sound is the video (the stage, moved into it); the others are pictures. */
 #mv{position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:6;pointer-events:none}
 body.mv-open #osd,body.mv-open #clock,body.mv-open .qpanel{display:none!important}
+/* Multiview over the guide (Hold OK > Watch in Multiview): the screen it was opened from goes, as it does from fullscreen.  On an
+   Android TV box the page is see-through around the boxes' videos, and the guide showed through over them. */
+body.mv-open #app{visibility:hidden}
 .stage.mv{z-index:5;border-radius:10px}
 .stage.mv.mv-wait{visibility:hidden}
 .stage .mv-still{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;z-index:0}

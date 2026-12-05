@@ -13,6 +13,9 @@
 var Multiview = (function () {
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : s; };
   var last = [], open = false, boxes = [], sel = 0, main = -1, root = null, key = '', layout = 2, statT = 0;
+  // On a box: the box whose sound plays when it isn't the main video's (-1: the main video's own; see hear).
+  var heard = -1;
+  function soundBox() { return heard >= 0 ? heard : main; }
   var GAP = 16, TOP = 60, HINTS = 56;
 
   function base() { return typeof Net !== 'undefined' && Net.port && Net.active ? 'http://127.0.0.1:' + Net.port : ''; }
@@ -77,10 +80,10 @@ var Multiview = (function () {
     var tag = b.c && Library.versionTag ? Library.versionTag(b.c) : '';
     var name = b.c ? Library.name(b.c) + (tag ? '  ' + tag : '') : T('Add a channel');
     b.label.textContent = name;
-    if (i === main) b.label.insertAdjacentHTML('afterbegin', '<svg class="mv-snd" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>');
+    if (i === soundBox()) b.label.insertAdjacentHTML('afterbegin', '<svg class="mv-snd" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>');
     if (b.c && i !== main && !b.img) {
       var vid = boxTile(b);
-      if (vid) { b.el.insertBefore(vid.el, b.label); b.img = vid; return; }
+      if (vid) { b.el.insertBefore(vid.el, b.label); b.img = vid; if (i === heard) vid.sound(true); return; }
       var pic = Pic(tileUrl(b.c, 640), function () {
         if (b.img !== pic) return;
         // Once: the helper may have started again since (a new key), or the channel stopped for a moment.
@@ -108,7 +111,7 @@ var Multiview = (function () {
     var ua = c.ua || (Net.uaFor ? Net.uaFor(pl || Store.playlist) : Net.ua) || '';
     var t = BoxVideo.tile(el, viaHelper ? Net.wrap(url, { pl: pl, ua: c.ua || '', hdr: c.hdr || null }) : url, { ua: viaHelper ? '' : ua });
     if (!t) return null;
-    var w = { el: el, video: true, stop: function () { clearInterval(chk); t.stop(); el.remove(); } };
+    var w = { el: el, video: true, sound: t.sound, stop: function () { clearInterval(chk); t.stop(); el.remove(); } };
     var chk = setInterval(function () {
       if (b.img !== w) return clearInterval(chk);
       if (!t.state().err) return;
@@ -183,10 +186,35 @@ var Multiview = (function () {
     setTimeout(go, 4000);
   }
 
-  // The box with sound: its pictures stop first (a provider connection back), then its channel plays as video.
+  /* On an Android TV or Fire TV box, where the other boxes are videos of their own: the sound moves to box i
+     without tuning anything again (the box's tile plays its sound, the main video's goes quiet, or back).  Tuning
+     both channels to swap them left a box black for a few seconds, and needed one provider connection more for
+     a moment.  The channel with sound goes fullscreen when Multiview closes (close).  False when box i can't
+     (pictures on a TV, or no main video): makeMain then swaps the channels as before. */
+  function hear(i) {
+    var b = boxes[i], was = heard >= 0 ? boxes[heard] : null;
+    if (i === main) {
+      if (heard < 0) return false;
+      if (was && was.img && was.img.sound) was.img.sound(false);
+      heard = -1; BoxVideo.sound(true);
+    } else {
+      if (main < 0 || !b || !b.c || !b.img || !b.img.video || !b.img.sound || typeof BoxVideo === 'undefined' || !BoxVideo.sound) return false;
+      if (was && was.img && was.img.sound) was.img.sound(false); else BoxVideo.sound(false);
+      heard = i; b.img.sound(true);
+    }
+    Log.info('multiview', 'Sound from ' + Library.name(boxes[soundBox()].c) + ' (both kept playing)');
+    return true;
+  }
+  // The sound back to the main video (before the boxes are rebuilt, a channel changes or one goes).
+  function unhear() { if (heard >= 0) hear(main); }
+
+  // The box with sound (on a box, when its sound can't just move: hear): its pictures stop first (a provider connection back), then its channel plays as video.
   function makeMain(i) {
     var b = boxes[i];
-    if (!b || !b.c || i === main) return;
+    if (!b || !b.c || i === soundBox()) return;
+    if (hear(i)) return;
+    unhear();
+    if (i === main) return;
     var was = main;
     main = i;
     if (was >= 0 && b.img && roomy(boxes[was], b)) {
@@ -316,6 +344,7 @@ var Multiview = (function () {
       U.toast(T('This login allows {n} connections at once, so another channel from it can\'t play now.  A channel from another playlist can.', { n: most }), 7000);
       return;
     }
+    if (i === main) unhear();               // a new main video comes with its own sound
     if (b.img) { stopPic(b); }
     b.c = c; b.retried = false; b.noTile = false; b.tileWrap = false; b.el.classList.remove('failed');
     if (i === main) { Views.startChannel(c, true); }
@@ -326,11 +355,14 @@ var Multiview = (function () {
   function remove(i) {
     var b = boxes[i], before = filled();
     if (!b.c) return;
+    // The box with sound going: the sound back to the main video; the main one going: the box with sound takes its place.
+    var h = heard;
+    if (i === heard || i === main) unhear();
     if (b.img) { stopPic(b); }
     b.c = null;
     if (i === main) {
       main = -1; Player.stop();
-      var next = boxes.findIndex(function (x) { return x.c; });
+      var next = h >= 0 && h !== i ? h : boxes.findIndex(function (x) { return x.c; });
       if (next >= 0) makeMain(next);
     }
     boxes.forEach(paint);
@@ -342,6 +374,7 @@ var Multiview = (function () {
   function relayout(n) {
     if (n === layout) return;
     if (n < layout && filled() > n) { U.toast(T('Take channels out first (Yellow), so two are left'), 5000); return; }
+    unhear();
     var before = filled(), keep = boxes.filter(function (b) { return b.c; });
     // The box with sound first when going down, so it stays the video; the others keep their order.
     if (n < layout && main >= 0) keep.sort(function (x, y) { return (y === boxes[main]) - (x === boxes[main]); });
@@ -363,7 +396,7 @@ var Multiview = (function () {
   function actions(i) {
     var b = boxes[i];
     UI.menu(b && b.c ? Library.name(b.c) : T('Multiview'), [
-      b && b.c && i !== main ? { label: T('Sound from this box'), action: function () { makeMain(i); boxes.forEach(paint); } } : null,
+      b && b.c && i !== soundBox() ? { label: T('Sound from this box'), action: function () { makeMain(i); boxes.forEach(paint); } } : null,
       { label: b && b.c ? T('Change channel') : T('Add a channel'), action: function () { pick(i); } },
       { label: layout > 2 ? T('Two boxes') : T('Four boxes'), action: function () { relayout(layout > 2 ? 2 : 4); } },
       b && b.c ? { label: T('Take it out'), action: function () { remove(i); } } : null,
@@ -375,7 +408,7 @@ var Multiview = (function () {
     var n = boxes.length, cols = 2, r = Math.floor(sel / cols);
     if (a === 'left' || a === 'right') { var c2 = (sel % cols) + (a === 'right' ? 1 : -1); if (c2 >= 0 && c2 < cols && r * cols + c2 < n) sel = r * cols + c2; }
     else if (a === 'up' || a === 'down') { var s2 = sel + (a === 'down' ? cols : -cols); if (s2 >= 0 && s2 < n) sel = s2; }
-    else if (a === 'ok') { if (!boxes[sel].c) pick(sel); else if (sel !== main) makeMain(sel); else return close(true); }
+    else if (a === 'ok') { if (!boxes[sel].c) pick(sel); else if (sel !== soundBox()) makeMain(sel); else return close(true); }
     else if (a === 'red') pick(sel);
     else if (a === 'yellow') remove(sel);
     else if (a === 'green') { relayout(layout > 2 ? 2 : 4); return true; }
@@ -395,7 +428,7 @@ var Multiview = (function () {
       var list = [first].concat((others || []).filter(function (c) { return c && c.k !== first.k; })).slice(0, 4);
       layout = list.length > 2 ? 4 : 2;
       boxes = []; for (var i = 0; i < layout; i++) boxes.push({ c: list[i] || null });
-      sel = boxes.length > 1 && !boxes[1].c ? 1 : 0; main = -1;
+      sel = boxes.length > 1 && !boxes[1].c ? 1 : 0; main = -1; heard = -1;
       document.body.classList.add('mv-open');
       // The channel playing now stays the video with sound, in the first box (not tuned again).
       main = 0;
@@ -423,9 +456,13 @@ var Multiview = (function () {
     if (pk) { pk.el.remove(); pk = null; }
     open = false; clearInterval(statT);
     // Kept for the quick menu's Multiview: back to these boxes, with the channel playing now in the sound box.
-    last = boxes.map(function (b, i) { return i === main ? null : b.c; }).filter(Boolean);
-    if (main >= 0 && boxes[main] && boxes[main].c) last.unshift(boxes[main].c);
+    var snd = soundBox(), hc = heard >= 0 && boxes[heard] ? boxes[heard].c : null;
+    last = boxes.map(function (b, i) { return i === snd ? null : b.c; }).filter(Boolean);
+    if (snd >= 0 && boxes[snd] && boxes[snd].c) last.unshift(boxes[snd].c);
     boxes.forEach(function (b) { if (b.img) { stopPic(b); } });
+    // Sound from another box than the main video's: that channel is the one you were listening to, so it plays
+    // fullscreen now (its tile has let go of its connection above); without fullscreen, the main video's sound back.
+    if (heard >= 0) { heard = -1; if (BoxVideo.sound) BoxVideo.sound(true); if (full !== false && hc) Views.startChannel(hc, true); }
     if (root) { root.remove(); root = null; }
     document.body.classList.remove('mv-open');
     var s = stage(); s.classList.remove('mv', 'mv-wait');

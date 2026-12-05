@@ -243,6 +243,8 @@ class TvActivity : Activity() {
         @JavascriptInterface fun boxTileOpen(id: String, url: String, opts: String) { activity.runOnUiThread { activity.box.tileOpen(id, url, opts) } }
         @JavascriptInterface fun boxTileRect(id: String, x: Double, y: Double, w: Double, h: Double, pageWidth: Double) { activity.runOnUiThread { activity.box.tileRect(id, x, y, w, h, pageWidth) } }
         @JavascriptInterface fun boxTileStop(id: String) { activity.runOnUiThread { activity.box.tileStop(id) } }
+        @JavascriptInterface fun boxTileSound(id: String, on: Boolean) { activity.runOnUiThread { activity.box.tileSound(id, on) } }
+        @JavascriptInterface fun boxSound(on: Boolean) { activity.runOnUiThread { activity.box.sound(on) } }
         @JavascriptInterface fun boxTileState(id: String): String = activity.box.tileState(id)
         @JavascriptInterface fun boxRect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) { activity.runOnUiThread { activity.box.rect(x, y, w, h, pageWidth) } }
         /** The sounds the box decodes or passes on to the receiver, as JSON (BoxPlayer.caps). */
