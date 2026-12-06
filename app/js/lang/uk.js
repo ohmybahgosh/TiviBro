@@ -3737,5 +3737,7 @@ I18n.add('uk', {
   "Comma separated, for example: US: , UK: , NOW |": "Через кому, наприклад: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Спочатку попередній перегляд: перше натискання OK вмикає канал у вікні в кутку, друге розгортає на весь екран.",
   "Show or hide each group in one list.": "Показуйте або приховуйте кожну групу в одному списку.",
-  "Waiting for the network helper…": "Очікування мережевого помічника…"
+  "Waiting for the network helper…": "Очікування мережевого помічника…",
+  "Save it": "Зберегти",
+  "Type a name…": "Ввести назву…"
 });

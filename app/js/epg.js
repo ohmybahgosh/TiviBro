@@ -1396,7 +1396,11 @@ var Epg = (function () {
     var apps = PubEpg.appFiles ? PubEpg.appFiles(miss.map(function (c) { var h = handId(c); return h ? { epg: h } : c; }), gz) : [];
     // Sports guides: the sports channels too, guide or not, from the sports files first (helper only: the
     // files are big, and only the helper reads them as they come in).
-    var sport = sportsChannels(miss), sfiles = sport.length >= 3 ? PubEpg.sportsFiles() : [];
+    /* The sports files only for a list with US networks or leagues in it (they're US guides): three of them, by
+       name or group.  Other sports channels still match in them if the files are read anyway. */
+    var sport = sportsChannels(miss), us = sport.filter(function (ch) { return PubEpg.isUsSports(ch.n, Library.groupName(ch.g)); });
+    var sfiles = sport.length >= 3 && us.length >= 3 ? PubEpg.sportsFiles() : [];
+    if (sport.length >= 3 && !sfiles.length) Log.info('epg', 'Public guide: no US sports networks in this list, so the US sports guides are left out');
     if (!sfiles.length) sport = [];
     var cfiles = PubEpg.files(ccs, !!Net.active, gz);
     /* A TV short of memory reads at most 6 country files, the countries with the most channels with no guide

@@ -3821,5 +3821,7 @@ I18n.add('ru', {
   "Comma separated, for example: US: , UK: , NOW |": "Через запятую, например: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Сначала превью: первое нажатие OK показывает канал в окне в углу, второе открывает на весь экран.",
   "Show or hide each group in one list.": "Показывайте или скрывайте каждую группу в одном списке.",
-  "Waiting for the network helper…": "Ожидание сетевого помощника…"
+  "Waiting for the network helper…": "Ожидание сетевого помощника…",
+  "Save it": "Сохранить",
+  "Type a name…": "Ввести название…"
 });

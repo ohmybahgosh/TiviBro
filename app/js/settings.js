@@ -3208,9 +3208,7 @@ var Settings = (function () {
     out.push(info('Last backup', Store.settings.lastBackup ? when(Store.settings.lastBackup) : 'none yet'));
     out = out.concat(usbBackupRows());
     out.push(head('Restore points on this TV'));
-    out.push(action('Save a restore point now', 'TiviBro also saves one before big changes: Smart clean-up, the set-up tour, changes sent from the web editor.', function () {
-      UI.prompt('Name the restore point', '', function (v) { WebEdit.runData('makeSnap', { name: v }).then(function (r) { U.toast(r.msg); snapsAt = 0; loadSnaps(); }, function (e) { U.toast(e.message, 5000); }); }, 'For example: Before hiding sports');
-    }));
+    out.push(action('Save a restore point now', 'TiviBro also saves one before big changes: Smart clean-up, the set-up tour, changes sent from the web editor.', saveSnapNow));
     if (snapsCache === null) out.push(info('Loading…', ''));
     else if (!snapsCache.length) out.push(info('No restore points yet', ''));
     else snapsCache.slice(0, 40).forEach(function (x) {
@@ -3225,6 +3223,19 @@ var Settings = (function () {
       }, function () { return '›'; }));
     });
     return out;
+  }
+
+  /* Save a restore point now: OK on the first row saves it under a name made up here (the date and time, and how many
+     channels), so nothing needs typing with the remote (discussion #36); Type a name… opens the keyboard. */
+  function saveSnapNow() {
+    var n = typeof Library !== 'undefined' && Library.count ? Library.count() : 0;
+    var auto = when(Date.now()) + (n ? '  ·  ' + I18n.t('{n} channels', { n: n.toLocaleString(U.loc ? U.loc() : undefined) }) : '');
+    function make(v) { WebEdit.runData('makeSnap', { name: v }).then(function (r) { U.toast(r.msg); snapsAt = 0; loadSnaps(); }, function (e) { U.toast(e.message, 5000); }); }
+    UI.menu('Save a restore point now', [
+      { label: 'Save it', sub: I18n.raw(auto), current: true, action: function () { make(auto); } },
+      { label: 'Type a name…', action: function () { UI.prompt('Name the restore point', '', function (v) { make(v || auto); }, 'For example: Before hiding sports'); } },
+      { label: 'Cancel' }
+    ]);
   }
 
   /* ---------- updates, about and diagnostics ---------- */

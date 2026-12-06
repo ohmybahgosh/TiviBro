@@ -2983,5 +2983,7 @@ I18n.add('fr', {
   "Comma separated, for example: US: , UK: , NOW |": "Séparés par des virgules, par exemple : US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "D'abord l'aperçu : le premier OK la lit dans la fenêtre d'angle, le second passe en plein écran.",
   "Show or hide each group in one list.": "Afficher ou masquer chaque groupe dans une seule liste.",
-  "Waiting for the network helper…": "En attente de l'assistant réseau…"
+  "Waiting for the network helper…": "En attente de l'assistant réseau…",
+  "Save it": "L'enregistrer",
+  "Type a name…": "Saisir un nom…"
 });

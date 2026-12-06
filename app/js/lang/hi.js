@@ -3737,5 +3737,7 @@ I18n.add('hi', {
   "Comma separated, for example: US: , UK: , NOW |": "कॉमा से अलग, उदाहरण के लिए: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "पहले प्रीव्यू: पहला OK कोने की विंडो में चलाता है, दूसरा फ़ुल स्क्रीन में ले जाता है।",
   "Show or hide each group in one list.": "हर ग्रुप को एक ही सूची में दिखाएँ या छिपाएँ।",
-  "Waiting for the network helper…": "नेटवर्क हेल्पर का इंतज़ार…"
+  "Waiting for the network helper…": "नेटवर्क हेल्पर का इंतज़ार…",
+  "Save it": "इसे सहेजें",
+  "Type a name…": "नाम लिखें…"
 });

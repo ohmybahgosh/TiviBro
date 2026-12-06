@@ -166,6 +166,36 @@ var Saver = (function () {
        came out black on a Fire TV Stick (its video is drawn on a separate surface), so no footage showed there. */
     var veil = document.getElementById('saverVeil');
     if (veil) veil.style.opacity = String(Math.round((1 - bright()) * 100) / 100);
+    if (FILES[look]) { footageMoving(l); if (Date.now() - spotAt > SPOT_MS) moveSpot(l); }
+  }
+  /* A video look's clock and date (and the shade behind them) move to another corner every few minutes: its own
+     glide is small, and a clock that stays in one corner of an OLED for an hour can mark it (discussion #36). */
+  var SPOTS = ['tr', 'bl', 'tl', 'bottom'], SPOT_MS = 5 * 60000, spotAt = 0;
+  function moveSpot(l) {
+    spotAt = Date.now();
+    var c = l.querySelector('.sv-move[data-drift="corner"]'), shade = l.querySelector('.sv-shade');
+    if (!c) return;
+    var now = SPOTS.filter(function (x) { return c.classList.contains('at-' + x); })[0];
+    var next = SPOTS[(SPOTS.indexOf(now) + 1) % SPOTS.length];
+    c.style.opacity = '0';
+    setTimeout(function () {
+      if (now) c.classList.remove('at-' + now);
+      c.classList.add('at-' + next);
+      if (shade) { SPOTS.forEach(function (x) { shade.classList.remove(x); }); shade.classList.add(next === 'bottom' ? 'bl' : next); }
+      c.style.opacity = '';
+    }, 1600);
+  }
+  /* The footage still moving, looked at once a minute: a loop that stopped (a stall the video never reports as an
+     error) left only the clock on black (discussion #36).  The next look then, and this one not again this session. */
+  function footageMoving(l) {
+    var v = l.querySelector('video');
+    if (!v || v._gone || !v.classList.contains('in')) return;
+    var t = v.currentTime;
+    if (v._seen != null && t === v._seen) {
+      if (typeof Log !== 'undefined') Log.warn('app', 'Screensaver: ' + look + ' footage stopped moving (video state ' + v.readyState + '/' + v.networkState + ')');
+      broken[look] = true; pick(); return;
+    }
+    v._seen = t;
   }
   function memSafe() { return typeof Player !== 'undefined' && !!Player.memSafe; }
   function gl() { return typeof SaverFx !== 'undefined' && SaverFx.ok(); }
@@ -261,6 +291,7 @@ var Saver = (function () {
   function draw() {
     var l = document.getElementById('saverLayer'); if (!l) return;
     stopLook();
+    spotAt = Date.now();
     var k = look, scene3 = null, colors = null;
     if (k === 'space') {
       scene = (scene + 1) % SCENES.length; var sc = SCENES[scene];

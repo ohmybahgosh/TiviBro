@@ -146,4 +146,9 @@ t('Pluto channels match Pluto\'s own guide by id', () => {
   assert.deepStrictEqual(f2.map(x => x.url), ['https://i.mjh.nz/SamsungTVPlus/us.xml.gz', 'https://i.mjh.nz/Roku/all.xml.gz']);
   assert.strictEqual(f2[1].cc, '');
 });
+t('the US sports guides are for US networks and leagues, not any country\'s sports channels (issues #288 and #305)', () => {
+  assert.ok(P.isUsSports('ESPN 2', '') && P.isUsSports('Detroit Red Wings', 'NHL | Teams') && P.isUsSports('Big Ten Network', ''));
+  assert.ok(!P.isUsSports('PL - CANAL+ SPORT 3 HD', 'Polska Sport') && !P.isUsSports('Eurosport 1', '') && !P.isUsSports('Golf Channel PL', ''));
+  assert.ok(P.isSports('PL - CANAL+ SPORT 3 HD', ''));
+});
 console.log(n + ' passed');

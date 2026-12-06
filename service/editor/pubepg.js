@@ -57,6 +57,11 @@ var PubEpg = (function () {
   // A sports channel by its name or group: the networks, leagues and team channels ("NHL | Detroit Red Wings").
   var SPORTY = /\b(sports?|espn\w*|fs[12]|fox sports|big ?ten|btn|sec ?network|acc ?network|pac-?12|big 12|longhorn|cbs ?sports|nbc ?sports|golf|tennis|bein|tudn|nfl|nba|wnba|nhl|mlb|mls|ncaa[bfmw]?|nascar|ufc|wwe|redzone|marquee|altitude|nesn|msg|sny|yes network|bally|fanduel|monumental|root sports|spectrum sports|space city|tsn|sportsnet|dazn)\b/i;
   function isSports(name, group) { return SPORTY.test(name || '') || SPORTY.test(group || ''); }
+  /* The networks and leagues the sports files actually carry (they're US guides), without the words any country's
+     sports channels use ("Sport", "Golf", "Tennis"): a Polish list's Canal+ Sport made a 1 GB webOS 4 TV read all
+     three big US files, and it closed while they loaded (issues #288 and #305). */
+  var US_SPORTY = /\b(espn\w*|fs[12]|fox sports|big ?ten|btn|sec ?network|acc ?network|pac-?12|big 12|longhorn|cbs ?sports|nbc ?sports|tudn|nfl|nba|wnba|nhl|mlb|mls|ncaa[bfmw]?|nascar|redzone|marquee|altitude|nesn|msg|sny|yes network|bally|fanduel|monumental|root sports|spectrum sports|space city)\b/i;
+  function isUsSports(name, group) { return US_SPORTY.test(name || '') || US_SPORTY.test(group || ''); }
   function sportsOn(p) { var x = (p && p.pubEpg) || {}; return x.sports !== false; }
   function sportsFiles() {
     var test = typeof Store !== 'undefined' && Store.settings && Store.settings.pubEpgBase;
@@ -241,6 +246,6 @@ var PubEpg = (function () {
   }
   function sourceOf(id) { var m = /^(\w+):/.exec(id || ''); return m ? SOURCES.concat(BY_ID, SPORTS).filter(function (s) { return s.id === m[1]; })[0] || null : null; }
 
-  return { SOURCES: SOURCES, BY_ID: BY_ID, SPORTS: SPORTS, isSports: isSports, sportsOn: sportsOn, sportsFiles: sportsFiles, isSportsId: isSportsId, alike: alike, appId: appId, appFiles: appFiles, conf: conf, set: set, keys: keys, countriesFor: countriesFor, countryOf: countryOf, files: files, supported: supported, all: all, name: name, code: code, sourceOf: sourceOf };
+  return { SOURCES: SOURCES, BY_ID: BY_ID, SPORTS: SPORTS, isSports: isSports, isUsSports: isUsSports, sportsOn: sportsOn, sportsFiles: sportsFiles, isSportsId: isSportsId, alike: alike, appId: appId, appFiles: appFiles, conf: conf, set: set, keys: keys, countriesFor: countriesFor, countryOf: countryOf, files: files, supported: supported, all: all, name: name, code: code, sourceOf: sourceOf };
 })();
 if (typeof module !== 'undefined') module.exports = PubEpg;

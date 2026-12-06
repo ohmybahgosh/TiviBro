@@ -4327,5 +4327,7 @@ I18n.add('pt-BR', {
   "Comma separated, for example: US: , UK: , NOW |": "Separado por vírgulas, por exemplo: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Prévia primeiro: o primeiro OK reproduz na janela de canto, o segundo vai para tela cheia.",
   "Show or hide each group in one list.": "Mostrar ou ocultar cada grupo em uma só lista.",
-  "Waiting for the network helper…": "Aguardando o assistente de rede…"
+  "Waiting for the network helper…": "Aguardando o assistente de rede…",
+  "Save it": "Salvar",
+  "Type a name…": "Digitar um nome…"
 });

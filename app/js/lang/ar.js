@@ -3737,5 +3737,7 @@ I18n.add('ar', {
   "Comma separated, for example: US: , UK: , NOW |": "مفصولة بفواصل، مثلًا: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "المعاينة أولًا: أول ضغطة على OK تشغّل القناة في النافذة الصغيرة، والثانية تعرضها بملء الشاشة.",
   "Show or hide each group in one list.": "أظهر كل مجموعة أو أخفِها في قائمة واحدة.",
-  "Waiting for the network helper…": "بانتظار مساعد الشبكة…"
+  "Waiting for the network helper…": "بانتظار مساعد الشبكة…",
+  "Save it": "احفظها",
+  "Type a name…": "اكتب اسمًا…"
 });

@@ -3752,5 +3752,7 @@ I18n.add('de', {
   "Comma separated, for example: US: , UK: , NOW |": "Durch Komma getrennt, zum Beispiel: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Erst Vorschau: Das erste OK spielt den Sender im Eckfenster ab, das zweite wechselt in den Vollbildmodus.",
   "Show or hide each group in one list.": "Jede Gruppe in einer Liste ein- oder ausblenden.",
-  "Waiting for the network helper…": "Warten auf den Netzwerk-Helfer…"
+  "Waiting for the network helper…": "Warten auf den Netzwerk-Helfer…",
+  "Save it": "Speichern",
+  "Type a name…": "Namen eingeben…"
 });

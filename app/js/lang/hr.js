@@ -3737,5 +3737,7 @@ I18n.add('hr', {
   "Comma separated, for example: US: , UK: , NOW |": "Odvojeno zarezima, na primjer: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Prvo pregled: prvi OK reproducira u kutnom prozoru, drugi prelazi na cijeli zaslon.",
   "Show or hide each group in one list.": "Prikaži ili sakrij svaku grupu na jednom popisu.",
-  "Waiting for the network helper…": "Čekanje mrežnog pomoćnika…"
+  "Waiting for the network helper…": "Čekanje mrežnog pomoćnika…",
+  "Save it": "Spremi",
+  "Type a name…": "Upiši naziv…"
 });

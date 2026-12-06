@@ -1645,6 +1645,7 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .saver .at-tr{right:120px;top:100px;text-align:right}
 .saver .at-tl{left:120px;top:96px}
 .saver .at-bl{left:120px;bottom:110px}
+.saver .sv-move[data-drift=corner]{transition:opacity 1.5s ease}
 .saver .at-top{left:0;width:1920px;top:150px;text-align:center}
 .saver .at-bottom{left:0;width:1920px;bottom:110px;text-align:center}
 .saver .at-top .sv-time,.saver .at-tr .sv-time{font-size:170px}

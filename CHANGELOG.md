@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Video screensavers move their clock**: on the space station, northern lights and nebula looks, the clock and date now move to another corner every five minutes, kinder to OLED screens.  A loop that stops moving makes way for the next look instead of leaving the clock on black.
+- **[All] Restore points without typing**: Settings > Backups > Save a restore point now saves straight away under the date, time and channel count; Type a name… is there when you want your own.
+- **[All] Lighter public guide on lists without US sports**: the US sports guides (three big files) are read only for lists with US networks or leagues in them.  A Polish list's sports channels had a 1 GB TV reading them, and it closed while they loaded.
 ## 0.6.0 (alpha 286, 2026-12-06)
 
 Pre-release: expect rough edges, and keep a backup before installing.
