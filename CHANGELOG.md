@@ -4,14 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] No playlist form or blank screen when the helper starts late**: right after an update the network helper can take a moment to come back, and a Stalker portal (and the channels kept on the TV) need it.  TiviBro opened the playlist's form instead, and Back from it left a blank screen.  It now waits for the helper and opens the playlist, and if the helper doesn't come back it offers Try again rather than the form.
-- **[Android TV] No white flash on the first channel**: the first channel after opening TiviBro could flash white for a moment as the picture started.  The screen behind the page is black from the start now.
-- **[All] No white flash as a screensaver look comes on**: a drawn look (Sunrise from space, the Earth, the glow) could flash white as it started.  It now fades in on black, once its first frames are drawn.
-## 0.6.0 (alpha 284, 2026-12-06)
+## 0.6.0 (alpha 285, 2026-12-06)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 284
+### New in alpha 285
+
+- **[LG webOS] No playlist form or blank screen when the helper starts late**: right after an update the network helper can take a moment to come back, and a Stalker portal (and the channels kept on the TV) need it.  TiviBro opened the playlist's form instead, and Back from it left a blank screen.  It now waits for the helper and opens the playlist, and if the helper doesn't come back it offers Try again rather than the form.
+- **[Android TV] No white flash on the first channel**: the first channel after opening TiviBro could flash white for a moment as the picture started.  The screen behind the page is black from the start now.
+- **[All] No white flash as a screensaver look comes on**: a drawn look (Sunrise from space, the Earth, the glow) could flash white as it started.  It now fades in on black, once its first frames are drawn.
+### In alpha 284
 
 - **[LG webOS] A failed update download says why in a line**: when the Homebrew Channel couldn't download an update, Settings > System showed its whole download address, two dozen lines long, with the reason out of sight.  It now names the server and the reason (timed out, blocked by the network, connection cut).
 - **[LG webOS] Updates install on networks that block GitHub's download server**: when the Homebrew Channel can't reach it (its download timed out every time on one provider's network), TiviBro's network helper downloads the update instead, through the DNS chosen in TiviBro, checks it against the signed checksum, and the Channel installs it from the TV.
