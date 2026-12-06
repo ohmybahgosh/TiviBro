@@ -79,6 +79,17 @@ ok('the next episode loading straight after: the wait counts from when it stoppe
 S.activity(); ctx.Player = { current: null, userPaused: false };
 ctx.Store.settings.saver = 'off';
 ok('Screensaver off: it never holds the TV\'s back', !S.holds() && !S.enabled());
+// The video looks' files: the ones nothing wants are deleted by themselves (discussion #36: about 60 MB kept with the
+// screensaver off).
+const posted = [];
+ctx.Net = { port: 1, ctlFetch: (u, o) => { if (o.method === 'POST') posted.push(u.replace(/^.*\/saver\//, '')); return Promise.resolve({ json: () => Promise.resolve({ state: 'ready', have: ['orbit', 'station', 'drift', 'aurora'] }) }); } };
+ctx.Store.settings.saverLooks = { space: true };
+await new Promise((r) => S.footage(r));
+ok('screensaver off: every downloaded file is unused, its looks on or not', S.unused().join() === 'orbit,station,drift,aurora' && !S.missing().length, S.unused().join());
+fake += 11 * 60000; tick(); await wait(); await wait();
+ok('…and deleted without asking', posted.join() === 'remove?names=orbit,station,drift,aurora', posted.join());
+ctx.Store.settings.saver = 'on';
+ok('screensaver on: only the files of looks turned off are unused', S.unused().join() === 'aurora', S.unused().join());
 if (fail) { console.log(fail + ' screensaver test(s) failed'); process.exit(1); }
 console.log('all screensaver tests passed');
 })();

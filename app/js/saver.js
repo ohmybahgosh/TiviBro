@@ -33,7 +33,7 @@
 var Saver = (function () {
   'use strict';
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
-  var homeRated = true, HOUR = 3600000, SHIFT = [[0, 0], [6, 2], [8, -4], [2, -8], [-4, -6], [-8, 0], [-6, 6], [0, 8]];
+  var homeRated = true, HOUR = 3600000, TIDY_MS = 600000, SHIFT = [[0, 0], [6, 2], [8, -4], [2, -8], [-4, -6], [-8, 0], [-6, 6], [0, 8]];
   var LOOKS = ['space', 'globe', 'horizon', 'aurora', 'nebula', 'glass', 'clock', 'teams', 'library', 'bounce'];
   // The video looks and their files (saverclips.js): downloaded when the look is turned on, so off until then.
   var FILES = { space: ['orbit', 'station', 'drift'], aurora: ['aurora'], nebula: ['nebula'] };
@@ -288,16 +288,20 @@ var Saver = (function () {
   /* ---------- The video looks' files (helper: saverclips.js) ---------- */
   // Whether all of a video look's files are on the TV.
   function haveFiles(k) { var h = clips.have || []; return (FILES[k] || []).every(function (n) { return h.indexOf(n) >= 0; }); }
+  // Whether a video look's files are wanted: the look is on and so is the screensaver.
+  function wanted(k) { return enabled() && lookOn(k); }
   // The files the looks turned on want and the TV hasn't got.
   function missing() {
     var out = [], h = clips.have || [];
-    Object.keys(FILES).forEach(function (k) { if (lookOn(k)) FILES[k].forEach(function (n) { if (h.indexOf(n) < 0 && out.indexOf(n) < 0) out.push(n); }); });
+    Object.keys(FILES).forEach(function (k) { if (wanted(k)) FILES[k].forEach(function (n) { if (h.indexOf(n) < 0 && out.indexOf(n) < 0) out.push(n); }); });
     return out;
   }
-  // The files of video looks turned off that are still on the TV (Settings can remove them).
+  /* The files still on the TV that nothing wants: their look is off, or the screensaver is.  A file two looks share
+     stays while either wants it. */
   function unused() {
-    var out = [], h = clips.have || [];
-    Object.keys(FILES).forEach(function (k) { if (!lookOn(k)) FILES[k].forEach(function (n) { if (h.indexOf(n) >= 0) out.push(n); }); });
+    var out = [], h = clips.have || [], need = {};
+    Object.keys(FILES).forEach(function (k) { if (wanted(k)) FILES[k].forEach(function (n) { need[n] = true; }); });
+    Object.keys(FILES).forEach(function (k) { FILES[k].forEach(function (n) { if (!need[n] && h.indexOf(n) >= 0 && out.indexOf(n) < 0) out.push(n); }); });
     return out;
   }
   // Where the helper stands with the files, asked when the saver starts and when Settings shows it.  cb(status).
@@ -315,11 +319,15 @@ var Saver = (function () {
       .then(function (j) { if (j && j.state) clips = j; if (cb) cb(clips); }, function () { if (cb) cb(clips); });
   }
   /* A video look turned on (here, on the phone or in the web editor) whose files aren't here yet: the download
-     starts; checked every 15 s while it runs, else every minute.  One that failed is tried again an hour later. */
+     starts; checked every 15 s while it runs, else every minute.  One that failed is tried again an hour later.
+     Files nothing wants any more (the look or the screensaver turned off) are deleted, looked for every 10 minutes
+     when no video look is on, so they don't keep taking the TV's storage. */
   function footageSoon(now) {
-    var want = Object.keys(FILES).some(lookOn);
-    if (!want || !enabled() || now - clipsAt < (clips.state === 'getting' ? 15000 : 60000)) return;
+    var want = Object.keys(FILES).some(wanted);
+    if (now - clipsAt < (clips.state === 'getting' ? 15000 : want ? 60000 : TIDY_MS)) return;
     footage(function (c) {
+      if (c.state !== 'getting' && unused().length) footageDo(true);
+      if (!want) return;
       if (c.state === 'failed' && !failedAt) failedAt = now;
       if (missing().length && c.state !== 'getting' && !(failedAt && now - failedAt < HOUR)) { failedAt = 0; footageDo(false); }
     });

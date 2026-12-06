@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Screensaver videos you don't use no longer take up storage**: the space station, northern lights and nebula looks stayed on the TV or box after the look or the whole screensaver was turned off (about 60 MB).  They are now deleted by themselves, and downloaded again if the look is turned back on.
+
 ## 0.6.0 (alpha 282, 2026-12-06)
 
 Pre-release: expect rough edges, and keep a backup before installing.
