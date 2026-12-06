@@ -23,6 +23,10 @@ class PhoneTvApp : TvApp {
 
     override fun checkUpdate(ctx: Context) {
         if (checking || !BuildConfig.SELF_UPDATE) return
+        /* A finished or failed install from before stays as the updater's last step, and updateState reads that first:
+           after an update installed, every later Check for updates said "up to date" at once without looking.  A new
+           check starts from nothing (reset leaves an install that is still running alone). */
+        Updater.reset()
         checking = true; error = ""
         Thread({
             try { found = AppUpdate.check(BuildConfig.VERSION_NAME); checked = true; carryOn(ctx) }

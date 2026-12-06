@@ -176,8 +176,10 @@ var Update = (function () {
   /* Looks for a newer release: on webOS the newest GitHub release's IPK manifest (tivibro.app when GitHub limits
      this network), on an Android box the app's own updater (boxCheck).  quiet: at start or on the timer. */
   function check(quiet) {
+    /* A box asks its app every time: a look that outlasted boxFollow's 20 s left 'checking' here, and the button then
+       did nothing at all (the app itself ignores a second check while one runs). */
+    if (box()) return st.state === 'installing' ? Promise.resolve(st) : boxCheck(quiet);
     if (st.state === 'checking' || st.state === 'installing') return Promise.resolve(st);
-    if (box()) return boxCheck(quiet);
     set({ state: 'checking', error: '' });
     return U.getJSON(API, 15000, 'releases', true).then(function (list) {
       if (!Array.isArray(list) && list && /rate limit/i.test(list.message || '')) { Log.info('update', 'GitHub is limiting requests from this network: checking tivibro.app instead'); return fromSite(wantPre()); }

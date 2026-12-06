@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] Check for updates looks again**: after an update had installed, Check for updates in Settings > System said up to date at once without looking, and after a slow check the button did nothing.  It checks every time now.
 ## 0.6.0 (alpha 285, 2026-12-06)
 
 Pre-release: expect rough edges, and keep a backup before installing.
