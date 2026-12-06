@@ -36,8 +36,8 @@ section>p.lead{color:var(--mute);margin:-6px 0 14px;font-size:14px}
 .kpi.spark{padding-bottom:40px}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
 .box{grid-column:span 6;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
-.box.w12{grid-column:span 12}.box.w8{grid-column:span 8}.box.w4{grid-column:span 4}
-@media(max-width:980px){.box,.box.w8,.box.w4{grid-column:span 12}}
+.box.w12{grid-column:span 12}.box.w8{grid-column:span 8}.box.w6{grid-column:span 6}.box.w4{grid-column:span 4}
+@media(max-width:980px){.box,.box.w8,.box.w6,.box.w4{grid-column:span 12}}
 .box h3{font-size:13px;font-weight:650;color:var(--mute);margin:0 0 12px;text-transform:uppercase;letter-spacing:.7px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .box h3 small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim)}
 .cv{position:relative;height:250px}.cv.tall{height:300px}
@@ -60,7 +60,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.bar{padding:10px 16px}.bar nav,.upd{display:none}main{padding:12px 16px 60px}.kpi b{font-size:26px}.kpis{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div class="top"><div class="bar"><img src="/img/wordmark.png" alt="tiviBro"><span class="tag">Stats</span>
-<nav><a href="#overview">Overview</a><a href="#tvs">TVs</a><a href="#site">Website</a><a href="#github">GitHub</a></nav>
+<nav><a href="#today">Today</a><a href="#overview">Overview</a><a href="#tvs">TVs</a><a href="#site">Website</a><a href="#github">GitHub</a></nav>
 <span class="sp"></span><div class="seg" id="range"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button><button data-d="0">All</button></div>
 <span class="upd" id="upd"></span><button class="btn" id="reload" title="Load again">Refresh</button></div></div>
 <main id="main"><p class="msg">Loading…</p></main>
@@ -175,7 +175,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     var copies = g ? (g.installs || []).reduce(function (a, r) { return a + r.eventCount; }, 0) : null;
     var lab = range ? range + ' days' : 'all time';
 
-    var h = '<section id="overview"><h2>Overview <small>' + (range ? 'last ' + lab : 'since ' + (dates[0] || 'now')) + ', complete days, Eastern time</small></h2><div class="kpis">' +
+    var h = todayPart(now, y) + '<section id="overview"><h2>Overview <small>' + (range ? 'last ' + lab : 'since ' + (dates[0] || 'now')) + ', complete days, Eastern time</small></h2><div class="kpis">' +
       kpi('TVs and boxes yesterday', fmt(y.active), delta(y.active, (done[done.length - 8] || {}).active, 'vs a week before'), done.slice(-30).map(function (d) { return d.active; }), '#3ddc97') +
       kpi('Boxes yesterday', y.plat ? fmt((y.plat.android || 0) + (y.plat.fire || 0)) : '–', y.plat ? '<i>' + fmt(y.plat.android || 0) + ' Android TV, ' + fmt(y.plat.fire || 0) + ' Fire TV</i>' : '<i>counted from the relay update in Dec 2026</i>', done.slice(-30).map(function (d) { return d.plat ? (d.plat.android || 0) + (d.plat.fire || 0) : 0; }), '#f5c451') +
       kpi('TVs, 7-day average', fmt(avg(wk, 'active'), 1), delta(avg(wk, 'active'), wk0.length ? avg(wk0, 'active') : null, 'vs the week before'), null) +
@@ -302,6 +302,25 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   /* ---------- pieces ---------- */
   function lastN(o, n, f) { return Object.keys(o).sort().slice(-n).reduce(function (a, k) { return a + o[k][f]; }, 0); }
   function mmss(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  /* Today so far (Eastern): what the relay has counted since midnight, read again with Refresh.  Every TV and box
+     counts itself once a day, so the morning's numbers grow through the day; yesterday's full day is beside each. */
+  function todayPart(now, y) {
+    var t = now || { active: 0, install: 0, update: 0, versions: {}, plat: null, platInstall: null, cc: null };
+    var p = t.plat || {}, pi = t.platInstall || {}, boxes = (p.android || 0) + (p.fire || 0);
+    var hour = new Intl.DateTimeFormat([], { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date());
+    var vs = function (v) { return y && y.date ? '<i>' + fmt(v) + ' all of yesterday</i>' : ''; };
+    var PLAT = { webos: 'LG TV', android: 'Android TV', fire: 'Fire TV' };
+    return '<section id="today"><h2>Today so far <small>since midnight Eastern, as of ' + esc(hour) + '; Refresh for the latest</small></h2><div class="kpis">' +
+      kpi('TVs and boxes', fmt(t.active), vs(y.active), null) +
+      kpi('LG TVs', t.plat ? fmt(p.webos || 0) : '–', t.plat ? vs(y.plat ? y.plat.webos || 0 : null) : '<i>counted by kind from Dec 2026</i>', null) +
+      kpi('Boxes', t.plat ? fmt(boxes) : '–', t.plat ? '<i>' + fmt(p.android || 0) + ' Android TV, ' + fmt(p.fire || 0) + ' Fire TV</i>' : '', null) +
+      kpi('Installs', fmt(t.install), t.platInstall ? '<i>' + Object.keys(pi).map(function (k) { return fmt(pi[k]) + ' ' + (PLAT[k] || k); }).join(', ') + '</i>' : vs(y.install), null) +
+      kpi('Updates', fmt(t.update), vs(y.update), null) +
+      '</div><div class="grid" style="margin-top:14px">' +
+      box('Versions today', 'TVs and boxes', bars(sorted(t.versions || {}).slice(0, 8).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w6') +
+      box('Countries today', t.cc ? fmt(Object.keys(t.cc).filter(function (k) { return k !== '?'; }).length) + ' with a TV or box' : 'TVs and boxes', bars(sorted(t.cc || {}).slice(0, 8).map(function (r) { return [country(r[0]), r[1]]; }), true), 'w6') +
+      '</div></section>';
+  }
   function delta(a, b, what) {
     if (b == null || !isFinite(b)) return '<i>' + (what || '') + '</i>';
     if (!b) return a ? '<span class="d up">new</span><i>' + what + '</i>' : '<i>' + what + '</i>';
