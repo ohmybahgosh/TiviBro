@@ -3725,5 +3725,8 @@ I18n.add('hr', {
   "TiviBro's player": "TiviBro player",
   "Use the Player engine above for every channel?": "Koristiti pogon playera iznad za svaki kanal?",
   "audio sync, live pause and the rest": "sinkronizacija zvuka, pauza uživo i ostalo",
-  "often steadier; audio sync and some subtitles don't work with it": "često stabilniji; sinkronizacija zvuka i neki titlovi s njim ne rade"
+  "often steadier; audio sync and some subtitles don't work with it": "često stabilniji; sinkronizacija zvuka i neki titlovi s njim ne rade",
+  "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "Android zatvara TiviBro da bi instalirao ažuriranje.  Da se poslije sam ponovno otvori, na sljedećoj stranici uključi Prikaz preko drugih aplikacija za TiviBro, a zatim pritisni Natrag.",
+  "Open TiviBro again after updating?": "Ponovno otvoriti TiviBro nakon ažuriranja?",
+  "Turn it on": "Uključi"
 });

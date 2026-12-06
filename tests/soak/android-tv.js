@@ -47,6 +47,8 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
       boxState: () => JSON.stringify(window.__box || { state: 'idle' }),
       boxTileOpen: (id, u) => { (window.__tiles = window.__tiles || {})[id] = { u, rect: null }; }, boxTileRect: (id, x, y, w, h) => { if (window.__tiles[id]) window.__tiles[id].rect = [x, y, w, h]; },
       boxTileStop: (id) => { delete window.__tiles[id]; }, boxTileState: (id) => JSON.stringify(window.__tiles && window.__tiles[id] ? { state: 'ready' } : { state: 'gone' }),
+      device: () => JSON.stringify({ manufacturer: 'Test', model: 'Box', android: '11', sdk: window.__sdk || 28, memMB: 2048 }),
+      __reset: () => { up = { state: 'available', version: '0.6.0-alpha.999', pre: true, size: 70000000 }; },
       overlay: () => !!window.__overlay, askOverlay: () => { window.__askedOverlay = (window.__askedOverlay || 0) + 1; return true; },
       installUpdate: () => { window.__installs++; up = Object.assign({}, up, { state: 'installing', progress: 40 }); } };
   }, info);
@@ -112,6 +114,32 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     });
     ok('a box finds its update through the Android app', upd.state === 'available' && upd.v === '0.6.0-alpha.999' && upd.installer === 'android', JSON.stringify(upd));
     ok('...and installs it through the app, with its progress', upd.installs === 1 && upd.after === 'installing' && upd.progress === 40, JSON.stringify(upd));
+    // Android 10 and later: before the first install, a question about opening again afterwards (Display over other
+    // apps); the install goes on whatever the answer, and the question comes only once.
+    const reopen = await page.evaluate(async () => {
+      const dev0 = Platform.device; Platform.device = () => ({ sdk: 30 }); window.__overlay = false; TiviBroAndroid.__reset();
+      await new Promise((r) => setTimeout(r, 900));                  // the last install's follow sees it available again
+      UI.close();
+      Update.install();
+      await new Promise((r) => setTimeout(r, 400));
+      const title = (document.getElementById('modalTitle') || {}).textContent || '', buttons = [...document.querySelectorAll('#modal .mbtns .btn')].map((x) => x.textContent);
+      const before = window.__installs;
+      const turn = [...document.querySelectorAll('#modal .mbtns .btn')].find((x) => /Turn it on/.test(x.textContent));
+      if (turn) turn.click();
+      await new Promise((r) => setTimeout(r, 300));
+      const waited = window.__installs === before, asked = window.__askedOverlay;
+      document.dispatchEvent(new Event('visibilitychange'));           // back from the box's page
+      await new Promise((r) => setTimeout(r, 800));
+      const after = window.__installs;
+      TiviBroAndroid.__reset(); await new Promise((r) => setTimeout(r, 900)); UI.close(); Update.install();
+      await new Promise((r) => setTimeout(r, 400));
+      const again = document.querySelector('#modal:not(.hidden)') ? (document.getElementById('modalTitle') || {}).textContent || '' : '';
+      UI.close(); Platform.device = dev0;
+      return { title, buttons, waited, asked, before, after, again, twice: window.__installs };
+    });
+    ok('Android 10 and later: asks before the first install whether TiviBro may open again after it', /Open TiviBro again after updating/.test(reopen.title) && reopen.buttons.some((t) => /Not now/.test(t)), JSON.stringify(reopen));
+    ok('...Turn it on opens the box\'s page and installs once TiviBro is back', reopen.asked >= 1 && reopen.waited && reopen.after === reopen.before + 1, JSON.stringify(reopen));
+    ok('...and asks only once', !/Open TiviBro again/.test(reopen.again) && reopen.twice === reopen.after + 1, JSON.stringify(reopen));
     const pos = await page.evaluate(() => { const v = document.createElement('video'); document.body.appendChild(v); return new Promise((r) => setTimeout(() => { const o = [document.getElementById('video').getAttribute('poster'), v.getAttribute('poster')]; v.remove(); r(o); }, 50)); });
     ok('video elements get a see-through poster on a box (no grey play button), made later ones too', pos.every((x) => /^data:image\/gif/.test(x || '')), JSON.stringify(pos));
     ok('Settings on a box offers Check for updates', box.labels.indexOf('Check for updates') >= 0);

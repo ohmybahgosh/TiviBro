@@ -3738,5 +3738,8 @@ I18n.add('it', {
   "TiviBro's player": "Il lettore di TiviBro",
   "Use the Player engine above for every channel?": "Usare il motore di riproduzione sopra per tutti i canali?",
   "audio sync, live pause and the rest": "sincronizzazione audio, pausa live e il resto",
-  "often steadier; audio sync and some subtitles don't work with it": "spesso più stabile; sincronizzazione audio e alcuni sottotitoli non funzionano"
+  "often steadier; audio sync and some subtitles don't work with it": "spesso più stabile; sincronizzazione audio e alcuni sottotitoli non funzionano",
+  "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "Android chiude TiviBro per installare l'aggiornamento.  Per farlo riaprire da solo dopo, attiva Mostra sopra altre app per TiviBro nella pagina successiva, poi premi Indietro.",
+  "Open TiviBro again after updating?": "Riaprire TiviBro dopo l'aggiornamento?",
+  "Turn it on": "Attivalo"
 });

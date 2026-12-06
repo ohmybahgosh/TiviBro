@@ -136,7 +136,37 @@ var Update = (function () {
       return st;
     });
   }
+  /* Android 10 and later let TiviBro open again by itself after an update (android/tv UpdateMarks) only with
+     "Display over other apps" on for it.  Asked once, before the first install that needs it; the install goes on
+     either way, and Settings > Reminders keeps the switch. */
+  var REOPEN_KEY = 'tivibro.reopenAsked';
+  function askReopen() {
+    var asked = false; try { asked = !!localStorage.getItem(REOPEN_KEY); } catch (e) {}
+    return !asked && (+Platform.device().sdk || 0) >= 29 && Platform.overlay() === false;
+  }
+  // The question, then [go] once it's answered (after the box's page when it opened one).
+  function reopenFirst(go) {
+    return new Promise(function (res, rej) {
+      function run() { go().then(res, rej); }
+      try { localStorage.setItem(REOPEN_KEY, '1'); } catch (e) {}
+      UI.panel('Open TiviBro again after updating?', U.el('p', 'panel-text', I18n.t('Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.')), [
+        { label: 'Turn it on', action: function () {
+          if (!Platform.askOverlay()) return run();                  // the box has no such page: install as it is
+          // The box's page is in front: the install starts when TiviBro is back.
+          var back = function () { if (document.hidden) return; document.removeEventListener('visibilitychange', back); run(); };
+          document.addEventListener('visibilitychange', back);
+        } },
+        { label: 'Not now', action: run }
+      ], run);
+    });
+  }
   function boxInstall() {
+    if (st.state !== 'available') return Promise.reject(new Error('Check for updates first.'));
+    if (askReopen()) return reopenFirst(boxGo);
+    return boxGo();
+  }
+  // Hands the release found to the app's updater, then follows it.
+  function boxGo() {
     if (st.state !== 'available') return Promise.reject(new Error('Check for updates first.'));
     try { Platform.updates.install(); } catch (e) { return Promise.reject(e); }
     Log.info('update', 'Installing ' + st.latest.version + ' through Android');

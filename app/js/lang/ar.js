@@ -3725,5 +3725,8 @@ I18n.add('ar', {
   "TiviBro's player": "مشغّل TiviBro",
   "Use the Player engine above for every channel?": "استخدام محرّك التشغيل أعلاه لكل القنوات؟",
   "audio sync, live pause and the rest": "مزامنة الصوت والإيقاف المؤقت للبث المباشر والباقي",
-  "often steadier; audio sync and some subtitles don't work with it": "غالبًا أكثر ثباتًا؛ مزامنة الصوت وبعض الترجمات لا تعمل معه"
+  "often steadier; audio sync and some subtitles don't work with it": "غالبًا أكثر ثباتًا؛ مزامنة الصوت وبعض الترجمات لا تعمل معه",
+  "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "يغلق Android تطبيق TiviBro لتثبيت التحديث.  ليفتح من تلقاء نفسه بعد ذلك، شغّل الظهور فوق التطبيقات الأخرى لـ TiviBro في الصفحة التالية، ثم اضغط رجوع.",
+  "Open TiviBro again after updating?": "هل تفتح TiviBro من جديد بعد التحديث؟",
+  "Turn it on": "تشغيله"
 });

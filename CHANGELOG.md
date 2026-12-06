@@ -4,7 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Android TV] Updating a box from TiviBro finishes on its own**: the first update asks Android to let TiviBro install apps, and Android closes TiviBro when that is turned on.  It no longer counts that as a crash and asks to send a report, and the update carries on by itself when TiviBro is opened again.  After installing, TiviBro opens again by itself where the box allows it (Android 9 and older, or with Display over other apps on for TiviBro).  Settings > System no longer says "Installed.  Restarting…" in the new version.
+- **[Android TV] Updating a box from TiviBro finishes on its own**: the first update asks Android to let TiviBro install apps, and Android closes TiviBro when that is turned on.  It no longer counts that as a crash and asks to send a report, and the update carries on by itself when TiviBro is opened again.  After installing, TiviBro opens again by itself where the box allows it (Android 9 and older, or with Display over other apps on for TiviBro).  On Android 10 and later the first update asks whether TiviBro may do that, and opens the box's Display over other apps page if you say yes.  Settings > System no longer says "Installed.  Restarting…" in the new version.
 - **[All] Screensaver videos you don't use no longer take up storage**: the space station, northern lights and nebula looks stayed on the TV or box after the look or the whole screensaver was turned off (about 60 MB).  They are now deleted by themselves, and downloaded again if the look is turned back on.
 
 ## 0.6.0 (alpha 282, 2026-12-06)

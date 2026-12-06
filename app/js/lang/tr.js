@@ -3738,5 +3738,8 @@ I18n.add('tr', {
   "TiviBro's player": "TiviBro'nun oynatıcısı",
   "Use the Player engine above for every channel?": "Yukarıdaki oynatıcı motoru her kanal için kullanılsın mı?",
   "audio sync, live pause and the rest": "ses senkronu, canlı duraklatma ve gerisi",
-  "often steadier; audio sync and some subtitles don't work with it": "çoğu zaman daha kararlı; ses senkronu ve bazı altyazılar onunla çalışmaz"
+  "often steadier; audio sync and some subtitles don't work with it": "çoğu zaman daha kararlı; ses senkronu ve bazı altyazılar onunla çalışmaz",
+  "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "Android, güncellemeyi kurmak için TiviBro'yu kapatır.  Sonrasında kendiliğinden yeniden açılması için sonraki sayfada TiviBro için Diğer uygulamaların üzerinde göster'i açın, sonra Geri'ye basın.",
+  "Open TiviBro again after updating?": "Güncellemeden sonra TiviBro yeniden açılsın mı?",
+  "Turn it on": "Aç"
 });

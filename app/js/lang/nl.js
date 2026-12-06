@@ -3738,5 +3738,8 @@ I18n.add('nl', {
   "TiviBro's player": "De speler van TiviBro",
   "Use the Player engine above for every channel?": "De speler-engine hierboven voor elke zender gebruiken?",
   "audio sync, live pause and the rest": "geluidssynchronisatie, live pauze en de rest",
-  "often steadier; audio sync and some subtitles don't work with it": "vaak stabieler; geluidssynchronisatie en sommige ondertitels werken er niet mee"
+  "often steadier; audio sync and some subtitles don't work with it": "vaak stabieler; geluidssynchronisatie en sommige ondertitels werken er niet mee",
+  "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "Android sluit TiviBro om de update te installeren.  Zet op de volgende pagina Weergeven over andere apps aan voor TiviBro en druk dan op Terug, zodat het daarna vanzelf weer opengaat.",
+  "Open TiviBro again after updating?": "TiviBro na het bijwerken weer openen?",
+  "Turn it on": "Aanzetten"
 });

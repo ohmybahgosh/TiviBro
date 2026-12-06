@@ -3725,5 +3725,8 @@ I18n.add('uk', {
   "TiviBro's player": "Плеєр TiviBro",
   "Use the Player engine above for every channel?": "Використати рушій плеєра вище для всіх каналів?",
   "audio sync, live pause and the rest": "синхронізація звуку, пауза ефіру та решта",
-  "often steadier; audio sync and some subtitles don't work with it": "часто стабільніший; синхронізація звуку й деякі субтитри з ним не працюють"
+  "often steadier; audio sync and some subtitles don't work with it": "часто стабільніший; синхронізація звуку й деякі субтитри з ним не працюють",
+  "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "Android закриває TiviBro, щоб установити оновлення.  Щоб потім він відкрився сам, увімкніть для TiviBro «Поверх інших застосунків» на наступній сторінці, а тоді натисніть «Назад».",
+  "Open TiviBro again after updating?": "Відкрити TiviBro знову після оновлення?",
+  "Turn it on": "Увімкнути"
 });

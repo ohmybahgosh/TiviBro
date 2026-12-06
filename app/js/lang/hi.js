@@ -3725,5 +3725,8 @@ I18n.add('hi', {
   "TiviBro's player": "TiviBro का प्लेयर",
   "Use the Player engine above for every channel?": "हर चैनल के लिए ऊपर वाला प्लेयर इंजन इस्तेमाल करें?",
   "audio sync, live pause and the rest": "ऑडियो सिंक, लाइव पॉज़ और बाकी",
-  "often steadier; audio sync and some subtitles don't work with it": "अक्सर ज़्यादा स्थिर; ऑडियो सिंक और कुछ सबटाइटल इसके साथ नहीं चलते"
+  "often steadier; audio sync and some subtitles don't work with it": "अक्सर ज़्यादा स्थिर; ऑडियो सिंक और कुछ सबटाइटल इसके साथ नहीं चलते",
+  "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "अपडेट इंस्टॉल करने के लिए Android TiviBro को बंद करता है।  बाद में इसे अपने आप फिर से खुलने देने के लिए, अगले पेज पर TiviBro के लिए दूसरे ऐप्स के ऊपर दिखाना चालू करें, फिर Back दबाएँ।",
+  "Open TiviBro again after updating?": "अपडेट के बाद TiviBro फिर से खोलें?",
+  "Turn it on": "चालू करें"
 });
