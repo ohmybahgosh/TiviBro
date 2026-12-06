@@ -3758,5 +3758,14 @@ I18n.add('es', {
   "Watch in another player…": "Ver en otro reproductor…",
   "keeps playing in a corner while you use other apps": "sigue en una esquina mientras usas otras apps",
   "Google Play updates TiviBro on this box.": "Google Play actualiza TiviBro en este box.",
-  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Pulsa OK para instalarlo.  El box te pide confirmar y TiviBro vuelve a arrancar con todos tus ajustes."
+  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Pulsa OK para instalarlo.  El box te pide confirmar y TiviBro vuelve a arrancar con todos tus ajustes.",
+  "A page down and up": "Una página abajo y arriba",
+  "A page down and up: Right goes a page down, Left a page up, and Left at the top or Back goes to the groups.  Not with the groups as a bar, where they change the group.": "Una página abajo y arriba: Derecha baja una página, Izquierda sube una, e Izquierda arriba del todo o Atrás va a los grupos.  No con los grupos como barra, donde cambian de grupo.",
+  "CH +/−  next channel": "CH +/−  siguiente canal",
+  "Groups and back": "Grupos y atrás",
+  "Left and Right in the channel list": "Izquierda y Derecha en la lista de canales",
+  "Reminder again at {x}": "Recordatorio otra vez a las {x}",
+  "Snooze 5 minutes": "Posponer 5 minutos",
+  "asks again at {x}": "vuelve a preguntar a las {x}",
+  "◀ ▶  a page": "◀ ▶  una página"
 });

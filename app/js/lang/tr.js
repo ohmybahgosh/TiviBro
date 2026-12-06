@@ -3689,5 +3689,14 @@ I18n.add('tr', {
   "Watch in another player…": "Başka bir oynatıcıda izle…",
   "keeps playing in a corner while you use other apps": "diğer uygulamaları kullanırken bir köşede oynamaya devam eder",
   "Google Play updates TiviBro on this box.": "Bu kutuda TiviBro'yu Google Play günceller.",
-  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Kurmak için OK'a basın.  Kutu onay ister, ardından TiviBro tüm ayarlarınızla yeniden açılır."
+  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Kurmak için OK'a basın.  Kutu onay ister, ardından TiviBro tüm ayarlarınızla yeniden açılır.",
+  "A page down and up": "Bir sayfa aşağı ve yukarı",
+  "A page down and up: Right goes a page down, Left a page up, and Left at the top or Back goes to the groups.  Not with the groups as a bar, where they change the group.": "Bir sayfa aşağı ve yukarı: Sağ bir sayfa aşağı, Sol bir sayfa yukarı gider; en üstte Sol ya da Geri gruplara gider.  Gruplar çubuk olarak gösterilirken değil, orada grubu değiştirirler.",
+  "CH +/−  next channel": "CH +/−  sonraki kanal",
+  "Groups and back": "Gruplar ve geri",
+  "Left and Right in the channel list": "Kanal listesinde Sol ve Sağ",
+  "Reminder again at {x}": "Hatırlatma yine {x}",
+  "Snooze 5 minutes": "5 dakika ertele",
+  "asks again at {x}": "{x} saatinde yine sorar",
+  "◀ ▶  a page": "◀ ▶  bir sayfa"
 });

@@ -125,7 +125,13 @@ var Update = (function () {
   function boxCheck(quiet) {
     Platform.updates.check();
     return boxFollow(function (x) { return x !== 'checking' && x !== 'idle'; }, 20000).then(function () {
-      if (st.state === 'available' && quiet) U.toast('TiviBro ' + st.latest.version + ' is available.  Settings > System.', 9000);
+      /* At start the box offers to install it, as a TV that can install by itself does (it only said "Settings > System"
+         before); later looks say so once per version. */
+      if (st.state === 'available' && quiet && st.latest) {
+        var c = load() || {};
+        if (atLaunch) { atLaunch = false; offerSoon(st.latest); }
+        else if (c.told !== st.latest.version) { U.toast('TiviBro ' + st.latest.version + ' is available.  Settings > System.', 9000); c.told = st.latest.version; keep(c); }
+      }
       if (st.state === 'available') Log.info('update', 'Update available: ' + st.latest.version + ' (running ' + current() + ')');
       return st;
     });
@@ -285,7 +291,7 @@ var Update = (function () {
         var size = r.size ? '  (' + (r.size / 1048576).toFixed(1) + ' MB)' : '';
         if (can) {
           Log.info('update', 'Offering ' + r.version + ' at start');
-          UI.panel('TiviBro ' + r.version + ' is out', notesBox(r.notes, 'Install it now?  TiviBro restarts on the new version with all your settings' + size + '.'), [
+          UI.panel('TiviBro ' + r.version + ' is out', notesBox(r.notes, box() ? 'Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.' : 'Install it now?  TiviBro restarts on the new version with all your settings' + size + '.'), [
             { label: 'Install and restart', action: function () { install().catch(function (e) { U.toast(e.message, 6000); }); } },
             { label: 'Later' }
           ]);

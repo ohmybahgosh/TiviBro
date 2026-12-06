@@ -7,7 +7,7 @@
    the helper and the layout could do four).
 
    Keys: ◀ ▶ ▲ ▼ move between boxes, OK gives that box the sound (or picks a channel for an empty box: your groups,
-   then their channels, as in the guide), Red changes the box's channel, Yellow takes it out, Green goes from two
+   then their channels, as in the guide), Red changes the box's channel, CH + and CH − step it along its group, Yellow takes it out, Green goes from two
    boxes to four (a 2x2 grid, the others lighter) and back, and Blue, Play, Back or OK on the box with sound go
    fullscreen on that channel.  Hold OK (or Info) lists all of these, for remotes without colour buttons.  Multiview in the quick menu comes back to the same channels. */
 var Multiview = (function () {
@@ -62,7 +62,7 @@ var Multiview = (function () {
     var hints = U.el('div', 'mv-hints');
     // Green's words as two literal calls, so both are found and translated.
     var green = layout > 2 ? T('Two boxes') : T('Four boxes');
-    [['', T('OK  sound from this box')], ['red', T('Change channel')], ['green', green], ['yellow', T('Take it out')], ['blue', T('Fullscreen')], ['', T('Hold OK  more')]].forEach(function (h) {
+    [['', T('OK  sound from this box')], ['', T('CH +/−  next channel')], ['red', T('Change channel')], ['green', green], ['yellow', T('Take it out')], ['blue', T('Fullscreen')], ['', T('Hold OK  more')]].forEach(function (h) {
       if (!h || (h[0] && typeof Keymap !== 'undefined' && Keymap.colors && !Keymap.colors())) return;    // no colour buttons: Hold OK has them
       var sp = U.el('span', h[0] ? 'mv-k ' + h[0] : 'mv-k', h[1]); hints.appendChild(sp);
     });
@@ -283,10 +283,11 @@ var Multiview = (function () {
     el.appendChild(h);
   }
   function choose() {
-    var c = list()[pk.ci], i = pk.i;
+    var c = list()[pk.ci], i = pk.i, g = pk.gi > 0 ? pk.gs[pk.gi - 1] : null;
     if (!c) return;
     closePick();
     setBox(i, c);
+    if (boxes[i].c === c) boxes[i].g = g ? g.id : '';      // CH +/− then go along this group (step)
   }
   function closePick() { if (pk && pk.el) pk.el.remove(); pk = null; UI.setHandler(keys); boxes.forEach(paint); }
   function pickKeys(a) {
@@ -409,6 +410,7 @@ var Multiview = (function () {
     if (a === 'left' || a === 'right') { var c2 = (sel % cols) + (a === 'right' ? 1 : -1); if (c2 >= 0 && c2 < cols && r * cols + c2 < n) sel = r * cols + c2; }
     else if (a === 'up' || a === 'down') { var s2 = sel + (a === 'down' ? cols : -cols); if (s2 >= 0 && s2 < n) sel = s2; }
     else if (a === 'ok') { if (!boxes[sel].c) pick(sel); else if (sel !== soundBox()) makeMain(sel); else return close(true); }
+    else if (a === 'chup' || a === 'chdown') { step(sel, a === 'chup' ? 1 : -1); return true; }
     else if (a === 'red') pick(sel);
     else if (a === 'yellow') remove(sel);
     else if (a === 'green') { relayout(layout > 2 ? 2 : 4); return true; }
@@ -418,6 +420,25 @@ var Multiview = (function () {
     else return true;
     boxes.forEach(paint);
     return true;
+  }
+
+  /* CH + and CH − on a box: the next or previous channel of its group (the one it was picked from, else the group
+     open in the list, else All channels), skipping channels already on screen, as one press on a TV would.  Quick
+     presses add up: the name shows at once and the channel tunes once they stop (STEP_MS). */
+  var STEP_MS = 700, stepping = null;
+  function step(i, dir) {
+    var b = boxes[i];
+    if (!b || !b.c) { pick(i); return; }
+    var from = stepping && stepping.i === i ? stepping.c : b.c;
+    var gid = b.g || Store.edits.lastGroup || Library.ALL, list = Library.channels(gid);
+    if (!list.some(function (x) { return x.k === from.k; })) list = Library.channels(Library.ALL);
+    var shown = {}; boxes.forEach(function (o, k) { if (k !== i && o.c) shown[o.c.k] = 1; });
+    var at = list.findIndex(function (x) { return x.k === from.k; }), c = null;
+    for (var n = 1; n <= list.length; n++) { var x = list[((at + dir * n) % list.length + list.length) % list.length]; if (x && !shown[x.k]) { c = x; break; } }
+    if (!c || c.k === b.c.k) return;
+    if (stepping) clearTimeout(stepping.t);
+    stepping = { i: i, c: c, t: setTimeout(function () { var s = stepping; stepping = null; if (open && boxes[s.i]) { var g = boxes[s.i].g; setBox(s.i, s.c); boxes[s.i].g = g; } }, STEP_MS) };
+    U.toast(I18n.raw((c.num ? c.num + '   ' : '') + Library.name(c)), 1500);
   }
 
   function start(first, others) {
@@ -454,6 +475,7 @@ var Multiview = (function () {
   function close(full) {
     if (!open) return true;
     if (pk) { pk.el.remove(); pk = null; }
+    if (stepping) { clearTimeout(stepping.t); stepping = null; }
     open = false; clearInterval(statT);
     // Kept for the quick menu's Multiview: back to these boxes, with the channel playing now in the sound box.
     var snd = soundBox(), hc = heard >= 0 && boxes[heard] ? boxes[heard].c : null;
@@ -491,5 +513,6 @@ var Multiview = (function () {
     start(c, others.slice(0, 3));
   }
 
-  return { start: start, again: again, close: close, add: add, get open() { return open; }, _rects: rects };
+  return { start: start, again: again, close: close, add: add, get open() { return open; }, _rects: rects, _keys: keys,
+    _boxes: function () { return boxes.map(function (b) { return b.c ? b.c.k : ''; }); } };   // tests: the keys and which channel each box has
 })();

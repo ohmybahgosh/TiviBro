@@ -212,7 +212,7 @@ It works the other way round too, and between two boxes or two TVs.
 - Recording and live pause use the box's storage, a USB drive or an SD card (**Settings > Recording and live pause**), or a network share, with no rooting.  **Drive** lists the Movies folder of each first: recordings there (in **TiviBro Recordings**) stay if TiviBro is removed, and Plex, Kodi or a file manager on the box can see them.  The other choice, TiviBro's own folder, is removed with the app.  Live pause always uses TiviBro's own folder.
 - A box that has gone to sleep wakes for a scheduled recording (two minutes before) and stays awake while it records, with the screen off.
 - **Open TiviBro when the box turns on** (Settings > Playback > The box's player) starts TiviBro at power-on.  Allow **Display over other apps** for TiviBro in the box's settings for it, and for reminders to bring TiviBro forward.
-- Updates: **Settings > System** checks GitHub and installs the new version over the old one, with your settings kept.  The box asks once to let TiviBro install apps.
+- Updates: TiviBro looks for a new version each time it starts (and every 6 hours while open) and offers **Install and restart**; **Settings > System** does the same any time.  It installs the new version over the old one, with your settings kept.  The box asks once to let TiviBro install apps, and Android asks you to confirm each install.
 - Not on a box, as Android already does it: USB sound output, DTS Restore Plus and the rooted TV's Guide button setting.
 - The phone app finds and pairs with a box as it does with an LG TV (by the box's own name).  Turning the box on from the phone isn't there: a box wakes with the TV over HDMI.
 
@@ -286,7 +286,7 @@ Long lists: **CH + / −** moves a page at a time everywhere, and holding **▲*
 </p>
 </details>
 
-The **Channels** screen (in the side menu when **Channels screen in the menu** is on, or **Green** in the guide) is the same list in TiviMate's classic layout: groups on the left, channels in the middle, the preview and details on the right.  Resting on a channel plays it in the preview (**Preview on the Channels screen**); **OK** goes fullscreen.  Or set **OK on a channel in the Channels screen** to *Preview first, then fullscreen*, as the guide can: the first **OK** plays it in the window, the second goes fullscreen.  Pick which screen opens first with **Start screen**.  With **Channels screen layout** on *Groups as a bar over the channels*, the group column goes: the group's name sits over a wider channel list with its neighbours either side, **Left** and **Right** change the group, and **Back** opens the menu bar.
+The **Channels** screen (in the side menu when **Channels screen in the menu** is on, or **Green** in the guide) is the same list in TiviMate's classic layout: groups on the left, channels in the middle, the preview and details on the right.  Resting on a channel plays it in the preview (**Preview on the Channels screen**); **OK** goes fullscreen.  Or set **OK on a channel in the Channels screen** to *Preview first, then fullscreen*, as the guide can: the first **OK** plays it in the window, the second goes fullscreen.  **Left and Right in the channel list** set to *A page down and up* makes **Right** a page down and **Left** a page up, like a satellite box (for remotes without **CH +** and **CH −**); **Left** at the top, or **Back**, goes to the groups.  Pick which screen opens first with **Start screen**.  With **Channels screen layout** on *Groups as a bar over the channels*, the group column goes: the group's name sits over a wider channel list with its neighbours either side, **Left** and **Right** change the group, and **Back** opens the menu bar.
 
 <p align="center">
   <a href="https://tivibro.app/view/#tv-channels"><img src="screenshots/tv-channels.png" width="100%" alt="The Channels screen"></a>
@@ -365,7 +365,7 @@ Watch two or four channels at once, like several games.  In fullscreen, open the
 - The other boxes are live video without sound, made by the network helper on the TV: up to 30 frames a second with two boxes, up to 20 with four.
 - **Green** goes from two boxes to four (a grid of 2 by 2) and back.  Adding a third channel makes it four by itself.  Back to two works once only two channels are left (take the others out with **Yellow**).
 - **◀ ▶ ▲ ▼** move between the boxes.  **OK** on another box gives it the sound.  OK on an empty box picks a channel for it in a small guide over the boxes, both still playing: your groups on the left (Favorites, Recent and the rest, as in the guide, with **Search by name** at the top), the group's channels on the right with their logo, what's on now with how far in it is, and what's next.  **◀ ▶** move between the two lists, **OK** picks, **Back** closes.  It opens on the box's own group and channel.
-- **Red** changes the box's channel, and **Yellow** takes it out.
+- **CH +** and **CH −** step the box to the next or previous channel of its group, skipping channels already on screen (quick presses add up and tune once).  **Red** picks another channel, and **Yellow** takes it out.
 - **Blue**, **Play**, **Back**, or OK on the box with sound go fullscreen on that channel.  Multiview in the quick menu brings the same channels back.
 
 <p align="center"><img src="screenshots/tv-multiview.png" width="70%" alt="Multiview: two channels side by side"></p>
@@ -832,7 +832,7 @@ Movies and shows are searchable without opening **Movies** or **Shows** first: S
 
 ### Reminders
 
-**OK** (or **Hold OK > Remind me**) on a future programme in the guide or in search.  When it starts, TiviBro asks **Watch** or **Dismiss**, or switches by itself if you set **When a reminder starts** that way.  You can be reminded a few minutes early.
+**OK** (or **Hold OK > Remind me**) on a future programme in the guide or in search.  When it starts, TiviBro asks **Watch**, **Snooze 5 minutes** (asks again five minutes later, while the programme still has a while to go) or **Dismiss**, or switches by itself if you set **When a reminder starts** that way.  You can be reminded a few minutes early.
 
 Reminders work with TiviBro closed too, as long as the TV is on: the TV shows its own alert over whatever you're watching, another app or an HDMI input included, and **Watch** opens TiviBro on the channel.  If it started a while ago and the channel has catch-up, TiviBro offers **Watch from the start**.  A reminder that came due while you were away is never lost: TiviBro asks when you come back, and one that already ended is offered from catch-up.  (Some TVs show a toast instead of an alert; select it to watch.)
 

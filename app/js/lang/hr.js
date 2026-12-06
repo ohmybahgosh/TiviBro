@@ -3676,5 +3676,14 @@ I18n.add('hr', {
   "Watch in another player…": "Gledaj u drugom playeru…",
   "keeps playing in a corner while you use other apps": "nastavlja u kutu dok koristite druge aplikacije",
   "Google Play updates TiviBro on this box.": "Na ovom uređaju TiviBro ažurira Google Play.",
-  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Pritisnite OK za instalaciju.  Uređaj traži potvrdu, a zatim se TiviBro ponovno pokreće sa svim postavkama."
+  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Pritisnite OK za instalaciju.  Uređaj traži potvrdu, a zatim se TiviBro ponovno pokreće sa svim postavkama.",
+  "A page down and up": "Stranica dolje i gore",
+  "A page down and up: Right goes a page down, Left a page up, and Left at the top or Back goes to the groups.  Not with the groups as a bar, where they change the group.": "Stranica dolje i gore: Desno ide stranicu dolje, Lijevo stranicu gore, a Lijevo na vrhu ili Natrag ide na grupe.  Ne s grupama kao trakom, gdje mijenjaju grupu.",
+  "CH +/−  next channel": "CH +/−  sljedeći kanal",
+  "Groups and back": "Grupe i natrag",
+  "Left and Right in the channel list": "Lijevo i Desno na popisu kanala",
+  "Reminder again at {x}": "Podsjetnik ponovno u {x}",
+  "Snooze 5 minutes": "Odgodi 5 minuta",
+  "asks again at {x}": "ponovno pita u {x}",
+  "◀ ▶  a page": "◀ ▶  stranica"
 });

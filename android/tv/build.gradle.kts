@@ -80,9 +80,18 @@ val fetchNode by tasks.registering {
 
 /* The TV app (app/) and the helper (service/) as assets, under web/ and helper/.  The helper's big optional parts
    (the converter, the SMB program, the screensaver footage data) stay out: they are fetched when needed, as on a TV. */
+// The release's version (TB_VERSION_NAME, "0.6.0-alpha.280" on a tag) written into the TV app's log.js, as the Release
+// workflow does for the webOS package: without it a box said only "0.6.0" in Settings and reports.
+val tbVersion = (System.getenv("TB_VERSION_NAME") ?: "").takeIf { Regex("^\\d+\\.\\d+\\.\\d+([-.][\\w.]+)?$").matches(it) } ?: ""
 val copyTvAssets by tasks.registering(Copy::class) {
     into(layout.buildDirectory.dir("generated/tvAssets"))
-    from("../../app") { into("web") }
+    inputs.property("tbVersion", tbVersion)
+    from("../../app") {
+        into("web")
+        if (tbVersion.isNotEmpty()) filesMatching("js/log.js") {
+            filter { line -> if (line.startsWith("var TIVIBRO_VERSION = ")) "var TIVIBRO_VERSION = '$tbVersion';" else line }
+        }
+    }
     // TiviBro's license and the third-party notices beside index.html, as in the TV package (scripts/_common.sh); the
     // licenses of what only the box carries go with the converter's and SMB reader's (assets/licenses: Node.js's
     // text, since nodejs-mobile ships none of its own).

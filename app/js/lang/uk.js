@@ -3676,5 +3676,14 @@ I18n.add('uk', {
   "Watch in another player…": "Дивитися в іншому плеєрі…",
   "keeps playing in a corner while you use other apps": "грає в куті, поки ви в інших застосунках",
   "Google Play updates TiviBro on this box.": "На цій приставці TiviBro оновлює Google Play.",
-  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Натисніть OK, щоб установити.  Приставка попросить підтвердити, і TiviBro запуститься знову з усіма налаштуваннями."
+  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Натисніть OK, щоб установити.  Приставка попросить підтвердити, і TiviBro запуститься знову з усіма налаштуваннями.",
+  "A page down and up": "Сторінка вниз і вгору",
+  "A page down and up: Right goes a page down, Left a page up, and Left at the top or Back goes to the groups.  Not with the groups as a bar, where they change the group.": "Сторінка вниз і вгору: Вправо гортає сторінку вниз, Вліво вгору, а Вліво на самому початку або Назад веде до груп.  Не з групами смугою, де вони змінюють групу.",
+  "CH +/−  next channel": "CH +/−  наступний канал",
+  "Groups and back": "Групи й назад",
+  "Left and Right in the channel list": "Вліво і Вправо у списку каналів",
+  "Reminder again at {x}": "Нагадування знову о {x}",
+  "Snooze 5 minutes": "Відкласти на 5 хвилин",
+  "asks again at {x}": "спитає знову о {x}",
+  "◀ ▶  a page": "◀ ▶  сторінка"
 });

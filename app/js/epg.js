@@ -800,7 +800,7 @@ var Epg = (function () {
     (guard.seen = guard.seen || {})[kind] = true;
     /* A TV short of memory (1 GB, or TiviBro closed while playing lately) pauses after the first such close:
        the low-memory retry didn't help one with 19,000 channels, which closed four times in an hour (issue #112). */
-    var short = typeof Player !== 'undefined' && !!Player.memSafe;
+    var short = tight();
     if (force) skipSet(null);                                         // Reload guide now: every source again
     /* That one source, not the whole guide: on a TV short of memory, the guide source TiviBro closed on is left
        out from then on and the others load (issues #114 and #115: a 63 s download among four sources).  Reload
@@ -1183,7 +1183,7 @@ var Epg = (function () {
   }
 
   var statusOf = {};             // the other playlists' guide status, by playlist id
-  /* On a TV short of memory (Player.memSafe: 1 GB, or TiviBro closed while playing lately), the guide is not read
+  /* On a TV short of memory (tight(): about 1 GB, or Memory-safe playback on), the guide is not read
      again by itself while something plays: reading it holds the guide twice for a while, on top of the video, and
      a TV in issue #61 closed TiviBro just after such a reload started during zapping.  The guide it has stays on
      screen; it is read again once nothing plays (or when asked: Settings, a forced reload). */
@@ -1191,8 +1191,17 @@ var Epg = (function () {
   /* Movies or Shows open counts too: a big catalogue is in memory there (issue #228: a 1 GB TV with 100,000 shows closed
      while the public guide was read behind Movies). */
   function holdOff() {
-    var safe = typeof Player !== 'undefined' && !!Player.memSafe, V = typeof Views !== 'undefined' ? Views : null;
-    return safe && !!V && (!!V.playing || V.tab === 'movies' || V.tab === 'shows');
+    var V = typeof Views !== 'undefined' ? Views : null;
+    return tight() && !!V && (!!V.playing || V.tab === 'movies' || V.tab === 'shows');
+  }
+  /* A TV that is really short of memory: about 1 GB (or Memory-safe playback turned on in Settings).  Not the
+     "closed while playing lately" kind of memory-safe playback, which holds less video for a few days: on a 2 GB TV
+     that came after updates and a power cut, and the guide then waited for nothing to play (it never did) and
+     loading it paused after one cut-short load, until Reload guide now. */
+  function tight() {
+    if (typeof Player === 'undefined') return false;
+    var m = typeof Store !== 'undefined' && Store.settings && Store.settings.memSafe;
+    return m === 'off' ? false : m === 'on' || !!(Player.lowMemory && Player.lowMemory());
   }
   /* Read again once held() is false (holdOff by default: once nothing plays).  The big list's public guide passes
      bigHold, so it comes in as soon as the guide is on screen. */
@@ -1222,7 +1231,7 @@ var Epg = (function () {
   var BIG_DIRECT = 20000, helperWait = false;
   function helperGone() {
     if (Net.port || (Store.settings && Store.settings.guideInApp)) return false;
-    var safe = (typeof Player !== 'undefined' && !!Player.memSafe) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 1);
+    var safe = tight() || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 1);
     return safe && (Library.count ? Library.count() : 0) > BIG_DIRECT;
   }
   function waitHelper() {

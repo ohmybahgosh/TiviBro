@@ -20,16 +20,19 @@ var Remind = (function () {
     return true;
   }
 
-  function list() {
+  /* The time a reminder's alert goes by: its start, or for one snoozed (views.js snooze) the snoozed time plus "how early",
+     since the TV's and box's alerts come that long before the time they are given. */
+  function alertAt(r) { return r.snz ? r.snz + (+Store.settings.remindBefore || 0) * 60000 : r.s; }
+  function sending() {
     var now = Date.now();
     return (Store.edits.reminders || []).filter(function (r) { return r.e > now; }).map(function (r) {
       var c = L.find(r.k);
-      return { k: r.k, s: r.s, e: r.e, t: r.t, ch: c ? L.name(c) : '' };
+      return { k: r.k, s: alertAt(r), e: r.e, t: r.t, ch: c ? L.name(c) : '' };
     });
   }
   // Send when the list (or how early to remind) changed; cheap to call often.
   function sync(force) {
-    var l = list(), before = +Store.settings.remindBefore || 0;
+    var l = sending(), before = +Store.settings.remindBefore || 0;
     var close = +Store.settings.remindTimeout || 10;
     var sig = Store.settings.active + '|' + before + '|' + close + '|' + l.map(function (r) { return r.k + '@' + r.s; }).join(',');
     if (!force && sig === lastSig) return;
@@ -77,5 +80,5 @@ var Remind = (function () {
     rem.splice(i, 1); Store.saveEdits(); sync(true); return true;
   }
   function clear() { var rem = Store.edits.reminders || []; rem.splice(0, rem.length); Store.saveEdits(); sync(true); }
-  return { start: start, sync: sync, params: params, launchParams: launchParams, list: list, cancel: cancel, clear: clear };
+  return { start: start, sync: sync, params: params, launchParams: launchParams, list: list, alertAt: alertAt, cancel: cancel, clear: clear };
 })();

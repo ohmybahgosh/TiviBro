@@ -533,7 +533,7 @@ var Views = (function () {
     var rem = Store.edits.reminders, before = (+Store.settings.remindBefore || 0) * 60000;
     for (var i = 0; i < rem.length; i++) {
       var r = rem[i];
-      if (r.s - before > now) continue;
+      if ((r.snz || r.s - before) > now) continue;          // snz: snoozed until then (remindAsk)
       rem.splice(i, 1); Store.saveEdits();
       if (typeof Watch !== 'undefined' && Watch.doubtful && Watch.doubtful(r)) { Log.info('views', 'Dropped a reminder that was not a programme: ' + r.t); i--; continue; }
       var c = L.find(r.k), p = { s: r.s, e: r.e, t: r.t };
@@ -564,9 +564,22 @@ var Views = (function () {
     UI.menu((late ? 'Started at ' + U.hhmm(r.s) : 'Starting ' + (r.s > now ? 'at ' + U.hhmm(r.s) : 'now')) + ':  ' + r.t, [
       { label: 'Watch ' + L.name(c), sub: late ? 'live' : '', action: watchIt },
       late && c.arch && { label: 'Watch from the start', sub: 'catch-up', action: function () { playCatchup(c, p, 0); } },
+      // Snooze: the same question again in 5 minutes, while there's still something of the programme left by then.
+      r.e > now + SNOOZE + 60000 && { label: 'Snooze 5 minutes', sub: I18n.t('asks again at {x}', { x: U.hhmm(now + SNOOZE) }), action: function () { snooze(r, now); } },
       { label: 'Dismiss' }
     ], null, { notice: true });
     closeSoon(r.t);
+  }
+  /* A reminder put back to ask again in five minutes (snz), here and in the TV's or box's own alerts (remind.js sends
+     the snoozed time). */
+  var SNOOZE = 5 * 60000;
+  function snooze(r, now) {
+    var back = { k: r.k, s: r.s, e: r.e, t: r.t, snz: now + SNOOZE };
+    if (r.w) back.w = r.w;
+    if (r.cn) back.cn = r.cn;
+    Store.edits.reminders.push(back); Store.saveEdits();
+    if (typeof Remind !== 'undefined') Remind.sync(true);
+    U.toast(RAW(I18n.t('Reminder again at {x}', { x: U.hhmm(back.snz) })), 4000);
   }
   // The reminder question closes by itself after "Reminder question stays for" (10 s unless set), if still up.
   function closeSoon(t) {
@@ -587,7 +600,8 @@ var Views = (function () {
   }
   function openReminder(q) {
     var now = Date.now(), rem = Store.edits.reminders;
-    var i = rem.findIndex(function (r) { return r.k === q.k && r.s === +q.s; });
+    // A snoozed reminder's alert carries its snoozed time (remind.js alertAt).
+    var i = rem.findIndex(function (r) { return r.k === q.k && (r.s === +q.s || (typeof Remind !== 'undefined' && Remind.alertAt(r) === +q.s)); });
     var r = i >= 0 ? rem.splice(i, 1)[0] : null;
     if (r) Store.saveEdits();
     var mv = moved(r, now);
@@ -786,7 +800,8 @@ var Views = (function () {
     else if (lvis) UI.hints([['', 'OK  tick or untick', 'ok'], ['', 'CH +/−  a page', 'chup'], ['', 'Back  save and finish', 'back'], ['red', 'All, none, no guide']]);
     else {
       var h = [['', zone === 'groups' ? 'OK  open group' : Store.settings.chanOk === 'preview' ? 'OK  play in the window, OK again for fullscreen' : 'OK  watch fullscreen', 'ok'], ['', 'Hold OK  options', 'hold'],
-        barOn() ? ['', '◀ ▶  groups'] : null, ['', barOn() ? 'Back  menu bar' : zone === 'groups' ? 'Back or ◀  menu bar' : 'Back or ◀  groups', 'back']].filter(Boolean);
+        barOn() ? ['', '◀ ▶  groups'] : null, zone === 'channels' && !barOn() && pageLR() ? ['', '◀ ▶  a page'] : null,
+        ['', barOn() ? 'Back  menu bar' : zone === 'groups' ? 'Back or ◀  menu bar' : pageLR() ? 'Back  groups' : 'Back or ◀  groups', 'back']].filter(Boolean);
       var vlz = zone === 'groups' ? groupsVL : chansVL;
       if (vlz && vlz.items.length > vlz.visible) h.push(['', 'CH +/−  page', 'chup']);
       ['red', 'green', 'yellow', 'blue'].forEach(function (b) {
@@ -963,6 +978,8 @@ var Views = (function () {
     if (b.indexOf('num') === 0) return null;
     return Keymap.get('list', b);
   }
+  // Settings > Left and Right in the channel list: a page up and down (chanLR 'page') instead of the groups.
+  function pageLR() { return Store.settings.chanLR === 'page'; }
   function openNav() { tabBar(function () { UI.setHandler(liveKeys); setZone(liveZone); }); }
   function liveKeys(a) {
     if (pick) return pickKeys(a);
@@ -992,8 +1009,9 @@ var Views = (function () {
     else if (a === 'down') chansVL.move(1, true);
     else if (a === 'chup') chansVL.page(-1);
     else if (a === 'chdown') chansVL.page(1);
-    else if (a === 'left') { if (barOn()) barStep(-1); else setZone('groups'); }
+    else if (a === 'left') { if (barOn()) barStep(-1); else if (pageLR() && chansVL.sel > 0) chansVL.page(-1); else setZone('groups'); }
     else if (a === 'right' && barOn()) barStep(1);
+    else if (a === 'right' && pageLR()) chansVL.page(1);
     else if (a === 'ok') {
       previewDeb.cancel();
       var c = chansVL.current();

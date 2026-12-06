@@ -3689,5 +3689,14 @@ I18n.add('nl', {
   "Watch in another player…": "Bekijken in een andere speler…",
   "keeps playing in a corner while you use other apps": "speelt in een hoek door terwijl je andere apps gebruikt",
   "Google Play updates TiviBro on this box.": "Google Play werkt TiviBro bij op deze box.",
-  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Druk op OK om het te installeren.  De box vraagt om te bevestigen, daarna start TiviBro opnieuw met al je instellingen."
+  "Press OK to install it.  The box asks you to confirm, then TiviBro starts again with all your settings.": "Druk op OK om het te installeren.  De box vraagt om te bevestigen, daarna start TiviBro opnieuw met al je instellingen.",
+  "A page down and up": "Een pagina omlaag en omhoog",
+  "A page down and up: Right goes a page down, Left a page up, and Left at the top or Back goes to the groups.  Not with the groups as a bar, where they change the group.": "Een pagina omlaag en omhoog: Rechts gaat een pagina omlaag, Links een omhoog, en Links bovenaan of Terug gaat naar de groepen.  Niet met de groepen als balk, waar ze van groep wisselen.",
+  "CH +/−  next channel": "CH +/−  volgende zender",
+  "Groups and back": "Groepen en terug",
+  "Left and Right in the channel list": "Links en Rechts in de zenderlijst",
+  "Reminder again at {x}": "Herinnering weer om {x}",
+  "Snooze 5 minutes": "5 minuten uitstellen",
+  "asks again at {x}": "vraagt om {x} opnieuw",
+  "◀ ▶  a page": "◀ ▶  een pagina"
 });
