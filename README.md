@@ -195,6 +195,27 @@ It works the other way round too, and between two boxes or two TVs.
 </tr>
 </table>
 
+## New in alpha 281: watch while it records
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏺️ Watch what's recording
+
+A channel that's recording plays from the recording's own connection, so a provider that allows one connection still lets you watch it.  When every connection is recording, TiviBro asks before taking one.
+
+</td>
+<td width="50%" valign="top">
+
+### ⏰ Snooze, pages and quicker guide fixes
+
+**Snooze 5 minutes** on a reminder, Left and Right as a page in the channel list, CH + and CH − in Multiview, watchlist words found in descriptions, and Assign guide that offers the closest names first.
+
+</td>
+</tr>
+</table>
+
 ## New in alpha 280: picture in picture and the box's home screen
 
 <table>

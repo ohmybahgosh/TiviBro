@@ -4,20 +4,24 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Snooze a reminder**: the reminder's question has **Snooze 5 minutes**, which asks again five minutes later, here and in the TV's or box's own alert.
-- **[All] Left and Right as a page in the channel list**: Settings > Channels and groups > **Left and Right in the channel list** > A page down and up, like a satellite box, for remotes without CH + and CH −.  Left at the top, or Back, goes to the groups.
-- **[All] CH + and CH − change a Multiview box's channel**: the next or previous channel of its group, skipping ones already on screen.  Quick presses add up and tune once.
-- **[All] The guide loads after an update while a channel plays**: after TiviBro closed while playing (an update, a power cut), a 2 GB TV treated itself as short of memory for days, so the guide waited until nothing played and paused after one cut-short load, until Reload guide now.  That waiting is now only for TVs with about 1 GB.
-- **[All] Watchlist words can look in descriptions and keep to Favorites**: each word's menu has **Look in descriptions too** (a local station's "NFL Football" names the teams only there) and **Only on my Favorites**.
-- **[All] Faster guide assigning**: Assign guide opens on the guide channels whose names fit best, with what each has on now, so OK usually does it.  **Go through them all** (Settings > Guide > Assign guide to channels without one) moves on to the next channel by itself, and the guide is read again once at the end instead of after every pick.
-- **[Website] Today on the stats page**: a Today so far section with the TVs and boxes counted since midnight, installs, updates, versions and countries, beside all of yesterday.
-- **[Android TV] A box shows its full version** (0.6.0-alpha.N) in Settings, reports and What's new, not just 0.6.0.
-- **[Android TV] A box offers its update when TiviBro starts**: Install and restart, as a rooted LG TV does, instead of only a note to look in Settings > System.
-## 0.6.0 (alpha 280, 2026-12-05)
+## 0.6.0 (alpha 281, 2026-12-05)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 280
+### New in alpha 281
+
+- **[All] Watch while it records**: a channel that's recording plays from the recording's own connection, so a provider that allows one connection doesn't refuse it or cut the recording.  With every connection recording, choosing another channel asks first.
+- **[All] Snooze a reminder**: the reminder's question has **Snooze 5 minutes**, which asks again five minutes later, here and in the TV's or box's own alert.
+- **[All] Left and Right as a page in the channel list**: Settings > Channels and groups > **Left and Right in the channel list** > A page down and up, like a satellite box, for remotes without CH + and CH −.  Left at the top, or Back, goes to the groups.
+- **[All] CH + and CH − change a Multiview box's channel**: the next or previous channel of its group, skipping ones already on screen.  Quick presses add up and tune once.
+- **[All] Watchlist words can look in descriptions and keep to Favorites**: each word's menu has **Look in descriptions too** (a local station's "NFL Football" names the teams only there) and **Only on my Favorites**.
+- **[All] Faster guide assigning**: Assign guide opens on the guide channels whose names fit best, with what each has on now, so OK usually does it.  **Go through them all** (Settings > Guide > Assign guide to channels without one) moves on to the next channel by itself, and the guide is read again once at the end instead of after every pick.
+- **[All] The guide loads after an update while a channel plays**: after TiviBro closed while playing (an update, a power cut), a 2 GB TV treated itself as short of memory for days, so the guide waited until nothing played and paused after one cut-short load, until Reload guide now.  That waiting is now only for TVs with about 1 GB.
+- **[Android TV] A box offers its update when TiviBro starts**: Install and restart, as a rooted LG TV does, instead of only a note to look in Settings > System.
+- **[Android TV] A box shows its full version** (0.6.0-alpha.N) in Settings, reports and What's new, not just 0.6.0.
+- **[Website] Today on the stats page**: a Today so far section with the TVs and boxes counted since midnight, installs, updates, versions and countries, beside all of yesterday.
+
+### In alpha 280
 
 - **[Android TV] Picture in picture**: Home while a channel or video plays full screen keeps it playing in a corner over the box's home screen and other apps, and Options > **Picture in picture** does it at once.  Settings > Playback > Picture in picture on Home turns it off.
 - **[Android TV] Watch in another player**: Options > **Watch in another player…** hands what's playing to VLC, MX Player or another player on the box, with the playlist's User-Agent still sent.  A movie starts where it was in players that take it.
