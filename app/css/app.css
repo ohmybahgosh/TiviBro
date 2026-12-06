@@ -1627,6 +1627,7 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .saver .sv-fx,.saver .sv-video{position:absolute;top:-12px;left:-12px;width:1944px;height:1104px;opacity:0;transition:opacity 2s ease}
 .saver .sv-fx.in,.saver .sv-video.in{opacity:1}
 .saver .sv-video{object-fit:cover;background:#000}
+.saver .sv-fx{background:#000}
 .saver .sv-shade{position:absolute;top:-12px;left:-12px;width:1944px;height:1104px}
 .saver .sv-shade.tr{background:linear-gradient(200deg,rgba(0,0,0,.5),rgba(0,0,0,0) 42%)}
 .saver .sv-shade.tl{background:linear-gradient(160deg,rgba(0,0,0,.5),rgba(0,0,0,0) 40%)}

@@ -188,7 +188,7 @@ var SaverFx = (function () {
      memory). */
   function start(host, scene, opts) {
     opts = opts || {};
-    var sc = SCENES[scene], stopped = false, raf = 0, cv = null, draw = null, gl = null, t0 = 0, last = 0, slow = 0, frames = 0, sz = opts.small ? 2 : 0;
+    var sc = SCENES[scene], stopped = false, raf = 0, cv = null, draw = null, gl = null, shown = 0, t0 = 0, last = 0, slow = 0, frames = 0, sz = opts.small ? 2 : 0;
     var raf_ = window.requestAnimationFrame ? function (f) { return window.requestAnimationFrame(f); } : function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
     var sizes = SIZES;
     var caf = window.cancelAnimationFrame ? function (x) { window.cancelAnimationFrame(x); } : clearTimeout;
@@ -201,7 +201,9 @@ var SaverFx = (function () {
       // Lost while it runs (not by stop() letting it go): the TV took the graphics chip back.
       cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (!stopped) lost('the TV took the graphics back'); }, false);
       if (opts.colors && sc.src === GLOW) { sc = { src: GLOW, u: { c0: opts.colors[0], c1: opts.colors[1], c2: opts.colors[2] } }; }
-      build(cv, sc, function (e, d, g) { if (stopped) return; if (e) return fail(e); draw = d; gl = g; cv.classList.add('in'); });
+      /* Faded in only once two frames are drawn (loop below), on black: it faded in as soon as its maps had loaded,
+         before its first frame, and a C2 flashed white as Sunrise from space came on. */
+      build(cv, sc, function (e, d, g) { if (stopped) return; if (e) return fail(e); draw = d; gl = g; shown = 2; });
     }
     function loop(stamp) {
       if (stopped) return;
@@ -213,6 +215,7 @@ var SaverFx = (function () {
       if (opts.frame) try { opts.frame(t); } catch (e) {}
       if (!draw) return;
       draw(t);
+      if (shown && !--shown) cv.classList.add('in');
       // Frames over 45 ms apart for 2 seconds running: a smaller canvas.
       slow = dt > 45 ? slow + dt : 0; frames++;
       if (slow > 2000 && sz < sizes.length - 1 && frames > 60) { sz++; size(); slow = 0; if (typeof Log !== 'undefined') Log.info('app', 'Screensaver picture at ' + sizes[sz].join('x') + ' (frames were slow)'); }
