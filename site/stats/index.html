@@ -311,11 +311,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     // Yesterday's whole day beside today's count so far; kinds were counted apart only from Dec 2026.
     var vs = function (v) { return y && y.date ? '<i>Yesterday: ' + (v == null ? 'not counted by kind yet' : fmt(v)) + '</i>' : ''; };
     var PLAT = { webos: 'LG TV', android: 'Android TV', fire: 'Fire TV' };
+    var sumOf = function (o) { return Object.keys(o || {}).reduce(function (n, k) { return n + (+o[k] || 0); }, 0); };
+    /* Each kind with its number (LG TV, Android TV, Fire TV, none left out), and what was counted before the relay
+       told kinds apart (Dec 2026) as its own line, so the parts add up to the total. */
+    var kinds = function (total, by) {
+      var out = ['webos', 'android', 'fire'].map(function (k) { return fmt((by || {})[k] || 0) + ' ' + PLAT[k]; }), rest = total - sumOf(by);
+      if (rest > 0) out.push(fmt(rest) + ' kind not known');
+      return out.join(', ');
+    };
     return '<section id="today"><h2>Today so far <small>since midnight Eastern, as of ' + esc(hour) + '; Refresh for the latest</small></h2><div class="kpis">' +
       kpi('TVs and boxes', fmt(t.active), vs(y.active), null) +
-      kpi('LG TVs', t.plat ? fmt(p.webos || 0) : '–', t.plat ? vs(y.plat ? y.plat.webos || 0 : null) : '<i>counted by kind from Dec 2026</i>', null) +
+      kpi('LG TVs', t.plat ? fmt(p.webos || 0) : '–', t.plat && t.active > sumOf(p) ? '<i>' + fmt(t.active - sumOf(p)) + ' more counted before kinds were told apart</i>' : t.plat ? vs(y.plat ? y.plat.webos || 0 : null) : '<i>counted by kind from Dec 2026</i>', null) +
       kpi('Boxes', t.plat ? fmt(boxes) : '–', t.plat ? '<i>' + fmt(p.android || 0) + ' Android TV, ' + fmt(p.fire || 0) + ' Fire TV</i>' : '', null) +
-      kpi('Installs', fmt(t.install), t.platInstall ? '<i>' + Object.keys(pi).map(function (k) { return fmt(pi[k]) + ' ' + (PLAT[k] || k); }).join(', ') + '</i>' : vs(y.install), null) +
+      kpi('Installs', fmt(t.install), '<i>' + kinds(t.install, pi) + '</i>', null) +
       kpi('Updates', fmt(t.update), vs(y.update), null) +
       '</div><p class="note" style="margin:10px 0 0">A home counts once a day for each kind: its LG TVs as one, its Android TV boxes as one, its Fire TV boxes as one.</p><div class="grid" style="margin-top:14px">' +
       box('Versions today', 'TVs and boxes', bars(sorted(t.versions || {}).slice(0, 8).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w6') +
