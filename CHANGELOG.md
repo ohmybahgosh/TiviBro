@@ -4,7 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Try TiviBro without a provider**: the first screen has **Try the demo playlist**, six made-up channels with a guide, so you can look around before adding your own.
+- **[All] Try TiviBro without a provider**: the first screen has **Try the demo playlist**, six made-up channels with a guide, so you can look around before adding your own.  It also says plainly that TiviBro provides no channels of its own.
 ## 0.6.0 (alpha 283, 2026-12-06)
 
 Pre-release: expect rough edges, and keep a backup before installing.

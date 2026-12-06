@@ -3732,5 +3732,6 @@ I18n.add('ar', {
   "Adding the demo playlist…": "جارٍ إضافة قائمة العرض التجريبية…",
   "Six made-up channels with a guide, to look around before you add your own.": "ستّ قنوات خيالية مع دليل، لتتجوّل قبل أن تضيف قائمتك.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "قائمة العرض التجريبية غير متاحة الآن.  تحقّق من اتصال الإنترنت وحاول مرة أخرى.",
-  "Try the demo playlist": "جرّب قائمة العرض التجريبية"
+  "Try the demo playlist": "جرّب قائمة العرض التجريبية",
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "لا يوفّر TiviBro أي قنوات.  أضف قائمة تشغيل من مزوّدك، أو جرّب قائمة العرض التجريبية."
 });

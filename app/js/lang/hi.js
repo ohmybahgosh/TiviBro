@@ -3732,5 +3732,6 @@ I18n.add('hi', {
   "Adding the demo playlist…": "डेमो प्लेलिस्ट जोड़ी जा रही है…",
   "Six made-up channels with a guide, to look around before you add your own.": "गाइड के साथ छह काल्पनिक चैनल, अपनी प्लेलिस्ट जोड़ने से पहले देखने के लिए।",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "डेमो प्लेलिस्ट अभी उपलब्ध नहीं है।  इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
-  "Try the demo playlist": "डेमो प्लेलिस्ट आज़माएँ"
+  "Try the demo playlist": "डेमो प्लेलिस्ट आज़माएँ",
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro कोई चैनल नहीं देता।  अपने प्रदाता की प्लेलिस्ट जोड़ें, या डेमो प्लेलिस्ट आज़माएँ।"
 });

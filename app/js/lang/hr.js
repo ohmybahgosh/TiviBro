@@ -3732,5 +3732,6 @@ I18n.add('hr', {
   "Adding the demo playlist…": "Dodavanje demo popisa…",
   "Six made-up channels with a guide, to look around before you add your own.": "Šest izmišljenih kanala s vodičem, da razgledaš prije nego dodaš svoj.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "Demo popis trenutačno nije dostupan.  Provjeri internetsku vezu i pokušaj ponovno.",
-  "Try the demo playlist": "Isprobaj demo popis"
+  "Try the demo playlist": "Isprobaj demo popis",
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro ne pruža nijedan kanal.  Dodaj popis svog pružatelja ili isprobaj demo popis."
 });

@@ -3745,5 +3745,6 @@ I18n.add('tr', {
   "Adding the demo playlist…": "Demo oynatma listesi ekleniyor…",
   "Six made-up channels with a guide, to look around before you add your own.": "Kendi listenizi eklemeden önce göz atmak için rehberli altı uydurma kanal.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "Demo oynatma listesi şu anda kullanılamıyor.  İnternet bağlantısını kontrol edip yeniden deneyin.",
-  "Try the demo playlist": "Demo oynatma listesini dene"
+  "Try the demo playlist": "Demo oynatma listesini dene",
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro hiçbir kanal sağlamaz.  Kendi sağlayıcınızdan bir oynatma listesi ekleyin ya da demo oynatma listesini deneyin."
 });

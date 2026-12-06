@@ -4,5 +4,8 @@
      the main manifest for release builds only. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <!-- Play grants full-screen alerts only to calling and alarm apps: on Play a reminder is an ordinary notification
+         (Reminders.kt's setFullScreenIntent then does nothing).  The GitHub build keeps it. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
     <uses-feature android:name="android.software.leanback" android:required="true" tools:replace="android:required" />
 </manifest>

@@ -3745,5 +3745,6 @@ I18n.add('pl', {
   "Adding the demo playlist…": "Dodawanie playlisty demo…",
   "Six made-up channels with a guide, to look around before you add your own.": "Sześć zmyślonych kanałów z przewodnikiem, żeby się rozejrzeć przed dodaniem własnej.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "Playlista demo jest teraz niedostępna.  Sprawdź połączenie z internetem i spróbuj ponownie.",
-  "Try the demo playlist": "Wypróbuj playlistę demo"
+  "Try the demo playlist": "Wypróbuj playlistę demo",
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro nie dostarcza żadnych kanałów.  Dodaj playlistę od własnego dostawcy albo wypróbuj playlistę demo."
 });

@@ -60,6 +60,8 @@ var Welcome = (function () {
         option('demo', T('Try the demo playlist'), T('Six made-up channels with a guide, to look around before you add your own.'))
       ].forEach(function (o) { list.appendChild(o); items.push(o); });
       el.appendChild(list);
+      // Said up front, for viewers and app store reviewers alike: the player brings no channels of its own.
+      el.appendChild(U.el('p', 'welcome-note', T('TiviBro doesn\'t provide any channels.  Add a playlist from your own provider, or try the demo playlist.')));
       I18n.page(el);
       var lv = ld.querySelector('label');
       if (lv && lv.textContent !== 'Language') lv.textContent += '  ·  Language';

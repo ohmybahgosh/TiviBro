@@ -3745,5 +3745,6 @@ I18n.add('nl', {
   "Adding the demo playlist…": "Demo-playlist toevoegen…",
   "Six made-up channels with a guide, to look around before you add your own.": "Zes verzonnen zenders met een gids, om rond te kijken voordat je je eigen toevoegt.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "De demo-playlist is nu niet beschikbaar.  Controleer de internetverbinding en probeer het opnieuw.",
-  "Try the demo playlist": "Probeer de demo-playlist"
+  "Try the demo playlist": "Probeer de demo-playlist",
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro levert geen zenders.  Voeg een playlist van je eigen aanbieder toe, of probeer de demo-playlist."
 });

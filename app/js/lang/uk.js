@@ -3732,5 +3732,6 @@ I18n.add('uk', {
   "Adding the demo playlist…": "Додаємо демо-плейлист…",
   "Six made-up channels with a guide, to look around before you add your own.": "Шість вигаданих каналів із телегідом, щоб роздивитися, перш ніж додати свій.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "Демо-плейлист зараз недоступний.  Перевірте підключення до інтернету й спробуйте ще раз.",
-  "Try the demo playlist": "Спробувати демо-плейлист"
+  "Try the demo playlist": "Спробувати демо-плейлист",
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro не надає жодних каналів.  Додайте плейлист свого провайдера або спробуйте демо-плейлист."
 });

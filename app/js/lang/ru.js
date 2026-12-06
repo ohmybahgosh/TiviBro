@@ -3816,5 +3816,6 @@ I18n.add('ru', {
   "Adding the demo playlist…": "Добавляем демо-плейлист…",
   "Six made-up channels with a guide, to look around before you add your own.": "Шесть вымышленных каналов с телегидом, чтобы осмотреться, прежде чем добавить свой.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "Демо-плейлист сейчас недоступен.  Проверьте подключение к интернету и попробуйте снова.",
-  "Try the demo playlist": "Попробовать демо-плейлист"
+  "Try the demo playlist": "Попробовать демо-плейлист",
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro не предоставляет никаких каналов.  Добавьте плейлист своего провайдера или попробуйте демо-плейлист."
 });

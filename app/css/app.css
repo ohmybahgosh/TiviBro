@@ -2086,13 +2086,14 @@ body.ts-s #viewLive.bar .row .name{font-size:25px}
 /* Ticking channels to show (the list's own title says how many): the title instead of the bar. */
 #viewLive.bar.vis-edit #chanTitle{display:block}
 #viewLive.bar.vis-edit .group-bar{display:none}
-/* The first screen with no playlist (welcome.js): the language, then three big choices. */
-.welcome-list{margin-top:28px;width:1300px}
-.welcome-opt{padding:26px 34px;margin:0 0 16px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer}
+/* The first screen with no playlist (welcome.js): the language, then four big choices and a note, all on one screen. */
+.welcome-list{margin-top:20px;width:1300px}
+.welcome-opt{padding:16px 30px;margin:0 0 12px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer}
 .welcome-opt.star{border-color:var(--line)}
 .welcome-opt.focus{background:var(--raised);border-color:var(--accent)}
-.welcome-t{font-size:36px;font-weight:700}
-.welcome-s{color:var(--muted);font-size:24px;margin-top:6px}
+.welcome-t{font-size:32px;font-weight:700}
+.welcome-s{color:var(--muted);font-size:22px;margin-top:4px}
+.welcome-note{color:var(--muted);font-size:22px;margin:14px 0 0;width:1300px}
 .welcome-opt.focus .welcome-s{color:var(--text)}
 /* Picture in picture on an Android box (boxapp.js): only the picture in the small window, no screens, menus or toasts. */
 body.box-pip>*:not(#stage){display:none!important}
