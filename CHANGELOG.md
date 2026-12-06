@@ -7,7 +7,7 @@
 - **[All] A player for one channel**: Hold OK on a channel > **Player…** picks the TV's own player or TiviBro's for that channel alone, so one that stalls on one player can use the other while the rest keep audio sync.  Settings > Playback lists the channels with their own player.
 - **[All] Fewer public guide files on a device short of memory**: the free apps' guides (Pluto TV, Samsung TV Plus, Plex, Roku) count too, and only the two that fill the most channels are read (issue #289: a 1 GB box read nineteen files and closed).
 - **[All] A channel with converted sound no longer retries forever without a picture**: when no picture came through the audio converter, TiviBro said it was trying the TV player but started the converter again each time, for minutes.  After two tries it now plays the channel as it is on the other players.
-
+- **[Android TV] Widevine channels play on Android TV and Fire TV boxes**: a channel protected with Widevine (a playlist's `#KODIPROP` license_type com.widevine.alpha) stopped with "the widevine licence was not accepted (DRM: KeySystem Access Denied!)" on every box, because the box never let TiviBro's screen use its protected-content player.  TiviBro now allows that, for its own screen only, and the channel plays.
 - **[Website] The stats page's numbers no longer go down**: two TVs counting at the same moment could lose one, so a total could drop between two looks.  Each count is now kept on its own.  Today's cards say "Yesterday: 87" beside each number.
 
 ## 0.6.0 (alpha 281, 2026-12-05)

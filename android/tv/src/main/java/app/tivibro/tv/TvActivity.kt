@@ -10,6 +10,8 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -70,6 +72,16 @@ class TvActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 assets.shouldInterceptRequest(request.url)
+        }
+        /* DRM: a WebView refuses Widevine/PlayReady (EME's requestMediaKeySystemAccess fails with "Key system access
+           denied") unless the app grants RESOURCE_PROTECTED_MEDIA_ID.  Grant that one resource, and only to the app's
+           own page (appassets); deny everything else (camera, microphone...). */
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val ours = request.origin?.host == "appassets.androidplatform.net"
+                val want = request.resources.filter { it == PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID }
+                if (ours && want.isNotEmpty()) request.grant(want.toTypedArray()) else request.deny()
+            }
         }
         startUri = linkOf(intent)
         web.addJavascriptInterface(Bridge(this), "TiviBroAndroid")
