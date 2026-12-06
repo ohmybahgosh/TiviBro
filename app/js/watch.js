@@ -2,7 +2,9 @@
    Every few minutes, and whenever the guide loads, programmes coming up in the next hours whose
    title has one of them as a whole word get a reminder (or just a message, Settings > Guide,
    start screen, reminders > Watchlist).  Each programme is handled once: a reminder you cancel
-   does not come back.  Lives in the playlist's edits, so a backup and the web editor carry it. */
+   does not come back.  Lives in the playlist's edits, so a backup and the web editor carry it.
+   Each word can also look in programme descriptions (d: a local station's "NFL Football" names the teams
+   only there, a cooking show its chef) and keep to your Favorites (fav), both from the word's menu. */
 var Watch = (function () {
   'use strict';
   var L = Library, timer = 0, lastScan = 0, PER_WORD = 5;
@@ -13,15 +15,45 @@ var Watch = (function () {
   function norm(q) { return String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60); }
   function has(q) { q = norm(q).toLowerCase(); return list().some(function (w) { return w.q.toLowerCase() === q; }); }
 
-  // What is coming up for one word, or for all of them: [{ c, p, w }], soonest first.
+  /* Description hits, looked for in the background (Epg.findDesc: the helper for a big guide) and kept a few
+     minutes for each word that has descriptions on: { q: { at, list: [{ c, p }], busy } }.  When an answer
+     brings something new, the watchlist looks again, quietly. */
+  var descs = {}, DESC_EVERY = 5 * 60000;
+  function descHits(w) {
+    var d = descs[w.q] || (descs[w.q] = { at: 0, list: [], busy: false, n: -1 });
+    if (d.busy || Date.now() - d.at < DESC_EVERY || typeof Epg === 'undefined' || !Epg.findDesc) return d.list;
+    d.busy = true;
+    Epg.findDesc([w.q], 300).then(function (res) {
+      var now = Date.now(), byEpg = epgChannels();
+      d.list = res.map(function (r) { return { c: L.find(r.key) || byEpg[r.key], p: r.p }; })
+        .filter(function (r) { return r.c && r.p && r.p.t && r.p.s > now && Search.visible(r.c); });
+      d.at = now; d.busy = false;
+      if (d.list.length !== d.n) { d.n = d.list.length; if (list().indexOf(w) >= 0) scan(true); }
+    }, function () { d.at = Date.now(); d.busy = false; });
+    return d.list;
+  }
+  // A guide's channel id to one channel in your lists (an XMLTV guide's hits come back by its ids).
+  function epgChannels() {
+    var out = {};
+    if (!Epg.xml) return out;
+    L.data.channels.forEach(function (c) { var id = Epg.epgId(c); if (id && (!out[id] || (!Search.visible(out[id]) && Search.visible(c)))) out[id] = c; });
+    return out;
+  }
+
+  /* What is coming up for one word (or the word's entry, with its options), or for all of them: [{ c, p, w }],
+     soonest first. */
   function upcoming(q) {
-    var now = Date.now(), words = q ? [{ q: q }] : list(), out = [], dup = {};
+    var now = Date.now(), to = now + ahead(), out = [], dup = {};
+    var words = q ? [typeof q === 'object' ? q : list().filter(function (w) { return w.q === q; })[0] || { q: q }] : list();
     words.forEach(function (w) {
-      Search.find(w.q, { word: true, from: now, to: now + ahead() }).forEach(function (r) {
+      var take = function (r) {
+        if (w.fav && !L.isFav(r.c.k)) return;
         var k = r.p.t.toLowerCase() + '|' + r.p.s;
         if (dup[k]) return;
-        dup[k] = 1; r.w = w.q; out.push(r);
-      });
+        dup[k] = 1; out.push({ c: r.c, p: r.p, w: w.q });
+      };
+      Search.find(w.q, { word: true, from: now, to: to }).forEach(take);
+      if (w.d) descHits(w).forEach(function (r) { if (r.p.s >= now && r.p.s <= to) take(r); });
     });
     // Games of the teams you follow (Settings > Sports), when their reminders are on.
     if (!q && typeof Teams !== 'undefined' && Teams.remindOn()) Teams.games(ahead(), true).forEach(function (g) {
@@ -127,6 +159,7 @@ var Watch = (function () {
     var l = list(), i = l.findIndex(function (w) { return w.q === q; });
     if (i < 0) return;
     l.splice(i, 1);
+    delete descs[q];
     // Reminders it set for programmes still to come go with it.
     Store.edits.reminders = Store.edits.reminders.filter(function (r) { return r.w !== q; });
     Store.saveEdits();
@@ -201,5 +234,20 @@ var Watch = (function () {
     Epg.onUpdate(function (k) { if (!k) soon(); });
   }
 
-  return { recheck: function () { recheck(Date.now()); }, tidy: tidy, doubtful: doubtful, list: list, add: add, remove: remove, has: has, upcoming: upcoming, scan: scan, start: start };
+  /* A word's option on or off (d: descriptions too, fav: Favorites only), from its menu in Settings.  Reminders
+     it set that no longer fit go; the next look sets the ones that now do. */
+  function setOpt(q, key, on) {
+    var w = list().filter(function (x) { return x.q === q; })[0];
+    if (!w || (key !== 'd' && key !== 'fav')) return;
+    if (on) w[key] = 1; else delete w[key];
+    if (key === 'd') delete descs[q];          // descriptions on: looked for afresh (Favorites only keeps what was found)
+    var keep = upcoming(w), fits = {};
+    keep.forEach(function (r) { fits[r.c.k + '|' + r.p.s] = 1; });
+    Store.edits.reminders = Store.edits.reminders.filter(function (r) { return r.w !== q || r.s <= Date.now() || fits[r.k + '|' + r.s]; });
+    Store.saveEdits();
+    scan(true);
+    if (typeof Remind !== 'undefined') Remind.sync(true);
+  }
+
+  return { recheck: function () { recheck(Date.now()); }, tidy: tidy, doubtful: doubtful, list: list, add: add, remove: remove, has: has, upcoming: upcoming, setOpt: setOpt, scan: scan, start: start };
 })();

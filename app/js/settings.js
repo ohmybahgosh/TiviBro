@@ -1616,9 +1616,11 @@ var Settings = (function () {
         var all = mine, n = 0, missing = [];
         all.forEach(function (c) { if (Epg.hasData(c)) n++; else if (!L.noGuide(c) && missing.length < 300) missing.push(c); });
         out.push(info('Channels with guide data', n + ' of ' + all.length));
-        if (missing.length) out.push(action('Assign guide to channels without one', 'Or hold OK on any channel and choose Assign guide.  A channel that will never have a guide: hold OK > No guide for this channel.', function () {
-          UI.menu('Channels without guide', missing.map(function (c) { return { label: I18n.raw(L.name(c)), sub: I18n.raw(L.groupName(c.g)), action: function () { assignGuide(c); } }; }));
-        }));
+        if (missing.length) out.push(action('Assign guide to channels without one', 'One channel after the other, each with the guide channels whose names fit best: OK takes the first, or skip it.  Or hold OK on any channel and choose Assign guide.',
+          function () {
+            UI.menu('Channels without guide', [{ label: 'Go through them all', icon: 'play', sub: I18n.t('{n} channels, one after the other', { n: missing.length }), action: function () { assignRun(missing, 0); } }]
+              .concat(missing.map(function (c, i) { return { label: I18n.raw(L.name(c)), sub: I18n.raw(L.groupName(c.g)), action: function () { assignGuide(c, function () { assignRun(missing, i + 1); }); } }; })));
+          }));
       }
       // Channels you said need no guide (Hold OK > No guide for this channel, or Ignore in the web editor).
       var none = mine.filter(function (c) { return L.noGuide(c); });
@@ -1702,18 +1704,51 @@ var Settings = (function () {
     return out;
   }
 
-  // Pick a guide channel for a channel, searching the loaded guide sources by name.
-  function assignGuide(c) {
+  /* Pick a guide channel for a channel.  It opens on the guide channels whose names fit the channel's best, each
+     with what it has on now, so most channels take one press; Search by name… finds any other.  next: going
+     through several (Assign guide to channels without one), called after one is assigned or skipped, so the next
+     channel's choices come up at once. */
+  function assignGuide(c, next) {
     if (!Epg.xml) { U.toast('Add a guide source or turn on the full provider guide first'); return; }
-    var cur = Store.edits.epgMap[c.k];
-    UI.prompt('Search guide channels', L.name(c), function (q) {
-      var nq = Epg.norm(q), raw = q.toLowerCase().trim();
-      var hits = Epg.guideChannels().filter(function (x) { return Epg.norm(x[1]).indexOf(nq) >= 0 || x[0].toLowerCase().indexOf(raw) >= 0; }).slice(0, 200);
-      var items = hits.map(function (x) { var ps = PubEpg.sourceOf(x[0]); return { label: x[1], sub: ps ? 'public guide, ' + ps.name + ' ' + x[0].split(':')[1].slice(0, 2) : x[0], action: function () { Epg.assign(c, x[0]); U.toast('Guide assigned'); Views.refreshLists(true); } }; });
-      if (cur) items.unshift({ label: 'Remove assignment', sub: cur, action: function () { Epg.assign(c, ''); Views.refreshLists(true); } });
-      if (!items.length) { U.toast('No guide channels match "' + q + '"'); return; }
-      UI.menu(I18n.raw(I18n.t('Guide for {x}', { x: L.name(c) })), items);
-    }, 'Part of a name is enough.');
+    var cur = Store.edits.epgMap[c.k], all = Epg.guideChannels();
+    function row(id, name) {
+      var ps = PubEpg.sourceOf(id), on = Epg.nowOn(id);
+      var where = ps ? I18n.t('public guide, {x}', { x: ps.name + ' ' + id.split(':')[1].slice(0, 2) }) : id;
+      return { label: I18n.raw(name), raw: true, current: id === cur, sub: I18n.raw((id === cur ? '✓  ' : '') + (on ? I18n.t('now: {x}', { x: on }) + '   ' : '') + where), action: function () { pick(id, name); } };
+    }
+    function pick(id, name) {
+      var later = Epg.assign(c, id);
+      U.toast(later ? I18n.t('{x}: its guide loads in a moment', { x: L.name(c) }) : I18n.t('Guide assigned: {x}', { x: name }));
+      Views.refreshLists(true);
+      if (next) next();
+    }
+    function search() {
+      UI.prompt('Search guide channels', L.name(c), function (q) {
+        var nq = Epg.norm(q), raw = q.toLowerCase().trim();
+        var hits = all.filter(function (x) { return Epg.norm(x[1]).indexOf(nq) >= 0 || x[0].toLowerCase().indexOf(raw) >= 0; }).slice(0, 200);
+        if (!hits.length) { U.toast(I18n.t('No guide channels match "{x}"', { x: q })); return; }
+        UI.menu(I18n.raw(I18n.t('Guide for {x}', { x: L.name(c) })), hits.map(function (x) { return row(x[0], x[1]); }));
+      }, 'Part of a name is enough.');
+    }
+    var best = Epg.rankGuide(L.name(c), all, 30), items = [];
+    items.push({ label: 'Search by name…', icon: 'search', sub: best.length ? '' : 'no guide channel has a name like it', action: search });
+    if (cur) items.push({ label: 'Remove assignment', sub: I18n.raw(cur), action: function () { Epg.assign(c, ''); Views.refreshLists(true); if (next) next(); } });
+    if (next) {
+      items.push({ label: 'Skip this channel', action: next });
+      items.push({ label: 'No guide for this channel', sub: 'it stops saying "No guide information"', action: function () { L.setNoGuide(c.k, true); relist(); if (next) next(); } });
+    }
+    if (best.length) items.push({ head: true, label: 'Closest names' });
+    best.forEach(function (x) { items.push(row(x.id, x.name)); });
+    // The best fit is selected, so OK takes it; the current assignment when there is one.
+    if (!cur && best.length) items[items.length - best.length].current = true;
+    UI.menu(I18n.raw(I18n.t('Guide for {x}', { x: L.name(c) })), items);
+  }
+  /* Going through channels with no guide, one after the other: each one's choices (assignGuide) come up when the
+     one before is assigned or skipped.  Back leaves at any point; what was assigned stays. */
+  function assignRun(list, i) {
+    while (i < list.length && (Epg.hasData(list[i]) || Store.edits.epgMap[list[i].k] || L.noGuide(list[i]))) i++;
+    if (i >= list.length) { U.toast('That was the last channel without a guide'); build(); return; }
+    assignGuide(list[i], function () { assignRun(list, i + 1); });
   }
 
   /* ---------- channel name editor ---------- */
@@ -2426,9 +2461,12 @@ var Settings = (function () {
     out.push(head('Your watchlist'));
     words.forEach(function (w) {
       var n = Watch.upcoming(w.q).length;
-      out.push(action(I18n.raw(w.q), n ? n + ' coming up' : 'nothing coming up yet', function () {
+      var how = [w.d ? I18n.t('descriptions too') : '', w.fav ? I18n.t('Favorites only') : ''].filter(Boolean).join(', ');
+      out.push(action(I18n.raw(w.q), (n ? n + ' coming up' : 'nothing coming up yet') + (how ? '   ' + how : ''), function () {
         UI.menu(I18n.raw(w.q), [
           { label: 'Show in Search', action: function () { Views.switchTab('search'); Search.open(w.q); } },
+          { label: 'Look in descriptions too', sub: w.d ? 'on' : 'off: titles only', action: function () { Watch.setOpt(w.q, 'd', !w.d); U.toast(I18n.t(w.d ? 'Descriptions too, for "{x}"' : 'Titles only, for "{x}"', { x: w.q })); build(); } },
+          { label: 'Only on my Favorites', sub: w.fav ? 'on' : 'off: every channel', action: function () { Watch.setOpt(w.q, 'fav', !w.fav); U.toast(I18n.t(w.fav ? 'Favorites only, for "{x}"' : 'Every channel, for "{x}"', { x: w.q })); build(); } },
           { label: 'Remove from watchlist', sub: 'and the reminders it set', action: function () { Watch.remove(w.q); U.toast('Removed "' + w.q + '"'); build(); } }
         ]);
       }, function () { return '›'; }));

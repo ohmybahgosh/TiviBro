@@ -281,7 +281,13 @@ var WebEdit = (function () {
     if (obj(ed.groupRemove)) { e.groupRemove = {}; Object.keys(ed.groupRemove).forEach(function (g) { if (obj(ed.groupRemove[g]) && Object.keys(ed.groupRemove[g]).length) e.groupRemove[g] = ed.groupRemove[g]; }); }
     if (Array.isArray(ed.watchlist)) {
       e.watchlist = ed.watchlist.filter(function (w) { return w && typeof w.q === 'string' && w.q.trim().length >= 2; }).slice(0, 100)
-        .map(function (w) { return { q: w.q.replace(/\s+/g, ' ').trim().slice(0, 60), at: +w.at || Date.now() }; });
+        .map(function (w) {
+          // A word's own options (descriptions too, Favorites only) stay as the TV set them when the editor leaves them out.
+          var q = w.q.replace(/\s+/g, ' ').trim().slice(0, 60), was = (e.watchlist || []).filter(function (x) { return x && x.q === q; })[0] || {}, out = { q: q, at: +w.at || Date.now() };
+          if ('d' in w ? w.d : was.d) out.d = 1;
+          if ('fav' in w ? w.fav : was.fav) out.fav = 1;
+          return out;
+        });
       var words = {}; e.watchlist.forEach(function (w) { words[w.q] = 1; });
       e.reminders = (e.reminders || []).filter(function (r) { return !r.w || words[r.w] || /^team:/.test(r.w); });
       setTimeout(function () { Watch.scan(false); }, 500);

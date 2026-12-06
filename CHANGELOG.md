@@ -8,6 +8,8 @@
 - **[All] Left and Right as a page in the channel list**: Settings > Channels and groups > **Left and Right in the channel list** > A page down and up, like a satellite box, for remotes without CH + and CH −.  Left at the top, or Back, goes to the groups.
 - **[All] CH + and CH − change a Multiview box's channel**: the next or previous channel of its group, skipping ones already on screen.  Quick presses add up and tune once.
 - **[All] The guide loads after an update while a channel plays**: after TiviBro closed while playing (an update, a power cut), a 2 GB TV treated itself as short of memory for days, so the guide waited until nothing played and paused after one cut-short load, until Reload guide now.  That waiting is now only for TVs with about 1 GB.
+- **[All] Watchlist words can look in descriptions and keep to Favorites**: each word's menu has **Look in descriptions too** (a local station's "NFL Football" names the teams only there) and **Only on my Favorites**.
+- **[All] Faster guide assigning**: Assign guide opens on the guide channels whose names fit best, with what each has on now, so OK usually does it.  **Go through them all** (Settings > Guide > Assign guide to channels without one) moves on to the next channel by itself, and the guide is read again once at the end instead of after every pick.
 - **[Android TV] A box shows its full version** (0.6.0-alpha.N) in Settings, reports and What's new, not just 0.6.0.
 - **[Android TV] A box offers its update when TiviBro starts**: Install and restart, as a rooted LG TV does, instead of only a note to look in Settings > System.
 ## 0.6.0 (alpha 280, 2026-12-05)

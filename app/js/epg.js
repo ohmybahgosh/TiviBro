@@ -1575,17 +1575,64 @@ var Epg = (function () {
     return pr;
   }
 
-  // Manual assignment: point a channel at any guide channel from the loaded sources.
+  /* Manual assignment: point a channel at any guide channel from the loaded sources.  A guide channel the guide
+     wasn't read for needs the guide read again, which takes a while: that waits until no other channel has been
+     assigned for a moment, so going through many channels (Settings > Guide > Assign guide to channels without
+     one) reads it once at the end, not once for each.  Returns true when the guide is read again for it. */
+  var assignTimer = 0, assignPub = false, ASSIGN_WAIT = 15000;
   function assign(ch, id) {
     var m = Store.edits.epgMap;
     if (id) m[ch.k] = id; else delete m[ch.k];
     Store.saveEdits();
-    if (id && !cache.has(id) && xmlMode) { U.toast(I18n.t('Loading guide for this channel')); return init(Library, !PUB_ID.test(id)); }
     emit(null);
+    if (!(id && !cache.has(id) && xmlMode)) return false;
+    assignPub = assignPub || !PUB_ID.test(id);
+    clearTimeout(assignTimer);
+    assignTimer = setTimeout(function () { var own = assignPub; assignTimer = 0; assignPub = false; U.toast(I18n.t('Loading guide for the channels you assigned')); init(Library, own); }, ASSIGN_WAIT);
+    return true;
+  }
+
+  /* Guide channels ranked by how well their name (or id) fits a channel's name, for picking one by hand without
+     typing: the same name first, then one that starts or ends with it ("ESPN" and "ESPN HD"), then ones sharing
+     words.  list is [[id, name]] (guideChannels); the best `limit`, as [{ id, name, score }]. */
+  var STOP = /^(hd|fhd|uhd|4k|sd|hevc|raw|east|west|backup|tv|the|channel|us|usa|uk|ca|de|fr|es|it|nl|pl|pt|br|ar|in|au)$/;
+  function words(s) {
+    var t = String(s || '').toLowerCase();
+    if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return t.split(/[^a-z0-9]+/).filter(function (w) { return w && !STOP.test(w); });
+  }
+  function fit(a, aw, name) {
+    var b = norm(name);
+    if (!b || !a) return 0;
+    if (a === b) return 100;
+    // One name inside the other: at least 3 letters at the start ("FOX" in "FOX Sports 1"), or 4 and half the
+    // longer one elsewhere, so "E!" is no match for every name with an e in it.
+    var d = Math.abs(a.length - b.length), short = Math.min(a.length, b.length), long = Math.max(a.length, b.length);
+    if (short >= 3 && (b.indexOf(a) === 0 || a.indexOf(b) === 0)) return Math.max(70, 90 - d * 2);
+    if (short >= 4 && short * 2 >= long && (b.indexOf(a) >= 0 || a.indexOf(b) >= 0)) return Math.max(50, 70 - d * 2);
+    var bw = words(name), shared = aw.filter(function (w) { return bw.indexOf(w) >= 0; }).length;
+    return shared ? Math.round(45 * shared / Math.max(aw.length, bw.length)) : 0;
+  }
+  function rankGuide(name, list, limit) {
+    var keys = [name, unprefixed(name)].filter(Boolean).map(function (n) { return { a: norm(n), w: words(n) }; }), out = [];
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i], best = 0, bare0 = String(x[0]).replace(/^\w+:[A-Z]{2}\//, '').replace(/\.[a-z]{2,3}$/i, '');
+      for (var j = 0; j < keys.length; j++) best = Math.max(best, fit(keys[j].a, keys[j].w, x[1]), fit(keys[j].a, keys[j].w, bare0) - 5);
+      if (best >= 20) out.push({ id: x[0], name: x[1], score: best });
+    }
+    out.sort(function (p, q) { return q.score - p.score || p.name.length - q.name.length; });
+    return out.slice(0, limit || 40);
+  }
+  // What a guide channel has on now, from what the guide holds ('' when nothing is known).
+  function nowOn(id) {
+    var x = id && cache.get(id), l = x && x.list, t = Date.now();
+    if (!l) return '';
+    for (var i = 0; i < l.length; i++) if (l[i].s <= t && l[i].e > t) return l[i].t || '';
+    return '';
   }
 
   return { _flag: { progFlag: progFlag, readFlag: readFlag },
-    untangle: untangle, pastOf: pastOf, pubPick: function (miss) { return pubPick(miss); }, init: init, request: request, nowNext: nowNext, search: search, during: during, findDesc: findDesc, keyOf: keyOf, epgId: epgId, assign: assign, norm: norm, desc: desc, snippets: snippets,
+    untangle: untangle, pastOf: pastOf, pubPick: function (miss) { return pubPick(miss); }, init: init, request: request, nowNext: nowNext, search: search, during: during, findDesc: findDesc, keyOf: keyOf, epgId: epgId, assign: assign, rankGuide: rankGuide, nowOn: nowOn, norm: norm, desc: desc, snippets: snippets,
     get inHelper() { return hMode; },
     // A channel's guide id as its own playlist's guide names it (without an alias's playlist id).
     guideId: function (ch) { var id = epgId(ch); return id ? bare(id) : ''; },
