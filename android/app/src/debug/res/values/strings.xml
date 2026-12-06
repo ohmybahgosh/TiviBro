@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A debug test build (app.tivibro.phone.debug) on a box, beside the release: its own name (app lists and the home screen) and a DEV banner. -->
+<resources>
+    <string name="app_name" translatable="false">TiviBro Dev</string>
+    <string name="tv_name" translatable="false">TiviBro Dev</string>
+</resources>

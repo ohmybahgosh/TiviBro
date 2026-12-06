@@ -43,7 +43,7 @@
         <activity
             android:name="app.tivibro.tv.TvActivity"
             android:exported="true"
-            android:label="TiviBro"
+            android:label="@string/tv_name"
             android:screenOrientation="landscape"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"

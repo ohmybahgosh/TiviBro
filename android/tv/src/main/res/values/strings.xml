@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The box's name for TiviBro on its home screen.  A debug test build says so (app/src/debug/res). -->
+<resources>
+    <string name="tv_name" translatable="false">TiviBro</string>
+</resources>

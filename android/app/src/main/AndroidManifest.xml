@@ -23,7 +23,7 @@
 
     <!-- Paired TVs (with their keys) stay on this phone: no cloud backup, no device-to-device transfer. -->
     <application
-        android:label="TiviBro"
+        android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"

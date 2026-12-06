@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The few texts Android itself shows outside the app (the widget picker); everything in the app goes through I18n. -->
 <resources>
+    <!-- The app's name in the box's and phone's app lists (a debug build says Dev, src/debug). -->
+    <string name="app_name" translatable="false">TiviBro</string>
     <string name="widget_sports_name">TiviBro Sports</string>
     <string name="widget_sports_description">Your teams\' games and live scores.  Tap one to watch it on the TV.</string>
     <string name="widget_remote_name">TiviBro Remote</string>
