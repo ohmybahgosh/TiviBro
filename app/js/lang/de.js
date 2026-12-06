@@ -3729,5 +3729,16 @@ I18n.add('de', {
   "Your provider allows {n} at once, and recordings use them": ["Dein Anbieter erlaubt {n} Verbindung gleichzeitig, und Aufnahmen belegen sie", "Dein Anbieter erlaubt {n} Verbindungen gleichzeitig, und Aufnahmen belegen sie"],
   "the channel being recorded, from its recording's connection": "der Sender, der aufgenommen wird, über die Verbindung der Aufnahme",
   "the provider may refuse it, or stop a recording": "der Anbieter lehnt es vielleicht ab oder stoppt eine Aufnahme",
-  "what it recorded so far stays, then this channel plays": "das bisher Aufgenommene bleibt, dann läuft dieser Sender"
+  "what it recorded so far stays, then this channel plays": "das bisher Aufgenommene bleibt, dann läuft dieser Sender",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Automatisch nutzt den integrierten Demuxer für feine Pufferkontrolle und weicht auf den TV-Player aus, wenn ein Server ihn blockiert.  Der TV-Player braucht am wenigsten CPU, ignoriert aber die Puffer-Einstellungen.  Ein Sender kann seinen eigenen haben: OK darauf halten > Player.",
+  "Channels with their own player": "Sender mit eigenem Player",
+  "Every channel uses the Player engine above": "Alle Sender nutzen die Player-Engine oben",
+  "Player back to automatic": "Player wieder automatisch",
+  "Player…": "Player…",
+  "Settings > Playback > Player, and what played this channel before": "Einstellungen > Wiedergabe > Player, und was diesen Sender zuletzt abgespielt hat",
+  "The TV's own player": "Der eigene Player des Fernsehers",
+  "TiviBro's player": "TiviBros Player",
+  "Use the Player engine above for every channel?": "Die Player-Engine oben für alle Sender nutzen?",
+  "audio sync, live pause and the rest": "Ton-Synchronisation, Live-Pause und der Rest",
+  "often steadier; audio sync and some subtitles don't work with it": "oft stabiler; Ton-Synchronisation und manche Untertitel gehen damit nicht"
 });

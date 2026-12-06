@@ -3795,5 +3795,16 @@ I18n.add('es', {
   "Your provider allows {n} at once, and recordings use them": ["Tu proveedor permite {n} conexión a la vez, y las grabaciones la usan", "Tu proveedor permite {n} conexiones a la vez, y las grabaciones las usan"],
   "the channel being recorded, from its recording's connection": "el canal que se graba, por la conexión de su grabación",
   "the provider may refuse it, or stop a recording": "el proveedor puede rechazarlo o detener una grabación",
-  "what it recorded so far stays, then this channel plays": "lo grabado hasta ahora se queda, y luego se ve este canal"
+  "what it recorded so far stays, then this channel plays": "lo grabado hasta ahora se queda, y luego se ve este canal",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Automático usa el demuxer integrado para controlar bien el búfer y pasa al reproductor de la TV cuando un servidor lo bloquea.  El reproductor de la TV usa menos CPU pero ignora los ajustes de búfer.  Un canal puede tener el suyo: mantén OK en él > Reproductor.",
+  "Channels with their own player": "Canales con su propio reproductor",
+  "Every channel uses the Player engine above": "Todos los canales usan el motor de reproducción de arriba",
+  "Player back to automatic": "Reproductor de nuevo en automático",
+  "Player…": "Reproductor…",
+  "Settings > Playback > Player, and what played this channel before": "Ajustes > Reproducción > Reproductor, y lo que reprodujo este canal antes",
+  "The TV's own player": "El reproductor propio de la TV",
+  "TiviBro's player": "El reproductor de TiviBro",
+  "Use the Player engine above for every channel?": "¿Usar el motor de reproducción de arriba para todos los canales?",
+  "audio sync, live pause and the rest": "sincronía de audio, pausa en directo y lo demás",
+  "often steadier; audio sync and some subtitles don't work with it": "a menudo más estable; la sincronía de audio y algunos subtítulos no funcionan con él"
 });

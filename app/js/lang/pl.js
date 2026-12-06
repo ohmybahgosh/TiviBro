@@ -3727,5 +3727,16 @@ I18n.add('pl', {
   "Your provider allows {n} at once, and recordings use them": ["Dostawca pozwala na {n} połączenie naraz, a nagrania je zajmują", "Dostawca pozwala na {n} połączenia naraz, a nagrania je zajmują", "Dostawca pozwala na {n} połączeń naraz, a nagrania je zajmują"],
   "the channel being recorded, from its recording's connection": "nagrywany kanał, przez połączenie jego nagrania",
   "the provider may refuse it, or stop a recording": "dostawca może odmówić albo zatrzymać nagranie",
-  "what it recorded so far stays, then this channel plays": "to, co już nagrane, zostaje, potem gra ten kanał"
+  "what it recorded so far stays, then this channel plays": "to, co już nagrane, zostaje, potem gra ten kanał",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Automatyczny używa wbudowanego demuksera do dokładnej kontroli bufora i przechodzi na odtwarzacz telewizora, gdy serwer go blokuje.  Odtwarzacz telewizora zużywa najmniej procesora, ale pomija ustawienia bufora.  Kanał może mieć własny: przytrzymaj na nim OK > Odtwarzacz.",
+  "Channels with their own player": "Kanały z własnym odtwarzaczem",
+  "Every channel uses the Player engine above": "Każdy kanał używa silnika odtwarzania powyżej",
+  "Player back to automatic": "Odtwarzacz znów automatyczny",
+  "Player…": "Odtwarzacz…",
+  "Settings > Playback > Player, and what played this channel before": "Ustawienia > Odtwarzanie > Odtwarzacz i to, co wcześniej odtwarzało ten kanał",
+  "The TV's own player": "Własny odtwarzacz telewizora",
+  "TiviBro's player": "Odtwarzacz TiviBro",
+  "Use the Player engine above for every channel?": "Użyć silnika odtwarzania powyżej dla każdego kanału?",
+  "audio sync, live pause and the rest": "synchronizacja dźwięku, pauza na żywo i reszta",
+  "often steadier; audio sync and some subtitles don't work with it": "często stabilniejszy; synchronizacja dźwięku i niektóre napisy z nim nie działają"
 });

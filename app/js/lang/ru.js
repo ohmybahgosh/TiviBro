@@ -3798,5 +3798,16 @@ I18n.add('ru', {
   "Your provider allows {n} at once, and recordings use them": ["Провайдер разрешает {n} подключение одновременно, и его заняли записи", "Провайдер разрешает {n} подключения одновременно, и их заняли записи", "Провайдер разрешает {n} подключений одновременно, и их заняли записи"],
   "the channel being recorded, from its recording's connection": "записываемый канал, через подключение записи",
   "the provider may refuse it, or stop a recording": "провайдер может отказать или остановить запись",
-  "what it recorded so far stays, then this channel plays": "уже записанное останется, затем включится этот канал"
+  "what it recorded so far stays, then this channel plays": "уже записанное останется, затем включится этот канал",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Автоматически использует встроенный демультиплексор для точного управления буфером и переходит на плеер телевизора, когда сервер его блокирует.  Плеер телевизора меньше всего нагружает процессор, но не учитывает настройки буфера.  У канала может быть свой: удерживайте на нём OK > Плеер.",
+  "Channels with their own player": "Каналы со своим плеером",
+  "Every channel uses the Player engine above": "Все каналы используют движок плеера выше",
+  "Player back to automatic": "Плеер снова автоматически",
+  "Player…": "Плеер…",
+  "Settings > Playback > Player, and what played this channel before": "Настройки > Воспроизведение > Плеер и то, чем этот канал играл раньше",
+  "The TV's own player": "Собственный плеер телевизора",
+  "TiviBro's player": "Плеер TiviBro",
+  "Use the Player engine above for every channel?": "Использовать движок плеера выше для всех каналов?",
+  "audio sync, live pause and the rest": "синхронизация звука, пауза эфира и остальное",
+  "often steadier; audio sync and some subtitles don't work with it": "часто стабильнее; синхронизация звука и некоторые субтитры с ним не работают"
 });

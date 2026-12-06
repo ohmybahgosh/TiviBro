@@ -3714,5 +3714,16 @@ I18n.add('uk', {
   "Your provider allows {n} at once, and recordings use them": ["Провайдер дозволяє {n} підключення одночасно, і його зайняли записи", "Провайдер дозволяє {n} підключення одночасно, і їх зайняли записи", "Провайдер дозволяє {n} підключень одночасно, і їх зайняли записи"],
   "the channel being recorded, from its recording's connection": "канал, що записується, через підключення запису",
   "the provider may refuse it, or stop a recording": "провайдер може відмовити або зупинити запис",
-  "what it recorded so far stays, then this channel plays": "вже записане залишиться, потім увімкнеться цей канал"
+  "what it recorded so far stays, then this channel plays": "вже записане залишиться, потім увімкнеться цей канал",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Автоматично використовує вбудований демультиплексор для точного керування буфером і переходить на плеєр телевізора, коли сервер його блокує.  Плеєр телевізора найменше навантажує процесор, але не враховує налаштування буфера.  У каналу може бути свій: утримуйте на ньому OK > Плеєр.",
+  "Channels with their own player": "Канали з власним плеєром",
+  "Every channel uses the Player engine above": "Усі канали використовують рушій плеєра вище",
+  "Player back to automatic": "Плеєр знову автоматично",
+  "Player…": "Плеєр…",
+  "Settings > Playback > Player, and what played this channel before": "Налаштування > Відтворення > Плеєр і те, чим цей канал грав раніше",
+  "The TV's own player": "Власний плеєр телевізора",
+  "TiviBro's player": "Плеєр TiviBro",
+  "Use the Player engine above for every channel?": "Використати рушій плеєра вище для всіх каналів?",
+  "audio sync, live pause and the rest": "синхронізація звуку, пауза ефіру та решта",
+  "often steadier; audio sync and some subtitles don't work with it": "часто стабільніший; синхронізація звуку й деякі субтитри з ним не працюють"
 });

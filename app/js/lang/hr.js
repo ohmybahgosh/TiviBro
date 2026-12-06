@@ -3714,5 +3714,16 @@ I18n.add('hr', {
   "Your provider allows {n} at once, and recordings use them": ["Pružatelj dopušta {n} vezu odjednom, a snimanja je koriste", "Pružatelj dopušta {n} veze odjednom, a snimanja ih koriste", "Pružatelj dopušta {n} veza odjednom, a snimanja ih koriste"],
   "the channel being recorded, from its recording's connection": "kanal koji se snima, preko veze snimanja",
   "the provider may refuse it, or stop a recording": "pružatelj ga može odbiti ili zaustaviti snimanje",
-  "what it recorded so far stays, then this channel plays": "dosad snimljeno ostaje, zatim kreće ovaj kanal"
+  "what it recorded so far stays, then this channel plays": "dosad snimljeno ostaje, zatim kreće ovaj kanal",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Automatski koristi ugrađeni demuxer za finu kontrolu međuspremnika i prelazi na TV player kad ga poslužitelj blokira.  TV player troši najmanje procesora, ali zanemaruje postavke međuspremnika.  Kanal može imati svoj: drži OK na njemu > Player.",
+  "Channels with their own player": "Kanali s vlastitim playerom",
+  "Every channel uses the Player engine above": "Svaki kanal koristi pogon playera iznad",
+  "Player back to automatic": "Player opet automatski",
+  "Player…": "Player…",
+  "Settings > Playback > Player, and what played this channel before": "Postavke > Reprodukcija > Player i ono što je prije reproduciralo ovaj kanal",
+  "The TV's own player": "Vlastiti player televizora",
+  "TiviBro's player": "TiviBro player",
+  "Use the Player engine above for every channel?": "Koristiti pogon playera iznad za svaki kanal?",
+  "audio sync, live pause and the rest": "sinkronizacija zvuka, pauza uživo i ostalo",
+  "often steadier; audio sync and some subtitles don't work with it": "često stabilniji; sinkronizacija zvuka i neki titlovi s njim ne rade"
 });

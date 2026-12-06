@@ -3727,5 +3727,16 @@ I18n.add('nl', {
   "Your provider allows {n} at once, and recordings use them": ["Je provider staat {n} verbinding tegelijk toe, en opnames gebruiken die", "Je provider staat {n} verbindingen tegelijk toe, en opnames gebruiken ze"],
   "the channel being recorded, from its recording's connection": "de zender die wordt opgenomen, via de verbinding van de opname",
   "the provider may refuse it, or stop a recording": "de provider kan het weigeren of een opname stoppen",
-  "what it recorded so far stays, then this channel plays": "wat al is opgenomen blijft, daarna speelt deze zender"
+  "what it recorded so far stays, then this channel plays": "wat al is opgenomen blijft, daarna speelt deze zender",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Automatisch gebruikt de ingebouwde demuxer voor fijne buffercontrole en valt terug op de tv-speler als een server die blokkeert.  De tv-speler gebruikt de minste CPU maar negeert de bufferinstellingen.  Een zender kan zijn eigen hebben: houd OK erop > Speler.",
+  "Channels with their own player": "Zenders met hun eigen speler",
+  "Every channel uses the Player engine above": "Elke zender gebruikt de speler-engine hierboven",
+  "Player back to automatic": "Speler weer automatisch",
+  "Player…": "Speler…",
+  "Settings > Playback > Player, and what played this channel before": "Instellingen > Afspelen > Speler, en wat deze zender eerder speelde",
+  "The TV's own player": "De eigen speler van de tv",
+  "TiviBro's player": "De speler van TiviBro",
+  "Use the Player engine above for every channel?": "De speler-engine hierboven voor elke zender gebruiken?",
+  "audio sync, live pause and the rest": "geluidssynchronisatie, live pauze en de rest",
+  "often steadier; audio sync and some subtitles don't work with it": "vaak stabieler; geluidssynchronisatie en sommige ondertitels werken er niet mee"
 });

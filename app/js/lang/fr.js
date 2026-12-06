@@ -2960,5 +2960,16 @@ I18n.add('fr', {
   "Your provider allows {n} at once, and recordings use them": ["Votre fournisseur autorise {n} connexion à la fois, et les enregistrements l'utilisent", "Votre fournisseur autorise {n} connexions à la fois, et les enregistrements les utilisent"],
   "the channel being recorded, from its recording's connection": "la chaîne en cours d'enregistrement, par la connexion de son enregistrement",
   "the provider may refuse it, or stop a recording": "le fournisseur peut refuser, ou arrêter un enregistrement",
-  "what it recorded so far stays, then this channel plays": "ce qui est déjà enregistré reste, puis cette chaîne démarre"
+  "what it recorded so far stays, then this channel plays": "ce qui est déjà enregistré reste, puis cette chaîne démarre",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Automatique utilise le démultiplexeur intégré pour bien contrôler la mémoire tampon et passe au lecteur de la TV quand un serveur le bloque.  Le lecteur de la TV utilise le moins de processeur mais ignore les réglages de mémoire tampon.  Une chaîne peut avoir le sien : maintenez OK dessus > Lecteur.",
+  "Channels with their own player": "Chaînes avec leur propre lecteur",
+  "Every channel uses the Player engine above": "Toutes les chaînes utilisent le moteur de lecture ci-dessus",
+  "Player back to automatic": "Lecteur de nouveau automatique",
+  "Player…": "Lecteur…",
+  "Settings > Playback > Player, and what played this channel before": "Réglages > Lecture > Lecteur, et ce qui a lu cette chaîne avant",
+  "The TV's own player": "Le lecteur de la TV",
+  "TiviBro's player": "Le lecteur de TiviBro",
+  "Use the Player engine above for every channel?": "Utiliser le moteur de lecture ci-dessus pour toutes les chaînes ?",
+  "audio sync, live pause and the rest": "synchro du son, pause du direct et le reste",
+  "often steadier; audio sync and some subtitles don't work with it": "souvent plus stable ; la synchro du son et certains sous-titres ne marchent pas avec"
 });

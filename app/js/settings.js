@@ -69,7 +69,7 @@ var Settings = (function () {
      only to troubleshoot sit at the bottom of their page under an Advanced heading, always there, never behind
      another row.  The phone and the web editor see the same rows (rowsOf). */
   var ADV = ['Profile details', 'Start learning again', 'Start-up buffer', 'Read-ahead', 'Keep behind playhead', 'Freeze detection', 'Reconnect attempts',
-    'Player engine', 'Stream format', 'Channels with their own format', 'Connection', 'Network helper', 'Buffer meter', 'Buffer info on demand', 'When a channel stops working',
+    'Player engine', 'Channels with their own player', 'Stream format', 'Channels with their own format', 'Connection', 'Network helper', 'Buffer meter', 'Buffer info on demand', 'When a channel stops working',
     'HDR and Dolby Vision', 'Keep the picture while reconnecting', 'Black screen while switching', 'Show stream details in the info panel', 'Memory-safe playback', 'Fallback audio language',
     'Keep downloaded subtitles', 'Audio converter', 'Learn a button', 'Button tester', 'Reset every button', 'Detailed logging', 'User-Agent', 'Provider guide time offset',
     'Reset watch time', 'View network helper log', 'Clear log', 'What this TV can play', 'What this box can play', 'Report a problem in the menu', 'Count this TV in the install numbers', 'Count this box in the install numbers'];
@@ -224,8 +224,13 @@ var Settings = (function () {
       [5, 10, 30, 0], ['5 seconds', '10 seconds', '30 seconds', 'Until pressed again'], function () { return s.meterPeek == null ? 10 : +s.meterPeek; }, function (v) { s.meterPeek = v; save(); }));
     out.push(head('Player'));
     out.push(choice('Player engine',
-      'Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.',
+      'Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.',
       ['auto', 'mse', 'native'], ['Automatic', 'Built-in demuxer', 'TV player'], function () { return s.engine; }, function (v) { s.engine = v; save(); Views.pipRestart(); }));
+    // Channels with a player of their own (Hold OK on a channel > Player).
+    var ownP = Object.keys(Store.edits.engineFor || {});
+    if (ownP.length) out.push(action('Channels with their own player', ownP.slice(0, 4).map(function (k) { var c = L.find(k); return c ? L.name(c) + ': ' + (Store.edits.engineFor[k] === 'native' ? T('TV player') : T('Built-in demuxer')) : ''; }).filter(Boolean).join(',  ') + (ownP.length > 4 ? '  …' : ''), function () {
+      UI.confirm('Use the Player engine above for every channel?', 'Clear ' + ownP.length + (ownP.length === 1 ? ' channel' : ' channels'), function () { Store.edits.engineFor = {}; Store.saveEdits(); build(); U.toast('Every channel uses the Player engine above'); });
+    }, function () { return String(ownP.length); }));
     // An Android box: its own player (app/js/boxvideo.js), for surround sound to the receiver and HDR.  On by default (store.js).
     if (onBox() && Platform.box) out.push(toggle('Use the box\'s own player', 'Plays with the box\'s own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won\'t play, turn it off.',
       function () { return !!s.boxPlayer; }, function (v) { s.boxPlayer = v; save(); Views.pipRestart(); }));

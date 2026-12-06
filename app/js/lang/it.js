@@ -3727,5 +3727,16 @@ I18n.add('it', {
   "Your provider allows {n} at once, and recordings use them": ["Il tuo provider consente {n} connessione alla volta, e le registrazioni la usano", "Il tuo provider consente {n} connessioni alla volta, e le registrazioni le usano"],
   "the channel being recorded, from its recording's connection": "il canale in registrazione, dalla connessione della sua registrazione",
   "the provider may refuse it, or stop a recording": "il provider potrebbe rifiutare o fermare una registrazione",
-  "what it recorded so far stays, then this channel plays": "ciò che è stato registrato resta, poi parte questo canale"
+  "what it recorded so far stays, then this channel plays": "ciò che è stato registrato resta, poi parte questo canale",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Automatico usa il demuxer integrato per un controllo fine del buffer e passa al lettore della TV quando un server lo blocca.  Il lettore della TV usa meno CPU ma ignora le impostazioni del buffer.  Un canale può avere il suo: tieni premuto OK su di esso > Lettore.",
+  "Channels with their own player": "Canali con il proprio lettore",
+  "Every channel uses the Player engine above": "Tutti i canali usano il motore di riproduzione sopra",
+  "Player back to automatic": "Lettore di nuovo automatico",
+  "Player…": "Lettore…",
+  "Settings > Playback > Player, and what played this channel before": "Impostazioni > Riproduzione > Lettore, e ciò che ha riprodotto questo canale prima",
+  "The TV's own player": "Il lettore della TV",
+  "TiviBro's player": "Il lettore di TiviBro",
+  "Use the Player engine above for every channel?": "Usare il motore di riproduzione sopra per tutti i canali?",
+  "audio sync, live pause and the rest": "sincronizzazione audio, pausa live e il resto",
+  "often steadier; audio sync and some subtitles don't work with it": "spesso più stabile; sincronizzazione audio e alcuni sottotitoli non funzionano"
 });

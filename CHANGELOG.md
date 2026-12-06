@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A player for one channel**: Hold OK on a channel > **Player…** picks the TV's own player or TiviBro's for that channel alone, so one that stalls on one player can use the other while the rest keep audio sync.  Settings > Playback lists the channels with their own player.
+- **[All] Fewer public guide files on a device short of memory**: the free apps' guides (Pluto TV, Samsung TV Plus, Plex, Roku) count too, and only the two that fill the most channels are read (issue #289: a 1 GB box read nineteen files and closed).
 - **[All] A channel with converted sound no longer retries forever without a picture**: when no picture came through the audio converter, TiviBro said it was trying the TV player but started the converter again each time, for minutes.  After two tries it now plays the channel as it is on the other players.
 
 - **[Website] The stats page's numbers no longer go down**: two TVs counting at the same moment could lose one, so a total could drop between two looks.  Each count is now kept on its own.  Today's cards say "Yesterday: 87" beside each number.

@@ -3727,5 +3727,16 @@ I18n.add('tr', {
   "Your provider allows {n} at once, and recordings use them": ["Sağlayıcınız aynı anda {n} bağlantıya izin veriyor ve kayıtlar bunu kullanıyor", "Sağlayıcınız aynı anda {n} bağlantıya izin veriyor ve kayıtlar bunları kullanıyor"],
   "the channel being recorded, from its recording's connection": "kaydedilen kanal, kaydın bağlantısından",
   "the provider may refuse it, or stop a recording": "sağlayıcı reddedebilir ya da bir kaydı durdurabilir",
-  "what it recorded so far stays, then this channel plays": "şimdiye kadar kaydedilen kalır, sonra bu kanal oynar"
+  "what it recorded so far stays, then this channel plays": "şimdiye kadar kaydedilen kalır, sonra bu kanal oynar",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Otomatik, ince tampon kontrolü için yerleşik demuxer'ı kullanır ve bir sunucu onu engellediğinde TV oynatıcısına geçer.  TV oynatıcısı en az CPU kullanır ama tampon ayarlarını yok sayar.  Bir kanalın kendi oynatıcısı olabilir: üzerinde OK'yi basılı tutun > Oynatıcı.",
+  "Channels with their own player": "Kendi oynatıcısı olan kanallar",
+  "Every channel uses the Player engine above": "Her kanal yukarıdaki oynatıcı motorunu kullanır",
+  "Player back to automatic": "Oynatıcı yine otomatik",
+  "Player…": "Oynatıcı…",
+  "Settings > Playback > Player, and what played this channel before": "Ayarlar > Oynatma > Oynatıcı ve bu kanalı daha önce oynatan",
+  "The TV's own player": "TV'nin kendi oynatıcısı",
+  "TiviBro's player": "TiviBro'nun oynatıcısı",
+  "Use the Player engine above for every channel?": "Yukarıdaki oynatıcı motoru her kanal için kullanılsın mı?",
+  "audio sync, live pause and the rest": "ses senkronu, canlı duraklatma ve gerisi",
+  "often steadier; audio sync and some subtitles don't work with it": "çoğu zaman daha kararlı; ses senkronu ve bazı altyazılar onunla çalışmaz"
 });

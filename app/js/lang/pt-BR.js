@@ -4304,5 +4304,16 @@ I18n.add('pt-BR', {
   "Your provider allows {n} at once, and recordings use them": ["Seu provedor permite {n} conexão por vez, e as gravações a usam", "Seu provedor permite {n} conexões por vez, e as gravações as usam"],
   "the channel being recorded, from its recording's connection": "o canal sendo gravado, pela conexão da gravação",
   "the provider may refuse it, or stop a recording": "o provedor pode recusar ou parar uma gravação",
-  "what it recorded so far stays, then this channel plays": "o que já foi gravado fica, depois este canal toca"
+  "what it recorded so far stays, then this channel plays": "o que já foi gravado fica, depois este canal toca",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "Automático usa o demuxer embutido para controle fino do buffer e passa para o player da TV quando um servidor o bloqueia.  O player da TV usa menos CPU, mas ignora as configurações de buffer.  Um canal pode ter o seu: segure OK nele > Player.",
+  "Channels with their own player": "Canais com player próprio",
+  "Every channel uses the Player engine above": "Todos os canais usam o motor de reprodução acima",
+  "Player back to automatic": "Player de volta ao automático",
+  "Player…": "Player…",
+  "Settings > Playback > Player, and what played this channel before": "Configurações > Reprodução > Player, e o que tocou este canal antes",
+  "The TV's own player": "O player da própria TV",
+  "TiviBro's player": "O player do TiviBro",
+  "Use the Player engine above for every channel?": "Usar o motor de reprodução acima para todos os canais?",
+  "audio sync, live pause and the rest": "sincronia de áudio, pausa ao vivo e o resto",
+  "often steadier; audio sync and some subtitles don't work with it": "muitas vezes mais estável; sincronia de áudio e algumas legendas não funcionam com ele"
 });

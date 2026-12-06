@@ -3714,5 +3714,16 @@ I18n.add('ar', {
   "Your provider allows {n} at once, and recordings use them": ["يسمح مزوّدك بـ {n} اتصال في وقت واحد، والتسجيلات تستخدمها", "يسمح مزوّدك باتصال واحد ({n}) في وقت واحد، والتسجيلات تستخدمه", "يسمح مزوّدك باتصالين ({n}) في وقت واحد، والتسجيلات تستخدمهما", "يسمح مزوّدك بـ {n} اتصالات في وقت واحد، والتسجيلات تستخدمها", "يسمح مزوّدك بـ {n} اتصالًا في وقت واحد، والتسجيلات تستخدمها", "يسمح مزوّدك بـ {n} اتصال في وقت واحد، والتسجيلات تستخدمها"],
   "the channel being recorded, from its recording's connection": "القناة التي تُسجَّل، عبر اتصال تسجيلها",
   "the provider may refuse it, or stop a recording": "قد يرفض المزوّد ذلك، أو يوقف تسجيلًا",
-  "what it recorded so far stays, then this channel plays": "ما سُجِّل حتى الآن يبقى، ثم تعمل هذه القناة"
+  "what it recorded so far stays, then this channel plays": "ما سُجِّل حتى الآن يبقى، ثم تعمل هذه القناة",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "التلقائي يستخدم مُفكِّك الدفق المدمج للتحكم الدقيق في التخزين المؤقت وينتقل إلى مشغّل التلفزيون عندما يحظره الخادم.  مشغّل التلفزيون يستهلك أقل قدر من المعالج لكنه يتجاهل إعدادات التخزين المؤقت.  يمكن أن يكون لقناة مشغّلها الخاص: اضغط مطولًا على OK فوقها > المشغّل.",
+  "Channels with their own player": "قنوات لها مشغّلها الخاص",
+  "Every channel uses the Player engine above": "كل القنوات تستخدم محرّك التشغيل أعلاه",
+  "Player back to automatic": "المشغّل تلقائي مجددًا",
+  "Player…": "المشغّل…",
+  "Settings > Playback > Player, and what played this channel before": "الإعدادات > التشغيل > المشغّل، وما شغّل هذه القناة من قبل",
+  "The TV's own player": "مشغّل التلفزيون نفسه",
+  "TiviBro's player": "مشغّل TiviBro",
+  "Use the Player engine above for every channel?": "استخدام محرّك التشغيل أعلاه لكل القنوات؟",
+  "audio sync, live pause and the rest": "مزامنة الصوت والإيقاف المؤقت للبث المباشر والباقي",
+  "often steadier; audio sync and some subtitles don't work with it": "غالبًا أكثر ثباتًا؛ مزامنة الصوت وبعض الترجمات لا تعمل معه"
 });

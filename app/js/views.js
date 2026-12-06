@@ -2460,6 +2460,7 @@ var Views = (function () {
       full && chainOthers().length && { tab: 'Channel', label: T('Same game on another channel…'), sub: T('{n} more', { n: chainOthers().length }), action: function () { sameMenu(); } },
       L.versions(c).length ? { tab: 'Channel', label: 'Other versions…', sub: versionsSummary(c), action: function () { versionsMenu(c); } } : { tab: 'Channel', label: 'Link another version…', sub: 'a copy of this channel TiviBro didn\'t find', action: function () { linkVersionMenu(c); } },
       Player.canSwitchFormat(c) && { tab: 'Channel', label: 'Stream format…', sub: FORMAT_NAMES[Player.streamFormat(c)], action: function () { formatMenu(c); } },
+      !(typeof BoxVideo !== 'undefined' && BoxVideo.on()) && { tab: 'Channel', label: 'Player…', sub: ENGINE_SAYS[Player.channelEngine(c)], action: function () { engineMenu(c); } },
       typeof Multiview !== 'undefined' && { tab: 'Channel', label: 'Watch in Multiview', sub: playing && playing.k !== c.k ? 'with ' + L.name(playing) : 'with other channels', action: function () { var with_ = playing && playing.k !== c.k ? playing : null; if (with_) Multiview.start(with_, [c]); else Multiview.start(c, lastPlayed ? [lastPlayed] : []); } },
       c.arch && { tab: 'Channel', label: 'Watch from start', action: function () { watchFromStart(c); } },
       c.arch && { tab: 'Channel', label: 'Catch-up…', sub: c.arch + ' days', action: function () { catchupList(c); } },
@@ -2517,6 +2518,22 @@ var Views = (function () {
       { label: 'Automatic', sub: T('the playlist\'s setting ({x}), and what plays best here', { x: dflt }), current: !on, action: function () { use(''); } },
       { label: 'HLS', sub: 'copes better with a weak connection', current: on === 'hls', action: function () { use('hls'); } },
       { label: 'MPEG-TS', sub: 'usually switches channels faster', current: on === 'ts', action: function () { use('ts'); } }
+    ], null, { sub: RAW(L.name(c)) });
+  }
+  /* Which player this one channel uses (discussion #60: a channel that stalls on TiviBro's player and plays on the
+     TV's own, while the rest keep TiviBro's for audio sync).  Not on a box with its own player, which plays everything. */
+  var ENGINE_SAYS = { '': 'automatic', native: 'the TV\'s own player', mse: 'TiviBro\'s player' };
+  function engineMenu(c) {
+    var on = Player.channelEngine(c);
+    function use(v) {
+      Player.setChannelEngine(c, v);
+      U.toast(v ? T('{x} for this channel', { x: T(ENGINE_SAYS[v]) }) : T('Player back to automatic'));
+      if (playing && playing.k === c.k && mode === 'live') startChannel(c, !full);
+    }
+    UI.menu('Player', [
+      { label: 'Automatic', sub: 'Settings > Playback > Player, and what played this channel before', current: !on, action: function () { use(''); } },
+      { label: 'The TV\'s own player', sub: 'often steadier; audio sync and some subtitles don\'t work with it', current: on === 'native', action: function () { use('native'); } },
+      { label: 'TiviBro\'s player', sub: 'audio sync, live pause and the rest', current: on === 'mse', action: function () { use('mse'); } }
     ], null, { sub: RAW(L.name(c)) });
   }
   // A movie's TMDB trailer on YouTube (Hold OK on a channel showing it), or a word when TMDB has none.

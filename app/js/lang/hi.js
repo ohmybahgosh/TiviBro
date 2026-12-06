@@ -3714,5 +3714,16 @@ I18n.add('hi', {
   "Your provider allows {n} at once, and recordings use them": ["आपका प्रोवाइडर एक साथ {n} कनेक्शन देता है, और रिकॉर्डिंग उसे इस्तेमाल कर रही हैं", "आपका प्रोवाइडर एक साथ {n} कनेक्शन देता है, और रिकॉर्डिंग उन्हें इस्तेमाल कर रही हैं"],
   "the channel being recorded, from its recording's connection": "रिकॉर्ड हो रहा चैनल, उसकी रिकॉर्डिंग के कनेक्शन से",
   "the provider may refuse it, or stop a recording": "प्रोवाइडर मना कर सकता है या कोई रिकॉर्डिंग रोक सकता है",
-  "what it recorded so far stays, then this channel plays": "अब तक जो रिकॉर्ड हुआ वह रहेगा, फिर यह चैनल चलेगा"
+  "what it recorded so far stays, then this channel plays": "अब तक जो रिकॉर्ड हुआ वह रहेगा, फिर यह चैनल चलेगा",
+  "Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.": "ऑटोमैटिक बफ़र पर बारीक नियंत्रण के लिए बिल्ट-इन डीमक्सर इस्तेमाल करता है और सर्वर रोकने पर TV प्लेयर पर चला जाता है।  TV प्लेयर सबसे कम CPU लेता है पर बफ़र सेटिंग्स नहीं मानता।  किसी चैनल का अपना हो सकता है: उस पर OK दबाए रखें > प्लेयर।",
+  "Channels with their own player": "अपने प्लेयर वाले चैनल",
+  "Every channel uses the Player engine above": "हर चैनल ऊपर वाला प्लेयर इंजन इस्तेमाल करता है",
+  "Player back to automatic": "प्लेयर फिर से ऑटोमैटिक",
+  "Player…": "प्लेयर…",
+  "Settings > Playback > Player, and what played this channel before": "सेटिंग्स > प्लेबैक > प्लेयर, और जिसने यह चैनल पहले चलाया",
+  "The TV's own player": "TV का अपना प्लेयर",
+  "TiviBro's player": "TiviBro का प्लेयर",
+  "Use the Player engine above for every channel?": "हर चैनल के लिए ऊपर वाला प्लेयर इंजन इस्तेमाल करें?",
+  "audio sync, live pause and the rest": "ऑडियो सिंक, लाइव पॉज़ और बाकी",
+  "often steadier; audio sync and some subtitles don't work with it": "अक्सर ज़्यादा स्थिर; ऑडियो सिंक और कुछ सबटाइटल इसके साथ नहीं चलते"
 });
