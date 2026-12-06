@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> ## On alpha 284 or 285?  Update once from the Homebrew Channel
+> Those two versions can't install updates from Settings (it says the update has **no valid signature**).  Open the **Homebrew Channel**, choose **TiviBro**, then **Update**.  Alpha 286 fixes it, and Settings installs updates again after that.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="logos/clean/tivibro-wordmark.png">
