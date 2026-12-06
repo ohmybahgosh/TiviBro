@@ -13,7 +13,7 @@ function sandbox(opts) {
     TIVIBRO_VERSION: opts.version || '0.6.0-alpha.2',
     Store: { settings: Object.assign({}, opts.settings || {}) },
     Log: { info() {}, warn() {}, error() {}, state() {}, closing() {} },
-    Net: { wrap: u => u, active: !opts.noHelper, port: opts.noHelper ? 0 : 47811 },
+    Net: Object.assign({ wrap: u => u, active: !opts.noHelper, port: opts.noHelper ? 0 : 47811 }, opts.net || {}),
     U: {
       toast: (m) => toasts.push(m),
       el: (tag, cls, text) => ({ tag, cls, text, kids: [], appendChild(c) { this.kids.push(c); } }),
@@ -48,6 +48,8 @@ function sandbox(opts) {
         if (/\/exec$/.test(uri)) return opts.noExec ? undefined : reply({ returnValue: true, stdoutString: '' });
         if (/\/install$/.test(uri)) {
           if (opts.installFails) return reply({ returnValue: false, errorText: 'Invalid checksum' });
+          // A network that can't reach GitHub's download server (discussion #248): only the copy on this TV installs.
+          if (opts.directTimeout && /"ipkUrl":"https:/.test(params)) return reply({ returnValue: false, errorText: 'request to https://release-assets.githubusercontent.com/github-production-release-asset/1/x?sig=abc&jwt=def failed, reason: connect ETIMEDOUT 185.199.108.133:443' });
           reply({ returnValue: true, statusText: 'Downloading', progress: 30 });
           reply({ returnValue: true, statusText: 'Installing', progress: 100 });
           reply({ returnValue: true, finished: true, statusText: 'Application installed' });
@@ -133,6 +135,23 @@ const RELEASES = [rel('v0.7.0-alpha.1', { prerelease: true }), rel('v0.6.0'), re
   await s.Update.check(false);
   await s.Update.install();
   ok('no answer from that shell still installs', s.Update.state.state === 'installed' && s.reloads.length === 1);
+  { // The Channel times out on GitHub's download server: the helper downloads and checks it, and the Channel installs that.
+    const asked = []; let looks = 0;
+    const net = { port: 47811, ctlFetch: (url) => { asked.push(url);
+      if (/\/update\/fetch\?/.test(url)) return Promise.resolve({ json: () => ({ state: 'getting' }) });
+      return Promise.resolve({ json: () => (++looks < 3 ? { state: 'getting', percent: 40 } : { state: 'ready', percent: 100 }) }); } };
+    s = sandbox({ directTimeout: true, net });
+    await s.Update.check(false);
+    await s.Update.install();
+    const inst = s.calls.filter((c) => /hbchannel\.service\/install /.test(c));
+    ok('a download the network stops goes through the helper: it fetches the release with its checksum', asked.some((u) => /\/update\/fetch\?url=https%3A%2F%2Fgithub\.com%2Fohmybahgosh%2FTiviBro%2Freleases%2Fdownload%2F.*&sha=(ab){32}$/.test(u)), asked.join(' | '));
+    ok('...and the Homebrew Channel installs the copy on this TV, checked again', inst.length === 2 && /"ipkUrl":"http:\/\/127\.0\.0\.1:47811\/update\/file\/tivibro-update\.ipk"/.test(inst[1]) && /"ipkHash":"(ab){32}"/.test(inst[1]), inst.join(' | '));
+    ok('...then it is installed and TiviBro restarts', s.Update.state.state === 'installed' && s.reloads.length === 1, s.Update.state.state + ' ' + s.Update.state.error);
+    s = sandbox({ installFails: true, net });
+    await s.Update.check(false);
+    let err = null; await s.Update.install().catch((e) => { err = e; });
+    ok('a refused package isn\'t tried again through the helper', err && /Invalid checksum/.test(err.message) && s.calls.filter((c) => /hbchannel\.service\/install /.test(c)).length === 1, err && err.message);
+  }
 
   s = sandbox({ installFails: true });
   await s.Update.check(false);

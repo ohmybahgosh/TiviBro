@@ -408,28 +408,65 @@ var Update = (function () {
     }).then(function () {
       set({ state: 'installing', progress: 0, status: 'Starting…', error: '' });
       Log.info('update', 'Installing ' + r.version + ' from ' + r.ipkUrl);
-      return reopenAfter().then(function () { return new Promise(function (res, rej) {
+      return reopenAfter().then(function () {
         Log.closing();                                                 // the install restarts TiviBro: not a crash
-        job = luna(HBC + '/install', { ipkUrl: r.ipkUrl, ipkHash: r.sha256, subscribe: true }, function (m) {
-          if (m.returnValue === false) {
-            job = null;
-            var e = new Error(hbcSays(m.errorText));
-            Log.error('update', 'Install failed: ' + e.message);
-            set({ state: 'error', error: e.message });
-            return rej(e);
-          }
-          if (m.statusText || m.progress != null) set({ status: m.statusText || st.status, progress: m.progress != null ? +m.progress : st.progress });
-          if (m.finished) {
-            job = null;
-            set({ state: 'installed', status: 'Installed', progress: 100 });
-            Log.info('update', 'Installed ' + r.version + '; restarting');
-            keep({ checked: 0, latest: null, pending: { version: r.version, notes: r.notes || [] } });
-            // The new files are on disk; reloading the page starts the new version.
-            setTimeout(function () { location.reload(); }, 2500);
-            res(st);
-          }
+        return hbcInstall(r.ipkUrl, r.sha256).catch(function (e) {
+          // The Channel couldn't reach the download server (a provider's network or DNS, discussion #248): the helper
+          // gets it through TiviBro's own DNS choice, checks it, and the Channel installs it from this TV.
+          if (!netFailed(e.raw)) throw e;
+          Log.info('update', 'The Homebrew Channel couldn\'t reach the download server: downloading the update through TiviBro\'s helper');
+          return viaHelper(r).then(function (local) { return hbcInstall(local, r.sha256); });
         });
-      }); });
+      }).then(function () {
+        set({ state: 'installed', status: 'Installed', progress: 100 });
+        Log.info('update', 'Installed ' + r.version + '; restarting');
+        keep({ checked: 0, latest: null, pending: { version: r.version, notes: r.notes || [] } });
+        // The new files are on disk; reloading the page starts the new version.
+        setTimeout(function () { location.reload(); }, 2500);
+        return st;
+      }, function (e) {
+        Log.error('update', 'Install failed: ' + e.message);
+        set({ state: 'error', error: e.message });
+        throw e;
+      });
+    });
+  }
+  /* The Homebrew Channel installs the IPK at [url], checked against [sha]: resolves once it has, rejects with its
+     error in plain words (e.raw: the Channel's own text). */
+  function hbcInstall(url, sha) {
+    return new Promise(function (res, rej) {
+      job = luna(HBC + '/install', { ipkUrl: url, ipkHash: sha, subscribe: true }, function (m) {
+        if (m.returnValue === false) {
+          job = null;
+          var e = new Error(hbcSays(m.errorText)); e.raw = m.errorText || '';
+          return rej(e);
+        }
+        if (m.statusText || m.progress != null) set({ status: m.statusText || st.status, progress: m.progress != null ? +m.progress : st.progress });
+        if (m.finished) { job = null; res(); }
+      });
+    });
+  }
+  // A download the network stopped (not a full disk or a bad package): worth one more try through the helper.
+  function netFailed(t) { return /^request to |ETIMEDOUT|ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|socket hang up|timed? ?out/i.test(String(t || '')); }
+  /* The helper downloads the release (service/updatefetch.js) and says where on this TV the Channel can fetch it.
+     Followed every second, up to ten minutes; its progress shows in Settings. */
+  function viaHelper(r) {
+    if (typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) return Promise.reject(new Error('The update didn\'t download, and the network helper isn\'t running to try another way.'));
+    var base = 'http://127.0.0.1:' + Net.port + '/update/';
+    set({ status: 'Downloading through TiviBro…', progress: 0 });
+    return Net.ctlFetch(base + 'fetch?url=' + encodeURIComponent(r.ipkUrl) + '&sha=' + r.sha256, { method: 'POST', cache: 'no-store' }).then(function () {
+      var end = Date.now() + 600000;
+      return new Promise(function (res, rej) {
+        (function look() {
+          Net.ctlFetch(base + 'status', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) {
+            if (j.state === 'ready') return res(base + 'file/tivibro-update.ipk');
+            if (j.state === 'failed') return rej(new Error('The update didn\'t download through TiviBro either: ' + (j.error || 'no answer') + '.'));
+            set({ progress: +j.percent || 0 });
+            if (Date.now() > end) return rej(new Error('The update didn\'t download through TiviBro either: it took too long.'));
+            setTimeout(look, 1000);
+          }, rej);
+        })();
+      });
     });
   }
   /* The Homebrew Channel's install error in plain words.  A failed download comes as "request to <the whole signed
