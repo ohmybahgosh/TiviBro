@@ -39,7 +39,7 @@ var Saver = (function () {
   var FILES = { space: ['orbit', 'station', 'drift'], aurora: ['aurora'], nebula: ['nebula'] };
   var OFF_UNTIL_ASKED = FILES, BRIGHT = { low: .55, mid: .8, full: 1 };
   var last = Date.now(), dark = false, refused = false, dimShown = false, refusedSaid = false, el = null, on = false, since = 0, look = '', lookAt = 0, ticks = [], shiftAt = 0, handed = false, home = null, homeAt = 0;
-  var fx = null, only = '', broken = {}, scene = -1, clips = { state: 'none', percent: 0, have: [], size: 0 }, clipsAt = 0, failedAt = 0;
+  var fx = null, only = '', broken = {}, skipSaid = {}, watch = 0, scene = -1, clips = { state: 'none', percent: 0, have: [], size: 0 }, clipsAt = 0, failedAt = 0;
 
   function S() { return (typeof Store !== 'undefined' && Store.settings) || {}; }
   function enabled() { return S().saver !== 'off'; }
@@ -150,6 +150,7 @@ var Saver = (function () {
   }
   // The look going away: its moving picture stopped and the footage let go (the TV's decoder is wanted back).
   function stopLook() {
+    clearTimeout(watch);
     if (fx) { fx.stop(); fx = null; }
     var v = el && el.querySelector ? el.querySelector('video') : null;
     // Let go on purpose: the "error" an emptied video raises isn't the loop failing.
@@ -181,9 +182,26 @@ var Saver = (function () {
     if (k === 'teams') return games().length > 0;
     return true;
   }
+  /* Why a look can't show now, in words for the log (issue #300: looks that "never load" left no trace when they
+     were simply passed over); '' when it can. */
+  function whyNot(k) {
+    if (broken[k]) return 'it failed earlier this session';
+    if (FILES[k]) return !haveFiles(k) ? 'its footage isn\'t downloaded yet (' + (clips.state || 'none') + ')' : paused() ? 'a paused video holds the TV\'s player' : !(typeof Net !== 'undefined' && Net.port) ? 'the network helper isn\'t running' : '';
+    if (k === 'globe' || k === 'horizon') return !gl() ? 'this TV has no WebGL' : memSafe() ? 'Memory-safe mode leaves out its large maps' : '';
+    if (k === 'glass') return gl() ? '' : 'this TV has no WebGL';
+    if (k === 'library') return homeArt().length ? '' : 'no Plex titles to show';
+    if (k === 'teams') return games().length ? '' : 'no games today for the teams followed';
+    return '';
+  }
   // The looks turned on that have something to show now (the one being previewed, if it can); the clock when none.
+  // Each look passed over is logged once a session, with the reason.
   function ready() {
-    var out = only ? [only].filter(can) : looksOn().filter(can);
+    var want = only ? [only] : looksOn(), out = want.filter(can);
+    want.forEach(function (k) {
+      if (out.indexOf(k) >= 0 || skipSaid[k]) return;
+      skipSaid[k] = true;
+      if (typeof Log !== 'undefined') Log.info('app', 'Screensaver: ' + k + ' left out, ' + whyNot(k));
+    });
     return out.length ? out : ['clock'];
   }
   // The next look after the one showing (the same when only one is on, drawn again).
@@ -283,6 +301,21 @@ var Saver = (function () {
       fx = SaverFx.start(l, scene3, { small: memSafe(), colors: colors, frame: drift, fail: function () { broken[k] = true; if (on && look === k) pick(); } });
       var cv = l.querySelector('canvas'); if (cv) l.insertBefore(cv, l.firstChild);
     }
+    watchLook(k, !!scene3 || k === 'space' || k === 'aurora' || k === 'nebula' || k === 'library');
+  }
+  /* A look whose picture (footage, WebGL drawing or Plex artwork) still hasn't faded in 20 s on: said in the log,
+     since neither an error nor a picture came (the "never loads" of issue #300). */
+  function watchLook(k, pictured) {
+    clearTimeout(watch);
+    if (!pictured) return;
+    var at = Date.now();
+    watch = setTimeout(function () {
+      var l = document.getElementById('saverLayer');
+      if (!on || look !== k || !l || l.querySelector('.in')) return;
+      var v = l.querySelector('video');
+      if (typeof Log !== 'undefined') Log.warn('app', 'Screensaver: ' + k + ' showed no picture after ' + Math.round((Date.now() - at) / 1000) + ' s' +
+        (v ? ' (video state ' + v.readyState + '/' + v.networkState + (v.error ? ', error ' + v.error.code : '') + ')' : ''));
+    }, 20000);
   }
 
   /* ---------- The video looks' files (helper: saverclips.js) ---------- */

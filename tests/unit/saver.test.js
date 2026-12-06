@@ -5,10 +5,11 @@ const fs = require('fs'), vm = require('vm');
 let fail = 0;
 const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? '  ' + x : '')); if (!c) fail++; };
 let tick = null;
-const ctx = { console, setInterval: (f) => { if (!tick) tick = f; return 0; }, clearInterval: () => {}, Date, Math, String, JSON,
+const ctx = { console, setInterval: (f) => { if (!tick) tick = f; return 0; }, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {}, Date, Math, String, JSON,
   document: { body: { classList: { contains: () => false }, appendChild: () => {} }, hidden: false, getElementById: () => null, querySelectorAll: () => [],
     createElement: () => ({ classList: { add: () => {}, remove: () => {} }, style: {}, innerHTML: '' }) },
-  Store: { settings: {} } };
+  Store: { settings: {} }, Log: { info: (a, m) => logs.push(m), warn: (a, m) => logs.push(m) } };
+const logs = [];
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('app/js/saver.js', 'utf8') + '\nthis.Saver = Saver;', ctx);
 const S = ctx.Saver, base = { enabled: true, hidden: false, playing: false, paused: false, idle: 0, after: 300000, pausedAfter: 300000 };
@@ -19,6 +20,7 @@ ok('over a paused video: after its own wait', S._due(Object.assign({}, base, { p
 ok('…and never when that is "Never"', !S._due(Object.assign({}, base, { paused: true, idle: 9e6, pausedAfter: 0 })));
 ok('turned off, or TiviBro in the background: never', !S._due(Object.assign({}, base, { enabled: false, idle: 9e6 })) && !S._due(Object.assign({}, base, { hidden: true, idle: 9e6 })));
 ok('by default, with no WebGL, no Plex, no games and no footage: the clock and the bouncing logo', S._ready().join() === 'clock,bounce', S._ready().join());
+ok('a look passed over is in the log once, with why (issue #300)', logs.filter((l) => /globe left out, this TV has no WebGL/.test(l)).length === 1 && (S._ready(), logs.filter((l) => /globe left out/.test(l)).length === 1), logs.join(' | '));
 ok('the video looks (space station, northern lights, nebula) wait to be turned on; the others are on until turned off', !S.lookOn('space') && !S.lookOn('nebula') && !S.lookOn('aurora') && S.lookOn('globe'));
 ctx.SaverFx = { ok: () => true };
 ok('with WebGL: the drawn pictures join in', S._ready().join() === 'globe,horizon,glass,clock,bounce', S._ready().join());
