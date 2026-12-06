@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] Updates from Settings install again**: since alpha 284, Install in Settings > System said the update had no valid signature, because the helper refused the signature check.  On alpha 284 or 285, update from the Homebrew Channel once (open it, TiviBro, Update); after that Settings installs updates again.  If the helper ever turns the check away again, Settings says to use the Homebrew Channel instead of calling the update unsigned.
-- **[Android TV] Check for updates looks again**: after an update had installed, Check for updates in Settings > System said up to date at once without looking, and after a slow check the button did nothing.  It checks every time now.
-## 0.6.0 (alpha 285, 2026-12-06)
+## 0.6.0 (alpha 286, 2026-12-06)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 285
+### New in alpha 286
+
+- **[LG webOS] Updates from Settings install again; on alpha 284 or 285, update this once from the Homebrew Channel**: since alpha 284, Install in Settings > System said the update had no valid signature, because the helper refused the signature check.  On alpha 284 or 285, update from the Homebrew Channel once (open it, TiviBro, Update); after that Settings installs updates again.  If the helper ever turns the check away again, Settings says to use the Homebrew Channel instead of calling the update unsigned.
+- **[Android TV] Check for updates looks again**: after an update had installed, Check for updates in Settings > System said up to date at once without looking, and after a slow check the button did nothing.  It checks every time now.
+### In alpha 285
 
 - **[LG webOS] No playlist form or blank screen when the helper starts late**: right after an update the network helper can take a moment to come back, and a Stalker portal (and the channels kept on the TV) need it.  TiviBro opened the playlist's form instead, and Back from it left a blank screen.  It now waits for the helper and opens the playlist, and if the helper doesn't come back it offers Try again rather than the form.
 - **[Android TV] No white flash on the first channel**: the first channel after opening TiviBro could flash white for a moment as the picture started.  The screen behind the page is black from the start now.
