@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] Widevine channels play on Android TV and Fire TV boxes**: a channel protected with Widevine (a playlist's `#KODIPROP` license_type com.widevine.alpha) stopped with "the widevine licence was not accepted (DRM: KeySystem Access Denied!)" on every box, because the box never let TiviBro's screen use its protected-content player.  TiviBro now allows that, for its own screen only, and the channel plays.
 - **[Website] The stats page's numbers no longer go down**: two TVs counting at the same moment could lose one, so a total could drop between two looks.  Each count is now kept on its own.  Today's cards say "Yesterday: 87" beside each number.
 
 ## 0.6.0 (alpha 281, 2026-12-05)
