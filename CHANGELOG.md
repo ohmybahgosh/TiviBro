@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Reloading the channels reloads movies and shows too**: on an Xtream Codes account or a Stalker portal, Reload channels now and a reload at every start or on the schedule left Movies and Shows as they were, so new titles came only with Reload movies and shows (issue #295).
 - **[LG webOS] The network helper no longer freezes waiting on the TV's disk check**: the helper asked the TV how much room its storage had and waited for the answer, and on some TVs (webOS 5 and 6 with Node 8) that answer never came, so the helper stopped for good: no web editor, no phone app, nothing through the helper (issues #256 and #296).  It now asks in the background and never waits.
 - **[All] A player for one channel**: Hold OK on a channel > **Player…** picks the TV's own player or TiviBro's for that channel alone, so one that stalls on one player can use the other while the rest keep audio sync.  Settings > Playback lists the channels with their own player.
 - **[All] Fewer public guide files on a device short of memory**: the free apps' guides (Pluto TV, Samsung TV Plus, Plex, Roku) count too, and only the two that fill the most channels are read (issue #289: a 1 GB box read nineteen files and closed).

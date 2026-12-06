@@ -686,6 +686,10 @@ var App = (function () {
       Library.set(data);
       Logos.load(data);
       if (data.vod) { Vod.reset(true); if (noteVod(p, data)) Views.buildTabs(); }   // the movie and show lists too (issue #110)
+      /* An Xtream Codes account or a Stalker portal reads its movies and shows on its own, so they came again only with
+         Reload movies and shows: reloading the channels (at every start, on the schedule or by hand) left them as they
+         were (issue #295).  Fetched again too now, the next time Movies or Shows opens. */
+      else if ((p.type === 'xtream' || p.type === 'stalker') && typeof Vod !== 'undefined') Vod.reset(true);
       Views.refreshLists(true);
       Settings.live();
       if (manual) U.toast(Library.count() + ' channels loaded');
