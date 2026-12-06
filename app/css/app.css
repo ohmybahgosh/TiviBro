@@ -511,9 +511,10 @@ body.nav-open #viewLive .col.groups{visibility:hidden}
 body.nav-hidden .sidenav,body.full .sidenav{visibility:hidden}
 .sidenav .brand{display:flex;align-items:center;gap:18px;padding:0 0 0 43px;height:56px;font-size:32px;font-weight:700;white-space:nowrap;margin-bottom:28px}
 .sidenav .brand .mark{width:44px;height:38px;object-fit:contain;flex:none;margin-left:-13px}
-.loadbrand{display:block;height:110px;margin:0 auto 28px}
-/* The loading screen (app.js loading): the logo and its line centred on the whole screen. */
-.setup.loadscreen{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.loadbrand{display:block;height:220px;margin:0 auto 40px}
+/* The loading screen (app.js loading): the logo, large, and its line centred on the whole screen, on black like the
+   launch image (img/splash.png) before it. */
+.setup.loadscreen{background:#000;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .setup.loadscreen p.lead{margin:0 auto;max-width:1300px}
 .sidenav .tabs{display:flex;flex-direction:column;gap:6px}
 .sidenav .lbl{white-space:nowrap;opacity:0;overflow:hidden;text-overflow:ellipsis;max-width:310px}   /* wide enough for "Signaler un problème" */

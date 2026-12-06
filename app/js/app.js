@@ -374,7 +374,7 @@ var App = (function () {
     setupEl.classList.remove('hidden');
     setupEl.classList.add('loadscreen');      // centred on the whole screen, not the set-up screen's column (discussion #36)
     setupEl.innerHTML = '';
-    var lb = U.el('img', 'loadbrand'); lb.src = 'img/wordmark.png'; lb.alt = 'TiviBro'; setupEl.appendChild(lb);
+    var lb = U.el('img', 'loadbrand'); lb.src = 'img/wordmark-lg.png'; lb.alt = 'TiviBro'; setupEl.appendChild(lb);
     setupEl.appendChild(U.el('p', 'lead', text));
   }
 

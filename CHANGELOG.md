@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Ten streaming-app colour themes**: Settings > Appearance > Theme has Binge Red, Lime Stream, Castle Night, River Blue, Ultra Blue, Tube Red, Plumage, Summit, Crunch Orange and Popcorn, each in the colours of a well-known streaming app.
+- **[All] A bigger TiviBro logo on black when it starts**: the launch picture and the loading screen show the logo larger, on black.
 - **[Android TV] Colour themes stay while a channel plays on a box**: with the box's own player, the screen around the picture turned black as soon as a channel started, so a theme like Nord lost its colours.  The theme's colour now stays everywhere but the picture.
 - **[Android TV] Updating a box from TiviBro finishes on its own**: the first update asks Android to let TiviBro install apps, and Android closes TiviBro when that is turned on.  It no longer counts that as a crash and asks to send a report, and the update carries on by itself when TiviBro is opened again.  After installing, TiviBro opens again by itself where the box allows it (Android 9 and older, or with Display over other apps on for TiviBro).  On Android 10 and later the first update asks whether TiviBro may do that, and opens the box's Display over other apps page if you say yes.  Settings > System no longer says "Installed.  Restarting…" in the new version.
 - **[All] Screensaver videos you don't use no longer take up storage**: the space station, northern lights and nebula looks stayed on the TV or box after the look or the whole screensaver was turned off (about 60 MB).  They are now deleted by themselves, and downloaded again if the look is turned back on.
