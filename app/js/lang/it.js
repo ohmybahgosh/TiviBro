@@ -3741,5 +3741,9 @@ I18n.add('it', {
   "often steadier; audio sync and some subtitles don't work with it": "spesso più stabile; sincronizzazione audio e alcuni sottotitoli non funzionano",
   "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "Android chiude TiviBro per installare l'aggiornamento.  Per farlo riaprire da solo dopo, attiva Mostra sopra altre app per TiviBro nella pagina successiva, poi premi Indietro.",
   "Open TiviBro again after updating?": "Riaprire TiviBro dopo l'aggiornamento?",
-  "Turn it on": "Attivalo"
+  "Turn it on": "Attivalo",
+  "Adding the demo playlist…": "Aggiunta della playlist demo…",
+  "Six made-up channels with a guide, to look around before you add your own.": "Sei canali inventati con la guida, per dare un'occhiata prima di aggiungere la tua.",
+  "The demo playlist isn't available right now.  Check the internet connection and try again.": "La playlist demo non è disponibile al momento.  Controlla la connessione a internet e riprova.",
+  "Try the demo playlist": "Prova la playlist demo"
 });

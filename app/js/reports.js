@@ -175,6 +175,6 @@ var Reports = (function () {
     timer = setInterval(function () { check(false); }, EVERY);
   }
 
-  return { add: add, check: check, show: show, start: start, statusText: statusText, when: when,
+  return { add: add, base: relay, check: check, show: show, start: start, statusText: statusText, when: when,
     get list() { return list; }, _test: { news: news, reset: function () { list = []; queue = []; showing = false; save(); try { localStorage.removeItem(KEY + '.checked'); } catch (e) {} }, load: function () { list = load(); return list; } } };
 })();

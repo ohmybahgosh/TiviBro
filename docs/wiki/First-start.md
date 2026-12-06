@@ -12,6 +12,7 @@ A brand-new TiviBro opens on **Welcome to TiviBro**, with the language at the to
   The TV moves on by itself: TiviBro restarts with the backup, or loads the new playlist and starts the [set-up tour](The-set-up-tour).  A TV or box still on this screen shows **Set up** on its card in the phone app too.
 - **Restore a backup file.**  The web editor's code: open it in your phone or computer's browser (no app needed) and restore a backup file, or add a playlist there.
 - **Start fresh.**  The **Add your playlist** form, to type the login with the remote (below).  **Back** on it returns to the first screen.
+- **Try the demo playlist.**  Six made-up channels (news, sports, movies, kids, documentary, music) with a guide, to look around TiviBro before adding your own provider.  Their pictures are TiviBro's own demo loops, with no sound.  Remove it like any playlist once you add yours (**Settings > Playlists and accounts**).
 
 On **Add your playlist** you have two ways in:
 

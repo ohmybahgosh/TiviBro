@@ -1,4 +1,4 @@
-/* The first screen on a TV with no playlist (app/js/welcome.js): its three ways in, Back between them, the phone
+/* The first screen on a TV with no playlist (app/js/welcome.js): its ways in (the demo playlist has a test of its own: demo-playlist.js), Back between them, the phone
    app told the TV needs setting up (and told again once it has a playlist), and pairing from it, with a backup
    restored from the "phone" (the reference client) starting TiviBro with it.
      node tests/soak/welcome.js      (mock provider on :8077, relay_dev on :47811, npm run serve) */
@@ -29,7 +29,7 @@ const BACKUP = { app: 'TiviBro', kind: 'backup', version: 'test', settings: { pl
   await page.waitForFunction(() => document.querySelector('#viewSetup .welcome-opt'), null, { timeout: 30000 });
 
   const opts = await ev(() => [].slice.call(document.querySelectorAll('.welcome-t')).map((x) => x.textContent));
-  ok('the first screen offers the phone, a backup file and starting fresh', opts.join('|') === 'Set up with my phone|Restore a backup file|Start fresh', opts.join('|'));
+  ok('the first screen offers the phone, a backup file, starting fresh and the demo playlist', opts.join('|') === 'Set up with my phone|Restore a backup file|Start fresh|Try the demo playlist', opts.join('|'));
   ok('the phone option has the focus', await ev(() => /Set up with my phone/.test(document.querySelector('.welcome-opt.focus').textContent)));
   await wait(1500);
   s = await ctl('/companion/status');
@@ -45,7 +45,7 @@ const BACKUP = { app: 'TiviBro', kind: 'backup', version: 'test', settings: { pl
   await key('Escape');
   ok('Back returns to the first screen', await ev(() => !!document.querySelector('#viewSetup .welcome-list')));
   // Start fresh: the form; Back returns here too.
-  await ev(() => { [].slice.call(document.querySelectorAll('.welcome-opt')).pop().click(); });
+  await ev(() => { [].slice.call(document.querySelectorAll('.welcome-opt')).filter((o) => /Start fresh/.test(o.textContent))[0].click(); });
   await page.waitForTimeout(500);
   ok('Start fresh opens the set-up form', await ev(() => !!document.querySelector('#viewSetup input')));
   await key('Escape');

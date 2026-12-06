@@ -3728,5 +3728,9 @@ I18n.add('ar', {
   "often steadier; audio sync and some subtitles don't work with it": "غالبًا أكثر ثباتًا؛ مزامنة الصوت وبعض الترجمات لا تعمل معه",
   "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "يغلق Android تطبيق TiviBro لتثبيت التحديث.  ليفتح من تلقاء نفسه بعد ذلك، شغّل الظهور فوق التطبيقات الأخرى لـ TiviBro في الصفحة التالية، ثم اضغط رجوع.",
   "Open TiviBro again after updating?": "هل تفتح TiviBro من جديد بعد التحديث؟",
-  "Turn it on": "تشغيله"
+  "Turn it on": "تشغيله",
+  "Adding the demo playlist…": "جارٍ إضافة قائمة العرض التجريبية…",
+  "Six made-up channels with a guide, to look around before you add your own.": "ستّ قنوات خيالية مع دليل، لتتجوّل قبل أن تضيف قائمتك.",
+  "The demo playlist isn't available right now.  Check the internet connection and try again.": "قائمة العرض التجريبية غير متاحة الآن.  تحقّق من اتصال الإنترنت وحاول مرة أخرى.",
+  "Try the demo playlist": "جرّب قائمة العرض التجريبية"
 });

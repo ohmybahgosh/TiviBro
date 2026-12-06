@@ -22,6 +22,9 @@ A small Cloudflare Worker that lets people send **Report a problem** from the we
 - `GET /stats?days=N`: everything, for tivibro.app/stats.  Both need the secret `STATS_KEY` (`npx wrangler secret put STATS_KEY`), also kept as the repo secret `TB_STATS_KEY`.
 - The workflow also needs the repo secret `TB_STATS_TOKEN`: a fine-grained token for this repo with **Administration: read** (GitHub's traffic numbers need it), nothing else.
 
+## The demo playlist
+- `GET /demo/playlist.m3u`, `GET /demo/<channel>.m3u8` and `GET /demo/guide.xml` (`demo.js`): six made-up channels for the first screen's **Try the demo playlist**.  Each channel is live HLS that plays its ten six-second pieces from `tivibro.app/demo/` round and round (made by `scripts/demo/make-demo-site.sh`), and the guide rolls with the clock.  Nothing is stored.
+
 ## The Discord bug bot
 
 The TiviBro Discord server's app (`discord.js`, routed from `worker.js`), answering Discord's interactions over HTTP, so nothing has to stay connected:

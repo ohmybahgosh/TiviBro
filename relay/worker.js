@@ -57,6 +57,7 @@ function json(obj, status) { return new Response(JSON.stringify(obj), { status: 
 import { maskSecrets } from './mask.js';
 import { check, plain as shown, note } from './guard.js';
 import { interaction as discordInteraction, setup as discordSetup } from './discord.js';
+import { demo } from './demo.js';
 
 // Logins and servers, once more: query logins and tokens, user:pass@, Xtream stream paths (the short form
 // too: mask.js), the helper's control key, and any server we don't know.
@@ -386,6 +387,8 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    // The demo playlist (demo.js): its list, channels and guide.
+    if (request.method === 'GET' && url.pathname.indexOf('/demo/') === 0) { const d = demo(url, Date.now()); if (d) return d; }
     if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) return json({ ok: true, service: 'tivibro-report', ready: !!(env.GITHUB_TOKEN && env.REPO) });
     if (request.method === 'POST' && url.pathname === '/count') {
       try { return await count(request, env, ctx); } catch (e) { console.log('count error: ' + (e && e.message)); return json({ ok: false }, 500); }

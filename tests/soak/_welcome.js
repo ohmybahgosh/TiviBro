@@ -15,6 +15,6 @@ async function decline(page) {
 }
 module.exports = async function startFresh(page) {
   await decline(page);
-  await page.evaluate(() => { const o = [].slice.call(document.querySelectorAll('#viewSetup .welcome-opt')).pop(); if (o) o.click(); });
+  await page.evaluate(() => { const o = [].slice.call(document.querySelectorAll('#viewSetup .welcome-opt')).filter(function (x) { return /Start fresh/.test(x.textContent); })[0]; if (o) o.click(); });
 };
 module.exports.decline = decline;

@@ -3741,5 +3741,9 @@ I18n.add('nl', {
   "often steadier; audio sync and some subtitles don't work with it": "vaak stabieler; geluidssynchronisatie en sommige ondertitels werken er niet mee",
   "Android closes TiviBro to install the update.  To let it open again by itself afterwards, turn on Display over other apps for TiviBro on the next page, then press Back.": "Android sluit TiviBro om de update te installeren.  Zet op de volgende pagina Weergeven over andere apps aan voor TiviBro en druk dan op Terug, zodat het daarna vanzelf weer opengaat.",
   "Open TiviBro again after updating?": "TiviBro na het bijwerken weer openen?",
-  "Turn it on": "Aanzetten"
+  "Turn it on": "Aanzetten",
+  "Adding the demo playlist…": "Demo-playlist toevoegen…",
+  "Six made-up channels with a guide, to look around before you add your own.": "Zes verzonnen zenders met een gids, om rond te kijken voordat je je eigen toevoegt.",
+  "The demo playlist isn't available right now.  Check the internet connection and try again.": "De demo-playlist is nu niet beschikbaar.  Controleer de internetverbinding en probeer het opnieuw.",
+  "Try the demo playlist": "Probeer de demo-playlist"
 });

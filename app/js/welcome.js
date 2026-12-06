@@ -4,6 +4,7 @@
        happens by itself here: TiviBro restarts with the backup, or starts with the new playlist.
      Restore a backup file: the web editor's QR code, for a phone or computer's browser (no app needed).
      Start fresh: the set-up form, to type the playlist login with the remote.
+     Try the demo playlist: six made-up channels with a guide (relay/demo.js), to look around first.
    The language can be changed here too, since this is the very first thing anyone sees.  While this screen
    (or the form after it) is up, the helper tells phones that this TV still needs setting up. */
 var Welcome = (function () {
@@ -34,7 +35,7 @@ var Welcome = (function () {
       return o;
     }
     /* The whole screen again (after a language change, or back from pairing): the wordmark, the language row and
-       the three choices, with the focus kept where it was. */
+       the four choices, with the focus kept where it was. */
     function render() {
       el.classList.remove('loadscreen', 'withjoin');
       el.innerHTML = '';
@@ -55,7 +56,8 @@ var Welcome = (function () {
       var list = U.el('div', 'welcome-list');
       [option('phone', T('Set up with my phone'), T('Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.'), true),
         option('file', T('Restore a backup file'), T('Open a backup file in your phone or computer\'s web browser.  No app needed.')),
-        option('fresh', T('Start fresh'), T('Type your playlist login here with the remote.'))
+        option('fresh', T('Start fresh'), T('Type your playlist login here with the remote.')),
+        option('demo', T('Try the demo playlist'), T('Six made-up channels with a guide, to look around before you add your own.'))
       ].forEach(function (o) { list.appendChild(o); items.push(o); });
       el.appendChild(list);
       I18n.page(el);
@@ -67,6 +69,7 @@ var Welcome = (function () {
     function pick(kind) {
       if (kind === 'lang') return nextLang(1);
       if (kind === 'phone') return phone();
+      if (kind === 'demo') return demo();
       done(kind);
     }
     // Pairing: the phone app's connection is switched on first (it is off on a new install).
@@ -76,6 +79,19 @@ var Welcome = (function () {
       Phone.turn(true).then(function () {
         Phone.showPair(function () { if (!gone()) { render(); keys(); } }, { setup: true, gone: gone });
       }, function (e) { U.toast(e.message || String(e), 6000); });
+    }
+    /* The demo playlist (relay/demo.js): six made-up channels and their guide from the report relay, added like any
+       M3U playlist, so the TV opens on its guide (and the set-up tour, as for a first playlist).  For a look around
+       without a provider, and for app store reviewers. */
+    function demo() {
+      Log.info('welcome', 'Try the demo playlist');
+      U.toast(T('Adding the demo playlist…'), 4000);
+      Reports.base().then(function (u) {
+        return WebEdit.runData('addPlaylist', { type: 'm3u', name: 'TiviBro demo', m3u: u + '/demo/playlist.m3u', epg: u + '/demo/guide.xml', use: true });
+      }).catch(function (e) {
+        Log.warn('welcome', 'The demo playlist failed: ' + (e && e.message || e));
+        U.toast(T('The demo playlist isn\'t available right now.  Check the internet connection and try again.'), 8000);
+      });
     }
     function keys() {
       UI.setHandler(function (k) {
