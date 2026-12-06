@@ -394,7 +394,15 @@ var Update = (function () {
     if (!Net.port) return Promise.reject(new Error('Checking an update needs the network helper, which isn\'t running.  Restart TiviBro and try again.'));
     return fetch('http://127.0.0.1:' + Net.port + '/update/verify', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ version: r.pkgVer, ipkUrl: r.ipkUrl, sha256: r.sha256, sig: r.sig }) })
-      .then(function (x) { return x.json(); }).then(function (j) {
+      .then(function (x) {
+        /* The helper turned the check itself away (alpha 284's helper did, for lack of its secret): not a bad
+           signature, so say how to update anyway. */
+        if (x.status === 403 || x.status === 404) {
+          Log.error('update', 'The helper refused the signature check (HTTP ' + x.status + ')');
+          throw new Error('TiviBro couldn\'t check this update itself.  Update it from the Homebrew Channel this once: open the Homebrew Channel, choose TiviBro, then Update.');
+        }
+        return x.json();
+      }).then(function (j) {
         if (!j || j.ok !== true) { Log.error('update', 'The signature of ' + r.version + ' did not check out; not installing it'); throw bad; }
         Log.info('update', 'The signature of ' + r.version + ' checks out');
       });

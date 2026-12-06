@@ -37,7 +37,7 @@ function sandbox(opts) {
     App: opts.reloading ? { reloading: true } : undefined,
     navigator: { userAgent: opts.ua || 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/87' },
     // The helper's signature check (service/updatesig.js): yes unless the test says otherwise.
-    fetch: opts.fetch || ((url, o) => /\/update\/verify$/.test(url) ? (sigAsked.push(JSON.parse(o.body)), Promise.resolve({ json: () => ({ ok: !opts.badSig }) })) : Promise.reject(new Error('no network'))),
+    fetch: opts.fetch || ((url, o) => /\/update\/verify$/.test(url) ? (sigAsked.push(JSON.parse(o.body)), Promise.resolve(opts.refused ? { status: 403, json: () => ({ error: 'not allowed' }) } : { status: 200, json: () => ({ ok: !opts.badSig }) })) : Promise.reject(new Error('no network'))),
     Promise, JSON, Date, Math, String, Array, Object, RegExp, Error,
     PalmServiceBridge: opts.noBridge ? undefined : function () {
       const b = this;
@@ -162,7 +162,7 @@ const RELEASES = [rel('v0.7.0-alpha.1', { prerelease: true }), rel('v0.6.0'), re
   s = sandbox();
   await s.Update.check(false); await s.Update.install();
   ok('the helper checks the signature over the version, the IPK link and its checksum first', s.sigAsked.length === 1 && s.sigAsked[0].version === '0.7.0' && /\/releases\/download\//.test(s.sigAsked[0].ipkUrl) && s.sigAsked[0].sha256 === 'ab'.repeat(32) && s.sigAsked[0].sig, JSON.stringify(s.sigAsked));
-  for (const [what, o, rx] of [['an unsigned update', { unsigned: true }, /no valid signature/], ['a signature that does not check out', { badSig: true }, /no valid signature/], ['no helper to check it', { noHelper: true }, /network helper/]]) {
+  for (const [what, o, rx] of [['an unsigned update', { unsigned: true }, /no valid signature/], ['a signature that does not check out', { badSig: true }, /no valid signature/], ['no helper to check it', { noHelper: true }, /network helper/], ['a helper that turns the check away (alpha 284)', { refused: true }, /Homebrew Channel this once/]]) {
     s = sandbox(o);
     await s.Update.check(false);
     err = null; try { await s.Update.install(); } catch (e) { err = e; }
