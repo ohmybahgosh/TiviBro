@@ -3746,5 +3746,8 @@ I18n.add('nl', {
   "Six made-up channels with a guide, to look around before you add your own.": "Zes verzonnen zenders met een gids, om rond te kijken voordat je je eigen toevoegt.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "De demo-playlist is nu niet beschikbaar.  Controleer de internetverbinding en probeer het opnieuw.",
   "Try the demo playlist": "Probeer de demo-playlist",
-  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro levert geen zenders.  Voeg een playlist van je eigen aanbieder toe, of probeer de demo-playlist."
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro levert geen zenders.  Voeg een playlist van je eigen aanbieder toe, of probeer de demo-playlist.",
+  "Comma separated, for example: US: , UK: , NOW |": "Gescheiden door komma's, bijvoorbeeld: US: , UK: , NOW |",
+  "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Eerst voorbeeld: de eerste keer OK speelt het af in het hoekvenster, de tweede keer gaat het naar volledig scherm.",
+  "Show or hide each group in one list.": "Elke groep tonen of verbergen in één lijst."
 });

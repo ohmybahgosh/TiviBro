@@ -3746,5 +3746,8 @@ I18n.add('it', {
   "Six made-up channels with a guide, to look around before you add your own.": "Sei canali inventati con la guida, per dare un'occhiata prima di aggiungere la tua.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "La playlist demo non è disponibile al momento.  Controlla la connessione a internet e riprova.",
   "Try the demo playlist": "Prova la playlist demo",
-  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro non fornisce alcun canale.  Aggiungi una playlist del tuo fornitore, oppure prova la playlist demo."
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro non fornisce alcun canale.  Aggiungi una playlist del tuo fornitore, oppure prova la playlist demo.",
+  "Comma separated, for example: US: , UK: , NOW |": "Separati da virgole, per esempio: US: , UK: , NOW |",
+  "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Prima l'anteprima: il primo OK lo riproduce nella finestra nell'angolo, il secondo passa a schermo intero.",
+  "Show or hide each group in one list.": "Mostra o nascondi ogni gruppo in un'unica lista."
 });

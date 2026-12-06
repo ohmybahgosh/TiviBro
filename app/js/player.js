@@ -138,7 +138,6 @@ var Player = (function () {
     st.otherEnd = other;
     return best;
   }
-  function hostOf(url) { var m = /^https?:\/\/([^/]+)/i.exec(url); return m ? m[1] : ''; }
   function mse() { return !!(window.MediaSource && MediaSource.isTypeSupported && MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E,mp4a.40.2"')); }
 
   /* Which player a stream starts on: 'native' (the TV's), 'hls', 'dash' or 'ts' (TiviBro's own, on MSE), from
@@ -2010,6 +2009,7 @@ var Player = (function () {
      after reconnect).  The same file through the helper's spool (service/convert.js, picture and sound copied) plays
      through, as it did with dialogue boost on.  Once per movie, from where it is; true when it took over. */
   var spooled = {};          // far servers that needed the helper's read-ahead this session, by host
+  // A web address's server name, in lower case ('' for anything else).
   function hostOf(u) { var m = /^https?:\/\/([^\/?#]+)/i.exec(u || ''); return m ? m[1].toLowerCase() : ''; }
   function spoolFar(my) {
     if (!cur || cur.live || cur.conv || cur.spoolTried || cur.preview || !isFile() || !(cur.meta && cur.meta.farServer) || st.kind !== 'native' || !window.Convert || !Convert.on()) return false;

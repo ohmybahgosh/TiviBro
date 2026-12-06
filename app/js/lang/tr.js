@@ -3746,5 +3746,8 @@ I18n.add('tr', {
   "Six made-up channels with a guide, to look around before you add your own.": "Kendi listenizi eklemeden önce göz atmak için rehberli altı uydurma kanal.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "Demo oynatma listesi şu anda kullanılamıyor.  İnternet bağlantısını kontrol edip yeniden deneyin.",
   "Try the demo playlist": "Demo oynatma listesini dene",
-  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro hiçbir kanal sağlamaz.  Kendi sağlayıcınızdan bir oynatma listesi ekleyin ya da demo oynatma listesini deneyin."
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro hiçbir kanal sağlamaz.  Kendi sağlayıcınızdan bir oynatma listesi ekleyin ya da demo oynatma listesini deneyin.",
+  "Comma separated, for example: US: , UK: , NOW |": "Virgülle ayrılmış, örneğin: US: , UK: , NOW |",
+  "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Önce önizleme: ilk OK köşe penceresinde oynatır, ikincisi tam ekrana geçer.",
+  "Show or hide each group in one list.": "Her grubu tek bir listede gösterin veya gizleyin."
 });

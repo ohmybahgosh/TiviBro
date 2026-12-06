@@ -3817,5 +3817,8 @@ I18n.add('ru', {
   "Six made-up channels with a guide, to look around before you add your own.": "Шесть вымышленных каналов с телегидом, чтобы осмотреться, прежде чем добавить свой.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "Демо-плейлист сейчас недоступен.  Проверьте подключение к интернету и попробуйте снова.",
   "Try the demo playlist": "Попробовать демо-плейлист",
-  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro не предоставляет никаких каналов.  Добавьте плейлист своего провайдера или попробуйте демо-плейлист."
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro не предоставляет никаких каналов.  Добавьте плейлист своего провайдера или попробуйте демо-плейлист.",
+  "Comma separated, for example: US: , UK: , NOW |": "Через запятую, например: US: , UK: , NOW |",
+  "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Сначала превью: первое нажатие OK показывает канал в окне в углу, второе открывает на весь экран.",
+  "Show or hide each group in one list.": "Показывайте или скрывайте каждую группу в одном списке."
 });

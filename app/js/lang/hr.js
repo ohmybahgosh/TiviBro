@@ -3733,5 +3733,8 @@ I18n.add('hr', {
   "Six made-up channels with a guide, to look around before you add your own.": "Šest izmišljenih kanala s vodičem, da razgledaš prije nego dodaš svoj.",
   "The demo playlist isn't available right now.  Check the internet connection and try again.": "Demo popis trenutačno nije dostupan.  Provjeri internetsku vezu i pokušaj ponovno.",
   "Try the demo playlist": "Isprobaj demo popis",
-  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro ne pruža nijedan kanal.  Dodaj popis svog pružatelja ili isprobaj demo popis."
+  "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro ne pruža nijedan kanal.  Dodaj popis svog pružatelja ili isprobaj demo popis.",
+  "Comma separated, for example: US: , UK: , NOW |": "Odvojeno zarezima, na primjer: US: , UK: , NOW |",
+  "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Prvo pregled: prvi OK reproducira u kutnom prozoru, drugi prelazi na cijeli zaslon.",
+  "Show or hide each group in one list.": "Prikaži ili sakrij svaku grupu na jednom popisu."
 });

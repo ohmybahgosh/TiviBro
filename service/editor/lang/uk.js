@@ -2309,5 +2309,6 @@ I18n.add('uk', {
   "Leave out repeats and episodes recorded before": "Без повторів і вже записаних серій",
   "Less": "Менше",
   "Update TiviBro on the TV to set recording rules from here.": "Оновіть TiviBro на телевізорі, щоб задавати правила запису звідси.",
-  "Wherever the guide shows it": "Там, де його показує гід"
+  "Wherever the guide shows it": "Там, де його показує гід",
+  "For channel names.  Comma separated.  Spaces count: \" HD\" will not touch \"WHD\".  Upper and lower case do not matter.": "Для назв каналів.  Через кому.  Пробіли враховуються: « HD» не зачепить «WHD».  Регістр літер не важливий."
 });

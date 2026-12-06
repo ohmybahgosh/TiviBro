@@ -2309,5 +2309,6 @@ I18n.add('it', {
   "Leave out repeats and episodes recorded before": "Senza repliche né episodi già registrati",
   "Less": "Meno",
   "Update TiviBro on the TV to set recording rules from here.": "Aggiorna TiviBro sulla TV per impostare le regole di registrazione da qui.",
-  "Wherever the guide shows it": "Dove la guida lo mostra"
+  "Wherever the guide shows it": "Dove la guida lo mostra",
+  "For channel names.  Comma separated.  Spaces count: \" HD\" will not touch \"WHD\".  Upper and lower case do not matter.": "Per i nomi dei canali.  Separati da virgole.  Gli spazi contano: \" HD\" non tocca \"WHD\".  Maiuscole e minuscole non contano."
 });

@@ -124,12 +124,6 @@ var Settings = (function () {
     out = out.filter(function (it, i) { if (!it.head) return true; var nx = out[i + 1]; return !!(it.label === '' || (nx && !nx.head)); });
     return out.concat([head('Advanced')], adv);
   }
-  // Only the advanced rows, under the headings they had.
-  function keepAdv(list) {
-    var out = [], hd = null;
-    (list || []).filter(Boolean).forEach(function (it) { if (it.head) hd = it; else if (advanced(it)) { if (hd) { out.push(hd); hd = null; } out.push(it); } });
-    return out;
-  }
   function title(sct) { if (sct[0] === 'connect' && !phoneOK()) return 'Web editor'; return sct[0] === 'about' && typeof Update !== 'undefined' && Update.state && Update.state.state === 'available' ? sct[1] + '  ·  update ready' : sct[1]; }
   /* In the menu: the section's name in the language, and Language always says "Language" in English too,
      so whoever can't read the language TiviBro is in can still find it. */
@@ -1827,7 +1821,7 @@ var Settings = (function () {
         ]);
       }, function () { return 'Edit'; }));
     });
-    out.push(action('Paste a comma separated list…', 'TiviMate format, for example: US: , UK: , NOW | ', function () {
+    out.push(action('Paste a comma separated list…', 'Comma separated, for example: US: , UK: , NOW | ', function () {
       UI.prompt(title + ', comma separated', Names.joinList(arr), function (v) { arr.length = 0; Names.parseList(v).forEach(function (x) { arr.push(x); }); changed(true); });
     }));
     if (arr.length) out.push(action('Clear ' + title.toLowerCase(), '', function () { UI.confirm('Clear all ' + title.toLowerCase() + '?', 'Clear', function () { arr.length = 0; changed(true); }); }));
@@ -2042,7 +2036,7 @@ var Settings = (function () {
   function groups() {
     var s = S(), out = [], hid = L.hiddenItems();
     function apply() { Store.saveSettings(); relist(); build(); }
-    out.push(page('Manage groups', 'Show or hide each group in one list, like TiviMate.  ' + hid.groups.length + ' hidden now.', 'Manage groups', manageGroups));
+    out.push(page('Manage groups', 'Show or hide each group in one list.  ' + hid.groups.length + ' hidden now.', 'Manage groups', manageGroups));
     out.push(page('Sort each group', 'The order of the channels in each group, Next event first for sports and PPV included.', 'Sort each group', groupSortPage));
     out.push(page('Rename groups', 'Give any group a name of your own, typed on the TV or the phone.', 'Rename groups', renamePage));
     var merged = L.allGroups().filter(function (g) { return L.mergedFrom(g.id).length; }).length;
@@ -2258,7 +2252,7 @@ var Settings = (function () {
         'Guide: ' + (q.name || 'playlist'), function () { return guideRows(q); }));
     });
     out.push(head('How it looks'));
-    out.push(choice('OK on a channel in the Guide', 'Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.',
+    out.push(choice('OK on a channel in the Guide', 'Preview first: the first OK plays it in the corner window, the second goes fullscreen.',
       ['preview', 'full'], ['Preview first, then fullscreen', 'Fullscreen right away'], function () { return s.guideOk === 'full' ? 'full' : 'preview'; }, function (v) { s.guideOk = v; save(); }));
     out.push(choice('Guide row size', 'A little taller rows with bigger channel names and titles, for smaller TVs or reading from across the room.  One channel fewer fits at once.', ['m', 'l', 'xl'], ['Normal', 'Bigger', 'Biggest'],
       function () { return s.guideRows || 'm'; }, function (v) { s.guideRows = v; Views.applyLook(); if (window.Guide && Guide.resize) Guide.resize(); save(); }));
@@ -3875,7 +3869,6 @@ var Settings = (function () {
     ['System', ['connect', 'keys', 'backups', 'about']]];
   // A group's name in the viewer's language (written out so the text finder sees each one).
   function groupName(g) { return [T('Watching'), T('Library'), T('Personal'), T('System')][g] || T(GROUPS[g][0]); }
-  function groupOfSec(id) { for (var g = 0; g < GROUPS.length; g++) if (GROUPS[g][1].indexOf(id) >= 0) return g; return GROUPS.length - 1; }
   // Section ids in their groups' order (the ones shown), each with its group's number.
   function grouped(ids) {
     var out = [];

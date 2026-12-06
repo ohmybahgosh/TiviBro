@@ -371,7 +371,7 @@ Teams.follow('ncaab:msu', false);
   ok('my teams: a real programme keeps its own times', gb[0].s === t5 && gc[0].s === t);
   const up = Teams.uniform(a, Events.programmes(Events.of(a))).filter(p => p.up)[0];
   ok('my teams: "Starts …" says the same', up && up.t === 'Starts ' + Events.when(ga[0].s) + ': ' + want && up.e === ga[0].s && Events.when(ga[0].s) === Events.when(t), up && up.t);
-  const desc = progs[b.k][0]; desc.d = 'later'; 
+  const desc = progs[b.k][0]; desc.d = 'later';
   const tl = Teams.uniform(tc, Events.games(progs[tc.k]));
   ok('my teams: a team channel\'s "Next game …" says the same, as "Starts …" like the others', tl.some(p => p.up && /^Starts /.test(p.t) && p.t.indexOf(want) > 0) && tl.some(p => p.ev && p.t === want), JSON.stringify(tl.map(p => p.t)));
   const raw = Teams.games().find(g => g.c === b);

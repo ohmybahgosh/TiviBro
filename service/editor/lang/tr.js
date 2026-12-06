@@ -2309,5 +2309,6 @@ I18n.add('tr', {
   "Leave out repeats and episodes recorded before": "Tekrarlar ve daha önce kaydedilen bölümler hariç",
   "Less": "Daha az",
   "Update TiviBro on the TV to set recording rules from here.": "Buradan kayıt kuralları ayarlamak için TV'deki TiviBro'yu güncelleyin.",
-  "Wherever the guide shows it": "Rehberin gösterdiği her yerde"
+  "Wherever the guide shows it": "Rehberin gösterdiği her yerde",
+  "For channel names.  Comma separated.  Spaces count: \" HD\" will not touch \"WHD\".  Upper and lower case do not matter.": "Kanal adları için.  Virgülle ayrılmış.  Boşluklar sayılır: \" HD\", \"WHD\"ye dokunmaz.  Büyük küçük harf fark etmez."
 });

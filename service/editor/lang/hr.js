@@ -2309,5 +2309,6 @@ I18n.add('hr', {
   "Leave out repeats and episodes recorded before": "Bez ponavljanja i već snimljenih epizoda",
   "Less": "Manje",
   "Update TiviBro on the TV to set recording rules from here.": "Ažurirajte TiviBro na TV-u da biste odavde postavili pravila snimanja.",
-  "Wherever the guide shows it": "Gdje god ga vodič prikazuje"
+  "Wherever the guide shows it": "Gdje god ga vodič prikazuje",
+  "For channel names.  Comma separated.  Spaces count: \" HD\" will not touch \"WHD\".  Upper and lower case do not matter.": "Za nazive kanala.  Odvojeno zarezima.  Razmaci se broje: \" HD\" neće dirati \"WHD\".  Velika i mala slova nisu bitna."
 });

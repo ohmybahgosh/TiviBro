@@ -2315,5 +2315,6 @@ I18n.add('ru', {
   "Leave out repeats and episodes recorded before": "Без повторов и уже записанных серий",
   "Less": "Меньше",
   "Update TiviBro on the TV to set recording rules from here.": "Обновите TiviBro на телевизоре, чтобы задавать правила записи отсюда.",
-  "Wherever the guide shows it": "Там, где его показывает гид"
+  "Wherever the guide shows it": "Там, где его показывает гид",
+  "For channel names.  Comma separated.  Spaces count: \" HD\" will not touch \"WHD\".  Upper and lower case do not matter.": "Для названий каналов.  Через запятую.  Пробелы учитываются: « HD» не затронет «WHD».  Регистр букв не важен."
 });

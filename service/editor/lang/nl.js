@@ -2309,5 +2309,6 @@ I18n.add('nl', {
   "Leave out repeats and episodes recorded before": "Zonder herhalingen en al opgenomen afleveringen",
   "Less": "Minder",
   "Update TiviBro on the TV to set recording rules from here.": "Werk TiviBro op de tv bij om hier opnameregels in te stellen.",
-  "Wherever the guide shows it": "Waar de gids het toont"
+  "Wherever the guide shows it": "Waar de gids het toont",
+  "For channel names.  Comma separated.  Spaces count: \" HD\" will not touch \"WHD\".  Upper and lower case do not matter.": "Voor zendernamen.  Gescheiden door komma's.  Spaties tellen: \" HD\" raakt \"WHD\" niet.  Hoofd- en kleine letters maken niet uit."
 });
