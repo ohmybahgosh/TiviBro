@@ -1040,6 +1040,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
 <p>
   <a href="https://github.com/moritzm784" title="moritzm784: 14 pull requests, 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/202101620?v=4&amp;s=96" width="48" height="48" alt="moritzm784"></a>
   <a href="https://github.com/chathurabuddi" title="chathurabuddi: 1 pull request, 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/10394110?v=4&amp;s=96" width="48" height="48" alt="chathurabuddi"></a>
+  <a href="https://github.com/MCDegree" title="MCDegree: 1 pull request"><img src="https://avatars.githubusercontent.com/u/327252951?v=4&amp;s=96" width="48" height="48" alt="MCDegree"></a>
   <a href="https://github.com/NassimDIB" title="NassimDIB: 1 pull request"><img src="https://avatars.githubusercontent.com/u/48483304?v=4&amp;s=96" width="48" height="48" alt="NassimDIB"></a>
   <a href="https://github.com/ich0x" title="ich0x: 15 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/25590184?v=4&amp;s=96" width="48" height="48" alt="ich0x"></a>
   <a href="https://github.com/abada89" title="abada89: 5 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/185412895?v=4&amp;s=96" width="48" height="48" alt="abada89"></a>
@@ -1056,6 +1057,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
 
 - **[moritzm784](https://github.com/moritzm784)**: 14 pull requests, 1 idea or bug report
 - **[chathurabuddi](https://github.com/chathurabuddi)**: 1 pull request, 1 idea or bug report
+- **[MCDegree](https://github.com/MCDegree)**: 1 pull request
 - **[NassimDIB](https://github.com/NassimDIB)**: 1 pull request
 - **[ich0x](https://github.com/ich0x)**: 15 ideas and bug reports
 - **[abada89](https://github.com/abada89)**: 5 ideas and bug reports
