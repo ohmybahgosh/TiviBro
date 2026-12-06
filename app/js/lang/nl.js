@@ -3749,5 +3749,6 @@ I18n.add('nl', {
   "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro levert geen zenders.  Voeg een playlist van je eigen aanbieder toe, of probeer de demo-playlist.",
   "Comma separated, for example: US: , UK: , NOW |": "Gescheiden door komma's, bijvoorbeeld: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Eerst voorbeeld: de eerste keer OK speelt het af in het hoekvenster, de tweede keer gaat het naar volledig scherm.",
-  "Show or hide each group in one list.": "Elke groep tonen of verbergen in één lijst."
+  "Show or hide each group in one list.": "Elke groep tonen of verbergen in één lijst.",
+  "Waiting for the network helper…": "Wachten op de netwerkhulp…"
 });

@@ -221,7 +221,8 @@ var App = (function () {
       if (a && a.tagName === 'INPUT' && setupEl.contains(a)) return;
       setupEl.classList.remove('kb'); setupEl.scrollTop = 0;
     }
-    function leave() { setupEl.classList.add('hidden'); if (ready) Views.switchTab('settings'); }
+    // Cancel or Back on a playlist's form: Settings, or (before anything opened, issue #300) the playlist again.
+    function leave() { setupEl.classList.add('hidden'); if (ready) Views.switchTab('settings'); else open(Store.playlist); }
 
     // Fresh TV: start the web editor so a computer can restore a backup (logins included) or add a playlist.
     function remote(fromWelcome) {
@@ -849,6 +850,18 @@ var App = (function () {
     U.toast(n.toLocaleString() + ' channels is a very big playlist for a TV.  If TiviBro closes after reloading it, set Settings > Playlists and accounts > ' + (p.name || 'this playlist') + ' > Reload channel list to Only when I ask, or ask your provider for a smaller list.', 14000);
   }
 
+  /* A playlist that couldn't open because the network helper wasn't running: tried again once it answers, up to four
+     times (issue #300: right after an update the helper was still restarting; the Stalker portal, and the channels
+     kept on the TV, need it, and TiviBro went to the playlist's form instead, then a blank screen). */
+  var helperWaits = 0, HELPER_TRIES = 4;
+  function waitHelper(p) {
+    helperWaits++;
+    Log.info('app', 'Waiting for the network helper to open ' + (p.name || 'the playlist') + ' (try ' + helperWaits + ' of ' + HELPER_TRIES + ')');
+    loading(I18n.t('Waiting for the network helper…'));
+    UI.setHandler(function () { return true; });
+    Net.start(15000).then(function (port) { setTimeout(function () { open(p); }, port ? 0 : 5000); });
+  }
+
   function open(p) {
     loading(I18n.t('Loading {x}…', { x: p.name || I18n.t('channels') }));
     // Said before the read, so a report from a TV that closed while reading a big list shows it was then (issue #153).
@@ -858,6 +871,7 @@ var App = (function () {
         Log.info('app', 'Opened ' + cached.channels.length + ' channels kept from the last load');
         var big = cached.channels.length >= BIG;
         if (big) busyStart(p, 'opening');
+        helperWaits = 0;
         start(cached, true);
         if (big) busyEnd(10000);
         if (plDue(p, cached.at, true)) setTimeout(function due() { if (busyTV()) { setTimeout(due, 60000); return; } refresh(false); }, 15000);
@@ -869,17 +883,21 @@ var App = (function () {
       UI.setHandler(function (a) { if (a === 'back') askStop(p); return true; });
       return Source.load(p).then(function (data) {
         if (data.fixed) Store.upsertPlaylist(adopt(p, data));
+        helperWaits = 0;
         Store.bigSet(cacheKey(p), data); start(data, false);
         busyEnd(10000);
       });
     }).catch(function (e) {
       busyEnd(0);
       if (e && e.kind === 'stopped') return;           // askStop has already moved on
+      if (e && e.kind === 'helper' && helperWaits < HELPER_TRIES) return waitHelper(p);
       Log.error('app', 'Could not open playlist "' + (p.name || p.id) + '": ' + (e && e.message));
       failed(p, e);
       // Other playlists are on: one of them can be first for now (nothing plays by itself).
-      var others = Store.others();
-      if (others.length && !ready) {
+      var others = Store.others(), noHelper = e && e.kind === 'helper';
+      helperWaits = 0;
+      // The helper never came back: the same choices, never the playlist's form (its login isn't what's wrong).
+      if ((others.length && !ready) || noHelper) {
         loading('Could not load ' + (p.name || 'the first playlist') + ': ' + (e.message || 'no answer'));
         var ask = function () {
           UI.menu('Could not load ' + (p.name || 'the first playlist'), [

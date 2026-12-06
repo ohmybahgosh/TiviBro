@@ -4326,5 +4326,6 @@ I18n.add('pt-BR', {
   "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "O TiviBro não oferece nenhum canal.  Adicione uma playlist do seu próprio provedor ou experimente a playlist de demonstração.",
   "Comma separated, for example: US: , UK: , NOW |": "Separado por vírgulas, por exemplo: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Prévia primeiro: o primeiro OK reproduz na janela de canto, o segundo vai para tela cheia.",
-  "Show or hide each group in one list.": "Mostrar ou ocultar cada grupo em uma só lista."
+  "Show or hide each group in one list.": "Mostrar ou ocultar cada grupo em uma só lista.",
+  "Waiting for the network helper…": "Aguardando o assistente de rede…"
 });

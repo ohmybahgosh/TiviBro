@@ -3751,5 +3751,6 @@ I18n.add('de', {
   "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro liefert keine Sender.  Füge eine Playlist deines eigenen Anbieters hinzu oder probiere die Demo-Playlist aus.",
   "Comma separated, for example: US: , UK: , NOW |": "Durch Komma getrennt, zum Beispiel: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Erst Vorschau: Das erste OK spielt den Sender im Eckfenster ab, das zweite wechselt in den Vollbildmodus.",
-  "Show or hide each group in one list.": "Jede Gruppe in einer Liste ein- oder ausblenden."
+  "Show or hide each group in one list.": "Jede Gruppe in einer Liste ein- oder ausblenden.",
+  "Waiting for the network helper…": "Warten auf den Netzwerk-Helfer…"
 });

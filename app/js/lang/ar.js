@@ -3736,5 +3736,6 @@ I18n.add('ar', {
   "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "لا يوفّر TiviBro أي قنوات.  أضف قائمة تشغيل من مزوّدك، أو جرّب قائمة العرض التجريبية.",
   "Comma separated, for example: US: , UK: , NOW |": "مفصولة بفواصل، مثلًا: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "المعاينة أولًا: أول ضغطة على OK تشغّل القناة في النافذة الصغيرة، والثانية تعرضها بملء الشاشة.",
-  "Show or hide each group in one list.": "أظهر كل مجموعة أو أخفِها في قائمة واحدة."
+  "Show or hide each group in one list.": "أظهر كل مجموعة أو أخفِها في قائمة واحدة.",
+  "Waiting for the network helper…": "بانتظار مساعد الشبكة…"
 });

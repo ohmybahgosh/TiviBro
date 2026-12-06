@@ -3749,5 +3749,6 @@ I18n.add('tr', {
   "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro hiçbir kanal sağlamaz.  Kendi sağlayıcınızdan bir oynatma listesi ekleyin ya da demo oynatma listesini deneyin.",
   "Comma separated, for example: US: , UK: , NOW |": "Virgülle ayrılmış, örneğin: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Önce önizleme: ilk OK köşe penceresinde oynatır, ikincisi tam ekrana geçer.",
-  "Show or hide each group in one list.": "Her grubu tek bir listede gösterin veya gizleyin."
+  "Show or hide each group in one list.": "Her grubu tek bir listede gösterin veya gizleyin.",
+  "Waiting for the network helper…": "Ağ yardımcısı bekleniyor…"
 });

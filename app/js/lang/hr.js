@@ -3736,5 +3736,6 @@ I18n.add('hr', {
   "TiviBro doesn't provide any channels.  Add a playlist from your own provider, or try the demo playlist.": "TiviBro ne pruža nijedan kanal.  Dodaj popis svog pružatelja ili isprobaj demo popis.",
   "Comma separated, for example: US: , UK: , NOW |": "Odvojeno zarezima, na primjer: US: , UK: , NOW |",
   "Preview first: the first OK plays it in the corner window, the second goes fullscreen.": "Prvo pregled: prvi OK reproducira u kutnom prozoru, drugi prelazi na cijeli zaslon.",
-  "Show or hide each group in one list.": "Prikaži ili sakrij svaku grupu na jednom popisu."
+  "Show or hide each group in one list.": "Prikaži ili sakrij svaku grupu na jednom popisu.",
+  "Waiting for the network helper…": "Čekanje mrežnog pomoćnika…"
 });
