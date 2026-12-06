@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] Updates from Settings install again**: since alpha 284, Install in Settings > System said the update had no valid signature, because the helper refused the signature check.  On alpha 284 or 285, update from the Homebrew Channel once (open it, TiviBro, Update); after that Settings installs updates again.
 - **[Android TV] Check for updates looks again**: after an update had installed, Check for updates in Settings > System said up to date at once without looking, and after a slow check the button did nothing.  It checks every time now.
 ## 0.6.0 (alpha 285, 2026-12-06)
 

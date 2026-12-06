@@ -344,6 +344,9 @@ function create(opts) {
     if (req.url.indexOf('/saver/clip/') === 0) return require('./saverclips').handle(req, res, ALLOW, log);
     // An update the helper downloaded and checked (updatefetch.js), for the Homebrew Channel, which can't send the secret.
     if (req.url.indexOf('/update/file/') === 0) return require('./updatefetch').handle(req, res, ALLOW, log);
+    /* An update's signature, checked before the app installs it (updatesig.js).  Before the /update/ routes below:
+       in alpha 284 they caught it, refused it for lack of the secret, and every update said "no valid signature". */
+    if (req.url === '/update/verify' && req.method === 'POST') return require('./updatesig').handle(req, res, ALLOW);
     var ctlRoute = req.url.indexOf('/stalker/') === 0 ? 'stalker' : req.url.indexOf('/editor/') === 0 ? 'editor' : req.url.indexOf('/companion/') === 0 ? 'companion' : req.url.indexOf('/kv/') === 0 ? 'kv' : req.url.indexOf('/live/') === 0 ? 'live' : req.url.indexOf('/media/') === 0 ? 'media' : req.url.indexOf('/record/') === 0 ? 'record' :
       req.url.indexOf('/convert/') === 0 ? 'convert' : req.url.indexOf('/ffmpeg/') === 0 ? 'ffmpeg' : req.url.indexOf('/saver/') === 0 ? 'saver' : req.url.indexOf('/net/dns') === 0 ? 'dns' : req.url.indexOf('/storage/') === 0 ? 'storage' : req.url.indexOf('/update/') === 0 ? 'update' : '';
     if (ctlRoute) {
@@ -365,8 +368,6 @@ function create(opts) {
       return opts.companion.control(req, res, req.url.split('?')[0]);
     }
     if (req.url.indexOf('/guide/') === 0) return Guide.handle(req, res, ALLOW, log);
-    // An update's signature, checked before the app installs it (updatesig.js).
-    if (req.url === '/update/verify' && req.method === 'POST') return require('./updatesig').handle(req, res, ALLOW);
     if (req.url.indexOf('/vod/') === 0) return Vod.handle(req, res, ALLOW, log, ownPort());
     if (req.url === '/log') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, ALLOW)); return res.end(JSON.stringify({ node: process.version, stats: stats, log: LOG, earlier: EARLIER, mem: require('./memlog').history() })); }
     var xm = /^\/xfer\/([A-Za-z0-9_-]{1,40})$/.exec(req.url);
