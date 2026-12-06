@@ -125,7 +125,8 @@ var PubEpg = (function () {
       Object.keys(by).forEach(function (r) {
         if (by[r] < 3) return;
         var cc = r === 'all' ? '' : r === 'gb' ? 'GB' : r.toUpperCase();
-        out.push({ url: (test ? String(test).replace(/\/?$/, '/') + s.id + '/' : s.base) + r + '.xml.gz', cc: cc, src: s.id, name: s.name, prefix: s.id + ':' + (cc || 'ALL') + '/' });
+        // n: how many channels it would fill (a TV short of memory reads only the ones with the most, epg.js loadPub).
+        out.push({ url: (test ? String(test).replace(/\/?$/, '/') + s.id + '/' : s.base) + r + '.xml.gz', cc: cc, src: s.id, name: s.name, prefix: s.id + ':' + (cc || 'ALL') + '/', n: by[r] });
       });
     });
     return out;

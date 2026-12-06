@@ -1413,6 +1413,13 @@ var Epg = (function () {
         cfiles = cfiles.map(function (f, i) { return { f: f, i: i }; }).sort(function (x, y) { return (ccs.indexOf(x.f.cc) - ccs.indexOf(y.f.cc)) || (x.i - y.i); }).slice(0, 6).map(function (x) { return x.f; });
       }
     }
+    /* The free apps' guides (Pluto TV, Samsung TV Plus, Plex, Roku: one per app and region) count too: a 1 GB Android
+       box with 53,000 channels read 19 files, six countries and thirteen app guides, and closed five times in an hour
+       (issue #289).  Short of memory: the two that fill the most channels. */
+    if (((typeof Player !== 'undefined' && Player.memSafe) || big || twoGB) && apps.length > 2) {
+      Log.info('epg', 'Public guide: ' + apps.length + ' free-app guides is too many for this TV\'s memory; reading the 2 that fill the most channels');
+      apps = apps.slice().sort(function (x, y) { return (y.n || 0) - (x.n || 0); }).slice(0, 2);
+    }
     var files = sfiles.concat(cfiles, apps);
     miss = miss.concat(sport);
     var want = Object.keys(map).map(function (k) { return map[k]; }).filter(function (v) { return PUB_ID.test(v); });
