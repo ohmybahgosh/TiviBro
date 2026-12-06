@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 282, 2026-12-06)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 282
+
 - **[All] Reloading the channels reloads movies and shows too**: on an Xtream Codes account or a Stalker portal, Reload channels now and a reload at every start or on the schedule left Movies and Shows as they were, so new titles came only with Reload movies and shows (issue #295).
 - **[LG webOS] The network helper no longer freezes waiting on the TV's disk check**: the helper asked the TV how much room its storage had and waited for the answer, and on some TVs (webOS 5 and 6 with Node 8) that answer never came, so the helper stopped for good: no web editor, no phone app, nothing through the helper (issues #256 and #296).  It now asks in the background and never waits.
 - **[All] A player for one channel**: Hold OK on a channel > **Player…** picks the TV's own player or TiviBro's for that channel alone, so one that stalls on one player can use the other while the rest keep audio sync.  Settings > Playback lists the channels with their own player.
@@ -12,11 +18,7 @@
 - **[Android TV] Widevine channels play on Android TV and Fire TV boxes**: a channel protected with Widevine (a playlist's `#KODIPROP` license_type com.widevine.alpha) stopped with "the widevine licence was not accepted (DRM: KeySystem Access Denied!)" on every box, because the box never let TiviBro's screen use its protected-content player.  TiviBro now allows that, for its own screen only, and the channel plays.
 - **[Website] The stats page's numbers no longer go down**: two TVs counting at the same moment could lose one, so a total could drop between two looks.  Each count is now kept on its own.  Today's cards say "Yesterday: 87" beside each number.
 
-## 0.6.0 (alpha 281, 2026-12-05)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 281
+### In alpha 281
 
 - **[All] Watch while it records**: a channel that's recording plays from the recording's own connection, so a provider that allows one connection doesn't refuse it or cut the recording.  With every connection recording, choosing another channel asks first.
 - **[All] Snooze a reminder**: the reminder's question has **Snooze 5 minutes**, which asks again five minutes later, here and in the TV's or box's own alert.
