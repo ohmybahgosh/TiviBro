@@ -3706,5 +3706,13 @@ I18n.add('hi', {
   "it stops saying \"No guide information\"": "अब \"कोई गाइड जानकारी नहीं\" नहीं दिखाता",
   "now: {x}": "अभी: {x}",
   "{n} channels, one after the other": ["{n} चैनल, एक के बाद एक", "{n} चैनल, एक के बाद एक"],
-  "{x}: its guide loads in a moment": "{x}: इसकी गाइड थोड़ी देर में लोड होगी"
+  "{x}: its guide loads in a moment": "{x}: इसकी गाइड थोड़ी देर में लोड होगी",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "{x} की रिकॉर्डिंग आपके प्रोवाइडर के कनेक्शन इस्तेमाल कर रही है।  विकल्पों के लिए चैनल पर OK दबाएं।",
+  "Stop recording {x}": "{x} की रिकॉर्डिंग रोकें",
+  "Try anyway": "फिर भी आज़माएं",
+  "Watch {x}": "{x} देखें",
+  "Your provider allows {n} at once, and recordings use them": ["आपका प्रोवाइडर एक साथ {n} कनेक्शन देता है, और रिकॉर्डिंग उसे इस्तेमाल कर रही हैं", "आपका प्रोवाइडर एक साथ {n} कनेक्शन देता है, और रिकॉर्डिंग उन्हें इस्तेमाल कर रही हैं"],
+  "the channel being recorded, from its recording's connection": "रिकॉर्ड हो रहा चैनल, उसकी रिकॉर्डिंग के कनेक्शन से",
+  "the provider may refuse it, or stop a recording": "प्रोवाइडर मना कर सकता है या कोई रिकॉर्डिंग रोक सकता है",
+  "what it recorded so far stays, then this channel plays": "अब तक जो रिकॉर्ड हुआ वह रहेगा, फिर यह चैनल चलेगा"
 });

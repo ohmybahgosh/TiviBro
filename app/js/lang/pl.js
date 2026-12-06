@@ -3719,5 +3719,13 @@ I18n.add('pl', {
   "it stops saying \"No guide information\"": "przestaje pisać „Brak informacji w przewodniku”",
   "now: {x}": "teraz: {x}",
   "{n} channels, one after the other": ["{n} kanał, jeden po drugim", "{n} kanały, jeden po drugim", "{n} kanałów, jeden po drugim"],
-  "{x}: its guide loads in a moment": "{x}: jego przewodnik zaraz się wczyta"
+  "{x}: its guide loads in a moment": "{x}: jego przewodnik zaraz się wczyta",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "Nagrywanie {x} zajmuje połączenia dostawcy.  Naciśnij OK na kanale, aby zobaczyć opcje.",
+  "Stop recording {x}": "Zatrzymaj nagrywanie {x}",
+  "Try anyway": "Spróbuj mimo to",
+  "Watch {x}": "Oglądaj {x}",
+  "Your provider allows {n} at once, and recordings use them": ["Dostawca pozwala na {n} połączenie naraz, a nagrania je zajmują", "Dostawca pozwala na {n} połączenia naraz, a nagrania je zajmują", "Dostawca pozwala na {n} połączeń naraz, a nagrania je zajmują"],
+  "the channel being recorded, from its recording's connection": "nagrywany kanał, przez połączenie jego nagrania",
+  "the provider may refuse it, or stop a recording": "dostawca może odmówić albo zatrzymać nagranie",
+  "what it recorded so far stays, then this channel plays": "to, co już nagrane, zostaje, potem gra ten kanał"
 });

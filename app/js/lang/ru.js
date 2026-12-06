@@ -3790,5 +3790,13 @@ I18n.add('ru', {
   "it stops saying \"No guide information\"": "больше не пишет «Нет данных гида»",
   "now: {x}": "сейчас: {x}",
   "{n} channels, one after the other": ["{n} канал, один за другим", "{n} канала, один за другим", "{n} каналов, один за другим"],
-  "{x}: its guide loads in a moment": "{x}: телегид загрузится через минуту"
+  "{x}: its guide loads in a moment": "{x}: телегид загрузится через минуту",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "Запись {x} занимает подключения вашего провайдера.  Нажмите OK на канале, чтобы выбрать.",
+  "Stop recording {x}": "Остановить запись {x}",
+  "Try anyway": "Всё равно попробовать",
+  "Watch {x}": "Смотреть {x}",
+  "Your provider allows {n} at once, and recordings use them": ["Провайдер разрешает {n} подключение одновременно, и его заняли записи", "Провайдер разрешает {n} подключения одновременно, и их заняли записи", "Провайдер разрешает {n} подключений одновременно, и их заняли записи"],
+  "the channel being recorded, from its recording's connection": "записываемый канал, через подключение записи",
+  "the provider may refuse it, or stop a recording": "провайдер может отказать или остановить запись",
+  "what it recorded so far stays, then this channel plays": "уже записанное останется, затем включится этот канал"
 });

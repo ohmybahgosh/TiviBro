@@ -147,6 +147,23 @@ var Record = (function () {
     if (!max || n + 1 <= max || typeof UI === 'undefined') return go();
     UI.confirm(T('Your provider allows {x} at once, and {n} other recordings overlap this one.  Record anyway?', { x: max, n: n }), 'Record anyway', go);
   }
+  /* Recording on this channel at this moment: one running, or one scheduled whose start has come (the list may
+     not have been asked since the helper started it).  By the channel's key, which is the recording's connection
+     (feed.js): the same name is often another version of the channel (FHD, HD, SD) with a connection of its own. */
+  function runningNow(r, now) { return r.status === 'recording' || (r.status === 'scheduled' && r.start <= now && r.end > now); }
+  function recordingOn(ch) {
+    var now = Date.now();
+    return last.recs.filter(function (r) { return runningNow(r, now) && r.key === ch.k; })[0] || null;
+  }
+  /* Recordings running now on the same provider as ch, when they use every connection it allows: watching ch
+     would need one more, which the provider refuses or takes from a recording (views.js asks first).  null when
+     there's room, or the provider doesn't say its limit. */
+  function full(ch) {
+    var max = limitOf(ch), now = Date.now();
+    if (!max) return null;
+    var on = last.recs.filter(function (r) { return runningNow(r, now) && samePl(ch, r); });
+    return on.length >= max ? { max: max, recs: on } : null;
+  }
   function stop(id, q) { return api('/record/stop', { id: id }).then(list, fail(q)); }
   /* Convert to MP4 (service/record.js): one file with TMDB's details inside, for Plex and Apple TV; MKV when MP4
      can't hold the channel's sound or picture.  Runs on the TV in the background. */
@@ -267,7 +284,7 @@ var Record = (function () {
 
   // Subtitle files on a USB drive (subs.js Load a subtitle file): 'browse' { path } or 'get' { path, lang }.
   function subs(op, body) { return api('/record/subs/' + (op === 'get' ? 'get' : 'browse'), body || {}); }
-  return { subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, urlFor: urlFor,
+  return { subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
     scheduleRaw: scheduleRaw, ruleOp: ruleOp, limitOf: limitOf, overlapping: overlapping, guard: guard, padB: padB, padA: padA, get rules() { return rules; },
     get recs() { return last.recs; } };
 })();

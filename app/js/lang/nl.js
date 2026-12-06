@@ -3719,5 +3719,13 @@ I18n.add('nl', {
   "it stops saying \"No guide information\"": "hij zegt niet meer ‘Geen gidsinformatie’",
   "now: {x}": "nu: {x}",
   "{n} channels, one after the other": ["{n} zender, de een na de ander", "{n} zenders, de een na de ander"],
-  "{x}: its guide loads in a moment": "{x}: de gids laadt zo"
+  "{x}: its guide loads in a moment": "{x}: de gids laadt zo",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "De opname van {x} gebruikt de verbindingen van je provider.  Druk op OK op de zender voor keuzes.",
+  "Stop recording {x}": "Opname van {x} stoppen",
+  "Try anyway": "Toch proberen",
+  "Watch {x}": "{x} kijken",
+  "Your provider allows {n} at once, and recordings use them": ["Je provider staat {n} verbinding tegelijk toe, en opnames gebruiken die", "Je provider staat {n} verbindingen tegelijk toe, en opnames gebruiken ze"],
+  "the channel being recorded, from its recording's connection": "de zender die wordt opgenomen, via de verbinding van de opname",
+  "the provider may refuse it, or stop a recording": "de provider kan het weigeren of een opname stoppen",
+  "what it recorded so far stays, then this channel plays": "wat al is opgenomen blijft, daarna speelt deze zender"
 });

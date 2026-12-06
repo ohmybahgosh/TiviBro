@@ -3706,5 +3706,13 @@ I18n.add('ar', {
   "it stops saying \"No guide information\"": "لم تعد تقول \"لا توجد معلومات في الدليل\"",
   "now: {x}": "الآن: {x}",
   "{n} channels, one after the other": ["{n} قناة، واحدة بعد أخرى", "{n} قناة، واحدة بعد أخرى", "{n} قناتان، واحدة بعد أخرى", "{n} قنوات، واحدة بعد أخرى", "{n} قناة، واحدة بعد أخرى", "{n} قناة، واحدة بعد أخرى"],
-  "{x}: its guide loads in a moment": "{x}: سيُحمَّل دليلها بعد لحظة"
+  "{x}: its guide loads in a moment": "{x}: سيُحمَّل دليلها بعد لحظة",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "تسجيل {x} يستخدم اتصالات مزوّدك.  اضغط OK على القناة للخيارات.",
+  "Stop recording {x}": "إيقاف تسجيل {x}",
+  "Try anyway": "المحاولة على أي حال",
+  "Watch {x}": "مشاهدة {x}",
+  "Your provider allows {n} at once, and recordings use them": ["يسمح مزوّدك بـ {n} اتصال في وقت واحد، والتسجيلات تستخدمها", "يسمح مزوّدك باتصال واحد ({n}) في وقت واحد، والتسجيلات تستخدمه", "يسمح مزوّدك باتصالين ({n}) في وقت واحد، والتسجيلات تستخدمهما", "يسمح مزوّدك بـ {n} اتصالات في وقت واحد، والتسجيلات تستخدمها", "يسمح مزوّدك بـ {n} اتصالًا في وقت واحد، والتسجيلات تستخدمها", "يسمح مزوّدك بـ {n} اتصال في وقت واحد، والتسجيلات تستخدمها"],
+  "the channel being recorded, from its recording's connection": "القناة التي تُسجَّل، عبر اتصال تسجيلها",
+  "the provider may refuse it, or stop a recording": "قد يرفض المزوّد ذلك، أو يوقف تسجيلًا",
+  "what it recorded so far stays, then this channel plays": "ما سُجِّل حتى الآن يبقى، ثم تعمل هذه القناة"
 });

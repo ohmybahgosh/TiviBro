@@ -3706,5 +3706,13 @@ I18n.add('hr', {
   "it stops saying \"No guide information\"": "više ne piše „Nema podataka u vodiču”",
   "now: {x}": "sada: {x}",
   "{n} channels, one after the other": ["{n} kanal, jedan za drugim", "{n} kanala, jedan za drugim", "{n} kanala, jedan za drugim"],
-  "{x}: its guide loads in a moment": "{x}: vodič se učitava za trenutak"
+  "{x}: its guide loads in a moment": "{x}: vodič se učitava za trenutak",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "Snimanje {x} koristi veze tvog pružatelja.  Pritisni OK na kanalu za izbor.",
+  "Stop recording {x}": "Zaustavi snimanje {x}",
+  "Try anyway": "Svejedno pokušaj",
+  "Watch {x}": "Gledaj {x}",
+  "Your provider allows {n} at once, and recordings use them": ["Pružatelj dopušta {n} vezu odjednom, a snimanja je koriste", "Pružatelj dopušta {n} veze odjednom, a snimanja ih koriste", "Pružatelj dopušta {n} veza odjednom, a snimanja ih koriste"],
+  "the channel being recorded, from its recording's connection": "kanal koji se snima, preko veze snimanja",
+  "the provider may refuse it, or stop a recording": "pružatelj ga može odbiti ili zaustaviti snimanje",
+  "what it recorded so far stays, then this channel plays": "dosad snimljeno ostaje, zatim kreće ovaj kanal"
 });

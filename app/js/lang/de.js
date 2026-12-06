@@ -3721,5 +3721,13 @@ I18n.add('de', {
   "it stops saying \"No guide information\"": "er zeigt nicht mehr „Keine Guide-Informationen“",
   "now: {x}": "jetzt: {x}",
   "{n} channels, one after the other": ["{n} Sender, einer nach dem anderen", "{n} Sender, einer nach dem anderen"],
-  "{x}: its guide loads in a moment": "{x}: sein Guide lädt gleich"
+  "{x}: its guide loads in a moment": "{x}: sein Guide lädt gleich",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "Die Aufnahme von {x} belegt die Verbindungen deines Anbieters.  Drücke OK auf dem Sender für die Auswahl.",
+  "Stop recording {x}": "Aufnahme von {x} stoppen",
+  "Try anyway": "Trotzdem versuchen",
+  "Watch {x}": "{x} ansehen",
+  "Your provider allows {n} at once, and recordings use them": ["Dein Anbieter erlaubt {n} Verbindung gleichzeitig, und Aufnahmen belegen sie", "Dein Anbieter erlaubt {n} Verbindungen gleichzeitig, und Aufnahmen belegen sie"],
+  "the channel being recorded, from its recording's connection": "der Sender, der aufgenommen wird, über die Verbindung der Aufnahme",
+  "the provider may refuse it, or stop a recording": "der Anbieter lehnt es vielleicht ab oder stoppt eine Aufnahme",
+  "what it recorded so far stays, then this channel plays": "das bisher Aufgenommene bleibt, dann läuft dieser Sender"
 });

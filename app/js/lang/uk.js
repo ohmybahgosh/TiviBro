@@ -3706,5 +3706,13 @@ I18n.add('uk', {
   "it stops saying \"No guide information\"": "більше не пише «Немає даних телепрограми»",
   "now: {x}": "зараз: {x}",
   "{n} channels, one after the other": ["{n} канал, один за одним", "{n} канали, один за одним", "{n} каналів, один за одним"],
-  "{x}: its guide loads in a moment": "{x}: телепрограма завантажиться за хвилину"
+  "{x}: its guide loads in a moment": "{x}: телепрограма завантажиться за хвилину",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "Запис {x} займає підключення вашого провайдера.  Натисніть OK на каналі, щоб вибрати.",
+  "Stop recording {x}": "Зупинити запис {x}",
+  "Try anyway": "Однаково спробувати",
+  "Watch {x}": "Дивитися {x}",
+  "Your provider allows {n} at once, and recordings use them": ["Провайдер дозволяє {n} підключення одночасно, і його зайняли записи", "Провайдер дозволяє {n} підключення одночасно, і їх зайняли записи", "Провайдер дозволяє {n} підключень одночасно, і їх зайняли записи"],
+  "the channel being recorded, from its recording's connection": "канал, що записується, через підключення запису",
+  "the provider may refuse it, or stop a recording": "провайдер може відмовити або зупинити запис",
+  "what it recorded so far stays, then this channel plays": "вже записане залишиться, потім увімкнеться цей канал"
 });

@@ -3719,5 +3719,13 @@ I18n.add('tr', {
   "it stops saying \"No guide information\"": "artık \"Rehber bilgisi yok\" demez",
   "now: {x}": "şimdi: {x}",
   "{n} channels, one after the other": ["{n} kanal, sırayla", "{n} kanal, sırayla"],
-  "{x}: its guide loads in a moment": "{x}: rehberi birazdan yüklenir"
+  "{x}: its guide loads in a moment": "{x}: rehberi birazdan yüklenir",
+  "Recording {x} uses your provider's connections.  Press OK on the channel for choices.": "{x} kaydı sağlayıcınızın bağlantılarını kullanıyor.  Seçenekler için kanalda OK'ye basın.",
+  "Stop recording {x}": "{x} kaydını durdur",
+  "Try anyway": "Yine de dene",
+  "Watch {x}": "{x} izle",
+  "Your provider allows {n} at once, and recordings use them": ["Sağlayıcınız aynı anda {n} bağlantıya izin veriyor ve kayıtlar bunu kullanıyor", "Sağlayıcınız aynı anda {n} bağlantıya izin veriyor ve kayıtlar bunları kullanıyor"],
+  "the channel being recorded, from its recording's connection": "kaydedilen kanal, kaydın bağlantısından",
+  "the provider may refuse it, or stop a recording": "sağlayıcı reddedebilir ya da bir kaydı durdurabilir",
+  "what it recorded so far stays, then this channel plays": "şimdiye kadar kaydedilen kalır, sonra bu kanal oynar"
 });

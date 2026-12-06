@@ -19,6 +19,7 @@
     "test:relay": "node tests/unit/proxy.test.js",
     "soak:chaos": "node tests/soak/chaos.js",
     "soak:easy-wins": "node tests/soak/easy-wins.js",
+    "soak:watch-recording": "node tests/soak/watch-recording.js",
     "soak:welcome": "node tests/soak/welcome.js",
     "soak:monkey": "node tests/soak/monkey.js",
     "soak:zap": "node tests/soak/zap.js",

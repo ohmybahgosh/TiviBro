@@ -767,6 +767,10 @@ var Views = (function () {
      so going fullscreen after doesn't tune it again; a preview while you move through the lists doesn't. */
   function startChannel(c, preview, then, buffer) {
     Parental.gate('channels', c, function () {
+      // Every connection recording another channel: asked first, and what plays now carries on meanwhile.
+      var via = viaRecording(c), anyway = tryAnyway === c.k;
+      tryAnyway = null;
+      if (!via && !anyway && connsFull(c, preview || !!foSwitching || !!chainSwitching)) return;
       if (!foSwitching) fo = null;            // picking a channel yourself ends a backup chain
       if (!chainSwitching && !foSwitching && chain) { clearTimeout(chain.t); chain = null; }   // and the same-game chain
       if (playing && playing.k !== c.k) lastPlayed = playing;
@@ -779,7 +783,8 @@ var Views = (function () {
       stage.classList.remove('off');
       if (Store.settings.blackSwitch) stage.classList.add('blank');
       video._subsChoice = false; video._subsWantKey = null; video._subsMemo = null; Subs.forget();           // a new playback: subtitles may turn on by themselves again
-      if ((!preview || buffer) && tsAlways()) startBuffered(c);
+      if (via) startBuffered(c, Math.max(JOIN_MIN, (!preview || buffer) ? tsAlways() : 0));
+      else if ((!preview || buffer) && tsAlways()) startBuffered(c);
       else Player.play(c, { preview: preview, keepTrying: foSwitching === 'back' });
       chansVL.refreshWhere(function (x) { return x && (x.k === c.k || (lastPlayed && x.k === lastPlayed.k)); });
       if (then) then();
@@ -1836,10 +1841,46 @@ var Views = (function () {
   var bufBroken = 0, BUF_REST = 10 * 60e3;
   // Not while dialogue boost is on: the converter reads the channel itself (dialog.js).
   function tsAlways() { var m = +Store.settings.rewindBuffer || 0; return m > 0 && !(window.Dialog && Dialog.fx()) && tsOn() && Record.canBuffer() && Date.now() - bufBroken > BUF_REST ? m : 0; }
-  function startBuffered(c) {
-    var my = tsh = { c: c, at: Date.now(), id: null, always: true };
+  /* Watching a channel that is recording now: it plays from the recording's own connection to the provider (the
+     drive's copy joins the recording's feed, service/feed.js), a few seconds behind live, so a provider that allows
+     one connection is never asked for a second, and ◀ goes back up to JOIN_MIN minutes.  Needs live pause to have
+     somewhere to keep the pieces (tsOn); without it the channel plays directly, as before. */
+  var JOIN_MIN = 10, tryAnyway = null;
+  function viaRecording(c) {
+    return !!(typeof Record !== 'undefined' && Record.recordingOn && Record.recordingOn(c)) && tsOn() && Record.canBuffer() &&
+      !(window.Dialog && Dialog.fx()) && Date.now() - bufBroken > BUF_REST;
+  }
+  /* Every connection the provider allows is recording another channel: a direct start would be refused, or would
+     take the connection from a recording (some providers drop the oldest).  Nothing is opened, and what plays now
+     carries on; when you chose the
+     channel (quiet: a preview while moving through the lists, or a backup or game switch made for you), the choices: watch a channel that's recording, stop a
+     recording and watch this one, or try anyway.  True when it held the start back. */
+  function connsFull(c, quiet) {
+    var f = typeof Record !== 'undefined' && Record.full ? Record.full(c) : null;
+    if (!f) return false;
+    var names = f.recs.map(function (r) { return r.channel; });
+    Log.info('player', 'Not starting ' + L.name(c) + ': the provider allows ' + f.max + ' connection(s) and recordings use them (' + names.join(', ') + ')');
+    if (quiet) { U.toast(T('Recording {x} uses your provider\'s connections.  Press OK on the channel for choices.', { x: names.join(', ') }), 5000); return true; }
+    var items = [];
+    f.recs.forEach(function (r) {
+      var rc = r.key && L.find ? L.find(r.key) : null;
+      if (rc && viaRecording(rc)) items.push({ raw: true, label: I18n.raw(I18n.t('Watch {x}', { x: L.name(rc) })), sub: T('the channel being recorded, from its recording\'s connection'), icon: 'play', action: function () { startChannel(rc, false, function () { goFull(); }); } });
+    });
+    f.recs.forEach(function (r) {
+      items.push({ raw: true, label: I18n.raw(I18n.t('Stop recording {x}', { x: r.channel })), sub: T('what it recorded so far stays, then this channel plays'), icon: 'stop', action: function () {
+        Record.stop(r.id).then(function () { setTimeout(function () { startChannel(c, false, function () { goFull(); }); }, 1500); });
+      } });
+    });
+    items.push({ label: 'Try anyway', sub: T('the provider may refuse it, or stop a recording'), action: function () { tryAnyway = c.k; startChannel(c, false, function () { goFull(); }); } });
+    UI.menu(I18n.raw(I18n.t('Your provider allows {n} at once, and recordings use them', { n: f.max })), items);
+    return true;
+  }
+  /* mins: how much the drive's copy keeps (the rewind buffer's setting, or JOIN_MIN watching a channel that's
+     recording). */
+  function startBuffered(c, mins) {
+    var my = tsh = { c: c, at: Date.now(), id: null, always: true, join: !!mins };
     Player.stop();
-    Record.tsStart(c, tsAlways() * 60).then(function (r) {
+    Record.tsStart(c, (mins || tsAlways()) * 60).then(function (r) {
       if (tsh !== my) { Record.tsStop(r.id); return; }
       my.id = r.id; my.url = Record.base() + r.playlist;
       // The buffer gone or failing: say so once, rest it, and play the channel directly.
@@ -1858,7 +1899,7 @@ var Views = (function () {
       my.wait = setTimeout(check, 3000);
       my.ping = setInterval(check, 10000);
       Player.play(c, { url: my.url, tshift: true, tsFrom: -1 });
-      Log.info('player', 'Playing ' + L.name(c) + ' from the rewind buffer on ' + TS_PLACE[tsPlace(r)]);
+      Log.info('player', 'Playing ' + L.name(c) + (my.join ? ' from its recording\'s connection, kept on ' : ' from the rewind buffer on ') + TS_PLACE[tsPlace(r)]);
     }, function (e) {
       // No drive or no agent: straight from the provider, as without the buffer.
       Log.warn('player', 'Rewind buffer didn\'t start: ' + (e && e.message || e));
@@ -3116,7 +3157,7 @@ var Views = (function () {
   function soundChanged() {
     if (!Player.current) return;
     var buffered = !!(tsh && tsh.always);
-    if (mode === 'live' && playing && !(tsh && tsh.keep) && buffered !== !!tsAlways()) startChannel(playing, false);
+    if (mode === 'live' && playing && !(tsh && tsh.keep) && buffered !== !!(tsAlways() || viaRecording(playing))) startChannel(playing, false);
     else Player.resync();
   }
   function dialogMenu() {
