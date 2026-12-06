@@ -3739,5 +3739,6 @@ I18n.add('hi', {
   "Show or hide each group in one list.": "हर ग्रुप को एक ही सूची में दिखाएँ या छिपाएँ।",
   "Waiting for the network helper…": "नेटवर्क हेल्पर का इंतज़ार…",
   "Save it": "इसे सहेजें",
-  "Type a name…": "नाम लिखें…"
+  "Type a name…": "नाम लिखें…",
+  "Added \"{x}\", switched off.": "\"{x}\" जोड़ी गई, बंद।"
 });

@@ -272,7 +272,7 @@ function create(opts) {
   var boot = require('crypto').randomBytes(6).toString('hex');
   var agentHttp = new http.Agent({ keepAlive: true, maxSockets: 16 });
   var agentHttps = new https.Agent({ keepAlive: true, maxSockets: 16 });
-  var editor = Editor.create(log);      // web editor: LAN server is off until the app turns it on
+  var editor = Editor.create(log, function () { return ownPort(); });      // web editor: LAN server is off until the app turns it on
   /* Live channels being relayed now, by account (liveKey).  When a new one starts, an older one on the same
      account that has gone quiet (nothing from the provider for 3 s, or still not answered) is let go first:
      a stalled stream the app is reconnecting, whose request the TV's browser hasn't closed yet.  Left open, it

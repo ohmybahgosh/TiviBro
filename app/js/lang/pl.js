@@ -3752,5 +3752,6 @@ I18n.add('pl', {
   "Show or hide each group in one list.": "Pokaż lub ukryj każdą grupę na jednej liście.",
   "Waiting for the network helper…": "Czekanie na asystenta sieciowego…",
   "Save it": "Zapisz",
-  "Type a name…": "Wpisz nazwę…"
+  "Type a name…": "Wpisz nazwę…",
+  "Added \"{x}\", switched off.": "Dodano \"{x}\", wyłączona."
 });

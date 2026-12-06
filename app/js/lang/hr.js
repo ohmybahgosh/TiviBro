@@ -3739,5 +3739,6 @@ I18n.add('hr', {
   "Show or hide each group in one list.": "Prikaži ili sakrij svaku grupu na jednom popisu.",
   "Waiting for the network helper…": "Čekanje mrežnog pomoćnika…",
   "Save it": "Spremi",
-  "Type a name…": "Upiši naziv…"
+  "Type a name…": "Upiši naziv…",
+  "Added \"{x}\", switched off.": "\"{x}\" dodana, isključena."
 });

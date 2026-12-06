@@ -4329,5 +4329,6 @@ I18n.add('pt-BR', {
   "Show or hide each group in one list.": "Mostrar ou ocultar cada grupo em uma só lista.",
   "Waiting for the network helper…": "Aguardando o assistente de rede…",
   "Save it": "Salvar",
-  "Type a name…": "Digitar um nome…"
+  "Type a name…": "Digitar um nome…",
+  "Added \"{x}\", switched off.": "\"{x}\" adicionada, desligada."
 });

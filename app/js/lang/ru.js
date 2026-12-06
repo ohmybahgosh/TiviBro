@@ -3823,5 +3823,6 @@ I18n.add('ru', {
   "Show or hide each group in one list.": "Показывайте или скрывайте каждую группу в одном списке.",
   "Waiting for the network helper…": "Ожидание сетевого помощника…",
   "Save it": "Сохранить",
-  "Type a name…": "Ввести название…"
+  "Type a name…": "Ввести название…",
+  "Added \"{x}\", switched off.": "\"{x}\" добавлен, выключен."
 });

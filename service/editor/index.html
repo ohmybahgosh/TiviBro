@@ -39,7 +39,7 @@ select option{background:var(--panel2);color:var(--text)}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
 label.f input,label.f select,label.f .dd{font-size:15px;color:var(--text)}
 .hidden{display:none!important}
-body.setup nav.side button:not([data-page=playlists]):not([data-page=backups]):not([data-page=report]):not([data-page=help]):not([data-page=welcome]){display:none}
+body.setup nav.side button:not([data-page=playlists]):not([data-page=compare]):not([data-page=backups]):not([data-page=report]):not([data-page=help]):not([data-page=welcome]){display:none}
 body.setup nav.side button[data-page=welcome]{display:flex!important}
 body.setup #changebar,body.setup .plpill{display:none!important}
 .muted{color:var(--muted)} .dim{color:var(--dim)} .small{font-size:13px} .tiny{font-size:12px}
@@ -483,6 +483,34 @@ td.r,th.r{text-align:right!important;white-space:nowrap}
 .shelf-list{list-style:none;padding:0;margin:8px 0 10px;max-width:560px}.shelf-list li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.08)}.shelf-list li span{flex:1}.shelf-list li button{padding:4px 12px;min-width:0}
 .shelf-list li.shelf-tab{display:block;border-bottom:0;padding:14px 8px 4px;font-weight:700;color:var(--accent,#5b8cff);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .f.chk{display:flex;align-items:center;gap:10px}
+.cmp-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+#cpPaste{width:100%;font:13px/1.5 ui-monospace,Menlo,monospace}
+.cp-read{display:grid;gap:6px;max-height:340px;overflow:auto}
+.cp-item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:8px 10px;border-radius:8px;background:var(--panel2)}
+.cp-item .n{font-weight:700;color:var(--accent2)}
+.cp-item .w{overflow-wrap:anywhere}
+.cp-item .fx{font-size:12px;color:var(--warn)}
+.cp-item .fx.plain{color:var(--muted)}
+.cp-item.dup{opacity:.55}
+.cp-left{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.cp-sorts{margin:16px 0 10px;flex-wrap:wrap;gap:6px}
+.cp-sorts button{border-radius:999px;padding:5px 12px;font-size:13px}
+.cp-sorts button.on{background:var(--text);color:var(--ink);border-color:var(--text)}
+.cp-tablewrap{overflow-x:auto;padding:4px 8px}
+.cp-table{border-collapse:collapse;width:100%;font-size:14px}
+.cp-table th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.cp-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cp-table td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp-table tr.off td{opacity:.5}
+.cp-table tr.picked{background:var(--accbg)}
+.cp-table .sub{display:block;font-size:12px;color:var(--muted)}
+.cp-onoff button{padding:3px 10px;font-size:12px;border-radius:0}
+.cp-onoff button:first-child{border-radius:999px 0 0 999px}.cp-onoff button:last-child{border-radius:0 999px 999px 0}
+.cp-onoff button.on{background:var(--ok);color:#06210f;border-color:var(--ok)}
+.cp-grid{display:grid;gap:3px;max-width:560px}
+.cp-grid div{height:44px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.cp-grid .lab{background:none;color:var(--muted);font-weight:600}
+@media(max-width:820px){.cmp-top{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="i18n.js"></script>
 <script>
@@ -530,6 +558,7 @@ var Store = { settings: { lang: (function () {
       <div class="navh">Your channels</div>
       <button data-page="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Overview</span></button>
       <button data-page="playlists"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Playlists</span></button>
+      <button data-page="compare"><svg viewBox="0 0 24 24"><path d="M4 6h7M4 12h7M4 18h7M15 5v14M19 8l-4-3M19 16l-4 3"/></svg><span>Compare playlists</span></button>
       <button data-page="guide"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span>Guide</span></button>
       <button data-page="gc"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Channels and groups</span></button>
       <button data-page="names"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span>Channel and group names</span></button>
@@ -910,6 +939,39 @@ var Store = { settings: { lang: (function () {
       </div>
     </section>
 
+    <!-- COMPARE PLAYLISTS (discussion #301): paste several logins, the TV checks each, pick which to add -->
+    <section class="page hidden" id="p-compare">
+      <div class="phead"><div><h1>Compare playlists</h1><p>Paste several of your own logins, however they came.  The TV checks each one, you compare them, and add the ones you want, on or off.</p></div></div>
+      <div class="scroll">
+        <div class="cmp-top">
+          <div class="card">
+            <h3 style="margin-top:0">Paste your logins</h3>
+            <p class="small muted">Links, Xtream logins, portals with their MAC, a provider's message, a table or JSON.  Links stuck together, missing line breaks and other mistakes are mended where possible.</p>
+            <textarea id="cpPaste" rows="9" spellcheck="false" data-raw placeholder="http://provider.com:8080/get.php?username=…&amp;password=…"></textarea>
+            <label class="small muted" style="display:block;margin-top:8px">Or a file (.txt, .m3u, .csv, .json)<input id="cpFile" type="file" accept=".txt,.m3u,.m3u8,.csv,.tsv,.json,text/plain"></label>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">What was found</h3>
+            <div id="cpRead" class="cp-read"><p class="muted small">Nothing pasted yet.</p></div>
+            <div class="row" style="margin-top:10px"><button class="primary" id="cpScan" disabled>Check them on the TV</button><span class="small muted" id="cpReadSum"></span></div>
+            <p class="small muted">The TV checks each one as a whole, one after another: the server answers, the account is active, the list downloads, and 5 sample channels start (skipped when every connection is in use).  Logins stay on the TV and in this browser.</p>
+          </div>
+        </div>
+        <div id="cpMsg"></div>
+        <div id="cpResults" class="hidden">
+          <div class="row cp-sorts" id="cpSorts"></div>
+          <div class="card cp-tablewrap"><table class="cp-table"><thead><tr><th></th><th>Playlist</th><th>Status</th><th>Expires</th><th>Connections</th><th>Live</th><th>Movies</th><th>Shows</th><th>Catch-up</th><th>Guide ids</th><th>Starts</th><th>Answers</th><th>Adds as</th></tr></thead><tbody id="cpRows"></tbody></table></div>
+          <div class="card" id="cpOverlapCard" style="margin-top:14px">
+            <h3 style="margin-top:0">Channels they share</h3>
+            <p class="small muted">Matched by cleaned channel name.  Two lists with most channels in common are often the same service sold twice.</p>
+            <div id="cpOverlap"></div>
+          </div>
+          <div class="row" style="margin-top:14px"><button class="primary" id="cpAdd" disabled>Add the picked playlists</button><span class="small muted" id="cpPickSum"></span></div>
+          <div id="cpAddMsg"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- BACKUPS AND RESTORE POINTS (was "Backup and restore" and "Changes and restore points"; #backup and #history open it) -->
     <section class="page hidden" id="p-backups">
       <div class="phead"><div><h1>Backups and restore points</h1><p>A locked backup file of everything, the restore points the TV keeps, and your changes that are not on the TV yet.</p></div></div>
@@ -1039,6 +1101,7 @@ var Store = { settings: { lang: (function () {
 
 <script src="names.js"></script>
 <script src="links.js"></script>
+<script src="plread.js"></script>
 <script src="events.js"></script>
 <script src="tidy.js"></script>
 <script>
@@ -1750,7 +1813,7 @@ function route() {
   var h = (location.hash || '#home').slice(1).split('/'), p = PAGE_ALIAS[h[0]] || h[0];
   if (PAGE_ALIAS[h[0]] && !h[1]) h[1] = ALIAS_SUB[h[0]];
   if (!document.getElementById('p-' + p)) p = 'home';
-  if (D && D.setup && ['playlists', 'backups', 'help', 'welcome', 'report'].indexOf(p) < 0) p = 'welcome';
+  if (D && D.setup && ['playlists', 'compare', 'backups', 'help', 'welcome', 'report'].indexOf(p) < 0) p = 'welcome';
   if (D && !D.setup && p === 'welcome') p = 'home';
   show(p, h[1]);
 }
@@ -4356,6 +4419,174 @@ $('addForm').addEventListener('submit', function (e) {
     msg('addMsg', 'bad', err.message);
     // What the TV tried, from its log (issue #87): folded away under the message.
     if (err.log && err.log.length) $('addMsg').insertAdjacentHTML('beforeend', '<details class="tried"><summary>' + tr('What the TV tried') + '</summary><pre>' + esc(err.log.join('\n')) + '</pre></details>');
+  });
+});
+
+/* ---------- Compare playlists (discussion #301) ----------
+   The paste is read here (plread.js), the TV's helper checks each login (POST /api/scan, service/plscan.js), and the
+   picked ones are added through the TV like the Add a playlist form (addPlaylist; switched off ones aren't loaded). */
+/* Texts made elsewhere and shown through tr() here (plread.js's notes, the statuses and sorts below), listed so the
+   translation finder sees them. */
+function cpTexts() {
+  return [tr('A pasted playlist of {n} channels, all from one Xtream login: that login is used'), tr('{n} channels pasted as a playlist: added as a playlist file'), tr('Read from JSON'), tr('Read from a table'),
+    tr('"&amp;" from a web page read as "&"'), tr('Two links were stuck together: split'), tr('Read from labels over {n} lines'), tr('Read from its labels'), tr('No http:// in front: added'),
+    tr('A server, a username and a password in a row'), tr('MAC found on the next line'), tr('A guide link: its login is used'), tr('A single channel\'s link: the login inside it is used'),
+    tr('A server, then a username and a password'), tr('A server address without a login: add its username and password, or this is skipped'), tr('No MAC found for this portal: add one, or it is skipped'),
+    tr('A broken "http://" was mended'), tr('Active'), tr('Expired'), tr('Login refused'), tr('Banned or disabled'), tr('No answer'), tr('Not readable'),
+    tr('Largest first'), tr('More movies and shows'), tr('More channels'), tr('Expires soonest'), tr('Most connections'), tr('Fewest in use')];
+}
+var CP = { read: null, scanId: 0, rows: [], sort: 'big', picks: {}, on: {}, keys: null };
+function cpMask(s) { s = String(s || ''); return !s ? '' : s.length <= 3 ? '•••' : s.slice(0, 2) + '•••' + s.slice(-1); }
+function cpHost(it) { var u = it.server || it.portal || it.m3u || ''; var m = /^https?:\/\/([^\/?#]+)/i.exec(u); return m ? m[1] : it.kind === 'm3utext' ? tr('Pasted playlist') : u; }
+function cpKind(k) { return k === 'xtream' ? 'Xtream' : k === 'stalker' ? tr('Portal') : k === 'm3utext' ? tr('Pasted M3U') : 'M3U'; }
+// A note from plread.js in this page's language: its placeholders filled from the item.
+function cpNote(it, n) { return tr(n, { n: (it.nlinks || it.nlines || 0).toLocaleString() }); }
+function cpUsable(it) { return !it.dupOf && !it.needMac && !it.needLogin; }
+function cpRenderRead() {
+  var r = CP.read, items = r ? r.items : [];
+  if (!items.length && !(r && r.left.length)) { $('cpRead').innerHTML = '<p class="muted small">' + tr('Nothing pasted yet.') + '</p>'; $('cpScan').disabled = true; $('cpReadSum').textContent = ''; return; }
+  var have = (D && D.playlists || []).map(function (p) { return String(p.host || '').toLowerCase(); });
+  $('cpRead').innerHTML = items.map(function (it) {
+    var host = cpHost(it), already = have.indexOf(host.toLowerCase()) >= 0;
+    return '<div class="cp-item' + (it.dupOf ? ' dup' : '') + '"><span class="n">' + (it.dupOf ? '=' : it.n) + '</span><div class="w"><b>' + esc(host) + '</b>' +
+      (it.user ? ' <span class="small muted">' + tr('user {x}, password {y}', { x: esc(cpMask(it.user)), y: esc(cpMask(it.pass)) }) + '</span>' : '') +
+      (it.mac ? ' <span class="small muted">MAC ' + esc(it.mac.slice(0, 8)) + ':••:••:••</span>' : '') +
+      (it.dupOf ? '<div class="fx plain">' + tr('The same login as {n}: left out', { n: it.dupOf }) + '</div>' : '') +
+      (already && !it.dupOf ? '<div class="fx">' + tr('A playlist on this server is already in TiviBro') + '</div>' : '') +
+      it.notes.map(function (n) { return '<div class="fx' + (/^Read from|in a row|then a username/.test(n) ? ' plain' : '') + '">' + esc(cpNote(it, n)) + '</div>'; }).join('') +
+      '</div><span class="chip info">' + esc(cpKind(it.kind)) + '</span></div>';
+  }).join('') + (r.left.length ? '<div class="cp-left">' + tr('Not logins, left out:') + ' ' + r.left.slice(0, 12).map(function (l) { return '"' + esc(l.slice(0, 70)) + '"'; }).join(', ') + '</div>' : '');
+  var ok = items.filter(cpUsable).length, dups = items.filter(function (x) { return x.dupOf; }).length;
+  $('cpScan').disabled = !ok;
+  $('cpScan').textContent = ok === 1 ? tr('Check it on the TV') : tr('Check these {n} on the TV', { n: ok });
+  $('cpReadSum').textContent = [tr('{n} found', { n: ok }), dups ? tr('{n} duplicate left out', { n: dups }) : '', tr('Passwords stay masked here.')].filter(Boolean).join('  ·  ');
+}
+var cpT = 0;
+$('cpPaste').addEventListener('input', function () { clearTimeout(cpT); cpT = setTimeout(function () { CP.read = PlRead.read($('cpPaste').value); cpRenderRead(); }, 250); });
+$('cpFile').addEventListener('change', function () {
+  var f = this.files && this.files[0]; if (!f) return;
+  if (f.size > 40 * 1024 * 1024) return msg('cpMsg', 'bad', tr('That file is too big (40 MB at most).'));
+  f.text().then(function (t) { $('cpPaste').value = t; CP.read = PlRead.read(t); cpRenderRead(); });
+});
+// A playlist pasted as text: counted here (it never goes through the TV's check), added as a playlist file.
+function cpLocal(it) {
+  var live = 0, mov = 0, ser = 0;
+  (it.text.match(/^\s*[a-z]+:\/\/\S+/gim) || []).forEach(function (l) { if (/\/movie\//i.test(l)) mov++; else if (/\/series\//i.test(l)) ser++; else live++; });
+  return { status: 'active', live: live, mov: mov, ser: ser, cu: null, ids: null, exp: 0, max: null, used: null, ms: 0, samples: null, q: {}, local: true };
+}
+$('cpScan').addEventListener('click', function () {
+  var items = CP.read.items.filter(cpUsable);
+  CP.rows = items.map(function (it) { return { it: it, state: it.kind === 'm3utext' ? 'done' : 'waiting', r: it.kind === 'm3utext' ? cpLocal(it) : null }; });
+  CP.picks = {}; CP.on = {}; CP.keys = null;
+  $('cpResults').classList.remove('hidden'); cpRender();
+  var send = items.filter(function (x) { return x.kind !== 'm3utext'; }).map(function (x) { return { kind: x.kind, server: x.server, user: x.user, pass: x.pass, m3u: x.m3u, portal: x.portal, mac: x.mac }; });
+  if (!send.length) return cpDone();
+  msg('cpMsg', 'busy', tr('The TV is checking them, one after another.  A big list can take a minute or two.'));
+  busyBtn($('cpScan'), api('/api/scan', { method: 'POST', body: { items: send } })).then(function (j) { CP.scanId = j.id; cpPoll(); }).catch(function (e) { msg('cpMsg', 'bad', e.message); });
+});
+// Where the TV's check stands, every second and a half until it's done.
+function cpPoll() {
+  api('/api/scan?id=' + CP.scanId).then(function (j) {
+    var k = 0;
+    CP.rows.forEach(function (row) { if (row.it.kind === 'm3utext') return; var x = j.items[k++]; if (x) { row.state = x.state; row.r = x.r; } });
+    cpRender();
+    if (!j.done) return setTimeout(cpPoll, 1500);
+    cpDone();
+  }).catch(function (e) { msg('cpMsg', 'bad', e.message); });
+}
+function cpDone() {
+  msg('cpMsg', 'ok', tr('Checked.  Pick the playlists you want, and whether each is added on or off.'));
+  CP.rows.forEach(function (row, i) { if (row.r && row.r.status === 'active' && !CP.picked) CP.picks[i] = true; });
+  CP.picked = true;
+  var first = CP.rows.map(function (r, i) { return i; }).filter(function (i) { return CP.picks[i]; })[0];
+  if (first != null) CP.on[first] = true;
+  cpRender();
+  if (CP.scanId) api('/api/scan?id=' + CP.scanId + '&keys=1').then(function (j) { var k = 0; CP.keys = CP.rows.map(function (row) { if (row.it.kind === 'm3utext') return null; var x = j.items[k++]; return x && x.r && x.r.keys || null; }); cpOverlap(); }).catch(function () {});
+}
+var CP_SORTS = [['big', 'Largest first'], ['vod', 'More movies and shows'], ['live', 'More channels'], ['exp', 'Expires soonest'], ['max', 'Most connections'], ['used', 'Fewest in use']];
+function cpTotal(r) { return r ? (r.live || 0) + (r.mov || 0) + (r.ser || 0) : 0; }
+function cpStatus(r, state) {
+  if (!r) return '<span class="chip">' + (state === 'checking' ? '<span class="spinner"></span> ' + tr('Checking…') : tr('Waiting')) + '</span>';
+  var map = { active: ['ok', 'Active'], expired: ['bad', 'Expired'], wrong: ['bad', 'Login refused'], banned: ['bad', 'Banned or disabled'], down: ['warn', 'No answer'], error: ['warn', 'Not readable'] }, m = map[r.status] || map.error;
+  return '<span class="chip ' + m[0] + '" title="' + esc(r.error || '') + '">' + tr(m[1]) + '</span>';
+}
+function cpRender() {
+  $('cpSorts').innerHTML = '<span class="small muted" style="align-self:center">' + tr('Sort') + '</span>' + CP_SORTS.map(function (s) { return '<button data-cps="' + s[0] + '" class="' + (CP.sort === s[0] ? 'on' : '') + '">' + tr(s[1]) + '</button>'; }).join('');
+  var key = { big: function (r) { return -cpTotal(r); }, vod: function (r) { return -((r.mov || 0) + (r.ser || 0)) / Math.max(1, cpTotal(r)); }, live: function (r) { return -(r.live || 0); }, exp: function (r) { return r.exp || 9e15; }, max: function (r) { return -(r.max || 0); }, used: function (r) { return r.used == null ? 99 : r.used; } }[CP.sort];
+  var order = CP.rows.map(function (row, i) { return i; }).sort(function (a, b) {
+    var ra = CP.rows[a].r, rb = CP.rows[b].r, ga = ra && ra.status === 'active' ? 0 : 1, gb = rb && rb.status === 'active' ? 0 : 1;
+    return ga - gb || (ra && rb ? key(ra) - key(rb) : 0) || a - b;
+  });
+  var fmt = function (n) { return n == null ? '<span class="muted">–</span>' : Number(n).toLocaleString(); };
+  $('cpRows').innerHTML = order.map(function (i) {
+    var row = CP.rows[i], r = row.r, it = row.it, good = r && r.status === 'active', t = cpTotal(r);
+    var exp = !r ? '' : r.exp ? (r.exp < Date.now() ? '<span style="color:var(--air)">' + tr('{n} days ago', { n: Math.round((Date.now() - r.exp) / 864e5) }) + '</span>' : tr('in {n} days', { n: Math.round((r.exp - Date.now()) / 864e5) })) : '<span class="muted">' + tr('not said') + '</span>';
+    var con = !r || r.max == null ? '<span class="muted">' + (r ? tr('not said') : '') + '</span>' : tr('{x} of {y} in use', { x: r.used, y: r.max });
+    var st = r && r.samples ? (r.samples.tried ? r.samples.ok + ' / ' + r.samples.tried : '<span class="muted" title="' + esc(r.samples.skipped || '') + '">' + tr('skipped') + '</span>') : '';
+    return '<tr class="' + (r && !good ? 'off' : CP.picks[i] ? 'picked' : '') + '">' +
+      '<td><input type="checkbox" data-cpp="' + i + '"' + (CP.picks[i] ? ' checked' : '') + (good ? '' : ' disabled') + '></td>' +
+      '<td><b>' + esc(cpHost(it)) + '</b><span class="sub">' + esc(cpKind(it.kind)) + (it.user ? ', ' + esc(cpMask(it.user)) : '') + '</span></td>' +
+      '<td>' + cpStatus(r, row.state) + '</td><td class="num">' + exp + '</td><td class="num">' + con + '</td>' +
+      '<td class="num">' + (r ? fmt(r.live) : '') + '</td><td class="num">' + (r ? fmt(r.mov) : '') + '</td><td class="num">' + (r ? fmt(r.ser) : '') + '</td>' +
+      '<td class="num">' + (r ? fmt(r.cu) : '') + '</td><td class="num">' + (r && r.ids != null && r.live ? Math.round(r.ids / r.live * 100) + '%' : '') + '</td>' +
+      '<td class="num">' + st + '</td><td class="num">' + (r && r.ms ? r.ms + ' ms' : '') + '</td>' +
+      '<td>' + (CP.picks[i] ? '<span class="cp-onoff"><button data-cpo="' + i + '" class="' + (CP.on[i] ? 'on' : '') + '">' + tr('On') + '</button><button data-cpf="' + i + '" class="' + (CP.on[i] ? '' : 'on') + '">' + tr('Off') + '</button></span>' : '') + '</td></tr>';
+  }).join('');
+  var picked = Object.keys(CP.picks).filter(function (k) { return CP.picks[k]; }), on = picked.filter(function (k) { return CP.on[k]; }).length;
+  $('cpAdd').disabled = !picked.length || CP.adding;
+  $('cpPickSum').textContent = picked.length ? tr('{n} picked: {x} on, {y} off', { n: picked.length, x: on, y: picked.length - on }) : tr('Nothing picked yet');
+}
+$('cpSorts').addEventListener('click', function (e) { var b = e.target.closest('[data-cps]'); if (b) { CP.sort = b.dataset.cps; cpRender(); } });
+$('cpRows').addEventListener('click', function (e) {
+  var t = e.target, d = t.dataset || {};
+  if (d.cpp != null) { CP.picks[d.cpp] = t.checked; if (!t.checked) delete CP.on[d.cpp]; cpRender(); }
+  else if (d.cpo != null) { CP.on[d.cpo] = true; cpRender(); }
+  else if (d.cpf != null) { delete CP.on[d.cpf]; cpRender(); }
+});
+// The share of each list's channels found in each other list, as a grid.
+function cpOverlap() {
+  var rows = CP.rows.map(function (row, i) { return { i: i, keys: CP.keys && CP.keys[i] }; }).filter(function (x) { return x.keys && x.keys.length; });
+  if (rows.length < 2) { $('cpOverlapCard').classList.add('hidden'); return; }
+  $('cpOverlapCard').classList.remove('hidden');
+  var sets = rows.map(function (x) { var o = {}; x.keys.forEach(function (k) { o[k] = 1; }); return o; });
+  var h = '<div class="lab"></div>' + rows.map(function (x, c) { return '<div class="lab">' + (c + 1) + '</div>'; }).join('');
+  rows.forEach(function (x, a) {
+    h += '<div class="lab" title="' + esc(cpHost(CP.rows[x.i].it)) + '">' + (a + 1) + '</div>';
+    rows.forEach(function (y, b) {
+      if (a === b) { h += '<div style="background:var(--panel2);color:var(--dim)">·</div>'; return; }
+      var n = 0, all = Object.keys(sets[a]); all.forEach(function (k) { if (sets[b][k]) n++; });
+      var v = all.length ? Math.round(n / all.length * 100) : 0;
+      h += '<div title="' + esc(tr('{x}% of {a}\'s channels are in {b}', { x: v, a: cpHost(CP.rows[x.i].it), b: cpHost(CP.rows[y.i].it) })) + '" style="background:color-mix(in srgb,var(--accent2) ' + Math.round(v * .85) + '%,var(--panel2));color:' + (v > 55 ? 'var(--ink)' : 'var(--text)') + '">' + v + '%</div>';
+    });
+  });
+  $('cpOverlap').innerHTML = '<div class="cp-grid" style="grid-template-columns:28px repeat(' + rows.length + ',minmax(0,1fr))">' + h + '</div><p class="small muted">' + rows.map(function (x, c) { return (c + 1) + ' = ' + esc(cpHost(CP.rows[x.i].it)); }).join('  ·  ') + '</p>';
+}
+/* The picked ones added through the TV, one after another: on ones are loaded and tested as with Add a playlist,
+   off ones saved with their login without loading (the check above read them). */
+$('cpAdd').addEventListener('click', function () {
+  var list = CP.rows.map(function (row, i) { return i; }).filter(function (i) { return CP.picks[i]; });
+  // On ones first, so the first playlist on a fresh TV is one that is on.
+  list.sort(function (a, b) { return (CP.on[b] ? 1 : 0) - (CP.on[a] ? 1 : 0); });
+  CP.adding = true; cpRender();
+  var done = 0, failed = [];
+  var chain = list.reduce(function (pr, i, k) {
+    return pr.then(function () {
+      var it = CP.rows[i].it, name = cpHost(it).replace(/:\d+$/, '');
+      msg('cpAddMsg', 'busy', tr('Adding {x} ({n} of {m})…', { x: name, n: k + 1, m: list.length }));
+      var args = { name: name, off: !CP.on[i], n: k, lang: I18n.lang() };
+      var sent = Promise.resolve();
+      if (it.kind === 'xtream') Object.assign(args, { type: 'xtream', server: it.server, user: it.user, pass: it.pass });
+      else if (it.kind === 'stalker') Object.assign(args, { type: 'stalker', portal: it.portal, mac: it.mac });
+      else if (it.kind === 'm3u') Object.assign(args, { type: 'm3u', m3u: it.m3u });
+      else sent = sendM3uFile([new File([it.text], 'pasted.m3u', { type: 'text/plain' })]).then(function (j) { Object.assign(args, { type: 'm3u', m3u: j.ref, name: tr('Pasted playlist') }); });
+      return sent.then(function () { return command('addPlaylist', args, 300000); }).then(function () { done++; }, function (e) { failed.push(name + ': ' + e.message); });
+    });
+  }, Promise.resolve());
+  chain.then(function () {
+    CP.adding = false; cpRender();
+    if (failed.length) msg('cpAddMsg', 'bad', tr('Added {n}.  Not added: {x}', { n: done, x: failed.join('  ·  ') }));
+    else msg('cpAddMsg', 'ok', tr('Added {n}.  They are under Playlists.', { n: done }));
+    setTimeout(function () { load().catch(function () {}); }, 2000);
   });
 });
 

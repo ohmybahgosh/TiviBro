@@ -3752,5 +3752,6 @@ I18n.add('tr', {
   "Show or hide each group in one list.": "Her grubu tek bir listede gösterin veya gizleyin.",
   "Waiting for the network helper…": "Ağ yardımcısı bekleniyor…",
   "Save it": "Kaydet",
-  "Type a name…": "Ad yaz…"
+  "Type a name…": "Ad yaz…",
+  "Added \"{x}\", switched off.": "\"{x}\" eklendi, kapalı."
 });

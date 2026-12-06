@@ -607,7 +607,15 @@ var WebEdit = (function () {
       if (!xc && !stk && !p.m3u) throw fail('Enter the playlist address.');
       if (!p.name) p.name = xc ? (p.user || 'Xtream') : stk ? 'Stalker portal' : 'M3U playlist';
       if (clean(a.epg)) p.epgSources = [{ url: clean(a.epg), offset: 0 }];
-      p.id = 'p' + Date.now().toString(36);
+      p.id = 'p' + Date.now().toString(36) + (a.n ? String(+a.n || 0) : '');
+      /* Added switched off (Compare playlists, discussion #301): the editor's check already read it, so it is kept
+         with its login and not loaded until it is turned on. */
+      if (a.off && Store.settings.playlists.length) {
+        p.off = true;
+        Store.upsertPlaylist(p); App.playlistsChanged();
+        activity('Added ' + p.name + ', switched off.', 'ok');
+        return Promise.resolve({ msg: M('Added "{x}", switched off.', { x: p.name }) });
+      }
       return loadAndSave(p).catch(function (e) { Store.forgetFile(p.m3u); throw e; }).then(function (data) {   // a file sent for it isn't kept
         if (!a.use && Store.settings.playlists.length === 1) { a.use = true; App.tourNext(); }   // first playlist on a fresh TV: then the set-up tour
         var vod = data.vodSkipped ? MJ('  ', M('Left out {n} movies and series episodes: a list this big keeps its live channels.', { n: data.vodSkipped.toLocaleString() })) : '';

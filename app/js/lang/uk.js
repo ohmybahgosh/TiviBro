@@ -3739,5 +3739,6 @@ I18n.add('uk', {
   "Show or hide each group in one list.": "Показуйте або приховуйте кожну групу в одному списку.",
   "Waiting for the network helper…": "Очікування мережевого помічника…",
   "Save it": "Зберегти",
-  "Type a name…": "Ввести назву…"
+  "Type a name…": "Ввести назву…",
+  "Added \"{x}\", switched off.": "\"{x}\" додано, вимкнено."
 });

@@ -3739,5 +3739,6 @@ I18n.add('ar', {
   "Show or hide each group in one list.": "أظهر كل مجموعة أو أخفِها في قائمة واحدة.",
   "Waiting for the network helper…": "بانتظار مساعد الشبكة…",
   "Save it": "احفظها",
-  "Type a name…": "اكتب اسمًا…"
+  "Type a name…": "اكتب اسمًا…",
+  "Added \"{x}\", switched off.": "أُضيفت \"{x}\"، مطفأة."
 });

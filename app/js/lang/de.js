@@ -3754,5 +3754,6 @@ I18n.add('de', {
   "Show or hide each group in one list.": "Jede Gruppe in einer Liste ein- oder ausblenden.",
   "Waiting for the network helper…": "Warten auf den Netzwerk-Helfer…",
   "Save it": "Speichern",
-  "Type a name…": "Namen eingeben…"
+  "Type a name…": "Namen eingeben…",
+  "Added \"{x}\", switched off.": "\"{x}\" hinzugefügt, ausgeschaltet."
 });

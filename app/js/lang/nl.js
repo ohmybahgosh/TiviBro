@@ -3752,5 +3752,6 @@ I18n.add('nl', {
   "Show or hide each group in one list.": "Elke groep tonen of verbergen in één lijst.",
   "Waiting for the network helper…": "Wachten op de netwerkhulp…",
   "Save it": "Opslaan",
-  "Type a name…": "Naam typen…"
+  "Type a name…": "Naam typen…",
+  "Added \"{x}\", switched off.": "\"{x}\" toegevoegd, uitgeschakeld."
 });
