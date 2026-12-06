@@ -1632,6 +1632,11 @@ var Player = (function () {
           if (!cur.vodWaitSaid) { cur.vodWaitSaid = true; Log.info('player', 'Just after a movie on this portal: waiting for it to let the movie go, on the same player'); }
           return reconnect(myToken, 'The provider is still closing the movie (one stream at a time), waiting');
         }
+        /* Through the audio converter, the converted stream is all the built-in player gets, whatever engine is
+           picked: a channel whose picture never came that way looped on "trying the TV player" for minutes
+           (discussion #248, an AC-3 channel on a 1 GB TV), as the converter put the same engine back each time.  Twice
+           without a picture there: the channel as it is, on the other players. */
+        if (cur.conv && !cur.conv.played && cur.noPic[st.kind] >= 2) return convFailed(myToken, 'no picture twice through the converter');
         // On the rewind buffer once is enough (the copy is there; see the 6 s above).
         if ((cur.noPic[st.kind] >= 2 || (cur.tshift && cur.everPlayed && st.kind === 'hls')) && !cur.swapFrom) {
           // A format the built-in pipelines can't show goes to the TV player first, also for a channel that is
