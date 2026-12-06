@@ -87,4 +87,16 @@ assert.equal(logs.length, 1, 'and read from it by the next helper');
   box({ file: 'kept.json', spare: ['own.json', 'tmp2.json'] });
   assert.equal(logs.length, 1, 'a freeze after that is found on kept storage');
 }
+// An update replaced the helper while it ran (its files changed): told as that, not as a freeze.
+{
+  for (const k of Object.keys(files)) delete files[k];
+  const u = box({ build: 'A' }); t += 5000; u.write();
+  logs.length = 0; t += 30000;
+  box({ build: 'B' });
+  assert.equal(logs.length, 1, 'one line about the helper before');
+  assert.ok(logs[0].lv === 'info' && /update/.test(logs[0].event), 'an update, not an error: ' + JSON.stringify(logs[0]));
+  const s2 = box({ build: 'B' }); logs.length = 0; t += 5000; s2.write(); t += 30000;
+  box({ build: 'B' });
+  assert.ok(logs.length === 1 && logs[0].lv === 'error', 'the same install stopping still counts as a freeze: ' + JSON.stringify(logs.map((x) => x.lv + ' ' + x.event)));
+}
 console.log('PASS helper black box: a frozen helper\'s last looks reach the next start, a normal end says nothing, a locked folder uses the spare');

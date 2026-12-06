@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The provider's guide loads after an update**: when the network helper started a few seconds late (as it often does right after an update), the provider's guide was tried without it and not read again once the helper was there, so it had to be reloaded by hand.  Now the guide waits for the helper for up to two minutes at the start.
+- **[All] An update no longer looks like a helper freeze in the log**: the helper stopped by an update to install the new version was reported as frozen.  It's now noted as an update.
 - **[All] Video screensavers move their clock**: on the space station, northern lights and nebula looks, the clock and date now move to another corner every five minutes, kinder to OLED screens.  A loop that stops moving makes way for the next look instead of leaving the clock on black.
 - **[All] Restore points without typing**: Settings > Backups > Save a restore point now saves straight away under the date, time and channel count; Type a name… is there when you want your own.
 - **[All] Lighter public guide on lists without US sports**: the US sports guides (three big files) are read only for lists with US networks or leagues in them.  A Polish list's sports channels had a 1 GB TV reading them, and it closed while they loaded.

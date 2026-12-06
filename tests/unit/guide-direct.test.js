@@ -52,7 +52,7 @@ const G = { sig: 's1', at: 1 };
     assert.equal(await d.appCopy('epg:p1', 's1', ''), null); assert.equal(d.asked.length, 0);
   });
   // Issue #197: a stuck helper on a 1 GB TV with 57,600 channels; the guide waits for the helper instead of the app.
-  const gone = pick('app/js/epg.js', ['helperGone', 'tight']) + ';var BIG_DIRECT = 20000;';
+  const gone = pick('app/js/epg.js', ['helperGone', 'bigOnShort', 'tight']) + ';var BIG_DIRECT = 20000, BOOT = 0, EARLY_MS = 120000;';
   function tv(o) {
     const c = Object.assign({ Player: { memSafe: 'this TV has 1 GB of memory or less', lowMemory: () => true }, Net: { port: 0 }, Store: { settings: {} }, navigator: {}, Library: { count: () => 57609 } }, o || {});
     vm.createContext(c); vm.runInContext(gone, c); return c;
@@ -67,8 +67,15 @@ const G = { sig: 's1', at: 1 };
     assert.equal(tv({ Player: { memSafe: '', lowMemory: () => false }, navigator: { deviceMemory: 2 } }).helperGone(), false);
     assert.equal(tv({ Store: { settings: { guideInApp: true } } }).helperGone(), false);
   });
+  // A helper that starts late (a C2 right after an update): any TV waits for it in its first two minutes, then reads without it.
+  await check('the helper not there yet in the first two minutes: the guide waits for it on any TV', () => {
+    const c = tv({ Player: { memSafe: '', lowMemory: () => false }, navigator: { deviceMemory: 4 }, Library: { count: () => 9902 } });
+    c.BOOT = Date.now(); assert.equal(c.helperGone(), true);
+    c.BOOT = Date.now() - 121000; assert.equal(c.helperGone(), false);
+    c.BOOT = Date.now(); c.Net.port = 47811; assert.equal(c.helperGone(), false);
+  });
   // Issues #209 to #212: the public guide on a big list waits for the helper, and while something plays.
-  const pw = pick('app/js/epg.js', ['helperGone', 'holdOff', 'tight', 'bigList', 'pubWait', 'bigHold']) + ';var BIG_DIRECT = 20000;';
+  const pw = pick('app/js/epg.js', ['helperGone', 'bigOnShort', 'holdOff', 'tight', 'bigList', 'pubWait', 'bigHold']) + ';var BIG_DIRECT = 20000, BOOT = 0, EARLY_MS = 120000;';
   function pub(o) {
     const c = Object.assign({ Player: { memSafe: 'turned on in Settings', lowMemory: () => true, stats: { res: '1080p', state: 'playing' } }, Views: { playing: { k: 'a' } }, Net: { port: 47811 }, Store: { settings: {} }, navigator: {}, Library: { count: () => 57787 }, document: { body: { classList: { contains: (k) => k === 'full' } } } }, o || {});
     vm.createContext(c); vm.runInContext(pw, c); return c;

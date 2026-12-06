@@ -1228,16 +1228,32 @@ var Epg = (function () {
      asked for isn't read in the app instead.  The whole file would be parsed in the app's own memory, and a 1 GB TV
      with 57,600 channels closed TiviBro a minute after starting, every time the helper was stuck (issue #197).  The
      guide it has stays; it is read once the helper is back (Net.onRestart), or when asked (Settings, a reload). */
-  var BIG_DIRECT = 20000, helperWait = false;
-  function helperGone() {
-    if (Net.port || (Store.settings && Store.settings.guideInApp)) return false;
+  var BIG_DIRECT = 20000, helperWait = false, BOOT = Date.now(), EARLY_MS = 120000;
+  function bigOnShort() {
     var safe = tight() || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 1);
     return safe && (Library.count ? Library.count() : 0) > BIG_DIRECT;
   }
+  /* Also on every TV in its first two minutes: the helper may still be starting.  Right after an update a C2's
+     helper answered 12 s late; the provider's guide, read without it meanwhile, never loaded, and nothing read it
+     again once the helper was there, so it had to be reloaded by hand after every update. */
+  function helperGone() {
+    if (Net.port || (Store.settings && Store.settings.guideInApp)) return false;
+    return bigOnShort() || Date.now() - BOOT < EARLY_MS;
+  }
+  /* Waits for the helper before reading the guide: once it's back (Net.onRestart) the guide is read, or held while
+     something plays on a TV short of memory.  Early in a session on any other TV, two minutes at most. */
   function waitHelper() {
     if (helperWait) return;
     helperWait = true;
-    Log.info('epg', 'The network helper isn\'t running: the guide is read once it is back (a TV short of memory)');
+    var big = bigOnShort();
+    Log.info('epg', big ? 'The network helper isn\'t running: the guide is read once it is back (a TV short of memory)' : 'The network helper isn\'t running yet: the guide is read once it starts');
+    // Not a big list on a TV short of memory: if the helper still isn't there two minutes in, read it in the app.
+    if (!big) setTimeout(function () {
+      if (!helperWait || Net.port) return;
+      helperWait = false;
+      Log.info('epg', 'The network helper didn\'t start: reading the guide without it');
+      init(Library);
+    }, Math.max(1000, EARLY_MS - (Date.now() - BOOT)));
     Net.onRestart(function () {
       if (!helperWait) return;
       helperWait = false; hOk = null;

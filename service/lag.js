@@ -52,7 +52,11 @@ function blackbox(o) {
     var was = null;
     // The newest of what's there (an older helper may have left one elsewhere).
     places.forEach(function (f) { if (!f) return; try { var b = JSON.parse(fs.readFileSync(f, 'utf8')); if (!was || (b.at || 0) > (was.at || 0)) was = b; } catch (e) {} });
-    if (was && was.open && Array.isArray(was.shots) && was.shots.length) {
+    /* Open, but the helper's files changed since (o.build): an update replaced it while it ran (the Homebrew Channel
+       stops it to install), not a freeze.  Said as that, not as an error that reached the next problem report. */
+    if (was && was.open && o.build && was.build && was.build !== o.build) {
+      o.log({ lv: 'info', event: 'helper before stopped for an update', e: 'the helper before was stopped to install a new version (its files changed since it started)' });
+    } else if (was && was.open && Array.isArray(was.shots) && was.shots.length) {
       var last = was.shots[was.shots.length - 1];
       o.log({ lv: 'error', event: 'helper before stopped without ending', shots: was.shots,
         e: 'the helper before ended without closing (frozen and stopped by webOS, or the TV lost power) ' + Math.round((now() - last.t) / 1000) + ' s ago; ' +
@@ -68,7 +72,7 @@ function blackbox(o) {
   /* Write where it can: the first place, else the next that takes it (once moved, it stays).  'at': when written.
      Older copies in the other places are told as closed, so one left by an older helper isn't told again. */
   function save(open) {
-    var body = JSON.stringify({ open: open, at: now(), shots: shots });
+    var body = JSON.stringify({ open: open, at: now(), build: o.build || '', shots: shots });
     for (var i = places.indexOf(file); i < places.length; i++) {
       try { fs.writeFileSync(places[i], body); file = places[i]; return; } catch (e) {}
     }

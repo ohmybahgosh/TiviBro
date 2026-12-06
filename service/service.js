@@ -308,7 +308,9 @@ function recentLine(x) {
    own folder and the temp folder as spares, and where older helpers left theirs. */
 var box = Lag.blackbox({ file: require('./storage').keepPath('helper-state.json', __dirname),
   spare: [require('path').join(__dirname, 'helper-state.json'), require('path').join(require('os').tmpdir(), 'tivibro-helper-state.json')], log: function (o) { proxy.log(o); }, doing: lagDoing, watch: require('./freezewatch').describe,
-  recent: function () { return proxy.LOG.slice(-4).map(recentLine); } });
+  recent: function () { return proxy.LOG.slice(-4).map(recentLine); },
+  // Which install this helper is (its own file's time): a different one in the box means an update stopped the one before.
+  build: (function () { try { return String(require('fs').statSync(__filename).mtime.getTime()); } catch (e) { return ''; } })() });
 proxy.watchLog(function () { box.mark(); });
 process.on('exit', function () { box.close(); });
 /* The box where the app can read it (issue #238): a helper frozen for good is never followed by one that reads its
