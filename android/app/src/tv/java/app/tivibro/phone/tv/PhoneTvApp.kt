@@ -52,7 +52,9 @@ class PhoneTvApp : TvApp {
             !BuildConfig.SELF_UPDATE -> "store"
             step is UpdateStep.Downloading -> { if (step.total > 0) o.put("progress", step.done * 100 / step.total); "installing" }
             step is UpdateStep.Installing || step is UpdateStep.Confirm || step is UpdateStep.NeedsPermission -> "installing"
-            step is UpdateStep.Done -> "installed"
+            /* Android closes TiviBro to replace it and sends the installer's "done" afterwards, to the new version
+               (it started TiviBro for it): this version is the one installed, so it's up to date. */
+            step is UpdateStep.Done -> "current"
             step is UpdateStep.Failed -> { o.put("error", step.message); "error" }
             checking -> "checking"
             error.isNotEmpty() -> { o.put("error", error); "error" }
