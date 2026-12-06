@@ -10,31 +10,31 @@
       "id": "app.tivibro.tv",
       "title": "TiviBro",
       "iconUri": "https://raw.githubusercontent.com/ohmybahgosh/TiviBro/main/logos/clean/tivibro-icon-512.png",
-      "manifestUrl": "https://github.com/ohmybahgosh/TiviBro/releases/download/v0.6.0-alpha.284/app.tivibro.tv.manifest.json",
+      "manifestUrl": "https://github.com/ohmybahgosh/TiviBro/releases/download/v0.6.0-alpha.285/app.tivibro.tv.manifest.json",
       "manifest": {
         "id": "app.tivibro.tv",
-        "version": "0.5.10284",
+        "version": "0.5.10285",
         "type": "web",
         "title": "TiviBro",
-        "appDescription": "Test build 0.6.0-alpha.284.  Free, guide-first IPTV player for your own Xtream Codes, M3U or Stalker portal subscription: a free DVR, live pause, Multiview, Skip intro and live sports scores",
+        "appDescription": "Test build 0.6.0-alpha.285.  Free, guide-first IPTV player for your own Xtream Codes, M3U or Stalker portal subscription: a free DVR, live pause, Multiview, Skip intro and live sports scores",
         "iconUri": "https://raw.githubusercontent.com/ohmybahgosh/TiviBro/main/logos/clean/tivibro-icon-512.png",
         "sourceUrl": "https://github.com/ohmybahgosh/TiviBro",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/ohmybahgosh/TiviBro/releases/download/v0.6.0-alpha.284/app.tivibro.tv_0.5.10284_all.ipk",
-        "ipkSize": 13031908,
+        "ipkUrl": "https://github.com/ohmybahgosh/TiviBro/releases/download/v0.6.0-alpha.285/app.tivibro.tv_0.5.10285_all.ipk",
+        "ipkSize": 13032736,
         "ipkHash": {
-          "sha256": "8c0d4f032ea2f044bcab8977891eb032bcecd8fcbe8c4db108302060262baa6f"
+          "sha256": "e11187c1462e8d5499a3d99ab425c0fd96381ae827f573a9b0f2e60c25807c45"
         },
-        "tivibroSig": "UYBJDhdJNb2rJCuopGvYP291bUZRSBGaoI1c5EBwH+fHyisCWNjHxkZCe6jdaGuEkipwVNRKPenEv1CiUXF0717HiRkdxlXg4JXEDHJENYjH6beoCsJAyywU1tPKEf7ykcm4Jik84NwLUkv48OxfmTZJIc944DoRtd+HOD0TjnseRb7p7lT0j3cyaZz0mzde8vWctcF00EfEoc9XNdfeTsGMgUiI/BukYKp9WLR0YztI49//RaNL/pwmpPCtDIXrMuIor8G+3/MfdhBU7qj7SwO7W1F3avqpf4M+QJT7Z2M58yU4CKtefxeMoE2xsb1kcrIDdlxEDXTRlThGYHXD18vs8cF4vMOnmpG5gu9UX3Ub0KdEqYtKOqaUyqaUN5xiMkc9+1ILCpFJwpCSN/tFgt0RkAqDMGJqeyQTTVoaBDxiawgwLySQhn7RAzolwkZJJaZvzS2Vl24F3A3O/CzXRfR3SzrYlZvcsiZr5fSXLwnYZHrLNC+02LwmJXLKUv4r"
+        "tivibroSig": "ai2l0z+4mTpwEAN7jAMt2/GZjzKm0iae7eo3UN6uMw9/fNkjqdkMzAJJP5XYmQQYAh9IV/3WyX2gltbsMh61rpUZ25bAXn9Td1mh+i3UR2XtCVXW567X1EaY9JGXMLnfDW2qp0guOpSBKrjrq7fUCbrRJ5wWsdygYlE8UpGduk09CA0aoMGh6y0viYaIKJom5hMfenkvto3RPdS+mzxo1avzcn6aK2XKo1vera/rPI4XNxdlQ5faWonRKZR+UxFKkUBrI7CQcWiF0GsWAwJWKxaHZfqUMJPXXktZNK0nD4e7k7s+9F6vjZ8/K3SbPzA46WBO+lVv2rhX6Arm1qAambNSgWo8UYJT1nehtezO/PYR9FuBvFOzx1+UkUlfO6UbEG6T4wKLiw20maiDmEtjyGmrpLGi1dsWaFH+NnREEM1tdArzaKgQcsGPIQ0gbQ807CcI2X8RvrLi/YiCUoV8To28R5Ga/+zJwZTgZnpdC4x7tSHhOAwOqhLrzDq8MZ1O"
       },
-      "shortDescription": "Test build 0.6.0-alpha.284: The ultimate IPTV player for LG webOS",
+      "shortDescription": "Test build 0.6.0-alpha.285: The ultimate IPTV player for LG webOS",
       "fullDescriptionUrl": "https://tivibro.app/hb/description.html",
       "requirements": {
         "webosRelease": ">=4.0"
       },
       "tivibro": {
-        "tag": "v0.6.0-alpha.284",
-        "version": "0.6.0-alpha.284",
+        "tag": "v0.6.0-alpha.285",
+        "version": "0.6.0-alpha.285",
         "prerelease": true
       }
     }
