@@ -142,7 +142,7 @@ var Update = (function () {
   var REOPEN_KEY = 'tivibro.reopenAsked';
   function askReopen() {
     var asked = false; try { asked = !!localStorage.getItem(REOPEN_KEY); } catch (e) {}
-    return !asked && (+Platform.device().sdk || 0) >= 29 && Platform.overlay() === false;
+    return !asked && typeof Platform !== 'undefined' && Platform.android && (+Platform.device().sdk || 0) >= 29 && Platform.overlay() === false;
   }
   // The question, then [go] once it's answered (after the box's page when it opened one).
   function reopenFirst(go) {
