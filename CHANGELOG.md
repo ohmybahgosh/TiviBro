@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] A failed update download says why in a line**: when the Homebrew Channel couldn't download an update, Settings > System showed its whole download address, two dozen lines long, with the reason out of sight.  It now names the server and the reason (timed out, blocked by the network, connection cut).
 - **[All] Try TiviBro without a provider**: the first screen has **Try the demo playlist**, six made-up channels with a guide, so you can look around before adding your own.  It also says plainly that TiviBro provides no channels of its own.
 ## 0.6.0 (alpha 283, 2026-12-06)
 

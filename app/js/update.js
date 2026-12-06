@@ -413,7 +413,7 @@ var Update = (function () {
         job = luna(HBC + '/install', { ipkUrl: r.ipkUrl, ipkHash: r.sha256, subscribe: true }, function (m) {
           if (m.returnValue === false) {
             job = null;
-            var e = new Error(m.errorText || 'The Homebrew Channel could not install it.');
+            var e = new Error(hbcSays(m.errorText));
             Log.error('update', 'Install failed: ' + e.message);
             set({ state: 'error', error: e.message });
             return rej(e);
@@ -431,6 +431,22 @@ var Update = (function () {
         });
       }); });
     });
+  }
+  /* The Homebrew Channel's install error in plain words.  A failed download comes as "request to <the whole signed
+     download address> failed, reason: ..." (discussion #248: two dozen lines of address on the Overview, and the
+     reason out of sight below them): the address becomes its server's name, and the usual network reasons say
+     what they mean. */
+  function hbcSays(text) {
+    var t = String(text || '');
+    if (!t) return 'The Homebrew Channel could not install it.';
+    var host = (/https?:\/\/([^\/\s?]+)/.exec(t) || [])[1] || '';
+    t = t.replace(/https?:\/\/[^\s,]+/g, function (u) { return (/^https?:\/\/([^\/\s?]+)/.exec(u) || [])[1] || 'the server'; });
+    var why = /ETIMEDOUT|timed? ?out|timeout/i.test(t) ? 'the download timed out'
+      : /ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(t) ? 'this network couldn\'t find the download server (some internet providers block it)'
+      : /ECONNRESET|socket hang up|ECONNREFUSED/i.test(t) ? 'the connection was cut'
+      : /certificate|CERT_|self.signed/i.test(t) ? 'the TV didn\'t accept the server\'s certificate (is the TV\'s date and time right?)'
+      : '';
+    return /^request to /.test(t) || why ? 'The update didn\'t download' + (host ? ' from ' + host : '') + ': ' + (why || t.replace(/^request to \S+ failed, reason: */, '')) + '.' : t;
   }
   /* webOS closes TiviBro as soon as the installer starts replacing its files, before the install is
      finished, so the reload above never runs and TiviBro just disappeared.  A root shell from the
