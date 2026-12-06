@@ -4,14 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] A failed update download says why in a line**: when the Homebrew Channel couldn't download an update, Settings > System showed its whole download address, two dozen lines long, with the reason out of sight.  It now names the server and the reason (timed out, blocked by the network, connection cut).
-- **[LG webOS] Updates install on networks that block GitHub's download server**: when the Homebrew Channel can't reach it (its download timed out every time on one provider's network), TiviBro's network helper downloads the update instead, through the DNS chosen in TiviBro, checks it against the signed checksum, and the Channel installs it from the TV.
-- **[All] Try TiviBro without a provider**: the first screen has **Try the demo playlist**, six made-up channels with a guide, so you can look around before adding your own.  It also says plainly that TiviBro provides no channels of its own.
-## 0.6.0 (alpha 283, 2026-12-06)
+## 0.6.0 (alpha 284, 2026-12-06)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 283
+### New in alpha 284
+
+- **[LG webOS] A failed update download says why in a line**: when the Homebrew Channel couldn't download an update, Settings > System showed its whole download address, two dozen lines long, with the reason out of sight.  It now names the server and the reason (timed out, blocked by the network, connection cut).
+- **[LG webOS] Updates install on networks that block GitHub's download server**: when the Homebrew Channel can't reach it (its download timed out every time on one provider's network), TiviBro's network helper downloads the update instead, through the DNS chosen in TiviBro, checks it against the signed checksum, and the Channel installs it from the TV.
+- **[All] Try TiviBro without a provider**: the first screen has **Try the demo playlist**, six made-up channels with a guide, so you can look around before adding your own.  It also says plainly that TiviBro provides no channels of its own.
+### In alpha 283
 
 - **[All] Ten streaming-app colour themes**: Settings > Appearance > Theme has Binge Red, Lime Stream, Castle Night, River Blue, Ultra Blue, Tube Red, Plumage, Summit, Crunch Orange and Popcorn, each in the colours of a well-known streaming app.
 - **[All] A bigger TiviBro logo on black when it starts**: the launch picture and the loading screen show the logo larger, on black.
