@@ -65,6 +65,7 @@ var BoxVideo = (function () {
     att.rect = k;
     Platform.box.rect(p.left, p.top, p.width, p.height, pageWidth());
     under(r);
+    backdrop('main', r);
   }
   /* Where the picture itself shows inside the element's box r (as drawn, transforms included): what object-fit
      makes of the video's shape, as the page's own video would (player.js applyDisplay sets Original, Fill, Zoom or
@@ -96,6 +97,25 @@ var BoxVideo = (function () {
       list.push([el, el.style.visibility, el.style.background]);
       if (inside) el.style.visibility = 'hidden'; else el.style.background = 'transparent';
     });
+  }
+  /* The theme's colour behind the see-through page, with holes where the box's pictures are: making the page's
+     own background see-through (clear(), tiles) left the box's black everywhere else, so a theme like Nord turned
+     black as soon as a channel played.  holes: { key: element rect }, one per picture; none left, it goes. */
+  var holes = {}, back = null;
+  function backdrop(key, r) {
+    if (r) holes[key] = { l: r.left, t: r.top, r: r.right, b: r.bottom }; else delete holes[key];
+    var keys = Object.keys(holes);
+    if (!keys.length) { if (back && back.parentNode) back.parentNode.removeChild(back); back = null; return; }
+    if (!back) {
+      back = document.createElement('div');
+      back.id = 'boxBackdrop';
+      back.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:var(--ink)';
+      document.body.insertBefore(back, document.body.firstChild);
+    }
+    // The whole page, then each hole the other way round: evenodd leaves the holes out.
+    var pts = ['0 0', '100% 0', '100% 100%', '0 100%', '0 0'];
+    keys.forEach(function (k) { var h = holes[k]; pts.push(h.l + 'px ' + h.t + 'px', h.l + 'px ' + h.b + 'px', h.r + 'px ' + h.b + 'px', h.r + 'px ' + h.t + 'px', h.l + 'px ' + h.t + 'px', '0 0'); });
+    back.style.clipPath = 'polygon(evenodd, ' + pts.join(', ') + ')';
   }
   function undo(list) { list.forEach(function (x) { x[0].style.visibility = x[1]; x[0].style.background = x[2]; }); list.length = 0; }
   function unhide() { undo(att.hid || (att.hid = [])); }
@@ -211,6 +231,7 @@ var BoxVideo = (function () {
     PROPS.forEach(function (k) { delete a.video[k]; });
     (a.hid || []).forEach(function (x) { x[0].style.visibility = x[1]; x[0].style.background = x[2]; });
     a.faded.forEach(function (x) { x[0].style.background = x[1]; });
+    backdrop('main', null);
     a.video.style.opacity = a.opacity || '';
     // Its subtitle tracks can't be taken off the element: switched off and left out of the menus (Subs.retire).
     if (a.text) Object.keys(a.text).forEach(function (id) { if (typeof Subs !== 'undefined' && Subs.retire) Subs.retire(a.text[id]); else a.text[id].mode = 'disabled'; });
@@ -235,11 +256,12 @@ var BoxVideo = (function () {
       // Its box and the page around it see-through (as clear() does for the main video), and what lies under it.
       for (var a = el.parentNode; a && a.style; a = a.parentNode) { t.hid.push([a, a.style.visibility, a.style.background]); a.style.background = 'transparent'; }
       hideUnder(el, r, t.hid);
+      backdrop(id, r);
     }
     t.timer = setInterval(placeTile, 500); setTimeout(placeTile, 0);
     return { el: el, state: function () { try { return JSON.parse(Platform.box.tileState(id) || '{}'); } catch (e) { return {}; } },
       sound: function (on) { if (!t.gone) Platform.box.tileSound(id, on); },
-      stop: function () { if (t.gone) return; t.gone = true; clearInterval(t.timer); undo(t.hid); el.style.background = t.bg; Platform.box.tileStop(id); } };
+      stop: function () { if (t.gone) return; t.gone = true; clearInterval(t.timer); undo(t.hid); backdrop(id, null); el.style.background = t.bg; Platform.box.tileStop(id); } };
   }
   // The main video's sound off or back (Multiview's sound from another box): the box's player, or the page's own.
   function sound(on) {
