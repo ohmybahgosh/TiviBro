@@ -159,18 +159,11 @@ function pub(r) {
     rule: r.rule || '', epk: r.epk || '',
     where: isDav(r) ? 'share' : r.parts && r.parts.length ? 'usb' : '', net: isDav(r) && /^smb:/.test(String(r.davAddr || '')) ? 'smb' : '', conv: r.conv ? { running: !!r.conv.running, pct: r.conv.pct || 0, done: r.conv.done || '', error: r.conv.error || '' } : null, folder: r.parts && r.parts[0] ? path.dirname(r.parts[0]).split(FOLDER).pop().replace(/^\//, '') : '' };
 }
-/* The drive's room (df), looked at every 30 s at most: free and total MB. */
-var spaceAt = 0, spaceWas = null;
+/* The drive's room (df, in the background: storage.js dfOf): free and total MB, -1 until df has answered.  Never
+   waited for: a df that hung froze the whole helper (issue #296). */
 function space(dir) {
-  if (spaceWas && spaceWas.dir === dir && Date.now() - spaceAt < 30000) return spaceWas;
-  var out = { dir: dir, freeMB: -1, totalMB: -1 };
-  try {
-    var t = String(require('child_process').execFileSync('df', ['-k', dir], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] }));
-    var c = t.trim().split('\n').pop().trim().split(/\s+/);
-    out.freeMB = Math.round(+c[c.length - 3] / 1024); out.totalMB = Math.round(+c[c.length - 5] / 1024);
-  } catch (e) {}
-  spaceAt = Date.now(); spaceWas = out;
-  return out;
+  var x = require('./storage').dfOf(dir);
+  return { dir: dir, freeMB: x.freeMB, totalMB: x.totalMB };
 }
 var LOW_MB = 500;
 /* No USB drive: live pause can still use a little of the TV's own storage (a 10-minute pause at most, and only
@@ -609,11 +602,16 @@ function convArgs(r, tmp, mkv, poster, hevc, fromFile, cover, nv) {
   }
   return a.concat(['-y', tmp]);
 }
+/* Whether this converter reads JPEG (its mjpeg decoder), asked once in the background: cb(yes).  Never waited for
+   with the helper stopped (issue #296: a child process the helper waited on froze it for good). */
 var coverOk = {};
-function canCover(bin) {
-  if (bin in coverOk) return coverOk[bin];
-  var out = ''; try { out = String(cp.execFileSync(bin, ['-hide_banner', '-decoders'], { timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] })); } catch (e) {}
-  return (coverOk[bin] = /\smjpeg\s/.test(out));
+function canCover(bin, cb) {
+  if (bin in coverOk) return cb(coverOk[bin]);
+  var done = false, end = function (yes) { if (done) return; done = true; coverOk[bin] = yes; cb(yes); };
+  try {
+    cp.execFile(bin, ['-hide_banner', '-decoders'], { timeout: 10000, killSignal: 'SIGKILL', maxBuffer: 4 * 1048576 }, function (e, out) { end(!e && /\smjpeg\s/.test(String(out || ''))); });
+  } catch (e) { end(false); }
+  setTimeout(function () { end(false); }, 12000);
 }
 // The poster in a small MKV (an attachment, which ffmpeg reads back as a cover picture: no image reader needed in our build).
 function coverArgs(src, poster, out) { return ['-hide_banner', '-nostdin', '-loglevel', 'error', '-i', src, '-t', '0.1', '-map', '0:a:0', '-c', 'copy', '-attach', poster, '-metadata:s:t', 'mimetype=image/jpeg', '-metadata:s:t', 'filename=cover.jpg', '-f', 'matroska', '-y', out]; }
@@ -643,12 +641,14 @@ function convert(r) {
     var hevc = /Video: hevc/.test(info);
     if (!poster) return attempt(false, hevc);
     // The cover needs ffmpeg to read the JPEG's size (its mjpeg decoder): our TV builds up to tb5 don't have it.
-    if (!canCover(bin)) return attempt(false, hevc);
-    var cv = path.join(dir, '.' + base + '.cover.mkv'), cpp;
-    try { cpp = cp.spawn(bin, coverArgs(r.parts[0], poster, cv), { stdio: ['ignore', 'ignore', 'ignore'] }); } catch (e) { return attempt(false, hevc); }
-    var ct = setTimeout(function () { try { cpp.kill(); } catch (e) {} }, 20000);
-    cpp.on('error', function () {});
-    cpp.on('close', function (code) { clearTimeout(ct); if (code === 0 && fs.existsSync(cv)) cover = cv; attempt(false, hevc); });
+    canCover(bin, function (yes) {
+      if (!yes) return attempt(false, hevc);
+      var cv = path.join(dir, '.' + base + '.cover.mkv'), cpp;
+      try { cpp = cp.spawn(bin, coverArgs(r.parts[0], poster, cv), { stdio: ['ignore', 'ignore', 'ignore'] }); } catch (e) { return attempt(false, hevc); }
+      var ct = setTimeout(function () { try { cpp.kill(); } catch (e) {} }, 20000);
+      cpp.on('error', function () {});
+      cpp.on('close', function (code) { clearTimeout(ct); if (code === 0 && fs.existsSync(cv)) cover = cv; attempt(false, hevc); });
+    });
   });
   function dropCover() { if (cover) { try { fs.unlinkSync(cover); } catch (e) {} cover = ''; } }
   function attempt(mkv, hevc) {

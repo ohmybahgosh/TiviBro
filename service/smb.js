@@ -107,7 +107,8 @@ function arches() {
   if (cfg.arch != null) return cfg.arch ? [cfg.arch] : [];
   var a = require('./ffmpeg').arch(), m = '';
   if (a !== 'armv7') return a ? [a] : [];
-  try { m = str(cp.execFileSync('uname', ['-m'], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] })).trim(); } catch (e) {}
+  // The kernel's machine as the converter's code asked it in the background (never waited for: issue #296).
+  try { m = require('./ffmpeg').unameM(); } catch (e) {}
   return m === 'aarch64' ? ['aarch64', 'armv7'] : ['armv7'];
 }
 // The unpacked program's name carries its release, so a new release is unpacked again.

@@ -13,7 +13,7 @@ function pick(places) {
   return JSON.parse(cp.execFileSync(process.execPath, ['-e', "var S=require(" + JSON.stringify(path.join(__dirname, '../../service/storage.js')) + ");S.base();process.stdout.write(JSON.stringify(S.info()))"], { env }).toString());
 }
 let r = pick([{ dir: A, where: 'first' }, { dir: B, where: 'second' }]);
-ok('a fresh TV: a place that can be written, with its free room', (r.dir === A || r.dir === B) && r.freeMB > 0 && r.kept, JSON.stringify(r));
+ok('a fresh TV: a place that can be written (its free room comes later: df is never waited for)', (r.dir === A || r.dir === B) && r.kept, JSON.stringify(r));
 const other = r.dir === A ? B : A;
 ok('the folder only made to test the other place is removed again', !fs.existsSync(other));
 fs.writeFileSync(path.join(other === A ? B : A, 'marker'), 'x');
@@ -32,7 +32,12 @@ ok('older files are the helper\'s only now', mode(old) === 0o700 && mode(path.jo
 const S = require('../../service/storage.js');
 const f = path.join(tmp, 'new.json'); fs.writeFileSync(f, '{}');
 ok('new files are readable by the helper only', mode(f) === 0o600, mode(f).toString(8));
-ok('free room is read from df', S._freeMB(tmp) > 0);
-fs.rmSync(tmp, { recursive: true, force: true });
-console.log(fails ? fails + ' FAILED' : 'all storage checks passed');
-process.exit(fails ? 1 : 0);
+// Free room: df in the background (issue #296: a df the helper waited on froze it), the answer kept for the next ask.
+const t0 = Date.now();
+ok('free room is not waited for: unknown at first', S._freeMB(tmp) === -1 && Date.now() - t0 < 200);
+setTimeout(() => {
+  ok('then read from df', S._freeMB(tmp) > 0 && S.dfOf(tmp).totalMB >= S._freeMB(tmp), JSON.stringify(S.dfOf(tmp)));
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log(fails ? fails + ' FAILED' : 'all storage checks passed');
+  process.exit(fails ? 1 : 0);
+}, 1500);

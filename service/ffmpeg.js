@@ -45,12 +45,23 @@ var logFn = null;                           // proxy.js hands over its log (setL
 function log(o) { try { if (logFn) logFn(o); } catch (e) {} }
 
 /* ---------- which build ---------- */
-var machine = null;
+/* The kernel's machine (uname -m), asked in the background when the helper starts and kept: '' until it answers.
+   Never waited for (issue #296: a child process the helper waited on froze it for good).  Unknown, the 32-bit
+   build is used, which runs on 64-bit TVs too. */
+var machine = null, asked = false;
+function askMachine() {
+  if (asked) return;
+  asked = true;
+  try {
+    cp.execFile('uname', ['-m'], { timeout: 3000, killSignal: 'SIGKILL' }, function (e, out) { machine = e ? '' : String(out || '').trim(); });
+  } catch (e) { machine = ''; }
+}
 function unameM() {
   if (machine !== null) return machine;
-  try { machine = String(cp.execFileSync('uname', ['-m'], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] })).trim(); } catch (e) { machine = ''; }
-  return machine;
+  askMachine();
+  return '';
 }
+if (/^arm/.test(process.arch)) askMachine();
 /* 'armv7', 'aarch64' or '' (not an ARM TV: only TIVIBRO_FFMPEG works there).  The kernel (uname -m)
    only says the TV is ARM; the helper's own Node says whether its programs are 32-bit or 64-bit. */
 function arch(pa, um) {
@@ -326,7 +337,7 @@ function handle(req, res, ALLOW) {
   send(res, ALLOW, 404, { error: 'unknown converter route' });
 }
 
-module.exports = {
+module.exports = { unameM: unameM,
   setLog: function (f) { logFn = f; }, TAG: TAG,
   // For other downloads of the helper's (soundpack.js): redirects followed, old TVs' certificates handled.
   download: function (url, file, max, onProgress, cb) { fetchTo(url, file, 5, onProgress, cb, false, max); }, sha256: sha256, BASE: BASE, SHA256: SHA256, arch: arch, binary: binary, fastBinary: fastBinary, status: status, get: get, remove: remove, handle: handle, prepare: prepare, bundled: bundled,

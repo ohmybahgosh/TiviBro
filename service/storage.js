@@ -27,14 +27,31 @@ function mkdir(d) { try { fs.mkdirSync(d); } catch (e) { if (e.code !== 'EEXIST'
 function writable(d) {
   try { mkdir(d); var t = path.join(d, '.w'); fs.writeFileSync(t, '1'); fs.unlinkSync(t); return true; } catch (e) { return false; }
 }
-// Free MB on the partition holding d, from df (Node has no statfs before 18); -1 when it can't tell.
-function freeMB(d) {
-  try {
-    var out = String(require('child_process').execFileSync('df', ['-k', d], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] }));
-    var cols = out.trim().split('\n').pop().trim().split(/\s+/), avail = +cols[cols.length - 3];
-    return isFinite(avail) && avail >= 0 ? Math.round(avail / 1024) : -1;
-  } catch (e) { return -1; }
+/* Free MB on the partition holding d, from df (Node has no statfs before 18); -1 until known.  Never waited for: df
+   runs in the background and its answer is kept for the next ask (dfOf, space).  The helper used to wait for df
+   (execFileSync), and a df that never came back stopped the whole helper for good: its port took connections and
+   never answered (issue #296, an LG C1 on webOS 6.5 with Node 8.12, frozen a second after it started; issue #256, a
+   webOS 5 TV, about two minutes in).  A df that hangs now only leaves that one number unknown. */
+var dfs = {}, DF_AGAIN = 30000, DF_STUCK = 600000;
+function dfOf(d) {
+  var x = dfs[d] || (dfs[d] = { freeMB: -1, totalMB: -1, at: 0, busy: 0 });
+  var now = Date.now();
+  // A df still out after DF_STUCK is given up on (a hung mount): one more may be tried.
+  if (now - x.at >= DF_AGAIN && (!x.busy || now - x.busy > DF_STUCK)) {
+    x.busy = now;
+    try {
+      require('child_process').execFile('df', ['-k', d], { timeout: 3000, killSignal: 'SIGKILL' }, function (e, out) {
+        x.busy = 0; x.at = Date.now();
+        if (e || !out) return;
+        var c = String(out).trim().split('\n').pop().trim().split(/\s+/), avail = +c[c.length - 3], total = +c[c.length - 5];
+        if (isFinite(avail) && avail >= 0) x.freeMB = Math.round(avail / 1024);
+        if (isFinite(total) && total >= 0) x.totalMB = Math.round(total / 1024);
+      });
+    } catch (e) { x.busy = 0; x.at = now; }
+  }
+  return x;
 }
+function freeMB(d) { return dfOf(d).freeMB; }
 function hasData(d) { try { return fs.readdirSync(d).length > 0; } catch (e) { return false; } }
 
 // Files an older TiviBro left readable by everyone: the helper's only, from now on.
@@ -51,6 +68,9 @@ function lockDown(d) {
   walk(d, 0);
 }
 
+/* The one folder, chosen at the start: one that already holds TiviBro's data, else the writable place with the most
+   room (from an earlier df: on a first start every place is unknown, so TV storage), else the helper's own folder,
+   else memory. */
 function choose() {
   if (process.env.TIVIBRO_KV_DIR) {
     // An Android box sets it to the app's own folder (android.js): said so, not the variable's name.
@@ -59,6 +79,7 @@ function choose() {
   var ok = PLACES.filter(function (p) { return writable(p.dir); }).map(function (p) { return { dir: p.dir, where: p.where, kept: true, data: hasData(p.dir), free: freeMB(p.dir) }; });
   var withData = ok.filter(function (p) { return p.data; }), pool = withData.length ? withData : ok;
   var best = null;
+  // free is -1 on a first start (df answers later): then the first, TV storage.
   pool.forEach(function (p) { if (!best || p.free > best.free) best = p; });   // ties: the first, TV storage
   if (best) {
     ok.forEach(function (p) { if (p !== best && !p.data) { try { fs.rmdirSync(p.dir); } catch (e) {} } });   // only made to test it
@@ -80,11 +101,12 @@ function base() {
   return BASE;
 }
 function sub(name) { var d = path.join(base(), name); mkdir(d); return d; }
-// For /ping and Diagnostics: where, and how much room is left (refreshed at most every 10 minutes).
+// For /ping and Diagnostics: where, and how much room is left.
 var freeAt = 0;
 function info() {
   try { base(); } catch (e) { return { where: 'none', error: e.message }; }
-  if (Date.now() - freeAt > 600000) { freeAt = Date.now(); INFO.freeMB = freeMB(BASE); }
+  // From the last df, which runs in the background (dfOf): -1 until it has answered once.
+  if (Date.now() - freeAt > 30000 || INFO.freeMB < 0) { freeAt = Date.now(); INFO.freeMB = freeMB(BASE); }
   return INFO;
 }
 function memory() { try { base(); return !!INFO.memory; } catch (e) { return true; } }
@@ -98,4 +120,4 @@ function keepPath(name, own) {
   return path.join(own, name);
 }
 
-module.exports = { base: base, sub: sub, info: info, memory: memory, keepPath: keepPath, _lockDown: lockDown, _freeMB: freeMB };
+module.exports = { base: base, sub: sub, info: info, memory: memory, keepPath: keepPath, _lockDown: lockDown, _freeMB: freeMB, dfOf: dfOf };
