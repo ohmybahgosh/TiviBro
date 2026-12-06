@@ -31,8 +31,9 @@
      POST /count  JSON { e: 'install' | 'update' | 'active', v: '0.6.0-alpha.31', w: '25' }  (an LG TV: webOS 25)
                   or { e, v, p: 'android' | 'fire', a: '11' }  (an Android TV or Fire TV box: Android 11)
        install.sh counts an install or an update; TiviBro counts itself once a day ("active"),
-       unless switched off in Settings, Updates.  Each network is counted once a day per kind; only
-       the day's totals are kept (by kind, version, webOS version and the country Cloudflare saw), never an address or an id.
+       unless switched off in Settings, Updates.  Each network is counted once a day per kind: a key per count
+       (a hash of the address and the day, kept 9 days) with what it counted (kind, version, webOS or Android
+       version, the country Cloudflare saw), then the day's totals; never an address or an id.
      POST /stats/github  (the Stats workflow, with X-Stats-Key)  the day's GitHub numbers
      GET  /stats?days=N  (X-Stats-Key, or ?k= from tivibro.app/stats)  everything, for the dashboard
    STATS: KV namespace for those totals.  STATS_KEY: secret shared with the workflow and dashboard.
@@ -283,7 +284,14 @@ const VER = /^\d+\.\d+\.\d+(-[a-z]+\.\d+)?$/;
 const TZ = 'America/New_York';
 function day(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date()); }
 const back = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10);
-async function count(request, env) {
+/* Counting.  Each count is its own KV key, the once-a-day mark for that network and kind ("seen"), with what it
+   counted in the key's metadata; a day's numbers are those keys added up (tally).  Until Dec 2026 every count read
+   the day's totals, added one and wrote them back: KV keeps no order between writes from different places, so two
+   TVs counting at the same moment (or a read of a copy a few seconds old) lost one, and the dashboard's number
+   could go down between two looks.  A key per count can't be lost.  Days before that keep their totals (n:<day>);
+   a day's totals from the old way and its keys add up while the two overlap. */
+const SEEN_DAYS = 9;
+async function count(request, env, ctx) {
   if (!env.STATS) return json({ ok: false }, 503);
   let j;
   try { j = JSON.parse((await request.text()).slice(0, 2000)); } catch (e) { return json({ error: 'bad' }, 400); }
@@ -291,22 +299,52 @@ async function count(request, env) {
   if (!e || !v) return json({ error: 'bad' }, 400);
   // What it runs on: an LG TV unless it says it's a box (older TiviBros never say).  a: the box's Android version.
   const p = j.p === 'android' || j.p === 'fire' ? j.p : 'webos', a = /^\d{1,2}$/.test(String(j.a || '')) ? String(j.a) : '?';
-  /* Once a day per network, kind and (for a box) what it is: a hash of the address, forgotten after two days.  A
+  /* Once a day per network, kind and (for a box) what it is: a hash of the address, forgotten after SEEN_DAYS.  A
      home with an LG TV and a box counts both; an LG TV's key is the same as before boxes were counted. */
   const d = day(), seen = 's:' + d + ':' + e + (p === 'webos' ? '' : ':' + p) + ':' + await hash((request.headers.get('cf-connecting-ip') || '?') + '|' + d);
   if (await env.STATS.get(seen)) return json({ ok: true, counted: false });
-  await env.STATS.put(seen, '1', { expirationTtl: 172800 });
-  const key = 'n:' + d, cur = JSON.parse(await env.STATS.get(key) || '{}');
-  cur[e] = cur[e] || {}; cur[e][v] = (cur[e][v] || 0) + 1;
-  if (e === 'active' && p === 'webos') { cur.webos = cur.webos || {}; cur.webos[w] = (cur.webos[w] || 0) + 1; }
-  if (e === 'active' && p !== 'webos') { cur.android = cur.android || {}; cur.android[p + ':' + a] = (cur.android[p + ':' + a] || 0) + 1; }
-  // Per kind, what it ran on (from Dec 2026: days before have only LG TVs).
-  cur.plat = cur.plat || {}; cur.plat[e] = cur.plat[e] || {}; cur.plat[e][p] = (cur.plat[e][p] || 0) + 1;
-  // The country Cloudflare saw the count come from (two letters, never the address): per kind, in the same day's totals.
-  const cc = country(request);
-  cur.cc = cur.cc || {}; cur.cc[e] = cur.cc[e] || {}; cur.cc[e][cc] = (cur.cc[e][cc] || 0) + 1;
-  await env.STATS.put(key, JSON.stringify(cur));
+  // The country Cloudflare saw the count come from (two letters, never the address).
+  await env.STATS.put(seen, '1', { expirationTtl: SEEN_DAYS * 86400, metadata: { e, v, w, p, a, c: country(request) } });
+  // Yesterday's keys made into totals once, before they expire (a dashboard nobody opens for a week loses nothing).
+  const y = back(d, 1);
+  if (ctx && ctx.waitUntil && !rolled[y]) { rolled[y] = 1; ctx.waitUntil(totals(env, y, true).catch(() => {})); }
   return json({ ok: true, counted: true });
+}
+const rolled = {};
+// One count added to a day's totals: per kind and version, webOS version, box kind and Android version, what it ran
+// on, and the country.
+function add(cur, m) {
+  const e = m.e, p = m.p || 'webos';
+  cur[e] = cur[e] || {}; cur[e][m.v] = (cur[e][m.v] || 0) + 1;
+  if (e === 'active' && p === 'webos') { cur.webos = cur.webos || {}; cur.webos[m.w] = (cur.webos[m.w] || 0) + 1; }
+  if (e === 'active' && p !== 'webos') { cur.android = cur.android || {}; cur.android[p + ':' + m.a] = (cur.android[p + ':' + m.a] || 0) + 1; }
+  cur.plat = cur.plat || {}; cur.plat[e] = cur.plat[e] || {}; cur.plat[e][p] = (cur.plat[e][p] || 0) + 1;
+  cur.cc = cur.cc || {}; cur.cc[e] = cur.cc[e] || {}; cur.cc[e][m.c] = (cur.cc[e][m.c] || 0) + 1;
+}
+// Two days' totals added together (the old way's and the keys'), plain numbers at any depth.
+function merge(a, b) {
+  for (const k in b) {
+    if (b[k] && typeof b[k] === 'object') { a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}; merge(a[k], b[k]); }
+    else if (typeof b[k] === 'number') a[k] = (+a[k] || 0) + b[k];
+  }
+  return a;
+}
+/* A day's totals: kept ones when the day was closed (f), else the day's keys added up, with whatever the old way
+   wrote that day.  keep: a day that's over is stored closed, so it's never added up again.  null when it has none. */
+async function totals(env, d, keep) {
+  const kept = await env.STATS.get('n:' + d), base = kept ? JSON.parse(kept) : null;
+  if (base && base.f) { delete base.f; return base; }
+  if (d < back(day(), SEEN_DAYS - 1)) return base;              // older than the keys live: only the old way's
+  const cur = {};
+  let cursor, n = 0;
+  do {
+    const page = await env.STATS.list({ prefix: 's:' + d + ':', cursor });
+    page.keys.forEach((k) => { if (k.metadata && k.metadata.e) { add(cur, k.metadata); n++; } });
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  const out = base ? merge(base, cur) : n ? cur : null;
+  if (keep && out && d < day()) await env.STATS.put('n:' + d, JSON.stringify(Object.assign({ f: 1 }, out)));
+  return out;
 }
 // Cloudflare's two-letter country for a request; '?' when it has none (XX), it is Tor (T1), or it doesn't look like one.
 function country(request) {
@@ -336,8 +374,8 @@ async function getStats(env, url) {
   for (let i = 0; i < keys.length; i += 50) {
     const part = keys.slice(i, i + 50);
     const got = await Promise.all(part.map(async d => {
-      const [n, g] = await Promise.all([env.STATS.get('n:' + d), env.STATS.get('gh:' + d)]);
-      return n || g ? { date: d, counts: n ? JSON.parse(n) : null, github: g ? JSON.parse(g) : null } : null;
+      const [n, g] = await Promise.all([totals(env, d, true), env.STATS.get('gh:' + d)]);
+      return n || g ? { date: d, counts: n, github: g ? JSON.parse(g) : null } : null;
     }));
     got.forEach(x => { if (x) out.push(x); });
   }
@@ -350,7 +388,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) return json({ ok: true, service: 'tivibro-report', ready: !!(env.GITHUB_TOKEN && env.REPO) });
     if (request.method === 'POST' && url.pathname === '/count') {
-      try { return await count(request, env); } catch (e) { console.log('count error: ' + (e && e.message)); return json({ ok: false }, 500); }
+      try { return await count(request, env, ctx); } catch (e) { console.log('count error: ' + (e && e.message)); return json({ ok: false }, 500); }
     }
     if (url.pathname === '/stats/github' && request.method === 'POST') { if (!keyOk(request, env, url)) return json({ error: 'not allowed' }, 403); return await putGithub(request, env); }
     if (url.pathname === '/stats' && request.method === 'GET') { if (!keyOk(request, env, url)) return json({ error: 'not allowed' }, 403); return await getStats(env, url); }

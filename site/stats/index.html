@@ -308,7 +308,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     var t = now || { active: 0, install: 0, update: 0, versions: {}, plat: null, platInstall: null, cc: null };
     var p = t.plat || {}, pi = t.platInstall || {}, boxes = (p.android || 0) + (p.fire || 0);
     var hour = new Intl.DateTimeFormat([], { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date());
-    var vs = function (v) { return y && y.date ? '<i>' + fmt(v) + ' all of yesterday</i>' : ''; };
+    // Yesterday's whole day beside today's count so far; kinds were counted apart only from Dec 2026.
+    var vs = function (v) { return y && y.date ? '<i>Yesterday: ' + (v == null ? 'not counted by kind yet' : fmt(v)) + '</i>' : ''; };
     var PLAT = { webos: 'LG TV', android: 'Android TV', fire: 'Fire TV' };
     return '<section id="today"><h2>Today so far <small>since midnight Eastern, as of ' + esc(hour) + '; Refresh for the latest</small></h2><div class="kpis">' +
       kpi('TVs and boxes', fmt(t.active), vs(y.active), null) +
@@ -316,7 +317,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       kpi('Boxes', t.plat ? fmt(boxes) : '–', t.plat ? '<i>' + fmt(p.android || 0) + ' Android TV, ' + fmt(p.fire || 0) + ' Fire TV</i>' : '', null) +
       kpi('Installs', fmt(t.install), t.platInstall ? '<i>' + Object.keys(pi).map(function (k) { return fmt(pi[k]) + ' ' + (PLAT[k] || k); }).join(', ') + '</i>' : vs(y.install), null) +
       kpi('Updates', fmt(t.update), vs(y.update), null) +
-      '</div><div class="grid" style="margin-top:14px">' +
+      '</div><p class="note" style="margin:10px 0 0">A home counts once a day for each kind: its LG TVs as one, its Android TV boxes as one, its Fire TV boxes as one.</p><div class="grid" style="margin-top:14px">' +
       box('Versions today', 'TVs and boxes', bars(sorted(t.versions || {}).slice(0, 8).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w6') +
       box('Countries today', t.cc ? fmt(Object.keys(t.cc).filter(function (k) { return k !== '?'; }).length) + ' with a TV or box' : 'TVs and boxes', bars(sorted(t.cc || {}).slice(0, 8).map(function (r) { return [country(r[0]), r[1]]; }), true), 'w6') +
       '</div></section>';
