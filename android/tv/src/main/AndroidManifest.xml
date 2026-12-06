@@ -68,6 +68,12 @@
             </intent-filter>
         </receiver>
         <receiver android:name="app.tivibro.tv.ReminderReceiver" android:exported="false" />
+        <!-- TiviBro updated itself: open it again (UpdateMarks). -->
+        <receiver android:name="app.tivibro.tv.Reopen" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Wakes a sleeping box for a scheduled recording (RecWake). -->
         <receiver android:name="app.tivibro.tv.RecWake" android:exported="false" />
         <!-- The network helper (Node), in a process of its own: see HelperService.kt. -->

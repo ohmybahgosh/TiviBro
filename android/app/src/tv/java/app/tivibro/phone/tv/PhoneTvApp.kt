@@ -25,10 +25,21 @@ class PhoneTvApp : TvApp {
         if (checking || !BuildConfig.SELF_UPDATE) return
         checking = true; error = ""
         Thread({
-            try { found = AppUpdate.check(BuildConfig.VERSION_NAME); checked = true }
+            try { found = AppUpdate.check(BuildConfig.VERSION_NAME); checked = true; carryOn(ctx) }
             catch (e: Exception) { error = e.message ?: "The update check failed." }
             finally { checking = false }
         }, "tivibro-tv-update").start()
+    }
+
+    /* Android closed TiviBro when "Install unknown apps" was turned on for it (Updater.start had opened that page):
+       the update the viewer asked for carries on by itself at the next start, within 15 minutes. */
+    private fun carryOn(ctx: Context) {
+        val r = found ?: return
+        val prefs = ctx.getSharedPreferences(Updater.PREFS, Context.MODE_PRIVATE)
+        val at = prefs.getLong("permAt", 0)
+        if (at == 0L || System.currentTimeMillis() - at > 15 * 60000 || !Updater.allowed(ctx)) return
+        prefs.edit().remove("permAt").putLong("permDone", at).apply()   // permDone: the page still reads when it was
+        Updater.start(ctx.applicationContext, r)
     }
 
     /* The same states app/js/update.js uses on webOS, so Settings shows them the same way. */

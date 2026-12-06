@@ -168,6 +168,8 @@ var Log = (function () {
     if (run.v && run.v !== TIVIBRO_VERSION) why = 'TiviBro was updated';
     // On an Android box the app's install time says it (a test build keeps its version).
     else if (typeof Platform !== 'undefined' && Platform.updatedAt && Platform.updatedAt() > (run.t || 0)) why = 'TiviBro was updated';
+    // Android closes the app when "Install unknown apps" is turned on for it, asked for by an update.
+    else if (typeof Platform !== 'undefined' && Platform.permAskedAt && Platform.permAskedAt() > (run.t || 0) - 30000) why = 'Android closed it to let it install the update';
     else if (sys && run.boot && Math.abs(sys.bootAt - run.boot) > 120000) why = 'the TV restarted';
     else if (sys && (sys.power || []).some(function (p) { return p.t >= (run.t || 0) - 20000; })) why = 'the TV was turned off';
     if (why) { add('info', 'app', 'The last session ended when ' + why + ', ' + describe(run)); return null; }

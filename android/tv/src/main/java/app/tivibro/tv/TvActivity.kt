@@ -395,6 +395,10 @@ class TvActivity : Activity() {
             try { app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
         /** When the app was last installed or updated (ms): a session cut short then wasn't a crash (app/js/log.js). */
+        /** When TiviBro last opened Android's "Install unknown apps" page for an update (Android closes the app when
+         *  it is turned on): app/js/log.js doesn't count that close as a crash. */
+        @JavascriptInterface fun permAskedAt(): Double = UpdateMarks.permAskedAt(app).toDouble()
+
         @JavascriptInterface fun updatedAt(): Double =
             try { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime.toDouble() } catch (e: Exception) { 0.0 }
 

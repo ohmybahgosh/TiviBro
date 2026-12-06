@@ -68,6 +68,13 @@ object Updater {
         runCatching { dir(ctx).deleteRecursively() }
     }
 
+    /* Notes kept across Android closing the app (prefs "tivibro-update", read by the TV face too: android/tv
+       UpdateMarks).  permAt: Settings was opened for "Install unknown apps", and Android closes the app when that is
+       turned on, so the next start carries on with the update and isn't counted as a crash.  installAt: the install
+       was handed to Android, which closes the app to replace it; the new version opens it again (UpdateMarks). */
+    const val PREFS = "tivibro-update"
+    private fun mark(ctx: Context, key: String) { runCatching { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(key, System.currentTimeMillis()).commit() } }
+
     /** "Install unknown apps" for TiviBro (minSdk is 26, so this is always Android 8 or later). */
     fun allowed(ctx: Context): Boolean = runCatching { ctx.packageManager.canRequestPackageInstalls() }.getOrDefault(false)
 
@@ -81,6 +88,7 @@ object Updater {
         if (!allowed(ctx)) {
             _step.value = UpdateStep.NeedsPermission
             val i = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName))
+            mark(ctx, "permAt")
             runCatching { ctx.startActivity(i) }.onFailure {
                 _step.value = UpdateStep.Failed(tr("This phone has no setting to let TiviBro install apps."))
             }
@@ -149,6 +157,7 @@ object Updater {
                 // PackageInstaller fills in the status extras, so the PendingIntent must be mutable on Android 12+.
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
                 val pi = PendingIntent.getBroadcast(ctx, id, back, flags)
+                mark(ctx, "installAt")
                 s.commit(pi.intentSender)
             }
         } catch (e: Exception) {

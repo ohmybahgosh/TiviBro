@@ -24,6 +24,8 @@ var Platform = (function () {
   function askOverlay() { try { return !!(A && A.askOverlay && A.askOverlay()); } catch (e) { return false; } }
   // When the app was installed or updated on the box (ms), 0 when unknown: an update ends the running TiviBro.
   function updatedAt() { try { return A && A.updatedAt ? +A.updatedAt() || 0 : 0; } catch (e) { return 0; } }
+  // When the box's "Install unknown apps" page was last opened for an update (Android closes TiviBro when it's turned on).
+  function permAskedAt() { try { return A && A.permAskedAt ? +A.permAskedAt() || 0 : 0; } catch (e) { return 0; } }
   // The box in words for reports and Settings: "NVIDIA SHIELD Android TV, Android 11".
   function name() {
     var d = device();
@@ -127,7 +129,7 @@ var Platform = (function () {
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
-    device: device, name: name, exit: exit, updatedAt: updatedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard,
+    device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard,
     pip: pip, external: external, home: home, pickFile: pickFile
   };
 })();

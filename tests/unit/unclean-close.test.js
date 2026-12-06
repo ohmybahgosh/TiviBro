@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 let fails = 0;
 const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + JSON.stringify(x) : '')); if (!c) fails++; };
 const src = fs.readFileSync(path.join(__dirname, '../../app/js/log.js'), 'utf8');
-function boot(run) {
+function boot(run, platform) {
   const store = { 'tivibro.alive': JSON.stringify(run) };
   const ctx = {
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
@@ -14,6 +14,7 @@ function boot(run) {
     U: { debounce: (f) => f, pad: (n) => String(n).padStart(2, '0') }, setInterval: () => 0, clearInterval() {}, setTimeout: () => 0, clearTimeout() {}, console: { log() {}, warn() {}, error() {} }, Date, JSON, Math
   };
   ctx.window = Object.assign(ctx.window, { console: ctx.console });
+  if (platform) ctx.Platform = platform;
   vm.createContext(ctx);
   vm.runInContext(src + '\nthis.Log = Log;', ctx);
   return ctx.Log;
@@ -28,6 +29,11 @@ ok('with the helper and no power-off seen, a long gap is still a crash', !!L.set
 const at = Date.now() - 2 * 60000;       // one clock reading: two could be a millisecond apart (a flaky 44999)
 L = boot(Object.assign({ t: at, t0: at - 45000 }, base));
 ok('how long after starting it closed (issues #194, #195: an early close while playing waits with the last channel)', L.settle(null).up === 45000);
+// On a box, turning on "Install unknown apps" for an update makes Android close TiviBro: not a crash.
+L = boot(Object.assign({ t: Date.now() - 2 * 60000 }, base), { permAskedAt: () => Date.now() - 100000 });
+ok('closed by Android for the install permission: not a crash', L.settle(null) === null && !L.unclean, L.unclean);
+L = boot(Object.assign({ t: Date.now() - 2 * 60000 }, base), { permAskedAt: () => Date.now() - 86400e3 });
+ok('…but a permission asked for long before is no excuse', !!L.settle(null));
 // The log is kept at most 1.5 s after a line comes, even with a line every second (issues #140 to #167: a start that
 // kept logging pushed the save back until the TV closed TiviBro, and the report stopped at its first second).
 {
