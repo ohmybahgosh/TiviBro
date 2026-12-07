@@ -55,14 +55,21 @@ var Saver = (function () {
   function after() { return (+S().saverAfter || 5) * 60000; }
   function pausedAfter() { var v = S().saverPaused; return v === 0 || v === '0' ? 0 : (+v || 5) * 60000; }
   function paused() { return typeof Player !== 'undefined' && !!Player.current && !!Player.userPaused; }
-  // Is something playing anywhere: full screen, in the guide's preview, picture-in-picture or Multiview?
+  /* The channel in the corner of Settings or Search (views.js pipOn): it plays, but nobody is watching it closely,
+     so it doesn't keep the screensaver away.  When the screensaver comes it stops, and comes back after (nap). */
+  function corner() { return typeof Views !== 'undefined' && !!Views.pipOn; }
+  var napped = false;
+  function nap() { if (corner() && Views.pipNap && Views.pipNap()) napped = true; }
+  function unnap() { if (!napped) return; napped = false; if (Views.pipWake) Views.pipWake(); }
+  // Is something playing anywhere: full screen, in the guide's preview, picture-in-picture or Multiview?  Not the corner of Settings.
   function playing() {
     if (typeof Multiview !== 'undefined' && Multiview.open) return true;
+    if (corner()) return false;
     return typeof Player !== 'undefined' && !!Player.current && !Player.userPaused;
   }
 
-  /* Should it show now, after [idle] ms without a key?  Never while a video plays, wherever it plays (a movie in the
-     preview window is still being watched); over a paused one after its own wait (0: never); with nothing playing
+  /* Should it show now, after [idle] ms without a key (the remote's, or a phone's: phone.js)?  Never while a video
+     plays, wherever it plays (a movie in the preview window is still being watched), but for the corner of Settings; over a paused one after its own wait (0: never); with nothing playing
      after "Starts after".  Pure, for the tests. */
   function due(o) {
     if (!o.enabled || o.hidden || o.playing) return false;
@@ -76,7 +83,7 @@ var Saver = (function () {
       if (playing()) { wake('something plays'); return; }
       /* The TV turns the screen on by itself for a button, which may not reach TiviBro: once its power state says
          "Active" again, the screen is on and the wait starts over. */
-      powerNow().then(function (st) { if (dark && st === 'Active') { dark = false; last = Date.now(); if (typeof Log !== 'undefined') Log.info('app', 'Screen on again (the TV woke it)'); } }, function () {});
+      powerNow().then(function (st) { if (dark && st === 'Active') { dark = false; last = Date.now(); unnap(); if (typeof Log !== 'undefined') Log.info('app', 'Screen on again (the TV woke it)'); } }, function () {});
       return;
     }
     footageSoon(now);
@@ -89,6 +96,7 @@ var Saver = (function () {
   /* What comes on: over a paused video always the looks; with nothing playing the screen off (where the TV allows
      it), else the dim veil when that is chosen or the TV refused to turn the screen off, else the looks. */
   function start1() {
+    nap();                                  // the channel in Settings' corner stops while it shows
     if (paused()) return show(false);
     if (S().saverScreenOff && !refused) return screenOff();
     show(dimOnly() || (!!S().saverScreenOff && refused));
@@ -118,7 +126,7 @@ var Saver = (function () {
     });
   }
   function wake(why) {
-    dark = false; last = Date.now();
+    dark = false; last = Date.now(); unnap();
     if (typeof Log !== 'undefined') Log.info('app', 'Screen on again (' + why + ') after ' + Math.round((Date.now() - since) / 60000) + ' min');
     screen(true).catch(function () {});        // the TV turns it on by itself for a button: this is for the rest
   }
@@ -143,6 +151,7 @@ var Saver = (function () {
   function hide() {
     if (!on) return false;
     on = false; dimShown = false; only = ''; ticks.forEach(clearInterval); ticks = [];
+    unnap();                                // the corner channel back
     stopLook();
     if (el) { el.classList.remove('on'); el.innerHTML = ''; }
     if (typeof Log !== 'undefined') Log.info('app', 'Screensaver off after ' + Math.round((Date.now() - since) / 60000) + ' min');
@@ -519,5 +528,7 @@ var Saver = (function () {
   // Settings' Preview: the looks in turn, or [which] one alone.  Any button comes back.
   function preview(which) { last = 0; show(which ? false : dimOnly(), which); }
   return { start: start, activity: activity, holds: holds, enabled: enabled, preview: preview, footage: footage, footageDo: footageDo, unused: unused, missing: missing, haveFiles: haveFiles, get clips() { return clips; }, lookOn: lookOn, can: can,
-    get on() { return on; }, get dark() { return dark; }, get dimmed() { return on && dimShown; }, LOOKS: LOOKS, _due: due, _ready: ready, _rated: rated };
+    get on() { return on; }, get dark() { return dark; }, get dimmed() { return on && dimShown; }, LOOKS: LOOKS, _due: due, _ready: ready, _rated: rated,
+    // For the tests: as if no button for [ms], and the minute's check now.
+    _idle: function (ms) { last = Date.now() - ms; }, _check: check };
 })();

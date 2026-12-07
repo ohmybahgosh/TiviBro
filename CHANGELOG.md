@@ -5,6 +5,7 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[All] Remote profiles**: Settings > Remote and buttons starts with Remote profile, a whole set of buttons at once: the device's own remote, Magic Remote, Box remote with no colour buttons, TiviMate-style (OK opens the channel list) and Minimal / kids (channels and little else).  The order suits the device, and the one that fits the connected remote is marked, so a box with a Magic Remote paired lists that first.  Picking one asks before it replaces buttons you changed.
+- **[All] The screensaver comes over Settings with a channel in the corner**: the channel playing in the corner of Settings or Search kept the screensaver away for good.  Now it comes after the usual wait with no button pressed on the remote or the phone app; the channel stops while it shows and plays in the corner again once you're back.
 - **[All] Each Settings section has its own icon colour**: the 23 tiles on the Settings home each keep one colour in every theme, so a section is quick to spot.
 - **[Android TV] The update offer says what's new**: a box's offer to install an update, and Settings > System, showed "No notes for this release"; they show the release's notes now.
 

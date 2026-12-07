@@ -43,6 +43,16 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('Settings: the channel keeps playing in the top corner', st.pip && Math.abs(st.stage.left - st.slot.left) < 2 && Math.abs(st.stage.top - st.slot.top) < 2 && st.stage.width === st.slot.width, JSON.stringify(st));
   ok('the picture is drawn on top, not hidden under the box kept for it (it showed black, sound only)', await ev(() => { const r = document.getElementById('stage').getBoundingClientRect(); return !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('#stage'); }));
   ok('with its name and what is on beside it', /Now playing/.test(st.info) && st.info.split('\n').length >= 2, st.info);
+  /* The screensaver: the corner picture doesn't keep it away.  After the wait with no button (the remote's or a
+     phone's) it comes, the corner channel stopping meanwhile, and the first button brings the channel back. */
+  let sv = await ev(() => { Object.assign(Store.settings, { saver: 'on', saverScreenOff: false, saverShow: 'dim' }); Saver._idle(60000); Saver._check(); return Saver.on; });
+  ok('the screensaver waits for its time with the channel in the corner', sv === false);
+  sv = await ev(() => { Saver._idle(24 * 3600000); Saver._check(); return { on: Saver.on, playing: !!Views.playing, pip: Views.pipOn }; });
+  ok('...then comes over Settings, and the corner channel stops', sv.on && !sv.playing && !sv.pip, JSON.stringify(sv));
+  sv = await ev(() => ({ woke: Burnin.activity(), on: Saver.on }));
+  await page.waitForFunction(() => Player.playing && Views.pipOn, null, { timeout: 30000 }).catch(() => {});
+  sv = Object.assign(sv, await ev(() => ({ pip: Views.pipOn, name: document.querySelector('.set-now-info').innerText })));
+  ok('the first button takes it away and the channel plays in the corner again', sv.woke && !sv.on && sv.pip && sv.name === st.info, JSON.stringify(sv));
   const after = await audit();
   ok('no setting cut off with the picture there (none more than without it)', after.bad.length <= before.bad.length && after.bad.every((x) => before.bad.indexOf(x) >= 0), JSON.stringify(after.bad.filter((x) => before.bad.indexOf(x) < 0)));
   ok('no setting under the picture', !after.under.length, JSON.stringify(after.under.slice(0, 5)));

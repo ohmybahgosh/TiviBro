@@ -3421,6 +3421,21 @@ var Views = (function () {
     pipUpdate();
     return true;
   }
+  /* The screensaver over Settings or Search (saver.js nap): the corner picture stops while it shows, so the
+     provider's connection and the TV's decoder are free.  A live channel comes back when it goes, if Settings or
+     Search is still open; catch-up stays stopped (Hold OK in the guide plays it again). */
+  var pipNapped = null;
+  function pipNap() {
+    if (!pipOn()) return false;
+    pipNapped = mode === 'live' ? playing : null;
+    return pipStop('the screensaver');
+  }
+  function pipWake() {
+    var c = pipNapped; pipNapped = null;
+    if (!c || !pipTab() || playing) return false;
+    startChannel(c, true, function () { pipUpdate(); });
+    return true;
+  }
   // A player setting changed (buffer profile, engine, format...): the corner picture starts again with it.
   var pipT = 0;
   function pipRestart() {
@@ -3445,7 +3460,7 @@ var Views = (function () {
 
   return {
     endVod: endVod, get vodMeta() { return mode === 'vod' && vod ? vod.meta : null; },
-    pipUpdate: pipUpdate, pipStop: pipStop, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
+    pipUpdate: pipUpdate, pipStop: pipStop, pipNap: pipNap, pipWake: pipWake, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, startChannel: startChannel, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
     manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
