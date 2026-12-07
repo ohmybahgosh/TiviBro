@@ -33,6 +33,13 @@ js.forEach((f) => {
   const bare = t.split('\n').filter((l) => /\bPlatform\.(android|exit|name|device)/.test(l) && !/typeof Platform !== 'undefined'/.test(l) && !/^\s*(\/\/|\*)/.test(l));
   assert.deepStrictEqual(bare, [], f + ' uses Platform without checking it is there');
 });
+// No screen sets a picture's visibility to 'visible': it overrides the hidden screen in fullscreen, and on a box, where the
+// picture is under the page, it stays drawn over the video (channel logos, then show posters, issue #319).  '' shows it.
+fs.readdirSync(path.join(ROOT, 'app/js')).filter((f) => /\.js$/.test(f)).forEach((f) => {
+  const t = fs.readFileSync(path.join(ROOT, 'app/js', f), 'utf8');
+  const bad = t.split('\n').filter((l) => /visibility\s*=[^=][^;]*'visible'/.test(l) && !/^\s*(\/\/|\*)/.test(l));
+  assert.deepStrictEqual(bad, [], f + " sets visibility to 'visible'");
+});
 // The TV package leaves the Android helper start out.
 assert.ok(/--exclude=\.\/android\.js/.test(fs.readFileSync(path.join(ROOT, 'scripts/build.sh'), 'utf8')), 'build.sh leaves service/android.js out of the IPK');
 console.log('all platform checks passed');
