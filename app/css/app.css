@@ -1067,6 +1067,10 @@ body.full .activity,body.mgr-open .activity{display:none}
 .media-tile.wide .media-art{width:380px;height:214px}
 .media-tile.wide .media-favorite{top:168px}
 .media-tile.wide .media-monogram{line-height:214px}
+/* Continue watching's wide card of a movie (or a show without an episode picture): the poster over the dimmed
+   backdrop's left side, so the card shows the title, not only scenery. */
+.media-cover.media-dim{filter:brightness(.55)}
+.media-cover.media-inset{left:12px;top:12px;width:126px;height:189px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 .media-busy{position:absolute;right:56px;top:66px;z-index:3;font-size:20px;color:var(--text);padding:6px 16px 6px 36px;border-radius:999px;background:rgba(0,0,0,.55);white-space:nowrap}
 .media-busy::before{content:'';position:absolute;left:14px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--ok);animation:tb-pulse 1.4s ease-in-out infinite}
 @keyframes tb-pulse{0%,100%{opacity:1}50%{opacity:.25}}

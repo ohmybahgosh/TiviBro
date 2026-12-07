@@ -262,14 +262,19 @@ function makePlexView(K) {
     subsEl.innerHTML = showSubs ? list.map(function (x, i) { return '<div class="media-tab' + (i === subAt ? ' on' : '') + '">' + esc(t.id === 'lib' ? T(x[1]) : x[1]) + '</div>'; }).join('') : '';
     subsEl.classList.toggle('focus', zone === 'subs');
   }
+  var INSET_W = 126, INSET_H = 189;   // the poster on a wide card, 2:3
   function tileHtml(m, i, r, sel) {
     var wide = r.wide, w = wide ? 400 : TILE, h = wide ? 225 : TH;
     var watched = m.viewCount > 0 && !m.viewOffset, left = m.leafCount && m.viewedLeafCount != null ? m.leafCount - m.viewedLeafCount : 0;
     var prog = m.viewOffset && m.duration ? Math.min(100, Math.round(m.viewOffset / m.duration * 100)) : 0;
     var rank = r.line ? r.line(m) : '';
+    /* A wide card shows the title itself: an episode's own picture (Plex's art on an episode is its show's backdrop),
+       else the backdrop with the poster over its left side.  Hide spoilers swaps an unwatched episode's picture. */
+    var ep = m.type === 'episode', pic0 = ep ? (Plex.epPic(m) || m.thumb || m.art || '') : (m.art || m.thumb || ''), inset = wide && !ep && m.art && m.thumb ? m.thumb : '';
     var name = m.type === 'episode' ? (m.grandparentTitle || m.title) : m.title, sub = rank ? rank : m.type === 'episode' ? 'S' + (m.parentIndex || 0) + ' · E' + (m.index || 0) + '  ' + (m.title || '') : m.type === 'season' ? (m.leafCount ? T('{n} episodes', { n: m.leafCount }) : '') : (m.year || (m.childCount ? T('{n} titles', { n: m.childCount }) : ''));
     return '<div class="media-tile' + (sel ? ' sel' : '') + '" style="left:' + (14 + i * ((wide ? 400 : TILE) + GAP)) + 'px;width:' + w + 'px">' +
-      '<div class="media-art" style="width:' + w + 'px;height:' + h + 'px"><img class="media-cover wait" data-pk="' + esc(m.server) + '" data-pp="' + esc(wide ? (Plex.epPic(m) || m.art || m.thumb || '') : (m.grandparentThumb && m.type === 'episode' ? m.grandparentThumb : m.thumb || '')) + '" data-w="' + w + '" data-h="' + h + '" alt="">' +
+      '<div class="media-art" style="width:' + w + 'px;height:' + h + 'px"><img class="media-cover wait' + (inset ? ' media-dim' : '') + '" data-pk="' + esc(m.server) + '" data-pp="' + esc(wide ? pic0 : (m.grandparentThumb && m.type === 'episode' ? m.grandparentThumb : m.thumb || '')) + '" data-w="' + w + '" data-h="' + h + '" alt="">' +
+      (inset ? '<img class="media-inset media-cover wait" data-pk="' + esc(m.server) + '" data-pp="' + esc(inset) + '" data-w="' + INSET_W + '" data-h="' + INSET_H + '" alt="">' : '') +
       (left > 0 ? '<span class="media-mark">' + left + '</span>' : watched ? '<span class="media-mark done">✓</span>' : '') +
       (/^#\d+/.test(rank) ? '<span class="plex-rank">' + esc(/^#(\d+)/.exec(rank)[1]) + '</span>' : '') +   // a chart's place, big on the poster
       (prog ? '<div class="media-progress"><i style="width:' + prog + '%"></i></div>' : '') + '</div>' +
@@ -319,14 +324,17 @@ function makePlexView(K) {
   function pictures(track, c) {
     var tiles = track.children;
     for (var i = Math.max(0, c - 3); i < Math.min(tiles.length, c + 9); i++) {
-      var img = tiles[i].querySelector('img[data-pp]');
-      if (!img || img._asked) continue;
-      img._asked = true;
-      (function (img) {
-        var k = img.getAttribute('data-pk') + '|' + img.getAttribute('data-pp') + '|' + img.getAttribute('data-w');
-        var got = picCache[k] || (picCache[k] = pic(img.getAttribute('data-pk'), img.getAttribute('data-pp'), +img.getAttribute('data-w'), +img.getAttribute('data-h')));
-        got.then(function (u) { if (u) { img.onload = function () { img.classList.remove('wait'); }; img.src = u; } });
-      })(img);
+      var imgs = tiles[i].querySelectorAll('img[data-pp]');      // a wide card's backdrop and its poster
+      for (var j = 0; j < imgs.length; j++) {
+        var img = imgs[j];
+        if (img._asked) continue;
+        img._asked = true;
+        (function (img) {
+          var k = img.getAttribute('data-pk') + '|' + img.getAttribute('data-pp') + '|' + img.getAttribute('data-w');
+          var got = picCache[k] || (picCache[k] = pic(img.getAttribute('data-pk'), img.getAttribute('data-pp'), +img.getAttribute('data-w'), +img.getAttribute('data-h')));
+          got.then(function (u) { if (u) { img.onload = function () { img.classList.remove('wait'); }; img.src = u; } });
+        })(img);
+      }
     }
   }
   function focused() { var r = rows[rowAt]; return r && r.items[colAt[rowAt] || 0]; }

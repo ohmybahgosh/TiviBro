@@ -150,12 +150,17 @@ var Media = (function () {
     }
   }
   function cover(slot, movie, line, wide) {
-    var mdw = movie.metadata || {}, poster = wide ? (mdw.still || mdw.backdrop || mdw.backdropHd || mdw.poster || '') : (mdw.poster || '');
+    /* A wide card (Continue watching) shows the title itself: an episode's own picture, else the backdrop (or the poster itself, dimmed) with
+       the poster over its left side (a backdrop alone is often scenery that could be anything).  Next up's episode
+       picture stays hidden with Hide spoilers on. */
+    var mdw = movie.metadata || {}, epPic = movie.epStill && !(movie.nextUp && typeof Store !== 'undefined' && Store.settings.noSpoilers) ? movie.epStill : mdw.still || '';
+    var poster = wide ? (epPic || mdw.backdropHd || mdw.backdrop || mdw.poster || '') : (mdw.poster || '');   // no backdrop: the poster dimmed behind itself
+    var inset = wide && !epPic && mdw.poster ? mdw.poster : '';
     // On Home (movies and shows together) a poster says which it is (a wide card's picture and line say it).
     var kindTag = !wide && split && section === 'home' && movie.kind !== 'live' && movie.kind !== 'section' ? (isShow(movie) ? 'TV' : 'Movie') : '';
     slot.el.classList.toggle('wide', !!wide);
     var rank = /^#(\d+)/.exec(line || '');   // a Top 10's place, big on the poster (as on the Plex tab)
-    var key = (wide ? 'w|' : '') + (rank ? rank[1] + '|' : '') + movie.id + '|' + kindTag + '|' + (movie.kind === 'live' ? (movie.live.live ? 1 : 0) + '|' : '') + poster + '|' + (movie.collage ? movie.collage.join(',') + '|' : '') + nameOf(movie) + '|' + (movie.year || movie.metadata && movie.metadata.year || '') + '|' + (line || '');
+    var key = (wide ? 'w|' : '') + (rank ? rank[1] + '|' : '') + movie.id + '|' + kindTag + '|' + (movie.kind === 'live' ? (movie.live.live ? 1 : 0) + '|' : '') + poster + '|' + (movie.collage ? movie.collage.join(',') + '|' : '') + nameOf(movie) + '|' + (movie.year || movie.metadata && movie.metadata.year || '') + '|' + (line || '') + '|' + inset;
     if (slot.key === key) return;
     slot.key = key; slot.art.innerHTML = ''; slot.art.appendChild(slot.bar); slot.art.appendChild(slot.tag); slot.art.appendChild(slot.mark);
     if (movie.libArt) {
@@ -180,7 +185,13 @@ var Media = (function () {
     if (poster) {
       var img = U.el('img', 'media-cover wait'); img.alt = ''; img.width = 240; img.height = 360;
       img.addEventListener('load', function () { this.classList.remove('wait'); });   // fades in over the letter instead of popping
+      if (inset) img.className += ' media-dim';
       slot.art.appendChild(img); posterQueue.push({ img: img, url: poster });
+    }
+    if (inset) {
+      var pi = U.el('img', 'media-inset media-cover wait'); pi.alt = '';
+      pi.addEventListener('load', function () { this.classList.remove('wait'); });
+      slot.art.appendChild(pi); posterQueue.push({ img: pi, url: inset });
     }
     slot.title.textContent = nameOf(movie);
     slot.year.textContent = movie.kind === 'live' ? liveLine(movie.live, true) : movie.continueEpisode && movie.label ? movie.label : line || movie.year || movie.metadata && movie.metadata.year || '';

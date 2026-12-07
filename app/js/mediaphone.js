@@ -27,10 +27,11 @@ var MediaPhone = (function () {
   function notTitle(m) { return !m || m.kind === 'live' || m.kind === 'section' || m.libArt || m.grid || m.collage; }
 
   // A movie or a show as the phone's Plex screens take it (PlexItem): picture addresses whole, times in ms.
+  // wide: an episode part-way (or next up) shows its own picture; next up's stays hidden with Hide spoilers on.
   function slim(m, line) {
     var d = md(m), show = R().isShow(m), key = show ? str(m.handle || m.showId || m.id) : str(m.id);
     var out = { server: SERVER, key: key, type: show ? 'show' : 'movie', title: RAW(d.title || m.title || ''), sub: line || (show && m.continueEpisode && m.label) || str(m.year || d.year),
-      thumb: d.poster || '', wide: d.still || d.backdrop || d.backdropHd || '', art: d.backdropHd || d.backdrop || '', offset: 0, duration: 0, watched: 0, left: 0,
+      thumb: d.poster || '', wide: (m.epStill && !(m.nextUp && typeof Store !== 'undefined' && Store.settings.noSpoilers) ? m.epStill : '') || d.still || d.backdrop || d.backdropHd || '', art: d.backdropHd || d.backdrop || '', offset: 0, duration: 0, watched: 0, left: 0,
       summary: String(RAW(d.plot || '')).slice(0, 600) };
     if (show) {
       if (m.eps > 0 && m.seen != null) { out.left = Math.max(0, m.eps - m.seen); out.watched = m.seen >= m.eps ? 1 : 0; }

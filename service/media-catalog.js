@@ -882,6 +882,8 @@ Catalog.prototype.continuing = function (cb) {
               if (!finished) {
                 var card = project(show); card.at = p.at; card.continueEpisode = ep.id; card.continueFile = p.handle; card.progressPercent = Math.round(100 * p.position / p.duration);
                 card.label = 'S' + ep.season + 'E' + ep.number;
+                // The episode's own picture for the wide card (not the show's backdrop), when TMDB has one.
+                if (ep.metadata && ep.metadata.still) card.epStill = ep.metadata.still;
                 cards[sid] = card; count++;
                 return true;
               }
@@ -891,6 +893,7 @@ Catalog.prototype.continuing = function (cb) {
                 if (nx.watchState === 'watched' || !(nx.fileIds || []).length) continue;
                 var c2 = project(show); c2.at = p.at; c2.continueEpisode = nx.id; c2.continueFile = ''; c2.nextUp = true; c2.progressPercent = 0;
                 c2.label = 'S' + nx.season + 'E' + nx.number;
+                if (nx.metadata && nx.metadata.still) c2.epStill = nx.metadata.still;   // the TV leaves it out with Hide spoilers on
                 cards[sid] = c2; count++;
                 break;
               }
