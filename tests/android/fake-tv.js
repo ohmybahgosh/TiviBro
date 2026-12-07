@@ -39,7 +39,7 @@ function ctl(u, body) {
     const req = new (require('events'))(); req.method = 'POST'; req.url = '/editor/snapshot'; req.headers = {};
     editor.control(req, res, '/editor/snapshot');
     const groups = [{ id: 'news', name: 'News' }, { id: 'sports', name: 'Sports' }, { id: 'more', name: 'More' }];
-    const channels = Array.from({ length: 40 }, (_, i) => ({ k: 'fake|' + (i + 1), n: ['Nova News 24', 'Metro Report', 'Global Desk', 'Capitol Wire', 'Big Ten 10', 'Big Ten 14', 'Arena Sports', 'Goal Line', 'Kitchen Live', 'Wild Planet'][i % 10], g: groups[i % 10 < 4 ? 0 : i % 10 < 8 ? 1 : 2].id, num: i + 1, logo: '', arch: 0, epg: '', has: false }));
+    const channels = Array.from({ length: 40 }, (_, i) => ({ k: 'fake|' + (i + 1), n: ['Nova News 24', 'Metro Report', 'Global Desk', 'Capitol Wire', 'Gridiron 10', 'Gridiron 14', 'Arena Sports', 'Goal Line', 'Kitchen Live', 'Wild Planet'][i % 10], g: groups[i % 10 < 4 ? 0 : i % 10 < 8 ? 1 : 2].id, num: i + 1, logo: '', arch: 0, epg: '', has: false }));
     process.nextTick(() => { req.emit('data', Buffer.from(JSON.stringify({ groups, channels, setup: false, tz: '', playlist: { id: 'p1', name: 'Fake', type: 'xtream' }, playlists: [{ id: 'p1', name: 'Fake', type: 'xtream', host: 'fake.example', active: true }],
       guide: { channels: [], mode: 'short', sources: 0, xml: false, loading: false }, edits: {}, names: null, drafts: {}, appliedRev: 0 }))); req.emit('end'); });
   });
@@ -50,9 +50,10 @@ function ctl(u, body) {
   tivibro();
 })();
 
-// The pretend TiviBro: 40 channels in three groups, a guide entry on each, and Play on TV.
-const NAMES = ['Nova News 24', 'Metro Report', 'Global Desk', 'Capitol Wire', 'Big Ten 10', 'Big Ten 14', 'Arena Sports', 'Goal Line', 'Kitchen Live', 'Wild Planet'];
-const SHOWS = ['World Tonight', 'Business Hour', 'Morning Briefing', 'The Debate Room', 'Michigan vs Ohio State', 'Purdue at Iowa', 'Fourth Quarter', 'Matchday', 'Supper Club', 'River Kings'];
+// The pretend TiviBro: 40 channels in three groups, a guide entry on each, and Play on TV.  Every name is made up
+// (no real channels, leagues or teams): these screens become the Google Play screenshots.
+const NAMES = ['Nova News 24', 'Metro Report', 'Global Desk', 'Capitol Wire', 'Gridiron 10', 'Gridiron 14', 'Arena Sports', 'Goal Line', 'Kitchen Live', 'Wild Planet'];
+const SHOWS = ['World Tonight', 'Business Hour', 'Morning Briefing', 'The Debate Room', 'Harbor City vs Ridgeback', 'Prairie at Coastline', 'Fourth Quarter', 'Matchday', 'Supper Club', 'River Kings'];
 const t0 = Date.now() - 20 * 60000;
 const chans = Array.from({ length: 40 }, (_, i) => ({ k: 'fake|' + (i + 1), n: NAMES[i % 10] + (i >= 10 ? ' ' + (Math.floor(i / 10) + 1) : ''), num: i + 1, logo: '', fav: i < 3 ? 1 : 0, now: { t: SHOWS[i % 10], s: t0, e: t0 + 60 * 60000 }, ...(i === 2 ? { dead: 1 } : {}) }));      // one "not playing lately" (issue #37)
 const groups = [{ id: 'fav', name: 'Favorites', keys: chans.slice(0, 3).map((x) => x.k) }, { id: 'news', name: 'News', keys: chans.filter((x, i) => i % 10 < 4).map((x) => x.k) }, { id: 'sports', name: 'Sports', keys: chans.filter((x, i) => i % 10 >= 4 && i % 10 < 8).map((x) => x.k) }];
@@ -118,12 +119,12 @@ async function answer(cmd) {
   // Sports: two made-up games, one on now on a made-up channel.
   if (cmd.what === 'sports') {
     const now = Date.now(), team = (id, name, abbr, score, mine) => ({ id, name, full: 'Demo ' + name, abbr, logo: '', color: '1d428a', rec: '7-3', rank: 0, score, mine });
-    const live = { id: 'g1', lg: 'nhl', league: 'NHL', s: now - 3600e3, state: 'in', detail: '4:10 - 3rd', hidden: 0, name: 'Owls at Hawks', teams: [team('nhl:a', 'Owls', 'OWL', 2, 1), team('nhl:b', 'Hawks', 'HWK', 3, 0)], nets: ['ESPN'], venue: 'Demo Arena', note: '', chans: [{ k: chans[0].k, n: chans[0].n, logo: '', what: 'NHL Hockey: Owls at Hawks' }], r: 0 };
+    const live = { id: 'g1', lg: 'nhl', league: 'Pro Hockey', s: now - 3600e3, state: 'in', detail: '4:10 - 3rd', hidden: 0, name: 'Owls at Hawks', teams: [team('nhl:a', 'Owls', 'OWL', 2, 1), team('nhl:b', 'Hawks', 'HWK', 3, 0)], nets: ['Arena Sports'], venue: 'Demo Arena', note: '', chans: [{ k: chans[0].k, n: chans[0].n, logo: '', what: 'Hockey: Owls at Hawks' }], r: 0 };
     const later = Object.assign({}, live, { id: 'g2', s: now + 3 * 3600e3, state: 'pre', detail: '', teams: [team('nhl:c', 'Bears', 'BRS', null, 0), team('nhl:d', 'Foxes', 'FOX', null, 0)], chans: [] });
     if (a.op === 'game') return say(Object.assign({}, a.id === 'g2' ? later : live, { sum: { lines: [{ abbr: 'OWL', home: false, score: 2, periods: ['1', '1', '0'] }, { abbr: 'HWK', home: true, score: 3, periods: ['0', '2', '1'] }], leaders: [], standings: [], venue: 'Demo Arena' } }));
     if (a.op === 'remind') return say({ on: 1 });
     if (a.op === 'follow') return say({ on: a.on !== false ? 1 : 0 });
-    return say({ rows: [{ id: 'mine', t: 'My teams', sub: 'on now first, then what\'s next', games: [live] }, { id: 'lg:nhl', t: 'NHL', sub: '2 games', games: [live, later] }], leagues: ['NHL'] });
+    return say({ rows: [{ id: 'mine', t: 'My teams', sub: 'on now first, then what\'s next', games: [live] }, { id: 'lg:nhl', t: 'Pro Hockey', sub: '2 games', games: [live, later] }], leagues: ['Pro Hockey'] });
   }
   // Movies on now: made-up films on the made-up channels, with posters and backdrops from posters.js.
   if (cmd.what === 'onnow') {
@@ -137,7 +138,7 @@ async function answer(cmd) {
     if (a.op === 'save') { const n = Object.keys(a.changes || {}).length; return say({ msg: n ? n + ' changed on the TV' : 'Nothing changed' }); }
     return say({ group: 'news', title: 'News', rows: chans.slice(0, 12).map((c, i) => ({ k: c.k, n: c.n, num: c.num || '', logo: c.logo || '', on: i === 3 ? 0 : 1, g: i % 4 ? 1 : 0 })) });
   }
-  if (cmd.what === 'chan') { const c = chans.find((x) => x.k === a.k); if (!c) return no('That channel isn\'t in this playlist.'); return say({ k: c.k, name: c.n, provider: c.n, renamed: false, hidden: false, group: 'News', groups: [{ id: 'c_mine', name: 'My sports', has: 0 }], team: { id: 'nfl:det', name: 'Detroit Lions', on: a.op === 'follow' && a.on !== false ? 1 : 0 }, msg: a.op === 'info' ? '' : 'Done' }); }
+  if (cmd.what === 'chan') { const c = chans.find((x) => x.k === a.k); if (!c) return no('That channel isn\'t in this playlist.'); return say({ k: c.k, name: c.n, provider: c.n, renamed: false, hidden: false, group: 'News', groups: [{ id: 'c_mine', name: 'My sports', has: 0 }], team: { id: 'nfl:det', name: 'Harbor City Gulls', on: a.op === 'follow' && a.on !== false ? 1 : 0 }, msg: a.op === 'info' ? '' : 'Done' }); }
   if (a.kind === 'media') {
     const shelf = (id) => id === 'continue' ? mine.filter((m) => m.p) : id === 'favorites' ? mine.filter((m) => m.fav) : mine;
     if (cmd.what === 'vodcats') return say({ cats: ['continue', 'favorites', 'all'].map((id, i) => ({ id, n: ['Continue watching', 'Favorites', 'All movies'][i], count: shelf(id).length })) });

@@ -75,10 +75,10 @@ shot 4-remote 5
 tap "Live"
 tap "Channels"
 shot 5-channels 5
-tap "Big Ten 10"
+tap "Gridiron 10"
 shot 6-playing 5
 tap "Remote"
-[ -n "$(find_text "5  Big Ten 10")" ] || { echo "Now playing did not follow the TV"; adb exec-out screencap -p > "$OUT/fail.png"; exit 1; }
+[ -n "$(find_text "5  Gridiron 10")" ] || { echo "Now playing did not follow the TV"; adb exec-out screencap -p > "$OUT/fail.png"; exit 1; }
 echo "Play on TV works, and Now playing follows the TV"
 tap "OK"
 shot 7-remote-after 3

@@ -139,7 +139,8 @@ if (process.env.MOCK_EVENTS) {
       [7, t => `NFL 2 | ${md(t)} ${hm(t)} | Prairie Bison @ Coastline Pilots`],
       [-30, t => `NFL 3 | ${md(t)} ${hm(t)} | Desert Hawks @ Summit Miners`]]]
   ];
-  // MOCK_TEAMS=1 as well: team channels and league pass games, for My teams (app/js/teams.js).
+  // MOCK_TEAMS=1 as well: team channels and league pass games, for My teams (app/js/teams.js).  These use real teams,
+  // since My teams matches real ones: never turn it on for store screenshots or anything public.
   if (process.env.MOCK_TEAMS) EV.push(['NHL PASS 1', [
     // The Jets' next game: another opponent, since the same two teams within 12 hours are one game (teams.js).
     [1, t => `NHL 1 | ${md(t)} ${hm(t)} | Anaheim Ducks Winnipeg Jets`],
