@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 287, 2026-12-07)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 287
+
 - **[All] Clean-up rules that stay with a playlist**: in the web editor, Playlists, then Clean-up rules: keep only the countries you watch, and hide adult groups, dividers, extra copies of a channel (the best one is kept), radio, channels that haven't played lately and groups left empty.  Each rule shows how many it hides before you save.  Unlike Smart clean-up, they run again every time the playlist reloads, so new junk stays out and a channel the provider fixes comes back.  Show something yourself and the rules leave it shown; your own hides are never touched.  Compare playlists offers the same rules as it adds playlists.
 - **[All] Compare playlists in the web editor**: paste several of your own logins, however they came (links stuck together, a provider's message, labels, a portal with its MAC on the next line, a table or JSON), and TiviBro reads them, folds duplicates and shows what it left out.  The TV then checks each one as a whole, one after another: does the server answer, is the account active, when does it expire, how many connections are in use, how many channels, movies and shows, catch-up and guide ids, and whether 5 sample channels start.  Sort them, see which share most of their channels, and add the ones you want, each on or off.  Logins stay on the TV and in your browser.
 - **[All] Save a playlist as a new M3U**: in the web editor, Playlists, then Save as M3U writes a file with what that playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it (the provider's and any guide sources you added), with each channel's guide id and catch-up, so other players get the guide too.  The file holds your login, and the editor says so before saving it.  Stalker portals can't be saved this way.
@@ -19,11 +25,8 @@
 - **[All] Video screensavers move their clock**: on the space station, northern lights and nebula looks, the clock and date now move to another corner every five minutes, kinder to OLED screens.  A loop that stops moving makes way for the next look instead of leaving the clock on black.
 - **[All] Restore points without typing**: Settings > Backups > Save a restore point now saves straight away under the date, time and channel count; Type a name… is there when you want your own.
 - **[All] Lighter public guide on lists without US sports**: the US sports guides (three big files) are read only for lists with US networks or leagues in them.  A Polish list's sports channels had a 1 GB TV reading them, and it closed while they loaded.
-## 0.6.0 (alpha 286, 2026-12-06)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 286
+### In alpha 286
 
 - **[LG webOS] Updates from Settings install again; on alpha 284 or 285, update this once from the Homebrew Channel**: since alpha 284, Install in Settings > System said the update had no valid signature, because the helper refused the signature check.  On alpha 284 or 285, update from the Homebrew Channel once (open it, TiviBro, Update); after that Settings installs updates again.  If the helper ever turns the check away again, Settings says to use the Homebrew Channel instead of calling the update unsigned.
 - **[Android TV] Check for updates looks again**: after an update had installed, Check for updates in Settings > System said up to date at once without looking, and after a slow check the button did nothing.  It checks every time now.
