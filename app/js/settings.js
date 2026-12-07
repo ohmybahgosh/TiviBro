@@ -1296,11 +1296,15 @@ var Settings = (function () {
         }));
       }, function () { var a = Keymap.get(ctx, btn); return Keymap.ACTIONS[a || 'none']; });
     }
-    Keymap.allButtons().forEach(function (b) {
+    // On a box, the remote Android says is connected, and only the buttons it has (Keymap.buttonsHere).
+    var rn = onBox() && Keymap.remoteName ? Keymap.remoteName() : '';
+    if (rn) out.push(info(T('Your remote: {x}', { x: rn }), T('Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.')));
+    Keymap.buttonsHere().forEach(function (b) {
       var arrowish = { up: 1, down: 1, left: 1, right: 1, chup: 1, chdown: 1, back: 1 };
       if (!Keymap.fixed(ctx, b[0])) out.push(slot(b[0], b[1]));
-      // Long presses on arrows would break held scrolling in lists.
-      if (b[0] !== 'back' && !((ctx === 'list' || ctx === 'guide') && arrowish[b[0]]) && !(ctx === 'guide' && (b[0] === 'rew' || b[0] === 'ff'))) out.push(slot('long:' + b[0], I18n.raw(I18n.t('Hold {x}', { x: I18n.t(b[1]) }))));
+      /* Long presses on arrows would break held scrolling in lists.  Hold Back only on a box, where its remote may
+         have little else (Back itself then goes back as it's let go). */
+      if ((b[0] !== 'back' || onBox()) && !((ctx === 'list' || ctx === 'guide') && arrowish[b[0]] && !(b[0] === 'back' && onBox())) && !(ctx === 'guide' && (b[0] === 'rew' || b[0] === 'ff'))) out.push(slot('long:' + b[0], I18n.raw(I18n.t('Hold {x}', { x: I18n.t(b[1]) }))));
     });
     out.push(head(''));
     out.push(action('Reset this screen', '', function () { UI.confirm('Put this screen\'s buttons back as they came?', 'Reset', function () { Keymap.reset(ctx); U.toast('Defaults restored'); build(); }); }));

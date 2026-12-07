@@ -64,6 +64,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('Home from the phone is an action the TV takes', !home.code, JSON.stringify(home));
   e = await C.call(cred, 'POST', '/v1/action', { action: 'exit-app-and-format' }).catch((x) => x);
   ok('so are actions', e.code === 'bad');
+  // An Android TV box's remote buttons (the phone's remote on a box): Menu and the star.  The TV says what it is.
+  for (const k of ['menu', 'star']) { const m = await C.call(cred, 'POST', '/v1/key', { key: k }).catch((x) => x); ok('the box remote\'s ' + k + ' key is one the TV takes', !m.code, JSON.stringify(m)); }
+  const inf = await C.call(cred, 'GET', '/v1/info');
+  ok('an LG TV says it is a TV (device), so the phone shows an LG remote', inf.device === 'tv', JSON.stringify(inf.device));
 
   // Now playing: the phone waits for a change and gets it the moment TiviBro sends it.
   let st0 = await C.call(cred, 'GET', '/v1/state');

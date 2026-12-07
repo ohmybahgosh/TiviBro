@@ -13,7 +13,8 @@ let fails = 0;
 const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + String(x).slice(0, 400) : '')); if (!c) fails++; };
 // The key snippet TvActivity.kt sends, read from it, so the two can't drift apart.
 const kt = fs.readFileSync(path.join(__dirname, '../../android/tv/src/main/java/app/tivibro/tv/TvActivity.kt'), 'utf8');
-const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(kt.replace(/"\s*\+\s*"/g, '')) || [])[1];
+// (c, t, r): the key code, keydown or keyup, and whether it's a held button's repeat.
+const snippet = (/"\(function\(c,t,r\)\{([\s\S]*?)\}\)\(\$code,'\$type',\$rep\)"/.exec(kt.replace(/"\s*\+\s*"/g, '')) || [])[1];
 
 (async () => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-android-'));
@@ -61,7 +62,7 @@ const snippet = (/"\(function\(c,t\)\{([\s\S]*?)\}\)\(\$code,'\$type'\)"/.exec(k
     ok('the log says the Android app started it', await page.evaluate(() => Log.lines().some((l) => /started by the Android app/.test(String(l.msg || l)))));
     ok('the key snippet is found in TvActivity.kt', !!snippet);
     // Back and Red, sent the way TvActivity sends them, reach the app as its own buttons.
-    const press = (code) => page.evaluate(({ s, c }) => { (new Function('c', 't', s))(c, 'keydown'); }, { s: snippet, c: code });
+    const press = (code) => page.evaluate(({ s, c }) => { (new Function('c', 't', 'r', s))(c, 'keydown', false); }, { s: snippet, c: code });
     await press(461);
     ok('Back (461) reaches the app as back', await page.evaluate(() => UI.isDown('back')));
     await press(403);

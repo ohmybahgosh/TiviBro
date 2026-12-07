@@ -3879,5 +3879,9 @@ I18n.add('ru', {
   "Downloading to the network share.  It's in Recordings.": "Загружается в сетевую папку.  Смотрите в «Записях».",
   "Downloading {n} to the network share.  They're in Recordings.": ["Загружается в сетевую папку: {n}.  Смотрите в «Записях».", "Загружается в сетевую папку: {n}.  Смотрите в «Записях».", "Загружается в сетевую папку: {n}.  Смотрите в «Записях»."],
   "the network share": "сетевую папку",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Сохранённых здесь каналов сейчас нет в списке вашего провайдера.  Они вернутся сами, когда провайдер снова их пришлёт."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Сохранённых здесь каналов сейчас нет в списке вашего провайдера.  Они вернутся сами, когда провайдер снова их пришлёт.",
+  "Menu (≡)": "Меню (≡)",
+  "Star (☆)": "Звёздочка (☆)",
+  "Your remote: {x}": "Ваш пульт: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "Показаны только кнопки, которые на нём есть.  Удержание «Назад», удержание OK и кнопки «Меню» и «звёздочка», если они есть, делают то же, что цветные кнопки на пульте LG."
 });

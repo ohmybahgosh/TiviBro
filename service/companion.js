@@ -273,6 +273,9 @@ function create(opts) {
     if (Date.now() - sysAt > 5 * 60000) readSys();
     return {
       ok: true, app: 'TiviBro', api: API, id: st.id, name: tvName(), version: version(), setup: setupMode,
+      // An Android TV box or an LG TV: the phone's remote shows the buttons that device's own remote has
+      // (a box's Menu and star instead of the colour buttons).
+      device: BOX ? 'box' : 'tv',
       model: sys && sys.model || '', webos: sys && sys.webos || '',
       mac: a.length ? a[0].mac : '', macs: a.map(function (x) { return x.mac; }).filter(Boolean).concat(sys && sys.macs || []).filter(function (m, i, l) { return l.indexOf(m) === i; }),
       // Every card above, built-in Wi-Fi and Ethernet too (LG's ThinQ app wakes both): a TV on a USB Ethernet
@@ -314,8 +317,10 @@ function create(opts) {
 
 
   /* ---------- remote and Play on TV ---------- */
+  // Running on an Android TV box (Node built for Android, or the box app's drive list), not on an LG TV.
+  var BOX = process.platform === 'android' || !!process.env.TIVIBRO_DRIVES;
   var KEYS = ['ok', 'hold', 'up', 'down', 'left', 'right', 'back', 'chup', 'chdown', 'playpause', 'stop', 'rew', 'ff', 'info', 'red', 'green', 'yellow', 'blue',
-    'num0', 'num1', 'num2', 'num3', 'num4', 'num5', 'num6', 'num7', 'num8', 'num9'];
+    'menu', 'star', 'num0', 'num1', 'num2', 'num3', 'num4', 'num5', 'num6', 'num7', 'num8', 'num9'];
   var ACTIONS = ['home', 'guide', 'search', 'settings', 'live', 'movies', 'shows', 'last', 'fav', 'favorites', 'recents', 'audio', 'picture', 'exit', 'restart', 'reconnect', 'list', 'panel', 'osd', 'menu'];
   var CMD_TTL = 40000, HOLD = 20000;
 

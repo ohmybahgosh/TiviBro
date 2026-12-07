@@ -108,6 +108,9 @@ var Platform = (function () {
     set: function (j) { try { A.setHomeRows(String(j)); } catch (e) {} }
   } : null;
 
+  // The remotes connected to the box and which buttons each has (TvActivity.Bridge.remotes, keymap.js).  null off a box.
+  var remotes = A && A.remotes ? function () { try { return JSON.parse(A.remotes()); } catch (e) { return null; } } : null;
+
   // A file from the box's own file picker (TvActivity.pickFile): the answer comes as the tivibro-picked event.  null off a box.
   var pickFile = A && A.pickFile ? function () { try { A.pickFile(); } catch (e) {} } : null;
 
@@ -133,6 +136,6 @@ var Platform = (function () {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard,
-    pip: pip, external: external, home: home, pickFile: pickFile, storage: storage
+    pip: pip, external: external, home: home, pickFile: pickFile, storage: storage, remotes: remotes
   };
 })();

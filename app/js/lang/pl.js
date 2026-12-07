@@ -3808,5 +3808,9 @@ I18n.add('pl', {
   "Downloading to the network share.  It's in Recordings.": "Pobieranie do udziału sieciowego.  Jest w Nagraniach.",
   "Downloading {n} to the network share.  They're in Recordings.": ["Pobieranie do udziału sieciowego: {n}.  Jest w Nagraniach.", "Pobieranie do udziału sieciowego: {n}.  Są w Nagraniach.", "Pobieranie do udziału sieciowego: {n}.  Są w Nagraniach."],
   "the network share": "udział sieciowy",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Kanałów zapisanych tutaj nie ma teraz na liście Twojego dostawcy.  Wrócą same, gdy dostawca znów je udostępni."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Kanałów zapisanych tutaj nie ma teraz na liście Twojego dostawcy.  Wrócą same, gdy dostawca znów je udostępni.",
+  "Menu (≡)": "Menu (≡)",
+  "Star (☆)": "Gwiazdka (☆)",
+  "Your remote: {x}": "Twój pilot: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "Wymienione są tylko przyciski, które ma.  Przytrzymanie Wstecz, przytrzymanie OK oraz przyciski Menu i gwiazdki, jeśli są, robią to, co przyciski kolorowe na pilocie LG."
 });

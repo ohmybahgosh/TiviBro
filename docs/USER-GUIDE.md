@@ -194,7 +194,13 @@ TiviBro runs on Android TV and Google TV (Android 8 or newer) and on Fire TV (Fi
 
 It works the other way round too, and between two boxes or two TVs.
 
-**The remote.**  The arrows, OK, Back, Play/Pause, Rewind, Fast forward and Channel up and down do what they do on an LG remote.  The menu button (☰) opens the quick menu.  Most box remotes, a Fire TV remote and a Shield remote included, have no colour buttons: what they do is on **Hold OK** and in the quick menu, and the button legends leave them out until a colour button has been pressed on that box.  A remote's **Guide** button opens the guide and its **DVR** button Recordings.  The **microphone** button searches: say a channel, a show or a team and Search opens with it.  Fire TV keeps its Home, Live, Recents, Settings and app buttons for itself.
+**The remote.**  The arrows, OK, Back, Play/Pause, Rewind, Fast forward and Channel up and down do what they do on an LG remote.  TiviBro asks the box which remote is connected and offers only the buttons it has: **Settings > Remote and buttons** names it and lists just those.  Most box remotes (Fire TV, Shield, onn, Chromecast and Google TV) have no colour buttons, so what they do is on buttons the remote has:
+
+- **Menu (≡)** opens the options menu (Red on an LG remote), and **Hold Menu** stream info in fullscreen or a show's details in the guide.
+- **The star button** (onn and other Google TV remotes) adds or removes a favorite.
+- **Hold OK** opens the options menu too, and **Hold Back** goes to the channel list from the guide, or to the guide from the channel list.
+
+The button hints on screen show only the buttons the remote has.  A remote TiviBro doesn't know shows its colour buttons if Android says it has them, and its other extra buttons once one has been pressed.  The phone app's remote and its home-screen widget follow the box too: Menu and the star where an LG remote has Info and the colour buttons.  A remote's **Guide** button opens the guide and its **DVR** button Recordings.  The **microphone** button searches: say a channel, a show or a team and Search opens with it.  Fire TV keeps its Home, Live, Recents, Settings and app buttons for itself.
 
 **The box's own player** (on by default: **Settings > Playback > The box's player**) plays Dolby Digital, Dolby Digital Plus and Atmos, DTS and TrueHD as the box allows: passed on to a soundbar or receiver, or decoded on the box.  It plays HDR and Dolby Vision, and can switch the TV to the video's frame rate (**Match the video's frame rate**).  It also offers the video decoder, tunneled playback, surround to the receiver and the buffer size.  Sound the box can neither play nor pass on goes through the audio converter, as on an LG TV.
 

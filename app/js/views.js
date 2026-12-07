@@ -4138,7 +4138,20 @@ var Guide = (function () {
     var grp = g('yellow') === 'groups';
     UI.hints([['', '◀ on now  groups', grp ? 'yellow' : ''], ['', 'Hold ◀  earlier', 'left'], ['', 'Hold OK  options', 'hold'],
       pv && full ? ['', Keymap.label(full) + '  watch ' + L.name(pv), full] : null, ['', 'Back  groups', 'back']]
-      .concat(['red', 'green', 'yellow', 'blue'].map(function (b) { var a = g(b); return a && a !== 'full' && !(b === 'yellow' && grp) ? [b, Keymap.SHORT[a] || Keymap.ACTIONS[a]] : null; })).filter(Boolean));
+      .concat(['red', 'green', 'yellow', 'blue'].map(function (b) { var a = g(b); return a && a !== 'full' && !(b === 'yellow' && grp) ? [b, Keymap.SHORT[a] || Keymap.ACTIONS[a]] : null; }))
+      // A box remote's own buttons (Menu ≡, the star, Hold Back), where it has them (Keymap.has).
+      .concat(boxHints('guide')).filter(Boolean));
+  }
+
+  /* Hints for the buttons a box remote has instead of colours: [button, what it does], the way UI.hints takes them
+     ("≡  Options", "Hold Back  Channels").  Nothing off a box. */
+  function boxHints(context) {
+    if (!(typeof Platform !== 'undefined' && Platform.android) || !Keymap.has) return [];
+    return ['menu', 'star', 'long:back'].map(function (k) {
+      var b = k.replace('long:', ''), a = Keymap.get(context, k);
+      if (!a || a === 'none' || Keymap.has(b) === false) return null;
+      return ['', Keymap.label(k) + '  ' + (Keymap.SHORT[a] || Keymap.ACTIONS[a])];
+    });
   }
 
   function selectIdx(i) {
@@ -4465,7 +4478,7 @@ var Guide = (function () {
       leftGroups = 0; backToMenu();
     }
     else if (a === 'back') { if (Views.bankedBack()) { /* pressed before the screen caught up */ } else if (Views.exitArmed()) Views.exitApp(true); else backToMenu(); }
-    else if (a === 'hold' || a === 'red' || a === 'info') { var g = groupsVL.current(); if (g) Views.groupMenu(g); }
+    else if (a === 'hold' || a === 'red' || a === 'info' || a === 'menu') { var g = groupsVL.current(); if (g) Views.groupMenu(g); }
     else if (a === 'playpause') watchPreview();
     else if (a.indexOf('num') === 0) numJump(a.slice(3));
     return true;

@@ -3808,5 +3808,9 @@ I18n.add('tr', {
   "Downloading to the network share.  It's in Recordings.": "Ağ paylaşımına indiriliyor.  Kayıtlar'da.",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} ağ paylaşımına indiriliyor.  Kayıtlar'da.", "{n} ağ paylaşımına indiriliyor.  Kayıtlar'dalar."],
   "the network share": "ağ paylaşımı",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Burada tutulan kanallar şu anda sağlayıcınızın listesinde yok.  Sağlayıcı onları yeniden gönderdiğinde kendiliğinden geri gelirler."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Burada tutulan kanallar şu anda sağlayıcınızın listesinde yok.  Sağlayıcı onları yeniden gönderdiğinde kendiliğinden geri gelirler.",
+  "Menu (≡)": "Menü (≡)",
+  "Star (☆)": "Yıldız (☆)",
+  "Your remote: {x}": "Kumandanız: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "Yalnızca sahip olduğu tuşlar listelenir.  Geri'yi basılı tutmak, Tamam'ı basılı tutmak ve varsa Menü ile yıldız tuşları, LG kumandasındaki renkli tuşların işini görür."
 });

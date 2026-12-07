@@ -1095,7 +1095,7 @@ var WebEdit = (function () {
    reload from the provider, and My media's library is found again by a scan. */
 var Backup = (function () {
   'use strict';
-  var KEEP_LOCAL = ['editorPass', 'editorPort', 'editorPortRandom', 'keyAliases', 'lastBackup', 'sawPointer', 'sawInfo', 'sawColors'];   // belong to this TV, not the backup
+  var KEEP_LOCAL = ['editorPass', 'editorPort', 'editorPortRandom', 'keyAliases', 'lastBackup', 'sawPointer', 'sawInfo', 'sawColors', 'sawKeys'];   // belong to this TV, not the backup
   /* Kept in localStorage under their own keys, out of the settings so problem reports (which carry the settings)
      never hold these logins: mediastore.js, plex.js, jellyfin.js, subs.js.  Each restored whole, but for the
      Plex and Jellyfin client id (cid), which names this TV or box to the server and stays its own. */

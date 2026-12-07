@@ -133,7 +133,7 @@ class RemoteWidget : AppWidgetProvider() {
             "chup" -> tr("Channel up"); "chdown" -> tr("Channel down"); "red" -> tr("Red"); "green" -> tr("Green"); "yellow" -> tr("Yellow"); "blue" -> tr("Blue")
             "open" -> tr("Open TiviBro on the TV"); "a:home" -> tr("Home"); "a:menu" -> tr("Menu"); "a:guide" -> tr("Guide"); "rew" -> tr("Rewind"); "ff" -> tr("Fast forward")
             "pad" -> tr("Channel numbers"); "q0", "q1", "q2", "q3" -> tr("Quick")
-            "hold" -> tr("Options (Hold OK)"); "tv" -> tr("Switch to another TV")
+            "hold" -> tr("Options (Hold OK)"); "tv" -> tr("Switch to another TV"); "star" -> tr("Favorite")
             else -> b.removePrefix("num")
         }
 
@@ -156,8 +156,14 @@ class RemoteWidget : AppWidgetProvider() {
                 tall(ctx, v, tv?.id.orEmpty())
                 if (tv != null && stale(ctx, tv.id)) TvReach.scope.launch { refresh(ctx, tv) }
             }
+            /* An Android TV box: laid out like its own remote, which has a star button and no colour buttons.  Info's
+               place gets the star (Favorite); the menu button is there already. */
+            val box = tv?.box == true
+            val buttons = if (box) BUTTONS.map { if (it.first == R.id.rw_info) R.id.rw_info to "star" else it } else BUTTONS
+            v.setImageViewResource(R.id.rw_info, if (box) R.drawable.ic_star else R.drawable.ic_info)
+            listOf(R.id.rw_red, R.id.rw_green, R.id.rw_yellow, R.id.rw_blue).forEach { v.setViewVisibility(it, if (box) android.view.View.GONE else android.view.View.VISIBLE) }
             // Each button's press carries this widget's id, so it goes to this widget's TV.
-            BUTTONS.forEachIndexed { n, (view, b) ->
+            buttons.forEachIndexed { n, (view, b) ->
                 v.setOnClickPendingIntent(view, PendingIntent.getBroadcast(ctx, 100_000 + id * 64 + n, Intent(ctx, WidgetTaps::class.java).setAction(PRESS).putExtra("b", b)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 v.setContentDescription(view, label(b))

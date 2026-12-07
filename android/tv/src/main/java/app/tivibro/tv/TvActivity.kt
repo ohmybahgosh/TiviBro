@@ -49,6 +49,8 @@ class TvActivity : Activity() {
         root.addView(web)
         setContentView(root)
         box = BoxPlayer(this, root, web)
+        // A remote connected or gone: the page looks again at which buttons there are (Remotes, keymap.js).
+        unwatchRemotes = Remotes.watch(this) { web.post { web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tivibro-remotes'))", null) } }
         root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, orr, ob -> if (r - l != orr - ol || b - t != ob - ot) sized(r - l, b - t) }
         this.root = root
         hideBars()
@@ -124,6 +126,8 @@ class TvActivity : Activity() {
 
     /* The remote: buttons in KEYS go to the page as webOS's key codes (Back, the colour buttons, channel and media
        buttons), down and up.  The arrows, OK and the numbers reach the page by themselves. */
+    private var unwatchRemotes: (() -> Unit)? = null
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // The remote's Guide and DVR buttons open those screens, as the TV's Guide button does on a rooted LG TV.
         OPENS[event.keyCode]?.let { if (event.action == KeyEvent.ACTION_UP) open(it); return true }
@@ -132,10 +136,12 @@ class TvActivity : Activity() {
         val code = KEYS[event.keyCode] ?: return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
             val type = if (event.action == KeyEvent.ACTION_DOWN) "keydown" else "keyup"
+            // A held button's repeats say so (ui.js: a colour button held where it has no hold presses once).
+            val rep = event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0
             web.evaluateJavascript(
-                "(function(c,t){var e=new KeyboardEvent(t,{bubbles:true,cancelable:true});" +
+                "(function(c,t,r){var e=new KeyboardEvent(t,{bubbles:true,cancelable:true,repeat:r});" +
                     "Object.defineProperty(e,'keyCode',{get:function(){return c}});Object.defineProperty(e,'which',{get:function(){return c}});" +
-                    "(document.activeElement||document.body).dispatchEvent(e)})($code,'$type')", null)
+                    "(document.activeElement||document.body).dispatchEvent(e)})($code,'$type',$rep)", null)
         }
         return true
     }
@@ -221,6 +227,7 @@ class TvActivity : Activity() {
     override fun onPause() { shown = false; super.onPause() }
 
     override fun onDestroy() {
+        unwatchRemotes?.invoke()
         box.stop(); box.tilesStop()
         web.destroy()
         super.onDestroy()
@@ -446,6 +453,9 @@ class TvActivity : Activity() {
         /** A file from the box's own file picker (TvActivity.pickFile); the answer comes as the tivibro-picked event. */
         @JavascriptInterface fun pickFile() { activity.runOnUiThread { activity.pickFile() } }
 
+        /** The remotes connected now and which of TiviBro's buttons each has (Remotes.snapshot). */
+        @JavascriptInterface fun remotes(): String = try { Remotes.snapshot(app) } catch (e: Exception) { android.util.Log.w("TiviBroRemotes", "remotes: $e"); "{\"remotes\":[],\"error\":\"" + e.javaClass.simpleName + "\"}" }
+
         /** The box's own storage settings, where Android formats, ejects and sets up USB drives and SD cards (an app
             can't format a drive itself without root).  Android TV and Google TV open Storage; a box without that page
             (Fire TV) opens its Settings.  False when neither opens. */
@@ -492,7 +502,12 @@ class TvActivity : Activity() {
             KeyEvent.KEYCODE_MEDIA_PLAY to 415, KeyEvent.KEYCODE_MEDIA_PAUSE to 19,
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE to 10252, KeyEvent.KEYCODE_MEDIA_STOP to 413,
             KeyEvent.KEYCODE_MEDIA_REWIND to 412, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD to 417,
-            KeyEvent.KEYCODE_MEDIA_RECORD to 416, KeyEvent.KEYCODE_INFO to 457, KeyEvent.KEYCODE_MENU to 457
+            KeyEvent.KEYCODE_MEDIA_RECORD to 416, KeyEvent.KEYCODE_INFO to 457,
+            /* OK too, down, repeats and up as the remote sends them, so a hold is timed the same way on every box
+               (left to the WebView, the D-pad centre's own handling decided what the page saw of a held OK). */
+            KeyEvent.KEYCODE_DPAD_CENTER to 13, KeyEvent.KEYCODE_ENTER to 13, KeyEvent.KEYCODE_NUMPAD_ENTER to 13,
+            // Buttons LG remotes don't have: Menu (≡, Fire TV and SHIELD remotes) and a star button (onn, Google TV).
+            KeyEvent.KEYCODE_MENU to 30002, KeyEvent.KEYCODE_MACRO_1 to 30003, KeyEvent.KEYCODE_BOOKMARK to 30003
         )
     }
 }

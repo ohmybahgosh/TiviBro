@@ -3795,5 +3795,9 @@ I18n.add('hr', {
   "Downloading to the network share.  It's in Recordings.": "Preuzima se u mrežnu dijeljenu mapu.  Nalazi se u Snimkama.",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} se preuzima u mrežnu dijeljenu mapu.  Nalazi se u Snimkama.", "{n} se preuzimaju u mrežnu dijeljenu mapu.  Nalaze se u Snimkama.", "{n} se preuzima u mrežnu dijeljenu mapu.  Nalaze se u Snimkama."],
   "the network share": "mrežnu dijeljenu mapu",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Kanali spremljeni ovdje trenutačno nisu na popisu vašeg pružatelja.  Vratit će se sami kad ih pružatelj ponovno pošalje."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Kanali spremljeni ovdje trenutačno nisu na popisu vašeg pružatelja.  Vratit će se sami kad ih pružatelj ponovno pošalje.",
+  "Menu (≡)": "Izbornik (≡)",
+  "Star (☆)": "Zvjezdica (☆)",
+  "Your remote: {x}": "Vaš daljinski: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "Navedeni su samo gumbi koje ima.  Držanje Natrag, držanje OK te gumbi Izbornik i zvjezdica, gdje postoje, rade ono što na LG daljinskom rade gumbi u boji."
 });

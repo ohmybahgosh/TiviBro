@@ -3876,5 +3876,9 @@ I18n.add('es', {
   "Downloading to the network share.  It's in Recordings.": "Descargando en el recurso de red.  Está en Grabaciones.",
   "Downloading {n} to the network share.  They're in Recordings.": ["Descargando {n} en el recurso de red.  Está en Grabaciones.", "Descargando {n} en el recurso de red.  Están en Grabaciones."],
   "the network share": "el recurso de red",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Los canales guardados aquí no están ahora en la lista de tu proveedor.  Vuelven solos cuando el proveedor los envíe de nuevo."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Los canales guardados aquí no están ahora en la lista de tu proveedor.  Vuelven solos cuando el proveedor los envíe de nuevo.",
+  "Menu (≡)": "Menú (≡)",
+  "Star (☆)": "Estrella (☆)",
+  "Your remote: {x}": "Tu mando: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "Solo aparecen los botones que tiene.  Mantener Atrás, mantener OK y los botones Menú y estrella, si los tiene, hacen lo que los botones de colores en un mando de LG."
 });

@@ -50,6 +50,8 @@ var UI = (function () {
       case 412: return 'rew'; case 417: return 'ff';
       case 416: return 'rec';                    // ● REC, on LG remotes that have it
       case K.INFO: seen('sawInfo'); return 'info';
+      case 30002: return 'menu';                 // a box remote's Menu ≡ (android/tv TvActivity KEYS)
+      case 30003: return 'star';                 // a box remote's star button (onn, Google TV)
       // Desktop keyboard equivalents, handy when testing in a browser.
       case 71: return 'green'; case 77: return 'red'; case 89: return 'yellow'; case 66: return 'blue'; case 73: return 'info';
     }
@@ -127,6 +129,8 @@ var UI = (function () {
     var a = e.keyCode === K.OK ? 'ok' : action(e);
     if (!a) return;
     e.preventDefault();
+    // A box remote's button seen: from now on it counts as on this remote (Keymap.has).
+    if (Keymap.saw) Keymap.saw(a);
     // Still holding the button that started a hold: every repeat belongs to that hold, even once the
     // menu it opened is up (otherwise the repeats count as OK and pick the menu's first item).
     // Some TVs don't flag repeats, so any keydown of the held button counts until it is let go.

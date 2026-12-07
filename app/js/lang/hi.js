@@ -3795,5 +3795,9 @@ I18n.add('hi', {
   "Downloading to the network share.  It's in Recordings.": "नेटवर्क शेयर पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} नेटवर्क शेयर पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।", "{n} नेटवर्क शेयर पर डाउनलोड हो रहे हैं।  ये रिकॉर्डिंग में हैं।"],
   "the network share": "नेटवर्क शेयर",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "यहाँ रखे चैनल अभी आपके प्रोवाइडर की सूची में नहीं हैं।  प्रोवाइडर के उन्हें फिर से भेजने पर वे अपने आप वापस आ जाएँगे।"
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "यहाँ रखे चैनल अभी आपके प्रोवाइडर की सूची में नहीं हैं।  प्रोवाइडर के उन्हें फिर से भेजने पर वे अपने आप वापस आ जाएँगे।",
+  "Menu (≡)": "मेनू (≡)",
+  "Star (☆)": "स्टार (☆)",
+  "Your remote: {x}": "आपका रिमोट: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "केवल वही बटन दिखाए गए हैं जो इसमें हैं।  Back दबाए रखना, OK दबाए रखना और मेनू व स्टार बटन, जहाँ हों, वही करते हैं जो LG रिमोट पर रंगीन बटन करते हैं।"
 });

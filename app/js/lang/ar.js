@@ -3795,5 +3795,9 @@ I18n.add('ar', {
   "Downloading to the network share.  It's in Recordings.": "جارٍ التنزيل إلى مشاركة الشبكة.  تجده في التسجيلات.",
   "Downloading {n} to the network share.  They're in Recordings.": ["جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات."],
   "the network share": "مشاركة الشبكة",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "القنوات المحفوظة هنا ليست في قائمة مزوّدك الآن.  ستعود تلقائيًا عندما يرسلها المزوّد مجددًا."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "القنوات المحفوظة هنا ليست في قائمة مزوّدك الآن.  ستعود تلقائيًا عندما يرسلها المزوّد مجددًا.",
+  "Menu (≡)": "القائمة (≡)",
+  "Star (☆)": "النجمة (☆)",
+  "Your remote: {x}": "جهاز التحكم لديك: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "تظهر فقط الأزرار الموجودة فيه.  الضغط المطوّل على رجوع، والضغط المطوّل على موافق، وزرّا القائمة والنجمة إن وُجدا، تؤدي ما تؤديه الأزرار الملوّنة في جهاز تحكم LG."
 });

@@ -52,7 +52,7 @@ The TV refuses a time more than 5 minutes off (`clock`, with its `now`), a nonce
 
 | Call | Answer |
 |---|---|
-| `GET /v1/info` | name, `model`, `webos`, `version`, `mac` and `macs` (for Wake-on-LAN), `wol` (Turn on via Wi-Fi), `bt` (the TV's Bluetooth address) and `woble` (its Bluetooth advertising setting is on) for waking over Bluetooth, `ips`, `tivibro: { open, visible, editor }` |
+| `GET /v1/info` | name, `model`, `webos`, `version`, `mac` and `macs` (for Wake-on-LAN), `wol` (Turn on via Wi-Fi), `bt` (the TV's Bluetooth address) and `woble` (its Bluetooth advertising setting is on) for waking over Bluetooth, `ips`, `tivibro: { open, visible, editor }`, `device` (`tv` for an LG TV, `box` for an Android TV box, whose remote the phone's matches) |
 | `POST /v1/open` | opens TiviBro on the TV |
 | `POST /v1/editor` | `{ "state": "ready", "url" }`: the web editor, signed in for this phone (open it in a WebView).  `starting`: TiviBro is opening or starting it; ask again every two seconds. |
 | `POST /v1/forget` | removes this phone from the TV |
@@ -63,7 +63,7 @@ All signed like the calls above.  TiviBro carries out each command once; if Tivi
 
 | Call | Body | What it does |
 |---|---|---|
-| `POST /v1/key` | `{ "key": "ok" }` | A remote button: `ok`, `hold` (OK held), `up`, `down`, `left`, `right`, `back`, `chup`, `chdown`, `playpause`, `stop`, `rew`, `ff`, `info`, `red`, `green`, `yellow`, `blue`, `num0` to `num9`. |
+| `POST /v1/key` | `{ "key": "ok" }` | A remote button: `ok`, `hold` (OK held), `up`, `down`, `left`, `right`, `back`, `chup`, `chdown`, `playpause`, `stop`, `rew`, `ff`, `info`, `red`, `green`, `yellow`, `blue`, `menu` and `star` (a box remote's Menu and star buttons), `num0` to `num9`. |
 | `POST /v1/action` | `{ "action": "guide" }` | Straight to: `guide`, `search`, `settings`, `live`, `movies`, `shows`, `last`, `fav`, `favorites`, `recents`, `audio`, `picture`, `exit`, `restart`, `reconnect`, `list`, `panel`, `osd`, `menu`. |
 | `POST /v1/play` | `{ "k": "<channel key>" }` | Plays that channel full screen. |
 | `POST /v1/text` | `{ "text": "michigan" }` | Searches for it on the TV. |

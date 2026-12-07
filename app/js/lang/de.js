@@ -3810,5 +3810,9 @@ I18n.add('de', {
   "Downloading to the network share.  It's in Recordings.": "Wird auf die Netzwerkfreigabe heruntergeladen.  Es ist unter Aufnahmen.",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} wird auf die Netzwerkfreigabe heruntergeladen.  Es ist unter Aufnahmen.", "{n} werden auf die Netzwerkfreigabe heruntergeladen.  Sie sind unter Aufnahmen."],
   "the network share": "die Netzwerkfreigabe",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Die hier gespeicherten Sender sind gerade nicht in der Liste deines Anbieters.  Sie kommen von selbst zurück, sobald der Anbieter sie wieder sendet."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Die hier gespeicherten Sender sind gerade nicht in der Liste deines Anbieters.  Sie kommen von selbst zurück, sobald der Anbieter sie wieder sendet.",
+  "Menu (≡)": "Menü (≡)",
+  "Star (☆)": "Stern (☆)",
+  "Your remote: {x}": "Deine Fernbedienung: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "Nur die Tasten, die sie hat, werden aufgeführt.  Zurück halten, OK halten sowie die Menü- und Sterntaste, wo vorhanden, übernehmen die Aufgaben der Farbtasten einer LG-Fernbedienung."
 });

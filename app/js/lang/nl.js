@@ -3808,5 +3808,9 @@ I18n.add('nl', {
   "Downloading to the network share.  It's in Recordings.": "Wordt naar de netwerkshare gedownload.  Het staat bij Opnamen.",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} wordt naar de netwerkshare gedownload.  Het staat bij Opnamen.", "{n} worden naar de netwerkshare gedownload.  Ze staan bij Opnamen."],
   "the network share": "de netwerkshare",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "De zenders die hier bewaard zijn staan nu niet in de lijst van je provider.  Ze komen vanzelf terug zodra de provider ze weer stuurt."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "De zenders die hier bewaard zijn staan nu niet in de lijst van je provider.  Ze komen vanzelf terug zodra de provider ze weer stuurt.",
+  "Menu (≡)": "Menu (≡)",
+  "Star (☆)": "Ster (☆)",
+  "Your remote: {x}": "Je afstandsbediening: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "Alleen de knoppen die hij heeft staan erbij.  Terug vasthouden, OK vasthouden en de Menu- en sterknop, waar die er zijn, doen wat de kleurknoppen op een LG-afstandsbediening doen."
 });

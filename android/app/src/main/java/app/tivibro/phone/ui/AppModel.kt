@@ -220,8 +220,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 mac = info.optString("mac", "").ifBlank { tv.mac }, version = info.optString("version", tv.version),
                 macs = Tv.macList(info.optJSONArray("macs")).ifEmpty { tv.macs },
                 bt = bt, bleRegistered = was.bleRegistered && bt == was.bt,
+                // A TiviBro too old to say keeps what was known.
+                box = if (info.has("device")) info.optString("device") == "box" else was.box,
             )
-            if (t != tv || t.mac != tv.mac || t.macs != tv.macs || t.model != tv.model || t.version != tv.version || t.bt != tv.bt || t.bleRegistered != tv.bleRegistered) saveTv(t)
+            if (t != tv || t.box != tv.box || t.mac != tv.mac || t.macs != tv.macs || t.model != tv.model || t.version != tv.version || t.bt != tv.bt || t.bleRegistered != tv.bleRegistered) saveTv(t)
             if (bt != was.bt) bleChecked.remove(tv.id)
             // Bluetooth advertising not switched off on the TV: make sure this phone may wake it over Bluetooth.
             if (t.bt.isNotBlank() && !(info.has("woble") && !info.optBoolean("woble", true))) bleRegister(t)

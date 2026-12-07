@@ -3795,5 +3795,9 @@ I18n.add('uk', {
   "Downloading to the network share.  It's in Recordings.": "Завантажується в мережеву папку.  Дивіться в «Записах».",
   "Downloading {n} to the network share.  They're in Recordings.": ["Завантажується в мережеву папку: {n}.  Дивіться в «Записах».", "Завантажується в мережеву папку: {n}.  Дивіться в «Записах».", "Завантажується в мережеву папку: {n}.  Дивіться в «Записах»."],
   "the network share": "мережеву папку",
-  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Збережених тут каналів зараз немає у списку вашого провайдера.  Вони повернуться самі, коли провайдер знову їх надішле."
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Збережених тут каналів зараз немає у списку вашого провайдера.  Вони повернуться самі, коли провайдер знову їх надішле.",
+  "Menu (≡)": "Меню (≡)",
+  "Star (☆)": "Зірочка (☆)",
+  "Your remote: {x}": "Ваш пульт: {x}",
+  "Only the buttons it has are listed.  Hold Back, Hold OK and the Menu and star buttons, where it has them, do what colour buttons do on an LG remote.": "Показано лише кнопки, які на ньому є.  Утримання «Назад», утримання OK і кнопки «Меню» та «зірочка», якщо вони є, роблять те саме, що кольорові кнопки на пульті LG."
 });
