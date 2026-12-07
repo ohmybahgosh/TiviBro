@@ -99,6 +99,14 @@ var WebEdit = (function () {
 
   // Playlists as the browser sees them: no username, password or full addresses.
   function fileOf(u) { var m = /^[a-z]+:\/\/[^/]+\/(?:[^?#]*\/)?([^/?#]+)/i.exec(String(u || '')); return m && !/[=@]/.test(m[1]) ? decodeURIComponent(m[1]).slice(0, 60) : ''; }
+  // Clean-up rules as the editor sent them, kept only in their known shape (plrules.js); null for none.
+  function cleanRules(r) {
+    if (!r || typeof r !== 'object') return null;
+    var out = {};
+    if (Array.isArray(r.cc)) { var cc = r.cc.filter(function (x) { return typeof x === 'string' && /^[A-Za-z]{2,3}$/.test(x); }).map(function (x) { return x.toUpperCase(); }).slice(0, 80); if (cc.length) out.cc = cc; }
+    ['noCc', 'adult', 'dividers', 'dupes', 'radio', 'failing', 'empty'].forEach(function (k) { if (r[k] === true) out[k] = true; });
+    return PlRules.any(out) ? out : null;
+  }
   function playlists() {
     var s = Store.settings;
     return s.playlists.map(function (p) {
@@ -107,6 +115,7 @@ var WebEdit = (function () {
         // Never the address itself (it can hold a login): the host, the file name, and a fingerprint the
         // editor matches against its list of free guides.
         exp: p.exp || 0,
+        rules: p.rules || null,                        // its clean-up rules (plrules.js)
         file: Store.isFile(p.m3u) ? p.m3u : '',      // sent as a file: its address on the TV, for Add another file
         epgSources: (p.epgSources || []).map(function (x) { return { host: host(x.url), file: fileOf(x.url), id: U.hash(String(x.url).trim()), offset: x.offset || 0 }; }) };
     });
@@ -592,6 +601,19 @@ var WebEdit = (function () {
       Reports.add({ number: n, url: String(a.url), key: /^[0-9a-f]{32}$/.test(a.key || '') ? a.key : '' }, clean(a.title));
       return { msg: 'ok' };
     },
+    /* A playlist's clean-up rules (plrules.js), from the web editor: saved with it and run at once on its lists, so
+       the counts the editor showed are what the TV hides.  No rules: the ones it had take their hides back. */
+    setRules: function (a) {
+      var p = find(a.id); if (!p) throw fail('That playlist no longer exists.');
+      var r = cleanRules(a.rules);
+      if (r) p.rules = r; else delete p.rules;
+      Store.upsertPlaylist(p);
+      var res = null;
+      if (!p.off) { var d = Library.dataOf(p.id); if (d && d.groups) res = PlRules.apply(p, d, true); }
+      Library.dirty(); Views.refreshLists(true);
+      activity(r ? 'Clean-up rules saved for ' + (p.name || 'a playlist') + '.' : 'Clean-up rules turned off for ' + (p.name || 'a playlist') + '.', 'ok');
+      return { msg: !res ? M('Saved.') : MJ(M('Saved.'), '  ', M('{x} hidden, {y} shown again.', { x: res.hid, y: res.shown })) };
+    },
     addPlaylist: function (a) {
       // from 'box': a file picked on this box (boxapp.js), not sent from a phone or computer.
       activity(a.from === 'box' ? 'Loading the channels from the playlist file…' : 'Your phone or computer sent a playlist.  Checking the login and loading the channels…');
@@ -607,6 +629,7 @@ var WebEdit = (function () {
       if (!xc && !stk && !p.m3u) throw fail('Enter the playlist address.');
       if (!p.name) p.name = xc ? (p.user || 'Xtream') : stk ? 'Stalker portal' : 'M3U playlist';
       if (clean(a.epg)) p.epgSources = [{ url: clean(a.epg), offset: 0 }];
+      if (cleanRules(a.rules)) p.rules = cleanRules(a.rules);              // Compare playlists' clean-up, run as it loads
       p.id = 'p' + Date.now().toString(36) + (a.n ? String(+a.n || 0) : '');
       /* Added switched off (Compare playlists, discussion #301): the editor's check already read it, so it is kept
          with its login and not loaded until it is turned on. */

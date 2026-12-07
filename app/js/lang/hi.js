@@ -3740,5 +3740,8 @@ I18n.add('hi', {
   "Waiting for the network helper…": "नेटवर्क हेल्पर का इंतज़ार…",
   "Save it": "इसे सहेजें",
   "Type a name…": "नाम लिखें…",
-  "Added \"{x}\", switched off.": "\"{x}\" जोड़ी गई, बंद।"
+  "Added \"{x}\", switched off.": "\"{x}\" जोड़ी गई, बंद।",
+  "Groups left empty": "खाली रह गए ग्रुप",
+  "Saved.": "सहेजा गया।",
+  "{x} hidden, {y} shown again.": "{x} छिपाए, {y} फिर दिखाए।"
 });

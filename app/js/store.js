@@ -110,6 +110,7 @@ var Store = (function () {
 
   var EDIT_DEFAULTS = {
     hiddenGroups: {}, hiddenChannels: {}, renames: {}, groupRenames: {},
+    ruleHid: {}, ruleKeep: {}, ruleHidG: {}, ruleKeepG: {},   // clean-up rules' own hides, and the ones shown by hand (plrules.js)
     custom: [{ id: 'c_fav', name: 'Favorites', items: [] }],
     groupOrder: [], last: null, lastGroup: null,
     recent: [],              // chanKeys, newest first
@@ -259,8 +260,8 @@ var Store = (function () {
      toFile), and making another playlist the first only changes which prefix memory leaves off.
      With one playlist on nothing is attached and none of this runs: the same code path as before. */
   // resume, watched and myList: Movies and Shows (vod.js), whose other playlists' keys are "<id>:m123".
-  var KEY_MAPS = ['hiddenChannels', 'renames', 'watch', 'blockedChannels', 'epgMap', 'noGuide', 'display', 'streamFmt', 'engineFor', 'resume', 'watched'];
-  var GROUP_MAPS = ['hiddenGroups', 'groupRenames', 'blockedGroups', 'groupSort', 'groupAdd', 'groupRemove', 'chanOrder', 'groupMerge'];
+  var KEY_MAPS = ['hiddenChannels', 'ruleHid', 'ruleKeep', 'renames', 'watch', 'blockedChannels', 'epgMap', 'noGuide', 'display', 'streamFmt', 'engineFor', 'resume', 'watched'];
+  var GROUP_MAPS = ['hiddenGroups', 'ruleHidG', 'ruleKeepG', 'groupRenames', 'blockedGroups', 'groupSort', 'groupAdd', 'groupRemove', 'chanOrder', 'groupMerge'];
   var GROUP_LISTS = ['groupOrder', 'knownGroups', 'myList'];
   var KEYED = { groupAdd: 'list', chanOrder: 'list', groupRemove: 'map', groupMerge: 'one' };     // group maps whose values hold keys (groupMerge: a group id)
   var attached = [], own = {};

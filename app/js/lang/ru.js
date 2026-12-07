@@ -3824,5 +3824,8 @@ I18n.add('ru', {
   "Waiting for the network helper…": "Ожидание сетевого помощника…",
   "Save it": "Сохранить",
   "Type a name…": "Ввести название…",
-  "Added \"{x}\", switched off.": "\"{x}\" добавлен, выключен."
+  "Added \"{x}\", switched off.": "\"{x}\" добавлен, выключен.",
+  "Groups left empty": "Опустевшие группы",
+  "Saved.": "Сохранено.",
+  "{x} hidden, {y} shown again.": "Скрыто: {x}, снова показано: {y}."
 });

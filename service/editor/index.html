@@ -510,6 +510,13 @@ td.r,th.r{text-align:right!important;white-space:nowrap}
 .cp-grid{display:grid;gap:3px;max-width:560px}
 .cp-grid div{height:44px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .cp-grid .lab{background:none;color:var(--muted);font-weight:600}
+.rl-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line)}
+.rl-row .rl-sub{grid-column:1/-1;margin-left:24px}
+.rl-cc{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px 24px}
+.rl-cc button{padding:3px 10px;font-size:12px;border-radius:999px}
+.rl-cc button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+label.rl-sub{display:block;margin:0 0 8px 24px}
+.cp-rules{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
 @media(max-width:820px){.cmp-top{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="i18n.js"></script>
@@ -966,6 +973,11 @@ var Store = { settings: { lang: (function () {
             <p class="small muted">Matched by cleaned channel name.  Two lists with most channels in common are often the same service sold twice.</p>
             <div id="cpOverlap"></div>
           </div>
+          <div class="card" style="margin-top:14px">
+            <h3 style="margin-top:0">Clean up as they're added</h3>
+            <p class="small muted">Kept with each playlist and run again every time it reloads.  Countries and counts: Playlists, then Clean-up rules, once they're added.</p>
+            <div class="cp-rules" id="cpRules"></div>
+          </div>
           <div class="row" style="margin-top:14px"><button class="primary" id="cpAdd" disabled>Add the picked playlists</button><span class="small muted" id="cpPickSum"></span></div>
           <div id="cpAddMsg"></div>
         </div>
@@ -1102,6 +1114,7 @@ var Store = { settings: { lang: (function () {
 <script src="names.js"></script>
 <script src="links.js"></script>
 <script src="plread.js"></script>
+<script src="plrules.js"></script>
 <script src="events.js"></script>
 <script src="tidy.js"></script>
 <script>
@@ -4294,7 +4307,7 @@ function renderPlaylists() {
     return '<div class="card pl' + (p.off ? ' off' : '') + '"><h3>' + esc(p.name) + (p.active ? ' <span class="chip acc">' + tr('On the TV') + '</span>' : '') + (p.off ? ' <span class="chip">' + tr('Off') + '</span>' : '') + '</h3>' +
       '<div class="meta">' + expiryOf(p) + (p.type === 'm3u' ? tr('M3U playlist') : p.type === 'stalker' ? tr('Stalker portal') : tr('Xtream Codes')) + '  ·  ' + esc(p.file ? tr('A file on this TV') : p.host || tr('no address')) + '<br>' + tr('Channels reload: {x}', { x: esc(refLabel(p.plRefresh)) }) + '  ·  ' + tr('Guide reload: {x}', { x: esc(refLabel(p.epgRefresh)) }) + (p.ua ? '<br>User-Agent: ' + esc(p.ua) : '') + '</div>' +
       '<div class="row">' + (p.active ? '<button data-pl="refresh" data-id="' + p.id + '">' + tr('Reload channels') + '</button>' : p.off ? '' : '<button class="primary" data-pl="use" data-id="' + p.id + '">' + tr('Use on the TV') + '</button>') +
-      '<button data-pl="edit" data-id="' + p.id + '">' + tr('Edit') + '</button>' + (pls.length > 1 ? '<button data-pl="' + (p.off ? 'on' : 'off') + '" data-id="' + p.id + '">' + (p.off ? tr('Turn on') : tr('Turn off')) + '</button><button class="ghost danger" data-pl="del" data-id="' + p.id + '">' + tr('Delete') + '</button>' : '') + '</div><div id="plmsg-' + p.id + '"></div></div>';
+      '<button data-pl="edit" data-id="' + p.id + '">' + tr('Edit') + '</button><button data-pl="rules" data-id="' + p.id + '">' + (p.rules ? tr('Clean-up rules (on)') : tr('Clean-up rules')) + '</button>' + (pls.length > 1 ? '<button data-pl="' + (p.off ? 'on' : 'off') + '" data-id="' + p.id + '">' + (p.off ? tr('Turn on') : tr('Turn off')) + '</button><button class="ghost danger" data-pl="del" data-id="' + p.id + '">' + tr('Delete') + '</button>' : '') + '</div><div id="plmsg-' + p.id + '"></div></div>';
   }).join('');
 }
 $('plList').addEventListener('click', function (e) {
@@ -4311,7 +4324,60 @@ $('plList').addEventListener('click', function (e) {
   // Off instead of Delete: everything typed in is kept.
   if (a === 'off' || a === 'on') busyBtn(b, command('playlistOff', { id: id, off: a === 'off' }, 60000, cmdMsg(box, a === 'off' ? tr('Turning it off…') : tr('Turning it on…')))).then(function (r) { toast(r.msg); setTimeout(function () { load(true).catch(function () {}); }, p.active ? 3000 : 800); }).catch(function (err) { msg(box, 'bad', err.message); });
   if (a === 'edit') editPlaylist(p);
+  if (a === 'rules') rulesPanel(p);
 });
+/* ---------- clean-up rules kept with a playlist (plrules.js, discussion #301) ----------
+   What each rule would hide is counted here, on this playlist's channels as the TV has them; Save sends the rules
+   to the TV, which keeps them with the playlist and runs them every time it loads. */
+var RULE_ROWS = [['adult', 'Adult', 'By group name.'], ['dividers', 'Dividers and placeholders', '"##### USA #####" and similar groups with a placeholder channel or none.'],
+  ['dupes', 'Same channel more than once', '4K, FHD, HD, SD and backup copies: keeps the best one, with catch-up if only one has it.'],
+  ['failing', 'Not playing lately', 'Channels that failed their last tries on this TV.  They come back after three days, or when the provider fixes them.'],
+  ['radio', 'Radio', 'Radio groups and channels.'], ['empty', 'Groups left empty', 'After the rules above.']];
+// One playlist's groups and channels as the TV has them (the first playlist's carry no playlist id).
+// RULE_ROWS's words, listed where the translation finder sees them.
+function ruleTexts() {
+  return [tr('Adult'), tr('By group name.'), tr('Dividers and placeholders'), tr('"##### USA #####" and similar groups with a placeholder channel or none.'), tr('Same channel more than once'),
+    tr('4K, FHD, HD, SD and backup copies: keeps the best one, with catch-up if only one has it.'), tr('Not playing lately'), tr('Channels that failed their last tries on this TV.  They come back after three days, or when the provider fixes them.'),
+    tr('Radio'), tr('Radio groups and channels.'), tr('Groups left empty'), tr('After the rules above.'), tr('{n} hidden'), tr('none')];
+}
+function plData(p) {
+  var mine = function (x) { return p.active ? !x.p : x.p === p.id; };
+  return { groups: (D.groups || []).filter(mine).map(function (g) { return { id: g.id, name: g.raw || g.name, raw: g.raw || g.name }; }), channels: (D.channels || []).filter(mine) };
+}
+function rulesPanel(p) {
+  var r = JSON.parse(JSON.stringify(p.rules || {})), data = p.off ? null : plData(p), has = data && data.channels.length;
+  var cs = has ? Tidy.make(data).countries() : [];
+  if (!r.cc && cs.length) r.cc = null;
+  function draw() {
+    var pl = has ? PlRules.plan(r, data, null) : null, c = pl ? pl.counts : {};
+    var nG = pl ? Object.keys(pl.groups).length : 0, nC = pl ? Object.keys(pl.chans).length : 0;
+    var hidC = pl ? data.channels.filter(function (x) { return pl.groups[x.g] || pl.chans[x.k]; }).length : 0;
+    var cnt = function (k) { return !pl ? '' : k === 'failing' ? tr('counted on the TV') : c[k] ? tr('{n} hidden', { n: c[k] }) : tr('none'); };
+    $('rlBody').innerHTML = (has ? '<div class="note">' + tr('With these rules: {x} of {y} channels shown.', { x: (data.channels.length - hidC).toLocaleString(), y: data.channels.length.toLocaleString() }) + '</div>' : '<div class="note">' + tr('This playlist is off, so its channels can\'t be counted here.  The rules run when it is turned on.') + '</div>') +
+      (cs.length ? '<div class="rl-row"><label><input type="checkbox" id="rlCc"' + (r.cc ? ' checked' : '') + '> <b>' + tr('Only the countries you keep') + '</b></label><span class="muted small">' + (r.cc ? cnt('cc') : '') + '</span></div>' +
+        (r.cc ? '<div class="rl-cc">' + cs.slice(0, 40).map(function (x) { var on = r.cc.indexOf(x.p) >= 0; return '<button data-rcc="' + esc(x.p) + '" class="' + (on ? 'on' : '') + '">' + esc(x.p) + ' <span class="muted">' + x.chans.toLocaleString() + '</span></button>'; }).join('') + '</div>' +
+          '<label class="small muted rl-sub"><input type="checkbox" id="rlNoCc"' + (r.noCc ? ' checked' : '') + '> ' + tr('Also hide groups of no country (sports and event groups, for example)') + '</label>' : '') : '') +
+      RULE_ROWS.map(function (x) { return '<div class="rl-row"><label><input type="checkbox" data-rl="' + x[0] + '"' + (r[x[0]] ? ' checked' : '') + '> <b>' + tr(x[1]) + '</b></label><span class="muted small">' + (r[x[0]] ? cnt(x[0]) : '') + '</span><div class="muted small rl-sub">' + tr(x[2]) + '</div></div>'; }).join('') +
+      '<p class="small muted">' + tr('Rules run again every time the playlist reloads: a channel the provider fixes comes back, and new junk stays out.  Show a hidden channel or group yourself and the rules leave it shown.  Your own hides are never touched.') + '</p><div id="rlMsg"></div>';
+  }
+  modal(tr('Clean-up rules for {x}', { x: p.name }), '<div id="rlBody"></div>', function (m) {
+    draw();
+    m.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-rcc]');
+      if (t) { var k = t.dataset.rcc, i = r.cc.indexOf(k); if (i >= 0) r.cc.splice(i, 1); else r.cc.push(k); draw(); }
+    });
+    m.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'rlCc') r.cc = t.checked ? (cs[0] ? [cs[0].p] : []) : null;
+      else if (t.id === 'rlNoCc') r.noCc = t.checked;
+      else if (t.dataset.rl) r[t.dataset.rl] = t.checked;
+      draw();
+    });
+  }, [[tr('Cancel'), 'ghost', closeModal], [tr('Save'), 'primary', function () {
+    var out = {}; Object.keys(r).forEach(function (k) { if (k === 'cc' ? r.cc && r.cc.length : r[k] === true) out[k] = r[k]; });
+    busyBtn(this, command('setRules', { id: p.id, rules: out }, 120000, cmdMsg('rlMsg', tr('Saving on the TV…')))).then(function (res) { toast(res.msg); closeModal(); setTimeout(function () { load(false).catch(function () {}); }, 1500); }).catch(function (err) { msg('rlMsg', 'bad', err.message); });
+  }, 'rlGo']], true);
+}
 function editPlaylist(p) {
   modal('Edit ' + p.name, '<form id="epf" class="form">' +
     '<label class="f full">' + tr('Name') + '<input id="eName" type="text" value="' + esc(p.name) + '"></label>' +
@@ -4435,6 +4501,7 @@ function cpTexts() {
     tr('A broken "http://" was mended'), tr('Active'), tr('Expired'), tr('Login refused'), tr('Banned or disabled'), tr('No answer'), tr('Not readable'),
     tr('Largest first'), tr('More movies and shows'), tr('More channels'), tr('Expires soonest'), tr('Most connections'), tr('Fewest in use')];
 }
+var CP_RULES = { adult: true, dividers: true, dupes: true, failing: true, radio: false, empty: true };
 var CP = { read: null, scanId: 0, rows: [], sort: 'big', picks: {}, on: {}, keys: null };
 function cpMask(s) { s = String(s || ''); return !s ? '' : s.length <= 3 ? '•••' : s.slice(0, 2) + '•••' + s.slice(-1); }
 function cpHost(it) { var u = it.server || it.portal || it.m3u || ''; var m = /^https?:\/\/([^\/?#]+)/i.exec(u); return m ? m[1] : it.kind === 'm3utext' ? tr('Pasted playlist') : u; }
@@ -4536,6 +4603,10 @@ function cpRender() {
   $('cpAdd').disabled = !picked.length || CP.adding;
   $('cpPickSum').textContent = picked.length ? tr('{n} picked: {x} on, {y} off', { n: picked.length, x: on, y: picked.length - on }) : tr('Nothing picked yet');
 }
+// The rules offered as they're added (the same as Playlists > Clean-up rules, without countries).
+function cpRulesDraw() { $('cpRules').innerHTML = RULE_ROWS.map(function (x) { return '<label class="small"><input type="checkbox" data-cpr="' + x[0] + '"' + (CP_RULES[x[0]] ? ' checked' : '') + '> ' + tr(x[1]) + '</label>'; }).join(''); }
+$('cpRules').addEventListener('change', function (e) { var k = e.target.dataset.cpr; if (k) CP_RULES[k] = e.target.checked; });
+cpRulesDraw();
 $('cpSorts').addEventListener('click', function (e) { var b = e.target.closest('[data-cps]'); if (b) { CP.sort = b.dataset.cps; cpRender(); } });
 $('cpRows').addEventListener('click', function (e) {
   var t = e.target, d = t.dataset || {};
@@ -4573,7 +4644,8 @@ $('cpAdd').addEventListener('click', function () {
     return pr.then(function () {
       var it = CP.rows[i].it, name = cpHost(it).replace(/:\d+$/, '');
       msg('cpAddMsg', 'busy', tr('Adding {x} ({n} of {m})…', { x: name, n: k + 1, m: list.length }));
-      var args = { name: name, off: !CP.on[i], n: k, lang: I18n.lang() };
+      var rules = {}; Object.keys(CP_RULES).forEach(function (r) { if (CP_RULES[r]) rules[r] = true; });
+      var args = { name: name, off: !CP.on[i], n: k, lang: I18n.lang(), rules: rules };
       var sent = Promise.resolve();
       if (it.kind === 'xtream') Object.assign(args, { type: 'xtream', server: it.server, user: it.user, pass: it.pass });
       else if (it.kind === 'stalker') Object.assign(args, { type: 'stalker', portal: it.portal, mac: it.mac });

@@ -13,6 +13,7 @@ cp "$ROOT/app/js/names.js" "$ROOT/service/editor/names.js"
 cp "$ROOT/app/js/tidy.js" "$ROOT/service/editor/tidy.js"
 cp "$ROOT/app/js/pubepg.js" "$ROOT/service/editor/pubepg.js"
 cp "$ROOT/app/js/links.js" "$ROOT/service/editor/links.js"
+cp "$ROOT/app/js/plrules.js" "$ROOT/service/editor/plrules.js"
 cp "$ROOT/app/js/events.js" "$ROOT/service/editor/events.js"
 cp "$ROOT/app/js/vodview.js" "$ROOT/service/editor/vodview.js"   # the helper keeps the movie and show lists (service/vod.js)
 cp "$ROOT/app/js/plshape.js" "$ROOT/service/editor/plshape.js"   # the helper shapes the channel list (service/live.js)

@@ -3740,5 +3740,8 @@ I18n.add('ar', {
   "Waiting for the network helper…": "بانتظار مساعد الشبكة…",
   "Save it": "احفظها",
   "Type a name…": "اكتب اسمًا…",
-  "Added \"{x}\", switched off.": "أُضيفت \"{x}\"، مطفأة."
+  "Added \"{x}\", switched off.": "أُضيفت \"{x}\"، مطفأة.",
+  "Groups left empty": "المجموعات التي فرغت",
+  "Saved.": "حُفظ.",
+  "{x} hidden, {y} shown again.": "أُخفي {x}، وظهر {y} من جديد."
 });

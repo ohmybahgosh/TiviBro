@@ -3740,5 +3740,8 @@ I18n.add('hr', {
   "Waiting for the network helper…": "Čekanje mrežnog pomoćnika…",
   "Save it": "Spremi",
   "Type a name…": "Upiši naziv…",
-  "Added \"{x}\", switched off.": "\"{x}\" dodana, isključena."
+  "Added \"{x}\", switched off.": "\"{x}\" dodana, isključena.",
+  "Groups left empty": "Grupe koje su ostale prazne",
+  "Saved.": "Spremljeno.",
+  "{x} hidden, {y} shown again.": "Skriveno: {x}, ponovno prikazano: {y}."
 });

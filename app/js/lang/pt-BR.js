@@ -4330,5 +4330,8 @@ I18n.add('pt-BR', {
   "Waiting for the network helper…": "Aguardando o assistente de rede…",
   "Save it": "Salvar",
   "Type a name…": "Digitar um nome…",
-  "Added \"{x}\", switched off.": "\"{x}\" adicionada, desligada."
+  "Added \"{x}\", switched off.": "\"{x}\" adicionada, desligada.",
+  "Groups left empty": "Grupos que ficaram vazios",
+  "Saved.": "Salvo.",
+  "{x} hidden, {y} shown again.": "{x} ocultos, {y} visíveis de novo."
 });

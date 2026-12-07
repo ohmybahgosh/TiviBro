@@ -3753,5 +3753,8 @@ I18n.add('nl', {
   "Waiting for the network helper…": "Wachten op de netwerkhulp…",
   "Save it": "Opslaan",
   "Type a name…": "Naam typen…",
-  "Added \"{x}\", switched off.": "\"{x}\" toegevoegd, uitgeschakeld."
+  "Added \"{x}\", switched off.": "\"{x}\" toegevoegd, uitgeschakeld.",
+  "Groups left empty": "Leeg gebleven groepen",
+  "Saved.": "Opgeslagen.",
+  "{x} hidden, {y} shown again.": "{x} verborgen, {y} weer zichtbaar."
 });

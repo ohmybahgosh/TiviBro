@@ -70,6 +70,7 @@ var Library = (function () {
     }
     var pl = Store.byId(id);
     if (pl && d.exp && pl.exp !== d.exp) { pl.exp = d.exp; Store.saveSettings(); }
+    if (pl && typeof PlRules !== 'undefined') PlRules.apply(pl, d);      // its clean-up rules, every time it loads
     others = others.filter(function (x) { return x.id !== id; }).concat([{ id: id, d: d }]);
     var order = {}; Store.settings.playlists.forEach(function (p, n) { order[p.id] = n; });
     others.sort(function (a, b) { return (order[a.id] || 0) - (order[b.id] || 0); });
@@ -141,6 +142,8 @@ var Library = (function () {
      ever sees them.  raw keeps the whole list for when the filter changes. */
   var raw = null;
   function set(d) {
+    // The first playlist's clean-up rules, every time it loads (plrules.js), before anything shows its lists.
+    if (typeof PlRules !== 'undefined' && Store.playlist) PlRules.apply(Store.playlist, d);
     main = d;
     d = merged(d);
     raw = d;

@@ -3740,5 +3740,8 @@ I18n.add('uk', {
   "Waiting for the network helper…": "Очікування мережевого помічника…",
   "Save it": "Зберегти",
   "Type a name…": "Ввести назву…",
-  "Added \"{x}\", switched off.": "\"{x}\" додано, вимкнено."
+  "Added \"{x}\", switched off.": "\"{x}\" додано, вимкнено.",
+  "Groups left empty": "Групи, що спорожніли",
+  "Saved.": "Збережено.",
+  "{x} hidden, {y} shown again.": "Приховано: {x}, знову показано: {y}."
 });

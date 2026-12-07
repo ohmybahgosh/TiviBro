@@ -3755,5 +3755,8 @@ I18n.add('de', {
   "Waiting for the network helper…": "Warten auf den Netzwerk-Helfer…",
   "Save it": "Speichern",
   "Type a name…": "Namen eingeben…",
-  "Added \"{x}\", switched off.": "\"{x}\" hinzugefügt, ausgeschaltet."
+  "Added \"{x}\", switched off.": "\"{x}\" hinzugefügt, ausgeschaltet.",
+  "Groups left empty": "Leer gebliebene Gruppen",
+  "Saved.": "Gespeichert.",
+  "{x} hidden, {y} shown again.": "{x} ausgeblendet, {y} wieder eingeblendet."
 });

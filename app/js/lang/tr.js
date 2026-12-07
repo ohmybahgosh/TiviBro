@@ -3753,5 +3753,8 @@ I18n.add('tr', {
   "Waiting for the network helper…": "Ağ yardımcısı bekleniyor…",
   "Save it": "Kaydet",
   "Type a name…": "Ad yaz…",
-  "Added \"{x}\", switched off.": "\"{x}\" eklendi, kapalı."
+  "Added \"{x}\", switched off.": "\"{x}\" eklendi, kapalı.",
+  "Groups left empty": "Boş kalan gruplar",
+  "Saved.": "Kaydedildi.",
+  "{x} hidden, {y} shown again.": "{x} gizlendi, {y} yeniden gösterildi."
 });

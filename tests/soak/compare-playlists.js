@@ -37,8 +37,9 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const before = await tv.evaluate(() => Store.settings.playlists.length);
   await ed.click('#cpAdd');
   ok('the picked ones are added to the TV', await ed.waitForFunction(() => /Added 2/.test(document.getElementById('cpAddMsg').textContent), null, { timeout: 240000 }).then(() => true, () => false), await ed.evaluate(() => document.getElementById('cpAddMsg').textContent));
-  const pls = await tv.evaluate(() => Store.settings.playlists.map((p) => ({ user: p.user, off: !!p.off })));
+  const pls = await tv.evaluate(() => Store.settings.playlists.map((p) => ({ user: p.user, off: !!p.off, rules: p.rules })));
   ok('...one on and one switched off', pls.length === before + 2 && pls.some((p) => p.user === 'alpha' && !p.off) && pls.some((p) => p.user === 'beta' && p.off), JSON.stringify(pls));
+  ok('...with the clean-up rules chosen on the page', pls.filter((p) => p.user === 'alpha' || p.user === 'beta').every((p) => p.rules && p.rules.dupes && p.rules.adult && !p.rules.radio), JSON.stringify(pls));
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();
   console.log(fails ? fails + ' failed' : 'all compare playlists checks passed');
