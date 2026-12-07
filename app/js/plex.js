@@ -119,17 +119,29 @@ var Plex = (function () {
     }, function (e) { picking[id] = null; throw e; });
     return picking[id];
   }
+  /* A server that didn't answer even after its connections were looked for again rests for a minute: calls in that
+     time fail at once, without asking the network (issue #311: with the server off, the Top 10 lookups made about
+     100 calls in 12 seconds, each looking for another way to it and logging two lines).  Said once when it starts. */
+  var DOWN_MS = 60000, downUntil = {};
+  function downErr(id) { var s = server(id), e = new Error(T('{x} didn\'t answer.  Is it on and online?', { x: s ? s.name : 'Plex' })); e.kind = 'unreachable'; e.resting = true; return e; }
   /* A call to a server (GET unless said).  One failure tries the server's connections again, once; still nothing,
      and the message names the server (it's off, asleep or offline, not the TV).  A call that ran out of time counts
      as a failure too (issue #240: a friend's server's libraries timed out every time; the connection kept from before
      was never looked for again, as only "unreachable" did that). */
   function call(id, path, method) {
     function go(s) { return req({ op: method || 'get', base: s.uri, path: path, token: s.token }); }
+    if (downUntil[id] > Date.now()) return Promise.reject(downErr(id));
     return reach(id).then(go).catch(function (e) {
       if (e.kind !== 'unreachable' && !timedOut(e)) throw e;
+      if (downUntil[id] > Date.now()) throw downErr(id);       // another call found it down meanwhile
       note('info', 'Plex: looking for another way to the server after ' + (e.kind || 'a request that ran out of time') + ' (' + how(server(id)) + ')');
       return reach(id, true).then(go);
-    }).then(function (r) { return r.data || {}; }, function (e) {
+    }).then(function (r) { delete downUntil[id]; return r.data || {}; }, function (e) {
+      if (e.resting) throw e;
+      if (e.kind === 'unreachable' || timedOut(e)) {
+        if (!(downUntil[id] > Date.now())) note('warn', 'Plex: the server didn\'t answer on any of its connections; calls to it rest for a minute (' + how(server(id)) + ')');
+        downUntil[id] = Date.now() + DOWN_MS;
+      }
       // In the log (and so a report) by what failed, never the server's name or address: the path without its query,
       // and which kind of connection it went by.
       note('warn', 'Plex call failed: ' + (method || 'get').toUpperCase() + ' ' + String(path).split('?')[0] + ' (' + (e.kind || e.message || 'error') + '; ' + how(server(id)) + ')');
@@ -305,6 +317,6 @@ var Plex = (function () {
     servers: servers, chosen: chosen, server: server, loadServers: loadServers, choose: choose, reach: reach, call: call, door: door,
     sections: sections, libs: libs, setLib: setLib, shownLibraries: shownLibraries, rememberLibraries: rememberLibraries,
     homeUsers: homeUsers, switchUser: switchUser, useProfile: useProfile, forgetProfile: forgetProfile, userFor: userFor, userOf: userOf, prefs: prefs, setPref: setPref, spoiler: spoiler, epPic: epPic, watchlist: watchlist, watch: watch,
-    _test: { state: function () { return state; }, reset: function (s) { state = s || {}; } }
+    _test: { state: function () { return state; }, reset: function (s) { state = s || {}; }, wake: function () { downUntil = {}; } }
   };
 })();

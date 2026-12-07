@@ -51,6 +51,12 @@ const P = c.Plex;
   await P.call('srv1', '/library/sections').then(() => assert.fail('should fail'), (e) => assert.equal(e.message, 'Home server didn\'t answer.  Is it on and online?'));
   answers.get = oldGet;
   console.log('PASS a server that doesn\'t answer is named in the message');
+  // Then it rests for a minute (issue #311): calls fail at once, without asking the network or looking for it again.
+  const n0 = asked.length;
+  await P.call('srv1', '/hubs/search?query=x').then(() => assert.fail('should rest'), (e) => assert.ok(e.resting && e.kind === 'unreachable'));
+  assert.equal(asked.length, n0, 'a resting server is not asked');
+  P._test.wake();
+  console.log('PASS a server that didn\'t answer rests for a minute');
 
   // A call the TV stopped waiting for (issue #240): the connection is looked for again too, and the call tried once more.
   const picks = asked.filter((q) => q.op === 'pick').length; let slowOnce = true;

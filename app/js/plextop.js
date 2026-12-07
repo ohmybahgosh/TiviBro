@@ -56,9 +56,15 @@ function makePlexTop(K) {
         var hit = null;
         ((j && j.MediaContainer && j.MediaContainer.Hub) || []).forEach(function (h) { (h.Metadata || []).forEach(function (m) { if (!hit && /^(movie|show)$/.test(m.type) && Plex.libs(s.id).indexOf(String(m.librarySectionID)) >= 0 && same(m, w)) hit = m; }); });
         return hit ? slim(hit, s.id) : on(i + 1);
-      }, function () { return on(i + 1); });
+      }, function (e) {
+        // A server that didn't answer isn't asked again here, and the title isn't marked as missing: it's looked up
+        // again later (issue #311: a server off one morning left the Top 10 rows empty for the day).
+        if (e && (e.kind === 'unreachable' || /timed out/i.test(String(e.message || '')))) { unsure = true; servers = servers.filter(function (x) { return x.id !== s.id; }); return on(i); }
+        return on(i + 1);
+      });
     }
-    return on(0);
+    var unsure = false;
+    return on(0).then(function (hit) { return hit || (unsure ? null : 0); });
   }
   /* Looks up what today's charts have that isn't known yet, two at a time; done() gets called when it's all known
      (and the rows can be drawn again).  Kept for the chart's date; a new date starts over. */
@@ -67,6 +73,8 @@ function makePlexTop(K) {
     if (!day || !Plex.added()) return;
     if (found.day !== day || found.servers !== ids || !found.hits) found = { day: day, servers: ids, hits: {} };
     if (busy) { if (done) waiting.push(done); return; }
+    // Titles a server didn't answer for wait a minute and a half before they're asked again (no loop of redraws).
+    if (found.retryAt && Date.now() < found.retryAt) return;
     var todo = wanted().filter(function (w) { return !(w.key in found.hits); });
     if (!todo.length) return;   // all known: what was drawn is right, nothing to call back
     if (done) waiting.push(done);
@@ -75,7 +83,7 @@ function makePlexTop(K) {
     function next() {
       if (at >= todo.length) { if (!running) { busy = false; save(); flush(); } return; }
       var w = todo[at++]; running++;
-      lookUp(w).then(function (hit) { found.hits[w.key] = hit || 0; running--; next(); });
+      lookUp(w).then(function (hit) { if (hit !== null) found.hits[w.key] = hit || 0; else found.retryAt = Date.now() + 90000; running--; next(); });   // null: a server didn't answer, asked again next time
     }
     for (var i = 0; i < AT_ONCE; i++) next();
   }

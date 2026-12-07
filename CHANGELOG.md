@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A Plex server that's off no longer floods the log, and Top 10 fills in once it's back**: when a server didn't answer, every Top 10 title was looked up on it anyway, each call looking for another way to it (about 100 calls in 12 seconds), and the titles were marked as not on the server for the rest of the day.  Now a server that doesn't answer rests for a minute, and the titles are looked up again later.
+
 ## 0.6.0 (alpha 287, 2026-12-07)
 
 Pre-release: expect rough edges, and keep a backup before installing.
