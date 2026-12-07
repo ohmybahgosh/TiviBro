@@ -85,6 +85,8 @@ function upload(t, rel, onFail) {
   r.setTimeout(60000, function () { try { r.abort(); } catch (e) {} fail(new Error('the share stopped taking the recording')); });
   return {
     write: function (buf) { if (failed || ended) return true; return r.write(buf); },
+    // f once what was written has gone on (after a write that answered false): a download waits for it.
+    drain: function (f) { if (failed) return setTimeout(f, 0); r.once('drain', f); },
     end: function (cb) { if (ended) return cb && cb(null); ended = true; if (failed) return cb && cb(new Error('failed')); endCb = cb || function () {}; r.end(); if (gotRes && gotRes.complete) { var c = endCb; endCb = null; c(gotRes.statusCode >= 300 ? new Error(said(gotRes)) : null); } },
     abort: function () { failed = true; try { r.abort(); } catch (e) {} },
     get failed() { return failed; }

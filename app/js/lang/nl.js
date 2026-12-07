@@ -3803,5 +3803,9 @@ I18n.add('nl', {
   "Downloading {n} to this box.  They're in Recordings.": ["{n} wordt naar deze box gedownload.  Het staat bij Opnamen.", "{n} worden naar deze box gedownload.  Ze staan bij Opnamen."],
   "Into {x}.  Uses one of your connections while it downloads.": "Naar {x}.  Gebruikt tijdens het downloaden een van je verbindingen.",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "De box opende zijn instellingen niet.  Open zelf Instellingen > Opslag op de box.",
-  "the box's storage": "de opslag van de box"
+  "the box's storage": "de opslag van de box",
+  "Download to the network share": "Downloaden naar de netwerkshare",
+  "Downloading to the network share.  It's in Recordings.": "Wordt naar de netwerkshare gedownload.  Het staat bij Opnamen.",
+  "Downloading {n} to the network share.  They're in Recordings.": ["{n} wordt naar de netwerkshare gedownload.  Het staat bij Opnamen.", "{n} worden naar de netwerkshare gedownload.  Ze staan bij Opnamen."],
+  "the network share": "de netwerkshare"
 });

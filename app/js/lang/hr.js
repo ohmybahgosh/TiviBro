@@ -3790,5 +3790,9 @@ I18n.add('hr', {
   "Downloading {n} to this box.  They're in Recordings.": ["{n} se preuzima na ovaj uređaj.  Nalazi se u Snimkama.", "{n} se preuzimaju na ovaj uređaj.  Nalaze se u Snimkama.", "{n} se preuzima na ovaj uređaj.  Nalaze se u Snimkama."],
   "Into {x}.  Uses one of your connections while it downloads.": "U {x}.  Dok se preuzima, koristi jednu od vaših veza.",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Uređaj nije otvorio svoje postavke.  Sami otvorite Postavke > Pohrana na uređaju.",
-  "the box's storage": "pohranu uređaja"
+  "the box's storage": "pohranu uređaja",
+  "Download to the network share": "Preuzmi u mrežnu dijeljenu mapu",
+  "Downloading to the network share.  It's in Recordings.": "Preuzima se u mrežnu dijeljenu mapu.  Nalazi se u Snimkama.",
+  "Downloading {n} to the network share.  They're in Recordings.": ["{n} se preuzima u mrežnu dijeljenu mapu.  Nalazi se u Snimkama.", "{n} se preuzimaju u mrežnu dijeljenu mapu.  Nalaze se u Snimkama.", "{n} se preuzima u mrežnu dijeljenu mapu.  Nalaze se u Snimkama."],
+  "the network share": "mrežnu dijeljenu mapu"
 });

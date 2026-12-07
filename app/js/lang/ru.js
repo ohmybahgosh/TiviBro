@@ -3874,5 +3874,9 @@ I18n.add('ru', {
   "Downloading {n} to this box.  They're in Recordings.": ["Загружается на эту приставку: {n}.  Смотрите в «Записях».", "Загружается на эту приставку: {n}.  Смотрите в «Записях».", "Загружается на эту приставку: {n}.  Смотрите в «Записях»."],
   "Into {x}.  Uses one of your connections while it downloads.": "В {x}.  Пока идёт загрузка, занимает одно из ваших подключений.",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Приставка не открыла настройки.  Откройте на ней «Настройки» > «Хранилище» сами.",
-  "the box's storage": "хранилище приставки"
+  "the box's storage": "хранилище приставки",
+  "Download to the network share": "Скачать в сетевую папку",
+  "Downloading to the network share.  It's in Recordings.": "Загружается в сетевую папку.  Смотрите в «Записях».",
+  "Downloading {n} to the network share.  They're in Recordings.": ["Загружается в сетевую папку: {n}.  Смотрите в «Записях».", "Загружается в сетевую папку: {n}.  Смотрите в «Записях».", "Загружается в сетевую папку: {n}.  Смотрите в «Записях»."],
+  "the network share": "сетевую папку"
 });

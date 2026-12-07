@@ -3803,5 +3803,9 @@ I18n.add('tr', {
   "Downloading {n} to this box.  They're in Recordings.": ["{n} bu kutuya indiriliyor.  Kayıtlar'da.", "{n} bu kutuya indiriliyor.  Kayıtlar'dalar."],
   "Into {x}.  Uses one of your connections while it downloads.": "{x} içine.  İndirirken bağlantılarınızdan birini kullanır.",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Kutu ayarlarını açmadı.  Kutuda Ayarlar > Depolama'yı kendiniz açın.",
-  "the box's storage": "kutunun depolaması"
+  "the box's storage": "kutunun depolaması",
+  "Download to the network share": "Ağ paylaşımına indir",
+  "Downloading to the network share.  It's in Recordings.": "Ağ paylaşımına indiriliyor.  Kayıtlar'da.",
+  "Downloading {n} to the network share.  They're in Recordings.": ["{n} ağ paylaşımına indiriliyor.  Kayıtlar'da.", "{n} ağ paylaşımına indiriliyor.  Kayıtlar'dalar."],
+  "the network share": "ağ paylaşımı"
 });

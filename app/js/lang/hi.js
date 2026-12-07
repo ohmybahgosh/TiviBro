@@ -3790,5 +3790,9 @@ I18n.add('hi', {
   "Downloading {n} to this box.  They're in Recordings.": ["{n} इस बॉक्स पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।", "{n} इस बॉक्स पर डाउनलोड हो रहे हैं।  ये रिकॉर्डिंग में हैं।"],
   "Into {x}.  Uses one of your connections while it downloads.": "{x} में।  डाउनलोड होते समय आपका एक कनेक्शन इस्तेमाल करता है।",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "बॉक्स ने अपनी सेटिंग्स नहीं खोलीं।  बॉक्स पर ख़ुद Settings > Storage खोलें।",
-  "the box's storage": "बॉक्स की स्टोरेज"
+  "the box's storage": "बॉक्स की स्टोरेज",
+  "Download to the network share": "नेटवर्क शेयर पर डाउनलोड करें",
+  "Downloading to the network share.  It's in Recordings.": "नेटवर्क शेयर पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।",
+  "Downloading {n} to the network share.  They're in Recordings.": ["{n} नेटवर्क शेयर पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।", "{n} नेटवर्क शेयर पर डाउनलोड हो रहे हैं।  ये रिकॉर्डिंग में हैं।"],
+  "the network share": "नेटवर्क शेयर"
 });

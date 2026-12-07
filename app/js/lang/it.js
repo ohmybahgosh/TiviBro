@@ -3803,5 +3803,9 @@ I18n.add('it', {
   "Downloading {n} to this box.  They're in Recordings.": ["Download di {n} su questo box.  È in Registrazioni.", "Download di {n} su questo box.  Sono in Registrazioni."],
   "Into {x}.  Uses one of your connections while it downloads.": "In {x}.  Usa una delle tue connessioni durante il download.",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Il box non ha aperto le sue impostazioni.  Apri tu Impostazioni > Memoria sul box.",
-  "the box's storage": "la memoria del box"
+  "the box's storage": "la memoria del box",
+  "Download to the network share": "Scarica sulla condivisione di rete",
+  "Downloading to the network share.  It's in Recordings.": "Download sulla condivisione di rete.  È in Registrazioni.",
+  "Downloading {n} to the network share.  They're in Recordings.": ["Download di {n} sulla condivisione di rete.  È in Registrazioni.", "Download di {n} sulla condivisione di rete.  Sono in Registrazioni."],
+  "the network share": "la condivisione di rete"
 });

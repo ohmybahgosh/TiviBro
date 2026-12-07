@@ -3036,5 +3036,9 @@ I18n.add('fr', {
   "Downloading {n} to this box.  They're in Recordings.": ["Téléchargement de {n} sur ce boîtier.  Il est dans Enregistrements.", "Téléchargement de {n} sur ce boîtier.  Ils sont dans Enregistrements."],
   "Into {x}.  Uses one of your connections while it downloads.": "Dans {x}.  Utilise une de vos connexions pendant le téléchargement.",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Le boîtier n'a pas ouvert ses paramètres.  Ouvrez vous-même Paramètres > Stockage sur le boîtier.",
-  "the box's storage": "le stockage du boîtier"
+  "the box's storage": "le stockage du boîtier",
+  "Download to the network share": "Télécharger sur le partage réseau",
+  "Downloading to the network share.  It's in Recordings.": "Téléchargement sur le partage réseau.  Il est dans Enregistrements.",
+  "Downloading {n} to the network share.  They're in Recordings.": ["Téléchargement de {n} sur le partage réseau.  Il est dans Enregistrements.", "Téléchargement de {n} sur le partage réseau.  Ils sont dans Enregistrements."],
+  "the network share": "le partage réseau"
 });

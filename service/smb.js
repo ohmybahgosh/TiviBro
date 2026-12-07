@@ -358,8 +358,9 @@ function space(source, cb) {
 }
 /* A recording's part, written as it arrives: write(buf) and end(cb), as recdav.js's upload.  One run of "put" that
    lasts the whole part, outside the queue of short runs.  onFail(err) once if it stops early (the share went away,
-   it's full); what was written before that stays on the share. */
-function writer(source, file, onFail) {
+   it's full); what was written before that stays on the share.  [from]: a byte to carry on at, in the file already
+   there (a download picked up again); 0 or none starts the file new. */
+function writer(source, file, onFail, from) {
   var f = fileOf(file), p = parts(source), child = null, failed = false, ended = false, endCb = null, err = '', pending = [];
   function fail(e) {
     if (failed) return; failed = true;
@@ -369,7 +370,7 @@ function writer(source, file, onFail) {
   else program(function (e, prog) {
     if (e) return fail(e);
     if (failed) return;
-    try { child = cp.spawn(prog, ['put', p.server, p.share, f, '0'], { stdio: ['pipe', 'ignore', 'pipe'] }); } catch (e2) { return fail(e2); }
+    try { child = cp.spawn(prog, ['put', p.server, p.share, f, String(Math.max(0, Math.floor(+from || 0)))], { stdio: ['pipe', 'ignore', 'pipe'] }); } catch (e2) { return fail(e2); }
     child.on('error', function (e3) { fail(e3); });
     child.stderr.on('data', function (d) { if (err.length < ERR_MAX) err += d; });
     child.stdin.on('error', function () {});
@@ -384,6 +385,8 @@ function writer(source, file, onFail) {
   });
   return {
     write: function (buf) { if (failed || ended) return true; if (!child || pending) { (pending = pending || []).push(buf); return true; } return child.stdin.write(buf); },
+    // f once what was written has gone on (after a write that answered false): a download waits for it.
+    drain: function (f) { if (child && !pending && !failed) child.stdin.once('drain', f); else setTimeout(f, 50); },
     end: function (cb) {
       if (ended) return cb && cb(null);
       ended = true;

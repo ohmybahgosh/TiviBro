@@ -3803,5 +3803,9 @@ I18n.add('pl', {
   "Downloading {n} to this box.  They're in Recordings.": ["Pobieranie na tę przystawkę: {n}.  Jest w Nagraniach.", "Pobieranie na tę przystawkę: {n}.  Są w Nagraniach.", "Pobieranie na tę przystawkę: {n}.  Są w Nagraniach."],
   "Into {x}.  Uses one of your connections while it downloads.": "Do: {x}.  W czasie pobierania zajmuje jedno z Twoich połączeń.",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Przystawka nie otworzyła ustawień.  Otwórz na niej sam Ustawienia > Pamięć.",
-  "the box's storage": "pamięć przystawki"
+  "the box's storage": "pamięć przystawki",
+  "Download to the network share": "Pobierz do udziału sieciowego",
+  "Downloading to the network share.  It's in Recordings.": "Pobieranie do udziału sieciowego.  Jest w Nagraniach.",
+  "Downloading {n} to the network share.  They're in Recordings.": ["Pobieranie do udziału sieciowego: {n}.  Jest w Nagraniach.", "Pobieranie do udziału sieciowego: {n}.  Są w Nagraniach.", "Pobieranie do udziału sieciowego: {n}.  Są w Nagraniach."],
+  "the network share": "udział sieciowy"
 });

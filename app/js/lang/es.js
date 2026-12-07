@@ -3871,5 +3871,9 @@ I18n.add('es', {
   "Downloading {n} to this box.  They're in Recordings.": ["Descargando {n} en este dispositivo.  Está en Grabaciones.", "Descargando {n} en este dispositivo.  Están en Grabaciones."],
   "Into {x}.  Uses one of your connections while it downloads.": "En {x}.  Usa una de tus conexiones mientras se descarga.",
   "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "El dispositivo no abrió sus ajustes.  Abre tú mismo Ajustes > Almacenamiento en el dispositivo.",
-  "the box's storage": "el almacenamiento del dispositivo"
+  "the box's storage": "el almacenamiento del dispositivo",
+  "Download to the network share": "Descargar en el recurso de red",
+  "Downloading to the network share.  It's in Recordings.": "Descargando en el recurso de red.  Está en Grabaciones.",
+  "Downloading {n} to the network share.  They're in Recordings.": ["Descargando {n} en el recurso de red.  Está en Grabaciones.", "Descargando {n} en el recurso de red.  Están en Grabaciones."],
+  "the network share": "el recurso de red"
 });

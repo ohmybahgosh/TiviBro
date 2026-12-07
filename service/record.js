@@ -392,6 +392,7 @@ function finish(r) {
   save(); tidy(r); keepOnly(r);
 }
 function fail(r, why) {
+  if (r.dl) return dlFail(r, why);
   if (!r.endedAt && r.startedAt) r.endedAt = Date.now();
   halt(r);
   r.status = r.bytes > 0 ? 'done' : 'failed'; r.error = why;
@@ -716,25 +717,31 @@ function convert(r) {
   return '';
 }
 
-/* ---------- downloads: a provider's movie or episode to the USB drive (discussion #94) ----------
+/* ---------- downloads: a provider's movie or episode to the USB drive or a network share (discussion #94) ----------
    Kept in the list with the recordings (r.dl), so the Recordings screen, the phone and Convert to MP4 work the same.
    The file as the provider has it (MKV, MP4, AVI...), in one piece, written as it arrives through the relay.  A
    dropped connection, or the helper starting again, picks up where it stopped (an HTTP Range from the bytes on the
    drive), up to DL_TRIES in a row.  Filed like a recording when done: Movies/<Title (Year)>/ or TV/<Show>/, with its
-   .nfo and poster. */
+   .nfo and poster.
+   On a network share (Settings > Recording > Network share; where recordings go, or no USB drive): uploaded as it
+   comes (recdav.js, recsmb.js).  A Windows share picks up where the share's copy ends; WebDAV can't add to a file,
+   so there a dropped connection starts it over. */
 var DL_TRIES = 8, DL_WAIT = +(process.env.TIVIBRO_DL_WAIT_MS || 5000);
 function addDownload(q) {
   var now = Date.now(), ext = String(q.ext || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'mp4';
   var r = { id: newId(), dl: true, dlKind: q.kind === 'episode' ? 'episode' : 'movie', url: String(q.url), kind: ext, title: String(q.title || 'Download').slice(0, 200),
     ep: String(q.ep || '').slice(0, 40), year: /^\d{4}$/.test(String(q.year || '')) ? String(q.year) : '', channel: String(q.from || '').slice(0, 200), desc: String(q.desc || '').slice(0, 1500),
-    logo: String(q.logo || '').slice(0, 500), meta: cleanMeta(q.meta), start: now, end: now + 365 * 86400000, status: 'recording', drive: q.drive ? String(q.drive) : '', bytes: 0, parts: [] };
+    logo: String(q.logo || '').slice(0, 500), meta: cleanMeta(q.meta), start: now, end: now + 365 * 86400000, status: 'recording', drive: q.drive ? String(q.drive) : '',
+    dest: q.dest === 'share' ? 'share' : '', bytes: 0, parts: [] };
   load().recs.push(r); save();
   beginDl(r);
   return r;
 }
 function beginDl(r) {
   if (run[r.id]) return;
-  var drive = r.drive, all = drives();
+  var drive = r.drive, all = drives(), tg = target();
+  // To the share: asked for (Record to: Network share) or no USB drive; once begun there, it carries on there.
+  if (r.parts.length ? isDav(r) : tg && (r.dest === 'share' || !all.length)) return beginDlShare(r, tg);
   if (r.parts.length) drive = all.filter(function (d) { return r.parts[0].indexOf(d.dir + path.sep) === 0; }).map(function (d) { return d.dir; })[0] || '';
   else if (!drive || !all.some(function (d) { return d.dir === drive; })) drive = all.length ? all[0].dir : '';
   if (!drive) return fail(r, r.parts.length ? 'the USB drive it was going to is gone' : 'no USB drive TiviBro can write to');
@@ -746,10 +753,37 @@ function beginDl(r) {
   note('info', 'download started', { title: r.title, drive: r.driveName, from: r.bytes ? Math.round(r.bytes / 1048576) + ' MB' : 'the start' });
   dlGo(r, R);
 }
+// The same on the network share: its folder made first, then from what the share has of it.
+function beginDlShare(r, tg) {
+  if (!tg || r.davAddr && tg.address !== r.davAddr) return fail(r, 'the network share it was going to isn\'t chosen any more');
+  var R = run[r.id] = { dav: tg, dir: FOLDER, out: null, stopped: false, init: null, tries: 0 };
+  r.davAddr = tg.address; r.driveName = tg.name || 'network share'; r.status = 'recording'; r.startedAt = r.startedAt || Date.now();
+  note('info', 'download started', { title: r.title, to: 'share', from: r.bytes ? Math.round(r.bytes / 1048576) + ' MB' : 'the start' });
+  Net(tg).mkdirs(tg, FOLDER, function (e) {
+    if (R.stopped) return;
+    if (e) return dlRetry(r, R, 'the share: ' + e.message);
+    dlGo(r, R);
+  });
+  save();
+}
+/* How much of it is kept, then cb(): the file's size on the drive; on a Windows share what the share has (what was on
+   its way when the connection dropped can be lost); on WebDAV nothing (it starts over, a PUT can't add). */
+function dlHave(r, R, cb) {
+  if (!R.dav) { try { r.bytes = r.parts.length ? fs.statSync(r.parts[0]).size : 0; } catch (e) { r.bytes = 0; } return cb(); }
+  if (!r.parts.length || Net(R.dav) !== Rsmb) { r.bytes = 0; return cb(); }
+  Net(R.dav).size(R.dav, relOf(r.parts[0]), function (n) { r.bytes = n > 0 ? n : 0; cb(); });
+}
 /* The file it writes into, opened to add to what's there.  On a box's shared Movies folder Android takes only
-   video files, so the unfinished file there ends in the video's own extension (".<id>.part.mkv"). */
+   video files, so the unfinished file there ends in the video's own extension (".<id>.part.mkv"), as on a share
+   (a media server there sees it as a video and leaves it alone while it's hidden). */
 function dlOut(r, R) {
   if (R.out) return;
+  if (R.dav) {
+    if (!r.parts.length) r.parts = ['dav:' + FOLDER + '/.' + r.id + '.part.' + r.kind];
+    var my = R.att;
+    R.out = Net(R.dav).upload(R.dav, relOf(r.parts[0]), function (e) { if (my === R.att) dlRetry(r, R, 'the share: ' + (e && e.message || 'stopped')); }, r.bytes || 0);
+    return;
+  }
   if (!r.parts.length) r.parts = [path.join(R.dir, '.' + r.id + (R.media ? '.part.' + r.kind : '.' + r.kind + '.part'))];
   R.out = fs.createWriteStream(r.parts[0], { flags: 'a' }); R.partBytes = r.bytes || 0;
   R.out.on('error', function (e) { fail(r, e.code === 'EFBIG' ? 'the drive is FAT32, which holds files up to 4 GB: format it as exFAT or NTFS' : driveError(e)); });
@@ -757,7 +791,10 @@ function dlOut(r, R) {
 /* One request, from the bytes already on the drive.  A server that ignores the Range starts the file over. */
 function dlGo(r, R) {
   if (R.stopped) return;
-  try { r.bytes = r.parts.length ? fs.statSync(r.parts[0]).size : 0; } catch (e) { r.bytes = 0; }
+  dlHave(r, R, function () { if (!R.stopped) dlFrom(r, R); });
+}
+// The request itself, from r.bytes.
+function dlFrom(r, R) {
   if (r.total && r.bytes >= r.total) return dlDone(r, R);
   var from = r.bytes, my = R.att = (R.att || 0) + 1;      // this try: anything from an earlier one is ignored
   var again = function (why) { if (my === R.att) dlRetry(r, R, why); };
@@ -769,8 +806,8 @@ function dlGo(r, R) {
     if (res.statusCode === 200 && from > 0) {
       // The provider sent it from the start: the file starts over.
       note('info', 'download: the provider started it over (no resume there)', { title: r.title });
-      try { if (R.out) R.out.end(); } catch (x) {} R.out = null;
-      try { fs.truncateSync(r.parts[0], 0); } catch (x) {}
+      try { if (R.out) (R.out.abort || R.out.end).call(R.out); } catch (x) {} R.out = null;
+      if (!R.dav) { try { fs.truncateSync(r.parts[0], 0); } catch (x) {} }      // a share's copy is written again from 0
       r.bytes = 0;
     }
     r.total = cr ? +cr[1] : res.statusCode === 200 ? size : (r.total || 0);
@@ -778,7 +815,7 @@ function dlGo(r, R) {
     res.on('data', function (c) {
       if (R.stopped || my !== R.att) return;
       r.bytes += c.length;
-      if (!R.out.write(c)) { res.pause(); R.out.once('drain', function () { res.resume(); }); }
+      if (!R.out.write(c)) { res.pause(); (R.out.drain ? R.out.drain.bind(R.out) : R.out.once.bind(R.out, 'drain'))(function () { res.resume(); }); }
     });
     var cut = false;
     res.on('aborted', function () { cut = true; again('the connection was cut'); });
@@ -786,7 +823,11 @@ function dlGo(r, R) {
       if (R.stopped || cut || my !== R.att) return;
       // Without a size from the provider, an end is the end; with one, short of it is a dropped connection.
       if (r.total && r.bytes < r.total) return again('the connection ended early');
-      R.att++; R.out.end(function () { R.out = null; dlDone(r, R); });
+      R.att++; R.out.end(function (e3) {
+        R.out = null;
+        if (e3 && R.dav) return dlRetry(r, R, 'the share: ' + e3.message);      // the share didn't keep the end
+        dlDone(r, R);
+      });
     });
     res.on('error', function (e2) { again(e2.message); });
   }, null, from > 0 ? { Range: 'bytes=' + from + '-' } : null);
@@ -797,20 +838,50 @@ function dlRetry(r, R, why) {
   if (++R.tries > DL_TRIES) return fail(r, 'the download kept stopping (' + why + ')');
   if (R.tries === 1 || R.tries % 4 === 0) note('warn', 'download: picking it up again', { title: r.title, e: why, tries: R.tries });
   try { if (R.req) R.req.abort(); } catch (e) {}
-  try { if (R.out) R.out.end(); } catch (e) {} R.out = null;
-  R.again = setTimeout(function () { dlGo(r, R); }, DL_WAIT * R.tries);
+  var later = function () { if (!R.stopped) R.again = setTimeout(function () { dlGo(r, R); }, DL_WAIT * R.tries); };
+  // On a share what came so far is finished there first, so the next try carries on from what the share kept.
+  var w = R.out; R.out = null;
+  if (w && R.dav) { var once = false; return w.end(function () { if (!once) { once = true; later(); } }); }
+  try { if (w) w.end(); } catch (e) {}
+  later();
 }
 // Finished: the file gets its real name (tidy files it in Movies or TV).
 function dlDone(r, R) {
-  var to = path.join(R.dir, clean(r.title + (r.ep ? ' ' + r.ep : '')) + '.' + r.kind);
+  var name = clean(r.title + (r.ep ? ' ' + r.ep : '')) + '.' + r.kind;
+  if (R.dav) {
+    r.psize = [r.bytes];                                                      // its size there, for playing it back
+    var to2 = FOLDER + '/' + name, t = R.dav;
+    if (relOf(r.parts[0]) === to2) return finish(r);
+    return Net(t).move(t, relOf(r.parts[0]), to2, function (e) {
+      if (e) note('warn', 'download: could not rename it on the share', { title: r.title, e: e.message }); else r.parts = ['dav:' + to2];
+      finish(r);
+    });
+  }
+  var to = path.join(R.dir, name);
   try { if (r.parts[0] !== to) { fs.renameSync(r.parts[0], to); r.parts = [to]; } } catch (e) { note('warn', 'download: could not rename it', { title: r.title, e: e.code || e.message }); }
   finish(r);
 }
+// A download that couldn't finish: failed, and what came of it deleted (half a film isn't kept or filed).
+function dlFail(r, why) {
+  dlDrop(r);
+  r.status = 'failed'; r.error = why; r.endedAt = Date.now(); save();
+  note('warn', 'download failed', { title: r.title, e: why });
+}
+// Its request and upload stopped, its files deleted (on the drive or the share).
+function dlDrop(r) {
+  var R = run[r.id];
+  if (R && R.out && R.out.abort) { try { R.out.abort(); } catch (e) {} R.out = null; }      // a share's upload: dropped, not finished
+  halt(r);
+  (r.parts || []).forEach(function (f) {
+    if (isDavPath(f)) { var t = davFor(r); return Net(t).del(t, relOf(f), function () {}); }
+    try { fs.unlinkSync(f); } catch (e) {}
+  });
+  r.parts = []; r.bytes = 0;
+}
 // Stopped by hand: nothing half done is kept.
 function dlCancel(r) {
-  halt(r);
-  (r.parts || []).forEach(function (f) { try { fs.unlinkSync(f); } catch (e) {} });
-  r.parts = []; r.bytes = 0; r.status = 'cancelled'; r.endedAt = Date.now(); save();
+  dlDrop(r);
+  r.status = 'cancelled'; r.endedAt = Date.now(); save();
   note('info', 'download cancelled', { title: r.title });
 }
 
@@ -1207,7 +1278,7 @@ function handleHere(req, res, ALLOW) {
     if (p === '/record/format') { var fj = formatDrive(q); return fj.error ? send(res, ALLOW, 409, fj) : send(res, ALLOW, 200, fj); }
     if (p === '/record/download') {
       if (!okUrl(q.url)) return send(res, ALLOW, 400, { error: 'not a relayed address' });
-      if (!drives().length) return send(res, ALLOW, 409, { error: 'Plug in a USB drive to download to.', code: 'nodrive' });
+      if (!drives().length && !target()) return send(res, ALLOW, 409, { error: 'Plug in a USB drive, or choose a network share in Settings > Recording, to download to.', code: 'nodrive' });
       return send(res, ALLOW, 200, pub(addDownload(q)));
     }
     if (p === '/record/start' || p === '/record/schedule') {
@@ -1257,6 +1328,8 @@ function handleHere(req, res, ALLOW) {
 /* A recording and its files gone (Delete, or a rule's "keep the last N"): on the share, or the drive with the folders
    it leaves empty (a show's poster.jpg alone counts as nothing). */
 function drop(r) {
+  // A download still on its way to the share: its upload dropped, so it doesn't land after its file is deleted.
+  var R0 = run[r.id]; if (r.dl && R0 && R0.out && R0.out.abort) { try { R0.out.abort(); } catch (e) {} R0.out = null; }
   halt(r);
   if (isDav(r)) {
     var dt = davFor(r), ddir = {};

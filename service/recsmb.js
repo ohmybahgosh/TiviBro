@@ -40,7 +40,8 @@ function said(e) { if (!e) return null; var f = Smb.failure(e); var x = new Erro
 
 function mkdirs(t, rel, cb) { Smb.mkdirs(src(t), full(t, rel), function (e) { cb(said(e)); }); }
 /* A part written as it comes: write(buf), end(cb), abort(); onFail(err) once if the share stops taking it. */
-function upload(t, rel, onFail) { return Smb.writer(src(t), full(t, rel), function (e) { if (onFail) onFail(said(e)); }); }
+// [from] carries on a file already there at that byte (a download picked up again); 0 or none makes it new.
+function upload(t, rel, onFail, from) { return Smb.writer(src(t), full(t, rel), function (e) { if (onFail) onFail(said(e)); }, from); }
 function put(t, rel, buf, type, cb) { Smb.put(src(t), full(t, rel), buf, function (e) { cb(said(e)); }); }
 // Moving or deleting a file a player is still reading fails on the server (the read holds it open): reads stop first.
 function move(t, from, to, cb) { Smb.stopReads(full(t, from)); setTimeout(function () { Smb.move(src(t), full(t, from), full(t, to), function (e) { cb(said(e)); }); }, 300); }

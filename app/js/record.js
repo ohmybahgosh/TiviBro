@@ -288,7 +288,7 @@ var Record = (function () {
      plot, poster) }.  It shows in Recordings while it downloads and after, with Convert to MP4 for the tags. */
   function download(o) {
     var pl = o.pl || Store.playlist;
-    return api('/record/download', { url: Net.wrap(o.url, { pl: pl, always: true }), kind: o.kind === 'episode' ? 'episode' : 'movie', title: o.title, year: o.year || '', ep: o.ep || '',
+    return api('/record/download', { dest: dest(), url: Net.wrap(o.url, { pl: pl, always: true }), kind: o.kind === 'episode' ? 'episode' : 'movie', title: o.title, year: o.year || '', ep: o.ep || '',
       ext: o.ext || (/\.([a-z0-9]{2,4})(\?|$)/i.exec(o.url) || [])[1] || 'mp4', from: (pl && pl.name) || '', meta: o.meta || null, desc: o.desc || '' }).then(function (r) { list().catch(function () {}); return r; });
   }
   // Formatting a USB drive (a rooted TV): what can be formatted and the last job; and starting one (it erases the drive).
