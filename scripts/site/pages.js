@@ -577,6 +577,61 @@ module.exports = [
 
 // ------------------------------------------------------------------------------------------------
 {
+  slug: 'tivimate-alternative', footer: 'TiviMate alternative', crumb: 'A free TiviMate alternative',
+  title: 'A free TiviMate alternative for Android TV, Fire TV and LG TVs',
+  description: 'TiviBro is a free, open-source IPTV player with a guide-first layout like TiviMate, and the features TiviMate Premium charges for included: recording, catch-up, Multiview, several playlists and backups.  It provides no channels.',
+  short: 'What TiviBro does that TiviMate Premium charges for, and how to move over.',
+  kicker: 'TiviMate alternative', h1: 'A free TiviMate alternative',
+  published: '2026-12-07', image: 'img/shots/tv-guide.webp',
+  lead: 'TiviMate is a great IPTV player, and many of its best parts are Premium.  TiviBro follows the same guide-first idea, runs on Android TV, Google TV, Fire TV and LG webOS TVs, and every feature is free.',
+  answer: '<b>Short answer:</b>  TiviBro is a free, open-source IPTV player with the guide as its home screen, like TiviMate.  Recording, catch-up, Multiview, several playlists, backups and reminders are all included, with no Premium tier, account or ads.  <b>TiviBro provides no channels or media of any kind:</b> it plays the playlist you already have from your own provider.',
+  body: [
+    '<h2>No channels included</h2>',
+    '<p>TiviBro is a player, like TiviMate.  It doesn\'t sell, provide or point to any channels, playlists, movies or shows.  You add your own provider\'s Xtream Codes login, M3U playlist or Stalker portal, with its XMLTV guide, and TiviBro plays that.  To look around before you have one, the first screen has a demo playlist of six made-up channels.</p>',
+    '<h2>Premium features, free</h2>',
+    '<div class="tbl"><table><thead><tr><th></th><th>TiviBro</th><th>TiviMate</th></tr></thead><tbody>',
+    '<tr><td>Price</td><td>Free, every feature</td><td>Free version, Premium paid</td></tr>',
+    '<tr><td>Runs on Android TV, Google TV and Fire TV</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>',
+    '<tr><td>Runs on LG webOS TVs</td><td class="yes">Yes, webOS 4 to 26</td><td class="no">No</td></tr>',
+    '<tr><td>Catch-up, multiple playlists, backups</td><td class="yes">Included</td><td>Premium</td></tr>',
+    '<tr><td>Recording, and record every episode</td><td class="yes">Included</td><td>Premium</td></tr>',
+    '<tr><td>Multiview</td><td class="yes">Included, up to four channels</td><td>Premium</td></tr>',
+    '<tr><td>Favorites, your own groups, reminders, parental controls</td><td class="yes">Included</td><td>Premium</td></tr>',
+    '<tr><td>Pause and rewind live TV</td><td class="yes">Any channel</td><td>Catch-up channels only</td></tr>',
+    '<tr><td>Plex and Jellyfin libraries in the same app</td><td class="yes">Yes</td><td class="no">No</td></tr>',
+    '<tr><td>Open source</td><td class="yes">Yes, MIT</td><td class="no">No</td></tr>',
+    '</tbody></table></div>',
+    '<p><small>TiviMate column from its own site and public guides, December 2026.  TiviMate is a great app; this is what TiviBro adds.</small></p>',
+    '<h2>Less work on a big playlist</h2><ul>',
+    '<li><b>Guide matching done for you.</b>  TiviBro matches channels to your provider\'s guide, and fills in missing guides from public ones.  For the few it can\'t place, it offers the closest names with what\'s on now, and <b>OK</b> takes the best.</li>',
+    '<li><b>Playlist clean-up that stays.</b>  Keep only the countries you watch and hide dividers, extra copies of a channel, radio and empty groups.  The rules run again on every reload, so the list stays tidy.</li>',
+    '<li><b>Clean channel names</b>, with about 250 country codes, quality tags and symbols preloaded, so there are no prefix lists to type.</li>',
+    '<li><b>Edit from your phone or a computer:</b> the free TiviBro phone app and a web editor for groups, names and settings.</li>',
+    '</ul>',
+    '<h2>Also on the box</h2><ul>',
+    '<li><b>Plex and Jellyfin</b>, and your own files from a network share, Dropbox or Google Drive, beside your channels.</li>',
+    '<li><b>Sports:</b> your teams\' games on now, marked in the guide.</li>',
+    '<li><b>The box\'s own player</b> for Dolby, DTS, HDR and Dolby Vision as your box allows, with frame-rate matching.</li>',
+    '</ul>',
+    '<h2>Moving over from TiviMate</h2>',
+    '<ol>',
+    '<li>Install TiviBro on the box: in Downloader, type <code>tivibro.app/tv</code> (<a href="/how-to-install/#android-tv">step by step</a>).  On an LG TV, use the <a href="/how-to-install/">Homebrew Channel</a>.</li>',
+    '<li>Add the same provider login or playlist you use in TiviMate, from the box or by scanning the code with your phone.</li>',
+    '<li>Let the setup tidy the list: countries, your city\'s local channels, logos and the guide.</li>',
+    '</ol>',
+    '<p>TiviMate and TiviBro can sit side by side on the same box, so you can try one beside the other.</p>'
+  ].join('\n'),
+  faq: [
+    ['Does TiviBro come with channels?', 'No.  TiviBro provides no channels, playlists or media.  It plays the playlist from your own provider, or a demo playlist of made-up channels to try it.'],
+    ['Is TiviBro really free?', 'Yes.  It\'s MIT licensed open source, with no account, ads or paid tier.'],
+    ['Does TiviBro run on Fire TV?', 'Yes.  Install it with Downloader at tivibro.app/tv.  It runs on Android TV and Google TV boxes too, and on LG webOS TVs.'],
+    ['Can TiviBro record?', 'Yes.  Record from the guide, every episode of a show, or at a set time, to the box, a USB drive or a network share.']
+  ],
+  related: ['tivimate-for-lg-tv', 'features', 'how-to-install']
+},
+
+// ------------------------------------------------------------------------------------------------
+{
   slug: 'android-test', footer: 'Test on Google Play', crumb: 'Test the Android app',
   title: 'Test the TiviBro Android app on Google Play',
   description: 'Help test TiviBro for Android on Google Play: join the tester group, opt in, and install the remote, TV guide and setup app for TiviBro on LG webOS TVs.',

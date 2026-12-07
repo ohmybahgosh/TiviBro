@@ -8,6 +8,7 @@
 - **[All] Blue in Movies, Shows and My media reaches every setting**: Settings opened there has "All settings" under the way back, for the other sections.
 - **[Android TV] Buttons for the box's own remote**: TiviBro asks the box which remote is connected (Fire TV, Shield, onn, Chromecast and Google TV, or any other) and offers and shows hints for only the buttons it has.  Menu (≡) opens the options menu and Hold Menu stream info or a show's details; the star button on onn and Google TV remotes is Favorite; Hold Back goes between the guide and the channel list.  Settings > Remote and buttons names the remote.  Colour buttons no longer show on a box whose remote has none, even after a restore from an LG TV.
 - **[Phone app] The remote matches the TV or box**: on an Android TV box the phone app's remote and the home-screen widget have Menu and the star button where an LG remote has Info and the colour buttons.
+- **[Website] A TiviMate alternative page**: tivibro.app/tivimate-alternative compares what TiviMate Premium charges for with TiviBro, says plainly that TiviBro provides no channels, and shows how to move over.
 - **[All] Favorites the provider dropped say so**: when the provider's list no longer has the channels in Favorites (or one of your own groups), the group says they come back by themselves when the provider sends them again, instead of "No Favorites yet".  They're kept.
 
 ## 0.6.0 (alpha 288, 2026-12-07)
