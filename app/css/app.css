@@ -24,7 +24,7 @@ body.full #app{visibility:hidden}
 
 .view{flex:1;display:flex;min-height:0;padding:40px 56px 0 152px}
 .hints{height:64px;flex:none;display:flex;align-items:center;gap:36px;padding:0 56px 0 152px;color:var(--muted);font-size:23px;font-weight:600}
-.hints b{display:inline-block;width:20px;height:20px;border-radius:5px;margin-right:10px;vertical-align:-3px}
+.hints b{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:10px;vertical-align:-2px}
 .hints{overflow:hidden}
 .hints.tight{gap:22px;font-size:20px}
 .k-red{background:#d6453d}.k-green{background:#3fa85f}.k-yellow{background:#e0b630}.k-blue{background:#3d79d6}
@@ -76,7 +76,16 @@ body.nums-mono,body.nums-mono input{font-family:"TiviBro Mono Digits","LG Smart 
 .vlist .empty{position:absolute;top:24px;left:20px;right:20px;color:var(--muted);white-space:normal}
 
 /* preview + info */
-.preview-slot{width:612px;height:344px;background:#000;border-radius:12px}
+.preview-slot{width:612px;height:344px;background:var(--panel);border-radius:12px;position:relative;overflow:hidden}
+/* Before the picture plays there (views.js previewCard): the channel's logo or initials, and how to play it. */
+.ps-card{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.ps-logo{width:132px;height:132px;border-radius:26px;background:var(--raised);display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:900;color:var(--text);overflow:hidden}
+.ps-logo img{max-width:104px;max-height:104px;object-fit:contain}
+.ps-hint{padding:8px 18px;border-radius:999px;background:var(--ink);border:1px solid var(--line);font-size:19px;color:var(--muted);white-space:pre}
+.info-next{border-top:1px solid var(--line);padding-top:10px}
+.info-next:empty{display:none}
+.info-next .in-row{display:flex;gap:16px;padding:5px 0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-next .in-t{flex:none;width:112px;color:var(--muted);font-variant-numeric:tabular-nums}
 .info-now{margin-top:26px;font-size:30px;font-weight:600}
 .info-now small{display:block;font-size:22px;color:var(--muted);font-weight:400;margin-top:4px}
 .info-now p{font-size:22px;color:var(--muted);font-weight:400;margin-top:12px;max-height:200px;overflow:hidden}
@@ -114,7 +123,22 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 .osd{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:40px 80px 56px;background:linear-gradient(transparent,rgba(7,9,18,.92) 40%)}
 .osd-top{display:flex;align-items:baseline;gap:24px}
 /* The channel's logo before its number and name (discussion #239; Settings > Playback can turn it off). */
-.osd-chlogo{align-self:center;height:64px;max-width:150px;object-fit:contain;border-radius:10px}
+.osd-chlogo{align-self:center;height:88px;max-width:190px;object-fit:contain;border-radius:14px;padding:8px;background:rgba(255,255,255,.07)}
+/* Watched live (views.js osdLive): LIVE by the channel, the programme's name large, its times either side of the bar,
+   and Up next as a card on the right. */
+.osd-live{display:none;align-self:center;padding:3px 12px;border-radius:7px;background:var(--air);color:#fff;font-size:18px;font-weight:800;letter-spacing:1px}
+.osd.live .osd-live{display:inline-block}
+.osd-barrow{display:flex;align-items:center;gap:18px;margin-top:12px}
+.osd-barrow .bar{flex:1;margin-top:0!important}
+.osd-t{font-size:22px;font-weight:600;color:var(--muted);white-space:pre;font-variant-numeric:tabular-nums}
+.osd-t:empty{display:none}
+/* Positioned, not a CSS grid: webOS 4's browser has none.  The card sits in the room kept on the right. */
+.osd.live .osd-prog{padding-right:480px}
+.osd.live .osd-now{font-size:44px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.osd.live .osd-next{position:absolute;right:0;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);margin:0;width:440px;padding:16px 22px;border-radius:16px;background:rgba(20,26,46,.82);border:2px solid var(--line);color:var(--text)}
+.osd.live .osd-next:empty{display:none}
+.osd-next small{display:block;font-size:17px;font-weight:700;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
+.osd-next b{display:block;font-size:26px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .osd-num{font-size:40px;color:var(--accent-text);font-variant-numeric:tabular-nums}
 .osd-name{font-size:44px;font-weight:700}
 .osd-logo{display:block;max-width:560px;max-height:110px;margin-bottom:6px;filter:drop-shadow(0 4px 16px rgba(0,0,0,.7))}
@@ -233,7 +257,10 @@ body:not(.full) .zap-sides{display:none}
 /* Now, as TiviMate draws it: one thin, soft line over the programmes, the whole height of the guide, from a
    small dot on the time bar.  Thin and a little see-through, so crossing a title doesn't distract. */
 .gnow{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);opacity:.8;z-index:3;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-.gnowh{position:absolute;bottom:3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--accent);top:auto!important}
+.gnowh{position:absolute;bottom:2px;transform:translateX(-50%);padding:1px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.4;top:auto!important;z-index:2;white-space:nowrap}
+/* What's on now stands out from the rest of the row: its name bold, the programmes still to come a little quieter. */
+.gp.now .gt{font-weight:700}
+.gp:not(.now):not(.past):not(.focus) .gt{opacity:.8}
 .gnow::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(255,255,255,.4)}  /* a lighter shade of the accent, so it shows on the selected programme too */
 /* guide top: details left, preview window right */
 .guide-top{display:flex;gap:40px;height:300px;flex:none;padding:6px 0 14px}
@@ -431,7 +458,21 @@ body.pointer .set-preview{cursor:pointer}
 .mi.focus small{color:var(--on-accent-dim)}
 .modal input{width:100%;background:var(--ink);border:2px solid var(--accent);color:var(--text);font:inherit;padding:14px 18px;border-radius:8px;outline:none;margin-bottom:18px}
 
-.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;background:var(--raised);padding:16px 32px;border-radius:40px;font-size:24px}
+/* A message: an icon for its kind, the words, Undo where it has one, and a line along the bottom that runs out as it
+   goes (util.js toast).  Flat colours only: it shows over video. */
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;background:var(--raised);border:2px solid var(--line);padding:14px 28px 16px 16px;border-radius:18px;font-size:24px;display:flex;align-items:center;gap:16px;overflow:hidden;max-width:1500px}
+.toast .t-ic{flex:none;width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(91,140,255,.18)}
+.toast .t-ic svg{width:22px;height:22px;fill:none;stroke:#8fb2ff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.toast.t-ok .t-ic{background:rgba(61,220,151,.16)} .toast.t-ok .t-ic svg{stroke:var(--ok)}
+.toast.t-warn .t-ic{background:rgba(242,179,61,.16)} .toast.t-warn .t-ic svg{stroke:var(--warn)}
+.toast .t-undo{flex:none;margin-left:10px;font-size:21px;color:var(--muted);white-space:nowrap}
+.toast .t-undo b{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.toast .t-line{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#8fb2ff;transform-origin:left center;animation:t-line linear forwards}
+.toast.t-ok .t-line{background:var(--ok)} .toast.t-warn .t-line{background:var(--warn)}
+@keyframes t-line{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* A button's name in a hint, as a key cap ("[OK] Watch"; ui.js hintBody); colour buttons are round dots. */
+kbd.kc{display:inline-block;min-width:34px;padding:1px 9px;margin-right:4px;border-radius:7px;background:var(--raised);border:1px solid var(--line);color:var(--text);font:inherit;font-size:.8em;font-weight:800;line-height:1.5;text-align:center;vertical-align:1px}
+.osd-keys kbd.kc{background:rgba(29,37,64,.9)}
 /* Full screen: near the top, clear of the subtitles (discussion #35) and below the buffer pill. */
 body.full .toast{bottom:auto;top:118px}
 
@@ -494,7 +535,7 @@ body.dimpast .gp.past{color:var(--dim)}
 
 /* fullscreen button legend */
 .osd-keys{display:flex;flex-wrap:wrap;gap:12px 34px;margin-top:22px;font-size:22px;color:var(--muted)}
-.osd-keys b{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:10px;vertical-align:-2px}
+.osd-keys b{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:10px;vertical-align:-2px}
 /* pointer (Magic Remote) */
 body.pointer .clickable,body.pointer .tab,body.pointer .row,body.pointer .opt,body.pointer .mi,body.pointer .grow,body.pointer .btn,body.pointer .set-nav>div{cursor:pointer}
 body.pointer .clickable:hover{color:var(--text)}
@@ -1185,7 +1226,9 @@ body.focus-ring .media-tile.sel .media-art{box-shadow:0 0 0 5px var(--accent),0 
 .media-tile.sel .media-tile-title{color:var(--text)}
 /* My media and the Movies and Shows homes: the ring sits clear of the title under the poster, as in Plex (Bob, Dec 1: the
    poster grew 6 % and its ring touched the name).  No growing, and a little more room above the name. */
-#viewMedia .media-tile.sel .media-art,.vod-home .media-tile.sel .media-art{transform:none}
+#viewMedia .media-tile.sel .media-art{transform:none}
+/* Movies and Shows: the poster in focus lifts a little (a transform: cheap on a TV). */
+.vod-home .media-tile.sel .media-art{transform:translateY(-8px)}
 #viewMedia .media-tile-title,.vod-home .media-tile-title{margin-top:18px}
 .media-tile-year{font-size:19px;color:var(--dim);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-live .media-tile-year{color:var(--accent-text)}

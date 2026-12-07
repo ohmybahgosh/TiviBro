@@ -4,7 +4,7 @@
 
 **Search** in the menu finds channels and programmes in the guide (now, later today, the coming days and on catch-up) as you type, and also your Movies and Shows.  Below the box, **Everything**, **On now**, **Coming up**, **Replays**, **Channels**, **Movies** and **Shows** narrow the results (**◀ ▶** on that row).  **Settings > Appearance > Search** turns channels and the guide, movies and shows in Search on or off, each on its own, and **Yellow** on the Movies or Shows home searches only that kind.  Each programme shows once, even when several copies of the channel carry it, with **Today**, **Tomorrow** or the day and its time.  **OK** watches, replays, opens a show's episodes, or sets a reminder (**OK** again cancels it); **Hold OK** gives channel options.  **Yellow** adds what you typed to your [watchlist](Watchlist).  A channel you were watching keeps playing in the top corner; **Hold OK** on the filters goes back to it in fullscreen.
 
-With the box empty, your last 10 searches are listed: **OK** searches again, and **Red** (or **Hold OK**) removes one or clears the list.
+With the box empty, your last 10 searches are listed: **OK** searches again, and **Red** (or **Hold OK**) removes one or clears the list.  After them comes what's on now on your Favorites, ready to watch.
 
 Programmes that have what you typed only in their **description** come after the rest, a moment later, with the words around it: **lions** finds the local station whose "NFL Football" is "Minnesota Vikings at Detroit Lions".
 

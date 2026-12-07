@@ -301,7 +301,7 @@ The **Channels** screen (in the side menu when **Channels screen in the menu** i
 
 ### Watching fullscreen
 
-- **▲ ▼** or **CH + / CH −** change channel.  An info bar shows the channel, what's on now and next, and how far into the programme you are.  Pressed again while that bar is up, they keep changing channel.  With the bar opened yourself (**Info**, or **▶**), **▲** moves onto its timeline on a channel you can go back on (catch-up, the rewind buffer or a recording).
+- **▲ ▼** or **CH + / CH −** change channel.  An info bar shows the channel (**LIVE** when you're watching it live), what's on now with its start and end either side of the bar and the minutes left, and **Up next** in a card on the right.  It names six buttons at most, then **+4  more on Info**: the button that opens the full info, which names them all.  Pressed again while that bar is up, they keep changing channel.  With the bar opened yourself (**Info**, or **▶**), **▲** moves onto its timeline on a channel you can go back on (catch-up, the rewind buffer or a recording).
 - **The screensaver waits.**  While a channel, a movie or episode, My media or catch-up plays, TiviBro asks the TV to hold off its screensaver (a homebrew one such as Aerial too).  It also waits for a minute and a half after something last played (so a reconnect or a channel that won't play doesn't let it in), and for 3 minutes after you last pressed a button, including on the phone app, whose presses the TV doesn't count.  When nothing plays, playback is paused, or you are in another app, TiviBro's own [screensaver](#screensaver) comes on (and holds the TV's back for its first hour); with it turned off, the TV's screensaver comes on as usual.
 - **▶** shows the full programme info.  **Yellow** jumps back to the last channel.  **Green** goes back to the TV guide.
 - **Hold OK** (or **OK > Channel guide**) lays the channel guide over the video: the group's channels with what's on now.  **OK** on another channel switches to it and keeps the channel guide open so you can keep browsing; **OK** on the channel that's already playing closes it.  **◀ ▶** change group.
@@ -807,7 +807,7 @@ Watch your Jellyfin servers in TiviBro, laid out exactly as the Plex tab.  **Jel
 
 **Search** in the menu finds channels and programmes in the guide (now, later today, the coming days and on catch-up) as you type, and also your Movies and Shows.  Below the box, **Everything**, **On now**, **Coming up**, **Replays**, **Channels**, **Movies** and **Shows** narrow the results (**◀ ▶** on that row).  **Settings > Appearance > Search** turns channels and the guide, movies and shows in Search on or off, each on its own, and **Yellow** on the Movies or Shows home searches only that kind.  Each programme shows once, even when several copies of the channel carry it, with **Today**, **Tomorrow** or the day and its time.  **OK** watches, replays, opens a show's episodes, or sets a reminder (**OK** again cancels it); **Hold OK** gives channel options.  **Yellow** adds what you typed to your [watchlist](#watchlist).  A channel you were watching keeps playing in the top corner; **Hold OK** on the filters goes back to it in fullscreen.
 
-With the box empty, your last 10 searches are listed: **OK** searches again, and **Red** (or **Hold OK**) removes one or clears the list.
+With the box empty, your last 10 searches are listed: **OK** searches again, and **Red** (or **Hold OK**) removes one or clears the list.  After them comes what's on now on your Favorites, ready to watch.
 
 Programmes that have what you typed only in their **description** come after the rest, a moment later, with the words around it: **lions** finds the local station whose "NFL Football" is "Minnesota Vikings at Detroit Lions".
 
@@ -824,7 +824,7 @@ Movies and shows are searchable without opening **Movies** or **Shows** first: S
 
 **Hold OK** on any channel (in the guide, the channel list or fullscreen with **Red**):
 
-- **Add to Favorites** puts it in Favorites.
+- **Add to Favorites** puts it in Favorites.  While the message says so, **Yellow** undoes it (taking one out of Favorites by mistake too).
 - **Select multiple…** (in the channel list) lets you copy, favorite or hide several channels at once.
 - **Copy to group** adds it to another group, one of your own (make one under **Settings > Channels and groups > New group…**) or one of the provider's, and it stays where it was.  **Move to group** takes it out of the group you're in and puts it in another: a sports channel the provider put in Movies goes to its Sports group.  Both work on several channels at once from **Select multiple…**, and the web editor has the same.
 - **Hide channel** removes it from the lists.  Hidden items come back from **Settings > Channels and groups**, or show them dimmed with **Show hidden items in lists**.

@@ -3904,5 +3904,12 @@ I18n.add('ru', {
   "This box's remote": "Пульт этой приставки",
   "TiviMate-style": "Как в TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "То, что делают цветные кнопки,: на Меню, звёздочке, удержании OK и удержании Назад",
-  "{x}, changed": "{x}, изменён"
+  "{x}, changed": "{x}, изменён",
+  "OK  plays it here, OK again for fullscreen": "OK  воспроизводит здесь, ещё раз OK: на весь экран",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "Введите канал, передачу, фильм или сериал, актёра или команду.",
+  "more on {x}": "ещё на {x}",
+  "{n} min left": "осталось {n} мин",
+  "Added to Favorites": "Добавлено в избранное",
+  "Removed from Favorites": "Удалено из избранного",
+  "Back in Favorites": "Снова в избранном"
 });

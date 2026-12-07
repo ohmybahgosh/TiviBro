@@ -167,7 +167,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
       return { off, bars: bars.length, shade: shade.length, over: +getComputedStyle(nl).zIndex > 0, w: nl.offsetWidth, dot: dot.borderRadius, cr: cr ? getComputedStyle(cr).borderTopRightRadius : 'none', fade: cr ? getComputedStyle(cr.querySelector('.gt')).webkitMaskImage || getComputedStyle(cr.querySelector('.gt')).maskImage : '', lift: sel ? getComputedStyle(sel).boxShadow : '' };
     });
     const pol = await nowAt();
-    ok('what is on now: one thin line over the programmes from a dot on the time bar, a light shade up to it, no bar', pol.over && pol.w <= 3 && /50%/.test(pol.dot) && pol.bars === 0 && pol.shade > 0, JSON.stringify(pol));
+    ok('what is on now: one thin line over the programmes from a NOW pill on the time bar, a light shade up to it, no bar', pol.over && pol.w <= 3 && /999px/.test(pol.dot) && pol.bars === 0 && pol.shade > 0, JSON.stringify(pol));
     await ev(() => { Store.settings.nowStyle = 'fill'; Views.applyLook(); }); await wait(400);
     const bar = await nowAt();
     ok('Line and progress bar: each bar ends at the now line', bar.bars > 0 && !bar.off.length, JSON.stringify(bar));

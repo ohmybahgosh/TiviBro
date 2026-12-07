@@ -3820,5 +3820,12 @@ I18n.add('hi', {
   "This box's remote": "इस बॉक्स का रिमोट",
   "TiviMate-style": "TiviMate जैसा",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "रंगीन बटन का काम मेन्यू, स्टार, OK दबाए रखने और Back दबाए रखने पर",
-  "{x}, changed": "{x}, बदला गया"
+  "{x}, changed": "{x}, बदला गया",
+  "OK  plays it here, OK again for fullscreen": "OK  यहीं चलाता है, फ़ुलस्क्रीन के लिए फिर OK",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "कोई चैनल, कार्यक्रम, फ़िल्म या शो, अभिनेता या टीम लिखें।",
+  "more on {x}": "{x} पर और",
+  "{n} min left": "{n} मिनट बाकी",
+  "Added to Favorites": "पसंदीदा में जोड़ा गया",
+  "Removed from Favorites": "पसंदीदा से हटाया गया",
+  "Back in Favorites": "फिर से पसंदीदा में"
 });

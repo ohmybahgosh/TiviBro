@@ -3820,5 +3820,12 @@ I18n.add('hr', {
   "This box's remote": "Daljinski ovog boxa",
   "TiviMate-style": "Kao TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Ono što rade tipke u boji ide na Izbornik, zvjezdicu, držanje OK i držanje Natrag",
-  "{x}, changed": "{x}, promijenjeno"
+  "{x}, changed": "{x}, promijenjeno",
+  "OK  plays it here, OK again for fullscreen": "OK  reproducira ovdje, ponovno OK za cijeli zaslon",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "Upiši kanal, emisiju, film ili seriju, glumca ili momčad.",
+  "more on {x}": "više na {x}",
+  "{n} min left": "još {n} min",
+  "Added to Favorites": "Dodano u favorite",
+  "Removed from Favorites": "Uklonjeno iz favorita",
+  "Back in Favorites": "Opet u favoritima"
 });

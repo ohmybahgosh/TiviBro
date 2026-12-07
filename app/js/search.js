@@ -160,17 +160,26 @@ var Search = (function () {
     var list = U.el('div', 'vlist search-list');
     wrap.appendChild(list);
     v.appendChild(wrap);
-    vl = new VList(list, { render: render, empty: 'Type a channel, movie or show name.', visible: 9,
+    vl = new VList(list, { render: render, empty: 'Type a channel, a programme, a movie or show, an actor or a team.', visible: 9,
       onHover: function () { if (zone !== 'list') { zone = 'list'; paint(); } }, onClick: function () { UI.press('ok'); } });
     input.addEventListener('input', function () { picked = -1; });
     input.addEventListener('input', U.debounce(run, 300));
     built = true;
   }
 
+  /* Before anything is typed: your past searches, then what's on now on your Favorites (up to 8), so there is
+     something to pick straight away. */
   function history() {
-    var h = Store.settings.searchHistory || [];
-    vl.empty = 'Type a channel, movie or show name.';
-    vl.setItems(h.map(function (x) { return { hist: x }; }), 0);
+    var h = Store.settings.searchHistory || [], items = h.map(function (x) { return { hist: x }; });
+    if (on('live')) {
+      var favs = L.FAV ? L.channels(L.FAV) : [], n = 0;
+      for (var i = 0; i < favs.length && n < 8; i++) {
+        var c = favs[i], nn = visible(c) ? Epg.nowNext(c) : null;
+        if (nn && nn.now && !nn.now.up && !nn.now.ended) { items.push({ c: c, p: nn.now }); n++; }
+      }
+    }
+    vl.empty = 'Type a channel, a programme, a movie or show, an actor or a team.';
+    vl.setItems(items, 0);
   }
 
   function setFilter(f) { filter = f; paintChips(); if (input.value.trim().length >= 2) run(); }

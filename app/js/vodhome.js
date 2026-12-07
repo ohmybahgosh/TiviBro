@@ -13,16 +13,16 @@ var VodHome = (function () {
   function T(x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : x; }
   var $ = function (id) { return document.getElementById(id); };
   var built = false, open_ = false, kind = 'movie', A = null, shelves = [], at = 0, pos = {}, views = [], bdImg = null, mode = 'home', wall = null, wallAt = 0, imgs = [], imgBusy = 0;
-  var TILE_STEP = 272, VIS = 7, POOL = VIS + 2, ROW_H = 492, WALL_COLS = 6, WALL_ROW = 470, size = 'large';
+  var TILE_STEP = 272, VIS = 7, POOL = VIS + 2, ROW_H = 524, WALL_COLS = 6, WALL_ROW = 470, size = 'large';
   /* Poster size (Settings > Movies and shows > Poster size, and Red here; discussion #184).  Each size
      moves the posters (step), how many are on screen (vis), a shelf's height (row) and the wall's rows; the CSS
      (.vod-home.ps-medium, .ps-small) sizes the posters and, for the smaller ones, makes the title at the top
      shorter so more shelves show: Large one shelf and the next one's name, Medium a shelf and half the next,
-     Small about two. */
+     Small about two.  Each row leaves about 30 px between a poster's year line and the next shelf's name. */
   var SIZES = {
-    large: { step: 272, vis: 7, row: 492, cols: 6, wrow: 470 },
-    medium: { step: 220, vis: 8, row: 452, cols: 8, wrow: 420 },
-    small: { step: 182, vis: 10, row: 398, cols: 9, wrow: 360 }
+    large: { step: 272, vis: 7, row: 524, cols: 6, wrow: 470 },
+    medium: { step: 220, vis: 8, row: 470, cols: 8, wrow: 420 },
+    small: { step: 182, vis: 10, row: 412, cols: 9, wrow: 360 }
   };
   // The size picked, applied: a new size empties the shelves' and the wall's tiles, which draw() and drawWall() make again.
   function applySize() {

@@ -451,6 +451,14 @@ var Epg = (function () {
     return { now: now, next: next };
   }
 
+  // The next [n] programmes after what's on now (the Channels screen's "later" lines): [] while the guide loads.
+  function upcoming(ch, n) {
+    var list = request(ch), t = Date.now(), out = [];
+    if (!list) return out;
+    for (var i = 0; i < list.length && out.length < n; i++) if (list[i].s > t && list[i].e > list[i].s) out.push(list[i]);
+    return out;
+  }
+
   /* ---------- XMLTV worker ---------- */
   function workerMain() {
     // norm() and pubKeys() arrive as self.norm and self.pubKeys (see work()): the release build
@@ -1659,7 +1667,7 @@ var Epg = (function () {
   }
 
   return { _flag: { progFlag: progFlag, readFlag: readFlag },
-    untangle: untangle, pastOf: pastOf, pubPick: function (miss) { return pubPick(miss); }, init: init, request: request, nowNext: nowNext, search: search, during: during, findDesc: findDesc, keyOf: keyOf, epgId: epgId, assign: assign, rankGuide: rankGuide, nowOn: nowOn, norm: norm, desc: desc, snippets: snippets,
+    untangle: untangle, pastOf: pastOf, pubPick: function (miss) { return pubPick(miss); }, init: init, request: request, nowNext: nowNext, upcoming: upcoming, search: search, during: during, findDesc: findDesc, keyOf: keyOf, epgId: epgId, assign: assign, rankGuide: rankGuide, nowOn: nowOn, norm: norm, desc: desc, snippets: snippets,
     get inHelper() { return hMode; },
     // A channel's guide id as its own playlist's guide names it (without an alias's playlist id).
     guideId: function (ch) { var id = epgId(ch); return id ? bare(id) : ''; },

@@ -4410,5 +4410,12 @@ I18n.add('pt-BR', {
   "This box's remote": "Controle deste box",
   "TiviMate-style": "Estilo TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "O que os botões coloridos fazem vai para Menu, a estrela, segurar OK e segurar Voltar",
-  "{x}, changed": "{x}, alterado"
+  "{x}, changed": "{x}, alterado",
+  "OK  plays it here, OK again for fullscreen": "OK  reproduz aqui, OK de novo para tela cheia",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "Digite um canal, um programa, um filme ou série, um ator ou um time.",
+  "more on {x}": "mais em {x}",
+  "{n} min left": "faltam {n} min",
+  "Added to Favorites": "Adicionado aos Favoritos",
+  "Removed from Favorites": "Removido dos Favoritos",
+  "Back in Favorites": "De volta aos Favoritos"
 });

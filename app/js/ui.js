@@ -91,6 +91,8 @@ var UI = (function () {
       }
     }
     if (typeof Awake !== 'undefined' && Awake.touch) Awake.touch();       // in use: the screensaver waits (issue #58)
+    // Yellow while a message offers Undo (U.toast with undo): it undoes that, whatever Yellow does on the screen.
+    if (a === 'yellow' && !modalH && U.undoNow && U.undoNow()) { inKey = false; return; }
     if (typeof Log !== 'undefined' && Log.stillHere) Log.stillHere();  // a button after the TV asked about exiting: the answer was no
     if (Log.sinking) Log.debug('key', a + (modalH ? '  (dialog)' : '') + '  tab=' + (window.Views ? Views.tab : '?') + (window.Views && Views.zone ? ' zone=' + Views.zone : '') + (window.Views && Views.full ? ' fullscreen' : ''));
     try { h(a, e); }
@@ -538,15 +540,23 @@ var UI = (function () {
       var s = U.el('span');
       var key = x[2] || x[0];
       if (key) { s.setAttribute('data-key', key); s.className = 'clickable'; }
-      if (x[0]) { var b = U.el('b', 'k-' + x[0]); s.appendChild(b); }
       // A whole hint in the language, else its parts ("Back  Guide": the button, then what it does).
       var tx = T(x[1]);
       if (tx === x[1] && String(x[1]).indexOf('  ') > 0) tx = String(x[1]).split('  ').map(T).join('  ');
-      s.appendChild(document.createTextNode(tx));
+      hintBody(s, COLORS[x[0]] ? x[0] : '', tx);
       h.appendChild(s);
     });
     lastFirst = h.firstChild;
     fitSoon();
+  }
+  /* One hint's look, the same in the bottom bar and the player's panel: a colour button as its dot, else the
+     button's name before two spaces as a key cap ("OK  Watch": [OK] Watch).  [tx] is already in the language. */
+  function hintBody(s, color, tx) {
+    tx = String(tx == null ? '' : tx);
+    if (color) { s.appendChild(U.el('b', 'k-' + color)); s.appendChild(document.createTextNode(tx)); return; }
+    var at = tx.indexOf('  ');
+    if (at > 0 && at <= 14) { s.appendChild(U.el('kbd', 'kc', tx.slice(0, at))); s.appendChild(document.createTextNode(' ' + tx.slice(at + 2).replace(/^ +/, ''))); return; }
+    s.appendChild(document.createTextNode(tx));
   }
   /* Measured once the key's work is done, just before the screen is drawn (a frame), not in the middle of it:
      measuring there makes the TV lay out the whole page twice per key. */
@@ -622,6 +632,6 @@ var UI = (function () {
     icon: function (n) { return MICONS[n] ? '<svg viewBox="0 0 24 24">' + MICONS[n] + '</svg>' : ''; },
     rehint: function () { hints(lastHints); },   // again in a new language
     menu: menu, prompt: prompt, confirm: confirm, pin: pin, clock: clock, panel: panel, set onClose(f) { onClose = f; },
-    captureNext: function (fn) { capture = fn; }, close: close, hints: hints
+    captureNext: function (fn) { capture = fn; }, close: close, hints: hints, hintBody: hintBody
   };
 })();

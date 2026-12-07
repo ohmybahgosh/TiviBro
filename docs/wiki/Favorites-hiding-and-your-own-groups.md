@@ -4,7 +4,7 @@
 
 **Hold OK** on any channel (in the guide, the channel list or fullscreen with **Red**):
 
-- **Add to Favorites** puts it in Favorites.
+- **Add to Favorites** puts it in Favorites.  While the message says so, **Yellow** undoes it (taking one out of Favorites by mistake too).
 - **Select multiple…** (in the channel list) lets you copy, favorite or hide several channels at once.
 - **Copy to group** adds it to another group, one of your own (make one under **Settings > Channels and groups > New group…**) or one of the provider's, and it stays where it was.  **Move to group** takes it out of the group you're in and puts it in another: a sports channel the provider put in Movies goes to its Sports group.  Both work on several channels at once from **Select multiple…**, and the web editor has the same.
 - **Hide channel** removes it from the lists.  Hidden items come back from **Settings > Channels and groups**, or show them dimmed with **Show hidden items in lists**.

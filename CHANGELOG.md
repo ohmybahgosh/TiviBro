@@ -5,6 +5,13 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[All] Remote profiles**: Settings > Remote and buttons starts with Remote profile, a whole set of buttons at once: the device's own remote, Magic Remote, Box remote with no colour buttons, TiviMate-style (OK opens the channel list) and Minimal / kids (channels and little else).  The order suits the device, and the one that fits the connected remote is marked, so a box with a Magic Remote paired lists that first.  Picking one asks before it replaces buttons you changed.
+- **[All] A cleaner fullscreen info bar**: LIVE by the channel, the programme's name large with its start and end either side of the bar and the minutes left, Up next in a card, and six buttons named at most, then "+4 more on Info" (the full info names them all).
+- **[All] Button hints look like buttons**: OK, Back and the arrows show as key caps and the colour buttons as dots, on every screen.
+- **[All] Messages say what kind they are**: an icon (done, a note, a problem) and a line that runs out as the message goes.  Adding or removing a favorite offers Yellow to undo it.
+- **[All] The guide marks now with a NOW pill**, what's on now has its name in bold, and the time under the pill steps aside.
+- **[All] Channels screen**: the window shows the channel's logo and how to play it before anything plays (no black box), each channel says until when its programme runs, and the next three programmes are listed under what's on.
+- **[All] Search before you type** lists what's on now on your Favorites after your past searches.
+- **[All] Movies and Shows**: a little more room between shelves (a poster's year line no longer touches the next shelf's name), and the poster in focus lifts.
 - **[All] The screensaver comes over Settings with a channel in the corner**: the channel playing in the corner of Settings or Search kept the screensaver away for good.  Now it comes after the usual wait with no button pressed on the remote or the phone app; the channel stops while it shows and plays in the corner again once you're back.
 - **[All] Each Settings section has its own icon colour**: the 23 tiles on the Settings home each keep one colour in every theme, so a section is quick to spot.
 - **[Android TV] The update offer says what's new**: a box's offer to install an update, and Settings > System, showed "No notes for this release"; they show the release's notes now.

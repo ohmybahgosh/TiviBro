@@ -3835,5 +3835,12 @@ I18n.add('de', {
   "This box's remote": "Fernbedienung dieser Box",
   "TiviMate-style": "Wie TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Was die Farbtasten tun, liegt auf Menü, dem Stern, OK halten und Zurück halten",
-  "{x}, changed": "{x}, geändert"
+  "{x}, changed": "{x}, geändert",
+  "OK  plays it here, OK again for fullscreen": "OK  spielt ihn hier ab, OK erneut für Vollbild",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "Gib einen Sender, eine Sendung, einen Film oder eine Serie, einen Schauspieler oder ein Team ein.",
+  "more on {x}": "mehr unter {x}",
+  "{n} min left": "noch {n} Min.",
+  "Added to Favorites": "Zu Favoriten hinzugefügt",
+  "Removed from Favorites": "Aus Favoriten entfernt",
+  "Back in Favorites": "Wieder in Favoriten"
 });

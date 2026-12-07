@@ -210,13 +210,48 @@ var U = (function () {
   function getJSON(url, timeout, label, always) { return request(url, { timeout: timeout, label: label, always: !!always }).promise; }
   function getText(url, timeout, label) { return request(url, { timeout: timeout, text: true, label: label }).promise; }
 
-  var toastT = 0;
-  function toast(msg, ms) {
-    var t = $('toast');
-    t.textContent = typeof I18n !== 'undefined' ? I18n.t(msg) : msg;
-    t.classList.remove('hidden');
+  // Messages (the toast): its timer, and the undo a message may offer (toast's o.undo).
+  var toastT = 0, undoFn = null, undoUntil = 0;
+  var WARN_RE = /\b(couldn'?t|can'?t|cannot|failed|fails|didn'?t|doesn'?t|isn'?t|won'?t|not |no longer|error|refused|unavailable|wrong|too many|offline)/i;
+  var OK_RE = /^(added|saved|recording|recorded|restored|done|copied|sent|installed|learned|moved|renamed|connected|paired|downloaded|deleted|removed|cleared|turned on|buttons set|set for|reminder set)\b/i;
+  var TOAST_ICON = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>' };
+  function toastKind(msg, o) {
+    if (o && TOAST_ICON[o.kind]) return o.kind;
+    var m = String(msg || '');
+    return WARN_RE.test(m) ? 'warn' : OK_RE.test(m) ? 'ok' : 'info';
+  }
+  /* A message: One look everywhere: an icon for the kind of message, the words, and a line along the bottom that runs out
+     as the message goes.  [o]: {kind: 'ok' | 'info' | 'warn', undo: fn}.  Without a kind it's guessed from the
+     English words (a failure warns, something done is ok).  With undo, and a remote with colour buttons, Yellow
+     undoes it while the message shows (ui.js asks undoNow before the screen's own Yellow). */
+  function toast(msg, ms, o) {
+    var t = $('toast'); if (!t) return;
+    ms = ms || 2600;
+    var kind = toastKind(msg, o), text = typeof I18n !== 'undefined' ? I18n.t(msg) : msg;
+    t.className = 'toast t-' + kind; t.innerHTML = '';
+    var ic = document.createElement('span'); ic.className = 't-ic';
+    ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TOAST_ICON[kind] + '</svg>';
+    var tx = document.createElement('span'); tx.className = 't-tx'; tx.textContent = text;
+    t.appendChild(ic); t.appendChild(tx);
+    undoFn = o && typeof o.undo === 'function' ? o.undo : null; undoUntil = undoFn ? Date.now() + ms : 0;
+    if (undoFn && typeof Keymap !== 'undefined' && Keymap.colors && Keymap.colors()) {
+      var u = document.createElement('span'); u.className = 't-undo';
+      u.innerHTML = '<b class="k-yellow"></b>'; u.appendChild(document.createTextNode(typeof I18n !== 'undefined' ? I18n.t('Undo') : 'Undo'));
+      t.appendChild(u);
+    }
+    // The line runs out in the time the message shows (restarted for each message: a new element).
+    var line = document.createElement('i'); line.className = 't-line'; line.style.animationDuration = ms + 'ms';
+    t.appendChild(line);
     clearTimeout(toastT);
-    toastT = setTimeout(function () { t.classList.add('hidden'); }, ms || 2600);
+    toastT = setTimeout(function () { t.classList.add('hidden'); undoFn = null; }, ms);
+  }
+  // Yellow while a message with undo shows: undo it (true: the press is used up).
+  function undoNow() {
+    if (!undoFn || Date.now() > undoUntil) { undoFn = null; return false; }
+    var f = undoFn; undoFn = null; clearTimeout(toastT);
+    var t = $('toast'); if (t) t.classList.add('hidden');
+    f();
+    return true;
   }
 
   /* A notice nobody asked for just now (the watchlist setting a reminder, say).  While a movie or episode
@@ -309,5 +344,5 @@ var U = (function () {
     watchedFrac: watchedFrac, isWatchedAt: isWatchedAt, tvdbCredit: tvdbCredit,
     lines: lines, sdh: sdh, notice: notice, hsl: hsl, luminance: luminance, onColor: onColor, mix: mix,
     runtime: runtime, secretShape: secretShape, KEY: KEY, $: $, el: el, clamp: clamp, debounce: debounce, hhmm: hhmm, day: day, dateShort: dateShort, tvLocale: tvLocale, LANGS: LANGS, lang: lang, hash: hash,
-    b64utf8: b64utf8, request: request, readJSON: readJSON, httpSays: httpSays, getJSON: getJSON, getText: getText, toast: toast, idle: idle, pad: pad, loc: loc };
+    b64utf8: b64utf8, request: request, readJSON: readJSON, httpSays: httpSays, getJSON: getJSON, getText: getText, toast: toast, undoNow: undoNow, idle: idle, pad: pad, loc: loc };
 })();

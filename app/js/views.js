@@ -274,7 +274,8 @@ var Views = (function () {
     var nn = locked ? null : Epg.nowNext(c);
     if (locked) { txt(row._s, 'Locked'); row._p.style.display = 'none'; }
     else if (nn && nn.now) {
-      txt(row._s, nn.now.t);
+      // What's on, and until when ("World Tonight  ·  until 9:00pm") while it's on.
+      txt(row._s, nn.now.up || nn.now.ended ? nn.now.t : nn.now.t + '  ·  ' + T('until {x}', { x: U.hhmm(nn.now.e) }));
       var w = Math.round(100 * (Date.now() - nn.now.s) / (nn.now.e - nn.now.s)) + '%'; if (row._pi.style.width !== w) row._pi.style.width = w;
       row._p.style.display = nn.now.up || nn.now.ended ? 'none' : '';
     } else { txt(row._s, nn ? '' : ' '); row._p.style.display = 'none'; }
@@ -758,6 +759,7 @@ var Views = (function () {
     var c = chansVL && chansVL.current();
     var now = $('infoNow'), next = $('infoNext');
     now.innerHTML = ''; next.textContent = '';
+    previewCard(c);
     if (!c) return;
     if (!Parental.blockedOk(c)) { now.appendChild(U.el('div', '', L.name(c))); now.appendChild(U.el('small', '', 'Locked.  Press OK and enter the PIN.')); return; }
     var nn = Epg.nowNext(c);
@@ -772,8 +774,32 @@ var Views = (function () {
       if (ex) { now.firstChild.textContent = ex; now.appendChild(U.el('small', '', L.name(c) + '   ' + T('from the channel name, no guide information'))); }
       else now.appendChild(U.el('small', '', Library.noGuide(c) ? '' : nn ? T('No guide information') : T('Loading guide')));
     }
-    if (nn && nn.next) next.textContent = T('Next') + '  ' + U.hhmm(nn.next.s) + '  ' + nn.next.t;
+    // What comes later: the next three, each on its own line with its start time.
+    Epg.upcoming(c, 3).forEach(function (p) { var l = U.el('div', 'in-row'); l.appendChild(U.el('span', 'in-t', U.hhmm(p.s))); l.appendChild(U.el('span', '', p.t)); next.appendChild(l); });
   }
+  /* Before anything plays in the window (or while the one picked isn't the one playing, under the picture): the
+     channel's logo, or its initials, with how to play it there.  The picture covers it once it plays. */
+  function previewCard(c) {
+    var slot = $('previewSlot'); if (!slot) return;
+    var card = slot._card;
+    if (!card) {
+      card = slot._card = U.el('div', 'ps-card');
+      card._logo = U.el('div', 'ps-logo'); card._hint = U.el('div', 'ps-hint');
+      card.appendChild(card._logo); card.appendChild(card._hint); slot.appendChild(card);
+    }
+    if (!c) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    var lg = logoOf(c), key = (lg || '') + '|' + c.k;
+    if (card._key !== key) {
+      card._key = key; card._logo.innerHTML = '';
+      if (lg) { var im = U.el('img'); im.alt = ''; im.onerror = function () { card._logo.textContent = initials(L.name(c)); }; im.src = logoSrc(lg); card._logo.appendChild(im); }
+      else card._logo.textContent = initials(L.name(c));
+    }
+    var h = T('OK  plays it here, OK again for fullscreen'), hk = h + I18n.lang();
+    if (card._hk !== hk) { card._hk = hk; card._hint.innerHTML = ''; UI.hintBody(card._hint, '', h); }
+  }
+  // Up to two letters for a channel without a logo: "Nova News 24" -> "NN".
+  function initials(name) { return String(name || '').replace(/[|:\-_.\[\]()]+/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?'; }
 
   function placePreview() {
     var r = $(tab === 'guide' ? 'guidePreview' : tab === 'settings' ? 'setPreview' : tab === 'search' ? 'searchPreview' : 'previewSlot').getBoundingClientRect();
@@ -1093,7 +1119,7 @@ var Views = (function () {
       case 'shows': if (tabs.indexOf('shows') >= 0) leaveTo('shows'); return;
       case 'live': if (full && (fullFrom === 'onnow' || fullFrom === 'media' || fullFrom === 'sports')) leaveTo('live'); else if (full) exitFull(); else switchTab('live'); return;
       case 'exit': if (full) exitFull(); return;
-      case 'fav': if (c) { var on = L.toggleFav(c.k); if (on == null) return; U.toast(on ? 'Added to Favorites' : 'Removed from Favorites'); refreshLists(true); if (full) osd(true); } return;
+      case 'fav': if (c) { var on = L.toggleFav(c.k); if (on == null) return; favToast(c, on, function () { if (full) osd(true); }); refreshLists(true); if (full) osd(true); } return;
       case 'favorites': openGroup(L.FAV); return;
       case 'recents': openGroup(L.RECENT); return;
       case 'picture': cyclePicture(); return;
@@ -1397,6 +1423,20 @@ var Views = (function () {
     im.onload = function () { if (!im._bad) im.classList.remove('hidden'); };
     im.src = want;
   }
+  /* The live parts of the info panel: start and end times either side of the bar, the minutes left, and Up next
+     as a card ([live]: on now and watched live; [nn]: the guide's now and next for the channel shown).  Otherwise
+     (a movie, catch-up, behind live, no guide) none of it, and on a channel the plain "Next" line. */
+  function osdLive(live, nn) {
+    var o = $('osd'), nx = $('osdNext');
+    o.classList.toggle('live', !!live);
+    $('osdS').textContent = live ? U.hhmm(nn.now.s) : '';
+    $('osdE').textContent = live ? U.hhmm(nn.now.e) + '   ·   ' + I18n.t('{n} min left', { n: Math.max(1, Math.round((nn.now.e - Date.now()) / 60000)) }) : '';
+    if (mode !== 'live') return;
+    nx.innerHTML = '';
+    if (!nn || !nn.next) return;
+    if (live) { nx.appendChild(U.el('small', '', T('Up next') + '  ·  ' + U.hhmm(nn.next.s))); nx.appendChild(U.el('b', '', nn.next.t)); }
+    else nx.textContent = T('Next') + '  ' + U.hhmm(nn.next.s) + '  ' + nn.next.t;
+  }
   function osd(show, ch) {
     if (!full) return;
     if (mode !== 'vod') $('osdName')._logo = '';   // a channel's name goes there instead
@@ -1428,18 +1468,20 @@ var Views = (function () {
       var st = Player.stats, media = '';
       if (Store.settings.osdMedia !== false && c === playing && video.videoHeight) media = '   ·   ' + (Player.mediaInfo ? Caps.label(Object.assign({}, Player.mediaInfo, { height: video.videoHeight })) : video.videoHeight + 'p') + (st && st.engine ? '  ' + st.engine : '') + (c.arch ? '   ·   ↺ catch-up' : '');
       $('osdGroup').textContent = L.groupName(c.g) + (L.isFav(c.k) ? '   ★' : '') + media;
-      var nn = Epg.nowNext(c);
+      var nn = Epg.nowNext(c), win = behindLive();
+      // On now and watched live: the programme's name large, its start and end either side of the bar, LIVE by
+      // the channel, and what's next as a card on the right (osdLive).
+      var onNow = !!(nn && nn.now && !nn.now.up && !nn.now.ended), isLive = onNow && !win;
       if (nn && nn.now) {
-        $('osdNow').textContent = (nn.now.up || nn.now.ended ? '' : T('{x} to {y}', { x: U.hhmm(nn.now.s), y: U.hhmm(nn.now.e) }) + '   ') + nn.now.t;
-        $('osdBar').style.width = nn.now.up || nn.now.ended ? '0' : Math.round(100 * (Date.now() - nn.now.s) / (nn.now.e - nn.now.s)) + '%';
+        $('osdNow').textContent = isLive ? nn.now.t : (onNow ? T('{x} to {y}', { x: U.hhmm(nn.now.s), y: U.hhmm(nn.now.e) }) + '   ' : '') + nn.now.t;
+        $('osdBar').style.width = onNow ? Math.round(100 * (Date.now() - nn.now.s) / (nn.now.e - nn.now.s)) + '%' : '0';
       } else { $('osdNow').textContent = Search.extra(c) || (nn && !Library.noGuide(c) ? T('No guide information') : ''); $('osdBar').style.width = '0'; }
-      $('osdNext').textContent = nn && nn.next ? T('Next') + '  ' + U.hhmm(nn.next.s) + '  ' + nn.next.t : '';
+      osdLive(isLive, nn);
       // Behind live (live pause's copy on the drive, or a channel's own window): how far, and where in what's kept.
-      var win = behindLive();
       if (win) $('osdNow').textContent = T('{t} behind live', { t: fmtDur(win.behind) }) + (Player.paused ? '   ·   ' + T('paused') : '') + (nn && nn.now ? '   ·   ' + nn.now.t : '');
       drawTimeline(c === playing ? timeline() : null);
     }
-    if (mode !== 'live') drawTimeline(null);
+    if (mode !== 'live') { drawTimeline(null); osdLive(false, null); }
     osdLegend();
     if (show) {
       if (o.classList.contains('hidden')) o.classList.remove('more');     // shown afresh: the short panel first
@@ -1457,14 +1499,14 @@ var Views = (function () {
   function osdLegend() {
     var el = $('osdKeys'), items = [];
     function chip(key, label, color) { items.push([key, label, color]); }
-    if (mode === 'vod') { chip('ok', 'Pause'); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); if (typeof SeekPrev !== 'undefined' && SeekPrev.chapters.length > 1) { chip('down', '▼  Chapters'); chip('chup', 'CH  Next chapter'); } else chip('chup', 'CH  Skip 10 min'); chip('red', 'Options', 'red');
+    if (mode === 'vod') { chip('ok', 'OK  Pause'); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); if (typeof SeekPrev !== 'undefined' && SeekPrev.chapters.length > 1) { chip('down', '▼  Chapters'); chip('chup', 'CH  Next chapter'); } else chip('chup', 'CH  Skip 10 min'); chip('red', 'Options', 'red');
       // A recording: Back goes back to Recordings, and one still recording has its channel, live, on yellow.
       var recm = vod && vod.meta.item && vod.meta.item.recording;
       if (recm && vod.meta.liveCh) chip('yellow', 'Live', 'yellow');
       chip('back', recm ? 'Back  Recordings' : 'Back  Stop'); }
     else if (scrub) { chip('left', '◀ ▶  Move'); chip('ok', 'OK  Watch from here'); chip('back', 'Back  Cancel'); }
     else if (behindLive()) { chip('up', '▲  Timeline'); (function () { var ka = Keymap.get('player', 'ok'); if (ka && ka !== 'none') chip('ok', 'OK  ' + (ka === 'panel' ? 'Pause, record, more' : ka === 'playpause' ? (Player.paused ? 'Play' : 'Pause') : Keymap.SHORT[ka] || Keymap.ACTIONS[ka])); })(); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); chip('back', 'Back  Live'); chip('red', 'Options', 'red'); }
-    else if (mode === 'catchup') { chip('ok', 'Pause'); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); chip('up', '▲ ▼  Skip 5 min'); chip('yellow', 'Back to live', 'yellow'); chip('red', 'Options', 'red'); }
+    else if (mode === 'catchup') { chip('ok', 'OK  Pause'); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); chip('up', '▲ ▼  Skip 5 min'); chip('yellow', 'Back to live', 'yellow'); chip('red', 'Options', 'red'); }
     else {
       var g = function (b) { var a = Keymap.get('player', b); return a && a !== 'none' ? Keymap.SHORT[a] || Keymap.ACTIONS[a] : ''; };
       // The quick menu starts with Pause, Rewind and Record: said here, as a Magic Remote has no buttons for them.
@@ -1482,6 +1524,7 @@ var Views = (function () {
       if (g('right')) chip('right', '▶  ' + g('right'));
       if (Keymap.colors()) ['red', 'green', 'yellow', 'blue'].forEach(function (b) { if (g(b)) chip(b, g(b), b); });
       chip('back', 'Back  ' + (fullFrom === 'live' ? 'Channels' : fullFrom === 'onnow' ? 'Movies on now' : fullFrom === 'sports' ? 'Sports' : fullFrom === 'media' ? 'My media' : 'Guide'));
+      items = fewerKeys(items);
     }
     var sig = JSON.stringify(items);
     var lg = typeof I18n !== 'undefined' ? I18n.lang() : '';
@@ -1489,11 +1532,23 @@ var Views = (function () {
     el._sig = sig + lg; el.innerHTML = '';
     items.forEach(function (x) {
       var s = U.el('span', 'clickable'); s.setAttribute('data-key', x[0]);
-      if (x[2]) s.appendChild(U.el('b', 'k-' + x[2]));
-      // The button ("OK", "▲ ▼", "Back") and what it does, each in the language.
-      s.appendChild(document.createTextNode(String(x[1]).split('  ').map(function (p) { return T(p); }).join('  ')));
+      // The button ("OK", "▲ ▼", "Back") as a key cap and what it does, each in the language (UI.hintBody).
+      UI.hintBody(s, x[2] || '', String(x[1]).split('  ').map(function (p) { return T(p); }).join('  '));
       el.appendChild(s);
     });
+  }
+
+  /* The short info panel names at most six buttons: OK, the arrows' first three, two colour buttons and Back,
+     then "+5  more on Info", the button that opens the full panel, which names them all.  Kept whole when no
+     button opens the full panel, or it's open. */
+  function fewerKeys(items) {
+    if (items.length <= 7 || $('osd').classList.contains('more')) return items;
+    var b = Keymap.buttonsFor(['osd'])[0];
+    if (!b) return items;
+    var COLOR = { red: 1, green: 1, yellow: 1, blue: 1 }, back = items[items.length - 1];
+    var keep = items.filter(function (x) { return !x[2] && x !== back; }).slice(0, 3).concat(items.filter(function (x) { return COLOR[x[2]]; }).slice(0, 2));
+    var n = items.length - keep.length - 1;
+    return n > 0 ? keep.concat([back, ['info', '+' + n + '  ' + I18n.t('more on {x}', { x: I18n.t(b) })]]) : items;
   }
 
   // Feedback while switching: the full info panel, or just the number and name (Settings).
@@ -2471,7 +2526,7 @@ var Views = (function () {
     return kidsRows([
       onM && onM.id && typeof MediaMoviePage !== 'undefined' && typeof PalmServiceBridge !== 'undefined' && { tab: 'Channel', label: 'Watch the trailer', sub: RAW(onM.title || ''), action: function () { movieTrailer(onM); } },
       // Another playlist not mixed into Favorites and your groups: neither is offered (one already a favorite can still be taken out).
-      (fav || L.canGroup(c)) && { tab: 'Channel', label: fav ? 'Remove from Favorites' : 'Add to Favorites', action: function () { var on = L.toggleFav(c.k); if (on == null) return; U.toast(on ? 'Added to Favorites' : 'Removed from Favorites'); refreshLists(true); } },
+      (fav || L.canGroup(c)) && { tab: 'Channel', label: fav ? 'Remove from Favorites' : 'Add to Favorites', action: function () { var on = L.toggleFav(c.k); if (on == null) return; favToast(c, on); refreshLists(true); } },
       team && { tab: 'Channel', label: RAW(T(follow ? 'Stop following the {x}' : 'Follow the {x}', { x: team.name })), sub: follow ? '' : 'in My teams, with its games', action: function () {
         Teams.follow(team.id, !follow); refreshLists(true);
         U.toast(follow ? 'Stopped following the ' + team.name : 'Following the ' + team.name + '.  Find them in My teams.');
@@ -2622,7 +2677,7 @@ var Views = (function () {
     }
     add('list', { label: 'Channel guide', icon: 'list', run: function () { closePanel(); openOverlay(); } });
     if (c && c.arch && nn && nn.now && nn.now.s <= now) add('start', { label: 'From start', icon: 'start', v: 'catch-up', run: function () { closePanel(); watchFromStart(c); } });
-    if (c) add('fav', { label: L.isFav(c.k) ? 'Favorite' : 'Add favorite', icon: L.isFav(c.k) ? 'faved' : 'fav', run: function () { var on = L.toggleFav(c.k); if (on == null) return; U.toast(on ? 'Added to Favorites' : 'Removed from Favorites'); refreshLists(true); renderPanel(); } });
+    if (c) add('fav', { label: L.isFav(c.k) ? 'Favorite' : 'Add favorite', icon: L.isFav(c.k) ? 'faved' : 'fav', run: function () { var on = L.toggleFav(c.k); if (on == null) return; favToast(c, on, renderPanel); refreshLists(true); renderPanel(); } });
     add('guide', { label: 'TV guide', icon: 'guide', run: function () { closePanel(); leaveTo('guide'); } });
     if (c && L.versions(c).length) add('versions', { label: 'Other versions', icon: 'versions', v: versionsSummary(c), run: function () { closePanel(); versionsMenu(c); } });
     if (c && mode === 'live' && typeof Multiview !== 'undefined') add('multi', { label: 'Multiview', icon: 'multi', v: 'more channels', run: function () { closePanel(); Multiview.again(c, lastPlayed); } });
@@ -3029,7 +3084,7 @@ var Views = (function () {
   function quickRun(id, c) {
     if (id === 'rec') { var p = progNow(c), r = Record.of(c, p); if (r && r.status === 'recording') Record.stop(r.id).then(function () { U.toast(T('Recording stopped')); }); else Record.now(c, p); }
     else if (id === 'multi') { if (Multiview.open) Multiview.close(); else Multiview.again(c, lastPlayed); }
-    else if (id === 'fav') { var on = L.toggleFav(c.k); if (on != null) { U.toast(on ? 'Added to Favorites' : 'Removed from Favorites'); refreshLists(true); } }
+    else if (id === 'fav') { var on = L.toggleFav(c.k); if (on != null) { favToast(c, on); refreshLists(true); } }
     else if (id === 'cc') ccToggle();
     else if (id === 'start') watchFromStart(c);
     else if (id === 'reconnect') { Player.retryNow(); U.toast('Reconnecting'); }
@@ -3345,6 +3400,15 @@ var Views = (function () {
     })));
   }
 
+  /* "Added to Favorites" or "Removed from Favorites", with Yellow to undo it while it shows (U.toast undo).
+     [after]: what the screen redraws once undone, beside the channel lists. */
+  function favToast(c, on, after) {
+    U.toast(T(on ? 'Added to Favorites' : 'Removed from Favorites'), 5000, { kind: 'ok', undo: function () {
+      if (L.toggleFav(c.k) == null) return;
+      refreshLists(true); if (after) after();
+      U.toast(T(on ? 'Removed from Favorites' : 'Back in Favorites'), 2600, { kind: 'ok' });
+    } });
+  }
   function refreshLists(keepSel) {
     L.dirty();
     var gs = L.groups(true);
@@ -3460,7 +3524,7 @@ var Views = (function () {
 
   return {
     endVod: endVod, get vodMeta() { return mode === 'vod' && vod ? vod.meta : null; },
-    pipUpdate: pipUpdate, pipStop: pipStop, pipNap: pipNap, pipWake: pipWake, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
+    favToast: favToast, pipUpdate: pipUpdate, pipStop: pipStop, pipNap: pipNap, pipWake: pipWake, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, startChannel: startChannel, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
     manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
@@ -3930,7 +3994,7 @@ var Guide = (function () {
         s.appendChild(document.createTextNode(U.hhmm(t)));
         s.style.left = (x(t) + 16) + 'px'; timesIn.appendChild(s);
       }
-      if (!$('gnowh')) { var mk = U.el('span', 'gnowh'); mk.id = 'gnowh'; timesEl.appendChild(mk); }
+      if (!$('gnowh')) { var mk = U.el('span', 'gnowh', T('Now')); mk.id = 'gnowh'; timesEl.appendChild(mk); }   // the NOW pill over the now line
     }
     if (px) {
       var lay = rows.map(function (r) { return r.pin; }).concat([timesIn]);
@@ -3949,6 +4013,9 @@ var Guide = (function () {
     var nl = $('gnow'), nx = x(Date.now());
     if (nl) { nl.style.transition = px ? 'transform .18s ease-out' : 'none'; nl.style.display = nx >= 0 && nx <= PXW ? '' : 'none'; nl.style.transform = 'translateX(' + (CHW + nx) + 'px)'; }
     var nh = $('gnowh'); if (nh) { nh.style.transition = px ? 'left .18s ease-out' : 'none'; nh.style.display = nx >= 0 && nx <= PXW ? '' : 'none'; nh.style.left = nx + 'px'; }
+    // A time under the NOW pill steps aside (it would show through it, half covered).
+    var nowOn = nh && nx >= 0 && nx <= PXW;
+    if (timesIn) [].forEach.call(timesIn.children, function (e) { var l = parseFloat(e.style.left) || 0, hide = nowOn && nx + 40 > l && nx - 40 < l + 110; if (e._under !== hide) { e._under = hide; e.style.visibility = hide ? 'hidden' : ''; } });
     drawDetail();
   }
 
@@ -4631,7 +4698,7 @@ var Guide = (function () {
     // ● REC on a programme: record it (on now) or schedule it (later); again: stop or cancel.
     else if (act === 'record') { if (c && typeof Record !== 'undefined') { var rp = progAt(c, focusT).p, ri = Record.menuItem(c, rp); if (ri) { ri.action(); setTimeout(draw, 800); } else U.toast(T(Record.base() ? 'That programme is over' : 'Recording needs TiviBro\'s helper, which isn\'t running')); } }
     else if (act === 'favorites' || act === 'recents') { load(act === 'favorites' ? L.FAV : L.RECENT, null); setZone('grid'); draw(); }
-    else if (act === 'fav') { if (c && L.toggleFav(c.k) != null) { U.toast(L.isFav(c.k) ? 'Added to Favorites' : 'Removed from Favorites'); draw(); } }
+    else if (act === 'fav') { if (c && L.toggleFav(c.k) != null) { Views.favToast(c, L.isFav(c.k), draw); draw(); } }
     else if (act !== 'none') Views.runAction(act, 'guide');
   }
   function rowUpdated(k) {

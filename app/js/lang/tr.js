@@ -3833,5 +3833,12 @@ I18n.add('tr', {
   "This box's remote": "Bu kutunun kumandası",
   "TiviMate-style": "TiviMate tarzı",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Renkli tuşların yaptıkları Menü, yıldız, OK basılı tutma ve Geri basılı tutmaya geçer",
-  "{x}, changed": "{x}, değiştirildi"
+  "{x}, changed": "{x}, değiştirildi",
+  "OK  plays it here, OK again for fullscreen": "OK  burada oynatır, tam ekran için yine OK",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "Bir kanal, program, film ya da dizi, oyuncu veya takım yazın.",
+  "more on {x}": "{x} ile daha fazlası",
+  "{n} min left": "{n} dk kaldı",
+  "Added to Favorites": "Favorilere eklendi",
+  "Removed from Favorites": "Favorilerden çıkarıldı",
+  "Back in Favorites": "Yeniden Favorilerde"
 });

@@ -38,6 +38,7 @@
     "soak:screen-buttons": "node tests/soak/screen-buttons.js",
     "soak:box-remotes": "node tests/soak/box-remotes.js",
     "soak:remote-profiles": "node tests/soak/remote-profiles.js",
+    "soak:ui-polish": "node tests/soak/ui-polish.js",
     "soak:vod-download": "node tests/soak/vod-download.js",
     "soak:tour": "node tests/soak/tour.js",
     "soak:captions": "node tests/soak/captions.js",

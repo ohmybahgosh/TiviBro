@@ -3820,5 +3820,12 @@ I18n.add('uk', {
   "This box's remote": "Пульт цієї приставки",
   "TiviMate-style": "Як у TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Те, що роблять кольорові кнопки,: на Меню, зірочці, утриманні OK і утриманні Назад",
-  "{x}, changed": "{x}, змінено"
+  "{x}, changed": "{x}, змінено",
+  "OK  plays it here, OK again for fullscreen": "OK  відтворює тут, ще раз OK: на весь екран",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "Введіть канал, передачу, фільм чи серіал, актора або команду.",
+  "more on {x}": "ще на {x}",
+  "{n} min left": "залишилось {n} хв",
+  "Added to Favorites": "Додано до обраного",
+  "Removed from Favorites": "Вилучено з обраного",
+  "Back in Favorites": "Знову в обраному"
 });

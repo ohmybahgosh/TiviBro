@@ -3833,5 +3833,12 @@ I18n.add('nl', {
   "This box's remote": "Afstandsbediening van deze box",
   "TiviMate-style": "Zoals TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Wat de kleurknoppen doen zit op Menu, de ster, OK vasthouden en Terug vasthouden",
-  "{x}, changed": "{x}, gewijzigd"
+  "{x}, changed": "{x}, gewijzigd",
+  "OK  plays it here, OK again for fullscreen": "OK  speelt hem hier af, nogmaals OK voor volledig scherm",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "Typ een zender, een programma, een film of serie, een acteur of een team.",
+  "more on {x}": "meer onder {x}",
+  "{n} min left": "nog {n} min",
+  "Added to Favorites": "Toegevoegd aan favorieten",
+  "Removed from Favorites": "Verwijderd uit favorieten",
+  "Back in Favorites": "Weer in favorieten"
 });

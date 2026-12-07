@@ -3820,5 +3820,12 @@ I18n.add('ar', {
   "This box's remote": "ريموت هذا الجهاز",
   "TiviMate-style": "بأسلوب TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "ما تفعله الأزرار الملونة ينتقل إلى القائمة والنجمة والضغط المطوّل على OK والرجوع",
-  "{x}, changed": "{x}، مُعدّل"
+  "{x}, changed": "{x}، مُعدّل",
+  "OK  plays it here, OK again for fullscreen": "OK  يشغّله هنا، وOK مرة أخرى لملء الشاشة",
+  "Type a channel, a programme, a movie or show, an actor or a team.": "اكتب قناة أو برنامجًا أو فيلمًا أو مسلسلًا أو ممثلًا أو فريقًا.",
+  "more on {x}": "المزيد عبر {x}",
+  "{n} min left": "متبقٍ {n} د",
+  "Added to Favorites": "أضيفت إلى المفضلة",
+  "Removed from Favorites": "أزيلت من المفضلة",
+  "Back in Favorites": "عادت إلى المفضلة"
 });
