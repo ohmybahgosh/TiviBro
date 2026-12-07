@@ -146,6 +146,9 @@ var UI = (function () {
       return;
     }
     if (a === 'ok') { dispatch('ok', e); return; }           // modal open: no hold needed
+    // A colour button held where it has no hold of its own: one press, not one per repeat (each repeat could
+    // land on the next screen and press it there too).
+    if (e.repeat && (a === 'red' || a === 'green' || a === 'yellow' || a === 'blue')) return;
     if (e.repeat && (a === 'up' || a === 'down' || a === 'left' || a === 'right')) {
       pending = a;
       if (!raf) raf = requestAnimationFrame(flush);

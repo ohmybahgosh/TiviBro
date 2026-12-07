@@ -35,6 +35,7 @@
     "soak:compare-playlists": "node tests/soak/compare-playlists.js",
     "soak:plrules": "node tests/soak/plrules.js",
     "soak:memsafe": "node tests/soak/memsafe-letgo.js",
+    "soak:screen-buttons": "node tests/soak/screen-buttons.js",
     "soak:vod-download": "node tests/soak/vod-download.js",
     "soak:tour": "node tests/soak/tour.js",
     "soak:captions": "node tests/soak/captions.js",

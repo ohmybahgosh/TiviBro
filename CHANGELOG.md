@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Hold Green and the other held buttons work in the guide after fullscreen**: Back from fullscreen left the guide without its own button settings, so a Hold Green set to Fullscreen ran Green's press over and over (Channels, then the guide, then fullscreen).  A colour button held where it has no hold now presses once.
+- **[All] Blue in Movies, Shows and My media reaches every setting**: Settings opened there has "All settings" under the way back, for the other sections.
 - **[All] Favorites the provider dropped say so**: when the provider's list no longer has the channels in Favorites (or one of your own groups), the group says they come back by themselves when the provider sends them again, instead of "No Favorites yet".  They're kept.
 
 ## 0.6.0 (alpha 288, 2026-12-07)

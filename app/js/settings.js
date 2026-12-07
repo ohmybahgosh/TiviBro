@@ -3598,9 +3598,15 @@ var Settings = (function () {
     nav.innerHTML = '';
     // Opened with Blue from another screen (openFrom): the way back names that screen.
     var home = cameFrom && stack.length <= cameDepth ? T((Views.TAB_LABELS || {})[cameFrom] || 'Back') : '';
-    var back = U.el('div', 'nav-back' + (zone === 'nav' && navSel < 0 ? ' on' : ''), '‹  ' + (home || (stack.length ? (stack.length > 1 ? T(stack[stack.length - 2].title) : SECTIONS[sec] ? navTitle(SECTIONS[sec]) : T('Search settings')) : T('All settings'))));
+    var back = U.el('div', 'nav-back' + (zone === 'nav' && navSel === backAt() ? ' on' : ''), '‹  ' + (home || (stack.length ? (stack.length > 1 ? T(stack[stack.length - 2].title) : SECTIONS[sec] ? navTitle(SECTIONS[sec]) : T('Search settings')) : T('All settings'))));
     back.addEventListener('click', function () { navBack(); });
     nav.appendChild(back);
+    // Opened with Blue from another screen: a second way out, to every other section (discussion #36).
+    if (home) {
+      var all = U.el('div', 'nav-back' + (zone === 'nav' && navSel === -1 ? ' on' : ''), '≡  ' + T('All settings'));
+      all.addEventListener('click', function () { toAll(); });
+      nav.appendChild(all);
+    }
     nav.appendChild(U.el('div', 'nav-title', pageTitle()));
     if (parts.length > 1) parts.forEach(function (g, i) {
       var n = U.el('div', i === grp ? 'on' : '', g.title || T('Overview'));
@@ -3617,6 +3623,12 @@ var Settings = (function () {
     zone = 'nav'; homeShow(true);
   }
   var cameFrom = '', cameDepth = 0;            // the screen Settings was opened from, and how deep that page was
+  /* Opened with Blue from Movies, Shows or My media (openFrom), the list on the left has two ways out: back to that
+     screen (navSel -2) and All settings (-1).  Otherwise back alone (-1). */
+  function twoWays() { return !!cameFrom && stack.length <= cameDepth; }
+  function backAt() { return twoWays() ? -2 : -1; }
+  // From there to the Settings home, with every section.
+  function toAll() { cameFrom = ''; stack.length = 0; zone = 'nav'; navSel = -1; homeShow(true); }
   // Settings opened on a section from another screen (its Blue button): Back from that section goes back there.
   function openFrom(id) {
     var from = Views.tab;
@@ -3824,8 +3836,9 @@ var Settings = (function () {
     if (onHome) return homeKeys(a);
     if (zone === 'nav') {
       var many = parts.length > 1;
-      if (a === 'up') { if (navSel >= 0) { navSel--; if (navSel >= 0) { openGroup(navSel); build(); } else paint(); } else Views.tabBar(function () { UI.setHandler(keys); paint(); }); }
-      else if (a === 'down') { if (navSel < 0 && many) { openGroup(0); build(); } else if (navSel < 0) { zone = 'body'; paint(); } else if (navSel < parts.length - 1) { openGroup(navSel + 1); build(); } }
+      if (a === 'up') { if (navSel >= 0) { navSel--; if (navSel >= 0) { openGroup(navSel); build(); } else paint(); } else if (navSel > backAt()) { navSel--; paint(); } else Views.tabBar(function () { UI.setHandler(keys); paint(); }); }
+      else if (a === 'down') { if (navSel < -1) { navSel++; paint(); } else if (navSel < 0 && many) { openGroup(0); build(); } else if (navSel < 0) { zone = 'body'; paint(); } else if (navSel < parts.length - 1) { openGroup(navSel + 1); build(); } }
+      else if (a === 'ok' && navSel === -1 && twoWays()) toAll();
       else if (a === 'ok' && navSel < 0) navBack();
       else if (a === 'right' || a === 'ok') { zone = 'body'; paint(); if (sec < 0 && !findQ) askFind(); }      // pages of facts only scroll
       else if (a === 'left' || a === 'back') navBack();
@@ -3846,10 +3859,10 @@ var Settings = (function () {
     }
     else if (a === 'chup') { for (var j = 0; j < 8; j++) keys('up'); }
     else if (a === 'chdown') { for (var k = 0; k < 8; k++) keys('down'); }
-    else if (a === 'left') { if (it && it.cycle) turn(it, -1); else { zone = 'nav'; navSel = parts.length > 1 ? grp : -1; paint(); } }
+    else if (a === 'left') { if (it && it.cycle) turn(it, -1); else { zone = 'nav'; navSel = parts.length > 1 ? grp : backAt(); paint(); } }
     else if (a === 'right') { if (it && it.cycle) turn(it, 1); }
     else if (a === 'ok') { if (it && it.action) it.action(); else if (it && it.cycle) turn(it, 1); }
-    else if (a === 'back') { zone = 'nav'; navSel = parts.length > 1 ? grp : -1; paint(); }
+    else if (a === 'back') { zone = 'nav'; navSel = parts.length > 1 ? grp : backAt(); paint(); }
     return true;
   }
 

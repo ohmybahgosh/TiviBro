@@ -1296,7 +1296,9 @@ var Views = (function () {
     // The buffer meter called up with its key goes with the full screen (no stats come after a movie stops to hide it).
     if (Store.settings.meter !== 'always' || mode === 'vod') meter.classList.add('hidden');
     full = false; overlay = false;
-    Keymap.setContext(tab === 'live' ? 'list' : 'other');
+    // The guide's own buttons again (as switchTab sets them): 'other' here left its Hold Green and friends unmapped
+    // after Back from fullscreen, so a held Green ran Green's press over and over (discussion #36).
+    Keymap.setContext(tab === 'live' ? 'list' : tab === 'guide' ? 'guide' : 'other');
     $('overlay').classList.add('hidden');
     document.body.classList.remove('full');
     stage.classList.remove('full'); stage.classList.add('preview');
