@@ -3352,6 +3352,48 @@ var Settings = (function () {
   function playbackSection() { return playback(); }
 
   /* ---------- recording and live pause (record.js, recordings.js, service/record.js, timeshift.js) ---------- */
+  /* Format a USB drive (Record.format; service/record.js formatDrive): which drive, which format (each with what it's
+     good and bad at, exFAT recommended), a last warning, then its progress; webOS mounts it again only when it's
+     plugged in again, so the end says so. */
+  var FORMATS = [
+    { id: 'exfat', label: 'exFAT (recommended)', sub: 'Big files, and Windows, Mac and most TVs read it.  Unplugging it while it writes can damage what was being written.' },
+    { id: 'ntfs', label: 'NTFS', sub: 'Big files, and copes best with a power cut.  For big hard drives used with Windows.  A Mac reads it but can\'t write to it.' },
+    { id: 'vfat', label: 'FAT32', sub: 'Nearly everything reads it, old devices too.  Files stop at 4 GB: big films won\'t download, and recordings come in parts.' }
+  ];
+  // The steps above, from Settings > Recording > Format a USB drive.  gb: the page's size words.
+  function formatDrive(R, gb) {
+    var FS = { exfat: 'exFAT', ntfs: 'NTFS', vfat: 'FAT32', fuseblk: 'NTFS', msdos: 'FAT', ext4: 'ext4' };
+    var name = function (d) { return d.name + '  ·  ' + gb(d.sizeMB) + (d.fs ? '  ·  ' + (FS[d.fs] || d.fs) : ''); };
+    R.formatInfo().then(function (j) {
+      if (!j.can) return U.toast(T('Formatting a drive needs a rooted TV (the Homebrew Channel).'), 7000);
+      if (!j.drives.length) return U.toast(T('No USB drive TiviBro can format is plugged in.'), 6000);
+      var pick = function (d) {
+        UI.menu(I18n.raw(T('Format {x} as', { x: name(d) })), FORMATS.map(function (f) { return { label: f.label, sub: f.sub, current: f.id === 'exfat', action: function () { sure(d, f); } }; }));
+      };
+      if (j.drives.length === 1) pick(j.drives[0]);
+      else UI.menu('Which drive?', j.drives.map(function (d) { return { label: I18n.raw(name(d)), action: function () { pick(d); } }; }));
+    }, function (e) { U.toast(e && e.message || 'No answer from the helper', 6000); });
+    function sure(d, f) {
+      UI.menu(I18n.raw(T('Erase everything on {x}?', { x: name(d) })), [
+        { label: 'Cancel', current: true },
+        { label: I18n.raw(T('Erase it and format as {x}', { x: FS[f.id] })), sub: 'Everything on it is gone for good, TiviBro\'s recordings and downloads too.', action: function () { go(d, f); } }
+      ]);
+    }
+    function go(d, f) {
+      U.toast(T('Formatting {x}…', { x: d.name }), 4000);
+      R.format(d.name, f.id).then(function () { watch(0); }, function (e) { U.toast(e && e.message || 'No answer from the helper', 7000); });
+      function watch(n) {
+        R.formatInfo().then(function (j) {
+          var job = j.job || {};
+          if (job.status === 'running' && n < 400) return setTimeout(function () { watch(n + 1); }, 1500);
+          if (job.status === 'done') UI.menu(I18n.raw(T('Formatted as {x}', { x: FS[f.id] })), [{ label: 'OK', sub: 'Unplug the drive and plug it back in, so the TV uses it again.', current: true }]);
+          else U.toast(T('Formatting didn\'t finish: {x}', { x: job.error || T('no answer from the helper') }), 8000);
+          R.drives().then(build, function () {});
+        }, function () { if (n < 400) setTimeout(function () { watch(n + 1); }, 3000); });
+      }
+    }
+  }
+  // Settings > Recording and live pause: where it records, the drive and share, padding, live pause and the rest.
   function recordingPage() {
     var s = S(), out = [], R = typeof Record !== 'undefined' ? Record : null, sp = R && R.space;
     var gb = function (mb) { return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.max(0, mb) + ' MB'; };
@@ -3382,6 +3424,8 @@ var Settings = (function () {
       R.parts.map(function (d) { return d.name + (d.freeMB >= 0 ? '  ·  ' + T('{x} free', { x: gb(d.freeMB) }) : ''); }),
       function () { return R.pick && R.parts.some(function (d) { return d.name === R.pick; }) ? R.pick : R.parts[0].name; },
       function (v) { R.setDrive(v).then(build, function (e) { U.toast(e && e.message || 'No answer from the helper', 6000); }); }));
+    // Formatting a drive for recordings and downloads (a rooted TV; on a box, Android's own Settings > Storage does it).
+    if (R && R.formatInfo && !onBox()) out.push(action('Format a USB drive…', 'Erases a drive and makes it ready for recordings and downloads, in the format you pick (exFAT is recommended).  Needs a rooted TV.', function () { formatDrive(R, gb); }, function () { return '›'; }));
     if (R && R.share && sp) out.push(choice('Record to', onBox() ? T('With both the box\'s drive and a network share, where new recordings go.') : T('With both a USB drive and a network share, where new recordings go.'), ['', 'share'], [onBox() ? T('The box') : T('USB drive'), T('Network share')],
       function () { return s.recTo === 'share' ? 'share' : ''; }, function (v) { s.recTo = v; save(); }));
     if (R) out.push(action('Open Recordings', 'Watch, stop, cancel or delete recordings.', function () { Views.switchTab('recordings'); }, function () { var n = R.recs.length; return n ? n + ' ›' : '›'; }));

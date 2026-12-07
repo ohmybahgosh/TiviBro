@@ -291,9 +291,12 @@ var Record = (function () {
     return api('/record/download', { url: Net.wrap(o.url, { pl: pl, always: true }), kind: o.kind === 'episode' ? 'episode' : 'movie', title: o.title, year: o.year || '', ep: o.ep || '',
       ext: o.ext || (/\.([a-z0-9]{2,4})(\?|$)/i.exec(o.url) || [])[1] || 'mp4', from: (pl && pl.name) || '', meta: o.meta || null, desc: o.desc || '' }).then(function (r) { list().catch(function () {}); return r; });
   }
+  // Formatting a USB drive (a rooted TV): what can be formatted and the last job; and starting one (it erases the drive).
+  function formatInfo() { return api('/record/format'); }
+  function format(name, fs) { return api('/record/format', { name: name, fs: fs }); }
   // Subtitle files on a USB drive (subs.js Load a subtitle file): 'browse' { path } or 'get' { path, lang }.
   function subs(op, body) { return api('/record/subs/' + (op === 'get' ? 'get' : 'browse'), body || {}); }
-  return { download: download, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
+  return { formatInfo: formatInfo, format: format, download: download, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
     scheduleRaw: scheduleRaw, ruleOp: ruleOp, limitOf: limitOf, overlapping: overlapping, guard: guard, padB: padB, padA: padA, get rules() { return rules; },
     get recs() { return last.recs; } };
 })();

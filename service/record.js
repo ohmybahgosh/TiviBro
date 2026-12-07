@@ -25,6 +25,8 @@
      POST /record/start    { url, title, channel, end, drive? }        -> { id }   (now, until end)
      POST /record/schedule { url, title, channel, start, end, drive? } -> { id }
      POST /record/download { url, kind, title, year, ep, ext, from, meta } -> { id }   (a provider's movie or episode, below)
+     GET  /record/format                      -> { drives: [{ name, disk, sizeMB, fs, label }], job }   (formatting, below)
+     POST /record/format   { name, fs, label } -> the job (erases the drive: one partition, exfat | ntfs | vfat)
      POST /record/stop     { id }    (a scheduled one is cancelled; a download too, its file deleted)
      POST /record/delete   { id }    (its files too)
      POST /record/convert  { id }    (to one .mp4, or .mkv, with the details inside; progress in its conv)
@@ -811,6 +813,83 @@ function dlCancel(r) {
   note('info', 'download cancelled', { title: r.title });
 }
 
+/* ---------- formatting a USB drive (Settings > Recording > Format a USB drive) ----------
+   As root only (the recording agent on a rooted TV): the drive's own disk is unmounted everywhere webOS mounted it
+   (the TV and every app jail keep a copy; LG's own format, luna pdm/format, ran mkfs while those still held it and
+   failed on a C2, leaving the drive unmounted), its start zeroed, given one partition, and formatted.  webOS mounts it again
+   only when it's plugged in again, so the app says to unplug it and plug it back in.  Never an internal disk: only
+   /dev/sd[a-z] that the kernel says is removable or sits on USB.  Refused while anything records, downloads or
+   pauses.  Plain child processes in the background (never waited on: issue #296). */
+var FMT = { exfat: { type: '7', mk: ['mkfs.exfat', '-L'] }, ntfs: { type: '7', mk: ['mkntfs', '-Q', '-F', '-L'] }, vfat: { type: 'c', mk: ['mkfs.vfat', '-F', '32', '-n'] } };
+var fmtJob = null;
+// A program by name, where webOS keeps it (the agent's PATH can be short).
+function bin(n) { var dirs = ['/usr/sbin', '/sbin', '/usr/bin', '/bin']; for (var i = 0; i < dirs.length; i++) { var f = path.join(dirs[i], n); if (fs.existsSync(f)) return f; } return ''; }
+function mounts() { try { return fs.readFileSync('/proc/mounts', 'utf8').split('\n').map(function (l) { var p = l.split(' '); return { dev: p[0], at: (p[1] || '').replace(/\\040/g, ' '), fs: p[2] }; }); } catch (e) { return []; } }
+// The USB disk a drive (a mounted partition) is on: { disk: 'sda', dev, fs, sizeMB }, or null for anything else.
+function diskOf(dir) {
+  var m = mounts().filter(function (x) { return x.at === dir; })[0];
+  var d = m && /^\/dev\/(sd[a-z])(\d*)$/.exec(m.dev);
+  if (!d) return null;
+  var sys = '/sys/block/' + d[1], usb = false, removable = false;
+  try { usb = /\/usb\d*\//.test(fs.realpathSync(sys)); } catch (e) {}
+  try { removable = fs.readFileSync(sys + '/removable', 'utf8').trim() === '1'; } catch (e) {}
+  if (!usb && !removable) return null;
+  var size = 0; try { size = Math.round(+fs.readFileSync(sys + '/size', 'utf8') * 512 / 1048576); } catch (e) {}
+  return { disk: d[1], dev: m.dev, fs: m.fs, sizeMB: size };
+}
+function cleanLabel(l) { return String(l || 'TIVIBRO').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 11) || 'TIVIBRO'; }
+// One step: cb(null) or cb(message), with what the program said.
+function step(args, input, cb) {
+  var p, out = '', done = false, end = function (e) { if (!done) { done = true; cb(e); } };
+  try { p = cp.spawn(args[0], args.slice(1), { stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { return end(e.message); }
+  var t = setTimeout(function () { try { p.kill('SIGKILL'); } catch (e) {} end(path.basename(args[0]) + ' took too long'); }, 10 * 60000);
+  p.stdout.on('data', function (d) { if (out.length < 4000) out += d; });
+  p.stderr.on('data', function (d) { if (out.length < 4000) out += d; });
+  p.on('error', function (e) { clearTimeout(t); end(e.message); });
+  p.on('close', function (code) { clearTimeout(t); end(code === 0 ? null : path.basename(args[0]) + ': ' + (out.trim().split('\n').pop() || 'stopped (' + code + ')').slice(0, 200)); });
+  if (input) p.stdin.end(input); else p.stdin.end();
+}
+// The job (or { error }): checks first, then the steps one after another in the background (fmtJob says where).
+function formatDrive(q) {
+  if (fmtJob && fmtJob.status === 'running') return { error: 'A drive is being formatted already.' };
+  if (!AGENT || (process.getuid && process.getuid() !== 0)) return { error: 'Formatting needs a rooted TV (the Homebrew Channel).' };
+  var f = FMT[q.fs]; if (!f) return { error: 'Pick exFAT, NTFS or FAT32.' };
+  var d = drives().filter(function (x) { return x.name === q.name; })[0];
+  if (!d) return { error: 'That drive isn\'t plugged in any more.' };
+  var dk = diskOf(d.dir); if (!dk) return { error: 'TiviBro only formats USB drives, and this isn\'t one.' };
+  if (Object.keys(run).length || Object.keys(TS._sessions || {}).length) return { error: 'Something is recording, downloading or paused on a drive.  Stop it first.' };
+  var need = ['umount', 'dd', 'sfdisk', f.mk[0]].filter(function (n) { return !bin(n); });
+  if (need.length) return { error: 'This TV doesn\'t have ' + need.join(', ') + ', which formatting needs.' };
+  var dev = '/dev/' + dk.disk, part = dev + '1', label = cleanLabel(q.label), big = dk.sizeMB > 2 * 1024 * 1024;
+  fmtJob = { status: 'running', name: d.name, disk: dk.disk, fs: q.fs, label: label, step: 'unmount', at: Date.now() };
+  note('info', 'formatting a USB drive', { drive: d.name, disk: dk.disk, sizeMB: dk.sizeMB, from: dk.fs, to: q.fs });
+  // Every mount of the disk's partitions, the deepest first (jail copies too); lazily, so a copy an app holds lets go.
+  var ats = mounts().filter(function (m) { return m.dev.indexOf(dev) === 0; }).map(function (m) { return m.at; }).sort(function (a, b) { return b.length - a.length; });
+  var steps = ats.map(function (a) { return { what: 'unmount', args: [bin('umount'), '-l', a] }; }).concat([
+    /* The old partition table and file system signatures cleared by zeroing the drive's first 8 MB.  Not wipefs: it
+       also reads the drive's last sectors, and a cheap stick on a C2 dropped off the USB bus right there. */
+    { what: 'wipe', args: [bin('dd'), 'if=/dev/zero', 'of=' + dev, 'bs=1048576', 'count=8', 'conv=fsync'] },
+    // One partition over the whole drive: MBR up to 2 TB, GPT past it (Microsoft basic data either way).
+    { what: 'partition', args: [bin('sfdisk'), '-q', dev], input: big ? 'label: gpt\nstart=2048, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7\n' : 'label: dos\nstart=2048, type=' + f.type + '\n' },
+    { what: 'wait', wait: part },
+    { what: 'format', args: [bin(f.mk[0])].concat(f.mk.slice(1)).concat([label, part]) }
+  ]);
+  (function next() {
+    var s = steps.shift();
+    if (!s) {
+      fmtJob.status = 'done'; fmtJob.step = ''; fmtJob.endedAt = Date.now();
+      // What TiviBro had on it is gone: its recordings and downloads leave the list.
+      state.recs = state.recs.filter(function (r) { return !(r.parts || []).some(function (x) { return x.indexOf(d.dir + path.sep) === 0; }); }); save();
+      return note('info', 'USB drive formatted', { drive: d.name, as: q.fs, ms: Date.now() - fmtJob.at });
+    }
+    fmtJob.step = s.what;
+    if (s.wait) { var n = 0; return (function look() { if (fs.existsSync(s.wait)) return next(); if (++n > 40) return stop('the new partition didn\'t show up'); setTimeout(look, 250); })(); }
+    step(s.args, s.input, function (e) { if (e && s.what !== 'unmount') return stop(e); next(); });
+  })();
+  function stop(why) { fmtJob.status = 'failed'; fmtJob.error = why; fmtJob.endedAt = Date.now(); note('warn', 'formatting a USB drive failed', { drive: d.name, step: fmtJob.step, e: why }); }
+  return fmtJob;
+}
+
 /* ---------- the clock: scheduled ones start, recording ones end ---------- */
 function tick() {
   var now = Date.now();
@@ -924,7 +1003,7 @@ function serveFile(req, res, ALLOW, r, part) {
 /* ---------- the agent (rooted TVs) ---------- */
 /* Raised whenever record-agent.js or what it runs changes in a way an old agent would miss (2: it keeps the helper up
    for the phone app; 3: recordings filed for media servers, Convert to MP4; 4: recording to a WebDAV share; 5: to a Windows share, and live pause there; 6: subtitle files on a USB drive; 7: a pause's redirected connection closed when it stops; 8: the USB partition to use, POST /record/drive).  The version can't tell: every alpha is 0.6.0 to the helper. */
-var AGENT_REV = 8;
+var AGENT_REV = 9;   // 9: downloads and formatting
 function agentUp(cb) {
   var r = http.get({ hostname: '127.0.0.1', port: AGENT_PORT, path: '/record/ping', headers: { 'X-TiviBro-Ctl': agentKey() } }, function (res) {
     var b = ''; res.on('data', function (d) { b += d; });
@@ -991,6 +1070,11 @@ function handleHere(req, res, ALLOW) {
   // rev: what the agent does (AGENT_REV), so a helper from a newer TiviBro restarts an old agent; busy: not while it records or buffers.
   if (req.method === 'GET' && p === '/record/ping') return send(res, ALLOW, 200, { ok: true, agent: AGENT, rev: AGENT_REV,
     busy: load().recs.some(function (r) { return r.status === 'recording'; }) || Object.keys(TS._sessions).some(function (k) { return !TS._sessions[k].stopped; }) });
+  // The USB drives that can be formatted (as root, on USB), with their size and what they are now, and the last job.
+  if (req.method === 'GET' && p === '/record/format') {
+    var can = AGENT && !(process.getuid && process.getuid() !== 0);
+    return send(res, ALLOW, 200, { can: can, job: fmtJob, drives: can ? drives().map(function (x) { var k = diskOf(x.dir); return k ? { name: x.name, disk: k.disk, sizeMB: k.sizeMB, fs: k.fs } : null; }).filter(Boolean) : [] });
+  }
   if (req.method === 'GET' && p === '/record/drives') { var dv = drives(); return send(res, ALLOW, 200, { drives: dv, skipped: seen, uid: process.getuid ? process.getuid() : null, gids: process.getgroups ? process.getgroups() : null }); }
   if (req.method === 'GET' && p === '/record/list') {
     tick();
@@ -1081,6 +1165,7 @@ function handleHere(req, res, ALLOW) {
       var tp = load().target; if (!tp) return send(res, ALLOW, 404, { error: 'no network share chosen' });
       tp.pause = !!q.on; save(); return send(res, ALLOW, 200, { ok: true, pause: tp.pause });
     }
+    if (p === '/record/format') { var fj = formatDrive(q); return fj.error ? send(res, ALLOW, 409, fj) : send(res, ALLOW, 200, fj); }
     if (p === '/record/download') {
       if (!okUrl(q.url)) return send(res, ALLOW, 400, { error: 'not a relayed address' });
       if (!drives().length) return send(res, ALLOW, 409, { error: 'Plug in a USB drive to download to.', code: 'nodrive' });

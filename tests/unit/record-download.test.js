@@ -83,6 +83,12 @@ const until = async (f, ms) => { for (let t = 0; t < (ms || 5000); t += 50) { if
   const left = fs.readdirSync(path.join(drive, 'TiviBro Recordings')).filter((n) => /\.part$/.test(n));
   ok('stopped by hand: cancelled, its partial file gone', x.status === 'cancelled' && !left.length, JSON.stringify([x, left]));
 
+  // Formatting: only the root agent may, and the helper says so (the drive here is a folder, not a USB disk).
+  const fg = await call('GET', '/record/format');
+  ok('formatting: the helper (not root) says it can\'t, and lists nothing', fg.code === 200 && fg.j.can === false && !fg.j.drives.length, JSON.stringify(fg));
+  const fp = await call('POST', '/record/format', { name: 'sda', fs: 'exfat' });
+  ok('...and refuses to format, saying a rooted TV is needed', fp.code === 409 && /rooted TV/.test(fp.j.error), JSON.stringify(fp));
+
   R._reset(); srv.close(); slow.close();
   fs.rmSync(tmp, { recursive: true, force: true });
   if (fail) { console.log(fail + ' download test(s) failed'); process.exit(1); }
