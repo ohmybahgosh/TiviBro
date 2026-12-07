@@ -4,19 +4,21 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Hold Green and the other held buttons work in the guide after fullscreen**: Back from fullscreen left the guide without its own button settings, so a Hold Green set to Fullscreen ran Green's press over and over (Channels, then the guide, then fullscreen).  A colour button held where it has no hold now presses once.
-- **[All] Blue in Movies, Shows and My media reaches every setting**: Settings opened there has "All settings" under the way back, for the other sections.
-- **[Android TV] No posters over a show's episode**: playing an episode from a show's page on a box left a column of the list's posters over the picture (issue #319).
-- **[Android TV] Buttons for the box's own remote**: TiviBro asks the box which remote is connected (Fire TV, Shield, onn, Chromecast and Google TV, or any other) and offers and shows hints for only the buttons it has.  Menu (≡) opens the options menu and Hold Menu stream info or a show's details; the star button on onn and Google TV remotes is Favorite; Hold Back goes between the guide and the channel list.  Settings > Remote and buttons names the remote.  Colour buttons no longer show on a box whose remote has none, even after a restore from an LG TV.
-- **[Phone app] The remote matches the TV or box**: on an Android TV box the phone app's remote and the home-screen widget have Menu and the star button where an LG remote has Info and the colour buttons.
-- **[Website] A TiviMate alternative page**: tivibro.app/tivimate-alternative compares what TiviMate Premium charges for with TiviBro, says plainly that TiviBro provides no channels, and shows how to move over.
-- **[All] Favorites the provider dropped say so**: when the provider's list no longer has the channels in Favorites (or one of your own groups), the group says they come back by themselves when the provider sends them again, instead of "No Favorites yet".  They're kept.
-
-## 0.6.0 (alpha 288, 2026-12-07)
+## 0.6.0 (alpha 289, 2026-12-07)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 288
+### New in alpha 289
+
+- **[Android TV] Buttons for the box's own remote**: TiviBro asks the box which remote is connected (Fire TV, Shield, onn, Chromecast and Google TV, or any other) and offers and shows hints for only the buttons it has.  Menu (≡) opens the options menu and Hold Menu stream info or a show's details; the star button on onn and Google TV remotes is Favorite; Hold Back goes between the guide and the channel list.  Settings > Remote and buttons names the remote.  Colour buttons no longer show on a box whose remote has none, even after a restore from an LG TV.
+- **[Phone app] The remote matches the TV or box**: on an Android TV box the phone app's remote and the home-screen widget have Menu and the star button where an LG remote has Info and the colour buttons.
+- **[Android TV] No posters over a show's episode**: playing an episode from a show's page on a box left a column of the list's posters over the picture (issue #319).
+- **[All] Hold Green and the other held buttons work in the guide after fullscreen**: Back from fullscreen left the guide without its own button settings, so a Hold Green set to Fullscreen ran Green's press over and over (Channels, then the guide, then fullscreen).  A colour button held where it has no hold now presses once.
+- **[All] Blue in Movies, Shows and My media reaches every setting**: Settings opened there has "All settings" under the way back, for the other sections.
+- **[All] Favorites the provider dropped say so**: when the provider's list no longer has the channels in Favorites (or one of your own groups), the group says they come back by themselves when the provider sends them again, instead of "No Favorites yet".  They're kept.
+- **[Website] A page for people switching players**: tivibro.app/tivimate-alternative compares what TiviMate Premium charges for with TiviBro, says plainly that TiviBro provides no channels, and shows how to move over.
+
+### In alpha 288
 
 - **[All] Download movies and episodes to a USB drive**: Hold OK on a movie or episode in Movies or Shows > Download to the USB drive, or Download the rest of this season.  It comes down as the provider has it, picks up where it stopped after a dropped connection, and is filed like a recording (Movies/<Title (Year)> or TV/<Show>, with its .nfo and poster), so Plex, Jellyfin and Kodi find it.  Convert to MP4 in Recordings writes the title, plot and poster into the file for Apple TV and iPhone.  Needs a USB drive (a rooted TV, or a box).
 - **[All] Downloads to a network share**: with a Windows or WebDAV share chosen in Settings > Recording and live pause > Network share, downloads go there when Record to says so or there's no USB drive, so TVs that aren't rooted can download too.  On a Windows share a dropped connection picks up where it stopped; WebDAV starts the file over.  They're filed and play back like recordings on the share.
