@@ -3781,5 +3781,6 @@ I18n.add('hi', {
   "Unplug the drive and plug it back in, so the TV uses it again.": "ड्राइव निकालकर फिर से लगाएँ, ताकि TV उसे फिर से इस्तेमाल करे।",
   "Which drive?": "कौन सी ड्राइव?",
   "exFAT (recommended)": "exFAT (सुझाया गया)",
-  "no answer from the helper": "हेल्पर से कोई जवाब नहीं"
+  "no answer from the helper": "हेल्पर से कोई जवाब नहीं",
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "यह रिकॉर्डिंग और डाउनलोड के लिए तैयार है।  अगर TV फ़ाइलें देखने के बारे में पूछे, तो Back दबाएँ।"
 });

@@ -3794,5 +3794,6 @@ I18n.add('nl', {
   "Unplug the drive and plug it back in, so the TV uses it again.": "Trek de schijf eruit en steek hem er weer in, zodat de tv hem weer gebruikt.",
   "Which drive?": "Welke schijf?",
   "exFAT (recommended)": "exFAT (aanbevolen)",
-  "no answer from the helper": "geen antwoord van de helper"
+  "no answer from the helper": "geen antwoord van de helper",
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Hij is klaar voor opnames en downloads.  Als de tv vraagt of je de bestanden wilt bekijken, druk dan op Terug."
 });

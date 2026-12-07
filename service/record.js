@@ -816,8 +816,9 @@ function dlCancel(r) {
 /* ---------- formatting a USB drive (Settings > Recording > Format a USB drive) ----------
    As root only (the recording agent on a rooted TV): the drive's own disk is unmounted everywhere webOS mounted it
    (the TV and every app jail keep a copy; LG's own format, luna pdm/format, ran mkfs while those still held it and
-   failed on a C2, leaving the drive unmounted), its start zeroed, given one partition, and formatted.  webOS mounts it again
-   only when it's plugged in again, so the app says to unplug it and plug it back in.  Never an internal disk: only
+   failed on a C2, leaving the drive unmounted), its start zeroed, given one partition, and formatted.  Then it's
+   "plugged in again" by the kernel's own events (replug), so webOS mounts it; if that doesn't take, the app says to
+   unplug it and plug it back in.  Never an internal disk: only
    /dev/sd[a-z] that the kernel says is removable or sits on USB.  Refused while anything records, downloads or
    pauses.  Plain child processes in the background (never waited on: issue #296). */
 var FMT = { exfat: { type: '7', mk: ['mkfs.exfat', '-L'] }, ntfs: { type: '7', mk: ['mkntfs', '-Q', '-F', '-L'] }, vfat: { type: 'c', mk: ['mkfs.vfat', '-F', '32', '-n'] } };
@@ -839,8 +840,9 @@ function diskOf(dir) {
 }
 function cleanLabel(l) { return String(l || 'TIVIBRO').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 11) || 'TIVIBRO'; }
 // One step: cb(null) or cb(message), with what the program said.
+// cb(null, what it printed) or cb(message).
 function step(args, input, cb) {
-  var p, out = '', done = false, end = function (e) { if (!done) { done = true; cb(e); } };
+  var p, out = '', done = false, end = function (e) { if (!done) { done = true; cb(e, out); } };
   try { p = cp.spawn(args[0], args.slice(1), { stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { return end(e.message); }
   var t = setTimeout(function () { try { p.kill('SIGKILL'); } catch (e) {} end(path.basename(args[0]) + ' took too long'); }, 10 * 60000);
   p.stdout.on('data', function (d) { if (out.length < 4000) out += d; });
@@ -848,6 +850,32 @@ function step(args, input, cb) {
   p.on('error', function (e) { clearTimeout(t); end(e.message); });
   p.on('close', function (code) { clearTimeout(t); end(code === 0 ? null : path.basename(args[0]) + ': ' + (out.trim().split('\n').pop() || 'stopped (' + code + ')').slice(0, 200)); });
   if (input) p.stdin.end(input); else p.stdin.end();
+}
+/* webOS's eject of the USB device a drive is on (luna pdm: its deviceNum from the drive's mount).  cb(ejected). */
+function pdmEject(lsend, dir, cb) {
+  step([lsend, '-n', '1', '-w', '15000', 'luna://com.webos.service.pdm/getAttachedStorageDeviceList', '{"subscribe":false}'], null, function (e, out) {
+    var num = null;
+    try { (JSON.parse(out).storageDeviceList || []).forEach(function (dv) { (dv.storageDriveList || []).forEach(function (x) { if (x.mountName === dir) num = dv.deviceNum; }); }); } catch (x) {}
+    if (num == null) return cb(false);
+    step([lsend, '-n', '1', '-w', '30000', 'luna://com.webos.service.pdm/eject', JSON.stringify({ deviceNum: num })], null, function (e2, out2) { cb(!e2 && /"returnValue":\s*true/.test(out2 || '')); });
+  });
+}
+/* The drive "plugged in again" without touching it: the kernel's own remove and add events for its USB device, then
+   for the disk and its partition, which webOS's device manager takes as a new drive and mounts (on a C2 it ignored
+   add events alone).  It asks "browse the files?" as for any drive plugged in.  cb(mounted), after up to 20 s. */
+function replug(disk, part, cb) {
+  var usb = '';
+  try { var r = fs.realpathSync('/sys/block/' + disk + '/device').split('/'); for (var i = r.length - 1; i >= 0; i--) if (/^\d+-[\d.]+$/.test(r[i])) { usb = r.slice(0, i + 1).join('/'); break; } } catch (e) {}
+  var ev = function (f, what) { try { fs.writeFileSync(f, what); } catch (e) {} };
+  var mounted = function () { return mounts().some(function (m) { return m.dev === part; }); };
+  if (usb) ev(usb + '/uevent', 'remove');
+  setTimeout(function () {
+    if (usb) ev(usb + '/uevent', 'add');
+    setTimeout(function () {
+      ev('/sys/block/' + disk + '/uevent', 'add'); ev('/sys/block/' + disk + '/' + path.basename(part) + '/uevent', 'add');
+      var n = 0; (function look() { if (mounted()) return cb(true); if (++n > 40) return cb(false); setTimeout(look, 500); })();
+    }, 2000);
+  }, 2000);
 }
 // The job (or { error }): checks first, then the steps one after another in the background (fmtJob says where).
 function formatDrive(q) {
@@ -858,22 +886,31 @@ function formatDrive(q) {
   if (!d) return { error: 'That drive isn\'t plugged in any more.' };
   var dk = diskOf(d.dir); if (!dk) return { error: 'TiviBro only formats USB drives, and this isn\'t one.' };
   if (Object.keys(run).length || Object.keys(TS._sessions || {}).length) return { error: 'Something is recording, downloading or paused on a drive.  Stop it first.' };
-  var need = ['umount', 'dd', 'sfdisk', f.mk[0]].filter(function (n) { return !bin(n); });
+  var need = ['umount', 'dd', 'sfdisk', 'luna-send', f.mk[0]].filter(function (n) { return !bin(n); });
   if (need.length) return { error: 'This TV doesn\'t have ' + need.join(', ') + ', which formatting needs.' };
   var dev = '/dev/' + dk.disk, part = dev + '1', label = cleanLabel(q.label), big = dk.sizeMB > 2 * 1024 * 1024;
   fmtJob = { status: 'running', name: d.name, disk: dk.disk, fs: q.fs, label: label, step: 'unmount', at: Date.now() };
   note('info', 'formatting a USB drive', { drive: d.name, disk: dk.disk, sizeMB: dk.sizeMB, from: dk.fs, to: q.fs });
-  // Every mount of the disk's partitions, the deepest first (jail copies too); lazily, so a copy an app holds lets go.
-  var ats = mounts().filter(function (m) { return m.dev.indexOf(dev) === 0; }).map(function (m) { return m.at; }).sort(function (a, b) { return b.length - a.length; });
-  var steps = ats.map(function (a) { return { what: 'unmount', args: [bin('umount'), '-l', a] }; }).concat([
+  var lsend = bin('luna-send');
+  var steps = [
+    // webOS's own eject first (PDM: every copy unmounted cleanly, and it knows the drive was let go of, so plugging it
+    // back in below brings no "unplug USB storage safely" warning).
+    { what: 'unmount', fn: function (cb) { pdmEject(lsend, d.dir, function () { cb(); }); } },
+    // Whatever is still mounted (the eject failed, or an older webOS), the deepest first; lazily, so an app's copy lets go.
+    { what: 'unmount', fn: function (cb) {
+      var ats = mounts().filter(function (m) { return m.dev.indexOf(dev) === 0; }).map(function (m) { return m.at; }).sort(function (a, b) { return b.length - a.length; });
+      (function one() { var a = ats.shift(); if (!a) return cb(); step([bin('umount'), '-l', a], null, function () { one(); }); })();
+    } },
     /* The old partition table and file system signatures cleared by zeroing the drive's first 8 MB.  Not wipefs: it
        also reads the drive's last sectors, and a cheap stick on a C2 dropped off the USB bus right there. */
     { what: 'wipe', args: [bin('dd'), 'if=/dev/zero', 'of=' + dev, 'bs=1048576', 'count=8', 'conv=fsync'] },
     // One partition over the whole drive: MBR up to 2 TB, GPT past it (Microsoft basic data either way).
     { what: 'partition', args: [bin('sfdisk'), '-q', dev], input: big ? 'label: gpt\nstart=2048, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7\n' : 'label: dos\nstart=2048, type=' + f.type + '\n' },
     { what: 'wait', wait: part },
-    { what: 'format', args: [bin(f.mk[0])].concat(f.mk.slice(1)).concat([label, part]) }
-  ]);
+    { what: 'format', args: [bin(f.mk[0])].concat(f.mk.slice(1)).concat([label, part]) },
+    // As if it were plugged in again, so webOS mounts it: done when it's mounted, else the app says to replug it.
+    { what: 'mount', fn: function (cb) { replug(dk.disk, part, function (ok) { fmtJob.mounted = ok; cb(); }); } }
+  ];
   (function next() {
     var s = steps.shift();
     if (!s) {
@@ -884,7 +921,8 @@ function formatDrive(q) {
     }
     fmtJob.step = s.what;
     if (s.wait) { var n = 0; return (function look() { if (fs.existsSync(s.wait)) return next(); if (++n > 40) return stop('the new partition didn\'t show up'); setTimeout(look, 250); })(); }
-    step(s.args, s.input, function (e) { if (e && s.what !== 'unmount') return stop(e); next(); });
+    if (s.fn) return s.fn(function (e) { if (e) return stop(e); next(); });
+    step(s.args, s.input, function (e) { if (e) return stop(e); next(); });
   })();
   function stop(why) { fmtJob.status = 'failed'; fmtJob.error = why; fmtJob.endedAt = Date.now(); note('warn', 'formatting a USB drive failed', { drive: d.name, step: fmtJob.step, e: why }); }
   return fmtJob;

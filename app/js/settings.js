@@ -3353,8 +3353,8 @@ var Settings = (function () {
 
   /* ---------- recording and live pause (record.js, recordings.js, service/record.js, timeshift.js) ---------- */
   /* Format a USB drive (Record.format; service/record.js formatDrive): which drive, which format (each with what it's
-     good and bad at, exFAT recommended), a last warning, then its progress; webOS mounts it again only when it's
-     plugged in again, so the end says so. */
+     good and bad at, exFAT recommended), a last warning, then its progress.  The helper has webOS mount it again by
+     itself; when that doesn't take, the end says to unplug it and plug it back in. */
   var FORMATS = [
     { id: 'exfat', label: 'exFAT (recommended)', sub: 'Big files, and Windows, Mac and most TVs read it.  Unplugging it while it writes can damage what was being written.' },
     { id: 'ntfs', label: 'NTFS', sub: 'Big files, and copes best with a power cut.  For big hard drives used with Windows.  A Mac reads it but can\'t write to it.' },
@@ -3386,7 +3386,8 @@ var Settings = (function () {
         R.formatInfo().then(function (j) {
           var job = j.job || {};
           if (job.status === 'running' && n < 400) return setTimeout(function () { watch(n + 1); }, 1500);
-          if (job.status === 'done') UI.menu(I18n.raw(T('Formatted as {x}', { x: FS[f.id] })), [{ label: 'OK', sub: 'Unplug the drive and plug it back in, so the TV uses it again.', current: true }]);
+          // Mounted again by itself (the TV may ask whether to browse its files), or, if not, a replug by hand.
+          if (job.status === 'done') UI.menu(I18n.raw(T('Formatted as {x}', { x: FS[f.id] })), [{ label: 'OK', sub: I18n.raw(job.mounted ? T('It\'s ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.') : T('Unplug the drive and plug it back in, so the TV uses it again.')), current: true }]);
           else U.toast(T('Formatting didn\'t finish: {x}', { x: job.error || T('no answer from the helper') }), 8000);
           R.drives().then(build, function () {});
         }, function () { if (n < 400) setTimeout(function () { watch(n + 1); }, 3000); });

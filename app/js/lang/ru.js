@@ -3865,5 +3865,6 @@ I18n.add('ru', {
   "Unplug the drive and plug it back in, so the TV uses it again.": "Выньте накопитель и вставьте снова, чтобы телевизор снова им пользовался.",
   "Which drive?": "Какой накопитель?",
   "exFAT (recommended)": "exFAT (рекомендуется)",
-  "no answer from the helper": "нет ответа от помощника"
+  "no answer from the helper": "нет ответа от помощника",
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Готово для записей и загрузок.  Если телевизор предложит просмотреть файлы, нажмите «Назад»."
 });

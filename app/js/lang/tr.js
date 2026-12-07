@@ -3794,5 +3794,6 @@ I18n.add('tr', {
   "Unplug the drive and plug it back in, so the TV uses it again.": "TV'nin yeniden kullanması için sürücüyü çıkarıp tekrar tak.",
   "Which drive?": "Hangi sürücü?",
   "exFAT (recommended)": "exFAT (önerilen)",
-  "no answer from the helper": "yardımcıdan yanıt yok"
+  "no answer from the helper": "yardımcıdan yanıt yok",
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Kayıtlar ve indirmeler için hazır.  TV dosyalara göz atmak isteyip istemediğini sorarsa Geri'ye bas."
 });

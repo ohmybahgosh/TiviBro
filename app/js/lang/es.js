@@ -3862,5 +3862,6 @@ I18n.add('es', {
   "Unplug the drive and plug it back in, so the TV uses it again.": "Desconecta la unidad y vuelve a conectarla para que la TV la use de nuevo.",
   "Which drive?": "¿Qué unidad?",
   "exFAT (recommended)": "exFAT (recomendado)",
-  "no answer from the helper": "sin respuesta del asistente"
+  "no answer from the helper": "sin respuesta del asistente",
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Está lista para grabaciones y descargas.  Si la TV pregunta si quieres ver sus archivos, pulsa Atrás."
 });

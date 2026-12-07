@@ -4,7 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] Format a USB drive from TiviBro**: Settings > Recording and live pause > Format a USB drive… erases a drive and formats it as exFAT (recommended), NTFS or FAT32, each with what it's good and bad at, after a last warning.  Then unplug it and plug it back in.  On a rooted TV.
+- **[LG webOS] Format a USB drive from TiviBro**: Settings > Recording and live pause > Format a USB drive… erases a drive and formats it as exFAT (recommended), NTFS or FAT32, each with what it's good and bad at, after a last warning.  The TV picks it up again by itself, with no unplugging.  On a rooted TV.
 - **[All] Download movies and episodes to a USB drive**: Hold OK on a movie or episode in Movies or Shows > Download to the USB drive, or Download the rest of this season.  It comes down as the provider has it, picks up where it stopped after a dropped connection, and is filed like a recording (Movies/<Title (Year)> or TV/<Show>, with its .nfo and poster), so Plex, Jellyfin and Kodi find it.  Convert to MP4 in Recordings writes the title, plot and poster into the file for Apple TV and iPhone.  Needs a USB drive (a rooted TV, or a box).
 - **[All] A Plex server that's off no longer floods the log, and Top 10 fills in once it's back**: when a server didn't answer, every Top 10 title was looked up on it anyway, each call looking for another way to it (about 100 calls in 12 seconds), and the titles were marked as not on the server for the rest of the day.  Now a server that doesn't answer rests for a minute, and the titles are looked up again later.
 

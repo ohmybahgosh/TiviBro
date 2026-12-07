@@ -3781,5 +3781,6 @@ I18n.add('ar', {
   "Unplug the drive and plug it back in, so the TV uses it again.": "انزع المحرك وأعد توصيله ليستخدمه التلفاز من جديد.",
   "Which drive?": "أي محرك؟",
   "exFAT (recommended)": "exFAT (موصى به)",
-  "no answer from the helper": "لا رد من المساعد"
+  "no answer from the helper": "لا رد من المساعد",
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "إنه جاهز للتسجيلات والتنزيلات.  إذا سأل التلفاز عن تصفح ملفاته، فاضغط رجوع."
 });

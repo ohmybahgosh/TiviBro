@@ -3781,5 +3781,6 @@ I18n.add('uk', {
   "Unplug the drive and plug it back in, so the TV uses it again.": "Витягніть накопичувач і вставте знову, щоб телевізор знову ним користувався.",
   "Which drive?": "Який накопичувач?",
   "exFAT (recommended)": "exFAT (рекомендовано)",
-  "no answer from the helper": "немає відповіді від помічника"
+  "no answer from the helper": "немає відповіді від помічника",
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Готово для записів і завантажень.  Якщо телевізор запропонує переглянути файли, натисніть «Назад»."
 });

@@ -3781,5 +3781,6 @@ I18n.add('hr', {
   "Unplug the drive and plug it back in, so the TV uses it again.": "Izvuci pogon i ponovno ga uključi, da ga televizor opet koristi.",
   "Which drive?": "Koji pogon?",
   "exFAT (recommended)": "exFAT (preporučeno)",
-  "no answer from the helper": "nema odgovora od pomoćnika"
+  "no answer from the helper": "nema odgovora od pomoćnika",
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Spremno je za snimke i preuzimanja.  Ako televizor pita želiš li pregledati datoteke, pritisni Natrag."
 });
