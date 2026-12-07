@@ -3807,5 +3807,6 @@ I18n.add('pl', {
   "Download to the network share": "Pobierz do udziału sieciowego",
   "Downloading to the network share.  It's in Recordings.": "Pobieranie do udziału sieciowego.  Jest w Nagraniach.",
   "Downloading {n} to the network share.  They're in Recordings.": ["Pobieranie do udziału sieciowego: {n}.  Jest w Nagraniach.", "Pobieranie do udziału sieciowego: {n}.  Są w Nagraniach.", "Pobieranie do udziału sieciowego: {n}.  Są w Nagraniach."],
-  "the network share": "udział sieciowy"
+  "the network share": "udział sieciowy",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Kanałów zapisanych tutaj nie ma teraz na liście Twojego dostawcy.  Wrócą same, gdy dostawca znów je udostępni."
 });

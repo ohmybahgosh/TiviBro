@@ -3807,5 +3807,6 @@ I18n.add('nl', {
   "Download to the network share": "Downloaden naar de netwerkshare",
   "Downloading to the network share.  It's in Recordings.": "Wordt naar de netwerkshare gedownload.  Het staat bij Opnamen.",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} wordt naar de netwerkshare gedownload.  Het staat bij Opnamen.", "{n} worden naar de netwerkshare gedownload.  Ze staan bij Opnamen."],
-  "the network share": "de netwerkshare"
+  "the network share": "de netwerkshare",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "De zenders die hier bewaard zijn staan nu niet in de lijst van je provider.  Ze komen vanzelf terug zodra de provider ze weer stuurt."
 });

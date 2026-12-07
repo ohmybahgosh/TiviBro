@@ -3875,5 +3875,6 @@ I18n.add('es', {
   "Download to the network share": "Descargar en el recurso de red",
   "Downloading to the network share.  It's in Recordings.": "Descargando en el recurso de red.  Está en Grabaciones.",
   "Downloading {n} to the network share.  They're in Recordings.": ["Descargando {n} en el recurso de red.  Está en Grabaciones.", "Descargando {n} en el recurso de red.  Están en Grabaciones."],
-  "the network share": "el recurso de red"
+  "the network share": "el recurso de red",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Los canales guardados aquí no están ahora en la lista de tu proveedor.  Vuelven solos cuando el proveedor los envíe de nuevo."
 });

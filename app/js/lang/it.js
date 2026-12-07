@@ -3807,5 +3807,6 @@ I18n.add('it', {
   "Download to the network share": "Scarica sulla condivisione di rete",
   "Downloading to the network share.  It's in Recordings.": "Download sulla condivisione di rete.  È in Registrazioni.",
   "Downloading {n} to the network share.  They're in Recordings.": ["Download di {n} sulla condivisione di rete.  È in Registrazioni.", "Download di {n} sulla condivisione di rete.  Sono in Registrazioni."],
-  "the network share": "la condivisione di rete"
+  "the network share": "la condivisione di rete",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "I canali salvati qui al momento non sono nella lista del tuo provider.  Tornano da soli quando il provider li invia di nuovo."
 });

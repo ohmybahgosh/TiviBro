@@ -3809,5 +3809,6 @@ I18n.add('de', {
   "Download to the network share": "Auf die Netzwerkfreigabe herunterladen",
   "Downloading to the network share.  It's in Recordings.": "Wird auf die Netzwerkfreigabe heruntergeladen.  Es ist unter Aufnahmen.",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} wird auf die Netzwerkfreigabe heruntergeladen.  Es ist unter Aufnahmen.", "{n} werden auf die Netzwerkfreigabe heruntergeladen.  Sie sind unter Aufnahmen."],
-  "the network share": "die Netzwerkfreigabe"
+  "the network share": "die Netzwerkfreigabe",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Die hier gespeicherten Sender sind gerade nicht in der Liste deines Anbieters.  Sie kommen von selbst zurück, sobald der Anbieter sie wieder sendet."
 });

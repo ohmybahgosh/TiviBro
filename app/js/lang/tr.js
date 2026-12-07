@@ -3807,5 +3807,6 @@ I18n.add('tr', {
   "Download to the network share": "Ağ paylaşımına indir",
   "Downloading to the network share.  It's in Recordings.": "Ağ paylaşımına indiriliyor.  Kayıtlar'da.",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} ağ paylaşımına indiriliyor.  Kayıtlar'da.", "{n} ağ paylaşımına indiriliyor.  Kayıtlar'dalar."],
-  "the network share": "ağ paylaşımı"
+  "the network share": "ağ paylaşımı",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Burada tutulan kanallar şu anda sağlayıcınızın listesinde yok.  Sağlayıcı onları yeniden gönderdiğinde kendiliğinden geri gelirler."
 });

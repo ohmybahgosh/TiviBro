@@ -3794,5 +3794,6 @@ I18n.add('hr', {
   "Download to the network share": "Preuzmi u mrežnu dijeljenu mapu",
   "Downloading to the network share.  It's in Recordings.": "Preuzima se u mrežnu dijeljenu mapu.  Nalazi se u Snimkama.",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} se preuzima u mrežnu dijeljenu mapu.  Nalazi se u Snimkama.", "{n} se preuzimaju u mrežnu dijeljenu mapu.  Nalaze se u Snimkama.", "{n} se preuzima u mrežnu dijeljenu mapu.  Nalaze se u Snimkama."],
-  "the network share": "mrežnu dijeljenu mapu"
+  "the network share": "mrežnu dijeljenu mapu",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Kanali spremljeni ovdje trenutačno nisu na popisu vašeg pružatelja.  Vratit će se sami kad ih pružatelj ponovno pošalje."
 });

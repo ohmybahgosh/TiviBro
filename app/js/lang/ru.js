@@ -3878,5 +3878,6 @@ I18n.add('ru', {
   "Download to the network share": "Скачать в сетевую папку",
   "Downloading to the network share.  It's in Recordings.": "Загружается в сетевую папку.  Смотрите в «Записях».",
   "Downloading {n} to the network share.  They're in Recordings.": ["Загружается в сетевую папку: {n}.  Смотрите в «Записях».", "Загружается в сетевую папку: {n}.  Смотрите в «Записях».", "Загружается в сетевую папку: {n}.  Смотрите в «Записях»."],
-  "the network share": "сетевую папку"
+  "the network share": "сетевую папку",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "Сохранённых здесь каналов сейчас нет в списке вашего провайдера.  Они вернутся сами, когда провайдер снова их пришлёт."
 });

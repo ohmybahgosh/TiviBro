@@ -3794,5 +3794,6 @@ I18n.add('hi', {
   "Download to the network share": "नेटवर्क शेयर पर डाउनलोड करें",
   "Downloading to the network share.  It's in Recordings.": "नेटवर्क शेयर पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।",
   "Downloading {n} to the network share.  They're in Recordings.": ["{n} नेटवर्क शेयर पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।", "{n} नेटवर्क शेयर पर डाउनलोड हो रहे हैं।  ये रिकॉर्डिंग में हैं।"],
-  "the network share": "नेटवर्क शेयर"
+  "the network share": "नेटवर्क शेयर",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "यहाँ रखे चैनल अभी आपके प्रोवाइडर की सूची में नहीं हैं।  प्रोवाइडर के उन्हें फिर से भेजने पर वे अपने आप वापस आ जाएँगे।"
 });

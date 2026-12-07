@@ -3794,5 +3794,6 @@ I18n.add('ar', {
   "Download to the network share": "تنزيل إلى مشاركة الشبكة",
   "Downloading to the network share.  It's in Recordings.": "جارٍ التنزيل إلى مشاركة الشبكة.  تجده في التسجيلات.",
   "Downloading {n} to the network share.  They're in Recordings.": ["جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى مشاركة الشبكة.  تجدها في التسجيلات."],
-  "the network share": "مشاركة الشبكة"
+  "the network share": "مشاركة الشبكة",
+  "The channels kept here aren't in your provider's list right now.  They come back by themselves when the provider sends them again.": "القنوات المحفوظة هنا ليست في قائمة مزوّدك الآن.  ستعود تلقائيًا عندما يرسلها المزوّد مجددًا."
 });

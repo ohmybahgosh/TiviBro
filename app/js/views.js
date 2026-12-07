@@ -669,6 +669,11 @@ var Views = (function () {
   function emptyFor(gid) {
     if (gid === L.TEAMS && typeof Teams !== 'undefined') return Teams.emptyText();
     if (gid === L.MOVIES && typeof Movies !== 'undefined') return Movies.emptyText();
+    /* Channels kept in Favorites (or your own group) that the provider's list no longer has (issue #313: a provider
+       went from 9,684 channels to 2,322): they're kept, and come back by themselves when the provider sends them
+       again, so the group says that rather than "no Favorites yet". */
+    var g = L.isCustom(gid) && L.customGroups().filter(function (x) { return x.id === gid; })[0], kept = g && g.items ? g.items.length : 0;
+    if (kept && !L.channels(gid, true).length) return T('The channels kept here aren\'t in your provider\'s list right now.  They come back by themselves when the provider sends them again.');
     if (gid === L.FAV) return 'No Favorites yet.  Hold OK on a channel and choose "Add to Favorites".';
     if (L.isCustom(gid)) return EMPTY;
     var all = L.channels(gid, true);
