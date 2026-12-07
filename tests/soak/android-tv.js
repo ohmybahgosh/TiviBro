@@ -106,14 +106,17 @@ const snippet = (/"\(function\(c,t,r\)\{([\s\S]*?)\}\)\(\$code,'\$type',\$rep\)"
     ok('...and the Recording section too', tv.secs.indexOf('recording') >= 0, tv.secs.join(','));
     // Updates through the Android app: a check finds the release, Settings offers it, and installing goes to the app.
     const upd = await page.evaluate(async () => {
+      // The release's notes, as GitHub gives them (the box's app gives only the version).
+      const get = U.getJSON; U.getJSON = function (url) { return /releases\/tags\/v0\.6\.0-alpha\.999$/.test(url) ? Promise.resolve({ body: '### New in alpha 999\n- **A new thing**: in detail.' }) : get.apply(U, arguments); };
       await Update.installer();
       await Update.check(false);
-      const before = { state: Update.state.state, v: Update.state.latest && Update.state.latest.version, installer: Update.state.installer };
+      const before = { state: Update.state.state, v: Update.state.latest && Update.state.latest.version, installer: Update.state.installer, notes: (Update.state.latest && Update.state.latest.notes || []).join(' | ') };
       Update.install();
       await new Promise((r) => setTimeout(r, 800));
       return Object.assign(before, { after: Update.state.state, progress: Update.state.progress, installs: window.__installs });
     });
     ok('a box finds its update through the Android app', upd.state === 'available' && upd.v === '0.6.0-alpha.999' && upd.installer === 'android', JSON.stringify(upd));
+    ok('...with the release\'s notes from GitHub, not "No notes for this release"', /A new thing/.test(upd.notes), upd.notes);
     ok('...and installs it through the app, with its progress', upd.installs === 1 && upd.after === 'installing' && upd.progress === 40, JSON.stringify(upd));
     // Android 10 and later: before the first install, a question about opening again afterwards (Display over other
     // apps); the install goes on whatever the answer, and the question comes only once.

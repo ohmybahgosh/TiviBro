@@ -115,7 +115,9 @@ var Update = (function () {
     return new Promise(function (res) {
       var end = Date.now() + max;
       (function look() {
-        var b = boxState(), r = b.version ? { version: b.version, pre: !!b.pre, size: b.size || 0, notes: [] } : st.latest;
+        // The box's app says the version but not what's in it: notes already read for that version are kept (notesFor).
+        var b = boxState(), was = st.latest && b.version && st.latest.version === b.version ? st.latest.notes : null;
+        var r = b.version ? { version: b.version, pre: !!b.pre, size: b.size || 0, notes: was || [] } : st.latest;
         set({ state: b.state === 'idle' ? 'checking' : b.state === 'store' ? 'current' : b.state, latest: r, error: b.error || '', progress: b.progress || 0, status: '', checked: Date.now() });
         if (until(b.state) || Date.now() > end) return res(st);
         setTimeout(look, 500);
@@ -133,7 +135,8 @@ var Update = (function () {
         else if (c.told !== st.latest.version) { U.toast('TiviBro ' + st.latest.version + ' is available.  Settings > System.', 9000); c.told = st.latest.version; keep(c); }
       }
       if (st.state === 'available') Log.info('update', 'Update available: ' + st.latest.version + ' (running ' + current() + ')');
-      return st;
+      // What's in it, for Settings > System too (a check from there makes no offer).
+      return st.state === 'available' ? notesFor(st.latest).then(function () { return st; }) : st;
     });
   }
   /* Android 10 and later let TiviBro open again by itself after an update (android/tv UpdateMarks) only with
@@ -316,8 +319,20 @@ var Update = (function () {
     setTimeout(function () { if (hint.style && ul.scrollHeight > ul.clientHeight + 2) hint.style.display = ''; }, 0);
     return box;
   }
+  /* What's in release r: its notes, or on a box (whose app gives none) the release's own notes from GitHub, read once
+     and kept on it, so the offer and Settings > System show them (the box said "No notes for this release"). */
+  function notesFor(r) {
+    if (!r || (r.notes && r.notes.length)) return Promise.resolve(r);
+    return U.getJSON('https://api.github.com/repos/' + REPO + '/releases/tags/v' + r.version, 15000, 'release notes', true)
+      .then(function (g) {
+        r.notes = notes(g && g.body);
+        if (st.latest && st.latest !== r && st.latest.version === r.version) st.latest.notes = r.notes;
+        return r;
+      }, function () { return r; });
+  }
   function offerSoon(r) {
-    installer().then(function (can) {
+    Promise.all([installer(), notesFor(r)]).then(function (got) {
+      var can = got[0];
       whenFree(function () {
         if (st.state !== 'available' || !st.latest || st.latest.version !== r.version) return;
         var size = r.size ? '  (' + (r.size / 1048576).toFixed(1) + ' MB)' : '';
