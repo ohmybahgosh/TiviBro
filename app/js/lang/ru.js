@@ -3831,5 +3831,19 @@ I18n.add('ru', {
   "M3U ready: {n} channels.": ["M3U готов: {n} канал.", "M3U готов: {n} канала.", "M3U готов: {n} каналов."],
   "M3U ready: {n} channel.": ["M3U готов: {n} канал.", "M3U готов: {n} канала.", "M3U готов: {n} каналов."],
   "Compare playlists…": "Сравнить плейлисты…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Вставьте несколько своих логинов в любом виде.  Телевизор проверит каждый, вы сравните их бок о бок и добавите нужные, с правилами очистки.  В веб-редакторе или в приложении для телефона."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Вставьте несколько своих логинов в любом виде.  Телевизор проверит каждый, вы сравните их бок о бок и добавите нужные, с правилами очистки.  В веб-редакторе или в приложении для телефона.",
+  "Adding {n} episodes to Downloads…": ["Добавляем {n} серию в загрузки…", "Добавляем {n} серии в загрузки…", "Добавляем {n} серий в загрузки…"],
+  "Cancel the download": "Отменить загрузку",
+  "DL": "DL",
+  "Didn't download": "Не загружено",
+  "Download the rest of this season": "Загрузить остаток сезона",
+  "Download to the USB drive": "Загрузить на USB-накопитель",
+  "Downloading": "Загружается",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["Загружается на USB-накопитель: {n}.  Смотрите в «Записях».", "Загружается на USB-накопитель: {n}.  Смотрите в «Записях».", "Загружается на USB-накопитель: {n}.  Смотрите в «Записях»."],
+  "Not downloaded: {x}": "Не загружено: {x}",
+  "Uses one of your connections while it downloads": "Пока идёт загрузка, занимает одно из ваших подключений",
+  "what came so far is deleted": "уже загруженное удаляется",
+  "{n} episodes, one at a time": ["{n} серия, по очереди", "{n} серии, по очереди", "{n} серий, по очереди"],
+  "{n}% of {x}": ["{n}% из {x}", "{n}% из {x}", "{n}% из {x}"],
+  "{x} so far": "пока {x}"
 });

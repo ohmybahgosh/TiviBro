@@ -3760,5 +3760,19 @@ I18n.add('nl', {
   "M3U ready: {n} channels.": ["M3U klaar: {n} zender.", "M3U klaar: {n} zenders."],
   "M3U ready: {n} channel.": ["M3U klaar: {n} zender.", "M3U klaar: {n} zenders."],
   "Compare playlists…": "Playlists vergelijken…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Plak meerdere logins, hoe je ze ook kreeg.  De tv controleert ze allemaal, je vergelijkt ze naast elkaar en voegt de gewenste toe, met opruimregels.  In de webeditor of de telefoonapp."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Plak meerdere logins, hoe je ze ook kreeg.  De tv controleert ze allemaal, je vergelijkt ze naast elkaar en voegt de gewenste toe, met opruimregels.  In de webeditor of de telefoonapp.",
+  "Adding {n} episodes to Downloads…": ["{n} aflevering toevoegen aan downloads…", "{n} afleveringen toevoegen aan downloads…"],
+  "Cancel the download": "Download annuleren",
+  "DL": "DL",
+  "Didn't download": "Niet gedownload",
+  "Download the rest of this season": "Rest van dit seizoen downloaden",
+  "Download to the USB drive": "Downloaden naar de USB-stick",
+  "Downloading": "Bezig met downloaden",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["{n} wordt gedownload naar de USB-stick.  Hij staat bij Opnames.", "{n} worden gedownload naar de USB-stick.  Ze staan bij Opnames."],
+  "Not downloaded: {x}": "Niet gedownload: {x}",
+  "Uses one of your connections while it downloads": "Gebruikt een van je verbindingen tijdens het downloaden",
+  "what came so far is deleted": "wat er al was wordt verwijderd",
+  "{n} episodes, one at a time": ["{n} aflevering, één voor één", "{n} afleveringen, één voor één"],
+  "{n}% of {x}": ["{n}% van {x}", "{n}% van {x}"],
+  "{x} so far": "{x} tot nu toe"
 });

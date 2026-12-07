@@ -3760,5 +3760,19 @@ I18n.add('it', {
   "M3U ready: {n} channels.": ["M3U pronto: {n} canale.", "M3U pronto: {n} canali."],
   "M3U ready: {n} channel.": ["M3U pronto: {n} canale.", "M3U pronto: {n} canali."],
   "Compare playlists…": "Confronta playlist…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Incolla più accessi, come ti sono arrivati.  La TV controlla ognuno, li confronti fianco a fianco e aggiungi quelli che vuoi, con le regole di pulizia.  Nell'editor web o nell'app del telefono."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Incolla più accessi, come ti sono arrivati.  La TV controlla ognuno, li confronti fianco a fianco e aggiungi quelli che vuoi, con le regole di pulizia.  Nell'editor web o nell'app del telefono.",
+  "Adding {n} episodes to Downloads…": ["Aggiunta di {n} episodio ai download…", "Aggiunta di {n} episodi ai download…"],
+  "Cancel the download": "Annulla il download",
+  "DL": "DL",
+  "Didn't download": "Non scaricato",
+  "Download the rest of this season": "Scarica il resto della stagione",
+  "Download to the USB drive": "Scarica sulla chiavetta USB",
+  "Downloading": "Download in corso",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["Download di {n} sulla chiavetta USB.  È in Registrazioni.", "Download di {n} sulla chiavetta USB.  Sono in Registrazioni."],
+  "Not downloaded: {x}": "Non scaricato: {x}",
+  "Uses one of your connections while it downloads": "Usa una delle tue connessioni durante il download",
+  "what came so far is deleted": "quanto scaricato finora viene eliminato",
+  "{n} episodes, one at a time": ["{n} episodio, uno alla volta", "{n} episodi, uno alla volta"],
+  "{n}% of {x}": ["{n}% di {x}", "{n}% di {x}"],
+  "{x} so far": "{x} finora"
 });

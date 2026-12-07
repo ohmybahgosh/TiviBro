@@ -3747,5 +3747,19 @@ I18n.add('uk', {
   "M3U ready: {n} channels.": ["M3U готовий: {n} канал.", "M3U готовий: {n} канали.", "M3U готовий: {n} каналів."],
   "M3U ready: {n} channel.": ["M3U готовий: {n} канал.", "M3U готовий: {n} канали.", "M3U готовий: {n} каналів."],
   "Compare playlists…": "Порівняти плейлисти…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Вставте кілька своїх логінів у будь-якому вигляді.  Телевізор перевірить кожен, ви порівняєте їх поруч і додасте потрібні, з правилами очищення.  У веб-редакторі або в застосунку для телефона."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Вставте кілька своїх логінів у будь-якому вигляді.  Телевізор перевірить кожен, ви порівняєте їх поруч і додасте потрібні, з правилами очищення.  У веб-редакторі або в застосунку для телефона.",
+  "Adding {n} episodes to Downloads…": ["Додаємо {n} серію до завантажень…", "Додаємо {n} серії до завантажень…", "Додаємо {n} серій до завантажень…"],
+  "Cancel the download": "Скасувати завантаження",
+  "DL": "DL",
+  "Didn't download": "Не завантажено",
+  "Download the rest of this season": "Завантажити решту сезону",
+  "Download to the USB drive": "Завантажити на USB-накопичувач",
+  "Downloading": "Завантажується",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["Завантажується на USB-накопичувач: {n}.  Дивіться в «Записах».", "Завантажується на USB-накопичувач: {n}.  Дивіться в «Записах».", "Завантажується на USB-накопичувач: {n}.  Дивіться в «Записах»."],
+  "Not downloaded: {x}": "Не завантажено: {x}",
+  "Uses one of your connections while it downloads": "Поки йде завантаження, займає одне з ваших підключень",
+  "what came so far is deleted": "уже завантажене видаляється",
+  "{n} episodes, one at a time": ["{n} серія, по черзі", "{n} серії, по черзі", "{n} серій, по черзі"],
+  "{n}% of {x}": ["{n}% з {x}", "{n}% з {x}", "{n}% з {x}"],
+  "{x} so far": "поки {x}"
 });

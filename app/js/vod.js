@@ -1780,8 +1780,51 @@ var Vod = (function () {
          look); on a show, the show's place.  And not watched, also for one part-way through: it starts from the
          beginning next time, as Plex has. */
       r && { label: 'Remove from Continue watching', action: function () { delete E().resume[id]; Store.saveEdits(); relist(); homeChanged(); U.toast(T('Removed from Continue watching')); } },
-      playable && (w || r) && { label: 'Mark unwatched', sub: r && !w ? 'Starts from the beginning next time' : '', action: function () { mark(id, false); relist(); homeChanged(); } }
+      playable && (w || r) && { label: 'Mark unwatched', sub: r && !w ? 'Starts from the beginning next time' : '', action: function () { mark(id, false); relist(); homeChanged(); } },
+      // To the USB drive (discussion #94), through the helper; an episode can take the rest of its season along.
+      playable && canDownload() && { label: 'Download to the USB drive', sub: 'Uses one of your connections while it downloads', action: function () { download([it]); } },
+      it.ep && canDownload() && restOfSeason(it).length > 1 && { label: 'Download the rest of this season', sub: T('{n} episodes, one at a time', { n: restOfSeason(it).length }), action: function () { download(restOfSeason(it)); } }
     ]);
+  }
+
+  /* ---------- downloads to the USB drive (discussion #94; Record.download, service/record.js) ---------- */
+  // The helper does the downloading (a portal's movie too: its link is made as the download starts).
+  function canDownload() { return typeof Record !== 'undefined' && !!Record.download && !!Record.base(); }
+  // This episode and the ones after it in its season, as the list has them.
+  function restOfSeason(it) {
+    var l = (episodes || []).filter(function (e) { return e.season === it.season; }), at = l.indexOf(it);
+    return at < 0 ? [it] : l.slice(at);
+  }
+  // What's known about a movie, for its file's details before TMDB is asked (the helper's .nfo, the MP4's tags).
+  function dlMeta(it) {
+    var m = !it.ep ? info.get(key(it)) : null;
+    if (!m || !m.plot) return null;
+    return { title: cleanTitle(it), year: it.year || m.year || '', plot: m.plot, genre: m.genre || '' };
+  }
+  function cleanTitle(it) {
+    var n = String(it.name || '').replace(/^\s*[A-Z0-9]{2,4}(?:-[A-Z]{2,3})?\s*[-|:]\s+/, '');
+    var c = typeof Movies !== 'undefined' && Movies.clean ? Movies.clean(n) : { t: n };
+    return c.t || n;
+  }
+  function pad2(n) { n = +n || 0; return (n < 10 ? '0' : '') + n; }
+  /* Each one asked for in turn (its link, then the helper), so a season goes in as several downloads, one list.
+     The helper downloads them as they come. */
+  function download(list) {
+    var sh = series, n = 0, fails = [];
+    U.toast(list.length > 1 ? T('Adding {n} episodes to Downloads…', { n: list.length }) : 'Adding it to Downloads…');
+    list.reduce(function (pr, it) {
+      return pr.then(function () {
+        var link = it.ep ? Promise.resolve(it.url || Source.episodeUrl(it.id, it.ext, plOf(it))) : Source.movieLink(it.id, it.ext, plOf(it));
+        return link.then(function (url) {
+          return Record.download({ url: url, pl: plOf(it), kind: it.ep ? 'episode' : 'movie', ext: it.ext || '',
+            title: it.ep ? (sh && sh.name ? cleanTitle(sh) : 'Show') : cleanTitle(it), year: it.ep ? (sh && sh.year) || '' : it.year || '',
+            ep: it.ep ? 'S' + pad2(it.season) + 'E' + pad2(it.num) : '', meta: dlMeta(it), desc: it.ep ? String(it.plotEp || '').slice(0, 1000) : '' });
+        }).then(function () { n++; }, function (e) { fails.push((e && e.message) || 'it failed'); });
+      });
+    }, Promise.resolve()).then(function () {
+      if (fails.length && !n) U.toast(T('Not downloaded: {x}', { x: fails[0] }), 6000);
+      else U.toast(n > 1 ? T('Downloading {n} to the USB drive.  They\'re in Recordings.', { n: n }) : 'Downloading to the USB drive.  It\'s in Recordings.', 5000);
+    });
   }
 
   /* Trailers (discussion #60): the provider's YouTube trailer, opened in the TV's YouTube app; TiviBro comes back

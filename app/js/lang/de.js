@@ -3762,5 +3762,19 @@ I18n.add('de', {
   "M3U ready: {n} channels.": ["M3U fertig: {n} Sender.", "M3U fertig: {n} Sender."],
   "M3U ready: {n} channel.": ["M3U fertig: {n} Sender.", "M3U fertig: {n} Sender."],
   "Compare playlists…": "Playlists vergleichen…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Füge mehrere deiner Logins ein, egal in welcher Form.  Der TV prüft jeden, du vergleichst sie nebeneinander und fügst die gewünschten mit Aufräumregeln hinzu.  Im Web-Editor oder in der Handy-App."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Füge mehrere deiner Logins ein, egal in welcher Form.  Der TV prüft jeden, du vergleichst sie nebeneinander und fügst die gewünschten mit Aufräumregeln hinzu.  Im Web-Editor oder in der Handy-App.",
+  "Adding {n} episodes to Downloads…": ["{n} Folge wird zu den Downloads hinzugefügt…", "{n} Folgen werden zu den Downloads hinzugefügt…"],
+  "Cancel the download": "Download abbrechen",
+  "DL": "DL",
+  "Didn't download": "Nicht heruntergeladen",
+  "Download the rest of this season": "Rest dieser Staffel herunterladen",
+  "Download to the USB drive": "Auf den USB-Stick herunterladen",
+  "Downloading": "Wird heruntergeladen",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["{n} wird auf den USB-Stick heruntergeladen.  Es ist unter Aufnahmen.", "{n} werden auf den USB-Stick heruntergeladen.  Sie sind unter Aufnahmen."],
+  "Not downloaded: {x}": "Nicht heruntergeladen: {x}",
+  "Uses one of your connections while it downloads": "Nutzt beim Herunterladen eine deiner Verbindungen",
+  "what came so far is deleted": "was schon da ist, wird gelöscht",
+  "{n} episodes, one at a time": ["{n} Folge, eine nach der anderen", "{n} Folgen, eine nach der anderen"],
+  "{n}% of {x}": ["{n} % von {x}", "{n} % von {x}"],
+  "{x} so far": "{x} bisher"
 });

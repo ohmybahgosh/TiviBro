@@ -4337,5 +4337,19 @@ I18n.add('pt-BR', {
   "M3U ready: {n} channels.": ["M3U pronto: {n} canal.", "M3U pronto: {n} canais."],
   "M3U ready: {n} channel.": ["M3U pronto: {n} canal.", "M3U pronto: {n} canais."],
   "Compare playlists…": "Comparar playlists…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Cole vários dos seus logins, do jeito que vieram.  A TV verifica cada um, você compara lado a lado e adiciona os que quiser, com regras de limpeza.  No editor web ou no app do celular."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Cole vários dos seus logins, do jeito que vieram.  A TV verifica cada um, você compara lado a lado e adiciona os que quiser, com regras de limpeza.  No editor web ou no app do celular.",
+  "Adding {n} episodes to Downloads…": ["Adicionando {n} episódio aos downloads…", "Adicionando {n} episódios aos downloads…"],
+  "Cancel the download": "Cancelar o download",
+  "DL": "DL",
+  "Didn't download": "Não baixado",
+  "Download the rest of this season": "Baixar o resto desta temporada",
+  "Download to the USB drive": "Baixar para o pendrive",
+  "Downloading": "Baixando",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["Baixando {n} para o pendrive.  Está em Gravações.", "Baixando {n} para o pendrive.  Estão em Gravações."],
+  "Not downloaded: {x}": "Não baixado: {x}",
+  "Uses one of your connections while it downloads": "Usa uma das suas conexões enquanto baixa",
+  "what came so far is deleted": "o que já veio é apagado",
+  "{n} episodes, one at a time": ["{n} episódio, um de cada vez", "{n} episódios, um de cada vez"],
+  "{n}% of {x}": ["{n}% de {x}", "{n}% de {x}"],
+  "{x} so far": "{x} até agora"
 });

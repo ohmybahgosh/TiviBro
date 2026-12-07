@@ -3760,5 +3760,19 @@ I18n.add('tr', {
   "M3U ready: {n} channels.": ["M3U hazır: {n} kanal.", "M3U hazır: {n} kanal."],
   "M3U ready: {n} channel.": ["M3U hazır: {n} kanal.", "M3U hazır: {n} kanal."],
   "Compare playlists…": "Oynatma listelerini karşılaştır…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Birkaç girişini, nasıl geldiyse öyle yapıştır.  TV her birini kontrol eder, yan yana karşılaştırırsın ve istediklerini temizlik kurallarıyla eklersin.  Web düzenleyicide veya telefon uygulamasında."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Birkaç girişini, nasıl geldiyse öyle yapıştır.  TV her birini kontrol eder, yan yana karşılaştırırsın ve istediklerini temizlik kurallarıyla eklersin.  Web düzenleyicide veya telefon uygulamasında.",
+  "Adding {n} episodes to Downloads…": ["{n} bölüm indirmelere ekleniyor…", "{n} bölüm indirmelere ekleniyor…"],
+  "Cancel the download": "İndirmeyi iptal et",
+  "DL": "DL",
+  "Didn't download": "İndirilmedi",
+  "Download the rest of this season": "Bu sezonun kalanını indir",
+  "Download to the USB drive": "USB belleğe indir",
+  "Downloading": "İndiriliyor",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["{n} öğe USB belleğe indiriliyor.  Kayıtlar'da.", "{n} öğe USB belleğe indiriliyor.  Kayıtlar'da."],
+  "Not downloaded: {x}": "İndirilmedi: {x}",
+  "Uses one of your connections while it downloads": "İndirirken bağlantılarından birini kullanır",
+  "what came so far is deleted": "şimdiye kadar gelen silinir",
+  "{n} episodes, one at a time": ["{n} bölüm, sırayla", "{n} bölüm, sırayla"],
+  "{n}% of {x}": ["%{n} / {x}", "%{n} / {x}"],
+  "{x} so far": "şimdiye kadar {x}"
 });

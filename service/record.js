@@ -24,7 +24,8 @@
      POST /record/drive    { name }   the USB partition to use ('' for the first)
      POST /record/start    { url, title, channel, end, drive? }        -> { id }   (now, until end)
      POST /record/schedule { url, title, channel, start, end, drive? } -> { id }
-     POST /record/stop     { id }    (a scheduled one is cancelled)
+     POST /record/download { url, kind, title, year, ep, ext, from, meta } -> { id }   (a provider's movie or episode, below)
+     POST /record/stop     { id }    (a scheduled one is cancelled; a download too, its file deleted)
      POST /record/delete   { id }    (its files too)
      POST /record/convert  { id }    (to one .mp4, or .mkv, with the details inside; progress in its conv)
      GET  /record/file/<id>[?part=n]  the recording, with Range, for the player
@@ -156,7 +157,7 @@ function lengthOf(r) {
 function pub(r) {
   return { id: r.id, title: r.title, channel: r.channel, start: r.start, end: r.end, status: r.status, bytes: r.bytes || 0, parts: (r.parts || []).length,
     kind: r.kind || '', error: r.error || '', drive: r.driveName || '', startedAt: r.startedAt || 0, gaps: r.gaps || 0, dur: lengthOf(r), endedAt: r.endedAt || 0, logo: r.logo || '', key: r.key || '', desc: r.desc || '', ep: r.ep || '', meta: r.meta || null,
-    rule: r.rule || '', epk: r.epk || '',
+    rule: r.rule || '', epk: r.epk || '', dl: r.dl ? r.dlKind || 'movie' : '', total: r.total || 0,
     where: isDav(r) ? 'share' : r.parts && r.parts.length ? 'usb' : '', net: isDav(r) && /^smb:/.test(String(r.davAddr || '')) ? 'smb' : '', conv: r.conv ? { running: !!r.conv.running, pct: r.conv.pct || 0, done: r.conv.done || '', error: r.conv.error || '' } : null, folder: r.parts && r.parts[0] ? path.dirname(r.parts[0]).split(FOLDER).pop().replace(/^\//, '') : '' };
 }
 /* The drive's room (df, in the background: storage.js dfOf): free and total MB, -1 until df has answered.  Never
@@ -235,13 +236,15 @@ function nameFor(r, ext, n) {
    providers answer a channel with a redirect to a signed link, and stopping only the first request left the
    redirected one streaming with nobody reading it (a pause given up kept an account connection busy for
    minutes, until the relay gave up reconnecting it, and pushed accounts over their connection limit). */
-function get(u, cb, h) {
+// more: extra request headers (a download's Range), kept through redirects.
+function get(u, cb, h, more) {
   h = h || { req: null, dead: false, abort: function () { this.dead = true; try { if (this.req) this.req.abort(); } catch (e) {} } };
   if (h.dead) return h;
-  var o = URL_.parse(u);
-  var req = h.req = http.get({ hostname: o.hostname, port: o.port, path: o.path, headers: { 'User-Agent': 'TiviBro recorder', 'Connection': 'close' } }, function (res) {
+  var o = URL_.parse(u), hd = { 'User-Agent': 'TiviBro recorder', 'Connection': 'close' };
+  for (var k in more || {}) hd[k] = more[k];
+  var req = h.req = http.get({ hostname: o.hostname, port: o.port, path: o.path, headers: hd }, function (res) {
     if (h.dead) { res.resume(); req.abort(); return; }
-    if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.resume(); return get(URL_.resolve(u, res.headers.location), cb, h); }
+    if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.resume(); return get(URL_.resolve(u, res.headers.location), cb, h, more); }
     cb(null, res, u);
   });
   req.on('error', function (e) { if (!h.dead) cb(e); });
@@ -370,6 +373,8 @@ function halt(r) {
   var R = run[r.id]; if (!R) return;
   R.stopped = true; clearTimeout(R.endT);
   try { if (R.feed) R.feed.close(); } catch (e) {}
+  try { if (R.req) R.req.abort(); } catch (e) {}           // a download's request
+  clearTimeout(R.again);
   // On the share, the last part's upload finishes first; filing it waits for that (tidy).
   if (R.dav && R.out) { r.uploading = true; try { R.out.end(function () { r.uploading = false; save(); tidy(r); }); } catch (e) { r.uploading = false; } }
   else { try { if (R.out) R.out.end(); } catch (e) {} }
@@ -434,12 +439,13 @@ function clean(s) { return String(s || '').replace(/[\\\/:*?"<>|\x00-\x1f]+/g, '
 function metaOf(r) { return r.meta && !r.meta.miss ? r.meta : null; }
 function epOf(r) { var m = /S(\d{1,3})\s*E(\d{1,4})/i.exec(r.ep || ''); return m ? { s: +m[1], e: +m[2] } : null; }
 // TMDB's answer is a movie unless it says show (its shows carry kind "show"; movies none).
-function isMovie(r) { var m = metaOf(r); return !!m && !r.ep && !/show|season|episode|tv/i.test(m.kind || ''); }
+function isMovie(r) { if (r.dlKind) return r.dlKind === 'movie'; var m = metaOf(r); return !!m && !r.ep && !/show|season|episode|tv/i.test(m.kind || ''); }   // a download says what it is
 function pad2(x) { return (x < 10 ? '0' : '') + x; }
 function libPlace(r) {
   var m = metaOf(r), d = new Date(r.startedAt || r.start || Date.now());
   var date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   if (isMovie(r)) {
+    m = m || { year: r.year };
     var t = clean(m.title || r.title) || 'Recording', y = /^\d{4}$/.test(String(m.year || '')) ? ' (' + m.year + ')' : '';
     return { dir: ['Movies', t + y], base: t + y, movie: true };
   }
@@ -465,7 +471,7 @@ function nfo(r, pl) {
     ? tag('title', m.title || r.title) + tag('year', m.year) + tag('plot', plot) + tag('genre', m.genre) + tag('rating', m.rating) + tag('runtime', m.runtime) + tag('studio', r.channel) + tag('dateadded', aired)
     : tag('title', pl.ep ? r.title + ' ' + (r.ep || '') : r.title + ' ' + aired) + tag('showtitle', r.title) + (pl.ep ? tag('season', pl.ep.s) + tag('episode', pl.ep.e) : '') + tag('plot', r.desc || plot) + tag('aired', aired) + tag('genre', m.genre) + tag('studio', r.channel);
   var root = pl.movie ? 'movie' : 'episodedetails';
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<!-- Recorded by TiviBro from ' + xml(r.channel) + ' -->\n<' + root + '>\n' + body + '</' + root + '>\n';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<!-- ' + (r.dl ? 'Downloaded by TiviBro from ' : 'Recorded by TiviBro from ') + xml(r.channel) + ' -->\n<' + root + '>\n' + body + '</' + root + '>\n';
 }
 function fetchTo(u, file, cb) {
   var done = false, end = function (e) { if (done) return; done = true; if (e) { try { fs.unlinkSync(file + '.tmp'); } catch (x) {} } cb(e); };
@@ -579,7 +585,7 @@ function tagsFor(r, mkv) {
   var m = metaOf(r) || {}, pl = libPlace(r), d = new Date(r.startedAt || r.start || Date.now()), t = [];
   var add = function (k, v) { if (v || v === 0) t.push('-metadata', k + '=' + String(v).slice(0, 1000)); };
   add('title', pl.movie ? (m.title || r.title) : pl.ep ? r.title + ' ' + r.ep : r.title + ' ' + d.toDateString());
-  add('date', m.year || d.getFullYear()); add('genre', m.genre); add('comment', 'Recorded by TiviBro from ' + r.channel);
+  add('date', m.year || d.getFullYear()); add('genre', m.genre); add('comment', (r.dl ? 'Downloaded by TiviBro from ' : 'Recorded by TiviBro from ') + r.channel);
   add('description', String(m.plot || r.desc || '').slice(0, 250)); add('synopsis', m.plot || r.desc);
   if (!pl.movie) { add('show', r.title); add('network', r.channel); if (pl.ep) { add('season_number', pl.ep.s); add('episode_sort', pl.ep.e); add('episode_id', r.ep); } }
   if (!mkv) add('media_type', pl.movie ? 9 : 10);
@@ -619,7 +625,8 @@ function convert(r) {
   if (r.status !== 'done' || !(r.parts || []).length) return 'only a finished recording';
   if (isDav(r)) return 'a recording on a network share can\'t be converted on the TV (it would have to come down and go back up)';
   if (r.conv && r.conv.running) return '';
-  if (r.kind === 'mkv' || (r.kind === 'mp4' && r.conv && r.conv.done)) return 'it\'s converted already';
+  if (r.dl ? r.conv && r.conv.done : r.kind === 'mkv' || (r.kind === 'mp4' && r.conv && r.conv.done)) return 'it\'s converted already';
+  if (r.dl && r.status !== 'done') return 'only a finished download';
   if (r.kind === 'mp4' && r.parts.length > 1) return 'a recording in parts from an MP4 channel can\'t be joined';
   var Ff = require('./ffmpeg'), bin = Ff.binary();
   if (!bin) return 'TiviBro\'s converter isn\'t on this TV yet (it unpacks a minute after the start)';
@@ -655,7 +662,7 @@ function convert(r) {
     if (!byId(r.id)) return dropCover();
     var ext = mkv ? '.mkv' : '.mp4', tmp = path.join(dir, '.' + base + '.part' + ext), err = '', withCover = !mkv && !!cover;
     r.conv.tmp = tmp; r.conv.as = mkv ? 'mkv' : 'mp4';
-    var fromFile = r.kind === 'mp4' ? r.parts[0] : '';
+    var fromFile = r.kind === 'mp4' || (r.dl && r.kind !== 'ts') ? r.parts[0] : '';   // a downloaded file is read as it is
     var p; try { p = cp.spawn('nice', ['-n', '10', bin].concat(convArgs(r, tmp, mkv, poster, hevc, fromFile, withCover ? cover : '', nv)), { stdio: [fromFile ? 'ignore' : 'pipe', 'ignore', 'pipe'] }); }
     catch (e) { return end('the converter didn\'t start: ' + e.message); }
     conv[r.id] = p;
@@ -707,14 +714,111 @@ function convert(r) {
   return '';
 }
 
+/* ---------- downloads: a provider's movie or episode to the USB drive (discussion #94) ----------
+   Kept in the list with the recordings (r.dl), so the Recordings screen, the phone and Convert to MP4 work the same.
+   The file as the provider has it (MKV, MP4, AVI...), in one piece, written as it arrives through the relay.  A
+   dropped connection, or the helper starting again, picks up where it stopped (an HTTP Range from the bytes on the
+   drive), up to DL_TRIES in a row.  Filed like a recording when done: Movies/<Title (Year)>/ or TV/<Show>/, with its
+   .nfo and poster. */
+var DL_TRIES = 8, DL_WAIT = +(process.env.TIVIBRO_DL_WAIT_MS || 5000);
+function addDownload(q) {
+  var now = Date.now(), ext = String(q.ext || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'mp4';
+  var r = { id: newId(), dl: true, dlKind: q.kind === 'episode' ? 'episode' : 'movie', url: String(q.url), kind: ext, title: String(q.title || 'Download').slice(0, 200),
+    ep: String(q.ep || '').slice(0, 40), year: /^\d{4}$/.test(String(q.year || '')) ? String(q.year) : '', channel: String(q.from || '').slice(0, 200), desc: String(q.desc || '').slice(0, 1500),
+    logo: String(q.logo || '').slice(0, 500), meta: cleanMeta(q.meta), start: now, end: now + 365 * 86400000, status: 'recording', drive: q.drive ? String(q.drive) : '', bytes: 0, parts: [] };
+  load().recs.push(r); save();
+  beginDl(r);
+  return r;
+}
+function beginDl(r) {
+  if (run[r.id]) return;
+  var drive = r.drive, all = drives();
+  if (r.parts.length) drive = all.filter(function (d) { return r.parts[0].indexOf(d.dir + path.sep) === 0; }).map(function (d) { return d.dir; })[0] || '';
+  else if (!drive || !all.some(function (d) { return d.dir === drive; })) drive = all.length ? all[0].dir : '';
+  if (!drive) return fail(r, r.parts.length ? 'the USB drive it was going to is gone' : 'no USB drive TiviBro can write to');
+  var sp = space(drive);
+  if (sp.freeMB >= 0 && sp.freeMB < LOW_MB) return fail(r, 'the USB drive is full');
+  var fdir; try { fdir = folderOn(drive); } catch (e) { return fail(r, driveError(e)); }
+  var R = run[r.id] = { dir: fdir, out: null, stopped: false, init: null, tries: 0 };
+  r.driveName = path.basename(drive); r.status = 'recording'; r.startedAt = r.startedAt || Date.now();
+  note('info', 'download started', { title: r.title, drive: r.driveName, from: r.bytes ? Math.round(r.bytes / 1048576) + ' MB' : 'the start' });
+  dlGo(r, R);
+}
+// The file it writes into, opened to add to what's there.
+function dlOut(r, R) {
+  if (R.out) return;
+  if (!r.parts.length) r.parts = [path.join(R.dir, '.' + r.id + '.' + r.kind + '.part')];
+  R.out = fs.createWriteStream(r.parts[0], { flags: 'a' }); R.partBytes = r.bytes || 0;
+  R.out.on('error', function (e) { fail(r, e.code === 'EFBIG' ? 'the drive is FAT32, which holds files up to 4 GB: format it as exFAT or NTFS' : driveError(e)); });
+}
+/* One request, from the bytes already on the drive.  A server that ignores the Range starts the file over. */
+function dlGo(r, R) {
+  if (R.stopped) return;
+  try { r.bytes = r.parts.length ? fs.statSync(r.parts[0]).size : 0; } catch (e) { r.bytes = 0; }
+  if (r.total && r.bytes >= r.total) return dlDone(r, R);
+  var from = r.bytes, my = R.att = (R.att || 0) + 1;      // this try: anything from an earlier one is ignored
+  var again = function (why) { if (my === R.att) dlRetry(r, R, why); };
+  R.req = get(r.url, function (e, res) {
+    if (R.stopped || my !== R.att) { if (res) res.resume(); return; }
+    if (e) return again(e.message);
+    if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); return res.statusCode >= 400 && res.statusCode < 500 && res.statusCode !== 429 && res.statusCode !== 408 ? fail(r, 'the provider answered ' + res.statusCode) : again('HTTP ' + res.statusCode); }
+    var size = +res.headers['content-length'] || 0, cr = /\/(\d+)\s*$/.exec(res.headers['content-range'] || '');
+    if (res.statusCode === 200 && from > 0) {
+      // The provider sent it from the start: the file starts over.
+      note('info', 'download: the provider started it over (no resume there)', { title: r.title });
+      try { if (R.out) R.out.end(); } catch (x) {} R.out = null;
+      try { fs.truncateSync(r.parts[0], 0); } catch (x) {}
+      r.bytes = 0;
+    }
+    r.total = cr ? +cr[1] : res.statusCode === 200 ? size : (r.total || 0);
+    dlOut(r, R); R.tries = 0; save();
+    res.on('data', function (c) {
+      if (R.stopped || my !== R.att) return;
+      r.bytes += c.length;
+      if (!R.out.write(c)) { res.pause(); R.out.once('drain', function () { res.resume(); }); }
+    });
+    var cut = false;
+    res.on('aborted', function () { cut = true; again('the connection was cut'); });
+    res.on('end', function () {
+      if (R.stopped || cut || my !== R.att) return;
+      // Without a size from the provider, an end is the end; with one, short of it is a dropped connection.
+      if (r.total && r.bytes < r.total) return again('the connection ended early');
+      R.att++; R.out.end(function () { R.out = null; dlDone(r, R); });
+    });
+    res.on('error', function (e2) { again(e2.message); });
+  }, null, from > 0 ? { Range: 'bytes=' + from + '-' } : null);
+}
+function dlRetry(r, R, why) {
+  if (R.stopped) return;
+  R.att++;                                                  // the try that failed is done with
+  if (++R.tries > DL_TRIES) return fail(r, 'the download kept stopping (' + why + ')');
+  if (R.tries === 1 || R.tries % 4 === 0) note('warn', 'download: picking it up again', { title: r.title, e: why, tries: R.tries });
+  try { if (R.req) R.req.abort(); } catch (e) {}
+  try { if (R.out) R.out.end(); } catch (e) {} R.out = null;
+  R.again = setTimeout(function () { dlGo(r, R); }, DL_WAIT * R.tries);
+}
+// Finished: the file gets its real name (tidy files it in Movies or TV).
+function dlDone(r, R) {
+  var to = path.join(R.dir, clean(r.title + (r.ep ? ' ' + r.ep : '')) + '.' + r.kind);
+  try { if (r.parts[0] !== to) { fs.renameSync(r.parts[0], to); r.parts = [to]; } } catch (e) { note('warn', 'download: could not rename it', { title: r.title, e: e.code || e.message }); }
+  finish(r);
+}
+// Stopped by hand: nothing half done is kept.
+function dlCancel(r) {
+  halt(r);
+  (r.parts || []).forEach(function (f) { try { fs.unlinkSync(f); } catch (e) {} });
+  r.parts = []; r.bytes = 0; r.status = 'cancelled'; r.endedAt = Date.now(); save();
+  note('info', 'download cancelled', { title: r.title });
+}
+
 /* ---------- the clock: scheduled ones start, recording ones end ---------- */
 function tick() {
   var now = Date.now();
   load().recs.forEach(function (r) {
     if (r.status === 'scheduled' && r.start <= now && r.end > now) begin(r);
     else if (r.status === 'scheduled' && r.end <= now) { r.status = 'missed'; r.error = 'TiviBro\'s helper wasn\'t running at that time'; save(); }
-    else if (r.status === 'recording' && r.end <= now) finish(r);
-    else if (r.status === 'recording' && !run[r.id]) begin(r);
+    else if (r.status === 'recording' && r.end <= now && !r.dl) finish(r);
+    else if (r.status === 'recording' && !run[r.id]) (r.dl ? beginDl : begin)(r);
   });
 }
 function start(opts) {
@@ -977,6 +1081,11 @@ function handleHere(req, res, ALLOW) {
       var tp = load().target; if (!tp) return send(res, ALLOW, 404, { error: 'no network share chosen' });
       tp.pause = !!q.on; save(); return send(res, ALLOW, 200, { ok: true, pause: tp.pause });
     }
+    if (p === '/record/download') {
+      if (!okUrl(q.url)) return send(res, ALLOW, 400, { error: 'not a relayed address' });
+      if (!drives().length) return send(res, ALLOW, 409, { error: 'Plug in a USB drive to download to.', code: 'nodrive' });
+      return send(res, ALLOW, 200, pub(addDownload(q)));
+    }
     if (p === '/record/start' || p === '/record/schedule') {
       if (!okUrl(q.url)) return send(res, ALLOW, 400, { error: 'not a relayed address' });
       if (!(+q.end > Date.now())) return send(res, ALLOW, 400, { error: 'it ends in the past' });
@@ -1008,6 +1117,7 @@ function handleHere(req, res, ALLOW) {
     var r = byId(String(q.id || ''));
     if (!r) return send(res, ALLOW, 404, { error: 'no such recording' });
     if (p === '/record/stop') {
+      if (r.dl && r.status === 'recording') { dlCancel(r); return send(res, ALLOW, 200, pub(r)); }
       if (r.status === 'scheduled') { r.status = 'cancelled'; save(); }
       else if (r.status === 'recording') { r.end = Date.now(); finish(r); }
       return send(res, ALLOW, 200, pub(r));

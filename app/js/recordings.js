@@ -1,5 +1,5 @@
 /* Recordings, as a screen in the side menu (record.js does the asking; service/record.js the recording).
-   At the top, the USB drive and its room.  Then the list: Recording now, Scheduled, Recorded (a show recorded more
+   At the top, the USB drive and its room.  Then the list: Recording now, Downloading (movies and episodes from Movies and Shows), Scheduled, Recorded (a show recorded more
    than once is one row that opens to its recordings), and Didn't record.  On the right, the focused one: what it is,
    when, how long, how much of it you've watched.
    OK watches (from where you left off), or opens a show's recordings.  Hold OK or Red: Watch from the start, Stop,
@@ -25,13 +25,16 @@ var Recordings = (function () {
   /* ---------- what's shown ---------- */
   function startOf(r) { return r.startedAt || r.start; }
   function rows(recs) {
-    var now = recs.filter(function (r) { return r.status === 'recording'; }).sort(function (a, b) { return startOf(b) - startOf(a); });
+    var now = recs.filter(function (r) { return r.status === 'recording' && !r.dl; }).sort(function (a, b) { return startOf(b) - startOf(a); });
+    // Movies and episodes coming down from the provider (Vod's Download to the USB drive), oldest first: the order they finish.
+    var dls = recs.filter(function (r) { return r.status === 'recording' && r.dl; }).sort(function (a, b) { return startOf(a) - startOf(b); });
     var later = recs.filter(function (r) { return r.status === 'scheduled'; }).sort(function (a, b) { return a.start - b.start; });
     var done = recs.filter(function (r) { return r.status === 'done'; }).sort(function (a, b) { return startOf(b) - startOf(a); });
     var bad = recs.filter(function (r) { return /^(failed|missed|cancelled)$/.test(r.status); }).sort(function (a, b) { return startOf(b) - startOf(a); });
     var out = [];
     function head(t, n) { out.push({ head: true, label: T(t), n: n }); }
     if (now.length) { head('Recording now', now.length); now.forEach(function (r) { out.push({ r: r }); }); }
+    if (dls.length) { head('Downloading', dls.length); dls.forEach(function (r) { out.push({ r: r }); }); }
     if (later.length) {
       head('Scheduled', later.length);
       // A rule's recordings (a week of them, every day): one row at its next, that opens to the rest.
@@ -112,13 +115,16 @@ var Recordings = (function () {
   }
   function len(s) { if (!s) return ''; var m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.max(1, m) + ' min'; }
   function seen(r) { var p = Record.posOf(r.id), d = r.dur || (p && p.d) || 0; return p && d ? U.clamp(p.t / d, 0, 1) : 0; }
+  // A download's progress: "45% of 2.1 GB", or what has come so far when the provider gave no size.
+  function dlSays(r) { return r.total ? T('{n}% of {x}', { n: Math.floor((r.bytes || 0) * 100 / r.total), x: Record.sizeOf(r.total) }) : T('{x} so far', { x: Record.sizeOf(r.bytes || 0) }); }
   function subOf(r) {
     var bits = [Record.whenOf(r)];
     if (r.channel && r.channel !== r.title) bits.push(r.channel);
     if (r.status === 'scheduled') bits.push(U.hhmm(r.start) + ' – ' + U.hhmm(r.end));
     if (r.status === 'scheduled' && over(r)) bits.push(T('more at once than your provider allows'));
-    else if (r.dur) bits.push(len(r.dur));
-    if (r.bytes) bits.push(Record.sizeOf(r.bytes));
+    else if (r.dur && !r.dl) bits.push(len(r.dur));
+    if (r.dl && r.status === 'recording') bits.push(dlSays(r));
+    else if (r.bytes) bits.push(Record.sizeOf(r.bytes));
     if (r.conv && r.conv.running) bits.push(T('converting {n}%', { n: r.conv.pct || 0 }));
     if (r.status !== 'done' && r.status !== 'recording' && r.error) bits.push(r.error);
     return bits.filter(Boolean).join('   ·   ');
@@ -167,7 +173,7 @@ var Recordings = (function () {
       }
       row.appendChild(txt);
       if (it.r && it.r.status === 'scheduled' && over(it.r)) row.appendChild(U.el('span', 'rc-badge over', T('LIMIT')));
-      else if (it.r && it.r.status === 'recording') row.appendChild(U.el('span', 'rc-badge rec', T('REC')));
+      else if (it.r && it.r.status === 'recording') row.appendChild(U.el('span', 'rc-badge rec', it.r.dl ? T('DL') : T('REC')));
       else if (it.r && it.r.status === 'done' && !Record.posOf(it.r.id)) row.appendChild(U.el('span', 'rc-badge new', T('NEW')));
       else if (it.show) row.appendChild(U.el('span', 'rc-chev', openShows[it.show] ? '▾' : '▸'));
       row.addEventListener('click', function () { sel = i; draw(); ok(); });
@@ -206,16 +212,17 @@ var Recordings = (function () {
       var credit = U.tvdbCredit ? U.tvdbCredit(mt) : null; if (credit) el.appendChild(credit);
       return;
     }
-    var st = { recording: T('Recording now'), scheduled: T('Scheduled'), done: T('Recorded'), failed: T('Didn\'t record'), missed: T('Missed'), cancelled: T('Cancelled') }[r.status] || r.status;
+    var st = (r.dl ? { recording: T('Downloading'), done: T('Downloaded'), failed: T('Didn\'t download') } : {})[r.status] || { recording: T('Recording now'), scheduled: T('Scheduled'), done: T('Recorded'), failed: T('Didn\'t record'), missed: T('Missed'), cancelled: T('Cancelled') }[r.status] || r.status;
     var meta = U.el('div', 'rc-meta');
     meta.appendChild(U.el('span', 'gd-badge' + (r.status === 'recording' ? ' rec' : r.status === 'scheduled' ? ' up' : ''), st));
     meta.appendChild(document.createTextNode(Record.whenOf(r)));
     el.appendChild(meta);
     var facts = [];
     if (r.status === 'scheduled') facts.push(U.hhmm(r.start) + ' – ' + U.hhmm(r.end) + '  (' + T('with a few minutes either side') + ')');
+    else if (r.status === 'recording' && r.dl) facts.push(dlSays(r));
     else if (r.status === 'recording') facts.push(T('until {t}', { t: U.hhmm(r.end) }));
-    if (r.dur) facts.push(len(r.dur));
-    if (r.bytes) facts.push(Record.sizeOf(r.bytes));
+    if (r.dur && !r.dl) facts.push(len(r.dur));
+    if (r.bytes && !(r.dl && r.status === 'recording')) facts.push(Record.sizeOf(r.bytes));
     if (r.gaps) facts.push(T('{n} short gaps (the provider dropped the connection)', { n: r.gaps }));
     if (facts.length) el.appendChild(U.el('div', 'rc-facts', facts.join('   ·   ')));
     if (r.error && r.status !== 'done') el.appendChild(U.el('div', 'rc-err', r.error));
@@ -287,8 +294,9 @@ var Recordings = (function () {
         out.push({ label: p && seen(r) > 0.02 && seen(r) < (U.watchedFrac ? U.watchedFrac() : 0.9) ? T('Resume from {t}', { t: Record.hms(p.t) }) : 'Watch', icon: 'play', action: function () { watch(r, false); } });
         if (p && p.t > 30) out.push({ label: 'Watch from the start', icon: 'replay', action: function () { watch(r, true); } });
       }
-      if (r.bytes > 0 && r.status === 'recording') out.push({ label: 'Watch from the start', icon: 'play', sub: r.where === 'share' ? T('while it records, up to 10 minutes behind') : T('while it records'), action: function () { watch(r, true); } });
-      if (r.status === 'recording') out.push({ label: 'Stop recording', icon: 'stop', sub: T('keeps what\'s recorded'), action: function () { Record.stop(r.id).then(render); } });
+      if (r.bytes > 0 && r.status === 'recording' && !r.dl) out.push({ label: 'Watch from the start', icon: 'play', sub: r.where === 'share' ? T('while it records, up to 10 minutes behind') : T('while it records'), action: function () { watch(r, true); } });
+      if (r.status === 'recording' && r.dl) out.push({ label: 'Cancel the download', icon: 'stop', sub: T('what came so far is deleted'), action: function () { Record.stop(r.id).then(render); } });
+      else if (r.status === 'recording') out.push({ label: 'Stop recording', icon: 'stop', sub: T('keeps what\'s recorded'), action: function () { Record.stop(r.id).then(render); } });
       if (r.status === 'scheduled') out.push({ label: 'Cancel recording', icon: 'stop', sub: U.hhmm(r.start), action: function () { Record.stop(r.id).then(render); } });
       if (r.status === 'done' && r.bytes > 0 && r.conv && r.conv.running) out.push({ label: T('Converting to MP4: {n}%', { n: r.conv.pct || 0 }), icon: 'history', sub: T('it carries on in the background') });
       else if (Record.canConvert(r)) out.push({ label: 'Convert to MP4', icon: 'film', sub: T('one file with its details inside, for Plex and Apple TV'), action: function () { Record.convert(r.id).then(render); } });

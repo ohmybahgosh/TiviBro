@@ -282,9 +282,18 @@ var Record = (function () {
   // The always-on rewind buffer: a USB drive or the network share (it writes all the time, never to the TV's storage).
   function canBuffer() { return !!base() && (drive || pauseShare); }
 
+  /* A provider's movie or episode to the USB drive (discussion #94; service/record.js downloads): the link the player
+     would use, through the helper, so the playlist's User-Agent and a portal's links apply.  o: { url, pl, kind
+     ('movie' | 'episode'), title (the movie, or the show), year, ep ("S01E02"), ext, meta (what's known: title, year,
+     plot, poster) }.  It shows in Recordings while it downloads and after, with Convert to MP4 for the tags. */
+  function download(o) {
+    var pl = o.pl || Store.playlist;
+    return api('/record/download', { url: Net.wrap(o.url, { pl: pl, always: true }), kind: o.kind === 'episode' ? 'episode' : 'movie', title: o.title, year: o.year || '', ep: o.ep || '',
+      ext: o.ext || (/\.([a-z0-9]{2,4})(\?|$)/i.exec(o.url) || [])[1] || 'mp4', from: (pl && pl.name) || '', meta: o.meta || null, desc: o.desc || '' }).then(function (r) { list().catch(function () {}); return r; });
+  }
   // Subtitle files on a USB drive (subs.js Load a subtitle file): 'browse' { path } or 'get' { path, lang }.
   function subs(op, body) { return api('/record/subs/' + (op === 'get' ? 'get' : 'browse'), body || {}); }
-  return { subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
+  return { download: download, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
     scheduleRaw: scheduleRaw, ruleOp: ruleOp, limitOf: limitOf, overlapping: overlapping, guard: guard, padB: padB, padA: padA, get rules() { return rules; },
     get recs() { return last.recs; } };
 })();

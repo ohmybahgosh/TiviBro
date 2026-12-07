@@ -3760,5 +3760,19 @@ I18n.add('pl', {
   "M3U ready: {n} channels.": ["M3U gotowe: {n} kanał.", "M3U gotowe: {n} kanały.", "M3U gotowe: {n} kanałów."],
   "M3U ready: {n} channel.": ["M3U gotowe: {n} kanał.", "M3U gotowe: {n} kanały.", "M3U gotowe: {n} kanałów."],
   "Compare playlists…": "Porównaj playlisty…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Wklej kilka swoich danych logowania, w dowolnej postaci.  Telewizor sprawdzi każde, porównasz je obok siebie i dodasz wybrane, z regułami porządkowania.  W edytorze w przeglądarce lub w aplikacji na telefon."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Wklej kilka swoich danych logowania, w dowolnej postaci.  Telewizor sprawdzi każde, porównasz je obok siebie i dodasz wybrane, z regułami porządkowania.  W edytorze w przeglądarce lub w aplikacji na telefon.",
+  "Adding {n} episodes to Downloads…": ["Dodawanie {n} odcinka do pobranych…", "Dodawanie {n} odcinków do pobranych…", "Dodawanie {n} odcinków do pobranych…"],
+  "Cancel the download": "Anuluj pobieranie",
+  "DL": "DL",
+  "Didn't download": "Nie pobrano",
+  "Download the rest of this season": "Pobierz resztę tego sezonu",
+  "Download to the USB drive": "Pobierz na pendrive",
+  "Downloading": "Pobieranie",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["Pobieranie na pendrive: {n}.  Jest w Nagraniach.", "Pobieranie na pendrive: {n}.  Są w Nagraniach.", "Pobieranie na pendrive: {n}.  Są w Nagraniach."],
+  "Not downloaded: {x}": "Nie pobrano: {x}",
+  "Uses one of your connections while it downloads": "Podczas pobierania zajmuje jedno z twoich połączeń",
+  "what came so far is deleted": "to, co już przyszło, zostanie usunięte",
+  "{n} episodes, one at a time": ["{n} odcinek, po kolei", "{n} odcinki, po kolei", "{n} odcinków, po kolei"],
+  "{n}% of {x}": ["{n}% z {x}", "{n}% z {x}", "{n}% z {x}"],
+  "{x} so far": "na razie {x}"
 });

@@ -3747,5 +3747,19 @@ I18n.add('hr', {
   "M3U ready: {n} channels.": ["M3U spreman: {n} kanal.", "M3U spreman: {n} kanala.", "M3U spreman: {n} kanala."],
   "M3U ready: {n} channel.": ["M3U spreman: {n} kanal.", "M3U spreman: {n} kanala.", "M3U spreman: {n} kanala."],
   "Compare playlists…": "Usporedi playliste…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Zalijepi nekoliko svojih prijava, u bilo kojem obliku.  Televizor provjeri svaku, usporediš ih jednu uz drugu i dodaš one koje želiš, s pravilima čišćenja.  U web uređivaču ili aplikaciji za mobitel."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Zalijepi nekoliko svojih prijava, u bilo kojem obliku.  Televizor provjeri svaku, usporediš ih jednu uz drugu i dodaš one koje želiš, s pravilima čišćenja.  U web uređivaču ili aplikaciji za mobitel.",
+  "Adding {n} episodes to Downloads…": ["Dodaje se {n} epizoda u preuzimanja…", "Dodaju se {n} epizode u preuzimanja…", "Dodaje se {n} epizoda u preuzimanja…"],
+  "Cancel the download": "Otkaži preuzimanje",
+  "DL": "DL",
+  "Didn't download": "Nije preuzeto",
+  "Download the rest of this season": "Preuzmi ostatak ove sezone",
+  "Download to the USB drive": "Preuzmi na USB stick",
+  "Downloading": "Preuzima se",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["Preuzima se na USB stick: {n}.  Nalazi se u Snimkama.", "Preuzima se na USB stick: {n}.  Nalaze se u Snimkama.", "Preuzima se na USB stick: {n}.  Nalaze se u Snimkama."],
+  "Not downloaded: {x}": "Nije preuzeto: {x}",
+  "Uses one of your connections while it downloads": "Dok se preuzima, koristi jednu od tvojih veza",
+  "what came so far is deleted": "ono što je već stiglo se briše",
+  "{n} episodes, one at a time": ["{n} epizoda, jedna po jedna", "{n} epizode, jedna po jedna", "{n} epizoda, jedna po jedna"],
+  "{n}% of {x}": ["{n}% od {x}", "{n}% od {x}", "{n}% od {x}"],
+  "{x} so far": "zasad {x}"
 });

@@ -3747,5 +3747,19 @@ I18n.add('ar', {
   "M3U ready: {n} channels.": ["M3U جاهز: {n} قناة.", "M3U جاهز: قناة واحدة ({n}).", "M3U جاهز: قناتان ({n}).", "M3U جاهز: {n} قنوات.", "M3U جاهز: {n} قناة.", "M3U جاهز: {n} قناة."],
   "M3U ready: {n} channel.": ["M3U جاهز: {n} قناة.", "M3U جاهز: قناة واحدة ({n}).", "M3U جاهز: قناتان ({n}).", "M3U جاهز: {n} قنوات.", "M3U جاهز: {n} قناة.", "M3U جاهز: {n} قناة."],
   "Compare playlists…": "مقارنة قوائم التشغيل…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "الصق عدة بيانات دخول لديك، كيفما وصلتك.  يفحص التلفاز كل واحدة، وتقارن بينها جنبًا إلى جنب، وتضيف ما تريد مع قواعد التنظيف.  في محرر الويب أو تطبيق الهاتف."
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "الصق عدة بيانات دخول لديك، كيفما وصلتك.  يفحص التلفاز كل واحدة، وتقارن بينها جنبًا إلى جنب، وتضيف ما تريد مع قواعد التنظيف.  في محرر الويب أو تطبيق الهاتف.",
+  "Adding {n} episodes to Downloads…": ["جارٍ إضافة {n} حلقة إلى التنزيلات…", "جارٍ إضافة {n} حلقة إلى التنزيلات…", "جارٍ إضافة {n} حلقة إلى التنزيلات…", "جارٍ إضافة {n} حلقة إلى التنزيلات…", "جارٍ إضافة {n} حلقة إلى التنزيلات…", "جارٍ إضافة {n} حلقة إلى التنزيلات…"],
+  "Cancel the download": "إلغاء التنزيل",
+  "DL": "DL",
+  "Didn't download": "لم يُنزَّل",
+  "Download the rest of this season": "تنزيل بقية هذا الموسم",
+  "Download to the USB drive": "التنزيل إلى ذاكرة USB",
+  "Downloading": "جارٍ التنزيل",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["جارٍ تنزيل {n} إلى ذاكرة USB.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى ذاكرة USB.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى ذاكرة USB.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى ذاكرة USB.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى ذاكرة USB.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى ذاكرة USB.  تجدها في التسجيلات."],
+  "Not downloaded: {x}": "لم يُنزَّل: {x}",
+  "Uses one of your connections while it downloads": "يستخدم أحد اتصالاتك أثناء التنزيل",
+  "what came so far is deleted": "يُحذف ما وصل حتى الآن",
+  "{n} episodes, one at a time": ["{n} حلقة، واحدة تلو الأخرى", "{n} حلقة، واحدة تلو الأخرى", "{n} حلقة، واحدة تلو الأخرى", "{n} حلقة، واحدة تلو الأخرى", "{n} حلقة، واحدة تلو الأخرى", "{n} حلقة، واحدة تلو الأخرى"],
+  "{n}% of {x}": ["{n}% من {x}", "{n}% من {x}", "{n}% من {x}", "{n}% من {x}", "{n}% من {x}", "{n}% من {x}"],
+  "{x} so far": "{x} حتى الآن"
 });

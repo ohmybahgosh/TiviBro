@@ -3747,5 +3747,19 @@ I18n.add('hi', {
   "M3U ready: {n} channels.": ["M3U तैयार: {n} चैनल।", "M3U तैयार: {n} चैनल।"],
   "M3U ready: {n} channel.": ["M3U तैयार: {n} चैनल।", "M3U तैयार: {n} चैनल।"],
   "Compare playlists…": "प्लेलिस्ट की तुलना करें…",
-  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "अपने कई लॉगिन जैसे भी मिले हों, चिपकाएँ।  TV हर एक की जाँच करता है, आप उनकी साथ-साथ तुलना करते हैं, और जो चाहिए उन्हें क्लीन-अप नियमों के साथ जोड़ते हैं।  वेब एडिटर या फ़ोन ऐप में।"
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "अपने कई लॉगिन जैसे भी मिले हों, चिपकाएँ।  TV हर एक की जाँच करता है, आप उनकी साथ-साथ तुलना करते हैं, और जो चाहिए उन्हें क्लीन-अप नियमों के साथ जोड़ते हैं।  वेब एडिटर या फ़ोन ऐप में।",
+  "Adding {n} episodes to Downloads…": ["{n} एपिसोड डाउनलोड में जोड़ा जा रहा है…", "{n} एपिसोड डाउनलोड में जोड़े जा रहे हैं…"],
+  "Cancel the download": "डाउनलोड रद्द करें",
+  "DL": "DL",
+  "Didn't download": "डाउनलोड नहीं हुआ",
+  "Download the rest of this season": "इस सीज़न का बाकी डाउनलोड करें",
+  "Download to the USB drive": "USB ड्राइव पर डाउनलोड करें",
+  "Downloading": "डाउनलोड हो रहा है",
+  "Downloading {n} to the USB drive.  They're in Recordings.": ["{n} USB ड्राइव पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।", "{n} USB ड्राइव पर डाउनलोड हो रहे हैं।  ये रिकॉर्डिंग में हैं।"],
+  "Not downloaded: {x}": "डाउनलोड नहीं हुआ: {x}",
+  "Uses one of your connections while it downloads": "डाउनलोड के दौरान आपका एक कनेक्शन इस्तेमाल करता है",
+  "what came so far is deleted": "अब तक जो आया वह हटा दिया जाता है",
+  "{n} episodes, one at a time": ["{n} एपिसोड, एक-एक करके", "{n} एपिसोड, एक-एक करके"],
+  "{n}% of {x}": ["{x} का {n}%", "{x} का {n}%"],
+  "{x} so far": "अब तक {x}"
 });
