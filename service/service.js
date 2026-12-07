@@ -231,7 +231,9 @@ function wake(on) {
     { method: 'luna://com.webos.service.connectionmanager/getStatus', params: { subscribe: true }, where: { prop: 'isInternetConnectionAvailable', op: '=', val: true } }
   ];
   (function tryOne(i, why) {
-    if (i >= triggers.length) return proxy.log({ lv: 'error', event: 'companion wake at power-on refused', e: why });
+    /* A TV that lets no app call TiviBro back from a trigger (webOS 26 without root: "doesn't have rights to call
+       callback/trigger") isn't a fault: the 5-minute wake below still runs, so it's noted, not kept as an error. */
+    if (i >= triggers.length) return proxy.log({ lv: /rights to call/.test(why) ? 'info' : 'error', event: 'companion wake at power-on refused', e: why });
     lcall(AM + '/create', {
       activity: {
         name: WAKE_ON, description: 'TiviBro: the phone app connection, as soon as the TV is on',

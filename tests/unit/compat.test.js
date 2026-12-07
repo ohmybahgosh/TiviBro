@@ -195,7 +195,10 @@ Promise.resolve(5).finally(() => order.push('f')).then(v => order.push(v))
       'luna://com.webos.service.connectionmanager', 'luna://com.webos.service.bluetooth2',
       // asc (Wake on BLE registration, blewake.js): its methods are in the "public" group; a refusal is
       // logged and the phone hears "not registered".
-      'luna://com.webos.service.asc'];
+      'luna://com.webos.service.asc',
+      // pdm (getAttachedStorageDeviceList and eject, record.js formatDrive) is called only by the recording agent
+      // as root, through luna-send, never by the app or the jailed helper; no ACG applies.
+      'luna://com.webos.service.pdm'];
     luna.forEach(u => ok('Luna call has a known ACG: ' + u, known.some(k => u.indexOf(k) === 0)));
 
     console.log(fail ? fail + ' failures' : 'all compatibility tests passed');
