@@ -1299,7 +1299,7 @@ var Player = (function () {
   // Slow retries: every 6s for the first 3 minutes (most outages are short, and the picture should
   // be back within seconds of the provider), then every 15s.
   var CLOSED = 'The provider closed the connection to this video and did not let TiviBro back in.  Press OK to try again from where you were.';
-  var SLOW_EVERY = 15000, SLOW_FAST = 6000, SLOW_FAST_FOR = 3 * 60000, SLOW_FOR = 20 * 60000;
+  var SLOW_EVERY = 15000, SLOW_FAST = 6000, SLOW_FAST_FOR = 3 * 60000, SLOW_FOR = 20 * 60000, GONE_MAX = 20;   // GONE_MAX: about a minute and a half of "Not found"
   /* Sound but no picture (issue #243: HD channels on a 2022 TV played sound only on TiviBro's own players, both
      pictures and sound on the TV's).  The video's decoded frame count stays at 0 while the clock runs: the
      built-in players handed the picture to a decoder that shows nothing.  Some TVs may never count frames, so
@@ -1442,13 +1442,16 @@ var Player = (function () {
         useEngine(half);
       }
     }
+    /* "Not found" over and over (issue #310: a channel kept trying a 404 every 6 s for minutes after the provider
+       changed): the provider says the channel is gone, not down.  Past GONE_MAX in a row the slow retrying stops. */
+    cur.gone = /^The provider answered (404|410)\b/.test(why) ? (cur.gone || 0) + 1 : 0;
     if (cur.retries > cur.p.retries) {
       var alt = cur.slow || cur.lastFailHttp ? null : lateEngine(st ? st.kind : '');
       if (alt) {
         Log.info('player', 'Still failing; trying the ' + ENGINE_NAMES[alt]);
         if (cur.live && !cur.timeshift && cur.everPlayed && st) { cur.swapFrom = st.kind; cur.swapPlayed = false; }
         useEngine(alt); cur.retries = Math.floor(cur.p.retries / 2);
-      } else if (cur.live && !cur.timeshift && cur.everPlayed && now - (cur.slowSince || now) < SLOW_FOR) {
+      } else if (cur.live && !cur.timeshift && cur.everPlayed && now - (cur.slowSince || now) < SLOW_FOR && cur.gone < GONE_MAX) {
         if (!cur.slowSince) { cur.slowSince = now; Log.warn('player', 'Channel keeps failing; retrying every ' + SLOW_EVERY / 1000 + 's'); emit('trouble', 'stopped'); }
         releaseFrame();                    // a long outage: no frozen picture for minutes
         cur.slow = 'The channel stopped.  Still trying to get it back';
@@ -1456,8 +1459,8 @@ var Player = (function () {
         cur.timer = setTimeout(function () { start(myToken); }, now - cur.slowSince < SLOW_FAST_FOR ? SLOW_FAST : SLOW_EVERY);
         return;
       } else {
-        Log.error('player', 'Gave up after ' + cur.p.retries + ' reconnects' + (cur.slowSince ? ' and ' + Math.round((now - cur.slowSince) / 60000) + ' minutes of retrying' : '') + '  ' + cur.url);
-        state('error', oneConnBusy() || (isFile() ? (cur.everPlayed ? CLOSED : 'This video stopped loading.  Press OK to try again.') : 'This channel stopped responding.  Press OK to try again, or try another channel.'));
+        Log.error('player', 'Gave up after ' + cur.p.retries + ' reconnects' + (cur.slowSince ? ' and ' + Math.round((now - cur.slowSince) / 60000) + ' minutes of retrying' : '') + (cur.gone >= GONE_MAX ? ' (the provider said Not found ' + cur.gone + ' times in a row)' : '') + '  ' + cur.url);
+        state('error', oneConnBusy() || (cur.gone >= GONE_MAX && !isFile() ? 'The provider says this channel isn\'t there any more (Not found).  Reload the channel list, or try another channel.' : '') || (isFile() ? (cur.everPlayed ? CLOSED : 'This video stopped loading.  Press OK to try again.') : 'This channel stopped responding.  Press OK to try again, or try another channel.'));
         cur.failed = true;
         return;
       }
@@ -1825,8 +1828,16 @@ var Player = (function () {
     window.addEventListener('offline', function () { if (cur) Log.warn('player', 'Network went down'); });
   }
 
-  // opts: preview, url (override: catch-up / VOD), live (default true), startAt (seconds, VOD resume),
-  //       media (codec facts known up front, Caps shape), urlFn (catch-up: a new URL per connect)
+  // A channel named as 4K: "4K", "UHD", "2160p", "3840P", or the small-letter ᵁᴴᴰ some lists write.
+  function uhdName(ch) { return /(^|[^a-z0-9])(4k|uhd|2160p?|3840p?)([^a-z0-9]|$)|ᵁᴴᴰ/i.test(String((ch && ch.n) || '')); }
+  // The pipeline the channel starts on so far (useEngine, PlayMemo), to leave it alone when it's the TV's already.
+  function st0Kind() { return cur && (cur.forceKind || cur.usual) || ''; }
+  // What played this channel before was another pipeline (PlayMemo): the TV's player didn't, so it isn't forced on it.
+  function learntOther(ch) { var m = window.PlayMemo && PlayMemo.get(ch); return !!(m && m.engine && m.engine !== 'native'); }
+  /* Plays a channel, movie or catch-up.  Picks the pipeline it starts on (chosen for the channel, learnt, or 4K on a
+     TV short of memory), then starts it, or plans the sound converter first for a movie.
+     opts: preview, url (override: catch-up / VOD), live (default true), startAt (seconds, VOD resume),
+           media (codec facts known up front, Caps shape), urlFn (catch-up: a new URL per connect) */
   function play(ch, opts) {
     opts = opts || {};
     token++;
@@ -1871,6 +1882,11 @@ var Player = (function () {
     }
     // The TV's own player chosen for this channel (Hold OK > Player): over a portal's HLS and what played it before.
     if (cur.live && !cur.timeshift && !cur.tshift && channelEngine(ch) === 'native' && !syncing() && !boxOn()) { Log.info('player', 'The TV\'s own player, as chosen for this channel'); useEngine('native'); }
+    /* A 4K channel on a TV in memory-safe mode (issue #309: a 1 GB TV closed as "RELAX ᵁᴴᴰ 3840P" started): the TV's
+       own player, whose picture stays in the decoder's memory instead of the page's.  Not when a player was chosen for
+       the channel, audio sync needs TiviBro's, or another player is what played it before; one that fails on the TV's
+       still falls back as usual, and what plays it then is remembered. */
+    else if (cur.live && !cur.timeshift && !cur.tshift && !channelEngine(ch) && memSafe() && uhdName(ch) && !syncing() && !boxOn() && st0Kind() !== 'native' && !learntOther(ch)) { Log.info('player', 'A 4K channel on a TV short of memory: starting with the TV\'s own player'); useEngine('native'); }
     // The player this channel starts on (its chosen format, or what played it before): Try again starts there too.
     cur.firstKind = cur.forceKind || null;
     // Movies, episodes and My media files: is the sound one this TV plays?  (convert.js)

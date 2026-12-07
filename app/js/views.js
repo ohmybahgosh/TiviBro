@@ -792,6 +792,7 @@ var Views = (function () {
       // From a movie with subtitles downloaded for it (issue #117: they kept showing over live TV): gone.
       if (vod || mode === 'vod') Subs.reset();
       playing = c; mode = 'live'; cu = null; vod = null; lw = false;
+      if (Vod.letGo && !preview) Vod.letGo();                // a TV short of memory: big movie and show lists let go first
       playStart = Date.now(); recentDone = false;
       Store.edits.last = c.k; Store.saveEdits();
       stage.classList.remove('off');

@@ -206,10 +206,16 @@ var Source = (function () {
       }
       return direct(i);
     }
+    // Each address's answer, as for an Xtream login (detect): the one that says most is shown, with what each said.
+    var errs = [], tried = [], each = [];
     function direct(i) {
       if (stopping) return Promise.reject(stopped());
       return U.getText(list[i], 90000, 'playlist').catch(function (e) {
         if (stopping) throw stopped();
+        errs.push(e); tried.push(list[i] + '  →  ' + friendly(e));
+        each.push(where(list[i]) + ': ' + String(friendly(e)).split('.  ')[0].replace(/([^.!?])$/, '$1.'));
+        // An http 404 and then "this port doesn't use https" (issue #310): the 404 is the answer that counts.
+        if (i + 1 >= list.length && errs.length > 1) { var best = pick(errs); best.tried = tried; best.each = each; throw best; }
         if (i + 1 >= list.length || e.kind === 'timeout') throw e;
         Log.warn('m3u', list[i] + ' failed (' + e.message + '); trying ' + list[i + 1]);
         return fetchList(i + 1);

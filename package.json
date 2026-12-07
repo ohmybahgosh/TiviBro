@@ -34,6 +34,7 @@
     "soak:editor-order": "node tests/soak/editor-order.js",
     "soak:compare-playlists": "node tests/soak/compare-playlists.js",
     "soak:plrules": "node tests/soak/plrules.js",
+    "soak:memsafe": "node tests/soak/memsafe-letgo.js",
     "soak:tour": "node tests/soak/tour.js",
     "soak:captions": "node tests/soak/captions.js",
     "soak:subtitles": "node tests/soak/subtitles.js",

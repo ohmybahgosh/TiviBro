@@ -16,7 +16,7 @@ ctx.answer = function (url) {
     : Object.assign(new Error('HTTP 404 Not Found'), { kind: 'http', status: 404, via: 'helper' });
   return Promise.reject(e);
 };
-vm.runInContext('var U = { secretShape: function (v) { return String(v).length + " chars"; }, hash: function (s) { return String(s).length; }, getJSON: function (u) { return answer(u); } };', ctx);
+vm.runInContext('var U = { secretShape: function (v) { return String(v).length + " chars"; }, hash: function (s) { return String(s).length; }, getJSON: function (u) { return answer(u); }, getText: function (u) { return answer(u); } };', ctx);
 vm.runInContext('var PlShape = { parseM3U: function () {} };', ctx);
 vm.runInContext(src + '\nthis.Source = Source;', ctx);
 const S = ctx.Source;
@@ -37,6 +37,11 @@ function tryWith(server) {
   ok('each attempt is listed by scheme and port', /http, port 8080: Not found \(HTTP 404\)\./.test(a.message) && /https, port 8080: This port doesn't use https/.test(a.message), a.message);
   ok('the server\'s name is not in the message', [a, b, c].every(e => e.message.indexOf('example.org') < 0));
   ok('no port given: the default ports are named', /http, port 80:/.test((await tryWith('panel.example.org')).message));
+  // An M3U link the same way, loaded here (issue #310: only the https failure was said, not the 404).
+  ctx.Net.active = false;
+  const m = await S.load({ id: 'm1', type: 'm3u', m3u: 'http://panel.example.org:2086/get.php?username=a&password=b&type=m3u' }).then(() => null, e => e);
+  ctx.Net.active = true;
+  ok('an M3U link: the 404 is the message, with what each said', m && /Not found \(HTTP 404\)/.test(m.message.split('What each')[0]) && /https, port 2086: This port doesn't use https/.test(m.message), m && m.message);
   if (fail) { console.log(fail + ' login scheme test(s) failed'); process.exit(1); }
   console.log('all login scheme tests passed');
 })();
