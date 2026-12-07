@@ -90,6 +90,7 @@ var Store = (function () {
     remindTimeout: 10,          // seconds the reminder question (and the TV's alert) stays up
     qpHidden: {},               // quick menu buttons switched off
     remoteKind: '',             // '' detect, 'magic' or 'standard': which remote Settings > Remote and buttons recommends buttons for
+    remoteProfile: '',          // the remote profile picked (keymap.js profiles): '' or 'standard', 'magic', 'box', 'classic', 'kids'
     qpOrder: [],                // quick menu buttons in your order (ids); empty for the usual one
     newDays: 7,                 // days a channel stays in Recently added (0 = no such group)
     audioLang: '',              // preferred audio language ('' = the stream's own choice), see U.lang

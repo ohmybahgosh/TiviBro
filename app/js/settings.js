@@ -1201,21 +1201,14 @@ var Settings = (function () {
   /* ---------- remote ---------- */
   function remote() {
     var out = [];
+    /* Remote profiles (keymap.js profiles): a whole set of buttons for one kind of remote, in the order that suits
+       this device.  Picking one asks first when buttons were changed by hand, since every button is replaced. */
+    out.push(remoteProfileRow());
     // Which way Up and Down change channel in fullscreen (discussion #60): the two buttons of In the player, swapped.
     out.push(choice('Up and Down in fullscreen', 'Up goes to the channel above in the list (a lower number) unless you change it here.  In the player lets you set each button yourself.',
       ['prev', 'next'], ['Up: the channel above', 'Up: the channel below'],
       function () { return Keymap.get('player', 'up') === 'chnext' ? 'next' : 'prev'; },
       function (v) { Keymap.set('player', 'up', v === 'next' ? 'chnext' : 'chprev'); Keymap.set('player', 'down', v === 'next' ? 'chprev' : 'chnext'); }));
-    /* Which remote: what the recommended buttons follow.  A Magic Remote has no Play / Pause, Stop, ◀◀ ▶▶, Record or
-       Info, so what those do goes on Hold of a colour button (keymap.js MAGIC), one button away. */
-    var seen = Keymap.remote();
-    // LG's Magic Remote or LG's standard one: a box's remote is neither.
-    if (!onBox()) out.push(choice('Your remote', 'Detect it: TiviBro goes by what it has seen (' + (seen.magic ? 'a Magic Remote' : seen.info ? 'a standard remote, with Info' : 'nothing sure yet') + ').  The recommended buttons below follow it.',
-      ['auto', 'magic', 'standard'], ['Detect it', 'Magic Remote', 'Standard remote'],
-      function () { return S().remoteKind || 'auto'; }, function (v) { S().remoteKind = v === 'auto' ? '' : v; save(); build(); }));
-    if (Keymap.magicRemote() && !onBox()) out.push(action('Use the Magic Remote buttons', 'In fullscreen, Hold Red records, Hold Yellow pauses and Hold Blue shows stream info.  Hold Red records in the guide and lists too, and Hold Blue gives a show\'s details in the guide.  OK in fullscreen has them all as well.', function () {
-      var n = Keymap.useMagic(); build(); U.toast(n ? n + (n === 1 ? ' button set' : ' buttons set') + ' for a Magic Remote' : 'Already set for a Magic Remote');
-    }));
     // Each screen's buttons in place (they were four pages).
     out.push(head('In the player')); out = out.concat(keysPage('player'));
     out.push(head('In the guide')); out = out.concat(keysPage('guide'));
@@ -1261,6 +1254,23 @@ var Settings = (function () {
         guideKeyAsk({ on: v }).then(function (j) { guideKey.on = !!j.on; guideKey.at = Date.now(); paint(); U.toast(j.on ? T('The Guide button opens TiviBro now') : T('The Guide button opens the TV\'s guide again')); },
           function (e) { guideKey.on = !v; paint(); U.toast(T('Couldn\'t change the Guide button: {x}', { x: e && e.message || '' }), 6000); });
       })];
+  }
+  // The Remote profile row: the one in use (and whether buttons changed since), and a menu to pick another.
+  function remoteProfileRow() {
+    var all = Keymap.profiles(), cur = Keymap.profile();
+    function nameOf(id) { var p = all.filter(function (x) { return x.id === id; })[0]; return p ? T(p.label) : ''; }
+    function pick(p) {
+      function go() { Keymap.useProfile(p.id); build(); U.toast(T('Buttons set for {x}', { x: T(p.label) })); }
+      if (p.id !== cur && Keymap.changed()) UI.confirm(T('Replace your changes?  Every button is set for {x}.', { x: T(p.label) }), T('Replace'), go);
+      else if (Keymap.changed()) UI.confirm(T('Put back {x} as it came?  Your changes go.', { x: T(p.label) }), T('Put back'), go);
+      else go();
+    }
+    return action('Remote profile', T('The buttons for the remote you use.  The phone app\'s remote works with any of them.'), function () {
+      UI.menu(T('Remote profile'), all.map(function (p) {
+        var notes = p.id === cur && p.fits ? T('In use, and suits your remote') : p.id === cur ? T('In use') : p.fits ? T('Suits your remote') : '';
+        return { label: T(p.label), sub: (notes ? notes + '.  ' : '') + T(p.sub), current: p.id === cur, action: function () { pick(p); } };
+      }));
+    }, function () { var n = nameOf(cur); return Keymap.changed() ? T('{x}, changed', { x: n }) : n; });
   }
   function keysPage(ctx) {
     var out = [];
