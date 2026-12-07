@@ -3797,5 +3797,13 @@ I18n.add('de', {
   "Which drive?": "Welches Laufwerk?",
   "exFAT (recommended)": "exFAT (empfohlen)",
   "no answer from the helper": "keine Antwort vom Helfer",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Es ist bereit für Aufnahmen und Downloads.  Wenn der TV fragt, ob du die Dateien ansehen willst, drück Zurück."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Es ist bereit für Aufnahmen und Downloads.  Wenn der TV fragt, ob du die Dateien ansehen willst, drück Zurück.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android formatiert Laufwerke selbst: Hier öffnen sich die Speichereinstellungen der Box.  Wähle dort das Laufwerk, dann Formatieren oder Löschen (als tragbarer Speicher, für Aufnahmen und Downloads, die du an ein anderes Gerät mitnehmen kannst).",
+  "Download to this box": "Auf diese Box herunterladen",
+  "Downloading to the USB drive.  It's in Recordings.": "Wird auf den USB-Stick heruntergeladen.  Es ist unter Aufnahmen.",
+  "Downloading to this box.  It's in Recordings.": "Wird auf diese Box heruntergeladen.  Es ist unter Aufnahmen.",
+  "Downloading {n} to this box.  They're in Recordings.": ["{n} wird auf diese Box heruntergeladen.  Es ist unter Aufnahmen.", "{n} werden auf diese Box heruntergeladen.  Sie sind unter Aufnahmen."],
+  "Into {x}.  Uses one of your connections while it downloads.": "Nach {x}.  Belegt beim Herunterladen eine deiner Verbindungen.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Die Box hat ihre Einstellungen nicht geöffnet.  Öffne auf der Box selbst Einstellungen > Speicher.",
+  "the box's storage": "den Speicher der Box"
 });

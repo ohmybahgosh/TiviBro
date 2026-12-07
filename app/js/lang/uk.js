@@ -3782,5 +3782,13 @@ I18n.add('uk', {
   "Which drive?": "Який накопичувач?",
   "exFAT (recommended)": "exFAT (рекомендовано)",
   "no answer from the helper": "немає відповіді від помічника",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Готово для записів і завантажень.  Якщо телевізор запропонує переглянути файли, натисніть «Назад»."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Готово для записів і завантажень.  Якщо телевізор запропонує переглянути файли, натисніть «Назад».",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android сам форматує накопичувачі: відкриються налаштування сховища приставки.  Виберіть там накопичувач, потім «Форматувати» або «Стерти» (як знімний накопичувач, для записів і завантажень, які можна перенести на інший пристрій).",
+  "Download to this box": "Завантажити на цю приставку",
+  "Downloading to the USB drive.  It's in Recordings.": "Завантажується на USB-накопичувач.  Дивіться в «Записах».",
+  "Downloading to this box.  It's in Recordings.": "Завантажується на цю приставку.  Дивіться в «Записах».",
+  "Downloading {n} to this box.  They're in Recordings.": ["Завантажується на цю приставку: {n}.  Дивіться в «Записах».", "Завантажується на цю приставку: {n}.  Дивіться в «Записах».", "Завантажується на цю приставку: {n}.  Дивіться в «Записах»."],
+  "Into {x}.  Uses one of your connections while it downloads.": "У {x}.  Під час завантаження займає одне з ваших підключень.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Приставка не відкрила налаштування.  Відкрийте на ній «Налаштування» > «Сховище» самі.",
+  "the box's storage": "сховище приставки"
 });

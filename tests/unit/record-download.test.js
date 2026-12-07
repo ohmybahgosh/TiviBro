@@ -83,6 +83,17 @@ const until = async (f, ms) => { for (let t = 0; t < (ms || 5000); t += 50) { if
   const left = fs.readdirSync(path.join(drive, 'TiviBro Recordings')).filter((n) => /\.part$/.test(n));
   ok('stopped by hand: cancelled, its partial file gone', x.status === 'cancelled' && !left.length, JSON.stringify([x, left]));
 
+  // A box's shared Movies folder (TIVIBRO_DRIVES media): Android takes only video files there, so the unfinished file ends in .mkv.
+  const movies = path.join(tmp, 'Movies'); fs.mkdirSync(movies);
+  process.env.TIVIBRO_DRIVES = JSON.stringify([{ dir: movies, name: 'Internal shared storage · Movies', media: true }]);
+  r = await call('POST', '/record/download', { url: 'http://127.0.0.1:' + slow.address().port + '/slow.mkv', title: 'Slow', ext: 'mkv' });
+  await until(() => false, 400);
+  const mparts = fs.readdirSync(path.join(movies, 'TiviBro Recordings'));
+  ok('on a box\'s Movies folder the unfinished file is a video file (.part.mkv)', mparts.length === 1 && /^\.\w+\.part\.mkv$/.test(mparts[0]), mparts.join());
+  await call('POST', '/record/stop', { id: r.j.id });
+  ok('...and cancelling it there leaves nothing', !fs.readdirSync(path.join(movies, 'TiviBro Recordings')).length);
+  delete process.env.TIVIBRO_DRIVES;
+
   // Formatting: only the root agent may, and the helper says so (the drive here is a folder, not a USB disk).
   const fg = await call('GET', '/record/format');
   ok('formatting: the helper (not root) says it can\'t, and lists nothing', fg.code === 200 && fg.j.can === false && !fg.j.drives.length, JSON.stringify(fg));

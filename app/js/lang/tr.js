@@ -3795,5 +3795,13 @@ I18n.add('tr', {
   "Which drive?": "Hangi sürücü?",
   "exFAT (recommended)": "exFAT (önerilen)",
   "no answer from the helper": "yardımcıdan yanıt yok",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Kayıtlar ve indirmeler için hazır.  TV dosyalara göz atmak isteyip istemediğini sorarsa Geri'ye bas."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Kayıtlar ve indirmeler için hazır.  TV dosyalara göz atmak isteyip istemediğini sorarsa Geri'ye bas.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android sürücüleri kendisi biçimlendirir: bu, kutunun depolama ayarlarını açar.  Orada sürücüyü seçin, ardından Biçimlendir veya Sil'e basın (taşınabilir depolama olarak, başka bir cihaza götürebileceğiniz kayıtlar ve indirmeler için).",
+  "Download to this box": "Bu kutuya indir",
+  "Downloading to the USB drive.  It's in Recordings.": "USB belleğe indiriliyor.  Kayıtlar'da.",
+  "Downloading to this box.  It's in Recordings.": "Bu kutuya indiriliyor.  Kayıtlar'da.",
+  "Downloading {n} to this box.  They're in Recordings.": ["{n} bu kutuya indiriliyor.  Kayıtlar'da.", "{n} bu kutuya indiriliyor.  Kayıtlar'dalar."],
+  "Into {x}.  Uses one of your connections while it downloads.": "{x} içine.  İndirirken bağlantılarınızdan birini kullanır.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Kutu ayarlarını açmadı.  Kutuda Ayarlar > Depolama'yı kendiniz açın.",
+  "the box's storage": "kutunun depolaması"
 });

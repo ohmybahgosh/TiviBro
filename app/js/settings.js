@@ -3427,6 +3427,11 @@ var Settings = (function () {
       function (v) { R.setDrive(v).then(build, function (e) { U.toast(e && e.message || 'No answer from the helper', 6000); }); }));
     // Formatting a drive for recordings and downloads (a rooted TV; on a box, Android's own Settings > Storage does it).
     if (R && R.formatInfo && !onBox()) out.push(action('Format a USB drive…', 'Erases a drive and makes it ready for recordings and downloads, in the format you pick (exFAT is recommended).  Needs a rooted TV.', function () { formatDrive(R, gb); }, function () { return '›'; }));
+    /* On a box, Android formats drives itself (Settings > Storage, or the Fire TV's Settings) and mounts them again
+       on its own, so TiviBro opens that page and says what to pick there. */
+    if (R && onBox() && Platform.storage) out.push(action('Format a USB drive…', 'Android formats drives itself: this opens the box\'s storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).', function () {
+      if (!Platform.storage()) U.toast(T('This box didn\'t open its settings.  Open Settings > Storage on the box yourself.'), 6000);
+    }, function () { return '›'; }));
     if (R && R.share && sp) out.push(choice('Record to', onBox() ? T('With both the box\'s drive and a network share, where new recordings go.') : T('With both a USB drive and a network share, where new recordings go.'), ['', 'share'], [onBox() ? T('The box') : T('USB drive'), T('Network share')],
       function () { return s.recTo === 'share' ? 'share' : ''; }, function (v) { s.recTo = v; save(); }));
     if (R) out.push(action('Open Recordings', 'Watch, stop, cancel or delete recordings.', function () { Views.switchTab('recordings'); }, function () { var n = R.recs.length; return n ? n + ' ›' : '›'; }));

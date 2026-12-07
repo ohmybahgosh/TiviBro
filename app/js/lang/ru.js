@@ -3866,5 +3866,13 @@ I18n.add('ru', {
   "Which drive?": "Какой накопитель?",
   "exFAT (recommended)": "exFAT (рекомендуется)",
   "no answer from the helper": "нет ответа от помощника",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Готово для записей и загрузок.  Если телевизор предложит просмотреть файлы, нажмите «Назад»."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Готово для записей и загрузок.  Если телевизор предложит просмотреть файлы, нажмите «Назад».",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android сам форматирует накопители: откроются настройки хранилища приставки.  Выберите там накопитель, затем «Форматировать» или «Стереть» (как съёмный накопитель, для записей и загрузок, которые можно перенести на другое устройство).",
+  "Download to this box": "Скачать на эту приставку",
+  "Downloading to the USB drive.  It's in Recordings.": "Загружается на USB-накопитель.  Смотрите в «Записях».",
+  "Downloading to this box.  It's in Recordings.": "Загружается на эту приставку.  Смотрите в «Записях».",
+  "Downloading {n} to this box.  They're in Recordings.": ["Загружается на эту приставку: {n}.  Смотрите в «Записях».", "Загружается на эту приставку: {n}.  Смотрите в «Записях».", "Загружается на эту приставку: {n}.  Смотрите в «Записях»."],
+  "Into {x}.  Uses one of your connections while it downloads.": "В {x}.  Пока идёт загрузка, занимает одно из ваших подключений.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Приставка не открыла настройки.  Откройте на ней «Настройки» > «Хранилище» сами.",
+  "the box's storage": "хранилище приставки"
 });

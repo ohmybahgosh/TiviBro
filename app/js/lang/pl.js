@@ -3795,5 +3795,13 @@ I18n.add('pl', {
   "Which drive?": "Który dysk?",
   "exFAT (recommended)": "exFAT (zalecany)",
   "no answer from the helper": "brak odpowiedzi od pomocnika",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Gotowe do nagrań i pobierania.  Jeśli telewizor zapyta o przeglądanie plików, naciśnij Wstecz."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Gotowe do nagrań i pobierania.  Jeśli telewizor zapyta o przeglądanie plików, naciśnij Wstecz.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android sam formatuje dyski: otworzą się ustawienia pamięci przystawki.  Wybierz tam dysk, potem Formatuj lub Wymaż (jako pamięć przenośną, na nagrania i pobrane pliki, które zabierzesz na inne urządzenie).",
+  "Download to this box": "Pobierz na tę przystawkę",
+  "Downloading to the USB drive.  It's in Recordings.": "Pobieranie na pendrive.  Jest w Nagraniach.",
+  "Downloading to this box.  It's in Recordings.": "Pobieranie na tę przystawkę.  Jest w Nagraniach.",
+  "Downloading {n} to this box.  They're in Recordings.": ["Pobieranie na tę przystawkę: {n}.  Jest w Nagraniach.", "Pobieranie na tę przystawkę: {n}.  Są w Nagraniach.", "Pobieranie na tę przystawkę: {n}.  Są w Nagraniach."],
+  "Into {x}.  Uses one of your connections while it downloads.": "Do: {x}.  W czasie pobierania zajmuje jedno z Twoich połączeń.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Przystawka nie otworzyła ustawień.  Otwórz na niej sam Ustawienia > Pamięć.",
+  "the box's storage": "pamięć przystawki"
 });

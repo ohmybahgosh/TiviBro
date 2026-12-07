@@ -446,6 +446,17 @@ class TvActivity : Activity() {
         /** A file from the box's own file picker (TvActivity.pickFile); the answer comes as the tivibro-picked event. */
         @JavascriptInterface fun pickFile() { activity.runOnUiThread { activity.pickFile() } }
 
+        /** The box's own storage settings, where Android formats, ejects and sets up USB drives and SD cards (an app
+            can't format a drive itself without root).  Android TV and Google TV open Storage; a box without that page
+            (Fire TV) opens its Settings.  False when neither opens. */
+        @JavascriptInterface fun openStorage(): Boolean {
+            // Tried in turn (startActivity works from this thread too): no package query, so no <queries> needed.
+            for (a in listOf(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS, android.provider.Settings.ACTION_SETTINGS)) {
+                try { activity.startActivity(Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true } catch (e: Exception) {}
+            }
+            return false
+        }
+
         /** The box's home screen rows (HomeRows.kt): does the box have them, and what they show now (boxapp.js). */
         @JavascriptInterface fun homeCan(): Boolean = HomeRows.can(app)
         @JavascriptInterface fun setHomeRows(json: String) { HomeRows.set(app, json) }

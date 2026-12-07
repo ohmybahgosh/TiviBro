@@ -3795,5 +3795,13 @@ I18n.add('nl', {
   "Which drive?": "Welke schijf?",
   "exFAT (recommended)": "exFAT (aanbevolen)",
   "no answer from the helper": "geen antwoord van de helper",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Hij is klaar voor opnames en downloads.  Als de tv vraagt of je de bestanden wilt bekijken, druk dan op Terug."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Hij is klaar voor opnames en downloads.  Als de tv vraagt of je de bestanden wilt bekijken, druk dan op Terug.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android formatteert stations zelf: dit opent de opslaginstellingen van de box.  Kies daar het station en daarna Formatteren of Wissen (als draagbare opslag, voor opnamen en downloads die je naar een ander apparaat kunt meenemen).",
+  "Download to this box": "Downloaden naar deze box",
+  "Downloading to the USB drive.  It's in Recordings.": "Wordt naar de USB-stick gedownload.  Het staat bij Opnamen.",
+  "Downloading to this box.  It's in Recordings.": "Wordt naar deze box gedownload.  Het staat bij Opnamen.",
+  "Downloading {n} to this box.  They're in Recordings.": ["{n} wordt naar deze box gedownload.  Het staat bij Opnamen.", "{n} worden naar deze box gedownload.  Ze staan bij Opnamen."],
+  "Into {x}.  Uses one of your connections while it downloads.": "Naar {x}.  Gebruikt tijdens het downloaden een van je verbindingen.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "De box opende zijn instellingen niet.  Open zelf Instellingen > Opslag op de box.",
+  "the box's storage": "de opslag van de box"
 });

@@ -3028,5 +3028,13 @@ I18n.add('fr', {
   "Which drive?": "Quel lecteur ?",
   "exFAT (recommended)": "exFAT (recommandé)",
   "no answer from the helper": "pas de réponse de l'assistant",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Il est prêt pour les enregistrements et téléchargements.  Si la TV propose de parcourir ses fichiers, appuyez sur Retour."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Il est prêt pour les enregistrements et téléchargements.  Si la TV propose de parcourir ses fichiers, appuyez sur Retour.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android formate lui-même les disques : ceci ouvre les paramètres de stockage du boîtier.  Choisissez-y le disque, puis Formater ou Effacer (en stockage amovible, pour des enregistrements et téléchargements à emporter sur un autre appareil).",
+  "Download to this box": "Télécharger sur ce boîtier",
+  "Downloading to the USB drive.  It's in Recordings.": "Téléchargement sur la clé USB.  Il est dans Enregistrements.",
+  "Downloading to this box.  It's in Recordings.": "Téléchargement sur ce boîtier.  Il est dans Enregistrements.",
+  "Downloading {n} to this box.  They're in Recordings.": ["Téléchargement de {n} sur ce boîtier.  Il est dans Enregistrements.", "Téléchargement de {n} sur ce boîtier.  Ils sont dans Enregistrements."],
+  "Into {x}.  Uses one of your connections while it downloads.": "Dans {x}.  Utilise une de vos connexions pendant le téléchargement.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Le boîtier n'a pas ouvert ses paramètres.  Ouvrez vous-même Paramètres > Stockage sur le boîtier.",
+  "the box's storage": "le stockage du boîtier"
 });

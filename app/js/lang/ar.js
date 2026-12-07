@@ -3782,5 +3782,13 @@ I18n.add('ar', {
   "Which drive?": "أي محرك؟",
   "exFAT (recommended)": "exFAT (موصى به)",
   "no answer from the helper": "لا رد من المساعد",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "إنه جاهز للتسجيلات والتنزيلات.  إذا سأل التلفاز عن تصفح ملفاته، فاضغط رجوع."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "إنه جاهز للتسجيلات والتنزيلات.  إذا سأل التلفاز عن تصفح ملفاته، فاضغط رجوع.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "يهيّئ Android محركات الأقراص بنفسه: سيفتح هذا إعدادات التخزين في الجهاز.  اختر المحرك هناك، ثم تهيئة أو مسح (كتخزين محمول، للتسجيلات والتنزيلات التي يمكنك نقلها إلى جهاز آخر).",
+  "Download to this box": "تنزيل إلى هذا الجهاز",
+  "Downloading to the USB drive.  It's in Recordings.": "جارٍ التنزيل إلى ذاكرة USB.  تجده في التسجيلات.",
+  "Downloading to this box.  It's in Recordings.": "جارٍ التنزيل إلى هذا الجهاز.  تجده في التسجيلات.",
+  "Downloading {n} to this box.  They're in Recordings.": ["جارٍ تنزيل {n} إلى هذا الجهاز.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى هذا الجهاز.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى هذا الجهاز.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى هذا الجهاز.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى هذا الجهاز.  تجدها في التسجيلات.", "جارٍ تنزيل {n} إلى هذا الجهاز.  تجدها في التسجيلات."],
+  "Into {x}.  Uses one of your connections while it downloads.": "إلى {x}.  يستخدم أحد اتصالاتك أثناء التنزيل.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "لم يفتح الجهاز إعداداته.  افتح الإعدادات > التخزين في الجهاز بنفسك.",
+  "the box's storage": "تخزين الجهاز"
 });

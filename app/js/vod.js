@@ -1782,7 +1782,7 @@ var Vod = (function () {
       r && { label: 'Remove from Continue watching', action: function () { delete E().resume[id]; Store.saveEdits(); relist(); homeChanged(); U.toast(T('Removed from Continue watching')); } },
       playable && (w || r) && { label: 'Mark unwatched', sub: r && !w ? 'Starts from the beginning next time' : '', action: function () { mark(id, false); relist(); homeChanged(); } },
       // To the USB drive (discussion #94), through the helper; an episode can take the rest of its season along.
-      playable && canDownload() && { label: 'Download to the USB drive', sub: 'Uses one of your connections while it downloads', action: function () { download([it]); } },
+      playable && canDownload() && { label: dlBox() ? T('Download to this box') : T('Download to the USB drive'), sub: dlBox() ? T('Into {x}.  Uses one of your connections while it downloads.', { x: dlPlace() }) : T('Uses one of your connections while it downloads'), action: function () { download([it]); } },
       it.ep && canDownload() && restOfSeason(it).length > 1 && { label: 'Download the rest of this season', sub: T('{n} episodes, one at a time', { n: restOfSeason(it).length }), action: function () { download(restOfSeason(it)); } }
     ]);
   }
@@ -1790,6 +1790,10 @@ var Vod = (function () {
   /* ---------- downloads to the USB drive (discussion #94; Record.download, service/record.js) ---------- */
   // The helper does the downloading (a portal's movie too: its link is made as the download starts).
   function canDownload() { return typeof Record !== 'undefined' && !!Record.download && !!Record.base(); }
+  // On an Android box downloads go to its own storage (or the drive picked in Settings > Recording), not a USB drive.
+  function dlBox() { return typeof Platform !== 'undefined' && !!Platform.box; }
+  // Where a box's download goes, as the box names it ("Internal shared storage · Movies").
+  function dlPlace() { var sp = Record.space; return sp && sp.name || T('the box\'s storage'); }
   // This episode and the ones after it in its season, as the list has them.
   function restOfSeason(it) {
     var l = (episodes || []).filter(function (e) { return e.season === it.season; }), at = l.indexOf(it);
@@ -1823,7 +1827,8 @@ var Vod = (function () {
       });
     }, Promise.resolve()).then(function () {
       if (fails.length && !n) U.toast(T('Not downloaded: {x}', { x: fails[0] }), 6000);
-      else U.toast(n > 1 ? T('Downloading {n} to the USB drive.  They\'re in Recordings.', { n: n }) : 'Downloading to the USB drive.  It\'s in Recordings.', 5000);
+      else if (dlBox()) U.toast(n > 1 ? T('Downloading {n} to this box.  They\'re in Recordings.', { n: n }) : T('Downloading to this box.  It\'s in Recordings.'), 5000);
+      else U.toast(n > 1 ? T('Downloading {n} to the USB drive.  They\'re in Recordings.', { n: n }) : T('Downloading to the USB drive.  It\'s in Recordings.'), 5000);
     });
   }
 

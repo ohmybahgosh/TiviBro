@@ -111,6 +111,9 @@ var Platform = (function () {
   // A file from the box's own file picker (TvActivity.pickFile): the answer comes as the tivibro-picked event.  null off a box.
   var pickFile = A && A.pickFile ? function () { try { A.pickFile(); } catch (e) {} } : null;
 
+  // The box's storage settings (TvActivity.Bridge.openStorage), where Android formats drives: false if none opened.  null off a box.
+  var storage = A && A.openStorage ? function () { try { return !!A.openStorage(); } catch (e) { return false; } } : null;
+
   /* Android's WebView draws a video element with no picture as a big grey play button (seen on the Shield: a stopped
      channel left it full screen, where webOS shows black).  Every video element gets a see-through poster instead,
      those on the page now and those made later. */
@@ -130,6 +133,6 @@ var Platform = (function () {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard,
-    pip: pip, external: external, home: home, pickFile: pickFile
+    pip: pip, external: external, home: home, pickFile: pickFile, storage: storage
   };
 })();

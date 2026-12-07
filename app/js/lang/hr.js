@@ -3782,5 +3782,13 @@ I18n.add('hr', {
   "Which drive?": "Koji pogon?",
   "exFAT (recommended)": "exFAT (preporučeno)",
   "no answer from the helper": "nema odgovora od pomoćnika",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Spremno je za snimke i preuzimanja.  Ako televizor pita želiš li pregledati datoteke, pritisni Natrag."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Spremno je za snimke i preuzimanja.  Ako televizor pita želiš li pregledati datoteke, pritisni Natrag.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android sam formatira pogone: ovo otvara postavke pohrane uređaja.  Ondje odaberite pogon, zatim Formatiraj ili Izbriši (kao prijenosnu pohranu, za snimke i preuzimanja koja možete odnijeti na drugi uređaj).",
+  "Download to this box": "Preuzmi na ovaj uređaj",
+  "Downloading to the USB drive.  It's in Recordings.": "Preuzima se na USB stick.  Nalazi se u Snimkama.",
+  "Downloading to this box.  It's in Recordings.": "Preuzima se na ovaj uređaj.  Nalazi se u Snimkama.",
+  "Downloading {n} to this box.  They're in Recordings.": ["{n} se preuzima na ovaj uređaj.  Nalazi se u Snimkama.", "{n} se preuzimaju na ovaj uređaj.  Nalaze se u Snimkama.", "{n} se preuzima na ovaj uređaj.  Nalaze se u Snimkama."],
+  "Into {x}.  Uses one of your connections while it downloads.": "U {x}.  Dok se preuzima, koristi jednu od vaših veza.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Uređaj nije otvorio svoje postavke.  Sami otvorite Postavke > Pohrana na uređaju.",
+  "the box's storage": "pohranu uređaja"
 });

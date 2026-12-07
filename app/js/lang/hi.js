@@ -3782,5 +3782,13 @@ I18n.add('hi', {
   "Which drive?": "कौन सी ड्राइव?",
   "exFAT (recommended)": "exFAT (सुझाया गया)",
   "no answer from the helper": "हेल्पर से कोई जवाब नहीं",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "यह रिकॉर्डिंग और डाउनलोड के लिए तैयार है।  अगर TV फ़ाइलें देखने के बारे में पूछे, तो Back दबाएँ।"
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "यह रिकॉर्डिंग और डाउनलोड के लिए तैयार है।  अगर TV फ़ाइलें देखने के बारे में पूछे, तो Back दबाएँ।",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android ड्राइव ख़ुद फ़ॉर्मैट करता है: इससे बॉक्स की स्टोरेज सेटिंग्स खुलती हैं।  वहाँ ड्राइव चुनें, फिर Format या Erase (पोर्टेबल स्टोरेज के रूप में, उन रिकॉर्डिंग और डाउनलोड के लिए जिन्हें आप दूसरे डिवाइस पर ले जा सकें)।",
+  "Download to this box": "इस बॉक्स पर डाउनलोड करें",
+  "Downloading to the USB drive.  It's in Recordings.": "USB ड्राइव पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।",
+  "Downloading to this box.  It's in Recordings.": "इस बॉक्स पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।",
+  "Downloading {n} to this box.  They're in Recordings.": ["{n} इस बॉक्स पर डाउनलोड हो रहा है।  यह रिकॉर्डिंग में है।", "{n} इस बॉक्स पर डाउनलोड हो रहे हैं।  ये रिकॉर्डिंग में हैं।"],
+  "Into {x}.  Uses one of your connections while it downloads.": "{x} में।  डाउनलोड होते समय आपका एक कनेक्शन इस्तेमाल करता है।",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "बॉक्स ने अपनी सेटिंग्स नहीं खोलीं।  बॉक्स पर ख़ुद Settings > Storage खोलें।",
+  "the box's storage": "बॉक्स की स्टोरेज"
 });

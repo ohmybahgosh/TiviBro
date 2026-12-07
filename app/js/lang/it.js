@@ -3795,5 +3795,13 @@ I18n.add('it', {
   "Which drive?": "Quale unità?",
   "exFAT (recommended)": "exFAT (consigliato)",
   "no answer from the helper": "nessuna risposta dall'helper",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "È pronta per registrazioni e download.  Se la TV chiede se sfogliare i file, premi Indietro."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "È pronta per registrazioni e download.  Se la TV chiede se sfogliare i file, premi Indietro.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "Android formatta le unità da solo: si aprono le impostazioni di archiviazione del box.  Scegli lì l'unità, poi Formatta o Cancella (come memoria portatile, per registrazioni e download da portare su un altro dispositivo).",
+  "Download to this box": "Scarica su questo box",
+  "Downloading to the USB drive.  It's in Recordings.": "Download sulla chiavetta USB.  È in Registrazioni.",
+  "Downloading to this box.  It's in Recordings.": "Download su questo box.  È in Registrazioni.",
+  "Downloading {n} to this box.  They're in Recordings.": ["Download di {n} su questo box.  È in Registrazioni.", "Download di {n} su questo box.  Sono in Registrazioni."],
+  "Into {x}.  Uses one of your connections while it downloads.": "In {x}.  Usa una delle tue connessioni durante il download.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "Il box non ha aperto le sue impostazioni.  Apri tu Impostazioni > Memoria sul box.",
+  "the box's storage": "la memoria del box"
 });

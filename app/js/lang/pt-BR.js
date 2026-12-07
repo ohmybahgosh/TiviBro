@@ -4372,5 +4372,13 @@ I18n.add('pt-BR', {
   "Which drive?": "Qual unidade?",
   "exFAT (recommended)": "exFAT (recomendado)",
   "no answer from the helper": "sem resposta do assistente",
-  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Está pronta para gravações e downloads.  Se a TV perguntar se quer ver os arquivos, aperte Voltar."
+  "It's ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.": "Está pronta para gravações e downloads.  Se a TV perguntar se quer ver os arquivos, aperte Voltar.",
+  "Android formats drives itself: this opens the box's storage settings.  Pick the drive there, then Format or Erase (as portable storage, for recordings and downloads you can take to another device).": "O Android formata as unidades sozinho: isto abre as configurações de armazenamento do aparelho.  Escolha a unidade ali e depois Formatar ou Apagar (como armazenamento portátil, para gravações e downloads que você pode levar para outro aparelho).",
+  "Download to this box": "Baixar neste aparelho",
+  "Downloading to the USB drive.  It's in Recordings.": "Baixando no pen drive.  Está em Gravações.",
+  "Downloading to this box.  It's in Recordings.": "Baixando neste aparelho.  Está em Gravações.",
+  "Downloading {n} to this box.  They're in Recordings.": ["Baixando {n} neste aparelho.  Está em Gravações.", "Baixando {n} neste aparelho.  Estão em Gravações."],
+  "Into {x}.  Uses one of your connections while it downloads.": "Em {x}.  Usa uma das suas conexões enquanto baixa.",
+  "This box didn't open its settings.  Open Settings > Storage on the box yourself.": "O aparelho não abriu as configurações.  Abra você mesmo Configurações > Armazenamento no aparelho.",
+  "the box's storage": "o armazenamento do aparelho"
 });

@@ -741,15 +741,16 @@ function beginDl(r) {
   var sp = space(drive);
   if (sp.freeMB >= 0 && sp.freeMB < LOW_MB) return fail(r, 'the USB drive is full');
   var fdir; try { fdir = folderOn(drive); } catch (e) { return fail(r, driveError(e)); }
-  var R = run[r.id] = { dir: fdir, out: null, stopped: false, init: null, tries: 0 };
+  var R = run[r.id] = { dir: fdir, out: null, stopped: false, init: null, tries: 0, media: all.some(function (d) { return d.dir === drive && d.media; }) };
   r.driveName = path.basename(drive); r.status = 'recording'; r.startedAt = r.startedAt || Date.now();
   note('info', 'download started', { title: r.title, drive: r.driveName, from: r.bytes ? Math.round(r.bytes / 1048576) + ' MB' : 'the start' });
   dlGo(r, R);
 }
-// The file it writes into, opened to add to what's there.
+/* The file it writes into, opened to add to what's there.  On a box's shared Movies folder Android takes only
+   video files, so the unfinished file there ends in the video's own extension (".<id>.part.mkv"). */
 function dlOut(r, R) {
   if (R.out) return;
-  if (!r.parts.length) r.parts = [path.join(R.dir, '.' + r.id + '.' + r.kind + '.part')];
+  if (!r.parts.length) r.parts = [path.join(R.dir, '.' + r.id + (R.media ? '.part.' + r.kind : '.' + r.kind + '.part'))];
   R.out = fs.createWriteStream(r.parts[0], { flags: 'a' }); R.partBytes = r.bytes || 0;
   R.out.on('error', function (e) { fail(r, e.code === 'EFBIG' ? 'the drive is FAT32, which holds files up to 4 GB: format it as exFAT or NTFS' : driveError(e)); });
 }
