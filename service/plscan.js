@@ -218,4 +218,5 @@ function scan(it, port, cb) {
   } catch (e) { var r2 = blank(); r2.status = 'error'; r2.error = e.message; finish(null, r2); }
 }
 
-module.exports = { scan: scan, _cleanName: cleanName, _relay: relay, _gap: 800 };
+// The readers and the start test are shared with the every-channel check (pldeep.js).
+module.exports = { scan: scan, getJSON: getJSON, eachInArray: eachInArray, open: open, tryStart: tryStart, relay: relay, _cleanName: cleanName, _relay: relay, _gap: 800 };

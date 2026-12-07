@@ -4532,7 +4532,7 @@ function cpTexts() {
     tr('Largest first'), tr('More movies and shows'), tr('More channels'), tr('Expires soonest'), tr('Most connections'), tr('Fewest in use')];
 }
 var CP_RULES = { adult: true, dividers: true, dupes: true, failing: true, radio: false, empty: true };
-var CP = { read: null, scanId: 0, rows: [], sort: 'big', picks: {}, on: {}, keys: null };
+var CP = { read: null, scanId: 0, rows: [], sort: 'big', picks: {}, on: {}, keys: null, deep: null };
 function cpMask(s) { s = String(s || ''); return !s ? '' : s.length <= 3 ? '•••' : s.slice(0, 2) + '•••' + s.slice(-1); }
 function cpHost(it) { var u = it.server || it.portal || it.m3u || ''; var m = /^https?:\/\/([^\/?#]+)/i.exec(u); return m ? m[1] : it.kind === 'm3utext' ? tr('Pasted playlist') : u; }
 function cpKind(k) { return k === 'xtream' ? 'Xtream' : k === 'stalker' ? tr('Portal') : k === 'm3utext' ? tr('Pasted M3U') : 'M3U'; }
@@ -4572,6 +4572,9 @@ function cpLocal(it) {
   return { status: 'active', live: live, mov: mov, ser: ser, cu: null, ids: null, exp: 0, max: null, used: null, ms: 0, samples: null, q: {}, local: true };
 }
 $('cpScan').addEventListener('click', function () {
+  // A channel-by-channel check running belongs to the rows on the page: stop it before checking again.
+  if (CP.deep && CP.deep.job && CP.deep.job.phase !== 'done') return msg('cpMsg', 'bad', tr('A channel-by-channel check is running.  Stop it first.'));
+  CP.deep = null;
   var items = CP.read.items.filter(cpUsable);
   CP.rows = items.map(function (it) { return { it: it, state: it.kind === 'm3utext' ? 'done' : 'waiting', r: it.kind === 'm3utext' ? cpLocal(it) : null }; });
   CP.picks = {}; CP.on = {}; CP.keys = null;
@@ -4600,6 +4603,45 @@ function cpDone() {
   cpRender();
   if (CP.scanId) api('/api/scan?id=' + CP.scanId + '&keys=1').then(function (j) { var k = 0; CP.keys = CP.rows.map(function (row) { if (row.it.kind === 'm3utext') return null; var x = j.items[k++]; return x && x.r && x.r.keys || null; }); cpOverlap(); }).catch(function () {});
 }
+/* Every channel of one list started on the TV (service/pldeep.js), only when asked, behind a warning: providers can
+   block accounts that open many channels in a row.  One list at a time.  The ones failing twice, an hour apart, are
+   called dead, and marked as not playing lately when that list is added (so the "Not playing lately" rule hides
+   them).  CP.deep: { i, id, job } while one runs or once it's done. */
+function cpDeepCell(i, row) {
+  var r = row.r, d = CP.deep && CP.deep.i === i ? CP.deep : null, j = d && d.job;
+  if (!r || r.status !== 'active' || (row.it.kind !== 'xtream' && row.it.kind !== 'm3u')) return '';
+  if (!d) return CP.deep && CP.deep.job && CP.deep.job.phase !== 'done' ? '' : '<br><button class="ghost small" data-cpdeep="' + i + '">' + tr('Every channel…') + '</button>';
+  if (!j || j.phase === 'list') return '<br><span class="small muted"><span class="spinner"></span> ' + tr('Reading the list…') + '</span>';
+  var stop = ' <button class="ghost small" data-cpdstop="1">' + tr('Stop') + '</button>';
+  if (j.phase === 'first') return '<br><span class="small muted">' + tr('{x} of {y} tried', { x: j.done.toLocaleString(), y: j.total.toLocaleString() }) + (j.waiting ? ', ' + tr('waiting for a free connection') : '') + '</span>' + stop;
+  if (j.phase === 'wait') return '<br><span class="small muted">' + trn(j.fail, '{n} didn\'t start.  Tried again in {x} min.', '{n} didn\'t start.  Tried again in {x} min.', { x: Math.max(1, Math.round((j.ends - Date.now()) / 60000)) }) + '</span>' + stop;
+  if (j.phase === 'second') return '<br><span class="small muted">' + tr('Trying again: {x} of {y}', { x: (j.again || 0).toLocaleString(), y: j.fail.toLocaleString() }) + '</span>' + stop;
+  if (j.error && !(j.dead || []).length) return '<br><span class="small" style="color:var(--warn)" title="' + esc(j.error) + '">' + tr('Not finished') + '</span>';
+  return '<br><button class="ghost small" data-cpdlist="1">' + trn((j.dead || []).length, '{n} dead', '{n} dead') + '</button>';
+}
+function cpDeepAsk(i) {
+  var row = CP.rows[i], n = (row.r && row.r.live) || 0, hrs = Math.max(1, Math.round(n * 2.5 / 3600));
+  modal(tr('Start every channel of {x}?', { x: cpHost(row.it) }), '<p>' + tr('The TV starts each of its {n} live channels, one at a time, a moment each, and tries the ones that didn\'t start again an hour later.  Channels that fail both times are called dead, and marked as not playing lately when you add the list, so the "Not playing lately" rule hides them.', { n: n.toLocaleString() }) + '</p>' +
+    '<div class="msg warn">' + tr('Some providers block or suspend accounts that open many channels in a row, and this opens every one.  It takes about {n} hours plus the hour\'s wait, and uses one of the account\'s connections the whole time (it waits when all are in use).  Only do this with your own account, and when nobody needs it.', { n: hrs }) + '</div>' +
+    '<p class="small muted">' + tr('Keep this page open to see the result.  You can stop it at any time.') + '</p><div id="cdMsg"></div>', null,
+    [[tr('Cancel'), 'ghost', closeModal], [tr('Start every channel'), 'primary', function () {
+      busyBtn(this, api('/api/deep', { method: 'POST', body: { item: row.it } })).then(function (j) { CP.deep = { i: i, id: j.id, job: { phase: 'list' } }; closeModal(); cpRender(); cpDeepPoll(); }).catch(function (e) { msg('cdMsg', 'bad', e.message); });
+    }, 'cdGo']], true);
+}
+function cpDeepPoll() {
+  var d = CP.deep; if (!d) return;
+  api('/api/deep?id=' + d.id).then(function (j) {
+    if (CP.deep !== d) return;
+    d.job = j; cpRender();
+    if (j.phase !== 'done') return setTimeout(cpDeepPoll, 3000);
+    msg('cpMsg', j.error ? 'bad' : 'ok', j.error ? tr('The channel check stopped: {x}', { x: j.error }) : trn((j.dead || []).length, 'Every channel tried: {n} dead.  It is marked when you add this list.', 'Every channel tried: {n} dead.  They are marked when you add this list.'));
+  }).catch(function (e) { msg('cpMsg', 'bad', e.message); });
+}
+function cpDeadList() {
+  var j = CP.deep && CP.deep.job, l = (j && j.dead) || [];
+  modal(tr('Channels that didn\'t start'), '<p class="small muted">' + tr('{x} of {y} channels failed twice, an hour apart.', { x: l.length.toLocaleString(), y: (j.total || 0).toLocaleString() }) + '</p><div style="max-height:50vh;overflow:auto">' +
+    l.slice(0, 2000).map(function (x) { return '<div class="small">' + esc(x.n || x.id) + '</div>'; }).join('') + (l.length > 2000 ? '<div class="muted small">' + tr('and {n} more', { n: l.length - 2000 }) + '</div>' : '') + '</div>', null, [[tr('Close'), 'ghost', closeModal]], true);
+}
 var CP_SORTS = [['big', 'Largest first'], ['vod', 'More movies and shows'], ['live', 'More channels'], ['exp', 'Expires soonest'], ['max', 'Most connections'], ['used', 'Fewest in use']];
 function cpTotal(r) { return r ? (r.live || 0) + (r.mov || 0) + (r.ser || 0) : 0; }
 function cpStatus(r, state) {
@@ -4620,6 +4662,7 @@ function cpRender() {
     var exp = !r ? '' : r.exp ? (r.exp < Date.now() ? '<span style="color:var(--air)">' + tr('{n} days ago', { n: Math.round((Date.now() - r.exp) / 864e5) }) + '</span>' : tr('in {n} days', { n: Math.round((r.exp - Date.now()) / 864e5) })) : '<span class="muted">' + tr('not said') + '</span>';
     var con = !r || r.max == null ? '<span class="muted">' + (r ? tr('not said') : '') + '</span>' : tr('{x} of {y} in use', { x: r.used, y: r.max });
     var st = r && r.samples ? (r.samples.tried ? r.samples.ok + ' / ' + r.samples.tried : '<span class="muted" title="' + esc(r.samples.skipped || '') + '">' + tr('skipped') + '</span>') : '';
+    st += cpDeepCell(i, row);
     return '<tr class="' + (r && !good ? 'off' : CP.picks[i] ? 'picked' : '') + '">' +
       '<td><input type="checkbox" data-cpp="' + i + '"' + (CP.picks[i] ? ' checked' : '') + (good ? '' : ' disabled') + '></td>' +
       '<td><b>' + esc(cpHost(it)) + '</b><span class="sub">' + esc(cpKind(it.kind)) + (it.user ? ', ' + esc(cpMask(it.user)) : '') + '</span></td>' +
@@ -4643,6 +4686,9 @@ $('cpRows').addEventListener('click', function (e) {
   if (d.cpp != null) { CP.picks[d.cpp] = t.checked; if (!t.checked) delete CP.on[d.cpp]; cpRender(); }
   else if (d.cpo != null) { CP.on[d.cpo] = true; cpRender(); }
   else if (d.cpf != null) { delete CP.on[d.cpf]; cpRender(); }
+  else if (d.cpdeep != null) cpDeepAsk(+d.cpdeep);
+  else if (d.cpdstop) { api('/api/deep/stop', { method: 'POST', body: { id: CP.deep.id } }).catch(function () {}); }
+  else if (d.cpdlist) cpDeadList();
 });
 // The share of each list's channels found in each other list, as a grid.
 function cpOverlap() {
@@ -4676,6 +4722,8 @@ $('cpAdd').addEventListener('click', function () {
       msg('cpAddMsg', 'busy', tr('Adding {x} ({n} of {m})…', { x: name, n: k + 1, m: list.length }));
       var rules = {}; Object.keys(CP_RULES).forEach(function (r) { if (CP_RULES[r]) rules[r] = true; });
       var args = { name: name, off: !CP.on[i], n: k, lang: I18n.lang(), rules: rules };
+      // The channel check's dead ones (by stream id or link), marked when it first loads.
+      if (CP.deep && CP.deep.i === i && CP.deep.job && CP.deep.job.phase === 'done' && (CP.deep.job.dead || []).length) args.dead = CP.deep.job.dead.map(function (x) { return x.id; });
       var sent = Promise.resolve();
       if (it.kind === 'xtream') Object.assign(args, { type: 'xtream', server: it.server, user: it.user, pass: it.pass });
       else if (it.kind === 'stalker') Object.assign(args, { type: 'stalker', portal: it.portal, mac: it.mac });

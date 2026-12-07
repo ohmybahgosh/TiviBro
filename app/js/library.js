@@ -70,6 +70,7 @@ var Library = (function () {
     }
     var pl = Store.byId(id);
     if (pl && d.exp && pl.exp !== d.exp) { pl.exp = d.exp; Store.saveSettings(); }
+    if (pl && typeof DeadList !== 'undefined' && pl.deadSeed) DeadList.seed(pl, d);   // Compare playlists' channel check, once
     if (pl && typeof PlRules !== 'undefined') PlRules.apply(pl, d);      // its clean-up rules, every time it loads
     others = others.filter(function (x) { return x.id !== id; }).concat([{ id: id, d: d }]);
     var order = {}; Store.settings.playlists.forEach(function (p, n) { order[p.id] = n; });
@@ -143,6 +144,7 @@ var Library = (function () {
   var raw = null;
   function set(d) {
     // The first playlist's clean-up rules, every time it loads (plrules.js), before anything shows its lists.
+    if (typeof DeadList !== 'undefined' && Store.playlist && Store.playlist.deadSeed) DeadList.seed(Store.playlist, d);   // Compare playlists' channel check, once
     if (typeof PlRules !== 'undefined' && Store.playlist) PlRules.apply(Store.playlist, d);
     main = d;
     d = merged(d);

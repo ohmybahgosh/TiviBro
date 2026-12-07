@@ -639,6 +639,8 @@ var WebEdit = (function () {
       if (!p.name) p.name = xc ? (p.user || 'Xtream') : stk ? 'Stalker portal' : 'M3U playlist';
       if (clean(a.epg)) p.epgSources = [{ url: clean(a.epg), offset: 0 }];
       if (cleanRules(a.rules)) p.rules = cleanRules(a.rules);              // Compare playlists' clean-up, run as it loads
+      // Compare playlists' every-channel check: the dead ones, marked as not playing lately when it first loads (DeadList.seed).
+      if (Array.isArray(a.dead) && a.dead.length) p.deadSeed = { ids: a.dead.slice(0, 5000).map(function (x) { return String(x).slice(0, 2000); }) };
       p.id = 'p' + Date.now().toString(36) + (a.n ? String(+a.n || 0) : '');
       /* Added switched off (Compare playlists, discussion #301): the editor's check already read it, so it is kept
          with its login and not loaded until it is turned on. */

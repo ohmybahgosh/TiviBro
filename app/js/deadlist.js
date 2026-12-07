@@ -124,7 +124,27 @@ var DeadList = (function () {
     ]);
   }
 
-  return { played: played, failed: failed, marked: marked, MIN: MIN, STREAK: STREAK, RECENT: RECENT,
+  /* The dead channels Compare playlists' every-channel check found (p.deadSeed: { ids: stream ids or links }),
+     marked as not playing lately the first time the playlist loads, so the "Not playing lately" rule hides them and
+     they come back after three days, or when one plays, like any other mark.  Used once, then dropped.  At most CAP.
+     d: the playlist's freshly loaded lists (keys as in memory).  Returns how many were marked. */
+  function seed(p, d) {
+    var sd = p && p.deadSeed;
+    if (!sd || !d || !d.channels) return 0;
+    var want = {}, m = mine(p.id || ''), n = 0, t = now();
+    (sd.ids || []).forEach(function (x) { want[String(x)] = 1; });
+    d.channels.forEach(function (c) {
+      if (n >= CAP || !(want[String(c.id)] || (c.url && want[c.url]))) return;
+      m[keyOf(c)] = [STREAK, t]; n++;
+    });
+    // Dropped from the stored playlist too (Store.playlist can be a copy of it).
+    var q = Store.byId && Store.byId(p.id); delete p.deadSeed; if (q) delete q.deadSeed;
+    saveStreaks(); Store.saveSettings();
+    if (typeof Log !== 'undefined') Log.info('app', 'Compare playlists\' channel check: ' + n + ' channels of ' + (p.name || 'a playlist') + ' marked as not playing lately');
+    return n;
+  }
+
+  return { played: played, failed: failed, marked: marked, seed: seed, MIN: MIN, STREAK: STREAK, RECENT: RECENT,
     onChange: function (fn) { listeners.push(fn); },
     _reset: function () { seen = {}; streaks = null; } };
 })();

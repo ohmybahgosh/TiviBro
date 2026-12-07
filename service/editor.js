@@ -321,6 +321,7 @@ function create(log, ownPort) {
     }
     if (u === '/api/logout' && req.method === 'POST') { delete st.tokens[tok]; delete st.seen[tok]; return send(res, 200, { ok: true }); }
     if (u === '/api/scan') return scanRoute(req, res);
+    if (u === '/api/deep' || u === '/api/deep/stop') return deepRoute(req, res, u);
     send(res, 404, { error: 'not found' });
   }
 
@@ -362,6 +363,44 @@ function create(log, ownPort) {
           setTimeout(next, SCAN_GAP);
         });
       })();
+      send(res, 200, { id: id });
+    });
+  }
+
+  var deeps = {}, deepSeq = 0, DEEP_KEEP = 6 * 3600000;
+  /* Every channel of one list started, one at a time (pldeep.js): the optional check, behind the page's warning.
+     One at a time, and not while a whole-list check runs.  The login is kept in memory until it ends; the result
+     (the dead channels' ids and names) for six hours after.
+       POST /api/deep { item }      -> { id }
+       GET  /api/deep?id=N          -> { phase: list|first|wait|second|done, total, done, ok, fail, again, back,
+                                         dead (when done), waiting, error, ends }
+       POST /api/deep/stop { id }   -> { ok } */
+  function deepRoute(req, res, u) {
+    if (req.method === 'GET') {
+      var job = deeps[+((/[?&]id=(\d+)/.exec(req.url) || [])[1] || 0)];
+      if (!job) return send(res, 404, { error: 'That check is over.' });
+      var out = {}; Object.keys(job).forEach(function (k) { if (k !== 'it' && k !== 'stop') out[k] = job[k]; });
+      if (job.phase !== 'done') delete out.dead;
+      return send(res, 200, out);
+    }
+    if (req.method !== 'POST') return send(res, 405, { error: 'POST' });
+    readJSON(req, function (err, j) {
+      if (err || !j) return send(res, 400, { error: 'bad request' });
+      if (u === '/api/deep/stop') { var s = deeps[+j.id]; if (s) s.stop = true; return send(res, 200, { ok: !!s }); }
+      var it = j.item;
+      if (!it || (it.kind !== 'xtream' && it.kind !== 'm3u')) return send(res, 400, { error: 'Only Xtream and M3U lists can be checked channel by channel.' });
+      var k;
+      for (k in scans) if (!scans[k].done) return send(res, 409, { error: 'A check is already running.  Wait for it to finish.' });
+      for (k in deeps) if (deeps[k].phase !== 'done') return send(res, 409, { error: 'A channel-by-channel check is already running.  Stop it first.' });
+      var id = ++deepSeq, job = deeps[id] = { phase: 'list' };
+      log({ lv: 'info', event: 'compare playlists: every channel', kind: it.kind });
+      require('./pldeep').run(it, ownPort ? ownPort() : 0, job);
+      // Forgotten some hours after it ends (looked at once a minute).
+      var t = setInterval(function () {
+        if (job.phase !== 'done') return;
+        if (!job.endedAt) { job.endedAt = Date.now(); log({ lv: 'info', event: 'compare playlists: every channel done', total: job.total, dead: (job.dead || []).length }); }
+        if (Date.now() - job.endedAt > DEEP_KEEP) { clearInterval(t); delete deeps[id]; }
+      }, 60000);
       send(res, 200, { id: id });
     });
   }

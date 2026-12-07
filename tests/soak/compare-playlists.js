@@ -34,12 +34,23 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('the overlap grid shows the same service twice', await ed.waitForFunction(() => /100%/.test(document.getElementById('cpOverlap').textContent), null, { timeout: 10000 }).then(() => true, () => false));
   await ed.click('[data-cps="exp"]'); await ed.waitForTimeout(200);
   ok('sorting works', await ed.evaluate(() => CP.sort === 'exp' && document.querySelectorAll('#cpRows tr').length === 2));
+  // Every channel, behind its warning.  The helper's hours-long check is stood in for (tests/unit/pldeep.test.js
+  // runs the real one); what's checked here is the page and the dead ones reaching the TV.
+  const deadId = await tv.evaluate(() => String(Library.data.channels[3].id));
+  await ed.route('**/api/deep**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(r.request().method() === 'POST' ? { id: 7 } : { phase: 'done', total: 40, done: 40, ok: 39, fail: 1, again: 1, back: 0, dead: [{ id: deadId, n: 'Dead one' }] }) }));
+  const ai = await ed.evaluate(() => CP.rows.findIndex((r) => r.it.user === 'alpha'));
+  await ed.click('[data-cpdeep="' + ai + '"]'); await ed.waitForTimeout(300);
+  ok('every channel: a warning about the account first', /block or suspend/.test(await ed.textContent('#modal')));
+  await ed.click('#cdGo');
+  ok('...then the dead ones are listed', await ed.waitForFunction(() => /1 dead/.test(document.getElementById('cpRows').textContent), null, { timeout: 15000 }).then(() => true, () => false));
   const before = await tv.evaluate(() => Store.settings.playlists.length);
   await ed.click('#cpAdd');
   ok('the picked ones are added to the TV', await ed.waitForFunction(() => /Added 2/.test(document.getElementById('cpAddMsg').textContent), null, { timeout: 240000 }).then(() => true, () => false), await ed.evaluate(() => document.getElementById('cpAddMsg').textContent));
   const pls = await tv.evaluate(() => Store.settings.playlists.map((p) => ({ user: p.user, off: !!p.off, rules: p.rules })));
   ok('...one on and one switched off', pls.length === before + 2 && pls.some((p) => p.user === 'alpha' && !p.off) && pls.some((p) => p.user === 'beta' && p.off), JSON.stringify(pls));
   ok('...with the clean-up rules chosen on the page', pls.filter((p) => p.user === 'alpha' || p.user === 'beta').every((p) => p.rules && p.rules.dupes && p.rules.adult && !p.rules.radio), JSON.stringify(pls));
+  ok('...and the dead one is marked as not playing lately once the list loads', await tv.waitForFunction((id) => { const p = Store.settings.playlists.find((x) => x.user === 'alpha'); return p && !p.deadSeed && Library.data.channels.some((c) => c.p === p.id && String(c.id) === id && DeadList.marked(c)); }, deadId, { timeout: 60000 }).then(() => true, () => false),
+    await tv.evaluate(() => JSON.stringify(Store.settings.playlists.map((p) => [p.user, !!p.deadSeed, !!p.off]))));
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();
   console.log(fails ? fails + ' failed' : 'all compare playlists checks passed');

@@ -101,5 +101,19 @@ function load(pl) {
   ok('the phone app gets it in the channel list and the guide', /x\.dead = 1/.test(phone) && /row\.dead = 1/.test(phone));
 }
 
+// Compare playlists' every-channel check: its dead channels marked once, when the playlist first loads.
+{
+  const { D, ctx } = load('p9');
+  let saved = 0; ctx.Store.saveSettings = () => saved++;
+  const p = { id: 'p9', name: 'New', deadSeed: { ids: ['103', 'http://h/7.ts'] } };
+  ctx.Store.byId = () => p;
+  const n = D.seed(p, { channels: [{ k: 'x103', id: 103, n: 'A' }, { k: 'x104', id: 104, n: 'B' }, { k: 'm7', url: 'http://h/7.ts', n: 'C' }] });
+  ctx.Store.playlist = { id: 'p9' };
+  ok('the dead ones are marked as not playing lately, the rest not', n === 2 && D.marked({ k: 'x103' }) && D.marked({ k: 'm7' }) && !D.marked({ k: 'x104' }));
+  ok('...once: the list is dropped from the playlist and saved', !p.deadSeed && saved === 1 && D.seed(p, { channels: [] }) === 0);
+  now += 4 * 24 * 3600e3;
+  ok('...and they come back after three days like any other mark', !D.marked({ k: 'x103' }));
+}
+
 console.log(fail ? fail + ' failures' : 'all not-playing-lately tests passed');
 process.exit(fail ? 1 : 0);
