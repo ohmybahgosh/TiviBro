@@ -505,6 +505,20 @@ td.r,th.r{text-align:right!important;white-space:nowrap}
 .cp-table tr.off td{opacity:.5}
 .cp-table tr.picked{background:var(--accbg)}
 .cp-table .sub{display:block;font-size:12px;color:var(--muted)}
+/* Phones (the phone app opens the editor full screen): each list a card, every figure on its own line with its column's name. */
+@media (max-width:720px){
+  .cp-tablewrap{overflow:visible;padding:0;background:none;border:0}
+  .cp-table thead{display:none}
+  .cp-table,.cp-table tbody,.cp-table tr,.cp-table td{display:block;width:auto}
+  .cp-table tr{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;padding:6px 12px;background:var(--panel)}
+  .cp-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);text-align:right}
+  .cp-table td:last-child{border-bottom:0}
+  .cp-table td[data-l]::before{content:attr(data-l);color:var(--muted);font-size:13px;text-align:left}
+  .cp-table td:first-child{float:right;border:0;padding:8px 0 0}
+  .cp-table td:nth-child(2){display:block;text-align:left;font-size:16px}
+  .cp-table td:nth-child(2)::before{content:none}
+  .cp-table td.num:empty,.cp-table td:empty{display:none}
+}
 .cp-onoff button{padding:3px 10px;font-size:12px;border-radius:0}
 .cp-onoff button:first-child{border-radius:999px 0 0 999px}.cp-onoff button:last-child{border-radius:0 999px 999px 0}
 .cp-onoff button.on{background:var(--ok);color:#06210f;border-color:var(--ok)}
@@ -4669,9 +4683,12 @@ function cpRender() {
       '<td>' + cpStatus(r, row.state) + '</td><td class="num">' + exp + '</td><td class="num">' + con + '</td>' +
       '<td class="num">' + (r ? fmt(r.live) : '') + '</td><td class="num">' + (r ? fmt(r.mov) : '') + '</td><td class="num">' + (r ? fmt(r.ser) : '') + '</td>' +
       '<td class="num">' + (r ? fmt(r.cu) : '') + '</td><td class="num">' + (r && r.ids != null && r.live ? Math.round(r.ids / r.live * 100) + '%' : '') + '</td>' +
-      '<td class="num">' + st + '</td><td class="num">' + (r && r.ms ? r.ms + ' ms' : '') + '</td>' +
+      '<td class="num">' + (st ? '<span>' + st + '</span>' : '') + '</td><td class="num">' + (r && r.ms ? r.ms + ' ms' : '') + '</td>' +
       '<td>' + (CP.picks[i] ? '<span class="cp-onoff"><button data-cpo="' + i + '" class="' + (CP.on[i] ? 'on' : '') + '">' + tr('On') + '</button><button data-cpf="' + i + '" class="' + (CP.on[i] ? '' : 'on') + '">' + tr('Off') + '</button></span>' : '') + '</td></tr>';
   }).join('');
+  // Each cell named after its column, for phones, where every list is a card of its own (CSS below).
+  var heads = [].map.call(document.querySelectorAll('.cp-table thead th'), function (th) { return th.textContent; });
+  [].forEach.call($('cpRows').rows, function (tr) { [].forEach.call(tr.cells, function (td, k) { if (heads[k]) td.setAttribute('data-l', heads[k]); }); });
   var picked = Object.keys(CP.picks).filter(function (k) { return CP.picks[k]; }), on = picked.filter(function (k) { return CP.on[k]; }).length;
   $('cpAdd').disabled = !picked.length || CP.adding;
   $('cpPickSum').textContent = picked.length ? tr('{n} picked: {x} on, {y} off', { n: picked.length, x: on, y: picked.length - on }) : tr('Nothing picked yet');

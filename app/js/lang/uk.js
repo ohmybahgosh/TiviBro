@@ -3745,5 +3745,7 @@ I18n.add('uk', {
   "Saved.": "Збережено.",
   "{x} hidden, {y} shown again.": "Приховано: {x}, знову показано: {y}.",
   "M3U ready: {n} channels.": ["M3U готовий: {n} канал.", "M3U готовий: {n} канали.", "M3U готовий: {n} каналів."],
-  "M3U ready: {n} channel.": ["M3U готовий: {n} канал.", "M3U готовий: {n} канали.", "M3U готовий: {n} каналів."]
+  "M3U ready: {n} channel.": ["M3U готовий: {n} канал.", "M3U готовий: {n} канали.", "M3U готовий: {n} каналів."],
+  "Compare playlists…": "Порівняти плейлисти…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Вставте кілька своїх логінів у будь-якому вигляді.  Телевізор перевірить кожен, ви порівняєте їх поруч і додасте потрібні, з правилами очищення.  У веб-редакторі або в застосунку для телефона."
 });

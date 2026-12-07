@@ -1327,6 +1327,10 @@ var Settings = (function () {
     // From the phone app: its own Add a playlist form (AddPlaylistDialog), with the playlist type to pick.
     var addPl = phoneDoes('add-playlist', action('Add playlist…', 'Each playlist keeps its own groups, favorites, hidden items, guide and name rules.  Adding one from the phone app is easier: share your provider\'s link to it.', function () { App.setup('new'); }));
     out.push(addPl);
+    /* Compare playlists (discussion #301) lives in the web editor: the TV shows its code, the phone app opens it there.
+       Several logins pasted at once, each checked, compared, and the ones you want added on or off. */
+    var cmp = phoneDoes('editor', action('Compare playlists…', 'Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.', function () { WebEdit.showJoin('compare'); }, function () { return '›'; }));
+    cmp.epage = 'compare'; out.push(cmp);
     // An Android box: an M3U file from its storage or a USB stick, with the box's own file picker (boxapp.js).
     if (onBox() && Platform.pickFile) out.push(action('Add a playlist file from the box…', 'An M3U file on the box\'s storage or a USB stick.  The box\'s file picker opens to choose it.', function () { BoxApp.pickPlaylist(); }));
     // Several playlists: each one's switch here too, without opening its page (discussion #36).

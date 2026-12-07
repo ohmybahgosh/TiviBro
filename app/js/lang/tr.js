@@ -3758,5 +3758,7 @@ I18n.add('tr', {
   "Saved.": "Kaydedildi.",
   "{x} hidden, {y} shown again.": "{x} gizlendi, {y} yeniden gösterildi.",
   "M3U ready: {n} channels.": ["M3U hazır: {n} kanal.", "M3U hazır: {n} kanal."],
-  "M3U ready: {n} channel.": ["M3U hazır: {n} kanal.", "M3U hazır: {n} kanal."]
+  "M3U ready: {n} channel.": ["M3U hazır: {n} kanal.", "M3U hazır: {n} kanal."],
+  "Compare playlists…": "Oynatma listelerini karşılaştır…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Birkaç girişini, nasıl geldiyse öyle yapıştır.  TV her birini kontrol eder, yan yana karşılaştırırsın ve istediklerini temizlik kurallarıyla eklersin.  Web düzenleyicide veya telefon uygulamasında."
 });

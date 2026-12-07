@@ -3758,5 +3758,7 @@ I18n.add('nl', {
   "Saved.": "Opgeslagen.",
   "{x} hidden, {y} shown again.": "{x} verborgen, {y} weer zichtbaar.",
   "M3U ready: {n} channels.": ["M3U klaar: {n} zender.", "M3U klaar: {n} zenders."],
-  "M3U ready: {n} channel.": ["M3U klaar: {n} zender.", "M3U klaar: {n} zenders."]
+  "M3U ready: {n} channel.": ["M3U klaar: {n} zender.", "M3U klaar: {n} zenders."],
+  "Compare playlists…": "Playlists vergelijken…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Plak meerdere logins, hoe je ze ook kreeg.  De tv controleert ze allemaal, je vergelijkt ze naast elkaar en voegt de gewenste toe, met opruimregels.  In de webeditor of de telefoonapp."
 });

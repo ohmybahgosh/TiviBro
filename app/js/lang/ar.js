@@ -3745,5 +3745,7 @@ I18n.add('ar', {
   "Saved.": "حُفظ.",
   "{x} hidden, {y} shown again.": "أُخفي {x}، وظهر {y} من جديد.",
   "M3U ready: {n} channels.": ["M3U جاهز: {n} قناة.", "M3U جاهز: قناة واحدة ({n}).", "M3U جاهز: قناتان ({n}).", "M3U جاهز: {n} قنوات.", "M3U جاهز: {n} قناة.", "M3U جاهز: {n} قناة."],
-  "M3U ready: {n} channel.": ["M3U جاهز: {n} قناة.", "M3U جاهز: قناة واحدة ({n}).", "M3U جاهز: قناتان ({n}).", "M3U جاهز: {n} قنوات.", "M3U جاهز: {n} قناة.", "M3U جاهز: {n} قناة."]
+  "M3U ready: {n} channel.": ["M3U جاهز: {n} قناة.", "M3U جاهز: قناة واحدة ({n}).", "M3U جاهز: قناتان ({n}).", "M3U جاهز: {n} قنوات.", "M3U جاهز: {n} قناة.", "M3U جاهز: {n} قناة."],
+  "Compare playlists…": "مقارنة قوائم التشغيل…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "الصق عدة بيانات دخول لديك، كيفما وصلتك.  يفحص التلفاز كل واحدة، وتقارن بينها جنبًا إلى جنب، وتضيف ما تريد مع قواعد التنظيف.  في محرر الويب أو تطبيق الهاتف."
 });

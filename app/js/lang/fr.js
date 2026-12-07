@@ -2991,5 +2991,7 @@ I18n.add('fr', {
   "Saved.": "Enregistré.",
   "{x} hidden, {y} shown again.": "{x} masquées, {y} de nouveau affichées.",
   "M3U ready: {n} channels.": ["M3U prêt : {n} chaîne.", "M3U prêt : {n} chaînes."],
-  "M3U ready: {n} channel.": ["M3U prêt : {n} chaîne.", "M3U prêt : {n} chaînes."]
+  "M3U ready: {n} channel.": ["M3U prêt : {n} chaîne.", "M3U prêt : {n} chaînes."],
+  "Compare playlists…": "Comparer des playlists…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Collez plusieurs de vos identifiants, peu importe leur forme.  La TV vérifie chacun, vous les comparez côte à côte et ajoutez ceux que vous voulez, avec des règles de nettoyage.  Dans l'éditeur web ou l'appli mobile."
 });

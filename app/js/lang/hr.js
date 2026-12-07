@@ -3745,5 +3745,7 @@ I18n.add('hr', {
   "Saved.": "Spremljeno.",
   "{x} hidden, {y} shown again.": "Skriveno: {x}, ponovno prikazano: {y}.",
   "M3U ready: {n} channels.": ["M3U spreman: {n} kanal.", "M3U spreman: {n} kanala.", "M3U spreman: {n} kanala."],
-  "M3U ready: {n} channel.": ["M3U spreman: {n} kanal.", "M3U spreman: {n} kanala.", "M3U spreman: {n} kanala."]
+  "M3U ready: {n} channel.": ["M3U spreman: {n} kanal.", "M3U spreman: {n} kanala.", "M3U spreman: {n} kanala."],
+  "Compare playlists…": "Usporedi playliste…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Zalijepi nekoliko svojih prijava, u bilo kojem obliku.  Televizor provjeri svaku, usporediš ih jednu uz drugu i dodaš one koje želiš, s pravilima čišćenja.  U web uređivaču ili aplikaciji za mobitel."
 });

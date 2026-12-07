@@ -3829,5 +3829,7 @@ I18n.add('ru', {
   "Saved.": "Сохранено.",
   "{x} hidden, {y} shown again.": "Скрыто: {x}, снова показано: {y}.",
   "M3U ready: {n} channels.": ["M3U готов: {n} канал.", "M3U готов: {n} канала.", "M3U готов: {n} каналов."],
-  "M3U ready: {n} channel.": ["M3U готов: {n} канал.", "M3U готов: {n} канала.", "M3U готов: {n} каналов."]
+  "M3U ready: {n} channel.": ["M3U готов: {n} канал.", "M3U готов: {n} канала.", "M3U готов: {n} каналов."],
+  "Compare playlists…": "Сравнить плейлисты…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Вставьте несколько своих логинов в любом виде.  Телевизор проверит каждый, вы сравните их бок о бок и добавите нужные, с правилами очистки.  В веб-редакторе или в приложении для телефона."
 });

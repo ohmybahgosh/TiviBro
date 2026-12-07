@@ -3745,5 +3745,7 @@ I18n.add('hi', {
   "Saved.": "सहेजा गया।",
   "{x} hidden, {y} shown again.": "{x} छिपाए, {y} फिर दिखाए।",
   "M3U ready: {n} channels.": ["M3U तैयार: {n} चैनल।", "M3U तैयार: {n} चैनल।"],
-  "M3U ready: {n} channel.": ["M3U तैयार: {n} चैनल।", "M3U तैयार: {n} चैनल।"]
+  "M3U ready: {n} channel.": ["M3U तैयार: {n} चैनल।", "M3U तैयार: {n} चैनल।"],
+  "Compare playlists…": "प्लेलिस्ट की तुलना करें…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "अपने कई लॉगिन जैसे भी मिले हों, चिपकाएँ।  TV हर एक की जाँच करता है, आप उनकी साथ-साथ तुलना करते हैं, और जो चाहिए उन्हें क्लीन-अप नियमों के साथ जोड़ते हैं।  वेब एडिटर या फ़ोन ऐप में।"
 });

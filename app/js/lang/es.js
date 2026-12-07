@@ -3826,5 +3826,7 @@ I18n.add('es', {
   "Saved.": "Guardado.",
   "{x} hidden, {y} shown again.": "{x} ocultos, {y} visibles de nuevo.",
   "M3U ready: {n} channels.": ["M3U listo: {n} canal.", "M3U listo: {n} canales."],
-  "M3U ready: {n} channel.": ["M3U listo: {n} canal.", "M3U listo: {n} canales."]
+  "M3U ready: {n} channel.": ["M3U listo: {n} canal.", "M3U listo: {n} canales."],
+  "Compare playlists…": "Comparar listas…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Pega varios de tus inicios de sesión, como te hayan llegado.  La TV comprueba cada uno, los comparas lado a lado y añades los que quieras, con reglas de limpieza.  En el editor web o en la app del móvil."
 });

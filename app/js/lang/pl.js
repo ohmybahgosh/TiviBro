@@ -3758,5 +3758,7 @@ I18n.add('pl', {
   "Saved.": "Zapisano.",
   "{x} hidden, {y} shown again.": "Ukryto: {x}, znów widoczne: {y}.",
   "M3U ready: {n} channels.": ["M3U gotowe: {n} kanał.", "M3U gotowe: {n} kanały.", "M3U gotowe: {n} kanałów."],
-  "M3U ready: {n} channel.": ["M3U gotowe: {n} kanał.", "M3U gotowe: {n} kanały.", "M3U gotowe: {n} kanałów."]
+  "M3U ready: {n} channel.": ["M3U gotowe: {n} kanał.", "M3U gotowe: {n} kanały.", "M3U gotowe: {n} kanałów."],
+  "Compare playlists…": "Porównaj playlisty…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Wklej kilka swoich danych logowania, w dowolnej postaci.  Telewizor sprawdzi każde, porównasz je obok siebie i dodasz wybrane, z regułami porządkowania.  W edytorze w przeglądarce lub w aplikacji na telefon."
 });

@@ -3758,5 +3758,7 @@ I18n.add('it', {
   "Saved.": "Salvato.",
   "{x} hidden, {y} shown again.": "{x} nascosti, {y} di nuovo visibili.",
   "M3U ready: {n} channels.": ["M3U pronto: {n} canale.", "M3U pronto: {n} canali."],
-  "M3U ready: {n} channel.": ["M3U pronto: {n} canale.", "M3U pronto: {n} canali."]
+  "M3U ready: {n} channel.": ["M3U pronto: {n} canale.", "M3U pronto: {n} canali."],
+  "Compare playlists…": "Confronta playlist…",
+  "Paste several of your logins, however they came.  The TV checks each one, you compare them side by side, and add the ones you want, with clean-up rules.  In the web editor or the phone app.": "Incolla più accessi, come ti sono arrivati.  La TV controlla ognuno, li confronti fianco a fianco e aggiungi quelli che vuoi, con le regole di pulizia.  Nell'editor web o nell'app del telefono."
 });
