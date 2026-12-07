@@ -3743,5 +3743,7 @@ I18n.add('hr', {
   "Added \"{x}\", switched off.": "\"{x}\" dodana, isključena.",
   "Groups left empty": "Grupe koje su ostale prazne",
   "Saved.": "Spremljeno.",
-  "{x} hidden, {y} shown again.": "Skriveno: {x}, ponovno prikazano: {y}."
+  "{x} hidden, {y} shown again.": "Skriveno: {x}, ponovno prikazano: {y}.",
+  "M3U ready: {n} channels.": ["M3U spreman: {n} kanal.", "M3U spreman: {n} kanala.", "M3U spreman: {n} kanala."],
+  "M3U ready: {n} channel.": ["M3U spreman: {n} kanal.", "M3U spreman: {n} kanala.", "M3U spreman: {n} kanala."]
 });

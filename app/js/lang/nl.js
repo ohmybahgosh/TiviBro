@@ -3756,5 +3756,7 @@ I18n.add('nl', {
   "Added \"{x}\", switched off.": "\"{x}\" toegevoegd, uitgeschakeld.",
   "Groups left empty": "Leeg gebleven groepen",
   "Saved.": "Opgeslagen.",
-  "{x} hidden, {y} shown again.": "{x} verborgen, {y} weer zichtbaar."
+  "{x} hidden, {y} shown again.": "{x} verborgen, {y} weer zichtbaar.",
+  "M3U ready: {n} channels.": ["M3U klaar: {n} zender.", "M3U klaar: {n} zenders."],
+  "M3U ready: {n} channel.": ["M3U klaar: {n} zender.", "M3U klaar: {n} zenders."]
 });

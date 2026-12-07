@@ -2409,5 +2409,18 @@ I18n.add('uk', {
   "With these rules: {x} of {y} channels shown.": "З цими правилами видно {x} з {y} каналів.",
   "counted on the TV": "рахується на телевізорі",
   "Same channel more than once": "Той самий канал кілька разів",
-  "{n} hidden": "Приховано: {n}"
+  "{n} hidden": "Приховано: {n}",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Новий файл M3U з тим, що цей плейлист показує на телевізорі: ваші групи у вашому порядку, ваші назви каналів і нічого з того, що приховали ви чи правила очищення.  У нього потрапляє й адреса телегіду, щоб інші плеєри знайшли телегід.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "І ваші власні групи (разом з Обраним).  Їхні канали з'являться в них ще раз.",
+  "Countries you don't watch": "Країни, які ви не дивитеся",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Приховано правилом очищення плейлиста «{x}».  Покажіть, і воно залишиться видимим.",
+  "Save as M3U": "Зберегти як M3U",
+  "Save the file": "Зберегти файл",
+  "Save {x} as an M3U": "Зберегти {x} як M3U",
+  "Saved: {x} channels in {y} groups.": "Збережено: каналів {x}, груп {y}.",
+  "The TV is writing the file…": "Телевізор записує файл…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "У файлі ваш логін: він є в кожному посиланні на канал.  Будь-хто, кому ви його дасте, зможе користуватися вашим акаунтом, а провайдери можуть заблокувати акаунт, який використовується в надто багатьох місцях.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["У вас {n} зміна, ще не надіслана на телевізор.  Файл створюється з того, що є на телевізорі, тож спершу надішліть її.", "У вас {n} зміни, ще не надіслані на телевізор.  Файл створюється з того, що є на телевізорі, тож спершу надішліть їх.", "У вас {n} змін, ще не надісланих на телевізор.  Файл створюється з того, що є на телевізорі, тож спершу надішліть їх."],
+  "rule": "правило",
+  "{n} portal channels left out.": ["{n} канал порталу пропущено.", "{n} канали порталу пропущено.", "{n} каналів порталу пропущено."]
 });

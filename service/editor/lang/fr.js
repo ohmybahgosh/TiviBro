@@ -2415,5 +2415,18 @@ I18n.add('fr', {
   "With these rules: {x} of {y} channels shown.": "Avec ces règles : {x} chaînes affichées sur {y}.",
   "counted on the TV": "compté sur la TV",
   "Same channel more than once": "La même chaîne plusieurs fois",
-  "{n} hidden": "{n} masquées"
+  "{n} hidden": "{n} masquées",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Un nouveau fichier M3U avec ce que cette playlist affiche sur la TV : vos groupes dans votre ordre, vos noms de chaînes, et rien de ce que vous ou les règles de nettoyage avez masqué.  L'adresse du guide y est aussi, pour que les autres lecteurs trouvent le guide.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "Aussi vos propres groupes (Favoris compris).  Leurs chaînes y apparaissent de nouveau.",
+  "Countries you don't watch": "Pays que vous ne regardez pas",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Masqué par la règle de nettoyage « {x} » de la playlist.  Affichez-le et il restera affiché.",
+  "Save as M3U": "Enregistrer en M3U",
+  "Save the file": "Enregistrer le fichier",
+  "Save {x} as an M3U": "Enregistrer {x} en M3U",
+  "Saved: {x} channels in {y} groups.": "Enregistré : {x} chaînes dans {y} groupes.",
+  "The TV is writing the file…": "La TV écrit le fichier…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "Le fichier contient vos identifiants : chaque lien de chaîne les inclut.  Toute personne à qui vous le donnez peut utiliser votre compte, et les fournisseurs peuvent bloquer un compte utilisé à trop d'endroits.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["Vous avez {n} modification pas encore envoyée à la TV.  Le fichier est fait à partir de ce qu'a la TV, alors envoyez-la d'abord.", "Vous avez {n} modifications pas encore envoyées à la TV.  Le fichier est fait à partir de ce qu'a la TV, alors envoyez-les d'abord."],
+  "rule": "règle",
+  "{n} portal channels left out.": ["{n} chaîne de portail laissée de côté.", "{n} chaînes de portail laissées de côté."]
 });

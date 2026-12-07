@@ -2415,5 +2415,18 @@ I18n.add('es', {
   "With these rules: {x} of {y} channels shown.": "Con estas reglas: {x} de {y} canales visibles.",
   "counted on the TV": "se cuenta en el TV",
   "Same channel more than once": "El mismo canal más de una vez",
-  "{n} hidden": "{n} ocultos"
+  "{n} hidden": "{n} ocultos",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Un archivo M3U nuevo con lo que esta lista muestra en la TV: tus grupos en tu orden, tus nombres de canales y nada de lo que tú o las reglas de limpieza ocultaron.  También incluye la dirección de la guía, para que otros reproductores la encuentren.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "También tus propios grupos (Favoritos incluidos).  Sus canales aparecen de nuevo en ellos.",
+  "Countries you don't watch": "Países que no ves",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Oculto por la regla de limpieza \"{x}\" de la lista.  Muéstralo y seguirá visible.",
+  "Save as M3U": "Guardar como M3U",
+  "Save the file": "Guardar el archivo",
+  "Save {x} as an M3U": "Guardar {x} como M3U",
+  "Saved: {x} channels in {y} groups.": "Guardado: {x} canales en {y} grupos.",
+  "The TV is writing the file…": "La TV está escribiendo el archivo…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "El archivo contiene tu inicio de sesión: cada enlace de canal lo lleva.  Cualquiera a quien se lo des puede usar tu cuenta, y los proveedores pueden bloquear una cuenta usada en demasiados sitios.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["Tienes {n} cambio sin enviar a la TV.  El archivo se hace con lo que tiene la TV, así que envíalo primero.", "Tienes {n} cambios sin enviar a la TV.  El archivo se hace con lo que tiene la TV, así que envíalos primero."],
+  "rule": "regla",
+  "{n} portal channels left out.": ["{n} canal de portal omitido.", "{n} canales de portal omitidos."]
 });

@@ -3756,5 +3756,7 @@ I18n.add('it', {
   "Added \"{x}\", switched off.": "\"{x}\" aggiunta, spenta.",
   "Groups left empty": "Gruppi rimasti vuoti",
   "Saved.": "Salvato.",
-  "{x} hidden, {y} shown again.": "{x} nascosti, {y} di nuovo visibili."
+  "{x} hidden, {y} shown again.": "{x} nascosti, {y} di nuovo visibili.",
+  "M3U ready: {n} channels.": ["M3U pronto: {n} canale.", "M3U pronto: {n} canali."],
+  "M3U ready: {n} channel.": ["M3U pronto: {n} canale.", "M3U pronto: {n} canali."]
 });

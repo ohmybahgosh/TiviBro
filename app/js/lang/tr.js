@@ -3756,5 +3756,7 @@ I18n.add('tr', {
   "Added \"{x}\", switched off.": "\"{x}\" eklendi, kapalı.",
   "Groups left empty": "Boş kalan gruplar",
   "Saved.": "Kaydedildi.",
-  "{x} hidden, {y} shown again.": "{x} gizlendi, {y} yeniden gösterildi."
+  "{x} hidden, {y} shown again.": "{x} gizlendi, {y} yeniden gösterildi.",
+  "M3U ready: {n} channels.": ["M3U hazır: {n} kanal.", "M3U hazır: {n} kanal."],
+  "M3U ready: {n} channel.": ["M3U hazır: {n} kanal.", "M3U hazır: {n} kanal."]
 });

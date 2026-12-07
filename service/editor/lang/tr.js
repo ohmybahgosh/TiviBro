@@ -2409,5 +2409,18 @@ I18n.add('tr', {
   "With these rules: {x} of {y} channels shown.": "Bu kurallarla {y} kanalın {x} tanesi görünüyor.",
   "counted on the TV": "TV'de sayılır",
   "Same channel more than once": "Aynı kanal birden fazla kez",
-  "{n} hidden": "{n} gizlendi"
+  "{n} hidden": "{n} gizlendi",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Bu oynatma listesinin TV'de gösterdiklerini içeren yeni bir M3U dosyası: senin sıranla grupların, kanal adların ve senin ya da temizlik kurallarının gizlediği hiçbir şey yok.  Rehber adresi de içinde, böylece diğer oynatıcılar rehberi bulur.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "Kendi grupların da (Favoriler dahil).  Kanalları bu gruplarda bir kez daha görünür.",
+  "Countries you don't watch": "İzlemediğin ülkeler",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Listenin \"{x}\" temizlik kuralı tarafından gizlendi.  Gösterirsen görünür kalır.",
+  "Save as M3U": "M3U olarak kaydet",
+  "Save the file": "Dosyayı kaydet",
+  "Save {x} as an M3U": "{x} listesini M3U olarak kaydet",
+  "Saved: {x} channels in {y} groups.": "Kaydedildi: {y} grupta {x} kanal.",
+  "The TV is writing the file…": "TV dosyayı yazıyor…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "Dosya giriş bilgilerini içerir: her kanal bağlantısında var.  Verdiğin herkes hesabını kullanabilir ve sağlayıcılar çok fazla yerde kullanılan bir hesabı engelleyebilir.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["TV'ye henüz gönderilmemiş {n} değişikliğin var.  Dosya TV'deki halinden yapılır, bu yüzden önce gönder.", "TV'ye henüz gönderilmemiş {n} değişikliğin var.  Dosya TV'deki halinden yapılır, bu yüzden önce gönder."],
+  "rule": "kural",
+  "{n} portal channels left out.": ["{n} portal kanalı dışarıda bırakıldı.", "{n} portal kanalı dışarıda bırakıldı."]
 });

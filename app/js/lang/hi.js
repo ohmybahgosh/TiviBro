@@ -3743,5 +3743,7 @@ I18n.add('hi', {
   "Added \"{x}\", switched off.": "\"{x}\" जोड़ी गई, बंद।",
   "Groups left empty": "खाली रह गए ग्रुप",
   "Saved.": "सहेजा गया।",
-  "{x} hidden, {y} shown again.": "{x} छिपाए, {y} फिर दिखाए।"
+  "{x} hidden, {y} shown again.": "{x} छिपाए, {y} फिर दिखाए।",
+  "M3U ready: {n} channels.": ["M3U तैयार: {n} चैनल।", "M3U तैयार: {n} चैनल।"],
+  "M3U ready: {n} channel.": ["M3U तैयार: {n} चैनल।", "M3U तैयार: {n} चैनल।"]
 });

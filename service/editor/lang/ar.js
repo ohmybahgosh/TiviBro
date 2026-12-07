@@ -2409,5 +2409,18 @@ I18n.add('ar', {
   "With these rules: {x} of {y} channels shown.": "بهذه القواعد: {x} من {y} قناة ظاهرة.",
   "counted on the TV": "يُعدّ على التلفاز",
   "Same channel more than once": "القناة نفسها أكثر من مرة",
-  "{n} hidden": "أُخفي {n}"
+  "{n} hidden": "أُخفي {n}",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "ملف M3U جديد بما تعرضه قائمة التشغيل هذه على التلفاز: مجموعاتك بترتيبك، وأسماء قنواتك، ولا شيء مما أخفيته أنت أو قواعد التنظيف.  ويُضاف إليه عنوان الدليل أيضًا، لتجد المشغلات الأخرى الدليل.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "ومجموعاتك الخاصة أيضًا (والمفضلة كذلك).  تظهر قنواتها فيها مرة أخرى.",
+  "Countries you don't watch": "بلدان لا تشاهدها",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "أخفته قاعدة التنظيف \"{x}\" لقائمة التشغيل.  أظهره وسيبقى ظاهرًا.",
+  "Save as M3U": "حفظ كملف M3U",
+  "Save the file": "حفظ الملف",
+  "Save {x} as an M3U": "حفظ {x} كملف M3U",
+  "Saved: {x} channels in {y} groups.": "تم الحفظ: {x} قناة في {y} مجموعة.",
+  "The TV is writing the file…": "التلفاز يكتب الملف…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "يحتوي الملف على بيانات دخولك: كل رابط قناة يحملها.  يستطيع أي شخص تعطيه الملف استخدام حسابك، وقد يحظر المزودون حسابًا يُستخدم في أماكن كثيرة.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["لديك {n} تغيير لم يُرسل إلى التلفاز بعد.  يُصنع الملف مما على التلفاز، فأرسله أولًا.", "لديك تغيير واحد ({n}) لم يُرسل إلى التلفاز بعد.  يُصنع الملف مما على التلفاز، فأرسله أولًا.", "لديك تغييران ({n}) لم يُرسلا إلى التلفاز بعد.  يُصنع الملف مما على التلفاز، فأرسلهما أولًا.", "لديك {n} تغييرات لم تُرسل إلى التلفاز بعد.  يُصنع الملف مما على التلفاز، فأرسلها أولًا.", "لديك {n} تغييرًا لم يُرسل إلى التلفاز بعد.  يُصنع الملف مما على التلفاز، فأرسلها أولًا.", "لديك {n} تغيير لم يُرسل إلى التلفاز بعد.  يُصنع الملف مما على التلفاز، فأرسلها أولًا."],
+  "rule": "قاعدة",
+  "{n} portal channels left out.": ["تم استبعاد {n} قناة بوابة.", "تم استبعاد قناة بوابة واحدة ({n}).", "تم استبعاد قناتي بوابة ({n}).", "تم استبعاد {n} قنوات بوابة.", "تم استبعاد {n} قناة بوابة.", "تم استبعاد {n} قناة بوابة."]
 });

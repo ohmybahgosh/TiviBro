@@ -2415,5 +2415,18 @@ I18n.add('pt-BR', {
   "With these rules: {x} of {y} channels shown.": "Com estas regras: {x} de {y} canais visíveis.",
   "counted on the TV": "contado na TV",
   "Same channel more than once": "O mesmo canal mais de uma vez",
-  "{n} hidden": "{n} ocultos"
+  "{n} hidden": "{n} ocultos",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Um novo arquivo M3U com o que esta playlist mostra na TV: seus grupos na sua ordem, seus nomes de canais e nada que você ou as regras de limpeza esconderam.  O endereço do guia vai junto, para outros players encontrarem o guia.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "Também seus próprios grupos (Favoritos inclusive).  Os canais deles aparecem de novo neles.",
+  "Countries you don't watch": "Países que você não assiste",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Escondido pela regra de limpeza \"{x}\" da playlist.  Mostre e ele continua visível.",
+  "Save as M3U": "Salvar como M3U",
+  "Save the file": "Salvar o arquivo",
+  "Save {x} as an M3U": "Salvar {x} como M3U",
+  "Saved: {x} channels in {y} groups.": "Salvo: {x} canais em {y} grupos.",
+  "The TV is writing the file…": "A TV está gravando o arquivo…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "O arquivo contém seu login: todo link de canal tem ele.  Qualquer pessoa com quem você compartilhar pode usar sua conta, e provedores podem bloquear uma conta usada em lugares demais.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["Você tem {n} alteração ainda não enviada para a TV.  O arquivo é feito com o que a TV tem, então envie primeiro.", "Você tem {n} alterações ainda não enviadas para a TV.  O arquivo é feito com o que a TV tem, então envie-as primeiro."],
+  "rule": "regra",
+  "{n} portal channels left out.": ["{n} canal de portal deixado de fora.", "{n} canais de portal deixados de fora."]
 });

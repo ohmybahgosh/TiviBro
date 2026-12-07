@@ -1,6 +1,7 @@
 /* Clean-up rules kept with a playlist (app/js/plrules.js, discussion #301), from the web editor's Playlists page:
    the counts before saving, the TV hiding exactly that, the rules running again after a reload, a channel shown
-   by hand staying shown, and the rules turned off taking their hides back.
+   by hand staying shown, the editor marking what they hid, Save as M3U, and the rules turned off taking their
+   hides back.
      node tests/mock/mock_provider.js &  npm run serve &  node tests/soak/plrules.js */
 'use strict';
 const { chromium } = require('playwright');
@@ -33,6 +34,24 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const h1 = await hidOf();
   ok('the TV hides exactly what the editor counted', h1.rg === want.g && h1.rc === want.c && want.g >= 3 && want.c >= 1, JSON.stringify({ h1, want }));
   ok('UK, France and Germany are hidden', await tv.evaluate(() => { const l = Library.data.groups.filter((g) => /^(UK|FR|DE) \|/.test(g.name)); return l.length >= 3 && l.every((g) => Store.edits.hiddenGroups[g.id]); }));
+  // The editor marks what the rules hid (the TV sends ruleHid with its lists).
+  await ed.evaluate(() => load(false)); await ed.waitForTimeout(1500);
+  const chips = await ed.evaluate(() => { location.hash = '#groups'; renderGroups(); const id = Object.keys(D.ruleHid.g)[0]; return { id, chip: ruleChip('g', id), n: Object.keys(D.ruleHid.g).length }; });
+  ok('the editor marks a group the rules hid', chips.n === want.g && /chip info/.test(chips.chip), JSON.stringify(chips));
+  // Save as M3U: what the TV shows, with the guide address, catch-up and no hidden groups.
+  await ed.evaluate(() => { location.hash = '#playlists'; }); await ed.waitForTimeout(300);
+  await ed.click('[data-pl="m3u"]'); await ed.waitForTimeout(300);
+  ok('the M3U panel warns about the login', /holds your login/.test(await ed.textContent('#modal')));
+  const [dl] = await Promise.all([ed.waitForEvent('download', { timeout: 60000 }), ed.click('#m3Go')]);
+  const txt = require('fs').readFileSync(await dl.path(), 'utf8');
+  const shown = await tv.evaluate(() => Library.groups().filter((g) => !g.head && !g.hidden && !g.custom && !Library.isVirtual(g.id)).reduce((n, g) => n + Library.channels(g.id).filter((c) => !Store.edits.hiddenChannels[c.k]).length, 0));
+  const ent = (txt.match(/^#EXTINF/gm) || []).length;
+  ok('the file starts with the guide address (xmltv.php)', /^#EXTM3U url-tvg="[^"]*xmltv\.php/.test(txt), txt.slice(0, 200));
+  ok('every channel the TV shows is in it, once per group', ent >= shown && shown > 0, ent + ' vs ' + shown);
+  ok('no group the rules hid is in it', !/group-title="(UK|FR|DE) \|/.test(txt));
+  ok('Xtream links and tvg-ids are written', /\/live\/[^/]+\/[^/]+\/\d+\.ts/.test(txt) && /tvg-id="[^"]+"/.test(txt));
+  ok('the file name is the playlist\'s', /\.m3u$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+  await ed.evaluate(() => closeModal());
   // Shown by hand, then a reload: kept shown.
   const kept = await tv.evaluate(() => { const k = Object.keys(Store.edits.ruleHid)[0]; delete Store.edits.hiddenChannels[k]; Store.saveEdits(); return k; });
   await tv.evaluate(() => App.refresh(true)); await tv.waitForTimeout(6000);

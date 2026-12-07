@@ -2409,5 +2409,18 @@ I18n.add('pl', {
   "With these rules: {x} of {y} channels shown.": "Z tymi regułami widać {x} z {y} kanałów.",
   "counted on the TV": "liczone na telewizorze",
   "Same channel more than once": "Ten sam kanał kilka razy",
-  "{n} hidden": "Ukryto: {n}"
+  "{n} hidden": "Ukryto: {n}",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Nowy plik M3U z tym, co ta playlista pokazuje na telewizorze: twoje grupy w twojej kolejności, twoje nazwy kanałów i nic z tego, co ukryłeś ty lub reguły porządkowania.  Trafia do niego też adres przewodnika, żeby inne odtwarzacze go znalazły.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "Także twoje własne grupy (z Ulubionymi).  Ich kanały pojawią się w nich jeszcze raz.",
+  "Countries you don't watch": "Kraje, których nie oglądasz",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Ukryte przez regułę porządkowania „{x}” tej playlisty.  Pokaż, a zostanie widoczne.",
+  "Save as M3U": "Zapisz jako M3U",
+  "Save the file": "Zapisz plik",
+  "Save {x} as an M3U": "Zapisz {x} jako M3U",
+  "Saved: {x} channels in {y} groups.": "Zapisano: kanały: {x}, grupy: {y}.",
+  "The TV is writing the file…": "Telewizor zapisuje plik…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "Plik zawiera twoje dane logowania: ma je każdy link do kanału.  Każdy, komu go dasz, może używać twojego konta, a dostawcy mogą zablokować konto używane w zbyt wielu miejscach.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["Masz {n} zmianę jeszcze niewysłaną do telewizora.  Plik powstaje z tego, co ma telewizor, więc najpierw ją wyślij.", "Masz {n} zmiany jeszcze niewysłane do telewizora.  Plik powstaje z tego, co ma telewizor, więc najpierw je wyślij.", "Masz {n} zmian jeszcze niewysłanych do telewizora.  Plik powstaje z tego, co ma telewizor, więc najpierw je wyślij."],
+  "rule": "reguła",
+  "{n} portal channels left out.": ["Pominięto {n} kanał portalu.", "Pominięto {n} kanały portalu.", "Pominięto {n} kanałów portalu."]
 });

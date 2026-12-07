@@ -2409,5 +2409,18 @@ I18n.add('nl', {
   "With these rules: {x} of {y} channels shown.": "Met deze regels: {x} van {y} zenders zichtbaar.",
   "counted on the TV": "geteld op de tv",
   "Same channel more than once": "Dezelfde zender meer dan eens",
-  "{n} hidden": "{n} verborgen"
+  "{n} hidden": "{n} verborgen",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Een nieuw M3U-bestand met wat deze playlist op de tv toont: je groepen in jouw volgorde, je zendernamen en niets wat jij of de opruimregels hebben verborgen.  Het gidsadres staat er ook in, zodat andere spelers de gids vinden.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "Ook je eigen groepen (Favorieten ook).  Hun zenders staan er dan nog een keer in.",
+  "Countries you don't watch": "Landen waar je niet naar kijkt",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Verborgen door de opruimregel \"{x}\" van de playlist.  Toon het en het blijft zichtbaar.",
+  "Save as M3U": "Opslaan als M3U",
+  "Save the file": "Bestand opslaan",
+  "Save {x} as an M3U": "{x} opslaan als M3U",
+  "Saved: {x} channels in {y} groups.": "Opgeslagen: {x} zenders in {y} groepen.",
+  "The TV is writing the file…": "De tv schrijft het bestand…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "Het bestand bevat je login: elke zenderlink heeft hem.  Iedereen die het krijgt kan je account gebruiken, en providers kunnen een account blokkeren dat op te veel plekken wordt gebruikt.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["Je hebt {n} wijziging die nog niet naar de tv is gestuurd.  Het bestand wordt gemaakt van wat de tv heeft, dus stuur die eerst.", "Je hebt {n} wijzigingen die nog niet naar de tv zijn gestuurd.  Het bestand wordt gemaakt van wat de tv heeft, dus stuur die eerst."],
+  "rule": "regel",
+  "{n} portal channels left out.": ["{n} portalzender weggelaten.", "{n} portalzenders weggelaten."]
 });

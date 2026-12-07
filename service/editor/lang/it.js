@@ -2409,5 +2409,18 @@ I18n.add('it', {
   "With these rules: {x} of {y} channels shown.": "Con queste regole: {x} canali visibili su {y}.",
   "counted on the TV": "contato sulla TV",
   "Same channel more than once": "Lo stesso canale più volte",
-  "{n} hidden": "{n} nascosti"
+  "{n} hidden": "{n} nascosti",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Un nuovo file M3U con ciò che questa playlist mostra sulla TV: i tuoi gruppi nel tuo ordine, i tuoi nomi dei canali e niente di ciò che tu o le regole di pulizia avete nascosto.  Contiene anche l'indirizzo della guida, così gli altri player trovano la guida.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "Anche i tuoi gruppi (Preferiti compresi).  I loro canali vi compaiono di nuovo.",
+  "Countries you don't watch": "Paesi che non guardi",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Nascosto dalla regola di pulizia \"{x}\" della playlist.  Mostralo e resterà visibile.",
+  "Save as M3U": "Salva come M3U",
+  "Save the file": "Salva il file",
+  "Save {x} as an M3U": "Salva {x} come M3U",
+  "Saved: {x} channels in {y} groups.": "Salvato: {x} canali in {y} gruppi.",
+  "The TV is writing the file…": "La TV sta scrivendo il file…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "Il file contiene il tuo accesso: ogni link dei canali lo include.  Chiunque lo riceva può usare il tuo account, e i provider possono bloccare un account usato in troppi posti.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["Hai {n} modifica non ancora inviata alla TV.  Il file viene creato da ciò che ha la TV, quindi inviala prima.", "Hai {n} modifiche non ancora inviate alla TV.  Il file viene creato da ciò che ha la TV, quindi inviale prima."],
+  "rule": "regola",
+  "{n} portal channels left out.": ["{n} canale del portale escluso.", "{n} canali del portale esclusi."]
 });

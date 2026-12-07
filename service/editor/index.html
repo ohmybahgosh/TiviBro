@@ -328,6 +328,7 @@ td.r,th.r{text-align:right!important;white-space:nowrap}
 .form .full{grid-column:1 / -1}
 .msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px;display:flex;gap:10px;align-items:center}
 .msg.ok{background:var(--okbg);color:#9be8c0} .msg.bad{background:var(--badbg);color:#ffb3b5} .msg.busy{background:var(--accbg);color:#b9ceff}
+.msg.warn{background:var(--warnbg);color:var(--warn)}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted);cursor:pointer;display:block}
 .drop.over{border-color:var(--accent);color:var(--text)}
 /* overlays */
@@ -2262,7 +2263,7 @@ function renderGroups() {
     shown++;
     html.push('<div class="g' + (id === curGroup ? ' sel' : '') + (off ? ' off' : '') + '" data-id="' + esc(id) + '" draggable="' + (id !== ALL) + '">' +
       (id !== ALL ? '<span class="grip" title="' + tr('Drag to reorder') + '">⠿</span><input type="checkbox" class="sw" data-vis="' + esc(id) + '"' + (off ? '' : ' checked') + ' title="' + (off ? tr('Hidden on the TV.  Click to show.') : tr('Shown on the TV.  Click to hide.')) + '">' : '<span class="grip"> </span>') +
-      '<span class="gname" title="' + esc(raw && raw !== name ? name + '  (provider: ' + raw + ')' : name) + '">' + esc(name) + (raw && raw !== name && raw.indexOf(name) < 0 ? '' : '') + (badge || '') + (raw && raw !== name ? ' <span class="dim tiny">' + esc(raw) + '</span>' : '') + '</span>' +
+      '<span class="gname" title="' + esc(raw && raw !== name ? name + '  (provider: ' + raw + ')' : name) + '">' + esc(name) + (badge || '') + (id !== ALL ? ruleChip('g', id) : '') + (raw && raw !== name ? ' <span class="dim tiny">' + esc(raw) + '</span>' : '') + '</span>' +
       (id !== ALL ? '<span class="acts">' + (id !== FAV ? '<button class="ghost" data-ren="' + esc(id) + '" title="' + tr('Rename') + '">✎</button>' : '') + (kind === 'custom' && id !== FAV ? '<button class="ghost" data-del="' + esc(id) + '" title="' + tr('Delete this group') + '">✕</button>' : '') +
         '<button class="ghost" data-gmore="' + esc(id) + '" title="' + tr('Move and more') + '">⋯</button></span>' : '') +
       '<span class="cnt">' + n + '</span></div>');
@@ -2545,7 +2546,7 @@ function drawRows() {
       '<span class="num">' + esc(c.num || '') + '</span>' +
       (c.logo ? '<img loading="lazy" src="' + esc(c.logo) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="noimg"></span>') +
       (renaming === c.k ? '<input class="rename" type="text" value="' + esc(nm) + '" data-renbox>' :
-        '<span class="names"><span class="cname">' + esc(nm) + (c.arch ? ' <span class="chip ok" title="' + tr('Catch-up') + '">↺ ' + tr('{n}d', { n: c.arch }) + '</span>' : '') + (added ? ' <span class="chip info" title="' + esc(tr('From {x}', { x: groupLabel(c.g) })) + '">' + tr('added') + '</span>' : '') + '</span>' + (nm !== c.n ? '<span class="raw">' + (renamed ? tr('renamed · was ') : tr('provider name: ')) + esc(c.n) + '</span>' : '') + '</span>') +
+        '<span class="names"><span class="cname">' + esc(nm) + (c.arch ? ' <span class="chip ok" title="' + tr('Catch-up') + '">↺ ' + tr('{n}d', { n: c.arch }) + '</span>' : '') + (added ? ' <span class="chip info" title="' + esc(tr('From {x}', { x: groupLabel(c.g) })) + '">' + tr('added') + '</span>' : '') + ruleChip('c', c.k) + '</span>' + (nm !== c.n ? '<span class="raw">' + (renamed ? tr('renamed · was ') : tr('provider name: ')) + esc(c.n) + '</span>' : '') + '</span>') +
       (query || curGroup === ALL || isCustom(curGroup) || added ? '<span class="grp">' + esc(groupLabel(c.g)) + '</span>' : '') +
       '<span class="tools">' +
         '<button class="ghost star' + (isFav(c.k) ? ' on' : '') + '" data-fav title="' + tr('Favorite') + '">★</button>' +
@@ -4307,7 +4308,7 @@ function renderPlaylists() {
     return '<div class="card pl' + (p.off ? ' off' : '') + '"><h3>' + esc(p.name) + (p.active ? ' <span class="chip acc">' + tr('On the TV') + '</span>' : '') + (p.off ? ' <span class="chip">' + tr('Off') + '</span>' : '') + '</h3>' +
       '<div class="meta">' + expiryOf(p) + (p.type === 'm3u' ? tr('M3U playlist') : p.type === 'stalker' ? tr('Stalker portal') : tr('Xtream Codes')) + '  ·  ' + esc(p.file ? tr('A file on this TV') : p.host || tr('no address')) + '<br>' + tr('Channels reload: {x}', { x: esc(refLabel(p.plRefresh)) }) + '  ·  ' + tr('Guide reload: {x}', { x: esc(refLabel(p.epgRefresh)) }) + (p.ua ? '<br>User-Agent: ' + esc(p.ua) : '') + '</div>' +
       '<div class="row">' + (p.active ? '<button data-pl="refresh" data-id="' + p.id + '">' + tr('Reload channels') + '</button>' : p.off ? '' : '<button class="primary" data-pl="use" data-id="' + p.id + '">' + tr('Use on the TV') + '</button>') +
-      '<button data-pl="edit" data-id="' + p.id + '">' + tr('Edit') + '</button><button data-pl="rules" data-id="' + p.id + '">' + (p.rules ? tr('Clean-up rules (on)') : tr('Clean-up rules')) + '</button>' + (pls.length > 1 ? '<button data-pl="' + (p.off ? 'on' : 'off') + '" data-id="' + p.id + '">' + (p.off ? tr('Turn on') : tr('Turn off')) + '</button><button class="ghost danger" data-pl="del" data-id="' + p.id + '">' + tr('Delete') + '</button>' : '') + '</div><div id="plmsg-' + p.id + '"></div></div>';
+      '<button data-pl="edit" data-id="' + p.id + '">' + tr('Edit') + '</button><button data-pl="rules" data-id="' + p.id + '">' + (p.rules ? tr('Clean-up rules (on)') : tr('Clean-up rules')) + '</button>' + (p.off || p.type === 'stalker' ? '' : '<button data-pl="m3u" data-id="' + p.id + '">' + tr('Save as M3U') + '</button>') + (pls.length > 1 ? '<button data-pl="' + (p.off ? 'on' : 'off') + '" data-id="' + p.id + '">' + (p.off ? tr('Turn on') : tr('Turn off')) + '</button><button class="ghost danger" data-pl="del" data-id="' + p.id + '">' + tr('Delete') + '</button>' : '') + '</div><div id="plmsg-' + p.id + '"></div></div>';
   }).join('');
 }
 $('plList').addEventListener('click', function (e) {
@@ -4325,6 +4326,7 @@ $('plList').addEventListener('click', function (e) {
   if (a === 'off' || a === 'on') busyBtn(b, command('playlistOff', { id: id, off: a === 'off' }, 60000, cmdMsg(box, a === 'off' ? tr('Turning it off…') : tr('Turning it on…')))).then(function (r) { toast(r.msg); setTimeout(function () { load(true).catch(function () {}); }, p.active ? 3000 : 800); }).catch(function (err) { msg(box, 'bad', err.message); });
   if (a === 'edit') editPlaylist(p);
   if (a === 'rules') rulesPanel(p);
+  if (a === 'm3u') m3uPanel(p);
 });
 /* ---------- clean-up rules kept with a playlist (plrules.js, discussion #301) ----------
    What each rule would hide is counted here, on this playlist's channels as the TV has them; Save sends the rules
@@ -4339,6 +4341,15 @@ function ruleTexts() {
   return [tr('Adult'), tr('By group name.'), tr('Dividers and placeholders'), tr('"##### USA #####" and similar groups with a placeholder channel or none.'), tr('Same channel more than once'),
     tr('4K, FHD, HD, SD and backup copies: keeps the best one, with catch-up if only one has it.'), tr('Not playing lately'), tr('Channels that failed their last tries on this TV.  They come back after three days, or when the provider fixes them.'),
     tr('Radio'), tr('Radio groups and channels.'), tr('Groups left empty'), tr('After the rules above.'), tr('{n} hidden'), tr('none')];
+}
+/* Why a hidden channel or group is hidden, when one of the playlist's clean-up rules hid it (the TV notes each one).
+   kind: 'c' channels, 'g' groups.  Returns the chip, or ''.  Shown only while it's still hidden: showing it by
+   hand keeps it shown for good. */
+function ruleChip(kind, id) {
+  var r = D && D.ruleHid && D.ruleHid[kind] && D.ruleHid[kind][id];
+  if (!r || !(kind === 'c' ? E.hiddenChannels[id] : E.hiddenGroups[id])) return '';
+  var name = r === 'cc' ? tr('Countries you don\'t watch') : (RULE_ROWS.filter(function (x) { return x[0] === r; })[0] || [0, r])[1];
+  return ' <span class="chip info" title="' + esc(tr('Hidden by the playlist\'s clean-up rule "{x}".  Show it and it stays shown.', { x: tr(name) })) + '">' + tr('rule') + '</span>';
 }
 function plData(p) {
   var mine = function (x) { return p.active ? !x.p : x.p === p.id; };
@@ -4377,6 +4388,25 @@ function rulesPanel(p) {
     var out = {}; Object.keys(r).forEach(function (k) { if (k === 'cc' ? r.cc && r.cc.length : r[k] === true) out[k] = r[k]; });
     busyBtn(this, command('setRules', { id: p.id, rules: out }, 120000, cmdMsg('rlMsg', tr('Saving on the TV…')))).then(function (res) { toast(res.msg); closeModal(); setTimeout(function () { load(false).catch(function () {}); }, 1500); }).catch(function (err) { msg('rlMsg', 'bad', err.message); });
   }, 'rlGo']], true);
+}
+/* Save as M3U (m3uout.js on the TV): one playlist as the TV shows it, written out as a new M3U file with the guide
+   address in it.  The TV builds it (it has the login); this page only saves the text it sends back. */
+function m3uPanel(p) {
+  var unsent = pendingCount();
+  modal(tr('Save {x} as an M3U', { x: p.name }), '<p>' + tr('A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.') + '</p>' +
+    '<div class="msg warn">' + tr('The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.') + '</div>' +
+    (unsent ? '<div class="msg warn">' + trn(unsent, 'You have {n} change not sent to the TV yet.  The file is made from what the TV has, so send it first.', 'You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.') + '</div>' : '') +
+    '<label class="small"><input type="checkbox" id="m3Own" checked> ' + tr('Also your own groups (Favorites too).  Their channels appear again in them.') + '</label><div id="m3Msg"></div>', null,
+    [[tr('Cancel'), 'ghost', closeModal], [tr('Save the file'), 'primary', function () {
+      busyBtn(this, command('exportM3u', { id: p.id, own: $('m3Own').checked }, 120000, cmdMsg('m3Msg', tr('The TV is writing the file…')))).then(function (r) {
+        var d = r.data || {}, blob = new Blob([d.text || ''], { type: 'audio/x-mpegurl' });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = String(d.name || 'playlist').replace(/[^\w .-]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '-' + new Date().toISOString().slice(0, 10) + '.m3u';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        msg('m3Msg', 'ok', tr('Saved: {x} channels in {y} groups.', { x: (d.channels || 0).toLocaleString(), y: d.groups || 0 }) + (d.skipped ? '  ' + trn(d.skipped, '{n} portal channel left out.', '{n} portal channels left out.') : ''));
+      }).catch(function (err) { msg('m3Msg', 'bad', err.message); });
+    }, 'm3Go']], true);
 }
 function editPlaylist(p) {
   modal('Edit ' + p.name, '<form id="epf" class="form">' +

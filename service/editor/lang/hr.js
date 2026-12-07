@@ -2409,5 +2409,18 @@ I18n.add('hr', {
   "With these rules: {x} of {y} channels shown.": "S ovim pravilima vidljivo je {x} od {y} kanala.",
   "counted on the TV": "broji se na televizoru",
   "Same channel more than once": "Isti kanal više puta",
-  "{n} hidden": "Skriveno: {n}"
+  "{n} hidden": "Skriveno: {n}",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Nova M3U datoteka s onim što ova playlista prikazuje na televizoru: tvoje grupe tvojim redoslijedom, tvoji nazivi kanala i ništa što si ti ili pravila čišćenja sakrio.  U nju ide i adresa vodiča, da ga drugi playeri pronađu.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "I tvoje vlastite grupe (i Favoriti).  Njihovi se kanali u njima pojavljuju još jednom.",
+  "Countries you don't watch": "Zemlje koje ne gledaš",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Sakriveno pravilom čišćenja \"{x}\" ove playliste.  Prikaži ga i ostat će prikazano.",
+  "Save as M3U": "Spremi kao M3U",
+  "Save the file": "Spremi datoteku",
+  "Save {x} as an M3U": "Spremi {x} kao M3U",
+  "Saved: {x} channels in {y} groups.": "Spremljeno: kanala {x}, grupa {y}.",
+  "The TV is writing the file…": "Televizor zapisuje datoteku…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "Datoteka sadrži tvoju prijavu: ima je svaka poveznica kanala.  Svatko kome je daš može koristiti tvoj račun, a pružatelji mogu blokirati račun koji se koristi na previše mjesta.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["Imaš {n} promjenu koja još nije poslana na televizor.  Datoteka se radi od onoga što televizor ima, pa je prvo pošalji.", "Imaš {n} promjene koje još nisu poslane na televizor.  Datoteka se radi od onoga što televizor ima, pa ih prvo pošalji.", "Imaš {n} promjena koje još nisu poslane na televizor.  Datoteka se radi od onoga što televizor ima, pa ih prvo pošalji."],
+  "rule": "pravilo",
+  "{n} portal channels left out.": ["Izostavljen {n} kanal portala.", "Izostavljena {n} kanala portala.", "Izostavljeno {n} kanala portala."]
 });

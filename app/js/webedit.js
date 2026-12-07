@@ -154,6 +154,8 @@ var WebEdit = (function () {
       gz: Net.canUnzip,
       lastBackup: Store.settings.lastBackup || 0,
       edits: editsOf(),
+      // What a playlist's clean-up rules hid (PlRules), so the editor can say why.  Read only: not edits it sends back.
+      ruleHid: { c: Store.edits.ruleHid || {}, g: Store.edits.ruleHidG || {} },
       names: namesOut(p),
       drafts: draftInfo,
       appliedRev: appliedRev
@@ -613,6 +615,13 @@ var WebEdit = (function () {
       Library.dirty(); Views.refreshLists(true);
       activity(r ? 'Clean-up rules saved for ' + (p.name || 'a playlist') + '.' : 'Clean-up rules turned off for ' + (p.name || 'a playlist') + '.', 'ok');
       return { msg: !res ? M('Saved.') : MJ(M('Saved.'), '  ', M('{x} hidden, {y} shown again.', { x: res.hid, y: res.shown })) };
+    },
+    /* A new M3U of one playlist as the TV shows it (m3uout.js), for the editor to save as a file.  own: your groups
+       too.  It holds the login, so it only goes to the phone or computer that asked. */
+    exportM3u: function (a) {
+      var r = M3uOut.make(clean(a.id), a.own !== false);
+      Log.info('app', 'Saved an M3U of ' + r.name + ': ' + r.entries + ' entries, ' + r.channels + ' channels in ' + r.groups + ' groups' + (r.skipped ? ', ' + r.skipped + ' portal channels left out' : ''));
+      return { msg: MN(r.channels, 'M3U ready: {n} channel.', 'M3U ready: {n} channels.'), data: { text: r.text, name: r.name, channels: r.channels, groups: r.groups, skipped: r.skipped } };
     },
     addPlaylist: function (a) {
       // from 'box': a file picked on this box (boxapp.js), not sent from a phone or computer.

@@ -2409,5 +2409,18 @@ I18n.add('hi', {
   "With these rules: {x} of {y} channels shown.": "इन नियमों से {y} में से {x} चैनल दिखेंगे।",
   "counted on the TV": "टीवी पर गिना जाता है",
   "Same channel more than once": "एक ही चैनल एक से ज़्यादा बार",
-  "{n} hidden": "{n} छिपाए"
+  "{n} hidden": "{n} छिपाए",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "एक नई M3U फ़ाइल जिसमें वही है जो यह प्लेलिस्ट TV पर दिखाती है: आपके क्रम में आपके ग्रुप, आपके चैनल नाम, और वह कुछ भी नहीं जो आपने या क्लीन-अप नियमों ने छिपाया।  गाइड का पता भी इसमें जाता है, ताकि दूसरे प्लेयर गाइड ढूँढ सकें।",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "आपके अपने ग्रुप भी (Favorites भी)।  उनके चैनल उनमें फिर से आते हैं।",
+  "Countries you don't watch": "देश जो आप नहीं देखते",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "प्लेलिस्ट के क्लीन-अप नियम \"{x}\" ने छिपाया।  दिखाएँ और यह दिखता रहेगा।",
+  "Save as M3U": "M3U के रूप में सहेजें",
+  "Save the file": "फ़ाइल सहेजें",
+  "Save {x} as an M3U": "{x} को M3U के रूप में सहेजें",
+  "Saved: {x} channels in {y} groups.": "सहेजा गया: {y} ग्रुप में {x} चैनल।",
+  "The TV is writing the file…": "TV फ़ाइल लिख रहा है…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "इस फ़ाइल में आपका लॉगिन है: हर चैनल लिंक में यह है।  जिसे भी आप इसे देंगे वह आपका खाता इस्तेमाल कर सकता है, और प्रदाता बहुत सारी जगहों पर इस्तेमाल हो रहे खाते को ब्लॉक कर सकते हैं।",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["आपका {n} बदलाव अभी TV पर नहीं भेजा गया है।  फ़ाइल TV में जो है उससे बनती है, इसलिए पहले उसे भेजें।", "आपके {n} बदलाव अभी TV पर नहीं भेजे गए हैं।  फ़ाइल TV में जो है उससे बनती है, इसलिए पहले उन्हें भेजें।"],
+  "rule": "नियम",
+  "{n} portal channels left out.": ["{n} पोर्टल चैनल छोड़ा गया।", "{n} पोर्टल चैनल छोड़े गए।"]
 });

@@ -2409,5 +2409,18 @@ I18n.add('de', {
   "Rules run again every time the playlist reloads: a channel the provider fixes comes back, and new junk stays out.  Show a hidden channel or group yourself and the rules leave it shown.  Your own hides are never touched.": "Die Regeln laufen bei jedem Neuladen der Playlist wieder: ein vom Anbieter reparierter Sender kommt zurück, neuer Ballast bleibt draußen.  Blendest du einen versteckten Sender oder eine Gruppe selbst ein, lassen die Regeln sie eingeblendet.  Deine eigenen Ausblendungen werden nie angefasst.",
   "This playlist is off, so its channels can't be counted here.  The rules run when it is turned on.": "Diese Playlist ist aus, daher können ihre Sender hier nicht gezählt werden.  Die Regeln laufen, wenn sie eingeschaltet wird.",
   "With these rules: {x} of {y} channels shown.": "Mit diesen Regeln: {x} von {y} Sendern sichtbar.",
-  "counted on the TV": "wird auf dem TV gezählt"
+  "counted on the TV": "wird auf dem TV gezählt",
+  "A new M3U file with what this playlist shows on the TV: your groups in your order, your channel names, and nothing you or the clean-up rules hid.  The guide address goes in it too, so other players find the guide.": "Eine neue M3U-Datei mit dem, was diese Playlist auf dem TV zeigt: deine Gruppen in deiner Reihenfolge, deine Sendernamen und nichts, was du oder die Aufräumregeln ausgeblendet haben.  Die TV-Guide-Adresse kommt auch hinein, damit andere Player den TV-Guide finden.",
+  "Also your own groups (Favorites too).  Their channels appear again in them.": "Auch deine eigenen Gruppen (auch Favoriten).  Ihre Sender erscheinen darin noch einmal.",
+  "Countries you don't watch": "Länder, die du nicht schaust",
+  "Hidden by the playlist's clean-up rule \"{x}\".  Show it and it stays shown.": "Ausgeblendet durch die Aufräumregel „{x}“ der Playlist.  Blende es ein, dann bleibt es sichtbar.",
+  "Save as M3U": "Als M3U speichern",
+  "Save the file": "Datei speichern",
+  "Save {x} as an M3U": "{x} als M3U speichern",
+  "Saved: {x} channels in {y} groups.": "Gespeichert: {x} Sender in {y} Gruppen.",
+  "The TV is writing the file…": "Der TV schreibt die Datei…",
+  "The file holds your login: every channel link has it.  Anyone you give it to can use your account, and providers may block an account used in too many places.": "Die Datei enthält deine Anmeldedaten: Jeder Senderlink hat sie.  Wer sie bekommt, kann dein Konto nutzen, und Anbieter sperren unter Umständen ein Konto, das an zu vielen Orten genutzt wird.",
+  "You have {n} changes not sent to the TV yet.  The file is made from what the TV has, so send them first.": ["Du hast {n} Änderung, die noch nicht an den TV gesendet wurde.  Die Datei entsteht aus dem, was der TV hat, also sende sie zuerst.", "Du hast {n} Änderungen, die noch nicht an den TV gesendet wurden.  Die Datei entsteht aus dem, was der TV hat, also sende sie zuerst."],
+  "rule": "Regel",
+  "{n} portal channels left out.": ["{n} Portal-Sender weggelassen.", "{n} Portal-Sender weggelassen."]
 });
