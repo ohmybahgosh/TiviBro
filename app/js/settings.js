@@ -3987,7 +3987,21 @@ var Settings = (function () {
     servers: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/>',
     server: '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 6v3l3-1.5zM11 15v3l3-1.5z"/>'
   };
-  function tileIcon(id) { var i = U.el('i', 'sh-ico ico-' + TILE_ICON[id]); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (TILE_SVG[TILE_ICON[id]] || '') + '</svg>'; return i; }
+  /* Each section's own icon colour, the same in every theme (all themes are dark; these light pastels read on each),
+     so a section is found by its colour as well as its name.  Spread round the colour wheel; a few match their meaning
+     (Guide blue, Recording red, Sports amber, System grey).  The tile itself still follows the theme. */
+  var TILE_COLOR = { guide: '#688af2', sports: '#f2bd68', reminders: '#f584b4', playback: '#84dbf5', audio: '#68f2ca', recording: '#f58f84',
+    servers: '#84bdf5', playlists: '#84f599', channels: '#baf268', names: '#f29968', vod: '#c084f5', media: '#f268eb', plex: '#e5f584', jellyfin: '#8d68f2',
+    profiles: '#f5e784', parental: '#f58496', look: '#68f2ee', remote: '#dd84f5', language: '#72f268',
+    connect: '#84f5b6', keys: '#6968f2', backups: '#f268c7', about: '#aab4c8' };
+  // A section's tile icon: its line drawing in the section's colour, on an 18% tint of it (rgba: older TVs' browsers
+  // know no 8-digit hex).
+  function tileIcon(id) {
+    var i = U.el('i', 'sh-ico'), c = TILE_COLOR[id];
+    if (c) { var n = parseInt(c.slice(1), 16); i.style.color = c; i.style.background = 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',.18)'; }
+    i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (TILE_SVG[TILE_ICON[id]] || '') + '</svg>';
+    return i;
+  }
   // One line under a tile: what it's set to now.  Anything that fails says nothing rather than something wrong.
   function tileLine(id) {
     var s = S(), out = '';

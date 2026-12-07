@@ -1486,10 +1486,6 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .set-home .sh-status.focus{transform:scale(1.012)}
 .sh-ico{display:block;width:44px;height:44px;border-radius:12px;background:rgba(91,140,255,.18);color:var(--accent-text);position:relative}
 .sh-ico svg{position:absolute;left:9px;top:9px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ico-sports,.ico-bell{background:rgba(255,180,94,.18);color:#ffb45e}
-.ico-play,.ico-audio{background:rgba(51,225,255,.15);color:#33e1ff}
-.ico-rec{background:rgba(255,107,107,.15);color:#ff8a8a}
-.ico-movies,.ico-media{background:rgba(160,130,255,.18);color:#bfa8ff}
 .set-body .opt{border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:2px}
 .set-body .opt.focus{border-bottom-color:transparent}
 .set-body .opt .ol small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
