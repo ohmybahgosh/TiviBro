@@ -3915,5 +3915,8 @@ I18n.add('es', {
   "move": "mover",
   "switch row": "cambiar de fila",
   "timeline, at the top": "línea de tiempo, arriba del todo",
-  "choose": "elegir"
+  "choose": "elegir",
+  "Cast": "Reparto",
+  "Continue": "Seguir viendo",
+  "{x}, stopped at {y}": "{x}, parado en {y}"
 });

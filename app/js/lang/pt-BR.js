@@ -4424,5 +4424,8 @@ I18n.add('pt-BR', {
   "move": "mover",
   "switch row": "trocar de linha",
   "timeline, at the top": "linha do tempo, no topo",
-  "choose": "escolher"
+  "choose": "escolher",
+  "Cast": "Elenco",
+  "Continue": "Continuar",
+  "{x}, stopped at {y}": "{x}, parado em {y}"
 });

@@ -3080,5 +3080,8 @@ I18n.add('fr', {
   "move": "déplacer",
   "switch row": "changer de rangée",
   "timeline, at the top": "chronologie, tout en haut",
-  "choose": "choisir"
+  "choose": "choisir",
+  "Cast": "Distribution",
+  "Continue": "Reprendre",
+  "{x}, stopped at {y}": "{x}, arrêté à {y}"
 });

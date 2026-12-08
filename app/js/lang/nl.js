@@ -3848,5 +3848,8 @@ I18n.add('nl', {
   "switch row": "andere rij",
   "timeline, at the top": "tijdlijn, helemaal boven",
   "choose": "kiezen",
-  "close": "sluiten"
+  "close": "sluiten",
+  "Cast": "Cast",
+  "Continue": "Verder kijken",
+  "{x}, stopped at {y}": "{x}, gestopt bij {y}"
 });

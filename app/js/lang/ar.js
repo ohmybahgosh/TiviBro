@@ -3835,5 +3835,8 @@ I18n.add('ar', {
   "switch row": "تبديل الصف",
   "timeline, at the top": "الخط الزمني، في الأعلى",
   "choose": "اختيار",
-  "close": "إغلاق"
+  "close": "إغلاق",
+  "Cast": "طاقم التمثيل",
+  "Continue": "متابعة",
+  "{x}, stopped at {y}": "{x}، توقف عند {y}"
 });

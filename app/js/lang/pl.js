@@ -3848,5 +3848,8 @@ I18n.add('pl', {
   "switch row": "zmień rząd",
   "timeline, at the top": "oś czasu, na samej górze",
   "choose": "wybierz",
-  "close": "zamknij"
+  "close": "zamknij",
+  "Cast": "Obsada",
+  "Continue": "Kontynuuj",
+  "{x}, stopped at {y}": "{x}, zatrzymano na {y}"
 });

@@ -3850,5 +3850,8 @@ I18n.add('de', {
   "switch row": "Zeile wechseln",
   "timeline, at the top": "Zeitleiste, ganz oben",
   "choose": "auswählen",
-  "close": "schließen"
+  "close": "schließen",
+  "Cast": "Besetzung",
+  "Continue": "Weiterschauen",
+  "{x}, stopped at {y}": "{x}, angehalten bei {y}"
 });

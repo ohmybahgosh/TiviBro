@@ -53,6 +53,34 @@ var Vod = (function () {
     spDraw();
   }
   function spClose() { var was = sp; sp = null; if (!was) return; var b = $('vodShow'); if (b) b.innerHTML = ''; if ($('viewVod')) $('viewVod').classList.remove('show-on'); document.body.classList.remove('vod-show-open'); }
+  /* The show page's right side: the episode you're part-way through (where you stopped, with a line), else the
+     next one, and the cast as names with their initials (the provider's, else TMDB's).  OK on that episode's card
+     below resumes it. */
+  function spSide(box, s, tv) {
+    var side = U.el('div', 'shp-side'), r = resumeOf(idOf(s)), er = r && r.ep ? resumeOf(r.ep) : null;
+    if (r && r.l) {
+      var rs = U.el('div', 'shp-resume');
+      rs.appendChild(U.el('small', '', er && er.dur ? T('Continue') : T('Up next')));
+      rs.appendChild(U.el('b', '', er && er.dur ? T('{x}, stopped at {y}', { x: r.l, y: clockOf(er.pos) }) : r.l));
+      if (er && er.dur) { var bar = U.el('i', 'shp-rbar'), f = U.el('b'); f.style.width = Math.min(100, Math.round(100 * er.pos / er.dur)) + '%'; bar.appendChild(f); rs.appendChild(bar); }
+      side.appendChild(rs);
+    }
+    var cast = String(s.cast || (tv && tv.cast) || '').split(/\s*,\s*/).filter(Boolean).slice(0, 6);
+    if (cast.length) {
+      side.appendChild(U.el('small', 'shp-casth', T('Cast')));
+      var row = U.el('div', 'shp-cast');
+      cast.forEach(function (n) {
+        var p = U.el('div', 'shp-person');
+        p.appendChild(U.el('span', 'shp-face', n.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('')));
+        p.appendChild(U.el('span', 'shp-pname', RAW(n)));
+        row.appendChild(p);
+      });
+      side.appendChild(row);
+    }
+    if (side.firstChild) box.appendChild(side);
+  }
+  // 42:10 or 1:02:10, for where you stopped.
+  function clockOf(sec) { sec = Math.max(0, Math.floor(sec || 0)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + U.pad(m) : m) + ':' + U.pad(x); }
   function spDraw() {
     if (!sp) return;
     var box = pageBox(), s = sp.s, tv = typeof Series !== 'undefined' ? Series.show(s.name, s.year, 'strong') : null;
@@ -74,6 +102,7 @@ var Vod = (function () {
     if (trl) { var tb = U.el('div', 'mmp-btn shp-trl' + (sp.zone === 'trl' ? ' sel' : ''), '▶  Trailer'); tb.onclick = function () { watchTrailer(trl); }; info.appendChild(tb); }
     else if (sp.zone === 'trl') sp.zone = 'tabs';
     box.appendChild(info);
+    spSide(box, s, tv);
     if (sp.loading) { box.appendChild(U.el('div', 'shp-empty', 'Loading episodes…')); return; }
     if (!episodes || !episodes.length) { box.appendChild(U.el('div', 'shp-empty', 'This show has no episodes from the provider.')); return; }
     // Season tabs: the picked one stays in view.

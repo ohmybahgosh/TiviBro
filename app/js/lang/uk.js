@@ -3835,5 +3835,8 @@ I18n.add('uk', {
   "switch row": "інший ряд",
   "timeline, at the top": "шкала часу, на самому верху",
   "choose": "вибрати",
-  "close": "закрити"
+  "close": "закрити",
+  "Cast": "У ролях",
+  "Continue": "Продовжити",
+  "{x}, stopped at {y}": "{x}, зупинено на {y}"
 });

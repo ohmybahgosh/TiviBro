@@ -3835,5 +3835,8 @@ I18n.add('hi', {
   "switch row": "पंक्ति बदलें",
   "timeline, at the top": "टाइमलाइन, सबसे ऊपर",
   "choose": "चुनें",
-  "close": "बंद करें"
+  "close": "बंद करें",
+  "Cast": "कलाकार",
+  "Continue": "जारी रखें",
+  "{x}, stopped at {y}": "{x}, {y} पर रुका"
 });

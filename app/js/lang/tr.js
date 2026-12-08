@@ -3848,5 +3848,8 @@ I18n.add('tr', {
   "switch row": "satır değiştir",
   "timeline, at the top": "zaman çizelgesi, en üstte",
   "choose": "seç",
-  "close": "kapat"
+  "close": "kapat",
+  "Cast": "Oyuncular",
+  "Continue": "Devam et",
+  "{x}, stopped at {y}": "{x}, {y} noktasında durdu"
 });

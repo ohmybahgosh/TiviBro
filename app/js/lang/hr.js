@@ -3835,5 +3835,8 @@ I18n.add('hr', {
   "switch row": "promijeni red",
   "timeline, at the top": "vremenska crta, na vrhu",
   "choose": "odaberi",
-  "close": "zatvori"
+  "close": "zatvori",
+  "Cast": "Glumci",
+  "Continue": "Nastavi",
+  "{x}, stopped at {y}": "{x}, zaustavljeno na {y}"
 });

@@ -62,6 +62,8 @@
 .nogap .on-track > * + *{margin-left:24px}
 .nogap .on-cap > * + *{margin-left:10px}
 .nogap .gpv-idle > * + *{margin-top:10px}
+.nogap .shp-cast > * + *{margin-left:16px}
+.nogap .shp-person > * + *{margin-top:6px}
 .nogap .shp-tabs > * + *{margin-left:14px}
 .nogap .shp-track > * + *{margin-left:26px}
 .nogap .set-home > * + *{margin-top:22px}

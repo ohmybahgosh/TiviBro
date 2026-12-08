@@ -81,6 +81,12 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('...▼ goes to the Channel row', r[1] >= 0, JSON.stringify(r));
   await ev(() => UI.press('back'));
 
+  // A provider show's page: its cast on the right, with initials.
+  await ev(() => { if (Views.full && Views.exitFull) Views.exitFull(); Views.switchTab('shows'); }); await page.waitForTimeout(2500);
+  await ev(() => { const x = Vod.allItems().filter((y) => y.kind === 'series')[0]; x.it.cast = 'Alex Rivera, Jordan Lee, Sam Okafor'; Vod.openItem(x); }); await page.waitForTimeout(3500);
+  r = await ev(() => [...document.querySelectorAll('.shp-side .shp-face')].map((x) => x.textContent).join());
+  ok('a show\'s page lists its cast with initials', r === 'AR,JL,SO', r);
+
   await b.close();
   ok('no page errors', !errs.length, errs.join(' | '));
   console.log(fails ? fails + ' failed' : 'all UI polish checks passed');

@@ -3848,5 +3848,8 @@ I18n.add('it', {
   "switch row": "cambia riga",
   "timeline, at the top": "linea del tempo, in cima",
   "choose": "scegli",
-  "close": "chiudi"
+  "close": "chiudi",
+  "Cast": "Cast",
+  "Continue": "Continua",
+  "{x}, stopped at {y}": "{x}, fermato a {y}"
 });
