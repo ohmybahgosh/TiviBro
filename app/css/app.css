@@ -263,7 +263,7 @@ body:not(.full) .zap-sides{display:none}
 /* Now, as TiviMate draws it: one thin, soft line over the programmes, the whole height of the guide, from a
    small dot on the time bar.  Thin and a little see-through, so crossing a title doesn't distract. */
 .gnow{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);opacity:.8;z-index:3;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-.gnowh{position:absolute;bottom:2px;transform:translateX(-50%);padding:1px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.4;top:auto!important;z-index:2;white-space:nowrap}
+.gnowh{position:absolute;bottom:2px;transform:translateX(-50%);padding:0 9px;border-radius:999px;background:var(--ink);border:2px solid var(--accent);color:var(--accent);box-shadow:0 0 0 2px var(--ink);font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.4;top:auto!important;z-index:2;white-space:nowrap}
 /* What's on now stands out from the rest of the row: its name bold, the programmes still to come a little quieter. */
 .gp.now .gt{font-weight:700}
 .gp:not(.now):not(.past):not(.focus) .gt{opacity:.8}
@@ -1701,7 +1701,8 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
    nudge), and a shade that moved with it left the picture's edge uncovered, a bright line along the top. */
 .saver .sv-fx,.saver .sv-video{position:absolute;top:-12px;left:-12px;width:1944px;height:1104px;opacity:0;transition:opacity 2s ease}
 .saver .sv-fx.in,.saver .sv-video.in{opacity:1}
-.saver .sv-video{object-fit:cover;background:#000}
+.saver .sv-video{object-fit:cover;background:#000;visibility:hidden}
+.saver .sv-video.in{visibility:visible}
 .saver .sv-fx{background:#000}
 .saver .sv-shade{position:absolute;top:-12px;left:-12px;width:1944px;height:1104px}
 .saver .sv-shade.tr{background:linear-gradient(200deg,rgba(0,0,0,.5),rgba(0,0,0,0) 42%)}

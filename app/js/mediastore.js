@@ -96,7 +96,8 @@ var MediaStore = (function () {
       if (same) { same.name = s.name || same.name; save(); return same.id; }
     }
     if (state.sources.length >= MAX_SOURCES) throw new Error('You can add up to ' + MAX_SOURCES + ' sources.  Remove one first.');
-    var id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    // A new id, never one already in use (two sources added in the same millisecond could match before).
+    var id; do { id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); } while (source(id));
     var row = { id: id, type: s.type, name: s.name, control: s.control, address: s.address, user: s.user, pass: s.pass, contentMode: s.contentMode || 'automatic' };
     // Dropbox: its folder, the account it was signed in with (display only) and the refresh token, a secret like pass.
     if (s.type === 'dropbox') { row.root = s.root || ''; row.account = s.account || ''; row.refresh = s.refresh; }

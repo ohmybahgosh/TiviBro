@@ -409,7 +409,10 @@ var Saver = (function () {
   function playFootage(v, name, k) {
     if (!v) return;
     k = k || 'space';
-    v.addEventListener('playing', function () { v.classList.add('in'); });
+    // Shown only once frames have really played: on webOS the video is drawn on its own layer, which ignores the
+    // page's fade, and an empty layer at 'playing' could flash white before the first frame (seen before the nebula).
+    function reveal() { if (v.currentTime >= 0.3) { v.classList.add('in'); v.removeEventListener('timeupdate', reveal); } }
+    v.addEventListener('timeupdate', reveal);
     v.addEventListener('error', function () {
       if (v._gone) return;
       if (typeof Log !== 'undefined') Log.warn('app', 'Screensaver video would not play (' + name + ', ' + (v.error && v.error.code) + ')');

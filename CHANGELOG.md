@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The guide's NOW pill stands apart from the selected programme**: an outlined pill on the guide's dark background, so it no longer runs into a highlighted programme in the top row.
+- **[LG webOS] No white flash before the nebula and northern lights screensavers**: the video stays hidden until its first frames have played.
+
 ## 0.6.0 (alpha 294, 2026-12-08)
 
 Pre-release: expect rough edges, and keep a backup before installing.
