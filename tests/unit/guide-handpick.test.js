@@ -4,26 +4,27 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),acorn=require('
 const src=fs.readFileSync('app/js/epg.js','utf8');
 const ast=acorn.parse(src,{ecmaVersion:2016});
 const init=ast.body.find(n=>n.type==='VariableDeclaration').declarations[0].init.callee.body.body;
-const names=['handId','missing','epgId','own','given'];
+const names=['handId','missingSliced','eachSliced','hiddenTest','epgId','own','given'];
 const code=init.filter(n=>n.type==='FunctionDeclaration'&&names.includes(n.id.name)).map(n=>src.slice(n.start,n.end)).join('\n');
 let fails=0;
-function check(name,fn){try{fn();console.log('PASS '+name);}catch(e){fails++;console.error('FAIL '+name+': '+e.message);}}
+const pending=[];
+function check(name,fn){pending.push(Promise.resolve().then(fn).then(()=>console.log('PASS '+name),e=>{fails++;console.error('FAIL '+name+': '+e.message);}));}
 function world(map){
   const chans=[{k:'cw',n:'CW | DETROIT 50 WKBD',epg:'CWWKBD.us'},{k:'abc',n:'ABC | DETROIT',epg:'abc.us'},{k:'pl',n:'Pluto US | Crime',epg:''}];
-  const c={PUB_ID:/^\w+:[A-Z]{2}\//,pubMatched:{},matched:{},alias:{},votes:{},doubt:{},
+  const c={PUB_ID:/^\w+:[A-Z]{2}\//,pubMatched:{},matched:{},alias:{},votes:{},doubt:{},matchGen:1,SYNC_MAX:3000,SLICE_MS:30,
     live:id=>id==='abc.us'||id==='good.us',shortAllowed:()=>false,
-    Store:{edits:{epgMap:map}},P:()=>({}),PL:()=>({}),
+    Store:{edits:{epgMap:map,hiddenGroups:{},hiddenChannels:{},custom:[]},settings:{}},P:()=>({}),PL:()=>({}),
     PubEpg:{conf:()=>({on:true}),appId:()=>''},
-    Library:{data:{channels:chans},noGuide:()=>false}};
+    Library:{data:{channels:chans},noGuide:()=>false,homeOf:ch=>ch.g}};
   vm.createContext(c);vm.runInContext(code,c);return c;
 }
 check('a hand-picked id with nothing scheduled is looked for in the public guides',()=>{
   const c=world({cw:'CWWKBD.us'});
-  assert.deepStrictEqual(c.missing().map(x=>x.k),['cw','pl']);
+  return c.missingSliced(1).then(m=>assert.deepStrictEqual(Array.from(m,x=>x.k),['cw','pl']));
 });
 check('a hand-picked id with programmes is left alone',()=>{
   const c=world({cw:'good.us'});
-  assert.deepStrictEqual(c.missing().map(x=>x.k),['pl']);
+  return c.missingSliced(1).then(m=>assert.deepStrictEqual(Array.from(m,x=>x.k),['pl']));
 });
 check('the public guide stands in for an empty hand pick, not for a live one',()=>{
   const c=world({cw:'CWWKBD.us',abc:'abc.us'});
@@ -41,4 +42,6 @@ check('with no public match the hand pick is kept',()=>{
   const c=world({cw:'CWWKBD.us'});
   assert.strictEqual(c.epgId({k:'cw',epg:'CWWKBD.us'}),'CWWKBD.us');
 });
+Promise.all(pending).then(()=>{
 if(fails){console.error(fails+' failed');process.exit(1);}
+});

@@ -1413,11 +1413,13 @@ var Epg = (function () {
   }
   // The guide id you picked for a channel by hand (not a public guide one), else ''.
   function handId(ch) { var m = Store.edits.epgMap && Store.edits.epgMap[ch.k]; return m && !PUB_ID.test(m) ? m : ''; }
-  // Channels nothing else has a guide for.  Per-channel provider guides can't be checked ahead, so
-  // a channel the provider gives a guide id to counts as covered there.
-  function missing() {
-    var map = Store.edits.epgMap || {}, ev = typeof Events !== 'undefined', first = PubEpg.conf(P()).on;
-    return Library.data.channels.filter(function (ch) {
+  /* Channels nothing else has a guide for, among those someone sees (hiddenTest: a hidden one is never looked up).
+     Per-channel provider guides can't be checked ahead, so a channel the provider gives a guide id to counts as
+     covered there.  In slices (eachSliced); null when a newer guide load began meanwhile. */
+  function missingSliced(gen) {
+    var map = Store.edits.epgMap || {}, ev = typeof Events !== 'undefined', first = PubEpg.conf(P()).on, hidden = hiddenTest(), out = [];
+    function wants(ch) {
+      if (hidden(ch)) return false;
       // A guide channel you picked: left alone while it has something from now on.
       if (map[ch.k] && !PUB_ID.test(map[ch.k]) && live(map[ch.k])) return false;
       if (Library.noGuide(ch)) return false;                    // no guide wanted
@@ -1430,22 +1432,24 @@ var Epg = (function () {
       if (ch.epg && shortAllowed(ch) && !(PubEpg.appId && PubEpg.appId(ch.epg))) return false;
       if (ev && Events.of(ch)) return false;
       return true;
-    });
+    }
+    return eachSliced(Library.data.channels, function (ch) { if (wants(ch)) out.push(ch); }, gen).then(function (done) { return done ? out : null; });
   }
   /* Sports channels that have a guide of their own (missing() has the ones without), for the sports guides:
      on with the helper, its playlist's Sports guides switch on, not pointed at a guide by hand, not an
-     event channel.  At most 2,000 (a big sports playlist: your groups first, as pubPick). */
-  function sportsChannels(miss) {
-    if (!Net.active || !PubEpg.isSports) return [];
-    var map = Store.edits.epgMap || {}, ev = typeof Events !== 'undefined', inMiss = {}, out = [], gs = {};
+     event channel, not hidden from everyone.  At most 2,000 (a big sports playlist: your groups first, as pubPick).
+     In slices; null when a newer guide load began meanwhile. */
+  function sportsSliced(miss, gen) {
+    if (gen !== matchGen) return Promise.resolve(null);
+    if (!Net.active || !PubEpg.isSports) return Promise.resolve([]);
+    var map = Store.edits.epgMap || {}, ev = typeof Events !== 'undefined', inMiss = {}, out = [], gs = {}, hidden = hiddenTest();
     miss.forEach(function (ch) { inMiss[ch.k] = 1; });
-    Library.data.channels.forEach(function (ch) {
-      if (inMiss[ch.k] || (map[ch.k] && !PUB_ID.test(map[ch.k])) || Library.noGuide(ch)) return;
+    return eachSliced(Library.data.channels, function (ch) {
+      if (inMiss[ch.k] || hidden(ch) || (map[ch.k] && !PUB_ID.test(map[ch.k])) || Library.noGuide(ch)) return;
       if (!PubEpg.sportsOn(ch.p ? PL(ch) : P()) || (ev && Events.of(ch))) return;
       if (!(ch.g in gs)) gs[ch.g] = PubEpg.isSports('', Library.groupName(ch.g));       // once per group (big playlists)
       if (gs[ch.g] || PubEpg.isSports(ch.n, '')) out.push(ch);
-    });
-    return out.length > 2000 ? pubPick(out).slice(0, 2000) : out;
+    }, gen).then(function (done) { return !done ? null : out.length > 2000 ? pubPick(out).slice(0, 2000) : out; });
   }
   function ingestPub(c) {
     var t = Date.now();
@@ -1516,7 +1520,17 @@ var Epg = (function () {
     if (wait === 'helper') { waitHelper(); runSet('pub', null); return Promise.resolve(); }
     if (wait === 'playing') { holdBack('public guide', bigHold); runSet('pub', null); return Promise.resolve(); }
     Log.state('pubguide', 'getting the public guide ready');
-    var p = P(), miss = pubPick(missing()), map = Store.edits.epgMap || {};
+    var mg = matchGen;
+    return missingSliced(mg).then(function (m) {
+      if (!m) return null;                                             // a newer guide load began meanwhile
+      var miss = pubPick(m);
+      return sportsSliced(miss, mg).then(function (sport) { return sport ? pubFrom(gen, mg, big, miss, sport) : null; });
+    });
+  }
+  /* The rest of loadPub, with the channels with no guide (miss) and the sports channels with one (sport) worked
+     out: which files to read, whether the stored public guide still covers them, and the read itself. */
+  function pubFrom(gen, mg, big, miss, sport) {
+    var p = P(), map = Store.edits.epgMap || {};
     var ccs = PubEpg.countriesFor(p, miss, Library.data);
     var gz = !!Net.active || typeof DecompressionStream !== 'undefined';
     var apps = PubEpg.appFiles ? PubEpg.appFiles(miss.map(function (c) { var h = handId(c); return h ? { epg: h } : c; }), gz) : [];
@@ -1524,7 +1538,7 @@ var Epg = (function () {
     // files are big, and only the helper reads them as they come in).
     /* The sports files only for a list with US networks or leagues in it (they're US guides): three of them, by
        name or group.  Other sports channels still match in them if the files are read anyway. */
-    var sport = sportsChannels(miss), us = sport.filter(function (ch) { return PubEpg.isUsSports(ch.n, Library.groupName(ch.g)); });
+    var us = sport.filter(function (ch) { return PubEpg.isUsSports(ch.n, Library.groupName(ch.g)); });
     var sfiles = sport.length >= 3 && us.length >= 3 ? PubEpg.sportsFiles() : [];
     if (sport.length >= 3 && !sfiles.length) Log.info('epg', 'Public guide: no US sports networks in this list, so the US sports guides are left out');
     if (!sfiles.length) sport = [];
@@ -1599,7 +1613,7 @@ var Epg = (function () {
          a 1 GB TV closed TiviBro reading its first one while playing (issue #112). */
       if (!forced && holdOff()) { holdBack('public guide'); runSet('pub', null); return; }
       var pk = {}, days = +p.epgDays || 1, ctx = Tidy.make(Library.data);
-      miss.forEach(function (ch) {
+      return eachSliced(miss, function (ch) {
         // A channel with a known country only matches in that country's guides ("Mega" in a Greek
         // group is not the US Mega TV).  Regions (Latino, Ex-Yu) match anywhere.
         var pd = ch.arch ? Math.min(days, +ch.arch || days) : 0, seen = {}, cc = PubEpg.code(PubEpg.countryOf(ctx, ch));
@@ -1612,32 +1626,34 @@ var Epg = (function () {
         var aid = PubEpg.appId ? PubEpg.appId(hid || ch.epg) : '';          // "US_5ca5…" is "5ca5…" in Pluto's own guide
         // With no country: the app's file may be for every country (Plex, Roku), and an app's id is exact anyway.
         if (aid && !seen['app:' + aid]) { seen['app:' + aid] = 1; (pk['id:' + aid] || (pk['id:' + aid] = [])).push([ch.k, pd, '']); }
-      });
-      var started = Date.now(), g = guard('pub', sig, forced); if (!g) return;
-      return work(files, { pk: pk, want: want }, g, sig, { asked: miss.length, countries: ccs }).then(function (res) {
-        g.done();
-        rememberSizes(res.report);
-        if (gen !== pubGen) {
-          // Superseded (turned off, looked again): don't leave its download showing as still running.
-          if (progress.active && /^public guide/.test(progress.host || '')) setProgress({ active: false, phase: 'done', at: Date.now(), programmes: 0, channels: 0 });
-          return;
-        }
-        // Every file failed (offline, a site down): keep what the TV had rather than an empty result.
-        if (c && c.sig === sig && res.report.length && res.report.every(function (r) { return !r.ok; })) {
-          c.retry = Date.now() + 3600e3;                                  // try again in an hour
-          if (hMode) pubRetry(p.id, c.retry); else Store.idbSet(ckey, c);
-          Log.warn('epg', 'Public guide: every file failed (' + res.report[0].error + '), keeping the last one');
-          return;
-        }
-        res.at = res.at || Date.now(); res.sig = sig; res.asked = miss.length; res.countries = ccs; res.took = Date.now() - started;
-        res.report = res.report.map(function (r) { return { url: r.url, ok: r.ok, programmes: r.programmes || 0, filled: r.filled || 0, error: r.error || '', skipped: !!r.skipped }; });
-        ingestPub(res);
-        if (hMode) pubRetry(p.id, 0); else Store.idbSet(ckey, res);
-        emit(null);
-        var filled = Object.keys(res.pubMatch || {}).length;
-        Log.info('epg', 'Public guide filled ' + filled + ' of ' + miss.length + ' channels with no guide (' + ccs.join(', ') + ', ' + Math.round(res.took / 1000) + ' s)');
-        setProgress({ active: false, phase: res.report.every(function (r) { return !r.ok; }) ? 'error' : 'done', at: Date.now(), programmes: res.report.reduce(function (a, r) { return a + r.programmes; }, 0),
-          channels: filled, took: res.took, report: res.report.map(function (r) { return { host: 'public guide, ' + r.url, ok: r.ok, programmes: r.programmes, channels: r.filled, error: r.error }; }) });
+      }, mg).then(function (done) {
+        if (!done) return;                                             // a newer guide load began meanwhile
+        var started = Date.now(), g = guard('pub', sig, forced); if (!g) return;
+        return work(files, { pk: pk, want: want }, g, sig, { asked: miss.length, countries: ccs }).then(function (res) {
+          g.done();
+          rememberSizes(res.report);
+          if (gen !== pubGen) {
+            // Superseded (turned off, looked again): don't leave its download showing as still running.
+            if (progress.active && /^public guide/.test(progress.host || '')) setProgress({ active: false, phase: 'done', at: Date.now(), programmes: 0, channels: 0 });
+            return;
+          }
+          // Every file failed (offline, a site down): keep what the TV had rather than an empty result.
+          if (c && c.sig === sig && res.report.length && res.report.every(function (r) { return !r.ok; })) {
+            c.retry = Date.now() + 3600e3;                                  // try again in an hour
+            if (hMode) pubRetry(p.id, c.retry); else Store.idbSet(ckey, c);
+            Log.warn('epg', 'Public guide: every file failed (' + res.report[0].error + '), keeping the last one');
+            return;
+          }
+          res.at = res.at || Date.now(); res.sig = sig; res.asked = miss.length; res.countries = ccs; res.took = Date.now() - started;
+          res.report = res.report.map(function (r) { return { url: r.url, ok: r.ok, programmes: r.programmes || 0, filled: r.filled || 0, error: r.error || '', skipped: !!r.skipped }; });
+          ingestPub(res);
+          if (hMode) pubRetry(p.id, 0); else Store.idbSet(ckey, res);
+          emit(null);
+          var filled = Object.keys(res.pubMatch || {}).length;
+          Log.info('epg', 'Public guide filled ' + filled + ' of ' + miss.length + ' channels with no guide (' + ccs.join(', ') + ', ' + Math.round(res.took / 1000) + ' s)');
+          setProgress({ active: false, phase: res.report.every(function (r) { return !r.ok; }) ? 'error' : 'done', at: Date.now(), programmes: res.report.reduce(function (a, r) { return a + r.programmes; }, 0),
+            channels: filled, took: res.took, report: res.report.map(function (r) { return { host: 'public guide, ' + r.url, ok: r.ok, programmes: r.programmes, channels: r.filled, error: r.error }; }) });
+        });
       });
     });
   }
