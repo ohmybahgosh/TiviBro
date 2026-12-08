@@ -10,7 +10,7 @@ const names = ['ingest', 'matchNames', 'byNameKeys', 'nameOf', 'eachSliced', 'na
 const found = body.filter((n) => n.type === 'FunctionDeclaration' && names.includes(n.id.name));
 const code = found.map((n) => src.slice(n.start, n.end)).join('\n') +
   '\nvar matchGen = 1, keyMemo = {}, nameMemo = {}, SLICE_MS = 30, SYNC_MAX = 3000, doubt = {}, cache = new Map(), idPl = {}, alias = {}, findMemo = {},' +
-  ' icons = {}, chList = [], status = {}, statusOf = {}, matched = { old: "x" }, lastMatches = {};';
+  ' icons = {}, chList = [], status = {}, statusOf = {}, matched = { old: "x" }, lastMatches = {}, lastEvents = {};';
 
 let fails = 0;
 const pending = [];

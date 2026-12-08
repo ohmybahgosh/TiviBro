@@ -778,24 +778,81 @@ var Epg = (function () {
   }
   /* Channels matched to a guide by name: in slices (eachSliced), only those someone sees (hiddenTest), into a new
      map the caller swaps in once it is through; null when a newer guide load began meanwhile. */
-  var lastMatches = {};                // the name map of each playlist's guide ('' the first), for channels unhidden later
-  function matchNames(c, other) {
-    var out = {}, hidden = hiddenTest();
+  var lastMatches = {}, lastEvents = {};  // each playlist's guide name map and event channels ('' the first playlist)
+  /* hit: the matching remembered from an earlier start with this very guide and nothing else changed (loadMatch);
+     only its event channels are matched again then (their names come from the event). */
+  function matchNames(c, other, hit) {
+    var out = {}, hidden = hiddenTest(), ev = [], evOn = typeof Events !== 'undefined', again = null, k;
     lastMatches[other] = c.matches || {};
+    if (hit) {
+      for (k in hit.matched) out[k] = hit.matched[k];
+      again = {}; (hit.events || []).forEach(function (x) { again[x] = 1; delete out[x]; });
+    }
     return eachSliced(Library.data.channels, function (ch) {
+      if (again && !again[ch.k]) return;
       if ((ch.p || '') !== other || hidden(ch) || (given(ch) && cache.has(ch.epg))) return;
+      if (evOn && Events.shortNames(ch) && Events.of(ch)) ev.push(ch.k);
       var id = byNameKeys(c.matches, nameKeysOf(nameOf(ch)), nameKeysOf(ch.n));
       if (id && !(doubt[ch.k] && id === ch.epg)) out[ch.k] = id;      // not back to the id it was doubted for
     }, matchGen).then(function (done) {
       passReset();
-      if (done) return out;
-      return null;
+      if (!done) return null;
+      lastEvents[other] = again ? hit.events || [] : ev;
+      return out;
     });
+  }
+
+  /* ---------- the matching remembered between starts ----------
+     Matching the guide to the channels gives the same answer every start until the guide, the list or one of your
+     edits changes, so it is kept (Store.bigSet, beside the stored guide) with a fingerprint of everything it
+     depends on, and a start where nothing changed skips the pass.  Anything unsure means matching again. */
+  var MATCH_V = 'm1';                  // a new matching rule: raise it, and every remembered match is redone
+  // The channel list's content (not its load time: an unchanged reload keeps the match), in slices; null if stopped.
+  function listHash(pid, gen) {
+    var parts = [], cur = [], n = 0;
+    return eachSliced(Library.data.channels, function (ch) {
+      if ((ch.p || '') !== pid) return;
+      cur.push(ch.k + '|' + ch.n + '|' + (ch.epg || '') + '|' + ch.g); n++;
+      if (cur.length >= 2000) { parts.push(U.hash(cur.join('\n'))); cur = []; }
+    }, gen).then(function (done) {
+      if (!done) return null;
+      if (cur.length) parts.push(U.hash(cur.join('\n')));
+      return U.hash(parts.join('|')) + '.' + n;
+    });
+  }
+  // Who sees what (hiddenTest's inputs): hidden groups and channels, merges, your groups, every profile's Favorites.
+  function shownPrint() {
+    var e = Store.edits || {}, s = Store.settings || {}, favs = {};
+    Object.keys(e).forEach(function (f) { if (f.indexOf('favs@') === 0) favs[f] = e[f]; });
+    var mine = (e.custom || []).map(function (g) { return [g.id, g.items]; });
+    return U.hash(JSON.stringify([e.hiddenGroups || {}, e.hiddenChannels || {}, e.groupMerge || {}, mine, favs, e.groupAdd || {}, !!s.showHidden, !!s.allHidden]));
+  }
+  // Everything a playlist's matching depends on besides the guide itself.  list: listHash.
+  function matchPrint(pl, list) {
+    var e = Store.edits || {};
+    return U.hash(JSON.stringify([MATCH_V, list, !!pl.nameMatch, +pl.epgDays || 1, pl.names || null, pl.events || null, e.renames || {}, e.epgMap || {}])) + '.' + shownPrint();
+  }
+  // The remembered matching of playlist [id], or null (none, another format, or storage not answering).
+  function loadMatch(id) {
+    try {
+      return Store.bigGet('epgmatch:' + id).then(function (m) { return m && m.v === MATCH_V && m.print ? m : null; }, function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  // Keeps it for the next start: { print, guide: '<sig>|<at>', matched, events, asked }.
+  function saveMatch(id, entry) {
+    entry.v = MATCH_V;
+    try { Store.bigSet('epgmatch:' + id, entry).catch(function () {}); } catch (e) {}
   }
   /* A stored or just loaded guide, put to use.  pl: another playlist's guide, added beside the first playlist's
      (which starts everything afresh).  Its programmes are in at once; the name matching follows (matchNames).
-     Resolves false when a newer guide load began meanwhile. */
-  function ingest(c, pl) {
+     hit: a remembered matching (loadMatch) for this guide and list; lh: the list's listHash, to remember a new
+     matching for the next start.  Resolves false when a newer guide load began meanwhile. */
+  function ingest(c, pl, hit, lh) {
+    if (hit && hit.guide !== c.sig + '|' + c.at) hit = null;          // remembered for another guide: match again
+    function keep(out, other) {
+      if (hit || lh == null) return;
+      saveMatch(pl.id, { print: matchPrint(pl, lh), guide: c.sig + '|' + c.at, matched: out, events: lastEvents[other] || [], asked: (prepared[pl.id] || {}).asked || [] });
+    }
     var t = Date.now(), other = pl && pl.id !== P().id ? pl.id : '', k;
     if (other) {
       findMemo = {};
@@ -811,8 +868,9 @@ var Epg = (function () {
       statusOf[other] = { at: c.at || 0, sources: c.report || [] };
       doubts();
       if (!(c.matches && pl.nameMatch)) return Promise.resolve(true);
-      return matchNames(c, other).then(function (out) {
+      return matchNames(c, other, hit).then(function (out) {
         if (!out) return false;
+        keep(out, other);
         for (var mk in out) matched[mk] = out[mk];
         return true;
       });
@@ -826,8 +884,9 @@ var Epg = (function () {
     // Name matches arrive as normalised-name -> guide id; map them back onto channels (another playlist's are
     // matched by its own guide).
     if (!(c.matches && P().nameMatch)) { matched = {}; return Promise.resolve(true); }
-    return matchNames(c, '').then(function (out) {
+    return matchNames(c, '', hit).then(function (out) {
       if (!out) return false;
+      keep(out, '');
       matched = out;
       return true;
     });
@@ -1109,6 +1168,15 @@ var Epg = (function () {
   function nameOf(c) { return nameMemo.hasOwnProperty(c.k) ? nameMemo[c.k] : (nameMemo[c.k] = Library.name(c)); }
   // The latest guide request worked out per playlist id ({ w, asked }), for the load that follows it.
   var prepared = {};
+  // Works out playlist p's guide request unless it is already (a remembered matching skips it); false if stopped.
+  function needW(p, gen) {
+    if (prepared[p.id] && prepared[p.id].w) return Promise.resolve(true);
+    return wantedSliced(p, gen).then(function (w) {
+      if (!w) return false;
+      prepared[p.id] = { w: w, asked: askedOf(w) };
+      return true;
+    });
+  }
   /* What a guide was asked for, to see what is new since.  Not the names without their prefix ("~", issue #131):
      alpha 178 added one for most channels, and counting them as new read a 57,000-channel playlist's whole guide
      again on the first start, on a 1 GB TV already short of memory (issue #133).  They are asked for with the
@@ -1130,7 +1198,7 @@ var Epg = (function () {
     p = p || P();
     var first = p.id === P().id, srcs = sources(p), pid = first ? '' : p.id, gk = first ? 'main' : 'main@' + p.id;
     var ckey = 'epg:' + p.id, akey = 'epgAsked:' + p.id;
-    var sig = U.hash(JSON.stringify(srcs) + '|' + p.epgDays + '|' + p.nameMatch), gen = matchGen;
+    var sig = U.hash(JSON.stringify(srcs) + '|' + p.epgDays + '|' + p.nameMatch), gen = matchGen, lh = null, hit = null;
     return useHelper().then(function (h) {
       hMode = h;
       if (!h) return appCopy(ckey, sig, pid);
@@ -1139,10 +1207,18 @@ var Epg = (function () {
     }).then(function (c) {
       return Store.idbGet(akey).then(function (a) { return [c, a]; }, function () { return [c, null]; });
     }).then(function (ca) {
-      return wantedSliced(p, gen).then(function (w) {
-        if (!w) return null;                                           // a newer load began meanwhile
-        prepared[p.id] = { w: w, asked: askedOf(w) };
-        return ca;
+      // The matching remembered from the last start, when nothing it depends on changed: then not even the guide
+      // request needs working out (only if the guide is read again, needW).
+      return listHash(pid, gen).then(function (h) {
+        if (h === null) return null;                                   // a newer load began meanwhile
+        lh = h;
+        return loadMatch(p.id);
+      }).then(function (m) {
+        if (lh === null) return null;
+        hit = m && m.print === matchPrint(p, lh) ? m : null;
+        prepared[p.id] = hit ? { w: null, asked: hit.asked || [] } : null;   // never an older load's request
+        if (hit) return ca;
+        return needW(p, gen).then(function (ok) { return ok ? ca : null; });
       });
     }).then(function (ca) {
       if (!ca) return;
@@ -1162,7 +1238,7 @@ var Epg = (function () {
       var stale = !c || c.sig !== sig || added > 0 || (hours > 0 && age > hours * 3600e3) || (hours === -1 && !(loadXml.didStart || {})[p.id]);
       (loadXml.didStart = loadXml.didStart || {})[p.id] = true;
       if (!(c && c.sig === sig)) return decide();
-      return ingest(c, p).then(function (ok) { if (!ok) return; xmlReady = true; emit(null); return decide(); });
+      return ingest(c, p, hit, lh).then(function (ok) { if (!ok) return; xmlReady = true; emit(null); return decide(); });
       /* After the stored guide is in (or there is none): read it again when it is stale or a reload was asked
          for, unless the helper is away or something plays on a small TV. */
       function decide() {
@@ -1177,8 +1253,9 @@ var Epg = (function () {
         }
         var g = guard(gk, sig, force); if (!g) return;
         paused = null;
-        return work(srcs, null, g, sig, null, p).then(function (res) {
+        return needW(p, gen).then(function (ok) { return ok ? work(srcs, null, g, sig, null, p) : { stopped: true }; }).then(function (res) {
           g.done();
+          if (res.stopped) return;                                     // a newer load began meanwhile
           if (res.failed) {                                              // the helper kept the guide it had
             notice.kept = Object.keys(matched).length > 0;               // and it still has listings
             mainGuideFailure(notice, res.failed, (res.report || []).map(function (r) {
@@ -1193,7 +1270,7 @@ var Epg = (function () {
           setProgress(Object.assign({}, progress, { active: true, phase: 'save' }));
           res.at = res.at || Date.now(); res.sig = sig;
           Store.idbSet(akey, { sig: sig, h: prepared[p.id].asked });            // what this guide was asked for
-          var put = ingest(res, p);                                    // (its programmes tidied before they are stored)
+          var put = ingest(res, p, null, lh);                                    // (its programmes tidied before they are stored)
           if (!hMode) Store.idbSet(ckey, res);
           return put.then(function (ok) {
             if (!ok) return;                                           // a newer load took over
