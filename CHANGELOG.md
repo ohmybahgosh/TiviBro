@@ -6,6 +6,8 @@
 
 - **[All] Stop the channel when you leave the guide**: Settings > Playback > "Keep the channel playing in Settings and Search".  On (as before), the channel carries on in a corner of those screens.  Off, it stops when you leave the guide or Channels.
 
+- **[All] The guide no longer freezes TiviBro after it starts**: on a big channel list, matching the guide to the channels held the TV for up to 20 seconds at every start, the remote doing nothing.  It now works in small steps, is remembered between starts (done again only when the guide, the list or your edits change), and leaves out the groups and channels you hid: they are matched by guide id only, and by name once you show them again.
+
 ## 0.6.0 (alpha 298, 2026-12-09)
 
 Pre-release: expect rough edges, and keep a backup before installing.
