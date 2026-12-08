@@ -2025,7 +2025,9 @@ var Vod = (function () {
     progress: function (it) { return progressOf(it); }, where: function (it) { return whereOf(it); }, details: function (it, then) { return detailsOf(it, then); },
     isMine: function (it) { return E().myList.indexOf(key(it)) >= 0; }, isWatched: function (it) { return isWatched(idOf(it)); },
     open: function (it) { if (kind === 'series' && !it.ep) { toList(null, it); showFromHome = true; openSeries(it); setZone('items'); } else play(it, false); },
-    menu: function (it) { itemMenu(it); }, list: function (cid, it) { toList(cid, it); }, reload: function () { reloadNow(); }
+    menu: function (it) { itemMenu(it); }, list: function (cid, it) { toList(cid, it); }, reload: function () { reloadNow(); },
+    // The hero's Trailer button (vodhome.js heroButtons): the title's trailer when it has one, and playing it.
+    trailer: function (it) { return trailerOf(it); }, playTrailer: function (t) { watchTrailer(t); }
   };
 
   /* Reload movies and shows now (discussion #36): both lists again from the provider, past the helper's and this

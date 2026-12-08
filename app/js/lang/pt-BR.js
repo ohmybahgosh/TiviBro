@@ -4427,5 +4427,6 @@ I18n.add('pt-BR', {
   "choose": "escolher",
   "Cast": "Elenco",
   "Continue": "Continuar",
-  "{x}, stopped at {y}": "{x}, parado em {y}"
+  "{x}, stopped at {y}": "{x}, parado em {y}",
+  "▲  last shelf": "▲  última fileira"
 });

@@ -3851,5 +3851,6 @@ I18n.add('nl', {
   "close": "sluiten",
   "Cast": "Cast",
   "Continue": "Verder kijken",
-  "{x}, stopped at {y}": "{x}, gestopt bij {y}"
+  "{x}, stopped at {y}": "{x}, gestopt bij {y}",
+  "▲  last shelf": "▲  laatste rij"
 });

@@ -3838,5 +3838,6 @@ I18n.add('ar', {
   "close": "إغلاق",
   "Cast": "طاقم التمثيل",
   "Continue": "متابعة",
-  "{x}, stopped at {y}": "{x}، توقف عند {y}"
+  "{x}, stopped at {y}": "{x}، توقف عند {y}",
+  "▲  last shelf": "▲  آخر رف"
 });

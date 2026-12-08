@@ -3851,5 +3851,6 @@ I18n.add('tr', {
   "close": "kapat",
   "Cast": "Oyuncular",
   "Continue": "Devam et",
-  "{x}, stopped at {y}": "{x}, {y} noktasında durdu"
+  "{x}, stopped at {y}": "{x}, {y} noktasında durdu",
+  "▲  last shelf": "▲  son raf"
 });

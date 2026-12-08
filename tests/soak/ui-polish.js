@@ -81,6 +81,11 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('...▼ goes to the Channel row', r[1] >= 0, JSON.stringify(r));
   await ev(() => UI.press('back'));
 
+  // The Movies home: ▲ from the first shelf onto the hero's buttons, ◀ ▶ along them, ▼ back.
+  await ev(() => { if (Views.full && Views.exitFull) Views.exitFull(); Views.switchTab('movies'); }); await page.waitForTimeout(2500);
+  r = await ev(() => { UI.press('up'); const a = [...document.querySelectorAll('#vodHomeInfo .vh-btn')].map((x) => x.textContent + (x.classList.contains('sel') ? '*' : '')); UI.press('right'); const b = (document.querySelector('#vodHomeInfo .vh-btn.sel') || {}).textContent; UI.press('down'); return { a, b, after: !!document.querySelector('#vodHomeInfo .vh-btn.sel') }; });
+  ok('Movies: ▲ goes onto Play, ▶ to the next button, ▼ back to the shelves', r.a[0] === 'Play*' && r.b === r.a[1] && !r.after, JSON.stringify(r));
+
   // A provider show's page: its cast on the right, with initials.
   await ev(() => { if (Views.full && Views.exitFull) Views.exitFull(); Views.switchTab('shows'); }); await page.waitForTimeout(2500);
   await ev(() => { const x = Vod.allItems().filter((y) => y.kind === 'series')[0]; x.it.cast = 'Alex Rivera, Jordan Lee, Sam Okafor'; Vod.openItem(x); }); await page.waitForTimeout(3500);

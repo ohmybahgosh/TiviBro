@@ -3853,5 +3853,6 @@ I18n.add('de', {
   "close": "schließen",
   "Cast": "Besetzung",
   "Continue": "Weiterschauen",
-  "{x}, stopped at {y}": "{x}, angehalten bei {y}"
+  "{x}, stopped at {y}": "{x}, angehalten bei {y}",
+  "▲  last shelf": "▲  letztes Regal"
 });

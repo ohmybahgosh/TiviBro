@@ -1238,6 +1238,13 @@ body.focus-ring .media-tile.sel .media-art{box-shadow:0 0 0 5px var(--accent),0 
 #viewMedia .media-tile.sel .media-art{transform:none}
 /* Movies and Shows: the poster in focus lifts a little (a transform: cheap on a TV). */
 .vod-home .media-tile.sel .media-art{transform:translateY(-8px)}
+/* The hero's buttons (vodhome.js heroButtons): Play, Trailer, More; ▲ from the first shelf moves onto them. */
+.vh-btns{display:flex;gap:14px;margin-top:18px;text-shadow:none}
+.vh-btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 24px;border-radius:12px;background:rgba(232,236,248,.14);color:var(--text);font-size:22px;font-weight:600}
+.vh-btn.main{background:#e8ecf8;color:#0b0e1a}
+.vh-btn.sel{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #fff}
+.vh-play{width:0;height:0;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #0b0e1a}
+.vod-home.hero-on .media-tile.sel .media-art{transform:none;box-shadow:none}
 #viewMedia .media-tile-title,.vod-home .media-tile-title{margin-top:18px}
 .media-tile-year{font-size:19px;color:var(--dim);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-live .media-tile-year{color:var(--accent-text)}

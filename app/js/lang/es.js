@@ -3918,5 +3918,6 @@ I18n.add('es', {
   "choose": "elegir",
   "Cast": "Reparto",
   "Continue": "Seguir viendo",
-  "{x}, stopped at {y}": "{x}, parado en {y}"
+  "{x}, stopped at {y}": "{x}, parado en {y}",
+  "▲  last shelf": "▲  última fila"
 });

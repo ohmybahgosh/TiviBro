@@ -3838,5 +3838,6 @@ I18n.add('hr', {
   "close": "zatvori",
   "Cast": "Glumci",
   "Continue": "Nastavi",
-  "{x}, stopped at {y}": "{x}, zaustavljeno na {y}"
+  "{x}, stopped at {y}": "{x}, zaustavljeno na {y}",
+  "▲  last shelf": "▲  zadnja polica"
 });

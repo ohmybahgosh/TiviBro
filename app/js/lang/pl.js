@@ -3851,5 +3851,6 @@ I18n.add('pl', {
   "close": "zamknij",
   "Cast": "Obsada",
   "Continue": "Kontynuuj",
-  "{x}, stopped at {y}": "{x}, zatrzymano na {y}"
+  "{x}, stopped at {y}": "{x}, zatrzymano na {y}",
+  "▲  last shelf": "▲  ostatnia półka"
 });

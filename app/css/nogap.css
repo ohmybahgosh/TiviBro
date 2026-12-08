@@ -57,6 +57,8 @@
 .nogap .plex-badges{margin-bottom:-10px}
 .nogap .plex-btns > * + *{margin-left:16px}
 .nogap .media-shelf-title > * + *{margin-left:18px}
+.nogap .vh-btns > * + *{margin-left:14px}
+.nogap .vh-btn > * + *{margin-left:10px}
 .nogap .arrange-row > * + *{margin-left:18px}
 .nogap .on-meta > * + *{margin-left:14px}
 .nogap .on-track > * + *{margin-left:24px}

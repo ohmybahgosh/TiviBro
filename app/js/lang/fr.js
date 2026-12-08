@@ -3083,5 +3083,6 @@ I18n.add('fr', {
   "choose": "choisir",
   "Cast": "Distribution",
   "Continue": "Reprendre",
-  "{x}, stopped at {y}": "{x}, arrêté à {y}"
+  "{x}, stopped at {y}": "{x}, arrêté à {y}",
+  "▲  last shelf": "▲  dernière rangée"
 });

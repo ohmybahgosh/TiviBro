@@ -3838,5 +3838,6 @@ I18n.add('hi', {
   "close": "बंद करें",
   "Cast": "कलाकार",
   "Continue": "जारी रखें",
-  "{x}, stopped at {y}": "{x}, {y} पर रुका"
+  "{x}, stopped at {y}": "{x}, {y} पर रुका",
+  "▲  last shelf": "▲  आखिरी शेल्फ"
 });

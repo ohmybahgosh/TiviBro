@@ -3851,5 +3851,6 @@ I18n.add('it', {
   "close": "chiudi",
   "Cast": "Cast",
   "Continue": "Continua",
-  "{x}, stopped at {y}": "{x}, fermato a {y}"
+  "{x}, stopped at {y}": "{x}, fermato a {y}",
+  "▲  last shelf": "▲  ultima fila"
 });
