@@ -89,6 +89,8 @@ function answer(m) {
   }
   return null;
 }
+/* Looks a host up over DNS over HTTPS (the service chosen in Settings > Network), its IPv4 address, else its IPv6
+   one. */
 function viaHttps(host, cb, six) {
   var d = testDoh || (mode === 'custom' ? customDoh : DOH[mode]), hosts = d.hosts.slice(), q = question(host, six ? 28 : 1), why = null, answered = false;
   (function next() {

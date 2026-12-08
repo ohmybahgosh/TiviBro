@@ -78,6 +78,8 @@ var App = (function () {
       v.appendChild(a); v.appendChild(U.el('span', 'pv', text)); v.appendChild(b);
       return v;
     }
+    /* Draws the playlist form (first start, Add a playlist, or Edit): the type, its fields, the language row on a
+       brand-new TV, and the buttons to test and save it. */
     function render() {
       setupEl.classList.remove('loadscreen');
       setupEl.innerHTML = '';
@@ -96,6 +98,8 @@ var App = (function () {
         if (firstDraw) f = 1;
       }
       firstDraw = false;
+      /* One field of the playlist form: the type picker, or a text box with its label (server, username, password,
+         link). */
       function row(label, key, type) {
         var d = U.el('div', 'field'), l = U.el('label', '', label);
         d.appendChild(l);
@@ -290,6 +294,8 @@ var App = (function () {
       Store.saveSettings(); Net.setDns(); render();
       if (s.dns === 'custom' && !s.dnsServer) Settings.dns.ask(render);
     }
+    /* Tries the playlist form's details (Connect): logs in, reads the channel list, and saves and opens the playlist
+       when it works, or says what went wrong. */
     function connect() {
       if (!useLink()) return;
       msg.className = 'msg'; msg.textContent = 'Connecting…';
@@ -392,6 +398,8 @@ var App = (function () {
     return true;
   }
   var keptFiles = false;
+  /* Starts TiviBro with a loaded channel list: the guide, reminders, recording rules, the phone, the box's extras,
+     and the screen to open on.  fromCache: the list came from the copy kept on the TV. */
   function start(data, fromCache) {
     noteVod(Store.playlist, data);
     if (typeof RecRules !== 'undefined') RecRules.start();      // recording rules: swept once the lists are in, then every half hour
@@ -562,6 +570,8 @@ var App = (function () {
     if (parts.length > 1 || skipped.length) Log.info('app', 'Playlists in the lists: ' + parts.join(', ') + ' (' + Library.count() + ' channels of at most ' + multiMax() + (memSafe() ? ', memory-safe' : '') + ')' +
       (skipped.length ? '; not in yet: ' + skipped.join(', ') : ''));
   }
+  /* Loads the other playlists that are on, one after the other, leaving out ones too big for this TV.  gen: a newer
+     start makes this one stop. */
   function openOthers(gen) {
     var list = Store.others(), chain = Promise.resolve(), fresh = false;
     list.forEach(function (p) {
@@ -672,6 +682,8 @@ var App = (function () {
      runs) waits for that one, with nothing loaded twice (issue #25).
      id: another playlist that is on (several playlists on); the first playlist when not given. */
   var reloading = null;
+  /* Reloads the channel list now (manual) or on schedule, keeping the screens where they were.  id: another
+     playlist's. */
   function refresh(manual, id) {
     if (id && id !== Store.settings.active) return refreshOther(manual, id);
     if (reloading) { if (manual) U.toast('Already reloading the channels'); return reloading; }
@@ -803,6 +815,8 @@ var App = (function () {
     if (was !== 0) { p.plRefresh = 0; Store.upsertPlaylist(p); Log.warn('app', 'Set ' + (p.name || 'the playlist') + ' to reload only when asked, so it does not close TiviBro again'); }
     return { p: Store.normalize(p), how: busy.how, n: n, was: was };
   }
+  /* After TiviBro closed several times while loading or reloading a playlist: opens the list kept from before (or a
+     safer way), and says what happened. */
   function guarded(g) {
     var p = g.p, name = p.name || 'this playlist';
     if (Store.settings.active !== p.id) return open(Store.playlist);
@@ -862,6 +876,8 @@ var App = (function () {
     Net.start(15000).then(function (port) { setTimeout(function () { open(p); }, port ? 0 : 5000); });
   }
 
+  /* Opens a playlist's channel list: the copy kept from the last load when there is one (fast), else a fresh load
+     from the provider. */
   function open(p) {
     loading(I18n.t('Loading {x}…', { x: p.name || I18n.t('channels') }));
     // Said before the read, so a report from a TV that closed while reading a big list shows it was then (issue #153).
@@ -1032,6 +1048,8 @@ var App = (function () {
     ]);
   }
 
+  /* TiviBro's start: the language, the settings and edits from storage, the helper, then the playlist (or the first
+     screen when there's none). */
   function boot() {
     loading('Starting…');
     Log.info('app', 'TiviBro ' + TIVIBRO_VERSION + ' starting.  ' + navigator.userAgent);

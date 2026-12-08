@@ -421,6 +421,8 @@ function vodItems(L, cat, cb, max, from) {
    the shows other players list, and the movie module has only a few marked as series (issue #113: 58 of a
    category's thousand).  A portal without it (an error or nothing at all) keeps the movie module's shows. */
 function seriesOf(L) { var V = vodOf(L); return V.series || (V.series = { own: null, cats: null, catsAt: 0, lists: {} }); }
+/* A Stalker portal's shows categories: from its own shows module when it has one, else the movie module's (its shows
+   are among the movies).  Kept for a while. */
 function seriesCats(L, cb) {
   var S = seriesOf(L);
   if (S.own === false) return vodCats(L, cb);
@@ -481,6 +483,7 @@ function showItems(L, cat, cb, max, from, log) {
    folders never read never could be).  The first SEARCH_PAGES pages; kept as a list of their own, so playing one
    finds its link (findItem), and only the last SEARCH_KEEP searches are kept.  type: 'vod' or 'series'. */
 var SEARCH_PAGES = 3, SEARCH_KEEP = 8;
+// Searches a Stalker portal for movies or shows (its own search, three pages), keeping the last few searches.
 function searchItems(L, type, text, cb) {
   var V = type === 'series' ? seriesOf(L) : vodOf(L), key = 'search:' + text.toLowerCase(), hit = V.lists[key], out = [];
   if (hit && Date.now() - hit.at < VOD_FOR) return cb(null, hit.items);
@@ -552,6 +555,8 @@ function epRows(rows, season, where) {
     return { id: id, episode_num: n, title: epTitle(r, n), container_extension: extOf(r.cmd), season: season, info: { plot: r.description ? String(r.description).slice(0, 600) : '' } };
   });
 }
+/* A Stalker show's seasons and episodes: from its module's list, or the other module when that one has none, each
+   episode with its season's command. */
 function seasons(L, x, cb, alt, log) {
   var type = alt || (x.module === 'series' ? 'series' : 'vod');
   allPages(L, { type: type, action: 'get_ordered_list', movie_id: x.id, season_id: 0, episode_id: 0, category: alt ? '*' : x.cat || '*', fav: 0 }, function (e, rows, js) {
@@ -601,6 +606,8 @@ function seasons(L, x, cb, alt, log) {
     }
   });
 }
+/* Answers Xtream's player_api.php actions from a Stalker portal's movies and shows (categories, lists, search,
+   counts, a title's info and a show's seasons), so the app reads a portal as it reads an Xtream panel. */
 function xc(L, q, res, ALLOW, log) {
   var a = String(q.action || ''), cat = q.category_id ? String(q.category_id) : '*', max = Math.max(0, Math.min(50000, +q.max | 0)), from = Math.max(0, Math.min(1e6, +q.from | 0));
   function fail(e) { send(res, ALLOW, e.auth ? 401 : 502, { error: e.message }); }
@@ -792,6 +799,8 @@ function vodLinkOf(js) {
   var to = js && typeof js === 'object' ? (linkOf(js.cmd) || linkOf(js.url)) : linkOf(js);
   return to && !/^https?:\/\/localhost[:\/]/i.test(to) ? to : '';
 }
+/* Plays a Stalker portal movie or episode: gets its link from the portal (an episode from its season's command and
+   number) and relays it. */
 function vodPlay(L, id, res, ALLOW, log, port, ext) {
   var em = /^e(\d+)x([A-Za-z0-9_-]+)$/.exec(id);
   if (em) {
@@ -986,6 +995,8 @@ function expiry(L, cb, log) {
   });
 }
 
+/* The Stalker routes (/stalker/...): the channel list, a channel's link, the guide, catch-up, movies and shows as
+   Xtream answers, and the login progress, each for the login in ?stb=. */
 function handle(req, res, ALLOW, log, port) {
   var u = URL_.parse(req.url, true), route = u.pathname;
   if (req.method === 'POST' && route === '/stalker/channels') {

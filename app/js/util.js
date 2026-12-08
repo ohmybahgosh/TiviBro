@@ -117,6 +117,8 @@ var U = (function () {
   //   err.kind: 'timeout' | 'network' (unreachable, DNS, or blocked by CORS) | 'http' | 'parse'
   //   err.status, err.body (first 300 chars), err.via ('helper' | 'direct'), err.ms
   var reqId = 0;
+  /* Every web request the app makes: through the helper when it's on (or straight to the server), with a timeout, the
+     provider's headers and readable errors, and it notes failures for Provider status. */
   function request(url, opts) {
     opts = opts || {};
     var id = ++reqId, t0 = Date.now();

@@ -40,6 +40,8 @@ var OnNow = (function () {
   }
   function signature(rs) { return rs.map(function (r) { return r.id + ':' + r.items.map(function (g) { return g.m.id + '@' + g.c.k + (g.m.logo ? 'L' : ''); }).join(','); }).join('|'); }
 
+  /* Draws the On now screen: rows of what's on now and next by kind (sports, movies, news and the rest), keeping the
+     focus on the same programme when it comes again. */
   function render(force) {
     if (!built) return;
     var rs = data(), s = signature(rs);
@@ -122,6 +124,7 @@ var OnNow = (function () {
     times();
     hints();
   }
+  // Draws the On now screen's top: the focused programme's backdrop, title, channel, times and description.
   function hero() {
     var g = current(), info = $('onInfo'), bd = $('onBd');
     info.innerHTML = '';

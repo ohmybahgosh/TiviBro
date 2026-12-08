@@ -55,6 +55,7 @@ function rulesOf(c, sourceIds, cb) {
   M().series(sourceIds, function (sid, next) { c.readShard(M().headName(sid), function (e, head) { if (e) return next(e); out[sid] = head.rules || []; next(); }); }, function (e) { cb(e, out); });
 }
 
+// Applies a correction to My media files after its preview, checking the library hasn't changed since.
 function run(catalog, q, cb) {
   catalog.serial(function (done) {
     var now = Date.now(), revision = catalog.revision;
@@ -76,6 +77,8 @@ function run(catalog, q, cb) {
     });
   }, cb);
 }
+/* Shows what a correction to My media files would change before it's applied: each file's name and kind before and
+   after, and which ones it can't apply to. */
 function preview(catalog, ctx, q, now, done) {
   var selected = q.handles || [], normalized = fields(q.fields), rule = null, removed = [], patches = [], invalid = null;
   if (!Array.isArray(selected) || selected.length > 1000) return done(error('Select at most 1,000 files at a time.'));

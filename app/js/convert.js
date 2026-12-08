@@ -149,6 +149,8 @@ var Convert = (function () {
     var c = Caps.probe();
     return typeof mpegts !== 'undefined' && c.mse && c.mse.ac3 && (!video || c.mse[video] !== false) ? 'ts' : 'mkv';
   }
+  /* Decides whether a movie goes through the converter: when its sound is one the TV can't play, or Audio sync or
+     Dialogue boost needs it.  Resolves to the converter's address and settings, or null to play it as it is. */
   function plan(o) {
     if (!on() || !base() || !o || !o.url || !/^https?:/i.test(o.url)) return Promise.resolve(null);
     var m = o.media || {}, known = m.audio && m.audio.length ? m.audio : null, c = Caps.probe();

@@ -13,6 +13,8 @@ function decode(b){
   if(length>=2&&b[p]===255&&b[p+1]===254)return b.toString('utf16le',p+2,end).slice(0,512);
   return b.toString('utf8',p,end).slice(0,512);
 }
+/* Reads a QuickTime or MP4 file's chapters, from its chpl list or a chapter text track, with read() for parts not in
+   b. */
 function inspect(b,read,cb){
   var selected=null,tracks=[],references=[],root={start:0,end:b.length},chpl=null;
   try{

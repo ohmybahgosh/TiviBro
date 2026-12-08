@@ -4,6 +4,8 @@
    rate-limit behaviour testable.  ES5 / Node 0.12. */
 'use strict';
 var crypto = require('crypto');
+/* Keeps TMDB answers for My media in memory (by size and count, per credential), and lets only a few requests run at
+   once. */
 function create(read, opts) {
   opts = opts || {};
   var now = opts.now || Date.now, later = opts.later || setTimeout, cache = {}, bytes = 0, queue = [], active = 0;
@@ -22,6 +24,7 @@ function create(read, opts) {
   function pump() {
     while (active < limit && queue.length) { var job = queue.shift(); if (job.cancelled) continue; active++; run(job); }
   }
+  // Runs one queued TMDB request, retrying twice on 429 (too many requests), then the next.
   function run(job) {
     job.transport = read(job.url, job.headers, function (e, r) {
       active--;

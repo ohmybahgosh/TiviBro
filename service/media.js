@@ -181,6 +181,7 @@ function browseBody(id, start) {
     '<u:Browse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1"><ObjectID>' + escapeXml(id) + '</ObjectID><BrowseFlag>BrowseDirectChildren</BrowseFlag><Filter>*</Filter>' +
     '<StartingIndex>' + start + '</StartingIndex><RequestedCount>' + PAGE + '</RequestedCount><SortCriteria></SortCriteria></u:Browse></s:Body></s:Envelope>';
 }
+// Reads a DLNA Browse answer (DIDL-Lite) into its folders and video items, with each item's address, size and length.
 function parseBrowse(raw) {
   var r = /<Result>([\s\S]*?)<\/Result>/i.exec(raw), didl = r ? unescapeXml(r[1]) : '', items = [];
   var re = /<(container|item)\b([^>]*)>([\s\S]*?)<\/\1>/g, m;
@@ -243,6 +244,8 @@ function safeMovieFolder(folder, files) {
   var stem = str(files[0].file).replace(/\.[a-z0-9]+$/i, '');
   return /^(video|movie|film|main|feature|x)$/i.test(stem) || /^.+\(\d{4}\)\s*$/.test(folder) ? folder : '';
 }
+/* Scans a DLNA server for My media: walks its folders a few at a time (it can stop and carry on next time from where
+   it got to), collecting video files with their folders. */
 function scanDlna(source, cb) {
   var control = str(source.control);
   if (!/^https?:\/\//i.test(control)) return cb(failure('address'));
@@ -333,6 +336,8 @@ function webdavBase(source) {
   if ((u.protocol !== 'http:' && u.protocol !== 'https:') || !u.hostname) return null;
   return { origin: u.protocol + '//' + u.host, key: originKey(u), path: u.pathname || '/' };
 }
+/* Scans a WebDAV share for My media: walks its folders a few at a time (it can stop and carry on next time),
+   collecting video files with their folders. */
 function scanWebdav(source, cb) {
   var base = webdavBase(source);
   if (!base) return cb(failure('address'));
@@ -494,6 +499,8 @@ function dropboxSegments(rootLower, rootDepth, e) {
   if (segs.length !== lower.split('/').filter(function (x) { return x !== ''; }).length) return null;
   return segs.slice(rootDepth);
 }
+/* Makes a Dropbox or Google Drive file listing into My media's scan result: the video files in the folder, their
+   folders and what was skipped. */
 function dropboxResult(source, entries, partial, errors) {
   var gd = source.type === 'gdrive';
   var rootLower = gd ? '' : Dropbox.folderPath(source.root).toLowerCase(), rootDepth = rootLower ? rootLower.split('/').length - 1 : 0;
@@ -531,6 +538,7 @@ function dropboxResult(source, entries, partial, errors) {
   });
   return { movies: movies, files: discovery(source) ? discovered : undefined, partial: partial, errors: errors, skipped: skipped };
 }
+// Scans a Dropbox folder for My media: lists it (carrying on from where the last scan stopped) and makes the result.
 function scanDropbox(source, cb) {
   if (!str(source.refresh)) return cb(failure('login', source));
   var saved = source._continuation || {}, deadline = Date.now() + SCAN_MS;
@@ -607,6 +615,8 @@ function resolveGdrive(source, path, cb) {
               when anything inside does; others when a folder is added or renamed at the top).
      DLNA     the server's SystemUpdateID, which goes up on any change (Plex, Jellyfin, Emby, MiniDLNA). */
 function fingerprint(lines) { return require('crypto').createHash('sha1').update(lines.sort().join('\n')).digest('hex').slice(0, 20); }
+/* Checks quickly whether a My media source changed since the last scan (a Dropbox cursor, a share's listing, a
+   server's update id), so an unchanged one isn't scanned again. */
 function changeCheck(source, prev, cb) {
   prev = str(prev);
   var type = source && source.type;
@@ -687,6 +697,8 @@ function parseDevice(xml, location) {
   }
   return null;
 }
+/* Finds DLNA media servers on the local network (SSDP M-SEARCH), for ms milliseconds, and calls back with what
+   answered. */
 function discover(cb, ms) {
   var found = {}, sock, closed = false;
   function finish() {
@@ -755,6 +767,8 @@ function keepScan(result, continuation, source) {
   return handle;
 }
 function withoutFiles(r) { var out = {}; Object.keys(r).forEach(function (k) { if (k !== 'files') out[k] = r[k]; }); out.fileCount = r.files ? r.files.length : 0; return out; }
+/* The My media library routes (/media/library/...): query, details, edits, progress, continue watching, chapters and
+   the rest, on the library kept on the TV. */
 function libraryRequest(kind, q, req, res, ALLOW, log) {
   catalog(function (e, lib) {
     if (e) return send(res, ALLOW, 507, { error: 'STORAGE_UNAVAILABLE', message: 'The TV could not open the media library.' });
@@ -805,6 +819,8 @@ function libraryRequest(kind, q, req, res, ALLOW, log) {
     });
   });
 }
+/* /media/scan: starts or carries on a scan of a My media source (from where the last one stopped), reports its
+   progress and applies what it found. */
 function scanRequest(q, req, res, ALLOW, log) {
   var t0 = Date.now(), host = hostOf(q.source), mode = q.source && q.source.contentMode || 'movies', discovering = mode === 'automatic' || mode === 'shows';
   var begin = function () {
@@ -917,6 +933,8 @@ function protoNamed(q) {
     return Object.prototype.hasOwnProperty.call(PROTO_NAMES, k) || (typeof v === 'string' && Object.prototype.hasOwnProperty.call(PROTO_NAMES, v));
   });
 }
+/* The My media routes (/media/...): the library, subtitles, Dropbox, Google Drive and network shares, each read from
+   a POST body of a size that fits it. */
 function handle(req, res, ALLOW, log) {
   var route = req.url.split('?')[0];
   var libraryRoute = /^\/media\/library\/(query|detail|edit|migrate|progress|continue|chapters|source|adopt|resolve|status|sidecar)$/.exec(route);

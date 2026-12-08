@@ -2,6 +2,7 @@
    with source credentials and never accepts a full video body as a chapter response.  ES5. */
 'use strict';
 var http=require('http'),https=require('https'),URL_=require('url'),Chapters=require('./media-chapters');
+// Reads a remote video file's chapters by fetching only the parts that hold them (MKV or MP4), within ten seconds.
 function inspect(url,size,ext,cb) {
   var end=Date.now()+10000;
   function read(offset,length,next) {

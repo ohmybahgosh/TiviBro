@@ -20,6 +20,8 @@ function context(ancestors) {
   }
   return c;
 }
+/* Works out what a video file is from its name and folders: a movie, or a show's episode with its season and numbers,
+   with what told it so (evidence) and what needs a look (review).  overrides: the viewer's own corrections. */
 function classify(observation, options, overrides) {
   var o = observation || {}, opts = options || {}, file = text(o.basename || o.file), stem = base(file);
   var c = context(o.ancestors || []), r = { kind: 'movie', title: title(stem), season: null, numbers: [], order: null, showTitle: null, evidence: [], review: [] };

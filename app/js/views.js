@@ -244,6 +244,8 @@ var Views = (function () {
 
   // Only what changed: writing the same words again still makes the TV lay the row out again.
   function txt(el, s) { s = s == null ? '' : String(s); if (el.textContent !== s) el.textContent = s; }
+  /* Draws one row of the Channels list: number, logo, name, what's on now with its progress, and the marks (favorite,
+     catch-up, recording, playing).  Reuses the row's elements. */
   function renderChan(row, c) {
     if (!row._n) {
       row._num = U.el('span', 'num'); row._img = U.el('img', 'logo');
@@ -418,6 +420,8 @@ var Views = (function () {
     return { h: h * 60, s: s, l: l };
   }
   function hueGap(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+  /* The colours for programme kinds in the guide (movies, sports, news, kids): the theme's own where they differ
+     enough from the accent, else from the default set. */
   function kindColours(pal, acc) {
     var own = pal ? [pal.accent2, pal.warn, pal.air, pal.ok] : [];
     var pool = own.concat(KIND_DEFAULT, KIND_MORE).map(function (c) { return { c: c, x: hsl(c) }; })
@@ -442,6 +446,8 @@ var Views = (function () {
     return out;
   }
   function palette(id) { var p = PALETTES[id]; if (!p) return null; var o = {}; V.forEach(function (k, i) { o[k] = p[i]; }); return o; }
+  /* Applies the look: the theme's colours (or your accent), text size, the background and the other Appearance
+     settings, as CSS variables and body classes. */
   function applyLook() {
     var pal = palette(Store.settings.palette), root = document.documentElement.style;
     // A full theme sets every colour; your own mix leaves app.css's (and body.theme-*) to it.
@@ -544,6 +550,7 @@ var Views = (function () {
   }
 
   var IDLE = 10 * 60000;
+  // The reminder that's due now (or snoozed until now), taken off the list, or null.
   function dueReminder(now) {
     var rem = Store.edits.reminders, before = (+Store.settings.remindBefore || 0) * 60000;
     for (var i = 0; i < rem.length; i++) {
@@ -613,6 +620,7 @@ var Views = (function () {
     U.toast(RAW(I18n.t('{x} is no longer in the guide', { x: r.t }) + (x.now ? '.  ' + I18n.t('The channel lists {x} now.', { x: x.now }) : '')), 7000);
     return 'gone';
   }
+  // Opens TiviBro on a reminder's channel (from its alert's Watch), taking the reminder off the list.
   function openReminder(q) {
     var now = Date.now(), rem = Store.edits.reminders;
     // A snoozed reminder's alert carries its snoozed time (remind.js alertAt).
@@ -755,6 +763,8 @@ var Views = (function () {
     previewDeb();
   }
 
+  /* The Channels screen's info for the focused channel: the preview card, what's on now with its progress, and the
+     next three programmes. */
   function updateInfo() {
     var c = chansVL && chansVL.current();
     var now = $('infoNow'), next = $('infoNext');
@@ -874,6 +884,8 @@ var Views = (function () {
     if (t === 'settings' && tab !== 'settings') return Parental.gate('settings', null, function () { doSwitch(t); });
     doSwitch(t);
   }
+  /* Changes the screen (tab): leaves the one before (stops its work), builds and shows the new one, and puts the
+     remote's buttons on it. */
   function doSwitch(t) {
     if (lvis && t !== 'live') endListVis(true);
     if (tab === 'media' && t !== 'media') Media.leave();
@@ -1032,6 +1044,8 @@ var Views = (function () {
   // Settings > Left and Right in the channel list: a page up and down (chanLR 'page') instead of the groups.
   function pageLR() { return Store.settings.chanLR === 'page'; }
   function openNav() { tabBar(function () { UI.setHandler(liveKeys); setZone(liveZone); }); }
+  /* Remote buttons on the Channels screen: the group and channel lists, numbers to zap, the preview, moving a channel
+     and the colour buttons. */
   function liveKeys(a) {
     if (pick) return pickKeys(a);
     if (lvis) return listVisKeys(a);
@@ -1085,6 +1099,8 @@ var Views = (function () {
     groupsVL.select(i); showGroup(gid); setZone('channels');
   }
   function leaveTo(t) { if (full) exitFull(true); switchTab(t); }
+  /* Does a remote button's action (channel list, quick menu, guide, record, favorite and the rest) on the screen it
+     was pressed on. */
   function runAction(act, ctx) {
     var c = ctxChannel(ctx);
     switch (act) {
@@ -1163,6 +1179,8 @@ var Views = (function () {
      (the TV's own list only has a language).  A commentary or a described track says so. */
   var CODEC_NAMES = { ac3: 'Dolby Digital', eac3: 'Dolby Digital Plus', truehd: 'Dolby TrueHD', dts: 'DTS', aac: 'AAC', mp3: 'MP3', mp2: 'MP2', flac: 'FLAC', opus: 'Opus', vorbis: 'Vorbis', mlp: 'MLP' };
   function chName(n) { return n >= 8 ? '7.1' : n === 7 ? '6.1' : n === 6 ? '5.1' : n === 2 ? 'stereo' : n === 1 ? 'mono' : n ? n + ' channels' : ''; }
+  /* The audio track menu: each track with its language and channels (5.1, stereo), or the file's tracks through the
+     converter. */
   function audioMenu() {
     var tracks = Player.audioTracks();
     if (tracks.length < 2) return fileAudio();
@@ -1242,6 +1260,8 @@ var Views = (function () {
     else if (a === 'ok' || a === 'back' || a === 'hold') endMove();
     return true;
   }
+  /* Remote buttons when picking a channel from the list (for Multiview, a backup or the like): up and down, pages, OK
+     to pick. */
   function pickKeys(a) {
     if (a === 'up') chansVL.move(-1, true);
     else if (a === 'down') chansVL.move(1, true);
@@ -1437,6 +1457,8 @@ var Views = (function () {
     if (live) { nx.appendChild(U.el('small', '', T('Up next') + '  ·  ' + U.hhmm(nn.next.s))); nx.appendChild(U.el('b', '', nn.next.t)); }
     else nx.textContent = T('Next') + '  ' + U.hhmm(nn.next.s) + '  ' + nn.next.t;
   }
+  /* Shows or hides the info panel over a full screen channel or movie: name, programme, times, progress and the
+     buttons.  ch: the channel it's about when not the one playing. */
   function osd(show, ch) {
     if (!full) return;
     if (mode !== 'vod') $('osdName')._logo = '';   // a channel's name goes there instead
@@ -1496,6 +1518,8 @@ var Views = (function () {
   /* What every button does right now, at the bottom of the info panel.  Follows the remote map,
      and each chip can be clicked with the Magic Remote pointer. */
   function behindLive() { if (mode !== 'live' || !(lw || Player.tshift)) return null; var w = Player.liveWindow(); return w && w.behind > (Player.tshift ? 10 : 4) ? w : null; }
+  /* The button hints along the bottom of the info panel, by what's playing (a channel, a movie, a recording, live
+     pause), at most six, then "+N more on Info". */
   function osdLegend() {
     var el = $('osdKeys'), items = [];
     function chip(key, label, color) { items.push([key, label, color]); }
@@ -1653,6 +1677,8 @@ var Views = (function () {
     else if (mode === 'catchup' && cu) { var dur = (cu.p.e - cu.p.s) / 1000, base = cu.pending != null ? cu.pending : cu.off + Player.position; cuSeek(f * dur - base); }
   });
 
+  /* Remote buttons while a channel or movie is full screen: zapping, the info panel, the quick menu, live pause,
+     seeking, subtitles, audio and the colour buttons, by what each is set to in Settings > Remote and buttons. */
   function fullKeys(a) {
     if (overlay) return overlayKeys(a);
     // Paused to the USB drive (the picture let go): OK or Play carries on, Back or Stop is live again.
@@ -1777,6 +1803,8 @@ var Views = (function () {
     $('ovTitle').textContent = '◀  ' + L.groupName(ovGroup) + '  ▶';
     ovVL.setItems(list, Math.max(0, i));
   }
+  /* Remote buttons in the channel list over full screen: up and down the channels, ◀ ▶ through the groups, OK to
+     watch. */
   function overlayKeys(a) {
     if (a === 'up') ovVL.move(-1, true);
     else if (a === 'down') ovVL.move(1, true);
@@ -1837,6 +1865,8 @@ var Views = (function () {
     }
     return bar._tl;
   }
+  /* Draws the info panel's timeline for live pause, rewind or a recording: how far back you are, the live edge and
+     the scrub point. */
   function drawTimeline(tl) {
     var o = $('osd'), bar = $('osdBar').parentNode, e = tlEls();
     o.classList.toggle('tl', !!tl); o.classList.toggle('scrub', !!(tl && scrub));
@@ -2022,6 +2052,8 @@ var Views = (function () {
     el.appendChild(U.el('div', 'ts-hint', T('OK or ▶  carry on from here  ·  Back  live')));
     el.classList.remove('hidden');
   }
+  /* Pauses a live channel: stops the player, opens the live pause copy on the drive, and shows the paused card until
+     it can play from it. */
   function livePause() {
     if (mode !== 'live' || !playing || !full || tsh || Player.tshift || !tsOn()) return false;
     var c = playing;
@@ -2052,6 +2084,7 @@ var Views = (function () {
     return true;
   }
   function backFromPause() { var c = tsh && tsh.c; tsEnd(); Player.stop(); afterTs(function () { if (c && playing && playing.k === c.k) startChannel(c, !full, function () { osd(true); }); }); }
+  // Carries on a paused live channel from the live pause copy, once its first piece is there.
   function tsResume() {
     if (!tsh) return;
     if (!tsh.id) { tsh.resume = true; return; }
@@ -2266,6 +2299,8 @@ var Views = (function () {
   var fo = null, foSwitching = false, foFailed = {};
   // The player reports from inside its own retry code: act once it has finished with this channel.
   function downSoon() { var c = playing; setTimeout(function () { if (playing === c) channelDown(); }, 0); }
+  /* A channel that won't play: tries its other versions (FHD, HD, SD) one after the other when Settings > Playback >
+     Backups allows it, and says which one it moved to. */
   function channelDown() {
     var how = Store.settings.backups || 'auto', c = playing, now = Date.now();
     if (how === 'off' || mode !== 'live' || !c || document.body.classList.contains('mv')) return;
@@ -2360,6 +2395,7 @@ var Views = (function () {
       if (!verr.classList.contains('hidden')) errorShown(msg);
     }, function (e) { errSent = ''; U.toast(T('The report could not be sent ({x}).  Settings > System > Report a problem sends it from your phone.', { x: (e && e.message) || T('no connection') }), 9000); });
   }
+  // Shows the player's state on screen: the spinner, Tuning or Loading, the error card and the slow-start question.
   function onPlayerState(s, msg) {
     // The question about a slow start goes once the channel plays, or another one is picked.
     if (slowOpen && (s === 'playing' || playing !== slowOpen)) { slowOpen = null; if (UI.modalOpen) UI.close(); }
@@ -2398,6 +2434,7 @@ var Views = (function () {
     if (secs > 0) peekT = setTimeout(function () { peekUntil = 0; if (Player.stats) onStats(Player.stats); else meter.classList.add('hidden'); }, secs * 1000 + 50);
     if (Player.stats) onStats(Player.stats); else U.toast('No stream playing');
   }
+  // Updates the buffer meter (and Buffering n%) from the player's stats, shown full screen or always as set.
   function onStats(x) {
     // A plain refill shows how far along it is, so a long one doesn't look stuck.
     if (spinPlain && x.state === 'buffering' && x.target) spinText.textContent = T('Buffering  {n}%', { n: Math.min(99, Math.round(100 * x.ahead / x.target)) });
@@ -2523,6 +2560,8 @@ var Views = (function () {
   /* A Kids profile's options for a channel: what it is and how it plays, and Favorites (its own), never the lists'
      order, names, groups or guide. */
   function kidsRows(rows) { return typeof Profiles !== 'undefined' && Profiles.kids() ? rows.filter(function (x) { return x && x.tab !== 'Organize' && x.tab !== 'Guide'; }) : rows; }
+  /* Hold OK on a channel: its menu rows (favorite, hide, rename, move, lock, guide pick, player, record, remind and
+     the rest), by what's true of it and the group it's in. */
   function chanItems(c, gid) {
     var hidden = !!Store.edits.hiddenChannels[c.k];
     var renamed = !!Store.edits.renames[c.k];
@@ -2667,6 +2706,8 @@ var Views = (function () {
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
     reconnect: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>'
   };
+  /* The quick menu's buttons for what's playing: pause, rewind, record, from the start, the guides, favorite,
+     versions, Multiview, sound, subtitles, picture and the rest, less the ones hidden in Settings. */
   function qpActions() {
     var c = playing, a = [], nn = c && Epg.nowNext(c), now = Date.now(), off = Store.settings.qpHidden || {};
     function add(id, it) { if (!off[id]) { it.id = id; a.push(it); } }
@@ -2757,6 +2798,8 @@ var Views = (function () {
      video plane, and some TVs then keep the picture as it was, which the menu says. */
   var ASPECT_SUB = { contain: 'the picture\'s own shape', fill: 'stretched to the screen', cover: 'fills the screen, edges cropped', '4:3': 'shown 4:3, bars at the sides',
     '14:9': 'a little wider than 4:3, thin bars at the sides', '16:9': 'a squashed 16:9 picture sent as 4:3', '21:9': 'a 2.35:1 film fills the screen, sides cropped', stretch43: 'a 4:3 picture stretched wide' };
+  /* The picture menu (aspect ratio): each shape, how it looks on this picture, and whether it's this channel's own or
+     the default. */
   function pictureMenu() {
     var c = aspectTarget(), own = c && Store.edits.display && Store.edits.display[c.k], what = mode === 'vod' ? 'video' : 'channel';
     var tv = Player.engine === 'TV player', on = Player.displayFor(c), looks = {};
@@ -2838,6 +2881,8 @@ var Views = (function () {
     $('qpanel').classList.add('hidden');
     if (full) UI.setHandler(fullKeys);
   }
+  /* Draws the quick menu (OK while watching): the channel and programme with its progress, the row of quick actions,
+     the recent channels and the button hints. */
   function renderPanel() {
     if (!qp) return;
     var el = $('qpanel'), c = playing, nn = c && Epg.nowNext(c), now = Date.now();
@@ -3184,6 +3229,8 @@ var Views = (function () {
     if (a.detail) out.detail = quickDetail(String(a.detail), c);
     return out;
   }
+  /* The subtitles menu while watching: the tracks, Find subtitles, Load a subtitle file, size, place, delay and the
+     other subtitle settings. */
   function subtitleMenu() {
     var tr = subtitleTracks().filter(function (t) { return mode === 'vod' || t.kind === 'subtitles'; });
     var settings = [], list = [];
@@ -3291,6 +3338,8 @@ var Views = (function () {
     return v ? (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' ms' : 'as sent';
   }
 
+  /* Hold OK while watching: the player's options as tabs (sound and picture first, then the channel's own rows), plus
+     Back to live or Restart for catch-up and movies. */
   function playerMenu() {
     var items = [];
     /* As tabs (UI.menu): Sound and picture first, what you reach for while watching, with Dialogue boost on top;
@@ -3338,6 +3387,8 @@ var Views = (function () {
     return out;
   }
 
+  /* Hold OK on a group: copy its channels to a group, rename, hide, lock, move, delete (your own groups) and the
+     guide options. */
   function groupMenu(g) {
     if (!g || (typeof Profiles !== 'undefined' && Profiles.kids())) return;   // a Kids profile changes no groups
     var custom = L.isCustom(g.id), virtual = L.isVirtual(g.id);
@@ -3573,6 +3624,7 @@ var Guide = (function () {
 
   /* Guide row size (Settings > Guide): taller rows with bigger text, for smaller TVs and across the room. */
   var ROW_SIZES = { m: 100, l: 112, xl: 124 }, GROUP_ROWS = { m: 70, l: 78, xl: 86 }, built = false;
+  // Builds the guide's rows and sizes them for the screen and the Guide row size setting.
   function build() {
     ROW = ROW_SIZES[Store.settings.guideRows] || 100;
     VIS = Math.max(3, Math.floor(body.clientHeight / ROW) || 6);
@@ -3892,6 +3944,8 @@ var Guide = (function () {
   function isPlaying(c) { var p = Views.playing; return !!(p && c && p.k === c.k && Views.mode === 'live'); }
   function previewing() { var p = Views.playing; return p && Views.mode === 'live' && !Views.full ? p : null; }
 
+  /* Draws one guide row: the channel's number, logo and name, its programmes in the time window with the focused one
+     marked, and what's recording or reminded. */
   function drawRow(r, idx) {
     if (!r) return;
     var c = list[idx];
@@ -3979,6 +4033,8 @@ var Guide = (function () {
     if (c.st !== start) { if (start === '') d.removeAttribute('data-s'); else d.setAttribute('data-s', start); c.st = start; }
   }
 
+  /* Draws the guide: the times along the top, each row's programmes in the time window, the now line and its pill,
+     and the details above. */
   function draw() {
     // Logos-only guide (Settings) gives the schedule the room the names used.
     var want = document.body.classList.contains('noguidenames') ? 260 : 470;
@@ -4093,6 +4149,8 @@ var Guide = (function () {
     var off = Math.abs(eg.s - p.s) > 10 * 60000 ? '   ·   ' + T('the guide says {x}', { x: U.hhmm(p.s) }) : '';
     return rec(a) + ' at ' + rec(b) + '   ·   ' + T('starts {x}', { x: U.hhmm(eg.s) }) + off;
   }
+  /* Draws the guide's details at the top: the focused programme's title, times, badges, description and the channel,
+     and what the preview window shows. */
   function drawDetail() {
     detail.innerHTML = '';
     var c = zone === 'grid' || list.length ? list[sel] : null;
@@ -4452,6 +4510,8 @@ var Guide = (function () {
     toggleReminder(c, h.p, 'OK on it in the guide');
   }
 
+  /* Hold OK on a programme in the guide: watch it or its channel, remind, record, catch-up from the start, the
+     programme's details and the channel's options. */
   function menu() {
     var c = list[sel]; if (!c) return;
     var h = progAt(c, focusT), now = Date.now(), items = [];
@@ -4504,6 +4564,8 @@ var Guide = (function () {
      when it's on, or a reminder for the next one.  Episode titles fill in as their season comes back. */
   var panelFill = null, panelTitle = '';
   function same(a, b) { return Series.clean(a).t.toLowerCase() === Series.clean(b).t.toLowerCase(); }
+  /* The show panel from the guide (a show's facts from TMDB): poster, years, network, seasons, description, and its
+     next showings on this channel. */
   function showPanel(c, p, sh) {
     var now = Date.now(), list2 = (Epg.request(c) || []).filter(function (q) { return q.e > now && q.s < now + 7 * 86400e3 && same(q.t, p.t); });
     var body = U.el('div', 'sp'), col = U.el('div', 'sp-col');
@@ -4645,6 +4707,8 @@ var Guide = (function () {
     else if (a === 'back') endVis(true);
     return true;
   }
+  /* Remote buttons in the guide: moving through rows and times (faster when held), groups, moving a channel, the
+     colour buttons and Hold OK. */
   function keys(a) {
     if (zone === 'groups') return groupKeys(a);
     if (moving) return moveKeys(a);

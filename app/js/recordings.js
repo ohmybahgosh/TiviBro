@@ -24,6 +24,8 @@ var Recordings = (function () {
 
   /* ---------- what's shown ---------- */
   function startOf(r) { return r.startedAt || r.start; }
+  /* The Recordings list's rows: recording now, downloads, scheduled (a rule's grouped into one), recorded (a show's
+     grouped, opened or not), and the failed ones, each section with its heading. */
   function rows(recs) {
     var now = recs.filter(function (r) { return r.status === 'recording' && !r.dl; }).sort(function (a, b) { return startOf(b) - startOf(a); });
     // Movies and episodes coming down from the provider (Vod's Download to the USB drive), oldest first: the order they finish.
@@ -69,6 +71,8 @@ var Recordings = (function () {
   function focusable(i) { return items[i] && !items[i].head; }
   function keyOf(it) { return it ? (it.r ? 'r:' + it.r.id : it.show ? 's:' + it.show : it.rule ? 'u:' + it.rule.id : '') : ''; }
 
+  /* Builds the Recordings screen again from the recordings list, keeping the focus on the same recording, and shows
+     the empty screen's words when there's nothing. */
   function render() {
     if (!built) return;
     var was = keyOf(items[sel]);
@@ -161,6 +165,8 @@ var Recordings = (function () {
     var s = it.r.status;
     return s === 'recording' ? 'rec' : s === 'scheduled' ? 'history' : s === 'done' ? 'play' : 'warn';
   }
+  /* Draws the Recordings list: the rows around the focused one, each with its poster or icon, title, times, badges
+     (REC, DL, NEW, LIMIT) and progress line. */
   function draw() {
     var list = $('rcList');
     // Scrolled so the focused row stays in view, a row of context above it.
@@ -207,6 +213,8 @@ var Recordings = (function () {
     hints();
   }
   function metaOf(it) { var r = it && (it.r || (it.list && it.list[0])); var m = r && r.meta; return m && !m.miss ? m : null; }
+  /* Draws the right side of Recordings: the focused recording's or show's poster, facts, description, where it is on
+     the drive, and its buttons. */
   function side() {
     var el = $('rcSide'), it = items[sel];
     el.innerHTML = '';
@@ -300,6 +308,8 @@ var Recordings = (function () {
     options();
   }
   function watch(r, fromStart) { Record.watch(r, fromStart || r.status === 'recording', resume); }
+  /* Hold OK in Recordings: watch, from the start, stop, convert, delete, a show's or a rule's options, by what the
+     row is. */
   function options() {
     var it = items[sel];
     if (!it || it.head) return;

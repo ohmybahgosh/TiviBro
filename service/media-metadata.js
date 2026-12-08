@@ -4,6 +4,7 @@
 var https = require('https');
 var BASE = 'https://api.themoviedb.org/3';
 var LOCALES = { en: 'en-US', nl: 'nl-NL', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' };
+// Gets JSON from TMDB over HTTPS, with a size limit and a timeout.
 function networkJson(url, headers, cb) {
   var done = false;
   function finish(e, data) { if (!done) { done = true; cb(e, data); } }
@@ -68,6 +69,8 @@ function certOf(m, region) {
   }
   return of(region) || of('US') || '';
 }
+/* Makes a TMDB movie or show answer into My media's details, in the viewer's language with English where it has none
+   (noted in fallbackFields). */
 function details(m, en, language, region) {
   var fallbackFields = [], images = m.images || {}, out = { provider: 'TMDB', id: 'tmdb:' + m.id, language: language, requestedLanguage: language };
   function field(name, local, english) {
@@ -135,6 +138,9 @@ function pageOf(r, tv, language) {
 }
 // Where the viewer is, for age ratings: the app's region (q.region, "GB"), else the language's country (en-US: US).
 function regionOf(q, locale) { return /^[A-Z]{2}$/.test(String(q && q.region || '')) ? q.region : String(locale || 'en-US').split('-')[1] || 'US'; }
+/* The TMDB client for My media: lookups of movies and shows (search, details, seasons, trailers, people), with the
+   user's API key or Read Access Token, through a reader that keeps answers (opts.read).  cancel() stops what is still
+   asked. */
 function create(opts) {
   opts = opts || {};
   var credential = str(opts.credential, 2048).trim(), read = opts.read || json, cancelled=false, jobs=[];
@@ -144,6 +150,8 @@ function create(opts) {
     else headers.Authorization = 'Bearer ' + credential;
     if(cancelled)return;var job=read(url,headers,function(e,r){if(!cancelled)cb(e,r);},opts.refresh || /\/configuration(?:\?|$)/.test(path) || /^\/(trending|discover)\/|^\/(movie|tv)\/(popular|top_rated|now_playing|upcoming|airing_today)\b/.test(path));if(job&&job.cancel)jobs.push(job);return job;
   }
+  /* Looks up a movie or show for My media on TMDB: by its TMDB id, or by searching its title and year, with the
+     details, pictures, trailer, cast and ratings in the viewer's language.  q.check only checks the key. */
   function lookup(q, cb) {
     if (!credential) return cb(new Error('Add your TMDB API key or Read Access Token in Settings > My media.'));
     if (q.check) return request('/configuration', function (e) { cb(e, e ? null : { ok: true }); });
@@ -334,6 +342,8 @@ function create(opts) {
     if (s.length < 3 || g.length - s.length > 1) return false;
     var j = 0; g.forEach(function (w) { if (j < s.length && w === s[j]) j++; }); return j === s.length;
   }
+  /* Looks up a show for My media on TMDB: by its TMDB id, by a TVDB or IMDb id in the folder name, or by its title,
+     with its seasons and episodes in the viewer's language. */
   function tvLookup(q, cb) {
     if (!credential) return cb(new Error('Add your TMDB token first.'));
     var language = LOCALES[q.language] ? q.language : 'en', locale = LOCALES[language];
@@ -569,6 +579,7 @@ function create(opts) {
     var BY_CC = { PL: 'pl-PL', DE: 'de-DE', AT: 'de-AT', CH: 'de-CH', FR: 'fr-FR', ES: 'es-ES', MX: 'es-MX', AR: 'es-AR', IT: 'it-IT', NL: 'nl-NL', PT: 'pt-PT', BR: 'pt-BR',
       TR: 'tr-TR', SE: 'sv-SE', NO: 'no-NO', DK: 'da-DK', FI: 'fi-FI', RO: 'ro-RO', HU: 'hu-HU', CZ: 'cs-CZ', SK: 'sk-SK', HR: 'hr-HR', RS: 'sr-RS', AL: 'sq-AL', GR: 'el-GR' };
     var search = locale;
+    // Searches TMDB for a show by each of its possible names in turn, keeping only an exact name match, then by year.
     function ask(i) {
       var name = names[i].n;
       request('/search/tv?query=' + encodeURIComponent(name) + '&language=' + search, function (e, r) {

@@ -66,6 +66,8 @@ function splitter(onFrame) {
   };
 }
 
+/* /multiview/tile: one Multiview box's small picture, made by the converter from a channel's stream as JPEG frames (w
+   wide, f a second). */
 function tile(req, res, ALLOW, log, port, q) {
   var w = Math.max(160, Math.min(960, (+q.w | 0) || 640)) & ~1, f = Math.max(1, Math.min(30, +q.f || 12)), smooth = q.s === '1';
   var input = Convert.inputFor(q.u, q.ua || '', port);
@@ -75,6 +77,8 @@ function tile(req, res, ALLOW, log, port, q) {
     if (!bin) { res.writeHead(503, ALLOW); return res.end('no converter on this TV yet'); }
     run(bin);
   });
+  /* Starts one Multiview tile: the converter (ffmpeg, at low priority) turns the channel into JPEG frames sent as a
+     multipart stream.  The oldest tile stops when there are already MAX. */
   function run(bin) {
   while (tiles.length >= MAX) { var old = tiles.shift(); if (log) log({ lv: 'info', event: 'multiview tile stopped for a newer one', id: old.id }); old.end(); }
   var t = { id: String(q.id || ++seq).slice(0, 20), w: w, f: f, frames: 0, dropped: 0, bytes: 0, t0: Date.now(), p: null, closed: false };

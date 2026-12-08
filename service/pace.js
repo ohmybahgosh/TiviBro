@@ -9,6 +9,8 @@
 var IMAGE = /\.(png|jpe?g|gif|webp|svg|ico|bmp)$/i;
 var SPACING = 400, COOL = 60000, DEFAULT_WAIT = 10000, MIN_WAIT = 2000, MAX_WAIT = 60000;
 
+/* Paces requests to image hosts that answered 429 (too many requests): spaces them out, then lets them go full speed
+   again after a while. */
 function create(clock) {
   var now = (clock && clock.now) || Date.now;
   var later = (clock && clock.later) || setTimeout;

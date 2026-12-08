@@ -165,6 +165,8 @@ function relayed(base, abs) {
    their relayed form.  Plain relative links already resolve through the relay and are left alone. */
 var HLS_MAX = 2 * 1024 * 1024;
 function isHlsRequest(path, ctype) { return /mpegurl/i.test(ctype || '') || /\.m3u8$/i.test(path || ''); }
+/* Rewrites an HLS playlist so its segments, keys and other playlists also come through the relay (absolute and
+   root-relative links).  null when it isn't an HLS playlist. */
 function rewriteHls(text, src, base) {
   if (!/#EXT-X-(TARGETDURATION|STREAM-INF|MEDIA-SEQUENCE|MEDIA:|I-FRAME-STREAM-INF)/.test(text)) return null;
   function fix(link) {
@@ -262,6 +264,8 @@ function lastPts(b) {
 // A whole file (an HLS segment, a movie) rather than a live stream: it says how long it is, and isn't huge.
 var SEGMENT_MAX = 64 * 1024 * 1024;
 
+/* The helper's HTTP server: the relay for streams, guides and pictures (with the provider's headers, DNS choice and
+   pacing), and every /route the app, the phone app and the web editor use.  opts.port, opts.log. */
 function create(opts) {
   // Recordings: scheduled ones start and running ones carry on when the helper starts (record.js).
   setTimeout(function () { try { require('./record').start({ log: log }); } catch (e) { log({ lv: 'warn', event: 'recordings not started', e: e.message }); } }, 3000);
@@ -459,6 +463,8 @@ function create(opts) {
       up.on('error', onUpError);
       up.end(req.body || undefined);
     }
+    /* The provider's answer to a relayed request: retries a busy live channel for a few seconds, follows redirects,
+       rewrites playlists so their parts come through the relay too, and sends the rest on to the TV as it comes. */
     function onResponse(ur) {
       var code = ur.statusCode || 502;
       /* A live channel the provider says it's too busy for (503 and the like) right after another one: it is
@@ -590,6 +596,8 @@ function create(opts) {
       lastData = Date.now();
       attach(first);
     }
+    /* Relays a live stream's answer to the TV, and when the provider's connection drops, opens it again and carries
+       on feeding the same answer (the TV sees no break). */
     function attach(ur) {
       feedUr = ur; feedDown = false;
       ur.on('data', function (d) {
@@ -633,6 +641,8 @@ function create(opts) {
       ur.on('end', function () { if (feedUr === ur) feedLost('ended'); });
       ur.on('error', function (e) { if (feedUr === ur) feedLost(e.code || e.message); });
     }
+    /* The provider's live connection dropped: notes it, and opens it again after a short wait, or gives up after too
+       many drops in a minute. */
     function feedLost(why) {
       if (aborted || done || feedDown) return;
       feedDown = true; feedUr = null;

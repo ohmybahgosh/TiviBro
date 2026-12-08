@@ -119,6 +119,8 @@ var Tidy = (function () {
   var CALL_RE = /\b[KW][A-Z]{2,3}(?:[-\s]?(?:TV|DT|LD|CD|LP))?\b/g;
   // Short city names providers use, as the cities' own names.
   var CITY_ALIAS = { PHILLY: 'PHILADELPHIA', NYC: 'NEW YORK', 'NEW YORK CITY': 'NEW YORK', SF: 'SAN FRANCISCO', 'SAN FRAN': 'SAN FRANCISCO', VEGAS: 'LAS VEGAS', NOLA: 'NEW ORLEANS', CHI: 'CHICAGO' };
+  /* Reads a local US or Canadian station's name ("CBS | DETROIT | WWJ") into its network, city and call letters, or
+     null. */
   function parseLocal(name) {
     var s = String(name || '').replace(/^\s*(?:[\[(|]?\s*(?:USA|US|CA|CAN)\s*[\])|]?\s*[|:\-]\s*)/i, '').trim();
     var nm = LOCAL_NET_RE.exec(s); if (!nm) return null;
@@ -169,6 +171,8 @@ var Tidy = (function () {
     function chansOf(gid) { return byGroup[gid] || []; }
     function once(k, fn) { return k in cache ? cache[k] : (cache[k] = fn()); }
 
+    /* Works out each group's country from its name or from the divider group above it ("⫘⫘⫘ UK ⫘⫘⫘"), kept once per
+       channel list. */
     function countryMap() {
       return once('cc', function () {
         var m = {}, section = '', sec = 0, secOf = {}, own = {}, names = {};
@@ -215,6 +219,8 @@ var Tidy = (function () {
     function empty() { return once('em', function () { return groups.filter(function (g) { return !chansOf(g.id).length; }); }); }
 
     function feedKey(name) { var p = prep(cleanDefault(name)); return p.c ? p.c + (p.country ? '|' + p.country : '') : ''; }
+    /* Finds each channel's feed (East, West, Pacific, or a group's feed), and the channels that are feeds of the same
+       one, kept once per list. */
     function feeds() {
       return once('fd', function () {
         var by = {}, gf = {};

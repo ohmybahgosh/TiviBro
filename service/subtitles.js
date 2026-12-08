@@ -123,6 +123,7 @@ function rank(list, q) {
   list.sort(function (a, b) { return b._s - a._s || a._i - b._i; });         // within a score, most downloaded first (as asked)
   return list.map(function (r) { delete r._s; delete r._i; return r; });
 }
+// Searches OpenSubtitles for a movie or episode (by name, ids or a file's hash) in up to five languages.
 function search(q, cb) {
   if (!keyOk(q)) return cb({ error: 'key', message: 'Add your OpenSubtitles API key first: Settings > Audio and subtitles > Subtitles from OpenSubtitles.' });
   if (!str(q.query, 120).trim()) return cb({ error: 'query', message: 'Say what to look for.' });

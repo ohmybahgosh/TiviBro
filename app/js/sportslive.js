@@ -111,6 +111,7 @@ var SportsLive = (function () {
       Sports.refreshToday(Sports.followedLeagues(), false).then(check);
     } else check();
   }
+  // Sports score alerts: when a game of your team changes (a score, the end), says so on screen, once per change.
   function check() {
     var now = Date.now();
     Sports.all().forEach(function (g) {

@@ -529,6 +529,7 @@ var Store = (function () {
       });
     }).catch(function () { return 0; });
   }
+  // Keeps a record in the browser's IndexedDB (null deletes it), trying once more when the database was closed.
   function idbSet(k, v, again) {
     return db().then(function (d) {
       return new Promise(function (res) {
@@ -576,6 +577,8 @@ var Store = (function () {
       return r.json();
     }).catch(function (e) { if (window.Log) Log.warn('store', 'The helper could not give ' + k + ' (' + (e && e.message || e) + ')'); return idbGet(k); });
   }
+  /* Keeps a big record (a channel list, a guide, a category's titles) on the TV's storage through the helper, or in
+     the browser's IndexedDB when the helper isn't there.  null deletes it. */
   function bigSet(k, v) {
     if (v === null) { if (kvOn()) kv('/kv/del?k=' + encodeURIComponent(k), '').catch(function () {}); return idbSet(k, null); }
     var live = v && v._live;

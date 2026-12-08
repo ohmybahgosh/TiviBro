@@ -105,6 +105,8 @@ function countShard(shard) {
    whole season added at once reads as that season, not as its last episode. */
 var SUM_V = 4;   // 2: an air date still to come is not "aired"; 3: seasons; 4: eps, seen, seenAt, newCount, newSeason
 function epLabel(ep) { return ep.order === 'date' ? String(ep.airDate || '') : ep.order === 'absolute' ? 'Episode ' + ep.absoluteNumber : 'S' + ep.season + 'E' + ep.number; }
+/* A show's summary from its library shard: seasons, episodes, how many seen, the newest added and aired, for the
+   show's card. */
 function summarize(shard) {
   var byId = {}, out = { newAt: 0, newEp: '', airedOn: '', airedEp: '', seasons: 0, eps: 0, seen: 0, seenAt: 0, newCount: 0, newSeason: null }, seen = {}, today = new Date().toISOString().slice(0, 10);
   var have = {}, came = {};
@@ -437,6 +439,8 @@ Catalog.prototype.apply = function (ctx, plan, cb) {
     if (e) return cb(e);
     series(names, visit, cb);
   });
+  /* Applies one library shard's changes after a scan: files moved out or in, kept and updated, and writes the shard
+     back. */
   function visit(name, next) {
     self.readShard(name, function (e, shard) {
       if (e) return next(e);
@@ -511,6 +515,7 @@ function titleKey(s) {
   var t = String((s.metadata && s.metadata.title) || s.title || '');
   return t.toLowerCase().replace(/^[^a-z0-9]+(?=[a-z0-9])/, '').replace(/^(the|a|an)\s+(?=\S)/, '').replace(/^[^a-z0-9]+(?=[a-z0-9])/, '').replace(/\d+/g, function (n) { n = n.replace(/^0+(?=\d)/, ''); return '000000000'.slice(n.length) + n; });
 }
+// The My media shows for a query, a page at a time: sorted, filtered, and without ones from sources turned off.
 function queryShows(self, ctx, q, offset, limit) {
   var disabled = disabledSources(ctx.index, 'show'), revision = self.revision, afterFound = !q.after, rows = [], total = 0;
   var list = Object.keys(ctx.shows).map(function (k) { return ctx.shows[k]; }).filter(function (s) {
@@ -572,6 +577,8 @@ function showEpisodes(self, shard, q, disabled, revision) {
     return true;
   });
 }
+/* The My media episodes for a query (a show's, or every show's), a page at a time, without ones from sources turned
+   off. */
 function queryEpisodes(self, ctx, q, offset, limit, done) {
   var disabled = disabledSources(ctx.index, 'episode'), revision = self.revision, rows = [], total = 0;
   var showDisabled = function (s) { return !s || s.orphaned || (s.sourceIds && s.sourceIds.length && s.sourceIds.every(function (id) { return disabled[id]; })); };
@@ -596,6 +603,8 @@ function queryEpisodes(self, ctx, q, offset, limit, done) {
     }, !q.show);
   }, function (e) { done(e, e ? null : page(rows, total, offset, revision)); });
 }
+/* The My media library's files for a query, a page at a time, using saved counts to skip whole files when no filter
+   needs them read. */
 function queryFiles(self, ctx, q, offset, limit, done) {
   var disabled = disabledSources(ctx.index, q.kind), revision = self.revision, rows = [], total = 0, afterFound = !q.after;
   var slot = q.kind === 'review' ? 1 : q.kind === 'movie' ? 2 : q.kind === 'extra' ? 3 : 0;

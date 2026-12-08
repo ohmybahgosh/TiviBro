@@ -60,6 +60,7 @@ var Logos = (function () {
     return { keys: keys, ids: ids };
   }
 
+  // Loads the logo library for the countries the channel list needs, and matches channels without a logo.
   function load(data) {
     var my = ++gen;
     memo.clear(); lists = {}; order = [];

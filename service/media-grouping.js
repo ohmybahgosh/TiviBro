@@ -23,6 +23,7 @@ function run(c, q, cb) {
     });
   }, cb);
 }
+// Merges two shows in My media into one (the files of one under the other), when their episode orders match.
 function merge(c, ctx, q, show, done) {
   var target = ctx.shows[String(q.target)];
   if (target && target.orphaned) target = null;
@@ -58,6 +59,7 @@ function merge(c, ctx, q, show, done) {
     });
   });
 }
+// Undoes a merge of two shows in My media: splits their files back into the shows they came from.
 function unmerge(c, ctx, q, show, done) {
   if (!show) return done(err('This merge is not available.'));
   c.readShard(show.id, function (e, shard) {
@@ -99,6 +101,8 @@ function unmerge(c, ctx, q, show, done) {
     });
   });
 }
+/* Sets a show's episode order in My media (aired, by date, absolute, custom, or one of TMDB's episode groups), with
+   the mapping from the files to the order's numbers. */
 function order(c, ctx, q, show, done) {
   if (q.operation === 'setEpisodeGroup' && (!show || !show.metadata || !q.group || !Array.isArray(q.group.groups) || typeof q.group.id !== 'string')) return done(err('Match the show and choose a valid episode group.'));
   if (q.operation === 'setOrder' && (!show || ['aired', 'date', 'absolute', 'custom', 'group'].indexOf(q.order) < 0)) return done(err('Choose a valid show order.'));
@@ -147,6 +151,7 @@ function order(c, ctx, q, show, done) {
     c.writeShard(ctx, show.id, shard, function (writeError) { if (writeError) return done(writeError); finish(c, ctx, done); });
   });
 }
+// Links a My media file that went missing to the file that replaced it, keeping its progress and matches.
 function relink(c, ctx, q, done) {
   c.findFile(ctx, q.handle, function (e, missing, missingAt) {
     if (e) return done(e);

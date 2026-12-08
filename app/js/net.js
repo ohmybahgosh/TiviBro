@@ -299,6 +299,8 @@ var Net = (function () {
      TiviBro was opened again.  The helper says which secret it holds (a fingerprint, in /ping and the start
      answer); when it isn't ours, or a request is refused for it, TiviBro asks the helper for it again. */
   var fixing = null;
+  /* When the helper refuses TiviBro's secret: asks the helper's service (luna start) for its current secret and port
+     again.  Resolves to whether the secret had changed. */
   function fixCtl(why) {
     if (fixing) return fixing;
     if (typeof PalmServiceBridge === 'undefined') return Promise.resolve(false);

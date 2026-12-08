@@ -11,6 +11,8 @@ var PERMS = DIR + '/client-permissions.d/app.tivibro.tv.service.perms.json';
 // The groups grant.sh adds (keep in step with it).  The newest last: missing() looks for it.
 var GROUPS = ['tv.management', 'applications.internal', 'bluetooth.query'];
 
+/* On a rooted TV: gives TiviBro's service the luna rights it lacks (the power state, alarms) by writing its manifest
+   and permissions, once, when they're missing. */
 function create(opts) {
   var call = opts.call, log = opts.log || function () {}, dir = opts.dir || DIR;
   var manifest = dir + '/manifests.d/app.tivibro.tv.json', perms = dir + '/client-permissions.d/app.tivibro.tv.service.perms.json';

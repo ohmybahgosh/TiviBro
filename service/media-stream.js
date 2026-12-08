@@ -75,6 +75,8 @@ function serveReader(s, req, res, allow, ext, end) {
   });
 }
 
+/* /media-stream/<id>/movie: sends a My media file from its source (a share, Dropbox, Google Drive) to the TV's
+   player, with Range for seeking, while its session is alive. */
 function handle(req, res, allow) {
   var match = /^\/media-stream\/([a-f0-9]{48})\/movie\.[a-z0-9]+$/.exec(req.url), s = match && sessions[match[1]];
   function end(code) { if (!res.headersSent) { res.writeHead(code, allow); res.end(); } else res.destroy(); }
@@ -96,6 +98,8 @@ function handle(req, res, allow) {
     if (stopped) return;
     login(url, !!fresh, function (auth) { if (!stopped) send(url, left, withCa, auth, retried); });
   }
+  /* Requests a My media file from its source with Range (and the source's login), following redirects, and sends it
+     on to the TV's player.  retried: once more with the certificate check off when a share's certificate fails. */
   function send(url, left, withCa, auth, retried) {
     var u; try { u = URL_.parse(url); } catch (e) { return end(502); }
     var tls = u.protocol === 'https:';

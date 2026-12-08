@@ -74,6 +74,9 @@ STATIC['/i18n.js'] = ['i18n.js', 'application/javascript; charset=utf-8'];
 // langs:end
 var MAX_BODY = 25 * 1024 * 1024;
 
+/* The web editor's server: a password-protected page on the local network where a browser edits the playlists,
+   groups, favorites and settings.  It keeps what the app last sent (the snapshot) and what a browser saved (pending)
+   until the app applies it. */
 function create(log, ownPort) {
   log = log || function () {};
   var st = {
@@ -415,6 +418,8 @@ function create(log, ownPort) {
      first, which kept the port with nobody tracking it, so every later start failed the same way until
      the helper restarted (no QR code for the phone, the web editor never came back). */
   var starting = null;
+  /* Starts the web editor's server on port with the password (another start waits for this one), or says it's running
+     already. */
   function start(port, password, cb) {
     if (!/^[A-Z0-9]{6,16}$/i.test(String(password || '').replace(/-/g, ''))) return cb(new Error('password missing'));
     if (starting) { starting.push(function () { start(port, password, cb); }); return; }

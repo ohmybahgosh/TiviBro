@@ -384,6 +384,8 @@ var Trakt = (function () {
         (rows || []).forEach(function (r) { var ids = r.show && r.show.ids || {}; if (ids.tmdb && ids.trakt && (!since || String(r.last_watched_at || '') > since)) by['tmdb:tv:' + ids.tmdb] = ids.trakt; });
         if (!Object.keys(by).length) { if (manual) MediaStore.setTrakt({ episodesFixed: 2 }); return; }
         var edits = 0, started = new Date().toISOString();
+        /* Trakt sync: goes through My media's shows, a page at a time, and marks watched the episodes Trakt says
+           you've seen. */
         function shows(cursor) {
           var q = { kind: 'show', limit: 200 }; if (cursor) q.cursor = cursor;
           return Media.request('library/query', q, 30000).then(function (r) {
@@ -435,6 +437,7 @@ var Trakt = (function () {
         var want = {};
         (rows || []).forEach(function (r) { var id = r.show && r.show.ids && r.show.ids.tmdb; if (id && r.episode) (want['tmdb:tv:' + id] = want['tmdb:tv:' + id] || []).push(r); });
         if (!Object.keys(want).length) return;
+        // Trakt sync: goes through My media's shows, a page at a time, and sends the ones watched here to Trakt.
         function shows(cursor) {
           var q = { kind: 'show', limit: 200 }; if (cursor) q.cursor = cursor;
           return Media.request('library/query', q, 30000).then(function (r) {

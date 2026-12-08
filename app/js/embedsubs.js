@@ -67,6 +67,8 @@ var EmbedSubs = (function () {
      the hosts without it: U+FFFD for malformed or cut-off sequences (as TextDecoder does), surrogate
      pairs for characters past U+FFFF. */
   var decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
+  /* Decodes UTF-8 bytes to text, with TextDecoder where there is one, else by hand (replacing bad bytes as
+     TextDecoder does). */
   function utf8(buf, start, end) {
     if (decoder) return decoder.decode(buf.subarray(start, end));
     var out = '', i = start;
@@ -98,6 +100,9 @@ var EmbedSubs = (function () {
     return out;
   }
 
+  /* Reads a video's own subtitles while it plays: finds its subtitle tracks (MKV through mkvsubs, MP4 through
+     mp4subs, by the adapter), lists them in the subtitles menu, and feeds the chosen one's lines to subs.js by the
+     movie's own time.  onResolved gets the address to play once the tracks are known. */
   function run(url, video, onResolved, adapter) {
     var tag = adapter.id + 'subs';
     function shown(none) { return none === 'empty' ? '' : none; }   // 'empty': the menu says the video has none
@@ -113,6 +118,8 @@ var EmbedSubs = (function () {
       overlay.className = 'mkv-captions';
       video.parentNode.appendChild(overlay);
     }
+    /* Shows the chosen subtitle track's lines over the video and keeps only one track switched on (a new track list
+       from an update must not stack languages). */
     function paint() {
       if (!overlay || cancelled) return;
       // Track updates must not leave more than one subtitle language enabled.
@@ -312,6 +319,7 @@ var EmbedSubs = (function () {
         if (rec.done || !adapter.candidates(rec, vnow(), only).length) one.settle(null);
       }
     }
+    // Adds a <track> element for each subtitle track the file has (once), so the TV's subtitle menu lists them.
     function ensureTracks(trackMeta) {
       if (liveTracks.length) return;              // already attached (from cache or a prior call in this instance)
       for (var k = 0; k < trackMeta.length; k++) {
@@ -557,6 +565,8 @@ var EmbedSubs = (function () {
       pump();
     }
 
+    /* Reads the video's subtitle index (once per file) and starts pumping the chosen track's lines, asking the
+       movie's link again when a reconnect needs a new session (issue #34). */
     function runExtraction() {
     // The index read before for this file: straight to the subtitle lines.  A seek keeps the video's
     // session.  A new engine start (a reconnect, or play after a long pause) asks the movie's own link
@@ -634,6 +644,8 @@ var EmbedSubs = (function () {
       for (var i = 0; i < addedEls.length; i++) { try { video.removeChild(addedEls[i]); } catch (e) {} }
       addedEls.length = 0; liveTracks.length = 0;
     }
+    /* The handle that stops reading a video's subtitles: keeps which track was on for the next start, and stops the
+       timers and reads. */
     function cancelHandle() {
       return { cancel: function () {
         paint(); // Normalize late track changes before a seek/reconnect saves the selection.

@@ -225,6 +225,8 @@ var VodHome = (function () {
     return { order: order, off: function (k) { return c.off && c.off[k] != null ? !!c.off[k] : listsFor().some(function (l) { return l.key === k && l.off; }); } };
   }
   function catById() { var m = {}; A.cats().forEach(function (c) { if (!c.head) m[c.id] = c; }); return m; }
+  /* The Movies or Shows home's shelves in your arranged order: Continue watching, My list, newest, each category
+     pinned, and the rest. */
   function build() {
     var d = A.data(); if (!d) return [];
     var ar = arrangement(), cats = catById(), out = [];
@@ -308,6 +310,8 @@ var VodHome = (function () {
     return { el: el, h: h, sub: sub, pool: pool };
   }
   function current() { if (mode === 'wall') return wall && wall.items[wallAt]; var s = shelves[at]; return s && s.items[pos[s.id] || 0]; }
+  /* Draws the Movies or Shows home: the hero and the shelves around the focused one, with tiles sliding without one
+     layout per tile. */
   function draw() {
     // jumped: the tiles moved without sliding, given their slide back after one layout for all of them (one per tile
     // made a held button on the Movies home lag on a Fire TV stick and the onn 4K).
@@ -490,6 +494,7 @@ var VodHome = (function () {
     var c = (cats || catById())[k.slice(4)]; return c ? 'Category: ' + c.name : 'A category no longer there';
   }
   function setOrder(order, off) { var c = cfg(); c.order = order; c.off = off; save(); changed(); }
+  // Arrange the Movies or Shows home: the order of its shelves, which are on, and pinning a category.
   function arrangeMenu(focus) {
     var ar = arrangement(), c = cfg(), cats = catById();
     var phone = typeof Settings !== 'undefined' && Settings.capturing && Settings.capturing();
@@ -578,6 +583,8 @@ var VodHome = (function () {
     if (heroAt >= 0 && mode !== 'wall') { UI.hints([['', 'OK  choose'], ['', '◀ ▶  move'], ['', '▼  shelves', 'down'], ['', '▲  last shelf', 'up']]); return; }
     UI.hints([['', kind === 'series' ? 'OK  open' : 'OK  play'], ['', 'Hold OK  options', 'hold'], ['', mode === 'wall' ? (wall && wall.back ? 'Back  categories' : 'Back  shelves') : 'Back  menu', 'back'], ['red', 'Order and shelves'], ['green', 'All categories'], ['yellow', 'Search'], ['blue', 'Settings']]);
   }
+  /* Remote buttons on the Movies or Shows home: the shelves and the hero's buttons, the poster wall, and the colour
+     buttons (options, the list, search this kind, settings). */
   function keys(a) {
     if (a === 'red') { options(); return true; }
     if (a === 'green') { var s0 = mode === 'wall' ? wall : shelves[at]; A.list(s0 && s0.cat, current()); return true; }

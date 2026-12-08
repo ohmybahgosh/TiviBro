@@ -113,6 +113,8 @@ function picked(q, res, ALLOW, log) {
   });
 }
 
+/* The live routes (/live/...): the channel list read by the helper, playlist files sent from the editor or phone, and
+   keeping or forgetting them. */
 function handle(req, res, ALLOW, log, port) {
   var route = req.url.split('?')[0];
   if (req.method !== 'POST' || !LIVE_ROUTES[route]) return send(res, ALLOW, 404, { error: 'unknown live route' });

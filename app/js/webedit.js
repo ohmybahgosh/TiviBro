@@ -136,6 +136,8 @@ var WebEdit = (function () {
     chanJson = { key: key, data: d, json: json };
     return json;
   }
+  /* What the web editor and phone get of this TV's channels: the channel list as text, groups, edits, guide channels
+     and settings. */
   function snapshot() {
     var d = Library.data, p = Store.playlist;
     if (!d) return null;
@@ -237,6 +239,8 @@ var WebEdit = (function () {
      additions and removals; lists of groups merge by id. */
   function sameJ(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
+  /* A three-way merge of edits: b the base both started from, m mine, t theirs.  Keeps what either changed, and for
+     lists and objects merges them item by item. */
   function merge3(b, m, t) {
     if (sameJ(m, b)) return clone(t);
     if (sameJ(t, b) || t == null) return clone(m);
@@ -280,6 +284,8 @@ var WebEdit = (function () {
     if (obj(nbase) && obj(names)) out.names = merge3(nbase, names, namesOut(Store.playlist));
     return out;
   }
+  /* Applies channel edits saved in the web editor or the phone (hidden groups and channels, names, your groups,
+     favorites, numbers, guide picks) onto this TV's own, and reloads the guide when it changed. */
   function writeEdits(ed, names, base, nbase) {
     if (base || nbase) { var mo = onTop(ed, names, base, nbase); ed = mo.ed; names = mo.names; }
     var e = Store.edits, p = Store.playlist, guideChanged = false, cover = coverOf(names), was = {};
@@ -375,6 +381,7 @@ var WebEdit = (function () {
     while (bytes(l) > DRAFT_BYTES && l.length > 3) l.pop();
     return l;
   }
+  // Keeps the web editor's draft for a playlist (its state and when), the newest first, one save at a time.
   function saveDraft(d) {
     var id = d.playlist && Store.settings.playlists.some(function (p) { return p.id === d.playlist; }) ? d.playlist : Store.playlist.id;
     draftQ = draftQ.then(function () {
@@ -887,6 +894,8 @@ var WebEdit = (function () {
   }
   if (typeof Epg !== 'undefined' && Epg.onProgress) Epg.onProgress(function (p) { sendProgress(p); });
 
+  /* Runs the commands the web editor or phone sent (add a playlist, restore and the rest), one after the other, each
+     once. */
   function runCommands(cmds) {
     var chain = Promise.resolve();
     (cmds || []).forEach(function (c) {

@@ -13,6 +13,7 @@ function snapshot(file, destination, cb) {
   output.on('finish', function () { if (done) return; fs.rename(temporary, destination, function (renameError) { if (renameError) return fail(renameError); done = true; cb(null); }); });
   input.pipe(output);
 }
+// Moves the old My media library record into the new library files, once, after an update.
 function migrate(c, q, cb) {
   c.serial(function (done) {
     if (c.index.legacyMigrated) return done(null, { migrated: true, revision: c.revision });

@@ -23,6 +23,8 @@ function find(c, ctx, handle, cb) {
   }
   c.findFile(ctx, handle, function (e, file, name, shard) { cb(e, file, 'files', shard, name); });
 }
+/* Applies one quick edit to the My media library (mark watched, rename, move, hide and the like) after checking
+   nothing changed since the app last read it. */
 function run(c, q, cb) {
   c.serial(function (done) {
     if (q.expectedRevision !== c.revision) return done(conflict());

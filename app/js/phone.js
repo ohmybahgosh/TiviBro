@@ -79,6 +79,8 @@ var Phone = (function () {
   // questions work on a TV with no playlist yet: adding one, typing into the set-up screen, backups.
   function ready() { return typeof Library !== 'undefined' && Library.count() > 0 && Views.tab; }
   var EARLY = { playlist: 1, input: 1, backup: 1, restore: 1, mymedia: 1, reminders: 1, snaps: 1, plex: 1 };
+  /* Does what the phone app asked (a key, typing, a setting, a backup and the rest), waiting until TiviBro is ready
+     unless it's one of the EARLY asks.  The phone's activity keeps the screensaver away. */
   function run(c, tries) {
     // Anything from the phone (typing into a box, the touchpad, a question) is someone using TiviBro: the TV's
     // screensaver waits, as for a button press (discussion #36: it came up over the set-up screen while typing).
@@ -691,6 +693,8 @@ var Phone = (function () {
   /* What TiviBro is showing, for the phone's Now playing.  Sent when it changes (checked every second
      and a half, and right after a phone's command). */
   var lastState = '';
+  /* What's on the TV right now, for the phone app: the screen, the channel or movie with its picture and progress,
+     and what the remote's buttons do. */
   function snapshot() {
     var c = Views.playing, v = Views.vod, video = document.querySelector('video'), out = { tab: Views.tab, full: !!Views.full, mode: Views.mode || '' };
     if (Views.mode === 'vod' && v && v.meta) {
@@ -752,6 +756,8 @@ var Phone = (function () {
   /* The channel list for the phone: the groups as shown on the TV and every shown channel, with
      what is on now from what the guide already has.  At most once a minute. */
   var LINEUP_MAX = 30000;
+  /* Sends the phone app the channel lineup (groups, channels with their logos and numbers, at most LINEUP_MAX), once
+     a minute at most, when the channels or edits changed. */
   function sendLineup() {
     if (!ready()) { setTimeout(sendLineup, 1000); return; }
     if (Date.now() - lineupAt < 60000 && lineupAt) return;
@@ -850,6 +856,7 @@ var Phone = (function () {
       var box = U.el('div'); box.appendChild(lead); box.appendChild(wrap);
       var shown = '', done = false, opening = false;
 
+      // Draws the phone pairing screen: the QR code and code while waiting, then paired.
       function draw(s) {
         if (!box.parentNode) return;
         var p = s.pairing;

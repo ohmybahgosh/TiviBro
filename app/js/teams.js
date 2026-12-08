@@ -339,6 +339,7 @@ var Teams = (function () {
   var chanCache = null;
   // The channels My teams looks through: every playlist mixed into it (library.js mixList).
   function looked() { return Library.mixList ? Library.mixList('teams') : Library.data.channels; }
+  // Which channels are a team's own (a regional sports network by its full name), kept per channel list.
   function teamChannels() {
     var chans = looked();
     if (chanCache && chanCache.of === chans) return chanCache.map;
@@ -509,6 +510,8 @@ var Teams = (function () {
     }
     Object.keys(tc).forEach(function (id) { tc[id].forEach(function (c) { (whose[c.k] || (whose[c.k] = [])).push(id); }); });
     function theirs(k) { return whose[k] && !whose[k].some(function (id) { return mineIds[id]; }); }
+    /* Notes one guide listing as a game of one of your teams when it is one (not a filler block, not the other team's
+       own channel), for the team's reminders. */
     function take(c, p, team) {
       if (!c || !shown(c) || !p.t || p.e <= gone || p.s > to) return;
       /* A reminder never comes from a listing longer than a game can be: an event channel's filler block, "NHL 9 -
@@ -838,6 +841,8 @@ var Teams = (function () {
     });
     return best;
   }
+  /* Finds which games in the guide are the same game under different names ("Lions at Bears", "DET vs CHI"), so a
+     team's game shows once with one name. */
   function canonOf(all) {
     var by = {}, out = {};
     all.forEach(function (g) {
@@ -889,6 +894,8 @@ var Teams = (function () {
     return { t: p.t, s: p.s };
   }
   var uniformed = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  /* A channel's listings of your teams' games, said alike on every channel (Teams.canonOf): a placeholder becomes
+     "Starts 8:00pm: <game>", and an event listing moves to the game's real time and name. */
   function uniform(c, list) {
     if (!c || !list || !list.length || !groupOn() || !listCache || !listCache.canon) return list;
     var E = listCache.canon[c.k];

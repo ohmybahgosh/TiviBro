@@ -206,6 +206,8 @@ function create(opts) {
     return { app: 'TiviBro', api: API, id: st.id, name: tvName(), version: version(), pairing: !!(pairing && !pairing.paired && pairing.until > Date.now()), setup: setupMode, now: Date.now() };
   }
 
+  /* /v1/pair: pairs a phone with the TV by the code on the TV's screen (with a proof, tries limited), and gives it
+     its keys. */
   function pair(req, res, buf, who) {
     if (limited(who, 20)) return send(res, 429, { error: 'Too many tries.  Wait a minute.', code: 'busy' });
     var j = parse(buf);
@@ -268,6 +270,8 @@ function create(opts) {
     sysAt = Date.now();
     opts.sysinfo(function (s) { sys = s || {}; });
   }
+  /* /v1/info for the phone app: this TV's name, version, addresses, what it is (TV or box) and its remote's buttons,
+     and what TiviBro is doing. */
   function info(p) {
     var a = ips(), app = opts.app ? opts.app() : {}, ed = opts.editor && opts.editor();
     if (Date.now() - sysAt > 5 * 60000) readSys();
@@ -558,6 +562,8 @@ function create(opts) {
     });
   }
 
+  /* The phone app's routes on the local network (/v1/...): pairing, the remote's keys, status, settings, backups and
+     the rest, each sealed for a paired phone. */
   function lan(req, res) {
     var u = req.url.split('#')[0], pathOnly = u.split('?')[0], who = String(req.socket.remoteAddress || '?').replace(/^::ffff:/, '');
     if (req.method === 'OPTIONS') return send(res, 204, {});

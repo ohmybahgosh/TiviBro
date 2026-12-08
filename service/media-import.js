@@ -69,6 +69,8 @@ function importInto(c, ctx, sourceId, scan, done) {
     });
   });
 }
+/* Works out what a My media scan changes in the library: each file found matched to what was there (same file, moved,
+   renamed, new), its kind from the rules, and the changes to write. */
 function plan(c, ctx, scan, job, input, entries, rules, count, done) {
   var persistent = {}, cohorts = {}, scratch = { sourceId: job.sourceId }, changes = [];
   function probe(en) {

@@ -221,6 +221,8 @@ var companion = require('./companion').create({
    phone app saying the TV was off for up to five minutes after it was turned on, until TiviBro was opened.  So a
    second one is called the moment the TV's power state says it is on: at start-up, and on waking from standby. */
 var WAKE_ON = 'tivibro-companion-on';
+/* Turns the phone app's wake on or off: a webOS activity that starts the helper when the TV comes on (by the power
+   state where allowed, else the network), so the phone finds the TV. */
 function wake(on) {
   if (!on) { lcall(AM + '/cancel', { activityName: WAKE_ON }, function () {}); return lcall(AM + '/cancel', { activityName: WAKE }, function () {}); }
   /* The trigger: the TV's power state turning "Active" where TiviBro may read it (a rooted TV, after grant.js), else

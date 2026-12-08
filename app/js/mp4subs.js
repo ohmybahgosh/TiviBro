@@ -388,6 +388,9 @@ var Mp4Subs = (function () {
   function isSubtitleHandler(h) { return h === 'sbtl' || h === 'subt' || h === 'text'; }
   function capped(why) { var e = new Error(why); e.capped = true; return e; }
 
+  /* Finds an MP4 file's subtitle tracks by reading only the boxes it needs (moov, then each text track's sample
+     tables), a window at a time from the network.  Resolves to the tracks with where each sample is, or null when it
+     isn't an MP4. */
   function discover(head, range, rec, alive) {
     var total = isFinite(head.total) ? head.total : head.length < HEAD_BYTES ? head.length : MAX_SAFE;
     var first = box(head, 0, total, 0);
@@ -526,6 +529,8 @@ var Mp4Subs = (function () {
     while (lo < hi) { var mid = (lo + hi) >> 1; if (T.me[mid] <= t) lo = mid + 1; else hi = mid; }
     return lo;
   }
+  /* Which MP4 subtitle samples to read next for the tracks shown: those in the time windows the subtitles need, not
+     read yet. */
   function candidatesOf(rec, now, ctx) {
     var ix = rec.index, picks = [];
     for (var i = 0; ctx && i < ix.tracks.length; i++) {

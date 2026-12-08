@@ -64,6 +64,8 @@ var Tour = (function () {
     st.planned = { key: key, v: v };
     return v;
   }
+  /* The set-up tour's plan from what was picked: which groups and channels to keep or hide by country and kind, the
+     guide and the rest, to apply at the end. */
   function makePlan() {
     var t = st.sv.t, data = DATA(), E = Store.edits, g = {}, c = {}, ch = st.ch;
     var listed = {}; st.sv.countries.forEach(function (x) { listed[x.p] = 1; });
@@ -122,6 +124,8 @@ var Tour = (function () {
   // One step on its own (Settings > Channels and groups > Tidy up): that step, then the summary.
   function steps() { return STEPS.filter(function (s) { return (!st || !st.only || s.id === st.only || s.id === 'done') && (!s.when || s.when()); }); }
 
+  /* The set-up tour's first step: the cards with how many channels, groups and countries the playlist has, and what
+     the tour will do. */
   function welcomeRows() {
     var sv = st.sv, out = [], p = P(), cards = U.el('div', 'tour-stats');
     function card(v, l) { var d = U.el('div', 'tour-stat'); d.appendChild(U.el('b', '', v)); d.appendChild(U.el('span', '', cardLabel(v, l))); cards.appendChild(d); }
@@ -265,6 +269,8 @@ var Tour = (function () {
     return out;
   }
 
+  /* The set-up tour's logo row: how the logo library is doing (off, loading, failed) and how many channels it found
+     logos for. */
   function logoStrip() {
     var box = U.el('div', 'tour-logos'), st_ = Logos.status;
     if (Logos.mode() === 'off') { box.appendChild(U.el('div', 'tour-note', T('Off: channels show the playlist\'s and the guide\'s logos only.'))); return box; }
@@ -509,6 +515,8 @@ var Tour = (function () {
     return whole && whole !== s + ' ' + l ? whole.replace(s, '').replace(/^[\s:]+|[\s:]+$/g, '') : l;
   }
   function focusable(it) { return it && !it.head && !it.info && !it.custom; }
+  /* Draws the current step of the set-up tour: its rows and the Back, Next or Apply buttons.  On the phone the rows
+     are asked for by the phone instead. */
   function draw() {
     if (!st) return;
     if (st.phone) { var pl0 = steps(); if (st.step >= pl0.length) st.step = pl0.length - 1; return; }    // the phone asks for the rows itself
@@ -587,6 +595,7 @@ var Tour = (function () {
     st.scroll = scroll; st.view = view;
     paint();
   }
+  // Moves the set-up tour's focus to the selected row or button and scrolls it into view.
   function paint() {
     var n = st.items.length;
     st.rowEls.forEach(function (e, i) { e.classList.toggle('focus', i === st.sel); });
@@ -624,6 +633,7 @@ var Tour = (function () {
     draw();
   }
 
+  // Remote buttons in the set-up tour: up and down the rows, the buttons at the bottom, and OK.
   function keys(a) {
     if (!st) return false;
     var it = st.all[st.sel], n = st.items.length, i;
@@ -747,6 +757,8 @@ var Tour = (function () {
     UI.setHandler(keys);
     draw();
   }
+  /* Starts the set-up tour for a playlist: looks over its channels, and picks the countries to keep from this TV's
+     region. */
   function init(opts) {
     tourPl = opts.pl && Store.settings && opts.pl !== Store.settings.active ? opts.pl : '';
     var p = P();
@@ -776,6 +788,8 @@ var Tour = (function () {
     var parts = [].map.call(el.children || [], function (c) { return String(c.textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
     return parts.length ? parts.join('  ·  ') : String(el.textContent || '').replace(/\s+/g, ' ').trim();
   }
+  /* The set-up tour's rows for the phone app (it asks for them instead of the TV drawing them), and what happened
+     after it was applied or closed. */
   function phoneRows(pl, only) {
     if (st && st.phone && (st.only || '') !== (only || '')) st = null;          // another step's page
     if (!st && phoneDone && (phoneDone.only || '') !== (only || '')) phoneDone = null;

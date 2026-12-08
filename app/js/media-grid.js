@@ -128,6 +128,8 @@ var MediaGrid = (function () {
     UI.hints([['', 'OK  open'], ['', 'CH+ CH−  page'], g.custom || g.sort !== 'title' ? null : ['', '▶ at the end  letters'], !titled() ? null : ['', 'Hold OK  options', 'hold'], g.kind === 'movie' ? ['yellow', 'Watched'] : null, ['red', g.custom ? 'Options' : 'Sort, filter, poster size'], ['', 'Back  close', 'back']].filter(Boolean));
   }
   function present() { var have = {}; g.list.forEach(function (m) { have[letterOf(m)] = 1; }); return have; }
+  /* Draws the My media poster wall: the rows around the focused one, the posters with their marks, and the letter
+     bar. */
   function draw() {
     if (!g) return;
     var sz = layout(), b = box(), n = g.list.length, row = Math.floor(g.sel / COLS);
@@ -220,6 +222,8 @@ var MediaGrid = (function () {
     } });
     UI.menu(g.custom ? 'Options' : 'Sort and filter', items, again);
   }
+  /* The My media wall's filter menu: by genre, year, rating, watched and the rest, OK to turn one on (or off), then
+     back to the wall. */
   function filterMenu(state, redo, again) {
     var show = state.kind === 'show', all = state.all, back = function () { filterMenu(state, redo, again); };
     var on = function (type, value) { var f = state.filters[type]; return !!f && (value === undefined || f.value === value); };
@@ -264,6 +268,7 @@ var MediaGrid = (function () {
   function hue(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360; return 'linear-gradient(160deg,hsl(' + h + ',45%,38%),hsl(' + ((h + 30) % 360) + ',50%,16%))'; }
   function titled() { return g.kind === 'movie' || g.kind === 'show'; }
   function srcName(id) { var x = MediaStore.source && MediaStore.source(id); return (x && x.name) || 'Library'; }
+  // Remote buttons on My media's poster wall: moving, the letter bar, options and marking watched.
   function keys(a) {
     if (!g) return false;
     var n = g.list.length;

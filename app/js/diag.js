@@ -221,6 +221,8 @@ var Diag = (function () {
       try { x.send(); } catch (e) { done([]); }
     });
   }
+  /* Makes a problem report: the TV, TiviBro, the playlist and settings in short, the app's and the helper's logs,
+     with logins, servers and home addresses masked. */
   function report() {
     var scrub = scrubber(), s = Store.settings, p = Store.playlist || {}, c = Caps.probe();
     var tv = (typeof Platform !== 'undefined' && Platform.android) ? Platform.name() : (c.model || 'unknown model') + (c.year ? ' (' + c.year + ')' : '') + ', webOS ' + (c.webos || '?');
@@ -284,6 +286,7 @@ var Diag = (function () {
 
   /* ---------- connection test ---------- */
   function ms(t0) { return (Date.now() - t0) + 'ms'; }
+  // One step of the connection test: shows it as running, then its result and how long it took (or its error).
   function step(name, fn) {
     var t0 = Date.now();
     push('…  ' + name);
@@ -369,6 +372,8 @@ var Diag = (function () {
   }
   function rawPick(s, n) { return shuffle((s || []).filter(function (x) { return x && x.stream_id && !ADULT.test(String(x.name || '')); }).slice(0, 3000)).slice(0, n); }
 
+  /* Settings > System > Test the connection: checks the provider step by step (login, channel list, a stream, the
+     guide, the helper) and shows each step's result on screen, so a viewer can see what fails. */
   function run(p) {
     if (busy) return;
     busy = true;
@@ -597,6 +602,8 @@ var Diag = (function () {
   function verdict(m) {
     return m >= 25 ? 'enough for 4K' : m >= 10 ? 'enough for Full HD, maybe not 4K' : m >= 5 ? 'enough for HD; Full HD may buffer' : 'slow: expect buffering';
   }
+  /* Settings > System > Speed test: stops playback (one stream at a time on many providers), measures your internet
+     and then the provider's own speed on a channel, and says what that is enough for (4K, Full HD, HD). */
   function speedTest() {
     if (busy) return;
     busy = true;

@@ -2,11 +2,14 @@
    braces inside strings do not delimit records.  Node 0.12-compatible backpressure. */
 'use strict';
 var fs=require('fs');
+/* Reads an old My media library file a row at a time (a stream, paused between reads), for the move to the new
+   library. */
 function Reader(file){
   var stream=fs.createReadStream(file,{encoding:'utf8',highWaterMark:65536}),chunk='',at=0,consumer=null,rows=[],started=false,closed=false,ended=false,record='',depth=0,quoted=false,escaped=false,value=true,mayClose=true,failure=null;
   stream.pause();
   function deliver(e,result){var f=consumer;consumer=null;stream.pause();if(f)f(e,result);}
   function fail(e){failure=e;stream.destroy();if(consumer)deliver(e);}
+  // Reads the old library file's rows one at a time for the consumer waiting, pausing the stream when it has one.
   function process(){
     if(!consumer)return;
     if(failure)return deliver(failure);

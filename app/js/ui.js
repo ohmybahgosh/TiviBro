@@ -34,6 +34,8 @@ var UI = (function () {
     if (t) { e.preventDefault(); e.stopPropagation(); dispatch(t.getAttribute('data-key'), null); }
   }, true);
 
+  /* Turns a key event into TiviBro's button name (left, ok, back, red and the rest), with the remote's own aliases
+     first. */
   function action(e) {
     var a = Keymap.alias(e.keyCode);
     if (a) return a;
@@ -77,6 +79,8 @@ var UI = (function () {
     if (window.requestAnimationFrame) requestAnimationFrame(go); else setTimeout(go, 16);
   }
   var lastKeyTime = 0;
+  /* Sends a remote button to the menu open, else the screen's handler, noting how late the TV handled it (the log's
+     "Buttons waited"). */
   function dispatch(a, e) {
     var h = modalH || handler;
     if (!modalH) nestBack = null;   // a key outside any menu: whatever comes next isn't a nested menu
@@ -257,6 +261,7 @@ var UI = (function () {
     folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'
   };
+  // Draws the rows of the open menu that are in view, with headings, icons, values and the focused one.
   function fillMenu() {
     mBody.innerHTML = '';
     var icons = mItems.some(function (x) { return x.icon; });
@@ -308,6 +313,8 @@ var UI = (function () {
      goes back to it with Back, on the same tab and row, instead of closing everything.  Kept for a few seconds after
      OK, so a list read from a server first (Plex's subtitle search) still finds its way back. */
   var nestBack = null;
+  /* A menu over the screen: rows with icons, sub-lines, values that change with ◀ ▶, tabs, and Back to where it came
+     from.  The menu's rows are translated here. */
   function menu(title, items, onBack, opts) {
     if (!onBack && nestBack && Date.now() - nestBack.at < 8000) onBack = nestBack.fn;
     nestBack = null;
@@ -468,6 +475,7 @@ var UI = (function () {
      buttons: [{ label, action }]; the first is focused.  Back closes it and calls onBack.
      opts.look: a class for the overlay while it's open, for a panel drawn its own way (upnext.js). */
   var mBox = modal.querySelector('.modal-box');
+  // A panel over the screen: a title, a body of any content, and buttons, with Back to where it came from.
   function panel(title, body, buttons, onBack, opts) {
     heading(title, opts && opts.sub);
     if (opts && opts.look) { mLook = opts.look; modal.classList.add(mLook); }
@@ -526,6 +534,8 @@ var UI = (function () {
 
   var lastHints = [], lastSig = '', lastFirst = null;
   var COLORS = { red: 1, green: 1, yellow: 1, blue: 1 };
+  /* Shows the button hints along the bottom (colour buttons left out on a remote without them), only rebuilding when
+     they changed. */
   function hints(list) {
     // A remote without colour buttons (most Android TV boxes): their hints left out (Keymap.colors).
     var noColors = typeof Keymap !== 'undefined' && Keymap.colors && !Keymap.colors();
@@ -583,6 +593,8 @@ var UI = (function () {
      o.moving(on), when given, is told when the line starts moving and when it is back at its start, so the line
      can keep its "…" while it rests (the guide's focused title looked cut off mid-word).  Returns a stop function. */
   var CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]/;
+  /* Scrolls a line that doesn't fit: moves it left by over, waits, comes back, again (CJK text steps a few characters
+     at a time).  Returns a stop function. */
   function marquee(el, over, o) {
     o = o || {};
     var t = 0, speed = o.speed || 85, pause = o.pause || 1600, stepped = CJK.test(el.textContent || '');

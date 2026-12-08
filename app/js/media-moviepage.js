@@ -289,6 +289,8 @@ var MediaMoviePage = (function () {
      needs a page with an address: service/proxy.js /trailer).  Back closes it and you are on the movie's page
      again; Yellow opens it in the TV's YouTube app instead.  Without the helper: the YouTube app. */
   var tr = null;
+  /* Plays a trailer from YouTube inside TiviBro (an embedded player through the helper), or in the YouTube app when
+     the helper isn't there.  back: where Back returns. */
   function watchTrailer(id, back, what) {
     if (!(typeof Net !== 'undefined' && Net.port && Net.active)) return youtubeApp(id);
     what = what || 'the page';
@@ -344,6 +346,7 @@ var MediaMoviePage = (function () {
       bridge.call('luna://com.webos.applicationManager/launch', JSON.stringify({ id: 'youtube.leanback.v4', params: { contentTarget: 'https://www.youtube.com/tv?v=' + id } }));
     } catch (e) { U.toast('The TV\'s YouTube app didn\'t open'); }
   }
+  // Remote buttons on a My media movie's page: the buttons, the rows below, Back through the pages opened from it.
   function keys(a) {
     if (!pg) return false;
     if (a === 'back') {

@@ -151,6 +151,8 @@ var Sports = (function () {
     });
     return out;
   }
+  /* Loads a league's games for a day from ESPN, kept for a while (shorter while a game is live), one load at a time
+     per day. */
   function load(lg, key, force) {
     var day = (store[lg.id] || (store[lg.id] = {}))[key], now = Date.now(), today = key === dayKey(0);
     var ttl = !today ? AHEAD_MS : day && day.games.some(function (g) { return g.state === 'in'; }) ? LIVE_MS : TODAY_MS;
@@ -272,6 +274,8 @@ var Sports = (function () {
       }) };
     }).filter(function (g) { return g.rows.length; });
   }
+  /* Reads ESPN's game summary into the box score (each team's line by period), the leaders, the venue and the
+     standings. */
   function readSummary(j) {
     var comp = j.header && j.header.competitions && j.header.competitions[0] || {};
     var lines = (comp.competitors || []).map(function (t) {
@@ -697,6 +701,8 @@ var Sports = (function () {
   var WEEK = 7 * 86400e3;
   // A game's start time for the screen, or "Time TBD" when ESPN has only its day.
   function when(g) { return g.tbd ? (typeof I18n !== 'undefined' ? I18n.t('Time TBD') : 'Time TBD') : U.hhmm(g.s); }
+  /* The Sports rows: your teams' games of the week first, then live games, then each league's, for the Sports screen,
+     the screensaver and the phone.  t: the translator. */
   function rows(t) {
     t = t || function (x, v) { return String(x).replace(/\{([a-z])\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
     var now = Date.now(), out = [], every = all(), seen = {};

@@ -149,6 +149,8 @@ var Media = (function () {
       })(q);
     }
   }
+  /* Draws a My media card's picture: the poster, or for a wide card (Continue watching) the episode's own picture or
+     the backdrop with the poster on its side, and the progress line. */
   function cover(slot, movie, line, wide) {
     /* A wide card (Continue watching) shows the title itself: an episode's own picture, else the backdrop (or the poster itself, dimmed) with
        the poster over its left side (a backdrop alone is often scenery that could be anything).  Next up's episode
@@ -253,6 +255,7 @@ var Media = (function () {
   var TMDB_KEY = 'tivibro.media.lists2', TMDB_AGE = 12 * 3600e3, tmdb = readLists(), tmdbBusy = false;
   function readLists() { try { var o = JSON.parse(localStorage.getItem(TMDB_KEY) || 'null'); return o && o.ids ? o : { at: 0, ids: {} }; } catch (e) { return { at: 0, ids: {} }; } }
   function token() { return MediaStore.tmdbToken ? MediaStore.tmdbToken() : ''; }
+  // Loads TMDB's lists (trending, popular) for My media's shelves, now and then.  force: now.
   function listsSoon(force) {
     if (tmdbBusy || !token() || (!force && Date.now() - (tmdb.at || 0) < TMDB_AGE)) return;
     tmdbBusy = true;
@@ -501,6 +504,8 @@ var Media = (function () {
     });
     return { order: saved, off: function (k) { return off[k] != null ? !!off[k] : LISTS.some(function (l) { return l.key === k && l.off; }); } };
   }
+  /* The My media home's shelves right now: Continue watching, Up next, recently added, favourites, each kind and
+     genre, built from the library (MediaStore) for the source picked.  opts.phone builds the phone's smaller set. */
   function shelvesNow(opts) {
     opts = opts || {};
     var p = MediaStore.preferences(), src = p.sourceFilter && MediaStore.source(p.sourceFilter) ? p.sourceFilter : '';
@@ -765,6 +770,7 @@ var Media = (function () {
     section = sec; followTop = true; refresh();
     try { localStorage.setItem('tivibro.mediaSection', sec); } catch (e) {}
   }
+  // Draws My media's tabs (Home, Movies, Shows) when the screen is split by kind.
   function drawTabs() {
     var bar = $('mediaTabs'); if (!bar) return;
     $('viewMedia').classList.toggle('split', split);
@@ -800,6 +806,8 @@ var Media = (function () {
     hero.art.dim();
     bdTimer = setTimeout(function () { bdShown = url; if (url) hero.art.show('', url); else hero.art.clear(); }, 140);
   }
+  /* The info at the top of My media for the focused card: its title, facts, description and backdrop, or what to do
+     when the library is empty. */
   function showInfo() {
     var m = itemsVL.current(), box = $('mediaInfo'), s = shelves[shelfAt]; box.innerHTML = '';
     if (!m) {
@@ -854,6 +862,7 @@ var Media = (function () {
     $('mediaShelfStage').appendChild(el);
     return { el: el, heading: heading, count: count, pool: pool, empty: empty };
   }
+  // Draws the My media home's shelves, each reusing its view, and keeps the focused shelf in view.
   function drawShelves() {
     var y = 0, focusedY = 0;
     while (shelfViews.length < shelves.length) shelfViews.push(makeShelf());
@@ -895,6 +904,8 @@ var Media = (function () {
     var box = $('mediaItems'); if (box && box.scrollTop) box.scrollTop = 0;   // moved only by the stage's transform: a stray scroll (a focus, an inspector) hid every shelf
     showInfo(); pumpPosters();
   }
+  /* Builds My media's shelves again when the library changed, keeping the focus on the same card when it's still
+     there. */
   function refresh() {
     if (typeof Settings !== 'undefined' && Settings.live) Settings.live();
     if (!built || $('viewMedia').classList.contains('hidden') || document.body.classList.contains('full')) return;
@@ -947,6 +958,7 @@ var Media = (function () {
      short answer per library; no scan while something plays. */
   var checkTimer = null, lastCheck = 0, checking = false;
   function newMediaSoon(ms) { clearTimeout(checkTimer); var every = MediaStore.preferences().checkEvery; if (!every && ms == null) return; checkTimer = setTimeout(newMedia, ms != null ? ms : every * 60000); }
+  // Checks My media's sources for new files every so often (not while watching), and scans the ones that changed.
   function newMedia() {
     var every = MediaStore.preferences().checkEvery;
     if (checking || scanningAll || Object.keys(scanning).length || !Net.port) return newMediaSoon(every ? every * 60000 : null);
@@ -1381,6 +1393,8 @@ var Media = (function () {
     if (fy) { var ft = fy[1].replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim(); if (ft) alts.push({ title: ft, year: fy[2] }); }
     return { title: m.title, year: m.year, alts: alts, auto: true };
   }
+  /* Looks up My media titles on TMDB one at a time, slowing down when TMDB is busy, and saves what it finds.  quiet:
+     no messages on screen. */
   function fetchDetails(list, language, quiet) {
     if (fetchingDetails) return Promise.resolve({ busy: true });
     fetchingDetails = true;
@@ -1395,6 +1409,8 @@ var Media = (function () {
         resolve({ updated: found, missed: missed, failed: failed, error: error || '' });
         if (pendingLanguageRefresh) { pendingLanguageRefresh = false; refreshMetadata().catch(function (e) { U.toast(why(e), 6000); }); }
       }
+      /* Looks up the next movie of the list on TMDB, then the one after, until the list ends and says how many it
+         found. */
       function next() {
         if (at >= list.length) return done(found + ' movies updated.  ' + missed + ' need a manual match in movie options.' + (failed ? '  ' + failed + ' couldn\'t be looked up this time; they are tried again later.' : ''));
         var m = list[at++];
@@ -1607,6 +1623,8 @@ var Media = (function () {
     });
     return out;
   }
+  /* Opens My media's poster wall for a shelf, kind or genre (spec), with the source filter, and OK on a card opens
+     its page. */
   function openGrid(spec) {
     if (typeof MediaGrid === 'undefined') return;
     var p = MediaStore.preferences(), src = p.sourceFilter && MediaStore.source(p.sourceFilter) ? p.sourceFilter : '';
@@ -1681,6 +1699,8 @@ var Media = (function () {
     if (back) m.returnTo = function () { m.returnTo = null; back(); };
     play(m, fromStart);
   }
+  /* Plays a My media card: a movie (from where it got to, or the start), the next episode of a show, a show's page,
+     or a live channel on an On now card. */
   function play(m, fromStart) {
     sawIt(m);
     if (!m) return;
@@ -1694,6 +1714,8 @@ var Media = (function () {
     if (m.resumeAt && m.resumeAt.pos > 0 && (!r || !(r.at >= m.resumeAt.at))) r = m.resumeAt;   // the library's (the phone's, Trakt's) is newer
     var startAt = !fromStart && r && r.pos > (m.kind === 'episode' ? 5 : 30) && r.pos < r.dur - (m.kind === 'episode' ? 1 : 60) ? Math.max(0,r.pos - 5) : 0;
     if (m.startSec != null && (startAt < m.startSec || (m.endSec != null && startAt >= m.endSec))) startAt = m.startSec;
+    /* Plays a My media file from its address: the player's lines (title, year, length), subtitles, resume and
+       progress. */
     function go(url) {
       if (token !== playToken || !MediaStore.source(m.src) || $('viewMedia').classList.contains('hidden') || document.body.classList.contains('nav-open')) return;   // moved on while waiting: nothing starts by itself
       if(m.kind==='episode'){try{Log.hideLinksFrom(String(url).split('/')[2]);}catch(e){}}
@@ -1739,6 +1761,8 @@ var Media = (function () {
       }
     } else MediaStore.saveResume(playingMeta.id, Player.position, Player.duration);
   }
+  /* At the end of an episode inside a file that holds several: stops there, saves progress, and offers the next
+     episode. */
   function boundary(){
     if(!playingMeta||playingMeta.boundaryPending)return;
     var meta=playingMeta,file=meta.item,length=(file.endSec||Player.duration)-(file.startSec||0);
@@ -1860,6 +1884,8 @@ var Media = (function () {
     }
   };
 
+  /* Hold OK on a My media card: play, from the start, watched, details, correct and the other options, by what kind
+     it is. */
   function itemMenu(m, back) {
     if (!m) return;
     if (m.kind === 'show') return MediaSeries.showItem(m, back || restore);
@@ -1983,6 +2009,8 @@ var Media = (function () {
     if ((row < 0 || row >= shelves.length) && !UI.repeating && shelves.length > 2) row = d > 0 ? 0 : shelves.length - 1;
     if (row >= 0 && row < shelves.length && row !== shelfAt) { shelfAt = row; drawShelves(); hints(); }
   }
+  /* Remote buttons on My media: the shelves and cards, the tabs, and the colour buttons (rescan, mark watched or
+     fetch details, options). */
   function keys(a) {
     followTop = false;
     if (a !== 'ok') playToken++;
@@ -2036,6 +2064,8 @@ var Media = (function () {
     var bz = U.el('div', 'media-busy hidden'); bz.id = 'mediaBusy'; bz.setAttribute('aria-live', 'polite'); v.appendChild(bz); drawBusy();
     built = true;
   }
+  /* Loads every My media show (200 at a time), with their seasons and progress, for the Shows part and the home's
+     shelves.  A call while loading runs once more after. */
   function refreshSeries() {
     if (seriesLoading) { seriesAgain = true; return; }   // asked again mid-load (a setting changed): load once more after
     seriesLoading = true; seriesAgain = false;

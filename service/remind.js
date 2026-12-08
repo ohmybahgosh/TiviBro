@@ -23,6 +23,8 @@ var PLACEHOLDER = /^\s*next (?:game|event|match)\b|not found|no (?:future |upcom
 // org.aabytt.webos.custom-screensaver-aerial.
 var AMBIENT = /screensaver|screen\.saver|gallery|lifeonscreen|atelier|ambient|always\.?ready|artmode|art\.mode|\.art$|standby|clock/i;
 
+/* Reminders on the TV: keeps the app's reminders per playlist in a file and sets webOS alarm activities for them, so
+   a reminder fires even when TiviBro is closed.  Returns set, upcoming and fire for the /remind routes. */
 function create(opts) {
   var call = opts.call, log = opts.log || function () {}, now = opts.now || Date.now;
   var files = (opts.files || [path.join(__dirname, 'reminders.json'), path.join(os.tmpdir(), 'tivibro-reminders.json')]);
@@ -141,6 +143,7 @@ function create(opts) {
       }
       finish('not shown: TV not in use (' + why + ')');
     });
+    // Shows a reminder on the TV as a webOS alert with Watch (opens TiviBro on the channel) and Dismiss.
     function show() {
     var started = +p.s <= t - 60000;
     var title = started ? 'Started at ' + when(+p.s) : +p.s > t + 30000 ? 'Starts at ' + when(+p.s) : 'Starting now';

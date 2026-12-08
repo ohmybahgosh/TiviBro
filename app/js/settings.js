@@ -504,6 +504,7 @@ var Settings = (function () {
     Convert.status(true).then(function (x) { convSt = x; live(); });
   }
   function convLine() { var r = info('Audio converter', ''); r.value = function () { return Net.port ? Convert.describe(convSt) : 'needs the network helper'; }; return r; }
+  // Settings > Audio and subtitles > Audio converter: when to convert sound, what it can do here, and its status.
   function converterRows() {
     if (typeof Convert === 'undefined') return [];
     var s = S(), out = [];
@@ -593,6 +594,8 @@ var Settings = (function () {
   }
   /* ---------- My media: source management and preferences live outside the movie browser ---------- */
   var mediaLoaded = false;
+  /* Settings > My media: the libraries (each a folder on a server, share or cloud), adding one, and the My media
+     options. */
   function media() {
     if (!mediaLoaded) { mediaLoaded = true; MediaStore.load().then(live); }
     var out = [head('Libraries'),
@@ -1159,6 +1162,8 @@ var Settings = (function () {
     }));
   }
   function traktLook(what, fn) { U.toast(what + '…', 8000); fn().then(function (found) { traktFoundMenu(what.replace(/^Looking (up|for) /, ''), found); }, traktErr); }
+  /* Settings > My media > Trakt lists: the lists from your Trakt account and Trakt's own (trending, popular), each on
+     or off. */
   function traktAdd() {
     if (typeof Trakt === 'undefined') return [];
     var out = [info('A list goes on the tab for what it holds: movies on Movies, TV shows on TV shows, both on Home.  You can change that on the list\'s page.', '')];
@@ -1272,6 +1277,8 @@ var Settings = (function () {
       }));
     }, function () { var n = nameOf(cur); return Keymap.changed() ? T('{x}, changed', { x: n }) : n; });
   }
+  /* Settings > Remote and buttons > one screen's buttons: each button and its long press, what it does there, and
+     which other button already does the same. */
   function keysPage(ctx) {
     var out = [];
     var acts = Keymap.CONTEXT_ACTIONS[ctx];
@@ -1506,6 +1513,8 @@ var Settings = (function () {
     return out;
   }
 
+  /* Settings > Playlists > one playlist's page: use it or make it first, its login or address, guide sources, channel
+     list options, reload, turn off and delete. */
   function playlistPage(p) {
     var s = S(), out = [], only = s.playlists.length < 2, active = p.id === s.active, xc = p.type === 'xtream', part = !active && L.partOf(p.id);
     // Every playlist that is on is in use: this makes it the first one (its groups first, and your
@@ -1697,6 +1706,7 @@ var Settings = (function () {
     UI.menu('Public guide countries', items);
   }
 
+  // Settings > Playlists > one playlist's guide sources: each address with its priority and offset, and adding one.
   function sourcesPage(p) {
     var out = [], list = p.epgSources || (p.epgSources = []);
     if (!list.length) out.push(info('No guide sources yet', ''));
@@ -2466,6 +2476,7 @@ var Settings = (function () {
       .concat(orig ? [{ label: 'Original language', sub: cur === 'orig' ? 'on' : 'the movie or show\'s own: no dub, no commentary', action: function () { set('orig'); } }] : [])
       .concat(U.LANGS.map(function (l) { return { label: l[1], sub: cur === l[0] ? 'on' : '', action: function () { set(l[0]); } }; })));
   }
+  // Settings > Reminders and watchlist: your words and teams, how far ahead to look, and the reminder options.
   function watchlist() {
     var s = S(), out = [], words = Watch.list();
     out.push(action('Add a show, team or name…', 'Matched as whole words in programme titles: "Cars" does not find "Oscars".  Yellow in Search adds what you typed.', function () {
@@ -2604,6 +2615,8 @@ var Settings = (function () {
     return [head('Screensaver'), page('Screensaver', 'The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.', 'Screensaver', saverPage,
       function () { return s.saver === 'off' ? T('Off') : s.saverShow === 'dim' ? T('Dim only') : T('{n} looks', { n: SAVER_LOOKS.filter(function (l) { return typeof Saver !== 'undefined' && Saver.lookOn ? Saver.lookOn(l[0]) : true; }).length }); })];
   }
+  /* Settings > Appearance: the screen, burn-in protection, the screensaver, start screen and navigation, clock, text
+     size, themes and the other look rows. */
   function look() {
     var s = S(), out = [head('Screen')];
     out.push(choice('Burn-in protection', 'For OLED TVs left on the guide or a menu: every 90 seconds the screen moves a few pixels, and after 10 minutes without a key press it dims until you press one.  Fullscreen video is left alone.',
@@ -2747,6 +2760,7 @@ var Settings = (function () {
     out.push(info('Hide a channel or group while watching', 'Its options (Red, or hold OK) > Hide with the content filter'));
     out.push(head('PIN'));
   }
+  // Settings > Parental controls: the PIN, what it's for, and the filters.
   function parental() {
     var s = S(), out = [], on = Parental.enabled();
     filterRows(out);
@@ -2870,6 +2884,8 @@ var Settings = (function () {
     }, plexErr);
   }
 
+  /* Settings > System > Help and problems: report a problem, test the connection, speed test, provider status and the
+     log. */
   function diag() {
     var out = [];
     var rp = phoneDoes('editor', action('Report a problem', 'Scan a QR code: your phone fills in a GitHub issue with this TV\'s details and log, logins and server names taken out.  In the phone app it opens the report page there.', function () {
@@ -3049,6 +3065,8 @@ var Settings = (function () {
     out.push(action('Look again', '', function () { olderCache = null; build(); }));
     return out;
   }
+  /* Settings > System > Updates: the version running, the newest one, and how to get it (install here, the Homebrew
+     Channel, the box's updater or Google Play), plus test versions and going back. */
   function updates() {
     var s = S(), out = [], st = Update.state, r = st.latest, cur = Update.current;
     // On a box from Google Play, Play updates it: TiviBro's version only.  Otherwise the Android app's own updater
@@ -3215,6 +3233,8 @@ var Settings = (function () {
     });
     return out;
   }
+  /* Settings > Backups: backups (the phone app, the web editor, a USB drive) and restore points on the TV, with what
+     each holds. */
   function backups() {
     var out = [];
     loadSnaps();
@@ -3321,6 +3341,8 @@ var Settings = (function () {
     it.cls = 'jump'; return it;
   }
   function tip(text) { return { label: text, info: true, cls: 'tip', value: function () { return ''; } }; }
+  /* Settings > Fixes: what to try for each common problem (channels freezing, no sound, the guide, the helper and the
+     rest), each under its own heading. */
   function fixes() {
     // Its rows are what to try, advanced or not: none moves to the Advanced heading here (fixes.adv).
     // Each problem in place, under its own heading (they were a page each).
@@ -3532,6 +3554,8 @@ var Settings = (function () {
   }
   function pageTitle() { var top = stack[stack.length - 1]; return top ? T(top.title) : sec < 0 ? T('Search settings') : navTitle(SECTIONS[sec]); }
   var lastKey = '';
+  /* Draws the Settings page on screen (a section or a sub-page), keeping the focus on the same row when the page is
+     drawn again. */
   function build() {
     var top = stack[stack.length - 1], key = top ? 'p:' + top.title : 's:' + sec;
     /* The same page drawn again (the guide loading, a value changed): what's focused now, so it stays in the same
@@ -3753,6 +3777,8 @@ var Settings = (function () {
     if (k === 'action') return it && it.go ? T('OK goes there.') : T('OK opens it.');
     return '';
   }
+  /* Writes the Settings rows' changing parts (value, check, sub-line) without building them again, so a move doesn't
+     lay the page out again. */
   function rows() {
     rowEls.forEach(function (e, i) {
       var it = items[i];
@@ -3842,6 +3868,8 @@ var Settings = (function () {
       { label: 'To the bottom', action: function () { it.move(1000); } }
     ], null, { sub: it.label });
   }
+  /* Remote buttons in Settings: the home's sections, a page's rows, moving a row, the nav on the left, and Hold OK
+     where a row has more. */
   function keys(a) {
     // Hold OK on a row that can be moved (a group in Manage groups, a quick menu button): where to.
     if (a === 'hold' && !onHome && zone === 'body' && items[sel] && items[sel].move) { moveMenu(items[sel]); return true; }
@@ -3886,6 +3914,7 @@ var Settings = (function () {
      through (what the phone app sees too), in your language and in English.  Long lists of your own
      things (groups, reminders, sources) are left out: they're not settings. */
   var findQ = '', findIx = null, findAt = 0;
+  // Every Settings row as a list to search (Settings > Find a setting), with the path to each, kept for a minute.
   function findIndex() {
     if (findIx && Date.now() - findAt < 60000) return findIx;
     var out = [];
@@ -3907,6 +3936,7 @@ var Settings = (function () {
     return out;
   }
   function norm1(t) { return ' ' + String(t || '').toLowerCase().replace(/[^0-9a-z\u00c0-\u024f\u0400-\u04ff]+/g, ' ').trim() + ' '; }
+  // Settings > Find a setting: rows that match the words typed, each a way to its page, shortest first.
   function findPage() {
     var out = [action('Search for', findQ ? '' : 'Type a word: buffer, subtitles, clock, DNS…', askFind, function () { return findQ || '…'; })];
     if (!findQ) return out;
@@ -4222,6 +4252,8 @@ var Settings = (function () {
     return { title: title, shown: shown0, trail: trail, list: list };     // shown: the title, a name still marked as one
   }
   function title0(sct) { return title(sct); }
+  /* One Settings row as the phone app and web editor get it: its label, value, kind and what it can do, in the
+     language they asked in. */
   function rowData(it, n) {
     var v = '';
     try { v = it.value ? String(T(it.value() || '')) : ''; } catch (e) {}

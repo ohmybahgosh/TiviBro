@@ -91,6 +91,8 @@ var Source = (function () {
     return attempt(0);
   }
 
+  /* Loads an Xtream Codes playlist: logs in (taking the login from a pasted link), reads the live categories and
+     channels, and notes what the account allows. */
   function loadXtream(p) {
     var t0 = Date.now();
     var linked = credsFromLink(p.server);
@@ -159,6 +161,8 @@ var Source = (function () {
     Log.error(what, 'The network helper stopped while reading the list (' + (e.message || e) + '); not loading it in the app, which would close TiviBro');
     return Object.assign(new Error('This playlist is too big for this TV to read: the network helper stopped while reading it.  Ask your provider for a smaller list (live channels only), or add it as an Xtream Codes login.'), { kind: 'toobig' });
   }
+  /* Reads an Xtream panel's live categories and channels, through the helper (which keeps them) or straight from the
+     panel. */
   function xtreamLists(p, t0) {
     function direct() {
       return Promise.all([U.getJSON(api(p, 'get_live_categories'), 30000, 'categories'), U.getJSON(api(p, 'get_live_streams'), 90000, 'channels')]).then(function (r) {
@@ -181,6 +185,8 @@ var Source = (function () {
     });
   }
 
+  /* Loads an M3U playlist: from its address (through the helper when it's on, with the provider's user agent), or
+     from the file the helper keeps for it, and reads it into channels. */
   function loadM3U(p) {
     var t0 = Date.now(), raw = p.m3u.trim();
     /* A playlist sent as a file (discussion #246): kept by TiviBro's helper (service/m3ufiles.js), which reads it from
@@ -300,6 +306,7 @@ var Source = (function () {
     });
   }
 
+  // Loads one playlist by its type (Xtream, M3U or Stalker), and keeps the address and login that actually worked.
   function load1(p) {
     var job = p.type === 'stalker' ? loadStalker(p) : p.type === 'm3u' ? loadM3U(p) : loadXtream(p);
     return job.then(function (data) {

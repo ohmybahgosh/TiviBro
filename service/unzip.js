@@ -29,8 +29,11 @@ function decode(src, encoding, cb) {
   else if (/deflate/.test(enc)) { first = pipeInto(src, zlib.createInflate(), fail); how.push('deflate'); }
   sniff(first);
 
+  /* Looks at a download's first bytes: gzip goes through the unpacker (and is looked at again, for layers), anything
+     else goes on as it is to done(). */
   function sniff(s) {
     var settled = false;
+    // The download's first chunk: gzip goes through the unpacker (and is looked at again), anything else as it is.
     function onData(chunk) {
       if (settled) return;
       settled = true;

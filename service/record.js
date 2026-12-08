@@ -537,6 +537,8 @@ function davPrune(t, d) {
     if (l.length === 1 && l[0] === 'poster.jpg') Net(t).del(t, d + '/poster.jpg', function (e) { if (!e) gone(); });
   });
 }
+/* Files a recording on a WebDAV share like a library (Movies or TV folders, with its poster and .nfo), once per
+   change. */
 function tidyDav(r) {
   if (r.tidying || r.uploading) return;
   var pl = libPlace(r), m = metaOf(r), key = JSON.stringify([pl.dir, pl.base, m && m.poster, m && m.plot, r.parts.length]);
@@ -624,6 +626,8 @@ function canCover(bin, cb) {
 }
 // The poster in a small MKV (an attachment, which ffmpeg reads back as a cover picture: no image reader needed in our build).
 function coverArgs(src, poster, out) { return ['-hide_banner', '-nostdin', '-loglevel', 'error', '-i', src, '-t', '0.1', '-map', '0:a:0', '-c', 'copy', '-attach', poster, '-metadata:s:t', 'mimetype=image/jpeg', '-metadata:s:t', 'filename=cover.jpg', '-f', 'matroska', '-y', out]; }
+/* Converts a finished recording or download to MP4 with the converter (ffmpeg) in the background, joining its parts
+   and keeping the sound as it is.  Returns why it can't, or '' when it started. */
 function convert(r) {
   if (r.status !== 'done' || !(r.parts || []).length) return 'only a finished recording';
   if (isDav(r)) return 'a recording on a network share can\'t be converted on the TV (it would have to come down and go back up)';
@@ -661,6 +665,8 @@ function convert(r) {
     });
   });
   function dropCover() { if (cover) { try { fs.unlinkSync(cover); } catch (e) {} cover = ''; } }
+  /* Runs the converter once for a recording (MP4, or MKV when MP4 can't hold its sound or picture), and tries again
+     the other way when the first fails. */
   function attempt(mkv, hevc) {
     if (!byId(r.id)) return dropCover();
     var ext = mkv ? '.mkv' : '.mp4', tmp = path.join(dir, '.' + base + '.part' + ext), err = '', withCover = !mkv && !!cover;
@@ -1122,6 +1128,8 @@ function agentUp(cb) {
   r.on('error', function () { cb(false); }); r.setTimeout(1500, function () { r.abort(); });
 }
 var agentRenewed = false;
+/* Makes sure the recording agent runs (it records on its own while TiviBro is closed): starts it, or replaces one
+   from an older TiviBro once it isn't busy. */
 function ensureAgent(cb) {
   agentUp(function (up, code, j) {
     /* An agent from an older TiviBro (it keeps running through an update): replaced, once it isn't recording or
@@ -1175,6 +1183,8 @@ function handle(req, res, ALLOW, log) {
   }
   handleHere(req, res, ALLOW);
 }
+/* The recording routes (/record/...) on this helper: schedule, list, play back, convert, download, delete, rules and
+   formatting a USB drive, answered here (handle passes requests on to the recording agent when it runs). */
 function handleHere(req, res, ALLOW) {
   var u = URL_.parse(req.url, true), p = u.pathname;
   // rev: what the agent does (AGENT_REV), so a helper from a newer TiviBro restarts an old agent; busy: not while it records or buffers.

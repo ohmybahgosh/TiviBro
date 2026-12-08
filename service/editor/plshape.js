@@ -173,6 +173,8 @@ var PlShape = (function () {
     var ref = pr['http-referrer'] || pr['http-referer'];
     if (ref && /^https?:\/\//i.test(ref) && !(ch.hdr && ch.hdr.Referer)) (ch.hdr || (ch.hdr = {})).Referer = ref.slice(0, 500);
   }
+  /* Reads an M3U playlist into groups and channels (name, logo, guide id, group, catch-up, user agent, DRM keys), and
+     its movies and shows when opts.vod asks.  Also the guide address in its first line. */
   function parseM3U(text, opts) {
     var lib = opts && opts.vod ? library() : null;
     var groups = [], gmap = {}, chans = [], cur = null, epgUrl = '';

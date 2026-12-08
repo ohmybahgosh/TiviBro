@@ -87,6 +87,7 @@ function chapters(input, cb) {
   p.on('error', end); p.on('close', end);
 }
 
+// Makes the next queued seek preview frame with the converter (at low priority), then the one after.
 function next() {
   if (running || !queue.length) return;
   var job = queue.shift(), bin = Ffmpeg.binary();
@@ -130,6 +131,8 @@ function picture(input, t, w, ahead, cb) {
   next();
 }
 
+/* /preview/<key>/...: a seek preview frame from a movie (by the converter), the movie's chapters, and whether this TV
+   can make them. */
 function handle(req, res, ALLOW, log, port) {
   var m = /^\/preview\/([a-f0-9]{32})\/(frame\.jpg|status|chapters|src)/.exec(req.url);
   if (!m || m[1] !== Convert.key) { res.writeHead(403, ALLOW); return res.end(); }

@@ -17,6 +17,7 @@ var UA = 'TiviBro (LG webOS; https://tivibro.app)';
 try { UA = 'TiviBro/' + require('../package.json').version + ' (LG webOS; https://tivibro.app)'; } catch (e) {}
 
 function str(v, n) { return v == null ? '' : String(v).slice(0, n || 2048); }
+// Calls Trakt's API (with its headers and the user's token), and gives back the status and JSON.
 function call(method, path, body, token, cb) {
   var data = body != null ? JSON.stringify(body) : null, done = false;
   var h = { 'User-Agent': UA, Accept: 'application/json', 'trakt-api-key': CLIENT_ID, 'trakt-api-version': '2' };
@@ -45,6 +46,7 @@ function why(r) {
     s === 420 ? 'Your Trakt account is at its limit (lists or items).  Trakt VIP raises it.' : s === 423 ? 'Your Trakt account is locked.' : s === 429 ? 'Trakt asks to slow down.  Try again in a minute.' :
     s >= 500 ? 'Trakt is having trouble (' + s + ').  Try again later.' : 'Trakt answered ' + s + '.';
 }
+// The Trakt routes: the device code to sign in, the token, and scrobbling and history for watched titles.
 function handle(q, cb) {
   q = q || {};
   var op = str(q.op, 20), token = str(q.token, 4096);

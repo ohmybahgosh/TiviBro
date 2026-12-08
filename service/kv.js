@@ -71,6 +71,8 @@ function list(prefix, cb) {
   });
 }
 
+/* /kv routes: the app's big records kept on the TV's storage (get, set, list by prefix), for what doesn't fit in the
+   browser's own storage. */
 function handle(req, res, ALLOW, log) {
   var u = req.url.split('?'), route = u[0], m = /(?:^|&)k=([^&]*)/.exec(u[1] || ''), k = m ? decodeURIComponent(m[1]) : '';
   if (req.method === 'GET' && route === '/kv/list') {

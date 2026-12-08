@@ -22,6 +22,8 @@ var feeds = {}, io = null, logf = function () {};
 function setup(o) { io = o; if (o.log) logf = o.log; }
 function note(lv, event, more) { var o = { lv: lv, event: event }; for (var k in more || {}) o[k] = more[k]; logf(o); }
 
+/* Opens (or joins) a live feed: one connection to the provider shared by everything that watches it (the player, a
+   recording), with alt as the address to try when it fails. */
 function open(key, url, alt, sub) {
   key = String(key || url);
   var F = feeds[key];

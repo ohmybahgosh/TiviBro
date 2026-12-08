@@ -91,6 +91,8 @@ var Events = (function () {
     return best;
   }
 
+  /* Finds a date and time in an event channel's name in the many ways providers write them.  preferDM: read 05/06 as
+     5 June. */
   function findDate(s, preferDM) {
     var m, re;
     // 2026-02-08 10:40:00
@@ -151,6 +153,8 @@ var Events = (function () {
     return r;
   }
 
+  /* Reads an event channel's name ("NFL 01: Bills vs Jets // ET Sun 7 Sep 1:00pm") into its title and start time, in
+     this TV's time zone, or null when it names no time. */
   function read(raw, now) {
     var s = clean(raw);
     if (s.length < 8) return null;
@@ -294,6 +298,8 @@ var Events = (function () {
     var start = toTime(+m[4], +m[2] - 1, +m[3], hour24(m[5], m[7]), +m[6], zone);
     return isFinite(start) ? { title: m[1].replace(/\s+/g, ' ').trim(), start: start } : null;
   }
+  /* Sports event channels that say "Next game": puts the real games from the schedule in place of the placeholder
+     programmes, so the guide shows what's on. */
   function games(list) {
     if (!list || !list.length) return list;
     var any = false, i;

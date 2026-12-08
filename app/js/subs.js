@@ -65,6 +65,8 @@ var Subs = (function () {
      an optional sign-in.  Coming back within half an hour carries on at the same step, so someone who left
      the menu open while making the key, or answered from the phone after a while, isn't sent back to the start. */
   var guideStep = 1, guideAt = 0;
+  /* Settings > Subtitles > Set up OpenSubtitles: three steps (a free account, an API key, logging in), each a menu
+     that comes back to where it was for 30 minutes. */
   function setup(step, after) {
     if (!step) step = Date.now() - guideAt < 1800000 ? guideStep : 1;
     guideStep = step; guideAt = Date.now();
@@ -210,6 +212,8 @@ var Subs = (function () {
     return Promise.race([Net.ctlFetch('http://127.0.0.1:' + Net.port + '/media/' + route, { method: 'POST', cache: 'no-store', headers: ({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) }).then(function (r) { return r.json(); }),
       new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms || 20000); })]);
   }
+  /* Loads a movie's own subtitle files (beside it on the share or in the My media library), picking the one in your
+     language first. */
   function sidecar(q) {
     var my = ++sideToken, v = video();
     if (!q || !q.source || (!q.path && !q.handle && !(q.subs && q.subs.length))) return Promise.resolve(0);
@@ -456,6 +460,8 @@ var Subs = (function () {
     best.match = total ? best.score / total : 0;
     return best;
   }
+  /* Lines up a subtitle track with another one (ref) that's known to be in time: finds the shift that matches their
+     lines best and applies it. */
   function lineUp(target, ref) {
     var tc = cuesOf(target).map(function (c) { return { s: c._s0 != null ? c._s0 : c.startTime, e: c._e0 != null ? c._e0 : c.endTime, c: c }; });
     var rc = cuesOf(ref).map(function (c) { return { s: c.startTime, e: c.endTime }; });

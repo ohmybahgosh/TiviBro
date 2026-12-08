@@ -14,6 +14,8 @@ var Links = (function () {
     try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return m[1]; }
   }
   function seg(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  /* Reads a pasted link into its parts: an Xtream login (get.php, player_api.php, or a stream link), an M3U address,
+     or a Stalker portal. */
   function parse(link) {
     var s = String(link || '').trim();
     if (!s || /\s/.test(s)) return null;

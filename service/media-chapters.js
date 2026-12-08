@@ -17,8 +17,10 @@ function children(b,a,z,visit,depth) {
   if (depth>16 || z>b.length) throw new Error('Invalid chapter nesting or bounds.');
   while(a<z) { var e=element(b,a); if(e.end>z || e.end<=a) throw new Error('Truncated chapter element.'); visit(e,depth); a=e.end; }
 }
+// Reads a Matroska file's chapters (its editions and chapter atoms, nested ones included).
 function mkv(b) {
   var editions=[], count=0;
+  // Reads one Matroska chapter edition: its chapters with their start, end, name and language, nested ones included.
   function edition(e) {
     var out={ordered:false,defaultEdition:false,linked:false,chapters:[]};
     function atom(el,depth) {

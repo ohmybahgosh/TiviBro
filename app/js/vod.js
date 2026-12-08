@@ -81,6 +81,8 @@ var Vod = (function () {
   }
   // 42:10 or 1:02:10, for where you stopped.
   function clockOf(sec) { sec = Math.max(0, Math.floor(sec || 0)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + U.pad(m) : m) + ':' + U.pad(x); }
+  /* Draws a provider show's page: the backdrop, title, facts, buttons, the side with where you stopped and the cast,
+     the seasons and their episodes. */
   function spDraw() {
     if (!sp) return;
     var box = pageBox(), s = sp.s, tv = typeof Series !== 'undefined' ? Series.show(s.name, s.year, 'strong') : null;
@@ -157,6 +159,7 @@ var Vod = (function () {
     for (var j = list.length - 1; j >= 0; j--) { var x = r[idOf(list[j])]; if (x && !finished(x.pos, x.dur)) { at = j; break; } if (x || isWatched(idOf(list[j]))) { at = Math.min(j + 1, list.length - 1); break; } }
     itemsVL.setItems(list, at); onItem();
   }
+  // Remote buttons on a provider show's page: the trailer, the seasons, the episodes, and Back to where it came from.
   function spKeys(a) {
     if (a === 'back') { closeSeries(); if (showFromHome) toHome(); return true; }
     if (a === 'green') { if (homeOn()) toHome(); else Views.switchTab('guide'); return true; }
@@ -245,6 +248,8 @@ var Vod = (function () {
      closed with 130 MB free while folders read on during playback): a category let go comes back from the TV's
      storage (saveNow), not from the portal. */
   function browseMax() { return window.Player && Player.memSafe ? 30000 : vodMax(); }
+  /* Loads a kind's titles (movies or shows) from every playlist that has them, one load at a time.  again: read
+     again. */
   function load(k, again) {
     if (data[k] && !again) return Promise.resolve(data[k]);
     if (asking[k] && !again) return asking[k];
@@ -292,6 +297,8 @@ var Vod = (function () {
     if (anyAll) out.keep = null;
     return out;
   }
+  /* Loads one playlist's movies or shows: from the helper's copy or the provider, a big portal by category, and keeps
+     it for this session.  again: read again even if kept. */
   function loadOne(k, p, again) {
     var old = sets[k][p.id];
     if (old && !again) return Promise.resolve(old);
@@ -324,6 +331,8 @@ var Vod = (function () {
       });
     }
     return full();
+    /* Loads a playlist's movies or shows whole: through the helper (which keeps them), or here when the helper has
+       none, then makes them into the list. */
     function full() {
     if (helped(p)) {
       return fromHelper(k, p).then(function (d) {
@@ -781,6 +790,8 @@ var Vod = (function () {
     w.n++;
     return function () { if (done) return; done = true; if (--w.n <= 0) { w.stop(); if (watchers[key] === w) delete watchers[key]; } };
   }
+  /* Shows how far a big portal's list has come while it loads (counted by the helper), on screen and in the activity
+     row. */
   function watchOne(k, p) {
     var id = 'portal-' + k, what = k === 'series' ? 'shows' : 'movies', stopped = false, timer = null;
     var fmt = function (n) { return Number(n).toLocaleString(); };
@@ -931,6 +942,7 @@ var Vod = (function () {
   function firstOf(v) { return String([].concat(v || [])[0] || '').trim(); }
   // A YouTube id from what a provider sends: the id itself or a whole YouTube link.
   function ytId(v) { var yt = String(v || '').trim(), m = /(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/.exec(yt); return m ? m[1] : /^[A-Za-z0-9_-]{11}$/.test(yt) ? yt : ''; }
+  // Reads a playlist's movies or shows straight from the provider (Xtream's lists), into the list's items.
   function fetchItems(k, p) {
     var api = Source.api(p, k === 'series' ? 'get_series' : 'get_vod_streams');
     function direct() {
@@ -986,6 +998,7 @@ var Vod = (function () {
       onItem(); homeChanged();
     }).catch(function (e) { U.toast('Could not reload the list: ' + (e && e.message || e), 4000); });
   }
+  // Movies or Shows > Languages: which languages' titles show, picked from the ones the titles carry.
   function langMenu() {
     var d = data[kind]; if (!d) return;
     var counts = d.langs, keep = d.keep;
@@ -1120,6 +1133,8 @@ var Vod = (function () {
     row.classList.toggle('ghead', !!c.head);                    // a playlist's heading (several playlists on)
     row._n.textContent = c.name; row._t.textContent = c.count != null ? String(c.count) : '';
   }
+  /* Draws one row of the Movies or Shows list: poster (TheTVDB's when the provider's won't load), name, year, rating
+     and progress. */
   function renderItem(row, it) {
     if (!row._n) {
       // A picture that won't load: TheTVDB's poster instead, if it has one (artfill.js).
@@ -1266,6 +1281,9 @@ var Vod = (function () {
     var cl = catList(), at = cl.findIndex(function (x) { return x.id === ELSE; });
     catsVL.setItems(cl, Math.max(0, at)); onCat(catsVL.sel, catsVL.current()); hints();
   }
+  /* The category list on the left of Movies or Shows: Continue watching, My list, Newest, Recently added, then the
+     playlist's categories in your order, with a big portal's languages and collections, and the other kind's
+     categories folded into one row at the end. */
   function catList() {
     var d = data[kind];
     if (!d) return [];
@@ -1641,6 +1659,8 @@ var Vod = (function () {
   }
 
   function mediaOf(it) { var m = it.ep ? null : (kind === 'movie' ? info.get(key(it)) : null); return it.ep ? it.media : m && m.media; }
+  /* The info on the right of Movies or Shows for the focused title: its picture, facts, description, cast, rating and
+     progress, from the provider and TMDB. */
   function showInfo() {
     var it = itemsVL.current(), box = $('vodInfo');
     box.innerHTML = '';
@@ -1692,6 +1712,8 @@ var Vod = (function () {
 
   /* ---------- series drill-down ---------- */
   var seriesAsk = 0;
+  /* Opens a provider show: its page with seasons and episodes from the provider, and TMDB's details when there's a
+     token.  then: called once it's open. */
   function openSeries(s, then) {
     if (homeMode) { toList(null, s); showFromHome = true; setZone('items'); }   // from the home's menu: the episodes are in the list
     $('vodTitle').textContent = 'Loading ' + s.name;
@@ -1807,6 +1829,8 @@ var Vod = (function () {
     mark(id, on); relist(); if (sp) spDraw();
     U.toast(on ? 'Marked as watched' : 'Marked as not watched');
   }
+  /* Hold OK on a movie or show: play, from the start, trailer, My list, watched, download, details, and the
+     category's options.  Reads a movie's details first so its trailer can be offered. */
   function itemMenu(it, fresh) {
     if (!it) return;
     // A movie whose details aren't read yet (the home, the wall): read them first, so its trailer is offered (up to 3 seconds).
@@ -1949,6 +1973,8 @@ var Vod = (function () {
     UI.hints([['', 'OK  ' + (kind === 'series' ? 'open' : 'play')], ['', 'Hold OK  options', 'hold'], ['', episodes && showFromHome ? 'Back  home' : 'Back  categories', 'back'], ['red', 'Options'], kind === 'movie' || episodes ? ['yellow', 'Watched'] : null, ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]);
   }
 
+  /* Remote buttons on Movies or Shows: the categories, the titles, a show's seasons and episodes, and the colour
+     buttons, by which part has the focus. */
   function keys(a) {
     if (sp) return spKeys(a);
     if (zone === 'cats' && episodes) {
@@ -2072,6 +2098,8 @@ var Vod = (function () {
       if ((t === 'movies' || t === 'shows') && !UI.modalOpen) open(t === 'shows' ? 'series' : 'movie');
     });
   }
+  /* Opens Movies (k 'movie') or Shows (k 'series'): the home or the category list, loading the playlists' titles when
+     they aren't in yet.  keepState: come back where it was. */
   function open(k, keepState) {
     if (!built) build();
     var changed = k !== kind;

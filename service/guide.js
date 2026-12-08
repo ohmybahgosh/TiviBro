@@ -204,6 +204,9 @@ setInterval(function () {
 // What this keeps in memory now, for the helper's own record (service.js lagDoing).
 function held() { return Object.keys(descIdx).length; }
 
+/* Downloads and reads one playlist's guide sources in the background (body.msg.sources), into the helper's guide
+   index for that playlist and kind.  A newer start for the same playlist cancels this one.  Progress is in jobs[k]
+   for /guide/status. */
 function start(body, log) {
   var k = keyOf(body.pl, body.kind), old = jobs[k];
   if (old && old.cancel) old.cancel();
@@ -260,10 +263,16 @@ function start(body, log) {
     return { over: over, kept: kept };
   }
 
+  /* Reads one guide source's XMLTV file as it downloads: its channels and programmes, matched to this playlist's
+     channels, written into the guide index a piece at a time so a big file never sits in memory whole.  next() goes
+     on to the following source. */
   function one(src, si, next) {
     var got = {}, buf = '', n = 0, inFile = 0, off = (+src.offset || 0) * 60000, P = src.pub, wantP = {}, gaps = [];
     var RE = /<programme\b([^>]*)>([\s\S]*?)<\/programme>/g;
     var CH = /<channel\b[^>]*id="([^"]*)"[^>]*>([\s\S]*?)<\/channel>/g;
+    /* Takes the complete channels and programmes out of what has come of the file so far (buf), keeps those for this
+       playlist's channels and writes them to the guide index, and leaves the unfinished end for the next piece.
+       final: the file has ended. */
     function eat(final) {
       CH.lastIndex = 0;
       var c, lastC = 0;
@@ -375,6 +384,8 @@ function start(body, log) {
       var m = /^(http:\/\/(?:127\.0\.0\.1|localhost):\d+(?:\/ua\/[A-Za-z0-9_-]+)?)\/x\//.exec(from), p = /^https:/i.test(to) ? require('url').parse(to) : null;
       return m && p && p.host ? m[1] + '/x/https/' + p.host + (p.path || '/') : '';
     }
+    /* Downloads one guide file for the helper's guide build, following redirects, unpacking gzip, and feeding it to
+       the reader as it comes. */
     function get(url) {
     var req;
     try { req = current = http.get(url, onRes); } catch (e) { return finish(e); }   // never an uncaught throw: it ends the helper
@@ -453,6 +464,8 @@ function start(body, log) {
     var titles = fs.createWriteStream(path.join(tmp, 'titles.tsv')), descF = path.join(tmp, 'desc.json'), dIdx = {}, off = 0, kept = 0, b = 0;
     titles.on('error', fail);
     fs.writeFileSync(descF, '');
+    /* Builds the guide index one bucket at a time: reads a bucket's programmes, sorts them by channel and time, and
+       writes them out, then the next. */
     function bucket() {
       if (stopped) return;
       if (b >= NB) return titles.end(finishBuild);
@@ -488,6 +501,8 @@ function start(body, log) {
         });
       });
     }
+    /* Ends a guide build: keeps the old guide when every file failed, else puts the new index in place, notes how
+       each source went, and tells the app. */
     function finishBuild() {
       if (stopped) return;
       // Every file failed (offline, a site down): keep the guide already stored rather than an empty one.

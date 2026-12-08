@@ -78,6 +78,8 @@ var Names = (function () {
 
   function alt(list) { return list.slice().sort(function (a, b) { return b.length - a.length; }).join('|'); }
 
+  /* Makes the name cleaning rules (Settings > Channels and groups > Clean channel names) into regular expressions:
+     country prefixes, quality tags and the other bits each rule takes off. */
   function compile(cfg) {
     var pre = [], suf = [], any = [];
     // Rules added in a later version start at their default until you change them.
@@ -137,6 +139,8 @@ var Names = (function () {
     function gap(m, off, str) { return /^[:,;.!?)\]]/.test(str.charAt(off + m.length)) ? '' : ' '; }
 
     var memo = new Map();
+    /* A channel's name with the name cleaning rules applied (prefixes and suffixes taken off until none is left),
+       kept per name. */
     function clean(name) {
       if (!name) return name || '';
       var hit = memo.get(name);

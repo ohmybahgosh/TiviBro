@@ -51,6 +51,8 @@ var MediaSeries = (function () {
         var q={handle:handle,operation:operation,expectedRevision:current.revision};Object.keys(fields).forEach(function(k){q[k]=fields[k];});return call('library/edit',q);
       });
     }
+    /* Matches one My media show again with the chosen details source (TMDB or TheTVDB), keeping the old match when
+       the new one misses. */
     function process(item){
       return detail(item.handle).then(function(show){
         var id=show.metadata&&show.metadata.id,handle=show.handle,md=show.metadata||{};
@@ -92,6 +94,7 @@ var MediaSeries = (function () {
           .then(function(){return new Promise(function(resolve){setTimeout(resolve,350);});}).then(fromTvdb);
       });
     }
+    // Looks up the next My media show still waiting for details, then the one after, until none are left.
     function next(){
       var q={kind:'show',metadataPending:true,language:language,limit:1};if(force)q.metadataSince=started;
       return call('library/query',q).then(function(r){
@@ -143,6 +146,8 @@ var MediaSeries = (function () {
     Object.keys(fields).forEach(function (k) { q[k] = fields[k]; });
     request('edit',q,function (result) { if(operation==='setWatched'&&!fields.watched&&Media.watchedReset)Media.watchedReset(item.handle,result.revision);back(result); });
   }
+  /* Match a My media show by hand: asks before sending its title to TMDB or TheTVDB, then a title to search and the
+     results to pick from. */
   function match(item, back) {
     var who = who();
     if (!who) { U.toast('Add your TMDB token in Settings > My media.'); return; }
@@ -240,6 +245,8 @@ var MediaSeries = (function () {
     return number + '  ' + (item.metadata && item.metadata.title || item.title || '') + (item.watchState === 'watched' ? '  ✓' : '');
   }
   function origin(ep){return function(){request('detail',{kind:'show',handle:ep.showId},function(showRecord){var bucket=showRecord.displayOrder&&showRecord.displayOrder!=='aired'?'Episodes':ep.order==='date'?ep.airDate.slice(0,4):ep.order==='absolute'?'Episodes':String(ep.season);var q={kind:'episode',show:ep.showId,bucket:bucket,limit:60};pageFocus[showRecord.title+'|'+JSON.stringify(q)]=ep.handle;page(showRecord.title,q,showEpisode,function(){show({handle:ep.showId},open);});});};}
+  /* Plays one file (version) of a My media episode: the right part of a file that holds several episodes, else asks
+     first, then plays it. */
   function playVersion(v, episode, acceptCombined) {
     if(v.availability==='missing')return U.toast('This file is no longer on the server.  Rescan once it is back.',6000);
     if(episode.beforePlay){var before=episode.beforePlay;episode.beforePlay=null;if(before(v,episode)===false)return;}
@@ -272,6 +279,7 @@ var MediaSeries = (function () {
       Media.playFile({id:v.handle,resumeKey:r.resumeKey,resumeAt:r.resumeAt,returnTo:episode.originPage||origin(episode),title:episodeLabel(episode),file:v.label || v.title,src:v.sourceId,url:r.url,kind:'episode',episodeHandle:episode.handle,showId:episode.showId,season:episode.season,number:episode.number,order:episode.order,sequenceIntent:episode.watchState==='watched'?'sequential':'unwatched',libraryRevision:episode.revision,startSec:selectedRange ? selectedRange.startSec : 0,endSec:selectedRange ? selectedRange.endSec : null,segmented:!!selectedRange},false);
     });
   }
+  // Sets where an episode starts in a file that holds several, saved with the file, for playing it from there.
   function boundaries(version, ep, back) {
     function save(start) {
       start = +start;
@@ -377,6 +385,8 @@ var MediaSeries = (function () {
     var inSettings=typeof Settings!=='undefined'&&Settings.regain&&!document.getElementById('viewSettings').classList.contains('hidden');
     page('Excluded files',{kind:'extra',limit:60},correct,back||(inSettings?Settings.regain:Media.restore));
   }
+  /* Correct a My media file or its folder: the fields to change (title, year, kind, season), a preview of how many
+     files change, then save. */
   function correct(item, back) {
     var detected = item.detected || {};
     function folder(fields,reset){

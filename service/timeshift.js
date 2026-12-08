@@ -222,6 +222,8 @@ function isKey(codec, b, from, to) {
   }
   return false;
 }
+/* Cuts a live pause recording into pieces that each start on a picture the TV can begin from (a keyframe), with the
+   stream's PAT and PMT at their start, so the TV can play from any piece. */
 function cutter(S) {
   var C = { carry: null, pmtPid: -1, pat: null, pmt: null, vpid: -1, apid: -1, codec: '', buf: [], bytes: 0, startPts: -1, lastPts: -1, startAt: 0, started: false };
   function open(pts) {
@@ -238,6 +240,8 @@ function cutter(S) {
     var n = S.n++, f = n + '.ts', data = Buffer.concat(C.buf, C.bytes), at = C.startAt;
     keep(S, f, data, function (e) { if (e) return refused(S, e); added(S, { n: n, f: f, dur: dur, bytes: data.length, at: at }); });
   }
+  /* Reads one 188-byte MPEG-TS packet for the live pause cutter: keeps the PAT and PMT, finds the video and audio
+     PIDs, and notes where each keyframe starts. */
   function packet(p) {
     var pid = ((p[1] & 0x1f) << 8) | p[2], pusi = !!(p[1] & 0x40), afc = (p[3] >> 4) & 3, o = 4;
     if (afc === 2 || afc === 3) o = 5 + p[4];

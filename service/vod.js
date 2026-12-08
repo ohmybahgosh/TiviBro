@@ -146,6 +146,7 @@ function readLinks(pl, cb) {
   });
 }
 setInterval(function () { var now = Date.now(); Object.keys(links).forEach(function (k) { if (now - links[k].used > MEMO_MS) delete links[k]; }); }, 60000).unref();
+// /vod/m3u: a movie or episode's link from a playlist's M3U movies and shows kept on the TV.
 function m3u(q, res, ALLOW) {
   var pl = str(q.pl), id = str(q.id);
   if (!pl || !id) return send(res, ALLOW, 400, { error: 'bad request' });
@@ -181,6 +182,8 @@ function shown(kind, d, q) {
     rows: v.items.map(function (it) { var r = it.r.slice(0, base); r[1] = it.name; r.push(it.lang || '', it.q || '', it.adult ? 1 : 0, it.p || ''); return r; }) };
 }
 
+/* /vod/list: a playlist's movies or shows as the helper keeps them (read from the provider or an M3U), sent to the
+   app in pieces, or that they need reading again. */
 function list(q, res, ALLOW, log, port) {
   var kind = q.kind === 'series' ? 'series' : 'movie', pl = str(q.pl), sig = str(q.sig), maxAge = +q.maxAge || 0;
   if (q.m3u) {
@@ -193,6 +196,8 @@ function list(q, res, ALLOW, log, port) {
   var mine = new RegExp('^http://127\\.0\\.0\\.1:' + port + '/(?:(?:ua/[A-Za-z0-9_-]+/)?x/https?/|stalker/xc/player_api\\.php\\?)');   // a Stalker portal's, as Xtream (stalker.js)
   if (!pl || !mine.test(str(q.u)) || !mine.test(str(q.uc))) return send(res, ALLOW, 400, { error: 'not a relay address' });
   readList(pl, kind, function (d) { got(d && d.sig === sig ? d : null); });
+  /* Sends a movie or show list the helper keeps when it is fresh, or reads it from the provider (one read per list at
+     a time) and keeps it. */
   function got(d) {
   // An empty copy is never fresh: one saved during a provider's outage was kept for good (issue #110).
   var fresh = d && d.rows && d.rows.length && !q.refresh && (maxAge <= 0 || Date.now() - d.at < maxAge);
@@ -210,6 +215,8 @@ function list(q, res, ALLOW, log, port) {
     if (d && d.rows && d.rows.length) return send(res, ALLOW, 200, shown(kind, d, q));
     send(res, ALLOW, 502, { error: e.message });
   }
+  /* Reads a movie or show list from the provider (an Xtream panel or a Stalker portal through the helper), waiting
+     longer for a slow portal, then parses and keeps it. */
   function fetchList(done) {
   var t0 = Date.now();
   /* A Stalker portal sends a dozen titles a page: 34,000 movies took several minutes (issue #118), and the app
@@ -265,6 +272,7 @@ function find(q, res, ALLOW, log, port) {
   list(q, out, ALLOW, log, port);
 }
 
+// The movies and shows routes (/vod/list, /vod/find, /vod/info and the rest), with a long timeout for a slow portal.
 function handle(req, res, ALLOW, log, port) {
   var route = req.url.split('?')[0];
   // A Stalker portal's list can take minutes (issue #118): older Node closes a quiet connection after 2.

@@ -42,6 +42,7 @@ var MkvSubs = (function () {
   var TRACKNUMBER = 0xD7, TRACKTYPE = 0x83, CODECID = 0x86, LANGUAGE = 0x22B59C, FLAGFORCED = 0x55AA;
   var TRACKENTRY = 0xAE;
 
+  // Reads a Matroska file's track entries: each subtitle track's number, codec, language and name.
   function readTracks(buf, offset, end) {
     var tracks = [];
     var pos = offset;
@@ -90,6 +91,7 @@ var MkvSubs = (function () {
 
   var SEEK = 0x4DBB, SEEKID = 0x53AB, SEEKPOSITION = 0x53AC;
 
+  // Reads a Matroska file's SeekHead: where its Tracks, Cues and Chapters are, so only those are read.
   function readSeekHead(buf, offset, end) {
     var map = {};
     var pos = offset;
@@ -121,6 +123,8 @@ var MkvSubs = (function () {
 
   var CUEPOINT = 0xBB, CUETIME = 0xB3, CUETRACKPOSITIONS = 0xB7, CUETRACK = 0xF7, CUECLUSTERPOSITION = 0xF1;
 
+  /* Reads a Matroska file's cue points for one subtitle track: where each of its blocks is in the file, so lines can
+     be read without the whole file. */
   function readCuesForTrack(buf, offset, end, trackNumber, timecodeScale) {
     var cues = [];
     var pos = offset;
@@ -232,6 +236,8 @@ var MkvSubs = (function () {
     return { track: tv.value, relTimecode: rel, payloadStart: tv.next + 3 };
   }
 
+  /* Reads one Matroska cluster's blocks for one subtitle track: each line's time (from the cluster's time) and its
+     text. */
   function readClusterBlocks(buf, offset, end, trackNumber, timecodeScale, raw) {
     var cues = [];
     var clusterTimecode = 0;

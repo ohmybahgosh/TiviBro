@@ -54,6 +54,8 @@ var Player = (function () {
   function on(ev, fn) { listeners[ev].push(fn); }
   function emit(ev, a, b) { var l = listeners[ev]; for (var i = 0; i < l.length; i++) l[i](a, b); }
 
+  /* The player's buffer and start settings: Automatic from what this provider has shown (PlayMemo), or the buffer
+     size chosen in Settings.  preview: the small window. */
   function cfg(preview, url) {
     var s = Store.settings, p;
     if (s.buffer === 'auto' && window.PlayMemo) {
@@ -197,6 +199,8 @@ var Player = (function () {
      request (Net.wrap's pl), whatever host the segments come from.  A channel with its own
      User-Agent (an M3U line ending "|User-Agent=...") sends that one instead (Net.wrap's ua). */
   function plWrap() { var ch = cur && cur.ch; return { pl: Store.plOf ? Store.plOf(ch) : Store.playlist, ua: ch && ch.ua ? ch.ua : '', hdr: ch && ch.hdr ? ch.hdr : null }; }
+  /* Plays an HLS stream with hls.js: its settings for live or not, the relay for every request, quality, audio
+     tracks, subtitles and the errors it can recover from.  Returns the engine's api for the player. */
   function hlsEngine(url, p, preview, fail, media, tracks) {
     var live = cur.live && !cur.timeshift, pw = plWrap();
     url = Net.wrap(url, pw);
@@ -390,6 +394,8 @@ var Player = (function () {
   }
   // A host's site, its last two labels ("cdn.jio.com" and "tv.jio.com" are one site), for which headers may go where.
   function siteOf(u) { var m = /^https?:\/\/([^\/?#:]+)/i.exec(String(u || '')); return m ? m[1].toLowerCase().split('.').slice(-2).join('.') : ''; }
+  /* The DRM settings dash.js needs for a channel's keys: ClearKey keys written in or from a licence server, or
+     Widevine with its licence server and headers. */
   function dashProtection(drm, pw) {
     var key = String(drm.key || '').trim(), sys = DRM_SYS[drm.type], out = {}, o = {};
     if (!sys) return null;
@@ -474,6 +480,8 @@ var Player = (function () {
     } catch (e) { Log.warn('player', 'ClearKey: the stream\'s protection could not be read (' + e.message + ')'); }
     return fixed;
   }
+  /* Plays a DASH stream with dash.js, with ClearKey or Widevine when the channel has keys.  Returns the engine's api
+     (quality, audio, subtitles) for the player. */
   function dashEngine(url, p, preview, fail, media, tracks) {
     var pw = plWrap(), drm = cur.ch && cur.ch.drm, live = cur.live && !cur.timeshift, dead = false, pl = null, E = null;
     // Keys this channel's key server gave on a plain GET (ckFetch, below): used as written-in keys from then on.
@@ -574,6 +582,8 @@ var Player = (function () {
     return api;
   }
 
+  /* Plays an MPEG-TS stream with mpegts.js: its buffer for live or not, the tracks the stream really has, the relay,
+     and the errors it can recover from.  Returns the engine's api for the player. */
   function tsEngine(url, p, preview, fail, media) {
     var live = cur.live || !!cur.timeshift;
     url = Net.wrap(url, plWrap());
@@ -734,6 +744,8 @@ var Player = (function () {
     Convert.planLive(liveSrc(), codec, 6, 0).then(function (pl) { livePlan(pl, my, codec); });
     return true;
   }
+  /* Plays a stream on the TV's own player (the video element): through the helper for HTTPS, headers or a converted
+     movie, with its subtitle files as tracks.  Returns the engine's api for the player. */
   function nativeEngine(url, tracks, conv) {
     // HTTPS on the TV's own player can fail on self-signed or unusual certificates, which IPTV
     // panels often have.  The helper accepts them and passes Range requests through for seeking.
@@ -785,6 +797,8 @@ var Player = (function () {
      "Reconnecting" in the corner instead.  Only when the frame can really be read: video the TV draws on
      its own plane, or from another site, can't be copied, and then it is the black screen as before. */
   var holdEl = null, holding = false;
+  /* Keeps the last picture of a live channel on a canvas while it reconnects or changes, so the screen doesn't go
+     black. */
   function holdFrame() {
     if (!video || !cur || !cur.live || cur.timeshift || !video.videoWidth || video.readyState < 2 || Store.settings.holdFrame === false) return false;
     try {
@@ -821,6 +835,8 @@ var Player = (function () {
   var CC_SIZE = { s: 0.040, m: 0.048, l: 0.060 };
   function ccOn() { return !!Store.settings.cc; }
   function ccTracks() { var t = video && video.textTracks, out = []; for (var i = 0; t && i < t.length; i++) if (t[i].kind === 'captions') out.push(t[i]); return out; }
+  /* Shows or hides closed captions full screen: hls.js's own captions track, or the CEA-608 lines drawn by TiviBro
+     for the other engines. */
   function ccDraw() {
     if (!video) return;
     var stage = video.parentNode, full = stage && stage.classList && stage.classList.contains('full'), kind = st && st.kind;
@@ -880,6 +896,8 @@ var Player = (function () {
   function isFile() { return cur && !cur.live && !cur.timeshift; }
   function hdrPolicy() { return Store.settings.hdrRoute || 'auto'; }
 
+  /* Starts (or starts again) what cur holds: picks the engine (TV player, hls.js, mpegts, DASH or the box's player),
+     sets up its events, and arms the start timeout.  A reconnect comes back here with the same token. */
   function start(myToken) {
     if (myToken !== token || !cur) return;
     clearTimeout(cur.timer);
@@ -1327,6 +1345,7 @@ var Player = (function () {
     reconnect(myToken, 'No picture, only sound');
     return true;
   }
+  // Which engine to try after one failed, by what's tried already and the stream's format, or null when none is left.
   function lateEngine(failed, format) {
     if (isFile() && !/\.m3u8(\?|$)/i.test(cur.origUrl || cur.url) && !hlsOnly()) return null;   // a movie file has one pipeline
     cur.late = cur.late || {};
@@ -1369,6 +1388,8 @@ var Player = (function () {
     notice('Skipped ' + skip + ' seconds past a part of this video that won\'t play');
   }
 
+  /* Reconnects after a stall or an error: from where a movie got to, or live again for a channel, after a wait that
+     grows with each try, and moves to another engine or gives up after enough tries. */
   function reconnect(myToken, why) {
     if (myToken !== token || !cur) return;
     var now = Date.now();
@@ -1487,6 +1508,8 @@ var Player = (function () {
      keeps the burst that usually follows (the chaos soak showed reconnecting then loses it). */
   var freezes = {};             // channel -> when its picture froze with data in hand, the last 10 minutes
   var EARLY_RATE = 0.5, EARLY_WIN = 30000, EARLY_GAP = 6000, EARLY_EVERY = 120000;
+  /* Spots a live stream arriving slower than real time (a trickle over 30 s, not a stall): reconnects before the
+     buffer runs dry, and grows the buffer for this provider. */
   function early(now, ahead, p) {
     if (!st.started || st.refilling || video.seeking || video.paused || st.userPaused) { st.arr = null; return false; }
     var arr = st.arr || (st.arr = []), end = bufferEnd();
@@ -1517,6 +1540,9 @@ var Player = (function () {
     if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo) PlayMemo.boost(cur.ch, cur.boost);
   }
 
+  /* The player's watchdog, every half second while something plays: how far ahead it has buffered, whether the
+     picture moves, when it stalled or ran dry, and what to do about it (wait, catch up to live, reconnect or try
+     another engine).  Also keeps the live pause and converted movie's times right. */
   function tick(myToken) {
     if (myToken !== token || !st || !video) return;
     var now = Date.now(), ahead = bufferedAhead(), t = video.currentTime;
@@ -1789,6 +1815,8 @@ var Player = (function () {
     }
   }
 
+  /* Ties the player to the page's video element (once at start): its events, sound on, and quiet logging for the
+     stream libraries. */
   function bind(v) {
     video = v;
     // Console logging is real CPU on a TV.  Keep only errors.
@@ -2086,6 +2114,8 @@ var Player = (function () {
     cur.media = merge(cur.media, { audio: codecs });
     if (!cur.warned && lateConvert(bad[0], token)) cur.warned = true;
   }
+  /* Applies the converter's plan to what's starting: asks first when it would change the sound, then starts through
+     the converter or as it is. */
   function applyPlan(r, my) {
     if (my !== token || !cur) return;
     if (r && r.offer) {
@@ -2371,6 +2401,8 @@ var Player = (function () {
   }
   function stop() { notePlayed(); token++; if (cur) clearTimeout(cur.timer); cur = null; held = null; teardown(); state('idle'); Log.state('player', ''); }
 
+  /* Pauses or plays what's on, keeping a paused live channel's place (parked) so play carries on from there or from
+     the live pause copy. */
   function setPaused(want) {
     if (!video || !st || !cur) return;
     cur.userPaused = want;

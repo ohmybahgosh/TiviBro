@@ -98,6 +98,8 @@ var Search = (function () {
 
   function hasReminder(c, p) { return Store.edits.reminders.some(function (x) { return x.k === c.k && x.s === p.s; }); }
 
+  /* Draws one Search result row: logo or poster, name, what it is and when, and its tag (Channel, On now, Movie,
+     Show). */
   function render(row, it) {
     if (!row._n) {
       row._img = U.el('img', 'logo'); row._img.onerror = function () { if (!Net.retryImage(this)) this.style.visibility = 'hidden'; };
@@ -217,6 +219,8 @@ var Search = (function () {
       });
     }, 350);
   }
+  /* Search as you type: channels, programmes on now and later, movies and shows, each scored by how well it matches,
+     the best first. */
   function run() {
     var q = input.value.trim().toLowerCase();
     if (q.length < 2) return history();
@@ -297,6 +301,8 @@ var Search = (function () {
   /* Then programmes that have it only in their description (a local station's "NFL Football" says
      "Minnesota Vikings at Detroit Lions" there).  Found a moment later, and added after the rest. */
   var descGen = 0;
+  /* Search in guide descriptions too (after the titles): adds programmes whose description has the words, below the
+     other results. */
   function inDescriptions(q, shown) {
     var gen = ++descGen, now = Date.now();
     Epg.findDesc([q], 300).then(function (res) {
@@ -415,6 +421,8 @@ var Search = (function () {
     setFilter(FILTERS[(i + d + FILTERS.length) % FILTERS.length][0]);
   }
 
+  /* Remote buttons in Search: typing, the filters, the results, Yellow to add to the watchlist, and Hold OK back to
+     the corner channel. */
   function keys(a) {
     if (a === 'yellow') { addWatch(); return true; }
     /* The channel playing in the corner (views.js pip): Hold OK on the filters (or a past search) goes back to

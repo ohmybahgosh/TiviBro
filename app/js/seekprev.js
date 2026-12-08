@@ -197,6 +197,8 @@ var SeekPrev = (function () {
      seeking (that one's own pictures first). */
   var SPREAD = 48, tried = {};
   function fillSoon(ms) { clearTimeout(fill); fill = setTimeout(fillOne, ms); }
+  /* Makes the next seek preview picture for the movie (a frame at a time from what's buffered), while the player
+     isn't busy. */
   function fillOne() {
     fill = null;
     if (!movie || !allowed()) return;

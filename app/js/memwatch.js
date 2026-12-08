@@ -34,6 +34,8 @@ var Memwatch = (function () {
     if (l.titles >= 15000) out.push(l.titles + ' movies and shows');
     return out.join(', ');
   }
+  /* Watches for a list big enough to close TiviBro on this TV: offers Memory-safe playback, or lighter settings, once
+     each, while nothing else is going on. */
   function check() {
     if (typeof Player === 'undefined' || typeof Store === 'undefined' || !Store.settings || busy()) return;
     var l = load(), h = heap(), big = l.score >= 1 || h >= 0.75, safe = !!Player.memSafe, mem = l.gb ? l.gb + ' GB' : 'little memory';

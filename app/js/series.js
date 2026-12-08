@@ -105,6 +105,7 @@ var Series = (function () {
   /* Shows the phone app's guide lists (Series.soon): asked in the background, oldest first, after what the
      TV's own screen asks for.  The phone then has their posters when it asks again. */
   var later = [], LATER = 150;
+  // Asks TMDB for the next show (or season) in the queue, one at a time, pausing when TMDB is busy, then the next.
   function pump() {
     if (busy || !(queue.length || later.length) || !on() || typeof Media === 'undefined' || !Media.tvByName || Date.now() < paused) return;
     busy = true;

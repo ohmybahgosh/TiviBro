@@ -35,6 +35,8 @@ var Library = (function () {
     for (var i = 0; i < 3; i++) s = s.replace(/^[^|]{1,12}\|\s*/, '');
     return s.replace(/&/g, 'and').replace(/\+/g, 'plus').replace(/\b(east|west|hd|fhd|uhd|4k|sd|us|usa|tv)\b/g, '').replace(/[^a-z]+/g, '');
   }
+  /* Clears guide ids that are placeholders, or that one name shares across unrelated channels, so they don't take
+     another channel's guide. */
   function fixIds(chans) {
     var by = {}, fixed = 0, i, c;
     for (i = 0; i < chans.length; i++) {
@@ -94,6 +96,8 @@ var Library = (function () {
     for (var i = 0; i < others.length; i++) if (others[i].id === id) return others[i].d;
     return null;
   }
+  /* The first playlist's list with the other playlists that are on merged in: their groups after its own, channels
+     kept apart by playlist. */
   function merged(d) {
     if (!others.length) return d;
     var out = {}, k;
@@ -142,6 +146,8 @@ var Library = (function () {
   /* The content filter (filter.js) takes its channels and groups out here, so nothing past this point
      ever sees them.  raw keeps the whole list for when the filter changes. */
   var raw = null;
+  /* Sets the channel library from a loaded list: the clean-up rules, other playlists merged in, your edits, then the
+     groups and channels for every screen. */
   function set(d) {
     // The first playlist's clean-up rules, every time it loads (plrules.js), before anything shows its lists.
     if (typeof DeadList !== 'undefined' && Store.playlist && Store.playlist.deadSeed) DeadList.seed(Store.playlist, d);   // Compare playlists' channel check, once
@@ -703,6 +709,8 @@ var Library = (function () {
   // Move a channel up or down inside a group (dir -1 / +1, or more for a page).  Your own groups keep
   // their item list; a provider group gets "Your order" (chanOrder), starting from how it shows now.
   function canReorder(gid) { return !!gid && !isVirtual(gid); }
+  /* Moves a channel up or down in its group (one of your own, or a group you've put in your own order), keeping
+     hidden channels in their place. */
   function moveInGroup(gid, k, dir) {
     var g = custom(gid), e = E();
     if (!canReorder(gid)) return false;

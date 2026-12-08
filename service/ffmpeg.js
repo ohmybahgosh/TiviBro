@@ -275,6 +275,8 @@ function remove(cb) {
    checksum and run once.  Anything else, or anything failing: the converter as it is. */
 var fast = { path: '', no: false, cbs: [] };
 function fastName() { return 'fast-' + nameFor('aarch64'); }
+/* The 64-bit converter where a 32-bit TV app runs on a 64-bit TV (it makes Multiview pictures twice as fast): checks
+   it runs once, else the plain one. */
 function fastBinary(cb) {
   var plain = binary();
   if (override()) return cb(plain);

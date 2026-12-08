@@ -156,6 +156,8 @@ var Captions = (function () {
   /* One stream's captions.  B-frames: captions arrive in decode order, so they wait a moment and are
      decoded in presentation order. */
   var HOLD = 600, STALE = 15000, FLICKER = 350, JUMP = 10000;
+  /* A closed captions (CEA-608) reader for one player: takes caption bytes as they come and gives the lines to show
+     at each time, holding them long enough to read. */
   function create() {
     var d = new Decoder(), lastFeed = -Infinity;
     function drain(upto) {

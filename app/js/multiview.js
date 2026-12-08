@@ -46,6 +46,7 @@ var Multiview = (function () {
     return base() + '/mv/' + key + '/tile.mjpg?id=' + encodeURIComponent(c.k).slice(0, 20) + '&w=' + w + '&f=' + (one ? '30&s=1' : '20') + '&u=' + encodeURIComponent(u) + (ua ? '&ua=' + encodeURIComponent(ua) : '');
   }
 
+  // Builds the Multiview screen: its title and a box for each place in the layout.
   function build() {
     if (root) root.remove();
     root = U.el('div', 'mv'); root.id = 'mv';
@@ -250,6 +251,8 @@ var Multiview = (function () {
   }
   // The groups column: Search first, then the groups.
   function list() { var g = pk.gi > 0 ? pk.gs[pk.gi - 1] : null; return g ? Library.channels(g.id).slice(0, 2000) : []; }
+  /* Draws Multiview's channel picker for a box: the groups (and Search by name) on the left, the group's channels on
+     the right with what's on, and the ones already on screen marked. */
   function drawPick() {
     var el = pk.el, chs = list(), shown = {}, now = Date.now();
     boxes.forEach(function (b) { if (b.c) shown[b.c.k] = 1; });
@@ -290,6 +293,7 @@ var Multiview = (function () {
     if (boxes[i].c === c) boxes[i].g = g ? g.id : '';      // CH +/− then go along this group (step)
   }
   function closePick() { if (pk && pk.el) pk.el.remove(); pk = null; UI.setHandler(keys); boxes.forEach(paint); }
+  // Remote buttons in Multiview's channel picker: the groups, the channels, OK to put one in the box, Back to close.
   function pickKeys(a) {
     if (!pk) return keys(a);
     var n = list().length;
@@ -441,6 +445,7 @@ var Multiview = (function () {
     U.toast(I18n.raw((c.num ? c.num + '   ' : '') + Library.name(c)), 1500);
   }
 
+  // Starts Multiview with first and up to three others, once the converter's key is ready.
   function start(first, others) {
     if (open) return;
     if (!can()) { U.toast(T('Multiview needs the network helper, which isn\'t running.  Restart TiviBro.'), 6000); return; }

@@ -40,6 +40,8 @@ function hevcTransfer(b, a, z) {
   } catch (e) {}
   return 0;
 }
+/* Reads an H.264 or H.265 picture's transfer characteristics from its SPS (with the emulation prevention bytes taken
+   out), to tell HDR10 or HLG from SDR. */
 function spsTransfer(nal) {
   var raw = [], zeros = 0;   // without emulation prevention bytes (00 00 03)
   for (var k = 2; k < nal.length; k++) { var c = nal[k]; if (zeros >= 2 && c === 3) { zeros = 0; continue; } zeros = c === 0 ? zeros + 1 : 0; raw.push(c); }
@@ -92,6 +94,7 @@ function spsTransfer(nal) {
 var MKV_CODEC = { 'V_MPEG4/ISO/AVC': 'h264', 'V_MPEGH/ISO/HEVC': 'hevc', V_AV1: 'av1', V_VP9: 'vp9', V_VP8: 'vp8', 'V_MPEG2': 'mpeg2', 'V_MPEG4/ISO/ASP': 'mpeg4', 'V_MS/VFW/FOURCC': 'vfw' };
 // A Dolby Vision configuration record (dvcC / dvvC body): its profile (7 bits after the version bytes).
 function dvProfileOf(b, a) { return a + 3 <= b.length ? (b[a + 2] >> 1) & 0x7f : 0; }
+// Reads a Matroska file's video track: size, codec, HDR (its colour and mastering data) and a Dolby Vision profile.
 function mkvTracks(b) {
   var out = { height: 0, width: 0, range: '', codec: '', dvProfile: 0 };
   kids(b, 0, b.length, function (t) {
@@ -133,6 +136,8 @@ function mp4Moov(b) {
   return out;
 }
 
+/* Reads a few small parts of a video file (at most 8 reads) to tell its picture format: HDR10, HLG, Dolby Vision or
+   SDR, and its codec. */
 function inspect(read, size, ext, cb) {
   var reqs = 0, bytes = 0, done = false;
   function finish(e, r) { if (done) return; done = true; cb(e, r); }

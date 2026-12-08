@@ -53,6 +53,8 @@ function channelsOf(rest) {
 function seconds(hms) { var m = /(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(hms || ''); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : 0; }
 // Formats whose packets can come without times (ffmpeg's names: mpeg is MPEG-PS, asf is Windows Media).
 function needsPts(info) { return !!(info && /^(mpeg|avi|asf)(,|$)/.test(info.format || '')); }
+/* Reads ffprobe's text into the format, length, bit rate, video codec, each audio track and whether it has subtitles
+   or Dolby Vision. */
 function parseProbe(text) {
   var out = { format: '', duration: 0, kbps: 0, video: '', audio: [], subs: 0, dv: 0 };
   var lines = String(text || '').split(/\r?\n/), last = null, input = false;
@@ -236,6 +238,7 @@ function canP81(cb) {
 }
 // A picture cropped from 16:9 (wider or narrower), as the probe read its size.
 function cropped(r) { return !!(r && r.w > 0 && r.h > 0 && Math.abs(r.h * 16 - r.w * 9) > 16); }
+// Asks the converter what a stream holds (format, length, video, each audio track), kept per stream.
 function probe(input, key, cb) {
   if (probes[key]) return cb(null, probes[key], true);
   var bin = Ffmpeg.binary();
@@ -365,6 +368,8 @@ function clearSpool(dir) { try { fs.readdirSync(dir).forEach(function (n) { if (
    on a TV short of memory) would otherwise hold up to 300 MB until the next conversion. */
 setTimeout(function () { var d = spoolDir(); if (d && !session) clearSpool(d); }, 0);
 
+/* A converter session: one movie being converted, its spool on the drive, how far it has written, and the readers
+   waiting for more of it. */
 function Session(o) {
   var S = this, path = require('path');
   S.key = o.key; S.id = crypto.randomBytes(4).toString('hex'); S.dir = o.dir; S.p = o.p; S.at = Date.now();
@@ -482,6 +487,8 @@ function serveFrom(S, req, res, start, log, end) {
   pump();
 }
 
+/* /convert/<key>/movie.mkv|ts: plays a movie through the converter (ffmpeg) with its sound turned into one the TV
+   plays, from time t, written to a spool so the TV's player can seek in it (or piped when asked). */
 function stream(req, res, ALLOW, log, port, redact) {
   var m = /^\/convert\/([a-f0-9]{32})\/movie\.(mkv|ts)/.exec(req.url);
   if (!m || !sameText(m[1], KEY)) { res.writeHead(403, ALLOW); return res.end(); }

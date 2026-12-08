@@ -113,6 +113,8 @@ function assertion(key) {
   signer.update(head + '.' + claims);
   return head + '.' + claims + '.' + b64url(signer.sign(key.pem));
 }
+/* A Google Drive access token from a service account key (a signed JWT), kept until shortly before it runs out.
+   fresh: a new one. */
 function accessToken(k, cb, fresh) {
   var key = parseKey(k);
   if (!key) return cb(fail('login', 'not a service account key'));
@@ -220,6 +222,8 @@ function entriesUnder(source, items) {
   });
   return out;
 }
+/* Lists every file in a Google Drive folder and its subfolders, a page at a time (it can stop and carry on from
+   opts.state), for a My media scan. */
 function listAll(source, cb, opts) {
   opts = opts || {};
   var k = source.key, root = str(source.root), driveId = str(source.driveId);

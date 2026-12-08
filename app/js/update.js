@@ -352,6 +352,8 @@ var Update = (function () {
   /* The first start of a newer version, however it was installed: what's new in it, once.  The notes
      saved before an install from here, or the release's own notes from GitHub. */
   var RUN = 'tivibro.lastRun';
+  /* Shows what's new once after an update (the notes of the versions since the one run last), and notes this version
+     as seen once it has shown. */
   function whatsNew() {
     var cur = current(), last = null;
     function seen() { try { localStorage.setItem(RUN, cur); } catch (e) {} }
@@ -423,6 +425,8 @@ var Update = (function () {
       });
   }
   var job = null;
+  /* Installs the newest version: on a TV through the Homebrew Channel (with its signature checked), on a box through
+     the Android app's own updater. */
   function install() {
     if (box()) return boxInstall();
     var r = st.latest;
