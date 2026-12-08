@@ -114,7 +114,7 @@ jobs:
           # After the phone APK, so phone apps from before the TV APK, which take a release's first APK, still get theirs.
           gh release upload "$GITHUB_REF_NAME" "dist-apk/tivibro-tv-${{ steps.v.outputs.name }}.apk" --clobber
 
-      # The same release on Google Play: the bundle goes to the closed test ("alpha" track), with "What's new" from
+      # The same release on Google Play: the bundle goes to the open beta ("beta" track, open testing), with "What's new" from
       # the changelog.  Needs a service account with release rights in Play Console, its JSON key in the secret
       # PLAY_SERVICE_ACCOUNT_JSON.  Without it, upload dist-apk/*-play.aab from this run's artifact by hand.
       - name: What's new, for Google Play
@@ -146,7 +146,7 @@ jobs:
           packageName: app.tivibro.phone
           releaseFiles: dist-apk/tivibro-phone-${{ steps.v.outputs.name }}-play.aab
           releaseName: ${{ steps.v.outputs.name }}
-          track: alpha
+          track: beta
           status: completed
           whatsNewDirectory: whatsnew
 
