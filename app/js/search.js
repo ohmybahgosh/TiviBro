@@ -211,21 +211,24 @@ var Search = (function () {
     vodTimer = setTimeout(function () {
       if (vodBusy) { vodNext = q; return; }
       vodBusy = true;
+      var key = Vod.searchKey ? Vod.searchKey() : '';
       Vod.findRemote(q).then(function (items) {
         vodBusy = false;
-        remoteVod = { q: q, items: items };
+        remoteVod = { q: q, key: key, items: items };
         if (input.value.trim().toLowerCase() === q) run();
         var next = vodNext; vodNext = null;
         if (next && next !== q && input.value.trim().toLowerCase() === next) askVod(next);
       });
     }, 350);
   }
+  // The helper's or portal's matches are for these words and for the lists and playlists as they are now (PR #328).
+  function fresh(remote, q) { return remote.q === q && (!Vod.searchKey || remote.key === Vod.searchKey()); }
   /* The movies and shows a search looks through: the lists loaded here, and what the helper (a TV short of memory)
      or a big portal's own search found for these words a moment later.  The helper searches only the lists not
      loaded (Vod.findRemote), so the loaded ones are searched here too: shows opened once stay in Search. */
   function vodPool(q, lean, portal, remote) {
     var pool = Vod.allItems();
-    if ((lean || portal) && remote.q === q) {
+    if ((lean || portal) && fresh(remote, q)) {
       var seen = {}; pool.forEach(function (x) { seen[x.kind + ':' + x.it.id] = 1; });
       pool = pool.concat(remote.items.filter(function (x) { return !seen[x.kind + ':' + x.it.id]; }));
     }
@@ -284,7 +287,7 @@ var Search = (function () {
       var vs = [];
       // A TV short of memory: the helper searches the lists not loaded yet (its matches arrive a moment later).
       var lean = Vod.lean && Vod.lean(), portal = !lean && Vod.portalSearch && Vod.portalSearch();
-      if ((lean || portal) && remoteVod.q !== q) askVod(q);
+      if ((lean || portal) && !fresh(remoteVod, q)) askVod(q);
       vodPool(q, lean, portal, remoteVod).forEach(function (x) {
         if (!kinds[x.kind]) return;
         var t = x.it.name || '', m = quality(t, q, word);

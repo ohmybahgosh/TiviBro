@@ -10,12 +10,12 @@ function check(name, fn) {
   try { fn(); console.log('PASS ' + name); } catch (e) { failed.push(name); console.log('FAIL ' + name + '  ' + e.message); }
 }
 // Search's vodPool, with these titles loaded in the app (Vod.allItems).
-function poolWith(loaded) {
+function poolWith(loaded, key) {
   const ctx = {
     console, Math, JSON, Object, Array, String, RegExp, Promise, Date, setTimeout, clearTimeout,
     U: { $: () => null }, Library: { data: { channels: [] } }, Store: { settings: {}, edits: {} },
     Epg: {}, Events: {}, Views: {}, UI: {}, VList: function () {},
-    Vod: { allItems: () => loaded.slice() }, addEventListener() {}
+    Vod: Object.assign({ allItems: () => loaded.slice() }, key ? { searchKey: () => key } : {}), addEventListener() {}
   };
   ctx.window = ctx;
   vm.createContext(ctx);
@@ -41,6 +41,10 @@ check('lean, a list that loaded while the helper searched it: each title once', 
 check('not lean: the loaded lists, as before', () => {
   const r = poolWith([show(), film()])('dutton', false, false, { q: null, items: [] });
   assert.strictEqual(names(r), names([film(), show()]));
+});
+check('matches for the same words but older lists (a list let go, another playlist): not reused', () => {
+  const r = poolWith([show()], 'k2')('dutton', true, false, { q: 'dutton', key: 'k1', items: [film()] });
+  assert.strictEqual(names(r), names([show()]));
 });
 check('big portal: the categories opened plus the portal\'s new matches, once each', () => {
   const other = { it: { id: 8, name: 'Dutton Ranch Specials' }, kind: 'series' };

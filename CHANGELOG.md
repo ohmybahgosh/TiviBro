@@ -7,6 +7,7 @@
 - **[All] Downloads go one at a time**: Download the rest of this season started every episode at once and the TV answered the remote slowly.  The rest now wait in Recordings and start in turn (discussion #36).
 - **[All] Report a problem offers the update first** when a newer TiviBro is out (the problem may already be fixed), with Report anyway beside it.  It looks for one first when it hasn't in the last hour, so it works with automatic checks off or on a Developer Mode install too (discussion #36).
 - **[All] Search shows each movie's and show's category**, so versions of one title (4K, dubbed, another edition) can be told apart before playing (discussion #36).
+- **[All] Search on a TV short of memory keeps adult titles and the Kids profile's blocked categories out**, as everywhere else: matches found through the helper skipped both filters.  Its matches are also asked again when a list is loaded or let go, or the playlist changes (PR #328).
 - **[All] Search finds shows again after Shows was opened**: on a TV short of memory, opening Shows (or Movies) took that list out of Search, so a show that was there found nothing.  Search now looks through the lists already open as well as the ones the helper searches.
 - **[All] Hide adult channels hides adult movie and show categories too**, and the word list for them is the same as for channels, in several languages: a category like "PELICULAS ADULTO" or one with "hentai" in it was missed (discussion #36).
 
