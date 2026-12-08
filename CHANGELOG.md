@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 294, 2026-12-08)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 294
+
 - **[Android TV] Ready for 16 KB memory pages**, which Google Play now requires: the Node.js the helper runs on is built for them.
 - **[All] Downloads go one at a time**: Download the rest of this season started every episode at once and the TV answered the remote slowly.  The rest now wait in Recordings and start in turn (discussion #36).
 - **[All] Report a problem offers the update first** when a newer TiviBro is out (the problem may already be fixed), with Report anyway beside it.  It looks for one first when it hasn't in the last hour, so it works with automatic checks off or on a Developer Mode install too (discussion #36).
@@ -12,11 +18,7 @@
 - **[All] Search finds shows again after Shows was opened**: on a TV short of memory, opening Shows (or Movies) took that list out of Search, so a show that was there found nothing.  Search now looks through the lists already open as well as the ones the helper searches.
 - **[All] Hide adult channels hides adult movie and show categories too**, and the word list for them is the same as for channels, in several languages: a category like "PELICULAS ADULTO" or one with "hentai" in it was missed (discussion #36).
 
-## 0.6.0 (alpha 293, 2026-12-08)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 293
+### In alpha 293
 
 - **[All] One remote profile is now called Classic**: OK in fullscreen opens the channel list, as before.  Texts on screen no longer name other apps.
 
