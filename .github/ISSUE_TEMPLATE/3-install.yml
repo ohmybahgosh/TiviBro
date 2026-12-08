@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Update says "no valid signature"?**  That's a bug in alphas 284 and 285, fixed in 286.  Update once from the Homebrew Channel (open it, choose TiviBro, then Update) and Settings installs updates again after that.  No need to open an issue for it.
+        **Update says "no valid signature"?**  That's a bug in alphas 284 and 285, fixed in 286.  On an LG TV, update once from the Homebrew Channel (open it, choose TiviBro, then Update).  On an Android TV, Google TV or Fire TV box (where Check for updates found nothing), install the newest once from tivibro.app/tv in Downloader.  Settings installs updates again after that.  No need to open an issue for it.
 
         The [Installing](https://github.com/ohmybahgosh/TiviBro/wiki/Installing) page covers every way in.  Homebrew Channel repository: `https://tivibro.app/repo` (releases) or `https://tivibro.app/testing` (every test build).  Rooted TV: `curl -fsSL https://tivibro.app/install | sh`.
   - type: dropdown

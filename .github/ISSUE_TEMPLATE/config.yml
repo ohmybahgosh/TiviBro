@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: "Update says \"no valid signature\" (alphas 284 and 285)"
+  - name: "Updates don't install on alpha 284 or 285"
     url: https://tivibro.app/changelog
-    about: A bug in those two versions, fixed in 286.  Update once from the Homebrew Channel (open it, choose TiviBro, then Update), and Settings installs updates again after that.
+    about: A bug in those two versions, fixed in 286.  On an LG TV, update once from the Homebrew Channel (open it, choose TiviBro, then Update).  On an Android TV, Google TV or Fire TV box, install the newest once from tivibro.app/tv in Downloader.  Settings installs updates again after that.
   - name: Idea or feature request
     url: https://github.com/ohmybahgosh/TiviBro/discussions/new?category=ideas
     about: Ideas and requests (for LG TVs, Android TV, Google TV and Fire TV boxes, or the phone app) go to Discussions > Ideas, where they're collected until work on one starts.

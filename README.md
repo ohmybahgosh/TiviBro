@@ -1,6 +1,6 @@
 > [!IMPORTANT]
-> ## On alpha 284 or 285?  Update once from the Homebrew Channel
-> Those two versions can't install updates from Settings (it says the update has **no valid signature**).  Open the **Homebrew Channel**, choose **TiviBro**, then **Update**.  Alpha 286 fixes it, and Settings installs updates again after that.
+> ## On alpha 284 or 285?  Update once by hand
+> Those two versions can't install updates from Settings (it says the update has **no valid signature**).  Open the **Homebrew Channel**, choose **TiviBro**, then **Update**.  On an Android TV, Google TV or Fire TV box, Check for updates on those two found nothing: install the newest once from **tivibro.app/tv** (in Downloader, or the box's browser).  Alpha 286 fixes both, and Settings installs updates again after that.
 
 <p align="center">
   <picture>

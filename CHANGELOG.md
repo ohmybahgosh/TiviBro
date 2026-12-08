@@ -4,34 +4,36 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 290, 2026-12-07)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 290
+
 - **[All] Remote profiles**: Settings > Remote and buttons starts with Remote profile, a whole set of buttons at once: the device's own remote, Magic Remote, Box remote with no colour buttons, TiviMate-style (OK opens the channel list) and Minimal / kids (channels and little else).  The order suits the device, and the one that fits the connected remote is marked, so a box with a Magic Remote paired lists that first.  Picking one asks before it replaces buttons you changed.
 - **[All] [Phone app] A watchlist word removed takes its reminders off the phone at once**: removing it from the phone's editor left the reminders it set on the phone (and the TV's alerts) until the next sync, up to 15 minutes later.
 - **[Android TV] The onn remote's star and Live TV buttons aren't offered**: Google TV keeps them for itself (they leave the app before it hears them), so Settings, the hints and the remote profiles no longer count on them there.
 - **[All] Movies and Shows home: Play, Trailer and More under the title**: ▲ from the first shelf moves onto them (▲ again goes round to the last shelf, as before).
 - **[All] A paused movie no longer stalls when you come back**: after a few minutes paused, a Plex movie (or any other on the web player) played what it had buffered, then showed Reconnecting 1 / 8.  It now opens again at the same spot when you press play, and Plex is told every 10 s that it's still paused so the server keeps the session.  The player's notices sit on a dark card so they read over a bright picture.
-- **[All] A show's page (your provider's shows)**: where you stopped (the episode and the time, with a line) or what's up next, and the cast with their initials, on the right.
+- **[All] A show's page shows where you stopped, and the cast**: where you stopped (the episode and the time, with a line) or what's up next, and the cast with their initials, on the right.
 - **[All] Zapping shows a strip of channel cards**: with CH + and CH −, the channel shown in the middle and two each side, with their logos and what's on, above the info bar.
 - **[All] The quick menu in rows**: Playback, Channel, then your recent channels, so the buttons no longer run off the edge.  Its button hints are key caps.
-- **[All] Recordings**: how full the drive is, in parts (recordings, downloads, the rest) with a key, a red line on what's recording now and a green one with the percentage on a download.
+- **[All] Recordings show how full the drive is and how far each one has got**: how full the drive is, in parts (recordings, downloads, the rest) with a key, a red line on what's recording now and a green one with the percentage on a download.
 - **[All] Sports cards carry the teams' colours** along their top edge.
 - **[All] My media: Resume on a show** you're part-way through, with how far you got under it.
-- **[Phone app] The remote**: LIVE before the channel, Up next with its time, and round keys with a coloured dot for the colour buttons.
+- **[Phone app] The remote shows LIVE and Up next, with round colour keys**: LIVE before the channel, Up next with its time, and round keys with a coloured dot for the colour buttons.
 - **[All] A cleaner fullscreen info bar**: LIVE by the channel, the programme's name large with its start and end either side of the bar and the minutes left, Up next in a card, and six buttons named at most, then "+4 more on Info" (the full info names them all).
 - **[All] Button hints look like buttons**: OK, Back and the arrows show as key caps and the colour buttons as dots, on every screen.
 - **[All] Messages say what kind they are**: an icon (done, a note, a problem) and a line that runs out as the message goes.  Adding or removing a favorite offers Yellow to undo it.
 - **[All] The guide marks now with a NOW pill**, what's on now has its name in bold, and the time under the pill steps aside.
-- **[All] Channels screen**: the window shows the channel's logo and how to play it before anything plays (no black box), each channel says until when its programme runs, and the next three programmes are listed under what's on.
+- **[All] Channels screen: a logo card before anything plays, and until-times**: the window shows the channel's logo and how to play it before anything plays (no black box), each channel says until when its programme runs, and the next three programmes are listed under what's on.
 - **[All] Search before you type** lists what's on now on your Favorites after your past searches.
-- **[All] Movies and Shows**: a little more room between shelves (a poster's year line no longer touches the next shelf's name), and the poster in focus lifts.
+- **[All] More room between Movies and Shows shelves**: a little more room between shelves (a poster's year line no longer touches the next shelf's name), and the poster in focus lifts.
 - **[All] The screensaver comes over Settings with a channel in the corner**: the channel playing in the corner of Settings or Search kept the screensaver away for good.  Now it comes after the usual wait with no button pressed on the remote or the phone app; the channel stops while it shows and plays in the corner again once you're back.
 - **[All] Each Settings section has its own icon colour**: the 23 tiles on the Settings home each keep one colour in every theme, so a section is quick to spot.
 - **[Android TV] The update offer says what's new**: a box's offer to install an update, and Settings > System, showed "No notes for this release"; they show the release's notes now.
 
-## 0.6.0 (alpha 289, 2026-12-07)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 289
+### In alpha 289
 
 - **[Android TV] Buttons for the box's own remote**: TiviBro asks the box which remote is connected (Fire TV, Shield, onn, Chromecast and Google TV, or any other) and offers and shows hints for only the buttons it has.  Menu (≡) opens the options menu and Hold Menu stream info or a show's details; the star button on onn and Google TV remotes is Favorite; Hold Back goes between the guide and the channel list.  Settings > Remote and buttons names the remote.  Colour buttons no longer show on a box whose remote has none, even after a restore from an LG TV.
 - **[Phone app] The remote matches the TV or box**: on an Android TV box the phone app's remote and the home-screen widget have Menu and the star button where an LG remote has Info and the colour buttons.
