@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] One remote profile is now called Classic**: OK in fullscreen opens the channel list, as before.  Texts on screen no longer name other apps.
-
-## 0.6.0 (alpha 292, 2026-12-08)
+## 0.6.0 (alpha 293, 2026-12-08)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 292
+### New in alpha 293
+
+- **[All] One remote profile is now called Classic**: OK in fullscreen opens the channel list, as before.  Texts on screen no longer name other apps.
+
+### In alpha 292
 
 - **[All] The quick menu is back to one row of buttons**, with your recent channels below it, as before alpha 290.  The Playback and Channel rows are gone.
 - **[All] A provider problem is a big notice in the middle of the screen**, with what's wrong in plain words, for 20 seconds (it was one small line at the bottom).
