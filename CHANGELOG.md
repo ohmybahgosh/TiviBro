@@ -7,6 +7,7 @@
 - **[All] Downloads go one at a time**: Download the rest of this season started every episode at once and the TV answered the remote slowly.  The rest now wait in Recordings and start in turn (discussion #36).
 - **[All] Report a problem offers the update first** when a newer TiviBro is out (the problem may already be fixed), with Report anyway beside it (discussion #36).
 - **[All] Search shows each movie's and show's category**, so versions of one title (4K, dubbed, another edition) can be told apart before playing (discussion #36).
+- **[All] Search finds shows again after Shows was opened**: on a TV short of memory, opening Shows (or Movies) took that list out of Search, so a show that was there found nothing.  Search now looks through the lists already open as well as the ones the helper searches.
 - **[All] Hide adult channels hides adult movie and show categories too**, and the word list for them is the same as for channels, in several languages: a category like "PELICULAS ADULTO" or one with "hentai" in it was missed (discussion #36).
 
 ## 0.6.0 (alpha 293, 2026-12-08)

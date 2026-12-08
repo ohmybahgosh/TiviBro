@@ -220,6 +220,17 @@ var Search = (function () {
       });
     }, 350);
   }
+  /* The movies and shows a search looks through: the lists loaded here, and what the helper (a TV short of memory)
+     or a big portal's own search found for these words a moment later.  The helper searches only the lists not
+     loaded (Vod.findRemote), so the loaded ones are searched here too: shows opened once stay in Search. */
+  function vodPool(q, lean, portal, remote) {
+    var pool = Vod.allItems();
+    if ((lean || portal) && remote.q === q) {
+      var seen = {}; pool.forEach(function (x) { seen[x.kind + ':' + x.it.id] = 1; });
+      pool = pool.concat(remote.items.filter(function (x) { return !seen[x.kind + ':' + x.it.id]; }));
+    }
+    return pool;
+  }
   /* Search as you type: channels, programmes on now and later, movies and shows, each scored by how well it matches,
      the best first. */
   function run() {
@@ -271,16 +282,10 @@ var Search = (function () {
     var kinds = { movie: on('movie') && filter !== 'shows', series: on('series') && filter !== 'movies' };
     if ((filter === 'all' || vodOnly) && (kinds.movie || kinds.series)) {
       var vs = [];
-      // A TV short of memory: the helper's matches (they arrive a moment later), not every title.
+      // A TV short of memory: the helper searches the lists not loaded yet (its matches arrive a moment later).
       var lean = Vod.lean && Vod.lean(), portal = !lean && Vod.portalSearch && Vod.portalSearch();
       if ((lean || portal) && remoteVod.q !== q) askVod(q);
-      var pool = lean ? (remoteVod.q === q ? remoteVod.items : []) : Vod.allItems();
-      // A big portal: what the portal's own search found (a moment later) too, besides the categories opened.
-      if (portal && remoteVod.q === q) {
-        var seen = {}; pool.forEach(function (x) { seen[x.kind + ':' + x.it.id] = 1; });
-        pool = pool.concat(remoteVod.items.filter(function (x) { return !seen[x.kind + ':' + x.it.id]; }));
-      }
-      pool.forEach(function (x) {
+      vodPool(q, lean, portal, remoteVod).forEach(function (x) {
         if (!kinds[x.kind]) return;
         var t = x.it.name || '', m = quality(t, q, word);
         if (m >= 0) vs.push({ x: x, m: m, len: t.length });
@@ -476,5 +481,5 @@ var Search = (function () {
   // Text typed on the phone: searches everything for it.
   function query(q) { open(); input.value = String(q || ''); filter = 'all'; paintChips(); run(); zone = vl.items.length ? 'list' : 'input'; paint(); }
 
-  return { open: open, query: query, find: find, matcher: matcher, extra: extra, visible: visible };
+  return { open: open, query: query, find: find, matcher: matcher, extra: extra, visible: visible, _test: { vodPool: vodPool } };
 })();
