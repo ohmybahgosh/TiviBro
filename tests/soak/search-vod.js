@@ -18,7 +18,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const ev = (f, a) => page.evaluate(f, a);
   await page.waitForFunction(() => window.Library && Library.count() > 0 && Store.playlist.vod && Store.playlist.vod.movies && Store.playlist.vod.series, null, { timeout: 60000 });
   await page.waitForTimeout(1000);
-  const results = () => ev(() => [].slice.call(document.querySelectorAll('.search-list .row')).filter(r => r.offsetHeight).map(r => (r.querySelector('.name') || {}).textContent + ' | ' + (r.querySelector('.tag') || {}).textContent));
+  const results = () => ev(() => [].slice.call(document.querySelectorAll('.search-list .row:not(.ghead)')).filter(r => r.offsetHeight).map(r => (r.querySelector('.name') || {}).textContent + ' | ' + (r.querySelector('.tag') || {}).textContent));
   const type = async t => { await ev(t => { const i = document.querySelector('.search-input'); i.value = t; i.dispatchEvent(new Event('input')); }, t); await page.waitForTimeout(900); };
 
   ok('Movies and Shows not opened yet', await ev(() => Vod.allItems().length === 0));
@@ -41,7 +41,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
 
   // OK on a movie: Movies opens on it and it plays; Back lands on it in Movies.
   await type('lighthouse');
-  await ev(() => [].slice.call(document.querySelectorAll('.search-list .row')).find(x => /Lighthouse/.test(x.textContent)).click());
+  await ev(() => [].slice.call(document.querySelectorAll('.search-list .row:not(.ghead)')).find(x => /Lighthouse/.test(x.textContent)).click());
   await page.waitForFunction(() => Views.mode === 'vod', null, { timeout: 20000 }).catch(() => {});
   const m = await ev(() => ({ tab: Views.tab, mode: Views.mode, title: (document.querySelector('.osd .t, #osdTitle') || {}).textContent }));
   ok('OK on a movie opens Movies and plays it', m.tab === 'movies' && m.mode === 'vod', JSON.stringify(m));
@@ -52,7 +52,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   // OK on a show: its episodes.
   await ev(() => Views.switchTab('search')); await page.waitForTimeout(800);
   await type('harbor');
-  await ev(() => [].slice.call(document.querySelectorAll('.search-list .row')).find(x => /Harbor Street/.test(x.textContent)).click());
+  await ev(() => [].slice.call(document.querySelectorAll('.search-list .row:not(.ghead)')).find(x => /Harbor Street/.test(x.textContent)).click());
   await page.waitForFunction(() => /episodes/.test((document.getElementById('vodTitle') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
   const s = await ev(() => ({ tab: Views.tab, title: document.getElementById('vodTitle').textContent }));
   ok('OK on a show opens its episodes', s.tab === 'shows' && /Harbor Street\s+\d+ episodes/.test(s.title), JSON.stringify(s));

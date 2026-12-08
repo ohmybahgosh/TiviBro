@@ -275,6 +275,16 @@ body:not(.full) .zap-sides{display:none}
 .gd-meta{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .guide-detail p.gd-desc{margin-top:12px;color:var(--text);opacity:.85;font-size:24px;line-height:1.35;max-height:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .gd-ok{margin-top:auto;color:var(--accent-text);font-size:22px}
+/* The next two programmes under the summary, on one line. */
+.gd-next{margin-top:10px;font-size:21px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guide-detail .gd-next b{display:inline;font-size:21px;font-weight:700;color:var(--text);margin:0 14px 0 0}
+.gd-next .sep{color:var(--dim);margin:0 12px}
+/* A tick at each half hour on the time ruler, so a time reads as a point on the line, not a label beside it. */
+.guide-times .gtin span::before{content:'';position:absolute;left:-16px;top:4px;width:2px;height:24px;border-radius:1px;background:var(--line)}
+/* The focused programme: a light ring inside the accent fill, so it stands out even beside a tinted cell. */
+.gp.focus{box-shadow:inset 0 0 0 3px rgba(255,255,255,.8)}
+/* The channel playing in the window: an accent edge on its channel cell as well as its name in the accent. */
+.grow.playing .gch::before{box-shadow:inset 5px 0 0 var(--accent)}
 .guide-preview{width:496px;height:279px;flex:none;border-radius:12px;background:var(--panel);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--dim);font-size:22px;line-height:1.5}
 /* two-line programme cells */
 .gp .gt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -525,6 +535,13 @@ body.dimpast .gp.past{color:var(--dim)}
 .schip{font-size:24px;padding:8px 20px;border-radius:999px;background:var(--panel);color:var(--muted);border:2px solid var(--line);margin-right:12px}
 .schip.on{color:var(--text);border-color:var(--accent-text)}
 .schip.focus{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.schip .sc{font-size:20px;font-weight:700;opacity:.7}
+/* On now in Search: a thin bar under the line, how far along it is. */
+.search-list .row .txt{position:relative}
+.search-list .row .sbar{display:block;height:4px;width:260px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.search-list .row .sbar i{display:block;height:4px;background:var(--accent)}
+.search-list .row.sel .sbar i{background:var(--text)}
+.search-list .row.ghead .tag{font-size:19px;letter-spacing:0}
 
 /* vod */
 .vod-items .row .poster{width:48px;height:68px;object-fit:cover;border-radius:4px;flex:none}
@@ -580,6 +597,36 @@ body.nav-open .sidenav .lbl{opacity:1}
 .tab.on .ico{stroke:var(--accent)}
 .tab.focus{background:var(--accent);color:var(--on-accent)}
 .tab.focus .ico{stroke:var(--on-accent)}
+/* The menu's part headings (Watch, Library, More): a short line while closed, the word when open.  Same height
+   both ways, so the rows don't move as it opens. */
+.sidenav .navsec{height:30px;margin:4px 16px 0 36px;font-size:17px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;position:relative;line-height:30px}
+body:not(.nav-open) .sidenav .navsec{color:transparent}
+body:not(.nav-open) .sidenav .navsec::after{content:'';position:absolute;left:4px;top:15px;width:24px;height:2px;border-radius:1px;background:var(--line)}
+.sidenav.dense .tabs{gap:2px}
+.sidenav.dense .tab{height:58px}
+.sidenav.dense .navsec{height:20px;line-height:20px;font-size:14px}
+body:not(.nav-open) .sidenav.dense .navsec::after{top:10px}
+/* A note beside a row when the menu is open: games live now, recordings running, an update waiting. */
+.sidenav .nbadge{display:none;margin-left:auto;font-size:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+body.nav-open .sidenav .nbadge.live,body.nav-open .sidenav .nbadge.rec{display:block;background:rgba(229,72,77,.18);color:#FF8A8A}
+body.nav-open .sidenav .nbadge.dot{display:block;width:12px;height:12px;padding:0;background:var(--accent)}
+.tab.focus .nbadge.live,.tab.focus .nbadge.rec{background:rgba(0,0,0,.22);color:var(--on-accent)}
+.tab.focus .nbadge.dot{background:var(--on-accent)}
+/* What's playing, at the foot of the open menu. */
+.sidenav .navnow{display:none;position:relative;margin:auto 16px 0;padding:12px 18px;border-radius:14px;background:var(--panel);white-space:nowrap;overflow:hidden}
+body.nav-open .sidenav .navnow{display:block}
+body.nav-open .sidenav .navnow.hidden{display:none}
+.navnow .nn-k{font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--ok,#7DDCAA)}
+.navnow .nn-ch{font-size:23px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.navnow .nn-p{font-size:19px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.navnow .nn-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--line);overflow:hidden}   /* along the card's foot: no extra height */
+.navnow .nn-bar i{display:block;height:4px;background:var(--accent)}
+/* The screen behind the open menu dims, so the menu reads as a panel on top and nothing beside it competes. */
+#app>.navscrim{position:absolute;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(5,7,13,.62);display:none;pointer-events:none}
+body.nav-open #app>.navscrim{display:block}
+body.nav-open .hints{position:relative;z-index:31}
+body.nav-open .sidenav{box-shadow:24px 0 60px rgba(0,0,0,.5)}
+body.nav-open #viewGuide .guide-groups{visibility:hidden}
 .sidenav .clock{margin-top:auto;padding-left:22px;font-size:26px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* ---------- guide (home) ---------- */
@@ -1509,6 +1556,15 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .set-help b{display:block;font-size:28px;font-weight:700;line-height:1.25;margin-bottom:12px}
 .set-help p{margin:0 0 14px;color:#c7cee6}
 .set-help .sh-how{color:var(--accent-text);font-size:21px}
+/* A setting's choices in the panel, the one in use ticked. */
+.set-help .sh-opts{margin:0 0 16px}
+.set-help.has-opts p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}   /* the choices first: a long note gives up lines */
+.set-help .sh-opts div{padding:6px 14px;border-radius:10px;color:#c7cee6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-help .sh-opts div.on{background:var(--raised);color:var(--text);font-weight:700}
+.set-help .sh-opts div.on::after{content:'  ✓';color:var(--ok)}
+/* A section's icon before its page's name. */
+.set-nav .nav-title .sh-ico{display:inline-block;vertical-align:middle;width:44px;height:44px;margin:-4px 14px 0 0}
+.set-nav .nav-title span{vertical-align:middle}
 /* A long note that doesn't fit the panel (settings.js fitHelp): smaller steps. */
 .set-help.fit1{font-size:20px;line-height:1.38;padding:22px 24px}.set-help.fit1 b{font-size:25px}.set-help.fit1 .sh-how{font-size:19px}
 .set-help.fit2{font-size:18px;line-height:1.32;padding:18px 22px}.set-help.fit2 b{font-size:22px;margin-bottom:8px}.set-help.fit2 p{margin-bottom:10px}.set-help.fit2 .sh-how{font-size:17px}
@@ -1563,6 +1619,8 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .sh-ico svg{position:absolute;left:9px;top:9px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .set-body .opt{border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:2px}
 .set-body .opt.focus{border-bottom-color:transparent}
+/* Rows you can change or open are cards, a little apart, so each reads as one thing to press. */
+.set-body .opt.k-choice,.set-body .opt.k-toggle,.set-body .opt.k-page,.set-body .opt.k-action{background:rgba(255,255,255,.035);border-bottom:0;border-radius:14px;margin-bottom:8px}
 .set-body .opt .ol small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 /* Headings: a small capital title with a line, space above. */
 .set-body .opt.head{min-height:0;padding:30px 24px 10px;border-bottom:0;font-size:24px;font-weight:700;letter-spacing:.02em;color:var(--accent-text)}
@@ -1988,6 +2046,13 @@ body.focus-ring .sp-card.focus{box-shadow:0 0 0 5px var(--accent),0 0 0 9px #fff
 .sp-empty{position:absolute;top:340px;left:152px;right:152px;text-align:center}
 .sp-empty b{display:block;font-size:38px;margin-bottom:14px}
 .sp-empty p{font-size:24px;color:var(--muted)}
+/* While the first scores load: three empty cards that softly pulse. */
+.sp-skel{display:flex;justify-content:center;gap:24px;margin-top:48px}
+.sp-card.sp-ghost{background:var(--panel);border-color:transparent;animation:spGhost 1.6s ease-in-out infinite}
+.sp-card.sp-ghost:nth-child(2){animation-delay:.2s}.sp-card.sp-ghost:nth-child(3){animation-delay:.4s}
+@keyframes spGhost{0%,100%{opacity:.45}50%{opacity:.9}}
+/* Live now: a red dot before the row's heading. */
+.sp-shelf h3.live::before{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 12px #ff4d4d;margin-right:16px;vertical-align:4px}
 /* A game's page (sportshub.js page) */
 .sp-page{position:absolute;left:128px;right:0;top:0;bottom:0;background:var(--ink);z-index:4;padding:0 56px 0 24px}
 .sp-hero{position:absolute;left:0;right:56px;top:72px;height:284px;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}

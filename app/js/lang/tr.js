@@ -3855,5 +3855,8 @@ I18n.add('tr', {
   "A newer TiviBro is out: {x}": "TiviBro'nun daha yeni bir sürümü çıktı: {x}",
   "Update first": "Önce güncelle",
   "the problem may already be fixed": "sorun zaten düzeltilmiş olabilir",
-  "Report anyway": "Yine de bildir"
+  "Report anyway": "Yine de bildir",
+  "In the description": "Açıklamada",
+  "REC {n}": ["REC {n}", "REC {n}"],
+  "{n} live": ["{n} canlı", "{n} canlı"]
 });

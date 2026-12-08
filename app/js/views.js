@@ -66,6 +66,9 @@ var Views = (function () {
     report: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3 13h4M17 13h4M4 7l3 2M20 7l-3 2M4 19l3-2M20 19l-3-2"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
   };
+  // The menu's parts, each under its heading (screens not listed are under Watch).
+  var NAV_PART = { onnow: 'watch', sports: 'watch', movies: 'library', shows: 'library', media: 'library', plex: 'library', jellyfin: 'library', recordings: 'library', search: 'more', editor: 'more', settings: 'more', report: 'more' };
+  var NAV_PART_LABEL = { watch: function () { return T('Watch'); }, library: function () { return T('Library'); }, more: function () { return T('More'); } };
   // Movies and Shows appear only when this playlist actually has them (checked in the background).
   function buildTabs() {
     /* The menu open while it is rebuilt (the movie check or My media adding a screen a few seconds after the start):
@@ -99,9 +102,14 @@ var Views = (function () {
       tabs = tabs.filter(function (t) { return Profiles.tabOk(t) && !(Profiles.kids() && (t === 'editor' || t === 'settings' || t === 'report' || t === 'onnow' || t === 'sports' || t === 'recordings')); });
       tabs.unshift('who');
     }
-    var nav = document.querySelector('.tabs');
+    var nav = document.querySelector('.tabs'), sec = '';
     nav.innerHTML = '';
+    // A long menu (many screens added) draws its rows a little shorter, so it still fits the screen.
+    $('sidenav').classList.toggle('dense', tabs.length > 10);
     tabs.forEach(function (t) {
+      // A heading before each part of the menu: Watch, Library, More (a short line while the menu is closed).
+      var part = NAV_PART[t] || 'watch';
+      if (part !== sec) { sec = part; nav.appendChild(U.el('div', 'navsec', NAV_PART_LABEL[part]())); }
       var s = U.el('div', 'tab' + (t === tab ? ' on' : '')); s.setAttribute('data-tab', t);
       if (t === 'who') {
         // The profile in use: its initial in its colour, and its name.
@@ -111,6 +119,7 @@ var Views = (function () {
       } else {
         s.innerHTML = '<svg viewBox="0 0 24 24" class="ico">' + ICONS[t] + '</svg>';
         s.appendChild(U.el('span', 'lbl', T(TAB_LABELS[t])));
+        s.appendChild(U.el('span', 'nbadge'));   // filled by navBadges() when the menu opens
       }
       s.addEventListener('click', function () { closeNav(); if (full) exitFull(true); UI.close(); if (t === 'who') Profiles.choose(); else if (t === 'editor') WebEdit.showJoin(); else if (t === 'report') Diag.openReport(); else switchTab(t); });
       s.addEventListener('mousemove', function () { if (UI.pointer && !document.body.classList.contains('nav-open') && !full) openNavFromPointer(); });
@@ -961,6 +970,7 @@ var Views = (function () {
     var done = function () { closeNav(); hintsEl.innerHTML = before; };
     document.body.classList.remove('nav-peek');
     document.body.classList.add('nav-open');
+    navBadges(); navNow();
     paint();
     UI.hints([['', '▲ ▼  choose a screen'], ['', 'OK or ▶  open it', 'ok'], ['', 'Back  ' + (tab !== home() ? TAB_LABELS[home()] : 'exit TiviBro'), 'back']]);
     UI.setHandler(function (a) {
@@ -981,6 +991,45 @@ var Views = (function () {
       }
       return true;
     });
+  }
+
+  /* The small notes beside a menu row, filled each time the menu opens: games live now on Sports, recordings
+     running on Recordings, and a dot on Settings when a newer TiviBro is waiting. */
+  function navBadges() {
+    var put = function (t, text, kind) {
+      var b = document.querySelector('.tab[data-tab="' + t + '"] .nbadge'); if (!b) return;
+      b.textContent = text || ''; b.className = 'nbadge' + (text || kind === 'dot' ? ' ' + kind : '');
+    };
+    var live = 0;
+    try {
+      if (typeof Sports !== 'undefined' && Sports.rows) {
+        var seen = {};
+        Sports.rows().forEach(function (r) { (r.items || []).forEach(function (g) { if (g && g.state === 'in' && !seen[g.id]) { seen[g.id] = 1; live++; } }); });
+      }
+    } catch (e) {}
+    put('sports', live ? T('{n} live', { n: live }) : '', 'live');
+    var rec = 0;
+    try { if (typeof Record !== 'undefined' && Record.recs) rec = Record.recs.filter(function (r) { return r.status === 'recording'; }).length; } catch (e) {}
+    put('recordings', rec ? T('REC {n}', { n: rec }) : '', 'rec');
+    var upd = typeof Update !== 'undefined' && Update.state && Update.state.state === 'available';
+    put('settings', '', upd ? 'dot' : '');
+  }
+  /* What's playing, at the foot of the open menu: the channel, what's on it and how far along it is.  Left out
+     when nothing plays, and in a long menu that needs the room. */
+  function navNow() {
+    var el = $('navNow'); if (!el) return;
+    var c = playing, nn = c && mode === 'live' && Parental.blockedOk(c) ? Epg.nowNext(c) : null, p = nn && nn.now;
+    el.innerHTML = '';
+    el.classList.toggle('hidden', !c || $('sidenav').classList.contains('dense'));
+    if (!c) return;
+    el.appendChild(U.el('div', 'nn-k', T('Playing')));
+    el.appendChild(U.el('div', 'nn-ch', RAW(Library.name(c))));
+    if (p) {
+      el.appendChild(U.el('div', 'nn-p', RAW(p.t || '')));
+      var bar = U.el('div', 'nn-bar'), fill = U.el('i');
+      fill.style.width = Math.max(0, Math.min(100, (Date.now() - p.s) / Math.max(1, p.e - p.s) * 100)) + '%';
+      bar.appendChild(fill); el.appendChild(bar);
+    }
   }
 
   // Back to the top of the home screen arms the exit: one more Back closes TiviBro.
@@ -4230,6 +4279,15 @@ var Guide = (function () {
       gdEl.insertBefore(U.el('span', 'gd-eptitle', se.t), gdEl.firstChild);
     }
     detail.appendChild(gdEl);
+    // On now: the next two after it, so what's coming reads at a glance without moving along the row.
+    if (h.p && h.p.s <= now && h.p.e > now && !h.p.up && !h.p.ended) {
+      var nx = Epg.upcoming(c, 2);
+      if (nx.length) {
+        var nl = U.el('div', 'gd-next'); nl.appendChild(U.el('b', '', T('Next')));
+        nx.forEach(function (q, i) { if (i) nl.appendChild(U.el('span', 'sep', '·')); nl.appendChild(document.createTextNode(U.hhmm(q.s) + '  ' + q.t)); });
+        detail.appendChild(nl);
+      }
+    }
     if (zone === 'grid') detail.appendChild(U.el('div', 'gd-ok', okMeaning(c, h)));
     // A poster at the right: the colour legend moves to its left rather than under it.
     var lgd = $('glegend'); if (lgd) lgd.classList.toggle('beside', detail.classList.contains('has-poster'));

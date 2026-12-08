@@ -31,17 +31,21 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await ev(() => Views.switchTab('search')); await page.waitForTimeout(800);
   await ev(() => { const i = document.querySelector('.search-input'); i.value = 'michigan'; i.dispatchEvent(new Event('input')); });
   await page.waitForTimeout(1200);
-  const rows = await ev(() => [].slice.call(document.querySelectorAll('.search-list .row')).filter((r) => r.offsetHeight).map((r) => r.innerText.replace(/\n+/g, ' | ')));
+  const rows = await ev(() => [].slice.call(document.querySelectorAll('.search-list .row:not(.ghead)')).filter((r) => r.offsetHeight).map((r) => r.innerText.replace(/\n+/g, ' | ')));
   ok('the game in the channel name is the result, with the channel under it', rows.some((r) => /Michigan vs Ohio State/.test(r) && r.indexOf(ks[2]) >= 0 && /in the name/.test(r)), JSON.stringify(rows));
   ok('a name with a time reads as an event, with its time', rows.some((r) => /Michigan Wolverines at Purdue/.test(r) && /\d:\d\d/.test(r) && r.indexOf(ks[3]) >= 0 && /upcoming|on now/.test(r)), JSON.stringify(rows));
   ok('every result says why it matched', rows.every((r) => /michigan/i.test(r)), JSON.stringify(rows));
+  // Everything comes in parts, each under its heading with how many it holds; a heading is never focused.
+  const heads = await ev(() => [].slice.call(document.querySelectorAll('.search-list .row.ghead')).filter((r) => r.offsetHeight).map((r) => r.innerText.replace(/\n+/g, ' | ')));
+  ok('results come in parts under headings', heads.length >= 2 && heads.every((h) => /\| \d+$/.test(h)), JSON.stringify(heads));
+  ok('the filter chips say how many each has', await ev(() => /\d/.test(document.querySelector('.schip[data-f="all"]').textContent)));
 
   // A word only in programme descriptions ("Morning Briefing": "...weather and traffic in one quick hour").
   await ev(() => { const i = document.querySelector('.search-input'); i.value = 'traffic'; i.dispatchEvent(new Event('input')); });
   let drows = [];
   for (let w = 0; w < 10 && !drows.length; w++) {
     await page.waitForTimeout(800);
-    drows = await ev(() => [].slice.call(document.querySelectorAll('.search-list .row')).filter((r) => r.offsetHeight).map((r) => r.innerText.replace(/\n+/g, ' | ')));
+    drows = await ev(() => [].slice.call(document.querySelectorAll('.search-list .row:not(.ghead)')).filter((r) => r.offsetHeight).map((r) => r.innerText.replace(/\n+/g, ' | ')));
   }
   ok('programmes found by their description, with the words around it', drows.length && drows.every((r) => /traffic/i.test(r)) && drows.some((r) => /Morning Briefing/.test(r)), JSON.stringify(drows.slice(0, 3)));
 
@@ -53,7 +57,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
 
   // A hidden Adult group stays out of Search, also with Show hidden on (search brought up blocked adult channels).
   const setQ = (q) => ev((q) => { if (Views.tab !== 'search') Views.switchTab('search'); const i = document.querySelector('.search-input'); i.value = q; i.dispatchEvent(new Event('input')); }, q);
-  const shown = () => ev(() => [].slice.call(document.querySelectorAll('.search-list .row')).filter((r) => r.offsetHeight).map((r) => r.innerText.replace(/\n+/g, ' | ')));
+  const shown = () => ev(() => [].slice.call(document.querySelectorAll('.search-list .row:not(.ghead)')).filter((r) => r.offsetHeight).map((r) => r.innerText.replace(/\n+/g, ' | ')));
   await ev(() => {
     const c = Library.data.channels[Library.data.channels.length - 1], g = Library.data.groups.find((x) => x.id === c.g);
     g.name = 'Adult'; c.n = 'XXX Zebrafire HD'; Store.edits.renames[c.k] = 'XXX Zebrafire HD';

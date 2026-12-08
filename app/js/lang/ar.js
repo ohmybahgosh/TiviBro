@@ -3842,5 +3842,8 @@ I18n.add('ar', {
   "A newer TiviBro is out: {x}": "يتوفر إصدار أحدث من TiviBro: {x}",
   "Update first": "حدّث أولاً",
   "the problem may already be fixed": "ربما تم إصلاح المشكلة بالفعل",
-  "Report anyway": "أرسل البلاغ على أي حال"
+  "Report anyway": "أرسل البلاغ على أي حال",
+  "In the description": "في الوصف",
+  "REC {n}": ["REC {n}", "REC {n}", "REC {n}", "REC {n}", "REC {n}", "REC {n}"],
+  "{n} live": ["{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر"]
 });

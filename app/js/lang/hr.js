@@ -3842,5 +3842,8 @@ I18n.add('hr', {
   "A newer TiviBro is out: {x}": "Izašla je novija verzija TiviBroa: {x}",
   "Update first": "Prvo ažuriraj",
   "the problem may already be fixed": "problem je možda već riješen",
-  "Report anyway": "Ipak prijavi"
+  "Report anyway": "Ipak prijavi",
+  "In the description": "U opisu",
+  "REC {n}": ["REC {n}", "REC {n}", "REC {n}"],
+  "{n} live": ["{n} uživo", "{n} uživo", "{n} uživo"]
 });

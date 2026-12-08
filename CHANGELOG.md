@@ -4,6 +4,11 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Search results come in parts**: On now, Channels, Coming up, Movies and shows and Replays, each under its heading, best match first.  What's on now shows how far along it is and the minutes left, and the filters show how many each has.
+- **[All] The side menu in parts**: Watch, Library and More, over a dimmed screen, with what's playing at its foot and a note beside Sports (games live now), Recordings (recording now) and Settings (an update is waiting).
+- **[All] The guide**: the next two programmes under the summary, a tick at each half hour on the time line, a light ring on the focused programme and an accent edge on the channel playing.
+- **[All] Settings shows a setting's choices beside it**, the one in use ticked, and each page's name has its section's icon.  Rows you can change are cards.
+- **[All] Sports**: a red dot on Live now, and empty cards where the games will be while the first scores load.
 - **[All] The guide's NOW pill stands apart from the selected programme**: an outlined pill on the guide's dark background, so it no longer runs into a highlighted programme in the top row.
 - **[LG webOS] No white flash before the nebula and northern lights screensavers**: the video stays hidden until its first frames have played.
 

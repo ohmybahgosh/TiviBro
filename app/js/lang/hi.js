@@ -3842,5 +3842,8 @@ I18n.add('hi', {
   "A newer TiviBro is out: {x}": "TiviBro का नया संस्करण आ गया है: {x}",
   "Update first": "पहले अपडेट करें",
   "the problem may already be fixed": "शायद समस्या पहले ही ठीक हो चुकी है",
-  "Report anyway": "फिर भी रिपोर्ट करें"
+  "Report anyway": "फिर भी रिपोर्ट करें",
+  "In the description": "विवरण में",
+  "REC {n}": ["REC {n}", "REC {n}"],
+  "{n} live": ["{n} लाइव", "{n} लाइव"]
 });

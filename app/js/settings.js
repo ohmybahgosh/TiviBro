@@ -3645,7 +3645,11 @@ var Settings = (function () {
       all.addEventListener('click', function () { toAll(); });
       nav.appendChild(all);
     }
-    nav.appendChild(U.el('div', 'nav-title', pageTitle()));
+    // The page's name with its section's icon in the section's colour, as on the Settings home.
+    var ttl = U.el('div', 'nav-title'), sid = sec >= 0 && SECTIONS[sec] ? SECTIONS[sec][0] : '';
+    if (sid && TILE_ICON[sid]) ttl.appendChild(tileIcon(sid));
+    ttl.appendChild(U.el('span', '', pageTitle()));
+    nav.appendChild(ttl);
     if (parts.length > 1) parts.forEach(function (g, i) {
       var n = U.el('div', i === grp ? 'on' : '', g.title || T('Overview'));
       n.addEventListener('click', function () { openGroup(i); zone = 'body'; build(); });
@@ -3737,13 +3741,21 @@ var Settings = (function () {
     if (!on) { if (h._t !== '') { h.innerHTML = ''; h._t = ''; } return; }
     underNow(h);
     var it = items[rowEls.indexOf(e)], extra = it && it.extra;
-    var key = e._title + '|' + (e._help || '') + '|' + e._how + (extra ? '|' + (it.get ? it.get() : it.value && it.value()) + Logos.status.at : '');
+    // A setting with a few fixed choices lists them in the panel, the one in use ticked.
+    var opts = !extra && it && it.values && it.labels && it.labels.length > 1 && it.labels.length <= 8 ? it : null;
+    var key = e._title + '|' + (e._help || '') + '|' + e._how + (extra ? '|' + (it.get ? it.get() : it.value && it.value()) + Logos.status.at : '') + (opts ? '|' + opts.get() : '');
     if (h._t === key) return;
     h._t = key; h.innerHTML = '';
     h.appendChild(U.el('div', 'sh-k', T('About this')));
     h.appendChild(U.el('b', '', e._title));
     // A row with a preview shows it in place of its long note (the note is under the row's name too): beside the
     // playing channel's picture the panel has room for one or the other.
+    h.classList.toggle('has-opts', !!opts);
+    if (opts) {
+      var ol = U.el('div', 'sh-opts'), cur = opts.get();
+      opts.values.forEach(function (v, i) { ol.appendChild(U.el('div', v === cur ? 'on' : '', T(opts.labels[i]))); });
+      h.appendChild(ol);
+    }
     if (e._help && !extra) h.appendChild(U.el('p', '', e._help));
     if (e._how) h.appendChild(U.el('div', 'sh-how', e._how));
     if (extra) try { h.appendChild(extra()); } catch (x) {}

@@ -3855,5 +3855,8 @@ I18n.add('pl', {
   "A newer TiviBro is out: {x}": "Jest nowsza wersja TiviBro: {x}",
   "Update first": "Najpierw zaktualizuj",
   "the problem may already be fixed": "problem mógł już zostać naprawiony",
-  "Report anyway": "Zgłoś mimo to"
+  "Report anyway": "Zgłoś mimo to",
+  "In the description": "W opisie",
+  "REC {n}": ["REC {n}", "REC {n}", "REC {n}"],
+  "{n} live": ["{n} na żywo", "{n} na żywo", "{n} na żywo"]
 });

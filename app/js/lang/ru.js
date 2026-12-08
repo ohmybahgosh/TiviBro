@@ -3925,5 +3925,8 @@ I18n.add('ru', {
   "A newer TiviBro is out: {x}": "Вышла более новая версия TiviBro: {x}",
   "Update first": "Сначала обновить",
   "the problem may already be fixed": "возможно, проблема уже исправлена",
-  "Report anyway": "Всё равно сообщить"
+  "Report anyway": "Всё равно сообщить",
+  "In the description": "В описании",
+  "REC {n}": ["REC {n}", "REC {n}", "REC {n}"],
+  "{n} live": ["{n} в эфире", "{n} в эфире", "{n} в эфире"]
 });

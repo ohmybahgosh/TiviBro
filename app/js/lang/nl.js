@@ -3855,5 +3855,8 @@ I18n.add('nl', {
   "A newer TiviBro is out: {x}": "Er is een nieuwere TiviBro: {x}",
   "Update first": "Eerst bijwerken",
   "the problem may already be fixed": "het probleem is misschien al opgelost",
-  "Report anyway": "Toch melden"
+  "Report anyway": "Toch melden",
+  "In the description": "In de beschrijving",
+  "REC {n}": ["REC {n}", "REC {n}"],
+  "{n} live": ["{n} live", "{n} live"]
 });

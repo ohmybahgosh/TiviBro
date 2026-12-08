@@ -3842,5 +3842,8 @@ I18n.add('uk', {
   "A newer TiviBro is out: {x}": "Вийшла новіша версія TiviBro: {x}",
   "Update first": "Спочатку оновити",
   "the problem may already be fixed": "можливо, проблему вже виправлено",
-  "Report anyway": "Усе одно повідомити"
+  "Report anyway": "Усе одно повідомити",
+  "In the description": "В описі",
+  "REC {n}": ["REC {n}", "REC {n}", "REC {n}"],
+  "{n} live": ["{n} наживо", "{n} наживо", "{n} наживо"]
 });

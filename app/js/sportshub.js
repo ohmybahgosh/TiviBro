@@ -144,11 +144,13 @@ var SportsHub = (function () {
       $('spEmpty').innerHTML = '';
       $('spEmpty').appendChild(U.el('b', '', firstLoad ? T('Getting today\'s games…') : err ? T('Scores couldn\'t be loaded') : T('No games today in your leagues')));
       $('spEmpty').appendChild(U.el('p', '', err ? err : T('Blue picks the leagues.  Scores come from ESPN.')));
+      // While the first scores load: a row of empty cards where the games will be, so the screen reads as loading.
+      if (firstLoad) { var sk = U.el('div', 'sp-skel'); for (var k = 0; k < 3; k++) sk.appendChild(U.el('div', 'sp-card sp-ghost')); $('spEmpty').appendChild(sk); }
       hints(); return;
     }
     rows.forEach(function (r, ri) {
       var shelf = U.el('div', 'sp-shelf'), track = U.el('div', 'sp-track');
-      var h = U.el('h3', '', '');
+      var h = U.el('h3', r.id === 'live' ? 'live' : '', '');   // Live now: a red dot in front of its heading
       if (/^lg:/.test(r.id)) h.appendChild(sportIcon(r.id.slice(3), 'big'));
       h.appendChild(document.createTextNode(r.title)); h.appendChild(U.el('span', 'sp-rsub', r.sub)); shelf.appendChild(h);
       r.items.forEach(function (g, i) { track.appendChild(card(g, r, ri, i)); });
