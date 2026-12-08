@@ -1064,25 +1064,34 @@ var Epg = (function () {
      the names) it was asked for, so a stored guide knows nothing of a channel added since.  What a guide was
      asked for is remembered as short hashes; a guide id or name in the list that wasn't asked for loads the
      guide again.  A channel added with an id already asked for (another copy of a channel) changes nothing,
-     and neither does one taken away. */
-  function wanted(pl) {
-    var mine = pl.id === P().id ? '' : pl.id, days = +pl.epgDays || 1;
+     and neither does one taken away.
+     Channels nobody sees (hiddenTest) are asked for by guide id only, so one you unhide shows its guide at once
+     when it has an id; its name is asked for with the next guide load (it counts as new then).  Worked out in
+     slices (eachSliced); null when a newer pass began. */
+  function wantedSliced(pl, gen) {
+    var mine = pl.id === P().id ? '' : pl.id, days = +pl.epgDays || 1, hidden = hiddenTest(), map = Store.edits.epgMap || {};
     var ids = {}, names = {};
-    function keep(map, k, c) { var p = c.arch ? Math.min(days, +c.arch || days) : 0; if (!(k in map) || map[k] < p) map[k] = p; }
-    Library.data.channels.forEach(function (c) {
+    function keep(dst, k, c) { var p = c.arch ? Math.min(days, +c.arch || days) : 0; if (!(k in dst) || dst[k] < p) dst[k] = p; }
+    return eachSliced(Library.data.channels, function (c) {
       if ((c.p || '') !== mine) return;
-      var m = Store.edits.epgMap[c.k];
+      var m = map[c.k];
       if (m) keep(ids, m, c);
       if (c.epg) keep(ids, c.epg, c);
-      if (pl.nameMatch) {
-        var ks = nameKeys(Library.name(c)), kn = c.n !== Library.name(c) ? nameKeys(c.n) : [];
+      if (pl.nameMatch && !hidden(c)) {
+        var n = nameOf(c), ks = nameKeysOf(n), kn = c.n !== n ? nameKeysOf(c.n) : [];
         for (var i = 0; i < ks.length; i++) keep(names, ks[i], c);
         for (i = 0; i < kn.length; i++) if (ks.indexOf(kn[i]) < 0) keep(names, kn[i], c);
       }
+    }, gen).then(function (done) {
+      if (!done) return null;
+      delete names[''];
+      return { ids: ids, names: names };
     });
-    delete names[''];
-    return { ids: ids, names: names };
   }
+  // A channel's shown name (Library.name: renames, name rules, an event's short tag), read once per pass.
+  function nameOf(c) { return nameMemo.hasOwnProperty(c.k) ? nameMemo[c.k] : (nameMemo[c.k] = Library.name(c)); }
+  // The latest guide request worked out per playlist id ({ w, asked }), for the load that follows it.
+  var prepared = {};
   /* What a guide was asked for, to see what is new since.  Not the names without their prefix ("~", issue #131):
      alpha 178 added one for most channels, and counting them as new read a 57,000-channel playlist's whole guide
      again on the first start, on a 1 GB TV already short of memory (issue #133).  They are asked for with the
@@ -1104,7 +1113,7 @@ var Epg = (function () {
     p = p || P();
     var first = p.id === P().id, srcs = sources(p), pid = first ? '' : p.id, gk = first ? 'main' : 'main@' + p.id;
     var ckey = 'epg:' + p.id, akey = 'epgAsked:' + p.id;
-    var sig = U.hash(JSON.stringify(srcs) + '|' + p.epgDays + '|' + p.nameMatch);
+    var sig = U.hash(JSON.stringify(srcs) + '|' + p.epgDays + '|' + p.nameMatch), gen = matchGen;
     return useHelper().then(function (h) {
       hMode = h;
       if (!h) return appCopy(ckey, sig, pid);
@@ -1113,7 +1122,14 @@ var Epg = (function () {
     }).then(function (c) {
       return Store.idbGet(akey).then(function (a) { return [c, a]; }, function () { return [c, null]; });
     }).then(function (ca) {
-      var c = ca[0], a = ca[1], asked = askedOf(wanted(p)), added = 0;
+      return wantedSliced(p, gen).then(function (w) {
+        if (!w) return null;                                           // a newer load began meanwhile
+        prepared[p.id] = { w: w, asked: askedOf(w) };
+        return ca;
+      });
+    }).then(function (ca) {
+      if (!ca) return;
+      var c = ca[0], a = ca[1], asked = prepared[p.id].asked, added = 0;
       if (a && a.sig === sig && a.h) added = addedSince(a.h, asked);
       else if (c && c.sig === sig) Store.idbSet(akey, { sig: sig, h: asked });     // first time: the list as it is now
       var hours = +p.epgRefresh, age = c ? Date.now() - c.at : Infinity;
@@ -1155,7 +1171,7 @@ var Epg = (function () {
         }
         setProgress(Object.assign({}, progress, { active: true, phase: 'save' }));
         res.at = res.at || Date.now(); res.sig = sig;
-        Store.idbSet(akey, { sig: sig, h: askedOf(wanted(p)) });              // what this guide was asked for
+        Store.idbSet(akey, { sig: sig, h: prepared[p.id].asked });            // what this guide was asked for
         ingest(res, p); xmlReady = true;
         if (!hMode) Store.idbSet(ckey, res);
         emit(null);
@@ -1190,7 +1206,7 @@ var Epg = (function () {
     // (up to their catch-up length); the rest keep the last few hours.  On big playlists, where
     // most channels have no catch-up, this saves a large share of the TV's memory.
     var days = +pl.epgDays || 1;
-    var w = pub ? { ids: {}, names: {} } : wanted(pl), ids = w.ids, names = w.names;
+    var w = pub ? { ids: {}, names: {} } : prepared[pl.id].w, ids = w.ids, names = w.names;     // (loadXml worked it out)
     var now = Date.now();
     var run = Date.now().toString(36);
     var msg = { sources: srcs.map(function (s, i) {
