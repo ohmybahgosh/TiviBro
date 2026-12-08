@@ -3836,5 +3836,9 @@ I18n.add('ar', {
   "Cast": "طاقم التمثيل",
   "Continue": "متابعة",
   "{x}, stopped at {y}": "{x}، توقف عند {y}",
-  "▲  last shelf": "▲  آخر رف"
+  "▲  last shelf": "▲  آخر رف",
+  "Categories that look like the other kind.  OK shows them.": "فئات تبدو من النوع الآخر.  OK يعرضها.",
+  "OK  fold away": "OK  طيّ",
+  "OK  show them": "OK  عرضها",
+  "OK folds them away": "OK يطويها"
 });

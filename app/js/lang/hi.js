@@ -3836,5 +3836,9 @@ I18n.add('hi', {
   "Cast": "कलाकार",
   "Continue": "जारी रखें",
   "{x}, stopped at {y}": "{x}, {y} पर रुका",
-  "▲  last shelf": "▲  आखिरी शेल्फ"
+  "▲  last shelf": "▲  आखिरी शेल्फ",
+  "Categories that look like the other kind.  OK shows them.": "ऐसी कैटेगरी जो दूसरी तरह की लगती हैं।  OK उन्हें दिखाता है।",
+  "OK  fold away": "OK  समेटें",
+  "OK  show them": "OK  दिखाएं",
+  "OK folds them away": "OK उन्हें समेटता है"
 });

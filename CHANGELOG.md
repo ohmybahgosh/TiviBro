@@ -6,6 +6,7 @@
 
 - **[All] The quick menu is back to one row of buttons**, with your recent channels below it, as before alpha 290.  The Playback and Channel rows are gone.
 - **[All] A provider problem is a big notice in the middle of the screen**, with what's wrong in plain words, for 20 seconds (it was one small line at the bottom).
+- **[All] Big Stalker portals: the other kind's categories are one folded row**: under Shows, a portal's movie categories (and its movie collections) are in one Probably movies row at the end, and the same for shows under Movies.  OK opens it.  A collection read and found empty leaves the list, as a category does (discussion #248).
 - **[All] The guide's NOW pill is never cut off**: just after the hour or half hour, with the now line near the left edge, half the pill was hidden.  It now stays whole, beside the line.
 - **[All] The guide's focused title keeps its "…" while it waits to scroll**: a long title cut mid-word at the cell's edge looked broken before it started moving.
 

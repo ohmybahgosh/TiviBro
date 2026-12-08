@@ -3849,5 +3849,9 @@ I18n.add('it', {
   "Cast": "Cast",
   "Continue": "Continua",
   "{x}, stopped at {y}": "{x}, fermato a {y}",
-  "▲  last shelf": "▲  ultima fila"
+  "▲  last shelf": "▲  ultima fila",
+  "Categories that look like the other kind.  OK shows them.": "Categorie che sembrano dell'altro tipo.  OK le mostra.",
+  "OK  fold away": "OK  comprimi",
+  "OK  show them": "OK  mostrale",
+  "OK folds them away": "OK le comprime"
 });

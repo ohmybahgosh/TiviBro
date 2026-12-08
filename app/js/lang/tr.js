@@ -3849,5 +3849,9 @@ I18n.add('tr', {
   "Cast": "Oyuncular",
   "Continue": "Devam et",
   "{x}, stopped at {y}": "{x}, {y} noktasında durdu",
-  "▲  last shelf": "▲  son raf"
+  "▲  last shelf": "▲  son raf",
+  "Categories that look like the other kind.  OK shows them.": "Diğer türe benzeyen kategoriler.  OK bunları gösterir.",
+  "OK  fold away": "OK  daralt",
+  "OK  show them": "OK  göster",
+  "OK folds them away": "OK bunları daraltır"
 });

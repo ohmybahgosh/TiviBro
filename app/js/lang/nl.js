@@ -3849,5 +3849,9 @@ I18n.add('nl', {
   "Cast": "Cast",
   "Continue": "Verder kijken",
   "{x}, stopped at {y}": "{x}, gestopt bij {y}",
-  "▲  last shelf": "▲  laatste rij"
+  "▲  last shelf": "▲  laatste rij",
+  "Categories that look like the other kind.  OK shows them.": "Categorieën die op de andere soort lijken.  OK toont ze.",
+  "OK  fold away": "OK  inklappen",
+  "OK  show them": "OK  tonen",
+  "OK folds them away": "OK klapt ze in"
 });

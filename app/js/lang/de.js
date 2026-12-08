@@ -3851,5 +3851,9 @@ I18n.add('de', {
   "Cast": "Besetzung",
   "Continue": "Weiterschauen",
   "{x}, stopped at {y}": "{x}, angehalten bei {y}",
-  "▲  last shelf": "▲  letztes Regal"
+  "▲  last shelf": "▲  letztes Regal",
+  "Categories that look like the other kind.  OK shows them.": "Kategorien, die nach der anderen Art aussehen.  OK zeigt sie.",
+  "OK  fold away": "OK  einklappen",
+  "OK  show them": "OK  anzeigen",
+  "OK folds them away": "OK klappt sie ein"
 });

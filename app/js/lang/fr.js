@@ -3081,5 +3081,9 @@ I18n.add('fr', {
   "Cast": "Distribution",
   "Continue": "Reprendre",
   "{x}, stopped at {y}": "{x}, arrêté à {y}",
-  "▲  last shelf": "▲  dernière rangée"
+  "▲  last shelf": "▲  dernière rangée",
+  "Categories that look like the other kind.  OK shows them.": "Catégories qui semblent de l'autre type.  OK les affiche.",
+  "OK  fold away": "OK  replier",
+  "OK  show them": "OK  les afficher",
+  "OK folds them away": "OK les replie"
 });

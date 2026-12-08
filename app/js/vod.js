@@ -1012,7 +1012,7 @@ var Vod = (function () {
   function catMenu(c) {
     if (kidsOn()) return;                     // a Kids profile hides and pins nothing
     if (c && c.folder) return folderMenu(c);
-    if (!c || c.head || c.up || c.subUp) return;
+    if (!c || c.head || c.up || c.subUp || c.elseRow) return;
     if (c.subOf) return catMenu(Object.assign({}, c, { id: c.subOf, subOf: null }));   // a collection's row: the collection's own menu
     // Hidden by the category's own playlist (several playlists on).
     var home = catHome(c.id), p = prefs(home.p), h = p.hide || (p.hide = {}), list = h[kind] || (h[kind] = []);
@@ -1259,6 +1259,13 @@ var Vod = (function () {
   /* The categories by language for the folders, the hidden ones (hid: { id: 1 }) left out first, so a language
      hidden whole (Hide this language) has no folder left, and a folder counts only what it shows (issue #173). */
   function forFolders(cats, hid) { return byLang(cats.filter(function (c) { return !hid[c.id]; }), true); }
+  // The Probably movies / Probably shows row (catList), folded or open, per kind until TiviBro restarts.
+  var ELSE = '@elsewhere', elseOpen = {};
+  function toggleElse() {
+    elseOpen[kind] = !elseOpen[kind];
+    var cl = catList(), at = cl.findIndex(function (x) { return x.id === ELSE; });
+    catsVL.setItems(cl, Math.max(0, at)); onCat(catsVL.sel, catsVL.current()); hints();
+  }
   function catList() {
     var d = data[kind];
     if (!d) return [];
@@ -1296,7 +1303,14 @@ var Vod = (function () {
     if (!d.multi && foldersOn()) cats = inFolders(cats);
     var inSub = false;
     if (!d.multi && d.browse && !kidsOn()) { cats = bySub(cats, labels); inSub = cats.some(function (c) { return c.subUp; }); }
+    // Inside an opened collection its folders all stay in view (the folding row is for the top list only).
+    var inSubOpen = inSub;
     cats.forEach(function (c) {
+      // A collection's row goes with the other kind's categories too, when the collection looks like the other kind.
+      if (c.subOf && !inSubOpen && !hid[c.subOf] && otherKind(d, { id: c.subOf, name: c.name }) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) { elsewhere.push(c); return; }
+      /* A collection read and found empty of this kind leaves the list as a category does (discussion #248: a movie
+         collection read under Shows stayed there, empty). */
+      if (c.subOf && !inSubOpen && d.browse && (d.catItems[c.subOf] ? !d.catItems[c.subOf].length : d.disk && d.disk[c.subOf] === 0) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) return;
       if (c.head || c.folder || c.up || c.subOf || c.subUp) { out.push(c); return; }
       if ((!counts[c.id] && !d.browse) || hid[c.id]) return;
       /* A big portal lists every category under both Movies and Shows (issue #118: "ENGLISH | SERIES" in Movies, with
@@ -1307,14 +1321,20 @@ var Vod = (function () {
       var n = d.browse ? countText(d, c.id) : counts[c.id];
       var adult = !!(d.adultCat && d.adultCat[c.id]), row = { id: c.id, name: name, count: n, adult: adult, pl: c.pl || '' };
       if (adult) { later.push(row); return; }
-      if (otherKind(d, c) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) { elsewhere.push(row); return; }
+      if (!inSubOpen && otherKind(d, c) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) { elsewhere.push(row); return; }
       // Several playlists: a heading with the playlist's name above its categories.
       if (d.multi && (c.pl || '') !== section) { section = c.pl || ''; var pp = section ? Store.byId(section) : Store.playlist; out.push({ id: '@' + (section || 'first'), head: true, name: (pp && pp.name) || 'Playlist' }); }
       out.push(row);
     });
     // A heading left with nothing under it (its categories hidden, empty or elsewhere) goes.
     out = out.filter(function (r, i) { return !r.head || (out[i + 1] && !out[i + 1].head); });
-    if (elsewhere.length) out = out.concat([{ id: '@elsewhere', head: true, name: kind === 'series' ? I18n.t('Probably movies') : I18n.t('Probably shows') }], elsewhere);
+    /* The other kind's categories (discussion #248: a portal with no shows of its own listed every movie category
+       under Shows) are one row at the end, folded until OK opens them; OK on it again folds them back. */
+    if (elsewhere.length) {
+      var open = !!elseOpen[kind];
+      out.push({ id: ELSE, elseRow: true, name: (open ? '▾ ' : '▸ ') + (kind === 'series' ? I18n.t('Probably movies') : I18n.t('Probably shows')), count: elsewhere.length });
+      if (open) out = out.concat(elsewhere);
+    }
     out = out.concat(later);
     if (kidsOn()) out = out.filter(function (r) { return r.id === CW || r.id === MY || (!r.head && !r.folder && !r.up && !r.subOf && !r.subUp && !r.adult && r.id !== LANGS && r.id !== ALL && r.id !== NEW && Profiles.catOk(kind, r.id)); });
     return out;
@@ -1375,7 +1395,7 @@ var Vod = (function () {
     })();
   }
   // A folder row or the row back out of one: rows that open other rows, not titles.
-  function isNav(cid) { return cid === UP || cid === SUBUP || String(cid).indexOf(FOLDER) === 0 || String(cid).indexOf(SUB) === 0; }
+  function isNav(cid) { return cid === UP || cid === SUBUP || cid === ELSE || String(cid).indexOf(FOLDER) === 0 || String(cid).indexOf(SUB) === 0; }
   function itemsFor(cid) {
     var d = data[kind];
     if (!d) return [];
@@ -1490,7 +1510,7 @@ var Vod = (function () {
     if (episodes) { if (c && c.season != null) { itemsVL.setItems(seasonEps(c.season), 0); onItem(); } return; }
     if (!c || c.head) return;
     var shut = c.adult && !adultOpen();
-    itemsVL.empty = c.id === LANGS ? 'Press OK to pick which languages show' : c.folder ? T('OK opens this language\'s categories') : c.up ? T('OK goes back to every language') : c.subOf ? T('OK opens its folders') : c.subUp ? T('OK goes back to every category') : shut ? 'Press OK and enter the PIN' : 'Nothing here';
+    itemsVL.empty = c.id === LANGS ? 'Press OK to pick which languages show' : c.folder ? T('OK opens this language\'s categories') : c.up ? T('OK goes back to every language') : c.subOf ? T('OK opens its folders') : c.subUp ? T('OK goes back to every category') : c.elseRow ? (elseOpen[kind] ? T('OK folds them away') : T('Categories that look like the other kind.  OK shows them.')) : shut ? 'Press OK and enter the PIN' : 'Nothing here';
     itemsVL.setItems(shut ? [] : itemsFor(c.id), 0); onItem();
     readOn();
   }, 200);
@@ -1921,6 +1941,8 @@ var Vod = (function () {
       var c = catsVL && catsVL.current();
       return UI.hints(c && c.id === LANGS ? [['', 'OK  pick languages'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]
         // A language folder (issue #173): Red hides the whole language.
+        // The folded Probably movies / Probably shows row.
+        : c && c.elseRow ? [elseOpen[kind] ? ['', 'OK  fold away', 'ok'] : ['', 'OK  show them', 'ok'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]
         : c && c.folder ? [['', 'OK  open'], ['', 'Hold OK  hide language', 'hold'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['red', 'Hide language'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]
         : [['', 'OK  open'], ['', homeOn() ? 'Hold OK  pin or hide' : 'Hold OK  hide category', 'hold'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['red', homeOn() ? 'Pin or hide' : 'Hide category'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]);
     }
@@ -1946,6 +1968,8 @@ var Vod = (function () {
       else if ((a === 'ok' || a === 'right') && catsVL.current() && catsVL.current().id === LANGS) { if (a === 'ok') langMenu(); }
       else if ((a === 'ok' || a === 'right') && catsVL.current() && (catsVL.current().folder || catsVL.current().up)) openFolder(catsVL.current());
       else if ((a === 'ok' || a === 'right') && catsVL.current() && (catsVL.current().subOf || catsVL.current().subUp)) openSub(catsVL.current());
+      else if (a === 'ok' && catsVL.current() && catsVL.current().elseRow) toggleElse();
+      else if (a === 'right' && catsVL.current() && catsVL.current().elseRow) { if (!elseOpen[kind]) toggleElse(); }
       else if (a === 'right' || a === 'ok') {
         catDeb.cancel(); var c = catsVL.current();
         var go = function () {

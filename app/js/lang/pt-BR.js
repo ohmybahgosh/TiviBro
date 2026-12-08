@@ -4425,5 +4425,9 @@ I18n.add('pt-BR', {
   "Cast": "Elenco",
   "Continue": "Continuar",
   "{x}, stopped at {y}": "{x}, parado em {y}",
-  "▲  last shelf": "▲  última fileira"
+  "▲  last shelf": "▲  última fileira",
+  "Categories that look like the other kind.  OK shows them.": "Categorias que parecem ser do outro tipo.  OK as mostra.",
+  "OK  fold away": "OK  recolher",
+  "OK  show them": "OK  mostrar",
+  "OK folds them away": "OK as recolhe"
 });

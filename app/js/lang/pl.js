@@ -3849,5 +3849,9 @@ I18n.add('pl', {
   "Cast": "Obsada",
   "Continue": "Kontynuuj",
   "{x}, stopped at {y}": "{x}, zatrzymano na {y}",
-  "▲  last shelf": "▲  ostatnia półka"
+  "▲  last shelf": "▲  ostatnia półka",
+  "Categories that look like the other kind.  OK shows them.": "Kategorie, które wyglądają na drugi rodzaj.  OK je pokazuje.",
+  "OK  fold away": "OK  zwiń",
+  "OK  show them": "OK  pokaż je",
+  "OK folds them away": "OK je zwija"
 });

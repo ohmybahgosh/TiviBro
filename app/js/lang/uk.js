@@ -3836,5 +3836,9 @@ I18n.add('uk', {
   "Cast": "У ролях",
   "Continue": "Продовжити",
   "{x}, stopped at {y}": "{x}, зупинено на {y}",
-  "▲  last shelf": "▲  остання полиця"
+  "▲  last shelf": "▲  остання полиця",
+  "Categories that look like the other kind.  OK shows them.": "Категорії, схожі на інший тип.  OK показує їх.",
+  "OK  fold away": "OK  згорнути",
+  "OK  show them": "OK  показати",
+  "OK folds them away": "OK згортає їх"
 });

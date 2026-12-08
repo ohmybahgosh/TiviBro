@@ -3836,5 +3836,9 @@ I18n.add('hr', {
   "Cast": "Glumci",
   "Continue": "Nastavi",
   "{x}, stopped at {y}": "{x}, zaustavljeno na {y}",
-  "▲  last shelf": "▲  zadnja polica"
+  "▲  last shelf": "▲  zadnja polica",
+  "Categories that look like the other kind.  OK shows them.": "Kategorije koje izgledaju kao druga vrsta.  OK ih prikazuje.",
+  "OK  fold away": "OK  sklopi",
+  "OK  show them": "OK  prikaži ih",
+  "OK folds them away": "OK ih sklapa"
 });

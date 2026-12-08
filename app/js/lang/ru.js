@@ -3919,5 +3919,9 @@ I18n.add('ru', {
   "Cast": "В ролях",
   "Continue": "Продолжить",
   "{x}, stopped at {y}": "{x}, остановлено на {y}",
-  "▲  last shelf": "▲  последняя полка"
+  "▲  last shelf": "▲  последняя полка",
+  "Categories that look like the other kind.  OK shows them.": "Категории, похожие на другой тип.  OK показывает их.",
+  "OK  fold away": "OK  свернуть",
+  "OK  show them": "OK  показать",
+  "OK folds them away": "OK сворачивает их"
 });

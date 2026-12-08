@@ -152,6 +152,23 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     await page.waitForFunction((n) => window.__reads > n, r0, { timeout: 120000 }).catch(() => {});
     ok('...and OK reads the one you are on', (await reads()) > r0, await ev(() => Vod._test.curCat()));
     await ev(() => { Store.settings.groupsOnOk = false; });
+    // Shows on a portal with no shows of its own (discussion #248): its movie collection "Films" is in one folded
+    // Probably movies row at the end ("More films" has a show, title 20, so it stays); OK on it shows it, OK again
+    // folds it away.
+    await ev(() => { Store.settings.vodCatWall = false; Views.switchTab('shows'); }); await page.waitForTimeout(3000);
+    let sl = await ev(() => Vod._test.catList().map((x) => String(x.id) + (x.elseRow ? '*' + x.count : '')));
+    ok('Shows: the movie categories are one folded row', sl.some((x) => /^@elsewhere\*\d/.test(x)) && sl.indexOf('@sub:10') < 0, JSON.stringify(sl));
+    // To the categories (Shows may open on its titles), then down to the folded row.
+    const c0 = await ev(() => Vod._test.curCat()); await ev(() => UI.press('down')); await page.waitForTimeout(250);
+    if ((await ev(() => Vod._test.curCat())) === c0) { await ev(() => UI.press('left')); await page.waitForTimeout(400); }
+    for (let k = 0; k < 12 && (await ev(() => Vod._test.curCat())) !== '@elsewhere'; k++) { await ev(() => UI.press('down')); await page.waitForTimeout(250); }
+    console.log('cur ' + JSON.stringify(await ev(() => [Vod._test.curCat(), Views.tab])));
+    await ev(() => UI.press('ok')); await page.waitForTimeout(500);
+    sl = await ev(() => Vod._test.catList().map((x) => String(x.id)));
+    ok('...OK shows them', sl.indexOf('@sub:10') > sl.indexOf('@elsewhere') && sl.indexOf('@elsewhere') >= 0, JSON.stringify(sl));
+    await ev(() => UI.press('ok')); await page.waitForTimeout(500);
+    sl = await ev(() => Vod._test.catList().map((x) => String(x.id)));
+    ok('...and OK again folds them away', sl.indexOf('@sub:10') < 0, JSON.stringify(sl));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close(); m.server.close();
