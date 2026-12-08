@@ -14,9 +14,12 @@ plugins {
 }
 
 // nodejs-mobile's Android build: Node 18 as a shared library for each CPU, with its headers.  Downloaded once
-// and checked against this hash (a changed file fails the build rather than ship something unknown).
+// and checked against this hash (a changed file fails the build rather than ship something unknown).  Our own build
+// of their 16 KB page fix (.github/workflows/nodejs-mobile.yml, release nodejs-mobile-18.20.4-tb1): Google Play
+// refuses production builds whose libraries aren't 16 KB aligned, and nodejs-mobile's v18.20.4 release isn't.
 val nodeVersion = "18.20.4"
-val nodeZipSha256 = "bd7321eaa1a7602fbe0bb87302df2d79d87835cf4363fbdd17c350dbb485c2af"
+val nodeBuild = "nodejs-mobile-18.20.4-tb1"
+val nodeZipSha256 = "6e19fcc93d323740d0512814add656a5162c636be34eda0855d9e68fffe466f9"
 val nodeDir = layout.buildDirectory.dir("nodejs-mobile").get().asFile
 
 android {
@@ -30,8 +33,8 @@ android {
         // Phones and boxes are ARM; x86_64 is for the Android TV emulator.  TB_TV_ABIS (comma separated) narrows it,
         // for a smaller test APK.
         ndk { abiFilters += (System.getenv("TB_TV_ABIS") ?: "arm64-v8a,armeabi-v7a,x86_64").split(",").map { it.trim() } }
-        // 16 KB pages (Play requires it for production): the glue library is linked for them.  libnode.so comes
-        // prebuilt from nodejs-mobile, 4 KB aligned until a release of theirs supports it (their issue #161).
+        // 16 KB pages (Play requires it for production): the glue library is linked for them, and libnode.so is our
+        // 16 KB build (nodeBuild above).
         externalNativeBuild { cmake { arguments += listOf("-DNODE_DIR=" + nodeDir.absolutePath, "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON") } }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
@@ -65,13 +68,13 @@ dependencies {
 /* nodejs-mobile, fetched and checked (see nodeZipSha256), unpacked to build/nodejs-mobile (bin/<abi>/libnode.so,
    include/node). */
 val fetchNode by tasks.registering {
-    val zip = File(nodeDir.parentFile, "nodejs-mobile-v$nodeVersion-android.zip")
+    val zip = File(nodeDir.parentFile, "$nodeBuild-android.zip")
     outputs.dir(nodeDir)
     doLast {
         if (File(nodeDir, "bin/arm64-v8a/libnode.so").exists()) return@doLast
         if (!zip.exists()) {
             zip.parentFile.mkdirs()
-            uri("https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v$nodeVersion/nodejs-mobile-v$nodeVersion-android.zip")
+            uri("https://github.com/ohmybahgosh/TiviBro/releases/download/$nodeBuild/$nodeBuild-android.zip")
                 .toURL().openStream().use { input -> zip.outputStream().use { input.copyTo(it) } }
         }
         val sum = MessageDigest.getInstance("SHA-256").digest(zip.readBytes()).joinToString("") { "%02x".format(it) }

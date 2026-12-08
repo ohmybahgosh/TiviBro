@@ -50,7 +50,7 @@ Node.js, and the box's own player.  It adds:
 | [AndroidX Media3](https://github.com/androidx/media) (ExoPlayer, HLS, DASH): the box's own player | 1.11.1 | Apache-2.0 | `android/tv` |
 | AndroidX WebKit and Core | 1.12.1, 1.13.1 | Apache-2.0 | `android/tv` |
 | Kotlin standard library and kotlinx.coroutines | | Apache-2.0 | `android/tv` |
-| [Node.js](https://nodejs.org), as built by [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile): runs the network helper | 18.20.4 | MIT, with the licenses of the parts Node.js bundles | `licenses/node-LICENSE.txt` in the app's assets (from `android/tv/licenses/`) |
+| [Node.js](https://nodejs.org), as built by [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile) (their commit d9552e0, compiled for 16 KB memory pages by this repository's nodejs-mobile workflow): runs the network helper | 18.20.4 | MIT, with the licenses of the parts Node.js bundles | `licenses/node-LICENSE.txt` in the app's assets (from `android/tv/licenses/`) |
 
 The converter (FFmpeg) and the SMB reader run on the box as the same programs as on a TV, with their licenses in
 the app's assets (`licenses/ffmpeg`, `licenses/smb`).  The Apache-2.0 text is in `app/vendor/hls-1.5.20.LICENSE.txt`.

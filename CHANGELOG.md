@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] Ready for 16 KB memory pages**, which Google Play now requires: the Node.js the helper runs on is built for them.
 - **[All] Downloads go one at a time**: Download the rest of this season started every episode at once and the TV answered the remote slowly.  The rest now wait in Recordings and start in turn (discussion #36).
 - **[All] Report a problem offers the update first** when a newer TiviBro is out (the problem may already be fixed), with Report anyway beside it.  It looks for one first when it hasn't in the last hour, so it works with automatic checks off or on a Developer Mode install too (discussion #36).
 - **[All] Search shows each movie's and show's category**, so versions of one title (4K, dubbed, another edition) can be told apart before playing (discussion #36).
