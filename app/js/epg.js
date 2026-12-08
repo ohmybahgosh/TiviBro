@@ -185,6 +185,21 @@ var Epg = (function () {
     return keyMemo.hasOwnProperty(k) ? keyMemo[k] : (keyMemo[k] = nameKeys(k));
   }
   function passReset() { keyMemo = {}; nameMemo = {}; }
+  /* Whether nobody sees a channel, for any profile: its group hidden (and no copy in a shown group of yours, any
+     profile's Favorites or a group it was added to), or the channel itself hidden.  The same rules as the channel
+     lists (Library.shownAnywhere) without the Kids profile, so switching profile changes nothing here.  Such
+     channels are matched by guide id only, never by name, and not looked up in the public guide.  The sets are
+     built once per call; the test it returns is cheap per channel. */
+  function hiddenTest() {
+    var e = Store.edits || {}, s = Store.settings || {}, hg = e.hiddenGroups || {}, hc = e.hiddenChannels || {}, kept = {};
+    if (s.showHidden) return function () { return false; };
+    function keep(k) { kept[k] = 1; }
+    (e.custom || []).forEach(function (g) { if (g && !hg[g.id]) (g.items || []).forEach(keep); });
+    Object.keys(e).forEach(function (f) { if (f.indexOf('favs@') === 0 && Array.isArray(e[f]) && !hg.c_fav) e[f].forEach(keep); });
+    Object.keys(e.groupAdd || {}).forEach(function (g) { if (!hg[g]) e.groupAdd[g].forEach(keep); });
+    var groups = !s.allHidden;
+    return function (ch) { return !!hc[ch.k] || (groups && !!hg[Library.homeOf(ch)] && !kept[ch.k]); };
+  }
   function byName(map, ch) {
     var ks = nameKeys(Library.name(ch)).concat(nameKeys(ch.n));
     for (var i = 0; i < ks.length; i++) if (ks[i][0] !== '~' && ks[i][0] !== '^' && map[ks[i]]) return map[ks[i]];
