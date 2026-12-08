@@ -159,7 +159,7 @@ function lengthOf(r) {
 function pub(r) {
   return { id: r.id, title: r.title, channel: r.channel, start: r.start, end: r.end, status: r.status, bytes: r.bytes || 0, parts: (r.parts || []).length,
     kind: r.kind || '', error: r.error || '', drive: r.driveName || '', startedAt: r.startedAt || 0, gaps: r.gaps || 0, dur: lengthOf(r), endedAt: r.endedAt || 0, logo: r.logo || '', key: r.key || '', desc: r.desc || '', ep: r.ep || '', meta: r.meta || null,
-    rule: r.rule || '', epk: r.epk || '', dl: r.dl ? r.dlKind || 'movie' : '', total: r.total || 0,
+    rule: r.rule || '', epk: r.epk || '', dl: r.dl ? r.dlKind || 'movie' : '', total: r.total || 0, waiting: !!(r.dl && r.status === 'recording' && !run[r.id]),
     where: isDav(r) ? 'share' : r.parts && r.parts.length ? 'usb' : '', net: isDav(r) && /^smb:/.test(String(r.davAddr || '')) ? 'smb' : '', conv: r.conv ? { running: !!r.conv.running, pct: r.conv.pct || 0, done: r.conv.done || '', error: r.conv.error || '' } : null, folder: r.parts && r.parts[0] ? path.dirname(r.parts[0]).split(FOLDER).pop().replace(/^\//, '') : '' };
 }
 /* The drive's room (df, in the background: storage.js dfOf): free and total MB, -1 until df has answered.  Never
@@ -390,6 +390,7 @@ function finish(r) {
   if (!r.bytes && !r.error) r.error = 'nothing arrived from the provider';
   note('info', 'recording ' + r.status, { title: r.title, mb: Math.round((r.bytes || 0) / 1048576), gaps: r.gaps || 0 });
   save(); tidy(r); keepOnly(r);
+  if (r.dl) setTimeout(dlNext, 0);                 // the next waiting download starts
 }
 function fail(r, why) {
   if (r.dl) return dlFail(r, why);
@@ -733,6 +734,15 @@ function convert(r) {
    comes (recdav.js, recsmb.js).  A Windows share picks up where the share's copy ends; WebDAV can't add to a file,
    so there a dropped connection starts it over. */
 var DL_TRIES = 8, DL_WAIT = +(process.env.TIVIBRO_DL_WAIT_MS || 5000);
+/* One download at a time (discussion #36: a whole season started at once and the TV answered the remote slowly).  The
+   rest wait in the list, oldest first, and start as each one ends (dlNext). */
+var DL_AT_ONCE = +(process.env.TIVIBRO_DL_AT_ONCE || 1);
+function dlActive() { return load().recs.filter(function (r) { return r.dl && r.status === 'recording' && run[r.id]; }).length; }
+// Starts the oldest waiting downloads while fewer than DL_AT_ONCE run.
+function dlNext() {
+  var waiting = load().recs.filter(function (r) { return r.dl && r.status === 'recording' && !run[r.id]; }).sort(function (a, b) { return a.start - b.start; });
+  while (waiting.length && dlActive() < DL_AT_ONCE) beginDl(waiting.shift());
+}
 function addDownload(q) {
   var now = Date.now(), ext = String(q.ext || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'mp4';
   var r = { id: newId(), dl: true, dlKind: q.kind === 'episode' ? 'episode' : 'movie', url: String(q.url), kind: ext, title: String(q.title || 'Download').slice(0, 200),
@@ -740,7 +750,7 @@ function addDownload(q) {
     logo: String(q.logo || '').slice(0, 500), meta: cleanMeta(q.meta), start: now, end: now + 365 * 86400000, status: 'recording', drive: q.drive ? String(q.drive) : '',
     dest: q.dest === 'share' ? 'share' : '', bytes: 0, parts: [] };
   load().recs.push(r); save();
-  beginDl(r);
+  dlNext();
   return r;
 }
 function beginDl(r) {
@@ -872,6 +882,7 @@ function dlFail(r, why) {
   dlDrop(r);
   r.status = 'failed'; r.error = why; r.endedAt = Date.now(); save();
   note('warn', 'download failed', { title: r.title, e: why });
+  setTimeout(dlNext, 0);
 }
 // Its request and upload stopped, its files deleted (on the drive or the share).
 function dlDrop(r) {
@@ -889,6 +900,7 @@ function dlCancel(r) {
   dlDrop(r);
   r.status = 'cancelled'; r.endedAt = Date.now(); save();
   note('info', 'download cancelled', { title: r.title });
+  setTimeout(dlNext, 0);
 }
 
 /* ---------- formatting a USB drive (Settings > Recording > Format a USB drive) ----------
@@ -1013,8 +1025,9 @@ function tick() {
     if (r.status === 'scheduled' && r.start <= now && r.end > now) begin(r);
     else if (r.status === 'scheduled' && r.end <= now) { r.status = 'missed'; r.error = 'TiviBro\'s helper wasn\'t running at that time'; save(); }
     else if (r.status === 'recording' && r.end <= now && !r.dl) finish(r);
-    else if (r.status === 'recording' && !run[r.id]) (r.dl ? beginDl : begin)(r);
+    else if (r.status === 'recording' && !run[r.id] && !r.dl) begin(r);
   });
+  dlNext();
 }
 function start(opts) {
   logf = opts && opts.log || logf;

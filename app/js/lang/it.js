@@ -3850,5 +3850,6 @@ I18n.add('it', {
   "OK  show them": "OK  mostrale",
   "OK folds them away": "OK le comprime",
   "Classic": "Classico",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "I tuoi prefissi e suffissi sono in Impostazioni > Nomi di canali e gruppi."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "I tuoi prefissi e suffissi sono in Impostazioni > Nomi di canali e gruppi.",
+  "Waiting: one download at a time": "In attesa: un download alla volta"
 });

@@ -1274,6 +1274,8 @@ var Vod = (function () {
   /* The categories by language for the folders, the hidden ones (hid: { id: 1 }) left out first, so a language
      hidden whole (Hide this language) has no folder left, and a folder counts only what it shows (issue #173). */
   function forFolders(cats, hid) { return byLang(cats.filter(function (c) { return !hid[c.id]; }), true); }
+  // Settings' Hide adult channels hides adult movie and show categories too (not only listed last behind the PIN).
+  function hideAdult() { return typeof Filter !== 'undefined' && !!(Filter.conf && Filter.conf().adult); }
   // The Probably movies / Probably shows row (catList), folded or open, per kind until TiviBro restarts.
   var ELSE = '@elsewhere', elseOpen = {};
   function toggleElse() {
@@ -1337,8 +1339,9 @@ var Vod = (function () {
       var name = inSub ? shortName(labels[c.id] || c.name) : labels[c.id];
       // A big portal browsed by category: every category, its count once it's been opened.
       var n = d.browse ? countText(d, c.id) : counts[c.id];
-      var adult = !!(d.adultCat && d.adultCat[c.id]), row = { id: c.id, name: name, count: n, adult: adult, pl: c.pl || '' };
-      if (adult) { later.push(row); return; }
+      // Adult by the provider's list as read, or by its name now (a list kept from before the word list grew).
+      var adult = !!(d.adultCat && d.adultCat[c.id]) || VodView.ADULT.test(c.name || ''), row = { id: c.id, name: name, count: n, adult: adult, pl: c.pl || '' };
+      if (adult) { if (!hideAdult()) later.push(row); return; }
       if (!inSubOpen && otherKind(d, c) && !(catsVL && catsVL.current() && catsVL.current().id === c.id)) { elsewhere.push(row); return; }
       // Several playlists: a heading with the playlist's name above its categories.
       if (d.multi && (c.pl || '') !== section) { section = c.pl || ''; var pp = section ? Store.byId(section) : Store.playlist; out.push({ id: '@' + (section || 'first'), head: true, name: (pp && pp.name) || 'Playlist' }); }
@@ -1464,10 +1467,13 @@ var Vod = (function () {
     return list;
   }
   function yearOf(it) { var m = /\((19|20)\d\d\)/.exec(it.name || ''); return +(it.year || (m ? m[0].slice(1, 5) : 0)) || 0; }
-  // A title's category name, shown on its row in All, Recently added, My list and Continue watching (discussion #60).
+  /* A title's category name, shown on its row in All, Recently added, My list and Continue watching (discussion #60)
+     and in Search (discussion #36: several versions of one film told apart).  k: 'movie' or 'series', else the kind open. */
   var catNames = null, catNamesFor = null;
-  function catName(it) {
-    var d = data[kind]; if (!d) return '';
+  function catName(it, k) {
+    var d = data[k || kind]; if (!d) return '';
+    // The other kind (Search): its category's own name (your renames are kept per kind and apply when it's open).
+    if (k && k !== kind) { var c = d.cats.filter(function (x) { return String(x.id) === String(it.cat); })[0]; return c ? c.name : ''; }
     if (catNamesFor !== d || catNames !== d._labels) { catNames = catLabels(d); catNamesFor = d; }
     return catNames[it.cat] || '';
   }
@@ -2071,7 +2077,7 @@ var Vod = (function () {
   var homeApi = {
     CW: CW, MY: MY, NEW: NEW, ALL: ALL,
     data: function () { return data[kind]; }, loading: function () { return loadingNow[kind] || ''; }, cats: function () { return catList(); }, items: function (id) { return itemsFor(id); },
-    key: function (it) { return key(it); }, adultOpen: function () { return adultOpen(); }, catName: function (it) { return catName(it); }, stars: function (it) { return stars(it.rating); },
+    key: function (it) { return key(it); }, adultOpen: function () { return adultOpen(); }, catName: function (it, k) { return catName(it, k); }, stars: function (it) { return stars(it.rating); },
     progress: function (it) { return progressOf(it); }, where: function (it) { return whereOf(it); }, details: function (it, then) { return detailsOf(it, then); },
     isMine: function (it) { return E().myList.indexOf(key(it)) >= 0; }, isWatched: function (it) { return isWatched(idOf(it)); },
     open: function (it) { if (kind === 'series' && !it.ep) { toList(null, it); showFromHome = true; openSeries(it); setZone('items'); } else play(it, false); },

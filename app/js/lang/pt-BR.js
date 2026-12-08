@@ -4426,5 +4426,6 @@ I18n.add('pt-BR', {
   "OK  show them": "OK  mostrar",
   "OK folds them away": "OK as recolhe",
   "Classic": "Clássico",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Seus próprios prefixos e sufixos ficam em Configurações > Nomes de canais e grupos."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Seus próprios prefixos e sufixos ficam em Configurações > Nomes de canais e grupos.",
+  "Waiting: one download at a time": "Aguardando: um download de cada vez"
 });

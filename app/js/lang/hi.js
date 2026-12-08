@@ -3837,5 +3837,6 @@ I18n.add('hi', {
   "OK  show them": "OK  दिखाएं",
   "OK folds them away": "OK उन्हें समेटता है",
   "Classic": "क्लासिक",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "आपके अपने प्रीफ़िक्स और सफ़िक्स सेटिंग > चैनल और ग्रुप के नाम में हैं।"
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "आपके अपने प्रीफ़िक्स और सफ़िक्स सेटिंग > चैनल और ग्रुप के नाम में हैं।",
+  "Waiting: one download at a time": "प्रतीक्षा में: एक बार में एक डाउनलोड"
 });

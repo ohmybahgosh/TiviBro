@@ -3837,5 +3837,6 @@ I18n.add('hr', {
   "OK  show them": "OK  prikaži ih",
   "OK folds them away": "OK ih sklapa",
   "Classic": "Klasično",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Vaši vlastiti prefiksi i sufiksi nalaze se u Postavke > Nazivi kanala i grupa."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Vaši vlastiti prefiksi i sufiksi nalaze se u Postavke > Nazivi kanala i grupa.",
+  "Waiting: one download at a time": "Čeka: jedno preuzimanje odjednom"
 });

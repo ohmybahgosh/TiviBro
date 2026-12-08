@@ -3837,5 +3837,6 @@ I18n.add('ar', {
   "OK  show them": "OK  عرضها",
   "OK folds them away": "OK يطويها",
   "Classic": "كلاسيكي",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "البادئات واللواحق الخاصة بك في الإعدادات > أسماء القنوات والمجموعات."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "البادئات واللواحق الخاصة بك في الإعدادات > أسماء القنوات والمجموعات.",
+  "Waiting: one download at a time": "في الانتظار: تنزيل واحد في كل مرة"
 });

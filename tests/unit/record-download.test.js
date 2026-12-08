@@ -1,7 +1,7 @@
 /* Downloading a provider's movie or episode to the USB drive (service/record.js, discussion #94): the file as the
    provider has it, picked up where it stopped after a dropped connection (Range), started over when the provider
    ignores the Range, filed in Movies/<Title (Year)>/ or TV/<Show>/ with its .nfo, cancelled with nothing left behind,
-   and no drive: refused. */
+   no drive: refused, and one download at a time. */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tivibro-dl-'));
@@ -82,6 +82,17 @@ const until = async (f, ms) => { for (let t = 0; t < (ms || 5000); t += 50) { if
   x = (await call('GET', '/record/list')).j.recs.filter((y) => y.id === r.j.id)[0];
   const left = fs.readdirSync(path.join(drive, 'TiviBro Recordings')).filter((n) => /\.part$/.test(n));
   ok('stopped by hand: cancelled, its partial file gone', x.status === 'cancelled' && !left.length, JSON.stringify([x, left]));
+
+  // One at a time (discussion #36): a second download waits, and starts when the first is stopped.
+  const a = (await call('POST', '/record/download', { url: 'http://127.0.0.1:' + slow.address().port + '/a.mkv', title: 'First', ext: 'mkv' })).j;
+  const b = (await call('POST', '/record/download', { url: 'http://127.0.0.1:' + slow.address().port + '/b.mkv', title: 'Second', ext: 'mkv' })).j;
+  await until(() => false, 400);
+  const byId = async (i) => (await call('GET', '/record/list')).j.recs.filter((y) => y.id === i)[0];
+  let xa = await byId(a.id), xb = await byId(b.id);
+  ok('one download at a time: the second waits, saying so', xa.status === 'recording' && !xa.waiting && xb.status === 'recording' && xb.waiting === true, JSON.stringify([xa, xb]));
+  await call('POST', '/record/stop', { id: a.id });
+  ok('...and starts when the first is stopped', await until(() => false, 300) || (await byId(b.id)).waiting === false, JSON.stringify(await byId(b.id)));
+  await call('POST', '/record/stop', { id: b.id });
 
   // A box's shared Movies folder (TIVIBRO_DRIVES media): Android takes only video files there, so the unfinished file ends in .mkv.
   const movies = path.join(tmp, 'Movies'); fs.mkdirSync(movies);

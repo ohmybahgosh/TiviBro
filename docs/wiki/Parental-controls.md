@@ -4,7 +4,7 @@
 
 **Content filter**, at the top of **Settings > Parental controls**, takes channels out of TiviBro altogether, no PIN needed: they never show in the guide, any list, Search, the phone app or the web editor.
 
-- **Hide adult channels** catches channels and groups named Adult, XXX, 18+, Porn, Erotic and the like, in several languages, and channels the provider marks as adult.  "Adult Swim" stays.  A new TV asks on the set-up tour's first screen, with **Yes** picked.
+- **Hide adult channels** catches channels and groups named Adult, XXX, 18+, Porn, Erotic and the like, in several languages, and channels the provider marks as adult.  Adult movie and show categories (Movies, Shows) are hidden too.  "Adult Swim" stays.  A new TV asks on the set-up tour's first screen, with **Yes** picked.
 - **Add a word or call sign…** hides every channel and group with that whole word in its name: a city's affiliates by call sign, shopping channels, a sports league you never watch.
 - While watching or in the guide, a channel's or group's options have **Hide with the content filter** (asked first).
 - Each word, channel and group is listed there with **Remove**, and **Left out of this playlist** says how many channels and groups the filter takes out.  Nothing is deleted: remove an entry and the channels come back.

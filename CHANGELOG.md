@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Downloads go one at a time**: Download the rest of this season started every episode at once and the TV answered the remote slowly.  The rest now wait in Recordings and start in turn (discussion #36).
+- **[All] Search shows each movie's and show's category**, so versions of one title (4K, dubbed, another edition) can be told apart before playing (discussion #36).
+- **[All] Hide adult channels hides adult movie and show categories too**, and the word list for them is the same as for channels, in several languages: a category like "PELICULAS ADULTO" or one with "hentai" in it was missed (discussion #36).
+
 ## 0.6.0 (alpha 293, 2026-12-08)
 
 Pre-release: expect rough edges, and keep a backup before installing.

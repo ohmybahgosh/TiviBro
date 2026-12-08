@@ -64,8 +64,10 @@ var VodView = (function () {
     var n = Object.keys(keep).reduce(function (a, c) { return a + (counts[c] || 0); }, 0);
     return n >= Math.min(200, total * 0.05) ? keep : null;
   }
-  // Adult categories stay out of All and Search; they are listed last and ask for the PIN if one is set.
-  var ADULT = /\b(adults?|xxx|porn|erotic|18\s?\+|\+\s?18)(?![a-z])/i;
+  /* Adult categories stay out of All and Search; they are listed last and ask for the PIN if one is set, and with
+     Hide adult channels on they are left out (vod.js catList).  The same word list as live channels (filter.js:
+     several languages, so "PELICULAS ADULTO" is caught too); the short English one only where filter.js isn't loaded. */
+  var ADULT = typeof Filter !== 'undefined' && Filter.ADULT ? Filter.ADULT : /\b(adults?|xxx|porn|erotic|18\s?\+|\+\s?18)(?![a-z])/i;
   /* opts: picked (the languages chosen in Languages, or none for automatic), navLang (the TV's
      language, like navigator.language) and hidden (category ids hidden in this list). */
   function view(d, opts) {

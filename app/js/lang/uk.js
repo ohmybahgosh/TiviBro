@@ -3837,5 +3837,6 @@ I18n.add('uk', {
   "OK  show them": "OK  показати",
   "OK folds them away": "OK згортає їх",
   "Classic": "Класичний",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Ваші префікси й суфікси є в Налаштування > Назви каналів і груп."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Ваші префікси й суфікси є в Налаштування > Назви каналів і груп.",
+  "Waiting: one download at a time": "Очікує: по одному завантаженню за раз"
 });

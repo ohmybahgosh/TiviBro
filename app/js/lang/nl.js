@@ -3850,5 +3850,6 @@ I18n.add('nl', {
   "OK  show them": "OK  tonen",
   "OK folds them away": "OK klapt ze in",
   "Classic": "Klassiek",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Je eigen voor- en achtervoegsels staan onder Instellingen > Zender- en groepsnamen."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Je eigen voor- en achtervoegsels staan onder Instellingen > Zender- en groepsnamen.",
+  "Waiting: one download at a time": "Wacht: één download tegelijk"
 });

@@ -30,7 +30,9 @@ android {
         // Phones and boxes are ARM; x86_64 is for the Android TV emulator.  TB_TV_ABIS (comma separated) narrows it,
         // for a smaller test APK.
         ndk { abiFilters += (System.getenv("TB_TV_ABIS") ?: "arm64-v8a,armeabi-v7a,x86_64").split(",").map { it.trim() } }
-        externalNativeBuild { cmake { arguments += listOf("-DNODE_DIR=" + nodeDir.absolutePath, "-DANDROID_STL=c++_shared") } }
+        // 16 KB pages (Play requires it for production): the glue library is linked for them.  libnode.so comes
+        // prebuilt from nodejs-mobile, 4 KB aligned until a release of theirs supports it (their issue #161).
+        externalNativeBuild { cmake { arguments += listOf("-DNODE_DIR=" + nodeDir.absolutePath, "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON") } }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     compileOptions {

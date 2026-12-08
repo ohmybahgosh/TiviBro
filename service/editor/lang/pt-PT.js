@@ -28,4 +28,6 @@ I18n.variant('pt-PT', 'pt-BR', [
   ['procurando', 'a procurar'], ['buscando', 'a pesquisar'], ['tentando', 'a tentar'], ['iniciando', 'a iniciar'],
   ['convertendo', 'a converter'], ['obtendo', 'a obter'], ['alinhando', 'a alinhar'], ['movendo', 'a mover'],
   ['consultando', 'a consultar'], ['salvando', 'a guardar'], ['fazendo', 'a fazer'], ['continuando', 'a continuar']
-], {});
+], {
+  "Waiting: one download at a time": "A aguardar: uma transferência de cada vez"
+});

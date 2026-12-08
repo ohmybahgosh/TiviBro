@@ -3920,5 +3920,6 @@ I18n.add('ru', {
   "OK  show them": "OK  показать",
   "OK folds them away": "OK сворачивает их",
   "Classic": "Классический",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Ваши префиксы и суффиксы находятся в Настройки > Названия каналов и групп."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Ваши префиксы и суффиксы находятся в Настройки > Названия каналов и групп.",
+  "Waiting: one download at a time": "Ожидает: по одной загрузке за раз"
 });

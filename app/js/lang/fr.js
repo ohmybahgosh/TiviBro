@@ -3083,5 +3083,6 @@ I18n.add('fr', {
   "OK  show them": "OK  les afficher",
   "OK folds them away": "OK les replie",
   "Classic": "Classique",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Vos propres préfixes et suffixes sont dans Réglages > Noms des chaînes et des groupes."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Vos propres préfixes et suffixes sont dans Réglages > Noms des chaînes et des groupes.",
+  "Waiting: one download at a time": "En attente : un téléchargement à la fois"
 });

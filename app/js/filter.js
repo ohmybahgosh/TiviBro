@@ -13,7 +13,7 @@
    playlist before the filter existed start with it off. */
 var Filter = (function () {
   'use strict';
-  var ADULT = /\b(?:adults?(?!\s*swim)|adultes?|adultos?|adulti|xxx+|porn\w*|er[oó]ti[ckq]\w*|sexy|playboy|hustler|brazzers|penthouse|dorcel|redlight|vivid\s*(?:tv|red|hd)|private\s*(?:tv|hd|spice)|hot\s*club|venus\s*tv|blue\s*hustler|for\s*adults|para\s*adultos|per\s*adulti|pour\s*adultes)\b|(?:^|[^\w])(?:18\s*\+|\+\s*18)(?![\w])|эрот|для\s*взрослых|成人/i;
+  var ADULT = /\b(?:adults?(?!\s*swim)|adultes?|adultos?|adulti|xxx+|porn\w*|er[oó]ti[ckq]\w*|sexy|hentai|playboy|hustler|brazzers|penthouse|dorcel|redlight|vivid\s*(?:tv|red|hd)|private\s*(?:tv|hd|spice)|hot\s*club|venus\s*tv|blue\s*hustler|for\s*adults|para\s*adultos|per\s*adulti|pour\s*adultes)\b|(?:^|[^\w])(?:18\s*\+|\+\s*18)(?![\w])|эрот|для\s*взрослых|成人/i;
 
   function S() { return typeof Store !== 'undefined' ? Store.settings : {}; }
   function conf() { var f = S().filter; return f && typeof f === 'object' ? f : { adult: false, words: [], chans: [], groups: [] }; }

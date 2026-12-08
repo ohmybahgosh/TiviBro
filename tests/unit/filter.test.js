@@ -8,7 +8,7 @@ const settings = { filter: { adult: true, words: [], chans: [], groups: [] } };
 global.Store = { settings, saveSettings() {} };
 const Filter = require('../../app/js/filter.js');
 
-const yes = ['XXX | Hot', 'ADULTS ONLY', 'For Adults', 'Brazzers TV', 'Playboy TV HD', 'Hustler HD', 'Dorcel TV', 'Erotic Channel', 'Erótico', 'Canal para adultos', 'Adultos 1',
+const yes = ['XXX | Hot', 'ADULTS ONLY', 'For Adults', 'Brazzers TV', 'Playboy TV HD', 'Hustler HD', 'Dorcel TV', 'Erotic Channel', 'Erótico', 'Canal para adultos', 'Adultos 1', 'PELICULAS ADULTO HENTAI', 'Hentai',
   'Penthouse Gold', 'Redlight HD', 'Private TV', 'Venus TV', '18+ Movies', 'Movies +18', 'Эротика', 'Для взрослых', 'Porn Hub TV', 'PORNO', 'Sexy Hot', 'Vivid Red HD', 'Per Adulti', 'Pour adultes'];
 const no = ['Adult Swim', 'ADULT SWIM HD', 'Essex TV', 'Sextant Docs', 'Pornography Ban Debate', 'Middlesex News', 'Private Practice 24/7', 'ESPN', 'Channel 18', '18 Kids', 'Erie News', 'Hottest Hits', 'Grown-ups Comedy'];
 ok('the built-in list catches adult names in several languages', yes.every((n) => Filter.matches(n)), yes.filter((n) => !Filter.matches(n)).join(', '));

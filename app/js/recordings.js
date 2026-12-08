@@ -140,7 +140,8 @@ var Recordings = (function () {
   function len(s) { if (!s) return ''; var m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.max(1, m) + ' min'; }
   function seen(r) { var p = Record.posOf(r.id), d = r.dur || (p && p.d) || 0; return p && d ? U.clamp(p.t / d, 0, 1) : 0; }
   // A download's progress: "45% of 2.1 GB", or what has come so far when the provider gave no size.
-  function dlSays(r) { return r.total ? T('{n}% of {x}', { n: Math.floor((r.bytes || 0) * 100 / r.total), x: Record.sizeOf(r.total) }) : T('{x} so far', { x: Record.sizeOf(r.bytes || 0) }); }
+  // A download's progress, or that it waits its turn (the helper downloads one at a time).
+  function dlSays(r) { if (r.waiting) return T('Waiting: one download at a time'); return r.total ? T('{n}% of {x}', { n: Math.floor((r.bytes || 0) * 100 / r.total), x: Record.sizeOf(r.total) }) : T('{x} so far', { x: Record.sizeOf(r.bytes || 0) }); }
   function subOf(r) {
     var bits = [Record.whenOf(r)];
     if (r.channel && r.channel !== r.title) bits.push(r.channel);
@@ -202,7 +203,7 @@ var Recordings = (function () {
       }
       row.appendChild(txt);
       if (it.r && it.r.status === 'scheduled' && over(it.r)) row.appendChild(U.el('span', 'rc-badge over', T('LIMIT')));
-      else if (it.r && it.r.status === 'recording') row.appendChild(U.el('span', 'rc-badge rec' + (it.r.dl ? ' dl' : ''), it.r.dl ? T('DL') + (it.r.total ? ' ' + Math.floor((it.r.bytes || 0) * 100 / it.r.total) + '%' : '') : '● ' + T('REC')));
+      else if (it.r && it.r.status === 'recording') row.appendChild(U.el('span', 'rc-badge rec' + (it.r.dl ? ' dl' : ''), it.r.dl ? T('DL') + (it.r.total && !it.r.waiting ? ' ' + Math.floor((it.r.bytes || 0) * 100 / it.r.total) + '%' : '') : '● ' + T('REC')));
       else if (it.r && it.r.status === 'done' && !Record.posOf(it.r.id)) row.appendChild(U.el('span', 'rc-badge new', T('NEW')));
       else if (it.show) row.appendChild(U.el('span', 'rc-chev', openShows[it.show] ? '▾' : '▸'));
       row.addEventListener('click', function () { sel = i; draw(); ok(); });

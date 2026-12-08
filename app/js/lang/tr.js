@@ -3850,5 +3850,6 @@ I18n.add('tr', {
   "OK  show them": "OK  göster",
   "OK folds them away": "OK bunları daraltır",
   "Classic": "Klasik",
-  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Kendi ön ve son eklerin Ayarlar > Kanal ve grup adları altında."
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Kendi ön ve son eklerin Ayarlar > Kanal ve grup adları altında.",
+  "Waiting: one download at a time": "Bekliyor: aynı anda bir indirme"
 });
