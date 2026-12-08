@@ -206,7 +206,12 @@ var Library = (function () {
       Store.saveEdits();
     } catch (err) { Log.warn('library', 'Could not track new groups: ' + err.message); }
   }
-  function dirty() { groupCache.clear(); evCache = null; newCache = null; inShown = null; kidKeys = null; mixCache = {}; offMemo = {}; if (typeof Teams !== 'undefined') Teams.dirty(); }
+  // Something shown changed: every cache of what is shown goes, and the guide matches channels you unhid (Epg).
+  function dirty() {
+    groupCache.clear(); evCache = null; newCache = null; inShown = null; kidKeys = null; mixCache = {}; offMemo = {};
+    if (typeof Teams !== 'undefined') Teams.dirty();
+    if (typeof Epg !== 'undefined' && Epg.shownChanged) Epg.shownChanged();
+  }
 
   /* A Kids profile (profiles.js): only the groups picked for it, its own Favorites and Recent, and All channels made of
      those.  Everything else (the provider's other groups, Events by time, Recently added, other playlists' headings)

@@ -798,7 +798,37 @@ var Epg = (function () {
       passReset();
       if (!done) return null;
       lastEvents[other] = again ? hit.events || [] : ev;
+      lastShown = shownPrint();
       return out;
+    });
+  }
+
+  /* A group or channel unhidden (Library.dirty, after any change of what is shown): its channels were left out of
+     the name matching, so they are matched now against the guides already here, no download.  A name the guide
+     was never asked for finds nothing yet; the next guide load asks for it (it counts as new then).  Once 1.5 s
+     after the last change ("Restore all" is many), and only when who sees what really changed. */
+  var lastShown = '', shownTimer = null;
+  function shownChanged() {
+    clearTimeout(shownTimer);
+    shownTimer = setTimeout(rematchShown, 1500);
+  }
+  function rematchShown() {
+    shownTimer = null;
+    if (!xmlReady || !lastShown || !(Library.data && Library.data.channels)) return;
+    var now = shownPrint();
+    if (now === lastShown) return;
+    lastShown = now;
+    var hidden = hiddenTest(), add = {};
+    return eachSliced(Library.data.channels, function (ch) {
+      var m = lastMatches[ch.p || ''];
+      if (!m || matched[ch.k] || hidden(ch) || (given(ch) && cache.has(ch.epg)) || !(ch.p ? PL(ch) : P()).nameMatch) return;
+      var id = byNameKeys(m, nameKeysOf(nameOf(ch)), nameKeysOf(ch.n));
+      if (id && !(doubt[ch.k] && id === ch.epg)) add[ch.k] = id;
+    }, matchGen).then(function (done) {
+      passReset();
+      var n = 0;
+      if (done) for (var k in add) { matched[k] = add[k]; n++; }
+      if (n) emit(null);
     });
   }
 
@@ -1863,7 +1893,7 @@ var Epg = (function () {
     return '';
   }
 
-  return { _flag: { progFlag: progFlag, readFlag: readFlag },
+  return { _flag: { progFlag: progFlag, readFlag: readFlag }, shownChanged: shownChanged,
     untangle: untangle, pastOf: pastOf, pubPick: function (miss) { return pubPick(miss); }, init: init, request: request, nowNext: nowNext, upcoming: upcoming, search: search, during: during, findDesc: findDesc, keyOf: keyOf, epgId: epgId, assign: assign, rankGuide: rankGuide, nowOn: nowOn, norm: norm, desc: desc, snippets: snippets,
     get inHelper() { return hMode; },
     // A channel's guide id as its own playlist's guide names it (without an alias's playlist id).

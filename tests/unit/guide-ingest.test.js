@@ -5,12 +5,13 @@ const fs = require('fs'), vm = require('vm'), assert = require('assert'), acorn 
 const src = fs.readFileSync('app/js/epg.js', 'utf8');
 const ast = acorn.parse(src, { ecmaVersion: 2016 });
 const body = ast.body.find((n) => n.type === 'VariableDeclaration').declarations[0].init.callee.body.body;
-const names = ['ingest', 'matchNames', 'byNameKeys', 'nameOf', 'eachSliced', 'nameKeysOf', 'passReset', 'hiddenTest', 'nameKeys', 'norm', 'unprefixed', 'tagCountry', 'regional',
+const names = ['shownPrint', 'ingest', 'matchNames', 'byNameKeys', 'nameOf', 'eachSliced', 'nameKeysOf', 'passReset', 'hiddenTest', 'nameKeys', 'norm', 'unprefixed', 'tagCountry', 'regional',
   'P', 'given', 'stem', 'fits', 'doubts', 'untangle'];
 const found = body.filter((n) => n.type === 'FunctionDeclaration' && names.includes(n.id.name));
 const code = found.map((n) => src.slice(n.start, n.end)).join('\n') +
   '\nvar matchGen = 1, keyMemo = {}, nameMemo = {}, SLICE_MS = 30, SYNC_MAX = 3000, doubt = {}, cache = new Map(), idPl = {}, alias = {}, findMemo = {},' +
-  ' icons = {}, chList = [], status = {}, statusOf = {}, matched = { old: "x" }, lastMatches = {}, lastEvents = {};';
+  ' icons = {}, chList = [], status = {}, statusOf = {}, matched = { old: "x" }, lastMatches = {}, lastEvents = {}, lastShown = \'\', shownTimer = null;' +
+  '\nvar U = { hash: function (s) { return String(s.length); } };';
 
 let fails = 0;
 const pending = [];
