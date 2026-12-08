@@ -74,11 +74,20 @@ var Diag = (function () {
   // The one-press send's line, in the report menus here and after a crash (app.js offerReport).
   function nowSub() { var box = onBox(); return I18n.t(box ? 'straight from this box, with the log, logins and server names taken out' : 'straight from the TV, with the log, logins and server names taken out'); }
   /* Report a problem from the TV or box: send now, or with the phone.  A newer TiviBro is offered first unless past
-     (Report anyway); keepOn keeps the set-up screen under the phone's code. */
-  function openReport(keepOn, past) {
+     (Report anyway); keepOn keeps the set-up screen under the phone's code; looked: the update check just ran. */
+  function openReport(keepOn, past, looked) {
     if (!Net.port) return reportWithoutHelper();
+    var us = typeof Update !== 'undefined' && Update.state;
+    /* Not looked for an update in the last hour (automatic checks off, or a Developer Mode install without the
+       Homebrew Channel): look now, for up to 5 seconds, then go on either way. */
+    if (!past && !looked && us && us.state !== 'available' && us.state !== 'checking' && Date.now() - (us.checked || 0) > 3600e3) {
+      var go = function () { if (!go.done) { go.done = true; openReport(keepOn, false, true); } };
+      U.toast(I18n.t('Check for updates') + '…', 3000);
+      Update.check(true).then(go, go); setTimeout(go, 5000);
+      return;
+    }
     // A newer TiviBro is out (discussion #36): offered first, since the problem may already be fixed in it.
-    var up = !past && typeof Update !== 'undefined' && Update.state && Update.state.state === 'available' && Update.state.latest;
+    var up = !past && us && us.state === 'available' && us.latest;
     if (up) {
       return UI.menu(I18n.t('A newer TiviBro is out: {x}', { x: up.version }), [
         { label: 'Update first', sub: 'the problem may already be fixed', action: function () { if (typeof Settings !== 'undefined') Settings.openFrom('about'); } },
