@@ -3851,5 +3851,9 @@ I18n.add('tr', {
   "OK folds them away": "OK bunları daraltır",
   "Classic": "Klasik",
   "Your own prefixes and suffixes are under Settings > Channel and group names.": "Kendi ön ve son eklerin Ayarlar > Kanal ve grup adları altında.",
-  "Waiting: one download at a time": "Bekliyor: aynı anda bir indirme"
+  "Waiting: one download at a time": "Bekliyor: aynı anda bir indirme",
+  "A newer TiviBro is out: {x}": "TiviBro'nun daha yeni bir sürümü çıktı: {x}",
+  "Update first": "Önce güncelle",
+  "the problem may already be fixed": "sorun zaten düzeltilmiş olabilir",
+  "Report anyway": "Yine de bildir"
 });

@@ -3838,5 +3838,9 @@ I18n.add('ar', {
   "OK folds them away": "OK يطويها",
   "Classic": "كلاسيكي",
   "Your own prefixes and suffixes are under Settings > Channel and group names.": "البادئات واللواحق الخاصة بك في الإعدادات > أسماء القنوات والمجموعات.",
-  "Waiting: one download at a time": "في الانتظار: تنزيل واحد في كل مرة"
+  "Waiting: one download at a time": "في الانتظار: تنزيل واحد في كل مرة",
+  "A newer TiviBro is out: {x}": "يتوفر إصدار أحدث من TiviBro: {x}",
+  "Update first": "حدّث أولاً",
+  "the problem may already be fixed": "ربما تم إصلاح المشكلة بالفعل",
+  "Report anyway": "أرسل البلاغ على أي حال"
 });

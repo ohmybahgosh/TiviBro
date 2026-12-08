@@ -73,8 +73,19 @@ var Diag = (function () {
   function onBox() { return typeof Platform !== 'undefined' && !!Platform.android; }
   // The one-press send's line, in the report menus here and after a crash (app.js offerReport).
   function nowSub() { var box = onBox(); return I18n.t(box ? 'straight from this box, with the log, logins and server names taken out' : 'straight from the TV, with the log, logins and server names taken out'); }
-  function openReport(keepOn) {
+  /* Report a problem from the TV or box: send now, or with the phone.  A newer TiviBro is offered first unless past
+     (Report anyway); keepOn keeps the set-up screen under the phone's code. */
+  function openReport(keepOn, past) {
     if (!Net.port) return reportWithoutHelper();
+    // A newer TiviBro is out (discussion #36): offered first, since the problem may already be fixed in it.
+    var up = !past && typeof Update !== 'undefined' && Update.state && Update.state.state === 'available' && Update.state.latest;
+    if (up) {
+      return UI.menu(I18n.t('A newer TiviBro is out: {x}', { x: up.version }), [
+        { label: 'Update first', sub: 'the problem may already be fixed', action: function () { if (typeof Settings !== 'undefined') Settings.openFrom('about'); } },
+        { label: 'Report anyway', action: function () { openReport(keepOn, true); } },
+        { label: 'Not now' }
+      ]);
+    }
     /* Two ways (issue #256: "it asks scanning the code or putting the address on a computer", with no one-press send
        as after a crash): one press sends the report from the TV, or the phone adds what happened.  The set-up
        screen's button too (keepOn: the set-up screen stays under the phone's code). */

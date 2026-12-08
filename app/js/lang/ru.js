@@ -3921,5 +3921,9 @@ I18n.add('ru', {
   "OK folds them away": "OK сворачивает их",
   "Classic": "Классический",
   "Your own prefixes and suffixes are under Settings > Channel and group names.": "Ваши префиксы и суффиксы находятся в Настройки > Названия каналов и групп.",
-  "Waiting: one download at a time": "Ожидает: по одной загрузке за раз"
+  "Waiting: one download at a time": "Ожидает: по одной загрузке за раз",
+  "A newer TiviBro is out: {x}": "Вышла более новая версия TiviBro: {x}",
+  "Update first": "Сначала обновить",
+  "the problem may already be fixed": "возможно, проблема уже исправлена",
+  "Report anyway": "Всё равно сообщить"
 });

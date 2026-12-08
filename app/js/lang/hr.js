@@ -3838,5 +3838,9 @@ I18n.add('hr', {
   "OK folds them away": "OK ih sklapa",
   "Classic": "Klasično",
   "Your own prefixes and suffixes are under Settings > Channel and group names.": "Vaši vlastiti prefiksi i sufiksi nalaze se u Postavke > Nazivi kanala i grupa.",
-  "Waiting: one download at a time": "Čeka: jedno preuzimanje odjednom"
+  "Waiting: one download at a time": "Čeka: jedno preuzimanje odjednom",
+  "A newer TiviBro is out: {x}": "Izašla je novija verzija TiviBroa: {x}",
+  "Update first": "Prvo ažuriraj",
+  "the problem may already be fixed": "problem je možda već riješen",
+  "Report anyway": "Ipak prijavi"
 });

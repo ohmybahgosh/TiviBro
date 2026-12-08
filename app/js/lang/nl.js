@@ -3851,5 +3851,9 @@ I18n.add('nl', {
   "OK folds them away": "OK klapt ze in",
   "Classic": "Klassiek",
   "Your own prefixes and suffixes are under Settings > Channel and group names.": "Je eigen voor- en achtervoegsels staan onder Instellingen > Zender- en groepsnamen.",
-  "Waiting: one download at a time": "Wacht: één download tegelijk"
+  "Waiting: one download at a time": "Wacht: één download tegelijk",
+  "A newer TiviBro is out: {x}": "Er is een nieuwere TiviBro: {x}",
+  "Update first": "Eerst bijwerken",
+  "the problem may already be fixed": "het probleem is misschien al opgelost",
+  "Report anyway": "Toch melden"
 });

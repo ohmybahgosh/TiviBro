@@ -3851,5 +3851,9 @@ I18n.add('it', {
   "OK folds them away": "OK le comprime",
   "Classic": "Classico",
   "Your own prefixes and suffixes are under Settings > Channel and group names.": "I tuoi prefissi e suffissi sono in Impostazioni > Nomi di canali e gruppi.",
-  "Waiting: one download at a time": "In attesa: un download alla volta"
+  "Waiting: one download at a time": "In attesa: un download alla volta",
+  "A newer TiviBro is out: {x}": "È uscita una versione più recente di TiviBro: {x}",
+  "Update first": "Aggiorna prima",
+  "the problem may already be fixed": "il problema potrebbe essere già risolto",
+  "Report anyway": "Segnala comunque"
 });

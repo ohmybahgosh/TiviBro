@@ -3838,5 +3838,9 @@ I18n.add('uk', {
   "OK folds them away": "OK згортає їх",
   "Classic": "Класичний",
   "Your own prefixes and suffixes are under Settings > Channel and group names.": "Ваші префікси й суфікси є в Налаштування > Назви каналів і груп.",
-  "Waiting: one download at a time": "Очікує: по одному завантаженню за раз"
+  "Waiting: one download at a time": "Очікує: по одному завантаженню за раз",
+  "A newer TiviBro is out: {x}": "Вийшла новіша версія TiviBro: {x}",
+  "Update first": "Спочатку оновити",
+  "the problem may already be fixed": "можливо, проблему вже виправлено",
+  "Report anyway": "Усе одно повідомити"
 });

@@ -3838,5 +3838,9 @@ I18n.add('hi', {
   "OK folds them away": "OK उन्हें समेटता है",
   "Classic": "क्लासिक",
   "Your own prefixes and suffixes are under Settings > Channel and group names.": "आपके अपने प्रीफ़िक्स और सफ़िक्स सेटिंग > चैनल और ग्रुप के नाम में हैं।",
-  "Waiting: one download at a time": "प्रतीक्षा में: एक बार में एक डाउनलोड"
+  "Waiting: one download at a time": "प्रतीक्षा में: एक बार में एक डाउनलोड",
+  "A newer TiviBro is out: {x}": "TiviBro का नया संस्करण आ गया है: {x}",
+  "Update first": "पहले अपडेट करें",
+  "the problem may already be fixed": "शायद समस्या पहले ही ठीक हो चुकी है",
+  "Report anyway": "फिर भी रिपोर्ट करें"
 });
