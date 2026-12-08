@@ -654,7 +654,6 @@ I18n.add('ru', {
   "Prefer surround sound": "Предпочитать объёмный звук",
   "Preferred source for every show": "Основной источник для всех сериалов",
   "Press the button to learn": "Нажмите кнопку для распознавания",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "Сначала превью, как в TiviMate: первое нажатие OK показывает канал в окне в углу, второе открывает на весь экран.",
   "Preview on the Channels screen": "Превью на экране «Каналы»",
   "Profile details": "Данные профиля",
   "Provider guide time offset": "Сдвиг времени телегида провайдера",
@@ -719,7 +718,6 @@ I18n.add('ru', {
   "Show details are already being fetched.": "Описание сериала уже загружается.",
   "Show in Search": "Показывать в поиске",
   "Show in the guide": "Показать в телегиде",
-  "Show or hide each group in one list, like TiviMate.": "Показывайте или скрывайте группы в одном списке, как в TiviMate.",
   "Show stream details in the info panel": "Показывать данные потока в инфопанели",
   "Show them": "Показывать",
   "Shows a code for a computer or phone browser: the web editor's My media page, for typing server logins and fixing TV show episodes.": "Показывает код для браузера компьютера или телефона: страница «Мои медиа» веб-редактора, чтобы вводить логины серверов и исправлять серии сериалов.",
@@ -827,7 +825,6 @@ I18n.add('ru', {
   "TiviBro phone app  ·  Android": "Приложение TiviBro для телефона  ·  Android",
   "TiviBro starts on the Channels screen, so it stays in the menu": "TiviBro открывается на экране «Каналы», поэтому он остаётся в меню",
   "TiviBro will learn your providers again": "TiviBro заново изучит ваших провайдеров",
-  "TiviMate format, for example: US: , UK: , NOW |": "Формат TiviMate, например: US: , UK: , NOW |",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "Чтобы включать этот телевизор с телефона, включите «Включение через Wi-Fi» в настройках телевизора (Общие, Устройства, Внешние устройства или Подключение, в зависимости от модели).",
   "Too many wrong PINs.  Try again in": "Слишком много неверных PIN-кодов.  Повторите через",
   "Tries before giving up on a channel.  The budget resets after 30 seconds of clean playback.": "Попыток до отказа от канала.  Счётчик сбрасывается после 30 секунд нормального воспроизведения.",
@@ -899,7 +896,6 @@ I18n.add('ru', {
   "Your hidden items and renames are kept.": "Скрытое и переименования сохраняются.",
   "Your internet speed and your provider's, and what that is enough for.  Stops playback while it runs.": "Скорость вашего интернета и провайдера и для чего её хватает.  Во время теста воспроизведение останавливается.",
   "Your local channels": "Ваши местные каналы",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "Ваши префиксы и суффиксы в стиле TiviMate находятся в Настройки > Названия каналов и групп.",
   "Your playlist is not changed.  Turn off to see the original names.": "Плейлист не меняется.  Выключите, чтобы видеть исходные названия.",
   "Your problem reports": "Ваши сообщения о проблемах",
   "a day and time": "день и время",
@@ -3902,7 +3898,6 @@ I18n.add('ru', {
   "The buttons as they come, for LG's standard remote": "Кнопки как изначально, для стандартного пульта LG",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "Кнопки для пульта, которым вы пользуетесь.  Пульт в приложении для телефона работает с любым из них.",
   "This box's remote": "Пульт этой приставки",
-  "TiviMate-style": "Как в TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "То, что делают цветные кнопки,: на Меню, звёздочке, удержании OK и удержании Назад",
   "{x}, changed": "{x}, изменён",
   "OK  plays it here, OK again for fullscreen": "OK  воспроизводит здесь, ещё раз OK: на весь экран",
@@ -3923,5 +3918,7 @@ I18n.add('ru', {
   "Categories that look like the other kind.  OK shows them.": "Категории, похожие на другой тип.  OK показывает их.",
   "OK  fold away": "OK  свернуть",
   "OK  show them": "OK  показать",
-  "OK folds them away": "OK сворачивает их"
+  "OK folds them away": "OK сворачивает их",
+  "Classic": "Классический",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Ваши префиксы и суффиксы находятся в Настройки > Названия каналов и групп."
 });

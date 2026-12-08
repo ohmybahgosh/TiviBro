@@ -1553,7 +1553,6 @@ I18n.add('hr', {
   "Press OK to search Plex": "Pritisnite OK za pretragu Plexa",
   "Press any button": "Pritisnite bilo koju tipku",
   "Press the button to learn": "Pritisnite tipku za učenje",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "Prvo pregled radi kao u TiviMateu: prvi OK reproducira u kutnom prozoru, drugi prelazi na cijeli zaslon.",
   "Preview first, then fullscreen": "Prvo pregled, zatim cijeli zaslon",
   "Preview on the Channels screen": "Pregled na zaslonu Kanali",
   "Previous episode": "Prethodna epizoda",
@@ -1870,7 +1869,6 @@ I18n.add('hr', {
   "Show options": "Prikaži opcije",
   "Show or hide channels": "Prikaži ili sakrij kanale",
   "Show or hide channels…": "Prikaži ili sakrij kanale…",
-  "Show or hide each group in one list, like TiviMate.": "Prikaži ili sakrij svaku grupu na jednom popisu, kao u TiviMateu.",
   "Show scores": "Prikaži rezultate",
   "Show stream details in the info panel": "Prikaži detalje streama u info panelu",
   "Show the My teams group": "Prikaži grupu Moji timovi",
@@ -2239,7 +2237,6 @@ I18n.add('hr', {
   "TiviBro uses Trakt but is not endorsed or certified by Trakt.": "TiviBro koristi Trakt, ali ga Trakt ne podržava niti certificira.",
   "TiviBro will learn your providers again": "TiviBro će ponovno naučiti vaše pružatelje",
   "TiviBro's network helper is stuck on this TV.  Channels still play without it; restarting the TV frees it.": "TiviBro Mrežni pomoćnik zapeo je na ovom TV-u.  Kanali se i dalje reproduciraju bez njega; ponovno pokretanje TV-a će ga osloboditi.",
-  "TiviMate format, for example: US: , UK: , NOW |": "TiviMate format, na primjer: US: , UK: , NOW |",
   "To the bottom": "Na dno",
   "To the top": "Na vrh",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "Da biste ovaj TV uključili s mobitela, uključite Turn on via Wi-Fi u postavkama TV-a (General, Devices, External devices ili Connection, ovisno o modelu).",
@@ -2482,7 +2479,6 @@ I18n.add('hr', {
   "Your lists are very big for this TV": "Vaši popisi su vrlo veliki za ovaj TV",
   "Your local channels": "Vaši lokalni kanali",
   "Your other playlists' channels always have their own section in the group list, under each playlist's name.  Here you choose where else they show up, with the channels of your first playlist, {x}.": "Kanali vaših ostalih playlista uvijek imaju vlastiti odjeljak na popisu grupa, pod nazivom svake playliste.  Ovdje birate gdje se još prikazuju, zajedno s kanalima vaše prve playliste, {x}.",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "Vaše vlastite prefikse i sufikse, u stilu aplikacije TiviMate, nalazite u Postavke > Nazivi kanala i grupa.",
   "Your phone and this TV must be on the same network.  The code only works while this screen is open.": "Telefon i ovaj TV moraju biti na istoj mreži.  Kôd radi samo dok je ovaj zaslon otvoren.",
   "Your playlist is not changed.  Turn off to see the original names.": "Vaša playlista se ne mijenja.  Isključite za prikaz izvornih naziva.",
   "Your problem report #": "Vaša prijava problema #",
@@ -3818,7 +3814,6 @@ I18n.add('hr', {
   "The buttons as they come, for LG's standard remote": "Tipke kakve dolaze, za LG-ov standardni daljinski",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "Tipke za daljinski koji koristiš.  Daljinski u aplikaciji za mobitel radi sa svakim.",
   "This box's remote": "Daljinski ovog boxa",
-  "TiviMate-style": "Kao TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Ono što rade tipke u boji ide na Izbornik, zvjezdicu, držanje OK i držanje Natrag",
   "{x}, changed": "{x}, promijenjeno",
   "OK  plays it here, OK again for fullscreen": "OK  reproducira ovdje, ponovno OK za cijeli zaslon",
@@ -3840,5 +3835,7 @@ I18n.add('hr', {
   "Categories that look like the other kind.  OK shows them.": "Kategorije koje izgledaju kao druga vrsta.  OK ih prikazuje.",
   "OK  fold away": "OK  sklopi",
   "OK  show them": "OK  prikaži ih",
-  "OK folds them away": "OK ih sklapa"
+  "OK folds them away": "OK ih sklapa",
+  "Classic": "Klasično",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Vaši vlastiti prefiksi i sufiksi nalaze se u Postavke > Nazivi kanala i grupa."
 });

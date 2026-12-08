@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] One remote profile is now called Classic**: OK in fullscreen opens the channel list, as before.  Texts on screen no longer name other apps.
+
 ## 0.6.0 (alpha 292, 2026-12-08)
 
 Pre-release: expect rough edges, and keep a backup before installing.

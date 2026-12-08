@@ -21,7 +21,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
 
   // An LG TV.
   let r = await list();
-  ok('an LG TV: LG remote (suits it), Magic Remote, TiviMate-style, Minimal', r === 'standard*,magic,classic,kids', r);
+  ok('an LG TV: LG remote (suits it), Magic Remote, Classic, Minimal', r === 'standard*,magic,classic,kids', r);
   r = await ev(() => { Store.settings.sawPointer = true; return Keymap.profiles().filter((p) => p.fits).map((p) => p.id).join(); });
   ok('...the Magic Remote suits it once its pointer is seen', r === 'magic', r);
   r = await ev(() => [Keymap.profile(), Keymap.changed()]);
@@ -33,7 +33,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('...a button set by hand counts as changed', r === true);
 
   r = await ev(() => { Keymap.useProfile('classic'); return [Keymap.get('player', 'ok'), Keymap.get('player', 'long:ok'), Keymap.get('player', 'left'), Keymap.get('player', 'green'), Keymap.changed()]; });
-  ok('TiviMate-style: OK the channel list, Hold OK options, Left last channel; the hand-set Green is replaced', JSON.stringify(r) === '["list","menu","last","guide",false]', JSON.stringify(r));
+  ok('Classic: OK the channel list, Hold OK options, Left last channel; the hand-set Green is replaced', JSON.stringify(r) === '["list","menu","last","guide",false]', JSON.stringify(r));
 
   r = await ev(() => { Keymap.useProfile('kids'); return [Keymap.get('player', 'ok'), Keymap.get('player', 'up'), Keymap.get('player', 'rec'), Keymap.get('player', 'long:ok'), Keymap.get('player', 'blue'), Keymap.get('guide', 'red'), Keymap.get('guide', 'rec'), Keymap.get('list', 'blue'), Keymap.get('list', 'ok'), Keymap.changed()]; });
   ok('Minimal: channels and the channel list; Record, Settings and the colours do nothing; OK in lists still works', JSON.stringify(r) === '["list","chprev","none","none","none","none","none","none",null,false]', JSON.stringify(r));

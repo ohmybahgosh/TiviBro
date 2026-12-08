@@ -1032,7 +1032,6 @@ I18n.add('pt-BR', {
   "Prefer surround sound": "Preferir som surround",
   "Preferred source for every show": "Fonte preferida para todas as séries",
   "Press the button to learn": "Aperte o botão a aprender",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "Prévia primeiro funciona como o TiviMate: o primeiro OK reproduz na janela de canto, o segundo vai para tela cheia.",
   "Preview on the Channels screen": "Prévia na tela Canais",
   "Profile details": "Detalhes do perfil",
   "Provider guide time offset": "Diferença de horário do guia do provedor",
@@ -1097,7 +1096,6 @@ I18n.add('pt-BR', {
   "Show details are already being fetched.": "Os detalhes da série já estão sendo buscados.",
   "Show in Search": "Mostrar na Busca",
   "Show in the guide": "Mostrar no guia",
-  "Show or hide each group in one list, like TiviMate.": "Mostra ou oculta cada grupo em uma só lista, como o TiviMate.",
   "Show stream details in the info panel": "Mostrar detalhes do stream no painel de informações",
   "Show them": "Mostrá-los",
   "Shows a code for a computer or phone browser: the web editor's My media page, for typing server logins and fixing TV show episodes.": "Mostra um código para o navegador de um computador ou celular: a página Minhas mídias do editor web, para digitar logins de servidores e corrigir episódios de séries.",
@@ -1203,7 +1201,6 @@ I18n.add('pt-BR', {
   "TiviBro phone app  ·  Android": "App TiviBro para celular  ·  Android",
   "TiviBro starts on the Channels screen, so it stays in the menu": "O TiviBro inicia na tela Canais, então ela fica no menu",
   "TiviBro will learn your providers again": "O TiviBro vai aprender de novo seus provedores",
-  "TiviMate format, for example: US: , UK: , NOW |": "Formato TiviMate, por exemplo: US: , UK: , NOW |",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "Para ligar esta TV pelo celular, ative Ligar via Wi-Fi nas configurações da TV (Geral, Dispositivos, Dispositivos externos ou Conexão, conforme o modelo).",
   "Too many wrong PINs.  Try again in": "PINs errados demais.  Tente de novo em",
   "Tries before giving up on a channel.  The budget resets after 30 seconds of clean playback.": "Tentativas antes de desistir de um canal.  Zera após 30 segundos de reprodução sem problemas.",
@@ -1274,7 +1271,6 @@ I18n.add('pt-BR', {
   "Your hidden items and renames are kept.": "Seus itens ocultos e nomes alterados são mantidos.",
   "Your internet speed and your provider's, and what that is enough for.  Stops playback while it runs.": "Sua velocidade de internet e a do seu provedor, e para o que ela dá.  Para a reprodução enquanto roda.",
   "Your local channels": "Seus canais locais",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "Seus próprios prefixos e sufixos, estilo TiviMate, estão em Configurações > Nomes de canais e grupos.",
   "Your playlist is not changed.  Turn off to see the original names.": "Sua lista não muda.  Desative para ver os nomes originais.",
   "Your problem reports": "Seus relatórios de problemas",
   "a day and time": "um dia e horário",
@@ -4408,7 +4404,6 @@ I18n.add('pt-BR', {
   "The buttons as they come, for LG's standard remote": "Os botões como vêm, para o controle padrão da LG",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "Os botões para o controle que você usa.  O controle do app de celular funciona com qualquer um.",
   "This box's remote": "Controle deste box",
-  "TiviMate-style": "Estilo TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "O que os botões coloridos fazem vai para Menu, a estrela, segurar OK e segurar Voltar",
   "{x}, changed": "{x}, alterado",
   "OK  plays it here, OK again for fullscreen": "OK  reproduz aqui, OK de novo para tela cheia",
@@ -4429,5 +4424,7 @@ I18n.add('pt-BR', {
   "Categories that look like the other kind.  OK shows them.": "Categorias que parecem ser do outro tipo.  OK as mostra.",
   "OK  fold away": "OK  recolher",
   "OK  show them": "OK  mostrar",
-  "OK folds them away": "OK as recolhe"
+  "OK folds them away": "OK as recolhe",
+  "Classic": "Clássico",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Seus próprios prefixos e sufixos ficam em Configurações > Nomes de canais e grupos."
 });

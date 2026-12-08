@@ -420,7 +420,6 @@ I18n.add('fr', {
   "Plays the channel you rest on.  Turn off on very slow TVs for the snappiest list.": 'Joue la chaîne sur laquelle vous êtes.  Désactivez sur les TV très lentes pour la liste la plus réactive.',
   "Popular lists": 'Listes populaires', "Posters, full screen": 'Affiches, plein écran', "Prefer surround sound": 'Préférer le son surround',
   "Press Back twice to exit": 'Appuyez deux fois sur Retour pour quitter', "Press any button": 'Appuyez sur n\'importe quel bouton', "Press the button to learn": 'Appuyez sur le bouton à apprendre',
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": 'Aperçu d\'abord fonctionne comme TiviMate : le premier OK la joue dans la fenêtre du coin, le second passe en plein écran.',
   "Preview first, then fullscreen": 'Aperçu d\'abord, puis plein écran', "Preview on the Channels screen": 'Aperçu sur l\'écran Chaînes', "Profile details": 'Détails du profil',
   "Provider guide": 'Guide du fournisseur', "Provider guide time offset": 'Décalage horaire du guide du fournisseur', "Provider status": 'État du fournisseur',
   "Public guide countries": 'Pays du guide public', "Public guide fill-in": 'Complément du guide public', "Put back \"": 'Remettre « ',
@@ -468,7 +467,6 @@ I18n.add('fr', {
   "Show Favorites group": 'Afficher le groupe Favoris', "Show Movies on now": 'Afficher Films en ce moment', "Show Recent channels": 'Afficher les chaînes récentes',
   "Show all groups": 'Afficher tous les groupes', "Show channel numbers": 'Afficher les numéros de chaînes', "Show clock": 'Afficher l\'horloge',
   "Show hidden items in lists": 'Afficher les éléments masqués dans les listes', "Show in Search": 'Afficher dans Rechercher', "Show on Home": 'Afficher sur l\'accueil',
-  "Show or hide each group in one list, like TiviMate.": 'Affichez ou masquez chaque groupe dans une seule liste, comme TiviMate.',
   "Show stream details in the info panel": 'Afficher les détails du flux dans le panneau d\'info', "Show the My teams group": 'Afficher le groupe Mes équipes',
   "Show the date with the clock": 'Afficher la date avec l\'horloge', "Show them": 'Les afficher', "Shown (": 'Affiché (', "Shown groups (": 'Groupes affichés (',
   "Shows a code for a computer or phone browser: the web editor's My media page, for typing server logins, fixing many matches at once and TV show episodes.": 'Affiche un code pour un navigateur d\'ordinateur ou de téléphone : la page Mes médias de l\'éditeur web, pour taper les identifiants de serveur, corriger plusieurs correspondances à la fois et les épisodes de séries.',
@@ -876,7 +874,6 @@ I18n.add('fr', {
   "Use the guide's": 'Utiliser celui du guide', "Use the playlist's": 'Utiliser celui de la liste de lecture', "Welcome": 'Bienvenue', "West feeds": 'Flux Ouest',
   "What TiviBro opens on.": 'Ce sur quoi TiviBro s\'ouvre.', "When the playlist and the guide both have a logo": 'Quand la liste de lecture et le guide ont tous les deux un logo',
   "Your channels, before and after": 'Vos chaînes, avant et après', "Your choices: OK on one to change it": 'Vos choix : OK sur l\'un pour le changer', "Your local channels": 'Vos chaînes locales',
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": 'Vos propres préfixes et suffixes, façon TiviMate, sont dans Réglages > Noms des chaînes et des groupes.',
   // mp4subs.js: language names
   "Arabic": 'Arabe', "Bengali": 'Bengali', "Bulgarian": 'Bulgare', "Catalan": 'Catalan', "Danish": 'Danois', "English": 'Anglais', "Estonian": 'Estonien', "Filipino": 'Filipino', "Finnish": 'Finnois',
   "Galician": 'Galicien', "Hebrew": 'Hébreu', "Hindi": 'Hindi', "Hungarian": 'Hongrois', "Indonesian": 'Indonésien', "Italian": 'Italien', "Japanese": 'Japonais', "Korean": 'Coréen',
@@ -3064,7 +3061,6 @@ I18n.add('fr', {
   "The buttons as they come, for LG's standard remote": "Les touches d'origine, pour la télécommande standard LG",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "Les touches pour la télécommande que vous utilisez.  La télécommande de l'appli mobile fonctionne avec chacun.",
   "This box's remote": "Télécommande de cette box",
-  "TiviMate-style": "Style TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Ce que font les touches de couleur passe sur Menu, l'étoile, OK maintenu et Retour maintenu",
   "{x}, changed": "{x}, modifié",
   "OK  plays it here, OK again for fullscreen": "OK  le lit ici, OK à nouveau pour le plein écran",
@@ -3085,5 +3081,7 @@ I18n.add('fr', {
   "Categories that look like the other kind.  OK shows them.": "Catégories qui semblent de l'autre type.  OK les affiche.",
   "OK  fold away": "OK  replier",
   "OK  show them": "OK  les afficher",
-  "OK folds them away": "OK les replie"
+  "OK folds them away": "OK les replie",
+  "Classic": "Classique",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Vos propres préfixes et suffixes sont dans Réglages > Noms des chaînes et des groupes."
 });

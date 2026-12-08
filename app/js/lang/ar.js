@@ -1553,7 +1553,6 @@ I18n.add('ar', {
   "Press OK to search Plex": "اضغط OK للبحث في Plex",
   "Press any button": "اضغط أي زر",
   "Press the button to learn": "اضغط الزر ليتعلمه التطبيق",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "المعاينة أولًا تعمل مثل TiviMate: أول ضغطة على OK تشغّل القناة في النافذة الصغيرة، والثانية تعرضها بملء الشاشة.",
   "Preview first, then fullscreen": "معاينة أولًا ثم ملء الشاشة",
   "Preview on the Channels screen": "المعاينة في شاشة القنوات",
   "Previous episode": "الحلقة السابقة",
@@ -1870,7 +1869,6 @@ I18n.add('ar', {
   "Show options": "إظهار الخيارات",
   "Show or hide channels": "إظهار القنوات أو إخفاؤها",
   "Show or hide channels…": "إظهار القنوات أو إخفاؤها…",
-  "Show or hide each group in one list, like TiviMate.": "أظهر كل مجموعة أو أخفها في قائمة واحدة، مثل TiviMate.",
   "Show scores": "إظهار النتائج",
   "Show stream details in the info panel": "إظهار تفاصيل البث في لوحة المعلومات",
   "Show the My teams group": "إظهار مجموعة فرقي",
@@ -2239,7 +2237,6 @@ I18n.add('ar', {
   "TiviBro uses Trakt but is not endorsed or certified by Trakt.": "يستخدم TiviBro خدمة Trakt لكنه غير معتمد أو مصدّق من Trakt.",
   "TiviBro will learn your providers again": "سيتعرف TiviBro على مزوّديك من جديد",
   "TiviBro's network helper is stuck on this TV.  Channels still play without it; restarting the TV frees it.": "مساعد الشبكة في TiviBro عالق على هذا التلفزيون.  القنوات ما زالت تعمل بدونه؛ وإعادة تشغيل التلفزيون تحرره.",
-  "TiviMate format, for example: US: , UK: , NOW |": "صيغة TiviMate، مثلًا: US: , UK: , NOW |",
   "To the bottom": "إلى الأسفل",
   "To the top": "إلى الأعلى",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "لتشغيل هذا التلفزيون من الهاتف، فعّل \"التشغيل عبر Wi-Fi\" في إعدادات التلفزيون (عام، الأجهزة، الأجهزة الخارجية، أو الاتصال، حسب الطراز).",
@@ -2482,7 +2479,6 @@ I18n.add('ar', {
   "Your lists are very big for this TV": "قوائمك كبيرة جدًا على هذا التلفزيون",
   "Your local channels": "قنواتك المحلية",
   "Your other playlists' channels always have their own section in the group list, under each playlist's name.  Here you choose where else they show up, with the channels of your first playlist, {x}.": "لقنوات قوائم التشغيل الأخرى دائمًا قسمها الخاص في قائمة المجموعات، تحت اسم كل قائمة تشغيل.  وهنا تختار أين تظهر أيضًا، مع قنوات قائمة التشغيل الأولى، {x}.",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "بادئاتك ولواحقك الخاصة، بأسلوب TiviMate، في الإعدادات > أسماء القنوات والمجموعات.",
   "Your phone and this TV must be on the same network.  The code only works while this screen is open.": "يجب أن يكون هاتفك وهذا التلفزيون على الشبكة نفسها.  لا يعمل الرمز إلا ما دامت هذه الشاشة مفتوحة.",
   "Your playlist is not changed.  Turn off to see the original names.": "قائمة التشغيل لا تتغير.  عطّل الخيار لرؤية الأسماء الأصلية.",
   "Your problem report #": "بلاغك عن المشكلة #",
@@ -3818,7 +3814,6 @@ I18n.add('ar', {
   "The buttons as they come, for LG's standard remote": "الأزرار كما تأتي، لريموت LG العادي",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "الأزرار للريموت الذي تستخدمه.  ريموت تطبيق الهاتف يعمل مع أيٍّ منها.",
   "This box's remote": "ريموت هذا الجهاز",
-  "TiviMate-style": "بأسلوب TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "ما تفعله الأزرار الملونة ينتقل إلى القائمة والنجمة والضغط المطوّل على OK والرجوع",
   "{x}, changed": "{x}، مُعدّل",
   "OK  plays it here, OK again for fullscreen": "OK  يشغّله هنا، وOK مرة أخرى لملء الشاشة",
@@ -3840,5 +3835,7 @@ I18n.add('ar', {
   "Categories that look like the other kind.  OK shows them.": "فئات تبدو من النوع الآخر.  OK يعرضها.",
   "OK  fold away": "OK  طيّ",
   "OK  show them": "OK  عرضها",
-  "OK folds them away": "OK يطويها"
+  "OK folds them away": "OK يطويها",
+  "Classic": "كلاسيكي",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "البادئات واللواحق الخاصة بك في الإعدادات > أسماء القنوات والمجموعات."
 });

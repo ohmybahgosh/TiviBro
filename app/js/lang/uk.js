@@ -1553,7 +1553,6 @@ I18n.add('uk', {
   "Press OK to search Plex": "Натисніть OK, щоб шукати в Plex",
   "Press any button": "Натисніть будь-яку кнопку",
   "Press the button to learn": "Натисніть кнопку, щоб призначити її",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "Спочатку попередній перегляд працює як у TiviMate: перше натискання OK вмикає канал у вікні в кутку, друге розгортає на весь екран.",
   "Preview first, then fullscreen": "Спочатку попередній перегляд, потім на весь екран",
   "Preview on the Channels screen": "Попередній перегляд на екрані «Канали»",
   "Previous episode": "Попередня серія",
@@ -1870,7 +1869,6 @@ I18n.add('uk', {
   "Show options": "Показати параметри",
   "Show or hide channels": "Показати або приховати канали",
   "Show or hide channels…": "Показати або приховати канали…",
-  "Show or hide each group in one list, like TiviMate.": "Показуйте або приховуйте кожну групу в одному списку, як у TiviMate.",
   "Show scores": "Показувати рахунок",
   "Show stream details in the info panel": "Показувати дані про потік в інформаційній панелі",
   "Show the My teams group": "Показувати групу «Мої команди»",
@@ -2239,7 +2237,6 @@ I18n.add('uk', {
   "TiviBro uses Trakt but is not endorsed or certified by Trakt.": "TiviBro використовує Trakt, але не схвалений і не сертифікований Trakt.",
   "TiviBro will learn your providers again": "TiviBro знову вивчить ваших провайдерів",
   "TiviBro's network helper is stuck on this TV.  Channels still play without it; restarting the TV frees it.": "Мережевий помічник TiviBro завис на цьому ТВ.  Канали все одно відтворюються без нього; перезапуск ТВ його звільнить.",
-  "TiviMate format, for example: US: , UK: , NOW |": "Формат TiviMate, наприклад: US: , UK: , NOW |",
   "To the bottom": "У кінець",
   "To the top": "На початок",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "Щоб вмикати цей ТВ з телефона, увімкніть \"Увімкнення через Wi-Fi\" у налаштуваннях ТВ (Загальні, Пристрої, Зовнішні пристрої або З'єднання, залежно від моделі).",
@@ -2482,7 +2479,6 @@ I18n.add('uk', {
   "Your lists are very big for this TV": "Ваші списки дуже великі для цього ТВ",
   "Your local channels": "Ваші місцеві канали",
   "Your other playlists' channels always have their own section in the group list, under each playlist's name.  Here you choose where else they show up, with the channels of your first playlist, {x}.": "Канали ваших інших плейлистів завжди мають власний розділ у списку груп, під назвою кожного плейлиста.  Тут ви обираєте, де ще вони показуються разом із каналами вашого першого плейлиста, {x}.",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "Ваші власні префікси та суфікси в стилі TiviMate є в розділі Налаштування > Назви каналів і груп.",
   "Your phone and this TV must be on the same network.  The code only works while this screen is open.": "Телефон і цей ТВ мають бути в одній мережі.  Код діє, лише поки відкрито цей екран.",
   "Your playlist is not changed.  Turn off to see the original names.": "Ваш плейлист не змінюється.  Вимкніть, щоб побачити початкові назви.",
   "Your problem report #": "Ваше повідомлення про проблему №",
@@ -3818,7 +3814,6 @@ I18n.add('uk', {
   "The buttons as they come, for LG's standard remote": "Кнопки як спочатку, для стандартного пульта LG",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "Кнопки для пульта, яким ви користуєтеся.  Пульт у застосунку для телефона працює з будь-яким із них.",
   "This box's remote": "Пульт цієї приставки",
-  "TiviMate-style": "Як у TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Те, що роблять кольорові кнопки,: на Меню, зірочці, утриманні OK і утриманні Назад",
   "{x}, changed": "{x}, змінено",
   "OK  plays it here, OK again for fullscreen": "OK  відтворює тут, ще раз OK: на весь екран",
@@ -3840,5 +3835,7 @@ I18n.add('uk', {
   "Categories that look like the other kind.  OK shows them.": "Категорії, схожі на інший тип.  OK показує їх.",
   "OK  fold away": "OK  згорнути",
   "OK  show them": "OK  показати",
-  "OK folds them away": "OK згортає їх"
+  "OK folds them away": "OK згортає їх",
+  "Classic": "Класичний",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Ваші префікси й суфікси є в Налаштування > Назви каналів і груп."
 });

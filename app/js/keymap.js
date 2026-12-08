@@ -309,7 +309,7 @@ var Keymap = (function () {
   function profiles() {
     var magic = { id: 'magic', label: 'Magic Remote', sub: 'No Play, Record or Info buttons: record, pause and stream info go on Hold of the colour buttons' };
     var box = { id: 'box', label: 'Box remote, no colour buttons', sub: 'What the colour buttons do goes on Menu, the star, Hold OK and Hold Back' };
-    var classic = { id: 'classic', label: 'TiviMate-style', sub: 'OK in fullscreen opens the channel list, Hold OK the options, Left the last channel' };
+    var classic = { id: 'classic', label: 'Classic', sub: 'OK in fullscreen opens the channel list, Hold OK the options, Left the last channel' };
     var kidsP = { id: 'kids', label: 'Minimal / kids', sub: 'Channels, the channel list and what\'s on.  Every other button does nothing' };
     var list, fit;
     if (onBox()) {

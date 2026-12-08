@@ -1359,7 +1359,6 @@ I18n.add('de', {
   "Press Back twice to exit": "Zum Beenden zweimal Zurück drücken",
   "Press any button": "Beliebige Taste drücken",
   "Press the button to learn": "Taste zum Anlernen drücken",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "Erst Vorschau funktioniert wie bei TiviMate: Das erste OK spielt den Sender im Eckfenster ab, das zweite wechselt in den Vollbildmodus.",
   "Preview first, then fullscreen": "Erst Vorschau, dann Vollbild",
   "Preview on the Channels screen": "Vorschau auf dem Sender-Bildschirm",
   "Profile details": "Profildetails",
@@ -1637,7 +1636,6 @@ I18n.add('de', {
   "Show options": "Optionen anzeigen",
   "Show or hide channels": "Sender ein- oder ausblenden",
   "Show or hide channels…": "Sender ein- oder ausblenden…",
-  "Show or hide each group in one list, like TiviMate.": "Jede Gruppe in einer Liste ein- oder ausblenden, wie bei TiviMate.",
   "Show scores": "Spielstände anzeigen",
   "Show stream details in the info panel": "Stream-Details im Infofeld anzeigen",
   "Show the My teams group": "Gruppe „Meine Teams“ anzeigen",
@@ -1959,7 +1957,6 @@ I18n.add('de', {
   "TiviBro starts on the Channels screen, so it stays in the menu": "TiviBro startet auf dem Bildschirm Sender, deshalb bleibt es im Menü",
   "TiviBro uses Trakt but is not endorsed or certified by Trakt.": "TiviBro nutzt Trakt, wird von Trakt aber weder empfohlen noch zertifiziert.",
   "TiviBro will learn your providers again": "TiviBro lernt deine Anbieter neu",
-  "TiviMate format, for example: US: , UK: , NOW |": "TiviMate-Format, zum Beispiel: US: , UK: , NOW |",
   "To the bottom": "Nach ganz unten",
   "To the top": "Nach ganz oben",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "Um diesen TV vom Handy einzuschalten, aktiviere in den Einstellungen des TVs „Über WLAN einschalten“ (Allgemein, Geräte, Externe Geräte oder Verbindung, je nach Modell).",
@@ -2145,7 +2142,6 @@ I18n.add('de', {
   "Your lists are very big for this TV": "Deine Listen sind für diesen TV sehr groß",
   "Your local channels": "Deine lokalen Sender",
   "Your other playlists' channels always have their own section in the group list, under each playlist's name.  Here you choose where else they show up, with the channels of your first playlist, {x}.": "Die Sender deiner anderen Playlists haben in der Gruppenliste immer einen eigenen Bereich unter dem Namen der jeweiligen Playlist.  Hier wählst du, wo sie sonst noch erscheinen, nämlich bei den Sendern deiner ersten Playlist, {x}.",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "Deine eigenen Präfixe und Suffixe im TiviMate-Stil findest du unter Einstellungen > Sender- und Gruppennamen.",
   "Your phone and this TV must be on the same network.  The code only works while this screen is open.": "Dein Handy und dieser TV müssen im selben Netzwerk sein.  Der Code funktioniert nur, solange dieser Bildschirm geöffnet ist.",
   "Your playlist is not changed.  Turn off to see the original names.": "Deine Playlist wird nicht verändert.  Schalte aus, um die Originalnamen zu sehen.",
   "Your problem report #": "Deine Problemmeldung #",
@@ -3833,7 +3829,6 @@ I18n.add('de', {
   "The buttons as they come, for LG's standard remote": "Die Tasten wie ausgeliefert, für die Standard-Fernbedienung von LG",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "Die Tasten für die Fernbedienung, die du nutzt.  Die Fernbedienung der Handy-App funktioniert mit jedem.",
   "This box's remote": "Fernbedienung dieser Box",
-  "TiviMate-style": "Wie TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Was die Farbtasten tun, liegt auf Menü, dem Stern, OK halten und Zurück halten",
   "{x}, changed": "{x}, geändert",
   "OK  plays it here, OK again for fullscreen": "OK  spielt ihn hier ab, OK erneut für Vollbild",
@@ -3855,5 +3850,7 @@ I18n.add('de', {
   "Categories that look like the other kind.  OK shows them.": "Kategorien, die nach der anderen Art aussehen.  OK zeigt sie.",
   "OK  fold away": "OK  einklappen",
   "OK  show them": "OK  anzeigen",
-  "OK folds them away": "OK klappt sie ein"
+  "OK folds them away": "OK klappt sie ein",
+  "Classic": "Klassisch",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Deine eigenen Präfixe und Suffixe findest du unter Einstellungen > Sender- und Gruppennamen."
 });

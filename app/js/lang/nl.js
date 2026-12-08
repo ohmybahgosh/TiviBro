@@ -1388,7 +1388,6 @@ I18n.add('nl', {
   "Press Back twice to exit": "Druk twee keer op Terug om af te sluiten",
   "Press any button": "Druk op een willekeurige knop",
   "Press the button to learn": "Druk op de knop om te leren",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "Eerst voorbeeld werkt zoals TiviMate: de eerste keer OK speelt het af in het hoekvenster, de tweede keer gaat het naar volledig scherm.",
   "Preview first, then fullscreen": "Eerst voorbeeld, dan volledig scherm",
   "Preview on the Channels screen": "Voorbeeld op het scherm Zenders",
   "Profile details": "Profielgegevens",
@@ -1670,7 +1669,6 @@ I18n.add('nl', {
   "Show options": "Opties tonen",
   "Show or hide channels": "Zenders tonen of verbergen",
   "Show or hide channels…": "Zenders tonen of verbergen…",
-  "Show or hide each group in one list, like TiviMate.": "Toon of verberg elke groep in één lijst, zoals in TiviMate.",
   "Show scores": "Scores tonen",
   "Show stream details in the info panel": "Streamdetails tonen in het infopaneel",
   "Show the My teams group": "De groep Mijn teams tonen",
@@ -1999,7 +1997,6 @@ I18n.add('nl', {
   "TiviBro starts on the Channels screen, so it stays in the menu": "TiviBro start op het scherm Zenders, dus het blijft in het menu",
   "TiviBro uses Trakt but is not endorsed or certified by Trakt.": "TiviBro gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.",
   "TiviBro will learn your providers again": "TiviBro leert je providers opnieuw kennen",
-  "TiviMate format, for example: US: , UK: , NOW |": "TiviMate-indeling, bijvoorbeeld: US: , UK: , NOW |",
   "To the bottom": "Naar onderen",
   "To the top": "Naar boven",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "Om deze tv vanaf de telefoon aan te zetten, schakel je Inschakelen via wifi in bij de instellingen van de tv (Algemeen, Apparaten, Externe apparaten of Verbinding, afhankelijk van het model).",
@@ -2220,7 +2217,6 @@ I18n.add('nl', {
   "Your lists are very big for this TV": "Je lijsten zijn erg groot voor deze tv",
   "Your local channels": "Je lokale zenders",
   "Your other playlists' channels always have their own section in the group list, under each playlist's name.  Here you choose where else they show up, with the channels of your first playlist, {x}.": "De zenders van je andere afspeellijsten hebben altijd hun eigen sectie in de groepenlijst, onder de naam van elke afspeellijst.  Hier kies je waar ze verder nog verschijnen, bij de zenders van je eerste afspeellijst, {x}.",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "Je eigen voorvoegsels en achtervoegsels, in TiviMate-stijl, vind je onder Instellingen > Zender- en groepsnamen.",
   "Your phone and this TV must be on the same network.  The code only works while this screen is open.": "Je telefoon en deze tv moeten op hetzelfde netwerk zitten.  De code werkt alleen zolang dit scherm open is.",
   "Your playlist is not changed.  Turn off to see the original names.": "Je afspeellijst wordt niet gewijzigd.  Zet uit om de originele namen te zien.",
   "Your problem report #": "Je probleemmelding #",
@@ -3831,7 +3827,6 @@ I18n.add('nl', {
   "The buttons as they come, for LG's standard remote": "De knoppen zoals ze komen, voor de standaard LG-afstandsbediening",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "De knoppen voor de afstandsbediening die je gebruikt.  De afstandsbediening in de telefoonapp werkt met elk ervan.",
   "This box's remote": "Afstandsbediening van deze box",
-  "TiviMate-style": "Zoals TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Wat de kleurknoppen doen zit op Menu, de ster, OK vasthouden en Terug vasthouden",
   "{x}, changed": "{x}, gewijzigd",
   "OK  plays it here, OK again for fullscreen": "OK  speelt hem hier af, nogmaals OK voor volledig scherm",
@@ -3853,5 +3848,7 @@ I18n.add('nl', {
   "Categories that look like the other kind.  OK shows them.": "Categorieën die op de andere soort lijken.  OK toont ze.",
   "OK  fold away": "OK  inklappen",
   "OK  show them": "OK  tonen",
-  "OK folds them away": "OK klapt ze in"
+  "OK folds them away": "OK klapt ze in",
+  "Classic": "Klassiek",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Je eigen voor- en achtervoegsels staan onder Instellingen > Zender- en groepsnamen."
 });

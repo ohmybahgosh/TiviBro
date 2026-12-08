@@ -1388,7 +1388,6 @@ I18n.add('it', {
   "Press Back twice to exit": "Premi Indietro due volte per uscire",
   "Press any button": "Premi un tasto qualsiasi",
   "Press the button to learn": "Premi il tasto da assegnare",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "Prima l'anteprima funziona come in TiviMate: il primo OK lo riproduce nella finestra nell'angolo, il secondo passa a schermo intero.",
   "Preview first, then fullscreen": "Prima l'anteprima, poi lo schermo intero",
   "Preview on the Channels screen": "Anteprima nella schermata Canali",
   "Profile details": "Dettagli del profilo",
@@ -1670,7 +1669,6 @@ I18n.add('it', {
   "Show options": "Mostra opzioni",
   "Show or hide channels": "Mostra o nascondi canali",
   "Show or hide channels…": "Mostra o nascondi canali…",
-  "Show or hide each group in one list, like TiviMate.": "Mostra o nascondi ogni gruppo in un unico elenco, come in TiviMate.",
   "Show scores": "Mostra i risultati",
   "Show stream details in the info panel": "Mostra i dettagli dello stream nel pannello info",
   "Show the My teams group": "Mostra il gruppo Le mie squadre",
@@ -1999,7 +1997,6 @@ I18n.add('it', {
   "TiviBro starts on the Channels screen, so it stays in the menu": "TiviBro si apre sulla schermata Canali, quindi resta nel menu",
   "TiviBro uses Trakt but is not endorsed or certified by Trakt.": "TiviBro usa Trakt ma non è approvato né certificato da Trakt.",
   "TiviBro will learn your providers again": "TiviBro imparerà di nuovo a conoscere i tuoi provider",
-  "TiviMate format, for example: US: , UK: , NOW |": "Formato TiviMate, ad esempio: US: , UK: , NOW |",
   "To the bottom": "In fondo",
   "To the top": "In cima",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "Per accendere questa TV dal telefono, attiva Accendi tramite Wi-Fi nelle impostazioni della TV (Generali, Dispositivi, Dispositivi esterni oppure Connessione, a seconda del modello).",
@@ -2220,7 +2217,6 @@ I18n.add('it', {
   "Your lists are very big for this TV": "Le tue liste sono molto grandi per questa TV",
   "Your local channels": "I tuoi canali locali",
   "Your other playlists' channels always have their own section in the group list, under each playlist's name.  Here you choose where else they show up, with the channels of your first playlist, {x}.": "I canali delle altre playlist hanno sempre una sezione propria nell'elenco dei gruppi, sotto il nome di ciascuna playlist.  Qui scegli dove compaiono anche, insieme ai canali della tua prima playlist, {x}.",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "I tuoi prefissi e suffissi, in stile TiviMate, sono in Impostazioni > Nomi di canali e gruppi.",
   "Your phone and this TV must be on the same network.  The code only works while this screen is open.": "Il telefono e questa TV devono essere sulla stessa rete.  Il codice funziona solo finché questa schermata è aperta.",
   "Your playlist is not changed.  Turn off to see the original names.": "La tua playlist non viene modificata.  Disattiva per vedere i nomi originali.",
   "Your problem report #": "La tua segnalazione #",
@@ -3831,7 +3827,6 @@ I18n.add('it', {
   "The buttons as they come, for LG's standard remote": "I tasti come sono di fabbrica, per il telecomando standard LG",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "I tasti per il telecomando che usi.  Il telecomando dell'app per telefono funziona con tutti.",
   "This box's remote": "Telecomando di questo box",
-  "TiviMate-style": "Stile TiviMate",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Quello che fanno i tasti colorati va su Menu, la stella, OK tenuto e Indietro tenuto",
   "{x}, changed": "{x}, modificato",
   "OK  plays it here, OK again for fullscreen": "OK  lo riproduce qui, OK di nuovo per lo schermo intero",
@@ -3853,5 +3848,7 @@ I18n.add('it', {
   "Categories that look like the other kind.  OK shows them.": "Categorie che sembrano dell'altro tipo.  OK le mostra.",
   "OK  fold away": "OK  comprimi",
   "OK  show them": "OK  mostrale",
-  "OK folds them away": "OK le comprime"
+  "OK folds them away": "OK le comprime",
+  "Classic": "Classico",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "I tuoi prefissi e suffissi sono in Impostazioni > Nomi di canali e gruppi."
 });

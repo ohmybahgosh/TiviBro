@@ -1388,7 +1388,6 @@ I18n.add('tr', {
   "Press Back twice to exit": "Çıkmak için Geri'ye iki kez basın",
   "Press any button": "Herhangi bir tuşa basın",
   "Press the button to learn": "Öğrenmek için tuşa basın",
-  "Preview first works like TiviMate: the first OK plays it in the corner window, the second goes fullscreen.": "Önce önizleme TiviMate gibi çalışır: ilk OK köşe penceresinde oynatır, ikincisi tam ekrana geçer.",
   "Preview first, then fullscreen": "Önce önizleme, sonra tam ekran",
   "Preview on the Channels screen": "Kanallar ekranında önizleme",
   "Profile details": "Profil ayrıntıları",
@@ -1670,7 +1669,6 @@ I18n.add('tr', {
   "Show options": "Seçenekleri göster",
   "Show or hide channels": "Kanalları göster veya gizle",
   "Show or hide channels…": "Kanalları göster veya gizle…",
-  "Show or hide each group in one list, like TiviMate.": "Her grubu tek bir listede göster veya gizle, TiviMate'teki gibi.",
   "Show scores": "Skorları göster",
   "Show stream details in the info panel": "Bilgi panelinde yayın ayrıntılarını göster",
   "Show the My teams group": "Takımlarım grubunu göster",
@@ -1999,7 +1997,6 @@ I18n.add('tr', {
   "TiviBro starts on the Channels screen, so it stays in the menu": "TiviBro Kanallar ekranında açılır, bu yüzden menüde kalır",
   "TiviBro uses Trakt but is not endorsed or certified by Trakt.": "TiviBro, Trakt'ı kullanır ancak Trakt tarafından onaylanmamış veya sertifikalandırılmamıştır.",
   "TiviBro will learn your providers again": "TiviBro sağlayıcılarınızı yeniden öğrenecek",
-  "TiviMate format, for example: US: , UK: , NOW |": "TiviMate biçimi, örneğin: US: , UK: , NOW |",
   "To the bottom": "En alta",
   "To the top": "En üste",
   "To turn this TV on from the phone, switch on Turn on via Wi-Fi in the TV's settings (General, Devices, External devices, or Connection, depending on the model).": "Bu TV'yi telefondan açmak için TV'nin ayarlarında Wi-Fi ile aç seçeneğini etkinleştirin (Genel, Cihazlar, Harici cihazlar veya modele göre Bağlantı).",
@@ -2220,7 +2217,6 @@ I18n.add('tr', {
   "Your lists are very big for this TV": "Listeleriniz bu TV için çok büyük",
   "Your local channels": "Yerel kanallarınız",
   "Your other playlists' channels always have their own section in the group list, under each playlist's name.  Here you choose where else they show up, with the channels of your first playlist, {x}.": "Diğer oynatma listelerinizin kanalları, grup listesinde her zaman her listenin adı altında kendi bölümünde yer alır.  Burada, ilk oynatma listenizin ({x}) kanallarıyla birlikte başka nerede görüneceklerini seçersiniz.",
-  "Your own prefixes and suffixes, TiviMate style, are under Settings > Channel and group names.": "Kendi önek ve sonekleriniz (TiviMate tarzı) Ayarlar > Kanal ve grup adları altında.",
   "Your phone and this TV must be on the same network.  The code only works while this screen is open.": "Telefonunuz ve bu TV aynı ağda olmalı.  Kod yalnızca bu ekran açıkken çalışır.",
   "Your playlist is not changed.  Turn off to see the original names.": "Oynatma listeniz değişmez.  Özgün adları görmek için kapatın.",
   "Your problem report #": "Sorun bildiriminiz #",
@@ -3831,7 +3827,6 @@ I18n.add('tr', {
   "The buttons as they come, for LG's standard remote": "Tuşların ilk hâli, LG'nin standart kumandası için",
   "The buttons for the remote you use.  The phone app's remote works with any of them.": "Kullandığınız kumandanın tuşları.  Telefon uygulamasının kumandası hepsiyle çalışır.",
   "This box's remote": "Bu kutunun kumandası",
-  "TiviMate-style": "TiviMate tarzı",
   "What the colour buttons do goes on Menu, the star, Hold OK and Hold Back": "Renkli tuşların yaptıkları Menü, yıldız, OK basılı tutma ve Geri basılı tutmaya geçer",
   "{x}, changed": "{x}, değiştirildi",
   "OK  plays it here, OK again for fullscreen": "OK  burada oynatır, tam ekran için yine OK",
@@ -3853,5 +3848,7 @@ I18n.add('tr', {
   "Categories that look like the other kind.  OK shows them.": "Diğer türe benzeyen kategoriler.  OK bunları gösterir.",
   "OK  fold away": "OK  daralt",
   "OK  show them": "OK  göster",
-  "OK folds them away": "OK bunları daraltır"
+  "OK folds them away": "OK bunları daraltır",
+  "Classic": "Klasik",
+  "Your own prefixes and suffixes are under Settings > Channel and group names.": "Kendi ön ve son eklerin Ayarlar > Kanal ve grup adları altında."
 });
