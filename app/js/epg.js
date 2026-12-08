@@ -155,6 +155,36 @@ var Epg = (function () {
     if (rg) out.push(rg);
     return out;
   }
+  /* ---------- matching a big list without freezing ----------
+     Matching the guide to the channels goes through every channel, and on a 51,000-channel list that held the
+     TV for 20 seconds after each start, the remote doing nothing.  These loops work in slices of SLICE_MS and
+     let the TV breathe between them, as the guide file reader does; a newer guide load (matchGen) stops an
+     older pass.  A short list still goes in one go. */
+  var SLICE_MS = 30, SYNC_MAX = 3000, matchGen = 0, keyMemo = {}, nameMemo = {};
+  // Calls fn(item, index) for each item, in order; resolves true when done, false when a newer pass began.
+  function eachSliced(list, fn, gen) {
+    var i = 0, n = list.length;
+    if (n <= SYNC_MAX) { for (; i < n; i++) fn(list[i], i); return Promise.resolve(gen === matchGen); }
+    return new Promise(function (done) {
+      function next() {
+        if (gen !== matchGen) { done(false); return; }
+        var stop = Date.now() + SLICE_MS;
+        for (; i < n; i++) {
+          fn(list[i], i);
+          if (gen !== matchGen) { done(false); return; }
+          if ((i & 63) === 63 && Date.now() > stop) { i++; break; }
+        }
+        if (i < n) setTimeout(next, 0); else done(true);
+      }
+      next();
+    });
+  }
+  // nameKeys, worked out once per name and pass (asking the guide and matching it both need every channel's).
+  function nameKeysOf(s) {
+    var k = String(s || '');
+    return keyMemo.hasOwnProperty(k) ? keyMemo[k] : (keyMemo[k] = nameKeys(k));
+  }
+  function passReset() { keyMemo = {}; nameMemo = {}; }
   function byName(map, ch) {
     var ks = nameKeys(Library.name(ch)).concat(nameKeys(ch.n));
     for (var i = 0; i < ks.length; i++) if (ks[i][0] !== '~' && ks[i][0] !== '^' && map[ks[i]]) return map[ks[i]];
@@ -1293,6 +1323,7 @@ var Epg = (function () {
   /* Starts the guide for a channel list: clears what was kept, then loads the guide sources and the public guide for
      the playlists that are on. */
   function init(lib, force) {
+    matchGen++; passReset();                                  // an older matching pass stops here
     cache.clear(); queue.length = 0; matched = {}; icons = {}; chList = []; status = { at: 0, sources: [] }; idPl = {}; alias = {}; statusOf = {};
     pubMatched = {}; pubList = []; pubStatus = null; pubGen++;
     var srcs = sources(), pub = pubOn(), gen = pubGen;
