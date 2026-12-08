@@ -583,7 +583,9 @@ function makePlexPage(K) {
        position isn't this title's.  Reporting it marked a Plex movie watched from another file's last minutes. */
     if (state !== 'stopped' && Views.vodMeta !== p.meta) { stopTimer(); playing = null; return; }
     var at = Math.round((Player.position || 0) * 1000), dur = p.item.duration || Math.round((Player.duration || 0) * 1000);
-    if (state !== 'stopped' && at === p.last) return;
+    /* Playing and nothing moved (a stall): nothing new to say.  Paused, it's said every 10 s all the same: Plex
+       takes a player that goes quiet for gone and ends its session, closing the connection under a long pause. */
+    if (state === 'playing' && at === p.last) return;
     p.last = at;
     Plex.call(p.item.server, '/:/timeline?ratingKey=' + p.item.ratingKey + '&key=' + encodeURIComponent('/library/metadata/' + p.item.ratingKey) + '&state=' + state + '&time=' + at + '&duration=' + dur + '&identifier=com.plexapp.plugins.library').catch(function () {});
     if (!p.scrobbled && dur && at >= dur * 0.9) { p.scrobbled = true; Plex.call(p.item.server, '/:/scrobble?identifier=com.plexapp.plugins.library&key=' + p.item.ratingKey).catch(function () {}); }

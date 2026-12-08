@@ -435,6 +435,16 @@ ok('#34: after a long pause the movie is opened again', t.logs.some(l => /Paused
 t.video.duration = 7200; t.feed(0, 4000); t.run(1500);
 ok('#34: at the same spot, playing', Math.abs(t.video.currentTime - 3000) < 3 && !t.video.paused, t.video.currentTime);
 
+// ---- #34 on the web player too: a movie through the built-in demuxer (a Plex file, say) paused for minutes ----
+t = setup();
+t.P.play({ n: 'Film', url: 'http://p/movie/u/p/7.ts' }, { live: false });
+t.video.duration = 7200; t.feed(0, 4000); t.run(2000);
+const k34 = t.last().kind, made34 = t.made.length;
+t.video.currentTime = 1200; t.run(500);
+t.P.setPaused(true); t.run(4 * 60000);
+t.P.setPaused(false);
+ok('#34: the web player opens a movie again after a long pause too (' + k34 + ')', k34 !== 'native' && t.logs.some(l => /opening the video again at 1\d{3}s/.test(l)) && t.made.length > made34, t.logs.slice(-3).join(' | '));
+
 // ---- seeking during a reconnect lands there once it is back ----
 t = setup();
 t.P.play({ n: 'Film', url: 'http://p/movie/u/p/9.mp4' }, { live: false });

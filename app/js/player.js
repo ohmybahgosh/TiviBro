@@ -2383,10 +2383,11 @@ var Player = (function () {
         start(token);
         return;
       }
-      /* A movie on the TV player paused for minutes: providers close quiet connections, and the link
-         they handed out can expire meanwhile.  Open it again at the same spot rather than find out
-         on play (issue #34). */
-      if (isFile() && st.kind === 'native' && st.started && st.pausedAt && Date.now() - st.pausedAt > LONG_PAUSE) {
+      /* A movie paused for minutes: providers and servers (Plex, Jellyfin) close quiet connections, and the
+         link they handed out can expire meanwhile.  Open it again at the same spot rather than play what was
+         buffered and then stall on a dead connection ("Reconnecting 1 / 8", issue #34).  Every player engine:
+         only the TV's own player did this, so a Plex file on the web player stalled after a long pause. */
+      if (isFile() && st.started && st.pausedAt && Date.now() - st.pausedAt > LONG_PAUSE) {
         cur.startAt = Math.max(0.1, position()); cur.pos = cur.startAt; cur.retries = 0;
         Log.info('player', 'Paused for ' + Math.round((Date.now() - st.pausedAt) / 1000) + 's; opening the video again at ' + Math.round(cur.startAt) + 's');
         start(token);
