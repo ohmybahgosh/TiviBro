@@ -88,7 +88,8 @@ var ProvStatus = (function () {
     told[h] = Date.now();
     var d = describe(h, s);
     if (typeof Log !== 'undefined') Log.warn('provider', d.title + ' (' + s.codes.join(', ') + ', ' + s.n + ' failed requests since ' + U.hhmm(s.since) + ')' + (d.netOk ? '; other sites answer, so the TV\'s internet works' : ''));
-    if (typeof U !== 'undefined' && U.toast) U.toast(T('Your provider has a problem, not TiviBro:') + '  ' + d.title + '.  ' + T('Settings > System > Provider status says what to tell them.'), 12000);
+    // A big card, long enough to read: what's wrong in plain words, and where to find what to tell them.
+    if (typeof U !== 'undefined' && U.toast) U.toast(d.title + '.  ' + d.text + '  ' + T('Settings > System > Provider status says what to tell them.'), 20000, { kind: 'warn', big: true, title: T('Your provider has a problem, not TiviBro') });
     emit();
   }
   function T(s) { return typeof I18n !== 'undefined' && I18n.t ? I18n.t(s) : s; }

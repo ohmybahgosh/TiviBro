@@ -71,14 +71,15 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   r = await ev(() => { Views.runAction('chnext', 'player'); const z = document.getElementById('zapSides'); return [z.querySelectorAll('.zs-card').length, !!z.querySelector('.zs-card.here'), [...z.querySelectorAll('.zs-key')].map((k) => k.textContent)]; });
   ok('zapping: five channel cards, CH − and CH + beside the one shown', r[0] === 5 && r[1] && r[2].join() === 'CH −,CH +', JSON.stringify(r));
   await page.waitForTimeout(5000);
-  // The quick menu in rows.  (A question the zap may have asked first, with the mock's recordings using its
-  // connections, is closed.)
+  // The quick menu: Quick actions, then the recent channels below.  (A question the zap may have asked first, with
+  // the mock's recordings using its connections, is closed.)
   await ev(() => { if (UI.modalOpen) UI.close(); Views.runAction('panel', 'player'); }); await page.waitForTimeout(800);
-  r = await ev(() => ({ titles: [...document.querySelectorAll('#qpanel .qp-row-title')].map((x) => x.textContent), boxes: document.querySelectorAll('#qpanel .qp-rowbox').length, caps: document.querySelectorAll('#qpanel .qp-hints kbd').length }));
-  ok('the quick menu: Playback and Channel rows, its buttons as key caps', r.titles[0] === 'Playback' && r.titles[1] === 'Channel' && r.boxes >= 2 && r.caps >= 4, JSON.stringify(r));
+  r = await ev(() => ({ titles: [...document.querySelectorAll('#qpanel .qp-row-title')].map((x) => x.textContent), rows: document.querySelectorAll('#qpanel .qp-actions').length, recent: document.querySelectorAll('#qpanel .qp-ch').length }));
+  ok('the quick menu: one row of Quick actions', r.titles[0] === 'Quick actions' && r.rows === 1, JSON.stringify(r));
+  const hadRecent = r.recent > 0;
   await ev(() => UI.press('down')); await page.waitForTimeout(300);
-  r = await ev(() => [...document.querySelectorAll('#qpanel .qp-rowbox')].map((b) => [...b.children].findIndex((c) => c.classList.contains('focus'))).concat(UI.modalOpen));
-  ok('...▼ goes to the Channel row', r[1] >= 0, JSON.stringify(r));
+  r = await ev(() => !!document.querySelector('#qpanel .qp-ch.focus'));
+  ok('...▼ goes to the recent channels when there are some', r === hadRecent, r);
   await ev(() => UI.press('back'));
 
   // The Movies home: ▲ from the first shelf onto the hero's buttons, ◀ ▶ along them, ▼ back.

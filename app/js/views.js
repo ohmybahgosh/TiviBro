@@ -2825,7 +2825,7 @@ var Views = (function () {
   function openPanel() {
     if (mode !== 'live' || !playing) { Player.togglePause(); osd(true); return; }
     $('osd').classList.add('hidden');
-    qp = { row: 0, col: 0, rows: [], titles: [], at: Date.now() };
+    qp = { row: 0, col: 0, rows: [qpActions(), qpRecents()], at: Date.now() };
     renderPanel();
     $('qpanel').classList.remove('hidden');
     UI.setHandler(panelKeys);
@@ -2838,24 +2838,10 @@ var Views = (function () {
     $('qpanel').classList.add('hidden');
     if (full) UI.setHandler(fullKeys);
   }
-  /* The quick menu's rows: what changes the playback (pause, record, sound, subtitles, picture) and what's about the
-     channel (guides, favorite, versions, sleep, stream info), each in the order Settings gives, then the recent
-     channels.  Empty rows are left out; the highlight stays on a row that's still there. */
-  var QP_PLAYBACK = { pause: 1, rec: 1, start: 1, audio: 1, dialog: 1, sync: 1, subs: 1, cc: 1, quality: 1, picture: 1 };
-  function qpRows() {
-    var acts = qpActions(), rec = qpRecents(), rows = [], titles = [];
-    var pb = acts.filter(function (x) { return QP_PLAYBACK[x.id]; }), ch = acts.filter(function (x) { return !QP_PLAYBACK[x.id]; });
-    if (pb.length) { rows.push(pb); titles.push('Playback'); }
-    if (ch.length) { rows.push(ch); titles.push('Channel'); }
-    if (rec.length) { rec.recent = true; rows.push(rec); titles.push('Recent channels'); }
-    qp.rows = rows; qp.titles = titles;
-    qp.row = Math.min(qp.row, Math.max(0, rows.length - 1));
-    qp.col = Math.min(qp.col, Math.max(0, (rows[qp.row] || []).length - 1));
-  }
   function renderPanel() {
     if (!qp) return;
     var el = $('qpanel'), c = playing, nn = c && Epg.nowNext(c), now = Date.now();
-    qpRows();
+    qp.rows[0] = qpActions();
     el.innerHTML = '';
     var head = U.el('div', 'qp-head');
     head.appendChild(U.el('span', 'n', (Store.settings.showNumbers ? c.num + '  ' : '') + L.name(c)));
@@ -2877,34 +2863,31 @@ var Views = (function () {
       bar.appendChild(fill);
     }
     el.appendChild(bar);
-    // The rows: Playback, Channel (qpRows), then Recent channels.  Each a box of its own that slides when it's full.
-    qp.rows.forEach(function (items, ri) {
-      el.appendChild(U.el('div', 'qp-row-title', T(qp.titles[ri])));
-      var box = U.el('div', (items.recent ? 'qp-recent' : 'qp-actions') + ' qp-rowbox');
-      items.forEach(function (it, i) {
-        var b;
-        if (items.recent) {
-          var x = it.ch; b = U.el('div', 'qp-ch' + (x.k === c.k ? ' on' : ''));
-          var lg = logoOf(x); if (lg) { var im = U.el('img'); im.src = lg; im._c = x; im.onerror = function () { logoFailed(this, this._c); }; b.appendChild(im); }
-          b.appendChild(U.el('span', 'nm', L.name(x)));
-          var n2 = Epg.nowNext(x); b.appendChild(U.el('span', 'pg', n2 && n2.now ? n2.now.t : L.groupName(x.g)));
-        } else {
-          b = U.el('div', 'qp-act');
-          var ic = U.el('span', 'i'); ic.innerHTML = '<svg viewBox="0 0 24 24" class="qico">' + (QP_ICONS[it.icon] || '') + '</svg>'; b.appendChild(ic);
-          b.appendChild(U.el('span', '', T(it.label)));
-          if (it.v) b.appendChild(U.el('span', 'v', T(it.v)));
-        }
-        hook(b, ri, i);
-        box.appendChild(b);
+    el.appendChild(U.el('div', 'qp-row-title', T('Quick actions')));
+    var r0 = U.el('div', 'qp-actions');
+    qp.rows[0].forEach(function (it, i) {
+      var b = U.el('div', 'qp-act' + (qp.row === 0 && qp.col === i ? ' focus' : ''));
+      var ic = U.el('span', 'i'); ic.innerHTML = '<svg viewBox="0 0 24 24" class="qico">' + (QP_ICONS[it.icon] || '') + '</svg>'; b.appendChild(ic);
+      b.appendChild(U.el('span', '', T(it.label)));
+      if (it.v) b.appendChild(U.el('span', 'v', T(it.v)));
+      hook(b, 0, i);
+      r0.appendChild(b);
+    });
+    el.appendChild(r0);
+    if (qp.rows[1].length) {
+      el.appendChild(U.el('div', 'qp-row-title', T('Recent channels')));
+      var r1 = U.el('div', 'qp-recent');
+      qp.rows[1].forEach(function (it, i) {
+        var x = it.ch, b = U.el('div', 'qp-ch' + (qp.row === 1 && qp.col === i ? ' focus' : '') + (x.k === c.k ? ' on' : ''));
+        var lg = logoOf(x); if (lg) { var im = U.el('img'); im.src = lg; im._c = x; im.onerror = function () { logoFailed(this, this._c); }; b.appendChild(im); }
+        b.appendChild(U.el('span', 'nm', L.name(x)));
+        var n2 = Epg.nowNext(x); b.appendChild(U.el('span', 'pg', n2 && n2.now ? n2.now.t : L.groupName(x.g)));
+        hook(b, 1, i);
+        r1.appendChild(b);
       });
-      el.appendChild(box);
-    });
-    // The buttons, as key caps (UI.hintBody).
-    var hk = U.el('div', 'qp-hints');
-    [['◀ ▶', T('move')], ['▲ ▼', T('switch row')], tl ? ['▲', T('timeline, at the top')] : null, ['OK', T('choose')], ['Back', T('close')]].forEach(function (h) {
-      if (!h) return; var sp = U.el('span'); UI.hintBody(sp, '', h[0] + '  ' + h[1]); hk.appendChild(sp);
-    });
-    el.appendChild(hk);
+      el.appendChild(r1);
+    }
+    el.appendChild(U.el('div', 'qp-row-title', T(tl ? '◀ ▶  move      ▲ ▼  switch row, ▲ at the top: timeline      OK  choose      Back  close' : '◀ ▶  move      ▲ ▼  switch row      OK  choose      Back  close')));
     focusPanel();
   }
   function hook(b, row, col) {
@@ -2917,11 +2900,11 @@ var Views = (function () {
     if (!qp) return true;
     if (a === 'ok' && Date.now() - qp.at < 400) return true;
     armPanel();
-    var rowItems = qp.rows[qp.row] || [];
+    var rowItems = qp.rows[qp.row];
     if (a === 'left') qp.col = Math.max(0, qp.col - 1);
     else if (a === 'right') qp.col = Math.min(rowItems.length - 1, qp.col + 1);
-    else if (a === 'down' && qp.row < qp.rows.length - 1) { qp.row++; qp.col = Math.min(qp.col, qp.rows[qp.row].length - 1); }
-    else if (a === 'up' && qp.row > 0) { qp.row--; qp.col = Math.min(qp.col, qp.rows[qp.row].length - 1); }
+    else if (a === 'down' && qp.rows[1].length && qp.row === 0) { qp.row = 1; qp.col = Math.min(qp.col, qp.rows[1].length - 1); }
+    else if (a === 'up' && qp.row === 1) { qp.row = 0; qp.col = Math.min(qp.col, qp.rows[0].length - 1); }
     // ▲ on the top row: the timeline (live pause, the rewind buffer or a recording), as ▲ does on the info bar.
     else if (a === 'up' && qp.row === 0 && canScrub()) { closePanel(); scrubStart(); return true; }
     else if (a === 'ok') { var it = rowItems[qp.col]; if (it) it.run(); return true; }
@@ -2932,10 +2915,10 @@ var Views = (function () {
   }
   // Moving along the panel only moves the highlight; the panel is built once per opening.
   function focusPanel() {
-    var el = $('qpanel'), rs = [].map.call(el.querySelectorAll('.qp-rowbox'), function (b) { return b.children; });
-    for (var r = 0; r < rs.length; r++) for (var i = 0; i < rs[r].length; i++) rs[r][i].classList.toggle('focus', qp.row === r && qp.col === i);
+    var el = $('qpanel'), rs = [el.querySelectorAll('.qp-act'), el.querySelectorAll('.qp-ch')];
+    for (var r = 0; r < 2; r++) for (var i = 0; i < rs[r].length; i++) rs[r][i].classList.toggle('focus', qp.row === r && qp.col === i);
     // More buttons than fit across: the row slides to keep the highlighted one in view.
-    var f = rs[qp.row] && rs[qp.row][qp.col], box = f && f.parentNode;
+    var f = rs[qp.row][qp.col], box = f && f.parentNode;
     if (box && box.scrollWidth > box.clientWidth) {
       var l = f.offsetLeft - box.offsetLeft, w = f.offsetWidth;
       if (l - box.scrollLeft < 0) box.scrollLeft = Math.max(0, l - 40);
@@ -4187,7 +4170,7 @@ var Guide = (function () {
     progMarquee();
   }
   /* The focused programme's title, when it doesn't fit its cell, scrolls across after a moment and
-     comes back (#8 in the ideas; ich0x in discussion #36).  Only that one: the rest stay still, cut off. */
+     comes back (#8 in the ideas; ich0x in discussion #36).  Only that one: the rest stay still, cut off with "…". */
   var pmT = 0, pmEl = null, pmStop = null;
   function progMarquee() {
     clearTimeout(pmT);
@@ -4199,8 +4182,9 @@ var Guide = (function () {
       if (!el) return;
       var box = el.parentNode, over = box.scrollWidth - box.clientWidth;     // (an inline element's own width reads 0)
       if (over <= 4) return;
-      pmEl = el; box.classList.add('mq');
-      pmStop = UI.marquee(el, over, { speed: 90, pause: 1600 });
+      // Cut with "…" while it rests at its start; whole, moving, in between.
+      pmEl = el;
+      pmStop = UI.marquee(el, over, { speed: 90, pause: 1600, moving: function (on) { box.classList.toggle('mq', on); } });
     }, 1100);
   }
   /* The details above the guide have a fixed height.  With a Series or Movie line, an episode title and

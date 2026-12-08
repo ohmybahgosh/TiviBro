@@ -221,17 +221,21 @@ var U = (function () {
     return WARN_RE.test(m) ? 'warn' : OK_RE.test(m) ? 'ok' : 'info';
   }
   /* A message: One look everywhere: an icon for the kind of message, the words, and a line along the bottom that runs out
-     as the message goes.  [o]: {kind: 'ok' | 'info' | 'warn', undo: fn}.  Without a kind it's guessed from the
+     as the message goes.  [o]: {kind: 'ok' | 'info' | 'warn', undo: fn, big: true, title: words}.  big: a larger card
+     in the middle of the screen, its title on a line of its own above the words (the provider's trouble: a small
+     line at the bottom was hard to read from the sofa).  Without a kind it's guessed from the
      English words (a failure warns, something done is ok).  With undo, and a remote with colour buttons, Yellow
      undoes it while the message shows (ui.js asks undoNow before the screen's own Yellow). */
   function toast(msg, ms, o) {
     var t = $('toast'); if (!t) return;
     ms = ms || 2600;
     var kind = toastKind(msg, o), text = typeof I18n !== 'undefined' ? I18n.t(msg) : msg;
-    t.className = 'toast t-' + kind; t.innerHTML = '';
+    t.className = 'toast t-' + kind + (o && o.big ? ' t-big' : ''); t.innerHTML = '';
     var ic = document.createElement('span'); ic.className = 't-ic';
     ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TOAST_ICON[kind] + '</svg>';
-    var tx = document.createElement('span'); tx.className = 't-tx'; tx.textContent = text;
+    var tx = document.createElement('span'); tx.className = 't-tx';
+    if (o && o.title) { var hb = document.createElement('b'); hb.className = 't-title'; hb.textContent = o.title; tx.appendChild(hb); }
+    tx.appendChild(document.createTextNode(text));
     t.appendChild(ic); t.appendChild(tx);
     undoFn = o && typeof o.undo === 'function' ? o.undo : null; undoUntil = undoFn ? Date.now() + ms : 0;
     if (undoFn && typeof Keymap !== 'undefined' && Keymap.colors && Keymap.colors()) {

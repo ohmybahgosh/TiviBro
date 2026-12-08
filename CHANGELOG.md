@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The quick menu is back to one row of buttons**, with your recent channels below it, as before alpha 290.  The Playback and Channel rows are gone.
+- **[All] A provider problem is a big notice in the middle of the screen**, with what's wrong in plain words, for 20 seconds (it was one small line at the bottom).
+- **[All] The guide's focused title keeps its "…" while it waits to scroll**: a long title cut mid-word at the cell's edge looked broken before it started moving.
+
 ## 0.6.0 (alpha 291, 2026-12-08)
 
 Pre-release: expect rough edges, and keep a backup before installing.

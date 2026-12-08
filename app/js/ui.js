@@ -580,14 +580,16 @@ var UI = (function () {
 
   /* Scrolling a line that doesn't fit (discussion #36): el moves left by `over` px, waits, comes back, again.
      Text in Japanese, Chinese or Korean steps a few characters at a time, which reads better than a glide.
-     Returns a stop function. */
+     o.moving(on), when given, is told when the line starts moving and when it is back at its start, so the line
+     can keep its "…" while it rests (the guide's focused title looked cut off mid-word).  Returns a stop function. */
   var CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]/;
   function marquee(el, over, o) {
     o = o || {};
     var t = 0, speed = o.speed || 85, pause = o.pause || 1600, stepped = CJK.test(el.textContent || '');
     var fs = parseFloat(getComputedStyle(el).fontSize) || 24, step = fs * 3;
-    function back() { el.style.transition = 'none'; el.style.transform = ''; t = setTimeout(go, pause); }
+    function back() { el.style.transition = 'none'; el.style.transform = ''; if (o.moving) o.moving(false); t = setTimeout(go, pause); }
     function go() {
+      if (o.moving) { o.moving(true); void el.offsetWidth; }       // laid out as it moves before the transition starts
       if (!stepped) {
         var secs = Math.max(2, over / speed);
         el.style.transition = 'transform ' + secs + 's linear'; el.style.transform = 'translateX(-' + over + 'px)';
@@ -602,7 +604,7 @@ var UI = (function () {
       })();
     }
     t = setTimeout(go, o.delay || 0);
-    return function () { clearTimeout(t); el.style.transition = 'none'; el.style.transform = ''; };
+    return function () { clearTimeout(t); el.style.transition = 'none'; el.style.transform = ''; if (o.moving) o.moving(false); };
   }
 
   return {

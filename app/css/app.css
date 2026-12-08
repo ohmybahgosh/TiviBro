@@ -481,6 +481,14 @@ kbd.kc{display:inline-block;min-width:34px;padding:1px 9px;margin-right:4px;bord
 .osd-keys kbd.kc{background:rgba(29,37,64,.9)}
 /* Full screen: near the top, clear of the subtitles (discussion #35) and below the buffer pill. */
 body.full .toast{bottom:auto;top:118px}
+/* A big message (U.toast big): the provider's trouble, in the middle of the screen and large enough to read from the
+   sofa, its title on a line of its own. */
+.toast.t-big,body.full .toast.t-big{top:50%;bottom:auto;transform:translate(-50%,-50%);max-width:1240px;width:76%;padding:34px 44px 38px 34px;font-size:32px;line-height:1.35;align-items:flex-start;gap:28px;border-width:3px;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.toast.t-big .t-ic{width:72px;height:72px;border-radius:18px}
+.toast.t-big .t-ic svg{width:40px;height:40px}
+.toast.t-big .t-tx{white-space:normal}
+.toast .t-title{display:block;font-size:40px;font-weight:800;margin-bottom:10px}
+.toast.t-big .t-line{height:5px}
 
 /* ---------- v0.2 additions ---------- */
 .row .tag{min-width:20px;text-align:right}
@@ -706,10 +714,8 @@ body:not(.nav-hidden) #viewGuide .guide-groups{left:96px}
 .qp-bar.tl .r{position:absolute;bottom:-7px;height:4px;background:var(--air);border-radius:2px}
 .qp-bar.tl .d{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
 .qp-row-title{font-size:22px;color:var(--muted);margin:0 0 12px}
-.qp-actions{display:flex;gap:14px;flex-wrap:nowrap;margin-bottom:20px}
+.qp-actions{display:flex;gap:14px;flex-wrap:nowrap;margin-bottom:28px}
 /* The quick menu's buttons, as key caps (views.js renderPanel). */
-.qp-hints{display:flex;gap:30px;margin-top:18px;font-size:21px;color:var(--muted)}
-.qp-hints span{white-space:pre}
 .qp-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:150px;height:96px;padding:0 18px;border-radius:14px;background:var(--panel);font-size:21px;text-align:center}
 /* One line for the name: a longer one (French, Russian) makes the button wider, not two lines that pushed the
    value ("30s", "until 8:30pm") out of the button. */

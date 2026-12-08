@@ -10,7 +10,7 @@ const ctx = { console, Math, JSON, Object, Array, String, RegExp, Promise, Error
   Date: class extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } },
   Store: { loaded: () => [{ id: 'p1', type: 'xtream', server: 'https://tv.example.com', user: 'bob', pass: 'pw' }] },
   Source: { account: { status: 'Active', exp: '2026-11-19', active: 0, max: 4 } },
-  U: { toast: (m) => toasts.push(m), hhmm: (t) => new Date(t).toISOString().slice(11, 16), request: () => ({ promise: Promise.resolve('') }) },
+  U: { toast: (m, ms, o) => toasts.push((o && o.big ? '[big] ' : '') + (o && o.title ? o.title + ': ' : '') + m), hhmm: (t) => new Date(t).toISOString().slice(11, 16), request: () => ({ promise: Promise.resolve('') }) },
   Log: { warn: (s, m) => logs.push(m) }, Net: { port: 47811 } };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js/provstatus.js'), 'utf8') + ';this.P = ProvStatus;', ctx);
@@ -26,7 +26,7 @@ P.note(api, false, 522, 'api'); step(20000); P.note(api, false, 523, 'api'); ste
 ok('two failures are not an outage yet', !P.now().length && !toasts.length);
 P.note(live(10525), false, 523, 'stream'); step(1000);
 const d = P.now()[0] || {};
-ok('three from the provider with nothing going through: it says so, once', d.host === 'tv.example.com' && /Cloudflare/.test(d.title) && toasts.length === 1 && /not TiviBro/.test(toasts[0]), JSON.stringify(d).slice(0, 200) + ' ' + toasts.join(' | '));
+ok('three from the provider with nothing going through: it says so, once', d.host === 'tv.example.com' && /Cloudflare/.test(d.title) && toasts.length === 1 && /^\[big\] .*not TiviBro/.test(toasts[0]), JSON.stringify(d).slice(0, 200) + ' ' + toasts.join(' | '));
 ok('and that the TV\'s internet works (other sites answered)', d.netOk === true);
 ok('the message for the provider: when, what failed, the codes, the internet works, the account', /Since /.test(d.tell) && /channel list, guide and streams/.test(d.tell) && /HTTP 522/.test(d.tell) && /HTTP 523/.test(d.tell) &&
   /origin server/.test(d.tell) && /internet connection works/.test(d.tell) && /0 of 4 connections/.test(d.tell) && /2026-11-19/.test(d.tell), d.tell);
