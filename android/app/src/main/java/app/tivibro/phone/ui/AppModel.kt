@@ -837,6 +837,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /* ---------- reminders and restore points on the TV ---------- */
 
+    /** The TV's reminders asked again a moment from now, for the phone's notifications (after the editor closes: a
+        watchlist change there adds or drops reminders on the TV).  Quietly: a TV that doesn't answer is tried later. */
+    fun remindersSoon(id: String) = viewModelScope.launch { delay(2500); runCatching { reminders(id) } }
+
     /** The reminders still to come ([op] list), or cancel one ([op] cancel, with [k] and [start]) or all ([op] clear).
         Returns what the TV said and the list after. */
     suspend fun reminders(id: String, op: String = "list", k: String = "", start: Long = 0): Pair<String, List<Reminder>> {

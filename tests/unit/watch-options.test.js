@@ -51,5 +51,11 @@ const titles = () => W.upcoming().map(r => r.p.t).join(' | ');
   ok('the option is gone from the word', !('d' in edits.watchlist[0]));
   W.setOpt('Lions', 'nope', true);
   ok('an unknown option is ignored', !('nope' in edits.watchlist[0]));
+
+  // Removing a word: its reminders go, and the TV's alerts and the phone are told at once (Remind.sync).
+  edits.reminders.push({ k: 'fox', s: NOW + 2 * H, e: NOW + 3 * H, t: 'NFL Football', w: 'Lions' });
+  let synced = 0; c.Remind.sync = () => { synced++; };
+  W.remove('Lions');
+  ok('removing a word takes its reminders and syncs them at once', !edits.reminders.some(r => r.w === 'Lions') && synced === 1, JSON.stringify({ synced, left: edits.reminders.map(r => r.w || r.k) }));
   if (fails) { console.error(fails + ' failed'); process.exit(1); }
 })();

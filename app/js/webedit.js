@@ -300,8 +300,11 @@ var WebEdit = (function () {
           return out;
         });
       var words = {}; e.watchlist.forEach(function (w) { words[w.q] = 1; });
+      var had = (e.reminders || []).length;
       e.reminders = (e.reminders || []).filter(function (r) { return !r.w || words[r.w] || /^team:/.test(r.w); });
-      setTimeout(function () { Watch.scan(false); }, 500);
+      // A word taken off takes its reminders: the TV's alerts and the phone's notifications are told at once.
+      var dropped = e.reminders.length < had;
+      setTimeout(function () { Watch.scan(false); if (dropped && typeof Remind !== 'undefined' && Remind.sync) Remind.sync(true); }, 500);
     }
     // Smart clean-up steps you chose to skip: { country: 1, dupes: 1, ... }.
     if (obj(ed.toolSkip)) { e.toolSkip = {}; Object.keys(ed.toolSkip).forEach(function (k) { if (/^[a-z]{2,12}$/.test(k) && ed.toolSkip[k]) e.toolSkip[k] = 1; }); }

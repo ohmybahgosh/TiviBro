@@ -26,6 +26,7 @@ import androidx.activity.viewModels
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
@@ -351,6 +352,9 @@ private fun App(model: AppModel, link: MutableStateFlow<String?>, shared: Mutabl
             val page = e.arguments?.getString("page").orEmpty()
             val tv = model.tv(id)
             if (tv == null) { LaunchedEffect(Unit) { nav.popBackStack() }; return@composable }
+            /* Leaving the editor: the phone's reminder notifications follow the TV's list again at once, as a watchlist
+               word removed there takes the reminders it set with it (else they waited for the next sync). */
+            DisposableEffect(id) { onDispose { model.remindersSoon(id) } }
             EditorScreen(name = tv.name, host = tv.host, load = { progress -> model.editorUrl(id, progress) }, onBack = { nav.popBackStack() }, say = { model.say(it) },
                 keeper = remember(id) { model.editorKeeper(id) }, page = page,
                 // The editor's My media, Backups, Reminders or Settings: close the editor and open the phone's own screen.

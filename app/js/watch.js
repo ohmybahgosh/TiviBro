@@ -163,6 +163,8 @@ var Watch = (function () {
     // Reminders it set for programmes still to come go with it.
     Store.edits.reminders = Store.edits.reminders.filter(function (r) { return r.w !== q; });
     Store.saveEdits();
+    // The TV's alerts and the phone's notifications follow at once (the helper's list; the phone asks it).
+    if (typeof Remind !== 'undefined' && Remind.sync) Remind.sync(true);
   }
 
   /* Team reminders that aren't games: an earlier TiviBro (alpha 45 to 48) set reminders for team

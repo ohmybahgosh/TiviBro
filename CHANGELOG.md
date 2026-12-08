@@ -5,6 +5,7 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[All] Remote profiles**: Settings > Remote and buttons starts with Remote profile, a whole set of buttons at once: the device's own remote, Magic Remote, Box remote with no colour buttons, TiviMate-style (OK opens the channel list) and Minimal / kids (channels and little else).  The order suits the device, and the one that fits the connected remote is marked, so a box with a Magic Remote paired lists that first.  Picking one asks before it replaces buttons you changed.
+- **[All] [Phone app] A watchlist word removed takes its reminders off the phone at once**: removing it from the phone's editor left the reminders it set on the phone (and the TV's alerts) until the next sync, up to 15 minutes later.
 - **[All] Zapping shows a strip of channel cards**: with CH + and CH −, the channel shown in the middle and two each side, with their logos and what's on, above the info bar.
 - **[All] The quick menu in rows**: Playback, Channel, then your recent channels, so the buttons no longer run off the edge.  Its button hints are key caps.
 - **[All] Recordings**: how full the drive is, in parts (recordings, downloads, the rest) with a key, a red line on what's recording now and a green one with the percentage on a download.
