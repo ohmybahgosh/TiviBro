@@ -7,11 +7,11 @@ const src = fs.readFileSync('app/js/epg.js', 'utf8');
 const ast = acorn.parse(src, { ecmaVersion: 2016 });
 const body = ast.body.find((n) => n.type === 'VariableDeclaration').declarations[0].init.callee.body.body;
 const names = ['listHash', 'matchPrint', 'shownPrint', 'loadMatch', 'saveMatch', 'ingest', 'matchNames', 'byNameKeys', 'nameOf', 'eachSliced', 'nameKeysOf', 'passReset',
-  'hiddenTest', 'nameKeys', 'norm', 'unprefixed', 'tagCountry', 'regional', 'P', 'given', 'stem', 'fits', 'doubts', 'untangle'];
+  'hiddenTest', 'nameKeys', 'norm', 'unprefixed', 'tagCountry', 'regional', 'P', 'given', 'stem', 'fits', 'doubts', 'untangle', 'recentKeys', 'shownState', 'shownChanged', 'rematchShown'];
 const found = body.filter((n) => n.type === 'FunctionDeclaration' && names.includes(n.id.name));
 const code = found.map((n) => src.slice(n.start, n.end)).join('\n') +
   '\nvar matchGen = 1, keyMemo = {}, nameMemo = {}, SLICE_MS = 30, SYNC_MAX = 3000, doubt = {}, cache = new Map(), idPl = {}, alias = {}, findMemo = {},' +
-  ' icons = {}, chList = [], status = {}, statusOf = {}, matched = {}, lastMatches = {}, lastEvents = {}, lastShown = "", shownTimer = null, prepared = {}, MATCH_V = "m1";' +
+  ' icons = {}, chList = [], status = {}, statusOf = {}, matched = {}, lastMatches = {}, lastEvents = {}, lastShown = "", shownTimer = null, prepared = {}, MATCH_V = "m1", guides = "", xmlReady = false;' +
   '\nvar U = { hash: function (s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 0x01000193) >>> 0; } return h.toString(36); } };';
 
 let fails = 0;
@@ -26,7 +26,7 @@ const CHANS = () => [
 // A fresh page per case.  e1 is an event channel showing "ARTE" now; the store is a Map, or one that fails.
 function world(opts) {
   const o = opts || {}, store = new Map();
-  const c = { Date, Map, setTimeout, JSON, Object, Log: { info() {}, debug() {} }, names: 0, store,
+  const c = { Date, Map, setTimeout, clearTimeout, JSON, Object, Log: { info() {}, debug() {} }, names: 0, store,
     Events: { shortNames: (ch) => ch.k === 'e1', of: (ch) => (ch.k === 'e1' ? { short: 'ARTE' } : null) },
     Store: { playlist: { id: 'main', nameMatch: true, epgDays: 1 }, settings: {},
       edits: { epgMap: {}, renames: {}, hiddenGroups: { x9: 1 }, hiddenChannels: {}, custom: [{ id: 'c_fav', items: [] }], groupMerge: {} },
@@ -111,6 +111,63 @@ check('a full pass remembers its matching for the next start', () => {
     assert.deepStrictEqual(m.matched, JSON.parse(JSON.stringify(c.matched)));
     assert.deepStrictEqual(m.events, ['e1']);
   }));
+});
+// A long list whose pass yields, and an edit made between two of its slices.
+function editMidPass(edit) {
+  const many = CHANS().concat(Array.from({ length: 5000 }, (_, i) => ({ k: 'z' + i, n: 'ZDF ' + i, g: 'x1' }))), c = world({ chans: many });
+  // (the list hash first, as loadXml does; the edit lands inside the matching pass after it)
+  return c.listHash('', 1).then((lh) => {
+    let tick = 0, edited = false;
+    c.Date = { now: () => ++tick };
+    c.setTimeout = (fn, ms) => setTimeout(() => { if (!edited) { edited = true; edit(c); } fn(); }, ms);
+    vm.runInContext('Date = this.Date; setTimeout = this.setTimeout', c);
+    return c.ingest(guide(c, 100), c.Store.playlist, null, lh).then(() => assert.ok(edited, 'the pass never yielded')).then(() => ({ c, lh }));
+  });
+}
+check('an unhide during a pass is not remembered as if it were in it, and is matched once the pass is through', () =>
+  editMidPass((c) => { delete c.Store.edits.hiddenGroups.x9; }).then(({ c }) => c.loadMatch('main').then((m) => {
+    assert.strictEqual(m, null, 'remembered a matching made before the unhide');
+    assert.ok(c.shownTimer, 'no re-match asked for');
+  })));
+check('a rename during a pass is not remembered either', () =>
+  editMidPass((c) => { c.Store.edits.renames.a3 = 'ZDF'; }).then(({ c }) => c.loadMatch('main').then((m) => assert.strictEqual(m, null))));
+check('what is remembered is a copy, not the matching in use', () => {
+  const c = world(), g = guide(c, 100);
+  let later = null;
+  c.Store.bigSet = (k, v) => new Promise((r) => setTimeout(() => { later = JSON.stringify(v); r(); }, 5));
+  return c.listHash('', 1).then((lh) => c.ingest(g, c.Store.playlist, null, lh)).then(() => {
+    c.matched.zz = 'picked.later';
+    return new Promise((r) => setTimeout(r, 20));
+  }).then(() => assert.ok(later && later.indexOf('picked.later') < 0, later));
+});
+check("another playlist's remembered matching is not used when the first playlist's guide changed", () => {
+  const c = world(), o1 = { id: 'o1', nameMatch: true, epgDays: 1 };
+  return c.listHash('o1', 1).then((lh) => c.ingest(guide(c, 100), c.Store.playlist, null, null)
+    .then(() => c.ingest(guide(c, 100), o1, null, lh))
+    .then(() => c.loadMatch('o1'))
+    .then((hit) => {
+      assert.ok(hit, 'nothing remembered for o1');
+      c.names = 0;
+      return c.ingest(guide(c, 200), c.Store.playlist, null, null).then(() => c.ingest(guide(c, 100), o1, hit, lh));
+    }).then(() => assert.ok(c.names >= 1, 'o1 reused a matching made beside another guide')));
+});
+check('a recently watched channel changes nothing remembered, and is matched afresh on a remembered start', () => {
+  const c = world();
+  return firstStart(c, guide(c, 100)).then((print) => {
+    c.Store.edits.recent = ['h1'];
+    return printOf(c).then((p2) => {
+      assert.strictEqual(p2, print);
+      return c.loadMatch('main');
+    });
+  }).then((hit) => c.ingest(guide(c, 100), c.Store.playlist, hit).then(() => assert.strictEqual(c.matched.h1, 'cnn.us')));
+});
+check('a load a newer one replaced leaves the matching alone', () => {
+  const c = world();
+  c.matched = { keep: 'me' };
+  return c.ingest(guide(c, 100), c.Store.playlist, null, null, 0).then((ok) => {
+    assert.strictEqual(ok, false);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(c.matched)), { keep: 'me' });
+  });
 });
 check('storage failing means no stored match, never an error', () => {
   return world({ broken: true }).loadMatch('main').then((hit) => assert.strictEqual(hit, null));

@@ -54,5 +54,11 @@ check('All channels includes hidden groups: hidden groups come back, hidden chan
   assert.strictEqual(h(ch('k1', 'x1')), false);
   assert.strictEqual(h(ch('k2', 'x2')), true);
 });
+check('a recently watched channel keeps it (Recent shows it), for every profile', () => {
+  const h = hidden({ hiddenGroups: { x1: 1 }, recent: ['k1'], 'recent@kid1': ['k2'] });
+  assert.strictEqual(h(ch('k1', 'x1')), false);
+  assert.strictEqual(h(ch('k2', 'x1')), false);
+  assert.strictEqual(h(ch('k3', 'x1')), true);
+});
 if (fails) { console.error(fails + ' failed'); process.exit(1); }
 console.log('all hidden-channel checks passed');

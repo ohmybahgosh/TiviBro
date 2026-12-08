@@ -162,18 +162,24 @@ var Epg = (function () {
      older pass.  A short list still goes in one go. */
   var SLICE_MS = 30, SYNC_MAX = 3000, matchGen = 0, keyMemo = {}, nameMemo = {};
   // Calls fn(item, index) for each item, in order; resolves true when done, false when a newer pass began.
+  // A throw in fn rejects (a short list too), so the guide load fails as before instead of waiting forever.
   function eachSliced(list, fn, gen) {
     var i = 0, n = list.length;
-    if (n <= SYNC_MAX) { for (; i < n; i++) fn(list[i], i); return Promise.resolve(gen === matchGen); }
-    return new Promise(function (done) {
+    if (n <= SYNC_MAX) {
+      try { for (; i < n; i++) fn(list[i], i); } catch (e) { return Promise.reject(e); }
+      return Promise.resolve(gen === matchGen);
+    }
+    return new Promise(function (done, fail) {
       function next() {
         if (gen !== matchGen) { done(false); return; }
         var stop = Date.now() + SLICE_MS;
-        for (; i < n; i++) {
-          fn(list[i], i);
-          if (gen !== matchGen) { done(false); return; }
-          if ((i & 63) === 63 && Date.now() > stop) { i++; break; }
-        }
+        try {
+          for (; i < n; i++) {
+            fn(list[i], i);
+            if (gen !== matchGen) { done(false); return; }
+            if ((i & 63) === 63 && Date.now() > stop) { i++; break; }
+          }
+        } catch (e) { fail(e); return; }
         if (i < n) setTimeout(next, 0); else done(true);
       }
       next();
@@ -186,7 +192,7 @@ var Epg = (function () {
   }
   function passReset() { keyMemo = {}; nameMemo = {}; }
   /* Whether nobody sees a channel, for any profile: its group hidden (and no copy in a shown group of yours, any
-     profile's Favorites or a group it was added to), or the channel itself hidden.  The same rules as the channel
+     profile's Favorites, a group it was added to or Recent), or the channel itself hidden.  The same rules as the channel
      lists (Library.shownAnywhere) without the Kids profile, so switching profile changes nothing here.  Such
      channels are matched by guide id only, never by name, and not looked up in the public guide.  The sets are
      built once per call; the test it returns is cheap per channel. */
@@ -196,6 +202,8 @@ var Epg = (function () {
     function keep(k) { kept[k] = 1; }
     (e.custom || []).forEach(function (g) { if (g && !hg[g.id]) (g.items || []).forEach(keep); });
     Object.keys(e).forEach(function (f) { if (f.indexOf('favs@') === 0 && Array.isArray(e[f]) && !hg.c_fav) e[f].forEach(keep); });
+    // Recent shows the channels you watched, their group hidden or not (each profile its own).
+    Object.keys(e).forEach(function (f) { if ((f === 'recent' || f.indexOf('recent@') === 0) && Array.isArray(e[f])) e[f].forEach(keep); });
     Object.keys(e.groupAdd || {}).forEach(function (g) { if (!hg[g]) e.groupAdd[g].forEach(keep); });
     var groups = !s.allHidden;
     return function (ch) { return !!hc[ch.k] || (groups && !!hg[Library.homeOf(ch)] && !kept[ch.k]); };
@@ -779,27 +787,38 @@ var Epg = (function () {
   /* Channels matched to a guide by name: in slices (eachSliced), only those someone sees (hiddenTest), into a new
      map the caller swaps in once it is through; null when a newer guide load began meanwhile. */
   var lastMatches = {}, lastEvents = {};  // each playlist's guide name map and event channels ('' the first playlist)
+  var guides = '';                     // the guides matched so far this start, in order (sig|at;...)
   /* hit: the matching remembered from an earlier start with this very guide and nothing else changed (loadMatch);
-     only its event channels are matched again then (their names come from the event). */
-  function matchNames(c, other, hit) {
-    var out = {}, hidden = hiddenTest(), ev = [], evOn = typeof Events !== 'undefined', again = null, k;
+     only event channels (their names come from the event, which moves on) and Recent's channels (Recent changes
+     at every channel change, so it is no part of the fingerprint) are matched again then.  lh: the list's listHash,
+     for the fingerprint, taken as the pass begins.  Resolves { out, print, still } (still: nothing the matching
+     depends on changed meanwhile), or null when a newer guide load began. */
+  function matchNames(c, pl, other, hit, gen, lh) {
+    passReset();                                                       // names as they are now, not as at the request
+    var out = {}, hidden = hiddenTest(), ev = [], evOn = typeof Events !== 'undefined', again = null, k, shown = shownState();
+    var print = lh == null ? null : matchPrint(pl, lh);
     lastMatches[other] = c.matches || {};
     if (hit) {
       for (k in hit.matched) out[k] = hit.matched[k];
-      again = {}; (hit.events || []).forEach(function (x) { again[x] = 1; delete out[x]; });
+      again = recentKeys();
+      (hit.events || []).forEach(function (x) { again[x] = 1; });
+      for (k in again) delete out[k];
     }
     return eachSliced(Library.data.channels, function (ch) {
-      if (again && !again[ch.k]) return;
-      if ((ch.p || '') !== other || hidden(ch) || (given(ch) && cache.has(ch.epg))) return;
+      if ((ch.p || '') !== other) return;
+      if (again && !again[ch.k] && !(evOn && Events.shortNames(ch) && !hidden(ch) && Events.of(ch))) return;
+      if (hidden(ch) || (given(ch) && cache.has(ch.epg))) return;
       if (evOn && Events.shortNames(ch) && Events.of(ch)) ev.push(ch.k);
       var id = byNameKeys(c.matches, nameKeysOf(nameOf(ch)), nameKeysOf(ch.n));
       if (id && !(doubt[ch.k] && id === ch.epg)) out[ch.k] = id;      // not back to the id it was doubted for
-    }, matchGen).then(function (done) {
+    }, gen).then(function (done) {
       passReset();
       if (!done) return null;
-      lastEvents[other] = again ? hit.events || [] : ev;
-      lastShown = shownPrint();
-      return out;
+      lastEvents[other] = ev;
+      lastShown = shown;                                               // what this pass saw: a change since is re-matched
+      var still = shownState() === shown && (print == null || print === matchPrint(pl, lh));
+      if (!still) shownChanged();
+      return { out: out, print: print, still: still };
     });
   }
 
@@ -815,7 +834,7 @@ var Epg = (function () {
   function rematchShown() {
     shownTimer = null;
     if (!xmlReady || !lastShown || !(Library.data && Library.data.channels)) return;
-    var now = shownPrint();
+    var now = shownState();
     if (now === lastShown) return;
     lastShown = now;
     var hidden = hiddenTest(), add = {};
@@ -857,6 +876,14 @@ var Epg = (function () {
     var mine = (e.custom || []).map(function (g) { return [g.id, g.items]; });
     return U.hash(JSON.stringify([e.hiddenGroups || {}, e.hiddenChannels || {}, e.groupMerge || {}, mine, favs, e.groupAdd || {}, !!s.showHidden, !!s.allHidden]));
   }
+  // The channels in Recent, every profile's (a map of keys).
+  function recentKeys() {
+    var e = Store.edits || {}, out = {};
+    Object.keys(e).forEach(function (f) { if ((f === 'recent' || f.indexOf('recent@') === 0) && Array.isArray(e[f])) e[f].forEach(function (k) { out[k] = 1; }); });
+    return out;
+  }
+  // Who sees what, Recent included: a change of it means channels to match (rematchShown).
+  function shownState() { return shownPrint() + '.' + U.hash(Object.keys(recentKeys()).sort().join()); }
   // Everything a playlist's matching depends on besides the guide itself.  list: listHash.
   function matchPrint(pl, list) {
     var e = Store.edits || {};
@@ -877,13 +904,20 @@ var Epg = (function () {
      (which starts everything afresh).  Its programmes are in at once; the name matching follows (matchNames).
      hit: a remembered matching (loadMatch) for this guide and list; lh: the list's listHash, to remember a new
      matching for the next start.  Resolves false when a newer guide load began meanwhile. */
-  function ingest(c, pl, hit, lh) {
-    if (hit && hit.guide !== c.sig + '|' + c.at) hit = null;          // remembered for another guide: match again
-    function keep(out, other) {
-      if (hit || lh == null) return;
-      saveMatch(pl.id, { print: matchPrint(pl, lh), guide: c.sig + '|' + c.at, matched: out, events: lastEvents[other] || [], asked: (prepared[pl.id] || {}).asked || [] });
-    }
+  function ingest(c, pl, hit, lh, gen) {
+    if (gen === undefined) gen = matchGen;
+    if (gen !== matchGen) return Promise.resolve(false);              // a newer guide load began meanwhile
     var t = Date.now(), other = pl && pl.id !== P().id ? pl.id : '', k;
+    // The guides matched before this one count too: a channel with an id one of them has isn't matched by name.
+    guides = (other ? guides + ';' : '') + c.sig + '|' + c.at;
+    var gid = guides;
+    if (hit && hit.guide !== gid) hit = null;                         // remembered beside other guides: match again
+    // Kept for the next start: a copy (the matching in use changes on), and only when nothing changed during the pass.
+    function keep(r) {
+      if (hit || !r.still || r.print == null) return;
+      var copy = {}; for (var mk in r.out) copy[mk] = r.out[mk];
+      saveMatch(pl.id, { print: r.print, guide: gid, matched: copy, events: lastEvents[other] || [], asked: (prepared[pl.id] || {}).asked || [] });
+    }
     if (other) {
       findMemo = {};
       var mine = alias[other] || (alias[other] = {});
@@ -898,10 +932,10 @@ var Epg = (function () {
       statusOf[other] = { at: c.at || 0, sources: c.report || [] };
       doubts();
       if (!(c.matches && pl.nameMatch)) return Promise.resolve(true);
-      return matchNames(c, other, hit).then(function (out) {
-        if (!out) return false;
-        keep(out, other);
-        for (var mk in out) matched[mk] = out[mk];
+      return matchNames(c, pl, other, hit, gen, lh).then(function (r) {
+        if (!r) return false;
+        keep(r);
+        for (var mk in r.out) matched[mk] = r.out[mk];
         return true;
       });
     }
@@ -914,10 +948,10 @@ var Epg = (function () {
     // Name matches arrive as normalised-name -> guide id; map them back onto channels (another playlist's are
     // matched by its own guide).
     if (!(c.matches && P().nameMatch)) { matched = {}; return Promise.resolve(true); }
-    return matchNames(c, '', hit).then(function (out) {
-      if (!out) return false;
-      keep(out, '');
-      matched = out;
+    return matchNames(c, pl || P(), '', hit, gen, lh).then(function (r) {
+      if (!r) return false;
+      keep(r);
+      matched = r.out;
       return true;
     });
   }
@@ -1200,6 +1234,7 @@ var Epg = (function () {
   var prepared = {};
   // Works out playlist p's guide request unless it is already (a remembered matching skips it); false if stopped.
   function needW(p, gen) {
+    if (gen !== matchGen) return Promise.resolve(false);
     if (prepared[p.id] && prepared[p.id].w) return Promise.resolve(true);
     return wantedSliced(p, gen).then(function (w) {
       if (!w) return false;
@@ -1244,14 +1279,14 @@ var Epg = (function () {
         lh = h;
         return loadMatch(p.id);
       }).then(function (m) {
-        if (lh === null) return null;
+        if (lh === null || gen !== matchGen) return null;              // (a newer load began while it was read)
         hit = m && m.print === matchPrint(p, lh) ? m : null;
         prepared[p.id] = hit ? { w: null, asked: hit.asked || [] } : null;   // never an older load's request
         if (hit) { Log.info('epg', 'Channels matched to the guide as at the last start: nothing they depend on changed'); return ca; }
         return needW(p, gen).then(function (ok) { return ok ? ca : null; });
       });
     }).then(function (ca) {
-      if (!ca) return;
+      if (!ca || gen !== matchGen) return;
       var c = ca[0], a = ca[1], asked = prepared[p.id].asked, added = 0;
       if (a && a.sig === sig && a.h) added = addedSince(a.h, asked);
       else if (c && c.sig === sig) Store.idbSet(akey, { sig: sig, h: asked });     // first time: the list as it is now
@@ -1268,7 +1303,7 @@ var Epg = (function () {
       var stale = !c || c.sig !== sig || added > 0 || (hours > 0 && age > hours * 3600e3) || (hours === -1 && !(loadXml.didStart || {})[p.id]);
       (loadXml.didStart = loadXml.didStart || {})[p.id] = true;
       if (!(c && c.sig === sig)) return decide();
-      return ingest(c, p, hit, lh).then(function (ok) { if (!ok) return; xmlReady = true; emit(null); return decide(); });
+      return ingest(c, p, hit, lh, gen).then(function (ok) { if (!ok) return; xmlReady = true; emit(null); return decide(); });
       /* After the stored guide is in (or there is none): read it again when it is stale or a reload was asked
          for, unless the helper is away or something plays on a small TV. */
       function decide() {
@@ -1283,7 +1318,8 @@ var Epg = (function () {
         }
         var g = guard(gk, sig, force); if (!g) return;
         paused = null;
-        return needW(p, gen).then(function (ok) { return ok ? work(srcs, null, g, sig, null, p) : { stopped: true }; }).then(function (res) {
+        var asked = null;                                              // what this load asks for (a newer load may work out its own meanwhile)
+        return needW(p, gen).then(function (ok) { if (!ok) return { stopped: true }; asked = prepared[p.id].asked; return work(srcs, null, g, sig, null, p); }).then(function (res) {
           g.done();
           if (res.stopped) return;                                     // a newer load began meanwhile
           if (res.failed) {                                              // the helper kept the guide it had
@@ -1299,8 +1335,8 @@ var Epg = (function () {
           }
           setProgress(Object.assign({}, progress, { active: true, phase: 'save' }));
           res.at = res.at || Date.now(); res.sig = sig;
-          Store.idbSet(akey, { sig: sig, h: prepared[p.id].asked });            // what this guide was asked for
-          var put = ingest(res, p, null, lh);                                    // (its programmes tidied before they are stored)
+          Store.idbSet(akey, { sig: sig, h: asked });                            // what this guide was asked for
+          var put = ingest(res, p, null, lh, gen);                                    // (its programmes tidied before they are stored)
           if (!hMode) Store.idbSet(ckey, res);
           return put.then(function (ok) {
             if (!ok) return;                                           // a newer load took over

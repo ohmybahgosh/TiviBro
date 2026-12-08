@@ -59,6 +59,17 @@ check('nameKeysOf gives what nameKeys gives, and remembers it', () => {
   c.passReset();
   assert.notStrictEqual(c.nameKeysOf('PRIME: ZDFINFO'), a);
 });
+check('a throw inside a long pass rejects instead of hanging', () => {
+  const c = world();
+  return c.eachSliced(range(5000), (x, i) => { if (i === 4000) throw new Error('odd channel'); }, 1).then(
+    () => assert.fail('resolved'), (e) => assert.strictEqual(e.message, 'odd channel'));
+});
+check('a throw inside a short pass rejects too (the same either way)', () => {
+  const c = world();
+  let p;
+  assert.doesNotThrow(() => { p = c.eachSliced(range(10), () => { throw new Error('odd'); }, 1); });
+  return p.then(() => assert.fail('resolved'), (e) => assert.strictEqual(e.message, 'odd'));
+});
 
 Promise.all(pending).then(() => {
   if (fails) { console.error(fails + ' failed'); process.exit(1); }
