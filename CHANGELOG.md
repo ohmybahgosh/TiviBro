@@ -5,6 +5,12 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[All] Remote profiles**: Settings > Remote and buttons starts with Remote profile, a whole set of buttons at once: the device's own remote, Magic Remote, Box remote with no colour buttons, TiviMate-style (OK opens the channel list) and Minimal / kids (channels and little else).  The order suits the device, and the one that fits the connected remote is marked, so a box with a Magic Remote paired lists that first.  Picking one asks before it replaces buttons you changed.
+- **[All] Zapping shows a strip of channel cards**: with CH + and CH −, the channel shown in the middle and two each side, with their logos and what's on, above the info bar.
+- **[All] The quick menu in rows**: Playback, Channel, then your recent channels, so the buttons no longer run off the edge.  Its button hints are key caps.
+- **[All] Recordings**: how full the drive is, in parts (recordings, downloads, the rest) with a key, a red line on what's recording now and a green one with the percentage on a download.
+- **[All] Sports cards carry the teams' colours** along their top edge.
+- **[All] My media: Resume on a show** you're part-way through, with how far you got under it.
+- **[Phone app] The remote**: LIVE before the channel, Up next with its time, and round keys with a coloured dot for the colour buttons.
 - **[All] A cleaner fullscreen info bar**: LIVE by the channel, the programme's name large with its start and end either side of the bar and the minutes left, Up next in a card, and six buttons named at most, then "+4 more on Info" (the full info names them all).
 - **[All] Button hints look like buttons**: OK, Back and the arrows show as key caps and the colour buttons as dots, on every screen.
 - **[All] Messages say what kind they are**: an icon (done, a note, a problem) and a line that runs out as the message goes.  Adding or removing a favorite offers Yellow to undo it.

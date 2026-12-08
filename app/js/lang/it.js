@@ -3840,5 +3840,13 @@ I18n.add('it', {
   "{n} min left": "mancano {n} min",
   "Added to Favorites": "Aggiunto ai preferiti",
   "Removed from Favorites": "Rimosso dai preferiti",
-  "Back in Favorites": "Di nuovo nei preferiti"
+  "Back in Favorites": "Di nuovo nei preferiti",
+  "Resume {x}": "Riprendi {x}",
+  "Downloads": "Download",
+  "Other": "Altro",
+  "move": "sposta",
+  "switch row": "cambia riga",
+  "timeline, at the top": "linea del tempo, in cima",
+  "choose": "scegli",
+  "close": "chiudi"
 });

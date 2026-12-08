@@ -206,13 +206,17 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 .meter-rate{width:156px;text-align:right}
 body:not(.full) .meter{top:auto;bottom:24px;right:auto}
 
-.zap-sides{position:fixed;right:48px;top:50%;transform:translateY(-50%);z-index:9;width:460px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.zap-sides .zs-row{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;background:rgba(7,9,18,.72);color:var(--muted)}
-.zap-sides .zs-row.here{background:rgba(20,26,46,.92);border:2px solid var(--accent);color:var(--text)}
-.zap-sides .zs-arrow{width:58px;flex:none;font-size:18px;font-weight:700;color:var(--dim)}
-.zap-sides .zs-txt{min-width:0;flex:1}
-.zap-sides .zs-name{font-size:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zap-sides .zs-prog{font-size:19px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.zap-sides{position:fixed;left:80px;right:80px;bottom:calc(var(--sub-osd, 0px) + 80px);z-index:9;display:flex;justify-content:center;align-items:flex-end;gap:14px;pointer-events:none}
+.zap-sides .zs-card{position:relative;flex:0 0 250px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(7,9,18,.82);border:2px solid var(--line);color:var(--muted)}
+.zap-sides .zs-card.far{opacity:.6}
+.zap-sides .zs-card.here{flex-basis:340px;background:rgba(20,26,46,.95);border:3px solid #fff;color:var(--text)}
+.zap-sides .zs-logo{width:64px;height:64px;border-radius:14px;background:var(--raised);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:var(--text);overflow:hidden}
+.zap-sides .zs-logo img{width:56px;height:56px;object-fit:contain}
+.zap-sides .here .zs-logo{width:80px;height:80px}
+.zap-sides .zs-key{position:absolute;top:14px;right:14px;margin:0}
+.zap-sides .zs-txt{min-width:0}
+.zap-sides .zs-name{font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zap-sides .zs-prog{font-size:18px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;min-height:1.3em}
 .zap-sides .here .zs-prog{color:var(--muted)}
 body:not(.full) .zap-sides{display:none}
 .zapnum{position:absolute;top:60px;left:80px;z-index:8;font-size:96px;font-weight:700;color:var(--accent-text);font-variant-numeric:tabular-nums;background:rgba(7,9,18,.8);padding:8px 32px;border-radius:16px}
@@ -700,7 +704,10 @@ body:not(.nav-hidden) #viewGuide .guide-groups{left:96px}
 .qp-bar.tl .r{position:absolute;bottom:-7px;height:4px;background:var(--air);border-radius:2px}
 .qp-bar.tl .d{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
 .qp-row-title{font-size:22px;color:var(--muted);margin:0 0 12px}
-.qp-actions{display:flex;gap:14px;flex-wrap:nowrap;margin-bottom:28px}
+.qp-actions{display:flex;gap:14px;flex-wrap:nowrap;margin-bottom:20px}
+/* The quick menu's buttons, as key caps (views.js renderPanel). */
+.qp-hints{display:flex;gap:30px;margin-top:18px;font-size:21px;color:var(--muted)}
+.qp-hints span{white-space:pre}
 .qp-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:150px;height:96px;padding:0 18px;border-radius:14px;background:var(--panel);font-size:21px;text-align:center}
 /* One line for the name: a longer one (French, Russian) makes the button wider, not two lines that pushed the
    value ("30s", "until 8:30pm") out of the button. */
@@ -1792,11 +1799,18 @@ body.full .burn-veil{display:none}
 .recs .rc-main{flex:1;min-width:0;display:flex;flex-direction:column;padding-right:40px}
 .recs .rc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .recs .rc-head h1{font-size:44px;font-weight:600;margin:0}
-.recs .rc-drive{display:flex;align-items:center;font-size:22px;color:var(--muted)}
+.recs .rc-drive{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:40px;max-width:640px;font-size:22px;color:var(--muted)}
 .recs .rc-dname{color:var(--text);margin-right:16px}
-.recs .rc-dbar{display:block;width:220px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-right:16px}
+/* The drive bar in parts (recordings.js drive): recordings, downloads, the rest; the key under it. */
+.recs .rc-dbar{display:flex;width:360px;height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-right:16px}
 .recs .rc-dbar b{display:block;height:100%;background:var(--accent)}
-.recs .rc-dbar.low b{background:var(--air)}
+.recs .rc-dbar b.p-dl{background:#f2bd68}
+.recs .rc-dbar b.p-other{background:#8d68f2}
+.recs .rc-dbar.low b.p-rec{background:var(--air)}
+.recs .rc-dkey{flex-basis:100%;display:flex;justify-content:flex-end;gap:22px;margin-top:8px;font-size:18px;color:var(--muted)}
+.recs .rc-dkey i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--accent)}
+.recs .rc-dkey .p-dl i{background:#f2bd68} .recs .rc-dkey .p-other i{background:#8d68f2}
+.recs .rc-seen.rec b{background:var(--air)} .recs .rc-seen.dl b{background:var(--ok)}
 .recs .rc-dfree.low{color:var(--air)}
 .recs .rc-headrow{display:flex;align-items:flex-end;height:58px;padding:0 0 10px 6px;font-size:22px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:6px}
 .recs .rc-headrow .rc-n{margin-left:12px;color:var(--dim)}
@@ -1818,6 +1832,7 @@ body.full .burn-veil{display:none}
 .recs .rc-row.focus .rc-seen b{background:var(--on-accent)}
 .recs .rc-badge{flex:none;font-size:18px;font-weight:600;padding:3px 12px;border-radius:7px;margin-left:16px}
 .recs .rc-badge.rec{background:var(--air);color:#fff}
+.recs .rc-badge.rec.dl{background:var(--ok);color:#0b0e1a}
 .recs .rc-badge.new{background:var(--raised);color:var(--accent2)}
 .recs .rc-badge.over{background:var(--raised);color:#f0b429}
 .recs .rc-row.focus .rc-badge.new{background:var(--on-accent);color:var(--accent)}
@@ -1906,6 +1921,8 @@ body.mv-open #app{visibility:hidden}
 /* No scale or fade on focus, and a plain background: on the TV each card grown by a transition was drawn again frame
    by frame, and ▲ ▼ ran at about 12 frames a second for the first seconds (measured on a C2: 80 ms a frame, 21 without). */
 .sp-card{position:relative;flex:none;width:448px;height:252px;border-radius:18px;padding:20px 22px;background:var(--raised);border:2px solid rgba(255,255,255,.05)}
+/* The teams' colours along the card's top (sportshub.js teamColor). */
+.sp-stripe{position:absolute;left:0;right:0;top:0;height:6px;border-radius:16px 16px 0 0}
 .sp-card.focus{box-shadow:0 0 0 5px var(--accent),0 16px 36px rgba(0,0,0,.45)}
 body.focus-ring .sp-card.focus{box-shadow:0 0 0 5px var(--accent),0 0 0 9px #fff}
 .sp-card.post{opacity:.82}.sp-card.post.focus{opacity:1}

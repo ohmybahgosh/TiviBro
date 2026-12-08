@@ -96,6 +96,8 @@ var Recordings = (function () {
     }
     draw();
   }
+  /* The top right: where recordings go (a USB drive, the box's storage, a network share) and, for a drive, how
+     full it is in parts with a key under the bar. */
   function drive() {
     var el = $('rcDrive'), sp = Record.space;
     el.innerHTML = '';
@@ -107,11 +109,29 @@ var Recordings = (function () {
     var gb = function (mb) { return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.max(0, mb) + ' MB'; };
     el.appendChild(U.el('span', 'rc-dname', box ? sp.name || T('The box\'s storage') : T('USB drive')));
     if (sp.totalMB > 0) {
-      var bar = U.el('i', 'rc-dbar' + (sp.low ? ' low' : '')), f = U.el('b');
-      f.style.width = Math.round(100 * (1 - Math.max(0, sp.freeMB) / sp.totalMB)) + '%';
-      bar.appendChild(f); el.appendChild(bar);
+      /* How full it is, in parts: recordings, downloads, and the rest (live pause and other files), each its own
+         colour, with what each takes under the bar. */
+      var used = Math.max(0, sp.totalMB - Math.max(0, sp.freeMB)), parts = driveParts(), rest = Math.max(0, used - parts.rec - parts.dl);
+      var bar = U.el('i', 'rc-dbar' + (sp.low ? ' low' : ''));
+      [['rec', parts.rec], ['dl', parts.dl], ['other', rest]].forEach(function (x) {
+        if (x[1] <= 0) return;
+        var f = U.el('b', 'p-' + x[0]); f.style.width = (100 * x[1] / sp.totalMB).toFixed(2) + '%'; bar.appendChild(f);
+      });
+      el.appendChild(bar);
       el.appendChild(U.el('span', 'rc-dfree' + (sp.low ? ' low' : ''), T('{x} free of {y}', { x: gb(sp.freeMB), y: gb(sp.totalMB) })));
+      var key = U.el('div', 'rc-dkey');
+      [['rec', T('Recordings'), parts.rec], ['dl', T('Downloads'), parts.dl], ['other', T('Other'), rest]].forEach(function (x) {
+        if (x[2] <= 0) return;
+        var k = U.el('span', 'p-' + x[0]); k.appendChild(U.el('i')); k.appendChild(document.createTextNode(x[1] + '  ' + gb(Math.round(x[2])))); key.appendChild(k);
+      });
+      el.appendChild(key);
     }
+  }
+  // What recordings and downloads take on the drive, in MB (downloads still coming count what has come).
+  function driveParts() {
+    var rec = 0, dl = 0;
+    (Record.recs || []).forEach(function (r) { var mb = (r.bytes || 0) / 1048576; if (r.dl) dl += mb; else if (r.status === 'done' || r.status === 'recording') rec += mb; });
+    return { rec: rec, dl: dl };
   }
   function len(s) { if (!s) return ''; var m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.max(1, m) + ' min'; }
   function seen(r) { var p = Record.posOf(r.id), d = r.dur || (p && p.d) || 0; return p && d ? U.clamp(p.t / d, 0, 1) : 0; }
@@ -168,12 +188,15 @@ var Recordings = (function () {
       } else {
         txt.appendChild(U.el('b', '', RAW(it.inShow ? Record.whenOf(it.r) : it.r.title)));
         txt.appendChild(U.el('small', '', it.inShow ? (it.r.status === 'scheduled' ? U.hhmm(it.r.start) + ' – ' + U.hhmm(it.r.end) : [it.r.dur ? len(it.r.dur) : '', it.r.bytes ? Record.sizeOf(it.r.bytes) : ''].filter(Boolean).join('   ·   ')) : subOf(it.r)));
-        var f = seen(it.r);
-        if (it.r.status === 'done' && f > 0.02) { var bar = U.el('i', 'rc-seen'), fill = U.el('b'); fill.style.width = Math.round(f * 100) + '%'; bar.appendChild(fill); txt.appendChild(bar); }
+        // A line under it: how much you've watched, how far a recording now has got, or how much has come down.
+        var f = it.r.status === 'done' ? seen(it.r) : 0, cls = 'rc-seen';
+        if (it.r.status === 'recording' && it.r.dl && it.r.total) { f = U.clamp((it.r.bytes || 0) / it.r.total, 0, 1); cls += ' dl'; }
+        else if (it.r.status === 'recording' && !it.r.dl && it.r.end > it.r.start) { f = U.clamp((Date.now() - it.r.start) / (it.r.end - it.r.start), 0, 1); cls += ' rec'; }
+        if (f > 0.02) { var bar = U.el('i', cls), fill = U.el('b'); fill.style.width = Math.round(f * 100) + '%'; bar.appendChild(fill); txt.appendChild(bar); }
       }
       row.appendChild(txt);
       if (it.r && it.r.status === 'scheduled' && over(it.r)) row.appendChild(U.el('span', 'rc-badge over', T('LIMIT')));
-      else if (it.r && it.r.status === 'recording') row.appendChild(U.el('span', 'rc-badge rec', it.r.dl ? T('DL') : T('REC')));
+      else if (it.r && it.r.status === 'recording') row.appendChild(U.el('span', 'rc-badge rec' + (it.r.dl ? ' dl' : ''), it.r.dl ? T('DL') + (it.r.total ? ' ' + Math.floor((it.r.bytes || 0) * 100 / it.r.total) + '%' : '') : '● ' + T('REC')));
       else if (it.r && it.r.status === 'done' && !Record.posOf(it.r.id)) row.appendChild(U.el('span', 'rc-badge new', T('NEW')));
       else if (it.show) row.appendChild(U.el('span', 'rc-chev', openShows[it.show] ? '▾' : '▸'));
       row.addEventListener('click', function () { sel = i; draw(); ok(); });

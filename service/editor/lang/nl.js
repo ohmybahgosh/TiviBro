@@ -2441,5 +2441,7 @@ I18n.add('nl', {
   "{n} didn't start.  Tried again in {x} min.": ["{n} startte niet.  Opnieuw over {x} min.", "{n} startten niet.  Opnieuw over {x} min."],
   "{x} of {y} channels failed twice, an hour apart.": "{x} van {y} zenders mislukten twee keer, een uur uit elkaar.",
   "{x} of {y} tried": "{x} van {y} geprobeerd",
-  "Stop": "Stoppen"
+  "Stop": "Stoppen",
+  "LIVE": "LIVE",
+  "Up next": "Hierna"
 });

@@ -3827,5 +3827,13 @@ I18n.add('uk', {
   "{n} min left": "залишилось {n} хв",
   "Added to Favorites": "Додано до обраного",
   "Removed from Favorites": "Вилучено з обраного",
-  "Back in Favorites": "Знову в обраному"
+  "Back in Favorites": "Знову в обраному",
+  "Resume {x}": "Продовжити {x}",
+  "Downloads": "Завантаження",
+  "Other": "Інше",
+  "move": "переміщення",
+  "switch row": "інший ряд",
+  "timeline, at the top": "шкала часу, на самому верху",
+  "choose": "вибрати",
+  "close": "закрити"
 });

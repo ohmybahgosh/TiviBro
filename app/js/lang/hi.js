@@ -3827,5 +3827,13 @@ I18n.add('hi', {
   "{n} min left": "{n} मिनट बाकी",
   "Added to Favorites": "पसंदीदा में जोड़ा गया",
   "Removed from Favorites": "पसंदीदा से हटाया गया",
-  "Back in Favorites": "फिर से पसंदीदा में"
+  "Back in Favorites": "फिर से पसंदीदा में",
+  "Resume {x}": "{x} फिर से शुरू करें",
+  "Downloads": "डाउनलोड",
+  "Other": "अन्य",
+  "move": "हिलाएँ",
+  "switch row": "पंक्ति बदलें",
+  "timeline, at the top": "टाइमलाइन, सबसे ऊपर",
+  "choose": "चुनें",
+  "close": "बंद करें"
 });

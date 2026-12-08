@@ -3840,5 +3840,13 @@ I18n.add('nl', {
   "{n} min left": "nog {n} min",
   "Added to Favorites": "Toegevoegd aan favorieten",
   "Removed from Favorites": "Verwijderd uit favorieten",
-  "Back in Favorites": "Weer in favorieten"
+  "Back in Favorites": "Weer in favorieten",
+  "Resume {x}": "{x} hervatten",
+  "Downloads": "Downloads",
+  "Other": "Overig",
+  "move": "verplaatsen",
+  "switch row": "andere rij",
+  "timeline, at the top": "tijdlijn, helemaal boven",
+  "choose": "kiezen",
+  "close": "sluiten"
 });

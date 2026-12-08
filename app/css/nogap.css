@@ -8,8 +8,8 @@
 .nogap .osd-barrow > * + *{margin-left:18px}
 .nogap .skipper > * + *{margin-left:14px}
 .nogap .chapsheet-track > * + *{margin-left:26px}
-.nogap .zap-sides > * + *{margin-top:6px}
-.nogap .zap-sides .zs-row > * + *{margin-left:14px}
+.nogap .zap-sides > * + *{margin-left:14px}
+.nogap .zap-sides .zs-card > * + *{margin-top:10px}
 .nogap .gch > * + *{margin-left:14px}
 .nogap .gp > * + *{margin-top:4px}
 .nogap .guide-top > * + *{margin-left:40px}
@@ -32,6 +32,7 @@
 .nogap .guide-top > * + *{margin-left:44px}
 .nogap .qp-head > * + *{margin-left:22px}
 .nogap .qp-actions > * + *{margin-left:14px}
+.nogap .qp-hints > * + *{margin-left:30px}
 .nogap .qp-act > * + *{margin-top:6px}
 .nogap .qp-recent > * + *{margin-left:14px}
 .nogap .qp-ch > * + *{margin-top:6px}
@@ -74,6 +75,7 @@
 .nogap .mmp-buttons > * + *{margin-left:16px}
 .nogap .mmp-btn > * + *{margin-left:12px}
 .nogap .mmp-more > * + *{margin-left:22px}
+.nogap .recs .rc-dkey > * + *{margin-left:22px}
 .nogap .spo-head > * + *{margin-left:22px}
 .nogap .sp-track > * + *{margin-left:24px}
 .nogap .sp-team > * + *{margin-left:18px}

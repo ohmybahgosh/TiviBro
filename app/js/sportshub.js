@@ -83,9 +83,18 @@ var SportsHub = (function () {
     if (svg) s.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' + svg + '</svg>';
     return s;
   }
+  // A team's colour as CSS, from ESPN's six hex digits; white and near-black ones take their other colour.
+  function teamColor(t) {
+    var ok = function (c) { return /^[0-9a-f]{6}$/i.test(c || '') && !/^(ffffff|000000)$/i.test(c); };
+    var c = ok(t.color) ? t.color : ok(t.alt) ? t.alt : '';
+    return c ? '#' + c : '';
+  }
   function card(g, r, ri, i) {
     var cs = Sports.channels(g), best = cs[0];
     var el = U.el('div', 'sp-card' + (g.state === 'in' ? ' live' : g.state === 'post' ? ' post' : ''));
+    // The two teams' colours along the top edge, half each (ESPN's colours; none for a race or an event).
+    var c0 = g.teams.length === 2 && teamColor(g.teams[0]), c1 = c0 && teamColor(g.teams[1]);
+    if (c0 && c1) { var st = U.el('i', 'sp-stripe'); st.style.background = 'linear-gradient(90deg,' + c0 + ' 50%,' + c1 + ' 50%)'; el.appendChild(st); }
     if (r.id !== 'mine' && mine(g)) el.appendChild(U.el('span', 'sp-mine', T('MY TEAM')));
     // Recording now, or set to record (on any of your channels with it).
     var rr = recOf(g, cs);

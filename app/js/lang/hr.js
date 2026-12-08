@@ -3827,5 +3827,13 @@ I18n.add('hr', {
   "{n} min left": "još {n} min",
   "Added to Favorites": "Dodano u favorite",
   "Removed from Favorites": "Uklonjeno iz favorita",
-  "Back in Favorites": "Opet u favoritima"
+  "Back in Favorites": "Opet u favoritima",
+  "Resume {x}": "Nastavi {x}",
+  "Downloads": "Preuzimanja",
+  "Other": "Ostalo",
+  "move": "pomakni",
+  "switch row": "promijeni red",
+  "timeline, at the top": "vremenska crta, na vrhu",
+  "choose": "odaberi",
+  "close": "zatvori"
 });

@@ -3840,5 +3840,13 @@ I18n.add('pl', {
   "{n} min left": "zostało {n} min",
   "Added to Favorites": "Dodano do ulubionych",
   "Removed from Favorites": "Usunięto z ulubionych",
-  "Back in Favorites": "Znów w ulubionych"
+  "Back in Favorites": "Znów w ulubionych",
+  "Resume {x}": "Wznów {x}",
+  "Downloads": "Pobrane",
+  "Other": "Inne",
+  "move": "przesuń",
+  "switch row": "zmień rząd",
+  "timeline, at the top": "oś czasu, na samej górze",
+  "choose": "wybierz",
+  "close": "zamknij"
 });

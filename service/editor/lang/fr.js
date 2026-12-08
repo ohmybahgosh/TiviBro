@@ -2447,5 +2447,7 @@ I18n.add('fr', {
   "{n} didn't start.  Tried again in {x} min.": ["{n} n'a pas démarré.  Nouvel essai dans {x} min.", "{n} n'ont pas démarré.  Nouvel essai dans {x} min."],
   "{x} of {y} channels failed twice, an hour apart.": "{x} chaînes sur {y} ont échoué deux fois, à une heure d'intervalle.",
   "{x} of {y} tried": "{x} sur {y} essayées",
-  "Stop": "Arrêter"
+  "Stop": "Arrêter",
+  "LIVE": "LIVE",
+  "Up next": "Ensuite"
 });

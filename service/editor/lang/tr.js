@@ -2441,5 +2441,7 @@ I18n.add('tr', {
   "{n} didn't start.  Tried again in {x} min.": ["{n} kanal başlamadı.  {x} dk sonra yeniden denenecek.", "{n} kanal başlamadı.  {x} dk sonra yeniden denenecek."],
   "{x} of {y} channels failed twice, an hour apart.": "{y} kanaldan {x} tanesi bir saat arayla iki kez başarısız oldu.",
   "{x} of {y} tried": "{x} / {y} denendi",
-  "Stop": "Durdur"
+  "Stop": "Durdur",
+  "LIVE": "LIVE",
+  "Up next": "Sıradaki"
 });

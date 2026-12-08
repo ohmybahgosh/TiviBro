@@ -3842,5 +3842,13 @@ I18n.add('de', {
   "{n} min left": "noch {n} Min.",
   "Added to Favorites": "Zu Favoriten hinzugefügt",
   "Removed from Favorites": "Aus Favoriten entfernt",
-  "Back in Favorites": "Wieder in Favoriten"
+  "Back in Favorites": "Wieder in Favoriten",
+  "Resume {x}": "{x} fortsetzen",
+  "Downloads": "Downloads",
+  "Other": "Sonstiges",
+  "move": "bewegen",
+  "switch row": "Zeile wechseln",
+  "timeline, at the top": "Zeitleiste, ganz oben",
+  "choose": "auswählen",
+  "close": "schließen"
 });

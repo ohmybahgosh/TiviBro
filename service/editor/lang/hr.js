@@ -2441,5 +2441,7 @@ I18n.add('hr', {
   "{n} didn't start.  Tried again in {x} min.": ["{n} se nije pokrenuo.  Ponovno za {x} min.", "{n} se nisu pokrenula.  Ponovno za {x} min.", "{n} se nije pokrenulo.  Ponovno za {x} min."],
   "{x} of {y} channels failed twice, an hour apart.": "{x} od {y} kanala nije uspjelo dvaput, u razmaku od sat vremena.",
   "{x} of {y} tried": "Isprobano {x} od {y}",
-  "Stop": "Zaustavi"
+  "Stop": "Zaustavi",
+  "LIVE": "LIVE",
+  "Up next": "Slijedi"
 });

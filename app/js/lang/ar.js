@@ -3827,5 +3827,13 @@ I18n.add('ar', {
   "{n} min left": "متبقٍ {n} د",
   "Added to Favorites": "أضيفت إلى المفضلة",
   "Removed from Favorites": "أزيلت من المفضلة",
-  "Back in Favorites": "عادت إلى المفضلة"
+  "Back in Favorites": "عادت إلى المفضلة",
+  "Resume {x}": "استئناف {x}",
+  "Downloads": "التنزيلات",
+  "Other": "أخرى",
+  "move": "تحريك",
+  "switch row": "تبديل الصف",
+  "timeline, at the top": "الخط الزمني، في الأعلى",
+  "choose": "اختيار",
+  "close": "إغلاق"
 });

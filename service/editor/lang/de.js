@@ -2441,5 +2441,7 @@ I18n.add('de', {
   "{n} dead": ["{n} tot", "{n} tot"],
   "{n} didn't start.  Tried again in {x} min.": ["{n} startete nicht.  Neuer Versuch in {x} Min.", "{n} starteten nicht.  Neuer Versuch in {x} Min."],
   "{x} of {y} channels failed twice, an hour apart.": "{x} von {y} Sendern scheiterten zweimal, eine Stunde auseinander.",
-  "{x} of {y} tried": "{x} von {y} probiert"
+  "{x} of {y} tried": "{x} von {y} probiert",
+  "LIVE": "LIVE",
+  "Up next": "Als Nächstes"
 });

@@ -3840,5 +3840,13 @@ I18n.add('tr', {
   "{n} min left": "{n} dk kaldı",
   "Added to Favorites": "Favorilere eklendi",
   "Removed from Favorites": "Favorilerden çıkarıldı",
-  "Back in Favorites": "Yeniden Favorilerde"
+  "Back in Favorites": "Yeniden Favorilerde",
+  "Resume {x}": "{x} devam et",
+  "Downloads": "İndirilenler",
+  "Other": "Diğer",
+  "move": "taşı",
+  "switch row": "satır değiştir",
+  "timeline, at the top": "zaman çizelgesi, en üstte",
+  "choose": "seç",
+  "close": "kapat"
 });

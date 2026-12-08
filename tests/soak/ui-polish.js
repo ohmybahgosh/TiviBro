@@ -67,6 +67,20 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   r = await ev(() => [document.getElementById('osd').classList.contains('more'), document.querySelectorAll('#osdKeys span').length]);
   ok('the full panel names them all', r[0] && r[1] > 7, JSON.stringify(r));
 
+  // Zapping: the strip of cards, the one shown in the middle.
+  r = await ev(() => { Views.runAction('chnext', 'player'); const z = document.getElementById('zapSides'); return [z.querySelectorAll('.zs-card').length, !!z.querySelector('.zs-card.here'), [...z.querySelectorAll('.zs-key')].map((k) => k.textContent)]; });
+  ok('zapping: five channel cards, CH − and CH + beside the one shown', r[0] === 5 && r[1] && r[2].join() === 'CH −,CH +', JSON.stringify(r));
+  await page.waitForTimeout(5000);
+  // The quick menu in rows.  (A question the zap may have asked first, with the mock's recordings using its
+  // connections, is closed.)
+  await ev(() => { if (UI.modalOpen) UI.close(); Views.runAction('panel', 'player'); }); await page.waitForTimeout(800);
+  r = await ev(() => ({ titles: [...document.querySelectorAll('#qpanel .qp-row-title')].map((x) => x.textContent), boxes: document.querySelectorAll('#qpanel .qp-rowbox').length, caps: document.querySelectorAll('#qpanel .qp-hints kbd').length }));
+  ok('the quick menu: Playback and Channel rows, its buttons as key caps', r.titles[0] === 'Playback' && r.titles[1] === 'Channel' && r.boxes >= 2 && r.caps >= 4, JSON.stringify(r));
+  await ev(() => UI.press('down')); await page.waitForTimeout(300);
+  r = await ev(() => [...document.querySelectorAll('#qpanel .qp-rowbox')].map((b) => [...b.children].findIndex((c) => c.classList.contains('focus'))).concat(UI.modalOpen));
+  ok('...▼ goes to the Channel row', r[1] >= 0, JSON.stringify(r));
+  await ev(() => UI.press('back'));
+
   await b.close();
   ok('no page errors', !errs.length, errs.join(' | '));
   console.log(fails ? fails + ' failed' : 'all UI polish checks passed');

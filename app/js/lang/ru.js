@@ -3911,5 +3911,12 @@ I18n.add('ru', {
   "{n} min left": "осталось {n} мин",
   "Added to Favorites": "Добавлено в избранное",
   "Removed from Favorites": "Удалено из избранного",
-  "Back in Favorites": "Снова в избранном"
+  "Back in Favorites": "Снова в избранном",
+  "Resume {x}": "Продолжить {x}",
+  "Downloads": "Загрузки",
+  "Other": "Другое",
+  "move": "перемещение",
+  "switch row": "другой ряд",
+  "timeline, at the top": "шкала времени, в самом верху",
+  "choose": "выбрать"
 });

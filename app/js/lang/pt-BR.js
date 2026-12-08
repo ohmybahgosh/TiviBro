@@ -4417,5 +4417,12 @@ I18n.add('pt-BR', {
   "{n} min left": "faltam {n} min",
   "Added to Favorites": "Adicionado aos Favoritos",
   "Removed from Favorites": "Removido dos Favoritos",
-  "Back in Favorites": "De volta aos Favoritos"
+  "Back in Favorites": "De volta aos Favoritos",
+  "Resume {x}": "Retomar {x}",
+  "Downloads": "Downloads",
+  "Other": "Outros",
+  "move": "mover",
+  "switch row": "trocar de linha",
+  "timeline, at the top": "linha do tempo, no topo",
+  "choose": "escolher"
 });

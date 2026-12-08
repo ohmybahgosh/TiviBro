@@ -333,13 +333,22 @@ private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen
                     else Logo(st.logo, st.number, 48.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text((if (st.number.isNotBlank()) st.number + "  " else "") + st.channel, color = Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // LIVE before the channel while what's on is on, as the TV's info bar shows it.
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val on = st.now?.let { now >= it.start && now < it.end } == true
+                            if (on) {
+                                Text(tr("LIVE"), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp,
+                                    modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(Bad).padding(horizontal = 5.dp, vertical = 1.dp))
+                                Spacer(Modifier.width(6.dp))
+                            }
+                            Text((if (st.number.isNotBlank()) st.number + "  " else "") + st.channel, color = Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                         Text(st.now?.title ?: tr("No guide information"), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val p = st.now
                         if (p != null && p.end > p.start) {
                             Spacer(Modifier.height(6.dp))
                             LinearProgressIndicator(progress = { ((now - p.start).toFloat() / (p.end - p.start)).coerceIn(0f, 1f) }, color = Accent, trackColor = Panel2, modifier = Modifier.fillMaxWidth())
-                            Text(clock(p.start) + " – " + clock(p.end) + (st.next?.let { "   Next: " + it.title } ?: ""), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(clock(p.start) + " – " + clock(p.end) + (st.next?.let { "   ·   " + tr("Up next") + " " + clock(it.start) + "  " + it.title } ?: ""), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     SubsButton(onSubs)
@@ -468,8 +477,11 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
                     Key(Icons.Rounded.StarOutline, tr("Favorite"), { onKey("star") }, size = 52.dp)
                     Key(Icons.Rounded.Info, tr("Info"), { onKey("info") }, size = 52.dp)
                 } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    listOf("red" to Color(0xFFE5484D), "green" to Color(0xFF30A46C), "yellow" to Color(0xFFF5D90A), "blue" to Color(0xFF3E63DD)).forEach { (k, c) ->
-                        Box(Modifier.size(width = 60.dp, height = 32.dp).clip(RoundedCornerShape(16.dp)).background(c).clickable(onClickLabel = k) { onKey(k) })
+                    // Round keys with a coloured dot, the way the TV's hints show the colour buttons.
+                    listOf("red" to Color(0xFFE5484D), "green" to Color(0xFF30A46C), "yellow" to Color(0xFFF2BD68), "blue" to Color(0xFF3B82F6)).forEach { (k, c) ->
+                        Box(Modifier.size(52.dp).clip(CircleShape).background(Panel2).clickable(onClickLabel = k) { onKey(k) }, contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(20.dp).clip(CircleShape).background(c))
+                        }
                     }
                 }
                 Spacer(Modifier.height(18.dp))

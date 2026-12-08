@@ -46,12 +46,12 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await shot('hints');
   ok('the button hints fit on every main screen, Medium and Large text', !cut.length, cut);
 
-  // Zapping: the channel before and after, on the right, then gone.
+  // Zapping: the channels before and after, in a strip over the info panel, then gone.
   await ev(async () => { Views.switchTab('live'); Views.group = Library.ALL; const c = Library.channels(Library.ALL)[3]; await new Promise((r) => Views.startChannel(c, false, () => { Views.goFull(); r(); })); }); await page.waitForTimeout(1500);
   await ev(() => Views.runAction('chnext', 'player')); await page.waitForTimeout(300);
-  const zs = await ev(() => { const z = document.getElementById('zapSides'); return z && { shown: !z.classList.contains('hidden') && getComputedStyle(z).display !== 'none', rows: [...z.querySelectorAll('.zs-row')].map((r) => r.innerText.replace(/\s+/g, ' ')), here: (z.querySelector('.here') || {}).innerText }; });
+  const zs = await ev(() => { const z = document.getElementById('zapSides'); return z && { shown: !z.classList.contains('hidden') && getComputedStyle(z).display !== 'none', rows: [...z.querySelectorAll('.zs-card')].map((r) => r.innerText.replace(/\s+/g, ' ')), here: (z.querySelector('.here') || {}).innerText }; });
   await shot('zap');
-  ok('zapping: the channel before and after show on the right', zs && zs.shown && zs.rows.length === 3, zs);
+  ok('zapping: a strip with the two channels before and after', zs && zs.shown && zs.rows.length === 5, zs);
   await page.waitForTimeout(2300);
   ok('…and go 2 s after the last press', await ev(() => { const z = document.getElementById('zapSides'); return !z || z.classList.contains('hidden'); }));
   await ev(() => { Store.settings.zapSides = false; Views.runAction('chnext', 'player'); });

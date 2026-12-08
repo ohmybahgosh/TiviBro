@@ -1577,24 +1577,33 @@ var Views = (function () {
     Epg.request(list[zapIdx]);
     zapCommit();
   }
-  /* While zapping (discussion #98): on the right, the channel before and after the one shown, in its group, so you
-     know where CH + and CH − go next.  Each with its number, name and what's on, ★ for a favorite.  It goes 2 s
-     after the last press.  Settings > Playback > Channels before and after while zapping (on). */
+  /* While zapping (discussion #98): a strip of channel cards above the info panel, the channel shown in the middle
+     and two each side in its group (one each side in a group of 3 or 4), so you see where CH + and CH − go next.
+     Each with its logo (or initials), number, name and what's on, ★ for a favorite.  It goes 2 s after the last
+     press.  Settings > Playback > Channels before and after while zapping (on). */
   function zapSides(list, at) {
     var el = $('zapSides');
     if (Store.settings.zapSides === false || list.length < 3) { if (el) el.classList.add('hidden'); return; }
     if (!el) { el = U.el('div', 'zap-sides hidden'); el.id = 'zapSides'; el.setAttribute('data-raw', ''); document.body.appendChild(el); }
     el.innerHTML = '';
-    [-1, 0, 1].forEach(function (d) {
-      var c = list[(at + d + list.length) % list.length], nn = Epg.nowNext ? Epg.nowNext(c) : null, row = U.el('div', 'zs-row' + (d ? '' : ' here'));
-      row.appendChild(U.el('span', 'zs-arrow', d < 0 ? 'CH −' : d > 0 ? 'CH +' : ''));
-      var t = U.el('div', 'zs-txt');
-      t.appendChild(U.el('div', 'zs-name', (Store.settings.showNumbers && c.num ? c.num + '  ' : '') + L.name(c) + (L.isFav(c.k) ? '  ★' : '')));
-      if (nn && nn.now) t.appendChild(U.el('div', 'zs-prog', nn.now.t));
-      row.appendChild(t); el.appendChild(row);
-    });
+    var span = list.length >= 5 ? 2 : 1;
+    for (var d = -span; d <= span; d++) el.appendChild(zapCard(list[(at + d + list.length) % list.length], d));
     el.classList.remove('hidden');
     clearTimeout(zapSides.t); zapSides.t = setTimeout(function () { el.classList.add('hidden'); }, 2000);
+  }
+  // One card of the zapping strip, [d] places from the channel shown (0: that one, ±1 say CH + / CH −).
+  function zapCard(c, d) {
+    var nn = Epg.nowNext ? Epg.nowNext(c) : null, card = U.el('div', 'zs-card' + (d ? '' : ' here') + (Math.abs(d) > 1 ? ' far' : ''));
+    var lg = U.el('div', 'zs-logo'), url = logoOf(c);
+    if (url) { var im = U.el('img'); im.alt = ''; im.onerror = function () { lg.textContent = initials(L.name(c)); }; im.src = logoSrc(url); lg.appendChild(im); }
+    else lg.textContent = initials(L.name(c));
+    card.appendChild(lg);
+    var t = U.el('div', 'zs-txt');
+    t.appendChild(U.el('div', 'zs-name', (Store.settings.showNumbers && c.num ? c.num + '  ' : '') + L.name(c) + (L.isFav(c.k) ? '  ★' : '')));
+    t.appendChild(U.el('div', 'zs-prog', nn && nn.now ? nn.now.t : ''));
+    card.appendChild(t);
+    if (Math.abs(d) === 1) card.appendChild(U.el('kbd', 'kc zs-key', d < 0 ? 'CH −' : 'CH +'));
+    return card;
   }
   // Pressing Last repeatedly flips between two channels on screen; only the one you stop on starts.
   var lastTarget = null, lastCommit = burstCommit(function () {
@@ -2816,7 +2825,7 @@ var Views = (function () {
   function openPanel() {
     if (mode !== 'live' || !playing) { Player.togglePause(); osd(true); return; }
     $('osd').classList.add('hidden');
-    qp = { row: 0, col: 0, rows: [qpActions(), qpRecents()], at: Date.now() };
+    qp = { row: 0, col: 0, rows: [], titles: [], at: Date.now() };
     renderPanel();
     $('qpanel').classList.remove('hidden');
     UI.setHandler(panelKeys);
@@ -2829,10 +2838,24 @@ var Views = (function () {
     $('qpanel').classList.add('hidden');
     if (full) UI.setHandler(fullKeys);
   }
+  /* The quick menu's rows: what changes the playback (pause, record, sound, subtitles, picture) and what's about the
+     channel (guides, favorite, versions, sleep, stream info), each in the order Settings gives, then the recent
+     channels.  Empty rows are left out; the highlight stays on a row that's still there. */
+  var QP_PLAYBACK = { pause: 1, rec: 1, start: 1, audio: 1, dialog: 1, sync: 1, subs: 1, cc: 1, quality: 1, picture: 1 };
+  function qpRows() {
+    var acts = qpActions(), rec = qpRecents(), rows = [], titles = [];
+    var pb = acts.filter(function (x) { return QP_PLAYBACK[x.id]; }), ch = acts.filter(function (x) { return !QP_PLAYBACK[x.id]; });
+    if (pb.length) { rows.push(pb); titles.push('Playback'); }
+    if (ch.length) { rows.push(ch); titles.push('Channel'); }
+    if (rec.length) { rec.recent = true; rows.push(rec); titles.push('Recent channels'); }
+    qp.rows = rows; qp.titles = titles;
+    qp.row = Math.min(qp.row, Math.max(0, rows.length - 1));
+    qp.col = Math.min(qp.col, Math.max(0, (rows[qp.row] || []).length - 1));
+  }
   function renderPanel() {
     if (!qp) return;
     var el = $('qpanel'), c = playing, nn = c && Epg.nowNext(c), now = Date.now();
-    qp.rows[0] = qpActions();
+    qpRows();
     el.innerHTML = '';
     var head = U.el('div', 'qp-head');
     head.appendChild(U.el('span', 'n', (Store.settings.showNumbers ? c.num + '  ' : '') + L.name(c)));
@@ -2854,31 +2877,34 @@ var Views = (function () {
       bar.appendChild(fill);
     }
     el.appendChild(bar);
-    el.appendChild(U.el('div', 'qp-row-title', T('Quick actions')));
-    var r0 = U.el('div', 'qp-actions');
-    qp.rows[0].forEach(function (it, i) {
-      var b = U.el('div', 'qp-act' + (qp.row === 0 && qp.col === i ? ' focus' : ''));
-      var ic = U.el('span', 'i'); ic.innerHTML = '<svg viewBox="0 0 24 24" class="qico">' + (QP_ICONS[it.icon] || '') + '</svg>'; b.appendChild(ic);
-      b.appendChild(U.el('span', '', T(it.label)));
-      if (it.v) b.appendChild(U.el('span', 'v', T(it.v)));
-      hook(b, 0, i);
-      r0.appendChild(b);
-    });
-    el.appendChild(r0);
-    if (qp.rows[1].length) {
-      el.appendChild(U.el('div', 'qp-row-title', T('Recent channels')));
-      var r1 = U.el('div', 'qp-recent');
-      qp.rows[1].forEach(function (it, i) {
-        var x = it.ch, b = U.el('div', 'qp-ch' + (qp.row === 1 && qp.col === i ? ' focus' : '') + (x.k === c.k ? ' on' : ''));
-        var lg = logoOf(x); if (lg) { var im = U.el('img'); im.src = lg; im._c = x; im.onerror = function () { logoFailed(this, this._c); }; b.appendChild(im); }
-        b.appendChild(U.el('span', 'nm', L.name(x)));
-        var n2 = Epg.nowNext(x); b.appendChild(U.el('span', 'pg', n2 && n2.now ? n2.now.t : L.groupName(x.g)));
-        hook(b, 1, i);
-        r1.appendChild(b);
+    // The rows: Playback, Channel (qpRows), then Recent channels.  Each a box of its own that slides when it's full.
+    qp.rows.forEach(function (items, ri) {
+      el.appendChild(U.el('div', 'qp-row-title', T(qp.titles[ri])));
+      var box = U.el('div', (items.recent ? 'qp-recent' : 'qp-actions') + ' qp-rowbox');
+      items.forEach(function (it, i) {
+        var b;
+        if (items.recent) {
+          var x = it.ch; b = U.el('div', 'qp-ch' + (x.k === c.k ? ' on' : ''));
+          var lg = logoOf(x); if (lg) { var im = U.el('img'); im.src = lg; im._c = x; im.onerror = function () { logoFailed(this, this._c); }; b.appendChild(im); }
+          b.appendChild(U.el('span', 'nm', L.name(x)));
+          var n2 = Epg.nowNext(x); b.appendChild(U.el('span', 'pg', n2 && n2.now ? n2.now.t : L.groupName(x.g)));
+        } else {
+          b = U.el('div', 'qp-act');
+          var ic = U.el('span', 'i'); ic.innerHTML = '<svg viewBox="0 0 24 24" class="qico">' + (QP_ICONS[it.icon] || '') + '</svg>'; b.appendChild(ic);
+          b.appendChild(U.el('span', '', T(it.label)));
+          if (it.v) b.appendChild(U.el('span', 'v', T(it.v)));
+        }
+        hook(b, ri, i);
+        box.appendChild(b);
       });
-      el.appendChild(r1);
-    }
-    el.appendChild(U.el('div', 'qp-row-title', T(tl ? '◀ ▶  move      ▲ ▼  switch row, ▲ at the top: timeline      OK  choose      Back  close' : '◀ ▶  move      ▲ ▼  switch row      OK  choose      Back  close')));
+      el.appendChild(box);
+    });
+    // The buttons, as key caps (UI.hintBody).
+    var hk = U.el('div', 'qp-hints');
+    [['◀ ▶', T('move')], ['▲ ▼', T('switch row')], tl ? ['▲', T('timeline, at the top')] : null, ['OK', T('choose')], ['Back', T('close')]].forEach(function (h) {
+      if (!h) return; var sp = U.el('span'); UI.hintBody(sp, '', h[0] + '  ' + h[1]); hk.appendChild(sp);
+    });
+    el.appendChild(hk);
     focusPanel();
   }
   function hook(b, row, col) {
@@ -2891,11 +2917,11 @@ var Views = (function () {
     if (!qp) return true;
     if (a === 'ok' && Date.now() - qp.at < 400) return true;
     armPanel();
-    var rowItems = qp.rows[qp.row];
+    var rowItems = qp.rows[qp.row] || [];
     if (a === 'left') qp.col = Math.max(0, qp.col - 1);
     else if (a === 'right') qp.col = Math.min(rowItems.length - 1, qp.col + 1);
-    else if (a === 'down' && qp.rows[1].length && qp.row === 0) { qp.row = 1; qp.col = Math.min(qp.col, qp.rows[1].length - 1); }
-    else if (a === 'up' && qp.row === 1) { qp.row = 0; qp.col = Math.min(qp.col, qp.rows[0].length - 1); }
+    else if (a === 'down' && qp.row < qp.rows.length - 1) { qp.row++; qp.col = Math.min(qp.col, qp.rows[qp.row].length - 1); }
+    else if (a === 'up' && qp.row > 0) { qp.row--; qp.col = Math.min(qp.col, qp.rows[qp.row].length - 1); }
     // ▲ on the top row: the timeline (live pause, the rewind buffer or a recording), as ▲ does on the info bar.
     else if (a === 'up' && qp.row === 0 && canScrub()) { closePanel(); scrubStart(); return true; }
     else if (a === 'ok') { var it = rowItems[qp.col]; if (it) it.run(); return true; }
@@ -2906,10 +2932,10 @@ var Views = (function () {
   }
   // Moving along the panel only moves the highlight; the panel is built once per opening.
   function focusPanel() {
-    var el = $('qpanel'), rs = [el.querySelectorAll('.qp-act'), el.querySelectorAll('.qp-ch')];
-    for (var r = 0; r < 2; r++) for (var i = 0; i < rs[r].length; i++) rs[r][i].classList.toggle('focus', qp.row === r && qp.col === i);
+    var el = $('qpanel'), rs = [].map.call(el.querySelectorAll('.qp-rowbox'), function (b) { return b.children; });
+    for (var r = 0; r < rs.length; r++) for (var i = 0; i < rs[r].length; i++) rs[r][i].classList.toggle('focus', qp.row === r && qp.col === i);
     // More buttons than fit across: the row slides to keep the highlighted one in view.
-    var f = rs[qp.row][qp.col], box = f && f.parentNode;
+    var f = rs[qp.row] && rs[qp.row][qp.col], box = f && f.parentNode;
     if (box && box.scrollWidth > box.clientWidth) {
       var l = f.offsetLeft - box.offsetLeft, w = f.offsetWidth;
       if (l - box.scrollLeft < 0) box.scrollLeft = Math.max(0, l - 40);

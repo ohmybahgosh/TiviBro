@@ -141,7 +141,9 @@ var MediaShowPage = (function () {
   // The buttons: Play (the next episode, named), Trailer, Mark watched (the show, or the season), More.
   function buttons() {
     var out = [], cur = pg.level === 'season' ? pg.seasons[pg.at] : null, nx = nextLabel();
-    if (!pg.loading) out.push({ id: 'play', label: nx ? T('Play {x}', { x: nx }) : T('Play'), main: true });
+    // An episode part-way through (Continue watching): Resume it, with how far you got as a line under the label.
+    var part = pg.level !== 'season' && pg.card.continueEpisode && !pg.card.nextUp && pg.card.progressPercent > 0 ? pg.card.progressPercent : 0;
+    if (!pg.loading) out.push({ id: 'play', label: part && nx ? T('Resume {x}', { x: nx }) : nx ? T('Play {x}', { x: nx }) : T('Play'), main: true, bar: part });
     if (pg.trailer) out.push({ id: 'trailer', label: T('Trailer') });
     if (pg.show) out.push({ id: 'seen', label: (cur ? done(cur) : allDone()) ? T('Mark not watched') : T('Mark watched') });
     out.push({ id: 'more', label: T('More') });
@@ -155,7 +157,7 @@ var MediaShowPage = (function () {
     var b = pg.seasons[nextSeason()]; return b && /^\d+$/.test(b.key) && b.key !== '0' ? T('Season {n}', { n: b.key }) : '';
   }
   function btnHtml() {
-    return btns.map(function (x, i) { return '<div class="plex-btn' + (x.main ? ' main' : '') + (pg.zone === 'btns' && i === pg.bat ? ' sel' : '') + '">' + esc(x.label) + '</div>'; }).join('');
+    return btns.map(function (x, i) { return '<div class="plex-btn' + (x.main ? ' main' : '') + (pg.zone === 'btns' && i === pg.bat ? ' sel' : '') + '">' + esc(x.label) + (x.bar ? '<div class="mmp-btn-bar"><i style="width:' + x.bar + '%"></i></div>' : '') + '</div>'; }).join('');
   }
   function redrawButtons() { if (!pg) return; var b = $('mshpBtns'); if (!b) return; btns = buttons(); pg.bat = Math.min(pg.bat, btns.length - 1); b.innerHTML = btnHtml(); paint(); }
   // A key moved the focus: the ring on its button, or the page scrolled to the row (nothing redrawn).
