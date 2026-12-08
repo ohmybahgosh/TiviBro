@@ -445,18 +445,33 @@ function seriesCats(L, cb) {
     }, 'series');
   });
 }
-function showItems(L, cat, cb, max, from) {
+/* The shows module's titles that are shows (discussion #248: a portal listed its movie categories under Shows too,
+   "ENGLISH MOVIES" with movies in it).  When the portal marks some titles of a read is_series 1 and others 0, its
+   marks mean something and the 0 ones are movies: they stay under Movies only.  A portal that marks none (or all)
+   keeps every title, as before.  What a read held goes to the log once per category, for a problem report. */
+var showsNoted = {};
+function onlyShows(list, cat, log) {
+  var yes = 0, no = 0;
+  list.forEach(function (x) { if (+x.is_series === 1 || x.is_series === true) yes++; else if (x.is_series != null && +x.is_series === 0) no++; });
+  var mixed = yes > 0 && no > 0;
+  if (log && list.length && !showsNoted[cat]) {
+    showsNoted[cat] = 1;
+    log({ lv: 'info', event: 'stalker shows', mainInfo: JSON.stringify({ cat: cat, titles: list.length, marked: yes, movies: no, left: mixed ? no : 0 }) });
+  }
+  return mixed ? list.filter(function (x) { return !(x.is_series != null && +x.is_series === 0); }) : list;
+}
+function showItems(L, cat, cb, max, from, log) {
   from = from > 0 ? from : 0;
   var S = seriesOf(L);
   function fromVod() { vodItems(L, cat, function (e, items) { cb(e, e ? null : items.filter(function (x) { return x.series; })); }, max, from); }
-  if (S.own === null) return seriesCats(L, function (e) { if (S.own === null) return e ? cb(e) : fromVod(); showItems(L, cat, cb, max, from); });
+  if (S.own === null) return seriesCats(L, function (e) { if (S.own === null) return e ? cb(e) : fromVod(); showItems(L, cat, cb, max, from, log); });
   if (!S.own) return fromVod();
   var key = (cat || '*') + (max > 0 ? '~' + max : '') + (from ? '@' + from : ''), hit = S.lists[key];
   if (hit && Date.now() - hit.at < VOD_FOR) return cb(null, hit.items);
   if (max > 0 && S.lists[cat || '*'] && Date.now() - S.lists[cat || '*'].at < VOD_FOR) return cb(null, S.lists[cat || '*'].items.slice(from, from + max));
   shared(keyOf(L) + '|series|' + key, cb, function (cb) { vodPages(L, cat || '*', function (e, list) {
     if (e) return cb(e);
-    var items = list.filter(function (x) { return x && x.id != null; }).map(function (x) { var y = slim(x, L); y.series = true; y.module = 'series'; return y; });
+    var items = onlyShows(list.filter(function (x) { return x && x.id != null; }), cat, log).map(function (x) { var y = slim(x, L); y.series = true; y.module = 'series'; return y; });
     S.lists[key] = { at: Date.now(), items: items };
     cb(null, items);
   }, 'series', max, from); });
@@ -593,7 +608,7 @@ function xc(L, q, res, ALLOW, log) {
   var noted = function () { var n = vodOf(L).subNote; if (n && log) { log({ lv: 'info', event: 'stalker folders', mainInfo: JSON.stringify(n) }); vodOf(L).subNote = null; } };
   if (a === 'get_vod_categories') return vodCats(L, function (e, c) { noted(); e ? fail(e) : send(res, ALLOW, 200, c); });
   if (a === 'get_series_categories') return seriesCats(L, function (e, c) { noted(); e ? fail(e) : send(res, ALLOW, 200, c); });
-  if (a === 'get_series') return showItems(L, cat, function (e, items) { e ? fail(e) : send(res, ALLOW, 200, items.map(asShow)); }, max, from);
+  if (a === 'get_series') return showItems(L, cat, function (e, items) { e ? fail(e) : send(res, ALLOW, 200, items.map(asShow)); }, max, from, log);
   /* search_vod / search_series &q=<words>: the portal's own search (searchItems), as get_vod_streams / get_series rows.
      Shows from a portal with no shows module of its own are its titles marked as shows. */
   if (a === 'search_vod' || a === 'search_series') {
@@ -1045,4 +1060,4 @@ function handle(req, res, ALLOW, log, port) {
   send(res, ALLOW, 404, { error: 'unknown stalker route' });
 }
 
-module.exports = { login: login, channels: channels, expiry: expiry, MODELS: MODELS, _dateOf: dateOf, _findDate: findDate, _wait: function (ms) { return ms; }, handle: handle, _login: login, _apis: apis, _linkOf: linkOf, _fillStream: fillStream, _archDays: archDays, _isHlsLink: isHlsLink, _wholeLinks: wholeLinks, _liveLinks: function () { return liveLinks; }, _vodLinkOf: vodLinkOf, _shapeOf: shapeOf, _reset: function () { vodMem = {}; progress = {}; } };
+module.exports = { login: login, channels: channels, expiry: expiry, MODELS: MODELS, _dateOf: dateOf, _findDate: findDate, _wait: function (ms) { return ms; }, handle: handle, _login: login, _apis: apis, _linkOf: linkOf, _fillStream: fillStream, _archDays: archDays, _isHlsLink: isHlsLink, _wholeLinks: wholeLinks, _liveLinks: function () { return liveLinks; }, _vodLinkOf: vodLinkOf, _shapeOf: shapeOf, _onlyShows: onlyShows, _reset: function () { showsNoted = {}; vodMem = {}; progress = {}; } };

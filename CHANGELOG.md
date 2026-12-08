@@ -4,11 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-## 0.6.0 (alpha 290, 2026-12-07)
+## 0.6.0 (alpha 291, 2026-12-08)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 290
+### New in alpha 291
+
+- **[All] Stalker portals: movies no longer show up under Shows.**  When a portal's shows module also holds movies and marks which are which, Shows keeps only the shows (discussion #248).  What each shows category held is in the log for problem reports.
+
+### In alpha 290
 
 - **[All] Remote profiles**: Settings > Remote and buttons starts with Remote profile, a whole set of buttons at once: the device's own remote, Magic Remote, Box remote with no colour buttons, TiviMate-style (OK opens the channel list) and Minimal / kids (channels and little else).  The order suits the device, and the one that fits the connected remote is marked, so a box with a Magic Remote paired lists that first.  Picking one asks before it replaces buttons you changed.
 - **[All] [Phone app] A watchlist word removed takes its reminders off the phone at once**: removing it from the phone's editor left the reminders it set on the phone (and the TV's alerts) until the next sync, up to 15 minutes later.
