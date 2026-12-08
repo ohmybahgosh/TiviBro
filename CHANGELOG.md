@@ -4,17 +4,19 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 292, 2026-12-08)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 292
+
 - **[All] The quick menu is back to one row of buttons**, with your recent channels below it, as before alpha 290.  The Playback and Channel rows are gone.
 - **[All] A provider problem is a big notice in the middle of the screen**, with what's wrong in plain words, for 20 seconds (it was one small line at the bottom).
 - **[All] Big Stalker portals: the other kind's categories are one folded row**: under Shows, a portal's movie categories (and its movie collections) are in one Probably movies row at the end, and the same for shows under Movies.  OK opens it.  A collection read and found empty leaves the list, as a category does (discussion #248).
 - **[All] The guide's NOW pill is never cut off**: just after the hour or half hour, with the now line near the left edge, half the pill was hidden.  It now stays whole, beside the line.
 - **[All] The guide's focused title keeps its "…" while it waits to scroll**: a long title cut mid-word at the cell's edge looked broken before it started moving.
 
-## 0.6.0 (alpha 291, 2026-12-08)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 291
+### In alpha 291
 
 - **[All] Stalker portals: movies no longer show up under Shows.**  When a portal's shows module also holds movies and marks which are which, Shows keeps only the shows (discussion #248).  What each shows category held is in the log for problem reports.
 
