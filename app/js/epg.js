@@ -1247,7 +1247,7 @@ var Epg = (function () {
         if (lh === null) return null;
         hit = m && m.print === matchPrint(p, lh) ? m : null;
         prepared[p.id] = hit ? { w: null, asked: hit.asked || [] } : null;   // never an older load's request
-        if (hit) return ca;
+        if (hit) { Log.info('epg', 'Channels matched to the guide as at the last start: nothing they depend on changed'); return ca; }
         return needW(p, gen).then(function (ok) { return ok ? ca : null; });
       });
     }).then(function (ca) {
