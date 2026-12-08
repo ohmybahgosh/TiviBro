@@ -3,7 +3,7 @@
    - An LG TV: every button counts.
    - A remote Android can't name (the generic layout claims Menu, play and channel keys): colours as claimed, the
      rest only once pressed here.
-   - Known remotes by name or USB ids (onn: star, Guide and CH, no Menu), and by the box's maker when none is listed
+   - Known remotes by name or USB ids (onn: CH only, its star and Live TV belong to Google TV), and by the box's maker when none is listed
      (a Fire TV's remote can stay hidden: Menu and play keys, no colours).
    - Box defaults: Menu opens the options, star is Favorite, Hold Back goes to the channels.
      npm run serve &  node tests/soak/box-remotes.js */
@@ -39,7 +39,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
 
   await box({ remotes: [{ name: 'onn Remote', vendor: 0x0957, product: 0x0031, keys: keys(['ok', 'back', 'menu', 'guide', 'chup', 'chdown', 'playpause']) }], maker: 'onn' });
   r = await ev(() => ['star', 'guide', 'chup', 'menu', 'playpause', 'red'].map((k) => Keymap.has(k)).concat(Keymap.remoteName()));
-  ok('the onn remote: star, Guide and CH; no Menu, play keys or colours, whatever the layout claims', JSON.stringify(r) === '[true,true,true,false,false,false,"onn remote"]', JSON.stringify(r));
+  ok('the onn remote: CH only; its star and Live TV buttons are Google TV\'s, and no Menu, play keys or colours', JSON.stringify(r) === '[false,false,true,false,false,false,"onn remote"]', JSON.stringify(r));
 
   await box({ remotes: [], maker: 'Amazon', model: 'AFTKA' });
   r = await ev(() => ['menu', 'playpause', 'rew', 'red', 'star'].map((k) => Keymap.has(k)).concat(Keymap.remoteName()));

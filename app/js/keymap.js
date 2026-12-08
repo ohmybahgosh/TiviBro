@@ -147,8 +147,10 @@ var Keymap = (function () {
     { name: 'Fire TV remote', re: /^(WOBLE|WOW)_INPUT_DEVICE$|amazon|fire ?tv/i, vendor: 0x1949, maker: /amazon/i, keys: { menu: 1, playpause: 1, rew: 1, ff: 1 } },
     // NVIDIA's SHIELD Remote (2019): Menu ≡ (customisable), Play/Pause, Rewind, Fast forward.
     { name: 'SHIELD remote', re: /shield remote/i, vendor: 0x0955, maker: /nvidia/i, keys: { menu: 1, playpause: 1, rew: 1, ff: 1 } },
-    // onn. 4K and 4K Pro (Google TV): Live TV (the Guide button), CH + and −, the star button; no play buttons.
-    { name: 'onn remote', re: /onn/i, vendor: 0x0957, product: 0x0031, maker: /^onn/i, keys: { guide: 1, chup: 1, chdown: 1, star: 1 } },
+    /* onn. 4K and 4K Pro (Google TV): CH + and −; no play buttons.  Its star (MACRO_1) and Live TV (GUIDE) buttons
+       are Google TV's own (global keys sent to its home screen, seen on Bob's onn 4K Pro): they leave the app before
+       any app hears them, so they aren't offered. */
+    { name: 'onn remote', re: /onn/i, vendor: 0x0957, product: 0x0031, maker: /^onn/i, keys: { chup: 1, chdown: 1 } },
     // Chromecast with Google TV and Google TV Streamer: Back, Home, the Assistant and app buttons only.
     { name: 'Google TV remote', re: /chromecast|google tv remote|^G20/i, maker: /^google$/i, keys: {} }
   ];
