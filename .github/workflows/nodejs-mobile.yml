@@ -1,0 +1,134 @@
+name: nodejs-mobile
+
+# Builds the Node.js library the Android TV app's network helper runs on (libnode.so, from nodejs-mobile) for
+# 16 KB memory pages, which Google Play requires for production.  nodejs-mobile's last release (v18.20.4) predates
+# their 16 KB fix (their PR #154, on main since 2025-11-13, no release yet: their issue #161), so this builds that
+# commit the way their own CI does and publishes it as a pre-release here (never "latest").  Manual only: run it from
+# the Actions tab.  android/tv/build.gradle.kts then fetches the zip from this release, checked by its SHA-256.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create or update
+        required: true
+        default: nodejs-mobile-18.20.4-tb1
+      ref:
+        description: nodejs-mobile commit to build
+        required: true
+        default: d9552e0e01ed5bdbe12a31d1ce6c0877a4f39580
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nodejs-mobile-${{ github.event.inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  ANDROID_NDK_VERSION: r24
+  ANDROID_TARGET_SDK_VERSION: 24
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm, arm64, x86_64]
+    steps:
+      - name: Check out nodejs-mobile
+        uses: actions/checkout@v4
+        with:
+          repository: nodejs-mobile/nodejs-mobile
+          ref: ${{ github.event.inputs.ref }}
+          fetch-depth: 1
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib
+      - name: Set up the Android NDK
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: ${{ env.ANDROID_NDK_VERSION }}
+          add-to-path: false
+      # As nodejs-mobile's own CI builds it: one CPU per job, linked for 16 KB pages.
+      - name: Build libnode.so
+        env:
+          NDK: ${{ steps.ndk.outputs.ndk-path }}
+          LDFLAGS: '-Wl,-z,max-page-size=16384'
+        run: |
+          ./tools/android_build.sh "$NDK" "$ANDROID_TARGET_SDK_VERSION" "${{ matrix.arch }}"
+          rm -rf ./out_android/libnode
+      # Refuse a library Play would refuse: every LOAD segment aligned to 16 KB or more.
+      - name: Check the page alignment
+        run: |
+          f=$(ls out_android/*/libnode.so)
+          readelf -lW "$f" | awk '/LOAD/ { print $NF }' | sort -u | tee align.txt
+          if grep -qvE '^0x(4000|8000|10000)$' align.txt; then echo "::error::$f isn't 16 KB aligned"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-android-${{ matrix.arch }}
+          path: out_android
+
+  publish:
+    name: Combine and publish
+    needs: build
+    runs-on: ubuntu-22.04
+    env:
+      TAG: ${{ github.event.inputs.tag }}
+      REF: ${{ github.event.inputs.ref }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out nodejs-mobile
+        uses: actions/checkout@v4
+        with:
+          repository: nodejs-mobile/nodejs-mobile
+          ref: ${{ github.event.inputs.ref }}
+          fetch-depth: 1
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: node-android-*
+          merge-multiple: true
+          path: out_android
+      # The same layout as nodejs-mobile's release zip: bin/<abi>/libnode.so and include/ (the headers the glue builds
+      # against, from configure's config.gypi).
+      - name: Combine
+        run: |
+          set -euo pipefail
+          rm -rf out_android/libnode
+          ./configure
+          mkdir -p artifacts/bin artifacts/include
+          cp -R out_android/* artifacts/bin
+          ./tools/copy_libnode_headers.sh android
+          cp -R out_android/libnode/include/* artifacts/include
+          mkdir dist
+          ( cd artifacts && zip -qr "../dist/${TAG}-android.zip" bin include )
+          cp LICENSE dist/LICENSE.txt
+          ( cd dist && sha256sum -- * > SHA256SUMS )
+          cat dist/SHA256SUMS
+      - name: Create or update the release
+        env:
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cat > notes.md <<EOF
+          Node.js for TiviBro's network helper on Android TV, Google TV and Fire TV boxes: libnode.so from
+          [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile) commit \`$REF\`, built for 16 KB memory pages
+          (armeabi-v7a, arm64-v8a, x86_64), with its headers.  This is not an app release: you don't need to download
+          anything here yourself.  Node.js's license: \`LICENSE.txt\`.  Checksums: \`SHA256SUMS\`.
+          EOF
+          TITLE="Node.js (nodejs-mobile) for TiviBro on Android"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
+          fi
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "  \(.name)  \(.size)")'
