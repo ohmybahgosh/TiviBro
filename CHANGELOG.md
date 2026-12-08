@@ -6,6 +6,7 @@
 
 - **[All] The quick menu is back to one row of buttons**, with your recent channels below it, as before alpha 290.  The Playback and Channel rows are gone.
 - **[All] A provider problem is a big notice in the middle of the screen**, with what's wrong in plain words, for 20 seconds (it was one small line at the bottom).
+- **[All] The guide's NOW pill is never cut off**: just after the hour or half hour, with the now line near the left edge, half the pill was hidden.  It now stays whole, beside the line.
 - **[All] The guide's focused title keeps its "…" while it waits to scroll**: a long title cut mid-word at the cell's edge looked broken before it started moving.
 
 ## 0.6.0 (alpha 291, 2026-12-08)

@@ -4004,6 +4004,7 @@ var Guide = (function () {
         s.style.left = (x(t) + 16) + 'px'; timesIn.appendChild(s);
       }
       if (!$('gnowh')) { var mk = U.el('span', 'gnowh', T('Now')); mk.id = 'gnowh'; timesEl.appendChild(mk); }   // the NOW pill over the now line
+      $('gnowh')._half = 0;                                     // measured again (the text size or theme may have changed)
     }
     if (px) {
       var lay = rows.map(function (r) { return r.pin; }).concat([timesIn]);
@@ -4021,10 +4022,19 @@ var Guide = (function () {
     } else if (!Store.settings.guideTint && lg) lg.remove();
     var nl = $('gnow'), nx = x(Date.now());
     if (nl) { nl.style.transition = px ? 'transform .18s ease-out' : 'none'; nl.style.display = nx >= 0 && nx <= PXW ? '' : 'none'; nl.style.transform = 'translateX(' + (CHW + nx) + 'px)'; }
-    var nh = $('gnowh'); if (nh) { nh.style.transition = px ? 'left .18s ease-out' : 'none'; nh.style.display = nx >= 0 && nx <= PXW ? '' : 'none'; nh.style.left = nx + 'px'; }
+    /* The NOW pill sits centred on the now line, but never past the grid's left edge: just after the hour or half
+       hour the line is near the start, and half the pill was cut off there (Bob's C2).  Its width is read once. */
+    var nh = $('gnowh'), hx = nx;
+    if (nh) {
+      nh.style.transition = px ? 'left .18s ease-out' : 'none'; nh.style.display = nx >= 0 && nx <= PXW ? '' : 'none';
+      if (!nh._half && nh.offsetWidth) nh._half = Math.ceil(nh.offsetWidth / 2) + 2;
+      // Drawn before the guide was on screen, it has no width yet: placed again on the next frame.
+      if (!nh._half && !nh._again) { nh._again = 1; requestAnimationFrame(function () { nh._again = 0; if (nh.offsetWidth) { nh._half = Math.ceil(nh.offsetWidth / 2) + 2; nh.style.left = Math.max(parseFloat(nh.style.left) || 0, nh._half) + 'px'; } }); }
+      hx = Math.max(nx, nh._half || 0); nh.style.left = hx + 'px';
+    }
     // A time under the NOW pill steps aside (it would show through it, half covered).
     var nowOn = nh && nx >= 0 && nx <= PXW;
-    if (timesIn) [].forEach.call(timesIn.children, function (e) { var l = parseFloat(e.style.left) || 0, hide = nowOn && nx + 40 > l && nx - 40 < l + 110; if (e._under !== hide) { e._under = hide; e.style.visibility = hide ? 'hidden' : ''; } });
+    if (timesIn) [].forEach.call(timesIn.children, function (e) { var l = parseFloat(e.style.left) || 0, hide = nowOn && hx + 40 > l && hx - 40 < l + 110; if (e._under !== hide) { e._under = hide; e.style.visibility = hide ? 'hidden' : ''; } });
     drawDetail();
   }
 
