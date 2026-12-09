@@ -1,69 +1,110 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TiviBro stats</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<link rel="icon" href="/img/icon-32.png">
+<meta name="theme-color" content="#07091a"><link rel="icon" href="/img/icon-32.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-/* The site's "Midnight Electric" palette (site/style.css). */
+/* The site's "Midnight Electric" palette (site/style.css).  Laid out for a phone first, then widened. */
 :root{--bg:#07091a;--bg2:#0b0e1f;--panel:#11162b;--panel2:#151b33;--line:#222a47;--line2:#2d3760;--text:#e8ecf8;--mute:#9aa4c4;--dim:#6c7699;
-  --acc:#5b8cff;--acc2:#33e1ff;--violet:#8b5cf6;--ok:#3ddc97;--warn:#f5c451;--bad:#ff7a8a;--r:18px}
+  --acc:#5b8cff;--acc2:#33e1ff;--violet:#8b5cf6;--ok:#3ddc97;--warn:#f5c451;--bad:#ff7a8a;--r:16px;--gut:16px}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:112px}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-body{background:radial-gradient(1200px 600px at 85% -10%,rgba(91,140,255,.13),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(139,92,246,.10),transparent 60%),var(--bg);min-height:100vh}
+body{background:radial-gradient(900px 500px at 90% -10%,rgba(91,140,255,.13),transparent 60%),radial-gradient(700px 400px at -10% 5%,rgba(139,92,246,.10),transparent 60%),var(--bg);min-height:100vh;overflow-x:hidden}
 a{color:var(--acc2);text-decoration:none}
-.top{position:sticky;top:0;z-index:10;background:rgba(7,9,26,.78);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid rgba(45,55,96,.6)}
-.bar{max-width:1280px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.bar img{height:28px}.bar .tag{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--bg);background:linear-gradient(90deg,var(--acc2),var(--acc));padding:3px 9px;border-radius:99px}
-.bar nav{display:flex;gap:4px;margin-left:8px}.bar nav a{color:var(--mute);padding:6px 10px;border-radius:10px;font-size:14px}.bar nav a:hover{color:var(--text);background:var(--panel2)}
+button{font:inherit}
+/* Header: the brand, the range and Refresh, then the section tabs (they scroll sideways on a phone). */
+.top{position:sticky;top:0;z-index:20;background:rgba(7,9,26,.86);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid rgba(45,55,96,.6);padding-top:env(safe-area-inset-top)}
+.bar{max-width:1240px;margin:0 auto;padding:10px var(--gut) 6px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;flex:none}
+.brand img{height:22px;display:block}
+@media(max-width:400px){.tag{display:none}.seg button{padding:5px 8px}}
+@media(max-width:360px){.bar{gap:6px}.brand img{height:18px}.seg button{padding:4px 6px;font-size:12px}.ibtn{width:30px;height:30px}}
+.tag{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--bg);background:linear-gradient(90deg,var(--acc2),var(--acc));padding:2px 8px;border-radius:99px}
 .sp{flex:1}
-.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{all:unset;cursor:pointer;padding:5px 11px;border-radius:9px;font-size:13px;color:var(--mute);font-weight:600}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;flex:none}
+.seg button{all:unset;cursor:pointer;padding:5px 9px;border-radius:8px;font-size:13px;color:var(--mute);font-weight:650;font-variant-numeric:tabular-nums}
 .seg button.on{background:linear-gradient(180deg,#2a3a78,#1d2858);color:#fff;box-shadow:inset 0 0 0 1px rgba(91,140,255,.45)}
-.upd{color:var(--dim);font-size:12.5px}
-.btn{all:unset;cursor:pointer;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px}.btn:hover{color:var(--text);border-color:var(--line2)}
-main{max-width:1280px;margin:0 auto;padding:18px 24px 70px}
-section{scroll-margin-top:70px;margin-top:30px}
-section>h2{font-size:20px;font-weight:700;margin:0 0 12px;letter-spacing:-.2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-section>h2 small{font-size:13px;font-weight:500;color:var(--dim)}
-section>p.lead{color:var(--mute);margin:-6px 0 14px;font-size:14px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
-.kpi{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 12px;min-height:118px}
-.kpi span{color:var(--mute);font-size:12.5px;font-weight:600;letter-spacing:.3px}
-.kpi b{display:block;font-size:30px;font-weight:750;letter-spacing:-.8px;margin-top:2px;font-variant-numeric:tabular-nums}
-.kpi i{font-style:normal;font-size:12.5px;color:var(--dim);position:relative;z-index:1}
-.kpi .d{font-weight:700;font-size:12.5px;margin-right:6px;position:relative;z-index:1}.d.up{color:var(--ok)}.d.down{color:var(--bad)}.d.flat{color:var(--dim)}
-.kpi svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:34px;opacity:.85}
-.kpi.spark{padding-bottom:40px}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
-.box{grid-column:span 6;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
-.box.w12{grid-column:span 12}.box.w8{grid-column:span 8}.box.w6{grid-column:span 6}.box.w4{grid-column:span 4}
-@media(max-width:980px){.box,.box.w8,.box.w6,.box.w4{grid-column:span 12}}
-.box h3{font-size:13px;font-weight:650;color:var(--mute);margin:0 0 12px;text-transform:uppercase;letter-spacing:.7px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.seg button:focus-visible,.ibtn:focus-visible,.tabs a:focus-visible,.more:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.ibtn{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;color:var(--mute);flex:none}
+.ibtn:hover{color:var(--text);border-color:var(--line2)}.ibtn svg{width:17px;height:17px}
+.ibtn.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.tabs{max-width:1240px;margin:0 auto;padding:2px var(--gut) 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;color:var(--mute);padding:6px 12px;border-radius:99px;font-size:13.5px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--text)}.tabs a.on{color:var(--text);background:var(--panel2);border-color:var(--line2)}
+main{max-width:1240px;margin:0 auto;padding:10px var(--gut) calc(60px + env(safe-area-inset-bottom))}
+section{margin-top:26px}
+.sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.sh h2{font-size:19px;font-weight:750;margin:0;letter-spacing:-.3px}
+.sh small{font-size:12.5px;color:var(--dim)}
+.lead{color:var(--mute);margin:-4px 0 12px;font-size:13.5px}
+/* Today's headline card. */
+.hero{background:linear-gradient(135deg,rgba(91,140,255,.20),rgba(139,92,246,.12) 55%,rgba(51,225,255,.08)),var(--panel);border:1px solid var(--line2);border-radius:20px;padding:16px 18px}
+.hero .k{color:var(--mute);font-size:13px;font-weight:600}
+.hero .big{font-size:48px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.hero .big small{font-size:15px;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:8px}
+.meter{height:8px;border-radius:8px;background:rgba(45,55,96,.6);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--ok),var(--acc2))}
+.hero .cap{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font-size:12.5px;margin-top:6px}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.mini div{background:rgba(7,9,26,.35);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+.mini span{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.mini b{display:block;font-size:22px;font-weight:750;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.mini i{display:block;font-style:normal;color:var(--dim);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Number cards. */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:12px 13px 11px;min-width:0}
+.kpi span{display:block;color:var(--mute);font-size:12px;font-weight:600;line-height:1.3}
+.kpi b{display:block;font-size:25px;font-weight:780;letter-spacing:-.7px;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi i,.kpi .d{font-style:normal;font-size:11.5px;color:var(--dim);position:relative;z-index:1;line-height:1.35}
+.kpi .d{font-weight:700;margin-right:5px}.d.up{color:var(--ok)!important}.d.down{color:var(--bad)!important}.d.flat{color:var(--dim)}
+.kpi svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;opacity:.8;pointer-events:none}
+.kpi.spark{padding-bottom:34px}
+.grp{color:var(--dim);font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin:16px 2px 8px}
+/* Boxes. */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.box{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;min-width:0}
+.box h3{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 10px;text-transform:uppercase;letter-spacing:.6px;display:flex;gap:6px 8px;align-items:baseline;flex-wrap:wrap}
 .box h3 small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim)}
-.cv{position:relative;height:250px}.cv.tall{height:300px}
-.bars{display:flex;flex-direction:column;gap:7px}
+.cv{position:relative;height:210px}.cv.tall{height:240px}
+.bars{display:flex;flex-direction:column;gap:8px}
 .br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:13.5px}
-.br .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br .v{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.br .t{grid-column:1/-1;height:6px;border-radius:6px;background:rgba(45,55,96,.55);overflow:hidden}
-.br .t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.br .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br .v{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:13px}
+.br .v em{font-style:normal;color:var(--dim);margin-left:6px}
+.br .t{grid-column:1/-1;height:5px;border-radius:5px;background:rgba(45,55,96,.55);overflow:hidden}
+.br .t i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.bars .x{display:none}.bars.open .x{display:grid}
+.more{all:unset;cursor:pointer;margin-top:10px;color:var(--acc2);font-size:13px;font-weight:600}
+/* Tables: few columns, a second line under the name, so they fit a phone. */
 table{width:100%;border-collapse:collapse;font-size:13.5px}
-td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.pill{display:inline-block;min-width:52px;text-align:center;padding:2px 8px;border-radius:99px;font-weight:650;font-size:12.5px}
-.scroll{overflow-x:auto}
-.empty{color:var(--dim);min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;border:1px dashed var(--line2);border-radius:12px;font-size:14px}
-.note{color:var(--dim);font-size:12.5px;margin-top:34px;line-height:1.6;max-width:900px}
-.key{max-width:440px;margin:90px auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+tr:last-child td{border-bottom:0}
+th{color:var(--dim);font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--dim);font-size:11.5px}
+.pill{display:inline-block;min-width:44px;text-align:center;padding:2px 7px;border-radius:99px;font-weight:700;font-size:12px}
+.empty{color:var(--dim);min-height:90px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border:1px dashed var(--line2);border-radius:12px;font-size:13.5px}
+details.about{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;color:var(--dim);font-size:13px;line-height:1.6}
+details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
+.foot{color:var(--dim);font-size:12px;margin-top:14px;text-align:center}
+.key{max-width:420px;margin:70px auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
 .key input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;margin:12px 0}
-.key button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:650;cursor:pointer}
+.key button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:650;cursor:pointer;width:100%}
 .msg{color:var(--mute);text-align:center;margin:80px 0}.err{color:var(--bad)}
-@media(max-width:700px){.bar{padding:10px 16px}.bar nav,.upd{display:none}main{padding:12px 16px 60px}.kpi b{font-size:26px}.kpis{grid-template-columns:1fr 1fr}}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,var(--panel) 0,var(--panel2) 50%,var(--panel) 100%);background-size:200% 100%;animation:sk 1.2s ease-in-out infinite;margin-top:12px}
+@keyframes sk{to{background-position:-200% 0}}
+@media(min-width:600px){.mini{grid-template-columns:repeat(4,1fr)}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}.hero .big{font-size:56px}}
+@media(min-width:900px){:root{--gut:24px}.grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.box{grid-column:span 6;padding:16px 18px}
+  .box.w12{grid-column:span 12}.box.w8{grid-column:span 8}.box.w4{grid-column:span 4}.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cv{height:250px}.cv.tall{height:290px}.kpi b{font-size:28px}.bars .x{display:grid}.bars .more,.box .more{display:none}.sh h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<div class="top"><div class="bar"><img src="/img/wordmark.png" alt="tiviBro"><span class="tag">Stats</span>
-<nav><a href="#today">Today</a><a href="#overview">Overview</a><a href="#tvs">TVs</a><a href="#site">Website</a><a href="#github">GitHub</a></nav>
-<span class="sp"></span><div class="seg" id="range"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button><button data-d="0">All</button></div>
-<span class="upd" id="upd"></span><button class="btn" id="reload" title="Load again">Refresh</button></div></div>
-<main id="main"><p class="msg">Loading…</p></main>
+<header class="top"><div class="bar"><div class="brand"><img src="/img/wordmark.png" alt="tiviBro"><span class="tag">Stats</span></div><span class="sp"></span>
+<div class="seg" id="range" role="group" aria-label="Range"><button data-d="7">7d</button><button data-d="30">30d</button><button data-d="90">90d</button><button data-d="0">All</button></div>
+<button class="ibtn" id="reload" title="Load again" aria-label="Load again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
+<nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#versions">Versions</a><a href="#site">Website</a><a href="#github">GitHub</a></nav></header>
+<main id="main"><div class="skel" style="height:200px"></div><div class="skel"></div><div class="skel"></div></main>
 <script>
 /* tivibro.app/stats: TiviBro's numbers, private to whoever has the key.
    Data: the report relay (relay/worker.js GET /stats): each day's TV counts (Eastern time) (active, install, update by version;
@@ -72,16 +113,24 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 (function () {
   'use strict';
   var RELAY = 'https://tivibro-report.theboxmod.workers.dev';
-  var main = document.getElementById('main'), charts = [], M = null, range = 30;
+  var main = document.getElementById('main'), charts = [], M = null, range = 30, loading = false;
+  var phone = function () { return window.matchMedia('(max-width:899px)').matches; };
   try { var kept = localStorage.getItem('tb.stats.range'); if (kept != null && /^(0|7|30|90)$/.test(kept)) range = +kept; } catch (e) {}
   var m = /[#&]k=([A-Za-z0-9_-]{16,128})/.exec(location.hash), key = m ? m[1] : '';
   if (m) { try { localStorage.setItem('tb.stats.key', key); } catch (e) {} history.replaceState(null, '', location.pathname); }
   if (!key) { try { key = localStorage.getItem('tb.stats.key') || ''; } catch (e) {} }
   document.querySelectorAll('#range button').forEach(function (b) {
     b.classList.toggle('on', +b.dataset.d === range);
-    b.onclick = function () { range = +b.dataset.d; try { localStorage.setItem('tb.stats.range', String(range)); } catch (e) {} document.querySelectorAll('#range button').forEach(function (x) { x.classList.toggle('on', x === b); }); if (M) draw(); };
+    b.onclick = function () { range = +b.dataset.d; try { localStorage.setItem('tb.stats.range', String(range)); } catch (e) {} document.querySelectorAll('#range button').forEach(function (x) { x.classList.toggle('on', x === b); }); if (M) draw(true); };
   });
-  document.getElementById('reload').onclick = function () { if (key) load(); };
+  document.getElementById('reload').onclick = function () { if (key && !loading) load(); };
+  // "Show N more" under a list (phones show the first few rows of each).
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest('.more'); if (!b) return;
+    var list = b.previousElementSibling, open = list.classList.toggle('open');
+    b.textContent = open ? 'Show fewer' : b.dataset.label;
+  });
+  tabsFollow();
   if (!key) askKey(''); else load();
 
   function askKey(why) {
@@ -90,11 +139,29 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     document.getElementById('go').onclick = function () { key = document.getElementById('k').value.trim(); try { localStorage.setItem('tb.stats.key', key); } catch (e) {} load(); };
   }
   function load() {
-    if (!M) main.innerHTML = '<p class="msg">Loading…</p>';
+    loading = true; document.getElementById('reload').classList.add('spin');
     fetch(RELAY + '/stats?days=730', { headers: { 'X-Stats-Key': key }, cache: 'no-store' }).then(function (r) {
       if (r.status === 403) { try { localStorage.removeItem('tb.stats.key'); } catch (e) {} throw new Error('key'); }
       return r.json();
-    }).then(function (data) { M = model(data); draw(); }, function (e) { if (e.message === 'key') askKey('That key is not right.'); else main.innerHTML = '<p class="msg err">Could not load the stats: ' + esc(e.message) + '</p>'; });
+    }).then(function (data) { M = model(data); draw(!!M.drawn); M.drawn = true; }, function (e) {
+      if (e.message === 'key') askKey('That key is not right.'); else if (!M) main.innerHTML = '<p class="msg err">Could not load the stats: ' + esc(e.message) + '</p>';
+    }).then(function () { loading = false; document.getElementById('reload').classList.remove('spin'); });
+  }
+  // The section tab of what's on screen lights up, and stays in view in the sideways-scrolling row.
+  function tabsFollow() {
+    if (!('IntersectionObserver' in window)) return;
+    var tabs = document.getElementById('tabs'), seen = {};
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen[e.target.id] = e.isIntersecting ? e.boundingClientRect.top : null; });
+      var best = null; Object.keys(seen).forEach(function (id) { if (seen[id] != null && (best == null || seen[id] < seen[best])) best = id; });
+      if (!best) return;
+      tabs.querySelectorAll('a').forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + best;
+        if (on && !a.classList.contains('on')) tabs.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+        a.classList.toggle('on', on);
+      });
+    }, { rootMargin: '-110px 0px -55% 0px' });
+    tabsFollow.watch = function () { io.disconnect(); seen = {}; document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); }); };
   }
 
   /* ---------- helpers ---------- */
@@ -156,8 +223,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   }
 
   /* ---------- drawing ---------- */
-  // The whole page for the chosen range.  Today (Eastern) is still counting, so totals and trends use complete days only.
-  function draw() {
+  /* The whole page for the chosen range.  Today (Eastern) is still counting, so totals and trends use complete days only.
+     keep: drawn again (range change or Refresh), so the page stays where it was scrolled. */
+  function draw(keep) {
+    var y0 = window.scrollY;
     charts.forEach(function (c) { c.destroy(); }); charts = [];
     var T = today(), done = M.tv.filter(function (d) { return d.date < T; }), now = M.tv.filter(function (d) { return d.date === T; })[0];
     var n = range || done.length, win = done.slice(-n), before = done.slice(-2 * n, -n);
@@ -166,35 +235,38 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     var avg = function (rows, f) { return rows.length ? tot(rows, f) / rows.length : 0; };
     var gaRows = function (rows) { return rows.map(function (d) { return M.ga[d.date]; }).filter(Boolean); };
     var y = done[done.length - 1] || { active: 0 }, wk = done.slice(-7), wk0 = done.slice(-14, -7);
-    document.getElementById('upd').textContent = (now ? 'Today so far: ' + fmt(now.active) + ' TVs.  ' : '') + (M.at ? 'Updated ' + new Date(M.at).toLocaleString([], { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) : '');
+    var lab = range ? range + ' days' : 'all time';
 
     // Countries over the range (counting began Nov 25, 2026; days before have none).
     var ccs = {}, ccDays = 0; win.forEach(function (d) { if (d.cc) { ccDays++; Object.keys(d.cc).forEach(function (k) { add(ccs, k, d.cc[k]); }); } });
     if (!ccDays && now && now.cc) Object.keys(now.cc).forEach(function (k) { add(ccs, k, now.cc[k]); });
     var gaW = gaRows(win), gaB = gaRows(before), g = M.gaLast;
     var copies = g ? (g.installs || []).reduce(function (a, r) { return a + r.eventCount; }, 0) : null;
-    var lab = range ? range + ' days' : 'all time';
+    var boxesOf = function (d) { return d && d.plat ? (d.plat.android || 0) + (d.plat.fire || 0) : 0; };
 
     // Installed, all time: every install counted since counting began, today included.  Installs were told apart by kind from Dec 2026;
     // before that only LG TVs counted themselves, so the rest are TVs.  A reinstall counts again, so this is installs, not unique devices.
     var allInst = tot(M.tv, 'install'), boxInst = M.tv.reduce(function (a, d) { var p = d.platInstall || {}; return a + (p.android || 0) + (p.fire || 0); }, 0);
-    var h = todayPart(now, y) + '<section id="overview"><h2>Overview <small>' + (range ? 'last ' + lab : 'since ' + (dates[0] || 'now')) + ', complete days, Eastern time</small></h2><div class="kpis">' +
-      kpi('Installed, all time', fmt(allInst), '<i>' + fmt(allInst - boxInst) + ' LG TVs, ' + fmt(boxInst) + ' boxes, since ' + esc(M.tv.length ? M.tv[0].date : 'now') + '</i>', null) +
-      kpi('TVs and boxes yesterday', fmt(y.active), delta(y.active, (done[done.length - 8] || {}).active, 'vs a week before'), done.slice(-30).map(function (d) { return d.active; }), '#3ddc97') +
-      kpi('Boxes yesterday', y.plat ? fmt((y.plat.android || 0) + (y.plat.fire || 0)) : '–', y.plat ? '<i>' + fmt(y.plat.android || 0) + ' Android TV, ' + fmt(y.plat.fire || 0) + ' Fire TV</i>' : '<i>counted from the relay update in Dec 2026</i>', done.slice(-30).map(function (d) { return d.plat ? (d.plat.android || 0) + (d.plat.fire || 0) : 0; }), '#f5c451') +
-      kpi('TVs, 7-day average', fmt(avg(wk, 'active'), 1), delta(avg(wk, 'active'), wk0.length ? avg(wk0, 'active') : null, 'vs the week before'), null) +
-      kpi('Installs', fmt(tot(win, 'install')), delta(tot(win, 'install'), before.length === n ? tot(before, 'install') : null, 'vs previous ' + lab), win.map(function (d) { return d.install; }), '#5b8cff') +
-      kpi('Updates', fmt(tot(win, 'update')), delta(tot(win, 'update'), before.length === n ? tot(before, 'update') : null, 'vs previous ' + lab), win.map(function (d) { return d.update; }), '#33e1ff') +
+    var prevN = function (f) { return before.length === n ? tot(before, f) : null; };
+    var h = todayPart(now, y) +
+      sec('overview', 'Overview', range ? 'last ' + lab + ', complete days' : 'since ' + (dates[0] || 'now') + ', complete days') +
+      '<div class="grp">Use</div><div class="kpis">' +
+      kpi('Yesterday', fmt(y.active), delta(y.active, (done[done.length - 8] || {}).active, 'vs a week before'), done.slice(-30).map(function (d) { return d.active; }), '#3ddc97') +
+      kpi('7-day average', fmt(avg(wk, 'active'), 1), delta(avg(wk, 'active'), wk0.length ? avg(wk0, 'active') : null, 'vs the week before'), null) +
+      kpi('Boxes yesterday', y.plat ? fmt(boxesOf(y)) : '–', y.plat ? '<i>' + fmt(y.plat.android || 0) + ' Android TV, ' + fmt(y.plat.fire || 0) + ' Fire TV</i>' : '<i>counted from Dec 2026</i>', done.slice(-30).map(boxesOf), '#f5c451') +
+      kpi('Installs', fmt(tot(win, 'install')), delta(tot(win, 'install'), prevN('install'), 'vs the ' + lab + ' before'), win.map(function (d) { return d.install; }), '#5b8cff') +
+      kpi('Updates', fmt(tot(win, 'update')), delta(tot(win, 'update'), prevN('update'), 'vs the ' + lab + ' before'), win.map(function (d) { return d.update; }), '#33e1ff') +
+      kpi('Installed, all time', fmt(allInst), '<i>' + fmt(allInst - boxInst) + ' LG TVs, ' + fmt(boxInst) + ' boxes</i>', null) +
+      '</div><div class="grp">Reach</div><div class="kpis">' +
+      kpi('Countries', fmt(Object.keys(ccs).filter(function (k) { return k !== '?'; }).length), '<i>' + (ccDays ? 'with a TV or box, ' + lab : 'today so far') + '</i>', null) +
       kpi('Site visitors', gaW.length ? fmt(tot(gaW, 'activeUsers')) : '–', gaW.length ? delta(tot(gaW, 'activeUsers'), gaB.length === gaW.length ? tot(gaB, 'activeUsers') : null, 'daily visitors added up') : '<i>from the next daily run</i>', gaW.map(function (r) { return r.activeUsers; }), '#8b5cf6') +
-      kpi('Install copies', copies == null ? '–' : fmt(copies), '<i>on tivibro.app, 28 days</i>', null) +
-      kpi('Countries', fmt(Object.keys(ccs).filter(function (k) { return k !== '?'; }).length), '<i>' + (ccDays ? 'with a TV, ' + lab : now && now.cc ? 'today so far (counting began Nov 25)' : 'counting begins with the relay update') + '</i>', null) +
-      kpi('GitHub views, 14 days', fmt(lastN(M.views, 14, 'count')), '<i>' + fmt(lastN(M.views, 14, 'uniques')) + ' unique</i>', null) +
+      kpi('Install steps copied', copies == null ? '–' : fmt(copies), '<i>on tivibro.app, 28 days</i>', null) +
+      kpi('Downloads', fmt(M.dlNow.tv + M.dlNow.box + M.dlNow.phone), '<i>' + fmt(M.dlNow.tv) + ' LG TV, ' + fmt(M.dlNow.box) + ' box, ' + fmt(M.dlNow.phone) + ' phone</i>', null) +
+      kpi('GitHub views', fmt(lastN(M.views, 14, 'count')), '<i>' + fmt(lastN(M.views, 14, 'uniques')) + ' unique, 14 days</i>', null) +
       kpi('Stars', fmt(M.last && M.last.repo.stars), '<i>' + fmt(M.last && M.last.repo.forks) + ' forks, ' + fmt(M.last && M.last.repo.watchers) + ' watching</i>', null) +
-      kpi('Downloads', fmt(M.dlNow.tv + M.dlNow.box + M.dlNow.phone), '<i>' + fmt(M.dlNow.tv) + ' LG TV, ' + fmt(M.dlNow.box) + ' box, ' + fmt(M.dlNow.phone) + ' phone, all releases</i>', null) +
       '</div></section>';
 
-    // TVs
-    var vTot = {}; win.forEach(function (d) { Object.keys(d.versions).forEach(function (v) { add(vTot, v, d.versions[v]); }); });
+    // Devices: how many each day, what they are, where.
     var wTot = {}; done.slice(-7).forEach(function (d) { Object.keys(d.webos).forEach(function (w) { add(wTot, w, d.webos[w]); }); });
     // What they run on and the boxes' Android versions, last 7 days (days counted that way only: from Dec 2026).
     var pTot = {}, aTot = {}, wk7 = done.slice(-7).filter(function (d) { return d.plat; });
@@ -202,72 +274,100 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     wk7.forEach(function (d) { Object.keys(d.plat).forEach(function (k) { add(pTot, k, d.plat[k]); }); Object.keys(d.android).forEach(function (k) { add(aTot, k, d.android[k]); }); });
     var PLAT = { webos: 'LG webOS TV', android: 'Android TV / Google TV', fire: 'Fire TV' };
     var aName = function (k) { var x = k.split(':'); return (x[0] === 'fire' ? 'Fire TV' : 'Android TV') + ', Android ' + (x[1] === '?' ? '?' : x[1]); };
-    h += '<section id="tvs"><h2>TVs and boxes <small>each TV or box counts itself once a day</small></h2><div class="grid">' +
-      box('TVs and boxes running TiviBro', 'per day, the line is the 7-day average', '<div class="cv tall"><canvas id="cActive"></canvas></div>', 'w8') +
-      box('webOS', 'TV-days, last 7 days', bars(sorted(wTot).map(function (r) { return [WEBOS[r[0]] || (r[0] === '?' ? 'Unknown' : 'webOS ' + r[0]), r[1]]; }), true), 'w4') +
-      box('What it runs on', wk7.length ? 'device-days, last 7 days' : '', wk7.length ? bars(sorted(pTot).map(function (r) { return [PLAT[r[0]] || r[0], r[1]]; }), true) : '<div class="empty">Counted by kind from the relay update in Dec 2026 (boxes counted themselves from then).</div>', 'w4') +
-      box('Android TV and Fire TV', 'box-days, last 7 days', Object.keys(aTot).length ? bars(sorted(aTot).map(function (r) { return [aName(r[0]), r[1]]; }), true) : '<div class="empty">No boxes counted yet.</div>', 'w8') +
-      box('Installs and updates', 'per day', '<div class="cv"><canvas id="cInst"></canvas></div>') +
-      box('Countries', ccDays ? 'TV-days, ' + lab : 'today so far', Object.keys(ccs).length ? bars(sorted(ccs).slice(0, 14).map(function (r) { return [country(r[0]), r[1]]; }), true) :
-        '<div class="empty">Countries are counted from the relay update on Nov 25, 2026.  They fill in as TVs check in.</div>') +
-      box('Versions in use', 'share of TVs each day', '<div class="cv tall"><canvas id="cVers"></canvas></div>', 'w8') +
-      box('Top versions', 'TV-days, ' + lab, bars(sorted(vTot).slice(0, 10).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w4') +
-      box('How fast TVs update', 'share of TVs on that release or newer, days after it came out', uptake(), 'w12') +
+    h += sec('devices', 'Devices', 'each TV or box counts itself once a day') + '<div class="grid">' +
+      box('Running TiviBro', 'per day; the line is the 7-day average', '<div class="cv tall"><canvas id="cActive"></canvas></div>', 'w8') +
+      box('What it runs on', wk7.length ? 'last 7 days' : '', wk7.length ? bars(sorted(pTot).map(function (r) { return [PLAT[r[0]] || r[0], r[1]]; }), true) : '<div class="empty">Counted by kind from Dec 2026.</div>', 'w4') +
+      box('Installs and updates', 'per day', '<div class="cv"><canvas id="cInst"></canvas></div>', 'w8') +
+      box('webOS', 'last 7 days', bars(sorted(wTot).map(function (r) { return [WEBOS[r[0]] || (r[0] === '?' ? 'Unknown' : 'webOS ' + r[0]), r[1]]; }), true), 'w4') +
+      box('Countries', ccDays ? lab : 'today so far', Object.keys(ccs).length ? bars(sorted(ccs).slice(0, 15).map(function (r) { return [country(r[0]), r[1]]; }), true) :
+        '<div class="empty">Countries are counted from Nov 25, 2026.</div>') +
+      box('Android TV and Fire TV', 'last 7 days', Object.keys(aTot).length ? bars(sorted(aTot).map(function (r) { return [aName(r[0]), r[1]]; }), true) : '<div class="empty">No boxes counted yet.</div>') +
+      '</div></section>';
+
+    // Versions
+    var vTot = {}; win.forEach(function (d) { Object.keys(d.versions).forEach(function (v) { add(vTot, v, d.versions[v]); }); });
+    h += sec('versions', 'Versions', lab) + '<div class="grid">' +
+      box('How current they are', 'share each day, by releases behind the newest', '<div class="cv tall"><canvas id="cVers"></canvas></div>', 'w8') +
+      box('Versions yesterday', 'TVs and boxes', bars(sorted(y.versions || {}).slice(0, 12).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w4') +
+      box('How fast they update', 'share on that release or newer, days after it came out', uptake(), 'w12') +
       '</div></section>';
 
     // Website (GA4)
-    h += '<section id="site"><h2>Website <small>tivibro.app, Google Analytics</small></h2><p class="lead">Only visitors who chose Allow on the cookie banner are counted, so the real numbers are higher.</p>';
+    h += sec('site', 'Website', 'tivibro.app, Google Analytics') + '<p class="lead">Only visitors who chose Allow on the cookie banner are counted, so the real numbers are higher.</p>';
     if (!g) h += '<div class="empty">The GA4 numbers arrive with the next daily Stats run.</div>';
     else {
       var t = g.totals || {};
-      h += '<div class="kpis">' +
+      h += '<div class="kpis four">' +
         kpi('Visitors, 28 days', fmt(t.activeUsers), '<i>' + fmt(t.newUsers) + ' new</i>', null) +
-        kpi('Sessions, 28 days', fmt(t.sessions), '<i>' + fmt(t.screenPageViews) + ' page views</i>', null) +
+        kpi('Sessions', fmt(t.sessions), '<i>' + fmt(t.screenPageViews) + ' page views</i>', null) +
         kpi('Engaged', fmt((t.engagementRate || 0) * 100) + '%', '<i>of sessions</i>', null) +
         kpi('Time on site', mmss(t.averageSessionDuration), '<i>average session</i>', null) +
-        '</div><div class="grid" style="margin-top:14px">' +
+        '</div><div class="grid" style="margin-top:12px">' +
         box('Visitors and sessions', 'per day', '<div class="cv"><canvas id="cGa"></canvas></div>', 'w8') +
         box('How they arrive', 'sessions, 28 days', bars((g.channels || []).map(function (r) { return [r.sessionDefaultChannelGroup, r.sessions]; }), true), 'w4') +
-        box('Top pages', 'views, 28 days', bars((g.pages || []).slice(0, 10).map(function (r) { return [r.pagePath, r.screenPageViews, fmt(r.activeUsers) + ' visitors']; }))) +
-        box('Sources', 'sessions, 28 days', bars((g.sources || []).slice(0, 10).map(function (r) { return [r.sessionSource, r.sessions]; }))) +
-        box('Visitor countries', '28 days', bars((g.countries || []).slice(0, 12).map(function (r) { return [r.country, r.activeUsers]; }))) +
-        box('Install steps copied', 'by method, 28 days', bars((g.installs || []).map(function (r) { var k = r['customEvent:install_method']; return [{ homebrew: 'Homebrew Channel', rooted: 'Rooted TV', devmode: 'Developer Mode', '(not set)': 'Not said' }[k] || k, r.eventCount]; }), true)) +
+        box('Top pages', 'views, 28 days', bars((g.pages || []).slice(0, 12).map(function (r) { return [r.pagePath, r.screenPageViews, fmt(r.activeUsers) + ' visitors']; }))) +
+        box('Sources', 'sessions, 28 days', bars((g.sources || []).slice(0, 12).map(function (r) { return [r.sessionSource, r.sessions]; }))) +
+        box('Visitor countries', '28 days', bars((g.countries || []).slice(0, 12).map(function (r) { return [r.country, r.activeUsers]; })), 'w4') +
+        box('Install steps copied', 'by method, 28 days', bars((g.installs || []).map(function (r) { var k = r['customEvent:install_method']; return [{ homebrew: 'Homebrew Channel', rooted: 'Rooted TV', devmode: 'Developer Mode', androidtv: 'Android TV box', unknown: 'Not said', '(not set)': 'Not said' }[k] || k, r.eventCount]; }), true), 'w4') +
         box('Devices', 'visitors, 28 days', bars((g.devices || []).map(function (r) { return [r.deviceCategory.replace(/^./, function (c) { return c.toUpperCase(); }), r.activeUsers]; }), true), 'w4') +
-        box('Events', '28 days', bars((g.events || []).slice(0, 10).map(function (r) { return [r.eventName, r.eventCount]; })), 'w8') +
+        box('Events', '28 days', bars((g.events || []).slice(0, 12).map(function (r) { return [r.eventName, r.eventCount]; })), 'w12') +
         '</div>';
     }
     h += '</section>';
 
     // GitHub
-    var last = M.last;
-    h += '<section id="github"><h2>GitHub <small>ohmybahgosh/TiviBro</small></h2><div class="grid">' +
+    var last = M.last, rels = (last && last.releases || []).filter(function (r) { return /alpha\.\d+/.test(r.tag); }).slice(0, 15);
+    var other = rels.some(function (r) { return M.dl({ releases: [r] }).other; });
+    h += sec('github', 'GitHub', 'ohmybahgosh/TiviBro') + '<div class="grid">' +
       box('Repo views', 'per day', '<div class="cv"><canvas id="cViews"></canvas></div>') + box('New downloads', 'per day', '<div class="cv"><canvas id="cDl"></canvas></div>') +
       box('Stars and forks', '', '<div class="cv"><canvas id="cStars"></canvas></div>') + box('Clones', 'per day, mostly bots', '<div class="cv"><canvas id="cClones"></canvas></div>') +
       box('Where visitors come from', '14 days', bars((last && last.referrers || []).map(function (r) { return [r.referrer, r.count, fmt(r.uniques) + ' unique']; }))) +
-      box('Most visited', '14 days', bars((last && last.paths || []).slice(0, 10).map(function (p) { return [p.path.replace(/^\/ohmybahgosh\/TiviBro/, '') || '/', p.count, fmt(p.uniques) + ' unique']; }))) +
-      box('Downloads by release', '', '<div class="scroll">' + table(['Release', 'Published', 'LG TV', 'Box', 'Phone', 'Installer'], (last && last.releases || []).slice(0, 15).map(function (r) { var t = M.dl({ releases: [r] }); return [r.tag, d10(r.published || ''), t.tv, t.box, t.phone, t.other]; })) + '</div>', 'w12') +
+      box('Most visited', '14 days', bars((last && last.paths || []).slice(0, 12).map(function (p) { return [p.path.replace(/^\/ohmybahgosh\/TiviBro/, '') || '/', p.count, fmt(p.uniques) + ' unique']; }))) +
+      box('Downloads by release', '', relTable(rels, other), 'w12') +
       '</div></section>' +
-      '<p class="note">TVs and boxes count themselves once a day with their version, webOS or Android version and what they are (LG TV, Android TV or Fire TV, from Dec 2026) and (from Nov 25, 2026) the country Cloudflare sees, never an address or an ID, and only if Count this TV is on.  An install or update is counted the first time that version starts.  Days are Eastern time (UTC before Nov 25, 2026); today is left out of totals and trends until it ends.  GitHub keeps traffic for 14 days and GA4 is read for the last 30, so the daily Stats run keeps the history.  Site numbers count only visitors who chose Allow.</p>';
+      '<details class="about"><summary>About these numbers</summary><p>TVs and boxes count themselves once a day with their version, webOS or Android version and what they are (LG TV, Android TV or Fire TV, from Dec 2026) and (from Nov 25, 2026) the country Cloudflare sees, never an address or an ID, and only if Count this TV is on.  A home counts once a day for each kind: its LG TVs as one, its Android TV boxes as one, its Fire TV boxes as one.  An install or update is counted the first time that version starts.  Days are Eastern time (UTC before Nov 25, 2026); today is left out of totals and trends until it ends.  GitHub keeps traffic for 14 days and GA4 is read for the last 30, so the daily Stats run keeps the history.  Site numbers count only visitors who chose Allow.</p></details>' +
+      '<p class="foot">' + (M.at ? 'GitHub and site numbers from ' + esc(when(M.at)) + '.  ' : '') + 'TV and box counts are live.</p>';
     main.innerHTML = h;
     if (window.Chart) charts_(win, done, dates, n, vTot, g, T);
+    if (tabsFollow.watch) tabsFollow.watch();
+    if (keep) window.scrollTo(0, y0);
+  }
+  function sec(id, title, small) { return '<section id="' + id + '"><div class="sh"><h2>' + title + '</h2>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</div>'; }
+  function when(t) { return new Date(t).toLocaleString([], { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); }
+  // Downloads per release: the date under the name, so the numbers fit a phone; Installer only when any release has one.
+  function relTable(rels, other) {
+    if (!rels.length) return '<div class="empty">No releases yet.</div>';
+    return '<table><tr><th>Release</th><th class="n">LG TV</th><th class="n">Box</th><th class="n">Phone</th>' + (other ? '<th class="n">Installer</th>' : '') + '</tr>' +
+      rels.map(function (r) {
+        var t = M.dl({ releases: [r] });
+        return '<tr><td>' + esc(r.tag.replace(/^v0\.6\.0-/, '')) + '<small>' + esc(d10(r.published || '')) + '</small></td><td class="n">' + fmt(t.tv) + '</td><td class="n">' + fmt(t.box) + '</td><td class="n">' + fmt(t.phone) + '</td>' + (other ? '<td class="n">' + fmt(t.other) + '</td>' : '') + '</tr>';
+      }).join('') + '</table>';
   }
 
-  // The charts for the range (after the page's boxes are in place).
+  // The charts for the range (after the page's boxes are in place).  On a phone: smaller type, fewer dates, legends below.
   function charts_(win, done, dates, n, vTot, g, T) {
-    Chart.defaults.color = '#9aa4c4'; Chart.defaults.borderColor = 'rgba(34,42,71,.8)'; Chart.defaults.font.family = 'Inter, system-ui, sans-serif'; Chart.defaults.font.size = 12;
+    var ph = phone();
+    Chart.defaults.color = '#9aa4c4'; Chart.defaults.borderColor = 'rgba(34,42,71,.8)'; Chart.defaults.font.family = 'Inter, system-ui, sans-serif'; Chart.defaults.font.size = ph ? 11 : 12;
     var short = function (d) { return new Date(d + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
     var inRange = function (d) { return !range || (d >= addDays(T, -range) && d < T); };
     var labels = dates.map(short);
-    // TVs per day with a 7-day average over all complete days (so the line starts right at the range's edge).
+    // Devices per day with a 7-day average over all complete days (so the line starts right at the range's edge).
     var all = done.map(function (d) { return d.active; }), ma = all.map(function (v, i) { var s = all.slice(Math.max(0, i - 6), i + 1); return s.length < 3 ? null : Math.round(s.reduce(function (a, b) { return a + b; }, 0) / s.length * 10) / 10; }).slice(-n);
-    mk('cActive', 'bar', labels, [Object.assign(bar('TVs', win.map(function (d) { return d.active; }), 'rgba(61,220,151,.5)'), { order: 2 }), Object.assign(line('7-day average', ma, '#3ddc97'), { type: 'line', order: 1 })]);
+    mk('cActive', 'bar', labels, [Object.assign(bar('TVs and boxes', win.map(function (d) { return d.active; }), 'rgba(61,220,151,.5)'), { order: 2 }), Object.assign(line('7-day average', ma, '#3ddc97'), { type: 'line', order: 1 })]);
     mk('cInst', 'bar', labels, [bar('Installs', win.map(function (d) { return d.install; }), '#5b8cff'), bar('Updates', win.map(function (d) { return d.update; }), '#33e1ff')], { stack: true });
-    // Version share: the range's six biggest versions, the rest together, as a share of each day's TVs.
-    var top = sorted(vTot).slice(0, 6).map(function (r) { return r[0]; }).sort(function (a, b) { return alphaOf(b) - alphaOf(a); });
-    var pal = ['#33e1ff', '#5b8cff', '#8b5cf6', '#3ddc97', '#f5c451', '#ff7a8a'];
-    var share = function (d, f) { var all = sum(d.versions); return all ? Math.round(f(d) / all * 1000) / 10 : null; };
-    var vsets = top.map(function (v, i) { return bar(v.replace(/^0\.6\.0-/, ''), win.map(function (d) { return share(d, function (x) { return x.versions[v] || 0; }); }), pal[i]); });
-    vsets.push(bar('Older', win.map(function (d) { return share(d, function (x) { return sum(x.versions) - top.reduce(function (a, v) { return a + (x.versions[v] || 0); }, 0); }); }), '#2d3760'));
+    /* How current they are: each day's devices by how many releases behind that day's newest they run (a new alpha
+       comes out most days, so single versions only ever show the last few days). */
+    var rel = M.releases.map(function (r) { return { n: alphaOf(r.tag), d: d10(r.published || '') }; }).filter(function (r) { return r.n && r.d; });
+    var newestOn = function (day) { return rel.reduce(function (a, r) { return r.d <= day && r.n > a ? r.n : a; }, 0); };
+    var BUCK = [['Newest', 0, 0, '#3ddc97'], ['1-2 behind', 1, 2, '#33e1ff'], ['3-7 behind', 3, 7, '#5b8cff'], ['8 or more behind', 8, 1e9, '#8b5cf6']];
+    var share = function (d, f) { var a = sum(d.versions); return a ? Math.round(f(d) / a * 1000) / 10 : null; };
+    var vsets = BUCK.map(function (b) {
+      return bar(b[0], win.map(function (d) {
+        var top = newestOn(d.date);
+        return share(d, function (x) { return Object.keys(x.versions).reduce(function (a, v) { var k = alphaOf(v), gap = top - k; return a + (k && top && gap >= b[1] && gap <= b[2] ? x.versions[v] : 0); }, 0); });
+      }), b[3]);
+    });
+    vsets.push(bar('Not an alpha', win.map(function (d) { return share(d, function (x) { return Object.keys(x.versions).reduce(function (a, v) { return a + (alphaOf(v) && newestOn(d.date) ? 0 : x.versions[v]); }, 0); }); }), '#2d3760'));
     mk('cVers', 'bar', labels, vsets, { stack: true, pct: true });
     if (g) {
       var gd = Object.keys(M.ga).sort().filter(inRange);
@@ -277,14 +377,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     mk('cViews', 'line', vd.map(short), [line('Views', vd.map(function (k) { return M.views[k].count; }), '#5b8cff', true), line('Unique', vd.map(function (k) { return M.views[k].uniques; }), '#33e1ff')]);
     mk('cClones', 'line', cd.map(short), [line('Clones', cd.map(function (k) { return M.clones[k].count; }), '#5b8cff', true), line('Unique', cd.map(function (k) { return M.clones[k].uniques; }), '#33e1ff')]);
     var dd = Object.keys(M.dlDaily).sort().filter(function (d) { return !range || d >= addDays(T, -range); });
-    mk('cDl', 'bar', dd.map(short), [bar('TV', dd.map(function (k) { return M.dlDaily[k].tv; }), '#5b8cff'), bar('Box', dd.map(function (k) { return M.dlDaily[k].box || 0; }), '#f5c451'), bar('Phone', dd.map(function (k) { return M.dlDaily[k].phone; }), '#33e1ff')], { stack: true });
+    mk('cDl', 'bar', dd.map(short), [bar('LG TV', dd.map(function (k) { return M.dlDaily[k].tv; }), '#5b8cff'), bar('Box', dd.map(function (k) { return M.dlDaily[k].box || 0; }), '#f5c451'), bar('Phone', dd.map(function (k) { return M.dlDaily[k].phone; }), '#33e1ff')], { stack: true });
     var sd = Object.keys(Object.assign({}, M.stars, M.forks)).sort(), cs = null, cf = null;
     var sv = sd.map(function (d) { cs = M.stars[d] || cs; return cs; }), fv = sd.map(function (d) { cf = M.forks[d] || cf; return cf; });
     var keep = sd.map(function (d) { return !range || d >= addDays(T, -range); });
     mk('cStars', 'line', sd.filter(function (d, i) { return keep[i]; }).map(short), [line('Stars', sv.filter(function (x, i) { return keep[i]; }), '#f5c451'), line('Forks', fv.filter(function (x, i) { return keep[i]; }), '#5b8cff')]);
   }
 
-  // How many TVs were on each recent release (or newer) 1, 3 and 7 days after it came out.
+  // How many devices were on each recent release (or newer) 1, 3 and 7 days after it came out.
   function uptake() {
     var byDate = {}; M.tv.forEach(function (d) { byDate[d.date] = d; });
     var rows = M.releases.slice(0, 10).map(function (r) {
@@ -298,41 +398,38 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       return [r.tag.replace(/^v0\.6\.0-/, ''), p, at(1), at(3), at(7)];
     });
     if (!rows.length) return '<div class="empty">No releases yet.</div>';
-    var pill = function (x) { if (x == null) return '<span style="color:var(--dim)">–</span>'; var h = Math.round(x * 120); return '<span class="pill" style="background:hsla(' + h + ',70%,45%,.22);color:hsl(' + h + ',75%,70%)">' + Math.round(x * 100) + '%</span>'; };
-    return '<div class="scroll"><table><tr><th>Release</th><th>Published</th><th class="n">After 1 day</th><th class="n">After 3 days</th><th class="n">After 7 days</th></tr>' +
-      rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="n">' + pill(r[2]) + '</td><td class="n">' + pill(r[3]) + '</td><td class="n">' + pill(r[4]) + '</td></tr>'; }).join('') + '</table></div>';
+    var pill = function (x) { if (x == null) return '<span style="color:var(--dim)">–</span>'; var hu = Math.round(x * 120); return '<span class="pill" style="background:hsla(' + hu + ',70%,45%,.22);color:hsl(' + hu + ',75%,70%)">' + Math.round(x * 100) + '%</span>'; };
+    return '<table><tr><th>Release</th><th class="n">1 day</th><th class="n">3 days</th><th class="n">7 days</th></tr>' +
+      rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></td><td class="n">' + pill(r[2]) + '</td><td class="n">' + pill(r[3]) + '</td><td class="n">' + pill(r[4]) + '</td></tr>'; }).join('') + '</table>';
   }
 
   /* ---------- pieces ---------- */
   function lastN(o, n, f) { return Object.keys(o).sort().slice(-n).reduce(function (a, k) { return a + o[k][f]; }, 0); }
   function mmss(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   /* Today so far (Eastern): what the relay has counted since midnight, read again with Refresh.  Every TV and box
-     counts itself once a day, so the morning's numbers grow through the day; yesterday's full day is beside each. */
+     counts itself once a day, so the morning's numbers grow through the day; the bar measures them against
+     yesterday's whole day. */
   function todayPart(now, y) {
     var t = now || { active: 0, install: 0, update: 0, versions: {}, plat: null, platInstall: null, cc: null };
     var p = t.plat || {}, pi = t.platInstall || {}, boxes = (p.android || 0) + (p.fire || 0);
     var hour = new Intl.DateTimeFormat([], { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date());
-    // Yesterday's whole day beside today's count so far; kinds were counted apart only from Dec 2026.
-    var vs = function (v) { return y && y.date ? '<i>Yesterday: ' + (v == null ? 'not counted by kind yet' : fmt(v)) + '</i>' : ''; };
-    var PLAT = { webos: 'LG TV', android: 'Android TV', fire: 'Fire TV' };
-    var sumOf = function (o) { return Object.keys(o || {}).reduce(function (n, k) { return n + (+o[k] || 0); }, 0); };
-    /* Each kind with its number (LG TV, Android TV, Fire TV, none left out), and what was counted before the relay
-       told kinds apart (Dec 2026) as its own line, so the parts add up to the total. */
-    var kinds = function (total, by) {
-      var out = ['webos', 'android', 'fire'].map(function (k) { return fmt((by || {})[k] || 0) + ' ' + PLAT[k]; }), rest = total - sumOf(by);
-      if (rest > 0) out.push(fmt(rest) + ' kind not known');
-      return out.join(', ');
-    };
-    return '<section id="today"><h2>Today so far <small>since midnight Eastern, as of ' + esc(hour) + '; Refresh for the latest</small></h2><div class="kpis">' +
-      kpi('TVs and boxes', fmt(t.active), vs(y.active), null) +
-      kpi('LG TVs', t.plat ? fmt(p.webos || 0) : '–', t.plat && t.active > sumOf(p) ? '<i>' + fmt(t.active - sumOf(p)) + ' more counted before kinds were told apart</i>' : t.plat ? vs(y.plat ? y.plat.webos || 0 : null) : '<i>counted by kind from Dec 2026</i>', null) +
-      kpi('Boxes', t.plat ? fmt(boxes) : '–', t.plat ? '<i>' + fmt(p.android || 0) + ' Android TV, ' + fmt(p.fire || 0) + ' Fire TV</i>' : '', null) +
-      kpi('Installs', fmt(t.install), '<i>' + kinds(t.install, pi) + '</i>', null) +
-      kpi('Updates', fmt(t.update), vs(y.update), null) +
-      '</div><p class="note" style="margin:10px 0 0">A home counts once a day for each kind: its LG TVs as one, its Android TV boxes as one, its Fire TV boxes as one.</p><div class="grid" style="margin-top:14px">' +
-      box('Versions today', 'TVs and boxes', bars(sorted(t.versions || {}).slice(0, 8).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w6') +
-      box('Countries today', t.cc ? fmt(Object.keys(t.cc).filter(function (k) { return k !== '?'; }).length) + ' with a TV or box' : 'TVs and boxes', bars(sorted(t.cc || {}).slice(0, 8).map(function (r) { return [country(r[0]), r[1]]; }), true), 'w6') +
+    var sumOf = function (o) { return Object.keys(o || {}).reduce(function (a, k) { return a + (+o[k] || 0); }, 0); };
+    var ofY = y && y.active ? Math.min(100, Math.round(t.active / y.active * 100)) : null;
+    var yInst = y && y.platInstall ? sumOf(y.platInstall) : null;
+    var unknown = t.plat ? t.active - sumOf(p) : 0;
+    return sec('today', 'Today so far', 'since midnight Eastern, as of ' + hour) +
+      '<div class="hero"><div class="k">TVs and boxes running TiviBro</div><div class="big">' + fmt(t.active) + (y && y.date ? '<small>of ' + fmt(y.active) + ' yesterday</small>' : '') + '</div>' +
+      (ofY != null ? '<div class="meter" role="img" aria-label="' + ofY + '% of yesterday"><i style="width:' + Math.max(2, ofY) + '%"></i></div><div class="cap"><span>' + ofY + '% of yesterday</span><span>grows all day</span></div>' : '') +
+      '<div class="mini">' +
+      mini('LG TVs', t.plat ? fmt(p.webos || 0) : '–', unknown > 0 ? fmt(unknown) + ' more not told apart' : 'yesterday ' + (y.plat ? fmt(y.plat.webos || 0) : '–')) +
+      mini('Boxes', t.plat ? fmt(boxes) : '–', fmt(p.android || 0) + ' Android TV, ' + fmt(p.fire || 0) + ' Fire') +
+      mini('Installs', fmt(t.install), (pi.android || pi.fire ? fmt((pi.android || 0) + (pi.fire || 0)) + ' on boxes' : 'yesterday ' + fmt(y.install))) +
+      mini('Updates', fmt(t.update), 'yesterday ' + fmt(y.update)) +
+      '</div></div><div class="grid" style="margin-top:12px">' +
+      box('Versions today', '', bars(sorted(t.versions || {}).slice(0, 10).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w6') +
+      box('Countries today', t.cc ? fmt(Object.keys(t.cc).filter(function (k) { return k !== '?'; }).length) + ' with a TV or box' : '', bars(sorted(t.cc || {}).slice(0, 12).map(function (r) { return [country(r[0]), r[1]]; }), true), 'w6') +
       '</div></section>';
+    function mini(k, v, sub) { return '<div><span>' + k + '</span><b>' + v + '</b><i title="' + esc(sub) + '">' + esc(sub) + '</i></div>'; }
   }
   function delta(a, b, what) {
     if (b == null || !isFinite(b)) return '<i>' + (what || '') + '</i>';
@@ -352,34 +449,34 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     }
     return '<div class="kpi' + (svg ? ' spark' : '') + '"><span>' + label + '</span><b>' + value + '</b>' + sub + svg + '</div>';
   }
-  function box(title, small, inner, cls) { return '<div class="box ' + (cls || '') + '"><h3>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3>' + inner + '</div>'; }
-  // A ranked list as bars: rows of [label, value, optional note]; pct adds each row's share.
+  function box(title, small, inner, cls) { return '<div class="box ' + (cls || '') + '"><h3>' + title + (small ? ' <small>' + esc(small) + '</small>' : '') + '</h3>' + inner + '</div>'; }
+  /* A ranked list as bars: rows of [label, value, optional note]; pct adds each row's share.  A phone shows the
+     first five and a "Show N more" button; a wide screen shows them all. */
   function bars(rows, pct) {
     if (!rows.length) return '<div class="empty">Nothing yet.</div>';
-    var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1, all = rows.reduce(function (a, r) { return a + r[1]; }, 0) || 1;
-    return '<div class="bars">' + rows.map(function (r) {
-      return '<div class="br"><span class="l" title="' + esc(r[0]) + '">' + esc(r[0]) + '</span><span class="v">' + fmt(r[1]) + (pct ? '  ·  ' + Math.round(r[1] / all * 100) + '%' : '') + (r[2] ? '  ·  ' + esc(r[2]) : '') + '</span><span class="t"><i style="width:' + Math.max(2, r[1] / mx * 100).toFixed(1) + '%"></i></span></div>';
+    var FEW = 5, mx = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1, all = rows.reduce(function (a, r) { return a + r[1]; }, 0) || 1;
+    var list = '<div class="bars">' + rows.map(function (r, i) {
+      return '<div class="br' + (i >= FEW ? ' x' : '') + '"><span class="l" title="' + esc(r[0]) + '">' + esc(r[0]) + '</span><span class="v">' + fmt(r[1]) + (pct ? '<em>' + Math.round(r[1] / all * 100) + '%</em>' : '') + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</span><span class="t"><i style="width:' + Math.max(2, r[1] / mx * 100).toFixed(1) + '%"></i></span></div>';
     }).join('') + '</div>';
-  }
-  function table(head, rows) {
-    if (!rows.length) return '<div class="empty">Nothing yet.</div>';
-    return '<table><tr>' + head.map(function (h, i) { return '<th' + (i > 1 ? ' class="n"' : '') + '>' + h + '</th>'; }).join('') + '</tr>' +
-      rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (i > 1 ? ' class="n"' : '') + '>' + esc(i > 1 ? fmt(c) : c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+    var label = 'Show ' + (rows.length - FEW) + ' more';
+    return list + (rows.length > FEW ? '<button class="more" data-label="' + label + '">' + label + '</button>' : '');
   }
   function line(label, data, color, fill) { return { label: label, data: data, borderColor: color, backgroundColor: fill ? color + '30' : color, fill: !!fill, tension: .35, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2, spanGaps: true }; }
-  function bar(label, data, color) { return { label: label, data: data, backgroundColor: color, borderRadius: 4, maxBarThickness: 26 }; }
+  function bar(label, data, color) { return { label: label, data: data, backgroundColor: color, borderRadius: 3, maxBarThickness: 26 }; }
   // One chart; an empty one says so instead of drawing bare axes.
   function mk(id, type, labels, sets, o) {
     var c = document.getElementById(id); if (!c) return;
     o = o || {};
+    var ph = phone();
     if (!labels.length) { c.parentNode.outerHTML = '<div class="empty">Nothing in this range yet.</div>'; return; }
     if (type === 'line' && labels.length < 4) sets.forEach(function (d) { d.pointRadius = 3; });
     charts.push(new Chart(c, { type: type, data: { labels: labels, datasets: sets }, options: {
-      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, animation: { duration: 350 },
-      plugins: { legend: { labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true } }, tooltip: { backgroundColor: '#0b0e1f', borderColor: '#2d3760', borderWidth: 1, padding: 10,
-        callbacks: o.pct ? { label: function (x) { return ' ' + x.dataset.label + ': ' + (x.raw == null ? '–' : x.raw + '%'); } } : {} } },
-      scales: { x: { stacked: !!o.stack, grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 14 } },
-        y: { stacked: !!o.stack, beginAtZero: true, max: o.pct ? 100 : undefined, ticks: { precision: 0, callback: o.pct ? function (v) { return v + '%'; } : undefined }, grid: { color: 'rgba(34,42,71,.6)' } } } } }));
+      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, animation: { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300 },
+      plugins: { legend: { position: ph ? 'bottom' : 'top', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, padding: ph ? 10 : 14 } },
+        tooltip: { backgroundColor: '#0b0e1f', borderColor: '#2d3760', borderWidth: 1, padding: 10,
+          callbacks: o.pct ? { label: function (x) { return ' ' + x.dataset.label + ': ' + (x.raw == null ? '–' : x.raw + '%'); } } : {} } },
+      scales: { x: { stacked: !!o.stack, grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: ph ? 8 : 14, maxTicksLimit: ph ? 5 : 12 } },
+        y: { stacked: !!o.stack, beginAtZero: true, max: o.pct ? 100 : undefined, ticks: { precision: 0, maxTicksLimit: ph ? 5 : 8, callback: o.pct ? function (v) { return v + '%'; } : undefined }, grid: { color: 'rgba(34,42,71,.6)' } } } } }));
   }
 })();
 </script>
