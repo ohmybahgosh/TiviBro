@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Multiview fills the screen** (the side menu no longer shows beside it), and a box with no picture yet says so: "Tuning in…", "No picture from this channel" with how to try the next one, or "Add a channel".  No more broken-picture marks in empty boxes.  The hints have key caps, as on the other screens.
+- **[All] The first screen has an icon for each way in**, with the demo playlist second, right after the phone.  The PIN box has a lock over it.
 - **[All] Search results come in parts**: On now, Channels, Coming up, Movies and shows and Replays, each under its heading, best match first.  What's on now shows how far along it is and the minutes left, and the filters show how many each has.
 - **[All] The side menu in parts**: Watch, Library and More, over a dimmed screen, with what's playing at its foot and a note beside Sports (games live now), Recordings (recording now) and Settings (an update is waiting).
 - **[All] The guide**: the next two programmes under the summary, a tick at each half hour on the time line, a light ring on the focused programme and an accent edge on the channel playing.

@@ -3928,5 +3928,9 @@ I18n.add('ru', {
   "Report anyway": "Всё равно сообщить",
   "In the description": "В описании",
   "REC {n}": ["REC {n}", "REC {n}", "REC {n}"],
-  "{n} live": ["{n} в эфире", "{n} в эфире", "{n} в эфире"]
+  "{n} live": ["{n} в эфире", "{n} в эфире", "{n} в эфире"],
+  "CH + tries the next channel": "CH + пробует следующий канал",
+  "No picture from this channel": "Нет изображения с этого канала",
+  "OK picks one from your list": "OK выбирает канал из списка",
+  "Tuning in…": "Настройка…"
 });

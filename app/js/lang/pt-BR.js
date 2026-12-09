@@ -4434,5 +4434,9 @@ I18n.add('pt-BR', {
   "Report anyway": "Relatar mesmo assim",
   "In the description": "Na descrição",
   "REC {n}": ["REC {n}", "REC {n}"],
-  "{n} live": ["{n} ao vivo", "{n} ao vivo"]
+  "{n} live": ["{n} ao vivo", "{n} ao vivo"],
+  "CH + tries the next channel": "CH + tenta o próximo canal",
+  "No picture from this channel": "Sem imagem deste canal",
+  "OK picks one from your list": "OK escolhe um da sua lista",
+  "Tuning in…": "Sintonizando…"
 });

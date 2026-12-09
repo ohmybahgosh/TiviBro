@@ -516,7 +516,10 @@ body.full .toast{bottom:auto;top:118px}
 
 
 /* PIN pad */
+.pinlock{width:72px;height:72px;margin:10px auto 0;border-radius:20px;background:rgba(91,140,255,.16);color:var(--accent-text);position:relative}
+.pinlock svg{position:absolute;left:19px;top:19px;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pinrow{display:flex;gap:24px;justify-content:center;padding:20px 0 28px}
+.pinrow + .mi{text-align:center;color:var(--muted)}
 .pinbox{width:96px;height:110px;border-radius:12px;background:var(--ink);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:60px}
 .pinbox.focus{border-color:var(--accent)}
 
@@ -1978,7 +1981,20 @@ body.mv-open #app{visibility:hidden}
 .mv-box.main{background:transparent}
 .mv-box.on{box-shadow:0 0 0 6px var(--accent,#3ea6ff)}
 .mv-box.empty{background:#11141f}
-.mv-box.empty .mv-label{top:50%;bottom:auto;left:0;right:0;max-width:none;transform:translateY(-50%);text-align:center;background:none;color:#9aa3b5;font-size:30px}
+.mv-box.empty .mv-label{display:none}
+.mv-box.empty{box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.mv-box.empty.on{box-shadow:0 0 0 6px var(--accent,#3ea6ff)}
+/* The middle of a box with no picture yet: what's happening, and what to press. */
+.mv-mid{display:none;position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:1;padding:0 30px}
+.mv-mid.wait,.mv-mid.failed,.mv-mid.add{display:block}
+.mv-mid b{display:block;font-size:30px;font-weight:700;color:#eef1f6}
+.mv-mid small{display:block;font-size:23px;color:#9aa3b5;margin-top:8px}
+.mv-mid.wait b{font-weight:500;color:#9aa3b5;animation:mvWait 1.4s ease-in-out infinite}
+.mv-mid.failed b{color:#ffb4a8}
+.mv-mid.add b::before{content:'+';display:block;width:72px;height:72px;margin:0 auto 16px;border-radius:50%;border:2px solid #4a5578;font-size:46px;line-height:68px;font-weight:300;color:#cfd3dc}
+@keyframes mvWait{0%,100%{opacity:.45}50%{opacity:1}}
+/* Multiview fills the screen: the side menu is not shown beside it. */
+body.mv-open .sidenav{visibility:hidden}
 .mv-pic{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
 
 /* The channel's name on a solid tag in the box's corner: a fade over the picture was lost on a news channel's own ticker */
@@ -1986,6 +2002,7 @@ body.mv-open #app{visibility:hidden}
 .mv-box.failed .mv-label{color:#ffb4a8}
 .mv-hints{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:22px;color:#cfd3dc;text-shadow:0 2px 6px #000}
 .mv-hints .mv-k{display:inline-block;margin:0 22px;white-space:pre}
+.mv-hints kbd.kc{background:rgba(29,37,64,.9);text-shadow:none}
 .mv-hints .mv-k.red::before,.mv-hints .mv-k.yellow::before,.mv-hints .mv-k.green::before{content:'';display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:10px;vertical-align:-1px}
 .mv-hints .mv-k.red::before{background:#d6453d}.mv-hints .mv-k.yellow::before{background:#e0b630}.mv-hints .mv-k.green::before{background:#3fa85f}
 .mv-label{white-space:pre}
@@ -2241,12 +2258,19 @@ body.ts-s #viewLive.bar .row .name{font-size:25px}
 #viewLive.bar.vis-edit .group-bar{display:none}
 /* The first screen with no playlist (welcome.js): the language, then four big choices and a note, all on one screen. */
 .welcome-list{margin-top:20px;width:1300px}
-.welcome-opt{padding:16px 30px;margin:0 0 12px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer}
+.welcome-opt{padding:12px 28px;margin:0 0 12px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer;display:flex;align-items:center}
+/* Each choice's icon, in a tinted square at its left. */
+.welcome-ico{flex:none;position:relative;width:56px;height:56px;margin-right:24px;border-radius:16px;background:rgba(91,140,255,.16);color:var(--accent-text)}
+.welcome-ico svg{position:absolute;left:14px;top:14px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.welcome-ico.k-demo{background:rgba(61,220,151,.14);color:#7ddcaa}
+.welcome-ico.k-file{background:rgba(242,179,61,.14);color:#f2c66a}
+.welcome-ico.k-fresh{background:rgba(199,206,223,.12);color:#c7cedf}
+.welcome-tx{flex:1;min-width:0}
 .welcome-opt.star{border-color:var(--line)}
 .welcome-opt.focus{background:var(--raised);border-color:var(--accent)}
 .welcome-t{font-size:32px;font-weight:700}
 .welcome-s{color:var(--muted);font-size:22px;margin-top:4px}
-.welcome-note{color:var(--muted);font-size:22px;margin:14px 0 0;width:1300px}
+.welcome-note{color:var(--muted);font-size:22px;margin:14px 0 0;width:1300px;box-sizing:border-box;padding:14px 22px;border-radius:14px;background:rgba(255,255,255,.035);border-left:4px solid var(--accent)}
 .welcome-opt.focus .welcome-s{color:var(--text)}
 /* Picture in picture on an Android box (boxapp.js): only the picture in the small window, no screens, menus or toasts. */
 body.box-pip>*:not(#stage){display:none!important}

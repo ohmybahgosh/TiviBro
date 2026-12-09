@@ -3858,5 +3858,9 @@ I18n.add('nl', {
   "Report anyway": "Toch melden",
   "In the description": "In de beschrijving",
   "REC {n}": ["REC {n}", "REC {n}"],
-  "{n} live": ["{n} live", "{n} live"]
+  "{n} live": ["{n} live", "{n} live"],
+  "CH + tries the next channel": "CH + probeert het volgende kanaal",
+  "No picture from this channel": "Geen beeld van dit kanaal",
+  "OK picks one from your list": "OK kiest er een uit je lijst",
+  "Tuning in…": "Afstemmen…"
 });

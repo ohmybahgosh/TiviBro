@@ -3845,5 +3845,9 @@ I18n.add('ar', {
   "Report anyway": "أرسل البلاغ على أي حال",
   "In the description": "في الوصف",
   "REC {n}": ["REC {n}", "REC {n}", "REC {n}", "REC {n}", "REC {n}", "REC {n}"],
-  "{n} live": ["{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر"]
+  "{n} live": ["{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر", "{n} مباشر"],
+  "CH + tries the next channel": "CH + يجرب القناة التالية",
+  "No picture from this channel": "لا صورة من هذه القناة",
+  "OK picks one from your list": "OK يختار واحدة من قائمتك",
+  "Tuning in…": "جارٍ الضبط…"
 });

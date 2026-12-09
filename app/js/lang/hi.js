@@ -3845,5 +3845,9 @@ I18n.add('hi', {
   "Report anyway": "फिर भी रिपोर्ट करें",
   "In the description": "विवरण में",
   "REC {n}": ["REC {n}", "REC {n}"],
-  "{n} live": ["{n} लाइव", "{n} लाइव"]
+  "{n} live": ["{n} लाइव", "{n} लाइव"],
+  "CH + tries the next channel": "CH + अगला चैनल आज़माता है",
+  "No picture from this channel": "इस चैनल से कोई तस्वीर नहीं",
+  "OK picks one from your list": "OK आपकी सूची से एक चुनता है",
+  "Tuning in…": "ट्यून हो रहा है…"
 });

@@ -3858,5 +3858,9 @@ I18n.add('tr', {
   "Report anyway": "Yine de bildir",
   "In the description": "Açıklamada",
   "REC {n}": ["REC {n}", "REC {n}"],
-  "{n} live": ["{n} canlı", "{n} canlı"]
+  "{n} live": ["{n} canlı", "{n} canlı"],
+  "CH + tries the next channel": "CH + sonraki kanalı dener",
+  "No picture from this channel": "Bu kanaldan görüntü yok",
+  "OK picks one from your list": "OK listenizden birini seçer",
+  "Tuning in…": "Ayarlanıyor…"
 });

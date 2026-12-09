@@ -3925,5 +3925,9 @@ I18n.add('es', {
   "Report anyway": "Informar de todos modos",
   "In the description": "En la descripción",
   "REC {n}": ["REC {n}", "REC {n}"],
-  "{n} live": ["{n} en directo", "{n} en directo"]
+  "{n} live": ["{n} en directo", "{n} en directo"],
+  "CH + tries the next channel": "CH + prueba el siguiente canal",
+  "No picture from this channel": "Este canal no da imagen",
+  "OK picks one from your list": "OK elige uno de tu lista",
+  "Tuning in…": "Sintonizando…"
 });

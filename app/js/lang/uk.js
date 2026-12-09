@@ -3845,5 +3845,9 @@ I18n.add('uk', {
   "Report anyway": "Усе одно повідомити",
   "In the description": "В описі",
   "REC {n}": ["REC {n}", "REC {n}", "REC {n}"],
-  "{n} live": ["{n} наживо", "{n} наживо", "{n} наживо"]
+  "{n} live": ["{n} наживо", "{n} наживо", "{n} наживо"],
+  "CH + tries the next channel": "CH + пробує наступний канал",
+  "No picture from this channel": "Немає зображення з цього каналу",
+  "OK picks one from your list": "OK вибирає канал зі списку",
+  "Tuning in…": "Налаштування…"
 });

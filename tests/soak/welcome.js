@@ -29,7 +29,7 @@ const BACKUP = { app: 'TiviBro', kind: 'backup', version: 'test', settings: { pl
   await page.waitForFunction(() => document.querySelector('#viewSetup .welcome-opt'), null, { timeout: 30000 });
 
   const opts = await ev(() => [].slice.call(document.querySelectorAll('.welcome-t')).map((x) => x.textContent));
-  ok('the first screen offers the phone, a backup file, starting fresh and the demo playlist', opts.join('|') === 'Set up with my phone|Restore a backup file|Start fresh|Try the demo playlist', opts.join('|'));
+  ok('the first screen offers the phone, the demo playlist, a backup file and starting fresh', opts.join('|') === 'Set up with my phone|Try the demo playlist|Restore a backup file|Start fresh', opts.join('|'));
   ok('the phone option has the focus', await ev(() => /Set up with my phone/.test(document.querySelector('.welcome-opt.focus').textContent)));
   await wait(1500);
   s = await ctl('/companion/status');
@@ -39,7 +39,7 @@ const BACKUP = { app: 'TiviBro', kind: 'backup', version: 'test', settings: { pl
   ok('phones are told the TV still needs setting up', (await C.hello(T)).setup === true);
 
   // Restore a backup file: the web editor's code; Back comes back here.
-  await key('ArrowDown'); await key('Enter');
+  await key('ArrowDown'); await key('ArrowDown'); await key('Enter');     // past the demo playlist (second)
   await page.waitForFunction(() => document.querySelector('#viewSetup .remote-box'), null, { timeout: 20000 }).catch(() => {});
   ok('Restore a backup file shows the web editor\'s code', await ev(() => !!document.querySelector('#viewSetup .remote-box .join-qr')));
   await key('Escape');

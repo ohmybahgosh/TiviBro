@@ -3858,5 +3858,9 @@ I18n.add('pl', {
   "Report anyway": "Zgłoś mimo to",
   "In the description": "W opisie",
   "REC {n}": ["REC {n}", "REC {n}", "REC {n}"],
-  "{n} live": ["{n} na żywo", "{n} na żywo", "{n} na żywo"]
+  "{n} live": ["{n} na żywo", "{n} na żywo", "{n} na żywo"],
+  "CH + tries the next channel": "CH + próbuje następny kanał",
+  "No picture from this channel": "Brak obrazu z tego kanału",
+  "OK picks one from your list": "OK wybiera jeden z listy",
+  "Tuning in…": "Dostrajanie…"
 });

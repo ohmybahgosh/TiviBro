@@ -3091,5 +3091,9 @@ I18n.add('fr', {
   "Report anyway": "Signaler quand même",
   "In the description": "Dans la description",
   "REC {n}": ["REC {n}", "REC {n}"],
-  "{n} live": ["{n} en direct", "{n} en direct"]
+  "{n} live": ["{n} en direct", "{n} en direct"],
+  "CH + tries the next channel": "CH + essaie la chaîne suivante",
+  "No picture from this channel": "Pas d'image de cette chaîne",
+  "OK picks one from your list": "OK en choisit une dans votre liste",
+  "Tuning in…": "Réglage…"
 });

@@ -57,6 +57,8 @@ var Multiview = (function () {
       var r = rs[i], el = U.el('div', 'mv-box');
       el.style.left = r[0] + 'px'; el.style.top = r[1] + 'px'; el.style.width = r[2] + 'px'; el.style.height = r[3] + 'px';
       b.el = el; b.r = r;
+      // The middle of a box with no picture yet: "Tuning in…", "No picture from this channel" or "Add a channel".
+      var mid = U.el('div', 'mv-mid'); mid.appendChild(U.el('b')); mid.appendChild(U.el('small')); el.appendChild(mid); b.mid = mid;
       var label = U.el('div', 'mv-label'); label.setAttribute('data-raw', ''); el.appendChild(label); b.label = label;
       root.appendChild(el);
     });
@@ -65,7 +67,10 @@ var Multiview = (function () {
     var green = layout > 2 ? T('Two boxes') : T('Four boxes');
     [['', T('OK  sound from this box')], ['', T('CH +/−  next channel')], ['red', T('Change channel')], ['green', green], ['yellow', T('Take it out')], ['blue', T('Fullscreen')], ['', T('Hold OK  more')]].forEach(function (h) {
       if (!h || (h[0] && typeof Keymap !== 'undefined' && Keymap.colors && !Keymap.colors())) return;    // no colour buttons: Hold OK has them
-      var sp = U.el('span', h[0] ? 'mv-k ' + h[0] : 'mv-k', h[1]); hints.appendChild(sp);
+      // The button as a key cap ("OK", "CH +/−") or a colour dot, then what it does, as the other screens' hints.
+      var sp = U.el('span', h[0] ? 'mv-k ' + h[0] : 'mv-k');
+      if (!h[0] && UI.hintBody) UI.hintBody(sp, '', h[1]); else sp.textContent = h[1];
+      hints.appendChild(sp);
     });
     root.appendChild(hints);
     document.body.appendChild(root);
@@ -81,10 +86,11 @@ var Multiview = (function () {
     var tag = b.c && Library.versionTag ? Library.versionTag(b.c) : '';
     var name = b.c ? Library.name(b.c) + (tag ? '  ' + tag : '') : T('Add a channel');
     b.label.textContent = name;
+    midSays(b, !b.c ? 'add' : i === main ? '' : b.img ? b.midKind || '' : 'wait');
     if (i === soundBox()) b.label.insertAdjacentHTML('afterbegin', '<svg class="mv-snd" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>');
     if (b.c && i !== main && !b.img) {
       var vid = boxTile(b);
-      if (vid) { b.el.insertBefore(vid.el, b.label); b.img = vid; if (i === heard) vid.sound(true); return; }
+      if (vid) { b.el.insertBefore(vid.el, b.label); b.img = vid; midSays(b, ''); if (i === heard) vid.sound(true); return; }
       var pic = Pic(tileUrl(b.c, 640), function () {
         if (b.img !== pic) return;
         // Once: the helper may have started again since (a new key), or the channel stopped for a moment.
@@ -93,9 +99,9 @@ var Multiview = (function () {
           Convert.ensureKey(true).then(function (k) { key = k; if (b.img === pic && open) { stopPic(b); paint(b, boxes.indexOf(b)); } });
           return;
         }
-        b.el.classList.add('failed'); b.label.textContent = name + '   ' + T('no picture');
-      });
-      b.el.insertBefore(pic.el, b.label); b.img = pic;
+        b.el.classList.add('failed'); b.label.textContent = name; midSays(b, 'failed');
+      }, function () { if (b.img === pic) midSays(b, ''); });
+      b.el.insertBefore(pic.el, b.mid); b.img = pic; midSays(b, 'wait');
     }
   }
 
@@ -123,7 +129,7 @@ var Multiview = (function () {
     }, 2000);
     return w;
   }
-  function stopPic(b) { if (b.img) { b.img.stop(); b.img = null; } }
+  function stopPic(b) { if (b.img) { b.img.stop(); b.img = null; } b.midKind = ''; }
   // A still of a box's pictures, shown where the video goes until the video plays.
   function hold(b) {
     var img = b.img && !b.img.video && b.img.el;
@@ -143,9 +149,23 @@ var Multiview = (function () {
      even pace (service/multiview.js), since an <img> shows each one the moment it comes.  A worker decoding them
      onto a canvas, paced here instead, took more than a core more on a C2 than the <img> (the TV's own JPEG
      decoding is far cheaper), and left the pictures less even, not more. */
-  function Pic(url, onFail) {
-    var img = new Image(); img.className = 'mv-pic'; img.onerror = onFail; img.src = url;
-    return { el: img, stop: function () { img.onerror = null; img.src = ''; img.remove(); } };
+  /* A box's moving pictures.  Hidden until the first one arrives (onFirst), so a box never shows the browser's
+     broken-picture mark while it waits or when the channel sends nothing. */
+  function Pic(url, onFail, onFirst) {
+    var img = new Image(); img.className = 'mv-pic'; img.style.visibility = 'hidden';
+    img.onerror = onFail;
+    img.onload = function () { img.onload = null; img.style.visibility = ''; if (onFirst) onFirst(); };
+    img.src = url;
+    return { el: img, stop: function () { img.onerror = null; img.onload = null; img.src = ''; img.remove(); } };
+  }
+  /* What the middle of a box says: 'wait' (tuning in, with three dots), 'failed' (no picture, and how to try another
+     channel), 'add' (an empty box) or '' (nothing: the picture is there). */
+  function midSays(b, kind) {
+    b.midKind = kind;
+    if (!b.mid) return;
+    b.mid.className = 'mv-mid' + (kind ? ' ' + kind : '');
+    b.mid.firstChild.textContent = kind === 'wait' ? T('Tuning in…') : kind === 'failed' ? T('No picture from this channel') : kind === 'add' ? T('Add a channel') : '';
+    b.mid.lastChild.textContent = kind === 'failed' ? T('CH + tries the next channel') : kind === 'add' ? T('OK picks one from your list') : '';
   }
 
   function placeStage() {

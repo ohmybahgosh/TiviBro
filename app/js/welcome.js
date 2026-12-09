@@ -10,6 +10,13 @@
 var Welcome = (function () {
   'use strict';
   var T = function (s) { return I18n.t(s); };
+  // Each choice's line drawing: a phone, play, a download, a plus.
+  var ICON = {
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    demo: '<path d="M8 5v14l11-7z"/>',
+    file: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    fresh: '<path d="M12 5v14M5 12h14"/>'
+  };
 
   /* Draws the chooser in el (the set-up screen) and takes the remote.  done(how): 'fresh' (the form) or 'file'
      (the web editor's QR code).  Set up with my phone is handled here; Back closes TiviBro, as on the form. */
@@ -27,9 +34,12 @@ var Welcome = (function () {
     }
     // One choice: a big card with what it does underneath.
     function option(kind, title, sub, star) {
-      var o = U.el('div', 'welcome-opt' + (star ? ' star' : ''));
-      o.appendChild(U.el('div', 'welcome-t', title));
-      o.appendChild(U.el('div', 'welcome-s', sub));
+      var o = U.el('div', 'welcome-opt' + (star ? ' star' : '')), ic = U.el('i', 'welcome-ico k-' + kind), tx = U.el('div', 'welcome-tx');
+      ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[kind] + '</svg>';
+      o.appendChild(ic);
+      tx.appendChild(U.el('div', 'welcome-t', title));
+      tx.appendChild(U.el('div', 'welcome-s', sub));
+      o.appendChild(tx);
       o.addEventListener('click', function () { f = items.indexOf(o); paint(); pick(kind); });
       o.kind = kind;
       return o;
@@ -54,10 +64,11 @@ var Welcome = (function () {
       ld.appendChild(v); ld.kind = 'lang';
       el.appendChild(ld); items.push(ld);
       var list = U.el('div', 'welcome-list');
+      // The phone first (the easiest way in), then the demo playlist (a look around with nothing to type).
       [option('phone', T('Set up with my phone'), T('Pair the TiviBro phone app, then copy everything from your other TV or box, restore a backup, or add your playlist from the phone.'), true),
+        option('demo', T('Try the demo playlist'), T('Six made-up channels with a guide, to look around before you add your own.')),
         option('file', T('Restore a backup file'), T('Open a backup file in your phone or computer\'s web browser.  No app needed.')),
-        option('fresh', T('Start fresh'), T('Type your playlist login here with the remote.')),
-        option('demo', T('Try the demo playlist'), T('Six made-up channels with a guide, to look around before you add your own.'))
+        option('fresh', T('Start fresh'), T('Type your playlist login here with the remote.'))
       ].forEach(function (o) { list.appendChild(o); items.push(o); });
       el.appendChild(list);
       // Said up front, for viewers and app store reviewers alike: the player brings no channels of its own.

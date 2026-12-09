@@ -3845,5 +3845,9 @@ I18n.add('hr', {
   "Report anyway": "Ipak prijavi",
   "In the description": "U opisu",
   "REC {n}": ["REC {n}", "REC {n}", "REC {n}"],
-  "{n} live": ["{n} uživo", "{n} uživo", "{n} uživo"]
+  "{n} live": ["{n} uživo", "{n} uživo", "{n} uživo"],
+  "CH + tries the next channel": "CH + pokušava sljedeći kanal",
+  "No picture from this channel": "Nema slike s ovog kanala",
+  "OK picks one from your list": "OK bira jedan s tvog popisa",
+  "Tuning in…": "Ugađanje…"
 });
