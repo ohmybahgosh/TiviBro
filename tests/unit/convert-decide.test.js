@@ -155,6 +155,20 @@ ok('profile 7, a converter that can, a TV with Dolby Vision: as 8.1', Convert._d
 ok('...not with an older converter', !Convert._dv81({ dv: 7, p81: false }, { tv: { dv8: true } }));
 ok('...not on a TV without Dolby Vision', !Convert._dv81({ dv: 7, p81: true }, { tv: {} }));
 ok('...not for profile 8', !Convert._dv81({ dv: 8, p81: true }, { tv: { dv8: true } }));
+
+// The track playing when the movie starts again with dialogue boost (keepTrack): its language, not the default.
+{
+  const tracks = [{ index: 0, codec: 'aac', channels: 2, lang: 'spa', def: true }, { index: 1, codec: 'aac', channels: 2, lang: 'eng' }];
+  const d = Convert.decide(tracks, c2022, { lang: '' });
+  ok('without a track to keep, the default (Spanish) plays', d.a === 0);
+  const k = Convert._keepTrack(d, tracks, { lang: 'en', i: 1 });
+  ok('with English playing before, English comes back', k.a === 1 && k.action === 'track', k);
+  const k2 = Convert._keepTrack(d, tracks, { lang: '', i: 1 });
+  ok('no language: the same track number', k2.a === 1, k2);
+  const dts = [{ index: 0, codec: 'aac', channels: 2, lang: 'spa', def: true }, { index: 1, codec: 'dts', channels: 6, lang: 'eng' }];
+  const k3 = Convert._keepTrack(Convert.decide(dts, c2022, {}), dts, { lang: 'eng' });
+  ok('a kept track the TV can\'t play goes through the converter', k3.a === 1 && k3.action === 'convert', k3);
+}
 console.log(fail ? fail + ' failed' : 'all passed');
   process.exit(fail ? 1 : 0);
 })();

@@ -175,7 +175,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     var copies = g ? (g.installs || []).reduce(function (a, r) { return a + r.eventCount; }, 0) : null;
     var lab = range ? range + ' days' : 'all time';
 
+    // Installed, all time: every install counted since counting began, today included.  Installs were told apart by kind from Dec 2026;
+    // before that only LG TVs counted themselves, so the rest are TVs.  A reinstall counts again, so this is installs, not unique devices.
+    var allInst = tot(M.tv, 'install'), boxInst = M.tv.reduce(function (a, d) { var p = d.platInstall || {}; return a + (p.android || 0) + (p.fire || 0); }, 0);
     var h = todayPart(now, y) + '<section id="overview"><h2>Overview <small>' + (range ? 'last ' + lab : 'since ' + (dates[0] || 'now')) + ', complete days, Eastern time</small></h2><div class="kpis">' +
+      kpi('Installed, all time', fmt(allInst), '<i>' + fmt(allInst - boxInst) + ' LG TVs, ' + fmt(boxInst) + ' boxes, since ' + esc(M.tv.length ? M.tv[0].date : 'now') + '</i>', null) +
       kpi('TVs and boxes yesterday', fmt(y.active), delta(y.active, (done[done.length - 8] || {}).active, 'vs a week before'), done.slice(-30).map(function (d) { return d.active; }), '#3ddc97') +
       kpi('Boxes yesterday', y.plat ? fmt((y.plat.android || 0) + (y.plat.fire || 0)) : '–', y.plat ? '<i>' + fmt(y.plat.android || 0) + ' Android TV, ' + fmt(y.plat.fire || 0) + ' Fire TV</i>' : '<i>counted from the relay update in Dec 2026</i>', done.slice(-30).map(function (d) { return d.plat ? (d.plat.android || 0) + (d.plat.fire || 0) : 0; }), '#f5c451') +
       kpi('TVs, 7-day average', fmt(avg(wk, 'active'), 1), delta(avg(wk, 'active'), wk0.length ? avg(wk0, 'active') : null, 'vs the week before'), null) +

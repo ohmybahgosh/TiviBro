@@ -668,11 +668,22 @@ function makePlexPage(K) {
     var s = (part.Stream || []).filter(function (x) { return x.id === id; })[0];
     if (!s) return Views.showText(null);
     if (s.key) return Plex.door(playing.item.server).then(function (k) { sideSubtitle('http://127.0.0.1:' + Net.port + K.door + k, part, playing); });
-    // Inside the file: the same place among the file's subtitles, else the same language.
-    var inFile = (part.Stream || []).filter(function (x) { return x.streamType === 3 && !x.key; }), at = inFile.indexOf(s);
-    var tracks = Views.subtitleTracks(), lang = String(s.languageCode || s.language || '').slice(0, 2).toLowerCase();
-    var t = tracks[at] && tracks.length === inFile.length ? tracks[at] : tracks.filter(function (x) { return lang && String(x.language || x.label || '').toLowerCase().indexOf(lang) === 0; })[0];
+    var t = fileTrack(part, s);
     if (t) { Views.showText(t); U.toast(T('Subtitles on'), 2500); } else U.toast(T('The TV is still reading the subtitles in this file.  Try again in a moment.'), 6000);
+  }
+  /* The player's track for one of Plex's subtitles inside the file: the same place among the file's subtitles (the
+     ones TiviBro read from the file, else all the player has), else the same name, else the same language, forced
+     only when Plex's is.  "14th" has a forced English track before the full one: picked by language alone, every
+     English pick turned the forced one on. */
+  function fileTrack(part, s) {
+    var inFile = (part.Stream || []).filter(function (x) { return x.streamType === 3 && !x.key; }), at = inFile.indexOf(s);
+    var all = Views.subtitleTracks(), own = all.filter(function (x) { return x._embedded; }), tracks = own.length ? own : all;
+    if (tracks[at] && tracks.length === inFile.length) return tracks[at];
+    var lang = String(s.languageCode || s.language || '').slice(0, 2).toLowerCase(), name = String(s.title || '').toLowerCase();
+    var forced = function (x) { return !!x._forced || /\bforced\b/i.test(x.label || ''); };
+    var same = tracks.filter(function (x) { return lang && String(x.language || x.label || '').toLowerCase().indexOf(lang) === 0; });
+    return (name && tracks.filter(function (x) { return String(x.label || '').toLowerCase() === name; })[0]) ||
+      same.filter(function (x) { return forced(x) === !!s.forced; })[0] || same[0] || null;
   }
   // The title again from where it is now, with a new quality, audio or subtitle (Plex keeps the track choices).
   function restart() { var at = Math.round((Player.position || 0) * 1000); U.toast(T('One moment…'), 2000); play(at, true); }

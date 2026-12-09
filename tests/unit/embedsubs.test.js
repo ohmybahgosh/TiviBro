@@ -558,7 +558,29 @@ files['f4'] = new Uint8Array(64); files['f5'] = new Uint8Array(64); files['f6'] 
     const h4 = EmbedSubs.run('http://p/movie/life-new', e, () => {}, ad());
     await wait(120);
     const byName = modes(e);
-    h4.cancel(); delete ctx.Subs;
+    h4.cancel();
+    // A forced English and a full English, both named "English": picking the full one shows it alone, and a
+    // reconnect brings back the full one, not the forced one first in the file ("14th" on Plex).
+    const twin = () => Object.assign(fakeAdapter({ items: [{ id: 'a', s: 1 }] }), { describe: () => [{ label: 'English', srclang: 'en', forced: true }, { label: 'English', srclang: 'en' }] });
+    files['twin'] = new Uint8Array(64);
+    const f = makeVideo({ currentTime: 0 });
+    const h5 = EmbedSubs.run('http://p/movie/twin', f, () => {}, twin());
+    await until(() => f.children.length === 2);
+    await wait(80);
+    const full = f.children[1].track;
+    f._subsChoice = true; f._subsRev = (f._subsRev || 0) + 1; f._subsWant = full; f._subsWantKey = 'English|en';
+    f.children.forEach((c) => { c.track.mode = c.track === full ? 'showing' : 'disabled'; });
+    await wait(120);
+    const picked = modes(f);
+    h5.cancel();
+    files['twin2'] = new Uint8Array(64);
+    const g = makeVideo({ currentTime: 0, _subsChoice: true, _subsRev: 3, _subsWant: { label: 'English' }, _subsWantKey: 'English|en' });
+    const h6 = EmbedSubs.run('http://p/movie/twin2', g, () => {}, twin());
+    await until(() => g.children.length === 2);
+    await wait(120);
+    const back = modes(g);
+    h6.cancel(); delete ctx.Subs;
+    ok('forced and full English with the same name: the full one picked shows alone and comes back on a reconnect', picked === 'disabled,showing' && back === 'disabled,showing', { picked, back });
     ok('#51: the track picked comes back by name and language when the reconnect has nothing saved', byName === 'disabled,showing', byName);
     ok('a menu choice right after the tracks appear is kept over a late browser pick (Off, or Dutch alone)', race === 'disabled,disabled' && race2 === 'disabled,showing', { race, race2 });
     ok('auto-on, then Dutch and Off each survive a reconnect over the browser\'s pick', auto === 'showing,disabled' && dutch === 'disabled,showing' && off === 'disabled,disabled', { auto, dutch, off });

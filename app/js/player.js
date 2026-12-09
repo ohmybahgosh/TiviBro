@@ -761,7 +761,7 @@ var Player = (function () {
     function loadNative(resolved) {
       if (onBox) return BoxVideo.attach(video, conv ? play : resolved, { ua: ua, live: !!cur.live, tracks: tracks, unplayable: conv ? null : boxSound,
         start: cur.tshift && cur.tsFrom >= 0 ? cur.tsFrom : 0,           // live pause's buffer: where it was left
-        fx: window.Dialog && !(conv && conv.fx) ? Dialog.fx() : null, lang: Store.settings.audioLang || '', box: boxOpts() });
+        fx: window.Dialog && !(conv && conv.fx) ? Dialog.fx() : null, lang: Store.settings.audioLang || '', box: boxOpts(), fileSubs: !!reader });
       video.src = conv ? play : resolved; video.load();
     }
     // Resolve the provider entry URL once. Both playback and subtitle ranges use
@@ -1923,7 +1923,7 @@ var Player = (function () {
       teardown(); st = null;
       state('loading');
       // A far server that ran dry before (spoolFar): through the helper from the start this time.
-      Convert.plan({ url: cur.url, media: cur.media, title: (cur.meta && cur.meta.title) || '', container: item.ext || item.container_extension || '', sync: syncing(), boost: dialogFx(), spool: !!(cur.meta && cur.meta.farServer && spooled[hostOf(cur.url)]) })
+      Convert.plan({ url: cur.url, media: cur.media, title: (cur.meta && cur.meta.title) || '', container: item.ext || item.container_extension || '', sync: syncing(), boost: dialogFx(), spool: !!(cur.meta && cur.meta.farServer && spooled[hostOf(cur.url)]), prefer: (cur.opts && cur.opts.audioPrefer) || null })
         .then(function (r) { applyPlan(r, my); }, function () { if (my === token) start(my); });
       return;
     }
@@ -2471,6 +2471,9 @@ var Player = (function () {
     var o = {}, k;
     for (k in cur.opts) o[k] = cur.opts[k];
     o.startAt = Math.max(0.1, position());
+    // The sound track playing now comes back after the restart (convert.js keepTrack), not the file's default one.
+    var now = (eng && eng.audio ? eng.audio() : []).filter(function (t) { return t.on; })[0];
+    if (now) o.audioPrefer = { lang: now.lang || '', i: now.id };
     play(cur.ch, o);
   }
 

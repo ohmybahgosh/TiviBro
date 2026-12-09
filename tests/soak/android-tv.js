@@ -245,6 +245,18 @@ const snippet = (/"\(function\(c,t,r\)\{([\s\S]*?)\}\)\(\$code,'\$type',\$rep\)"
       return out;
     });
     ok('...the box\'s picture follows Aspect: Original with bars, Zoom past the sides, Fill the whole screen', String(fits.contain) === '0,138,1920,804' && fits.cover[1] === 0 && fits.cover[3] === 1080 && fits.cover[2] > 2500 && String(fits.fill) === '0,0,1920,1080', JSON.stringify(fits));
+    // An MKV whose subtitles the page reads itself: the box's copies stay out of the menu (a Plex movie listed each twice).
+    const dupes = await page.evaluate(async () => {
+      const v = document.createElement('video'); v.style.cssText = 'position:fixed;left:0;top:0;width:1920px;height:1080px'; document.body.appendChild(v); Store.settings.boxPlayer = true; v._mkvSubsState = 'ready';
+      BoxVideo.attach(v, 'http://127.0.0.1:47811/x/film.mkv', { live: false, fileSubs: true });
+      Object.assign(window.__box, { state: 'ready', w: 1920, h: 1080, audio: [], text: [{ id: '2:0', lang: 'en', label: 'English', on: false }] });
+      await new Promise((r) => setTimeout(r, 400));
+      const kept = Array.from(v.textTracks).length; v._mkvSubsState = 'error'; await new Promise((r) => setTimeout(r, 400));
+      const after = Array.from(v.textTracks).length;
+      BoxVideo.detach(); v.remove(); Store.settings.boxPlayer = false;
+      return { kept, after };
+    });
+    ok('...a file the page reads subtitles from keeps the box\'s copies out, until the page\'s reader gives up', dupes.kept === 0 && dupes.after === 1, JSON.stringify(dupes));
     // A box remote without colour buttons: their legends are left out until one is pressed.
     const legends = await page.evaluate(() => {
       const was = Store.settings.sawColors; delete Store.settings.sawColors;

@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Picking subtitles inside a movie sticks**: a film with a forced English track and a full English one, both named English, turned the forced one back on whichever you picked, from the Subtitles menu or Plex's.  On an Android TV box the file's subtitles were also listed twice.
+- **[Website] The stats page adds up every install**: LG TVs and boxes since counting began.
+- **[All] Turning on dialogue boost keeps the language you were hearing**: a movie or Plex title restarted through the audio converter on its first (default) sound track, which could be another language.  It now comes back on the same one.
+- **[All] Ten new themes, five of them light**: Obsidian, Deep Sea, Pine Night, Copper and Gold Night, and Paper, Daylight, Mint, Sand and Lavender, the first light ones.  On a light theme the info bar, quick menu and anything else over the picture stay dark, and channel logos come in colour.
+- **[All] Text stays readable on every theme**: each theme's fainter text and accent colour are kept bright enough against its background, and the polished screens (PIN, first screen, Settings) use the theme's accent.
+- **[All] No flash of the default colours at start**: the screen after the launch logo opens in your theme.
 - **[All] A long side menu scrolls**: with many screens added, the list follows the focus and fades at an edge with more past it.  What's playing at its foot is no longer cut off at the bottom.
 ## 0.6.0 (alpha 295, 2026-12-08)
 

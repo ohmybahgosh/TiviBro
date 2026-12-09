@@ -10,6 +10,8 @@
 <script src="js/platform.js"></script>
 </head>
 <body>
+<!-- The theme from the last start (views.js keepLook), before anything is drawn. -->
+<script>try { var tbLook = JSON.parse(localStorage.getItem('tivibro.look') || 'null'); if (tbLook) { for (var tbK in tbLook.v) document.documentElement.style.setProperty(tbK, tbLook.v[tbK]); if (tbLook.c && tbLook.c.length) document.body.className += ' ' + tbLook.c.join(' '); } } catch (e) {}</script>
 <!-- One persistent <video>.  It is moved between the preview slot and fullscreen
      with a class change only, so switching views never re-creates the decoder. -->
 <div id="stage" class="stage preview">

@@ -516,7 +516,7 @@ body.full .toast{bottom:auto;top:118px}
 
 
 /* PIN pad */
-.pinlock{width:72px;height:72px;margin:10px auto 0;border-radius:20px;background:rgba(91,140,255,.16);color:var(--accent-text);position:relative}
+.pinlock{width:72px;height:72px;margin:10px auto 0;border-radius:20px;background:var(--accent-tint,rgba(91,140,255,.16));color:var(--accent-text);position:relative}
 .pinlock svg{position:absolute;left:19px;top:19px;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pinrow{display:flex;gap:24px;justify-content:center;padding:20px 0 28px}
 .pinrow + .mi{text-align:center;color:var(--muted)}
@@ -1562,12 +1562,12 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 #viewSettings.pip .set-help{top:392px;max-height:calc(100% - 392px)}
 .set-help .sh-k{font-size:18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
 .set-help b{display:block;font-size:28px;font-weight:700;line-height:1.25;margin-bottom:12px}
-.set-help p{margin:0 0 14px;color:#c7cee6}
+.set-help p{margin:0 0 14px;color:var(--muted)}
 .set-help .sh-how{color:var(--accent-text);font-size:21px}
 /* A setting's choices in the panel, the one in use ticked. */
 .set-help .sh-opts{margin:0 0 16px}
 .set-help.has-opts p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}   /* the choices first: a long note gives up lines */
-.set-help .sh-opts div{padding:6px 14px;border-radius:10px;color:#c7cee6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-help .sh-opts div{padding:6px 14px;border-radius:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .set-help .sh-opts div.on{background:var(--raised);color:var(--text);font-weight:700}
 .set-help .sh-opts div.on::after{content:'  ✓';color:var(--ok)}
 /* A section's icon before its page's name. */
@@ -1623,7 +1623,7 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 /* The status card runs the whole width: 3% of it was more than the page's 18 px of room, and its left edge was cut off when
    focused (an update ready).  It grows by 1.2% instead, about the same few pixels as a tile. */
 .set-home .sh-status.focus{transform:scale(1.012)}
-.sh-ico{display:block;width:44px;height:44px;border-radius:12px;background:rgba(91,140,255,.18);color:var(--accent-text);position:relative}
+.sh-ico{display:block;width:44px;height:44px;border-radius:12px;background:var(--accent-tint,rgba(91,140,255,.18));color:var(--accent-text);position:relative}
 .sh-ico svg{position:absolute;left:9px;top:9px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .set-body .opt{border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:2px}
 .set-body .opt.focus{border-bottom-color:transparent}
@@ -2265,7 +2265,7 @@ body.ts-s #viewLive.bar .row .name{font-size:25px}
 .welcome-list{margin-top:20px;width:1300px}
 .welcome-opt{padding:12px 28px;margin:0 0 12px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer;display:flex;align-items:center}
 /* Each choice's icon, in a tinted square at its left. */
-.welcome-ico{flex:none;position:relative;width:56px;height:56px;margin-right:24px;border-radius:16px;background:rgba(91,140,255,.16);color:var(--accent-text)}
+.welcome-ico{flex:none;position:relative;width:56px;height:56px;margin-right:24px;border-radius:16px;background:var(--accent-tint,rgba(91,140,255,.16));color:var(--accent-text)}
 .welcome-ico svg{position:absolute;left:14px;top:14px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .welcome-ico.k-demo{background:rgba(61,220,151,.14);color:#7ddcaa}
 .welcome-ico.k-file{background:rgba(242,179,61,.14);color:#f2c66a}
@@ -2280,3 +2280,24 @@ body.ts-s #viewLive.bar .row .name{font-size:25px}
 /* Picture in picture on an Android box (boxapp.js): only the picture in the small window, no screens, menus or toasts. */
 body.box-pip>*:not(#stage){display:none!important}
 body.box-pip #stage .vid-error{display:none}
+
+/* ---------- light themes (Settings > Appearance > Theme: Paper, Daylight, Mint, Sand, Lavender) ----------
+   The palette's own colours fill the screens.  What sits over the video or a picture (the info bar, the quick
+   menu, the fullscreen channel list, the zapping cards, Multiview, the screensaver, Up next, the Movies and My media
+   heroes) keeps dark colours of its own, so it reads on the picture under it.  The see-through white shades made
+   for dark grounds become dark ones. */
+body.pal-light #osd,body.pal-light #overlay,body.pal-light #qpanel,body.pal-light #zapSides,body.pal-light #zapNum,body.pal-light #mv,
+body.pal-light .saver,body.pal-light .modal.upnext,body.pal-light .media-hero,body.pal-light .stage .tag,body.pal-light .sp-bug{
+  --text:#f2f4f8;--muted:#b9c0cc;--dim:#8a93a5;--ink:#0b0e1a;--panel:#141a2e;--raised:#26304a;--line:#3a4560;--accent-text:var(--accent-on-dark,#8fb3ff);--accent2:var(--accent2-on-dark,#33e1ff);color:#f2f4f8}
+body.pal-light .media-fade{background:linear-gradient(90deg,rgba(11,14,26,.92) 0,rgba(11,14,26,.86) 38%,rgba(0,0,0,.55) 58%,rgba(0,0,0,0) 80%),linear-gradient(0deg,var(--ink) 0,rgba(0,0,0,0) 40%)}
+body.pal-light .gch::before{background:rgba(0,0,0,.035)}
+body.pal-light .grow.sel .gch::before{background:var(--raised)}
+body.pal-light .gp .gfill::before{background:rgba(0,0,0,.05)}
+body.pal-light .set-body .opt{border-bottom-color:rgba(0,0,0,.06)}
+body.pal-light .set-body .opt.k-choice,body.pal-light .set-body .opt.k-toggle,body.pal-light .set-body .opt.k-page,body.pal-light .set-body .opt.k-action{background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+body.pal-light .set-help{border-color:var(--line)}
+body.pal-light.nav-open .sidenav .navsec{color:var(--dim)}
+body.pal-light .navscrim{background:rgba(20,24,34,.35)}
+body.pal-light .modal{background:radial-gradient(ellipse at center,rgba(20,24,34,.35),rgba(20,24,34,.55))}
+body.pal-light kbd.kc{background:var(--raised);border-color:var(--line);color:var(--text)}
+body.pal-light .welcome-note,body.pal-light .set-body .opt.k-status{background:rgba(0,0,0,.035)}

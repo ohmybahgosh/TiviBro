@@ -148,7 +148,7 @@ var BoxVideo = (function () {
     detach();
     opts = opts || {};
     att = { video: video, snap: {}, seeking: false, rect: '', hid: [], faded: clear(video), tracks: typeof opts.tracks === 'function' ? opts.tracks : null,
-      unplayable: typeof opts.unplayable === 'function' ? opts.unplayable : null };
+      unplayable: typeof opts.unplayable === 'function' ? opts.unplayable : null, fileSubs: !!opts.fileSubs };
     /* The element itself unseen: with no source of its own, Android's WebView draws its grey "play" picture in it,
        over the box's picture (seen on a Shield).  Its place on the page still sets where the picture goes. */
     att.opacity = video.style.opacity; video.style.opacity = '0';
@@ -184,6 +184,10 @@ var BoxVideo = (function () {
      the screen clears (taken off).  The last 30 lines are kept. */
   function texts(s) {
     var l = s.text || [], v = att.video;
+    /* An MKV or MP4 whose subtitles the page reads itself (fileSubs, embedsubs.js): the box's copies of the same
+       tracks stay out, unless the page's reader gave up.  Both in the menu, a Plex movie listed each subtitle twice
+       under the same name, and a pick by name or language landed on the first English one, the forced track. */
+    if (att.fileSubs && !/^(error|unavailable)$/.test(v._mkvSubsState || '') && !att.text) return;
     if (l.length && !att.text && v.addTextTrack) {
       att.text = {};
       l.forEach(function (t) {

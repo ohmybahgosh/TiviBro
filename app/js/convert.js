@@ -183,7 +183,7 @@ var Convert = (function () {
       if (/\.m3u8(\?|$)/i.test(o.url) || /\/stalker\/vod\//.test(o.url)) return null;
       // A far server can be slow to answer while the last episode's conversion lets go: longer with the boost on.
       return within(probe(o.url), fx ? 25000 : 12000).then(function (info) {
-        var d = decide(info.audio, c, { lang: settings().audioLang === 'orig' ? '' : settings().audioLang || '' });
+        var d = keepTrack(decide(info.audio, c, { lang: settings().audioLang === 'orig' ? '' : settings().audioLang || '' }), info.audio, o.prefer);
         /* Dolby Vision profile 7 (UHD Blu-ray remuxes): LG's player shows only its HDR10 base.  Through the
            converter as profile 8.1 it shows in Dolby Vision (service/convert.js, p81): the sound converted only
            if it needs it, the video copied.  For the TV's own player (MKV): the in-app player has no Dolby Vision. */
@@ -225,6 +225,19 @@ var Convert = (function () {
      and the chosen sound processed (stereo Dolby Digital out), for the TV's own player (MKV) or TiviBro's (MPEG-TS).
      A Dolby Vision movie always goes to the TV's own player: TiviBro's (the browser's) shows only its HDR10 base,
      so turning the boost on switched the picture from Dolby Vision to HDR. */
+  /* The sound track that was playing when the movie starts again (dialogue boost or audio sync turned on, o.prefer:
+     { lang, i }): the same language, rather than the file's default track, which may be another one (a Plex
+     film whose first track is Spanish came back in Spanish when the boost went on).  A track the TV can't play
+     goes through the converter, as decide() would. */
+  function keepTrack(d, tracks, prefer) {
+    if (!prefer || !tracks || !tracks.length) return d;
+    var L = function (x) { return typeof U !== 'undefined' && U.lang ? U.lang(x) || x : x; }, want = prefer.lang ? L(prefer.lang) : '', at = -1;
+    if (want) tracks.forEach(function (t, i) { if (at < 0 && t.lang && L(t.lang) === want && !/comment|descri/i.test(t.title || '')) at = i; });
+    if (at < 0 && !want && prefer.i != null && tracks[prefer.i]) at = prefer.i;
+    if (at < 0 || at === d.a) return d;
+    var t = tracks[at], bad = d.bad || [];
+    return bad[at] ? { action: 'convert', a: at, codec: t.codec, channels: t.channels, why: bad[at], bad: bad } : { action: 'track', a: at, codec: t.codec, bad: bad };
+  }
   function forBoost(info, d, url, fx) {
     var a = d.a != null ? d.a : Math.max(0, info.audio.map(function (x) { return !!x.def; }).indexOf(true)), t = info.audio[a] || {};
     return { conv: { src: url, a: a, fmt: info.dv ? 'mkv' : fmtFor(info.video), video: info.video || '', codec: t.codec || '', channels: t.channels || 0, rate: t.rate || 0, tracks: info.audio, bad: d.bad || [], dur: info.duration || 0, fx: fx },
@@ -306,6 +319,6 @@ var Convert = (function () {
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); })
       .then(function (j) { var on = j.state === 'on'; Caps.setExtra({ dts: on, truehd: on }); if (on) Log.info('convert', 'This TV decodes DTS and TrueHD itself' + (j.by === 'other' ? ' (DTS Restore Plus, its own app)' : ' (DTS Restore Plus, through TiviBro)') + ': nothing to convert'); return j; });
   }
-  return { first: first, noAc3: noAc3, setNoAc3: setNoAc3, tvDecoders: tvDecoders, _forSync: forSync, _forBoost: forBoost, fmtFor: fmtFor, on: on, status: status, get: get, remove: remove, describe: describe, decide: decide, link: link, plan: plan, planLive: planLive, planBoost: planBoost, offer: offer, noSound: noSound,
+  return { _keepTrack: keepTrack, first: first, noAc3: noAc3, setNoAc3: setNoAc3, tvDecoders: tvDecoders, _forSync: forSync, _forBoost: forBoost, fmtFor: fmtFor, on: on, status: status, get: get, remove: remove, describe: describe, decide: decide, link: link, plan: plan, planLive: planLive, planBoost: planBoost, offer: offer, noSound: noSound,
     probe: probe, ensureKey: ensureKey, NAMES: NAMES, _dv81: dv81, get key() { return key; }, _reset: function () { key = ''; st = null; probes = {}; } };
 })();

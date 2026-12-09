@@ -410,14 +410,29 @@ var Views = (function () {
     crunch:     ['#000000', '#141519', '#23252b', '#3a3d45', '#ffffff', '#a0a0a0', '#757575', '#f47521', '#2abdbb', '#fab818', '#ff4d4d', '#3bc380', '#000000'],
     popcorn:    ['#0d001e', '#170331', '#220845', '#36145f', '#ffffff', '#c4b5e0', '#8c7aad', '#ffff13', '#7408ff', '#ffd21f', '#ff4f7b', '#3ef3a1', '#08000f'],
     // Terminal: green phosphor on black, with a few extras in app.css (body.pal-terminal).
-    terminal:   ['#000000', '#03120a', '#062414', '#0e3a20', '#4dff88', '#2fd16a', '#1d8a46', '#39ff7a', '#00e5ff', '#ffcc33', '#ff4d6d', '#39ff7a', '#000000']
+    terminal:   ['#000000', '#03120a', '#062414', '#0e3a20', '#4dff88', '#2fd16a', '#1d8a46', '#39ff7a', '#00e5ff', '#ffcc33', '#ff4d6d', '#39ff7a', '#000000'],
+    // More darks: each a near-black ground in one hue with one clear focus colour.
+    obsidian:   ['#0b0b10', '#14141c', '#1e1e29', '#2f2f3d', '#f3f2fa', '#b9b6cc', '#85829a', '#a78bfa', '#f0abfc', '#fbbf24', '#f87171', '#4ade80', '#07070b'],
+    deepsea:    ['#06121c', '#0b1c2a', '#12283a', '#1f3d54', '#e8f3fb', '#9cb8cc', '#6d889c', '#ff8a65', '#4dd0e1', '#ffd54f', '#ff5252', '#69f0ae', '#040d15'],
+    pine:       ['#0c1410', '#131e18', '#1b2a22', '#2a4033', '#eaf5ee', '#a3bfae', '#74907f', '#6ee7b7', '#fcd34d', '#fbbf24', '#f87171', '#86efac', '#08100c'],
+    copper:     ['#14100d', '#1e1814', '#2a211b', '#40332a', '#f6eee7', '#c4b1a2', '#918072', '#e8955a', '#7fc8f8', '#f5c26b', '#ef5b5b', '#8bd17c', '#0f0c09'],
+    goldnight:  ['#080c1a', '#0f1526', '#172036', '#26334f', '#edf1fb', '#a7b3cf', '#76829f', '#ffc857', '#7aa2ff', '#ffb347', '#ff6b6b', '#5ee6a8', '#050812'],
+    /* Lights: a pale ground, white cards and dark text.  body.pal-light (applyLook) turns the see-through white
+       shades meant for dark grounds into dark ones and keeps what sits over the video dark. */
+    paper:      ['#f6f4ef', '#ffffff', '#ebe7df', '#d9d3c7', '#1d1a16', '#57504a', '#7a7269', '#2563eb', '#c2410c', '#a16207', '#dc2626', '#15803d', '#ede9e1'],
+    daylight:   ['#f2f4f8', '#ffffff', '#e3e8f0', '#cfd6e2', '#111827', '#4b5563', '#6b7280', '#0d6efd', '#7c3aed', '#b45309', '#dc2626', '#15803d', '#e6eaf1'],
+    mint:       ['#eff7f4', '#ffffff', '#dcefe8', '#c3ded3', '#0f2a22', '#3f5f55', '#62807a', '#0f9d78', '#2563eb', '#b45309', '#d64545', '#15803d', '#e2f0ea'],
+    sand:       ['#f7f1e8', '#fffbf5', '#eee4d6', '#ddcfbc', '#2a2118', '#5e5143', '#837463', '#c2552d', '#0f766e', '#a16207', '#c53030', '#3f7d20', '#efe6d8'],
+    lavender:   ['#f4f2fb', '#ffffff', '#e7e3f5', '#d4cdec', '#1e1838', '#544c73', '#766f93', '#6d28d9', '#db2777', '#b45309', '#dc2626', '#15803d', '#ebe8f7']
   };
   var PALETTE_NAMES = { mono: 'Black and white', tokyo: 'Tokyo Night', dracula: 'Dracula', nord: 'Nord', gruvbox: 'Gruvbox', catppuccin: 'Catppuccin Mocha', solarized: 'Solarized Dark',
     onedark: 'One Dark', rosepine: 'Rosé Pine', everforest: 'Everforest', kanagawa: 'Kanagawa', monokai: 'Monokai',
     graphite: 'Graphite', github: 'GitHub Dark', ayu: 'Ayu Dark', terminal: 'Terminal',
     cinema: 'Cinema', aurora: 'Aurora', synthwave: 'Synthwave', ember: 'Ember', arctic: 'Arctic', steel: 'Steel', crimson: 'Crimson', abyss: 'Abyss (OLED)',
     binge: 'Binge Red', limestream: 'Lime Stream', castle: 'Castle Night', river: 'River Blue', ultra: 'Ultra Blue', tube: 'Tube Red',
-    plumage: 'Plumage', summit: 'Summit', crunch: 'Crunch Orange', popcorn: 'Popcorn' };
+    plumage: 'Plumage', summit: 'Summit', crunch: 'Crunch Orange', popcorn: 'Popcorn',
+    obsidian: 'Obsidian', deepsea: 'Deep Sea', pine: 'Pine Night', copper: 'Copper', goldnight: 'Gold Night',
+    paper: 'Paper (light)', daylight: 'Daylight (light)', mint: 'Mint (light)', sand: 'Sand (light)', lavender: 'Lavender (light)' };
   /* Category colours for a theme: the theme's own colours first (its second accent, warning, live and ok
      colours), then a fixed set; each category gets the one whose hue is furthest from the accent (the focused
      programme's colour) and from those already taken, so no two sit close together. */
@@ -455,7 +470,26 @@ var Views = (function () {
     }
     return out;
   }
-  function palette(id) { var p = PALETTES[id]; if (!p) return null; var o = {}; V.forEach(function (k, i) { o[k] = p[i]; }); return o; }
+  function palette(id) { var p = PALETTES[id]; if (!p) return null; var o = {}; V.forEach(function (k, i) { o[k] = p[i]; }); return legiblePal(o); }
+  // How far apart two colours are to the eye (WCAG contrast ratio, 1 to 21).
+  function contrast(a, b) { var A = U.luminance(a), B = U.luminance(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); }
+  /* fg moved toward white (or black, on a light ground) in small steps until it reads at least min against every
+     colour in bgs, so a theme's faint text never goes under what a TV across the room needs. */
+  function legible(fg, bgs, min, to) {
+    var c = fg;
+    for (var t = 0.05; t <= 1.001 && bgs.some(function (b) { return contrast(c, b) < min; }); t += 0.05) c = U.mix(fg, to, t);
+    return c;
+  }
+  /* Every theme's text kept readable: the main text at 7:1 on its cards, secondary text at 4.5:1, the faintest
+     (times, counts) at 3.2:1, and the accent as text at 4.5:1 on the ground and the cards. */
+  function legiblePal(p) {
+    var light = U.luminance(p.ink) > 0.5, to = light ? '#000000' : '#ffffff', grounds = [p.ink, p.panel];
+    p.text = legible(p.text, [p.panel, p.raised], 7, to);
+    p.muted = legible(p.muted, [p.panel, p.raised], 4.5, to);
+    p.dim = legible(p.dim, grounds, 3.2, to);
+    p.accentText = legible(light ? (U.luminance(p.accent) > 0.3 ? U.mix(p.accent, '#000000', 0.35) : p.accent) : p.accent, grounds, 4.5, to);
+    return p;
+  }
   /* Applies the look: the theme's colours (or your accent), text size, the background and the other Appearance
      settings, as CSS variables and body classes. */
   function applyLook() {
@@ -466,8 +500,19 @@ var Views = (function () {
     root.setProperty('--accent', acc);
     root.setProperty('--on-accent', on.fg);
     root.setProperty('--on-accent-dim', on.dim);
-    // Accent used as text on the dark background: lift very dark accents so they stay readable.
-    root.setProperty('--accent-text', U.luminance(acc) < 0.12 ? U.mix(acc, '#ffffff', 0.45) : acc);
+    /* A light theme (its ground is pale): body.pal-light in app.css swaps the shades made for dark grounds.  The
+       accent as text: lifted when very dark on a dark ground, deepened when pale on a light one. */
+    var light = !!(pal && U.luminance(pal.ink) > 0.5), wasLight = document.body.classList.contains('pal-light');
+    document.body.classList.toggle('pal-light', light);
+    if (light !== wasLight && chansVL) logosChanged();             // the default logos switch between white and colour
+    // The accent as text over the video or a backdrop (always dark), whatever the theme.
+    var onDark = function (c) { return U.luminance(c) < 0.25 ? U.mix(c, '#ffffff', 0.45) : c; };
+    root.setProperty('--accent-on-dark', onDark(acc));
+    root.setProperty('--accent2-on-dark', onDark(pal ? pal.accent2 : '#33e1ff'));
+    root.setProperty('--accent-text', pal ? pal.accentText : U.luminance(acc) < 0.12 ? U.mix(acc, '#ffffff', 0.45) : acc);
+    // The accent, see-through, behind an icon or a chosen row (older TVs' browsers know no colour-mix()).
+    var am = /^#?([0-9a-f]{6})$/i.exec(acc), an = am ? parseInt(am[1], 16) : 0x5b8cff;
+    root.setProperty('--accent-tint', 'rgba(' + (an >> 16 & 255) + ',' + (an >> 8 & 255) + ',' + (an & 255) + ',.16)');
     // The guide's category colours (movies, sports, news, kids, documentaries) from the theme, apart from its accent.
     kindColours(pal, acc).forEach(function (c, i) {
       root.setProperty('--k-' + 'msncd'.charAt(i), c);
@@ -510,6 +555,18 @@ var Views = (function () {
     var wv = Caps.probe().webos; b.toggle('old-video', !!wv && wv <= 6);
     if (window.Guide && Guide.draw) try { Guide.draw(); } catch (e) {}
     UI.clock();
+    keepLook();
+  }
+  /* The look as it is now (the colour variables and the body's look classes), kept for the next start: index.html
+     puts it back before anything is drawn, so the screen after the launch logo is already in the theme rather than
+     the default blue for a moment. */
+  function keepLook() {
+    try {
+      var st = document.documentElement.style, v = {};
+      for (var i = 0; i < st.length; i++) if (st[i].indexOf('--') === 0) v[st[i]] = st.getPropertyValue(st[i]);
+      var c = document.body.className.split(/\s+/).filter(function (x) { return /^(pal|pal-light|pal-terminal|theme-.+|ts-.|focus-ring|old-video)$/.test(x); });
+      localStorage.setItem('tivibro.look', JSON.stringify({ v: v, c: c }));
+    } catch (e) {}
   }
 
   // Watch time, recents, reminders and the sleep timer share one slow timer.
@@ -3086,11 +3143,14 @@ var Views = (function () {
       { label: 'Weight', sub: s.subBold ? 'Bold' : 'Regular', action: function () { UI.menu('Subtitle weight', SUB_WEIGHT.map(function (p) { var on = !!s.subBold === (p[0] === 'bold'); return { label: p[1], sub: on ? 'on' : '', current: on, action: function () { s.subBold = p[0] === 'bold'; applyLook(); Store.saveSettings(); Subs.refresh(); subStyleMenu(); } }; }), subStyleMenu); } }
     ], subtitleMenu);
   }
+  /* A subtitle's name for finding it again on a reconnect or a new engine (embedsubs.js keyOf): its name, language
+     and whether it's forced, since a film's forced English and full English can both be just "English". */
+  function subKey(t) { return (t.label || '') + '|' + (t.language || '') + (t._forced ? '|forced' : ''); }
   /* One subtitle track on (t), or none (null), as the viewer's choice for this playback (Plex's Subtitles uses it
      too, for the tracks inside a file the TV plays as it is). */
   function showText(t) {
     var tr = subtitleTracks();
-    video._subsChoice = true; video._subsRev = (video._subsRev || 0) + 1; video._subsWant = t || null; video._subsWantKey = t ? (t.label || '') + '|' + (t.language || '') : '';
+    video._subsChoice = true; video._subsRev = (video._subsRev || 0) + 1; video._subsWant = t || null; video._subsWantKey = t ? subKey(t) : '';
     tr.forEach(function (x) { x.mode = x === t ? 'showing' : 'disabled'; });
     if (t) Subs.refresh();
     if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, t || null);
@@ -3099,7 +3159,7 @@ var Views = (function () {
      handler), remembered for the movie or episode.  From the menu here and from the phone app (subsPhone). */
   function pickSubtitle(t, tr) {
     video._subsChoice = true; video._subsRev = (video._subsRev || 0) + 1;
-    video._subsWant = t; video._subsWantKey = t ? (t.label || '') + '|' + (t.language || '') : '';
+    video._subsWant = t; video._subsWantKey = t ? subKey(t) : '';
     tr.forEach(function (x) { x.mode = x === t ? 'showing' : 'disabled'; });
     if (t) Subs.refresh();
     if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, t);

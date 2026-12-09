@@ -21,7 +21,13 @@ var Logos = (function () {
   function S() { return Store.settings; }
   function mode() { return S().logoLib || 'off'; }                 // off | fill | all
   var STYLES = ['clean', 'colour', 'set', 'original'];
-  function style() { var v = S().logoStyle; return STYLES.indexOf(v) > 0 ? v : 'clean'; }
+  /* The logo style.  The default (cleaned up, white for dark screens) turns to the colour versions under a light
+     theme (body.pal-light), where white logos would vanish. */
+  function style() {
+    var v = S().logoStyle;
+    if (STYLES.indexOf(v) > 0) return v;
+    return typeof document !== 'undefined' && document.body && document.body.classList.contains('pal-light') ? 'colour' : 'clean';
+  }
   function base() { var b = S().logoBase || BASE; return /\/$/.test(b) ? b : b + '/'; }
   function cc(code) { code = String(code || '').toUpperCase(); return code === 'GB' ? 'UK' : code; }
 
