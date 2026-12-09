@@ -4,17 +4,23 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 299, 2026-12-09)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 299
+
+- **[All] The guide no longer freezes TiviBro for seconds after it starts**: on a big channel list, matching the guide to the channels held the TV for up to 20 seconds at every start, the remote doing nothing.  It now works in small steps, is remembered between starts (done again only when the guide, the list or your edits change), and leaves out the groups and channels you hid.  Those keep a guide that comes by its guide id, and get the rest when you show them again: at once when the guide already knows their names, otherwise with its next read.
 - **[All] Stop the channel when you leave the guide**: Settings > Playback > "Keep the channel playing in Settings and Search".  On (as before), the channel carries on in a corner of those screens.  Off, it stops when you leave the guide or Channels.
 - **[All] Fix**: a Custom buffer keeping 2 seconds or less behind the picture no longer throws errors while a channel plays (#336).
 - **[All] Fix**: a poster that won't load isn't asked for again and again as rows are drawn (#337), and the hints along the bottom are readable on light themes with the side menu open.
 - **[Android TV] Fix**: Multiview's picture in picture showed the small box empty on a box (its video was drawn under the theme).  On a TV, the big box no longer has a blue edge around the whole screen.
-- **[All] The guide no longer freezes TiviBro for seconds after it starts**: on a big channel list, matching the guide to the channels held the TV for up to 20 seconds at every start, the remote doing nothing.  It now works in small steps, is remembered between starts (done again only when the guide, the list or your edits change), and leaves out the groups and channels you hid.  Those keep a guide that comes by its guide id, and get the rest when you show them again: at once when the guide already knows their names, otherwise with its next read.
 
 ## 0.6.0 (alpha 298, 2026-12-09)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 298
+### In alpha 298
 
 - **[All] Multiview layouts**: Green picks Side by side, Picture in picture (one channel fills the screen with a small one in the corner), One big with two small, or Four boxes.  In the layouts with a big box, OK on a small one swaps it into the big one with the sound.
 - **[All] A volume for each channel**: Hold OK on a channel > Volume… (or ⋯ > Volume… on a channel in the web editor and the phone app's editor) brings one that's louder than the rest down a few steps, whenever it plays.
