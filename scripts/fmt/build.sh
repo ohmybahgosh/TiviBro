@@ -23,11 +23,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZIG_VERSION="${ZIG_VERSION:-0.14.1}"
 ZIG_WHEEL_SHA256="${ZIG_WHEEL_SHA256:-6eb9d4d759b292c83810dbee2e9e8e3fbfbf01d864e6e9811bae711fd74e1c2f}"
-# name | url | sha256
+# name | url (and mirrors of the same file, tried in turn: tuxera.com refuses GitHub's runners) | sha256
 SOURCES=(
   "util-linux|https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.2.tar.xz|d78b37a66f5922d70edf3bdfb01a6b33d34ed3c3cafd6628203b2a2b67c8e8b3"
   "exfatprogs|https://github.com/exfatprogs/exfatprogs/releases/download/1.2.5/exfatprogs-1.2.5.tar.xz|f27160dcc1ddd17c96cd41a6ceef7037adc2796ab5c5633d3d85cf532c3ee2f0"
-  "ntfs-3g|https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2022.10.3.tgz|f20e36ee68074b845e3629e6bced4706ad053804cbaf062fbae60738f854170c"
+  "ntfs-3g|https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2022.10.3.tgz https://sources.buildroot.net/ntfs-3g/ntfs-3g_ntfsprogs-2022.10.3.tgz https://ftp.osuosl.org/pub/blfs/conglomeration/ntfs-3g/ntfs-3g_ntfsprogs-2022.10.3.tgz|f20e36ee68074b845e3629e6bced4706ad053804cbaf062fbae60738f854170c"
   "dosfstools|https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz|64926eebf90092dca21b14259a5301b7b98e7b1943e8a201c7d726084809b527"
 )
 PROGRAMS=(sfdisk mkfs.exfat mkntfs mkfs.vfat)
@@ -102,10 +102,13 @@ fetch_sources() {
   mkdir -p "$CACHE_DIR/fmt-src"
   for s in "${SOURCES[@]}"; do
     IFS='|' read -r name url want <<< "$s"
-    f="$CACHE_DIR/fmt-src/$(basename "$url")"
+    f="$CACHE_DIR/fmt-src/$(basename "${url%% *}")"
     if [ ! -f "$f" ] || [ "$(sha "$f")" != "$want" ]; then
       log "Downloading $name"
-      curl -fsSL --retry 3 -o "$f.part" "$url" && mv "$f.part" "$f"
+      for u in $url; do
+        curl -fsSL --retry 3 -o "$f.part" "$u" && mv "$f.part" "$f" && [ "$(sha "$f")" = "$want" ] && break
+        log "$name: $u didn't give the right file, trying the next"
+      done
     fi
     [ "$(sha "$f")" = "$want" ] || die "$name: $(basename "$url") does not match its SHA-256"
   done
@@ -117,7 +120,7 @@ unpack() {
     IFS='|' read -r name url want <<< "$s"
     [ "$name" = "$1" ] || continue
     rm -rf "$2" && mkdir -p "$2"
-    tar -xf "$CACHE_DIR/fmt-src/$(basename "$url")" -C "$2" --strip-components=1
+    tar -xf "$CACHE_DIR/fmt-src/$(basename "${url%% *}")" -C "$2" --strip-components=1
     return 0
   done
   die "no source called $1"
@@ -175,7 +178,7 @@ build_one() {
     echo "TiviBro's drive formatting tools for $ARCH ($ZTARGET, -mcpu=$ZCPU), built $(date -u +%Y-%m-%d)"
     echo "Statically linked with musl (MIT) by Zig $ZIG_VERSION; built by scripts/fmt/build.sh in https://github.com/ohmybahgosh/TiviBro"
     local s name url want
-    for s in "${SOURCES[@]}"; do IFS='|' read -r name url want <<< "$s"; echo "$name (GPL): $url  sha256 $want"; done
+    for s in "${SOURCES[@]}"; do IFS='|' read -r name url want <<< "$s"; echo "$name (GPL): ${url%% *}  sha256 $want"; done
     echo "Programs: sfdisk (util-linux, GPL-2.0-or-later), mkfs.exfat (exfatprogs, GPL-2.0), mkntfs (ntfs-3g, GPL-2.0), mkfs.vfat (dosfstools, GPL-3.0)"
     echo "To rebuild: scripts/fmt/build.sh $ARCH"
   } > "$OUT_DIR/SOURCE-fmt-$ARCH.txt"
