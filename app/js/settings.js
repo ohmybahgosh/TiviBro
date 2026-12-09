@@ -294,6 +294,9 @@ var Settings = (function () {
     out.push(head('While you watch'));
     out.push(choice('Stop playback when nobody is watching', 'After this long without a button pressed (the remote or the phone app), TiviBro asks if you\'re still watching and stops a minute later if nobody answers.  It frees your provider\'s connection and spares the screen.  Recordings carry on.',
       [0, 2, 3, 4, 6], ['Never', '2 hours', '3 hours', '4 hours', '6 hours'], function () { return +s.idleStop || 0; }, function (v) { s.idleStop = v; save(); }));
+    // views.js doSwitch: off, Settings and Search stop the channel instead of keeping it in their corner.
+    out.push(toggle('Keep the channel playing in Settings and Search', 'The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.',
+      function () { return s.pipKeep !== false; }, function (v) { s.pipKeep = v; save(); }));
     out.push(toggle('Incognito', 'Nothing you watch is remembered while this is on: no Recent channels, last channel, search history, resume points or watched marks, and nothing sent to Trakt.  Plex and Jellyfin may still keep where you stopped on their server.  Turns off only here.',
       function () { return !!s.incognito; }, function (v) { s.incognito = v; save(); if (Views.incognitoMark) Views.incognitoMark(); U.toast(v ? T('Incognito on: nothing you watch is remembered') : T('Incognito off')); }));
     return out;

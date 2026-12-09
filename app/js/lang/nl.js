@@ -3895,5 +3895,7 @@ I18n.add('nl', {
   "Save to Recordings": "Bewaren in Opnames",
   "Saving \"{x}\" to Recordings": "\"{x}\" wordt bewaard in Opnames",
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Terugkijken op deze zender komt in stukjes (HLS), die nog niet bewaard kunnen worden",
-  "catch-up, downloaded like a movie": "terugkijken, gedownload als een film"
+  "catch-up, downloaded like a movie": "terugkijken, gedownload als een film",
+  "Keep the channel playing in Settings and Search": "Zender laten doorspelen in Instellingen en Zoeken",
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "De zender speelt door in een hoek terwijl je Instellingen of Zoeken bekijkt.  Uit: hij stopt als je de gids of Zenders verlaat.  Films, Series en de andere schermen stoppen hem altijd."
 });

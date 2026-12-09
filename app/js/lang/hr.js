@@ -3882,5 +3882,7 @@ I18n.add('hr', {
   "Save to Recordings": "Spremi u Snimke",
   "Saving \"{x}\" to Recordings": "\"{x}\" se sprema u Snimke",
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Naknadno gledanje ovog kanala dolazi u dijelovima (HLS), koji se još ne mogu spremiti",
-  "catch-up, downloaded like a movie": "naknadno gledanje, preuzeto kao film"
+  "catch-up, downloaded like a movie": "naknadno gledanje, preuzeto kao film",
+  "Keep the channel playing in Settings and Search": "Neka kanal svira u Postavkama i Pretraživanju",
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Kanal nastavlja u kutu dok pregledavate Postavke ili Pretraživanje.  Isključeno: zaustavlja se kad napustite vodič ili Kanale.  Filmovi, Serije i ostali zasloni uvijek ga zaustavljaju."
 });

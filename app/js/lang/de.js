@@ -3897,5 +3897,7 @@ I18n.add('de', {
   "Save to Recordings": "In Aufnahmen speichern",
   "Saving \"{x}\" to Recordings": "\"{x}\" wird in Aufnahmen gespeichert",
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Das Catch-up dieses Senders kommt in Stücken (HLS), die noch nicht gespeichert werden können",
-  "catch-up, downloaded like a movie": "Catch-up, wie ein Film heruntergeladen"
+  "catch-up, downloaded like a movie": "Catch-up, wie ein Film heruntergeladen",
+  "Keep the channel playing in Settings and Search": "Sender in Einstellungen und Suche weiterlaufen lassen",
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Der Sender läuft in einer Ecke weiter, während du Einstellungen oder Suche durchsiehst.  Aus: Er stoppt, wenn du den Guide oder Sender verlässt.  Filme, Serien und die anderen Bildschirme stoppen ihn immer."
 });

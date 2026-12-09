@@ -1024,8 +1024,9 @@ var Views = (function () {
         guideSeen = true;
         Guide.open(curGroup, startKey); placePreview();
       }
-    } else if ((t === 'settings' || t === 'search') && pipOK()) {
-      // Settings and Search: the channel keeps playing in the top corner, like TiviMate (pip, below).
+    } else if ((t === 'settings' || t === 'search') && pipOK() && Store.settings.pipKeep !== false) {
+      // Settings and Search: the channel keeps playing in the top corner, like TiviMate (pip, below).  Switched
+      // off (Settings > Playback, pipKeep), they stop it like every other screen.
       if (t === 'settings') Settings.open(); else Search.open();
       pipUpdate();
     } else {

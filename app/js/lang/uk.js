@@ -3882,5 +3882,7 @@ I18n.add('uk', {
   "Save to Recordings": "Зберегти в Записи",
   "Saving \"{x}\" to Recordings": "\"{x}\" зберігається в Записи",
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Архів цього каналу надходить частинами (HLS), їх поки не можна зберегти",
-  "catch-up, downloaded like a movie": "архів, завантажується як фільм"
+  "catch-up, downloaded like a movie": "архів, завантажується як фільм",
+  "Keep the channel playing in Settings and Search": "Не вимикати канал у Налаштуваннях і Пошуку",
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Канал продовжує йти в куті, поки ви в Налаштуваннях або Пошуку.  Якщо вимкнено, він зупиняється, коли ви виходите з телегіда або Каналів.  Фільми, Серіали та інші екрани завжди його зупиняють."
 });
