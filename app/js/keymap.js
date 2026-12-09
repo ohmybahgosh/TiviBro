@@ -47,7 +47,7 @@ var Keymap = (function () {
   var DEFAULTS = {
     player: {
       ok: 'panel', 'long:ok': 'list', up: 'chprev', down: 'chnext', chup: 'chnext', chdown: 'chprev',
-      left: 'rewind', right: 'osd', red: 'menu', green: 'guide', yellow: 'last', blue: 'audio',
+      left: 'rewind', right: 'osd', red: 'menu', green: 'guide', yellow: 'last', 'long:yellow': 'recents', blue: 'audio',
       playpause: 'playpause', stop: 'exit', rew: 'rewind', ff: 'forward', info: 'osd', 'long:info': 'buffer', rec: 'record'
     },
     list: { 'long:ok': 'menu', red: 'menu', green: 'guide', yellow: 'last', blue: 'settings', playpause: 'none', info: 'menu', stop: 'none', rew: 'none', ff: 'none', rec: 'record' },

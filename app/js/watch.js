@@ -137,7 +137,8 @@ var Watch = (function () {
     Store.saveEdits();
     if (found.length) {
       Log.info('watch', 'Watchlist found ' + found.length + ' programme(s)');
-      if (!quiet) {
+      // Settings > Notifications > Watchlist finds: off, the reminders are set quietly.
+      if (!quiet && Store.settings.watchNotice !== false) {
         var f = found[0], what = '"' + f.p.t + '" ' + U.day(f.p.s).toLowerCase() + ' ' + U.hhmm(f.p.s) + ' on ' + L.name(f.c);
         U.notice('Watchlist: ' + what + (found.length > 1 ? ', and ' + (found.length - 1) + ' more' : '') + (remind ? '.  Reminder' + (found.length > 1 ? 's' : '') + ' set.' : '.'), 7000);
       }

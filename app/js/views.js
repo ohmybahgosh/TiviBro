@@ -252,6 +252,19 @@ var Views = (function () {
   }, 150);
   function warmAround(list, i) { warmDeb(list, i); }
 
+  /* When a recent channel was last watched, in words: "just now", "12 min ago", "3 hours ago", "Yesterday", "Monday".
+     And its time this week ("4 h 10 min this week").  For Recent's rows, the strip while watching and its info. */
+  function agoText(t) {
+    if (!t) return '';
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return T('just now');
+    if (m < 60) return T('{n} min ago', { n: m });
+    var h = Math.round(m / 60), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    if (t >= d0.getTime()) return h === 1 ? T('an hour ago') : T('{n} hours ago', { n: h });
+    if (t >= d0.getTime() - 864e5) return T('Yesterday');
+    return new Date(t).toLocaleDateString(U.tvLocale ? U.tvLocale() : undefined, { weekday: 'long' });
+  }
+  function weekText(sec) { var m = Math.round(sec / 60); return m > 0 ? T('{x} this week', { x: U.runtime(m) }) : ''; }
   // Only what changed: writing the same words again still makes the TV lay the row out again.
   function txt(el, s) { s = s == null ? '' : String(s); if (el.textContent !== s) el.textContent = s; }
   /* Draws one row of the Channels list: number, logo, name, what's on now with its progress, and the marks (favorite,
@@ -268,7 +281,8 @@ var Views = (function () {
       box.appendChild(row._n); box.appendChild(row._s); box.appendChild(row._p);
       row._t = U.el('span', 'tag'); row._q = U.el('span', 'qtag');
       row._d = U.el('span', 'deadtag', 'didn\'t play the last 2 times'); row._d.style.display = 'none';
-      row.appendChild(row._num); row.appendChild(row._img); row.appendChild(box); row.appendChild(row._d); row.appendChild(row._q); row.appendChild(row._t);
+      row._r = U.el('span', 'rwhen'); row._r.style.display = 'none';
+      row.appendChild(row._num); row.appendChild(row._img); row.appendChild(box); row.appendChild(row._d); row.appendChild(row._r); row.appendChild(row._q); row.appendChild(row._t);
       row.appendChild(U.el('span', 'vbox'));
     }
     var showNum = Store.settings.showNumbers;
@@ -296,7 +310,12 @@ var Views = (function () {
     // Its last tries failed while other channels play (issue #37); gone once it plays again.
     var dead = typeof DeadList !== 'undefined' && DeadList.marked(c);
     if (row._dd !== dead) { row._dd = dead; row._d.style.display = dead ? '' : 'none'; }
+    // In Recent on the Channels screen: when it was last watched, and Pinned (its time this week is in the info beside).
+    var inRecent = this === chansVL && curGroup === L.RECENT, ri = inRecent ? L.recentInfo(c.k) : null;
+    var rw = ri ? (playing && playing.k === c.k ? T('Watching now') : agoText(ri.at)) : '';
+    if (row._rw !== rw) { row._rw = rw; row._r.textContent = rw; row._r.style.display = rw ? '' : 'none'; }
     var tags = [];
+    if (ri && ri.pinned) tags.push(T('Pinned'));
     if (L.isFav(c.k)) tags.push('★');
     if (c.arch && Store.settings.showCatchupMark !== false) tags.push('↺');
     if (L.isBlocked(c)) tags.push('lock');
@@ -668,7 +687,7 @@ var Views = (function () {
       var late = r.s < now - 120000;
       // Over while TiviBro was away: offer it from catch-up, otherwise let it go.
       if (r.e <= now) {
-        if (c.arch && r.s > now - c.arch * 86400e3) { UI.menu('You missed it:  ' + r.t, [
+        if (c.arch && r.s > now - c.arch * 86400e3 && Store.settings.missedNotice !== false) { UI.menu('You missed it:  ' + r.t, [
           { label: 'Watch it from the start', sub: 'catch-up on ' + L.name(c) + ', aired ' + U.hhmm(r.s), action: function () { playCatchup(c, p, 0); } },
           { label: 'Dismiss' }
         ], null, { notice: true }); closeSoon(r.t); }
@@ -835,7 +854,26 @@ var Views = (function () {
     bar.querySelector('.gb-prev').style.visibility = bar.querySelector('.gb-next').style.visibility = one ? 'hidden' : '';
   }
   // The channel column's title, and the group bar (which shows the same) when it's on.
-  function chanTitle(t) { $('chanTitle').textContent = t; if (barOn()) drawBar(); }
+  function chanTitle(t) {
+    var el = $('chanTitle'); el.textContent = t;
+    // Recent: what it shows (All, Today, This week, Most watched) as chips, picked in its options or with the pointer.
+    if (curGroup === L.RECENT) {
+      var box = U.el('span', 'rmodes');
+      RECENT_MODES.forEach(function (m) {
+        var b = U.el('span', 'rmode' + (L.recentMode === m[0] ? ' on' : ''), T(m[1]));
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); setRecentMode(m[0]); });
+        box.appendChild(b);
+      });
+      el.appendChild(box);
+    }
+    if (barOn()) drawBar();
+  }
+  var RECENT_MODES = [['all', 'All'], ['today', 'Today'], ['week', 'This week'], ['most', 'Most watched']];
+  // Recent shows another selection: the list again from the top, the title's chips with it.
+  function setRecentMode(m) { L.setRecentMode(m); if (curGroup === L.RECENT) showGroup(L.RECENT); }
+  function recentModeMenu() {
+    UI.menu('Show in Recent', RECENT_MODES.map(function (m) { return { label: m[1], sub: L.recentMode === m[0] ? 'on' : m[0] === 'most' ? 'by time watched this week' : '', action: function () { setRecentMode(m[0]); } }; }));
+  }
   function barStep(dir) { groupsVL.move(dir, true); drawBar(); }
   /* The layout from the setting, on start and when it changes: the channel rows' height (app.css's --row for the
      bar) and the preview's place follow, and the focus leaves the hidden group column. */
@@ -887,6 +925,12 @@ var Views = (function () {
     }
     // What comes later: the next three, each on its own line with its start time.
     Epg.upcoming(c, 3).forEach(function (p) { var l = U.el('div', 'in-row'); l.appendChild(U.el('span', 'in-t', U.hhmm(p.s))); l.appendChild(U.el('span', '', p.t)); next.appendChild(l); });
+    // In Recent: when it was last watched, its time this week, and how to pin or remove it.
+    if (curGroup === L.RECENT) {
+      var ri = L.recentInfo(c.k), bits = [ri.pinned ? T('Pinned') : '', playing && playing.k === c.k ? T('Watching now') : agoText(ri.at), weekText(ri.week)].filter(Boolean);
+      next.appendChild(U.el('div', 'in-recent', bits.join('   ·   ')));
+      next.appendChild(U.el('div', 'in-recent dim', T('Hold OK: pin, remove, or show Today, This week, Most watched')));
+    }
   }
   /* Before anything plays in the window (or while the one picked isn't the one playing, under the picture): the
      channel's logo, or its initials, with how to play it there.  The picture covers it once it plays. */
@@ -1260,6 +1304,8 @@ var Views = (function () {
     if (full) { if (mode !== 'live') return; overlay = true; ovGroup = gid; $('overlay').classList.remove('hidden'); $('osd').classList.add('hidden'); fillOverlay(playing && playing.k); return; }
     var gs = L.groups(true), i = gs.findIndex(function (g) { return g.id === gid; });
     if (i < 0) { U.toast(gid === L.RECENT ? 'No recent channels yet' : 'That group is empty'); return; }
+    // The column drawn before this group was there (Recent's first channel): drawn again so the right row lights.
+    if (groupsVL.items.length !== gs.length || !groupsVL.items[i] || groupsVL.items[i].id !== gid) groupsVL.setItems(gs, i);
     groupsVL.select(i); showGroup(gid); setZone('channels');
   }
   function leaveTo(t) { if (full) exitFull(true); switchTab(t); }
@@ -1301,7 +1347,7 @@ var Views = (function () {
       case 'exit': if (full) exitFull(); return;
       case 'fav': if (c) { var on = L.toggleFav(c.k); if (on == null) return; favToast(c, on, function () { if (full) osd(true); }); refreshLists(true); if (full) osd(true); } return;
       case 'favorites': openGroup(L.FAV); return;
-      case 'recents': openGroup(L.RECENT); return;
+      case 'recents': if (full && mode === 'live' && playing) openStrip(); else openGroup(L.RECENT); return;
       case 'picture': cyclePicture(); return;
       case 'audio': audioMenu(); return;
       case 'cc': ccToggle(); return;
@@ -1501,7 +1547,7 @@ var Views = (function () {
   /* away: leaving fullscreen for another screen (the side menu, a button for another screen), not Back. */
   function exitFull(away) {
     if ((fullFrom === 'onnow' || fullFrom === 'media' || fullFrom === 'sports') && (away || tab !== fullFrom)) fullFrom = home() === 'live' ? 'live' : 'guide';
-    closePanel();
+    closePanel(); closeStrip();
     peekUntil = 0; clearTimeout(peekT);
     // The buffer meter called up with its key goes with the full screen (no stats come after a movie stops to hide it).
     if (Store.settings.meter !== 'always' || mode === 'vod') meter.classList.add('hidden');
@@ -1621,6 +1667,35 @@ var Views = (function () {
     if (live) { nx.appendChild(U.el('small', '', T('Up next') + '  ·  ' + U.hhmm(nn.next.s))); nx.appendChild(U.el('b', '', nn.next.t)); }
     else nx.textContent = T('Next') + '  ' + U.hhmm(nn.next.s) + '  ' + nn.next.t;
   }
+  /* The poster of what's on now (a movie or series TMDB knows, as in the guide) above the Up next card, when the
+     channel is watched live and Settings > Playback > Programme poster in the info panel is on.  c: null hides it.
+     A poster that doesn't load hides itself, as the channel's logo does. */
+  function osdPoster(c, p) {
+    var im = $('osdLivePoster'), o = $('osd'); if (!im) return;
+    var want = '';
+    if (c && p && Store.settings.osdPoster !== false) {
+      var mv = typeof Movies !== 'undefined' ? Movies.of(c, p) : null, sh = !mv && typeof Series !== 'undefined' ? Series.of(c, p) : null;
+      want = (mv && mv.poster) || (sh && sh.poster) || '';
+    }
+    var show = function (on) { im.classList.toggle('hidden', !on); o.classList.toggle('has-lposter', on); };
+    if (!want) { show(false); im.removeAttribute('src'); return; }
+    if (im.getAttribute('src') === want) { show(!im._bad); return; }
+    im._bad = false; show(false);
+    im.onerror = function () { im._bad = true; show(false); };
+    im.onload = function () { if (!im._bad && im.getAttribute('src') === want) show(true); };
+    im.src = want;
+  }
+  /* The chip that says dialogue boost, night mode or even volume is on (dialog.js), in place of a message on every
+     channel change: in the info panel's top row, and in the number shown while zapping when the panel is off. */
+  var FX_ICON = '<svg viewBox="0 0 22 18" aria-hidden="true"><path d="M2 7v4M6 4v10M10 1v16M14 5v8M18 7v4"/></svg>';
+  function osdFx(el) {
+    if (!el) return;
+    var d = typeof Dialog !== 'undefined' && Dialog.available && Dialog.wanted() ? Dialog : null;
+    if (!d) { el.classList.add('hidden'); return; }
+    var what = d.level() !== 'off' ? T('Dialogue boost') : d.night() ? T('Night mode') : T('Even volume');
+    if (el._fx !== what) { el._fx = what; el.innerHTML = FX_ICON; el.appendChild(document.createTextNode(what)); }
+    el.classList.remove('hidden');
+  }
   /* Shows or hides the info panel over a full screen channel or movie: name, programme, times, progress and the
      buttons.  ch: the channel it's about when not the one playing. */
   function osd(show, ch) {
@@ -1663,11 +1738,13 @@ var Views = (function () {
         $('osdBar').style.width = onNow ? Math.round(100 * (Date.now() - nn.now.s) / (nn.now.e - nn.now.s)) + '%' : '0';
       } else { $('osdNow').textContent = Search.extra(c) || (nn && !Library.noGuide(c) ? T('No guide information') : ''); $('osdBar').style.width = '0'; }
       osdLive(isLive, nn);
+      osdPoster(isLive ? c : null, nn && nn.now);
+      osdFx($('osdFx'));
       // Behind live (live pause's copy on the drive, or a channel's own window): how far, and where in what's kept.
       if (win) $('osdNow').textContent = T('{t} behind live', { t: fmtDur(win.behind) }) + (Player.paused ? '   ·   ' + T('paused') : '') + (nn && nn.now ? '   ·   ' + nn.now.t : '');
       drawTimeline(c === playing ? timeline() : null);
     }
-    if (mode !== 'live') { drawTimeline(null); osdLive(false, null); }
+    if (mode !== 'live') { drawTimeline(null); osdLive(false, null); osdPoster(null, null); osdFx($('osdFx')); }
     osdLegend();
     if (show) {
       if (o.classList.contains('hidden')) o.classList.remove('more');     // shown afresh: the short panel first
@@ -1742,7 +1819,9 @@ var Views = (function () {
   // Feedback while switching: the full info panel, or just the number and name (Settings).
   function zapShow(c) {
     if (Store.settings.osdOnZap !== false) return osd(true, c);
-    var z = $('zapNum'); z.textContent = (Store.settings.showNumbers ? c.num + '  ' : '') + L.name(c); z.classList.remove('hidden');
+    var z = $('zapNum'); z.textContent = (Store.settings.showNumbers ? c.num + '  ' : '') + L.name(c);
+    var fx = U.el('span', 'osd-fx hidden'); z.appendChild(fx); osdFx(fx);
+    z.classList.remove('hidden');
     clearTimeout(zapShow.t); zapShow.t = setTimeout(function () { z.classList.add('hidden'); }, 1500);
   }
   /* Zapping goes from the channel playing (discussion #60: after switching to a recent channel, CH+ went on from the
@@ -2735,7 +2814,7 @@ var Views = (function () {
     var team = Teams.ofChannel(c), follow = team && Teams.follows(team.id);
     // A movie on now (Movies on now, or any channel the guide shows a matched movie on): its trailer from TMDB.
     var nnM = Epg.nowNext ? Epg.nowNext(c) : null, onM = nnM && typeof Movies !== 'undefined' ? (nnM.now && Movies.of(c, nnM.now)) || (nnM.next && Movies.of(c, nnM.next)) : null;   // on now, or starting next (Movies on now lists both)
-    return kidsRows([
+    return kidsRows(recentItems(c, gid, function () { refreshLists(true); }).concat([
       onM && onM.id && typeof MediaMoviePage !== 'undefined' && typeof PalmServiceBridge !== 'undefined' && { tab: 'Channel', label: 'Watch the trailer', sub: RAW(onM.title || ''), action: function () { movieTrailer(onM); } },
       // Another playlist not mixed into Favorites and your groups: neither is offered (one already a favorite can still be taken out).
       (fav || L.canGroup(c)) && { tab: 'Channel', label: fav ? 'Remove from Favorites' : 'Add to Favorites', action: function () { var on = L.toggleFav(c.k); if (on == null) return; favToast(c, on); refreshLists(true); } },
@@ -2770,7 +2849,7 @@ var Views = (function () {
       hidden ? { tab: 'Organize', label: 'Show channel', action: function () { L.hideChannel(c.k, false); U.toast('Channel restored'); refreshLists(true); } }
              : { tab: 'Organize', label: 'Hide channel', sub: 'restore from Settings', action: function () { L.hideChannel(c.k, true); U.toast('Hidden.  Restore it in Settings, Channels and groups, Hidden channels.'); refreshLists(true); } },
       { tab: 'Organize', label: 'Hide with the content filter', sub: 'gone from everything, not just this list', action: function () { filterOut('channel', c.n, L.name(c)); } }
-    ]);
+    ]));
   }
 
   /* The content filter (filter.js, Settings > Parental controls): a channel or group taken out of
@@ -2847,6 +2926,19 @@ var Views = (function () {
       if (!t) { U.toast('TMDB has no trailer for ' + (m.title || 'this movie')); return; }
       MediaMoviePage.watchTrailer(t, function () { if (back) UI.setHandler(back); }, m.title || '');
     });
+  }
+  /* Recent's own rows in a channel's options, in the Recent group or the strip while watching (gid L.RECENT): pin it
+     to the front (up to three) or unpin it, and take it out of Recent.  done: after a change. */
+  function recentItems(c, gid, done) {
+    if (gid !== L.RECENT) return [];
+    var pinned = L.recentInfo(c.k).pinned;
+    return [
+      { tab: 'Channel', label: pinned ? T('Unpin from Recent') : T('Pin to the front of Recent'), sub: pinned ? '' : T('up to 3 channels'), action: function () {
+        if (!L.pinRecent(c.k, !pinned)) { U.toast(T('Up to 3 pinned channels.  Unpin one first.'), 5000); return; }
+        U.toast(pinned ? T('Unpinned') : T('Pinned to the front of Recent')); if (done) done(); } },
+      { tab: 'Channel', label: 'Remove from Recent', action: function () { L.dropRecent(c.k); U.toast(T('Removed from Recent')); if (done) done(); } },
+      { tab: 'Channel', label: 'Show in Recent…', sub: T(RECENT_MODES.filter(function (m) { return m[0] === L.recentMode; })[0][1]), action: recentModeMenu }
+    ];
   }
   function chanMenu(c, gid) {
     if (!c) return;
@@ -3053,6 +3145,121 @@ var Views = (function () {
     armPanel();
   }
   function armPanel() { if (!qp) return; clearTimeout(qp.timer); qp.timer = setTimeout(closePanel, 12000); }
+
+  /* ---------- the recent strip (Hold Yellow while watching, or "Recent channels" on any button) ----------
+     Along the bottom: the pinned channels, then the last ones watched (not the one playing), six at most, each with
+     what's on, its progress and when it was watched; the one highlighted says what's next.  The first one that isn't
+     pinned is the last channel.  ◀ ▶ move, OK watches, Hold OK pins, unpins or removes, Back closes; the tile at the
+     end opens Recent in the channel list.  It closes by itself after 12 seconds untouched. */
+  var rs = null;                  // { items: [channels], col, timer, at }
+  var STRIP_MAX = 6;
+  function stripItems() {
+    var pins = L.recentPins(), seen = {}, out = [];
+    pins.concat(Store.edits.recent || []).forEach(function (k) {
+      if (seen[k] || (playing && playing.k === k) || out.length >= STRIP_MAX) return;
+      seen[k] = 1;
+      var c = L.find(k); if (c && Parental.blockedOk(c)) out.push(c);
+    });
+    return out;
+  }
+  function openStrip() {
+    if (!full || mode !== 'live' || !playing) return;
+    closePanel(); $('osd').classList.add('hidden');
+    rs = { items: stripItems(), col: 0, at: Date.now() };
+    renderStrip();
+    $('rstrip').classList.remove('hidden');
+    UI.setHandler(stripKeys);
+    armStrip();
+  }
+  function armStrip() { if (!rs) return; clearTimeout(rs.timer); rs.timer = setTimeout(closeStrip, 12000); }
+  function closeStrip() {
+    if (!rs) return;
+    clearTimeout(rs.timer); rs = null;
+    $('rstrip').classList.add('hidden');
+    if (full) UI.setHandler(fullKeys);
+  }
+  // One card: logo, number and badge, name, what's on with its progress, and when it was watched (what's next when highlighted).
+  function stripCard(c, i, firstFree) {
+    var pinned = L.recentInfo(c.k).pinned, nn = Epg.nowNext(c), b = U.el('div', 'rs-card');
+    var top = U.el('div', 'rs-top'), lg = logoOf(c);
+    if (lg) { var im = U.el('img', 'rs-logo'); im.alt = ''; im._c = c; im.onerror = function () { logoFailed(this, this._c); }; im.src = logoSrc(lg); top.appendChild(im); }
+    else top.appendChild(U.el('span', 'rs-logo rs-init', initials(L.name(c))));
+    if (Store.settings.showNumbers) top.appendChild(U.el('span', 'rs-num', c.num));
+    var badge = pinned ? T('Pinned') : i === firstFree ? T('Last') : '';
+    if (badge) top.appendChild(U.el('span', 'rs-badge', badge));
+    b.appendChild(top);
+    b.appendChild(U.el('span', 'rs-name', L.name(c)));
+    var on = nn && nn.now && !nn.now.up && !nn.now.ended ? nn.now : null;
+    b.appendChild(U.el('span', 'rs-prog', on ? on.t : nn && nn.now ? nn.now.t : L.groupName(c.g)));
+    var bar = U.el('div', 'rs-bar'), fill = U.el('i'); fill.style.width = on ? Math.round(100 * (Date.now() - on.s) / (on.e - on.s)) + '%' : '0'; bar.appendChild(fill); b.appendChild(bar);
+    var meta = U.el('span', 'rs-meta'); b._meta = meta; b._c = c; b._on = on; b._nn = nn; b.appendChild(meta);
+    b.addEventListener('mousemove', function () { if (UI.pointer && rs && rs.col !== i) { rs.col = i; focusStrip(); armStrip(); } });
+    b.addEventListener('click', function () { if (!rs) return; rs.col = i; stripKeys('ok'); });
+    return b;
+  }
+  // The meta line under each card: what's next on the highlighted one, else when it was watched (or minutes left).
+  function stripMeta(b, focused) {
+    if (!b._c) return;
+    var ri = L.recentInfo(b._c.k), nx = b._nn && b._nn.next;
+    var t = focused && nx ? T('Next') + '  ' + U.hhmm(nx.s) + '  ' + nx.t
+      : ri.at ? agoText(ri.at) : b._on ? T('{n} min left', { n: Math.max(1, Math.round((b._on.e - Date.now()) / 60000)) }) : '';
+    if (b._meta.textContent !== t) b._meta.textContent = t;
+  }
+  // Draws the strip: its heading, a card for each channel, the All recent tile and the button hints.
+  function renderStrip() {
+    if (!rs) return;
+    var el = $('rstrip'); el.innerHTML = '';
+    var head = U.el('div', 'rs-head');
+    head.appendChild(U.el('span', 'rs-title', T('Recent channels')));
+    head.appendChild(U.el('span', 'rs-hint', L.recentPins().length ? T('Pinned first, then the last ones you watched') : T('The last ones you watched')));
+    el.appendChild(head);
+    var row = U.el('div', 'rs-row'), pins = L.recentPins(), firstFree = -1;
+    rs.items.forEach(function (c, i) { if (firstFree < 0 && pins.indexOf(c.k) < 0) firstFree = i; });
+    rs.items.forEach(function (c, i) { row.appendChild(stripCard(c, i, firstFree)); });
+    if (!rs.items.length) row.appendChild(U.el('div', 'rs-empty', T('No recent channels yet')));
+    var all = U.el('div', 'rs-card rs-all');
+    all.innerHTML = '<svg viewBox="0 0 24 24" class="qico"><path d="M4 6h16M4 12h16M4 18h10"/></svg>';
+    all.appendChild(U.el('span', '', T('All recent')));
+    var ai = rs.items.length;
+    all.addEventListener('mousemove', function () { if (UI.pointer && rs && rs.col !== ai) { rs.col = ai; focusStrip(); armStrip(); } });
+    all.addEventListener('click', function () { if (!rs) return; rs.col = ai; stripKeys('ok'); });
+    row.appendChild(all);
+    el.appendChild(row);
+    el.appendChild(U.el('div', 'qp-row-title rs-keys', T('◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close')));
+    rs.col = Math.min(rs.col, rs.items.length);
+    focusStrip();
+  }
+  function focusStrip() {
+    if (!rs) return;
+    var cards = $('rstrip').querySelectorAll('.rs-card');
+    for (var i = 0; i < cards.length; i++) { cards[i].classList.toggle('focus', i === rs.col); stripMeta(cards[i], i === rs.col); }
+  }
+  /* The strip's buttons: ◀ ▶ move, OK watches (or opens Recent from the last tile), Hold OK or Red the channel's
+     pin and remove menu, Back closes, and channel and arrow buttons close it and do what they do in fullscreen. */
+  function stripKeys(a) {
+    if (!rs) return true;
+    if ((a === 'ok' || a === 'hold') && Date.now() - rs.at < 400) return true;
+    armStrip();
+    var n = rs.items.length, c = rs.items[rs.col];
+    if (a === 'left') rs.col = Math.max(0, rs.col - 1);
+    else if (a === 'right') rs.col = Math.min(n, rs.col + 1);
+    else if (a === 'ok') {
+      if (rs.col >= n) { closeStrip(); openGroup(L.RECENT); return true; }
+      closeStrip(); if (c && (!playing || playing.k !== c.k)) startChannel(c, false, function () { osd(true); });
+      return true;
+    }
+    else if (a === 'hold' || a === 'red') {
+      if (!c) return true;
+      clearTimeout(rs.timer);
+      UI.menu(RAW(L.name(c)), [{ label: 'Watch', action: function () { closeStrip(); startChannel(c, false, function () { osd(true); }); } }]
+        .concat(recentItems(c, L.RECENT, function () { if (!rs) return; rs.items = stripItems(); renderStrip(); armStrip(); }).slice(0, 2)), function () { if (rs) { UI.setHandler(stripKeys); armStrip(); } });
+      return true;
+    }
+    else if (a === 'back' || a === 'info' || a === 'yellow') { closeStrip(); return true; }
+    else if (a === 'chup' || a === 'chdown' || a === 'up' || a === 'down') { closeStrip(); fullKeys(a); return true; }
+    focusStrip();
+    return true;
+  }
   function closePanel() {
     if (!qp) return;
     clearTimeout(qp.timer); qp = null;
@@ -3131,6 +3338,12 @@ var Views = (function () {
     // ▲ on the top row: the timeline (live pause, the rewind buffer or a recording), as ▲ does on the info bar.
     else if (a === 'up' && qp.row === 0 && canScrub()) { closePanel(); scrubStart(); return true; }
     else if (a === 'ok') { var it = rowItems[qp.col]; if (it) it.run(); return true; }
+    // Hold OK on a recent channel: pin it, unpin it or take it out of Recent, as in the strip.
+    else if (a === 'hold' && qp.row === 1 && rowItems[qp.col]) {
+      var rc = rowItems[qp.col].ch; clearTimeout(qp.timer);
+      UI.menu(RAW(L.name(rc)), recentItems(rc, L.RECENT, function () { if (!qp) return; qp.rows[1] = qpRecents(); if (!qp.rows[1].length) { qp.row = 0; qp.col = 0; } renderPanel(); armPanel(); }).slice(0, 2), function () { armPanel(); });
+      return true;
+    }
     else if (a === 'back' || a === 'info') { closePanel(); return true; }
     else if (a === 'chup' || a === 'chdown') { closePanel(); fullKeys(a); return true; }
     focusPanel();
@@ -3595,7 +3808,8 @@ var Views = (function () {
       g.id === L.TEAMS && { label: 'Turn off My teams', sub: 'back on in Settings > Sports', action: function () {
         Store.settings.teamsGroup = false; Store.saveSettings(); refreshLists(); U.toast('My teams is off');
       } },
-      g.id === L.RECENT && { label: 'Clear recent channels', action: function () { Store.edits.recent = []; Store.saveEdits(); L.dirty(); refreshLists(); } },
+      g.id === L.RECENT && { label: 'Show…', sub: T(RECENT_MODES.filter(function (m) { return m[0] === L.recentMode; })[0][1]), action: recentModeMenu },
+      g.id === L.RECENT && { label: 'Clear recent channels', action: function () { L.clearRecent(); L.dirty(); refreshLists(); } },
       !virtual && Parental.enabled() && { label: blocked ? 'Unblock group' : 'Block group', action: function () {
         var go = function () { L.block('group', g.id, !blocked); refreshLists(true); stopIfBlocked(); };
         if (blocked) Parental.gate('channels', { k: '', g: g.id }, go); else go();
@@ -3767,7 +3981,7 @@ var Views = (function () {
     endVod: endVod, get vodMeta() { return mode === 'vod' && vod ? vod.meta : null; },
     favToast: favToast, pipUpdate: pipUpdate, pipStop: pipStop, pipNap: pipNap, pipWake: pipWake, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
-    closeNav: closeNav, chanMenu: chanMenu, incognitoMark: incognitoMark, _idleWatch: idleWatch, startChannel: startChannel, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
+    closeNav: closeNav, chanMenu: chanMenu, incognitoMark: incognitoMark, _idleWatch: idleWatch, startChannel: startChannel, openStrip: openStrip, closeStrip: closeStrip, get stripOpen() { return !!rs; }, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
     manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },

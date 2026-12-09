@@ -21,6 +21,7 @@ Which groups show, in what order, the special groups (Recent, Favorites, My team
 | **Show All channels** *(Groups in the list)* | **On** · Off | The All channels group. |
 | **Show Recent channels** *(Groups in the list)* | **On** · Off | A group with the channels you watched lately. |
 | **Recent channels kept** *(Groups in the list)* | 10 · **20** · 30 · 50 | How many channels Recent remembers. |
+| **Clear recent channels** *(Groups in the list)* | | Empties Recent.  Pinned channels stay. |
 | **Show Favorites group** *(Groups in the list)* | **On** · Off | The Favorites group. |
 | **My teams ›** | | The teams you follow, for the [My teams](My-teams) group: **Show the My teams group** (**On**), **Games starting within** (3 · **6** · 12 · 24 hours), **Remind me before their games** (**Off**), and a page for each league in your playlist to pick teams. |
 | **Show Movies on now** *(Groups in the list)* | **On** · Off | The [Movies on now](Movies-on-now) group.  Needs a TMDB token (Settings > Online services), or TheTVDB under **Movies: details from**. |

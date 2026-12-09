@@ -81,6 +81,9 @@ var Store = (function () {
     osdOnZap: true,             // info panel when switching channels
     osdMedia: true,             // resolution and player in the info panel
     osdLogo: true,              // the channel's logo before its name in the info panel (discussion #239)
+    osdPoster: true,            // the programme's poster above Up next in the info panel
+    // Settings > Notifications, the switches added with it (undefined also means on).
+    convNotice: 'session', playNotice: true, watchNotice: true, missedNotice: true, mediaNewNotice: true, mediaMatchNotice: true, serverTips: true, provNotice: true,
     autoSubs: false,            // turn subtitles on when a stream has them
     ffStep: 120,                // seconds for RW / FF while watching catch-up or movies
     showFav: true,              // Favorites group in the lists
@@ -116,6 +119,9 @@ var Store = (function () {
     groupOrder: [], last: null, lastGroup: null,
     recent: [],              // chanKeys, newest first
     watch: {},               // chanKey -> seconds watched
+    recentAt: {},            // chanKey -> when it was last watched (ms), for the channels in recent
+    recentPin: [],           // chanKeys pinned at the front of Recent (up to 3)
+    watchDay: {},            // chanKey -> { day number: seconds watched that day }, the last 7 days
     blockedGroups: {}, blockedChannels: {},
     reminders: [],           // [{ k, s, e, t }]
     resume: {},              // vod id -> { pos, dur, at }
@@ -196,7 +202,7 @@ var Store = (function () {
      the profile in use has its own in the plain fields, so every screen works unchanged: swapPerson exchanges the
      two, and anything that reads or writes the files (saves, attaching another playlist, backups) swaps back first
      (canonical).  The keyed ones go with their playlist's file like the plain ones (keyMaps, groupLists). */
-  var PERSON = { recent: [], last: null, lastGroup: null, watch: {}, resume: {}, watched: {}, myList: [] };
+  var PERSON = { recent: [], recentAt: {}, recentPin: [], watchDay: {}, last: null, lastGroup: null, watch: {}, resume: {}, watched: {}, myList: [] };
   var inMem = '';                      // the profile whose fields are in the plain fields now ('' = the first one)
   function profileIds() { return (settings.profiles || []).map(function (p) { return p && p.id; }).filter(function (id) { return /^[a-z0-9]{1,16}$/.test(String(id || '')); }); }
   function keyMaps() { var out = KEY_MAPS.slice(); profileIds().forEach(function (id) { out.push('watch@' + id, 'resume@' + id, 'watched@' + id); }); return out; }

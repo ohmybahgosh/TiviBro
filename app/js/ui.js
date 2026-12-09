@@ -528,9 +528,17 @@ var UI = (function () {
   }
 
   /* ---------- chrome ---------- */
+  /* The clock in the corner: the date first when Settings says, and the weather after it when Weather by the clock is
+     on (weather.js, asked again here when it's due, and this drawn again when it answers). */
+  var wxHooked = false;
   function clock() {
     var c = U.$('clock'), now = new Date();
     c.textContent = (Store.settings.clockDate ? now.toLocaleDateString(typeof I18n !== 'undefined' && I18n.lang() !== 'en' ? I18n.locale() : undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + '  ' : '') + U.hhmm(Date.now());
+    if (typeof Weather !== 'undefined') {
+      if (!wxHooked) { wxHooked = true; Weather.onChange(clock); }
+      if (Store.settings.showClock) Weather.refresh();
+      var wx = Weather.html('wx-clock'); if (wx) c.insertAdjacentHTML('beforeend', wx);
+    }
     c.style.display = Store.settings.showClock ? '' : 'none';
   }
   setInterval(clock, 15000); clock();

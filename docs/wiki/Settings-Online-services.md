@@ -16,4 +16,4 @@ The keys stay on this TV, out of backups.
 
 ---
 
-← [Settings: Appearance](Settings-Appearance)  ·  [Home](Home)  ·  [Settings: Backups and restore points](Settings-Backups-and-restore-points) →
+← [Settings: Notifications](Settings-Notifications)  ·  [Home](Home)  ·  [Settings: Backups and restore points](Settings-Backups-and-restore-points) →

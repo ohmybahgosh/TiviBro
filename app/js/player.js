@@ -894,6 +894,18 @@ var Player = (function () {
     emit('state', s, msg);
   }
   function notice(msg) { emit('notice', msg); }
+  /* The converter's notes ("Dialogue boost: the sound goes through the audio converter", "Converting DTS audio for
+     this TV"): Settings > Notifications > Sound converter notes says each time, once a session (each note once
+     until TiviBro restarts) or never.  The note for sound that can't play at all is not one of these. */
+  var convSaid = {};
+  function convSay(msg) {
+    var how = (typeof Store !== 'undefined' && Store.settings && Store.settings.convNotice) || 'session';
+    if (how === 'off') return;
+    if (how !== 'always') { if (convSaid[msg]) return; convSaid[msg] = true; }
+    notice(msg);
+  }
+  // A note about the channel or video itself ("Back on air", "Skipped 20 seconds…"): off in Settings > Notifications.
+  function playSay(msg) { if (typeof Store !== 'undefined' && Store.settings && Store.settings.playNotice === false) return; notice(msg); }
   function isFile() { return cur && !cur.live && !cur.timeshift; }
   function hdrPolicy() { return Store.settings.hdrRoute || 'auto'; }
 
@@ -1096,7 +1108,7 @@ var Player = (function () {
       eng.audio = function () { return (conv.tracks || []).map(function (t, i) { return { id: i, label: trackLabel(t, i, conv.bad && conv.bad[i]), lang: t.lang || '', ch: t.channels || 0, on: i === conv.a }; }); };
       eng.setAudio = function (i) { var t = conv.tracks && conv.tracks[i]; if (!t || i === conv.a) return; switchConv(i, t); };
       if (kind !== 'native') convSubs(eng, conv);
-      if (cur.convNotice) { notice(cur.convNotice); cur.convNotice = ''; }
+      if (cur.convNotice) { convSay(cur.convNotice); cur.convNotice = ''; }
     }
     if (cur.noSound && !cur.warned) { cur.warned = true; Log.warn('player', 'No converter: ' + cur.noSound + ' sound will be silent'); notice(Convert.noSound(cur.noSound)); }
     if (kind === 'native' && cur.media && !conv) { var rn = Caps.route(cur.media, hdrPolicy()); if (rn.warn && rn.unplayable && !cur.warned && lateConvert(rn.unplayable, myToken)) cur.warned = true; if (rn.warn && !cur.warned) { cur.warned = true; notice(rn.unplayable && window.Convert ? Convert.noSound(Caps.unplayable(rn.unplayable, cur.media.channels, null, cur.media.rate) || rn.unplayable) : rn.warn); } }
@@ -1395,7 +1407,7 @@ var Player = (function () {
     cur.badSkip = (cur.badSkip || 0) + skip;
     cur.startAt = cur.pos + skip;
     Log.warn('player', 'Failed ' + cur.badN + ' times near ' + Math.round(cur.badAt) + 's; skipping ' + skip + 's ahead');
-    notice('Skipped ' + skip + ' seconds past a part of this video that won\'t play');
+    playSay('Skipped ' + skip + ' seconds past a part of this video that won\'t play');
   }
 
   /* Reconnects after a stall or an error: from where a movie got to, or live again for a channel, after a wait that
@@ -1628,7 +1640,7 @@ var Player = (function () {
         st.started = true; st.lastMove = now; st.startedAt = now;
         if (!cur.audioPicked) { cur.audioPicked = true; preferAudio(); }
         if (cur.conv) Log.info('player', 'Converted sound playing from ' + Math.round(cur.conv.t) + 's');
-        if (cur.slow) { Log.info('player', 'Channel is back after ' + Math.round((now - cur.slowSince) / 1000) + 's'); notice('Back on air'); }
+        if (cur.slow) { Log.info('player', 'Channel is back after ' + Math.round((now - cur.slowSince) / 1000) + 's'); playSay('Back on air'); }
         // Playing: clears the "not playing lately" mark.  Also when it plays again after a failure was counted in
         // this same session (OK on "try again", or it came back by itself), not only on the first start (#36).
         if (cur.live && (!cur.everPlayed || cur.deadFailed) && window.DeadList) { DeadList.played(cur.ch, cur.origUrl || cur.url); cur.deadFailed = false; }

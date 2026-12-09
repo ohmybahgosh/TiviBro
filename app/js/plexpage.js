@@ -501,8 +501,11 @@ function makePlexPage(K) {
       // in the server's settings), which is heavy work; Original keeps it.
       var vs1 = ((v.Part && v.Part[0] && v.Part[0].Stream) || []).filter(function (x) { return x.streamType === 1; })[0] || {};
       var hdr = vs1.DOVIPresent || /smpte2084|arib-std-b67/i.test(vs1.colorTrc || '') || /HDR|Dolby Vision/i.test(vs1.displayTitle || '');
-      if (converting && hdr) U.toast(T('{x} is converting this {y} movie to a lower quality, so it plays without HDR.  Quality > Original keeps it.', { x: (Plex.server(m.server) || {}).name || K.name, y: vs1.DOVIPresent ? 'Dolby Vision' : 'HDR' }), 8000);
-      else if (converting) U.toast(T('{x} is converting this one for the TV', { x: (Plex.server(m.server) || {}).name || K.name }), 5000);
+      // Why it plays at a lower quality (Settings > Notifications > Plex and Jellyfin tips).
+      if (Store.settings.serverTips !== false) {
+        if (converting && hdr) U.toast(T('{x} is converting this {y} movie to a lower quality, so it plays without HDR.  Quality > Original keeps it.', { x: (Plex.server(m.server) || {}).name || K.name, y: vs1.DOVIPresent ? 'Dolby Vision' : 'HDR' }), 8000);
+        else if (converting) U.toast(T('{x} is converting this one for the TV', { x: (Plex.server(m.server) || {}).name || K.name }), 5000);
+      }
       notices(m);
     }, function (e) { U.toast(e.message, 6000); });
   }
@@ -551,7 +554,7 @@ function makePlexPage(K) {
   var told = {};
   function notices(m) {
     var s = Plex.server(m.server) || {}, day = new Date().toDateString(), k = m.server + day;
-    if (told[k] || K.slug !== 'plex') return; told[k] = 1;   // Plex's relay and Plex Pass: nothing like them on Jellyfin
+    if (told[k] || K.slug !== 'plex' || Store.settings.serverTips === false) return; told[k] = 1;   // Plex's relay and Plex Pass: nothing like them on Jellyfin
     if (s.relay) U.toast(T('{x} is reached through Plex\'s relay, so video is 2 Mbps at most.  Turning on Remote Access on the server helps.', { x: s.name || K.name }), 8000);
     else if (!s.local && !Plex.user().pass) U.toast(T('Away from home, Plex plays only with Plex Pass (yours or the server owner\'s) or a Remote Watch Pass.'), 8000);
   }

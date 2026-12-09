@@ -224,8 +224,9 @@ var SaverFx = (function () {
     return {
       stop: function () {
         stopped = true; caf(raf);
-        if (gl) { var x = gl.getExtension('WEBGL_lose_context'); if (x) try { x.loseContext(); } catch (e) {} }
+        // Off the page first, then the graphics let go: a canvas still on screen as its context goes can show white.
         if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
+        if (gl) { var x = gl.getExtension('WEBGL_lose_context'); if (x) try { x.loseContext(); } catch (e) {} }
         gl = null; draw = null;
       }
     };

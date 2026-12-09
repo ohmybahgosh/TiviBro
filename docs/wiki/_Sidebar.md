@@ -64,6 +64,7 @@
 - [Settings: Profiles](Settings-Profiles)
 - [Settings: Parental controls](Settings-Parental-controls)
 - [Settings: Appearance](Settings-Appearance)
+- [Settings: Notifications](Settings-Notifications)
 - [Settings: Online services](Settings-Online-services)
 - [Settings: Backups and restore points](Settings-Backups-and-restore-points)
 - [Settings: System](Settings-System)

@@ -978,7 +978,7 @@ var Media = (function () {
         return rescan(s.id, false, true).then(function () {
           var after = MediaStore.movies(s.id).length, eps2 = (MediaStore.publicSources().filter(function (x) { return x.id === s.id; })[0] || {}).episodeFiles || 0;
           var bits = [after > before ? count(after - before, '1 new movie', '{n} new movies') : '', eps2 > eps ? count(eps2 - eps, '1 new episode', '{n} new episodes') : ''].filter(Boolean);
-          if (bits.length) U.toast(bits.join(' and ') + ' on ' + s.name, 6000);
+          if (bits.length && (typeof Store === 'undefined' || Store.settings.mediaNewNotice !== false)) U.toast(bits.join(' and ') + ' on ' + s.name, 6000);
           return next(i + 1);
         });
       }, function () { next(i + 1); });

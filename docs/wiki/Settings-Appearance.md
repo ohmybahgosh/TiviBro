@@ -30,7 +30,7 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **After an hour** | **Let the TV take over** · Keep going | When nobody has come back: the TV's own screensaver (or screen off) takes over, or TiviBro's keeps going. |
 | **Preview**, **Preview one look** | | Shows the looks now in turn, or the one you pick.  Any button comes back. |
 | **Start screen** | **Guide** · Channels screen | Under **Start and navigation**.  What TiviBro opens on, and where **Back** from other screens leads. |
-| **Lists open on** | **Where I left off** · The first group · A group I pick | Where the selection is when TiviBro opens.  Where I left off is the group and channel you were on last; the other two start at the top of that group (unless a channel is already playing).  With **A group I pick**, **Group to open on** chooses it: any group, Favorites and All channels too. |
+| **Lists open on** | **Where I left off** · The first group · A group I pick | In **Channels and groups > Channels screen**, with the rest of the Channels screen's settings below (Appearance links to it).  Where the selection is when TiviBro opens.  Where I left off is the group and channel you were on last; the other two start at the top of that group (unless a channel is already playing).  With **A group I pick**, **Group to open on** chooses it: any group, Favorites and All channels too. |
 | **Channels screen in the menu** | On · **Off** | The plain channel list (without the guide) in the side menu.  Off, **Green** in the guide still opens it.  Always there while TiviBro starts on it. |
 | **Turn on last channel at launch** | **On** · Off | Starts the channel you watched last when TiviBro opens. |
 | **Preview on the Channels screen** | **On** · Off | Plays the channel you rest on in the Channels screen.  Turn it off on very slow TVs for the snappiest list. |
@@ -55,9 +55,11 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **Clock** | **Automatic** · 12 hours (7:30pm) · 24 hours (19:30) | Under **Clock and info panel**.  How times show everywhere in TiviBro.  Automatic follows the TV's region: 12 hours in the US, 24 hours in most of Europe. |
 | **Show channel numbers** | **On** · Off | Numbers beside channel names in lists and the guide. |
 | **Info panel stays for** | 3 s · **5 s** · 8 s · 12 s | How long the info panel stays up in fullscreen. |
-| **Notices** | | Every switch for the notes TiviBro shows by itself, in one place: **Guide loading notices** (Settings > Guide), **Background work in the corner**, **Say when changes arrive** (Phone app and web editor), **Alerts for my teams** and **My teams' scores while watching** (Sports), **Hold notices during movies** (Reminders and watchlist) and **Warn before a subscription ends** (Playlists).  Each also stays on its own page. |
-| **Background work in the corner** | **On** · Off | Under **Notices**, and on My media.  The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs. |
+| **Weather by the clock** | On · **Off** | The temperature and the sky beside the clock, and under the screensaver's clock, from Open-Meteo for the town you pick (only its position is sent).  Looked up every 20 minutes while it shows. |
+| **Weather for…** *(weather on)* | | A town or city, by name: pick it from the places with that name. |
+| **Temperature** *(weather on)* | **Automatic** · °F · °C | Automatic follows the TV's region. |
+| **Notifications** | | Opens **Settings > Notifications**, where every note TiviBro shows by itself is switched on or off. |
 
 ---
 
-← [Settings: Parental controls](Settings-Parental-controls)  ·  [Home](Home)  ·  [Settings: Online services](Settings-Online-services) →
+← [Settings: Parental controls](Settings-Parental-controls)  ·  [Home](Home)  ·  [Settings: Notifications](Settings-Notifications) →

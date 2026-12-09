@@ -150,7 +150,7 @@ var Saver = (function () {
   }
   function hide() {
     if (!on) return false;
-    on = false; dimShown = false; only = ''; ticks.forEach(clearInterval); ticks = [];
+    on = false; dimShown = false; only = ''; ticks.forEach(clearInterval); ticks = []; clearTimeout(swapT);
     unnap();                                // the corner channel back
     stopLook();
     if (el) { el.classList.remove('on'); el.innerHTML = ''; }
@@ -175,20 +175,25 @@ var Saver = (function () {
        came out black on a Fire TV Stick (its video is drawn on a separate surface), so no footage showed there. */
     var veil = document.getElementById('saverVeil');
     if (veil) veil.style.opacity = String(Math.round((1 - bright()) * 100) / 100);
-    if (FILES[look]) { footageMoving(l); if (Date.now() - spotAt > SPOT_MS) moveSpot(l); }
+    if (FILES[look]) footageMoving(l);
+    if (Date.now() - spotAt > SPOT_MS) moveSpot(l);
   }
-  /* A video look's clock and date (and the shade behind them) move to another corner every few minutes: its own
-     glide is small, and a clock that stays in one corner of an OLED for an hour can mark it (discussion #36). */
-  var SPOTS = ['tr', 'bl', 'tl', 'bottom'], SPOT_MS = 5 * 60000, spotAt = 0;
+  /* Every look's clock and date (and a video look's shade behind them) fade out and back in at another spot every
+     three minutes: its own glide is small, and a clock that stays in one place on an OLED for an hour can mark it
+     (discussion #36).  Each look has the spots that keep clear of its picture: the Earth on the right, the sunrise
+     along the bottom, a Plex picture's title at the bottom left. */
+  var SPOTS = ['tr', 'bl', 'tl', 'bottom'], LOOK_SPOTS = { globe: ['l', 'tl', 'bl'], horizon: ['top', 'tl', 'tr'], library: ['tr', 'tl'], bounce: ['tr', 'tl', 'bl', 'br'] };
+  var SPOT_MS = 3 * 60000, spotAt = 0;
   function moveSpot(l) {
     spotAt = Date.now();
     var c = l.querySelector('.sv-move[data-drift="corner"]'), shade = l.querySelector('.sv-shade');
     if (!c) return;
-    var now = SPOTS.filter(function (x) { return c.classList.contains('at-' + x); })[0];
-    var next = SPOTS[(SPOTS.indexOf(now) + 1) % SPOTS.length];
+    var spots = LOOK_SPOTS[look] || SPOTS;
+    var now = spots.filter(function (x) { return c.classList.contains('at-' + x); })[0];
+    var next = spots[(spots.indexOf(now) + 1) % spots.length];
     c.style.opacity = '0';
     setTimeout(function () {
-      if (now) c.classList.remove('at-' + now);
+      spots.forEach(function (x) { c.classList.remove('at-' + x); });
       c.classList.add('at-' + next);
       if (shade) { SPOTS.forEach(function (x) { shade.classList.remove(x); }); shade.classList.add(next === 'bottom' ? 'bl' : next); }
       c.style.opacity = '';
@@ -244,10 +249,23 @@ var Saver = (function () {
     return out.length ? out : ['clock'];
   }
   // The next look after the one showing (the same when only one is on, drawn again).
+  /* The next look.  One already showing fades to black first and is let go before the next is drawn, then the layer
+     comes back: two drawn looks one after the other (the Earth, then sunrise from space) flashed as the TV's graphics
+     chip let one picture go and took up the next, and now that happens in the dark. */
+  var swapT = 0;
   function pick() {
     lookAt = Date.now();
     var list = ready();
-    look = list[(list.indexOf(look) + 1) % list.length]; draw();
+    var next = list[(list.indexOf(look) + 1) % list.length];
+    var l = document.getElementById('saverLayer');
+    clearTimeout(swapT);
+    if (!l || !look || !l.firstChild) { look = next; draw(); return; }
+    l.style.opacity = '0';
+    swapT = setTimeout(function () {
+      if (!on) return;
+      stopLook(); l.innerHTML = '';
+      swapT = setTimeout(function () { if (!on) return; look = next; draw(); l.style.opacity = ''; }, 400);
+    }, 1600);
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function timeNow() { return typeof U !== 'undefined' && U.hhmm ? U.hhmm(Date.now()) : new Date().toTimeString().slice(0, 5); }
@@ -255,7 +273,7 @@ var Saver = (function () {
   // "8:42 PM" as the big numbers and a small "PM" ([split]: { hm, ap }).
   function timeParts() { var t = timeNow(), m = /^(.*\d)\s*([^\d\s].*)$/.exec(t); return m ? { hm: m[1], ap: m[2] } : { hm: t, ap: '' }; }
   function timeHTML() { var p = timeParts(); return '<div class="sv-time"><span class="sv-hm">' + esc(p.hm) + '</span>' + (p.ap ? '<small class="sv-apm">' + esc(p.ap) + '</small>' : '') + '</div>'; }
-  var shown = { hm: '', d: '', s: -1 };
+  var shown = { hm: '', d: '', s: -1, wx: null };
   // Once a second: the clock's numbers when they change, and the clock look's seconds and minute line.
   function clock() {
     var p = timeParts(), d = dateNow(), sec = new Date().getSeconds();
@@ -266,6 +284,11 @@ var Saver = (function () {
       [].forEach.call(document.querySelectorAll('#saver .sv-date'), function (x) { x.textContent = d; });
     }
     var s = document.querySelector('#saver .sv-secs'); if (s) s.textContent = (sec < 10 ? '0' : '') + sec;
+    if (typeof Weather !== 'undefined') {
+      Weather.refresh();
+      var wx = Weather.html();
+      if (wx !== shown.wx) { shown.wx = wx; [].forEach.call(document.querySelectorAll('#saver .sv-wx'), function (x) { x.innerHTML = wx; }); }
+    }
     var b = document.querySelector('#saver .sv-bar i'); if (b) { b.style.transition = sec === 0 ? 'none' : ''; b.style.width = (sec / 59 * 100).toFixed(2) + '%'; }
   }
 
@@ -282,8 +305,10 @@ var Saver = (function () {
   }
   // The clock block most looks use, at [at] (app.css .at-*), with the next game under it when [chip].
   function clockBlock(at, chip, extra) {
-    return '<div class="sv-move at-' + at + (extra ? ' ' + extra : '') + '" data-drift="corner">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' + (chip ? chipHTML() : '') + '</div>';
+    return '<div class="sv-move at-' + at + (extra ? ' ' + extra : '') + '" data-drift="corner">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' + wxHTML() + (chip ? chipHTML() : '') + '</div>';
   }
+  // The weather under the date (weather.js, Weather by the clock), filled in by clock() when it answers.
+  function wxHTML() { return '<div class="sv-wx">' + (typeof Weather !== 'undefined' ? Weather.html() : '') + '</div>'; }
   // Your next game (or the one on now) in a line: "Celtics 74 – 78 Pistons  ·  Q3 4:12".
   function nextGame() { return games().filter(function (x) { return x.state !== 'post'; })[0] || null; }
   function gameLine(x) {
@@ -315,27 +340,27 @@ var Saver = (function () {
     }
     else if (k === 'glass') {
       var g = nextGame(), nx = g ? gameLine(g) : null;
-      l.innerHTML = '<div class="sv-move sv-glass" data-drift="card">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' +
+      l.innerHTML = '<div class="sv-move sv-glass" data-drift="card">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' + wxHTML() +
         (nx ? '<div class="sv-rule"></div><div class="sv-kick">' + esc(nx.live ? T('Live now') : T('Up next')) + '</div><div class="sv-next">' + esc(nx.text) + '</div>' : '') + '</div>';
       scene3 = 'glass';
     } else if (k === 'teams') {
       var list = games().slice(0, 4);
-      l.innerHTML = '<div class="sv-move sv-board" data-drift="board" style="left:300px;top:200px"><div class="sv-bhead">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div></div>' + list.map(gameRow).join('') + '</div>';
+      l.innerHTML = '<div class="sv-move sv-board" data-drift="board" style="left:300px;top:200px"><div class="sv-bhead">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' + wxHTML() + '</div>' + list.map(gameRow).join('') + '</div>';
       colors = teamColours(list); scene3 = 'teams';
     } else if (k === 'library') {
       var a = homeArt(), m = a[Math.floor(Math.random() * a.length)];
       l.innerHTML = '<div class="sv-art" id="saverArt"></div><div class="sv-artshade"></div><div class="sv-move sv-title" data-drift="title"><div class="sv-kick">' + esc(T('In your Plex')) + '</div><div class="sv-name">' + esc(m.title) + '</div><div class="sv-facts">' + esc([m.year, m.genre].filter(Boolean).join('  ·  ')) + '</div></div>' + clockBlock('tr', false, 'small');
       PlexView.picture(m.server, m.art, 1920, 1080).then(function (u) { var x = document.getElementById('saverArt'); if (x && u) { x.style.backgroundImage = 'url("' + u + '")'; x.classList.add('in'); } }, function () {});
     } else if (k === 'bounce') {
-      l.innerHTML = '<div class="sv-corner">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div></div><div class="sv-bx"><div class="sv-by">' + V_SVG + '</div></div>';
+      l.innerHTML = clockBlock('tr', false, 'small') + '<div class="sv-bx"><div class="sv-by">' + V_SVG + '</div></div>';
       bounce(l);
     } else {
       var n = nextGame(), line = n ? gameLine(n) : null, p = timeParts();
-      l.innerHTML = '<div class="sv-move sv-sheen" data-drift="sheen"></div><div class="sv-move sv-big" data-drift="big"><div class="sv-date">' + esc(dateNow()) + '</div>' +
+      l.innerHTML = '<div class="sv-move sv-sheen" data-drift="sheen"></div><div class="sv-move sv-big" data-drift="big"><div class="sv-date">' + esc(dateNow()) + '</div>' + wxHTML() +
         '<div class="sv-row"><div class="sv-time"><span class="sv-hm">' + esc(p.hm) + '</span></div><div><div class="sv-secs"></div><div class="sv-ap">' + esc(p.ap) + '</div></div></div>' +
         '<div class="sv-bar"><i></i></div>' + (line ? '<div class="sv-line">' + esc((line.live ? T('Live now') : T('Up next')) + ':  ' + line.text) + '</div>' : '') + '</div>';
     }
-    shown.hm = ''; clock();
+    shown.hm = ''; shown.wx = null; clock();
     // The moving picture behind (or nothing), and every frame the glide; a picture that fails: the next look.
     if (typeof SaverFx !== 'undefined') {
       fx = SaverFx.start(l, scene3, { small: memSafe(), colors: colors, frame: drift, fail: function () { broken[k] = true; if (on && look === k) pick(); } });

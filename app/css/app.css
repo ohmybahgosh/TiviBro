@@ -67,6 +67,15 @@ body.nums-mono,body.nums-mono input{font-family:"TiviBro Mono Digits","LG Smart 
 .row .pbar{height:4px;background:var(--line);border-radius:2px;margin-top:5px;overflow:hidden}
 .row .pbar i{display:block;height:100%;background:var(--muted)}
 .row .tag{font-size:19px;color:var(--muted);flex:none}
+/* Recent: when each was last watched and its time this week, at the right of the row; the chips in the column
+   title say what the group shows (All, Today, This week, Most watched). */
+.row .rwhen{flex:none;font-size:17px;color:var(--muted);white-space:nowrap;margin-left:8px}
+.row.sel .rwhen{color:inherit;opacity:.8}
+.rmodes{display:inline-flex;gap:8px;margin-left:18px;vertical-align:2px}
+.rmode{font-size:16px;font-weight:600;padding:3px 12px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);cursor:pointer}
+.rmode.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.in-recent{margin-top:10px;font-size:20px;color:var(--text)}
+.in-recent.dim{margin-top:4px;font-size:17px;color:var(--muted)}
 .row.playing .name::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--accent);margin-right:12px;vertical-align:2px}
 /* On the highlighted row the accent is the background: the dot in the highlight's text colour so it shows. */
 .vlist.active .row.sel.playing .name::before{background:var(--on-accent)}
@@ -141,6 +150,16 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 .osd.live .osd-next:empty{display:none}
 .osd-next small{display:block;font-size:17px;font-weight:700;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
 .osd-next b{display:block;font-size:26px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The programme's poster (TMDB, as in the guide) above the Up next card; the top row leaves it room. */
+.osd-lposter{display:none}
+.osd.live .osd-lposter{display:block;position:absolute;right:0;bottom:calc(50% + 62px);width:200px;height:300px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.1);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.osd.live .osd-lposter.hidden{display:none}
+.osd.live.has-lposter .osd-top{padding-right:240px}
+/* Dialogue boost, night mode or even volume on: a small chip beside the group, and in the number shown while zapping. */
+.osd-fx{display:inline-flex;align-items:center;gap:8px;align-self:center;padding:4px 14px 4px 10px;border-radius:999px;border:2px solid rgba(91,140,255,.55);color:#cddcff;font-size:18px;font-weight:700;white-space:nowrap}
+.osd-fx.hidden{display:none}
+.osd-fx svg{width:22px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.zapnum .osd-fx{margin-left:22px;vertical-align:middle;position:relative;top:-8px}
 .osd-num{font-size:40px;color:var(--accent-text);font-variant-numeric:tabular-nums}
 .osd-name{font-size:44px;font-weight:700}
 .osd-logo{display:block;max-width:560px;max-height:110px;margin-bottom:6px;filter:drop-shadow(0 4px 16px rgba(0,0,0,.7))}
@@ -788,6 +807,30 @@ body:not(.nav-hidden) #viewGuide .guide-groups{left:96px}
 /* The channel playing: a ▶ before its name, in the theme's colour.  Not an outline, which read as the selection. */
 .qp-ch.on .nm::before{content:"\25B6  ";color:var(--accent-text);font-size:.8em}
 .qp-ch.on.focus .nm::before{color:var(--on-accent)}
+/* The recent strip while watching (views.js openStrip): a row of cards over the bottom of the picture, the
+   highlighted one lifted with an accent edge; "All recent" a dashed tile at the end. */
+.rstrip .rs-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.rs-title{font-size:30px;font-weight:800}
+.rs-hint{font-size:20px;color:var(--muted)}
+.rs-row{display:flex;gap:20px;align-items:stretch;margin-bottom:22px}
+.rs-card{width:250px;flex:none;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;background:rgba(20,26,46,.88);border:3px solid transparent;overflow:hidden;transition:transform .12s ease}
+.rs-card.focus{background:var(--raised);border-color:var(--accent);transform:translateY(-10px);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.rs-top{display:flex;align-items:center;gap:10px;height:40px}
+.rs-logo{height:40px;width:auto;max-width:96px;object-fit:contain}
+.rs-init{display:inline-flex;align-items:center;justify-content:center;width:64px;border-radius:8px;background:rgba(255,255,255,.08);font-size:16px;font-weight:800}
+.rs-num{font-size:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rs-badge{margin-left:auto;font-size:14px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:rgba(91,140,255,.18);color:#b9ccff}
+.rs-name{font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-prog{font-size:19px;color:var(--text);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.rs-bar i{display:block;height:100%;background:var(--accent)}
+.rs-card.focus .rs-bar i{background:var(--accent2)}
+.rs-meta{font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px}
+.rs-all{width:140px;align-items:center;justify-content:center;text-align:center;background:none;border:2px dashed var(--line);color:var(--muted);font-size:18px;font-weight:600}
+.rs-all .qico{width:28px;height:28px}
+.rs-all.focus{border:3px solid var(--accent);color:var(--text)}
+.rs-keys{white-space:pre}
+.rs-empty{flex:1;align-self:center;font-size:22px;color:var(--muted)}
 /* guide header: current group above the channel column */
 .guide-head{height:50px}
 .guide-group{width:470px;flex:none;display:block;padding:0 0 0 20px;margin:0;border-radius:0;line-height:50px;font-size:24px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none}
@@ -1792,6 +1835,7 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .saver .at-tr{right:120px;top:100px;text-align:right}
 .saver .at-tl{left:120px;top:96px}
 .saver .at-bl{left:120px;bottom:110px}
+.saver .at-br{right:120px;bottom:110px;text-align:right}
 .saver .sv-move[data-drift=corner]{transition:opacity 1.5s ease}
 .saver .at-top{left:0;width:1920px;top:150px;text-align:center}
 .saver .at-bottom{left:0;width:1920px;bottom:110px;text-align:center}
@@ -1842,8 +1886,15 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .saver .sv-title .sv-kick{color:#8FB0EE;opacity:1;font-size:18px}
 .saver .sv-name{font-size:64px;font-weight:300;margin:10px 0}
 .saver .sv-facts{font-size:24px;font-weight:300;opacity:.75}
-.saver .at-tr.small .sv-time{font-size:90px;letter-spacing:-2px}
-.saver .at-tr.small .sv-date,.saver .sv-corner .sv-date{font-size:20px;margin-top:12px}
+.saver .at-tr.small .sv-time,.saver .sv-move.small .sv-time{font-size:90px;letter-spacing:-2px}
+.saver .at-tr.small .sv-date,.saver .sv-move.small .sv-date,.saver .sv-corner .sv-date{font-size:20px;margin-top:12px}
+/* Weather by the clock (weather.js): an icon and the temperature, under the screensaver's date and after TiviBro's clock. */
+.wx{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}
+.wx-ico{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wx-clock{margin-left:.7em}
+.saver .sv-wx{margin-top:10px;font-size:34px;opacity:.85}
+.saver .sv-wx:empty{display:none}
+.saver .sv-move.small .sv-wx{font-size:22px}
 /* The bouncing logo's clock: a small one that changes corner every five minutes. */
 @keyframes svCorner{0%,24%{transform:translate(0,0)}25%,49%{transform:translate(1180px,0)}50%,74%{transform:translate(1180px,-720px)}75%,100%{transform:translate(0,-720px)}}
 .saver .sv-corner{position:absolute;left:120px;top:860px;animation:svCorner 1200s steps(1) infinite;will-change:transform;opacity:.7}
@@ -1979,7 +2030,7 @@ body.full .burn-veil{display:none}
 .osd.tl.scrub .bar .tl-label{display:block;position:absolute;bottom:22px;transform:translateX(-50%);white-space:nowrap;font-size:24px;background:rgba(11,14,26,.92);padding:6px 14px;border-radius:8px;border:2px solid var(--accent)}
 /* Multiview (multiview.js): the box with sound is the video (the stage, moved into it); the others are pictures. */
 #mv{position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:6;pointer-events:none}
-body.mv-open #osd,body.mv-open #clock,body.mv-open .qpanel{display:none!important}
+body.mv-open #osd,body.mv-open #clock,body.mv-open .qpanel,body.mv-open .rstrip{display:none!important}
 /* Multiview over the guide (Hold OK > Watch in Multiview): the screen it was opened from goes, as it does from fullscreen.  On an
    Android TV box the page is see-through around the boxes' videos, and the guide showed through over them. */
 body.mv-open #app{visibility:hidden}

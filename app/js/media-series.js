@@ -119,7 +119,7 @@ var MediaSeries = (function () {
     return fromTvdb().then(next).then(function(){
       finish();
       var n=function(k,one,many){return k+' '+(k===1?one:many);};
-      if(updated||missed)U.toast(n(updated,'show','shows')+' updated'+(missed?'.  '+n(missed,'needs','need')+' a manual match.':'.'),6000);
+      if((updated||missed)&&(force||typeof Store==='undefined'||!Store.settings||Store.settings.mediaMatchNotice!==false))U.toast(n(updated,'show','shows')+' updated'+(missed?'.  '+n(missed,'needs','need')+' a manual match.':'.'),6000);
       else if(force)U.toast('All show details are up to date.',4000);
       return {updated:updated,missed:missed};
     },function(e){finish();if(force)U.toast(e.message,6000);else if(typeof Log!=='undefined'&&Log.warn)Log.warn('media','Automatic show details: '+e.message);return {updated:updated,error:e.message};});

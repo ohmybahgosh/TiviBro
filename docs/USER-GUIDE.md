@@ -308,6 +308,8 @@ The **Channels** screen (in the side menu when **Channels screen in the menu** i
 - **▲ ▼** or **CH + / CH −** change channel.  An info bar shows the channel (**LIVE** when you're watching it live), what's on now with its start and end either side of the bar and the minutes left, and **Up next** in a card on the right.  It names six buttons at most, then **+4  more on Info**: the button that opens the full info, which names them all.  Pressed again while that bar is up, they keep changing channel.  With the bar opened yourself (**Info**, or **▶**), **▲** moves onto its timeline on a channel you can go back on (catch-up, the rewind buffer or a recording).
 - **The screensaver waits.**  While a channel, a movie or episode, My media or catch-up plays, TiviBro asks the TV to hold off its screensaver (a homebrew one such as Aerial too).  It also waits for a minute and a half after something last played (so a reconnect or a channel that won't play doesn't let it in), and for 3 minutes after you last pressed a button, including on the phone app, whose presses the TV doesn't count.  When nothing plays, playback is paused, or you are in another app, TiviBro's own [screensaver](#screensaver) comes on (and holds the TV's back for its first hour); with it turned off, the TV's screensaver comes on as usual.
 - **▶** shows the full programme info.  **Yellow** jumps back to the last channel.  **Green** goes back to the TV guide.
+- **Hold Yellow** brings up your **recent channels** as a strip along the bottom: the pinned ones first, then the last ones you watched (the first marked **Last**), each with what's on, its progress and when you watched it; the highlighted one says what's next.  **◀ ▶** move, **OK** watches, **Hold OK** pins one to the front (up to three) or takes it out of Recent, and the **All recent** tile at the end opens the Recent group.  In the Recent group itself, each channel says when you last watched it, the info beside the preview adds your time on it this week, and its options (or the chips over the list) show **Today**, **This week** or **Most watched**.
+- The info panel shows the programme's **poster** above **Up next** when it's a movie or series TMDB knows, and a small **Dialogue boost** chip beside the group while dialogue boost, night mode or even volume is on.
 - **Hold OK** (or **OK > Channel guide**) lays the channel guide over the video: the group's channels with what's on now.  **OK** on another channel switches to it and keeps the channel guide open so you can keep browsing; **OK** on the channel that's already playing closes it.  **◀ ▶** change group.
 - **OK** opens the **quick menu**, with your recent channels below; **▲ ▼** go between them.  Its buttons: Channel guide, From start (catch-up channels), Favorite, TV guide, Other versions (when the channel has them), Scores (while one of your teams is playing: turns your teams' score corner on or off), Captions, Aspect, Sleep timer, Stream info and Reconnect.
 - **Closed captions**: **Captions** in the quick menu turns them on or off for every channel, like a TV's CC button (also **Settings > Audio and subtitles > Closed captions**, with a caption size).  They show in fullscreen when the channel sends them, which most US channels do.  Not with the TV player (Settings > Playback > Player engine); **Stream info** says whether this channel has captions.  Pick which buttons appear, and their order, under **Settings > Remote and buttons > Quick menu buttons**: **Hold OK** on one to move it (or drag ≡ in the phone app).  **Options** (Red) lists the same player rows in that order too.
@@ -1257,6 +1259,7 @@ Which groups show, in what order, the special groups (Recent, Favorites, My team
 | **Show All channels** *(Groups in the list)* | **On** · Off | The All channels group. |
 | **Show Recent channels** *(Groups in the list)* | **On** · Off | A group with the channels you watched lately. |
 | **Recent channels kept** *(Groups in the list)* | 10 · **20** · 30 · 50 | How many channels Recent remembers. |
+| **Clear recent channels** *(Groups in the list)* | | Empties Recent.  Pinned channels stay. |
 | **Show Favorites group** *(Groups in the list)* | **On** · Off | The Favorites group. |
 | **My teams ›** | | The teams you follow, for the [My teams](#my-teams) group: **Show the My teams group** (**On**), **Games starting within** (3 · **6** · 12 · 24 hours), **Remind me before their games** (**Off**), and a page for each league in your playlist to pick teams. |
 | **Show Movies on now** *(Groups in the list)* | **On** · Off | The [Movies on now](#movies-on-now) group.  Needs a TMDB token (Settings > Online services), or TheTVDB under **Movies: details from**. |
@@ -1700,7 +1703,7 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **After an hour** | **Let the TV take over** · Keep going | When nobody has come back: the TV's own screensaver (or screen off) takes over, or TiviBro's keeps going. |
 | **Preview**, **Preview one look** | | Shows the looks now in turn, or the one you pick.  Any button comes back. |
 | **Start screen** | **Guide** · Channels screen | Under **Start and navigation**.  What TiviBro opens on, and where **Back** from other screens leads. |
-| **Lists open on** | **Where I left off** · The first group · A group I pick | Where the selection is when TiviBro opens.  Where I left off is the group and channel you were on last; the other two start at the top of that group (unless a channel is already playing).  With **A group I pick**, **Group to open on** chooses it: any group, Favorites and All channels too. |
+| **Lists open on** | **Where I left off** · The first group · A group I pick | In **Channels and groups > Channels screen**, with the rest of the Channels screen's settings below (Appearance links to it).  Where the selection is when TiviBro opens.  Where I left off is the group and channel you were on last; the other two start at the top of that group (unless a channel is already playing).  With **A group I pick**, **Group to open on** chooses it: any group, Favorites and All channels too. |
 | **Channels screen in the menu** | On · **Off** | The plain channel list (without the guide) in the side menu.  Off, **Green** in the guide still opens it.  Always there while TiviBro starts on it. |
 | **Turn on last channel at launch** | **On** · Off | Starts the channel you watched last when TiviBro opens. |
 | **Preview on the Channels screen** | **On** · Off | Plays the channel you rest on in the Channels screen.  Turn it off on very slow TVs for the snappiest list. |
@@ -1725,8 +1728,33 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **Clock** | **Automatic** · 12 hours (7:30pm) · 24 hours (19:30) | Under **Clock and info panel**.  How times show everywhere in TiviBro.  Automatic follows the TV's region: 12 hours in the US, 24 hours in most of Europe. |
 | **Show channel numbers** | **On** · Off | Numbers beside channel names in lists and the guide. |
 | **Info panel stays for** | 3 s · **5 s** · 8 s · 12 s | How long the info panel stays up in fullscreen. |
-| **Notices** | | Every switch for the notes TiviBro shows by itself, in one place: **Guide loading notices** (Settings > Guide), **Background work in the corner**, **Say when changes arrive** (Phone app and web editor), **Alerts for my teams** and **My teams' scores while watching** (Sports), **Hold notices during movies** (Reminders and watchlist) and **Warn before a subscription ends** (Playlists).  Each also stays on its own page. |
-| **Background work in the corner** | **On** · Off | Under **Notices**, and on My media.  The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies.  Off hides it; My media still shows its own progress under its tabs. |
+| **Weather by the clock** | On · **Off** | The temperature and the sky beside the clock, and under the screensaver's clock, from Open-Meteo for the town you pick (only its position is sent).  Looked up every 20 minutes while it shows. |
+| **Weather for…** *(weather on)* | | A town or city, by name: pick it from the places with that name. |
+| **Temperature** *(weather on)* | **Automatic** · °F · °C | Automatic follows the TV's region. |
+| **Notifications** | | Opens **Settings > Notifications**, where every note TiviBro shows by itself is switched on or off. |
+
+### Settings: Notifications
+
+Everything TiviBro shows by itself, on or off in one place.  Messages that answer something you did ("Saved", "Removed") always show.  The pages these concern (Guide, Sports, Playlists, Playback, My media, Phone app and web editor) link here with each one's value.
+
+| Setting | Choices | What it does |
+|---|---|---|
+| **Hold notices during movies** | **On** · Off | Under **While you watch**.  Watchlist finds and the like wait while a movie or episode plays full screen, and show when you stop or leave full screen.  Reminders you set still come on time. |
+| **Sound converter notes** | **Once a session** · Every time · Never | Notes like "Dialogue boost: the sound goes through the audio converter".  Once a session says each one the first time only.  While dialogue boost, night mode or even volume is on, a chip beside the group in the info panel says so either way.  Sound that can't play at all is always said. |
+| **Channel notes** | **On** · Off | "Back on air" when a stalled channel plays again, and when a movie skips a part that won't play. |
+| **Ask when a channel is slow to start** | **On** · Off | After 12 seconds without a picture: says what TiviBro has seen, and asks whether to keep trying, start over, try another version or stop. |
+| **My teams' scores while watching** | **On** · Off | Under **Sports**.  A live game of a team you follow shows its score in a corner while you watch another channel.  Sports > Where the scores go picks the corner. |
+| **Alerts for my teams** | **On** · Off | A close game near the end asks whether to switch to it, and a final score says so.  Sports > Final scores picks the teams. |
+| **Guide loading notices** | **Always** · Only when it fails · Off | Under **Guide and reminders**.  The note in the corner while the guide loads, and the message when a guide source fails. |
+| **Watchlist finds** | **On** · Off | A note when the watchlist finds something in the guide.  The reminder it sets still comes. |
+| **Programmes you missed** | **On** · Off | A reminder's programme that ended while TiviBro was closed: offers to watch it from catch-up. |
+| **Background work in the corner** | **On** · Off | Under **Libraries**.  The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies. |
+| **New files in My media** | **On** · Off | "3 new movies on NAS" when a library's quick look finds files. |
+| **Show matches in My media** | **On** · Off | "5 shows updated" after details are fetched by themselves.  Fetch details asked for by hand always says. |
+| **Plex and Jellyfin tips** | **On** · Off | Why a movie plays at a lower quality: the server converting it, Plex's relay, Plex Pass away from home. |
+| **Warn before a subscription ends** | Off · 1 · **3** · 7 · 14 days | Under **Your provider and devices**.  A message when a playlist's subscription ends within this many days, and once it has ended. |
+| **Provider trouble** | **On** · Off | A message when your provider stops answering or turns logins away, with what to tell them. |
+| **Say when changes arrive** | **On** · Off | A short note when changes from the web editor or the phone app are made. |
 
 ### Settings: Online services
 
