@@ -3957,5 +3957,7 @@ I18n.add('ar', {
   "{x} this week": "{x} هذا الأسبوع",
   "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  تنقّل      OK  شاهد      اضغط مطولًا OK  تثبيت أو إزالة      رجوع  إغلاق",
   "Up next poster in the info panel": "ملصق التالي في لوحة المعلومات",
-  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "ملصق ما هو تالٍ، فوق بطاقته، لفيلم أو مسلسل يعرفه TMDB."
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "ملصق ما هو تالٍ، فوق بطاقته، لفيلم أو مسلسل يعرفه TMDB.",
+  "Weather on the screensaver": "الطقس على شاشة التوقف",
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "درجة الحرارة والسماء تحت ساعة شاشة التوقف، من Open-Meteo."
 });

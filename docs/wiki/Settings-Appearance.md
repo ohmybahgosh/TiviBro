@@ -25,6 +25,7 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **Downloaded looks** *(a video look on)* | | How the download of the video looks is going. |
 | **Family-friendly pictures only** *(From your Plex on)* | **On** · Off | Leaves titles rated R, NC-17 or TV-MA, and ones with no rating, out of the From your Plex look. |
 | **Remove downloaded looks** *(a video look downloaded, then turned off)* | | Frees the space they take on the TV.  TiviBro also deletes them by itself within ten minutes once their look or the screensaver is turned off. |
+| **Weather on the screensaver** | On · **Off** | The temperature and the sky under the screensaver's clock, from Open-Meteo for the town you pick.  Follows **Weather by the clock** until you set it here. |
 | **Brightness** | Dim · **Medium** · Full | Under **How it looks**.  How bright the pictures and the clock are. |
 | **Change the look** | Every 2 · **5** · 10 · 30 minutes · Stay on one | How long each look stays when several are on. |
 | **After an hour** | **Let the TV take over** · Keep going | When nobody has come back: the TV's own screensaver (or screen off) takes over, or TiviBro's keeps going. |

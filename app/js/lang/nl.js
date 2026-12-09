@@ -3970,5 +3970,7 @@ I18n.add('nl', {
   "{x} this week": "{x} deze week",
   "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  bewegen      OK  kijken      OK vasthouden  vastzetten of weghalen      Terug  sluiten",
   "Up next poster in the info panel": "Poster van Hierna in het infopaneel",
-  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "De poster van wat hierna komt, boven de kaart, voor een film of serie die TMDB kent."
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "De poster van wat hierna komt, boven de kaart, voor een film of serie die TMDB kent.",
+  "Weather on the screensaver": "Weer op de screensaver",
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "De temperatuur en de lucht onder de klok van de screensaver, van Open-Meteo."
 });

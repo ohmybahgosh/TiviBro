@@ -2563,6 +2563,12 @@ var Settings = (function () {
     var getLook = function (k) { return function () { return typeof Saver !== 'undefined' && Saver.lookOn ? Saver.lookOn(k) : looks()[k] !== false; }; };
     var setLook = function (k) { return function (v) { var o = looks(); o[k] = v; s.saverLooks = o; save(); if (typeof Saver !== 'undefined' && Saver.missing) Saver.footageDo(!v, function () { paint(); }); }; };
     out.push(toggle('Screensaver', 'After a while with no button pressed (never over a video that plays), a moving picture or a slow clock comes on, so an OLED screen doesn\'t wear in.  Any button brings TiviBro back.', function () { return s.saver !== 'off'; }, function (v) { s.saver = v ? 'on' : 'off'; save(); build(); if (!v && typeof Saver !== 'undefined' && Saver.unused) Saver.footage(function () { Saver.footageDo(true); }); }));
+    // Weather under the screensaver's clock (weather.js): its own switch, following Weather by the clock until set.
+    if (s.saver !== 'off') {
+      out.push(toggle('Weather on the screensaver', 'The temperature and the sky under the screensaver\'s clock, from Open-Meteo.', function () { return s.saverWeather != null ? !!s.saverWeather : !!s.weather; },
+        function (v) { s.saverWeather = v; save(); if (v && !s.weatherPlace) weatherPlace(); else Weather.refresh(true, true); }));
+      if ((s.saverWeather != null ? s.saverWeather : s.weather)) out.push(action('Weather for…', 'A town or city, by name.', weatherPlace, function () { var p = s.weatherPlace; return p ? I18n.raw(p.name) : T('Not set'); }));
+    }
     if (s.saver === 'off') return out;
     out.push(choice('Starts after', 'How long without a button press before it comes on.', [2, 5, 10, 15, 30], ['2 minutes', '5 minutes', '10 minutes', '15 minutes', '30 minutes'], function () { return +s.saverAfter || 5; }, function (v) { s.saverAfter = v; save(); }));
     // Just dim the screen (discussion #184): no clock or pictures, only a dark veil, as before the screensaver came in.
@@ -2803,7 +2809,7 @@ var Settings = (function () {
       Weather.search(q).then(function (list) {
         if (!list.length) { U.toast(T('No place called {x}.  Try the nearest city.', { x: q.trim() }), 5000); return; }
         UI.menu('Which one?', list.map(function (p) { return { label: I18n.raw(p.name), sub: I18n.raw([p.area, p.country].filter(Boolean).join(', ')), action: function () {
-          S().weatherPlace = { name: p.name, lat: p.lat, lon: p.lon }; S().weather = true; save(true);
+          S().weatherPlace = { name: p.name, lat: p.lat, lon: p.lon }; if (S().saverWeather !== true) S().weather = true; save(true);
           Weather.refresh(true).then(function () { UI.clock(); });
         } }; }));
       }, function (e) { U.toast(e && e.message || T('Open-Meteo did not answer'), 6000); });

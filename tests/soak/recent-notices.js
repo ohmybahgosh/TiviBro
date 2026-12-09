@@ -70,7 +70,9 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('Weather by the clock is in Appearance', await ev(() => Settings.phone.page('look', []).rows.some((r) => r.label === 'Weather by the clock')));
   await ev(() => { Store.settings.weather = true; Store.settings.weatherPlace = { name: 'Testville', lat: 1, lon: 2 }; Store.settings.showClock = true; return Weather.refresh(true).then(() => UI.clock()); });
   ok('the weather shows by the clock', await ev(() => /22°/.test(document.getElementById('clock').textContent)));
-  await ev(() => { delete Store.settings.weather; delete Store.settings.weatherPlace; UI.clock(); });
+  ok('the screensaver has its own weather switch', await ev(() => { const r = Settings.phone.page('look', []).rows.filter((x) => x.label === 'Screensaver' && x.kind === 'page')[0]; return !!r && Settings.phone.page('look', [r.i]).rows.some((x) => x.label === 'Weather on the screensaver'); }));
+  ok('weather on the screensaver follows the clock\'s switch until set', await ev(() => Weather.on(true) && (Store.settings.saverWeather = false, !Weather.on(true)) && Weather.on()));
+  await ev(() => { delete Store.settings.weather; delete Store.settings.weatherPlace; delete Store.settings.saverWeather; UI.clock(); });
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();
   console.log(fails ? fails + ' failures' : 'all recent and notification checks passed');

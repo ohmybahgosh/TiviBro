@@ -3957,5 +3957,7 @@ I18n.add('uk', {
   "{x} this week": "{x} цього тижня",
   "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  вибір      OK  дивитися      Утримувати OK  закріпити або прибрати      Назад  закрити",
   "Up next poster in the info panel": "Постер «Далі» в інфопанелі",
-  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Постер того, що йде далі, над його карткою, для фільму чи серіалу, відомого TMDB."
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Постер того, що йде далі, над його карткою, для фільму чи серіалу, відомого TMDB.",
+  "Weather on the screensaver": "Погода на заставці",
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Температура й небо під годинником заставки, від Open-Meteo."
 });

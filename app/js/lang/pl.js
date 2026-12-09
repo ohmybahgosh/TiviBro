@@ -3970,5 +3970,7 @@ I18n.add('pl', {
   "{x} this week": "{x} w tym tygodniu",
   "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  ruch      OK  oglądaj      Przytrzymaj OK  przypnij lub usuń      Wstecz  zamknij",
   "Up next poster in the info panel": "Plakat Następny odcinek w panelu informacji",
-  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Plakat tego, co następne, nad jego kartą, dla filmu lub serialu znanego TMDB."
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Plakat tego, co następne, nad jego kartą, dla filmu lub serialu znanego TMDB.",
+  "Weather on the screensaver": "Pogoda na wygaszaczu ekranu",
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Temperatura i niebo pod zegarem wygaszacza, z Open-Meteo."
 });

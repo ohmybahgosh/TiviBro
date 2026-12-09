@@ -3957,5 +3957,7 @@ I18n.add('hi', {
   "{x} this week": "इस हफ़्ते {x}",
   "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  चलें      OK  देखें      OK दबाए रखें  पिन करें या हटाएँ      वापस  बंद करें",
   "Up next poster in the info panel": "जानकारी पैनल में अब अगला का पोस्टर",
-  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "आगे आने वाले का पोस्टर, उसके कार्ड के ऊपर, उस फ़िल्म या सीरीज़ के लिए जिसे TMDB जानता है।"
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "आगे आने वाले का पोस्टर, उसके कार्ड के ऊपर, उस फ़िल्म या सीरीज़ के लिए जिसे TMDB जानता है।",
+  "Weather on the screensaver": "स्क्रीनसेवर पर मौसम",
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "स्क्रीनसेवर की घड़ी के नीचे तापमान और आसमान, Open-Meteo से।"
 });

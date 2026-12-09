@@ -285,8 +285,8 @@ var Saver = (function () {
     }
     var s = document.querySelector('#saver .sv-secs'); if (s) s.textContent = (sec < 10 ? '0' : '') + sec;
     if (typeof Weather !== 'undefined') {
-      Weather.refresh();
-      var wx = Weather.html();
+      Weather.refresh(false, true);
+      var wx = Weather.html('', true);
       if (wx !== shown.wx) { shown.wx = wx; [].forEach.call(document.querySelectorAll('#saver .sv-wx'), function (x) { x.innerHTML = wx; }); }
     }
     var b = document.querySelector('#saver .sv-bar i'); if (b) { b.style.transition = sec === 0 ? 'none' : ''; b.style.width = (sec / 59 * 100).toFixed(2) + '%'; }
@@ -308,7 +308,7 @@ var Saver = (function () {
     return '<div class="sv-move at-' + at + (extra ? ' ' + extra : '') + '" data-drift="corner">' + timeHTML() + '<div class="sv-date">' + esc(dateNow()) + '</div>' + wxHTML() + (chip ? chipHTML() : '') + '</div>';
   }
   // The weather under the date (weather.js, Weather by the clock), filled in by clock() when it answers.
-  function wxHTML() { return '<div class="sv-wx">' + (typeof Weather !== 'undefined' ? Weather.html() : '') + '</div>'; }
+  function wxHTML() { return '<div class="sv-wx">' + (typeof Weather !== 'undefined' ? Weather.html('', true) : '') + '</div>'; }
   // Your next game (or the one on now) in a line: "Celtics 74 – 78 Pistons  ·  Q3 4:12".
   function nextGame() { return games().filter(function (x) { return x.state !== 'post'; })[0] || null; }
   function gameLine(x) {

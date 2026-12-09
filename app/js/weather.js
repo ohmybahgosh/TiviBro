@@ -2,9 +2,9 @@
    small picture of the sky beside TiviBro's clock and the screensaver's.  From Open-Meteo (open-meteo.com: free, no
    key, CC BY 4.0), for a place you pick by name (its own place search); nothing else about the TV is sent, only the
    place's latitude and longitude.  Looked up again every 20 minutes while it's shown, never when it's off.
-     Weather.on()            shown at all (a place is set and the switch is on)
+     Weather.on(saver)       shown by TiviBro's clock, or [saver] the screensaver's (a place set and the switch on)
      Weather.now()           { temp: '34°', sky: 'rain', words: 'Rain' } or null before the first answer
-     Weather.html(cls)       the clock's piece of markup (an icon and the temperature), '' when there is none
+     Weather.html(cls, saver) the clock's piece of markup (an icon and the temperature), '' when there is none
      Weather.search(name)    Promise of places [{ name, area, country, lat, lon }]
      Weather.refresh(force)  looks again when it's due (force: now, after the place or units change)
      Weather.onChange(fn)    told when a new answer comes */
@@ -14,7 +14,13 @@ var Weather = (function () {
   function S() { return (typeof Store !== 'undefined' && Store.settings) || {}; }
   function T(x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : x; }
   function place() { var p = S().weatherPlace; return p && isFinite(p.lat) && isFinite(p.lon) ? p : null; }
-  function on() { return !!S().weather && !!place(); }
+  /* Shown by TiviBro's clock (Weather by the clock), or by the screensaver's ([saver]: Settings > Appearance >
+     Screensaver > Weather on the screensaver, which follows the clock's switch until it's set). */
+  function on(saver) {
+    if (!place()) return false;
+    var s = S();
+    return saver ? (s.saverWeather != null ? !!s.saverWeather : !!s.weather) : !!s.weather;
+  }
   /* Fahrenheit where the TV's region uses it (the US and a few others), else Celsius, unless Settings says. */
   function unit() {
     var u = S().weatherUnit;
@@ -45,17 +51,18 @@ var Weather = (function () {
     snow: '<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 14z"/><path d="M8 18h.01M12 20h.01M16 18h.01M10 21.5h.01M14 21.5h.01"/>',
     storm: '<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 14z"/><path d="M12.5 14l-2.5 4h3.5L11 22"/>'
   };
-  function now() { return last && on() ? last : null; }
-  function html(cls) {
-    var w = now(); if (!w) return '';
+  function now(saver) { return last && on(saver) ? last : null; }
+  function html(cls, saver) {
+    var w = now(saver); if (!w) return '';
     return '<span class="wx' + (cls ? ' ' + cls : '') + '"><svg viewBox="0 0 24 24" class="wx-ico" aria-hidden="true">' + (ICONS[w.sky] || '') + '</svg><span class="wx-t">' + w.temp + '</span></span>';
   }
   function tell() { fns.forEach(function (f) { try { f(last); } catch (e) {} }); }
   function onChange(fn) { fns.push(fn); }
   /* The current temperature and sky at the place set: asked by the clocks as they tick (TiviBro's every 15 seconds,
      the screensaver's every second), so it goes out once per 20 minutes at most (a failed try waits 5) unless forced. */
-  function refresh(force) {
-    if (!on()) { if (last) { last = null; tell(); } return Promise.resolve(null); }
+  function refresh(force, saver) {
+    if (!on(saver) && !on(!saver)) { if (last) { last = null; tell(); } return Promise.resolve(null); }
+    if (!on(saver)) return Promise.resolve(last);
     if (busy) return busy;
     if (!force && Date.now() - (last ? at : tried) < (last ? EVERY : 5 * 60000)) return Promise.resolve(last);
     tried = Date.now();
