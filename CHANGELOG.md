@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 298, 2026-12-09)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 298
+
 - **[All] Multiview layouts**: Green picks Side by side, Picture in picture (one channel fills the screen with a small one in the corner), One big with two small, or Four boxes.  In the layouts with a big box, OK on a small one swaps it into the big one with the sound.
 - **[All] A volume for each channel**: Hold OK on a channel > Volume… (or ⋯ > Volume… on a channel in the web editor and the phone app's editor) brings one that's louder than the rest down a few steps, whenever it plays.
 - **[All] Stop playback when nobody is watching**: Settings > Playback asks Still watching? after 2 to 6 hours with no button pressed and stops a minute later, freeing your provider's connection.  Off unless you pick a time.
@@ -11,11 +17,7 @@
 - **[All] Save a catch-up programme to Recordings**: Hold OK on a programme that has been on (a channel with catch-up) > Save to Recordings downloads it and files it like a recording, by its show and the day it was on.
 - **[All] Guide time shown**: Settings > Appearance picks how many hours fit across the guide, 1½ to 4.  Holding ◀ or ▶ in the guide now moves a day at a time after a couple of seconds.
 
-## 0.6.0 (alpha 297, 2026-12-09)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 297
+### In alpha 297
 
 - **[All] Faster channel changes with dialogue boost, night mode or even volume** (discussion #330): a live channel starts straight through the audio converter instead of playing first as it is and then starting again converted, and the converter looks at a live stream for 2 seconds before it starts instead of 5.
 - **[All] Movies and shows play from the right playlist** (#323): with a default playlist that has no movies or shows (an M3U list) and another that has them, every title was asked of the default one and played a black screen.
