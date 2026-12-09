@@ -3884,5 +3884,9 @@ I18n.add('hi', {
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "इस चैनल का कैच-अप टुकड़ों (HLS) में आता है, जिन्हें अभी सेव नहीं किया जा सकता",
   "catch-up, downloaded like a movie": "कैच-अप, फ़िल्म की तरह डाउनलोड",
   "Keep the channel playing in Settings and Search": "सेटिंग्स और खोज में चैनल चलता रहे",
-  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "सेटिंग्स या खोज देखते समय चैनल एक कोने में चलता रहता है।  बंद होने पर, गाइड या चैनल छोड़ते ही यह रुक जाता है।  फ़िल्में, शो और बाकी स्क्रीन इसे हमेशा रोक देती हैं।"
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "सेटिंग्स या खोज देखते समय चैनल एक कोने में चलता रहता है।  बंद होने पर, गाइड या चैनल छोड़ते ही यह रुक जाता है।  फ़िल्में, शो और बाकी स्क्रीन इसे हमेशा रोक देती हैं।",
+  "From {x}": "{x} से",
+  "about {x} left": "लगभग {x} बाकी",
+  "Try the download again": "डाउनलोड फिर से आज़माएँ",
+  "from the start, after the ones waiting": "शुरू से, इंतज़ार कर रहे डाउनलोड के बाद"
 });

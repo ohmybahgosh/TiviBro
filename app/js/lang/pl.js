@@ -3897,5 +3897,9 @@ I18n.add('pl', {
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Archiwum tego kanału przychodzi w kawałkach (HLS), których nie da się jeszcze zapisać",
   "catch-up, downloaded like a movie": "archiwum, pobierane jak film",
   "Keep the channel playing in Settings and Search": "Kanał gra dalej w Ustawieniach i Wyszukiwaniu",
-  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Kanał gra dalej w rogu, gdy przeglądasz Ustawienia lub Wyszukiwanie.  Wyłączone: zatrzymuje się, gdy opuścisz przewodnik lub Kanały.  Filmy, Seriale i inne ekrany zawsze go zatrzymują."
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Kanał gra dalej w rogu, gdy przeglądasz Ustawienia lub Wyszukiwanie.  Wyłączone: zatrzymuje się, gdy opuścisz przewodnik lub Kanały.  Filmy, Seriale i inne ekrany zawsze go zatrzymują.",
+  "From {x}": "Od {x}",
+  "about {x} left": "zostało około {x}",
+  "Try the download again": "Spróbuj pobrać ponownie",
+  "from the start, after the ones waiting": "od początku, po oczekujących"
 });

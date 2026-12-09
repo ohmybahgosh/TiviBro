@@ -28,6 +28,7 @@
      GET  /record/format                      -> { drives: [{ name, disk, sizeMB, fs, label }], job }   (formatting, below)
      POST /record/format   { name, fs, label } -> the job (erases the drive: one partition, exfat | ntfs | vfat)
      POST /record/stop     { id }    (a scheduled one is cancelled; a download too, its file deleted)
+     POST /record/retry    { id, dest } (a download that failed or was cancelled, from the start: it waits its turn)
      POST /record/delete   { id }    (its files too)
      POST /record/convert  { id }    (to one .mp4, or .mkv, with the details inside; progress in its conv)
      GET  /record/file/<id>[?part=n]  the recording, with Range, for the player
@@ -211,7 +212,7 @@ function drives() {
         var dir = path.join(USB, d, p);
         try { if (!fs.statSync(dir).isDirectory()) return; } catch (e) { return; }
         if (out.some(function (o) { return o.name === p; })) return;      // the same drive seen twice (/tmp/usb and /tmp/tvusb)
-        if (writable(dir)) out.push({ dir: dir, name: p, freeMB: require('./storage')._freeMB(dir) });
+        if (writable(dir)) out.push({ dir: dir, name: p, freeMB: require('./storage')._freeMB(dir), model: modelOf(dir) });
       });
     });
   });
@@ -944,6 +945,15 @@ function diskOf(dir) {
   var size = 0; try { size = Math.round(+fs.readFileSync(sys + '/size', 'utf8') * 512 / 1048576); } catch (e) {}
   return { disk: d[1], dev: m.dev, fs: m.fs, sizeMB: size };
 }
+/* What a USB drive is called by its maker and its size ("SanDisk Ultra, 58 GB"), so drives aren't only sda1 and sdb1
+   (discussion #36: several drives plugged in looked alike).  Read from the kernel's files, never a program. */
+function modelOf(dir) {
+  var k = diskOf(dir); if (!k) return '';
+  var rd = function (f) { try { return fs.readFileSync('/sys/block/' + k.disk + '/device/' + f, 'utf8').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
+  var v = rd('vendor'), m = rd('model'), name = (v && m.toLowerCase().indexOf(v.toLowerCase()) !== 0 ? v + ' ' : '') + m;
+  var gb = k.sizeMB ? (k.sizeMB >= 1024 ? Math.round(k.sizeMB / 1024) + ' GB' : k.sizeMB + ' MB') : '';
+  return [name.slice(0, 40), gb].filter(Boolean).join(', ');
+}
 function cleanLabel(l) { return String(l || 'TIVIBRO').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 11) || 'TIVIBRO'; }
 // One step: cb(null) or cb(message), with what the program said.
 // cb(null, what it printed) or cb(message).
@@ -1222,14 +1232,14 @@ function handleHere(req, res, ALLOW) {
   // The USB drives that can be formatted (as root, on USB), with their size and what they are now, and the last job.
   if (req.method === 'GET' && p === '/record/format') {
     var can = AGENT && !(process.getuid && process.getuid() !== 0);
-    return send(res, ALLOW, 200, { can: can, job: fmtJob, drives: can ? drives().map(function (x) { var k = diskOf(x.dir); return k ? { name: x.name, disk: k.disk, sizeMB: k.sizeMB, fs: k.fs } : null; }).filter(Boolean) : [] });
+    return send(res, ALLOW, 200, { can: can, job: fmtJob, drives: can ? drives().map(function (x) { var k = diskOf(x.dir); return k ? { name: x.name, model: x.model || '', disk: k.disk, sizeMB: k.sizeMB, fs: k.fs } : null; }).filter(Boolean) : [] });
   }
   if (req.method === 'GET' && p === '/record/drives') { var dv = drives(); return send(res, ALLOW, 200, { drives: dv, skipped: seen, uid: process.getuid ? process.getuid() : null, gids: process.getgroups ? process.getgroups() : null }); }
   if (req.method === 'GET' && p === '/record/list') {
     tick();
     var dl = drives(), sp0 = dl.length ? space(dl[0].dir) : null;
     var tg0 = target(); shareRoom(tg0);
-    return send(res, ALLOW, 200, { target: tg0 ? { type: tg0.type, name: tg0.name || '', host: tg0.type === 'smb' ? String(tg0.host || tg0.server || '') : (Dav.base(tg0) || { u: {} }).u.hostname || '', user: tg0.user || '', pause: tg0.pause !== false, freeMB: tg0.address === room.address ? room.freeMB : -1 } : null, recs: load().recs.map(pub), rules: load().rules || [], drive: sp0 ? { name: dl[0].name, freeMB: sp0.freeMB, totalMB: sp0.totalMB, low: sp0.freeMB >= 0 && sp0.freeMB < LOW_MB } : null, drives: dl.length > 1 ? dl.map(function (d) { return { name: d.name, freeMB: d.freeMB }; }) : undefined, pick: load().drive || '',
+    return send(res, ALLOW, 200, { target: tg0 ? { type: tg0.type, name: tg0.name || '', host: tg0.type === 'smb' ? String(tg0.host || tg0.server || '') : (Dav.base(tg0) || { u: {} }).u.hostname || '', user: tg0.user || '', pause: tg0.pause !== false, freeMB: tg0.address === room.address ? room.freeMB : -1 } : null, recs: load().recs.map(pub), rules: load().rules || [], drive: sp0 ? { name: dl[0].name, freeMB: sp0.freeMB, totalMB: sp0.totalMB, low: sp0.freeMB >= 0 && sp0.freeMB < LOW_MB } : null, drives: dl.length > 1 ? dl.map(function (d) { return { name: d.name, model: d.model || '', freeMB: d.freeMB }; }) : undefined, pick: load().drive || '',
       pauseHere: !dl.length && (!!tvRoom() || !!(pauseToShare() && tg0)), pauseShare: !dl.length && !!(pauseToShare() && tg0) });
   }
   var fm = /^\/record\/file\/([A-Za-z0-9]+)(?:\/[^\/]*)?$/.exec(p);       // "/rec.ts" after the id tells the player what it is
@@ -1350,6 +1360,16 @@ function handleHere(req, res, ALLOW) {
     }
     var r = byId(String(q.id || ''));
     if (!r) return send(res, ALLOW, 404, { error: 'no such recording' });
+    /* A download that didn't finish, again (discussion #36): from the start, onto the drive or share chosen now (its
+       old drive may be gone), in its turn after the ones already waiting. */
+    if (p === '/record/retry') {
+      if (!r.dl || r.status === 'recording' || r.status === 'done') return send(res, ALLOW, 409, { error: 'only a download that didn\'t finish can be tried again' });
+      if (!drives().length && !target()) return send(res, ALLOW, 409, { error: 'Plug in a USB drive, or choose a network share in Settings > Recording, to download to.', code: 'nodrive' });
+      dlDrop(r);
+      r.status = 'recording'; r.error = ''; r.endedAt = 0; r.startedAt = 0; r.total = 0; r.rate = 0; r.drive = q.drive ? String(q.drive) : ''; r.dest = q.dest === 'share' ? 'share' : ''; r.davAddr = ''; r.start = Date.now();
+      save(); note('info', 'download tried again', { title: r.title }); dlNext();
+      return send(res, ALLOW, 200, pub(r));
+    }
     if (p === '/record/stop') {
       if (r.dl && r.status === 'recording') { dlCancel(r); return send(res, ALLOW, 200, pub(r)); }
       if (r.status === 'scheduled') { r.status = 'cancelled'; save(); }

@@ -3130,5 +3130,9 @@ I18n.add('fr', {
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Le replay de cette chaîne arrive en morceaux (HLS), qui ne peuvent pas encore être gardés",
   "catch-up, downloaded like a movie": "replay, téléchargé comme un film",
   "Keep the channel playing in Settings and Search": "Garder la chaîne en lecture dans Paramètres et Recherche",
-  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "La chaîne continue dans un coin pendant que vous parcourez Paramètres ou Recherche.  Désactivé, elle s'arrête quand vous quittez le guide ou Chaînes.  Films, Séries et les autres écrans l'arrêtent toujours."
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "La chaîne continue dans un coin pendant que vous parcourez Paramètres ou Recherche.  Désactivé, elle s'arrête quand vous quittez le guide ou Chaînes.  Films, Séries et les autres écrans l'arrêtent toujours.",
+  "From {x}": "De {x}",
+  "about {x} left": "environ {x} restantes",
+  "Try the download again": "Relancer le téléchargement",
+  "from the start, after the ones waiting": "depuis le début, après ceux en attente"
 });

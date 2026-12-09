@@ -81,6 +81,14 @@ const until = async (f, ms) => { for (let t = 0; t < (ms || 5000); t += 50) { if
   await until(() => false, 600);
   x = (await call('GET', '/record/list')).j.recs.filter((y) => y.id === r.j.id)[0];
   ok('a link the provider says isn\'t there fails at once', x.status === 'failed' && /404/.test(x.error), JSON.stringify(x));
+  // Discussion #36: a failed download can be tried again, from the start (it fails again here: the link is still gone).
+  const again = await call('POST', '/record/retry', { id: r.j.id });
+  ok('a failed download can be tried again', again.code === 200 && again.j.status === 'recording' && !again.j.error, JSON.stringify(again));
+  await until(() => false, 600);
+  x = (await call('GET', '/record/list')).j.recs.filter((y) => y.id === r.j.id)[0];
+  ok('...and fails again for the same reason', x.status === 'failed' && /404/.test(x.error), JSON.stringify(x));
+  const done1 = (await call('GET', '/record/list')).j.recs.filter((y) => y.status === 'done' && y.dl)[0];
+  ok('a finished download can\'t be tried again', (await call('POST', '/record/retry', { id: done1.id })).code === 409);
 
   // Cancelled part way: nothing left behind.
   const slow = http.createServer((req, res) => { res.writeHead(200, { 'Content-Length': file.length }); res.write(file.slice(0, 1000)); });

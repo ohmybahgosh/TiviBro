@@ -3897,5 +3897,9 @@ I18n.add('nl', {
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Terugkijken op deze zender komt in stukjes (HLS), die nog niet bewaard kunnen worden",
   "catch-up, downloaded like a movie": "terugkijken, gedownload als een film",
   "Keep the channel playing in Settings and Search": "Zender laten doorspelen in Instellingen en Zoeken",
-  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "De zender speelt door in een hoek terwijl je Instellingen of Zoeken bekijkt.  Uit: hij stopt als je de gids of Zenders verlaat.  Films, Series en de andere schermen stoppen hem altijd."
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "De zender speelt door in een hoek terwijl je Instellingen of Zoeken bekijkt.  Uit: hij stopt als je de gids of Zenders verlaat.  Films, Series en de andere schermen stoppen hem altijd.",
+  "From {x}": "Van {x}",
+  "about {x} left": "nog ongeveer {x}",
+  "Try the download again": "Download opnieuw proberen",
+  "from the start, after the ones waiting": "vanaf het begin, na de wachtende"
 });

@@ -3411,7 +3411,7 @@ var Settings = (function () {
   // The steps above, from Settings > Recording > Format a USB drive.  gb: the page's size words.
   function formatDrive(R, gb) {
     var FS = { exfat: 'exFAT', ntfs: 'NTFS', vfat: 'FAT32', fuseblk: 'NTFS', msdos: 'FAT', ext4: 'ext4' };
-    var name = function (d) { return d.name + '  ·  ' + gb(d.sizeMB) + (d.fs ? '  ·  ' + (FS[d.fs] || d.fs) : ''); };
+    var name = function (d) { return (d.model ? d.model + ' (' + d.name + ')' : d.name + '  ·  ' + gb(d.sizeMB)) + (d.fs ? '  ·  ' + (FS[d.fs] || d.fs) : ''); };
     R.formatInfo().then(function (j) {
       if (!j.can) return U.toast(T('Formatting a drive needs a rooted TV (the Homebrew Channel).'), 7000);
       if (!j.drives.length) return U.toast(T('No USB drive TiviBro can format is plugged in.'), 6000);
@@ -3470,7 +3470,7 @@ var Settings = (function () {
     /* A drive with two or more partitions (discussion #199): which one recordings and live pause use.  The list is
        what the helper last said; the first partition is used until one is picked. */
     if (R && R.parts && R.parts.length > 1) out.push(choice(onBox() ? T('Drive') : T('USB drive'), onBox() ? T('Where on the box recordings go: its own storage, a USB drive or an SD card.  In a Movies folder they stay if TiviBro is removed, and Plex or Kodi on the box can see them; live pause then uses TiviBro\'s own folder.') : T('The drive\'s partition recordings and live pause go to.'), R.parts.map(function (d) { return d.name; }),
-      R.parts.map(function (d) { return d.name + (d.freeMB >= 0 ? '  ·  ' + T('{x} free', { x: gb(d.freeMB) }) : ''); }),
+      R.parts.map(function (d) { return (d.model ? d.model + ' (' + d.name + ')' : d.name) + (d.freeMB >= 0 ? '  ·  ' + T('{x} free', { x: gb(d.freeMB) }) : ''); }),
       function () { return R.pick && R.parts.some(function (d) { return d.name === R.pick; }) ? R.pick : R.parts[0].name; },
       function (v) { R.setDrive(v).then(build, function (e) { U.toast(e && e.message || 'No answer from the helper', 6000); }); }));
     // Formatting a drive for recordings and downloads (a rooted TV; on a box, Android's own Settings > Storage does it).

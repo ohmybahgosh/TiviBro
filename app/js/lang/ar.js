@@ -3884,5 +3884,9 @@ I18n.add('ar', {
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "يأتي البث المؤجل لهذه القناة على أجزاء (HLS) لا يمكن حفظها بعد",
   "catch-up, downloaded like a movie": "بث مؤجل، يُنزَّل مثل فيلم",
   "Keep the channel playing in Settings and Search": "إبقاء القناة قيد التشغيل في الإعدادات والبحث",
-  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "تستمر القناة في زاوية الشاشة أثناء تصفحك الإعدادات أو البحث.  عند الإيقاف، تتوقف عند مغادرة الدليل أو القنوات.  الأفلام والمسلسلات والشاشات الأخرى توقفها دائمًا."
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "تستمر القناة في زاوية الشاشة أثناء تصفحك الإعدادات أو البحث.  عند الإيقاف، تتوقف عند مغادرة الدليل أو القنوات.  الأفلام والمسلسلات والشاشات الأخرى توقفها دائمًا.",
+  "From {x}": "من {x}",
+  "about {x} left": "متبقي حوالي {x}",
+  "Try the download again": "إعادة محاولة التنزيل",
+  "from the start, after the ones waiting": "من البداية، بعد التنزيلات المنتظرة"
 });

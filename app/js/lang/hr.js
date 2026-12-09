@@ -3884,5 +3884,9 @@ I18n.add('hr', {
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Naknadno gledanje ovog kanala dolazi u dijelovima (HLS), koji se još ne mogu spremiti",
   "catch-up, downloaded like a movie": "naknadno gledanje, preuzeto kao film",
   "Keep the channel playing in Settings and Search": "Neka kanal svira u Postavkama i Pretraživanju",
-  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Kanal nastavlja u kutu dok pregledavate Postavke ili Pretraživanje.  Isključeno: zaustavlja se kad napustite vodič ili Kanale.  Filmovi, Serije i ostali zasloni uvijek ga zaustavljaju."
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Kanal nastavlja u kutu dok pregledavate Postavke ili Pretraživanje.  Isključeno: zaustavlja se kad napustite vodič ili Kanale.  Filmovi, Serije i ostali zasloni uvijek ga zaustavljaju.",
+  "From {x}": "Od {x}",
+  "about {x} left": "preostalo još oko {x}",
+  "Try the download again": "Pokušaj ponovno preuzeti",
+  "from the start, after the ones waiting": "od početka, nakon onih koji čekaju"
 });

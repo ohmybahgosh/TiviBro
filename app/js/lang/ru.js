@@ -3967,5 +3967,9 @@ I18n.add('ru', {
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Архив этого канала приходит кусками (HLS), их пока нельзя сохранить",
   "catch-up, downloaded like a movie": "архив, скачивается как фильм",
   "Keep the channel playing in Settings and Search": "Не выключать канал в Настройках и Поиске",
-  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Канал продолжает идти в углу, пока вы в Настройках или Поиске.  Если выключено, он останавливается, когда вы уходите из телегида или Каналов.  Фильмы, Сериалы и другие экраны всегда его останавливают."
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Канал продолжает идти в углу, пока вы в Настройках или Поиске.  Если выключено, он останавливается, когда вы уходите из телегида или Каналов.  Фильмы, Сериалы и другие экраны всегда его останавливают.",
+  "From {x}": "Из {x}",
+  "about {x} left": "осталось около {x}",
+  "Try the download again": "Скачать заново",
+  "from the start, after the ones waiting": "с начала, после ожидающих"
 });

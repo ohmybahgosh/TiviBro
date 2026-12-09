@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Downloads say how long is left, and a failed one can be tried again**: Recordings shows each download's speed and about how long is left, and a download that failed or was cancelled has Try the download again in its options.  Each download says which playlist it's from, and USB drives are named by their maker and size, not only sda1.
+
 ## 0.6.0 (alpha 299, 2026-12-09)
 
 Pre-release: expect rough edges, and keep a backup before installing.

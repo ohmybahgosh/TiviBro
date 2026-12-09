@@ -165,6 +165,8 @@ var Record = (function () {
     return on.length >= max ? { max: max, recs: on } : null;
   }
   function stop(id, q) { return api('/record/stop', { id: id }).then(list, fail(q)); }
+  // A download that failed or was cancelled, again from the start, where downloads go now (discussion #36).
+  function retry(id, q) { return api('/record/retry', { id: id, dest: dest() }).then(list, fail(q)); }
   /* Convert to MP4 (service/record.js): one file with TMDB's details inside, for Plex and Apple TV; MKV when MP4
      can't hold the channel's sound or picture.  Runs on the TV in the background. */
   function canConvert(r) { return r.status === 'done' && r.bytes > 0 && !(r.conv && (r.conv.running || r.conv.done)) && (r.kind === 'ts' || r.kind === '' || (r.kind === 'mp4' && r.parts === 1)); }
@@ -307,7 +309,7 @@ var Record = (function () {
   function format(name, fs) { return api('/record/format', { name: name, fs: fs }); }
   // Subtitle files on a USB drive (subs.js Load a subtitle file): 'browse' { path } or 'get' { path, lang }.
   function subs(op, body) { return api('/record/subs/' + (op === 'get' ? 'get' : 'browse'), body || {}); }
-  return { get recs() { return last.recs; }, formatInfo: formatInfo, format: format, download: download, saveCatchup: saveCatchup, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
+  return { get recs() { return last.recs; }, formatInfo: formatInfo, format: format, download: download, retry: retry, saveCatchup: saveCatchup, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
     scheduleRaw: scheduleRaw, ruleOp: ruleOp, limitOf: limitOf, overlapping: overlapping, guard: guard, padB: padB, padA: padA, get rules() { return rules; },
     get recs() { return last.recs; } };
 })();

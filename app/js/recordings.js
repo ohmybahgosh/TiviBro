@@ -145,7 +145,10 @@ var Recordings = (function () {
     if (r.waiting) return T('Waiting: one download at a time');
     var got = r.total ? T('{n}% of {x}', { n: Math.floor((r.bytes || 0) * 100 / r.total), x: Record.sizeOf(r.total) }) : T('{x} so far', { x: Record.sizeOf(r.bytes || 0) });
     // How fast it comes, as the helper measures it (issue #331): "45% of 2.1 GB, 24.3 Mbps".
-    return r.rate > 0 ? got + ', ' + T('{x} Mbps', { x: (r.rate * 8 / 1e6).toFixed(1) }) : got;
+    if (!(r.rate > 0)) return got;
+    // And about how long is left at that speed, once the size is known: "45% of 2.1 GB, 24.3 Mbps, about 6 min left".
+    var left = r.total > r.bytes ? (r.total - r.bytes) / r.rate : 0;
+    return got + ', ' + T('{x} Mbps', { x: (r.rate * 8 / 1e6).toFixed(1) }) + (left > 0 ? ', ' + T('about {x} left', { x: len(left) }) : '');
   }
   function subOf(r) {
     var bits = [Record.whenOf(r)];
@@ -255,6 +258,8 @@ var Recordings = (function () {
     meta.appendChild(document.createTextNode(Record.whenOf(r)));
     el.appendChild(meta);
     var facts = [];
+    // Where a download comes from: the playlist's name (several playlists on, discussion #36).
+    if (r.dl && r.dl !== 'programme' && r.channel) facts.push(T('From {x}', { x: r.channel }));
     if (r.status === 'scheduled') facts.push(U.hhmm(r.start) + ' – ' + U.hhmm(r.end) + '  (' + T('with a few minutes either side') + ')');
     else if (r.status === 'recording' && r.dl) facts.push(dlSays(r));
     else if (r.status === 'recording') facts.push(T('until {t}', { t: U.hhmm(r.end) }));
@@ -334,6 +339,7 @@ var Recordings = (function () {
         if (p && p.t > 30) out.push({ label: 'Watch from the start', icon: 'replay', action: function () { watch(r, true); } });
       }
       if (r.bytes > 0 && r.status === 'recording' && !r.dl) out.push({ label: 'Watch from the start', icon: 'play', sub: r.where === 'share' ? T('while it records, up to 10 minutes behind') : T('while it records'), action: function () { watch(r, true); } });
+      if (r.dl && (r.status === 'failed' || r.status === 'cancelled')) out.push({ label: 'Try the download again', icon: 'replay', sub: T('from the start, after the ones waiting'), action: function () { Record.retry(r.id).then(render); } });
       if (r.status === 'recording' && r.dl) out.push({ label: 'Cancel the download', icon: 'stop', sub: T('what came so far is deleted'), action: function () { Record.stop(r.id).then(render); } });
       else if (r.status === 'recording') out.push({ label: 'Stop recording', icon: 'stop', sub: T('keeps what\'s recorded'), action: function () { Record.stop(r.id).then(render); } });
       if (r.status === 'scheduled') out.push({ label: 'Cancel recording', icon: 'stop', sub: U.hhmm(r.start), action: function () { Record.stop(r.id).then(render); } });

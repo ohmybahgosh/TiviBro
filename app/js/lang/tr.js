@@ -3897,5 +3897,9 @@ I18n.add('tr', {
   "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Bu kanalın geçmiş yayınları parça parça (HLS) geliyor, bunlar henüz kaydedilemiyor",
   "catch-up, downloaded like a movie": "geçmiş yayın, film gibi indirilir",
   "Keep the channel playing in Settings and Search": "Ayarlar ve Arama'da kanal oynamaya devam etsin",
-  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Ayarlar veya Arama'ya bakarken kanal bir köşede oynamaya devam eder.  Kapalıyken rehberden veya Kanallar'dan çıkınca durur.  Filmler, Diziler ve diğer ekranlar onu her zaman durdurur."
+  "The channel carries on in a corner while you look through Settings or Search.  Off, it stops when you leave the guide or Channels.  Movies, Shows and the other screens always stop it.": "Ayarlar veya Arama'ya bakarken kanal bir köşede oynamaya devam eder.  Kapalıyken rehberden veya Kanallar'dan çıkınca durur.  Filmler, Diziler ve diğer ekranlar onu her zaman durdurur.",
+  "From {x}": "{x} kaynağından",
+  "about {x} left": "yaklaşık {x} kaldı",
+  "Try the download again": "İndirmeyi yeniden dene",
+  "from the start, after the ones waiting": "baştan, bekleyenlerden sonra"
 });
