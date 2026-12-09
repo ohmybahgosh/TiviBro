@@ -1230,16 +1230,16 @@ var Epg = (function () {
   }
   // A channel's shown name (Library.name: renames, name rules, an event's short tag), read once per pass.
   function nameOf(c) { return nameMemo.hasOwnProperty(c.k) ? nameMemo[c.k] : (nameMemo[c.k] = Library.name(c)); }
-  // The latest guide request worked out per playlist id ({ w, asked }), for the load that follows it.
+  /* The latest guide request worked out per playlist id ({ w, asked }), for the load that follows it.  w is let go
+     when that load is through (loadXml): on a big list it is a few MB. */
   var prepared = {};
-  // Works out playlist p's guide request unless it is already (a remembered matching skips it); false if stopped.
+  // Works out playlist p's guide request unless it is already (a remembered matching skips it): its entry, null if stopped.
   function needW(p, gen) {
-    if (gen !== matchGen) return Promise.resolve(false);
-    if (prepared[p.id] && prepared[p.id].w) return Promise.resolve(true);
+    if (gen !== matchGen) return Promise.resolve(null);
+    if (prepared[p.id] && prepared[p.id].w) return Promise.resolve(prepared[p.id]);
     return wantedSliced(p, gen).then(function (w) {
-      if (!w) return false;
-      prepared[p.id] = { w: w, asked: askedOf(w) };
-      return true;
+      if (!w) return null;
+      return (prepared[p.id] = { w: w, asked: askedOf(w) });
     });
   }
   /* What a guide was asked for, to see what is new since.  Not the names without their prefix ("~", issue #131):
@@ -1264,6 +1264,8 @@ var Epg = (function () {
     var first = p.id === P().id, srcs = sources(p), pid = first ? '' : p.id, gk = first ? 'main' : 'main@' + p.id;
     var ckey = 'epg:' + p.id, akey = 'epgAsked:' + p.id;
     var sig = U.hash(JSON.stringify(srcs) + '|' + p.epgDays + '|' + p.nameMatch), gen = matchGen, lh = null, hit = null;
+    // Once through, read or not, the request goes (a new entry, so a load still using the old one keeps it); asked stays.
+    function letGo() { var e = prepared[p.id]; if (gen === matchGen && e && e.w) prepared[p.id] = { w: null, asked: e.asked }; }
     return useHelper().then(function (h) {
       hMode = h;
       if (!h) return appCopy(ckey, sig, pid);
@@ -1319,7 +1321,7 @@ var Epg = (function () {
         var g = guard(gk, sig, force); if (!g) return;
         paused = null;
         var asked = null;                                              // what this load asks for (a newer load may work out its own meanwhile)
-        return needW(p, gen).then(function (ok) { if (!ok) return { stopped: true }; asked = prepared[p.id].asked; return work(srcs, null, g, sig, null, p); }).then(function (res) {
+        return needW(p, gen).then(function (e) { if (!e) return { stopped: true }; asked = e.asked; return work(srcs, null, g, sig, null, p, e.w); }).then(function (res) {
           g.done();
           if (res.stopped) return;                                     // a newer load began meanwhile
           if (res.failed) {                                              // the helper kept the guide it had
@@ -1358,11 +1360,11 @@ var Epg = (function () {
           });
         }, function (e) { g.done(); mainGuideFailure(notice, (e && e.message) || 'failed', []); throw e; });
       }
-    });
+    }).then(function (r) { letGo(); return r; }, function (e) { letGo(); throw e; });
   }
 
-  // pl: whose guide (several playlists on): only that playlist's channels are looked for.
-  function work(srcs, pub, g, sig, extra, pl) {
+  // pl: whose guide (several playlists on): only that playlist's channels are looked for; w: its request (needW).
+  function work(srcs, pub, g, sig, extra, pl, w0) {
     pl = pl || P();
     if (!pub && !(g && g.force)) {
       var skip = skipGet(), keep = srcs.filter(function (s) { return !skip[U.hash(s.url)]; });
@@ -1375,7 +1377,7 @@ var Epg = (function () {
     // (up to their catch-up length); the rest keep the last few hours.  On big playlists, where
     // most channels have no catch-up, this saves a large share of the TV's memory.
     var days = +pl.epgDays || 1;
-    var w = pub ? { ids: {}, names: {} } : prepared[pl.id].w, ids = w.ids, names = w.names;     // (loadXml worked it out)
+    var w = pub ? { ids: {}, names: {} } : w0, ids = w.ids, names = w.names;                   // (loadXml worked it out)
     var now = Date.now();
     var run = Date.now().toString(36);
     var msg = { sources: srcs.map(function (s, i) {
