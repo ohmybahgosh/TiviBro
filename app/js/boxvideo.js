@@ -98,10 +98,10 @@ var BoxVideo = (function () {
       if (inside) el.style.visibility = 'hidden'; else el.style.background = 'transparent';
     });
   }
+  var holes = {}, back = null;
   /* The theme's colour behind the see-through page, with holes where the box's pictures are: making the page's
      own background see-through (clear(), tiles) left the box's black everywhere else, so a theme like Nord turned
      black as soon as a channel played.  holes: { key: element rect }, one per picture; none left, it goes. */
-  var holes = {}, back = null;
   function backdrop(key, r) {
     if (r) holes[key] = { l: r.left, t: r.top, r: r.right, b: r.bottom }; else delete holes[key];
     var keys = Object.keys(holes);
@@ -112,9 +112,14 @@ var BoxVideo = (function () {
       back.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:var(--ink)';
       document.body.insertBefore(back, document.body.firstChild);
     }
-    // The whole page, then each hole the other way round: evenodd leaves the holes out.
+    // The whole page, then each hole the other way round: evenodd leaves the holes out.  A hole inside another one
+    // (Multiview's picture in picture: the small box over the big video) is left out, since evenodd would fill it in
+    // again and cover the small box's picture with the theme.
     var pts = ['0 0', '100% 0', '100% 100%', '0 100%', '0 0'];
-    keys.forEach(function (k) { var h = holes[k]; pts.push(h.l + 'px ' + h.t + 'px', h.l + 'px ' + h.b + 'px', h.r + 'px ' + h.b + 'px', h.r + 'px ' + h.t + 'px', h.l + 'px ' + h.t + 'px', '0 0'); });
+    var within = function (a, b) { return a !== b && a.l >= b.l && a.t >= b.t && a.r <= b.r && a.b <= b.b; };
+    // Two holes the same size: only the first is kept, for the same reason.
+    var outer = keys.filter(function (k) { return !keys.some(function (o) { return within(holes[k], holes[o]) && !(within(holes[o], holes[k]) && o > k); }); });
+    outer.forEach(function (k) { var h = holes[k]; pts.push(h.l + 'px ' + h.t + 'px', h.l + 'px ' + h.b + 'px', h.r + 'px ' + h.b + 'px', h.r + 'px ' + h.t + 'px', h.l + 'px ' + h.t + 'px', '0 0'); });
     back.style.clipPath = 'polygon(evenodd, ' + pts.join(', ') + ')';
   }
   function undo(list) { list.forEach(function (x) { x[0].style.visibility = x[1]; x[0].style.background = x[2]; }); list.length = 0; }
