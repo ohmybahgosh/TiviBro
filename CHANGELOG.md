@@ -4,19 +4,22 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Picking subtitles inside a movie sticks**: a film with a forced English track and a full English one, both named English, turned the forced one back on whichever you picked, from the Subtitles menu or Plex's.  On an Android TV box the file's subtitles were also listed twice.
-- **[All] Update notes read cleanly**: the "is out" and "What's new" boxes show where each change applies as a heading, not between asterisks, and leave out the downloads guide meant for GitHub.
-- **[Website] The stats page adds up every install**: LG TVs and boxes since counting began.
-- **[All] Turning on dialogue boost keeps the language you were hearing**: a movie or Plex title restarted through the audio converter on its first (default) sound track, which could be another language.  It now comes back on the same one.
+## 0.6.0 (alpha 296, 2026-12-08)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 296
+
 - **[All] Ten new themes, five of them light**: Obsidian, Deep Sea, Pine Night, Copper and Gold Night, and Paper, Daylight, Mint, Sand and Lavender, the first light ones.  On a light theme the info bar, quick menu and anything else over the picture stay dark, and channel logos come in colour.
 - **[All] Text stays readable on every theme**: each theme's fainter text and accent colour are kept bright enough against its background, and the polished screens (PIN, first screen, Settings) use the theme's accent.
 - **[All] No flash of the default colours at start**: the screen after the launch logo opens in your theme.
 - **[All] A long side menu scrolls**: with many screens added, the list follows the focus and fades at an edge with more past it.  What's playing at its foot is no longer cut off at the bottom.
-## 0.6.0 (alpha 295, 2026-12-08)
+- **[All] Picking subtitles inside a movie sticks**: a film with a forced English track and a full English one, both named English, turned the forced one back on whichever you picked, from the Subtitles menu or Plex's.  On an Android TV box the file's subtitles were also listed twice.
+- **[All] Turning on dialogue boost keeps the language you were hearing**: a movie or Plex title restarted through the audio converter on its first (default) sound track, which could be another language.  It now comes back on the same one.
+- **[All] Update notes read cleanly**: the "is out" and "What's new" boxes show where each change applies as a heading, not between asterisks, and leave out the downloads guide meant for GitHub.
+- **[Website] The stats page adds up every install**: LG TVs and boxes since counting began.
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 295
+### In alpha 295
 
 - **[All] Multiview fills the screen** (the side menu no longer shows beside it), and a box with no picture yet says so: "Tuning in…", "No picture from this channel" with how to try the next one, or "Add a channel".  No more broken-picture marks in empty boxes.  The hints have key caps, as on the other screens.
 - **[All] The first screen has an icon for each way in**, with the demo playlist second, right after the phone.  The PIN box has a lock over it.
