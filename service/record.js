@@ -35,7 +35,7 @@
      /record/ts/...                           live pause (timeshift.js)
    Plain ES5 and callbacks for Node 0.12 (webOS 4). */
 'use strict';
-var Dav = require('./recdav'), Rsmb = require('./recsmb');
+var Dav = require('./recdav'), Rsmb = require('./recsmb'), Fmt = require('./fmttools');
 var http = require('http'), cp = require('child_process'), fs = require('fs'), path = require('path'), URL_ = require('url'), TS = require('./timeshift'), Feed = require('./feed');
 
 var ROOTS = process.env.TIVIBRO_USB_DIR ? [process.env.TIVIBRO_USB_DIR] : ['/tmp/usb'];
@@ -1002,13 +1002,22 @@ function formatDrive(q) {
   if (!d) return { error: 'That drive isn\'t plugged in any more.' };
   var dk = diskOf(d.dir); if (!dk) return { error: 'TiviBro only formats USB drives, and this isn\'t one.' };
   if (Object.keys(run).length || Object.keys(TS._sessions || {}).length) return { error: 'Something is recording, downloading or paused on a drive.  Stop it first.' };
-  var need = ['umount', 'dd', 'sfdisk', 'luna-send', f.mk[0]].filter(function (n) { return !bin(n); });
-  if (need.length) return { error: 'This TV doesn\'t have ' + need.join(', ') + ', which formatting needs.' };
+  var need = ['umount', 'dd', 'luna-send'].filter(function (n) { return !bin(n); });
+  // sfdisk and the file system's mkfs: the TV's own, else TiviBro's (fmttools.js); missing ones are said below.
+  var lacking = ['sfdisk', f.mk[0]].filter(function (n) { return !bin(n) && Fmt.carried().indexOf(n) < 0; });
+  if (need.length || lacking.length) return { error: 'This TV doesn\'t have ' + need.concat(lacking).join(', ') + ', which formatting needs.' };
   var dev = '/dev/' + dk.disk, part = dev + '1', label = cleanLabel(q.label), big = dk.sizeMB > 2 * 1024 * 1024;
-  fmtJob = { status: 'running', name: d.name, disk: dk.disk, fs: q.fs, label: label, step: 'unmount', at: Date.now() };
+  fmtJob = { status: 'running', name: d.name, disk: dk.disk, fs: q.fs, label: label, step: 'prepare', at: Date.now() };
   note('info', 'formatting a USB drive', { drive: d.name, disk: dk.disk, sizeMB: dk.sizeMB, from: dk.fs, to: q.fs });
-  var lsend = bin('luna-send');
+  var lsend = bin('luna-send'), tool = {};
   var steps = [
+    // The partitioning and formatting programs found (or TiviBro's unpacked) before anything is touched.
+    { what: 'prepare', fn: function (cb) {
+      Fmt.tools(['sfdisk', f.mk[0]], function (missing, paths) {
+        if (missing.length) return cb('This TV doesn\'t have ' + missing.join(', ') + ', which formatting needs.');
+        tool = paths; note('info', 'formatting tools', { sfdisk: paths.sfdisk, mkfs: paths[f.mk[0]] }); cb();
+      });
+    } },
     // webOS's own eject first (PDM: every copy unmounted cleanly, and it knows the drive was let go of, so plugging it
     // back in below brings no "unplug USB storage safely" warning).
     { what: 'unmount', fn: function (cb) { pdmEject(lsend, d.dir, function () { cb(); }); } },
@@ -1021,9 +1030,9 @@ function formatDrive(q) {
        also reads the drive's last sectors, and a cheap stick on a C2 dropped off the USB bus right there. */
     { what: 'wipe', args: [bin('dd'), 'if=/dev/zero', 'of=' + dev, 'bs=1048576', 'count=8', 'conv=fsync'] },
     // One partition over the whole drive: MBR up to 2 TB, GPT past it (Microsoft basic data either way).
-    { what: 'partition', args: [bin('sfdisk'), '-q', dev], input: big ? 'label: gpt\nstart=2048, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7\n' : 'label: dos\nstart=2048, type=' + f.type + '\n' },
+    { what: 'partition', argsFn: function () { return [tool.sfdisk, '-q', dev]; }, input: big ? 'label: gpt\nstart=2048, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7\n' : 'label: dos\nstart=2048, type=' + f.type + '\n' },
     { what: 'wait', wait: part },
-    { what: 'format', args: [bin(f.mk[0])].concat(f.mk.slice(1)).concat([label, part]) },
+    { what: 'format', argsFn: function () { return [tool[f.mk[0]]].concat(f.mk.slice(1)).concat([label, part]); } },
     // As if it were plugged in again, so webOS mounts it: done when it's mounted, else the app says to replug it.
     { what: 'mount', fn: function (cb) { replug(dk.disk, part, function (ok) { fmtJob.mounted = ok; cb(); }); } }
   ];
@@ -1038,7 +1047,7 @@ function formatDrive(q) {
     fmtJob.step = s.what;
     if (s.wait) { var n = 0; return (function look() { if (fs.existsSync(s.wait)) return next(); if (++n > 40) return stop('the new partition didn\'t show up'); setTimeout(look, 250); })(); }
     if (s.fn) return s.fn(function (e) { if (e) return stop(e); next(); });
-    step(s.args, s.input, function (e) { if (e) return stop(e); next(); });
+    step(s.argsFn ? s.argsFn() : s.args, s.input, function (e) { if (e) return stop(e); next(); });
   })();
   function stop(why) { fmtJob.status = 'failed'; fmtJob.error = why; fmtJob.endedAt = Date.now(); note('warn', 'formatting a USB drive failed', { drive: d.name, step: fmtJob.step, e: why }); }
   return fmtJob;
@@ -1158,7 +1167,7 @@ function serveFile(req, res, ALLOW, r, part) {
 /* ---------- the agent (rooted TVs) ---------- */
 /* Raised whenever record-agent.js or what it runs changes in a way an old agent would miss (2: it keeps the helper up
    for the phone app; 3: recordings filed for media servers, Convert to MP4; 4: recording to a WebDAV share; 5: to a Windows share, and live pause there; 6: subtitle files on a USB drive; 7: a pause's redirected connection closed when it stops; 8: the USB partition to use, POST /record/drive).  The version can't tell: every alpha is 0.6.0 to the helper. */
-var AGENT_REV = 9;   // 9: downloads and formatting
+var AGENT_REV = 10;   // 9: downloads and formatting; 10: TiviBro's own formatting tools
 function agentUp(cb) {
   var r = http.get({ hostname: '127.0.0.1', port: AGENT_PORT, path: '/record/ping', headers: { 'X-TiviBro-Ctl': agentKey() } }, function (res) {
     var b = ''; res.on('data', function (d) { b += d; });

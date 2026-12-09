@@ -6,6 +6,7 @@
 
 - **[All] Downloads say how long is left, and a failed one can be tried again**: Recordings shows each download's speed and about how long is left, and a download that failed or was cancelled has Try the download again in its options.  Each download says which playlist it's from, and USB drives are named by their maker and size, not only sda1.
 - **[All] Movies and Shows know what you downloaded**: a downloaded movie or episode's options play its copy from Recordings (no provider connection), and one on its way says so instead of offering to download it again.
+- **[LG webOS] Format a USB drive as exFAT, NTFS or FAT32 on any rooted TV**: TiviBro brings its own formatting tools for a TV whose webOS lacks one (some couldn't make FAT32).
 
 ## 0.6.0 (alpha 299, 2026-12-09)
 

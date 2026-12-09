@@ -1,0 +1,117 @@
+name: fmt
+
+# Builds the drive formatting tools TiviBro's recording agent uses on rooted LG TVs whose webOS lacks one (Settings >
+# Recording > Format a USB drive): sfdisk (util-linux), mkfs.exfat (exfatprogs), mkntfs (ntfs-3g) and mkfs.vfat
+# (dosfstools), static for 32- and 64-bit ARM (scripts/fmt/build.sh), and tests each on a disk image under qemu.
+# Manual only: run it from the Actions tab.  It publishes a pre-release (never "latest") with the programs, the GPL
+# texts and the exact sources.  Then copy the SHA-256 of each .gz into service/fmttools.js.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create or update
+        required: true
+        default: fmt-1-tb1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fmt-${{ github.event.inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  CACHE_DIR: ${{ github.workspace }}/.fmt-cache
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install host tools
+        # Cross binutils for strip, qemu-user to run the ARM builds, blkid to read back what they made.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            binutils-arm-linux-gnueabihf binutils-aarch64-linux-gnu qemu-user util-linux xz-utils
+
+      - name: Cache toolchain and sources
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ env.CACHE_DIR }}/zig-0.*
+            ${{ env.CACHE_DIR }}/fmt-src
+          key: fmt-toolchain-${{ hashFiles('scripts/fmt/build.sh') }}
+          restore-keys: fmt-toolchain-
+
+      - name: Build
+        run: bash scripts/fmt/build.sh all "$RUNNER_TEMP/out"
+
+      - name: Test on disk images (under qemu)
+        run: bash scripts/fmt/build.sh test all "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fmt
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+
+  release:
+    name: Publish ${{ github.event.inputs.tag }}
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: fmt
+          path: parts
+
+      - name: Assemble release files
+        run: |
+          set -euo pipefail
+          mkdir dist
+          for a in armv7 aarch64; do
+            for p in sfdisk mkfs.exfat mkntfs mkfs.vfat; do
+              gzip -9 -n -c "parts/$p-$a" > "dist/$p-$a.gz"
+            done
+          done
+          curl -fsSL --retry 3 -o dist/COPYING.GPLv2 https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+          curl -fsSL --retry 3 -o dist/COPYING.GPLv3 https://www.gnu.org/licenses/gpl-3.0.txt
+          {
+            echo "Drive formatting tools for TiviBro (Format a USB drive on rooted LG TVs), release $TAG"
+            echo "Built by .github/workflows/fmt.yml from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
+            echo "Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            for a in armv7 aarch64; do
+              echo
+              echo "------------------------------------------------------------------------"
+              cat "parts/SOURCE-fmt-$a.txt"
+            done
+          } > dist/SOURCE.txt
+          ( cd dist && sha256sum -- * > SHA256SUMS )
+          cat dist/SHA256SUMS
+
+      - name: Create or update the release
+        run: |
+          set -euo pipefail
+          cat > notes.md <<EOF
+          Drive formatting tools: sfdisk (util-linux), mkfs.exfat (exfatprogs), mkntfs (ntfs-3g) and mkfs.vfat (dosfstools),
+          static for 32- and 64-bit ARM.  TiviBro's recording agent uses them on rooted LG TVs whose webOS lacks one, to
+          format a USB drive as exFAT, NTFS or FAT32.  This is not an app release: TiviBro carries them.
+
+          Sources and versions: \`SOURCE.txt\`.  Licences: \`COPYING.GPLv2\`, \`COPYING.GPLv3\`.  Checksums: \`SHA256SUMS\`.
+          EOF
+          TITLE="Drive formatting tools for TiviBro"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
+          fi
