@@ -141,7 +141,12 @@ var Recordings = (function () {
   function seen(r) { var p = Record.posOf(r.id), d = r.dur || (p && p.d) || 0; return p && d ? U.clamp(p.t / d, 0, 1) : 0; }
   // A download's progress: "45% of 2.1 GB", or what has come so far when the provider gave no size.
   // A download's progress, or that it waits its turn (the helper downloads one at a time).
-  function dlSays(r) { if (r.waiting) return T('Waiting: one download at a time'); return r.total ? T('{n}% of {x}', { n: Math.floor((r.bytes || 0) * 100 / r.total), x: Record.sizeOf(r.total) }) : T('{x} so far', { x: Record.sizeOf(r.bytes || 0) }); }
+  function dlSays(r) {
+    if (r.waiting) return T('Waiting: one download at a time');
+    var got = r.total ? T('{n}% of {x}', { n: Math.floor((r.bytes || 0) * 100 / r.total), x: Record.sizeOf(r.total) }) : T('{x} so far', { x: Record.sizeOf(r.bytes || 0) });
+    // How fast it comes, as the helper measures it (issue #331): "45% of 2.1 GB, 24.3 Mbps".
+    return r.rate > 0 ? got + ', ' + T('{x} Mbps', { x: (r.rate * 8 / 1e6).toFixed(1) }) : got;
+  }
   function subOf(r) {
     var bits = [Record.whenOf(r)];
     if (r.channel && r.channel !== r.title) bits.push(r.channel);

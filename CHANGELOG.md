@@ -5,6 +5,10 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[All] Faster channel changes with dialogue boost, night mode or even volume** (discussion #330): a live channel starts straight through the audio converter instead of playing first as it is and then starting again converted, and the converter looks at a live stream for 2 seconds before it starts instead of 5.
+- **[All] Movies and shows play from the right playlist** (#323): with a default playlist that has no movies or shows (an M3U list) and another that has them, every title was asked of the default one and played a black screen.
+- **[All] "Every app start" also counts when you come back** (#324): TVs keep TiviBro in the background, so a real start is rare.  Back after half an hour or more, a channel list over an hour old is read again.
+- **[All] Downloads show their speed** (#331): Recordings says how fast each download comes, for example "45% of 2.1 GB, 24.3 Mbps", and the drive gets the file in bigger pieces.
+- **[LG webOS] No error after a channel change on older TVs** (#326): a late statistics report from TiviBro's live TV player no longer throws.
 
 ## 0.6.0 (alpha 296, 2026-12-08)
 

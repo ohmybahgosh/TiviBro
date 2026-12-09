@@ -1133,10 +1133,27 @@ var App = (function () {
   document.addEventListener('freeze', function () { if (ready && !hiddenAt) hiddenAt = Date.now(); });
   document.addEventListener('resume', function () { if (ready && !document.hidden) cameBack(hiddenAt ? Date.now() - hiddenAt : 0); });
   function relaunched() { if (ready && !document.hidden) cameBack(Date.now() - (hiddenAt || UI.lastInput || Date.now())); }
+  /* Update the channel list "every app start" when webOS only brings TiviBro back (issue #324: a list 20 hours old on
+     a TV that keeps apps in the background, so a real start is rare).  Back after 30 minutes or more away, a list
+     loaded over an hour ago counts as a start: the first playlist and any other set that way read again. */
+  var BACK_AWAY = 30 * 60e3, BACK_OLD = 3600e3;
+  function backDue(away) {
+    if (!ready || !(away >= BACK_AWAY)) return;
+    var old = function (at) { return Date.now() - (at || 0) > BACK_OLD; }, p = Store.playlist;
+    if (+p.plRefresh === -1 && old((Library.main || Library.data).at)) {
+      Log.info('app', 'Back after ' + Math.round(away / 60e3) + ' min: updating the channel list, as set for every start');
+      setTimeout(function due() { if (busyTV()) { setTimeout(due, 60000); return; } refresh(false); }, 15000);
+    }
+    Library.otherIds().forEach(function (id) {
+      var o = Store.byId(id), d = Library.partOf(id);
+      if (o && d && +o.plRefresh === -1 && old(d.at) && otherQ.indexOf(id) < 0) { otherQ.push(id); setTimeout(nextOther, 20000); }
+    });
+  }
   // Back in front after [away] ms: Who's watching when it's due (profiles.js relock), then what played.
   function cameBack(away) {
     var was = wasPlaying;
     hiddenAt = 0; wasPlaying = false;
+    backDue(away);
     if (typeof Profiles !== 'undefined' && Profiles.relock(away, function (same) { if (!was) return; if (same) Player.resume(); else Views.stopAll(); })) return;
     if (was) Player.resume();
   }

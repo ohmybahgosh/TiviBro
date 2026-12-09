@@ -159,7 +159,7 @@ function lengthOf(r) {
 function pub(r) {
   return { id: r.id, title: r.title, channel: r.channel, start: r.start, end: r.end, status: r.status, bytes: r.bytes || 0, parts: (r.parts || []).length,
     kind: r.kind || '', error: r.error || '', drive: r.driveName || '', startedAt: r.startedAt || 0, gaps: r.gaps || 0, dur: lengthOf(r), endedAt: r.endedAt || 0, logo: r.logo || '', key: r.key || '', desc: r.desc || '', ep: r.ep || '', meta: r.meta || null,
-    rule: r.rule || '', epk: r.epk || '', dl: r.dl ? r.dlKind || 'movie' : '', total: r.total || 0, waiting: !!(r.dl && r.status === 'recording' && !run[r.id]),
+    rule: r.rule || '', epk: r.epk || '', dl: r.dl ? r.dlKind || 'movie' : '', total: r.total || 0, rate: r.dl && r.status === 'recording' && run[r.id] ? r.rate || 0 : 0, waiting: !!(r.dl && r.status === 'recording' && !run[r.id]),
     where: isDav(r) ? 'share' : r.parts && r.parts.length ? 'usb' : '', net: isDav(r) && /^smb:/.test(String(r.davAddr || '')) ? 'smb' : '', conv: r.conv ? { running: !!r.conv.running, pct: r.conv.pct || 0, done: r.conv.done || '', error: r.conv.error || '' } : null, folder: r.parts && r.parts[0] ? path.dirname(r.parts[0]).split(FOLDER).pop().replace(/^\//, '') : '' };
 }
 /* The drive's room (df, in the background: storage.js dfOf): free and total MB, -1 until df has answered.  Never
@@ -801,7 +801,8 @@ function dlOut(r, R) {
     return;
   }
   if (!r.parts.length) r.parts = [path.join(R.dir, '.' + r.id + (R.media ? '.part.' + r.kind : '.' + r.kind + '.part'))];
-  R.out = fs.createWriteStream(r.parts[0], { flags: 'a' }); R.partBytes = r.bytes || 0;
+  // A 1 MB buffer: the provider's pieces reach the drive in fewer, bigger writes (a USB stick takes small ones slowly).
+  R.out = fs.createWriteStream(r.parts[0], { flags: 'a', highWaterMark: 1 << 20 }); R.partBytes = r.bytes || 0;
   R.out.on('error', function (e) { fail(r, e.code === 'EFBIG' ? 'the drive is FAT32, which holds files up to 4 GB: format it as exFAT or NTFS' : driveError(e)); });
 }
 /* One request, from the bytes already on the drive.  A server that ignores the Range starts the file over. */
@@ -831,6 +832,7 @@ function dlFrom(r, R) {
     res.on('data', function (c) {
       if (R.stopped || my !== R.att) return;
       r.bytes += c.length;
+      dlRate(r, R);
       if (!R.out.write(c)) { res.pause(); (R.out.drain ? R.out.drain.bind(R.out) : R.out.once.bind(R.out, 'drain'))(function () { res.resume(); }); }
     });
     var cut = false;
@@ -847,6 +849,16 @@ function dlFrom(r, R) {
     });
     res.on('error', function (e2) { again(e2.message); });
   }, null, from > 0 ? { Range: 'bytes=' + from + '-' } : null);
+}
+/* How fast it comes (issue #331, "very slow downloads": the provider, the network or the drive?): bytes a second over
+   the last 5 seconds or more, in r.rate for the Recordings screen and noted in the log once a minute. */
+function dlRate(r, R) {
+  var now = Date.now();
+  if (!R.rateAt) { R.rateAt = now; R.rateBytes = r.bytes; return; }
+  if (now - R.rateAt < 5000) return;
+  r.rate = Math.round((r.bytes - R.rateBytes) * 1000 / (now - R.rateAt));
+  R.rateAt = now; R.rateBytes = r.bytes;
+  if (!R.rateSaid || now - R.rateSaid > 60000) { R.rateSaid = now; note('info', 'download speed', { title: r.title, kbps: Math.round(r.rate * 8 / 1000), mb: Math.round(r.bytes / 1048576) }); }
 }
 function dlRetry(r, R, why) {
   if (R.stopped) return;

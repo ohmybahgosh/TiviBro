@@ -55,3 +55,7 @@ A frame of another codec than the stream's sound (issue #247): `dispatchAudioIni
 settings from `null` when a frame's codec didn't match the one the stream started with (an E-AC-3 channel sending
 one frame of something else), and threw "Cannot read property 'frame_size' of null".  The AAC, AC-3 and E-AC-3
 branches now return without an init segment for such a frame (`if(!i)return;` and the same for `a` and `s`).
+
+A statistics report after destroy (issue #326, webOS 4): the transmuxing controller's report timer could fire once more after
+the controller let go of its loader, and `_reportStatisticsInfo` read `this._ioctl.currentURL` from null ("Cannot read property
+'currentURL' of null").  It now returns at once when there is no loader.
