@@ -8,6 +8,8 @@
 - **[All] A volume for each channel**: Hold OK on a channel > Volume… (or ⋯ > Volume… on a channel in the web editor and the phone app's editor) brings one that's louder than the rest down a few steps, whenever it plays.
 - **[All] Stop playback when nobody is watching**: Settings > Playback asks Still watching? after 2 to 6 hours with no button pressed and stops a minute later, freeing your provider's connection.  Off unless you pick a time.
 - **[All] Incognito**: Settings > Playback turns off remembering what you watch (Recent, the last channel, search history, resume points, watched marks and Trakt) until you turn it off.
+- **[All] Save a catch-up programme to Recordings**: Hold OK on a programme that has been on (a channel with catch-up) > Save to Recordings downloads it and files it like a recording, by its show and the day it was on.
+- **[All] Guide time shown**: Settings > Appearance picks how many hours fit across the guide, 1½ to 4.  Holding ◀ or ▶ in the guide now moves a day at a time after a couple of seconds.
 
 ## 0.6.0 (alpha 297, 2026-12-09)
 

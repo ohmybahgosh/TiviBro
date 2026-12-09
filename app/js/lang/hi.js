@@ -3875,5 +3875,12 @@ I18n.add('hi', {
   "{n} boxes": ["{n} बॉक्स", "{n} बॉक्स"],
   "{x} is quieter now, whenever it plays": "{x} अब हर बार चलने पर धीमा है",
   "{x} plays at the TV's volume": "{x} टीवी की आवाज़ पर चलता है",
-  "That channel isn't in the lists the TV has open now.": "यह चैनल उन सूचियों में नहीं है जो टीवी पर अभी खुली हैं।"
+  "That channel isn't in the lists the TV has open now.": "यह चैनल उन सूचियों में नहीं है जो टीवी पर अभी खुली हैं।",
+  "Couldn't save it": "सेव नहीं हो सका",
+  "Guide time shown": "गाइड में दिखने वाला समय",
+  "How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.": "गाइड की चौड़ाई में कितने घंटे आते हैं।  कम घंटे हर कार्यक्रम के नाम को ज़्यादा जगह देते हैं; ज़्यादा घंटे आगे तक दिखाते हैं।  ◀ या ▶ कुछ सेकंड दबाए रखने पर एक-एक दिन आगे बढ़ता है।",
+  "Save to Recordings": "रिकॉर्डिंग में सेव करें",
+  "Saving \"{x}\" to Recordings": "\"{x}\" रिकॉर्डिंग में सेव हो रहा है",
+  "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "इस चैनल का कैच-अप टुकड़ों (HLS) में आता है, जिन्हें अभी सेव नहीं किया जा सकता",
+  "catch-up, downloaded like a movie": "कैच-अप, फ़िल्म की तरह डाउनलोड"
 });

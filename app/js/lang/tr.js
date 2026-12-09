@@ -3888,5 +3888,12 @@ I18n.add('tr', {
   "{n} boxes": ["{n} kutu", "{n} kutu"],
   "{x} is quieter now, whenever it plays": "{x} artık her açıldığında daha kısık",
   "{x} plays at the TV's volume": "{x} TV'nin sesiyle çalıyor",
-  "That channel isn't in the lists the TV has open now.": "Bu kanal TV'de şu an açık olan listelerde yok."
+  "That channel isn't in the lists the TV has open now.": "Bu kanal TV'de şu an açık olan listelerde yok.",
+  "Couldn't save it": "Kaydedilemedi",
+  "Guide time shown": "Rehberde gösterilen süre",
+  "How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.": "Rehberin genişliğine kaç saat sığacağı.  Daha az, her programın adına daha çok yer açar; daha çok, daha ileriyi gösterir.  ◀ veya ▶ birkaç saniye basılı tutulunca birer gün ilerler.",
+  "Save to Recordings": "Kayıtlara kaydet",
+  "Saving \"{x}\" to Recordings": "\"{x}\" Kayıtlara kaydediliyor",
+  "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Bu kanalın geçmiş yayınları parça parça (HLS) geliyor, bunlar henüz kaydedilemiyor",
+  "catch-up, downloaded like a movie": "geçmiş yayın, film gibi indirilir"
 });

@@ -3875,5 +3875,12 @@ I18n.add('hr', {
   "{n} boxes": ["{n} okvir", "{n} okvira", "{n} okvira"],
   "{x} is quieter now, whenever it plays": "{x} je sad tiši kad god se gleda",
   "{x} plays at the TV's volume": "{x} svira glasnoćom televizora",
-  "That channel isn't in the lists the TV has open now.": "Taj kanal nije na popisima koje televizor sada ima otvorene."
+  "That channel isn't in the lists the TV has open now.": "Taj kanal nije na popisima koje televizor sada ima otvorene.",
+  "Couldn't save it": "Spremanje nije uspjelo",
+  "Guide time shown": "Vrijeme prikazano u vodiču",
+  "How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.": "Koliko sati stane u širinu vodiča.  Manje daje više mjesta imenu svake emisije, više pokazuje dalje unaprijed.  Držanje ◀ ili ▶ nekoliko sekundi ide po jedan dan.",
+  "Save to Recordings": "Spremi u Snimke",
+  "Saving \"{x}\" to Recordings": "\"{x}\" se sprema u Snimke",
+  "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Naknadno gledanje ovog kanala dolazi u dijelovima (HLS), koji se još ne mogu spremiti",
+  "catch-up, downloaded like a movie": "naknadno gledanje, preuzeto kao film"
 });

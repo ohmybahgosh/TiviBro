@@ -446,7 +446,7 @@ function epOf(r) { var m = /S(\d{1,3})\s*E(\d{1,4})/i.exec(r.ep || ''); return m
 function isMovie(r) { if (r.dlKind) return r.dlKind === 'movie'; var m = metaOf(r); return !!m && !r.ep && !/show|season|episode|tv/i.test(m.kind || ''); }   // a download says what it is
 function pad2(x) { return (x < 10 ? '0' : '') + x; }
 function libPlace(r) {
-  var m = metaOf(r), d = new Date(r.startedAt || r.start || Date.now());
+  var m = metaOf(r), d = new Date(r.airedAt || r.startedAt || r.start || Date.now());
   var date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   if (isMovie(r)) {
     m = m || { year: r.year };
@@ -745,10 +745,14 @@ function dlNext() {
 }
 function addDownload(q) {
   var now = Date.now(), ext = String(q.ext || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'mp4';
-  var r = { id: newId(), dl: true, dlKind: q.kind === 'episode' ? 'episode' : 'movie', url: String(q.url), kind: ext, title: String(q.title || 'Download').slice(0, 200),
+  /* kind: 'movie', 'episode', or 'programme' (a catch-up programme saved to Recordings: filed by its channel's show
+     and the time it was on, airedAt, like a recording). */
+  var dk = q.kind === 'episode' || q.kind === 'programme' ? q.kind : 'movie';
+  var r = { id: newId(), dl: true, dlKind: dk, url: String(q.url), kind: ext, title: String(q.title || 'Download').slice(0, 200),
     ep: String(q.ep || '').slice(0, 40), year: /^\d{4}$/.test(String(q.year || '')) ? String(q.year) : '', channel: String(q.from || '').slice(0, 200), desc: String(q.desc || '').slice(0, 1500),
     logo: String(q.logo || '').slice(0, 500), meta: cleanMeta(q.meta), start: now, end: now + 365 * 86400000, status: 'recording', drive: q.drive ? String(q.drive) : '',
     dest: q.dest === 'share' ? 'share' : '', bytes: 0, parts: [] };
+  if (dk === 'programme') { r.airedAt = +q.aired > 0 ? +q.aired : 0; r.key = String(q.key || '').slice(0, 200); }
   load().recs.push(r); save();
   dlNext();
   return r;

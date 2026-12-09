@@ -3958,5 +3958,12 @@ I18n.add('ru', {
   "{n} boxes": ["{n} окно", "{n} окна", "{n} окон"],
   "{x} is quieter now, whenever it plays": "{x} теперь звучит тише при каждом просмотре",
   "{x} plays at the TV's volume": "{x} звучит с громкостью телевизора",
-  "That channel isn't in the lists the TV has open now.": "Этого канала нет в списках, открытых сейчас на телевизоре."
+  "That channel isn't in the lists the TV has open now.": "Этого канала нет в списках, открытых сейчас на телевизоре.",
+  "Couldn't save it": "Не удалось сохранить",
+  "Guide time shown": "Время в телегиде",
+  "How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.": "Сколько часов помещается по ширине телегида.  Меньше даёт больше места названию передачи, больше показывает дальше вперёд.  Если удерживать ◀ или ▶ пару секунд, переход идёт по дню.",
+  "Save to Recordings": "Сохранить в Записи",
+  "Saving \"{x}\" to Recordings": "\"{x}\" сохраняется в Записи",
+  "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Архив этого канала приходит кусками (HLS), их пока нельзя сохранить",
+  "catch-up, downloaded like a movie": "архив, скачивается как фильм"
 });

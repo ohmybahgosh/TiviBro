@@ -3804,8 +3804,12 @@ var Guide = (function () {
 
   /* Guide row size (Settings > Guide): taller rows with bigger text, for smaller TVs and across the room. */
   var ROW_SIZES = { m: 100, l: 112, xl: 124 }, GROUP_ROWS = { m: 70, l: 78, xl: 86 }, built = false;
-  // Builds the guide's rows and sizes them for the screen and the Guide row size setting.
+  // How much time the guide shows across (Settings > Appearance > Guide time shown): 1.5 to 4 hours, 2.5 unless chosen.
+  var SPANS = [1.5, 2, 2.5, 3, 4];
+  function span() { var h = +Store.settings.guideSpan; return SPANS.indexOf(h) >= 0 ? h * 3600e3 : 2.5 * 3600e3; }
+  // Builds the guide's rows and sizes them for the screen and the Guide row size and Guide time shown settings.
   function build() {
+    WIN = span();
     ROW = ROW_SIZES[Store.settings.guideRows] || 100;
     VIS = Math.max(3, Math.floor(body.clientHeight / ROW) || 6);
     PXW = (body.clientWidth || 1808) - CHW;
@@ -4227,7 +4231,7 @@ var Guide = (function () {
     slideFrom = null;
     for (var i = 0; i < rows.length; i++) drawRow(rows[i], top + i);
     moreDown();
-    var tk = t0 + '|' + CHW + '|' + new Date().toDateString() + (ext ? '|s' : '');
+    var tk = t0 + '|' + CHW + '|' + WIN + '|' + new Date().toDateString() + (ext ? '|s' : '');      // WIN: Guide time shown changed
     if (timesKey !== tk) {
       timesKey = tk;
       if (!timesIn) { timesIn = U.el('div', 'gtin'); timesEl.appendChild(timesIn); }
@@ -4623,6 +4627,13 @@ var Guide = (function () {
     draw();
     flashJump(t);
   }
+  // A whole day on, or back (a held Left or Right): the same time that day, where the guide or catch-up has it.
+  var DAY_HOLD = 2500, dayAt = 0;
+  function dayJump(dir) {
+    var was = focusT;
+    jumpTo(focusT + dir * 86400e3);
+    if (Math.abs(focusT - was) < 3600e3) U.toast(dir > 0 ? 'That is as far as the guide goes' : 'The guide goes no further back here');
+  }
   // Rewind and Fast-forward: a screen of the guide at a time.
   function screenJump(dir) {
     var was = focusT, c = list[sel];
@@ -4708,6 +4719,11 @@ var Guide = (function () {
     var pvc = previewing();
     if (pvc && !isPlaying(c)) items.push({ label: T('Watch {x} fullscreen', { x: L.name(pvc) }), sub: T('in the window now'), icon: 'full', action: function () { Views.goFull(); } });
     if (h.p && h.p.e <= now && c.arch) items.push({ label: 'Replay this programme', icon: 'replay', action: function () { Views.playCatchup(c, h.p, 0); } });
+    // A programme that has been on, kept: its catch-up saved to Recordings (record.js saveCatchup).
+    if (h.p && h.p.e <= now && c.arch && typeof Record !== 'undefined' && Record.saveCatchup && Net.active) items.push({ label: 'Save to Recordings', icon: 'rec', sub: T('catch-up, downloaded like a movie'), action: function () {
+      var p = h.p;
+      Record.saveCatchup(c, p).then(function () { U.toast(T('Saving "{x}" to Recordings', { x: p.t || L.name(c) }), 4000); }, function (e) { U.toast(e && e.message || T('Couldn\'t save it'), 6000); });
+    } });
     items.push({ label: 'Watch fullscreen', icon: 'full', action: function () { if (isPlaying(c)) Views.goFull(); else Views.startChannel(c, false, Views.goFull); } });
     if (!isPlaying(c)) items.push({ label: 'Play in the window', icon: 'window', action: function () { preview(c, true); } });
     if (h.p && h.p.s <= now && h.p.e > now && c.arch) items.push({ label: 'Watch from the start', icon: 'start', sub: 'catch-up', action: function () { Views.playCatchup(c, h.p, 0); } });
@@ -4916,6 +4932,9 @@ var Guide = (function () {
       var ms2 = heldFor(a), t = Date.now();
       // A Left still held after the first press: a hold, so the groups it was about to open don't.
       if (ms2 > 0 && leftTap) { clearTimeout(leftTap); leftTap = 0; }
+      /* Held past two and a half seconds: a day at a time (the same time the next or previous day), about one a
+         second, as far as the guide or the channel's catch-up goes. */
+      if (ms2 > DAY_HOLD) { if (t - dayAt < 900) return true; dayAt = t; dayJump(a === 'right' ? 1 : -1); return true; }
       if (ms2 > 0 && ms2 < 1000 && t - stepAt < 120) return true;
       stepAt = t;
       if (a === 'right') moveTime(1);

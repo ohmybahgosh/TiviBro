@@ -3875,5 +3875,12 @@ I18n.add('uk', {
   "{n} boxes": ["{n} вікно", "{n} вікна", "{n} вікон"],
   "{x} is quieter now, whenever it plays": "{x} тепер звучить тихіше щоразу",
   "{x} plays at the TV's volume": "{x} звучить з гучністю телевізора",
-  "That channel isn't in the lists the TV has open now.": "Цього каналу немає в списках, відкритих зараз на телевізорі."
+  "That channel isn't in the lists the TV has open now.": "Цього каналу немає в списках, відкритих зараз на телевізорі.",
+  "Couldn't save it": "Не вдалося зберегти",
+  "Guide time shown": "Час у телегіді",
+  "How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.": "Скільки годин уміщується по ширині телегіда.  Менше дає більше місця назві передачі, більше показує далі вперед.  Якщо утримувати ◀ або ▶ кілька секунд, перехід іде по дню.",
+  "Save to Recordings": "Зберегти в Записи",
+  "Saving \"{x}\" to Recordings": "\"{x}\" зберігається в Записи",
+  "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Архів цього каналу надходить частинами (HLS), їх поки не можна зберегти",
+  "catch-up, downloaded like a movie": "архів, завантажується як фільм"
 });

@@ -3875,5 +3875,12 @@ I18n.add('ar', {
   "{n} boxes": ["{n} مربع", "{n} مربع", "{n} مربعان", "{n} مربعات", "{n} مربعًا", "{n} مربع"],
   "{x} is quieter now, whenever it plays": "{x} أخفض الآن في كل مرة يُشغَّل فيها",
   "{x} plays at the TV's volume": "{x} يعمل بمستوى صوت التلفاز",
-  "That channel isn't in the lists the TV has open now.": "هذه القناة ليست في القوائم المفتوحة على التلفاز الآن."
+  "That channel isn't in the lists the TV has open now.": "هذه القناة ليست في القوائم المفتوحة على التلفاز الآن.",
+  "Couldn't save it": "تعذّر الحفظ",
+  "Guide time shown": "الوقت المعروض في الدليل",
+  "How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.": "كم ساعة تتسع في عرض الدليل.  الأقل يعطي اسم كل برنامج مساحة أكبر، والأكثر يعرض وقتًا أبعد.  الضغط المستمر على ◀ أو ▶ لثانيتين ينتقل يومًا كاملًا في كل مرة.",
+  "Save to Recordings": "حفظ في التسجيلات",
+  "Saving \"{x}\" to Recordings": "جارٍ حفظ \"{x}\" في التسجيلات",
+  "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "يأتي البث المؤجل لهذه القناة على أجزاء (HLS) لا يمكن حفظها بعد",
+  "catch-up, downloaded like a movie": "بث مؤجل، يُنزَّل مثل فيلم"
 });

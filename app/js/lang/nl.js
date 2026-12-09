@@ -3888,5 +3888,12 @@ I18n.add('nl', {
   "{n} boxes": ["{n} vak", "{n} vakken"],
   "{x} is quieter now, whenever it plays": "{x} is nu zachter, elke keer dat hij speelt",
   "{x} plays at the TV's volume": "{x} speelt op het volume van de tv",
-  "That channel isn't in the lists the TV has open now.": "Die zender staat niet in de lijsten die de tv nu open heeft."
+  "That channel isn't in the lists the TV has open now.": "Die zender staat niet in de lijsten die de tv nu open heeft.",
+  "Couldn't save it": "Kon het niet bewaren",
+  "Guide time shown": "Zichtbare tijd in de gids",
+  "How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.": "Hoeveel uur er in de breedte van de gids past.  Minder geeft elk programma meer ruimte voor zijn naam; meer laat verder vooruit zien.  ◀ of ▶ een paar seconden vasthouden gaat per dag verder.",
+  "Save to Recordings": "Bewaren in Opnames",
+  "Saving \"{x}\" to Recordings": "\"{x}\" wordt bewaard in Opnames",
+  "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "Terugkijken op deze zender komt in stukjes (HLS), die nog niet bewaard kunnen worden",
+  "catch-up, downloaded like a movie": "terugkijken, gedownload als een film"
 });

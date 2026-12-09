@@ -291,12 +291,23 @@ var Record = (function () {
     return api('/record/download', { dest: dest(), url: Net.wrap(o.url, { pl: pl, always: true }), kind: o.kind === 'episode' ? 'episode' : 'movie', title: o.title, year: o.year || '', ep: o.ep || '',
       ext: o.ext || (/\.([a-z0-9]{2,4})(\?|$)/i.exec(o.url) || [])[1] || 'mp4', from: (pl && pl.name) || '', meta: o.meta || null, desc: o.desc || '' }).then(function (r) { list().catch(function () {}); return r; });
   }
+  /* A catch-up programme saved to Recordings (the guide's Hold OK on one that has been on): its catch-up stream
+     downloaded like a movie, filed like a recording of it (its show's folder, the day and time it was on).  A
+     channel whose catch-up comes as HLS pieces can't be saved this way: said at once. */
+  function saveCatchup(ch, p) {
+    var url = ch && p && typeof Source !== 'undefined' ? Source.catchupUrl(ch, p.s, p.e) : '';
+    if (!url) return Promise.reject(new Error(T('This channel has no catch-up')));
+    if (/\.m3u8(\?|$)/i.test(url)) return Promise.reject(new Error(T('This channel\'s catch-up comes in pieces (HLS), which can\'t be saved yet')));
+    var pl = Store.plOf ? Store.plOf(ch) : Store.playlist;
+    return api('/record/download', { dest: dest(), url: Net.wrap(url, { pl: pl, always: true }), kind: 'programme', title: p.t || Library.name(ch), aired: p.s, key: ch.k,
+      ext: 'ts', from: Library.name(ch), desc: String(p.d || '').slice(0, 1500), logo: ch.logo || '' }).then(function (r) { list().catch(function () {}); return r; });
+  }
   // Formatting a USB drive (a rooted TV): what can be formatted and the last job; and starting one (it erases the drive).
   function formatInfo() { return api('/record/format'); }
   function format(name, fs) { return api('/record/format', { name: name, fs: fs }); }
   // Subtitle files on a USB drive (subs.js Load a subtitle file): 'browse' { path } or 'get' { path, lang }.
   function subs(op, body) { return api('/record/subs/' + (op === 'get' ? 'get' : 'browse'), body || {}); }
-  return { get recs() { return last.recs; }, formatInfo: formatInfo, format: format, download: download, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
+  return { get recs() { return last.recs; }, formatInfo: formatInfo, format: format, download: download, saveCatchup: saveCatchup, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
     scheduleRaw: scheduleRaw, ruleOp: ruleOp, limitOf: limitOf, overlapping: overlapping, guard: guard, padB: padB, padA: padA, get rules() { return rules; },
     get recs() { return last.recs; } };
 })();

@@ -68,6 +68,15 @@ const until = async (f, ms) => { for (let t = 0; t < (ms || 5000); t += 50) { if
   const ef = path.join(drive, 'TiviBro Recordings', 'TV', 'Harbour', 'Harbour - s01e02.mp4');
   ok('an episode goes in TV/<Show>/ as "Show - s01e02"', x.status === 'done' && fs.existsSync(ef) && fs.statSync(ef).size === file.length, JSON.stringify(x));
 
+  // A catch-up programme saved to Recordings: filed like a recording, by its show and the day and time it was on.
+  const aired = new Date(2026, 11, 7, 20, 30).getTime();
+  r = await call('POST', '/record/download', { url: base + '/norange.mp4', title: 'Evening News', kind: 'programme', aired, key: 'x12', ext: 'ts', from: 'News One' });
+  const id3 = r.j.id;
+  await until(() => false, 1200);
+  x = (await call('GET', '/record/list')).j.recs.filter((y) => y.id === id3)[0];
+  const pf = path.join(drive, 'TiviBro Recordings', 'TV', 'Evening News', 'Evening News - 2026-12-07 20.30.ts');
+  ok('a catch-up programme goes in TV/<Show>/ as "Show - date time it was on"', x.status === 'done' && x.dl === 'programme' && x.channel === 'News One' && fs.existsSync(pf), JSON.stringify(x));
+
   r = await call('POST', '/record/download', { url: base + '/gone.mkv', title: 'Gone' });
   await until(() => false, 600);
   x = (await call('GET', '/record/list')).j.recs.filter((y) => y.id === r.j.id)[0];

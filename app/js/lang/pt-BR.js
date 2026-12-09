@@ -4464,5 +4464,12 @@ I18n.add('pt-BR', {
   "{n} boxes": ["{n} quadro", "{n} quadros"],
   "{x} is quieter now, whenever it plays": "{x} está mais baixo agora, sempre que tocar",
   "{x} plays at the TV's volume": "{x} toca no volume da TV",
-  "That channel isn't in the lists the TV has open now.": "Esse canal não está nas listas que a TV tem abertas agora."
+  "That channel isn't in the lists the TV has open now.": "Esse canal não está nas listas que a TV tem abertas agora.",
+  "Couldn't save it": "Não foi possível salvar",
+  "Guide time shown": "Tempo mostrado no guia",
+  "How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.": "Quantas horas cabem na largura do guia.  Menos dão mais espaço para o nome de cada programa; mais mostram mais adiante.  Segurar ◀ ou ▶ avança um dia por vez depois de alguns segundos.",
+  "Save to Recordings": "Salvar em Gravações",
+  "Saving \"{x}\" to Recordings": "Salvando \"{x}\" em Gravações",
+  "This channel's catch-up comes in pieces (HLS), which can't be saved yet": "O catch-up deste canal vem em partes (HLS), que ainda não podem ser salvas",
+  "catch-up, downloaded like a movie": "catch-up, baixado como um filme"
 });
