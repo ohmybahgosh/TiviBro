@@ -21,13 +21,14 @@ var Movies = (function () {
   function groupOn() { return on() && S().moviesGroup !== false; }
   function norm(t) { return String(t || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ''); }
 
-  // "Movie: Bridesmaids (2011) [HD]" -> { t: Bridesmaids, y: 2011 }
+  // "Movie: Bridesmaids (2011) [HD]" -> { t: Bridesmaids, y: 2011 }; "Disney's A Christmas Carol" -> A Christmas Carol
   // Superscript tags some guides add ("Mrs. Doubtfire ᴺᵉʷ", "Volleyball ᴸᶦᵛᵉ").
   var SUP = /[\u02b0-\u02ff\u1d2c-\u1d6a\u1d9c-\u1dbf\u2070-\u209f]+/g;
   function clean(t) {
     t = String(t || '').replace(SUP, ' ');
     var m = /\(((?:19|20)\d\d)\)/.exec(t), y = m ? m[1] : '';
-    var x = t.replace(/^\s*(?:new\s+)?(?:movie|film|feature|premiere)\s*[:\-–]\s*/i, '').replace(/\((?:19|20)\d\d\)/g, ' ').replace(/\[[^\]]*\]/g, ' ')
+    // "Disney's A Christmas Carol", "Disney•Pixar's Coco": TMDB knows them without the studio's name.
+    var x = t.replace(/^\s*(?:new\s+)?(?:movie|film|feature|premiere)\s*[:\-–]\s*/i, '').replace(/^\s*Disney(?:\s*[•·\/\-]\s*Pixar)?['’]s\s+/i, '').replace(/\((?:19|20)\d\d\)/g, ' ').replace(/\[[^\]]*\]/g, ' ')
       .replace(/\s*[-–|]\s*(?:u?hd|sd|4k|fhd)\s*$/i, '').replace(/\s+(?:u?hd|cc)\s*$/i, '').replace(/\s{2,}/g, ' ').trim();
     return { t: x, y: y };
   }
