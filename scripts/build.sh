@@ -26,7 +26,6 @@ rm -rf "$ROOT/service/guide-data" "$ROOT/service/power.json" "$ROOT/service/remi
 cp "$ROOT/app/img/tmdb.svg" "$ROOT/service/editor/tmdb.svg"          # the web editor's TMDB credit (My media)
 bash "$ROOT/scripts/ffmpeg/bundle.sh"                              # the audio converter rides along (docs/FFMPEG.md)
 bash "$ROOT/scripts/smb/bundle.sh"                                 # and the reader for Windows shares (docs/SMB.md)
-bash "$ROOT/scripts/fmt/bundle.sh"                                 # and the drive formatting tools (scripts/fmt/build.sh)
 mkdir -p "$ROOT/dist"
 echo "Packaging $APP_ID $VERSION ${MIN:+(dev, unminified)}"
 STAGE="$(mktemp -d)"; T="$(mktemp -d)"; trap 'rm -rf "$STAGE" "$T"' EXIT

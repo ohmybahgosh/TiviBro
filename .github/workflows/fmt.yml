@@ -4,7 +4,8 @@ name: fmt
 # Recording > Format a USB drive): sfdisk (util-linux), mkfs.exfat (exfatprogs), mkntfs (ntfs-3g) and mkfs.vfat
 # (dosfstools), static for 32- and 64-bit ARM (scripts/fmt/build.sh), and tests each on a disk image under qemu.
 # Manual only: run it from the Actions tab.  It publishes a pre-release (never "latest") with the programs, the GPL
-# texts and the exact sources.  Then copy the SHA-256 of each .gz into service/fmttools.js.
+# texts and the exact sources.  Then copy the SHA-256 of each .gz into service/fmttools.js (TVs download them from
+# the release when they need one).
 on:
   workflow_dispatch:
     inputs:
@@ -104,7 +105,7 @@ jobs:
           cat > notes.md <<EOF
           Drive formatting tools: sfdisk (util-linux), mkfs.exfat (exfatprogs), mkntfs (ntfs-3g) and mkfs.vfat (dosfstools),
           static for 32- and 64-bit ARM.  TiviBro's recording agent uses them on rooted LG TVs whose webOS lacks one, to
-          format a USB drive as exFAT, NTFS or FAT32.  This is not an app release: TiviBro carries them.
+          format a USB drive as exFAT, NTFS or FAT32.  This is not an app release: a TV downloads the one it lacks.
 
           Sources and versions: \`SOURCE.txt\`.  Licences: \`COPYING.GPLv2\`, \`COPYING.GPLv3\`.  Checksums: \`SHA256SUMS\`.
           EOF

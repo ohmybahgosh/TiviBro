@@ -1,21 +1,28 @@
 /* The drive formatting tools (Settings > Recording > Format a USB drive, record.js formatDrive): sfdisk, mkfs.exfat,
-   mkntfs and mkfs.vfat.  The TV's own copy when webOS has one, else TiviBro's (scripts/fmt/build.sh, GPL, from the
-   release named below: service/fmt-bundle/<program>-<arch>.gz), so every rooted TV formats all three file systems
-   (discussion #36: a TV without mkfs.vfat couldn't make FAT32).  The bundled one is checked against its SHA-256,
+   mkntfs and mkfs.vfat.  The TV's own copy when webOS has one, else TiviBro's (scripts/fmt/build.sh, GPL), so every
+   rooted TV formats all three file systems (discussion #36: a TV without mkfs.vfat couldn't make FAT32).  TiviBro's
+   isn't in the package (most TVs never format, and most that do have their own): the one program missing is
+   downloaded from the release named below (100 to 500 KB) the first time it's needed, checked against its SHA-256,
    unpacked into the recording agent's own folder (binDir: root never writes into the helper's), made runnable and
    tried once before it is used.  Plain ES5 and callbacks for Node 0.12 (webOS 4); nothing here waits on a child
    process (issue #296). */
 'use strict';
 var fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto'), zlib = require('zlib');
 
-/* The release the bundled programs come from (.github/workflows/fmt.yml, scripts/fmt/bundle.sh), and the SHA-256 of
-   each .gz there.  Empty until it's published: then only the TV's own tools are used. */
+/* The release the programs come from (.github/workflows/fmt.yml), and the SHA-256 of each .gz there. */
 var TAG = 'fmt-1-tb1';
-var SHA256 = {};
+var SHA256 = {
+  armv7: { 'sfdisk': '0b83f38a63b55f932b123cf536f537aa2e3d67ffcbcbbafc492fd9bb4ef2413e', 'mkfs.exfat': '1eb2e1b7e7a320b168eda3a36bd395ed7fcab2e68250f2d5dd636c6d0794b92a',
+    'mkntfs': '796b7c2d22c6bd88765b35e936bcd31ce3ccfdfc942a73272331830b11c25e6b', 'mkfs.vfat': '4559c656fe6b5a4879b7cfa29107f032fb90e39c54617399b2e9be82660c1d42' },
+  aarch64: { 'sfdisk': 'a5f3e4f1de1291c1d3e05c75b6302487ba71e2592a785081787b042aa7a9b5f6', 'mkfs.exfat': '333c99ebbdcf5436ffbc7ffa71d8e1c8a918b9719d6317d950b2a3d4803251f8',
+    'mkntfs': '093f56c5cf6fd7c86bf6f31c83d17f5622d8a0185978ddd16131c971ee357c8a', 'mkfs.vfat': 'dbef753b1c5f9dcb1e2b93ce27efd38fe536e7155b86e69f4e547436108ba09b' }
+};
 var PROGRAMS = ['sfdisk', 'mkfs.exfat', 'mkntfs', 'mkfs.vfat'];
 // How each one is tried: a run that prints its name (or the package's) shows it starts on this TV.
 var PROBE = { 'sfdisk': [['--version'], /sfdisk/], 'mkfs.exfat': [['-V'], /exfatprogs|mkfs\.exfat/], 'mkntfs': [['--version'], /mkntfs|ntfs-3g/], 'mkfs.vfat': [['--help'], /mkfs\.fat|mkfs\.vfat|dosfstools/] };
-var cfg = { sums: SHA256, bundle: path.join(__dirname, 'fmt-bundle'), dir: '', arch: null, sys: ['/usr/sbin', '/sbin', '/usr/bin', '/bin'] };
+var BASE = 'https://github.com/ohmybahgosh/TiviBro/releases/download/' + TAG + '/', MAX_BYTES = 4 * 1024 * 1024;
+// bundle: a folder holding the .gz files already (tests); else they're downloaded from base.
+var cfg = { sums: SHA256, base: BASE, bundle: '', dir: '', arch: null, sys: ['/usr/sbin', '/sbin', '/usr/bin', '/bin'] };
 var ready = {}, waiting = {};
 
 function str(v) { return v == null ? '' : String(v); }
@@ -46,21 +53,33 @@ function binDir() {
   try { fs.mkdirSync(d); } catch (e) {}
   return d;
 }
-/* One build of one program (a: armv7 or aarch64): the copy already unpacked if it runs, else the bundled .gz,
-   checked, unpacked, made runnable and tried.  cb(err, path). */
+/* One build of one program (a: armv7 or aarch64): the copy already unpacked if it runs, else its .gz downloaded from
+   the release, checked, unpacked, made runnable and tried.  cb(err, path). */
 function prepareOne(name, a, cb) {
-  var dir = binDir(), final = path.join(dir, TAG + '-' + name + '-' + a), tmp = final + '.part', gz = path.join(cfg.bundle, name + '-' + a + '.gz');
+  var dir = binDir(), final = path.join(dir, TAG + '-' + name + '-' + a), tmp = final + '.part';
+  var gz = cfg.bundle ? path.join(cfg.bundle, name + '-' + a + '.gz') : final + '.gz';
   var want = str((cfg.sums[a] || {})[name]).toLowerCase();
   if (fs.existsSync(final)) return tryRun(name, final, function (e) { if (!e) return cb(null, final); rm(final); unpack(); });
   unpack();
   function unpack() {
     if (!/^[0-9a-f]{64}$/.test(want)) return cb(new Error('this TiviBro doesn\'t carry ' + name + ' yet'));
+    if (cfg.bundle) return check();
+    // Downloaded (ffmpeg.js's downloader: redirects followed, old TVs' certificates handled), then checked.
+    require('./ffmpeg').download(cfg.base + name + '-' + a + '.gz', gz, MAX_BYTES, function () {}, function (e) {
+      if (e) { rm(gz); return cb(new Error('couldn\'t download ' + name + ': ' + e.message)); }
+      check();
+    });
+  }
+  // The downloaded .gz goes once it's unpacked or refused (a test's bundle stays).
+  function drop() { if (!cfg.bundle) rm(gz); }
+  function check() {
     sha256(gz, function (e, hex) {
-      if (e) return cb(new Error('this TiviBro doesn\'t carry ' + name));
-      if (hex !== want) return cb(new Error(name + ' didn\'t match its checksum'));
+      if (e) { drop(); return cb(new Error('this TiviBro doesn\'t carry ' + name)); }
+      if (hex !== want) { drop(); return cb(new Error(name + ' didn\'t match its checksum')); }
       var out = fs.createWriteStream(tmp, { mode: parseInt('700', 8) }), z = zlib.createGunzip(), done = false;
       function fin(err) {
         if (done) return; done = true;
+        drop();
         if (err) { rm(tmp); return cb(err); }
         try { fs.chmodSync(tmp, parseInt('700', 8)); fs.renameSync(tmp, final); } catch (e2) { rm(tmp); return cb(e2); }
         tryRun(name, final, function (e3) { if (e3) { rm(final); return cb(e3); } cb(null, final); });
@@ -105,6 +124,6 @@ function carried() { var s = cfg.sums; return PROGRAMS.filter(function (n) { ret
 module.exports = {
   tool: tool, tools: tools, system: system, carried: carried, TAG: TAG, SHA256: SHA256, PROGRAMS: PROGRAMS,
   binDir: function (d) { cfg.dir = d; ready = {}; },
-  // tests: where the bundle and system tools are, the checksums and the arch
-  _config: function (o) { ['sums', 'bundle', 'dir', 'arch', 'sys'].forEach(function (k) { if (o[k] !== undefined) cfg[k] = o[k]; }); ready = {}; }
+  // tests: where the .gz files and system tools are (bundle, or base to download from), the checksums and the arch
+  _config: function (o) { ['sums', 'base', 'bundle', 'dir', 'arch', 'sys'].forEach(function (k) { if (o[k] !== undefined) cfg[k] = o[k]; }); ready = {}; }
 };

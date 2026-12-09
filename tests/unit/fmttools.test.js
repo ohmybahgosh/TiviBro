@@ -1,5 +1,5 @@
 // The drive formatting tools (service/fmttools.js): the TV's own program first, else TiviBro's bundled one, checked
-// against its SHA-256, unpacked, tried and kept; a wrong checksum or a missing one is refused.  Stand-in programs
+// against its SHA-256 (downloaded from the release on a TV), unpacked, tried and kept; a wrong checksum or a missing one is refused.  Stand-in programs
 // (small shell scripts) take the place of the ARM builds.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), zlib = require('zlib'), crypto = require('crypto');
@@ -41,6 +41,19 @@ const get = (n) => new Promise((r) => F.tool(n, (e, p) => r({ e: e && e.message,
   F._config({ sums: { armv7: { sfdisk: crypto.createHash('sha256').update(bad).digest('hex') } }, dir: path.join(tmp, 'bin2') });
   r = await get('sfdisk');
   ok('a program that doesn\'t run on this TV isn\'t used', /doesn't run/.test(r.e || '') && !fs.readdirSync(path.join(tmp, 'bin2')).length, r);
+  // On a TV: nothing in the package, the one program missing downloaded from the release, checked, and its .gz removed.
+  const http = require('http');
+  const gzE = zlib.gzipSync(Buffer.from('#!/bin/sh\necho "exfatprogs version : 1.2.5"\n'));
+  const srv = http.createServer((q, res) => { if (q.url === '/mkfs.exfat-armv7.gz') { res.writeHead(200, { 'Content-Length': gzE.length }); return res.end(gzE); } res.writeHead(404); res.end(); });
+  await new Promise((f) => srv.listen(0, '127.0.0.1', f));
+  const dl = path.join(tmp, 'bin3');
+  F._config({ sums: { armv7: { 'mkfs.exfat': crypto.createHash('sha256').update(gzE).digest('hex'), 'mkntfs': 'a'.repeat(64) } }, bundle: '', base: 'http://127.0.0.1:' + srv.address().port + '/', dir: dl });
+  r = await get('mkfs.exfat');
+  ok('a missing program is downloaded from the release, checked and kept', !r.e && fs.existsSync(r.p) && r.p.indexOf(dl) === 0, r);
+  ok('...and its download is removed once unpacked', fs.readdirSync(dl).filter((n) => /\.gz$/.test(n)).length === 0, fs.readdirSync(dl));
+  r = await get('mkntfs');
+  ok('one the release doesn\'t have says it couldn\'t be downloaded', /couldn't download mkntfs/.test(r.e || ''), r);
+  srv.close();
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(fails ? fails + ' failures' : 'all formatting tool checks passed');
   process.exit(fails ? 1 : 0);

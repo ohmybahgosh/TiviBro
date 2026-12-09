@@ -9,7 +9,6 @@ _unpack/
 # build output and local releases
 service/ffmpeg-bundle/
 service/smb-bundle/
-service/fmt-bundle/
 dist/
 releases/
 *.ipk
