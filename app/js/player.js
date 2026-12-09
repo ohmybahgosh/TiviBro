@@ -912,6 +912,15 @@ var Player = (function () {
       if (conv) { Log.warn('player', 'The network helper is busy: this channel plays without its sound converted'); cur.conv = conv = null; cur.convTried = true; }
       if (kind !== 'native' && !ownHelper(url)) { Log.info('player', 'The network helper is busy: the TV\'s player plays this channel directly'); kind = 'native'; }
     }
+    /* Dialogue boost (or night mode, even volume) on a live channel: straight through the converter when it's known
+       to be ready, not first as it is and then again converted, which made every zap wait for two starts
+       (ValoniMahoni on PR #329).  A provider whose channels the converter couldn't read this way (an HLS-only portal
+       refusing the TS address, issue #228) goes the old way: as it is first, its address learnt from the stream. */
+    if (!conv && cur.live && !cur.timeshift && !cur.convTried && kind !== 'dash' && !(cur.ch && cur.ch.drm) && !Net.busy && !(memSafe() && convStalled()) &&
+        window.Convert && Convert.boostNow && Convert.on() && dialogFx() && !boostDirectNo[hostOf(cur.origUrl || url)]) {
+      var bn = Convert.boostNow(/^[^?#]*\.m3u8/i.test(url) ? url : (cur.origUrl || url));
+      if (bn) { cur.convTried = true; cur.boostDirect = true; useConv(bn.conv, bn.notice); conv = cur.conv; }
+    }
     /* The converter's key goes with the helper that made it.  One webOS started again cleared it (convert.js), and the
        channel started again with no key: the helper answered 403 to every try until another channel was picked
        (issue #226, Hitesh: back in TiviBro, the last channel played a few seconds, then 403 for minutes).  The new
@@ -2174,6 +2183,8 @@ var Player = (function () {
       return;
     }
     Log.warn('player', 'Converted sound did not start (' + why + '); playing the movie as it is');
+    // A live channel tried straight through the converter: its provider goes the old way from now on (boostDirectNo).
+    if (cur.live && cur.boostDirect) { boostDirectNo[hostOf(cur.origUrl || cur.url)] = true; cur.boostDirect = false; cur.conv = null; cur.convNotice = ''; cur.convTried = false; return start(my); }
     if (!conv.played && conv.t && !cur.startAt) cur.startAt = conv.t;
     cur.conv = null; cur.convNotice = ''; cur.noSound = Caps.unplayable(conv.codec, conv.channels, null, conv.rate) || '';
     if (cur.live) cur.convTried = true;
@@ -2206,6 +2217,8 @@ var Player = (function () {
      channels it stopped answering a minute or so after each live conversion started, for good).  Once that is seen,
      live channels play as they are on this TV for a week; movies still convert.  Kept in the settings by time. */
   var STALL_DAYS = 7, stallSaid = false;
+  // Providers whose live channels the converter couldn't read from the start (player.js start, convFailed): host -> true.
+  var boostDirectNo = {};
   function convStalled() {
     var at = +(Store.settings && Store.settings.liveConvStall) || 0;
     return at > 0 && Date.now() - at < STALL_DAYS * 86400000;

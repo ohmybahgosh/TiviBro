@@ -61,6 +61,7 @@ ok('pipe: read stdin, seek after -i, MPEG-TS out, live times from zero', /-i pip
 a = C.args({ input: 'http://x/m.mkv', t: 357.591, a: 0, fmt: 'ts', fx: 'x' }).join(' ');
 ok('MPEG-TS from a seek: the movie\'s own times kept', / -copyts /.test(a) && / -mpegts_copyts 1 -f mpegts pipe:1$/.test(a) && !/start_at_zero/.test(a), a);
 ok('MPEG-TS from the start (a live channel): times from zero as before', !/copyts/.test(C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'ts' }).join(' ')));
+ok('a live channel: a 2 s look before converting (zapping with dialogue boost), before -i', / -probesize 2000000 -analyzeduration 2000000 -i http:\/\/x\/ /.test(C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'ts', fx: 'x', live: true }).join(' ')) && !/probesize/.test(C.args({ input: 'http://x/m.mkv', t: 0, a: 0, fmt: 'ts', fx: 'x' }).join(' ')));
 {
   // One PES packet's start, as ffmpeg writes it: video stream 0xE0 with a PTS of 354.729 s, after an adaptation field.
   const pkt = Buffer.alloc(188, 0xff), pts = Math.round(354.729 * 90000);

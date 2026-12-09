@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Faster channel changes with dialogue boost, night mode or even volume** (discussion #330): a live channel starts straight through the audio converter instead of playing first as it is and then starting again converted, and the converter looks at a live stream for 2 seconds before it starts instead of 5.
+
 ## 0.6.0 (alpha 296, 2026-12-08)
 
 Pre-release: expect rough edges, and keep a backup before installing.

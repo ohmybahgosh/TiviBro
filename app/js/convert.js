@@ -283,6 +283,14 @@ var Convert = (function () {
       });
     }).catch(function () { return null; });
   }
+  /* The same plan at once, with nothing to ask: when the converter was ready the last time it was asked and the key
+     is in hand.  player.js starts a live channel straight through the converter with it, instead of once as it is
+     and again converted (every zap waited for two starts).  null when anything needs asking first. */
+  function boostNow(url) {
+    var fx = typeof Dialog !== 'undefined' ? Dialog.fx() : null;
+    if (!fx || !on() || !base() || !key || !st || st.state !== 'ready') return null;
+    return { conv: { src: url, a: 0, fmt: 'ts', codec: '', channels: 0, rate: 0, tracks: [], bad: [], dur: 0, fx: fx }, notice: 'Dialogue boost: the sound goes through the audio converter' };
+  }
   function decodeURIComponentSafe(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
 
   /* ---------- asking, once ---------- */
@@ -319,6 +327,6 @@ var Convert = (function () {
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); })
       .then(function (j) { var on = j.state === 'on'; Caps.setExtra({ dts: on, truehd: on }); if (on) Log.info('convert', 'This TV decodes DTS and TrueHD itself' + (j.by === 'other' ? ' (DTS Restore Plus, its own app)' : ' (DTS Restore Plus, through TiviBro)') + ': nothing to convert'); return j; });
   }
-  return { _keepTrack: keepTrack, first: first, noAc3: noAc3, setNoAc3: setNoAc3, tvDecoders: tvDecoders, _forSync: forSync, _forBoost: forBoost, fmtFor: fmtFor, on: on, status: status, get: get, remove: remove, describe: describe, decide: decide, link: link, plan: plan, planLive: planLive, planBoost: planBoost, offer: offer, noSound: noSound,
+  return { _keepTrack: keepTrack, first: first, noAc3: noAc3, setNoAc3: setNoAc3, tvDecoders: tvDecoders, _forSync: forSync, _forBoost: forBoost, fmtFor: fmtFor, on: on, status: status, get: get, remove: remove, describe: describe, decide: decide, link: link, plan: plan, planLive: planLive, planBoost: planBoost, boostNow: boostNow, offer: offer, noSound: noSound,
     probe: probe, ensureKey: ensureKey, NAMES: NAMES, _dv81: dv81, get key() { return key; }, _reset: function () { key = ''; st = null; probes = {}; } };
 })();

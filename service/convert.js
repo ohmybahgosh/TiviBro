@@ -131,7 +131,7 @@ function fxChain(boost, night, even) {
   f.push('alimiter=limit=0.9');
   return f.join(',');
 }
-// o: { input, pipe, t, a, fmt, track, fx, aac, pace, genpts }
+// o: { input, pipe, t, a, fmt, track, fx, aac, pace, genpts, live }
 function args(o) {
   var a = ['-hide_banner', '-nostdin', '-loglevel', 'error', '-stats', '-stats_period', '5'];
   var t = o.t > 0 ? String(Math.round(o.t * 1000) / 1000) : '';
@@ -144,6 +144,9 @@ function args(o) {
   if (o.pace) a.push('-readrate', '2', '-readrate_initial_burst', '30');
   // MPEG-PS (.vob, .mpg), AVI and Windows Media leave some packets without times, which Matroska refuses.
   if (o.genpts) a.push('-fflags', '+genpts');
+  /* A live channel (o.live): a shorter look before converting (2 s, 2 MB; ffmpeg's own is 5 s), so zapping with
+     dialogue boost waits less.  A live MPEG-TS shows its picture and sound well within that. */
+  if (o.live) a.push('-probesize', '2000000', '-analyzeduration', '2000000');
   a.push('-i', o.pipe ? 'pipe:0' : o.input);
   if (t && o.pipe) a.push('-ss', t);                  // from a pipe: read and drop up to t
   // Movies keep their own times (a seek to 1:00:00 starts the stream at 1:00:00, see app/js/player.js).
@@ -548,7 +551,7 @@ function stream(req, res, ALLOW, log, port, redact) {
   var p81 = q.dv === '81' && !!(info && info.dv === 7 && P81);
   // A cropped Dolby Vision film going to the TV's player (MKV): its bars cleared, whatever brought it here.
   var dvCrop = !p81 && fmt === 'mkv' && !!(info && info.dvCrop);
-  var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, dvCrop: dvCrop, fx: fx, aac: aac, pace: !!(info && info.duration > 0), genpts: needsPts(info) });
+  var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, dvCrop: dvCrop, fx: fx, aac: aac, pace: !!(info && info.duration > 0), genpts: needsPts(info), live: fmt === 'ts' && !t && !pipe && !(info && info.duration > 0) });
   if (fx) log({ lv: 'info', event: 'convert dialogue boost', boost: q.b || '', night: q.n === '1', even: q.l === '1' });
   if (p81) log({ lv: 'info', event: 'convert dolby vision 7 to 8.1' });
   if (dvCrop) log({ lv: 'info', event: 'convert dolby vision bars cleared', size: info.w + 'x' + info.h });
