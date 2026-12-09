@@ -128,7 +128,7 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 .osd-chlogo{align-self:center;height:88px;max-width:190px;object-fit:contain;border-radius:14px;padding:8px;background:rgba(255,255,255,.07)}
 /* Watched live (views.js osdLive): LIVE by the channel, the programme's name large, its times either side of the bar,
    and Up next as a card on the right. */
-.osd-live{display:none;align-self:center;padding:3px 12px;border-radius:7px;background:var(--air);color:#fff;font-size:18px;font-weight:800;letter-spacing:1px}
+.osd-live{display:none;align-self:baseline;position:relative;top:-4px;padding:3px 12px;border-radius:7px;background:var(--air);color:#fff;font-size:18px;font-weight:800;letter-spacing:1px}
 .osd.live .osd-live{display:inline-block}
 .osd-barrow{display:flex;align-items:center;gap:18px;margin-top:12px}
 .osd-barrow .bar{flex:1;margin-top:0!important}
