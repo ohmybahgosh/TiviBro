@@ -601,7 +601,7 @@ var Player = (function () {
          on (its own resume is only for lazyLoad), so the movie ran dry about every five minutes. */
       lazyLoad: !live, lazyLoadMaxDuration: Math.max(45, Math.min(p.ahead || 120, 120)), lazyLoadRecoverDuration: 30,
       deferLoadAfterSourceOpen: false, seekType: 'range',
-      autoCleanupSourceBuffer: true, autoCleanupMaxBackwardDuration: p.back, autoCleanupMinBackwardDuration: Math.max(2, p.back / 2),
+      autoCleanupSourceBuffer: true, autoCleanupMaxBackwardDuration: backKeep(p).max, autoCleanupMinBackwardDuration: backKeep(p).min,
       liveBufferLatencyChasing: p.chase, liveBufferLatencyMaxLatency: p.chase ? 3 : 60, liveBufferLatencyMinRemain: p.chase ? 0.8 : 3,
       fixAudioTimestampGap: true, reuseRedirectedURL: true
     });
@@ -2429,6 +2429,13 @@ var Player = (function () {
     if (!cur.server || cur.preview) return;
     cur.p.prebuffer = Math.max(cur.p.prebuffer, SERVER_START);
     cur.p.refill = Math.max(cur.p.refill, SERVER_REFILL);
+  }
+  /* How much played video mpegts.js keeps behind the picture: trims once max seconds are behind, down to min.  min
+     must stay below max, or it trims an empty range and the browser throws (issue #336: a Custom profile keeping 2 s
+     or less behind). */
+  function backKeep(p) {
+    var max = Math.max(1, +p.back || 0);
+    return { max: max, min: max >= 4 ? Math.max(2, max / 2) : max / 2 };
   }
   function stop() { notePlayed(); token++; if (cur) clearTimeout(cur.timer); cur = null; held = null; teardown(); state('idle'); Log.state('player', ''); }
 

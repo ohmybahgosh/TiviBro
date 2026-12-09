@@ -59,3 +59,7 @@ branches now return without an init segment for such a frame (`if(!i)return;` an
 A statistics report after destroy (issue #326, webOS 4): the transmuxing controller's report timer could fire once more after
 the controller let go of its loader, and `_reportStatisticsInfo` read `this._ioctl.currentURL` from null ("Cannot read property
 'currentURL' of null").  It now returns at once when there is no loader.
+
+An empty trim range (issue #336): `_doCleanupSourceBuffer` can queue a range whose end is not past its start when the
+kept-behind settings are small, and `SourceBuffer.remove` throws for it ("The end value provided must be greater than the
+start value").  `_doRemoveRanges` now skips such a range (`n.end>n.start&&t.remove(...)`).

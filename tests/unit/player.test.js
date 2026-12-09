@@ -26,7 +26,7 @@ function setup(opts) {
   const mpegts = {
     Events: { MEDIA_INFO: 'mi', ERROR: 'err', LOADING_COMPLETE: 'lc' }, ErrorTypes: { NETWORK_ERROR: 'NetworkError', MEDIA_ERROR: 'MediaError' },
     getFeatureList: () => ({ mseLivePlayback: true }),
-    createPlayer(src) { const p = { kind: 'ts', src, h: handlers(), dead: false, on(e, f) { this.h[e] = (e === 'err' || e === 'lc') ? (...a) => { f(...a); flushNow(); } : f; }, attachMediaElement() {}, load() {}, pause() {}, unload() {}, detachMediaElement() {}, destroy() { this.dead = true; }, statisticsInfo: {}, held: 0, _player_engine: { _onRequestPauseTransmuxer() { p.held++; } } }; made.push(p); return p; }
+    createPlayer(src, cfg) { const p = { kind: 'ts', src, cfg, h: handlers(), dead: false, on(e, f) { this.h[e] = (e === 'err' || e === 'lc') ? (...a) => { f(...a); flushNow(); } : f; }, attachMediaElement() {}, load() {}, pause() {}, unload() {}, detachMediaElement() {}, destroy() { this.dead = true; }, statisticsInfo: {}, held: 0, _player_engine: { _onRequestPauseTransmuxer() { p.held++; } } }; made.push(p); return p; }
   };
   function Hls(cfg) { this.cfg = cfg; this.kind = 'hls'; this.h = {}; this.levels = []; made.push(this); }
   Hls.isSupported = () => true;
@@ -793,6 +793,25 @@ ok('other files play directly, without subtitle extraction', mp4.calls.length ==
   const later = t.last(); later.destroy = () => { throw new Error('x'); };
   t.P.play({ n: 'Third', url: 'http://p/live/u/p/72.ts' });
   ok('issue #70: a destroy that throws is logged, not thrown', /did not close/.test(t.logs.join('\n')) && /72\.ts/.test(t.last().src.url));
+}
+
+// ---- issue #336: a Custom profile keeping 2 s or less behind made mpegts.js trim an empty range ----
+{
+  const c = setup({ settings: { buffer: 'custom', custom: { prebuffer: 0.5, ahead: 10, back: 2, stall: 4, retries: 6 } } });
+  c.P.play({ n: 'Short back', url: 'http://p/live/u/p/31.ts' });
+  const cfg = c.last().cfg || {};
+  ok('issue #336: kept behind trims to less than it keeps', cfg.autoCleanupMinBackwardDuration < cfg.autoCleanupMaxBackwardDuration, JSON.stringify([cfg.autoCleanupMinBackwardDuration, cfg.autoCleanupMaxBackwardDuration]));
+  const v = fs.readFileSync(path.join(__dirname, '../../app/vendor/mpegts.js'), 'utf8');
+  const rr = v.match(/e\.prototype\._doRemoveRanges=(function\(\)\{[^]*?t\.remove\(n\.start,n\.end\)\})/);
+  ok('issue #336: _doRemoveRanges found', !!rr);
+  if (rr) {
+    const fn = new Function('return ' + rr[1] + '}')();
+    const done = [];
+    const sb = { updating: false, remove(a, b) { if (!(b > a)) throw new TypeError('end must be greater'); done.push([a, b]); } };
+    let threw = null;
+    try { fn.call({ _sourceBuffers: { video: sb }, _pendingRemoveRanges: { video: [{ start: 17.3, end: 17.3 }, { start: 1, end: 5 }] } }); } catch (e) { threw = e.message; }
+    ok('issue #336: an empty range is skipped, the next one still trimmed', !threw && done.length === 1 && done[0][1] === 5, threw || JSON.stringify(done));
+  }
 }
 
 // ---- issue #70: the patched mpegts.js lets go cleanly after the browser dropped its buffers ----
