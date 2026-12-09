@@ -1451,6 +1451,8 @@ body.gr-xl .gch .n{white-space:normal;display:-webkit-box;-webkit-box-orient:ver
 .upd-notes ul{margin:0;padding-left:1.2em;line-height:1.35;flex:0 1 auto;min-height:0}
 .upd-more{flex:none;margin-top:8px;font-size:22px;color:var(--muted)}
 .upd-notes li{margin:0 0 8px}
+.upd-notes li.upd-head{list-style:none;margin:14px 0 6px -1.2em;color:var(--accent-text,var(--accent));font-weight:600;font-size:.86em;letter-spacing:.06em;text-transform:uppercase}
+.upd-notes li.upd-head:first-child{margin-top:0}
 /* TV series from TMDB (series.js): the episode's title in front of its summary in the guide, and an
    episode's picture (wide, 16:9) on the Shows screen in place of the show's poster. */
 .gd-desc .gd-eptitle{font-weight:700;margin-right:12px;color:var(--text)}

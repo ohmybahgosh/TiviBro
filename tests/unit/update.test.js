@@ -254,6 +254,12 @@ const RELEASES = [rel('v0.7.0-alpha.1', { prerelease: true }), rel('v0.6.0'), re
   o = sandbox({ version: '0.6.0-alpha.5', only: [], settings: { playlists: [{ id: 'p1' }] }, store: { 'tivibro.lastRun': '0.6.0-alpha.4' } });
   o.Update.whatsNew(); await tick();
   ok('not marked as seen before it shows', o.panels.length === 0 && o.store['tivibro.lastRun'] === '0.6.0-alpha.4', o.store['tivibro.lastRun']);
+  {
+    const notes = o.Update._test.notes('**New in alpha 296**\n\n*Everywhere*\n- One\n\n*LG webOS TVs*\n- Two\n\nWhich download? app.tivibro.tv_..._all.ipk is for LG webOS TVs.');
+    const box = o.Update._test.notesBox(notes, 'Hi');
+    const lis = Array.from(box.querySelectorAll ? box.querySelectorAll('li') : []).map((l) => (l.className === 'upd-head' ? '#' : '') + l.textContent);
+    ok('release notes: the places are headings without asterisks, and the downloads guide is left out', JSON.stringify(notes) === '["*Everywhere*","One","*LG webOS TVs*","Two"]' && (!lis.length || lis.join('|') === '#Everywhere|One|#LG webOS TVs|Two'), JSON.stringify({ notes, lis }));
+  }
   ok('release notes: the heading and the changelog link are left out', JSON.stringify(o.Update._test.notes('**New in alpha 79**\n\n- One\n- Two\n\nEvery detail: [changelog](https://x)')) === '["One","Two"]', JSON.stringify(o.Update._test.notes('**New in alpha 79**\n\n- One\n\nEvery detail: [changelog](https://x)')));
 
   // Going back to an earlier version: the releases before this one, checked like an update, settings saved first.

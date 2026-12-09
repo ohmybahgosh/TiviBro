@@ -72,7 +72,7 @@ var Update = (function () {
       if (stop || out.length >= 14) return;
       var t = l.replace(/^\s*[-*]\s+/, '').replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^#+\s*/, '').trim();
       // The title already says which version; the full-changelog link can't be followed on a TV.
-      if (!t || /^>/.test(t) || /^These updates are in preparation/i.test(t) || /^SHA-256/i.test(t) || /^(New )?in (alpha|beta|rc) \d+$/i.test(t) || /^New in \d/i.test(t) || /^Every detail/i.test(t)) return;
+      if (!t || /^>/.test(t) || /^These updates are in preparation/i.test(t) || /^SHA-256/i.test(t) || /^(New )?in (alpha|beta|rc) \d+$/i.test(t) || /^New in \d/i.test(t) || /^Every detail/i.test(t) || /^Which download\?/i.test(t)) return;   // the downloads guide is for GitHub's page
       out.push(t.length > 220 ? t.slice(0, 217) + '…' : t);
     });
     return out;
@@ -311,7 +311,13 @@ var Update = (function () {
     if (intro) box.appendChild(U.el('p', 'panel-text', intro));
     // A long list scrolls with Up and Down (UI.panel's .pscroll); the buttons stay where they are.
     var ul = U.el('ul', 'pscroll');
-    (lines && lines.length ? lines : ['No notes for this release.']).forEach(function (n) { ul.appendChild(U.el('li', '', n)); });
+    /* The notes group their lines under where they apply ("*Everywhere*", "*LG webOS TVs*", release-notes.js): those
+       are headings here, without the asterisks or a bullet, and the blank line before each is left out. */
+    (lines && lines.length ? lines : ['No notes for this release.']).forEach(function (n) {
+      var head = /^\*([^*]+)\*$/.exec(String(n).trim());
+      if (!String(n).trim()) return;
+      ul.appendChild(U.el('li', head ? 'upd-head' : '', head ? head[1] : n));
+    });
     box.appendChild(ul);
     var more = 'Up and Down to read the rest', hint = U.el('div', 'upd-more', typeof I18n !== 'undefined' ? I18n.t(more) : more);
     if (hint.style) hint.style.display = 'none';
