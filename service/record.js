@@ -159,7 +159,7 @@ function lengthOf(r) {
 }
 function pub(r) {
   return { id: r.id, title: r.title, channel: r.channel, start: r.start, end: r.end, status: r.status, bytes: r.bytes || 0, parts: (r.parts || []).length,
-    kind: r.kind || '', error: r.error || '', drive: r.driveName || '', startedAt: r.startedAt || 0, gaps: r.gaps || 0, dur: lengthOf(r), endedAt: r.endedAt || 0, logo: r.logo || '', key: r.key || '', desc: r.desc || '', ep: r.ep || '', meta: r.meta || null,
+    kind: r.kind || '', error: r.error || '', drive: r.driveName || '', startedAt: r.startedAt || 0, gaps: r.gaps || 0, dur: lengthOf(r), endedAt: r.endedAt || 0, logo: r.logo || '', key: r.key || '', desc: r.desc || '', ep: r.ep || '', year: r.year || '', meta: r.meta || null,
     rule: r.rule || '', epk: r.epk || '', dl: r.dl ? r.dlKind || 'movie' : '', total: r.total || 0, rate: r.dl && r.status === 'recording' && run[r.id] ? r.rate || 0 : 0, waiting: !!(r.dl && r.status === 'recording' && !run[r.id]),
     where: isDav(r) ? 'share' : r.parts && r.parts.length ? 'usb' : '', net: isDav(r) && /^smb:/.test(String(r.davAddr || '')) ? 'smb' : '', conv: r.conv ? { running: !!r.conv.running, pct: r.conv.pct || 0, done: r.conv.done || '', error: r.conv.error || '' } : null, folder: r.parts && r.parts[0] ? path.dirname(r.parts[0]).split(FOLDER).pop().replace(/^\//, '') : '' };
 }

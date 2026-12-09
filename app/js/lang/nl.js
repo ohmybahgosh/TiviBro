@@ -3901,5 +3901,8 @@ I18n.add('nl', {
   "From {x}": "Van {x}",
   "about {x} left": "nog ongeveer {x}",
   "Try the download again": "Download opnieuw proberen",
-  "from the start, after the ones waiting": "vanaf het begin, na de wachtende"
+  "from the start, after the ones waiting": "vanaf het begin, na de wachtende",
+  "Play the downloaded copy": "Gedownloade kopie afspelen",
+  "in Recordings": "in Opnames",
+  "in Recordings, no provider connection": "in Opnames, zonder verbinding met de provider"
 });

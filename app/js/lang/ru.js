@@ -3971,5 +3971,8 @@ I18n.add('ru', {
   "From {x}": "Из {x}",
   "about {x} left": "осталось около {x}",
   "Try the download again": "Скачать заново",
-  "from the start, after the ones waiting": "с начала, после ожидающих"
+  "from the start, after the ones waiting": "с начала, после ожидающих",
+  "Play the downloaded copy": "Смотреть скачанную копию",
+  "in Recordings": "в Записях",
+  "in Recordings, no provider connection": "в Записях, без подключения к провайдеру"
 });

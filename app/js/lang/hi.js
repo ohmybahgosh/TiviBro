@@ -3888,5 +3888,8 @@ I18n.add('hi', {
   "From {x}": "{x} से",
   "about {x} left": "लगभग {x} बाकी",
   "Try the download again": "डाउनलोड फिर से आज़माएँ",
-  "from the start, after the ones waiting": "शुरू से, इंतज़ार कर रहे डाउनलोड के बाद"
+  "from the start, after the ones waiting": "शुरू से, इंतज़ार कर रहे डाउनलोड के बाद",
+  "Play the downloaded copy": "डाउनलोड की गई कॉपी चलाएँ",
+  "in Recordings": "रिकॉर्डिंग में",
+  "in Recordings, no provider connection": "रिकॉर्डिंग में, प्रोवाइडर कनेक्शन के बिना"
 });

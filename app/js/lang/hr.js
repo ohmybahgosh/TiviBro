@@ -3888,5 +3888,8 @@ I18n.add('hr', {
   "From {x}": "Od {x}",
   "about {x} left": "preostalo još oko {x}",
   "Try the download again": "Pokušaj ponovno preuzeti",
-  "from the start, after the ones waiting": "od početka, nakon onih koji čekaju"
+  "from the start, after the ones waiting": "od početka, nakon onih koji čekaju",
+  "Play the downloaded copy": "Reproduciraj preuzetu kopiju",
+  "in Recordings": "u Snimkama",
+  "in Recordings, no provider connection": "u Snimkama, bez veze s pružateljem"
 });

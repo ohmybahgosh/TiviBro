@@ -3888,5 +3888,8 @@ I18n.add('ar', {
   "From {x}": "من {x}",
   "about {x} left": "متبقي حوالي {x}",
   "Try the download again": "إعادة محاولة التنزيل",
-  "from the start, after the ones waiting": "من البداية، بعد التنزيلات المنتظرة"
+  "from the start, after the ones waiting": "من البداية، بعد التنزيلات المنتظرة",
+  "Play the downloaded copy": "تشغيل النسخة المنزّلة",
+  "in Recordings": "في التسجيلات",
+  "in Recordings, no provider connection": "في التسجيلات، دون اتصال بالمزوّد"
 });

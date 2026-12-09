@@ -4477,5 +4477,8 @@ I18n.add('pt-BR', {
   "From {x}": "De {x}",
   "about {x} left": "faltam cerca de {x}",
   "Try the download again": "Tentar o download de novo",
-  "from the start, after the ones waiting": "do começo, depois dos que estão esperando"
+  "from the start, after the ones waiting": "do começo, depois dos que estão esperando",
+  "Play the downloaded copy": "Assistir à cópia baixada",
+  "in Recordings": "em Gravações",
+  "in Recordings, no provider connection": "em Gravações, sem conexão do provedor"
 });

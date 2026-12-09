@@ -1860,7 +1860,7 @@ var Vod = (function () {
     if (!fresh && kind === 'movie' && !it.ep && !info.has(key(it)) && typeof PalmServiceBridge !== 'undefined') { var done = false, go = function () { if (!done) { done = true; itemMenu(it, true); } }; loadInfo(it, null).then(go); setTimeout(go, 3000); return; }
     var id = idOf(it);
     var r = resumeOf(id), mine = E().myList.indexOf(key(it)) >= 0, playable = kind === 'movie' || it.ep, w = isWatched(id);
-    var er = !playable && r && r.ep ? resumeOf(r.ep) : null;
+    var er = !playable && r && r.ep ? resumeOf(r.ep) : null, dl = playable ? downloadedOf(it) : null;
     UI.menu(RAW(it.ep ? it.label : it.name), [
       playable && r && { label: 'Resume', sub: Math.floor(r.pos / 60) + ' min', action: function () { play(it, false); } },
       // A show: straight into the episode you're on, or the next one.
@@ -1878,8 +1878,11 @@ var Vod = (function () {
          beginning next time, as Plex has. */
       r && { label: 'Remove from Continue watching', action: function () { delete E().resume[id]; Store.saveEdits(); relist(); homeChanged(); U.toast(T('Removed from Continue watching')); } },
       playable && (w || r) && { label: 'Mark unwatched', sub: r && !w ? 'Starts from the beginning next time' : '', action: function () { mark(id, false); relist(); homeChanged(); } },
+      // Already downloaded (discussion #36): its copy in Recordings plays from here; one on its way says how far it is.
+      dl && dl.status === 'done' && { label: 'Play the downloaded copy', sub: T('in Recordings, no provider connection'), action: function () { Record.watch(dl, false, function () { open(kind, true); }); } },
+      dl && dl.status === 'recording' && { label: dl.waiting ? T('Waiting to download') : T('Downloading'), sub: T('in Recordings') },
       // To the USB drive (discussion #94), through the helper; an episode can take the rest of its season along.
-      playable && canDownload() && { label: dlShare() ? T('Download to the network share') : dlBox() ? T('Download to this box') : T('Download to the USB drive'),
+      playable && canDownload() && !(dl && (dl.status === 'done' || dl.status === 'recording')) && { label: dlShare() ? T('Download to the network share') : dlBox() ? T('Download to this box') : T('Download to the USB drive'),
         sub: dlShare() || dlBox() ? T('Into {x}.  Uses one of your connections while it downloads.', { x: dlPlace() }) : T('Uses one of your connections while it downloads'), action: function () { download([it]); } },
       it.ep && canDownload() && restOfSeason(it).length > 1 && { label: 'Download the rest of this season', sub: T('{n} episodes, one at a time', { n: restOfSeason(it).length }), action: function () { download(restOfSeason(it)); } }
     ]);
@@ -1898,6 +1901,14 @@ var Vod = (function () {
     var sh = Record.share, sp = Record.space;
     if (dlShare()) return sh.name || sh.host || T('the network share');
     return sp && sp.name || T('the box\'s storage');
+  }
+  /* The download of this movie or episode in Recordings, if any (finished first, then one on its way): matched by the
+     names the download was given (download() below), as the helper keeps no provider ids. */
+  function downloadedOf(it) {
+    if (typeof Record === 'undefined' || !Record.recs) return null;
+    var sh = series, t = it.ep ? (sh && sh.name ? cleanTitle(sh) : 'Show') : cleanTitle(it), ep = it.ep ? 'S' + pad2(it.season) + 'E' + pad2(it.num) : '';
+    var mine = Record.recs.filter(function (r) { return r.dl && r.dl !== 'programme' && r.title === t && (r.ep || '') === ep && (it.ep || !it.year || !r.year || String(r.year) === String(it.year)); });
+    return mine.filter(function (r) { return r.status === 'done'; })[0] || mine.filter(function (r) { return r.status === 'recording'; })[0] || null;
   }
   // This episode and the ones after it in its season, as the list has them.
   function restOfSeason(it) {

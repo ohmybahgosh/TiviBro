@@ -3901,5 +3901,8 @@ I18n.add('pl', {
   "From {x}": "Od {x}",
   "about {x} left": "zostało około {x}",
   "Try the download again": "Spróbuj pobrać ponownie",
-  "from the start, after the ones waiting": "od początku, po oczekujących"
+  "from the start, after the ones waiting": "od początku, po oczekujących",
+  "Play the downloaded copy": "Odtwórz pobraną kopię",
+  "in Recordings": "w Nagraniach",
+  "in Recordings, no provider connection": "w Nagraniach, bez połączenia z dostawcą"
 });

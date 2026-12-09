@@ -3901,5 +3901,8 @@ I18n.add('tr', {
   "From {x}": "{x} kaynağından",
   "about {x} left": "yaklaşık {x} kaldı",
   "Try the download again": "İndirmeyi yeniden dene",
-  "from the start, after the ones waiting": "baştan, bekleyenlerden sonra"
+  "from the start, after the ones waiting": "baştan, bekleyenlerden sonra",
+  "Play the downloaded copy": "İndirilen kopyayı oynat",
+  "in Recordings": "Kayıtlar'da",
+  "in Recordings, no provider connection": "Kayıtlar'da, sağlayıcı bağlantısı olmadan"
 });

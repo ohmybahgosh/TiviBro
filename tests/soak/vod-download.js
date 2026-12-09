@@ -40,6 +40,12 @@ const walk = (d) => { try { return fs.readdirSync(d).flatMap((n) => { const p = 
   ok('the movie is filed in Movies/<Title (Year)>/ with its own extension and an .nfo', files.some((f) => /^Movies\/[^/]+\/[^/]+\.mp4$/.test(f)) && files.some((f) => /^Movies\/[^/]+\/[^/]+\.nfo$/.test(f)), files.join(' | '));
   const src = fs.statSync(path.join(__dirname, '../mock/media/movie.mp4')).size, got = files.filter((f) => /^Movies\/.*\.mp4$/.test(f)).map((f) => fs.statSync(path.join(ROOT, f)).size)[0];
   ok('...and it\'s the whole file', got === src, got + ' vs ' + src);
+  // Discussion #36: the downloaded movie says so in its options and plays its copy; no second Download row.
+  await ev(() => Record.list && Record.list()); await w(800);
+  await ev(() => { UI.press('back'); Views.switchTab('movies'); }); await w(1500);
+  const menu2 = await ev(() => { Vod._test.itemMenu(window.__dlIt, true); return [...document.querySelectorAll('.menu .mi, .menu-item, .ui-menu .item')].map((e) => e.textContent).join('|') || document.body.innerText.slice(0, 2000); });
+  ok('once downloaded, its options offer Play the downloaded copy instead of downloading it again', /Play the downloaded copy/.test(menu2) && !/Download to the USB drive/.test(menu2), menu2.slice(0, 300));
+  await ev(() => UI.press('back')); await w(300);
 
   await ev((p) => Record.setDrive(p), pickWas);
   await b.close();

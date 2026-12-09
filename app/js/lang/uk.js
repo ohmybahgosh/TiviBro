@@ -3888,5 +3888,8 @@ I18n.add('uk', {
   "From {x}": "Від {x}",
   "about {x} left": "залишилося близько {x}",
   "Try the download again": "Завантажити знову",
-  "from the start, after the ones waiting": "з початку, після тих, що чекають"
+  "from the start, after the ones waiting": "з початку, після тих, що чекають",
+  "Play the downloaded copy": "Дивитися завантажену копію",
+  "in Recordings": "у Записах",
+  "in Recordings, no provider connection": "у Записах, без з'єднання з провайдером"
 });
