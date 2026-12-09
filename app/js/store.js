@@ -481,7 +481,7 @@ var Store = (function () {
        clears what older versions left. */
     ['movie', 'series'].forEach(function (k) { bigSet('vodbrowse:' + String(id).replace(/[^A-Za-z0-9_-]/g, '') + ':' + k, null); idbSet('vod:' + id + ':' + k, null); });
     bigDrop('vodbrowse:' + String(id).replace(/[^A-Za-z0-9_-]/g, '') + ':');            // its categories, each kept on its own
-    idbSet('epg:' + id, null); idbSet('epgAsked:' + id, null);
+    idbSet('epg:' + id, null); idbSet('epgAsked:' + id, null); bigSet('epgmatch:' + id, null);   // (epgmatch: epg.js)
     if (typeof Net !== 'undefined' && Net.port) ['main', 'pub'].forEach(function (kind) { fetch('http://127.0.0.1:' + Net.port + '/guide/drop?pl=' + encodeURIComponent(id) + '&kind=' + kind, { cache: 'no-store' }).catch(function () {}); });
     // Its restore points and draft history (see webedit.js; on the helper's storage, or the browser's) go with it.
     bigSet('snaps:' + id, null);
