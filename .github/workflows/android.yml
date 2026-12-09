@@ -149,9 +149,13 @@ jobs:
           track: beta
           status: completed
           whatsNewDirectory: whatsnew
+          changesNotSentForReview: true
 
       # The TV build (leanback, Android TV and Google TV boxes) goes to the Android TV open beta, a dedicated track
       # ("tv:beta"), with the same What's new.  Public releases of both are promoted by hand in Play Console.
+      # Neither step sends its upload for review (changesNotSentForReview): Play puts everything waiting into one
+      # submission, so an alpha sent by itself restarted a production review in progress.  Send them from Play
+      # Console's Publishing overview.
       - name: Send the TV build to the Google Play TV test
         if: startsWith(github.ref, 'refs/tags/v') && steps.play.outputs.send == 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5   # v1, pinned: it holds the Play upload key
@@ -163,6 +167,7 @@ jobs:
           track: tv:beta
           status: completed
           whatsNewDirectory: whatsnew
+          changesNotSentForReview: true
 
   # The TV face (android/tv: TiviBro itself on an Android TV box) as a test APK for a box on every change (ARM only,
   # debug key, app.tivibro.phone.debug, so it installs beside the released app).  Releases get theirs from the job above.
