@@ -4033,5 +4033,7 @@ I18n.add('es', {
   "Your provider and devices": "Tu proveedor y dispositivos",
   "up to 3 channels": "hasta 3 canales",
   "{x} this week": "{x} esta semana",
-  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  mover      OK  ver      Mantén OK  fijar o quitar      Atrás  cerrar"
+  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  mover      OK  ver      Mantén OK  fijar o quitar      Atrás  cerrar",
+  "Up next poster in the info panel": "Póster de A continuación en el panel de información",
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "El póster de lo que viene a continuación, encima de su tarjeta, para una película o serie que TMDB conoce."
 });

@@ -3955,5 +3955,7 @@ I18n.add('hr', {
   "Your provider and devices": "Pružatelj i uređaji",
   "up to 3 channels": "najviše 3 kanala",
   "{x} this week": "{x} ovaj tjedan",
-  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  pomicanje      OK  gledaj      Držite OK  prikvači ili ukloni      Natrag  zatvori"
+  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  pomicanje      OK  gledaj      Držite OK  prikvači ili ukloni      Natrag  zatvori",
+  "Up next poster in the info panel": "Plakat za Slijedi na info ploči",
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Plakat onoga što slijedi, iznad njegove kartice, za film ili seriju koju TMDB poznaje."
 });

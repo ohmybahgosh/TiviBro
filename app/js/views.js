@@ -1667,8 +1667,8 @@ var Views = (function () {
     if (live) { nx.appendChild(U.el('small', '', T('Up next') + '  ·  ' + U.hhmm(nn.next.s))); nx.appendChild(U.el('b', '', nn.next.t)); }
     else nx.textContent = T('Next') + '  ' + U.hhmm(nn.next.s) + '  ' + nn.next.t;
   }
-  /* The poster of what's on now (a movie or series TMDB knows, as in the guide) above the Up next card, when the
-     channel is watched live and Settings > Playback > Programme poster in the info panel is on.  c: null hides it.
+  /* The poster of what's up next (a movie or series TMDB knows, as in the guide), on top of the Up next card, when
+     the channel is watched live and Settings > Playback > Programme poster in the info panel is on.  c: null hides it.
      A poster that doesn't load hides itself, as the channel's logo does. */
   function osdPoster(c, p) {
     var im = $('osdLivePoster'), o = $('osd'); if (!im) return;
@@ -1738,7 +1738,7 @@ var Views = (function () {
         $('osdBar').style.width = onNow ? Math.round(100 * (Date.now() - nn.now.s) / (nn.now.e - nn.now.s)) + '%' : '0';
       } else { $('osdNow').textContent = Search.extra(c) || (nn && !Library.noGuide(c) ? T('No guide information') : ''); $('osdBar').style.width = '0'; }
       osdLive(isLive, nn);
-      osdPoster(isLive ? c : null, nn && nn.now);
+      osdPoster(isLive ? c : null, nn && nn.next);
       osdFx($('osdFx'));
       // Behind live (live pause's copy on the drive, or a channel's own window): how far, and where in what's kept.
       if (win) $('osdNow').textContent = T('{t} behind live', { t: fmtDur(win.behind) }) + (Player.paused ? '   ·   ' + T('paused') : '') + (nn && nn.now ? '   ·   ' + nn.now.t : '');

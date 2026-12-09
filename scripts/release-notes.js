@@ -35,6 +35,12 @@ if (stage) {
 function short(text) {
   const b = /^\*\*(.+?)\*\*/.exec(text);
   let t = b ? b[1] : text.split(/(?<=[.!?])\s{1,2}(?=[A-Z])/)[0];
+  /* A headline that says only "Fix" ("**[All] Fix**: a Custom buffer ...") says nothing on its own: the line takes
+     the first sentence after it (the phone and the TV showed three lines of just "Fix"). */
+  if (b && /^(\[[^\]]+\]\s*)?Fix(es)?$/i.test(b[1].trim())) {
+    const rest = text.slice(b[0].length).replace(/^[:\s]+/, '').split(/(?<=[.!?])\s{1,2}(?=[A-Z])/)[0].replace(/[.]$/, '');
+    if (rest) t = b[1].trim() + ': ' + rest;
+  }
   t = t.replace(/\s+/g, ' ').replace(/[:;,]$/, '').trim();
   if (t.length > 140) t = t.slice(0, 137).replace(/\s+\S*$/, '') + '…';
   return t;

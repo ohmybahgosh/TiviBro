@@ -3955,5 +3955,7 @@ I18n.add('uk', {
   "Your provider and devices": "Провайдер і пристрої",
   "up to 3 channels": "до 3 каналів",
   "{x} this week": "{x} цього тижня",
-  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  вибір      OK  дивитися      Утримувати OK  закріпити або прибрати      Назад  закрити"
+  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  вибір      OK  дивитися      Утримувати OK  закріпити або прибрати      Назад  закрити",
+  "Up next poster in the info panel": "Постер «Далі» в інфопанелі",
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Постер того, що йде далі, над його карткою, для фільму чи серіалу, відомого TMDB."
 });

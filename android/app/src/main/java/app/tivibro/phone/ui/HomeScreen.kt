@@ -188,7 +188,10 @@ fun HomeScreen(
             text = {
                 Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                     if (lines.isEmpty()) Text(tr("This version is installed.  Its notes are on the release page."), color = Muted)
-                    lines.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
+                    lines.forEach {
+                        if (it.startsWith(AppUpdate.HEAD)) Text(it.removePrefix(AppUpdate.HEAD), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
+                        else Text("•  $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp))
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { news = null }) { Text("OK") } },

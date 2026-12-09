@@ -75,6 +75,8 @@ object AppUpdate {
 
     /** Release notes as short plain lines (the release's bold headlines), as the TV shows them: no Markdown,
      *  nothing from the install footer on, at most 14 lines. */
+    /** In front of a line of [notes] that is a heading (where the lines after it apply), not a change. */
+    const val HEAD = "\u0001"
     fun notes(md: String?): List<String> {
         val out = mutableListOf<String>()
         for (l in (md ?: "").split(Regex("\\r?\\n"))) {
@@ -82,9 +84,14 @@ object AppUpdate {
             if (out.size >= 14) break
             val t = l.replace(Regex("^\\s*[-*]\\s+"), "").replace(Regex("\\*\\*|__|`"), "")
                 .replace(Regex("\\[([^\\]]+)\\]\\([^)]+\\)"), "$1").replace(Regex("^#+\\s*"), "").trim()
-            // The dialog's title already says which version, and the changelog link can't be followed there.
+            // The dialog's title already says which version, and the changelog link can't be followed there.  The lead
+            // line and the downloads guide are for GitHub's page, as on the TV (update.js notes).
             if (t.isEmpty() || t.startsWith(">") || t.startsWith("SHA-256", ignoreCase = true) ||
-                Regex("^(New )?in (alpha|beta|rc) \\d+$", RegexOption.IGNORE_CASE).matches(t) || t.startsWith("Every detail", ignoreCase = true)) continue
+                Regex("^(New )?in (alpha|beta|rc) \\d+$", RegexOption.IGNORE_CASE).matches(t) || t.startsWith("Every detail", ignoreCase = true) ||
+                t.startsWith("These updates are in preparation", ignoreCase = true) || t.startsWith("Which download?", ignoreCase = true)) continue
+            // "*Everywhere*", "*LG webOS TVs*": where the lines below apply, a heading (HEAD in front, shown without a bullet).
+            val head = Regex("^\\*([^*]+)\\*$").find(t)
+            if (head != null) { out += HEAD + head.groupValues[1].trim(); continue }
             out += if (t.length > 220) t.take(217) + "…" else t
         }
         return out

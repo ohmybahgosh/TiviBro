@@ -3955,5 +3955,7 @@ I18n.add('ar', {
   "Your provider and devices": "مزودك والأجهزة",
   "up to 3 channels": "حتى 3 قنوات",
   "{x} this week": "{x} هذا الأسبوع",
-  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  تنقّل      OK  شاهد      اضغط مطولًا OK  تثبيت أو إزالة      رجوع  إغلاق"
+  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  تنقّل      OK  شاهد      اضغط مطولًا OK  تثبيت أو إزالة      رجوع  إغلاق",
+  "Up next poster in the info panel": "ملصق التالي في لوحة المعلومات",
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "ملصق ما هو تالٍ، فوق بطاقته، لفيلم أو مسلسل يعرفه TMDB."
 });

@@ -3968,5 +3968,7 @@ I18n.add('tr', {
   "Your provider and devices": "Sağlayıcınız ve cihazlar",
   "up to 3 channels": "en fazla 3 kanal",
   "{x} this week": "bu hafta {x}",
-  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  gezin      OK  izle      OK basılı  sabitle veya kaldır      Geri  kapat"
+  "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  gezin      OK  izle      OK basılı  sabitle veya kaldır      Geri  kapat",
+  "Up next poster in the info panel": "Bilgi panelinde Sıradaki afişi",
+  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Sırada olanın afişi, kartının üstünde, TMDB'nin bildiği bir film ya da dizi için."
 });

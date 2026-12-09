@@ -265,7 +265,7 @@ var Settings = (function () {
     // How long the info panel stays (Appearance) and which way Up and Down change channel (Remote and buttons).
     out = out.concat(also('look', ['Info panel stays for']), also('remote', ['Up and Down in fullscreen']));
     out.push(toggle('Channel logo in the info panel', 'Before the channel\'s number and name.', function () { return s.osdLogo !== false; }, function (v) { s.osdLogo = v; save(); }));
-    out.push(toggle('Programme poster in the info panel', 'Above Up next, for a movie or series TMDB knows.', function () { return s.osdPoster !== false; }, function (v) { s.osdPoster = v; save(); }));
+    out.push(toggle('Up next poster in the info panel', 'The poster of what\'s up next, above its card, for a movie or series TMDB knows.', function () { return s.osdPoster !== false; }, function (v) { s.osdPoster = v; save(); }));
     out.push(toggle('Show stream details in the info panel', 'Resolution and which player is in use.', function () { return s.osdMedia !== false; }, function (v) { s.osdMedia = v; save(); }));
     out.push(toggle('Keep the picture while reconnecting', 'When a channel drops for a moment, the last picture stays on screen with a small Reconnecting notice instead of going black.  Not every stream allows it (the TV player draws some itself).', function () { return s.holdFrame !== false; }, function (v) { s.holdFrame = v; save(); }));
     out.push(toggle('Black screen while switching', 'Hides the last picture until the next channel starts.', function () { return !!s.blackSwitch; }, function (v) { s.blackSwitch = v; save(); }));
@@ -2809,6 +2809,9 @@ var Settings = (function () {
       }, function (e) { U.toast(e && e.message || T('Open-Meteo did not answer'), 6000); });
     }, T('A town or city, by name.'));
   }
+  // A release's notes: a line that names where the ones after it apply ("*Everywhere*"), and the first real change.
+  var NOTE_HEAD = /^\*([^*]+)\*$/;
+  function firstNote(r) { return ((r && r.notes) || []).filter(function (n) { return n && !NOTE_HEAD.test(n); })[0] || ''; }
   /* Content filter (filter.js): separate from the PIN, so it comes first. */
   function filterRows(out) {
     var f = Filter.conf();
@@ -3130,7 +3133,7 @@ var Settings = (function () {
     if (olderErr) out.push(info('Couldn\'t list them', olderErr));
     else if (!olderCache.length) out.push(info('No earlier releases to go back to', ''));
     olderCache.slice(0, 15).forEach(function (r) {
-      out.push(action('TiviBro ' + r.version + (r.pre ? '  (test version)' : ''), (r.published ? when(Date.parse(r.published)) : '') + (r.notes && r.notes[0] ? '   ·   ' + r.notes[0] : ''), function () {
+      out.push(action('TiviBro ' + r.version + (r.pre ? '  (test version)' : ''), (r.published ? when(Date.parse(r.published)) : '') + (firstNote(r) ? '   ·   ' + firstNote(r) : ''), function () {
         UI.confirm(T('Go back to TiviBro {v}?', { v: r.version }), 'Go back and restart', function () { U.toast(T('Saving your settings, then installing {v}…', { v: r.version }), 6000); Update.rollback(r).catch(function (e) { U.toast(e.message, 8000); }); });
       }, function () { return '›'; }));
     });
@@ -3159,7 +3162,8 @@ var Settings = (function () {
         else if (st.installer === '' && !onBox()) out.push((function (x) { x.attn = true; return x; })(info('Install it from a computer or the Homebrew Channel', 'This TV can\'t install updates by itself (that needs a rooted TV with the Homebrew Channel).  The release page has the IPK and instructions: github.com/' + Update.REPO + '/releases')));
       }
       out.push(page('What\'s new', '', 'What\'s new in ' + r.version, function () {
-        return (r.notes && r.notes.length ? r.notes : ['No notes for this release.']).map(function (n) { return info(n, ''); });
+        // "*Everywhere*", "*LG webOS TVs*" (release-notes.js): where the lines after them apply, as headings.
+        return (r.notes && r.notes.length ? r.notes : ['No notes for this release.']).map(function (n) { var h = NOTE_HEAD.exec(n); return h ? head(h[1]) : info(n, ''); });
       }));
     }
     out.push(head('Options'));

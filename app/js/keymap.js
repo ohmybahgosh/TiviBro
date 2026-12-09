@@ -221,7 +221,7 @@ var Keymap = (function () {
      Remote has and which does nothing held otherwise: the recommended buttons for one (Settings > Remote and buttons). */
   var MAGIC_MISSING = { playpause: 1, stop: 1, rew: 1, ff: 1, rec: 1, info: 1 };
   var MAGIC = {
-    player: { 'long:red': 'record', 'long:yellow': 'playpause', 'long:blue': 'streaminfo' },
+    player: { 'long:red': 'record', 'long:green': 'recents', 'long:yellow': 'playpause', 'long:blue': 'streaminfo' },
     guide: { 'long:red': 'record', 'long:blue': 'details' },
     list: { 'long:red': 'record' }
   };

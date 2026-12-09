@@ -95,6 +95,9 @@ class AppUpdateTest {
         // The release's own heading and the changelog link are left out.
         assertEquals(listOf("Small TVs stop closing"), AppUpdate.notes("**New in alpha 79**\n\n- Small TVs stop closing\n\nEvery detail: [changelog](https://x)"))
         assertEquals(14, AppUpdate.notes((1..30).joinToString("\n") { "- line $it" }).size)
+        // Where they apply as headings; the lead line and the downloads guide left out.
+        assertEquals(listOf(AppUpdate.HEAD + "Everywhere", "Fix: posters", AppUpdate.HEAD + "LG webOS TVs", "Faster guide"),
+            AppUpdate.notes("These updates are in preparation for the first beta.\n\n**New in alpha 299**\n\n*Everywhere*\n- Fix: posters\n\n*LG webOS TVs*\n- Faster guide\n\nWhich download?  app.tivibro.tv_..._all.ipk is for LG"))
     }
     @Test fun firstStartOfANewVersion() {
         assertTrue(AppUpdate.justUpdated("0.6.0-alpha.78", "0.6.0-alpha.79", updated = true))
