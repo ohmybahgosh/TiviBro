@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 300, 2026-12-09)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 300
+
 - **[All] Downloads say how long is left, and a failed one can be tried again**: Recordings shows each download's speed and about how long is left, and a download that failed or was cancelled has Try the download again in its options.  Each download says which playlist it's from, and USB drives are named by their maker and size, not only sda1.
 - **[All] Movies and Shows know what you downloaded**: a downloaded movie or episode's options play its copy from Recordings (no provider connection), and one on its way says so instead of offering to download it again.
 - **[LG webOS] Format a USB drive as exFAT, NTFS or FAT32 on any rooted TV**: a TV whose webOS lacks a formatting tool (some couldn't make FAT32) downloads TiviBro's the first time, a few hundred KB.
