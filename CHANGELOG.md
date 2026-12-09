@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A long side menu scrolls**: with many screens added, the list follows the focus and fades at an edge with more past it.  What's playing at its foot is no longer cut off at the bottom.
 ## 0.6.0 (alpha 295, 2026-12-08)
 
 Pre-release: expect rough edges, and keep a backup before installing.

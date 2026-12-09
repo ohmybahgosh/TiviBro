@@ -591,7 +591,12 @@ body.nav-hidden .sidenav,body.full .sidenav{visibility:hidden}
    launch image (img/splash.png) before it. */
 .setup.loadscreen{background:#000;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .setup.loadscreen p.lead{margin:0 auto;max-width:1300px}
-.sidenav .tabs{display:flex;flex-direction:column;gap:6px}
+.sidenav .tabs{display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-height:0;overflow:hidden;position:relative}
+/* More screens than fit: the list scrolls with the focus (views.js navScroll), and fades at an edge with more past it. */
+.sidenav .tabs.more-up{-webkit-mask-image:linear-gradient(transparent,#000 46px);mask-image:linear-gradient(transparent,#000 46px)}
+.sidenav .tabs.more-down{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+.sidenav .tabs.more-up.more-down{-webkit-mask-image:linear-gradient(transparent,#000 46px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(transparent,#000 46px,#000 calc(100% - 56px),transparent)}
+.sidenav .tab{flex:none}
 .sidenav .lbl{white-space:nowrap;opacity:0;overflow:hidden;text-overflow:ellipsis;max-width:310px}   /* wide enough for "Signaler un problème" */
 body.nav-open .sidenav .lbl{opacity:1}
 .tab{display:flex;align-items:center;gap:22px;height:68px;margin:0 16px;padding:0 20px;border-radius:14px;color:var(--muted);font-size:28px;white-space:nowrap}
@@ -602,7 +607,7 @@ body.nav-open .sidenav .lbl{opacity:1}
 .tab.focus .ico{stroke:var(--on-accent)}
 /* The menu's part headings (Watch, Library, More): a short line while closed, the word when open.  Same height
    both ways, so the rows don't move as it opens. */
-.sidenav .navsec{height:30px;margin:4px 16px 0 36px;font-size:17px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;position:relative;line-height:30px}
+.sidenav .navsec{flex:none;height:30px;margin:4px 16px 0 36px;font-size:17px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;position:relative;line-height:30px}
 body:not(.nav-open) .sidenav .navsec{color:transparent}
 body:not(.nav-open) .sidenav .navsec::after{content:'';position:absolute;left:4px;top:15px;width:24px;height:2px;border-radius:1px;background:var(--line)}
 .sidenav.dense .tabs{gap:2px}
@@ -616,12 +621,12 @@ body.nav-open .sidenav .nbadge.dot{display:block;width:12px;height:12px;padding:
 .tab.focus .nbadge.live,.tab.focus .nbadge.rec{background:#d9363e;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .tab.focus .nbadge.dot{background:var(--on-accent)}
 /* What's playing, at the foot of the open menu. */
-.sidenav .navnow{display:none;position:relative;margin:auto 16px 0;padding:12px 18px;border-radius:14px;background:var(--panel);white-space:nowrap;overflow:hidden}
+.sidenav .navnow{display:none;position:relative;flex:none;margin:auto 16px 0;padding:12px 18px 20px;border-radius:14px;background:var(--panel);white-space:nowrap;overflow:hidden}
 body.nav-open .sidenav .navnow{display:block}
 body.nav-open .sidenav .navnow.hidden{display:none}
 .navnow .nn-k{font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--ok,#7DDCAA)}
 .navnow .nn-ch{font-size:23px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.navnow .nn-p{font-size:19px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.navnow .nn-p{font-size:19px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis}   /* room for g, p and y above the bar */
 .navnow .nn-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--line);overflow:hidden}   /* along the card's foot: no extra height */
 .navnow .nn-bar i{display:block;height:4px;background:var(--accent)}
 /* The screen behind the open menu dims, so the menu reads as a panel on top and nothing beside it competes. */

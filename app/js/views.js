@@ -125,6 +125,7 @@ var Views = (function () {
       s.addEventListener('mousemove', function () { if (UI.pointer && !document.body.classList.contains('nav-open') && !full) openNavFromPointer(); });
       nav.appendChild(s);
     });
+    setTimeout(navScroll, 0);
     if (navOpen) { var at = was ? tabs.indexOf(was) : -1; tabSel = at >= 0 ? at : Math.min(tabSel, tabs.length - 1); var els = nav.children; if (els[tabSel]) els[tabSel].classList.add('focus'); }
     if (tabs.indexOf(tab) < 0 && tab !== 'live' && ready()) switchTab(home());
   }
@@ -957,7 +958,7 @@ var Views = (function () {
      Down choose a screen, OK or Right opens it (or returns to the current one), Back goes home.
      onBack restores the screen's own keys. */
   var navOnBack = null;
-  function closeNav() { document.body.classList.remove('nav-open', 'nav-peek'); document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('focus'); }); }
+  function closeNav() { document.body.classList.remove('nav-open', 'nav-peek'); document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('focus'); }); navScroll(); }
   /* armExit: opened with Back from the home screen's top level.  Then "Press Back again to exit" shows
      at once, and the next Back on the menu bar closes TiviBro (two presses, like TiviMate). */
   function tabBar(onBack, armExit) {
@@ -965,7 +966,7 @@ var Views = (function () {
     if (armExit && tab === home() && Store.settings.exitTwice !== false) { armBack(); }
     tabSel = Math.max(0, tabs.indexOf(tab));
     var tabEls = function () { return document.querySelectorAll('.tab'); };
-    var paint = function () { tabEls().forEach(function (t, i) { t.classList.toggle('focus', i === tabSel); }); };
+    var paint = function () { tabEls().forEach(function (t, i) { t.classList.toggle('focus', i === tabSel); }); navScroll(); };
     var hintsEl = $('hints'), before = hintsEl.innerHTML;
     var done = function () { closeNav(); hintsEl.innerHTML = before; };
     document.body.classList.remove('nav-peek');
@@ -993,6 +994,19 @@ var Views = (function () {
     });
   }
 
+  /* More screens than the menu has room for (many sources added, a Kids profile's picks, bigger text): the list
+     scrolls so the focused row and a row past it stay in sight, and an edge with more past it fades. */
+  function navScroll() {
+    var box = document.querySelector('.sidenav .tabs'), on = box && (box.querySelector('.tab.focus') || box.querySelector('.tab.on'));
+    if (!box) return;
+    if (on) {
+      var top = on.offsetTop, h = on.offsetHeight, pad = h;
+      if (top - pad < box.scrollTop) box.scrollTop = Math.max(0, top - pad);
+      else if (top + h + pad > box.scrollTop + box.clientHeight) box.scrollTop = top + h + pad - box.clientHeight;
+    }
+    box.classList.toggle('more-up', box.scrollTop > 2);
+    box.classList.toggle('more-down', box.scrollTop + box.clientHeight < box.scrollHeight - 2);
+  }
   /* The small notes beside a menu row, filled each time the menu opens: games live now on Sports, recordings
      running on Recordings, and a dot on Settings when a newer TiviBro is waiting. */
   function navBadges() {
