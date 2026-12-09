@@ -8,7 +8,6 @@
 - **[All] A volume for each channel**: Hold OK on a channel > Volume… (or ⋯ > Volume… on a channel in the web editor and the phone app's editor) brings one that's louder than the rest down a few steps, whenever it plays.
 - **[All] Stop playback when nobody is watching**: Settings > Playback asks Still watching? after 2 to 6 hours with no button pressed and stops a minute later, freeing your provider's connection.  Off unless you pick a time.
 - **[All] Incognito**: Settings > Playback turns off remembering what you watch (Recent, the last channel, search history, resume points, watched marks and Trakt) until you turn it off.
-- **[Website] The TiviBro Discord is closed**: bugs and ideas go to GitHub (Report a problem on the TV, Issues and Discussions), and releases are announced there.
 
 ## 0.6.0 (alpha 297, 2026-12-09)
 
