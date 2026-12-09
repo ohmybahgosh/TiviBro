@@ -610,7 +610,7 @@ body:not(.nav-open) .sidenav .navsec::after{content:'';position:absolute;left:4p
 .sidenav.dense .navsec{height:20px;line-height:20px;font-size:14px}
 body:not(.nav-open) .sidenav.dense .navsec::after{top:10px}
 /* A note beside a row when the menu is open: games live now, recordings running, an update waiting. */
-.sidenav .nbadge{display:none;margin-left:auto;font-size:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.sidenav .nbadge{display:none;margin-left:auto;font-size:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:5px 10px 3px 11px;line-height:18px;border-radius:999px}   /* capitals sit high and the letter spacing trails right: the padding evens both */
 body.nav-open .sidenav .nbadge.live,body.nav-open .sidenav .nbadge.rec{display:block;background:#d9363e;color:#fff}   /* white on a solid red: readable on the dark menu and on the focused row */
 body.nav-open .sidenav .nbadge.dot{display:block;width:12px;height:12px;padding:0;background:var(--accent)}
 .tab.focus .nbadge.live,.tab.focus .nbadge.rec{background:#d9363e;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85)}

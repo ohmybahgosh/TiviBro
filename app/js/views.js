@@ -1000,11 +1000,20 @@ var Views = (function () {
       var b = document.querySelector('.tab[data-tab="' + t + '"] .nbadge'); if (!b) return;
       b.textContent = text || ''; b.className = 'nbadge' + (text || kind === 'dot' ? ' ' + kind : '');
     };
-    var live = 0;
+    /* Sports: your teams' games live now; only when you follow no team, every live game in your leagues (a whole
+       night of college basketball made "38 live", which said little). */
+    var live = 0, all = 0;
     try {
       if (typeof Sports !== 'undefined' && Sports.rows) {
         var seen = {};
-        Sports.rows().forEach(function (r) { (r.items || []).forEach(function (g) { if (g && g.state === 'in' && !seen[g.id]) { seen[g.id] = 1; live++; } }); });
+        Sports.rows().forEach(function (r) {
+          (r.items || []).forEach(function (g) {
+            if (!g || g.state !== 'in' || seen[g.id]) return;
+            seen[g.id] = 1; all++;
+            if (Sports.follows && Sports.follows(g)) live++;
+          });
+        });
+        if (!(typeof Teams !== 'undefined' && Teams.followed && Teams.followed().length)) live = all;
       }
     } catch (e) {}
     put('sports', live ? T('{n} live', { n: live }) : '', 'live');
