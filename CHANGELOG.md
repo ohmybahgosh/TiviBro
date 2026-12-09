@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Website] The TiviBro Discord is closed**: bugs and ideas go to GitHub (Report a problem on the TV, Issues and Discussions), and releases are announced there.
+
 ## 0.6.0 (alpha 297, 2026-12-09)
 
 Pre-release: expect rough edges, and keep a backup before installing.

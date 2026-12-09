@@ -7,11 +7,6 @@ workers_dev = true
 
 [vars]
 REPO = "ohmybahgosh/TiviBro"
-# The Discord server's bug bot (discord.js).  Public values; the bot token is a secret:
-#   npx wrangler secret put DISCORD_BOT_TOKEN
-DISCORD_GUILD_ID = "1578055199858106399"
-DISCORD_APP_ID = "1578059550425227355"
-DISCORD_PUBLIC_KEY = "22fe52a7574735b8763363d8051a91600f599e8ed1ada6449d4465520fb8f4c8"
 
 [[kv_namespaces]]
 binding = "RATE"

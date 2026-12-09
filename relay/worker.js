@@ -37,10 +37,7 @@
      POST /stats/github  (the Stats workflow, with X-Stats-Key)  the day's GitHub numbers
      GET  /stats?days=N  (X-Stats-Key, or ?k= from tivibro.app/stats)  everything, for the dashboard
    STATS: KV namespace for those totals.  STATS_KEY: secret shared with the workflow and dashboard.
-
-   The Discord server's bug bot (discord.js): POST /discord takes Discord's interactions (/report, Send to GitHub),
-   GET /discord/setup puts the commands on the server.  DISCORD_PUBLIC_KEY, DISCORD_APP_ID and DISCORD_GUILD_ID are
-   plain settings (wrangler.toml); DISCORD_BOT_TOKEN is a secret. */
+ */
 
 const PER_HOUR = 5, PER_DAY = 60, MAX_BODY = 400000, ISSUE_MAX = 62000;
 // The sizes a report is tried at, largest first, when GitHub turns a long one down (see report()).
@@ -56,7 +53,6 @@ function json(obj, status) { return new Response(JSON.stringify(obj), { status: 
 
 import { maskSecrets } from './mask.js';
 import { check, plain as shown, note } from './guard.js';
-import { interaction as discordInteraction, setup as discordSetup } from './discord.js';
 import { demo } from './demo.js';
 
 // Logins and servers, once more: query logins and tokens, user:pass@, Xtream stream paths (the short form
@@ -404,10 +400,6 @@ export default {
     if (request.method === 'POST' && url.pathname === '/fixed') {
       try { return await fixed(request, env); } catch (e) { console.log('fixed error: ' + (e && e.stack || e)); return json({ error: 'The report relay had a problem.' }, 500); }
     }
-    if (request.method === 'POST' && url.pathname === '/discord') {
-      try { return await discordInteraction(request, env, ctx, { field, quiet, gh, plain: shown, note }); } catch (e) { console.log('discord error: ' + (e && e.stack || e)); return json({ error: 'discord' }, 500); }
-    }
-    if (request.method === 'GET' && url.pathname === '/discord/setup') return json(await discordSetup(env));
     if (request.method === 'POST' && url.pathname === '/report') {
       try { return await report(request, env); } catch (e) { console.log('relay error: ' + (e && e.stack || e)); return json({ error: 'The report relay had a problem.  Please use the GitHub form.' }, 500); }
     }

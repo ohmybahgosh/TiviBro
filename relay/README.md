@@ -24,14 +24,3 @@ A small Cloudflare Worker that lets people send **Report a problem** from the we
 
 ## The demo playlist
 - `GET /demo/playlist.m3u`, `GET /demo/<channel>.m3u8` and `GET /demo/guide.xml` (`demo.js`): six made-up channels for the first screen's **Try the demo playlist**.  Each channel is live HLS that plays its ten six-second pieces from `tivibro.app/demo/` round and round (made by `scripts/demo/make-demo-site.sh`), and the guide rolls with the clock.  Nothing is stored.
-
-## The Discord bug bot
-
-The TiviBro Discord server's app (`discord.js`, routed from `worker.js`), answering Discord's interactions over HTTP, so nothing has to stay connected:
-
-- `POST /discord`: the app's **Interactions Endpoint URL** (`https://tivibro-report.theboxmod.workers.dev/discord`).  Discord signs each request with the app's key; anything else gets 401.
-- `/report` (anyone): a form (a few words, what happened, steps, TiviBro version, TV) that becomes a GitHub issue labelled `bug` and `triage`, masked like a TV report, with the link posted back in Discord.  Three an hour per member.
-- **Send to GitHub** (right-click a message, members with Manage Messages): that message as an issue, named after its forum post, with a link back to Discord.
-- `GET /discord/setup`: writes those two commands to the server (harmless to call again).
-- Settings in `wrangler.toml`: `DISCORD_GUILD_ID`, `DISCORD_APP_ID`, `DISCORD_PUBLIC_KEY` (all public).  The secret: `npx wrangler secret put DISCORD_BOT_TOKEN` (the app's Bot page, Reset Token).
-- Releases are announced in #announcements by the Release workflow (`scripts/discord-release.js`, repo secret `DISCORD_RELEASE_WEBHOOK`); #github-feed gets GitHub's own webhook (the channel's webhook URL with `/github` on the end, in the repo's Settings > Webhooks).
