@@ -611,9 +611,9 @@ body:not(.nav-open) .sidenav .navsec::after{content:'';position:absolute;left:4p
 body:not(.nav-open) .sidenav.dense .navsec::after{top:10px}
 /* A note beside a row when the menu is open: games live now, recordings running, an update waiting. */
 .sidenav .nbadge{display:none;margin-left:auto;font-size:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:999px}
-body.nav-open .sidenav .nbadge.live,body.nav-open .sidenav .nbadge.rec{display:block;background:rgba(229,72,77,.18);color:#FF8A8A}
+body.nav-open .sidenav .nbadge.live,body.nav-open .sidenav .nbadge.rec{display:block;background:#d9363e;color:#fff}   /* white on a solid red: readable on the dark menu and on the focused row */
 body.nav-open .sidenav .nbadge.dot{display:block;width:12px;height:12px;padding:0;background:var(--accent)}
-.tab.focus .nbadge.live,.tab.focus .nbadge.rec{background:rgba(0,0,0,.22);color:var(--on-accent)}
+.tab.focus .nbadge.live,.tab.focus .nbadge.rec{background:#d9363e;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .tab.focus .nbadge.dot{background:var(--on-accent)}
 /* What's playing, at the foot of the open menu. */
 .sidenav .navnow{display:none;position:relative;margin:auto 16px 0;padding:12px 18px;border-radius:14px;background:var(--panel);white-space:nowrap;overflow:hidden}
