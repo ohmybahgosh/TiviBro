@@ -1676,6 +1676,8 @@ var Views = (function () {
     if (c && p && Store.settings.osdPoster !== false) {
       var mv = typeof Movies !== 'undefined' ? Movies.of(c, p) : null, sh = !mv && typeof Series !== 'undefined' ? Series.of(c, p) : null;
       want = (mv && mv.poster) || (sh && sh.poster) || '';
+      // Not looked up yet (the guide's scan reaches the next three hours in turns): asked now, the panel drawn again after.
+      if (!mv && !sh && typeof Movies !== 'undefined' && Movies.ask) Movies.ask(c, p, function () { if (full && !$('osd').classList.contains('hidden')) osd(false); });
     }
     var show = function (on) { im.classList.toggle('hidden', !on); o.classList.toggle('has-lposter', on); };
     if (!want) { show(false); im.removeAttribute('src'); return; }

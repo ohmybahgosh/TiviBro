@@ -134,6 +134,7 @@ var Movies = (function () {
       var m = r && r.metadata;
       cache[w.key] = { at: Date.now(), s: w.st, m: m ? lite(m) : 0 };
       ver++; save();
+      if (w.done) try { w.done(); } catch (e) {}
       if (m) soon();
     }, function (e) {
       // TMDB refused or can't be reached: stop for now, try these again on the next look.
@@ -249,10 +250,24 @@ var Movies = (function () {
     if (typeof Epg !== 'undefined' && Epg.onUpdate) Epg.onUpdate(function (k) { if (!k && on() && Date.now() - lastScan > 60000) setTimeout(scan, 5000); });
   }
   // The token or the switch changed: look now, or forget the group.
+  /* Look this one programme up now, ahead of the scan's queue (the info panel's Up next on the channel watched):
+     done() once TMDB answered, when it was asked; nothing when it's known, asked already or not a movie. */
+  var asked = {};
+  function ask(c, p, done) {
+    if (!c || !p || !on()) return;
+    var key = keyOf(p);
+    if (cache[key] || queued[key] || asked[key]) return;
+    var g = (Library.data.groups.filter(function (x) { return x.id === c.g; })[0] || {}).name, st = strength(c, p, g);
+    if (!st) return;
+    asked[key] = 1; queued[key] = 1;
+    var ct = clean(p.t);
+    queue.unshift({ key: key, t: ct.t, y: p.y || ct.y, st: st, c: c, p: p, rank: 0, done: done });
+    pump();
+  }
   function poke() { ver++; lastSig = ''; if (on()) scan(); else { found = []; changed(); } if (typeof Views !== 'undefined' && Views.buildTabs) Views.buildTabs(); }
 
   // Forget every answer (the tests start from nothing; a different token or language could use it too).
   function reset() { cache = {}; loaded = Promise.resolve(); found = []; ver++; if (Store.bigSet) Store.bigSet(KEY, {}); }
-  return { reset: reset, on: on, groupOn: groupOn, of: of, list: list, channels: channels, shelves: shelves, genres: genres, fill: fill, emptyText: emptyText, start: start, scan: scan, poke: poke, clean: clean, strength: strength,
+  return { reset: reset, on: on, groupOn: groupOn, of: of, ask: ask, list: list, channels: channels, shelves: shelves, genres: genres, fill: fill, emptyText: emptyText, start: start, scan: scan, poke: poke, clean: clean, strength: strength,
     get pending() { return queue.length + (busy ? 1 : 0); }, get lastScan() { return lastScan; } };
 })();
