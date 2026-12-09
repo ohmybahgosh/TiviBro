@@ -4,21 +4,23 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 295, 2026-12-08)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 295
+
 - **[All] Multiview fills the screen** (the side menu no longer shows beside it), and a box with no picture yet says so: "Tuning in…", "No picture from this channel" with how to try the next one, or "Add a channel".  No more broken-picture marks in empty boxes.  The hints have key caps, as on the other screens.
 - **[All] The first screen has an icon for each way in**, with the demo playlist second, right after the phone.  The PIN box has a lock over it.
 - **[All] Search results come in parts**: On now, Channels, Coming up, Movies and shows and Replays, each under its heading, best match first.  What's on now shows how far along it is and the minutes left, and the filters show how many each has.
 - **[All] The side menu in parts**: Watch, Library and More, over a dimmed screen, with what's playing at its foot and a note beside Sports (your teams' games live now, or every live game when you follow no team), Recordings (recording now) and Settings (an update is waiting).
-- **[All] The guide**: the next two programmes under the summary, a tick at each half hour on the time line, a light ring on the focused programme and an accent edge on the channel playing.
+- **[All] The guide shows what's next**: the next two programmes under the summary, a tick at each half hour on the time line, a light ring on the focused programme and an accent edge on the channel playing.
 - **[All] Settings shows a setting's choices beside it**, the one in use ticked, and each page's name has its section's icon.  Rows you can change are cards.
-- **[All] Sports**: a red dot on Live now, and empty cards where the games will be while the first scores load.
+- **[All] Sports marks Live now with a red dot**, and shows empty cards where the games will be while the first scores load.
 - **[All] The guide's NOW pill stands apart from the selected programme**: an outlined pill on the guide's dark background, so it no longer runs into a highlighted programme in the top row.
 - **[LG webOS] No white flash before the nebula and northern lights screensavers**: the video stays hidden until its first frames have played.
 
-## 0.6.0 (alpha 294, 2026-12-08)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 294
+### In alpha 294
 
 - **[Android TV] Ready for 16 KB memory pages**, which Google Play now requires: the Node.js the helper runs on is built for them.
 - **[All] Downloads go one at a time**: Download the rest of this season started every episode at once and the TV answered the remote slowly.  The rest now wait in Recordings and start in turn (discussion #36).
