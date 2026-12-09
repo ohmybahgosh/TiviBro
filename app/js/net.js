@@ -361,15 +361,28 @@ var Net = (function () {
   /* later (movie and show posters, issue #126): a poster host that answers only some of many asks at once (most
      covers missing, "a few random ones loaded", never tried again) gets two more tries, 2 and 6 seconds on, a
      few at a time.  Channel logos don't: a dead logo stays dead, and there can be thousands. */
-  var laterBusy = 0;
+  /* A poster that failed every try is remembered for DEAD_MS (issue #337: the same dead poster was asked for five or
+     six times in a few seconds as rows were drawn again, each with its own tries), so a new picture of it gives up at
+     once.  Keyed by the address first set, before the helper's; up to DEAD_MAX, then started over.  Channel logos
+     aren't remembered: one failed try through a helper still starting would hide them all session. */
+  var laterBusy = 0, deadImg = {}, deadCount = 0, DEAD_MAX = 3000, DEAD_MS = 10 * 60 * 1000;
+  function giveUp(img) {
+    var k = img._orig || img.src;
+    if (k) { if (++deadCount > DEAD_MAX) { deadImg = {}; deadCount = 1; } deadImg[k] = Date.now(); }
+    return false;
+  }
+  function isDead(u) { return !!deadImg[u] && Date.now() - deadImg[u] < DEAD_MS; }
   function retryImage(img, later) {
     var s = img && img.src;
     if (!s) return false;
+    if (!img._orig || (s !== img._orig && s !== wrap(img._orig))) img._orig = s;     // a reused picture showing another image
+    if (later && isDead(img._orig)) return false;
     // Through the helper first (https everywhere; http too for posters: some hosts want the playlist's User-Agent).
     if (/^https:/i.test(s) || (later && /^http:/i.test(s))) { var w = wrap(s); if (w !== s) { img.src = w; return true; } }
     if (!later) return false;
     var n = img._tries = (img._tries || 0) + 1;
-    if (n > 2 || laterBusy >= 40) return false;
+    if (n > 2) return giveUp(img);
+    if (laterBusy >= 40) return false;
     laterBusy++;
     setTimeout(function () {
       laterBusy--;
@@ -428,7 +441,7 @@ var Net = (function () {
     start: start, wrap: wrap, unwrap: unwrap, ping: ping, restart: restart, suspect: suspect, onRestart: function (f) { restartListeners.push(f); },
     /* Busy: the helper runs but missed its last pings (its port takes the connection and answers nothing, issues #209
        and #229).  Requests and channels that can do without it go direct meanwhile; onBusy hears when it turns busy. */
-    get busy() { return state === 'on' && !!port && misses >= 2; }, onBusy: function (f) { busyListeners.push(f); }, retryImage: retryImage, get ua() { return ua(); }, uaFor: uaFor,
+    get busy() { return state === 'on' && !!port && misses >= 2; }, onBusy: function (f) { busyListeners.push(f); }, retryImage: retryImage, imageDead: isDead, get ua() { return ua(); }, uaFor: uaFor,
     // Guides: the helper unzips .gz on every TV.  Without it, only browsers with DecompressionStream can.
     get canUnzip() { return !!useRelay() || typeof DecompressionStream !== 'undefined'; },
     xfer: function (id) { return port ? 'http://127.0.0.1:' + port + '/xfer/' + id : ''; },

@@ -6,6 +6,7 @@
 
 - **[All] Stop the channel when you leave the guide**: Settings > Playback > "Keep the channel playing in Settings and Search".  On (as before), the channel carries on in a corner of those screens.  Off, it stops when you leave the guide or Channels.
 - **[All] Fix**: a Custom buffer keeping 2 seconds or less behind the picture no longer throws errors while a channel plays (#336).
+- **[All] Fix**: a poster that won't load isn't asked for again and again as rows are drawn (#337), and the hints along the bottom are readable on light themes with the side menu open.
 - **[All] The guide no longer freezes TiviBro for seconds after it starts**: on a big channel list, matching the guide to the channels held the TV for up to 20 seconds at every start, the remote doing nothing.  It now works in small steps, is remembered between starts (done again only when the guide, the list or your edits change), and leaves out the groups and channels you hid.  Those keep a guide that comes by its guide id, and get the rest when you show them again: at once when the guide already knows their names, otherwise with its next read.
 
 ## 0.6.0 (alpha 298, 2026-12-09)

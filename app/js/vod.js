@@ -1159,7 +1159,13 @@ var Vod = (function () {
     if (!img) artFill(it);
     // '' (not 'visible') shows the picture: 'visible' overrides the hidden screen, and on a box stays drawn over the
     // picture in fullscreen (a column of posters, issue #319).
-    if (row._src !== img) { row._src = img; row._img.style.visibility = img ? '' : 'hidden'; row._img._tries = 0; if (img) row._img.src = img; else row._img.removeAttribute('src'); }
+    if (row._src !== img) {
+      row._src = img; row._img._tries = 0;
+      // A poster that already failed every try this session isn't asked for again: straight to the stand-in (artFill).
+      var dead = img && Net.imageDead && Net.imageDead(img);
+      row._img.style.visibility = img && !dead ? '' : 'hidden';
+      if (img && !dead) row._img.src = img; else { row._img.removeAttribute('src'); if (dead) artFill(row._it); }
+    }
     row._n.textContent = it.ep ? it.label : it.name;
     var d = data[kind], many = d && (!d.keep || Object.keys(d.keep).length > 2) && Object.keys(d.langs || {}).length > 2;
     var id = idOf(it), r = resumeOf(id), show = kind === 'series' && !it.ep;

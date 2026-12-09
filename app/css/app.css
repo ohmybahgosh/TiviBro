@@ -2313,4 +2313,6 @@ body.pal-light.nav-open .sidenav .navsec{color:var(--dim)}
 body.pal-light .navscrim{background:rgba(20,24,34,.35)}
 body.pal-light .modal{background:radial-gradient(ellipse at center,rgba(20,24,34,.35),rgba(20,24,34,.55))}
 body.pal-light kbd.kc{background:var(--raised);border-color:var(--line);color:var(--text)}
+/* The side menu's scrim darkens the screen behind the hints bar, so on a light theme its dark text went faint there. */
+body.pal-light.nav-open .hints{color:rgba(255,255,255,.88)}
 body.pal-light .welcome-note,body.pal-light .set-body .opt.k-status{background:rgba(0,0,0,.035)}
