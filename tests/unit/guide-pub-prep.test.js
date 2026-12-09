@@ -1,11 +1,11 @@
 /* The public guide looks only for channels someone sees (app/js/epg.js missingSliced, sportsSliced), in slices.
-   For those, the result is the same as before this change: the old functions are read from git and run beside. */
+   For those, the result is the same as before this change: the old functions (tests/fixtures/epg-pub-before.js) run beside. */
 'use strict';
-const fs = require('fs'), vm = require('vm'), assert = require('assert'), acorn = require('acorn'), cp = require('child_process');
+const fs = require('fs'), vm = require('vm'), assert = require('assert'), acorn = require('acorn');
 const fnsOf = (text) => acorn.parse(text, { ecmaVersion: 2016 }).body.find((n) => n.type === 'VariableDeclaration').declarations[0].init.callee.body.body;
 const pick = (text, names) => fnsOf(text).filter((n) => n.type === 'FunctionDeclaration' && names.includes(n.id.name)).map((n) => text.slice(n.start, n.end)).join('\n');
 const src = fs.readFileSync('app/js/epg.js', 'utf8');
-const old = cp.execSync('git show 4983ad17:app/js/epg.js', { encoding: 'utf8', maxBuffer: 1 << 26 });
+const old = fs.readFileSync('tests/fixtures/epg-pub-before.js', 'utf8');
 const SHARED = ['P', 'PL', 'handId', 'given', 'shortAllowed'];
 const NEW = ['missingSliced', 'sportsSliced', 'eachSliced', 'hiddenTest'];
 const STUBS = '\nvar matchGen = 1, SLICE_MS = 30, SYNC_MAX = 3000, doubt = {}, matched = { a3: "covered.de" }, PUB_ID = /^pub:/;' +
@@ -34,7 +34,7 @@ function world(code) {
   return c;
 }
 const fresh = () => world(pick(src, SHARED.concat(NEW)));
-const before = () => world(pick(old, SHARED.concat(['missing', 'sportsChannels'])));
+const before = () => world(old);
 const keys = (list) => Array.from(list, (ch) => ch.k);           // (an array of this realm: the page's arrays are another)
 const visible = (list) => list.filter((ch) => ch.g !== 'x9');
 
