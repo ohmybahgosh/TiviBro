@@ -825,6 +825,9 @@ body.nav-open .hints{padding-left:460px}
 /* clock: top right on every screen except fullscreen */
 #clock.clock{position:absolute;top:22px;right:56px;z-index:4;margin:0;padding:0;font-size:26px;color:var(--muted);font-variant-numeric:tabular-nums}
 body.full #clock{display:none}
+/* Incognito (views.js incognitoMark): a small pill under the clock while nothing watched is remembered. */
+.incog{position:absolute;top:62px;right:56px;z-index:4;padding:3px 12px 2px;border-radius:999px;font-size:18px;font-weight:700;letter-spacing:.04em;color:#fff;background:rgba(20,22,30,.82);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+body.full .incog{display:none}
 .guide-detail{padding-right:170px}
 /* the title is level with the clock: it stops short of it (a long one is cut with … instead of running under it) */
 .guide-detail>b:first-child{margin-right:100px}
@@ -1991,6 +1994,14 @@ body.mv-open #app{visibility:hidden}
 .mv-box.empty .mv-label{display:none}
 .mv-box.empty{box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
 .mv-box.empty.on{box-shadow:0 0 0 6px var(--accent,#3ea6ff)}
+/* Picture in picture (multiview.js shape pip): the big box fills the screen without a title; the small one floats over it. */
+.mv-pip .mv-title{display:none}
+.mv-pip .mv-title+.mv-box .mv-label{bottom:92px}
+.mv-pip .mv-box{border-radius:0}
+.mv-pip .mv-box.on{box-shadow:inset 0 0 0 6px var(--accent,#3ea6ff)}
+.mv-pip .mv-box+.mv-box{border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.22)}
+.mv-pip .mv-box+.mv-box.on{box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 0 6px var(--accent,#3ea6ff)}
+.mv-pip .mv-hints{background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0));padding-top:30px}
 /* The middle of a box with no picture yet: what's happening, and what to press. */
 .mv-mid{display:none;position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:1;padding:0 30px}
 .mv-mid.wait,.mv-mid.failed,.mv-mid.add{display:block}

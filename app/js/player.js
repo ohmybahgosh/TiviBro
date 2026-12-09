@@ -887,6 +887,7 @@ var Player = (function () {
 
   function state(s, msg) {
     if (s === 'playing' || s === 'error' || s === 'idle' || s === 'ended') releaseFrame();
+    if (s === 'playing') applyVolume();      // the channel's own volume, once its video (or the box's player) plays
     if (st) st.state = s; if (lastStats) lastStats.state = s;
     // A channel whose details never came (the TV's player): dialogue boost once it plays.
     if (s === 'playing') liveBoost(token);
@@ -2280,6 +2281,23 @@ var Player = (function () {
   /* The player chosen for one channel: 'native' (the TV's own) or 'mse' (TiviBro's), '' to follow Settings > Playback >
      Player.  Kept with the playlist's edits like a channel's stream format, so a backup and the web editor carry it. */
   function channelEngine(ch) { var m = ch && Store.edits.engineFor; return m && (m[ch.k] === 'native' || m[ch.k] === 'mse') ? m[ch.k] : ''; }
+  /* A channel's own volume (Hold OK > Volume…): Store.edits.volumeFor[key] in dB, 0 to -12.  The page can only make its
+     video quieter than the TV's own level, never louder, so a channel louder than the rest is brought down to them. */
+  var VOLUMES = [0, -3, -6, -9, -12];
+  function channelVolume(ch) { var m = ch && Store.edits.volumeFor, v = m ? +m[ch.k] || 0 : 0; return VOLUMES.indexOf(v) >= 0 ? v : 0; }
+  function setChannelVolume(ch, db) {
+    if (!ch) return;
+    var m = Store.edits.volumeFor || (Store.edits.volumeFor = {});
+    if (db < 0 && VOLUMES.indexOf(db) >= 0) m[ch.k] = db; else delete m[ch.k];
+    Store.saveEdits();
+    if (cur && cur.ch && cur.ch.k === ch.k) applyVolume();
+  }
+  // The playing channel's volume on its video (or the box's player); movies and everything else at full.
+  function applyVolume() {
+    var db = cur && cur.live && cur.ch ? channelVolume(cur.ch) : 0, g = Math.round(Math.pow(10, db / 20) * 1000) / 1000;
+    try { if (video && video.volume !== g) video.volume = g; } catch (e) {}
+    if (boxOn() && typeof Platform !== 'undefined' && Platform.box && Platform.box.volume) Platform.box.volume(g);
+  }
   function setChannelEngine(ch, v) {
     if (!ch) return;
     var m = Store.edits.engineFor || (Store.edits.engineFor = {});
@@ -2542,7 +2560,7 @@ var Player = (function () {
     setQuality: function (i) { if (eng && eng.setLevel) eng.setLevel(i); },
     setRate: function (r) { if (video) video.playbackRate = r; },
     get rate() { return video ? video.playbackRate : 1; },
-    streamFormat: streamFormat, setStreamFormat: setStreamFormat, canSwitchFormat: canSwitchFormat, channelEngine: channelEngine, setChannelEngine: setChannelEngine,
+    streamFormat: streamFormat, setStreamFormat: setStreamFormat, canSwitchFormat: canSwitchFormat, channelEngine: channelEngine, channelVolume: channelVolume, setChannelVolume: setChannelVolume, VOLUMES: VOLUMES, setChannelEngine: setChannelEngine,
     displayFor: displayFor, setAspect: setAspect, aspectName: aspectName, filmShape: filmShape, wideBy: wideBy, aspectFit: aspectFit, aspectLooks: aspectLooks, ASPECTS: ASPECTS, ASPECT_NAMES: ASPECT_NAMES,
     setAudio: function (i) {
       if (!eng || !eng.setAudio) return;

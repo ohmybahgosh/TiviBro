@@ -402,7 +402,7 @@ var Search = (function () {
     ]);
   }
   function remember(q) {
-    if (!q) return;
+    if (!q || (Store.incognito && Store.incognito())) return;
     var h = (Store.settings.searchHistory || []).filter(function (x) { return x !== q; });
     h.unshift(q);
     Store.settings.searchHistory = h.slice(0, 10);

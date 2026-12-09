@@ -1750,7 +1750,7 @@ var Media = (function () {
     }, function (e) { if (token === playToken) U.toast('Could not open that movie: ' + why(e), 6000); });
   }
   function checkpoint(sample) {
-    if (!playingMeta) return;
+    if (!playingMeta || (Store.incognito && Store.incognito())) return;      // incognito: no resume point
     if (playingMeta.item.kind === 'episode') {
       var now = Date.now(), delta = Player.position - playingMeta.lastPos, elapsed = (now - playingMeta.lastAt) / 1000;
       if (delta > 0 && delta <= elapsed * 1.5 + 2) playingMeta.continuous += Math.min(delta,elapsed);
@@ -1799,7 +1799,7 @@ var Media = (function () {
     checkpoint();
     var finished = playingMeta && playingMeta.item;
     var eligible = !finished || finished.kind !== 'episode' || playingMeta.continuous >= ((finished.endSec || Player.duration) > 0 ? Math.min(30,((finished.endSec || Player.duration) - (finished.startSec || 0)) * 0.1) : 5);
-    if (playingMeta) { if (playingMeta.item && playingMeta.item.kind !== 'episode') MediaStore.markWatched(playingMeta.id, true); else MediaStore.clearResume(playingMeta.id); }
+    if (playingMeta && !(Store.incognito && Store.incognito())) { if (playingMeta.item && playingMeta.item.kind !== 'episode') MediaStore.markWatched(playingMeta.id, true); else MediaStore.clearResume(playingMeta.id); }
     playingMeta = null;
     // Up next comes after a lookup or two: the curtain (upnext.js) keeps the page from flashing by meanwhile.
     if (finished && (finished.kind === 'episode' || (queue && queue.item === finished)) && typeof UpNext !== 'undefined') UpNext.hold();

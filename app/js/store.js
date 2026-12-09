@@ -261,7 +261,7 @@ var Store = (function () {
      toFile), and making another playlist the first only changes which prefix memory leaves off.
      With one playlist on nothing is attached and none of this runs: the same code path as before. */
   // resume, watched and myList: Movies and Shows (vod.js), whose other playlists' keys are "<id>:m123".
-  var KEY_MAPS = ['hiddenChannels', 'ruleHid', 'ruleKeep', 'renames', 'watch', 'blockedChannels', 'epgMap', 'noGuide', 'display', 'streamFmt', 'engineFor', 'resume', 'watched'];
+  var KEY_MAPS = ['hiddenChannels', 'ruleHid', 'ruleKeep', 'renames', 'watch', 'blockedChannels', 'epgMap', 'noGuide', 'display', 'streamFmt', 'engineFor', 'volumeFor', 'resume', 'watched'];
   var GROUP_MAPS = ['hiddenGroups', 'ruleHidG', 'ruleKeepG', 'groupRenames', 'blockedGroups', 'groupSort', 'groupAdd', 'groupRemove', 'chanOrder', 'groupMerge'];
   var GROUP_LISTS = ['groupOrder', 'knownGroups', 'myList'];
   var KEYED = { groupAdd: 'list', chanOrder: 'list', groupRemove: 'map', groupMerge: 'one' };     // group maps whose values hold keys (groupMerge: a group id)
@@ -418,6 +418,10 @@ var Store = (function () {
   function byId(id) { for (var i = 0; i < settings.playlists.length; i++) if (settings.playlists[i].id === id) return normalize(settings.playlists[i]); return null; }
   /* The playlist a channel plays from: the other playlists' channels carry their id (c.p, see
      Library.setOther); the first playlist's carry nothing. */
+  /* Incognito (Settings > Playback, or the quick menu): nothing watched is remembered.  No Recent channels, last
+     channel, search history, resume points or watched marks, and nothing sent to Trakt, Plex or Jellyfin, until it's
+     turned off.  This TV only (settings, not a profile's). */
+  function incognito() { return settings.incognito === true; }
   function plOf(ch) { return (ch && ch.p && byId(ch.p)) || playlist(); }
   // The playlists in use: the first, then every other one that is attached, in settings order.
   function loaded() { var first = playlist(), out = first && first.id ? [first] : []; settings.playlists.forEach(function (p) { if (attached.indexOf(p.id) >= 0) out.push(normalize(p)); }); return out; }
@@ -635,7 +639,7 @@ var Store = (function () {
     // A key as playlist file's own form has it (a reminder the helper kept for another playlist), in memory's form.
     keyFrom: function (file, k) { return toMem(k, file, idSet()); },
     useProfile: useProfile, forgetProfile: forgetProfile, get profileInUse() { return inMem; },
-    byId: byId, plOf: plOf, loaded: loaded, attach: attach, detach: detach, ownerOf: ownerOf, home: home, fileEdits: fileEdits, flushEdits: flushEdits,
+    incognito: incognito, byId: byId, plOf: plOf, loaded: loaded, attach: attach, detach: detach, ownerOf: ownerOf, home: home, fileEdits: fileEdits, flushEdits: flushEdits,
     get attached() { return attached.slice(); },
     // The other playlists that are on (to be loaded beside the first), in settings order.
     others: function () { return settings.playlists.filter(function (p) { return !p.off && p.id !== settings.active; }).map(normalize); },

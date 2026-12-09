@@ -382,6 +382,7 @@ class TvActivity : Activity() {
         @JavascriptInterface fun boxPause() { activity.runOnUiThread { activity.box.pause() } }
         @JavascriptInterface fun boxSeek(sec: Double) { activity.runOnUiThread { activity.box.seek(sec) } }
         @JavascriptInterface fun boxRate(r: Double) { activity.runOnUiThread { activity.box.rate(r.toFloat()) } }
+        @JavascriptInterface fun boxVolume(v: Double) { activity.runOnUiThread { activity.box.volume(v.toFloat()) } }
         @JavascriptInterface fun boxStop() { activity.runOnUiThread { activity.box.stop() } }
         @JavascriptInterface fun boxAudio(id: String) { activity.runOnUiThread { activity.box.audio(id) } }
         @JavascriptInterface fun boxText(id: String) { activity.runOnUiThread { activity.box.text(id) } }

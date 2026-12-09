@@ -777,6 +777,7 @@ var Library = (function () {
     return on;
   }
   function touchRecent(k) {
+    if (Store.incognito && Store.incognito()) return;     // incognito: Recent stays as it was
     var r = E().recent.filter(function (x) { return x !== k; });
     r.unshift(k);
     E().recent = r.slice(0, S().recentCount || 20);

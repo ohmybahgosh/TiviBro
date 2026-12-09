@@ -23,6 +23,8 @@ var Trakt = (function () {
   function mine() { return connected() && !(typeof Profiles !== 'undefined' && Profiles.current().id); }
   function user() { return connected() ? (st().user || {}).name || '' : ''; }
   function settings() { var s = st().settings || {}; return { watchedOut: s.watchedOut !== false, historyIn: s.historyIn !== false }; }
+  // Watched marks and where you stopped go out to Trakt: its setting on, and not while incognito (Store.incognito).
+  function sendOut() { return settings().watchedOut && !(typeof Store !== 'undefined' && Store.incognito && Store.incognito()); }
   function changed() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); if (typeof Settings !== 'undefined' && Settings.live) Settings.live(); }
   function onChange(f) { listeners.push(f); }
   function note(lv, m) { if (typeof Log !== 'undefined' && Log[lv]) Log[lv]('trakt', m); }
@@ -301,19 +303,19 @@ var Trakt = (function () {
      show), as Plex does with its Trakt sync.  movie: 'tmdb:123'; show: 'tmdb:tv:456' with [[season, episode]...]. */
   function markMovie(metadataId, on) {
     var m = /^tmdb:([0-9]+)$/.exec(String(metadataId || ''));
-    if (!m || !mine() || !settings().watchedOut) return;
+    if (!m || !mine() || !sendOut()) return;
     queue({ movie: +m[1], at: Date.now(), rm: !on || undefined }); sendQueue().catch(function (e) { note('warn', 'Not sent to Trakt yet: ' + e.message); });
   }
   function markEpisodes(showMetadataId, eps, on) {
     var m = /^tmdb:tv:([0-9]+)$/.exec(String(showMetadataId || ''));
-    if (!m || !mine() || !settings().watchedOut || !eps || !eps.length) return;
+    if (!m || !mine() || !sendOut() || !eps || !eps.length) return;
     var at = Date.now();
     eps.forEach(function (x) { if (x && x[0] != null && x[1]) queue({ show: +m[1], season: +x[0], episode: +x[1], at: at, rm: !on || undefined }); });
     sendQueue().catch(function (e) { note('warn', 'Not sent to Trakt yet: ' + e.message); });
   }
   // One episode by its library handle (the show's TMDB id from the library).
   function markEpisode(episodeHandle, on) {
-    if (!mine() || !settings().watchedOut || !episodeHandle) return;
+    if (!mine() || !sendOut() || !episodeHandle) return;
     Media.request('library/detail', { kind: 'episode', handle: episodeHandle }, 30000).then(function (ep) {
       if (!ep || ep.error || ep.season == null || !ep.number || !ep.showId) return;
       return Media.request('library/detail', { kind: 'show', handle: ep.showId }, 30000).then(function (sh) { markEpisodes(sh && sh.metadata && sh.metadata.id, [[ep.season, ep.number]], on); });
@@ -321,12 +323,12 @@ var Trakt = (function () {
   }
   function watchedMovie(metadataId) {
     var m = /^tmdb:([0-9]+)$/.exec(String(metadataId || ''));
-    if (!m || !mine() || !settings().watchedOut) return;
+    if (!m || !mine() || !sendOut()) return;
     queue({ movie: +m[1], at: Date.now() }); sendQueue().catch(function (e) { note('warn', 'Watched not sent yet: ' + e.message); });
   }
   // An episode of My media's TV shows: its show's TMDB id from the library.
   function watchedEpisode(episodeHandle) {
-    if (!mine() || !settings().watchedOut || !episodeHandle) return;
+    if (!mine() || !sendOut() || !episodeHandle) return;
     Media.request('library/detail', { kind: 'episode', handle: episodeHandle }, 30000).then(function (ep) {
       if (!ep || ep.error || ep.season == null || !ep.number || !ep.showId) return;
       return Media.request('library/detail', { kind: 'show', handle: ep.showId }, 30000).then(function (sh) {
@@ -466,7 +468,7 @@ var Trakt = (function () {
   /* Where you stopped, out to Trakt (its playback, so other apps offer to continue): a movie or episode left
      between 2% and 90% in. */
   function paused(item, pct) {
-    if (!mine() || !settings().watchedOut || !item || !(pct >= 2 && pct <= 90)) return;
+    if (!mine() || !sendOut() || !item || !(pct >= 2 && pct <= 90)) return;
     var send = function (body) { body.progress = Math.round(pct * 100) / 100; return post('/scrobble/pause', body).catch(function (e) { note('warn', 'Where you stopped not sent: ' + e.message); }); };
     if (item.kind !== 'episode') { var m = /^tmdb:([0-9]+)$/.exec(String(item.metadata && item.metadata.id || '')); if (m) send({ movie: { ids: { tmdb: +m[1] } } }); return; }
     if (!item.episodeHandle) return;

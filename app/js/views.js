@@ -358,6 +358,8 @@ var Views = (function () {
       if (tab === 'guide') Guide.draw();
     });
     setInterval(function () { if (tab === 'live' && !full) chansVL.refresh(); }, 60000);
+    setInterval(idleWatch, 60000);
+    incognitoMark();
     setInterval(heartbeat, 5000);
     setInterval(function () {
       if (!full) return;
@@ -366,6 +368,38 @@ var Views = (function () {
       if (mode === 'catchup' && cu) cuTick();
     }, 1000);
     applyLook();
+  }
+
+  /* Nobody watching (Settings > Playback > Stop playback when nobody is watching, idleStop hours): after that long
+     without a button pressed on the remote or in the phone app (Burnin.last, which both reach), Still watching?, and
+     a minute without an answer stops playback.  Frees the provider's connection and spares the screen; recordings are
+     the helper's and carry on. */
+  var idleAsking = false, IDLE_ANSWER = 60000;
+  function idleWatch() {
+    var h = +Store.settings.idleStop || 0, last = typeof Burnin !== 'undefined' && Burnin.last ? Burnin.last : UI.lastInput;
+    if (!h || idleAsking || !(playing || vod) || Player.state === 'idle' || Player.paused) return;
+    if (Date.now() - Math.max(last || 0, UI.lastInput || 0) < h * 3600e3) return;
+    idleAsking = true;
+    var asked = Date.now(), answered = false;
+    Log.info('player', 'Nobody pressed a button for ' + h + ' h: asking if anyone is still watching');
+    UI.menu(T('Still watching?'), [{ label: T('Keep watching'), current: true, action: function () { answered = true; } }], function () { answered = true; },
+      { sub: T('Playback stops in a minute if nobody answers.') });
+    setTimeout(function () {
+      idleAsking = false;
+      if (answered || (typeof Burnin !== 'undefined' && Burnin.last > asked)) return;
+      UI.close();
+      stopAll();
+      Log.info('player', 'Stopped: nobody was watching');
+      U.toast(T('Stopped after {n} hours with no button pressed.  Pick a channel to watch again.', { n: h }), 20000, { big: true });
+    }, IDLE_ANSWER);
+  }
+  /* Incognito (Settings > Playback): a small mark by the clock while it's on, so nobody forgets it is. */
+  function incognitoMark() {
+    var on = !!(Store.incognito && Store.incognito()), el = document.getElementById('incog');
+    if (!on) { if (el) el.remove(); return; }
+    if (el) return;
+    el = U.el('div', 'incog', T('Incognito')); el.id = 'incog';
+    document.body.appendChild(el);
   }
 
   /* Full themes: every colour from one palette (Settings > Appearance > Theme).  '' is "Your own mix", the
@@ -902,7 +936,7 @@ var Views = (function () {
       playing = c; mode = 'live'; cu = null; vod = null; lw = false;
       if (Vod.letGo && !preview) Vod.letGo();                // a TV short of memory: big movie and show lists let go first
       playStart = Date.now(); recentDone = false;
-      Store.edits.last = c.k; Store.saveEdits();
+      if (!(Store.incognito && Store.incognito())) { Store.edits.last = c.k; Store.saveEdits(); }
       stage.classList.remove('off');
       if (Store.settings.blackSwitch) stage.classList.add('blank');
       video._subsChoice = false; video._subsWantKey = null; video._subsMemo = null; Subs.forget();           // a new playback: subtitles may turn on by themselves again
@@ -2714,6 +2748,7 @@ var Views = (function () {
       full && chainOthers().length && { tab: 'Channel', label: T('Same game on another channel…'), sub: T('{n} more', { n: chainOthers().length }), action: function () { sameMenu(); } },
       L.versions(c).length ? { tab: 'Channel', label: 'Other versions…', sub: versionsSummary(c), action: function () { versionsMenu(c); } } : { tab: 'Channel', label: 'Link another version…', sub: 'a copy of this channel TiviBro didn\'t find', action: function () { linkVersionMenu(c); } },
       Player.canSwitchFormat(c) && { tab: 'Channel', label: 'Stream format…', sub: FORMAT_NAMES[Player.streamFormat(c)], action: function () { formatMenu(c); } },
+      { tab: 'Channel', label: 'Volume…', sub: volumeSays(Player.channelVolume(c)), action: function () { volumeMenu(c); } },
       !(typeof BoxVideo !== 'undefined' && BoxVideo.on()) && { tab: 'Channel', label: 'Player…', sub: ENGINE_SAYS[Player.channelEngine(c)], action: function () { engineMenu(c); } },
       typeof Multiview !== 'undefined' && { tab: 'Channel', label: 'Watch in Multiview', sub: playing && playing.k !== c.k ? 'with ' + L.name(playing) : 'with other channels', action: function () { var with_ = playing && playing.k !== c.k ? playing : null; if (with_) Multiview.start(with_, [c]); else Multiview.start(c, lastPlayed ? [lastPlayed] : []); } },
       c.arch && { tab: 'Channel', label: 'Watch from start', action: function () { watchFromStart(c); } },
@@ -2777,6 +2812,19 @@ var Views = (function () {
   /* Which player this one channel uses (discussion #60: a channel that stalls on TiviBro's player and plays on the
      TV's own, while the rest keep TiviBro's for audio sync).  Not on a box with its own player, which plays everything. */
   var ENGINE_SAYS = { '': 'automatic', native: 'the TV\'s own player', mse: 'TiviBro\'s player' };
+  /* A channel louder than the rest (Hold OK > Volume…): brought down by a few dB whenever it plays (player.js
+     channelVolume).  Only quieter: the page can't go above the TV's own volume. */
+  // Each step's words, as literal calls so they're found and translated.
+  function volumeSays(db) { return db === -3 ? T('A little quieter') : db === -6 ? T('Quieter') : db === -9 ? T('Much quieter') : db === -12 ? T('Quietest') : T('As loud as the rest'); }
+  function volumeMenu(c) {
+    var on = Player.channelVolume(c);
+    UI.menu('Volume', Player.VOLUMES.map(function (db) {
+      return { label: volumeSays(db), sub: db ? RAW(db + ' dB') : '', current: on === db, action: function () {
+        Player.setChannelVolume(c, db);
+        U.toast(db ? T('{x} is quieter now, whenever it plays', { x: L.name(c) }) : T('{x} plays at the TV\'s volume', { x: L.name(c) }));
+      } };
+    }), null, { sub: T('For a channel louder than the others.  It can only go quieter than the TV\'s volume.') });
+  }
   function engineMenu(c) {
     var on = Player.channelEngine(c);
     function use(v) {
@@ -3718,7 +3766,7 @@ var Views = (function () {
     endVod: endVod, get vodMeta() { return mode === 'vod' && vod ? vod.meta : null; },
     favToast: favToast, pipUpdate: pipUpdate, pipStop: pipStop, pipNap: pipNap, pipWake: pipWake, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
-    closeNav: closeNav, chanMenu: chanMenu, startChannel: startChannel, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
+    closeNav: closeNav, chanMenu: chanMenu, incognitoMark: incognitoMark, _idleWatch: idleWatch, startChannel: startChannel, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
     manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },

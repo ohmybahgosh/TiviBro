@@ -290,6 +290,12 @@ var Settings = (function () {
     out.push(toggle('Show stream details in the info panel', 'Resolution and which player is in use.', function () { return s.osdMedia !== false; }, function (v) { s.osdMedia = v; save(); }));
     out.push(toggle('Keep the picture while reconnecting', 'When a channel drops for a moment, the last picture stays on screen with a small Reconnecting notice instead of going black.  Not every stream allows it (the TV player draws some itself).', function () { return s.holdFrame !== false; }, function (v) { s.holdFrame = v; save(); }));
     out.push(toggle('Black screen while switching', 'Hides the last picture until the next channel starts.', function () { return !!s.blackSwitch; }, function (v) { s.blackSwitch = v; save(); }));
+    // Nobody watching (views.js idleWatch): after hours without a button press, Still watching?, then it stops.
+    out.push(head('While you watch'));
+    out.push(choice('Stop playback when nobody is watching', 'After this long without a button pressed (the remote or the phone app), TiviBro asks if you\'re still watching and stops a minute later if nobody answers.  It frees your provider\'s connection and spares the screen.  Recordings carry on.',
+      [0, 2, 3, 4, 6], ['Never', '2 hours', '3 hours', '4 hours', '6 hours'], function () { return +s.idleStop || 0; }, function (v) { s.idleStop = v; save(); }));
+    out.push(toggle('Incognito', 'Nothing you watch is remembered while this is on: no Recent channels, last channel, search history, resume points or watched marks, and nothing sent to Trakt.  Plex and Jellyfin may still keep where you stopped on their server.  Turns off only here.',
+      function () { return !!s.incognito; }, function (v) { s.incognito = v; save(); if (Views.incognitoMark) Views.incognitoMark(); U.toast(v ? T('Incognito on: nothing you watch is remembered') : T('Incognito off')); }));
     return out;
   }
 

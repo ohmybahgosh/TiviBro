@@ -22,6 +22,8 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const ev = (f, a) => page.evaluate(f, a);
   const shot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, n + '.png') }); };
   // The boxes as the page draws them: how many, which are filled, where they are, which is selected.
+  // Green opens the layout menu: the layout named n picked in it.
+  const layoutTo = async (n) => { await page.keyboard.press('KeyG'); await page.waitForTimeout(400); await ev((x) => { const el = Array.from(document.querySelectorAll('#modal:not(.hidden) #modalBody > div')).find((d) => d.textContent.indexOf(x) === 0); if (el) el.click(); }, n); await page.waitForTimeout(600); };
   const boxes = () => ev(() => Array.from(document.querySelectorAll('#mv .mv-box')).map((el) => ({ empty: el.classList.contains('empty'), on: el.classList.contains('on'), main: el.classList.contains('main'), x: parseInt(el.style.left, 10), y: parseInt(el.style.top, 10), w: parseInt(el.style.width, 10) })));
   try {
     const chans = await ev(() => Library.channels(Library.ALL || 'all').slice(0, 5).map((c) => c.k));
@@ -32,13 +34,32 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     let bx = await boxes();
     ok('opens with two boxes, both filled, the first with sound', bx.length === 2 && !bx[0].empty && !bx[1].empty && bx[0].main, JSON.stringify(bx));
     const hints = await ev(() => document.querySelector('#mv .mv-hints').textContent);
-    ok('the hints offer Four boxes on Green', /Four boxes/.test(hints), hints);
+    ok('the hints offer the layouts on Green', /Layout/.test(hints), hints);
 
     // Green: four boxes, the two channels kept, two empty.
-    await page.keyboard.press('KeyG'); await page.waitForTimeout(600);
+    // Green: the layouts, the one in use ticked.
+    await page.keyboard.press('KeyG'); await page.waitForTimeout(400);
+    const menu = await ev(() => Array.from(document.querySelectorAll('#modal:not(.hidden) #modalBody > div')).map((x) => x.textContent.trim()));
+    ok('Green lists the four layouts', ['Side by side', 'Picture in picture', 'One big, two small', 'Four boxes'].every((n) => menu.some((m) => m.indexOf(n) === 0)), JSON.stringify(menu));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    // Picture in picture: the first box fills the screen, the second is small in the bottom right corner over it.
+    await layoutTo('Picture in picture');
+    bx = await boxes();
+    ok('picture in picture: the box with sound fills the screen, the other small in the corner', bx.length === 2 && bx[0].main && bx[0].w === 1920 && bx[1].w < 700 && bx[1].x > 1200 && bx[1].y > 600, JSON.stringify(bx));
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300);
+    ok('...▶ moves to the small box', (await boxes())[1].on);
+    const before = await ev(() => Multiview._boxes());
+    await page.keyboard.press('Enter'); await page.waitForTimeout(1200);
+    const after = await ev(() => Multiview._boxes());
+    bx = await boxes();
+    ok('...OK on the small box swaps its channel into the big one, with the sound', after[0] === before[1] && after[1] === before[0] && bx[0].main && bx[0].on, JSON.stringify({ before, after }));
+    // One big, two small: the big box on the left, two stacked on the right.
+    await layoutTo('One big, two small');
+    bx = await boxes();
+    ok('one big, two small: a big box on the left and two stacked on the right', bx.length === 3 && bx[0].w > bx[1].w * 1.5 && bx[1].x === bx[2].x && bx[2].y > bx[1].y && bx[1].x > bx[0].x + bx[0].w - 2, JSON.stringify(bx));
+    await layoutTo('Four boxes');
     bx = await boxes();
     ok('Green: four boxes in a 2x2 grid, the channels kept, two empty', bx.length === 4 && bx.filter((x) => !x.empty).length === 2 && bx[0].y === bx[1].y && bx[2].y === bx[3].y && bx[0].x === bx[2].x && bx[2].y > bx[0].y, JSON.stringify(bx));
-    ok('...and the hint says Two boxes now', /Two boxes/.test(await ev(() => document.querySelector('#mv .mv-hints').textContent)));
     await shot('mv-four');
 
     // The demo login allows two connections: a third channel from it is refused at once, with the reason.
@@ -69,16 +90,16 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     ok('...Sound from this box gives that box the sound', bx[3].main && !bx[0].main, JSON.stringify(bx.map((x) => x.main)));
 
     // Back to two refused while four are filled; after taking two out (Yellow), Green goes back to two.
-    await page.keyboard.press('KeyG'); await page.waitForTimeout(500);
-    ok('Green with four channels stays at four (take channels out first)', (await boxes()).length === 4);
+    await layoutTo('Side by side');
+    ok('Side by side with four channels stays at four (take channels out first)', (await boxes()).length === 4);
     await page.keyboard.press('KeyY'); await page.waitForTimeout(400);
     await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(200);
     await page.keyboard.press('KeyY'); await page.waitForTimeout(400);
     bx = await boxes();
     ok('Yellow takes two out', bx.filter((x) => !x.empty).length === 2, JSON.stringify(bx));
-    await page.keyboard.press('KeyG'); await page.waitForTimeout(700);
+    await layoutTo('Side by side');
     bx = await boxes();
-    ok('then Green: two boxes, the box with sound first', bx.length === 2 && bx.every((x) => !x.empty) && bx[0].main, JSON.stringify(bx));
+    ok('then Side by side: two boxes, the box with sound first', bx.length === 2 && bx.every((x) => !x.empty) && bx[0].main, JSON.stringify(bx));
     await ev(() => { Multiview.close(false); Library.maxConn = Library.__maxConn; });
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));

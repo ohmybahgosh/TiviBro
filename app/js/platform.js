@@ -77,6 +77,7 @@ var Platform = (function () {
   var box = A && A.boxOpen ? {
     open: function (u, o) { A.boxOpen(u, o); }, play: function () { A.boxPlay(); }, pause: function () { A.boxPause(); },
     seek: function (s) { A.boxSeek(s); }, rate: function (r) { A.boxRate(r); }, stop: function () { A.boxStop(); },
+    volume: function (v) { if (A.boxVolume) A.boxVolume(+v); },     // 0 to 1, below the box's own volume (a channel's offset)
     audio: function (id) { A.boxAudio(String(id)); }, text: function (id) { if (A.boxText) A.boxText(String(id || '')); }, rect: function (x, y, w, h, pw) { A.boxRect(x, y, w, h, pw); },
     state: function () { try { return A.boxState(); } catch (e) { return '{}'; } },
     caps: function () { try { return A.boxCaps ? A.boxCaps() : '{}'; } catch (e) { return '{}'; } },

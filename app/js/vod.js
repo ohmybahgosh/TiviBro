@@ -212,7 +212,7 @@ var Vod = (function () {
   function finished(pos, dur) { return (U.isWatchedAt || function (p, d) { return d > 0 && (p >= d * 0.9 || p > d - 60); })(pos, dur); }
   // Where playback stopped: finished is watched, part-way is a place to resume, the first 30 s is nothing.
   function done(id, pos, dur) {
-    if (!(dur > 60)) return;
+    if (!(dur > 60) || (Store.incognito && Store.incognito())) return;      // incognito: no resume point or watched mark
     var r = E().resume;
     if (finished(pos, dur)) { delete r[id]; seen()[id] = 1; }
     else if (pos > 30) r[id] = { pos: pos, dur: dur, at: Date.now() };
@@ -221,6 +221,7 @@ var Vod = (function () {
   /* A show remembers the episode you're on, for Continue watching and its row: the one you stopped in,
      or the next one once that's finished.  pos/dur only keep it in Continue watching; ep and l are what shows. */
   function markShow(k, it, eps) {
+    if (Store.incognito && Store.incognito()) return;
     var i = eps ? eps.indexOf(it) : -1, cur = !E().resume['e' + it.id] && isWatched('e' + it.id) && i >= 0 && eps[i + 1] ? eps[i + 1] : it;
     E().resume[k] = { pos: 61, dur: 1e6, at: Date.now(), ep: idOf(cur), l: 'S' + cur.season + ' E' + (cur.num || '?') };
   }

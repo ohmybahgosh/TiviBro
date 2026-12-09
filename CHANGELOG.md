@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Multiview layouts**: Green picks Side by side, Picture in picture (one channel fills the screen with a small one in the corner), One big with two small, or Four boxes.  In the layouts with a big box, OK on a small one swaps it into the big one with the sound.
+- **[All] A volume for each channel**: Hold OK on a channel > Volume… brings one that's louder than the rest down a few steps, whenever it plays.
+- **[All] Stop playback when nobody is watching**: Settings > Playback asks Still watching? after 2 to 6 hours with no button pressed and stops a minute later, freeing your provider's connection.  Off unless you pick a time.
+- **[All] Incognito**: Settings > Playback turns off remembering what you watch (Recent, the last channel, search history, resume points, watched marks and Trakt) until you turn it off.
 - **[Website] The TiviBro Discord is closed**: bugs and ideas go to GitHub (Report a problem on the TV, Issues and Discussions), and releases are announced there.
 
 ## 0.6.0 (alpha 297, 2026-12-09)

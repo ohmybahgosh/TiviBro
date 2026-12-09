@@ -53,5 +53,5 @@ var Burnin = (function () {
     setInterval(check, 15000);
     document.addEventListener('mousemove', function () { activity(); }, true);
   }
-  return { start: start, activity: activity, isDimmed: function () { return dimmed; }, _tick: tick, _check: check, _idle: function (ms) { last = Date.now() - ms; } };
+  return { start: start, activity: activity, get last() { return last; }, isDimmed: function () { return dimmed; }, _tick: tick, _check: check, _idle: function (ms) { last = Date.now() - ms; } };
 })();

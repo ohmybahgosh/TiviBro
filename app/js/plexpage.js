@@ -588,7 +588,9 @@ function makePlexPage(K) {
     if (state === 'playing' && at === p.last) return;
     p.last = at;
     Plex.call(p.item.server, '/:/timeline?ratingKey=' + p.item.ratingKey + '&key=' + encodeURIComponent('/library/metadata/' + p.item.ratingKey) + '&state=' + state + '&time=' + at + '&duration=' + dur + '&identifier=com.plexapp.plugins.library').catch(function () {});
-    if (!p.scrobbled && dur && at >= dur * 0.9) { p.scrobbled = true; Plex.call(p.item.server, '/:/scrobble?identifier=com.plexapp.plugins.library&key=' + p.item.ratingKey).catch(function () {}); }
+    /* Incognito: no watched mark at 90%.  The timeline above still goes (Plex ends a session that goes quiet), so the
+       server itself may keep where you stopped. */
+    if (!p.scrobbled && dur && at >= dur * 0.9 && !(Store.incognito && Store.incognito())) { p.scrobbled = true; Plex.call(p.item.server, '/:/scrobble?identifier=com.plexapp.plugins.library&key=' + p.item.ratingKey).catch(function () {}); }
     kept(p, at);
     if (state === 'stopped') playing = null;
   }

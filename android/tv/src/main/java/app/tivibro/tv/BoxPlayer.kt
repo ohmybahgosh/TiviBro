@@ -219,6 +219,8 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     fun pause() { player?.pause(); tick() }
     fun seek(sec: Double) { player?.seekTo((sec * 1000).toLong().coerceAtLeast(0)); tick() }
     fun rate(r: Float) { player?.playbackParameters = PlaybackParameters(r.coerceIn(0.25f, 4f)); tick() }
+    // A channel's own volume (0 to 1), below the box's: the page's offset for a channel that's louder than the rest.
+    fun volume(v: Float) { player?.volume = v.coerceIn(0f, 1f) }
 
     /** Stops and lets the box's decoders go; the WebView covers the screen again. */
     fun stop() {
@@ -301,6 +303,8 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         // No sound or subtitles decoded for a box without sound: its decoders are the picture's alone.
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
         val sv = SurfaceView(ctx)
+        // Over the main picture's surface: Multiview's picture in picture puts a small box over the big one.
+        sv.setZOrderMediaOverlay(true)
         root.addView(sv, 0, FrameLayout.LayoutParams(1, 1))
         p.setVideoSurfaceView(sv)
         val t = Tile(p, sv)
