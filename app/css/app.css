@@ -1998,7 +1998,10 @@ body.mv-open #app{visibility:hidden}
 .mv-pip .mv-title{display:none}
 .mv-pip .mv-title+.mv-box .mv-label{bottom:92px}
 .mv-pip .mv-box{border-radius:0}
-.mv-pip .mv-box.on{box-shadow:inset 0 0 0 6px var(--accent,#3ea6ff)}
+/* The big box fills the screen, so a ring around it read as a blue trim on the screen's edges: its name tag lights up
+   instead.  The small box keeps its ring (the rule after this one). */
+.mv-pip .mv-box.on{box-shadow:none}
+.mv-pip .mv-box.on .mv-label{background:var(--accent,#3ea6ff);color:#fff}
 .mv-pip .mv-box+.mv-box{border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.22)}
 .mv-pip .mv-box+.mv-box.on{box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 0 6px var(--accent,#3ea6ff)}
 .mv-pip .mv-hints{background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0));padding-top:30px}
