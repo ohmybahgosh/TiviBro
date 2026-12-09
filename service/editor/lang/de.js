@@ -2442,5 +2442,12 @@ I18n.add('de', {
   "{x} of {y} channels failed twice, an hour apart.": "{x} von {y} Sendern scheiterten zweimal, eine Stunde auseinander.",
   "{x} of {y} tried": "{x} von {y} probiert",
   "LIVE": "LIVE",
-  "Up next": "Als Nächstes"
+  "Up next": "Als Nächstes",
+  "A little quieter": "Etwas leiser",
+  "As loud as the rest": "So laut wie die anderen",
+  "Much quieter": "Viel leiser",
+  "Quieter": "Leiser",
+  "Quietest": "Am leisesten",
+  "Saved.": "Gespeichert.",
+  "Volume…": "Lautstärke…"
 });

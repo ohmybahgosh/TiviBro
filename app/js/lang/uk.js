@@ -3874,5 +3874,6 @@ I18n.add('uk', {
   "Volume…": "Гучність…",
   "{n} boxes": ["{n} вікно", "{n} вікна", "{n} вікон"],
   "{x} is quieter now, whenever it plays": "{x} тепер звучить тихіше щоразу",
-  "{x} plays at the TV's volume": "{x} звучить з гучністю телевізора"
+  "{x} plays at the TV's volume": "{x} звучить з гучністю телевізора",
+  "That channel isn't in the lists the TV has open now.": "Цього каналу немає в списках, відкритих зараз на телевізорі."
 });

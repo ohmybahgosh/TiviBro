@@ -3874,5 +3874,6 @@ I18n.add('hr', {
   "Volume…": "Glasnoća…",
   "{n} boxes": ["{n} okvir", "{n} okvira", "{n} okvira"],
   "{x} is quieter now, whenever it plays": "{x} je sad tiši kad god se gleda",
-  "{x} plays at the TV's volume": "{x} svira glasnoćom televizora"
+  "{x} plays at the TV's volume": "{x} svira glasnoćom televizora",
+  "That channel isn't in the lists the TV has open now.": "Taj kanal nije na popisima koje televizor sada ima otvorene."
 });

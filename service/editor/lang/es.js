@@ -2448,5 +2448,12 @@ I18n.add('es', {
   "{x} of {y} tried": "{x} de {y} probados",
   "Stop": "Detener",
   "LIVE": "LIVE",
-  "Up next": "A continuación"
+  "Up next": "A continuación",
+  "A little quieter": "Un poco más bajo",
+  "As loud as the rest": "Igual que los demás",
+  "Much quieter": "Mucho más bajo",
+  "Quieter": "Más bajo",
+  "Quietest": "Lo más bajo",
+  "Saved.": "Guardado.",
+  "Volume…": "Volumen…"
 });

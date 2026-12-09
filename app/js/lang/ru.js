@@ -3957,5 +3957,6 @@ I18n.add('ru', {
   "Volume…": "Громкость…",
   "{n} boxes": ["{n} окно", "{n} окна", "{n} окон"],
   "{x} is quieter now, whenever it plays": "{x} теперь звучит тише при каждом просмотре",
-  "{x} plays at the TV's volume": "{x} звучит с громкостью телевизора"
+  "{x} plays at the TV's volume": "{x} звучит с громкостью телевизора",
+  "That channel isn't in the lists the TV has open now.": "Этого канала нет в списках, открытых сейчас на телевизоре."
 });

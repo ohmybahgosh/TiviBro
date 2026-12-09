@@ -2442,5 +2442,12 @@ I18n.add('ar', {
   "{x} of {y} tried": "جُرّبت {x} من {y}",
   "Stop": "إيقاف",
   "LIVE": "مباشر",
-  "Up next": "التالي"
+  "Up next": "التالي",
+  "A little quieter": "أخفض قليلًا",
+  "As loud as the rest": "بمستوى الباقي",
+  "Much quieter": "أخفض بكثير",
+  "Quieter": "أخفض",
+  "Quietest": "الأخفض",
+  "Saved.": "حُفظ.",
+  "Volume…": "مستوى الصوت…"
 });

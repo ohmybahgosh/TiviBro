@@ -97,6 +97,17 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     ok('channel rename reaches the TV', await tvState(() => Object.values(Store.edits.renames).indexOf('Renamed Channel') >= 0));
   });
 
+  await step('channel volume', async () => {
+    // ⋯ > Volume… asks the TV for the channel's volume and lists the steps; a step is saved on the TV at once.
+    await ed.locator('#clist [data-more]').first().click(); await ed.waitForTimeout(300);
+    await ed.locator('#menu .pick', { hasText: 'Volume' }).first().click(); await ed.waitForTimeout(2500);
+    const steps = await ed.$$eval('#menu .pick', (xs) => xs.map((x) => x.textContent));
+    ok('Volume… lists the steps, the one in use ticked', steps.length === 5 && /^✓ As loud as the rest/.test(steps[0]), JSON.stringify(steps));
+    await ed.locator('#menu .pick', { hasText: 'Much quieter' }).click(); await ed.waitForTimeout(2500);
+    ok('a step is saved on the TV', await tvState(() => Object.values(Store.edits.volumeFor || {}).indexOf(-9) >= 0));
+    await tv.evaluate(() => { Store.edits.volumeFor = {}; Store.saveEdits(); });
+  });
+
   await step('names', async () => {
     await go('names');
     await ed.fill('#nPre', 'Global '); await ed.waitForTimeout(600);

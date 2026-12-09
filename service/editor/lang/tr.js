@@ -2442,5 +2442,12 @@ I18n.add('tr', {
   "{x} of {y} tried": "{x} / {y} denendi",
   "Stop": "Durdur",
   "LIVE": "LIVE",
-  "Up next": "Sıradaki"
+  "Up next": "Sıradaki",
+  "A little quieter": "Biraz daha kısık",
+  "As loud as the rest": "Diğerleri kadar yüksek",
+  "Much quieter": "Çok daha kısık",
+  "Quieter": "Daha kısık",
+  "Quietest": "En kısık",
+  "Saved.": "Kaydedildi.",
+  "Volume…": "Ses…"
 });

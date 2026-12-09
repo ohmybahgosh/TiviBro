@@ -3120,5 +3120,6 @@ I18n.add('fr', {
   "Volume…": "Volume…",
   "{n} boxes": ["{n} case", "{n} cases"],
   "{x} is quieter now, whenever it plays": "{x} est moins fort maintenant, à chaque lecture",
-  "{x} plays at the TV's volume": "{x} joue au volume de la TV"
+  "{x} plays at the TV's volume": "{x} joue au volume de la TV",
+  "That channel isn't in the lists the TV has open now.": "Cette chaîne n'est pas dans les listes ouvertes sur la TV en ce moment."
 });

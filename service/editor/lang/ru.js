@@ -2448,5 +2448,12 @@ I18n.add('ru', {
   "{x} of {y} tried": "Проверено: {x} из {y}",
   "Stop": "Стоп",
   "LIVE": "LIVE",
-  "Up next": "Далее"
+  "Up next": "Далее",
+  "A little quieter": "Чуть тише",
+  "As loud as the rest": "Как у остальных",
+  "Much quieter": "Намного тише",
+  "Quieter": "Тише",
+  "Quietest": "Тише всего",
+  "Saved.": "Сохранено.",
+  "Volume…": "Громкость…"
 });

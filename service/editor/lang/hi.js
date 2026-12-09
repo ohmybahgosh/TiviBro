@@ -2442,5 +2442,12 @@ I18n.add('hi', {
   "{x} of {y} tried": "{y} में से {x} आज़माए गए",
   "Stop": "रोकें",
   "LIVE": "लाइव",
-  "Up next": "आगे"
+  "Up next": "आगे",
+  "A little quieter": "थोड़ा धीमा",
+  "As loud as the rest": "बाकियों जितना",
+  "Much quieter": "काफ़ी धीमा",
+  "Quieter": "धीमा",
+  "Quietest": "सबसे धीमा",
+  "Saved.": "सहेजा गया।",
+  "Volume…": "आवाज़…"
 });

@@ -2442,5 +2442,12 @@ I18n.add('uk', {
   "{x} of {y} tried": "Перевірено: {x} з {y}",
   "Stop": "Зупинити",
   "LIVE": "LIVE",
-  "Up next": "Далі"
+  "Up next": "Далі",
+  "A little quieter": "Трохи тихіше",
+  "As loud as the rest": "Як решта",
+  "Much quieter": "Набагато тихіше",
+  "Quieter": "Тихіше",
+  "Quietest": "Найтихіше",
+  "Saved.": "Збережено.",
+  "Volume…": "Гучність…"
 });

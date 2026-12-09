@@ -3874,5 +3874,6 @@ I18n.add('hi', {
   "Volume…": "आवाज़…",
   "{n} boxes": ["{n} बॉक्स", "{n} बॉक्स"],
   "{x} is quieter now, whenever it plays": "{x} अब हर बार चलने पर धीमा है",
-  "{x} plays at the TV's volume": "{x} टीवी की आवाज़ पर चलता है"
+  "{x} plays at the TV's volume": "{x} टीवी की आवाज़ पर चलता है",
+  "That channel isn't in the lists the TV has open now.": "यह चैनल उन सूचियों में नहीं है जो टीवी पर अभी खुली हैं।"
 });

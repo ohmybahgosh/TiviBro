@@ -3889,5 +3889,6 @@ I18n.add('de', {
   "Volume…": "Lautstärke…",
   "{n} boxes": ["{n} Feld", "{n} Felder"],
   "{x} is quieter now, whenever it plays": "{x} ist jetzt leiser, immer wenn er läuft",
-  "{x} plays at the TV's volume": "{x} läuft mit der Lautstärke des Fernsehers"
+  "{x} plays at the TV's volume": "{x} läuft mit der Lautstärke des Fernsehers",
+  "That channel isn't in the lists the TV has open now.": "Dieser Sender ist in den Listen, die der Fernseher gerade offen hat, nicht dabei."
 });

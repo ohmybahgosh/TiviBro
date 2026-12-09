@@ -2442,5 +2442,12 @@ I18n.add('hr', {
   "{x} of {y} tried": "Isprobano {x} od {y}",
   "Stop": "Zaustavi",
   "LIVE": "LIVE",
-  "Up next": "Slijedi"
+  "Up next": "Slijedi",
+  "A little quieter": "Malo tiše",
+  "As loud as the rest": "Glasno kao ostali",
+  "Much quieter": "Puno tiše",
+  "Quieter": "Tiše",
+  "Quietest": "Najtiše",
+  "Saved.": "Spremljeno.",
+  "Volume…": "Glasnoća…"
 });

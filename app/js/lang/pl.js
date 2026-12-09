@@ -3887,5 +3887,6 @@ I18n.add('pl', {
   "Volume…": "Głośność…",
   "{n} boxes": ["{n} okno", "{n} okna", "{n} okien"],
   "{x} is quieter now, whenever it plays": "{x} jest teraz ciszej, zawsze gdy gra",
-  "{x} plays at the TV's volume": "{x} gra z głośnością telewizora"
+  "{x} plays at the TV's volume": "{x} gra z głośnością telewizora",
+  "That channel isn't in the lists the TV has open now.": "Tego kanału nie ma na listach otwartych teraz na telewizorze."
 });

@@ -3887,5 +3887,6 @@ I18n.add('tr', {
   "Volume…": "Ses…",
   "{n} boxes": ["{n} kutu", "{n} kutu"],
   "{x} is quieter now, whenever it plays": "{x} artık her açıldığında daha kısık",
-  "{x} plays at the TV's volume": "{x} TV'nin sesiyle çalıyor"
+  "{x} plays at the TV's volume": "{x} TV'nin sesiyle çalıyor",
+  "That channel isn't in the lists the TV has open now.": "Bu kanal TV'de şu an açık olan listelerde yok."
 });

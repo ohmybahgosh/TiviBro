@@ -605,6 +605,14 @@ var WebEdit = (function () {
       if (op === 'clear') Remind.clear();
       return { msg: op === 'cancel' ? M('Reminder cancelled') : op === 'clear' ? M('All reminders cancelled') : '', data: Remind.list() };
     },
+    /* A channel's own volume from the editor (or the phone app's editor), as Hold OK > Volume… on the TV:
+       { k } asks, { k, db } sets it (0 to -12 dB).  The channel by its key as the TV has it now. */
+    chanVolume: function (a) {
+      var c = Library.find(String(a.k || ''));
+      if (!c) throw fail('That channel isn\'t in the lists the TV has open now.');
+      if (a.db != null) Player.setChannelVolume(c, +a.db);
+      return { msg: a.db != null ? M('Saved.') : '', data: { db: Player.channelVolume(c), steps: Player.VOLUMES } };
+    },
     report: function () { return Diag.report().then(function (r) { return { msg: 'ok', data: r }; }); },
     // The editor sent a report through the relay: the TV follows it from now on (app/js/reports.js).
     reported: function (a) {

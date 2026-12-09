@@ -2442,5 +2442,12 @@ I18n.add('nl', {
   "{x} of {y} tried": "{x} van {y} geprobeerd",
   "Stop": "Stoppen",
   "LIVE": "LIVE",
-  "Up next": "Hierna"
+  "Up next": "Hierna",
+  "A little quieter": "Iets zachter",
+  "As loud as the rest": "Even hard als de rest",
+  "Much quieter": "Veel zachter",
+  "Quieter": "Zachter",
+  "Quietest": "Zachtst",
+  "Saved.": "Opgeslagen.",
+  "Volume…": "Volume…"
 });

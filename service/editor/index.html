@@ -2591,6 +2591,7 @@ $('cspacer').addEventListener('click', function (e) {
     var g = realGroup();
     var pos = g ? channelsOf(g).map(function (x) { return x.k; }).indexOf(k) : -1, n = g ? channelsOf(g).length : 0;
     popMenu(t, [[tr('Rename'), function () { renaming = k; drawRows(); }], [tr('Copy or move to a group…'), function () { copyMoveDialog([k]); }],
+      [tr('Volume…'), function () { volumeMenu(t, k); }],
       g && pos > 0 ? [tr('Move to the top'), function () { moveCh(g, k, 'top'); }] : null,
       g && pos > 0 ? [tr('Move up one'), function () { moveCh(g, k, 'up'); }] : null,
       g && pos >= 0 && pos < n - 1 ? [tr('Move down one'), function () { moveCh(g, k, 'down'); }] : null,
@@ -2600,6 +2601,19 @@ $('cspacer').addEventListener('click', function (e) {
   }
 });
 /* A small menu under a button (phones: the channel row's ⋯). */
+/* A channel's own volume (the TV's Hold OK > Volume…): asked of the TV, then its steps with the one in use ticked.
+   For a channel louder than the rest; it can only go quieter than the TV's volume. */
+function volumeMenu(anchor, k) {
+  var says = { '0': tr('As loud as the rest'), '-3': tr('A little quieter'), '-6': tr('Quieter'), '-9': tr('Much quieter'), '-12': tr('Quietest') };
+  command('chanVolume', { k: k }, 15000).then(function (r) {
+    var d = r.data || {};
+    popMenu(anchor, (d.steps || [0, -3, -6, -9, -12]).map(function (db) {
+      return [(db === d.db ? '✓ ' : '') + (says[String(db)] || db + ' dB') + (db ? '  (' + db + ' dB)' : ''), function () {
+        command('chanVolume', { k: k, db: db }, 15000).then(function (x) { toast(x.msg || tr('Saved.')); }, function (e) { toast(e.message); });
+      }];
+    }));
+  }, function (e) { toast(e.message); });
+}
 function popMenu(anchor, items) {
   closeMenu();
   var m = document.createElement('div'); m.className = 'menu'; m.id = 'menu';

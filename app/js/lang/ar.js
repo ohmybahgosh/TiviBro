@@ -3874,5 +3874,6 @@ I18n.add('ar', {
   "Volume…": "مستوى الصوت…",
   "{n} boxes": ["{n} مربع", "{n} مربع", "{n} مربعان", "{n} مربعات", "{n} مربعًا", "{n} مربع"],
   "{x} is quieter now, whenever it plays": "{x} أخفض الآن في كل مرة يُشغَّل فيها",
-  "{x} plays at the TV's volume": "{x} يعمل بمستوى صوت التلفاز"
+  "{x} plays at the TV's volume": "{x} يعمل بمستوى صوت التلفاز",
+  "That channel isn't in the lists the TV has open now.": "هذه القناة ليست في القوائم المفتوحة على التلفاز الآن."
 });

@@ -3887,5 +3887,6 @@ I18n.add('nl', {
   "Volume…": "Volume…",
   "{n} boxes": ["{n} vak", "{n} vakken"],
   "{x} is quieter now, whenever it plays": "{x} is nu zachter, elke keer dat hij speelt",
-  "{x} plays at the TV's volume": "{x} speelt op het volume van de tv"
+  "{x} plays at the TV's volume": "{x} speelt op het volume van de tv",
+  "That channel isn't in the lists the TV has open now.": "Die zender staat niet in de lijsten die de tv nu open heeft."
 });
