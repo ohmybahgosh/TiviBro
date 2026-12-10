@@ -1318,7 +1318,7 @@ var Views = (function () {
       case 'list': if (full) openOverlay(); return;
       case 'panel': if (full) openPanel(); return;
       // Info again while the panel is up (a live channel): what's on in full, then back to the short panel.
-      case 'osd': if (full) { var ob = $('osd'); if (mode !== 'vod' && mode !== 'catchup' && !ob.classList.contains('hidden') && !ob.classList.contains('more')) { ob.classList.add('more'); osdMore(); } else ob.classList.remove('more'); osd(true); } return;
+      case 'osd': if (full) { var ob = $('osd'); if (mode !== 'vod' && mode !== 'catchup' && !ob.classList.contains('hidden') && !ob.classList.contains('more')) { ob.classList.add('more'); osdMore(); osdActs(); } else ob.classList.remove('more'); osd(true); } return;
       case 'menu': if (ctx === 'player') playerMenu(); else if (zone === 'groups') groupMenu(groupsVL.current()); else chanMenu(c, curGroup); return;
       case 'chnext': if (full) zap(1); else chansVL.move(1); return;
       case 'chprev': if (full) zap(-1); else chansVL.move(-1); return;
@@ -1627,6 +1627,68 @@ var Views = (function () {
     if (line) box.appendChild(U.el('div', 'om-meta', line));
     box.appendChild(U.el('p', 'om-desc', gd || T('The guide has no summary for this programme.')));
   }
+  /* The second OK (or Info) on a live channel shows what's on in full and, under it, the quick actions as a row of
+     pills: six of them and More, which opens the whole quick panel.  ◀ ▶ pick one, OK does it, ▼ opens the recent
+     channels, Back closes.  So the actions are one press away whatever OK is set to. */
+  var oa = null;
+  var OA_FIRST = ['rec', 'start', 'fav', 'audio', 'subs', 'multi'];     // the usual six, when the quick menu keeps its own order
+  var OA_VALUE = { audio: 1, subs: 1, cc: 1, dialog: 1, sleep: 1 };     // pills that say what's on beside their name
+  var OA_STAY = { fav: 1, cc: 1, scores: 1 };                           // pills that change something and leave the panel up
+  // The six pills: the first six of your own order (Settings > Remote and buttons > Quick menu buttons), else the
+  // usual six that this channel has, topped up from the rest.
+  function oaPick(all) {
+    if ((Store.settings.qpOrder || []).length) return all.slice(0, 6);
+    var first = OA_FIRST.map(function (id) { return all.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    return first.concat(all.filter(function (x) { return first.indexOf(x) < 0 && x.id !== 'list' && x.id !== 'guide'; })).slice(0, 6);
+  }
+  // Draws the pills for the channel playing.  keep: the same pill stays lit (after one that leaves the panel up).
+  function osdActs(keep) {
+    var box = $('osdActs'), o = $('osd'); if (!box) return;
+    box.innerHTML = '';
+    if (!full || mode !== 'live' || !playing) { oa = null; o.classList.remove('has-acts'); return; }
+    var items = oaPick(qpActions());
+    items.push({ id: 'more', label: 'More', icon: 'more', run: function () { oaPanel(0); } });
+    oa = { items: items, col: keep && oa ? Math.min(oa.col, items.length - 1) : 0, k: playing.k, at: keep && oa ? oa.at : Date.now() };
+    items.forEach(function (it, i) {
+      var b = U.el('div', 'oa-p clickable'); b.setAttribute('data-id', it.id);
+      b.innerHTML = '<svg viewBox="0 0 24 24" class="qico">' + (it.icon === 'more' ? '<circle class="fill" cx="5" cy="12" r="1.8"/><circle class="fill" cx="12" cy="12" r="1.8"/><circle class="fill" cx="19" cy="12" r="1.8"/>' : QP_ICONS[it.icon] || '') + '</svg>';
+      b.appendChild(U.el('span', '', T(it.label)));
+      if (it.v && OA_VALUE[it.id]) b.appendChild(U.el('span', 'v', T(it.v)));
+      b.addEventListener('mousemove', function () { if (UI.pointer && oa && oa.col !== i) { oa.col = i; oaFocus(); } });
+      b.addEventListener('click', function () { if (!oa) return; oa.col = i; oa.at = 0; oaKeys('ok'); });
+      box.appendChild(b);
+    });
+    if (qpRecents().length) { var h = U.el('span', 'oa-hint'); UI.hintBody(h, '', '▼  ' + T('Recent channels')); box.appendChild(h); }
+    o.classList.add('has-acts');
+    oaFocus();
+  }
+  function oaFocus() {
+    var ps = $('osdActs').querySelectorAll('.oa-p');
+    for (var i = 0; i < ps.length; i++) ps[i].classList.toggle('focus', !!oa && oa.col === i);
+  }
+  // The quick panel from the pills: More (its actions, row 0) or ▼ (its recent channels, row 1).
+  function oaPanel(row) {
+    if (mode !== 'live' || !playing) return;
+    openPanel();
+    if (qp && row && qp.rows[1].length) { qp.row = 1; qp.col = 0; renderPanel(); }
+  }
+  /* The pills' keys while the full panel is up; false for a key they leave to the player (Info, ▲, the channel
+     buttons).  An OK within 400 ms of the pills appearing is the press that opened them bouncing. */
+  function oaKeys(a) {
+    var o = $('osd');
+    if (!oa || mode !== 'live' || o.classList.contains('hidden') || !o.classList.contains('more')) return false;
+    if (playing && oa.k !== playing.k) osdActs();
+    if (a === 'left' || a === 'right') { oa.col = U.clamp(oa.col + (a === 'left' ? -1 : 1), 0, oa.items.length - 1); oaFocus(); osd(true); return true; }
+    if (a === 'down') { if (qpRecents().length) oaPanel(1); return true; }
+    if (a === 'back') { o.classList.add('hidden'); o.classList.remove('more'); return true; }
+    if (a !== 'ok') return false;
+    if (Date.now() - oa.at < 400) return true;
+    var it = oa.items[oa.col]; if (!it) return true;
+    if (!OA_STAY[it.id]) { o.classList.add('hidden'); o.classList.remove('more'); }
+    it.run();
+    if (OA_STAY[it.id] && !o.classList.contains('hidden')) { osdActs(true); osd(true); }
+    return true;
+  }
   /* The title over the timeline: its title logo (Plex's clear logo) when it has one, else its name.  The picture is
      put in once, not on every refresh of the bar. */
   function osdTitle(m) {
@@ -1756,6 +1818,8 @@ var Views = (function () {
       drawTimeline(c === playing ? timeline() : null);
     }
     if (mode !== 'live') { drawTimeline(null); osdLive(false, null); osdPoster(null, null); osdFx($('osdFx')); }
+    // Another channel while the full panel is up: its own pills.
+    if (o.classList.contains('more') && oa && playing && oa.k !== playing.k) osdActs();
     osdLegend();
     if (show) {
       if (o.classList.contains('hidden')) o.classList.remove('more');     // shown afresh: the short panel first
@@ -1986,6 +2050,7 @@ var Views = (function () {
       else if (Keymap.get('player', a) === 'streaminfo') streamInfo();
       return true;
     }
+    if (oaKeys(a)) return true;       // the full panel's action pills
     if (scrub && mode === 'live') {
       if (a === 'left') scrubMove(-Store.settings.skip * seekAccel(-1));
       else if (a === 'right') scrubMove(+Store.settings.skip * seekAccel(1));

@@ -202,6 +202,20 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 .osd.more .osd-more{display:block}
 .osd-more .om-meta{font-size:22px;color:var(--accent);margin-bottom:6px}
 .osd-more .om-desc{font-size:24px;line-height:1.4;color:var(--text);opacity:.9;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+/* The quick actions under the full panel (views.js osdActs): slim pills outlined like the Up next card, the lit one
+   filled.  They take the place of the button hints, all but "▼ Recent channels" at the end of the row. */
+.osd-acts{display:none;align-items:center;gap:12px;margin-top:24px;overflow:hidden}
+.osd.more .osd-acts{display:-webkit-flex;display:flex}
+.osd.more .osd-acts:empty{display:none}
+.osd.more.has-acts .osd-keys{display:none}
+.osd.more.has-acts .om-desc{-webkit-line-clamp:3}
+.oa-p{-webkit-flex:none;flex:none;display:-webkit-flex;display:flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 20px;border-radius:28px;background:rgba(20,26,46,.82);border:2px solid var(--line);color:var(--text);font-size:20px;font-weight:600;white-space:nowrap}
+.oa-p .qico{width:22px;height:22px;stroke-width:2}
+.oa-p[data-id="rec"] .qico circle+circle{fill:var(--air);stroke:none}
+.oa-p .v{font-weight:500;color:var(--muted)}
+.oa-p.focus{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.oa-p.focus .v{color:var(--on-accent-dim)}
+.oa-hint{margin-left:auto;padding-left:24px;font-size:20px;color:var(--muted);white-space:pre}
 .osd .bar{height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:12px;width:auto;overflow:hidden}
 .osd .bar i{display:block;height:100%;background:var(--accent2)}
 .osd.vod .bar{width:auto;height:8px;border-radius:4px}

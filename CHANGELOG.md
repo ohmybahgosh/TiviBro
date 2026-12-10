@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Quick actions in the full info panel**: the second press of Info (or of OK, when OK shows the info bar) now has a row of action pills under what's on: Record, From start, Favorite, Audio, Subtitles, Multiview and More.  **◀ ▶** pick, **OK** does it, **▼** opens your recent channels.
 - **[All] Up next poster inside its card**: the poster of what's up next now sits in the Up next card beside its name, instead of standing over the picture above it.
 - **[All] Fix: Text size counts with taller guide rows**: with Guide row size set larger, Small, Medium and Large all showed the guide in one size.
 - **[All] Fix: one steady start screen**: the TiviBro logo stays in one place from the TV's launch picture until the lists are in, with only a loading line under it, instead of an empty layout and a second, smaller logo flashing in between.
