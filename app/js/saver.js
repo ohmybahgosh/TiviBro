@@ -296,12 +296,27 @@ var Saver = (function () {
      without repeating for a long while.  [ax, ay] how far, in pixels, either side. */
   var DRIFT = { corner: [36, 22], card: [70, 44], board: [240, 110], big: [180, 110], sheen: [260, 180], title: [40, 20] };
   function drift(t) {
+    var now = Date.now();
     [].forEach.call(document.querySelectorAll('#saver .sv-move'), function (x, i) {
       var a = DRIFT[x.getAttribute('data-drift')] || DRIFT.corner, k = i * 1.7;
       var dx = Math.sin(t * 2 * Math.PI / 173 + k) * a[0] + Math.sin(t * 2 * Math.PI / 61 + k) * a[0] * .08;
       var dy = Math.sin(t * 2 * Math.PI / 127 + k + 1) * a[1];
+      var b = boxOf(x, now);
+      dx = keepIn(b.x, b.w, 1920, dx); dy = keepIn(b.y, b.h, 1080, dy);
       x.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)';
     });
+  }
+  /* Where a gliding block sits before its glide, read again every two seconds (its weather or game line can make it
+     taller), and the glide kept to the screen with a margin for TVs that crop their edges: a tall clock block in a
+     corner drifted half off an OLED55C5 (reported on Reddit). */
+  var EDGE = 40;
+  function boxOf(x, now) {
+    if (!x._box || now - x._box.at > 2000) x._box = { x: x.offsetLeft, y: x.offsetTop, w: x.offsetWidth, h: x.offsetHeight, at: now };
+    return x._box;
+  }
+  function keepIn(at, size, screen, d) {
+    if (size + 2 * EDGE >= screen) return d;          // bigger than the screen (the sheen): a backdrop, free to glide
+    return Math.max(EDGE - at, Math.min(screen - EDGE - size - at, d));
   }
   // The clock block most looks use, at [at] (app.css .at-*), with the next game under it when [chip].
   function clockBlock(at, chip, extra) {
