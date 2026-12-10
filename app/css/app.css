@@ -150,13 +150,15 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 .osd.live .osd-next:empty{display:none}
 .osd-next small{display:block;font-size:17px;font-weight:700;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
 .osd-next b{display:block;font-size:26px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* The programme's poster (TMDB, as in the guide) inside the Up next card, left of its name: the card grows to hold it,
-   and the panel's middle row with it, so nothing stands over the picture. */
+/* The programme's poster (TMDB, as in the guide) inside the Up next card, left of its name.  The taller card sits on
+   the programme row's bottom and reaches up beside the top row (which keeps it room), so the panel stays as short as
+   without a poster. */
 .osd-lposter{display:none}
-.osd.live .osd-lposter{display:block;position:absolute;z-index:1;right:428px;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);width:96px;height:144px;object-fit:cover;border-radius:10px;background:rgba(255,255,255,.06)}
+.osd.live .osd-lposter{display:block;position:absolute;z-index:1;right:428px;bottom:18px;width:96px;height:144px;object-fit:cover;border-radius:10px;background:rgba(255,255,255,.06)}
 .osd.live .osd-lposter.hidden{display:none}
-.osd.live.has-lposter .osd-prog{padding-right:580px;min-height:176px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
-.osd.live.has-lposter .osd-next{width:540px;min-height:176px;padding:16px 22px 16px 132px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
+.osd.live.has-lposter .osd-prog{padding-right:580px}
+.osd.live.has-lposter .osd-top{padding-right:580px}
+.osd.live.has-lposter .osd-next{top:auto;bottom:0;-webkit-transform:none;transform:none;width:540px;min-height:180px;padding:16px 22px 16px 132px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
 /* Dialogue boost, night mode or even volume on: a small chip beside the group, and in the number shown while zapping. */
 .osd-fx{display:inline-flex;align-items:center;gap:8px;align-self:center;padding:4px 14px 4px 10px;border-radius:999px;border:2px solid rgba(91,140,255,.55);color:#cddcff;font-size:18px;font-weight:700;white-space:nowrap}
 .osd-fx.hidden{display:none}
