@@ -1631,9 +1631,10 @@ var Views = (function () {
      pills: six of them and More, which opens the whole quick panel.  ◀ ▶ pick one, OK does it, ▼ opens the recent
      channels, Back closes.  So the actions are one press away whatever OK is set to. */
   var oa = null;
-  var OA_FIRST = ['rec', 'start', 'fav', 'audio', 'subs', 'multi'];     // the usual six, when the quick menu keeps its own order
+  var OA_FIRST = ['pause', 'rec', 'start', 'fav', 'audio', 'subs', 'multi'];     // the usual six (the first that the channel has), when the quick menu keeps its own order
   var OA_VALUE = { audio: 1, subs: 1, cc: 1, dialog: 1, sleep: 1 };     // pills that say what's on beside their name
-  var OA_STAY = { fav: 1, cc: 1, scores: 1 };                           // pills that change something and leave the panel up
+  // Pills that change something and leave the panel up: Pause (and Rewind, Forward) too, so Play is right there after.
+  var OA_STAY = { pause: 1, fav: 1, cc: 1, scores: 1 };
   // The six pills: the first six of your own order (Settings > Remote and buttons > Quick menu buttons), else the
   // usual six that this channel has, topped up from the rest.
   function oaPick(all) {
