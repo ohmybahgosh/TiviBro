@@ -856,7 +856,7 @@ body:not(.nav-hidden) #viewGuide .guide-groups{left:96px}
 /* All recent channels (views.js openGrid): the highlighted channel's programme in full at the top (rg-hero), then
    the cards, four across and three down, on a solid ground.  The cards are outlined like the info panel's Up next
    card, the highlighted one filled, the one playing outlined in cyan; kind chips use the guide's colours. */
-.rgrid{position:absolute;inset:0;z-index:8;padding:48px 80px 40px;background:var(--ink);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.rgrid{position:absolute;top:0;right:0;bottom:0;left:0;z-index:8;padding:48px 80px 40px;background:var(--ink);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
 .rgrid.hidden{display:none}
 .rg-hero{display:-webkit-flex;display:flex;gap:40px;height:290px}
 .rg-main{-webkit-flex:1;flex:1;min-width:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
