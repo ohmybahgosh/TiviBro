@@ -120,7 +120,7 @@ var Search = (function () {
       row._n.textContent = v.name;
       var rt = Math.round(parseFloat(v.rating) * 10) / 10;
       // Its category too, so versions of one film (4K, dubbed, another edition) can be told apart (discussion #36).
-      row._s.textContent = [v.year, rt > 0 ? '★ ' + rt : '', v.q, Vod.catName ? Vod.catName(v, it.vkind) : ''].filter(Boolean).join('   ');
+      row._s.textContent = [v.year, rt > 0 ? '★ ' + rt : '', v.q, Vod.catName(v, it.vkind)].filter(Boolean).join('   ');
       row._t.textContent = it.vkind === 'series' ? I18n.t('show') : I18n.t('movie');
       return;
     }

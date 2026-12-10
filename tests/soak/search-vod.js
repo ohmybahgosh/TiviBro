@@ -26,6 +26,9 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await type('kite');
   let r = await results();
   ok('typing finds a movie without opening Movies first', r.some(x => /^The Kite Festival \| movie$/.test(x)), JSON.stringify(r));
+  // Its category on the line under it, so versions of one film can be told apart (discussion #36).
+  const sub = await ev(() => { const row = [].slice.call(document.querySelectorAll('.search-list .row:not(.ghead)')).find(x => /The Kite Festival/.test(x.textContent)); return row ? row.querySelector('.sub').textContent : ''; });
+  ok('a movie shows its category', /\bFamily\b/.test(sub), JSON.stringify(sub));
   await type('orbit');
   r = await results();
   ok('and a show', r.some(x => /^Orbit \| show$/.test(x)), JSON.stringify(r));

@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Fix: Search shows each movie's and show's category again**: the category under a title in Search never appeared, so versions of one film (4K, dubbed) can now be told apart there.
+- **[All] Fix: the Channel logos preview no longer flickers** when some logos can't be loaded.
+
 ## 0.6.0 (alpha 300, 2026-12-09)
 
 Pre-release: expect rough edges, and keep a backup before installing.
