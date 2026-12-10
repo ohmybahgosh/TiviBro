@@ -67,6 +67,8 @@ fun NowOnTv(u: TvUi, onPlex: (String) -> Unit = {}) {
     val c = u.caps ?: return
     if (!c.open || (c.channel.isBlank() && c.vodTitle.isBlank())) return
     val now = System.currentTimeMillis()
+    // A programme that ended a while ago is what the TV last said, not what's on now: nothing rather than old news.
+    if (c.vodTitle.isBlank() && c.now != null && c.now.end > 0 && now > c.now.end + 5 * 60_000) return
     val title = if (c.vodTitle.isNotBlank()) c.vodTitle else c.now?.title ?: c.channel
     val frac = when {
         c.vodTitle.isNotBlank() && c.vodDur > 0 -> c.vodPos.toFloat() / c.vodDur

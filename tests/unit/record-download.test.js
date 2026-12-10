@@ -34,6 +34,8 @@ const until = async (f, ms) => { for (let t = 0; t < (ms || 5000); t += 50) { if
     ranges.push(req.url + ':' + from);
     if (req.url === '/norange.mp4') { res.writeHead(200, { 'Content-Length': file.length }); return res.end(file); }
     if (req.url === '/gone.mkv') { res.writeHead(404); return res.end(); }
+    if (req.url === '/page.mp4') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<html>Account expired</html>'); }
+    if (req.url === '/hidden.mp4') { res.writeHead(200, { 'Content-Type': 'video/mp4' }); return res.end('  <!DOCTYPE html><html>Not found</html>'); }
     const body = file.slice(from);
     res.writeHead(m ? 206 : 200, Object.assign({ 'Content-Length': body.length }, m ? { 'Content-Range': 'bytes ' + from + '-' + (file.length - 1) + '/' + file.length } : {}));
     if (req.url === '/cut.mkv' && !cuts++) { res.write(body.slice(0, 100 * 1024)); return setTimeout(() => res.destroy(), 50); }
@@ -87,6 +89,13 @@ const until = async (f, ms) => { for (let t = 0; t < (ms || 5000); t += 50) { if
   await until(() => false, 600);
   x = (await call('GET', '/record/list')).j.recs.filter((y) => y.id === r.j.id)[0];
   ok('...and fails again for the same reason', x.status === 'failed' && /404/.test(x.error), JSON.stringify(x));
+  // Issue #339: a web page instead of the video fails, by its type or by its first bytes, and nothing is kept.
+  for (const u of ['/page.mp4', '/hidden.mp4']) {
+    r = await call('POST', '/record/download', { url: base + u, title: 'Page ' + u });
+    await until(() => false, 600);
+    x = (await call('GET', '/record/list')).j.recs.filter((y) => y.id === r.j.id)[0];
+    ok('a web page instead of the video fails (' + u + ')', x.status === 'failed' && /web page/.test(x.error) && !x.parts, JSON.stringify(x));
+  }
   const done1 = (await call('GET', '/record/list')).j.recs.filter((y) => y.status === 'done' && y.dl)[0];
   ok('a finished download can\'t be tried again', (await call('POST', '/record/retry', { id: done1.id })).code === 409);
 

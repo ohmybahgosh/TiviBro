@@ -824,6 +824,8 @@ function dlFrom(r, R) {
     if (R.stopped || my !== R.att) { if (res) res.resume(); return; }
     if (e) return again(e.message);
     if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); return res.statusCode >= 400 && res.statusCode < 500 && res.statusCode !== 429 && res.statusCode !== 408 ? fail(r, 'the provider answered ' + res.statusCode) : again('HTTP ' + res.statusCode); }
+    // A web page or an error in JSON instead of the video (issue #339: a saved copy even the converter couldn't read).
+    if (/^\s*(text\/html|application\/json)/i.test(res.headers['content-type'] || '')) { R.att++; res.resume(); return fail(r, 'the provider sent a web page, not the video'); }
     var size = +res.headers['content-length'] || 0, cr = /\/(\d+)\s*$/.exec(res.headers['content-range'] || '');
     if (res.statusCode === 200 && from > 0) {
       // The provider sent it from the start: the file starts over.
@@ -834,8 +836,11 @@ function dlFrom(r, R) {
     }
     r.total = cr ? +cr[1] : res.statusCode === 200 ? size : (r.total || 0);
     dlOut(r, R); R.tries = 0; save();
+    var looked = from > 0;
     res.on('data', function (c) {
       if (R.stopped || my !== R.att) return;
+      // The same said by its first bytes, when the provider calls a page a video: no video starts with < or {.
+      if (!looked) { looked = true; if (/^\s*[<{]/.test(c.slice(0, 64).toString('latin1'))) { R.att++; try { res.destroy(); } catch (x) {} return fail(r, 'the provider sent a web page, not the video'); } }
       r.bytes += c.length;
       dlRate(r, R);
       if (!R.out.write(c)) { res.pause(); (R.out.drain ? R.out.drain.bind(R.out) : R.out.once.bind(R.out, 'drain'))(function () { res.resume(); }); }

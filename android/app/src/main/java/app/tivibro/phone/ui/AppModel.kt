@@ -233,11 +233,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 setUi(tv.id) { it.copy(power = Power.OFF, standby = true, tivibroOpen = false) }
                 return@withContext true
             }
-            val open = info.optJSONObject("tivibro")?.optBoolean("open") == true
+            /* Open means on screen: TiviBro in the background (another input or app in front) has its page paused, and
+               the helper still holds the last state it sent, maybe hours old (an old programme shown as Now on the TV). */
+            val tb = info.optJSONObject("tivibro")
+            val open = tb?.optBoolean("open") == true && tb.optBoolean("visible", true)
             val fresh = open && info.optBoolean("setup")
             // What TiviBro has, for the shortcuts (one quick look, only while it is open).
             val caps = if (open) runCatching { TvClient(t, 4000).state(0, false) }.getOrNull()?.takeIf { it.open } else null
-            setUi(tv.id) { it.copy(power = Power.ON, standby = false, tivibroOpen = open, caps = caps ?: it.caps, setup = fresh) }
+            // A failed look while it's open keeps what was known; not open keeps the tabs it has, but nothing as playing.
+            setUi(tv.id) { it.copy(power = Power.ON, standby = false, tivibroOpen = open, caps = caps ?: if (open) it.caps else it.caps?.copy(open = false), setup = fresh) }
             plexPicsFor(tv.id, caps)
             // Not a TV still being set up: its weekly backup would hold nothing, and push a real one out.
             if (open && !fresh && backups.due(tv.id) && backingUp.add(tv.id)) viewModelScope.launch { try { runCatching { autoBackup(t) } } finally { backingUp.remove(tv.id) } }
