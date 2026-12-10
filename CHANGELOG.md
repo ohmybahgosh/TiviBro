@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 303, 2026-12-10)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 303
+
 - **[All] Fix: the screensaver's clock stays on the screen**: its slow glide could take a tall clock block (with the weather or a game) partly off the edge.
 - **[All] Fix: Plex plays the audio track you pick**: a movie played as the file is now plays the track picked in Plex's Audio, and the TV's own player lands on the right one when it leaves out a track it can't play (English 5.1 had played French next to a TrueHD track).
 - **[All] Fix: fewer hiccups on channels whose stream jumps in time**: TiviBro's own player now hops a small hole or a timestamp jump just before reaching it, instead of freezing for most of a second first.
