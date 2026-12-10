@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 302, 2026-12-10)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 302
+
 - **[All] Quick actions in the full info panel**: the second press of Info (or of OK, when OK shows the info bar) now has a row of action pills under what's on: Pause, Record, From start, Favorite, Audio, Subtitles and More, which shows every quick action there as more pills.  **◀ ▶** pick, **OK** does it, **▼** opens your recent channels.
 - **[All] All recent channels as a grid**: All recent at the end of the recent strip now opens a full-screen screen: the highlighted channel's programme in full at the top (kind, details, summary, poster, what's next), and a grid of channel cards with what's on, minutes left, what's next and when you watched each one.
 - **[All] Plex: Recently added as posters**: the Recently added rows on Plex's home show posters instead of wide pictures.
