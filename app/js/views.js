@@ -1353,6 +1353,7 @@ var Views = (function () {
       case 'cc': ccToggle(); return;
       case 'subs': subtitleMenu(); return;
       case 'sync': audioSync(); return;
+      case 'dialog': if (typeof Dialog !== 'undefined' && Dialog.available && (playing || mode === 'vod')) dialogMenu(); return;   // discussion #248
       case 'sleep': sleepMenu(); return;
       case 'reconnect': Player.retryNow(); return;
       case 'buffer': peekMeter(); return;

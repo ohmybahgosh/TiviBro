@@ -143,6 +143,48 @@ var Library = (function () {
     return d;
   }
 
+  // The edits that hold channel keys (carryEdits).
+  var CHAN_MAPS = /^(hiddenChannels|ruleHid|ruleKeep|renames|watch|blockedChannels|epgMap|noGuide|display|streamFmt|engineFor|volumeFor|recentAt|watchDay|versionLinks)(@|$)/;
+  var CHAN_LISTS = /^(recent|recentPin|favs)(@|$)/, GROUP_HELD = /^(groupAdd|chanOrder|groupRemove)(@|$)/;
+  /* After a reload, your edits on a channel whose key is gone move to its new key (issue #342: the provider gave its
+     channels new ids when it added some, and hand-picked guide links and your own groups' channels were lost).  A
+     key moves only to the one channel that is new in this list, with the same name in a group of the same name.
+     Only the fields that hold channel keys change: an Xtream group's id looks like a channel's ('x' and a number).
+     Returns how many channels moved. */
+  function carryEdits(before, now) {
+    var had = {}, gOld = {}, gNew = {}, fresh = {}, here = {}, map = {}, n = 0, i, c, k;
+    (before.groups || []).forEach(function (g) { gOld[g.id] = g.name; });
+    (now.groups || []).forEach(function (g) { gNew[g.id] = g.name; });
+    for (i = 0; i < before.channels.length; i++) had[before.channels[i].k] = before.channels[i];
+    for (i = 0; i < now.channels.length; i++) {
+      c = now.channels[i]; here[c.k] = 1;
+      if (had[c.k]) continue;
+      var nk = nameKey(c.n, gNew[c.g]);
+      fresh[nk] = fresh[nk] ? -1 : c.k;               // -1: two new channels alike, so neither is sure
+    }
+    for (k in had) {
+      if (here[k]) continue;
+      var to = fresh[nameKey(had[k].n, gOld[had[k].g])];
+      if (to && to !== -1) { map[k] = to; n++; }
+    }
+    if (!n) return 0;
+    var E0 = Store.edits, one = function (x) { return typeof x === 'string' && map[x] ? map[x] : x; };
+    var keys = function (o) { var out = {}; for (var x in o) out[one(x)] = o[x]; return out; };
+    Object.keys(E0).forEach(function (f) {
+      var v = E0[f];
+      if (!v || typeof v !== 'object') { if (/^last(@|$)/.test(f)) E0[f] = one(v); return; }
+      if (CHAN_MAPS.test(f)) { v = keys(v); if (/^versionLinks/.test(f)) for (var x in v) if (Array.isArray(v[x])) v[x] = v[x].map(one); E0[f] = v; }
+      else if (CHAN_LISTS.test(f) && Array.isArray(v)) E0[f] = v.map(one);
+      else if (GROUP_HELD.test(f)) for (var g in v) v[g] = Array.isArray(v[g]) ? v[g].map(one) : v[g] && typeof v[g] === 'object' ? keys(v[g]) : v[g];
+      else if (f === 'custom' && Array.isArray(v)) v.forEach(function (cg) { if (cg && Array.isArray(cg.items)) cg.items = cg.items.map(one); });
+      else if (f === 'reminders' && Array.isArray(v)) v.forEach(function (r) { if (r) r.k = one(r.k); });
+    });
+    Store.saveEdits();
+    Log.info('library', 'Edits on ' + n + ' channels moved to their new ids after the reload (the provider changed them)');
+    return n;
+  }
+  function nameKey(name, group) { return String(name || '').toLowerCase().replace(/\s+/g, ' ').trim() + '|' + String(group || '').toLowerCase().trim(); }
+
   /* The content filter (filter.js) takes its channels and groups out here, so nothing past this point
      ever sees them.  raw keeps the whole list for when the filter changes. */
   var raw = null;
@@ -154,6 +196,7 @@ var Library = (function () {
     if (typeof PlRules !== 'undefined' && Store.playlist) PlRules.apply(Store.playlist, d);
     main = d;
     d = merged(d);
+    if (raw && raw !== d) carryEdits(raw, d);
     raw = d;
     fixIds(d.channels);
     if (typeof Filter !== 'undefined') d = Filter.apply(d);

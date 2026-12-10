@@ -82,7 +82,7 @@ var streamArray = require('./jsonstream').streamArray;
 /* ---------- the full lists, kept here ---------- */
 /* The lists last read, kept a few minutes for the next screen; one minute on a TV with about 1 GB or less, where
    100,000 titles in the helper's memory weigh on everything else (issue #244). */
-var memo = {}, MEMO_MS = (require('os').totalmem() < 1600 * 1048576 ? 1 : 3) * 60000;
+var SMALL = require('os').totalmem() < 1600 * 1048576, memo = {}, MEMO_MS = (SMALL ? 1 : 3) * 60000;
 function dir() { return Kv.sub('vod'); }
 function fileOf(pl, kind) { return path.join(dir(), String(pl || 'p').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) + '-' + kind + '.json'); }
 function readList(pl, kind, cb) {
@@ -98,8 +98,19 @@ function readList(pl, kind, cb) {
 }
 // What this keeps in memory now: the lists and their titles, for the helper's own record (service.js lagDoing).
 function held() { var n = 0; Object.keys(memo).forEach(function (k) { n += (memo[k].d && memo[k].d.rows || []).length; }); return { lists: Object.keys(memo).length, titles: n }; }
+/* Keeps a list in memory for the next ask.  On a TV with about 1 GB, lists asked for longest ago leave memory past
+   SMALL_TITLES titles in all (the newest always stays): four playlists of one provider held two lists of 228,078
+   titles at once (299 MB) and the TV closed TiviBro (issue #341).  They stay in their files and are read again
+   when asked for. */
+var SMALL_TITLES = 100000;
 function keep(pl, kind, d) {
-  memo[pl + '|' + kind] = { d: d, used: Date.now() };
+  var key = pl + '|' + kind;
+  memo[key] = { d: d, used: Date.now() };
+  if (SMALL) {
+    var n = (d.rows || []).length;
+    Object.keys(memo).filter(function (k) { return k !== key; }).sort(function (a, b) { return memo[b].used - memo[a].used; })
+      .forEach(function (k) { n += (memo[k].d.rows || []).length; if (n > SMALL_TITLES) delete memo[k]; });
+  }
   return d;
 }
 function writeList(pl, kind, d, cb) {
@@ -315,4 +326,4 @@ function readBody(req, res, ALLOW, cb) {
   });
 }
 
-module.exports = { held: held, handle: handle, find: find, slim: slim, shown: shown, forget: forget, saveM3u: saveM3u, _streamArray: streamArray };
+module.exports = { held: held, _keep: keep, handle: handle, find: find, slim: slim, shown: shown, forget: forget, saveM3u: saveM3u, _streamArray: streamArray };

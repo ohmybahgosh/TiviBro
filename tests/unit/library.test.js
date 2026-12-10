@@ -178,5 +178,22 @@ ok('placeholder ids ("0", "none") are dropped', ep('p1') === '' && ep('p2') === 
 ok('a shared id stays on the channel it names', ep('s1') === 'AandENetwork.us');
 ok('and leaves the unrelated ones', ep('s2') === '' && ep('s3') === '' && ep('s4') === '');
 ok('one family of channels keeps its shared id', ep('f1') === 'skysportsf1.uk' && ep('f4') === 'skysportsf1.uk');
+// A reload where the provider gave channels new ids (issue #342): your edits follow them by name and group.
+{
+  const G = [{ id: 'x1', name: 'News' }, { id: 'x2', name: 'Sports' }];
+  L.set({ groups: G, channels: [{ k: 'x10', n: 'CNN', g: 'x1' }, { k: 'x11', n: 'BBC', g: 'x1' }, { k: 'x12', n: 'ESPN', g: 'x2' }, { k: 'x13', n: 'Twin', g: 'x2' }, { k: 'x14', n: 'Gone', g: 'x2' }] });
+  edits.epgMap = { x10: 'CNN.us', x12: 'ESPN.us', x13: 'Twin.us' };
+  edits.custom = [{ id: 'c_fav', name: 'Favorites', items: ['x10', 'x12'] }, { id: 'c_m', name: 'Mine', items: ['x12', 'x11'] }];
+  edits.groupAdd = { x2: ['x10'] }; edits.hiddenGroups = { x12: 1 }; edits.recent = ['x12', 'x10']; edits.last = 'x12';
+  edits.reminders = [{ k: 'x10', s: 1 }];
+  L.set({ groups: G, channels: [{ k: 'x50', n: 'CNN', g: 'x1' }, { k: 'x11', n: 'BBC', g: 'x1' }, { k: 'x52', n: 'ESPN', g: 'x2' }, { k: 'x60', n: 'Twin', g: 'x2' }, { k: 'x61', n: 'Twin', g: 'x2' }] });
+  ok('a hand-picked guide link follows the new id', edits.epgMap.x50 === 'CNN.us' && edits.epgMap.x52 === 'ESPN.us' && !edits.epgMap.x10, JSON.stringify(edits.epgMap));
+  ok('your own groups and Favorites keep their channels', edits.custom[0].items.join() === 'x50,x52' && edits.custom[1].items.join() === 'x52,x11', JSON.stringify(edits.custom));
+  ok('a channel copied into a group too', edits.groupAdd.x2.join() === 'x50');
+  ok('Recent, the last channel and a reminder', edits.recent.join() === 'x52,x50' && edits.last === 'x52' && edits.reminders[0].k === 'x50');
+  ok('a group id that looks like a channel key is left alone', edits.hiddenGroups.x12 === 1, JSON.stringify(edits.hiddenGroups));
+  ok('two new channels alike: neither is guessed', edits.epgMap.x13 === 'Twin.us' && !edits.epgMap.x60 && !edits.epgMap.x61, JSON.stringify(edits.epgMap));
+  ok('the channels show in your group', keys('c_m') === 'x52,x11', keys('c_m'));
+}
 console.log(fail ? fail + ' failures' : 'all library tests passed');
 process.exit(fail ? 1 : 0);

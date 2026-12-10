@@ -5,6 +5,9 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[All] Fix: Search shows each movie's and show's category again**: the category under a title in Search never appeared, so versions of one film (4K, dubbed) can now be told apart there.
+- **[All] Dialogue boost on a button**: Settings > Remote and buttons can give the Dialogue boost menu a button of its own while watching.
+- **[All] Fix: your edits survive a provider that renumbers its channels**: hand-picked guide links, your own groups, Favorites, Recent and the rest follow a channel to its new id when a reload finds it under the same name in the same group.
+- **[LG webOS] Fix: less memory for movies and shows on 1 GB TVs with several playlists**: the helper keeps at most 100,000 titles in memory at once, so four playlists from one provider no longer close TiviBro.
 - **[LG webOS] Fix: the Guide button with several profiles**: opening TiviBro with the Guide button while Who's watching was asking left the remote stuck; the guide now opens once you pick.
 - **[All] Fix: the Channel logos preview no longer flickers** when some logos can't be loaded.
 
