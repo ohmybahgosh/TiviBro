@@ -3510,6 +3510,8 @@ var Settings = (function () {
           if (job.status === 'done') UI.menu(I18n.raw(T('Formatted as {x}', { x: FS[f.id] })), [{ label: 'OK', sub: I18n.raw(job.mounted ? T('It\'s ready for recordings and downloads.  If the TV asks whether to browse its files, press Back.') : T('Unplug the drive and plug it back in, so the TV uses it again.')), current: true }]);
           else U.toast(T('Formatting didn\'t finish: {x}', { x: job.error || T('no answer from the helper') }), 8000);
           R.drives().then(build, function () {});
+          // After a failure the helper plugs the drive in again (up to about 25 s): the list once more when it's back.
+          if (job.status === 'failed') setTimeout(function () { R.drives().then(build, function () {}); }, 26000);
         }, function () { if (n < 400) setTimeout(function () { watch(n + 1); }, 3000); });
       }
     }

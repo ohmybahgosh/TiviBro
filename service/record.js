@@ -1049,7 +1049,16 @@ function formatDrive(q) {
     if (s.fn) return s.fn(function (e) { if (e) return stop(e); next(); });
     step(s.argsFn ? s.argsFn() : s.args, s.input, function (e) { if (e) return stop(e); next(); });
   })();
-  function stop(why) { fmtJob.status = 'failed'; fmtJob.error = why; fmtJob.endedAt = Date.now(); note('warn', 'formatting a USB drive failed', { drive: d.name, step: fmtJob.step, e: why }); }
+  /* A failed step past the unmount left the drive let go of: it vanished from TiviBro and webOS until the TV was
+     restarted (discussion #36, an exFAT format that failed and then dropped the drive).  It's plugged in again the
+     same way as after a format, so it comes back as it is now (maybe unreadable, then the app can format it again). */
+  function stop(why) {
+    var was = fmtJob.step;
+    fmtJob.status = 'failed'; fmtJob.error = why; fmtJob.endedAt = Date.now();
+    note('warn', 'formatting a USB drive failed', { drive: d.name, step: was, e: why });
+    if (was === 'prepare') return;
+    replug(dk.disk, part, function (ok) { fmtJob.mounted = ok; note('info', 'USB drive plugged in again after the failure', { drive: d.name, mounted: ok }); });
+  }
   return fmtJob;
 }
 
