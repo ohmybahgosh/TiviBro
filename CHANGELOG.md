@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Fix: Text size counts with taller guide rows**: with Guide row size set larger, Small, Medium and Large all showed the guide in one size.
+- **[LG webOS] Fix: no empty screen flashing at start**: the launch picture stays until TiviBro's loading screen is up, instead of an empty layout showing between them.
+
 ## 0.6.0 (alpha 301, 2026-12-10)
 
 Pre-release: expect rough edges, and keep a backup before installing.

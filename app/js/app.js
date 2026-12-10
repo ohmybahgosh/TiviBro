@@ -48,6 +48,7 @@ var App = (function () {
   var welcomed = false;      // the first screen's choice was made (welcome.js); Back on the form shows it again
   // then: 'remote' opens straight on the web editor's QR code (Restore a backup file on the first screen).
   function setup(target, then) {
+    uncover();
     if (!keptFiles) { keptFiles = true; setTimeout(Store.keepFiles, 120000); }   // playlist files nothing uses (m3ufiles.js tidy)
     window.__tbBooted = true;              // the setup screen counts as started
     // Opened from Settings while a channel played in its corner: the setup screen covers it, so it stops.
@@ -377,7 +378,10 @@ var App = (function () {
     if (then === 'remote') remote(true); else render();
   }
 
+  // The launch picture the page starts with (index.html #bootCover) goes once TiviBro draws a screen of its own.
+  function uncover() { var bc = document.getElementById('bootCover'); if (bc && bc.parentNode) bc.parentNode.removeChild(bc); }
   function loading(text) {
+    uncover();
     setupEl.classList.remove('hidden');
     setupEl.classList.add('loadscreen');      // centred on the whole screen, not the set-up screen's column (discussion #36)
     setupEl.innerHTML = '';
@@ -401,6 +405,7 @@ var App = (function () {
   /* Starts TiviBro with a loaded channel list: the guide, reminders, recording rules, the phone, the box's extras,
      and the screen to open on.  fromCache: the list came from the copy kept on the TV. */
   function start(data, fromCache) {
+    uncover();
     noteVod(Store.playlist, data);
     if (typeof RecRules !== 'undefined') RecRules.start();      // recording rules: swept once the lists are in, then every half hour
     if (typeof BoxApp !== 'undefined') BoxApp.start();          // an Android box: picture in picture, another player, home screen rows

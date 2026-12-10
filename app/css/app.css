@@ -606,6 +606,8 @@ body.nav-hidden .sidenav,body.full .sidenav{visibility:hidden}
 .sidenav .brand{display:flex;align-items:center;gap:18px;padding:0 0 0 43px;height:56px;font-size:32px;font-weight:700;white-space:nowrap;margin-bottom:28px}
 .sidenav .brand .mark{width:44px;height:38px;object-fit:contain;flex:none;margin-left:-13px}
 .loadbrand{display:block;height:220px;margin:0 auto 40px}
+/* The launch picture over everything from the first frame (index.html), taken off by app.js uncover(). */
+#bootCover{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;background:#000 url(../img/splash.png) center center no-repeat;background-size:cover}
 /* The loading screen (app.js loading): the logo, large, and its line centred on the whole screen, on black like the
    launch image (img/splash.png) before it. */
 .setup.loadscreen{background:#000;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -1479,15 +1481,18 @@ body.focus-ring .on-card.focus .on-art{box-shadow:0 0 0 5px var(--accent),0 0 0 
 .on-empty p{font-size:26px;color:var(--muted);max-width:1100px;margin:0 auto;line-height:1.4}
 body.onnow-open:not(.full) #clock{text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
 /* Guide row size (Settings > Guide): a little taller rows, with text and logos to match. */
+/* Text size still counts with taller rows (discussion #36: Small and Medium looked the same): --tsd moves these. */
+body.ts-s{--tsd:-4px}
+body.ts-l{--tsd:3px}
 body.gr-l{--grow:112px}
-body.gr-l .gp,body.gr-l .gp .gt{font-size:26px}
-body.gr-l .gp .gs{font-size:20px}
-body.gr-l .gch .n{font-size:28px}
+body.gr-l .gp,body.gr-l .gp .gt{font-size:26px;font-size:calc(26px + var(--tsd, 0px))}
+body.gr-l .gp .gs{font-size:20px;font-size:calc(20px + var(--tsd, 0px))}
+body.gr-l .gch .n{font-size:28px;font-size:calc(28px + var(--tsd, 0px))}
 body.gr-l .gch .num{font-size:26px}
 body.gr-xl{--grow:124px}
-body.gr-xl .gp,body.gr-xl .gp .gt{font-size:28px}
-body.gr-xl .gp .gs{font-size:21px}
-body.gr-xl .gch .n{font-size:30px}
+body.gr-xl .gp,body.gr-xl .gp .gt{font-size:28px;font-size:calc(28px + var(--tsd, 0px))}
+body.gr-xl .gp .gs{font-size:21px;font-size:calc(21px + var(--tsd, 0px))}
+body.gr-xl .gch .n{font-size:30px;font-size:calc(30px + var(--tsd, 0px))}
 body.gr-xl .gch .num{font-size:28px;width:62px}
 body.gr-xl .gch .logo{width:112px;height:66px}
 body.gr-xl .gch .n{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.12}
