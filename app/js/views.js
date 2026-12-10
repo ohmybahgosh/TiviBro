@@ -1676,7 +1676,7 @@ var Views = (function () {
     if (live) { nx.appendChild(U.el('small', '', T('Up next') + '  ·  ' + U.hhmm(nn.next.s))); nx.appendChild(U.el('b', '', nn.next.t)); }
     else nx.textContent = T('Next') + '  ' + U.hhmm(nn.next.s) + '  ' + nn.next.t;
   }
-  /* The poster of what's up next (a movie or series TMDB knows, as in the guide), on top of the Up next card, when
+  /* The poster of what's up next (a movie or series TMDB knows, as in the guide), inside the Up next card, when
      the channel is watched live and Settings > Playback > Programme poster in the info panel is on.  c: null hides it.
      A poster that doesn't load hides itself, as the channel's logo does. */
   function osdPoster(c, p) {

@@ -81,7 +81,7 @@ var Store = (function () {
     osdOnZap: true,             // info panel when switching channels
     osdMedia: true,             // resolution and player in the info panel
     osdLogo: true,              // the channel's logo before its name in the info panel (discussion #239)
-    osdPoster: true,            // the programme's poster above Up next in the info panel
+    osdPoster: true,            // the programme's poster in the Up next card of the info panel
     // Settings > Notifications, the switches added with it (undefined also means on).
     convNotice: 'session', playNotice: true, watchNotice: true, missedNotice: true, mediaNewNotice: true, mediaMatchNotice: true, serverTips: true, provNotice: true,
     autoSubs: false,            // turn subtitles on when a stream has them

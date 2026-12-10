@@ -150,11 +150,13 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 .osd.live .osd-next:empty{display:none}
 .osd-next small{display:block;font-size:17px;font-weight:700;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
 .osd-next b{display:block;font-size:26px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* The programme's poster (TMDB, as in the guide) above the Up next card; the top row leaves it room. */
+/* The programme's poster (TMDB, as in the guide) inside the Up next card, left of its name: the card grows to hold it,
+   and the panel's middle row with it, so nothing stands over the picture. */
 .osd-lposter{display:none}
-.osd.live .osd-lposter{display:block;position:absolute;right:0;bottom:calc(50% + 62px);width:200px;height:300px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.1);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.osd.live .osd-lposter{display:block;position:absolute;z-index:1;right:428px;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);width:96px;height:144px;object-fit:cover;border-radius:10px;background:rgba(255,255,255,.06)}
 .osd.live .osd-lposter.hidden{display:none}
-.osd.live.has-lposter .osd-top{padding-right:240px}
+.osd.live.has-lposter .osd-prog{padding-right:580px;min-height:176px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
+.osd.live.has-lposter .osd-next{width:540px;min-height:176px;padding:16px 22px 16px 132px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
 /* Dialogue boost, night mode or even volume on: a small chip beside the group, and in the number shown while zapping. */
 .osd-fx{display:inline-flex;align-items:center;gap:8px;align-self:center;padding:4px 14px 4px 10px;border-radius:999px;border:2px solid rgba(91,140,255,.55);color:#cddcff;font-size:18px;font-weight:700;white-space:nowrap}
 .osd-fx.hidden{display:none}
@@ -2062,7 +2064,8 @@ body.mv-open #app{visibility:hidden}
 .mv-pip .mv-box.on .mv-label{background:var(--accent,#3ea6ff);color:#fff}
 .mv-pip .mv-box+.mv-box{border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.22)}
 .mv-pip .mv-box+.mv-box.on{box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 0 6px var(--accent,#3ea6ff)}
-.mv-pip .mv-hints{background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0));padding-top:30px}
+/* Its shade runs to the screen's bottom edge: the hints keep their gap above it as padding, not as the box's offset. */
+.mv-pip .mv-hints{bottom:0;padding:30px 0 14px;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0))}
 /* The middle of a box with no picture yet: what's happening, and what to press. */
 .mv-mid{display:none;position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:1;padding:0 30px}
 .mv-mid.wait,.mv-mid.failed,.mv-mid.add{display:block}

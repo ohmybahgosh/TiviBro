@@ -4,8 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Up next poster inside its card**: the poster of what's up next now sits in the Up next card beside its name, instead of standing over the picture above it.
 - **[All] Fix: Text size counts with taller guide rows**: with Guide row size set larger, Small, Medium and Large all showed the guide in one size.
 - **[All] Fix: one steady start screen**: the TiviBro logo stays in one place from the TV's launch picture until the lists are in, with only a loading line under it, instead of an empty layout and a second, smaller logo flashing in between.
+- **[All] Fix: Picture in picture's shade reaches the bottom**: the dark band behind the button hints in Multiview's picture in picture stopped short of the screen's bottom edge.
 
 ## 0.6.0 (alpha 301, 2026-12-10)
 

@@ -3957,7 +3957,7 @@ I18n.add('hr', {
   "{x} this week": "{x} ovaj tjedan",
   "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  pomicanje      OK  gledaj      Držite OK  prikvači ili ukloni      Natrag  zatvori",
   "Up next poster in the info panel": "Plakat za Slijedi na info ploči",
-  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Plakat onoga što slijedi, iznad njegove kartice, za film ili seriju koju TMDB poznaje.",
+  "The poster of what's up next, in its card, for a movie or series TMDB knows.": "Plakat onoga što slijedi, u njegovoj kartici, za film ili seriju koju TMDB poznaje.",
   "Weather on the screensaver": "Vrijeme na čuvaru zaslona",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Temperatura i nebo ispod sata čuvara zaslona, s Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Natrag na kanal koji se reproducira, preko cijelog zaslona (inače na zadnji)",

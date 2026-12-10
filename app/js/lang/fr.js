@@ -3201,7 +3201,7 @@ I18n.add('fr', {
   "{x} this week": "{x} cette semaine",
   "◀ ▶  move      OK  watch      Hold OK  pin or remove      Back  close": "◀ ▶  déplacer      OK  regarder      Maintenir OK  épingler ou retirer      Retour  fermer",
   "Up next poster in the info panel": "Affiche d'À suivre dans le panneau d'infos",
-  "The poster of what's up next, above its card, for a movie or series TMDB knows.": "L'affiche de ce qui suit, au-dessus de sa carte, pour un film ou une série que TMDB connaît.",
+  "The poster of what's up next, in its card, for a movie or series TMDB knows.": "L'affiche de ce qui suit, dans sa carte, pour un film ou une série que TMDB connaît.",
   "Weather on the screensaver": "Météo sur l'économiseur d'écran",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "La température et le ciel sous l'horloge de l'économiseur d'écran, depuis Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Revenir à la chaîne en cours, en plein écran (sinon la dernière)",

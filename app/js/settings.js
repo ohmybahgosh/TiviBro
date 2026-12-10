@@ -265,7 +265,7 @@ var Settings = (function () {
     // How long the info panel stays (Appearance) and which way Up and Down change channel (Remote and buttons).
     out = out.concat(also('look', ['Info panel stays for']), also('remote', ['Up and Down in fullscreen']));
     out.push(toggle('Channel logo in the info panel', 'Before the channel\'s number and name.', function () { return s.osdLogo !== false; }, function (v) { s.osdLogo = v; save(); }));
-    out.push(toggle('Up next poster in the info panel', 'The poster of what\'s up next, above its card, for a movie or series TMDB knows.', function () { return s.osdPoster !== false; }, function (v) { s.osdPoster = v; save(); }));
+    out.push(toggle('Up next poster in the info panel', 'The poster of what\'s up next, in its card, for a movie or series TMDB knows.', function () { return s.osdPoster !== false; }, function (v) { s.osdPoster = v; save(); }));
     out.push(toggle('Show stream details in the info panel', 'Resolution and which player is in use.', function () { return s.osdMedia !== false; }, function (v) { s.osdMedia = v; save(); }));
     out.push(toggle('Keep the picture while reconnecting', 'When a channel drops for a moment, the last picture stays on screen with a small Reconnecting notice instead of going black.  Not every stream allows it (the TV player draws some itself).', function () { return s.holdFrame !== false; }, function (v) { s.holdFrame = v; save(); }));
     out.push(toggle('Black screen while switching', 'Hides the last picture until the next channel starts.', function () { return !!s.blackSwitch; }, function (v) { s.blackSwitch = v; save(); }));
