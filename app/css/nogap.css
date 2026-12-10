@@ -10,6 +10,9 @@
 .nogap .osd-fx > * + *{margin-left:8px}
 .nogap .skipper > * + *{margin-left:14px}
 .nogap .chapsheet-track > * + *{margin-left:26px}
+.nogap .osd.more .osd-acts:not(.all) > * + *{margin-left:12px}
+.nogap .osd.more .osd-acts.all > *{margin-right:12px;margin-bottom:12px}
+.nogap .osd.more .osd-acts.all{margin-bottom:-12px}
 .nogap .oa-p > * + *{margin-left:12px}
 .nogap .zap-sides > * + *{margin-left:14px}
 .nogap .zap-sides .zs-card > * + *{margin-top:10px}

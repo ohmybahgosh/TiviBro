@@ -208,7 +208,9 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
    filled.  They take the place of the button hints, all but "▼ Recent channels" at the end of the row. */
 .osd-acts{display:none;align-items:center;gap:12px;margin-top:24px;overflow:hidden}
 .osd.more .osd-acts{display:-webkit-flex;display:flex}
+.osd.more .osd-acts:not(.all){display:-webkit-flex;display:flex;gap:12px}
 .osd.more .osd-acts:empty{display:none}
+.osd.more .osd-acts.all{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:12px}
 .osd.more.has-acts .osd-keys{display:none}
 .osd.more.has-acts .om-desc{-webkit-line-clamp:3}
 .oa-p{-webkit-flex:none;flex:none;display:-webkit-flex;display:flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 20px;border-radius:28px;background:rgba(20,26,46,.82);border:2px solid var(--line);color:var(--text);font-size:20px;font-weight:600;white-space:nowrap}

@@ -1645,7 +1645,7 @@ var Views = (function () {
   var OA_FIRST = ['pause', 'rec', 'start', 'fav', 'audio', 'subs', 'multi'];     // the usual six (the first that the channel has), when the quick menu keeps its own order
   var OA_VALUE = { audio: 1, subs: 1, cc: 1, dialog: 1, sleep: 1 };     // pills that say what's on beside their name
   // Pills that change something and leave the panel up: Pause (and Rewind, Forward) too, so Play is right there after.
-  var OA_STAY = { pause: 1, fav: 1, cc: 1, scores: 1 };
+  var OA_STAY = { pause: 1, fav: 1, cc: 1, scores: 1, more: 1 };
   // The six pills: the first six of your own order (Settings > Remote and buttons > Quick menu buttons), else the
   // usual six that this channel has, topped up from the rest.
   function oaPick(all) {
@@ -1658,9 +1658,11 @@ var Views = (function () {
     var box = $('osdActs'), o = $('osd'); if (!box) return;
     box.innerHTML = '';
     if (!full || mode !== 'live' || !playing) { oa = null; o.classList.remove('has-acts'); return; }
-    var items = oaPick(qpActions());
-    items.push({ id: 'more', label: 'More', icon: 'more', run: function () { oaPanel(); } });
-    oa = { items: items, col: keep && oa ? Math.min(oa.col, items.length - 1) : 0, k: playing.k, at: keep && oa ? oa.at : Date.now() };
+    // More shows every quick action here as pills (rows of them), in place of the six; the old quick menu isn't used.
+    var all = keep && oa && oa.all, items = all ? qpActions() : oaPick(qpActions());
+    if (!all) items.push({ id: 'more', label: 'More', icon: 'more', run: function () { if (oa) oa.all = true; } });
+    oa = { items: items, all: all, col: keep && oa ? Math.min(oa.col, items.length - 1) : 0, k: playing.k, at: keep && oa ? oa.at : Date.now() };
+    box.classList.toggle('all', !!all);
     items.forEach(function (it, i) {
       var b = U.el('div', 'oa-p clickable'); b.setAttribute('data-id', it.id);
       b.innerHTML = '<svg viewBox="0 0 24 24" class="qico">' + (it.icon === 'more' ? '<circle class="fill" cx="5" cy="12" r="1.8"/><circle class="fill" cx="12" cy="12" r="1.8"/><circle class="fill" cx="19" cy="12" r="1.8"/>' : QP_ICONS[it.icon] || '') + '</svg>';
@@ -1678,8 +1680,22 @@ var Views = (function () {
     var ps = $('osdActs').querySelectorAll('.oa-p');
     for (var i = 0; i < ps.length; i++) ps[i].classList.toggle('focus', !!oa && oa.col === i);
   }
-  // The whole quick menu from the More pill.
-  function oaPanel() { if (mode === 'live' && playing) openPanel(); }
+  /* With every action shown the pills wrap into rows: dir 1 or -1 moves to the nearest pill in the row below or above
+     (by where its middle is).  False when there's no row that way. */
+  function oaRow(dir) {
+    var ps = $('osdActs').querySelectorAll('.oa-p'), cur = ps[oa.col]; if (!cur) return false;
+    var y = cur.offsetTop, x = cur.offsetLeft + cur.offsetWidth / 2, rowY = null, best = -1, bd = 1e9;
+    for (var i = 0; i < ps.length; i++) {
+      var t = ps[i].offsetTop;
+      if (dir > 0 ? t <= y : t >= y) continue;
+      if (rowY === null || (dir > 0 ? t < rowY : t > rowY)) { rowY = t; best = -1; bd = 1e9; }
+      if (t !== rowY) continue;
+      var d = Math.abs(ps[i].offsetLeft + ps[i].offsetWidth / 2 - x);
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best < 0) return false;
+    oa.col = best; return true;
+  }
   /* The pills' keys while the full panel is up; false for a key they leave to the player (Info, ▲, the channel
      buttons).  An OK within 400 ms of the pills appearing is the press that opened them bouncing. */
   function oaKeys(a) {
@@ -1687,7 +1703,10 @@ var Views = (function () {
     if (!oa || mode !== 'live' || o.classList.contains('hidden') || !o.classList.contains('more')) return false;
     if (playing && oa.k !== playing.k) osdActs();
     if (a === 'left' || a === 'right') { oa.col = U.clamp(oa.col + (a === 'left' ? -1 : 1), 0, oa.items.length - 1); oaFocus(); osd(true); return true; }
-    // ▼: the recent channels strip (its All recent tile opens them all), not the old quick menu's row.
+    // ▲ ▼ with every action shown: the row above or below.  ▼ from the last row: the recent channels strip (its All
+    // recent tile opens them all), not the old quick menu's row.
+    if ((a === 'up' || a === 'down') && oa.all && oaRow(a === 'down' ? 1 : -1)) { oaFocus(); osd(true); return true; }
+    if (a === 'up' && oa.all) return true;
     if (a === 'down') { if (qpRecents().length) openStrip(); return true; }
     if (a === 'back') { o.classList.add('hidden'); o.classList.remove('more'); return true; }
     if (a !== 'ok') return false;
