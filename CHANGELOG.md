@@ -4,12 +4,18 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 301, 2026-12-10)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 301
+
+- **[All] Back to the channel on a button**: in the channel list and the guide, a button can take the channel playing (or the last one) straight to fullscreen (Settings > Remote and buttons).
+- **[All] Dialogue boost on a button**: Settings > Remote and buttons can give the Dialogue boost menu a button of its own while watching.
 - **[All] Fix: Search shows each movie's and show's category again**: the category under a title in Search never appeared, so versions of one film (4K, dubbed) can now be told apart there.
 - **[Phone app] Fix: no old programmes on other TVs' cards**: a TV with TiviBro in the background, or a programme that ended a while ago, no longer shows as Now on the TV, and the card says On instead of TiviBro open.
 - **[All] Fix: a download that turns out to be a web page fails**: when the provider sends an error page instead of the video, the download says so instead of saving a file nothing can play.
 - **[LG webOS] Fix: a USB drive comes back after a format that failed**: it's plugged in again by itself instead of staying gone until the TV restarts.
-- **[All] Back to the channel on a button**: in the channel list and the guide, a button can take the channel playing (or the last one) straight to fullscreen (Settings > Remote and buttons).
-- **[All] Dialogue boost on a button**: Settings > Remote and buttons can give the Dialogue boost menu a button of its own while watching.
 - **[All] Fix: your edits survive a provider that renumbers its channels**: hand-picked guide links, your own groups, Favorites, Recent and the rest follow a channel to its new id when a reload finds it under the same name in the same group.
 - **[LG webOS] Fix: less memory for movies and shows on 1 GB TVs with several playlists**: the helper keeps at most 100,000 titles in memory at once, so four playlists from one provider no longer close TiviBro.
 - **[LG webOS] Fix: the Guide button with several profiles**: opening TiviBro with the Guide button while Who's watching was asking left the remote stuck; the guide now opens once you pick.
