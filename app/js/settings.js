@@ -3796,20 +3796,27 @@ var Settings = (function () {
   }
   // A note's first sentence (sentences end with ".  "), for under the name.
   function brief(t) { t = String(t || ''); var i = t.indexOf('.  '); return i > 0 && i < t.length - 3 ? t.slice(0, i + 1) : t; }
+  /* A logo that failed is left out of later previews (lpDead, for the session), and the same preview is shown again
+     rather than built anew while nothing in it changed (lpKept): the page is drawn again as the guide loads, and each
+     new preview asked for its logos again, so one that wouldn't load flickered on and off (discussion #36, ich0x). */
+  var lpDead = {}, lpKept = null;
   /* Logo library style's preview, in the panel beside the page: a few of your channels in each style, the one
      chosen marked, on the guide's own background.  Their logos load from the projects as the row is focused. */
   function logoPreview() {
     var ch = Logos.samples(L.channels(L.ALL), 4), names = { clean: 'Cleaned up', colour: 'Cleaned up, in colour', set: 'Matching set', original: 'Original logos' };
     if (!ch.length) return U.el('p', 'lp-none', T(Logos.ready ? 'None of your channels is in the library yet.' : 'The preview shows once the library has loaded.'));
+    var sig = Logos.style() + '|' + ch.map(function (c) { return c.k; }).join();
+    if (lpKept && lpKept._sig === sig) return lpKept;
     var box = U.el('div', 'logo-prev');
+    box._sig = sig; lpKept = box;
     Logos.STYLES.forEach(function (st) {
       var line = U.el('div', 'lp-line' + (st === Logos.style() ? ' on' : ''));
       line.appendChild(U.el('div', 'lp-name', T(names[st])));
       var strip = U.el('div', 'lp-strip');
       ch.forEach(function (c) {
         var u = Logos.urlOf(Logos.match(c), st), im = U.el('img');
-        im.onerror = function () { if (!Net.retryImage(this)) this.style.visibility = 'hidden'; };
-        if (u) im.src = u; else im.style.visibility = 'hidden';
+        im.onerror = function () { if (!Net.retryImage(this)) { lpDead[u] = 1; this.style.visibility = 'hidden'; } };
+        if (u && !lpDead[u]) im.src = u; else im.style.visibility = 'hidden';
         strip.appendChild(im);
       });
       line.appendChild(strip); box.appendChild(line);
