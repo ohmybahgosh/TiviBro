@@ -3226,7 +3226,7 @@ var Views = (function () {
      Along the bottom: the pinned channels, then the last ones watched (not the one playing), six at most, each with
      what's on, its progress and when it was watched; the one highlighted says what's next.  The first one that isn't
      pinned is the last channel.  ◀ ▶ move, OK watches, Hold OK pins, unpins or removes, Back closes; the tile at the
-     end opens Recent in the channel list.  It closes by itself after 12 seconds untouched. */
+     end opens all of them in a grid (openGrid).  It closes by itself after 12 seconds untouched. */
   var rs = null;                  // { items: [channels], col, timer, at }
   var STRIP_MAX = 6;
   function stripItems() {
@@ -3320,7 +3320,7 @@ var Views = (function () {
     if (a === 'left') rs.col = Math.max(0, rs.col - 1);
     else if (a === 'right') rs.col = Math.min(n, rs.col + 1);
     else if (a === 'ok') {
-      if (rs.col >= n) { closeStrip(); openGroup(L.RECENT); return true; }
+      if (rs.col >= n) { closeStrip(); openGrid(); return true; }
       closeStrip(); if (c && (!playing || playing.k !== c.k)) startChannel(c, false, function () { osd(true); });
       return true;
     }
@@ -3334,6 +3334,105 @@ var Views = (function () {
     else if (a === 'back' || a === 'info' || a === 'yellow') { closeStrip(); return true; }
     else if (a === 'chup' || a === 'chdown' || a === 'up' || a === 'down') { closeStrip(); fullKeys(a); return true; }
     focusStrip();
+    return true;
+  }
+  /* ---------- all recent channels (the strip's All recent tile) ----------
+     A full-screen grid of cards, four across: the Recent group (the pinned channels, then the ones watched lately),
+     the one playing marked.  Each card: logo, name, pinned or when it was watched, what's on, its progress and its end.  The arrows
+     move, OK watches, Hold OK (or Red) pins, unpins or removes, Back closes.  It closes by itself after 30 seconds
+     untouched. */
+  var rg = null;                  // { items: [channels], col, top, timer, at }
+  var GRID_COLS = 4, GRID_ROWS = 4;
+  // The Recent group as it stands (pins first, in the Recent mode chosen), less channels a PIN keeps out.
+  function gridItems() { return L.channels(L.RECENT).filter(function (c) { return Parental.blockedOk(c); }); }
+  function openGrid() {
+    if (!full || mode !== 'live') return;
+    closePanel(); closeStrip(); $('osd').classList.add('hidden');
+    rg = { items: gridItems(), col: 0, top: 0, at: Date.now() };
+    renderGrid();
+    $('rgrid').classList.remove('hidden');
+    UI.setHandler(gridKeys);
+    armGrid();
+  }
+  function armGrid() { if (!rg) return; clearTimeout(rg.timer); rg.timer = setTimeout(closeGrid, 30000); }
+  function closeGrid() {
+    if (!rg) return;
+    clearTimeout(rg.timer); rg = null;
+    $('rgrid').classList.add('hidden'); $('rgrid').innerHTML = '';
+    if (full) UI.setHandler(fullKeys);
+  }
+  // One card: the logo (or initials), name, Playing / Pinned / when watched, what's on, and its bar with the end time.
+  function gridCard(c, i) {
+    var b = U.el('div', 'rg-card'), nn = Epg.nowNext(c), ri = L.recentInfo(c.k);
+    var top = U.el('div', 'rg-top'), lg = logoOf(c), tile = U.el('div', 'rg-logo');
+    if (lg) { var im = U.el('img'); im.alt = ''; im._c = c; im.onerror = function () { logoFailed(this, this._c); }; im.src = logoSrc(lg); tile.appendChild(im); }
+    else tile.appendChild(U.el('span', 'rg-init', initials(L.name(c))));
+    top.appendChild(tile);
+    var nm = U.el('div', 'rg-nm');
+    nm.appendChild(U.el('div', 'rg-name', (Store.settings.showNumbers ? c.num + '  ' : '') + L.name(c)));
+    var when = playing && playing.k === c.k ? T('Playing') : ri.at ? agoText(ri.at) : '';
+    if (ri.pinned) when = T('Pinned') + (when ? '  ·  ' + when : '');
+    nm.appendChild(U.el('div', 'rg-when', when));
+    top.appendChild(nm); b.appendChild(top);
+    var on = nn && nn.now && !nn.now.up && !nn.now.ended ? nn.now : null;
+    b.appendChild(U.el('div', 'rg-prog', on ? on.t : nn && nn.now ? nn.now.t : L.groupName(c.g)));
+    var row = U.el('div', 'rg-barrow'), bar = U.el('div', 'rg-bar'), fill = U.el('i');
+    fill.style.width = on ? Math.round(100 * (Date.now() - on.s) / (on.e - on.s)) + '%' : '0';
+    bar.appendChild(fill); row.appendChild(bar);
+    if (on) row.appendChild(U.el('span', 'rg-until', I18n.t('until {x}', { x: U.hhmm(on.e) })));
+    b.appendChild(row);
+    b.addEventListener('mousemove', function () { if (UI.pointer && rg && rg.col !== i) { rg.col = i; focusGrid(); armGrid(); } });
+    b.addEventListener('click', function () { if (!rg) return; rg.col = i; rg.at = 0; gridKeys('ok'); });
+    return b;
+  }
+  // Draws the heading, the cards (GRID_ROWS rows from rg.top) and the button hints.
+  function renderGrid() {
+    if (!rg) return;
+    var el = $('rgrid'); el.innerHTML = '';
+    var head = U.el('div', 'rg-head');
+    head.appendChild(U.el('span', 'rg-title', T('Recent channels')));
+    head.appendChild(U.el('span', 'rg-hint', L.recentPins().length ? T('Pinned first, then the last ones you watched') : T('The last ones you watched')));
+    el.appendChild(head);
+    var grid = U.el('div', 'rg-grid');
+    if (!rg.items.length) grid.appendChild(U.el('div', 'rs-empty', T('No recent channels yet')));
+    rg.items.slice(rg.top * GRID_COLS, (rg.top + GRID_ROWS) * GRID_COLS).forEach(function (c, j) { grid.appendChild(gridCard(c, rg.top * GRID_COLS + j)); });
+    el.appendChild(grid);
+    var keys = U.el('div', 'rg-keys');
+    [['OK', 'Watch'], ['Hold OK', 'Pin or remove'], ['Back', 'Close']].map(function (h) { return T(h[0]) + '  ' + T(h[1]); }).forEach(function (h) { var s = U.el('span'); UI.hintBody(s, '', h); keys.appendChild(s); });
+    el.appendChild(keys);
+    focusGrid();
+  }
+  function focusGrid() {
+    if (!rg) return;
+    var cards = $('rgrid').querySelectorAll('.rg-card');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('focus', rg.top * GRID_COLS + i === rg.col);
+  }
+  /* The grid's buttons.  ◀ ▶ ▲ ▼ move (past the last row the rows slide up), OK watches the channel (or closes on
+     the one playing), Hold OK or Red its pin and remove menu, Back or Yellow closes. */
+  function gridKeys(a) {
+    if (!rg) return true;
+    if ((a === 'ok' || a === 'hold') && Date.now() - rg.at < 400) return true;
+    armGrid();
+    var n = rg.items.length, c = rg.items[rg.col], was = rg.top;
+    if (a === 'left') rg.col = Math.max(0, rg.col - 1);
+    else if (a === 'right') rg.col = Math.min(n - 1, rg.col + 1);
+    else if (a === 'up') rg.col = rg.col >= GRID_COLS ? rg.col - GRID_COLS : rg.col;
+    else if (a === 'down') rg.col = Math.min(n - 1, rg.col + GRID_COLS);
+    else if (a === 'ok') {
+      closeGrid(); if (c && (!playing || playing.k !== c.k)) startChannel(c, false, function () { osd(true); });
+      return true;
+    }
+    else if (a === 'hold' || a === 'red') {
+      if (!c) return true;
+      clearTimeout(rg.timer);
+      UI.menu(RAW(L.name(c)), [{ label: 'Watch', action: function () { closeGrid(); startChannel(c, false, function () { osd(true); }); } }]
+        .concat(recentItems(c, L.RECENT, function () { if (!rg) return; rg.items = gridItems(); rg.col = Math.min(rg.col, Math.max(0, rg.items.length - 1)); renderGrid(); armGrid(); }).slice(0, 2)), function () { if (rg) { UI.setHandler(gridKeys); armGrid(); } });
+      return true;
+    }
+    else if (a === 'back' || a === 'yellow' || a === 'info') { closeGrid(); return true; }
+    var row = Math.floor(Math.max(0, rg.col) / GRID_COLS);
+    if (row < rg.top) rg.top = row; else if (row >= rg.top + GRID_ROWS) rg.top = row - GRID_ROWS + 1;
+    if (rg.top !== was) renderGrid(); else focusGrid();
     return true;
   }
   function closePanel() {

@@ -3961,5 +3961,6 @@ I18n.add('hr', {
   "Weather on the screensaver": "Vrijeme na čuvaru zaslona",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Temperatura i nebo ispod sata čuvara zaslona, s Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Natrag na kanal koji se reproducira, preko cijelog zaslona (inače na zadnji)",
-  "Back to the channel": "Natrag na kanal"
+  "Back to the channel": "Natrag na kanal",
+  "Pin or remove": "Prikvači ili ukloni"
 });

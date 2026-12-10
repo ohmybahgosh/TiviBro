@@ -3205,5 +3205,6 @@ I18n.add('fr', {
   "Weather on the screensaver": "Météo sur l'économiseur d'écran",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "La température et le ciel sous l'horloge de l'économiseur d'écran, depuis Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Revenir à la chaîne en cours, en plein écran (sinon la dernière)",
-  "Back to the channel": "Revenir à la chaîne"
+  "Back to the channel": "Revenir à la chaîne",
+  "Pin or remove": "Épingler ou retirer"
 });

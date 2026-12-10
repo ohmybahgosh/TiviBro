@@ -3961,5 +3961,6 @@ I18n.add('uk', {
   "Weather on the screensaver": "Погода на заставці",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Температура й небо під годинником заставки, від Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Повернутися до поточного каналу на весь екран (інакше до останнього)",
-  "Back to the channel": "Назад до каналу"
+  "Back to the channel": "Назад до каналу",
+  "Pin or remove": "Закріпити або прибрати"
 });

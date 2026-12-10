@@ -111,7 +111,8 @@ function makePlexView(K) {
         if (/continue|ondeck/i.test(h.id || '')) return;
         var items = h.items.filter(function (m) { return m.librarySectionID == null || shownLib(m.server, m.librarySectionID); });
         if (!items.length || seen[h.title]) return;
-        seen[h.title] = 1; out.push({ title: h.title, items: items, wide: /episode/.test((items[0] || {}).type) });
+        // Recently added rows are posters, as on Plex's own apps; other episode rows keep the wide picture.
+        seen[h.title] = 1; out.push({ title: h.title, items: items, wide: /episode/.test((items[0] || {}).type) && !/recent/i.test((h.id || '') + ' ' + h.title) });
       });
       out = ordered(out);
       lastHome = out.map(function (x) { return x.title; });

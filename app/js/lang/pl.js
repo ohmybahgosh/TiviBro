@@ -3974,5 +3974,6 @@ I18n.add('pl', {
   "Weather on the screensaver": "Pogoda na wygaszaczu ekranu",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Temperatura i niebo pod zegarem wygaszacza, z Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Wróć do odtwarzanego kanału na pełnym ekranie (inaczej do ostatniego)",
-  "Back to the channel": "Wróć do kanału"
+  "Back to the channel": "Wróć do kanału",
+  "Pin or remove": "Przypnij lub usuń"
 });

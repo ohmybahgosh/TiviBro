@@ -4548,5 +4548,6 @@ I18n.add('pt-BR', {
   "Weather on the screensaver": "Clima no protetor de tela",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "A temperatura e o céu sob o relógio do protetor de tela, do Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Voltar ao canal em reprodução, em tela cheia (senão o último)",
-  "Back to the channel": "Voltar ao canal"
+  "Back to the channel": "Voltar ao canal",
+  "Pin or remove": "Fixar ou remover"
 });

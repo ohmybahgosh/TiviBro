@@ -3974,5 +3974,6 @@ I18n.add('tr', {
   "Weather on the screensaver": "Ekran koruyucuda hava durumu",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Ekran koruyucu saatinin altında sıcaklık ve gökyüzü, Open-Meteo'dan.",
   "Back to the channel playing, fullscreen (else the last one)": "Oynayan kanala tam ekran dön (yoksa sonuncusuna)",
-  "Back to the channel": "Kanala dön"
+  "Back to the channel": "Kanala dön",
+  "Pin or remove": "Sabitle veya kaldır"
 });

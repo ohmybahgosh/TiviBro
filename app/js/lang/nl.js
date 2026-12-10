@@ -3974,5 +3974,6 @@ I18n.add('nl', {
   "Weather on the screensaver": "Weer op de screensaver",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "De temperatuur en de lucht onder de klok van de screensaver, van Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Terug naar het spelende kanaal, schermvullend (anders het laatste)",
-  "Back to the channel": "Terug naar het kanaal"
+  "Back to the channel": "Terug naar het kanaal",
+  "Pin or remove": "Vastzetten of weghalen"
 });

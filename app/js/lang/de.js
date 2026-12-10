@@ -3976,5 +3976,6 @@ I18n.add('de', {
   "Weather on the screensaver": "Wetter auf dem Bildschirmschoner",
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Temperatur und Himmel unter der Uhr des Bildschirmschoners, von Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Zurück zum laufenden Sender im Vollbild (sonst zum letzten)",
-  "Back to the channel": "Zurück zum Sender"
+  "Back to the channel": "Zurück zum Sender",
+  "Pin or remove": "Anheften oder entfernen"
 });
