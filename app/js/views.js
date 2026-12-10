@@ -1640,7 +1640,7 @@ var Views = (function () {
   }
   /* The second OK (or Info) on a live channel shows what's on in full and, under it, the quick actions as a row of
      pills: six of them and More, which opens the whole quick panel.  ◀ ▶ pick one, OK does it, ▼ opens the recent
-     channels, Back closes.  So the actions are one press away whatever OK is set to. */
+     channels strip, Back closes.  So the actions are one press away whatever OK is set to. */
   var oa = null;
   var OA_FIRST = ['pause', 'rec', 'start', 'fav', 'audio', 'subs', 'multi'];     // the usual six (the first that the channel has), when the quick menu keeps its own order
   var OA_VALUE = { audio: 1, subs: 1, cc: 1, dialog: 1, sleep: 1 };     // pills that say what's on beside their name
@@ -1659,7 +1659,7 @@ var Views = (function () {
     box.innerHTML = '';
     if (!full || mode !== 'live' || !playing) { oa = null; o.classList.remove('has-acts'); return; }
     var items = oaPick(qpActions());
-    items.push({ id: 'more', label: 'More', icon: 'more', run: function () { oaPanel(0); } });
+    items.push({ id: 'more', label: 'More', icon: 'more', run: function () { oaPanel(); } });
     oa = { items: items, col: keep && oa ? Math.min(oa.col, items.length - 1) : 0, k: playing.k, at: keep && oa ? oa.at : Date.now() };
     items.forEach(function (it, i) {
       var b = U.el('div', 'oa-p clickable'); b.setAttribute('data-id', it.id);
@@ -1678,12 +1678,8 @@ var Views = (function () {
     var ps = $('osdActs').querySelectorAll('.oa-p');
     for (var i = 0; i < ps.length; i++) ps[i].classList.toggle('focus', !!oa && oa.col === i);
   }
-  // The quick panel from the pills: More (its actions, row 0) or ▼ (its recent channels, row 1).
-  function oaPanel(row) {
-    if (mode !== 'live' || !playing) return;
-    openPanel();
-    if (qp && row && qp.rows[1].length) { qp.row = 1; qp.col = 0; renderPanel(); }
-  }
+  // The whole quick menu from the More pill.
+  function oaPanel() { if (mode === 'live' && playing) openPanel(); }
   /* The pills' keys while the full panel is up; false for a key they leave to the player (Info, ▲, the channel
      buttons).  An OK within 400 ms of the pills appearing is the press that opened them bouncing. */
   function oaKeys(a) {
@@ -1691,7 +1687,8 @@ var Views = (function () {
     if (!oa || mode !== 'live' || o.classList.contains('hidden') || !o.classList.contains('more')) return false;
     if (playing && oa.k !== playing.k) osdActs();
     if (a === 'left' || a === 'right') { oa.col = U.clamp(oa.col + (a === 'left' ? -1 : 1), 0, oa.items.length - 1); oaFocus(); osd(true); return true; }
-    if (a === 'down') { if (qpRecents().length) oaPanel(1); return true; }
+    // ▼: the recent channels strip (its All recent tile opens them all), not the old quick menu's row.
+    if (a === 'down') { if (qpRecents().length) openStrip(); return true; }
     if (a === 'back') { o.classList.add('hidden'); o.classList.remove('more'); return true; }
     if (a !== 'ok') return false;
     if (Date.now() - oa.at < 400) return true;
