@@ -4549,5 +4549,8 @@ I18n.add('pt-BR', {
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "A temperatura e o céu sob o relógio do protetor de tela, do Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Voltar ao canal em reprodução, em tela cheia (senão o último)",
   "Back to the channel": "Voltar ao canal",
-  "Pin or remove": "Fixar ou remover"
+  "Pin or remove": "Fixar ou remover",
+  "Documentary": "Documentário",
+  "{h} hr {m} min left": "faltam {h} h {m} min",
+  "pinned first": "fixados primeiro"
 });

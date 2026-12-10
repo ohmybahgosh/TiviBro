@@ -3962,5 +3962,8 @@ I18n.add('ar', {
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "درجة الحرارة والسماء تحت ساعة شاشة التوقف، من Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "العودة إلى القناة المعروضة بملء الشاشة (وإلا فآخر قناة)",
   "Back to the channel": "العودة إلى القناة",
-  "Pin or remove": "تثبيت أو إزالة"
+  "Pin or remove": "تثبيت أو إزالة",
+  "Documentary": "وثائقي",
+  "{h} hr {m} min left": "{h} س {m} د متبقية",
+  "pinned first": "المثبّتة أولًا"
 });

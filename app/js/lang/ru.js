@@ -4043,5 +4043,8 @@ I18n.add('ru', {
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Температура и небо под часами заставки, от Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Вернуться к текущему каналу на весь экран (иначе к последнему)",
   "Back to the channel": "Назад к каналу",
-  "Pin or remove": "Закрепить или убрать"
+  "Pin or remove": "Закрепить или убрать",
+  "Documentary": "Документальный",
+  "{h} hr {m} min left": "осталось {h} ч {m} мин",
+  "pinned first": "закреплённые первыми"
 });

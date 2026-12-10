@@ -3962,5 +3962,8 @@ I18n.add('hi', {
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "स्क्रीनसेवर की घड़ी के नीचे तापमान और आसमान, Open-Meteo से।",
   "Back to the channel playing, fullscreen (else the last one)": "चल रहे चैनल पर फ़ुल स्क्रीन में लौटें (वरना पिछले पर)",
   "Back to the channel": "चैनल पर लौटें",
-  "Pin or remove": "पिन करें या हटाएँ"
+  "Pin or remove": "पिन करें या हटाएँ",
+  "Documentary": "डॉक्यूमेंट्री",
+  "{h} hr {m} min left": "{h} घं {m} मि बाकी",
+  "pinned first": "पिन किए पहले"
 });

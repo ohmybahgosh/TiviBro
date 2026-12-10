@@ -1614,18 +1614,29 @@ var Views = (function () {
     var box = $('osdMore'), c = playing; if (!box) return; box.innerHTML = '';
     var nn = c && Epg.nowNext(c), p = nn && nn.now;
     if (!p) { box.appendChild(U.el('p', 'om-desc', T('No guide information for this channel.'))); return; }
+    var d = progDetails(c, p);
+    var line = [d.kind].concat(d.meta).filter(Boolean).join('   ·   ');
+    if (line) box.appendChild(U.el('div', 'om-meta', line));
+    box.appendChild(U.el('p', 'om-desc', d.desc || T('The guide has no summary for this programme.')));
+  }
+  /* What's known about a programme beyond the guide's title, for the full info panel and the recent channels grid:
+     its kind (Movie, Series, Sports, News, Kids, Documentary) and its colour key (the guide's k-m, k-s ...), the
+     details after it (year, rating, genre, episode), the summary (TMDB's when the guide's is short; hidden by Hide
+     spoilers for a new episode) and the poster TMDB has. */
+  function progDetails(c, p) {
     var mv = typeof Movies !== 'undefined' ? Movies.of(c, p) : null, sh = !mv && typeof Series !== 'undefined' ? Series.of(c, p) : null;
     var se = sh && p.ep ? Series.episode(sh, p.ep) : null, gd = Epg.desc(c, p) || '';
-    var meta = mv ? [T('Movie'), mv.year, mv.cert, U.runtime(mv.runtime), mv.genre, mv.rating ? '★ ' + mv.rating + ' TMDB' : '']
-      : sh ? [T('Series'), p.ep, se && se.t, sh.network, sh.genre, sh.rating ? '★ ' + sh.rating + ' TMDB' : '']
-      : [T({ s: 'Sports', n: 'News', c: 'Kids', d: 'Documentary' }[p.k] || ''), p.mv ? T('Movie') : '', p.y, p.ep, p.n ? T('New') : ''];
+    var KIND = { s: 'Sports', n: 'News', c: 'Kids', d: 'Documentary' };
+    var kind = mv || p.mv ? 'Movie' : sh ? 'Series' : KIND[p.k] || '';
+    var key = mv || p.mv ? 'm' : KIND[p.k] ? p.k : '';
+    var meta = mv ? [mv.year, mv.cert, U.runtime(mv.runtime), mv.genre, mv.rating ? '★ ' + mv.rating + ' TMDB' : '']
+      : sh ? [p.ep, se && se.t, sh.network, sh.genre, sh.rating ? '★ ' + sh.rating + ' TMDB' : '']
+      : [p.y, p.ep, p.n ? T('New') : ''];
     if ((!gd || gd.length < 60) && mv && mv.plot) gd = mv.plot;
     if ((!gd || gd.length < 60) && sh) gd = (se && se.plot) || sh.plot || gd;
     var now = Date.now(), spoil = Store.settings.noSpoilers && !p.up && (p.n || (p.s > now && !!(sh || mv || p.ep) && p.k !== 'n' && p.k !== 's'));
     if (spoil && gd) gd = T('Summary hidden, a new episode (Hide spoilers is on).');
-    var line = meta.filter(Boolean).join('   ·   ');
-    if (line) box.appendChild(U.el('div', 'om-meta', line));
-    box.appendChild(U.el('p', 'om-desc', gd || T('The guide has no summary for this programme.')));
+    return { kind: kind ? T(kind) : '', key: key, meta: meta.filter(Boolean).map(String), desc: gd, poster: (mv && mv.poster) || (sh && sh.poster) || '' };
   }
   /* The second OK (or Info) on a live channel shows what's on in full and, under it, the quick actions as a row of
      pills: six of them and More, which opens the whole quick panel.  ◀ ▶ pick one, OK does it, ▼ opens the recent
@@ -3338,12 +3349,12 @@ var Views = (function () {
     return true;
   }
   /* ---------- all recent channels (the strip's All recent tile) ----------
-     A full-screen grid of cards, four across: the Recent group (the pinned channels, then the ones watched lately),
+     The highlighted channel's programme in full at the top, then a grid of cards, four across: the Recent group (the pinned channels, then the ones watched lately),
      the one playing marked.  Each card: logo, name, pinned or when it was watched, what's on, its progress and its end.  The arrows
      move, OK watches, Hold OK (or Red) pins, unpins or removes, Back closes.  It closes by itself after 30 seconds
      untouched. */
   var rg = null;                  // { items: [channels], col, top, timer, at }
-  var GRID_COLS = 4, GRID_ROWS = 4;
+  var GRID_COLS = 4, GRID_ROWS = 3;
   // The Recent group as it stands (pins first, in the Recent mode chosen), less channels a PIN keeps out.
   function gridItems() { return L.channels(L.RECENT).filter(function (c) { return Parental.blockedOk(c); }); }
   function openGrid() {
@@ -3362,44 +3373,97 @@ var Views = (function () {
     $('rgrid').classList.add('hidden'); $('rgrid').innerHTML = '';
     if (full) UI.setHandler(fullKeys);
   }
-  // One card: the logo (or initials), name, Playing / Pinned / when watched, what's on, and its bar with the end time.
+  // One card: logo (or initials), name, Playing / Pinned / when watched, the programme's kind, what's on with its bar
+  // and minutes left, and what's next.
   function gridCard(c, i) {
-    var b = U.el('div', 'rg-card'), nn = Epg.nowNext(c), ri = L.recentInfo(c.k);
-    var top = U.el('div', 'rg-top'), lg = logoOf(c), tile = U.el('div', 'rg-logo');
-    if (lg) { var im = U.el('img'); im.alt = ''; im._c = c; im.onerror = function () { logoFailed(this, this._c); }; im.src = logoSrc(lg); tile.appendChild(im); }
-    else tile.appendChild(U.el('span', 'rg-init', initials(L.name(c))));
+    var b = U.el('div', 'rg-card' + (playing && playing.k === c.k ? ' on' : '')), nn = Epg.nowNext(c), ri = L.recentInfo(c.k);
+    var on = nn && nn.now && !nn.now.up && !nn.now.ended ? nn.now : null;
+    var top = U.el('div', 'rg-top'), tile = U.el('div', 'rg-logo');
+    gridLogo(tile, c);
     top.appendChild(tile);
     var nm = U.el('div', 'rg-nm');
     nm.appendChild(U.el('div', 'rg-name', (Store.settings.showNumbers ? c.num + '  ' : '') + L.name(c)));
-    var when = playing && playing.k === c.k ? T('Playing') : ri.at ? agoText(ri.at) : '';
-    if (ri.pinned) when = T('Pinned') + (when ? '  ·  ' + when : '');
-    nm.appendChild(U.el('div', 'rg-when', when));
-    top.appendChild(nm); b.appendChild(top);
-    var on = nn && nn.now && !nn.now.up && !nn.now.ended ? nn.now : null;
+    nm.appendChild(U.el('div', 'rg-when', gridWhen(c, ri)));
+    top.appendChild(nm);
+    var d = on ? progDetails(c, on) : null;
+    if (d && d.kind) top.appendChild(U.el('span', 'rg-kind' + (d.key ? ' k-' + d.key : ''), d.kind));
+    b.appendChild(top);
     b.appendChild(U.el('div', 'rg-prog', on ? on.t : nn && nn.now ? nn.now.t : L.groupName(c.g)));
     var row = U.el('div', 'rg-barrow'), bar = U.el('div', 'rg-bar'), fill = U.el('i');
     fill.style.width = on ? Math.round(100 * (Date.now() - on.s) / (on.e - on.s)) + '%' : '0';
     bar.appendChild(fill); row.appendChild(bar);
-    if (on) row.appendChild(U.el('span', 'rg-until', I18n.t('until {x}', { x: U.hhmm(on.e) })));
+    if (on) row.appendChild(U.el('span', 'rg-until', minsLeft(on.e)));
     b.appendChild(row);
+    var nx = nn && nn.next;
+    b.appendChild(U.el('div', 'rg-next', nx ? T('Next') + '  ' + U.hhmm(nx.s) + '  ' + nx.t : ''));
     b.addEventListener('mousemove', function () { if (UI.pointer && rg && rg.col !== i) { rg.col = i; focusGrid(); armGrid(); } });
     b.addEventListener('click', function () { if (!rg) return; rg.col = i; rg.at = 0; gridKeys('ok'); });
     return b;
   }
-  // Draws the heading, the cards (GRID_ROWS rows from rg.top) and the button hints.
+  function gridLogo(tile, c) {
+    var lg = logoOf(c);
+    if (lg) { var im = U.el('img'); im.alt = ''; im._c = c; im.onerror = function () { logoFailed(this, this._c); }; im.src = logoSrc(lg); tile.appendChild(im); }
+    else tile.appendChild(U.el('span', 'rg-init', initials(L.name(c))));
+  }
+  // Playing now, Pinned, or when it was last watched ("27 min ago"), joined.
+  function gridWhen(c, ri) {
+    var when = playing && playing.k === c.k ? T('Playing now') : ri.at ? agoText(ri.at) : '';
+    return ri.pinned ? T('Pinned') + (when ? '  ·  ' + when : '') : when;
+  }
+  function minsLeft(e) {
+    var m = Math.max(1, Math.round((e - Date.now()) / 60000));
+    return m >= 60 ? I18n.t('{h} hr {m} min left', { h: Math.floor(m / 60), m: m % 60 }) : T('{n} min left', { n: m });
+  }
+  /* The highlighted channel's programme over the grid: logo, name and when watched, the title large, its kind,
+     details and summary, the bar with its times and minutes left, what's next, and its poster on the right.  A
+     programme TMDB hasn't looked up yet is asked for, and the top drawn again when it comes. */
+  function drawHero() {
+    var el = $('rgrid').querySelector('.rg-hero'), c = rg && rg.items[rg.col]; if (!el) return;
+    el.innerHTML = '';
+    var main = U.el('div', 'rg-main'), head = U.el('div', 'rg-head');
+    head.appendChild(U.el('span', 'rg-title', T('Recent channels')));
+    head.appendChild(U.el('span', 'rg-hint', I18n.t('{n} channels', { n: rg.items.length }) + (L.recentPins().length ? '   ·   ' + T('pinned first') : '')));
+    main.appendChild(head);
+    if (!c) { main.appendChild(U.el('div', 'rg-htitle', T('No recent channels yet'))); el.appendChild(main); return; }
+    var nn = Epg.nowNext(c), p = nn && nn.now, on = p && !p.up && !p.ended ? p : null;
+    var who = U.el('div', 'rg-who'), tile = U.el('div', 'rg-logo big'); gridLogo(tile, c); who.appendChild(tile);
+    var wt = U.el('div', 'rg-wt');
+    wt.appendChild(U.el('div', 'rg-hch', [L.name(c), gridWhen(c, L.recentInfo(c.k))].filter(Boolean).join('   ·   ')));
+    wt.appendChild(U.el('div', 'rg-htitle', p ? p.t : L.groupName(c.g)));
+    who.appendChild(wt); main.appendChild(who);
+    var d = p ? progDetails(c, p) : null;
+    if (d) {
+      var meta = U.el('div', 'rg-meta');
+      if (d.kind) meta.appendChild(U.el('span', 'rg-kind' + (d.key ? ' k-' + d.key : ''), d.kind));
+      if (d.meta.length) meta.appendChild(U.el('span', '', d.meta.join('   ·   ')));
+      main.appendChild(meta);
+      if (d.desc) main.appendChild(U.el('div', 'rg-desc', d.desc));
+      if (!d.poster && typeof Movies !== 'undefined' && Movies.ask) Movies.ask(c, p, function () { if (rg && rg.items[rg.col] === c) drawHero(); });
+    }
+    if (on) {
+      var row = U.el('div', 'rg-hbar');
+      row.appendChild(U.el('span', 'rg-t', U.hhmm(on.s)));
+      var bar = U.el('div', 'rg-bar'), fill = U.el('i'); fill.style.width = Math.round(100 * (Date.now() - on.s) / (on.e - on.s)) + '%'; bar.appendChild(fill); row.appendChild(bar);
+      row.appendChild(U.el('span', 'rg-t', U.hhmm(on.e) + '   ·   ' + minsLeft(on.e)));
+      if (nn.next) { var nx = U.el('span', 'rg-hnext', T('Next') + '  '); nx.appendChild(U.el('b', '', U.hhmm(nn.next.s) + '  ' + nn.next.t)); row.appendChild(nx); }
+      main.appendChild(row);
+    }
+    el.appendChild(main);
+    if (d && d.poster) { var im = U.el('img', 'rg-poster'); im.alt = ''; im.onerror = function () { this.remove(); }; im.src = d.poster; el.appendChild(im); }
+  }
+  // Draws the top (drawHero), the cards (GRID_ROWS rows from rg.top), the button hints and how many more are below.
   function renderGrid() {
     if (!rg) return;
     var el = $('rgrid'); el.innerHTML = '';
-    var head = U.el('div', 'rg-head');
-    head.appendChild(U.el('span', 'rg-title', T('Recent channels')));
-    head.appendChild(U.el('span', 'rg-hint', L.recentPins().length ? T('Pinned first, then the last ones you watched') : T('The last ones you watched')));
-    el.appendChild(head);
+    el.appendChild(U.el('div', 'rg-hero'));
+    el.appendChild(U.el('div', 'rg-rule'));
     var grid = U.el('div', 'rg-grid');
-    if (!rg.items.length) grid.appendChild(U.el('div', 'rs-empty', T('No recent channels yet')));
     rg.items.slice(rg.top * GRID_COLS, (rg.top + GRID_ROWS) * GRID_COLS).forEach(function (c, j) { grid.appendChild(gridCard(c, rg.top * GRID_COLS + j)); });
     el.appendChild(grid);
     var keys = U.el('div', 'rg-keys');
     [['OK', 'Watch'], ['Hold OK', 'Pin or remove'], ['Back', 'Close']].map(function (h) { return T(h[0]) + '  ' + T(h[1]); }).forEach(function (h) { var s = U.el('span'); UI.hintBody(s, '', h); keys.appendChild(s); });
+    var below = rg.items.length - (rg.top + GRID_ROWS) * GRID_COLS;
+    if (below > 0) keys.appendChild(U.el('span', 'rg-more', '▼  ' + I18n.t('{n} more', { n: below })));
     el.appendChild(keys);
     focusGrid();
   }
@@ -3407,6 +3471,7 @@ var Views = (function () {
     if (!rg) return;
     var cards = $('rgrid').querySelectorAll('.rg-card');
     for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('focus', rg.top * GRID_COLS + i === rg.col);
+    drawHero();
   }
   /* The grid's buttons.  ◀ ▶ ▲ ▼ move (past the last row the rows slide up), OK watches the channel (or closes on
      the one playing), Hold OK or Red its pin and remove menu, Back or Yellow closes. */

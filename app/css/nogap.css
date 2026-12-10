@@ -41,11 +41,15 @@
 .nogap .rs-row > * + *{margin-left:20px}
 .nogap .rs-card > * + *{margin-top:8px}
 .nogap .rs-top > * + *{margin-left:10px}
-.nogap .rg-head > * + *{margin-left:24px}
-.nogap .rg-grid > *{margin-right:20px;margin-bottom:20px}
-.nogap .rg-grid{margin-bottom:-20px}
-.nogap .rg-top > * + *{margin-left:14px}
-.nogap .rg-barrow > * + *{margin-left:12px}
+.nogap .rg-hero > * + *{margin-left:40px}
+.nogap .rg-head > * + *{margin-left:16px}
+.nogap .rg-who > * + *{margin-left:18px}
+.nogap .rg-meta > * + *{margin-left:14px}
+.nogap .rg-hbar > * + *{margin-left:16px}
+.nogap .rg-grid > *{margin-right:18px;margin-bottom:18px}
+.nogap .rg-grid{margin-bottom:-18px}
+.nogap .rg-top > * + *{margin-left:12px}
+.nogap .rg-barrow > * + *{margin-left:10px}
 .nogap .rg-keys > * + *{margin-left:30px}
 .nogap .gchips > * + *{margin-top:5px}
 .nogap .tour-foot > * + *{margin-left:4px}

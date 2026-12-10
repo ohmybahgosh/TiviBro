@@ -3962,5 +3962,8 @@ I18n.add('hr', {
   "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Temperatura i nebo ispod sata čuvara zaslona, s Open-Meteo.",
   "Back to the channel playing, fullscreen (else the last one)": "Natrag na kanal koji se reproducira, preko cijelog zaslona (inače na zadnji)",
   "Back to the channel": "Natrag na kanal",
-  "Pin or remove": "Prikvači ili ukloni"
+  "Pin or remove": "Prikvači ili ukloni",
+  "Documentary": "Dokumentarac",
+  "{h} hr {m} min left": "još {h} h {m} min",
+  "pinned first": "prikvačeni prvi"
 });
