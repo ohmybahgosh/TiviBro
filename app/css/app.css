@@ -605,13 +605,15 @@ body.nav-open #viewLive .col.groups{visibility:hidden}
 body.nav-hidden .sidenav,body.full .sidenav{visibility:hidden}
 .sidenav .brand{display:flex;align-items:center;gap:18px;padding:0 0 0 43px;height:56px;font-size:32px;font-weight:700;white-space:nowrap;margin-bottom:28px}
 .sidenav .brand .mark{width:44px;height:38px;object-fit:contain;flex:none;margin-left:-13px}
-.loadbrand{display:block;height:220px;margin:0 auto 40px}
 /* The launch picture over everything from the first frame (index.html), taken off by app.js uncover(). */
-#bootCover{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;background:#000 url(../img/splash.png) center center no-repeat;background-size:cover}
+#bootCover{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;background:#000}
+/* The logo cut from the launch picture (img/splash-logo.png), exactly where splash.png has it, on the cover and the
+   loading screen alike: from the TV's launch image to TiviBro's lists, nothing moves (discussion #36). */
+.loadlogo{position:fixed;left:330px;top:382px;width:1260px;height:316px}
 /* The loading screen (app.js loading): the logo, large, and its line centred on the whole screen, on black like the
    launch image (img/splash.png) before it. */
-.setup.loadscreen{background:#000;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.setup.loadscreen p.lead{margin:0 auto;max-width:1300px}
+.setup.loadscreen{background:#000;padding:0;display:block;text-align:center}
+.setup.loadscreen p.lead{position:fixed;left:0;right:0;top:760px;margin:0 auto;max-width:1300px}
 .sidenav .tabs{display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-height:0;overflow:hidden;position:relative}
 /* More screens than fit: the list scrolls with the focus (views.js navScroll), and fades at an edge with more past it. */
 .sidenav .tabs.more-up{-webkit-mask-image:linear-gradient(transparent,#000 46px);mask-image:linear-gradient(transparent,#000 46px)}

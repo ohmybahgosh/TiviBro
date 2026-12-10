@@ -5,7 +5,7 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[All] Fix: Text size counts with taller guide rows**: with Guide row size set larger, Small, Medium and Large all showed the guide in one size.
-- **[LG webOS] Fix: no empty screen flashing at start**: the launch picture stays until TiviBro's loading screen is up, instead of an empty layout showing between them.
+- **[All] Fix: one steady start screen**: the TiviBro logo stays in one place from the TV's launch picture until the lists are in, with only a loading line under it, instead of an empty layout and a second, smaller logo flashing in between.
 
 ## 0.6.0 (alpha 301, 2026-12-10)
 
