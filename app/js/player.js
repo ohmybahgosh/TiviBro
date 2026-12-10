@@ -120,6 +120,24 @@ var Player = (function () {
     for (var i = 0; i < b.length; i++) if (b.start(i) > t && b.start(i) - t < 6) return b.start(i);
     return -1;
   }
+  // How much is buffered in the range starting at s (0 when none starts there).
+  function rangeFrom(s) {
+    var b = video.buffered;
+    for (var i = 0; i < b.length; i++) if (b.start(i) === s) return b.end(i) - s;
+    return 0;
+  }
+  /* The hop for tick's 2b: to the next range when one with something in it starts within 6 s, else to the growing
+     range a timestamp jump went to (jumpTarget).  True when it moved the playhead. */
+  function hopAhead(t, now) {
+    var to = nextRangeStart(), why = 'gap';
+    if (!(to > 0 && rangeFrom(to) >= 0.4)) { var jt = video.buffered.length > 1 ? jumpTarget(t) : null; to = jt ? jt.start : -1; why = 'jump'; }
+    if (!(to > 0)) return false;
+    Log.debug('player', 'Hopped a ' + (to - t).toFixed(2) + 's ' + why + ' before the picture stopped');
+    st.arr = null;
+    try { video.currentTime = to + 0.05; } catch (e) {}
+    st.lastMove = now; st.lastT = -1; st.jumps = (st.jumps || 0) + 1;
+    return true;
+  }
   function bufferEnd() {
     if (!video) return 0;
     var b = video.buffered, e = 0;
@@ -1708,6 +1726,10 @@ var Player = (function () {
       if (now - st.seekSince < 15000) { st.lastMove = now; return; }
     } else st.seekSince = 0;
 
+    /* 2b. A hole or a timestamp jump right ahead while it plays: hop it before the picture stops.  Waiting for the
+       stall below froze the picture for most of a second at each one, a hiccup every 10 to 20 s on a provider whose
+       clock jumps that often (issue #346). */
+    if (!isFile() && st.started && !st.userPaused && !video.paused && !video.seeking && ahead > 0 && ahead < 0.5 && hopAhead(t, now)) return;
     // 3. Timestamp jump: new video is arriving somewhere else on the timeline.  Follow it.
     if (!isFile() && !st.userPaused && (now - st.lastMove > 500 || ahead < 0.5)) {
       var jt = jumpTarget(t);

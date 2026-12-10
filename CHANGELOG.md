@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Fix: fewer hiccups on channels whose stream jumps in time**: TiviBro's own player now hops a small hole or a timestamp jump just before reaching it, instead of freezing for most of a second first.
+
 ## 0.6.0 (alpha 302, 2026-12-10)
 
 Pre-release: expect rough edges, and keep a backup before installing.

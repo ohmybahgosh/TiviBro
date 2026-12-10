@@ -659,6 +659,13 @@ t.video._ranges = [[500, 506]]; t.video.currentTime = 505.9; t.run(400);
 for (let k = 1; k <= 8; k++) { t.video._ranges = [[2, 2 + k * 0.5], [500, 506]]; t.run(400); }
 ok('timestamps jumping back: follows the stream too', t.video.currentTime >= 2 && t.video.currentTime < 5, t.video.currentTime);
 
+// A hole just ahead while it plays is hopped before the picture stops (issue #346), not after a stall.
+t = setup();
+t.P.play({ n: 'Holey', url: 'http://p/live/u/p/23.ts' });
+t.feed(0, 10); t.run(2500);
+t.video._ranges = [[0, 10], [10.8, 20]]; t.video.currentTime = 9.6; t.run(400);
+ok('a gap just ahead is hopped while playing, no dry spell', t.video.currentTime >= 10.8 && !t.logs.some(l => /Buffer ran dry/.test(l)) && t.P.playing, t.video.currentTime);
+
 t = setup();
 t.P.play({ n: 'Outage', url: 'http://p/live/u/p/22.ts' });
 t.feed(0, 30); t.run(2500);
