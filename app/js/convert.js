@@ -232,7 +232,9 @@ var Convert = (function () {
   function keepTrack(d, tracks, prefer) {
     if (!prefer || !tracks || !tracks.length) return d;
     var L = function (x) { return typeof U !== 'undefined' && U.lang ? U.lang(x) || x : x; }, want = prefer.lang ? L(prefer.lang) : '', at = -1;
-    if (want) tracks.forEach(function (t, i) { if (at < 0 && t.lang && L(t.lang) === want && !/comment|descri/i.test(t.title || '')) at = i; });
+    // exact: a track picked by place (Plex's choice), kept when it's there; else the first in the language.
+    if (prefer.exact && prefer.i != null && tracks[prefer.i]) at = prefer.i;
+    if (want && at < 0) tracks.forEach(function (t, i) { if (at < 0 && t.lang && L(t.lang) === want && !/comment|descri/i.test(t.title || '')) at = i; });
     if (at < 0 && !want && prefer.i != null && tracks[prefer.i]) at = prefer.i;
     if (at < 0 || at === d.a) return d;
     var t = tracks[at], bad = d.bad || [];

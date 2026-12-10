@@ -1165,14 +1165,28 @@ var Player = (function () {
     var it = meta && meta.item, md = it && it.metadata || {};
     return U.lang(md.originalLanguage || (meta && meta.originalLanguage) || '') || '';
   }
+  // The sound track asked for when a movie (re)starts: the one playing before a restart, else the one Plex has picked.
+  function audioWanted() { return (cur && cur.opts && cur.opts.audioPrefer) || (cur && cur.meta && cur.meta.audioPick) || null; }
+  /* The TV player's place for the file's audio track a.  The TV leaves out tracks it can't play (TrueHD, DTS on some
+     TVs), so its list is shorter and the same number is another track: The Grinch's track 2 (English 5.1) was the TV's
+     French.  Counted among the file's playable tracks, checked by language. */
+  function tvTrackFor(a, list) {
+    var fl = (cur.probe && cur.probe.tracks) || [], bad = cur.badTracks || {};
+    if (!fl.length || list.length >= fl.length) return a;
+    var k = 0; for (var i = 0; i < a; i++) if (!bad[i]) k++;
+    var want = U.lang((fl[a] && fl[a].lang) || '');
+    if (list[k] && (!want || !list[k].lang || U.lang(list[k].lang) === want)) return k;
+    for (var j = 0; j < list.length; j++) if (want && U.lang(list[j].lang || '') === want) return j;
+    return k < list.length ? k : a;
+  }
   function preferAudio() {
     if (!eng || !eng.audio || !cur || cur.userAudio || cur.conv) return;
     var list = eng.audio(), s = Store.settings;
     if (list.length < 2) return;
     // The track Convert picked because this TV plays it (the default one it can't).
     if (cur.preferTrack != null) {
-      var pt = list[cur.preferTrack];
-      if (pt && !pt.on) { Log.info('player', 'Audio: track ' + (cur.preferTrack + 1) + ', which this TV can play'); eng.setAudio(cur.preferTrack); }
+      var tv = tvTrackFor(cur.preferTrack, list), pt = list[tv];
+      if (pt && !pt.on) { Log.info('player', 'Audio: track ' + (cur.preferTrack + 1) + ' (the TV\'s ' + (tv + 1) + '), which this TV can play'); eng.setAudio(tv); }
       return;
     }
     if (cur.badTracks) list = list.filter(function (t) { return !cur.badTracks[t.id]; });
@@ -1967,7 +1981,7 @@ var Player = (function () {
       teardown(); st = null;
       state('loading');
       // A far server that ran dry before (spoolFar): through the helper from the start this time.
-      Convert.plan({ url: cur.url, media: cur.media, title: (cur.meta && cur.meta.title) || '', container: item.ext || item.container_extension || '', sync: syncing(), boost: dialogFx(), spool: !!(cur.meta && cur.meta.farServer && spooled[hostOf(cur.url)]), prefer: (cur.opts && cur.opts.audioPrefer) || null })
+      Convert.plan({ url: cur.url, media: cur.media, title: (cur.meta && cur.meta.title) || '', container: item.ext || item.container_extension || '', sync: syncing(), boost: dialogFx(), spool: !!(cur.meta && cur.meta.farServer && spooled[hostOf(cur.url)]), prefer: audioWanted() })
         .then(function (r) { applyPlan(r, my); }, function () { if (my === token) start(my); });
       return;
     }
@@ -2105,7 +2119,7 @@ var Player = (function () {
     var at = Math.max(0.1, position()), item = cur.meta.item || {};
     Log.info('player', 'Ran dry on a far server at ' + Math.round(at) + 's; playing through the helper, which reads ahead');
     video.pause(); state('buffering');
-    Convert.plan({ url: cur.url, media: cur.media, title: cur.meta.title || '', container: item.ext || item.container_extension || '', sync: syncing(), boost: dialogFx(), spool: true }).then(function (r) {
+    Convert.plan({ url: cur.url, media: cur.media, title: cur.meta.title || '', container: item.ext || item.container_extension || '', sync: syncing(), boost: dialogFx(), spool: true , prefer: audioWanted() }).then(function (r) {
       if (my !== token || !cur) return;
       if (!r || !r.conv) { Log.info('player', 'The helper can\'t read it ahead; refilling as before'); return; }
       spooled[hostOf(cur.url)] = 1;
@@ -2132,7 +2146,7 @@ var Player = (function () {
     function again() {
       if (my !== token || !cur) return;
       var at = Math.max(0, position());
-      Convert.plan({ url: cur.url, media: cur.media, title: (cur.meta && cur.meta.title) || '', container: item.ext || item.container_extension || '', sync: syncing(), boost: dialogFx() }).then(function (r) {
+      Convert.plan({ url: cur.url, media: cur.media, title: (cur.meta && cur.meta.title) || '', container: item.ext || item.container_extension || '', sync: syncing(), boost: dialogFx() , prefer: audioWanted() }).then(function (r) {
         if (my !== token || !cur) return;
         if (!r || r.offer) return silent();
         Log.info('player', 'Sound: ' + what + ' found while playing; restarting at ' + Math.round(at) + 's with the converter');

@@ -483,6 +483,7 @@ function makePlexPage(K) {
         // player waits for the same cushion as for a converted one (Player padConverted).
         farServer: !converting && !!Plex.server(m.server) && !Plex.server(m.server).local, plexNext: m.type === 'episode' ? 'episode' : '', title: m.type === 'episode' ? m.grandparentTitle + '  S' + m.parentIndex + ' · E' + m.index : m.title, sub: m.type === 'episode' ? m.title : [m.year, m.contentRating].filter(Boolean).join('  ·  '), marks: marks(m), chapters: converting ? [] : chapters(m),
         ids: m.type === 'movie' ? guidIds(m) : null };   // for skip times from the databases when the server marks no credits
+      if (!converting) meta.audioPick = audioPick(part);
       if (!converting && /(^|,)sd(,|$)/.test(part.indexes || '')) meta.pics = function (t) { return base + '/library/parts/' + part.id + '/indexes/sd/' + Math.round(t * 1000); };
       playing = { item: m, meta: meta, converting: converting, last: 0, scrobbled: false };
       lastPlay = describe(m, v, converting, cap);
@@ -689,6 +690,14 @@ function makePlexPage(K) {
     var same = tracks.filter(function (x) { return lang && String(x.language || x.label || '').toLowerCase().indexOf(lang) === 0; });
     return (name && tracks.filter(function (x) { return String(x.label || '').toLowerCase() === name; })[0]) ||
       same.filter(function (x) { return forced(x) === !!s.forced; })[0] || same[0] || null;
+  }
+  /* The audio track Plex has for this title, as its place among the file's audio tracks, for the player to play when
+     the file plays as it is.  Without it the player chose by itself: with The Grinch's TrueHD, English 5.1 and French,
+     picking English 5.1 or TrueHD both played another track.  null when Plex marks none. */
+  function audioPick(part) {
+    var a = ((part && part.Stream) || []).filter(function (x) { return x.streamType === 2; }).sort(function (x, y) { return (x.index || 0) - (y.index || 0); });
+    for (var i = 0; i < a.length; i++) if (a[i].selected) return { i: i, exact: true, lang: a[i].languageCode || '', codec: a[i].codec || '' };
+    return null;
   }
   // The title again from where it is now, with a new quality, audio or subtitle (Plex keeps the track choices).
   function restart() { var at = Math.round((Player.position || 0) * 1000); U.toast(T('One moment…'), 2000); play(at, true); }

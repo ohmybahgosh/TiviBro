@@ -169,6 +169,18 @@ ok('...not for profile 8', !Convert._dv81({ dv: 8, p81: true }, { tv: { dv8: tru
   const k3 = Convert._keepTrack(Convert.decide(dts, c2022, {}), dts, { lang: 'eng' });
   ok('a kept track the TV can\'t play goes through the converter', k3.a === 1 && k3.action === 'convert', k3);
 }
+// A track Plex picked (exact, by place): that one, not the first in its language.  The Grinch: TrueHD English,
+// AC-3 English 5.1, AC-3 French.
+{
+  const g = [{ index: 0, codec: 'truehd', channels: 8, lang: 'eng', def: true }, { index: 1, codec: 'ac3', channels: 6, lang: 'eng' }, { index: 2, codec: 'ac3', channels: 6, lang: 'fre' }];
+  const d = Convert.decide(g, c2022, { lang: 'en' });
+  const five = Convert._keepTrack(d, g, { i: 1, exact: true, lang: 'en' });
+  ok('Plex\'s English 5.1 plays the English 5.1 track', five.a === 1, five);
+  const hd = Convert._keepTrack(d, g, { i: 0, exact: true, lang: 'en' });
+  ok('Plex\'s TrueHD goes through the converter', hd.a === 0 && hd.action === 'convert', hd);
+  const fr = Convert._keepTrack(d, g, { i: 2, exact: true, lang: 'fr' });
+  ok('Plex\'s French plays the French track', fr.a === 2, fr);
+}
 console.log(fail ? fail + ' failed' : 'all passed');
   process.exit(fail ? 1 : 0);
 })();
