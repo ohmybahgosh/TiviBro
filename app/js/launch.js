@@ -155,7 +155,7 @@ var Launch = (function () {
   function handle(raw) {
     var o = parse(raw);
     if (!o) return false;
-    if (isReady && Library.count()) { try { run(o); } catch (e) { Log.warn('app', 'Could not open ' + o.action + ': ' + (e && e.message)); } }
+    if (isReady && Library.count()) afterWho(o);
     else pending = o;
     return true;
   }
@@ -163,7 +163,16 @@ var Launch = (function () {
     isReady = true;
     if (!pending) return;
     var o = pending; pending = null;
-    setTimeout(function () { try { run(o); } catch (e) { Log.warn('app', 'Could not open ' + o.action + ': ' + (e && e.message)); } }, 600);
+    setTimeout(function () { afterWho(o); }, 600);
+  }
+  /* Carries o out once Who's watching (profiles.js) is answered: opened by the Guide button with several profiles,
+     the guide took the remote under the open picker, which then answered nothing (discussion #248, Hitesh). */
+  var whoTimer = 0;
+  function afterWho(o) {
+    clearInterval(whoTimer); whoTimer = 0;
+    var go = function () { try { run(o); } catch (e) { Log.warn('app', 'Could not open ' + o.action + ': ' + (e && e.message)); } };
+    if (typeof Profiles === 'undefined' || !Profiles.open) return go();
+    whoTimer = setInterval(function () { if (!Profiles.open) { clearInterval(whoTimer); whoTimer = 0; go(); } }, 300);
   }
   // What TiviBro was started with: webOS's launch params, or on an Android box the link it was opened with (platform.js).
   function launchParams() {

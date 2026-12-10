@@ -67,5 +67,18 @@ ok('last channel', go({ contentTarget: 'tivibro://last' })[0] === 'action:last')
 ok('the reminder goes to the reminder code', go({ reminder: { k: 'a', s: 1 } })[0] === 'rem:a');
 ok('an unknown action says so', !go({ contentTarget: 'tivibro://dance' }).length && /can't open "dance"/.test(toasts[0]));
 global.setTimeout = realSet;
-console.log(fail ? fail + ' failures' : 'all launch tests passed');
-process.exit(fail ? 1 : 0);
+
+// Who's watching open (several profiles): the Guide button waits for the pick (discussion #248).
+(async () => {
+  global.Profiles = { open: true };
+  tabs.length = 0;
+  L.handle({ contentTarget: 'tivibro://guide' });
+  await new Promise(r => setTimeout(r, 700));
+  ok('nothing opens under Who\'s watching', !tabs.length, tabs);
+  global.Profiles.open = false;
+  await new Promise(r => setTimeout(r, 400));
+  ok('the guide opens once a profile is picked', tabs[0] === 'guide', tabs);
+  delete global.Profiles;
+  console.log(fail ? fail + ' failures' : 'all launch tests passed');
+  process.exit(fail ? 1 : 0);
+})();
