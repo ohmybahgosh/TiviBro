@@ -1353,6 +1353,14 @@ var Views = (function () {
       case 'cc': ccToggle(); return;
       case 'subs': subtitleMenu(); return;
       case 'sync': audioSync(); return;
+      // The channel playing (in the window or the corner) fullscreen, from the list or the guide; with nothing playing,
+      // the last one (discussion #248).
+      case 'nowfull': {
+        if (playing && mode === 'live') { if (!full) goFull(); return; }
+        var lk = Store.edits.last, lc = lk && L.find(lk);
+        if (lc && Parental.blockedOk(lc)) startChannel(lc, false, goFull);
+        return;
+      }
       case 'dialog': if (typeof Dialog !== 'undefined' && Dialog.available && (playing || mode === 'vod')) dialogMenu(); return;   // discussion #248
       case 'sleep': sleepMenu(); return;
       case 'reconnect': Player.retryNow(); return;

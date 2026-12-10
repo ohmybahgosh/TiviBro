@@ -27,7 +27,7 @@ var Keymap = (function () {
     fav: 'Add or remove favorite', favorites: 'Open Favorites', recents: 'Open Recent channels',
     picture: 'Change the aspect', audio: 'Audio track', cc: 'Closed captions on or off', subs: 'Subtitles menu', sync: 'Audio sync (sound ahead of or behind the picture)', dialog: 'Dialogue boost', sleep: 'Sleep timer',
     movies: 'Movies', shows: 'Shows', reconnect: 'Reconnect stream', buffer: 'Show buffer info', streaminfo: 'Stream info and buffer',
-    full: 'Watch fullscreen (the channel in the window, else the highlighted one)', now: 'Jump to now', jump: 'Jump to a day and time', details: 'About this show (a series), else the options menu', groups: 'Open the groups', stopwin: 'Stop the window'
+    full: 'Watch fullscreen (the channel in the window, else the highlighted one)', nowfull: 'Back to the channel playing, fullscreen (else the last one)', now: 'Jump to now', jump: 'Jump to a day and time', details: 'About this show (a series), else the options menu', groups: 'Open the groups', stopwin: 'Stop the window'
   };
   // Short names for the on-screen button legend.
   var SHORT = {
@@ -35,13 +35,13 @@ var Keymap = (function () {
     rewind: 'Rewind', forward: 'Forward', timeline: 'Timeline', record: 'Record', recordings: 'Recordings', restart: 'Watch from start', playpause: 'Pause', guide: 'Guide', search: 'Search', settings: 'Settings', editor: 'Phone editor',
     live: 'Channels', exit: 'Exit fullscreen', fav: 'Favorite', favorites: 'Favorites', recents: 'Recent',
     picture: 'Aspect', audio: 'Audio track', cc: 'Captions', subs: 'Subtitles', sync: 'Audio sync', dialog: 'Dialogue boost', sleep: 'Sleep timer', movies: 'Movies', shows: 'Shows', reconnect: 'Reconnect', buffer: 'Buffer info', streaminfo: 'Stream info',
-    full: 'Fullscreen', now: 'Now', jump: 'Jump to', details: 'Details', groups: 'Groups', stopwin: 'Stop window'
+    full: 'Fullscreen', nowfull: 'Back to the channel', now: 'Now', jump: 'Jump to', details: 'Details', groups: 'Groups', stopwin: 'Stop window'
   };
   var CONTEXT_ACTIONS = {
     player: ['none', 'panel', 'list', 'osd', 'menu', 'chnext', 'chprev', 'last', 'rewind', 'restart', 'playpause', 'forward', 'timeline', 'record', 'recordings', 'guide', 'search', 'settings', 'editor', 'exit',
       'fav', 'favorites', 'recents', 'picture', 'audio', 'sync', 'dialog', 'cc', 'subs', 'sleep', 'reconnect', 'buffer', 'streaminfo'],
-    list: ['none', 'menu', 'last', 'guide', 'search', 'settings', 'editor', 'fav', 'favorites', 'recents', 'movies', 'shows', 'playpause', 'record', 'recordings'],
-    guide: ['none', 'full', 'menu', 'details', 'groups', 'now', 'jump', 'last', 'stopwin', 'live', 'search', 'settings', 'editor', 'fav', 'favorites', 'recents', 'movies', 'shows', 'record', 'recordings']
+    list: ['none', 'nowfull', 'menu', 'last', 'guide', 'search', 'settings', 'editor', 'fav', 'favorites', 'recents', 'movies', 'shows', 'playpause', 'record', 'recordings'],
+    guide: ['none', 'full', 'nowfull', 'menu', 'details', 'groups', 'now', 'jump', 'last', 'stopwin', 'live', 'search', 'settings', 'editor', 'fav', 'favorites', 'recents', 'movies', 'shows', 'record', 'recordings']
   };
 
   var DEFAULTS = {

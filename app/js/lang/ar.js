@@ -3959,5 +3959,7 @@ I18n.add('ar', {
   "Up next poster in the info panel": "ملصق التالي في لوحة المعلومات",
   "The poster of what's up next, above its card, for a movie or series TMDB knows.": "ملصق ما هو تالٍ، فوق بطاقته، لفيلم أو مسلسل يعرفه TMDB.",
   "Weather on the screensaver": "الطقس على شاشة التوقف",
-  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "درجة الحرارة والسماء تحت ساعة شاشة التوقف، من Open-Meteo."
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "درجة الحرارة والسماء تحت ساعة شاشة التوقف، من Open-Meteo.",
+  "Back to the channel playing, fullscreen (else the last one)": "العودة إلى القناة المعروضة بملء الشاشة (وإلا فآخر قناة)",
+  "Back to the channel": "العودة إلى القناة"
 });

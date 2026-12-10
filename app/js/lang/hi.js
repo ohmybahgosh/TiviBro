@@ -3959,5 +3959,7 @@ I18n.add('hi', {
   "Up next poster in the info panel": "जानकारी पैनल में अब अगला का पोस्टर",
   "The poster of what's up next, above its card, for a movie or series TMDB knows.": "आगे आने वाले का पोस्टर, उसके कार्ड के ऊपर, उस फ़िल्म या सीरीज़ के लिए जिसे TMDB जानता है।",
   "Weather on the screensaver": "स्क्रीनसेवर पर मौसम",
-  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "स्क्रीनसेवर की घड़ी के नीचे तापमान और आसमान, Open-Meteo से।"
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "स्क्रीनसेवर की घड़ी के नीचे तापमान और आसमान, Open-Meteo से।",
+  "Back to the channel playing, fullscreen (else the last one)": "चल रहे चैनल पर फ़ुल स्क्रीन में लौटें (वरना पिछले पर)",
+  "Back to the channel": "चैनल पर लौटें"
 });

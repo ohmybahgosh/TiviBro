@@ -3959,5 +3959,7 @@ I18n.add('uk', {
   "Up next poster in the info panel": "Постер «Далі» в інфопанелі",
   "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Постер того, що йде далі, над його карткою, для фільму чи серіалу, відомого TMDB.",
   "Weather on the screensaver": "Погода на заставці",
-  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Температура й небо під годинником заставки, від Open-Meteo."
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Температура й небо під годинником заставки, від Open-Meteo.",
+  "Back to the channel playing, fullscreen (else the last one)": "Повернутися до поточного каналу на весь екран (інакше до останнього)",
+  "Back to the channel": "Назад до каналу"
 });

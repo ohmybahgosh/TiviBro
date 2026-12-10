@@ -3972,5 +3972,7 @@ I18n.add('nl', {
   "Up next poster in the info panel": "Poster van Hierna in het infopaneel",
   "The poster of what's up next, above its card, for a movie or series TMDB knows.": "De poster van wat hierna komt, boven de kaart, voor een film of serie die TMDB kent.",
   "Weather on the screensaver": "Weer op de screensaver",
-  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "De temperatuur en de lucht onder de klok van de screensaver, van Open-Meteo."
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "De temperatuur en de lucht onder de klok van de screensaver, van Open-Meteo.",
+  "Back to the channel playing, fullscreen (else the last one)": "Terug naar het spelende kanaal, schermvullend (anders het laatste)",
+  "Back to the channel": "Terug naar het kanaal"
 });

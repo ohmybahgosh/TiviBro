@@ -3972,5 +3972,7 @@ I18n.add('tr', {
   "Up next poster in the info panel": "Bilgi panelinde Sıradaki afişi",
   "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Sırada olanın afişi, kartının üstünde, TMDB'nin bildiği bir film ya da dizi için.",
   "Weather on the screensaver": "Ekran koruyucuda hava durumu",
-  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Ekran koruyucu saatinin altında sıcaklık ve gökyüzü, Open-Meteo'dan."
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Ekran koruyucu saatinin altında sıcaklık ve gökyüzü, Open-Meteo'dan.",
+  "Back to the channel playing, fullscreen (else the last one)": "Oynayan kanala tam ekran dön (yoksa sonuncusuna)",
+  "Back to the channel": "Kanala dön"
 });

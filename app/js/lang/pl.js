@@ -3972,5 +3972,7 @@ I18n.add('pl', {
   "Up next poster in the info panel": "Plakat Następny odcinek w panelu informacji",
   "The poster of what's up next, above its card, for a movie or series TMDB knows.": "Plakat tego, co następne, nad jego kartą, dla filmu lub serialu znanego TMDB.",
   "Weather on the screensaver": "Pogoda na wygaszaczu ekranu",
-  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Temperatura i niebo pod zegarem wygaszacza, z Open-Meteo."
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "Temperatura i niebo pod zegarem wygaszacza, z Open-Meteo.",
+  "Back to the channel playing, fullscreen (else the last one)": "Wróć do odtwarzanego kanału na pełnym ekranie (inaczej do ostatniego)",
+  "Back to the channel": "Wróć do kanału"
 });

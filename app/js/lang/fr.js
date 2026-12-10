@@ -3203,5 +3203,7 @@ I18n.add('fr', {
   "Up next poster in the info panel": "Affiche d'À suivre dans le panneau d'infos",
   "The poster of what's up next, above its card, for a movie or series TMDB knows.": "L'affiche de ce qui suit, au-dessus de sa carte, pour un film ou une série que TMDB connaît.",
   "Weather on the screensaver": "Météo sur l'économiseur d'écran",
-  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "La température et le ciel sous l'horloge de l'économiseur d'écran, depuis Open-Meteo."
+  "The temperature and the sky under the screensaver's clock, from Open-Meteo.": "La température et le ciel sous l'horloge de l'économiseur d'écran, depuis Open-Meteo.",
+  "Back to the channel playing, fullscreen (else the last one)": "Revenir à la chaîne en cours, en plein écran (sinon la dernière)",
+  "Back to the channel": "Revenir à la chaîne"
 });
