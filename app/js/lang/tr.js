@@ -1175,7 +1175,7 @@ I18n.add('tr', {
   "Not a movie you want here (a sample, a clip).  Settings > My media > the library > Excluded movies brings it back.": "Burada istediğiniz bir film değil (örnek, klip).  Ayarlar > Medyam > kitaplık > Hariç tutulan filmler onu geri getirir.",
   "Not every playlist's": "Her oynatma listesinin değil",
   "Not following {x}": "{x} takip edilmiyor",
-  "Not for this playlist": "Bu oynatma listesi için değil",
+  "Don't remind me again": "Bir daha hatırlatma",
   "Not looked up yet": "Henüz aranmadı",
   "Not now": "Şimdi değil",
   "Not on your channels.": "Kanallarınızda yok.",

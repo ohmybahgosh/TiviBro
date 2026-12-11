@@ -1298,7 +1298,7 @@ I18n.add('hi', {
   "Not a movie you want here (a sample, a clip).  Settings > My media > the library > Excluded movies brings it back.": "यह वह फ़िल्म नहीं है जो आप यहाँ चाहते हैं (सैंपल या क्लिप)।  सेटिंग > मेरा मीडिया > लाइब्रेरी > बाहर रखी फ़िल्में से यह वापस आ जाती है।",
   "Not every playlist's": "हर प्लेलिस्ट का नहीं ",
   "Not following {x}": "{x} को फ़ॉलो नहीं कर रहे",
-  "Not for this playlist": "इस प्लेलिस्ट के लिए नहीं",
+  "Don't remind me again": "दोबारा याद न दिलाएं",
   "Not looked up yet": "अभी खोजा नहीं गया",
   "Not now": "अभी नहीं",
   "Not on your channels.": "आपके चैनलों में नहीं है।",

@@ -1298,7 +1298,7 @@ I18n.add('uk', {
   "Not a movie you want here (a sample, a clip).  Settings > My media > the library > Excluded movies brings it back.": "Це не той фільм, який вам тут потрібен (уривок, кліп).  Повернути його можна тут: Налаштування > Мої медіа > бібліотека > Виключені фільми.",
   "Not every playlist's": "Не кожного плейлиста",
   "Not following {x}": "Не стежите за {x}",
-  "Not for this playlist": "Не для цього плейлиста",
+  "Don't remind me again": "Більше не нагадувати",
   "Not looked up yet": "Ще не знайдено",
   "Not now": "Не зараз",
   "Not on your channels.": "Немає серед ваших каналів.",

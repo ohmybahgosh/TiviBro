@@ -1175,7 +1175,7 @@ I18n.add('it', {
   "Not a movie you want here (a sample, a clip).  Settings > My media > the library > Excluded movies brings it back.": "Non è un film che vuoi qui (un campione, una clip).  Impostazioni > I miei media > la libreria > Film esclusi lo riporta.",
   "Not every playlist's": "Non di tutte le playlist",
   "Not following {x}": "Non segui {x}",
-  "Not for this playlist": "Non per questa playlist",
+  "Don't remind me again": "Non ricordarmelo più",
   "Not looked up yet": "Non ancora cercato",
   "Not now": "Non ora",
   "Not on your channels.": "Non è tra i tuoi canali.",

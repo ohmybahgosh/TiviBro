@@ -2513,7 +2513,7 @@ I18n.add('ru', {
   "{n} restore point": ["{n} точка восстановления", "{n} точки восстановления", "{n} точек восстановления"],
   "{n} restore points": ["{n} точка восстановления", "{n} точки восстановления", "{n} точек восстановления"],
   "A message on the TV when a playlist's subscription ends within this many days, and once it has ended.  Once a day at most.  Your provider has to say when it ends (most Xtream Codes and Stalker providers do).": "Сообщение на телевизоре, когда подписка плейлиста заканчивается в течение этого числа дней, и когда она уже закончилась.  Не чаще раза в день.  Провайдер должен сообщать дату окончания (большинство провайдеров Xtream Codes и Stalker сообщают).",
-  "Not for this playlist": "Не для этого плейлиста",
+  "Don't remind me again": "Больше не напоминать",
   "Subscription ended": "Подписка закончилась",
   "Subscription ends soon": "Подписка скоро закончится",
   "The subscription for {x} ended on {y}.  Its channels may stop playing until you renew it with your provider.": "Подписка {x} закончилась {y}.  Каналы могут не работать, пока вы не продлите её у провайдера.",

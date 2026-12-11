@@ -1669,7 +1669,7 @@ I18n.add('fr', {
   "{n} restore point": ["{n} point de restauration", "{n} points de restauration"],
   "{n} restore points": ["{n} point de restauration", "{n} points de restauration"],
   "A message on the TV when a playlist's subscription ends within this many days, and once it has ended.  Once a day at most.  Your provider has to say when it ends (most Xtream Codes and Stalker providers do).": "Un message sur la TV quand l'abonnement d'une liste se termine dans ce nombre de jours, et une fois qu'il est terminé.  Une fois par jour au plus.  Votre fournisseur doit indiquer la date de fin (la plupart des fournisseurs Xtream Codes et Stalker le font).",
-  "Not for this playlist": "Pas pour cette liste",
+  "Don't remind me again": "Ne plus me le rappeler",
   "Subscription ended": "Abonnement terminé",
   "Subscription ends soon": "L'abonnement se termine bientôt",
   "The subscription for {x} ended on {y}.  Its channels may stop playing until you renew it with your provider.": "L'abonnement de {x} s'est terminé le {y}.  Ses chaînes peuvent ne plus fonctionner tant que vous ne l'avez pas renouvelé auprès de votre fournisseur.",

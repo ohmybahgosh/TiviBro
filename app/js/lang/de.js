@@ -1146,7 +1146,7 @@ I18n.add('de', {
   "Normal": "Normal",
   "Not every playlist's": "Nicht jede Playlist",
   "Not following {x}": "Du folgst {x} nicht",
-  "Not for this playlist": "Nicht für diese Playlist",
+  "Don't remind me again": "Nicht mehr erinnern",
   "Not looked up yet": "Noch nicht abgefragt",
   "Not now": "Jetzt nicht",
   "Not on your channels.": "Nicht in deinen Sendern.",

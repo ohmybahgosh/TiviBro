@@ -5,7 +5,7 @@
    start, and every 6 hours while TiviBro runs, each playlist that is on is looked at: ending within
    Settings > Playlists and accounts > Warn before a subscription ends (3 days by default; Off turns it off),
    or already ended, gets a message, at most once a day per playlist and never over something else on
-   screen (Update.whenFree waits for a quiet moment).  "Not for this playlist" stops it for that playlist
+   screen (Update.whenFree waits for a quiet moment).  "Don't remind me again" stops it for that playlist
    until its end date changes (a renewal moves it, and the warnings come back for the new date).
    SubWarn.due(now) is the pure part: which playlists to warn about now (tests call it). */
 var SubWarn = (function () {
@@ -61,7 +61,7 @@ var SubWarn = (function () {
     box.appendChild(U.el('p', 'panel-text', text(x)));
     UI.panel(x.days < 0 ? T('Subscription ended') : T('Subscription ends soon'), box, [
       { label: 'OK', action: function () { setTimeout(function () { show(list); }, 600); } },
-      { label: 'Not for this playlist', action: function () { x.p.subWarnMuted = +x.p.exp; Store.saveSettings(); setTimeout(function () { show(list); }, 600); } }
+      { label: 'Don\'t remind me again', action: function () { x.p.subWarnMuted = +x.p.exp; Store.saveSettings(); setTimeout(function () { show(list); }, 600); } }
     ], function () { setTimeout(function () { show(list); }, 600); });
   }
 

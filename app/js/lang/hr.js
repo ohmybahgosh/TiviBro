@@ -1298,7 +1298,7 @@ I18n.add('hr', {
   "Not a movie you want here (a sample, a clip).  Settings > My media > the library > Excluded movies brings it back.": "Nije film koji želite ovdje (uzorak, isječak).  Postavke > Moji mediji > knjižnica > Isključeni filmovi ga vraćaju.",
   "Not every playlist's": "Ne svaka playlista",
   "Not following {x}": "Ne pratite: {x}",
-  "Not for this playlist": "Nije za ovu playlistu",
+  "Don't remind me again": "Ne podsjećaj me više",
   "Not looked up yet": "Još nije potraženo",
   "Not now": "Ne sada",
   "Not on your channels.": "Nije među vašim kanalima.",

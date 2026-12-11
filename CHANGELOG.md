@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Clearer button on the subscription warning**: "Not for this playlist" is now "Don't remind me again" (it comes back once the subscription is renewed).
+
 ## 0.6.0 (alpha 305, 2026-12-11)
 
 Pre-release: expect rough edges, and keep a backup before installing.

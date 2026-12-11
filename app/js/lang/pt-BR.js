@@ -3019,7 +3019,7 @@ I18n.add('pt-BR', {
   "{n} restore point": ["{n} ponto de restauração", "{n} pontos de restauração"],
   "{n} restore points": ["{n} ponto de restauração", "{n} pontos de restauração"],
   "A message on the TV when a playlist's subscription ends within this many days, and once it has ended.  Once a day at most.  Your provider has to say when it ends (most Xtream Codes and Stalker providers do).": "Uma mensagem na TV quando a assinatura de uma lista termina dentro desses dias, e quando já terminou.  No máximo uma vez por dia.  Seu provedor precisa informar quando ela termina (a maioria dos provedores Xtream Codes e Stalker informa).",
-  "Not for this playlist": "Não para esta lista",
+  "Don't remind me again": "Não lembrar novamente",
   "Subscription ended": "Assinatura terminada",
   "Subscription ends soon": "A assinatura termina em breve",
   "The subscription for {x} ended on {y}.  Its channels may stop playing until you renew it with your provider.": "A assinatura de {x} terminou em {y}.  Os canais podem parar de funcionar até você renovar com seu provedor.",

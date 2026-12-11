@@ -1298,7 +1298,7 @@ I18n.add('ar', {
   "Not a movie you want here (a sample, a clip).  Settings > My media > the library > Excluded movies brings it back.": "ليس فيلمًا تريده هنا (مقطع تجريبي أو مقطع قصير).  لإعادته: الإعدادات > وسائطي > المكتبة > الأفلام المستبعدة.",
   "Not every playlist's": "ليس كل قائمة تشغيل",
   "Not following {x}": "لا تتابع {x}",
-  "Not for this playlist": "ليس لقائمة التشغيل هذه",
+  "Don't remind me again": "لا تذكّرني مرة أخرى",
   "Not looked up yet": "لم يتم البحث بعد",
   "Not now": "ليس الآن",
   "Not on your channels.": "ليس ضمن قنواتك.",

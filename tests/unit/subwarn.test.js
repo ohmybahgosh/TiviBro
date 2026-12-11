@@ -28,7 +28,7 @@ s.subWarned = { a: new Date(now).getFullYear() + '-' + (new Date(now).getMonth()
 ok('told today: not again today', W.due(now).map((x) => x.p.id).join() === 'c');
 ok('but again tomorrow', W.due(now + DAY).some((x) => x.p.id === 'a'));
 s.playlists[0].subWarnMuted = s.playlists[0].exp;
-ok('"Not for this playlist" mutes that end date', !W.due(now + DAY).some((x) => x.p.id === 'a'));
+ok('"Don\'t remind me again" mutes that end date', !W.due(now + DAY).some((x) => x.p.id === 'a'));
 s.playlists[0].exp += 30 * DAY;
 s.playlists[0].exp -= 29 * DAY;
 ok('a renewal (a new end date) brings the warnings back', W.due(now + DAY).some((x) => x.p.id === 'a'));

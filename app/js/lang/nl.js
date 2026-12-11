@@ -1175,7 +1175,7 @@ I18n.add('nl', {
   "Not a movie you want here (a sample, a clip).  Settings > My media > the library > Excluded movies brings it back.": "Geen film die je hier wilt (een sample, een clip).  Instellingen > Mijn media > de bibliotheek > Uitgesloten films brengt hem terug.",
   "Not every playlist's": "Niet van elke afspeellijst",
   "Not following {x}": "Je volgt {x} niet",
-  "Not for this playlist": "Niet voor deze afspeellijst",
+  "Don't remind me again": "Niet meer herinneren",
   "Not looked up yet": "Nog niet opgezocht",
   "Not now": "Niet nu",
   "Not on your channels.": "Niet bij je zenders.",
