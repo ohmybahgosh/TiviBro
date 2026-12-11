@@ -412,6 +412,27 @@ var MkvSubs = (function () {
      Index (kept with the file in rec.index): { perTrackCues: [{ track, cues }], timecodeScale,
      segmentDataStart }.  A work item is one Cluster, by its absolute offset; every subtitle track
      with a cue in that Cluster is read from it at once. */
+  // Where the helper can start reading a passing answer: every Cluster the index names, for any subtitle track, in file order.
+  function clusterOffsets(ix) {
+    var seen = {}, out = [];
+    ix.perTrackCues.forEach(function (t) { t.cues.forEach(function (c) { var o = ix.segmentDataStart + c.clusterPos; if (!seen[o]) { seen[o] = 1; out.push(o); } }); });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  /* The helper walked the file from the Cluster at `from` s up to the one starting at `to` s: the Clusters wholly in
+     there are read, and the reader leaves them.  A scanned file's cues are whole Clusters (start to next start); an
+     indexed file's are lines, read once they start before the Cluster still passing.  The cues are in time order, so
+     each span is found by halving, not by walking every cue of every track every 2 s. */
+  function markCovered(ix, rec, from, to) {
+    for (var k = 0; k < ix.perTrackCues.length; k++) {
+      var cues = ix.perTrackCues[k].cues, lo = 0, hi = cues.length;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (cues[mid].timeSec < from) lo = mid + 1; else hi = mid; }
+      for (var i = lo; i < cues.length; i++) {
+        var p = cues[i];
+        if (ix.scan ? p.endSec > to : p.timeSec >= to) break;
+        rec.fetched[k + ':' + (ix.segmentDataStart + p.clusterPos)] = true;
+      }
+    }
+  }
   // Matroska audio codec ids, in the names Caps uses.
   function audioCodec(id) {
     id = String(id || '');
@@ -468,6 +489,8 @@ var MkvSubs = (function () {
         for (var j = 0; j < subTracks.length; j++) {
           var trk = subTracks[j];
           var trkCues = readCuesForTrack(cuesBuf, cuesContentStart, cuesContentEnd, trk.number, timecodeScale);
+          // In time order (Matroska writes Cues so; the helper's covered spans are looked up by halving).
+          trkCues.sort(function (a, b) { return a.timeSec - b.timeSec; });
           if (trkCues.length) perTrackCues.push({ track: trk, cues: trkCues });
         }
         if (perTrackCues.length) return { perTrackCues: perTrackCues, timecodeScale: timecodeScale, segmentDataStart: segmentDataStart };
@@ -533,51 +556,51 @@ var MkvSubs = (function () {
       items.forEach(function (it) { it.id = it.off + ':' + it.tracks.join(','); });
       return items.sort(function (x, y) { return x.dist - y.dist || x.off - y.off; });
     },
-    /* A scanned file's lines from the helper (service/subscan.js): the TV player fetches the file through the
-       helper, which keeps the subtitle blocks of every subtitle track from those bytes as they pass, so there
-       is no second download (a movie is gigabytes).  The player reads ahead of the picture, so a line is
+    /* A file's lines from the helper (service/subscan.js): the TV player (or the audio converter) fetches the file
+       through the helper, which keeps the subtitle blocks of every subtitle track from those bytes as they pass, so
+       there is no second download (a movie is gigabytes).  The player reads ahead of the picture, so a line is
        there before it's due, after a seek too.  Asked every 2 s; what the helper has seen the reader leaves
-       alone (candidates).  done(lines for EmbedSubs, or null). */
+       alone (candidates).  An indexed file too: with dialogue boost on a box, the reader's own small reads from a
+       far Plex server came back after each line was due, while the converter's reads ran well ahead (The Big
+       Short on an onn 4K: lines arrived 1 to 5 s late, most never showed).  done(lines for EmbedSubs, or null). */
     helper: function (rec, now, ctx, done) {
       var ix = rec.index, bg = rec.bg || (rec.bg = { key: '', since: {}, done: false, busy: false, at: 0, seen: 0 });
-      if (!ix.scan || !rec.size || typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) { bg.done = true; return done(null); }   // the reader alone
+      if (!rec.size || typeof Net === 'undefined' || !Net.port || !Net.ctlFetch) { bg.done = true; return done(null); }   // the reader alone
       if (bg.busy) return done(null);
       var on = false;
       for (var i = 0; i < ix.perTrackCues.length; i++) if (ctx.demand(i)) on = true;
       // Asked for at once, shown or not: the player's download is under way, and what passes before the helper
       // knows the file is gone for it.  Lines are fetched only while a track is shown.
       if (!on && bg.key) return done(null);
-      var base = 'http://127.0.0.1:' + Net.port + '/media/subs/', pts = ix.perTrackCues[0].cues;
+      var base = 'http://127.0.0.1:' + Net.port + '/media/subs/';
       function post(route, body) {
         return Net.ctlFetch(base + route, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
       }
       bg.busy = true;
-      var step;
+      // How many lines of each track the app has: moved on only once the lines are taken (a seek can cancel the
+      // one who asked while the answer is on its way, and the next would never be sent those lines again).
+      var step, next = null;
       if (!bg.key) {
         step = post('scan', { size: rec.size, scale: ix.timecodeScale, tracks: ix.perTrackCues.map(function (t) { return t.track.number; }),
           pictures: ix.perTrackCues.filter(function (t) { return t.track.codecId === PGS_CODEC; }).map(function (t) { return t.track.number; }),
-          clusters: pts.map(function (p) { return ix.segmentDataStart + p.clusterPos; }) }).then(function (j) { if (!j || j.error) throw new Error(j && j.error || 'no answer'); bg.key = j.key; bg.at = Date.now(); return null; });
+          clusters: clusterOffsets(ix) }).then(function (j) { if (!j || j.error) throw new Error(j && j.error || 'no answer'); bg.key = j.key; bg.at = Date.now(); return null; });
       } else step = post('lines', { key: bg.key, since: bg.since }).then(function (j) {
         if (!j || j.error) { if (j && j.error === 'gone') bg.key = ''; else bg.done = true; return null; }
         var out = [], byNum = {};
         ix.perTrackCues.forEach(function (t, k) { byNum[t.track.number] = k; });
         Object.keys(j.lines || {}).forEach(function (num) {
           var k = byNum[num], list = j.lines[num] || [], tr = k === undefined ? null : ix.perTrackCues[k].track;
-          bg.since[num] = (bg.since[num] || 0) + list.length;
+          next = next || JSON.parse(JSON.stringify(bg.since));
+          next[num] = (next[num] || 0) + list.length;
           if (!tr) return;
           list.forEach(function (l) { var text = subtitleText(String(l[2] || ''), tr.codecId); if (text.trim()) out.push({ track: k, s: +l[0], e: +l[1], text: text }); });
         });
         // Read by the helper: the reader skips those Clusters.
-        (j.covered || []).forEach(function (r) {
-          pts.forEach(function (p) {
-            if (p.timeSec < r[0] || p.endSec > r[1]) return;
-            for (var k2 = 0; k2 < ix.perTrackCues.length; k2++) rec.fetched[k2 + ':' + (ix.segmentDataStart + p.clusterPos)] = true;
-          });
-        });
+        (j.covered || []).forEach(function (r) { markCovered(ix, rec, r[0], r[1]); });
         bg.seen = +j.seen || 0;
         return out;
       });
-      step.then(function (out) { bg.busy = false; done(out); }, function (e) { bg.busy = false; bg.done = true; Log.warn('mkv', 'Subtitles from the helper unavailable: ' + (e && e.message)); done(null); });
+      step.then(function (out) { bg.busy = false; if (done(out) !== false && next) bg.since = next; }, function (e) { bg.busy = false; bg.done = true; Log.warn('mkv', 'Subtitles from the helper unavailable: ' + (e && e.message)); done(null); });
     },
     complete: function (rec) {
       var ix = rec.index;

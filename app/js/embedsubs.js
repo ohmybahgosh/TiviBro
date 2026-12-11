@@ -448,7 +448,7 @@ var EmbedSubs = (function () {
       clearTimeout(bgTimer);
       if (cancelled || !adapter.helper || !rec || !rec.index || (rec.bg && rec.bg.done)) return;
       adapter.helper(rec, vnow(), ctx, function (found) {
-        if (cancelled) return;
+        if (cancelled) return false;              // not taken: the helper sends them again to the next one who asks
         if (found && found.length) { found.forEach(addLine); if (typeof Subs !== 'undefined' && Subs.fresh) liveTracks.forEach(function (t) { Subs.fresh(t); }); paint(); }
         if (!(rec.bg && rec.bg.done)) bgTimer = setTimeout(background, 2000);
       });

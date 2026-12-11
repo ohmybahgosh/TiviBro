@@ -616,6 +616,32 @@ ok('switching to a track mid-line reads the line still on screen (it started bef
     return quiet && fetchCallCount > before;
   })());
 
+  // An indexed file (Cues name each subtitle line) is watched by the helper too: with dialogue boost on a box the
+  // converter's reads run well ahead of the picture, while the reader's own small reads from a far server came
+  // back after each line was due (The Big Short on an onn 4K).  What the helper walked, the reader leaves.
+  ok('an indexed MKV asks the helper to watch the passing file, and skips what it walked', await (async () => {
+    const posts = [], oldNet = ctx.Net;
+    ctx.Net = { wrap: u => u, port: 47811, ctlFetch: (u, i) => { const b = JSON.parse(i.body); posts.push([u.replace(/^.*\/media\/subs\//, ''), b]);
+      const j = /scan$/.test(u) ? { key: 'k' } : { lines: { 7: [[11, 13, 'Hello'], [21, 23, 'Later']] }, covered: [[10, 30]], seen: 5000 };
+      return Promise.resolve({ json: () => Promise.resolve(j) }); } };
+    const cues = [{ timeSec: 11, clusterPos: 100, endSec: 13 }, { timeSec: 21, clusterPos: 200, endSec: 23 }, { timeSec: 31, clusterPos: 300, endSec: 33 }];
+    const rec = { size: 5e9, fetched: {}, index: { scan: false, segmentDataStart: 50, timecodeScale: 1e6, perTrackCues: [{ track: { number: 7, codecId: 'S_TEXT/UTF8' }, cues: cues }] } };
+    const ask = { demand: () => 'now', timing: () => null };
+    const got = [];
+    await new Promise(r => MkvSubs.MKV.helper(rec, 12, ask, r));
+    await new Promise(r => setTimeout(r, 0));
+    const before = JSON.stringify(rec.bg.since);
+    await new Promise(r => MkvSubs.MKV.helper(rec, 12, ask, () => { r(); return false; }));   // a seek cancelled the one who asked
+    await new Promise(r => setTimeout(r, 0));
+    const kept = JSON.stringify(rec.bg.since) === before;
+    await new Promise(r => MkvSubs.MKV.helper(rec, 12, ask, out => { got.push.apply(got, out || []); r(); }));
+    await new Promise(r => setTimeout(r, 0));
+    ctx.Net = oldNet;
+    const scan = posts[0] && posts[0][1];
+    return kept && rec.bg.since[7] === 2 && posts[2][1].since[7] === undefined && !rec.bg.done && scan && JSON.stringify(scan.clusters) === '[150,250,350]' && got.length === 2 && got[0].text === 'Hello' &&
+      rec.fetched['0:150'] && rec.fetched['0:250'] && !rec.fetched['0:350'];
+  })());
+
   if (fail) { console.log(fail + ' mkvsubs test(s) failed'); process.exit(1); }
   console.log('all mkvsubs tests passed');
 })();
