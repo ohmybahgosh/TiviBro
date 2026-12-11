@@ -35,6 +35,7 @@ fs.truncateSync(path.join(ROOT, 'Media/Movies/Loose.Film.2019.720p.mp4'), 9e8);
 put('Media/$RECYCLE.BIN/Old.2001.mkv', 'x');
 put('Media/readme.txt', 'x');
 put('guest/Clip.2020.mkv', 'y');
+put('guest311/Clip.2020.mkv', 'z');
 const SRC = { type: 'smb', server: 'nas.local', share: 'Media', folder: '/', user: 'tv', pass: 'pw', domain: '' };
 
 (async () => {
@@ -47,7 +48,7 @@ const SRC = { type: 'smb', server: 'nas.local', share: 'Media', folder: '/', use
 
   // ---------- shares, folders, check ----------
   const shares = await p((f) => Smb.shares(SRC, (e, l) => f({ e, l })));
-  ok('the disk shares on the server', !shares.e && shares.l.map((s) => s.name).sort().join() === 'Media,guest', shares);
+  ok('the disk shares on the server', !shares.e && shares.l.map((s) => s.name).sort().join() === 'Media,guest,guest311', shares);
   const top = await p((f) => Smb.list(SRC, '/', (e, l) => f({ e, l })));
   ok('a folder: names, folders, sizes, paths', !top.e && top.l.some((x) => x.name === 'Movies' && x.dir && x.path === '/Movies') && top.l.some((x) => x.name === 'readme.txt' && !x.dir && x.size === 1), top);
   const sub = await p((f) => Smb.list(SRC, '/Movies/Heat (1995)', (e, l) => f({ e, l })));
@@ -56,6 +57,17 @@ const SRC = { type: 'smb', server: 'nas.local', share: 'Media', folder: '/', use
   ok('the password never goes on the command line', !/\bpw\b/.test(logLine) && /ls nas\.local Media \/Movies\/Heat \(1995\)/.test(logLine), logLine.slice(-200));
   const bad = await p((f) => Smb.check(Object.assign({}, SRC, { pass: 'nope' }), (e) => f(e)));
   ok('a wrong password: login, in words', bad && bad.kind === 'login' && /user name and password/.test(Smb.failure(bad).message), bad && bad.kind);
+  // A NAS share open to guests that turns a guest away on SMB 3.1.1 (a Shield recording to it): asked again on 3.0.2,
+  // and every later run for that server goes there at once.
+  fs.writeFileSync(LOG, '');
+  const g1 = await p((f) => Smb.check({ type: 'smb', server: 'nas311', share: 'guest311', folder: '/' }, (e, r) => f({ e, r })));
+  const g2 = await p((f) => Smb.list({ type: 'smb', server: 'nas311', share: 'guest311', folder: '/' }, '/', (e, l) => f({ e, l })));
+  const gLog = fs.readFileSync(LOG, 'utf8').trim().split('\n');
+  ok('a guest refused on SMB 3.1.1 is let in on 3.0.2, then goes there at once', !g1.e && !g2.e && g2.l.some((x) => x.name === 'Clip.2020.mkv') && gLog.length === 3, { g1, gLog });
+  const g3 = await p((f) => Smb.check({ type: 'smb', server: 'nas311', share: 'guest311', folder: '/', user: 'tv', pass: 'pw' }, (e) => f(e)));
+  ok('a named login to the same server is left on the newest version', !g3, g3 && g3.kind);
+  const old = await p((f) => Smb.check(Object.assign({}, SRC, { server: 'oldnas' }), (e) => f(e)));
+  ok('a NAS that hangs up during the hello: said as maybe SMB1, not as permissions', old && old.kind === 'closed' && /SMB2 or SMB3/.test(Smb.failure(old).message), old && old.kind);
   const noShare = await p((f) => Smb.check(Object.assign({}, SRC, { share: 'Nope' }), (e) => f(e)));
   ok('a missing share: noshare', noShare && noShare.kind === 'noshare' && /no share by that name/.test(Smb.failure(noShare).message));
   const gone = await p((f) => Smb.list(SRC, '/Nope', (e) => f(e)));

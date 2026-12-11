@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* A stand-in for tivibro-smb (scripts/smb/tivibro-smb.c) for the helper's tests: the same commands, output
    and errors, reading a local folder instead of a share.  FAKE_SMB_ROOT holds one folder per share;
-   the login (stdin: user, password, domain) must be tv / pw, except on a share named "guest" (any login).
+   the login (stdin: user, password, domain) must be tv / pw, except on a share named "guest" (any login), and on
+   "guest311", which turns a guest away on SMB 3.1.1 unless TIVIBRO_SMB_DIALECT asks for an older one.
    FAKE_SMB_SLOW=ms waits that long before each answer; FAKE_SMB_LOG appends each command line to a file;
    FAKE_SMB_DOWN=a,b makes those servers unreachable (a server whose address changed); a share named "ro" is
    read only (writes say denied).
@@ -17,6 +18,10 @@ process.stdin.on('end', () => { input = Buffer.concat(chunks).toString('latin1')
 function main() {
   if (process.env.FAKE_SMB_LOG) fs.appendFileSync(process.env.FAKE_SMB_LOG, [cmd, server, share, rel, from, count].filter((x) => x !== undefined).join(' ') + '\n');
   const [user, pass] = input.split('\n');
+  if (server === 'oldnas') {   // an SMB1-only NAS: it hangs up during the hello, no status
+    process.stderr.write(JSON.stringify({ error: 'denied', status: '0x00000000', step: 'connect', detail: 'smb2_service failed with : Read from socket failed, remote closed connection.\n' }) + '\n');
+    return process.exit(2);
+  }
   if (/^nohost|:1$/.test(server) || String(process.env.FAKE_SMB_DOWN || '').split(',').indexOf(server) >= 0) return fail('unreachable');
   const root = process.env.FAKE_SMB_ROOT;
   if (cmd === 'shares') {
@@ -26,7 +31,12 @@ function main() {
   }
   const dir = path.join(root, share || '');
   if (!share || !fs.existsSync(dir)) return fail('noshare', '0xc00000cc');
-  if (share !== 'guest' && (user !== 'tv' || pass !== 'pw')) return fail('login', '0xc000006d');
+  // "guest311": a guest is turned away at the tree connect on SMB 3.1.1 (what Samba does to libsmb2), not on 3.0.2.
+  if (share === 'guest311' && !user && !process.env.TIVIBRO_SMB_DIALECT) {
+    process.stderr.write(JSON.stringify({ error: 'denied', status: '0xc0000022', step: 'connect', detail: 'Tree Connect failed with (0xc0000022) STATUS_ACCESS_DENIED. ' }) + '\n');
+    return process.exit(2);
+  }
+  if (share !== 'guest' && share !== 'guest311' && (user !== 'tv' || pass !== 'pw')) return fail('login', '0xc000006d');
   const inShare = (r) => path.join(dir, String(r || '').replace(/^\/+/, ''));
   const p = inShare(rel);
   if (cmd === 'check') return console.log(JSON.stringify({ ok: true, dialect: '3.1.1', maxRead: 8388608 }));

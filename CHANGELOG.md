@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Fix: recording and My media on a NAS share open to guests**: a share with no login was turned away on the newest SMB version; TiviBro now signs in to it the way it accepts.  An older NAS that only speaks SMB1 now says so instead of blaming the share's permissions.
 - **[All] Fix: a channel the TV's decoder refuses on TiviBro's player moves to the TV's own player**: after two refusals it switches by itself and remembers it, instead of flipping between MPEG-TS and HLS.
 - **[All] Fix: Automatic in a channel's Player menu really goes back to automatic**: after the TV's own player was chosen for a channel, Automatic kept starting it on that player.
 - **[LG webOS] Fix: the remote's Guide button opens TiviBro on every input**: on a rooted TV with The TV's Guide button turned on, it now works on HDMI and other inputs too, not only in apps.

@@ -92,7 +92,7 @@ function parts(source) {
   if (login.some(function (x) { return /[\r\n]/.test(x) || x.length > 400; })) return bad('login');
   var folder = cleanPath(s.folder || '/');
   if (folder === null) return bad('address');
-  return { server: server, share: share, folder: folder, login: login.join('\n') + '\n' };
+  return { server: server, share: share, folder: folder, login: login.join('\n') + '\n', guest: !str(s.user) };
 }
 
 /* ---------- the program ---------- */
@@ -192,17 +192,41 @@ function errorFrom(code, stderr) {
   var e = new Error(j && j.detail ? j.detail : 'exit ' + code);
   e.kind = j && j.error ? j.error : 'other';
   e.status = j && j.status;
+  // The server hanging up while TiviBro says hello, with no status: what an SMB1-only NAS does (libsmb2 called it
+  // "denied", and the message sent people to the share's permissions).
+  if (j && j.step === 'connect' && j.status === '0x00000000' && /remote closed connection/i.test(str(j.detail))) e.kind = 'closed';
   return e;
 }
-/* One short run: cb(err, rows), rows being the JSON lines it printed.  Stopped after RUN_MS, and its
-   output is capped (a folder of a few thousand files is well under it). */
+/* Guests on SMB 3.1.1 (a Shield recording to a NAS share open to guests): libsmb2's guest session can't sign
+   the 3.1.1 tree connect, so Samba answers ACCESS_DENIED although the share lets guests in.  The same login on 3.0.2
+   works.  A guest refused that way is asked once more on 3.0.2, and the server is remembered for the rest of the
+   helper's life, so every later run (reads and recordings too) goes straight there. */
+var guest302 = {};
+function spawnOpts(p, stdio) {
+  var o = { stdio: stdio };
+  if (p && p.guest && guest302[p.server] && !process.env.TIVIBRO_SMB_DIALECT) o.env = Object.assign({}, process.env, { TIVIBRO_SMB_DIALECT: '3.0.2' });
+  return o;
+}
 function run(p, args, cb, input) {
+  runOnce(p, args, function (e, rows) {
+    if (!e || e.kind !== 'denied' || !p.guest || guest302[p.server] || e.status !== '0xc0000022' || !/^Tree Connect/.test(e.message)) return cb(e, rows);
+    guest302[p.server] = true;
+    runOnce(p, args, function (e2, rows2) {
+      if (e2) delete guest302[p.server];
+      else log({ lv: 'info', event: 'smb guest on SMB 3.0.2', server: hostKey(p.server) });
+      cb(e2, rows2);
+    }, input);
+  }, input);
+}
+/* One short run of the program: cb(err, rows), rows being the JSON lines it printed.  Stopped after RUN_MS, and its
+   output is capped (a folder of a few thousand files is well under it). */
+function runOnce(p, args, cb, input) {
   program(function (e, prog) {
     if (e) { e.kind = e.kind || 'program'; return cb(e); }
     slot(function (free) {
       var child, out = [], outLen = 0, err = '', done = false, timer;
       function finish(e2, rows) { if (done) return; done = true; clearTimeout(timer); free(); cb(e2, rows); }
-      try { child = cp.spawn(prog, args, { stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e3) { return finish(e3); }
+      try { child = cp.spawn(prog, args, spawnOpts(p, ['pipe', 'pipe', 'pipe'])); } catch (e3) { return finish(e3); }
       timer = setTimeout(function () { try { child.kill('SIGKILL'); } catch (x) {} finish(bad('timeout')); }, RUN_MS);
       child.stdout.on('data', function (d) { outLen += d.length; if (outLen > OUT_MAX) { try { child.kill('SIGKILL'); } catch (x) {} return finish(bad('other')); } out.push(d); });
       child.stderr.on('data', function (d) { if (err.length < ERR_MAX) err += d; });
@@ -297,7 +321,7 @@ function reader(source, file) {
         if (e) return cb(e);
         while (reads.length >= MAX_READS) { try { reads.shift().kill('SIGKILL'); } catch (x) {} }
         var child, err = '';
-        try { child = cp.spawn(prog, ['cat', p.server, p.share, f, String(start), String(end - start + 1)], { stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e2) { return cb(e2); }
+        try { child = cp.spawn(prog, ['cat', p.server, p.share, f, String(start), String(end - start + 1)], spawnOpts(p, ['pipe', 'pipe', 'pipe'])); } catch (e2) { return cb(e2); }
         child._file = f; reads.push(child);
         var last = Date.now(), idle = setInterval(function () { if (Date.now() - last > READ_IDLE_MS) { try { child.kill('SIGKILL'); } catch (x) {} } }, Math.min(15000, READ_IDLE_MS));
         child.stdout.on('data', function () { last = Date.now(); });
@@ -370,7 +394,7 @@ function writer(source, file, onFail, from) {
   else program(function (e, prog) {
     if (e) return fail(e);
     if (failed) return;
-    try { child = cp.spawn(prog, ['put', p.server, p.share, f, String(Math.max(0, Math.floor(+from || 0)))], { stdio: ['pipe', 'ignore', 'pipe'] }); } catch (e2) { return fail(e2); }
+    try { child = cp.spawn(prog, ['put', p.server, p.share, f, String(Math.max(0, Math.floor(+from || 0)))], spawnOpts(p, ['pipe', 'ignore', 'pipe'])); } catch (e2) { return fail(e2); }
     child.on('error', function (e3) { fail(e3); });
     child.stderr.on('data', function (d) { if (err.length < ERR_MAX) err += d; });
     child.stdin.on('error', function () {});
@@ -415,6 +439,7 @@ var MESSAGES = {
   timeout: 'The server took too long to answer.',
   signing: 'The server only lets signed-in users in: guests can\'t sign their connection.  Enter a user name and password.',
   smb1: 'This server only speaks SMB1, which is unsafe and not supported.  Turn on SMB2 or SMB3 on it.',
+  closed: 'The server hung up as TiviBro signed in.  An older NAS may only speak SMB1, which TiviBro doesn\'t: turn on SMB2 or SMB3 in its file sharing settings.',
   full: 'The share is full.',
   exists: 'There\'s already a file by that name on the share.',
   address: 'That isn\'t a server name or address TiviBro can use.',
