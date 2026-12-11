@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Fix: no more boxes in place of symbols**: the arrow by a show's recordings, the dots, hearts and a few other marks now come with TiviBro's own symbol font, so TVs whose fonts lack them draw them too.
+
 ## 0.6.0 (alpha 304, 2026-12-10)
 
 Pre-release: expect rough edges, and keep a backup before installing.

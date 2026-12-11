@@ -1,7 +1,7 @@
 symbols.woff: TiviBro Symbols
 
 A small subset of DejaVu Sans (https://dejavu-fonts.github.io), renamed as the licence requires.
-It holds only the symbols TiviBro shows (arrows, triangles, stars, ticks), for TVs whose own
+It holds only the symbols TiviBro shows (arrows, triangles, dots, stars, hearts, ticks, box lines), for TVs whose own
 fonts lack them.  DejaVu changes are in the public domain; the Bitstream Vera licence follows.
 
 Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved.

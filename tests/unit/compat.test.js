@@ -137,6 +137,31 @@ ok('compat.js marks <html class="nogap"> when flex gap does not work', /\bnogap\
   ok('webOS version from the engine: 4, 5, 6, 22, 23, 24, 25, 26, and newer engines count as 26', got.join() === '4,5,6,22,23,24,25,26,26', got.join());
   ok('a desktop browser is not mistaken for webOS', ctx.Caps.webosVersion('Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0.0.0 Safari/537.36') === 0);
 }
+/* The characters a WOFF font has: its cmap's format 4 subtable (the Basic Multilingual Plane), read straight from
+   the file's table directory, each table inflated when the font stores it compressed. */
+function woffChars(buf) {
+  const zlib = require('zlib'), n = buf.readUInt16BE(12), out = new Set();
+  let cmap = null;
+  for (let i = 0; i < n; i++) {
+    const at = 44 + i * 20, tag = buf.toString('latin1', at, at + 4), off = buf.readUInt32BE(at + 4), comp = buf.readUInt32BE(at + 8), orig = buf.readUInt32BE(at + 12);
+    if (tag === 'cmap') cmap = comp < orig ? zlib.inflateSync(buf.slice(off, off + comp)) : buf.slice(off, off + orig);
+  }
+  if (!cmap) return out;
+  for (let t = 0; t < cmap.readUInt16BE(2); t++) {
+    const sub = cmap.readUInt32BE(4 + t * 8 + 4);
+    if (cmap.readUInt16BE(sub) !== 4) continue;
+    const segs = cmap.readUInt16BE(sub + 6) / 2, ends = sub + 14, starts = ends + segs * 2 + 2, deltas = starts + segs * 2, ranges = deltas + segs * 2;
+    for (let s = 0; s < segs; s++) {
+      const end = cmap.readUInt16BE(ends + s * 2), start = cmap.readUInt16BE(starts + s * 2), delta = cmap.readInt16BE(deltas + s * 2), ro = cmap.readUInt16BE(ranges + s * 2);
+      for (let c = start; c <= end && c !== 0xffff; c++) {
+        const g = ro ? cmap.readUInt16BE(ranges + s * 2 + ro + (c - start) * 2) : (c + delta) & 0xffff;
+        if (g) out.add(c);
+      }
+    }
+    return out;
+  }
+  return out;
+}
 // Symbols (↺ ★ ▶ ✓) for TVs whose fonts lack them, and no emoji-only symbols in what the app shows.
 {
   const css = fs.readFileSync(path.join(ROOT, 'app/css/app.css'), 'utf8');
@@ -145,6 +170,13 @@ ok('compat.js marks <html class="nogap"> when flex gap does not work', /\bnogap\
   const shown = files('app/js').map(f => strip(fs.readFileSync(path.join(ROOT, f), 'utf8'))).join('\n') + fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   const emoji = shown.match(/[\u23e9-\u23fa\u2b50\u2705\u274c]|\ud83c[\udc00-\udfff]|\ud83d[\udc00-\udfff]/g) || [];
   ok('no emoji-only symbols on screen (old TVs show boxes)', !emoji.length, emoji.slice(0, 5).join(' '));
+  // Every symbol the app shows from the font's ranges is in the font (discussion #36: Recordings' ▸ was a box on
+  // ich0x's TV).  names.js and tidy.js only match symbols in provider names, to take them out.
+  const inFont = woffChars(fs.readFileSync(path.join(ROOT, 'app/fonts/symbols.woff')));
+  const range = /[\u2022\u2039\u203a\u2190-\u21ff\u2212\u2261\u2500-\u27bf]/g;
+  const drawn = files('app/js').filter(f => !/(^|\/)(names|tidy)\.js$/.test(f)).map(f => strip(fs.readFileSync(path.join(ROOT, f), 'utf8'))).join('\n') + css;
+  const lacking = Array.from(new Set(drawn.match(range) || [])).filter(c => !inFont.has(c.charCodeAt(0)));
+  ok('every symbol shown is in the fallback font', !lacking.length, lacking.join(' '));
 }
 // The helper accepts sloppy provider replies on Node 12+ (tests/unit/proxy-lenient.test.js checks it works).
 ok('helper asks Node for its lenient HTTP parser', /insecureHTTPParser:\s*true/.test(proxySrc));
