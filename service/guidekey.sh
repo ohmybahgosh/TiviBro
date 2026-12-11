@@ -1,8 +1,8 @@
 #!/bin/sh
 # The remote's Guide button opens TiviBro (Settings > Remote and buttons > The TV's Guide button).  Rooted TVs only,
 # run as root by the helper through the Homebrew Channel.  The button belongs to the TV: webOS opens its own guide
-# (com.webos.app.livemenu, launched with reason "hotKey") before any app hears it.  The watcher below follows the
-# TV's app events and, when that happens, closes LG's guide and opens TiviBro on its guide.  Nothing of LG's is
+# (com.webos.app.livemenu) before any app hears it.  The watcher (guidekey-watch.js, or the app events alone below
+# on a TV without Node) closes LG's guide and opens TiviBro on its guide, on every input.  Nothing of LG's is
 # changed on disk; a boot hook in the Homebrew Channel's init.d starts the watcher again after a restart.
 #
 #   install   the boot hook, and the watcher started now          remove   the hook gone, the watcher stopped
@@ -22,7 +22,7 @@ old() {
   [ -z "$R" ] && pkill -f "[g]uide-tivibro.sh" 2>/dev/null
   rm -f $R/tmp/guide-tivibro.pid
 }
-stop() { [ -f $PIDFILE ] && kill "$(cat $PIDFILE)" 2>/dev/null; [ -z "$R" ] && pkill -f "[g]uidekey.sh run" 2>/dev/null; rm -f $PIDFILE; }
+stop() { [ -f $PIDFILE ] && kill "$(cat $PIDFILE)" 2>/dev/null; [ -z "$R" ] && pkill -f "[g]uidekey.sh run" 2>/dev/null; [ -z "$R" ] && pkill -f "[g]uidekey-watch.js" 2>/dev/null; rm -f $PIDFILE; }
 
 case "$1" in
 install)
@@ -47,7 +47,13 @@ run)
   echo $$ > $PIDFILE
   [ -f $LOG ] && [ "$(wc -c < $LOG)" -gt 100000 ] && : > $LOG
   echo "$(date '+%m-%d %H:%M:%S') watching" >> $LOG
+  WATCH="$(dirname "$SELF")/guidekey-watch.js"
   while [ -f "$SELF" ] && [ -f $HOOK ]; do
+    # The key watcher in Node (every input: it reads the remote's presses too), when the TV has Node and it's there.
+    if [ -x /usr/bin/node ] && [ -f "$WATCH" ]; then
+      TIVIBRO_GK_HOOK=$HOOK TIVIBRO_GK_LOG=$LOG /usr/bin/node "$WATCH"
+      sleep 2; continue
+    fi
     luna-send -i luna://com.webos.service.applicationmanager/getAppLifeEvents '{"subscribe":true}' 2>/dev/null |
     while read -r line; do
       case "$line" in *'"event":"launch"'*'"appId":"'$LGGUIDE'"'*'"reason":"hotKey"'*) ;; *) continue ;; esac

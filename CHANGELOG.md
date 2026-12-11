@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] Fix: the remote's Guide button opens TiviBro on every input**: on a rooted TV with The TV's Guide button turned on, it now works on HDMI and other inputs too, not only in apps.
 - **[All] Fix: no more boxes in place of symbols**: the arrow by a show's recordings, the dots, hearts and a few other marks now come with TiviBro's own symbol font, so TVs whose fonts lack them draw them too.
 
 ## 0.6.0 (alpha 304, 2026-12-10)
