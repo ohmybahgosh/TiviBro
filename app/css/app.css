@@ -1973,6 +1973,13 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .wx-clock{margin-left:.7em}
 .saver .sv-wx{margin-top:10px;font-size:34px;opacity:.85}
 .saver .sv-wx:empty{display:none}
+/* The clock's smaller lines over bright pictures (the aurora's cyan, a sunlit horizon): a soft dark halo and nearly full
+   white, so the date, am/pm and weather stay readable on any look.  Glass and the teams' heading sit on their own
+   panels and keep their plain text. */
+.saver .sv-date,.saver .sv-wx,.saver .sv-time small{text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.5),0 0 30px rgba(0,0,0,.35)}
+.saver .sv-date{opacity:.92}.saver .sv-wx{opacity:.95}.saver .sv-time small{opacity:.9}
+.saver .sv-time{text-shadow:0 2px 6px rgba(0,0,0,.35),0 4px 40px rgba(0,0,0,.45)}
+.saver .sv-glass .sv-date,.saver .sv-glass .sv-wx,.saver .sv-glass .sv-time small,.saver .sv-bhead .sv-date,.saver .sv-bhead .sv-wx,.saver .sv-bhead .sv-time small{text-shadow:none}
 .saver .sv-move.small .sv-wx{font-size:22px}
 /* The bouncing logo's clock: a small one that changes corner every five minutes. */
 @keyframes svCorner{0%,24%{transform:translate(0,0)}25%,49%{transform:translate(1180px,0)}50%,74%{transform:translate(1180px,-720px)}75%,100%{transform:translate(0,-720px)}}
