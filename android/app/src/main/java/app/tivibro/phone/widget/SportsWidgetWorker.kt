@@ -117,10 +117,23 @@ class SportsWidgetWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
             val f = file(ctx, url)
             if (f.exists()) return
             runCatching {
-                val b = URL(url).openStream().use { BitmapFactory.decodeStream(it) } ?: return
+                val bytes = URL(url).openStream().use { it.readBytes() }
+                val b = decodeNear(bytes, 160) ?: return
                 val s = Bitmap.createScaledBitmap(b, 160, 160, true)      // sharp at the Spotlight's 56dp
                 f.outputStream().use { s.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                if (s !== b) b.recycle()
             }
+        }
+        /* A logo decoded at about the size it's kept at, not its full size: ESPN's are 500 px or more, and a full
+           decode took several times the memory the 160 px copy needs (Play's bitmap memory note).  The largest power
+           of two that keeps both sides at [px] or more. */
+        internal fun decodeNear(bytes: ByteArray, px: Int): Bitmap? {
+            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+            if (o.outWidth <= 0 || o.outHeight <= 0) return null
+            var n = 1
+            while (o.outWidth / (n * 2) >= px && o.outHeight / (n * 2) >= px) n *= 2
+            return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = n })
         }
         /** A logo kept by [logo], or null. */
         fun logoBitmap(ctx: Context, url: String): Bitmap? = file(ctx, url).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }

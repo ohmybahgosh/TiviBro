@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Phone app] Sports widget: team logos read with less memory**: a new team's logo is decoded at about the widget's size instead of its full size.
 - **[All] Fix: a far Plex server's movie that runs dry switches to reading ahead the first time**: the switch from the TV's player to the helper could fail as the TV let go of the old stream, and the movie went back to playing as it was and ran dry again.
 
 ## 0.6.0 (alpha 303, 2026-12-10)
