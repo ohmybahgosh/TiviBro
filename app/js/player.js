@@ -2223,8 +2223,10 @@ var Player = (function () {
     // A movie the TV refused as it is (rescue()): playing it as it is again can't work; say what it holds instead.
     if (cur.rescued && !conv.played) { Log.warn('player', 'Converted stream did not start either (' + why + ')'); cur.conv = null; return giveUp(my); }
     /* The TV's decoders still held by the player before (issue #233: HLS gave way to the converted stream within a
-       second, and webOS said it had no SourceBuffer left): once, a moment later, before giving up the conversion. */
-    if (/limit of SourceBuffer/i.test(why) && !conv.sbRetry) {
+       second, and webOS said it had no SourceBuffer left; a far Plex server's movie switched from the TV's player to
+       the helper's read-ahead, and webOS closed the new stream's SourceBuffer as it let the old one go): once, a
+       moment later, before giving up the conversion. */
+    if (/limit of SourceBuffer|removed from the parent media source/i.test(why) && !conv.sbRetry) {
       conv.sbRetry = true;
       Log.info('player', 'The TV\'s decoders were still busy with the player before; starting the converted sound again in a moment');
       teardown();

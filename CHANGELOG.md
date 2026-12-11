@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Fix: a far Plex server's movie that runs dry switches to reading ahead the first time**: the switch from the TV's player to the helper could fail as the TV let go of the old stream, and the movie went back to playing as it was and ran dry again.
+
 ## 0.6.0 (alpha 303, 2026-12-10)
 
 Pre-release: expect rough edges, and keep a backup before installing.
