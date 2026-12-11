@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 304, 2026-12-10)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 304
+
 - **[All] Fix: a movie's own subtitles keep up with dialogue boost on**: with the sound going through the converter, each line of an MKV's subtitles could arrive after it was due from a far server, so most never showed.  The lines now come from the converter's own reads, well ahead of the picture, and none are lost when a seek or restart lands mid-read.
 - **[Phone app] Sports widget: team logos read with less memory**: a new team's logo is decoded at about the widget's size instead of its full size.
 - **[All] Fix: a far Plex server's movie that runs dry switches to reading ahead the first time**: the switch from the TV's player to the helper could fail as the TV let go of the old stream, and the movie went back to playing as it was and ran dry again.
