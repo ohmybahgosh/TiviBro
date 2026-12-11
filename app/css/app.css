@@ -633,7 +633,9 @@ body.nav-hidden .sidenav,body.full .sidenav{visibility:hidden}
 /* The loading screen (app.js loading): the logo, large, and its line centred on the whole screen, on black like the
    launch image (img/splash.png) before it. */
 .setup.loadscreen{background:#000;padding:0;display:block;text-align:center}
-.setup.loadscreen p.lead{position:fixed;left:0;right:0;top:760px;margin:0 auto;max-width:1300px}
+.setup.loadscreen .loadlines{position:fixed;left:0;right:0;top:760px}
+.setup.loadscreen .loadlines p.lead{margin:0 auto 14px;max-width:1300px}
+.setup.loadscreen .loadlines p.lead+p.lead{font-size:24px;opacity:.8}
 .sidenav .tabs{display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-height:0;overflow:hidden;position:relative}
 /* More screens than fit: the list scrolls with the focus (views.js navScroll), and fades at an edge with more past it. */
 .sidenav .tabs.more-up{-webkit-mask-image:linear-gradient(transparent,#000 46px);mask-image:linear-gradient(transparent,#000 46px)}

@@ -386,8 +386,14 @@ var App = (function () {
     setupEl.classList.add('loadscreen');      // centred on the whole screen, not the set-up screen's column (discussion #36)
     setupEl.innerHTML = '';
     var lb = U.el('img', 'loadlogo'); lb.src = 'img/splash-logo.png'; lb.alt = 'TiviBro'; setupEl.appendChild(lb);
-    setupEl.appendChild(U.el('p', 'lead', text));
+    // The lines under the logo stack in one box (discussion #36: "Loading…" and "Press Back to stop." were each placed
+    // at the same spot, and on a first start they were drawn over each other).
+    loadLines = U.el('div', 'loadlines'); setupEl.appendChild(loadLines);
+    loadLines.appendChild(U.el('p', 'lead', text));
   }
+  var loadLines = null;
+  // One more line under the loading screen's, below the others.
+  function loadLine(text) { (loadLines && setupEl.contains(loadLines) ? loadLines : setupEl).appendChild(U.el('p', 'lead', text)); }
 
   /* ---------- start ---------- */
   var tourNext = false;     // the first playlist came from a phone or computer: show the set-up tour once it loads
@@ -900,7 +906,7 @@ var App = (function () {
       }
       // Downloading the list: Back offers to stop (a list that is too big, or a server that never answers).
       busyStart(p, 'loading');
-      setupEl.appendChild(U.el('p', 'lead', 'Press Back to stop.'));
+      loadLine('Press Back to stop.');
       UI.setHandler(function (a) { if (a === 'back') askStop(p); return true; });
       return Source.load(p).then(function (data) {
         if (data.fixed) Store.upsertPlaylist(adopt(p, data));

@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Fix: the loading screen's lines no longer overlap**: on a first start, "Loading…" and "Press Back to stop." were drawn over each other; they now sit one under the other.
 - **[All] Screensaver text easier to read on bright looks**: the date, am/pm and weather get a soft shadow, so they stand out over the aurora's bright colours and other light pictures.
 - **[All] Clearer button on the subscription warning**: "Not for this playlist" is now "Don't remind me again" (it comes back once the subscription is renewed).
 
