@@ -112,6 +112,23 @@ const before = t.made.length;
 t.run(1000);
 ok('and reconnects by itself', t.made.length === before + 1 && t.last().kind === 'ts');
 
+// ---- issue #346: the TV's decoder refusing TiviBro's player twice sends a channel to the TV's own player ----
+{
+  const d = setup(), ch = { n: 'HEVC channel', k: 'k346', url: 'http://p/live/u/p/346.ts' };
+  d.P.play(ch); d.feed(0, 30); d.run(3000);
+  d.video.error = { code: 3 }; d.last().h.err('MediaError', 'MediaMSEError', { msg: 'The HTMLMediaElement.error attribute is not null.' }); d.run(1500);
+  ok('#346: one decoder refusal is a reconnect on TiviBro\'s player', d.last().kind === 'ts', d.made.map(x => x.kind).join(','));
+  d.video.error = null; d.feed(0, 30); d.run(3000);
+  d.video.error = { code: 3 }; d.last().h.err('MediaError', 'MediaMSEError', { msg: 'The HTMLMediaElement.error attribute is not null.' }); d.run(1500);
+  ok('#346: the second goes to the TV\'s own player', d.logs.some(l => /decoder refused this channel twice/.test(l)) && /with native engine/.test(d.logs[d.logs.length - 1]), d.made.map(x => x.kind).join(',') + ' ' + d.logs.slice(-4).join(' | '));
+  // Hold OK > Player: the TV's own player chosen, then Automatic again forgets what played the channel.
+  const m = setup({ memo: {} });
+  m.ctx.PlayMemo.worked(ch, 'native', 'ts');
+  const learnt = m.ctx.PlayMemo.get(ch).engine;
+  m.P.setChannelEngine(ch, 'native'); m.P.setChannelEngine(ch, '');
+  ok('#346: Automatic again forgets the TV player it learnt', learnt === 'native' && m.ctx.PlayMemo.get(ch).engine === '', learnt + ' ' + JSON.stringify(m.ctx.PlayMemo.get(ch)));
+}
+
 // ---- issue #215: an engine's error that comes after the player stopped is ignored, not an uncaught TypeError ----
 {
   const t2 = setup();

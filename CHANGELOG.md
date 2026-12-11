@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Fix: a channel the TV's decoder refuses on TiviBro's player moves to the TV's own player**: after two refusals it switches by itself and remembers it, instead of flipping between MPEG-TS and HLS.
+- **[All] Fix: Automatic in a channel's Player menu really goes back to automatic**: after the TV's own player was chosen for a channel, Automatic kept starting it on that player.
 - **[LG webOS] Fix: the remote's Guide button opens TiviBro on every input**: on a rooted TV with The TV's Guide button turned on, it now works on HDMI and other inputs too, not only in apps.
 - **[All] Fix: no more boxes in place of symbols**: the arrow by a show's recordings, the dots, hearts and a few other marks now come with TiviBro's own symbol font, so TVs whose fonts lack them draw them too.
 

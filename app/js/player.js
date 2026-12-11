@@ -997,6 +997,20 @@ var Player = (function () {
       if (kind === 'dash' && detail) cur.dashWhy = String(detail.message || detail).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
       if (conv && !st.started && !conv.played) return convFailed(myToken, kind + ' ' + type + ': ' + detail);
       Log.warn('player', kind + ' engine ' + type + ' error: ' + (detail && detail.message ? detail.message : detail) + (st.started ? '' : ' (before first frame)') + '  ' + cur.url);
+      /* The TV's decoder refused what TiviBro's player fed it (the video element itself in error: "The
+         HTMLMediaElement.error attribute is not null", issue #346's HEVC channels, which play on the TV's own player).
+         Switching between MPEG-TS and HLS doesn't help when it's the picture the decoder can't take: twice in three
+         minutes on a channel that has played (not a provider error), it goes to the TV's own player, and that is remembered
+         for it (playmemo.js). */
+      if (!http && cur.everPlayed && decodeRefused(kind) && cur.live && !cur.timeshift && !cur.tshift && !channelEngine(cur.ch) && engineOk('native') && !syncing() && !boxOn()) {
+        var dnow = Date.now();
+        cur.decodeErrs = (cur.decodeErrs || []).filter(function (x) { return dnow - x < 180000; }); cur.decodeErrs.push(dnow);
+        if (cur.decodeErrs.length >= 2) {
+          Log.info('player', 'The TV\'s decoder refused this channel twice on TiviBro\'s player; switching to the TV\'s own player');
+          cur.decodeErrs = []; cur.noSwap = true; cur.swapFrom = null; cur.retries = 0;
+          useEngine('native'); return start(myToken);
+        }
+      }
       // The server answered with an error before any video.  Twice is worth a quick retry (a
       // connection limit while the last channel hangs up clears in a second or two); after that
       // the next pipeline gets a go rather than a minute of retries on a dead link.
@@ -1683,7 +1697,7 @@ var Player = (function () {
         lastPlay[plKey(cur && cur.ch)] = now;
         Log.info('player', 'Playing after ' + (now - st.at) + 'ms with ' + ahead.toFixed(1) + 's buffered' + (ahead < p.prebuffer ? ' (prebuffer timed out)' : '') + (video.videoHeight ? ', ' + video.videoWidth + 'x' + video.videoHeight : '') +
           (cur.dataMs ? ' (first data ' + cur.dataMs + 'ms, first picture ' + (cur.picMs || cur.dataMs) + 'ms)' : ''));
-        if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo) { PlayMemo.worked(cur.ch, st.kind, cur.usual); PlayMemo.started(memoHost()); }
+        if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo) { if (!channelEngine(cur.ch)) PlayMemo.worked(cur.ch, st.kind, cur.usual); PlayMemo.started(memoHost()); }
         if (bf.length && video.currentTime < first && !cur.startAt) { try { video.currentTime = first + 0.05; } catch (e) {} }
         st.growAt = now;
         if (!cur.live) { st.from = cur.startAt || cur.pos || 0; st.playMs = 0; }
@@ -2348,11 +2362,20 @@ var Player = (function () {
     try { if (video && video.volume !== g) video.volume = g; } catch (e) {}
     if (boxOn() && typeof Platform !== 'undefined' && Platform.box && Platform.box.volume) Platform.box.volume(g);
   }
+  /* Back to Automatic forgets what played the channel before too (issue #346: after the TV's own player was
+     chosen, Automatic kept starting on it, since that is what had played it).  A chosen player isn't learnt either
+     (the worked() call when it starts playing). */
   function setChannelEngine(ch, v) {
     if (!ch) return;
     var m = Store.edits.engineFor || (Store.edits.engineFor = {});
-    if (v === 'native' || v === 'mse') m[ch.k] = v; else delete m[ch.k];
+    if (v === 'native' || v === 'mse') m[ch.k] = v; else { delete m[ch.k]; if (window.PlayMemo) PlayMemo.worked(ch, '', ''); }
     Store.saveEdits();
+  }
+  // TiviBro's own player's video element in error (the TV's decoder refused the stream), not a network problem.
+  function decodeRefused(kind) {
+    if (kind === 'native' || !video) return false;
+    var e = video.error;
+    return !!(e && (e.code === 3 || e.code === 4));
   }
   function streamFormat(ch) { var m = ch && Store.edits.streamFmt; return m && (m[ch.k] === 'hls' || m[ch.k] === 'ts') ? m[ch.k] : ''; }
   function setStreamFormat(ch, v) {
