@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 307, 2026-12-11)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 307
+
 - **[All] Large text is a real step up, and there's a new Extra large** (discussion #362).  Settings > Appearance > Text size now makes the guide, the channel lists and the info bar bigger together, with taller rows so nothing overlaps and brighter grey text.  Narrow guide cells show only the start time when the range won't fit.
 - **[Phone app] Backups can set Extra large text too.**  The backup settings on the phone offer the new size.
 - **[All] "Movie details and posters added" follows its switch.**  Turning off Settings > Notifications > Show matches in My media now quiets the movies' message too, not just the shows'.
