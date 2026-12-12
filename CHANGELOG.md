@@ -4,8 +4,14 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Fewer hiccups on channels whose timestamps skip** (issue #346): when the picture reaches the end of a piece and the next one is already waiting just ahead, TiviBro's player hops to it at once, instead of after a half-second stop.  Seen every 10 seconds on some HEVC channels.
+## 0.6.0 (alpha 309, 2026-12-12)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 309
+
 - **[All] Guides found by channel name in any alphabet** (issue #370): names in Cyrillic, Greek, Arabic and other scripts keep their letters when matched to a guide, so "НТВ +4" no longer gets "ТНТ4"'s programmes.  A time shift like "+1" stays part of the name, every name a guide gives a channel counts, and a name two guide channels share is left for you to assign rather than guessed.
+- **[All] Fewer hiccups on channels whose timestamps skip** (issue #346): when the picture reaches the end of a piece and the next one is already waiting just ahead, TiviBro's player hops to it at once, instead of after a half-second stop.  Seen every 10 seconds on some HEVC channels.
 - **[All] Channel lists are easier to read at a glance** (discussion #362): on the Channels screen and the list over fullscreen video, channel names are bold, what's on is in the theme's accent colour, and the playing channel has an outline as well as its dot.
 - **[All] Update channel: Beta or Alpha.**  Settings > System > Update channel replaces Include test versions.  Beta gets tested builds that change less often; Alpha gets every new build as it comes out.  It starts on the kind of build you are running, so alpha testers stay on Alpha, and boxes follow it too.  Problem reports say which channel they came from.
 - **[All] The hints bar reads clearly over the side menu on light themes**: it gets its own dark band, instead of white text over a light page under the menu's shade (Paper).
@@ -13,9 +19,7 @@
 
 ## 0.6.0 (alpha 308, 2026-12-12)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 308
+### In alpha 308
 
 - **[All] The channel list over fullscreen video follows Text size** (discussion #368): at Large and Extra large its rows, names and width grow like the Channels screen's.
 - **[All] Fix: assigning a guide to a second channel while the first one's guide loads no longer drops it** (discussion #36): the second waits for the first load to finish, then loads.
