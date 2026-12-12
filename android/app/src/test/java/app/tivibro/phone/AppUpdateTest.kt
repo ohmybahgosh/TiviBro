@@ -48,6 +48,20 @@ class AppUpdateTest {
         assertEquals("0.6.0-alpha.278", box.version); assertEquals("t278", box.apk)
         assertNull(AppUpdate.pick(JSONArray("""[{"tag_name":"v0.6.0-alpha.277","assets":[{"name":"tivibro-phone-0.6.0-alpha.277.apk"}]}]"""), tv = true))
     }
+    @Test fun updateChannels() {
+        // Alpha takes every build, Beta betas and full releases, Release full releases only; the build running decides
+        // when nothing was picked.  After the beta cut, main's alphas are on the next version line (0.8.0-alpha.N).
+        val list = JSONArray("""[
+          {"tag_name":"v0.8.0-alpha.320","assets":[{"name":"tivibro-phone-0.8.0-alpha.320.apk","browser_download_url":"a"}]},
+          {"tag_name":"v0.7.0-beta.2","assets":[{"name":"tivibro-phone-0.7.0-beta.2.apk","browser_download_url":"b"}]},
+          {"tag_name":"v0.6.0","assets":[{"name":"tivibro-phone-0.6.0.apk","browser_download_url":"r"}]}]""")
+        assertEquals("a", AppUpdate.pick(list, tv = false, channel = "alpha")!!.apk)
+        assertEquals("b", AppUpdate.pick(list, tv = false, channel = "beta")!!.apk)
+        assertEquals("r", AppUpdate.pick(list, tv = false, channel = "release")!!.apk)
+        assertEquals("alpha", AppUpdate.channelOf("0.6.0-alpha.308"))
+        assertEquals("beta", AppUpdate.channelOf("0.7.0-beta.1"))
+        assertEquals("release", AppUpdate.channelOf("0.7.0"))
+    }
     @Test fun testBuildsNeverAsk() { assertNull(AppUpdate.check("0.1.0-dev")) }
     @Test fun picksSizeAndDigest() {
         val list = JSONArray("""[

@@ -45,15 +45,22 @@ var Update = (function () {
     return 0;
   }
   function isPre(v) { var p = parse(v); return !!(p && p.pre.length); }
+  // 'alpha', 'beta' (rc counts as beta) or '' for a full release.
+  function stage(v) { var p = parse(v), k = p && p.pre.length ? String(p.pre[0]) : ''; return k === 'rc' ? 'beta' : k === 'alpha' || k === 'beta' ? k : k ? 'alpha' : ''; }
+  /* Update channels (beta-plan section 8): Alpha takes every build, Beta takes betas and full releases, Release only
+     full releases.  Once the first beta is cut, main's alphas move to the next version line (0.8.0-alpha.N over
+     0.7.0-beta.N), so on Alpha a beta never reads as newer than the alpha it came from. */
+  function takes(tag, ch) { var k = stage(tag); return ch === 'alpha' || !k || (ch === 'beta' && k === 'beta'); }
   function current() { return window.TIVIBRO_VERSION || '0.0.0'; }
 
   // Newest usable release from a GitHub API list: no drafts, pre-releases only when wanted, and it
   // must carry the Homebrew manifest (that is where the IPK's hash lives).
-  function pick(list, wantPre) {
+  function pick(list, ch) {
     var best = null;
+    if (typeof ch === 'boolean') ch = ch ? 'alpha' : 'release';      // older callers: test versions on or off
     (list || []).forEach(function (r) {
       if (!r || r.draft || !parse(r.tag_name)) return;
-      if ((r.prerelease || isPre(r.tag_name)) && !wantPre) return;
+      if (!takes(r.tag_name, ch)) return;
       var man = (r.assets || []).filter(function (a) { return /\.manifest\.json$/.test(a.name); })[0];
       var ipk = (r.assets || []).filter(function (a) { return /\.ipk$/.test(a.name); })[0];
       if (!man || !ipk) return;
@@ -80,7 +87,17 @@ var Update = (function () {
 
   /* ---------- settings and cache ---------- */
   function S() { return Store.settings; }
-  function wantPre() { var s = S(); return s.updatePre != null ? !!s.updatePre : isPre(current()); }
+  /* The channel this TV or box follows: the one picked in Settings > System, else what the old "Include test versions"
+     switch said, else the kind of build that's running (so alpha testers stay on Alpha and a beta install gets Beta). */
+  var CHANNELS = ['beta', 'alpha', 'release'];
+  function channel() {
+    var s = S();
+    if (CHANNELS.indexOf(s.updateChannel) >= 0) return s.updateChannel;
+    if (s.updatePre != null) return s.updatePre ? 'alpha' : 'release';
+    return stage(current()) || 'release';
+  }
+  function setChannel(ch) { if (CHANNELS.indexOf(ch) < 0) return; S().updateChannel = ch; delete S().updatePre; Store.saveSettings(); }
+  function wantPre() { return channel() !== 'release'; }
   function auto() { return S().updateAuto !== false; }
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function keep(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -92,13 +109,13 @@ var Update = (function () {
   /* The same newest release from TiviBro's Homebrew Channel listing on its site (GitHub Pages, not the API, so not
      limited): tivibro.app/repo-testing.json for test builds, repo.json otherwise.  It names the release's manifest,
      which the check then reads as usual; there are no release notes this way. */
-  function fromSite(pre) {
-    return U.getJSON('https://tivibro.app/' + (pre ? 'repo-testing.json' : 'repo.json'), 15000, 'release list', true).then(function (j) {
+  function fromSite(ch) {
+    return U.getJSON('https://tivibro.app/' + (ch === 'alpha' ? 'repo-testing.json' : 'repo.json'), 15000, 'release list', true).then(function (j) {
       var p = ((j && j.packages) || []).filter(function (x) { return x && x.id === APP_ID; })[0], m = p && p.manifest;
       var t = /\/releases\/download\/(v[0-9][^/]*)\/[^/]+\.manifest\.json$/.exec((p && p.manifestUrl) || '');
       if (!t || !m || !m.ipkUrl) throw new Error('GitHub is limiting requests right now.  Try again in an hour.');
       var tag = t[1], ipkName = String(m.ipkUrl).replace(/.*\//, '');
-      if ((isPre(tag) && !pre) || p.manifestUrl.indexOf('https://github.com/' + REPO + '/releases/download/') !== 0) return null;
+      if (!takes(tag, ch) || p.manifestUrl.indexOf('https://github.com/' + REPO + '/releases/download/') !== 0) return null;
       return { tag: tag, version: tag.replace(/^v/, ''), name: tag, pre: isPre(tag), page: 'https://github.com/' + REPO + '/releases/tag/' + tag, published: '',
         notes: [], manifest: p.manifestUrl, ipkName: ipkName, size: m.ipkSize || 0 };
     });
@@ -125,7 +142,7 @@ var Update = (function () {
     });
   }
   function boxCheck(quiet) {
-    Platform.updates.check();
+    Platform.updates.check(channel());   // the app's updater follows the same channel
     return boxFollow(function (x) { return x !== 'checking' && x !== 'idle'; }, 20000).then(function () {
       /* At start the box offers to install it, as a TV that can install by itself does (it only said "Settings > System"
          before); later looks say so once per version. */
@@ -185,13 +202,13 @@ var Update = (function () {
     if (st.state === 'checking' || st.state === 'installing') return Promise.resolve(st);
     set({ state: 'checking', error: '' });
     return U.getJSON(API, 15000, 'releases', true).then(function (list) {
-      if (!Array.isArray(list) && list && /rate limit/i.test(list.message || '')) { Log.info('update', 'GitHub is limiting requests from this network: checking tivibro.app instead'); return fromSite(wantPre()); }
+      if (!Array.isArray(list) && list && /rate limit/i.test(list.message || '')) { Log.info('update', 'GitHub is limiting requests from this network: checking tivibro.app instead'); return fromSite(channel()); }
       if (!Array.isArray(list)) throw new Error(list && list.message ? 'GitHub said: ' + list.message : 'Unexpected answer from GitHub');
-      return pick(list, wantPre());
+      return pick(list, channel());
     }, function (e) {
       if (!limited(e)) throw e;
       Log.info('update', 'GitHub is limiting requests from this network: checking tivibro.app instead');
-      return fromSite(wantPre());
+      return fromSite(channel());
     }).then(function (r) {
       if (!r || compare(r.version, current()) <= 0) { set({ state: 'current', latest: r, checked: Date.now() }); keep({ checked: Date.now(), latest: r }); return st; }
       // The manifest holds the IPK's file name and SHA-256 for this exact build.
@@ -556,8 +573,8 @@ var Update = (function () {
       list.forEach(function (r) {
         if (!r || r.draft || !parse(r.tag_name) || compare(r.tag_name, cur) >= 0) return;
         if (BAD[r.tag_name.replace(/^v/, '')]) return;            // releases known to be broken aren't offered
-        if ((r.prerelease || isPre(r.tag_name)) && !wantPre() && !isPre(cur)) return;
-        var one = pick([r], true);
+        if (!takes(r.tag_name, channel()) && !isPre(cur)) return;
+        var one = pick([r], 'alpha');
         if (one) out.push(one);
       });
       out.sort(function (a, b) { return compare(b.version, a.version); });
@@ -635,7 +652,7 @@ var Update = (function () {
   return {
     check: check, autoCheck: autoCheck, whatsNew: whatsNew, whenFree: whenFree, countMe: countMe, install: install, installer: installer, describe: describe,
     onChange: function (f) { listeners.push(f); }, get state() { return st; }, get current() { return current(); },
-    get wantPre() { return wantPre(); }, REPO: REPO, isPre: isPre, earlier: earlier, rollback: rollback, snaps: snaps, restore: restore,
-    _test: { prepare: prepare, snapshot: snapshot, signed: signed, parse: parse, compare: compare, pick: pick, notes: notes, isPre: isPre, notesBox: notesBox }
+    get wantPre() { return wantPre(); }, get channel() { return channel(); }, setChannel: setChannel, REPO: REPO, isPre: isPre, earlier: earlier, rollback: rollback, snaps: snaps, restore: restore,
+    _test: { prepare: prepare, snapshot: snapshot, signed: signed, parse: parse, compare: compare, pick: pick, notes: notes, isPre: isPre, stage: stage, takes: takes, notesBox: notesBox }
   };
 })();

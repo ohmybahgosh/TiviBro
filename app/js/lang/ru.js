@@ -4050,5 +4050,10 @@ I18n.add('ru', {
   "pinned first": "закреплённые первыми",
   "Keep it on": "Не выключать",
   "Off.  Keep it on starts it again when TiviBro starts.": "Выключен.  «Не выключать» снова запустит его при запуске TiviBro.",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Запускает веб-редактор сам при каждом запуске TiviBro, и после обновлений тоже.  Браузерам по-прежнему нужен его пароль."
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Запускает веб-редактор сам при каждом запуске TiviBro, и после обновлений тоже.  Браузерам по-прежнему нужен его пароль.",
+  "Alpha": "Альфа",
+  "Beta": "Бета",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Бета: проверенные версии, которые меняются реже.  Альфа: каждая новая версия сразу после выхода, с новыми функциями первыми и небольшими недочётами.",
+  "Full releases only": "Только финальные версии",
+  "Update channel": "Канал обновлений"
 });

@@ -3970,5 +3970,10 @@ I18n.add('ar', {
   "Keep it on": "إبقاؤه قيد التشغيل",
   "Off.  It also switches off whenever TiviBro closes.": "متوقف.  ويتوقف أيضًا عند إغلاق TiviBro.",
   "Off.  Keep it on starts it again when TiviBro starts.": "متوقف.  إبقاؤه قيد التشغيل يعيد تشغيله عند بدء TiviBro.",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "يشغّل محرر الويب تلقائيًا كلما بدأ TiviBro، وبعد التحديثات أيضًا.  ما زالت المتصفحات تحتاج إلى كلمة المرور الخاصة به."
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "يشغّل محرر الويب تلقائيًا كلما بدأ TiviBro، وبعد التحديثات أيضًا.  ما زالت المتصفحات تحتاج إلى كلمة المرور الخاصة به.",
+  "Alpha": "ألفا",
+  "Beta": "بيتا",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "بيتا: إصدارات مُختبَرة تتغيّر بشكل أقل.  ألفا: كل إصدار جديد فور صدوره، مع الميزات الجديدة أولًا وبعض الهفوات.",
+  "Full releases only": "الإصدارات النهائية فقط",
+  "Update channel": "قناة التحديثات"
 });

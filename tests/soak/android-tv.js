@@ -70,7 +70,7 @@ const snippet = (/"\(function\(c,t,r\)\{([\s\S]*?)\}\)\(\$code,'\$type',\$rep\)"
     /* The settings audit (webOS-only rows stay off a box, and the box changes nothing on webOS): every row label two
        pages deep, as the phone app reads them, here and on a page with no Android bridge. */
     const WEBOS_ONLY = ['Decode DTS and TrueHD on the TV', 'DTS and TrueHD decoders', 'USB sound output', 'USB sound', 'The TV\'s Guide button opens TiviBro', 'The TV\'s Guide button',
-      'Turn the screen off instead', 'Dolby Vision 7 (UHD Blu-ray)', 'Include test versions', 'Go back to an earlier version'];
+      'Turn the screen off instead', 'Dolby Vision 7 (UHD Blu-ray)', 'Go back to an earlier version'];
     const labels = (pg) => pg.evaluate(async () => {
       const out = new Set(), F = Settings.phone;
       const secs = F.sections().sections || F.sections();
@@ -100,7 +100,7 @@ const snippet = (/"\(function\(c,t,r\)\{([\s\S]*?)\}\)\(\$code,'\$type',\$rep\)"
     await tvPage.evaluate(() => { TIVIBRO_VERSION = '0.6.0-alpha.99'; Store.settings.setLevel = 'all'; });
     const tv = await labels(tvPage);
     // Rows that show only with a rooted TV, the converter's state or a Magic Remote seen: not expected in the test browser.
-    const MAYBE = ['Decode DTS and TrueHD on the TV', 'USB sound output', 'The TV\'s Guide button opens TiviBro', 'Go back to an earlier version', 'Check for updates', 'Include test versions'];
+    const MAYBE = ['Decode DTS and TrueHD on the TV', 'USB sound output', 'The TV\'s Guide button opens TiviBro', 'Go back to an earlier version', 'Check for updates'];
     const lost = WEBOS_ONLY.filter((l) => MAYBE.indexOf(l) < 0 && tv.labels.indexOf(l) < 0);
     ok('without the bridge (webOS), every one of them is still in Settings', !lost.length, lost.join(' | '));
     ok('...and the Recording section too', tv.secs.indexOf('recording') >= 0, tv.secs.join(','));

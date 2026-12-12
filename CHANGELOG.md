@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Update channel: Beta or Alpha.**  Settings > System > Update channel replaces Include test versions.  Beta gets tested builds that change less often; Alpha gets every new build as it comes out.  It starts on the kind of build you are running, so alpha testers stay on Alpha, and boxes follow it too.  Problem reports say which channel they came from.
+- **[All] The hints bar reads clearly over the side menu on light themes**: it gets its own dark band, instead of white text over a light page under the menu's shade (Paper).
+- **[All] Leaving a movie or episode is noted in the log**, with where it stopped, so a report can tell leaving and opening again from a fault (#369).
+
 ## 0.6.0 (alpha 308, 2026-12-12)
 
 Pre-release: expect rough edges, and keep a backup before installing.

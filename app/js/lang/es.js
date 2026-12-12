@@ -4047,5 +4047,10 @@ I18n.add('es', {
   "pinned first": "fijados primero",
   "Keep it on": "Mantenerlo encendido",
   "Off.  Keep it on starts it again when TiviBro starts.": "Apagado.  Mantenerlo encendido lo vuelve a iniciar cuando TiviBro arranca.",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Inicia el editor web solo cada vez que TiviBro arranca, también tras las actualizaciones.  Los navegadores siguen necesitando su contraseña."
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Inicia el editor web solo cada vez que TiviBro arranca, también tras las actualizaciones.  Los navegadores siguen necesitando su contraseña.",
+  "Alpha": "Alfa",
+  "Beta": "Beta",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Beta: versiones probadas que cambian con menos frecuencia.  Alfa: cada versión nueva en cuanto sale, con las novedades primero y algunos detalles por pulir.",
+  "Full releases only": "Solo versiones finales",
+  "Update channel": "Canal de actualizaciones"
 });

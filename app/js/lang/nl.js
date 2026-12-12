@@ -3983,5 +3983,10 @@ I18n.add('nl', {
   "Keep it on": "Aan laten",
   "Off.  It also switches off whenever TiviBro closes.": "Uit.  Hij gaat ook uit wanneer TiviBro sluit.",
   "Off.  Keep it on starts it again when TiviBro starts.": "Uit.  Aan laten start hem weer wanneer TiviBro start.",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Start de webeditor vanzelf wanneer TiviBro start, ook na updates.  Browsers hebben nog steeds het wachtwoord nodig."
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Start de webeditor vanzelf wanneer TiviBro start, ook na updates.  Browsers hebben nog steeds het wachtwoord nodig.",
+  "Alpha": "Alfa",
+  "Beta": "Bèta",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Bèta: geteste versies die minder vaak veranderen.  Alfa: elke nieuwe versie zodra die uitkomt, met nieuwe functies als eerste en hier en daar wat ruwe randjes.",
+  "Full releases only": "Alleen definitieve versies",
+  "Update channel": "Updatekanaal"
 });

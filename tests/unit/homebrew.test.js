@@ -61,6 +61,19 @@ ok(has('repo.json') === '0.6.0' && has('repo-testing.json') === '0.7.0-alpha.1',
 put('0.7.0');
 ok(has('repo.json') === '0.7.0' && has('repo-testing.json') === '0.7.0', 'next release takes both again');
 const repo = JSON.parse(fs.readFileSync(path.join(dir, 'repo.json'), 'utf8'));
+// Update channels (beta-plan section 8): before any full release, repo.json follows the betas once there is one, and
+// main's alphas, on the next version line after the cut, stay in repo-testing.json.
+const dirB = path.join(tmp, 'hbb'); fs.mkdirSync(dirB);
+const putB = v => cp.execFileSync('node', [path.join(ROOT, 'scripts/update-homebrew-repo.js'), mk(v), dirB]);
+const hasB = f => { try { return JSON.parse(fs.readFileSync(path.join(dirB, f), 'utf8')).packages[0].tivibro.version; } catch (e) { return null; } };
+putB('0.6.0-alpha.308'); putB('0.7.0-beta.1');
+ok(hasB('repo.json') === '0.7.0-beta.1', 'the first beta replaces the alpha in repo.json', hasB('repo.json'));
+putB('0.8.0-alpha.309');
+ok(hasB('repo.json') === '0.7.0-beta.1' && hasB('repo-testing.json') === '0.8.0-alpha.309', 'alphas after the cut only go to repo-testing.json');
+putB('0.7.0-beta.2');
+ok(hasB('repo.json') === '0.7.0-beta.2' && hasB('repo-testing.json') === '0.8.0-alpha.309', 'the next beta takes repo.json, the alpha stays in repo-testing.json');
+putB('0.7.0-beta.1');
+ok(hasB('repo.json') === '0.7.0-beta.2', 're-running an older beta changes nothing');
 ok(repo.paging && repo.packages.length === 1, 'repository shape the Homebrew Channel reads (paging + packages)');
 
 fs.rmSync(tmp, { recursive: true, force: true });

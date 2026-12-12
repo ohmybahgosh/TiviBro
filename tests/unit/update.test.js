@@ -11,7 +11,7 @@ function sandbox(opts) {
   const store = Object.assign({}, opts.store || {}), toasts = [], calls = [], reloads = [], panels = [], sigAsked = [];
   const sb = {
     TIVIBRO_VERSION: opts.version || '0.6.0-alpha.2',
-    Store: { settings: Object.assign({}, opts.settings || {}) },
+    Store: { settings: Object.assign({}, opts.settings || {}), saved: 0, saveSettings() { this.saved++; } },
     Log: { info() {}, warn() {}, error() {}, state() {}, closing() {} },
     Net: Object.assign({ wrap: u => u, active: !opts.noHelper, port: opts.noHelper ? 0 : 47811 }, opts.net || {}),
     U: {
@@ -80,6 +80,15 @@ const RELEASES = [rel('v0.7.0-alpha.1', { prerelease: true }), rel('v0.6.0'), re
   ok('a leading v is ignored', T.compare('v0.6.0', '0.6.0') === 0);
   ok('pick: newest full release when test versions are off', T.pick(RELEASES, false).version === '0.6.0');
   ok('pick: newest overall when test versions are on, drafts and releases without a manifest skipped', T.pick(RELEASES, true).version === '0.7.0-alpha.1');
+
+  // Update channels (beta-plan section 8): Alpha takes every build, Beta betas and full releases, Release full ones.
+  const CH = [rel('v0.8.0-alpha.320', { prerelease: true }), rel('v0.7.0-beta.2', { prerelease: true }), rel('v0.7.0-rc.1', { prerelease: true }), rel('v0.6.0')];
+  ok('channel Alpha: the newest build of any kind', T.pick(CH, 'alpha').version === '0.8.0-alpha.320');
+  ok('channel Beta: betas and release candidates, no alphas', T.pick(CH, 'beta').version === '0.7.0-rc.1', T.pick(CH, 'beta').version);
+  ok('channel Release: full releases only', T.pick(CH, 'release').version === '0.6.0');
+  ok('the build running picks the channel when none was chosen', sandbox({ version: '0.6.0-alpha.308' }).Update.channel === 'alpha' && sandbox({ version: '0.7.0-beta.1' }).Update.channel === 'beta' && sandbox({ version: '0.7.0' }).Update.channel === 'release');
+  ok('the old "Include test versions" switch still counts', sandbox({ version: '0.7.0-beta.1', settings: { updatePre: true } }).Update.channel === 'alpha' && sandbox({ settings: { updatePre: false } }).Update.channel === 'release');
+  { const c = sandbox({ settings: { updatePre: true } }); c.Update.setChannel('beta'); ok('a channel picked in Settings wins and replaces the old switch', c.Update.channel === 'beta' && c.sb.Store.settings.updatePre === undefined && c.sb.Store.saved > 0); c.Update.setChannel('nightly'); ok('...and an unknown one is ignored', c.Update.channel === 'beta'); }
   const n = T.notes(RELEASES[0].body);
   ok('release notes stop at the folded install section too', T.notes('**New in alpha 33**\n\n- One\n\n> **Test build.**\n\n<details><summary>Install</summary>\n\n- Homebrew').join('|') === 'One', T.notes('**New in alpha 33**\n\n- One\n\n<details><summary>Install</summary>\n- Homebrew').join('|'));
   ok('release notes become plain lines and stop at the install section', n.join('|') === 'New|Faster guides with gz|See docs', n.join('|'));

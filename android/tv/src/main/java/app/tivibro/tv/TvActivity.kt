@@ -340,7 +340,9 @@ class TvActivity : Activity() {
         }
 
         /** Updates, the Android app's way (TvApp, app/js/update.js): start a check, where it is, install. */
-        @JavascriptInterface fun checkUpdate() { TvHooks.app?.checkUpdate(app) }
+        @JavascriptInterface fun checkUpdate() { TvHooks.app?.checkUpdate(app, "") }
+        // The update channel picked in Settings > System (platform.js updates.check).
+        @JavascriptInterface fun checkUpdateOn(channel: String) { TvHooks.app?.checkUpdate(app, channel) }
         @JavascriptInterface fun updateState(): String = TvHooks.app?.updateState(app) ?: "{\"state\":\"store\"}"
         @JavascriptInterface fun installUpdate() { TvHooks.app?.installUpdate(activity) }
 

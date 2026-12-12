@@ -1,4 +1,4 @@
-/* Settings, all of it: the 23 sections (on the TV's Settings home, and in order on the phone with "settings"),
+/* Settings, all of it: the 24 sections (on the TV's Settings home, and in order on the phone with "settings"),
    every page and the pages inside them, no row that still names an old page, the phone's own and
    TV-only rows marked, and a button's question going to the phone instead of the TV's screen.
      node tests/mock/mock_provider.js &  (on :8077)
@@ -19,7 +19,7 @@ const ctl = (u, body) => fetch(RELAY + u, { method: body ? 'POST' : 'GET', heade
 // In the Settings home's groups' order (settings.js GROUPS): Watching, Library, Personal, System.
 const WANT = [['guide', 'Guide'], ['sports', 'Sports'], ['reminders', 'Reminders and watchlist'], ['playback', 'Playback'], ['audio', 'Audio and subtitles'], ['recording', 'Recording and live pause'],
   ['servers', 'Servers and storage'], ['playlists', 'Playlists and accounts'], ['channels', 'Channels and groups'], ['names', 'Channel and group names'], ['vod', 'Movies and shows'], ['media', 'My media'], ['plex', 'Plex'], ['jellyfin', 'Jellyfin'],
-  ['profiles', 'Profiles'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['remote', 'Remote and buttons'], ['language', 'Language'],
+  ['profiles', 'Profiles'], ['parental', 'Parental controls'], ['look', 'Appearance'], ['notices', 'Notifications'], ['remote', 'Remote and buttons'], ['language', 'Language'],
   ['connect', 'Phone app and web editor'], ['keys', 'Online services'], ['backups', 'Backups and restore points'], ['about', 'System']];
 // Page names that are gone: nothing may still send people there.
 const OLD = [/Groups, sorting, hidden/, /Guide, start screen, reminders/, /Playlists and guide/, /Channel name editor/, /Settings > Channel names\b/, /Settings > Diagnostics/,

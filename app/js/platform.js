@@ -38,10 +38,11 @@ var Platform = (function () {
   }
 
   /* The Android app's own updater (TvApp in android/tv, the phone app's update/Updater.kt), for app/js/update.js:
-     check() starts a look, state() says where it is ({ state, version, pre, size, progress, error }), install()
+     check(channel) starts a look ('alpha', 'beta' or 'release': which releases count), state() says where it is ({ state, version, pre, size, progress, error }), install()
      hands the release to Android's installer.  null off Android or with an app that hasn't it. */
   var updates = A && A.updateState ? {
-    check: function () { try { A.checkUpdate(); } catch (e) {} },
+    // An app from before update channels has only checkUpdate(), which follows the build it is.
+    check: function (ch) { try { if (ch && A.checkUpdateOn) A.checkUpdateOn(ch); else A.checkUpdate(); } catch (e) {} },
     state: function () { try { return JSON.parse(A.updateState()) || {}; } catch (e) { return {}; } },
     install: function () { A.installUpdate(); }
   } : null;

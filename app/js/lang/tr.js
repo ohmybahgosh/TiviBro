@@ -3983,5 +3983,10 @@ I18n.add('tr', {
   "Keep it on": "Açık tut",
   "Off.  It also switches off whenever TiviBro closes.": "Kapalı.  TiviBro kapandığında da kapanır.",
   "Off.  Keep it on starts it again when TiviBro starts.": "Kapalı.  Açık tut, TiviBro başladığında onu yeniden başlatır.",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "TiviBro her başladığında web düzenleyiciyi kendiliğinden başlatır, güncellemelerden sonra da.  Tarayıcılar yine de şifresine ihtiyaç duyar."
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "TiviBro her başladığında web düzenleyiciyi kendiliğinden başlatır, güncellemelerden sonra da.  Tarayıcılar yine de şifresine ihtiyaç duyar.",
+  "Alpha": "Alfa",
+  "Beta": "Beta",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Beta: daha seyrek değişen, test edilmiş sürümler.  Alfa: çıkar çıkmaz her yeni sürüm; yeni özellikler önce gelir, bazı pürüzler olabilir.",
+  "Full releases only": "Yalnızca kararlı sürümler",
+  "Update channel": "Güncelleme kanalı"
 });

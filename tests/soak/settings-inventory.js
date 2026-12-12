@@ -29,7 +29,9 @@ const RENAMED = {
   // The same names in Movies and shows, My media and Plex.
   'Sort movies by': 'Order movies by', 'Sort TV shows by': 'Order shows by', 'Edit home rows': 'Arrange home shelves', 'Arrange the Movies home': 'Arrange Movies shelves', 'Arrange the Shows home': 'Arrange Shows shelves',
   // My media's tab is Shows, as in Movies and shows (Dec 1).
-  'Arrange TV shows shelves': 'Arrange Shows shelves', 'Reverse the TV show order': 'Reverse the show order' };
+  'Arrange TV shows shelves': 'Arrange Shows shelves', 'Reverse the TV show order': 'Reverse the show order',
+  // Beta and alpha channels (beta-plan section 8): the switch became a choice of channel.
+  'Include test versions': 'Update channel' };
 // old label -> why it is no longer a row (it must still be reachable another way).
 const GONE = {
   // The second Settings overhaul: pages that are headings on their section now, their rows in place.

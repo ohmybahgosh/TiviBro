@@ -3970,5 +3970,10 @@ I18n.add('hi', {
   "Keep it on": "चालू रखें",
   "Off.  It also switches off whenever TiviBro closes.": "बंद।  TiviBro बंद होने पर यह भी बंद हो जाता है।",
   "Off.  Keep it on starts it again when TiviBro starts.": "बंद।  चालू रखें इसे TiviBro शुरू होने पर फिर से चालू करता है।",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "TiviBro हर बार शुरू होने पर वेब एडिटर अपने आप चालू करता है, अपडेट के बाद भी।  ब्राउज़र को अब भी इसके पासवर्ड की ज़रूरत होती है।"
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "TiviBro हर बार शुरू होने पर वेब एडिटर अपने आप चालू करता है, अपडेट के बाद भी।  ब्राउज़र को अब भी इसके पासवर्ड की ज़रूरत होती है।",
+  "Alpha": "अल्फ़ा",
+  "Beta": "बीटा",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "बीटा: टेस्ट किए हुए वर्शन जो कम बार बदलते हैं।  अल्फ़ा: हर नया वर्शन आते ही, नए फ़ीचर सबसे पहले और कुछ कमियों के साथ।",
+  "Full releases only": "सिर्फ़ फ़ाइनल वर्शन",
+  "Update channel": "अपडेट चैनल"
 });

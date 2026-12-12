@@ -3970,5 +3970,10 @@ I18n.add('hr', {
   "Keep it on": "Ostavi uključeno",
   "Off.  It also switches off whenever TiviBro closes.": "Isključeno.  Isključuje se i kad se TiviBro zatvori.",
   "Off.  Keep it on starts it again when TiviBro starts.": "Isključeno.  Ostavi uključeno ponovno ga pokreće kad se TiviBro pokrene.",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Sam pokreće web uređivač svaki put kad se TiviBro pokrene, i nakon ažuriranja.  Preglednicima i dalje treba njegova lozinka."
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Sam pokreće web uređivač svaki put kad se TiviBro pokrene, i nakon ažuriranja.  Preglednicima i dalje treba njegova lozinka.",
+  "Alpha": "Alfa",
+  "Beta": "Beta",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Beta: testirane verzije koje se rjeđe mijenjaju.  Alfa: svaka nova verzija čim izađe, s novim značajkama prva i ponekom sitnom greškom.",
+  "Full releases only": "Samo konačne verzije",
+  "Update channel": "Kanal ažuriranja"
 });

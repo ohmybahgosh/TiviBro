@@ -3970,5 +3970,10 @@ I18n.add('uk', {
   "Keep it on": "Не вимикати",
   "Off.  It also switches off whenever TiviBro closes.": "Вимкнено.  Він також вимикається, коли TiviBro закривається.",
   "Off.  Keep it on starts it again when TiviBro starts.": "Вимкнено.  «Не вимикати» знову запустить його під час запуску TiviBro.",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Запускає вебредактор сам під час кожного запуску TiviBro, і після оновлень теж.  Браузерам і далі потрібен його пароль."
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Запускає вебредактор сам під час кожного запуску TiviBro, і після оновлень теж.  Браузерам і далі потрібен його пароль.",
+  "Alpha": "Альфа",
+  "Beta": "Бета",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Бета: перевірені версії, які змінюються рідше.  Альфа: кожна нова версія одразу після виходу, з новими функціями першими та дрібними недоліками.",
+  "Full releases only": "Лише остаточні версії",
+  "Update channel": "Канал оновлень"
 });

@@ -248,7 +248,8 @@ var Diag = (function () {
     var tv = (typeof Platform !== 'undefined' && Platform.android) ? Platform.name() : (c.model || 'unknown model') + (c.year ? ' (' + c.year + ')' : '') + ', webOS ' + (c.webos || '?');
     var engine = (/Chrome\/([\d.]+)/.exec(navigator.userAgent) || [])[1];
     var facts = [
-      ['TiviBro', TIVIBRO_VERSION], ['TV', tv], ['Browser engine', engine ? 'Chromium ' + engine : navigator.userAgent.slice(0, 80)],
+      // The update channel (beta-plan section 8), so a report from a beta stands out from an alpha's.
+      ['TiviBro', TIVIBRO_VERSION + (window.Update ? ', ' + Update.channel + ' channel' : '')], ['TV', tv], ['Browser engine', engine ? 'Chromium ' + engine : navigator.userAgent.slice(0, 80)],
       ['Network', (s.network || 'auto') === 'direct' ? 'Direct' : 'Automatic (' + Net.status() + ')'],
       ['Storage', (function () { var st = Net.info && Net.info.store; if (!st) return 'the TV app\'s own'; return st.where + (st.freeMB >= 0 ? ', ' + st.freeMB.toLocaleString() + ' MB free' : ''); })()],
       ['Playlist', (p.type === 'm3u' ? 'M3U' : p.type === 'stalker' ? 'Stalker portal' : 'Xtream Codes') + ', ' + Library.count() + ' channels, ' + (Store.settings.playlists || []).length + ' playlist(s)'],

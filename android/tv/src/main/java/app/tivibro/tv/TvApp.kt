@@ -9,8 +9,9 @@ import android.content.Context
  * this library needs nothing from the app module and builds on its own.
  */
 interface TvApp {
-    /** Starts looking for a newer release (in the background). */
-    fun checkUpdate(ctx: Context)
+    /** Starts looking for a newer release (in the background).  [channel]: "alpha", "beta" or "release", which
+     *  releases count (app/js/update.js channel); empty: the kind of build that's running. */
+    fun checkUpdate(ctx: Context, channel: String)
     /** Where updating is, as JSON for app/js/update.js: { state, version, pre, size, progress, error }.
      *  state: idle, checking, current, available, installing, installed, error, or store (Google Play updates it). */
     fun updateState(ctx: Context): String

@@ -21,7 +21,7 @@ class PhoneTvApp : TvApp {
     @Volatile private var found: AppRelease? = null
     @Volatile private var error = ""
 
-    override fun checkUpdate(ctx: Context) {
+    override fun checkUpdate(ctx: Context, channel: String) {
         if (checking || !BuildConfig.SELF_UPDATE) return
         /* A finished or failed install from before stays as the updater's last step, and updateState reads that first:
            after an update installed, every later Check for updates said "up to date" at once without looking.  A new
@@ -29,7 +29,7 @@ class PhoneTvApp : TvApp {
         Updater.reset()
         checking = true; error = ""
         Thread({
-            try { found = AppUpdate.check(BuildConfig.VERSION_NAME); checked = true; carryOn(ctx) }
+            try { found = AppUpdate.check(BuildConfig.VERSION_NAME, channel.ifEmpty { AppUpdate.channelOf(BuildConfig.VERSION_NAME) }); checked = true; carryOn(ctx) }
             catch (e: Exception) { error = e.message ?: "The update check failed." }
             finally { checking = false }
         }, "tivibro-tv-update").start()

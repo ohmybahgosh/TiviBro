@@ -48,13 +48,21 @@ object AppUpdate {
     fun mine(name: String, tv: Boolean): Boolean =
         name.endsWith(".apk") && !name.contains("debug") && name.startsWith("tivibro-tv-") == tv
 
-    /** The newest release with an APK for this app ([tv]: the build with the TV face), from the API's answer. */
-    fun pick(list: JSONArray, tv: Boolean = app.tivibro.phone.BuildConfig.TV_FACE): AppRelease? {
+    /* Update channels, as on the TV (app/js/update.js): "alpha" takes every build, "beta" betas and full releases,
+       "release" full releases only.  Without a choice, the kind of build that's running decides. */
+    fun channelOf(v: String): String = when (key(v)?.get(3)) { 0 -> "alpha"; 1, 2 -> "beta"; else -> "release" }
+    fun takes(tag: String, channel: String): Boolean {
+        val stage = key(tag)?.get(3) ?: return false
+        return channel == "alpha" || stage == 3 || (channel == "beta" && stage >= 1)
+    }
+
+    /** The newest release with an APK for this app ([tv]: the build with the TV face) on [channel], from the API's answer. */
+    fun pick(list: JSONArray, tv: Boolean = app.tivibro.phone.BuildConfig.TV_FACE, channel: String = "alpha"): AppRelease? {
         var best: AppRelease? = null
         for (i in 0 until list.length()) {
             val r = list.optJSONObject(i) ?: continue
             if (r.optBoolean("draft")) continue
-            val tag = r.optString("tag_name"); if (key(tag) == null) continue
+            val tag = r.optString("tag_name"); if (key(tag) == null || !takes(tag, channel)) continue
             val assets = r.optJSONArray("assets") ?: continue
             val apk = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }.firstOrNull { mine(it.optString("name"), tv) } ?: continue
             val v = tag.removePrefix("v")
@@ -65,12 +73,12 @@ object AppUpdate {
         return best
     }
     /** The newest release with an APK, or null when GitHub didn't answer. */
-    fun newest(): AppRelease? = runCatching {
+    fun newest(channel: String = "alpha"): AppRelease? = runCatching {
         val c = URL(API).openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 8000
         c.setRequestProperty(tr("Accept"), "application/vnd.github+json")
         c.setRequestProperty("User-Agent", "TiviBro-phone")
-        try { if (c.responseCode != 200) null else pick(JSONArray(c.inputStream.bufferedReader().readText())) } finally { c.disconnect() }
+        try { if (c.responseCode != 200) null else pick(JSONArray(c.inputStream.bufferedReader().readText()), channel = channel) } finally { c.disconnect() }
     }.getOrNull()
 
     /** Release notes as short plain lines (the release's bold headlines), as the TV shows them: no Markdown,
@@ -112,10 +120,10 @@ object AppUpdate {
         else -> newer(now, last)
     }
 
-    /** A newer release than [current], or null (none, a test build, or no answer). */
-    fun check(current: String): AppRelease? {
+    /** A newer release than [current] on [channel], or null (none, a test build, or no answer). */
+    fun check(current: String, channel: String = channelOf(current)): AppRelease? {
         if (key(current) == null || current.contains("dev")) return null
-        return newest()?.takeIf { newer(it.version, current) }
+        return newest(channel)?.takeIf { newer(it.version, current) }
     }
 
     /** A file's SHA-256 in lowercase hex. */

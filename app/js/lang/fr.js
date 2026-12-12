@@ -3212,5 +3212,10 @@ I18n.add('fr', {
   "pinned first": "épinglées d'abord",
   "Keep it on": "Le garder allumé",
   "Off.  Keep it on starts it again when TiviBro starts.": "Désactivé.  « Le garder allumé » le relance au démarrage de TiviBro.",
-  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Démarre l’éditeur web tout seul à chaque démarrage de TiviBro, après les mises à jour aussi.  Les navigateurs ont toujours besoin de son mot de passe."
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Démarre l’éditeur web tout seul à chaque démarrage de TiviBro, après les mises à jour aussi.  Les navigateurs ont toujours besoin de son mot de passe.",
+  "Alpha": "Alpha",
+  "Beta": "Bêta",
+  "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Bêta : des versions testées qui changent moins souvent.  Alpha : chaque nouvelle version dès sa sortie, avec les nouveautés en premier et quelques imperfections.",
+  "Full releases only": "Versions finales uniquement",
+  "Update channel": "Canal de mise à jour"
 });
