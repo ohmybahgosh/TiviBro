@@ -105,6 +105,11 @@ var MediaMoviePage = (function () {
     b.classList.remove('hidden');
     return b;
   }
+  // "Ends at" moves on with the clock while the page stays open (it went past on a page left open).
+  setInterval(function () {
+    var b = $('mediaMovie'); if (!pg || !pg.m || !b || b.classList.contains('hidden')) return;
+    var f = b.querySelector('.media-facts'); if (f) f.textContent = facts(pg.m);
+  }, 30000);
   // The facts line: year, age rating, length and when it would end if started (or resumed) now.
   function facts(m) {
     var d = md(m), min = parseInt(d.runtime, 10) || 0, r = resumeOf(m), left = r ? r.dur - r.pos : min * 60;

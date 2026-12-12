@@ -4,8 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] "Ends at" keeps up with the clock** on a movie's or episode's page (Plex, Jellyfin and My media): left open, it showed a time already past.
 - **[Android TV] A movie paused for a long time plays on where it was**, with its subtitles: the box's own player keeps its place and picks up again by itself, instead of loading for about 10 seconds, flashing the film's first seconds and losing the subtitle choice.
-- **[All] Room at the screen's edges** (Settings > Appearance): for a TV that cuts off the edges of the picture, everything moves in a little, video too.  Seen on an onn 4K box, where the player's buttons and Skip credits sat partly off screen.
+- **[All] Room at the screen's edges** (Settings > Appearance): for a TV that cuts off the edges of the picture, everything moves in a little, video too.  Seen with an onn 4K box on a TV that cut the player's buttons and Skip credits off at the sides.
 - **[Android TV] Remotes without colour buttons are told Hold OK for Options** in the player, instead of a red button they don't have.
 - **[All] Movies and Shows from several playlists open faster**: on a TV with enough memory every playlist's list is asked for at once, instead of one after the other (discussion #36).
 

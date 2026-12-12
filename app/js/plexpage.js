@@ -340,8 +340,14 @@ function makePlexPage(K) {
   function fresh() {
     if (!item) return;
     redrawButtons();
-    var f = document.querySelector('#plexPage .media-facts'); if (f) f.textContent = facts(item);
+    var f = document.querySelector('#' + K.id + 'Page .media-facts'); if (f) f.textContent = facts(item);
   }
+  /* "Ends 4:18pm" moves on with the clock while the page stays open: it said a time already past after a while on
+     the page (an onn box, a paused episode left on its page). */
+  setInterval(function () {
+    var el = $(K.id + 'Page'); if (!item || !el || el.classList.contains('hidden')) return;
+    var f = el.querySelector('.media-facts'); if (f) f.textContent = facts(item);
+  }, 30000);
 
   /* ---------- Theme music (Settings > Plex > Theme music) ---------- */
   /* A show's theme, quietly, on its page and on its seasons' and episodes' pages: going from one to another keeps it
