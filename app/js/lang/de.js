@@ -3910,7 +3910,7 @@ I18n.add('de', {
   "Every time": "Jedes Mal",
   "Yesterday": "Gestern",
   "\"3 new movies\" when a library's quick look finds files.": "„3 neue Filme\", wenn der kurze Blick in eine Mediathek Dateien findet.",
-  "\"5 shows updated\" after details are fetched by themselves.": "„5 Serien aktualisiert\", nachdem Details von selbst geladen wurden.",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "„5 Serien aktualisiert\" oder „Poster für 3 Filme hinzugefügt\", nachdem Details von selbst geladen wurden.",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "„Wieder auf Sendung\", wenn ein hängender Sender wieder läuft, und wenn ein Film einen Teil überspringt, der nicht abspielt.",
   "A message when your provider stops answering or turns logins away.": "Eine Meldung, wenn dein Anbieter nicht mehr antwortet oder Anmeldungen ablehnt.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "Ein Hinweis, wenn die Merkliste etwas im TV-Guide findet.  Die Erinnerung, die sie setzt, kommt trotzdem.",

@@ -32,6 +32,11 @@ vm.createContext(c); vm.runInContext(fs.readFileSync('app/js/media.js', 'utf8'),
   assert(movies[4].tmdbMiss > now - 1000, 'a miss is remembered');
   assert(!notices.some(s => /Movie details: \d+ of/.test(s)), 'no progress toasts when it runs on its own');
   assert(notices.some(s => /added for 4 movies/.test(s)), 'one word at the end: ' + notices.join(' | '));
+  // Settings > Notifications > Show matches in My media off: the lookup still saves, without the word.
+  c.Store.settings.mediaMatchNotice = false; delete movies[0].metadata; notices.length = 0;
+  assert.equal((await c.Media.autoDetails()).updated, 1);
+  assert(!notices.some(s => /added for/.test(s)), 'no word with the switch off: ' + notices.join(' | '));
+  delete c.Store.settings.mediaMatchNotice;
   requests = []; await c.Media.autoDetails();
   assert.equal(requests.length, 0, 'nothing left to look up: ' + JSON.stringify(requests));
   token = ''; c.Store.settings.metaMovies = 'tmdb'; requests = []; const r2 = await c.Media.autoDetails();

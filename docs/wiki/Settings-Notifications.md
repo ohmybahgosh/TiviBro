@@ -17,7 +17,7 @@ Everything TiviBro shows by itself, on or off in one place.  Messages that answe
 | **Programmes you missed** | **On** · Off | A reminder's programme that ended while TiviBro was closed: offers to watch it from catch-up. |
 | **Background work in the corner** | **On** · Off | Under **Libraries**.  The small note in the bottom right corner while TiviBro scans My media, fetches movie and show details or loads a portal's movies. |
 | **New files in My media** | **On** · Off | "3 new movies on NAS" when a library's quick look finds files. |
-| **Show matches in My media** | **On** · Off | "5 shows updated" after details are fetched by themselves.  Fetch details asked for by hand always says. |
+| **Show matches in My media** | **On** · Off | "5 shows updated" or "posters added for 3 movies" after details are fetched by themselves.  Fetch details asked for by hand always says. |
 | **Plex and Jellyfin tips** | **On** · Off | Why a movie plays at a lower quality: the server converting it, Plex's relay, Plex Pass away from home. |
 | **Warn before a subscription ends** | Off · 1 · **3** · 7 · 14 days | Under **Your provider and devices**.  A message when a playlist's subscription ends within this many days, and once it has ended. |
 | **Provider trouble** | **On** · Off | A message when your provider stops answering or turns logins away, with what to tell them. |

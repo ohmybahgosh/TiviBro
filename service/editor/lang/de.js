@@ -666,6 +666,7 @@ I18n.add('de', {
   "Key chosen.  Choose another": "Schlüssel gewählt.  Anderen wählen",
   "Keyboard shortcuts": "Tastenkürzel",
   "Kids": "Kinder",
+  "Extra large": "Extragroß",
   "Large": "Groß",
   "Last change: {x}": "Letzte Änderung: {x}",
   "Last channel": "Letzter Sender",

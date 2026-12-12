@@ -3895,7 +3895,7 @@ I18n.add('hi', {
   "Every time": "हर बार",
   "Yesterday": "कल",
   "\"3 new movies\" when a library's quick look finds files.": "जब लाइब्रेरी पर तेज़ नज़र फ़ाइलें ढूँढे: \"3 नई फ़िल्में\"।",
-  "\"5 shows updated\" after details are fetched by themselves.": "विवरण अपने आप आने के बाद \"5 शो अपडेट हुए\"।",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "विवरण अपने आप आने के बाद \"5 शो अपडेट हुए\" या \"3 फ़िल्मों के पोस्टर जोड़े गए\"।",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "जब अटका चैनल फिर चलने लगे तो \"फिर से प्रसारण पर\", और जब फ़िल्म कोई न चलने वाला हिस्सा छोड़े।",
   "A message when your provider stops answering or turns logins away.": "जब आपका प्रोवाइडर जवाब देना बंद करे या लॉगिन ठुकराए तो एक संदेश।",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "जब वॉचलिस्ट गाइड में कुछ ढूँढे तो एक सूचना।  उसका लगाया रिमाइंडर फिर भी आएगा।",

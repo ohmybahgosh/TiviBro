@@ -3895,7 +3895,7 @@ I18n.add('ar', {
   "Every time": "في كل مرة",
   "Yesterday": "أمس",
   "\"3 new movies\" when a library's quick look finds files.": "\"3 أفلام جديدة\" عندما تجد النظرة السريعة على المكتبة ملفات.",
-  "\"5 shows updated\" after details are fetched by themselves.": "\"تم تحديث 5 مسلسلات\" بعد جلب التفاصيل تلقائيًا.",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "\"تم تحديث 5 مسلسلات\" أو \"أُضيفت الملصقات لـ 3 أفلام\" بعد جلب التفاصيل تلقائيًا.",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "\"عادت للبث\" عندما تعود قناة متوقفة للتشغيل، وعندما يتخطى فيلم جزءًا لا يعمل.",
   "A message when your provider stops answering or turns logins away.": "رسالة عندما يتوقف مزودك عن الرد أو يرفض تسجيلات الدخول.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "تنبيه عندما تجد قائمة المتابعة شيئًا في الدليل.  يصل التذكير الذي تضبطه على أي حال.",

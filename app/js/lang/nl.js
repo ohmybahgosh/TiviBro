@@ -3908,7 +3908,7 @@ I18n.add('nl', {
   "Every time": "Elke keer",
   "Yesterday": "Gisteren",
   "\"3 new movies\" when a library's quick look finds files.": "\"3 nieuwe films\" als de snelle blik in een bibliotheek bestanden vindt.",
-  "\"5 shows updated\" after details are fetched by themselves.": "\"5 series bijgewerkt\" nadat details vanzelf zijn opgehaald.",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "\"5 series bijgewerkt\" of \"posters toegevoegd voor 3 films\" nadat details vanzelf zijn opgehaald.",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "\"Weer in de lucht\" als een vastgelopen zender weer speelt, en als een film een stuk overslaat dat niet afspeelt.",
   "A message when your provider stops answering or turns logins away.": "Een melding als je provider niet meer antwoordt of aanmeldingen weigert.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "Een melding als de kijklijst iets vindt in de gids.  De herinnering die ze zet, komt toch.",

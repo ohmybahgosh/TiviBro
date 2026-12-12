@@ -3977,7 +3977,7 @@ I18n.add('ru', {
   "in Recordings, no provider connection": "в Записях, без подключения к провайдеру",
   "Every time": "Каждый раз",
   "\"3 new movies\" when a library's quick look finds files.": "«3 новых фильма», когда быстрая проверка библиотеки находит файлы.",
-  "\"5 shows updated\" after details are fetched by themselves.": "«Обновлено 5 сериалов» после автоматической загрузки сведений.",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "«Обновлено 5 сериалов» или «добавлены постеры для 3 фильмов» после автоматической загрузки сведений.",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "«Снова в эфире», когда зависший канал снова играет, и когда фильм пропускает часть, которая не воспроизводится.",
   "A message when your provider stops answering or turns logins away.": "Сообщение, когда провайдер перестаёт отвечать или отклоняет входы.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "Сообщение, когда список просмотра находит что-то в телегиде.  Созданное напоминание всё равно придёт.",

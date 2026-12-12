@@ -736,6 +736,7 @@ I18n.add('nl', {
   "Key chosen.  Choose another": "Sleutel gekozen.  Kies een andere",
   "Keyboard shortcuts": "Sneltoetsen",
   "Kids": "Kinderen",
+  "Extra large": "Extra groot",
   "Large": "Groot",
   "Last change: {x}": "Laatste wijziging: {x}",
   "Last channel": "Laatste zender",

@@ -757,6 +757,7 @@ I18n.add('hr', {
   "Key chosen.  Choose another": "Ključ odabran.  Odaberite drugi",
   "Keyboard shortcuts": "Tipkovnički prečaci",
   "Kids": "Djeca",
+  "Extra large": "Vrlo veliko",
   "Large": "Veliko",
   "Last change: {x}": "Zadnja promjena: {x}",
   "Last channel": "Zadnji kanal",

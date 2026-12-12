@@ -72,7 +72,7 @@ object BackupTools {
     val CHOICES get() = listOf(
         // Each with the TV's own default (app/js/store.js DEFAULTS), for a backup that never changed it.
         Choice("startTab", tr("Start screen"), listOf("guide" to tr("Guide"), "live" to tr("Channels screen")), "guide"),
-        Choice("textSize", tr("Text size"), listOf("s" to tr("Small"), "m" to tr("Medium"), "l" to tr("Large")), "m"),
+        Choice("textSize", tr("Text size"), listOf("s" to tr("Small"), "m" to tr("Medium"), "l" to tr("Large"), "xl" to tr("Extra large")), "m"),
         Choice("guideRows", tr("Guide row size"), listOf("m" to tr("Normal"), "l" to tr("Bigger"), "xl" to tr("Biggest")), "m"),
         Choice("showClock", tr("Clock"), listOf(true to tr("On"), false to tr("Off")), true),
         Choice("showNumbers", tr("Channel numbers"), listOf(true to tr("On"), false to tr("Off")), true),

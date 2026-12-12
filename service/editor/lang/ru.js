@@ -673,6 +673,7 @@ I18n.add('ru', {
   "Keyboard shortcuts": "Сочетания клавиш",
   "Kids": "Детям",
   "Language": "Язык",
+  "Extra large": "Очень большой",
   "Large": "Большой",
   "Last change: {x}": "Последнее изменение: {x}",
   "Last channel": "Последний канал",

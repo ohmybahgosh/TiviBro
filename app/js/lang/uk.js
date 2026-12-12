@@ -3895,7 +3895,7 @@ I18n.add('uk', {
   "Every time": "Щоразу",
   "Yesterday": "Учора",
   "\"3 new movies\" when a library's quick look finds files.": "«3 нові фільми», коли швидка перевірка бібліотеки знаходить файли.",
-  "\"5 shows updated\" after details are fetched by themselves.": "«Оновлено 5 серіалів» після автоматичного отримання відомостей.",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "«Оновлено 5 серіалів» або «додано постери для 3 фільмів» після автоматичного отримання відомостей.",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "«Знову в ефірі», коли завислий канал знову грає, і коли фільм пропускає частину, що не відтворюється.",
   "A message when your provider stops answering or turns logins away.": "Повідомлення, коли провайдер перестає відповідати або відхиляє входи.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "Сповіщення, коли список перегляду знаходить щось у телегіді.  Створене нагадування однаково прийде.",

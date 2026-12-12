@@ -737,6 +737,7 @@ I18n.add('tr', {
   "Key chosen.  Choose another": "Anahtar seçildi.  Başka seç",
   "Keyboard shortcuts": "Klavye kısayolları",
   "Kids": "Çocuk",
+  "Extra large": "Çok büyük",
   "Large": "Büyük",
   "Last change: {x}": "Son değişiklik: {x}",
   "Last channel": "Son kanal",

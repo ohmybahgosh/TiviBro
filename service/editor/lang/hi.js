@@ -757,6 +757,7 @@ I18n.add('hi', {
   "Key chosen.  Choose another": "कुंजी चुन ली गई.  दूसरी चुनें",
   "Keyboard shortcuts": "कीबोर्ड शॉर्टकट",
   "Kids": "बच्चे",
+  "Extra large": "बहुत बड़ा",
   "Large": "बड़ा",
   "Last change: {x}": "पिछला बदलाव: {x}",
   "Last channel": "पिछला चैनल",

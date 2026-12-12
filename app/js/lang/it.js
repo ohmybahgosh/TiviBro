@@ -3908,7 +3908,7 @@ I18n.add('it', {
   "Every time": "Ogni volta",
   "Yesterday": "Ieri",
   "\"3 new movies\" when a library's quick look finds files.": "\"3 nuovi film\" quando il controllo rapido di una libreria trova dei file.",
-  "\"5 shows updated\" after details are fetched by themselves.": "\"5 serie aggiornate\" dopo che i dettagli sono stati presi da soli.",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "\"5 serie aggiornate\" o \"locandine aggiunte per 3 film\" dopo che i dettagli sono stati presi da soli.",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "\"Di nuovo in onda\" quando un canale bloccato riparte, e quando un film salta una parte che non si riproduce.",
   "A message when your provider stops answering or turns logins away.": "Un messaggio quando il tuo provider non risponde più o rifiuta gli accessi.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "Un avviso quando la lista Da guardare trova qualcosa nella guida.  Il promemoria che imposta arriva comunque.",

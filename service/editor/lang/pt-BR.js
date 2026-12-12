@@ -673,6 +673,7 @@ I18n.add('pt-BR', {
   "Keyboard shortcuts": "Atalhos de teclado",
   "Kids": "Infantil",
   "Language": "Idioma",
+  "Extra large": "Extra grande",
   "Large": "Grande",
   "Last change: {x}": "Última mudança: {x}",
   "Last channel": "Último canal",

@@ -50,5 +50,6 @@ class BackupToolsTest {
         assertEquals("l", BackupTools.get(out, size))
         assertEquals(true, out.getJSONObject("settings").getJSONObject("filter").getBoolean("adult"))
         assertEquals("m", BackupTools.get(a, size))
+        assertEquals("xl", BackupTools.get(BackupTools.withSettings(a, mapOf(size to "xl")), size))   // Extra large (discussion #362)
     }
 }

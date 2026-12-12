@@ -757,6 +757,7 @@ I18n.add('uk', {
   "Key chosen.  Choose another": "Ключ обрано.  Оберіть інший",
   "Keyboard shortcuts": "Комбінації клавіш",
   "Kids": "Дитячі",
+  "Extra large": "Дуже великий",
   "Large": "Великий",
   "Last change: {x}": "Остання зміна: {x}",
   "Last channel": "Останній канал",

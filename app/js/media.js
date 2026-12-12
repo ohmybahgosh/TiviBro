@@ -1402,10 +1402,11 @@ var Media = (function () {
     return new Promise(function (resolve) {
       function done(message, error) {
         fetchingDetails = false; setBusy('movies', 0); if (MediaStore.flush) MediaStore.flush(); refresh();
-        // On its own (autoDetails): a word only when something was found, or it stopped on an error.
+        /* On its own (autoDetails): a word only when something was found (and Settings > Notifications > Show matches
+           in My media is on, as for shows), or it stopped on an error. */
         if (!quiet) U.toast(message, 7000);
         else if (error) note('warn', 'Automatic movie details stopped: ' + error);
-        else if (found) U.toast('Movie details and posters added for ' + found + (found === 1 ? ' movie.' : ' movies.'), 5000);
+        else if (found && (typeof Store === 'undefined' || !Store.settings || Store.settings.mediaMatchNotice !== false)) U.toast('Movie details and posters added for ' + found + (found === 1 ? ' movie.' : ' movies.'), 5000);
         resolve({ updated: found, missed: missed, failed: failed, error: error || '' });
         if (pendingLanguageRefresh) { pendingLanguageRefresh = false; refreshMetadata().catch(function (e) { U.toast(why(e), 6000); }); }
       }

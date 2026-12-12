@@ -2755,7 +2755,7 @@ var Settings = (function () {
     out.push(head('Libraries'));
     out.push(activityRow());
     out.push(toggle('New files in My media', '"3 new movies" when a library\'s quick look finds files.', function () { return s.mediaNewNotice !== false; }, function (v) { s.mediaNewNotice = v; save(); }));
-    out.push(toggle('Show matches in My media', '"5 shows updated" after details are fetched by themselves.', function () { return s.mediaMatchNotice !== false; }, function (v) { s.mediaMatchNotice = v; save(); }));
+    out.push(toggle('Show matches in My media', '"5 shows updated" or "posters added for 3 movies" after details are fetched by themselves.', function () { return s.mediaMatchNotice !== false; }, function (v) { s.mediaMatchNotice = v; save(); }));
     out.push(toggle('Plex and Jellyfin tips', 'Why a movie plays at a lower quality, such as the server converting it.', function () { return s.serverTips !== false; }, function (v) { s.serverTips = v; save(); }));
     out.push(head('Your provider and devices'));
     out.push(choice('Warn before a subscription ends', 'A message on the TV when a playlist\'s subscription ends within this many days, and once it has ended.  Once a day at most.  Your provider has to say when it ends (most Xtream Codes and Stalker providers do).',

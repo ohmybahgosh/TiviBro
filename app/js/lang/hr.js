@@ -3895,7 +3895,7 @@ I18n.add('hr', {
   "Every time": "Svaki put",
   "Yesterday": "Jučer",
   "\"3 new movies\" when a library's quick look finds files.": "\"3 nova filma\" kad brzi pregled biblioteke pronađe datoteke.",
-  "\"5 shows updated\" after details are fetched by themselves.": "\"Ažurirano 5 serija\" nakon što se pojedinosti dohvate same.",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "\"Ažurirano 5 serija\" ili \"dodani plakati za 3 filma\" nakon što se pojedinosti dohvate same.",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "\"Ponovno u eteru\" kad zapeli kanal opet krene, i kad film preskoči dio koji se ne reproducira.",
   "A message when your provider stops answering or turns logins away.": "Poruka kad pružatelj prestane odgovarati ili odbija prijave.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "Obavijest kad popis Za gledanje pronađe nešto u vodiču.  Podsjetnik koji postavi svejedno dolazi.",

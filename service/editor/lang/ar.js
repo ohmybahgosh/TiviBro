@@ -750,6 +750,7 @@ I18n.add('ar', {
   "Key chosen.  Choose another": "تم اختيار المفتاح.  اختر مفتاحًا آخر",
   "Keyboard shortcuts": "اختصارات لوحة المفاتيح",
   "Kids": "الأطفال",
+  "Extra large": "كبير جدًا",
   "Large": "كبير",
   "Last change: {x}": "آخر تغيير: {x}",
   "Last channel": "آخر قناة",

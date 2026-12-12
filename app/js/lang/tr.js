@@ -3908,7 +3908,7 @@ I18n.add('tr', {
   "Every time": "Her seferinde",
   "Yesterday": "Dün",
   "\"3 new movies\" when a library's quick look finds files.": "Bir kitaplığa hızlı bakış dosya bulduğunda \"3 yeni film\".",
-  "\"5 shows updated\" after details are fetched by themselves.": "Ayrıntılar kendiliğinden alındıktan sonra \"5 dizi güncellendi\".",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "Ayrıntılar kendiliğinden alındıktan sonra \"5 dizi güncellendi\" veya \"3 film için afiş eklendi\".",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "Takılan bir kanal yeniden oynadığında \"Yeniden yayında\", ve bir film oynamayan bir bölümü atladığında.",
   "A message when your provider stops answering or turns logins away.": "Sağlayıcınız yanıt vermeyi bıraktığında veya girişleri reddettiğinde bir mesaj.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "İzleme listesi rehberde bir şey bulduğunda bir not.  Kurduğu hatırlatıcı yine gelir.",

@@ -4483,7 +4483,7 @@ I18n.add('pt-BR', {
   "in Recordings, no provider connection": "em Gravações, sem conexão do provedor",
   "Every time": "Sempre",
   "\"3 new movies\" when a library's quick look finds files.": "\"3 filmes novos\" quando a olhada rápida numa biblioteca encontra arquivos.",
-  "\"5 shows updated\" after details are fetched by themselves.": "\"5 séries atualizadas\" depois de buscar os detalhes sozinho.",
+  "\"5 shows updated\" or \"posters added for 3 movies\" after details are fetched by themselves.": "\"5 séries atualizadas\" ou \"pôsteres adicionados a 3 filmes\" depois de buscar os detalhes sozinho.",
   "\"Back on air\" when a stalled channel plays again, and when a movie skips a part that won't play.": "\"No ar de novo\" quando um canal travado volta a tocar, e quando um filme pula uma parte que não toca.",
   "A message when your provider stops answering or turns logins away.": "Uma mensagem quando seu provedor para de responder ou recusa os logins.",
   "A note when the watchlist finds something in the guide.  The reminder it sets still comes.": "Um aviso quando a lista de acompanhamento acha algo no guia.  O lembrete que ela cria vem do mesmo jeito.",

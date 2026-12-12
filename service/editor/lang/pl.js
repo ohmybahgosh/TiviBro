@@ -737,6 +737,7 @@ I18n.add('pl', {
   "Key chosen.  Choose another": "Klucz wybrany.  Wybierz inny",
   "Keyboard shortcuts": "Skróty klawiaturowe",
   "Kids": "Dzieci",
+  "Extra large": "Bardzo duże",
   "Large": "Duże",
   "Last change: {x}": "Ostatnia zmiana: {x}",
   "Last channel": "Ostatni kanał",
