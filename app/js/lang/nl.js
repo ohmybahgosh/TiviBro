@@ -2382,7 +2382,8 @@ I18n.add('nl', {
   "▼  shelves": "▼  rijen",
   "▼  the collection": "▼  de collectie",
   "◀ on a live channel with catch-up": "◀ op een live zender met terugkijken",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  terug naar 0      OK  klaar",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      OK ingedrukt houden  terug naar 0      OK  klaar",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow of OK ingedrukt houden  terug naar 0      OK  klaar",
   "◀ ▶  Home, Movies, TV shows": "◀ ▶  Start, Films, Series",
   "◀ ▶  Home, Movies, TV shows, Search": "◀ ▶  Start, Films, Series, Zoeken",
   "◀ ▶  buttons": "◀ ▶  knoppen",
@@ -3978,5 +3979,9 @@ I18n.add('nl', {
   "Pin or remove": "Vastzetten of weghalen",
   "Documentary": "Documentaire",
   "{h} hr {m} min left": "nog {h} u {m} min",
-  "pinned first": "vastgezet eerst"
+  "pinned first": "vastgezet eerst",
+  "Keep it on": "Aan laten",
+  "Off.  It also switches off whenever TiviBro closes.": "Uit.  Hij gaat ook uit wanneer TiviBro sluit.",
+  "Off.  Keep it on starts it again when TiviBro starts.": "Uit.  Aan laten start hem weer wanneer TiviBro start.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Start de webeditor vanzelf wanneer TiviBro start, ook na updates.  Browsers hebben nog steeds het wachtwoord nodig."
 });

@@ -2306,7 +2306,8 @@ I18n.add('de', {
   "▼  shelves": "▼  Reihen",
   "▼  the collection": "▼  die Sammlung",
   "◀ on a live channel with catch-up": "◀ bei einem Live-Sender mit Replay",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  zurück auf 0      OK  fertig",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      OK halten  zurück auf 0      OK  fertig",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow oder OK halten  zurück auf 0      OK  fertig",
   "◀ ▶  Home, Movies, TV shows": "◀ ▶  Start, Filme, Serien",
   "◀ ▶  Home, Movies, TV shows, Search": "◀ ▶  Start, Filme, Serien, Suche",
   "◀ ▶  buttons": "◀ ▶  Schaltflächen",
@@ -3980,5 +3981,9 @@ I18n.add('de', {
   "Pin or remove": "Anheften oder entfernen",
   "Documentary": "Doku",
   "{h} hr {m} min left": "noch {h} Std. {m} Min.",
-  "pinned first": "angeheftete zuerst"
+  "pinned first": "angeheftete zuerst",
+  "Keep it on": "Eingeschaltet lassen",
+  "Off.  It also switches off whenever TiviBro closes.": "Aus.  Er schaltet sich auch aus, wenn TiviBro schließt.",
+  "Off.  Keep it on starts it again when TiviBro starts.": "Aus.  „Eingeschaltet lassen“ startet ihn wieder, wenn TiviBro startet.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Startet den Web-Editor von selbst, wenn TiviBro startet, auch nach Updates.  Browser brauchen weiterhin sein Passwort."
 });

@@ -2695,7 +2695,8 @@ I18n.add('hr', {
   "▼  the collection": "▼  zbirka",
   "◀  menu": "◀  izbornik",
   "◀ on a live channel with catch-up": "◀ na kanalu uživo s gledanjem unatrag",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  natrag na 0      OK  gotovo",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Držite OK  natrag na 0      OK  gotovo",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow ili držite OK  natrag na 0      OK  gotovo",
   "◀ ▶  Home, Movies, TV shows": "◀ ▶  Početna, Filmovi, Serije",
   "◀ ▶  Home, Movies, TV shows, Search": "◀ ▶  Početna, Filmovi, Serije, Traži",
   "◀ ▶  buttons": "◀ ▶  gumbi",
@@ -3965,5 +3966,9 @@ I18n.add('hr', {
   "Pin or remove": "Prikvači ili ukloni",
   "Documentary": "Dokumentarac",
   "{h} hr {m} min left": "još {h} h {m} min",
-  "pinned first": "prikvačeni prvi"
+  "pinned first": "prikvačeni prvi",
+  "Keep it on": "Ostavi uključeno",
+  "Off.  It also switches off whenever TiviBro closes.": "Isključeno.  Isključuje se i kad se TiviBro zatvori.",
+  "Off.  Keep it on starts it again when TiviBro starts.": "Isključeno.  Ostavi uključeno ponovno ga pokreće kad se TiviBro pokrene.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Sam pokreće web uređivač svaki put kad se TiviBro pokrene, i nakon ažuriranja.  Preglednicima i dalje treba njegova lozinka."
 });

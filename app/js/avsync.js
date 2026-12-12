@@ -10,7 +10,7 @@
    sync), which copies its sound when the TV takes it.
 
    The panel (open): a bar along the bottom over the picture, so the lips stay in sight.  ◀ ▶ move the sound 20 ms
-   earlier or later, ▲ ▼ 100 ms, Yellow back to 0, OK or Back closes.  Each change is heard about a second after
+   earlier or later, ▲ ▼ 100 ms, Yellow or Hold OK back to 0, OK or Back closes.  Each change is heard about a second after
    the last press: the stream starts again with it (Player.resync), the same way for live TV and movies.
    Kept in Store.settings.avSync { key: ms }: 'c:<channel key>', 'v:<movie or episode id>'.
    Plain ES5 for the old Chromium on webOS. */
@@ -130,7 +130,9 @@ var AvSync = (function () {
     bar.appendChild(U.el('span', 'avs-r', T('later')));
     el.appendChild(bar);
     el.appendChild(U.el('div', 'avs-how', T('Watch someone talking.  Hear the words before the lips move?  ▶ makes the sound later.  Lips move before you hear them?  ◀ makes it earlier.')));
-    el.appendChild(U.el('div', 'avs-keys', T('◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done')));
+    // Hold OK goes back to 0 on every remote; Yellow too where there is one (a Fire TV remote has none, #36).
+    var noYellow = typeof Keymap !== 'undefined' && Keymap.has && Keymap.has('yellow') === false;
+    el.appendChild(U.el('div', 'avs-keys', noYellow ? T('◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done') : T('◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done')));
     el.appendChild(U.el('div', 'avs-note', ''));
     stage.appendChild(el);
     draw();
@@ -158,7 +160,7 @@ var AvSync = (function () {
     else if (a === 'left') change(ms - STEP);
     else if (a === 'up') change(ms + BIG);
     else if (a === 'down') change(ms - BIG);
-    else if (a === 'yellow') change(0);
+    else if (a === 'yellow' || a === 'hold') change(0);
     else if (a === 'ok' || a === 'back' || a === 'exit') close();
     return true;
   }

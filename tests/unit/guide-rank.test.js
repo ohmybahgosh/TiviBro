@@ -5,7 +5,7 @@ const fs = require('fs'), vm = require('vm'), acorn = require('acorn');
 const src = fs.readFileSync('app/js/epg.js', 'utf8');
 const ast = acorn.parse(src, { ecmaVersion: 2016 });
 const body = ast.body.find(n => n.type === 'VariableDeclaration').declarations[0].init.callee.body.body;
-const fns = ['norm', 'unprefixed', 'words', 'fit', 'rankGuide', 'nowOn', 'assign'];
+const fns = ['norm', 'unprefixed', 'words', 'fit', 'rankGuide', 'nowOn', 'assign', 'assignedLoad'];
 const vars = ['STOP', 'assignTimer'];
 const code = body.filter(n => (n.type === 'FunctionDeclaration' && fns.includes(n.id.name)) ||
   (n.type === 'VariableDeclaration' && n.declarations.some(d => vars.includes(d.id.name)))).map(n => src.slice(n.start, n.end)).join('\n');
@@ -14,7 +14,7 @@ function ok(name, cond, got) { if (cond) console.log('PASS ' + name); else { fai
 
 const timers = [], toasts = [], inits = [];
 const c = {
-  PUB_ID: /^\w+:[A-Z]{2}\//, xmlMode: true, cache: new Map([['espn.us', { list: [{ s: Date.now() - 1000, e: Date.now() + 1000, t: 'SportsCenter' }] }]]),
+  PUB_ID: /^\w+:[A-Z]{2}\//, xmlMode: true, loading: null, cache: new Map([['espn.us', { list: [{ s: Date.now() - 1000, e: Date.now() + 1000, t: 'SportsCenter' }] }]]),
   Store: { edits: { epgMap: {} }, saveEdits() {} }, emit() {}, Library: {}, I18n: { t: s => s },
   U: { toast: s => toasts.push(s) }, init: (l, own) => { inits.push(own); return Promise.resolve(); },
   setTimeout: (f, ms) => { timers.push(f); return timers.length; }, clearTimeout: id => { if (id) timers[id - 1] = null; }, Date
@@ -43,4 +43,23 @@ ok('then the guide is read once, its own files included', inits.length === 1 && 
 ok('the picks are kept', c.Store.edits.epgMap.b === 'amc.us' && c.Store.edits.epgMap.d === 'iptvepg:US/ESPNU.us');
 c.assign(ch('b'), '');
 ok('removing one needs no reload', !('b' in c.Store.edits.epgMap) && inits.length === 1);
-if (fails) { console.error(fails + ' failed'); process.exit(1); }
+
+// A guide load still running (often the first channel's, #36): the second waits for it, then loads only if the
+// running one didn't bring its guide channel.
+(async () => {
+  let done; c.loading = new Promise((r) => { done = r; });
+  timers.length = 0; inits.length = 0;
+  c.assign(ch('e'), 'fs1.us');
+  timers.filter(Boolean).forEach(f => f());
+  ok('while a load runs, the next one waits', inits.length === 0, JSON.stringify(inits));
+  c.loading.then(() => { c.loading = null; }); done(); await c.loading; await null;
+  timers.splice(0).filter(Boolean).forEach(f => f());
+  ok('and loads once it has finished', inits.length === 1, JSON.stringify(inits));
+  // One the finished load already brought: nothing more to read.
+  inits.length = 0; c.loading = new Promise((r) => { done = r; });
+  c.assign(ch('f'), 'bbc1.uk'); timers.splice(0).filter(Boolean).forEach(f => f());
+  c.cache.set('bbc1.uk', { list: [] }); c.loading.then(() => { c.loading = null; }); done(); await c.loading; await null;
+  timers.splice(0).filter(Boolean).forEach(f => f());
+  ok('a guide channel the running load brought is not read again', inits.length === 0, JSON.stringify(inits));
+  if (fails) { console.error(fails + ' failed'); process.exit(1); }
+})();

@@ -431,15 +431,20 @@ var UI = (function () {
     cancel.addEventListener('click', drop);
     mBody.appendChild(ok); mBody.appendChild(cancel);
     modal.classList.remove('hidden');
-    var f = 0;
-    function paint() { ok.classList.toggle('focus', f === 1); cancel.classList.toggle('focus', f === 2); if (f === 0) inp.focus(); else inp.blur(); }
+    /* On an Android box the text box waits for OK, which brings up the box's keyboard (Settings search and every
+       other prompt had none there, #36): focused before that, the box gives the press to a keyboard that isn't
+       up.  When the keyboard goes away the box lets go of focus again, as the Search screen does. */
+    var f = 0, box = typeof Platform !== 'undefined' && !!Platform.box;
+    function paint() { ok.classList.toggle('focus', f === 1); cancel.classList.toggle('focus', f === 2); if (f === 0 && !box) inp.focus(); else if (f !== 0) inp.blur(); }
+    function typeNow() { inp.focus(); if (box && Platform.keyboard) Platform.keyboard(); }
+    if (box) window.addEventListener('tivibro-keyboard-gone', function gone() { if (!inp.isConnected) window.removeEventListener('tivibro-keyboard-gone', gone); else if (document.activeElement === inp) inp.blur(); });
     paint();
     modalH = function (a) {
       if (a === 'submit') { var v = inp.value; close(); done(v); }
       else if (a === 'down') { f = Math.min(2, f + 1); paint(); }
       else if (a === 'up') { f = Math.max(0, f - 1); paint(); }
       else if (a === 'ok') {
-        if (f === 0) inp.focus();
+        if (f === 0) typeNow();
         else if (f === 1) { var v2 = inp.value; close(); done(v2); }
         else drop();
       } else if (a === 'back') drop();

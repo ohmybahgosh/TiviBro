@@ -891,12 +891,21 @@ var Views = (function () {
      bar) and the preview's place follow, and the focus leaves the hidden group column. */
   function liveLayout() {
     var on = barOn(), v = $('viewLive'), rh = Math.round((on ? 84 : 76) * textScale());   // rows grow with the text size
+    overlayRows();
     if (v.classList.contains('bar') === on && chansVL.rowH === rh) return;
     v.classList.toggle('bar', on);
     $('chanList').style.setProperty('--row', rh + 'px');
     chansVL.rowH = rh; chansVL.fit(); chansVL.top = -1; chansVL.ensure(true); chansVL.draw(true);
     if (on) { if (zone === 'groups') setZone('channels'); drawBar(); }
     if (tab === 'live' && !full) { placePreview(); hintsFor(); }
+  }
+  /* The channel list over fullscreen video (OK in fullscreen, issue #368): its rows grow with the text size like the
+     Channels screen's, so bigger names and programme lines don't overlap. */
+  function overlayRows() {
+    var rh = Math.round(76 * textScale());
+    if (!ovVL || ovVL.rowH === rh) return;
+    $('ovList').style.setProperty('--row', rh + 'px');
+    ovVL.rowH = rh; ovVL.fit(); ovVL.top = -1; ovVL.ensure(true); ovVL.draw(true);
   }
   // Back from the channels with the bar, and from the group column: the menu bar, or out of TiviBro when armed.
   function groupsBack() { if (bankedBack()) { /* pressed before the screen caught up */ } else if (exitArmed()) exitApp(true); else tabBar(function () { UI.setHandler(liveKeys); setZone(liveZone); }, true); }
@@ -2161,6 +2170,7 @@ var Views = (function () {
     var list = L.channels(ovGroup);
     var i = selKey ? list.findIndex(function (c) { return c.k === selKey; }) : 0;
     $('ovTitle').textContent = '◀  ' + L.groupName(ovGroup) + '  ▶';
+    ovVL.fit();                                   // its rows' count, now it shows (the text size sets their height)
     ovVL.setItems(list, Math.max(0, i));
   }
   /* Remote buttons in the channel list over full screen: up and down the channels, ◀ ▶ through the groups, OK to

@@ -2695,7 +2695,8 @@ I18n.add('ar', {
   "▼  the collection": "▼  السلسلة",
   "◀  menu": "◀  القائمة",
   "◀ on a live channel with catch-up": "◀ على قناة مباشرة تدعم إعادة المشاهدة",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  العودة إلى 0      OK  تم",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      اضغط مطولاً على OK  العودة إلى 0      OK  تم",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow أو اضغط مطولاً على OK  العودة إلى 0      OK  تم",
   "◀ ▶  Home, Movies, TV shows": "◀ ▶  الرئيسية، أفلام، مسلسلات",
   "◀ ▶  Home, Movies, TV shows, Search": "◀ ▶  الرئيسية، أفلام، مسلسلات، بحث",
   "◀ ▶  buttons": "◀ ▶  الأزرار",
@@ -3965,5 +3966,9 @@ I18n.add('ar', {
   "Pin or remove": "تثبيت أو إزالة",
   "Documentary": "وثائقي",
   "{h} hr {m} min left": "{h} س {m} د متبقية",
-  "pinned first": "المثبّتة أولًا"
+  "pinned first": "المثبّتة أولًا",
+  "Keep it on": "إبقاؤه قيد التشغيل",
+  "Off.  It also switches off whenever TiviBro closes.": "متوقف.  ويتوقف أيضًا عند إغلاق TiviBro.",
+  "Off.  Keep it on starts it again when TiviBro starts.": "متوقف.  إبقاؤه قيد التشغيل يعيد تشغيله عند بدء TiviBro.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "يشغّل محرر الويب تلقائيًا كلما بدأ TiviBro، وبعد التحديثات أيضًا.  ما زالت المتصفحات تحتاج إلى كلمة المرور الخاصة به."
 });

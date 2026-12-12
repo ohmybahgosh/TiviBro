@@ -3028,8 +3028,13 @@ var Settings = (function () {
     out.push(info('Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.  ' +
       (phoneOK() ? 'The TiviBro app opens it for you (Edit channels) and switches it on by itself: this switch is only for a browser.' : ''), ''));
     out.push(tvOnly(action('Open it in a phone\'s browser (QR code)', 'Turns the editor on and shows a code for the phone\'s camera.  It does not pair the TiviBro app.  Also in the side menu: Edit on phone.', function () { WebEdit.showJoin('', build); }, function () { return '›'; })));
-    out.push(toggle('Web editor for browsers', on ? 'Running.  Changes appear on the TV within a few seconds.' : 'Off.  It also switches off whenever TiviBro closes.' + (phoneOK() ? '  The phone app works either way.' : ''), function () { return WebEdit.on; }, function (v) {
+    out.push(toggle('Web editor for browsers', on ? 'Running.  Changes appear on the TV within a few seconds.' : (s.editorKeep ? T('Off.  Keep it on starts it again when TiviBro starts.') : T('Off.  It also switches off whenever TiviBro closes.')) + (phoneOK() ? '  The phone app works either way.' : ''), function () { return WebEdit.on; }, function (v) {
       (v ? WebEdit.start() : WebEdit.stop()).then(function () { build(); if (v) U.toast('Web editor is on'); }, function (e) { U.toast(e.message, 5000); build(); });
+    }));
+    // Keep it on (#365): the editor starts by itself whenever TiviBro starts, after updates too.  Its password stays.
+    out.push(toggle('Keep it on', 'Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.', function () { return !!s.editorKeep; }, function (v) {
+      s.editorKeep = v; save();
+      if (v && !WebEdit.on) WebEdit.start().then(build, function (e) { U.toast(e.message, 5000); build(); }); else build();
     }));
     if (on && st) {
       var addrs = WebEdit.addresses();

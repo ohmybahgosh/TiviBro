@@ -1170,7 +1170,8 @@ I18n.add('fr', {
   "{x} of {y} teams": "{x} équipes sur {y}",
   "{x} on.  Out of time?  Subtitles > Timing.": "{x} activés.  Décalés ?  Sous-titres > Synchronisation.",
   "‹  Up a folder": "‹  Dossier parent",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Jaune  retour à 0      OK  terminé",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Maintenir OK  retour à 0      OK  terminé",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Jaune ou maintenir OK  retour à 0      OK  terminé",
   "Sound {n} ms later": "Son {n} ms plus tard",
   "Sound {n} ms earlier": "Son {n} ms plus tôt",
   "earlier": "plus tôt",
@@ -3208,5 +3209,8 @@ I18n.add('fr', {
   "Back to the channel": "Revenir à la chaîne",
   "Pin or remove": "Épingler ou retirer",
   "{h} hr {m} min left": "encore {h} h {m} min",
-  "pinned first": "épinglées d'abord"
+  "pinned first": "épinglées d'abord",
+  "Keep it on": "Le garder allumé",
+  "Off.  Keep it on starts it again when TiviBro starts.": "Désactivé.  « Le garder allumé » le relance au démarrage de TiviBro.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Démarre l’éditeur web tout seul à chaque démarrage de TiviBro, après les mises à jour aussi.  Les navigateurs ont toujours besoin de son mot de passe."
 });

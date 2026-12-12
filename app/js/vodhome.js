@@ -389,6 +389,13 @@ var VodHome = (function () {
     var t = A.trailer && A.trailer(it);
     if (t) out.push({ id: 'trailer', label: T('Trailer'), run: function () { A.playTrailer(t); } });
     out.push({ id: 'more', label: T('More'), run: function () { A.menu(it); } });
+    /* A remote with no colour buttons (a Fire TV's, #36): what Green, Red and Blue do here, as buttons, so the
+       categories, the home's options and Settings can still be reached. */
+    if (typeof Keymap !== 'undefined' && Keymap.has && Keymap.has('green') === false) {
+      out.push({ id: 'cats', label: T('Categories'), run: function () { var s0 = mode === 'wall' ? wall : shelves[at]; A.list(s0 && s0.cat, current()); } });
+      out.push({ id: 'opts', label: T('Options'), run: function () { options(); } });
+      out.push({ id: 'settings', label: T('Settings'), run: function () { Settings.openFrom('vod'); } });
+    }
     return out;
   }
   function heroButtons(box, it) {

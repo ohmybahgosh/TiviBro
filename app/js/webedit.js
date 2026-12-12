@@ -995,11 +995,13 @@ var WebEdit = (function () {
     }, function (e) { starting = null; Log.warn('webedit', 'Web editor could not start: ' + e.message); throw e; });
     return starting;
   }
-  // After a reload (restore restarts the page), carry on if the helper still runs the editor.
+  /* After a reload (restore restarts the page), carry on if the helper still runs the editor.  With Keep it on
+     (Settings > Phone app and web editor, editorKeep, #365) it starts again by itself when TiviBro starts, after an
+     update too, with the same password. */
   function resume() {
     if (!base()) return;
     call('/editor/status').then(function (s) {
-      if (!s.running) return;
+      if (!s.running) { if (Store.settings.editorKeep) start().catch(function () {}); return; }
       appliedRev = s.appliedRev || s.pendingRev || 0;
       return call('/editor/pending?since=0&csince=0').then(function (j) { (j.commands || []).forEach(function (c) { lastCmd = Math.max(lastCmd, c.id); }); }).then(function () {
         Log.info('webedit', 'Web editor still running on port ' + s.port + '; picked it back up');

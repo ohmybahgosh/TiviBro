@@ -1879,7 +1879,7 @@ var Epg = (function () {
      wasn't read for needs the guide read again, which takes a while: that waits until no other channel has been
      assigned for a moment, so going through many channels (Settings > Guide > Assign guide to channels without
      one) reads it once at the end, not once for each.  Returns true when the guide is read again for it. */
-  var assignTimer = 0, assignPub = false, ASSIGN_WAIT = 15000;
+  var assignTimer = 0, assignPub = false, assignIds = [], ASSIGN_WAIT = 15000;
   function assign(ch, id) {
     var m = Store.edits.epgMap;
     if (id) m[ch.k] = id; else delete m[ch.k];
@@ -1887,9 +1887,22 @@ var Epg = (function () {
     emit(null);
     if (!(id && !cache.has(id) && xmlMode)) return false;
     assignPub = assignPub || !PUB_ID.test(id);
+    if (assignIds.indexOf(id) < 0) assignIds.push(id);
     clearTimeout(assignTimer);
-    assignTimer = setTimeout(function () { var own = assignPub; assignTimer = 0; assignPub = false; U.toast(I18n.t('Loading guide for the channels you assigned')); init(Library, own); }, ASSIGN_WAIT);
+    assignTimer = setTimeout(assignedLoad, ASSIGN_WAIT);
     return true;
+  }
+  /* Reads the guide again for the channels just assigned.  A guide load still running (often the one for the
+     channel assigned before, #36) is let finish first, then only what it didn't bring is asked for: starting
+     another load over it left the second channel without its guide until TiviBro started again. */
+  function assignedLoad() {
+    assignTimer = 0;
+    if (loading) { loading.then(function () { if (!assignTimer) assignTimer = setTimeout(assignedLoad, 0); }); return; }
+    var want = assignIds.filter(function (id) { return !cache.has(id); }), own = assignPub;
+    assignIds = []; assignPub = false;
+    if (!want.length) { emit(null); return; }
+    U.toast(I18n.t('Loading guide for the channels you assigned'));
+    init(Library, own);
   }
 
   /* Guide channels ranked by how well their name (or id) fits a channel's name, for picking one by hand without

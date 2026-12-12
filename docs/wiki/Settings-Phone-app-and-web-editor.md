@@ -68,6 +68,7 @@ To turn the TV on from the phone, switch on **Turn on via Wi-Fi** in the TV's ow
 |---|---|---|
 | **Open it in a phone's browser (QR code)** *(on the TV)* | | Turns the editor on and shows the code for your phone's camera, the same as **Edit on phone** in the side menu.  It doesn't pair the TiviBro app. |
 | **Web editor for browsers** | On · **Off** | Starts the editor.  It switches off whenever TiviBro closes.  The phone app works either way. |
+| **Keep it on** | On · **Off** | Starts the web editor by itself whenever TiviBro starts, after updates too, with the same password. |
 | **Open this address**, **Password** | (information) | Shown while it runs: the address to open on a device on the same network, and the password to type. |
 | **Browsers connected** | (information) | How many browsers are using the editor now. |
 | **New password** | | Makes a new password and logs out every browser. |

@@ -1586,6 +1586,9 @@ body.ts-l .row .name,body.ts-xl .row .name{font-size:calc(27px * var(--tz))}
 body.ts-l .row .sub,body.ts-xl .row .sub{font-size:calc(20px * var(--tz));white-space:nowrap}
 body.ts-l .row .num,body.ts-xl .row .num{font-size:calc(25px * var(--tz));width:calc(60px * var(--tz))}
 body.ts-l .row .tag,body.ts-xl .row .tag{font-size:calc(19px * var(--tz))}
+/* The channel list over fullscreen video (issue #368): a little wider, as its rows are (views.js overlayRows). */
+body.ts-l .overlay,body.ts-xl .overlay{width:calc(860px + (var(--tz) - 1) * 500px)}
+body.ts-l .ov-title,body.ts-xl .ov-title{font-size:calc(26px * var(--tz))}
 body.ts-l #viewLive.bar .row .name,body.ts-xl #viewLive.bar .row .name{font-size:calc(30px * var(--tz))}
 body.ts-l #viewLive.bar .row .sub,body.ts-xl #viewLive.bar .row .sub{font-size:calc(23px * var(--tz))}
 body.ts-l .info-now,body.ts-xl .info-now{font-size:calc(30px * var(--tz))}

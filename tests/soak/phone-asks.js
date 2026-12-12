@@ -336,7 +336,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const sa = (o) => ask('settings', o, { seal: true });
   await ev(() => { Store.settings.advView = true; });   // every row in place (Advanced view), as the checks below expect
   const secs = await sa({ op: 'sections' });
-  ok('the phone gets the TV\'s settings pages', secs.sections.some((x) => x.id === 'look' && x.title === 'Appearance') && secs.sections.length === 23, secs.sections.length + ' ' + secs.sections.map((x) => x.id).join(' '));
+  ok('the phone gets the TV\'s settings pages', secs.sections.some((x) => x.id === 'look' && x.title === 'Appearance') && secs.sections.length === 24, secs.sections.length + ' ' + secs.sections.map((x) => x.id).join(' '));
   // A phone in Spanish gets them in Spanish, while the TV stays in its own language; a message from later (a
   // restore point list, after the TV looked it up) too.
   // The everyday sections say what they're set to now, for the phone's big cards; the rest say nothing.
@@ -370,6 +370,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await sa({ op: 'toggle', sec: 'look', i: sMov.i, on: false });
     ok('and Movies in Search off from the phone leaves the Movies filter out of Search', await ev(() => Store.settings.searchMovies === false));
     await sa({ op: 'toggle', sec: 'look', i: sMov.i, on: true });
+  }
+  // Keep the web editor on (#365): the phone gets the switch and turns it on and off.
+  const connPg = await sa({ op: 'page', sec: 'connect' }), keep = connPg.rows.find((r) => r.label === 'Keep it on');
+  ok('the phone gets Keep it on for the web editor', !!keep && keep.kind === 'toggle' && keep.on === false, JSON.stringify(connPg.rows.map((r) => r.label)));
+  if (keep) {
+    await sa({ op: 'toggle', sec: 'connect', i: keep.i, on: true });
+    ok('and turns it on from the phone', await ev(() => Store.settings.editorKeep === true));
+    await sa({ op: 'toggle', sec: 'connect', i: keep.i, on: false });
+    await ev(() => WebEdit.stop());
   }
   pg = await sa({ op: 'choice', sec: 'look', i: nums.i, v: 1 });
   ok('a choice from the phone changes the TV', await ev(() => Store.settings.numFont) === 'even' && await ev(() => document.body.classList.contains('nums-even')));

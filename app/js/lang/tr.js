@@ -2382,7 +2382,8 @@ I18n.add('tr', {
   "▼  shelves": "▼  raflar",
   "▼  the collection": "▼  koleksiyon",
   "◀ on a live channel with catch-up": "◀ geriye dönük izlemeli canlı kanalda",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  0'a dön      OK  tamam",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      OK'u basılı tutun  0'a dön      OK  tamam",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow veya OK'u basılı tutun  0'a dön      OK  tamam",
   "◀ ▶  Home, Movies, TV shows": "◀ ▶  Ana sayfa, Filmler, Diziler",
   "◀ ▶  Home, Movies, TV shows, Search": "◀ ▶  Ana sayfa, Filmler, Diziler, Ara",
   "◀ ▶  buttons": "◀ ▶  düğmeler",
@@ -3978,5 +3979,9 @@ I18n.add('tr', {
   "Pin or remove": "Sabitle veya kaldır",
   "Documentary": "Belgesel",
   "{h} hr {m} min left": "{h} sa {m} dk kaldı",
-  "pinned first": "sabitlenenler önce"
+  "pinned first": "sabitlenenler önce",
+  "Keep it on": "Açık tut",
+  "Off.  It also switches off whenever TiviBro closes.": "Kapalı.  TiviBro kapandığında da kapanır.",
+  "Off.  Keep it on starts it again when TiviBro starts.": "Kapalı.  Açık tut, TiviBro başladığında onu yeniden başlatır.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "TiviBro her başladığında web düzenleyiciyi kendiliğinden başlatır, güncellemelerden sonra da.  Tarayıcılar yine de şifresine ihtiyaç duyar."
 });

@@ -5,7 +5,8 @@
      node tests/soak/text-size.js [--shots dir]
    Checks that each size is bigger than the one before, that the guide's rows are at least Bigger / Biggest, that
    channel rows don't overlap their text, that the guide's programmes fit beside the wider names, that narrow
-   programmes show only their start time when the range won't fit, and that the button hints all fit. */
+   programmes show only their start time when the range won't fit, that the button hints all fit, and that the
+   channel list over fullscreen video follows (#368). */
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path');
@@ -68,6 +69,14 @@ function measure() {
   const osd = await ev(() => { const e = document.querySelector('.osd-name'); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; });
   ok('the info bar\'s channel name is bigger at Extra large', osd > 50, osd);
   await shot('text-xl-osd');
+  // The channel list over fullscreen video (#368) gets the same bigger rows, so names and their lines don't touch.
+  await ev(() => { UI.press('back'); Views.runAction('list', 'player'); }); await page.waitForTimeout(1000);
+  const ov = await ev(() => { const rows = [...document.querySelectorAll('#ovList .row')].filter((r) => r.offsetParent).slice(0, 6);
+    return { n: rows.length, w: document.getElementById('overlay').getBoundingClientRect().width, name: rows[0] ? parseFloat(getComputedStyle(rows[0].querySelector('.name')).fontSize) : 0,
+      clash: rows.filter((r) => { const a = r.querySelector('.name'), b = r.querySelector('.sub'); return a && b && b.textContent && a.getBoundingClientRect().bottom > b.getBoundingClientRect().top + 1; }).length,
+      overlap: rows.slice(1).filter((r, i) => r.getBoundingClientRect().top < rows[i].getBoundingClientRect().bottom - 1).length }; });
+  ok('the channel list over fullscreen video has the bigger rows at Extra large', ov.n > 0 && ov.name > 30 && ov.w > 1000 && !ov.clash && !ov.overlap, ov);
+  await shot('text-xl-overlay');
 
   await ev(() => { Store.settings.textSize = 'm'; Views.applyLook(); });
   ok('no page errors', !errs.length, errs);

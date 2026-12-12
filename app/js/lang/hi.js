@@ -2695,7 +2695,8 @@ I18n.add('hi', {
   "▼  the collection": "▼  कलेक्शन",
   "◀  menu": "◀  मेन्यू",
   "◀ on a live channel with catch-up": "◀ कैच-अप वाले लाइव चैनल पर",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  0 पर वापस      OK  हो गया",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      OK दबाकर रखें  0 पर वापस      OK  हो गया",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow या OK दबाकर रखें  0 पर वापस      OK  हो गया",
   "◀ ▶  Home, Movies, TV shows": "◀ ▶  होम, फ़िल्में, TV शो",
   "◀ ▶  Home, Movies, TV shows, Search": "◀ ▶  होम, फ़िल्में, TV शो, खोजें",
   "◀ ▶  buttons": "◀ ▶  बटन",
@@ -3965,5 +3966,9 @@ I18n.add('hi', {
   "Pin or remove": "पिन करें या हटाएँ",
   "Documentary": "डॉक्यूमेंट्री",
   "{h} hr {m} min left": "{h} घं {m} मि बाकी",
-  "pinned first": "पिन किए पहले"
+  "pinned first": "पिन किए पहले",
+  "Keep it on": "चालू रखें",
+  "Off.  It also switches off whenever TiviBro closes.": "बंद।  TiviBro बंद होने पर यह भी बंद हो जाता है।",
+  "Off.  Keep it on starts it again when TiviBro starts.": "बंद।  चालू रखें इसे TiviBro शुरू होने पर फिर से चालू करता है।",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "TiviBro हर बार शुरू होने पर वेब एडिटर अपने आप चालू करता है, अपडेट के बाद भी।  ब्राउज़र को अब भी इसके पासवर्ड की ज़रूरत होती है।"
 });

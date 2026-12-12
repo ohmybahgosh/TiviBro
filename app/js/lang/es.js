@@ -2247,7 +2247,8 @@ I18n.add('es', {
   "earlier": "antes",
   "later": "más tarde",
   "Watch someone talking.  Hear the words before the lips move?  ▶ makes the sound later.  Lips move before you hear them?  ◀ makes it earlier.": "Mira a alguien hablar.  ¿Oyes las palabras antes de que se muevan los labios?  ▶ retrasa el sonido.  ¿Los labios se mueven antes de oírlas?  ◀ lo adelanta.",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Amarillo  volver a 0      OK  listo",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Mantén OK  volver a 0      OK  listo",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 ms      ▲ ▼  100 ms      Amarillo o mantén OK  volver a 0      OK  listo",
   "Moving the sound…": "Moviendo el sonido…",
   "This one plays on the TV's own player, which can't move the sound.  For a movie, the converter (Settings > Audio and subtitles) lets it.": "Esto se reproduce en el reproductor del propio televisor, que no puede mover el sonido.  En una película, el convertidor (Ajustes > Audio y subtítulos) lo permite.",
   "as sent": "tal como llega",
@@ -4043,5 +4044,8 @@ I18n.add('es', {
   "Pin or remove": "Fijar o quitar",
   "Documentary": "Documental",
   "{h} hr {m} min left": "quedan {h} h {m} min",
-  "pinned first": "fijados primero"
+  "pinned first": "fijados primero",
+  "Keep it on": "Mantenerlo encendido",
+  "Off.  Keep it on starts it again when TiviBro starts.": "Apagado.  Mantenerlo encendido lo vuelve a iniciar cuando TiviBro arranca.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Inicia el editor web solo cada vez que TiviBro arranca, también tras las actualizaciones.  Los navegadores siguen necesitando su contraseña."
 });

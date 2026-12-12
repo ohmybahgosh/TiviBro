@@ -2249,7 +2249,8 @@ I18n.add('ru', {
   "earlier": "раньше",
   "later": "позже",
   "Watch someone talking.  Hear the words before the lips move?  ▶ makes the sound later.  Lips move before you hear them?  ◀ makes it earlier.": "Смотрите на говорящего.  Слова слышны раньше, чем двигаются губы?  ▶ сдвигает звук позже.  Губы двигаются раньше, чем слышно?  ◀ сдвигает раньше.",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 мс      ▲ ▼  100 мс      Жёлтая  сброс на 0      OK  готово",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 мс      ▲ ▼  100 мс      Удерживайте OK  сброс на 0      OK  готово",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 мс      ▲ ▼  100 мс      Жёлтая или удерживайте OK  сброс на 0      OK  готово",
   "Moving the sound…": "Сдвигаем звук…",
   "This one plays on the TV's own player, which can't move the sound.  For a movie, the converter (Settings > Audio and subtitles) lets it.": "Это играет во встроенном плеере телевизора, который не умеет сдвигать звук.  Для фильма это позволяет конвертер (Настройки > Звук и субтитры).",
   "as sent": "как есть",
@@ -4046,5 +4047,8 @@ I18n.add('ru', {
   "Pin or remove": "Закрепить или убрать",
   "Documentary": "Документальный",
   "{h} hr {m} min left": "осталось {h} ч {m} мин",
-  "pinned first": "закреплённые первыми"
+  "pinned first": "закреплённые первыми",
+  "Keep it on": "Не выключать",
+  "Off.  Keep it on starts it again when TiviBro starts.": "Выключен.  «Не выключать» снова запустит его при запуске TiviBro.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Запускает веб-редактор сам при каждом запуске TiviBro, и после обновлений тоже.  Браузерам по-прежнему нужен его пароль."
 });

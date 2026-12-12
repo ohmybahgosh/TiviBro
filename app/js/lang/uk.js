@@ -2695,7 +2695,8 @@ I18n.add('uk', {
   "▼  the collection": "▼  колекція",
   "◀  menu": "◀  меню",
   "◀ on a live channel with catch-up": "◀ на каналі наживо з архівом передач",
-  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow  back to 0      OK  done": "◀ ▶  20 мс      ▲ ▼  100 мс      Yellow  повернути до 0      OK  готово",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Hold OK  back to 0      OK  done": "◀ ▶  20 мс      ▲ ▼  100 мс      Утримуйте OK  повернути до 0      OK  готово",
+  "◀ ▶  20 ms      ▲ ▼  100 ms      Yellow or hold OK  back to 0      OK  done": "◀ ▶  20 мс      ▲ ▼  100 мс      Yellow або утримуйте OK  повернути до 0      OK  готово",
   "◀ ▶  Home, Movies, TV shows": "◀ ▶  Головна, Фільми, Серіали",
   "◀ ▶  Home, Movies, TV shows, Search": "◀ ▶  Головна, Фільми, Серіали, Пошук",
   "◀ ▶  buttons": "◀ ▶  кнопки",
@@ -3965,5 +3966,9 @@ I18n.add('uk', {
   "Pin or remove": "Закріпити або прибрати",
   "Documentary": "Документальний",
   "{h} hr {m} min left": "лишилось {h} год {m} хв",
-  "pinned first": "закріплені першими"
+  "pinned first": "закріплені першими",
+  "Keep it on": "Не вимикати",
+  "Off.  It also switches off whenever TiviBro closes.": "Вимкнено.  Він також вимикається, коли TiviBro закривається.",
+  "Off.  Keep it on starts it again when TiviBro starts.": "Вимкнено.  «Не вимикати» знову запустить його під час запуску TiviBro.",
+  "Starts the web editor by itself whenever TiviBro starts, after updates too.  Browsers still need its password.": "Запускає вебредактор сам під час кожного запуску TiviBro, і після оновлень теж.  Браузерам і далі потрібен його пароль."
 });

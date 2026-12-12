@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The channel list over fullscreen video follows Text size** (discussion #368): at Large and Extra large its rows, names and width grow like the Channels screen's.
+- **[All] Fix: assigning a guide to a second channel while the first one's guide loads no longer drops it** (discussion #36): the second waits for the first load to finish, then loads.
+- **[All] Keep the web editor on** (discussion #365): Settings > Phone app and web editor > Keep it on starts it by itself whenever TiviBro starts, after updates too.  Browsers still need its password.
+- **[All] Audio sync goes back to 0 with Hold OK** too, for remotes with no Yellow button (discussion #36).
+- **[Android TV] The keyboard comes up for Settings search** and every other box you type in: OK on the text box brings it up (discussion #36).
+- **[Android TV] Movies and Shows without colour buttons**: on a remote with none (a Fire TV's), the buttons above the shelves add Categories, Options and Settings (discussion #36).
+
 ## 0.6.0 (alpha 307, 2026-12-11)
 
 Pre-release: expect rough edges, and keep a backup before installing.
