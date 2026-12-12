@@ -39,7 +39,7 @@ jobs:
         arch: [arm, arm64, x86_64]
     steps:
       - name: Check out nodejs-mobile
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: nodejs-mobile/nodejs-mobile
           ref: ${{ github.event.inputs.ref }}
@@ -83,7 +83,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check out nodejs-mobile
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: nodejs-mobile/nodejs-mobile
           ref: ${{ github.event.inputs.ref }}
