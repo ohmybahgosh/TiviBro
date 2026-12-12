@@ -79,6 +79,13 @@ body.nums-mono,body.nums-mono input{font-family:"TiviBro Mono Digits","LG Smart 
 .row.playing .name::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--accent);margin-right:12px;vertical-align:2px}
 /* On the highlighted row the accent is the background: the dot in the highlight's text colour so it shows. */
 .vlist.active .row.sel.playing .name::before{background:var(--on-accent)}
+/* Easier to read at a glance (discussion #362): on the Channels screen and the list over fullscreen video, names in
+   bold, what's on in the theme's accent text colour (the highlight's own on the highlighted row), and the playing
+   channel outlined as well as dotted, so it stands out while you scroll away from it. */
+#chanList .row .name,#ovList .row .name{font-weight:700}
+#chanList .row .sub,#ovList .row .sub{color:var(--accent-text)}
+#chanList.active .row.sel .sub,#ovList.active .row.sel .sub{color:var(--on-accent-dim)}
+#chanList .row.playing,#ovList .row.playing{box-shadow:inset 0 0 0 3px var(--accent)}
 .row.hid{opacity:.45}
 /* A playlist's name above its groups (several playlists on): a heading, never focused. */
 .vlist .row.ghead{color:var(--muted);font-size:22px;letter-spacing:.04em;text-transform:uppercase;align-items:flex-end;padding-bottom:10px;border-bottom:1px solid var(--line);background:transparent;cursor:default}
