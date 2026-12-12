@@ -1593,6 +1593,9 @@ var Views = (function () {
     if (mode === 'vod') {
       var v = vod;
       vodSeekCommit();
+      // Said in the log: a report showed a movie starting four times in 25 s with nothing between (#369), which
+      // was the viewer leaving and opening it again (each resume 5 s before where it stopped), not a fault.
+      if (v && v.meta) Log.info('player', 'Stopped "' + (v.meta.title || 'video') + '" at ' + Math.round(Player.position || 0) + 's (left fullscreen)');
       Vod.stopped(); Media.stopped();
       vod = null; mode = 'live'; Player.stop(); playing = null; stage.classList.add('off'); Subs.reset();
       if (v && v.onExit) v.onExit();
