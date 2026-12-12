@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 306, 2026-12-11)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 306
+
 - **[All] A video that won't play says when the TV's storage is nearly full**: the audio converter needs room on the TV, and the message now says how much is free and where to clear space.
 - **[All] Fix: the loading screen's lines no longer overlap**: on a first start, "Loading…" and "Press Back to stop." were drawn over each other; they now sit one under the other.
 - **[All] Screensaver text easier to read on bright looks**: the date, am/pm and weather get a soft shadow, so they stand out over the aurora's bright colours and other light pictures.
