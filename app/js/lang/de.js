@@ -713,7 +713,7 @@ I18n.add('de', {
   "Groups you moved by hand stay where you put them.": "Gruppen, die du von Hand verschoben hast, bleiben, wo du sie hingelegt hast.",
   "Groups your provider adds later": "Gruppen, die dein Anbieter später hinzufügt",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "Gruppen, Sender, Namen, Smart-Aufräumen, Guide-Zuordnung, Erinnerungen und Sicherungen im Webbrowser auf Computer, Tablet oder Handy, mit echter Tastatur.",
-  "Guide and channel lists.": "Guide und Senderlisten.",
+  "Guide, channel lists and the info bar.": "Guide, Senderlisten und Infoleiste.",
   "Guide assigned": "Guide zugewiesen",
   "Guide did not load: {x}": "Guide konnte nicht geladen werden: {x}",
   "Guide for this playlist": "Guide für diese Playlist",

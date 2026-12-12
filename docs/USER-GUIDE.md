@@ -1718,7 +1718,7 @@ Which screen TiviBro opens on, where the lists start, colours, sizes and what's 
 | **Custom brightness** *(Custom only)* | Deep · Rich · **Normal** · Light · Pastel | How light the custom accent is. |
 | **Background** | **Midnight** · Black (OLED) · Slate · Ocean · Forest · Plum · Mocha · High contrast · Classic (1.0) | The whole palette behind everything.  *Black* is true black for OLED TVs; *High contrast* is the easiest to read. |
 | **Focus style** | **Filled** · Filled with outline | The outline adds a white ring to whatever is selected, easier to spot from across the room. |
-| **Text size** | Small · **Medium** · Large | In the guide and channel lists.  On a 32-inch or smaller TV it starts at Large. |
+| **Text size** | Small · **Medium** · Large · Extra large | In the guide, the channel lists and the info bar.  Large and Extra large make all of them bigger by the same step, with taller rows to match (the guide's rows are at least Bigger, or Biggest at Extra large), so fewer channels fit at once.  On a 32-inch or smaller TV it starts at Large. |
 | **Panels over video** | Solid · **Normal** · See-through | How see-through the info panel, quick menu and channel guide are in fullscreen. |
 | **Channel logos** | **From the playlist** · From the guide | Which logo to use when both have one. |
 | **Logo library** | **Off** · Fill in missing logos · Use for every channel it knows | Logos from Worldwide TV Logos, tv-logos and iptv-org for channels with none, or for every channel.  See [Channel logos](#channel-logos).  The set-up tour offers *Fill in missing logos*. |

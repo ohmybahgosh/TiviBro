@@ -32,9 +32,9 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     ok('the Sports screen draws the cricket cards', await ev(() => document.querySelectorAll('#viewSports .sp-card, #viewSports .sp-game').length) > 0 || /Cricket/.test(await ev(() => document.body.innerText)));
   }
 
-  // Button hints: none cut off on the main screens, at Medium and Large text.
+  // Button hints: none cut off on the main screens, at Medium, Large and Extra large text.
   const cut = [];
-  for (const size of ['m', 'l']) {
+  for (const size of ['m', 'l', 'xl']) {
     await ev((sz) => { Store.settings.textSize = sz; Views.applyLook(); }, size);
     for (const t of ['guide', 'live', 'movies', 'series', 'settings', 'search']) {
       await ev((x) => { try { Views.switchTab(x); } catch (e) {} }, t); await page.waitForTimeout(400);
@@ -44,7 +44,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   }
   await ev(() => { Store.settings.textSize = 'm'; Views.applyLook(); Views.switchTab('guide'); });
   await shot('hints');
-  ok('the button hints fit on every main screen, Medium and Large text', !cut.length, cut);
+  ok('the button hints fit on every main screen, Medium, Large and Extra large text', !cut.length, cut);
 
   // Zapping: the channels before and after, in a strip over the info panel, then gone.
   await ev(async () => { Views.switchTab('live'); Views.group = Library.ALL; const c = Library.channels(Library.ALL)[3]; await new Promise((r) => Views.startChannel(c, false, () => { Views.goFull(); r(); })); }); await page.waitForTimeout(1500);

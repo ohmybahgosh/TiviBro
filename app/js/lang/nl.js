@@ -737,7 +737,7 @@ I18n.add('nl', {
   "Groups you moved by hand stay where you put them.": "Groepen die je met de hand hebt verplaatst, blijven waar je ze hebt gezet.",
   "Groups your provider adds later": "Groepen die je aanbieder later toevoegt",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "Groepen, zenders, namen, Slim opruimen, gidskoppeling, herinneringen en back-ups vanuit een webbrowser op een computer, tablet of telefoon, met een echt toetsenbord.",
-  "Guide and channel lists.": "Gids- en zenderlijsten.",
+  "Guide, channel lists and the info bar.": "Gids, zenderlijsten en infobalk.",
   "Guide assigned": "Gids toegewezen",
   "Guide did not load: {x}": "Gids is niet geladen: {x}",
   "Guide for this playlist": "Gids voor deze afspeellijst",

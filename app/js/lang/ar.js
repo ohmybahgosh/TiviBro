@@ -813,7 +813,7 @@ I18n.add('ar', {
   "Groups you moved by hand stay where you put them.": "المجموعات التي نقلتها يدويًا تبقى حيث وضعتها.",
   "Groups your provider adds later": "المجموعات التي يضيفها مزوّدك لاحقًا",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "المجموعات والقنوات والأسماء والتنظيف الذكي ومطابقة الدليل والتذكيرات والنسخ الاحتياطية من متصفح ويب على كمبيوتر أو جهاز لوحي أو هاتف، مع لوحة مفاتيح حقيقية.",
-  "Guide and channel lists.": "الدليل وقوائم القنوات.",
+  "Guide, channel lists and the info bar.": "الدليل وقوائم القنوات وشريط المعلومات.",
   "Guide assigned": "تم تعيين الدليل",
   "Guide did not load: {x}": "تعذر تحميل الدليل: {x}",
   "Guide for this playlist": "الدليل لقائمة التشغيل هذه",

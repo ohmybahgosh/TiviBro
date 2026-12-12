@@ -451,7 +451,7 @@ I18n.add('es', {
   "Groups you moved by hand stay where you put them.": "Los grupos que moviste a mano se quedan donde los pusiste.",
   "Groups your provider adds later": "Grupos que tu proveedor añada después",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "Grupos, canales, nombres, Limpieza inteligente, coincidencia de guía, recordatorios y copias de seguridad desde un navegador web en una computadora, tableta o teléfono, con un teclado de verdad.",
-  "Guide and channel lists.": "Guía y listas de canales.",
+  "Guide, channel lists and the info bar.": "Guía, listas de canales y barra de información.",
   "Guide for": "Guía de",
   "HDR and Dolby Vision": "HDR y Dolby Vision",
   "Hebrew": "Hebreo",

@@ -543,6 +543,15 @@ var Views = (function () {
     p.accentText = legible(light ? (U.luminance(p.accent) > 0.3 ? U.mix(p.accent, '#000000', 0.35) : p.accent) : p.accent, grounds, 4.5, to);
     return p;
   }
+  // Text size as a scale (app.css --tz): Large and Extra large make every list and the info bar bigger by this much.
+  var TEXT_SCALE = { l: 1.2, xl: 1.38 }, ROW_ORDER = ['m', 'l', 'xl'];
+  function textScale() { return TEXT_SCALE[Store.settings.textSize] || 1; }
+  /* The guide's row size in use: the Guide row size setting, but at least Bigger with Large text and Biggest with
+     Extra large, so the bigger names and titles fit their rows. */
+  function guideRowSize() {
+    var s = Store.settings, g = ROW_ORDER.indexOf(s.guideRows), t = ROW_ORDER.indexOf(s.textSize);
+    return ROW_ORDER[Math.max(g, t, 0)];
+  }
   /* Applies the look: the theme's colours (or your accent), text size, the background and the other Appearance
      settings, as CSS variables and body classes. */
   function applyLook() {
@@ -587,12 +596,15 @@ var Views = (function () {
     st.setProperty('--sub-bottom', ({ low: '3%', up1: '14%', up2: '22%', up3: '32%' })[s.subPos] || '7%');
     st.setProperty('--sub-op', ({ 90: '0.9', 75: '0.75', 60: '0.6' })[s.subBright] || '1');
     st.setProperty('--sub-weight', s.subBold ? '700' : '400');
-    if (s.guideRows === 'l' || s.guideRows === 'xl') b.add('gr-' + s.guideRows);
+    var gr = guideRowSize();
+    if (gr !== 'm') b.add('gr-' + gr);
     if (!pal && s.theme && s.theme !== 'dark') b.add('theme-' + s.theme);
     b.toggle('pal', !!pal);
     b.toggle('pal-terminal', s.palette === 'terminal');
     b.toggle('focus-ring', s.focusStyle === 'ring' || (!pal && s.theme === 'contrast'));
-    if (s.textSize === 's' || s.textSize === 'l') b.add('ts-' + s.textSize);
+    if (s.textSize === 's' || TEXT_SCALE[s.textSize]) b.add('ts-' + s.textSize);
+    document.body.style.setProperty('--tz', String(textScale()));
+    document.body.style.setProperty('--tzh', String(Math.min(textScale(), 1.2)));   // the hints row: Large at most, so every hint fits
     if (s.overlay === 'l' || s.overlay === 'h') b.add('ov-' + s.overlay);
     // What's on now: the now line and a light shade up to it (as TiviMate draws it; 'off' from before means the
     // same), or also a progress bar in the cell ('fill'), or that and a coloured cell ('color').
@@ -878,10 +890,11 @@ var Views = (function () {
   /* The layout from the setting, on start and when it changes: the channel rows' height (app.css's --row for the
      bar) and the preview's place follow, and the focus leaves the hidden group column. */
   function liveLayout() {
-    var on = barOn(), v = $('viewLive');
-    if (v.classList.contains('bar') === on && chansVL.rowH === (on ? 84 : 76)) return;
+    var on = barOn(), v = $('viewLive'), rh = Math.round((on ? 84 : 76) * textScale());   // rows grow with the text size
+    if (v.classList.contains('bar') === on && chansVL.rowH === rh) return;
     v.classList.toggle('bar', on);
-    chansVL.rowH = on ? 84 : 76; chansVL.fit(); chansVL.top = -1; chansVL.ensure(true); chansVL.draw(true);
+    $('chanList').style.setProperty('--row', rh + 'px');
+    chansVL.rowH = rh; chansVL.fit(); chansVL.top = -1; chansVL.ensure(true); chansVL.draw(true);
     if (on) { if (zone === 'groups') setZone('channels'); drawBar(); }
     if (tab === 'live' && !full) { placePreview(); hintsFor(); }
   }
@@ -4237,6 +4250,7 @@ var Views = (function () {
   return {
     endVod: endVod, get vodMeta() { return mode === 'vod' && vod ? vod.meta : null; },
     favToast: favToast, pipUpdate: pipUpdate, pipStop: pipStop, pipNap: pipNap, pipWake: pipWake, pipFull: pipFull, pipRestart: pipRestart, get pipOn() { return pipOn(); },
+    textScale: textScale, guideRowSize: guideRowSize,
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, incognitoMark: incognitoMark, _idleWatch: idleWatch, startChannel: startChannel, openStrip: openStrip, closeStrip: closeStrip, get stripOpen() { return !!rs; }, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
     manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
@@ -4276,15 +4290,25 @@ var Guide = (function () {
 
   /* Guide row size (Settings > Guide): taller rows with bigger text, for smaller TVs and across the room. */
   var ROW_SIZES = { m: 100, l: 112, xl: 124 }, GROUP_ROWS = { m: 70, l: 78, xl: 86 }, built = false;
+  var TIME_CH = 10;                              // a cell's time line: the width of one character, measured in build()
+  /* The width of a character in a programme's time line at the text size in use, from a hidden cell: a time
+     range that won't fit its cell shows only its start (bigger text sizes would cut it off). */
+  function measureTime() {
+    var g = U.el('div', 'gp'), t = U.el('small', 'gs', '10:00pm – 11:30pm');
+    g.style.cssText = 'visibility:hidden;width:auto;left:-9999px'; t.style.display = 'inline-block'; g.appendChild(t); body.appendChild(g);
+    TIME_CH = (t.getBoundingClientRect().width / 17) || 10; body.removeChild(g);
+  }
+  function timeFor(range, start, w) { return range.length * TIME_CH > w - 34 ? start : range; }
   // How much time the guide shows across (Settings > Appearance > Guide time shown): 1.5 to 4 hours, 2.5 unless chosen.
   var SPANS = [1.5, 2, 2.5, 3, 4];
   function span() { var h = +Store.settings.guideSpan; return SPANS.indexOf(h) >= 0 ? h * 3600e3 : 2.5 * 3600e3; }
   // Builds the guide's rows and sizes them for the screen and the Guide row size and Guide time shown settings.
   function build() {
     WIN = span();
-    ROW = ROW_SIZES[Store.settings.guideRows] || 100;
+    ROW = ROW_SIZES[Views.guideRowSize()] || 100;
     VIS = Math.max(3, Math.floor(body.clientHeight / ROW) || 6);
     PXW = (body.clientWidth || 1808) - CHW;
+    measureTime();
     body.innerHTML = '';
     rows = [];
     /* Room left under the last whole row (bigger rows leave most of one): one more row there, cut off and
@@ -4324,7 +4348,7 @@ var Guide = (function () {
     if (typeof Sports !== 'undefined' && Sports.onChange) Sports.onChange(function () { if (Views.tab === 'guide' && !Views.full && rows.length && !UI.modalOpen) draw(); });
     built = true;
     // The groups have rows of their own height: compact, so many more show than channels do.
-    var gh = GROUP_ROWS[Store.settings.guideRows] || 70;
+    var gh = GROUP_ROWS[Views.guideRowSize()] || 70;
     $('guideGroups').style.setProperty('--row', (gh - 8) + 'px');
     groupsVL = new VList($('guideGroupList'), { render: renderGroupRow, onSel: onGroupSel, empty: 'No groups', visible: 10, rowH: gh, noMarquee: true,
       onHover: function () { if (zone !== 'groups') setZone('groups'); }, onClick: function () { enterGrid(); } });
@@ -4341,7 +4365,8 @@ var Guide = (function () {
     marquee();
     if (z === 'groups') {
       // The panel covers the channel column and no more than it has to of the programmes.
-      var want = document.body.classList.contains('noguidenames') ? 260 : 470;
+      // Bigger text sizes widen the names' column a little (app.css body.ts-l .gch), by the same sum.
+    var want = document.body.classList.contains('noguidenames') ? 260 : Math.round(470 + (Views.textScale() - 1) * 180);
       $('guideGroupList').parentNode.style.width = Math.max(want, 420) + 'px';
       var gs = L.groups(true), i = gs.findIndex(function (g) { return g.id === gid; });
       $('guideGroups').querySelector('.col-title').textContent = T('Groups') + '   ' + gs.filter(function (g) { return !g.head; }).length;
@@ -4497,7 +4522,7 @@ var Guide = (function () {
      (discussion #36).  Count again now that the guide shows, and make the rows again if it differs. */
   function fit() {
     var h = body.clientHeight; if (!h || !rows.length) return;
-    var r = ROW_SIZES[Store.settings.guideRows] || 100;
+    var r = ROW_SIZES[Views.guideRowSize()] || 100;
     if (r === ROW && Math.max(3, Math.floor(h / r)) === VIS) return;
     build();
     top = U.clamp(sel - 2, 0, Math.max(0, list.length - VIS));
@@ -4662,7 +4687,7 @@ var Guide = (function () {
       if (gid === L.TEAMS) edge += p.up ? ' tm-soon' : now ? ' tm-live' : '';
       // A narrow one (a short filler) whose title won't fit on a line: the title gets both lines, without the times.
       cell(r, n++, 'gp' + (now ? ' now' : past ? ' past' : '') + (focus && p.s <= focusT && p.e > focusT ? ' focus' : '') + (mv ? ' mv' : '') + (kind ? ' k-' + kind : '') + edge + (w < 240 && p.t.length * 12 > w - 40 ? ' nar' : '') + recCls(c, p), a, w,
-        (hasReminder(c, p) ? '◷ ' : '') + gameTitle(c, p), past && cuMark, p.up ? T('until {x}', { x: Events.when(p.e) }) : p.ended ? T('from {x}', { x: Events.when(p.s) }) : U.hhmm(p.s) + ' – ' + U.hhmm(p.e), now ? U.clamp(Math.round(w * (nowT - from) / Math.max(1, Math.min(p.e, t1) - from)), 0, w) : -1, p.s);
+        (hasReminder(c, p) ? '◷ ' : '') + gameTitle(c, p), past && cuMark, p.up ? T('until {x}', { x: Events.when(p.e) }) : p.ended ? T('from {x}', { x: Events.when(p.s) }) : timeFor(U.hhmm(p.s) + ' – ' + U.hhmm(p.e), U.hhmm(p.s), w), now ? U.clamp(Math.round(w * (nowT - from) / Math.max(1, Math.min(p.e, t1) - from)), 0, w) : -1, p.s);
     });
     // Nothing to show: still loading (a soft shimmer), or no information (quiet, as TiviMate has it).
     if (!n) cell(r, n++, 'gp none' + (!locked && !Library.noGuide(c) ? (l ? ' nodata' : ' loading') : '') + (focus ? ' focus' : ''), 0, PXW, locked ? T('Locked') : Library.noGuide(c) ? Library.name(c) : l ? T('No information') : T('Loading…'), false, null, -1, '');
@@ -4693,7 +4718,8 @@ var Guide = (function () {
      and the details above. */
   function draw() {
     // Logos-only guide (Settings) gives the schedule the room the names used.
-    var want = document.body.classList.contains('noguidenames') ? 260 : 470;
+    // Bigger text sizes widen the names' column a little (app.css body.ts-l .gch), by the same sum.
+    var want = document.body.classList.contains('noguidenames') ? 260 : Math.round(470 + (Views.textScale() - 1) * 180);
     if (want !== CHW || !PXW) { CHW = want; PXW = (body.clientWidth || 1808) - CHW; }
     // Moving along the schedule past the screen's edge: the programmes and times slide over (a short glide
     // from where they were), not a snap.  Not while a button is held, and not for a jump.

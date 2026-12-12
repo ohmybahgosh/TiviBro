@@ -276,7 +276,7 @@ I18n.add('fr', {
   "Groups shown": 'Groupes affichés', "Groups you moved by hand stay where you put them.": 'Les groupes que vous avez déplacés à la main restent où vous les avez mis.',
   "Groups your provider adds later": 'Groupes que votre fournisseur ajoute plus tard',
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": 'Groupes, chaînes, noms, Nettoyage intelligent, correspondance de guide, rappels et sauvegardes depuis un navigateur web sur un ordinateur, une tablette ou un téléphone, avec un vrai clavier.',
-  "Guide and channel lists.": 'Guide et listes de chaînes.', "Guide assigned": 'Guide associé', "Guide for this playlist": 'Guide pour cette liste de lecture', "Guide for {x}": 'Guide pour {x}',
+  "Guide, channel lists and the info bar.": 'Guide, listes de chaînes et barre d’infos.', "Guide assigned": 'Guide associé', "Guide for this playlist": 'Guide pour cette liste de lecture', "Guide for {x}": 'Guide pour {x}',
   "Guide last loaded": 'Guide chargé pour la dernière fois', "Guide row size": 'Taille de ligne du guide', "Guide source": 'Source de guide', "Guide source added": 'Source de guide ajoutée',
   "Guide sources": 'Sources de guide', "HDR and Dolby Vision": 'HDR et Dolby Vision', "Hidden": 'Masqué', "Hidden (": 'Masqué (', "Hidden channels": 'Chaînes masquées',
   "Hidden groups": 'Groupes masqués',

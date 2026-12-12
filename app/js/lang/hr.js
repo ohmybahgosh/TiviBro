@@ -813,7 +813,7 @@ I18n.add('hr', {
   "Groups you moved by hand stay where you put them.": "Grupe koje ste ručno premjestili ostaju gdje ste ih stavili.",
   "Groups your provider adds later": "Grupe koje vaš pružatelj doda kasnije",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "Grupe, kanali, nazivi, Pametno čišćenje, povezivanje vodiča, podsjetnici i sigurnosne kopije iz web-preglednika na računalu, tabletu ili mobitelu, s pravom tipkovnicom.",
-  "Guide and channel lists.": "Vodič i popisi kanala.",
+  "Guide, channel lists and the info bar.": "Vodič, popisi kanala i traka s informacijama.",
   "Guide assigned": "Vodič je dodijeljen",
   "Guide did not load: {x}": "Vodič se nije učitao: {x}",
   "Guide for this playlist": "Vodič za ovu playlistu",

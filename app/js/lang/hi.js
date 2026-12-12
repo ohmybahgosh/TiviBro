@@ -813,7 +813,7 @@ I18n.add('hi', {
   "Groups you moved by hand stay where you put them.": "जो ग्रुप आपने खुद हिलाए हैं, वे वहीं रहेंगे जहां आपने रखे.",
   "Groups your provider adds later": "आपका प्रोवाइडर जो ग्रुप बाद में जोड़े",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "ग्रुप, चैनल, नाम, स्मार्ट क्लीन-अप, गाइड मैचिंग, रिमाइंडर और बैकअप, कंप्यूटर, टैबलेट या फ़ोन के वेब ब्राउज़र से, असली कीबोर्ड के साथ.",
-  "Guide and channel lists.": "गाइड और चैनल की सूचियां.",
+  "Guide, channel lists and the info bar.": "गाइड, चैनल की सूचियां और जानकारी पट्टी.",
   "Guide assigned": "गाइड असाइन हो गई",
   "Guide did not load: {x}": "गाइड लोड नहीं हुई: {x}",
   "Guide for this playlist": "इस प्लेलिस्ट की गाइड",

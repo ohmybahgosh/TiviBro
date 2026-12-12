@@ -737,7 +737,7 @@ I18n.add('tr', {
   "Groups you moved by hand stay where you put them.": "Elle taşıdığınız gruplar bıraktığınız yerde kalır.",
   "Groups your provider adds later": "Sağlayıcınızın sonradan eklediği gruplar",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "Gruplar, kanallar, adlar, Akıllı temizlik, rehber eşleştirme, hatırlatıcılar ve yedekler; bilgisayar, tablet veya telefondaki bir web tarayıcısından, gerçek bir klavyeyle.",
-  "Guide and channel lists.": "Rehber ve kanal listeleri.",
+  "Guide, channel lists and the info bar.": "Rehber, kanal listeleri ve bilgi çubuğu.",
   "Guide assigned": "Rehber atandı",
   "Guide did not load: {x}": "Rehber yüklenemedi: {x}",
   "Guide for this playlist": "Bu oynatma listesinin rehberi",

@@ -458,7 +458,7 @@ I18n.add('ru', {
   "Groups you moved by hand stay where you put them.": "Группы, перемещённые вручную, остаются на месте.",
   "Groups your provider adds later": "Группы, которые провайдер добавит позже",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "Группы, каналы, названия, умная очистка, сопоставление телегида, напоминания и резервные копии: из браузера на компьютере, планшете или телефоне, с настоящей клавиатурой.",
-  "Guide and channel lists.": "Телегид и списки каналов.",
+  "Guide, channel lists and the info bar.": "Телегид, списки каналов и инфопанель.",
   "Guide for": "Телегид для",
   "HDR and Dolby Vision": "HDR и Dolby Vision",
   "Hebrew": "Иврит",

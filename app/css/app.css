@@ -982,14 +982,6 @@ html,body{background:var(--ink)}
 body.ts-s .gp .gt,body.ts-s .row .name{font-size:21px}
 body.ts-s .gp .gs,body.ts-s .row .sub{font-size:16px}
 body.ts-s .gch .n{font-size:22px}
-body.ts-l .gp .gt,body.ts-l .row .name{font-size:28px}
-body.ts-l .gp .gs,body.ts-l .row .sub{font-size:21px}
-body.ts-l .gch .n{font-size:30px}
-body.ts-l .guide-detail p.gd-desc{font-size:27px}
-/* The button hints along the bottom, a size larger with Large text (discussion #102: hard to read from the couch). */
-body.ts-l .hints{font-size:26px;gap:40px}
-body.ts-l .hints b{width:22px;height:22px}
-body.ts-l .hints.tight{font-size:23px;gap:26px}
 /* transparency of panels over video */
 body.ov-l .osd,body.ov-l .qpanel{background:linear-gradient(transparent,rgba(7,9,18,.99) 22%)}
 body.ov-h .osd,body.ov-h .qpanel{background:linear-gradient(transparent,rgba(7,9,18,.72) 30%)}
@@ -1559,7 +1551,6 @@ body.onnow-open:not(.full) #clock{text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px
 /* Guide row size (Settings > Guide): a little taller rows, with text and logos to match. */
 /* Text size still counts with taller rows (discussion #36: Small and Medium looked the same): --tsd moves these. */
 body.ts-s{--tsd:-4px}
-body.ts-l{--tsd:3px}
 body.gr-l{--grow:112px}
 body.gr-l .gp,body.gr-l .gp .gt{font-size:26px;font-size:calc(26px + var(--tsd, 0px))}
 body.gr-l .gp .gs{font-size:20px;font-size:calc(20px + var(--tsd, 0px))}
@@ -1572,6 +1563,50 @@ body.gr-xl .gch .n{font-size:30px;font-size:calc(30px + var(--tsd, 0px))}
 body.gr-xl .gch .num{font-size:28px;width:62px}
 body.gr-xl .gch .logo{width:112px;height:66px}
 body.gr-xl .gch .n{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.12}
+/* Large and Extra large text (discussion #362): one scale, --tz (views.js applyLook: 1.2 and 1.38), for every
+   screen the lists and the player show, so Large is a real step up everywhere.  The guide's rows are at least Bigger
+   (Large) or Biggest (Extra large) and the channel rows grow by the same scale (views.js), so nothing overlaps.
+   After the Guide row size rules above, which these replace. */
+body.ts-l,body.ts-xl{--muted:#c7cee6;--dim:#a9b2cf}
+body.ts-xl{--muted:#cfd5ea;--dim:#b2bad4}
+body.ts-l:not(.noguidenames) .gch,body.ts-xl:not(.noguidenames) .gch{width:calc(470px + (var(--tz) - 1) * 180px)}
+body.ts-l .gch .n,body.ts-xl .gch .n{font-size:calc(28px * var(--tz));white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis;line-height:normal}
+body.ts-l .gch .num,body.ts-xl .gch .num{font-size:calc(24px * var(--tz));width:calc(56px * var(--tz))}
+body.ts-l .gp,body.ts-l .gp .gt,body.ts-xl .gp,body.ts-xl .gp .gt{font-size:calc(26px * var(--tz));font-weight:600}
+body.ts-l .gp .gs,body.ts-xl .gp .gs{font-size:calc(20px * var(--tz))}
+body.ts-l .gp.focus .gs,body.ts-xl .gp.focus .gs{color:var(--on-accent);opacity:.92}
+body.ts-l .guide-times,body.ts-l .guide-group,body.ts-l .guide-detail,body.ts-xl .guide-times,body.ts-xl .guide-group,body.ts-xl .guide-detail{font-size:calc(22px * var(--tz))}
+body.ts-l .guide-detail b,body.ts-xl .guide-detail b{font-size:calc(36px * var(--tz))}
+body.ts-l .guide-detail p.gd-desc,body.ts-xl .guide-detail p.gd-desc{font-size:calc(23px * var(--tz));-webkit-line-clamp:2}
+body.ts-l .gd-next,body.ts-l .guide-detail .gd-next b,body.ts-xl .gd-next,body.ts-xl .guide-detail .gd-next b,body.ts-l .gd-ok,body.ts-xl .gd-ok{font-size:calc(20px * var(--tz))}
+/* The channel after "In the window" is a name in its line, not the title's size. */
+body.ts-l .guide-detail .gd-now,body.ts-xl .guide-detail .gd-now{font-size:calc(20px * var(--tz))}
+body.ts-l .guide-detail .gd-now b,body.ts-xl .guide-detail .gd-now b{display:inline;font-size:calc(21px * var(--tz));margin:0}
+body.ts-l .row .name,body.ts-xl .row .name{font-size:calc(27px * var(--tz))}
+body.ts-l .row .sub,body.ts-xl .row .sub{font-size:calc(20px * var(--tz));white-space:nowrap}
+body.ts-l .row .num,body.ts-xl .row .num{font-size:calc(25px * var(--tz));width:calc(60px * var(--tz))}
+body.ts-l .row .tag,body.ts-xl .row .tag{font-size:calc(19px * var(--tz))}
+body.ts-l #viewLive.bar .row .name,body.ts-xl #viewLive.bar .row .name{font-size:calc(30px * var(--tz))}
+body.ts-l #viewLive.bar .row .sub,body.ts-xl #viewLive.bar .row .sub{font-size:calc(23px * var(--tz))}
+body.ts-l .info-now,body.ts-xl .info-now{font-size:calc(30px * var(--tz))}
+body.ts-l .info-now small,body.ts-l .info-now p,body.ts-l .info-next,body.ts-xl .info-now small,body.ts-xl .info-now p,body.ts-xl .info-next{font-size:calc(22px * var(--tz))}
+body.ts-l .info-next .in-t,body.ts-xl .info-next .in-t{width:calc(112px * var(--tz))}
+/* The button hints along the bottom (discussion #102: hard to read from the couch), at most Large's size (--tzh) so they all fit. */
+body.ts-l .hints,body.ts-xl .hints{font-size:calc(22px * var(--tzh));gap:calc(34px * var(--tzh))}
+body.ts-l .hints b,body.ts-xl .hints b{width:calc(18px * var(--tzh));height:calc(18px * var(--tzh))}
+body.ts-l .hints.tight,body.ts-xl .hints.tight{font-size:calc(20px * var(--tzh));gap:calc(22px * var(--tzh))}
+/* The info bar: channel, programme, times, the description and its buttons. */
+body.ts-l .osd.live .osd-now,body.ts-xl .osd.live .osd-now{font-size:calc(42px * var(--tz))}
+body.ts-l .osd-name,body.ts-xl .osd-name{font-size:calc(40px * var(--tz))}
+body.ts-l .osd-num,body.ts-xl .osd-num{font-size:calc(36px * var(--tz))}
+body.ts-l .osd-t,body.ts-xl .osd-t{font-size:calc(24px * var(--tz))}
+body.ts-l .osd-group,body.ts-l .osd-keys,body.ts-xl .osd-group,body.ts-xl .osd-keys{font-size:calc(22px * var(--tz))}
+body.ts-l .osd-next small,body.ts-xl .osd-next small{font-size:calc(16px * var(--tz))}
+body.ts-l .osd-next b,body.ts-xl .osd-next b{font-size:calc(25px * var(--tz))}
+body.ts-l .osd-live,body.ts-xl .osd-live{font-size:calc(17px * var(--tz))}
+body.ts-l .om-meta,body.ts-xl .om-meta{font-size:calc(22px * var(--tz))}
+body.ts-l .osd-more .om-desc,body.ts-xl .osd-more .om-desc{font-size:calc(22px * var(--tz))}
+body.ts-l .oa-p,body.ts-xl .oa-p{font-size:calc(20px * var(--tz));height:calc(56px * var(--tz))}
 /* What's new (update.js): the release's lines as a short list over the buttons. */
 .upd-notes{display:flex;flex-direction:column}
 .upd-notes p{margin:0 0 14px;flex:none}
@@ -2412,7 +2447,6 @@ body.who-pin .modal{z-index:70}
 #viewLive.bar .row .sub{font-size:23px}
 #viewLive.bar .row .logo{width:100px;height:60px}
 #viewLive.bar .row .num{width:72px}
-body.ts-l #viewLive.bar .row .name{font-size:32px}
 body.ts-s #viewLive.bar .row .name{font-size:25px}
 /* Ticking channels to show (the list's own title says how many): the title instead of the bar. */
 #viewLive.bar.vis-edit #chanTitle{display:block}

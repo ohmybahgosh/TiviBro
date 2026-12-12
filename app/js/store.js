@@ -64,7 +64,7 @@ var Store = (function () {
     convertAudio: 'auto',       // auto | off  sound the TV can't play converted to AC-3 by the helper (convert.js)
     convertAsked: false,        // the offer to get the audio converter was shown (kept for older backups)
     convertNever: false,        // "Don't ask again" on that offer
-    textSize: 'm',              // s | m | l
+    textSize: 'm',              // s | m | l | xl
     clockDate: false,           // show the date next to the clock
     numFont: 'tv',              // tv | even (every digit the same width) | mono (fixed width, slashed zero)
     overlay: 'm',               // l | m | h  transparency of panels over video

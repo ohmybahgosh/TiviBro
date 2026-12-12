@@ -813,7 +813,7 @@ I18n.add('uk', {
   "Groups you moved by hand stay where you put them.": "Групи, які ви перемістили вручну, залишаються там, куди ви їх поставили.",
   "Groups your provider adds later": "Групи, які ваш провайдер додасть пізніше",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "Групи, канали, назви, Розумне очищення, зіставлення телепрограми, нагадування та резервні копії у браузері на комп'ютері, планшеті чи телефоні зі справжньою клавіатурою.",
-  "Guide and channel lists.": "Телепрограма та списки каналів.",
+  "Guide, channel lists and the info bar.": "Телепрограма, списки каналів та інфопанель.",
   "Guide assigned": "Телепрограму призначено",
   "Guide did not load: {x}": "Телепрограма не завантажилась: {x}",
   "Guide for this playlist": "Телепрограма для цього плейлиста",

@@ -837,7 +837,7 @@ I18n.add('pt-BR', {
   "Groups you moved by hand stay where you put them.": "Os grupos que você moveu à mão ficam onde você os colocou.",
   "Groups your provider adds later": "Grupos que seu provedor adicionar depois",
   "Groups, channels, names, Smart clean-up, guide matching, reminders and backups from a web browser on a computer, tablet or phone, with a real keyboard.": "Grupos, canais, nomes, limpeza inteligente, atribuição de guia, lembretes e backups pelo navegador de um computador, tablet ou celular, com um teclado de verdade.",
-  "Guide and channel lists.": "Guia e listas de canais.",
+  "Guide, channel lists and the info bar.": "Guia, listas de canais e barra de informações.",
   "Guide for": "Guia de",
   "HDR and Dolby Vision": "HDR e Dolby Vision",
   "Hebrew": "Hebraico",
