@@ -4,17 +4,21 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] "Ends at" keeps up with the clock** on a movie's or episode's page (Plex, Jellyfin and My media): left open, it showed a time already past.
-- **[Android TV] A movie paused for a long time plays on where it was**, with its subtitles: the box's own player keeps its place and picks up again by itself, instead of loading for about 10 seconds, flashing the film's first seconds and losing the subtitle choice.
-- **[All] Room at the screen's edges** (Settings > Appearance): for a TV that cuts off the edges of the picture, everything moves in a little, video too.  Seen with an onn 4K box on a TV that cut the player's buttons and Skip credits off at the sides.
-- **[Android TV] Remotes without colour buttons are told Hold OK for Options** in the player, instead of a red button they don't have.
-- **[All] Movies and Shows from several playlists open faster**: on a TV with enough memory every playlist's list is asked for at once, instead of one after the other (discussion #36).
-
-## 0.6.0 (alpha 309, 2026-12-12)
+## 0.6.0 (alpha 310, 2026-12-12)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 309
+### New in alpha 310
+
+- **[Android TV] A movie paused for a long time plays on where it was**, with its subtitles: the box's own player keeps its place and picks up again by itself, instead of loading for about 10 seconds, flashing the film's first seconds and losing the subtitle choice.
+- **[All] Movies and Shows from several playlists open faster**: on a TV with enough memory every playlist's list is asked for at once, instead of one after the other (discussion #36).
+- **[All] Room at the screen's edges** (Settings > Appearance): for a TV that cuts off the edges of the picture, everything moves in a little, video too.  Seen with an onn 4K box on a TV that cut the player's buttons and Skip credits off at the sides.
+- **[Android TV] Remotes without colour buttons are told Hold OK for Options** in the player, instead of a red button they don't have.
+- **[All] "Ends at" keeps up with the clock** on a movie's or episode's page (Plex, Jellyfin and My media): left open, it showed a time already past.
+
+## 0.6.0 (alpha 309, 2026-12-12)
+
+### In alpha 309
 
 - **[All] Guides found by channel name in any alphabet** (issue #370): names in Cyrillic, Greek, Arabic and other scripts keep their letters when matched to a guide, so "НТВ +4" no longer gets "ТНТ4"'s programmes.  A time shift like "+1" stays part of the name, every name a guide gives a channel counts, and a name two guide channels share is left for you to assign rather than guessed.
 - **[All] Fewer hiccups on channels whose timestamps skip** (issue #346): when the picture reaches the end of a piece and the next one is already waiting just ahead, TiviBro's player hops to it at once, instead of after a half-second stop.  Seen every 10 seconds on some HEVC channels.
