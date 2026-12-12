@@ -57,8 +57,8 @@ function head(p, url, graph) {
     ld({ '@context': 'https://schema.org', '@graph': graph }) + '\n</head>\n';
 }
 
-// The Google Play test, at the top of every page (not on its own page).
-var PLAYBAR = '  <a class="playbar" href="/android-test/"><b>Help get TiviBro for Android into the Play Store.</b>  You don&rsquo;t have to use it: just join and keep it installed 14 days, and ask your friends to as well. <span>Join the Play test &rarr;</span></a>\n';
+// The phone app on Google Play, at the top of every page (not on the Android app's own page).
+var PLAYBAR = '  <a class="playbar" href="https://play.google.com/store/apps/details?id=app.tivibro.phone"><b>TiviBro for Android is on Google Play.</b>  The free remote and TV guide for TiviBro on your TV, with Play on TV and Turn on. <span>Get it on Google Play &rarr;</span></a>\n';
 function header(slug) {
   return '<body>\n' + SPRITE + '\n<header class="top" id="top-bar">\n' + (slug === 'android-test' ? '' : PLAYBAR) + '  <div class="wrap bar">\n' +
     '    <a class="brand" href="/" aria-label="TiviBro home"><img src="/img/wordmark.webp" alt="tiviBro" width="140" height="36"></a>\n' +

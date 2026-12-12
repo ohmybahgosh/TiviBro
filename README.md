@@ -43,7 +43,7 @@
 
 <p align="center">
   <a href="#highlights">Highlights</a> ·
-  <a href="#new-in-alpha-234">What's new</a> ·
+  <a href="#new-lately">What's new</a> ·
   <a href="#free-here-paid-elsewhere">Free here, paid elsewhere</a> ·
   <a href="#see-it-in-action">See it in action</a> ·
   <a href="#a-closer-look">A closer look</a> ·
@@ -194,6 +194,60 @@ It works the other way round too, and between two boxes or two TVs.
 
 **💸 Free and open source**<br>
 <sub>Every feature free.  MIT licensed, no account, no ads, no tracking.</sub>
+
+</td>
+</tr>
+</table>
+
+<a id="new-lately"></a>
+## New lately: profiles, Multiview for four, bigger text and Google Play
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 👪 Profiles and Kids profiles
+
+Settings > Profiles gives each person their own Favorites, recent channels, progress in movies and shows, colours and Plex user, with **Who's watching** at start.  A **Kids profile** sees only the groups and screens you tick, and leaving it asks for your PIN.  **Incognito** stops remembering what you watch until you turn it off.
+
+</td>
+<td width="50%" valign="top">
+
+### 🖼️ Multiview layouts, up to four
+
+**Green** picks the layout: side by side, picture in picture, one big with two small, or four boxes, on an LG TV or a box.  OK on a small box swaps it into the big one with the sound, and CH + and CH − change a box's channel.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🔠 Bigger text, and Extra large
+
+Settings > Appearance > Text size makes the guide, the channel lists and the info bar bigger together, with taller rows so nothing overlaps and brighter grey text.  **Large** is a real step up now, and **Extra large** is new, for reading from across the room.
+
+</td>
+<td width="50%" valign="top">
+
+### 📱 The phone app is on Google Play
+
+[TiviBro for Android on Google Play](https://play.google.com/store/apps/details?id=app.tivibro.phone): the remote and TV guide for TiviBro on your TV, with Play on TV, Turn on, Sports and Recordings.  Thanks to everyone who joined the test.  The [APK](https://tivibro.app/apk/) stays too.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ⬇️ Download to watch later
+
+Hold OK on a movie or episode to download it to a USB drive, a box's storage or your network share, or save a programme from catch-up to Recordings.  Downloads show their speed and time left and pick up where they stopped.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎛️ Smaller things you asked for
+
+A volume for each channel, **Back to the channel** and **Dialogue boost** on a button, Still watching? to free your connection, weather by the clock, ten new themes (34 in all), and Format a USB drive on rooted TVs.
 
 </td>
 </tr>
@@ -603,7 +657,7 @@ TiviBro finds the movies in your guide and gives them a poster, year, runtime, g
 
 webOS lets an app play one video at a time, which is why no IPTV app for LG TVs could show two channels.  TiviBro plays the channel you hear as normal video and makes the second one itself, on the TV, as smooth live video beside it (up to 30 frames a second).  OK swaps the sound, Blue goes fullscreen.  On any webOS TV, rooted or not.  [How it works](docs/USER-GUIDE.md#multiview-two-channels-side-by-side)
 
-<p align="center"><a href="https://tivibro.app/view/#tv-multiview"><img src="docs/screenshots/tv-multiview.png" width="70%" alt="Multiview: two channels side by side"></a></p>
+<p align="center"><a href="https://tivibro.app/view/#tv-multiview"><img src="docs/screenshots/tv-multiview.png" width="70%" alt="Multiview: channels side by side"></a></p>
 
 </details>
 
@@ -819,7 +873,7 @@ A backup holds every playlist with its login, your groups, favorites, names, gui
 | 💻 **One line over SSH** (rooted TVs) | `curl -fsSL https://tivibro.app/install \| sh` | Run it again |
 | 🛠️ **Developer Mode** (any TV) | Build and install from this repository | Install the new build |
 | 📺 **Android TV, Google TV, Fire TV** | Type `tivibro.app/tv` into Downloader, or the `tivibro-tv` APK from a [release](https://github.com/ohmybahgosh/TiviBro/releases) | Updates itself |
-| 📱 **Phone app** (Android) | [Download the APK](https://tivibro.app/apk/), or [join the Google Play test](https://tivibro.app/android-test/) | Updates itself |
+| 📱 **Phone app** (Android) | [Get it on Google Play](https://play.google.com/store/apps/details?id=app.tivibro.phone), or [download the APK](https://tivibro.app/apk/) | Updates itself |
 
 <details>
 <summary><b>🍺 Homebrew Channel</b></summary>
@@ -899,7 +953,7 @@ TiviBro runs on Android TV and Google TV boxes and TVs (NVIDIA Shield, onn, Chro
 
 **Android TV and Google TV:** the same with Downloader from Google Play, or any file manager: allow it to install unknown apps (Settings > Apps > Security and restrictions, or Device Preferences > Security), then open `tivibro.app/tv`.  Or from a computer: `adb install tivibro-tv-<version>.apk`.
 
-Then add your playlist with the QR code on the first screen, or restore a backup from your LG TV: a backup made on either works on the other.  Google Play and the Amazon Appstore come later.
+Then add your playlist with the QR code on the first screen, or restore a backup from your LG TV: a backup made on either works on the other.  The box app on Google Play and the Amazon Appstore comes later.
 
 **This is the first release for boxes, so expect some bugs, and please report them:** Settings > System > **Report a problem**, then **Send a report now** (the box's log goes with it, logins and server names taken out) or **Report with my phone** to add what happened.  On a channel that won't play, hold OK on the error.  You can also open an issue on GitHub and pick Android TV or Fire TV in the form.
 
@@ -911,11 +965,11 @@ Then add your playlist with the QR code on the first screen, or restore a backup
 
 **TiviBro for Android** turns your phone into a remote and a second screen: arrows, OK, Back, channel and volume, **Turn on** (Wake-on-LAN and LG's Bluetooth wake, as the ThinQ app does), Play on TV from your channel list, Plex, Movies, Shows and My media, recordings, the web editor full screen, home-screen widgets for Sports and the remote, and every TV setting.  It updates itself when a new version is out.
 
-1. [Download the newest APK](https://tivibro.app/apk/) on your phone and open it to install.
+1. [Get it on Google Play](https://play.google.com/store/apps/details?id=app.tivibro.phone), or [download the newest APK](https://tivibro.app/apk/) on your phone and open it to install.
 2. On the TV, open **Settings > Phone app and web editor** and choose **Pair the TiviBro app…**
 3. In the app, scan the QR code on the TV (or pick the TV from the list and type the code).
 
-**Help get it on Google Play.**  The app is in closed testing, and Google needs **12 testers opted in for 14 days** before it can be published.  You don't have to use it: joining and leaving it installed counts.  [Join the Play test](https://tivibro.app/android-test/) in about two minutes (questions: [discussion #130](https://github.com/ohmybahgosh/TiviBro/discussions/130)).  Already using the APK?  Uninstall it first, as Google Play only updates its own copy, then pair your TV again.  The APK on GitHub stays either way.
+**On Google Play.**  [Get TiviBro for Android on Google Play](https://play.google.com/store/apps/details?id=app.tivibro.phone), where it updates like any other app.  Thanks to everyone who joined the test to get it there.  Already using the APK?  Uninstall it first, as Google Play only updates its own copy, then pair your TV again.  The APK on GitHub stays either way.
 
 The app only talks to your TVs on your home network.  See [Settings: Phone app and web editor](docs/USER-GUIDE.md#settings-phone-app-and-web-editor).
 
