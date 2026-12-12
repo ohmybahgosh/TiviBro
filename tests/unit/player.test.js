@@ -129,6 +129,15 @@ ok('and reconnects by itself', t.made.length === before + 1 && t.last().kind ===
   ok('#346: Automatic again forgets the TV player it learnt', learnt === 'native' && m.ctx.PlayMemo.get(ch).engine === '', learnt + ' ' + JSON.stringify(m.ctx.PlayMemo.get(ch)));
 }
 
+// ---- issue #359: a video that won't play on a TV whose storage is nearly full says so ----
+{
+  const z = setup();
+  z.ctx.Net.info = { store: { where: 'TV storage', freeMB: 54 } };
+  const low = z.P._storageNote();
+  z.ctx.Net.info = { store: { where: 'TV storage', freeMB: 900 } };
+  ok('#359: nearly full storage is named after a video that won\'t play, plenty is not', /54 MB free/.test(low) && z.P._storageNote() === '', low);
+}
+
 // ---- issue #215: an engine's error that comes after the player stopped is ignored, not an uncaught TypeError ----
 {
   const t2 = setup();
