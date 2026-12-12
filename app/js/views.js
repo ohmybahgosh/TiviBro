@@ -598,6 +598,11 @@ var Views = (function () {
     st.setProperty('--sub-weight', s.subBold ? '700' : '400');
     var gr = guideRowSize();
     if (gr !== 'm') b.add('gr-' + gr);
+    /* Room at the screen's edges, for a TV that cuts the edges of the picture off (overscan, seen with an onn box):
+       the whole page drawn a little smaller, in the middle (app.css edge-a, edge-b). */
+    var he = document.documentElement.classList;
+    he.remove('edge-a'); he.remove('edge-b');
+    if (s.screenEdge === 'a' || s.screenEdge === 'b') he.add('edge-' + s.screenEdge);
     if (!pal && s.theme && s.theme !== 'dark') b.add('theme-' + s.theme);
     b.toggle('pal', !!pal);
     b.toggle('pal-terminal', s.palette === 'terminal');
@@ -1892,14 +1897,16 @@ var Views = (function () {
   function osdLegend() {
     var el = $('osdKeys'), items = [];
     function chip(key, label, color) { items.push([key, label, color]); }
-    if (mode === 'vod') { chip('ok', 'OK  Pause'); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); if (typeof SeekPrev !== 'undefined' && SeekPrev.chapters.length > 1) { chip('down', '▼  Chapters'); chip('chup', 'CH  Next chapter'); } else chip('chup', 'CH  Skip 10 min'); chip('red', 'Options', 'red');
+    // Options is Red or Hold OK: a remote with no colour buttons (an onn's, a Fire TV's) is told Hold OK.
+    function optsChip() { if (Keymap.has && Keymap.has('red') === false) chip('hold', 'Hold OK  Options'); else chip('red', 'Options', 'red'); }
+    if (mode === 'vod') { chip('ok', 'OK  Pause'); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); if (typeof SeekPrev !== 'undefined' && SeekPrev.chapters.length > 1) { chip('down', '▼  Chapters'); chip('chup', 'CH  Next chapter'); } else chip('chup', 'CH  Skip 10 min'); optsChip();
       // A recording: Back goes back to Recordings, and one still recording has its channel, live, on yellow.
       var recm = vod && vod.meta.item && vod.meta.item.recording;
       if (recm && vod.meta.liveCh) chip('yellow', 'Live', 'yellow');
       chip('back', recm ? 'Back  Recordings' : 'Back  Stop'); }
     else if (scrub) { chip('left', '◀ ▶  Move'); chip('ok', 'OK  Watch from here'); chip('back', 'Back  Cancel'); }
-    else if (behindLive()) { chip('up', '▲  Timeline'); (function () { var ka = Keymap.get('player', 'ok'); if (ka && ka !== 'none') chip('ok', 'OK  ' + (ka === 'panel' ? 'Pause, record, more' : ka === 'playpause' ? (Player.paused ? 'Play' : 'Pause') : Keymap.SHORT[ka] || Keymap.ACTIONS[ka])); })(); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); chip('back', 'Back  Live'); chip('red', 'Options', 'red'); }
-    else if (mode === 'catchup') { chip('ok', 'OK  Pause'); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); chip('up', '▲ ▼  Skip 5 min'); chip('yellow', 'Back to live', 'yellow'); chip('red', 'Options', 'red'); }
+    else if (behindLive()) { chip('up', '▲  Timeline'); (function () { var ka = Keymap.get('player', 'ok'); if (ka && ka !== 'none') chip('ok', 'OK  ' + (ka === 'panel' ? 'Pause, record, more' : ka === 'playpause' ? (Player.paused ? 'Play' : 'Pause') : Keymap.SHORT[ka] || Keymap.ACTIONS[ka])); })(); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); chip('back', 'Back  Live'); optsChip(); }
+    else if (mode === 'catchup') { chip('ok', 'OK  Pause'); chip('left', '◀ ▶  Skip ' + Store.settings.skip + 's'); chip('up', '▲ ▼  Skip 5 min'); chip('yellow', 'Back to live', 'yellow'); optsChip(); }
     else {
       var g = function (b) { var a = Keymap.get('player', b); return a && a !== 'none' ? Keymap.SHORT[a] || Keymap.ACTIONS[a] : ''; };
       // The quick menu starts with Pause, Rewind and Record: said here, as a Magic Remote has no buttons for them.

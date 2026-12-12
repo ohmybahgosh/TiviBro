@@ -254,21 +254,24 @@ var Vod = (function () {
      closed with 130 MB free while folders read on during playback): a category let go comes back from the TV's
      storage (saveNow), not from the portal. */
   function browseMax() { return window.Player && Player.memSafe ? 30000 : vodMax(); }
-  /* Loads a kind's titles (movies or shows) from every playlist that has them, one load at a time.  again: read
-     again. */
+  /* Loads a kind's titles (movies or shows) from every playlist that has them, taken in order (asked for all at once
+     unless the TV is short of memory).  again: read again. */
   function load(k, again) {
     if (data[k] && !again) return Promise.resolve(data[k]);
     if (asking[k] && !again) return asking[k];
     var g = gen;                                  // reset() meanwhile (a playlist added or taken out): load again
     var list = sources(k);
     if (!list.length) list = [Store.playlist];
-    // One after the other: two big lists at once could run a TV out of memory.
+    /* One after the other on a TV short of memory: two big lists at once could run it out.  Elsewhere every playlist's
+       list is asked for at once and taken in order (discussion #36: two playlists' movies took 16 s on a 2 GB TV, the
+       second only asked once the first had come, as each provider answered in 4 to 8 s). */
     var chain = Promise.resolve(), got = {}, held = 0, cap = vodMax();
+    var early = list.length > 1 && !(window.Player && Player.memSafe) ? list.map(function (p) { var q = loadOne(k, p, again); q.catch(function () {}); return q; }) : null;
     list.forEach(function (p, n) {
       chain = chain.then(function () {
         // Another playlist's list only while all of them together stay under vodMax() titles.
         if (n && held >= cap) { Log.warn('vod', 'Left out the ' + (k === 'series' ? 'shows' : 'movies') + ' of ' + (p.name || 'another playlist') + ': ' + held + ' titles are already in memory (at most ' + cap + ' on this TV)'); return; }
-        return loadOne(k, p, again).then(function (d) {
+        return (early ? early[n] : loadOne(k, p, again)).then(function (d) {
           if (n && held + d.items.length > cap) { Log.warn('vod', 'Left out the ' + d.items.length + ' ' + (k === 'series' ? 'shows' : 'movies') + ' of ' + (p.name || 'another playlist') + ': with them ' + (held + d.items.length) + ' titles would be in memory (at most ' + cap + ')'); U.toast('Not every playlist\'s ' + (k === 'series' ? 'shows are' : 'movies are') + ' shown: together they are too many for this TV.', 7000); return; }
           held += d.items.length; got[p.id] = d;
           if (list.length > 1) Log.info('vod', (p.name || 'Playlist') + ': ' + d.items.length + ' ' + (k === 'series' ? 'shows' : 'movies') + ' (' + held + ' in all)');

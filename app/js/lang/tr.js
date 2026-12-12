@@ -3988,5 +3988,8 @@ I18n.add('tr', {
   "Beta": "Beta",
   "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Beta: daha seyrek değişen, test edilmiş sürümler.  Alfa: çıkar çıkmaz her yeni sürüm; yeni özellikler önce gelir, bazı pürüzler olabilir.",
   "Full releases only": "Yalnızca kararlı sürümler",
-  "Update channel": "Güncelleme kanalı"
+  "Update channel": "Güncelleme kanalı",
+  "A little": "Biraz",
+  "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Görüntünün kenarlarını kesen bir TV için: her şey biraz içeri kayar, video da.  Daha da iyisi, TV'de varsa görüntü boyutunu Just Scan veya Ekrana Sığdır olarak ayarlayın.",
+  "Room at the screen's edges": "Ekran kenarlarında boşluk"
 });

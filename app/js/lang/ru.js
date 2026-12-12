@@ -4055,5 +4055,8 @@ I18n.add('ru', {
   "Beta": "Бета",
   "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Бета: проверенные версии, которые меняются реже.  Альфа: каждая новая версия сразу после выхода, с новыми функциями первыми и небольшими недочётами.",
   "Full releases only": "Только финальные версии",
-  "Update channel": "Канал обновлений"
+  "Update channel": "Канал обновлений",
+  "A little": "Немного",
+  "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Для телевизора, который обрезает края изображения: всё немного сдвигается внутрь, и видео тоже.  Ещё лучше, если в телевизоре есть такая настройка, выберите размер изображения Just Scan или «По размеру экрана».",
+  "Room at the screen's edges": "Отступ от краёв экрана"
 });

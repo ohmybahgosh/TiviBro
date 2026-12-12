@@ -3975,5 +3975,8 @@ I18n.add('hi', {
   "Beta": "बीटा",
   "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "बीटा: टेस्ट किए हुए वर्शन जो कम बार बदलते हैं।  अल्फ़ा: हर नया वर्शन आते ही, नए फ़ीचर सबसे पहले और कुछ कमियों के साथ।",
   "Full releases only": "सिर्फ़ फ़ाइनल वर्शन",
-  "Update channel": "अपडेट चैनल"
+  "Update channel": "अपडेट चैनल",
+  "A little": "थोड़ा",
+  "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "ऐसे टीवी के लिए जो तस्वीर के किनारे काट देता है: सब कुछ थोड़ा अंदर आ जाता है, वीडियो भी।  इससे भी बेहतर, अगर टीवी में हो, तो उसकी पिक्चर साइज़ Just Scan या Screen Fit पर सेट करें।",
+  "Room at the screen's edges": "स्क्रीन के किनारों पर जगह"
 });

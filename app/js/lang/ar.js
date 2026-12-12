@@ -3975,5 +3975,8 @@ I18n.add('ar', {
   "Beta": "بيتا",
   "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "بيتا: إصدارات مُختبَرة تتغيّر بشكل أقل.  ألفا: كل إصدار جديد فور صدوره، مع الميزات الجديدة أولًا وبعض الهفوات.",
   "Full releases only": "الإصدارات النهائية فقط",
-  "Update channel": "قناة التحديثات"
+  "Update channel": "قناة التحديثات",
+  "A little": "قليلًا",
+  "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "لتلفاز يقص حواف الصورة: يتحرك كل شيء قليلًا إلى الداخل، والفيديو أيضًا.  والأفضل، إن كان التلفاز يتيح ذلك، ضبط حجم الصورة على Just Scan أو ملاءمة الشاشة.",
+  "Room at the screen's edges": "مسافة عند حواف الشاشة"
 });

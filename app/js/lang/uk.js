@@ -3975,5 +3975,8 @@ I18n.add('uk', {
   "Beta": "Бета",
   "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Бета: перевірені версії, які змінюються рідше.  Альфа: кожна нова версія одразу після виходу, з новими функціями першими та дрібними недоліками.",
   "Full releases only": "Лише остаточні версії",
-  "Update channel": "Канал оновлень"
+  "Update channel": "Канал оновлень",
+  "A little": "Трохи",
+  "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Для телевізора, який обрізає краї зображення: усе трохи зсувається всередину, і відео теж.  Ще краще, якщо телевізор це має, встановіть розмір зображення Just Scan або «За розміром екрана».",
+  "Room at the screen's edges": "Відступ від країв екрана"
 });

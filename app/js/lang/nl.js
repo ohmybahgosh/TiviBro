@@ -3988,5 +3988,8 @@ I18n.add('nl', {
   "Beta": "Bèta",
   "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Bèta: geteste versies die minder vaak veranderen.  Alfa: elke nieuwe versie zodra die uitkomt, met nieuwe functies als eerste en hier en daar wat ruwe randjes.",
   "Full releases only": "Alleen definitieve versies",
-  "Update channel": "Updatekanaal"
+  "Update channel": "Updatekanaal",
+  "A little": "Een beetje",
+  "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Voor een tv die de randen van het beeld afsnijdt: alles schuift iets naar binnen, ook de video.  Nog beter: zet het beeldformaat van de tv, als die het heeft, op Just Scan of Schermvullend.",
+  "Room at the screen's edges": "Ruimte aan de schermranden"
 });

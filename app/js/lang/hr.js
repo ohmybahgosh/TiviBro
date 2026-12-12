@@ -3975,5 +3975,8 @@ I18n.add('hr', {
   "Beta": "Beta",
   "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Beta: testirane verzije koje se rjeđe mijenjaju.  Alfa: svaka nova verzija čim izađe, s novim značajkama prva i ponekom sitnom greškom.",
   "Full releases only": "Samo konačne verzije",
-  "Update channel": "Kanal ažuriranja"
+  "Update channel": "Kanal ažuriranja",
+  "A little": "Malo",
+  "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Za televizor koji odrezuje rubove slike: sve se malo pomakne prema unutra, i video.  Još bolje, ako televizor to ima, postavite veličinu slike na Just Scan ili Prilagodi zaslonu.",
+  "Room at the screen's edges": "Razmak od rubova zaslona"
 });

@@ -3988,5 +3988,8 @@ I18n.add('it', {
   "Beta": "Beta",
   "Beta: tested builds that change less often.  Alpha: every new build as it comes out, with new features first and some rough edges.": "Beta: versioni testate che cambiano meno spesso.  Alpha: ogni nuova versione appena esce, con le novità per prime e qualche imperfezione.",
   "Full releases only": "Solo versioni definitive",
-  "Update channel": "Canale degli aggiornamenti"
+  "Update channel": "Canale degli aggiornamenti",
+  "A little": "Un po'",
+  "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Per un televisore che taglia i bordi dell'immagine: tutto si sposta un po' verso l'interno, anche il video.  Meglio ancora, se il televisore lo prevede, imposta il formato immagine su Just Scan o Adatta allo schermo.",
+  "Room at the screen's edges": "Margine ai bordi dello schermo"
 });

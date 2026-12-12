@@ -2478,6 +2478,12 @@ body.ts-s #viewLive.bar .row .name{font-size:25px}
 .welcome-note{color:var(--muted);font-size:22px;margin:14px 0 0;width:1300px;box-sizing:border-box;padding:14px 22px;border-radius:14px;background:rgba(255,255,255,.035);border-left:4px solid var(--accent)}
 .welcome-opt.focus .welcome-s{color:var(--text)}
 /* Picture in picture on an Android box (boxapp.js): only the picture in the small window, no screens, menus or toasts. */
+/* Room at the screen's edges (Settings > Appearance), for a TV that overscans: the page drawn smaller, in the middle.
+   Fixed parts follow (the transformed root holds them), and the box's own video is placed from the video's on-screen
+   box, so it shrinks with it. */
+html.edge-a{transform:scale(.97);transform-origin:50% 50%}
+html.edge-b{transform:scale(.94);transform-origin:50% 50%}
+html.edge-a,html.edge-b{background:#000}
 body.box-pip>*:not(#stage){display:none!important}
 body.box-pip #stage .vid-error{display:none}
 
