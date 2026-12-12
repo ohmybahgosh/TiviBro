@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A missed recording says why in plain words** (issue #358): on a box, that TiviBro was fully stopped (Force stop, or an app that closes other apps) and Android doesn't let a stopped app record, while closing it from Recents is fine; on a TV, that it wasn't running (the TV was unplugged or fully off).
+
 ## 0.6.0 (alpha 310, 2026-12-12)
 
 Pre-release: expect rough edges, and keep a backup before installing.

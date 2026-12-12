@@ -1067,12 +1067,20 @@ function formatDrive(q) {
   return fmtJob;
 }
 
+/* Why a recording that was due passed by with nothing running, in plain words (the app translates them).  On an Android
+   box it's a force stop (Force stop in Settings, or an app that closes other apps): Android then cancels the alarm that
+   wakes TiviBro for a recording, and nothing of it runs until it's opened (closing it from Recents is fine; tested on a
+   Shield, issue #358).  On a TV, the TV was unplugged or fully off, or webOS stopped TiviBro. */
+var MISSED_BOX = 'TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn\'t let a fully stopped app record.  Closing TiviBro from Recents is fine.';
+var MISSED_TV = 'TiviBro wasn\'t running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).';
+function missedWhy() { return process.platform === 'android' || process.env.TIVIBRO_DRIVES != null ? MISSED_BOX : MISSED_TV; }
+
 /* ---------- the clock: scheduled ones start, recording ones end ---------- */
 function tick() {
   var now = Date.now();
   load().recs.forEach(function (r) {
     if (r.status === 'scheduled' && r.start <= now && r.end > now) begin(r);
-    else if (r.status === 'scheduled' && r.end <= now) { r.status = 'missed'; r.error = 'TiviBro\'s helper wasn\'t running at that time'; save(); }
+    else if (r.status === 'scheduled' && r.end <= now) { r.status = 'missed'; r.error = missedWhy(); save(); }
     else if (r.status === 'recording' && r.end <= now && !r.dl) finish(r);
     else if (r.status === 'recording' && !run[r.id] && !r.dl) begin(r);
   });

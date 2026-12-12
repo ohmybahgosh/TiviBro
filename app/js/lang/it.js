@@ -3991,5 +3991,7 @@ I18n.add('it', {
   "Update channel": "Canale degli aggiornamenti",
   "A little": "Un po'",
   "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Per un televisore che taglia i bordi dell'immagine: tutto si sposta un po' verso l'interno, anche il video.  Meglio ancora, se il televisore lo prevede, imposta il formato immagine su Just Scan o Adatta allo schermo.",
-  "Room at the screen's edges": "Margine ai bordi dello schermo"
+  "Room at the screen's edges": "Margine ai bordi dello schermo",
+  "TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn't let a fully stopped app record.  Closing TiviBro from Recents is fine.": "TiviBro era stato arrestato del tutto in quel momento (Forza interruzione, o un'app che chiude le altre app), e Android non lascia registrare un'app arrestata del tutto.  Chiudere TiviBro dalle app recenti va bene.",
+  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro non era in funzione sul televisore in quel momento (il televisore era scollegato o spento del tutto, oppure webOS ha chiuso TiviBro)."
 });

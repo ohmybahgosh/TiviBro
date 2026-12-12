@@ -8,6 +8,9 @@
 var Recordings = (function () {
   'use strict';
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
+  // The helper's words for a missed recording (service/record.js missedWhy), listed so they get translated (never called).
+  function helperWords() { return [T('TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn\'t let a fully stopped app record.  Closing TiviBro from Recents is fine.'), T('TiviBro wasn\'t running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).')]; }
+  void helperWords;
   var RAW = function (s) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(s) : s; };
   var $ = function (id) { return document.getElementById(id); };
   var built = false, open_ = false, items = [], sel = 0, top = 0, openShows = {}, picking = null, timer = null, err = '', loaded = false;
@@ -159,7 +162,7 @@ var Recordings = (function () {
     if (r.dl && r.status === 'recording') bits.push(dlSays(r));
     else if (r.bytes) bits.push(Record.sizeOf(r.bytes));
     if (r.conv && r.conv.running) bits.push(T('converting {n}%', { n: r.conv.pct || 0 }));
-    if (r.status !== 'done' && r.status !== 'recording' && r.error) bits.push(r.error);
+    if (r.status !== 'done' && r.status !== 'recording' && r.error) bits.push(T(r.error));          // the helper's words, translated when known
     return bits.filter(Boolean).join('   ·   ');
   }
   /* A scheduled one that would make more recordings at once than the provider allows (its account says how many):
@@ -267,7 +270,7 @@ var Recordings = (function () {
     if (r.bytes && !(r.dl && r.status === 'recording')) facts.push(Record.sizeOf(r.bytes));
     if (r.gaps) facts.push(T('{n} short gaps (the provider dropped the connection)', { n: r.gaps }));
     if (facts.length) el.appendChild(U.el('div', 'rc-facts', facts.join('   ·   ')));
-    if (r.error && r.status !== 'done') el.appendChild(U.el('div', 'rc-err', r.error));
+    if (r.error && r.status !== 'done') el.appendChild(U.el('div', 'rc-err', T(r.error)));
     if (r.conv && r.conv.running) el.appendChild(U.el('div', 'rc-facts', T('Converting to MP4: {n}%', { n: r.conv.pct || 0 })));
     else if (r.conv && r.conv.error) el.appendChild(U.el('div', 'rc-err', T('Couldn\'t convert: {x}', { x: r.conv.error })));
     // Where it is on the drive, for adding it to Plex, Jellyfin or Kodi (a TV and a Movies library).
