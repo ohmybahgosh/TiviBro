@@ -187,14 +187,15 @@ var PubEpg = (function () {
          "CW | DETROIT 50 WKBD" (the channel number before it).  The network as a "CW |" prefix is not a country here. */
       new RegExp('^\\s*' + NET + '\\b.*(?:[|:\\u2013-]\\s*|\\s)([KW][A-Z]{2,3})(?:(?:-(?:DT|LD|TV|CD)|DT)(\\d)?)?\\s*$').exec(full);
     if (m && !/^(WEST|WWE|KIDS|WILD|WOW|WIRE|WAVE|WORK|KISS|WISE)$/.test(m[1])) out.push(['cs:' + m[1] + (m[2] && m[2] !== '1' ? ':' + m[2] : ''), 1]);
+    // Letters of other scripts stay in the name (issue #370), as in epg.js norm().
     var s = raw.toLowerCase().replace(/ß/g, 'ss');
     if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');        // accents off: "Canal Uno Bogotá" is "bogota" in the guide
     s = s.replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
-    var t = s.replace(/\b(hd|fhd|uhd|4k|sd|hevc|h265|raw|east|eastern|west|pacific|backup|us|usa|uk|ca|network|channel|tv|the)\b/g, ' ').replace(/[^a-z0-9]+/g, '');
+    var t = s.replace(/\b(hd|fhd|uhd|4k|sd|hevc|h265|raw|east|eastern|west|pacific|backup|us|usa|uk|ca|network|channel|tv|the)\b/g, ' ').replace(/[^a-z0-9\u0370-\u03ff\u0400-\u052f\u0590-\u05ff\u0600-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u1100-\u11ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+/g, '');
     // "USA Network" is all stop words: keep it whole.
-    if (t.length < 2) t = s.replace(/\b(hd|fhd|uhd|4k|sd|east|eastern|west|pacific)\b/g, ' ').replace(/[^a-z0-9]+/g, '');
+    if (t.length < 2) t = s.replace(/\b(hd|fhd|uhd|4k|sd|east|eastern|west|pacific)\b/g, ' ').replace(/[^a-z0-9\u0370-\u03ff\u0400-\u052f\u0590-\u05ff\u0600-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u1100-\u11ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+/g, '');
     // "CNN - HD": what looked like a prefix was the name.
-    if (t.length < 2 && pre) { country = ''; t = whole.toLowerCase().replace(/\b(hd|fhd|uhd|4k|sd|east|eastern|west|pacific)\b/g, ' ').replace(/[^a-z0-9]+/g, ''); }
+    if (t.length < 2 && pre) { country = ''; t = whole.toLowerCase().replace(/\b(hd|fhd|uhd|4k|sd|east|eastern|west|pacific)\b/g, ' ').replace(/[^a-z0-9\u0370-\u03ff\u0400-\u052f\u0590-\u05ff\u0600-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u1100-\u11ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+/g, ''); }
     if (t.length >= 2) out.push(['n:' + t + west, 2]);
     return { keys: out, country: country };
   }

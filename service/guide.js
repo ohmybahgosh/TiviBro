@@ -35,10 +35,32 @@ function norm(s) {
   // Accents off first ("TVCOM MACEIÓ" is the guide's "TVCom Maceio"): the letters outside a-z would go next.
   var t = String(s || '').toLowerCase().replace(/ß/g, 'ss');
   if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  /* Letters of other scripts stay (issue #370: "НТВ +4" and "ТНТ4" both came out as "4" and shared a guide;
+     "CineMan Комедия" and "CineMan Ужасы" were both "cineman"): Greek, Cyrillic, Hebrew, Arabic, the Indian
+     scripts, Thai, Hangul, kana and CJK.  A time shift "+4" says "plus4", so "ITV +1" is not "ITV1". */
   return t
     .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+    .replace(/\+(?=\d)/g, 'plus')
     .replace(/\b(hd|fhd|uhd|4k|sd|hevc|h265|raw|east|west|backup|us|usa|uk|ca)\b/g, ' ')
-    .replace(/[^a-z0-9]+/g, '');
+    .replace(/[^a-z0-9\u0370-\u03ff\u0400-\u052f\u0590-\u05ff\u0600-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u1100-\u11ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+/g, '');
+}
+// Same as claimKey in app/js/epg.js.
+/* Which guide channel a name key belongs to (issue #370).  A channel's first name takes a key as before (the first
+   channel with it keeps it).  Its other names take only keys nobody has, and a key two channels both give as another
+   name goes to neither: better no guide, to assign by hand, than another channel's programmes.  Returns whether id
+   took it. */
+function claimKey(matches, aliasBy, kx, id, alias) {
+  var by = Object.prototype.hasOwnProperty.call(aliasBy, kx) ? aliasBy[kx] : null;
+  if (!alias) {
+    if (matches[kx] && by === null) return false;
+    delete aliasBy[kx]; matches[kx] = id; return true;
+  }
+  if (by === null) {
+    if (matches[kx]) return false;
+    aliasBy[kx] = id; matches[kx] = id; return true;
+  }
+  if (by !== id) matches[kx] = false;
+  return false;
 }
 // Same as unprefixed in app/js/epg.js: a name without its provider's prefix, the second key (issue #131).
 function unprefixed(s) {
@@ -233,7 +255,7 @@ function start(body, log) {
   var since = {};
   function sinceOf(id) { var v = since[id]; if (v === undefined) v = since[id] = past[id] ? Math.max(from, Date.now() - past[id] * 86400e3) : recent; return v; }
   var idx = {}, ids = [], firstSrc = [], count = [];
-  var icons = {}, chans = [], matches = {}, report = [], total = 0;
+  var icons = {}, chans = [], matches = {}, aliasBy = {}, report = [], total = 0;
   var pk = d.pk || {}, best = {}, claimed = {}, pubMatch = {}, pubWant = {};
   (d.pubWant || []).forEach(function (i) { pubWant[i] = 1; });
   var keys = PubEpg ? PubEpg.keys : function () { return { keys: [], country: '' }; };
@@ -280,8 +302,10 @@ function start(body, log) {
         lastC = CH.lastIndex;
         var id = unesc(c[1]);
         if (!id.trim()) continue;              // <channel id="">: no programme can point at it
-        var dn = /<display-name[^>]*>([\s\S]*?)<\/display-name>/.exec(c[2]);
-        var name = dn ? unesc(dn[1]).trim() : id;
+        // Every name the guide gives the channel (issue #370: many list it under several), the first one shown.
+        var dns = [], DN = /<display-name[^>]*>([\s\S]*?)<\/display-name>/g, dm;
+        while ((dm = DN.exec(c[2]))) { var dv = unesc(dm[1]).trim(); if (dv && dns.indexOf(dv) < 0) dns.push(dv); }
+        var name = dns[0] || id;
         inFile++;                                  // how many channels this source has (its report says so)
         if (chans.length < 30000) chans.push([id, name]);
         if (P) {
@@ -304,13 +328,15 @@ function start(body, log) {
           if (wantP[id] && !icons[pid]) { var pi = /<icon[^>]*src="([^"]+)"/.exec(c[2]); if (pi) icons[pid] = unesc(pi[1]); }
           continue;
         }
-        var nk = norm(name), un = unprefixed(name), nks = [nk];
-        if (un) { un = norm(un); if (un.length > 1 && un !== nk) { nks.push('~' + un); var gc = tagCountry(name); if (gc) nks.push('~' + gc + ':' + un); } }
-        var rgk = regional(name); if (rgk) nks.push(rgk);
-        for (var w = 0; w < nks.length; w++) {
-          var kx = nks[w];
-          if (!kx || names[kx] == null || matches[kx]) continue;
-          matches[kx] = id; want[id] = 1; if (!(id in past) || past[id] < names[kx]) past[id] = names[kx];
+        for (var di = 0; di < (dns.length || 1); di++) {
+          var dname = dns[di] || name, nk = norm(dname), un = unprefixed(dname), nks = [nk];
+          if (un) { un = norm(un); if (un.length > 1 && un !== nk) { nks.push('~' + un); var gc = tagCountry(dname); if (gc) nks.push('~' + gc + ':' + un); } }
+          var rgk = regional(dname); if (rgk) nks.push(rgk);
+          for (var w = 0; w < nks.length; w++) {
+            var kx = nks[w];
+            if (!kx || names[kx] == null || !claimKey(matches, aliasBy, kx, id, di > 0)) continue;
+            want[id] = 1; if (!(id in past) || past[id] < names[kx]) past[id] = names[kx];
+          }
         }
         if (want[id] && !icons[id]) { var ic = /<icon[^>]*src="([^"]*)"/.exec(c[2]); if (ic) icons[id] = unesc(ic[1]); }
       }
@@ -538,7 +564,7 @@ function start(body, log) {
     require('./relieve').soon('guide');
     job.cancel = function () { stopped = true; };
     look = {}; winner = {}; idx = {}; ids = []; firstSrc = []; count = []; since = {}; want = {};
-    icons = {}; chans = []; matches = {}; best = {}; claimed = {}; pubMatch = {}; pubWant = {}; pk = {}; names = {}; past = {};
+    icons = {}; chans = []; matches = {}; aliasBy = {}; best = {}; claimed = {}; pubMatch = {}; pubWant = {}; pk = {}; names = {}; past = {};
     buckets = []; current = null; d = {}; body = { extra: null };
   }
 
@@ -692,4 +718,4 @@ function busy() {
 function forgetAll() { descIdx = {}; }
 // A guide load under way (any phase), for usage.js: its ".tmp" folder is in use.
 function running() { return Object.keys(jobs).some(function (k) { return !!jobs[k]; }); }
-module.exports = { held: held, forgetAll: forgetAll, running: running, busy: busy, saidGap: saidGap, hoursOff: hoursOff, movieFlag: movieFlag, withSub: withSub, handle: handle, norm: norm, unprefixed: unprefixed, tagCountry: tagCountry, regional: regional, start: start, status: status, keyOf: keyOf, root: root, find: find, descs: descs };
+module.exports = { held: held, forgetAll: forgetAll, running: running, busy: busy, saidGap: saidGap, hoursOff: hoursOff, movieFlag: movieFlag, withSub: withSub, handle: handle, norm: norm, unprefixed: unprefixed, tagCountry: tagCountry, regional: regional, claimKey: claimKey, start: start, status: status, keyOf: keyOf, root: root, find: find, descs: descs };
