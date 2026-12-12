@@ -1756,8 +1756,10 @@ var Player = (function () {
 
     /* 2b. A hole or a timestamp jump right ahead while it plays: hop it before the picture stops.  Waiting for the
        stall below froze the picture for most of a second at each one, a hiccup every 10 to 20 s on a provider whose
-       clock jumps that often (issue #346). */
-    if (!isFile() && st.started && !st.userPaused && !video.paused && !video.seeking && ahead > 0 && ahead < 0.5 && hopAhead(t, now)) return;
+       clock jumps that often (issue #346).  Also with nothing left where the playhead is (ahead 0): the picture has just
+       run off the end of a piece while the next one already waits a little further on.  Reports on HEVC channels still
+       showed "Stream timestamps jumped" every 10 s, half a second after each stop, and never a hop here. */
+    if (!isFile() && st.started && !st.userPaused && !video.paused && !video.seeking && ahead < 0.5 && hopAhead(t, now)) return;
     // 3. Timestamp jump: new video is arriving somewhere else on the timeline.  Follow it.
     if (!isFile() && !st.userPaused && (now - st.lastMove > 500 || ahead < 0.5)) {
       var jt = jumpTarget(t);

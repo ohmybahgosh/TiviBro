@@ -680,7 +680,8 @@ t.P.play({ n: 'Jumpy', url: 'http://p/live/u/p/21.ts' });
 t.feed(0, 20); t.run(2500);
 t.video.currentTime = 19.9; t.run(300);
 for (let k = 1; k <= 8; k++) { t.video._ranges = [[0, 20], [500, 500 + k * 0.5]]; t.run(400); }   // new video keeps arriving at 500s
-ok('timestamps jumping ahead: follows the stream', t.video.currentTime >= 500 && t.logs.some(l => /timestamps jumped/.test(l)), t.video.currentTime);
+// Hopped as soon as the picture runs off the end of its piece (tick's 2b), or followed after a stall (3).
+ok('timestamps jumping ahead: follows the stream', t.video.currentTime >= 500, t.video.currentTime);
 t.video._ranges = [[500, 506]]; t.video.currentTime = 505.9; t.run(400);
 for (let k = 1; k <= 8; k++) { t.video._ranges = [[2, 2 + k * 0.5], [500, 506]]; t.run(400); }
 ok('timestamps jumping back: follows the stream too', t.video.currentTime >= 2 && t.video.currentTime < 5, t.video.currentTime);
@@ -691,6 +692,13 @@ t.P.play({ n: 'Holey', url: 'http://p/live/u/p/23.ts' });
 t.feed(0, 10); t.run(2500);
 t.video._ranges = [[0, 10], [10.8, 20]]; t.video.currentTime = 9.6; t.run(400);
 ok('a gap just ahead is hopped while playing, no dry spell', t.video.currentTime >= 10.8 && !t.logs.some(l => /Buffer ran dry/.test(l)) && t.P.playing, t.video.currentTime);
+// The picture already at the end of its piece (nothing left where it is), the next piece waiting just ahead (#346):
+// hopped at once, not followed half a second later as a timestamp jump.
+t = setup();
+t.P.play({ n: 'Edge', url: 'http://p/live/u/p/24.ts' });
+t.feed(0, 10); t.run(2500);
+t.video._ranges = [[0, 10], [10.6, 18]]; t.video.currentTime = 10; t.run(400);
+ok('at the very end of a piece, the next one just ahead is hopped at once', t.video.currentTime >= 10.6 && !t.logs.some(l => /Buffer ran dry|timestamps jumped/.test(l)), t.video.currentTime);
 
 t = setup();
 t.P.play({ n: 'Outage', url: 'http://p/live/u/p/22.ts' });
