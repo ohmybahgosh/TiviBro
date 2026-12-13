@@ -136,7 +136,7 @@ class ListenService : Service() {
         try {
             val sock = ss.start { m -> say(m) }
             if (share !== ss) { runCatching { sock.close() }; return }
-            val p = PcmPlayer(sock, bigEndian = ss.bigEndian) { e -> scope.launch { if (player != null && e != null) done(tr("The TV's sound stopped coming through.")) } }
+            val p = PcmPlayer(sock, bigEndian = ss.bigEndian, cushionMs = ss.cushionMs) { e -> scope.launch { if (player != null && e != null) done(tr("The TV's sound stopped coming through.")) } }
             player = p
             p.start()
             val out = output()

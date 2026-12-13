@@ -23,6 +23,8 @@ import java.net.Socket
 
 class BoxShare(private val tv: Tv) : SoundSource {
     override val bigEndian = false
+    // The box's player hands sound over in bursts (its own sound buffer fills ahead): a bigger cushion, no choppy sound.
+    override val cushionMs = 150
     override var onEnded: (String) -> Unit = {}
     @Volatile private var started = false
 

@@ -17,6 +17,8 @@ class PcmPlayer(
     private val sock: Socket,
     /** LG's Sound Share sends big-endian samples; Android plays little-endian. */
     private val bigEndian: Boolean,
+    /** Sound kept waiting after a skip, in ms: a box's player hands sound over in bursts and needs more than a TV. */
+    cushionMs: Int = 50,
     /** Called once when the sound ends: null when [stop] was asked, the error otherwise (the TV stopped sending). */
     private val onEnd: (Exception?) -> Unit,
 ) {
@@ -24,9 +26,11 @@ class PcmPlayer(
         private const val RATE = 48_000
         private const val FRAME = 4                         // bytes per stereo 16-bit sample pair
         private const val CHUNK = 4096
-        private const val KEEP = RATE * FRAME / 20          // 50 ms: the cushion kept after a skip
-        private const val MAX_WAITING = RATE * FRAME / 5    // 200 ms waiting: skip down to the cushion
     }
+
+    // The cushion kept after a skip, and how much may wait before skipping down to it (four times the cushion).
+    private val KEEP = RATE * FRAME / 1000 * cushionMs
+    private val MAX_WAITING = KEEP * 4
 
     @Volatile private var stopped = false
     @Volatile var muted = false
@@ -81,7 +85,7 @@ class PcmPlayer(
         return AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
             .setAudioFormat(fmt)
-            .setBufferSizeInBytes(maxOf(min * 2, RATE * FRAME / 10))
+            .setBufferSizeInBytes(maxOf(min * 2, RATE * FRAME / 10, KEEP * 2))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
             .build()
