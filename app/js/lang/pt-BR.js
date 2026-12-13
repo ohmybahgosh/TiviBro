@@ -4583,5 +4583,8 @@ I18n.add('pt-BR', {
   "RED ZONE": "RED ZONE",
   "Timeouts": "Pedidos de tempo",
   "{x} ball": "Bola com {x}",
-  "Last play": "Última jogada"
+  "Last play": "Última jogada",
+  "Which game is this?": "Que jogo é este?",
+  "{n} games on {x} now": "{n} jogos na {x} agora",
+  "{x} shows {y}": "{x} transmite {y}"
 });

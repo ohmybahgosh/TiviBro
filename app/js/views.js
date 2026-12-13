@@ -2976,6 +2976,21 @@ var Views = (function () {
   /* A Kids profile's options for a channel: what it is and how it plays, and Favorites (its own), never the lists'
      order, names, groups or guide. */
   function kidsRows(rows) { return typeof Profiles !== 'undefined' && Profiles.kids() ? rows.filter(function (x) { return x && x.tab !== 'Organize' && x.tab !== 'Guide'; }) : rows; }
+  /* "Which game is this?" on a channel whose listing names only its league while its network has more than one game
+     on ("Live: NFL Football" on a FOX station during a doubleheader, neither team local): pick it, and the guide, the
+     info panel and the field follow that game until it ends (Sports.pin).  null when there's no such choice. */
+  function gameChoiceRow(c) {
+    var nn = typeof Sports !== 'undefined' && Sports.listingChoices ? Epg.nowNext(c) : null;
+    var gs = nn && nn.now ? Sports.listingChoices(c, nn.now) : [];
+    if (!gs.length) return null;
+    return { tab: 'Channel', label: T('Which game is this?'), sub: T('{n} games on {x} now', { n: gs.length, x: gs[0].nets[0] || '' }), action: function () {
+      setTimeout(function () {
+        UI.menu(T('Which game is this?'), gs.map(function (g) {
+          return { label: Sports.title(g), sub: g.detail || '', action: function () { Sports.pin(c, g); U.toast(T('{x} shows {y}', { x: L.name(c), y: Sports.title(g) })); } };
+        }));
+      }, 0);
+    } };
+  }
   /* Hold OK on a channel: its menu rows (favorite, hide, rename, move, lock, guide pick, player, record, remind and
      the rest), by what's true of it and the group it's in. */
   function chanItems(c, gid) {
@@ -3003,6 +3018,7 @@ var Views = (function () {
       Player.canSwitchFormat(c) && { tab: 'Channel', label: 'Stream format…', sub: FORMAT_NAMES[Player.streamFormat(c)], action: function () { formatMenu(c); } },
       { tab: 'Channel', label: 'Volume…', sub: volumeSays(Player.channelVolume(c)), action: function () { volumeMenu(c); } },
       !(typeof BoxVideo !== 'undefined' && BoxVideo.on()) && { tab: 'Channel', label: 'Player…', sub: ENGINE_SAYS[Player.channelEngine(c)], action: function () { engineMenu(c); } },
+      gameChoiceRow(c),
       typeof Multiview !== 'undefined' && { tab: 'Channel', label: 'Watch in Multiview', sub: playing && playing.k !== c.k ? 'with ' + L.name(playing) : 'with other channels', action: function () { var with_ = playing && playing.k !== c.k ? playing : null; if (with_) Multiview.start(with_, [c]); else Multiview.start(c, lastPlayed ? [lastPlayed] : []); } },
       c.arch && { tab: 'Channel', label: 'Watch from start', action: function () { watchFromStart(c); } },
       c.arch && { tab: 'Channel', label: 'Catch-up…', sub: c.arch + ' days', action: function () { catchupList(c); } },
@@ -4866,6 +4882,8 @@ var Guide = (function () {
     if (!c || !p) return null;
     var eg = typeof Teams !== 'undefined' && Teams.espnOf ? Teams.espnOf(c, p) : null;
     if (!eg && typeof Sports !== 'undefined' && Sports.listingGame) eg = Sports.listingGame(c, p);
+    // A listing that names both teams ("New York Giants at Seattle Seahawks"), whether or not you follow them.
+    if (!eg && typeof Sports !== 'undefined' && Sports.gameNamed) eg = Sports.gameNamed(c, p);
     return eg;
   }
   /* A listing that says only its league ("NFL Football") with the game ESPN says it is: "NFL Football: Bears at
@@ -4931,13 +4949,11 @@ var Guide = (function () {
     detail.appendChild(meta2);
     // A game of a team you follow (My teams): what ESPN says of it, the score while it's on, and its real start.
     var eg = gameOf(c, h.p);
-    /* The channel you're watching: its game as it stood when the picture was live (field.js asWatched).  Until an
-       answer that old is kept, the score as ESPN says it now and no field. */
-    var seenG = eg && typeof Field !== 'undefined' ? Field.asWatched(eg, c) : eg;
-    if (seenG) eg = seenG;
+    // The channel you're watching: its game as it stood when the picture was live (field.js asWatched), score and all.
+    if (eg && typeof Field !== 'undefined') eg = Field.asWatched(eg, c);
     if (eg) { var m4 = U.el('div', 'gd-meta gd-espn'); m4.textContent = espnLine(eg, h.p); detail.appendChild(m4); }
     // A football game being played: where the ball is, on a field (field.js), with the down and distance.
-    var fd = seenG && typeof Field !== 'undefined' ? Field.el(seenG, 'mid') : null;
+    var fd = eg && typeof Field !== 'undefined' ? Field.el(eg, 'mid') : null;
     detail.classList.toggle('has-field', !!fd);
     if (fd) { var fr = U.el('div', 'gd-field'); fr.appendChild(fd); fr.appendChild(U.el('span', '', Field.words(eg))); detail.appendChild(fr); }
     // A movie (movies.js, TMDB): its poster at the right, a line with the year, genres and rating, and

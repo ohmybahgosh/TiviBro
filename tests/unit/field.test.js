@@ -63,6 +63,7 @@ ok('nothing that old yet', Sports.asSeen(last, 60000, t0 + 50000) === null);
 global.Views = { playing: { k: 'a' } };
 global.Player = { liveWindow: () => ({ behind: 0 }) };
 ok('another channel\'s game as it is now', Field.asWatched(last, { k: 'b' }) === last);
+ok('a fresh-only history: the oldest kept, no field', (() => { const h = live({ yardLine: 10, possession: '20' }); h.id = 'fresh'; Sports._keepSeen([h], Date.now() - 5000); const w = Field.asWatched(h, { k: 'a' }); return w.sit === null && w.teams.length === 2; })());
 ok('the channel you watch: an answer at least 75 s old', Field.asWatched(last, { k: 'a' }).sit.yl !== 40);
 
 console.log(fail ? fail + ' failed' : 'all field checks passed');

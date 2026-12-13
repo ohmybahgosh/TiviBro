@@ -3997,5 +3997,8 @@ I18n.add('hr', {
   "RED ZONE": "CRVENA ZONA",
   "Timeouts": "Time-outi",
   "{x} ball": "Lopta: {x}",
-  "Last play": "Posljednja akcija"
+  "Last play": "Posljednja akcija",
+  "Which game is this?": "Koja je ovo utakmica?",
+  "{n} games on {x} now": "{n} utakmica sada na {x}",
+  "{x} shows {y}": "{x} prikazuje {y}"
 });

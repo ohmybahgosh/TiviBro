@@ -94,6 +94,7 @@ var Field = (function () {
     if (!c || !p || typeof Sports === 'undefined') return null;
     var g = typeof Teams !== 'undefined' && Teams.espnOf ? Teams.espnOf(c, p) : null;
     if (!g && Sports.listingGame) g = Sports.listingGame(c, p);
+    if (!g && Sports.gameNamed) g = Sports.gameNamed(c, p);
     if (!g && Sports.gameOn) g = Sports.gameOn(c);
     return g || null;
   }
@@ -104,17 +105,40 @@ var Field = (function () {
      45 seconds still ran ahead of the picture on a real provider (Dec 13), so 75. */
   var AHEAD_MS = 75000;
 
-  /* The game g as it stood when the picture now on screen was live, for the channel c you're watching: ESPN's answer
-     from AHEAD_MS ago, plus however far live pause or rewind has you behind live.  Another channel's game (the guide
-     looking around, the Sports screen) is shown as ESPN says it now.  null until an answer that old is kept (the first
-     moments on a channel): no field then. */
-  function asWatched(g, c) {
-    if (!g || !c || typeof Views === 'undefined' || !Views.playing || Views.playing.k !== c.k || !Sports.asSeen) return g;
+  // How far behind ESPN the picture on screen is taken to be: AHEAD_MS, plus however far live pause has you behind live.
+  function lag() {
     var w = typeof Player !== 'undefined' && Player.liveWindow ? Player.liveWindow() : null;
-    var behind = w && w.behind > 0 ? w.behind * 1000 : 0;
-    return Sports.asSeen(g, AHEAD_MS + behind);
+    return AHEAD_MS + (w && w.behind > 0 ? w.behind * 1000 : 0);
   }
 
-  return { el: el, has: has, words: words, gameFor: gameFor, asWatched: asWatched, AHEAD_MS: AHEAD_MS, _x: x };
+  /* The game g as it stood when the picture now on screen was live, for the channel c you're watching: ESPN's answer
+     from AHEAD_MS ago, plus however far live pause or rewind has you behind live.  Everything shown of it (score,
+     clock, down, last play, who has the ball, the field) comes from that one answer, so they agree with each other
+     and with the picture.  Until an answer that old is kept (the first moments on a channel): the oldest one kept,
+     without its situation (no field), the nearest to the picture there is.  Another channel's game is as ESPN says
+     it now. */
+  function asWatched(g, c) {
+    if (!g || !c || typeof Views === 'undefined' || !Views.playing || Views.playing.k !== c.k || !Sports.asSeen) return g;
+    var seen = Sports.asSeen(g, lag());
+    if (seen) return seen;
+    var old = Sports.oldestSeen ? Sports.oldestSeen(g) : null;
+    return Object.assign({}, old || g, { sit: null });
+  }
+
+  /* The game on the channel playing now (its programme on now), or null: the one the Sports screen shows as watched. */
+  function watchedId() {
+    var c = typeof Views !== 'undefined' && Views.mode === 'live' ? Views.playing : null;
+    var nn = c && typeof Epg !== 'undefined' ? Epg.nowNext(c) : null, g = nn && nn.now ? gameFor(c, nn.now) : null;
+    return g ? g.id : null;
+  }
+
+  /* A game as the Sports screen shows it: the game you're watching as it stood when the picture was live (asWatched),
+     any other as ESPN says it now. */
+  function shown(g) {
+    var id = g && g.state === 'in' ? watchedId() : null;
+    return id && id === g.id ? asWatched(g, Views.playing) : g;
+  }
+
+  return { el: el, has: has, words: words, gameFor: gameFor, asWatched: asWatched, shown: shown, lag: lag, AHEAD_MS: AHEAD_MS, _x: x };
 })();
 if (typeof module !== 'undefined') module.exports = Field;

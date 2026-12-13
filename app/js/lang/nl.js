@@ -4010,5 +4010,8 @@ I18n.add('nl', {
   "RED ZONE": "RED ZONE",
   "Timeouts": "Time-outs",
   "{x} ball": "{x} aan de bal",
-  "Last play": "Laatste speelactie"
+  "Last play": "Laatste speelactie",
+  "Which game is this?": "Welke wedstrijd is dit?",
+  "{n} games on {x} now": "Nu {n} wedstrijden op {x}",
+  "{x} shows {y}": "{x} zendt {y} uit"
 });

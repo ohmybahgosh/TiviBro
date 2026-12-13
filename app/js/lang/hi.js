@@ -3997,5 +3997,8 @@ I18n.add('hi', {
   "RED ZONE": "रेड ज़ोन",
   "Timeouts": "टाइमआउट",
   "{x} ball": "गेंद {x} के पास",
-  "Last play": "आख़िरी प्ले"
+  "Last play": "आख़िरी प्ले",
+  "Which game is this?": "यह कौन सा मैच है?",
+  "{n} games on {x} now": "{x} पर अभी {n} मैच",
+  "{x} shows {y}": "{x} पर {y}"
 });

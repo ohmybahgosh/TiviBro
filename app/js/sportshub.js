@@ -94,6 +94,8 @@ var SportsHub = (function () {
   /* One game card on the Sports screen: the teams' colour stripe, logos, names, score or start time, the league and
      the best channel of yours that has it. */
   function card(g, r, ri, i) {
+    // The game you're watching as it stood when the picture was live (field.js shown): score and field agree with it.
+    if (typeof Field !== 'undefined') g = Field.shown(g);
     var cs = Sports.channels(g), best = cs[0];
     var el = U.el('div', 'sp-card' + (g.state === 'in' ? ' live' : g.state === 'post' ? ' post' : ''));
     // The two teams' colours along the top edge, half each (ESPN's colours; none for a race or an event).
@@ -222,6 +224,8 @@ var SportsHub = (function () {
   function play(c, g, of) {
     backTo = g ? g.id : null;
     of = of || g;
+    // Watching a channel for this game tells which game it carries (a station with two network games on, Sports.pin).
+    if (of && Sports.pin) Sports.pin(c, of);
     var cs = of ? Sports.channels(of).map(function (x) { return x.c; }) : [];
     var rest = cs.filter(function (x) { return x.k !== c.k; });
     if (Views.playChain && rest.length) Views.playChain([c].concat(rest), 'game'); else Views.startChannel(c, false, function () { Views.goFull(); });
@@ -329,10 +333,26 @@ var SportsHub = (function () {
     drawPage();
     loadPage(true);
   }
+  /* Each live game's box scores as read, for a few minutes: the game you're watching shows the one from when the
+     picture on screen was live (field.js lag), so its box score agrees with its score and field. */
+  var sumHist = {};
+  function keepSum(id, v) {
+    if (!v) return;
+    var h = sumHist[id] || (sumHist[id] = []), now = Date.now();
+    h.push({ t: now, v: v });
+    while (h.length && h[0].t < now - 10 * 60000) h.shift();
+  }
+  // The box score for g as drawn: delayed when g is the game you're watching (shown gave a copy), else the newest.
+  function sumFor(g, live, sum) {
+    if (g === live || typeof Field === 'undefined') return sum;
+    var h = sumHist[live.id] || [], t = Date.now() - Field.lag(), out = null;
+    h.forEach(function (x) { if (x.t <= t) out = x.v; });
+    return out || (h[0] && h[0].v) || sum;
+  }
   function loadPage(first) {
     if (!gp) return;
     var mine_ = gp;
-    Sports.summary(gp.g, !first).then(function (v) { if (gp !== mine_) return; gp.sum = v; drawPage(); });
+    Sports.summary(gp.g, !first).then(function (v) { keepSum(mine_.g.id, v); if (gp !== mine_) return; gp.sum = v; drawPage(); });
     clearTimeout(gp.t);
     gp.t = setTimeout(function () {
       if (gp !== mine_) return;
@@ -370,7 +390,7 @@ var SportsHub = (function () {
      each team's leaders, the channels of yours that have it and the standings. */
   function drawPage() {
     if (!gp) return;
-    var g = gp.g, el = $('spPage'), hide = Sports.hidden(g), bt = buttons(g), sum = gp.sum;
+    var g = typeof Field !== 'undefined' ? Field.shown(gp.g) : gp.g, el = $('spPage'), hide = Sports.hidden(g), bt = buttons(g), sum = sumFor(g, gp.g, gp.sum);
     gp.btns = bt.list; gp.cs = bt.cs;
     gp.b = Math.min(gp.b, Math.max(0, bt.list.length - 1)); gp.ci = Math.min(gp.ci, Math.max(0, bt.cs.length - 1));
     if (gp.zone === 'chans' && !bt.cs.length) gp.zone = 'btns';

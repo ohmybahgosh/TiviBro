@@ -3997,5 +3997,8 @@ I18n.add('uk', {
   "RED ZONE": "ЧЕРВОНА ЗОНА",
   "Timeouts": "Тайм-аути",
   "{x} ball": "М'яч у {x}",
-  "Last play": "Останній розіграш"
+  "Last play": "Останній розіграш",
+  "Which game is this?": "Який це матч?",
+  "{n} games on {x} now": "Зараз на {x} матчів: {n}",
+  "{x} shows {y}": "{x} показує {y}"
 });

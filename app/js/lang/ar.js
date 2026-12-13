@@ -3997,5 +3997,8 @@ I18n.add('ar', {
   "RED ZONE": "المنطقة الحمراء",
   "Timeouts": "الأوقات المستقطعة",
   "{x} ball": "الكرة مع {x}",
-  "Last play": "آخر لعبة"
+  "Last play": "آخر لعبة",
+  "Which game is this?": "أي مباراة هذه؟",
+  "{n} games on {x} now": "{n} مباريات على {x} الآن",
+  "{x} shows {y}": "{x} يعرض {y}"
 });

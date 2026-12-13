@@ -4010,5 +4010,8 @@ I18n.add('tr', {
   "RED ZONE": "KIRMIZI BÖLGE",
   "Timeouts": "Molalar",
   "{x} ball": "Top {x} takımında",
-  "Last play": "Son oyun"
+  "Last play": "Son oyun",
+  "Which game is this?": "Bu hangi maç?",
+  "{n} games on {x} now": "Şu anda {x} kanalında {n} maç",
+  "{x} shows {y}": "{x} kanalında {y}"
 });
