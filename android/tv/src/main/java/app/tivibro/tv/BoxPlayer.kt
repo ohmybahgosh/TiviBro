@@ -100,6 +100,19 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     private var cues: List<Cue> = emptyList()
     private var ccPicked = false
     private var textPick = ""
+    // The page's volume for this video (a channel's offset), kept so Listen on the phone can mute and give it back.
+    private var wantVolume = 1f
+    // What the last video was opened with, so Listen on the phone can open it again decoded here (relisten).
+    private var lastUrl = ""
+    private var lastOpts = ""
+    private var openedStereo = true
+    private var openedDecode = false
+
+    init {
+        /* Listen on the phone (ListenTap) starting or ending: the box's own sound off or back, and a video whose sound
+           the box can't hand over as it is (surround passed to the receiver, or every channel) opened again. */
+        ListenTap.changed = { applyVolume(); relisten() }
+    }
 
     /** Where the player is, as JSON, for the page (app/js/boxvideo.js): kept fresh by [tick]. */
     @Volatile var snapshot = "{\"state\":\"idle\"}"
@@ -109,6 +122,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
        it stops first. */
     fun open(url: String, opts: String) {
         stop()
+        lastUrl = url; lastOpts = opts
         val o = try { JSONObject(opts) } catch (e: Exception) { JSONObject() }
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
@@ -124,9 +138,11 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val syncUs = box.optLong("sync", 0L).coerceIn(-5000L, 5000L) * 1000L
         /* Surround the box decodes itself (AAC 7.1 from a Plex movie, Opus, FLAC) as stereo: played as 8 channels of
            PCM on the Shield into a TV, the sound crackled with underruns.  Dolby passed on is untouched. */
-        val stereo = box.optBoolean("stereo", true)
+        // Listening on the phone: always decoded here and mixed to stereo, so ListenTap has the sound to send.
+        val stereo = box.optBoolean("stereo", true) || ListenTap.on
         val shaping = BoxSound.wanted(fx)
-        val decodeHere = shaping || !box.optBoolean("pass", true)
+        val decodeHere = shaping || !box.optBoolean("pass", true) || ListenTap.on
+        openedStereo = stereo; openedDecode = decodeHere
         /* The box's decoders first; sound the box can't decode goes to the receiver as it is (passthrough), as the box's
            audio settings allow.  With dialogue boost or night mode on, the sound is decoded here instead (no
            passthrough), so the box's audio effects can shape it (BoxSound). */
@@ -135,7 +151,8 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             override fun buildAudioSink(context: android.content.Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? {
                 // Decoded surround to stereo (stereo on): before, unless the page asks for every channel.
                 val b = DefaultAudioSink.Builder(context).setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                if (stereo) b.setAudioProcessors(arrayOf(downmix()))
+                // Last in the chain: the copy for Listen on the phone (ListenTap; nothing is copied while no one listens).
+                b.setAudioProcessors(if (stereo) arrayOf(downmix(), ListenTap.tee()) else arrayOf(ListenTap.tee()))
                 if (decodeHere) b.setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
                 val sink: AudioSink? = b.build()
                 /* Audio sync (the page's Audio sync, ms, sound later when positive): the picture follows the sound's
@@ -178,6 +195,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         p.setVideoSurfaceView(sv)
         web.setBackgroundColor(Color.TRANSPARENT)
         player = p; surface = sv; error = ""; errorCode = 0; cues = emptyList(); ccPicked = false; textPick = ""
+        applyVolume()                     // quiet from the start while the sound goes to a phone
         /* No subtitle track until the page picks one (boxvideo.js texts) or captions turn up (pickCaptions): Media3
            would otherwise turn on a stream's DEFAULT subtitles by itself, which the page doesn't show (seen on the Shield). */
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
@@ -220,7 +238,23 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     fun seek(sec: Double) { player?.seekTo((sec * 1000).toLong().coerceAtLeast(0)); tick() }
     fun rate(r: Float) { player?.playbackParameters = PlaybackParameters(r.coerceIn(0.25f, 4f)); tick() }
     // A channel's own volume (0 to 1), below the box's: the page's offset for a channel that's louder than the rest.
-    fun volume(v: Float) { player?.volume = v.coerceIn(0f, 1f) }
+    fun volume(v: Float) { wantVolume = v.coerceIn(0f, 1f); applyVolume() }
+    // The page's volume, or none while the sound goes to a phone instead (the copy is taken before the volume).
+    private fun applyVolume() { player?.volume = if (ListenTap.on) 0f else wantVolume }
+    /* Listening started while a video plays whose sound isn't decoded and mixed here (Dolby or DTS to the receiver, or
+       surround with stereo off): the same video again, where it was, so the phone gets its sound. */
+    private fun relisten() {
+        val p = player ?: return
+        if (!ListenTap.on || (openedStereo && openedDecode) || lastUrl.isEmpty()) return
+        val f = p.audioFormat
+        val passed = f != null && f.sampleMimeType in setOf(MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_TRUEHD)
+        if (!(passed && !openedDecode) && !(f != null && f.channelCount > 2 && !openedStereo)) return
+        val o = try { JSONObject(lastOpts) } catch (e: Exception) { JSONObject() }
+        if (!p.isCurrentMediaItemLive) o.put("start", p.currentPosition / 1000.0)
+        val v = wantVolume
+        open(lastUrl, o.toString())
+        wantVolume = v; applyVolume()
+    }
 
     /** Stops and lets the box's decoders go; the WebView covers the screen again. */
     fun stop() {

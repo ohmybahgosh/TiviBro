@@ -2484,5 +2484,8 @@ I18n.add('pl', {
   "The phone's volume buttons set how loud": "Przyciski głośności telefonu ustawiają głośność",
   "They come back when you stop": "Wrócą, gdy przestaniesz",
   "This TV can't share its sound with a phone.": "Ten telewizor nie może udostępniać dźwięku telefonowi.",
-  "This phone's speaker": "Głośnik tego telefonu"
+  "This phone's speaker": "Głośnik tego telefonu",
+  "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "W tym czasie dźwięk przystawki jest wyłączony.  Dociera to, co odtwarza TiviBro, nie inne aplikacje.",
+  "The box's sound off": "Dźwięk przystawki wyłączony",
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Ten TiviBro nie może wysyłać dźwięku na telefon.  Zaktualizuj go na przystawce."
 });

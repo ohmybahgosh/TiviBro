@@ -2484,5 +2484,8 @@ I18n.add('nl', {
   "The phone's volume buttons set how loud": "De volumeknoppen van de telefoon regelen hoe hard",
   "They come back when you stop": "Ze komen terug als je stopt",
   "This TV can't share its sound with a phone.": "Deze tv kan zijn geluid niet met een telefoon delen.",
-  "This phone's speaker": "Luidspreker van deze telefoon"
+  "This phone's speaker": "Luidspreker van deze telefoon",
+  "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Het geluid van de box blijft intussen uit.  Wat TiviBro afspeelt komt door, niet andere apps.",
+  "The box's sound off": "Geluid van de box uit",
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Deze TiviBro kan zijn geluid niet naar een telefoon sturen.  Werk hem bij op de box."
 });

@@ -443,8 +443,8 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
                     Key(Icons.Rounded.Keyboard, tr("Type a search"), onType, size = 60.dp)
                     // Listen on this phone (ListenSheet): always here, whatever plays, since it carries all of the TV's sound.  Lit while it plays here.
                     val listen by app.tivibro.phone.listen.ListenService.ui.collectAsState()
-                    // Not on a box yet: Android TV boxes have no Sound Share, and TiviBro's own sending is still to come.
-                    if (!box) Key(ListenIcon, tr("Listen on this phone"), onListen, size = 60.dp, color = if (listen.on) Accent else Panel2, tint = if (listen.on) Ink else TextHi)
+                    // On a box too: TiviBro there sends what its own player plays (BoxShare).
+                    Key(ListenIcon, tr("Listen on this phone"), onListen, size = 60.dp, color = if (listen.on) Accent else Panel2, tint = if (listen.on) Ink else TextHi)
                     Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad, size = 60.dp)
                 }
                 Spacer(Modifier.height(18.dp))

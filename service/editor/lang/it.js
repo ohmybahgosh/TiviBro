@@ -2484,5 +2484,8 @@ I18n.add('it', {
   "The phone's volume buttons set how loud": "I tasti del volume del telefono regolano il volume",
   "They come back when you stop": "Tornano quando smetti",
   "This TV can't share its sound with a phone.": "Questa TV non può condividere l’audio con un telefono.",
-  "This phone's speaker": "Altoparlante di questo telefono"
+  "This phone's speaker": "Altoparlante di questo telefono",
+  "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Nel frattempo l'audio del box resta spento.  Arriva ciò che riproduce TiviBro, non le altre app.",
+  "The box's sound off": "Audio del box spento",
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Questo TiviBro non può inviare l'audio a un telefono.  Aggiornalo sul box."
 });

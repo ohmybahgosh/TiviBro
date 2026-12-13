@@ -18,6 +18,7 @@ Pre-release: expect rough edges, and keep a backup before installing.
 ### New in alpha 312
 
 - **[All] Choose what each button does in Movies and Shows** (discussion #36): Settings > Remote and buttons has the Movies and Shows home and its lists, each button and its hold, as the player and the guide have.  Options, All categories, the home, Watched, My list, Search, Settings and the other screens can go on any button, also the Menu and star buttons of a box remote.  Out of the box they do what they always did.
+- **[Phone app] Listen on this phone works with Android TV boxes too**: TiviBro on the box sends what its own player plays to the phone, and the box goes quiet meanwhile.  The sound comes back on the box by itself if the phone goes away.
 - **[All] A Watched shelf in Movies and Shows** (discussion #36): the movies you've watched and the shows you've been watching, the latest first.  Move or hide it with Order and shelves.
 
 ## 0.6.0 (alpha 311, 2026-12-13)

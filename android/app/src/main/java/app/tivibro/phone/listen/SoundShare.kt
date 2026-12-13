@@ -34,7 +34,7 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
 
-class SoundShare(private val context: Context, private val tv: Tv) {
+class SoundShare(private val context: Context, private val tv: Tv) : SoundSource {
     companion object {
         private const val SS = "ssap://com.webos.service.soundshare/"
         private const val PCM_PORT = 9000
@@ -51,13 +51,14 @@ class SoundShare(private val context: Context, private val tv: Tv) {
     @Volatile private var running = false
 
     /** Called (once) when the TV ends the share by itself: switched output, turned off, or the connection dropped. */
-    var onEnded: (String) -> Unit = {}
+    override val bigEndian = true
+    override var onEnded: (String) -> Unit = {}
 
     /**
      * Starts the share and returns the connected PCM socket.  [say] reports progress for the Listen sheet (an Allow
      * prompt on the TV the first time).  Throws [IOException] with a message for the viewer when it can't.
      */
-    suspend fun start(say: (String) -> Unit): Socket = withContext(Dispatchers.IO) {
+    override suspend fun start(say: (String) -> Unit): Socket = withContext(Dispatchers.IO) {
         say(tr("Connecting to the TV…"))
         val s = connect(say)
         ssap = s
@@ -177,7 +178,7 @@ class SoundShare(private val context: Context, private val tv: Tv) {
      * does it ask the TV to stop, which lands on its own speakers.  Checked again a few seconds later.  Runs on its own;
      * the caller doesn't wait.
      */
-    fun stop() {
+    override fun stop() {
         stopping = true; running = false
         val was = ssap ?: return
         ssap = null

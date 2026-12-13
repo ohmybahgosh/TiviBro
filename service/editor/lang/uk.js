@@ -2484,5 +2484,8 @@ I18n.add('uk', {
   "The phone's volume buttons set how loud": "Гучність регулюється кнопками телефона",
   "They come back when you stop": "Вони повернуться, коли ви закінчите",
   "This TV can't share its sound with a phone.": "Цей телевізор не вміє передавати звук на телефон.",
-  "This phone's speaker": "Динамік цього телефона"
+  "This phone's speaker": "Динамік цього телефона",
+  "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Звук самої приставки тим часом вимкнено.  Передається те, що грає TiviBro, а не інші застосунки.",
+  "The box's sound off": "Звук приставки вимкнено",
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Цей TiviBro не може передавати звук на телефон.  Оновіть його на приставці."
 });

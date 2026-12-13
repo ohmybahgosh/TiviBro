@@ -49,7 +49,10 @@ fun ListenSheet(id: String, onDismiss: () -> Unit) {
     val ctx: Context = LocalContext.current
     val ui by ListenService.ui.collectAsState()
     val mine = ui.on && ui.tvId == id
-    val tvName = androidx.compose.runtime.remember(id) { app.tivibro.phone.data.TvStore(ctx).load().firstOrNull { it.id == id }?.name.orEmpty() }
+    val tv0 = androidx.compose.runtime.remember(id) { app.tivibro.phone.data.TvStore(ctx).load().firstOrNull { it.id == id } }
+    val tvName = tv0?.name.orEmpty()
+    // An Android TV box: TiviBro sends what its own player plays (no Allow prompt, and other apps' sound isn't sent).
+    val box = tv0?.box == true
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Panel) {
         Column(Modifier.padding(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             // The icon (lit while listening), the title, and how it's going.
@@ -75,13 +78,13 @@ fun ListenSheet(id: String, onDismiss: () -> Unit) {
                         PanelLine(if (ui.output.isNotBlank()) Icons.Rounded.Headphones else Icons.Rounded.Smartphone,
                             ui.output.ifBlank { tr("This phone's speaker") }, tr("The phone's volume buttons set how loud"))
                         HorizontalDivider(color = Line)
-                        PanelLine(Icons.Rounded.TvOff, tr("TV speakers and soundbar off"), tr("They come back when you stop"))
+                        PanelLine(Icons.Rounded.TvOff, if (box) tr("The box's sound off") else tr("TV speakers and soundbar off"), tr("They come back when you stop"))
                     }
                 }
                 Button(onClick = { ListenService.stop(ctx) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(tr("Stop listening"), fontWeight = FontWeight.Bold) }
             } else {
                 Button(onClick = { ListenService.start(ctx, id) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(tr("Listen here"), fontWeight = FontWeight.Bold) }
-                Text(tr("The TV's speakers stay quiet meanwhile.  The first time, the TV asks to allow this phone."), color = Muted, style = MaterialTheme.typography.labelSmall)
+                Text(if (box) tr("The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.") else tr("The TV's speakers stay quiet meanwhile.  The first time, the TV asks to allow this phone."), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
     }

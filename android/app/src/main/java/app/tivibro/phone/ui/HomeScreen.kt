@@ -521,9 +521,9 @@ private fun TvCard(
                 }
                 else -> {
                     val on = u.power == Power.ON
-                    // A cell is a shortcut, the App update tile, or Listen on this phone (LG TVs: a box has no Sound Share yet).
+                    // A cell is a shortcut, the App update tile, or Listen on this phone.
                     val grid: List<Any> = Shortcut.forTv(u.caps).filter { it != Shortcut.REMOTE && it != Shortcut.GUIDE } + listOfNotNull(appUpdate) +
-                        (if (!tv.box) listOf(ListenCell) else emptyList())
+                        listOf(ListenCell)
                     fun open(sc: Shortcut) = when (sc) {
                         Shortcut.REMINDERS -> onReminders(tv.id)
                         Shortcut.RECORDINGS -> onRecordings(tv.id)

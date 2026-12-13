@@ -2484,5 +2484,8 @@ I18n.add('tr', {
   "The phone's volume buttons set how loud": "Ses yüksekliğini telefonun ses tuşları ayarlar",
   "They come back when you stop": "Durduğunuzda geri gelirler",
   "This TV can't share its sound with a phone.": "Bu TV sesini bir telefonla paylaşamıyor.",
-  "This phone's speaker": "Bu telefonun hoparlörü"
+  "This phone's speaker": "Bu telefonun hoparlörü",
+  "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Bu sırada kutunun kendi sesi kapalı kalır.  Diğer uygulamalar değil, TiviBro'nun oynattığı gelir.",
+  "The box's sound off": "Kutunun sesi kapalı",
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Bu TiviBro sesini telefona gönderemiyor.  Kutuda güncelleyin."
 });

@@ -398,6 +398,11 @@ class TvActivity : Activity() {
         @JavascriptInterface fun boxRect(x: Double, y: Double, w: Double, h: Double, pageWidth: Double) { activity.runOnUiThread { activity.box.rect(x, y, w, h, pageWidth) } }
         /** The sounds the box decodes or passes on to the receiver, as JSON (BoxPlayer.caps). */
         @JavascriptInterface fun boxCaps(): String = BoxPlayer.caps(activity)
+        /** Listen on the phone (ListenTap): on starts waiting for the phone and answers { port, token } as JSON; off
+            lets it go and the box's sound comes back. */
+        @JavascriptInterface fun listen(on: Boolean): String = try {
+            if (on) ListenTap.start().toString() else { ListenTap.stop(); "{}" }
+        } catch (e: Exception) { org.json.JSONObject().put("error", e.message ?: e.javaClass.simpleName).toString() }
         /** Where the box's player is, as JSON (BoxPlayer.snapshot). */
         @JavascriptInterface fun boxState(): String = activity.box.snapshot
 

@@ -2484,5 +2484,8 @@ I18n.add('ar', {
   "The phone's volume buttons set how loud": "أزرار الصوت في الهاتف تحدد مستوى الصوت",
   "They come back when you stop": "تعود عندما تتوقف",
   "This TV can't share its sound with a phone.": "هذا التلفزيون لا يستطيع مشاركة صوته مع هاتف.",
-  "This phone's speaker": "مكبر صوت هذا الهاتف"
+  "This phone's speaker": "مكبر صوت هذا الهاتف",
+  "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "يبقى صوت الجهاز نفسه مطفأً في هذه الأثناء.  يصل ما يشغّله TiviBro، وليس التطبيقات الأخرى.",
+  "The box's sound off": "صوت الجهاز مطفأ",
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "لا يستطيع TiviBro هذا إرسال صوته إلى هاتف.  حدّثه على الجهاز."
 });

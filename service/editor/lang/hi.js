@@ -2484,5 +2484,8 @@ I18n.add('hi', {
   "The phone's volume buttons set how loud": "आवाज़ कितनी तेज़ हो, यह फ़ोन के वॉल्यूम बटन तय करते हैं",
   "They come back when you stop": "रोकने पर वे लौट आते हैं",
   "This TV can't share its sound with a phone.": "यह TV अपनी आवाज़ किसी फ़ोन के साथ शेयर नहीं कर सकता।",
-  "This phone's speaker": "इस फ़ोन का स्पीकर"
+  "This phone's speaker": "इस फ़ोन का स्पीकर",
+  "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "इस दौरान बॉक्स की अपनी आवाज़ बंद रहती है।  TiviBro जो चलाता है वही आता है, दूसरे ऐप नहीं।",
+  "The box's sound off": "बॉक्स की आवाज़ बंद",
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "यह TiviBro अपनी आवाज़ फ़ोन पर नहीं भेज सकता।  इसे बॉक्स पर अपडेट करें।"
 });
