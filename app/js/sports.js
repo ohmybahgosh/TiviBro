@@ -95,6 +95,14 @@ var Sports = (function () {
      a field in the info panel, the guide's details and Sports' cards (field.js).  ESPN's yardLine counts from the
      home team's goal line (checked on live NFL games: DEN at NYJ, "1st & Goal at NYJ 4", is 4; MIA at CHI 30 is 70).
      null when ESPN says nothing (between quarters, before kickoff) or it isn't football. */
+  /* In the red zone: the team with the ball inside the 20 it attacks (the home team attacks the visitors' goal, yardLine
+     80 and up; the visitors the home goal, 20 and under).  From where the ball is, not ESPN's isRedZone alone: during an
+     official timeout ESPN kept it on with the ball at the offence's own 35 (Chargers at Raiders, Dec 13). */
+  function redZone(s, poss) {
+    if (!poss) return !!s.isRedZone;
+    var yl = +s.yardLine;
+    return poss.home ? yl >= 80 : yl <= 20;
+  }
   function situation(lg, c, teams) {
     var s = c.situation;
     if (!s || s.yardLine == null || !/^football\//.test(lg.path || '')) return null;
@@ -102,7 +110,7 @@ var Sports = (function () {
     teams.forEach(function (t) { if (s.possession != null && t.eid === String(s.possession)) poss = t; });
     var lp = s.lastPlay || {};
     return { yl: +s.yardLine, down: +s.down || 0, dist: +s.distance || 0, text: s.downDistanceText || '', short: s.shortDownDistanceText || '',
-      at: s.possessionText || '', poss: poss ? poss.abbr : '', homeBall: poss ? !!poss.home : null, red: !!s.isRedZone,
+      at: s.possessionText || '', poss: poss ? poss.abbr : '', homeBall: poss ? !!poss.home : null, red: redZone(s, poss),
       last: String(lp.text || '').trim(), drive: (lp.drive && lp.drive.description) || '', outs: [num(s.awayTimeouts), num(s.homeTimeouts)] };
   }
   function game(lg, e) {

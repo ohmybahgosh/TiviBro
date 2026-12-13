@@ -44,6 +44,10 @@ ok('line to gain ten yards to the left', Math.abs(left(f2, 'fd-gain') - Field._x
 ok('no red zone out there', !f2.all('fd-red').length);
 ok('numbers on the mid size, none on the mini', f2.all('fd-num').length === 18 && !Field.el(g2, 'mini').all('fd-num').length);
 
+// The red zone from where the ball is: ESPN's flag left on at the offence's own 35 doesn't count.
+ok('not the red zone at your own 35, whatever ESPN says', live({ yardLine: 35, distance: 10, isRedZone: true, possession: '20' }).sit.red === false);
+ok('the home team inside the visitors\' 20 is', live({ yardLine: 85, distance: 10, possession: '20' }).sit.red === true);
+
 // Nothing to draw: no situation, a game not on, another sport, hidden scores.
 ok('no situation, no field', Field.el(live(undefined), 'big') === null);
 ok('not football, no situation', live({ yardLine: 30 }, nba).sit === null);
