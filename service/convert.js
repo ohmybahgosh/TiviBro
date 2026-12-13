@@ -98,12 +98,16 @@ function parseProbe(text) {
    encoder can't make 7.1 (it quietly drops channels), so 7.1 is mixed down to 5.1 AC-3. */
 /* aac: the app asked for AAC instead (&ao=aac): a TV whose built-in player stopped playing Dolby Digital (Bob's C2,
    Dec 2, with DTS Restore Plus on: the picture decoded, the clock never moved), so Dolby Digital isn't copied either. */
-function audioArgs(track, aac) {
+/* stereo: the app asked for two channels (&st=1): a phone listening to a box (android/tv ListenTap), whose Shield
+   failed to decode the converter's 5.1 AAC while the sound was decoded on the box. */
+function audioArgs(track, aac, stereo) {
   var codec = track && track.codec || '', rate = track && track.rate || 0;
   // Above 48 kHz (AAC at 96 kHz on a live channel): the TV can't decode it, and AC-3 has no such rate.
   var hi = rate > 48000, ar = hi ? ['-ar', '48000'] : [], note = hi ? ', ' + Math.round(rate / 1000) + ' kHz to 48 kHz' : '';
-  if (PLAYABLE[codec] && !hi && !(aac && (codec === 'ac3' || codec === 'eac3'))) return { args: ['-c:a', 'copy'], out: codec + ' (copied)' };
+  var many = (track && track.channels || 6) > 2;
+  if (PLAYABLE[codec] && !hi && !(aac && (codec === 'ac3' || codec === 'eac3')) && !(stereo && many)) return { args: ['-c:a', 'copy'], out: codec + ' (copied)' };
   var ch = track && track.channels || 6, c = aac ? 'aac' : 'ac3', big = aac ? '384k' : '640k', small = aac ? '192k' : '224k';
+  if (stereo && ch > 2) return { args: ['-c:a', c, '-b:a', small, '-ac', '2'].concat(ar), out: c + ' ' + small + ' stereo (mixed down from ' + ch + ' channels)' + note };
   if (ch > 6) return { args: ['-c:a', c, '-b:a', big, '-ac', '6'].concat(ar), out: c + ' ' + big + ' 5.1 (mixed down from ' + ch + ' channels)' + note };
   if (ch <= 2) return { args: ['-c:a', c, '-b:a', small].concat(ar), out: c + ' ' + small + ' ' + (ch === 1 ? 'mono' : 'stereo') + note };
   return { args: ['-c:a', c, '-b:a', big].concat(ar), out: c + ' ' + big + ' ' + ch + ' channels' + note };
@@ -165,7 +169,7 @@ function args(o) {
      (ffmpeg-7.1-tb8's crop). */
   else if (o.dvCrop) a.push('-bsf:v', 'dovi_rpu=crop=1');
   // Dialogue boost or night mode: the chosen sound through fxChain, out as stereo Dolby Digital (the TV plays it), or AAC (o.aac).
-  a = a.concat(o.fx ? ['-af', o.fx, '-c:a', o.aac ? 'aac' : 'ac3', '-b:a', o.aac ? '192k' : '224k', '-ac', '2'] : audioArgs(o.track, o.aac).args);
+  a = a.concat(o.fx ? ['-af', o.fx, '-c:a', o.aac ? 'aac' : 'ac3', '-b:a', o.aac ? '192k' : '224k', '-ac', '2'] : audioArgs(o.track, o.aac, o.stereo).args);
   a.push('-sn', '-dn', '-max_muxing_queue_size', '1024');
   if (o.fmt === 'ts' && t && !o.pipe) a.push('-mpegts_copyts', '1');
   if (o.fmt === 'ts') a.push('-f', 'mpegts', 'pipe:1');
@@ -515,7 +519,8 @@ function stream(req, res, ALLOW, log, port, redact) {
   // &b=low|high, &n=1, &l=1: dialogue boost, night mode and even volume (fxChain).
   var fx = fxChain(q.b, q.n === '1', q.l === '1');
   var aac = q.ao === 'aac';                          // the sound as AAC (audioArgs)
-  var key = [fmt, q.u, q.ua || '', t, a, q.c || '', q.dv || '', fx, aac ? 'aac' : ''].join('|');
+  var stereo = q.st === '1';                         // two channels only (audioArgs)
+  var key = [fmt, q.u, q.ua || '', t, a, q.c || '', q.dv || '', fx, aac ? 'aac' : '', stereo ? 'st' : ''].join('|');
   var S = session && session.key === key && !session.stopped ? session : null;
   log({ lv: 'info', event: 'convert request', range: req.headers.range || undefined, joins: S ? Math.round(S.written / 1048576) + ' MB converted' : undefined, method: req.method === 'HEAD' ? 'HEAD' : undefined });
   if (req.method === 'HEAD') { res.writeHead(200, h); return res.end(); }
@@ -562,14 +567,14 @@ function stream(req, res, ALLOW, log, port, redact) {
   var p81 = q.dv === '81' && !!(info && info.dv === 7 && P81);
   // A cropped Dolby Vision film going to the TV's player (MKV): its bars cleared, whatever brought it here.
   var dvCrop = !p81 && fmt === 'mkv' && !!(info && info.dvCrop);
-  var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, dvCrop: dvCrop, fx: fx, aac: aac, pace: !!(info && info.duration > 0), genpts: needsPts(info), live: fmt === 'ts' && !t && !pipe && !(info && info.duration > 0) });
+  var list = args({ input: input, pipe: pipe, t: t, a: a, fmt: fmt, track: track, p81: p81, dvCrop: dvCrop, fx: fx, aac: aac, stereo: stereo, pace: !!(info && info.duration > 0), genpts: needsPts(info), live: fmt === 'ts' && !t && !pipe && !(info && info.duration > 0) });
   if (fx) log({ lv: 'info', event: 'convert dialogue boost', boost: q.b || '', night: q.n === '1', even: q.l === '1' });
   if (p81) log({ lv: 'info', event: 'convert dolby vision 7 to 8.1' });
   if (dvCrop) log({ lv: 'info', event: 'convert dolby vision bars cleared', size: info.w + 'x' + info.h });
   var p;
   try { p = spawn(bin, list); } catch (e) { res.writeHead(500, ALLOW); return res.end('could not start the converter'); }
   stats.started++;
-  var choice = audioArgs(track, aac);
+  var choice = audioArgs(track, aac, stereo);
   // The guess at the size: the source's rate over what is left of it, with room to spare.
   var est = info && info.duration && info.kbps ? Math.round(Math.max(1, info.duration - t) * info.kbps * 125 * 1.25) + 64 * 1048576 : 0;
   var me;

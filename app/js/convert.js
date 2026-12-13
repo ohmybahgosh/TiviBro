@@ -124,6 +124,8 @@ var Convert = (function () {
       (conv.fx && conv.fx.b ? '&b=' + conv.fx.b : '') + (conv.fx && conv.fx.n ? '&n=1' : '') + (conv.fx && conv.fx.l ? '&l=1' : '') + (ua ? '&ua=' + encodeURIComponent(ua) : '') +
       // A movie or episode (not a live channel): the helper keeps its conversion while the player pauses reading.
       // AAC where AC-3 won't play: TiviBro's own player (MPEG-TS) on such a TV, and either kind on an Android box.
+      // A phone listening to a box (android/tv ListenTap): two channels, which the box decodes for it (5.1 AAC failed on a Shield).
+      (typeof Platform !== 'undefined' && Platform.listening && Platform.listening() ? '&st=1' : '') +
       (conv.file ? '&f=1' : '') + ((conv.fmt === 'ts' || (typeof Platform !== 'undefined' && Platform.android)) && noAc3() ? '&ao=aac' : '');
   }
   // Where the running conversion's picture starts in the movie: { from, first } (service/convert.js firstPts).
