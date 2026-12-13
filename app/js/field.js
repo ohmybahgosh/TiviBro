@@ -100,8 +100,9 @@ var Field = (function () {
 
   /* How far ESPN is taken to run ahead of the picture: a stream from a provider is commonly 30 to 60 seconds behind the
      broadcast, while ESPN's board comes in a little after the play.  Waiting this long keeps the field from showing a
-     play before it's seen; a little late is better than a spoiler.  Not a setting: nobody knows their stream's delay. */
-  var AHEAD_MS = 45000;
+     play before it's seen; a little late is better than a spoiler.  Not a setting: nobody knows their stream's delay.
+     45 seconds still ran ahead of the picture on a real provider (Dec 13), so 75. */
+  var AHEAD_MS = 75000;
 
   /* The game g as it stood when the picture now on screen was live, for the channel c you're watching: ESPN's answer
      from AHEAD_MS ago, plus however far live pause or rewind has you behind live.  Another channel's game (the guide

@@ -63,7 +63,7 @@ ok('nothing that old yet', Sports.asSeen(last, 60000, t0 + 50000) === null);
 global.Views = { playing: { k: 'a' } };
 global.Player = { liveWindow: () => ({ behind: 0 }) };
 ok('another channel\'s game as it is now', Field.asWatched(last, { k: 'b' }) === last);
-ok('the channel you watch: an answer at least 45 s old', Field.asWatched(last, { k: 'a' }).sit.yl !== 40);
+ok('the channel you watch: an answer at least 75 s old', Field.asWatched(last, { k: 'a' }).sit.yl !== 40);
 
 console.log(fail ? fail + ' failed' : 'all field checks passed');
 process.exit(fail ? 1 : 0);
