@@ -2844,7 +2844,7 @@ var Views = (function () {
     var secs = x.ahead.toFixed(1) + 's';
     if (mSecs.textContent !== secs) { mSecs.textContent = secs; mSecsIn.textContent = secs; }
     // "most 34s": how far this stream has got, so a buffer that never reaches the profile's read-ahead shows why.
-    var most = x.most >= 1 ? 'most ' + Math.round(x.most) + 's' : '';
+    var most = x.most >= 1 && isFinite(x.most) ? 'most ' + Math.round(x.most) + 's' : '';
     if (mMost && mMost.textContent !== most) mMost.textContent = most;
     mRes.textContent = [x.res, x.engine].filter(Boolean).join('  ');
     mRate.textContent = x.info || '';
@@ -3969,7 +3969,7 @@ var Views = (function () {
       rows.name.sub = mode === 'vod' && vod ? vod.meta.title : playing ? L.name(playing) : '';
       rows.engine.sub = s.engine || '';
       rows.pic.sub = video && video.videoWidth ? video.videoWidth + ' × ' + video.videoHeight : '';
-      rows.buf.sub = s.ahead != null ? s.ahead.toFixed(1) + ' s' + (s.target ? ', aiming for ' + Math.round(s.target) + ' s' : '') + (s.most >= 1 ? ', most ' + Math.round(s.most) + ' s' : '') + (s.state === 'buffering' ? ', refilling' : '') : 'nothing playing';
+      rows.buf.sub = s.ahead != null ? s.ahead.toFixed(1) + ' s' + (s.target ? ', aiming for ' + Math.round(s.target) + ' s' : '') + (s.most >= 1 && isFinite(s.most) ? ', most ' + Math.round(s.most) + ' s' : '') + (s.state === 'buffering' ? ', refilling' : '') : 'nothing playing';
       rows.info.sub = s.info || '';
       // Where the start went: the first video data, the first picture, then the start-up buffer.
       function sec(ms) { return (ms / 1000).toFixed(1) + ' s'; }

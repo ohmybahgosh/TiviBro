@@ -1639,7 +1639,8 @@ var Player = (function () {
     if (endNow > (st.growEnd || 0) + 0.05) { st.growEnd = endNow; st.growAt = now; } else if (endNow < (st.growEnd || 0) - 1) { st.growEnd = endNow; st.growAt = now; }
     // The most this stream has held: a live channel only banks what the provider sends ahead of real time
     // (often well under the profile's read-ahead), so buffer info shows what this one really reaches.
-    if (st.started && ahead > (st.most || 0)) st.most = ahead;
+    // Only a real figure: the TV's player can report a live stream buffered to no end ("most Infinitys", discussion #398).
+    if (st.started && isFinite(ahead) && ahead > (st.most || 0)) st.most = ahead;
     if (p.full && st.started && now - (st.fitAt || 0) > 10000) { st.fitAt = now; memFit(p); }
     /* Far more buffered than any live channel sends ahead (issue #76): the stream comes faster than real time.  Stop
        reading, play what is buffered, and reconnect when it runs low, the same as when the provider hangs up. */
