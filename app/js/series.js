@@ -33,7 +33,10 @@ var Series = (function () {
      name ("JAG - Wojskowe Biuro Śledcze", "ER - Love's Labor Lost") is not a country, nor is a colon in a
      title ("IT: Welcome to Derry"). */
   var CC = '(?:EN|ENG|US|USA|UK|GB|CA|AU|NZ|IE|IN|FR|FRA|DE|GER|ES|ESP|SPA|IT|ITA|PT|POR|BR|NL|BE|PL|POL|RU|RUS|TR|TUR|AR|ARA|MX|LAT|LATAM|SE|SWE|NO|NOR|DK|DAN|FI|FIN|GR|RO|HU|CZ|SK|AL|EX|AF|PK|PH|KR|JP|CN|HK|TW|ZA|NG|IL)';
-  var PREFIX = new RegExp('^\\s*(?:\\|' + CC + '\\||\\[' + CC + '\\]|' + CC + '\\s*[|\\-–]\\s+)');
+  /* The marks between a language and the title: "|", "-", "–", and the bars some providers draw with ("EN ▎ Columbo",
+     "US │ ", "EN ┃ ": issue #390, a title TMDB then didn't find). */
+  var SEP = '[|\\-–\\u2502\\u2503\\u258f\\u258e\\u258d\\u258c\\u2595\\u2758\\uff5c\\u2022\\u00b7]';
+  var PREFIX = new RegExp('^\\s*(?:\\|' + CC + '\\||\\[' + CC + '\\]|' + CC + '\\s*' + SEP + '\\s+)');
   // How a dubbed or subtitled copy is marked: "Naruto (English Dubbed)", "Yu-Gi-Oh! Zexal (English Dub)", "Acapulco Shore (ENG)".
   var VERSION = /\s*\((?:english\s+)?(?:dub(?:bed)?|sub(?:bed|titled|s)?)\)|\s*\((?:eng|english|us|uk)\)/ig;
   /* A title read with the wrong character set: "Worldâs Funniest Videos" (UTF-8 read as Latin-1), "espaÃ±ol".

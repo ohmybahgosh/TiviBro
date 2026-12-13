@@ -63,7 +63,33 @@ class TvStore(context: Context) {
         save(l)
     }
 
-    fun remove(id: String) = save(load().filterNot { it.id == id })
+    fun remove(id: String) { save(load().filterNot { it.id == id }); prefs.edit().remove("lg_$id").apply() }
+
+    /**
+     * An LG TV's own pairing for Listen on this phone (listen/SoundShare.kt): the client key its Allow prompt gave,
+     * and the certificate it showed then.  Kept apart from [Tv] (encrypted the same way) so the app's own saves of a
+     * TV never drop it.
+     */
+    @Synchronized
+    fun lgPairing(id: String): Pair<String, String> {
+        val blob = prefs.getString("lg_$id", null) ?: return "" to ""
+        return runCatching {
+            val j = JSONObject(blob)
+            val c = Cipher.getInstance("AES/GCM/NoPadding")
+            c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, unb64(j.getString("iv"))))
+            val v = JSONObject(String(c.doFinal(unb64(j.getString("data"))), Charsets.UTF_8))
+            v.optString("key") to v.optString("pin")
+        }.getOrDefault("" to "")
+    }
+
+    @Synchronized
+    fun setLgPairing(id: String, clientKey: String, pin: String) {
+        if (clientKey.isEmpty()) { prefs.edit().remove("lg_$id").apply(); return }
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.ENCRYPT_MODE, key())
+        val data = c.doFinal(JSONObject().put("key", clientKey).put("pin", pin).toString().toByteArray(Charsets.UTF_8))
+        prefs.edit().putString("lg_$id", JSONObject().put("iv", b64(c.iv)).put("data", b64(data)).toString()).apply()
+    }
 
     var tileTv: String?
         get() = prefs.getString("tile", null)

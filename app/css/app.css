@@ -1593,6 +1593,18 @@ body.ts-l .row .name,body.ts-xl .row .name{font-size:calc(27px * var(--tz))}
 body.ts-l .row .sub,body.ts-xl .row .sub{font-size:calc(20px * var(--tz));white-space:nowrap}
 body.ts-l .row .num,body.ts-xl .row .num{font-size:calc(25px * var(--tz));width:calc(60px * var(--tz))}
 body.ts-l .row .tag,body.ts-xl .row .tag{font-size:calc(19px * var(--tz))}
+/* The side menu grows with the text too (discussion #248): its names, headings and its width when open. */
+body.ts-l .tab,body.ts-xl .tab{font-size:calc(28px * var(--tz));height:calc(68px * (1 + (var(--tz) - 1) / 2))}
+body.ts-l .sidenav .lbl,body.ts-xl .sidenav .lbl{max-width:calc(310px * var(--tz))}
+body.ts-l.nav-open .sidenav,body.ts-xl.nav-open .sidenav{width:calc(436px + (var(--tz) - 1) * 320px)}
+body.ts-l .sidenav .navsec,body.ts-xl .sidenav .navsec{font-size:calc(17px * var(--tz))}
+/* Movies and Shows: a wider categories column, so long provider names ("ENGLISH MOVIES | 2024") show whole
+   (discussion #248), wider again with bigger text.  The room comes from the titles' column, so the details beside
+   the poster keep theirs. */
+#viewVod .col.groups{width:470px}
+#viewVod .col.channels{width:670px}
+body.ts-l #viewVod .col.groups,body.ts-xl #viewVod .col.groups{width:calc(470px + (var(--tz) - 1) * 130px)}
+body.ts-l #viewVod .col.channels,body.ts-xl #viewVod .col.channels{width:calc(670px - (var(--tz) - 1) * 130px)}
 /* The channel list over fullscreen video (issue #368): a little wider, as its rows are (views.js overlayRows). */
 body.ts-l .overlay,body.ts-xl .overlay{width:calc(860px + (var(--tz) - 1) * 500px)}
 body.ts-l .ov-title,body.ts-xl .ov-title{font-size:calc(26px * var(--tz))}

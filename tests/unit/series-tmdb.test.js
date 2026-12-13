@@ -139,6 +139,8 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js/series.js'), 'utf8') + ';this.Series = Series;', ctx);
   const S = ctx.Series, wait = (ms) => new Promise((res) => setTimeout(res, ms));
+  // Issue #390: a bar drawn with a block character between the language and the title.
+  ok('a language before a drawn bar is taken off ("EN ▎ Columbo", "US │ ")', S.clean('EN ▎ Columbo').t === 'Columbo' && S.clean('US │ The Office').t === 'The Office' && S.clean('EN ┃ Home Alone (1990)').y === '1990', S.clean('EN ▎ Columbo').t);
   ok('names cleaned of what providers put around them', S.clean('EN - Breaking Bad (2008) [4K]').t === 'Breaking Bad' && S.clean('EN - Breaking Bad (2008)').y === '2008' && S.clean('|US| The Office').t === 'The Office' && S.clean('CSI: Miami').t === 'CSI: Miami' && S.clean('Slow Horses S03').t === 'Slow Horses');
   ok('news shows without "news" in the name (Good Morning America, CBS Saturday Morning, Today) are not looked up, other shows are', ['Good Morning America', 'CBS Saturday Morning', 'Today', 'Nightline', '20/20'].every((t) => S.strength({ n: 'x' }, { t, s: 0, e: 3600e3 }) === '') && S.strength({ n: 'x' }, { t: 'Today\'s Homeowner', s: 0, e: 1800e3 }) === 'weak' && S.strength({ n: 'x' }, { t: 'Entertainment Tonight', s: 0, e: 1800e3 }) === 'weak');
   ok('news is left alone even when the guide numbers its episodes', S.strength({ n: 'x' }, { t: 'NBC Nightly News With Tom Llamas', ep: 'S5 E210', s: 0, e: 1800e3 }) === '' && S.strength({ n: 'x' }, { t: 'Hannah Montana Forever', ep: 'S4 E7', s: 0, e: 1800e3 }) === 'strong');

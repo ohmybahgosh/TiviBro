@@ -1677,7 +1677,7 @@ var Vod = (function () {
     if (!tmdbOn()) return cb('');
     var noted = function (id) { return function (t) { if (!t) trNote(name, 'the provider has none, and TMDB has no YouTube trailer for ' + id); cb(t); }; };
     if (/^[0-9]+$/.test(String(tmdbId || '')) && MediaStore.tmdbToken()) return MediaMoviePage.trailerFor('tmdb:' + tmdbId, noted('tmdb:' + tmdbId));
-    var c = typeof Movies !== 'undefined' && Movies.clean ? Movies.clean(String(name || '').replace(/^\s*[A-Z]{2,3}\s*[-|:]\s+/, '')) : { t: name, y: '' };
+    var c = typeof Movies !== 'undefined' && Movies.clean ? Movies.clean(String(name || '').replace(/^\s*[A-Z]{2,3}\s*[-|:\u2502\u2503\u258f\u258e\u258d\u258c\u2595\u2758\uff5c\u2022\u00b7]\s+/, '')) : { t: name, y: '' };
     var k = c.t + '|' + (year || c.y || '');
     if (!c.t || !Media.guideLookup) return cb('');
     if (tmdbMv[k] !== undefined) return tmdbMv[k] ? MediaMoviePage.trailerFor(tmdbMv[k], noted(tmdbMv[k])) : cb('');

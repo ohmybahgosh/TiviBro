@@ -197,6 +197,12 @@ var Log = (function () {
     // demuxer runs in one) or another origin.  It says nothing, it doesn't stop TiviBro, and it isn't
     // worth a "TiviBro hit an error" report (issue #37: one came from a channel switch that played fine).
     if (/^Script error\.?$/.test(ev.message || '') && !ev.filename && !ev.lineno) { add('warn', 'app', 'An error inside a playback library (the TV hides its details); TiviBro carried on'); return; }
+    /* The HLS or DASH player setting the length of a stream it was already closing, as a reconnect opened the next
+       one (issue #391: "Failed to set the 'duration' property on 'MediaSource'", and the channel played on).  Inside
+       the library, nothing of TiviBro's stopped: not worth a "TiviBro hit an error" report. */
+    if (/InvalidStateError/.test(ev.message || '') && /MediaSource|SourceBuffer/.test(ev.message || '') && /(hls|dash|mpegts)[^/]*\.js$/i.test(ev.filename || '')) {
+      add('warn', 'app', 'The video player changed a stream it was closing; TiviBro carried on'); return;
+    }
     add('error', 'app', 'Uncaught: ' + (ev.message || 'error') + ' at ' + (ev.filename || '').split('/').pop() + ':' + ev.lineno);
   });
   window.addEventListener('unhandledrejection', function (ev) {
@@ -207,7 +213,9 @@ var Log = (function () {
        Nothing of TiviBro's stopped, so it isn't an error worth a report. */
     var msg = String(r && r.message || r || ''), stack = String(r && r.stack || '');
     if (/null \(reading 'emit'\)|property 'emit' of null|null is not an object \(evaluating '[^']*\.emit'\)/.test(msg) && (!stack || /mpegts|vendor/i.test(stack) || !/\/js\/(?!vendor)/.test(stack))) { add('warn', 'app', 'The MPEG-TS player finished reading after it was closed; TiviBro carried on'); return; }
-    add('error', 'app', 'Unhandled promise rejection: ' + fmt(r));
+    // Where it came from (the first file and line of its stack), so a report tells a library's from TiviBro's (issue #387).
+    var at = (/(?:at |@)[^\n]*?([\w.\-]+\.js):(\d+)/.exec(stack) || []);
+    add('error', 'app', 'Unhandled promise rejection: ' + fmt(r) + (at[1] ? ' at ' + at[1] + ':' + at[2] : ''));
   });
 
   function line(e) {

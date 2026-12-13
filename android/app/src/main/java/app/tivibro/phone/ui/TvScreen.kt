@@ -180,6 +180,7 @@ fun TvScreen(
     // The subtitle button beside Now playing: the subtitles and captions of what plays (SubsSheet.kt), and from
     // there a subtitle file from this phone.
     var subsOpen by remember { mutableStateOf(false) }
+    var listenOpen by remember { mutableStateOf(false) }
     // The Remote's quick buttons (QuickButtons.kt): what the TV has now, a button's sheet open, the edit list open.
     val quick = remember(id) { QuickLink(model, id) }
     var quickSheet by remember { mutableStateOf<QuickItem?>(null) }
@@ -274,7 +275,7 @@ fun TvScreen(
                 "Plex" -> key(plexOpen) { PlexTab(model, id, plexOpen, onArrange = { arrange("arrange-plex") }) }
                 "Jellyfin" -> key(plexOpen) { PlexTab(model, id, plexOpen, src = "jellyfin", onArrange = { arrange("arrange-jellyfin") }) }
                 "Settings" -> key(setOpen) { SettingsTab(model, id, startSec = setOpen ?: if (startTab == "Settings") startSec else null, onGo = onGo) }
-                else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff, box = box,
+                else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff, box = box, onListen = { listenOpen = true },
                     top = { QuickGrid(quick, id, state?.open == true, state?.channelKey.orEmpty() + "|" + state?.vodTitle.orEmpty(), onSubs = { subsOpen = true }, onSheet = { quickSheet = it }, onEdit = { quickEdit = true }, editRev = quickRev) },
                     bottom = { QuickGo(quick, state, onTab = { tab = it }, onOld = onAction) })
             }
@@ -282,6 +283,7 @@ fun TvScreen(
     }
     if (typing) TypeDialog(onDismiss = { typing = false }, onSend = { typing = false; onText(it) })
     chanOptions?.let { c -> ChannelSheet(model, id, c, c.k == state?.channelKey, onPlay = { onPlay(c) }, onSchedule = null, onDismiss = { chanOptions = null }) }
+    if (listenOpen) ListenSheet(id, onDismiss = { listenOpen = false })
     if (subsOpen) SubsSheet(model, id, onSendFile = { pickSubs.launch(arrayOf("*/*")) }, onDismiss = { subsOpen = false })
     quickSheet?.let { q ->
         key(q.id) {
@@ -416,7 +418,7 @@ private fun Key(icon: ImageVector?, label: String, onClick: () -> Unit, modifier
 
 @Composable
 private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) -> Unit, onVolume: (String) -> Unit, onType: () -> Unit, onPowerOff: () -> Unit = {},
-                   box: Boolean = false, top: @Composable () -> Unit = {}, bottom: @Composable () -> Unit = {}) {
+                   box: Boolean = false, onListen: () -> Unit = {}, top: @Composable () -> Unit = {}, bottom: @Composable () -> Unit = {}) {
     var askOff by remember { mutableStateOf(false) }
     if (askOff) AlertDialog(
         onDismissRequest = { askOff = false }, containerColor = Panel,
@@ -439,6 +441,10 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
                     Key(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), { onKey("back") }, size = 60.dp)
                     Key(Icons.Rounded.Home, tr("Home"), { onAction("home") }, size = 60.dp)      // the TV's start screen (the Guide, or Channels)
                     Key(Icons.Rounded.Keyboard, tr("Type a search"), onType, size = 60.dp)
+                    // Listen on this phone (ListenSheet): always here, whatever plays, since it carries all of the TV's sound.  Lit while it plays here.
+                    val listen by app.tivibro.phone.listen.ListenService.ui.collectAsState()
+                    // Not on a box yet: Android TV boxes have no Sound Share, and TiviBro's own sending is still to come.
+                    if (!box) Key(ListenIcon, tr("Listen on this phone"), onListen, size = 60.dp, color = if (listen.on) Accent else Panel2, tint = if (listen.on) Ink else TextHi)
                     Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad, size = 60.dp)
                 }
                 Spacer(Modifier.height(18.dp))

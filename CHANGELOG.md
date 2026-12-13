@@ -4,6 +4,11 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Phone app] Listen on this phone: the LG TV's sound on your phone or Bluetooth headphones**, like LG's ThinQ app.  All of the TV's sound plays on the phone while the TV's speakers stay quiet, so channel changes, the guide and Plex carry on without a gap.  Start it from the new Listen button on the Remote, the Listen tile on the TV's card, or the TV sound Quick Settings tile.  The TV asks to allow the phone once; no root needed.  Stop puts the TV's sound back on its speakers or soundbar.  Android TV boxes come later.
+- **[All] A movie on a login that allows one connection starts sooner** (issue #388): when checking a movie's sound took too long, the check kept reading the file for several seconds more, so the TV's player was refused or started with nothing buffered.  It now stops as soon as TiviBro gives up on it.
+- **[All] Trailers found for titles marked with a drawn bar** (issue #390): "EN ▎ Home Alone" and the like lose the language in front when TiviBro looks them up, as "EN - " and "EN | " already did.
+- **[All] Large and Extra large text grow the side menu too** (discussion #248), and Movies and Shows' categories column is wider, so long names like "ENGLISH MOVIES | 2024" show whole.
+- **[All] Fewer needless "TiviBro hit an error" reports** (issue #391): the video player changing a stream it was already closing, during a reconnect, is noted in the log instead.  Other errors now say which file they came from.
 - **[All] Skip intro on a Plex movie from a server away from home plays on at once**: the wait right after the jump no longer counts as the server falling behind, which sent the movie through the helper and back (about 15 seconds of loading).
 - **[All] A missed recording says why in plain words** (issue #358): on a box, that TiviBro was fully stopped (Force stop, or an app that closes other apps) and Android doesn't let a stopped app record, while closing it from Recents is fine; on a TV, that it wasn't running (the TV was unplugged or fully off).
 

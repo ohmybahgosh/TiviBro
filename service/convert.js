@@ -222,6 +222,10 @@ function stopProc(p) {
 
 /* ---------- probing ---------- */
 var probes = {}, probeOrder = [];
+/* Probes still reading, by key: the app stops one it gave up on (/convert/probe-stop), so a login that allows one
+   connection has it free for the player (issue #388: the check went on reading for 10 s while the TV's player was
+   refused). */
+var running = {};
 function remember(k, v) {
   if (!probes[k]) probeOrder.push(k);
   probes[k] = v;
@@ -250,6 +254,8 @@ function probe(input, key, cb) {
   try { p = cp.spawn(bin, ['-hide_banner', '-nostdin', '-protocol_whitelist', 'http,tcp', '-probesize', '5000000', '-analyzeduration', '5000000', '-i', input], { stdio: ['ignore', 'ignore', 'pipe'] }); }
   catch (e) { return cb(e); }
   var timer = setTimeout(function () { stopProc(p); }, 20000);
+  running[key] = p;
+  p.on('close', function () { if (running[key] === p) delete running[key]; });
   p.stderr.on('data', function (d) { if (err.length < 200000) err += d; });
   p.on('error', function (e) { if (!done) { done = true; clearTimeout(timer); cb(e); } });
   p.on('close', function () {
@@ -317,6 +323,11 @@ function control(req, res, ALLOW, log, port, redact) {
   if (route === '/convert/key') return send(res, ALLOW, 200, { key: KEY });
   // Where the running conversion's picture starts in the movie (firstPts), and the time it was asked to start from.
   if (route === '/convert/first') return send(res, ALLOW, 200, current ? { from: current.t, first: current.pts ? current.pts.first : null } : { from: null, first: null });
+  if (route === '/convert/probe-stop') {
+    var k = q.u + '|' + (q.ua || ''), rp = running[k];
+    if (rp) { stopProc(rp); delete running[k]; log({ lv: 'info', event: 'convert probe stopped', u: redact(q.u) }); }
+    return send(res, ALLOW, 200, { stopped: !!rp });
+  }
   if (route === '/convert/probe') {
     var input = inputFor(q.u, q.ua, port);
     if (!input) return send(res, ALLOW, 400, { error: 'not a web address' });

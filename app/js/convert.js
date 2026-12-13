@@ -210,14 +210,27 @@ var Convert = (function () {
       });
     }).then(function (r) { return withFx(r, fx); }).catch(function (e) {
       if (typeof Log !== 'undefined') Log.warn('convert', 'Could not check the sound: ' + e.message);
-      /* Dialogue boost or night mode on: the sound still goes through the converter, its first track, for the TV's
-         own player (MKV takes any picture).  Before, the episode after one with the boost played without it
-         (a far Plex server slow to answer the check) until the boost was turned off and on. */
-      if (!fx || !/^https?:/i.test(o.url)) return null;
-      return ensureKey().then(function () {
-        return { conv: { src: o.url, a: 0, fmt: 'mkv', video: '', codec: '', channels: 0, rate: 0, tracks: [], bad: [], dur: 0, fx: fx, file: true }, notice: 'Dialogue boost: the sound goes through the audio converter' };
-      }, function () { return null; });
+      // Given up on: the helper stops reading the file, so the player gets the connection (issue #388).
+      if (e && e.message === 'timed out') return stopProbe(o.url).then(function () { return afterCheck(o, fx); });
+      return afterCheck(o, fx);
     });
+  }
+  /* The plan when the sound couldn't be checked: play as it is, or with dialogue boost or night mode on, through
+     the converter all the same. */
+  function afterCheck(o, fx) {
+    /* Dialogue boost or night mode on: the sound still goes through the converter, its first track, for the TV's
+       own player (MKV takes any picture).  Before, the episode after one with the boost played without it
+       (a far Plex server slow to answer the check) until the boost was turned off and on. */
+    if (!fx || !/^https?:/i.test(o.url)) return null;
+    return ensureKey().then(function () {
+      return { conv: { src: o.url, a: 0, fmt: 'mkv', video: '', codec: '', channels: 0, rate: 0, tracks: [], bad: [], dur: 0, fx: fx, file: true }, notice: 'Dialogue boost: the sound goes through the audio converter' };
+    }, function () { return null; });
+  }
+  // Stops the helper's check of a file (its ffmpeg reading it), then gives the provider a moment to free the connection.
+  function stopProbe(url) {
+    var ua = typeof Net !== 'undefined' ? Net.ua : '';
+    return ask('/convert/probe-stop?u=' + encodeURIComponent(url) + (ua ? '&ua=' + encodeURIComponent(ua) : ''))
+      .then(function (r) { return r && r.stopped ? new Promise(function (ok) { setTimeout(ok, 500); }) : null; }, function () { return null; });
   }
   // A plan that goes through the converter (a movie or an episode: conv.file): the boost along when it's on.
   function withFx(r, fx) { if (r && r.conv) { r.conv.file = true; if (fx) r.conv.fx = fx; } return r; }

@@ -1,0 +1,5 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Listen on this phone: a phone between the earcups of a pair of headphones (ui/ListenIcon.kt draws the same). -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M4,14v-3a8,8 0,0 1,16 0v3M3,13h3v6H3zM18,13h3v6h-3zM9.5,9h5v12h-5zM11.5,18.5h1"/>
+</vector>
