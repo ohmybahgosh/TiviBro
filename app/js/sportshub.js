@@ -390,6 +390,8 @@ var SportsHub = (function () {
       var sd = U.el('div', 'sp-side ' + (i ? 'r' : 'l') + (fin ? (i === fin.w ? ' won' : ' lost') : ''));
       if (t.logo) { var im = new Image(); im.src = t.logo; im.alt = ''; im.onerror = function () { this.remove(); }; sd.appendChild(im); }
       var nm = U.el('b', '', RAW(t.name)); nm.setAttribute('data-raw', ''); sd.appendChild(nm);
+      // Who has the ball in a football game being played (field.js): a football after the name, as on the cards.
+      if (typeof Field !== 'undefined' && Field.has(g) && g.sit.poss && g.sit.poss === t.abbr) nm.appendChild(U.el('i', 'sp-poss big'));
       // The poll rank in words ("Ranked #4"), beside the record, rather than a bare number by the name.
       sd.appendChild(U.el('small', '', [t.rank ? T('Ranked') + ' #' + t.rank : '', t.rec, i ? T('Home') : T('Away')].filter(Boolean).join('  ·  ')));
       if (fin && i === fin.w) sd.appendChild(U.el('i', 'sp-wbadge', T('Winner')));

@@ -2588,3 +2588,5 @@ body.pal-light .welcome-note,body.pal-light .set-body .opt.k-status{background:r
 .sp-hero.has-field .sp-wline{font-size:25px;margin-top:4px}
 .sp-lastplay{color:var(--text);font-size:24px;line-height:1.35;margin-bottom:14px}
 .sp-hero.has-field .sp-note{display:none}
+.sp-poss.big{width:40px;height:24px;margin-left:16px;vertical-align:6px}
+.sp-poss.big:after{height:3px}

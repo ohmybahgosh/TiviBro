@@ -186,6 +186,7 @@ var Sports = (function () {
       var list = lg.header ? cricket(lg, j) : lg.race ? [].concat.apply([], (j.events || []).map(function (e) { return race(lg, e); }))
         : (j.events || []).map(function (e) { return game(lg, e); }).filter(function (g) { return g.s && g.teams.length === 2; });
       store[lg.id][key] = { at: Date.now(), games: list };
+      keepSeen(list);
       // Days gone by aren't kept (TiviBro can stay open for days).
       var y = dayKey(-4); Object.keys(store[lg.id]).forEach(function (k) { if (k < y) delete store[lg.id][k]; });
       return store[lg.id][key];
@@ -202,6 +203,27 @@ var Sports = (function () {
     });
     return busy[bk];
   }
+  /* What ESPN said of each game being played over the last few minutes, so the game on the channel you're watching
+     can be shown as it was when the picture you see was live (field.js asWatched): ESPN runs ahead of an IPTV stream,
+     often by half a minute or more, and the field or score would give a play away before it's seen. */
+  var seen = {}, SEEN_MS = 10 * 60000;
+  function keepSeen(list, at) {
+    var now = at || Date.now();
+    list.forEach(function (g) {
+      if (g.state !== 'in' && !(g.state === 'post' && seen[g.id])) return;
+      var h = seen[g.id] || (seen[g.id] = []);
+      h.push({ t: now, g: g });
+      while (h.length && h[0].t < now - SEEN_MS) h.shift();
+    });
+    Object.keys(seen).forEach(function (id) { var h = seen[id]; if (!h.length || h[h.length - 1].t < now - SEEN_MS) delete seen[id]; });
+  }
+  // The game as ESPN said it lagMs ago (the newest answer at least that old), or null when nothing that old is kept.
+  function asSeen(g, lagMs, now) {
+    var h = g && seen[g.id], t = (now || Date.now()) - lagMs, out = null;
+    (h || []).forEach(function (x) { if (x.t <= t) out = x.g; });
+    return out;
+  }
+
   /* Today for every league shown and tomorrow (a league with nothing today shows tomorrow), and the week ahead
      for the leagues of the teams you follow (My teams).  Each answer is shown as it comes. */
   // The leagues loaded: the ones shown, and those of the teams you follow (My teams shows them even when their league isn't).
@@ -772,7 +794,7 @@ var Sports = (function () {
   // "Lions at Packers" (the guide's and reminders' way of naming a game); a race weekend's "Qatar Grand Prix: Qualifying".
   function title(g) { return g.teams.length === 2 ? g.teams[0].name + ' at ' + g.teams[1].name : g.session ? g.name + ': ' + g.session : g.name; }
 
-  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, gameOn: gameOn, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
+  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, gameOn: gameOn, asSeen: asSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf,
     channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();

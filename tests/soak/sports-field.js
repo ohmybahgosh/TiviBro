@@ -29,6 +29,9 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   }, board);
   ok('the board has games with a situation', n >= 2, n);
   await ev(() => { const c = Library.channels(Library.ALL)[0]; Views.startChannel(c, false, () => Views.goFull()); }); await w(2500);
+  // ESPN runs ahead of the stream: with only answers fresher than that kept, the channel you watch shows no field.
+  ok('no field from an answer fresher than the stream', await ev(() => document.getElementById('osdGame').classList.contains('hidden')));
+  await ev(() => { Sports._keepSeen(window._games, Date.now() - 60000); Views.goFull(); }); await p.keyboard.press('ArrowUp'); await w(600);
   ok('the info panel shows the field', await ev(() => !document.getElementById('osdGame').classList.contains('hidden') && !!document.querySelector('#osdGame .fd-ball')));
   await ev(() => { Store.settings.osdField = false; Views.goFull(); }); await w(300);
   await p.keyboard.press('ArrowUp'); await w(600);

@@ -159,9 +159,18 @@ var SportsLive = (function () {
     setTimeout(function () { var mt = document.getElementById('modalTitle'); if (UI.modalOpen && mt && mt.textContent.indexOf(T(title)) >= 0) UI.close(); }, 15000);
   }
 
+  /* The game on the channel you're watching (field.js): its league read every 30 seconds while it's on screen, so
+     the field can be shown as it stood when the picture was live (Sports keeps what ESPN said for a few minutes). */
+  function keepWatched() {
+    if (!watching() || typeof Field === 'undefined' || typeof Epg === 'undefined') return;
+    var nn = Epg.nowNext(Views.playing), g = nn && nn.now ? Field.gameFor(Views.playing, nn.now) : null;
+    var lg = g && Sports.league(g.lg);
+    if (g && g.state === 'in' && lg && /^football\//.test(lg.path || '')) Sports.refreshToday([g.lg], false);
+  }
   function tick() {
     if (document.hidden) return;
     try {
+      keepWatched();
       var mine = typeof Teams !== 'undefined' && Teams.followed().length;
       if (barOn() && mine && watching()) Sports.refreshToday(Sports.followedLeagues(), false).then(lookBar);
       else hideBug();

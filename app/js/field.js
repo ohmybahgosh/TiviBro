@@ -84,8 +84,8 @@ var Field = (function () {
     var s = g.sit;
     if (short) return s.short || s.text;
     // "1st & 10 at TEN 11  ·  DET ball": who has the ball, as the info panel's line under the down says it.
-    var t = s.text || s.short;
-    return s.poss && t ? t + '  ·  ' + T('{x} ball', { x: s.poss }) : t;
+    var t = s.text || s.short, b = s.poss ? T('{x} ball', { x: s.poss }) : '';
+    return t && b ? t + '  ·  ' + b : t || b;
   }
 
   /* The ESPN game a channel's programme is (My teams first, then any game the listing can be told to be), as the
@@ -98,6 +98,22 @@ var Field = (function () {
     return g || null;
   }
 
-  return { el: el, has: has, words: words, gameFor: gameFor, _x: x };
+  /* How far ESPN is taken to run ahead of the picture: a stream from a provider is commonly 30 to 60 seconds behind the
+     broadcast, while ESPN's board comes in a little after the play.  Waiting this long keeps the field from showing a
+     play before it's seen; a little late is better than a spoiler.  Not a setting: nobody knows their stream's delay. */
+  var AHEAD_MS = 45000;
+
+  /* The game g as it stood when the picture now on screen was live, for the channel c you're watching: ESPN's answer
+     from AHEAD_MS ago, plus however far live pause or rewind has you behind live.  Another channel's game (the guide
+     looking around, the Sports screen) is shown as ESPN says it now.  null until an answer that old is kept (the first
+     moments on a channel): no field then. */
+  function asWatched(g, c) {
+    if (!g || !c || typeof Views === 'undefined' || !Views.playing || Views.playing.k !== c.k || !Sports.asSeen) return g;
+    var w = typeof Player !== 'undefined' && Player.liveWindow ? Player.liveWindow() : null;
+    var behind = w && w.behind > 0 ? w.behind * 1000 : 0;
+    return Sports.asSeen(g, AHEAD_MS + behind);
+  }
+
+  return { el: el, has: has, words: words, gameFor: gameFor, asWatched: asWatched, AHEAD_MS: AHEAD_MS, _x: x };
 })();
 if (typeof module !== 'undefined') module.exports = Field;

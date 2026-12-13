@@ -52,5 +52,18 @@ ok('a final has none', done.sit === null && Field.el(done, 'big') === null);
 Sports.hidden = () => true;
 ok('hidden scores hide the field', Field.el(g1, 'big') === null);
 
+// The game as it stood when the picture was live (Sports.asSeen, Field.asWatched): ESPN's answers are kept, and the
+// one at least the lag old is shown.
+Sports.hidden = () => false;
+const now = Date.now(), t0 = now - 120000;
+const at = (yl, t) => { const g = live({ down: 1, yardLine: yl, distance: 10, possession: '20' }); Sports._keepSeen([g], t); return g; };
+at(20, t0); at(30, now - 60000); const last = at(40, now - 10000);
+ok('the answer a minute old', Sports.asSeen(last, 60000, now).sit.yl === 30, Sports.asSeen(last, 60000, now));
+ok('nothing that old yet', Sports.asSeen(last, 60000, t0 + 50000) === null);
+global.Views = { playing: { k: 'a' } };
+global.Player = { liveWindow: () => ({ behind: 0 }) };
+ok('another channel\'s game as it is now', Field.asWatched(last, { k: 'b' }) === last);
+ok('the channel you watch: an answer at least 45 s old', Field.asWatched(last, { k: 'a' }).sit.yl !== 40);
+
 console.log(fail ? fail + ' failed' : 'all field checks passed');
 process.exit(fail ? 1 : 0);
