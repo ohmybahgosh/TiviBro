@@ -1839,7 +1839,7 @@ var Views = (function () {
     box.innerHTML = '';
     box.classList.toggle('hidden', !f);
     if (!f) return;
-    var s = g.sit, say = U.el('div', 'og-say'), down = U.el('div', 'og-down', Field.words(g));
+    var s = g.sit, say = U.el('div', 'og-say'), down = U.el('div', 'og-down', s.text || s.short);
     if (s.red) down.appendChild(U.el('span', 'og-red', T('RED ZONE')));
     say.appendChild(down);
     var a = g.teams[0], b = g.teams[1];

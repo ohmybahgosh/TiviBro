@@ -41,6 +41,8 @@ var SportsHub = (function () {
     if (t.rank || (o && o.rank)) n.appendChild(U.el('small', 'sp-rank', t.rank ? '#' + t.rank : ''));
     n.appendChild(document.createTextNode(RAW(t.name)));
     if (t.rec) n.appendChild(U.el('span', 'sp-rec', t.rec));
+    // Who has the ball in a football game being played (field.js): a small football after the name.
+    if (typeof Field !== 'undefined' && Field.has(g) && g.sit.poss && g.sit.poss === t.abbr) n.appendChild(U.el('i', 'sp-poss'));
     el.appendChild(n);
     if (g.state !== 'pre' && t.score != null && !hide) {
       // Cricket's "59/3 (14.4 ov)": the runs big, the overs small beside them, so the team's name keeps its room.
@@ -102,9 +104,6 @@ var SportsHub = (function () {
     var rr = recOf(g, cs);
     if (rr) { var rb = U.el('span', 'sp-recb' + (rr.status === 'recording' ? ' on' : '')); rb.appendChild(U.el('i')); rb.appendChild(document.createTextNode(rr.status === 'recording' ? T('REC') : T('RECORDING SET'))); el.appendChild(rb); }
     if (g.teams.length === 2) { el.appendChild(teamRow(g, g.teams[0], g.teams[1])); el.appendChild(teamRow(g, g.teams[1], g.teams[0])); }
-    // A football game being played: a small field under the teams (field.js), and the down beside the clock.
-    var fd = typeof Field !== 'undefined' ? Field.el(g, 'mini') : null;
-    if (fd) { el.classList.add('has-field'); el.appendChild(fd); }
     else {
       el.appendChild(U.el('div', 'sp-event', RAW(g.name)));
       // A race weekend's session (sports.js race): which one, then its first three once it has run.
@@ -112,6 +111,9 @@ var SportsHub = (function () {
       if (g.session && g.top && g.top.length) el.appendChild(U.el('div', 'sp-venue', RAW(g.top.join('   '))));
       else if (!g.session && g.venue) el.appendChild(U.el('div', 'sp-venue', RAW(g.venue)));
     }
+    // A football game being played: a small field under the teams (field.js), and the down beside the clock.
+    var fd = typeof Field !== 'undefined' ? Field.el(g, 'mini') : null;
+    if (fd) { el.classList.add('has-field'); el.appendChild(fd); }
     el.appendChild(sportIcon(g.lg, 'card'));                    // bottom right, beside the time and channel
     var meta = U.el('div', 'sp-meta');
     if (g.state === 'in') meta.appendChild(U.el('span', 'sp-live', T('LIVE')));
@@ -401,6 +403,10 @@ var SportsHub = (function () {
       big.appendChild(document.createTextNode('  –  '));
       big.appendChild(U.el('span', fin && fin.w !== 1 ? 'lost' : '', h.score != null ? String(h.score) : ''));
       mid.appendChild(big);
+      // A football game being played: the field under the score (field.js), the banner made tighter for it.
+      var fd = typeof Field !== 'undefined' ? Field.el(g, 'mid') : null;
+      hero.classList.toggle('has-field', !!fd);
+      if (fd) mid.appendChild(fd);
     }
     else if (g.teams.length !== 2) {
       mid.appendChild(U.el('div', 'sp-big ev', RAW(g.name)));
@@ -409,7 +415,7 @@ var SportsHub = (function () {
     else mid.appendChild(U.el('div', 'sp-big pre', g.state === 'pre' ? Sports.when(g) : T('Score hidden')));
     var line = U.el('div', 'sp-wline');
     if (g.state === 'in') line.appendChild(U.el('span', 'sp-live', T('LIVE')));
-    line.appendChild(U.el('span', 'sp-whtx', [g.state === 'pre' ? '' : status(g), g.state === 'pre' ? U.day(g.s) : '', Sports.league(g.lg).name, g.nets[0] || ''].filter(Boolean).join('   ·   ')));
+    line.appendChild(U.el('span', 'sp-whtx', [g.state === 'pre' ? '' : status(g), typeof Field !== 'undefined' ? Field.words(g) : '', g.state === 'pre' ? U.day(g.s) : '', Sports.league(g.lg).name, g.nets[0] || ''].filter(Boolean).join('   ·   ')));
     mid.appendChild(line);
     if (g.note) mid.appendChild(U.el('div', 'sp-note', RAW(g.note)));
     hero.appendChild(mid);
@@ -437,6 +443,12 @@ var SportsHub = (function () {
     // Cricket: no box score by period; how the match stands and which match of which series it is.
     else if (sum.none) { if (g.detail) left.appendChild(U.el('div', 'sp-cap', RAW(g.detail))); if (g.note) left.appendChild(U.el('div', 'sp-muted', RAW(g.note))); }
     else {
+      // A football game being played: its last play and the drive so far (ESPN's situation, field.js), above the box score.
+      var sit = typeof Field !== 'undefined' && Field.has(g) ? g.sit : null;
+      if (sit && sit.last) {
+        left.appendChild(U.el('div', 'sp-cap', T('Last play') + (sit.drive ? '   ·   ' + sit.drive : '')));
+        left.appendChild(U.el('div', 'sp-muted sp-lastplay', sit.last));
+      }
       var lines = sum.lines.filter(function (l) { return l.periods.length; });
       if (lines.length === 2) {
         var n = Math.max(lines[0].periods.length, lines[1].periods.length), tb = U.el('table', 'sp-lscore'), hr = U.el('tr');

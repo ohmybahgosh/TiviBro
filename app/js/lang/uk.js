@@ -3996,5 +3996,6 @@ I18n.add('uk', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "Під час матчу з американського футболу: спроба, останній розіграш і де м'яч, на намальованому полі.",
   "RED ZONE": "ЧЕРВОНА ЗОНА",
   "Timeouts": "Тайм-аути",
-  "{x} ball": "М'яч у {x}"
+  "{x} ball": "М'яч у {x}",
+  "Last play": "Останній розіграш"
 });

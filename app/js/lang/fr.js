@@ -3238,5 +3238,6 @@ I18n.add('fr', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "Pendant un match de football américain : le down, la dernière action et la position du ballon, dessinés sur un terrain.",
   "RED ZONE": "ZONE ROUGE",
   "Timeouts": "Temps morts",
-  "{x} ball": "Ballon à {x}"
+  "{x} ball": "Ballon à {x}",
+  "Last play": "Dernière action"
 });

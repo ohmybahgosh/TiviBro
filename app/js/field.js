@@ -8,6 +8,8 @@
 var Field = (function () {
   'use strict';
 
+  var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{([a-z])\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
+
   /* Percent across the drawn field (120 yards, end zones included) for a yard line counted from the left goal. */
   function x(y) { return 8.3333 + Math.max(0, Math.min(100, y)) * 0.83333; }
 
@@ -81,7 +83,9 @@ var Field = (function () {
     if (!has(g)) return '';
     var s = g.sit;
     if (short) return s.short || s.text;
-    return s.text || s.short;
+    // "1st & 10 at TEN 11  ·  DET ball": who has the ball, as the info panel's line under the down says it.
+    var t = s.text || s.short;
+    return s.poss && t ? t + '  ·  ' + T('{x} ball', { x: s.poss }) : t;
   }
 
   /* The ESPN game a channel's programme is (My teams first, then any game the listing can be told to be), as the

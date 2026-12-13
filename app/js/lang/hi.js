@@ -3996,5 +3996,6 @@ I18n.add('hi', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "अमेरिकी फ़ुटबॉल मैच के दौरान: डाउन, आख़िरी प्ले और गेंद कहाँ है, मैदान पर दिखाया गया।",
   "RED ZONE": "रेड ज़ोन",
   "Timeouts": "टाइमआउट",
-  "{x} ball": "गेंद {x} के पास"
+  "{x} ball": "गेंद {x} के पास",
+  "Last play": "आख़िरी प्ले"
 });

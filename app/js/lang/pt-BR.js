@@ -4582,5 +4582,6 @@ I18n.add('pt-BR', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "Durante um jogo de futebol americano: a descida, a última jogada e onde está a bola, desenhadas em um campo.",
   "RED ZONE": "RED ZONE",
   "Timeouts": "Pedidos de tempo",
-  "{x} ball": "Bola com {x}"
+  "{x} ball": "Bola com {x}",
+  "Last play": "Última jogada"
 });

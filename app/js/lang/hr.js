@@ -3996,5 +3996,6 @@ I18n.add('hr', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "Tijekom utakmice američkog nogometa: down, posljednja akcija i gdje je lopta, nacrtano na terenu.",
   "RED ZONE": "CRVENA ZONA",
   "Timeouts": "Time-outi",
-  "{x} ball": "Lopta: {x}"
+  "{x} ball": "Lopta: {x}",
+  "Last play": "Posljednja akcija"
 });

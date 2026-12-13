@@ -34,7 +34,7 @@ ok('goal to go: the line to gain is the goal line', Math.abs(left(f1, 'fd-gain')
 ok('the visitors drive right', f1.all('fd-arrow')[0].className.indexOf('right') > 0);
 ok('red zone on the home side', f1.all('fd-red')[0].className.indexOf('right') > 0);
 ok('end zones named, visitors left', f1.all('fd-ez')[0].children[0].textContent === 'BRONCOS' && f1.all('fd-ez')[1].children[0].textContent === 'JETS');
-ok('words', Field.words(g1) === '1st & Goal at NYJ 4' && Field.words(g1, true) === '1st & Goal');
+ok('words', Field.words(g1) === '1st & Goal at NYJ 4  ·  DEN ball' && Field.words(g1, true) === '1st & Goal');
 
 // The home team with the ball in its own half: "1st & 10 at NYJ 30" is yardLine 30, drives left.
 const g2 = live({ down: 1, yardLine: 30, distance: 10, downDistanceText: '1st & 10 at NYJ 30', possession: '20' });

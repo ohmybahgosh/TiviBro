@@ -3996,5 +3996,6 @@ I18n.add('ar', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "أثناء مباراة كرة قدم أمريكية: المحاولة وآخر لعبة ومكان الكرة، مرسومة على ملعب.",
   "RED ZONE": "المنطقة الحمراء",
   "Timeouts": "الأوقات المستقطعة",
-  "{x} ball": "الكرة مع {x}"
+  "{x} ball": "الكرة مع {x}",
+  "Last play": "آخر لعبة"
 });

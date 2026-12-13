@@ -4009,5 +4009,6 @@ I18n.add('nl', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "Tijdens een American football-wedstrijd: de down, de laatste speelactie en waar de bal ligt, getekend op een veld.",
   "RED ZONE": "RED ZONE",
   "Timeouts": "Time-outs",
-  "{x} ball": "{x} aan de bal"
+  "{x} ball": "{x} aan de bal",
+  "Last play": "Laatste speelactie"
 });

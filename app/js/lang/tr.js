@@ -4009,5 +4009,6 @@ I18n.add('tr', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "Bir Amerikan futbolu maçında: down, son oyun ve topun yeri, bir saha üzerinde çizilir.",
   "RED ZONE": "KIRMIZI BÖLGE",
   "Timeouts": "Molalar",
-  "{x} ball": "Top {x} takımında"
+  "{x} ball": "Top {x} takımında",
+  "Last play": "Son oyun"
 });

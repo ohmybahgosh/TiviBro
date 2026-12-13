@@ -2578,3 +2578,13 @@ body.pal-light .welcome-note,body.pal-light .set-body .opt.k-status{background:r
 .sp-card.has-field .sp-name{font-size:27px}
 .sp-card.has-field .sp-score{font-size:34px}
 .sp-card.has-field .fd{height:44px;margin:4px -10px 0}
+/* Who has the ball, on a Sports card: a small football after the team's name. */
+.sp-poss{display:inline-block;width:26px;height:16px;margin-left:12px;vertical-align:4px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#d98a52,#8b4513 60%,#5a2c0c);position:relative}
+.sp-poss:after{content:'';position:absolute;left:28%;right:28%;top:45%;height:2px;background:#fff}
+/* The game page's banner with a field (sportshub.js drawPage): the score smaller and higher, the field under it. */
+.sp-hero.has-field .sp-mid{top:16px;left:380px;right:380px}
+.sp-hero.has-field .sp-big{font-size:76px;line-height:1}
+.sp-hero.has-field .fd{height:118px;margin:6px 0 2px}
+.sp-hero.has-field .sp-wline{font-size:25px;margin-top:4px}
+.sp-lastplay{color:var(--text);font-size:24px;line-height:1.35;margin-bottom:14px}
+.sp-hero.has-field .sp-note{display:none}

@@ -4009,5 +4009,6 @@ I18n.add('pl', {
   "During a football game: the down, the last play and where the ball is, drawn on a field.": "Podczas meczu futbolu amerykańskiego: próba, ostatnia akcja i miejsce piłki, narysowane na boisku.",
   "RED ZONE": "CZERWONA STREFA",
   "Timeouts": "Przerwy",
-  "{x} ball": "Piłka: {x}"
+  "{x} ball": "Piłka: {x}",
+  "Last play": "Ostatnia akcja"
 });
