@@ -14,7 +14,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.SecureRandom
 import java.util.concurrent.ArrayBlockingQueue
-import java.util.concurrent.TimeUnit
 
 /**
  * Listen on the phone from a box (the phone app's Listen, as LG's Sound Share does it on a TV): the sound the box's
@@ -34,8 +33,11 @@ object ListenTap {
     private const val TAG = "TiviBroListen"
     private const val PORT = 47830
     private const val OUT_RATE = 48_000
-    /** About two seconds of 20 ms chunks waiting at most; past that the phone can't keep up and sound is dropped. */
-    private const val QUEUE = 100
+    /** Several seconds of chunks waiting at most (the box's own sound buffer, held while paused); past that sound is dropped. */
+    private const val QUEUE = 400
+    /** How far ahead of the box's own clock sound is sent: about what the network, the phone's cushion and its
+        speaker take, so the phone plays it as the picture shows it. */
+    private const val LEAD_US = 300_000L
     /** 40 ms of silence (16-bit stereo at 48 kHz), sent while nothing plays. */
     private val SILENCE = ByteArray(OUT_RATE / 25 * 4)
 
@@ -49,7 +51,12 @@ object ListenTap {
     private var server: ServerSocket? = null
     @Volatile private var client: Socket? = null
     private var token = ""
-    private val queue = ArrayBlockingQueue<ByteArray>(QUEUE)
+    /* Each chunk with the media time it starts at (the sink's input time, BoxPlayer).  The writer sends a chunk only
+       when the box's clock is near it, so the phone stays in step after a pause, a stall or a seek: the copy is taken
+       before the box's own sound buffer, which runs ahead of what the box plays by a varying amount (paused, it
+       holds up to a second the phone had already played). */
+    private class Chunk(val b: ByteArray, val us: Long)
+    private val queue = ArrayBlockingQueue<Chunk>(QUEUE)
     private var writer: Thread? = null
 
     // The format coming in (from the player's last flush) and the resampler's place between two input frames.
@@ -60,10 +67,17 @@ object ListenTap {
     private var lastL = 0
     private var lastR = 0
 
+    /** The media time of the sound going into the box's sink now (BoxPlayer's sink wrapper, before the tee runs). */
+    @Volatile var inUs = 0L
+    /** Where the box's own sound is playing now (the sink's clock), or MIN_VALUE when not known yet. */
+    @Volatile var playedUs = Long.MIN_VALUE
+
     /** The audio processor BoxPlayer puts last in its chain: every buffer of decoded sound passes through here. */
     fun tee(): TeeAudioProcessor = TeeAudioProcessor(object : TeeAudioProcessor.AudioBufferSink {
         override fun flush(sampleRateHz: Int, channelCount: Int, encoding: Int) {
             inRate = sampleRateHz; inCh = channelCount; inEnc = encoding; frac = 0.0
+            // A new video or a seek: sound kept for the old place is no use, and the clock starts again.
+            queue.clear(); playedUs = Long.MIN_VALUE
         }
         override fun handleBuffer(buffer: ByteBuffer) { if (client != null) push(buffer) }
     })
@@ -133,9 +147,10 @@ object ListenTap {
                    choppy. */
                 var heard = System.nanoTime()
                 while (!c.isClosed) {
-                    val b = queue.poll(40, TimeUnit.MILLISECONDS)
-                    if (b != null) { out.write(b); heard = System.nanoTime() }
-                    else if (System.nanoTime() - heard > 1_000_000_000L) out.write(SILENCE)
+                    val h = queue.peek(); val played = playedUs
+                    // Due: the box's clock is within LEAD of it (or not known yet, at a start).
+                    if (h != null && (played == Long.MIN_VALUE || h.us <= played + LEAD_US)) { queue.poll(); out.write(h.b); heard = System.nanoTime(); continue }
+                    if (System.nanoTime() - heard > 1_000_000_000L) { out.write(SILENCE); Thread.sleep(40) } else Thread.sleep(5)
                 }
             } catch (e: Exception) {
                 Log.i(TAG, "the phone stopped listening: ${e.message}")
@@ -191,6 +206,7 @@ object ListenTap {
         }
         lastL = prevL; lastR = prevR
         val chunk = out.array().copyOf(out.position())
-        if (!queue.offer(chunk)) { queue.poll(); queue.offer(chunk) }
+        val ck = Chunk(chunk, inUs)
+        if (!queue.offer(ck)) { queue.poll(); queue.offer(ck) }
     }
 }
