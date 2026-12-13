@@ -27,6 +27,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -98,6 +99,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -370,6 +372,29 @@ private fun ShortcutTile(s: Shortcut, enabled: Boolean, modifier: Modifier, live
     }
 }
 
+/** The Listen on this phone cell in a TV card's grid (see the grid's cells). */
+private object ListenCell
+
+/** Listen on this phone in a TV card's grid: lit (a ring and a green dot) while this TV's sound plays here. */
+@Composable
+private fun ListenTile(tvId: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val ui by app.tivibro.phone.listen.ListenService.ui.collectAsState()
+    val lit = ui.on && ui.tvId == tvId
+    Box(modifier.height(74.dp)) {
+        Column(
+            Modifier.fillMaxSize().clip(MaterialTheme.shapes.small).background(Panel2)
+                .then(if (lit) Modifier.border(2.dp, Accent, MaterialTheme.shapes.small) else Modifier)
+                .clickable(enabled = enabled || lit, onClickLabel = tr("Listen on this phone"), onClick = onClick).padding(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(ListenIcon, null, tint = if (enabled || lit) Accent else Muted, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.height(6.dp))
+            Text(tr("Listen"), color = if (enabled || lit) TextHi else Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 1)
+        }
+        if (lit) Box(Modifier.align(Alignment.TopEnd).padding(7.dp).size(7.dp).clip(CircleShape).background(Good))
+    }
+}
+
 /** The App update tile in a TV card's grid: [checking] while it asks GitHub, [ready] when an update is waiting. */
 private class AppUpdateTile(val checking: Boolean, val ready: Boolean, val onClick: () -> Unit)
 
@@ -411,6 +436,11 @@ private fun TvCard(
     var logText by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf(false) }
     val (dot, status) = stateOf(u)
+    // Listen on this phone: the panel, and whether this TV's sound plays here now.
+    var listenOpen by remember { mutableStateOf(false) }
+    val listenUi by app.tivibro.phone.listen.ListenService.ui.collectAsState()
+    val listening = listenUi.on && listenUi.tvId == tv.id
+    if (listenOpen) ListenSheet(tv.id, onDismiss = { listenOpen = false })
     ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = Panel), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -431,6 +461,15 @@ private fun TvCard(
                             style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (isTile) Text(tr("Quick Settings tile"), style = MaterialTheme.typography.labelSmall, color = Accent)
+                    // The TV's sound plays on this phone: says so here, whatever else shows, and opens the Listen panel.
+                    if (listening) Row(
+                        Modifier.padding(top = 6.dp).clip(MaterialTheme.shapes.small).background(Panel2).clickable(onClickLabel = tr("Listen on this phone")) { listenOpen = true }
+                            .padding(8.dp, 3.dp, 10.dp, 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(ListenIcon, null, tint = Accent, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(6.dp))
+                        Text(tr("Sound on this phone"), style = MaterialTheme.typography.labelSmall, color = TextHi)
+                    }
                 }
                 if (u.busy != null || u.power == Power.WAKING || u.power == Power.CHECKING || u.power == Power.STARTING) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 // Power: off when it's on, on when it's off (and can be woken).
@@ -482,7 +521,9 @@ private fun TvCard(
                 }
                 else -> {
                     val on = u.power == Power.ON
-                    val grid: List<Shortcut?> = Shortcut.forTv(u.caps).filter { it != Shortcut.REMOTE && it != Shortcut.GUIDE } + (if (appUpdate != null) listOf(null) else emptyList())
+                    // A cell is a shortcut, the App update tile, or Listen on this phone (LG TVs: a box has no Sound Share yet).
+                    val grid: List<Any> = Shortcut.forTv(u.caps).filter { it != Shortcut.REMOTE && it != Shortcut.GUIDE } + listOfNotNull(appUpdate) +
+                        (if (!tv.box) listOf(ListenCell) else emptyList())
                     fun open(sc: Shortcut) = when (sc) {
                         Shortcut.REMINDERS -> onReminders(tv.id)
                         Shortcut.RECORDINGS -> onRecordings(tv.id)
@@ -509,9 +550,12 @@ private fun TvCard(
                         }
                         grid.chunked(4).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                row.forEach { sc ->
-                                    if (sc == null) { if (appUpdate != null) UpdateTile(appUpdate, Modifier.weight(1f)); return@forEach }
-                                    ShortcutTile(sc, enabled = on || sc == Shortcut.BACKUPS, modifier = Modifier.weight(1f), live = sc == Shortcut.RECORDINGS && (u.caps?.recNow ?: 0) > 0) { open(sc) }
+                                row.forEach { cell ->
+                                    when (cell) {
+                                        is Shortcut -> ShortcutTile(cell, enabled = on || cell == Shortcut.BACKUPS, modifier = Modifier.weight(1f), live = cell == Shortcut.RECORDINGS && (u.caps?.recNow ?: 0) > 0) { open(cell) }
+                                        is AppUpdateTile -> UpdateTile(cell, Modifier.weight(1f))
+                                        else -> ListenTile(tv.id, enabled = on, modifier = Modifier.weight(1f)) { listenOpen = true }
+                                    }
                                 }
                                 // Keeps the tiles of a short last row the same size.
                                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }

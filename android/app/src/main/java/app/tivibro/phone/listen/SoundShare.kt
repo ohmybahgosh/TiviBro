@@ -12,7 +12,7 @@
       9000; the phone connects there and reads raw PCM, 16-bit big-endian, 48 kHz stereo (PcmPlayer.kt).
    5. The remote-control connection must stay open the whole time (the TV stops when it closes).
    6. stopStreamOut ends it, and the TV falls back to its own speakers, not the soundbar or whatever was in use
-      before, so the phone remembers the earlier output and puts it back. */
+      before.  So the phone remembers the earlier output and stops by choosing it again (see stop()). */
 package app.tivibro.phone.listen
 
 import android.content.Context
@@ -171,8 +171,11 @@ class SoundShare(private val context: Context, private val tv: Tv) {
     private fun end(why: String) { if (running) { running = false; onEnded(why) } }
 
     /**
-     * Stops sharing and puts the TV's earlier sound output back (checked again after the TV's own fall-back, which
-     * lands a few seconds after the stop).  Runs on its own; the caller doesn't wait.
+     * Stops sharing and puts the TV's earlier sound output back, in ONE switch: choosing the soundbar (or whatever it
+     * was) while sharing ends the share by itself.  Stopping first would go phone, TV speakers, soundbar: two switches,
+     * and each blanks the picture for a moment (a C2 with an eARC soundbar, Dec 13).  Only with no earlier output known
+     * does it ask the TV to stop, which lands on its own speakers.  Checked again a few seconds later.  Runs on its own;
+     * the caller doesn't wait.
      */
     fun stop() {
         stopping = true; running = false
@@ -182,13 +185,17 @@ class SoundShare(private val context: Context, private val tv: Tv) {
             // The connection may have dropped (the reason we're stopping): sign in again, quietly, to tidy up.
             val s = if (!was.closed) was else reconnect() ?: return@launch
             val dp = JSONObject().put("deviceParam", JSONObject().put("key", key))
-            runCatching { if (!s.closed) s.request(SS + "stopStreamOut", dp) }
-            val back = prefs().getString("out_" + tv.id, null) ?: "tv_speaker"
-            // Now, then as the TV's own fall-back lands (seconds later, longer when its service is slow to quit).
-            for (wait in longArrayOf(0, 5_500, 10_000, 15_000)) {
+            val back = prefs().getString("out_" + tv.id, null)?.takeIf { it !in SHARE_OUTPUTS }
+            if (back != null) {
+                runCatching { s.request("ssap://audio/changeSoundOutput", JSONObject().put("output", back)) }
+                withTimeoutOrNull(2500) { state.first { it != "RUNNING" } }
+            }
+            // Ends it if it's still running (the output didn't change); "no connected device" otherwise, which is fine.
+            runCatching { s.request(SS + "stopStreamOut", dp) }
+            if (back != null) for (wait in longArrayOf(5_500, 10_000)) {
                 delay(wait)
                 val now = runCatching { s.request("ssap://com.webos.service.apiadapter/audio/getSoundOutput").optString("soundOutput") }.getOrDefault("?")
-                if (now in SHARE_OUTPUTS && back !in SHARE_OUTPUTS) runCatching { s.request("ssap://audio/changeSoundOutput", JSONObject().put("output", back)) }
+                if (now in SHARE_OUTPUTS) runCatching { s.request("ssap://audio/changeSoundOutput", JSONObject().put("output", back)) }
             }
             s.close()
         }

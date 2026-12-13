@@ -47,6 +47,8 @@ data class ListenUi(
     /** The sound is playing here (not still connecting). */
     val playing: Boolean = false,
     val bluetooth: Boolean = false,
+    /** Where the sound plays: the headphones' name, or empty for the phone's own speaker. */
+    val output: String = "",
     val error: String = "",
 )
 
@@ -78,6 +80,13 @@ class ListenService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var focus: AudioFocusRequest? = null
 
+    // Headphones connected or gone while listening: the panel shows where the sound plays now.
+    private val devices = object : android.media.AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) = outputChanged()
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>?) = outputChanged()
+    }
+    private fun outputChanged() { val o = output(); _ui.value = _ui.value.copy(output = o.first, bluetooth = o.second) }
+
     // Headphones unplugged or Bluetooth gone: stop, rather than suddenly playing out loud (the TV's own sound returns).
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) { if (i?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) done(null) }
@@ -92,7 +101,7 @@ class ListenService : Service() {
         val stop = PendingIntent.getService(this, 1, Intent(this, ListenService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let { PendingIntent.getActivity(this, 2, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
         return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(app.tivibro.phone.R.drawable.ic_tile)
+            .setSmallIcon(app.tivibro.phone.R.drawable.ic_listen)
             .setContentTitle(tr("Listening to {x}", "x" to (tv?.name ?: "TV")))
             .setContentText(text)
             .setOngoing(true)
@@ -129,7 +138,8 @@ class ListenService : Service() {
             val p = PcmPlayer(sock, bigEndian = true) { e -> scope.launch { if (player != null && e != null) done(tr("The TV's sound stopped coming through.")) } }
             player = p
             p.start()
-            _ui.value = _ui.value.copy(playing = true, status = tr("Playing on this phone"), bluetooth = bluetooth())
+            val out = output()
+            _ui.value = _ui.value.copy(playing = true, status = tr("Playing on this phone"), bluetooth = out.second, output = out.first)
             runCatching { getSystemService(NotificationManager::class.java).notify(NOTE_ID, note(tr("Playing on this phone"))) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e       // stopped (Stop, or listening again): not an error
@@ -158,6 +168,7 @@ class ListenService : Service() {
             }.build()
         focus = req
         am?.requestAudioFocus(req)
+        am?.registerAudioDeviceCallback(devices, null)
         androidx.core.content.ContextCompat.registerReceiver(this, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
@@ -167,12 +178,18 @@ class ListenService : Service() {
         runCatching { getSystemService(NotificationManager::class.java).notify(NOTE_ID, note(m)) }
     }
 
-    // Sound going to Bluetooth headphones or a speaker.
-    private fun bluetooth(): Boolean = runCatching {
-        getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
-            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER
+    /* Where the phone's sound goes now: headphones (Bluetooth or wired) by name, and whether it's Bluetooth.  ("", false):
+       the phone's own speaker. */
+    private fun output(): Pair<String, Boolean> = runCatching {
+        val outs = getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val bt = outs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER }
+        val wired = outs.firstOrNull { it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_USB_HEADSET }
+        when {
+            bt != null -> bt.productName.toString().ifBlank { tr("Bluetooth") } to true
+            wired != null -> tr("Headphones") to false
+            else -> "" to false
         }
-    }.getOrDefault(false)
+    }.getOrDefault("" to false)
 
     // Ends the share (the TV's speakers or soundbar come back), the player, and the locks.
     private fun release() {
@@ -183,6 +200,7 @@ class ListenService : Service() {
         wakeLock?.let { runCatching { if (it.isHeld) it.release() } }; wakeLock = null
         focus?.let { runCatching { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) } }; focus = null
         runCatching { unregisterReceiver(noisy) }
+        runCatching { getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(devices) }
     }
 
     /** Stops listening.  [why]: shown in the Listen sheet when it ended by itself (null: the viewer stopped it). */

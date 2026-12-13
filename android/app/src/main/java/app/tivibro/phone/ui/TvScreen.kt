@@ -60,7 +60,6 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Subtitles
-import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material3.Button
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsRemote
@@ -244,7 +243,7 @@ fun TvScreen(
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             // The full Now playing card on the Remote; elsewhere it's the line above the bottom bar (MiniNow).
-            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { subsOpen = true }, onPlex = { plexOpen = it; tab = plexTabFor(it) }, onListen = { listenOpen = true })
+            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { subsOpen = true }, onPlex = { plexOpen = it; tab = plexTabFor(it) })
             if (state?.busy == true) Surface(color = Panel2, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp).fillMaxWidth()) {
                 Row(Modifier.padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Accent)
@@ -276,7 +275,7 @@ fun TvScreen(
                 "Plex" -> key(plexOpen) { PlexTab(model, id, plexOpen, onArrange = { arrange("arrange-plex") }) }
                 "Jellyfin" -> key(plexOpen) { PlexTab(model, id, plexOpen, src = "jellyfin", onArrange = { arrange("arrange-jellyfin") }) }
                 "Settings" -> key(setOpen) { SettingsTab(model, id, startSec = setOpen ?: if (startTab == "Settings") startSec else null, onGo = onGo) }
-                else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff, box = box,
+                else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff, box = box, onListen = { listenOpen = true },
                     top = { QuickGrid(quick, id, state?.open == true, state?.channelKey.orEmpty() + "|" + state?.vodTitle.orEmpty(), onSubs = { subsOpen = true }, onSheet = { quickSheet = it }, onEdit = { quickEdit = true }, editRev = quickRev) },
                     bottom = { QuickGo(quick, state, onTab = { tab = it }, onOld = onAction) })
             }
@@ -298,7 +297,7 @@ fun TvScreen(
 private fun clock(t: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(t))
 
 @Composable
-private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen: () -> Unit, modifier: Modifier, onSubs: () -> Unit = {}, onPlex: (String) -> Unit = {}, onListen: () -> Unit = {}) {
+private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen: () -> Unit, modifier: Modifier, onSubs: () -> Unit = {}, onPlex: (String) -> Unit = {}) {
     Surface(color = Panel, shape = MaterialTheme.shapes.medium, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             when {
@@ -327,7 +326,6 @@ private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen
                             LinearProgressIndicator(progress = { (st.vodPos.toFloat() / st.vodDur).coerceIn(0f, 1f) }, color = Accent, trackColor = Panel2, modifier = Modifier.fillMaxWidth())
                         }
                     }
-                    ListenButton(onListen)
                     SubsButton(onSubs)
                     PlayPause(st.paused, onKey)
                 }
@@ -355,7 +353,6 @@ private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen
                             Text(clock(p.start) + " – " + clock(p.end) + (st.next?.let { "   ·   " + tr("Up next") + " " + clock(it.start) + "  " + it.title } ?: ""), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    ListenButton(onListen)
                     SubsButton(onSubs)
                     PlayPause(st.paused, onKey)
                 }
@@ -381,13 +378,6 @@ private fun MiniNow(st: NowState?, onKey: (String) -> Unit, onRemote: () -> Unit
             PlayPause(st.paused, onKey)
         }
     }
-}
-
-/** Listen on this phone (ListenSheet): headphones, lit while the TV's sound plays here. */
-@Composable
-private fun ListenButton(onListen: () -> Unit) {
-    val ui by app.tivibro.phone.listen.ListenService.ui.collectAsState()
-    IconButton(onClick = onListen) { Icon(Icons.Rounded.Headphones, tr("Listen on this phone"), tint = if (ui.on) Accent else TextHi) }
 }
 
 /** Subtitles and captions for what the TV plays (SubsSheet). */
@@ -428,7 +418,7 @@ private fun Key(icon: ImageVector?, label: String, onClick: () -> Unit, modifier
 
 @Composable
 private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) -> Unit, onVolume: (String) -> Unit, onType: () -> Unit, onPowerOff: () -> Unit = {},
-                   box: Boolean = false, top: @Composable () -> Unit = {}, bottom: @Composable () -> Unit = {}) {
+                   box: Boolean = false, onListen: () -> Unit = {}, top: @Composable () -> Unit = {}, bottom: @Composable () -> Unit = {}) {
     var askOff by remember { mutableStateOf(false) }
     if (askOff) AlertDialog(
         onDismissRequest = { askOff = false }, containerColor = Panel,
@@ -451,6 +441,10 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
                     Key(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), { onKey("back") }, size = 60.dp)
                     Key(Icons.Rounded.Home, tr("Home"), { onAction("home") }, size = 60.dp)      // the TV's start screen (the Guide, or Channels)
                     Key(Icons.Rounded.Keyboard, tr("Type a search"), onType, size = 60.dp)
+                    // Listen on this phone (ListenSheet): always here, whatever plays, since it carries all of the TV's sound.  Lit while it plays here.
+                    val listen by app.tivibro.phone.listen.ListenService.ui.collectAsState()
+                    // Not on a box yet: Android TV boxes have no Sound Share, and TiviBro's own sending is still to come.
+                    if (!box) Key(ListenIcon, tr("Listen on this phone"), onListen, size = 60.dp, color = if (listen.on) Accent else Panel2, tint = if (listen.on) Ink else TextHi)
                     Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad, size = 60.dp)
                 }
                 Spacer(Modifier.height(18.dp))

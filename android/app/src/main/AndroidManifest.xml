@@ -158,6 +158,27 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Listen on this phone, on or off from Quick Settings (tile/ListenTileService.kt), and the invisible screen it
+             starts listening through. -->
+        <service
+            android:name=".tile.ListenTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_listen"
+            android:label="@string/listen_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+        <activity
+            android:name=".tile.ListenStartActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <service
             android:name=".tile.TvTileService"
             android:exported="true"
