@@ -480,6 +480,12 @@ var Sports = (function () {
     var hit = games.filter(function (g) { return g.teams.length === 2 && g.teams.every(function (x) { return x.id && ids.indexOf(x.id) >= 0; }); });
     return hit.length === 1 ? hit[0] : null;
   }
+  // The games of games on the national network channel c is (ESPN, NFL Network, FS1...: NETS), by its name.
+  function onNational(c, games) {
+    var b = bare(Library.name(c));
+    if (!b) return [];
+    return games.filter(function (g) { return g.nets.some(function (n) { var w = NETS[squash(n)] || NETS[squash(n).replace(/hd$/, '')]; return w && w.indexOf(b) >= 0; }); });
+  }
   // listingGame's search: the steps above, in order.
   function findListing(c, p, lg) {
     var games = all().filter(function (g) { return g.lg === lg && g.teams.length === 2 && g.s >= p.s - 15 * 60000 && g.s < p.e; });
@@ -502,6 +508,9 @@ var Sports = (function () {
     // FOX's late doubleheader): the one game of those it could be with both its teams named.
     var told = byDesc(c, p, on.length ? on : games);
     if (told) return told;
+    // A national channel ("NFL Monday Night Football" on ESPN, a game on NFL Network, FS1 or TNT): the one game ESPN
+    // says that network shows then.
+    if (!net) { var natl = onNational(c, games); if (natl.length === 1) return natl[0]; }
     if (on.length < 2) return null;
     var where = squash(Library.name(c) + ' ' + (Library.groupName ? Library.groupName(c.g) : ''));
     var home = on.filter(function (g) { return g.teams.some(function (t) { var l = squash(t.loc); return l.length > 3 && where.indexOf(l) >= 0; }); });

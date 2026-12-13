@@ -138,6 +138,11 @@ ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post',
   // The description names the game (FOX 2 Detroit, Dec 13: "The Seahawks host the Giants..."), past opponents beside it.
   const dsc = Sports.listingGame(cbsCle, { t: 'NFL Football', s: t0 + 60000, e: t0 + 3 * 3600e3, d: 'The Bengals host the Saints in NFL regular-season play.  Cincinnati comes off a rout of Dallas.' });
   ok('several on CBS: the one the description names', dsc && dsc.id === 'n1', dsc && dsc.id);
+  // A national channel's league-only listing: the one game ESPN says that network shows then.
+  Sports._store.nfl[Sports.dayKey(0)].games.push(ng('n5', det, sea, 'ESPN', t0 + 8 * 3600e3));
+  const espnCh = ch('US| ESPN HD', 'g1');
+  const mnf = Sports.listingGame(espnCh, { t: 'NFL Football', s: t0 + 8 * 3600e3 - 30 * 60000, e: t0 + 11 * 3600e3, d: '' });
+  ok('a national channel: its network\'s one game then', mnf && mnf.id === 'n5', mnf && mnf.id);
   ok('a network with no game then, or another league\'s title: nothing', L(abc, 'NFL Football', t0, t0 + 3 * 3600e3) === null && L(fox, 'NBA Basketball', t0, t0 + 3 * 3600e3) === null);
   ok('the pregame show before the window is not the game', L(fox, 'NFL Football', t0 - 3 * 3600e3, t0 - 30 * 60000) === null);
   // 4. Another copy of the same station names the game then (Bob, Dec 1: borrow it): Cleveland's other CBS copy says
