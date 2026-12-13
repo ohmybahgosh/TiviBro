@@ -3222,5 +3222,16 @@ I18n.add('fr', {
   "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Pour un téléviseur qui coupe les bords de l'image : tout se décale un peu vers l'intérieur, la vidéo aussi.  Mieux encore, si le téléviseur le propose, réglez son format d'image sur Just Scan ou Ajusté à l'écran.",
   "Room at the screen's edges": "Marge aux bords de l'écran",
   "TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn't let a fully stopped app record.  Closing TiviBro from Recents is fine.": "TiviBro était complètement arrêté à ce moment-là (Forcer l'arrêt, ou une app qui ferme les autres apps), et Android ne laisse pas enregistrer une app complètement arrêtée.  Fermer TiviBro depuis les apps récentes ne pose pas de problème.",
-  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro ne tournait pas sur le téléviseur à ce moment-là (le téléviseur était débranché ou complètement éteint, ou webOS a arrêté TiviBro)."
+  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro ne tournait pas sur le téléviseur à ce moment-là (le téléviseur était débranché ou complètement éteint, ou webOS a arrêté TiviBro).",
+  "Latest first": "Les plus récents d'abord",
+  "My list takes a movie or a show": "Ma liste accepte un film ou une série",
+  "Options (the highlighted title or category)": "Options (du titre ou de la catégorie en surbrillance)",
+  "Order and shelves (the home's options)": "Ordre et étagères (options de l'accueil)",
+  "All categories (the lists)": "Toutes les catégories (les listes)",
+  "Movies and Shows home (the guide when the home is off)": "Accueil de Films et séries (le guide si l'accueil est désactivé)",
+  "Watched or not (the highlighted movie or episode)": "Vu ou non vu (le film ou l'épisode en surbrillance)",
+  "Add to or remove from My list": "Ajouter à Ma liste ou retirer",
+  "Search this kind (movies or shows)": "Rechercher ce type (films ou séries)",
+  "Movies and Shows home": "Accueil de Films et séries",
+  "Movies and Shows lists": "Listes de Films et séries"
 });

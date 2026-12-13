@@ -1070,7 +1070,7 @@ var Views = (function () {
     if ((tab === 'movies' || tab === 'shows') && t !== 'movies' && t !== 'shows' && typeof VodHome !== 'undefined') VodHome.hide();                 // the clock over a backdrop gets a shadow
     if ((t === 'settings' || t === 'search') && (tab === 'guide' || tab === 'live')) pipFrom = tab;
     tab = t;
-    Keymap.setContext(t === 'live' ? 'list' : t === 'guide' ? 'guide' : 'other');
+    Keymap.setContext(keyContext(t));
     document.querySelectorAll('.tab').forEach(function (el, i) {
       var on = el.getAttribute('data-tab') === t;
       el.classList.toggle('on', on);
@@ -1269,6 +1269,14 @@ var Views = (function () {
     }, 300);
   }
 
+  /* The remote map's screen for a tab (keymap.js contexts): the Channels screen, the guide, Movies and Shows (its home
+     or its lists, as vod.js says), else none of them. */
+  function keyContext(t) {
+    if (t === 'live') return 'list';
+    if (t === 'guide') return 'guide';
+    if ((t === 'movies' || t === 'shows') && typeof Vod !== 'undefined' && Vod.keyContext) return Vod.keyContext();
+    return 'other';
+  }
   // Buttons that follow the remote map in the channel list.  Arrows, OK and Back stay fixed.
   function listMapped(a) {
     var b = a === 'hold' ? 'long:ok' : a;
@@ -1590,7 +1598,7 @@ var Views = (function () {
     full = false; overlay = false;
     // The guide's own buttons again (as switchTab sets them): 'other' here left its Hold Green and friends unmapped
     // after Back from fullscreen, so a held Green ran Green's press over and over (discussion #36).
-    Keymap.setContext(tab === 'live' ? 'list' : tab === 'guide' ? 'guide' : 'other');
+    Keymap.setContext(keyContext(tab));
     $('overlay').classList.add('hidden');
     document.body.classList.remove('full');
     stage.classList.remove('full'); stage.classList.add('preview');

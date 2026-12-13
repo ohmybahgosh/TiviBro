@@ -1232,6 +1232,9 @@ var Settings = (function () {
     out.push(head('In the player')); out = out.concat(keysPage('player'));
     out.push(head('In the guide')); out = out.concat(keysPage('guide'));
     out.push(head('On the Channels screen')); out = out.concat(keysPage('list'));
+    // Movies and Shows (discussion #36): the poster shelves and the lists each have their own.
+    out.push(head('Movies and Shows home')); out = out.concat(keysPage('vodhome'));
+    out.push(head('Movies and Shows lists')); out = out.concat(keysPage('vod'));
     out.push(page('Quick menu buttons', 'Which buttons show when you press OK in fullscreen, and in what order.', 'Quick menu buttons', quickButtons));
     out.push(head('Extra buttons'));
     out = out.concat(guideKeyRows());
@@ -1335,7 +1338,7 @@ var Settings = (function () {
       if (!Keymap.fixed(ctx, b[0])) out.push(slot(b[0], b[1]));
       /* Long presses on arrows would break held scrolling in lists.  Hold Back only on a box, where its remote may
          have little else (Back itself then goes back as it's let go). */
-      if ((b[0] !== 'back' || onBox()) && !((ctx === 'list' || ctx === 'guide') && arrowish[b[0]] && !(b[0] === 'back' && onBox())) && !(ctx === 'guide' && (b[0] === 'rew' || b[0] === 'ff'))) out.push(slot('long:' + b[0], I18n.raw(I18n.t('Hold {x}', { x: I18n.t(b[1]) }))));
+      if ((b[0] !== 'back' || onBox()) && !(ctx !== 'player' && arrowish[b[0]] && !(b[0] === 'back' && onBox())) && !(ctx === 'guide' && (b[0] === 'rew' || b[0] === 'ff'))) out.push(slot('long:' + b[0], I18n.raw(I18n.t('Hold {x}', { x: I18n.t(b[1]) }))));
     });
     out.push(action('Reset this screen', '', function () { UI.confirm('Put this screen\'s buttons back as they came?', 'Reset', function () { Keymap.reset(ctx); U.toast('Defaults restored'); build(); }); }));
     return out;

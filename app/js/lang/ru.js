@@ -4060,5 +4060,16 @@ I18n.add('ru', {
   "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Для телевизора, который обрезает края изображения: всё немного сдвигается внутрь, и видео тоже.  Ещё лучше, если в телевизоре есть такая настройка, выберите размер изображения Just Scan или «По размеру экрана».",
   "Room at the screen's edges": "Отступ от краёв экрана",
   "TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn't let a fully stopped app record.  Closing TiviBro from Recents is fine.": "TiviBro в тот момент был полностью остановлен («Остановить» или приложение, которое закрывает другие приложения), а Android не даёт полностью остановленному приложению записывать.  Закрывать TiviBro из списка недавних приложений можно.",
-  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro в тот момент не работал на телевизоре (телевизор был отключён от сети или полностью выключен, либо webOS остановил TiviBro)."
+  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro в тот момент не работал на телевизоре (телевизор был отключён от сети или полностью выключен, либо webOS остановил TiviBro).",
+  "Latest first": "Сначала последние",
+  "My list takes a movie or a show": "В Мой список можно добавить фильм или сериал",
+  "Options (the highlighted title or category)": "Параметры (выделенного названия или категории)",
+  "Order and shelves (the home's options)": "Порядок и полки (параметры главной)",
+  "All categories (the lists)": "Все категории (списки)",
+  "Movies and Shows home (the guide when the home is off)": "Главная Фильмов и сериалов (телегид, если главная выключена)",
+  "Watched or not (the highlighted movie or episode)": "Просмотрено или нет (выделенный фильм или серия)",
+  "Add to or remove from My list": "Добавить в Мой список или убрать",
+  "Search this kind (movies or shows)": "Поиск этого типа (фильмы или сериалы)",
+  "Movies and Shows home": "Главная Фильмов и сериалов",
+  "Movies and Shows lists": "Списки Фильмов и сериалов"
 });

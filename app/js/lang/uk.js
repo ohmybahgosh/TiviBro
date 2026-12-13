@@ -3980,5 +3980,16 @@ I18n.add('uk', {
   "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Для телевізора, який обрізає краї зображення: усе трохи зсувається всередину, і відео теж.  Ще краще, якщо телевізор це має, встановіть розмір зображення Just Scan або «За розміром екрана».",
   "Room at the screen's edges": "Відступ від країв екрана",
   "TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn't let a fully stopped app record.  Closing TiviBro from Recents is fine.": "TiviBro тоді був повністю зупинений («Примусово зупинити» або застосунок, що закриває інші застосунки), а Android не дає повністю зупиненому застосунку записувати.  Закривати TiviBro зі списку недавніх застосунків можна.",
-  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro тоді не працював на телевізорі (телевізор був вимкнений з мережі або повністю вимкнений, або webOS зупинив TiviBro)."
+  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro тоді не працював на телевізорі (телевізор був вимкнений з мережі або повністю вимкнений, або webOS зупинив TiviBro).",
+  "Latest first": "Спершу найновіші",
+  "My list takes a movie or a show": "До Мого списку можна додати фільм чи серіал",
+  "Options (the highlighted title or category)": "Параметри (виділеної назви чи категорії)",
+  "Order and shelves (the home's options)": "Порядок і добірки (параметри головної)",
+  "All categories (the lists)": "Усі категорії (списки)",
+  "Movies and Shows home (the guide when the home is off)": "Головна Фільмів та серіалів (телепрограма, якщо головна вимкнена)",
+  "Watched or not (the highlighted movie or episode)": "Переглянуто чи ні (виділений фільм чи серія)",
+  "Add to or remove from My list": "Додати до Мого списку або прибрати",
+  "Search this kind (movies or shows)": "Пошук цього типу (фільми чи серіали)",
+  "Movies and Shows home": "Головна Фільмів та серіалів",
+  "Movies and Shows lists": "Списки Фільмів та серіалів"
 });

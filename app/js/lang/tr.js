@@ -3993,5 +3993,16 @@ I18n.add('tr', {
   "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Görüntünün kenarlarını kesen bir TV için: her şey biraz içeri kayar, video da.  Daha da iyisi, TV'de varsa görüntü boyutunu Just Scan veya Ekrana Sığdır olarak ayarlayın.",
   "Room at the screen's edges": "Ekran kenarlarında boşluk",
   "TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn't let a fully stopped app record.  Closing TiviBro from Recents is fine.": "TiviBro o sırada tamamen durdurulmuştu (Zorla durdur veya diğer uygulamaları kapatan bir uygulama) ve Android tamamen durdurulmuş bir uygulamanın kayıt yapmasına izin vermez.  TiviBro'yu Son kullanılanlar'dan kapatmak sorun değil.",
-  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro o sırada TV'de çalışmıyordu (TV'nin fişi çekiliydi veya tamamen kapalıydı ya da webOS TiviBro'yu durdurdu)."
+  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro o sırada TV'de çalışmıyordu (TV'nin fişi çekiliydi veya tamamen kapalıydı ya da webOS TiviBro'yu durdurdu).",
+  "Latest first": "En yeniler önce",
+  "My list takes a movie or a show": "Listeme bir film veya dizi eklenebilir",
+  "Options (the highlighted title or category)": "Seçenekler (vurgulanan başlık veya kategori)",
+  "Order and shelves (the home's options)": "Sıra ve raflar (ana sayfanın seçenekleri)",
+  "All categories (the lists)": "Tüm kategoriler (listeler)",
+  "Movies and Shows home (the guide when the home is off)": "Filmler ve Diziler ana sayfası (ana sayfa kapalıysa rehber)",
+  "Watched or not (the highlighted movie or episode)": "İzlendi veya izlenmedi (vurgulanan film veya bölüm)",
+  "Add to or remove from My list": "Listeme ekle veya çıkar",
+  "Search this kind (movies or shows)": "Bu türde ara (filmler veya diziler)",
+  "Movies and Shows home": "Filmler ve Diziler ana sayfası",
+  "Movies and Shows lists": "Filmler ve Diziler listeleri"
 });

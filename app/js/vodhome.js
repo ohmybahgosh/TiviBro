@@ -217,11 +217,13 @@ var VodHome = (function () {
     var o = ['continue', 'my', 'recent', 'top:Netflix', 'holidays', 'tmdb:trending', 'tmdb:popular'];
     // The provider's first few categories, until you pin your own.
     A.cats().filter(function (c) { return !c.head && !c.adult && c.count > 0 && c.id.charAt(0) !== '_'; }).slice(0, 6).forEach(function (c) { o.push('cat:' + c.id); });
-    return o.concat(listsFor().map(function (l) { return l.key; }).filter(function (k) { return o.indexOf(k) < 0; }));
+    // What you've watched, latest first (rogerinho131, discussion #36): last, where it doesn't push the rest down.
+    return o.concat(listsFor().map(function (l) { return l.key; }).filter(function (k) { return o.indexOf(k) < 0; }), ['watched']);
   }
   function arrangement() {
     var c = cfg(), order = c.order && c.order.length ? c.order.slice() : baseOrder();
     ['continue', 'my', 'recent', 'top:Netflix', 'holidays'].concat(listsFor().map(function (l) { return l.key; })).forEach(function (k, i) { if (order.indexOf(k) < 0) order.splice(Math.min(i, order.length), 0, k); });
+    if (order.indexOf('watched') < 0) order.push('watched');              // new since the order was saved: at the end
     return { order: order, off: function (k) { return c.off && c.off[k] != null ? !!c.off[k] : listsFor().some(function (l) { return l.key === k && l.off; }); } };
   }
   function catById() { var m = {}; A.cats().forEach(function (c) { if (!c.head) m[c.id] = c; }); return m; }
@@ -235,6 +237,7 @@ var VodHome = (function () {
       if (k === 'continue') out.push({ id: k, title: 'Continue watching', items: A.items(A.CW) });
       else if (k === 'my') out.push({ id: k, title: 'My list', sub: sortName(), items: A.items(A.MY) });
       else if (k === 'recent') out.push({ id: k, title: 'Recently added', sub: 'Newest first', items: A.items(A.NEW) });
+      else if (k === 'watched') { if (A.WATCHED) out.push({ id: k, title: 'Watched', sub: 'Latest first', items: A.items(A.WATCHED) }); }
       else if (k === 'holidays') { if (kind === 'movie' && Media.holidaysNow) Media.holidaysNow().forEach(function (x) { var it = matched(['holiday:' + x.h.key]); out.push({ id: 'holiday:' + x.h.key, title: x.h.title, sub: 'Holiday  ·  ' + count(it.length, '1 in your provider\'s movies', '{n} in your provider\'s movies') + '  ·  most popular first', items: it }); }); }
       else if (k.indexOf('tmdb:') === 0) { var l = listsFor().filter(function (x) { return x.key === k; })[0]; if (l) { var it = matched([l.list + ':' + (kind === 'series' ? 'tv' : 'movie')]); out.push({ id: k, title: l.title, sub: count(it.length, '1 in your provider\'s ' + word() + 's', '{n} in your provider\'s ' + word() + 's'), items: it }); } }
       else if (k.indexOf('top:') === 0) out.push(topShelf(k));
@@ -493,7 +496,7 @@ var VodHome = (function () {
   /* A shelf's name.  [cats]: the categories by id, read once by a caller naming many shelves (catById reads every
      title of the kind: per shelf, a provider with 100,000 shows froze the TV for minutes, issue #226). */
   function names(k, cats) {
-    if (k === 'continue') return 'Continue watching'; if (k === 'my') return 'My list'; if (k === 'recent') return 'Recently added';
+    if (k === 'continue') return 'Continue watching'; if (k === 'my') return 'My list'; if (k === 'recent') return 'Recently added'; if (k === 'watched') return 'Watched';
     if (k === 'holidays') return 'Holiday lists';
     var l = LISTS.filter(function (x) { return x.key === k; })[0]; if (l) return l.title;
     if (k.indexOf('top:') === 0) return T('Top 10 on {x}', { x: k.slice(4) });
@@ -588,17 +591,28 @@ var VodHome = (function () {
   function hints() {
     if (!open_ || UI.modalOpen) return;
     if (heroAt >= 0 && mode !== 'wall') { UI.hints([['', 'OK  choose'], ['', '◀ ▶  move'], ['', '▼  shelves', 'down'], ['', '▲  last shelf', 'up']]); return; }
-    UI.hints([['', kind === 'series' ? 'OK  open' : 'OK  play'], ['', 'Hold OK  options', 'hold'], ['', mode === 'wall' ? (wall && wall.back ? 'Back  categories' : 'Back  shelves') : 'Back  menu', 'back'], ['red', 'Order and shelves'], ['green', 'All categories'], ['yellow', 'Search'], ['blue', 'Settings']]);
+    var list = [['', kind === 'series' ? 'OK  open' : 'OK  play'], ['', 'Hold OK  options', 'hold'], ['', mode === 'wall' ? (wall && wall.back ? 'Back  categories' : 'Back  shelves') : 'Back  menu', 'back'], ['red', 'Order and shelves'], ['green', 'All categories'], ['yellow', 'Search'], ['blue', 'Settings']];
+    // A colour button changed under Settings > Remote and buttons says what it does now.
+    UI.hints(typeof Keymap !== 'undefined' && Keymap.hintsFor ? Keymap.hintsFor('vodhome', list) : list);
+  }
+  // The home's buttons as they come, where the remote map isn't loaded (keymap.js DEFAULTS.vodhome has the same).
+  var OWN = { red: 'vhomemenu', green: 'vcats', yellow: 'vsearch', blue: 'settings', hold: 'vmenu', info: 'vmenu' };
+  /* A button's action on the home (keymap.js "vodhome"): the home's options, the lists, the title's options here;
+     the rest (watched, My list, search, settings, other screens) in vod.js. */
+  function act(m) {
+    var it = current();
+    if (m === 'vhomemenu') options();
+    else if (m === 'vcats') { var s0 = mode === 'wall' ? wall : shelves[at]; A.list(s0 && s0.cat, it); }
+    else if (m === 'vmenu') { if (it) A.menu(it); }
+    else if (m === 'vsearch') { Views.switchTab('search'); Search.open(undefined, kind === 'series' ? 'shows' : 'movies'); }   // this kind only (discussion #277)
+    else if (m === 'settings') Settings.openFrom('vod');            // Back there comes back here
+    else if (A.run) A.run(m, it);
   }
   /* Remote buttons on the Movies or Shows home: the shelves and the hero's buttons, the poster wall, and the colour
      buttons (options, the list, search this kind, settings). */
   function keys(a) {
-    if (a === 'red') { options(); return true; }
-    if (a === 'green') { var s0 = mode === 'wall' ? wall : shelves[at]; A.list(s0 && s0.cat, current()); return true; }
-    // Search for this kind only (discussion #277): movies from the Movies home, shows from the Shows home.
-    if (a === 'yellow') { Views.switchTab('search'); Search.open(undefined, kind === 'series' ? 'shows' : 'movies'); return true; }
-    if (a === 'blue') { Settings.openFrom('vod'); return true; }            // Back there comes back here
-    if (a === 'hold' || a === 'info') { if (current()) A.menu(current()); return true; }
+    var m = typeof Keymap !== 'undefined' && Keymap.mapped ? Keymap.mapped('vodhome', a) : OWN[a];
+    if (m) { if (m !== 'none') act(m); return true; }
     if (heroAt >= 0 && mode !== 'wall') { heroKeys(a); return true; }
     if (a === 'ok') { ok(); return true; }
     if (mode === 'wall') {
@@ -624,7 +638,9 @@ var VodHome = (function () {
     }
     return true;
   }
-  function restore() { UI.setHandler(keys); if (mode === 'wall') drawWall(); else draw(); }
+  function restore() { handler(); if (mode === 'wall') drawWall(); else draw(); }
+  // The home's keys, and its buttons from Settings > Remote and buttons (keymap.js "vodhome", read for held buttons too).
+  function handler() { UI.setHandler(keys); if (typeof Keymap !== 'undefined') Keymap.setContext('vodhome'); }
 
   /* ---------- open, leave ---------- */
   function setup() {
@@ -661,7 +677,7 @@ var VodHome = (function () {
     if (k !== kind || fresh) { at = 0; pos = {}; mode = 'home'; wall = null; $('vodHome').classList.remove('wall'); }
     kind = k; open_ = true; heroAt = -1; $('vodHome').classList.remove('hero-on');   // back on the shelves, not the hero's buttons
     $('viewVod').classList.add('home-on'); document.body.classList.add('vod-home-open');
-    UI.setHandler(keys);
+    handler();
     applySize(); refresh(); fetchLists(); fetchTop();
   }
   function hide() { open_ = false; if ($('viewVod')) $('viewVod').classList.remove('home-on'); document.body.classList.remove('vod-home-open'); }

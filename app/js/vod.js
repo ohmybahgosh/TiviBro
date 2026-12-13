@@ -189,7 +189,7 @@ var Vod = (function () {
   var homeMode = false, showFromHome = false, opens = 0;   // the home with poster shelves (vodhome.js) is on screen; a show was opened from it
   var playingMeta = null;
 
-  var CW = '_cw', MY = '_my', ALL = '_all', LANGS = '_langs', NEW = '_new';
+  var CW = '_cw', MY = '_my', ALL = '_all', LANGS = '_langs', NEW = '_new', WATCHED = '_watched';
 
   function E() { return Store.edits; }
   function pre(it) { return it && it.pl ? it.pl + ':' : ''; }
@@ -214,16 +214,19 @@ var Vod = (function () {
   function done(id, pos, dur) {
     if (!(dur > 60) || (Store.incognito && Store.incognito())) return;      // incognito: no resume point or watched mark
     var r = E().resume;
-    if (finished(pos, dur)) { delete r[id]; seen()[id] = 1; }
+    if (finished(pos, dur)) { delete r[id]; seen()[id] = Date.now(); }
     else if (pos > 30) r[id] = { pos: pos, dur: dur, at: Date.now() };
   }
-  function mark(id, on) { delete E().resume[id]; if (on) seen()[id] = 1; else delete seen()[id]; Store.saveEdits(); }
+  // Marks carry when they were made (older ones are 1), so the Watched shelf can show the newest first.
+  function mark(id, on) { delete E().resume[id]; if (on) seen()[id] = Date.now(); else delete seen()[id]; Store.saveEdits(); }
   /* A show remembers the episode you're on, for Continue watching and its row: the one you stopped in,
      or the next one once that's finished.  pos/dur only keep it in Continue watching; ep and l are what shows. */
   function markShow(k, it, eps) {
     if (Store.incognito && Store.incognito()) return;
     var i = eps ? eps.indexOf(it) : -1, cur = !E().resume['e' + it.id] && isWatched('e' + it.id) && i >= 0 && eps[i + 1] ? eps[i + 1] : it;
     E().resume[k] = { pos: 61, dur: 1e6, at: Date.now(), ep: idOf(cur), l: 'S' + cur.season + ' E' + (cur.num || '?') };
+    // The shows watched, and when last, for the Watched shelf: it keeps a show taken off Continue watching.
+    var sw = E().showsWatched || (E().showsWatched = {}); sw[k] = Date.now();
   }
   // A show opens on the episode after the last one watched or started, or on the one in progress.
   function openAt(eps) {
@@ -1425,7 +1428,7 @@ var Vod = (function () {
       // A big portal's category past its newest 2,000: the wall reads on near its end too (discussion #248).
       var more = d && d.browse ? function () { moreCat(d, k, c.id, function () { VodHome.wallGrow(c.id, itemsFor(c.id)); }); } : null;
       VodHome.wallOf(k, homeApi, c, list, function () {
-        homeMode = false; VodHome.hide(); UI.setHandler(keys);
+        homeMode = false; VodHome.hide(); listHandler();
         // Back on the same category (opening a show from the wall builds the list again).
         var i = catsVL.items.findIndex(function (x) { return x.id === c.id; });
         if (i >= 0 && catsVL.current() !== catsVL.items[i]) catsVL.select(i);
@@ -1442,6 +1445,7 @@ var Vod = (function () {
     if (cid === CW) return continueList();
     if (cid === LANGS || isNav(cid)) return [];
     if (cid === NEW) return recentList();
+    if (cid === WATCHED) return watchedList();
     if (cid === MY) return sorted(byKeys(d, E().myList));
     if (cid === ALL) return sorted((d.browse ? d.recent : d.items).filter(function (it) { return !it.adult; }), 'added');
     if (d.browse) {
@@ -1468,6 +1472,20 @@ var Vod = (function () {
     return top;
   }
   // The newest 100 titles, newest first: what Recently added shows.
+  /* The Watched shelf (discussion #36): movies with a ✓, or shows with an episode watched (and the shows in Continue
+     watching, from before the shelf), the latest first.  Marks made before the shelf have no time and come last, in
+     the list's order. */
+  function watchedList() {
+    var d = data[kind]; if (!d) return [];
+    var when = {}, out = [];
+    if (kind === 'series') {
+      var r = E().resume, sw = E().showsWatched || {};
+      Object.keys(r).forEach(function (k) { if (r[k] && r[k].ep) when[k] = r[k].at || 1; });
+      Object.keys(sw).forEach(function (k) { when[k] = Math.max(+sw[k] || 1, +when[k] || 0); });
+    } else when = seen();
+    byKeys(d, Object.keys(when)).forEach(function (it, i) { var t = when[key(it)]; if (t) out.push({ it: it, t: +t || 0, i: i }); });
+    return out.sort(function (a, b) { return b.t - a.t || a.i - b.i; }).map(function (x) { return x.it; });
+  }
   function recentList() {
     var d = data[kind]; if (!d) return [];
     return memo(d, 'recent', function () { return newest(d.items, 100); }).slice();
@@ -1875,11 +1893,7 @@ var Vod = (function () {
       !playable && r && r.ep && { label: (er ? 'Resume ' : 'Play ') + r.l, sub: er ? Math.floor(er.pos / 60) + ' min' : '', action: function () { playEpisode(it, r.ep); } },
       playable ? { label: r ? 'Play from beginning' : 'Play', action: function () { play(it, true); } } : { label: 'Open episodes', action: function () { openSeries(it); } },
       trailerOf(it) && { label: 'Watch the trailer', sub: 'YouTube', action: function () { watchTrailer(trailerOf(it)); } },
-      !it.ep && { label: mine ? 'Remove from My list' : 'Add to My list', action: function () {
-        var l = E().myList, k = key(it);
-        if (mine) E().myList = l.filter(function (x) { return x !== k; }); else l.push(k);
-        Store.saveEdits(); itemsVL.refresh(); homeChanged(); U.toast(mine ? 'Removed from My list' : 'Added to My list');
-      } },
+      !it.ep && { label: mine ? 'Remove from My list' : 'Add to My list', action: function () { toggleMine(it); } },
       playable && (r || !w) && { label: 'Mark as watched', action: function () { mark(id, true); relist(); homeChanged(); } },
       /* Off Continue watching without marking it watched (rogerinho131, discussion #36: a few titles started just to
          look); on a show, the show's place.  And not watched, also for one part-way through: it starts from the
@@ -2000,23 +2014,27 @@ var Vod = (function () {
     itemsVL.refresh(); onItem(); spDraw();
   }
   function setZone(z) { zone = z; catsVL.setActive(z === 'cats'); itemsVL.setActive(z === 'items'); hints(); }
+  // The list's hints, with any colour button changed under Settings > Remote and buttons saying what it does now.
+  function vodHints(list) { UI.hints(typeof Keymap !== 'undefined' && Keymap.hintsFor ? Keymap.hintsFor('vod', list) : list); }
   function hints() {
-    if (sp) return UI.hints(sp.zone === 'trl' ? [['', 'OK  play the trailer', 'ok'], ['', 'Down  seasons'], ['', 'Back  ' + (showFromHome ? 'home' : 'all shows'), 'back']] : sp.zone === 'tabs' ? [['', '◀ ▶  season'], ['', 'Down  episodes'], trailerOf(sp.s) ? ['', 'Up  trailer'] : null, ['', 'Back  ' + (showFromHome ? 'home' : 'all shows'), 'back']] : [['', 'OK  play'], ['', 'Up  seasons'], ['', 'Hold OK  options', 'hold'], ['yellow', 'Watched'], ['', 'Back  ' + (showFromHome ? 'home' : 'all shows'), 'back']]);
+    if (sp) return vodHints(sp.zone === 'trl' ? [['', 'OK  play the trailer', 'ok'], ['', 'Down  seasons'], ['', 'Back  ' + (showFromHome ? 'home' : 'all shows'), 'back']] : sp.zone === 'tabs' ? [['', '◀ ▶  season'], ['', 'Down  episodes'], trailerOf(sp.s) ? ['', 'Up  trailer'] : null, ['', 'Back  ' + (showFromHome ? 'home' : 'all shows'), 'back']] : [['', 'OK  play'], ['', 'Up  seasons'], ['', 'Hold OK  options', 'hold'], ['yellow', 'Watched'], ['', 'Back  ' + (showFromHome ? 'home' : 'all shows'), 'back']]);
     if (zone === 'cats') {
       var c = catsVL && catsVL.current();
-      return UI.hints(c && c.id === LANGS ? [['', 'OK  pick languages'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]
+      return vodHints(c && c.id === LANGS ? [['', 'OK  pick languages'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]
         // A language folder (issue #173): Red hides the whole language.
         // The folded Probably movies / Probably shows row.
         : c && c.elseRow ? [elseOpen[kind] ? ['', 'OK  fold away', 'ok'] : ['', 'OK  show them', 'ok'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]
         : c && c.folder ? [['', 'OK  open'], ['', 'Hold OK  hide language', 'hold'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['red', 'Hide language'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]
         : [['', 'OK  open'], ['', homeOn() ? 'Hold OK  pin or hide' : 'Hold OK  hide category', 'hold'], ['', homeOn() ? 'Back  home' : 'Back  menu bar', 'back'], ['red', homeOn() ? 'Pin or hide' : 'Hide category'], ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]);
     }
-    UI.hints([['', 'OK  ' + (kind === 'series' ? 'open' : 'play')], ['', 'Hold OK  options', 'hold'], ['', episodes && showFromHome ? 'Back  home' : 'Back  categories', 'back'], ['red', 'Options'], kind === 'movie' || episodes ? ['yellow', 'Watched'] : null, ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]);
+    vodHints([['', 'OK  ' + (kind === 'series' ? 'open' : 'play')], ['', 'Hold OK  options', 'hold'], ['', episodes && showFromHome ? 'Back  home' : 'Back  categories', 'back'], ['red', 'Options'], kind === 'movie' || episodes ? ['yellow', 'Watched'] : null, ['green', homeOn() ? 'Home' : 'Guide'], ['blue', 'Settings']]);
   }
 
   /* Remote buttons on Movies or Shows: the categories, the titles, a show's seasons and episodes, and the colour
      buttons, by which part has the focus. */
   function keys(a) {
+    var m = typeof Keymap !== 'undefined' ? Keymap.mapped('vod', a) : null;
+    if (m) { run(m, sp || zone !== 'cats' || episodes ? itemsVL.current() : null); return true; }
     if (sp) return spKeys(a);
     if (zone === 'cats' && episodes) {
       if (a === 'up') catsVL.move(-1, true);
@@ -2070,7 +2088,36 @@ var Vod = (function () {
     else if (a === 'blue') Views.switchTab('settings');
     return true;
   }
-  function restore() { UI.setHandler(keys); setZone(zone); }
+  function restore() { listHandler(); setZone(zone); }
+  // The list's own keys, and its buttons from Settings > Remote and buttons (keymap.js "vod", read for held buttons too).
+  function listHandler() { UI.setHandler(keys); if (typeof Keymap !== 'undefined') Keymap.setContext('vod'); }
+  /* Which button set Movies and Shows is on (views.js asks when it comes back from fullscreen): the home's or the
+     lists'. */
+  function keyContext() { return homeMode && homeOn() ? 'vodhome' : 'vod'; }
+
+  /* ---------- a remote button's action on Movies and Shows (keymap.js "vod" and "vodhome"; discussion #36) ----------
+     it: the highlighted title (a movie, a show or an episode), null on a category. */
+  function run(act, it) {
+    switch (act) {
+      case 'vmenu': if (it) itemMenu(it); else if (zone === 'cats' && !episodes) catMenu(catsVL.current()); return;
+      case 'vhome': if (homeOn()) { if (sp) closeSeries(); toHome(); } else Views.switchTab('guide'); return;
+      case 'vcats': if (homeMode) toList(null, it); else setZone('cats'); return;
+      case 'vwatched': quickMark(it); homeChanged(); return;
+      case 'vmine': toggleMine(it); return;
+      case 'vsearch': Views.switchTab('search'); Search.open(undefined, kind === 'series' ? 'shows' : 'movies'); return;
+      case 'settings': if (homeMode) Settings.openFrom('vod'); else Views.switchTab('settings'); return;   // from the home Back comes back to it
+      case 'movies': case 'shows': if ((act === 'shows') !== (kind === 'series')) Views.runAction(act, 'other'); return;   // the other kind
+      case 'none': return;
+      default: Views.runAction(act, 'other');            // the guide, Channels, Search, Recordings, the phone editor
+    }
+  }
+  // On My list or off it (Hold OK's Add to My list): a movie or a show, not an episode.
+  function toggleMine(it) {
+    if (!it || it.ep) { U.toast(T('My list takes a movie or a show')); return; }
+    var l = E().myList, k = key(it), mine = l.indexOf(k) >= 0;
+    if (mine) E().myList = l.filter(function (x) { return x !== k; }); else l.push(k);
+    Store.saveEdits(); itemsVL.refresh(); homeChanged(); U.toast(mine ? 'Removed from My list' : 'Added to My list');
+  }
 
   /* ---------- the home (vodhome.js): poster shelves, the list above is All categories ---------- */
   function homeOn() { return typeof VodHome !== 'undefined' && VodHome.on() && !kidsOn(); }
@@ -2100,7 +2147,7 @@ var Vod = (function () {
   // Leave the home for the list: on a category (or All), on a title.
   function toList(cid, it) {
     homeMode = false; if (typeof VodHome !== 'undefined') VodHome.hide();
-    UI.setHandler(keys);
+    listHandler();
     var cats = catList(), ci = cats.findIndex(function (c) { return c.id === (cid || ALL); });
     if (ci < 0) ci = Math.max(0, cats.findIndex(function (c) { return c.id === ALL; }));
     catsVL.setItems(cats, ci);
@@ -2110,13 +2157,15 @@ var Vod = (function () {
   }
   function toHome() { if (episodes) closeSeries(); showFromHome = false; homeMode = true; VodHome.show(kind, homeApi, false); }
   var homeApi = {
-    CW: CW, MY: MY, NEW: NEW, ALL: ALL,
+    CW: CW, MY: MY, NEW: NEW, ALL: ALL, WATCHED: WATCHED,
     data: function () { return data[kind]; }, loading: function () { return loadingNow[kind] || ''; }, cats: function () { return catList(); }, items: function (id) { return itemsFor(id); },
     key: function (it) { return key(it); }, adultOpen: function () { return adultOpen(); }, catName: function (it, k) { return catName(it, k); }, stars: function (it) { return stars(it.rating); },
     progress: function (it) { return progressOf(it); }, where: function (it) { return whereOf(it); }, details: function (it, then) { return detailsOf(it, then); },
     isMine: function (it) { return E().myList.indexOf(key(it)) >= 0; }, isWatched: function (it) { return isWatched(idOf(it)); },
     open: function (it) { if (kind === 'series' && !it.ep) { toList(null, it); showFromHome = true; openSeries(it); setZone('items'); } else play(it, false); },
     menu: function (it) { itemMenu(it); }, list: function (cid, it) { toList(cid, it); }, reload: function () { reloadNow(); },
+    // A button set under Settings > Remote and buttons, pressed on the home (vodhome.js keys).
+    run: function (act, it) { run(act, it); },
     // The hero's Trailer button (vodhome.js heroButtons): the title's trailer when it has one, and playing it.
     trailer: function (it) { return trailerOf(it); }, playTrailer: function (t) { watchTrailer(t); }
   };
@@ -2145,7 +2194,7 @@ var Vod = (function () {
     if (!built) build();
     var changed = k !== kind;
     kind = k;
-    UI.setHandler(keys);
+    listHandler();
     if (homeOn() && keepState && homeMode && data[k] && !changed && !pending) { VodHome.show(k, homeApi, false); return; }
     if (changed) { episodes = null; series = null; seriesAsk++; spClose(); }
     $('vodTitle').textContent = episodes && series ? series.name : (k === 'series' ? 'Shows' : 'Movies');
@@ -2171,7 +2220,7 @@ var Vod = (function () {
       if (homeOn() && !(pending && pending.kind === k)) { homeMode = true; showFromHome = false; VodHome.show(k, homeApi, true); }
       else { homeMode = false; if (typeof VodHome !== 'undefined') VodHome.hide(); }
       openPending(k);
-    }).catch(function (e) { itemsVL.empty = 'Could not load ' + (k === 'series' ? 'shows' : 'movies') + ': ' + (e.message || e); itemsVL.setItems([], 0); if (homeMode && mine === opens) { homeMode = false; VodHome.hide(); UI.setHandler(keys); } });
+    }).catch(function (e) { itemsVL.empty = 'Could not load ' + (k === 'series' ? 'shows' : 'movies') + ': ' + (e.message || e); itemsVL.setItems([], 0); if (homeMode && mine === opens) { homeMode = false; VodHome.hide(); listHandler(); } });
   }
 
   /* ---------- the phone app (app/js/phone.js) ----------
@@ -2292,5 +2341,5 @@ var Vod = (function () {
     if (kind === k && catsVL && data[k]) reshow();
   }
   function recats() { if (!catsVL || !data[kind]) return; var c = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (x) { return c && x.id === c.id; }))); }
-  return { withKind: withKind, catName: catName, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, _test: { plOf: plOf, readOn: readOn, readChip: readChip, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, saveNow: saveNow, keptBrowse: keptBrowse, loadKept: loadKept, browseCat: browseCat, trimKept: trimKept, catKey: catKey, touch: touch, loadOne: loadOne, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, letGo: letGo, findRemote: findRemote, searchKey: searchKey, portalSearch: portalSearch, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); else heldBrowse = {}; gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
+  return { withKind: withKind, catName: catName, arrange: arrange, movieTmdb: movieTmdb, recats: recats, catsFor: catsFor, loadCats: loadCats, setCatHidden: setCatHidden, reloadNow: reloadNow, homeApi: function () { return homeApi; }, keyContext: keyContext, _test: { plOf: plOf, readOn: readOn, readChip: readChip, mayGrow: mayGrow, countText: countText, moreCat: moreCat, seriesArt: seriesArt, seriesRow: seriesRow, detailsOf: detailsOf, bySub: bySub, shortName: shortName, saveBrowse: saveBrowse, saveNow: saveNow, keptBrowse: keptBrowse, loadKept: loadKept, browseCat: browseCat, trimKept: trimKept, catKey: catKey, touch: touch, loadOne: loadOne, newest: newest, addItems: addItems, placeOf: placeOf, catLang: catLang, byLang: byLang, inFolders: inFolders, forFolders: forFolders, nameSays: nameSays, curCat: function () { var c = catsVL && catsVL.current(); return c ? String(c.id) : ''; }, homeApi: function () { return homeApi; }, catList: catList, itemsFor: itemsFor, catName: catName, trailerOf: trailerOf, tag: tag, view: view, done: done, mark: mark, isWatched: isWatched, openAt: openAt, renderItem: renderItem, itemMenu: itemMenu, markShow: markShow, withKind: withKind }, phone: ForPhone, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, allItems: allItems, openItem: openItem, prepare: prepare, lean: lean, letGo: letGo, findRemote: findRemote, searchKey: searchKey, portalSearch: portalSearch, titleCount: titleCount, countsFor: countsFor, get searchState() { return searchState(); }, offered: offered, reset: function (fresh) { if (fresh) freshAt = Date.now(); else heldBrowse = {}; gen++; data = { movie: null, series: null }; raw = { movie: null, series: null }; sets = { movie: {}, series: {} }; asking = { movie: null, series: null }; info.clear(); episodes = null; series = null; seriesAsk++; spClose(); } };
 })();

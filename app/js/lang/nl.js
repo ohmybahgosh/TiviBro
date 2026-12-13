@@ -3993,5 +3993,16 @@ I18n.add('nl', {
   "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Voor een tv die de randen van het beeld afsnijdt: alles schuift iets naar binnen, ook de video.  Nog beter: zet het beeldformaat van de tv, als die het heeft, op Just Scan of Schermvullend.",
   "Room at the screen's edges": "Ruimte aan de schermranden",
   "TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn't let a fully stopped app record.  Closing TiviBro from Recents is fine.": "TiviBro was op dat moment helemaal gestopt (Gedwongen stoppen, of een app die andere apps sluit), en Android laat een helemaal gestopte app niet opnemen.  TiviBro sluiten via Recente apps is geen probleem.",
-  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro draaide op dat moment niet op de tv (de tv had geen stroom of stond helemaal uit, of webOS heeft TiviBro gestopt)."
+  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro draaide op dat moment niet op de tv (de tv had geen stroom of stond helemaal uit, of webOS heeft TiviBro gestopt).",
+  "Latest first": "Nieuwste eerst",
+  "My list takes a movie or a show": "Mijn lijst neemt een film of een serie",
+  "Options (the highlighted title or category)": "Opties (van de gemarkeerde titel of categorie)",
+  "Order and shelves (the home's options)": "Volgorde en rijen (opties van de startpagina)",
+  "All categories (the lists)": "Alle categorieën (de lijsten)",
+  "Movies and Shows home (the guide when the home is off)": "Startpagina van Films en Series (de gids als de startpagina uit staat)",
+  "Watched or not (the highlighted movie or episode)": "Bekeken of niet (de gemarkeerde film of aflevering)",
+  "Add to or remove from My list": "Toevoegen aan Mijn lijst of verwijderen",
+  "Search this kind (movies or shows)": "Dit soort zoeken (films of series)",
+  "Movies and Shows home": "Startpagina van Films en Series",
+  "Movies and Shows lists": "Lijsten van Films en Series"
 });

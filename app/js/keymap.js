@@ -1,5 +1,6 @@
 /* Remote control remapping.
-   Three contexts: "player" (fullscreen live TV), "guide" (the guide grid) and "list" (the Channels screen).
+   Five contexts: "player" (fullscreen live TV), "guide" (the guide grid), "list" (the Channels screen), and on
+   Movies and Shows "vodhome" (the poster shelves) and "vod" (the categories and titles lists).
    Every button can have a short-press and a long-press action.  Buttons the app doesn't
    know (extra keys on some LG remotes) can be learned by pressing them once.
    Catch-up and movie playback keep fixed seek controls so they always behave the same. */
@@ -16,7 +17,9 @@ var Keymap = (function () {
   var BOX_ONLY = { menu: 1, star: 1 };
   // Short presses that must stay put so you can always get around: Back in lists, arrows in lists.
   var FIXED = { list: { up: 1, down: 1, left: 1, right: 1, ok: 1, back: 1, chup: 1, chdown: 1 }, player: { back: 1 },
-    guide: { up: 1, down: 1, left: 1, right: 1, ok: 1, back: 1, chup: 1, chdown: 1, rew: 1, ff: 1 } };
+    guide: { up: 1, down: 1, left: 1, right: 1, ok: 1, back: 1, chup: 1, chdown: 1, rew: 1, ff: 1 },
+    vod: { up: 1, down: 1, left: 1, right: 1, ok: 1, back: 1, chup: 1, chdown: 1 },
+    vodhome: { up: 1, down: 1, left: 1, right: 1, ok: 1, back: 1, chup: 1, chdown: 1 } };
 
   var ACTIONS = {
     none: 'Nothing',
@@ -27,7 +30,11 @@ var Keymap = (function () {
     fav: 'Add or remove favorite', favorites: 'Open Favorites', recents: 'Open Recent channels',
     picture: 'Change the aspect', audio: 'Audio track', cc: 'Closed captions on or off', subs: 'Subtitles menu', sync: 'Audio sync (sound ahead of or behind the picture)', dialog: 'Dialogue boost', sleep: 'Sleep timer',
     movies: 'Movies', shows: 'Shows', reconnect: 'Reconnect stream', buffer: 'Show buffer info', streaminfo: 'Stream info and buffer',
-    full: 'Watch fullscreen (the channel in the window, else the highlighted one)', nowfull: 'Back to the channel playing, fullscreen (else the last one)', now: 'Jump to now', jump: 'Jump to a day and time', details: 'About this show (a series), else the options menu', groups: 'Open the groups', stopwin: 'Stop the window'
+    full: 'Watch fullscreen (the channel in the window, else the highlighted one)', nowfull: 'Back to the channel playing, fullscreen (else the last one)', now: 'Jump to now', jump: 'Jump to a day and time', details: 'About this show (a series), else the options menu', groups: 'Open the groups', stopwin: 'Stop the window',
+    // Movies and Shows (vod.js, vodhome.js; discussion #36).
+    vmenu: 'Options (the highlighted title or category)', vhomemenu: 'Order and shelves (the home\'s options)', vcats: 'All categories (the lists)',
+    vhome: 'Movies and Shows home (the guide when the home is off)', vwatched: 'Watched or not (the highlighted movie or episode)', vmine: 'Add to or remove from My list',
+    vsearch: 'Search this kind (movies or shows)'
   };
   // Short names for the on-screen button legend.
   var SHORT = {
@@ -35,13 +42,16 @@ var Keymap = (function () {
     rewind: 'Rewind', forward: 'Forward', timeline: 'Timeline', record: 'Record', recordings: 'Recordings', restart: 'Watch from start', playpause: 'Pause', guide: 'Guide', search: 'Search', settings: 'Settings', editor: 'Phone editor',
     live: 'Channels', exit: 'Exit fullscreen', fav: 'Favorite', favorites: 'Favorites', recents: 'Recent',
     picture: 'Aspect', audio: 'Audio track', cc: 'Captions', subs: 'Subtitles', sync: 'Audio sync', dialog: 'Dialogue boost', sleep: 'Sleep timer', movies: 'Movies', shows: 'Shows', reconnect: 'Reconnect', buffer: 'Buffer info', streaminfo: 'Stream info',
-    full: 'Fullscreen', nowfull: 'Back to the channel', now: 'Now', jump: 'Jump to', details: 'Details', groups: 'Groups', stopwin: 'Stop window'
+    full: 'Fullscreen', nowfull: 'Back to the channel', now: 'Now', jump: 'Jump to', details: 'Details', groups: 'Groups', stopwin: 'Stop window',
+    vmenu: 'Options', vhomemenu: 'Order and shelves', vcats: 'All categories', vhome: 'Home', vwatched: 'Watched', vmine: 'My list', vsearch: 'Search'
   };
   var CONTEXT_ACTIONS = {
     player: ['none', 'panel', 'list', 'osd', 'menu', 'chnext', 'chprev', 'last', 'rewind', 'restart', 'playpause', 'forward', 'timeline', 'record', 'recordings', 'guide', 'search', 'settings', 'editor', 'exit',
       'fav', 'favorites', 'recents', 'picture', 'audio', 'sync', 'dialog', 'cc', 'subs', 'sleep', 'reconnect', 'buffer', 'streaminfo'],
     list: ['none', 'nowfull', 'menu', 'last', 'guide', 'search', 'settings', 'editor', 'fav', 'favorites', 'recents', 'movies', 'shows', 'playpause', 'record', 'recordings'],
-    guide: ['none', 'full', 'nowfull', 'menu', 'details', 'groups', 'now', 'jump', 'last', 'stopwin', 'live', 'search', 'settings', 'editor', 'fav', 'favorites', 'recents', 'movies', 'shows', 'record', 'recordings']
+    guide: ['none', 'full', 'nowfull', 'menu', 'details', 'groups', 'now', 'jump', 'last', 'stopwin', 'live', 'search', 'settings', 'editor', 'fav', 'favorites', 'recents', 'movies', 'shows', 'record', 'recordings'],
+    vodhome: ['none', 'vmenu', 'vhomemenu', 'vcats', 'vwatched', 'vmine', 'vsearch', 'search', 'settings', 'guide', 'live', 'movies', 'shows', 'recordings', 'editor'],
+    vod: ['none', 'vmenu', 'vhome', 'vwatched', 'vmine', 'vsearch', 'search', 'settings', 'guide', 'live', 'movies', 'shows', 'recordings', 'editor']
   };
 
   var DEFAULTS = {
@@ -52,7 +62,10 @@ var Keymap = (function () {
     },
     list: { 'long:ok': 'menu', red: 'menu', green: 'guide', yellow: 'last', blue: 'settings', playpause: 'none', info: 'menu', stop: 'none', rew: 'none', ff: 'none', rec: 'record' },
     // What the guide always did with these buttons, now changeable.
-    guide: { 'long:ok': 'menu', red: 'menu', info: 'details', green: 'live', blue: 'settings', yellow: 'groups', playpause: 'full', stop: 'stopwin', rec: 'record' }
+    guide: { 'long:ok': 'menu', red: 'menu', info: 'details', green: 'live', blue: 'settings', yellow: 'groups', playpause: 'full', stop: 'stopwin', rec: 'record' },
+    // What Movies and Shows always did with these buttons, now changeable (discussion #36).
+    vodhome: { 'long:ok': 'vmenu', info: 'vmenu', red: 'vhomemenu', green: 'vcats', yellow: 'vsearch', blue: 'settings' },
+    vod: { 'long:ok': 'vmenu', info: 'vmenu', red: 'vmenu', green: 'vhome', yellow: 'vwatched', blue: 'settings' }
   };
   /* On an Android box, out of the box as well: most box remotes have no colour buttons or Info, so options, details,
      the guide and favorites also go on what they do have.  Hold OK (above), Menu ≡ where there is one, the star
@@ -60,7 +73,9 @@ var Keymap = (function () {
   var BOX = {
     player: { menu: 'menu', 'long:menu': 'streaminfo', star: 'fav', 'long:back': 'guide' },
     guide: { menu: 'menu', 'long:menu': 'details', star: 'fav', 'long:back': 'live' },
-    list: { menu: 'menu', 'long:menu': 'guide', star: 'fav', 'long:back': 'guide' }
+    list: { menu: 'menu', 'long:menu': 'guide', star: 'fav', 'long:back': 'guide' },
+    vodhome: { menu: 'vhomemenu', 'long:menu': 'settings', star: 'vsearch', 'long:back': 'vcats' },
+    vod: { menu: 'vmenu', 'long:menu': 'settings', star: 'vwatched', 'long:back': 'vhome' }
   };
   function onBox() { return typeof Platform !== 'undefined' && !!Platform.android; }
   // This device's buttons out of the box: LG's, plus the box ones on an Android box.
@@ -215,6 +230,25 @@ var Keymap = (function () {
     return !!(a && a !== 'none');
   }
   function fixed(context, btn) { return !!(FIXED[context] && FIXED[context][btn]); }
+  /* What a pressed button (as the key layer names it: "hold" is Hold OK) does on a screen, or null where the screen
+     keeps it for itself: the fixed buttons that get around (FIXED) and the numbers.  A button nobody set is null too,
+     so the screen's own handling still runs for it. */
+  function mapped(context, a) {
+    var b = a === 'hold' ? 'long:ok' : a;
+    if ((b.indexOf('long:') !== 0 && fixed(context, b)) || /^num/.test(b)) return null;
+    return get(context, b);
+  }
+  /* The bottom bar's colour-button hints on a screen whose buttons can be changed: a hint stays as the screen wrote it
+     while its button does what it came with; a changed one says its new action, and one set to Nothing goes. */
+  function hintsFor(context, list) {
+    var d = defaults(context);
+    return (list || []).map(function (x) {
+      if (!x || !COLOR[x[0]]) return x;
+      var a = get(context, x[0]);
+      if (a === (d[x[0]] || null)) return x;
+      return a && a !== 'none' ? [x[0], SHORT[a] || ACTIONS[a]] : null;
+    });
+  }
 
   /* LG's Magic Remote (2021 on: numbers, the wheel, Back, the four colours, CH and volume) has no Play / Pause, Stop,
      ◀◀ ▶▶, Record or Info.  What those do out of the box goes on Hold of a colour button instead, which a Magic
@@ -246,7 +280,9 @@ var Keymap = (function () {
   var BOX_PLAIN = {
     player: { 'long:star': 'last', 'long:playpause': 'audio' },
     guide: { 'long:star': 'groups' },
-    list: { 'long:star': 'settings' }
+    list: { 'long:star': 'settings' },
+    vodhome: { 'long:star': 'vcats' },
+    vod: { 'long:star': 'vhome' }
   };
   /* The way most IPTV players work: OK in fullscreen opens the channel list, Hold OK the options, Left goes back to
      the last channel and the Menu button opens the options (Hold it for Settings). */
@@ -258,7 +294,7 @@ var Keymap = (function () {
   /* Minimal, for children or anyone who just wants to watch: channels up and down, OK for the channel list, Right
      and Info for what's on, Play / Pause.  Every other button does nothing, so nothing gets recorded, deleted or
      changed by accident.  OK, the arrows and Back still get around every screen (FIXED). */
-  var KIDS_KEEP = { player: { ok: 'list', up: 'chprev', down: 'chnext', chup: 'chnext', chdown: 'chprev', right: 'osd', info: 'osd', playpause: 'playpause' }, guide: {}, list: {} };
+  var KIDS_KEEP = { player: { ok: 'list', up: 'chprev', down: 'chnext', chup: 'chnext', chdown: 'chprev', right: 'osd', info: 'osd', playpause: 'playpause' }, guide: {}, list: {}, vodhome: {}, vod: {} };
   function kids() {
     var p = {};
     Object.keys(KIDS_KEEP).forEach(function (c) {
@@ -368,7 +404,7 @@ var Keymap = (function () {
     colors: colors, sawColor: sawColor, BUTTONS: BUTTONS, ACTIONS: ACTIONS, SHORT: SHORT, CONTEXT_ACTIONS: CONTEXT_ACTIONS, DEFAULTS: DEFAULTS,
     // What a button should do on a screen: out of the box, or with a Magic Remote its colour-button stand-ins (MAGIC).
     defaultOf: recommended, magicRemote: magicRemote, missing: missing, useMagic: useMagic, MAGIC: MAGIC,
-    get: get, set: set, reset: reset, label: label, hasLong: hasLong, fixed: fixed, remote: remote, buttonsFor: buttonsFor, bufferHint: bufferHint,
+    get: get, set: set, reset: reset, label: label, hasLong: hasLong, fixed: fixed, mapped: mapped, hintsFor: hintsFor, remote: remote, buttonsFor: buttonsFor, bufferHint: bufferHint,
     allButtons: allButtons, learn: learn, alias: alias,
     setContext: function (c) { ctx = c; }, get context() { return ctx; },
     has: has, saw: saw, buttonsHere: buttonsHere, remotes: remotes, remoteName: remoteName, BOX: BOX,

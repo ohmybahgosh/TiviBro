@@ -3980,5 +3980,16 @@ I18n.add('ar', {
   "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "لتلفاز يقص حواف الصورة: يتحرك كل شيء قليلًا إلى الداخل، والفيديو أيضًا.  والأفضل، إن كان التلفاز يتيح ذلك، ضبط حجم الصورة على Just Scan أو ملاءمة الشاشة.",
   "Room at the screen's edges": "مسافة عند حواف الشاشة",
   "TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn't let a fully stopped app record.  Closing TiviBro from Recents is fine.": "كان TiviBro متوقفًا تمامًا في ذلك الوقت (فرض الإيقاف، أو تطبيق يغلق التطبيقات الأخرى)، ولا يسمح Android لتطبيق متوقف تمامًا بالتسجيل.  إغلاق TiviBro من التطبيقات الحديثة لا مشكلة فيه.",
-  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "لم يكن TiviBro يعمل على التلفاز في ذلك الوقت (كان التلفاز مفصولًا عن الكهرباء أو مطفأً تمامًا، أو أوقف webOS تطبيق TiviBro)."
+  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "لم يكن TiviBro يعمل على التلفاز في ذلك الوقت (كان التلفاز مفصولًا عن الكهرباء أو مطفأً تمامًا، أو أوقف webOS تطبيق TiviBro).",
+  "Latest first": "الأحدث أولاً",
+  "My list takes a movie or a show": "قائمتي تقبل فيلماً أو مسلسلاً",
+  "Options (the highlighted title or category)": "خيارات (العنوان أو الفئة المحددة)",
+  "Order and shelves (the home's options)": "الترتيب والرفوف (خيارات الرئيسية)",
+  "All categories (the lists)": "كل الفئات (القوائم)",
+  "Movies and Shows home (the guide when the home is off)": "رئيسية أفلام ومسلسلات (الدليل عند إيقاف الرئيسية)",
+  "Watched or not (the highlighted movie or episode)": "تمت مشاهدته أم لا (الفيلم أو الحلقة المحددة)",
+  "Add to or remove from My list": "إضافة إلى قائمتي أو إزالة منها",
+  "Search this kind (movies or shows)": "البحث في هذا النوع (أفلام أو مسلسلات)",
+  "Movies and Shows home": "رئيسية أفلام ومسلسلات",
+  "Movies and Shows lists": "قوائم أفلام ومسلسلات"
 });

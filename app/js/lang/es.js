@@ -4057,5 +4057,16 @@ I18n.add('es', {
   "For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.": "Para un televisor que recorta los bordes de la imagen: todo se mueve un poco hacia dentro, también el vídeo.  Mejor aún, si el televisor lo tiene, pon su tamaño de imagen en Just Scan o Ajuste de pantalla.",
   "Room at the screen's edges": "Margen en los bordes de la pantalla",
   "TiviBro was fully stopped at that time (Force stop, or an app that closes other apps), and Android doesn't let a fully stopped app record.  Closing TiviBro from Recents is fine.": "TiviBro estaba detenido por completo en ese momento (Forzar detención, o una app que cierra otras apps), y Android no deja grabar a una app detenida por completo.  Cerrar TiviBro desde Recientes no da problemas.",
-  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro no estaba en marcha en el televisor en ese momento (el televisor estaba desenchufado o apagado del todo, o webOS cerró TiviBro)."
+  "TiviBro wasn't running on the TV at that time (the TV was unplugged or fully off, or webOS stopped TiviBro).": "TiviBro no estaba en marcha en el televisor en ese momento (el televisor estaba desenchufado o apagado del todo, o webOS cerró TiviBro).",
+  "Latest first": "Lo último primero",
+  "My list takes a movie or a show": "Mi lista admite una película o una serie",
+  "Options (the highlighted title or category)": "Opciones (del título o la categoría resaltada)",
+  "Order and shelves (the home's options)": "Orden y estantes (opciones del inicio)",
+  "All categories (the lists)": "Todas las categorías (las listas)",
+  "Movies and Shows home (the guide when the home is off)": "Inicio de Películas y series (la guía si el inicio está desactivado)",
+  "Watched or not (the highlighted movie or episode)": "Vista o no vista (la película o el episodio resaltado)",
+  "Add to or remove from My list": "Añadir a Mi lista o quitar",
+  "Search this kind (movies or shows)": "Buscar de este tipo (películas o series)",
+  "Movies and Shows home": "Inicio de Películas y series",
+  "Movies and Shows lists": "Listas de Películas y series"
 });
