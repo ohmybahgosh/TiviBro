@@ -147,6 +147,8 @@ h3 { letter-spacing: -0.01em; }
 .mini-phone { margin: 22px auto 0; width: 150px; border-radius: 22px; padding: 7px; background: linear-gradient(160deg, #2a3152, #0c0f1c 45%); box-shadow: 0 0 0 1px #3a4370, 0 20px 40px rgba(0, 0, 0, .5); }
 .mini-phone img { border-radius: 16px; aspect-ratio: 390 / 600; object-fit: cover; object-position: top; width: 100%; }
 .tile.wide { grid-column: span 2; display: grid; grid-template-columns: 1fr 1.1fr; gap: 22px; align-items: center; }
+/* The newest feature across the whole row (New lately's first tile), its picture larger. */
+.tile.wide.feature { grid-column: 1 / -1; grid-template-columns: 1fr 1.6fr; }
 
 /* Skip intro tile: a drawn player over a dimmed screenshot. */
 .skip-demo { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line2); box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
@@ -332,6 +334,7 @@ h3 { letter-spacing: -0.01em; }
 @media (max-width: 1080px) {
   .bento { grid-template-columns: repeat(2, 1fr); }
   .tile.wide { grid-template-columns: 1fr; }
+  .tile.wide.feature { grid-template-columns: 1fr; }
   .tile.half { grid-column: auto; }
   .cards { grid-template-columns: repeat(2, 1fr); }
   .links { gap: 18px; }
