@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 313, 2026-12-13)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 313
+
+- **[Phone app] Listen on this phone works with Android TV boxes too**: TiviBro on the box sends what its own player plays to the phone, and the box goes quiet meanwhile.  The sound comes back on the box by itself if the phone goes away.
 - **[All] Where the ball is, on a field, during a football game**: the info panel shows the down and distance, who has the ball, the last play and a field with the ball, the line to gain and the way the offence is going, from ESPN's live board.  The guide's details, the Sports screen's cards and a game's page, in its banner, show it too, with a football by the team that has the ball.  On the channel you're watching, it waits about 45 seconds behind ESPN (more when paused behind live), so it doesn't show a play before your stream does.  Settings > Playback > Football field in the info panel turns it off there.
 - **[All] 4K channels start on the Built-in demuxer when it's the chosen Player engine** (issue #405): on a TV in memory-safe mode, channels named 4K or UHD tried the TV's own player first and only played after falling back.  A Player engine set in Settings, or for the channel, now wins.
 - **[All] Movies and Shows from your provider send watched to Trakt** (issue #401): a movie or an episode watched to the end, or marked watched or not, goes to your Trakt history like My media's do.  It goes by the title's TMDB id, so it works whatever language the provider names it in.
@@ -18,7 +25,6 @@ Pre-release: expect rough edges, and keep a backup before installing.
 ### New in alpha 312
 
 - **[All] Choose what each button does in Movies and Shows** (discussion #36): Settings > Remote and buttons has the Movies and Shows home and its lists, each button and its hold, as the player and the guide have.  Options, All categories, the home, Watched, My list, Search, Settings and the other screens can go on any button, also the Menu and star buttons of a box remote.  Out of the box they do what they always did.
-- **[Phone app] Listen on this phone works with Android TV boxes too**: TiviBro on the box sends what its own player plays to the phone, and the box goes quiet meanwhile.  The sound comes back on the box by itself if the phone goes away.
 - **[All] A Watched shelf in Movies and Shows** (discussion #36): the movies you've watched and the shows you've been watching, the latest first.  Move or hide it with Order and shelves.
 
 ## 0.6.0 (alpha 311, 2026-12-13)
