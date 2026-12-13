@@ -20,6 +20,11 @@
          after the phone restarts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Listen on the phone: the TV's sound keeps playing with the screen off (listen/ListenService.kt)... -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- ...and Wi-Fi stays awake and quick while it plays (a Wi-Fi lock needs this). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Paired TVs (with their keys) stay on this phone: no cloud backup, no device-to-device transfer. -->
     <application
@@ -147,6 +152,11 @@
             android:name=".widget.SportsWidgetService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <service
+            android:name=".listen.ListenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <service
             android:name=".tile.TvTileService"

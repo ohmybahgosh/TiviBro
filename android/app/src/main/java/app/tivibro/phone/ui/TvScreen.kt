@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material3.Button
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsRemote
@@ -180,6 +181,7 @@ fun TvScreen(
     // The subtitle button beside Now playing: the subtitles and captions of what plays (SubsSheet.kt), and from
     // there a subtitle file from this phone.
     var subsOpen by remember { mutableStateOf(false) }
+    var listenOpen by remember { mutableStateOf(false) }
     // The Remote's quick buttons (QuickButtons.kt): what the TV has now, a button's sheet open, the edit list open.
     val quick = remember(id) { QuickLink(model, id) }
     var quickSheet by remember { mutableStateOf<QuickItem?>(null) }
@@ -242,7 +244,7 @@ fun TvScreen(
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             // The full Now playing card on the Remote; elsewhere it's the line above the bottom bar (MiniNow).
-            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { subsOpen = true }, onPlex = { plexOpen = it; tab = plexTabFor(it) })
+            if (place == "Remote") NowPlaying(state, now, onKey, onOpen, Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), onSubs = { subsOpen = true }, onPlex = { plexOpen = it; tab = plexTabFor(it) }, onListen = { listenOpen = true })
             if (state?.busy == true) Surface(color = Panel2, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp).fillMaxWidth()) {
                 Row(Modifier.padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Accent)
@@ -282,6 +284,7 @@ fun TvScreen(
     }
     if (typing) TypeDialog(onDismiss = { typing = false }, onSend = { typing = false; onText(it) })
     chanOptions?.let { c -> ChannelSheet(model, id, c, c.k == state?.channelKey, onPlay = { onPlay(c) }, onSchedule = null, onDismiss = { chanOptions = null }) }
+    if (listenOpen) ListenSheet(id, onDismiss = { listenOpen = false })
     if (subsOpen) SubsSheet(model, id, onSendFile = { pickSubs.launch(arrayOf("*/*")) }, onDismiss = { subsOpen = false })
     quickSheet?.let { q ->
         key(q.id) {
@@ -295,7 +298,7 @@ fun TvScreen(
 private fun clock(t: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(t))
 
 @Composable
-private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen: () -> Unit, modifier: Modifier, onSubs: () -> Unit = {}, onPlex: (String) -> Unit = {}) {
+private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen: () -> Unit, modifier: Modifier, onSubs: () -> Unit = {}, onPlex: (String) -> Unit = {}, onListen: () -> Unit = {}) {
     Surface(color = Panel, shape = MaterialTheme.shapes.medium, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             when {
@@ -324,6 +327,7 @@ private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen
                             LinearProgressIndicator(progress = { (st.vodPos.toFloat() / st.vodDur).coerceIn(0f, 1f) }, color = Accent, trackColor = Panel2, modifier = Modifier.fillMaxWidth())
                         }
                     }
+                    ListenButton(onListen)
                     SubsButton(onSubs)
                     PlayPause(st.paused, onKey)
                 }
@@ -351,6 +355,7 @@ private fun NowPlaying(st: NowState?, now: Long, onKey: (String) -> Unit, onOpen
                             Text(clock(p.start) + " – " + clock(p.end) + (st.next?.let { "   ·   " + tr("Up next") + " " + clock(it.start) + "  " + it.title } ?: ""), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
+                    ListenButton(onListen)
                     SubsButton(onSubs)
                     PlayPause(st.paused, onKey)
                 }
@@ -376,6 +381,13 @@ private fun MiniNow(st: NowState?, onKey: (String) -> Unit, onRemote: () -> Unit
             PlayPause(st.paused, onKey)
         }
     }
+}
+
+/** Listen on this phone (ListenSheet): headphones, lit while the TV's sound plays here. */
+@Composable
+private fun ListenButton(onListen: () -> Unit) {
+    val ui by app.tivibro.phone.listen.ListenService.ui.collectAsState()
+    IconButton(onClick = onListen) { Icon(Icons.Rounded.Headphones, tr("Listen on this phone"), tint = if (ui.on) Accent else TextHi) }
 }
 
 /** Subtitles and captions for what the TV plays (SubsSheet). */
