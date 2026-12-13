@@ -45,7 +45,7 @@ class BoxShare(private val tv: Tv) : SoundSource {
         repeat(5) {
             for (h in hosts) {
                 try {
-                    val s = Socket().apply { receiveBufferSize = 64 * 1024; tcpNoDelay = true; connect(InetSocketAddress(h, port), 2000); soTimeout = 5000 }
+                    val s = Socket().apply { receiveBufferSize = 64 * 1024; tcpNoDelay = true; connect(InetSocketAddress(h, port), 2000); soTimeout = 15_000 }   // the box sends silence between channels
                     s.getOutputStream().apply { write((token + "\n").toByteArray()); flush() }
                     return s
                 } catch (e: IOException) { last = e }

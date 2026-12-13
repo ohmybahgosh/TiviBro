@@ -36,6 +36,8 @@ object ListenTap {
     private const val OUT_RATE = 48_000
     /** About two seconds of 20 ms chunks waiting at most; past that the phone can't keep up and sound is dropped. */
     private const val QUEUE = 100
+    /** 40 ms of silence (16-bit stereo at 48 kHz), sent while nothing plays. */
+    private val SILENCE = ByteArray(OUT_RATE / 25 * 4)
 
     /** Listening: a phone asked and hasn't gone.  BoxPlayer mutes its own output while this is on. */
     @Volatile var on = false
@@ -125,15 +127,17 @@ object ListenTap {
                 out = c.getOutputStream()
                 // Watches the phone's side too: it sends nothing more, so a read that ends means the phone has gone.
                 Thread({ runCatching { while (c.getInputStream().read() >= 0) { } }; runCatching { c.close() } }, "listen-watch").apply { isDaemon = true; start() }
+                /* While nothing plays (a channel changing, a video loading or paused) silence goes out instead, so the
+                   phone keeps playing and never takes the quiet for the box having gone. */
                 while (!c.isClosed) {
-                    val b = queue.poll(500, TimeUnit.MILLISECONDS) ?: continue
-                    out.write(b)
+                    out.write(queue.poll(40, TimeUnit.MILLISECONDS) ?: SILENCE)
                 }
             } catch (e: Exception) {
                 Log.i(TAG, "the phone stopped listening: ${e.message}")
             } finally {
                 runCatching { c.close() }
                 val last = synchronized(this) { if (client === c) { client = null; true } else false }
+                Log.i(TAG, "the phone's connection ended" + if (last) "; the box's sound is back" else "")
                 if (last) setOn(false)
             }
         }, "listen-send").apply { isDaemon = true; start() }
