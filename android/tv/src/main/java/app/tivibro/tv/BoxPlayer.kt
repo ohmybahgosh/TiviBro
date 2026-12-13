@@ -102,16 +102,11 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     private var textPick = ""
     // The page's volume for this video (a channel's offset), kept so Listen on the phone can mute and give it back.
     private var wantVolume = 1f
-    // What the last video was opened with, so Listen on the phone can open it again decoded here (relisten).
-    private var lastUrl = ""
-    private var lastOpts = ""
-    private var openedStereo = true
-    private var openedDecode = false
 
     init {
-        /* Listen on the phone (ListenTap) starting or ending: the box's own sound off or back, and a video whose sound
-           the box can't hand over as it is (surround passed to the receiver, or every channel) opened again. */
-        ListenTap.changed = { applyVolume(); relisten() }
+        /* Listen on the phone (ListenTap) starting or ending: the box's own sound off or back, and the page told
+           (player.js listenChanged), which sets up again a video whose sound the box only passes on. */
+        ListenTap.changed = { applyVolume(); web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tivibro-listen'))", null) }
     }
 
     /** Where the player is, as JSON, for the page (app/js/boxvideo.js): kept fresh by [tick]. */
@@ -122,7 +117,6 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
        it stops first. */
     fun open(url: String, opts: String) {
         stop()
-        lastUrl = url; lastOpts = opts
         val o = try { JSONObject(opts) } catch (e: Exception) { JSONObject() }
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
@@ -142,7 +136,6 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val stereo = box.optBoolean("stereo", true) || ListenTap.on
         val shaping = BoxSound.wanted(fx)
         val decodeHere = shaping || !box.optBoolean("pass", true) || ListenTap.on
-        openedStereo = stereo; openedDecode = decodeHere
         /* The box's decoders first; sound the box can't decode goes to the receiver as it is (passthrough), as the box's
            audio settings allow.  With dialogue boost or night mode on, the sound is decoded here instead (no
            passthrough), so the box's audio effects can shape it (BoxSound). */
@@ -241,20 +234,6 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     fun volume(v: Float) { wantVolume = v.coerceIn(0f, 1f); applyVolume() }
     // The page's volume, or none while the sound goes to a phone instead (the copy is taken before the volume).
     private fun applyVolume() { player?.volume = if (ListenTap.on) 0f else wantVolume }
-    /* Listening started while a video plays whose sound isn't decoded and mixed here (Dolby or DTS to the receiver, or
-       surround with stereo off): the same video again, where it was, so the phone gets its sound. */
-    private fun relisten() {
-        val p = player ?: return
-        if (!ListenTap.on || (openedStereo && openedDecode) || lastUrl.isEmpty()) return
-        val f = p.audioFormat
-        val passed = f != null && f.sampleMimeType in setOf(MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_TRUEHD)
-        if (!(passed && !openedDecode) && !(f != null && f.channelCount > 2 && !openedStereo)) return
-        val o = try { JSONObject(lastOpts) } catch (e: Exception) { JSONObject() }
-        if (!p.isCurrentMediaItemLive) o.put("start", p.currentPosition / 1000.0)
-        val v = wantVolume
-        open(lastUrl, o.toString())
-        wantVolume = v; applyVolume()
-    }
 
     /** Stops and lets the box's decoders go; the WebView covers the screen again. */
     fun stop() {

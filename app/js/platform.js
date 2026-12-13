@@ -116,6 +116,8 @@ var Platform = (function () {
   /* Listen on the phone from a box (android/tv ListenTap): listen(true) waits for the phone and gives { port, token },
      listen(false) lets it go and the box's sound comes back; { error } when it couldn't.  null off a box or with an
      app that hasn't it. */
+  // Is a phone listening now (ListenTap.on)?  The tivibro-listen event says when it changes.
+  var listening = A && A.listening ? function () { try { return !!A.listening(); } catch (e) { return false; } } : null;
   var listen = A && A.listen ? function (on) { try { return JSON.parse(A.listen(!!on)); } catch (e) { return { error: e.message }; } } : null;
 
   // A file from the box's own file picker (TvActivity.pickFile): the answer comes as the tivibro-picked event.  null off a box.
@@ -143,6 +145,6 @@ var Platform = (function () {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard,
-    pip: pip, external: external, home: home, pickFile: pickFile, storage: storage, remotes: remotes, listen: listen
+    pip: pip, external: external, home: home, pickFile: pickFile, storage: storage, remotes: remotes, listen: listen, listening: listening
   };
 })();

@@ -400,6 +400,8 @@ class TvActivity : Activity() {
         @JavascriptInterface fun boxCaps(): String = BoxPlayer.caps(activity)
         /** Listen on the phone (ListenTap): on starts waiting for the phone and answers { port, token } as JSON; off
             lets it go and the box's sound comes back. */
+        /** Is a phone listening now (ListenTap.on)?  caps.js sends Dolby through the converter meanwhile. */
+        @JavascriptInterface fun listening(): Boolean = ListenTap.on
         @JavascriptInterface fun listen(on: Boolean): String = try {
             if (on) ListenTap.start().toString() else { ListenTap.stop(); "{}" }
         } catch (e: Exception) { org.json.JSONObject().put("error", e.message ?: e.javaClass.simpleName).toString() }

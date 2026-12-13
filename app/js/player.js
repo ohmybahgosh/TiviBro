@@ -2610,6 +2610,19 @@ var Player = (function () {
     play(cur.ch, o);
   }
 
+  /* A phone started or stopped listening to a box (android/tv ListenTap, the tivibro-listen event): Dolby or DTS the
+     box passed on to the receiver (or the converter's AAC made for that) has to be set up again, since a phone needs
+     the sound decoded on the box (caps.js boxAudio).  Other sound carries on as it is. */
+  function listenChanged() {
+    if (!cur || typeof BoxVideo === 'undefined' || !BoxVideo.on()) return;
+    var a = String((cur.media && cur.media.audio) || '');
+    if (!cur.conv && !/ac-?3|ec-?3|eac3|dts|truehd|mlp/i.test(a)) return;
+    Log.info('player', 'Listening on a phone ' + (Platform.listening && Platform.listening() ? 'started' : 'ended') + ': the sound set up again');
+    if (cur.live && !cur.timeshift) { cur.conv = null; cur.convTried = false; }
+    resync();
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('tivibro-listen', listenChanged);
+
   // The helper started again after it stopped answering (net.js): what was playing through it starts again.
   // A Plex title's link names the helper's door, which a new helper doesn't have: plexpage.js starts it again with a new one.
   /* A stream that is playing (moved in the last few seconds) didn't go through the stuck helper, or it would have

@@ -276,6 +276,9 @@ var Caps = (function () {
     var fx = typeof Dialog !== 'undefined' && Dialog.fx ? Dialog.fx() : null;
     // Surround sound to the receiver switched off (Settings > Playback > The box's player): nothing passes on either.
     var noPass = Store.settings && Store.settings.boxPass === false;
+    /* Listening on a phone (android/tv ListenTap): the sound must be decoded on the box to be sent, so Dolby the box
+       can only pass on (a Shield has no AC-3 decoder) goes through the converter, as with dialogue boost. */
+    if (Platform.listening && Platform.listening()) noPass = true;
     return { dec: boxCaps.dec || {}, pass: noPass || (fx && (fx.b || fx.n || fx.l)) ? {} : boxCaps.pass || {} };
   }
   /* What the box is asked about.  Dolby Digital too: a box can have no AC-3 decoder at all and only pass it on (a
