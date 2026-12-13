@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 311, 2026-12-13)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 311
+
 - **[Phone app] Listen on this phone: the LG TV's sound on your phone or Bluetooth headphones**, like LG's ThinQ app.  All of the TV's sound plays on the phone while the TV's speakers stay quiet, so channel changes, the guide and Plex carry on without a gap.  Start it from the new Listen button on the Remote, the Listen tile on the TV's card, or the TV sound Quick Settings tile.  The TV asks to allow the phone once; no root needed.  Stop puts the TV's sound back on its speakers or soundbar.  Android TV boxes come later.
 - **[All] A movie on a login that allows one connection starts sooner** (issue #388): when checking a movie's sound took too long, the check kept reading the file for several seconds more, so the TV's player was refused or started with nothing buffered.  It now stops as soon as TiviBro gives up on it.
 - **[All] Trailers found for titles marked with a drawn bar** (issue #390): "EN ▎ Home Alone" and the like lose the language in front when TiviBro looks them up, as "EN - " and "EN | " already did.
@@ -14,9 +20,7 @@
 
 ## 0.6.0 (alpha 310, 2026-12-12)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 310
+### In alpha 310
 
 - **[Android TV] A movie paused for a long time plays on where it was**, with its subtitles: the box's own player keeps its place and picks up again by itself, instead of loading for about 10 seconds, flashing the film's first seconds and losing the subtitle choice.
 - **[All] Movies and Shows from several playlists open faster**: on a TV with enough memory every playlist's list is asked for at once, instead of one after the other (discussion #36).
