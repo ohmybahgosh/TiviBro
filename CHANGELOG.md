@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Channel logos from Stalker portals that send only a file name** (discussion #248): many portals list a logo as "1234.png" or a path on their own server, which TiviBro left blank.  It now finds them in the portal's logo folder.
+
 ## 0.6.0 (alpha 312, 2026-12-13)
 
 Pre-release: expect rough edges, and keep a backup before installing.

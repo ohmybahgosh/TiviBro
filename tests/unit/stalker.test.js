@@ -17,6 +17,8 @@ const req = (method, u, body, headers) => new Promise((res, rej) => {
   ok('a MAC is read with dashes or colons', S._login({ portal: 'http://p.example/c/', mac: '00-1a-79-00-00-01' }).mac === '00:1A:79:00:00:01');
   ok('no login without a portal address or a MAC', !S._login({ portal: 'p.example', mac: '00:1A:79:00:00:01' }) && !S._login({ portal: 'http://p.example', mac: 'nope' }));
   ok('"/c/" is the box address for /server/load.php', S._apis('http://p.example/stalker_portal/c/')[0] === 'http://p.example/stalker_portal/server/load.php' && S._apis('http://p.example:8080/c/')[0] === 'http://p.example:8080/server/load.php');
+  { const L = S._login({ portal: 'http://p.example:8080/c/', mac: '00:1A:79:00:00:01' });
+    ok('a logo sent as a file name or a path is found on the portal (discussion #248)', S._logoOf(L, '1234.png') === 'http://p.example:8080/stalker_portal/misc/logos/320/1234.png' && S._logoOf(L, '/stalker_portal/misc/logos/320/9.png') === 'http://p.example:8080/stalker_portal/misc/logos/320/9.png' && S._logoOf(L, 'https://x.example/y.png') === 'https://x.example/y.png' && S._logoOf(L, '') === '' && S._logoOf(L, 'not a logo') === '', S._logoOf(L, '1234.png')); }
   ok('a box command to its address', S._linkOf('ffmpeg http://h.example/ch/1?play_token=x') === 'http://h.example/ch/1?play_token=x' && S._linkOf('auto https://h.example/a.m3u8') === 'https://h.example/a.m3u8');
   const F = S._fillStream;
   ok('a link with the channel left out gets it from the command (issue #88)', F('http://h.example/play/live.php?mac=00:1A&stream=&extension=ts&play_token=t', 'ffrt http://localhost/ch/12345_', '9') === 'http://h.example/play/live.php?mac=00:1A&stream=12345&extension=ts&play_token=t');

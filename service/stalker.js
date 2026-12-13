@@ -199,29 +199,29 @@ function channels(L, cb) {
     var gname = {}; (Array.isArray(genres) ? genres : []).forEach(function (g) { if (g && g.id != null) gname[String(g.id)] = String(g.title || g.name || 'Channels'); });
     act(L, { type: 'itv', action: 'get_all_channels' }, function (e2, all) {
       var list = all && Array.isArray(all.data) ? all.data : Array.isArray(all) ? all : null;
-      if (!e2 && list && list.length) return cb(null, shape(list, gname));
+      if (!e2 && list && list.length) return cb(null, shape(list, gname, L));
       var out = [], page = 1;
       (function more() {
         act(L, { type: 'itv', action: 'get_ordered_list', genre: '*', fav: 0, sortby: 'number', p: page }, function (e3, js) {
-          if (e3) return out.length ? cb(null, shape(out, gname)) : cb(e2 || e3);
+          if (e3) return out.length ? cb(null, shape(out, gname, L)) : cb(e2 || e3);
           var d = js && Array.isArray(js.data) ? js.data : [];
           out = out.concat(d);
           var total = +(js && js.total_items) || 0, per = +(js && js.max_page_items) || d.length || 1;
-          if (!d.length || out.length >= total || page * per >= total || page >= 500) return cb(null, shape(out, gname));
+          if (!d.length || out.length >= total || page * per >= total || page >= 500) return cb(null, shape(out, gname, L));
           page++; more();
         });
       })();
     });
   });
 }
-function shape(list, gname) {
+function shape(list, gname, L) {
   var groups = [], gid = {}, chans = [];
   list.forEach(function (c) {
     if (!c || !c.cmd) return;
     var gn = gname[String(c.tv_genre_id)] || 'Channels', g = gid[gn];
     if (!g) { g = gid[gn] = 'k' + hash(gn); groups.push({ id: g, name: gn }); }
     var k = 'k' + hash(String(c.id) + '|' + (c.name || '') + '|' + gn);
-    var ch = { k: k, id: k, n: String(c.name || 'Channel'), g: g, logo: /^https?:/i.test(c.logo || '') ? c.logo : '', num: +c.number || 0,
+    var ch = { k: k, id: k, n: String(c.name || 'Channel'), g: g, logo: logoOf(L, c.logo), num: +c.number || 0,
       epg: String(c.xmltv_id || ''), url: 'stalker:' + String(c.cmd), sid: String(c.id), arch: archDays(c) };
     chans.push(ch);
   });
@@ -253,6 +253,18 @@ var vodMem = {}, VOD_FOR = 3 * 3600e3, PAGES_MAX = 4000;
 function vodOf(L) { var k = keyOf(L); return vodMem[k] || (vodMem[k] = { cats: null, catsAt: 0, lists: {}, cmd: {}, tmp: {}, staticAt: {}, seasonOf: {} }); }
 function when(s) { var t = Date.parse(String(s || '').replace(' ', 'T')); return isNaN(t) ? (+s || 0) : Math.floor(t / 1000); }
 function extOf(cmd) { var m = /\.(mp4|mkv|avi|m4v|mov|ts|m3u8|mpg)(?:[?\s]|$)/i.exec(String(cmd || '')); return m && !/mpg/i.test(m[1]) ? m[1].toLowerCase() : 'mp4'; }
+/* A channel's logo: a whole address, a path on the portal's server, or, as Ministra portals often send it, just
+   the file's name ("1234.png"), which lives in the portal's misc/logos/320 folder (discussion #248: many logos
+   were missing on a portal that sends names only).  The folder sits beside server/load.php, else under
+   /stalker_portal on the portal's server. */
+function logoOf(L, u) {
+  u = String(u || '').trim();
+  if (!u || /^https?:\/\//i.test(u) || /^\/[^\/]/.test(u)) return art(L, u);
+  if (!/^[\w.%-]+\.(png|jpe?g|gif|webp|svg)$/i.test(u) || !L) return '';
+  var s = sessions[keyOf(L)], m = /^(https?:\/\/[^\/]+)/i.exec(L.portal);
+  var base = s && s.api && /\/server\/load\.php$/.test(s.api) ? s.api.replace(/\/server\/load\.php$/, '') : m ? m[1] + '/stalker_portal' : '';
+  return base ? base + '/misc/logos/320/' + u : '';
+}
 // A poster: a whole address, or a path on the portal's own server ("/stalker_portal/screenshots/12.jpg", issue #113).
 function art(L, u) {
   u = String(u || '');
@@ -1071,4 +1083,4 @@ function handle(req, res, ALLOW, log, port) {
   send(res, ALLOW, 404, { error: 'unknown stalker route' });
 }
 
-module.exports = { login: login, channels: channels, expiry: expiry, MODELS: MODELS, _dateOf: dateOf, _findDate: findDate, _wait: function (ms) { return ms; }, handle: handle, _login: login, _apis: apis, _linkOf: linkOf, _fillStream: fillStream, _archDays: archDays, _isHlsLink: isHlsLink, _wholeLinks: wholeLinks, _liveLinks: function () { return liveLinks; }, _vodLinkOf: vodLinkOf, _shapeOf: shapeOf, _onlyShows: onlyShows, _reset: function () { showsNoted = {}; vodMem = {}; progress = {}; } };
+module.exports = { login: login, channels: channels, expiry: expiry, MODELS: MODELS, _dateOf: dateOf, _findDate: findDate, _wait: function (ms) { return ms; }, handle: handle, _login: login, _apis: apis, _linkOf: linkOf, _fillStream: fillStream, _archDays: archDays, _isHlsLink: isHlsLink, _wholeLinks: wholeLinks, _liveLinks: function () { return liveLinks; }, _vodLinkOf: vodLinkOf, _shapeOf: shapeOf, _logoOf: logoOf, _onlyShows: onlyShows, _reset: function () { showsNoted = {}; vodMem = {}; progress = {}; } };
