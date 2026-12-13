@@ -7,6 +7,8 @@ import java.net.Socket
 interface SoundSource {
     /** The samples' byte order on the socket: LG's Sound Share sends big-endian, a box little-endian. */
     val bigEndian: Boolean
+    /** Sound kept waiting on the phone, in ms (PcmPlayer): more where it arrives in bursts. */
+    val cushionMs: Int get() = 50
     /** Called (once) when the TV ends it by itself, with words for the viewer. */
     var onEnded: (String) -> Unit
     /** Starts the sound and returns the connected PCM socket; [say] reports progress.  Throws with words for the viewer. */

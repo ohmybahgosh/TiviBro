@@ -128,9 +128,14 @@ object ListenTap {
                 // Watches the phone's side too: it sends nothing more, so a read that ends means the phone has gone.
                 Thread({ runCatching { while (c.getInputStream().read() >= 0) { } }; runCatching { c.close() } }, "listen-watch").apply { isDaemon = true; start() }
                 /* While nothing plays (a channel changing, a video loading or paused) silence goes out instead, so the
-                   phone keeps playing and never takes the quiet for the box having gone. */
+                   phone keeps playing and never takes the quiet for the box having gone.  Only after a whole second
+                   without sound: the player hands sound over in bursts, and silence slipped in between them made it
+                   choppy. */
+                var heard = System.nanoTime()
                 while (!c.isClosed) {
-                    out.write(queue.poll(40, TimeUnit.MILLISECONDS) ?: SILENCE)
+                    val b = queue.poll(40, TimeUnit.MILLISECONDS)
+                    if (b != null) { out.write(b); heard = System.nanoTime() }
+                    else if (System.nanoTime() - heard > 1_000_000_000L) out.write(SILENCE)
                 }
             } catch (e: Exception) {
                 Log.i(TAG, "the phone stopped listening: ${e.message}")
