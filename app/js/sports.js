@@ -470,6 +470,16 @@ var Sports = (function () {
     var on = all().filter(function (g) { return g.lg === lg && g.teams.length === 2 && g.s >= p.s - 15 * 60000 && g.s < p.e && g.nets.some(function (n) { return squash(n) === net; }); });
     return on.length > 1 ? on : [];
   }
+  /* The one game of games whose two teams a programme's description names, or null (none, or several: a description
+     also names past opponents, "...comes off a 36-10 rout of Dallas", but those rarely make a game on now). */
+  function byDesc(c, p, games) {
+    var d = p.d || (typeof Epg !== 'undefined' && Epg.desc ? Epg.desc(c, p) : '') || '';
+    if (!d || typeof Teams === 'undefined' || !Teams.named) return null;
+    var ids = Teams.named(String(d), c.n, Teams.all(), true).map(function (x) { return x.id; });
+    if (ids.length < 2) return null;
+    var hit = games.filter(function (g) { return g.teams.length === 2 && g.teams.every(function (x) { return x.id && ids.indexOf(x.id) >= 0; }); });
+    return hit.length === 1 ? hit[0] : null;
+  }
   // listingGame's search: the steps above, in order.
   function findListing(c, p, lg) {
     var games = all().filter(function (g) { return g.lg === lg && g.teams.length === 2 && g.s >= p.s - 15 * 60000 && g.s < p.e; });
@@ -486,9 +496,12 @@ var Sports = (function () {
     });
     if (best) return best;
     var net = localNet(c);
-    if (!net) return null;
-    var on = games.filter(function (g) { return g.nets.some(function (n) { return squash(n) === net; }); });
+    var on = net ? games.filter(function (g) { return g.nets.some(function (n) { return squash(n) === net; }); }) : [];
     if (on.length === 1) return on[0];
+    // The description names the game ("The Seahawks host the Giants in NFL regular-season play", FOX 2 Detroit during
+    // FOX's late doubleheader): the one game of those it could be with both its teams named.
+    var told = byDesc(c, p, on.length ? on : games);
+    if (told) return told;
     if (on.length < 2) return null;
     var where = squash(Library.name(c) + ' ' + (Library.groupName ? Library.groupName(c.g) : ''));
     var home = on.filter(function (g) { return g.teams.some(function (t) { var l = squash(t.loc); return l.length > 3 && where.indexOf(l) >= 0; }); });
