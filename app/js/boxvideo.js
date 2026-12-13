@@ -43,7 +43,7 @@ var BoxVideo = (function () {
        dialogue boost has the sound decoded on the box, or with surround to the receiver off.  The player then sends
        the sound through the converter (player.js boxSound). */
     var aud = s.audio || [];
-    if (!att.noSound && s.state === 'ready' && aud.length && !aud.some(function (a) { return a.ok; }) && att.unplayable) {
+    if (!att.noSound && s.state === 'ready' && aud.length && !aud.some(playable) && att.unplayable) {
       att.noSound = true;
       att.unplayable(soundCodec(aud[0].codec), +aud[0].ch || 2);
     }
@@ -51,6 +51,14 @@ var BoxVideo = (function () {
     place();
   }
   // A Media3 sound type as the codec names caps.js and the converter use: 'audio/ac3' -> 'ac3', 'audio/vnd.dts' -> 'dts'.
+  /* A sound track the box can play here: its player says so, and while a phone listens (android/tv ListenTap) it
+     must also be one the box decodes itself, since Dolby passed on to the receiver never reaches the phone (Media3
+     passes it on whatever the sink is told; caps.js unplayable has no passthrough while listening). */
+  function playable(a) {
+    if (!a.ok) return false;
+    if (!(Platform.listening && Platform.listening()) || typeof Caps === 'undefined' || !Caps.unplayable) return true;
+    return !Caps.unplayable(soundCodec(a.codec), +a.ch || 2);
+  }
   function soundCodec(mime) {
     var m = String(mime || '').toLowerCase().replace(/^audio\//, '');
     return m === 'vnd.dts' || m === 'vnd.dts.hd' ? 'dts' : m === 'true-hd' ? 'truehd' : m === 'mp4a-latm' ? 'aac' : m;
