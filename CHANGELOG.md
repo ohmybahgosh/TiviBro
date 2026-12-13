@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] No more short stops on channels whose timestamps skip ahead** (issue #346): some providers' HEVC channels jump a fraction of a second ahead about every 10 seconds, and TiviBro's player stopped the picture for a moment at each one.  It now joins the jumps up as the TV's own player does, so the picture and sound run on smoothly and stay in step.
 - **[All] Channel logos from Stalker portals that send only a file name** (discussion #248): many portals list a logo as "1234.png" or a path on their own server, which TiviBro left blank.  It now finds them in the portal's logo folder.
 
 ## 0.6.0 (alpha 312, 2026-12-13)

@@ -45,6 +45,13 @@ error, and TiviBro closes that player and tries the next one before the report r
 `_onSourceOpen` then went on to announce "updateend" or "sourceopen" on the player that was already closed ("Cannot read
 property 'emit' of null").  Both now check `this._emitter` first.
 
+Small forward jumps in a live channel's timestamps (issue #346): some providers' HEVC channels skip ahead 0.4 to 5 s about
+every 10 s.  The remuxer held the last frame through each jump (and filled the sound with silence), so the picture stopped for
+a moment every time; the app's hop over the gap (player.js hopAhead) still showed a short stop on webOS 6.  `MP4Remuxer.remux`
+now joins up forward jumps of 0.25 to 10 s on live streams (`this._isLive`): it finds them in the video's timestamps and moves
+every later sample of both tracks back by the same amount (`this._tbJ`), as the TV's own player does.  `seek` and
+`insertDiscontinuity` start it over.  Movies keep their timestamps.
+
 Re-apply after upgrading mpegts.js.  `hls.min.js` (1.5.20) is unmodified.
 
 ## qrcode.js

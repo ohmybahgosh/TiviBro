@@ -52,5 +52,25 @@ ok('a 2 s gap is still filled with silence, as before', x.r._audioNextDts > 100 
 
 ok('PATCHES.md tells of the patch', /issue #81/.test(fs.readFileSync(path.join(__dirname, '../../app/vendor/PATCHES.md'), 'utf8')));
 
+/* A live channel whose timestamps skip ahead a little every few seconds (issue #346): remux joins the jump up in
+   both tracks by the same amount, so the picture never holds a frame through it and the sound stays in step.
+   A movie (not live) keeps its timestamps, so seeking still lands where asked. */
+function jumpy(live) {
+  const r = new Remuxer({ isLive: live }), got = { v: [], a: [] };
+  r._dtsBase = 0; r._dtsBaseInited = true; r._onMediaSegment = () => {};
+  r._remuxVideo = (t) => { got.v = got.v.concat(t.samples.map((x) => x.dts)); };
+  r._remuxAudio = (t) => { got.a = got.a.concat(t.samples.map((x) => x.dts)); };
+  const vid = (from, n) => ({ samples: Array.from({ length: n }, (_, k) => ({ dts: from + k * 40, pts: from + k * 40 + 80 })) });
+  const aud = (from, n) => ({ samples: Array.from({ length: n }, (_, k) => ({ dts: from + k * FRAME, pts: from + k * FRAME })) });
+  r.remux(aud(0, 470), vid(0, 250));              // 10 s
+  r.remux(aud(10580, 470), vid(10600, 250));      // skipped 0.6 s ahead
+  return got;
+}
+let j = jumpy(true);
+ok('live: the picture goes on one frame after the jump', j.v[250] === 10000, j.v[250]);
+ok('live: the sound moves back by the same amount', Math.abs(j.a[470] - (10580 - 600)) < 1, j.a[470]);
+j = jumpy(false);
+ok('a movie keeps its timestamps', j.v[250] === 10600 && j.a[470] === 10580, j.v[250] + ' ' + j.a[470]);
+
 console.log(fail ? fail + ' failures' : 'all mpegts timestamp gap tests passed');
 process.exit(fail ? 1 : 0);
