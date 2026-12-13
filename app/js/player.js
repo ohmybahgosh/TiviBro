@@ -2613,7 +2613,9 @@ var Player = (function () {
      the sound decoded on the box (caps.js boxAudio).  Other sound carries on as it is. */
   function listenChanged() {
     if (!cur || typeof BoxVideo === 'undefined' || !BoxVideo.on()) return;
-    var a = String((cur.media && cur.media.audio) || '');
+    // The sound playing now, as the box's player says (its tracks' types), and as the stream's details said.
+    var snap = {}; try { snap = JSON.parse(Platform.box.state() || '{}'); } catch (e) {}
+    var a = String((cur.media && cur.media.audio) || '') + ' ' + (snap.audio || []).filter(function (t) { return t.on; }).map(function (t) { return t.codec; }).join(' ');
     if (!cur.conv && !/ac-?3|ec-?3|eac3|dts|truehd|mlp/i.test(a)) return;
     Log.info('player', 'Listening on a phone ' + (Platform.listening && Platform.listening() ? 'started' : 'ended') + ': the sound set up again');
     if (cur.live && !cur.timeshift) { cur.conv = null; cur.convTried = false; }
