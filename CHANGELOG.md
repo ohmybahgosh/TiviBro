@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Movies and Shows from your provider send watched to Trakt** (issue #401): a movie or an episode watched to the end, or marked watched or not, goes to your Trakt history like My media's do.  It goes by the title's TMDB id, so it works whatever language the provider names it in.
 - **[All] The buffer meter no longer says "most Infinitys"** (discussion #398): with the TV's own player, a live stream could report a buffer with no end.
 - **[All] No more short stops on channels whose timestamps skip ahead** (issue #346): some providers' HEVC channels jump a fraction of a second ahead about every 10 seconds, and TiviBro's player stopped the picture for a moment at each one.  It now joins the jumps up as the TV's own player does, so the picture and sound run on smoothly and stay in step.
 - **[All] Channel logos from Stalker portals that send only a file name** (discussion #248): many portals list a logo as "1234.png" or a path on their own server, which TiviBro left blank.  It now finds them in the portal's logo folder.

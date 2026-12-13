@@ -1576,7 +1576,7 @@ Your libraries, like Plex's: each one is a folder of movies or TV shows on a med
 |---|---|---|
 | **Connect Trakt** | | Shows a code.  On your phone or computer, open **trakt.tv/activate**, sign in and enter it; the TV connects by itself.  In the phone app, select the link to open it.  No password is typed on the TV. |
 | **Sync now**, **Disconnect Trakt** | | Once connected: sync at once (it also syncs every few hours), or sign this TV out. |
-| **Mark as watched on Trakt** | **On** | A movie or episode you finish on My media goes on your Trakt history.  Kept and sent later when Trakt can't be reached. |
+| **Mark as watched on Trakt** | **On** | A movie or episode you finish on My media, or in your provider's Movies and Shows, goes on your Trakt history (marking one watched or not by hand too).  A provider's titles go by their TMDB id, so their names can be in any language.  Kept and sent later when Trakt can't be reached. |
 | **Bring my Trakt history in** | **On** | What you watched in other apps shows as watched here, so Next up and Not watched yet follow along. |
 | *(each list)* | | Its page: **On My media**, **Holds** (movies, TV shows or both, and so its tab), its name, **Refresh now** and **Remove from My media**. |
 | **From your Trakt account** | | Once connected: **Recently watched** and **Your watchlist** (on Home), **Movies Trakt recommends for you** and **Shows Trakt recommends for you**.  One already on My media has a ✓. |

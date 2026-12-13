@@ -211,11 +211,34 @@ var Vod = (function () {
   // clip's last minute.  The one rule for the ✓, Continue watching and where a show opens.
   function finished(pos, dur) { return (U.isWatchedAt || function (p, d) { return d > 0 && (p >= d * 0.9 || p > d - 60); })(pos, dur); }
   // Where playback stopped: finished is watched, part-way is a place to resume, the first 30 s is nothing.
+  // True when this made it watched (it wasn't before): Trakt hears of it once (toTrakt).
   function done(id, pos, dur) {
-    if (!(dur > 60) || (Store.incognito && Store.incognito())) return;      // incognito: no resume point or watched mark
+    if (!(dur > 60) || (Store.incognito && Store.incognito())) return false;      // incognito: no resume point or watched mark
     var r = E().resume;
-    if (finished(pos, dur)) { delete r[id]; seen()[id] = Date.now(); }
-    else if (pos > 30) r[id] = { pos: pos, dur: dur, at: Date.now() };
+    if (finished(pos, dur)) { var was = isWatched(id); delete r[id]; seen()[id] = Date.now(); return !was; }
+    if (pos > 30) r[id] = { pos: pos, dur: dur, at: Date.now() };
+    return false;
+  }
+  /* Watched or not on Trakt too (issue #401: the provider's Movies and Shows never reached it), signed in and with
+     Settings > Online services > Trakt sending watched (trakt.js).  By TMDB id, never the title, so a provider's
+     Portuguese or German names don't matter: a movie's from the provider's details, else TMDB by its name and year;
+     a show's from its details or TMDB (as for its trailer, showTmdbId).  Nothing is sent without one. */
+  function toTrakt(it, on, show) {
+    if (!it || typeof Trakt === 'undefined' || !Trakt.markMovie || !Trakt.connected || !Trakt.connected()) return;
+    if (!it.ep) {
+      movieTmdb(it).then(function (t) {
+        if (t || !Media.guideLookup || !MediaStore.tmdbToken()) return t;
+        // None from the provider: TMDB by the movie's name and year, sure matches only ('strong').
+        var c = typeof Series !== 'undefined' && Series.clean ? Series.clean(it.name) : { t: it.name, y: '' };
+        return Media.guideLookup(c.t, it.year || c.y, 'strong').then(function (r) { var m = /^tmdb:([0-9]+)$/.exec(String(r && r.metadata && r.metadata.id || '')); return m ? m[1] : ''; }, function () { return ''; });
+      }).then(function (t) { if (t) Trakt.markMovie('tmdb:' + t, on); else Log.info('trakt', 'Not sent to Trakt: no TMDB id for the movie "' + it.name + '"'); }, function () {});
+      return;
+    }
+    if (!show || it.season == null || !(+it.num)) return;
+    showTmdbId(show).then(function (id) {
+      var m = /^tmdb:tv:([0-9]+)$/.exec(String(id || ''));
+      if (m) Trakt.markEpisodes(id, [[+it.season, +it.num]], on); else Log.info('trakt', 'Not sent to Trakt: no TMDB id for the show "' + show.name + '"');
+    }, function () {});
   }
   // Marks carry when they were made (older ones are 1), so the Watched shelf can show the newest first.
   function mark(id, on) { delete E().resume[id]; if (on) seen()[id] = Date.now(); else delete seen()[id]; Store.saveEdits(); }
@@ -1635,20 +1658,22 @@ var Vod = (function () {
     if (!tmdbOn()) return Promise.resolve('');
     // Only moving past a show (the list, the home): no new TMDB search for it, just the id already known.
     if (passive && !/^[0-9]+$/.test(String(it.tmdb || '')) && !(typeof Series !== 'undefined' && (Series.show(it.name, it.year, 'strong') || {}).id)) return Promise.resolve('');
-    var p = idFor().then(function (id) {
+    var p = showTmdbId(it).then(function (id) {
       if (!id) { trNote(it.name, 'the provider has none, and TMDB found no show by that name' + (it.year ? ' and year (' + it.year + ')' : '')); return ''; }
       return new Promise(function (res) { MediaMoviePage.trailerFor(/^(tmdb|tvdb):/.test(id) ? id : 'tmdb:tv:' + id, function (t) { if (!t) trNote(it.name, 'the provider has none, and TMDB has no YouTube trailer for ' + id); res(t || ''); }); });
     }).then(function (t) { tmdbTr[k] = t; if (!t && tmdbTrP[k] === p) setTimeout(function () { if (tmdbTrP[k] === p) delete tmdbTrP[k]; }, 600000); return t; }, function () { return ''; });
     p.byId = !!it.tmdb;
     return (tmdbTrP[k] = p);
-    function idFor() {
-      if (/^[0-9]+$/.test(String(it.tmdb || '')) && MediaStore.tmdbToken()) return Promise.resolve('tmdb:tv:' + it.tmdb);
-      var tv = typeof Series !== 'undefined' ? Series.show(it.name, it.year, 'strong') : null;
-      if (tv && tv.id) return Promise.resolve(tv.id);
-      var c = typeof Series !== 'undefined' && Series.clean ? Series.clean(it.name) : { t: it.name, y: '' };
-      if (!c.t || !Media.tvByName) return Promise.resolve('');
-      return Media.tvByName(c.t, it.year || c.y, 'strong').then(function (r) { return (r && r.metadata && r.metadata.id) || ''; }, function () { return ''; });
-    }
+  }
+  /* A provider show's id on TMDB ('tmdb:tv:123', or another source's): the TMDB id in its details, else the show
+     series.js matched, else asked now by name and year.  A promise ('' when none). */
+  function showTmdbId(it) {
+    if (/^[0-9]+$/.test(String(it.tmdb || '')) && MediaStore.tmdbToken()) return Promise.resolve('tmdb:tv:' + it.tmdb);
+    var tv = typeof Series !== 'undefined' ? Series.show(it.name, it.year, 'strong') : null;
+    if (tv && tv.id) return Promise.resolve(tv.id);
+    var c = typeof Series !== 'undefined' && Series.clean ? Series.clean(it.name) : { t: it.name, y: '' };
+    if (!c.t || !Media.tvByName) return Promise.resolve('');
+    return Media.tvByName(c.t, it.year || c.y, 'strong').then(function (r) { return (r && r.metadata && r.metadata.id) || ''; }, function () { return ''; });
   }
   function fetchInfo() {
     var it = itemsVL.current();
@@ -1810,7 +1835,7 @@ var Vod = (function () {
   function play(it, fromStart) {
     var id = idOf(it);
     var r = resumeOf(id), startAt = !fromStart && r && r.pos > 30 && !(U.isWatchedAt || function (p, d) { return d > 0 && (p >= d * 0.9 || p > d - 60); })(r.pos, r.dur) ? r.pos - 5 : 0;
-    var meta = { id: id, media: mediaOf(it), title: it.ep ? (series ? series.name : '') + '   ' + it.label : it.name, sub: it.ep ? '' : it.year || '', item: it, seriesKey: series ? pre(series) + 's' + series.id : null, showTmdb: it.ep && series ? tmdbOf(series.tmdb) : '', showIds: it.ep && series ? showIdsOf(series) : null, p: plOf(it, it.ep ? 'series' : 'movie').id || '', provider: true,
+    var meta = { id: id, media: mediaOf(it), title: it.ep ? (series ? series.name : '') + '   ' + it.label : it.name, sub: it.ep ? '' : it.year || '', item: it, seriesKey: series ? pre(series) + 's' + series.id : null, showTmdb: it.ep && series ? tmdbOf(series.tmdb) : '', showIds: it.ep && series ? showIdsOf(series) : null, show: it.ep ? series : null, p: plOf(it, it.ep ? 'series' : 'movie').id || '', provider: true,
       show: it.ep ? series : null, kind: kind };     // show and kind: to open it again from the box's home screen (boxapp.js)
     // An M3U list's episodes carry their own link, and its movies' links are asked for (Source.movieLink).
     var link = it.ep ? Promise.resolve(it.url || Source.episodeUrl(it.id, it.ext, plOf(it))) : Source.movieLink(it.id, it.ext, plOf(it, 'movie'));
@@ -1824,13 +1849,13 @@ var Vod = (function () {
     if (!playingMeta) return;
     var pos = Player.position, dur = Player.duration;
     // In the credits counts as watched too: webOS may close the app in the background, so stopped() never runs.
-    if (dur > 60) { done(playingMeta.id, pos, dur); if (playingMeta.seriesKey) markShow(playingMeta.seriesKey, playingMeta.item, episodes); Store.saveEdits(); }
+    if (dur > 60) { if (done(playingMeta.id, pos, dur)) toTrakt(playingMeta.item, true, playingMeta.show); if (playingMeta.seriesKey) markShow(playingMeta.seriesKey, playingMeta.item, episodes); Store.saveEdits(); }
   }
   function stopped() {
     if (!playingMeta) return;
     var pos = Player.position, dur = Player.duration;
     if (dur > 60) {
-      done(playingMeta.id, pos, dur);
+      if (done(playingMeta.id, pos, dur)) toTrakt(playingMeta.item, true, playingMeta.show);
       // A show tracks its latest episode too, for Continue watching.
       if (playingMeta.seriesKey) markShow(playingMeta.seriesKey, playingMeta.item, episodes);
       Store.saveEdits();
@@ -1874,7 +1899,7 @@ var Vod = (function () {
   function quickMark(it) {
     if (!it || !(kind === 'movie' || it.ep)) return U.toast('Yellow marks a movie or an episode watched');
     var id = idOf(it), on = !isWatched(id) || !!resumeOf(id);
-    mark(id, on); relist(); if (sp) spDraw();
+    mark(id, on); relist(); if (sp) spDraw(); toTrakt(it, on, series);
     U.toast(on ? 'Marked as watched' : 'Marked as not watched');
   }
   /* Hold OK on a movie or show: play, from the start, trailer, My list, watched, download, details, and the
@@ -1894,12 +1919,12 @@ var Vod = (function () {
       playable ? { label: r ? 'Play from beginning' : 'Play', action: function () { play(it, true); } } : { label: 'Open episodes', action: function () { openSeries(it); } },
       trailerOf(it) && { label: 'Watch the trailer', sub: 'YouTube', action: function () { watchTrailer(trailerOf(it)); } },
       !it.ep && { label: mine ? 'Remove from My list' : 'Add to My list', action: function () { toggleMine(it); } },
-      playable && (r || !w) && { label: 'Mark as watched', action: function () { mark(id, true); relist(); homeChanged(); } },
+      playable && (r || !w) && { label: 'Mark as watched', action: function () { mark(id, true); relist(); homeChanged(); toTrakt(it, true, series); } },
       /* Off Continue watching without marking it watched (rogerinho131, discussion #36: a few titles started just to
          look); on a show, the show's place.  And not watched, also for one part-way through: it starts from the
          beginning next time, as Plex has. */
       r && { label: 'Remove from Continue watching', action: function () { delete E().resume[id]; Store.saveEdits(); relist(); homeChanged(); U.toast(T('Removed from Continue watching')); } },
-      playable && (w || r) && { label: 'Mark unwatched', sub: r && !w ? 'Starts from the beginning next time' : '', action: function () { mark(id, false); relist(); homeChanged(); } },
+      playable && (w || r) && { label: 'Mark unwatched', sub: r && !w ? 'Starts from the beginning next time' : '', action: function () { mark(id, false); relist(); homeChanged(); toTrakt(it, false, series); } },
       // Already downloaded (discussion #36): its copy in Recordings plays from here; one on its way says how far it is.
       dl && dl.status === 'done' && { label: 'Play the downloaded copy', sub: T('in Recordings, no provider connection'), action: function () { Record.watch(dl, false, function () { open(kind, true); }); } },
       dl && dl.status === 'recording' && { label: dl.waiting ? T('Waiting to download') : T('Downloading'), sub: T('in Recordings') },
