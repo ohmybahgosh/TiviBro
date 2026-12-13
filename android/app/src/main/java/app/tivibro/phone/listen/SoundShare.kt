@@ -19,6 +19,7 @@ import android.content.Context
 import android.os.Build
 import app.tivibro.phone.data.TvStore
 import app.tivibro.phone.proto.Tv
+import app.tivibro.phone.proto.TvClient
 import app.tivibro.phone.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -136,16 +137,30 @@ class SoundShare(private val context: Context, private val tv: Tv) {
     // The TV has no soundshare service (an older model) or no such method.
     private fun looksMissing(err: String) = listOf("no such", "unknown method", "service does not exist", "not found", "unsupported").any { err.contains(it, true) }
 
-    // Connects to the TV's PCM port (it may take a moment to open after "RUNNING").
+    /*
+     * Connects to the TV's PCM port.  The TV opens it on its own main address, which is not always the one the phone
+     * talks to: a TV on both Ethernet and Wi-Fi shares on the Ethernet one (a C2, Dec 13).  So it tries the address
+     * the phone knows, then every address TiviBro on the TV reports (/v1/info), until one answers.
+     */
     private suspend fun openPcm(): Socket {
+        val hosts = (listOf(tv.host) + tvAddresses()).distinct()
         var last: Exception? = null
-        repeat(20) {
-            try { return Socket().apply { receiveBufferSize = 64 * 1024; connect(InetSocketAddress(tv.host, PCM_PORT), 3000); soTimeout = 5000 } }
-            catch (e: IOException) { last = e; delay(300) }
+        repeat(8) {
+            for (h in hosts) {
+                try { return Socket().apply { receiveBufferSize = 64 * 1024; connect(InetSocketAddress(h, PCM_PORT), 2000); soTimeout = 5000 } }
+                catch (e: IOException) { last = e }
+            }
+            delay(300)
         }
         // What went wrong, after the plain words (a test build's only window into the phone's side).
         throw IOException(tr("The TV started sharing, but its sound didn't come through.") + "  (" + last?.javaClass?.simpleName + ": " + last?.message + ")")
     }
+
+    // The TV's other addresses, as TiviBro there reports them (none when TiviBro is closed or too old to say).
+    private fun tvAddresses(): List<String> = runCatching {
+        val a = TvClient(tv, 4000).info().optJSONArray("ips") ?: return emptyList()
+        (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() && !it.contains(':') }
+    }.getOrDefault(emptyList())
 
     // While sharing: the TV going back to "IDLE" means it stopped on its own (someone picked another output on the TV).
     private fun watch() = CoroutineScope(Dispatchers.IO).launch {
