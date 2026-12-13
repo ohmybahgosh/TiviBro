@@ -1108,6 +1108,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
   <a href="https://github.com/rogerinho131" title="rogerinho131: 2 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/357815305?v=4&amp;s=96" width="48" height="48" alt="rogerinho131"></a>
   <a href="https://github.com/samneo26" title="samneo26: 2 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/364165754?v=4&amp;s=96" width="48" height="48" alt="samneo26"></a>
   <a href="https://github.com/ValoniMahoni" title="ValoniMahoni: 2 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/149970619?v=4&amp;s=96" width="48" height="48" alt="ValoniMahoni"></a>
+  <a href="https://github.com/andrehfel" title="andrehfel: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/183756142?v=4&amp;s=96" width="48" height="48" alt="andrehfel"></a>
   <a href="https://github.com/bl4xor" title="bl4xor: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/123498914?v=4&amp;s=96" width="48" height="48" alt="bl4xor"></a>
   <a href="https://github.com/doubleraz" title="doubleraz: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/260060622?v=4&amp;s=96" width="48" height="48" alt="doubleraz"></a>
   <a href="https://github.com/m1styrr" title="m1styrr: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/59227760?v=4&amp;s=96" width="48" height="48" alt="m1styrr"></a>
@@ -1126,6 +1127,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
 - **[rogerinho131](https://github.com/rogerinho131)**: 2 ideas and bug reports
 - **[samneo26](https://github.com/samneo26)**: 2 ideas and bug reports
 - **[ValoniMahoni](https://github.com/ValoniMahoni)**: 2 ideas and bug reports
+- **[andrehfel](https://github.com/andrehfel)**: 1 idea or bug report
 - **[bl4xor](https://github.com/bl4xor)**: 1 idea or bug report
 - **[doubleraz](https://github.com/doubleraz)**: 1 idea or bug report
 - **[m1styrr](https://github.com/m1styrr)**: 1 idea or bug report
