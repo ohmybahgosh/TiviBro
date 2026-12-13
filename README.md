@@ -219,14 +219,14 @@ During an NFL or college football game, the info panel shows the down and distan
 
 <img src="docs/screenshots/tv-football-game.png" width="100%" alt="A game's page with the field under the score">
 
+<img src="docs/screenshots/tv-football-cards.png" width="100%" alt="Sports cards with a small field on each live game">
+
 </td>
 <td width="50%" valign="top">
 
 ### 🎧 Listen on your phone, from a box too
 
 **Listen** in the phone app plays the TV's sound on your phone or Bluetooth headphones while the TV stays quiet.  It now works with TiviBro on an Android TV box as well: the box sends what its own player plays, live TV, movies, Plex and the rest, and its sound comes back by itself when the phone goes away.  Pausing stops the phone's sound right away, and it stays in step after.
-
-<img src="docs/screenshots/tv-football-cards.png" width="100%" alt="Sports cards with a small field on each live game">
 
 </td>
 </tr>
