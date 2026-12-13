@@ -2484,5 +2484,8 @@ I18n.add('hr', {
   "The phone's volume buttons set how loud": "Tipke za glasnoću na telefonu određuju jačinu",
   "They come back when you stop": "Vraćaju se kad prestanete",
   "This TV can't share its sound with a phone.": "Ovaj televizor ne može dijeliti zvuk s telefonom.",
-  "This phone's speaker": "Zvučnik ovog telefona"
+  "This phone's speaker": "Zvučnik ovog telefona",
+  "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Zvuk samog uređaja u međuvremenu ostaje isključen.  Dolazi ono što TiviBro reproducira, ne druge aplikacije.",
+  "The box's sound off": "Zvuk uređaja isključen",
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Ovaj TiviBro ne može slati zvuk na telefon.  Ažurirajte ga na uređaju."
 });

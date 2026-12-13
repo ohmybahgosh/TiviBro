@@ -6,7 +6,8 @@
    plays.  The phone plays the raw sound as it comes (PcmPlayer.kt) in a foreground service, so it keeps going with
    the screen off; the notification has Stop.
 
-   Android TV boxes don't have Sound Share; TiviBro there will send its own sound the same way (not done yet). */
+   Android TV boxes don't have Sound Share: TiviBro there sends what its own player plays (BoxShare.kt), the box's
+   own sound off meanwhile. */
 package app.tivibro.phone.listen
 
 import android.app.Notification
@@ -73,7 +74,7 @@ class ListenService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
     private var tv: Tv? = null
-    private var share: SoundShare? = null
+    private var share: SoundSource? = null
     private var player: PcmPlayer? = null
     private var lastStartId = 0       // stopping only ends the service if nothing asked to listen since (stopSelfResult)
     private var wifiLock: WifiManager.WifiLock? = null
@@ -116,7 +117,6 @@ class ListenService : Service() {
         val id = intent?.getStringExtra("tv") ?: return START_NOT_STICKY
         val found = TvStore(this).load().firstOrNull { it.id == id }
         if (found == null) { _ui.value = ListenUi(error = tr("This TV is no longer paired.")); stopSelfResult(startId); return START_NOT_STICKY }
-        if (found.box) { _ui.value = ListenUi(error = tr("Listening on the phone works with LG TVs for now.  Android TV boxes are coming.")); stopSelfResult(startId); return START_NOT_STICKY }
         // Already listening to another TV (or this one again): stop that first.
         if (share != null) release()
         tv = found
@@ -129,13 +129,14 @@ class ListenService : Service() {
 
     // Asks the TV to share its sound, then plays it until stopped.
     private suspend fun run(t: Tv) {
-        val ss = SoundShare(this, t)
+        // An LG TV shares its own sound; on a box, TiviBro sends what its player plays.
+        val ss: SoundSource = if (t.box) BoxShare(t) else SoundShare(this, t)
         share = ss
         ss.onEnded = { why -> scope.launch { if (share === ss) done(why) } }
         try {
             val sock = ss.start { m -> say(m) }
             if (share !== ss) { runCatching { sock.close() }; return }
-            val p = PcmPlayer(sock, bigEndian = true) { e -> scope.launch { if (player != null && e != null) done(tr("The TV's sound stopped coming through.")) } }
+            val p = PcmPlayer(sock, bigEndian = ss.bigEndian) { e -> scope.launch { if (player != null && e != null) done(tr("The TV's sound stopped coming through.")) } }
             player = p
             p.start()
             val out = output()

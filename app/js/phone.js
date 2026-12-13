@@ -637,6 +637,14 @@ var Phone = (function () {
       var at = Log.seq;
       return Diag.report().then(function (r) { var t = r.text || ''; return { text: t.length > 600000 ? t.slice(-600000) : t, seq: at }; });
     },
+    /* Listen on the phone from a box (Platform.listen, android/tv ListenTap): on, the port and one-time token the
+       phone connects with; off, the box's own sound back.  An LG TV shares its sound itself (the phone's SoundShare). */
+    listen: function (a) {
+      if (typeof Platform === 'undefined' || !Platform.listen) throw new Error('This TiviBro can\'t send its sound to a phone.  Update it on the box.');
+      var r = Platform.listen(!!(a && a.on));
+      if (r && r.error) throw new Error(r.error);
+      return r || {};
+    },
     // The subtitles of what plays now, and choosing among them (views.js subsPhone): the phone's subtitle button.
     subs: function (a) { return Views.subsPhone(a || {}); },
     /* The Remote's quick buttons (views.js quickPhone): a press first (in the TV's language, for its toasts), then the

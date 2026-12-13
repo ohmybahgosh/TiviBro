@@ -38,7 +38,7 @@ class ListenTileService : TileService() {
         tile.label = tr("TV sound")
         when {
             ui.on -> { tile.state = Tile.STATE_ACTIVE; sub(tile, if (ui.playing) tr("On this phone") else tr("Starting…")) }
-            tv == null || tv.box -> { tile.state = Tile.STATE_UNAVAILABLE; sub(tile, if (tv == null) tr("Pair a TV in the app") else tr("LG TVs only for now")) }
+            tv == null -> { tile.state = Tile.STATE_UNAVAILABLE; sub(tile, tr("Pair a TV in the app")) }
             else -> { tile.state = Tile.STATE_INACTIVE; sub(tile, tv.name) }
         }
         tile.updateTile()
@@ -48,7 +48,6 @@ class ListenTileService : TileService() {
         app.tivibro.phone.I18n.ensure(this)
         if (ListenService.ui.value.on) { ListenService.stop(this); return }
         val tv = TvStore(this).tileChoice() ?: return
-        if (tv.box) return
         val i = Intent(this, ListenStartActivity::class.java).putExtra("tv", tv.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         // From Android 14 a tile may only open a screen through a PendingIntent.
         if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 3, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
