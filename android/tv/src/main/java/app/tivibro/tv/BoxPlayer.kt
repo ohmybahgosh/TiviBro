@@ -151,10 +151,18 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
                 /* Audio sync (the page's Audio sync, ms, sound later when positive): the picture follows the sound's
                    clock, so the clock is reported that much ahead and the picture shows that much sooner against the
                    sound.  Works for passed-on Dolby too, which the WebView can't play to move. */
-                return if (syncUs == 0L || sink == null) sink else object : ForwardingAudioSink(sink) {
+                /* Listen on the phone too (ListenTap): the media time of the sound going in, and where the box's own
+                   sound is playing, so the copy goes to the phone in step with the picture. */
+                return if (sink == null) sink else object : ForwardingAudioSink(sink) {
+                    override fun handleBuffer(buffer: java.nio.ByteBuffer, presentationTimeUs: Long, encodedAccessUnitCount: Int): Boolean {
+                        ListenTap.inUs = presentationTimeUs
+                        return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+                    }
                     override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
                         val p = super.getCurrentPositionUs(sourceEnded)
-                        return if (p == AudioSink.CURRENT_POSITION_NOT_SET) p else (p + syncUs).coerceAtLeast(0)
+                        if (p == AudioSink.CURRENT_POSITION_NOT_SET) return p
+                        ListenTap.playedUs = p
+                        return if (syncUs == 0L) p else (p + syncUs).coerceAtLeast(0)
                     }
                 }
             }
