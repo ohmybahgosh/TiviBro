@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Where the ball is, on a field, during a football game**: the info panel shows the down and distance, who has the ball, the last play and a field with the ball, the line to gain and the way the offence is going, from ESPN's live board.  The guide's details and the Sports screen's cards show it too.  Settings > Playback > Football field in the info panel turns it off there.
 - **[All] 4K channels start on the Built-in demuxer when it's the chosen Player engine** (issue #405): on a TV in memory-safe mode, channels named 4K or UHD tried the TV's own player first and only played after falling back.  A Player engine set in Settings, or for the channel, now wins.
 - **[All] Movies and Shows from your provider send watched to Trakt** (issue #401): a movie or an episode watched to the end, or marked watched or not, goes to your Trakt history like My media's do.  It goes by the title's TMDB id, so it works whatever language the provider names it in.
 - **[All] The buffer meter no longer says "most Infinitys"** (discussion #398): with the TV's own player, a live stream could report a buffer with no end.

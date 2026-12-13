@@ -1,0 +1,99 @@
+/* Where the ball is, drawn as a field in perspective (as Google shows a football game being played): the two end zones
+   in the teams' colours, striped grass with its yard lines and numbers, the line of scrimmage in blue, the line to gain
+   in yellow, an arrow the way the offence is going and the ball standing on it.  ESPN's situation for the game
+   (sports.js situation) says where; this file only draws it.
+   Three sizes: 'big' in the player's info panel, 'mid' in the guide's details, 'mini' on a Sports card.
+   Shown only while a game is being played and its score isn't hidden (Sports.hidden), and in the info panel unless
+   Settings > Playback turns it off. */
+var Field = (function () {
+  'use strict';
+
+  /* Percent across the drawn field (120 yards, end zones included) for a yard line counted from the left goal. */
+  function x(y) { return 8.3333 + Math.max(0, Math.min(100, y)) * 0.83333; }
+
+  // An ESPN colour ("0076b6") as CSS, or the fallback when it's missing or plain black or white.
+  function colour(t, fb) {
+    var ok = function (c) { return /^[0-9a-f]{6}$/i.test(c || '') && !/^(ffffff|000000)$/i.test(c); };
+    return ok(t.color) ? '#' + t.color : ok(t.alt) ? '#' + t.alt : fb;
+  }
+
+  /* True when there's a field to draw for this game: football being played, ESPN placing the ball, score not hidden. */
+  function has(g) {
+    return !!(g && g.state === 'in' && g.sit && g.teams && g.teams.length === 2 && !(typeof Sports !== 'undefined' && Sports.hidden && Sports.hidden(g)));
+  }
+
+  // One absolutely placed piece of the field: a class and a left position in percent.
+  function piece(cls, left, text) {
+    var d = U.el('div', cls, text);
+    if (left != null) d.style.left = left.toFixed(2) + '%';
+    return d;
+  }
+
+  /* The grass: alternating stripes every ten yards, lines every five, short hash marks for the yards between and,
+     but on the mini card, the yard numbers both ways up as painted on a real field. */
+  function grass(f, size) {
+    var stops = [];
+    for (var k = 0; k < 10; k++) stops.push((k % 2 ? '#33803e ' : '#2b7036 ') + x(k * 10).toFixed(2) + '% ' + x(k * 10 + 10).toFixed(2) + '%');
+    f.style.background = 'linear-gradient(90deg,' + stops.join(',') + ')';
+    for (var y = 5; y < 100; y += 5) f.appendChild(piece('fd-line' + (y === 50 ? ' mid' : y % 10 ? ' five' : ''), x(y)));
+    if (size !== 'mini') for (var h = 1; h < 100; h++) if (h % 5) f.appendChild(piece('fd-hash', x(h)));
+    if (size === 'mini') return;
+    for (var n = 10; n < 100; n += 10) {
+      var v = String(n <= 50 ? n : 100 - n);
+      f.appendChild(piece('fd-num', x(n), v));
+      f.appendChild(piece('fd-num up', x(n), v));
+    }
+  }
+
+  /* The field for game g at a size ('big', 'mid', 'mini'), or null when there's none to draw.  The visitors' end
+     zone is on the left and the home team's on the right, as the guide says the game ("Titans at Lions"). */
+  function el(g, size) {
+    if (!has(g)) return null;
+    var s = g.sit, away = g.teams[0], home = g.teams[1];
+    var at = 100 - s.yl;                                   // from the visitors' goal line (ESPN counts from the home team's)
+    var left = s.homeBall === true;                        // the home team drives toward the visitors' goal, on the left
+    var wrap = U.el('div', 'fd fd-' + (size || 'big'));
+    var f = U.el('div', 'fd-plane');
+    wrap.appendChild(f);
+    grass(f, size);
+    // The red zone: the twenty yards before the goal being attacked, faded toward midfield.
+    if (s.red && s.homeBall != null) f.appendChild(piece('fd-red' + (left ? '' : ' right'), left ? x(0) : x(80)));
+    [[away, 'left'], [home, 'right']].forEach(function (p) {
+      var ez = U.el('div', 'fd-ez ' + p[1]);
+      ez.style.background = colour(p[0], p[1] === 'left' ? '#4b5878' : '#36405c');
+      ez.appendChild(U.el('span', '', String(p[0].name || p[0].abbr || '').toUpperCase()));
+      f.appendChild(ez);
+    });
+    // The line to gain: as far as the distance ahead, at the goal line for "& Goal".
+    if (s.homeBall != null && s.dist) f.appendChild(piece('fd-gain', x(left ? at - s.dist : at + s.dist)));
+    f.appendChild(piece('fd-scrim', x(at)));
+    if (s.homeBall != null) f.appendChild(piece('fd-arrow' + (left ? '' : ' right'), left ? x(at) - 6.6 : x(at) + 0.6));
+    // The ball stands up off the turf (turned back by the field's tilt), with its shadow under it.
+    var b = piece('fd-ball', x(at));
+    b.appendChild(U.el('i', 'fd-shadow'));
+    b.appendChild(U.el('b'));
+    f.appendChild(b);
+    return wrap;
+  }
+
+  /* The words beside the field: "1st & 10 at TEN 11" with who has the ball, or the short form for a card. */
+  function words(g, short) {
+    if (!has(g)) return '';
+    var s = g.sit;
+    if (short) return s.short || s.text;
+    return s.text || s.short;
+  }
+
+  /* The ESPN game a channel's programme is (My teams first, then any game the listing can be told to be), as the
+     guide's details find it: for the info panel, which knows only the channel and its programme on now. */
+  function gameFor(c, p) {
+    if (!c || !p || typeof Sports === 'undefined') return null;
+    var g = typeof Teams !== 'undefined' && Teams.espnOf ? Teams.espnOf(c, p) : null;
+    if (!g && Sports.listingGame) g = Sports.listingGame(c, p);
+    if (!g && Sports.gameOn) g = Sports.gameOn(c);
+    return g || null;
+  }
+
+  return { el: el, has: has, words: words, gameFor: gameFor, _x: x };
+})();
+if (typeof module !== 'undefined') module.exports = Field;

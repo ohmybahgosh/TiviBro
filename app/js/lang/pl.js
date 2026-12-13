@@ -4004,5 +4004,10 @@ I18n.add('pl', {
   "Add to or remove from My list": "Dodaj do Mojej listy lub usuń",
   "Search this kind (movies or shows)": "Szukaj tego rodzaju (filmy lub seriale)",
   "Movies and Shows home": "Start Filmów i seriali",
-  "Movies and Shows lists": "Listy Filmów i seriali"
+  "Movies and Shows lists": "Listy Filmów i seriali",
+  "Football field in the info panel": "Boisko futbolu amerykańskiego w panelu informacji",
+  "During a football game: the down, the last play and where the ball is, drawn on a field.": "Podczas meczu futbolu amerykańskiego: próba, ostatnia akcja i miejsce piłki, narysowane na boisku.",
+  "RED ZONE": "CZERWONA STREFA",
+  "Timeouts": "Przerwy",
+  "{x} ball": "Piłka: {x}"
 });

@@ -81,6 +81,7 @@ var Store = (function () {
     osdOnZap: true,             // info panel when switching channels
     osdMedia: true,             // resolution and player in the info panel
     osdLogo: true,              // the channel's logo before its name in the info panel (discussion #239)
+    osdField: true,             // where the ball is (field.js), in the info panel during a football game
     osdPoster: true,            // the programme's poster in the Up next card of the info panel
     // Settings > Notifications, the switches added with it (undefined also means on).
     convNotice: 'session', playNotice: true, watchNotice: true, missedNotice: true, mediaNewNotice: true, mediaMatchNotice: true, serverTips: true, provNotice: true,

@@ -4071,5 +4071,10 @@ I18n.add('ru', {
   "Add to or remove from My list": "Добавить в Мой список или убрать",
   "Search this kind (movies or shows)": "Поиск этого типа (фильмы или сериалы)",
   "Movies and Shows home": "Главная Фильмов и сериалов",
-  "Movies and Shows lists": "Списки Фильмов и сериалов"
+  "Movies and Shows lists": "Списки Фильмов и сериалов",
+  "Football field in the info panel": "Поле американского футбола в инфопанели",
+  "During a football game: the down, the last play and where the ball is, drawn on a field.": "Во время матча по американскому футболу: попытка, последний розыгрыш и где мяч, на нарисованном поле.",
+  "RED ZONE": "КРАСНАЯ ЗОНА",
+  "Timeouts": "Тайм-ауты",
+  "{x} ball": "Мяч у {x}"
 });

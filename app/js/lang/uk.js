@@ -3991,5 +3991,10 @@ I18n.add('uk', {
   "Add to or remove from My list": "Додати до Мого списку або прибрати",
   "Search this kind (movies or shows)": "Пошук цього типу (фільми чи серіали)",
   "Movies and Shows home": "Головна Фільмів та серіалів",
-  "Movies and Shows lists": "Списки Фільмів та серіалів"
+  "Movies and Shows lists": "Списки Фільмів та серіалів",
+  "Football field in the info panel": "Поле американського футболу в інфопанелі",
+  "During a football game: the down, the last play and where the ball is, drawn on a field.": "Під час матчу з американського футболу: спроба, останній розіграш і де м'яч, на намальованому полі.",
+  "RED ZONE": "ЧЕРВОНА ЗОНА",
+  "Timeouts": "Тайм-аути",
+  "{x} ball": "М'яч у {x}"
 });

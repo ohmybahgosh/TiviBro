@@ -91,6 +91,20 @@ var Sports = (function () {
     if (!id && lg.team !== 'cricket') { var t = Teams.team(lg.team + ':' + o.abbr.toLowerCase()); if (t) id = t.id; }
     return (idCache[key] = id);
   }
+  /* Where the ball is in a football game being played (ESPN's competition.situation, free on the scoreboard): drawn as
+     a field in the info panel, the guide's details and Sports' cards (field.js).  ESPN's yardLine counts from the
+     home team's goal line (checked on live NFL games: DEN at NYJ, "1st & Goal at NYJ 4", is 4; MIA at CHI 30 is 70).
+     null when ESPN says nothing (between quarters, before kickoff) or it isn't football. */
+  function situation(lg, c, teams) {
+    var s = c.situation;
+    if (!s || s.yardLine == null || !/^football\//.test(lg.path || '')) return null;
+    var poss = null;
+    teams.forEach(function (t) { if (s.possession != null && t.eid === String(s.possession)) poss = t; });
+    var lp = s.lastPlay || {};
+    return { yl: +s.yardLine, down: +s.down || 0, dist: +s.distance || 0, text: s.downDistanceText || '', short: s.shortDownDistanceText || '',
+      at: s.possessionText || '', poss: poss ? poss.abbr : '', homeBall: poss ? !!poss.home : null, red: !!s.isRedZone,
+      last: String(lp.text || '').trim(), drive: (lp.drive && lp.drive.description) || '', outs: [num(s.awayTimeouts), num(s.homeTimeouts)] };
+  }
   function game(lg, e) {
     var c = (e.competitions || [])[0] || {}, st = (e.status || c.status || {}), ty = st.type || {};
     var teams = (c.competitors || []).filter(function (t) { return t.team; }).map(function (t) { return team(lg, t); });
@@ -102,7 +116,8 @@ var Sports = (function () {
     // tbd: ESPN has the day but not the time yet (timeValid false: spring training months ahead, set at midnight Eastern).
     return { id: String(e.id), lg: lg.id, s: Date.parse(e.date || c.date) || 0, state: ty.state || 'pre', done: !!ty.completed, tbd: c.timeValid === false,
       detail: ty.shortDetail || ty.detail || '', clock: st.displayClock || '', period: st.period || 0, name: e.name || e.shortName || '',
-      teams: teams, nets: nets, venue: c.venue && c.venue.fullName || '', note: (c.notes || [])[0] && c.notes[0].headline || '' };
+      teams: teams, nets: nets, venue: c.venue && c.venue.fullName || '', note: (c.notes || [])[0] && c.notes[0].headline || '',
+      sit: ty.state === 'in' ? situation(lg, c, teams) : null };
   }
   /* A race weekend (Formula 1, discussion #200): ESPN's event holds each session (practice, qualifying, the sprint,
      the race) as a competition of its own, with its time, state and broadcasters.  One item per session, so the

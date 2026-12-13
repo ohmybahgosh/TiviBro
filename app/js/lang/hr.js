@@ -3991,5 +3991,10 @@ I18n.add('hr', {
   "Add to or remove from My list": "Dodaj u Moj popis ili ukloni",
   "Search this kind (movies or shows)": "Traži ovu vrstu (filmovi ili serije)",
   "Movies and Shows home": "Početna Filmova i serija",
-  "Movies and Shows lists": "Popisi Filmova i serija"
+  "Movies and Shows lists": "Popisi Filmova i serija",
+  "Football field in the info panel": "Teren američkog nogometa na info ploči",
+  "During a football game: the down, the last play and where the ball is, drawn on a field.": "Tijekom utakmice američkog nogometa: down, posljednja akcija i gdje je lopta, nacrtano na terenu.",
+  "RED ZONE": "CRVENA ZONA",
+  "Timeouts": "Time-outi",
+  "{x} ball": "Lopta: {x}"
 });

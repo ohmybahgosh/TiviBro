@@ -4004,5 +4004,10 @@ I18n.add('nl', {
   "Add to or remove from My list": "Toevoegen aan Mijn lijst of verwijderen",
   "Search this kind (movies or shows)": "Dit soort zoeken (films of series)",
   "Movies and Shows home": "Startpagina van Films en Series",
-  "Movies and Shows lists": "Lijsten van Films en Series"
+  "Movies and Shows lists": "Lijsten van Films en Series",
+  "Football field in the info panel": "American football-veld in het infopaneel",
+  "During a football game: the down, the last play and where the ball is, drawn on a field.": "Tijdens een American football-wedstrijd: de down, de laatste speelactie en waar de bal ligt, getekend op een veld.",
+  "RED ZONE": "RED ZONE",
+  "Timeouts": "Time-outs",
+  "{x} ball": "{x} aan de bal"
 });

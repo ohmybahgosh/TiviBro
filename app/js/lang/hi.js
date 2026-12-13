@@ -3991,5 +3991,10 @@ I18n.add('hi', {
   "Add to or remove from My list": "मेरी लिस्ट में जोड़ें या हटाएं",
   "Search this kind (movies or shows)": "इस तरह में खोजें (फ़िल्में या शो)",
   "Movies and Shows home": "फ़िल्में और शो का होम",
-  "Movies and Shows lists": "फ़िल्में और शो की लिस्ट"
+  "Movies and Shows lists": "फ़िल्में और शो की लिस्ट",
+  "Football field in the info panel": "जानकारी पैनल में अमेरिकी फ़ुटबॉल का मैदान",
+  "During a football game: the down, the last play and where the ball is, drawn on a field.": "अमेरिकी फ़ुटबॉल मैच के दौरान: डाउन, आख़िरी प्ले और गेंद कहाँ है, मैदान पर दिखाया गया।",
+  "RED ZONE": "रेड ज़ोन",
+  "Timeouts": "टाइमआउट",
+  "{x} ball": "गेंद {x} के पास"
 });

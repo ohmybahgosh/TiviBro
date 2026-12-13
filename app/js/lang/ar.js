@@ -3991,5 +3991,10 @@ I18n.add('ar', {
   "Add to or remove from My list": "إضافة إلى قائمتي أو إزالة منها",
   "Search this kind (movies or shows)": "البحث في هذا النوع (أفلام أو مسلسلات)",
   "Movies and Shows home": "رئيسية أفلام ومسلسلات",
-  "Movies and Shows lists": "قوائم أفلام ومسلسلات"
+  "Movies and Shows lists": "قوائم أفلام ومسلسلات",
+  "Football field in the info panel": "ملعب كرة القدم الأمريكية في لوحة المعلومات",
+  "During a football game: the down, the last play and where the ball is, drawn on a field.": "أثناء مباراة كرة قدم أمريكية: المحاولة وآخر لعبة ومكان الكرة، مرسومة على ملعب.",
+  "RED ZONE": "المنطقة الحمراء",
+  "Timeouts": "الأوقات المستقطعة",
+  "{x} ball": "الكرة مع {x}"
 });

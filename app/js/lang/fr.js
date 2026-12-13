@@ -3233,5 +3233,10 @@ I18n.add('fr', {
   "Add to or remove from My list": "Ajouter à Ma liste ou retirer",
   "Search this kind (movies or shows)": "Rechercher ce type (films ou séries)",
   "Movies and Shows home": "Accueil de Films et séries",
-  "Movies and Shows lists": "Listes de Films et séries"
+  "Movies and Shows lists": "Listes de Films et séries",
+  "Football field in the info panel": "Terrain de football américain dans le panneau d'infos",
+  "During a football game: the down, the last play and where the ball is, drawn on a field.": "Pendant un match de football américain : le down, la dernière action et la position du ballon, dessinés sur un terrain.",
+  "RED ZONE": "ZONE ROUGE",
+  "Timeouts": "Temps morts",
+  "{x} ball": "Ballon à {x}"
 });

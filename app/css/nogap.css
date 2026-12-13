@@ -123,3 +123,5 @@
 .nogap #viewLive.bar .group-bar > * + *{margin-left:14px}
 .nogap #viewLive.bar .gb-prev > * + *,.nogap #viewLive.bar .gb-next > * + *{margin-left:12px}
 .nogap #viewLive.bar .gb-cur > * + *{margin-left:12px}
+.nogap .osd-game > * + *{margin-left:28px}
+.nogap .gd-field > * + *{margin-top:8px}

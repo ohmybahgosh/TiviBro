@@ -1824,6 +1824,31 @@ var Views = (function () {
     im.onload = function () { if (!im._bad && im.getAttribute('src') === want) show(true); };
     im.src = want;
   }
+  /* The game strip under the programme (field.js): during a football game ESPN is following, the down and distance,
+     who has the ball and the last play, with the field beside them.  c and p: the channel and its programme on now,
+     watched live; null hides it, as does Settings > Playback > Football field in the info panel.  The game's
+     league is read again when what's loaded is older than half a minute, and the panel drawn again then. */
+  function osdGame(c, p) {
+    var box = $('osdGame'); if (!box) return;
+    var g = c && p && Store.settings.osdField !== false && typeof Field !== 'undefined' ? Field.gameFor(c, p) : null;
+    if (g && g.state === 'in' && Sports.refreshToday && !osdGame.asked) {
+      osdGame.asked = true;
+      Sports.refreshToday([g.lg], false).then(function () { osdGame.asked = false; });
+    }
+    var f = g && Field.el(g, 'big');
+    box.innerHTML = '';
+    box.classList.toggle('hidden', !f);
+    if (!f) return;
+    var s = g.sit, say = U.el('div', 'og-say'), down = U.el('div', 'og-down', Field.words(g));
+    if (s.red) down.appendChild(U.el('span', 'og-red', T('RED ZONE')));
+    say.appendChild(down);
+    var a = g.teams[0], b = g.teams[1];
+    var outs = s.outs && s.outs[0] != null ? '   ·   ' + T('Timeouts') + ' ' + a.abbr + ' ' + s.outs[0] + ', ' + b.abbr + ' ' + s.outs[1] : '';
+    if (s.poss) say.appendChild(U.el('div', 'og-sub', T('{x} ball', { x: s.poss }) + outs));
+    if (s.last) say.appendChild(U.el('div', 'og-last', s.last));
+    box.appendChild(say);
+    box.appendChild(f);
+  }
   /* The chip that says dialogue boost, night mode or even volume is on (dialog.js), in place of a message on every
      channel change: in the info panel's top row, and in the number shown while zapping when the panel is off. */
   var FX_ICON = '<svg viewBox="0 0 22 18" aria-hidden="true"><path d="M2 7v4M6 4v10M10 1v16M14 5v8M18 7v4"/></svg>';
@@ -1878,12 +1903,13 @@ var Views = (function () {
       } else { $('osdNow').textContent = Search.extra(c) || (nn && !Library.noGuide(c) ? T('No guide information') : ''); $('osdBar').style.width = '0'; }
       osdLive(isLive, nn);
       osdPoster(isLive ? c : null, nn && nn.next);
+      osdGame(isLive ? c : null, nn && nn.now);
       osdFx($('osdFx'));
       // Behind live (live pause's copy on the drive, or a channel's own window): how far, and where in what's kept.
       if (win) $('osdNow').textContent = T('{t} behind live', { t: fmtDur(win.behind) }) + (Player.paused ? '   ·   ' + T('paused') : '') + (nn && nn.now ? '   ·   ' + nn.now.t : '');
       drawTimeline(c === playing ? timeline() : null);
     }
-    if (mode !== 'live') { drawTimeline(null); osdLive(false, null); osdPoster(null, null); osdFx($('osdFx')); }
+    if (mode !== 'live') { drawTimeline(null); osdLive(false, null); osdPoster(null, null); osdGame(null, null); osdFx($('osdFx')); }
     // Another channel while the full panel is up: its own pills.
     if (o.classList.contains('more') && oa && playing && oa.k !== playing.k) osdActs();
     osdLegend();
@@ -4863,6 +4889,7 @@ var Guide = (function () {
      and what the preview window shows. */
   function drawDetail() {
     detail.innerHTML = '';
+    detail.classList.remove('has-field');
     var c = zone === 'grid' || list.length ? list[sel] : null;
     previewIdle(c);
     var pv = previewing();
@@ -4903,6 +4930,10 @@ var Guide = (function () {
     // A game of a team you follow (My teams): what ESPN says of it, the score while it's on, and its real start.
     var eg = gameOf(c, h.p);
     if (eg) { var m4 = U.el('div', 'gd-meta gd-espn'); m4.textContent = espnLine(eg, h.p); detail.appendChild(m4); }
+    // A football game being played: where the ball is, on a field (field.js), with the down and distance.
+    var fd = eg && typeof Field !== 'undefined' ? Field.el(eg, 'mid') : null;
+    detail.classList.toggle('has-field', !!fd);
+    if (fd) { var fr = U.el('div', 'gd-field'); fr.appendChild(fd); fr.appendChild(U.el('span', '', Field.words(eg))); detail.appendChild(fr); }
     // A movie (movies.js, TMDB): its poster at the right, a line with the year, genres and rating, and
     // TMDB's plot when the guide has little to say.
     var mv = h.p && typeof Movies !== 'undefined' ? Movies.of(c, h.p) : null, gd = h.p ? Epg.desc(c, h.p) : '';

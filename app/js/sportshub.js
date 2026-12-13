@@ -24,7 +24,7 @@ var SportsHub = (function () {
   /* ---------- what's in the rows (Sports.rows) ---------- */
   function mine(g) { return Sports.follows(g); }
   function data() { return Sports.rows(T); }
-  function signature(rs) { return rs.map(function (r) { return r.id + ':' + r.items.map(function (g) { return g.id + g.state + g.detail + (Sports.hidden(g) ? 'H' : '') + g.teams.map(function (t) { return t.score; }).join('-') + '#' + Sports.channels(g).length + ((recOf(g, Sports.channels(g)) || {}).status || ''); }).join(','); }).join('|'); }
+  function signature(rs) { return rs.map(function (r) { return r.id + ':' + r.items.map(function (g) { return g.id + g.state + g.detail + (g.sit ? g.sit.text + g.sit.yl : '') + (Sports.hidden(g) ? 'H' : '') + g.teams.map(function (t) { return t.score; }).join('-') + '#' + Sports.channels(g).length + ((recOf(g, Sports.channels(g)) || {}).status || ''); }).join(','); }).join('|'); }
 
   /* ---------- cards ---------- */
   function teamRow(g, t, o) {
@@ -102,6 +102,9 @@ var SportsHub = (function () {
     var rr = recOf(g, cs);
     if (rr) { var rb = U.el('span', 'sp-recb' + (rr.status === 'recording' ? ' on' : '')); rb.appendChild(U.el('i')); rb.appendChild(document.createTextNode(rr.status === 'recording' ? T('REC') : T('RECORDING SET'))); el.appendChild(rb); }
     if (g.teams.length === 2) { el.appendChild(teamRow(g, g.teams[0], g.teams[1])); el.appendChild(teamRow(g, g.teams[1], g.teams[0])); }
+    // A football game being played: a small field under the teams (field.js), and the down beside the clock.
+    var fd = typeof Field !== 'undefined' ? Field.el(g, 'mini') : null;
+    if (fd) { el.classList.add('has-field'); el.appendChild(fd); }
     else {
       el.appendChild(U.el('div', 'sp-event', RAW(g.name)));
       // A race weekend's session (sports.js race): which one, then its first three once it has run.
@@ -113,7 +116,7 @@ var SportsHub = (function () {
     var meta = U.el('div', 'sp-meta');
     if (g.state === 'in') meta.appendChild(U.el('span', 'sp-live', T('LIVE')));
     if (r.id === 'mine' || r.id === 'live' || r.id === 'recent') { var L = Sports.league(g.lg); meta.appendChild(U.el('span', 'sp-lg', L.short || L.name)); }
-    meta.appendChild(U.el('span', 'sp-st', cardWhen(g)));
+    meta.appendChild(U.el('span', 'sp-st', cardWhen(g) + (fd && Field.words(g, true) ? '  ·  ' + Field.words(g, true) : '')));
     var ch = U.el('span', 'sp-ch' + (best ? '' : ' none'));
     if (best) { ch.appendChild(U.el('i', 'sp-dot')); ch.appendChild(U.el('em', '', RAW(Library.name(best.c)) + (cs.length > 1 ? '  +' + (cs.length - 1) : ''))); }
     else if (g.state !== 'post') ch.appendChild(U.el('em', '', g.nets.length ? RAW(g.nets[0]) + ' · ' + T('not on your channels') : T('not on your channels')));
