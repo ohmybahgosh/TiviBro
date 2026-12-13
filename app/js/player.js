@@ -1992,9 +1992,11 @@ var Player = (function () {
     if (cur.live && !cur.timeshift && !cur.tshift && channelEngine(ch) === 'native' && !syncing() && !boxOn()) { Log.info('player', 'The TV\'s own player, as chosen for this channel'); useEngine('native'); }
     /* A 4K channel on a TV in memory-safe mode (issue #309: a 1 GB TV closed as "RELAX ᵁᴴᴰ 3840P" started): the TV's
        own player, whose picture stays in the decoder's memory instead of the page's.  Not when a player was chosen for
-       the channel, audio sync needs TiviBro's, or another player is what played it before; one that fails on the TV's
-       still falls back as usual, and what plays it then is remembered. */
-    else if (cur.live && !cur.timeshift && !cur.tshift && !channelEngine(ch) && memSafe() && uhdName(ch) && !syncing() && !boxOn() && st0Kind() !== 'native' && !learntOther(ch)) { Log.info('player', 'A 4K channel on a TV short of memory: starting with the TV\'s own player'); useEngine('native'); }
+       the channel, Settings' Player engine is set to the Built-in demuxer (issue #405: every 4K channel still went
+       to the TV's player first and only played after falling back), audio sync needs TiviBro's, or another player
+       is what played it before; one that fails on the TV's still falls back as usual, and what plays it then is
+       remembered. */
+    else if (cur.live && !cur.timeshift && !cur.tshift && !channelEngine(ch) && Store.settings.engine !== 'mse' && memSafe() && uhdName(ch) && !syncing() && !boxOn() && st0Kind() !== 'native' && !learntOther(ch)) { Log.info('player', 'A 4K channel on a TV short of memory: starting with the TV\'s own player'); useEngine('native'); }
     // The player this channel starts on (its chosen format, or what played it before): Try again starts there too.
     cur.firstKind = cur.forceKind || null;
     // Movies, episodes and My media files: is the sound one this TV plays?  (convert.js)

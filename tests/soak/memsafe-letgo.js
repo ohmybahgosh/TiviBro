@@ -29,6 +29,13 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await ev(() => { const c = Object.assign({}, Library.channels(Library.ALL)[1]); c.n = 'RELAX ᵁᴴᴰ 3840P'; c.k = 'uhdtest'; Views.startChannel(c, false); }); await w(2500);
   const l2 = await ev(() => Log.lines ? Log.lines().slice(-40).join('\n') : (Log.text ? Log.text() : ''));
   ok('a 4K channel starts on the TV\'s own player', /A 4K channel on a TV short of memory/.test(l2) && /with native engine/.test(l2), l2.slice(-600));
+  // Issue #405: the Built-in demuxer chosen in Settings' Player engine wins over the 4K rule.
+  await ev(() => { Store.settings.engine = 'mse'; Store.saveSettings(); });
+  await ev(() => { const c = Object.assign({}, Library.channels(Library.ALL)[3]); c.n = 'Be-in Sport 2 4K'; c.k = 'uhdtest3'; Views.startChannel(c, false); }); await w(2500);
+  const l4 = await ev(() => Log.lines ? Log.lines().slice(-20).join('\n') : (Log.text ? Log.text() : ''));
+  const l4b = l4.split('Be-in Sport 2 4K').slice(1).join('');
+  ok('...unless the Player engine is the Built-in demuxer', !/A 4K channel on a TV short of memory/.test(l4b) && !/with native engine/.test(l4b), l4.slice(-500));
+  await ev(() => { Store.settings.engine = 'auto'; Store.saveSettings(); });
   await ev(() => { Store.settings.memSafe = 'off'; Store.saveSettings(); });
   await ev(() => { const c = Object.assign({}, Library.channels(Library.ALL)[2]); c.n = 'Movies 4K'; c.k = 'uhdtest2'; Views.startChannel(c, false); }); await w(2000);
   const l3 = await ev(() => Log.lines ? Log.lines().slice(-20).join('\n') : (Log.text ? Log.text() : ''));

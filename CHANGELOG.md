@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] 4K channels start on the Built-in demuxer when it's the chosen Player engine** (issue #405): on a TV in memory-safe mode, channels named 4K or UHD tried the TV's own player first and only played after falling back.  A Player engine set in Settings, or for the channel, now wins.
 - **[All] Movies and Shows from your provider send watched to Trakt** (issue #401): a movie or an episode watched to the end, or marked watched or not, goes to your Trakt history like My media's do.  It goes by the title's TMDB id, so it works whatever language the provider names it in.
 - **[All] The buffer meter no longer says "most Infinitys"** (discussion #398): with the TV's own player, a live stream could report a buffer with no end.
 - **[All] No more short stops on channels whose timestamps skip ahead** (issue #346): some providers' HEVC channels jump a fraction of a second ahead about every 10 seconds, and TiviBro's player stopped the picture for a moment at each one.  It now joins the jumps up as the TV's own player does, so the picture and sound run on smoothly and stay in step.
