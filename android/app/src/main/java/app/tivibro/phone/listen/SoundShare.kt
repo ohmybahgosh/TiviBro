@@ -138,11 +138,13 @@ class SoundShare(private val context: Context, private val tv: Tv) {
 
     // Connects to the TV's PCM port (it may take a moment to open after "RUNNING").
     private suspend fun openPcm(): Socket {
-        repeat(12) {
-            try { return Socket().apply { connect(InetSocketAddress(tv.host, PCM_PORT), 2000); soTimeout = 5000; receiveBufferSize = 64 * 1024 } }
-            catch (_: IOException) { delay(250) }
+        var last: Exception? = null
+        repeat(20) {
+            try { return Socket().apply { receiveBufferSize = 64 * 1024; connect(InetSocketAddress(tv.host, PCM_PORT), 3000); soTimeout = 5000 } }
+            catch (e: IOException) { last = e; delay(300) }
         }
-        throw IOException(tr("The TV started sharing, but its sound didn't come through."))
+        // What went wrong, after the plain words (a test build's only window into the phone's side).
+        throw IOException(tr("The TV started sharing, but its sound didn't come through.") + "  (" + last?.javaClass?.simpleName + ": " + last?.message + ")")
     }
 
     // While sharing: the TV going back to "IDLE" means it stopped on its own (someone picked another output on the TV).
@@ -167,8 +169,9 @@ class SoundShare(private val context: Context, private val tv: Tv) {
             val dp = JSONObject().put("deviceParam", JSONObject().put("key", key))
             runCatching { if (!s.closed) s.request(SS + "stopStreamOut", dp) }
             val back = prefs().getString("out_" + tv.id, null) ?: "tv_speaker"
-            repeat(2) { round ->
-                if (round == 1) delay(5500)
+            // Now, then as the TV's own fall-back lands (seconds later, longer when its service is slow to quit).
+            for (wait in longArrayOf(0, 5_500, 10_000, 15_000)) {
+                delay(wait)
                 val now = runCatching { s.request("ssap://com.webos.service.apiadapter/audio/getSoundOutput").optString("soundOutput") }.getOrDefault("?")
                 if (now in SHARE_OUTPUTS && back !in SHARE_OUTPUTS) runCatching { s.request("ssap://audio/changeSoundOutput", JSONObject().put("output", back)) }
             }
