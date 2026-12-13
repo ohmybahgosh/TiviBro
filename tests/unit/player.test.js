@@ -1022,6 +1022,22 @@ ok('other files play directly, without subtitle extraction', mp4.calls.length ==
   ok('home Plex server: the usual prebuffer', !/prebuffer 8s/.test(startLog(t)), startLog(t));
 }
 
+// ---- a far Plex server's movie: the refill after a seek (Skip intro) stays on the TV player; a real run dry goes to the helper ----
+const pFar = (async () => {
+  const tick = () => new Promise(r => setImmediate(r));
+  // The plan at the start plays the file as it is; the helper's (spoolFar) is only counted.
+  let planned = 0;
+  const conv = { on: () => true, plan: (o) => { if (!o.spool) return Promise.resolve(null); planned++; return new Promise(() => {}); }, noAc3: () => false };
+  const f = setup({ convert: conv });
+  f.P.play({ n: 'Far film', url: 'http://p/plex/k/library/parts/1/file.mkv' }, { live: false, startAt: 0, meta: { plex: true, farServer: true } });
+  await tick(); await tick();
+  f.feed(0, 30); f.run(3000);
+  f.P.seekTo(200); f.run(3000);
+  ok('far Plex server: an empty buffer right after a seek is the seek\'s refill, not the helper\'s turn', f.logs.some(l => /^Start "Far film"/.test(l)) && !f.logs.some(l => /Ran dry on a far server/.test(l)) && planned === 0, f.logs.slice(-4).join(' | '));
+  f.feed(200, 240); f.run(60000);
+  ok('...a movie that runs dry well after the seek still goes through the helper', f.logs.some(l => /Ran dry on a far server/.test(l)) && planned === 1, f.logs.slice(-4).join(' | '));
+})();
+
 // ---- live pause's buffer plays on the HLS player even with the Player set to the TV's own (issue #180) ----
 {
   t = setup({ settings: { engine: 'native' } });
@@ -1094,7 +1110,7 @@ ok('other files play directly, without subtitle extraction', mp4.calls.length ==
   ok('issue #226: just after the movie it waits on HLS, no other player', starts.length > 1 && starts.every(l => / with hls engine/.test(l)) && tm.logs.some(l => /waiting for it to let the movie go/.test(l)), starts.join(' | '));
 }
 
-p152.then(() => {
+Promise.all([p152, pFar]).then(() => {
   if (fail) { console.log(fail + ' player test(s) failed'); process.exit(1); }
   console.log('all player tests passed');
 });

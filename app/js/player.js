@@ -1754,7 +1754,7 @@ var Player = (function () {
     if (video.seeking) {
       if (!st.seekSince) st.seekSince = now;
       if (now - st.seekSince < 15000) { st.lastMove = now; return; }
-    } else st.seekSince = 0;
+    } else { if (st.seekSince) st.seekDone = now; st.seekSince = 0; }
 
     /* 2b. A hole or a timestamp jump right ahead while it plays: hop it before the picture stops.  Waiting for the
        stall below froze the picture for most of a second at each one, a hiccup every 10 to 20 s on a provider whose
@@ -1855,8 +1855,11 @@ var Player = (function () {
       var gap = nextRangeStart();
       if (gap > 0) { st.arr = null; Log.debug('player', 'Jumped a ' + (gap - t).toFixed(2) + 's gap in the buffer'); video.currentTime = gap + 0.05; st.lastMove = now; return; }
     }
-    // Ran dry: start a proper refill instead of stutter-playing.  A far Plex server's movie: through the helper instead.
-    if (stuck > 600 && ahead < 0.3 && spoolFar(myToken)) return;
+    /* Ran dry: start a proper refill instead of stutter-playing.  A far Plex server's movie: through the helper instead,
+       but not in the first 10 s after a seek, when an empty buffer is the TV player fetching the new spot (Skip intro
+       on a C2 went to the helper a second after the jump, then the converter, then back: about 15 s of waiting). */
+    var justSeeked = st.seekDone && now - st.seekDone < 10000;
+    if (stuck > 600 && ahead < 0.3 && !justSeeked && spoolFar(myToken)) return;
     if (stuck > 600 && ahead < 0.3) {
       st.refilling = true; st.refillSince = now; st.refills = (st.refills || 0) + 1; st.arr = null;
       if (cur.live && !cur.timeshift && window.PlayMemo) PlayMemo.ranDry(memoHost());
@@ -2468,7 +2471,7 @@ var Player = (function () {
     if (!playing()) { cur.startAt = t; return; }        // reconnecting: the new connection starts there
     // Converted sound is a stream: a new conversion from there.
     if (cur.conv) { cur.startAt = Math.max(0.1, t); cur.retries = 0; Log.info('player', 'Seek to ' + Math.round(t) + 's: restarting the converted stream there'); start(token); return; }
-    if (st) st.lastMove = Date.now();
+    if (st) { st.lastMove = Date.now(); st.seekDone = st.lastMove; }      // what follows is the seek's refill (spoolFar)
     video.currentTime = t;
     if (eng && eng.reanchor) eng.reanchor();
   }
