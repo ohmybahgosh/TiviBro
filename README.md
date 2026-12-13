@@ -57,6 +57,11 @@
 > **Looking for TiviMate on an LG TV?**  TiviMate is Android only, so it can't run on webOS.  TiviBro is the webOS IPTV player built to feel like it: a guide-first layout, catch-up, your own groups and clean channel names, set up from your phone.  **Now on Android TV, Google TV and Fire TV too**, with the same features free and the box's own player for Dolby, DTS and HDR.  **TiviBro does not provide any channels, streams or playlists:** you bring your own legal subscription.
 
 > [!TIP]
+> **🏈 New in alpha 313: see where the ball is during a football game.**  The info panel, the guide, the Sports cards and each game's page draw the field in 3D: the line of scrimmage, the line to gain, which way the offence is going and a football by the team that has it, with the down, distance and last play.  It waits about 75 seconds behind ESPN on the channel you watch, so it never shows a play before your stream does.  Free, from ESPN's live board, for the NFL and college football.  [See it](#new-lately).
+>
+> **🎧 Listen on your phone now works with Android TV boxes too**: the box's sound plays on your phone or Bluetooth headphones while the box goes quiet.
+
+> [!TIP]
 > **🎉 New in alpha 278: TiviBro for Android TV, Google TV and Fire TV.**  The full TiviBro on a box, free, with the box's own player (Dolby, Atmos, DTS and TrueHD to your receiver, HDR and Dolby Vision, matching the frame rate) and Multiview with up to four live videos.  On a Fire TV, type `tivibro.app/tv` into Downloader.  [How to install](#android-tv-google-tv-and-fire-tv).  It's the first release for boxes, so expect some bugs, and please report them from **Settings > System > Report a problem** on the box.
 
 <a id="moving-from-an-lg-tv-to-a-box"></a>
@@ -200,9 +205,31 @@ It works the other way round too, and between two boxes or two TVs.
 </table>
 
 <a id="new-lately"></a>
-## New lately: profiles, Multiview for four, bigger text and Google Play
+## New lately: the football field, profiles, Multiview for four and Google Play
+
+<p align="center"><img src="docs/screenshots/tv-football-field.png" width="100%" alt="The info panel during a football game: the down and distance, who has the ball, the last play and the field in 3D"></p>
 
 <table>
+<tr>
+<td width="50%" valign="top">
+
+### 🏈 Where the ball is, live
+
+During an NFL or college football game, the info panel shows the down and distance, who has the ball, the last play and the field: both end zones in the teams' colours, the line of scrimmage in blue, the line to gain in yellow, the drive's arrow and the ball.  The guide's details, the Sports cards and a game's page show it too, with a football by the team that has the ball.  On the channel you watch it all runs about 75 seconds behind ESPN, so the field never gets ahead of your picture.  Listings find their game by both teams' names, a local station's network and city, or its description, and **Hold OK > Which game is this?** settles the rest.  Settings > Playback turns it off in the info panel.
+
+<img src="docs/screenshots/tv-football-game.png" width="100%" alt="A game's page with the field under the score">
+
+</td>
+<td width="50%" valign="top">
+
+### 🎧 Listen on your phone, from a box too
+
+**Listen** in the phone app plays the TV's sound on your phone or Bluetooth headphones while the TV stays quiet.  It now works with TiviBro on an Android TV box as well: the box sends what its own player plays, live TV, movies, Plex and the rest, and its sound comes back by itself when the phone goes away.  Pausing stops the phone's sound right away, and it stays in step after.
+
+<img src="docs/screenshots/tv-football-cards.png" width="100%" alt="Sports cards with a small field on each live game">
+
+</td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
