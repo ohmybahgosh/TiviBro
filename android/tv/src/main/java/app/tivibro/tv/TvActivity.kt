@@ -38,6 +38,9 @@ class TvActivity : Activity() {
         super.onCreate(savedInstanceState)
         // On while TiviBro starts; then the page says (Bridge.keepAwake, app/js/awake.js).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        /* A test build (a version with "-dev"): its page can be inspected over adb (chrome://inspect), as a debug build's
+           can.  Releases never. */
+        if (runCatching { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() }.getOrDefault("").contains("-dev")) WebView.setWebContentsDebuggingEnabled(true)
         web = WebView(this)
         /* Black from the start, as BoxPlayer.stop leaves it: a WebView's own background is white, and the first channel
            after a fresh launch (BoxPlayer.open adding the picture's SurfaceView under it) could flash that white for a
