@@ -4,14 +4,18 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 312, 2026-12-13)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 312
+
 - **[All] Choose what each button does in Movies and Shows** (discussion #36): Settings > Remote and buttons has the Movies and Shows home and its lists, each button and its hold, as the player and the guide have.  Options, All categories, the home, Watched, My list, Search, Settings and the other screens can go on any button, also the Menu and star buttons of a box remote.  Out of the box they do what they always did.
 - **[All] A Watched shelf in Movies and Shows** (discussion #36): the movies you've watched and the shows you've been watching, the latest first.  Move or hide it with Order and shelves.
 
 ## 0.6.0 (alpha 311, 2026-12-13)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 311
+### In alpha 311
 
 - **[Phone app] Listen on this phone: the LG TV's sound on your phone or Bluetooth headphones**, like LG's ThinQ app.  All of the TV's sound plays on the phone while the TV's speakers stay quiet, so channel changes, the guide and Plex carry on without a gap.  Start it from the new Listen button on the Remote, the Listen tile on the TV's card, or the TV sound Quick Settings tile.  The TV asks to allow the phone once; no root needed.  Stop puts the TV's sound back on its speakers or soundbar.  Android TV boxes come later.
 - **[All] A movie on a login that allows one connection starts sooner** (issue #388): when checking a movie's sound took too long, the check kept reading the file for several seconds more, so the TV's player was refused or started with nothing buffered.  It now stops as soon as TiviBro gives up on it.
