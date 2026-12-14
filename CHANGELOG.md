@@ -4,13 +4,17 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 318, 2026-12-14)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 318
+
 - **[LG webOS] Channels that keep stopping for a moment move to the TV's own player** (issue #346): a live channel where TiviBro's player has to hop a hole four times in a minute (some providers' HEVC channels leave one every ten seconds) plays on the TV's own player from then on, which plays them smoothly.  Not for a channel whose player you chose, or with audio sync on.
 
 ## 0.6.0 (alpha 317, 2026-12-14)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 317
+### In alpha 317
 
 - **[All] Games on channels that name only the league** (discussion #414): a programme like "NFL: Sunday Night Football", "NHL Live" or "Bundesliga: Konferenz" at a game's time is offered as one of its channels, after the ones that name the game, so channels in Europe and elsewhere show up for US games too.
 - **[LG webOS] Report a problem works again on webOS 6** (issue #417): since alpha 314, a TV that calls itself automated (webOS 6 does) was taken for a test browser, and every report from it said "not sent from a test browser".
