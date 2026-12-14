@@ -82,7 +82,7 @@
 #
 # Paths can be moved under UA_ROOT for the tests.
 
-VERSION="1.1.0"
+VERSION="1.1.1"
 R="${UA_ROOT:-}"
 HERE=$(cd "$(dirname "$0")" && pwd)
 SELF="$HERE/usb-audio.sh"
@@ -493,7 +493,7 @@ device() {
     if [ -f "$_cd/stream0" ]; then
         DEV_CH=$(awk '/^Playback:/ { p = 1; next } /^Capture:/ { p = 0 } p && /Channels:/ && !c { c = $2 } END { print c }' "$_cd/stream0")
         DEV_RATES=$(awk '/^Playback:/ { p = 1; next } /^Capture:/ { p = 0 } p && /Rates:/ && !r { sub(/.*Rates:[ \t]*/, ""); r = $0 } END { print r }' "$_cd/stream0")
-        DEV_FORMATS=$(awk '/^Playback:/ { p = 1; next } /^Capture:/ { p = 0 } p && /Format:/ { for (i = 2; i <= NF; i++) if (!s[$i]++) o = o (o ? " " : "") $i } END { print o }' "$_cd/stream0")
+        DEV_FORMATS=$(awk '/^Playback:/ { p = 1; next } /^Capture:/ { p = 0 } p && /Format:/ { for (i = 2; i <= NF; i++) if ($i != "SPECIAL" && !s[$i]++) o = o (o ? " " : "") $i } END { print o }' "$_cd/stream0")
         case " $DEV_FORMATS " in *" S16_LE "*) DEV_S16=1 ;; esac
         # No list to go by: don't claim it can't
         [ -n "$DEV_FORMATS" ] || DEV_S16=1
