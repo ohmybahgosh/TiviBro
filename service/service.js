@@ -18,6 +18,7 @@ var relay = null, port = 0, subs = 0, activity = null, idleTimer = null;
 // Only TiviBro may switch the web editor and the phone app connection (see proxy.js): it gets this with the start reply.
 var CTL = crypto.randomBytes(16).toString('hex');
 var PORTS = [47811, 47812, 47813, 47814, 47815];
+var homefeed = require('./homefeed');                // what launchers on the TV read (homefeed.js)
 // Reminders while TiviBro is closed (remind.js): the activity manager calls "fire" at reminder time.
 var alertN = 0;
 function lcallP(uri, params, cb) { try { service.call(uri, params, function (m) { cb(m && m.payload || {}); }); } catch (e) { cb({ returnValue: false, errorText: e.message }); } }
@@ -332,14 +333,14 @@ service.register('start', function (message) {
   clearTimeout(idleTimer);
   listen(0, function (err, p) {
     if (err) return message.respond({ returnValue: false, errorText: err.message });
-    if (message.isSubscription) { subs++; hold(); watchPower(); grant.ensure(); }
+    if (message.isSubscription) { subs++; hold(); watchPower(); grant.ensure(); homefeed.tell(true); }
     proxy.log({ lv: 'info', event: 'start', subscribers: subs, port: p });
     message.respond({ returnValue: true, port: p, subscribed: !!message.isSubscription, ctl: CTL, key: crypto.createHash('sha256').update('tivibro-ctl-tag\n' + CTL).digest('hex').slice(0, 16) });
   });
 }, function cancel() {
   subs = Math.max(0, subs - 1);
   proxy.log({ lv: 'info', event: 'subscriber left', subscribers: subs });
-  if (!subs) { reminders.setVisible(false); companion.closePairing(); companion.appGone(); }      // the app closed
+  if (!subs) { reminders.setVisible(false); companion.closePairing(); companion.appGone(); homefeed.tell(false); }      // the app closed
   if (!subs) idleTimer = setTimeout(function () {
     if (relay) { relay.server.close(); relay = null; port = 0; }
     if (!companion.on) release();
@@ -359,6 +360,13 @@ service.register('visible', function (message) {
   reminders.setVisible(!!(message.payload && message.payload.visible));
   message.respond({ returnValue: true });
 });
+// The launcher feed: the app hands it over ('feed'), launchers read it ('home', with subscribe: true for each new one).
+service.register('feed', function (message) {
+  message.respond(homefeed.set(message.payload && message.payload.feed, subs > 0));
+});
+service.register('home', function (message) {
+  homefeed.read(message, subs > 0);
+}, function (message) { homefeed.cancel(message); });
 // Called by the activity manager at reminder time, also when nothing of TiviBro was running.
 service.register('fire', function (message) {
   reminders.fire(message.payload || {}, function (what) { message.respond({ returnValue: true, result: what }); });

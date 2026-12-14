@@ -4095,5 +4095,11 @@ I18n.add('ru', {
   "No game {x} on Sports today": "Сегодня в Спорте нет матча {x}",
   "Game drawing in the info panel": "Схема игры в инфопанели",
   "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "Американский футбол: даун, последний розыгрыш и где мяч, на поле.  Хоккей и баскетбол: броски на данный момент, на площадке.",
-  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Этот канал то и дело ненадолго останавливался: теперь он идёт во встроенном плеере телевизора.  Удерживайте OK > Плеер…, чтобы изменить."
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Этот канал то и дело ненадолго останавливался: теперь он идёт во встроенном плеере телевизора.  Удерживайте OK > Плеер…, чтобы изменить.",
+  "Which Favorite?  Give its place, 1 for the first.": "Какой из избранных?  Укажите его место, 1 для первого.",
+  "Favorites has {n} channels": "В избранном {n} каналов",
+  "Recordings need TiviBro's helper, which isn't running.": "Для записей нужен помощник TiviBro, а он не запущен.",
+  "That recording isn't on the TV any more.": "Этой записи больше нет на телевизоре.",
+  "Nothing recorded yet.": "Пока ничего не записано.",
+  "Couldn't read the recordings.": "Не удалось прочитать записи."
 });

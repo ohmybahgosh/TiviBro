@@ -4015,5 +4015,11 @@ I18n.add('hi', {
   "No game {x} on Sports today": "आज स्पोर्ट्स में {x} का कोई मैच नहीं",
   "Game drawing in the info panel": "जानकारी पैनल में खेल का चित्र",
   "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "अमेरिकी फ़ुटबॉल: डाउन, आख़िरी प्ले और गेंद कहाँ है, मैदान पर।  हॉकी और बास्केटबॉल: अब तक के शॉट, रिंक या कोर्ट पर।",
-  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "यह चैनल बार-बार पल भर के लिए रुक रहा था: अब से यह टीवी के अपने प्लेयर पर चलेगा.  बदलने के लिए OK दबाए रखें > प्लेयर…."
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "यह चैनल बार-बार पल भर के लिए रुक रहा था: अब से यह टीवी के अपने प्लेयर पर चलेगा.  बदलने के लिए OK दबाए रखें > प्लेयर….",
+  "Which Favorite?  Give its place, 1 for the first.": "कौन सा पसंदीदा?  उसका स्थान बताएँ, पहले के लिए 1।",
+  "Favorites has {n} channels": "पसंदीदा में {n} चैनल हैं",
+  "Recordings need TiviBro's helper, which isn't running.": "रिकॉर्डिंग के लिए TiviBro का हेल्पर चाहिए, जो चल नहीं रहा है।",
+  "That recording isn't on the TV any more.": "वह रिकॉर्डिंग अब टीवी पर नहीं है।",
+  "Nothing recorded yet.": "अभी तक कुछ रिकॉर्ड नहीं हुआ।",
+  "Couldn't read the recordings.": "रिकॉर्डिंग पढ़ी नहीं जा सकीं।"
 });

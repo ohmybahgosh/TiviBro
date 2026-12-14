@@ -344,13 +344,26 @@ var Sports = (function () {
   }
   // The shots kept for game g (summary()), or null when none were read; and reading them again when they're old.
   function plays(g) { var c = g && sums[g.id]; return c && c.v && c.v.plays || null; }
-  var playsAsked = {};
+  /* Live hockey and basketball games' shots, read again when older than maxAge.  One game at a time, the first a couple
+     of seconds after it's asked: Sports opening on a busy night asked for every live game's summary at once (hundreds
+     of KB each) and drew itself again as each came, which made it slow to open.  Drawn again once the queue is done. */
+  var playsAsked = {}, playsQ = [], playsBusy = false, playsT = 0;
   function playsSoon(g, maxAge) {
     if (!g || !ARENA[g.lg] || g.state !== 'in' || playsAsked[g.id]) return;
     var c = sums[g.id];
     if (c && Date.now() - c.at < (maxAge || LIVE_MS)) return;
     playsAsked[g.id] = 1;
-    summary(g, true).then(function () { delete playsAsked[g.id]; changed(); }, function () { delete playsAsked[g.id]; });
+    playsQ.push(g);
+    if (!playsBusy && !playsT) playsT = setTimeout(playsNext, 2500);
+  }
+  // Reads the next game's summary in the queue; when the queue is empty, tells the screens once.
+  function playsNext() {
+    playsT = 0;
+    var g = playsQ.shift();
+    if (!g) { playsBusy = false; changed(); return; }
+    playsBusy = true;
+    var done = function () { delete playsAsked[g.id]; playsNext(); };
+    summary(g, true).then(done, done);
   }
   /* A race league's page: the drivers' and the teams' championship, as the standings of a game's page are drawn
      (.../apis/v2/sports/racing/f1/standings), kept an hour. */
@@ -873,12 +886,14 @@ var Sports = (function () {
      for once for every such game (one pass through the guide), kept with the other guide finds (chanCache). */
   function soccerGuide() {
     // Looked for again with a new board (a league read after the guide was looked through).
-    var cc = chanCache, nb = boardsNow().length;
-    if (cc && cc.soccer && cc.soccerN === nb) return cc.soccer;
-    var out = {}, now = Date.now();
-    if (cc) cc.soccerN = nb;
+    // Only when the games to look for changed: each league's board arriving while Sports opens used to start a
+    // whole pass again (a second or more each on a TV with a big guide).
+    var cc = chanCache, out = {}, now = Date.now();
     if (typeof Epg === 'undefined' || !Epg.search) return out;
     var games = all().filter(function (g) { return SOCCER[g.lg] && g.teams.length === 2 && g.s < now + 36 * 3600e3 && (g.state !== 'post' || g.s > now - 4 * 3600e3); });
+    var sig = games.map(function (g) { return g.id; }).sort().join(',');
+    if (cc && cc.soccer && cc.soccerSig === sig) return cc.soccer;
+    if (cc) cc.soccerSig = sig;
     if (!games.length) { if (cc) cc.soccer = out; return out; }
     var keys = {}, all_ = [];
     games.forEach(function (g) {
@@ -887,7 +902,7 @@ var Sports = (function () {
     });
     var quick = new RegExp('(^|[^a-z0-9])(' + all_.map(accentRx).join('|') + ')(?![a-z0-9])', 'i');
     var has = function (n, l) { return l.some(function (k) { return n.indexOf(' ' + k + ' ') >= 0; }); };
-    Epg.search(function (t) { return quick.test(t); }, 3000, now).forEach(function (r) {
+    Epg.search(function (t) { return quick.test(t); }, 3000, now, now + 36 * 3600e3).forEach(function (r) {
       if (r.p.e < now - 4 * 3600e3 || r.p.s > now + 36 * 3600e3) return;
       var n = snorm(r.p.t);
       if (SOCCER_NOT.test(n)) return;
@@ -903,17 +918,25 @@ var Sports = (function () {
      Konferenz", "LALIGA EA SPORTS" (discussion #414).  Such a programme on at a game's time may be that game, or the
      league's other games then (a "Konferenz" shows them all), so it's offered after the channels that name the game
      and the networks ESPN names.  Not shows about the league (highlights, magazines, previews).  One pass through the
-     guide, kept with the other guide finds (chanCache), redone with a new board. */
+     guide, kept with the other guide finds (chanCache), redone when the leagues with games to come change. */
   var LEAGUE_NOT = /highlight|magazin|magazine|preview|review|recap|replay|rewind|classic|news|noticias|nachrichten|resumen|r[eé]sum[eé]|zusammenfassung|total access|countdown|tonight|talk|podcast|draft|fantasy|insider|inside the|top 10|best of|vorschau|previa|analys/i;
+  // League -> [{ key, p }]: the programmes naming only that league, from 4 hours back to a day and a half ahead.
   function leagueGuide() {
-    var cc = chanCache, nb = boardsNow().length;
-    if (cc && cc.byLeague && cc.byLeagueN === nb) return cc.byLeague;
-    var out = {}, now = Date.now();
-    if (cc) cc.byLeagueN = nb;
+    var cc = chanCache, out = {}, now = Date.now();
     if (typeof Epg === 'undefined' || !Epg.search) return out;
     var want = {}; all().forEach(function (g) { if (g.teams.length === 2 && g.state !== 'post') want[g.lg] = 1; });
-    if (!Object.keys(want).length) { if (cc) cc.byLeague = out; return out; }
-    Epg.search(function (t) { var lg = listingLeague(t); return !!lg && want[lg] && !LEAGUE_NOT.test(t); }, 2000, now).forEach(function (r) {
+    // Looked for again only when the leagues with games to come change, not with every board read.
+    var sig = Object.keys(want).sort().join(',');
+    if (cc && cc.byLeague && cc.byLeagueSig === sig) return cc.byLeague;
+    if (cc) cc.byLeagueSig = sig;
+    if (!sig) { if (cc) cc.byLeague = out; return out; }
+    // A title is read once however many channels and days repeat it ("NHL Live" hundreds of times).
+    var seenT = {};
+    Epg.search(function (t) {
+      var v = seenT[t];
+      if (v === undefined) { var lg = listingLeague(t); v = seenT[t] = !!lg && !!want[lg] && !LEAGUE_NOT.test(t); }
+      return v;
+    }, 2000, now, now + 36 * 3600e3).forEach(function (r) {
       if (r.p.e < now - 4 * 3600e3 || r.p.s > now + 36 * 3600e3) return;
       (out[listingLeague(r.p.t)] || (out[listingLeague(r.p.t)] = [])).push(r);
     });

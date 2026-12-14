@@ -169,5 +169,7 @@ var BoxApp = (function () {
     window.addEventListener('tivibro-external-failed', function () { U.toast('That player wouldn\'t open the stream.', 6000); });
   }
 
-  return { start: start, menuItems: menuItems, pipCan: pipCan, external: external, homeCan: homeCan, sendHome: sendHome, resume: resume, pickPlaylist: pickPlaylist, get inPip() { return inPip; } };
+  // Continue watching as the rows show it, for the launcher feed on a TV too (homefeed.js).
+  function continued() { return kept().filter(stillOn); }
+  return { start: start, note: note, continued: continued, menuItems: menuItems, pipCan: pipCan, external: external, homeCan: homeCan, sendHome: sendHome, resume: resume, pickPlaylist: pickPlaylist, get inPip() { return inPip; } };
 })();

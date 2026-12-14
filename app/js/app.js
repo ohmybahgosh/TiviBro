@@ -415,6 +415,7 @@ var App = (function () {
     noteVod(Store.playlist, data);
     if (typeof RecRules !== 'undefined') RecRules.start();      // recording rules: swept once the lists are in, then every half hour
     if (typeof BoxApp !== 'undefined') BoxApp.start();          // an Android box: picture in picture, another player, home screen rows
+    if (typeof HomeFeed !== 'undefined') HomeFeed.start();      // a TV: what launchers on it can read (homefeed.js)
     if (typeof Phone !== 'undefined' && Phone.setupMode) Phone.setupMode(false);      // set up: phones stop offering to
 
     Source.setTz(data.tz); Events.setProviderTz(data.tz);

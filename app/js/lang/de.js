@@ -4030,5 +4030,11 @@ I18n.add('de', {
   "No game {x} on Sports today": "Kein Spiel {x} heute in Sport",
   "Game drawing in the info panel": "Spielgrafik in der Infoleiste",
   "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "Football: Down, letzter Spielzug und wo der Ball ist, auf einem Feld.  Eishockey und Basketball: die Schüsse bisher, auf Eisfläche oder Spielfeld.",
-  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Dieser Sender hat immer wieder kurz angehalten: Er läuft ab jetzt im eigenen Player des Fernsehers.  OK gedrückt halten > Player… ändert das."
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Dieser Sender hat immer wieder kurz angehalten: Er läuft ab jetzt im eigenen Player des Fernsehers.  OK gedrückt halten > Player… ändert das.",
+  "Which Favorite?  Give its place, 1 for the first.": "Welcher Favorit?  Gib seine Position an, 1 für den ersten.",
+  "Favorites has {n} channels": "Favoriten hat {n} Sender",
+  "Recordings need TiviBro's helper, which isn't running.": "Aufnahmen brauchen den Helfer von TiviBro, und der läuft nicht.",
+  "That recording isn't on the TV any more.": "Diese Aufnahme ist nicht mehr auf dem Fernseher.",
+  "Nothing recorded yet.": "Noch nichts aufgenommen.",
+  "Couldn't read the recordings.": "Die Aufnahmen konnten nicht gelesen werden."
 });

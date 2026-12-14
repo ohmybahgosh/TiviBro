@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Sports opens faster again**: the guide is looked through for league-only and soccer listings only when the games to look for change (not as each league's scores arrive), a day and a half ahead instead of the whole week, and live hockey and basketball shots are read one game at a time after Sports is on screen.
+- **[LG webOS] Home screens and launchers can read TiviBro** (docs/LAUNCH-API.md, "Reading from TiviBro"): `luna://app.tivibro.tv.service/home` answers your Favorites and recent channels with what's on, what's playing, your teams' games, reminders, recordings and Continue watching, each with the link that opens it, also while TiviBro is closed.  New launch actions: `favorite` (the nth Favorite) and `recording` (plays one).
+
 ## 0.6.0 (alpha 319, 2026-12-14)
 
 Pre-release: expect rough edges, and keep a backup before installing.

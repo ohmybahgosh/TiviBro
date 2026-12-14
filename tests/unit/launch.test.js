@@ -92,6 +92,19 @@ global.setTimeout = realSet;
   }, 700);
 }
 
+// A Favorite by its place, and a recording by its id (the launcher feed's links).
+global.Library.FAV = 'c_fav'; global.Library.channels = g => g === 'c_fav' ? [chans[3], chans[2], chans[4]] : [];
+ok('favorite/1: the first shown Favorite (a hidden one skipped)', go({ contentTarget: 'tivibro://favorite/1' })[0] === 'c');
+ok('favorite/2', go({ contentTarget: 'tivibro://favorite/2' })[0] === 'e');
+ok('favorite/9: says how many there are', !go({ contentTarget: 'tivibro://favorite/9' }).length && /Favorites has 2 channels/.test(toasts[0]), toasts);
+const watched = [];
+global.Record = { base: () => 'http://127.0.0.1:1', recs: [], list() { this.recs = [{ id: 'r1', bytes: 10 }, { id: 'r2', bytes: 0 }]; return { then: f => f() }; }, watch: (r, start) => watched.push(r.id + (start ? '@start' : '')) };
+go({ contentTarget: 'tivibro://recording/r1' }); go({ contentTarget: 'tivibro://recording/r1?from=start' });
+ok('recording: plays where it stopped, or from the start', watched.join() === 'r1,r1@start', watched);
+ok('recording: nothing recorded yet', (go({ contentTarget: 'tivibro://recording/r2' }), /Nothing recorded/.test(toasts[0])), toasts);
+ok('recording: gone', (go({ contentTarget: 'tivibro://recording/zz' }), /isn't on the TV/.test(toasts[0])), toasts);
+delete global.Record;
+
 // Who's watching open (several profiles): the Guide button waits for the pick (discussion #248).
 (async () => {
   await new Promise(r => setTimeout(r, 900));

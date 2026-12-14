@@ -4028,5 +4028,11 @@ I18n.add('nl', {
   "No game {x} on Sports today": "Geen wedstrijd {x} vandaag in Sport",
   "Game drawing in the info panel": "Wedstrijdtekening in het infopaneel",
   "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "American football: de down, de laatste actie en waar de bal is, op een veld.  IJshockey en basketbal: de schoten tot nu toe, op een ijsbaan of veld.",
-  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Deze zender bleef even haperen: hij speelt voortaan in de eigen speler van de tv.  Houd OK ingedrukt > Speler… om dat te wijzigen."
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Deze zender bleef even haperen: hij speelt voortaan in de eigen speler van de tv.  Houd OK ingedrukt > Speler… om dat te wijzigen.",
+  "Which Favorite?  Give its place, 1 for the first.": "Welke favoriet?  Geef de plaats op, 1 voor de eerste.",
+  "Favorites has {n} channels": "Favorieten heeft {n} zenders",
+  "Recordings need TiviBro's helper, which isn't running.": "Opnames hebben de helper van TiviBro nodig, en die draait niet.",
+  "That recording isn't on the TV any more.": "Die opname staat niet meer op de tv.",
+  "Nothing recorded yet.": "Nog niets opgenomen.",
+  "Couldn't read the recordings.": "De opnames konden niet worden gelezen."
 });

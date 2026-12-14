@@ -4015,5 +4015,11 @@ I18n.add('hr', {
   "No game {x} on Sports today": "Danas u Sportu nema utakmice {x}",
   "Game drawing in the info panel": "Crtež utakmice na info ploči",
   "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "Američki nogomet: down, zadnja akcija i gdje je lopta, na terenu.  Hokej i košarka: dosadašnji udarci, na klizalištu ili terenu.",
-  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Ovaj kanal je stalno zastajkivao: od sada se reproducira na vlastitom playeru televizora.  Držite OK > Player… za promjenu."
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Ovaj kanal je stalno zastajkivao: od sada se reproducira na vlastitom playeru televizora.  Držite OK > Player… za promjenu.",
+  "Which Favorite?  Give its place, 1 for the first.": "Koji favorit?  Navedite njegovo mjesto, 1 za prvi.",
+  "Favorites has {n} channels": "Favoriti imaju {n} kanala",
+  "Recordings need TiviBro's helper, which isn't running.": "Snimanja trebaju TiviBro pomoćnik, a on ne radi.",
+  "That recording isn't on the TV any more.": "Ta snimka više nije na televizoru.",
+  "Nothing recorded yet.": "Još ništa nije snimljeno.",
+  "Couldn't read the recordings.": "Snimke se nisu mogle pročitati."
 });

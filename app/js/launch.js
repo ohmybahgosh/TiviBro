@@ -18,6 +18,9 @@
      search    q                                Search, with the words typed in
      settings  section (keys, recording, ...)   Settings, on that section
      last      -                                the channel watched before
+     favorite  n (1 = the first)                the nth channel in Favorites
+     recording id, from=start                   plays a recording (where it stopped, or from the start)
+     resume    q                                a movie or episode from Continue watching (homefeed.js, boxapp.js)
      reminder  pid, k, s                        what the TV's reminder alert sends
 
    Anything asked before the channels are loaded waits for them (ready()). */
@@ -25,7 +28,7 @@ var Launch = (function () {
   'use strict';
   var pending = null, isReady = false, onReminder = null;
   var T = function (x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : String(x).replace(/\{([a-z])\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
-  var MAIN = { team: 'id', game: 'id', channel: 'q', search: 'q', view: 'name', settings: 'section' };
+  var MAIN = { team: 'id', game: 'id', channel: 'q', search: 'q', view: 'name', settings: 'section', favorite: 'n', recording: 'id' };
   var VIEWS = { live: 'live', channels: 'live', guide: 'guide', movies: 'movies', shows: 'shows', series: 'shows', media: 'media', 'my-media': 'media', onnow: 'onnow', sports: 'sports', recordings: 'recordings', search: 'search', settings: 'settings' };
 
   // tivibro://team/nhl:det?start=1795216200000 -> { action: 'team', id: 'nhl:det', start: '1795216200000' }
@@ -164,19 +167,42 @@ var Launch = (function () {
     read.then(function () { go(gameOf(o)); }, function () { go(null); });
   }
 
+  /* ---------- Favorites and recordings ---------- */
+  // The nth shown channel of Favorites (1 = the first), as a launcher's numbered tiles have it.
+  function favorite(o) {
+    var n = Math.floor(+o.n || +o.q || 0), l = Library.channels(Library.FAV).filter(usable);
+    if (!(n >= 1)) return U.toast(T('Which Favorite?  Give its place, 1 for the first.'));
+    if (!l[n - 1]) return U.toast(T('Favorites has {n} channels', { n: l.length }));
+    play(l[n - 1]);
+  }
+  // A recording by its id (the launcher feed lists them): where it stopped, or from the start with from=start.
+  function recording(o) {
+    if (typeof Record === 'undefined' || !Record.base || !Record.base()) return U.toast(T('Recordings need TiviBro\'s helper, which isn\'t running.'));
+    var id = String(o.id || o.q || '');
+    Record.list().then(function () {
+      var r = Record.recs.filter(function (x) { return x.id === id; })[0];
+      if (!r) return U.toast(T('That recording isn\'t on the TV any more.'));
+      if (!(r.bytes > 0)) return U.toast(T('Nothing recorded yet.'));
+      if (UI.modalOpen) UI.close();
+      Record.watch(r, o.from === 'start');
+    }, function () { U.toast(T('Couldn\'t read the recordings.')); });
+  }
+
   /* ---------- carrying one out ---------- */
   function run(o) {
     var a = o.action;
     Log.info('app', 'Opened for ' + a + (what(o) ? ' ' + String(what(o)).slice(0, 60) : ''));
     // TiviBro's own screensaver goes away first: a reminder that opened a channel stayed under it (seen on a Shield).
     if (typeof Saver !== 'undefined' && Saver.on) Saver.activity();
-    if (Views.full && a !== 'channel' && a !== 'team' && !(a === 'game' && yes(o.play)) && a !== 'last' && a !== 'reminder') Views.runAction('exit', 'player');
+    if (Views.full && a !== 'channel' && a !== 'team' && !(a === 'game' && yes(o.play)) && a !== 'last' && a !== 'reminder' && a !== 'favorite' && a !== 'recording' && a !== 'resume') Views.runAction('exit', 'player');
     switch (a) {
       case 'reminder': return onReminder ? onReminder({ pid: o.pid, k: o.k, s: +o.s, ask: o.ask === '1' }) : Views.openReminder({ pid: o.pid, k: o.k, s: +o.s, ask: o.ask === '1' });
       case 'channel': { var c = channel(o); return c ? play(c) : U.toast('No channel ' + what(o) + ' in this playlist'); }
       case 'team': return team(o);
       case 'game': return game(o);
       case 'last': return Views.runAction('last', 'list');
+      case 'favorite': return favorite(o);
+      case 'recording': return recording(o);
       // A movie or episode from the box's Continue watching row (boxapp.js), by its key there.
       case 'resume': return typeof BoxApp !== 'undefined' && BoxApp.resume(String(o.q || '')) ? null : U.toast('That isn\'t in Continue watching any more');
       case 'guide': return Views.switchTab('guide');

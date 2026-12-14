@@ -4028,5 +4028,11 @@ I18n.add('tr', {
   "No game {x} on Sports today": "Bugün Spor'da {x} maçı yok",
   "Game drawing in the info panel": "Bilgi panelinde maç çizimi",
   "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "Amerikan futbolu: down, son oyun ve topun yeri, sahada.  Hokey ve basketbol: şimdiye kadarki şutlar, pistte veya sahada.",
-  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Bu kanal sürekli bir an duruyordu: bundan sonra televizyonun kendi oynatıcısında oynar.  Değiştirmek için OK'e basılı tutun > Oynatıcı…."
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Bu kanal sürekli bir an duruyordu: bundan sonra televizyonun kendi oynatıcısında oynar.  Değiştirmek için OK'e basılı tutun > Oynatıcı….",
+  "Which Favorite?  Give its place, 1 for the first.": "Hangi favori?  Sırasını verin, ilki için 1.",
+  "Favorites has {n} channels": "Favorilerde {n} kanal var",
+  "Recordings need TiviBro's helper, which isn't running.": "Kayıtlar için TiviBro yardımcısı gerekiyor ve çalışmıyor.",
+  "That recording isn't on the TV any more.": "Bu kayıt artık TV'de değil.",
+  "Nothing recorded yet.": "Henüz bir şey kaydedilmedi.",
+  "Couldn't read the recordings.": "Kayıtlar okunamadı."
 });

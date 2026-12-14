@@ -4015,5 +4015,11 @@ I18n.add('ar', {
   "No game {x} on Sports today": "لا توجد مباراة {x} في الرياضة اليوم",
   "Game drawing in the info panel": "رسم المباراة في لوحة المعلومات",
   "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "كرة القدم الأمريكية: المحاولة وآخر لعبة ومكان الكرة على الملعب.  الهوكي وكرة السلة: التسديدات حتى الآن على الحلبة أو الملعب.",
-  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "كانت هذه القناة تتوقف للحظة مرارًا: ستعمل على مشغّل التلفاز من الآن.  اضغط مطولًا على OK > المشغّل… لتغييره."
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "كانت هذه القناة تتوقف للحظة مرارًا: ستعمل على مشغّل التلفاز من الآن.  اضغط مطولًا على OK > المشغّل… لتغييره.",
+  "Which Favorite?  Give its place, 1 for the first.": "أي قناة مفضلة؟  اذكر ترتيبها، 1 للأولى.",
+  "Favorites has {n} channels": "في المفضلة {n} قنوات",
+  "Recordings need TiviBro's helper, which isn't running.": "تحتاج التسجيلات إلى مساعد TiviBro، وهو لا يعمل.",
+  "That recording isn't on the TV any more.": "لم يعد هذا التسجيل على التلفزيون.",
+  "Nothing recorded yet.": "لم يُسجَّل شيء بعد.",
+  "Couldn't read the recordings.": "تعذرت قراءة التسجيلات."
 });
