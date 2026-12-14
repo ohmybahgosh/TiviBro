@@ -51,6 +51,10 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const sent = await (await fetch(MOCK + '/last-report')).json();
   ok('Send a report now sends it from the TV, no phone', await c.ev(() => /Report sent, thank you\.\s+It is issue #42/.test(document.body.innerText)) &&
     /closed unexpectedly/.test(sent.title) && sent.area === 'The guide' && /^# TiviBro problem report/.test(sent.log || '') && /iptv-epg/.test(sent.what) && /^\d+\.\d+\.\d+/.test(sent.version || ''), JSON.stringify(Object.assign({}, sent, { log: (sent.log || '').slice(0, 40) })));
+  // Issue #408: an adult channel's name in a report's title leaves the TV as "(an adult channel)", like the log.
+  await c.ev(() => Diag.sendNow('"Passion XXX" won\'t play', 'This channel will not play on this TV.', { area: 'Watching fullscreen (quick menu, info panel, zapping)', after: 'from the player\'s error' }));
+  const adultSent = await (await fetch(MOCK + '/last-report')).json();
+  ok('an adult channel\'s name stays out of the title', adultSent.title === '"(an adult channel)" won\'t play', adultSent.title);
   // Issue #256: Report a problem offers one press from the TV, or the phone.
   await c.ev(() => Diag.openReport()); await c.page.waitForTimeout(800);
   const two = await menuText(c.ev);

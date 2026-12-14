@@ -146,7 +146,8 @@ var Diag = (function () {
     if (testBrowser()) return Promise.reject(new Error('not sent from a test browser'));
     var d = Log.unclean && Log.unclean.doing || {};
     var area = opts.area || (d.plex ? 'Plex' : d.guide ? 'The guide' : d.player ? 'Watching fullscreen (quick menu, info panel, zapping)' : d.editor ? 'Web editor on a phone or tablet' : 'Something else');
-    var scrub = scrubber(); what = scrub(what);
+    // The title too: a channel's name is in it ("\"name\" won't play"), and an adult one's went out so (issue #408).
+    var scrub = scrubber(); what = scrub(what); title = scrub(title);
     var cfgUrl = (Store.settings && Store.settings.relayConfig) || RELAY_CONFIG;          // tests point it at the mock
     return report().then(function (r) {
       return fetch(Net.wrap(cfgUrl), { cache: 'no-store' }).then(function (x) { if (!x.ok) throw new Error('report service not found'); return U.readJSON(x, 'The report service'); }).then(function (c) {

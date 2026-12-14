@@ -45,7 +45,7 @@ var Player = (function () {
   var video = null, eng = null, cur = null, token = 0;
   // Playing on: through the engine when it has its own play (dash.js: see dashEngine), else the video element.
   function playIt() { return eng && eng.play ? eng.play() : video.play(); }
-  var listeners = { state: [], stats: [], notice: [], trouble: [] };
+  var listeners = { state: [], stats: [], notice: [], trouble: [], nobuffer: [] };
   var wd = 0, fastWd = 0, st = null;
   var lastStats = null;
   var fallbackHosts = {};        // host -> 'native' after MSE could not fetch it
@@ -1356,6 +1356,14 @@ var Player = (function () {
     if (myToken !== token) return;
     // A live channel that has played here before is not a format problem: keep it coming back.
     if (cur.live && !cur.timeshift && cur.everPlayed) { cur.tried = null; return reconnect(myToken, 'Channel not responding, reconnecting'); }
+    /* A channel on the rewind buffer that never played: the drive's copy got nothing from the provider, so the players
+       only saw an empty playlist ("not an HLS playlist", then the TV's "Format error"; issue #407).  The screen plays
+       it straight from the provider instead (views.js), where the provider's own answer shows. */
+    if (cur.live && cur.tshift && !cur.everPlayed && listeners.nobuffer.length) {
+      Log.warn('player', 'The rewind buffer had nothing to play yet; trying the channel without it');
+      teardown(); cur.failed = true;
+      return emit('nobuffer', cur.ch);
+    }
     Log.error('player', 'No player could open this channel (tried ' + Object.keys(cur.tried || {}).join(', ') + ')  ' + (cur.origUrl || cur.url));
     teardown();
     cur.failed = true;

@@ -6,6 +6,9 @@
 
 - **[All] The football field clears the LIVE line** on Sports cards and a game's page: its shadow no longer covers the badge, and a card's small field shows the teams' short names in its end zones.
 - **[All] No more "TiviBro hit an error" when flicking through protected channels** (issue #402): the DASH player still setting up the last channel's video is noted in the log, not reported.
+- **[All] Channels the rewind buffer gets nothing for play straight from the provider** (issue #407): with live pause always on, a channel whose copy on the drive stayed empty failed with "Format error".  It now plays without the buffer, and skips it for 10 minutes.
+- **[All] Reports keep adult channel names out of their title too** (issue #408), as they already did in the log.
+- **[All] Watched lines in Movies and Shows lists use the theme's accent** (discussion #36): grey on a dark line could hardly be seen.
 - **[Website] A new tour video** on tivibro.app and in the README: the guide and catch-up, Sports with the football field, Multiview, the free DVR, movies and My media, themes, the phone app and Android TV, all from the current app.
 - **[Website] One tagline everywhere**: the banner at the bottom of tivibro.app and its other pages says "The ultimate IPTV player for LG webOS and Android TV", like the top of the home page.
 - **[All] No reports from test browsers**: a browser run by a test script no longer sends its reports to GitHub (issues #394 and #395).

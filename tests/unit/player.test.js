@@ -1048,6 +1048,17 @@ const pFar = (async () => {
   ok('...an ordinary channel keeps the TV\'s player', !t.made.length || t.last().kind !== 'hls', t.made.map(x => x.kind).join(','));
 }
 
+// ---- the rewind buffer that never had anything: handed back to the screen to play directly (issue #407) ----
+{
+  const b = setup({});
+  let handed = null; b.P.on('nobuffer', (c) => { handed = c; });
+  b.P.play({ n: 'Empty buffer', url: 'http://127.0.0.1:47811/record/ts/tz/live.m3u8' }, { tshift: true });
+  b.last().h.hlsError('e', { fatal: true, type: 'networkError', details: 'levelEmptyError', response: { code: 200 } }); b.run(1500);
+  b.video.error = { code: 4, message: 'MEDIA_ELEMENT_ERROR: Format error' }; b.video.l.error.forEach(f => f()); b.run(3000);
+  ok('an empty rewind buffer that never played: handed back to play without it, no "No player could open"', handed && handed.n === 'Empty buffer' && !b.logs.some(l => /No player could open/.test(l)),
+    b.logs.filter(l => /Start|rewind|No player|trying/.test(l)).join(' | '));
+}
+
 // ClearKey keys written every way playlists write them (OTT Navigator's and IPTVnator's forms): all the same key.
 {
   const t = setup({});

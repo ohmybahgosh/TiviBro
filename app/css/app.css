@@ -65,7 +65,7 @@ body.nums-mono,body.nums-mono input{font-family:"TiviBro Mono Digits","LG Smart 
 .row .name{overflow:hidden;text-overflow:ellipsis}
 .row .sub{font-size:21px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .row .pbar{height:4px;background:var(--line);border-radius:2px;margin-top:5px;overflow:hidden}
-.row .pbar i{display:block;height:100%;background:var(--muted)}
+.row .pbar i{display:block;height:100%;background:var(--accent)}   /* the theme's accent: grey on the row's line could hardly be seen (discussion #36) */
 .row .tag{font-size:19px;color:var(--muted);flex:none}
 /* Recent: when each was last watched and its time this week, at the right of the row; the chips in the column
    title say what the group shows (All, Today, This week, Most watched). */

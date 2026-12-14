@@ -345,6 +345,7 @@ var Views = (function () {
     Player.on('stats', onStats);
     Player.on('notice', function (m) { if (m) U.toast(m, m.length > 40 ? 6000 : 0); });
     Player.on('trouble', function () { downSoon(); });
+    Player.on('nobuffer', noBuffer);
     liftSubtitles();
     // Magic Remote in fullscreen: moving the pointer shows the info panel and its button legend,
     // clicking the picture shows or hides it.
@@ -1012,7 +1013,7 @@ var Views = (function () {
       if (Store.settings.blackSwitch) stage.classList.add('blank');
       video._subsChoice = false; video._subsWantKey = null; video._subsMemo = null; Subs.forget();           // a new playback: subtitles may turn on by themselves again
       if (via) startBuffered(c, Math.max(JOIN_MIN, (!preview || buffer) ? tsAlways() : 0));
-      else if ((!preview || buffer) && tsAlways()) startBuffered(c);
+      else if ((!preview || buffer) && tsAlways(c)) startBuffered(c);
       else Player.play(c, { preview: preview, keepTrying: foSwitching === 'back' });
       chansVL.refreshWhere(function (x) { return x && (x.k === c.k || (lastPlayed && x.k === lastPlayed.k)); });
       if (then) then();
@@ -1582,7 +1583,7 @@ var Views = (function () {
     stage.classList.remove('preview', 'off'); stage.classList.add('full');
     Player.upgrade(false);
     // Rewind buffer on: a channel brought to fullscreen from its window plays from the drive from now on.
-    if (mode === 'live' && playing && !tsh && !Player.tshift && tsAlways()) startBuffered(playing);
+    if (mode === 'live' && playing && !tsh && !Player.tshift && tsAlways(playing)) startBuffered(playing);
     zapIdx = L.channels(curGroup).findIndex(function (c) { return playing && c.k === playing.k; });
     UI.setHandler(fullKeys);
     Keymap.setContext('player');
@@ -2370,9 +2371,21 @@ var Views = (function () {
   /* A rewind buffer that failed (a share that refuses the pieces, issue #180) rests for BUF_REST: channels play
      straight from the provider meanwhile.  Without this, going back to live started the buffer again, it failed
      again, and no channel played at all. */
-  var bufBroken = 0, BUF_REST = 10 * 60e3;
+  var bufBroken = 0, BUF_REST = 10 * 60e3, bufSkip = {};
   // Not while dialogue boost is on: the converter reads the channel itself (dialog.js).
-  function tsAlways() { var m = +Store.settings.rewindBuffer || 0; return m > 0 && !(window.Dialog && Dialog.fx()) && tsOn() && Record.canBuffer() && Date.now() - bufBroken > BUF_REST ? m : 0; }
+  function tsAlways(c) {
+    var m = +Store.settings.rewindBuffer || 0;
+    return m > 0 && !(window.Dialog && Dialog.fx()) && tsOn() && Record.canBuffer() && Date.now() - bufBroken > BUF_REST && !(c && Date.now() - (bufSkip[c.k] || 0) < BUF_REST) ? m : 0;
+  }
+  /* The players found nothing in the rewind buffer for this channel (Player 'nobuffer', issue #407): it plays straight
+     from the provider, and skips the buffer for the next 10 minutes. */
+  function noBuffer(ch) {
+    if (!tsh || !ch || tsh.c.k !== ch.k) return;
+    var c = tsh.c;
+    bufSkip[c.k] = Date.now();
+    tsEnd();
+    afterTs(function () { if (playing && playing.k === c.k) Player.play(c, { preview: false }); });
+  }
   /* Watching a channel that is recording now: it plays from the recording's own connection to the provider (the
      drive's copy joins the recording's feed, service/feed.js), a few seconds behind live, so a provider that allows
      one connection is never asked for a second, and ◀ goes back up to JOIN_MIN minutes.  Needs live pause to have
