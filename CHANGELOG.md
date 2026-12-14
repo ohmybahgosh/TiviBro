@@ -4,14 +4,18 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 319, 2026-12-14)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 319
+
 - **[All] Settings > Playback > Game drawing in the info panel** (was Football field in the info panel): the same switch now says it covers hockey and basketball's rink and court too.
 - **[LG webOS] TiviBro says when a channel moves to the TV's own player** for stopping a moment again and again, and how to change it back (Hold OK > Player…).
 
 ## 0.6.0 (alpha 318, 2026-12-14)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 318
+### In alpha 318
 
 - **[LG webOS] Channels that keep stopping for a moment move to the TV's own player** (issue #346): a live channel where TiviBro's player has to hop a hole four times in a minute (some providers' HEVC channels leave one every ten seconds) plays on the TV's own player from then on, which plays them smoothly.  Not for a channel whose player you chose, or with audio sync on.
 
