@@ -133,10 +133,17 @@ var Diag = (function () {
      editor's Send report (relay/worker.js, address in tivibro.app/relay.json), so a TV that keeps
      closing can still say why in the few seconds it is up.  Resolves to { url, number }. */
   var RELAY_CONFIG = 'https://tivibro.app/relay.json';
+  /* A browser run by a test script (headless, or driven by WebDriver or Playwright) with no test relay set: its
+     reports would land on GitHub as real ones (issues #394 and #395 came from one on a Mac). */
+  function testBrowser() {
+    if (Store.settings && Store.settings.relayConfig) return false;
+    return !!(navigator.webdriver || /HeadlessChrome/i.test(navigator.userAgent || ''));
+  }
   /* A report straight from the TV, with the log: after a close (the closed session's log), or from the player's
      error (opts.area: where it happened, opts.after: what it was sent after). */
   function sendNow(title, what, opts) {
     opts = opts || {};
+    if (testBrowser()) return Promise.reject(new Error('not sent from a test browser'));
     var d = Log.unclean && Log.unclean.doing || {};
     var area = opts.area || (d.plex ? 'Plex' : d.guide ? 'The guide' : d.player ? 'Watching fullscreen (quick menu, info panel, zapping)' : d.editor ? 'Web editor on a phone or tablet' : 'Something else');
     var scrub = scrubber(); what = scrub(what);
@@ -154,6 +161,7 @@ var Diag = (function () {
   /* Still happening (app/js/reports.js): a comment on report n with the log as it is now.  The key the
      relay gave the TV with the report shows it is this TV's. */
   function followup(n, key, what) {
+    if (testBrowser()) return Promise.reject(new Error('not sent from a test browser'));
     var scrub = scrubber(), cfgUrl = (Store.settings && Store.settings.relayConfig) || RELAY_CONFIG;
     return report().then(function (r) {
       return fetch(Net.wrap(cfgUrl), { cache: 'no-store' }).then(function (x) { if (!x.ok) throw new Error('report service not found'); return U.readJSON(x, 'The report service'); }).then(function (c) {

@@ -213,6 +213,10 @@ var Log = (function () {
        Nothing of TiviBro's stopped, so it isn't an error worth a report. */
     var msg = String(r && r.message || r || ''), stack = String(r && r.stack || '');
     if (/null \(reading 'emit'\)|property 'emit' of null|null is not an object \(evaluating '[^']*\.emit'\)/.test(msg) && (!stack || /mpegts|vendor/i.test(stack) || !/\/js\/(?!vendor)/.test(stack))) { add('warn', 'app', 'The MPEG-TS player finished reading after it was closed; TiviBro carried on'); return; }
+    /* The DASH player handing its keys to the video while the last channel's keys were still being handed over, when
+       channels with protected video are flicked through quickly: "InvalidStateError: Another request is in progress"
+       (issue #402, the next channel played).  Inside the library, nothing of TiviBro's stopped. */
+    if (/Another request is in progress/.test(msg) && !/\/js\/(?!vendor)/.test(stack)) { add('warn', 'app', 'The video player was still setting up the last channel\'s protected video; TiviBro carried on'); return; }
     // Where it came from (the first file and line of its stack), so a report tells a library's from TiviBro's (issue #387).
     var at = (/(?:at |@)[^\n]*?([\w.\-]+\.js):(\d+)/.exec(stack) || []);
     add('error', 'app', 'Unhandled promise rejection: ' + fmt(r) + (at[1] ? ' at ' + at[1] + ':' + at[2] : ''));
