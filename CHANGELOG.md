@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Settings > Playback > Game drawing in the info panel** (was Football field in the info panel): the same switch now says it covers hockey and basketball's rink and court too.
+- **[LG webOS] TiviBro says when a channel moves to the TV's own player** for stopping a moment again and again, and how to change it back (Hold OK > Player…).
+
 ## 0.6.0 (alpha 318, 2026-12-14)
 
 Pre-release: expect rough edges, and keep a backup before installing.

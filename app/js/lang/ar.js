@@ -4012,5 +4012,8 @@ I18n.add('ar', {
   "Hidden from Sports": "مخفي من الرياضة",
   "Sports is not in this version": "الرياضة غير موجودة في هذا الإصدار",
   "Sports has no league {x}": "لا يوجد في الرياضة دوري {x}",
-  "No game {x} on Sports today": "لا توجد مباراة {x} في الرياضة اليوم"
+  "No game {x} on Sports today": "لا توجد مباراة {x} في الرياضة اليوم",
+  "Game drawing in the info panel": "رسم المباراة في لوحة المعلومات",
+  "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "كرة القدم الأمريكية: المحاولة وآخر لعبة ومكان الكرة على الملعب.  الهوكي وكرة السلة: التسديدات حتى الآن على الحلبة أو الملعب.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "كانت هذه القناة تتوقف للحظة مرارًا: ستعمل على مشغّل التلفاز من الآن.  اضغط مطولًا على OK > المشغّل… لتغييره."
 });

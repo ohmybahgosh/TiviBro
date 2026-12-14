@@ -4025,5 +4025,8 @@ I18n.add('it', {
   "Hidden from Sports": "Nascosta in Sport",
   "Sports is not in this version": "Sport non è in questa versione",
   "Sports has no league {x}": "Sport non ha il campionato {x}",
-  "No game {x} on Sports today": "Nessuna partita {x} oggi in Sport"
+  "No game {x} on Sports today": "Nessuna partita {x} oggi in Sport",
+  "Game drawing in the info panel": "Disegno della partita nel pannello info",
+  "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "Football americano: il down, l'ultima azione e dove si trova la palla, su un campo.  Hockey e basket: i tiri finora, su una pista o un campo.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Questo canale si fermava di continuo per un attimo: da ora va sul lettore della TV.  Tieni premuto OK > Lettore… per cambiarlo."
 });

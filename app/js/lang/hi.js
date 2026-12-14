@@ -4012,5 +4012,8 @@ I18n.add('hi', {
   "Hidden from Sports": "स्पोर्ट्स से छिपा",
   "Sports is not in this version": "इस संस्करण में स्पोर्ट्स नहीं है",
   "Sports has no league {x}": "स्पोर्ट्स में {x} लीग नहीं है",
-  "No game {x} on Sports today": "आज स्पोर्ट्स में {x} का कोई मैच नहीं"
+  "No game {x} on Sports today": "आज स्पोर्ट्स में {x} का कोई मैच नहीं",
+  "Game drawing in the info panel": "जानकारी पैनल में खेल का चित्र",
+  "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "अमेरिकी फ़ुटबॉल: डाउन, आख़िरी प्ले और गेंद कहाँ है, मैदान पर।  हॉकी और बास्केटबॉल: अब तक के शॉट, रिंक या कोर्ट पर।",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "यह चैनल बार-बार पल भर के लिए रुक रहा था: अब से यह टीवी के अपने प्लेयर पर चलेगा.  बदलने के लिए OK दबाए रखें > प्लेयर…."
 });

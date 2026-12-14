@@ -4025,5 +4025,8 @@ I18n.add('nl', {
   "Hidden from Sports": "Verborgen in Sport",
   "Sports is not in this version": "Sport zit niet in deze versie",
   "Sports has no league {x}": "Sport heeft geen competitie {x}",
-  "No game {x} on Sports today": "Geen wedstrijd {x} vandaag in Sport"
+  "No game {x} on Sports today": "Geen wedstrijd {x} vandaag in Sport",
+  "Game drawing in the info panel": "Wedstrijdtekening in het infopaneel",
+  "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "American football: de down, de laatste actie en waar de bal is, op een veld.  IJshockey en basketbal: de schoten tot nu toe, op een ijsbaan of veld.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Deze zender bleef even haperen: hij speelt voortaan in de eigen speler van de tv.  Houd OK ingedrukt > Speler… om dat te wijzigen."
 });

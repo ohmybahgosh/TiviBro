@@ -152,6 +152,7 @@ var Player = (function () {
     if (h.length < 4) return false;
     Log.info('player', 'Hopped 4 holes in a minute on TiviBro\'s player; switching to the TV\'s own player for this channel');
     cur.hops = []; cur.noSwap = true; cur.swapFrom = null; cur.retries = 0;
+    notice(T('This channel kept stopping for a moment: it plays on the TV\'s own player from now on.  Hold OK > Player… changes it.'));
     var my = token;
     useEngine('native');
     setTimeout(function () { start(my); }, 0);      // not from inside the watchdog's own tick

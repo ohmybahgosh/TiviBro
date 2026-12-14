@@ -4012,5 +4012,8 @@ I18n.add('uk', {
   "Hidden from Sports": "Приховано в Спорті",
   "Sports is not in this version": "Спорту немає в цій версії",
   "Sports has no league {x}": "У Спорті немає ліги {x}",
-  "No game {x} on Sports today": "Сьогодні в Спорті немає матчу {x}"
+  "No game {x} on Sports today": "Сьогодні в Спорті немає матчу {x}",
+  "Game drawing in the info panel": "Схема гри в інфопанелі",
+  "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "Американський футбол: даун, останній розіграш і де м'яч, на полі.  Хокей і баскетбол: кидки досі, на майданчику.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Цей канал раз у раз ненадовго зупинявся: тепер він грає у вбудованому плеєрі телевізора.  Утримуйте OK > Плеєр…, щоб змінити."
 });

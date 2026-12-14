@@ -4012,5 +4012,8 @@ I18n.add('hr', {
   "Hidden from Sports": "Skriveno u Sportu",
   "Sports is not in this version": "Sport nije u ovoj verziji",
   "Sports has no league {x}": "Sport nema ligu {x}",
-  "No game {x} on Sports today": "Danas u Sportu nema utakmice {x}"
+  "No game {x} on Sports today": "Danas u Sportu nema utakmice {x}",
+  "Game drawing in the info panel": "Crtež utakmice na info ploči",
+  "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "Američki nogomet: down, zadnja akcija i gdje je lopta, na terenu.  Hokej i košarka: dosadašnji udarci, na klizalištu ili terenu.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Ovaj kanal je stalno zastajkivao: od sada se reproducira na vlastitom playeru televizora.  Držite OK > Player… za promjenu."
 });

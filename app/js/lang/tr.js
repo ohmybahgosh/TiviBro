@@ -4025,5 +4025,8 @@ I18n.add('tr', {
   "Hidden from Sports": "Spor'da gizli",
   "Sports is not in this version": "Spor bu sürümde yok",
   "Sports has no league {x}": "Spor'da {x} ligi yok",
-  "No game {x} on Sports today": "Bugün Spor'da {x} maçı yok"
+  "No game {x} on Sports today": "Bugün Spor'da {x} maçı yok",
+  "Game drawing in the info panel": "Bilgi panelinde maç çizimi",
+  "Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.": "Amerikan futbolu: down, son oyun ve topun yeri, sahada.  Hokey ve basketbol: şimdiye kadarki şutlar, pistte veya sahada.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  Hold OK > Player… changes it.": "Bu kanal sürekli bir an duruyordu: bundan sonra televizyonun kendi oynatıcısında oynar.  Değiştirmek için OK'e basılı tutun > Oynatıcı…."
 });

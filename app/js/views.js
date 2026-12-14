@@ -1827,7 +1827,7 @@ var Views = (function () {
   }
   /* The game strip under the programme (field.js): during a football game ESPN is following, the down and distance,
      who has the ball and the last play, with the field beside them.  c and p: the channel and its programme on now,
-     watched live; null hides it, as does Settings > Playback > Football field in the info panel.  The game's
+     watched live; null hides it, as does Settings > Playback > Game drawing in the info panel.  The game's
      league is read again when what's loaded is older than half a minute, and the panel drawn again then. */
   function osdGame(c, p) {
     var box = $('osdGame'); if (!box) return;
