@@ -115,7 +115,7 @@ function render(ideas, failed) {
 function page(main) {
   var tpl = fs.readFileSync(path.join(OUT, 'features', 'index.html'), 'utf8');
   var url = ORIGIN + '/ideas/';
-  var title = 'Ideas and feature votes: TiviBro', desc = 'Vote on what TiviBro, the free IPTV player for LG webOS TVs, should do next, and see what\'s planned, in progress and shipped.';
+  var title = 'Ideas and feature votes: TiviBro', desc = 'Vote on what TiviBro, the free IPTV player for LG webOS and Android TV, should do next, and see what\'s planned, in progress and shipped.';
   var ld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: ORIGIN + '/' }, { '@type': 'ListItem', position: 2, name: 'Ideas', item: url }] },
     { '@type': 'WebPage', '@id': url, url: url, name: title, description: desc, inLanguage: 'en', isPartOf: { '@id': ORIGIN + '/#website' } }] };

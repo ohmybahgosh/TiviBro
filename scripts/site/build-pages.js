@@ -103,7 +103,7 @@ function faqBlock(faq) {
 }
 
 function cta() {
-  return '<div class="page-cta"><h2>Give your LG TV the IPTV player it deserves.</h2><p>Free, open source, and set up from your phone in minutes.</p>' +
+  return '<div class="page-cta"><h2>The ultimate IPTV player <span class="grad">for LG webOS and Android TV.</span></h2><p>Free, open source, and set up from your phone in minutes.</p>' +
     '<div class="cta"><a class="btn primary" href="/how-to-install/">Install TiviBro <svg class="i" width="18" height="18"><use href="#i-arrow"/></svg></a>' +
     '<a class="btn ghost" href="https://github.com/ohmybahgosh/TiviBro"><svg class="i" width="18" height="18"><use href="#i-github"/></svg> Star it on GitHub</a></div></div>\n';
 }
