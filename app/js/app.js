@@ -879,6 +879,19 @@ var App = (function () {
      times (issue #300: right after an update the helper was still restarting; the Stalker portal, and the channels
      kept on the TV, need it, and TiviBro went to the playlist's form instead, then a blank screen). */
   var helperWaits = 0, HELPER_TRIES = 4;
+  /* A playlist whose server can't be reached, with no channel list kept to open meanwhile: tried again every 30 s for
+     two minutes before the playlist's form (issue #413: a playlist served from a computer or NAS at home that wasn't
+     answering yet when the TV, and TiviBro, started). */
+  var serverWaits = 0, SERVER_TRIES = 4, SERVER_EVERY = 30000;
+  function unreachable(e) { return !!e && (e.kind === 'network' || e.kind === 'timeout' || (e.kind === 'http' && /^50[234]$/.test(String(e.status || '')))); }
+  function waitServer(p) {
+    serverWaits++;
+    Log.warn('app', 'The server of "' + (p.name || p.id) + '" isn\'t answering; trying again in 30 s (' + serverWaits + ' of ' + SERVER_TRIES + ')');
+    loading(I18n.t('Waiting for the server of {x}…', { x: p.name || I18n.t('the playlist') }));
+    loadLine(I18n.t('It isn\'t answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.'));
+    var t = setTimeout(function () { open(p); }, SERVER_EVERY);
+    UI.setHandler(function (a) { if (a === 'back') { clearTimeout(t); serverWaits = 0; setup(p.id); } return true; });
+  }
   function waitHelper(p) {
     helperWaits++;
     Log.info('app', 'Waiting for the network helper to open ' + (p.name || 'the playlist') + ' (try ' + helperWaits + ' of ' + HELPER_TRIES + ')');
@@ -910,7 +923,7 @@ var App = (function () {
       UI.setHandler(function (a) { if (a === 'back') askStop(p); return true; });
       return Source.load(p).then(function (data) {
         if (data.fixed) Store.upsertPlaylist(adopt(p, data));
-        helperWaits = 0;
+        helperWaits = 0; serverWaits = 0;
         Store.bigSet(cacheKey(p), data); start(data, false);
         busyEnd(10000);
       });
@@ -918,6 +931,8 @@ var App = (function () {
       busyEnd(0);
       if (e && e.kind === 'stopped') return;           // askStop has already moved on
       if (e && e.kind === 'helper' && helperWaits < HELPER_TRIES) return waitHelper(p);
+      if (unreachable(e) && serverWaits < SERVER_TRIES && !Store.others().length) return waitServer(p);
+      serverWaits = 0;
       Log.error('app', 'Could not open playlist "' + (p.name || p.id) + '": ' + (e && e.message));
       failed(p, e);
       // Other playlists are on: one of them can be first for now (nothing plays by itself).

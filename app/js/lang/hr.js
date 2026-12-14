@@ -4000,5 +4000,7 @@ I18n.add('hr', {
   "Last play": "Posljednja akcija",
   "Which game is this?": "Koja je ovo utakmica?",
   "{n} games on {x} now": "{n} utakmica sada na {x}",
-  "{x} shows {y}": "{x} prikazuje {y}"
+  "{x} shows {y}": "{x} prikazuje {y}",
+  "Waiting for the server of {x}…": "Čekam poslužitelj za {x}…",
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Još ne odgovara.  TiviBro pokušava ponovno svakih 30 sekundi.  Pritisni Natrag za promjenu veze."
 });

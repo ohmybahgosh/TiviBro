@@ -4077,5 +4077,7 @@ I18n.add('es', {
   "Last play": "Última jugada",
   "Which game is this?": "¿Qué partido es este?",
   "{n} games on {x} now": "{n} partidos en {x} ahora",
-  "{x} shows {y}": "{x} emite {y}"
+  "{x} shows {y}": "{x} emite {y}",
+  "Waiting for the server of {x}…": "Esperando al servidor de {x}…",
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Todavía no responde.  TiviBro lo vuelve a intentar cada 30 segundos.  Pulsa Atrás para cambiar la conexión."
 });

@@ -126,6 +126,8 @@ ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post',
   const prog = (t, s, e) => ({ t, s, e, d: '' });
   const abc = ch('1695 ABC | DETROIT | WXYZ', 'g2'), cbsDet = ch('CBS 62 | DETROIT | WWJ', 'g2'), cbsCle = ch('CBS 19 CLEVELAND', 'g2'), fox = ch('FOX 13 SEATTLE', 'g2'), nbc = ch('NBC 4 NEW YORK', 'g2'), foxNews = ch('FOX NEWS CHANNEL', 'g1'), nbcs = ch('NBC SPORTS CHICAGO', 'g1');
   const L = (c, t, s, e) => Sports.listingGame(c, prog(t, s, e));
+  ok('Europe\'s big soccer leagues, as listings and on ESPN\'s soccer board (discussion #414)', Sports.listingLeague('LaLiga: Live') === 'laliga' && Sports.listingLeague('Serie A') === 'seriea' && Sports.listingLeague('Bundesliga live') === 'bundesliga' && Sports.listingLeague('Ligue 1') === 'ligue1' &&
+    ['laliga', 'seriea', 'bundesliga', 'ligue1'].every((id) => Sports.league(id) && /^soccer\//.test(Sports.league(id).path)));
   ok('a league-only title is a listing to look up; one naming the game is not', Sports.listingLeague('Live: NFL Football') === 'nfl' && Sports.listingLeague('College Football') === 'ncaaf' && Sports.listingLeague('NFL Football: Bears at Lions') === '' && Sports.listingLeague('Bears vs Lions') === '');
   ok('local network stations by name, not the networks\' cable channels', Sports._localNet(abc) === 'abc' && Sports._localNet(cbsDet) === 'cbs' && Sports._localNet(fox) === 'fox' && Sports._localNet(foxNews) === '' && Sports._localNet(nbcs) === '');
   const one = L(nbc, 'NFL Football', t0 + 4 * 3600e3 - 15 * 60000, t0 + 7.5 * 3600e3);

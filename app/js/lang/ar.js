@@ -4000,5 +4000,7 @@ I18n.add('ar', {
   "Last play": "آخر لعبة",
   "Which game is this?": "أي مباراة هذه؟",
   "{n} games on {x} now": "{n} مباريات على {x} الآن",
-  "{x} shows {y}": "{x} يعرض {y}"
+  "{x} shows {y}": "{x} يعرض {y}",
+  "Waiting for the server of {x}…": "في انتظار خادم {x}…",
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "لا يستجيب بعد.  يحاول TiviBro مرة أخرى كل 30 ثانية.  اضغط رجوع لتغيير الاتصال."
 });

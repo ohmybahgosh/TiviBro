@@ -326,7 +326,7 @@ var Source = (function () {
       Log.error(p.type === 'm3u' ? 'm3u' : p.type === 'stalker' ? 'stalker' : 'xc', 'Load failed: ' + msg + (e && e.kind ? '  [kind=' + e.kind + (e.status ? ' status=' + e.status : '') + ' via=' + e.via + ']' : '') + (tried ? '  tried: ' + tried.join(' | ') : ''));
       // Each attempt's answer goes with the message, so the set-up screen, the web editor and the phone app show it (issue #87).
       if (tried && e.kind !== 'auth') msg = 'Tried both http and https.  ' + msg + (e.each && e.each.length > 1 ? '  What each one said: ' + e.each.join('  ') : '');
-      throw Object.assign(new Error(msg), { kind: e && e.kind, tried: e && e.tried, each: e && e.each });
+      throw Object.assign(new Error(msg), { kind: e && e.kind, status: e && e.status, tried: e && e.tried, each: e && e.each });
     });
   }
   // One readable sentence per failure type, shown on screen; the log keeps the details.

@@ -181,7 +181,13 @@ var Phone = (function () {
     return c;
   }
   function vodKind(a) { return a.kind === 'series' ? 'series' : 'movie'; }
-  function leaveFull() { if (UI.modalOpen) UI.close(); if (Views.full) Views.runAction('exit', 'player'); }
+  /* Before the phone starts something on the TV: the menu, fullscreen and the side menu put away.  The side menu left
+     open stayed drawn over Movies when a movie was started from the phone's Library (discussion #36). */
+  function leaveFull() {
+    if (UI.modalOpen) UI.close();
+    if (Views.full) Views.runAction('exit', 'player');
+    if (document.body.classList.contains('nav-open') && Views.closeNav) Views.closeNav();
+  }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
   var found = [];                        // the media servers the last Look for servers found (mymedia)
   var KIDS_NO = { settings: 1, chan: 1, vis: 1, recordings: 1, snaps: 1, playlist: 1, restore: 1, mymedia: 1, logs: 1 };

@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] LaLiga, Serie A, Bundesliga and Ligue 1 in Sports** (discussion #414): beside the Premier League and the Champions League, with live scores, the game's page and the channels that show it.  On a TV in Spanish, Italian, German or French, that country's league shows at first.
+- **[All] A playlist server that isn't answering yet is waited for** (issue #413): with no channel list kept on the TV, TiviBro tries again every 30 seconds for two minutes, saying so, before the playlist's form.  For playlists served from a computer or NAS at home that is still starting.
+- **[Phone app] Starting a movie from the phone puts the TV's side menu away** (discussion #36): it stayed drawn over Movies.
+
 ## 0.6.0 (alpha 314, 2026-12-13)
 
 Pre-release: expect rough edges, and keep a backup before installing.

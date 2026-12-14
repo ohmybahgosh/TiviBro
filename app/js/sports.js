@@ -31,6 +31,11 @@ var Sports = (function () {
     { id: 'mls', name: 'MLS', path: 'soccer/usa.1', team: 'mls' },
     { id: 'epl', name: 'Premier League', short: 'EPL', path: 'soccer/eng.1' },
     { id: 'ucl', name: 'Champions League', short: 'UCL', path: 'soccer/uefa.champions' },
+    // Europe's other big leagues, from the same ESPN soccer scoreboard (discussion #414).
+    { id: 'laliga', name: 'LaLiga', short: 'LaLiga', path: 'soccer/esp.1' },
+    { id: 'seriea', name: 'Serie A', short: 'Serie A', path: 'soccer/ita.1' },
+    { id: 'bundesliga', name: 'Bundesliga', short: 'BUN', path: 'soccer/ger.1' },
+    { id: 'ligue1', name: 'Ligue 1', short: 'L1', path: 'soccer/fra.1' },
     { id: 'f1', name: 'Formula 1', short: 'F1', path: 'racing/f1', race: true, team: 'f1' },
     // Cricket: no single scoreboard, so ESPN's "header" for the sport (every series on now, see cricket()).
     { id: 'cricket', name: 'Cricket', header: 'cricket', team: 'cricket' }
@@ -39,6 +44,9 @@ var Sports = (function () {
   var DEFAULT = ['nfl', 'ncaaf', 'nba', 'nhl', 'mlb'];
   // Cricket shown at first where it's followed most (the TV's language and region: India, Pakistan, the UK...).
   if (/^(hi|ur|bn|si|ta|te|mr|gu|kn|ml|pa)\b|-(in|pk|gb|au|nz|za|lk|bd|jm|tt|bb|af|ie|ae)$/i.test(typeof navigator !== 'undefined' && navigator.language || '')) DEFAULT.push('cricket');
+  // A European league shown at first where its language is spoken (the TV's language): LaLiga in Spanish, and so on.
+  var HOME_LEAGUE = { es: 'laliga', it: 'seriea', de: 'bundesliga', fr: 'ligue1' }[String(typeof navigator !== 'undefined' && navigator.language || '').slice(0, 2).toLowerCase()];
+  if (HOME_LEAGUE) DEFAULT.push(HOME_LEAGUE);
   var LIVE_MS = 30000, TODAY_MS = 5 * 60000, AHEAD_MS = 60 * 60000, AHEAD_DAYS = 6;
 
   var store = {};          // league id -> { 'YYYYMMDD': { at, games, err } }
@@ -413,7 +421,8 @@ var Sports = (function () {
           one with a team from the station's own city ("CBS | DETROIT"), else the game another copy of the same
           station names then (borrowed), else none, never a guess. */
   var LISTING = [[/\bnfl\b/, 'nfl'], [/\b(college|ncaa) football\b|\bncaaf\b|\bcfb\b/, 'ncaaf'], [/\bwnba\b/, 'wnba'], [/\bnba\b/, 'nba'],
-    [/\b(college|ncaa|men'?s college) basketball\b|\bncaab\b/, 'ncaab'], [/\bnhl\b/, 'nhl'], [/\bmlb\b/, 'mlb'], [/\bmls\b/, 'mls'], [/\bpremier league\b/, 'epl'], [/\bchampions league\b/, 'ucl']];
+    [/\b(college|ncaa|men'?s college) basketball\b|\bncaab\b/, 'ncaab'], [/\bnhl\b/, 'nhl'], [/\bmlb\b/, 'mlb'], [/\bmls\b/, 'mls'], [/\bpremier league\b/, 'epl'], [/\bchampions league\b/, 'ucl'],
+    [/\bla ?liga\b/, 'laliga'], [/\bserie a\b/, 'seriea'], [/\bbundesliga\b/, 'bundesliga'], [/\bligue 1\b/, 'ligue1']];
   // A title that names only its league ("NFL Football", "Live: NBA Basketball", "College Football 2026"): the league id, else ''.
   function listingLeague(t) {
     t = String(t || '').toLowerCase();

@@ -3242,5 +3242,7 @@ I18n.add('fr', {
   "Last play": "Dernière action",
   "Which game is this?": "Quel match est-ce ?",
   "{n} games on {x} now": "{n} matchs sur {x} en ce moment",
-  "{x} shows {y}": "{x} diffuse {y}"
+  "{x} shows {y}": "{x} diffuse {y}",
+  "Waiting for the server of {x}…": "En attente du serveur de {x}…",
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Il ne répond pas encore.  TiviBro réessaie toutes les 30 secondes.  Appuyez sur Retour pour modifier la connexion."
 });

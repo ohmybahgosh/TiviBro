@@ -4000,5 +4000,7 @@ I18n.add('hi', {
   "Last play": "आख़िरी प्ले",
   "Which game is this?": "यह कौन सा मैच है?",
   "{n} games on {x} now": "{x} पर अभी {n} मैच",
-  "{x} shows {y}": "{x} पर {y}"
+  "{x} shows {y}": "{x} पर {y}",
+  "Waiting for the server of {x}…": "{x} के सर्वर की प्रतीक्षा…",
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "यह अभी जवाब नहीं दे रहा है।  TiviBro हर 30 सेकंड में फिर से कोशिश करता है।  कनेक्शन बदलने के लिए Back दबाएँ।"
 });

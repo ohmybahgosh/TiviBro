@@ -4013,5 +4013,7 @@ I18n.add('tr', {
   "Last play": "Son oyun",
   "Which game is this?": "Bu hangi maç?",
   "{n} games on {x} now": "Şu anda {x} kanalında {n} maç",
-  "{x} shows {y}": "{x} kanalında {y}"
+  "{x} shows {y}": "{x} kanalında {y}",
+  "Waiting for the server of {x}…": "{x} sunucusu bekleniyor…",
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Henüz yanıt vermiyor.  TiviBro her 30 saniyede bir yeniden deniyor.  Bağlantıyı değiştirmek için Geri'ye basın."
 });

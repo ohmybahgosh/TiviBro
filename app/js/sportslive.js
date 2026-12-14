@@ -76,14 +76,14 @@ var SportsLive = (function () {
   }
 
   /* ---------- alerts for your teams ---------- */
-  var LATE = { nfl: [4, 300, 8], ncaaf: [4, 300, 8], nba: [4, 180, 6], wnba: [4, 180, 6], ncaab: [2, 180, 6], nhl: [3, 300, 1], mlb: [9, 0, 2], mls: [2, 0, 1], epl: [2, 0, 1], ucl: [2, 0, 1] };
+  var LATE = { nfl: [4, 300, 8], ncaaf: [4, 300, 8], nba: [4, 180, 6], wnba: [4, 180, 6], ncaab: [2, 180, 6], nhl: [3, 300, 1], mlb: [9, 0, 2], mls: [2, 0, 1], epl: [2, 0, 1], ucl: [2, 0, 1], laliga: [2, 0, 1], seriea: [2, 0, 1], bundesliga: [2, 0, 1], ligue1: [2, 0, 1] };
   function secs(clock) { var m = /^(\d+):(\d+)/.exec(clock || ''); return m ? +m[1] * 60 + +m[2] : /^\d+(\.\d+)?$/.test(clock || '') ? +clock : 9999; }
   // Close and nearly over: the last period with little time left (soccer: the 80th minute on), a small margin.
   function close(g) {
     var r = LATE[g.lg], a = g.teams[0], h = g.teams[1];
     if (!r || g.state !== 'in' || a.score == null || h.score == null) return false;
     if (Math.abs(a.score - h.score) > r[2]) return false;
-    if (/^(mls|epl|ucl)$/.test(g.lg)) { var min = parseInt(g.clock, 10); return g.period >= 2 && min >= 80; }
+    if (/^(mls|epl|ucl|laliga|seriea|bundesliga|ligue1)$/.test(g.lg)) { var min = parseInt(g.clock, 10); return g.period >= 2 && min >= 80; }
     if (g.lg === 'mlb') return g.period >= 9;
     return g.period >= r[0] && secs(g.clock) <= r[1];
   }

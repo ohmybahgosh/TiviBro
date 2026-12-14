@@ -4013,5 +4013,7 @@ I18n.add('nl', {
   "Last play": "Laatste speelactie",
   "Which game is this?": "Welke wedstrijd is dit?",
   "{n} games on {x} now": "Nu {n} wedstrijden op {x}",
-  "{x} shows {y}": "{x} zendt {y} uit"
+  "{x} shows {y}": "{x} zendt {y} uit",
+  "Waiting for the server of {x}…": "Wachten op de server van {x}…",
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Hij antwoordt nog niet.  TiviBro probeert het elke 30 seconden opnieuw.  Druk op Terug om de verbinding te wijzigen."
 });

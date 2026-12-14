@@ -4000,5 +4000,7 @@ I18n.add('uk', {
   "Last play": "Останній розіграш",
   "Which game is this?": "Який це матч?",
   "{n} games on {x} now": "Зараз на {x} матчів: {n}",
-  "{x} shows {y}": "{x} показує {y}"
+  "{x} shows {y}": "{x} показує {y}",
+  "Waiting for the server of {x}…": "Очікування сервера {x}…",
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Він поки не відповідає.  TiviBro пробує знову кожні 30 секунд.  Натисніть «Назад», щоб змінити підключення."
 });
