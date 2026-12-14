@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 316, 2026-12-14)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 316
+
 - **[All] Hockey and basketball drawn like football**: a rink with each team's shots and goals, or a court with makes and misses, on Sports cards, a game's banner, the guide's details and the info panel while you watch.  A game's page has the whole shot chart under the box score (▼).
 - **[All] European soccer found on your channels** (discussion #414): a game is looked for in your guide by both clubs' names, as European guides write them ("Espanyol - Celta"), not only on the US networks ESPN names.
 - **[All] Sports starts with the leagues that country follows** (discussion #414): on a TV in Spanish, Italian, German or French, the home league, the Champions League and the Premier League are shown at first and the US leagues hidden.  Blue still shows or hides any of them.
@@ -13,9 +19,7 @@
 
 ## 0.6.0 (alpha 315, 2026-12-14)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 315
+### In alpha 315
 
 - **[All] LaLiga, Serie A, Bundesliga and Ligue 1 in Sports** (discussion #414): beside the Premier League and the Champions League, with live scores, the game's page and the channels that show it.  On a TV in Spanish, Italian, German or French, that country's league shows at first.
 - **[All] A playlist server that isn't answering yet is waited for** (issue #413): with no channel list kept on the TV, TiviBro tries again every 30 seconds for two minutes, saying so, before the playlist's form.  For playlists served from a computer or NAS at home that is still starting.
