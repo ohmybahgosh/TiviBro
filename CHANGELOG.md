@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 317, 2026-12-14)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 317
+
 - **[All] Games on channels that name only the league** (discussion #414): a programme like "NFL: Sunday Night Football", "NHL Live" or "Bundesliga: Konferenz" at a game's time is offered as one of its channels, after the ones that name the game, so channels in Europe and elsewhere show up for US games too.
 - **[LG webOS] Report a problem works again on webOS 6** (issue #417): since alpha 314, a TV that calls itself automated (webOS 6 does) was taken for a test browser, and every report from it said "not sent from a test browser".
 - **[All] A provider that asks for fewer requests is left alone** (issue #418): one "Too many requests" (429) now pauses the per-channel guide's requests at once, so they don't keep the channels themselves from starting.
@@ -11,9 +17,7 @@
 
 ## 0.6.0 (alpha 316, 2026-12-14)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 316
+### In alpha 316
 
 - **[All] Hockey and basketball drawn like football**: a rink with each team's shots and goals, or a court with makes and misses, on Sports cards, a game's banner, the guide's details and the info panel while you watch.  A game's page has the whole shot chart under the box score (▼).
 - **[All] European soccer found on your channels** (discussion #414): a game is looked for in your guide by both clubs' names, as European guides write them ("Espanyol - Celta"), not only on the US networks ESPN names.
