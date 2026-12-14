@@ -4595,5 +4595,8 @@ I18n.add('pt-BR', {
   "★ goal   ○ missed or blocked": "★ gol   ○ para fora ou bloqueado",
   "● made   × missed": "● convertido   × errado",
   "Shown on Sports": "Visível em Esportes",
-  "Hidden from Sports": "Oculta em Esportes"
+  "Hidden from Sports": "Oculta em Esportes",
+  "Sports is not in this version": "Esportes não está nesta versão",
+  "Sports has no league {x}": "Esportes não tem a liga {x}",
+  "No game {x} on Sports today": "Nenhum jogo {x} hoje em Esportes"
 });

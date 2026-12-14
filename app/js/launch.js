@@ -12,6 +12,7 @@
    Actions (v1):
      channel   key | number | epg | name | q    play a channel; q tries each of the others in turn
      team      id (nhl:det), start, title       play a followed team's game: on now, else the one at start
+     game      id (ESPN's) | league + q, play   a game's page on Sports, or (play=1) its best channel of yours
      guide     -                                the guide
      view      name: live guide movies shows media onnow sports recordings search settings
      search    q                                Search, with the words typed in
@@ -23,7 +24,8 @@
 var Launch = (function () {
   'use strict';
   var pending = null, isReady = false, onReminder = null;
-  var MAIN = { team: 'id', channel: 'q', search: 'q', view: 'name', settings: 'section' };
+  var T = function (x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : String(x).replace(/\{([a-z])\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
+  var MAIN = { team: 'id', game: 'id', channel: 'q', search: 'q', view: 'name', settings: 'section' };
   var VIEWS = { live: 'live', channels: 'live', guide: 'guide', movies: 'movies', shows: 'shows', series: 'shows', media: 'media', 'my-media': 'media', onnow: 'onnow', sports: 'sports', recordings: 'recordings', search: 'search', settings: 'settings' };
 
   // tivibro://team/nhl:det?start=1795216200000 -> { action: 'team', id: 'nhl:det', start: '1795216200000' }
@@ -125,17 +127,55 @@ var Launch = (function () {
     play(g.c, more);
   }
 
+  /* ---------- any game Sports knows ----------
+     By ESPN's id (what the phone's Sports tab and the game's page carry), or by its league and the teams' names
+     ("q": "celta", "espanyol - celta", "lions at packers"): every side named must be one of the game's teams.  A
+     game being played first, then the one starting soonest.  The league's board is read first when it isn't yet
+     (a league not shown on Sports too). */
+  function yes(v) { return v === true || v === 1 || /^(1|true|yes)$/i.test(String(v == null ? '' : v)); }
+  function gameOf(o) {
+    var lg = String(o.league || '').toLowerCase(), q = String(o.q || o.teams || '');
+    if (o.id) return Sports.byId(String(o.id)) || (lg ? (Sports.day(lg, 0) || []).concat(Sports.day(lg, 1) || []).filter(function (g) { return g.id === String(o.id); })[0] : null) || null;
+    var sides = q.split(/\s+(?:vs\.?|v|at|@|-)\s+|\s*[-–]\s+/i).map(squash).filter(Boolean);
+    if (!sides.length) return null;
+    var list = lg ? (Sports.day(lg, 0) || []).concat(Sports.day(lg, 1) || []) : Sports.all(), now = Date.now(), best = null;
+    list.forEach(function (g) {
+      if (g.state === 'post' && g.s < now - 6 * 3600e3) return;
+      var names = g.teams.map(function (t) { return [t.full, t.name, t.loc, t.abbr].map(squash).filter(Boolean); });
+      var ok = sides.every(function (sd) { return names.some(function (n) { return n.some(function (x) { return x === sd || (sd.length >= 4 && x.indexOf(sd) >= 0); }); }); });
+      if (!ok) return;
+      var rank = function (x) { return x.state === 'in' ? 0 : x.state === 'pre' ? 1 : 2; };
+      if (!best || rank(g) < rank(best) || (rank(g) === rank(best) && Math.abs(g.s - now) < Math.abs(best.s - now))) best = g;
+    });
+    return best;
+  }
+  function game(o) {
+    if (typeof Sports === 'undefined' || typeof SportsHub === 'undefined') return U.toast(T('Sports is not in this version'));
+    var lg = String(o.league || '').toLowerCase(), watch = yes(o.play);
+    if (lg && !Sports.league(lg)) return U.toast(T('Sports has no league {x}', { x: lg }));
+    function go(g) {
+      if (!g) return U.toast(T('No game {x} on Sports today', { x: o.q || o.id || '' }));
+      if (!SportsHub.show(g, watch)) U.toast(T('{x} isn\'t on your channels', { x: Sports.title(g) }));
+    }
+    var g = gameOf(o);
+    if (g) return go(g);
+    // Not read yet: that league's today and tomorrow, or every league shown on Sports.
+    var read = lg ? Sports.readAhead([lg], 1) : new Promise(function (ok) { Sports.refresh(false, ok); });
+    read.then(function () { go(gameOf(o)); }, function () { go(null); });
+  }
+
   /* ---------- carrying one out ---------- */
   function run(o) {
     var a = o.action;
     Log.info('app', 'Opened for ' + a + (what(o) ? ' ' + String(what(o)).slice(0, 60) : ''));
     // TiviBro's own screensaver goes away first: a reminder that opened a channel stayed under it (seen on a Shield).
     if (typeof Saver !== 'undefined' && Saver.on) Saver.activity();
-    if (Views.full && a !== 'channel' && a !== 'team' && a !== 'last' && a !== 'reminder') Views.runAction('exit', 'player');
+    if (Views.full && a !== 'channel' && a !== 'team' && !(a === 'game' && yes(o.play)) && a !== 'last' && a !== 'reminder') Views.runAction('exit', 'player');
     switch (a) {
       case 'reminder': return onReminder ? onReminder({ pid: o.pid, k: o.k, s: +o.s, ask: o.ask === '1' }) : Views.openReminder({ pid: o.pid, k: o.k, s: +o.s, ask: o.ask === '1' });
       case 'channel': { var c = channel(o); return c ? play(c) : U.toast('No channel ' + what(o) + ' in this playlist'); }
       case 'team': return team(o);
+      case 'game': return game(o);
       case 'last': return Views.runAction('last', 'list');
       // A movie or episode from the box's Continue watching row (boxapp.js), by its key there.
       case 'resume': return typeof BoxApp !== 'undefined' && BoxApp.resume(String(o.q || '')) ? null : U.toast('That isn\'t in Continue watching any more');

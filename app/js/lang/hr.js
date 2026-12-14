@@ -4009,5 +4009,8 @@ I18n.add('hr', {
   "★ goal   ○ missed or blocked": "★ gol   ○ promašen ili blokiran",
   "● made   × missed": "● pogođen   × promašen",
   "Shown on Sports": "Prikazano u Sportu",
-  "Hidden from Sports": "Skriveno u Sportu"
+  "Hidden from Sports": "Skriveno u Sportu",
+  "Sports is not in this version": "Sport nije u ovoj verziji",
+  "Sports has no league {x}": "Sport nema ligu {x}",
+  "No game {x} on Sports today": "Danas u Sportu nema utakmice {x}"
 });

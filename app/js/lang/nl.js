@@ -4022,5 +4022,8 @@ I18n.add('nl', {
   "★ goal   ○ missed or blocked": "★ goal   ○ gemist of geblokt",
   "● made   × missed": "● raak   × mis",
   "Shown on Sports": "Getoond in Sport",
-  "Hidden from Sports": "Verborgen in Sport"
+  "Hidden from Sports": "Verborgen in Sport",
+  "Sports is not in this version": "Sport zit niet in deze versie",
+  "Sports has no league {x}": "Sport heeft geen competitie {x}",
+  "No game {x} on Sports today": "Geen wedstrijd {x} vandaag in Sport"
 });

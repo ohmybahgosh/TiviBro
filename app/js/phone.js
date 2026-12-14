@@ -323,8 +323,11 @@ var Phone = (function () {
         team: team ? { id: team.id, name: team.name, on: Teams.follows(team.id) ? 1 : 0 } : null };
     },
     /* Sports (sports.js): the TV's Sports screen for the phone's Sports tab.  op: 'list' (the rows, after a look at
-       ESPN), 'game' (one game's page: box score, leaders, standings, your channels), 'remind' (a reminder on the
-       best channel, set or cancelled), 'follow' (a team, on or off).  A team whose scores you hide comes without them. */
+       ESPN, and every row with whether it's shown), 'game' (one game's page: box score, leaders, standings, every
+       shot so far for hockey and basketball, your channels), 'remind' (a reminder on the best channel, set or
+       cancelled), 'follow' (a team, on or off), 'show' (a hidden score shown), 'rows' (the leagues shown and the
+       rows' order, as Blue on the TV's Sports).  A team whose scores you hide comes without them, and without
+       where the ball is or the shots.  Documented in docs/wiki/Phone-app-protocol.md. */
     sports: function (a) {
       if (typeof Sports === 'undefined') return { off: true, msg: 'Update TiviBro on the TV for Sports.' };
       function team(g, t) { var h = Sports.hidden(g); return { id: t.id || '', eid: t.eid || '', name: t.name, full: t.full, abbr: t.abbr, logo: t.logo, color: t.color, rec: t.rec, rank: t.rank || 0, score: h || g.state === 'pre' || t.score == null || g.text ? null : t.score, txt: !h && g.state !== 'pre' && g.text && t.score != null ? String(t.score) : '', mine: t.id && Teams.follows(t.id) ? 1 : 0 }; }
@@ -332,13 +335,30 @@ var Phone = (function () {
       function one(g, full) {
         var cs = full ? chans(g) : chans(g).slice(0, 1);
         return { id: g.id, lg: g.lg, league: (Sports.league(g.lg) || {}).name || '', s: g.s, tbd: g.tbd ? 1 : 0, state: g.state, detail: g.detail, hidden: Sports.hidden(g) ? 1 : 0, name: g.session ? g.name + ' · ' + I18n.t(g.session) : g.name,
-          teams: g.teams.map(function (t) { return team(g, t); }), nets: g.nets, venue: g.venue, note: g.note, chans: cs, r: cs[0] && Sports.reminded(g, Library.find(cs[0].k)) ? 1 : 0 };
+          teams: g.teams.map(function (t) { return team(g, t); }), nets: g.nets, venue: g.venue, note: g.note, chans: cs, r: cs[0] && Sports.reminded(g, Library.find(cs[0].k)) ? 1 : 0,
+          // Football being played: where the ball is (field.js draws it); hockey and basketball: 'rink' or 'court'.
+          sit: g.sit && !Sports.hidden(g) ? g.sit : null, arena: Sports.arena(g) || '' };
+      }
+      // Every row the Sports screen can have, in its order, with whether a league's is shown (My teams, Live now and
+      // Recent results always are when they have games).
+      function allRows() {
+        var on = Sports.leagues().map(function (l) { return l.id; });
+        return Sports.rowOrder().map(function (r) { return { id: r.id, name: I18n.t(r.name), league: r.league || '', on: !r.league || on.indexOf(r.league) >= 0 ? 1 : 0 }; });
       }
       var op = String(a.op || 'list');
       if (op === 'list') return Sports.refresh(false).then(function () {
         return { rows: Sports.rows(function (s, v) { return I18n.t(s, v); }).map(function (r) { return { id: r.id, t: r.title, sub: r.sub, games: r.items.map(function (g) { return one(g, false); }) }; }),
-          leagues: Sports.leagues().map(function (l) { return l.name; }) };
+          leagues: Sports.leagues().map(function (l) { return l.name; }), all: allRows() };
       });
+      // op 'rows': { on: [league ids shown] } and/or { order: [row ids, first to last] }, as Blue on the TV's Sports.
+      if (op === 'rows') {
+        if (Array.isArray(a.on)) Sports.setLeagues(a.on.map(String).filter(function (id) { return Sports.league(id); }));
+        if (Array.isArray(a.order)) {
+          var known = Sports.rowOrder().map(function (r) { return r.id; }), ord = a.order.map(String).filter(function (id) { return known.indexOf(id) >= 0; });
+          Sports.setOrder(ord.concat(known.filter(function (id) { return ord.indexOf(id) < 0; })));
+        }
+        return { all: allRows() };
+      }
       var g = Sports.byId(String(a.id || ''));
       if (!g) throw new Error('That game isn\'t on the TV\'s Sports any more.  Pull to refresh.');
       if (op === 'game') return Sports.summary(g).then(function (v) { var o = one(g, true); o.sum = Sports.hidden(g) ? null : v; return o; });

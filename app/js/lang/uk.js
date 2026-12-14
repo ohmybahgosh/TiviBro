@@ -4009,5 +4009,8 @@ I18n.add('uk', {
   "★ goal   ○ missed or blocked": "★ гол   ○ повз або заблоковано",
   "● made   × missed": "● влучання   × промах",
   "Shown on Sports": "Показано в Спорті",
-  "Hidden from Sports": "Приховано в Спорті"
+  "Hidden from Sports": "Приховано в Спорті",
+  "Sports is not in this version": "Спорту немає в цій версії",
+  "Sports has no league {x}": "У Спорті немає ліги {x}",
+  "No game {x} on Sports today": "Сьогодні в Спорті немає матчу {x}"
 });

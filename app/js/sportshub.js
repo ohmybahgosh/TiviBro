@@ -662,5 +662,13 @@ var SportsHub = (function () {
   }
   function leave() { open_ = false; clearTimeout(timer); if (gp) { clearTimeout(gp.t); gp = null; var pg = $('spPage'); if (pg) { pg.classList.add('hidden'); pg.innerHTML = ''; } } }
 
-  return { open: open, resume: resume, leave: leave, render: render, get rows() { return rows; } };
+  /* A game from outside (the launch API's game action): its page on Sports, or (watch) its best channel of yours,
+     with the others tried in turn.  false when none of your channels has it. */
+  function show(g, watch) {
+    if (watch) { var cs = Sports.channels(g); if (!cs.length) return false; play(cs[0].c, g); return true; }
+    if (typeof Views !== 'undefined' && Views.switchTab) Views.switchTab('sports');
+    page(g);
+    return true;
+  }
+  return { open: open, resume: resume, leave: leave, render: render, show: show, get rows() { return rows; } };
 })();

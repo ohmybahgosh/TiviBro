@@ -4089,5 +4089,8 @@ I18n.add('ru', {
   "★ goal   ○ missed or blocked": "★ гол   ○ мимо или заблокирован",
   "● made   × missed": "● попадание   × промах",
   "Shown on Sports": "Показана в Спорте",
-  "Hidden from Sports": "Скрыта в Спорте"
+  "Hidden from Sports": "Скрыта в Спорте",
+  "Sports is not in this version": "Спорта нет в этой версии",
+  "Sports has no league {x}": "В Спорте нет лиги {x}",
+  "No game {x} on Sports today": "Сегодня в Спорте нет матча {x}"
 });

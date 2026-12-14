@@ -4022,5 +4022,8 @@ I18n.add('pl', {
   "★ goal   ○ missed or blocked": "★ gol   ○ niecelny lub zablokowany",
   "● made   × missed": "● celny   × niecelny",
   "Shown on Sports": "Widoczna w Sporcie",
-  "Hidden from Sports": "Ukryta w Sporcie"
+  "Hidden from Sports": "Ukryta w Sporcie",
+  "Sports is not in this version": "Sportu nie ma w tej wersji",
+  "Sports has no league {x}": "Sport nie ma ligi {x}",
+  "No game {x} on Sports today": "Brak meczu {x} dziś w Sporcie"
 });

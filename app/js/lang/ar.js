@@ -4009,5 +4009,8 @@ I18n.add('ar', {
   "★ goal   ○ missed or blocked": "★ هدف   ○ مُهدرة أو محجوبة",
   "● made   × missed": "● ناجحة   × ضائعة",
   "Shown on Sports": "ظاهر في الرياضة",
-  "Hidden from Sports": "مخفي من الرياضة"
+  "Hidden from Sports": "مخفي من الرياضة",
+  "Sports is not in this version": "الرياضة غير موجودة في هذا الإصدار",
+  "Sports has no league {x}": "لا يوجد في الرياضة دوري {x}",
+  "No game {x} on Sports today": "لا توجد مباراة {x} في الرياضة اليوم"
 });

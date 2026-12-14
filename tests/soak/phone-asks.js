@@ -242,6 +242,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // The log for the phone (sealed): the Report a problem text.
   const logAns = await ask('logs', {}, { seal: true });
+  // Sports rows from the phone, as Blue on the TV's Sports: leagues shown and the rows' order (no ESPN needed).
+  const sr = await ask('sports', { op: 'rows', on: ['nhl', 'laliga', 'nope'], order: ['lg:laliga', 'live'] });
+  const srOn = (sr.all || []).filter((r) => r.league && r.on).map((r) => r.league).sort().join();
+  ok('sports rows: the leagues shown, unknown ones left out', srOn === 'laliga,nhl', JSON.stringify(sr.all));
+  ok('sports rows: the order asked first, the rest after', sr.all && sr.all[0].id === 'lg:laliga' && sr.all[1].id === 'live' && sr.all.length > 10, JSON.stringify((sr.all || []).slice(0, 3)));
+  await ev(() => { delete Store.settings.sportsLeagues; delete Store.settings.sportsOrder; Store.saveSettings(); });
   // Movies on now: without a TMDB token the details come from TheTVDB (alpha 216), so the phone still gets movies.
   const onOff = await ask('onnow', {});
   ok('Movies on now: without a TMDB token, from TheTVDB', !onOff.off && Array.isArray(onOff.on) && onOff.on.every((x) => /^tvdb:/.test(x.id)), JSON.stringify(onOff).slice(0, 300));

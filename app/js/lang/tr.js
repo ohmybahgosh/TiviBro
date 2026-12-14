@@ -4022,5 +4022,8 @@ I18n.add('tr', {
   "★ goal   ○ missed or blocked": "★ gol   ○ kaçan veya bloklanan",
   "● made   × missed": "● isabet   × kaçan",
   "Shown on Sports": "Spor'da gösteriliyor",
-  "Hidden from Sports": "Spor'da gizli"
+  "Hidden from Sports": "Spor'da gizli",
+  "Sports is not in this version": "Spor bu sürümde yok",
+  "Sports has no league {x}": "Spor'da {x} ligi yok",
+  "No game {x} on Sports today": "Bugün Spor'da {x} maçı yok"
 });

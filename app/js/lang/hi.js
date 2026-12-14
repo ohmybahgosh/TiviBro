@@ -4009,5 +4009,8 @@ I18n.add('hi', {
   "★ goal   ○ missed or blocked": "★ गोल   ○ चूका या रोका गया",
   "● made   × missed": "● सफल   × चूका",
   "Shown on Sports": "स्पोर्ट्स में दिख रहा",
-  "Hidden from Sports": "स्पोर्ट्स से छिपा"
+  "Hidden from Sports": "स्पोर्ट्स से छिपा",
+  "Sports is not in this version": "इस संस्करण में स्पोर्ट्स नहीं है",
+  "Sports has no league {x}": "स्पोर्ट्स में {x} लीग नहीं है",
+  "No game {x} on Sports today": "आज स्पोर्ट्स में {x} का कोई मैच नहीं"
 });

@@ -4024,5 +4024,8 @@ I18n.add('de', {
   "★ goal   ○ missed or blocked": "★ Tor   ○ daneben oder geblockt",
   "● made   × missed": "● Treffer   × Fehlwurf",
   "Shown on Sports": "In Sport angezeigt",
-  "Hidden from Sports": "In Sport ausgeblendet"
+  "Hidden from Sports": "In Sport ausgeblendet",
+  "Sports is not in this version": "Sport gibt es in dieser Version nicht",
+  "Sports has no league {x}": "Sport hat keine Liga {x}",
+  "No game {x} on Sports today": "Kein Spiel {x} heute in Sport"
 });

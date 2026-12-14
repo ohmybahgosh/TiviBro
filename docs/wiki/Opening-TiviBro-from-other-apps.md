@@ -2,7 +2,7 @@
 
 *On the TV*
 
-A home screen, a launcher, a script over SSH or Home Assistant can open TiviBro straight onto something: a channel, a team's game, the guide or another part of TiviBro, a search, a Settings section, or the last channel.  It works when TiviBro is closed (it opens it once the channels are in) and when it's already open (it comes to the front).
+A home screen, a launcher, a script over SSH or Home Assistant can open TiviBro straight onto something: a channel, a team's game, any game on Sports, the guide or another part of TiviBro, a search, a Settings section, or the last channel.  It works when TiviBro is closed (it opens it once the channels are in) and when it's already open (it comes to the front).
 
 There are two ways to ask, with the same result:
 
@@ -13,7 +13,8 @@ There are two ways to ask, with the same result:
 |---|---|
 | `tivibro://channel/206` | Channel 206.  A channel can also be found by guide id (`?epg=`) or by name (`?name=ESPN`), matched the way your channel list shows it. |
 | `tivibro://team/nhl:det` | The Red Wings' game on now, for a team you follow in My teams.  `?start=` (ms) picks one of several.  When the game is on several channels and one doesn't start, the next is tried. |
-| `tivibro://view/guide` | The guide.  Also `live`, `movies`, `shows`, `media`, `onnow`, `recordings`, `search` and `settings`. |
+| `tivibro://game?league=laliga&q=espanyol-celta` | A game on Sports, by its league and teams (or by ESPN's id: `tivibro://game/401234567`): its page, or with `&play=1` your best channel for it, the others tried in turn. |
+| `tivibro://view/guide` | The guide.  Also `live`, `movies`, `shows`, `media`, `onnow`, `sports`, `recordings`, `search` and `settings`. |
 | `tivibro://search/lions` | Search, with "lions" typed in. |
 | `tivibro://settings/recording` | Settings, on Recording and live pause. |
 | `tivibro://last` | The channel you watched before. |

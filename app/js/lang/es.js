@@ -4086,5 +4086,8 @@ I18n.add('es', {
   "★ goal   ○ missed or blocked": "★ gol   ○ fallado o bloqueado",
   "● made   × missed": "● anotado   × fallado",
   "Shown on Sports": "Visible en Deportes",
-  "Hidden from Sports": "Oculta en Deportes"
+  "Hidden from Sports": "Oculta en Deportes",
+  "Sports is not in this version": "Deportes no está en esta versión",
+  "Sports has no league {x}": "Deportes no tiene la liga {x}",
+  "No game {x} on Sports today": "No hay partido {x} hoy en Deportes"
 });
