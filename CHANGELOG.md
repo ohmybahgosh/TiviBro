@@ -6,6 +6,7 @@
 
 - **[All] The football field clears the LIVE line** on Sports cards and a game's page: its shadow no longer covers the badge, and a card's small field shows the teams' short names in its end zones.
 - **[All] No more "TiviBro hit an error" when flicking through protected channels** (issue #402): the DASH player still setting up the last channel's video is noted in the log, not reported.
+- **[Website] A new tour video** on tivibro.app and in the README: the guide and catch-up, Sports with the football field, Multiview, the free DVR, movies and My media, themes, the phone app and Android TV, all from the current app.
 - **[Website] One tagline everywhere**: the banner at the bottom of tivibro.app and its other pages says "The ultimate IPTV player for LG webOS and Android TV", like the top of the home page.
 - **[All] No reports from test browsers**: a browser run by a test script no longer sends its reports to GitHub (issues #394 and #395).
 

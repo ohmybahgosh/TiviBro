@@ -3,10 +3,11 @@
 // site/img/video/<id>.webp (a frame of each clip).  seconds, width and height match the files.
 'use strict';
 module.exports = [
-  // The one-minute tour on the home page (docs/media/promo.mp4), with its own watch page so search engines index it there.
-  { id: 'promo', seconds: 61, width: 1280, height: 720, title: 'TiviBro in one minute: the IPTV player for LG TVs', short: 'The one-minute tour',
-    description: 'A one-minute tour of TiviBro, the free IPTV player for LG webOS TVs: the guide, My teams, themes, settings, the phone app and the web editor.',
-    long: 'A one-minute tour of TiviBro on an LG TV: the guide that opens like TiviMate\'s, My teams for your sports teams\' games, themes, settings, the phone app, and the web editor that tidies thousands of channels.',
+  // The tour on the home page (docs/media/promo.mp4, made with scripts/demo/promo-shots.js and scripts/promo/), with its
+  // own watch page so search engines index it there.
+  { id: 'promo', seconds: 76, width: 1280, height: 720, title: 'The TiviBro tour: the ultimate IPTV player for LG webOS and Android TV', short: 'The tour',
+    description: 'A tour of TiviBro, the free IPTV player for LG webOS TVs and Android TV: the guide, live sports with the football field, Multiview, the free DVR, movies and shows, themes, the phone app and Android TV boxes.',
+    long: 'A tour of TiviBro: the guide that opens like TiviMate\'s, catch-up, live sports with a field that shows where the ball is, four channels at once in Multiview, pause, rewind and record for free, your provider\'s movies with Plex, Jellyfin and your own files, 34 themes, the phone app, and TiviBro on Android TV, Google TV and Fire TV boxes.',
     disclose: 'Channel and programme names in the tour come from a made-up demo provider.' },
   { id: 'guide', seconds: 14.4, width: 1920, height: 1080, title: 'The TiviBro TV guide on an LG TV', short: 'Browse, preview, go fullscreen',
     description: 'Moving around the TiviBro programme guide on an LG webOS TV: browsing channels and time, previewing a channel in the window, and going fullscreen.',

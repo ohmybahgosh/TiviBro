@@ -37,8 +37,8 @@
 </p>
 
 <p align="center">
-  <a href="https://tivibro.app/media/promo.mp4"><img src="docs/media/promo-poster.jpg" width="100%" alt="TiviBro in a minute: play the promo video"></a>
-  <br><sub><b><a href="https://tivibro.app/media/promo.mp4">▶ Watch TiviBro in a minute</a></b> (with sound): the guide, My teams, themes, settings, the phone app and the web editor.</sub>
+  <a href="https://tivibro.app/media/promo.mp4"><img src="docs/media/promo-poster.jpg" width="100%" alt="The TiviBro tour: play the promo video"></a>
+  <br><sub><b><a href="https://tivibro.app/media/promo.mp4">▶ Watch the TiviBro tour</a></b> (with sound): the guide, live sports and the football field, Multiview, the free DVR, movies and shows, themes, the phone app and Android TV.</sub>
 </p>
 
 <p align="center">
