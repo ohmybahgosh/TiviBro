@@ -63,7 +63,8 @@ var Field = (function () {
     [[away, 'left'], [home, 'right']].forEach(function (p) {
       var ez = U.el('div', 'fd-ez ' + p[1]);
       ez.style.background = colour(p[0], p[1] === 'left' ? '#4b5878' : '#36405c');
-      ez.appendChild(U.el('span', '', String(p[0].name || p[0].abbr || '').toUpperCase()));
+      // The small field on a Sports card has room for the abbreviation only ("SEAHAWKS" was cut to "AHAWK").
+      ez.appendChild(U.el('span', '', String((size === 'mini' ? p[0].abbr || p[0].name : p[0].name || p[0].abbr) || '').toUpperCase()));
       f.appendChild(ez);
     });
     // The line to gain: as far as the distance ahead, at the goal line for "& Goal".
