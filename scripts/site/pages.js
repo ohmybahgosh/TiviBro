@@ -498,12 +498,12 @@ module.exports = [
 // ------------------------------------------------------------------------------------------------
 {
   slug: 'features', footer: 'Features', crumb: 'Features',
-  title: 'TiviBro features: the free IPTV player for LG webOS TVs',
-  description: 'Everything TiviBro does on an LG TV: a TiviMate-style guide, Multiview, recording and live pause, catch-up, movies and shows, your own media with Trakt, Stalker portals, set-up from your phone and a web editor.',
+  title: 'TiviBro features: the free IPTV player for LG webOS and Android TV',
+  description: 'Everything TiviBro does on an LG TV or an Android TV, Google TV or Fire TV box: a TiviMate-style guide, live sports with a football field, Multiview, recording and live pause, catch-up, movies and shows, your own media with Trakt, Stalker portals, set-up from your phone and a web editor.',
   short: 'Every part of TiviBro, with screenshots and videos.',
   kicker: 'Features', h1: 'Everything TiviBro does',
   published: '2026-11-08', image: 'img/shots/tv-guide.webp',
-  lead: 'A free, guide-first IPTV player for LG webOS TVs.  Bring your own Xtream Codes, M3U or Stalker portal subscription; TiviBro gives it a real TV guide, catch-up, a free DVR and timeshift (record, pause and rewind live TV), movies and shows, Multiview, and an editor to tame thousands of channels.',
+  lead: 'A free, guide-first IPTV player for LG webOS TVs and Android TV, Google TV and Fire TV boxes.  Bring your own Xtream Codes, M3U or Stalker portal subscription; TiviBro gives it a real TV guide, catch-up, a free DVR and timeshift (record, pause and rewind live TV), movies and shows, Multiview, and an editor to tame thousands of channels.',
   body: [
     '<h2 id="guide">A guide first, like TiviMate</h2>',
     '<p>The programme guide is the home screen.  The channel you are on plays in the window at the top left, with the programme details beside it.  The first <b>OK</b> previews a channel, the second goes fullscreen, and <b>◀ ▶</b> move through time.  Each group remembers where you were.</p>',
@@ -522,6 +522,11 @@ module.exports = [
     '<h2 id="events">Sports and pay-per-view, read from channel names</h2>',
     '<p>When a provider writes the game into the channel name instead of the guide, TiviBro turns it into a short name, a guide entry at the real time in your time zone, and an <b>Events by time</b> list across all your passes.  Channels with nothing on stay out of the way and come back when an event is named.  <b>My teams</b> gathers your NFL, NBA, NHL, MLB, WNBA, MLS and college football teams\' games near the top.</p>',
     pair(fig('tv-events-guide', 'Sports events in the TiviBro guide, read from channel names'), fig('tv-events-list', 'Events by time: every event across your passes')),
+    '<h2 id="sports">Live sports, and where the ball is</h2>',
+    '<p>The Sports screen lists today\'s games with live scores and logos, each with the channel of yours that has it, and a page per game with the box score, leaders and standings.  During an NFL or college football game, the info panel, the guide and the game\'s page draw the field in 3D: the line of scrimmage, the line to gain, the drive\'s arrow and a football by the team that has it, with the down, distance and last play.  On the channel you watch it runs about 75 seconds behind ESPN, so it never shows a play before your stream does.</p>',
+    fig('tv-football-game', 'A game\'s page during a football game: the score, the field in 3D with the ball, and the last play'),
+    '<h2 id="boxes">On Android TV, Google TV and Fire TV too</h2>',
+    '<p>The full TiviBro runs on an NVIDIA Shield, a Google TV or a Fire TV, free.  The box\'s own player sends Dolby, Atmos, DTS and TrueHD to your receiver, plays HDR and Dolby Vision and matches the frame rate, Multiview shows up to four live videos, and recordings go to the box\'s own storage.  <b>Listen</b> in the phone app plays the box\'s sound on your phone or Bluetooth headphones.  A backup from your LG TV restores on a box, and the other way round.  <a href="/how-to-install/">How to install it</a>.</p>',
     '<h2 id="phone">Set up from your phone</h2>',
     '<p>A QR code waits beside the login form on the first screen.  Scan it and the editor opens on your phone, signed in: type your login with a real keyboard or restore a backup, and the TV moves on by itself.  Then a set-up tour built from your own playlist asks only about what it has: countries, East or West feeds, your city\'s locals, event channels, duplicates, logos and the look.  Its clean-up steps stay in <b>Settings &gt; Channels and groups &gt; Tidy up</b> for later.</p>',
     pair(fig('tv-tour-welcome', 'The set-up tour\'s first screen counts what the playlist has'), fig('tv-tour-locals', 'Pick your city and every local group keeps only your stations')),
@@ -541,10 +546,10 @@ module.exports = [
     '<p>Same channel in FHD, HD and SD?  When one stops, TiviBro moves to the next copy on its own and tells you.  When the provider\'s connection drops mid-programme, the helper reconnects into the same stream, so a short drop is a short pause instead of a black screen and a restart.  HLS channels start at the best quality that fits the screen, and providers that allow only one or two connections no longer say "busy" when you zap.  A buffer that learns each channel, and the TV\'s own hardware decoder for every stream, with HDR, Dolby Vision and Atmos where the TV supports them.  Sound the TV can\'t play (DTS on 2020 to 2022 models, Dolby TrueHD, FLAC surround, AAC above 48 kHz) is converted to Dolby Digital by TiviBro\'s helper, and a channel that stutters as MPEG-TS can be set to HLS on its own (<b>Hold OK &gt; Stream format</b>).</p>',
     fig('tv-versions', 'Other versions of a channel in TiviBro: FHD, HD and SD copies'),
     '<h2 id="multiview">Multiview: up to four channels at once</h2>',
-    '<p>Two games on together?  Multiview puts two channels side by side, or three or four in other layouts, the first webOS IPTV player we know of to do it.  webOS lets an app play one video, so the channel you hear plays as normal video and the others are made into live pictures on the TV, up to 30 frames a second.  <b>OK</b> on another box moves the sound.  Each box uses one of your provider\'s connections.  <a href="/multiview-lg-tv/">How Multiview works</a>.</p>',
+    '<p>Two games on together?  Multiview puts two channels side by side, or three or four in other layouts, the first webOS IPTV player we know of to do it.  webOS lets an app play one video, so on an LG TV the channel you hear plays as normal video and the others are made into live pictures on the TV, up to 30 frames a second.  On an Android TV box each one is real video.  <b>OK</b> on another box moves the sound.  Each box uses one of your provider\'s connections.  <a href="/multiview-lg-tv/">How Multiview works</a>.</p>',
     fig('tv-multiview', 'TiviBro Multiview: two channels side by side on an LG TV'),
     '<h2 id="recording">Record, pause and rewind live TV</h2>',
-    '<p>On a rooted TV with a USB drive, record what\'s on or schedule from the guide, with a Recordings screen and recordings filed for Plex, Jellyfin, Kodi and Infuse.  Pause live TV on any TV (up to 10 minutes without a drive, 2 hours with one), rewind what you just missed, and move along a TiviMate-style timeline.  <a href="/record-iptv-lg-tv/">Recording and live pause</a>.</p>',
+    '<p>On a rooted TV with a USB drive, on an Android TV box\'s own storage, or to a network share, record what\'s on or schedule from the guide, with a Recordings screen and recordings filed for Plex, Jellyfin, Kodi and Infuse.  Pause live TV on any TV (up to 10 minutes without a drive, 2 hours with one), rewind what you just missed, and move along a TiviMate-style timeline.  <a href="/record-iptv-lg-tv/">Recording and live pause</a>.</p>',
     '<h2 id="launch">Opens straight onto a channel from other apps</h2>',
     '<p>A home screen, a launcher, a script over SSH or Home Assistant can open TiviBro on a channel (by number, name or guide id), a followed team\'s game, the guide, a search or a Settings page, with a <code>tivibro://</code> link or launch params, whether TiviBro is closed or already open.  LG\'s deep links work too.  Every action, with examples: <a href="https://github.com/ohmybahgosh/TiviBro/blob/main/docs/LAUNCH-API.md">the launch API</a>.</p>',
     '<h2 id="mymedia">Your own movies, like Plex, with Trakt</h2>',
@@ -567,10 +572,11 @@ module.exports = [
   faq: [
     ['Is TiviBro free?', 'Yes.  It\'s MIT licensed open source, with no accounts, ads or paid tiers.'],
     ['Does TiviBro support catch-up?', 'Yes, on channels where your provider offers it.  Replay past programmes from the guide, or restart what\'s on now.'],
-    ['Can TiviBro show two channels at once?', 'Yes, and up to four.  Multiview puts two channels side by side, or three or four in other layouts, on any webOS TV TiviBro runs on.  Each uses one of your provider\'s connections.'],
+    ['Can TiviBro show two channels at once?', 'Yes, and up to four.  Multiview puts two channels side by side, or three or four in other layouts, on any webOS TV TiviBro runs on and on Android TV, Google TV and Fire TV boxes.  Each uses one of your provider\'s connections.'],
     ['Can I use more than one playlist?', 'Yes.  Every playlist you turn on is used at the same time, each with its own groups, guide and reload schedule.'],
     ['Does TiviBro show movie and TV show details in the guide?', 'Yes, from TheTVDB with nothing to set up, or TMDB with your own free key.  Movies get a poster, year, runtime, genres and rating, series get a poster, network, genres, rating and the episode\'s own title, and Movies on now lists every movie on now and starting soon.'],
-    ['Does TiviBro record?', 'Yes, on a rooted TV with a USB drive: record what\'s on or schedule from the guide, with a Recordings screen.  Pausing and rewinding live TV works on any channel, and without a drive, pause works for 10 minutes on any TV.']
+    ['Does TiviBro run on Android TV and Fire TV?', 'Yes.  The full TiviBro runs on Android TV and Google TV (Android 8 or newer) and on Fire TV, free, with the box\'s own player for Dolby, DTS and HDR.  Type tivibro.app/tv into Downloader to install it.'],
+    ['Does TiviBro record?', 'Yes, on a rooted TV with a USB drive, on an Android TV box\'s own storage, or to a network share: record what\'s on or schedule from the guide, with a Recordings screen.  Pausing and rewinding live TV works on any channel, and without a drive, pause works for 10 minutes on any TV.']
   ],
   related: ['multiview-lg-tv', 'record-iptv-lg-tv', 'my-media-lg-tv']
 },
