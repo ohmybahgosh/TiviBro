@@ -444,7 +444,9 @@ var Sports = (function () {
     var bestR = Infinity;
     list.forEach(function (g) {
       if (g.state !== 'in') return;
-      channels(g).forEach(function (x) { if (x.c.k === c.k && x.r < bestR) { bestR = x.r; best = g; } });
+      // A programme naming only the league says which game only when that league has one game on.
+      var many = list.filter(function (o) { return o.lg === g.lg && o.state === 'in'; }).length > 1;
+      channels(g).forEach(function (x) { if (x.c.k === c.k && x.r < bestR && !(x.how === 'league' && many)) { bestR = x.r; best = g; } });
     });
     if (best) return best;
     var b = bare(Library.name(c));
@@ -558,6 +560,7 @@ var Sports = (function () {
     games.forEach(function (g) {
       channels(g).forEach(function (x) {
         if (x.c.k !== c.k || x.r >= bestR) return;
+        if (x.how === 'league' && games.length > 1) return;            // naming only the league: one of several
         if (x.p && !(x.p.s < p.e && x.p.e > p.s)) return;              // another listing on this channel
         best = g; bestR = x.r;
       });
@@ -736,7 +739,7 @@ var Sports = (function () {
       listingMemo = {}; changed();
     }, 500);
   }
-  /* [{ c, p, how: 'guide' | 'net', net }] for a game, best first: the guide naming both teams, then one team at
+  /* [{ c, p, how: 'guide' | 'net' | 'league', net }] for a game, best first: the guide naming both teams, then one team at
      the right time, then the networks ESPN names.  A Favorite comes first among equals. */
   function channels(g) {
     if (!g || typeof Library === 'undefined' || !Library.data.channels.length) return [];
@@ -895,6 +898,31 @@ var Sports = (function () {
     if (cc) cc.soccer = out;
     return out;
   }
+  /* ---------- a programme naming only the league ----------
+     A channel abroad often lists a game by its league alone: "NFL: Sunday Night Football", "NHL Live", "Bundesliga:
+     Konferenz", "LALIGA EA SPORTS" (discussion #414).  Such a programme on at a game's time may be that game, or the
+     league's other games then (a "Konferenz" shows them all), so it's offered after the channels that name the game
+     and the networks ESPN names.  Not shows about the league (highlights, magazines, previews).  One pass through the
+     guide, kept with the other guide finds (chanCache), redone with a new board. */
+  var LEAGUE_NOT = /highlight|magazin|magazine|preview|review|recap|replay|rewind|classic|news|noticias|nachrichten|resumen|r[eé]sum[eé]|zusammenfassung|total access|countdown|tonight|talk|podcast|draft|fantasy|insider|inside the|top 10|best of|vorschau|previa|analys/i;
+  function leagueGuide() {
+    var cc = chanCache, nb = boardsNow().length;
+    if (cc && cc.byLeague && cc.byLeagueN === nb) return cc.byLeague;
+    var out = {}, now = Date.now();
+    if (cc) cc.byLeagueN = nb;
+    if (typeof Epg === 'undefined' || !Epg.search) return out;
+    var want = {}; all().forEach(function (g) { if (g.teams.length === 2 && g.state !== 'post') want[g.lg] = 1; });
+    if (!Object.keys(want).length) { if (cc) cc.byLeague = out; return out; }
+    Epg.search(function (t) { var lg = listingLeague(t); return !!lg && want[lg] && !LEAGUE_NOT.test(t); }, 2000, now).forEach(function (r) {
+      if (r.p.e < now - 4 * 3600e3 || r.p.s > now + 36 * 3600e3) return;
+      (out[listingLeague(r.p.t)] || (out[listingLeague(r.p.t)] = [])).push(r);
+    });
+    if (cc) cc.byLeague = out;
+    return out;
+  }
+  /* A game's channels, best first (channels() keeps them): the guide naming both teams (0), one team (1), the networks
+     ESPN names (2), a programme naming only the league then (3); cricket, races and soccer have their own guide looks.
+     A Favorite comes half a step earlier. */
   function channelsOf(g, gm) {
     var out = [], seen = {}, ids = g.teams.map(function (t) { return t.id; }).filter(Boolean);
     function add(c, p, how, rank, net) { if (!c || seen[c.k] || !shown(c)) return; seen[c.k] = 1; out.push({ c: c, p: p || null, how: how, net: net || '', r: rank - (Library.isFav && Library.isFav(c.k) ? 0.5 : 0) }); }
@@ -909,6 +937,8 @@ var Sports = (function () {
     g.nets.forEach(function (n) { byNet(n).forEach(function (c) { add(c, null, 'net', 2, n); }); });
     if (g.lg === 'cricket') cricketChannels(g, add);
     else if (SOCCER[g.lg]) (soccerGuide()[g.id] || []).forEach(function (r) { add(chanOf(r.key), r.p, 'guide', 0); });
+    // A programme naming only the game's league at its time, on any channel (after everything above).
+    if (g.teams.length === 2 && g.state !== 'post') (leagueGuide()[g.lg] || []).forEach(function (r) { if (atMatch(g, r.p)) add(chanOf(r.key), r.p, 'league', 3); });
     else if (BY[g.lg] && BY[g.lg].race) raceChannels(g, add);
     out.sort(function (a, b) { return a.r - b.r || (a.c.num || 9e9) - (b.c.num || 9e9); });
     return out;

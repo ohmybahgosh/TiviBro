@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Games on channels that name only the league** (discussion #414): a programme like "NFL: Sunday Night Football", "NHL Live" or "Bundesliga: Konferenz" at a game's time is offered as one of its channels, after the ones that name the game, so channels in Europe and elsewhere show up for US games too.
 - **[LG webOS] Report a problem works again on webOS 6** (issue #417): since alpha 314, a TV that calls itself automated (webOS 6 does) was taken for a test browser, and every report from it said "not sent from a test browser".
 - **[All] A provider that asks for fewer requests is left alone** (issue #418): one "Too many requests" (429) now pauses the per-channel guide's requests at once, so they don't keep the channels themselves from starting.
 - **[All] Detailed logging says which track has the hole** when TiviBro hops a gap in a channel (issue #346), to find the last of those hiccups.
