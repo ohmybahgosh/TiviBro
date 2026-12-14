@@ -56,8 +56,10 @@ var Watch = (function () {
       if (w.d) descHits(w).forEach(function (r) { if (r.p.s >= now && r.p.s <= to) take(r); });
     });
     // Games of the teams you follow (Settings > Sports), when their reminders are on.
+    // Not a team turned off in Settings > Sports > Each team (teamsRemindOff).
+    var remindOff = Store.settings.teamsRemindOff || [];
     if (!q && typeof Teams !== 'undefined' && Teams.remindOn()) Teams.games(ahead(), true).forEach(function (g) {
-      if (g.p.s <= now) return;
+      if (g.p.s <= now || remindOff.indexOf(g.team.id) >= 0) return;
       var k = g.p.t.toLowerCase() + '|' + g.p.s;
       if (dup[k]) return;
       dup[k] = 1;

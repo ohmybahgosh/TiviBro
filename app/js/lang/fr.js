@@ -3263,5 +3263,19 @@ I18n.add('fr', {
   "Recordings need TiviBro's helper, which isn't running.": "Les enregistrements ont besoin de l'assistant de TiviBro, qui ne tourne pas.",
   "That recording isn't on the TV any more.": "Cet enregistrement n'est plus sur le téléviseur.",
   "Nothing recorded yet.": "Rien n'est encore enregistré.",
-  "Couldn't read the recordings.": "Impossible de lire les enregistrements."
+  "Couldn't read the recordings.": "Impossible de lire les enregistrements.",
+  "Each team": "Chaque équipe",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Son score dans le coin, les alertes, les rappels, ou aucun score",
+  "Score in the corner": "Score dans le coin",
+  "While you watch another channel full screen.": "Pendant que vous regardez une autre chaîne en plein écran.",
+  "Close-game alerts": "Alertes de match serré",
+  "Near the end of a close game, asks whether to switch to it.": "À la fin d'un match serré, demande s'il faut y passer.",
+  "Final score": "Score final",
+  "Says the final score when the game ends.": "Annonce le score final à la fin du match.",
+  "Reminders before its games": "Rappels avant ses matchs",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Combien de temps avant, et rappel ou message : Paramètres > Rappels et liste de suivi > Liste de suivi.",
+  "Scores hidden": "Scores masqués",
+  "{x} of {y} on": "{x} sur {y} activés",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Tous les réglages d'une équipe.  En désactiver un laisse les autres, et vos autres équipes, tels quels.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Aucun score de cette équipe nulle part (Sports, le coin, les alertes) tant que vous ne les affichez pas : pour un match que vous regarderez plus tard.  Sur la page d'un match, Afficher le score affiche celui-là."
 });

@@ -4036,5 +4036,19 @@ I18n.add('de', {
   "Recordings need TiviBro's helper, which isn't running.": "Aufnahmen brauchen den Helfer von TiviBro, und der läuft nicht.",
   "That recording isn't on the TV any more.": "Diese Aufnahme ist nicht mehr auf dem Fernseher.",
   "Nothing recorded yet.": "Noch nichts aufgenommen.",
-  "Couldn't read the recordings.": "Die Aufnahmen konnten nicht gelesen werden."
+  "Couldn't read the recordings.": "Die Aufnahmen konnten nicht gelesen werden.",
+  "Each team": "Jedes Team",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Sein Spielstand in der Ecke, Hinweise, Erinnerungen oder gar keine Spielstände",
+  "Score in the corner": "Spielstand in der Ecke",
+  "While you watch another channel full screen.": "Während du einen anderen Sender im Vollbild schaust.",
+  "Close-game alerts": "Hinweise bei knappen Spielen",
+  "Near the end of a close game, asks whether to switch to it.": "Kurz vor Ende eines knappen Spiels wird gefragt, ob du umschalten willst.",
+  "Final score": "Endstand",
+  "Says the final score when the game ends.": "Zeigt den Endstand, wenn das Spiel vorbei ist.",
+  "Reminders before its games": "Erinnerungen vor seinen Spielen",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Wie weit im Voraus und ob Erinnerung oder Hinweis: Einstellungen > Erinnerungen und Merkliste > Merkliste.",
+  "Scores hidden": "Spielstände ausgeblendet",
+  "{x} of {y} on": "{x} von {y} an",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Alle Schalter für ein Team.  Schaltest du einen aus, bleiben die anderen und deine anderen Teams, wie sie sind.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Keine Spielstände dieses Teams irgendwo (Sport, die Ecke, Hinweise), bis du sie zeigst: für ein Spiel, das du später schaust.  Auf der Seite eines Spiels zeigt „Spielstand zeigen“ diesen einen."
 });

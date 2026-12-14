@@ -4034,5 +4034,19 @@ I18n.add('it', {
   "Recordings need TiviBro's helper, which isn't running.": "Le registrazioni hanno bisogno dell'assistente di TiviBro, che non è attivo.",
   "That recording isn't on the TV any more.": "Quella registrazione non è più sul televisore.",
   "Nothing recorded yet.": "Ancora niente di registrato.",
-  "Couldn't read the recordings.": "Impossibile leggere le registrazioni."
+  "Couldn't read the recordings.": "Impossibile leggere le registrazioni.",
+  "Each team": "Ogni squadra",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Il suo punteggio nell'angolo, avvisi, promemoria o nessun punteggio",
+  "Score in the corner": "Punteggio nell'angolo",
+  "While you watch another channel full screen.": "Mentre guardi un altro canale a schermo intero.",
+  "Close-game alerts": "Avvisi di partite combattute",
+  "Near the end of a close game, asks whether to switch to it.": "Verso la fine di una partita combattuta, chiede se passare a quella.",
+  "Final score": "Risultato finale",
+  "Says the final score when the game ends.": "Dice il risultato finale quando la partita finisce.",
+  "Reminders before its games": "Promemoria prima delle sue partite",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Quanto prima, e promemoria o messaggio: Impostazioni > Promemoria e lista da guardare > Lista da guardare.",
+  "Scores hidden": "Punteggi nascosti",
+  "{x} of {y} on": "{x} di {y} attivi",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Tutti gli interruttori di una squadra.  Spegnerne uno lascia gli altri, e le altre squadre, come sono.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nessun punteggio di questa squadra da nessuna parte (Sport, l'angolo, gli avvisi) finché non li mostri: per una partita che guarderai più tardi.  Nella pagina di una partita, Mostra il punteggio mostra quello."
 });

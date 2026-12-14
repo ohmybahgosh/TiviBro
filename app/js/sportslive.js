@@ -88,15 +88,21 @@ var SportsLive = (function () {
     return g.period >= r[0] && secs(g.clock) <= r[1];
   }
   /* A game for the corner: one of its teams is followed, its scores aren't hidden, and it isn't one turned
-     off in Settings > Sports and My teams > Teams in the corner (sportsBarOff). */
+     off in Settings > Sports > Each team (sportsBarOff). */
   function inCorner(g) {
     var off = S().sportsBarOff || [];
     return g.teams.some(function (t) { return t.id && Teams.follows && Teams.follows(t.id) && !Sports.hidesTeam(t.id) && off.indexOf(t.id) < 0; });
   }
-  /* A final score is said for a game with a followed team that isn't turned off in Settings > Sports and My teams >
-     Final scores (sportsFinalOff), so a team you'd rather not hear about stays quiet while the others still do. */
+  /* A final score is said for a game with a followed team that isn't turned off in Settings > Sports > Each team
+     (sportsFinalOff), so a team you'd rather not hear about stays quiet while the others still do. */
   function finalSaid(g) {
     var off = S().sportsFinalOff || [];
+    return g.teams.some(function (t) { return t.id && Teams.follows && Teams.follows(t.id) && !Sports.hidesTeam(t.id) && off.indexOf(t.id) < 0; });
+  }
+  /* The close-game question is asked for a game with a followed team that isn't turned off in Settings > Sports > Each
+     team (sportsCloseOff). */
+  function closeAsked(g) {
+    var off = S().sportsCloseOff || [];
     return g.teams.some(function (t) { return t.id && Teams.follows && Teams.follows(t.id) && !Sports.hidesTeam(t.id) && off.indexOf(t.id) < 0; });
   }
   function mineIn(g) { return g.teams.filter(function (t) { return t.id && Teams.follows && Teams.follows(t.id) && !Sports.hidesTeam(t.id); })[0]; }
@@ -120,7 +126,7 @@ var SportsLive = (function () {
       var foe = g.teams[0] === me ? g.teams[1] : g.teams[0];
       if (close(g) && !said['c' + g.id]) {
         said['c' + g.id] = 1;
-        if (quiet()) return;
+        if (quiet() || !closeAsked(g)) return;
         var ahead = me.score > foe.score, tied = me.score === foe.score;
         // College teams go by their school ("Ohio State leads Nebraska"), the pros by their name ("Pistons trail Raptors").
         var one = /^ncaa/.test(g.lg), v = { x: me.name, y: foe.name, a: me.score, b: foe.score, n: me.score };

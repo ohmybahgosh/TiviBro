@@ -4101,5 +4101,19 @@ I18n.add('ru', {
   "Recordings need TiviBro's helper, which isn't running.": "Для записей нужен помощник TiviBro, а он не запущен.",
   "That recording isn't on the TV any more.": "Этой записи больше нет на телевизоре.",
   "Nothing recorded yet.": "Пока ничего не записано.",
-  "Couldn't read the recordings.": "Не удалось прочитать записи."
+  "Couldn't read the recordings.": "Не удалось прочитать записи.",
+  "Each team": "Каждая команда",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Счёт в углу, оповещения, напоминания или вообще без счёта",
+  "Score in the corner": "Счёт в углу",
+  "While you watch another channel full screen.": "Пока вы смотрите другой канал на весь экран.",
+  "Close-game alerts": "Оповещения о напряжённых матчах",
+  "Near the end of a close game, asks whether to switch to it.": "В конце напряжённого матча спрашивает, переключиться ли на него.",
+  "Final score": "Итоговый счёт",
+  "Says the final score when the game ends.": "Сообщает итоговый счёт, когда матч заканчивается.",
+  "Reminders before its games": "Напоминания перед её матчами",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Как заранее, и напоминание или сообщение: Настройки > Напоминания и список просмотра > Список просмотра.",
+  "Scores hidden": "Счёт скрыт",
+  "{x} of {y} on": "Включено {x} из {y}",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Все переключатели одной команды.  Выключение одного не меняет остальные и ваши другие команды.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Нигде нет счёта этой команды (Спорт, угол, оповещения), пока вы его не покажете: для матча, который посмотрите позже.  На странице матча «Показать счёт» показывает этот."
 });

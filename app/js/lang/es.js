@@ -4098,5 +4098,19 @@ I18n.add('es', {
   "Recordings need TiviBro's helper, which isn't running.": "Las grabaciones necesitan el asistente de TiviBro, que no está en marcha.",
   "That recording isn't on the TV any more.": "Esa grabación ya no está en el televisor.",
   "Nothing recorded yet.": "Aún no se ha grabado nada.",
-  "Couldn't read the recordings.": "No se pudieron leer las grabaciones."
+  "Couldn't read the recordings.": "No se pudieron leer las grabaciones.",
+  "Each team": "Cada equipo",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Su marcador en la esquina, avisos, recordatorios o ningún marcador",
+  "Score in the corner": "Marcador en la esquina",
+  "While you watch another channel full screen.": "Mientras ves otro canal a pantalla completa.",
+  "Close-game alerts": "Avisos de partidos ajustados",
+  "Near the end of a close game, asks whether to switch to it.": "Al final de un partido ajustado, pregunta si quieres cambiar a él.",
+  "Final score": "Resultado final",
+  "Says the final score when the game ends.": "Dice el resultado final cuando termina el partido.",
+  "Reminders before its games": "Recordatorios antes de sus partidos",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Con cuánta antelación, y recordatorio o mensaje: Ajustes > Recordatorios y lista de seguimiento > Lista de seguimiento.",
+  "Scores hidden": "Marcadores ocultos",
+  "{x} of {y} on": "{x} de {y} activados",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Todos los interruptores de un equipo.  Si desactivas uno, los demás y tus otros equipos quedan igual.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Ningún marcador de este equipo en ningún sitio (Deportes, la esquina, avisos) hasta que los muestres: para un partido que verás más tarde.  En la página de un partido, Mostrar el marcador muestra ese."
 });

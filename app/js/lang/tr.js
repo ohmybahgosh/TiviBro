@@ -4034,5 +4034,19 @@ I18n.add('tr', {
   "Recordings need TiviBro's helper, which isn't running.": "Kayıtlar için TiviBro yardımcısı gerekiyor ve çalışmıyor.",
   "That recording isn't on the TV any more.": "Bu kayıt artık TV'de değil.",
   "Nothing recorded yet.": "Henüz bir şey kaydedilmedi.",
-  "Couldn't read the recordings.": "Kayıtlar okunamadı."
+  "Couldn't read the recordings.": "Kayıtlar okunamadı.",
+  "Each team": "Her takım",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Köşedeki skoru, uyarılar, hatırlatıcılar ya da hiç skor yok",
+  "Score in the corner": "Köşede skor",
+  "While you watch another channel full screen.": "Başka bir kanalı tam ekran izlerken.",
+  "Close-game alerts": "Çekişmeli maç uyarıları",
+  "Near the end of a close game, asks whether to switch to it.": "Çekişmeli bir maçın sonuna doğru ona geçmek isteyip istemediğinizi sorar.",
+  "Final score": "Maç sonucu",
+  "Says the final score when the game ends.": "Maç bitince sonucu söyler.",
+  "Reminders before its games": "Maçlarından önce hatırlatıcılar",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Ne kadar önce ve hatırlatıcı mı mesaj mı: Ayarlar > Hatırlatıcılar ve izleme listesi > İzleme listesi.",
+  "Scores hidden": "Skorlar gizli",
+  "{x} of {y} on": "{y} içinden {x} açık",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Bir takımın tüm anahtarları.  Birini kapatmak diğerlerini ve diğer takımlarınızı değiştirmez.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Siz gösterene kadar bu takımın skoru hiçbir yerde yok (Spor, köşe, uyarılar): sonra izleyeceğiniz bir maç için.  Bir maçın sayfasında Skoru göster yalnızca onu gösterir."
 });

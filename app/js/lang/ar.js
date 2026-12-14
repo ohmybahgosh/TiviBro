@@ -4021,5 +4021,19 @@ I18n.add('ar', {
   "Recordings need TiviBro's helper, which isn't running.": "تحتاج التسجيلات إلى مساعد TiviBro، وهو لا يعمل.",
   "That recording isn't on the TV any more.": "لم يعد هذا التسجيل على التلفزيون.",
   "Nothing recorded yet.": "لم يُسجَّل شيء بعد.",
-  "Couldn't read the recordings.": "تعذرت قراءة التسجيلات."
+  "Couldn't read the recordings.": "تعذرت قراءة التسجيلات.",
+  "Each team": "كل فريق",
+  "Its score in the corner, alerts, reminders, or no scores at all": "نتيجته في الزاوية والتنبيهات والتذكيرات، أو بلا نتائج إطلاقًا",
+  "Score in the corner": "النتيجة في الزاوية",
+  "While you watch another channel full screen.": "أثناء مشاهدة قناة أخرى بملء الشاشة.",
+  "Close-game alerts": "تنبيهات المباريات المتقاربة",
+  "Near the end of a close game, asks whether to switch to it.": "قرب نهاية مباراة متقاربة، يسأل إن كنت تريد الانتقال إليها.",
+  "Final score": "النتيجة النهائية",
+  "Says the final score when the game ends.": "يعرض النتيجة النهائية عند انتهاء المباراة.",
+  "Reminders before its games": "تذكيرات قبل مبارياته",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "كم مسبقًا، وتذكير أم رسالة: الإعدادات > التذكيرات وقائمة المشاهدة > قائمة المشاهدة.",
+  "Scores hidden": "النتائج مخفية",
+  "{x} of {y} on": "{x} من {y} مفعّلة",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "كل مفاتيح فريق واحد.  إيقاف أحدها يترك البقية وفرقك الأخرى كما هي.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "لا نتائج لهذا الفريق في أي مكان (الرياضة، الزاوية، التنبيهات) حتى تُظهرها: لمباراة ستشاهدها لاحقًا.  في صفحة المباراة، إظهار النتيجة يُظهر تلك المباراة فقط."
 });

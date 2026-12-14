@@ -4021,5 +4021,19 @@ I18n.add('uk', {
   "Recordings need TiviBro's helper, which isn't running.": "Для записів потрібен помічник TiviBro, а він не запущений.",
   "That recording isn't on the TV any more.": "Цього запису більше немає на телевізорі.",
   "Nothing recorded yet.": "Поки нічого не записано.",
-  "Couldn't read the recordings.": "Не вдалося прочитати записи."
+  "Couldn't read the recordings.": "Не вдалося прочитати записи.",
+  "Each team": "Кожна команда",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Рахунок у куті, сповіщення, нагадування або взагалі без рахунку",
+  "Score in the corner": "Рахунок у куті",
+  "While you watch another channel full screen.": "Поки ви дивитеся інший канал на весь екран.",
+  "Close-game alerts": "Сповіщення про напружені матчі",
+  "Near the end of a close game, asks whether to switch to it.": "Наприкінці напруженого матчу питає, чи перемкнутися на нього.",
+  "Final score": "Підсумковий рахунок",
+  "Says the final score when the game ends.": "Повідомляє підсумковий рахунок, коли матч закінчується.",
+  "Reminders before its games": "Нагадування перед її матчами",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Як заздалегідь, і нагадування чи повідомлення: Налаштування > Нагадування і список перегляду > Список перегляду.",
+  "Scores hidden": "Рахунок приховано",
+  "{x} of {y} on": "Увімкнено {x} з {y}",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Усі перемикачі однієї команди.  Вимкнення одного не змінює інші та ваші інші команди.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Ніде немає рахунку цієї команди (Спорт, кут, сповіщення), доки ви його не покажете: для матчу, який подивитеся пізніше.  На сторінці матчу «Показати рахунок» показує цей."
 });

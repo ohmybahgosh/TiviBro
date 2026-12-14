@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Settings > Sports > Each team**: every switch for one team on its own page: its score in the corner, close-game alerts (new per team), the final score, reminders before its games (new per team) and Hide scores.  It takes the place of the separate Teams in the corner, Final scores and Hide scores lists.
+- **[All] Back from a section a Settings link opened** (Sports' Notifications rows, Online services from Movies and shows) goes back to the page and row you came from, not the Settings home.
 - **[All] Sports opens faster again**: the guide is looked through for league-only and soccer listings only when the games to look for change (not as each league's scores arrive), a day and a half ahead instead of the whole week, and live hockey and basketball shots are read one game at a time after Sports is on screen.
 - **[LG webOS] Home screens and launchers can read TiviBro** (docs/LAUNCH-API.md, "Reading from TiviBro"): `luna://app.tivibro.tv.service/home` answers your Favorites and recent channels with what's on, what's playing, your teams' games, reminders, recordings and Continue watching, each with the link that opens it, also while TiviBro is closed.  New launch actions: `favorite` (the nth Favorite) and `recording` (plays one).
 

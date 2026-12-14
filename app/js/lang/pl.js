@@ -4034,5 +4034,19 @@ I18n.add('pl', {
   "Recordings need TiviBro's helper, which isn't running.": "Nagrania potrzebują pomocnika TiviBro, który nie działa.",
   "That recording isn't on the TV any more.": "Tego nagrania nie ma już na telewizorze.",
   "Nothing recorded yet.": "Jeszcze nic nie nagrano.",
-  "Couldn't read the recordings.": "Nie udało się odczytać nagrań."
+  "Couldn't read the recordings.": "Nie udało się odczytać nagrań.",
+  "Each team": "Każda drużyna",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Jej wynik w rogu, alerty, przypomnienia albo żadnych wyników",
+  "Score in the corner": "Wynik w rogu",
+  "While you watch another channel full screen.": "Gdy oglądasz inny kanał na pełnym ekranie.",
+  "Close-game alerts": "Alerty o wyrównanych meczach",
+  "Near the end of a close game, asks whether to switch to it.": "Pod koniec wyrównanego meczu pyta, czy na niego przełączyć.",
+  "Final score": "Wynik końcowy",
+  "Says the final score when the game ends.": "Podaje wynik końcowy, gdy mecz się skończy.",
+  "Reminders before its games": "Przypomnienia przed jej meczami",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Jak wcześnie i czy przypomnienie, czy wiadomość: Ustawienia > Przypomnienia i lista do obejrzenia > Lista do obejrzenia.",
+  "Scores hidden": "Wyniki ukryte",
+  "{x} of {y} on": "Włączone: {x} z {y}",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Wszystkie przełączniki jednej drużyny.  Wyłączenie jednego nie zmienia pozostałych ani innych drużyn.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Żadnych wyników tej drużyny nigdzie (Sport, róg, alerty), dopóki ich nie pokażesz: dla meczu, który obejrzysz później.  Na stronie meczu Pokaż wynik pokazuje ten jeden."
 });

@@ -4607,5 +4607,19 @@ I18n.add('pt-BR', {
   "Recordings need TiviBro's helper, which isn't running.": "As gravações precisam do assistente do TiviBro, que não está rodando.",
   "That recording isn't on the TV any more.": "Essa gravação não está mais na TV.",
   "Nothing recorded yet.": "Nada gravado ainda.",
-  "Couldn't read the recordings.": "Não foi possível ler as gravações."
+  "Couldn't read the recordings.": "Não foi possível ler as gravações.",
+  "Each team": "Cada time",
+  "Its score in the corner, alerts, reminders, or no scores at all": "O placar no canto, alertas, lembretes ou nenhum placar",
+  "Score in the corner": "Placar no canto",
+  "While you watch another channel full screen.": "Enquanto você assiste outro canal em tela cheia.",
+  "Close-game alerts": "Alertas de jogo apertado",
+  "Near the end of a close game, asks whether to switch to it.": "Perto do fim de um jogo apertado, pergunta se quer mudar para ele.",
+  "Final score": "Placar final",
+  "Says the final score when the game ends.": "Mostra o placar final quando o jogo acaba.",
+  "Reminders before its games": "Lembretes antes dos jogos",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Com quanta antecedência, e lembrete ou mensagem: Configurações > Lembretes e lista para assistir > Lista para assistir.",
+  "Scores hidden": "Placares ocultos",
+  "{x} of {y} on": "{x} de {y} ligados",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Todos os botões de um time.  Desligar um deixa os outros, e seus outros times, como estão.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nenhum placar deste time em lugar nenhum (Esportes, o canto, alertas) até você mostrar: para um jogo que vai assistir depois.  Na página de um jogo, Mostrar o placar mostra aquele."
 });

@@ -4021,5 +4021,19 @@ I18n.add('hi', {
   "Recordings need TiviBro's helper, which isn't running.": "रिकॉर्डिंग के लिए TiviBro का हेल्पर चाहिए, जो चल नहीं रहा है।",
   "That recording isn't on the TV any more.": "वह रिकॉर्डिंग अब टीवी पर नहीं है।",
   "Nothing recorded yet.": "अभी तक कुछ रिकॉर्ड नहीं हुआ।",
-  "Couldn't read the recordings.": "रिकॉर्डिंग पढ़ी नहीं जा सकीं।"
+  "Couldn't read the recordings.": "रिकॉर्डिंग पढ़ी नहीं जा सकीं।",
+  "Each team": "हर टीम",
+  "Its score in the corner, alerts, reminders, or no scores at all": "कोने में उसका स्कोर, अलर्ट, रिमाइंडर, या कोई स्कोर नहीं",
+  "Score in the corner": "कोने में स्कोर",
+  "While you watch another channel full screen.": "जब आप कोई दूसरा चैनल फ़ुल स्क्रीन पर देख रहे हों।",
+  "Close-game alerts": "कड़े मुकाबले के अलर्ट",
+  "Near the end of a close game, asks whether to switch to it.": "कड़े मुकाबले के आख़िर में पूछता है कि क्या उस पर जाना है।",
+  "Final score": "अंतिम स्कोर",
+  "Says the final score when the game ends.": "मैच ख़त्म होने पर अंतिम स्कोर बताता है।",
+  "Reminders before its games": "उसके मैचों से पहले रिमाइंडर",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "कितना पहले, और रिमाइंडर या संदेश: सेटिंग्स > रिमाइंडर और वॉचलिस्ट > वॉचलिस्ट।",
+  "Scores hidden": "स्कोर छिपे हैं",
+  "{x} of {y} on": "{y} में से {x} चालू",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "एक टीम के सभी स्विच।  एक बंद करने से बाकी, और आपकी दूसरी टीमें, जैसी हैं वैसी रहती हैं।",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "इस टीम का स्कोर कहीं नहीं (स्पोर्ट्स, कोना, अलर्ट) जब तक आप न दिखाएँ: बाद में देखे जाने वाले मैच के लिए।  किसी मैच के पेज पर, स्कोर दिखाएँ सिर्फ़ उसी को दिखाता है।"
 });

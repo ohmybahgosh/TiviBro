@@ -4021,5 +4021,19 @@ I18n.add('hr', {
   "Recordings need TiviBro's helper, which isn't running.": "Snimanja trebaju TiviBro pomoćnik, a on ne radi.",
   "That recording isn't on the TV any more.": "Ta snimka više nije na televizoru.",
   "Nothing recorded yet.": "Još ništa nije snimljeno.",
-  "Couldn't read the recordings.": "Snimke se nisu mogle pročitati."
+  "Couldn't read the recordings.": "Snimke se nisu mogle pročitati.",
+  "Each team": "Svaka momčad",
+  "Its score in the corner, alerts, reminders, or no scores at all": "Rezultat u kutu, upozorenja, podsjetnici ili nikakvi rezultati",
+  "Score in the corner": "Rezultat u kutu",
+  "While you watch another channel full screen.": "Dok gledate drugi kanal preko cijelog zaslona.",
+  "Close-game alerts": "Upozorenja za tijesne utakmice",
+  "Near the end of a close game, asks whether to switch to it.": "Pred kraj tijesne utakmice pita želite li se prebaciti na nju.",
+  "Final score": "Konačni rezultat",
+  "Says the final score when the game ends.": "Javlja konačni rezultat kad utakmica završi.",
+  "Reminders before its games": "Podsjetnici prije njezinih utakmica",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Koliko unaprijed, i podsjetnik ili poruka: Postavke > Podsjetnici i popis za gledanje > Popis za gledanje.",
+  "Scores hidden": "Rezultati skriveni",
+  "{x} of {y} on": "Uključeno {x} od {y}",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Svi prekidači jedne momčadi.  Isključivanje jednog ostavlja ostale, i vaše druge momčadi, kakvi jesu.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nigdje nema rezultata ove momčadi (Sport, kut, upozorenja) dok ih ne prikažete: za utakmicu koju ćete gledati kasnije.  Na stranici utakmice Prikaži rezultat prikazuje taj."
 });

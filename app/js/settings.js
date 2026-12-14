@@ -151,7 +151,21 @@ var Settings = (function () {
   function info(label, value) { return { label: label, info: true, value: function () { return value; } }; }
   /* A row that opens another section: the one place a setting lives (the TMDB token is under Online services, not in four
      places).  On the phone it opens that section there (rowData's go). */
-  function link(label, sub, id, value) { var it = action(label, sub, function () { section(id); }, value || function () { return '›'; }); it.go = id; it.cls = 'jump'; return it; }
+  function link(label, sub, id, value) { var it = action(label, sub, function () { jumpTo(id); }, value || function () { return '›'; }); it.go = id; it.cls = 'jump'; return it; }
+  /* Where links between sections came from: Back from the section a link opened goes back to the page and row it was
+     opened from (Sports' Notifications link went to Notifications, and Back went to the Settings home).  Opening a
+     section any other way (the home, the list, Search settings) starts it over.  At most 8 deep. */
+  var trail = [], jumping = false;
+  function jumpTo(id) {
+    var from = { sec: sec, stack: stack.slice(), sel: sel, grp: grp };
+    jumping = true;
+    var ok = false;
+    try { ok = section(id); } finally { jumping = false; }
+    if (ok) { from.depth = stack.length; trail.push(from); if (trail.length > 8) trail.shift(); }
+    return ok;
+  }
+  // The link to go back through, when Back would otherwise leave the section a link opened.
+  function trailBack() { var t = trail[trail.length - 1]; return t && stack.length <= t.depth ? t : null; }
   /* Rows that live in another section, linked from here, where people look for them too (the logo library from
      Guide, live pause from Playback).  Every setting has one home: here it is a link with its name, what it is set
      to now and where it lives, and OK opens that section on that row (the phone too, through go and lit).  The
@@ -171,7 +185,7 @@ var Settings = (function () {
   function homeLink(id, it) {
     var where = SECTIONS.filter(function (x) { return x[0] === id; })[0], name = where ? title(where) : id;
     var r = link(it.label, I18n.raw(T('In {x}', { x: T(name) })), id, function () { var v = ''; try { v = it.value ? String(it.value() || '') : ''; } catch (e) {} return v && v !== '›' ? v : '›'; });
-    r.action = function () { if (section(id)) showRow(it.label); };
+    r.action = function () { if (jumpTo(id)) showRow(it.label); };
     r.lit = it.label;
     return r;
   }
@@ -589,7 +603,7 @@ var Settings = (function () {
      its name and whether it is set up, opening Online services on it. */
   function serviceLink(name, label, state) {
     var r = link(name, I18n.raw(T('In {x}', { x: T('Online services') })), 'keys', state);
-    r.action = function () { if (section('keys')) showRow(label); };
+    r.action = function () { if (jumpTo('keys')) showRow(label); };
     r.lit = label;
     return r;
   }
@@ -2209,35 +2223,8 @@ var Settings = (function () {
     out = out.concat(also('notices', ['My teams\' scores while watching']));
     if (s.sportsBar !== false) out.push(choice('Where the scores go', 'The corner of the screen.  Pick one your channels\' own logos and scores don\'t use.', ['tl', 'tr', 'bl', 'br'], ['Top left', 'Top right', 'Bottom left', 'Bottom right'],
       function () { return /^(tl|tr|bl|br)$/.test(s.sportsBarAt || '') ? s.sportsBarAt : 'tr'; }, function (v) { s.sportsBarAt = v; Store.saveSettings(); paint(); }));
-    /* Which followed teams' games the corner shows (sportsBarOff: the ones it leaves out).  Only the corner:
-       Sports, alerts and reminders still have them, unlike Hide scores below. */
-    if (s.sportsBar !== false && mine.length) out.push(page('Teams in the corner', (s.sportsBarOff || []).length ? T('{x} of {y} teams', { x: mine.length - mine.filter(function (t) { return (s.sportsBarOff || []).indexOf(t.id) >= 0; }).length, y: mine.length }) : T('All your teams'), 'Teams in the corner', function () {
-      return [info('Turn a team off to leave its games out of the corner while you watch.  Its scores still show in Sports and in alerts.', '')].concat(mine.map(function (t) {
-        return toggle(I18n.raw(t.name), t.league.toUpperCase(), function () { return (s.sportsBarOff || []).indexOf(t.id) < 0; }, function (v) {
-          var l = (s.sportsBarOff || []).filter(function (id) { return id !== t.id; });
-          if (!v) l.push(t.id);
-          s.sportsBarOff = l; Store.saveSettings(); paint();
-          if (typeof SportsLive !== 'undefined') SportsLive.refresh();
-        });
-      }));
-    }));
     out = out.concat(also('notices', ['Alerts for my teams']));
-    /* Which followed teams' final scores pop up (sportsFinalOff: the ones that don't).  The close-game question
-       and everything else stay as they are. */
-    if (s.sportsAlerts !== false && mine.length) out.push(page('Final scores', (s.sportsFinalOff || []).length ? T('{x} of {y} teams', { x: mine.length - mine.filter(function (t) { return (s.sportsFinalOff || []).indexOf(t.id) >= 0; }).length, y: mine.length }) : T('All your teams'), 'Final scores', function () {
-      return [info('Turn a team off and its final score no longer pops up when the game ends.  Close-game alerts, Sports and the corner still have it.', '')].concat(mine.map(function (t) {
-        return toggle(I18n.raw(t.name), t.league.toUpperCase(), function () { return (s.sportsFinalOff || []).indexOf(t.id) < 0; }, function (v) {
-          var l = (s.sportsFinalOff || []).filter(function (id) { return id !== t.id; });
-          if (!v) l.push(t.id);
-          s.sportsFinalOff = l; Store.saveSettings(); paint();
-        });
-      }));
-    }));
-    if (mine.length) out.push(page('Hide scores', (s.sportsHide || []).length ? (s.sportsHide || []).length + ' team(s): no scores anywhere until you show them' : 'For a team you\'ll watch later: no scores anywhere until you show them', 'Hide scores', function () {
-      return [info('A team\'s scores stay hidden in Sports, the corner while you watch and alerts.  On a game\'s page, Show the score shows that one.', '')].concat(mine.map(function (t) {
-        return toggle(I18n.raw(t.name), '', function () { return Sports.hidesTeam(t.id); }, function (v) { Sports.hideTeam(t.id, v); paint(); });
-      }));
-    }));
+    if (mine.length) out.push(page('Each team', 'Its score in the corner, alerts, reminders, or no scores at all', 'Each team', function () { return eachTeam(mine); }));
     out.push(head('In the guide'));
     out.push(toggle('Show the My teams group', 'Near the top of the guide: their games on now at the top, then the ones starting within the time below.  A team\'s own channel is there while it shows a game.',
       function () { return s.teamsGroup !== false; }, function (v) { s.teamsGroup = v; apply(); }));
@@ -2255,6 +2242,50 @@ var Settings = (function () {
     out.push(toggle('Sports in the menu', 'A screen of today\'s games with their scores and team logos (from ESPN), your teams first, and which of your channels has each one.  Blue on it picks the leagues.',
       function () { return s.sportsTab !== false; }, function (v) { s.sportsTab = v; Store.saveSettings(); Views.buildTabs(); paint(); }));
     return out;
+  }
+  /* Each followed team on its own page, every switch for it in one place: its games in the corner while you watch
+     (sportsBarOff), the close-game question (sportsCloseOff), the final score (sportsFinalOff), reminders before its
+     games (teamsRemindOff) and Hide scores (Sports.hideTeam).  The lists hold the teams turned off, so a team followed
+     later has everything on.  A switch shows only while its setting for every team is on. */
+  function eachTeam(mine) {
+    var s = S();
+    function off(key, id) { return (s[key] || []).indexOf(id) >= 0; }
+    function setOff(key, id, v) {
+      var l = (s[key] || []).filter(function (x) { return x !== id; });
+      if (v) l.push(id);
+      s[key] = l; Store.saveSettings(); paint();
+      if (key === 'sportsBarOff' && typeof SportsLive !== 'undefined') SportsLive.refresh();
+      if (key === 'teamsRemindOff') { if (v) { Store.edits.reminders = (Store.edits.reminders || []).filter(function (r) { return r.w !== 'team:' + id; }); Store.saveEdits(); } else Watch.scan(true); }
+    }
+    // The switches a team has now (settings keys): each only while its setting for every team is on.
+    function keys() {
+      var l = [];
+      if (s.sportsBar !== false) l.push('sportsBarOff');
+      if (s.sportsAlerts !== false) l.push('sportsCloseOff', 'sportsFinalOff');
+      if (s.teamsRemind) l.push('teamsRemindOff');
+      return l;
+    }
+    function summary(t) {
+      if (Sports.hidesTeam(t.id)) return T('Scores hidden');
+      var l = keys(), on = l.filter(function (k) { return !off(k, t.id); }).length;
+      return l.length ? T('{x} of {y} on', { x: on, y: l.length }) : '';
+    }
+    // One team's page: its switches, then Hide scores.
+    function teamPage(t) {
+      var k = keys(), rows = [info(I18n.raw(t.league.toUpperCase()), '')];
+      function get(key) { return function () { return !off(key, t.id); }; }
+      function set(key) { return function (v) { setOff(key, t.id, !v); }; }
+      if (k.indexOf('sportsBarOff') >= 0) rows.push(toggle('Score in the corner', 'While you watch another channel full screen.', get('sportsBarOff'), set('sportsBarOff')));
+      if (k.indexOf('sportsCloseOff') >= 0) rows.push(toggle('Close-game alerts', 'Near the end of a close game, asks whether to switch to it.', get('sportsCloseOff'), set('sportsCloseOff')));
+      if (k.indexOf('sportsFinalOff') >= 0) rows.push(toggle('Final score', 'Says the final score when the game ends.', get('sportsFinalOff'), set('sportsFinalOff')));
+      if (k.indexOf('teamsRemindOff') >= 0) rows.push(toggle('Reminders before its games', 'How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.', get('teamsRemindOff'), set('teamsRemindOff')));
+      rows.push(toggle('Hide scores', 'No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you\'ll watch later.  On a game\'s page, Show the score shows that one.',
+        function () { return Sports.hidesTeam(t.id); }, function (v) { Sports.hideTeam(t.id, v); paint(); }));
+      return rows;
+    }
+    return [info('Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.', '')].concat(mine.map(function (t) {
+      return page(I18n.raw(t.name), I18n.raw(summary(t)), I18n.raw(t.name), function () { return teamPage(t); });
+    }));
   }
   function leaguePage(lg) {
     var out = [];
@@ -3735,7 +3766,8 @@ var Settings = (function () {
     nav.innerHTML = '';
     // Opened with Blue from another screen (openFrom): the way back names that screen.
     var home = cameFrom && stack.length <= cameDepth ? T((Views.TAB_LABELS || {})[cameFrom] || 'Back') : '';
-    var back = U.el('div', 'nav-back' + (zone === 'nav' && navSel === backAt() ? ' on' : ''), '‹  ' + (home || (stack.length ? (stack.length > 1 ? T(stack[stack.length - 2].title) : SECTIONS[sec] ? navTitle(SECTIONS[sec]) : T('Search settings')) : T('All settings'))));
+    var tb = !home && trailBack(), tbName = tb ? (tb.stack.length ? T(tb.stack[tb.stack.length - 1].title) : SECTIONS[tb.sec] ? navTitle(SECTIONS[tb.sec]) : '') : '';
+    var back = U.el('div', 'nav-back' + (zone === 'nav' && navSel === backAt() ? ' on' : ''), '‹  ' + (home || tbName || (stack.length ? (stack.length > 1 ? T(stack[stack.length - 2].title) : SECTIONS[sec] ? navTitle(SECTIONS[sec]) : T('Search settings')) : T('All settings'))));
     back.addEventListener('click', function () { navBack(); });
     nav.appendChild(back);
     // Opened with Blue from another screen: a second way out, to every other section (discussion #36).
@@ -3760,6 +3792,8 @@ var Settings = (function () {
      (Movies on now, My media, Movies and shows: cameFrom), else the Settings home. */
   function navBack() {
     if (cameFrom && stack.length <= cameDepth) { var t = cameFrom; cameFrom = ''; Views.switchTab(t); return; }
+    var tb = trailBack();
+    if (tb) { trail.pop(); homeShow(false); sec = tb.sec; stack = tb.stack; sel = tb.sel; grp = tb.grp; zone = 'body'; build(); return; }
     if (stack.length) { pop(); zone = 'nav'; navSel = grp; paint(); return; }
     zone = 'nav'; homeShow(true);
   }
@@ -3769,7 +3803,7 @@ var Settings = (function () {
   function twoWays() { return !!cameFrom && stack.length <= cameDepth; }
   function backAt() { return twoWays() ? -2 : -1; }
   // From there to the Settings home, with every section.
-  function toAll() { cameFrom = ''; stack.length = 0; zone = 'nav'; navSel = -1; homeShow(true); }
+  function toAll() { cameFrom = ''; trail = []; stack.length = 0; zone = 'nav'; navSel = -1; homeShow(true); }
   // Settings opened on a section from another screen (its Blue button): Back from that section goes back there.
   function openFrom(id) {
     var from = Views.tab;
@@ -4022,7 +4056,7 @@ var Settings = (function () {
     else if (a === 'left') { if (it && it.cycle) turn(it, -1); else { zone = 'nav'; navSel = parts.length > 1 ? grp : backAt(); paint(); } }
     else if (a === 'right') { if (it && it.cycle) turn(it, 1); }
     else if (a === 'ok') { if (it && it.action) it.action(); else if (it && it.cycle) turn(it, 1); }
-    else if (a === 'back') { zone = 'nav'; navSel = parts.length > 1 ? grp : backAt(); paint(); }
+    else if (a === 'back') { if (trailBack()) navBack(); else { zone = 'nav'; navSel = parts.length > 1 ? grp : backAt(); paint(); } }
     return true;
   }
 
@@ -4278,7 +4312,7 @@ var Settings = (function () {
     // The corner picture keeps its place between the home and a page, laid out again with the new screen.
     if (typeof Views !== 'undefined' && Views.pipUpdate) try { Views.pipUpdate(); } catch (e) {}
   }
-  function goSection(id) { homeShow(false); for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i][0] === id && shown(i)) { sec = i; stack = []; sel = 0; zone = 'nav'; build(); return; } }
+  function goSection(id) { trail = []; homeShow(false); for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i][0] === id && shown(i)) { sec = i; stack = []; sel = 0; zone = 'nav'; build(); return; } }
   /* The remote on the home: arrows move by where things are on the screen (the chips wrap to as many lines as
      their words need, discussion #36: ▶ stopped at the end of a line and ▼ jumped to the wrong chip), OK opens,
      Back goes to the menu bar.  ▶ at the end of a line of chips goes on to the next line, ◀ at its start back. */
@@ -4341,6 +4375,7 @@ var Settings = (function () {
      instead, ◀ changed a setting with choices on it.  ▶ or OK goes on to the row. */
   function section(id) {
     if (id === 'phone' && !phoneOK()) return false;
+    if (!jumping) trail = [];
     homeShow(false);
     if (ALIAS[id]) id = ALIAS[id];
     var pg = pageOf(id);

@@ -532,7 +532,7 @@ TiviBro knows the teams by their full names ("Detroit Red Wings"), by short name
 
 **In the phone app:** a **Sports** tab with the same rows; tap a game for its score, box score, leaders, standings and the TV's channels with it, then **Watch on TV**, **Remind me** or **Follow**.
 
-**While you watch.**  When a team you follow is playing and you're watching another channel full screen, its **score** sits in a corner of the screen (top right unless you pick another under **Where the scores go**), kept up to date; several take turns.  It isn't shown for the game you're watching, since the broadcast has its own, and never over movies, shows, Plex, My media, recordings or catch-up.  **Alerts for my teams**: a close game near the end ("Pistons trail Raptors 102 to 105, 2:10 4th") asks whether to switch to it, wherever you are in TiviBro, and a final score says so (while a movie, a show or a replay plays, the final waits until it ends).  **Teams in the corner** turns a team's games out of the corner, and **Final scores** turns off a team's final score message, one team at a time, while the rest stay as they are.  **Hide scores** (Settings > Sports, or a game's page) keeps a team's scores out of Sports, the corner and alerts until you show that game, for a game you recorded or will watch later.  Each is a switch in Settings > Sports.
+**While you watch.**  When a team you follow is playing and you're watching another channel full screen, its **score** sits in a corner of the screen (top right unless you pick another under **Where the scores go**), kept up to date; several take turns.  It isn't shown for the game you're watching, since the broadcast has its own, and never over movies, shows, Plex, My media, recordings or catch-up.  **Alerts for my teams**: a close game near the end ("Pistons trail Raptors 102 to 105, 2:10 4th") asks whether to switch to it, wherever you are in TiviBro, and a final score says so (while a movie, a show or a replay plays, the final waits until it ends).  **Each team** (Settings > Sports) has every switch for one team: its score in the corner, its close-game alerts, its final score, reminders before its games, and **Hide scores**, which keeps its scores out of Sports, the corner and alerts until you show that game (for a game you recorded or will watch later; a game's page has it too).  Turning one off leaves the others, and your other teams, as they are.
 
 ### Catch-up
 
@@ -1304,14 +1304,12 @@ The teams you follow and what TiviBro does with them.  See [My teams](#my-teams)
 | **Formula 1 sessions** *(Formula 1 followed)* | The race only · **Qualifying, sprints and the race** · Every session | Which sessions of a race weekend go to My teams, with reminders. |
 | **My teams' scores while watching** | **On** · Off | Under **While you watch**.  While you watch another channel full screen, a live game of a team you follow shows its score in a corner, kept up to date (several take turns).  Never the game you're watching, and never over movies, shows, Plex or your own media. |
 | **Where the scores go** | Top left · **Top right** · Bottom left · Bottom right | The corner for those scores: pick one your channels' own logos and scores don't use. |
-| **Teams in the corner** | | Turn a team off to leave its games out of the corner.  Sports and alerts still have them. |
 | **Alerts for my teams** | **On** · Off | A close game near the end asks whether to switch to it, and a final score says so, wherever you are in TiviBro.  Never for the game you're watching. |
-| **Final scores** | | Turn a team off and its final score no longer pops up.  Close-game alerts still come. |
+| **Each team** | | Every switch for one team on its own page: **Score in the corner**, **Close-game alerts**, **Final score**, **Reminders before its games** (with Remind me before their games on) and **Hide scores**.  Turning one off leaves the others, and your other teams, as they are.  A switch shows while its setting for every team is on. |
 | **Show the My teams group** | **On** · Off | Under **In the guide**.  Near the top of the guide: their games on now first, then the ones starting soon. |
 | **Games starting within** | 3 · **6** · 12 · 24 hours | How soon a game has to start to be in the group. |
 | **Remind me before their games** | On · **Off** | Reminders for their games, like the watchlist (set up in Settings > Reminders and watchlist > Watchlist). |
 | **Sports in the menu** | **On** · Off | Under **Sports screen**.  The screen of today's games with live scores and logos. |
-| **Hide scores** | | A team's scores stay hidden in Sports, the corner and alerts, for a game you recorded or will watch later.  On a game's page, **Show the score** shows that one. |
 
 ### Settings: Channel and group names
 
@@ -1753,7 +1751,7 @@ Everything TiviBro shows by itself, on or off in one place.  Messages that answe
 | **Channel notes** | **On** · Off | "Back on air" when a stalled channel plays again, and when a movie skips a part that won't play. |
 | **Ask when a channel is slow to start** | **On** · Off | After 12 seconds without a picture: says what TiviBro has seen, and asks whether to keep trying, start over, try another version or stop. |
 | **My teams' scores while watching** | **On** · Off | Under **Sports**.  A live game of a team you follow shows its score in a corner while you watch another channel.  Sports > Where the scores go picks the corner. |
-| **Alerts for my teams** | **On** · Off | A close game near the end asks whether to switch to it, and a final score says so.  Sports > Final scores picks the teams. |
+| **Alerts for my teams** | **On** · Off | A close game near the end asks whether to switch to it, and a final score says so.  Settings > Sports > Each team picks the teams. |
 | **Guide loading notices** | **Always** · Only when it fails · Off | Under **Guide and reminders**.  The note in the corner while the guide loads, and the message when a guide source fails. |
 | **Watchlist finds** | **On** · Off | A note when the watchlist finds something in the guide.  The reminder it sets still comes. |
 | **Programmes you missed** | **On** · Off | A reminder's programme that ended while TiviBro was closed: offers to watch it from catch-up. |

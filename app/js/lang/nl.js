@@ -4034,5 +4034,19 @@ I18n.add('nl', {
   "Recordings need TiviBro's helper, which isn't running.": "Opnames hebben de helper van TiviBro nodig, en die draait niet.",
   "That recording isn't on the TV any more.": "Die opname staat niet meer op de tv.",
   "Nothing recorded yet.": "Nog niets opgenomen.",
-  "Couldn't read the recordings.": "De opnames konden niet worden gelezen."
+  "Couldn't read the recordings.": "De opnames konden niet worden gelezen.",
+  "Each team": "Elk team",
+  "Its score in the corner, alerts, reminders, or no scores at all": "De stand in de hoek, meldingen, herinneringen of helemaal geen standen",
+  "Score in the corner": "Stand in de hoek",
+  "While you watch another channel full screen.": "Terwijl je een andere zender schermvullend kijkt.",
+  "Close-game alerts": "Meldingen bij spannende wedstrijden",
+  "Near the end of a close game, asks whether to switch to it.": "Aan het eind van een spannende wedstrijd vraagt het of je wilt overschakelen.",
+  "Final score": "Eindstand",
+  "Says the final score when the game ends.": "Meldt de eindstand als de wedstrijd voorbij is.",
+  "Reminders before its games": "Herinneringen voor de wedstrijden",
+  "How far ahead, and a reminder or a message: Settings > Reminders and watchlist > Watchlist.": "Hoe ver vooruit, en een herinnering of een bericht: Instellingen > Herinneringen en kijklijst > Kijklijst.",
+  "Scores hidden": "Standen verborgen",
+  "{x} of {y} on": "{x} van {y} aan",
+  "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Alle schakelaars voor één team.  Eén uitzetten laat de andere, en je andere teams, zoals ze zijn.",
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nergens standen van dit team (Sport, de hoek, meldingen) tot je ze laat zien: voor een wedstrijd die je later kijkt.  Op de pagina van een wedstrijd laat Stand tonen die ene zien."
 });
