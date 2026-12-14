@@ -12,6 +12,7 @@ Pre-release: expect rough edges, and keep a backup before installing.
 
 - **[All] Settings > Playback > Game drawing in the info panel** (was Football field in the info panel): the same switch now says it covers hockey and basketball's rink and court too.
 - **[LG webOS] TiviBro says when a channel moves to the TV's own player** for stopping a moment again and again, and how to change it back (Hold OK > Player…).
+- **[All] Problem reports tell what a live channel's stream itself does** (issue #346): the helper reads each live TS channel's timing as it passes, without changing it, and logs twice (at 30 s and 90 s) the picture's and sound's codecs, any jumps forward or back in their timestamps, packets lost on the way and how far apart the keyframes are.
 
 ## 0.6.0 (alpha 318, 2026-12-14)
 

@@ -32,6 +32,7 @@ var StreamAuth = require('./streamauth');
 var Multiview = require('./multiview');
 var Ffmpeg = require('./ffmpeg');
 var Pace = require('./pace');
+var TsProbe = require('./tsprobe').TsProbe, probeN = 0;
 
 /* DNS answers.  Node asks the system for every new connection, and each channel start (and each
    redirect to a provider's streaming server) is a new connection; on a TV with a slow resolver that is
@@ -518,6 +519,7 @@ function create(opts) {
         var sync = new TsSync(function (n) { rec.tsDropped = (rec.tsDropped || 0) + n; if (!rec.lv) rec.lv = 'warn'; });
         res.writeHead(code, h);
         sync.on('error', function () { res.destroy(); });
+        watchTiming(sync);
         ur.pipe(sync).pipe(res);
         ur.on('end', function () { if (xfer) xfer.done = true; finish(); });
         return;
@@ -585,6 +587,11 @@ function create(opts) {
        keyframe (keyStart) is left out, so the app's decoder carries on from a picture it can show.  Not for
        ever: after 4 MB or 6 s without one (an encoder that doesn't send SPS with keyframes), everything passes. */
     var gate = null, tail = [], feedHold = null;
+    // The stream's timing for the log (tsprobe.js): read as it goes by, never changed.
+    function watchTiming(out) {
+      var probe = new TsProbe(++probeN, log);
+      out.on('data', function (d) { try { probe.push(d); } catch (e) { probe.done = true; } });
+    }
     function feed(first) {
       feedFirst = first;
       feedSync = new TsSync(function (n) { rec.tsDropped = (rec.tsDropped || 0) + n; if (!rec.lv) rec.lv = 'warn'; });
@@ -592,6 +599,7 @@ function create(opts) {
       feedHold = new FrameHold();
       feedHold.on('error', function () { res.destroy(); });
       feedSync.pipe(feedHold).pipe(res);
+      watchTiming(feedSync);
       feedSync.on('drain', function () { if (feedUr) feedUr.resume(); });
       lastData = Date.now();
       attach(first);
