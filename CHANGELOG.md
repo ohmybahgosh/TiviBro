@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] Report a problem works again on webOS 6** (issue #417): since alpha 314, a TV that calls itself automated (webOS 6 does) was taken for a test browser, and every report from it said "not sent from a test browser".
+- **[All] A provider that asks for fewer requests is left alone** (issue #418): one "Too many requests" (429) now pauses the per-channel guide's requests at once, so they don't keep the channels themselves from starting.
+- **[All] Detailed logging says which track has the hole** when TiviBro hops a gap in a channel (issue #346), to find the last of those hiccups.
+
 ## 0.6.0 (alpha 316, 2026-12-14)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -134,9 +134,17 @@ var Diag = (function () {
      closing can still say why in the few seconds it is up.  Resolves to { url, number }. */
   var RELAY_CONFIG = 'https://tivibro.app/relay.json';
   /* A browser run by a test script (headless, or driven by WebDriver or Playwright) with no test relay set: its
-     reports would land on GitHub as real ones (issues #394 and #395 came from one on a Mac). */
+     reports would land on GitHub as real ones (issues #394 and #395 came from one on a Mac).  Never a TV or a box:
+     webOS 6 says navigator.webdriver is true on a real TV (issue #417, every report there was refused). */
+  // webOS's own system object, as only the TV gives it (a test that fakes PalmSystem for Back has no identifier),
+  // or the Android box's bridge.
+  function onTv() {
+    var sys = window.webOSSystem || window.PalmSystem;
+    return !!((sys && (sys.identifier || sys.deviceInfo)) || (typeof Platform !== 'undefined' && Platform.android));
+  }
   function testBrowser() {
     if (Store.settings && Store.settings.relayConfig) return false;
+    if (onTv()) return false;
     return !!(navigator.webdriver || /HeadlessChrome/i.test(navigator.userAgent || ''));
   }
   /* A report straight from the TV, with the log: after a close (the closed session's log), or from the player's
@@ -709,5 +717,5 @@ var Diag = (function () {
   }
 
   /* scrub: the report's name removal (scrubber()) for other text going off the TV, such as the phone's live log. */
-  return { scrub: function (lines) { var f = scrubber(); return lines.map(f); }, report: report, openReport: openReport, sendNow: sendNow, nowSub: nowSub, followup: followup, fixedNow: fixedNow, run: run, speedTest: speedTest, showLog: showLog, showHelperLog: showHelperLog, close: close, get open() { return box && !box.classList.contains('hidden'); } };
+  return { _testBrowser: testBrowser, scrub: function (lines) { var f = scrubber(); return lines.map(f); }, report: report, openReport: openReport, sendNow: sendNow, nowSub: nowSub, followup: followup, fixedNow: fixedNow, run: run, speedTest: speedTest, showLog: showLog, showHelperLog: showHelperLog, close: close, get open() { return box && !box.classList.contains('hidden'); } };
 })();

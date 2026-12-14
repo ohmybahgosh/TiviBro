@@ -91,6 +91,16 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   // A hidden error from a worker ("Script error.", no file or line) isn't a crash (issue #37).
   const hid = await d.ev(() => { window.dispatchEvent(new ErrorEvent('error', { message: 'Script error.', filename: '', lineno: 0 })); return { crash: !!Log.lastCrash && /Script error/.test(Log.lastCrash.m), warned: Log.lines().some(l => /WARN .*An error inside a playback library/.test(l)) }; });
   ok('a hidden worker error is a warning, not a crash to report', !hid.crash && hid.warned, JSON.stringify(hid));
+  // A test browser sends no reports, but a real TV does even when it says navigator.webdriver (webOS 6, issue #417).
+  const tb = await d.ev(() => {
+    const keep = Store.settings.relayConfig, wasSys = window.webOSSystem; delete Store.settings.relayConfig;
+    const out = { plain: Diag._testBrowser() };
+    window.webOSSystem = { identifier: 'app.tivibro.tv' }; out.tv = Diag._testBrowser();
+    window.webOSSystem = { platformBack() {} }; out.fake = Diag._testBrowser();
+    window.webOSSystem = wasSys; if (keep) Store.settings.relayConfig = keep;
+    return out;
+  });
+  ok('a test browser sends no reports, a TV saying webdriver does', tb.plain === true && tb.tv === false && tb.fake === true, JSON.stringify(tb));
   // Test builds: Report a problem in the menu.
   await d.ev(() => { TIVIBRO_VERSION = '0.6.0-alpha.99'; Views.buildTabs(); });
   const tabs = await d.ev(() => [].slice.call(document.querySelectorAll('.tab .lbl')).map(x => x.textContent));

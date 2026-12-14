@@ -388,11 +388,16 @@ var Epg = (function () {
      a TV that was already struggling, all in the log (issue #64).  Five failures in a row pause it for 2 minutes,
      then twice that each time it's still failing (at most 20 minutes); one answer starts it again at once. */
   var fails = 0, pausedTill = 0, pauseMs = 0, pauseTimer = null;
-  function failed() {
+  /* A 429 ("Too many requests") pauses it at once: the provider is counting requests, and the guide's kept the
+     channels themselves from starting (issue #418: every channel refused with 429 while zapping, the guide's
+     requests in between). */
+  function failed(e) {
+    if (Date.now() < pausedTill) return;           // the requests still out when it paused: one pause is enough
+    if (e && e.status === 429) fails = 5;
     if (++fails < 5) return;
     pauseMs = Math.min(pauseMs ? pauseMs * 2 : 120000, 20 * 60000);
     pausedTill = Date.now() + pauseMs; fails = 0;
-    Log.warn('guide', 'The provider\'s per-channel guide keeps failing; asking again in ' + Math.round(pauseMs / 60000) + ' min');
+    Log.warn('guide', (e && e.status === 429 ? 'The provider asks for fewer requests (429)' : 'The provider\'s per-channel guide keeps failing') + '; asking again in ' + Math.round(pauseMs / 60000) + ' min');
     clearTimeout(pauseTimer); pauseTimer = setTimeout(pump, pauseMs + 50);
   }
   function answered() { fails = 0; pauseMs = 0; pausedTill = 0; }
@@ -419,7 +424,7 @@ var Epg = (function () {
       cache.set(k, { at: Date.now(), list: untangle(list) });
       if (xmlMode) vote(ch, list);
       emit(k);
-    }).catch(function () { failed(); cache.set(k, { at: Date.now() - TTL + 60000, list: [] }); });
+    }).catch(function (e) { failed(e); cache.set(k, { at: Date.now() - TTL + 60000, list: [] }); });
   }
 
   /* A channel's past programmes straight from its provider (issue #260: a guide that only starts at the current time

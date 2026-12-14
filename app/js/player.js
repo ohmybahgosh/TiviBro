@@ -132,7 +132,7 @@ var Player = (function () {
     var to = nextRangeStart(), why = 'gap';
     if (!(to > 0 && rangeFrom(to) >= 0.4)) { var jt = video.buffered.length > 1 ? jumpTarget(t) : null; to = jt ? jt.start : -1; why = 'jump'; }
     if (!(to > 0)) return false;
-    Log.debug('player', 'Hopped a ' + (to - t).toFixed(2) + 's ' + why + ' before the picture stopped');
+    Log.debug('player', 'Hopped a ' + (to - t).toFixed(2) + 's ' + why + ' before the picture stopped at ' + t.toFixed(2) + (eng && eng.ranges ? '  (' + eng.ranges(t) + ')' : ''));
     st.arr = null;
     try { video.currentTime = to + 0.05; } catch (e) {}
     st.lastMove = now; st.lastT = -1; st.jumps = (st.jumps || 0) + 1;
@@ -665,6 +665,20 @@ var Player = (function () {
     m.load();
     return {
       name: 'TS',
+      /* Each track's own buffered ranges near the playhead, as text ("video 12.0-15.1 16.0-20.2, audio 12.0-20.2"),
+         for the log at a hop: which track has the hole (issue #346).  '' when mpegts keeps them out of reach. */
+      ranges: function (t) {
+        try {
+          var c = [m, m._player].map(function (x) { return x && (x._mse_controller || x._msectl); }).filter(Boolean)[0], sb = c && c._sourceBuffers, out = [];
+          ['video', 'audio'].forEach(function (k) {
+            var b = sb && sb[k] && sb[k].buffered, r = [];
+            if (!b) return;
+            for (var i = 0; i < b.length; i++) if (b.end(i) > t - 1 && b.start(i) < t + 12) r.push(b.start(i).toFixed(2) + '-' + b.end(i).toFixed(2));
+            out.push(k + ' ' + (r.join(' ') || 'none'));
+          });
+          return out.join(', ');
+        } catch (e) { return ''; }
+      },
       recover: function () {
         // Jump to near the live edge of what we have; mpegts has no decoder reset of its own.
         var b = video.buffered;
