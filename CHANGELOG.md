@@ -4,20 +4,24 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] The football field clears the LIVE line** on Sports cards and a game's page: its shadow no longer covers the badge, and a card's small field shows the teams' short names in its end zones.
-- **[All] No more "TiviBro hit an error" when flicking through protected channels** (issue #402): the DASH player still setting up the last channel's video is noted in the log, not reported.
-- **[All] Channels the rewind buffer gets nothing for play straight from the provider** (issue #407): with live pause always on, a channel whose copy on the drive stayed empty failed with "Format error".  It now plays without the buffer, and skips it for 10 minutes.
-- **[All] Reports keep adult channel names out of their title too** (issue #408), as they already did in the log.
-- **[All] Watched lines in Movies and Shows lists use the theme's accent** (discussion #36): grey on a dark line could hardly be seen.
-- **[Website] A new tour video** on tivibro.app and in the README: the guide and catch-up, Sports with the football field, Multiview, the free DVR, movies and My media, themes, the phone app and Android TV, all from the current app.
-- **[Website] One tagline everywhere**: the banner at the bottom of tivibro.app and its other pages says "The ultimate IPTV player for LG webOS and Android TV", like the top of the home page.
-- **[All] No reports from test browsers**: a browser run by a test script no longer sends its reports to GitHub (issues #394 and #395).
-
-## 0.6.0 (alpha 313, 2026-12-13)
+## 0.6.0 (alpha 314, 2026-12-13)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 313
+### New in alpha 314
+
+- **[All] Channels play without live pause when its copy stays empty** (issue #407): with live pause always on, a channel whose copy on the drive stayed empty failed with "Format error".  It now plays without the buffer, and skips it for 10 minutes.
+- **[All] The football field clears the LIVE line** on Sports cards and a game's page: its shadow no longer covers the badge, and a card's small field shows the teams' short names in its end zones.
+- **[All] No more "TiviBro hit an error" when flicking through protected channels** (issue #402): the DASH player still setting up the last channel's video is noted in the log, not reported.
+- **[All] Reports keep adult channel names out of their title too**, as they already did in the log.
+- **[All] Watched lines in Movies and Shows lists use the theme's accent** (discussion #36): grey on a dark line could hardly be seen.
+- **[All] No reports from test browsers**: a browser run by a test script no longer sends its reports to GitHub (issues #394 and #395).
+- **[Website] A new tour video** on tivibro.app and in the README: the guide and catch-up, Sports with the football field, Multiview, the free DVR, movies and My media, themes, the phone app and Android TV, all from the current app.
+- **[Website] One tagline everywhere**: the banner at the bottom of tivibro.app and its other pages says "The ultimate IPTV player for LG webOS and Android TV", like the top of the home page.
+
+## 0.6.0 (alpha 313, 2026-12-13)
+
+### In alpha 313
 
 - **[Phone app] Listen on this phone works with Android TV boxes too**: TiviBro on the box sends what its own player plays to the phone, and the box goes quiet meanwhile.  The sound comes back on the box by itself if the phone goes away.
 - **[All] Where the ball is, on a field, during a football game**: the info panel shows the down and distance, who has the ball, the last play and a field with the ball, the line to gain and the way the offence is going, from ESPN's live board.  The guide's details, the Sports screen's cards and a game's page, in its banner, show it too, with a football by the team that has the ball.  On the channel you're watching, it waits about 75 seconds behind ESPN (more when paused behind live), so it doesn't show a play before your stream does.  Settings > Playback > Football field in the info panel turns it off there.  Listings that name both teams ("New York Giants at Seattle Seahawks" on a team's channel) find their game whoever you follow, a station's "NFL Football" with two network games on finds its game from the description ("The Seahawks host the Giants..."), a national channel's (ESPN, NFL Network, FS1, TNT) from the one game ESPN says it shows then, and when nothing tells, Hold OK > Which game is this?, also learnt when you watch it from a game's page.
@@ -29,9 +33,7 @@ Pre-release: expect rough edges, and keep a backup before installing.
 
 ## 0.6.0 (alpha 312, 2026-12-13)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 312
+### In alpha 312
 
 - **[All] Choose what each button does in Movies and Shows** (discussion #36): Settings > Remote and buttons has the Movies and Shows home and its lists, each button and its hold, as the player and the guide have.  Options, All categories, the home, Watched, My list, Search, Settings and the other screens can go on any button, also the Menu and star buttons of a box remote.  Out of the box they do what they always did.
 - **[All] A Watched shelf in Movies and Shows** (discussion #36): the movies you've watched and the shows you've been watching, the latest first.  Move or hide it with Order and shelves.
