@@ -4015,5 +4015,12 @@ I18n.add('it', {
   "{n} games on {x} now": "{n} partite su {x} ora",
   "{x} shows {y}": "{x} trasmette {y}",
   "Waiting for the server of {x}…": "In attesa del server di {x}…",
-  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Non risponde ancora.  TiviBro riprova ogni 30 secondi.  Premi Indietro per cambiare la connessione."
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Non risponde ancora.  TiviBro riprova ogni 30 secondi.  Premi Indietro per cambiare la connessione.",
+  "Power play": "Superiorità numerica",
+  "Shots and goals": "Tiri e gol",
+  "Shot chart": "Mappa dei tiri",
+  "★ goal   ○ missed or blocked": "★ gol   ○ fuori o respinto",
+  "● made   × missed": "● segnato   × sbagliato",
+  "Shown on Sports": "Visibile in Sport",
+  "Hidden from Sports": "Nascosta in Sport"
 });

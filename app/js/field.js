@@ -50,6 +50,8 @@ var Field = (function () {
   /* The field for game g at a size ('big', 'mid', 'mini'), or null when there's none to draw.  The visitors' end
      zone is on the left and the home team's on the right, as the guide says the game ("Titans at Lions"). */
   function el(g, size) {
+    // Hockey and basketball: their shots on a rink or a court instead (arena.js).
+    if (g && !g.sit && typeof Arena !== 'undefined') return Arena.el(g, size);
     if (!has(g)) return null;
     var s = g.sit, away = g.teams[0], home = g.teams[1];
     var at = 100 - s.yl;                                   // from the visitors' goal line (ESPN counts from the home team's)
@@ -81,6 +83,7 @@ var Field = (function () {
 
   /* The words beside the field: "1st & 10 at TEN 11" with who has the ball, or the short form for a card. */
   function words(g, short) {
+    if (g && !g.sit && typeof Arena !== 'undefined') return Arena.words(g, short);
     if (!has(g)) return '';
     var s = g.sit;
     if (short) return s.short || s.text;
@@ -140,6 +143,6 @@ var Field = (function () {
     return id && id === g.id ? asWatched(g, Views.playing) : g;
   }
 
-  return { el: el, has: has, words: words, gameFor: gameFor, asWatched: asWatched, shown: shown, lag: lag, AHEAD_MS: AHEAD_MS, _x: x };
+  return { el: el, has: has, words: words, watchedId: watchedId, gameFor: gameFor, asWatched: asWatched, shown: shown, lag: lag, AHEAD_MS: AHEAD_MS, _x: x };
 })();
 if (typeof module !== 'undefined') module.exports = Field;

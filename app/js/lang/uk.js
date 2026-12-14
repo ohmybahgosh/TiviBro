@@ -4002,5 +4002,12 @@ I18n.add('uk', {
   "{n} games on {x} now": "Зараз на {x} матчів: {n}",
   "{x} shows {y}": "{x} показує {y}",
   "Waiting for the server of {x}…": "Очікування сервера {x}…",
-  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Він поки не відповідає.  TiviBro пробує знову кожні 30 секунд.  Натисніть «Назад», щоб змінити підключення."
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Він поки не відповідає.  TiviBro пробує знову кожні 30 секунд.  Натисніть «Назад», щоб змінити підключення.",
+  "Power play": "Більшість",
+  "Shots and goals": "Кидки й голи",
+  "Shot chart": "Карта кидків",
+  "★ goal   ○ missed or blocked": "★ гол   ○ повз або заблоковано",
+  "● made   × missed": "● влучання   × промах",
+  "Shown on Sports": "Показано в Спорті",
+  "Hidden from Sports": "Приховано в Спорті"
 });

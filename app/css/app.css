@@ -1598,6 +1598,11 @@ body.ts-l .tab,body.ts-xl .tab{font-size:calc(28px * var(--tz));height:calc(68px
 body.ts-l .sidenav .lbl,body.ts-xl .sidenav .lbl{max-width:calc(310px * var(--tz))}
 body.ts-l.nav-open .sidenav,body.ts-xl.nav-open .sidenav{width:calc(436px + (var(--tz) - 1) * 320px)}
 body.ts-l .sidenav .navsec,body.ts-xl .sidenav .navsec{font-size:calc(17px * var(--tz))}
+/* A long menu (Sports or Plex shown too: .dense) with bigger text: the headings' box grows with their letters, so they
+   don't crowd the names around them (discussion #414). */
+body.ts-l .sidenav.dense .tab,body.ts-xl .sidenav.dense .tab{height:calc(58px * (1 + (var(--tz) - 1) / 2))}
+body.ts-l .sidenav.dense .navsec,body.ts-xl .sidenav.dense .navsec{height:calc(22px * var(--tz));line-height:calc(22px * var(--tz));font-size:calc(14px * var(--tz));margin-top:8px}
+body.ts-l:not(.nav-open) .sidenav.dense .navsec::after,body.ts-xl:not(.nav-open) .sidenav.dense .navsec::after{top:calc(11px * var(--tz))}
 /* Movies and Shows: a wider categories column, so long provider names ("ENGLISH MOVIES | 2024") show whole
    (discussion #248), wider again with bigger text.  The room comes from the titles' column, so the details beside
    the poster keep theirs. */
@@ -2592,3 +2597,24 @@ body.pal-light .welcome-note,body.pal-light .set-body .opt.k-status{background:r
 .sp-hero.has-field .sp-note{display:none}
 .sp-poss.big{width:40px;height:24px;margin-left:16px;vertical-align:6px}
 .sp-poss.big:after{height:3px}
+/* Hockey and basketball (arena.js): the rink or court is a drawing (svg) on the same tilted plane as the football
+   field, without the field's painted border and turf; it casts its own shadow. */
+.ar .fd-plane{box-shadow:none;background:none}
+.ar .fd-plane:before{display:none}
+.ar svg{display:block;width:100%;height:100%;-webkit-filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.fd-mini.ar svg,.fd-mid.ar svg{-webkit-filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+/* The game page's shot chart: the rink or court flat, a legend, the last few shots in words. */
+/* The game page's lower panel with a shot chart: the chart at the left, the standings beside it. */
+.sp-arblk{display:-webkit-flex;display:flex;gap:48px;-webkit-align-items:flex-start;align-items:flex-start}
+.sp-arblk .ar-chart{-webkit-flex:none;flex:none;width:760px}
+.sp-arstand{-webkit-flex:1;flex:1;min-width:0}
+/* The drawing keeps the rink's or court's shape (no aspect-ratio on older TVs: the padding sets the height). */
+.ar-flat{position:relative;margin:8px 0 12px;padding-bottom:53.2%}
+.ar-rink .ar-flat{padding-bottom:42.5%}
+.ar-flat svg{position:absolute;left:0;top:0;display:block;width:100%;height:100%;border-radius:8px}
+.ar-key{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px 22px;font-size:19px;color:var(--muted);white-space:pre}
+.ar-key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.ar-last{margin-top:10px}
+.ar-play{font-size:20px;line-height:1.45;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-play b{display:inline-block;min-width:58px;font-weight:800}
+.ar-when{color:var(--muted);margin-right:12px}

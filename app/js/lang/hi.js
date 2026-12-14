@@ -4002,5 +4002,12 @@ I18n.add('hi', {
   "{n} games on {x} now": "{x} पर अभी {n} मैच",
   "{x} shows {y}": "{x} पर {y}",
   "Waiting for the server of {x}…": "{x} के सर्वर की प्रतीक्षा…",
-  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "यह अभी जवाब नहीं दे रहा है।  TiviBro हर 30 सेकंड में फिर से कोशिश करता है।  कनेक्शन बदलने के लिए Back दबाएँ।"
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "यह अभी जवाब नहीं दे रहा है।  TiviBro हर 30 सेकंड में फिर से कोशिश करता है।  कनेक्शन बदलने के लिए Back दबाएँ।",
+  "Power play": "पावर प्ले",
+  "Shots and goals": "शॉट और गोल",
+  "Shot chart": "शॉट चार्ट",
+  "★ goal   ○ missed or blocked": "★ गोल   ○ चूका या रोका गया",
+  "● made   × missed": "● सफल   × चूका",
+  "Shown on Sports": "स्पोर्ट्स में दिख रहा",
+  "Hidden from Sports": "स्पोर्ट्स से छिपा"
 });

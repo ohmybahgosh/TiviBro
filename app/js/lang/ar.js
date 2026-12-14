@@ -4002,5 +4002,12 @@ I18n.add('ar', {
   "{n} games on {x} now": "{n} مباريات على {x} الآن",
   "{x} shows {y}": "{x} يعرض {y}",
   "Waiting for the server of {x}…": "في انتظار خادم {x}…",
-  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "لا يستجيب بعد.  يحاول TiviBro مرة أخرى كل 30 ثانية.  اضغط رجوع لتغيير الاتصال."
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "لا يستجيب بعد.  يحاول TiviBro مرة أخرى كل 30 ثانية.  اضغط رجوع لتغيير الاتصال.",
+  "Power play": "لعب تفوق عددي",
+  "Shots and goals": "التسديدات والأهداف",
+  "Shot chart": "خريطة التسديدات",
+  "★ goal   ○ missed or blocked": "★ هدف   ○ مُهدرة أو محجوبة",
+  "● made   × missed": "● ناجحة   × ضائعة",
+  "Shown on Sports": "ظاهر في الرياضة",
+  "Hidden from Sports": "مخفي من الرياضة"
 });

@@ -45,8 +45,10 @@ var Sports = (function () {
   // Cricket shown at first where it's followed most (the TV's language and region: India, Pakistan, the UK...).
   if (/^(hi|ur|bn|si|ta|te|mr|gu|kn|ml|pa)\b|-(in|pk|gb|au|nz|za|lk|bd|jm|tt|bb|af|ie|ae)$/i.test(typeof navigator !== 'undefined' && navigator.language || '')) DEFAULT.push('cricket');
   // A European league shown at first where its language is spoken (the TV's language): LaLiga in Spanish, and so on.
+  /* There the US leagues start hidden, and that league, the Champions League and the Premier League start shown
+     (and first on Sports): what most there follow.  Blue in Sports shows or hides any of them. */
   var HOME_LEAGUE = { es: 'laliga', it: 'seriea', de: 'bundesliga', fr: 'ligue1' }[String(typeof navigator !== 'undefined' && navigator.language || '').slice(0, 2).toLowerCase()];
-  if (HOME_LEAGUE) DEFAULT.push(HOME_LEAGUE);
+  if (HOME_LEAGUE) DEFAULT = DEFAULT.filter(function (id) { return id === 'cricket'; }).concat([HOME_LEAGUE, 'ucl', 'epl']);
   var LIVE_MS = 30000, TODAY_MS = 5 * 60000, AHEAD_MS = 60 * 60000, AHEAD_DAYS = 6;
 
   var store = {};          // league id -> { 'YYYYMMDD': { at, games, err } }
@@ -301,11 +303,54 @@ var Sports = (function () {
     if (lg.race) return raceStandings(lg, force);
     if (!force && c && Date.now() - c.at < ttl) return Promise.resolve(c.v);
     return fetch(BASE + lg.path + '/summary?event=' + encodeURIComponent(g.id), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); }).then(function (j) {
-      var v = readSummary(j);
+      var v = readSummary(j, lg);
       Object.keys(sums).forEach(function (k) { if (Date.now() - sums[k].at > 10 * 60000) delete sums[k]; });
       sums[g.id] = { at: Date.now(), v: v };
       return v;
     }, function (e) { if (typeof Log !== 'undefined') Log.warn('sports', 'Game page not loaded: ' + (e && e.message)); return c ? c.v : null; });
+  }
+  /* The leagues whose plays ESPN places on the ice or the court (arena.js draws them): a hockey rink, a basketball
+     court.  Their game summary carries a position for each shot. */
+  var ARENA = { nhl: 'rink', nba: 'court', wnba: 'court' };
+  /* A summary's shots, oldest first, the last 300: k 'goal', 'shot' or 'miss' on a rink (x -100..100 along it, y
+     -42.5..42.5 across, feet from centre ice), or made and v (points) on a court (x 0..50 across, y feet from the
+     baseline the team attacks); h the home team's, p the period, c its clock, t ESPN's words, w when it happened (for
+     the delay to the picture), pp a power play's words.  Free throws come with no place and are left out. */
+  function readPlays(j, kind, comp) {
+    var home = {};
+    (comp.competitors || []).forEach(function (t) { if (t.team) home[String(t.team.id)] = t.homeAway === 'home'; });
+    var out = [];
+    (j.plays || []).forEach(function (p) {
+      var c = p.coordinate, tm = p.team && String(p.team.id);
+      if (!c || tm == null || !(tm in home)) return;
+      var x = +c.x, y = +c.y, ty = p.type && p.type.text || '';
+      var o = { h: home[tm], x: x, y: y, p: p.period && +p.period.number || 0, c: p.clock && p.clock.displayValue || '', t: String(p.text || ''), w: Date.parse(p.wallclock || '') || 0 };
+      if (kind === 'rink') {
+        if (!(Math.abs(x) <= 100 && Math.abs(y) <= 43)) return;
+        o.k = ty === 'Goal' ? 'goal' : ty === 'Shot' ? 'shot' : /^(Missed|Blocked)/.test(ty) ? 'miss' : '';
+        if (!o.k) return;
+        // A blocked shot is the blocking team's play at ESPN ("Mason Lohrei shot blocked by Jordan Staal": Carolina's):
+        // it's drawn as the shooter's.
+        if (/^Blocked/.test(ty)) o.h = !o.h;
+        var st = p.strength && (p.strength.text || p.strength.abbreviation) || '';
+        if (/power ?play/i.test(st)) o.pp = st;
+      } else {
+        if (!p.shootingPlay || !(x >= 0 && x <= 50 && y >= 0 && y <= 94)) return;
+        o.made = !!p.scoringPlay; o.v = +p.scoreValue || 0;
+      }
+      out.push(o);
+    });
+    return out.slice(-300);
+  }
+  // The shots kept for game g (summary()), or null when none were read; and reading them again when they're old.
+  function plays(g) { var c = g && sums[g.id]; return c && c.v && c.v.plays || null; }
+  var playsAsked = {};
+  function playsSoon(g, maxAge) {
+    if (!g || !ARENA[g.lg] || g.state !== 'in' || playsAsked[g.id]) return;
+    var c = sums[g.id];
+    if (c && Date.now() - c.at < (maxAge || LIVE_MS)) return;
+    playsAsked[g.id] = 1;
+    summary(g, true).then(function () { delete playsAsked[g.id]; changed(); }, function () { delete playsAsked[g.id]; });
   }
   /* A race league's page: the drivers' and the teams' championship, as the standings of a game's page are drawn
      (.../apis/v2/sports/racing/f1/standings), kept an hour. */
@@ -331,7 +376,7 @@ var Sports = (function () {
   }
   /* Reads ESPN's game summary into the box score (each team's line by period), the leaders, the venue and the
      standings. */
-  function readSummary(j) {
+  function readSummary(j, lg) {
     var comp = j.header && j.header.competitions && j.header.competitions[0] || {};
     var lines = (comp.competitors || []).map(function (t) {
       return { abbr: t.team && t.team.abbreviation || '', home: t.homeAway === 'home', score: t.score, periods: (t.linescores || []).map(function (l) { return l.displayValue != null ? l.displayValue : l.value; }) };
@@ -351,7 +396,7 @@ var Sports = (function () {
       }) };
     }).filter(function (gr) { return gr.rows.length; });
     var info = j.gameInfo || {};
-    return { lines: lines, leaders: leaders, standings: groups, venue: info.venue && info.venue.fullName || '', city: info.venue && info.venue.address ? [info.venue.address.city, info.venue.address.state].filter(Boolean).join(', ') : '' };
+    return { plays: lg && ARENA[lg.id] ? readPlays(j, ARENA[lg.id], comp) : null, lines: lines, leaders: leaders, standings: groups, venue: info.venue && info.venue.fullName || '', city: info.venue && info.venue.address ? [info.venue.address.city, info.venue.address.state].filter(Boolean).join(', ') : '' };
   }
 
   /* ---------- the game on a channel ---------- */
@@ -789,6 +834,67 @@ var Sports = (function () {
       if (r.p.s <= g.s + 10 * 60000 && r.p.e > g.s) add(chanOf(r.key), r.p, 'net', 2);
     });
   }
+  /* ---------- soccer in the guide ----------
+     My teams doesn't know Europe's clubs, and ESPN names US broadcasters for their games (ESPN+, ESPN Deportes),
+     not the channels that show them where the leagues are followed (DAZN, Movistar, Sky, Canal+).  So a game is
+     found in the guide itself: a programme at the game's time naming both clubs, the way a European guide writes
+     them ("DIRECTO Jornada 16: Espanyol - Celta T26/27" for ESPN's Celta Vigo at Espanyol). */
+  var SOCCER = { epl: 1, ucl: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1 };
+  // Words that don't tell one club from another on their own ("Real" Madrid, "Athletic" Club, "Borussia" Dortmund).
+  var CLUB_WORD = /^(fc|cf|ac|afc|sc|ssc|as|ss|us|rc|rcd|cd|ud|sd|ca|og|ogc|club|de|del|di|la|le|el|real|city|united|utd|town|sporting|athletic|atletico|deportivo|union|olympique|borussia|sv|vfb|vfl|tsg|fsv|hellas|racing|stade|saint|st|hotspur|albion|wanderers|rovers|calcio|and|the|1)$/;
+  var SOCCER_NOT = / (highlights|resumen|resumenes|replay|repeticion|reprise|review|preview|previa|magazine|goles|gol|news|noticias) /;
+  // Lower case without accents, words between spaces: " atletico madrid ".
+  function snorm(t) {
+    var x = String(t || '').toLowerCase();
+    if (x.normalize) x = x.normalize('NFKD').replace(/[̀-ͯ]/g, '');
+    return ' ' + x.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  }
+  /* The ways a guide may name a club: its names as ESPN writes them, those without the words every club has, and
+     each word of its own of four letters or more ("celta", "vigo") that the other side's names don't have too. */
+  function clubKeys(t, other) {
+    var own = [t.full, t.name, t.loc].map(function (n) { return snorm(n).trim(); }).filter(Boolean), out = own.slice();
+    var theirs = ' ' + [other.full, other.name, other.loc].map(snorm).join(' ') + ' ';
+    own.forEach(function (n) {
+      var w = n.split(' '), keep = w.filter(function (x) { return !CLUB_WORD.test(x); });
+      if (keep.length && keep.length < w.length) out.push(keep.join(' '));
+      keep.forEach(function (x) { if (x.length >= 4 && theirs.indexOf(' ' + x + ' ') < 0) out.push(x); });
+    });
+    return out.filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+  }
+  // A key as a quick test on a title as written: any accent on its letters, whole words.
+  function accentRx(k) {
+    var cls = { a: '[aáàâäã]', e: '[eéèêë]', i: '[iíìîï]', o: '[oóòôöõø]', u: '[uúùûü]', n: '[nñ]', c: '[cç]', s: '[sß]' };
+    return k.split('').map(function (ch) { return ch === ' ' ? '\\W+' : cls[ch] || ch; }).join('');
+  }
+  /* The guide's programmes for today's and tomorrow's soccer games (not over): game id -> [{ key, p }].  Looked
+     for once for every such game (one pass through the guide), kept with the other guide finds (chanCache). */
+  function soccerGuide() {
+    // Looked for again with a new board (a league read after the guide was looked through).
+    var cc = chanCache, nb = boardsNow().length;
+    if (cc && cc.soccer && cc.soccerN === nb) return cc.soccer;
+    var out = {}, now = Date.now();
+    if (cc) cc.soccerN = nb;
+    if (typeof Epg === 'undefined' || !Epg.search) return out;
+    var games = all().filter(function (g) { return SOCCER[g.lg] && g.teams.length === 2 && g.s < now + 36 * 3600e3 && (g.state !== 'post' || g.s > now - 4 * 3600e3); });
+    if (!games.length) { if (cc) cc.soccer = out; return out; }
+    var keys = {}, all_ = [];
+    games.forEach(function (g) {
+      keys[g.id] = [clubKeys(g.teams[0], g.teams[1]), clubKeys(g.teams[1], g.teams[0])];
+      keys[g.id].forEach(function (l) { l.forEach(function (k) { if (all_.indexOf(k) < 0) all_.push(k); }); });
+    });
+    var quick = new RegExp('(^|[^a-z0-9])(' + all_.map(accentRx).join('|') + ')(?![a-z0-9])', 'i');
+    var has = function (n, l) { return l.some(function (k) { return n.indexOf(' ' + k + ' ') >= 0; }); };
+    Epg.search(function (t) { return quick.test(t); }, 3000, now).forEach(function (r) {
+      if (r.p.e < now - 4 * 3600e3 || r.p.s > now + 36 * 3600e3) return;
+      var n = snorm(r.p.t);
+      if (SOCCER_NOT.test(n)) return;
+      games.forEach(function (g) {
+        if (atMatch(g, r.p) && has(n, keys[g.id][0]) && has(n, keys[g.id][1])) (out[g.id] || (out[g.id] = [])).push(r);
+      });
+    });
+    if (cc) cc.soccer = out;
+    return out;
+  }
   function channelsOf(g, gm) {
     var out = [], seen = {}, ids = g.teams.map(function (t) { return t.id; }).filter(Boolean);
     function add(c, p, how, rank, net) { if (!c || seen[c.k] || !shown(c)) return; seen[c.k] = 1; out.push({ c: c, p: p || null, how: how, net: net || '', r: rank - (Library.isFav && Library.isFav(c.k) ? 0.5 : 0) }); }
@@ -802,6 +908,7 @@ var Sports = (function () {
     });
     g.nets.forEach(function (n) { byNet(n).forEach(function (c) { add(c, null, 'net', 2, n); }); });
     if (g.lg === 'cricket') cricketChannels(g, add);
+    else if (SOCCER[g.lg]) (soccerGuide()[g.id] || []).forEach(function (r) { add(chanOf(r.key), r.p, 'guide', 0); });
     else if (BY[g.lg] && BY[g.lg].race) raceChannels(g, add);
     out.sort(function (a, b) { return a.r - b.r || (a.c.num || 9e9) - (b.c.num || 9e9); });
     return out;
@@ -851,14 +958,20 @@ var Sports = (function () {
       out.push({ id: 'lg:' + lg.id, title: lg.name, sub: (when ? when + '  ·  ' : '') + many, items: list.slice().sort(order) });
     });
     // Your order of the rows (Blue on Sports), the rest after them as they come.
-    var ord = Array.isArray(S().sportsOrder) ? S().sportsOrder : [];
+    var ord = savedOrder();
     if (ord.length) out.sort(function (a, b) { var x = ord.indexOf(a.id), y = ord.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
     return out;
+  }
+  /* The row ids in your order (Blue on Sports).  Never ordered yourself, on a TV whose language has its own league:
+     that league, the Champions League and the Premier League right after My teams, Live now and Recent results. */
+  function savedOrder() {
+    if (Array.isArray(S().sportsOrder)) return S().sportsOrder;
+    return HOME_LEAGUE ? ['mine', 'live', 'recent'].concat(DEFAULT.map(function (id) { return 'lg:' + id; })) : [];
   }
   /* All the rows that can be on Sports, in your order: [{ id, name, league }]. */
   function rowOrder() {
     var all = [{ id: 'mine', name: 'My teams' }, { id: 'live', name: 'Live now' }, { id: 'recent', name: 'Recent results' }].concat(LEAGUES.map(function (l) { return { id: 'lg:' + l.id, name: l.name, league: l.id }; }));
-    var ord = Array.isArray(S().sportsOrder) ? S().sportsOrder : [];
+    var ord = savedOrder();
     return all.map(function (r, i) { return { r: r, k: ord.indexOf(r.id) < 0 ? 99 + i : ord.indexOf(r.id) }; }).sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.r; });
   }
   function setOrder(ids) { S().sportsOrder = ids.slice(); if (typeof Store !== 'undefined' && Store.saveSettings) Store.saveSettings(); changed(); }
@@ -879,8 +992,8 @@ var Sports = (function () {
   // "Lions at Packers" (the guide's and reminders' way of naming a game); a race weekend's "Qatar Grand Prix: Qualifying".
   function title(g) { return g.teams.length === 2 ? g.teams[0].name + ' at ' + g.teams[1].name : g.session ? g.name + ': ' + g.session : g.name; }
 
-  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
+  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf,
-    channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
+    channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();
 if (typeof module !== 'undefined') module.exports = Sports;

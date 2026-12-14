@@ -4015,5 +4015,12 @@ I18n.add('tr', {
   "{n} games on {x} now": "Şu anda {x} kanalında {n} maç",
   "{x} shows {y}": "{x} kanalında {y}",
   "Waiting for the server of {x}…": "{x} sunucusu bekleniyor…",
-  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Henüz yanıt vermiyor.  TiviBro her 30 saniyede bir yeniden deniyor.  Bağlantıyı değiştirmek için Geri'ye basın."
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Henüz yanıt vermiyor.  TiviBro her 30 saniyede bir yeniden deniyor.  Bağlantıyı değiştirmek için Geri'ye basın.",
+  "Power play": "Güç oyunu",
+  "Shots and goals": "Şutlar ve goller",
+  "Shot chart": "Şut haritası",
+  "★ goal   ○ missed or blocked": "★ gol   ○ kaçan veya bloklanan",
+  "● made   × missed": "● isabet   × kaçan",
+  "Shown on Sports": "Spor'da gösteriliyor",
+  "Hidden from Sports": "Spor'da gizli"
 });

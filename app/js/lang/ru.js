@@ -4082,5 +4082,12 @@ I18n.add('ru', {
   "{n} games on {x} now": "Сейчас на {x} матчей: {n}",
   "{x} shows {y}": "{x} показывает {y}",
   "Waiting for the server of {x}…": "Ожидание сервера {x}…",
-  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Он пока не отвечает.  TiviBro пробует снова каждые 30 секунд.  Нажмите «Назад», чтобы изменить подключение."
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Он пока не отвечает.  TiviBro пробует снова каждые 30 секунд.  Нажмите «Назад», чтобы изменить подключение.",
+  "Power play": "Большинство",
+  "Shots and goals": "Броски и голы",
+  "Shot chart": "Карта бросков",
+  "★ goal   ○ missed or blocked": "★ гол   ○ мимо или заблокирован",
+  "● made   × missed": "● попадание   × промах",
+  "Shown on Sports": "Показана в Спорте",
+  "Hidden from Sports": "Скрыта в Спорте"
 });

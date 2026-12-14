@@ -4,6 +4,11 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Hockey and basketball drawn like football**: a rink with each team's shots and goals, or a court with makes and misses, on Sports cards, a game's banner, the guide's details and the info panel while you watch.  A game's page has the whole shot chart under the box score (▼).
+- **[All] European soccer found on your channels** (discussion #414): a game is looked for in your guide by both clubs' names, as European guides write them ("Espanyol - Celta"), not only on the US networks ESPN names.
+- **[All] Sports starts with the leagues that country follows** (discussion #414): on a TV in Spanish, Italian, German or French, the home league, the Champions League and the Premier League are shown at first and the US leagues hidden.  Blue still shows or hides any of them.
+- **[All] The side menu's headings keep their room with Large text** (discussion #414): with Sports in the menu they crowded the names around them.
+
 ## 0.6.0 (alpha 315, 2026-12-14)
 
 Pre-release: expect rough edges, and keep a backup before installing.

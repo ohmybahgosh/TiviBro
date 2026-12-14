@@ -1,0 +1,52 @@
+/* Hockey and basketball drawn (arena.js) where they show: a rink or court on each live game's Sports card, and the
+   game's page with its box score and leaders where they were and the shot chart beside the standings (▼).  ESPN's
+   boards and summaries come from tests/fixtures (a Bruins game and a Celtics game of Dec 13 2026), set live.
+     node tests/mock/mock_provider.js &  npm run serve &  node tests/soak/sports-arena.js */
+'use strict';
+const { chromium } = require('playwright');
+const R = require('../../scripts/demo/record.js');
+const SUM = { nhl: require('../fixtures/espn-nhl-summary-plays.json'), nba: require('../fixtures/espn-nba-summary-plays.json') };
+const APP = process.env.APP || 'http://127.0.0.1:8078/index.html';
+let fails = 0;
+const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + String(x).slice(0, 300) : '')); if (!c) fails++; };
+// A league's board: the fixture's game, being played now.
+function board(lg) {
+  const h = SUM[lg].header, c = JSON.parse(JSON.stringify(h.competitions[0]));
+  c.competitors.forEach((t) => { t.team.displayName = t.team.shortDisplayName = t.team.abbreviation; t.team.color = lg === 'nhl' ? 'c8102e' : '007a33'; });
+  c.status = { period: 3, displayClock: '5:12', type: { state: 'in', shortDetail: '3rd 5:12', detail: '' } };
+  return { events: [{ id: h.id, date: new Date(Date.now() - 3600e3).toISOString(), name: 'x', competitions: [c] }] };
+}
+(async () => {
+  const b = await chromium.launch();
+  const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  await p.route(/site\.api\.espn\.com\/.*/, (r) => {
+    const u = r.request().url(); let body = { events: [] };
+    for (const lg of ['nhl', 'nba']) { if (u.includes('/' + lg + '/scoreboard')) body = board(lg); if (u.includes('/' + lg + '/summary')) body = SUM[lg]; }
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  await p.addInitScript(R.init({ time: Date.now(), settings: { sportsLeagues: ['nhl', 'nba'] } })[0]);
+  await p.goto(APP);
+  await p.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 60000 }); await p.waitForTimeout(1500);
+  await p.evaluate(() => Views.switchTab('sports'));
+  await p.waitForFunction(() => document.querySelectorAll('.sp-card .ar svg').length >= 2, null, { timeout: 20000 }).catch(() => {});
+  const cards = await p.evaluate(() => ({ rink: document.querySelectorAll('.sp-card .ar-rink svg').length, court: document.querySelectorAll('.sp-card .ar-court svg').length }));
+  ok('a live hockey game\'s card has a rink', cards.rink >= 1, JSON.stringify(cards));
+  ok('a live basketball game\'s card has a court', cards.court >= 1, JSON.stringify(cards));
+  await p.keyboard.press('Enter'); await p.waitForTimeout(2500);
+  const pg = await p.evaluate(() => ({
+    banner: !!document.querySelector('#spPage .sp-hero .ar svg'),
+    box: !!document.querySelector('#spPage .sp-box .sp-lscore'), leaders: document.querySelectorAll('#spPage .sp-box .sp-lead').length,
+    chartInBox: !!document.querySelector('#spPage .sp-box .ar-chart'),
+    chart: !!document.querySelector('#spPage .sp-arblk .ar-chart svg'), stand: !!document.querySelector('#spPage .sp-arblk .sp-arstand table.sp-stand'),
+    plays: document.querySelectorAll('#spPage .ar-play').length, more: (document.querySelector('#spPage .sp-more') || {}).textContent || ''
+  }));
+  ok('the page\'s banner draws the court', pg.banner, JSON.stringify(pg));
+  ok('box score and leaders keep their panel', pg.box && pg.leaders > 0 && !pg.chartInBox, JSON.stringify(pg));
+  ok('the shot chart below, beside the standings', pg.chart && pg.stand, JSON.stringify(pg));
+  ok('the last shots in words', pg.plays > 0 && pg.plays <= 4, pg.plays);
+  ok('▼ names the shot chart', /shot chart/i.test(pg.more), pg.more);
+  ok('no errors on the page', !errs.length, errs.join(' | '));
+  await b.close();
+  console.log(fails ? fails + ' failures' : 'all arena soak checks passed');
+  process.exit(fails ? 1 : 0);
+})();

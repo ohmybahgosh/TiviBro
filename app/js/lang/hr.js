@@ -4002,5 +4002,12 @@ I18n.add('hr', {
   "{n} games on {x} now": "{n} utakmica sada na {x}",
   "{x} shows {y}": "{x} prikazuje {y}",
   "Waiting for the server of {x}…": "Čekam poslužitelj za {x}…",
-  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Još ne odgovara.  TiviBro pokušava ponovno svakih 30 sekundi.  Pritisni Natrag za promjenu veze."
+  "It isn't answering yet.  TiviBro tries again every 30 seconds.  Press Back to change the connection.": "Još ne odgovara.  TiviBro pokušava ponovno svakih 30 sekundi.  Pritisni Natrag za promjenu veze.",
+  "Power play": "Igrač više",
+  "Shots and goals": "Udarci i golovi",
+  "Shot chart": "Karta šuteva",
+  "★ goal   ○ missed or blocked": "★ gol   ○ promašen ili blokiran",
+  "● made   × missed": "● pogođen   × promašen",
+  "Shown on Sports": "Prikazano u Sportu",
+  "Hidden from Sports": "Skriveno u Sportu"
 });

@@ -167,6 +167,8 @@ var SportsLive = (function () {
     var nn = Epg.nowNext(Views.playing), g = nn && nn.now ? Field.gameFor(Views.playing, nn.now) : null;
     var lg = g && Sports.league(g.lg);
     if (g && g.state === 'in' && lg && /^football\//.test(lg.path || '')) Sports.refreshToday([g.lg], false);
+    // Hockey and basketball: the score from the league's board and the shots from the game's summary (arena.js).
+    if (g && g.state === 'in' && typeof Arena !== 'undefined' && Arena.kind(g)) { Sports.refreshToday([g.lg], false); Arena.want(g); }
   }
   function tick() {
     if (document.hidden) return;

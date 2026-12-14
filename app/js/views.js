@@ -1838,10 +1838,12 @@ var Views = (function () {
     }
     // As it stood when the picture on screen was live (field.js asWatched): ESPN runs ahead of the stream.
     if (g) g = Field.asWatched(g, c);
+    if (g && typeof Arena !== 'undefined') Arena.want(g);
     var f = g && Field.el(g, 'big');
     box.innerHTML = '';
     box.classList.toggle('hidden', !f);
     if (!f) return;
+    if (!g.sit) return osdArena(box, g, f);
     var s = g.sit, say = U.el('div', 'og-say'), down = U.el('div', 'og-down', s.text || s.short);
     if (s.red) down.appendChild(U.el('span', 'og-red', T('RED ZONE')));
     say.appendChild(down);
@@ -1849,6 +1851,16 @@ var Views = (function () {
     var outs = s.outs && s.outs[0] != null ? '   ·   ' + T('Timeouts') + ' ' + a.abbr + ' ' + s.outs[0] + ', ' + b.abbr + ' ' + s.outs[1] : '';
     if (s.poss) say.appendChild(U.el('div', 'og-sub', T('{x} ball', { x: s.poss }) + outs));
     if (s.last) say.appendChild(U.el('div', 'og-last', s.last));
+    box.appendChild(say);
+    box.appendChild(f);
+  }
+  /* The info panel's strip for a hockey or basketball game (arena.js): the score and clock as they stood when the
+     picture was live, the last shot in ESPN's words, and the rink or court f beside them. */
+  function osdArena(box, g, f) {
+    var a = g.teams[0], b = g.teams[1], say = U.el('div', 'og-say');
+    say.appendChild(U.el('div', 'og-down', a.abbr + ' ' + (a.score != null ? a.score : '') + '   ·   ' + b.abbr + ' ' + (b.score != null ? b.score : '') + (g.detail ? '   ·   ' + g.detail : '')));
+    var w = Field.words(g);
+    if (w) say.appendChild(U.el('div', 'og-last', w));
     box.appendChild(say);
     box.appendChild(f);
   }
@@ -4965,7 +4977,9 @@ var Guide = (function () {
     // The channel you're watching: its game as it stood when the picture was live (field.js asWatched), score and all.
     if (eg && typeof Field !== 'undefined') eg = Field.asWatched(eg, c);
     if (eg) { var m4 = U.el('div', 'gd-meta gd-espn'); m4.textContent = espnLine(eg, h.p); detail.appendChild(m4); }
-    // A football game being played: where the ball is, on a field (field.js), with the down and distance.
+    // A football game being played: where the ball is, on a field (field.js), with the down and distance.  Hockey and
+    // basketball: their shots on a rink or a court (arena.js), read when they're older than half a minute.
+    if (eg && typeof Arena !== 'undefined') Arena.want(eg);
     var fd = eg && typeof Field !== 'undefined' ? Field.el(eg, 'mid') : null;
     detail.classList.toggle('has-field', !!fd);
     if (fd) { var fr = U.el('div', 'gd-field'); fr.appendChild(fd); fr.appendChild(U.el('span', '', Field.words(eg))); detail.appendChild(fr); }

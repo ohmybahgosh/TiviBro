@@ -125,3 +125,6 @@
 .nogap #viewLive.bar .gb-cur > * + *{margin-left:12px}
 .nogap .osd-game > * + *{margin-left:28px}
 .nogap .gd-field > * + *{margin-top:8px}
+.nogap .sp-arblk > * + *{margin-left:48px}
+.nogap .ar-key > *{margin-right:22px;margin-bottom:6px}
+.nogap .ar-key{margin-bottom:-6px}
