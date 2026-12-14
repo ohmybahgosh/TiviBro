@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] Channels that keep stopping for a moment move to the TV's own player** (issue #346): a live channel where TiviBro's player has to hop a hole four times in a minute (some providers' HEVC channels leave one every ten seconds) plays on the TV's own player from then on, which plays them smoothly.  Not for a channel whose player you chose, or with audio sync on.
+
 ## 0.6.0 (alpha 317, 2026-12-14)
 
 Pre-release: expect rough edges, and keep a backup before installing.

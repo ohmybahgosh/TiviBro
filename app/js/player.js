@@ -136,6 +136,25 @@ var Player = (function () {
     st.arr = null;
     try { video.currentTime = to + 0.05; } catch (e) {}
     st.lastMove = now; st.lastT = -1; st.jumps = (st.jumps || 0) + 1;
+    hopSwitch(now);
+    return true;
+  }
+  /* A live channel TiviBro's player keeps hopping holes in, four times in a minute (issue #346: some providers' HEVC
+     channels leave one before every tenth second, and each hop is a short stop on webOS 6): played on the TV's own
+     player from here, which plays them smoothly, and remembered for the channel (playmemo.js) since that is what
+     plays it then.  Not for a channel whose player was chosen, with audio sync on (which needs TiviBro's player), on a
+     box, or with the sound converted. */
+  function hopSwitch(now) {
+    if (!cur || !cur.live || cur.timeshift || cur.tshift || cur.conv || !eng || eng.name !== 'TS') return false;
+    if (channelEngine(cur.ch) || !engineOk('native') || syncing() || boxOn()) return false;
+    var h = cur.hops = (cur.hops || []).filter(function (x) { return now - x < 60000; });
+    h.push(now);
+    if (h.length < 4) return false;
+    Log.info('player', 'Hopped 4 holes in a minute on TiviBro\'s player; switching to the TV\'s own player for this channel');
+    cur.hops = []; cur.noSwap = true; cur.swapFrom = null; cur.retries = 0;
+    var my = token;
+    useEngine('native');
+    setTimeout(function () { start(my); }, 0);      // not from inside the watchdog's own tick
     return true;
   }
   function bufferEnd() {
@@ -669,7 +688,7 @@ var Player = (function () {
          for the log at a hop: which track has the hole (issue #346).  '' when mpegts keeps them out of reach. */
       ranges: function (t) {
         try {
-          var c = [m, m._player].map(function (x) { return x && (x._mse_controller || x._msectl); }).filter(Boolean)[0], sb = c && c._sourceBuffers, out = [];
+          var c = [m, m._player_engine, m._player].map(function (x) { return x && (x._mse_controller || x._msectl); }).filter(Boolean)[0], sb = c && c._sourceBuffers, out = [];
           ['video', 'audio'].forEach(function (k) {
             var b = sb && sb[k] && sb[k].buffered, r = [];
             if (!b) return;

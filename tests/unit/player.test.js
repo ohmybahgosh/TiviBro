@@ -700,6 +700,22 @@ t.feed(0, 10); t.run(2500);
 t.video._ranges = [[0, 10], [10.6, 18]]; t.video.currentTime = 10; t.run(400);
 ok('at the very end of a piece, the next one just ahead is hopped at once', t.video.currentTime >= 10.6 && !t.logs.some(l => /Buffer ran dry|timestamps jumped/.test(l)), t.video.currentTime);
 
+// The same channel hopping a hole before every tenth second (issue #346, webOS 6): after four in a minute it moves to
+// the TV's own player, where it plays smoothly.  A channel whose player was chosen stays on it.
+function holes(t) {
+  t.feed(0, 10); t.run(2500);
+  for (let k = 1; k <= 4; k++) { const e = k * 10; t.video._ranges = [[0, e], [e + 0.6, e + 40]]; t.video.currentTime = e - 0.3; t.run(400); t.run(1000); }
+}
+t = setup();
+t.P.play({ n: 'Holes', k: 'hk', url: 'http://p/live/u/p/26.ts' });
+holes(t); t.run(500);
+ok('four holes hopped in a minute: on the TV\'s own player for this channel', t.logs.some(l => /Hopped 4 holes in a minute/.test(l)) && /with native engine/.test(t.logs.filter(l => /^Start /.test(l)).pop()), t.logs.slice(-3).join(' | '));
+t = setup();
+t.P.setChannelEngine && t.P.setChannelEngine({ k: 'hk2' }, 'mse');
+t.P.play({ n: 'Holes chosen', k: 'hk2', url: 'http://p/live/u/p/27.ts' });
+holes(t); t.run(500);
+ok('…not when TiviBro\'s player was chosen for the channel', !t.logs.some(l => /Hopped 4 holes/.test(l)) && t.logs.filter(l => /^Start /.test(l)).every(l => /ts engine/.test(l)), t.logs.slice(-3).join(' | '));
+
 t = setup();
 t.P.play({ n: 'Outage', url: 'http://p/live/u/p/22.ts' });
 t.feed(0, 30); t.run(2500);
