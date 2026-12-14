@@ -51,6 +51,22 @@
 #   off               sound back to the previous output, then turn off and
 #                     remove the hook (kept on while another app wants it)
 #   use               switch the sound to the plugged-in USB device now
+#   output lg|copy    LG's USB output, or speakers + USB (a copy of the TV's
+#                     sound, for webOS 4 to 6 or to keep the speakers on)
+#   feeds | find-feed the TV's sound feeds; find the one carrying sound
+#                     (with something playing)
+#   volume 0-100      speakers + USB: the USB device's volume, kept per device
+#   set NAME VALUE    speakers + USB.  Kept per device: delay 20-1000 (ms),
+#                     channels stereo|swap|mono, eq (a preset or custom),
+#                     bands TYPE:Hz:dB:Q,..., eqfile PATH (AutoEQ), boost
+#                     0-12, balance -100-100, night on|off.  And: follow
+#                     on|off (the TV's volume), followstep 1-6 (dB a step),
+#                     volcap 5-100, safevol 0-100 (the TV's volume when the
+#                     sound comes back from USB), dither on|off, format
+#                     S16_LE|S32_LE, engine auto|uacopy|alsaloop|pipe,
+#                     device 0-9, feed auto|CARD,DEVICE
+#   measure [CARD,DEV] speakers + USB: each feed's format, speed, real bit
+#                     depth and level, with something playing
 #   test [left|right] a 3 second tone through the current sound output
 #   report            a short report for asking for help
 #   update-check [LANG] | update-install | update-status | changes [VERSION]
@@ -66,11 +82,13 @@
 #
 # Paths can be moved under UA_ROOT for the tests.
 
-VERSION="1.0.4"
+VERSION="1.1.0"
 R="${UA_ROOT:-}"
 HERE=$(cd "$(dirname "$0")" && pwd)
 SELF="$HERE/usb-audio.sh"
 HELPER="$HERE/ua.js"
+# The copier for speakers + USB (copier/uacopy.c), when the app carries it
+COPIER="$HERE/uacopy"
 APP_ID=org.ohmybahgosh.usbaudio
 APPS="$R/media/developer/apps/usr/palm/applications"
 APP_DIR="$APPS/$APP_ID"
@@ -152,6 +170,8 @@ js() {
 }
 jb() { if [ -n "$1" ]; then printf true; else printf false; fi; }
 jn() { case "$1" in ''|*[!0-9]*) printf 0 ;; *) printf '%s' "$1" ;; esac; }
+# A decimal number, maybe negative, or null
+jf() { if printf '%s' "$1" | grep -q -E '^-?[0-9]+(\.[0-9]+)?$'; then printf '%s' "$1"; else printf null; fi; }
 # Lines as a JSON array of strings
 jl() {
     _jl='' _jf=''
@@ -408,6 +428,44 @@ sound_set() {
     return 1
 }
 is_usb() { case "$1" in *usb*) return 0 ;; esac; return 1; }
+
+# Handing the sound back from USB: LG brings the other output back at the
+# volume it last had there, which can be loud.  So: mute, switch, no louder
+# than safevol (10 by default), then unmute if it wasn't muted before.
+tv_mute() {
+    _mt=$1
+    _ma=$(luna -n 1 luna://com.webos.service.audio/master/muteVolume "{\"muteFlag\":$_mt}" 2>/dev/null)
+    ok_answer "$_ma" && return 0
+    _ma=$(luna -n 1 luna://com.webos.audio/setMuted "{\"muted\":$_mt}" 2>/dev/null)
+    ok_answer "$_ma"
+}
+tv_set_volume() {
+    _sa=$(luna -n 1 luna://com.webos.service.audio/master/setVolume "{\"volume\":$1}" 2>/dev/null)
+    ok_answer "$_sa" && return 0
+    _sa=$(luna -n 1 luna://com.webos.audio/setVolume "{\"volume\":$1}" 2>/dev/null)
+    ok_answer "$_sa"
+}
+safe_vol() { _sv=$(sed -n 's/^safevol=//p' "$DATA/copy.conf" 2>/dev/null | awk 'NR == 1'); case "$_sv" in ''|*[!0-9]*) say 10 ;; *) [ "$_sv" -gt 100 ] && _sv=100; say "$_sv" ;; esac; }
+# volume_cap_now: the TV's volume, lowered to safevol if it's above it
+volume_cap_now() {
+    tv_volume
+    _vs=$(safe_vol)
+    if [ -n "$TVVOL" ] && [ "$TVVOL" -gt "$_vs" ]; then
+        tv_set_volume "$_vs" && log_change volume-safe "$TVVOL -> $_vs"
+    fi
+    return 0
+}
+# sound_handback OUTPUT: Sound Out to OUTPUT, never loud
+sound_handback() {
+    tv_volume
+    _hm=$TVMUTE
+    [ -n "$_hm" ] || tv_mute true
+    sound_set "$1"
+    _hr=$?
+    volume_cap_now
+    [ -n "$_hm" ] || tv_mute false
+    return "$_hr"
+}
 # Remember the output to go back to, when it isn't the USB device
 note_prev() {
     _np=$(sound_get)
@@ -420,9 +478,12 @@ note_prev() {
 
 # ------------------------------------------------------------- the device
 
-# DEV_CARD, DEV_NAME, DEV_CH, DEV_RATES, DEV_PLAYING for the first USB card
+# DEV_CARD, DEV_NAME, DEV_CH, DEV_RATES, DEV_PLAYING for the first USB card,
+# and DEV_FORMATS (its playback formats) with DEV_S16 (1: it takes 16-bit).
+# LG's own USB output only ever sends 16-bit (S16_LE), so a device without
+# it, like a DAC that only takes 24 or 32 bits, stays silent there.
 device() {
-    DEV_CARD='' DEV_NAME='' DEV_CH='' DEV_RATES='' DEV_PLAYING=''
+    DEV_CARD='' DEV_NAME='' DEV_CH='' DEV_RATES='' DEV_PLAYING='' DEV_FORMATS='' DEV_S16=''
     [ -f "$ASOUND/cards" ] || return 1
     _dv=$(awk '/USB-Audio/ { n = $1; sub(/.*USB-Audio - /, ""); print n; print; exit }' "$ASOUND/cards")
     [ -n "$_dv" ] || return 1
@@ -432,6 +493,12 @@ device() {
     if [ -f "$_cd/stream0" ]; then
         DEV_CH=$(awk '/^Playback:/ { p = 1; next } /^Capture:/ { p = 0 } p && /Channels:/ && !c { c = $2 } END { print c }' "$_cd/stream0")
         DEV_RATES=$(awk '/^Playback:/ { p = 1; next } /^Capture:/ { p = 0 } p && /Rates:/ && !r { sub(/.*Rates:[ \t]*/, ""); r = $0 } END { print r }' "$_cd/stream0")
+        DEV_FORMATS=$(awk '/^Playback:/ { p = 1; next } /^Capture:/ { p = 0 } p && /Format:/ { for (i = 2; i <= NF; i++) if (!s[$i]++) o = o (o ? " " : "") $i } END { print o }' "$_cd/stream0")
+        case " $DEV_FORMATS " in *" S16_LE "*) DEV_S16=1 ;; esac
+        # No list to go by: don't claim it can't
+        [ -n "$DEV_FORMATS" ] || DEV_S16=1
+    else
+        DEV_S16=1
     fi
     grep -q RUNNING "$_cd/pcm0p/sub0/status" 2>/dev/null && DEV_PLAYING=1
     return 0
@@ -548,6 +615,7 @@ hook_install() {
     if ! [ "$SELF" -ef "$DATA/usb-audio.sh" ]; then
         cp "$SELF" "$DATA/usb-audio.sh.new" && mv -f "$DATA/usb-audio.sh.new" "$DATA/usb-audio.sh" || return 1
         cp "$HELPER" "$DATA/ua.js.new" && mv -f "$DATA/ua.js.new" "$DATA/ua.js" || return 1
+        copier_copy "$COPIER"
     fi
     mkdir -p "${HOOK%/*}" || return 1
     cat > "$HOOK.new" <<EOF
@@ -561,6 +629,14 @@ EOF
     chmod 755 "$HOOK.new" && mv -f "$HOOK.new" "$HOOK"
 }
 hook_remove() { rm -f "$HOOK"; }
+# copier_copy FILE: the copier next to the hook's copy of the script, when
+# the app carries one (TiviBro may not)
+copier_copy() {
+    [ -f "$1" ] || return 0
+    [ "$1" -ef "$DATA/uacopy" ] && return 0
+    cp "$1" "$DATA/uacopy.new" && chmod 755 "$DATA/uacopy.new" && mv -f "$DATA/uacopy.new" "$DATA/uacopy"
+    return 0
+}
 
 ver_of() { sed -n 's/^VERSION="\([^"]*\)".*/\1/p' "$1" 2>/dev/null | awk 'NR == 1'; }
 # A >= B, for dotted numbers
@@ -590,6 +666,7 @@ refresh_copy() {
         return 0
     fi
     mv -f "$DATA/ua.js.new" "$DATA/ua.js" && mv -f "$DATA/usb-audio.sh.new" "$DATA/usb-audio.sh"
+    copier_copy "${_best%/*}/uacopy"
     log_change copy-refreshed "$(ver_of "$DATA/usb-audio.sh")"
     return 0
 }
@@ -621,9 +698,11 @@ sound_event() {
         _sw=0
         while device && [ "$_sw" -lt "${UA_UNPLUG_WAIT:-3}" ]; do sleep 1; _sw=$((_sw + 1)); done
         if device; then write_file "$PREV" "$_sn"; return 0; fi
+        # Unplugged: LG has already switched, at that output's own volume
+        volume_cap_now
         _sp=$(cat "$PREV" 2>/dev/null)
         if [ -n "$_sp" ] && ! is_usb "$_sp" && [ "$_sp" != "$_sn" ] && [ "$(sound_get)" = "$_sn" ]; then
-            if sound_set "$_sp"; then log_change sound-restored "$_sn -> $_sp"
+            if sound_handback "$_sp"; then log_change sound-restored "$_sn -> $_sp"
             else log_change sound-restore-failed "$_sn -> $_sp"; fi
         fi
         return 0
@@ -689,6 +768,709 @@ cmd_watch() {
     return 0
 }
 
+# ------------------------------------------------------------- speakers + USB (copy mode)
+#
+# For TVs without LG's USB output (webOS 4 to 6, or a TV where it can't be
+# turned on), and for anyone who wants the TV speakers and the USB device at
+# the same time.  The TV keeps its own Sound Out, and a copy of the TV's
+# sound mix goes to the USB device.  The copy comes from one of the TV's own
+# capture devices (the "feed"): LG's code reads hw:0,10 (Bluetooth and USB
+# on the C2) and hw:0,13 (audiod; Realtek's MARS CAPTURE_TEST).  It plays
+# through alsaloop, which every LG firmware we've read ships (webOS 3.9 to
+# 26) and which keeps the two clocks in step, or arecord piped into aplay
+# when alsaloop doesn't run.  It only ever stops the processes it started.
+#
+# The volume is the USB device's own control (amixer) or, on a device
+# without one, a software volume (ALSA's softvol), kept per device, capped,
+# and faded in.  It can follow the TV's volume (com.webos.audio/getVolume,
+# in every firmware from webOS 3.9 to 26).  Channels can be swapped or mixed
+# to mono (ALSA's route).  Both come from an ALSA config written to RAM for
+# the copy's own processes only (ALSA_CONFIG_PATH), on top of the TV's.
+# Crackles (underruns) raise that device's delay by itself.
+
+COPYING="$DATA/copying"
+COPY_CONF="$DATA/copy.conf"
+COPY_PID="$RUN/copy.pid"
+COPY_KIDS="$RUN/copy.kids"
+COPY_STATE="$RUN/copy.state"
+ARECORD="${UA_ARECORD:-arecord}"
+APLAY="${UA_APLAY:-aplay}"
+ALSALOOP="${UA_ALSALOOP:-alsaloop}"
+AMIXER="${UA_AMIXER:-amixer}"
+SND_DEV="$R/dev/snd"
+FEED_ORDER="0,12 0,13 0,10 0,9"
+FEED_SLOW="$RUN/feed.slow"
+COPY_RETRY="${UA_COPY_RETRY:-2}"
+VOL_DEFAULT=30
+SOFTVOL="USB Audio Copy"
+ALSA_SYS="$R/usr/share/alsa/alsa.conf"
+COPY_ALSA="$RUN/asound.conf"
+HEAL_STEP=40
+HEAL_MAX=400
+
+# copy.conf: one "name=value" per line, read with sed and checked, never run
+cget() { sed -n "s/^$1=//p" "$COPY_CONF" 2>/dev/null | awk 'NR == 1'; }
+cset() {
+    secure_data
+    grep -v "^$1=" "$COPY_CONF" > "$COPY_CONF.new" 2>/dev/null
+    if [ -n "$2" ]; then printf '%s=%s\n' "$1" "$2" >> "$COPY_CONF.new"; fi
+    mv -f "$COPY_CONF.new" "$COPY_CONF"
+}
+c_feed() { _v=$(cget feed); case "$_v" in *[!0-9,]*|'') ;; [0-9]*,[0-9]*) say "$_v" ;; esac; }
+c_format() { case "$(cget format)" in S32_LE) say S32_LE ;; *) say S16_LE ;; esac; }
+c_engine() { case "$(cget engine)" in uacopy) say uacopy ;; alsaloop) say alsaloop ;; pipe) say pipe ;; *) say auto ;; esac; }
+c_dev() { case "$(cget device)" in [0-9]) cget device ;; *) say 0 ;; esac; }
+c_num() {
+    _v=$(cget "$1")
+    case "$_v" in ''|*[!0-9]*) say "$2"; return ;; esac
+    if [ "$_v" -lt "$3" ]; then say "$3"; elif [ "$_v" -gt "$4" ]; then say "$4"; else say "$_v"; fi
+}
+# Per device settings: NAME_<usb id>, or the general NAME
+dkey() { printf '%s_%s' "$1" "$(printf '%s' "$2" | tr -c 'A-Za-z0-9' '_')"; }
+c_delay() {
+    if [ -n "${1:-}" ] && [ -n "$(cget "$(dkey delay "$1")")" ]; then c_num "$(dkey delay "$1")" 100 20 1000
+    else c_num delay 100 20 1000; fi
+}
+c_chan() {
+    _ch=''
+    [ -n "${1:-}" ] && _ch=$(cget "$(dkey chan "$1")")
+    [ -n "$_ch" ] || _ch=$(cget channels)
+    case "$_ch" in swap|mono) say "$_ch" ;; *) say stereo ;; esac
+}
+c_follow() { case "$(cget follow)" in on) say on ;; *) say off ;; esac; }
+# dget NAME USBID: the device's own NAME_<usb id>, or the general NAME
+dget() {
+    _dg=''
+    [ -n "${2:-}" ] && _dg=$(cget "$(dkey "$1" "$2")")
+    [ -n "$_dg" ] || _dg=$(cget "$1")
+    say "$_dg"
+}
+c_boost() { _b=$(dget boost "${1:-}"); case "$_b" in ''|*[!0-9]*) say 0 ;; *) [ "$_b" -gt 12 ] && _b=12; say "$_b" ;; esac; }
+c_balance() { _b=$(dget balance "${1:-}"); case "$_b" in -[0-9]*|[0-9]*) case "${_b#-}" in *[!0-9]*) say 0 ;; *) [ "${_b#-}" -gt 100 ] && _b=0; say "$_b" ;; esac ;; *) say 0 ;; esac; }
+EQ_PRESETS="flat bass treble voice cinema music loudness"
+c_eq() { _e=$(dget eq "${1:-}"); case " $EQ_PRESETS custom " in *" $_e "*) [ -n "$_e" ] && { say "$_e"; return; } ;; esac; say flat; }
+c_bands() { _b=$(dget bands "${1:-}"); case "$_b" in *[!A-Z0-9:.,-]*) ;; *) say "$_b" ;; esac; }
+c_night() { case "$(dget night "${1:-}")" in on) say on ;; *) say off ;; esac; }
+# bands_ok VALUE: up to 10 of TYPE:Hz:dB:Q, each in range
+bands_ok() {
+    printf '%s' "$1" | awk -F, '{
+        if (NF < 1 || NF > 10) exit 1
+        for (i = 1; i <= NF; i++) {
+            n = split($i, p, ":")
+            if (n != 4 || (p[1] != "PK" && p[1] != "LS" && p[1] != "HS")) exit 1
+            for (j = 2; j <= 4; j++) if (p[j] !~ /^-?[0-9]+(\.[0-9]+)?$/) exit 1
+            if (p[2] < 20 || p[2] > 20000 || p[3] < -12 || p[3] > 12 || p[4] < 0.1 || p[4] > 10) exit 1
+        }
+    }'
+}
+c_dither() { case "$(cget dither)" in off) say off ;; *) say on ;; esac; }
+c_step() { c_num followstep 2 1 6; }
+c_cap() { c_num volcap 100 5 100; }
+
+# Copy mode is on (marker), or chosen ("output=copy")
+copying() { [ -f "$COPYING" ]; }
+
+# UCARD, UUID: the first USB sound card that can play, and its USB id
+usb_card() {
+    UCARD='' UUID=''
+    for _c in "$ASOUND"/card[0-9]*; do
+        [ -f "$_c/usbid" ] || continue
+        _n=${_c##*/card}
+        [ -e "$SND_DEV/pcmC${_n}D$(c_dev)p" ] || continue
+        UCARD=$_n
+        UUID=$(tr -d ' \n' < "$_c/usbid")
+        return 0
+    done
+    return 1
+}
+
+# The TV's own capture devices, without microphones and USB cards:
+# "card,device name" per line
+feeds() {
+    _fa=$("$ARECORD" -l 2>/dev/null | sed -n 's/^card \([0-9]*\):.*device \([0-9]*\): *\(.*\)$/\1,\2 \3/p' | grep -v -i -E 'mic|farfield|voice|kws')
+    printf '%s\n' "$_fa" | while read -r _f _rest; do
+        [ -n "$_f" ] || continue
+        [ -f "$ASOUND/card${_f%%,*}/usbid" ] && continue
+        say "$_f $_rest"
+    done
+}
+# Feeds in the order to try: one named like Realtek's CAPTURE_TEST, the ones
+# LG's own code reads, then the rest
+feed_order() {
+    _fl=$(feeds)
+    {
+        printf '%s\n' "$_fl" | grep -i 'capture_test'
+        for _g in $FEED_ORDER; do printf '%s\n' "$_fl" | grep "^$_g "; done
+        printf '%s\n' "$_fl"
+    } | awk '$1 != "" && !s[$1]++ { print $1 }'
+}
+# The feed to copy: the one found, or the first to try, skipping feeds that
+# ran slow in this start
+feed_slow() { grep -q -x "$1" "$FEED_SLOW" 2>/dev/null; }
+copy_feed() {
+    _cf=$(c_feed)
+    if [ -n "$_cf" ] && ! feed_slow "$_cf"; then say "$_cf"; return 0; fi
+    for _cf in $(feed_order); do feed_slow "$_cf" || { say "$_cf"; return 0; }; done
+    # Every feed ran slow: start over, since a Sound Out change can wake one
+    rm -f "$FEED_SLOW"
+    feed_order | awk 'NR == 1'
+}
+# Centiseconds since boot
+uptime_cs() { _uf="$R/proc/uptime"; [ -f "$_uf" ] || _uf=/proc/uptime; awk '{ printf "%d", $1 * 100 }' "$_uf" 2>/dev/null || say 0; }
+# feed_live FEED: it carries sound now (2 seconds that aren't all zeros), at
+# full speed.  Some feeds run only while LG itself uses them, and then give
+# a trickle that plays back far too slow.
+FEED_LIVE_WHY=''
+feed_live() {
+    FEED_LIVE_WHY=''
+    _ft0=$(uptime_cs)
+    _fb=$("$ARECORD" -q -D "plughw:$1" -t raw -f S16_LE -r 48000 -c 2 -d 2 2>/dev/null | tr -d '\000' | wc -c | tr -d ' ')
+    _ft1=$(uptime_cs)
+    [ "${_fb:-0}" -gt 2000 ] || { FEED_LIVE_WHY=silent; return 1; }
+    if [ $(( _ft1 - _ft0 )) -gt "${UA_FEED_SLOW_CS:-300}" ]; then FEED_LIVE_WHY=slow; return 1; fi
+    return 0
+}
+# feed_pos FEED: the capture's position in frames, from the kernel
+feed_pos() {
+    _fp=$(sed -n 's/^hw_ptr[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$ASOUND/card${1%%,*}/pcm${1#*,}c/sub0/status" 2>/dev/null)
+    say "$_fp"
+}
+
+# The USB card's playback volume control, if it has one
+mixer_ctl() {
+    _ml=$("$AMIXER" -c "$1" scontrols 2>/dev/null | sed -n "s/^Simple mixer control '\(.*\)',[0-9]*$/\1/p")
+    _mf=''
+    _old_ifs=$IFS
+    IFS='
+'
+    for _m in $_ml; do
+        if [ -z "$_mf" ] && "$AMIXER" -c "$1" sget "$_m" 2>/dev/null | grep -q 'Playback'; then _mf=$_m; fi
+    done
+    IFS=$_old_ifs
+    [ -n "$_mf" ] && say "$_mf"
+}
+vol_key() { dkey vol "$1"; }
+dev_vol() {
+    _dv=$(cget "$(vol_key "$1")")
+    case "$_dv" in ''|*[!0-9]*) _dv=$VOL_DEFAULT ;; esac
+    _dc=$(c_cap)
+    [ "$_dv" -gt "$_dc" ] && _dv=$_dc
+    say "$_dv"
+}
+# vol_apply CARD USBID: the device's saved volume, capped
+# vol_set CARD PERCENT: the hardware control, or the copy's software volume
+vol_set() {
+    _vm=$(mixer_ctl "$1")
+    if [ -z "$_vm" ] && uacopy_on; then ua_set_vol "$(pct_db "$2")"; return 0; fi
+    [ -n "$_vm" ] || _vm=$SOFTVOL
+    "$AMIXER" -q -c "$1" sset "$_vm" "$2%" > /dev/null 2>&1
+}
+# The percent to play at: the device's saved one
+want_vol() { dev_vol "$1"; }
+# vol_db CARD / vol_pct CARD: the volume now, in dB and percent
+vol_ctl() { _vc=$(mixer_ctl "$1"); [ -n "$_vc" ] || _vc=$SOFTVOL; say "$_vc"; }
+vol_db() {
+    if [ -z "$(mixer_ctl "$1")" ] && uacopy_on; then _vd=$(ua_vol); [ "$_vd" = mute ] && _vd=-40; say "$_vd"; return 0; fi
+    "$AMIXER" -c "$1" sget "$(vol_ctl "$1")" 2>/dev/null | sed -n 's/.*\[\(-\{0,1\}[0-9][0-9.]*\)dB\].*/\1/p' | awk 'NR == 1'
+}
+vol_pct() {
+    if [ -z "$(mixer_ctl "$1")" ] && uacopy_on; then db_pct "$(ua_vol)"; return 0; fi
+    "$AMIXER" -c "$1" sget "$(vol_ctl "$1")" 2>/dev/null | sed -n 's/.*\[\([0-9][0-9]*\)%\].*/\1/p' | awk 'NR == 1'
+}
+# vol_set_db CARD DB: set the volume in dB (the nearest step)
+vol_set_db() {
+    if [ -z "$(mixer_ctl "$1")" ] && uacopy_on; then
+        ua_set_vol "$(awk -v d="$2" 'BEGIN { if (d < -40) print "mute"; else printf "%.1f", d }')"
+        return 0
+    fi
+    "$AMIXER" -q -c "$1" sset "$(vol_ctl "$1")" -- "$2dB" > /dev/null 2>&1
+}
+# The TV's volume now: TVVOL, and TVMUTE when it's muted
+# The TV's volume service: master/getVolume sends every change (webOS 5 and
+# newer); com.webos.audio/getVolume answers but doesn't send changes there
+vol_uri() {
+    case "$(luna -n 1 luna://com.webos.service.audio/master/getVolume '{}' 2>/dev/null | tr -d ' \n')" in
+        *'"returnValue":true'*) say luna://com.webos.service.audio/master/getVolume ;;
+        *) say luna://com.webos.audio/getVolume ;;
+    esac
+}
+tv_volume() {
+    TVVOL='' TVMUTE=''
+    _tl=$(luna -n 1 "$(vol_uri)" '{}' 2>/dev/null | tr -d '\n')
+    tv_parse "$_tl"
+}
+tv_parse() {
+    TVVOL=$(printf '%s' "$1" | sed -n 's/.*"volume"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | awk 'NR == 1')
+    TVMUTE=''
+    case "$1" in *'"muted":true'*|*'"muted": true'*|*'"muteStatus":true'*|*'"muteStatus": true'*|*'"mute":true'*|*'"mute": true'*) TVMUTE=1 ;; esac
+}
+
+copy_note() {
+    secure_run
+    [ "$(cut -d ' ' -f 2- "$COPY_STATE" 2>/dev/null)" = "$*" ] && return 0
+    printf '%s %s\n' "$(now)" "$*" > "$COPY_STATE"
+}
+alive() {
+    kill -0 "$1" 2>/dev/null || return 1
+    case "$(cut -d ' ' -f 3 "/proc/$1/stat" 2>/dev/null)" in Z) return 1 ;; esac
+    return 0
+}
+kids_kill() {
+    _kl=$(cat "$COPY_KIDS" 2>/dev/null)
+    for _k in $_kl; do
+        case "$_k" in ''|*[!0-9]*) ;; *) kill "$_k" 2>/dev/null ;; esac
+    done
+    rm -f "$COPY_KIDS"
+}
+
+# copy_engine CARD: play the feed on the USB card until it's unplugged,
+# copy mode stops, or a side stops
+# copy_alsa CARD USBID SOFT: the copy's ALSA config: the TV's own, plus
+# ua_play (channels, then the software volume when SOFT is set)
+copy_alsa() {
+    _sl="${UA_COPY_SLAVE:-plughw:$1,$(c_dev)}"
+    case "$(c_chan "$2")" in
+        swap) _tt='0 { 1 1 } 1 { 0 1 }' ;;
+        mono) _tt='0 { 0 0.5 1 0.5 } 1 { 0 0.5 1 0.5 }' ;;
+        *) _tt='0 { 0 1 } 1 { 1 1 }' ;;
+    esac
+    {
+        [ -f "$ALSA_SYS" ] && printf '<%s>\n' "$ALSA_SYS"
+        printf 'pcm.ua_route {\n    type route\n    slave { pcm "%s" channels 2 }\n    ttable { %s }\n}\n' "$_sl" "$_tt"
+        if [ -n "$3" ]; then
+            printf 'pcm.ua_vol {\n    type softvol\n    slave.pcm "ua_route"\n    control { name "%s" card %s }\n    min_dB -40.0\n    max_dB 0.0\n}\n' "$SOFTVOL" "$1"
+            printf 'pcm.ua_play {\n    type plug\n    slave.pcm "ua_vol"\n}\n'
+        else
+            printf 'pcm.ua_play {\n    type plug\n    slave.pcm "ua_route"\n}\n'
+        fi
+    } > "$COPY_ALSA.new" && mv -f "$COPY_ALSA.new" "$COPY_ALSA"
+}
+
+# The copier's own settings ($RUN/uacopy.conf), written from copy.conf, and
+# read again by the copier on a HUP, so changes take no restart
+UA_CONF="$RUN/uacopy.conf"
+UA_PIDF="$RUN/uacopy.pid"
+UA_STATUS="$RUN/uacopy.status"
+uacopy_bin() {
+    if [ -n "${UA_UACOPY:-}" ]; then say "$UA_UACOPY"; return 0; fi
+    [ -x "$DATA/uacopy" ] && { say "$DATA/uacopy"; return 0; }
+    [ -x "$COPIER" ] && { say "$COPIER"; return 0; }
+    return 1
+}
+uacopy_on() { [ -f "$UA_PIDF" ]; }
+uacopy_hup() {
+    _uh=$(cat "$UA_PIDF" 2>/dev/null)
+    case "$_uh" in ''|*[!0-9]*) ;; *) kill -HUP "$_uh" 2>/dev/null ;; esac
+    return 0
+}
+# uacopy_conf USBID [VOL]: write the copier's settings; VOL keeps the volume
+uacopy_conf() {
+    _uv=${2:-$(sed -n 's/^vol=//p' "$UA_CONF" 2>/dev/null | awk 'NR == 1')}
+    {
+        printf 'vol=%s\n' "${_uv:-mute}"
+        printf 'channels=%s\nboost=%s\nbalance=%s\neq=%s\nnight=%s\ndither=%s\n' \
+            "$(c_chan "$1")" "$(c_boost "$1")" "$(c_balance "$1")" "$(c_eq "$1")" "$(c_night "$1")" "$(c_dither)"
+        if [ "$(c_eq "$1")" = custom ]; then
+            printf 'bands=%s\n' "$(c_bands "$1")"
+            _ef=$(dget eqfile "$1")
+            if [ -n "$_ef" ] && [ -f "$_ef" ]; then printf 'eqfile=%s\n' "$_ef"; fi
+        fi
+    } > "$UA_CONF.new" && mv -f "$UA_CONF.new" "$UA_CONF"
+}
+# The copier's software volume: percent to dB, -40 to 0 like the old softvol
+pct_db() { awk -v p="$1" 'BEGIN { if (p <= 0) print "mute"; else printf "%.1f", -40 * (1 - p / 100) }'; }
+db_pct() { awk -v d="$1" 'BEGIN { if (d == "mute") print 0; else { p = int(100 * (1 + d / 40) + 0.5); if (p < 0) p = 0; print p } }'; }
+ua_set_vol() {
+    sed "s/^vol=.*/vol=$1/" "$UA_CONF" > "$UA_CONF.new" 2>/dev/null && mv -f "$UA_CONF.new" "$UA_CONF"
+    uacopy_hup
+}
+ua_vol() { sed -n 's/^vol=//p' "$UA_CONF" 2>/dev/null | awk 'NR == 1'; }
+# A live settings change for the copier, without a restart
+uacopy_reload() {
+    uacopy_on || return 1
+    usb_card || return 1
+    uacopy_conf "$UUID"
+    uacopy_hup
+}
+
+# The follower: LG's volume subscription, applied to the USB device
+follow_start() {
+    rm -f "$RUN/follow.fifo"
+    mkfifo "$RUN/follow.fifo" || return 1
+    "$LUNA" -i "$(vol_uri)" '{"subscribe":true}' < /dev/null > "$RUN/follow.fifo" 2> /dev/null &
+    echo "$!" >> "$COPY_KIDS"
+    (
+        # The USB volume starts where it was set, then moves followstep dB
+        # for each step of the TV's volume, never above the cap
+        _f0='' _fa=''
+        while read -r _fl; do
+            tv_parse "$_fl"
+            [ -n "$TVVOL" ] || continue
+            if [ -z "$_f0" ]; then
+                _f0=$TVVOL
+                _fa=$(vol_db "$1")
+                [ -n "$_fa" ] || _fa=-20
+            fi
+            if [ -n "$TVMUTE" ]; then vol_set "$1" 0; continue; fi
+            _fd=$(awk -v a="$_fa" -v v="$TVVOL" -v z="$_f0" -v k="$(c_step)" 'BEGIN { d = a + (v - z) * k; if (d > 0) d = 0; printf "%.1f", d }')
+            vol_set_db "$1" "$_fd"
+            _fp=$(vol_pct "$1")
+            [ "${_fp:-0}" -gt "$(c_cap)" ] && vol_set "$1" "$(c_cap)"
+        done < "$RUN/follow.fifo"
+    ) &
+    echo "$!" >> "$COPY_KIDS"
+}
+
+# copy_engine CARD USBID: play the feed on the USB card until it's unplugged,
+# copy mode stops, or a side stops.  Crackles raise the device's delay.
+copy_engine() {
+    _fd=$(copy_feed)
+    [ -n "$_fd" ] || { copy_note "error: no sound feed"; return 1; }
+    _fm=$(c_format)
+    _dl=$(c_delay "$2")
+    _lt=$(( _dl * 1000 ))
+    _en=$(c_engine)
+    # The copier first; alsaloop when it isn't there or couldn't open the
+    # devices in this start; arecord and aplay when alsaloop won't run
+    if [ "$_en" = auto ] && [ ! -f "$RUN/copy.nouacopy" ] && uacopy_bin > /dev/null; then _en=uacopy; fi
+    if [ "$_en" = uacopy ] && ! uacopy_bin > /dev/null; then _en=auto; fi
+    if [ "$_en" = auto ]; then
+        if [ -f "$RUN/copy.pipe" ] || ! command -v "$ALSALOOP" >/dev/null 2>&1; then _en=pipe; else _en=alsaloop; fi
+    fi
+    # A device without its own volume control gets the software one
+    _soft=''
+    [ -n "$(mixer_ctl "$1")" ] || _soft=1
+    rm -f "$UA_PIDF"
+    [ "$_en" = uacopy ] || copy_alsa "$1" "$2" "$_soft"
+    if [ "$_en" = uacopy ]; then
+        uacopy_conf "$2" mute
+    elif [ -n "$_soft" ]; then
+        # Opening it once makes its control, at full volume: then it goes to 0
+        ALSA_CONFIG_PATH=$COPY_ALSA "$APLAY" -q -D ua_play -t raw -f S16_LE -r 48000 -c 2 -d 1 /dev/zero > /dev/null 2>&1
+    fi
+    TVVOL='' TVMUTE=''
+    [ "$(c_follow)" = on ] && tv_volume
+    _target=$(want_vol "$2")
+    # Silent to start: the copier's own volume is already "mute"
+    if [ "$_en" != uacopy ] || [ -z "$_soft" ]; then vol_set "$1" 0; fi
+    : > "$RUN/copy.err"
+    : > "$COPY_KIDS"
+    _t0=$(now)
+    _uap=''
+    if [ "$_en" = uacopy ]; then
+        "$(uacopy_bin)" -C "$_fd" -P "$1,$(c_dev)" -c "$UA_CONF" -s "$UA_STATUS" -d "$_dl" < /dev/null > /dev/null 2> "$RUN/copy.err" &
+        _uap=$!
+        echo "$_uap" > "$UA_PIDF"
+        echo "$_uap" >> "$COPY_KIDS"
+    elif [ "$_en" = alsaloop ]; then
+        ALSA_CONFIG_PATH=$COPY_ALSA "$ALSALOOP" -C "plughw:$_fd" -P ua_play -f "$_fm" -r 48000 -c 2 -t "$_lt" -S 5 < /dev/null > /dev/null 2> "$RUN/copy.err" &
+        echo "$!" >> "$COPY_KIDS"
+    else
+        rm -f "$RUN/copy.fifo"
+        mkfifo "$RUN/copy.fifo" || return 1
+        ALSA_CONFIG_PATH=$COPY_ALSA "$APLAY" -D ua_play -t raw -f "$_fm" -r 48000 -c 2 --buffer-time="$_lt" < "$RUN/copy.fifo" > /dev/null 2> "$RUN/copy.err" &
+        echo "$!" >> "$COPY_KIDS"
+        ALSA_CONFIG_PATH=$COPY_ALSA "$ARECORD" -q -D "plughw:$_fd" -t raw -f "$_fm" -r 48000 -c 2 --buffer-time="$_lt" < /dev/null > "$RUN/copy.fifo" 2>> "$RUN/copy.err" &
+        echo "$!" >> "$COPY_KIDS"
+    fi
+    _engkids=$(cat "$COPY_KIDS")
+    copy_note "playing card=$1 feed=$_fd engine=$_en format=$_fm delay=$_dl channels=$(c_chan "$2") volume=$([ -n "$_soft" ] && echo software || echo hardware) follow=$(c_follow)"
+    # Until every process of ours has stopped, or the device or copy mode is
+    # gone.  It fades in over two seconds; then the follower takes over.
+    _tick=0 _heal='' _ur0=0 _urt=$(now) _pp=
+    while :; do
+        _any=''
+        for _k in $_engkids; do alive "$_k" && _any=1; done
+        [ -n "$_any" ] || break
+        if [ ! -d "$ASOUND/card$1" ] || ! copying || [ "$(cat "$COPY_PID" 2>/dev/null)" != "$$" ]; then break; fi
+        _tick=$((_tick + 1))
+        # The feed's speed, every 5 seconds: under half speed is a stalled
+        # feed, so mark it and let the next one take over
+        if [ $(( _tick % 5 )) -eq 3 ]; then
+            _pn=$(feed_pos "$_fd")
+            if [ -n "$_pn" ] && [ -n "${_pp:-}" ] && [ "$_pn" -ge "$_pp" ] && [ $(( _pn - _pp )) -lt 120000 ]; then
+                printf '%s\n' "$_fd" >> "$FEED_SLOW"
+                log_change feed-slow "hw:$_fd gave $(( (_pn - _pp) / 5 )) frames a second"
+                break
+            fi
+            _pp=$_pn
+        fi
+        case "$_tick" in
+            1) vol_set "$1" $(( _target / 2 )) ;;
+            2) vol_set "$1" "$_target"
+               [ "$(c_follow)" = on ] && follow_start "$1" "$2" ;;
+        esac
+        # Three crackles in 30 seconds: a bigger buffer for this device
+        if [ -n "$_uap" ]; then _ur=$(sed -n 's/^xruns_out=//p' "$UA_STATUS" 2>/dev/null | awk 'NR == 1')
+        else _ur=$(grep -c -i -E 'underrun|xrun' "$RUN/copy.err" 2>/dev/null); fi
+        _ur=${_ur:-0}
+        if [ $(( $(now) - _urt )) -ge 30 ]; then _ur0=$_ur; _urt=$(now); fi
+        if [ $(( _ur - _ur0 )) -ge 3 ] && [ "$_dl" -lt "$HEAL_MAX" ]; then
+            _nd=$(( _dl + HEAL_STEP ))
+            [ "$_nd" -gt "$HEAL_MAX" ] && _nd=$HEAL_MAX
+            cset "$(dkey delay "$2")" "$_nd"
+            log_change copy-healed "$_dl -> $_nd ms ($2)"
+            echo "$(now) $_dl $_nd" >> "$RUN/copy.healed"
+            _heal=1
+            break
+        fi
+        sleep 1
+    done
+    # How the copier ended on its own: 3 is a stalled feed, 2 is a device it
+    # couldn't open (alsaloop then, for the rest of this start)
+    _urc=''
+    if [ -n "$_uap" ] && ! alive "$_uap"; then wait "$_uap" 2>/dev/null; _urc=$?; fi
+    kids_kill
+    wait 2>/dev/null
+    rm -f "$RUN/copy.fifo" "$RUN/follow.fifo" "$UA_PIDF"
+    [ -n "$_heal" ] && return 0
+    case "$_urc" in
+        3) printf '%s\n' "$_fd" >> "$FEED_SLOW"
+           log_change feed-slow "hw:$_fd: $(tail -n 1 "$RUN/copy.err" 2>/dev/null)" ;;
+        2) : > "$RUN/copy.nouacopy"
+           log_change copy-engine "the copier couldn't open a device, so alsaloop: $(tail -n 1 "$RUN/copy.err" 2>/dev/null)" ;;
+    esac
+    # alsaloop that stops at once on its own: the pipe for the rest of this start
+    if [ "$_en" = alsaloop ] && [ "$(c_engine)" = auto ] && [ $(( $(now) - _t0 )) -lt 3 ] && [ -d "$ASOUND/card$1" ]; then
+        : > "$RUN/copy.pipe"
+        log_change copy-engine "alsaloop stopped at once, so arecord and aplay: $(tail -n 1 "$RUN/copy.err" 2>/dev/null)"
+    fi
+    return 0
+}
+
+copy_pid() {
+    _cp=$(cat "$COPY_PID" 2>/dev/null)
+    case "$_cp" in ''|*[!0-9]*) return 1 ;; esac
+    alive "$_cp" || return 1
+    say "$_cp"
+}
+copy_start() {
+    [ -n "${UA_NOCOPY:-}" ] && return 0
+    copy_pid > /dev/null && return 0
+    secure_run
+    _cs="$DATA/usb-audio.sh"
+    [ -f "$_cs" ] || _cs=$SELF
+    if command -v setsid > /dev/null 2>&1; then
+        setsid sh "$_cs" copy-run < /dev/null > "$RUN/copy.log" 2>&1 &
+    else
+        sh "$_cs" copy-run < /dev/null > "$RUN/copy.log" 2>&1 &
+    fi
+    return 0
+}
+copy_stop() {
+    _cp=$(copy_pid)
+    rm -f "$COPY_PID" "$UA_PIDF"
+    kids_kill
+    [ -n "$_cp" ] && kill "$_cp" 2>/dev/null
+    rm -f "$RUN/copy.fifo"
+    return 0
+}
+
+# The copier: waits for a USB device, copies to it, waits again
+cmd_copy_run() {
+    secure_run
+    copy_pid > /dev/null && return 0
+    echo $$ > "$COPY_PID"
+    _cfl=0
+    while [ -n "$(owners)" ] && copying && [ "$(cat "$COPY_PID" 2>/dev/null)" = "$$" ]; do
+        if usb_card; then
+            _ts=$(now)
+            copy_engine "$UCARD" "$UUID"
+            if [ $(( $(now) - _ts )) -lt 5 ] && [ -d "$ASOUND/card$UCARD" ] && copying && [ -z "${_heal:-}" ]; then
+                _cfl=$((_cfl + 1))
+                copy_note "error: $(tail -n 1 "$RUN/copy.err" 2>/dev/null)"
+                _cw=$((_cfl * 2))
+                [ "$_cw" -gt 30 ] && _cw=30
+                [ -n "${UA_COPY_ONCE:-}" ] || sleep "$_cw"
+            else
+                _cfl=0
+            fi
+        else
+            _cfl=0
+            copy_note waiting
+        fi
+        [ -n "${UA_COPY_ONCE:-}" ] && break
+        sleep "$COPY_RETRY"
+    done
+    [ "$(cat "$COPY_PID" 2>/dev/null)" = "$$" ] && rm -f "$COPY_PID"
+    return 0
+}
+
+# COPY_FAILS: why copy mode can't work here, one code per line
+copy_check() {
+    COPY_FAILS=''
+    is_root || COPY_FAILS="root
+"
+    if ! command -v "$APLAY" > /dev/null 2>&1 || ! command -v "$ARECORD" > /dev/null 2>&1; then
+        COPY_FAILS="${COPY_FAILS}tools
+"
+    fi
+    kernel_state
+    [ "$KERNEL" = none ] && COPY_FAILS="${COPY_FAILS}kernel
+"
+    [ -n "$(feeds)" ] || COPY_FAILS="${COPY_FAILS}feed
+"
+    COPY_FAILS=$(lines "$COPY_FAILS")
+    [ -z "$COPY_FAILS" ]
+}
+copy_why() {
+    case "$1" in
+        tools) say "This TV has no aplay or arecord to copy its sound with." ;;
+        feed) say "This TV shows no sound feed to copy (no capture device of its own)." ;;
+        *) why "$1" ;;
+    esac
+}
+
+# copy_on OWNER: turn on speakers + USB
+copy_on() {
+    if ! copy_check; then
+        say "Not turned on:"
+        printf '%s\n' "$COPY_FAILS" | while read -r _f; do say "  - $(copy_why "$_f")"; done
+        exit 1
+    fi
+    secure_data
+    if ! kernel_load; then
+        die "LG's USB audio module didn't load.  Nothing was changed."
+    fi
+    # Coming from LG's output: LG's switch goes off first, so LG doesn't take the device
+    if [ -f "$ADDED" ]; then
+        watch_stop
+        lg_undo || die "LG's USB output couldn't be turned off, so speakers + USB wasn't turned on."
+        rm -f "$ADDED"
+    fi
+    write_file "$COPYING" 1
+    owner_add "$1"
+    hook_install || say "Warning: the startup hook couldn't be written, so it won't come back after a restart."
+    rm -f "$FEED_SLOW"
+    log_change copy-on "$(copy_feed)"
+    copy_stop
+    copy_start
+    say "USB sound is on: speakers + USB.  The TV keeps its own sound, and a copy goes to the USB device when one is plugged in."
+    [ -n "$(c_feed)" ] || say "Tip: with something playing, \"find-feed\" checks which of the TV's sound feeds to copy."
+}
+
+cmd_find_feed() {
+    is_root || die "$(why root)"
+    _ff=''
+    _fr=''
+    copy_pid > /dev/null && { _fr=1; copy_stop; }
+    _fs=''
+    for _f in $(feed_order); do
+        if feed_live "$_f"; then _ff=$_f; break; fi
+        [ "$FEED_LIVE_WHY" = slow ] && _fs="$_fs hw:$_f"
+    done
+    rm -f "$FEED_SLOW"
+    [ -n "$_fs" ] && say "Too slow right now, skipped:$_fs."
+    if [ -n "$_ff" ]; then cset feed "$_ff"; log_change feed-found "$_ff"; fi
+    [ -n "$_fr" ] && copy_start
+    [ -n "$_ff" ] || die "None of the TV's sound feeds carried sound.  Play something on the TV with the sound up, then try again."
+    say "The TV's sound is on feed hw:$_ff.  Speakers + USB copies that one."
+}
+
+# measure [FEED]: what each feed really carries, from the copier
+cmd_measure() {
+    is_root || die "$(why root)"
+    _ub=$(uacopy_bin) || die "This app version has no copier to measure with."
+    case "${1:-}" in ''|[0-9]*,[0-9]*) ;; *) die "Usage: sh usb-audio.sh measure [CARD,DEVICE]" ;; esac
+    case "${1:-}" in *[!0-9,]*) die "Usage: sh usb-audio.sh measure [CARD,DEVICE]" ;; esac
+    _mr=''
+    copy_pid > /dev/null && { _mr=1; copy_stop; }
+    for _mf in ${1:-$(feed_order)}; do
+        say "== hw:$_mf"
+        "$_ub" -M "$_mf" -t 3 2>&1 | grep -v '^feed '
+    done
+    [ -n "$_mr" ] && copy_start
+    say "Full speed is 48000 frames a second.  \"bits_below_24 yes\" means the feed carries more than 16 bits."
+}
+
+cmd_volume() {
+    is_root || die "$(why root)"
+    case "${1:-}" in ''|*[!0-9]*) die "Usage: sh usb-audio.sh volume 0-100" ;; esac
+    _vv=$1
+    [ "$_vv" -gt 100 ] && _vv=100
+    usb_card || die "No USB sound device is plugged in."
+    [ "$(c_follow)" = on ] && die "The USB volume follows the TV's volume now.  Turn that off first (set follow off)."
+    cset "$(vol_key "$UUID")" "$_vv"
+    vol_set "$UCARD" "$(dev_vol "$UUID")" || :
+    say "Volume for this USB device: $(dev_vol "$UUID")%."
+}
+
+# set NAME VALUE: a copy mode setting, checked; the copier restarts with it.
+# delay and channels are kept for the plugged-in USB device, when there is one.
+cmd_set() {
+    is_root || die "$(why root)"
+    _sn=${1:-} _sv=${2:-} _sk=${1:-} _live=
+    case "$_sn:$_sv" in
+        delay:[0-9]*) case "$_sv" in *[!0-9]*) die "delay is 20 to 1000 (milliseconds)." ;; esac
+            { [ "$_sv" -ge 20 ] && [ "$_sv" -le 1000 ]; } || die "delay is 20 to 1000 (milliseconds)."
+            usb_card && _sk=$(dkey delay "$UUID") ;;
+        channels:stereo|channels:swap|channels:mono)
+            usb_card && _sk=$(dkey chan "$UUID"); _live=1 ;;
+        format:S16_LE|format:S32_LE) ;;
+        engine:auto|engine:uacopy|engine:alsaloop|engine:pipe) rm -f "$RUN/copy.pipe" "$RUN/copy.nouacopy" ;;
+        boost:[0-9]*) case "$_sv" in *[!0-9]*) die "boost is 0 to 12 (dB)." ;; esac
+            [ "$_sv" -le 12 ] || die "boost is 0 to 12 (dB)."
+            usb_card && _sk=$(dkey boost "$UUID"); _live=1 ;;
+        balance:*) case "${_sv#-}" in ''|*[!0-9]*) die "balance is -100 (left) to 100 (right)." ;; esac
+            [ "${_sv#-}" -le 100 ] || die "balance is -100 (left) to 100 (right)."
+            usb_card && _sk=$(dkey balance "$UUID"); _live=1 ;;
+        eq:*) case " $EQ_PRESETS custom " in *" $_sv "*) ;; *) die "eq is one of: $EQ_PRESETS custom." ;; esac
+            usb_card && _sk=$(dkey eq "$UUID"); _live=1 ;;
+        bands:*) bands_ok "$_sv" || die "bands is up to 10 of TYPE:Hz:dB:Q, with commas (TYPE PK, LS or HS; 20 to 20000 Hz; -12 to 12 dB; Q 0.1 to 10), like PK:1000:3:1."
+            usb_card && _sk=$(dkey bands "$UUID"); _live=1 ;;
+        eqfile:*) case "$_sv" in /*) ;; *) die "eqfile is the full path of an AutoEQ ParametricEQ.txt." ;; esac
+            [ -f "$_sv" ] && [ ! -L "$_sv" ] || die "eqfile: no such file."
+            [ "$(wc -c < "$_sv")" -le 65536 ] || die "eqfile: too big for an equalizer file."
+            usb_card && _sk=$(dkey eqfile "$UUID"); _live=1 ;;
+        night:on|night:off) usb_card && _sk=$(dkey night "$UUID"); _live=1 ;;
+        dither:on|dither:off) _live=1 ;;
+        safevol:[0-9]*) case "$_sv" in *[!0-9]*) die "safevol is 0 to 100." ;; esac
+            [ "$_sv" -le 100 ] || die "safevol is 0 to 100." ;;
+        device:[0-9]) ;;
+        follow:on|follow:off) ;;
+        followstep:[0-9]*) case "$_sv" in *[!0-9]*) die "followstep is 1 to 6 (dB for each step of the TV's volume)." ;; esac
+            { [ "$_sv" -ge 1 ] && [ "$_sv" -le 6 ]; } || die "followstep is 1 to 6 (dB for each step of the TV's volume)." ;;
+        volcap:[0-9]*) case "$_sv" in *[!0-9]*) die "volcap is 5 to 100 (percent)." ;; esac
+            { [ "$_sv" -ge 5 ] && [ "$_sv" -le 100 ]; } || die "volcap is 5 to 100 (percent)." ;;
+        feed:auto) _sv='' ;;
+        feed:*) case "$_sv" in [0-9]*,[0-9]*) case "$_sv" in *[!0-9,]*) die "feed is auto or card,device (like 0,13)." ;; esac ;;
+            *) die "feed is auto or card,device (like 0,13)." ;; esac ;;
+        *) die "Usage: sh usb-audio.sh set delay 20-1000 | channels stereo|swap|mono | boost 0-12 | balance -100-100 | eq $(printf '%s' "$EQ_PRESETS" | tr ' ' '|')|custom | bands TYPE:Hz:dB:Q,... | eqfile PATH | night on|off | follow on|off | followstep 1-6 | volcap 5-100 | safevol 0-100 | dither on|off | format S16_LE|S32_LE | engine auto|uacopy|alsaloop|pipe | device 0-9 | feed auto|CARD,DEVICE" ;;
+    esac
+    cset "$_sk" "$_sv"
+    # Custom bands or an equalizer file mean the custom equalizer; new bands
+    # replace a file
+    case "$_sn" in
+        bands|eqfile)
+            _ek=eq _fk=eqfile
+            if [ "$_sk" != "$_sn" ]; then _ek=$(dkey eq "$UUID"); _fk=$(dkey eqfile "$UUID"); fi
+            cset "$_ek" custom
+            [ "$_sn" = bands ] && cset "$_fk" '' ;;
+    esac
+    log_change "set-$_sn" "${_sv:-auto}"
+    # The copier takes sound settings live; anything else restarts the copy
+    if [ -n "$_live" ] && uacopy_reload; then :
+    elif copying && copy_pid > /dev/null; then copy_stop; copy_start; fi
+    say "Saved: $_sn ${_sv:-auto}."
+}
+
+# output lg|copy: which way "on" works, switching now when it's on
+cmd_output() {
+    is_root || die "$(why root)"
+    case "${1:-}" in lg|copy) ;; *) die "Usage: sh usb-audio.sh output lg|copy" ;; esac
+    _po=$(cget output)
+    cset output "$1"
+    _o1=$(owners | awk 'NR == 1')
+    if [ -z "$_o1" ]; then
+        if [ "$1" = copy ]; then say "Saved: \"on\" turns on speakers + USB."; else say "Saved: \"on\" turns on LG's USB output."; fi
+        return 0
+    fi
+    if ( cmd_on "$_o1" ); then return 0; fi
+    # It didn't switch: back to the way it was
+    cset output "$_po"
+    die "It couldn't switch, so it stays as it was."
+}
+
 # ------------------------------------------------------------- commands
 
 cmd_check() {
@@ -705,22 +1487,45 @@ cmd_check() {
             fi
         fi
         [ "$KERNEL" = module ] && say "USB audio is LG's loadable module here: \"on\" loads it."
+        if copy_check; then say "Speakers + USB works here too (\"output copy\")."; fi
+        return 0
+    fi
+    if copy_check; then
+        say "LG's USB output isn't available here, but speakers + USB is: \"on\" turns it on."
+        say "LG's USB output:"
+        printf '%s\n' "$FAILS" | while read -r _f; do say "  - $(why "$_f")"; done
         return 0
     fi
     say "No, it can't be turned on here:"
     printf '%s\n' "$FAILS" | while read -r _f; do say "  - $(why "$_f")"; done
+    printf '%s\n' "$COPY_FAILS" | while read -r _f; do say "  - $(copy_why "$_f")"; done
     return 1
 }
 
 cmd_on() {
     _ow=${1:-$(default_owner)}
     is_root || die "$(why root)"
+    _want=$(cget output)
+    if [ "$_want" = copy ]; then copy_on "$_ow"; return 0; fi
+    if [ -z "$_want" ] && ! check_all && copy_check; then copy_on "$_ow"; return 0; fi
+    # A plugged-in device that doesn't take 16-bit can't play LG's output
+    if [ -z "$_want" ] && device && [ -z "$DEV_S16" ] && copy_check; then
+        say "$DEV_NAME doesn't take 16-bit sound ($DEV_FORMATS), and LG's USB output only sends 16-bit."
+        copy_on "$_ow"
+        return 0
+    fi
+    # From speakers + USB: stop the copy before LG takes the device
+    if copying; then copy_stop; fi
     if ! check_all; then
         say "Not turned on:"
         printf '%s\n' "$FAILS" | while read -r _f; do say "  - $(why "$_f")"; done
+        if [ -z "$_want" ] && ! copy_check; then
+            printf '%s\n' "$COPY_FAILS" | while read -r _f; do say "  - $(copy_why "$_f")"; done
+        fi
         exit 1
     fi
     if has_line "$STOCK" "$FLAG"; then
+        if copying; then rm -f "$COPYING"; log_change copy-off lg; fi
         say "LG already turned the USB sound output on for this TV.  Nothing was changed."
         return 0
     fi
@@ -749,6 +1554,7 @@ cmd_on() {
         other) say "Note: another tool saved its own profile.list in configd, so that was left alone." ;;
         *) say "Note: configd's saved copy couldn't be cleaned ($CLEAN).  It stays on after a restart anyway, and the next start tries again." ;;
     esac
+    if copying; then rm -f "$COPYING"; log_change copy-off lg; fi
     watch_start
     say "USB sound is on.  Plug in a USB headset, speaker or DAC, or pick it in Settings > Sound > Sound Out > Use Wired Speaker > USB Device."
 }
@@ -778,11 +1584,23 @@ ssh"; fi
 # cleaned, the hook and the state folder removed
 undo() {
     watch_stop
+    copy_stop
+    # On a TV only ever in speakers + USB, LG's switch was never touched
+    if [ -f "$ADDED" ] || ! copying; then lg_undo || return 1; fi
+    hook_remove
+    [ -d "$DATA" ] && [ ! -L "$DATA" ] && rm -rf "$DATA"
+    [ -d "$RUN" ] && [ ! -L "$RUN" ] && rm -rf "$RUN"
+    return 0
+}
+
+# lg_undo: the sound off the USB device first, then LG's switch off and its
+# saved copy cleaned
+lg_undo() {
     _cur=$(sound_get)
     if is_usb "$_cur"; then
         _to=$(cat "$PREV" 2>/dev/null)
         if [ -z "$_to" ] || is_usb "$_to"; then _to=tv_speaker; fi
-        if ! sound_set "$_to"; then
+        if ! sound_handback "$_to"; then
             say "Couldn't move the sound off the USB device (to $_to), so nothing was turned off.  Pick another Sound Out and try again."
             return 1
         fi
@@ -810,9 +1628,6 @@ undo() {
         else say "configd didn't answer, so nothing was turned off."; fi
         return 1
     fi
-    hook_remove
-    [ -d "$DATA" ] && [ ! -L "$DATA" ] && rm -rf "$DATA"
-    [ -d "$RUN" ] && [ ! -L "$RUN" ] && rm -rf "$RUN"
     return 0
 }
 
@@ -833,6 +1648,12 @@ cmd_apply() {
     if [ -z "$(owners)" ]; then
         if undo; then say "$(date): the app that turned it on was removed, so it was turned off."
         else last "uninstalled, but turning off didn't finish: the next start tries again"; fi
+        return 0
+    fi
+    if copying; then
+        if ! kernel_load; then last "LG's USB audio module didn't load"; return 0; fi
+        copy_start
+        last "on (speakers + USB)"
         return 0
     fi
     if ! configd_up "$WAIT"; then
@@ -861,6 +1682,7 @@ cmd_apply() {
 cmd_use() {
     is_root || die "$(why root)"
     device || die "No USB sound device is plugged in."
+    if copying; then say "In speakers + USB, the sound already goes to the speakers and to $DEV_NAME."; return 0; fi
     if ! live_get || ! has_line "$LIVE" "$FLAG"; then die "USB sound is off.  Turn it on first."; fi
     _cur=$(sound_get)
     is_usb "$_cur" && { say "The sound already goes to $DEV_NAME."; return 0; }
@@ -1006,11 +1828,20 @@ gather() {
     _cok=$?
     SOUND=$(sound_get)
     device
-    if [ -n "$STOCK_OK" ] && has_line "$STOCK" "$FLAG"; then STATE=lg
-    elif [ -n "$LIVE_OK" ] && has_line "$LIVE" "$FLAG"; then STATE=on
-    elif [ $_cok = 0 ]; then STATE=off
-    else STATE=unavailable
+    copy_check
+    _ccok=$?
+    if copying && [ -n "$(owners)" ]; then STATE=on OUTPUT=copy
+    elif [ -n "$STOCK_OK" ] && has_line "$STOCK" "$FLAG"; then STATE=lg OUTPUT=lg
+    elif [ -n "$LIVE_OK" ] && has_line "$LIVE" "$FLAG"; then STATE=on OUTPUT=lg
+    elif [ $_cok = 0 ]; then STATE=off OUTPUT=lg
+    elif [ $_ccok = 0 ]; then STATE=off OUTPUT=copy
+    else STATE=unavailable OUTPUT=lg
     fi
+    [ "$(cget output)" = copy ] && [ "$STATE" = off ] && OUTPUT=copy
+    LG_OK=''
+    [ $_cok = 0 ] && LG_OK=1
+    COPY_OK=''
+    [ $_ccok = 0 ] && COPY_OK=1
     if [ -n "$STOCK_OK" ]; then override_state; else OVR=unknown; fi
 }
 
@@ -1018,15 +1849,38 @@ status_json() {
     gather
     _lr=$(cat "$LAST" 2>/dev/null)
     printf '{"version":%s,"state":%s,"supported":%s,"fails":%s,' \
-        "$(js "$VERSION")" "$(js "$STATE")" "$(jb "$( [ -z "$FAILS" ] && echo 1)")" "$(jl "$FAILS")"
+        "$(js "$VERSION")" "$(js "$STATE")" "$(jb "$LG_OK$COPY_OK")" "$(jl "$FAILS")"
+    usb_card
+    _cvol='null' _cmix='' _ckind=''
+    if [ -n "$UCARD" ]; then
+        _cvol=$(dev_vol "$UUID") _cmix=1 _ckind=software
+        [ -n "$(mixer_ctl "$UCARD")" ] && _ckind=hardware
+    fi
+    _chealed=$(grep -c . "$RUN/copy.healed" 2>/dev/null)
+    _cst=$(cut -d ' ' -f 2- "$COPY_STATE" 2>/dev/null)
+    printf '"output":%s,"outputChoice":%s,"lgSupported":%s,' "$(js "$OUTPUT")" "$(js "$(cget output)")" "$(jb "$LG_OK")"
+    # The copier's own figures, while it runs
+    _uq='null'
+    if uacopy_on && [ -f "$UA_STATUS" ]; then
+        _ug() { sed -n "s/^$1=//p" "$UA_STATUS" | awk 'NR == 1'; }
+        _uq=$(printf '{"in":%s,"out":%s,"ppm":%s,"queueMs":%s,"peakIn":%s,"peakOut":%s,"limiter":%s,"clips":%s,"xruns":%s}' \
+            "$(js "$(_ug in)")" "$(js "$(_ug out)")" "$(jf "$(_ug ppm)")" "$(jf "$(_ug queue_ms)")" "$(jf "$(_ug peak_in_db)")" \
+            "$(jf "$(_ug peak_out_db)")" "$(jf "$(_ug limiter_db)")" "$(jn "$(_ug clips)")" "$(jn "$(_ug xruns_out)")")
+    fi
+    printf '"copy":{"supported":%s,"fails":%s,"running":%s,"state":%s,"feed":%s,"feedFound":%s,"feeds":%s,"engine":%s,"format":%s,"delay":%s,"volume":%s,"volumeControl":%s,"volumeCap":%s,"volumeKind":%s,"channels":%s,"follow":%s,"followStep":%s,"healed":%s,"boost":%s,"balance":%s,"eq":%s,"night":%s,"bands":%s,"safeVolume":%s,"copier":%s,"quality":%s},' \
+        "$(jb "$COPY_OK")" "$(jl "$COPY_FAILS")" "$(jb "$(copy_pid)")" "$(js "$_cst")" "$(js "$(copy_feed)")" "$(jb "$(c_feed)")" \
+        "$(jl "$(feeds)")" "$(js "$(c_engine)")" "$(js "$(c_format)")" "$(c_delay "$UUID")" "$_cvol" "$(jb "$_cmix")" "$(c_cap)" \
+        "$(js "$_ckind")" "$(js "$(c_chan "$UUID")")" "$(jb "$( [ "$(c_follow)" = on ] && echo 1)")" "$(c_step)" "$(jn "$_chealed")" \
+        "$(c_boost "$UUID")" "$(c_balance "$UUID")" "$(js "$(c_eq "$UUID")")" "$(jb "$( [ "$(c_night "$UUID")" = on ] && echo 1)")" "$(js "$(c_bands "$UUID")")" "$(safe_vol)" \
+        "$(jb "$(uacopy_bin > /dev/null && echo 1)")" "$_uq"
     printf '"flagLive":%s,"flagStock":%s,"owners":%s,"added":%s,"hook":%s,"override":%s,"kernel":%s,"watching":%s,' \
         "$(jb "$( has_line "$LIVE" "$FLAG" && echo 1)")" "$(jb "$( has_line "$STOCK" "$FLAG" && echo 1)")" \
         "$(jl "$(owners)")" "$(jb "$( [ -f "$ADDED" ] && echo 1)")" "$(jb "$( [ -f "$HOOK" ] && echo 1)")" \
         "$(js "$OVR")" "$(js "$KERNEL")" "$(jb "$(watch_pid)")"
     printf '"soundOutput":%s,"usbOutput":%s,"prevOutput":%s,' \
         "$(js "$SOUND")" "$(jb "$(is_usb "$SOUND" && echo 1)")" "$(js "$(cat "$PREV" 2>/dev/null)")"
-    printf '"device":{"present":%s,"card":%s,"name":%s,"channels":%s,"rates":%s,"playing":%s},' \
-        "$(jb "$DEV_NAME")" "$(js "$DEV_CARD")" "$(js "$DEV_NAME")" "$(js "$DEV_CH")" "$(js "$DEV_RATES")" "$(jb "$DEV_PLAYING")"
+    printf '"device":{"present":%s,"card":%s,"name":%s,"channels":%s,"rates":%s,"playing":%s,"formats":%s,"sixteenBit":%s},' \
+        "$(jb "$DEV_NAME")" "$(js "$DEV_CARD")" "$(js "$DEV_NAME")" "$(js "$DEV_CH")" "$(js "$DEV_RATES")" "$(jb "$DEV_PLAYING")" "$(js "$DEV_FORMATS")" "$(jb "$DEV_S16")"
     printf '"lastApply":{"time":%s,"result":%s},' "$(jn "${_lr%% *}")" "$(js "${_lr#* }")"
     printf '"mode":%s,"webos":%s,"firmware":%s}\n' "$(js "$MODE")" "$(js "$(webos)")" "$(js "$(firmware)")"
 }
@@ -1038,12 +1892,22 @@ status_text() {
         off) say "USB sound: Off" ;;
         lg) say "USB sound: On (LG turns it on for this TV)" ;;
         *) say "USB sound: Not available on this TV"
+           printf '%s\n' "$COPY_FAILS" | while read -r _f; do say "  - $(copy_why "$_f")"; done
            printf '%s\n' "$FAILS" | while read -r _f; do say "  - $(why "$_f")"; done ;;
     esac
     [ -n "$(owners)" ] && say "Turned on by: $(owners | tr '\n' ' ')"
+    if [ "$OUTPUT" = copy ]; then
+        say "Output: speakers + USB (a copy of the TV's sound, feed hw:$(copy_feed), $(c_engine), $(c_format), delay $(c_delay) ms)"
+        _cs=$(cut -d ' ' -f 2- "$COPY_STATE" 2>/dev/null)
+        [ -n "$_cs" ] && say "Copy: $_cs"
+    fi
     if [ -n "$DEV_NAME" ]; then
         _pl=''; [ -n "$DEV_PLAYING" ] && _pl=', playing'
         say "USB device: $DEV_NAME (card $DEV_CARD, $DEV_CH channels, $DEV_RATES Hz$_pl)"
+        if [ -z "$DEV_S16" ]; then
+            say "  It doesn't take 16-bit sound ($DEV_FORMATS), and LG's USB output only sends 16-bit, so it stays silent there."
+            copying || say "  Speakers + USB plays to it: sh usb-audio.sh output copy"
+        fi
     else
         say "USB device: none plugged in"
     fi
@@ -1079,6 +1943,15 @@ report() {
     say ""
     say "Sound cards:"
     cat "$ASOUND/cards" 2>/dev/null
+    if device; then
+        say "USB device playback: formats ${DEV_FORMATS:-?}, rates ${DEV_RATES:-?}"
+        say "  state: $(sed -n 's/^state:[[:space:]]*//p' "$ASOUND/card$DEV_CARD/pcm0p/sub0/status" 2>/dev/null | awk 'NR == 1')$(tr '\n' ' ' < "$ASOUND/card$DEV_CARD/pcm0p/sub0/hw_params" 2>/dev/null | sed 's/^/  set up: /' | cut -c 1-120)"
+    fi
+    say ""
+    say "Sound feeds:"
+    feeds
+    say "Copy settings:"
+    grep -v '^vol_' "$COPY_CONF" 2>/dev/null
     say ""
     say "Changes:"
     tail -n 20 "$LOG" 2>/dev/null
@@ -1104,11 +1977,18 @@ case "${1:-status}" in
     apply) cmd_apply ;;
     watch) cmd_watch ;;
     sound-event) sound_event "${2:-}" "${3:-}" ;;
+    output) cmd_output "${2:-}" ;;
+    copy-run) cmd_copy_run ;;
+    feeds) feeds ;;
+    find-feed) cmd_find_feed ;;
+    measure) cmd_measure "${2:-}" ;;
+    volume) cmd_volume "${2:-}" ;;
+    set) cmd_set "${2:-}" "${3:-}" ;;
     update-check) update_check "${2:-}" ;;
     update-install) update_install ;;
     update-run) update_run ;;
     update-status) update_status ;;
     changes) changes "${2:-}" ;;
     version) say "$VERSION" ;;
-    *) die "Usage: sh usb-audio.sh status|check|on|off|use|test|report|apply|update-check|update-install|update-status|changes|version" ;;
+    *) die "Usage: sh usb-audio.sh status|check|on|off|use|test|report|apply|output|feeds|find-feed|measure|volume|set|update-check|update-install|update-status|changes|version" ;;
 esac
