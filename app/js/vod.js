@@ -2278,7 +2278,7 @@ var Vod = (function () {
     });
   }
   /* Watched or not from the phone or a script (vodwatched, discussion #430): a movie, or one episode of a show (ep),
-     as Mark as watched on the TV.  A movie reaches Trakt too when the TV sends watched there. */
+     as Mark as watched on the TV.  Either reaches Trakt too when the TV sends watched there. */
   function phoneWatched(k, id, ep, on) {
     return load(k).then(function () {
       var it = byPhoneId(k, id);
@@ -2288,10 +2288,22 @@ var Vod = (function () {
       var mid = k === 'series' ? pre(it) + 'e' + ep : pre(it) + 'm' + it.id, was = isWatched(mid);
       mark(mid, !!on);
       if (k === 'movie' && !!on !== was) toTrakt(it, !!on);
+      if (k === 'series' && !!on !== was) epToTrakt(it, ep, !!on);
       if (kind === k && itemsVL) relist();
       homeChanged();
       return { watched: !!on, changed: !!on !== was };
     });
+  }
+  /* An episode marked from the phone or a script reaches Trakt too: Trakt needs its season and number and the show's
+     TMDB id, which only the show's details have, so they are read here (the answer to the phone doesn't wait). */
+  function epToTrakt(show, ep, on) {
+    if (typeof Trakt === 'undefined' || !Trakt.connected || !Trakt.connected()) return;
+    Source.seriesInfo(show.id, plOf(show, 'series')).then(function (r) {
+      var sin = (r && r.info) || {}, byS = (r && r.episodes) || {}, hit = null;
+      if (!show.tmdb && /^[0-9]+$/.test(String(sin.tmdb || sin.tmdb_id || ''))) show.tmdb = String(sin.tmdb || sin.tmdb_id);
+      Object.keys(byS).forEach(function (sn) { (byS[sn] || []).forEach(function (e) { if (!hit && String(e.id) === String(ep)) hit = { ep: true, pl: show.pl, id: e.id, season: +sn, num: +e.episode_num || 0 }; }); });
+      if (hit) toTrakt(hit, on, show); else Log.info('trakt', 'Not sent to Trakt: episode ' + ep + ' is not in the show\'s details');
+    }, function (e) { Log.info('trakt', 'Not sent to Trakt: the show\'s details did not load (' + (e && e.message || e) + ')'); });
   }
   function phoneKind(k) { if (k !== 'movie' && k !== 'series') throw new Error('Unknown kind'); if (offered().indexOf(k) < 0) return null; return k; }
   var ForPhone = {

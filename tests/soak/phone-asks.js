@@ -183,6 +183,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const we = await ask('vodwatched', { kind: 'series', id: si.items[0].id, ep: sinfo.seasons[0].eps[0].id, on: true });
   ok('vodwatched marks one episode of a show', we.watched && (await ask('vodinfo', { kind: 'series', id: si.items[0].id })).seasons[0].eps[0].w === true);
   await ask('vodwatched', { kind: 'series', id: si.items[0].id, ep: sinfo.seasons[0].eps[0].id, on: false });
+  // …and it reaches Trakt with the episode's season and number (Trakt stood in for and connected, the show known on TMDB).
+  await ev(() => { window.__tk = []; window.__tw = [Trakt.connected, Trakt.markEpisodes, Series.show]; Trakt.connected = () => true; Trakt.markEpisodes = (id, eps, on) => window.__tk.push([id, eps, on]); Series.show = () => ({ id: 'tmdb:tv:1400' }); });
+  await ask('vodwatched', { kind: 'series', id: si.items[0].id, ep: sinfo.seasons[0].eps[0].id, on: true });
+  await page.waitForFunction(() => window.__tk.length > 0, null, { timeout: 8000 }).catch(() => {});
+  const tkEp = await ev(() => window.__tk);
+  ok('…and Trakt hears of the episode, by its season and number', tkEp.length === 1 && tkEp[0][0] === 'tmdb:tv:1400' && tkEp[0][1][0][0] === sinfo.seasons[0].s && tkEp[0][1][0][1] === sinfo.seasons[0].eps[0].e && tkEp[0][2] === true, JSON.stringify(tkEp));
+  await ask('vodwatched', { kind: 'series', id: si.items[0].id, ep: sinfo.seasons[0].eps[0].id, on: false });
+  await ev(() => { Trakt.connected = window.__tw[0]; Trakt.markEpisodes = window.__tw[1]; Series.show = window.__tw[2]; });
   // The side menu open on the TV when the phone starts it (discussion #36: it stayed drawn over Movies).
   await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(300); await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(400);
   const navWas = await ev(() => document.body.classList.contains('nav-open'));
