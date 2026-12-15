@@ -600,8 +600,12 @@ function tagsFor(r, mkv) {
 }
 /* cover: for an MP4, a small MKV holding the poster (coverMkv), whose picture becomes the MP4's cover art (Apple's
    apps and Plex show it); nv: how many pictures the recording has, so the cover is the one after them. */
+// A file's length in seconds from ffmpeg's description of it ("Duration: 01:52:33.12"), 0 when it doesn't say.
+function dur(info) { var m = /Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/.exec(String(info || '')); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : 0; }
 function convArgs(r, tmp, mkv, poster, hevc, fromFile, cover, nv) {
   var a = ['-hide_banner', '-nostdin', '-loglevel', 'error', '-fflags', '+genpts+discardcorrupt'];
+  // A file ffmpeg reads itself: its progress (out_time) on stderr, for the percentage (the parts piped in count bytes).
+  if (fromFile) a = a.concat(['-progress', 'pipe:2', '-nostats']);
   a = a.concat(fromFile ? ['-i', fromFile] : ['-f', 'mpegts', '-i', 'pipe:0']);
   if (!mkv && cover) a = a.concat(['-i', cover]);
   a = a.concat(['-map', '0:v?', '-map', '0:a?']);
@@ -677,7 +681,20 @@ function convert(r) {
     var p; try { p = cp.spawn('nice', ['-n', '10', bin].concat(convArgs(r, tmp, mkv, poster, hevc, fromFile, withCover ? cover : '', nv)), { stdio: [fromFile ? 'ignore' : 'pipe', 'ignore', 'pipe'] }); }
     catch (e) { return end('the converter didn\'t start: ' + e.message); }
     conv[r.id] = p;
-    p.stderr.on('data', function (d) { if (err.length < 4000) err += d; });
+    /* stderr: the errors, and for a file read by ffmpeg itself its progress lines (key=value, -progress), which give
+       the percentage against the length the probe read (ich0x: three downloads said 0% for 20 minutes while they
+       converted, since only piped parts counted). */
+    var len = dur(info), prog = '';
+    p.stderr.on('data', function (d) {
+      var text = prog + String(d), lines = text.split('\n');
+      prog = lines.pop();
+      lines.forEach(function (l) {
+        var m = /^out_time_(?:us|ms)=(\d+)/.exec(l);
+        if (m) { if (len > 0) r.conv.pct = Math.max(r.conv.pct || 0, Math.min(99, Math.floor(+m[1] / 1e6 / len * 100))); return; }
+        if (/^[a-z_]+=/.test(l)) return;                 // the other progress lines
+        if (err.length < 4000) err += l + '\n';
+      });
+    });
     p.on('error', function (e) { err += e.message; });
     var total = r.bytes || 1, sent = 0;
     if (!fromFile) {
@@ -1435,4 +1452,4 @@ function drop(r) {
   state.recs = state.recs.filter(function (x) { return x !== r; }); save();
 }
 
-module.exports = { handle: handle, start: start, drives: drives, dueUntil: dueUntil, dueNext: dueNext, setCall: setCall, _tick: tick, _reset: function () { TS._stopAll(); Object.keys(run).forEach(function (k) { halt(byId(k) || { id: k }); }); state = null; }, _nameFor: nameFor, _libPlace: libPlace, _tidy: tidy, _convArgs: convArgs, _keepOnly: keepOnly };
+module.exports = { handle: handle, start: start, drives: drives, dueUntil: dueUntil, dueNext: dueNext, setCall: setCall, _tick: tick, _reset: function () { TS._stopAll(); Object.keys(run).forEach(function (k) { halt(byId(k) || { id: k }); }); state = null; }, _nameFor: nameFor, _libPlace: libPlace, _tidy: tidy, _convArgs: convArgs, _keepOnly: keepOnly, _dur: dur };

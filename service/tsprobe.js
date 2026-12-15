@@ -54,7 +54,8 @@ TsProbe.prototype.packet = function (b, i) {
   s.cc = cc;
   if (disc) s.disc++;
   if (rai && s.kind === 'v') s.keyNext = true;
-  if (pusi) this.pes(s, b, p);
+  if (pusi) this.pes(s, b, p, i + PKT);
+  else if (s.scan) this.hevcMore(s, b, p, i + PKT);
 };
 
 // The PAT: where the first programme's table (PMT) is.
@@ -87,13 +88,14 @@ TsProbe.prototype.table = function (b, p, end) {
    against the one before.  A picture more than 0.3 s on from the last, or a sound more than 0.5 s on, is a gap;
    going back at all (the sound: by more than 10 ms), a jump back (the browser's player drops pictures up to the next keyframe after one,
    which would leave a hole where the TV's own player plays on).  Both are listed as where+size in seconds. */
-TsProbe.prototype.pes = function (s, b, p) {
+TsProbe.prototype.pes = function (s, b, p, end) {
   if (b[p] !== 0 || b[p + 1] !== 0 || b[p + 2] !== 1) return;
   var flags = b[p + 7] >> 6;
   if (!(flags & 2)) { s.noPts++; return; }
   var t = (flags === 3 && s.kind === 'v') ? ts90(b, p + 14) : ts90(b, p + 9);
   if (s.base < 0) s.base = t;
   if (s.keyNext) { s.keys.push(t); s.keyNext = false; }
+  if (s.name === 'hevc') this.hevc(s, b, p, end, flags === 3 ? ts90(b, p + 9) : t, flags === 3 ? ts90(b, p + 9) - t : 0);
   if (s.last >= 0) {
     var d = t - s.last;
     if (d > (s.kind === 'v' ? 0.3 : 0.5) && d < 3600) { s.gaps.n = (s.gaps.n || s.gaps.length) + 1; if (s.gaps.length < 5) s.gaps.push((s.last - s.base).toFixed(2) + '+' + d.toFixed(2)); }
@@ -101,6 +103,48 @@ TsProbe.prototype.pes = function (s, b, p) {
   }
   s.last = t;
   s.pes++;
+};
+
+/* HEVC pictures (issue #346: holes just before every keyframe in the browser's player, never in the TV's own): which
+   kind of keyframe the channel sends (IDR, or CRA: an "open GOP", whose leading pictures are decoded after the keyframe
+   but shown before it), how many leading pictures follow each one and how far before the keyframe they're shown, and
+   how far pictures are reordered (PTS minus DTS).  Read from the first packet of each picture: its first slice's NAL
+   unit type. */
+TsProbe.prototype.hevc = function (s, b, p, end, pts, reorder) {
+  var h = s.h || (s.h = { idr: 0, cra: 0, irapPts: -1, lead: 0, leadMax: 0, spanMax: 0, reorder: 0, other: 0 });
+  if (reorder > h.reorder && reorder < 10) h.reorder = reorder;
+  s.scan = { pts: pts, tail: null, left: 40 };         // up to 40 packets (7 KB): a keyframe's parameter sets and SEI come first
+  this.hevcMore(s, b, p + 9 + b[p + 8], end);
+};
+// Looks for the picture's first slice in this packet's payload (with the last bytes of the one before, for a start
+// code split between packets); when found, the picture is counted (hevcPic).
+TsProbe.prototype.hevcMore = function (s, b, p, end) {
+  var sc = s.scan;
+  if (!sc || p >= end) return;
+  var buf = sc.tail ? Buffer.concat([sc.tail, b.slice(p, end)]) : b.slice(p, end);
+  for (var q = 0; q + 3 < buf.length; q++) {
+    if (buf[q] !== 0 || buf[q + 1] !== 0 || buf[q + 2] !== 1) continue;
+    var nt = (buf[q + 3] >> 1) & 63;
+    if (nt < 32) { s.scan = null; return this.hevcPic(s.h, nt, sc.pts); }
+  }
+  sc.tail = buf.slice(Math.max(0, buf.length - 3));
+  if (--sc.left <= 0) s.scan = null;
+};
+// One picture of type nt: a keyframe, a leading picture of the last one, or another picture.
+TsProbe.prototype.hevcPic = function (h, nt, pts) {
+  if (nt >= 16 && nt <= 21) {                   // a keyframe (IRAP): 19 and 20 IDR, 21 CRA, 16 to 18 BLA
+    if (nt === 19 || nt === 20) h.idr++; else if (nt === 21) h.cra++; else h.other++;
+    h.irapPts = pts; h.lead = 0; h.inLead = true;
+    return;
+  }
+  if (h.inLead && nt >= 6 && nt <= 9) {         // RADL (6, 7) and RASL (8, 9): leading pictures, shown before the keyframe
+    h.lead++;
+    if (h.lead > h.leadMax) h.leadMax = h.lead;
+    var span = h.irapPts - pts;
+    if (span > h.spanMax && span < 10) h.spanMax = span;
+    return;
+  }
+  h.inLead = false;
 };
 
 /* The log line, and the numbers started over for the next one.  Per track (v for the picture, a for the sound): the
@@ -115,6 +159,12 @@ TsProbe.prototype.say = function () {
       (s.disc ? ', ' + s.disc + ' marked' : '') + (s.noPts ? ', ' + s.noPts + ' without time' : '') + (key ? ', keyframe every ' + key + 's' : '');
     if (s.gaps.length) e[s.kind + 'g'] = s.gaps.join(' ');
     if (s.backs.length) e[s.kind + 'b'] = s.backs.join(' ');
+    if (s.h) {
+      var h = s.h;
+      e.vk = 'keyframes ' + (h.cra ? h.cra + ' CRA (open GOP)' : '') + (h.cra && h.idr ? ', ' : '') + (h.idr ? h.idr + ' IDR' : '') + (h.other ? ', ' + h.other + ' other' : '') +
+        (h.leadMax ? ', up to ' + h.leadMax + ' leading pictures shown up to ' + h.spanMax.toFixed(2) + 's before one' : ', no leading pictures') + ', reordered up to ' + h.reorder.toFixed(2) + 's';
+      s.h = { idr: 0, cra: 0, irapPts: -1, lead: 0, leadMax: 0, spanMax: 0, reorder: 0, other: 0 };
+    }
     s.gaps = []; s.back = 0; s.backs = []; s.lost = 0; s.disc = 0; s.keys = []; s.noPts = 0; s.pes = 0;
   }
   if (any && this.log) { try { this.log(e); } catch (x) {} }

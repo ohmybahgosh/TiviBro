@@ -410,6 +410,9 @@ function create(opts) {
     if (/^bytes=0-$/i.test(req.headers.range || '') && liveKey(u)) delete req.headers.range;
     var headers = { 'User-Agent': ua || opts.userAgent || 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/87.0 Safari/537.36', 'Accept': '*/*' };
     if (hd) Object.keys(hd).forEach(function (k) { headers[k] = hd[k]; });
+    /* Pictures (logos, posters) are asked for without "SmartTV" in the User-Agent: imgur answers every request that
+       says SmartTV with "too many requests" (429), and a playlist's logos there never loaded (discussion #248). */
+    if (req.method !== 'HEAD' && pace.isImage(u.pathname)) headers['User-Agent'] = String(headers['User-Agent']).replace(/\/?\s*SmartTV\s*;?/gi, '').replace(/\(\s*;/, '(').replace(/;\s*\)/, ')');
     // The cookies and CDN token the stream's server handed out before (streamauth.js, issue #202).
     var ck = StreamAuth.api(u.pathname) ? '' : StreamAuth.cookieFor(u.hostname, headers.Cookie);
     if (ck) headers.Cookie = ck;

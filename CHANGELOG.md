@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Logos on imgur load** (discussion #248): imgur turns away every request whose User-Agent says SmartTV, so a playlist's logos there stayed blank however long TiviBro waited.  The helper now asks for pictures without it.
+- **[All] Convert to MP4 shows how far it has got for downloads**: a downloaded movie or episode said 0% until it was done.
+- **[All] Problem reports tell what kind of keyframes an HEVC channel sends** (issue #346): open GOP or not, its leading pictures and how far pictures are reordered.
+
 ## 0.6.0 (alpha 321, 2026-12-15)
 
 Pre-release: expect rough edges, and keep a backup before installing.

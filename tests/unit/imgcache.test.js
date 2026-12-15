@@ -13,6 +13,7 @@ const get = (url) => new Promise((res) => http.get(url, (r) => { const b = []; r
   let hits = 0, mode = 'ok';
   const up = http.createServer((req, res) => {
     hits++;
+    if (req.url === '/tv.png' && /SmartTV/i.test(req.headers['user-agent'] || '')) { res.writeHead(429); return res.end('no TVs'); }
     if (mode === '429') { res.writeHead(429, { 'Retry-After': '2' }); return res.end('slow down'); }
     if (req.url === '/big.png') { res.writeHead(200, { 'Content-Type': 'image/png' }); return res.end(Buffer.alloc(ImgCache.ITEM_MAX + 10)); }
     if (req.url === '/page.png') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<html>'); }
@@ -46,6 +47,9 @@ const get = (url) => new Promise((res) => http.get(url, (r) => { const b = []; r
   ImgCache.trim(); await wait(200);
   const left = fs.readdirSync(dir).filter(n => !/\.json$/.test(n)).length;
   ok('the folder is kept under its size', left > 0 && left * 12 <= 2000, left);
+  // A host that turns away every User-Agent saying SmartTV (imgur does): pictures are asked for without it.
+  a = await get(B + '/tv.png');
+  ok('a picture from a host that refuses SmartTV loads', a.status === 200, a.status);
   r.server.close(); up.close();
   console.log(fail ? fail + ' failures' : 'all kept-logo checks passed');
   process.exit(fail ? 1 : 0);
