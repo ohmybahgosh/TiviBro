@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Give a channel a logo of your own** (discussion #248): for channels no logo project has, set one in the web editor (**⋯ > Logo…**) or the phone app (long press > **Logo…**): a link to a picture, or a picture from your computer or phone, made small and kept with your edits and backups.  **Use the provider's** goes back.  Problem reports now also say how the logo library is set up.
-
-## 0.6.0 (alpha 324, 2026-12-15)
+## 0.6.0 (alpha 325, 2026-12-15)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 324
+### New in alpha 325
+
+- **[All] Give a channel a logo of your own** (discussion #248): for channels no logo project has, set one in the web editor (**⋯ > Logo…**) or the phone app (long press > **Logo…**): a link to a picture, or a picture from your computer or phone, made small and kept with your edits and backups.  **Use the provider's** goes back.  Problem reports now also say how the logo library is set up.
+
+### In alpha 324
 
 - **[Phone app] Scripts and integrations can manage My list and watched marks** (discussion #430): the phone API's new `vodmine` and `vodwatched` asks put a movie or show on My list or take it off, and mark a movie or an episode watched or not, the same way the TV's menus do (Trakt hears of both).  Movie and show lists and details now say which titles are on My list and which are watched.  See the Phone app protocol page.
 
