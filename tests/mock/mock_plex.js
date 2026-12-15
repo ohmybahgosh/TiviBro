@@ -88,7 +88,8 @@ function route(state, req, port) {
 
 var MOVIES = ['Copper Sky', 'Midnight Ferry', 'Paper Kingdoms', 'Low Tide', 'Hollow Pines', 'Signal Fire', 'Ember Road', 'Atlas of Rain', 'Northbound', 'Glass Orchard'];
 // A movie as Plex lists it, in library 1.
-function movie(k, title, more) { return Object.assign({ ratingKey: String(k), key: '/library/metadata/' + k, type: 'movie', title: title, year: 2026 - (k % 7), contentRating: 'PG-13', duration: 7200000, summary: 'A summary of ' + title + '.', thumb: '/library/metadata/' + k + '/thumb/1', art: '/library/metadata/' + k + '/art/1', librarySectionID: 1 }, more || {}); }
+// Northbound (18) is its Director's Cut edition, as a server with editions names it.
+function movie(k, title, more) { return Object.assign({ ratingKey: String(k), key: '/library/metadata/' + k, type: 'movie', title: title, editionTitle: k === 18 ? 'Director\'s Cut' : undefined, year: 2026 - (k % 7), contentRating: 'PG-13', duration: 7200000, summary: 'A summary of ' + title + '.', thumb: '/library/metadata/' + k + '/thumb/1', art: '/library/metadata/' + k + '/art/1', librarySectionID: 1 }, more || {}); }
 function episode(k, n) { return { ratingKey: String(k), type: 'episode', title: 'Episode ' + n, grandparentTitle: 'The Harbor Lights', parentIndex: 2, index: n, viewOffset: 600000, duration: 2700000, thumb: '/library/metadata/' + k + '/thumb/1', librarySectionID: 2 }; }
 // A 1-by-1 blue picture.
 var PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');

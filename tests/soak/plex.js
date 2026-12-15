@@ -52,6 +52,8 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     const posters = await ev(() => [].filter.call(document.querySelectorAll('#viewPlex img.media-cover'), (i) => /\/plex\/[0-9a-f]{48}\/photo\//.test(i.src)).length);
     ok('posters come through the helper\'s door, no token in them', posters > 3 && !(await ev(() => /mock-server-token/.test(document.getElementById('viewPlex').innerHTML))), posters);
     ok('the focused title fills the top', /Northbound/.test(await ev(() => document.getElementById('plexHero').innerText + ' ' + ((document.querySelector('#plexHero img.media-logo') || {}).alt || ''))));
+    ok('a movie\'s edition is a badge on its poster', await ev(() => [].some.call(document.querySelectorAll('#viewPlex .media-edition'), (x) => x.textContent === 'Director\'s Cut')));
+    ok('…and in the facts at the top', /Director's Cut/.test(await ev(() => document.getElementById('plexHero').innerText)));
     await shot('1-home');
     // The Movies library: Recommended first, then Library with sort and filter.
     await key('up'); await key('right');
@@ -155,6 +157,7 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await ev(() => { Plex.setPref('pageTrailer', 'off'); PlexPage.quiet(); });
     ok('…and it goes with the page', await ev(() => !document.querySelector('#plexPage video.plex-trailer')));
     ok('the page: Dolby Vision, 4K, Atmos and the scores', /Dolby Vision/.test(pg) && /4K/.test(pg) && /Atmos/.test(pg) && /Critics 92%/.test(pg), pg);
+    ok('the page: the edition as a badge', await ev(() => ((document.querySelector('#plexPage .plex-edition') || {}).textContent) === 'Director\'s Cut'));
     await shot('6-movie');
     ok('the page is the title picked', (await ev(() => PlexPage._test.item().title)) === 'Northbound');
     // Its rows, as Plex shows them: Cast and crew, the collection's other titles, More like this.

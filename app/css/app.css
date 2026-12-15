@@ -1374,6 +1374,9 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 .plex-page-top{position:absolute;left:152px;top:90px;width:900px;text-shadow:0 2px 12px rgba(0,0,0,.85)}
 .plex-badges{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
 .plex-badge{font-size:18px;font-weight:700;padding:4px 12px;border-radius:8px;border:2px solid rgba(255,255,255,.35)}
+.plex-badge.plex-edition{background:rgba(229,160,13,.22);border-color:rgba(229,160,13,.85);color:#ffd27a}
+/* A movie's edition on its poster (Director's Cut, IMAX), top left, as on Plex. */
+.media-edition{position:absolute;top:8px;left:8px;z-index:3;max-width:calc(100% - 64px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:3px 9px;box-sizing:border-box;border-radius:6px;background:rgba(10,10,12,.86);border:1px solid rgba(229,160,13,.85);color:#ffd27a;font-size:15px;font-weight:700;line-height:20px}
 .plex-score{font-size:18px;font-weight:700;padding:4px 12px;border-radius:8px;background:rgba(61,220,151,.18);color:#6fe8b2}
 .plex-summary{-webkit-line-clamp:3}
 .plex-people{font-size:21px;color:var(--muted);margin-top:12px}

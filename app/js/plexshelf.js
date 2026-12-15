@@ -27,6 +27,7 @@ var PlexShelf = (function () {
     return '<div class="media-tile plex-tile-' + kind + '" style="left:' + (14 + i * (sz[0] + GAP)) + 'px;width:' + sz[0] + 'px">' +
       '<div class="media-art" style="width:' + sz[0] + 'px;height:' + sz[1] + 'px"><img class="media-cover wait" data-pp="' + esc(path) + '" data-w="' + sz[0] + '" data-h="' + sz[1] + '" alt="">' +
       (kind !== 'person' && left > 0 ? '<span class="media-mark">' + left + '</span>' : kind !== 'person' && watched ? '<span class="media-mark done">✓</span>' : '') +
+      (kind !== 'person' && typeof Plex !== 'undefined' && Plex.editionTag ? Plex.editionTag(m) : '') +
       (prog ? '<div class="media-progress"><i style="width:' + prog + '%"></i></div>' : '') + '</div>' +
       '<div class="media-tile-title">' + esc(name) + '</div><div class="media-tile-year">' + esc(sub) + '</div></div>';
   }

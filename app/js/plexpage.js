@@ -83,7 +83,7 @@ function makePlexPage(K) {
     $('plexPageBody').innerHTML =
       '<div class="plex-page-scroll" id="' + K.id + 'PageScroll"><div class="plex-page-top"><div class="media-kicker" id="' + K.id + 'PageKicker">' + esc(kicker) + '</div>' +
       '<div class="media-title" id="' + K.id + 'PageName">' + esc(m.title) + '</div><div class="media-facts">' + esc(facts(m)) + '</div>' +
-      '<div class="plex-badges">' + (plays ? badges(v).map(function (b) { return '<span class="plex-badge">' + esc(b) + '</span>'; }).join('') : '') + scores + '</div>' +
+      '<div class="plex-badges">' + (Plex.edition(m) ? '<span class="plex-badge plex-edition">' + esc(Plex.edition(m)) + '</span>' : '') + (plays ? badges(v).map(function (b) { return '<span class="plex-badge">' + esc(b) + '</span>'; }).join('') : '') + scores + '</div>' +
       '<div class="media-summary plex-summary">' + esc(Plex.spoiler(m) ? '' : m.summary || '') + '</div><div class="plex-people">' + esc(people) + '</div></div>' +
       '<div class="plex-btns" id="' + K.id + 'PageBtns">' + btns.map(function (b, i) { return '<div class="plex-btn' + (i === btnAt ? ' sel' : '') + (b.main ? ' main' : '') + '">' + esc(b.label) + '</div>'; }).join('') + '</div>' +
       '<div class="plex-page-track">' + (plays ? track() : '') + '</div><div class="plex-page-rows" id="' + K.id + 'PageRows"></div></div>';
@@ -876,7 +876,7 @@ function makePlexPage(K) {
       var trailer = ((m.Extras && m.Extras.Metadata) || []).filter(function (x) { return x.subtype === 'trailer' || x.extraType === 1; })[0];
       var info = {
         kicker: m.type === 'episode' ? m.grandparentTitle : m.type === 'season' ? m.parentTitle : (m.librarySectionTitle || K.name),
-        facts: facts(m), badges: plays ? badges(v) : [], tagline: m.tagline || '',
+        facts: facts(m), badges: (Plex.edition(m) ? [Plex.edition(m)] : []).concat(plays ? badges(v) : []), tagline: m.tagline || '',
         scores: [m.rating ? T('Critics {x}', { x: Math.round(m.rating * 10) + '%' }) : '', m.audienceRating ? T('Audience {x}', { x: Math.round(m.audienceRating * 10) + '%' }) : ''].filter(Boolean),
         people: ((m.Director || []).slice(0, 1).map(function (d) { return T('Directed by {x}', { x: d.tag }); }).concat((m.Genre || []).slice(0, 3).map(function (g) { return g.tag; }))).join('  ·  '),
         trailer: trailer ? String(trailer.ratingKey || '') : '',

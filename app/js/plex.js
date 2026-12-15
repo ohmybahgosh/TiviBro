@@ -252,6 +252,11 @@ var Plex = (function () {
   // Plex's own Hide spoilers from before, carried over once.
   if (state.prefs && state.prefs.spoilers && typeof Store !== 'undefined' && Store.settings) { Store.settings.noSpoilers = true; delete state.prefs.spoilers; save(); Store.saveSettings(); }
   // With Hide spoilers on, an unwatched episode's picture: the show's backdrop instead of its own ('' otherwise).
+  /* A movie's edition as the server names it (editionTitle: "Director's Cut", "IMAX", "Extended"), or '' (the badge
+     on its poster and page, as Plex's own apps show it). */
+  function edition(m) { return m && m.type !== 'episode' && m.type !== 'show' && m.type !== 'season' ? String(m.editionTitle || '').trim() : ''; }
+  // The badge on a poster for a title's edition, or ''.
+  function editionTag(m) { var e = edition(m); return e ? '<span class="media-edition">' + String(e).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</span>' : ''; }
   function epPic(m) { return spoiler(m) ? m.grandparentArt || m.art || m.grandparentThumb || '' : ''; }
   // A copy each time (lists and maps too), so a change is kept only through setPref.
   function prefs() { var p = state.prefs || {}, out = {}; for (var k in PREFS) out[k] = JSON.parse(JSON.stringify(p[k] == null ? PREFS[k] : p[k])); return out; }
@@ -316,7 +321,7 @@ var Plex = (function () {
     connect: connect, cancel: cancel, pendingCode: pendingCode, signOut: signOut,
     servers: servers, chosen: chosen, server: server, loadServers: loadServers, choose: choose, reach: reach, call: call, door: door,
     sections: sections, libs: libs, setLib: setLib, shownLibraries: shownLibraries, rememberLibraries: rememberLibraries,
-    homeUsers: homeUsers, switchUser: switchUser, useProfile: useProfile, forgetProfile: forgetProfile, userFor: userFor, userOf: userOf, prefs: prefs, setPref: setPref, spoiler: spoiler, epPic: epPic, watchlist: watchlist, watch: watch,
+    homeUsers: homeUsers, switchUser: switchUser, useProfile: useProfile, forgetProfile: forgetProfile, userFor: userFor, userOf: userOf, prefs: prefs, setPref: setPref, spoiler: spoiler, epPic: epPic, edition: edition, editionTag: editionTag, watchlist: watchlist, watch: watch,
     _test: { state: function () { return state; }, reset: function (s) { state = s || {}; }, wake: function () { downUntil = {}; } }
   };
 })();

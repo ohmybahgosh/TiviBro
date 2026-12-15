@@ -85,15 +85,37 @@ var streamArray = require('./jsonstream').streamArray;
 var SMALL = require('os').totalmem() < 1600 * 1048576, memo = {}, MEMO_MS = (SMALL ? 1 : 3) * 60000;
 function dir() { return Kv.sub('vod'); }
 function fileOf(pl, kind) { return path.join(dir(), String(pl || 'p').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) + '-' + kind + '.json'); }
-function readList(pl, kind, cb) {
-  var m = memo[pl + '|' + kind];
+/* Reads a kept list (memory first, then its file).  want: the playlist's sig (its server and login) when only that
+   login's list will do.  A list kept for another login (the server or login was changed in the editor) is never
+   parsed or held: a 1.3 GB TV parsed the old login's 187,123 titles, the helper stalled 12 s at 145 MB, and the
+   TV closed TiviBro while the new login's list downloaded (issue #429). */
+function readList(pl, kind, cb, want) {
+  var key = pl + '|' + kind, m = memo[key];
+  if (m && want != null && m.d.sig !== want) { delete memo[key]; m = null; }
   if (m) { m.used = Date.now(); return cb(m.d); }
   var f; try { f = fileOf(pl, kind); } catch (e) { return cb(null); }
-  fs.readFile(f, 'utf8', function (e, text) {
+  sigOf(f, function (s) {
+    if (want != null && s !== null && s !== want) return cb(null);
+    fs.readFile(f, 'utf8', function (e, text) {
+      if (e) return cb(null);
+      var d = null; try { d = JSON.parse(text); } catch (e2) {}
+      text = null;
+      if (want != null && d && d.sig !== want) return cb(null);
+      cb(d && d.v === 2 && Array.isArray(d.rows) ? keep(pl, kind, d) : null);
+    });
+  });
+}
+/* A kept file's sig from its first bytes (writeList saves v, at and sig ahead of the rows), or null when it can't
+   be told that way: the file is then read whole. */
+function sigOf(f, cb) {
+  fs.open(f, 'r', function (e, fd) {
     if (e) return cb(null);
-    var d = null; try { d = JSON.parse(text); } catch (e2) {}
-    text = null;
-    cb(d && d.v === 2 && Array.isArray(d.rows) ? keep(pl, kind, d) : null);
+    var b = new Buffer(1024);                                  // eslint-disable-line no-buffer-constructor
+    fs.read(fd, b, 0, b.length, 0, function (e2, n) {
+      fs.close(fd, function () {});
+      var m = !e2 && /^\{"v":2,"at":\d+,"sig":"([^"\\]*)"/.exec(b.toString('utf8', 0, n || 0));
+      cb(m ? m[1] : null);
+    });
   });
 }
 // What this keeps in memory now: the lists and their titles, for the helper's own record (service.js lagDoing).
@@ -206,7 +228,7 @@ function list(q, res, ALLOW, log, port) {
   }
   var mine = new RegExp('^http://127\\.0\\.0\\.1:' + port + '/(?:(?:ua/[A-Za-z0-9_-]+/)?x/https?/|stalker/xc/player_api\\.php\\?)');   // a Stalker portal's, as Xtream (stalker.js)
   if (!pl || !mine.test(str(q.u)) || !mine.test(str(q.uc))) return send(res, ALLOW, 400, { error: 'not a relay address' });
-  readList(pl, kind, function (d) { got(d && d.sig === sig ? d : null); });
+  readList(pl, kind, function (d) { got(d && d.sig === sig ? d : null); }, sig);
   /* Sends a movie or show list the helper keeps when it is fresh, or reads it from the provider (one read per list at
      a time) and keeps it. */
   function got(d) {
@@ -326,4 +348,4 @@ function readBody(req, res, ALLOW, cb) {
   });
 }
 
-module.exports = { held: held, _keep: keep, handle: handle, find: find, slim: slim, shown: shown, forget: forget, saveM3u: saveM3u, _streamArray: streamArray };
+module.exports = { held: held, _keep: keep, _readList: readList, _fileOf: fileOf, handle: handle, find: find, slim: slim, shown: shown, forget: forget, saveM3u: saveM3u, _streamArray: streamArray };

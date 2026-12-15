@@ -277,6 +277,7 @@ function makePlexView(K) {
       '<div class="media-art" style="width:' + w + 'px;height:' + h + 'px"><img class="media-cover wait' + (inset ? ' media-dim' : '') + '" data-pk="' + esc(m.server) + '" data-pp="' + esc(wide ? pic0 : (m.grandparentThumb && m.type === 'episode' ? m.grandparentThumb : m.thumb || '')) + '" data-w="' + w + '" data-h="' + h + '" alt="">' +
       (inset ? '<img class="media-inset media-cover wait" data-pk="' + esc(m.server) + '" data-pp="' + esc(inset) + '" data-w="' + INSET_W + '" data-h="' + INSET_H + '" alt="">' : '') +
       (left > 0 ? '<span class="media-mark">' + left + '</span>' : watched ? '<span class="media-mark done">✓</span>' : '') +
+      Plex.editionTag(m) +
       (/^#\d+/.test(rank) ? '<span class="plex-rank">' + esc(/^#(\d+)/.exec(rank)[1]) + '</span>' : '') +   // a chart's place, big on the poster
       (prog ? '<div class="media-progress"><i style="width:' + prog + '%"></i></div>' : '') + '</div>' +
       '<div class="media-tile-title">' + esc(name) + '</div><div class="media-tile-year">' + esc(sub) + '</div></div>';
@@ -366,7 +367,7 @@ function makePlexView(K) {
     var el = $('plexHero'), ep = m.type === 'episode', name = ep ? m.grandparentTitle : m.title, k = m.server + ':' + m.ratingKey;
     if (!(k in logos) && m.Image) logos[k] = logoOf(m);   // the row's own list of pictures
     if (d !== m && !(k in logos)) logos[k] = d.logo || '';
-    var facts = [d.year || m.year, d.contentRating || m.contentRating, (d.duration || m.duration) ? Math.round((d.duration || m.duration) / 60000) + ' ' + T('min') : '', (d.leafCount || m.leafCount) ? T('{n} episodes', { n: d.leafCount || m.leafCount }) : ''].filter(Boolean).join('  ·  ');
+    var facts = [Plex.edition(d) || Plex.edition(m), d.year || m.year, d.contentRating || m.contentRating, (d.duration || m.duration) ? Math.round((d.duration || m.duration) / 60000) + ' ' + T('min') : '', (d.leafCount || m.leafCount) ? T('{n} episodes', { n: d.leafCount || m.leafCount }) : ''].filter(Boolean).join('  ·  ');
     var sum = Plex.spoiler(m) ? '' : d.summary || m.summary || '';   // Hide spoilers: no unwatched episode's story
     if (heroKey !== k) {
       heroKey = k;
