@@ -2487,5 +2487,22 @@ I18n.add('it', {
   "This phone's speaker": "Altoparlante di questo telefono",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Nel frattempo l'audio del box resta spento.  Arriva ciò che riproduce TiviBro, non le altre app.",
   "The box's sound off": "Audio del box spento",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Questo TiviBro non può inviare l'audio a un telefono.  Aggiornalo sul box."
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Questo TiviBro non può inviare l'audio a un telefono.  Aggiornalo sul box.",
+  "A link or a picture from this phone": "Un link o un'immagine da questo telefono",
+  "A link to a picture": "Un link a un'immagine",
+  "Back to the provider's logo: {x}": "Torna al logo del provider: {x}",
+  "Choose a picture from this phone": "Scegli un'immagine da questo telefono",
+  "Logo for {x}": "Logo di {x}",
+  "Logo…": "Logo…",
+  "New logo for {x}": "Nuovo logo per {x}",
+  "No logo yet": "Ancora nessun logo",
+  "Or a picture from this device:": "Oppure un'immagine da questo dispositivo:",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "Impossibile leggere l'immagine, oppure è troppo dettagliata per salvarla.  Prova con una più semplice, o un link.",
+  "That picture couldn't be read.": "Impossibile leggere l'immagine.",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "L'immagine è troppo dettagliata per salvarla.  Prova con una più semplice, o un link.",
+  "The provider's logo": "Il logo del provider",
+  "Use a link starting with http:// or https://, or choose a picture.": "Usa un link che inizia con http:// o https://, oppure scegli un'immagine.",
+  "Use the provider's": "Usa quello del provider",
+  "Use the provider's logo": "Usa il logo del provider",
+  "Your own logo": "Il tuo logo"
 });

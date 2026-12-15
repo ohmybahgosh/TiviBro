@@ -1,6 +1,6 @@
 /* Long press on a channel (in the Guide and Channels tabs): watch it on the TV, its schedule, Record now, Favorites,
    follow the team (a team's own channel, for My teams),
-   your own groups (in or out, or a new group with it), rename it, or hide it on the TV.  The changes are
+   your own groups (in or out, or a new group with it), rename it, give it a logo of your own, or hide it on the TV.  The changes are
    made by TiviBro on the TV (ask "chan" in app/js/phone.js), the same as from the TV's own menus. */
 package app.tivibro.phone.ui
 
@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
@@ -78,6 +79,7 @@ fun ChannelSheet(
     var managing by remember { mutableStateOf(false) }
     var fav by remember { mutableStateOf(c.fav) }
     var custom by remember { mutableStateOf(false) }
+    var logoing by remember { mutableStateOf(false) }
 
     LaunchedEffect(c.k) {
         try { info = model.chanEdit(id, c.k, "info") }
@@ -97,7 +99,7 @@ fun ChannelSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Panel) {
         Column(Modifier.padding(bottom = 24.dp).verticalScroll(rememberScrollState())) {
             Row(Modifier.padding(20.dp, 0.dp, 20.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Logo(c.logo, c.number, 40.dp)
+                Logo(info?.logo?.ifBlank { null } ?: c.logo, c.number, 40.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text((if (c.number.isNotBlank()) c.number + "  " else "") + (info?.name ?: c.name), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -143,6 +145,7 @@ fun ChannelSheet(
                     Option(Icons.Rounded.Add, tr("New group with this channel…")) { newGroup = true }
                     HorizontalDivider(color = Line, modifier = Modifier.padding(vertical = 6.dp))
                     Option(Icons.Rounded.Edit, tr("Rename…"), sub = if (i.renamed) "Provider's name: " + i.provider else null) { renaming = true }
+                    Option(Icons.Rounded.Image, tr("Logo…"), sub = if (i.ownLogo) tr("Your own logo") else tr("A link or a picture from this phone")) { logoing = true }
                     Option(Icons.Rounded.VisibilityOff, tr("Hide on the TV"), sub = tr("Bring it back in the TV's Settings > Channels and groups")) { hiding = true }
                     Option(Icons.Rounded.Checklist, tr("Show or hide channels…"), sub = tr("Tick the channels to keep in this group")) { managing = true }
                 }
@@ -153,6 +156,7 @@ fun ChannelSheet(
     if (renaming) NameDialog(tr("Rename channel"), info?.name ?: c.name, tr("Rename"), extra = if (info?.renamed == true) tr("Use the provider's name") else null,
         onExtra = { renaming = false; change("rename", JSONObject().put("name", "")) },
         onDismiss = { renaming = false }) { n -> renaming = false; change("rename", JSONObject().put("name", n)) }
+    if (logoing) LogoDialog(info?.name ?: c.name, info?.logo ?: c.logo, info?.ownLogo == true, onDismiss = { logoing = false }) { u -> logoing = false; change("logo", JSONObject().put("url", u)) }
     if (newGroup) NameDialog(tr("New group"), "", tr("Create"), onDismiss = { newGroup = false }) { n -> newGroup = false; change("newgroup", JSONObject().put("name", n)) }
     if (custom) RuleDialog(model, id, "time", c.k, info?.name ?: c.name, info?.name ?: c.name, null) { l -> custom = false; if (l != null) onDismiss() }
     if (managing) VisibilityScreen(model, id, group, c.k) { managing = false; onDismiss() }
@@ -194,3 +198,64 @@ private fun NameDialog(title: String, start: String, ok: String, extra: String? 
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
+
+/* A channel's logo of your own (discussion #248: channels no logo collection has): a link to a picture, or a picture
+   from this phone, made small here (logoFromPicture) so it travels with the TV's edits and backups.  "Use the
+   provider's" sends an empty one. */
+@Composable
+private fun LogoDialog(name: String, now: String, own: Boolean, onDismiss: () -> Unit, onOk: (String) -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var link by remember { mutableStateOf(if (own && now.startsWith("http")) now else "") }
+    var pic by remember { mutableStateOf("") }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            val u = logoFromPicture(ctx, uri)
+            if (u == null) problem = tr("That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.") else { pic = u; link = ""; problem = null }
+        }
+    }
+    val shown = pic.ifBlank { link.trim().ifBlank { now } }
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = Panel,
+        title = { Text(tr("Logo for {x}", "x" to name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        text = {
+            Column {
+                Logo(shown, "", 64.dp)
+                Spacer(Modifier.size(12.dp))
+                OutlinedTextField(link, { link = it; pic = ""; problem = null }, singleLine = true, label = { Text(tr("A link to a picture")) }, placeholder = { Text("https://…") },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done))
+                TextButton(onClick = { pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(tr("Choose a picture from this phone")) }
+                if (own) TextButton(onClick = { onOk("") }) { Text(tr("Use the provider's logo")) }
+                problem?.let { Text(it, color = Bad, style = MaterialTheme.typography.bodySmall) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val l = link.trim()
+                if (pic.isNotBlank()) onOk(pic)
+                else if (Regex("^https?://\\S+$", RegexOption.IGNORE_CASE).matches(l)) onOk(l)
+                else problem = tr("Use a link starting with http:// or https://, or choose a picture.")
+            }, enabled = pic.isNotBlank() || link.isNotBlank()) { Text(tr("Save")) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+    )
+}
+
+/* A picture from the phone as a small PNG (at most 240 by 135) in a data: address the TV keeps, or null when it can't
+   be read or is still over 64 KB.  Read at a reduced size first so a camera photo doesn't fill the phone's memory. */
+private fun logoFromPicture(ctx: android.content.Context, uri: android.net.Uri): String? = try {
+    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= 240 && bounds.outHeight / (sample * 2) >= 135) sample *= 2
+    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+    val big = ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+    if (big == null) null else {
+        val sc = minOf(1f, 240f / big.width, 135f / big.height)
+        val bmp = android.graphics.Bitmap.createScaledBitmap(big, maxOf(1, (big.width * sc).toInt()), maxOf(1, (big.height * sc).toInt()), true)
+        val out = java.io.ByteArrayOutputStream()
+        bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        val u = "data:image/png;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
+        if (u.length > 88000) null else u
+    }
+} catch (e: Exception) { null }

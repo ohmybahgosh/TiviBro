@@ -316,10 +316,13 @@ var Phone = (function () {
       } else if (op === 'follow') {
         var tm = Teams.ofChannel(c); if (!tm) throw new Error('That isn\'t a team\'s channel.');
         Teams.follow(tm.id, a.on !== false); msg = a.on !== false ? 'Following the ' + tm.name + '.  Find them in My teams.' : 'Stopped following the ' + tm.name;
+      } else if (op === 'logo') {
+        // A logo of your own: a link, or a small picture the phone made (data:); empty goes back to the provider's.
+        var lv = Library.setLogo(c.k, a.url); msg = lv ? 'New logo for ' + Library.name(c) : 'Back to the provider\'s logo';
       } else if (op !== 'info') throw new Error('Unknown change');
       if (op !== 'info') { Views.refreshLists(true); lineupAt = 0; sendLineup(); }
       var team = Teams.ofChannel(c);
-      return { k: c.k, name: Library.name(c), provider: c.n, renamed: !!E.renames[c.k], hidden: !!E.hiddenChannels[c.k], group: Library.groupName(c.g), groups: mine(), msg: msg,
+      return { k: c.k, name: Library.name(c), provider: c.n, renamed: !!E.renames[c.k], hidden: !!E.hiddenChannels[c.k], logo: Views.logoOf(c) || '', ownLogo: Library.customLogo(c.k) ? 1 : 0, group: Library.groupName(c.g), groups: mine(), msg: msg,
         team: team ? { id: team.id, name: team.name, on: Teams.follows(team.id) ? 1 : 0 } : null };
     },
     /* Sports (sports.js): the TV's Sports screen for the phone's Sports tab.  op: 'list' (the rows, after a look at

@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Give a channel a logo of your own** (discussion #248): for channels no logo project has, set one in the web editor (**⋯ > Logo…**) or the phone app (long press > **Logo…**): a link to a picture, or a picture from your computer or phone, made small and kept with your edits and backups.  **Use the provider's** goes back.  Problem reports now also say how the logo library is set up.
+
 ## 0.6.0 (alpha 324, 2026-12-15)
 
 Pre-release: expect rough edges, and keep a backup before installing.

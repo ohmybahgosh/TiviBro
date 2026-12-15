@@ -2487,5 +2487,22 @@ I18n.add('hi', {
   "This phone's speaker": "इस फ़ोन का स्पीकर",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "इस दौरान बॉक्स की अपनी आवाज़ बंद रहती है।  TiviBro जो चलाता है वही आता है, दूसरे ऐप नहीं।",
   "The box's sound off": "बॉक्स की आवाज़ बंद",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "यह TiviBro अपनी आवाज़ फ़ोन पर नहीं भेज सकता।  इसे बॉक्स पर अपडेट करें।"
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "यह TiviBro अपनी आवाज़ फ़ोन पर नहीं भेज सकता।  इसे बॉक्स पर अपडेट करें।",
+  "A link or a picture from this phone": "इस फ़ोन से कोई लिंक या तस्वीर",
+  "A link to a picture": "किसी तस्वीर का लिंक",
+  "Back to the provider's logo: {x}": "प्रोवाइडर के लोगो पर वापस: {x}",
+  "Choose a picture from this phone": "इस फ़ोन से तस्वीर चुनें",
+  "Logo for {x}": "{x} का लोगो",
+  "Logo…": "लोगो…",
+  "New logo for {x}": "{x} का नया लोगो",
+  "No logo yet": "अभी कोई लोगो नहीं",
+  "Or a picture from this device:": "या इस डिवाइस से कोई तस्वीर:",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "यह तस्वीर पढ़ी नहीं जा सकी, या इसे रखने के लिए यह बहुत बारीक है।  कोई सादी तस्वीर या लिंक आज़माएँ।",
+  "That picture couldn't be read.": "यह तस्वीर पढ़ी नहीं जा सकी।",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "यह तस्वीर रखने के लिए बहुत बारीक है।  कोई सादी तस्वीर या लिंक आज़माएँ।",
+  "The provider's logo": "प्रोवाइडर का लोगो",
+  "Use a link starting with http:// or https://, or choose a picture.": "http:// या https:// से शुरू होने वाला लिंक दें, या कोई तस्वीर चुनें।",
+  "Use the provider's": "प्रोवाइडर वाला इस्तेमाल करें",
+  "Use the provider's logo": "प्रोवाइडर का लोगो इस्तेमाल करें",
+  "Your own logo": "आपका अपना लोगो"
 });

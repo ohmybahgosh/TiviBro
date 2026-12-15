@@ -165,6 +165,8 @@ var Views = (function () {
   function logosChanged() { logoRev++; refreshLists(true); }      // the guide draws its rows again as it shows (and now, if it's showing)
   function ownLogo(c) { var g = Epg.icon(Epg.epgId(c)); return Store.settings.logoPref === 'guide' ? (g || c.logo) : (c.logo || g); }
   function logoOf(c) {
+    var mine = c && L.customLogo ? L.customLogo(c.k) : '';      // your own, set in the phone app or the web editor
+    if (mine) return mine;
     var lib = Logos.mode();
     if (lib === 'all') return Logos.url(c) || ownLogo(c);
     return ownLogo(c) || (lib === 'fill' ? Logos.url(c) : '');

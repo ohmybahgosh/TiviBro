@@ -2487,5 +2487,22 @@ I18n.add('tr', {
   "This phone's speaker": "Bu telefonun hoparlörü",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Bu sırada kutunun kendi sesi kapalı kalır.  Diğer uygulamalar değil, TiviBro'nun oynattığı gelir.",
   "The box's sound off": "Kutunun sesi kapalı",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Bu TiviBro sesini telefona gönderemiyor.  Kutuda güncelleyin."
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Bu TiviBro sesini telefona gönderemiyor.  Kutuda güncelleyin.",
+  "A link or a picture from this phone": "Bir bağlantı ya da bu telefondan bir resim",
+  "A link to a picture": "Bir resmin bağlantısı",
+  "Back to the provider's logo: {x}": "Sağlayıcının logosuna dön: {x}",
+  "Choose a picture from this phone": "Bu telefondan bir resim seç",
+  "Logo for {x}": "{x} için logo",
+  "Logo…": "Logo…",
+  "New logo for {x}": "{x} için yeni logo",
+  "No logo yet": "Henüz logo yok",
+  "Or a picture from this device:": "Ya da bu cihazdan bir resim:",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "Bu resim okunamadı ya da saklamak için fazla ayrıntılı.  Daha sade bir resim ya da bir bağlantı deneyin.",
+  "That picture couldn't be read.": "Bu resim okunamadı.",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "Bu resim saklamak için fazla ayrıntılı.  Daha sade bir resim ya da bir bağlantı deneyin.",
+  "The provider's logo": "Sağlayıcının logosu",
+  "Use a link starting with http:// or https://, or choose a picture.": "http:// veya https:// ile başlayan bir bağlantı kullanın ya da bir resim seçin.",
+  "Use the provider's": "Sağlayıcınınkini kullan",
+  "Use the provider's logo": "Sağlayıcının logosunu kullan",
+  "Your own logo": "Kendi logonuz"
 });

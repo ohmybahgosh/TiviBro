@@ -2487,5 +2487,22 @@ I18n.add('nl', {
   "This phone's speaker": "Luidspreker van deze telefoon",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Het geluid van de box blijft intussen uit.  Wat TiviBro afspeelt komt door, niet andere apps.",
   "The box's sound off": "Geluid van de box uit",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Deze TiviBro kan zijn geluid niet naar een telefoon sturen.  Werk hem bij op de box."
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Deze TiviBro kan zijn geluid niet naar een telefoon sturen.  Werk hem bij op de box.",
+  "A link or a picture from this phone": "Een link of een afbeelding van deze telefoon",
+  "A link to a picture": "Een link naar een afbeelding",
+  "Back to the provider's logo: {x}": "Terug naar het logo van de provider: {x}",
+  "Choose a picture from this phone": "Kies een afbeelding van deze telefoon",
+  "Logo for {x}": "Logo voor {x}",
+  "Logo…": "Logo…",
+  "New logo for {x}": "Nieuw logo voor {x}",
+  "No logo yet": "Nog geen logo",
+  "Or a picture from this device:": "Of een afbeelding van dit apparaat:",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "Die afbeelding kon niet worden gelezen, of is te gedetailleerd om te bewaren.  Probeer een eenvoudigere, of een link.",
+  "That picture couldn't be read.": "Die afbeelding kon niet worden gelezen.",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "Die afbeelding is te gedetailleerd om te bewaren.  Probeer een eenvoudigere, of een link.",
+  "The provider's logo": "Het logo van de provider",
+  "Use a link starting with http:// or https://, or choose a picture.": "Gebruik een link die begint met http:// of https://, of kies een afbeelding.",
+  "Use the provider's": "Die van de provider",
+  "Use the provider's logo": "Logo van de provider gebruiken",
+  "Your own logo": "Je eigen logo"
 });

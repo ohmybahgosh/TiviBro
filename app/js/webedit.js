@@ -23,7 +23,7 @@ var WebEdit = (function () {
   function fail(s, v) { var e = new Error(String(M(s, v))); e.key = s; e.vars = v; return e; }
   function sayIn(m, code) { return typeof I18n !== 'undefined' && I18n.say ? I18n.say(m, code) : m && m.message ? m.message : m; }
   var on = false, timer = 0, appliedRev = 0, lastCmd = 0, lastDraft = 0, lastSig = '', status = null, busy = false, onStatus = null;
-  var FIELDS = ['hiddenGroups', 'hiddenChannels', 'renames', 'groupRenames', 'custom', 'groupOrder', 'epgMap', 'groupAdd', 'groupRemove', 'groupSort', 'chanOrder', 'watchlist', 'toolSkip', 'guideSkip', 'noGuide', 'groupMerge'];
+  var FIELDS = ['hiddenGroups', 'hiddenChannels', 'renames', 'logos', 'groupRenames', 'custom', 'groupOrder', 'epgMap', 'groupAdd', 'groupRemove', 'groupSort', 'chanOrder', 'watchlist', 'toolSkip', 'guideSkip', 'noGuide', 'groupMerge'];
   var SORTS = ['provider', 'az', 'za', 'number', 'custom', 'event'];
   var SNAP_AUTO = 15, SNAP_NAMED = 30;
   /* Ports for the editor.  High ones (one per ten thousand) for networks that block the common ones,
@@ -220,7 +220,7 @@ var WebEdit = (function () {
     return c;
   }
   function offKey(k) { var i = typeof k === 'string' ? k.indexOf(':') : -1; return i > 0 && !!Store.byId(k.slice(0, i)) && !Store.ownerOf(k); }
-  var ROUTED = ['hiddenGroups', 'hiddenChannels', 'renames', 'groupRenames', 'groupOrder', 'groupAdd', 'groupRemove', 'noGuide', 'chanOrder', 'groupSort', 'epgMap', 'groupMerge'];
+  var ROUTED = ['hiddenGroups', 'hiddenChannels', 'renames', 'logos', 'groupRenames', 'groupOrder', 'groupAdd', 'groupRemove', 'noGuide', 'chanOrder', 'groupSort', 'epgMap', 'groupMerge'];
   function blend(f, mine, cover, cur) {
     if (!cover || !Store.attached.length && !Object.keys(cover).some(function (x) { return x; })) return mine;
     var keep = function (k) { return !cover[Store.ownerOf(k)]; };
@@ -291,6 +291,8 @@ var WebEdit = (function () {
     var e = Store.edits, p = Store.playlist, guideChanged = false, cover = coverOf(names), was = {};
     ROUTED.forEach(function (f) { was[f] = e[f]; });            // today's, for blend
     ['hiddenGroups', 'hiddenChannels', 'renames', 'groupRenames'].forEach(function (f) { if (obj(ed[f])) e[f] = ed[f]; });
+    // Logos of your own: only links and small pictures (Library.logoOk), the rest left out.
+    if (obj(ed.logos)) { e.logos = {}; Object.keys(ed.logos).forEach(function (k) { var v = Library.logoOk(ed.logos[k]); if (v && k.length < 300) e.logos[k] = v; }); }
     if (Array.isArray(ed.custom)) e.custom = ed.custom.filter(function (g) { return g && typeof g.id === 'string' && g.id.indexOf('c_') === 0 && Array.isArray(g.items); })
       .map(function (g) { var o = { id: g.id, name: String(g.name || 'Group').slice(0, 80), items: strs(g.items) }; if (typeof g.orig === 'string') o.orig = g.orig.slice(0, 80); return o; });
     if (Array.isArray(ed.groupOrder)) e.groupOrder = strs(ed.groupOrder);

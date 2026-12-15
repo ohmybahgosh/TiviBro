@@ -109,6 +109,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -395,7 +396,10 @@ private fun PlayPause(paused: Boolean, onKey: (String) -> Unit) {
 fun Logo(url: String, number: String, size: Dp) {
     Box(Modifier.size(size).clip(RoundedCornerShape(10.dp)).background(Panel2), contentAlignment = Alignment.Center) {
         if (number.isNotBlank()) Text(number, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-        if (url.isNotBlank()) AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
+        // A logo of your own sent as a small picture (data:): decoded here, since the image loader reads only links.
+        val data = remember(url) { if (url.startsWith("data:image/")) try { val b = android.util.Base64.decode(url.substringAfter(","), android.util.Base64.DEFAULT); android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap() } catch (e: Exception) { null } else null }
+        if (data != null) androidx.compose.foundation.Image(data, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
+        else if (url.isNotBlank() && !url.startsWith("data:")) AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
     }
 }
 

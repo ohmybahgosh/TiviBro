@@ -2487,5 +2487,22 @@ I18n.add('ar', {
   "This phone's speaker": "مكبر صوت هذا الهاتف",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "يبقى صوت الجهاز نفسه مطفأً في هذه الأثناء.  يصل ما يشغّله TiviBro، وليس التطبيقات الأخرى.",
   "The box's sound off": "صوت الجهاز مطفأ",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "لا يستطيع TiviBro هذا إرسال صوته إلى هاتف.  حدّثه على الجهاز."
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "لا يستطيع TiviBro هذا إرسال صوته إلى هاتف.  حدّثه على الجهاز.",
+  "A link or a picture from this phone": "رابط أو صورة من هذا الهاتف",
+  "A link to a picture": "رابط إلى صورة",
+  "Back to the provider's logo: {x}": "العودة إلى شعار المزوّد: {x}",
+  "Choose a picture from this phone": "اختيار صورة من هذا الهاتف",
+  "Logo for {x}": "شعار {x}",
+  "Logo…": "الشعار…",
+  "New logo for {x}": "شعار جديد لـ {x}",
+  "No logo yet": "لا يوجد شعار بعد",
+  "Or a picture from this device:": "أو صورة من هذا الجهاز:",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "تعذّرت قراءة هذه الصورة، أو أنها مفصّلة أكثر من أن تُحفظ.  جرّب صورة أبسط، أو رابطًا.",
+  "That picture couldn't be read.": "تعذّرت قراءة هذه الصورة.",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "هذه الصورة مفصّلة أكثر من أن تُحفظ.  جرّب صورة أبسط، أو رابطًا.",
+  "The provider's logo": "شعار المزوّد",
+  "Use a link starting with http:// or https://, or choose a picture.": "استخدم رابطًا يبدأ بـ http:// أو https://، أو اختر صورة.",
+  "Use the provider's": "استخدام شعار المزوّد",
+  "Use the provider's logo": "استخدام شعار المزوّد الأصلي",
+  "Your own logo": "شعارك الخاص"
 });

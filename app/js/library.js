@@ -144,7 +144,7 @@ var Library = (function () {
   }
 
   // The edits that hold channel keys (carryEdits).
-  var CHAN_MAPS = /^(hiddenChannels|ruleHid|ruleKeep|renames|watch|blockedChannels|epgMap|noGuide|display|streamFmt|engineFor|volumeFor|recentAt|watchDay|versionLinks)(@|$)/;
+  var CHAN_MAPS = /^(hiddenChannels|ruleHid|ruleKeep|renames|logos|watch|blockedChannels|epgMap|noGuide|display|streamFmt|engineFor|volumeFor|recentAt|watchDay|versionLinks)(@|$)/;
   var CHAN_LISTS = /^(recent|recentPin|favs)(@|$)/, GROUP_HELD = /^(groupAdd|chanOrder|groupRemove)(@|$)/;
   /* After a reload, your edits on a channel whose key is gone move to its new key (issue #342: the provider gave its
      channels new ids when it added some, and hand-picked guide links and your own groups' channels were lost).  A
@@ -681,6 +681,24 @@ var Library = (function () {
   // Bulk version: one save for any number of groups.
   function hideGroups(ids, on) { var h = E().hiddenGroups; ids.forEach(function (id) { if (on) h[id] = 1; else delete h[id]; }); commit(); }
   function renameChannel(k, n) { if (n && n.trim()) E().renames[k] = n.trim(); else delete E().renames[k]; commit(); }
+  /* A channel's logo of your own (discussion #248: channels no logo collection has): a link to a picture, or a small
+     picture sent from the phone or the web editor as a data: address.  '' or nothing goes back to the provider's. */
+  var LOGO_LINK = 2048, LOGO_DATA = 90000;
+  function logoOk(u) {
+    u = String(u || '').trim();
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(u) && u.length <= LOGO_LINK) return u;
+    if (/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u) && u.length <= LOGO_DATA) return u;
+    return '';
+  }
+  function customLogo(k) { var l = E().logos; return (l && l[k]) || ''; }
+  function setLogo(k, u) {
+    var e = E(), v = logoOk(u);
+    if (!e.logos || typeof e.logos !== 'object') e.logos = {};
+    if (String(u || '').trim() && !v) throw new Error('That isn\'t a picture TiviBro can use: a link starting with http:// or https://, or a PNG, JPEG, WebP or GIF picture under 64 KB.');
+    if (v) e.logos[k] = v; else delete e.logos[k];
+    commit();
+    return v;
+  }
 
   function createGroup(n) {
     var g = { id: 'c_' + Date.now().toString(36), name: (n || 'New group').trim(), items: [] };
@@ -921,7 +939,7 @@ var Library = (function () {
     kidOk: kidOk, hideChannels: hideChannels, isHidden: isHidden, refilter: refilter, get raw() { return raw; }, idle: idle, ALL: ALL, RECENT: RECENT, FAV: FAV, EVENTS: EVENTS, NEW: NEW, TEAMS: TEAMS, MOVIES: MOVIES, set: set, isNew: isNew, isVirtual: isVirtual, canReorder: canReorder, resetOrder: resetOrder, hasOwnOrder: hasOwnOrder, isFav: isFav, toggleFav: toggleFav, touchRecent: touchRecent, addWatch: addWatch, recentPins: recentPins, pinRecent: pinRecent, dropRecent: dropRecent, clearRecent: clearRecent, recentInfo: recentInfo, setRecentMode: setRecentMode, get recentMode() { return recentMode; }, PIN_MAX: PIN_MAX,
     shownAnywhere: shownAnywhere, isBlocked: isBlocked, block: block, get data() { return data; }, dirty: dirty, name: name, groups: groups, channels: channels, groupName: groupName,
     noGuide: noGuide, setNoGuide: setNoGuide, isCustom: isCustom, customGroups: function () { return E().custom; }, find: find, count: count, sample: sample,
-    hideChannel: hideChannel, hideGroup: hideGroup, renameChannel: renameChannel,
+    hideChannel: hideChannel, hideGroup: hideGroup, renameChannel: renameChannel, customLogo: customLogo, setLogo: setLogo, logoOk: logoOk,
     createGroup: createGroup, renameGroup: renameGroup, setGroupName: setGroupName, setSort: setSort, sortOf: sortOf, providerName: providerName, deleteGroup: deleteGroup,
     copyTo: copyTo, removeFrom: removeFrom, placeIn: placeIn, moveInGroup: moveInGroup, moveGroup: moveGroup,
     dataOf: dataOf, setOther: setOther, MIX: MIX, mixed: mixed, mixList: mixList, mixChanged: mixChanged, canGroup: canGroup, get mixRev() { return mixRev; }, dropOther: dropOther, clearOthers: clearOthers, partOf: partOf, maxConn: maxConn, get main() { return main; }, get multi() { return multi(); }, plName: plName,

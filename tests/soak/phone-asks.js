@@ -344,6 +344,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('renamed from the phone', ci.name === 'Phone Named' && ci.renamed && await ev((k) => Library.name(Library.find(k)) === 'Phone Named', ck));
   ci = await ask('chan', { k: ck, op: 'rename', name: '' });
   ok('and back to the provider\'s name', !ci.renamed && ci.name !== 'Phone Named');
+  // A logo of your own (discussion #248): a link, then a small picture, both shown on the TV, then the provider's again.
+  const pngLogo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  ci = await ask('chan', { k: ck, op: 'logo', url: 'https://example.org/my-logo.png' });
+  ok('a logo of your own from a link', ci.ownLogo === 1 && ci.logo === 'https://example.org/my-logo.png' && await ev((k) => Views.logoOf(Library.find(k)) === 'https://example.org/my-logo.png', ck), JSON.stringify({ o: ci.ownLogo, l: ci.logo }));
+  ci = await ask('chan', { k: ck, op: 'logo', url: pngLogo });
+  ok('…or a picture from the phone, kept with the edits', ci.ownLogo === 1 && await ev((x) => Store.edits.logos[x.k] === x.u, { k: ck, u: pngLogo }));
+  const badLogo = await ask('chan', { k: ck, op: 'logo', url: 'javascript:alert(1)' }).then(() => 'taken', (e) => String(e.message || e));
+  ok('…not just any address', badLogo !== 'taken' && await ev((x) => Store.edits.logos[x.k] === x.u, { k: ck, u: pngLogo }), badLogo);
+  ci = await ask('chan', { k: ck, op: 'logo', url: '' });
+  ok('…and back to the provider\'s logo', !ci.ownLogo && await ev((k) => !Store.edits.logos[k], ck));
   ci = await ask('chan', { k: ck, op: 'newgroup', name: 'From the phone' });
   const ng = ci.groups.find((x) => x.name === 'From the phone');
   ok('a new group with the channel in it', ng && ng.has === 1 && await ev((id) => Library.channels(id).length === 1, ng.id), JSON.stringify(ci.groups));

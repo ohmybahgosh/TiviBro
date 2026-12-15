@@ -284,6 +284,11 @@ var Diag = (function () {
         if (ps.none) return 'on, ' + ps.none;
         return 'on, filled ' + ps.filled + ' of ' + ps.asked + ' (' + (ps.countries.join(', ') || 'no country') + ', ' + Math.round((ps.took || 0) / 1000) + ' s): ' + (ps.sources || []).map(function (r) { return r.url + ' ' + (r.ok ? r.filled : 'failed ' + r.error); }).join('; ');
       })()],
+      // The logo library: whether it's on, its style, the countries it loaded and how many names, and logos of your own.
+      ['Logo library', (function () {
+        var m = Logos.mode(), st = Logos.status, own = Object.keys(Store.edits.logos || {}).length;
+        return (m === 'off' ? 'off' : m + ', ' + Logos.style() + ', ' + st.state + (st.countries && st.countries.length ? ' (' + st.countries.join(', ') + ', ' + st.entries + ' names)' : '') + (st.error ? ': ' + st.error : '')) + (own ? '; ' + own + ' logo(s) of your own' : '');
+      })()],
       ['Player', s.engine || 'auto'], ['Buffer', (s.buffer || 'auto') + (s.buffer === 'auto' && window.PlayMemo ? ' (' + PlayMemo.summary().slice(0, 2).map(function (k) { return k.why + ', ' + Math.round(k.hours * 10) / 10 + ' h, ' + Math.round(k.dry) + ' dry'; }).join('; ') + ')' : '')], ['Start screen', s.startTab || 'guide'],
       ['Audio converter', s.convertAudio === 'off' ? 'off' : 'automatic'],
       ['Provider', (function () { var l = typeof ProvStatus !== 'undefined' ? ProvStatus.now() : []; return l.length ? l.map(function (d) { return d.title + ' (' + d.codes.join(', ') + ', ' + d.n + ' failed requests since ' + U.hhmm(d.since) + (d.netOk ? '; other sites answer' : '') + ')'; }).join('; ') : 'answers normally'; })()],

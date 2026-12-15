@@ -2487,5 +2487,22 @@ I18n.add('hr', {
   "This phone's speaker": "Zvučnik ovog telefona",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Zvuk samog uređaja u međuvremenu ostaje isključen.  Dolazi ono što TiviBro reproducira, ne druge aplikacije.",
   "The box's sound off": "Zvuk uređaja isključen",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Ovaj TiviBro ne može slati zvuk na telefon.  Ažurirajte ga na uređaju."
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Ovaj TiviBro ne može slati zvuk na telefon.  Ažurirajte ga na uređaju.",
+  "A link or a picture from this phone": "Poveznica ili slika s ovog mobitela",
+  "A link to a picture": "Poveznica na sliku",
+  "Back to the provider's logo: {x}": "Natrag na logo pružatelja: {x}",
+  "Choose a picture from this phone": "Odaberi sliku s ovog mobitela",
+  "Logo for {x}": "Logo za {x}",
+  "Logo…": "Logo…",
+  "New logo for {x}": "Novi logo za {x}",
+  "No logo yet": "Još nema loga",
+  "Or a picture from this device:": "Ili slika s ovog uređaja:",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "Ta se slika nije mogla pročitati ili je previše detaljna za spremanje.  Pokušaj s jednostavnijom ili poveznicom.",
+  "That picture couldn't be read.": "Ta se slika nije mogla pročitati.",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "Ta je slika previše detaljna za spremanje.  Pokušaj s jednostavnijom ili poveznicom.",
+  "The provider's logo": "Logo pružatelja",
+  "Use a link starting with http:// or https://, or choose a picture.": "Upotrijebi poveznicu koja počinje s http:// ili https://, ili odaberi sliku.",
+  "Use the provider's": "Kao kod pružatelja",
+  "Use the provider's logo": "Koristi logo pružatelja",
+  "Your own logo": "Tvoj vlastiti logo"
 });

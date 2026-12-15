@@ -1152,7 +1152,7 @@ var TVREAD = null, rev = 0, sentRev = 0, sending = false, inflight = 0, sel = ne
 var hist = [], redo = [], lastProgress = null, tvLost = false, tvStuck = false;
 var dT = 0, dFirst = 0, dLast = '', dSeq = 0, dAck = 0, dAt = 0, draftsCache = null;   // draft autosave on the TV
 var FAV = 'c_fav', ALL = '__all';
-var FIELDS = ['hiddenGroups', 'hiddenChannels', 'renames', 'groupRenames', 'custom', 'groupOrder', 'epgMap', 'groupAdd', 'groupRemove', 'groupSort', 'chanOrder', 'watchlist', 'toolSkip', 'guideSkip', 'noGuide', 'groupMerge'];
+var FIELDS = ['hiddenGroups', 'hiddenChannels', 'renames', 'logos', 'groupRenames', 'custom', 'groupOrder', 'epgMap', 'groupAdd', 'groupRemove', 'groupSort', 'chanOrder', 'watchlist', 'toolSkip', 'guideSkip', 'noGuide', 'groupMerge'];
 var byKey = new Map(), byGroup = new Map(), guideName = new Map();
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);   // phones and tablets: no hover; dragging is by the ⠿ handle (fingerDrag)
 /* Inside the TiviBro phone app (EditorScreen.kt injects window.TiviBroApp).  Older apps have no open():
@@ -1683,6 +1683,8 @@ function diffs(A, B) {
   function keys(x, y) { var s = {}; Object.keys(x).forEach(function (k) { s[k] = 1; }); Object.keys(y).forEach(function (k) { s[k] = 1; }); return Object.keys(s); }
   keys(a.hiddenGroups, b.hiddenGroups).forEach(function (id) { if (!!a.hiddenGroups[id] !== !!b.hiddenGroups[id]) out.push(tr(b.hiddenGroups[id] ? 'Hide group {x}' : 'Show group {x}', { x: gn(id) })); });
   keys(a.hiddenChannels, b.hiddenChannels).forEach(function (k) { if (!!a.hiddenChannels[k] !== !!b.hiddenChannels[k]) out.push((b.hiddenChannels[k] ? 'Hide ' : 'Show ') + nm(k)); });
+  var al = a.logos || {}, bl = b.logos || {};
+  keys(al, bl).forEach(function (k) { if (al[k] !== bl[k]) out.push(bl[k] ? tr('New logo for {x}', { x: nm(k) }) : tr('Back to the provider\'s logo: {x}', { x: nm(k) })); });
   keys(a.renames, b.renames).forEach(function (k) { if (a.renames[k] !== b.renames[k]) out.push(b.renames[k] ? tr('Rename channel to "{x}"', { x: b.renames[k] }) : tr('Back to the provider name: {x}', { x: nm(k) })); });
   keys(a.groupRenames, b.groupRenames).forEach(function (id) { if (a.groupRenames[id] !== b.groupRenames[id]) out.push(b.groupRenames[id] ? tr('Rename group to "{x}"', { x: b.groupRenames[id] }) : tr('Back to the provider\'s group name: {x}', { x: gn(id) })); });
   var ac = {}, bc = {}; a.custom.forEach(function (g) { ac[g.id] = g; }); b.custom.forEach(function (g) { bc[g.id] = g; });
@@ -2558,7 +2560,7 @@ function drawRows() {
       '<input type="checkbox" data-sel' + (sel.has(c.k) ? ' checked' : '') + '>' +
       (drag ? '<span class="grip" title="' + tr('Drag to reorder') + '" style="cursor:grab;color:var(--dim)">⠿</span>' : '') +
       '<span class="num">' + esc(c.num || '') + '</span>' +
-      (c.logo ? '<img loading="lazy" src="' + esc(c.logo) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="noimg"></span>') +
+      (chLogo(c) ? '<img loading="lazy" src="' + esc(chLogo(c)) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="noimg"></span>') +
       (renaming === c.k ? '<input class="rename" type="text" value="' + esc(nm) + '" data-renbox>' :
         '<span class="names"><span class="cname">' + esc(nm) + (c.arch ? ' <span class="chip ok" title="' + tr('Catch-up') + '">↺ ' + tr('{n}d', { n: c.arch }) + '</span>' : '') + (added ? ' <span class="chip info" title="' + esc(tr('From {x}', { x: groupLabel(c.g) })) + '">' + tr('added') + '</span>' : '') + ruleChip('c', c.k) + '</span>' + (nm !== c.n ? '<span class="raw">' + (renamed ? tr('renamed · was ') : tr('provider name: ')) + esc(c.n) + '</span>' : '') + '</span>') +
       (query || curGroup === ALL || isCustom(curGroup) || added ? '<span class="grp">' + esc(groupLabel(c.g)) + '</span>' : '') +
@@ -2590,7 +2592,7 @@ $('cspacer').addEventListener('click', function (e) {
   if (t.hasAttribute('data-more')) {
     var g = realGroup();
     var pos = g ? channelsOf(g).map(function (x) { return x.k; }).indexOf(k) : -1, n = g ? channelsOf(g).length : 0;
-    popMenu(t, [[tr('Rename'), function () { renaming = k; drawRows(); }], [tr('Copy or move to a group…'), function () { copyMoveDialog([k]); }],
+    popMenu(t, [[tr('Rename'), function () { renaming = k; drawRows(); }], [tr('Logo…'), function () { logoDialog(k); }], [tr('Copy or move to a group…'), function () { copyMoveDialog([k]); }],
       [tr('Volume…'), function () { volumeMenu(t, k); }],
       g && pos > 0 ? [tr('Move to the top'), function () { moveCh(g, k, 'top'); }] : null,
       g && pos > 0 ? [tr('Move up one'), function () { moveCh(g, k, 'up'); }] : null,
@@ -2600,6 +2602,48 @@ $('cspacer').addEventListener('click', function (e) {
       g ? [tr('Take out of this group'), function () { takeOut(g, [k]); }] : null]);
   }
 });
+// A channel's logo as the TV shows it: your own first, else the provider's.
+function chLogo(c) { return (E.logos && E.logos[c.k]) || c.logo || ''; }
+/* A channel's logo of your own (discussion #248: channels no logo collection has): a link to a picture, or a picture
+   from this computer or phone, made small here (at most 240 by 135, PNG) so it travels with your edits and backups.
+   The TV checks it again (Library.logoOk).  Use the provider's goes back to the playlist's own. */
+function logoDialog(k) {
+  var c = byKey.get(k), mine = (E.logos && E.logos[k]) || '', pick = mine;
+  function show(u) { var im = $('lgPrev'); if (!im) return; if (u) { im.src = u; im.style.visibility = ''; } else im.style.visibility = 'hidden'; }
+  function save(v) { closeModal(); mut(v ? tr('New logo for {x}', { x: chName(c) }) : tr('Back to the provider\'s logo: {x}', { x: chName(c) }), function () { if (!E.logos) E.logos = {}; if (v) E.logos[k] = v; else delete E.logos[k]; }); drawRows(); }
+  modal(tr('Logo for {x}', { x: chName(c) }),
+    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><img id="lgPrev" alt="" style="width:120px;height:68px;object-fit:contain;background:var(--card, #222);border-radius:8px" onerror="this.style.visibility=\'hidden\'"><span class="dim" id="lgNote"></span></div>' +
+    '<label class="f">' + tr('A link to a picture') + '<input type="url" id="lgUrl" placeholder="https://…" value="' + esc(/^https?:/.test(mine) ? mine : '') + '"></label>' +
+    '<p style="margin:10px 0 4px">' + tr('Or a picture from this device:') + '</p><input type="file" id="lgFile" accept="image/*">',
+    function () {
+      show(chLogo(c)); $('lgNote').textContent = mine ? tr('Your own logo') : c.logo ? tr('The provider\'s logo') : tr('No logo yet');
+      $('lgUrl').addEventListener('input', function () { pick = this.value.trim(); show(pick); });
+      $('lgFile').addEventListener('change', function () { var f = this.files && this.files[0]; if (!f) return; shrinkLogo(f, function (e, u) { if (e) return toast(e); pick = u; $('lgUrl').value = ''; show(u); }); });
+    },
+    [[tr('Use the provider\'s'), 'ghost', function () { save(''); }], [tr('Cancel'), 'ghost', closeModal], [tr('Save'), 'primary', function () {
+      if (pick && !/^https?:\/\/\S+$/i.test(pick) && !/^data:image\//.test(pick)) return toast(tr('Use a link starting with http:// or https://, or choose a picture.'));
+      save(pick);
+    }]]);
+}
+// A picture made small enough to keep with the edits: at most 240 by 135, as PNG, under 64 KB.
+function shrinkLogo(file, cb) {
+  var r = new FileReader();
+  r.onerror = function () { cb(tr('That picture couldn\'t be read.')); };
+  r.onload = function () {
+    var im = new Image();
+    im.onerror = function () { cb(tr('That picture couldn\'t be read.')); };
+    im.onload = function () {
+      var sc = Math.min(1, 240 / im.width, 135 / im.height), w = Math.max(1, Math.round(im.width * sc)), h = Math.max(1, Math.round(im.height * sc));
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h);
+      var u = cv.toDataURL('image/png');
+      if (u.length > 88000) u = cv.toDataURL('image/webp', 0.85);
+      if (u.length > 88000 || !/^data:image\/(png|webp);base64,/.test(u)) return cb(tr('That picture is too detailed to keep.  Try a simpler one, or a link.'));
+      cb(null, u);
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
 /* A small menu under a button (phones: the channel row's ⋯). */
 /* A channel's own volume (the TV's Hold OK > Volume…): asked of the TV, then its steps with the one in use ticked.
    For a channel louder than the rest; it can only go quieter than the TV's volume. */

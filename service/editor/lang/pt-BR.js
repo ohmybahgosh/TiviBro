@@ -2493,5 +2493,22 @@ I18n.add('pt-BR', {
   "This phone's speaker": "Alto-falante deste celular",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "O som do próprio aparelho fica desligado enquanto isso.  Chega o que o TiviBro reproduz, não outros apps.",
   "The box's sound off": "Som do aparelho desligado",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Este TiviBro não consegue enviar o som para um celular.  Atualize-o no aparelho."
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Este TiviBro não consegue enviar o som para um celular.  Atualize-o no aparelho.",
+  "A link or a picture from this phone": "Um link ou uma imagem deste celular",
+  "A link to a picture": "Um link para uma imagem",
+  "Back to the provider's logo: {x}": "Voltar ao logo do provedor: {x}",
+  "Choose a picture from this phone": "Escolher uma imagem deste celular",
+  "Logo for {x}": "Logo de {x}",
+  "Logo…": "Logo…",
+  "New logo for {x}": "Novo logo para {x}",
+  "No logo yet": "Ainda sem logo",
+  "Or a picture from this device:": "Ou uma imagem deste aparelho:",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "Não deu para ler essa imagem, ou ela é detalhada demais para guardar.  Tente uma mais simples, ou um link.",
+  "That picture couldn't be read.": "Não deu para ler essa imagem.",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "Essa imagem é detalhada demais para guardar.  Tente uma mais simples, ou um link.",
+  "The provider's logo": "O logo do provedor",
+  "Use a link starting with http:// or https://, or choose a picture.": "Use um link que comece com http:// ou https://, ou escolha uma imagem.",
+  "Use the provider's": "Usar o do provedor",
+  "Use the provider's logo": "Usar o logo do provedor",
+  "Your own logo": "Seu próprio logo"
 });

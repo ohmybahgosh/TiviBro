@@ -2487,5 +2487,22 @@ I18n.add('uk', {
   "This phone's speaker": "Динамік цього телефона",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Звук самої приставки тим часом вимкнено.  Передається те, що грає TiviBro, а не інші застосунки.",
   "The box's sound off": "Звук приставки вимкнено",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Цей TiviBro не може передавати звук на телефон.  Оновіть його на приставці."
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Цей TiviBro не може передавати звук на телефон.  Оновіть його на приставці.",
+  "A link or a picture from this phone": "Посилання або зображення з цього телефона",
+  "A link to a picture": "Посилання на зображення",
+  "Back to the provider's logo: {x}": "Повернути логотип провайдера: {x}",
+  "Choose a picture from this phone": "Вибрати зображення з цього телефона",
+  "Logo for {x}": "Логотип для {x}",
+  "Logo…": "Логотип…",
+  "New logo for {x}": "Новий логотип для {x}",
+  "No logo yet": "Логотипа ще немає",
+  "Or a picture from this device:": "Або зображення з цього пристрою:",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "Не вдалося прочитати це зображення, або воно надто детальне, щоб його зберегти.  Спробуйте простіше або посилання.",
+  "That picture couldn't be read.": "Не вдалося прочитати це зображення.",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "Це зображення надто детальне, щоб його зберегти.  Спробуйте простіше або посилання.",
+  "The provider's logo": "Логотип провайдера",
+  "Use a link starting with http:// or https://, or choose a picture.": "Укажіть посилання, що починається з http:// або https://, або виберіть зображення.",
+  "Use the provider's": "Як у провайдера",
+  "Use the provider's logo": "Використати логотип провайдера",
+  "Your own logo": "Ваш власний логотип"
 });

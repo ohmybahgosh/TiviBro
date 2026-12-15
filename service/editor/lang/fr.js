@@ -2493,5 +2493,22 @@ I18n.add('fr', {
   "This phone's speaker": "Haut-parleur de ce téléphone",
   "The box's own sound stays off meanwhile.  What TiviBro plays comes through, not other apps.": "Le son du boîtier reste coupé pendant ce temps.  Ce que TiviBro lit passe, pas les autres apps.",
   "The box's sound off": "Son du boîtier coupé",
-  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Ce TiviBro ne peut pas envoyer son son à un téléphone.  Mettez-le à jour sur le boîtier."
+  "This TiviBro can't send its sound to a phone.  Update it on the box.": "Ce TiviBro ne peut pas envoyer son son à un téléphone.  Mettez-le à jour sur le boîtier.",
+  "A link or a picture from this phone": "Un lien ou une image de ce téléphone",
+  "A link to a picture": "Un lien vers une image",
+  "Back to the provider's logo: {x}": "Retour au logo du fournisseur : {x}",
+  "Choose a picture from this phone": "Choisir une image de ce téléphone",
+  "Logo for {x}": "Logo de {x}",
+  "Logo…": "Logo…",
+  "New logo for {x}": "Nouveau logo pour {x}",
+  "No logo yet": "Pas encore de logo",
+  "Or a picture from this device:": "Ou une image de cet appareil :",
+  "That picture couldn't be read, or is too detailed to keep.  Try a simpler one, or a link.": "Impossible de lire cette image, ou elle est trop détaillée pour être gardée.  Essayez-en une plus simple, ou un lien.",
+  "That picture couldn't be read.": "Impossible de lire cette image.",
+  "That picture is too detailed to keep.  Try a simpler one, or a link.": "Cette image est trop détaillée pour être gardée.  Essayez-en une plus simple, ou un lien.",
+  "The provider's logo": "Le logo du fournisseur",
+  "Use a link starting with http:// or https://, or choose a picture.": "Utilisez un lien commençant par http:// ou https://, ou choisissez une image.",
+  "Use the provider's": "Utiliser celui du fournisseur",
+  "Use the provider's logo": "Utiliser le logo du fournisseur",
+  "Your own logo": "Votre propre logo"
 });
