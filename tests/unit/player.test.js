@@ -1137,6 +1137,17 @@ const pFar = (async () => {
   ok('issue #226: just after the movie it waits on HLS, no other player', starts.length > 1 && starts.every(l => / with hls engine/.test(l)) && tm.logs.some(l => /waiting for it to let the movie go/.test(l)), starts.join(' | '));
 }
 
+// Issue #434: a channel whose playlist says it is encrypted gets its own message; plain AES-128 and none don't.
+{
+  const td = setup(), d = td.P._test.drmOf;
+  ok('DRM: Widevine key format', d('#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES-CTR,URI="data:x",KEYFORMAT="urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed"\n') === 'Widevine');
+  ok('DRM: PlayReady session key', d('#EXTM3U\n#EXT-X-SESSION-KEY:METHOD=SAMPLE-AES,KEYFORMAT="com.microsoft.playready"\n') === 'PlayReady');
+  ok('DRM: FairPlay', d('#EXT-X-KEY:METHOD=SAMPLE-AES,URI="skd://abc",KEYFORMAT="com.apple.streamingkeydelivery"') === 'FairPlay');
+  ok('DRM: SAMPLE-AES with none named', d('#EXT-X-KEY:METHOD=SAMPLE-AES,URI="https://k/1"') === 'SAMPLE-AES');
+  ok('DRM: AES-128 is not DRM', d('#EXT-X-KEY:METHOD=AES-128,URI="https://k/1"') === '');
+  ok('DRM: no keys, none', d('#EXTM3U\n#EXTINF:6,\nseg1.ts\n') === '');
+}
+
 Promise.all([p152, pFar]).then(() => {
   if (fail) { console.log(fail + ' player test(s) failed'); process.exit(1); }
   console.log('all player tests passed');

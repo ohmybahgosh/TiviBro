@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] An encrypted channel says so** (issue #434): when no player can open a channel, TiviBro looks at its playlist, and a channel locked with DRM (Widevine, PlayReady, FairPlay), as some free streaming services' channels are, now says it's encrypted and plays only in that service's app, instead of the general "will not play on this TV".
+
 ## 0.6.0 (alpha 326, 2026-12-15)
 
 Pre-release: expect rough edges, and keep a backup before installing.

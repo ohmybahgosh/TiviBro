@@ -1459,7 +1459,45 @@ var Player = (function () {
     if (cur.lastHttp) return state('error', 'The provider is not sending this ' + (isFile() ? 'video' : 'channel') + ' right now (error ' + cur.lastHttp + ').  Press OK to try again, or try ' + (isFile() ? 'again later.' : 'another channel.'));
     if (isDash(cur.origUrl || cur.url)) return state('error', 'This channel uses DASH, and this TV could not play it' + (cur.dashWhy ? ' (' + cur.dashWhy + ')' : '') + '.');
     if (isFile() && cur.fileInfo) return state('error', 'This video will not play on this TV.  ' + cur.fileInfo + '.' + storageNote());
-    state('error', isFile() ? 'This video will not play on this TV.  It may use a format the TV cannot decode.' + storageNote() : 'This channel will not play on this TV.  It may use a format the TV cannot decode, or the provider may be having trouble with it.');
+    var plain = 'This channel will not play on this TV.  It may use a format the TV cannot decode, or the provider may be having trouble with it.';
+    if (isFile()) return state('error', 'This video will not play on this TV.  It may use a format the TV cannot decode.' + storageNote());
+    // A live channel: a look at its playlist first, which may say it is encrypted (issue #434), so the screen says that.
+    drmLook(cur.origUrl || cur.url, function (kind) {
+      if (myToken !== token) return;
+      if (kind) Log.warn('player', 'This channel is encrypted (' + kind + '): no player here can play it');
+      state('error', kind ? 'This channel is encrypted (DRM), so TiviBro can\'t play it.  It plays only in the app of the service it comes from.' : plain);
+    });
+  }
+  /* A live channel's playlist read through the helper (its variant's too, where the keys usually are) for signs of DRM:
+     SAMPLE-AES keys, or a Widevine, PlayReady or FairPlay key format (AES-128 is plain encryption the players handle).
+     cb(the kind found, or '') within 5 s; '' when it isn't HLS or can't be read. */
+  function drmLook(u, cb) {
+    var done = false, end = function (v) { if (!done) { done = true; cb(v || ''); } };
+    setTimeout(function () { end(''); }, 5000);
+    if (!/^https?:/i.test(String(u || '')) || typeof fetch === 'undefined' || !window.Net) return end('');
+    function read(url) { return fetch(Net.wrap(url, { always: true })).then(function (r) { return r.ok ? r.text() : ''; }); }
+    read(u).then(function (t) {
+      if (!/^\s*#EXTM3U/.test(t)) return end('');
+      var k = drmOf(t); if (k) return end(k);
+      var m = /#EXT-X-STREAM-INF[^\n]*\n\s*([^#\s][^\n]*)/.exec(t);
+      if (!m) return end('');
+      var v = m[1].trim(); try { v = new URL(v, u).href; } catch (e) { return end(''); }
+      return read(v).then(function (t2) { end(drmOf(t2)); });
+    }).catch(function () { end(''); });
+  }
+  // The DRM a playlist's text names, or '': Widevine, PlayReady, FairPlay, or SAMPLE-AES with none named.
+  function drmOf(t) {
+    t = String(t || '');
+    var keys = t.match(/#EXT-X-(?:SESSION-)?KEY:[^\n]*/g) || [];
+    for (var i = 0; i < keys.length; i++) {
+      var x = keys[i];
+      if (/METHOD=NONE/i.test(x) || /METHOD=AES-128/i.test(x) && !/KEYFORMAT=/i.test(x)) continue;
+      if (/edef8ba9-79d6-4ace-a3c8-27dcd51d21ed|widevine/i.test(x)) return 'Widevine';
+      if (/9a04f079-9840-4286-ab92-e65be0885f95|playready/i.test(x)) return 'PlayReady';
+      if (/streamingkeydelivery|skd:\/\//i.test(x)) return 'FairPlay';
+      if (/METHOD=SAMPLE-AES/i.test(x)) return 'SAMPLE-AES';
+    }
+    return '';
   }
 
   /* After the reconnect budget is spent: another pipeline first (each gets half a budget), then
@@ -2748,7 +2786,7 @@ var Player = (function () {
   }
 
   return {
-    _test: { reconnect: function (why) { reconnect(token, why || 'test'); }, get holding() { return holding; }, get kind() { return st && st.kind; } },
+    _test: { drmOf: drmOf, reconnect: function (why) { reconnect(token, why || 'test'); }, get holding() { return holding; }, get kind() { return st && st.kind; } },
     PRESETS: PRESETS, memorySafe: memorySafe, lowMemory: lowMemory, get converting() { return !!(cur && cur.conv); }, vodHls: function (u) { return vodHls(u); }, get userPaused() { return !!(st && st.userPaused); }, get memSafe() { return memSafe() ? (typeof Store !== 'undefined' && Store.settings && Store.settings.memSafe === 'on' ? 'turned on in Settings' : safeWhy || (navigator.deviceMemory ? 'this TV has 1 GB of memory or less' : 'an HD or Full HD TV, with about 1 GB of memory')) : ''; }, bind: bind, play: play, _dashProtection: dashProtection, _licBody: licBody, _licUnwrap: licUnwrap, _hasKid: hasKid, _hlsOnly: function (c) { var k = cur; cur = c; try { return hlsOnly(); } finally { cur = k; } }, heardAudio: heardAudio, stop: stop, upgrade: upgrade, togglePause: togglePause, setPaused: setPaused, retryNow: retryNow, resync: resync, get syncBlock() { return cur && st && st.kind === 'native' && syncing() ? cur.syncWhy || 'it plays on the TV\'s own player' : ''; }, get startStatus() { return startStatus(); }, on: on,
     seek: seek, seekTo: seekTo, liveWindow: liveWindow, get tshift() { return !!(cur && cur.tshift); }, liveSeek: liveSeek, applyDisplay: applyDisplay, suspend: suspend, resume: resume,
     audioTracks: function () { return eng && eng.audio ? eng.audio() : []; }, describeTrack: describeTrack, fileAudio: fileAudio,
