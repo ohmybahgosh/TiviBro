@@ -427,6 +427,9 @@ var Phone = (function () {
     vodcats: function (a) { return a.kind === 'media' ? Media.phone.cats() : Vod.phone.cats(vodKind(a)); },
     voditems: function (a) { return a.kind === 'media' ? Media.phone.items(a.cat, a.q, a.offset, a.limit) : Vod.phone.items(vodKind(a), a.cat, a.q, a.offset, a.limit); },
     vodinfo: function (a) { return a.kind === 'media' ? Media.phone.info(a.id) : Vod.phone.info(vodKind(a), a.id); },
+    // My list and watched marks of Movies and Shows (discussion #430); on: true or false, the same answer when it already was.
+    vodmine: function (a) { if (a.kind === 'media') return Promise.reject(new Error('My list is for Movies and Shows')); return Vod.phone.mine(vodKind(a), a.id, a.on !== false && a.on !== 0); },
+    vodwatched: function (a) { if (a.kind === 'media') return Promise.reject(new Error('Marking watched is for Movies and Shows')); return Vod.phone.watched(vodKind(a), a.id, a.ep, a.on !== false && a.on !== 0); },
     vodplay: function (a, c) {
       if (typeof MediaSeries !== 'undefined') MediaSeries.leave();
       leaveFull();

@@ -2259,7 +2259,39 @@ var Vod = (function () {
     var r = resumeOf(pre(it) + (k === 'series' ? 's' : 'm') + it.id), x = { id: phoneId(it), n: it.name, c: it.cover || '', r: stars(it.rating).replace('★ ', '') };
     if (it.year) x.y = String(it.year).slice(0, 4);
     if (r && r.dur && k === 'movie') x.p = Math.round(100 * r.pos / r.dur);
+    if (E().myList.indexOf(pre(it) + (k === 'series' ? 's' : 'm') + it.id) >= 0) x.mine = 1;      // on My list
+    if (k === 'movie' && isWatched(pre(it) + 'm' + it.id)) x.w = 1;                                  // watched
     return x;
+  }
+  /* My list from the phone or a script (POST /v1/ask vodmine, discussion #430): on (true) or off, the same as Hold OK's
+     Add to My list, and the same answer when it already was.  A title behind the PIN stays as it is. */
+  function phoneMine(k, id, on) {
+    return load(k).then(function () {
+      var it = byPhoneId(k, id);
+      if (!it) throw new Error('That title is no longer in this playlist.');
+      if (it.adult && !adultOpen()) throw new Error('That title is locked.  Open it on the TV with the PIN.');
+      var l = E().myList, key = pre(it) + (k === 'series' ? 's' : 'm') + it.id, was = l.indexOf(key) >= 0;
+      if (on && !was) l.push(key);
+      if (!on && was) E().myList = l.filter(function (x) { return x !== key; });
+      if (!!on !== was) { Store.saveEdits(); if (kind === k && itemsVL) itemsVL.refresh(); homeChanged(); }
+      return { mine: !!on, changed: !!on !== was };
+    });
+  }
+  /* Watched or not from the phone or a script (vodwatched, discussion #430): a movie, or one episode of a show (ep),
+     as Mark as watched on the TV.  A movie reaches Trakt too when the TV sends watched there. */
+  function phoneWatched(k, id, ep, on) {
+    return load(k).then(function () {
+      var it = byPhoneId(k, id);
+      if (!it) throw new Error('That title is no longer in this playlist.');
+      if (it.adult && !adultOpen()) throw new Error('That title is locked.  Open it on the TV with the PIN.');
+      if (k === 'series' && !ep) throw new Error('Name the episode (ep) to mark in a show.');
+      var mid = k === 'series' ? pre(it) + 'e' + ep : pre(it) + 'm' + it.id, was = isWatched(mid);
+      mark(mid, !!on);
+      if (k === 'movie' && !!on !== was) toTrakt(it, !!on);
+      if (kind === k && itemsVL) relist();
+      homeChanged();
+      return { watched: !!on, changed: !!on !== was };
+    });
   }
   function phoneKind(k) { if (k !== 'movie' && k !== 'series') throw new Error('Unknown kind'); if (offered().indexOf(k) < 0) return null; return k; }
   var ForPhone = {
@@ -2303,7 +2335,7 @@ var Vod = (function () {
             var i = (r && r.info) || {}, rr = res[px + 'm' + it.id];
             return { id: phoneId(it), n: it.name, c: i.movie_image || i.cover_big || it.cover || '', plot: i.plot || i.description || '', genre: i.genre || '', cast: i.cast || i.actors || '',
               year: (i.releasedate || i.release_date || '').slice(0, 4), dur: niceDur(i.duration || ''), r: stars(it.rating).replace('★ ', ''), media: Caps.label(Caps.fromXtream(i)) || '',
-              pos: rr ? Math.round(rr.pos) : 0, len: rr ? Math.round(rr.dur) : 0, mine: E().myList.indexOf(px + 'm' + it.id) >= 0 };
+              pos: rr ? Math.round(rr.pos) : 0, len: rr ? Math.round(rr.dur) : 0, mine: E().myList.indexOf(px + 'm' + it.id) >= 0, w: isWatched(px + 'm' + it.id) };
           }, function () { return { id: phoneId(it), n: it.name, c: it.cover || '', plot: '', r: stars(it.rating).replace('★ ', '') }; });
         }
         return Source.seriesInfo(it.id, plOf(it, 'series')).then(function (r) {
@@ -2312,7 +2344,7 @@ var Vod = (function () {
             seasons.push({ s: +sn, eps: (byS[sn] || []).map(function (e) {
               var ei = e.info || {}, rr = res[px + 'e' + e.id];
               return { id: e.id, e: +e.episode_num || 0, t: String(e.title || '').replace(/^.*? - S\d+E\d+ - /i, ''), dur: niceDur(ei.duration || ''), plot: ei.plot || '', c: ei.movie_image || '',
-                pos: rr ? Math.round(rr.pos) : 0, len: rr ? Math.round(rr.dur) : 0 };
+                pos: rr ? Math.round(rr.pos) : 0, len: rr ? Math.round(rr.dur) : 0, w: isWatched(px + 'e' + e.id) };
             }) });
           });
           var out = { id: phoneId(it), n: it.name, c: inf.cover || it.cover || '', plot: inf.plot || it.plot || '', genre: inf.genre || '', cast: inf.cast || '', year: String(it.year || inf.releaseDate || '').slice(0, 4),
@@ -2327,6 +2359,14 @@ var Vod = (function () {
           return out;
         });
       });
+    },
+    mine: function (k, id, on) {
+      if (!phoneKind(k)) return Promise.reject(new Error('This playlist has no ' + (k === 'series' ? 'shows' : 'movies') + '.'));
+      return phoneMine(k, id, on);
+    },
+    watched: function (k, id, ep, on) {
+      if (!phoneKind(k)) return Promise.reject(new Error('This playlist has no ' + (k === 'series' ? 'shows' : 'movies') + '.'));
+      return phoneWatched(k, id, ep, on);
     },
     play: function (k, id, ep, fromStart) {
       if (!phoneKind(k)) return Promise.reject(new Error('This playlist has no ' + (k === 'series' ? 'shows' : 'movies') + '.'));

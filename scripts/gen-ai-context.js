@@ -3,7 +3,7 @@
      npm run ai                        writes tivibro-for-ai.md in the repository (git-ignored)
      node scripts/gen-ai-context.js <file>
    Built from what is already true in the repository, so it never drifts: docs/ai/GUIDE.md (the rules,
-   written by hand), docs/ARCHITECTURE.md, the opening comment of every source file, the settings and
+   written by hand), docs/ARCHITECTURE.md, the opening comment of every source file, the launch and phone APIs, the settings and
    their defaults (Store's DEFAULTS), the remote actions, npm scripts and tests, the compatibility rules,
    the roadmap and the latest changelog entries.  The website workflow publishes it at
    tivibro.app/ai/tivibro-for-ai.md on every deploy. */
@@ -59,14 +59,19 @@ try { commit = cp.execSync('git rev-parse --short HEAD', { cwd: ROOT, stdio: ['i
 const pkg = JSON.parse(read('package.json'));
 const parts = [];
 
-parts.push('# TiviBro knowledge base for AI assistants\n\nGenerated ' + new Date().toISOString().slice(0, 10) + (commit ? ' from commit ' + commit : '') + ' by `scripts/gen-ai-context.js`.  Source: <https://github.com/ohmybahgosh/TiviBro>.  Newest copy: <https://tivibro.app/ai/tivibro-for-ai.md>.\n\nContents: the rules and workflow; the architecture; what every source file does; settings and their defaults; remote actions; scripts and tests; compatibility; the roadmap; recent changes.');
+parts.push('# TiviBro knowledge base for AI assistants\n\nGenerated ' + new Date().toISOString().slice(0, 10) + (commit ? ' from commit ' + commit : '') + ' by `scripts/gen-ai-context.js`.  Source: <https://github.com/ohmybahgosh/TiviBro>.  Newest copy: <https://tivibro.app/ai/tivibro-for-ai.md>.\n\nContents: the rules and workflow; the architecture; what every source file does; the launch API, launcher feed and phone API; settings and their defaults; remote actions; scripts and tests; compatibility; the roadmap; recent changes.');
 parts.push(read('docs/ai/GUIDE.md').split(/\n---\n/).pop().trim().replace(/^/, '## Rules and workflow\n\n').replace(/\n## /g, '\n### '));
 parts.push('## Architecture\n\n' + demote(read('docs/ARCHITECTURE.md').replace(/^# .*\n/, '').trim()));
 
 parts.push(block('The TV app: every file (app/js)', files('app/js', /\.js$/)));
 parts.push(block('The network helper: every file (service)', files('service', /\.js$/)));
 parts.push('## The web editor\n\n`service/editor/index.html` is the whole editor: HTML, CSS and one inline script.  It loads `names.js`, `tidy.js`, `pubepg.js`, `links.js` and `events.js` (build copies of the `app/js/` files).  Pages are `<section class="page" id="p-NAME">`; `show(name)` switches them.  Changes are drafts sent with `/api/save`; actions go through `command(type, args)` to the TV\'s `RUN` table in `app/js/webedit.js`.');
-parts.push(block('The Android app (android)', walk('android/app/src/main/java', /\.kt$/)));
+parts.push(block('The phone app (android/app)', walk('android/app/src/main/java', /\.kt$/)));
+parts.push(block('The Android TV app (android/tv)', walk('android/tv/src/main/java', /\.kt$/)));
+// The ways in from outside, in full: integrations (launchers, Home Assistant, MCP servers) are built on them.
+parts.push('## Launch API and launcher feed\n\n' + demote(read('docs/LAUNCH-API.md').replace(/^# .*\n/, '').trim()));
+parts.push('## Phone API (the LAN protocol)\n\n' + demote(read('docs/wiki/Phone-app-protocol.md').replace(/^# .*\n/, '').trim()));
+if (exists('app/vendor/PATCHES.md')) parts.push('## Patches to vendored players\n\n' + demote(read('app/vendor/PATCHES.md').replace(/^# .*\n/, '').trim()));
 parts.push(block('Build, release and tooling scripts', files('scripts', /\.(js|sh)$/).filter(f => !/_common\.sh$/.test(f)).concat(walk('scripts/wiki', /\.(js|sh)$/), walk('scripts/stats', /\.js$/), walk('scripts/companion', /\.js$/))));
 parts.push(block('The relay (Cloudflare Worker)', ['relay/worker.js']));
 

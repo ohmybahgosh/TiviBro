@@ -39,10 +39,19 @@ Plain scripts loaded in order by `app/index.html` (no modules, no bundler: webOS
 | settings.js | `Settings` | All settings pages |
 | diag.js | `Diag` | Test connection + log viewer |
 | app.js | `App` | Boot: paint cache, resume, background refresh |
+| sports.js, sportshub.js, sportslive.js | `Sports`, `SportsHub`, `SportsLive` | ESPN scoreboards matched to channels and guide listings, the Sports screen, the score in the corner and alerts; `teams.js` (My teams), `field.js` and `arena.js` (the football field, rink and court drawings) |
+| plexkit.js, plex*.js, jellyfin.js | `PlexKit`, `Plex`, `PlexView`, `PlexPage`, `Jellyfin` | Plex and Jellyfin servers: one view, page and phone part for both kinds (Jellyfin mapped to Plex's shapes) |
+| media.js, mediastore.js, media-*.js | `Media`, `MediaStore`, `MediaSeries` | My media: DLNA, SMB, WebDAV, Dropbox, Google Drive and USB sources, the library the helper keeps, movie and show pages |
+| record.js, recordings.js, recrules.js | `Record`, `Recordings`, `RecRules` | Recording and downloads to a USB drive or a share (the helper's `record.js` runs ffmpeg), the Recordings screen, series rules |
+| launch.js, homefeed.js | `Launch`, `HomeFeed` | The launch API (launch params, `tivibro://` links) and the launcher feed (docs/LAUNCH-API.md) |
+| profiles.js, trakt.js | `Profiles`, `Trakt` | Viewer profiles (each with its own favorites, history and settings) and Trakt sync |
+| boxapp.js, platform.js | `BoxApp`, `Platform` | The Android TV app's bridge (its player, home rows, reminders) and which platform this is |
+
+The table lists the core.  Every source file starts with a comment saying what it is for; `npm run ai` collects them all in one file.
 
 ## Network helper (`service/`)
 
-Files: `service.js` (the webOS service: start subscription, wake activity), `proxy.js` (the relay and its routes), `guide.js` (big guides), `vod.js` (keeps movie and show lists), `kv.js` (keeps the playlist), `editor.js` (the web editor's LAN server), `companion.js` (the phone app's LAN API on 47810 and UDP discovery), `remind.js` (reminders with TiviBro closed), `ffmpeg.js` and `convert.js` (the audio converter: download, probe and conversion, see docs/FFMPEG.md), `rawhttp.js`, `tssync.js`, `unzip.js`, `compat.js`.
+Files: `service.js` (the webOS service: start subscription, wake activity), `proxy.js` (the relay and its routes), `guide.js` (big guides), `vod.js` (keeps movie and show lists), `kv.js` (keeps the playlist), `editor.js` (the web editor's LAN server), `companion.js` (the phone app's LAN API on 47810 and UDP discovery), `remind.js` (reminders with TiviBro closed), `ffmpeg.js` and `convert.js` (the audio converter: download, probe and conversion, see docs/FFMPEG.md), `rawhttp.js`, `tssync.js`, `tsprobe.js` (stream timing in the log), `imgcache.js` (logos kept on the TV), `timeshift.js` (rewinding live TV), `record.js` and `record-agent.js` (recordings), `plex.js`, `jellyfin.js`, `trakt.js`, `stalker.js` (Stalker portals as Xtream), `homefeed.js` (the launcher feed), `relieve.js` (memory on small TVs), `media-*.js` (My media), `unzip.js`, `compat.js`.
 
 webOS enforces CORS for installed apps and most providers send no CORS headers.  `service.js` wraps `proxy.js`, a localhost relay on **127.0.0.1:47811** using path-style URLs: `/x/<scheme>/<host[:port]>/<path>`.  It adds CORS headers, rewrites redirects, passes Range through, accepts self-signed certs, exposes `/ping` and `/log`.  It keeps provider connections alive between requests and remembers DNS answers for a minute, so channel changes don't wait on the TV's resolver.  When Node's HTTP parser refuses a provider's reply (stray control characters, `Content-Length` twice), the request is repeated through `rawhttp.js`, a small forgiving HTTP/1.x reader.  Live MPEG-TS passes through `tssync.js`, which drops stray bytes and keeps 188-byte packets aligned, so a corrupted stretch costs a glitch instead of a stalled demuxer.  The app keeps a `start` subscription open; when the app closes the service exits.
 

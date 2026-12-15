@@ -14,14 +14,23 @@ The rest of this page is written to the assistant.
 
 A free, open-source IPTV player for LG webOS TVs, built to feel like TiviMate and go further.  People bring their own Xtream Codes, M3U (with an XMLTV guide) or Stalker portal subscription; TiviBro provides no channels, streams or playlists.
 
-Four parts live in this repository:
+Five parts live in this repository:
 
 1. **The TV app** (`app/`): plain HTML, CSS and JavaScript in one webOS web app (`app.tivibro.tv`).  No framework, no bundler, no modules: scripts load in order from `app/index.html`, and each file exposes one global (`Views`, `Player`, `Store`...).
 2. **The network helper** (`service/`): a Node.js webOS service (`app.tivibro.tv.service`) bundled in the same IPK.  A localhost relay on 127.0.0.1:47811 that gets around CORS, plus big jobs the app can't afford in memory (guides, movie lists), the web editor's LAN server, reminders, and the phone app's LAN API on port 47810.
 3. **The web editor** (`service/editor/index.html`): one big page the helper serves on the home network (port 8787 by default) for editing channels, groups, guides, playlists and backups from a phone or computer.
-4. **The Android app** (`android/`): Kotlin and Jetpack Compose.  Pairs with the TV and works as a remote, Play on TV, and the editor full screen.  Built only in CI.
+4. **The phone app** (`android/app/`): Kotlin and Jetpack Compose.  Pairs with the TV and works as a remote, Play on TV, Movies and Shows, Sports, Plex, recordings, settings and the editor full screen.  Built only in CI.
+5. **The Android TV app** (`android/tv/`): the same web app and helper on Android TV and Google TV boxes, in a WebView with Node running the helper (`NodeRunner.kt`, `HelperService.kt`), the box's own player (`BoxPlayer.kt`), home screen rows (`HomeRows.kt`) and reminders.  `Platform.android` in the app tells the two apart; `BoxApp` (`app/js/boxapp.js`) is the bridge.
 
 Also here: `site/` (tivibro.app, GitHub Pages), `relay/` (a Cloudflare Worker that turns problem reports into GitHub issues and counts anonymous installs), `scripts/` (build, release, wiki, stats), `tests/` (unit, soak, engines, Android), `docs/` (user guide, architecture, compatibility, wiki source).
+
+## Talking to TiviBro from outside
+
+Three ways in, all documented and kept stable.  Extend them rather than adding new ones, and update the document in the same change.
+
+- **Launch API** (`docs/LAUNCH-API.md`, `app/js/launch.js`): launch params or a `tivibro://` deep link that opens TiviBro onto a channel, a favorite, a programme, a movie, a game, a recording, a screen or a search.  Launchers, scripts and Home Assistant use it.
+- **Launcher feed** (same document, "Reading from TiviBro"; `app/js/homefeed.js`, `service/homefeed.js`): what is playing, favorites, recents, My teams games, reminders, recordings and Continue watching, with `tivibro://` links, read from the helper's luna `home` method (subscribe for changes).
+- **Phone API** (`docs/wiki/Phone-app-protocol.md`, `service/companion.js`, `app/js/phone.js`): the phone app's LAN API on port 47810, open to any client that pairs: discovery, a pairing code shown on the TV, HMAC-signed requests, then `POST /v1/ask { what, args }` for the guide, channels, favorites, reminders, recordings, Movies and Shows (including My list and watched marks), Sports, Plex, settings and more.  People build their own remotes, Home Assistant integrations and MCP servers on it.  A new ask needs: a handler in `phone.js`'s table, a time limit in `ASKS` in `service/companion.js` (an ask missing there is refused), `SEALED` if it carries logins, a row in the protocol document, and a check in `tests/soak/phone-asks.js`.  Asks respect the active profile, the PIN and parental settings exactly as the TV screens do, and change things the same way the TV's own menus do (the same functions, so lists, Trakt and the home rows follow).
 
 ## Rules that are not optional
 
@@ -29,7 +38,7 @@ Also here: `site/` (tivibro.app, GitHub Pages), `relay/` (a Cloudflare Worker th
 
 **The remote first.**  Every feature works with arrows, OK and Back alone, and with the Magic Remote's pointer.  Back always goes up one level.  Hold OK (600 ms) opens options.  Views receive action names (`up`, `ok`, `hold`, `back`, `red`, `long:info`...) from `UI`, never key codes.
 
-**Speed and memory.**  Lists stay fast with 15,000 channels (`VList` pools rows), nothing slows a channel starting, and webOS closes an app at roughly 500 MB.  Big data belongs in the helper or IndexedDB, not in app memory; keep objects flat and short-keyed.
+**Speed and memory.**  Lists stay fast with 15,000 channels (and playlists with 50,000 or more), nothing slows a channel starting, and webOS closes an app at roughly 500 MB, far sooner on 1 GB TVs, where the app and the helper share what's left.  Big data belongs in the helper or IndexedDB, not in app memory; keep objects flat and short-keyed.  In the helper, read big lists as they arrive (`service/jsonstream.js`), never parse a big file just to throw it away, keep one copy in memory (`SMALL` TVs keep less: `service/vod.js`, `service/relieve.js`), and let the app's `Player.memSafe()` / `busyTV()` hold back background work while something plays.  Reports from users carry memory readings: read them before guessing.
 
 **Never lose the user's work.**  The provider's data is never changed: hiding, renaming, custom groups and sorting are overlays (`Store.edits`) keyed by stable channel keys, so a playlist refresh keeps every edit.  Anything destructive asks first or can be undone.
 
@@ -76,6 +85,14 @@ Also here: `site/` (tivibro.app, GitHub Pages), `relay/` (a Cloudflare Worker th
 | Add a helper route | `service/proxy.js` routes to modules like `service/guide.js` and `service/vod.js`; plain ES5; bind localhost only unless it is the editor or phone LAN server |
 | Change the phone app protocol | `service/companion.js` (TV side), `app/js/phone.js` (TiviBro side), `android/.../proto/` (phone side), `docs/wiki/Phone-app-protocol.md`, and the Android tests (`tests/android/fake-tv.js`) |
 | Change the first-run screens or the set-up tour | `App.setup` in `app/js/app.js`, `app/js/tour.js` |
+| Change Sports | `app/js/sports.js` (ESPN boards, matching games to channels and guide listings), `sportshub.js` (the Sports screen), `sportslive.js` (score in the corner, alerts), `teams.js` and `watch.js` (My teams, reminders before games), `field.js` and `arena.js` (the football field, rink and court drawings).  Per-team switches live under **Settings > Sports > Each team** |
+| Change Plex or Jellyfin | `app/js/plexkit.js` gives each server kind the same view, page and phone parts: `plex.js`, `plexview.js`, `plexpage.js`, `plexshelf.js`, `plexphone.js`, `plextop.js` (Plex), `jellyfin.js` (Jellyfin mapped to Plex's shapes), `service/plex.js` and `service/jellyfin.js` (the helper side; tokens never leave the helper unsealed) |
+| Change My media (DLNA, SMB, WebDAV, Dropbox, Drive, USB) | `app/js/media*.js`, `mediastore.js`, `media-series.js`; `service/media-*.js` (the library, scans, metadata) |
+| Change recording, downloads or rewinding live TV | `app/js/record.js`, `recordings.js`, `recrules.js`; `service/record.js` and `record-agent.js` (ffmpeg); `service/timeshift.js` |
+| Change channel logos | `app/js/logos.js` (the logo library, name matching), `service/imgcache.js` (logos kept on the TV) |
+| Change how live TV streams are relayed | `service/proxy.js` (relay, User-Agents, HLS, retries), `service/tsprobe.js` (stream timing in the log).  `app/vendor/mpegts.js` carries TiviBro's own patches, each listed in `app/vendor/PATCHES.md`: keep that list current when you touch the file |
+| Add a launch action or something to the launcher feed | `app/js/launch.js` or `app/js/homefeed.js`, and `docs/LAUNCH-API.md` |
+| Change profiles, Trakt or parental controls | `app/js/profiles.js`, `trakt.js` with `service/trakt.js`, `parental.js` |
 | Change the website | `site/` (deployed by `.github/workflows/pages.yml`) |
 
 ## Storage
@@ -90,6 +107,9 @@ Also here: `site/` (tivibro.app, GitHub Pages), `relay/` (a Cloudflare Worker th
 - Video for the TV's own player goes direct for http and through the helper for https or a custom User-Agent; MKV files with subtitles and MP4 files with subtitles share one resolved session URL between the player and subtitle reads (`embedsubs.js`), and every new engine start (a reconnect, play after a long pause) asks the link again for a fresh session with a 16-byte read, keeping the parsed index, the lines read so far and the selection.
 - New editor passwords and pairing codes leave out look-alike characters (`0/O`, `1/I/L`, `2/Z`, `5/S`, `6/G`, `8/B`, `U/V`); the editor login treats look-alikes as the same.
 - Headless Chromium can't decode HEVC or AC-3; a stream that fails in a soak test may play fine on a TV.
+- In fullscreen, Hold OK opens the channel guide; the channel's own menu is Red (the button can be changed in **Settings > Remote and buttons**).  Name the mapped button in on-screen text (`Keymap.buttonsFor`) rather than a fixed one.
+- A live channel that keeps stopping for a moment on TiviBro's own player moves itself to the TV's player and remembers it (`hopSwitch` in `player.js`), unless the viewer chose a player for it.
+- A link that ends in `.php` or has no media ending can answer with an HLS playlist; the player looks at the first bytes before giving up (`sniffHls` in `player.js`).
 - `docs/wiki/` is generated from `docs/USER-GUIDE.md`: edit the guide, not the wiki pages.
 
 ## Asking for a change
