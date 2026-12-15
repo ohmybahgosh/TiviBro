@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] A logo that doesn't load gives way to the channel's next one** (discussion #248): when a logo's link is gone (some of the library's original logos are), TiviBro tries the playlist's, the guide's or another logo project's instead of leaving the channel blank.  A logo link to a picture's page on GitHub now works too: it's turned into the picture's own link.
-
-## 0.6.0 (alpha 325, 2026-12-15)
+## 0.6.0 (alpha 326, 2026-12-15)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 325
+### New in alpha 326
+
+- **[All] A logo that doesn't load gives way to the channel's next one** (discussion #248): when a logo's link is gone (some of the library's original logos are), TiviBro tries the playlist's, the guide's or another logo project's instead of leaving the channel blank.  A logo link to a picture's page on GitHub now works too: it's turned into the picture's own link.
+
+### In alpha 325
 
 - **[All] Give a channel a logo of your own** (discussion #248): for channels no logo project has, set one in the web editor (**⋯ > Logo…**) or the phone app (long press > **Logo…**): a link to a picture, or a picture from your computer or phone, made small and kept with your edits and backups.  **Use the provider's** goes back.  Problem reports now also say how the logo library is set up.
 
