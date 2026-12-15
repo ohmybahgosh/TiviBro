@@ -10,14 +10,12 @@ The teams you follow and what TiviBro does with them.  See [My teams](My-teams) 
 | **Formula 1 sessions** *(Formula 1 followed)* | The race only · **Qualifying, sprints and the race** · Every session | Which sessions of a race weekend go to My teams, with reminders. |
 | **My teams' scores while watching** | **On** · Off | Under **While you watch**.  While you watch another channel full screen, a live game of a team you follow shows its score in a corner, kept up to date (several take turns).  Never the game you're watching, and never over movies, shows, Plex or your own media. |
 | **Where the scores go** | Top left · **Top right** · Bottom left · Bottom right | The corner for those scores: pick one your channels' own logos and scores don't use. |
-| **Teams in the corner** | | Turn a team off to leave its games out of the corner.  Sports and alerts still have them. |
 | **Alerts for my teams** | **On** · Off | A close game near the end asks whether to switch to it, and a final score says so, wherever you are in TiviBro.  Never for the game you're watching. |
-| **Final scores** | | Turn a team off and its final score no longer pops up.  Close-game alerts still come. |
+| **Each team** | | Every switch for one team on its own page: **Score in the corner**, **Close-game alerts**, **Final score**, **Reminders before its games** (with Remind me before their games on) and **Hide scores**.  Turning one off leaves the others, and your other teams, as they are.  A switch shows while its setting for every team is on. |
 | **Show the My teams group** | **On** · Off | Under **In the guide**.  Near the top of the guide: their games on now first, then the ones starting soon. |
 | **Games starting within** | 3 · **6** · 12 · 24 hours | How soon a game has to start to be in the group. |
 | **Remind me before their games** | On · **Off** | Reminders for their games, like the watchlist (set up in Settings > Reminders and watchlist > Watchlist). |
 | **Sports in the menu** | **On** · Off | Under **Sports screen**.  The screen of today's games with live scores and logos. |
-| **Hide scores** | | A team's scores stay hidden in Sports, the corner and alerts, for a game you recorded or will watch later.  On a game's page, **Show the score** shows that one. |
 
 ---
 

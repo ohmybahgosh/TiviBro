@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 320, 2026-12-14)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 320
+
 - **[All] Subtitles turn on by themselves on every live channel** (issue #423): with Subtitles automatically on, an HLS channel's subtitles came on for the first channel only, since the player kept that channel's subtitle tracks for the next ones.  A channel whose subtitles you switch on or off in its Subtitles menu now keeps that the next time, and the log says which subtitles a channel has and why they stayed off.  The Audio and subtitles tile on the Settings home said "Subtitles off" even with them on.
 - **[All] Settings > Sports > Each team**: every switch for one team on its own page: its score in the corner, close-game alerts (new per team), the final score, reminders before its games (new per team) and Hide scores.  It takes the place of the separate Teams in the corner, Final scores and Hide scores lists.
 - **[All] Back from a section a Settings link opened** (Sports' Notifications rows, Online services from Movies and shows) goes back to the page and row you came from, not the Settings home.
@@ -12,9 +18,7 @@
 
 ## 0.6.0 (alpha 319, 2026-12-14)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 319
+### In alpha 319
 
 - **[All] Settings > Playback > Game drawing in the info panel** (was Football field in the info panel): the same switch now says it covers hockey and basketball's rink and court too.
 - **[LG webOS] TiviBro says when a channel moves to the TV's own player** for stopping a moment again and again, and how to change it back (Hold OK > Player…).

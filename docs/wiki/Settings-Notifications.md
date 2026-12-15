@@ -11,7 +11,7 @@ Everything TiviBro shows by itself, on or off in one place.  Messages that answe
 | **Channel notes** | **On** · Off | "Back on air" when a stalled channel plays again, and when a movie skips a part that won't play. |
 | **Ask when a channel is slow to start** | **On** · Off | After 12 seconds without a picture: says what TiviBro has seen, and asks whether to keep trying, start over, try another version or stop. |
 | **My teams' scores while watching** | **On** · Off | Under **Sports**.  A live game of a team you follow shows its score in a corner while you watch another channel.  Sports > Where the scores go picks the corner. |
-| **Alerts for my teams** | **On** · Off | A close game near the end asks whether to switch to it, and a final score says so.  Sports > Final scores picks the teams. |
+| **Alerts for my teams** | **On** · Off | A close game near the end asks whether to switch to it, and a final score says so.  Settings > Sports > Each team picks the teams. |
 | **Guide loading notices** | **Always** · Only when it fails · Off | Under **Guide and reminders**.  The note in the corner while the guide loads, and the message when a guide source fails. |
 | **Watchlist finds** | **On** · Off | A note when the watchlist finds something in the guide.  The reminder it sets still comes. |
 | **Programmes you missed** | **On** · Off | A reminder's programme that ended while TiviBro was closed: offers to watch it from catch-up. |
