@@ -342,6 +342,7 @@ var Views = (function () {
     $('groupBar').querySelector('.gb-next').addEventListener('click', function () { barStep(1); });
     Player.bind(video);
     Player.on('state', onPlayerState);
+    Player.on('state', function (st) { if (st === 'playing') autoSubs(); });
     Player.on('stats', onStats);
     Player.on('notice', function (m) { if (m) U.toast(m, m.length > 40 ? 6000 : 0); });
     Player.on('trouble', function () { downSoon(); });
@@ -356,9 +357,9 @@ var Views = (function () {
     // Tracks read from MKV and MP4 files (_embedded) are turned on by their reader (embedsubs.js),
     // which also undoes the browser's own pick.
     if (video.textTracks && video.textTracks.addEventListener) video.textTracks.addEventListener('addtrack', function (e) {
-      var t = e.track;
-      if (t && !t._embedded && Subs.autoOn(t, video))
-        setTimeout(function () { if (!video._subsChoice && subtitleTracks().every(function (x) { return x.mode !== 'showing'; })) t.mode = 'showing'; }, 0);
+      var t = e.track, on = !!(t && !t._embedded && Subs.autoOn(t, video));
+      if (t && !t._embedded) trackSeen(t, on);
+      if (on) setTimeout(function () { if (!video._subsChoice && subtitleTracks().every(function (x) { return x.mode !== 'showing'; })) t.mode = 'showing'; }, 0);
     });
     Epg.onUpdate(function (k) {
       if (!k) { chansVL.refresh(); if (overlay) ovVL.refresh(); if (tab === 'guide') Guide.draw(); updateInfo(); return; }
@@ -1011,7 +1012,8 @@ var Views = (function () {
       if (!(Store.incognito && Store.incognito())) { Store.edits.last = c.k; Store.saveEdits(); }
       stage.classList.remove('off');
       if (Store.settings.blackSwitch) stage.classList.add('blank');
-      video._subsChoice = false; video._subsWantKey = null; video._subsMemo = null; Subs.forget();           // a new playback: subtitles may turn on by themselves again
+      // A new playback: subtitles may turn on by themselves again, or as you last chose on this channel (issue #423).
+      video._subsChoice = false; video._subsLogged = {}; video._subsWantKey = null; video._subsMemo = Subs.memoFor ? Subs.memoFor(chanMemo(c)) : null; Subs.forget();
       if (via) startBuffered(c, Math.max(JOIN_MIN, (!preview || buffer) ? tsAlways() : 0));
       else if ((!preview || buffer) && tsAlways(c)) startBuffered(c);
       else Player.play(c, { preview: preview, keepTrying: foSwitching === 'back' });
@@ -2559,7 +2561,7 @@ var Views = (function () {
       playing = c; mode = 'catchup';
       cu = { c: c, p: p, off: Math.max(0, offSec || 0), first: true, pending: null };
       stage.classList.remove('off');
-      video._subsChoice = false; video._subsWantKey = null; video._subsMemo = null; Subs.forget();
+      video._subsChoice = false; video._subsLogged = {}; video._subsWantKey = null; video._subsMemo = null; Subs.forget();
       Player.play(c, { live: false, timeshift: true, urlFn: function () {
         if (!cu) return '';
         if (!cu.first) cu.off += Player.position;     // a reconnect continues from where playback reached
@@ -2654,7 +2656,7 @@ var Views = (function () {
     mode = 'vod'; cu = null; playing = null;
     Subs.reset();
     stage.classList.remove('off');
-    video._subsChoice = false; video._subsWantKey = null; Subs.forget();
+    video._subsChoice = false; video._subsLogged = {}; video._subsWantKey = null; Subs.forget();
     video._subsMemo = Subs.memoFor ? Subs.memoFor(meta) : null;   // on or off, as last time for this title
     Player.play({ k: 'vod:' + meta.id, n: meta.title, num: '', p: meta.p || undefined }, { url: url, live: false, startAt: startAt || 0, meta: meta });
     if (typeof SeekPrev !== 'undefined') SeekPrev.start(meta, url);
@@ -3731,6 +3733,32 @@ var Views = (function () {
   /* The subtitles this video can show.  A captions track only once it has lines: the TV's own player lists the
      closed captions inside a file's video (two "English" ones on a WEB-DL episode) but never hands an app their
      text, so they could be picked and nothing ever showed.  hls.js fills its captions track as they come. */
+  /* Once a playback plays: subtitles on by themselves as for a track that just appeared (the addtrack handler).  hls.js
+     keeps a channel's text tracks on the video and reuses them for the next channel with the same tracks, so no track
+     "appears" and they stayed off from the second channel on (issue #423). */
+  function autoSubs() {
+    if (video._subsChoice) return;
+    var tr = subtitleTracks().filter(function (t) { return !t._embedded && (t.kind === 'subtitles' || t.kind === 'captions'); });
+    if (tr.some(function (t) { return t.kind === 'subtitles' && t.mode === 'showing'; })) return;
+    var on = tr.filter(function (t) { return Subs.autoOn(t, video); })[0];
+    tr.forEach(function (t) { trackSeen(t, t === on); });
+    if (on) on.mode = 'showing';
+  }
+  // A live channel's subtitles as last chosen in its Subtitles menu, kept like a movie's (subs.js memo): on, in that language, or off.
+  function chanMemo(c) { return { id: 'ch:' + c.k }; }
+  /* A subtitle or captions track a stream brought, in the log with whether it was turned on by itself and why not
+     (issue #423: "English only" left a channel's Spanish subtitles off, and the log never said there were any). */
+  function trackSeen(t, on) {
+    if (t.kind !== 'subtitles' && t.kind !== 'captions') return;
+    var lk = subKey(t) + '|' + t.kind, seen = video._subsLogged || (video._subsLogged = {});
+    if (seen[lk]) return;
+    seen[lk] = 1;
+    var st = Store.settings, name = (t.label || t.language || t.kind) + (t.language && t.label ? ' (' + t.language + ')' : '');
+    var memo = video._subsMemo && t.kind === 'subtitles';
+    var why = on ? (memo ? 'turned on, as last chosen here' : 'turned on') : memo ? 'left off, as last chosen here' : t.kind === 'captions' ? 'closed captions: Settings > Audio and subtitles > Closed captions' + (st.cc ? ' (on)' : ' (off)')
+      : !st.autoSubs ? 'Subtitles automatically is off' : video._subsChoice ? 'you chose in the Subtitles menu' : st.subsLang ? 'not ' + st.subsLang + ' (Subtitles automatically: one language only)' : 'left off';
+    Log.info('player', 'Subtitles in this stream: ' + name + ', ' + why);
+  }
   function subtitleTracks() {
     var t = video && video.textTracks, out = [];
     for (var i = 0; t && i < t.length; i++) {
@@ -3783,6 +3811,7 @@ var Views = (function () {
     tr.forEach(function (x) { x.mode = x === t ? 'showing' : 'disabled'; });
     if (t) Subs.refresh();
     if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, t || null);
+    else if (mode === 'live' && playing && Subs.remember) Subs.remember(chanMemo(playing), t || null);
   }
   /* A subtitle track picked, or none (t null): the viewer's choice for the rest of this playback (see the addtrack
      handler), remembered for the movie or episode.  From the menu here and from the phone app (subsPhone). */
@@ -3792,6 +3821,7 @@ var Views = (function () {
     tr.forEach(function (x) { x.mode = x === t ? 'showing' : 'disabled'; });
     if (t) Subs.refresh();
     if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, t);
+    else if (mode === 'live' && playing && Subs.remember) Subs.remember(chanMemo(playing), t);
   }
   /* The phone app's subtitle button (Bob, Dec 1: it only sent a file, when most people want the subtitles the video
      already has, or captions on live TV).  With no args: what plays now, its tracks (i, label, on), whether captions

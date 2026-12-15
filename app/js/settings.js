@@ -4202,7 +4202,7 @@ var Settings = (function () {
       if (id === 'guide') { var st = Epg.status || {}; out = Epg.loading ? T('Loading now') : st.at ? T('Loaded {x}', { x: when(st.at) }) : ''; }
       else if (id === 'sports') { var n = Teams.followed().length; out = n ? (n === 1 ? T('{n} team', { n: n }) : T('{n} teams', { n: n })) + (s.sportsBar !== false ? '  ·  ' + T('scores on') : '') : T('No teams yet'); }
       else if (id === 'playback') out = s.memSafe ? T('Memory-safe') : '';
-      else if (id === 'audio') out = s.subsAuto ? T('Subtitles automatically') : T('Subtitles off');
+      else if (id === 'audio') out = s.autoSubs ? T('Subtitles automatically') : T('Subtitles off');
       else if (id === 'recording') { var sp = typeof Record !== 'undefined' && Record.space; out = sp && onBox() ? T('{d}, {x} free', { d: sp.name || T('The box\'s storage'), x: Math.round(sp.freeMB / 1024) + ' GB' }) : sp ? T('USB drive, {x} free', { x: Math.round(sp.freeMB / 1024) + ' GB' }) : (typeof Record !== 'undefined' && Record.share ? T('Network share') : T('No USB drive')); }
       else if (id === 'reminders') { var r = (Store.edits.reminders || []).length; out = r ? (r === 1 ? T('{n} reminder', { n: r }) : T('{n} reminders', { n: r })) : T('None set'); }
       else if (id === 'servers') out = serversLine();
