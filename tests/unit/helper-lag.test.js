@@ -17,6 +17,24 @@ ok('30 s late: an error, with the reason in e (kept in helper-errors.json)', log
 const bad = Lag.create({ timer: false, now: () => clock, log: (o) => logs.push(o), doing: () => { throw new Error('boom'); } });
 clock += 10000; bad.tick();
 ok('what it was doing failing to say is logged, not thrown', logs[2] && logs[2].doing.error === 'boom', logs[2]);
+// The TV's clock being set as it starts (1970, then today): not the helper held up.
+const jump = [];
+let c2 = 5000;
+const lj = Lag.create({ timer: false, now: () => c2, log: (o) => jump.push(o), doing: () => ({}) });
+c2 = Date.UTC(2026, 11, 15); lj.tick();
+c2 += 1000; lj.tick();
+ok('the clock set from 1970 to today: nothing logged', jump.length === 0, jump);
+c2 += 8 * 3600e3; lj.tick();
+ok('a jump of hours (the clock changed, or the TV slept): nothing logged', jump.length === 0, jump);
+// The helper before's box read while the TV's clock still says 1970: no "-124514938 s ago".
+{
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lagbox-')), 'box.json'), seen = [];
+  fs.writeFileSync(f, JSON.stringify({ open: true, at: Date.UTC(2026, 11, 15), shots: [{ t: Date.UTC(2026, 11, 15), rssMB: 10 }] }));
+  const bb = Lag.blackbox({ file: f, now: () => 5000, doing: () => ({}), log: (o) => seen.push(o), every: 1e9 });
+  bb.stop && bb.stop();
+  ok('a box read before the clock is set says so, with no negative seconds', seen[0] && /clock was not set/.test(seen[0].e) && !/-\d+ s ago/.test(seen[0].e), seen[0] && seen[0].e.slice(0, 160));
+}
 ok('memory in MB', typeof Lag.mem().heapMB === 'number' && typeof Lag.mem().rssMB === 'number', Lag.mem());
 
 console.log(fails ? fails + ' failures' : 'all helper lag tests passed');

@@ -10,14 +10,17 @@
 'use strict';
 
 var EVERY = 1000, WARN = 3000, BAD = 20000;
+/* Before this the TV's clock isn't set yet: a TV starting up reads 1970 until it has the time from the network, then
+   jumps decades ahead.  That jump isn't the helper held up (a report said "held up 124515168 s"). */
+var CLOCK_OK = Date.UTC(2020, 0, 1), CLOCK_JUMP = 6 * 3600e3;
 
 function create(o) {
   var every = o.every || EVERY, warn = o.warn || WARN, bad = o.bad || BAD, now = o.now || Date.now;
   var last = now(), timer = null;
   function tick() {
-    var t = now(), late = t - last - every;
+    var t = now(), late = t - last - every, was = last;
     last = t;
-    if (late < warn) return;
+    if (late < warn || late > CLOCK_JUMP || (was < CLOCK_OK) !== (t < CLOCK_OK)) return;     // on time, or the clock was set
     var d = {};
     try { d = o.doing() || {}; } catch (e) { d = { error: String(e && e.message || e) }; }
     o.log({ lv: late >= bad ? 'error' : 'warn', event: 'helper was held up', held: Math.round(late / 100) / 10 + ' s', doing: d,
@@ -25,6 +28,12 @@ function create(o) {
   }
   if (o.timer !== false) { timer = setInterval(tick, every); if (timer.unref) timer.unref(); }
   return { tick: tick, stop: function () { clearInterval(timer); } };
+}
+
+// How long ago t was, in words; said plainly when either time came from a TV clock not set yet (1970).
+function agoText(n, t) {
+  if ((n < CLOCK_OK) !== (t < CLOCK_OK) || n < t) return 'some time ago (the TV\'s clock was not set yet when one of them was noted)';
+  return Math.round((n - t) / 1000) + ' s ago';
 }
 
 var BOX_EVERY = 15000, BOX_KEEP = 6, BOX_EARLY = 120000, BOX_EARLY_EVERY = 2000, BOX_MARK_GAP = 1000, BOX_MARK_FOR = 600000;
@@ -59,7 +68,7 @@ function blackbox(o) {
     } else if (was && was.open && Array.isArray(was.shots) && was.shots.length) {
       var last = was.shots[was.shots.length - 1];
       o.log({ lv: 'error', event: 'helper before stopped without ending', shots: was.shots,
-        e: 'the helper before ended without closing (frozen and stopped by webOS, or the TV lost power) ' + Math.round((now() - last.t) / 1000) + ' s ago; ' +
+        e: 'the helper before ended without closing (frozen and stopped by webOS, or the TV lost power) ' + agoText(now(), last.t) + '; ' +
           // What the freeze watch saw (freezewatch.js describe): whether its loop stopped with the helper.  First, so a
           // report that shortens the line still has it.
           (o.watch ? (function () { try { var w = o.watch(); return w ? w + '; ' : ''; } catch (e) { return ''; } })() : '') +
