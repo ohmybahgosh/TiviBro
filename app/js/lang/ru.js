@@ -4115,5 +4115,7 @@ I18n.add('ru', {
   "Scores hidden": "Счёт скрыт",
   "{x} of {y} on": "Включено {x} из {y}",
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Все переключатели одной команды.  Выключение одного не меняет остальные и ваши другие команды.",
-  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Нигде нет счёта этой команды (Спорт, угол, оповещения), пока вы его не покажете: для матча, который посмотрите позже.  На странице матча «Показать счёт» показывает этот."
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Нигде нет счёта этой команды (Спорт, угол, оповещения), пока вы его не покажете: для матча, который посмотрите позже.  На странице матча «Показать счёт» показывает этот.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Этот канал то и дело ненадолго останавливался: теперь он идёт во встроенном плеере телевизора.  Чтобы изменить: {k} > Плеер…",
+  "the channel's menu": "меню канала"
 });

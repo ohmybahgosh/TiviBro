@@ -4050,5 +4050,7 @@ I18n.add('de', {
   "Scores hidden": "Spielstände ausgeblendet",
   "{x} of {y} on": "{x} von {y} an",
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Alle Schalter für ein Team.  Schaltest du einen aus, bleiben die anderen und deine anderen Teams, wie sie sind.",
-  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Keine Spielstände dieses Teams irgendwo (Sport, die Ecke, Hinweise), bis du sie zeigst: für ein Spiel, das du später schaust.  Auf der Seite eines Spiels zeigt „Spielstand zeigen“ diesen einen."
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Keine Spielstände dieses Teams irgendwo (Sport, die Ecke, Hinweise), bis du sie zeigst: für ein Spiel, das du später schaust.  Auf der Seite eines Spiels zeigt „Spielstand zeigen“ diesen einen.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Dieser Sender hat immer wieder kurz angehalten: Er läuft ab jetzt im eigenen Player des Fernsehers.  Zum Ändern: {k} > Player…",
+  "the channel's menu": "das Menü des Senders"
 });

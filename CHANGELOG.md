@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] The message about a channel moving to the TV's player names the right button** (issue #346): it said Hold OK, which opens the channel guide out of the box; it now says the button that opens the channel's menu as Settings > Remote and buttons has it (Red unless you changed it).
+
 ## 0.6.0 (alpha 322, 2026-12-15)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -139,6 +139,14 @@ var Player = (function () {
     hopSwitch(now);
     return true;
   }
+  /* The button that opens the channel's menu in fullscreen, as Settings > Remote and buttons has it now (Red out of the
+     box; Hold OK only if you set it so: the notice said Hold OK, which opens the channel guide by default, issue #346). */
+  function menuKey() {
+    var b = typeof Keymap !== 'undefined' && Keymap.buttonsFor ? Keymap.buttonsFor(['menu'])[0] : '';
+    if (!b) return T('the channel\'s menu');
+    var m = /^Hold (.+)$/.exec(b);
+    return m ? T('Hold {x}', { x: T(m[1]) }) : T(b);
+  }
   /* A live channel TiviBro's player keeps hopping holes in, four times in a minute (issue #346: some providers' HEVC
      channels leave one before every tenth second, and each hop is a short stop on webOS 6): played on the TV's own
      player from here, which plays them smoothly, and remembered for the channel (playmemo.js) since that is what
@@ -152,7 +160,7 @@ var Player = (function () {
     if (h.length < 4) return false;
     Log.info('player', 'Hopped 4 holes in a minute on TiviBro\'s player; switching to the TV\'s own player for this channel');
     cur.hops = []; cur.noSwap = true; cur.swapFrom = null; cur.retries = 0;
-    notice(T('This channel kept stopping for a moment: it plays on the TV\'s own player from now on.  Hold OK > Player… changes it.'));
+    notice(T('This channel kept stopping for a moment: it plays on the TV\'s own player from now on.  To change it: {k} > Player…', { k: menuKey() }));
     var my = token;
     useEngine('native');
     setTimeout(function () { start(my); }, 0);      // not from inside the watchdog's own tick

@@ -4035,5 +4035,7 @@ I18n.add('ar', {
   "Scores hidden": "النتائج مخفية",
   "{x} of {y} on": "{x} من {y} مفعّلة",
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "كل مفاتيح فريق واحد.  إيقاف أحدها يترك البقية وفرقك الأخرى كما هي.",
-  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "لا نتائج لهذا الفريق في أي مكان (الرياضة، الزاوية، التنبيهات) حتى تُظهرها: لمباراة ستشاهدها لاحقًا.  في صفحة المباراة، إظهار النتيجة يُظهر تلك المباراة فقط."
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "لا نتائج لهذا الفريق في أي مكان (الرياضة، الزاوية، التنبيهات) حتى تُظهرها: لمباراة ستشاهدها لاحقًا.  في صفحة المباراة، إظهار النتيجة يُظهر تلك المباراة فقط.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "كانت هذه القناة تتوقف للحظة مرارًا: ستعمل على مشغّل التلفاز من الآن.  لتغييره: {k} > المشغّل…",
+  "the channel's menu": "قائمة القناة"
 });

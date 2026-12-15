@@ -4048,5 +4048,7 @@ I18n.add('it', {
   "Scores hidden": "Punteggi nascosti",
   "{x} of {y} on": "{x} di {y} attivi",
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Tutti gli interruttori di una squadra.  Spegnerne uno lascia gli altri, e le altre squadre, come sono.",
-  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nessun punteggio di questa squadra da nessuna parte (Sport, l'angolo, gli avvisi) finché non li mostri: per una partita che guarderai più tardi.  Nella pagina di una partita, Mostra il punteggio mostra quello."
+  "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nessun punteggio di questa squadra da nessuna parte (Sport, l'angolo, gli avvisi) finché non li mostri: per una partita che guarderai più tardi.  Nella pagina di una partita, Mostra il punteggio mostra quello.",
+  "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Questo canale si fermava di continuo per un attimo: da ora va sul lettore della TV.  Per cambiarlo: {k} > Lettore…",
+  "the channel's menu": "il menu del canale"
 });
