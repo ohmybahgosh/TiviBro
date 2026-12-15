@@ -84,7 +84,7 @@
 #
 # Paths can be moved under UA_ROOT for the tests.
 
-VERSION="1.2.0"
+VERSION="1.3.0"
 R="${UA_ROOT:-}"
 HERE=$(cd "$(dirname "$0")" && pwd)
 SELF="$HERE/usb-audio.sh"
@@ -961,13 +961,23 @@ dev_vol() {
     say "$_dv"
 }
 # vol_apply CARD USBID: the device's saved volume, capped
-# vol_set CARD PERCENT: the hardware control, or the copy's software volume
+# vol_set CARD PERCENT: the hardware control, or the copy's software volume.
+# A hardware control that reports dB gets the same curve as the software
+# volume (100% is 0 dB, each 10% is 4 dB, 0% is its lowest): its raw steps
+# are often about 1 dB each, so a straight percent of them left most of the
+# range silent (30% was -89 dB on a Topping D10s)
 vol_set() {
     _vm=$(mixer_ctl "$1")
     if [ -z "$_vm" ] && uacopy_on; then ua_set_vol "$(pct_db "$2")"; return 0; fi
+    if [ -n "$_vm" ] && [ "$2" -gt 0 ] && hw_has_db "$1" "$_vm"; then
+        "$AMIXER" -q -c "$1" sset "$_vm" -- "$(pct_db "$2")dB" > /dev/null 2>&1
+        return
+    fi
     [ -n "$_vm" ] || _vm=$SOFTVOL
     "$AMIXER" -q -c "$1" sset "$_vm" "$2%" > /dev/null 2>&1
 }
+# hw_has_db CARD CONTROL: the control reports its level in dB
+hw_has_db() { "$AMIXER" -c "$1" sget "$2" 2>/dev/null | grep -q '\[-\{0,1\}[0-9][0-9.]*dB\]'; }
 # The percent to play at: the device's saved one
 want_vol() { dev_vol "$1"; }
 # vol_db CARD / vol_pct CARD: the volume now, in dB and percent
@@ -977,8 +987,11 @@ vol_db() {
     "$AMIXER" -c "$1" sget "$(vol_ctl "$1")" 2>/dev/null | sed -n 's/.*\[\(-\{0,1\}[0-9][0-9.]*\)dB\].*/\1/p' | awk 'NR == 1'
 }
 vol_pct() {
-    if [ -z "$(mixer_ctl "$1")" ] && uacopy_on; then db_pct "$(ua_vol)"; return 0; fi
-    "$AMIXER" -c "$1" sget "$(vol_ctl "$1")" 2>/dev/null | sed -n 's/.*\[\([0-9][0-9]*\)%\].*/\1/p' | awk 'NR == 1'
+    _pm=$(mixer_ctl "$1")
+    if [ -z "$_pm" ] && uacopy_on; then db_pct "$(ua_vol)"; return 0; fi
+    _praw=$("$AMIXER" -c "$1" sget "$(vol_ctl "$1")" 2>/dev/null | sed -n 's/.*\[\([0-9][0-9]*\)%\].*/\1/p' | awk 'NR == 1')
+    if [ -n "$_pm" ] && [ "${_praw:-0}" -gt 0 ] && hw_has_db "$1" "$_pm"; then db_pct "$(vol_db "$1")"; return 0; fi
+    say "$_praw"
 }
 # vol_set_db CARD DB: set the volume in dB (the nearest step)
 vol_set_db() {
@@ -1050,18 +1063,33 @@ copy_alsa() {
 }
 
 # USB only: speakers + USB without the speakers.  While the USB device is
-# plugged in, the TV's volume goes to 0: the copy is taken before the TV's
-# volume (checked on an LG C2), so the USB device keeps playing and the TV's
-# speakers or soundbar go quiet.  Muting would do the same, but LG keeps the
-# mute icon on screen the whole time.  Sound Out never changes, which also
-# keeps a soundbar on HDMI(ARC) from taking it back.  usbonly-prev keeps the
-# TV's volume from before; it comes back (only if the TV is still at 0) when
-# the device is unplugged, USB only is turned off, or USB sound is.  Volume
-# up on the remote brings the speakers back.
+# plugged in, the TV's own speakers or soundbar go quiet and the copy keeps
+# playing (it's taken before the TV's volume, checked on an LG C2):
+# - Where LG offers headphone output without a jack (webOS 26), Sound Out
+#   goes to it: the TV's volume and LG's volume bar keep working, and the
+#   USB device follows them.  Found by akc231 on a B6 (#5).
+# - Elsewhere, or when LG puts the old output back (a soundbar on HDMI(ARC)
+#   can), the TV's volume goes to 0.  Not mute: LG keeps the mute icon on
+#   screen.  Not Optical: a soundbar on ARC takes Sound Out back.
+# usbonly-prev keeps what to put back: "out OUTPUT" or the TV's volume.  It
+# comes back when the device is unplugged, USB only is turned off, or USB
+# sound is: the output (never loud) only if Sound Out is still headphone,
+# the volume only if the TV is still at 0.  Picking another Sound Out or
+# turning the volume up on the remote is the user's choice, and it stays.
 UO_PREV="$DATA/usbonly-prev"
 usbonly_engage() {
     [ "$(c_usbonly)" = on ] || return 0
     [ -f "$UO_PREV" ] && return 0
+    _uo=$(sound_get)
+    if [ -n "$_uo" ] && [ "$_uo" != headphone ] && sound_set headphone; then
+        sleep "${UA_USBONLY_WAIT:-3}"
+        if [ "$(sound_get)" = headphone ]; then
+            write_file "$UO_PREV" "out $_uo"
+            log_change usbonly-on "Sound Out headphone (was $_uo)"
+            return 0
+        fi
+    fi
+    # LG may have put an output back by now: what to return to is what's on
     tv_volume
     [ -n "$TVVOL" ] || { log_change usbonly-failed "the TV's volume couldn't be read"; return 1; }
     write_file "$UO_PREV" "$TVVOL"
@@ -1074,7 +1102,15 @@ usbonly_release() {
     [ -f "$UO_PREV" ] || return 0
     _up=$(cat "$UO_PREV" 2>/dev/null)
     rm -f "$UO_PREV"
-    case "$_up" in ''|0|*[!0-9]*) return 0 ;; esac
+    case "$_up" in
+        'out '?*)
+            _uo=${_up#out }
+            [ "$(sound_get)" = headphone ] || return 0
+            if sound_handback "$_uo"; then log_change usbonly-off "Sound Out back to $_uo"
+            else log_change usbonly-failed "Sound Out couldn't go back to $_uo"; return 1; fi
+            return 0 ;;
+        ''|0|*[!0-9]*) return 0 ;;
+    esac
     # Changed on the remote since: that's the volume wanted now
     tv_volume
     [ "${TVVOL:-}" = 0 ] || return 0
