@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Phone app] Scripts and integrations can manage My list and watched marks** (discussion #430): the phone API's new `vodmine` and `vodwatched` asks put a movie or show on My list or take it off, and mark a movie or an episode watched or not, the same way the TV's menus do (Trakt hears of both).  Movie and show lists and details now say which titles are on My list and which are watched.  See the Phone app protocol page.
-
-## 0.6.0 (alpha 323, 2026-12-15)
+## 0.6.0 (alpha 324, 2026-12-15)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 323
+### New in alpha 324
+
+- **[Phone app] Scripts and integrations can manage My list and watched marks** (discussion #430): the phone API's new `vodmine` and `vodwatched` asks put a movie or show on My list or take it off, and mark a movie or an episode watched or not, the same way the TV's menus do (Trakt hears of both).  Movie and show lists and details now say which titles are on My list and which are watched.  See the Phone app protocol page.
+
+### In alpha 323
 
 - **[All] No more hiccup before every keyframe on TiviBro's player** (issue #346): on channels with a keyframe only every few seconds (ProSieben's HEVC channels: every 10 s), clearing what had already played also took the pictures about to be shown, so the picture stopped for a moment before each keyframe.  It now clears only up to a keyframe.
 - **[All] Channels whose link answers with an HLS playlist play** (issues #425 to #427): a link without a media ending, such as a forwarder's get.php, that sends an HLS playlist is now played as HLS instead of failing on the MPEG-TS player.
