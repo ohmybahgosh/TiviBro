@@ -2602,6 +2602,8 @@ $('cspacer').addEventListener('click', function (e) {
       g ? [tr('Take out of this group'), function () { takeOut(g, [k]); }] : null]);
   }
 });
+// A link to a picture's page on GitHub made the link to the picture itself (the TV does the same: Library.logoOk).
+function rawLink(u) { var m = /^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(.+?)(?:\?raw=true)?$/i.exec(String(u || '').trim()); return m ? 'https://raw.githubusercontent.com/' + m[1] + '/' + m[2] + '/' + m[3] : String(u || '').trim(); }
 // A channel's logo as the TV shows it: your own first, else the provider's.
 function chLogo(c) { return (E.logos && E.logos[c.k]) || c.logo || ''; }
 /* A channel's logo of your own (discussion #248: channels no logo collection has): a link to a picture, or a picture
@@ -2617,7 +2619,7 @@ function logoDialog(k) {
     '<p style="margin:10px 0 4px">' + tr('Or a picture from this device:') + '</p><input type="file" id="lgFile" accept="image/*">',
     function () {
       show(chLogo(c)); $('lgNote').textContent = mine ? tr('Your own logo') : c.logo ? tr('The provider\'s logo') : tr('No logo yet');
-      $('lgUrl').addEventListener('input', function () { pick = this.value.trim(); show(pick); });
+      $('lgUrl').addEventListener('input', function () { pick = rawLink(this.value); show(pick); });
       $('lgFile').addEventListener('change', function () { var f = this.files && this.files[0]; if (!f) return; shrinkLogo(f, function (e, u) { if (e) return toast(e); pick = u; $('lgUrl').value = ''; show(u); }); });
     },
     [[tr('Use the provider\'s'), 'ghost', function () { save(''); }], [tr('Cancel'), 'ghost', closeModal], [tr('Save'), 'primary', function () {

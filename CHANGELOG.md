@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A logo that doesn't load gives way to the channel's next one** (discussion #248): when a logo's link is gone (some of the library's original logos are), TiviBro tries the playlist's, the guide's or another logo project's instead of leaving the channel blank.  A logo link to a picture's page on GitHub now works too: it's turned into the picture's own link.
+
 ## 0.6.0 (alpha 325, 2026-12-15)
 
 Pre-release: expect rough edges, and keep a backup before installing.

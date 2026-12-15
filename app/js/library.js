@@ -685,10 +685,17 @@ var Library = (function () {
      picture sent from the phone or the web editor as a data: address.  '' or nothing goes back to the provider's. */
   var LOGO_LINK = 2048, LOGO_DATA = 90000;
   function logoOk(u) {
-    u = String(u || '').trim();
+    u = rawLink(u);
     if (/^https?:\/\/[^\s"'<>]+$/i.test(u) && u.length <= LOGO_LINK) return u;
     if (/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u) && u.length <= LOGO_DATA) return u;
     return '';
+  }
+  /* A link to a picture's page on GitHub ("github.com/<owner>/<repo>/blob/<branch>/<path>", what the browser shows
+     when you open a logo there) made the link to the picture itself, which is what loads (discussion #248). */
+  function rawLink(u) {
+    u = String(u || '').trim();
+    var m = /^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(.+?)(?:\?raw=true)?$/i.exec(u);
+    return m ? 'https://raw.githubusercontent.com/' + m[1] + '/' + m[2] + '/' + m[3] : u;
   }
   function customLogo(k) { var l = E().logos; return (l && l[k]) || ''; }
   function setLogo(k, u) {

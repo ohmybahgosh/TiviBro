@@ -352,6 +352,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('…or a picture from the phone, kept with the edits', ci.ownLogo === 1 && await ev((x) => Store.edits.logos[x.k] === x.u, { k: ck, u: pngLogo }));
   const badLogo = await ask('chan', { k: ck, op: 'logo', url: 'javascript:alert(1)' }).then(() => 'taken', (e) => String(e.message || e));
   ok('…not just any address', badLogo !== 'taken' && await ev((x) => Store.edits.logos[x.k] === x.u, { k: ck, u: pngLogo }), badLogo);
+  ci = await ask('chan', { k: ck, op: 'logo', url: 'https://github.com/tv-logo/tv-logos/blob/main/countries/india/and-pictures-in.png' });
+  ok('…a link to a logo\'s GitHub page becomes the picture\'s own link', ci.logo === 'https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/india/and-pictures-in.png', ci.logo);
+  // A logo of your own that doesn't load: the channel's next logo shows instead (the playlist's here), until it loads again.
+  const provLogo = await ev((k) => { const c = Library.find(k); return c.logo || ''; }, ck);
+  await ask('chan', { k: ck, op: 'logo', url: 'http://127.0.0.1:8077/no-such-logo.png' });
+  await ev((k) => { const c = Library.find(k), im = new Image(); im._c = c; im.onerror = function () { Views.logoFailed(this, this._c); }; im.src = Views.logoOf(c); window.__lgImg = im; }, ck);
+  await page.waitForFunction((k) => Views.logoOf(Library.find(k)) !== 'http://127.0.0.1:8077/no-such-logo.png', ck, { timeout: 15000 }).catch(() => {});
+  ok('…a logo that doesn\'t load gives way to the next one', (await ev((k) => Views.logoOf(Library.find(k)), ck)) === provLogo, await ev((k) => Views.logoOf(Library.find(k)), ck));
   ci = await ask('chan', { k: ck, op: 'logo', url: '' });
   ok('…and back to the provider\'s logo', !ci.ownLogo && await ev((k) => !Store.edits.logos[k], ck));
   ci = await ask('chan', { k: ck, op: 'newgroup', name: 'From the phone' });

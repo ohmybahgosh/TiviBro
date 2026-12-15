@@ -171,6 +171,13 @@ var Logos = (function () {
     return st === 'set' ? set || clean || orig : st === 'original' ? orig || clean || set : clean || set || orig;
   }
   function url(c) { return mode() === 'off' ? '' : urlOf(match(c)); }
+  /* Every logo the library has for a channel, the chosen style's first, then the other projects': where one doesn't
+     load (an original logo's link that is gone, discussion #248), the rows try the next (Views.logoOf). */
+  function urls(c) {
+    var e = mode() === 'off' ? null : match(c), out = [];
+    if (e) [style()].concat(STYLES).forEach(function (st) { var u = urlOf(e, st); if (u && out.indexOf(u) < 0) out.push(u); });
+    return out;
+  }
 
   /* A few of these channels the library knows, for the preview of each style in Settings: the ones whose logo
      differs most between the styles first (and has one in every style), so the difference shows. */
@@ -192,6 +199,6 @@ var Logos = (function () {
     return { found: n, filled: filled, total: channels.length };
   }
 
-  return { load: load, url: url, match: match, urlOf: urlOf, coverage: coverage, mode: mode, style: style, samples: samples, STYLES: STYLES,
+  return { load: load, url: url, urls: urls, match: match, urlOf: urlOf, coverage: coverage, mode: mode, style: style, samples: samples, STYLES: STYLES,
     get status() { return status; }, get loading() { return loading; }, get ready() { return status.state === 'ready'; }, BASE: BASE };
 })();

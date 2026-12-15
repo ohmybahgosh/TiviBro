@@ -164,12 +164,23 @@ var Views = (function () {
   var logoRev = 0;
   function logosChanged() { logoRev++; refreshLists(true); }      // the guide draws its rows again as it shows (and now, if it's showing)
   function ownLogo(c) { var g = Epg.icon(Epg.epgId(c)); return Store.settings.logoPref === 'guide' ? (g || c.logo) : (c.logo || g); }
-  function logoOf(c) {
+  function firstLogo(c) {
     var mine = c && L.customLogo ? L.customLogo(c.k) : '';      // your own, set in the phone app or the web editor
     if (mine) return mine;
     var lib = Logos.mode();
     if (lib === 'all') return Logos.url(c) || ownLogo(c);
     return ownLogo(c) || (lib === 'fill' ? Logos.url(c) : '');
+  }
+  /* The logo a channel shows: the first of yours, the playlist's, the guide's and the library's (in the order the
+     settings say), past any that didn't load lately (deadLogo), then the library's other projects' (Logos.urls). */
+  var deadLogos = {}, DEAD_MS = 15 * 60e3;
+  function deadLogo(u) { return !!(u && deadLogos[u] && Date.now() - deadLogos[u] < DEAD_MS); }
+  function logoOf(c) {
+    var lg = firstLogo(c);
+    if (!deadLogo(lg)) return lg;
+    var alts = Logos.mode() !== 'off' ? [Logos.url(c), ownLogo(c)].concat(Logos.urls ? Logos.urls(c) : []) : [ownLogo(c)];
+    for (var i = 0; i < alts.length; i++) if (alts[i] && !deadLogo(alts[i])) return alts[i];
+    return '';
   }
   // A logo that fails to load: try the helper, then the library's logo, then hide it.  A hidden one is asked
   // for once more a minute later: a logo host that said "too many requests" (HTTP 429) usually answers by then,
@@ -194,14 +205,23 @@ var Views = (function () {
     if (h && helpedHosts[h] && Net.port) { var w = Net.wrap(lg, { always: true }); if (w !== lg) return (viaHelper[lg] = w); }
     return lg;
   }
+  // A logo's own address from the one an image was given (through the helper, or a copy in memory).
+  function origOf(src) {
+    var k;
+    for (k in viaHelper) if (viaHelper[k] === src) return k;
+    for (k in keptBlob) if (keptBlob[k] === src) { for (var o in viaHelper) if (viaHelper[o] === k) return o; return k; }
+    return src;
+  }
   // The address to show a logo from: its kept copy in memory when there is one (keepLogo), else its own.
   function logoSrc(lg) { var s = plainSrc(lg); return keptBlob[s] || s; }
   if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { viaHelper = {}; });   // a new helper, new addresses
   function logoFailed(img, c) {
     var was = img.src;
     if (Net.retryImage(img)) { if (img.src !== was) { viaHelper[was] = img.src; helpHost(was); } return; }
-    var alt = c && Logos.mode() !== 'off' ? Logos.url(c) : '';
-    if (alt && img._alt !== alt && img.src !== alt) { img._alt = alt; img.src = alt; return; }
+    // Not even through the helper: that address is set aside a while, and the next logo for the channel is tried.
+    deadLogos[origOf(was)] = Date.now();
+    var alt = c ? logoOf(c) : '';
+    if (alt && img._alt !== alt && img.src !== alt && img.src !== logoSrc(alt)) { img._alt = alt; img.src = logoSrc(alt); return; }
     img.style.visibility = 'hidden';
     var src = img.src;
     if (!src || img._again === src) return;
