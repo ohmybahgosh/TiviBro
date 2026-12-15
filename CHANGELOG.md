@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Channel logos stay once they've loaded** (discussion #248): logos on a free image host that answers "too many requests" (imgur, for example) stayed blank at every start.  The helper now keeps each logo it loads on the TV and shows that copy for three days without asking the host, and an older copy when the host says no.  Such a host's logos go through the helper from the start.
+
 ## 0.6.0 (alpha 320, 2026-12-14)
 
 Pre-release: expect rough edges, and keep a backup before installing.

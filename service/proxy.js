@@ -32,6 +32,7 @@ var StreamAuth = require('./streamauth');
 var Multiview = require('./multiview');
 var Ffmpeg = require('./ffmpeg');
 var Pace = require('./pace');
+var ImgCache = require('./imgcache');
 var TsProbe = require('./tsprobe').TsProbe, probeN = 0;
 
 /* DNS answers.  Node asks the system for every new connection, and each channel start (and each
@@ -457,6 +458,14 @@ function create(opts) {
     }
     // Images from a host that said "too many requests" wait their turn (pace.js, issue #45).
     var img = req.method !== 'HEAD' && pace.isImage(u.pathname), host = u.host;
+    // Logos kept on the TV (imgcache.js): a young copy answers without asking the host; an older one stands in when
+    // the host says no.
+    var keepImg = img && req.method === 'GET' && !req.headers.range, staleImg = null;
+    function fromKept(item) {
+      rec.s = 200; rec.kept = Math.round(item.age / 60000) + ' min old';
+      res.writeHead(200, Object.assign({ 'Content-Type': item.type, 'Content-Length': item.data.length, 'Cache-Control': 'max-age=86400' }, ALLOW));
+      res.end(item.data); finish();
+    }
     function send() {
       if (aborted) return finish();
       up = firstUp = lib.request(reqOpts, onResponse);
@@ -484,6 +493,7 @@ function create(opts) {
         pace.wait(host, true, send);
         return;
       }
+      if (staleImg && code >= 400 && !aborted) { ur.resume(); rec.hostSaid = code; return fromKept(staleImg); }
       /* A movie being read with Range (the TV's player always asks that way) goes quiet for as long as
          the viewer pauses: the player stops reading, so the provider stops sending.  That is not a dead
          server, and cutting it after 30 s made a paused movie fail on play (issue #34).  The player's
@@ -552,6 +562,12 @@ function create(opts) {
         // A part of an MKV whose subtitles the app asked the helper to watch for (subscan.js): read on the way past.
         var tap = code === 206 && req.method !== 'HEAD' ? require('./subscan').tap(ur.headers['content-range']) : null;
         if (tap) ur.on('data', tap);
+        // A logo that loaded: kept for next time (imgcache.js).
+        if (keepImg && code === 200 && /^image\//i.test(ur.headers['content-type'] || '')) {
+          var got = [], gotN = 0;
+          ur.on('data', function (d) { if (got && (gotN += d.length) <= ImgCache.ITEM_MAX) got.push(d); else got = null; });
+          ur.on('end', function () { if (got && !aborted) ImgCache.put(t, ur.headers['content-type'], Buffer.concat(got)); });
+        }
         ur.pipe(res);
         ur.on('end', function () { if (xfer) xfer.done = true; finish(); });
         return;
@@ -690,6 +706,8 @@ function create(opts) {
       r2.end();
     }
     function onTimeout() { if (!reading) up.destroy(new Error('upstream timeout')); }
+    /* The request to the provider failed: a live feed reconnects, a refused reply is read again leniently, a kept
+       logo stands in, else the TV gets a 502 with the reason in the log. */
     function onUpError(e) {
       // Feeding a live channel: only the request in use now counts (an earlier one let go errs late).
       if (feedSync) { if (!aborted && up === firstUp) feedLost(e.code || e.message); return; }
@@ -705,6 +723,7 @@ function create(opts) {
       // wasn't an HTTP reply.  Said plainly in the log, with the code kept for anyone looking it up (issue #57).
       if (!aborted) { stats.errors++; rec.e = /^HPE_/.test(e.code || '') ? 'the provider\'s server sent a broken reply (not HTTP; ' + e.code + ')' : (e.code ? e.code + ' ' : '') + e.message; }
       if (!aborted && /^(ECONNREFUSED|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|ECONNRESET)$/.test(e.code || '')) forgetHost(u.hostname);
+      if (staleImg && !aborted && !res.headersSent) return fromKept(staleImg);
       finish();
       if (!res.headersSent) { res.writeHead(502, Object.assign({ 'Content-Type': 'text/plain' }, ALLOW)); res.end('relay error: ' + e.message); }
       else res.destroy();
@@ -713,8 +732,13 @@ function create(opts) {
     /* The player hanging up.  A POST's request was read whole before (a licence request), and newer Node
        says 'close' for it then: the answer's connection is what tells. */
     (req.body ? res : req).on('close', function () { if (!res.writableEnded && !res.finished) { aborted = true; clearTimeout(feedTimer); if (up) up.destroy(); } finish(); });
-    var held = pace.wait(host, img, send);
-    if (held) rec.paced = held;
+    function go() { var held = pace.wait(host, img, send); if (held) rec.paced = held; }
+    if (!keepImg) go();
+    else ImgCache.get(t, function (item) {
+      if (aborted) return finish();
+      if (ImgCache.fresh(item)) return fromKept(item);
+      staleImg = item; go();
+    });
   });
   server.keepAliveTimeout = 30000;
   server.on('listening', ownPort);

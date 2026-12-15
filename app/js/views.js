@@ -173,13 +173,31 @@ var Views = (function () {
   // for once more a minute later: a logo host that said "too many requests" (HTTP 429) usually answers by then,
   // and the helper paces its images meanwhile (service/pace.js).
   var viaHelper = {};    // a logo that failed straight and was asked through the helper: its helper address, for next time
-  function plainSrc(lg) { return viaHelper[lg] || lg; }
+  /* Hosts whose logos had to come through the helper (a host saying "too many requests" to the TV, discussion #248),
+     kept between starts: their logos go through the helper from the start, which keeps them on the TV
+     (service/imgcache.js), so they don't wait to fail first.  Forgotten after a week without one. */
+  var HOSTS = 'tivibro.logoHosts', helpedHosts = (function () { try { return JSON.parse(localStorage.getItem(HOSTS) || '{}') || {}; } catch (e) { return {}; } })();
+  function hostOf(u) { var m = /^https?:\/\/([^/?#]+)/i.exec(String(u || '')); return m ? m[1].toLowerCase() : ''; }
+  function helpHost(u) {
+    var h = hostOf(u); if (!h) return;
+    var now = Date.now();
+    if (helpedHosts[h] && now - helpedHosts[h] < 864e5) return;      // written at most once a day per host
+    helpedHosts[h] = now;
+    Object.keys(helpedHosts).forEach(function (k) { if (now - helpedHosts[k] > 7 * 864e5) delete helpedHosts[k]; });
+    try { localStorage.setItem(HOSTS, JSON.stringify(helpedHosts)); } catch (e) {}
+  }
+  function plainSrc(lg) {
+    if (viaHelper[lg]) return viaHelper[lg];
+    var h = /^https:/i.test(lg) ? hostOf(lg) : '';
+    if (h && helpedHosts[h] && Net.port) { var w = Net.wrap(lg, { always: true }); if (w !== lg) return (viaHelper[lg] = w); }
+    return lg;
+  }
   // The address to show a logo from: its kept copy in memory when there is one (keepLogo), else its own.
   function logoSrc(lg) { var s = plainSrc(lg); return keptBlob[s] || s; }
   if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { viaHelper = {}; });   // a new helper, new addresses
   function logoFailed(img, c) {
     var was = img.src;
-    if (Net.retryImage(img)) { if (img.src !== was) viaHelper[was] = img.src; return; }
+    if (Net.retryImage(img)) { if (img.src !== was) { viaHelper[was] = img.src; helpHost(was); } return; }
     var alt = c && Logos.mode() !== 'off' ? Logos.url(c) : '';
     if (alt && img._alt !== alt && img.src !== alt) { img._alt = alt; img.src = alt; return; }
     img.style.visibility = 'hidden';
