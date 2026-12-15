@@ -1040,6 +1040,19 @@ var Player = (function () {
       // What dash.js said, for the message if nothing plays (addresses taken out: a licence link can carry a token).
       if (kind === 'dash' && detail) cur.dashWhy = String(detail.message || detail).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
       if (conv && !st.started && !conv.played) return convFailed(myToken, kind + ' ' + type + ': ' + detail);
+      // A link without a media ending that may answer with an HLS playlist: looked at once before retrying (sniffHls).
+      if (kind === 'ts' && !st.started && !http && cur.live && !cur.sniffed && sniffable(cur.origUrl || cur.url)) {
+        var args = arguments;
+        cur.sniffed = true;
+        Log.warn('player', kind + ' engine ' + type + ' error: ' + (detail && detail.message ? detail.message : detail) + ' (before first frame)  ' + cur.url);
+        return sniffHls(cur.origUrl || cur.url, function (hls) {
+          if (myToken !== token || !cur || gen !== cur.gen) return;
+          if (!hls) return fail.apply(null, args);
+          Log.info('player', 'This channel\'s link answers with an HLS playlist: playing it as HLS');
+          cur.hlsSniffed = true; cur.retries = 0;
+          useEngine('hls'); start(myToken);
+        });
+      }
       Log.warn('player', kind + ' engine ' + type + ' error: ' + (detail && detail.message ? detail.message : detail) + (st.started ? '' : ' (before first frame)') + '  ' + cur.url);
       /* The TV's decoder refused what TiviBro's player fed it (the video element itself in error: "The
          HTMLMediaElement.error attribute is not null", issue #346's HEVC channels, which play on the TV's own player).
@@ -1319,7 +1332,7 @@ var Player = (function () {
     if (k === 'dash') return isDash(u) && mse();
     if (isDash(u)) return false;
     if (k === 'ts') return !isHlsUrl && !!(window.mpegts && mse());
-    if (k === 'hls') return !!(window.Hls && Hls.isSupported() && (isHlsUrl || hlsVariant(u)));
+    if (k === 'hls') return !!(window.Hls && Hls.isSupported() && (isHlsUrl || (cur && cur.hlsSniffed) || hlsVariant(u)));
     return false;
   }
   /** The provider this channel comes from, for what playmemo.js learns about it. */
@@ -1336,7 +1349,7 @@ var Player = (function () {
       if (cur.late && cur.late[k]) continue;      // it already showed no picture for this channel (issue #73)
       if (k === 'ts' && (!(window.mpegts && mse()) || hlsOnly())) continue;
       if (k === 'dash' && !mse()) continue;
-      if (k === 'hls' && !(window.Hls && Hls.isSupported() && (isHlsUrl || hlsVariant(cur.origUrl || cur.url)))) continue;
+      if (k === 'hls' && !(window.Hls && Hls.isSupported() && (isHlsUrl || cur.hlsSniffed || hlsVariant(cur.origUrl || cur.url)))) continue;
       return k;
     }
     return null;
@@ -1367,6 +1380,24 @@ var Player = (function () {
   function boxOn() { return typeof BoxVideo !== 'undefined' && BoxVideo.on(); }
   /* The HLS version of this channel: on TiviBro's HLS player, or on the box's own player when it's on, which reads
      HLS itself (a channel remembered for HLS went to the WebView's player, seen on the Shield). */
+  /* A live link with no media ending (".php", "get?x=JOJP"): the MPEG-TS player got nothing from it, and some such
+     links answer with an HLS playlist (issue #425: a Slovak forwarder's get.php).  Looked at once, through the helper:
+     cb(true) when its first bytes are "#EXTM3U". */
+  function sniffable(u) { return !/\.(ts|m3u8?|mp4|mkv|mpd|aac|mp3)(\?|$)/i.test(String(u || '').split('#')[0]) && !/\/(live|stalker\/play|movie|series)\//i.test(u); }
+  function sniffHls(u, cb) {
+    var done = false, ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var end = function (v) { if (done) return; done = true; try { if (ac) ac.abort(); } catch (e) {} cb(v); };
+    setTimeout(function () { end(false); }, 6000);
+    try {
+      fetch(Net.wrap(u, { always: true }), ac ? { signal: ac.signal } : {}).then(function (r) {
+        if (!r.ok || !r.body || !r.body.getReader) return r.text().then(function (t) { end(/^\s*#EXTM3U/.test(t.slice(0, 64))); });
+        return r.body.getReader().read().then(function (x) {
+          var t = ''; try { t = new TextDecoder().decode((x.value || new Uint8Array(0)).slice(0, 64)); } catch (e) {}
+          end(/^\s*#EXTM3U/.test(t));
+        });
+      }).catch(function () { end(false); });
+    } catch (e) { end(false); }
+  }
   function useHls() {
     if (!boxOn()) return useEngine('hls');
     if (!cur.origUrl) cur.origUrl = cur.url;
@@ -1376,7 +1407,8 @@ var Player = (function () {
   }
   function useEngine(k) {
     if (!cur.origUrl) cur.origUrl = cur.url;
-    if (k === 'hls' && !/\.m3u8(\?|$)/i.test(cur.url)) cur.url = hlsVariant(cur.origUrl);
+    if (k === 'hls' && cur.hlsSniffed) cur.url = cur.origUrl;                  // its own link is the playlist
+    else if (k === 'hls' && !/\.m3u8(\?|$)/i.test(cur.url)) cur.url = hlsVariant(cur.origUrl);
     else if (k === 'native' && hlsOnly()) cur.url = hlsVariant(cur.origUrl);   // webOS's own player reads HLS
     else if (k !== 'hls') cur.url = cur.origUrl;
     cur.forceKind = k; cur.forceNative = k === 'native';
@@ -1484,7 +1516,7 @@ var Player = (function () {
       if (cur.tried && cur.tried[k] && !(k === 'native' && format && !cur.nativeAgain)) continue;
       if (k === 'ts' && (!(window.mpegts && mse()) || hlsOnly())) continue;
       if (k === 'dash' && !mse()) continue;
-      if (k === 'hls' && !(window.Hls && Hls.isSupported() && (isHlsUrl || hlsVariant(cur.origUrl || cur.url)))) continue;
+      if (k === 'hls' && !(window.Hls && Hls.isSupported() && (isHlsUrl || cur.hlsSniffed || hlsVariant(cur.origUrl || cur.url)))) continue;
       if (k === 'native' && cur.tried && cur.tried.native) cur.nativeAgain = 1;
       return k;
     }

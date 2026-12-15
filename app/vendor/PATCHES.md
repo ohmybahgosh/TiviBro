@@ -52,6 +52,14 @@ now joins up forward jumps of 0.25 to 10 s on live streams (`this._isLive`): it 
 every later sample of both tracks back by the same amount (`this._tbJ`), as the TV's own player does.  `seek` and
 `insertDiscontinuity` start it over.  Movies keep their timestamps.
 
+Cleaning up behind the picture on channels with long keyframe intervals (issue #346): `_doCleanupSourceBuffer` removes a
+range of what was played up to a few seconds behind the playhead.  The browser then also removes every picture after that
+point up to the next keyframe (the Media Source rules: those pictures depend on removed ones), which with a keyframe
+only every 10 s included the pictures about to be shown: a hole just before every keyframe, that the player had to hop.
+`appendMediaSegment` now keeps the keyframes' times from each video segment's sync points (`this._tbK`, the last 300),
+and `_doRemoveRanges` removes the picture only up to the last keyframe before the range's end (nothing when there is
+none in the range).  The sound is removed as before.
+
 Re-apply after upgrading mpegts.js.  `hls.min.js` (1.5.20) is unmodified.
 
 ## qrcode.js

@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] No more hiccup before every keyframe on TiviBro's player** (issue #346): on channels with a keyframe only every few seconds (ProSieben's HEVC channels: every 10 s), clearing what had already played also took the pictures about to be shown, so the picture stopped for a moment before each keyframe.  It now clears only up to a keyframe.
+- **[All] Channels whose link answers with an HLS playlist play** (issues #425 to #427): a link without a media ending, such as a forwarder's get.php, that sends an HLS playlist is now played as HLS instead of failing on the MPEG-TS player.
+
 - **[All] The logo library finds more channels** (discussion #248): a name with a country word at the end ("EURONEWS CANADA") or spelled a letter or two off ("ONE AMERICAN NEWS NETWORK") now finds its logo.
 
 - **[LG webOS] The message about a channel moving to the TV's player names the right button** (issue #346): it said Hold OK, which opens the channel guide out of the box; it now says the button that opens the channel's menu as Settings > Remote and buttons has it (Red unless you changed it).
