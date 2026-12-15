@@ -4,14 +4,18 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 321, 2026-12-15)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 321
+
 - **[LG webOS] Problem reports no longer blame the helper for the TV setting its clock**: a TV that starts with its clock at 1970 and then sets it logged "held up 124515168 s" and "-124514938 s ago".
 - **[All] Channel logos stay once they've loaded** (discussion #248): logos on a free image host that answers "too many requests" (imgur, for example) stayed blank at every start.  The helper now keeps each logo it loads on the TV and shows that copy for three days without asking the host, and an older copy when the host says no.  Such a host's logos go through the helper from the start.
 
 ## 0.6.0 (alpha 320, 2026-12-14)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 320
+### In alpha 320
 
 - **[All] Subtitles turn on by themselves on every live channel** (issue #423): with Subtitles automatically on, an HLS channel's subtitles came on for the first channel only, since the player kept that channel's subtitle tracks for the next ones.  A channel whose subtitles you switch on or off in its Subtitles menu now keeps that the next time, and the log says which subtitles a channel has and why they stayed off.  The Audio and subtitles tile on the Settings home said "Subtitles off" even with them on.
 - **[All] Settings > Sports > Each team**: every switch for one team on its own page: its score in the corner, close-game alerts (new per team), the final score, reminders before its games (new per team) and Hide scores.  It takes the place of the separate Teams in the corner, Final scores and Hide scores lists.
