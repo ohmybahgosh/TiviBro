@@ -4,15 +4,19 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 322, 2026-12-15)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 322
+
 - **[All] Logos on imgur load** (discussion #248): imgur turns away every request whose User-Agent says SmartTV, so a playlist's logos there stayed blank however long TiviBro waited.  The helper now asks for pictures without it.
 - **[All] Convert to MP4 shows how far it has got for downloads**: a downloaded movie or episode said 0% until it was done.
 - **[All] Problem reports tell what kind of keyframes an HEVC channel sends** (issue #346): open GOP or not, its leading pictures and how far pictures are reordered.
 
 ## 0.6.0 (alpha 321, 2026-12-15)
 
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 321
+### In alpha 321
 
 - **[LG webOS] Problem reports no longer blame the helper for the TV setting its clock**: a TV that starts with its clock at 1970 and then sets it logged "held up 124515168 s" and "-124514938 s ago".
 - **[All] Channel logos stay once they've loaded** (discussion #248): logos on a free image host that answers "too many requests" (imgur, for example) stayed blank at every start.  The helper now keeps each logo it loads on the TV and shows that copy for three days without asking the host, and an older copy when the host says no.  Such a host's logos go through the helper from the start.
