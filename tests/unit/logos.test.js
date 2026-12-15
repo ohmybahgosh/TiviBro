@@ -8,10 +8,10 @@ const FILES = {
   index: INDEX,
   US: { e: [['cnn', 'CNN.us', 'https://example.org/cnn.png', 'united-states/cnn-us.png', 'us/CNN.us.white.png'], ['espn2', 'ESPN2.us', 'https://example.org/espn2.png', ''],
     ['abc7wxyz', '', '', 'united-states/us-local/abc-7-wxyz-us.png'], ['abc', 'ABC.us', 'https://example.org/abc.png', 'united-states/abc-us.png'],
-    ['aande', 'AE.us', '', 'united-states/a-and-e-us.png']], x: [['wxyz', 2]] },
+    ['aande', 'AE.us', '', 'united-states/a-and-e-us.png'], ['oneamericanewsnetwork', 'OneAmericaNewsNetwork.us', '', 'united-states/oan-us.png']], x: [['wxyz', 2]] },
   UK: { e: [['skynews', 'SkyNews.uk', 'https://example.org/skynews.png', 'united-kingdom/sky-news-uk.png']], x: [] },
   CA: { e: [['global', 'Global.ca', 'https://example.org/global.png', '']], x: [] },
-  INT: { e: [['beinsports1', '', '', 'international/bein-sports-1-int.png']], x: [] }
+  INT: { e: [['beinsports1', '', '', 'international/bein-sports-1-int.png'], ['euronews', '', '', 'international/euronews-int.png']], x: [] }
 };
 let fetched = [];
 vm.runInContext(`
@@ -49,6 +49,11 @@ const data = {
   ok('A&E', u('7') === INDEX.tvlogos + 'united-states/a-and-e-us.png', u('7'));
   ok('unknown channel: nothing', u('8') === '');
   ok('international set', u('9') === INDEX.tvlogos + 'international/bein-sports-1-int.png', u('9'));
+  // A provider's spelling a little off, and a country word at the end (discussion #248).
+  const one = (k, nm) => Logos.url({ k: k, n: nm, g: 'n', epg: '' });
+  ok('a name a letter off: One America News Network', one('x1', 'ONE AMERICAN NEWS NETWORK') === INDEX.tvlogos + 'united-states/oan-us.png', one('x1', 'ONE AMERICAN NEWS NETWORK'));
+  ok('a country word at the end: Euronews Canada', one('x2', 'EURONEWS CANADA') === INDEX.tvlogos + 'international/euronews-int.png', one('x2', 'EURONEWS CANADA'));
+  ok('but not a different short name', one('x3', 'US: CNNX') === '' && one('x4', 'US: Unknown Channel') === '', one('x3', 'US: CNNX'));
   Store.settings.logoStyle = 'original';
   ok('original style', u('1') === 'https://example.org/cnn.png' && u('7') === INDEX.tvlogos + 'united-states/a-and-e-us.png', u('1') + ' ' + u('7'));
   Store.settings.logoStyle = '';

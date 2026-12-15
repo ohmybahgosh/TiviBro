@@ -94,6 +94,30 @@ var Logos = (function () {
     return loading;
   }
 
+  /* A key in a country's list at most one letter off (two for long names: 14 letters and up), the same first three
+     letters: a provider's spelling a little off.  The list's keys by their first three letters, made once. */
+  function near(code, key) {
+    var l = lists[code]; if (!l) return null;
+    if (!l.pre) { l.pre = new Map(); l.keys.forEach(function (e, k) { var b = k.slice(0, 3), a = l.pre.get(b); if (a) a.push(k); else l.pre.set(b, [k]); }); }
+    var cand = l.pre.get(key.slice(0, 3)) || [], max = key.length >= 14 ? 2 : 1, best = null, bd = max + 1;
+    for (var i = 0; i < cand.length; i++) {
+      var k = cand[i]; if (Math.abs(k.length - key.length) > max) continue;
+      var d = dist(k, key, max); if (d < bd) { bd = d; best = k; }
+    }
+    return best ? l.keys.get(best) : null;
+  }
+  // Edit distance between a and b, stopping once it's past max (then max + 1).
+  function dist(a, b, max) {
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var low = i;
+      for (j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); if (cur[j] < low) low = cur[j]; }
+      if (low > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
   function inList(code, key) { var l = lists[code]; return l && key ? l.keys.get(key) : null; }
   // Look a channel up: guide id, then its name in its own country, then the playlist's countries,
   // then a local station's call sign or network.
@@ -102,13 +126,23 @@ var Logos = (function () {
     if (typeof Events !== 'undefined' && Events.of && Events.of(c)) return null;   // "NCAAB 001 | A @ B" is a game, not a channel
     var m = /^(.+?)\.([a-z]{2})(?:@[^.]*)?$/i.exec(c.epg || ''), e;
     if (m) { var l = lists[cc(m[2])]; e = l && l.ids.get((m[1] + '.' + m[2]).toLowerCase()); if (e) return e; }
-    var clean = Tidy.cleanDefault(c.n), p = Tidy.prep(clean), key = Tidy.logoKey(clean);
+    var clean = Tidy.cleanDefault(c.n), p = Tidy.prep(clean), key = Tidy.logoKey(clean), tries = null;
     if (key && key.length >= 2 && !/^\d+$/.test(key)) {
-      var tries = [cc(p.country), ctx ? ctx.groupCountry(c.g) : ''].concat(ALSO[ctx ? ctx.groupCountry(c.g) : ''] || [], order), seen = {};
+      var seen = {};
+      tries = [cc(p.country), ctx ? ctx.groupCountry(c.g) : ''].concat(ALSO[ctx ? ctx.groupCountry(c.g) : ''] || [], order).filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; });
+      seen = {};
       for (var i = 0; i < tries.length; i++) {
         var code = tries[i]; if (!code || seen[code]) continue; seen[code] = 1;
         if ((e = inList(code, key))) return e;
       }
+    }
+    // Not found as written: without a country word at the end ("EURONEWS CANADA"), then a name a letter or two off
+    // ("ONE AMERICAN NEWS NETWORK" for One America News Network), in its own countries only (the first three tried:
+    // its name's, its group's and that region's), since it reads many names (discussion #248).
+    if (key && key.length >= 6 && tries) {
+      var bare = key.replace(/(canada|usa|us|uk|india|international|intl|europe|latam)$/, '');
+      for (var j = 0; bare !== key && bare.length >= 5 && j < tries.length; j++) if (tries[j] && (e = inList(tries[j], bare))) return e;
+      for (var f = 0; key.length >= 8 && f < Math.min(3, tries.length); f++) if (tries[f] && (e = near(tries[f], key))) return e;
     }
     // Local stations, only in the provider's local groups: "Global Desk" elsewhere is not the Global network.
     var loc = localGroups[c.g] ? Tidy.parseLocal(c.n) : null;

@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The logo library finds more channels** (discussion #248): a name with a country word at the end ("EURONEWS CANADA") or spelled a letter or two off ("ONE AMERICAN NEWS NETWORK") now finds its logo.
+
 - **[LG webOS] The message about a channel moving to the TV's player names the right button** (issue #346): it said Hold OK, which opens the channel guide out of the box; it now says the button that opens the channel's menu as Settings > Remote and buttons has it (Red unless you changed it).
 
 ## 0.6.0 (alpha 322, 2026-12-15)
