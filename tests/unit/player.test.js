@@ -47,7 +47,7 @@ function setup(opts) {
     Store: { settings, edits: { display: {} }, saveEdits() {}, saveSettings() {} },
     Source: { streamUrl: ch => ch.url },
     Net: { wrap: u => u, active: false, ua: '' },
-    U: { clamp: (v, a, b) => Math.max(a, Math.min(b, v)) },
+    U: { clamp: (v, a, b) => Math.max(a, Math.min(b, v)), lang: (s) => ({ eng: 'en', en: 'en', english: 'en', spa: 'es', spanish: 'es', fre: 'fr' })[String(s || '').toLowerCase().split(/[ (]/)[0]] || '' },
     Log: { info: (g, m) => logs.push(m), warn: (g, m) => logs.push(m), error: (g, m) => logs.push(m), debug() {}, state() {}, closing() {} },
     addEventListener: (t, f) => { winL[t] = f; }
   };
@@ -1146,6 +1146,16 @@ const pFar = (async () => {
   ok('DRM: SAMPLE-AES with none named', d('#EXT-X-KEY:METHOD=SAMPLE-AES,URI="https://k/1"') === 'SAMPLE-AES');
   ok('DRM: AES-128 is not DRM', d('#EXT-X-KEY:METHOD=AES-128,URI="https://k/1"') === '');
   ok('DRM: no keys, none', d('#EXTM3U\n#EXTINF:6,\nseg1.ts\n') === '');
+}
+
+// A Plex title played without its file probed: the TV's track for Plex's pick (its place, else the nth of its language).
+{
+  const td = setup(), pt = td.P._test.plexTrack;
+  const tv = [{ id: 0, label: 'Spanish', lang: 'spa' }, { id: 1, label: 'English', lang: 'eng' }, { id: 2, label: 'English commentary', lang: 'eng' }];
+  ok('Plex audio: by place when the TV lists every track', pt(tv, { exact: true, i: 2, n: 3, nth: 1, lang: 'eng' }).id === 2);
+  ok('Plex audio: the TV left one out, so by language', pt(tv.slice(1), { exact: true, i: 1, n: 4, nth: 0, lang: 'eng' }).id === 1);
+  ok('Plex audio: by the label when the TV gives no language', pt([{ id: 0, label: 'Spanish' }, { id: 1, label: 'English 5.1' }], { exact: true, i: 1, n: 3, nth: 0, lang: 'eng' }).id === 1);
+  ok('Plex audio: nothing in that language, none', pt(tv, { exact: true, i: 0, n: 5, lang: 'fre' }) === null);
 }
 
 Promise.all([p152, pFar]).then(() => {

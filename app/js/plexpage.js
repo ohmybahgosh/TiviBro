@@ -702,7 +702,12 @@ function makePlexPage(K) {
      picking English 5.1 or TrueHD both played another track.  null when Plex marks none. */
   function audioPick(part) {
     var a = ((part && part.Stream) || []).filter(function (x) { return x.streamType === 2; }).sort(function (x, y) { return (x.index || 0) - (y.index || 0); });
-    for (var i = 0; i < a.length; i++) if (a[i].selected) return { i: i, exact: true, lang: a[i].languageCode || '', codec: a[i].codec || '' };
+    // n and nth: how many audio tracks, and which of its language it is (player.js plexTrack, when the file isn't probed).
+    for (var i = 0; i < a.length; i++) {
+      if (!a[i].selected) continue;
+      var lc = a[i].languageCode || '', nth = a.slice(0, i).filter(function (x) { return (x.languageCode || '') === lc; }).length;
+      return { i: i, n: a.length, nth: nth, exact: true, lang: lc, codec: a[i].codec || '' };
+    }
     return null;
   }
   // The title again from where it is now, with a new quality, audio or subtitle (Plex keeps the track choices).
