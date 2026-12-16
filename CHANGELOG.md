@@ -4,15 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Android TV] The Google Play box build no longer asks for a portrait screen**: a code-scanner piece the phone side uses was locked to portrait, so Google Play turned the Android TV build away.  Neither screen orientation (nor Bluetooth) is required on a box now.
-
-- **[All] An encrypted channel says so** (issue #434): when no player can open a channel, TiviBro looks at its playlist, and a channel locked with DRM (Widevine, PlayReady, FairPlay), as some free streaming services' channels are, now says it's encrypted and plays only in that service's app, instead of the general "will not play on this TV".
-
-## 0.6.0 (alpha 326, 2026-12-15)
+## 0.6.0 (alpha 327, 2026-12-16)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 326
+### New in alpha 327
+
+- **[Android TV] The Google Play box build no longer asks for a portrait screen**: a code-scanner piece the phone side uses was locked to portrait, so Google Play turned the Android TV build away.  Neither screen orientation (nor Bluetooth) is required on a box now.
+- **[All] An encrypted channel says so** (issue #434): when no player can open a channel, TiviBro looks at its playlist, and a channel locked with DRM (Widevine, PlayReady, FairPlay), as some free streaming services' channels are, now says it's encrypted and plays only in that service's app, instead of the general "will not play on this TV".
+
+### In alpha 326
 
 - **[All] A logo that doesn't load gives way to the channel's next one** (discussion #248): when a logo's link is gone (some of the library's original logos are), TiviBro tries the playlist's, the guide's or another logo project's instead of leaving the channel blank.  A logo link to a picture's page on GitHub now works too: it's turned into the picture's own link.
 
