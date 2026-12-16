@@ -20,6 +20,13 @@
          required. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- Neither screen orientation is required: ML Kit's code scanner (the phone side's pairing QR code) brings an activity
+         locked to portrait, which made Play read the TV build as needing a portrait screen and reject it for Android TV
+         ("Unsupported hardware uses: android.hardware.screen.portrait", Dec 16). -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+    <!-- Bluetooth (the phone side's Turn on the TV) is optional on a box too: the permissions alone would make it required. -->
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 
     <!-- Options > Watch in another player: the video players on the box, to offer them (Bridge.openExternal). -->
     <queries>
