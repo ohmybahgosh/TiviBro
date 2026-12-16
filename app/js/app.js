@@ -1150,9 +1150,22 @@ var App = (function () {
     if (!ready) return;
     // Movies and catch-up come back where they were, and the spot is saved first in case the TV
     // closes the app while it is in the background.
-    if (document.hidden) { hiddenAt = Date.now(); if (Media.pauseScans) Media.pauseScans(); if (Vod.checkpoint) Vod.checkpoint(); Media.checkpoint(); wasPlaying = Player.suspend(); return; }
+    if (document.hidden) return wentHidden();
     cameBack(hiddenAt ? Date.now() - hiddenAt : 0);
   });
+  // In the background: scans paused, places saved, the stream closed (and what played remembered for the return).
+  function wentHidden() { hiddenAt = Date.now(); if (Media.pauseScans) Media.pauseScans(); if (Vod.checkpoint) Vod.checkpoint(); Media.checkpoint(); wasPlaying = Player.suspend(); }
+  /* A TV that put TiviBro in the background without saying so (issue #436, webOS 25: the page was hidden with no
+     visibilitychange, and the channel went on loading behind the TV's own screen for an hour, its provider refusing
+     it).  Looked at every 20 s: hidden at two looks in a row with no button pressed meanwhile is handled as a hide,
+     and shown again as the return. */
+  var missedHide = false, hiddenLooks = 0;
+  setInterval(function () {
+    if (!ready) return;
+    hiddenLooks = document.hidden && !hiddenAt ? hiddenLooks + 1 : 0;
+    if (hiddenLooks >= 2 && Date.now() - (UI.lastInput || 0) > 40000) { hiddenLooks = 0; missedHide = true; Log.info('app', 'In the background without the TV saying so: handled as hidden'); wentHidden(); }
+    else if (!document.hidden && missedHide) cameBack(hiddenAt ? Date.now() - hiddenAt : 0);
+  }, 20000);
   /* A page the TV froze in the background instead of hiding it (Chromium's freeze and resume), and a launch while
      TiviBro was still open (webOSRelaunch with nothing to open): back from away all the same, so a profile's PIN is
      asked (discussion #184: reopened on webOS 25, it went straight into the profile).  Away from the last button
@@ -1179,7 +1192,7 @@ var App = (function () {
   // Back in front after [away] ms: Who's watching when it's due (profiles.js relock), then what played.
   function cameBack(away) {
     var was = wasPlaying;
-    hiddenAt = 0; wasPlaying = false;
+    hiddenAt = 0; wasPlaying = false; missedHide = false;
     backDue(away);
     if (typeof Profiles !== 'undefined' && Profiles.relock(away, function (same) { if (!was) return; if (same) Player.resume(); else Views.stopAll(); })) return;
     if (was) Player.resume();

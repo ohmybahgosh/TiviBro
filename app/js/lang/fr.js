@@ -3279,5 +3279,7 @@ I18n.add('fr', {
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Tous les réglages d'une équipe.  En désactiver un laisse les autres, et vos autres équipes, tels quels.",
   "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Aucun score de cette équipe nulle part (Sports, le coin, les alertes) tant que vous ne les affichez pas : pour un match que vous regarderez plus tard.  Sur la page d'un match, Afficher le score affiche celui-là.",
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Cette chaîne s'arrêtait sans cesse un instant : elle est désormais lue par le lecteur du téléviseur.  Pour changer : {k} > Lecteur…",
-  "the channel's menu": "le menu de la chaîne"
+  "the channel's menu": "le menu de la chaîne",
+  "Results as rows of cards": "Résultats en rangées de cartes",
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Chaque type de résultat sur sa propre rangée : affiches pour les films et les séries, logos pour les chaînes et les programmes.  Désactivé, une seule liste."
 });

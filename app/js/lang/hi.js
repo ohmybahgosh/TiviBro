@@ -4037,5 +4037,7 @@ I18n.add('hi', {
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "एक टीम के सभी स्विच।  एक बंद करने से बाकी, और आपकी दूसरी टीमें, जैसी हैं वैसी रहती हैं।",
   "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "इस टीम का स्कोर कहीं नहीं (स्पोर्ट्स, कोना, अलर्ट) जब तक आप न दिखाएँ: बाद में देखे जाने वाले मैच के लिए।  किसी मैच के पेज पर, स्कोर दिखाएँ सिर्फ़ उसी को दिखाता है।",
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "यह चैनल बार-बार पल भर के लिए रुक रहा था: अब से यह टीवी के अपने प्लेयर पर चलेगा.  बदलने के लिए: {k} > प्लेयर…",
-  "the channel's menu": "चैनल का मेन्यू"
+  "the channel's menu": "चैनल का मेन्यू",
+  "Results as rows of cards": "नतीजे कार्ड की पंक्तियों में",
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "हर तरह के नतीजे अपनी अलग पंक्ति में: फ़िल्मों और शो के पोस्टर, चैनलों और कार्यक्रमों के लोगो।  बंद होने पर, एक ही सूची।"
 });

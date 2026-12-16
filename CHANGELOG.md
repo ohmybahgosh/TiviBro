@@ -4,6 +4,14 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Search results as rows of cards** (discussion #438): turn on **Settings > Appearance > Search > Results as rows of cards** and each kind of result gets a row of its own (On now, Channels, Coming up, Movies, Shows, Replays), with posters for movies and shows and logos for channels and programmes.  ◀ ▶ moves along a row and ▲ ▼ between them; with one filter on, the results come as a grid.
+
+- **[All] Fewer closes while zapping with the audio converter on** (issue #435): with dialogue boost (or any sound the converter handles) on, quick zapping could start a new converter, and a check of the new channel, before the last ones had closed, which a TV short of memory couldn't take.  Now one starts only once the last one has gone, and checks of channels zapped past stop.
+
+- **[All] A channel whose playlist the provider keeps refusing now reconnects** (issue #436): on TiviBro's own player, a live playlist refused every minute or so (HTTP 509) was retried quietly forever, with the picture stopped.  After two failed tries with no video in between, it now reconnects, and tells you if that doesn't help.
+
+- **[LG webOS] Playback stops when the TV puts TiviBro in the background without saying so** (issue #436): a webOS 25 TV hid TiviBro without the usual notice, and the channel went on loading behind the TV's own screen for an hour.  TiviBro now notices on its own and closes the stream, as it does when the TV tells it.
+
 ## 0.6.0 (alpha 327, 2026-12-16)
 
 Pre-release: expect rough edges, and keep a backup before installing.

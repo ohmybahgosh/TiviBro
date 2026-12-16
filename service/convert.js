@@ -258,6 +258,9 @@ function probe(input, key, cb) {
   try { p = cp.spawn(bin, ['-hide_banner', '-nostdin', '-protocol_whitelist', 'http,tcp', '-probesize', '5000000', '-analyzeduration', '5000000', '-i', input], { stdio: ['ignore', 'ignore', 'pipe'] }); }
   catch (e) { return cb(e); }
   var timer = setTimeout(function () { stopProc(p); }, 20000);
+  /* Only the newest probe is wanted (the app asks for the channel it's on): others still reading, for channels zapped
+     past, are stopped, so a quick zap doesn't leave a ffmpeg reading for each (issue #435). */
+  Object.keys(running).forEach(function (k) { if (k !== key) { stopProc(running[k]); delete running[k]; } });
   running[key] = p;
   p.on('close', function () { if (running[key] === p) delete running[key]; });
   p.stderr.on('data', function (d) { if (err.length < 200000) err += d; });
@@ -556,9 +559,21 @@ function stream(req, res, ALLOW, log, port, redact) {
   var input = pipe ? 'pipe:0' : inputFor(q.u, q.ua, port);
   if (!input) { res.writeHead(400, ALLOW); return res.end('not a web address'); }
 
-  // One at a time: this one replaces whatever was converting.
+  /* One at a time: this one replaces whatever was converting, and starts once that one's ffmpeg has gone (issue
+     #435: zapping through four channels in 30 s with dialogue boost on had a new converter starting while the last
+     was still closing, on a TV short of memory, and webOS closed TiviBro). */
+  var before = [session && session.p, current && current.p];
   if (session) session.stop('replaced by a new conversion');
   if (current) current.stop('replaced by a new conversion');
+  var gone = false;
+  req.on('close', function () { gone = true; });
+  afterExit(before, 1500, function () {
+    if (gone) return log({ lv: 'info', event: 'convert not started', why: 'the player hung up while the last one closed' });
+    begin();
+  });
+  /* The conversion itself: ffmpeg started with the arguments for this track and these effects, its output written to
+     the spool (or piped), and the player's answer from it. */
+  function begin() {
   if (dir) clearSpool(dir);
   // What the track is: from the probe, else as the app says (&c=dts&ch=6), else taken as 5.1 to convert.
   var info = probes[q.u + '|' + (q.ua || '')], track = info && info.audio[a];
@@ -630,6 +645,18 @@ function stream(req, res, ALLOW, log, port, redact) {
   // The player hung up (seek, stop, another movie): stop converting at once.
   res.on('close', function () { if (!me.stopped && !res.finished) me.stop('the player closed the connection'); });
   req.on('close', function () { if (!me.stopped && !res.finished) me.stop('the player closed the connection'); });
+  }
+}
+
+// Whether a child process is still running.
+function alive(p) { return !!p && (p.exitCode === null || p.exitCode === undefined) && !p.signalCode; }
+/* Calls cb once these processes have exited, or after ms (those still running then are killed outright). */
+function afterExit(procs, ms, cb) {
+  var left = procs.filter(alive), called = false;
+  if (!left.length) return cb();
+  function go() { if (called) return; called = true; clearTimeout(t); left.forEach(function (p) { if (alive(p)) { try { p.kill('SIGKILL'); } catch (e) {} } }); cb(); }
+  var t = setTimeout(go, ms);
+  left.forEach(function (p) { p.once('exit', function () { if (!left.some(alive)) go(); }); });
 }
 
 function busy() { return current ? { pid: current.p.pid, since: current.at, speed: current.speed, bytes: current.bytes } : null; }
@@ -638,4 +665,4 @@ function _limits(rate, freeB) { return spoolLimits(rate, freeB); }
 function _sizes(seg, ahead, behind, idle, wait) { SEG = seg; AHEAD = ahead; BEHIND = behind; if (idle) IDLE_MS = idle; if (wait) WAIT_MS = wait; }
 
 module.exports = { firstPts: firstPts, parseProbe: parseProbe, args: args, _cropped: cropped, _needsPts: needsPts, audioArgs: audioArgs, fxChain: fxChain, inputFor: inputFor, isStream: isStream, stream: stream, control: control,
-  busy: busy, stats: stats, _sizes: _sizes, _limits: _limits, _dvLength: dvLength, get session() { return session; }, get key() { return KEY; }, _forget: function () { probes = {}; probeOrder = []; } };
+  busy: busy, stats: stats, _sizes: _sizes, _afterExit: afterExit, _limits: _limits, _dvLength: dvLength, get session() { return session; }, get key() { return KEY; }, _forget: function () { probes = {}; probeOrder = []; } };

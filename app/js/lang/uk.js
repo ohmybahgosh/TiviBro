@@ -4037,5 +4037,7 @@ I18n.add('uk', {
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Усі перемикачі однієї команди.  Вимкнення одного не змінює інші та ваші інші команди.",
   "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Ніде немає рахунку цієї команди (Спорт, кут, сповіщення), доки ви його не покажете: для матчу, який подивитеся пізніше.  На сторінці матчу «Показати рахунок» показує цей.",
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Цей канал раз у раз ненадовго зупинявся: тепер він грає у вбудованому плеєрі телевізора.  Щоб змінити: {k} > Плеєр…",
-  "the channel's menu": "меню каналу"
+  "the channel's menu": "меню каналу",
+  "Results as rows of cards": "Результати рядами карток",
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Кожен вид результатів у своєму ряду: постери для фільмів і серіалів, логотипи для каналів і передач.  Вимкнено: один список."
 });

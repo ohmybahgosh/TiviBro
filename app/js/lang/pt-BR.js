@@ -4623,5 +4623,7 @@ I18n.add('pt-BR', {
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Todos os botões de um time.  Desligar um deixa os outros, e seus outros times, como estão.",
   "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nenhum placar deste time em lugar nenhum (Esportes, o canto, alertas) até você mostrar: para um jogo que vai assistir depois.  Na página de um jogo, Mostrar o placar mostra aquele.",
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Este canal ficava parando por um instante: daqui em diante ele toca no player da própria TV.  Para mudar: {k} > Player…",
-  "the channel's menu": "o menu do canal"
+  "the channel's menu": "o menu do canal",
+  "Results as rows of cards": "Resultados em fileiras de cartões",
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Cada tipo de resultado em uma fileira própria: pôsteres para filmes e séries, logos para canais e programas.  Desligado, uma lista só."
 });

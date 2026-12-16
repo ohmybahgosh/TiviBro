@@ -4037,5 +4037,7 @@ I18n.add('hr', {
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Svi prekidači jedne momčadi.  Isključivanje jednog ostavlja ostale, i vaše druge momčadi, kakvi jesu.",
   "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nigdje nema rezultata ove momčadi (Sport, kut, upozorenja) dok ih ne prikažete: za utakmicu koju ćete gledati kasnije.  Na stranici utakmice Prikaži rezultat prikazuje taj.",
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Ovaj kanal je stalno zastajkivao: od sada se reproducira na vlastitom playeru televizora.  Za promjenu: {k} > Player…",
-  "the channel's menu": "izbornik kanala"
+  "the channel's menu": "izbornik kanala",
+  "Results as rows of cards": "Rezultati u redovima kartica",
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Svaka vrsta rezultata u svom redu: plakati za filmove i serije, logotipi za kanale i emisije.  Isključeno: jedan popis."
 });

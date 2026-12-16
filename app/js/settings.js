@@ -2690,6 +2690,9 @@ var Settings = (function () {
       function () { return s.searchMovies !== false; }, function (v) { s.searchMovies = v; save(); }));
     out.push(toggle('Shows in Search', 'Your provider\'s shows.  Yellow on the Shows home searches only shows.',
       function () { return s.searchShows !== false; }, function (v) { s.searchShows = v; save(); }));
+    // Discussion #438: the results as rows of cards (searchrows.js) instead of one list.
+    out.push(toggle('Results as rows of cards', 'Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.',
+      function () { return !!s.searchRows; }, function (v) { s.searchRows = v; save(); }));
     out.push(head('Colours'));
     var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));
     var th = choice('Theme', 'Every colour at once: Black and white, Tokyo Night, Dracula, Nord, Gruvbox and more.  Your own mix: choose a background and an accent below.', PIDS, PNAMES,

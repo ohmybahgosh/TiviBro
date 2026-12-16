@@ -591,6 +591,17 @@ body.dimpast .gp.past{color:var(--dim)}
 .search-list .row .sbar i{display:block;height:4px;background:var(--accent)}
 .search-list .row.sel .sbar i{background:var(--text)}
 .search-list .row.ghead .tag{font-size:19px;letter-spacing:0}
+/* Search results as rows of cards (searchrows.js, discussion #438). */
+.search-rows{flex:1;position:relative;overflow:hidden;min-height:0}
+.search-rows .media-shelf-stage{transition:transform 200ms ease}
+.search-rows .media-track{transition:transform 200ms ease;height:auto}
+.search-rows .media-tile.sel .media-art{transform:none}
+.srow-wide{background:var(--panel)}
+.srow-logo{position:absolute;left:18%;top:16%;width:64%;height:68%;object-fit:contain;transition:opacity 220ms ease}
+.srow-logo.wait{opacity:0}
+.srow-none{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);text-align:center;font-size:22px;color:var(--muted);overflow:hidden;max-height:3.6em}
+.srow-tag{position:absolute;left:8px;top:8px;z-index:3;font-size:17px;padding:2px 10px;border-radius:999px;background:rgba(10,10,12,.8);color:#fff}
+.srow-tag.live{background:var(--accent);color:var(--on-accent)}
 
 /* vod */
 .vod-items .row .poster{width:48px;height:68px;object-fit:cover;border-radius:4px;flex:none}

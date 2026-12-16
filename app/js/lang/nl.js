@@ -4050,5 +4050,7 @@ I18n.add('nl', {
   "Every switch for one team.  Turning one off leaves the others, and your other teams, as they are.": "Alle schakelaars voor één team.  Eén uitzetten laat de andere, en je andere teams, zoals ze zijn.",
   "No scores for this team anywhere (Sports, the corner, alerts) until you show them: for a game you'll watch later.  On a game's page, Show the score shows that one.": "Nergens standen van dit team (Sport, de hoek, meldingen) tot je ze laat zien: voor een wedstrijd die je later kijkt.  Op de pagina van een wedstrijd laat Stand tonen die ene zien.",
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Deze zender bleef even haperen: hij speelt voortaan in de eigen speler van de tv.  Wijzigen: {k} > Speler…",
-  "the channel's menu": "het menu van de zender"
+  "the channel's menu": "het menu van de zender",
+  "Results as rows of cards": "Resultaten als rijen kaarten",
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Elk soort resultaat in een eigen rij: posters voor films en series, logo's voor zenders en programma's.  Uit: één lijst."
 });

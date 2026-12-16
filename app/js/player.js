@@ -271,7 +271,7 @@ var Player = (function () {
     });
     // Media errors: recover, then recover with the audio codec swapped.  The count resets once
     // playback has run clean for a while, so one bad patch an hour in still gets recovered.
-    var mediaErrs = 0, lastMediaErr = 0, netRecovers = 0, lastNetErr = 0;
+    var mediaErrs = 0, lastMediaErr = 0, netRecovers = 0, pieceSince = false;
     /* Start where it played last time, or at the best picture that fits the screen (1080 lines, and not
        Dolby Vision, which this pipeline can't play), like TiviMate: hls.js would start from a bandwidth
        guess, usually low, and climb.  Automatic quality carries on from there. */
@@ -304,6 +304,7 @@ var Player = (function () {
     h.on(Hls.Events.FRAG_LOADED, function (e, d) {
       var f = d && d.frag, st2 = (f && f.stats) || (d && d.stats), n = (st2 && (st2.total || st2.loaded)) || (d && d.payload && d.payload.byteLength) || 0, dur = f && f.duration;
       if (f && f.type === 'main' && n > 0 && dur > 0.5) { var r = n * 8 / dur; rate = rate ? rate * 0.7 + r * 0.3 : r; }
+      if (f && f.type === 'main') pieceSince = true;
     });
     h.on(Hls.Events.ERROR, function (e, d) {
       if (!d.fatal) return;
@@ -316,11 +317,13 @@ var Player = (function () {
           return;
         }
       }
-      // A segment or playlist that kept failing mid-stream: ask hls.js to carry on loading before
-      // throwing away what is buffered.  Twice per 30s, and only once it has played.
+      /* A segment or playlist that kept failing mid-stream: ask hls.js to carry on loading before throwing away what
+         is buffered, only once it has played.  Twice, then a reconnect, unless a piece of video came in between: a
+         playlist the provider kept refusing (HTTP 509, issue #436) failed every 73 s, so a 30 s count never reached
+         two and the channel sat on a dry buffer for an hour, "resuming loading" over and over. */
       if (d.type === Hls.ErrorTypes.NETWORK_ERROR && st && st.started) {
-        if (Date.now() - lastNetErr > 30000) netRecovers = 0;
-        lastNetErr = Date.now();
+        if (pieceSince) netRecovers = 0;
+        pieceSince = false;
         if (netRecovers++ < 2) { Log.warn('player', 'HLS ' + d.details + '; resuming loading'); try { h.startLoad(); } catch (e) {} return; }
       }
       // A response code of 0 is a request the browser blocked (CORS), not the provider failing.

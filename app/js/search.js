@@ -4,6 +4,11 @@ var Search = (function () {
   'use strict';
   var $ = U.$, L = Library;
   var input, vl, chipBox, zone = 'input', built = false, filter = 'all';
+  /* Results as rows of cards (Settings > Appearance > Search, discussion #438): searchrows.js draws them in rowsEl and
+     sr moves around them; the list (vl) still holds the same results underneath, so picking and coming back work
+     the same either way.  sr is null while the list shows (nothing typed, nothing found, or the setting off). */
+  var listEl, rowsEl, sr = null;
+  function rowsOn() { return !!(Store.settings && Store.settings.searchRows) && typeof SearchRows !== 'undefined'; }
   var ALL_FILTERS = [['all', 'Everything'], ['now', 'On now'], ['later', 'Coming up'], ['replay', 'Replays'], ['channels', 'Channels'], ['movies', 'Movies'], ['shows', 'Shows']];
   /* What Search looks through (Settings > Appearance > Search, discussion #277): channels and the guide, movies, shows.
      The filters for what's off are left out. */
@@ -160,6 +165,7 @@ var Search = (function () {
       chipBox.appendChild(b);
     });
   }
+  // Draws Search once: the box to type in, the filter chips, the results' list and the place for their rows of cards.
   function build() {
     var v = $('viewSearch');
     v.innerHTML = '';
@@ -170,8 +176,10 @@ var Search = (function () {
     chipBox = U.el('div', 'search-chips');
     chips();
     wrap.appendChild(chipBox);
-    var list = U.el('div', 'vlist search-list');
+    var list = listEl = U.el('div', 'vlist search-list');
     wrap.appendChild(list);
+    rowsEl = U.el('div', 'search-rows hidden');
+    wrap.appendChild(rowsEl);
     v.appendChild(wrap);
     vl = new VList(list, { render: render, empty: 'Type a channel, a programme, a movie or show, an actor or a team.', visible: 9,
       onHover: function () { if (zone !== 'list') { zone = 'list'; paint(); } }, onClick: function () { UI.press('ok'); } });
@@ -192,7 +200,39 @@ var Search = (function () {
       }
     }
     vl.empty = 'Type a channel, a programme, a movie or show, an actor or a team.';
-    vl.setItems(items, 0);
+    show(items, 0, false);
+  }
+  /* The results in the list, or as rows of cards when Settings asks for them (asRows: typed results, not the past
+     searches before anything is typed).  keep: the item to keep the focus on. */
+  function show(items, sel, asRows, keep) {
+    vl.setItems(items, sel);
+    var rows = asRows && rowsOn() && items.some(function (it) { return !it.head && !it.hist; });
+    sr = rows ? SearchRows.make(rowsEl, items, { describe: describe, keep: keep, title: filterName(), onClick: function (it) { zone = 'list'; paint(); activate(it); } }) : null;
+    if (!rows && rowsEl) rowsEl.innerHTML = '';
+    rowsEl.classList.toggle('hidden', !rows);
+    listEl.classList.toggle('hidden', !!rows);
+    if (sr) sr.setActive(zone === 'list');
+  }
+  function filterName() { var f = FILTERS.filter(function (x) { return x[0] === filter; })[0]; return f ? I18n.t(f[1]) : ''; }
+  // The focused result, in the rows or the list.
+  function current() { return sr ? sr.current() : vl.current(); }
+  /* How a result looks as a card (searchrows.js): a movie's or show's poster, else the channel's logo; its title, and
+     under it the year and rating, when it's on and where, or what's on the channel now; a tag in the corner. */
+  function describe(it) {
+    var now = Date.now();
+    if (it.v) {
+      var v = it.v, rt = Math.round(parseFloat(v.rating) * 10) / 10;
+      return { pic: v.cover || '', title: v.name, sub: [v.year, rt > 0 ? '★ ' + rt : ''].filter(Boolean).join(' · '), tag: v.q || '' };
+    }
+    var c = it.c, lg = c.logo || Epg.icon(Epg.epgId(c)) || '';
+    if (it.raw) return { pic: lg, title: it.raw, sub: L.name(c), tag: I18n.t('in the name') };
+    if (it.p) {
+      var p = it.p, on = p.s <= now && p.e > now;
+      return { pic: lg, title: p.t, sub: (on ? I18n.t('{n} min left', { n: Math.max(1, Math.round((p.e - now) / 60000)) }) : U.day(p.s) + ' ' + U.hhmm(p.s)) + ' · ' + L.name(c),
+        tag: I18n.t(on ? 'on now' : p.e <= now ? 'replay' : hasReminder(c, p) ? 'reminder set' : 'upcoming'), live: on, prog: on && p.e > p.s ? Math.round(100 * (now - p.s) / (p.e - p.s)) : 0 };
+    }
+    var nn = Epg.nowNext ? Epg.nowNext(c) : null, nw = nn && nn.now && !nn.now.up && !nn.now.ended ? nn.now : null;
+    return { pic: lg, title: L.name(c), sub: nw ? nw.t : L.groupName(c.g) };
   }
 
   function setFilter(f) { filter = f; paintChips(); if (input.value.trim().length >= 2) run(); }
@@ -315,18 +355,18 @@ var Search = (function () {
     vl.empty = filter === 'channels' ? 'No channel has that name.' :
       vodOnly ? (vst === 'loading' ? 'Loading your movies and shows…' : vst === 'none' ? 'This provider has no movies or shows.' : filter === 'shows' ? 'No show has that name.' : 'No movie has that name.') :
       (Epg.xml ? 'Nothing found.  Programmes are searchable once the guide has loaded them.' : 'Nothing found.  Programmes are searchable once the guide has loaded them (add an XMLTV guide in Settings > Guide to search every channel).');
-    vl.setItems(out, 0);
+    show(out, 0, true);
     if (zone === 'list' && !out.length) { zone = 'chips'; paint(); }
     if (filter !== 'channels' && !vodOnly && on('live')) inDescriptions(q, out);
   }
   // Which part of the results an item goes under: on now, a channel, coming up, a movie or show, or a replay.
-  function partOf(it, now) {
-    if (it.v) return 'vod';
+  function partOf(it, now, split) {
+    if (it.v) return split ? (it.vkind === 'series' ? 'shows' : 'movies') : 'vod';
     if (it.p) return it.p.s <= now && it.p.e > now ? 'now' : it.p.s > now ? 'later' : 'replay';
     return 'channels';
   }
-  var PART_NAME = { now: 'On now', channels: 'Channels', later: 'Coming up', vod: 'Movies and shows', replay: 'Replays' };
-  var PART_ORDER = ['now', 'channels', 'later', 'vod', 'replay'];
+  var PART_NAME = { now: 'On now', channels: 'Channels', later: 'Coming up', vod: 'Movies and shows', movies: 'Movies', shows: 'Shows', replay: 'Replays' };
+  var PART_ORDER = ['now', 'channels', 'later', 'vod', 'movies', 'shows', 'replay'];
   // How many results each filter chip has, from an Everything search.
   var counts = null, countsQ = '';
   function countOf(out, now) {
@@ -336,10 +376,10 @@ var Search = (function () {
   }
   /* Everything's results in parts, each under a heading: the parts in the order of their best match (an exact title
      still comes first), then On now, Channels, Coming up, Movies and shows, Replays; within a part, the order as
-     ranked.  Only when there is more than one part. */
+     ranked.  Only when there is more than one part.  As rows of cards, movies and shows each get their own. */
   function grouped(out, now) {
-    var parts = {}, first = {};
-    out.forEach(function (it, i) { var p = partOf(it, now); if (!parts[p]) { parts[p] = []; first[p] = i; } parts[p].push(it); });
+    var parts = {}, first = {}, split = rowsOn();
+    out.forEach(function (it, i) { var p = partOf(it, now, split); if (!parts[p]) { parts[p] = []; first[p] = i; } parts[p].push(it); });
     var keys = Object.keys(parts);
     if (keys.length < 2) return out;
     keys.sort(function (a, b) { return Math.min(first[a], 6) - Math.min(first[b], 6) || PART_ORDER.indexOf(a) - PART_ORDER.indexOf(b); });
@@ -376,11 +416,11 @@ var Search = (function () {
       // On now first, then the next ones, then replays (newest first).
       var rank = function (x) { return x.on ? 0 : x.p.s > now ? 1 : 2; };
       more.sort(function (a, b) { return rank(a) - rank(b) || (rank(a) === 2 ? b.p.s - a.p.s : a.p.s - b.p.s); });
-      var keep = vl.sel;
+      var keep = vl.sel, keepIt = current();
       var found = more.slice(0, 150).map(function (x) { return { c: x.c, p: x.p, inDesc: snippet(x.d, q) }; });
       // Under their own heading when the results are in parts.
       if (shown.some(function (it) { return it.head; })) found.unshift({ head: I18n.t('In the description'), count: String(found.length) });
-      vl.setItems(shown.concat(found), Math.max(0, keep));
+      show(shown.concat(found), Math.max(0, keep), true, keepIt);
       if (zone === 'chips' && !shown.length) paint();
     });
   }
@@ -413,6 +453,7 @@ var Search = (function () {
   function activate(it) {
     if (it.hist) { input.value = it.hist; run(); return; }
     picked = vl.items.indexOf(it);
+    if (sr) vl.sel = picked;
     remember(input.value.trim());
     if (it.v) { Vod.openItem({ it: it.v, kind: it.vkind }); return; }
     var c = it.c, p = it.p, now = Date.now();
@@ -443,6 +484,7 @@ var Search = (function () {
   }
   function paint() {
     vl.setActive(zone === 'list'); input.classList.toggle('focus', zone === 'input');
+    if (sr) sr.setActive(zone === 'list');
     paintChips();
     if (zone === 'input' && !onBox()) input.focus(); else input.blur();
     hints();
@@ -458,7 +500,7 @@ var Search = (function () {
   }
   window.addEventListener('tivibro-keyboard-gone', function () { if (document.activeElement === input) input.blur(); });
   function hints() {
-    var it = zone === 'list' && vl.current(), now = Date.now(), ok = 'OK  type';
+    var it = zone === 'list' && current(), now = Date.now(), ok = 'OK  type';
     if (zone === 'chips') ok = '◀ ▶  what to show';
     else if (it && it.hist) ok = 'OK  search again';
     else if (it && it.p && it.p.s > now) ok = hasReminder(it.c, it.p) ? 'OK  cancel the reminder' : 'OK  remind me';
@@ -481,7 +523,7 @@ var Search = (function () {
     /* The channel playing in the corner (views.js pip): Hold OK on the filters (or a past search) goes back to
        it in fullscreen.  Not in the box: OK there types (the TV keyboard), and on a channel or programme
        result Hold OK stays its options. */
-    if (a === 'hold' && Views.pipOn && (zone !== 'list' || !(vl.current() && vl.current().c))) { Views.pipFull(); return true; }
+    if (a === 'hold' && Views.pipOn && (zone !== 'list' || !(current() && current().c))) { Views.pipFull(); return true; }
     if (zone === 'input') {
       if (a === 'down' || a === 'submit') { zone = 'chips'; paint(); }
       else if (a === 'up') { input.blur(); Views.tabBar(function () { UI.setHandler(keys); zone = 'input'; paint(); }); }
@@ -496,12 +538,14 @@ var Search = (function () {
       else if (a === 'up' || a === 'back') { zone = 'input'; paint(); }
       return true;
     }
+    // The rows: ◀ ▶ along a row, ▲ ▼ between rows, ▲ on the top row back to the filters.
+    if (sr && /^(left|right|up|down|chup|chdown)$/.test(a)) { if (!sr.move(a) && a === 'up') { zone = 'chips'; paint(); } else hints(); return true; }
     if (a === 'up') { if (!vl.move(-1)) { zone = 'chips'; paint(); } else hints(); }
     else if (a === 'down') { vl.move(1); hints(); }
     else if (a === 'chup') { vl.page(-1); hints(); }
     else if (a === 'chdown') { vl.page(1); hints(); }
-    else if (a === 'ok') { var it = vl.current(); if (it) activate(it); }
-    else if (a === 'red' || a === 'hold') { var x = vl.current(); if (x && x.c) Views.chanMenu(x.c, Views.group); else if (x && x.hist) histMenu(x.hist); }
+    else if (a === 'ok') { var it = current(); if (it) activate(it); }
+    else if (a === 'red' || a === 'hold') { var x = current(); if (x && x.c) Views.chanMenu(x.c, Views.group); else if (x && x.hist) histMenu(x.hist); }
     else if (a === 'back') { zone = 'chips'; paint(); }
     return true;
   }
@@ -518,7 +562,7 @@ var Search = (function () {
     if (!input.value) history(); else run();
     // Back to Search after watching something from it: on the results, at the one picked, not in the
     // keyboard again (issue #63).
-    if (typeof q !== 'string' && input.value && picked >= 0 && vl.items.length) { zone = 'list'; vl.select(Math.min(picked, vl.items.length - 1)); }
+    if (typeof q !== 'string' && input.value && picked >= 0 && vl.items.length) { zone = 'list'; vl.select(Math.min(picked, vl.items.length - 1)); if (sr) sr.focus(vl.items[Math.min(picked, vl.items.length - 1)]); }
     if (zone === 'list' && !vl.items.length) zone = 'chips';
     paint();
     // Movies and shows load in the background; results update when they arrive.
