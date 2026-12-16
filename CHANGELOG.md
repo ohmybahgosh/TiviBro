@@ -4,15 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] A Plex title plays the sound track Plex says**: now and then a film's Audio row said English while another language played.  The main cause: some LG TVs list a file's default track first, so a film whose file has English first and Turkish as its default played Turkish when English was picked, from Plex or the Audio row.  TiviBro now matches the track by its language, not its place in the list.  It also picks Plex's track when the file couldn't be checked first, and when the TV lists its tracks a moment after the picture starts.
-
-- **[All] Typing on the phone no longer fills a problem report's log** (issue #346): every key or letter sent from the phone app was a line of its own, so a report sent right after typing could hold nothing else.  The same thing from the phone in a row is now one line, with a count.
-
-## 0.6.0 (alpha 328, 2026-12-16)
+## 0.6.0 (alpha 329, 2026-12-16)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 328
+### New in alpha 329
+
+- **[All] A Plex title plays the sound track Plex says**: now and then a film's Audio row said English while another language played.  The main cause: some LG TVs list a file's default track first, so a film whose file has English first and Turkish as its default played Turkish when English was picked, from Plex or the Audio row.  TiviBro now matches the track by its language, not its place in the list.  It also picks Plex's track when the file couldn't be checked first, and when the TV lists its tracks a moment after the picture starts.
+- **[All] Typing on the phone no longer fills a problem report's log** (issue #346): every key or letter sent from the phone app was a line of its own, so a report sent right after typing could hold nothing else.  The same thing from the phone in a row is now one line, with a count.
+
+### In alpha 328
 
 - **[All] Search results as rows of cards** (discussion #438): turn on **Settings > Appearance > Search > Results as rows of cards** and each kind of result gets a row of its own (On now, Channels, Coming up, Movies, Shows, Replays), with posters for movies and shows and logos for channels and programmes.  ◀ ▶ moves along a row and ▲ ▼ between them; with one filter on, the results come as a grid.
 - **[All] Fewer closes while zapping with the audio converter on** (issue #435): with dialogue boost (or any sound the converter handles) on, quick zapping could start a new converter, and a check of the new channel, before the last ones had closed, which a TV short of memory couldn't take.  Now one starts only once the last one has gone, and checks of channels zapped past stop.
