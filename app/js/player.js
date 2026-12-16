@@ -1246,20 +1246,30 @@ var Player = (function () {
      French.  Counted among the file's playable tracks, checked by language. */
   function tvTrackFor(a, list) {
     var fl = (cur.probe && cur.probe.tracks) || [], bad = cur.badTracks || {};
-    if (!fl.length || list.length >= fl.length) return a;
-    var k = 0; for (var i = 0; i < a; i++) if (!bad[i]) k++;
+    if (!fl.length) return a;
     var want = U.lang((fl[a] && fl[a].lang) || '');
+    /* The whole list: the same place, unless that one is in another language.  The C2 lists the file's default track
+       first ("Now and Then": Turkish, the default, then English, where the file has English first), so track 1 was
+       the TV's Turkish while Plex said English.  Then the one of that language, the same of its kind as in the file. */
+    if (list.length >= fl.length) {
+      if (!want || !list[a] || !list[a].lang || U.lang(list[a].lang) === want) return a;
+      var nth = 0; for (var n = 0; n < a; n++) if (U.lang((fl[n] && fl[n].lang) || '') === want) nth++;
+      var same = list.filter(function (t) { return U.lang(t.lang || '') === want; });
+      return same.length ? list.indexOf(same[Math.min(nth, same.length - 1)]) : a;
+    }
+    var k = 0; for (var i = 0; i < a; i++) if (!bad[i]) k++;
     if (list[k] && (!want || !list[k].lang || U.lang(list[k].lang) === want)) return k;
     for (var j = 0; j < list.length; j++) if (want && U.lang(list[j].lang || '') === want) return j;
     return k < list.length ? k : a;
   }
   /* The TV's track for the one Plex has picked ({ i, n, lang, nth } from plexpage.js audioPick), when the file wasn't
-     probed (the converter not ready, or a far server slow to answer): by its place when the TV lists every track, else
-     the nth of its language.  null when the TV has nothing in that language. */
+     probed (the converter not ready, or a far server slow to answer): the nth of its language.  By place only when the
+     TV names no languages: the C2 lists the file's default track first ("Now and Then": Turkish, the default, then
+     English, where the file and Plex have English first).  null when nothing fits. */
   function plexTrack(list, pk) {
     if (!pk || !pk.exact) return null;
-    if (pk.n && list.length === pk.n && list[pk.i]) return list[pk.i];
-    var want = U.lang(pk.lang || '');
+    var want = U.lang(pk.lang || ''), named = list.some(function (t) { return U.lang(t.lang || t.label || ''); });
+    if (!named) return pk.n && list.length === pk.n && list[pk.i] ? list[pk.i] : null;
     if (!want) return null;
     var same = list.filter(function (t) { return U.lang(t.lang || t.label || '') === want; });
     return same[Math.min(pk.nth || 0, same.length - 1)] || null;
@@ -2810,7 +2820,7 @@ var Player = (function () {
   }
 
   return {
-    _test: { drmOf: drmOf, plexTrack: plexTrack, reconnect: function (why) { reconnect(token, why || 'test'); }, get holding() { return holding; }, get kind() { return st && st.kind; } },
+    _test: { drmOf: drmOf, plexTrack: plexTrack, tvTrackFor: function (a, list, probe) { var k = cur; cur = { probe: probe }; try { return tvTrackFor(a, list); } finally { cur = k; } }, reconnect: function (why) { reconnect(token, why || 'test'); }, get holding() { return holding; }, get kind() { return st && st.kind; } },
     PRESETS: PRESETS, memorySafe: memorySafe, lowMemory: lowMemory, get converting() { return !!(cur && cur.conv); }, vodHls: function (u) { return vodHls(u); }, get userPaused() { return !!(st && st.userPaused); }, get memSafe() { return memSafe() ? (typeof Store !== 'undefined' && Store.settings && Store.settings.memSafe === 'on' ? 'turned on in Settings' : safeWhy || (navigator.deviceMemory ? 'this TV has 1 GB of memory or less' : 'an HD or Full HD TV, with about 1 GB of memory')) : ''; }, bind: bind, play: play, _dashProtection: dashProtection, _licBody: licBody, _licUnwrap: licUnwrap, _hasKid: hasKid, _hlsOnly: function (c) { var k = cur; cur = c; try { return hlsOnly(); } finally { cur = k; } }, heardAudio: heardAudio, stop: stop, upgrade: upgrade, togglePause: togglePause, setPaused: setPaused, retryNow: retryNow, resync: resync, get syncBlock() { return cur && st && st.kind === 'native' && syncing() ? cur.syncWhy || 'it plays on the TV\'s own player' : ''; }, get startStatus() { return startStatus(); }, on: on,
     seek: seek, seekTo: seekTo, liveWindow: liveWindow, get tshift() { return !!(cur && cur.tshift); }, liveSeek: liveSeek, applyDisplay: applyDisplay, suspend: suspend, resume: resume,
     audioTracks: function () { return eng && eng.audio ? eng.audio() : []; }, describeTrack: describeTrack, fileAudio: fileAudio,

@@ -4,7 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] A Plex title plays the sound track Plex says**: now and then a film's Audio row said English while another language played.  That happened when the file couldn't be checked first (a far server slow to answer, or the audio converter not ready yet), or when the TV listed its tracks a moment after the picture started.  TiviBro now picks Plex's track itself in both cases.
+- **[All] A Plex title plays the sound track Plex says**: now and then a film's Audio row said English while another language played.  The main cause: some LG TVs list a file's default track first, so a film whose file has English first and Turkish as its default played Turkish when English was picked, from Plex or the Audio row.  TiviBro now matches the track by its language, not its place in the list.  It also picks Plex's track when the file couldn't be checked first, and when the TV lists its tracks a moment after the picture starts.
 
 - **[All] Typing on the phone no longer fills a problem report's log** (issue #346): every key or letter sent from the phone app was a line of its own, so a report sent right after typing could hold nothing else.  The same thing from the phone in a row is now one line, with a count.
 

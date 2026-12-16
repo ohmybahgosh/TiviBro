@@ -47,7 +47,7 @@ function setup(opts) {
     Store: { settings, edits: { display: {} }, saveEdits() {}, saveSettings() {} },
     Source: { streamUrl: ch => ch.url },
     Net: { wrap: u => u, active: false, ua: '' },
-    U: { clamp: (v, a, b) => Math.max(a, Math.min(b, v)), lang: (s) => ({ eng: 'en', en: 'en', english: 'en', spa: 'es', spanish: 'es', fre: 'fr' })[String(s || '').toLowerCase().split(/[ (]/)[0]] || '' },
+    U: { clamp: (v, a, b) => Math.max(a, Math.min(b, v)), lang: (s) => ({ eng: 'en', en: 'en', english: 'en', spa: 'es', spanish: 'es', fre: 'fr', tr: 'tr', tur: 'tr' })[String(s || '').toLowerCase().split(/[ (]/)[0]] || '' },
     Log: { info: (g, m) => logs.push(m), warn: (g, m) => logs.push(m), error: (g, m) => logs.push(m), debug() {}, state() {}, closing() {} },
     addEventListener: (t, f) => { winL[t] = f; }
   };
@@ -1152,9 +1152,14 @@ const pFar = (async () => {
 {
   const td = setup(), pt = td.P._test.plexTrack;
   const tv = [{ id: 0, label: 'Spanish', lang: 'spa' }, { id: 1, label: 'English', lang: 'eng' }, { id: 2, label: 'English commentary', lang: 'eng' }];
-  ok('Plex audio: by place when the TV lists every track', pt(tv, { exact: true, i: 2, n: 3, nth: 1, lang: 'eng' }).id === 2);
+  ok('Plex audio: the nth of its language', pt(tv, { exact: true, i: 2, n: 3, nth: 1, lang: 'eng' }).id === 2);
+  ok('Plex audio: the TV listing the default first, by language not place', pt([{ id: 0, label: 'tr', lang: 'tr' }, { id: 1, label: 'en', lang: 'en' }], { exact: true, i: 0, n: 2, nth: 0, lang: 'eng' }).id === 1);
+  ok('Plex audio: by place when the TV names no languages', pt([{ id: 0, label: 'Track 1' }, { id: 1, label: 'Track 2' }], { exact: true, i: 1, n: 2, nth: 0, lang: 'eng' }).id === 1);
   ok('Plex audio: the TV left one out, so by language', pt(tv.slice(1), { exact: true, i: 1, n: 4, nth: 0, lang: 'eng' }).id === 1);
   ok('Plex audio: by the label when the TV gives no language', pt([{ id: 0, label: 'Spanish' }, { id: 1, label: 'English 5.1' }], { exact: true, i: 1, n: 3, nth: 0, lang: 'eng' }).id === 1);
+  const tvf = td.P._test.tvTrackFor;
+  ok('file track 1 (English) on a TV that lists the default (Turkish) first', tvf(0, [{ id: 0, lang: 'tr' }, { id: 1, lang: 'en' }], { tracks: [{ lang: 'eng' }, { lang: 'tur' }] }) === 1);
+  ok('file track 2 kept where the TV has it in the same place', tvf(1, [{ id: 0, lang: 'en' }, { id: 1, lang: 'tr' }], { tracks: [{ lang: 'eng' }, { lang: 'tur' }] }) === 1);
   ok('Plex audio: nothing in that language, none', pt(tv, { exact: true, i: 0, n: 5, lang: 'fre' }) === null);
 }
 
