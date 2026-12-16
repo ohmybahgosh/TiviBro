@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Typing on the phone no longer fills a problem report's log** (issue #346): every key or letter sent from the phone app was a line of its own, so a report sent right after typing could hold nothing else.  The same thing from the phone in a row is now one line, with a count.
+
 ## 0.6.0 (alpha 328, 2026-12-16)
 
 Pre-release: expect rough edges, and keep a backup before installing.

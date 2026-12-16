@@ -100,7 +100,7 @@ var Phone = (function () {
     if (typeof Platform !== 'undefined' && Platform.wakeScreen && Platform.wakeScreen()) woke = true;
     if (woke && (c.type === 'key' || c.type === 'action')) { Log.info('phone', 'From ' + (c.from || 'a phone') + ': ' + (c.key || c.action) + ' took the screensaver away'); return; }
     try {
-      Log.info('phone', 'From ' + (c.from || 'a phone') + ': ' + c.type + ' ' + (c.key || c.action || c.k || c.text || ''));
+      fromPhone((c.from || 'a phone') + ': ' + c.type + ' ' + (c.key || c.action || c.k || c.text || ''));
       if (c.type === 'key') { UI.press(c.key); }
       else if (c.type === 'action') { if (UI.modalOpen) UI.close(); Views.runAction(c.action, Views.full ? 'player' : 'list'); }
       else if (c.type === 'play' && c.team) {
@@ -125,9 +125,21 @@ var Phone = (function () {
     } catch (e) { Log.warn('phone', 'Could not carry out ' + c.type + ': ' + (e && e.message)); }
   }
 
+  /* What the phone sent, in the log once for a run of the same thing (issue #346: typing on the phone sent "input" every
+     second or two, and a problem report's log was nothing but those lines, the player's own cut off).  The same line
+     again within a minute is counted, and the count is logged when something else comes. */
+  var lastFrom = { line: '', at: 0, n: 0 };
+  function fromPhone(line) {
+    var now = Date.now();
+    if (line === lastFrom.line && now - lastFrom.at < 60000) { lastFrom.n++; lastFrom.at = now; return; }
+    if (lastFrom.n) Log.info('phone', 'From ' + lastFrom.line + ' (' + (lastFrom.n + 1) + ' times)');
+    lastFrom = { line: line, at: now, n: 0 };
+    Log.info('phone', 'From ' + line);
+  }
+
   /* ---------- questions from the phone (POST /v1/ask) ---------- */
   function answer(c) {
-    Log.info('phone', 'From ' + (c.from || 'a phone') + ': ' + c.what);
+    fromPhone((c.from || 'a phone') + ': ' + c.what);
     Promise.resolve().then(function () {
       var fn = ASK[c.what];
       if (!fn) throw new Error('This TiviBro can\'t answer "' + c.what + '".  Update TiviBro on the TV.');
