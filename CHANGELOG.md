@@ -4,19 +4,18 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Soccer games drawn on a pitch**: in the MLS, Premier League, Champions League, LaLiga, Serie A, Bundesliga and Ligue 1, each team's shots show where they were taken: goals as stars, shots on target as dots, off target as rings, blocked as crosses, the newest circled.  It shows in the info panel, the guide's details, the Sports cards and a game's banner, and a game's page has every shot so far with the last few in words.
-
-- **[All] Baseball games drawn on a diamond**: the runners on base, the count and the outs, where the latest balls in play went and the last pitch's speed and type.  A game's page shows every ball in play on the field (home runs, hits and outs) and the latest at-bat's pitches in the strike zone.
-
-- **[All] Women's college basketball on Sports**: scores, game pages and the court with each team's makes and misses.  Its teams can't be followed in My teams yet.
-
-- **[All] College basketball games draw on a court too**: like the NBA and WNBA, each team's makes and misses on a court, in the info panel, the guide's details, the Sports cards and a game's page.  College and WNBA courts now have their own, shorter three-point line.
-
-## 0.6.0 (alpha 329, 2026-12-16)
+## 0.6.0 (alpha 330, 2026-12-16)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 329
+### New in alpha 330
+
+- **[All] Soccer games drawn on a pitch**: in the MLS, Premier League, Champions League, LaLiga, Serie A, Bundesliga and Ligue 1, each team's shots show where they were taken: goals as stars, shots on target as dots, off target as rings, blocked as crosses, the newest circled.  It shows in the info panel, the guide's details, the Sports cards and a game's banner, and a game's page has every shot so far with the last few in words.
+- **[All] Baseball games drawn on a diamond**: the runners on base, the count and the outs, where the latest balls in play went and the last pitch's speed and type.  A game's page shows every ball in play on the field (home runs, hits and outs) and the latest at-bat's pitches in the strike zone.
+- **[All] Women's college basketball on Sports**: scores, game pages and the court with each team's makes and misses.  Its teams can't be followed in My teams yet.
+- **[All] College basketball games draw on a court too**: like the NBA and WNBA, each team's makes and misses on a court, in the info panel, the guide's details, the Sports cards and a game's page.  College and WNBA courts now have their own, shorter three-point line.
+
+### In alpha 329
 
 - **[All] A Plex title plays the sound track Plex says**: now and then a film's Audio row said English while another language played.  The main cause: some LG TVs list a file's default track first, so a film whose file has English first and Turkish as its default played Turkish when English was picked, from Plex or the Audio row.  TiviBro now matches the track by its language, not its place in the list.  It also picks Plex's track when the file couldn't be checked first, and when the TV lists its tracks a moment after the picture starts.
 - **[All] Typing on the phone no longer fills a problem report's log** (issue #346): every key or letter sent from the phone app was a line of its own, so a report sent right after typing could hold nothing else.  The same thing from the phone in a row is now one line, with a count.
