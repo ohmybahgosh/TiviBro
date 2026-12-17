@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] The network helper no longer restarts over dropped connections** (issue #446): on older TVs, a provider or device dropping a connection the helper wasn't watching counted as a crash, and three in a minute restarted the helper mid-play.  They're logged as a warning now and don't count.
-
-## 0.6.0 (alpha 331, 2026-12-17)
+## 0.6.0 (alpha 332, 2026-12-17)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 331
+### New in alpha 332
+
+- **[LG webOS] The network helper no longer restarts over dropped connections** (issue #446): on older TVs, a provider or device dropping a connection the helper wasn't watching counted as a crash, and three in a minute restarted the helper mid-play.  They're logged as a warning now and don't count.
+
+### In alpha 331
 
 - **[All] Jellyfin's posters draw again** (issues #440 and #444): since the Plex edition badges, Jellyfin's rows and pages stopped drawing with an error, as Jellyfin's account had no editions to ask.  A test now checks the shared screens find everything they need in Jellyfin's account too.
 - **[Android TV] No error report when TiviBro closes after picture in picture** (issue #439): stopping the box's player as the app closed could throw, and was reported as an error.
