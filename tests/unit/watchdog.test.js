@@ -39,6 +39,14 @@ check('heap over 92 % for three checks: exits', () => {
   const s = make(); s.heap = 0.95; s.w.tick(); s.w.tick(); assert.strictEqual(s.exits.length, 0); s.w.tick(); assert.deepStrictEqual(s.exits, [1]);
 });
 global.setTimeout = realSet;
+// Connections the other side dropped (issue #446: read ECONNRESET on webOS 4) don't count toward a restart.
+check('dropped connections are not counted', () => {
+  const s = make(), reset = (c) => Object.assign(new Error('read ' + c), { code: c });
+  ['ECONNRESET', 'ETIMEDOUT', 'ECONNRESET', 'EPIPE'].forEach((c) => s.w.error(reset(c)));
+  assert.ok(!s.w.gone);
+  s.w.error(new Error('x')); s.w.error(new TypeError('y')); s.w.error(new Error('z'));
+  assert.ok(s.w.gone, 'other errors still count');
+});
 // The real /ping against a listening server and a closed port.
 const http = require('http');
 const srv = http.createServer((q, r) => { r.writeHead(q.url === '/ping' ? 200 : 404); r.end('{}'); }).listen(0, '127.0.0.1', () => {

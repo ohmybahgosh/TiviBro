@@ -12,7 +12,13 @@ var proxy = require('./proxy');
 var service = new Service('app.tivibro.tv.service');
 // Logged and carried on; several close together and the helper starts over (watchdog.js, issue #153).
 var watchdog = null;
-process.on('uncaughtException', function (e) { proxy.log({ lv: 'error', event: 'uncaught exception', e: e && (e.stack || e.message) }); if (watchdog) watchdog.error(e); });
+/* An error nothing caught: logged, and counted by the watchdog.  A connection the other side dropped is only a warning
+   (issue #446: Node 0.12 on webOS 4 throws read ECONNRESET from a socket with nobody listening). */
+process.on('uncaughtException', function (e) {
+  var dropped = e && /^(ECONNRESET|ETIMEDOUT|EPIPE|ECONNABORTED)$/.test(e.code || '');
+  proxy.log(dropped ? { lv: 'warn', event: 'connection dropped', e: e.message } : { lv: 'error', event: 'uncaught exception', e: e && (e.stack || e.message) });
+  if (watchdog) watchdog.error(e);
+});
 var crypto = require('crypto');
 var relay = null, port = 0, subs = 0, activity = null, idleTimer = null;
 // Only TiviBro may switch the web editor and the phone app connection (see proxy.js): it gets this with the start reply.

@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] The network helper no longer restarts over dropped connections** (issue #446): on older TVs, a provider or device dropping a connection the helper wasn't watching counted as a crash, and three in a minute restarted the helper mid-play.  They're logged as a warning now and don't count.
+
 ## 0.6.0 (alpha 331, 2026-12-17)
 
 Pre-release: expect rough edges, and keep a backup before installing.

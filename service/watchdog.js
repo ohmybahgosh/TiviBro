@@ -55,8 +55,12 @@ function create(o) {
       if (misses >= MISSES) quit('its relay did not answer for over a minute');
     });
   }
-  // An uncaught error: logged by service.js; several close together and the helper starts over.
-  function error() {
+  /* An uncaught error: logged by service.js; several close together and the helper starts over.  A connection the
+     other side dropped or let time out (read ECONNRESET on a socket nothing listened to, Node 0.12 on webOS 4, issue
+     #446) leaves nothing broken behind: it isn't counted, so three in a minute no longer restart the helper mid-play. */
+  var DROPPED = /^(ECONNRESET|ETIMEDOUT|EPIPE|ECONNABORTED)$/;
+  function error(e) {
+    if (e && DROPPED.test(e.code || '')) return;
     var now = Date.now();
     errors = errors.filter(function (t) { return now - t < ERROR_WINDOW; });
     errors.push(now);
