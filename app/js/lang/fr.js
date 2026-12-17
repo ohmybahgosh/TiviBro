@@ -3281,5 +3281,13 @@ I18n.add('fr', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Cette chaîne s'arrêtait sans cesse un instant : elle est désormais lue par le lecteur du téléviseur.  Pour changer : {k} > Lecteur…",
   "the channel's menu": "le menu de la chaîne",
   "Results as rows of cards": "Résultats en rangées de cartes",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Chaque type de résultat sur sa propre rangée : affiches pour les films et les séries, logos pour les chaînes et les programmes.  Désactivé, une seule liste."
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Chaque type de résultat sur sa propre rangée : affiches pour les films et les séries, logos pour les chaînes et les programmes.  Désactivé, une seule liste.",
+  "Balls in play and the last at-bat": "Balles en jeu et la dernière présence au bâton",
+  "Bottom {n}": "Fin de la {n}e",
+  "Out": "Retrait",
+  "Top {n}": "Début de la {n}e",
+  "{n} outs": ["{n} retrait", "{n} retraits"],
+  "{n} shots": ["{n} tir", "{n} tirs"],
+  "★ goal   ● on target   ○ off target   × blocked": "★ but   ● cadré   ○ non cadré   × contré",
+  "★ home run   ● hit   ○ out": "★ coup de circuit   ● coup sûr   ○ retrait"
 });

@@ -4119,5 +4119,13 @@ I18n.add('ru', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Этот канал то и дело ненадолго останавливался: теперь он идёт во встроенном плеере телевизора.  Чтобы изменить: {k} > Плеер…",
   "the channel's menu": "меню канала",
   "Results as rows of cards": "Результаты рядами карточек",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Каждый вид результатов в своём ряду: постеры для фильмов и сериалов, логотипы для каналов и передач.  Выключено: один список."
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Каждый вид результатов в своём ряду: постеры для фильмов и сериалов, логотипы для каналов и передач.  Выключено: один список.",
+  "Balls in play and the last at-bat": "Мячи в игре и последний выход на биту",
+  "Bottom {n}": "Низ {n}",
+  "Out": "Аут",
+  "Top {n}": "Верх {n}",
+  "{n} outs": ["{n} аут", "{n} аута", "{n} аутов"],
+  "{n} shots": ["{n} удар", "{n} удара", "{n} ударов"],
+  "★ goal   ● on target   ○ off target   × blocked": "★ гол   ● в створ   ○ мимо   × заблокирован",
+  "★ home run   ● hit   ○ out": "★ хоум-ран   ● хит   ○ аут"
 });

@@ -4039,5 +4039,13 @@ I18n.add('ar', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "كانت هذه القناة تتوقف للحظة مرارًا: ستعمل على مشغّل التلفاز من الآن.  لتغييره: {k} > المشغّل…",
   "the channel's menu": "قائمة القناة",
   "Results as rows of cards": "النتائج كصفوف من البطاقات",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "كل نوع من النتائج في صف خاص به: ملصقات للأفلام والمسلسلات، وشعارات للقنوات والبرامج.  عند الإيقاف، قائمة واحدة."
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "كل نوع من النتائج في صف خاص به: ملصقات للأفلام والمسلسلات، وشعارات للقنوات والبرامج.  عند الإيقاف، قائمة واحدة.",
+  "Balls in play and the last at-bat": "الكرات في اللعب وآخر دور ضرب",
+  "Bottom {n}": "أسفل {n}",
+  "Out": "إقصاء",
+  "Top {n}": "أعلى {n}",
+  "★ goal   ● on target   ○ off target   × blocked": "★ هدف   ● على المرمى   ○ خارج المرمى   × مصدودة",
+  "★ home run   ● hit   ○ out": "★ هوم ران   ● ضربة ناجحة   ○ إقصاء",
+  "{n} outs": ["{n} إقصاء", "{n} إقصاء", "{n} إقصاءان", "{n} إقصاءات", "{n} إقصاء", "{n} إقصاء"],
+  "{n} shots": ["{n} تسديدة", "{n} تسديدة", "{n} تسديدتان", "{n} تسديدات", "{n} تسديدة", "{n} تسديدة"]
 });

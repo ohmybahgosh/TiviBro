@@ -4039,5 +4039,13 @@ I18n.add('hi', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "यह चैनल बार-बार पल भर के लिए रुक रहा था: अब से यह टीवी के अपने प्लेयर पर चलेगा.  बदलने के लिए: {k} > प्लेयर…",
   "the channel's menu": "चैनल का मेन्यू",
   "Results as rows of cards": "नतीजे कार्ड की पंक्तियों में",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "हर तरह के नतीजे अपनी अलग पंक्ति में: फ़िल्मों और शो के पोस्टर, चैनलों और कार्यक्रमों के लोगो।  बंद होने पर, एक ही सूची।"
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "हर तरह के नतीजे अपनी अलग पंक्ति में: फ़िल्मों और शो के पोस्टर, चैनलों और कार्यक्रमों के लोगो।  बंद होने पर, एक ही सूची।",
+  "Balls in play and the last at-bat": "खेल में गेंदें और आख़िरी बल्लेबाज़ी",
+  "Bottom {n}": "{n} का निचला हिस्सा",
+  "Out": "आउट",
+  "Top {n}": "{n} का ऊपरी हिस्सा",
+  "{n} outs": ["{n} आउट", "{n} आउट"],
+  "{n} shots": ["{n} शॉट", "{n} शॉट"],
+  "★ goal   ● on target   ○ off target   × blocked": "★ गोल   ● निशाने पर   ○ निशाने से बाहर   × रोका गया",
+  "★ home run   ● hit   ○ out": "★ होम रन   ● हिट   ○ आउट"
 });

@@ -76,7 +76,7 @@ var SportsLive = (function () {
   }
 
   /* ---------- alerts for your teams ---------- */
-  var LATE = { nfl: [4, 300, 8], ncaaf: [4, 300, 8], nba: [4, 180, 6], wnba: [4, 180, 6], ncaab: [2, 180, 6], nhl: [3, 300, 1], mlb: [9, 0, 2], mls: [2, 0, 1], epl: [2, 0, 1], ucl: [2, 0, 1], laliga: [2, 0, 1], seriea: [2, 0, 1], bundesliga: [2, 0, 1], ligue1: [2, 0, 1] };
+  var LATE = { nfl: [4, 300, 8], ncaaf: [4, 300, 8], nba: [4, 180, 6], wnba: [4, 180, 6], ncaab: [2, 180, 6], ncaaw: [4, 180, 6], nhl: [3, 300, 1], mlb: [9, 0, 2], mls: [2, 0, 1], epl: [2, 0, 1], ucl: [2, 0, 1], laliga: [2, 0, 1], seriea: [2, 0, 1], bundesliga: [2, 0, 1], ligue1: [2, 0, 1] };
   function secs(clock) { var m = /^(\d+):(\d+)/.exec(clock || ''); return m ? +m[1] * 60 + +m[2] : /^\d+(\.\d+)?$/.test(clock || '') ? +clock : 9999; }
   // Close and nearly over: the last period with little time left (soccer: the 80th minute on), a small margin.
   function close(g) {
@@ -173,7 +173,7 @@ var SportsLive = (function () {
     var nn = Epg.nowNext(Views.playing), g = nn && nn.now ? Field.gameFor(Views.playing, nn.now) : null;
     var lg = g && Sports.league(g.lg);
     if (g && g.state === 'in' && lg && /^football\//.test(lg.path || '')) Sports.refreshToday([g.lg], false);
-    // Hockey and basketball: the score from the league's board and the shots from the game's summary (arena.js).
+    // Hockey, basketball, soccer and baseball: the score from the league's board and the plays from the game's summary (arena.js).
     if (g && g.state === 'in' && typeof Arena !== 'undefined' && Arena.kind(g)) { Sports.refreshToday([g.lg], false); Arena.want(g); }
   }
   function tick() {

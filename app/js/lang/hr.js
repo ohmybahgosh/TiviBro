@@ -4039,5 +4039,13 @@ I18n.add('hr', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Ovaj kanal je stalno zastajkivao: od sada se reproducira na vlastitom playeru televizora.  Za promjenu: {k} > Player…",
   "the channel's menu": "izbornik kanala",
   "Results as rows of cards": "Rezultati u redovima kartica",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Svaka vrsta rezultata u svom redu: plakati za filmove i serije, logotipi za kanale i emisije.  Isključeno: jedan popis."
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Svaka vrsta rezultata u svom redu: plakati za filmove i serije, logotipi za kanale i emisije.  Isključeno: jedan popis.",
+  "Balls in play and the last at-bat": "Lopte u igri i zadnji nastup na udaraču",
+  "Bottom {n}": "Dno {n}.",
+  "Out": "Aut",
+  "Top {n}": "Vrh {n}.",
+  "{n} outs": ["{n} aut", "{n} auta", "{n} auta"],
+  "{n} shots": ["{n} udarac", "{n} udarca", "{n} udaraca"],
+  "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● u okvir   ○ pored   × blokiran",
+  "★ home run   ● hit   ○ out": "★ home run   ● udarac   ○ aut"
 });

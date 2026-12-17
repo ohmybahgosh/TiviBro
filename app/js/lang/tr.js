@@ -4052,5 +4052,13 @@ I18n.add('tr', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Bu kanal sürekli bir an duruyordu: bundan sonra televizyonun kendi oynatıcısında oynar.  Değiştirmek için: {k} > Oynatıcı…",
   "the channel's menu": "kanalın menüsü",
   "Results as rows of cards": "Sonuçlar kart sıraları hâlinde",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Her sonuç türü kendi sırasında: filmler ve diziler için afişler, kanallar ve programlar için logolar.  Kapalıyken tek liste."
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Her sonuç türü kendi sırasında: filmler ve diziler için afişler, kanallar ve programlar için logolar.  Kapalıyken tek liste.",
+  "Balls in play and the last at-bat": "Oyundaki toplar ve son vuruş sırası",
+  "Bottom {n}": "{n}. devre sonu",
+  "Out": "Aut",
+  "Top {n}": "{n}. devre başı",
+  "{n} outs": ["{n} aut", "{n} aut"],
+  "{n} shots": ["{n} şut", "{n} şut"],
+  "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● isabetli   ○ isabetsiz   × engellendi",
+  "★ home run   ● hit   ○ out": "★ home run   ● isabet   ○ aut"
 });

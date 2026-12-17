@@ -4625,5 +4625,13 @@ I18n.add('pt-BR', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Este canal ficava parando por um instante: daqui em diante ele toca no player da própria TV.  Para mudar: {k} > Player…",
   "the channel's menu": "o menu do canal",
   "Results as rows of cards": "Resultados em fileiras de cartões",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Cada tipo de resultado em uma fileira própria: pôsteres para filmes e séries, logos para canais e programas.  Desligado, uma lista só."
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Cada tipo de resultado em uma fileira própria: pôsteres para filmes e séries, logos para canais e programas.  Desligado, uma lista só.",
+  "Balls in play and the last at-bat": "Bolas em jogo e a última vez ao bastão",
+  "Bottom {n}": "Fim da {n}ª",
+  "Out": "Out",
+  "Top {n}": "Início da {n}ª",
+  "{n} outs": ["{n} out", "{n} outs"],
+  "{n} shots": ["{n} chute", "{n} chutes"],
+  "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● no alvo   ○ para fora   × bloqueado",
+  "★ home run   ● hit   ○ out": "★ home run   ● rebatida   ○ out"
 });

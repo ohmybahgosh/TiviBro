@@ -26,6 +26,8 @@ var Sports = (function () {
     { id: 'nba', name: 'NBA', path: 'basketball/nba', team: 'nba' },
     { id: 'ncaab', name: 'College basketball', short: 'NCAAB', path: 'basketball/mens-college-basketball', team: 'ncaab' },
     { id: 'wnba', name: 'WNBA', path: 'basketball/wnba', team: 'wnba' },
+    // Scores, game pages and the court; its schools aren't in My teams (their men's teams are).
+    { id: 'ncaaw', name: 'Women\'s college basketball', short: 'NCAAW', path: 'basketball/womens-college-basketball' },
     { id: 'nhl', name: 'NHL', path: 'hockey/nhl', team: 'nhl' },
     { id: 'mlb', name: 'MLB', path: 'baseball/mlb', team: 'mlb' },
     { id: 'mls', name: 'MLS', path: 'soccer/usa.1', team: 'mls' },
@@ -135,7 +137,14 @@ var Sports = (function () {
     return { id: String(e.id), lg: lg.id, s: Date.parse(e.date || c.date) || 0, state: ty.state || 'pre', done: !!ty.completed, tbd: c.timeValid === false,
       detail: ty.shortDetail || ty.detail || '', clock: st.displayClock || '', period: st.period || 0, name: e.name || e.shortName || '',
       teams: teams, nets: nets, venue: c.venue && c.venue.fullName || '', note: (c.notes || [])[0] && c.notes[0].headline || '',
-      sit: ty.state === 'in' ? situation(lg, c, teams) : null };
+      sit: ty.state === 'in' ? situation(lg, c, teams) : null, bb: ty.state === 'in' ? bases(lg, c) : null };
+  }
+  /* A baseball game being played, as the scoreboard has it: the bases taken, outs, balls and strikes ({ on, outs, b, s,
+     w: when read }), so the diamond is up to date between game summaries.  ESPN gives each base as true or a runner. */
+  function bases(lg, c) {
+    var s = c.situation;
+    if (!s || lg.path !== 'baseball/mlb' || s.outs == null) return null;
+    return { on: [!!s.onFirst, !!s.onSecond, !!s.onThird], outs: +s.outs || 0, b: +s.balls || 0, s: +s.strikes || 0, w: Date.now() };
   }
   /* A race weekend (Formula 1, discussion #200): ESPN's event holds each session (practice, qualifying, the sprint,
      the race) as a competition of its own, with its time, state and broadcasters.  One item per session, so the
@@ -197,7 +206,7 @@ var Sports = (function () {
     /* College: every top-division game, not only ESPN's pick.  Without groups, today's college football board held
        only ranked and featured games (an unranked Big Ten game was missing from My teams), and college basketball's
        one game.  groups 80 is FBS football, 50 is Division I basketball. */
-    var college = lg.id === 'ncaaf' ? '&groups=80&limit=200' : lg.id === 'ncaab' ? '&groups=50&limit=200' : '';
+    var college = lg.id === 'ncaaf' ? '&groups=80&limit=200' : lg.id === 'ncaab' || lg.id === 'ncaaw' ? '&groups=50&limit=200' : '';
     var url = lg.header ? 'https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=' + lg.header + '&lang=en&region=us'
       : BASE + lg.path + '/scoreboard' + ((today ? '' : '?dates=' + key) + college).replace(/^&/, '?');
     busy[bk] = fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); }).then(function (j) {
@@ -309,15 +318,19 @@ var Sports = (function () {
       return v;
     }, function (e) { if (typeof Log !== 'undefined') Log.warn('sports', 'Game page not loaded: ' + (e && e.message)); return c ? c.v : null; });
   }
-  /* The leagues whose plays ESPN places on the ice or the court (arena.js draws them): a hockey rink, a basketball
-     court.  Their game summary carries a position for each shot.  College basketball places them the same way. */
-  var ARENA = { nhl: 'rink', nba: 'court', wnba: 'court', ncaab: 'court' };
+  /* The leagues whose plays ESPN places (arena.js draws them): a hockey rink, a basketball court, a soccer pitch (every
+     shot, from the game's commentary) and a baseball diamond (where each ball in play went, each pitch, and the bases
+     and count from the latest play).  College basketball places its shots as the NBA does. */
+  var ARENA = { nhl: 'rink', nba: 'court', wnba: 'court', ncaab: 'court', ncaaw: 'court', mlb: 'diamond',
+    mls: 'pitch', epl: 'pitch', ucl: 'pitch', laliga: 'pitch', seriea: 'pitch', bundesliga: 'pitch', ligue1: 'pitch' };
   /* A summary's shots, oldest first, the last 300: k 'goal', 'shot' or 'miss' on a rink (x -100..100 along it, y
      -42.5..42.5 across, feet from centre ice), or made and v (points) on a court (x 0..50 across, y feet from the
      baseline the team attacks); h the home team's, p the period, c its clock, t ESPN's words, w when it happened (for
      the delay to the picture), pp a power play's words.  Free throws are left out: the NBA gives them no place, college
      games put them under the basket. */
   function readPlays(j, kind, comp) {
+    if (kind === 'pitch') return pitchPlays(j, comp);
+    if (kind === 'diamond') return diamondPlays(j);
     var home = {};
     (comp.competitors || []).forEach(function (t) { if (t.team) home[String(t.team.id)] = t.homeAway === 'home'; });
     var out = [];
@@ -343,6 +356,61 @@ var Sports = (function () {
       out.push(o);
     });
     return out.slice(-300);
+  }
+  /* A soccer game's shots from its commentary, oldest first: k 'goal', 'on' (on target, or off the woodwork), 'off' or
+     'blocked'; x 0..100 along the pitch toward the goal the team attacks, y 0..100 across; h, p, c (the minute), t, w
+     as readPlays.  Commentary names a team only by its name.  The game's key events (its goals) when there's none. */
+  var SHOT_KIND = { 'Goal': 'goal', 'Goal - Header': 'goal', 'Goal - Free-kick': 'goal', 'Goal - Volley': 'goal', 'Penalty - Scored': 'goal', 'Own Goal': 'goal',
+    'Shot On Target': 'on', 'Shot Hit Woodwork': 'on', 'Penalty - Saved': 'on', 'Shot Off Target': 'off', 'Penalty - Missed': 'off', 'Shot Blocked': 'blocked' };
+  function pitchPlays(j, comp) {
+    var home = {};
+    (comp.competitors || []).forEach(function (t) { if (t.team) { home[String(t.team.id)] = t.homeAway === 'home'; home['n:' + t.team.displayName] = t.homeAway === 'home'; } });
+    var src = (j.commentary || []).map(function (x) { return x.play; }).filter(Boolean);
+    if (!src.length) src = j.keyEvents || [];
+    var out = [];
+    src.forEach(function (p) {
+      var ty = p.type && p.type.text || '', k = SHOT_KIND[ty] || (/^Goal\b/.test(ty) ? 'goal' : '');
+      var tm = p.team ? (p.team.id != null && String(p.team.id) in home ? String(p.team.id) : 'n:' + p.team.displayName) : '';
+      if (!k || !(tm in home) || p.fieldPositionX == null || p.fieldPositionY == null) return;
+      // An own goal is put in by the other side, at the goal it defends: drawn as the scoring team's goal.
+      var x = +p.fieldPositionX, y = +p.fieldPositionY;
+      if (!(x >= 0 && x <= 100 && y >= 0 && y <= 100)) return;
+      out.push({ h: home[tm], x: x, y: y, k: k, p: p.period && +p.period.number || 0, c: p.clock && p.clock.displayValue || '', t: String(p.text || p.shortText || ''), w: Date.parse(p.wallclock || '') || 0 });
+    });
+    return out.slice(-300);
+  }
+  /* A baseball game's balls in play and pitches, oldest first: k 'hr', 'hit' or 'out' with x, y where the ball went
+     (Gameday's field: home plate near 125, 200, about 2.5 ft to a unit), or k 'pitch' with x, y where it crossed (the
+     strike zone near 88..146 across, 152..194 down), r its result (ball, strike, foul, play), sp its speed and pt its
+     type.  Each carries st, the game after it: on (1st, 2nd, 3rd taken), outs, b and s (the count).  h is the team
+     batting, ab its at-bat.  The newest 300 pitches and every ball in play. */
+  function diamondPlays(j) {
+    var out = [], nPitch = 0, st = null, bip = null;
+    (j.plays || []).forEach(function (p) {
+      var ty = p.type && p.type.text || '', top = p.period && p.period.type === 'Top', w = Date.parse(p.wallclock || '') || 0, t = String(p.text || '');
+      if (!/^(Start|End) Inning/.test(ty) && p.outs != null) {
+        var rc = p.resultCount || p.pitchCount || {};
+        st = { on: [!!p.onFirst, !!p.onSecond, !!p.onThird], outs: +p.outs || 0, b: +rc.balls || 0, s: +rc.strikes || 0 };
+      }
+      var o = { h: !top, p: p.period && +p.period.number || 0, top: top, t: t, w: w, ab: p.atBatId || '', st: st };
+      // A hit's own words come in a row after its pitch ("Antonacci doubled to center."): they replace the result's name.
+      if (ty === 'Play Result' && bip && bip.ab === o.ab && t) { bip.t = t; bip.st = st; return; }
+      if (!/^Pitch \d/.test(t) || !p.pitchCoordinate) return;
+      o.r = /Ball In Play/.test(t) ? 'play' : /^Ball|Automatic Ball/.test(ty) ? 'ball' : /^Foul/.test(ty) && !/Out/.test(ty) ? 'foul' : /^Strike/.test(ty) ? 'strike' : '';
+      if (!o.r) return;
+      o.k = 'pitch'; o.x = +p.pitchCoordinate.x; o.y = +p.pitchCoordinate.y; o.sp = +p.pitchVelocity || 0; o.pt = p.pitchType && p.pitchType.text || ''; o.n = +p.atBatPitchNumber || 0;
+      nPitch++; out.push(o);
+      /* The ball in play: where it went, a home run, a hit or an out by the pitch's result ("Double", "Fly Out"), named
+         by it until the words come. */
+      var hc = p.hitCoordinate;
+      if (o.r === 'play' && hc && +hc.x > 0 && +hc.y > 0) {
+        bip = { k: /^Home Run/.test(ty) ? 'hr' : /^(Single|Double|Triple|Ground Rule)/.test(ty) ? 'hit' : 'out', h: o.h, x: +hc.x, y: +hc.y, p: o.p, top: top, t: ty, w: w, ab: o.ab, st: st };
+        out.push(bip);
+      }
+    });
+    // The oldest pitches past 300 go; balls in play stay.
+    var drop = Math.max(0, nPitch - 300);
+    return out.filter(function (x) { return x.k !== 'pitch' || drop-- <= 0; });
   }
   // The shots kept for game g (summary()), or null when none were read; and reading them again when they're old.
   function plays(g) { var c = g && sums[g.id]; return c && c.v && c.v.plays || null; }
@@ -483,7 +551,7 @@ var Sports = (function () {
           one with a team from the station's own city ("CBS | DETROIT"), else the game another copy of the same
           station names then (borrowed), else none, never a guess. */
   var LISTING = [[/\bnfl\b/, 'nfl'], [/\b(college|ncaa) football\b|\bncaaf\b|\bcfb\b/, 'ncaaf'], [/\bwnba\b/, 'wnba'], [/\bnba\b/, 'nba'],
-    [/\b(college|ncaa|men'?s college) basketball\b|\bncaab\b/, 'ncaab'], [/\bnhl\b/, 'nhl'], [/\bmlb\b/, 'mlb'], [/\bmls\b/, 'mls'], [/\bpremier league\b/, 'epl'], [/\bchampions league\b/, 'ucl'],
+    [/\bwomen'?s (college|ncaa) basketball\b|\bncaaw\b|\bwcbb\b/, 'ncaaw'], [/\b(college|ncaa|men'?s college) basketball\b|\bncaab\b/, 'ncaab'], [/\bnhl\b/, 'nhl'], [/\bmlb\b/, 'mlb'], [/\bmls\b/, 'mls'], [/\bpremier league\b/, 'epl'], [/\bchampions league\b/, 'ucl'],
     [/\bla ?liga\b/, 'laliga'], [/\bserie a\b/, 'seriea'], [/\bbundesliga\b/, 'bundesliga'], [/\bligue 1\b/, 'ligue1']];
   // A title that names only its league ("NFL Football", "Live: NBA Basketball", "College Football 2026"): the league id, else ''.
   function listingLeague(t) {

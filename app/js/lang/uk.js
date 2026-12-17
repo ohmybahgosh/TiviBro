@@ -4039,5 +4039,13 @@ I18n.add('uk', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Цей канал раз у раз ненадовго зупинявся: тепер він грає у вбудованому плеєрі телевізора.  Щоб змінити: {k} > Плеєр…",
   "the channel's menu": "меню каналу",
   "Results as rows of cards": "Результати рядами карток",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Кожен вид результатів у своєму ряду: постери для фільмів і серіалів, логотипи для каналів і передач.  Вимкнено: один список."
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Кожен вид результатів у своєму ряду: постери для фільмів і серіалів, логотипи для каналів і передач.  Вимкнено: один список.",
+  "Balls in play and the last at-bat": "М'ячі в грі та останній вихід на биту",
+  "Bottom {n}": "Низ {n}",
+  "Out": "Аут",
+  "Top {n}": "Верх {n}",
+  "{n} outs": ["{n} аут", "{n} аути", "{n} аутів"],
+  "{n} shots": ["{n} удар", "{n} удари", "{n} ударів"],
+  "★ goal   ● on target   ○ off target   × blocked": "★ гол   ● у площину   ○ повз   × заблоковано",
+  "★ home run   ● hit   ○ out": "★ хоум-ран   ● хіт   ○ аут"
 });

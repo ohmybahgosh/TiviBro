@@ -32,6 +32,22 @@ const cb = read('espn-ncaab-summary-plays.json'), cs = Sports._readSummary(cb, S
 ok('college court: shots read', cs && cs.length > 30, cs && cs.length);
 ok('college court: free throws left out', !cs.some(p => /free throw/i.test(p.t)));
 ok('college court: places on the court', cs.every(p => p.x >= 0 && p.x <= 50 && p.y >= 0 && p.y <= 94));
+// Soccer: every shot from the commentary, on the pitch toward the goal attacked.
+const epl = read('espn-epl-summary-shots.json'), ss = Sports._readSummary(epl, Sports.league('epl')).plays;
+ok('pitch: shots read', ss && ss.length >= 20, ss && ss.length);
+ok('pitch: kinds', ss.every(p => /^(goal|on|off|blocked)$/.test(p.k)) && ss.filter(p => p.k === 'goal').length === 5, ss.map(p => p.k).join(','));
+ok('pitch: places 0..100, goals near the goal attacked', ss.every(p => p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100) && ss.filter(p => p.k === 'goal').every(p => p.x > 80));
+ok('pitch: each shot a team\'s, both teams', ss.some(p => p.h) && ss.some(p => !p.h));
+ok('pitch: the minute and words kept', ss.every(p => p.c && p.t));
+
+// Baseball: balls in play and pitches, with the bases and count after each.
+const mlb = read('espn-mlb-summary-plays.json'), ms = Sports._readSummary(mlb, Sports.league('mlb')).plays;
+const bip = ms.filter(p => p.k !== 'pitch'), pit = ms.filter(p => p.k === 'pitch');
+ok('diamond: balls in play read, a home run among them', bip.length > 40 && bip.some(p => p.k === 'hr') && bip.some(p => p.k === 'hit') && bip.some(p => p.k === 'out'), bip.length);
+ok('diamond: the double to centre is a hit out in centre field', (() => { const d = bip.find(p => /Antonacci doubled to center/.test(p.t)); return d && d.k === 'hit' && d.x > 110 && d.x < 140 && d.y < 120; })());
+ok('diamond: pitches with result, speed and type, at most 300', pit.length > 100 && pit.length <= 300 && pit.every(p => /^(ball|strike|foul|play)$/.test(p.r)) && pit.some(p => p.sp > 80 && p.pt));
+ok('diamond: each carries the bases, outs and count after it', ms.every(p => p.st && p.st.on.length === 3 && p.st.outs >= 0 && p.st.outs <= 3 && p.st.b <= 4 && p.st.s <= 3));
+ok('diamond: the second base runner after the leadoff double', (() => { const d = bip.find(p => /Antonacci doubled/.test(p.t)); return d.st.on[1] === true && d.st.on[0] === false; })());
 ok('no plays for a league without a rink or court', Sports._readSummary(nhl, Sports.league('nfl')).plays === null);
 
 // arena.js: what's drawn for a game.

@@ -1,6 +1,6 @@
 /* The shots of a hockey or basketball game being played, drawn where they were taken: a rink with each team's shots
    and goals, a court with each team's makes and misses, tilted back in perspective like the football field
-   (field.js).  ESPN's game summary places every shot (sports.js readPlays); this file only draws them.
+   (field.js).  Soccer's pitch and baseball's diamond add themselves (arenapitch.js, arenadiamond.js).  ESPN's game summary places every shot (sports.js readPlays); this file only draws them.
    Sizes as the field's: 'big' in the player's info panel, 'mid' in the guide's details and a game's banner, 'mini' on
    a Sports card; and chart() flat on a game's page, with every shot so far.
    The game on the channel you're watching is drawn as it stood when the picture was live (each shot carries when it
@@ -12,6 +12,11 @@ var Arena = (function () {
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{([a-z])\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
 
   function kind(g) { return typeof Sports !== 'undefined' && Sports.arena ? Sports.arena(g) : ''; }
+  /* The other kinds, each in a file of its own that adds itself here: 'pitch' (soccer, arenapitch.js) and 'diamond'
+     (baseball, arenadiamond.js).  Each is { has(g, list), draw(list, g, o, size), words(g, list, short), chart(g, list) }
+     and is handed the plays already held back for the game being watched. */
+  var KINDS = {};
+  function other(g) { return KINDS[kind(g)] || null; }
   // An SVG element with its attributes, added to parent.
   function add(parent, tag, a) {
     var e = document.createElementNS(NS, tag);
@@ -24,6 +29,16 @@ var Arena = (function () {
   /* A team's colour for marks on the ice (near-black or missing gives way to its other colour, else grey) or on the
      wood (only a near-white one gives way). */
   function onIce(t) { var c = t.color, a = t.alt; if (light(c) >= 120) return '#' + c; if (light(a) >= 120 && light(a) < 700) return '#' + a; return '#8a93a8'; }
+  /* The two teams' colours for marks on grass or ice, told apart: when they come out alike (Arsenal's red and
+     Bournemouth's), the home team's other colour, else white. */
+  function pair(g) {
+    var a = onIce(g.teams[0]), h = onIce(g.teams[1]);
+    var rgb = function (c) { c = c.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); };
+    var near = function (x, y) { var p = rgb(x), q = rgb(y); return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 160; };
+    if (!near(a, h)) return [a, h];
+    var alt = g.teams[1].alt && light(g.teams[1].alt) >= 120 ? '#' + g.teams[1].alt : '#f2f2f2';
+    return [a, near(a, alt) ? '#f2f2f2' : alt];
+  }
   function onWood(t) { var c = t.color; return light(c) >= 0 && light(c) <= 640 ? '#' + c : '#333'; }
 
   /* The shots of game g to draw: all kept, but for the game on the channel playing now only those older than the
@@ -41,7 +56,8 @@ var Arena = (function () {
   function has(g) {
     if (!g || g.state !== 'in' || !kind(g) || !g.teams || g.teams.length !== 2) return false;
     if (typeof Sports !== 'undefined' && Sports.hidden && Sports.hidden(g)) return false;
-    var s = shots(g);
+    var s = shots(g), ok = other(g);
+    if (ok) return ok.has(g, s || []);
     return !!(s && s.length);
   }
   // Reads g's shots again when they're older than maxAge (sports.js playsSoon), for a game being played.
@@ -138,6 +154,13 @@ var Arena = (function () {
      to draw.  The wrapper has the field's classes, so it sits where the field does. */
   function el(g, size) {
     if (!has(g)) return null;
+    var ok = other(g);
+    if (ok) {
+      var w = U.el('div', 'fd fd-' + (size || 'big') + ' ar ar-' + kind(g)), pl = U.el('div', 'fd-plane');
+      pl.appendChild(ok.draw(shots(g) || [], g, { id: ++uid, last: size !== 'mini', k: size === 'mini' ? 1.6 : 1 }, size || 'big'));
+      w.appendChild(pl);
+      return w;
+    }
     var rk = kind(g) === 'rink', list = shots(g);
     size = size || 'big';
     var n = { big: rk ? 12 : 10, mid: rk ? 10 : 14, mini: rk ? 6 : 10 }[size];
@@ -152,7 +175,9 @@ var Arena = (function () {
   /* The words beside it: the last shot as ESPN says it ("Jordan Staal Goal (2) Snap Shot"), with a power play before
      it; on a card (short) nothing, the clock is already there. */
   function words(g, short) {
-    if (short || !has(g)) return '';
+    if (!has(g)) return '';
+    if (other(g)) return other(g).words(g, shots(g) || [], short);
+    if (short) return '';
     var list = shots(g), p = list[list.length - 1];
     return (p.pp ? T('Power play') + '  ·  ' : '') + p.t;
   }
@@ -161,6 +186,7 @@ var Arena = (function () {
      null when there's none. */
   function chart(g) {
     if (!has(g)) return null;
+    if (other(g)) return other(g).chart(g, shots(g) || []);
     var rk = kind(g) === 'rink', list = shots(g), away = g.teams[0], home = g.teams[1];
     var box = U.el('div', 'ar-chart ar-' + (rk ? 'rink' : 'court'));
     box.appendChild(U.el('div', 'sp-cap', rk ? T('Shots and goals') : T('Shot chart')));
@@ -184,6 +210,8 @@ var Arena = (function () {
     return box;
   }
 
-  return { has: has, el: el, words: words, chart: chart, want: want, kind: kind, _shots: shots, _onIce: onIce, _onWood: onWood };
+  return { has: has, el: el, words: words, chart: chart, want: want, kind: kind, _shots: shots, _onIce: onIce, _onWood: onWood,
+    // For the files that add a kind: register it, and the SVG and colour helpers they share.
+    kindOf: function (k, def) { KINDS[k] = def; }, svg: add, NS: NS, onIce: onIce, pair: pair, light: light, T: T, uid: function () { return ++uid; } };
 })();
 if (typeof module !== 'undefined') module.exports = Arena;

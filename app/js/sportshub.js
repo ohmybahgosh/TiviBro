@@ -527,8 +527,8 @@ var SportsHub = (function () {
       right.appendChild(r);
     });
     el.appendChild(right);
-    /* Below the two panels (▼ scrolls to them): hockey and basketball's shot chart, every shot so far on a rink or
-       court with the last few in words (arena.js), and the whole division or conference, in two columns when it's
+    /* Below the two panels (▼ scrolls to them): the game's chart (arena.js), every shot so far on a rink, court or
+       pitch, or a baseball game's balls in play and last at-bat, with the last few in words, and the whole division or conference, in two columns when it's
        long (one beside a chart). */
     gp.hasStand = false;
     var chart = !hide && sum && !sum.none && typeof Arena !== 'undefined' ? Arena.chart(g) : null;

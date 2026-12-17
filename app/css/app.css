@@ -2625,6 +2625,12 @@ body.pal-light .welcome-note,body.pal-light .set-body .opt.k-status{background:r
 /* The drawing keeps the rink's or court's shape (no aspect-ratio on older TVs: the padding sets the height). */
 .ar-flat{position:relative;margin:8px 0 12px;padding-bottom:53.2%}
 .ar-rink .ar-flat{padding-bottom:42.5%}
+.ar-pitch .ar-flat{padding-bottom:65%}
+/* Baseball: the field and the last at-bat's strike zone side by side (arenadiamond.js). */
+.ar-diamond .ar-flat.ar-two{padding-bottom:0;height:330px;display:-webkit-flex;display:flex;gap:16px}
+.ar-diamond .ar-flat.ar-two svg{position:static;-webkit-flex:1;flex:1;width:auto;height:100%}
+.ar-diamond .ar-flat.ar-two svg+svg{-webkit-flex:0 0 300px;flex:0 0 300px}
+.ar-diamond .ar-key+.ar-key{margin-top:6px;font-size:17px}
 .ar-flat svg{position:absolute;left:0;top:0;display:block;width:100%;height:100%;border-radius:8px}
 .ar-key{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px 22px;font-size:19px;color:var(--muted);white-space:pre}
 .ar-key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}

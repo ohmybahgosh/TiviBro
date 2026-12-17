@@ -4052,5 +4052,13 @@ I18n.add('nl', {
   "This channel kept stopping for a moment: it plays on the TV's own player from now on.  To change it: {k} > Player…": "Deze zender bleef even haperen: hij speelt voortaan in de eigen speler van de tv.  Wijzigen: {k} > Speler…",
   "the channel's menu": "het menu van de zender",
   "Results as rows of cards": "Resultaten als rijen kaarten",
-  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Elk soort resultaat in een eigen rij: posters voor films en series, logo's voor zenders en programma's.  Uit: één lijst."
+  "Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.": "Elk soort resultaat in een eigen rij: posters voor films en series, logo's voor zenders en programma's.  Uit: één lijst.",
+  "Balls in play and the last at-bat": "Ballen in het spel en de laatste slagbeurt",
+  "Bottom {n}": "Onder {n}",
+  "Out": "Uit",
+  "Top {n}": "Boven {n}",
+  "{n} outs": ["{n} uit", "{n} uit"],
+  "{n} shots": ["{n} schot", "{n} schoten"],
+  "★ goal   ● on target   ○ off target   × blocked": "★ doelpunt   ● op doel   ○ naast   × geblokt",
+  "★ home run   ● hit   ○ out": "★ homerun   ● honkslag   ○ uit"
 });
