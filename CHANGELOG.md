@@ -4,15 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Jellyfin's posters draw again** (issues #440 and #444): since the Plex edition badges, Jellyfin's rows and pages stopped drawing with an error, as Jellyfin's account had no editions to ask.  A test now checks the shared screens find everything they need in Jellyfin's account too.
-
-- **[Android TV] No error report when TiviBro closes after picture in picture** (issue #439): stopping the box's player as the app closed could throw, and was reported as an error.
-
-## 0.6.0 (alpha 330, 2026-12-16)
+## 0.6.0 (alpha 331, 2026-12-17)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 330
+### New in alpha 331
+
+- **[All] Jellyfin's posters draw again** (issues #440 and #444): since the Plex edition badges, Jellyfin's rows and pages stopped drawing with an error, as Jellyfin's account had no editions to ask.  A test now checks the shared screens find everything they need in Jellyfin's account too.
+- **[Android TV] No error report when TiviBro closes after picture in picture** (issue #439): stopping the box's player as the app closed could throw, and was reported as an error.
+
+### In alpha 330
 
 - **[All] Soccer games drawn on a pitch**: in the MLS, Premier League, Champions League, LaLiga, Serie A, Bundesliga and Ligue 1, each team's shots show where they were taken: goals as stars, shots on target as dots, off target as rings, blocked as crosses, the newest circled.  It shows in the info panel, the guide's details, the Sports cards and a game's banner, and a game's page has every shot so far with the last few in words.
 - **[All] Baseball games drawn on a diamond**: the runners on base, the count and the outs, where the latest balls in play went and the last pitch's speed and type.  A game's page shows every ball in play on the field (home runs, hits and outs) and the latest at-bat's pitches in the strike zone.
