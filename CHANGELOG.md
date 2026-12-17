@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] College basketball games draw on a court too**: like the NBA and WNBA, each team's makes and misses on a court, in the info panel, the guide's details, the Sports cards and a game's page.  College and WNBA courts now have their own, shorter three-point line.
+
 ## 0.6.0 (alpha 329, 2026-12-16)
 
 Pre-release: expect rough edges, and keep a backup before installing.

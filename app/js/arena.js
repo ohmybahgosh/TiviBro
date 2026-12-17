@@ -105,10 +105,12 @@ var Arena = (function () {
     [[0, away], [75, home]].forEach(function (pt) { add(s, 'rect', { x: pt[0], y: 17, width: 19, height: 16, fill: onWood(pt[1]), opacity: .55, stroke: '#fff', 'stroke-width': .35 }); });
     add(s, 'line', { x1: 47, y1: 0, x2: 47, y2: 50, stroke: '#fff', 'stroke-width': .35 });
     add(s, 'circle', { cx: 47, cy: 25, r: 6, fill: 'none', stroke: '#fff', 'stroke-width': .35 });
-    // The three-point line (straight in the corners, then round the basket), the rim and the free-throw circle.
+    /* The three-point line (straight in the corners, then round the basket), the rim and the free-throw circle.  The
+       NBA's arc is 23.75 ft (22 in the corners); college and the WNBA's 22.15 ft (21.65 in the corners). */
+    var tp = g.lg === 'nba' ? { r: 23.75, side: 3, run: 14 } : { r: 22.15, side: 3.35, run: 9.9 };
     [[5.25, 1, 0], [88.75, -1, 94]].forEach(function (e) {
-      var bx = e[0], d = e[1], b0 = e[2];
-      add(s, 'path', { d: 'M' + b0 + ' 3 L' + (b0 + d * 14) + ' 3 A23.75 23.75 0 0 ' + (d > 0 ? 1 : 0) + ' ' + (b0 + d * 14) + ' 47 L' + b0 + ' 47', fill: 'none', stroke: '#fff', 'stroke-width': .35 });
+      var bx = e[0], d = e[1], b0 = e[2], far = 50 - tp.side;
+      add(s, 'path', { d: 'M' + b0 + ' ' + tp.side + ' L' + (b0 + d * tp.run) + ' ' + tp.side + ' A' + tp.r + ' ' + tp.r + ' 0 0 ' + (d > 0 ? 1 : 0) + ' ' + (b0 + d * tp.run) + ' ' + far + ' L' + b0 + ' ' + far, fill: 'none', stroke: '#fff', 'stroke-width': .35 });
       add(s, 'circle', { cx: bx, cy: 25, r: .75, fill: 'none', stroke: '#e5484d', 'stroke-width': .35 });
       add(s, 'circle', { cx: bx + d * 13.75, cy: 25, r: 6, fill: 'none', stroke: '#fff', 'stroke-width': .35 });
     });

@@ -27,6 +27,11 @@ ok('court: shots read', bs && bs.length > 30, bs && bs.length);
 ok('court: free throws (no place) left out', !bs.some(p => /free throw/i.test(p.t)));
 ok('court: places on the court (0..50 across, 0..94 out)', bs.every(p => p.x >= 0 && p.x <= 50 && p.y >= 0 && p.y <= 94));
 ok('court: makes and misses, with points', bs.some(p => p.made && p.v >= 2) && bs.some(p => !p.made));
+// College basketball: the same places; its free throws come under the basket and are left out too.
+const cb = read('espn-ncaab-summary-plays.json'), cs = Sports._readSummary(cb, Sports.league('ncaab')).plays;
+ok('college court: shots read', cs && cs.length > 30, cs && cs.length);
+ok('college court: free throws left out', !cs.some(p => /free throw/i.test(p.t)));
+ok('college court: places on the court', cs.every(p => p.x >= 0 && p.x <= 50 && p.y >= 0 && p.y <= 94));
 ok('no plays for a league without a rink or court', Sports._readSummary(nhl, Sports.league('nfl')).plays === null);
 
 // arena.js: what's drawn for a game.

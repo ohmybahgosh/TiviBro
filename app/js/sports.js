@@ -310,12 +310,13 @@ var Sports = (function () {
     }, function (e) { if (typeof Log !== 'undefined') Log.warn('sports', 'Game page not loaded: ' + (e && e.message)); return c ? c.v : null; });
   }
   /* The leagues whose plays ESPN places on the ice or the court (arena.js draws them): a hockey rink, a basketball
-     court.  Their game summary carries a position for each shot. */
-  var ARENA = { nhl: 'rink', nba: 'court', wnba: 'court' };
+     court.  Their game summary carries a position for each shot.  College basketball places them the same way. */
+  var ARENA = { nhl: 'rink', nba: 'court', wnba: 'court', ncaab: 'court' };
   /* A summary's shots, oldest first, the last 300: k 'goal', 'shot' or 'miss' on a rink (x -100..100 along it, y
      -42.5..42.5 across, feet from centre ice), or made and v (points) on a court (x 0..50 across, y feet from the
      baseline the team attacks); h the home team's, p the period, c its clock, t ESPN's words, w when it happened (for
-     the delay to the picture), pp a power play's words.  Free throws come with no place and are left out. */
+     the delay to the picture), pp a power play's words.  Free throws are left out: the NBA gives them no place, college
+     games put them under the basket. */
   function readPlays(j, kind, comp) {
     var home = {};
     (comp.competitors || []).forEach(function (t) { if (t.team) home[String(t.team.id)] = t.homeAway === 'home'; });
@@ -335,8 +336,9 @@ var Sports = (function () {
         var st = p.strength && (p.strength.text || p.strength.abbreviation) || '';
         if (/power ?play/i.test(st)) o.pp = st;
       } else {
-        if (!p.shootingPlay || !(x >= 0 && x <= 50 && y >= 0 && y <= 94)) return;
-        o.made = !!p.scoringPlay; o.v = +p.scoreValue || 0;
+        // A college shot right on the baseline can say y -1: on the line.
+        if (!p.shootingPlay || /free ?throw/i.test(ty + ' ' + o.t) || !(x >= 0 && x <= 50 && y >= -2 && y <= 94)) return;
+        o.y = Math.max(0, y); o.made = !!p.scoringPlay; o.v = +p.scoreValue || 0;
       }
       out.push(o);
     });
