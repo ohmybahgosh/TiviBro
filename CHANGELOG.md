@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Jellyfin's posters draw again** (issues #440 and #444): since the Plex edition badges, Jellyfin's rows and pages stopped drawing with an error, as Jellyfin's account had no editions to ask.  A test now checks the shared screens find everything they need in Jellyfin's account too.
+
+- **[Android TV] No error report when TiviBro closes after picture in picture** (issue #439): stopping the box's player as the app closed could throw, and was reported as an error.
+
 ## 0.6.0 (alpha 330, 2026-12-16)
 
 Pre-release: expect rough edges, and keep a backup before installing.

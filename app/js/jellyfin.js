@@ -217,7 +217,9 @@ var Jellyfin = (function () {
     servers: servers, chosen: chosen, server: server, loadServers: loadServers, choose: choose, reach: reach, call: call, door: door,
     sections: sections, libs: libs, setLib: setLib, shownLibraries: shownLibraries, rememberLibraries: rememberLibraries,
     homeUsers: homeUsers, switchUser: switchUser, useProfile: useProfile, forgetProfile: forgetProfile, userFor: userFor, userOf: userOf, prefs: prefs, setPref: setPref,
-    spoiler: Plex.spoiler, epPic: Plex.epPic, watchlist: watchlist, watch: watch,
+    /* The shared views (plexview.js, plexpage.js) ask the account for these as they do Plex: Jellyfin has no editions
+       (issues #440 and #444: the posters stopped drawing with "Plex.editionTag is not a function"). */
+    spoiler: Plex.spoiler, epPic: Plex.epPic, edition: Plex.edition, editionTag: Plex.editionTag, watchlist: watchlist, watch: watch,
     _test: { state: function () { return state; }, reset: function (s) { state = s || {}; } }
   };
 })();

@@ -75,9 +75,11 @@ var Platform = (function () {
   /* The box's own player (android/tv BoxPlayer.kt), for app/js/boxvideo.js: open(url, opts JSON), play, pause,
      seek(s), rate(r), stop, audio(id), text(id or '' for none), rect(x, y, w, h, pageWidth), state() JSON, caps() JSON (the sounds it plays).  null off a box or with an app
      that hasn't it. */
+  /* stop() lets go quietly: the box's app may be closing (after picture in picture, issue #439), when the bridge
+     throws "Error invoking boxStop". */
   var box = A && A.boxOpen ? {
     open: function (u, o) { A.boxOpen(u, o); }, play: function () { A.boxPlay(); }, pause: function () { A.boxPause(); },
-    seek: function (s) { A.boxSeek(s); }, rate: function (r) { A.boxRate(r); }, stop: function () { A.boxStop(); },
+    seek: function (s) { A.boxSeek(s); }, rate: function (r) { A.boxRate(r); }, stop: function () { try { A.boxStop(); } catch (e) {} },
     volume: function (v) { if (A.boxVolume) A.boxVolume(+v); },     // 0 to 1, below the box's own volume (a channel's offset)
     audio: function (id) { A.boxAudio(String(id)); }, text: function (id) { if (A.boxText) A.boxText(String(id || '')); }, rect: function (x, y, w, h, pw) { A.boxRect(x, y, w, h, pw); },
     state: function () { try { return A.boxState(); } catch (e) { return '{}'; } },
