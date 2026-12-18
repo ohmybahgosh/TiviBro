@@ -692,6 +692,8 @@ var Epg = (function () {
           if (!r.ok) throw Object.assign(new Error(U.httpSays(r.status)), { status: r.status });
           var unzipped = !!r.headers.get('x-unzipped');                 // the helper did it
           var gz = !src.xfer && /\.gz($|\?)/.test(src.url);              // direct connection: unzip here
+          // .xz (discussion #449): only the helper unpacks it (the TV's own xzcat); the browser can't.
+          if (!src.xfer && /\.xz($|\?)/.test(src.url)) { try { r.body.cancel(); } catch (e) {} throw new Error('This TV can only read .xz guides through the network helper.  Set Settings > Playback > Connection to Automatic, or use the .xml or .xml.gz address.'); }
           if (gz && typeof DecompressionStream === 'undefined') { try { r.body.cancel(); } catch (e) {} throw new Error('This TV can only read .gz guides through the network helper.  Set Settings > Playback > Connection to Automatic, or use the plain .xml address.'); }
           var size = +(r.headers.get('x-raw-length') || r.headers.get('content-length')) || 0, bytes = 0, raw = r.body;
           // Unzipped by the helper: progress counts the zipped bytes it has downloaded, not the XML.

@@ -14,6 +14,9 @@ let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<tv>\n';
 for (let i = 0; i < 20000; i++) xml += '<programme start="20261027200000 +0000" stop="20261027210000 +0000" channel="ch' + (i % 50) + '"><title>Show ' + i + ' ünïcödé</title></programme>\n';
 xml += '</tv>\n';
 const XML = Buffer.from(xml), GZ = zlib.gzipSync(XML), GZ2 = zlib.gzipSync(GZ), DEF = zlib.deflateSync(XML);
+// An .xz copy (discussion #449), made with this computer's xz when it has one.
+const cp = require('child_process'), Unzip = require(path.join(__dirname, '../../service/unzip.js'));
+const XZ = (() => { try { return cp.execFileSync('xz', ['-c'], { input: XML }); } catch (e) { return null; } })();
 
 (async () => {
   const up = http.createServer((req, res) => {
@@ -25,6 +28,7 @@ const XML = Buffer.from(xml), GZ = zlib.gzipSync(XML), GZ2 = zlib.gzipSync(GZ), 
     if (req.url === '/enc-deflate') return send({ 'Content-Type': 'application/xml', 'Content-Encoding': 'deflate' }, DEF);
     if (req.url === '/double.xml.gz') return send({ 'Content-Type': 'application/gzip', 'Content-Encoding': 'gzip' }, GZ2);
     if (req.url === '/broken.xml.gz') return send({ 'Content-Type': 'application/gzip' }, Buffer.concat([GZ.slice(0, 2000), Buffer.alloc(3000, 7)]));
+    if (req.url === '/guide.xml.xz' && XZ) return send({ 'Content-Type': 'application/octet-stream' }, XZ);
     if (req.url === '/empty') return send({ 'Content-Type': 'application/xml' }, Buffer.alloc(0));
     if (req.url === '/move') { res.writeHead(302, { Location: '/guide.xml.gz' }); return res.end(); }
     if (req.url === '/ae') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end(req.headers['accept-encoding'] || ''); }
@@ -79,6 +83,16 @@ const XML = Buffer.from(xml), GZ = zlib.gzipSync(XML), GZ2 = zlib.gzipSync(GZ), 
   x = JSON.parse((await get(B + '/xfer/nothing')).body);
   ok('/xfer for an unknown id answers unknown', x.unknown === true);
 
+  // .xz: unpacked by the TV's xzcat, and said plainly when the TV has none.
+  if (XZ && Unzip._xzTool()) {
+    a = await unz('t20', '/guide.xml.xz');
+    ok('.xml.xz file comes out as XML', a.status === 200 && a.body.equals(XML), a.body.length + ' bytes');
+    const had = Unzip._xzTool();
+    Unzip._xzTool([['/nowhere/xzcat', []]]);
+    a = await unz('t21', '/guide.xml.xz');
+    ok('.xz with no unpacker on the TV: an error saying so', a.status >= 400 && /xz/i.test(a.body.toString()), a.status + ' ' + a.body.toString().slice(0, 120));
+    Unzip._xzTool([had]);
+  } else console.log('SKIP no xz here');
   r.server.close(); up.close();
   console.log(fail ? fail + ' failures' : 'all unzip tests passed');
   process.exit(fail ? 1 : 0);
