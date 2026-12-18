@@ -4,14 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] DASH channels with ClearKey written on each stream quality play** (issue #452): channels such as SIC, whose stream names its protection on every quality instead of once, waited for a key that was never asked for and showed no picture.  Live ClearKey channels also no longer open a new key session every time they reload their stream list.
-- **[All] DASH channels that show no picture aren't tried on the MPEG-TS player** (issues #450 and #451): it can't read a DASH stream, so it only failed and ended the tries early.  Zapping quickly between live DASH channels also no longer leaves an error behind ("reading 'getStreamId'").
-
-## 0.6.0 (alpha 334, 2026-12-18)
+## 0.6.0 (alpha 335, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 334
+### New in alpha 335
+
+- **[All] DASH channels with ClearKey written on each stream quality play** (issue #452): channels such as SIC, whose stream names its protection on every quality instead of once, waited for a key that was never asked for and showed no picture.  Live ClearKey channels also no longer open a new key session every time they reload their stream list.
+- **[All] DASH channels that show no picture aren't tried on the MPEG-TS player** (issues #450 and #451): it can't read a DASH stream, so it only failed and ended the tries early.  Zapping quickly between live DASH channels also no longer leaves an error behind ("reading 'getStreamId'").
+
+### In alpha 334
 
 - **[All] The provider's per-channel guide no longer asks again every second** (issue #346): with a guide source as well, a channel the provider had no programmes for was asked for on every redraw while it played, hundreds of requests that also pushed the player's own lines out of the log.  An empty answer now holds for 5 minutes.
 
