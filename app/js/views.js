@@ -700,8 +700,8 @@ var Views = (function () {
     var c = playing, seen = s.http ? 'The provider answers with an error (HTTP ' + s.http + ').' : s.data ? 'Video arrives, but this TV shows no picture for it yet.' : 'Nothing has come from the provider yet.';
     var sub = seen + (s.tried.length ? '  Tried: ' + s.tried.join(', ') + '.' : '') + (s.retries ? '  ' + s.retries + ' reconnect' + (s.retries === 1 ? '' : 's') + '.' : '');
     var items = [
-      { label: 'Keep trying', sub: 'Asks again in a minute if it still hasn\'t started', action: function () { slowAt.next = Date.now() + 60000; } },
-      { label: 'Start over', sub: 'From the first player again, as if just picked', action: function () { slowAt.next = Date.now() + 25000; Player.retryNow(); } }
+      { label: 'Keep trying', sub: 'Asks again in a minute if it still hasn\'t started', action: function () { slowAt.next = Date.now() + 60000; Log.info('player', 'Keep trying picked: carrying on as it was'); } },
+      { label: 'Start over', sub: 'From the first player again, as if just picked', action: function () { slowAt.next = Date.now() + 25000; Log.info('player', 'Start over picked: from the first player again, reconnects counted from 0'); Player.retryNow(); } }
     ];
     if (L.versions && L.versions(c).length) items.push({ label: 'Other versions of this channel', sub: L.versions(c).length + ' more', action: function () { slowAt.next = Date.now() + 60000; versionsMenu(c); } });
     items.push({ label: 'Stop', sub: 'Stops trying this channel', action: function () { Player.stop(); U.toast(L.name(c) + ': stopped trying.', 4000); } });
