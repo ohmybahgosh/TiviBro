@@ -4047,5 +4047,6 @@ I18n.add('hr', {
   "{n} outs": ["{n} aut", "{n} auta", "{n} auta"],
   "{n} shots": ["{n} udarac", "{n} udarca", "{n} udaraca"],
   "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● u okvir   ○ pored   × blokiran",
-  "★ home run   ● hit   ○ out": "★ home run   ● udarac   ○ aut"
+  "★ home run   ● hit   ○ out": "★ home run   ● udarac   ○ aut",
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Stalno je stajalo radi učitavanja, pa se sada reproducira u {x}, onoliko brzo koliko {y} može slati.  Opcije > Plex > Kvaliteta to mijenja."
 });

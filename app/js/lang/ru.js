@@ -4127,5 +4127,6 @@ I18n.add('ru', {
   "{n} outs": ["{n} аут", "{n} аута", "{n} аутов"],
   "{n} shots": ["{n} удар", "{n} удара", "{n} ударов"],
   "★ goal   ● on target   ○ off target   × blocked": "★ гол   ● в створ   ○ мимо   × заблокирован",
-  "★ home run   ● hit   ○ out": "★ хоум-ран   ● хит   ○ аут"
+  "★ home run   ● hit   ○ out": "★ хоум-ран   ● хит   ○ аут",
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Видео постоянно останавливалось на загрузку, поэтому теперь оно идёт в качестве {x}, с той скоростью, какую может дать {y}.  Изменить: Параметры > Plex > Качество."
 });

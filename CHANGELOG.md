@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Plex lowers the quality by itself when a server away from home can't keep up**: a 4K movie that kept stopping to load from a server over the internet now drops to the next quality after two stops, says so on screen, and that server's next titles start there for a few hours, as Plex's own apps do.  A quality picked in Options > Plex > Quality always wins.  On the home network it still asks first.
+
 ## 0.6.0 (alpha 332, 2026-12-17)
 
 Pre-release: expect rough edges, and keep a backup before installing.

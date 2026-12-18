@@ -4060,5 +4060,6 @@ I18n.add('pl', {
   "{n} outs": ["{n} aut", "{n} auty", "{n} autów"],
   "{n} shots": ["{n} strzał", "{n} strzały", "{n} strzałów"],
   "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● celny   ○ niecelny   × zablokowany",
-  "★ home run   ● hit   ○ out": "★ home run   ● odbicie   ○ aut"
+  "★ home run   ● hit   ○ out": "★ home run   ● odbicie   ○ aut",
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Ciągle zatrzymywało się, żeby się wczytać, więc teraz gra w jakości {x}, tak szybko, jak {y} może to wysłać.  Zmienisz to w Opcje > Plex > Jakość."
 });

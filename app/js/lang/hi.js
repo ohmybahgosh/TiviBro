@@ -4047,5 +4047,6 @@ I18n.add('hi', {
   "{n} outs": ["{n} आउट", "{n} आउट"],
   "{n} shots": ["{n} शॉट", "{n} शॉट"],
   "★ goal   ● on target   ○ off target   × blocked": "★ गोल   ● निशाने पर   ○ निशाने से बाहर   × रोका गया",
-  "★ home run   ● hit   ○ out": "★ होम रन   ● हिट   ○ आउट"
+  "★ home run   ● hit   ○ out": "★ होम रन   ● हिट   ○ आउट",
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "यह बार-बार लोड होने के लिए रुक रहा था, इसलिए अब यह {x} पर चल रहा है, जितनी तेज़ी से {y} भेज सकता है।  विकल्प > Plex > गुणवत्ता से इसे बदलें।"
 });

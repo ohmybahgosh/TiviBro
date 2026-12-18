@@ -4060,5 +4060,6 @@ I18n.add('tr', {
   "{n} outs": ["{n} aut", "{n} aut"],
   "{n} shots": ["{n} şut", "{n} şut"],
   "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● isabetli   ○ isabetsiz   × engellendi",
-  "★ home run   ● hit   ○ out": "★ home run   ● isabet   ○ aut"
+  "★ home run   ● hit   ○ out": "★ home run   ● isabet   ○ aut",
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Sürekli yüklenmek için duruyordu, bu yüzden artık {y} sunucusunun gönderebildiği hızda, {x} olarak oynuyor.  Seçenekler > Plex > Kalite ile değiştirebilirsiniz."
 });

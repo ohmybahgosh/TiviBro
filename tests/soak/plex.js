@@ -291,6 +291,16 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await ev(() => PlexPage.ended(false)); await page.waitForTimeout(2500);
     ok('…and after the last of the list, its page', await ev(() => !document.getElementById('plexPage').classList.contains('hidden') && !Views.vod));
     await ev(() => { UI.press('back'); }); await page.waitForTimeout(800);
+    // From a server away from home: down a quality at once after two dry spells, said on screen, and kept for its next titles.
+    await ev(() => { Views.stopAll(); PlexPage.playKey(Plex.chosen()[0].id, '43', true); }); await page.waitForTimeout(2500);
+    const far = await ev(() => {
+      const s = Plex.server(Plex.chosen()[0].id), was = s.local, cap0 = PlexPage._test.quality();
+      s.local = false; PlexPage._test.stalled(); PlexPage._test.stalled();
+      return new Promise((r) => setTimeout(() => { const out = { cap0: cap0, cap: PlexPage._test.quality(), text: document.body.innerText.slice(-600) }; s.local = was; r(out); }, 3500));
+    });
+    ok('a far server that keeps stopping: down a quality by itself, and said', far.cap > 0 && (!far.cap0 || far.cap < far.cap0) && /kept stopping to load/.test(far.text), JSON.stringify(far).slice(0, 400));
+    await page.waitForTimeout(2000);
+    await ev(() => { Views.stopAll(); UI.press('back'); }); await page.waitForTimeout(800);
     // A show's page: Play its next episode, Seasons and Cast and crew rows.
     await ev(() => { Views.stopAll(); PlexPage.open({ ratingKey: '40', type: 'show', title: 'The Harbor Lights', server: Plex.chosen()[0].id }, function () {}); });
     await page.waitForFunction(() => PlexPage._test.shelf() && (PlexPage._test.item() || {}).type === 'show', null, { timeout: 8000 }).catch(() => {});

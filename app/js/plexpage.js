@@ -550,6 +550,9 @@ function makePlexPage(K) {
   // The quality cap for the converter (kbps, 0: Original): Settings > Plex, at home and away.
   function quality() {
     var s = Plex.server(item.server) || {}, p = Plex.prefs(), cap = forceCap != null ? forceCap : +(s.local ? p.homeQuality : p.awayQuality) || 0;
+    // A far server that couldn't keep up lately (stalled): its titles start at the quality it managed.
+    var l = learned[item.server];
+    if (forceCap == null && !s.local && l && Date.now() - l.at < LEARN_MS && (!cap || cap > l.cap)) cap = l.cap;
     // Through Plex's relay (the server can't be reached directly), Plex lets through 2 Mbps at most.
     return s.relay ? Math.min(cap || RELAY, RELAY) : cap;
   }
@@ -617,11 +620,14 @@ function makePlexPage(K) {
   /* ---------- Options while watching: the player's Options (Red) open on a Plex tab, as in Plex's player ---------- */
   var forceCap = null;   // a quality picked while watching: kept for this title until another is started by hand
 
-  /* ---------- Keeps stopping to load: a lower quality offered ---------- */
-  /* Plex's "suggest a better quality": a Plex title that runs dry 3 times within 3 minutes of playing (not its
-     start) is offered the next quality down from what it plays at (the file's own rate when it plays as it is).
+  /* ---------- Keeps stopping to load: a lower quality ---------- */
+  /* A server away from home (over the internet), as Plex's own apps adjust quality by themselves: a title that runs
+     dry twice within 2 minutes of playing goes down to the next quality at once, with a word on screen, and the
+     server's later titles start there for the next 6 hours ("Elf" in 4K at 16.6 Mbps from a server that sends about
+     8: it stopped at a third of its cushion again and again).  A quality picked by hand always wins.
+     On the home network, Plex's "suggest a better quality": 3 times within 3 minutes and the lower one is offered.
      Asked once per title; OK restarts it there, as Options > Plex > Quality would. */
-  var dry = [], asked = false, hooked = false;
+  var dry = [], asked = false, hooked = false, learned = {}, LEARN_MS = 6 * 3600e3;
   function watchStalls() {
     dry = []; asked = false;
     if (hooked || typeof Player === 'undefined' || !Player.on) return;
@@ -632,10 +638,23 @@ function makePlexPage(K) {
       was = s;
     });
   }
+  // A dry spell while playing: down a quality at once from a far server, or the lower one offered at home (above).
   function stalled() {
     var now = Date.now();
     dry = dry.filter(function (t) { return now - t < 180000; }).concat(now);
-    if (dry.length < 3 || asked || !playing) return;
+    if (asked || !playing) return;
+    var srv = Plex.server(playing.item.server) || {}, far = !srv.local && forceCap == null;
+    if (far && dry.filter(function (t) { return now - t < 120000; }).length >= 2) {
+      var down = lowerQuality(); if (!down) return;
+      asked = true;
+      learned[playing.item.server] = { cap: down, at: now };
+      if (typeof Log !== 'undefined') Log.info(K.slug, 'Kept stopping to load from a far server: down to ' + down + ' kbps');
+      var say = T('This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.', { x: qLabel(down), y: RAW(srv.name || K.name) });
+      restart();
+      setTimeout(function () { U.toast(say, 9000); }, 2200);      // after restart's "One moment…"
+      return;
+    }
+    if (dry.length < 3) return;
     var lower = lowerQuality(); if (!lower) return;
     asked = true;
     UI.menu(T('This keeps stopping to load'), [

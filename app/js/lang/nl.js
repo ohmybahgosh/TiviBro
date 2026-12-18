@@ -4060,5 +4060,6 @@ I18n.add('nl', {
   "{n} outs": ["{n} uit", "{n} uit"],
   "{n} shots": ["{n} schot", "{n} schoten"],
   "★ goal   ● on target   ○ off target   × blocked": "★ doelpunt   ● op doel   ○ naast   × geblokt",
-  "★ home run   ● hit   ○ out": "★ homerun   ● honkslag   ○ uit"
+  "★ home run   ● hit   ○ out": "★ homerun   ● honkslag   ○ uit",
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Dit bleef stoppen om te laden, dus het speelt nu op {x}, zo snel als {y} het kan sturen.  Opties > Plex > Kwaliteit verandert dit."
 });
