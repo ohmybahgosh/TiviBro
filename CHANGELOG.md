@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] The "Your provider has a problem" card goes as soon as the channel plays** (issue #346): when the provider failed a few times and the channel then started on the TV's player, the card stayed over the picture for 20 seconds.  The channel's "Still starting" menu also notes in the log which choice was picked.
-
-## 0.6.0 (alpha 336, 2026-12-18)
+## 0.6.0 (alpha 337, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 336
+### New in alpha 337
+
+- **[All] The "Your provider has a problem" card goes as soon as the channel plays** (issue #346): when the provider failed a few times and the channel then started on the TV's player, the card stayed over the picture for 20 seconds.  The channel's "Still starting" menu also notes in the log which choice was picked.
+
+### In alpha 336
 
 - **[Android TV] Opening TiviBro from Downloader or another launcher opens the TV app** (discussion #453): a plain launch on a box could start the phone remote's screen ("Open TiviBro on your TV") instead of TiviBro itself.  On a TV it now always opens TiviBro; the phone screen is still there for its pairing links.
 
