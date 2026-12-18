@@ -4,15 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Guides compressed as .xz** (discussion #449): an XMLTV guide in .xml.xz now loads like a .xml.gz one, unpacked by the network helper with the TV's own xz tool.
-
-- **[All] Plex lowers the quality by itself when a server away from home can't keep up**: a 4K movie that kept stopping to load from a server over the internet now drops to the next quality after two stops, says so on screen, and that server's next titles start there for a few hours, as Plex's own apps do.  A quality picked in Options > Plex > Quality always wins.  On the home network it still asks first.
-
-## 0.6.0 (alpha 332, 2026-12-17)
+## 0.6.0 (alpha 333, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 332
+### New in alpha 333
+
+- **[All] Guides compressed as .xz** (discussion #449): an XMLTV guide in .xml.xz now loads like a .xml.gz one, unpacked by the network helper with the TV's own xz tool.
+- **[All] Plex lowers the quality by itself when a server away from home can't keep up**: a 4K movie that kept stopping to load from a server over the internet now drops to the next quality after two stops, says so on screen, and that server's next titles start there for a few hours, as Plex's own apps do.  A quality picked in Options > Plex > Quality always wins.  On the home network it still asks first.
+
+### In alpha 332
 
 - **[LG webOS] The network helper no longer restarts over dropped connections** (issue #446): on older TVs, a provider or device dropping a connection the helper wasn't watching counted as a crash, and three in a minute restarted the helper mid-play.  They're logged as a warning now and don't count.
 
