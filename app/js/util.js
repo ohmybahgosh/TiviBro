@@ -225,7 +225,7 @@ var U = (function () {
   /* A message: One look everywhere: an icon for the kind of message, the words, and a line along the bottom that runs out
      as the message goes.  [o]: {kind: 'ok' | 'info' | 'warn', undo: fn, big: true, title: words}.  big: a larger card
      in the middle of the screen, its title on a line of its own above the words (the provider's trouble: a small
-     line at the bottom was hard to read from the sofa).  Without a kind it's guessed from the
+     line at the bottom was hard to read from the sofa).  tag: a name toastHide(tag) can take it away by.  Without a kind it's guessed from the
      English words (a failure warns, something done is ok).  With undo, and a remote with colour buttons, Yellow
      undoes it while the message shows (ui.js asks undoNow before the screen's own Yellow). */
   function toast(msg, ms, o) {
@@ -233,6 +233,7 @@ var U = (function () {
     ms = ms || 2600;
     var kind = toastKind(msg, o), text = typeof I18n !== 'undefined' ? I18n.t(msg) : msg;
     t.className = 'toast t-' + kind + (o && o.big ? ' t-big' : ''); t.innerHTML = '';
+    t.setAttribute('data-tag', (o && o.tag) || '');
     var ic = document.createElement('span'); ic.className = 't-ic';
     ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TOAST_ICON[kind] + '</svg>';
     var tx = document.createElement('span'); tx.className = 't-tx';
@@ -250,6 +251,13 @@ var U = (function () {
     t.appendChild(line);
     clearTimeout(toastT);
     toastT = setTimeout(function () { t.classList.add('hidden'); undoFn = null; }, ms);
+  }
+  // Takes away the message showing now when it is the one called [tag] (nothing else's): true when it did.
+  function toastHide(tag) {
+    var t = $('toast');
+    if (!t || !tag || t.getAttribute('data-tag') !== tag || t.classList.contains('hidden')) return false;
+    clearTimeout(toastT); t.classList.add('hidden'); t.setAttribute('data-tag', ''); undoFn = null;
+    return true;
   }
   // Yellow while a message with undo shows: undo it (true: the press is used up).
   function undoNow() {
@@ -350,5 +358,5 @@ var U = (function () {
     watchedFrac: watchedFrac, isWatchedAt: isWatchedAt, tvdbCredit: tvdbCredit,
     lines: lines, sdh: sdh, notice: notice, hsl: hsl, luminance: luminance, onColor: onColor, mix: mix,
     runtime: runtime, secretShape: secretShape, KEY: KEY, $: $, el: el, clamp: clamp, debounce: debounce, hhmm: hhmm, day: day, dateShort: dateShort, tvLocale: tvLocale, LANGS: LANGS, lang: lang, hash: hash,
-    b64utf8: b64utf8, request: request, readJSON: readJSON, httpSays: httpSays, getJSON: getJSON, getText: getText, toast: toast, undoNow: undoNow, idle: idle, pad: pad, loc: loc };
+    b64utf8: b64utf8, request: request, readJSON: readJSON, httpSays: httpSays, getJSON: getJSON, getText: getText, toast: toast, toastHide: toastHide, undoNow: undoNow, idle: idle, pad: pad, loc: loc };
 })();

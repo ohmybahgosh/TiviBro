@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The "Your provider has a problem" card goes as soon as the channel plays** (issue #346): when the provider failed a few times and the channel then started on the TV's player, the card stayed over the picture for 20 seconds.  The channel's "Still starting" menu also notes in the log which choice was picked.
+
 ## 0.6.0 (alpha 336, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.

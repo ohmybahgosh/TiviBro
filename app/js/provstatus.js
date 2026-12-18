@@ -57,6 +57,9 @@ var ProvStatus = (function () {
     var x = H(h);
     if (ok) {
       if (x.fails.length && state(h) && told[h]) { told[h] = 0; emit(); }
+      /* Something came through: the card saying this provider has a problem goes (#346: it stayed 20 s over a
+         channel that had started playing on the TV's player behind it). */
+      if (typeof U !== 'undefined' && U.toastHide && U.toastHide('prov:' + h) && typeof Log !== 'undefined') Log.info('provider', 'The provider answered again; its problem notice is taken away');
       x.ok = t; x.fails = []; return;
     }
     var what = classify(code);
@@ -89,7 +92,7 @@ var ProvStatus = (function () {
     var d = describe(h, s);
     if (typeof Log !== 'undefined') Log.warn('provider', d.title + ' (' + s.codes.join(', ') + ', ' + s.n + ' failed requests since ' + U.hhmm(s.since) + ')' + (d.netOk ? '; other sites answer, so the TV\'s internet works' : ''));
     // A big card, long enough to read: what's wrong in plain words, and where to find what to tell them.
-    if (typeof U !== 'undefined' && U.toast && !(typeof Store !== 'undefined' && Store.settings && Store.settings.provNotice === false)) U.toast(d.title + '.  ' + d.text + '  ' + T('Settings > System > Provider status says what to tell them.'), 20000, { kind: 'warn', big: true, title: T('Your provider has a problem, not TiviBro') });
+    if (typeof U !== 'undefined' && U.toast && !(typeof Store !== 'undefined' && Store.settings && Store.settings.provNotice === false)) U.toast(d.title + '.  ' + d.text + '  ' + T('Settings > System > Provider status says what to tell them.'), 20000, { kind: 'warn', big: true, title: T('Your provider has a problem, not TiviBro'), tag: 'prov:' + h });
     emit();
   }
   function T(s) { return typeof I18n !== 'undefined' && I18n.t ? I18n.t(s) : s; }

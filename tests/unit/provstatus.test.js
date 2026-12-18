@@ -5,13 +5,13 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 let fails = 0;
 const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + String(x).slice(0, 300) : '')); if (!c) fails++; };
 let now = Date.UTC(2026, 10, 9, 12, 0, 0);
-const toasts = [], logs = [];
+const toasts = [], logs = [], hidden = [];
 const ctx = { console, Math, JSON, Object, Array, String, RegExp, Promise, Error, Intl,
   Date: class extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } },
   Store: { loaded: () => [{ id: 'p1', type: 'xtream', server: 'https://tv.example.com', user: 'bob', pass: 'pw' }] },
   Source: { account: { status: 'Active', exp: '2026-11-19', active: 0, max: 4 } },
-  U: { toast: (m, ms, o) => toasts.push((o && o.big ? '[big] ' : '') + (o && o.title ? o.title + ': ' : '') + m), hhmm: (t) => new Date(t).toISOString().slice(11, 16), request: () => ({ promise: Promise.resolve('') }) },
-  Log: { warn: (s, m) => logs.push(m) }, Net: { port: 47811 } };
+  U: { toastHide: (tag) => { hidden.push(tag); return true; }, toast: (m, ms, o) => toasts.push((o && o.big ? '[big] ' : '') + (o && o.title ? o.title + ': ' : '') + m), hhmm: (t) => new Date(t).toISOString().slice(11, 16), request: () => ({ promise: Promise.resolve('') }) },
+  Log: { warn: (s, m) => logs.push(m), info: (s, m) => logs.push(m) }, Net: { port: 47811 } };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js/provstatus.js'), 'utf8') + ';this.P = ProvStatus;', ctx);
 const P = ctx.P, api = 'https://tv.example.com/player_api.php?username=bob&password=pw', live = (n) => 'https://tv.example.com/live/bob/pw/' + n + '.ts';
@@ -35,6 +35,8 @@ P.note(live(10598), false, 522, 'stream'); step(60000); P.note(api, false, 522, 
 ok('not said again every few seconds', toasts.length === 1);
 P.note(live(10598), true);
 ok('the provider answers again: back to normal', !P.now().length);
+// Issue #346: the card stayed 20 s over a channel that had started playing on the TV's player behind it.
+ok('and its problem card is taken away at once', hidden.indexOf('prov:tv.example.com') >= 0, JSON.stringify(hidden));
 
 // A channel change: "busy" from streams alone, a few times, is the provider still counting the last channel.
 P._reset(); toasts.length = 0;
