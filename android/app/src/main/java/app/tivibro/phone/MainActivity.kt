@@ -83,6 +83,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (toTvFace()) return
         I18n.init(this)            // the phone's language (Android starts the activity again when it changes)
         enableEdgeToEdge()
         handle(intent, fresh = savedInstanceState == null)
@@ -97,6 +98,25 @@ class MainActivity : ComponentActivity() {
         // A downloaded update left over from last time (installed, or cut short).
         if (savedInstanceState == null) Updater.cleanup(this)
         setContent { TbTheme { App(model, link, shared) } }
+    }
+
+    /* The box build opened as an app from a plain launch (discussion #453): Downloader's Open, and launchers that list
+       ordinary apps, start the phone face (this activity, MAIN/LAUNCHER) instead of the TV's (TvActivity,
+       LEANBACK_LAUNCHER), and a box showed "Open TiviBro on your TV".  On a TV, a plain launch goes to the TV face.
+       Links (the pairing QR code, Dropbox's return) still open here.  Returns true when it sent the launch on. */
+    private fun toTvFace(): Boolean {
+        if (!BuildConfig.TV_FACE || intent?.action != Intent.ACTION_MAIN) return false
+        val pm = packageManager
+        val ui = getSystemService(android.content.Context.UI_MODE_SERVICE) as? android.app.UiModeManager
+        val tv = ui?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
+            pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) ||
+            !pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
+        if (!tv) return false
+        return try {
+            startActivity(Intent().setClassName(this, "app.tivibro.tv.TvActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finish()
+            true
+        } catch (e: Exception) { android.util.Log.w("TiviBro", "could not open the TV face", e); false }
     }
 
     override fun onStop() { super.onStop(); android.util.Log.i("TiviBroBack", "stopped, finishing=$isFinishing") }

@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] Opening TiviBro from Downloader or another launcher opens the TV app** (discussion #453): a plain launch on a box could start the phone remote's screen ("Open TiviBro on your TV") instead of TiviBro itself.  On a TV it now always opens TiviBro; the phone screen is still there for its pairing links.
+
 ## 0.6.0 (alpha 335, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.
