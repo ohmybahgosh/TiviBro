@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] The provider's per-channel guide no longer asks again every second** (issue #346): with a guide source as well, a channel the provider had no programmes for was asked for on every redraw while it played, hundreds of requests that also pushed the player's own lines out of the log.  An empty answer now holds for 5 minutes.
-
-## 0.6.0 (alpha 333, 2026-12-18)
+## 0.6.0 (alpha 334, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 333
+### New in alpha 334
+
+- **[All] The provider's per-channel guide no longer asks again every second** (issue #346): with a guide source as well, a channel the provider had no programmes for was asked for on every redraw while it played, hundreds of requests that also pushed the player's own lines out of the log.  An empty answer now holds for 5 minutes.
+
+### In alpha 333
 
 - **[All] Guides compressed as .xz** (discussion #449): an XMLTV guide in .xml.xz now loads like a .xml.gz one, unpacked by the network helper with the TV's own xz tool.
 - **[All] Plex lowers the quality by itself when a server away from home can't keep up**: a 4K movie that kept stopping to load from a server over the internet now drops to the next quality after two stops, says so on screen, and that server's next titles start there for a few hours, as Plex's own apps do.  A quality picked in Options > Plex > Quality always wins.  On the home network it still asks first.
