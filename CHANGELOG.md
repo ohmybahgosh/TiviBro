@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] DASH channels with ClearKey written on each stream quality play** (issue #452): channels such as SIC, whose stream names its protection on every quality instead of once, waited for a key that was never asked for and showed no picture.  Live ClearKey channels also no longer open a new key session every time they reload their stream list.
+
 ## 0.6.0 (alpha 334, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -523,7 +523,13 @@ var Player = (function () {
       (mpd && (mpd.Period_asArray || [].concat(mpd.Period || [])) || []).forEach(function (per) {
         (per.AdaptationSet_asArray || [].concat(per.AdaptationSet || [])).forEach(function (as) {
           fix(as);
-          (as.Representation_asArray || [].concat(as.Representation || [])).forEach(fix);
+          var reps = as.Representation_asArray || [].concat(as.Representation || []);
+          reps.forEach(fix);
+          /* Protection written on each Representation only (issue #452: SIC, from AWS MediaPackage): dash.js 4 reads
+             it from the AdaptationSet, so it never asked for a key and the picture waited for one for ever.  The
+             first Representation's goes up to its AdaptationSet. */
+          var own = as.ContentProtection_asArray || as.ContentProtection, rp = reps[0] && (reps[0].ContentProtection_asArray || reps[0].ContentProtection);
+          if (!(own && [].concat(own).length) && rp) { as.ContentProtection_asArray = [].concat(rp); as.ContentProtection = rp; fixed++; }
         });
       });
     } catch (e) { Log.warn('player', 'ClearKey: the stream\'s protection could not be read (' + e.message + ')'); }

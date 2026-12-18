@@ -78,3 +78,11 @@ the controller let go of its loader, and `_reportStatisticsInfo` read `this._ioc
 An empty trim range (issue #336): `_doCleanupSourceBuffer` can queue a range whose end is not past its start when the
 kept-behind settings are small, and `SourceBuffer.remove` throws for it ("The end value provided must be greater than the
 start value").  `_doRemoveRanges` now skips such a range (`n.end>n.start&&t.remove(...)`).
+
+## dash.js (4.7.4)
+
+One ClearKey session per channel (issue #452): for ClearKey with keys from the playlist, the protection controller's
+`_loadOrCreateKeySession` (minified `Z`) builds "keyids" init data, which has no PSSH, so it skipped the check for init
+data it had already seen and made a new key session each time the manifest was read again.  A live channel that reloads
+its manifest every 2 seconds piled up sessions for as long as it played.  The ClearKey branch now asks the same check first:
+`e&&e.initData?(G(e.initData)||A.createKeySession(e)):...`.

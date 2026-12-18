@@ -27,7 +27,8 @@ function make(dir, enc) {
        the playlist's licence is ClearKey. */
     const other = '<ContentProtection schemeIdUri="urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed" value="Widevine"/>\n<ContentProtection schemeIdUri="urn:uuid:9a04f079-9840-4286-ab92-e65be0885f95" value="MSPR 2.0"/>';
     const ck = enc === 'wv' ? other : '<ContentProtection schemeIdUri="urn:uuid:e2719d58-a985-b3c9-781a-b030af78d30e" value="ClearKey1.0"/>';
-    const f = path.join(dir, 'stream.mpd'), m = fs.readFileSync(f, 'utf8').replace(/(<AdaptationSet id="0"[^>]*>)/, '$1\n<ContentProtection xmlns:cenc="urn:mpeg:cenc:2013" schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" cenc:default_KID="' + kid + '"/>\n' + ck);
+    // enc 'rep': written on each Representation only, as AWS MediaPackage does (issue #452).
+    const f = path.join(dir, 'stream.mpd'), m = fs.readFileSync(f, 'utf8').replace(enc === 'rep' ? /(<AdaptationSet id="0"[^>]*>\s*<Representation[^>]*>)/ : /(<AdaptationSet id="0"[^>]*>)/, '$1\n<ContentProtection xmlns:cenc="urn:mpeg:cenc:2013" schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" cenc:default_KID="' + kid + '"/>\n' + ck);
     fs.writeFileSync(f, m);
   }
 }
@@ -35,7 +36,7 @@ function make(dir, enc) {
 (async () => {
   try { cp.execFileSync(FF, ['-version']); } catch (e) { console.log('SKIP no ffmpeg'); process.exit(0); }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-dash-'));
-  make(path.join(tmp, 'clear'), false); make(path.join(tmp, 'ck'), true); make(path.join(tmp, 'wv'), 'wv');
+  make(path.join(tmp, 'clear'), false); make(path.join(tmp, 'ck'), true); make(path.join(tmp, 'wv'), 'wv'); make(path.join(tmp, 'rep'), 'rep');
   let seenUA = '';
   let licAsked = 0, getAsked = 0;
   const srv = http.createServer((req, res) => {
@@ -92,6 +93,13 @@ function make(dir, enc) {
     keyAsked = c.lic && c.lic.keys && c.lic.keys[0];
     ok('a ClearKey channel: the browser is asked for ClearKey', c.ks.indexOf('org.w3.clearkey') >= 0 && c.mk, JSON.stringify(c));
     ok('and given the playlist\'s key (kid and key in base64url)', keyAsked && keyAsked.kid === 'ASNFZ4mrze8BI0VniavN7w' && keyAsked.k === '_ty6mHZUMhD-3LqYdlQyEA', JSON.stringify(c.lic));
+
+    // Issue #452: the protection written on each Representation, not the AdaptationSet: dash.js asked for no key at all.
+    await ev(() => { window.__lic = null; window.__ks = []; });
+    await ev((u) => Player.play({ k: 'dash2r', n: 'DASH ClearKey on the Representation', url: u, dash: 1, drm: { type: 'clearkey', key: '0123456789abcdef0123456789abcdef:fedcba9876543210fedcba9876543210' } }), BASE + '/rep/stream.mpd');
+    await page.waitForFunction(() => window.__lic, null, { timeout: 30000 }).catch(() => {});
+    const cr = await ev(() => ({ ks: window.__ks, lic: window.__lic }));
+    ok('protection written only on the Representation: the playlist\'s key reaches the browser', cr.ks.indexOf('org.w3.clearkey') >= 0 && cr.lic && cr.lic.keys && cr.lic.keys[0].kid === 'ASNFZ4mrze8BI0VniavN7w', JSON.stringify(cr));
 
     // ClearKey from a licence server (issue #185): its address in license_key, asked through the helper.
     await ev(() => { window.__lic = null; });
