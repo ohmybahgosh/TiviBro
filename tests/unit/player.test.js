@@ -1070,6 +1070,11 @@ const pOwn = (async () => {
   const after = f.P.position;
   ok('a converted movie: the TV player\'s own time on the first look is read as such', Math.abs(first - 3189) < 5, first);
   ok('...and when it counts from the seek again, the place stays the movie\'s (not a few seconds in)', after > 3180 && after < 3200, after + ' ' + f.logs.slice(-3).join(' | '));
+  // ◀ while a seek's new stream is still starting (The Polar Express: back to 32 min, and it played on where it was).
+  f.P.seekTo(3150); await tick();                                           // a seek: the converted stream starts again...
+  f.video.readyState = 0; f.P.seekTo(1920); await tick(); await tick();     // ...and another before it has started
+  const starts = f.logs.filter(l => /^Start "Polar"/.test(l));
+  ok('a seek made while the last seek is still starting restarts the converted stream there', /sound converted from 1920s/.test(starts[starts.length - 1] || ''), starts.slice(-2).join(' | '));
 })();
 
 // ---- live pause's buffer plays on the HLS player even with the Player set to the TV's own (issue #180) ----

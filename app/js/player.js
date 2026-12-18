@@ -2641,9 +2641,11 @@ var Player = (function () {
     t = Math.max(0, t);
     cur.pos = t; cur.floor = t;                          // you chose the place: reconnects start from here
     if (st) { st.from = t; st.playMs = 0; }
-    if (!playing()) { cur.startAt = t; return; }        // reconnecting: the new connection starts there
-    // Converted sound is a stream: a new conversion from there.
+    /* Converted sound is a stream: a new conversion from there, also while the last one is still starting (a seek
+       made while a resume or the last seek was loading only set where the next connection starts, and the one
+       already starting carried on from the old place: The Polar Express on the C2, ◀ to 32 min, back where it was). */
     if (cur.conv) { cur.startAt = Math.max(0.1, t); cur.retries = 0; Log.info('player', 'Seek to ' + Math.round(t) + 's: restarting the converted stream there'); start(token); return; }
+    if (!playing()) { cur.startAt = t; return; }        // reconnecting: the new connection starts there
     if (st) { st.lastMove = Date.now(); st.seekDone = st.lastMove; }      // what follows is the seek's refill (spoolFar)
     video.currentTime = t;
     if (eng && eng.reanchor) eng.reanchor();
