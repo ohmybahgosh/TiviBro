@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The provider's per-channel guide no longer asks again every second** (issue #346): with a guide source as well, a channel the provider had no programmes for was asked for on every redraw while it played, hundreds of requests that also pushed the player's own lines out of the log.  An empty answer now holds for 5 minutes.
+
 ## 0.6.0 (alpha 333, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.
