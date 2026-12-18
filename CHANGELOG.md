@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Rewinding a movie whose sound is converted no longer jumps to the start**: when the TV's player changed how it counts time after a seek (the movie's own time, then from the seek), the next ◀ went to 0 s and the movie started over.  The place is now read whichever way the TV counts, every moment.
+
 ## 0.6.0 (alpha 337, 2026-12-18)
 
 Pre-release: expect rough edges, and keep a backup before installing.

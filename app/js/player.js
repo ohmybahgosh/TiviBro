@@ -1787,6 +1787,14 @@ var Player = (function () {
       if (cur.conv.t > 5 && t > cur.conv.t / 2) { cur.conv.base = 0; video._tbOffset = 0; Log.info('player', 'The TV player shows the movie\'s own times'); }
       else if (st.kind !== 'native' && cur.conv.t > 0 && Convert.first) firstFrame(myToken, cur.conv);
     }
+    /* The TV's player can change its mind (The Polar Express on the C2: the movie's own time on the first look, then
+       counting from the seek again, so the next ◀ went to 0 s and the movie started over).  Whichever reading is
+       nearer where the movie was is the right one, every look. */
+    else if (cur.conv && st.kind === 'native' && st.started && cur.conv.checked && cur.conv.t > 5 && t > 0 && !video.seeking && isFinite(cur.pos)) {
+      var asOwn = t, asSeek = t + cur.conv.t, own = cur.conv.base === 0, gap = Math.min(20, cur.conv.t / 2);
+      if (own && Math.abs(asSeek - cur.pos) + gap < Math.abs(asOwn - cur.pos)) { cur.conv.base = cur.conv.t; video._tbOffset = cur.conv.t; Log.info('player', 'The TV player counts from the seek again (' + Math.round(t) + 's in)'); }
+      else if (!own && Math.abs(asOwn - cur.pos) + gap < Math.abs(asSeek - cur.pos)) { cur.conv.base = 0; video._tbOffset = 0; Log.info('player', 'The TV player shows the movie\'s own times now'); }
+    }
     if (st.started && video.readyState > 0 && !video.seeking) cur.pos = t + base();
     /* A movie's place by the clock too: how long it has been playing since this try started there.  The TV
        player can report a time that lags far behind on a file it can't seek in precisely (issue #57: a

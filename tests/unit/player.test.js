@@ -1054,6 +1054,24 @@ const pFar = (async () => {
   ok('...a movie that runs dry well after the seek still goes through the helper', f.logs.some(l => /Ran dry on a far server/.test(l)) && planned === 1, f.logs.slice(-4).join(' | '));
 })();
 
+// ---- a converted movie on the TV's player: its clock read whichever way it counts, even when that changes ----
+// (The Polar Express on the C2: the movie's own time on the first look, then counting from the seek again, so the
+// next ◀ went to 0 s and the movie started over.)
+const pOwn = (async () => {
+  const tick = () => new Promise(r => setImmediate(r));
+  const conv = { on: () => true, plan: () => Promise.resolve({ conv: { src: 'http://p/plex/k/library/parts/9/file.mkv', fmt: 'mkv', a: 0, codec: 'eac3', channels: 6, dur: 5992 } }), link: (c) => 'http://127.0.0.1:47811/convert/k/movie.mkv?t=' + c.t,
+    ensureKey: () => Promise.resolve(), key: 'k', noAc3: () => false };
+  const f = setup({ convert: conv });
+  f.P.play({ n: 'Polar', url: 'http://p/plex/k/library/parts/9/file.mkv' }, { live: false, startAt: 3186, meta: { plex: true } });
+  await tick(); await tick(); await tick();
+  f.video.currentTime = 3186; f.feed(3186, 3200); f.run(3000);           // first look: the movie's own time
+  const first = f.P.position;
+  f.video.currentTime = 4; f.feed(0, 20); f.run(1000);                   // then it counts from the seek
+  const after = f.P.position;
+  ok('a converted movie: the TV player\'s own time on the first look is read as such', Math.abs(first - 3189) < 5, first);
+  ok('...and when it counts from the seek again, the place stays the movie\'s (not a few seconds in)', after > 3180 && after < 3200, after + ' ' + f.logs.slice(-3).join(' | '));
+})();
+
 // ---- live pause's buffer plays on the HLS player even with the Player set to the TV's own (issue #180) ----
 {
   t = setup({ settings: { engine: 'native' } });
@@ -1163,7 +1181,7 @@ const pFar = (async () => {
   ok('Plex audio: nothing in that language, none', pt(tv, { exact: true, i: 0, n: 5, lang: 'fre' }) === null);
 }
 
-Promise.all([p152, pFar]).then(() => {
+Promise.all([p152, pFar, pOwn]).then(() => {
   if (fail) { console.log(fail + ' player test(s) failed'); process.exit(1); }
   console.log('all player tests passed');
 });
