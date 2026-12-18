@@ -86,3 +86,8 @@ One ClearKey session per channel (issue #452): for ClearKey with keys from the p
 data it had already seen and made a new key session each time the manifest was read again.  A live channel that reloads
 its manifest every 2 seconds piled up sessions for as long as it played.  The ClearKey branch now asks the same check first:
 `e&&e.initData?(G(e.initData)||A.createKeySession(e)):...`.
+
+A gap jump after the player was closed (issues #450 and #451): on a live stream the gap controller jumps a gap in the
+buffer from a timer, and that timer could fire after zapping had reset the player, throwing "Cannot read properties
+of null (reading 'getStreamId')".  The timer now does nothing when there is no active stream
+(`if(!c.getActiveStream())return void(g=null);`).

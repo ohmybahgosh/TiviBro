@@ -1582,7 +1582,9 @@ var Player = (function () {
     cur.late[failed] = 1;
     var isHlsUrl = /\.m3u8(\?|$)/i.test(cur.origUrl || cur.url);
     // After a channel has played, a pipeline failing is mostly the connection: its HLS version before the TV player.
-    var order = isHlsUrl ? ['hls', 'native'] : !format && cur.live && !cur.timeshift && cur.everPlayed && hlsVariant(cur.origUrl || cur.url) ? ['ts', 'hls', 'native'] : ['ts', 'native', 'hls'];
+    /* DASH: only the TV player is left, and not with a licence (issues #450 to #452: SIC's .mpd was tried on the
+       MPEG-TS player, which can't read it). */
+    var order = isDash(cur.origUrl || cur.url) ? (cur.ch && cur.ch.drm ? [] : ['native']) : isHlsUrl ? ['hls', 'native'] : !format && cur.live && !cur.timeshift && cur.everPlayed && hlsVariant(cur.origUrl || cur.url) ? ['ts', 'hls', 'native'] : ['ts', 'native', 'hls'];
     for (var i = 0; i < order.length; i++) {
       var k = order[i];
       if (cur.late[k] || (cur.bad && cur.bad[k])) continue;
