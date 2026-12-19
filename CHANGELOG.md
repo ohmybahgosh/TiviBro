@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A picture check in the log** (issue #346): six seconds after a channel starts on TiviBro's own player, the log says how many frames the TV decoded and dropped, how far the clock moved, and the stream's codecs, so a black picture that still "plays" can be told apart from a stream that isn't arriving.
+
 ## 0.6.0 (alpha 339, 2026-12-19)
 
 Pre-release: expect rough edges, and keep a backup before installing.

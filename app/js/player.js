@@ -662,7 +662,7 @@ var Player = (function () {
     });
     var gotData = false;
     m.on(mpegts.Events.MEDIA_INFO, function (mi) {
-      gotData = true; if (st) st.gotInfo = true; if (mi && mi.mimeType) Log.debug('player', 'Stream codecs: ' + mi.mimeType);
+      gotData = true; if (st) st.gotInfo = true; if (mi && mi.mimeType) { cur.tsMime = (/codecs="?([^"]+)/.exec(mi.mimeType) || [])[1] || ''; Log.debug('player', 'Stream codecs: ' + mi.mimeType); }
       var has = { a: !!(mi && mi.hasAudio !== false), v: !!(mi && mi.hasVideo !== false) };
       if (mi && (has.a || has.v) && (has.a !== tr.a || has.v !== tr.v) && !cur.tsTracks) {
         cur.tsTracks = has;
@@ -1554,6 +1554,20 @@ var Player = (function () {
      this only acts on a TV that has counted them before (FRAMES_SEEN, kept), 5 s into the playing.  Then the
      TV's own player is tried, and remembered for the channel when it plays (playmemo.js). */
   var FRAMES_SEEN = 'tivibro.framesSeen';
+  /* Six seconds after a live channel starts on TiviBro's own player: what the TV's decoder did with it, in the log
+     (issue #346: channels that "played" by every measure here while the screen stayed black; frames decoded and
+     dropped, and the clock moving, tell a decoder showing nothing from a stream not arriving). */
+  function pictureCheck(my, s) {
+    if (!cur || !cur.live || cur.timeshift || !s || (s.kind !== 'ts' && s.kind !== 'hls')) return;
+    var t0 = video.currentTime, f0 = framesShown();
+    setTimeout(function () {
+      if (my !== token || st !== s || !video) return;
+      var q = null; try { q = video.getVideoPlaybackQuality ? video.getVideoPlaybackQuality() : null; } catch (e) {}
+      var shown = framesShown(), dropped = q ? q.droppedVideoFrames : video.webkitDroppedFrameCount;
+      Log.info('player', 'Picture check after 6 s: ' + (shown >= 0 ? (shown - Math.max(0, f0)) + ' frames decoded' : 'frame count unknown') + (typeof dropped === 'number' ? ', ' + dropped + ' dropped' : '') +
+        ', clock moved ' + (video.currentTime - t0).toFixed(1) + 's, ' + video.videoWidth + 'x' + video.videoHeight + (video.paused ? ', paused' : '') + (s.kind === 'ts' && cur.tsMime ? ' (' + cur.tsMime + ')' : ''));
+    }, 6000);
+  }
   function framesShown() {
     try {
       var q = video.getVideoPlaybackQuality ? video.getVideoPlaybackQuality() : null;
@@ -1870,6 +1884,7 @@ var Player = (function () {
         lastPlay[plKey(cur && cur.ch)] = now;
         Log.info('player', 'Playing after ' + (now - st.at) + 'ms with ' + ahead.toFixed(1) + 's buffered' + (ahead < p.prebuffer ? ' (prebuffer timed out)' : '') + (video.videoHeight ? ', ' + video.videoWidth + 'x' + video.videoHeight : '') +
           (cur.dataMs ? ' (first data ' + cur.dataMs + 'ms, first picture ' + (cur.picMs || cur.dataMs) + 'ms)' : ''));
+        pictureCheck(token, st);
         if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo) { if (!channelEngine(cur.ch)) PlayMemo.worked(cur.ch, st.kind, cur.usual); PlayMemo.started(memoHost()); }
         if (bf.length && video.currentTime < first && !cur.startAt) { try { video.currentTime = first + 0.05; } catch (e) {} }
         st.growAt = now;
