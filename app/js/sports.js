@@ -1033,8 +1033,26 @@ var Sports = (function () {
     // A programme naming only the game's league at its time, on any channel (after everything above).
     if (g.teams.length === 2 && g.state !== 'post') (leagueGuide()[g.lg] || []).forEach(function (r) { if (atMatch(g, r.p)) add(chanOf(r.key), r.p, 'league', 3); });
     else if (BY[g.lg] && BY[g.lg].race) raceChannels(g, add);
-    out.sort(function (a, b) { return a.r - b.r || (a.c.num || 9e9) - (b.c.num || 9e9); });
+    /* Within each kind of find (the guide naming the game, the networks, the league), channels in your audio language
+       first, then your fallback language, then the rest (discussion #414: the German ones before the others). */
+    var tier = langTiers();
+    out.sort(function (a, b) {
+      var ba = Math.ceil(a.r) <= 1 ? 0 : Math.ceil(a.r), bb = Math.ceil(b.r) <= 1 ? 0 : Math.ceil(b.r);
+      return ba - bb || tier(a.c) - tier(b.c) || a.r - b.r || (a.c.num || 9e9) - (b.c.num || 9e9);
+    });
     return out;
+  }
+  /* The tags in front of channel names ("DE: ...", "|US| ...", "FR - ...") of the countries that speak a language.
+     AR is Argentina here (Spanish), the usual meaning in playlists; Arabic channels rarely carry a country tag. */
+  var LANG_TAGS = { en: ['us', 'usa', 'uk', 'gb', 'ca', 'au', 'ie', 'nz', 'eng'], es: ['es', 'mx', 'ar', 'co', 'cl', 'pe', 've', 'uy', 'ec', 'latam', 'lat', 'spa'],
+    fr: ['fr', 'be', 'ch', 'qc', 'fra'], de: ['de', 'at', 'ch', 'ger', 'deu'], pt: ['pt', 'br', 'por'], it: ['it', 'ita'], nl: ['nl', 'be', 'ned'], pl: ['pl', 'pol'],
+    tr: ['tr', 'tur'], hi: ['in', 'ind'], ru: ['ru', 'rus'], el: ['gr'], sv: ['se', 'swe'], ro: ['ro'], uk: ['ua'], he: ['il'], ja: ['jp'], ko: ['kr'], zh: ['cn', 'hk', 'tw'] };
+  function chanTag(c) { var m = /^\s*[|\[(]?\s*([A-Za-z]{2,5})\s*[\])|:-]/.exec(String(c && c.n || '')); return m ? m[1].toLowerCase() : ''; }
+  // A channel's place by language: 0 your audio language, 1 your fallback language, 2 anything else (all 0 with none set).
+  function langTiers() {
+    var st = typeof Store !== 'undefined' && Store.settings || {}, a = LANG_TAGS[st.audioLang] || [], f = LANG_TAGS[st.audioFallback] || [];
+    if (!a.length && !f.length) return function () { return 0; };
+    return function (c) { var t = chanTag(c); return t && a.indexOf(t) >= 0 ? 0 : t && f.indexOf(t) >= 0 ? 1 : 2; };
   }
 
   /* ---------- the rows of the Sports screen (and the phone app's Sports tab) ----------
@@ -1115,7 +1133,7 @@ var Sports = (function () {
   // "Lions at Packers" (the guide's and reminders' way of naming a game); a race weekend's "Qatar Grand Prix: Qualifying".
   function title(g) { return g.teams.length === 2 ? g.teams[0].name + ' at ' + g.teams[1].name : g.session ? g.name + ': ' + g.session : g.name; }
 
-  return { darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
+  return { _langTiers: langTiers, darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf,
     channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();

@@ -45,6 +45,22 @@ const cs = Sports.channels(g);
 ok('the guide finds the game on the local station first', cs.length && cs[0].c.k === 'k6' && cs[0].how === 'guide', cs.map(x => x.c.n + ':' + x.how));
 ok('the network channel follows when ESPN names one', !g.nets.some(n => /NHL Net/.test(n)) || cs.some(x => x.c.k === 'k2' && x.how === 'net'));
 ok('channels that have nothing to do with it stay out', !cs.some(x => x.c.k === 'k5'));
+// Discussion #414: within the guide's finds, channels in your audio language first, then the fallback, then the rest.
+{
+  const t = Sports._langTiers;
+  Store.settings.audioLang = 'de'; Store.settings.audioFallback = 'en';
+  const tier = t();
+  ok('language order: DE and AT first, US next, a service tag last', tier({ n: 'DE: Sky Sport 1' }) === 0 && tier({ n: 'AT: ORF Sport+' }) === 0 && tier({ n: '|US| ESPN' }) === 1 && tier({ n: 'PRIME: Sport' }) === 2 && tier({ n: 'ESPN' }) === 2);
+  const cUS = ch('US| NHL ON TNT', 'g1'), cDE = ch('DE: SKY SPORT NHL', 'g1');
+  chans.push(cUS, cDE); Library.data.channels = chans.slice();      // a new list: the guide is looked at again
+  progs[cUS.k] = [{ s: start, e: start + 3 * 3600e3, t: 'NHL Hockey: ' + away + ' at ' + home }];
+  progs[cDE.k] = [{ s: start, e: start + 3 * 3600e3, t: 'NHL: ' + away + ' at ' + home }];
+  const g2 = Object.assign({}, g, { id: g.id + 'lang' });
+  const order = Sports.channels(g2).filter(x => x.how === 'guide').map(x => x.c.k);
+  ok('...the German channel showing the game comes before the American ones', order[0] === cDE.k && order.indexOf(cUS.k) > 0, order);
+  Store.settings.audioLang = ''; Store.settings.audioFallback = '';
+  ok('with no language set, nothing moves', t()({ n: 'PRIME: x' }) === 0);
+}
 // A game's page: box score by period, leaders, the division's standings.
 const sum = Sports._readSummary(JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures/espn-nba-summary.json'), 'utf8')));
 ok('box score: visitors first, a line a quarter', sum.lines.length === 2 && !sum.lines[0].home && sum.lines[0].periods.length === 4, sum.lines);

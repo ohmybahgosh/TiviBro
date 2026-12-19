@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A game's channels in your language first** (discussion #414): on Sports, the channels showing a game list those in your audio language first, then your fallback language, then the rest, by the tag in front of their names (DE:, AT:, US| and so on).  Settings > Audio and subtitles > Audio language and Fallback audio language choose them.
+
 ## 0.6.0 (alpha 340, 2026-12-19)
 
 Pre-release: expect rough edges, and keep a backup before installing.
