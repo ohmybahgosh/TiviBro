@@ -44,6 +44,7 @@ function sandbox(opts) {
       b.call = function (uri, params) {
         calls.push(uri + ' ' + params);
         const reply = m => b.onservicecallback(JSON.stringify(m));
+        if (/getAppInfo/.test(uri) && opts.slowHbc > 0) { opts.slowHbc--; return; }   // the Homebrew Channel not answering yet
         if (/getAppInfo/.test(uri)) return opts.noHbc ? reply({ returnValue: false, errorCode: -1, errorText: 'Service does not exist: org.webosbrew.hbchannel.service.' }) : reply({ returnValue: true, appInfo: {} });
         if (/\/exec$/.test(uri)) return opts.noExec ? undefined : reply({ returnValue: true, stdoutString: '' });
         if (/\/install$/.test(uri)) {
@@ -180,6 +181,14 @@ const RELEASES = [rel('v0.7.0-alpha.1', { prerelease: true }), rel('v0.6.0'), re
   s = sandbox({ ipkUrl: 'https://evil.example/app.tivibro.tv_0.7.0_all.ipk' });
   await s.Update.check(false);
   ok('an IPK anywhere but this project\'s releases is refused', s.Update.state.state === 'error' || s.Update.state.state !== 'available', s.Update.state.state + ' ' + s.Update.state.error);
+
+  /* Discussion #36: right after the TV is turned on the Homebrew Channel can be slow to answer, and a rooted TV was told
+     for the whole session that updates need a computer.  No answer is asked again, and never kept. */
+  const slow = { slowHbc: 2, run: [4000, 12000] };
+  s = sandbox(slow);
+  ok('a Homebrew Channel that doesn\'t answer: not able to install for now, and why', await s.Update.installer() === false && s.Update.state.installerWhy === 'no answer', JSON.stringify(s.Update.state.installerWhy));
+  slow.run = [];
+  ok('...and asked again next time, when it answers: rooted after all', await s.Update.installer() === true && s.Update.state.installer === 'hbchannel', s.Update.state.installer);
 
   s = sandbox({ noHbc: true });
   await s.Update.check(false);

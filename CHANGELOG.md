@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] A rooted TV no longer forgets it can update itself** (discussion #36): right after the TV was turned on, the Homebrew Channel could be slow to answer, and TiviBro then said for the whole session that updates need a computer.  It now asks again, and only says so when the Homebrew Channel really isn't there.
+
 - **[All] Rewinding a movie whose sound is converted no longer jumps to the start**: when the TV's player changed how it counts time after a seek (the movie's own time, then from the seek), the next ◀ went to 0 s and the movie started over.  The place is now read whichever way the TV counts, every moment.  A rewind made while the movie was still starting (after Resume, or the last rewind) was lost and it played on from the old place; it now starts again from where you chose.
 
 ## 0.6.0 (alpha 337, 2026-12-18)

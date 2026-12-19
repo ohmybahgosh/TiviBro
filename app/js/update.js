@@ -353,6 +353,9 @@ var Update = (function () {
         return r;
       }, function () { return r; });
   }
+  /* At start, when TiviBro is free: a newer version offered with what's new in it.  A TV that installs by itself gets
+     Install and restart; one that can't is told where to get it; one whose Homebrew Channel hasn't answered yet is
+     left alone until the next look (it isn't marked as told). */
   function offerSoon(r) {
     Promise.all([installer(), notesFor(r)]).then(function (got) {
       var can = got[0];
@@ -365,6 +368,8 @@ var Update = (function () {
             { label: 'Install and restart', action: function () { install().catch(function (e) { U.toast(e.message, 6000); }); } },
             { label: 'Later' }
           ]);
+        } else if (st.installerWhy === 'no answer') {
+          return;      // the Homebrew Channel didn't answer yet: offered again at the next look, not told it needs a computer
         } else {
           UI.panel('TiviBro ' + r.version + ' is out', notesBox(r.notes, 'This TV can\'t install updates by itself (that needs a rooted TV with the Homebrew Channel).  Install it from a computer: github.com/' + REPO + '/releases'), [{ label: 'OK' }]);
         }
@@ -408,20 +413,33 @@ var Update = (function () {
     b.call(uri, JSON.stringify(params || {}));
     return b;          // keep a reference while a subscription runs, or it is cancelled
   }
-  // Is the Homebrew Channel service there?  Any answer but "does not exist" means yes.
+  /* Is the Homebrew Channel service there?  Any answer but "does not exist" means yes.  A service that doesn't
+     answer in time is asked once more, longer, and "no answer" is never kept: right after the TV is turned on the
+     Homebrew Channel can be slow to start, and a rooted TV was then told for the whole session that updates need a
+     computer (discussion #36, bl4xor2: "forgets the TV is rooted" until TiviBro was updated another way). */
   var probe = null;
+  function ask(ms) {
+    return new Promise(function (res) {
+      var done = false, t = null;
+      function end(ok, why) { if (done) return; done = true; clearTimeout(t); res({ ok: ok, why: why || '' }); }
+      luna(HBC + '/getAppInfo', { id: APP_ID }, function (r) {
+        var txt = String(r.errorText || '');
+        if (r.returnValue !== false || !/does not exist|not found|Unknown service|Denied/i.test(txt)) end(true);
+        else end(false, txt);
+      });
+      if (!done) t = setTimeout(function () { end(false, 'no answer'); }, ms);
+    });
+  }
   function installer() {
     if (probe) return probe;
     // An Android box installs through Android (boxInstall), unless Google Play updates it.
     if (box()) { var store = boxState().state === 'store'; set({ installer: store ? '' : 'android', installerWhy: store ? 'Google Play' : '' }); probe = Promise.resolve(!store); return probe; }
-    probe = new Promise(function (res) {
-      var done = false, t = setTimeout(function () { finish(false, 'no answer'); }, 4000);
-      function finish(ok, why) { if (done) return; done = true; clearTimeout(t); set({ installer: ok ? 'hbchannel' : '' , installerWhy: why || '' }); res(ok); }
-      luna(HBC + '/getAppInfo', { id: APP_ID }, function (r) {
-        var txt = String(r.errorText || '');
-        if (r.returnValue !== false || !/does not exist|not found|Unknown service|Denied/i.test(txt)) finish(true);
-        else finish(false, txt);
-      });
+    var mine = probe = ask(4000).then(function (a) {
+      return a.ok || a.why !== 'no answer' ? a : ask(12000);
+    }).then(function (a) {
+      set({ installer: a.ok ? 'hbchannel' : '', installerWhy: a.why });
+      if (!a.ok && a.why === 'no answer') { Log.warn('update', 'The Homebrew Channel did not answer; asking again next time'); if (probe === mine) probe = null; }
+      return a.ok;
     });
     return probe;
   }
@@ -455,7 +473,7 @@ var Update = (function () {
     var r = st.latest;
     if (!r || !r.ipkUrl || !r.sha256) return Promise.reject(new Error('Check for updates first.'));
     return installer().then(function (ok) {
-      if (!ok) throw new Error('Installing from the TV needs a rooted TV with the Homebrew Channel.');
+      if (!ok) throw new Error(st.installerWhy === 'no answer' ? 'The Homebrew Channel didn\'t answer.  Try again in a moment.' : 'Installing from the TV needs a rooted TV with the Homebrew Channel.');
       return signed(r);
     }).then(function () {
       set({ state: 'installing', progress: 0, status: 'Starting…', error: '' });
@@ -612,7 +630,7 @@ var Update = (function () {
   }
   function rollback(r) {
     return installer().then(function (ok) {
-      if (!ok) throw new Error('Installing from the TV needs a rooted TV with the Homebrew Channel.');
+      if (!ok) throw new Error(st.installerWhy === 'no answer' ? 'The Homebrew Channel didn\'t answer.  Try again in a moment.' : 'Installing from the TV needs a rooted TV with the Homebrew Channel.');
       return prepare(r);
     }).then(function () { return signed(r); }).then(function () { return snapshot(r.version); }).then(function () {
       Store.settings.updateAuto = false; Store.saveSettings();         // not offered the newer one straight back
