@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] A try at H.264 Baseline on TiviBro's own player** (issue #346): on webOS 6 and older, a channel set to TiviBro's player (the channel's menu > Player…) now declares its Baseline video to the TV as Constrained Baseline, which may bring the picture back there.  Channels left on Automatic still go to the TV's player.
-
-## 0.6.0 (alpha 342, 2026-12-19)
+## 0.6.0 (alpha 343, 2026-12-19)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 342
+### New in alpha 343
+
+- **[LG webOS] A try at H.264 Baseline on TiviBro's own player** (issue #346): on webOS 6 and older, a channel set to TiviBro's player (the channel's menu > Player…) now declares its Baseline video to the TV as Constrained Baseline, which may bring the picture back there.  Channels left on Automatic still go to the TV's player.
+
+### In alpha 342
 
 - **[LG webOS] Channels in H.264 Baseline play on the TV's own player on older TVs** (issue #346): on a webOS 6 TV such channels showed black on TiviBro's player though every frame decoded (the new picture check showed it).  On webOS 6 and older they now go to the TV's player by themselves, remembered for the channel; a player picked for the channel still wins.
 
