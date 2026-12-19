@@ -35,13 +35,13 @@ function setup(opts) {
   Hls.prototype = { on(e, f) { this.h[e] = f; }, loadSource(u) { this.src = u; }, attachMedia() {}, recoverMediaError() {}, swapAudioCodec() {}, destroy() { this.dead = true; } };
   const settings = Object.assign({ buffer: 'balanced', engine: 'auto', format: 'ts', hdrRoute: 'auto', display: 'contain' }, opts.settings);
   const logs = [];
-  const nav = { onLine: true, userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/108.0.5359.211' };
+  const nav = { onLine: true, userAgent: opts.ua || 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/108.0.5359.211' };
   const ctx = {
     console, Math, JSON, Object, Array, String, RegExp, isFinite, Infinity, Promise,
     Date: { now: () => now },
     setTimeout: (f, ms) => later(f, ms), clearTimeout: clear, setInterval: (f, ms) => later(f, ms, ms), clearInterval: clear,
     navigator: nav,
-    MediaSource: { isTypeSupported: () => true },
+    MediaSource: opts.mse || { isTypeSupported: () => true },
     mpegts, Hls,
     document: { createElement: () => ({ canPlayType: t => /dtsc/.test(t) ? '' : 'maybe' }) },
     Store: { settings, edits: { display: {} }, saveEdits() {}, saveSettings() {} },
@@ -1068,6 +1068,16 @@ const pFar = (async () => {
   n.P.play({ n: 'JOYN RAW', k: 'kb3', url: 'http://p/live/u/p/2255132.ts' });
   n.last().h.mi({ mimeType: 'video/mp2t; codecs="avc1.420028,mp4a.40.2"', videoCodec: 'avc1.420028', audioCodec: 'mp4a.40.2', height: 1080 }); n.run(500);
   ok('#346: ...and newer TVs are left alone', !n.logs.some(l => /H\.264 Baseline/.test(l)), n.logs.slice(-2).join(' | '));
+}
+
+// ---- #346 experiment: on webOS 6 and older, pure Baseline is declared as Constrained Baseline to the TV's decoder ----
+{
+  const asked = [];
+  function MS() {} MS.isTypeSupported = () => true; MS.prototype.addSourceBuffer = function (m) { asked.push(m); return {}; };
+  const o = setup({ mse: MS, ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79.0.3945.79' });
+  new o.ctx.MediaSource().addSourceBuffer('video/mp4;codecs="avc1.420028"');
+  new o.ctx.MediaSource().addSourceBuffer('video/mp4;codecs="avc1.640028"');
+  ok('#346: Baseline declared as Constrained Baseline on an older TV, High left as it is', asked[0] === 'video/mp4;codecs="avc1.42c028"' && asked[1] === 'video/mp4;codecs="avc1.640028"', asked);
 }
 
 // ---- a converted movie on the TV's player: its clock read whichever way it counts, even when that changes ----

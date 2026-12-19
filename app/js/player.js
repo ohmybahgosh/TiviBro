@@ -183,6 +183,27 @@ var Player = (function () {
     setTimeout(function () { start(my); }, 0);      // not from inside the demuxer's own event
     return true;
   }
+  /* The other way to show them, for a channel set to TiviBro's player (the channel's menu > Player…): on the same older
+     TVs, pure Baseline is declared to the TV's decoder as Constrained Baseline (avc1.42c0..), the profile these
+     channels nearly always really are and the one TVs' decoders are made for.  An experiment for issue #346: if it
+     shows the picture, the switch above can go.  Once, for every MediaSource from now on. */
+  (function baselineMime() {
+    var chrome = +((/Chrome\/(\d+)/.exec(typeof navigator !== 'undefined' ? navigator.userAgent : '') || [])[1] || 0);
+    if (!chrome || chrome >= 88 || typeof MediaSource === 'undefined' || !MediaSource.prototype || MediaSource.prototype._tbBase) return;
+    var add = MediaSource.prototype.addSourceBuffer;
+    MediaSource.prototype._tbBase = true;
+    MediaSource.prototype.addSourceBuffer = function (mime) {
+      var m = String(mime || '');
+      if (/avc1\.4200/i.test(m)) {
+        var fixed = m.replace(/avc1\.4200/ig, 'avc1.42c0');
+        if (!MediaSource.isTypeSupported || MediaSource.isTypeSupported(fixed)) {
+          if (typeof Log !== 'undefined') Log.info('player', 'H.264 Baseline declared to the TV as Constrained Baseline (' + fixed.replace(/^.*codecs="?|"$/g, '') + ')');
+          arguments[0] = fixed;
+        }
+      }
+      return add.apply(this, arguments);
+    };
+  })();
   function bufferEnd() {
     if (!video) return 0;
     var b = video.buffered, e = 0;
