@@ -10,6 +10,7 @@ Pre-release: expect rough edges, and keep a backup before installing.
 
 ### New in alpha 343
 
+- **[All] A movie's chapter marks no longer stay on a live channel's bar**: after a Plex movie with chapters, its white ticks showed on the bar of the next live channel.
 - **[Phone app] Listening on the phone puts back TV speakers and a soundbar together** (LG's WOW Orchestra): when you stopped listening, the TV's sound stayed on its speakers only, because the way it was put back knew only single outputs.
 - **[LG webOS] A try at H.264 Baseline on TiviBro's own player** (issue #346): on webOS 6 and older, a channel set to TiviBro's player (the channel's menu > Player…) now declares its Baseline video to the TV as Constrained Baseline, which may bring the picture back there.  Channels left on Automatic still go to the TV's player.
 

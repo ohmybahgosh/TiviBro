@@ -78,7 +78,9 @@ var SeekPrev = (function () {
       return fetch(base() + '/preview/' + key + '/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { ok = !!j.ok; if (!ok) Log.info('player', 'Seek previews need the newer converter on this TV: it comes with the next TiviBro update'); return ok; });
     }).then(function () { if (movie === m) fillSoon(4000); }, function () {});
   }
-  function stop() { if (sheet) { sheet.el.remove(); sheet = null; } movie = null; made = {}; for (var k in ready) URL.revokeObjectURL(ready[k]); ready = {}; tried = {}; readyN = 0; asking = {}; nowBusy = false; if (img) img._t = null; clearTimeout(fill); fill = null; hide(); marksFor = null; if (marksEl) marksEl.innerHTML = ''; if (typeof Skipper !== 'undefined') Skipper.chapters([]); }
+  /* Stopped (the movie closed): everything let go of, the chapter marks on the bar too, which stayed on a live
+     channel's bar afterwards (Bob's C2: a Plex movie's white ticks over College Basketball). */
+  function stop() { if (marksEl) marksEl.innerHTML = ''; marksFor = null; if (sheet) { sheet.el.remove(); sheet = null; } movie = null; made = {}; for (var k in ready) URL.revokeObjectURL(ready[k]); ready = {}; tried = {}; readyN = 0; asking = {}; nowBusy = false; if (img) img._t = null; clearTimeout(fill); fill = null; hide(); marksFor = null; if (marksEl) marksEl.innerHTML = ''; if (typeof Skipper !== 'undefined') Skipper.chapters([]); }
 
   function build() {
     if (box) return box;
