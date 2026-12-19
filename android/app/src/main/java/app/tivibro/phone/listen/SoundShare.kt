@@ -103,6 +103,15 @@ class SoundShare(private val context: Context, private val tv: Tv) : SoundSource
     }
     private fun prefs() = context.getSharedPreferences("listen", Context.MODE_PRIVATE)
 
+    // Puts the TV's sound output back.  Through the same service the output was read from first: the plain
+    // ssap://audio/changeSoundOutput knows only the single outputs, so TV speakers and a soundbar together (LG's WOW
+    // Orchestra, "tv_speaker_external_arc") never came back after listening on the phone.  The plain one as a fallback.
+    private suspend fun setOutput(s: Ssap, out: String) {
+        val o = JSONObject().put("output", out)
+        val ok = runCatching { s.request("ssap://com.webos.service.apiadapter/audio/changeSoundOutput", o).optBoolean("returnValue", true) }.getOrDefault(false)
+        if (!ok) runCatching { s.request("ssap://audio/changeSoundOutput", o) }
+    }
+
     /*
      * One try at starting: subscribes (which starts the TV's service), waits for its key check, asks to start.
      * Returns null once the TV says it's running, or a message for the viewer.
@@ -188,7 +197,7 @@ class SoundShare(private val context: Context, private val tv: Tv) : SoundSource
             val dp = JSONObject().put("deviceParam", JSONObject().put("key", key))
             val back = prefs().getString("out_" + tv.id, null)?.takeIf { it !in SHARE_OUTPUTS }
             if (back != null) {
-                runCatching { s.request("ssap://audio/changeSoundOutput", JSONObject().put("output", back)) }
+                setOutput(s, back)
                 withTimeoutOrNull(2500) { state.first { it != "RUNNING" } }
             }
             // Ends it if it's still running (the output didn't change); "no connected device" otherwise, which is fine.
@@ -196,7 +205,7 @@ class SoundShare(private val context: Context, private val tv: Tv) : SoundSource
             if (back != null) for (wait in longArrayOf(5_500, 10_000)) {
                 delay(wait)
                 val now = runCatching { s.request("ssap://com.webos.service.apiadapter/audio/getSoundOutput").optString("soundOutput") }.getOrDefault("?")
-                if (now in SHARE_OUTPUTS) runCatching { s.request("ssap://audio/changeSoundOutput", JSONObject().put("output", back)) }
+                if (now in SHARE_OUTPUTS) setOutput(s, back)
             }
             s.close()
         }
