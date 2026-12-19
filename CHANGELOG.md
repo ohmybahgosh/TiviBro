@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] A picture check in the log** (issue #346): six seconds after a channel starts on TiviBro's own player, the log says how many frames the TV decoded and dropped, how far the clock moved, and the stream's codecs, so a black picture that still "plays" can be told apart from a stream that isn't arriving.
-
-## 0.6.0 (alpha 339, 2026-12-19)
+## 0.6.0 (alpha 340, 2026-12-19)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 339
+### New in alpha 340
+
+- **[All] A picture check in the log** (issue #346): six seconds after a channel starts on TiviBro's own player, the log says how many frames the TV decoded and dropped, how far the clock moved, and the stream's codecs, so a black picture that still "plays" can be told apart from a stream that isn't arriving.
+
+### In alpha 339
 
 - **[All] Problem reports keep the player's lines with detailed logging on** (issue #346): requests logged every second or two filled the log and pushed out what the player did, and a long report lost the start of the app's log.  Detailed logging's lines now take at most half the log, and a report too long for GitHub leaves those out first, then the oldest network requests.
 
