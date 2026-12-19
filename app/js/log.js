@@ -9,7 +9,7 @@
 var TIVIBRO_VERSION = '0.6.0';
 var Log = (function () {
   'use strict';
-  var buf = [], MAX = 800, KEEP = 300, saved = [];
+  var buf = [], MAX = 800, KEEP = 300, saved = [], nDebug = 0;
   var seq = 0;           // lines kept this session so far: each line in buf has its number (n), for since()
   var verbose = localStorage.getItem('tivibro.logVerbose') === '1';
   /* Detailed logging turned on by TiviBro itself for a few days (autoVerbose: a 1 GB TV that closed while playing, or
@@ -138,6 +138,8 @@ var Log = (function () {
     }).catch(function () { clearTimeout(to); });
   }
 
+  /* One line into the log: masked, to the development sink when one listens, into the buffer (debug lines only with
+     detailed logging), and saved for the next session (warnings and errors at once). */
   function add(lv, cat, msg, data) {
     if (lv === 'debug' && !detailed() && !sinkOn) return;
     var e = { t: Date.now(), lv: lv, c: cat, m: redact(msg + (data != null ? '  ' + fmt(data) : '')).slice(0, 1200), s: session };
@@ -145,7 +147,11 @@ var Log = (function () {
     if (lv === 'debug' && !detailed()) return;      // sink-only: keep the on-screen log readable
     e.n = ++seq;
     buf.push(e);
-    if (buf.length > MAX) buf.splice(0, buf.length - MAX);
+    if (lv === 'debug') nDebug++;
+    /* Full: the oldest line goes, but detailed logging's lines may fill at most half, so they don't push out the
+       player's own lines (issue #346: requests every second or two left a report with no player lines at all). */
+    if (nDebug > MAX / 2) { for (var k = 0; k < buf.length && buf[k].lv !== 'debug'; k++) {} if (k < buf.length) { buf.splice(k, 1); nDebug--; } }
+    while (buf.length > MAX) { if (buf[0].lv === 'debug') nDebug--; buf.shift(); }
     if (window.console) (lv === 'error' ? console.error : lv === 'warn' ? console.warn : console.log)('[tivibro:' + cat + '] ' + e.m);
     // Warnings and errors are saved at once: the app may be closed a moment later.
     if (lv === 'warn' || lv === 'error') persistNow(); else if (lv !== 'debug') persist();
@@ -257,7 +263,7 @@ var Log = (function () {
     },
     get seq() { return seq; },
     doing: function () { return Object.assign({}, doing); },   // what TiviBro is busy with now (state()), for a report's area
-    clear: function () { buf = []; saved = []; try { localStorage.removeItem('tivibro.log'); } catch (e) {} },
+    clear: function () { buf = []; saved = []; nDebug = 0; try { localStorage.removeItem('tivibro.log'); } catch (e) {} },
     get verbose() { return detailed(); },
     // The viewer's choice: off also ends TiviBro's own few days (kept off until they run out).
     set verbose(v) { verbose = !!v; localStorage.setItem('tivibro.logVerbose', v ? '1' : '0'); if (!v && autoOn()) { auto.off = true; saveAuto(); } },

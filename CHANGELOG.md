@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Problem reports keep the player's lines with detailed logging on** (issue #346): requests logged every second or two filled the log and pushed out what the player did, and a long report lost the start of the app's log.  Detailed logging's lines now take at most half the log, and a report too long for GitHub leaves those out first, then the oldest network requests.
+
 ## 0.6.0 (alpha 338, 2026-12-19)
 
 Pre-release: expect rough edges, and keep a backup before installing.

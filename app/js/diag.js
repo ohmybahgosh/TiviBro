@@ -260,6 +260,26 @@ var Diag = (function () {
   }
   /* Makes a problem report: the TV, TiviBro, the playlist and settings in short, the app's and the helper's logs,
      with logins, servers and home addresses masked. */
+  /* A report goes to GitHub through the relay, which keeps only the newest part of a log that's too long: the start
+     went, and that was the app's own log, the player's lines with it (issue #346: with detailed logging on, the
+     guide's and the network's requests filled it, and three reports had no player lines at all).  So it's made to
+     fit here, least useful first: the app's request lines ("debug http"), oldest first, then the helper's oldest
+     requests.  The app's other lines stay whole.  app and helper are changed in place. */
+  var REPORT_ROOM = 54000;
+  function fitLog(app, helper, room) {
+    var size = function () { return app.join('\n').length + helper.join('\n').length + 200; };
+    var over = size() - room;
+    if (over <= 0) return;
+    var dropped = 0;
+    for (var i = 0; i < app.length && over > 0; i++) if (/^\S+(?:\s+\S+)?\s+debug\s+http\s/.test(app[i])) { over -= app[i].length + 1; app.splice(i, 1); i--; dropped++; }
+    var at = helper.indexOf('Recent requests:'), cut = 0;
+    if (at < 0) at = 0;
+    while (over > 0 && helper.length > at + 20) { over -= helper[at + 1].length + 1; helper.splice(at + 1, 1); cut++; }
+    if (dropped) app.push('(' + dropped + ' request lines of detailed logging left out to fit)');
+    if (cut) helper.splice(at + 1, 0, '(' + cut + ' older requests left out to fit)');
+  }
+  /* The problem report: the facts about this TV and its setup, the app's log (this and earlier sessions) and the
+     network helper's, with logins and server names masked (scrubber), made to fit what GitHub takes (fitLog). */
   function report() {
     var scrub = scrubber(), s = Store.settings, p = Store.playlist || {}, c = Caps.probe();
     var tv = (typeof Platform !== 'undefined' && Platform.android) ? Platform.name() : (c.model || 'unknown model') + (c.year ? ' (' + c.year + ')' : '') + ', webOS ' + (c.webos || '?');
@@ -318,7 +338,9 @@ var Diag = (function () {
         return scrub(ts + '  ' + (e.event ? e.event + (e.e ? '  ' + e.e : '') + (more ? '  [' + more + ']' : '') : (e.s || '---') + '  ' + e.ms + 'ms  ' + e.u + (e.e ? '  ' + e.e : '')));
       }));
     }, function (e) { return ['(could not read the helper log: ' + e.message + ')']; }).then(function (helper) {
-      var text = '# TiviBro problem report, ' + new Date().toISOString() + '\n\n' + facts.map(function (f) { return f[0] + ': ' + f[1]; }).join('\n') +
+      var head = '# TiviBro problem report, ' + new Date().toISOString() + '\n\n' + facts.map(function (f) { return f[0] + ': ' + f[1]; }).join('\n');
+      fitLog(app, helper, REPORT_ROOM - head.length);
+      var text = head +
         '\n\n## App log (this and earlier sessions)\n' + app.join('\n') + '\n\n## Network helper log (last requests)\n' + helper.join('\n') + '\n';
       Log.info('diag', 'Problem report made for the web editor (' + app.length + ' log lines)');
       // Where it happened, when the TV can tell: Plex (its tab open or a Plex title playing) picks Plex in the form.
