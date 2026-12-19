@@ -4063,5 +4063,6 @@ I18n.add('de', {
   "{n} shots": ["{n} Schuss", "{n} Schüsse"],
   "★ goal   ● on target   ○ off target   × blocked": "★ Tor   ● aufs Tor   ○ daneben   × geblockt",
   "★ home run   ● hit   ○ out": "★ Home Run   ● Hit   ○ Aus",
-  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Das hielt immer wieder zum Laden an, daher läuft es jetzt mit {x}, so schnell, wie {y} es senden kann.  Optionen > Plex > Qualität ändert das."
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Das hielt immer wieder zum Laden an, daher läuft es jetzt mit {x}, so schnell, wie {y} es senden kann.  Optionen > Plex > Qualität ändert das.",
+  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Dieser Sender läuft im eigenen Player des Fernsehers: Er sendet eine Art Video, die der Player von TiviBro auf diesem Fernseher schwarz zeigte.  Zum Ändern: {k} > Player…"
 });

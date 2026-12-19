@@ -4061,5 +4061,6 @@ I18n.add('tr', {
   "{n} shots": ["{n} şut", "{n} şut"],
   "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● isabetli   ○ isabetsiz   × engellendi",
   "★ home run   ● hit   ○ out": "★ home run   ● isabet   ○ aut",
-  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Sürekli yüklenmek için duruyordu, bu yüzden artık {y} sunucusunun gönderebildiği hızda, {x} olarak oynuyor.  Seçenekler > Plex > Kalite ile değiştirebilirsiniz."
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Sürekli yüklenmek için duruyordu, bu yüzden artık {y} sunucusunun gönderebildiği hızda, {x} olarak oynuyor.  Seçenekler > Plex > Kalite ile değiştirebilirsiniz.",
+  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Bu kanal televizyonun kendi oynatıcısında oynar: TiviBro oynatıcısının bu televizyonda siyah gösterdiği bir video türü gönderiyor.  Değiştirmek için: {k} > Player…"
 });

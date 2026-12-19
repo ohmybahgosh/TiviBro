@@ -166,6 +166,23 @@ var Player = (function () {
     setTimeout(function () { start(my); }, 0);      // not from inside the watchdog's own tick
     return true;
   }
+  /* H.264 Baseline (not Constrained Baseline: avc1.4200xx) on an older LG TV goes to the TV's own player (issue #346: on a
+     webOS 6 TV such channels "played" on TiviBro's player, 288 frames decoded in 6 s and the clock moving, with the
+     screen black; the same channel in High profile showed).  Remembered for the channel when it plays there, like the
+     other switches; a player chosen for the channel (the channel's menu > Player…) wins.  true when it switched. */
+  function baselineSwitch(codecs) {
+    if (!/(^|,)\s*avc1\.4200/i.test(codecs || '') || !cur || !cur.live || cur.timeshift || cur.tshift || cur.conv) return false;
+    // Seen on webOS 6 (Chromium 79); newer TVs are left alone until one shows the same.
+    var chrome = +((/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || 0);
+    if (!chrome || chrome >= 88 || (typeof Platform !== 'undefined' && Platform.android) || channelEngine(cur.ch) || !engineOk('native') || syncing() || boxOn()) return false;
+    Log.info('player', 'H.264 Baseline video (' + codecs + '): this TV shows it on its own player; switching to it for this channel');
+    cur.noSwap = true; cur.swapFrom = null; cur.retries = 0;
+    notice(T('This channel plays on the TV\'s own player: it sends a kind of video TiviBro\'s player showed black on this TV.  To change it: {k} > Player…', { k: menuKey() }));
+    var my = token;
+    useEngine('native');
+    setTimeout(function () { start(my); }, 0);      // not from inside the demuxer's own event
+    return true;
+  }
   function bufferEnd() {
     if (!video) return 0;
     var b = video.buffered, e = 0;
@@ -669,6 +686,7 @@ var Player = (function () {
         Log.info('player', 'This stream has ' + (has.v ? 'no sound' : 'no picture') + ': playing what it has');
         return fail('net', 'tracks', false, true);
       }
+      if (baselineSwitch(cur.tsMime)) return;
       media(Caps.fromMpegts(mi));
     });
     /* The demuxer's own errors and its stream ending are handled a moment later, not inside its event: handling them

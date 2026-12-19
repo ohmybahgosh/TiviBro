@@ -4048,5 +4048,6 @@ I18n.add('hr', {
   "{n} shots": ["{n} udarac", "{n} udarca", "{n} udaraca"],
   "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● u okvir   ○ pored   × blokiran",
   "★ home run   ● hit   ○ out": "★ home run   ● udarac   ○ aut",
-  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Stalno je stajalo radi učitavanja, pa se sada reproducira u {x}, onoliko brzo koliko {y} može slati.  Opcije > Plex > Kvaliteta to mijenja."
+  "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Stalno je stajalo radi učitavanja, pa se sada reproducira u {x}, onoliko brzo koliko {y} može slati.  Opcije > Plex > Kvaliteta to mijenja.",
+  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Ovaj kanal se reproducira u vlastitom playeru televizora: šalje vrstu videa koju je TiviBro player na ovom televizoru prikazivao crno.  Za promjenu: {k} > Player…"
 });

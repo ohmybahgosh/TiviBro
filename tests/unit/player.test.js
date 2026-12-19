@@ -1054,6 +1054,22 @@ const pFar = (async () => {
   ok('...a movie that runs dry well after the seek still goes through the helper', f.logs.some(l => /Ran dry on a far server/.test(l)) && planned === 1, f.logs.slice(-4).join(' | '));
 })();
 
+// ---- issue #346: H.264 Baseline (avc1.4200xx) showed black on TiviBro's player on a webOS 6 TV: the TV's own player ----
+{
+  const b = setup(); b.nav.userAgent = 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79.0.3945.79';
+  b.P.play({ n: 'JOYN RAW', k: 'kb1', url: 'http://p/live/u/p/2255132.ts' });
+  b.last().h.mi({ mimeType: 'video/mp2t; codecs="avc1.420028,mp4a.40.2"', videoCodec: 'avc1.420028', audioCodec: 'mp4a.40.2', height: 1080 }); b.run(500);
+  ok('#346: Baseline H.264 on a webOS 6 TV goes to the TV\'s own player', b.logs.some(l => /H\.264 Baseline/.test(l)) && b.logs.some(l => /^Start "JOYN RAW" with native/.test(l)), b.logs.slice(-3).join(' | '));
+  const h = setup(); h.nav.userAgent = 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79.0.3945.79';
+  h.P.play({ n: 'High', k: 'kb2', url: 'http://p/live/u/p/1537187.ts' });
+  h.last().h.mi({ mimeType: 'video/mp2t; codecs="avc1.640028,mp4a.40.2"', videoCodec: 'avc1.640028', audioCodec: 'mp4a.40.2', height: 1080 }); h.run(500);
+  ok('#346: ...High profile stays on TiviBro\'s player', !h.logs.some(l => /H\.264 Baseline/.test(l)) && h.last().kind === 'ts', h.logs.slice(-2).join(' | '));
+  const n = setup();          // a newer TV (Chrome 108): left alone
+  n.P.play({ n: 'JOYN RAW', k: 'kb3', url: 'http://p/live/u/p/2255132.ts' });
+  n.last().h.mi({ mimeType: 'video/mp2t; codecs="avc1.420028,mp4a.40.2"', videoCodec: 'avc1.420028', audioCodec: 'mp4a.40.2', height: 1080 }); n.run(500);
+  ok('#346: ...and newer TVs are left alone', !n.logs.some(l => /H\.264 Baseline/.test(l)), n.logs.slice(-2).join(' | '));
+}
+
 // ---- a converted movie on the TV's player: its clock read whichever way it counts, even when that changes ----
 // (The Polar Express on the C2: the movie's own time on the first look, then counting from the seek again, so the
 // next ◀ went to 0 s and the movie started over.)
