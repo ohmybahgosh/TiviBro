@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] Channels in H.264 Baseline play on the TV's own player on older TVs** (issue #346): on a webOS 6 TV such channels showed black on TiviBro's player though every frame decoded (the new picture check showed it).  On webOS 6 and older they now go to the TV's player by themselves, remembered for the channel; a player picked for the channel still wins.
-
-## 0.6.0 (alpha 341, 2026-12-19)
+## 0.6.0 (alpha 342, 2026-12-19)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 341
+### New in alpha 342
+
+- **[LG webOS] Channels in H.264 Baseline play on the TV's own player on older TVs** (issue #346): on a webOS 6 TV such channels showed black on TiviBro's player though every frame decoded (the new picture check showed it).  On webOS 6 and older they now go to the TV's player by themselves, remembered for the channel; a player picked for the channel still wins.
+
+### In alpha 341
 
 - **[All] A game's channels in your language first** (discussion #414): on Sports, the channels showing a game list those in your audio language first, then your fallback language, then the rest, by the tag in front of their names (DE:, AT:, US| and so on).  Settings > Audio and subtitles > Audio language and Fallback audio language choose them.
 
