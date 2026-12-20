@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] The guide takes less memory without the network helper too**: when TiviBro reads a guide itself, it held the whole file in memory along with the programmes it kept.  It now keeps only the programmes, about a third less.
-
-## 0.6.0 (alpha 346, 2026-12-20)
+## 0.6.0 (alpha 347, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 346
+### New in alpha 347
+
+- **[All] The guide takes less memory without the network helper too**: when TiviBro reads a guide itself, it held the whole file in memory along with the programmes it kept.  It now keeps only the programmes, about a third less.
+
+### In alpha 346
 
 - **[All] Channels your provider switched off stay off**: with an Xtream Codes login, channels in categories the provider no longer lists (languages or countries turned off in its own dashboard) still showed up in Other groups and first in Sports.  They're left out now.
 - **[All] Big guides take far less memory while they load**: the network helper held most of a big guide in memory while reading it, which on TVs with about 1 GB could close TiviBro a minute after it started.  It now uses about a third of that.
