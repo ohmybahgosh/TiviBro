@@ -4050,5 +4050,14 @@ I18n.add('ar', {
   "{n} shots": ["{n} تسديدة", "{n} تسديدة", "{n} تسديدتان", "{n} تسديدات", "{n} تسديدة", "{n} تسديدة"],
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "كان يتوقف للتحميل مرارًا، لذا يعمل الآن بجودة {x}، بالسرعة التي يستطيع {y} إرسالها.  يمكنك التغيير من الخيارات > Plex > الجودة.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "تُعرض هذه القناة في مشغّل التلفاز نفسه: فهي ترسل نوعًا من الفيديو كان مشغّل TiviBro يعرضه أسود على هذا التلفاز.  لتغيير ذلك: {k} > Player…",
-  "night mode and even volume too": "والوضع الليلي والصوت المتوازن أيضًا"
+  "night mode and even volume too": "والوضع الليلي والصوت المتوازن أيضًا",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "فيلم على قناة موجود أيضًا في Plex أو Jellyfin الخاص بك أو في أفلام مزودك: يعرض TiviBro مشاهدته من البداية هناك (Yellow)، وفي قائمة القناة خيار المشاهدة من البداية.",
+  "From your Jellyfin": "من Jellyfin الخاص بك",
+  "From your provider's movies": "من أفلام مزودك",
+  "Offer movies from the start": "عرض الأفلام من البداية",
+  "That movie could not be played.": "تعذر تشغيل هذا الفيلم.",
+  "Watch from the start is in the channel menu.": "المشاهدة من البداية موجودة في قائمة القناة.",
+  "{x} is in your Jellyfin too.": "{x} موجود أيضًا في Jellyfin الخاص بك.",
+  "{x} is in your Plex too.": "{x} موجود أيضًا في Plex الخاص بك.",
+  "{x} is in your provider's movies too.": "{x} موجود أيضًا في أفلام مزودك."
 });

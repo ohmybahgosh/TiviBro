@@ -3292,5 +3292,14 @@ I18n.add('fr', {
   "★ home run   ● hit   ○ out": "★ coup de circuit   ● coup sûr   ○ retrait",
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "La lecture s'arrêtait sans cesse pour charger, elle passe donc à {x}, aussi vite que {y} peut l'envoyer.  Options > Plex > Qualité permet de changer.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Cette chaîne passe sur le lecteur du téléviseur : elle envoie un type de vidéo que le lecteur de TiviBro affichait en noir sur ce téléviseur.  Pour changer : {k} > Player…",
-  "night mode and even volume too": "aussi le mode nuit et le volume égalisé"
+  "night mode and even volume too": "aussi le mode nuit et le volume égalisé",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Un film sur une chaîne qui est aussi dans votre Plex, Jellyfin ou les films de votre fournisseur : TiviBro propose de le regarder depuis le début (Jaune), et le menu de la chaîne a Regarder depuis le début.",
+  "From your Jellyfin": "Depuis votre Jellyfin",
+  "From your provider's movies": "Depuis les films de votre fournisseur",
+  "Offer movies from the start": "Proposer les films depuis le début",
+  "That movie could not be played.": "Impossible de lire ce film.",
+  "Watch from the start is in the channel menu.": "Regarder depuis le début est dans le menu de la chaîne.",
+  "{x} is in your Jellyfin too.": "{x} est aussi dans votre Jellyfin.",
+  "{x} is in your Plex too.": "{x} est aussi dans votre Plex.",
+  "{x} is in your provider's movies too.": "{x} est aussi dans les films de votre fournisseur."
 });

@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Watch a movie from the start**: when a channel is showing a movie that's also in your Plex, Jellyfin or your provider's movies, TiviBro offers to play it from the beginning (Yellow), and the channel menu has Watch from the start while it's on.  Movies only for now.  Settings > Movies and shows > Offer movies from the start turns it off.
+
 - **[All] Off in the player's Dialogue boost menu turns everything off**: night mode and even volume stayed on, and had to be switched off one by one.
 
 ## 0.6.0 (alpha 343, 2026-12-19)

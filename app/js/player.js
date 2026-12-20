@@ -2186,6 +2186,8 @@ var Player = (function () {
       knownDur: +(opts.dur || (opts.meta && opts.meta.dur)) || 0,      // a recording's length (an MPEG-TS file says none)
       media: opts.media || (opts.meta && opts.meta.media) || null, opts: opts };
     padConverted();
+    // A movie on a live channel that's in Plex, Jellyfin or the provider's movies: offered from the start (fromstart.js).
+    if (window.FromStart) { if (cur.live && !cur.timeshift && !cur.tshift) FromStart.tuned(ch); else FromStart.left(); }
     // Audio sync: the delay kept for this channel, or this movie or episode, before the player is chosen.
     if (window.AvSync) AvSync.use(AvSync.keyFor(ch, opts), (opts.meta && opts.meta.title) || (ch && ch.n) || '');
     // keepTrying: a channel known to work here (back from its backups during an outage) retries

@@ -4050,5 +4050,14 @@ I18n.add('hr', {
   "★ home run   ● hit   ○ out": "★ home run   ● udarac   ○ aut",
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Stalno je stajalo radi učitavanja, pa se sada reproducira u {x}, onoliko brzo koliko {y} može slati.  Opcije > Plex > Kvaliteta to mijenja.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Ovaj kanal se reproducira u vlastitom playeru televizora: šalje vrstu videa koju je TiviBro player na ovom televizoru prikazivao crno.  Za promjenu: {k} > Player…",
-  "night mode and even volume too": "i noćni način i ujednačenu glasnoću"
+  "night mode and even volume too": "i noćni način i ujednačenu glasnoću",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Film na kanalu koji je i u vašem Plexu, Jellyfinu ili u filmovima vašeg pružatelja: TiviBro nudi da ga ondje gledate od početka (Yellow), a izbornik kanala ima Gledaj od početka.",
+  "From your Jellyfin": "Iz vašeg Jellyfina",
+  "From your provider's movies": "Iz filmova vašeg pružatelja",
+  "Offer movies from the start": "Nudi filmove od početka",
+  "That movie could not be played.": "Taj se film nije mogao reproducirati.",
+  "Watch from the start is in the channel menu.": "Gledaj od početka je u izborniku kanala.",
+  "{x} is in your Jellyfin too.": "{x} je i u vašem Jellyfinu.",
+  "{x} is in your Plex too.": "{x} je i u vašem Plexu.",
+  "{x} is in your provider's movies too.": "{x} je i u filmovima vašeg pružatelja."
 });

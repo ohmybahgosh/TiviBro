@@ -3069,7 +3069,8 @@ var Views = (function () {
     var team = Teams.ofChannel(c), follow = team && Teams.follows(team.id);
     // A movie on now (Movies on now, or any channel the guide shows a matched movie on): its trailer from TMDB.
     var nnM = Epg.nowNext ? Epg.nowNext(c) : null, onM = nnM && typeof Movies !== 'undefined' ? (nnM.now && Movies.of(c, nnM.now)) || (nnM.next && Movies.of(c, nnM.next)) : null;   // on now, or starting next (Movies on now lists both)
-    return kidsRows(recentItems(c, gid, function () { refreshLists(true); }).concat([
+    // Watch from the start: the movie on now is in Plex, Jellyfin or the provider's movies too (fromstart.js).
+    return kidsRows(recentItems(c, gid, function () { refreshLists(true); }).concat(typeof FromStart !== 'undefined' ? FromStart.items(c) : [], [
       onM && onM.id && typeof MediaMoviePage !== 'undefined' && typeof PalmServiceBridge !== 'undefined' && { tab: 'Channel', label: 'Watch the trailer', sub: RAW(onM.title || ''), action: function () { movieTrailer(onM); } },
       // Another playlist not mixed into Favorites and your groups: neither is offered (one already a favorite can still be taken out).
       (fav || L.canGroup(c)) && { tab: 'Channel', label: fav ? 'Remove from Favorites' : 'Add to Favorites', action: function () { var on = L.toggleFav(c.k); if (on == null) return; favToast(c, on); refreshLists(true); } },
@@ -5404,6 +5405,8 @@ var Guide = (function () {
     items.push({ label: 'Watch fullscreen', icon: 'full', action: function () { if (isPlaying(c)) Views.goFull(); else Views.startChannel(c, false, Views.goFull); } });
     if (!isPlaying(c)) items.push({ label: 'Play in the window', icon: 'window', action: function () { preview(c, true); } });
     if (h.p && h.p.s <= now && h.p.e > now && c.arch) items.push({ label: 'Watch from the start', icon: 'start', sub: 'catch-up', action: function () { Views.playCatchup(c, h.p, 0); } });
+    // The movie on now is in Plex, Jellyfin or the provider's movies too: from the start there (fromstart.js).
+    if (h.p && h.p.s <= now && h.p.e > now && typeof FromStart !== 'undefined') FromStart.items(c).forEach(function (x) { items.push({ label: x.label, icon: 'start', sub: x.sub, action: x.action }); });
     if (c.arch) items.push({ label: 'Earlier programmes…', icon: 'history', sub: T('catch-up {n} days', { n: c.arch }), action: function () { Views.catchupList(c); } });
     // Recording to a USB drive (record.js): the programme on now or later.
     var recIt = typeof Record !== 'undefined' ? Record.menuItem(c, h.p) : null;

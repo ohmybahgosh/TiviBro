@@ -2480,6 +2480,9 @@ var Settings = (function () {
     out.push(head('Details in the guide'));
     out.push(toggle('Movie details in the guide', 'Finds the movies in your guide: a poster, year, genres and rating in the guide, a Movie tag on them, the Movies on now group and the Movies on now screen.  From TMDB or TheTVDB, as set above.  Only programme titles leave the TV.',
       function () { return s.guideMovies !== false; }, function (v) { s.guideMovies = v; save(true); if (typeof Movies !== 'undefined') Movies.poke(); }));
+    // fromstart.js: a movie on now that Plex, Jellyfin or the provider has too, offered from the start.
+    out.push(toggle('Offer movies from the start', 'A movie on a channel that is also in your Plex, Jellyfin or your provider\'s movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.',
+      function () { return s.fromStart !== false; }, function (v) { s.fromStart = v; save(true); }));
     out.push(toggle('Series details in the guide', 'For the series in your guide and on the Shows screen: a poster, when it started, its network, genres and rating, and each episode\'s own title and summary (in the guide when it gives the season and episode).  On the Shows screen it fills in what your provider\'s details leave out.  From TMDB or TheTVDB, as set above.  Only a show\'s name and episode numbers leave the TV.',
       function () { return s.guideSeries !== false; }, function (v) { s.guideSeries = v; save(true); if (typeof Series !== 'undefined') Series.poke(); }));
     out.push(tmdbLink());

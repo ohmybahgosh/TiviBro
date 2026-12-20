@@ -4130,5 +4130,14 @@ I18n.add('ru', {
   "★ home run   ● hit   ○ out": "★ хоум-ран   ● хит   ○ аут",
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Видео постоянно останавливалось на загрузку, поэтому теперь оно идёт в качестве {x}, с той скоростью, какую может дать {y}.  Изменить: Параметры > Plex > Качество.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Этот канал воспроизводится собственным плеером телевизора: он передаёт видео, которое плеер TiviBro показывал на этом телевизоре чёрным экраном.  Чтобы изменить: {k} > Player…",
-  "night mode and even volume too": "и ночной режим, и ровную громкость"
+  "night mode and even volume too": "и ночной режим, и ровную громкость",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Фильм на канале, который есть и в вашем Plex, Jellyfin или в фильмах провайдера: TiviBro предложит посмотреть его там с начала (Жёлтая), а в меню канала есть «Смотреть с начала».",
+  "From your Jellyfin": "Из вашего Jellyfin",
+  "From your provider's movies": "Из фильмов провайдера",
+  "Offer movies from the start": "Предлагать фильмы с начала",
+  "That movie could not be played.": "Не удалось воспроизвести этот фильм.",
+  "Watch from the start is in the channel menu.": "«Смотреть с начала» есть в меню канала.",
+  "{x} is in your Jellyfin too.": "{x} есть и в вашем Jellyfin.",
+  "{x} is in your Plex too.": "{x} есть и в вашем Plex.",
+  "{x} is in your provider's movies too.": "{x} есть и в фильмах провайдера."
 });

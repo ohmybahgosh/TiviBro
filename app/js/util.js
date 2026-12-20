@@ -227,7 +227,8 @@ var U = (function () {
      in the middle of the screen, its title on a line of its own above the words (the provider's trouble: a small
      line at the bottom was hard to read from the sofa).  tag: a name toastHide(tag) can take it away by.  Without a kind it's guessed from the
      English words (a failure warns, something done is ok).  With undo, and a remote with colour buttons, Yellow
-     undoes it while the message shows (ui.js asks undoNow before the screen's own Yellow). */
+     undoes it while the message shows (ui.js asks undoNow before the screen's own Yellow).  act: the words beside
+     Yellow when undo does something else than undo (fromstart.js: Watch from the start). */
   function toast(msg, ms, o) {
     var t = $('toast'); if (!t) return;
     ms = ms || 2600;
@@ -243,7 +244,7 @@ var U = (function () {
     undoFn = o && typeof o.undo === 'function' ? o.undo : null; undoUntil = undoFn ? Date.now() + ms : 0;
     if (undoFn && typeof Keymap !== 'undefined' && Keymap.colors && Keymap.colors()) {
       var u = document.createElement('span'); u.className = 't-undo';
-      u.innerHTML = '<b class="k-yellow"></b>'; u.appendChild(document.createTextNode(typeof I18n !== 'undefined' ? I18n.t('Undo') : 'Undo'));
+      u.innerHTML = '<b class="k-yellow"></b>'; var act = (o && o.act) || 'Undo'; u.appendChild(document.createTextNode(typeof I18n !== 'undefined' ? I18n.t(act) : act));
       t.appendChild(u);
     }
     // The line runs out in the time the message shows (restarted for each message: a new element).
