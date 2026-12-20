@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Off in the player's Dialogue boost menu turns everything off**: night mode and even volume stayed on, and had to be switched off one by one.
+
 ## 0.6.0 (alpha 343, 2026-12-19)
 
 Pre-release: expect rough edges, and keep a backup before installing.

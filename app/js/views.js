@@ -4151,7 +4151,8 @@ var Views = (function () {
     };
     var lvl = Dialog.level(), night = Store.settings.nightMode === true;
     UI.menu('Dialogue boost', [
-      { label: 'Off', current: lvl === 'off', action: function () { pick('off', null); } },
+      // Off is everything off: night mode and even volume too (Bob: after night mode, Off left it on).
+      { label: 'Off', sub: 'night mode and even volume too', current: lvl === 'off' && !night && !Dialog.even(), action: function () { pick('off', false, false); } },
       { label: 'Low', sub: 'a little clearer', current: lvl === 'low', action: function () { pick('low', null); } },
       { label: 'High', sub: 'voices well forward', current: lvl === 'high', action: function () { pick('high', null); } },
       { label: night ? T('Night mode: on') : T('Night mode: off'), raw: true, sub: 'loud scenes down, quiet talk up', action: function () { pick(null, !night); } },

@@ -4049,5 +4049,6 @@ I18n.add('hi', {
   "★ goal   ● on target   ○ off target   × blocked": "★ गोल   ● निशाने पर   ○ निशाने से बाहर   × रोका गया",
   "★ home run   ● hit   ○ out": "★ होम रन   ● हिट   ○ आउट",
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "यह बार-बार लोड होने के लिए रुक रहा था, इसलिए अब यह {x} पर चल रहा है, जितनी तेज़ी से {y} भेज सकता है।  विकल्प > Plex > गुणवत्ता से इसे बदलें।",
-  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "यह चैनल टीवी के अपने प्लेयर पर चलता है: यह ऐसा वीडियो भेजता है जिसे TiviBro का प्लेयर इस टीवी पर काला दिखाता था।  बदलने के लिए: {k} > Player…"
+  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "यह चैनल टीवी के अपने प्लेयर पर चलता है: यह ऐसा वीडियो भेजता है जिसे TiviBro का प्लेयर इस टीवी पर काला दिखाता था।  बदलने के लिए: {k} > Player…",
+  "night mode and even volume too": "नाइट मोड और बराबर वॉल्यूम भी"
 });

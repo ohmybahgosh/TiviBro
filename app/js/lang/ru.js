@@ -4129,5 +4129,6 @@ I18n.add('ru', {
   "★ goal   ● on target   ○ off target   × blocked": "★ гол   ● в створ   ○ мимо   × заблокирован",
   "★ home run   ● hit   ○ out": "★ хоум-ран   ● хит   ○ аут",
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Видео постоянно останавливалось на загрузку, поэтому теперь оно идёт в качестве {x}, с той скоростью, какую может дать {y}.  Изменить: Параметры > Plex > Качество.",
-  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Этот канал воспроизводится собственным плеером телевизора: он передаёт видео, которое плеер TiviBro показывал на этом телевизоре чёрным экраном.  Чтобы изменить: {k} > Player…"
+  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Этот канал воспроизводится собственным плеером телевизора: он передаёт видео, которое плеер TiviBro показывал на этом телевизоре чёрным экраном.  Чтобы изменить: {k} > Player…",
+  "night mode and even volume too": "и ночной режим, и ровную громкость"
 });

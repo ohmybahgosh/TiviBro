@@ -4062,5 +4062,6 @@ I18n.add('pl', {
   "★ goal   ● on target   ○ off target   × blocked": "★ gol   ● celny   ○ niecelny   × zablokowany",
   "★ home run   ● hit   ○ out": "★ home run   ● odbicie   ○ aut",
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Ciągle zatrzymywało się, żeby się wczytać, więc teraz gra w jakości {x}, tak szybko, jak {y} może to wysłać.  Zmienisz to w Opcje > Plex > Jakość.",
-  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Ten kanał gra w odtwarzaczu telewizora: wysyła rodzaj wideo, który odtwarzacz TiviBro pokazywał na tym telewizorze jako czarny ekran.  Aby to zmienić: {k} > Player…"
+  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Ten kanał gra w odtwarzaczu telewizora: wysyła rodzaj wideo, który odtwarzacz TiviBro pokazywał na tym telewizorze jako czarny ekran.  Aby to zmienić: {k} > Player…",
+  "night mode and even volume too": "także tryb nocny i wyrównaną głośność"
 });

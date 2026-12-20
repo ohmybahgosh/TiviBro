@@ -4049,5 +4049,6 @@ I18n.add('ar', {
   "{n} outs": ["{n} إقصاء", "{n} إقصاء", "{n} إقصاءان", "{n} إقصاءات", "{n} إقصاء", "{n} إقصاء"],
   "{n} shots": ["{n} تسديدة", "{n} تسديدة", "{n} تسديدتان", "{n} تسديدات", "{n} تسديدة", "{n} تسديدة"],
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "كان يتوقف للتحميل مرارًا، لذا يعمل الآن بجودة {x}، بالسرعة التي يستطيع {y} إرسالها.  يمكنك التغيير من الخيارات > Plex > الجودة.",
-  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "تُعرض هذه القناة في مشغّل التلفاز نفسه: فهي ترسل نوعًا من الفيديو كان مشغّل TiviBro يعرضه أسود على هذا التلفاز.  لتغيير ذلك: {k} > Player…"
+  "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "تُعرض هذه القناة في مشغّل التلفاز نفسه: فهي ترسل نوعًا من الفيديو كان مشغّل TiviBro يعرضه أسود على هذا التلفاز.  لتغيير ذلك: {k} > Player…",
+  "night mode and even volume too": "والوضع الليلي والصوت المتوازن أيضًا"
 });
