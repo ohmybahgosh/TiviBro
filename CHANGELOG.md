@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Very big channel lists: the public guide looks for fewer channels when it finds next to none**: on a list of about 58,000 channels it looked for 30,000 and found 166, and TiviBro could close right after it began.  After a pass like that it looks for 5,000, the ones it found first, then your own.
-
-## 0.6.0 (alpha 348, 2026-12-20)
+## 0.6.0 (alpha 349, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 348
+### New in alpha 349
+
+- **[All] Very big channel lists: the public guide looks for fewer channels when it finds next to none**: on a list of about 58,000 channels it looked for 30,000 and found 166, and TiviBro could close right after it began.  After a pass like that it looks for 5,000, the ones it found first, then your own.
+
+### In alpha 348
 
 - **[All] A movie's chapter marks no longer follow you to live TV**: going from a Plex movie or show straight to a channel still left its white ticks on the channel's bar (alpha 343 only cleared them when playback stopped first).
 
