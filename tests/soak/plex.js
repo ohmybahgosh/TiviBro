@@ -299,6 +299,9 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
       return new Promise((r) => setTimeout(() => { const out = { cap0: cap0, cap: PlexPage._test.quality(), text: document.body.innerText.slice(-600) }; s.local = was; r(out); }, 3500));
     });
     ok('a far server that keeps stopping: down a quality by itself, and said', far.cap > 0 && (!far.cap0 || far.cap < far.cap0) && /kept stopping to load/.test(far.text), JSON.stringify(far).slice(0, 400));
+    // Settings > Plex > Lower the quality by itself off: the quality it learned is left alone.
+    const offCap = await ev(() => { const s = Plex.server(Plex.chosen()[0].id), was = s.local; s.local = false; Plex.setPref('autoQuality', false); const q = PlexPage._test.quality(); Plex.setPref('autoQuality', true); const q2 = PlexPage._test.quality(); s.local = was; return { off: q, on: q2 }; });
+    ok('…and with Lower the quality by itself off, its titles start at the quality picked', offCap.off === far.cap0 && offCap.on === far.cap, JSON.stringify(offCap) + ' ' + far.cap0);
     await page.waitForTimeout(2000);
     await ev(() => { Views.stopAll(); UI.press('back'); }); await page.waitForTimeout(800);
     // A show's page: Play its next episode, Seasons and Cast and crew rows.

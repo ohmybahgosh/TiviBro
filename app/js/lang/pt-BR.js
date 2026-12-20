@@ -4650,5 +4650,7 @@ I18n.add('pt-BR', {
   "Space": "Espaço",
   "Suggestions": "Sugestões",
   "TV keyboard": "Teclado da TV",
-  "Type 3 letters or more": "Digite 3 letras ou mais"
+  "Type 3 letters or more": "Digite 3 letras ou mais",
+  "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "Um servidor fora de casa que fica parando para carregar baixa uma qualidade na hora, e os próximos títulos começam assim por algumas horas.  Desligado: fica na qualidade acima, e a mais baixa só é oferecida.",
+  "Lower the quality by itself": "Baixar a qualidade sozinho"
 });

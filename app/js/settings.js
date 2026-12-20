@@ -865,6 +865,7 @@ var Settings = (function () {
       head('Playing'),
       choice('Quality at home', 'When the server converts a movie or an episode for the TV on your home network.  Original: as good as the file.  A file smaller than this plays as it is.', PLEX_Q, PLEX_QL, pr('homeQuality'), set('homeQuality')),
       choice('Quality away from home', 'The same, when the server is somewhere else (a friend\'s, or yours from away).  Lower plays smoother on slow internet.', PLEX_Q, PLEX_QL, pr('awayQuality'), set('awayQuality')),
+      toggle('Lower the quality by itself', 'A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.', pr('autoQuality'), set('autoQuality')),
       toggle('Play files as they are', 'The TV plays the file itself when it can, at full quality, with the server doing nothing.  Off: the server always converts it (for a file that stutters).', pr('direct'), set('direct')),
       autoNextRow(), upNextRow(),
       stillRow()].concat(also('playback', ['Skip intro', 'Skip credits', 'Seek previews'])).filter(Boolean);

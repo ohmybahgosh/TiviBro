@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Plex and Jellyfin: Lower the quality by itself can be turned off**: Settings > Plex (or Jellyfin) > Lower the quality by itself.  Off, a server away from home that keeps stopping to load stays at the quality you set, and the lower one is only offered.
+
 ## 0.6.0 (alpha 349, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.

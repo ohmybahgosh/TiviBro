@@ -4144,5 +4144,7 @@ I18n.add('ru', {
   "Space": "Пробел",
   "Suggestions": "Подсказки",
   "TV keyboard": "Клавиатура телевизора",
-  "Type 3 letters or more": "Введите 3 буквы или больше"
+  "Type 3 letters or more": "Введите 3 буквы или больше",
+  "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "Сервер не дома, который постоянно останавливается на загрузку, сразу снижает качество на ступень, и его следующие видео несколько часов начинаются так же.  Выключено: качество остаётся указанным выше, а более низкое только предлагается.",
+  "Lower the quality by itself": "Снижать качество автоматически"
 });

@@ -4064,5 +4064,7 @@ I18n.add('ar', {
   "Space": "مسافة",
   "Suggestions": "اقتراحات",
   "TV keyboard": "لوحة مفاتيح التلفزيون",
-  "Type 3 letters or more": "اكتب 3 أحرف أو أكثر"
+  "Type 3 letters or more": "اكتب 3 أحرف أو أكثر",
+  "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "خادم خارج المنزل يتوقف للتحميل مرارًا ينخفض درجة جودة فورًا، وتبدأ عناوينه التالية بها لبضع ساعات.  عند الإيقاف: يبقى على الجودة أعلاه، وتُعرض الأقل فقط كخيار.",
+  "Lower the quality by itself": "خفض الجودة تلقائيًا"
 });

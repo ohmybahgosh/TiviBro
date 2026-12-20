@@ -4077,5 +4077,7 @@ I18n.add('pl', {
   "Space": "Spacja",
   "Suggestions": "Podpowiedzi",
   "TV keyboard": "Klawiatura telewizora",
-  "Type 3 letters or more": "Wpisz co najmniej 3 litery"
+  "Type 3 letters or more": "Wpisz co najmniej 3 litery",
+  "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "Serwer poza domem, który ciągle zatrzymuje się, by doładować, od razu obniża jakość o stopień, a jego kolejne tytuły przez kilka godzin zaczynają się od niej.  Wyłączone: zostaje jakość powyżej, a niższa jest tylko proponowana.",
+  "Lower the quality by itself": "Obniżaj jakość samodzielnie"
 });

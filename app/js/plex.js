@@ -235,7 +235,8 @@ var Plex = (function () {
   /* homeQuality and awayQuality: the most the server sends when it converts, in kbps (0: Original, as the file is).
      Original away too: a server elsewhere on a fast line converted a 4K Dolby Vision movie down to 8 Mbps, losing
      Dolby Vision and stuttering while the server worked.
-     direct: play a file as it is when the TV can (off: always the server's converter, for files that stutter). */
+     direct: play a file as it is when the TV can (off: always the server's converter, for files that stutter).
+     autoQuality: a far server that keeps running dry steps the quality down by itself (plexpage.js stalled); off: never. */
   /* topMixed: the "Streaming Top 10s you have" row; topServices: a "Top 10 on X" row each (plextop.js).
      hiddenRows: home rows turned off in Arrange home shelves, by title (Plex's own order otherwise).
      rowOrder: Home's rows in your order, by title (Arrange home shelves); empty is Plex's own.
@@ -245,7 +246,7 @@ var Plex = (function () {
      theme: a show's theme music plays on its page (and its seasons' and episodes').
      spoilers: (before) Plex's own Hide spoilers, now the shared noSpoilers (see spoiler()).
      pageTrailer: a movie's trailer plays behind its page: 'off', 'quiet' (no sound) or 'sound'. */
-  var PREFS = { posterSize: 'large', rowOrder: [], homeQuality: 0, awayQuality: 0, direct: true, topMixed: true, topServices: [], hiddenRows: {}, watchRow: true, stillAfter: 3, theme: true, pageTrailer: 'off' };
+  var PREFS = { posterSize: 'large', rowOrder: [], homeQuality: 0, awayQuality: 0, direct: true, topMixed: true, topServices: [], hiddenRows: {}, watchRow: true, stillAfter: 3, theme: true, pageTrailer: 'off', autoQuality: true };
   // With Hide spoilers on: an episode not watched yet (nor started), whose own picture and summary stay hidden.
   // Hide spoilers is one setting for everything now (Settings, in Movies and shows, My media and Plex: Store's noSpoilers).
   function spoiler(m) { return !!(typeof Store !== 'undefined' && Store.settings && Store.settings.noSpoilers) && !!m && m.type === 'episode' && !(m.viewCount > 0) && !m.viewOffset; }

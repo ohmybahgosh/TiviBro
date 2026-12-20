@@ -4064,5 +4064,7 @@ I18n.add('hr', {
   "Space": "Razmak",
   "Suggestions": "Prijedlozi",
   "TV keyboard": "Tipkovnica televizora",
-  "Type 3 letters or more": "Upišite barem 3 slova"
+  "Type 3 letters or more": "Upišite barem 3 slova",
+  "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "Poslužitelj izvan kuće koji stalno staje radi učitavanja odmah se spušta za jednu kvalitetu, a njegovi sljedeći naslovi nekoliko sati počinju od nje.  Isključeno: ostaje na gornjoj kvaliteti, a niža se samo nudi.",
+  "Lower the quality by itself": "Sam smanji kvalitetu"
 });

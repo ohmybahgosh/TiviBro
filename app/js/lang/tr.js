@@ -4077,5 +4077,7 @@ I18n.add('tr', {
   "Space": "Boşluk",
   "Suggestions": "Öneriler",
   "TV keyboard": "TV klavyesi",
-  "Type 3 letters or more": "En az 3 harf yazın"
+  "Type 3 letters or more": "En az 3 harf yazın",
+  "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "Evin dışındaki bir sunucu sürekli yüklemek için duruyorsa kalite hemen bir kademe düşer ve sonraki içerikleri birkaç saat oradan başlar.  Kapalı: yukarıdaki kalitede kalır, düşük olan yalnızca önerilir.",
+  "Lower the quality by itself": "Kaliteyi kendiliğinden düşür"
 });

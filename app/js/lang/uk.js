@@ -4064,5 +4064,7 @@ I18n.add('uk', {
   "Space": "Пробіл",
   "Suggestions": "Підказки",
   "TV keyboard": "Клавіатура телевізора",
-  "Type 3 letters or more": "Введіть щонайменше 3 літери"
+  "Type 3 letters or more": "Введіть щонайменше 3 літери",
+  "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "Сервер не вдома, який постійно зупиняється на завантаження, одразу знижує якість на щабель, і його наступні відео кілька годин починаються з неї.  Вимкнено: якість лишається вказаною вище, а нижча лише пропонується.",
+  "Lower the quality by itself": "Знижувати якість автоматично"
 });

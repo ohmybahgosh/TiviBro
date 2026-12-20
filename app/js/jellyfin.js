@@ -183,7 +183,7 @@ var Jellyfin = (function () {
   function watch() { return Promise.reject(new Error(T('Jellyfin has no Watchlist.'))); }
 
   /* ---------- Settings > Jellyfin: this TV's own choices, the same as Settings > Plex's (plex.js PREFS) ---------- */
-  var PREFS = { posterSize: 'large', rowOrder: [], homeQuality: 0, awayQuality: 0, direct: true, topMixed: true, topServices: [], hiddenRows: {}, watchRow: false, stillAfter: 3, theme: true, pageTrailer: 'off' };
+  var PREFS = { posterSize: 'large', rowOrder: [], homeQuality: 0, awayQuality: 0, direct: true, topMixed: true, topServices: [], hiddenRows: {}, watchRow: false, stillAfter: 3, theme: true, pageTrailer: 'off', autoQuality: true };
   function prefs() { var p = state.prefs || {}, out = {}; for (var k in PREFS) out[k] = JSON.parse(JSON.stringify(p[k] == null ? PREFS[k] : p[k])); return out; }
   function setPref(k, v) { state.prefs = state.prefs || {}; state.prefs[k] = v; save(); }
   function describe() {

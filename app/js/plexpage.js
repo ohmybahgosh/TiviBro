@@ -552,7 +552,7 @@ function makePlexPage(K) {
     var s = Plex.server(item.server) || {}, p = Plex.prefs(), cap = forceCap != null ? forceCap : +(s.local ? p.homeQuality : p.awayQuality) || 0;
     // A far server that couldn't keep up lately (stalled): its titles start at the quality it managed.
     var l = learned[item.server];
-    if (forceCap == null && !s.local && l && Date.now() - l.at < LEARN_MS && (!cap || cap > l.cap)) cap = l.cap;
+    if (forceCap == null && !s.local && l && p.autoQuality !== false && Date.now() - l.at < LEARN_MS && (!cap || cap > l.cap)) cap = l.cap;
     // Through Plex's relay (the server can't be reached directly), Plex lets through 2 Mbps at most.
     return s.relay ? Math.min(cap || RELAY, RELAY) : cap;
   }
@@ -625,6 +625,8 @@ function makePlexPage(K) {
      dry twice within 2 minutes of playing goes down to the next quality at once, with a word on screen, and the
      server's later titles start there for the next 6 hours ("Elf" in 4K at 16.6 Mbps from a server that sends about
      8: it stopped at a third of its cushion again and again).  A quality picked by hand always wins.
+     Settings > Plex > Lower the quality by itself (autoQuality) off: far servers are left alone too, at home and away
+     the lower quality is only offered.
      On the home network, Plex's "suggest a better quality": 3 times within 3 minutes and the lower one is offered.
      Asked once per title; OK restarts it there, as Options > Plex > Quality would. */
   var dry = [], asked = false, hooked = false, learned = {}, LEARN_MS = 6 * 3600e3;
@@ -643,7 +645,8 @@ function makePlexPage(K) {
     var now = Date.now();
     dry = dry.filter(function (t) { return now - t < 180000; }).concat(now);
     if (asked || !playing) return;
-    var srv = Plex.server(playing.item.server) || {}, far = !srv.local && forceCap == null;
+    // Settings > Plex > Lower the quality by itself off: a far server's title stays at the quality it started at.
+    var srv = Plex.server(playing.item.server) || {}, far = !srv.local && forceCap == null && Plex.prefs().autoQuality !== false;
     if (far && dry.filter(function (t) { return now - t < 120000; }).length >= 2) {
       var down = lowerQuality(); if (!down) return;
       asked = true;
