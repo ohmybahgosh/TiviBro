@@ -1046,6 +1046,8 @@ var Views = (function () {
       if (tsh && !tsh.keep) tsEnd();
       // From a movie with subtitles downloaded for it (issue #117: they kept showing over live TV): gone.
       if (vod || mode === 'vod') Subs.reset();
+      // A movie's seek previews and chapter marks go with it (Plex to a live channel kept its marks on the bar).
+      if (typeof SeekPrev !== 'undefined') SeekPrev.stop();
       playing = c; mode = 'live'; cu = null; vod = null; lw = false;
       if (Vod.letGo && !preview) Vod.letGo();                // a TV short of memory: big movie and show lists let go first
       playStart = Date.now(); recentDone = false;
@@ -1653,6 +1655,7 @@ var Views = (function () {
       // was the viewer leaving and opening it again (each resume 5 s before where it stopped), not a fault.
       if (v && v.meta) Log.info('player', 'Stopped "' + (v.meta.title || 'video') + '" at ' + Math.round(Player.position || 0) + 's (left fullscreen)');
       Vod.stopped(); Media.stopped();
+      if (typeof SeekPrev !== 'undefined') SeekPrev.stop();
       vod = null; mode = 'live'; Player.stop(); playing = null; stage.classList.add('off'); Subs.reset();
       if (v && v.onExit) v.onExit();
       return;
@@ -1664,6 +1667,7 @@ var Views = (function () {
     else if (tsh && mode === 'live') { var tpc = tsh.c; tsEnd(); if (playing && playing.k === tpc.k) { Player.stop(); afterTs(function () { if (playing && playing.k === tpc.k && !full) startChannel(tpc, true); }); } }
     // Back to Movies on now (or My media, after a movie on a live channel): no window for the picture, so the channel stops.
     if (fullFrom === 'onnow' || fullFrom === 'media' || fullFrom === 'sports') {
+      if (typeof SeekPrev !== 'undefined') SeekPrev.stop();
       mode = 'live'; cu = null; Player.stop();
       if (playing) lastPlayed = playing;
       playing = null; stage.classList.add('off');

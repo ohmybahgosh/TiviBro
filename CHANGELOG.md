@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A movie's chapter marks no longer follow you to live TV**: going from a Plex movie or show straight to a channel still left its white ticks on the channel's bar (alpha 343 only cleared them when playback stopped first).
+
 ## 0.6.0 (alpha 347, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.
