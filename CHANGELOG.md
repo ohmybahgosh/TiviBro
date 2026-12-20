@@ -4,17 +4,17 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Watch a movie from the start**: when a channel is showing a movie that's also in your Plex, Jellyfin or your provider's movies, TiviBro offers to play it from the beginning (Yellow), and the channel menu has Watch from the start while it's on.  Movies only for now.  Settings > Movies and shows > Offer movies from the start turns it off.
-
-- **[All] Plex and Jellyfin search as you type**: the keyboard stays on the left instead of a box over the screen, results fill in on the right from the third letter, and suggestions show under the keys.
-
-- **[All] Off in the player's Dialogue boost menu turns everything off**: night mode and even volume stayed on, and had to be switched off one by one.
-
-## 0.6.0 (alpha 343, 2026-12-19)
+## 0.6.0 (alpha 344, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 343
+### New in alpha 344
+
+- **[All] Watch a movie from the start**: when a channel is showing a movie that's also in your Plex, Jellyfin or your provider's movies, TiviBro offers to play it from the beginning (Yellow), and the channel menu has Watch from the start while it's on.  Movies only for now.  Settings > Movies and shows > Offer movies from the start turns it off.
+- **[All] Plex and Jellyfin search as you type**: the keyboard stays on the left instead of a box over the screen, results fill in on the right from the third letter, and suggestions show under the keys.
+- **[All] Off in the player's Dialogue boost menu turns everything off**: night mode and even volume stayed on, and had to be switched off one by one.
+
+### In alpha 343
 
 - **[All] A movie's chapter marks no longer stay on a live channel's bar**: after a Plex movie with chapters, its white ticks showed on the bar of the next live channel.
 - **[Phone app] Listening on the phone puts back TV speakers and a soundbar together** (LG's WOW Orchestra): when you stopped listening, the TV's sound stayed on its speakers only, because the way it was put back knew only single outputs.
