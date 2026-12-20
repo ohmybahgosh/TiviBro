@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] A movie's chapter marks no longer follow you to live TV**: going from a Plex movie or show straight to a channel still left its white ticks on the channel's bar (alpha 343 only cleared them when playback stopped first).
-
-## 0.6.0 (alpha 347, 2026-12-20)
+## 0.6.0 (alpha 348, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 347
+### New in alpha 348
+
+- **[All] A movie's chapter marks no longer follow you to live TV**: going from a Plex movie or show straight to a channel still left its white ticks on the channel's bar (alpha 343 only cleared them when playback stopped first).
+
+### In alpha 347
 
 - **[All] The guide takes less memory without the network helper too**: when TiviBro reads a guide itself, it held the whole file in memory along with the programmes it kept.  It now keeps only the programmes, about a third less.
 
