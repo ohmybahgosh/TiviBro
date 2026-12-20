@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Very big channel lists: the public guide looks for fewer channels when it finds next to none**: on a list of about 58,000 channels it looked for 30,000 and found 166, and TiviBro could close right after it began.  After a pass like that it looks for 5,000, the ones it found first, then your own.
+
 ## 0.6.0 (alpha 348, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.

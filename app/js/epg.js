@@ -1643,6 +1643,17 @@ var Epg = (function () {
     pubMatched = c.pubMatch || {};
     pubList = c.channels || [];
     pubStatus = { at: c.at || 0, countries: c.countries || [], filled: Object.keys(pubMatched).length, asked: c.asked || 0, sources: c.report || [], took: c.took || 0 };
+    pubYield(pubStatus.asked, pubStatus.filled);
+  }
+  /* How much the last public guide pass found for this playlist ({ asked, filled }), kept across starts: pubPick
+     reads it before this start's stored copy is in.  With asked and filled given, keeps them. */
+  function pubYield(asked, filled) {
+    var all = {}, id = (P() || {}).id || 'p';
+    try { all = JSON.parse(localStorage.getItem('tivibro.pubYield') || '{}') || {}; } catch (e) {}
+    if (asked == null) return all[id] || null;
+    all[id] = { asked: asked, filled: filled };
+    try { localStorage.setItem('tivibro.pubYield', JSON.stringify(all)); } catch (e) {}
+    return all[id];
   }
   // When to look again after every public guide file failed, per playlist (the helper keeps the guide).
   function pubRetry(id, at) {
@@ -1656,14 +1667,22 @@ var Epg = (function () {
      for costs the app memory per channel, and on a 187,000-channel playlist it came on top of a reload
      and the TV closed TiviBro (issue #24).  Your own groups and Favorites, recent channels and shown
      groups come first. */
-  var PUB_MAX = 30000;
+  var PUB_MAX = 30000, PUB_LOW = 5000;
+  /* A pass over thousands of channels that found next to none (issues #473, #474: 166 of 30,000 on a 57,682-channel
+     list, and the TV closed TiviBro right after the pass began, three times in an hour) looks for PUB_LOW next time:
+     the channels it found first, then your own, so what it fills stays filled. */
+  function pubCap() {
+    var y = pubYield();
+    return y && y.asked >= 10000 && y.filled < y.asked * 0.02 ? PUB_LOW : PUB_MAX;
+  }
   function pubPick(miss) {
-    if (miss.length <= PUB_MAX) return miss;
-    var mine = {}, e = Store.edits, rank = function (c) { return mine[c.k] || (e.hiddenGroups && e.hiddenGroups[c.g] ? 3 : 2); };
+    var cap = pubCap();
+    if (miss.length <= cap) return miss;
+    var mine = {}, e = Store.edits, rank = function (c) { return pubMatched[c.k] ? 0 : mine[c.k] || (e.hiddenGroups && e.hiddenGroups[c.g] ? 3 : 2); };
     (e.recent || []).forEach(function (k) { mine[k] = 1; });
     if (Library.customGroups) Library.customGroups().forEach(function (g) { g.items.forEach(function (k) { mine[k] = 1; }); });
-    var out = miss.map(function (c, i) { return { c: c, r: rank(c), i: i }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).slice(0, PUB_MAX).map(function (x) { return x.c; });
-    Log.info('epg', 'Public guide: ' + miss.length + ' channels have no guide; looking for the first ' + PUB_MAX + ' (your groups, recent channels and shown groups first)');
+    var out = miss.map(function (c, i) { return { c: c, r: rank(c), i: i }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).slice(0, cap).map(function (x) { return x.c; });
+    Log.info('epg', 'Public guide: ' + miss.length + ' channels have no guide; looking for the first ' + cap + (cap < PUB_MAX ? ' (the last pass found few)' : '') + ' (your groups, recent channels and shown groups first)');
     return out;
   }
   // Over 20,000 channels: a list big enough that the public guide is handled as on a TV short of memory.
