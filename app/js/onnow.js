@@ -192,6 +192,8 @@ var OnNow = (function () {
     var list = g.list.slice().sort(function (a, b) { return a.p.s - b.p.s || Library.name(a.c).localeCompare(Library.name(b.c)); });
     var items = (list.length > SHOW_MAX + 1 ? list.slice(0, SHOW_MAX) : list).map(row);
     if (list.length > SHOW_MAX + 1) items.push({ label: 'All ' + list.length + ' showings…', icon: 'list', action: function () { UI.menu(g.m.title + ': every showing', list.map(row)); } });
+    // The movie is in Plex, Jellyfin or the provider's movies too: from the start there (fromstart.js).
+    if (g.live && typeof FromStart !== 'undefined') FromStart.items(g.c, g.p).forEach(function (x) { items.unshift({ label: x.label, sub: x.sub, icon: 'play', action: x.action }); });
     if (!g.live) items.push({ label: 'Watch the channel now', sub: Library.name(g.c) + ' (the movie starts at ' + U.hhmm(g.p.s) + ')', icon: 'play', action: function () { Views.startChannel(g.c, false, function () { Views.goFull(); }); } });
     // Its trailer from TMDB (discussion #36), opened over this screen; Back comes back here.
     if (g.m.id && typeof Views !== 'undefined' && Views.movieTrailer && typeof MediaMoviePage !== 'undefined' && typeof PalmServiceBridge !== 'undefined')

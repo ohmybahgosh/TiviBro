@@ -58,15 +58,22 @@ var FromStart = (function () {
     return out;
   }
 
-  /* What's on now on this channel, as a movie to look for, or null: { key, t, y, ids, p }. */
-  function wantOf(c, now) {
+  /* The guide's movie id as the kind and number Plex and Jellyfin list: movies.js keeps "tmdb:5255" (TMDB) or
+     "tvdb:movie:123" (TheTVDB), Plex's Guid says tmdb://5255. */
+  function guideIds(id) {
+    var x = /^(tmdb|tvdb):(?:movie:)?(\d+)$/.exec(String(id || '')), out = {};
+    if (x) out[x[1]] = x[2];
+    return out;
+  }
+
+  /* What's on now on this channel (or the programme p given), as a movie to look for, or null: { key, t, y, ids, p }. */
+  function wantOf(c, now, p0) {
     if (!c || typeof Epg === 'undefined' || !Epg.nowNext || typeof Movies === 'undefined') return null;
-    var nn = Epg.nowNext(c), p = nn && nn.now;
+    var nn = p0 ? null : Epg.nowNext(c), p = p0 || (nn && nn.now);
     if (!p || !p.t || !(p.e > now) || !(p.s <= now)) return null;
     var m = Movies.of ? Movies.of(c, p) : null;
     if (!m && !(Movies.strength && Movies.strength(c, p) === 'strong')) return null;
-    var ct = Movies.clean(p.t), ids = {}, who = typeof Media !== 'undefined' && Media.metaWho ? Media.metaWho('movie') : '';
-    if (m && m.id && (who === 'tmdb' || who === 'tvdb')) ids[who] = String(m.id);
+    var ct = Movies.clean(p.t), ids = m ? guideIds(m.id) : {};
     var t = (m && m.title) || ct.t, y = +((m && m.year) || ct.y || p.y) || 0;
     if (!t) return null;
     return { key: norm(t) + '|' + y, t: t, y: y, ids: ids, p: p };
@@ -96,7 +103,7 @@ var FromStart = (function () {
   }
 
   /* The provider's movies: the lists loaded, then its search for the ones that aren't (vod.js findRemote). */
-  function onProvider(w) {
+  function onProvider(w, quick) {
     if (typeof Vod === 'undefined' || !Vod.allItems) return Promise.resolve(null);
     function pick(list) {
       var hit = null;
@@ -110,21 +117,22 @@ var FromStart = (function () {
       return hit;
     }
     var hit = pick(Vod.allItems());
-    if (hit || !Vod.findRemote) return Promise.resolve(hit);
+    if (hit || quick || !Vod.findRemote) return Promise.resolve(hit);
     return Vod.findRemote(w.t).then(pick, function () { return null; });
   }
 
   /* Looks the movie up (once: kept KEEP, a miss MISS_KEEP), Plex, then Jellyfin, then the provider.
+     quick (the look ahead): the provider's lists loaded only, not its search; a quick miss is asked again in full.
      Resolves to the hits: [{ src: 'plex' | 'jellyfin' | 'vod', … }]. */
-  function lookUp(w) {
+  function lookUp(w, quick) {
     var now = Date.now(), k = found[w.key];
-    if (k && now - k.at < (k.hits.length ? KEEP : MISS_KEEP)) return Promise.resolve(k.hits);
+    if (k && (k.hits.length || !k.quick || quick) && now - k.at < (k.hits.length ? KEEP : MISS_KEEP)) return Promise.resolve(k.hits);
     if (asking[w.key]) return asking[w.key];
     var kit = typeof PlexKit !== 'undefined' ? PlexKit : {};
-    var ask = Promise.all([onServers(kit.plex, w, 'plex'), onServers(kit.jellyfin, w, 'jellyfin'), onProvider(w)].map(function (p) { return p.then(null, function () { return null; }); }))
+    var ask = Promise.all([onServers(kit.plex, w, 'plex'), onServers(kit.jellyfin, w, 'jellyfin'), onProvider(w, quick)].map(function (p) { return p.then(null, function () { return null; }); }))
       .then(function (r) {
         var hits = r.filter(Boolean);
-        found[w.key] = { at: Date.now(), hits: hits };
+        found[w.key] = { at: Date.now(), hits: hits, quick: !!quick };
         delete asking[w.key];
         Log.info('fromstart', hits.length ? w.t + (w.y ? ' (' + w.y + ')' : '') + ': found in ' + hits.map(function (h) { return h.src; }).join(', ') : w.t + ': not found to watch from the start');
         return hits;
@@ -144,15 +152,23 @@ var FromStart = (function () {
   function fromWords(src) { return src === 'plex' ? T('From your Plex') : src === 'jellyfin' ? T('From your Jellyfin') : T('From your provider\'s movies'); }
   function inWords(src, x) { return src === 'plex' ? T('{x} is in your Plex too.', { x: x }) : src === 'jellyfin' ? T('{x} is in your Jellyfin too.', { x: x }) : T('{x} is in your provider\'s movies too.', { x: x }); }
 
-  /* The channel menu's items for this channel (views.js chanItems): Watch from the start, for each place that has
-     the movie on now.  Only what's known already (the menu is drawn at once); an unknown title is looked up for next
-     time. */
-  function items(c) {
+  /* The offer: the movie's place in words, and Yellow to watch it from the start (with no colour buttons, where the
+     menu row is). */
+  function offer(h) {
+    var colors = typeof Keymap !== 'undefined' && Keymap.colors && Keymap.colors();
+    var msg = inWords(h.src, h.title) + (colors ? '' : '  ' + T('Watch from the start is in the channel menu.'));
+    U.toast(msg, OFFER_MS, { kind: 'info', tag: 'fromstart', undo: function () { play(h); }, act: 'Watch from the start' });
+  }
+
+  /* The menus' items for this channel (views.js chanItems and the guide's programme menu, onnow.js): Watch from the
+     start, for each place that has the movie on now (or the programme p given, when it's on now).  Only what's known
+     already (a menu is drawn at once); an unknown title is looked up now and offered with a message when found. */
+  function items(c, p) {
     if (!on()) return [];
-    var w = wantOf(c, Date.now());
+    var w = wantOf(c, Date.now(), p);
     if (!w) return [];
     var k = found[w.key];
-    if (!k) { lookUp(w); return []; }
+    if (!k || (k.quick && !k.hits.length)) { lookUp(w).then(function (hits) { if (hits.length) offer(hits[0]); }); return []; }
     return k.hits.map(function (h) {
       return { tab: 'Channel', label: 'Watch from the start', sub: fromWords(h.src), action: function () { play(h); } };
     });
@@ -171,14 +187,30 @@ var FromStart = (function () {
         var at = Date.now(), ok = Player.current === c && Player.live, okey = (c.k || c.id || c.n) + '|' + w.p.s;
         if (!hits.length || !ok || offered[okey] || at - w.p.s < MIN_IN || w.p.e - at < MIN_LEFT) return;
         offered[okey] = 1;
-        var h = hits[0], colors = typeof Keymap !== 'undefined' && Keymap.colors && Keymap.colors();
-        var msg = inWords(h.src, h.title) + (colors ? '' : '  ' + T('Watch from the start is in the channel menu.'));
-        U.toast(msg, OFFER_MS, { kind: 'info', tag: 'fromstart', undo: function () { play(h); }, act: 'Watch from the start' });
+        offer(hits[0]);
       });
     }, WAIT);
   }
+  /* Looking ahead (a minute after start, then every 10 minutes): the movies on now (movies.js list) looked up two
+     at a time, so the menus have Watch from the start the first time they open.  Quick lookups only. */
+  var AHEAD_MS = 10 * 60000;
+  function ahead() {
+    setTimeout(ahead, AHEAD_MS);
+    if (!on() || typeof Movies === 'undefined' || !Movies.list) return;
+    var now = Date.now(), todo = [];
+    Movies.list().forEach(function (x) {
+      if (!(x.p.s <= now && x.p.e > now)) return;
+      var w = wantOf(x.c, now, x.p);
+      if (w && !found[w.key] && !asking[w.key] && !todo.some(function (y) { return y.key === w.key; })) todo.push(w);
+    });
+    var at = 0;
+    function next() { if (at < todo.length) lookUp(todo[at++], true).then(next, next); }
+    next(); next();
+  }
+  setTimeout(ahead, 60000);
+
   // Another channel or a movie starts: an offer still showing goes.
   function left() { clearTimeout(timer); if (typeof U !== 'undefined' && U.toastHide) U.toastHide('fromstart'); }
 
-  return { tuned: tuned, left: left, items: items, lookUp: lookUp, _test: { titleOf: titleOf, sameMovie: sameMovie, norm: norm, wantOf: wantOf, idsOf: idsOf, found: found, offered: offered } };
+  return { tuned: tuned, left: left, items: items, lookUp: lookUp, _test: { guideIds: guideIds, ahead: ahead, titleOf: titleOf, sameMovie: sameMovie, norm: norm, wantOf: wantOf, idsOf: idsOf, found: found, offered: offered } };
 })();

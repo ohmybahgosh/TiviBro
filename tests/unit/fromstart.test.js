@@ -17,7 +17,7 @@ ctx.Store = { settings: {} };
 const chan = { k: 'c1', n: 'Movie Channel' };
 const prog = { t: 'The Polar Express', s: NOW - 20 * 60000, e: NOW + 80 * 60000 };
 ctx.Epg = { nowNext: () => ({ now: prog }) };
-ctx.Movies = { of: () => ({ id: 5255, title: 'The Polar Express', year: 2004 }), strength: () => 'strong', clean: (t) => ({ t, y: '' }) };
+ctx.Movies = { list: () => [], of: () => ({ id: 'tmdb:5255', title: 'The Polar Express', year: 2004 }), strength: () => 'strong', clean: (t) => ({ t, y: '' }) };
 ctx.Media = { metaWho: () => 'tmdb' };
 const acct = (hubs) => ({ added: () => true, chosen: () => [{ id: 's1' }], libs: () => ['1'], call: (s, path) => { ctx.asked.push(path); return Promise.resolve({ MediaContainer: { Hub: hubs } }); } });
 ctx.PlexKit = {
@@ -30,6 +30,7 @@ ctx.Player = { current: chan, live: true };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('app/js/fromstart.js', 'utf8') + '\nthis.FromStart = FromStart;', ctx);
 const F = ctx.FromStart, t = F._test;
+ctx.timers.length = 0;   // the look ahead's first timer
 
 // Provider names.
 const tt = (n, want) => { const r = t.titleOf(n); ok('titleOf ' + JSON.stringify(n), r.t === want.t && r.y === want.y, JSON.stringify(r)); };
@@ -41,6 +42,8 @@ tt('Blade Runner 2049 (2017)', { t: 'Blade Runner 2049', y: 2017 });
 tt('2012 (2009)', { t: '2012', y: 2009 });
 tt('Home Alone', { t: 'Home Alone', y: 0 });
 
+// The guide's ids as Plex lists them (movies.js keeps "tmdb:5255", TheTVDB "tvdb:movie:123").
+ok('guide ids', JSON.stringify(t.guideIds('tmdb:5255')) === '{"tmdb":"5255"}' && JSON.stringify(t.guideIds('tvdb:movie:123')) === '{"tvdb":"123"}' && JSON.stringify(t.guideIds('tmdb:tv:9')) === '{}', '');
 // Matching.
 ok('id decides', t.sameMovie({ t: 'X', ids: { tmdb: '1' } }, { t: 'Y', ids: { tmdb: '1' } }) && !t.sameMovie({ t: 'X', ids: { tmdb: '1' } }, { t: 'X', ids: { tmdb: '2' } }), '');
 ok('name and year one apart', t.sameMovie({ t: 'Polar Express, The', y: 2004 }, { t: 'The Polar Express', y: 2005 }), '');
@@ -62,7 +65,7 @@ ok('year two apart is another movie', !t.sameMovie({ t: 'Home Alone', y: 1990 },
   await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   ok('not offered again, not asked again', ctx.toasts.length === 1 && ctx.asked.length === 1, ctx.toasts.length + ' ' + ctx.asked.length);
   // Just started: no offer (the menu still has it).
-  prog.s = NOW - 60000; prog.t = 'Elf'; ctx.Movies.of = () => ({ id: 10719, title: 'Elf', year: 2003 });
+  prog.s = NOW - 60000; prog.t = 'Elf'; ctx.Movies.of = () => ({ id: 'tmdb:10719', title: 'Elf', year: 2003 });
   F.tuned(chan); ctx.timers.shift()();
   await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   ok('a minute in: no offer', ctx.toasts.length === 1, ctx.toasts.length);

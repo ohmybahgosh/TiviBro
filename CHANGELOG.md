@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Watch from the start finds your Plex and Jellyfin movies**: a movie the guide had matched was never found there in alpha 344.  Its row is now also on the Movies on now screen (Hold OK), movies on now are looked up ahead so the rows are there the first time a menu opens, and a movie found while a menu is open says so.
+
 ## 0.6.0 (alpha 344, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.

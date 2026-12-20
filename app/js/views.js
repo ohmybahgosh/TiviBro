@@ -5406,7 +5406,7 @@ var Guide = (function () {
     if (!isPlaying(c)) items.push({ label: 'Play in the window', icon: 'window', action: function () { preview(c, true); } });
     if (h.p && h.p.s <= now && h.p.e > now && c.arch) items.push({ label: 'Watch from the start', icon: 'start', sub: 'catch-up', action: function () { Views.playCatchup(c, h.p, 0); } });
     // The movie on now is in Plex, Jellyfin or the provider's movies too: from the start there (fromstart.js).
-    if (h.p && h.p.s <= now && h.p.e > now && typeof FromStart !== 'undefined') FromStart.items(c).forEach(function (x) { items.push({ label: x.label, icon: 'start', sub: x.sub, action: x.action }); });
+    if (h.p && h.p.s <= now && h.p.e > now && typeof FromStart !== 'undefined') FromStart.items(c, h.p).forEach(function (x) { items.push({ label: x.label, icon: 'start', sub: x.sub, action: x.action }); });
     if (c.arch) items.push({ label: 'Earlier programmes…', icon: 'history', sub: T('catch-up {n} days', { n: c.arch }), action: function () { Views.catchupList(c); } });
     // Recording to a USB drive (record.js): the programme on now or later.
     var recIt = typeof Record !== 'undefined' ? Record.menuItem(c, h.p) : null;
