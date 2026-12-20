@@ -554,6 +554,11 @@ var Epg = (function () {
       if (m[7]) { var sign = m[7][0] === '-' ? -1 : 1; t -= sign * ((+m[7].slice(1, 3)) * 60 + (+m[7].slice(3, 5))) * 60000; }
       return t;
     }
+    /* A string kept past the piece of the file it came from, as a copy of its own: a regex match is a slice that keeps
+       the whole piece alive (V8 sliced strings, 13 characters and longer), so the guide's titles and descriptions
+       held the whole file in memory, markup and all, while the budget counted only their own length (as
+       service/guide.js own(), which issues #448 and #471 found).  Joined to a space and cut again: a new string. */
+    function own(s) { return s.length < 13 ? s : (' ' + s).slice(1); }
     function unesc(s) {
       return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
         .replace(/&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, function (a, n) { return String.fromCharCode(parseInt(n, 16)); })
@@ -618,12 +623,12 @@ var Epg = (function () {
           var c, lastC = 0;
           while ((c = CH.exec(buf))) {
             lastC = CH.lastIndex;
-            var id = unesc(c[1]);
+            var id = own(unesc(c[1]));
             if (!id.trim()) continue;            // <channel id="">: no programme can point at it
             // Every name the guide gives the channel (issue #370: many list it under several), the first one shown.
             var dns = [], DN = /<display-name[^>]*>([\s\S]*?)<\/display-name>/g, dm;
             while ((dm = DN.exec(c[2]))) { var dv = unesc(dm[1]).trim(); if (dv && dns.indexOf(dv) < 0) dns.push(dv); }
-            var name = dns[0] || id;
+            var name = own(dns[0] || id);
             inFile++;
             if (chans.length < 30000) chans.push([id, name]);
             if (P) {
@@ -643,7 +648,7 @@ var Epg = (function () {
                   if (!(pid in past) || past[pid] < cs[z][1]) past[pid] = cs[z][1];
                 }
               }
-              if (wantP[id] && !icons[pid]) { var pi = /<icon[^>]*src="([^"]+)"/.exec(c[2]); if (pi) icons[pid] = unesc(pi[1]); }
+              if (wantP[id] && !icons[pid]) { var pi = /<icon[^>]*src="([^"]+)"/.exec(c[2]); if (pi) icons[pid] = own(unesc(pi[1])); }
               continue;
             }
             for (var di = 0; di < (dns.length || 1); di++) {
@@ -656,7 +661,7 @@ var Epg = (function () {
                 want[id] = 1; if (!(id in past) || past[id] < names[kx]) past[id] = names[kx];
               }
             }
-            if (want[id] && !icons[id]) { var ic = /<icon[^>]*src="([^"]*)"/.exec(c[2]); if (ic) icons[id] = unesc(ic[1]); }
+            if (want[id] && !icons[id]) { var ic = /<icon[^>]*src="([^"]*)"/.exec(c[2]); if (ic) icons[id] = own(unesc(ic[1])); }
           }
           RE.lastIndex = 0;
           var m, last = lastC;
@@ -676,7 +681,7 @@ var Epg = (function () {
             var t = /<title[^>]*>([\s\S]*?)<\/title>/.exec(m[2]);
             var de = /<desc[^>]*>([\s\S]*?)<\/desc>/.exec(m[2]);
             if (budget && (used > budget || (!out[ch] && used > budget * 0.85))) { left[ch] = 1; continue; }
-            var tt = t ? withSub(unesc(t[1]), m[2]) : '', dd = de ? unesc(de[1]).slice(0, budget && used > budget / 2 ? 100 : descMax) : '';
+            var tt = t ? own(withSub(unesc(t[1]), m[2])) : '', dd = de ? own(unesc(de[1]).slice(0, budget && used > budget / 2 ? 100 : descMax)) : '';
             used += 60 + tt.length + dd.length;
             var pg = { s: s, e: e, t: tt, d: dd };
             var fl = self.progFlag(m[2]); if (fl) self.readFlag(fl, pg);
