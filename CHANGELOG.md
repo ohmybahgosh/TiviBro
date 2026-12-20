@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Plex and Jellyfin keep the quality you set**: a server away from home that kept stopping to load went down a quality by itself (since alpha 333).  Now it stays at your quality and the lower one is only offered; Settings > Plex (or Jellyfin) > Lower the quality by itself brings the old way back.
-
-## 0.6.0 (alpha 349, 2026-12-20)
+## 0.6.0 (alpha 350, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 349
+### New in alpha 350
+
+- **[All] Plex and Jellyfin keep the quality you set**: a server away from home that kept stopping to load went down a quality by itself (since alpha 333).  Now it stays at your quality and the lower one is only offered; Settings > Plex (or Jellyfin) > Lower the quality by itself brings the old way back.
+
+### In alpha 349
 
 - **[All] Very big channel lists: the public guide looks for fewer channels when it finds next to none**: on a list of about 58,000 channels it looked for 30,000 and found 166, and TiviBro could close right after it began.  After a pass like that it looks for 5,000, the ones it found first, then your own.
 
