@@ -183,6 +183,14 @@ function movieFlag(body) {
   var ep = episodeOf(body);
   return k + (y ? y[1] : '') + (/<new\s*\/?>/i.test(body) ? '!' : '') + (k === 's' && /<previously-shown\b/i.test(body) && !/<(?:new|live)\s*\/?>/i.test(body) ? '^' : '') + (ep ? '~' + ep : '');
 }
+/* A string kept past the piece of the file it came from, as a copy of its own.  A regex match is a slice that keeps
+   the whole piece it was cut from alive (V8 sliced strings, 13 characters and longer): a few titles and channel ids
+   kept from every piece held most of a big guide in memory (issues #448 and #471: the helper grew past 190 MB on a
+   1 GB TV reading the provider's guide and a 125,000-programme source, and webOS closed TiviBro). */
+function own(s) {
+  s = String(s);
+  return s.length < 13 ? s : Buffer.from(s, 'utf8').toString('utf8');   // Buffer.from on Node 0.12: compat.js
+}
 function flat(s) { return String(s || '').replace(/[\t\r\n]+/g, ' '); }
 
 /* ---------- where the guide lives ---------- */
@@ -260,7 +268,7 @@ function start(body, log) {
   (d.pubWant || []).forEach(function (i) { pubWant[i] = 1; });
   var keys = PubEpg ? PubEpg.keys : function () { return { keys: [], country: '' }; };
 
-  function slot(id) { var i = idx[id]; if (i === undefined) { i = idx[id] = ids.length; ids.push(id); count.push(0); firstSrc.push(-1); } return i; }
+  function slot(id) { var i = idx[id]; if (i === undefined) { i = idx[id] = ids.length; ids.push(own(id)); count.push(0); firstSrc.push(-1); } return i; }
   /* The provider's guide comes first (as in the worker).  A channel it has is taken over by a later source
      only when that source's programmes agree with it (PubEpg.alike): rows from every source are written with
      their source's number, a few hours of each are kept here (look), and build() keeps one source's rows
@@ -271,7 +279,7 @@ function start(body, log) {
     // TV) kept a day of every channel's programmes, over a million entries, for nothing.
     if (srcs.length < 2 || e <= LOOK_FROM || s >= LOOK_TO) return;
     var l = look[ix] || (look[ix] = {}), a = l[si] || (l[si] = []);
-    if (a.length < 80) a.push({ s: s, e: e, t: t.slice(0, 80) });
+    if (a.length < 80) a.push({ s: s, e: e, t: own(t.slice(0, 80)) });
   }
   function judge(si) {
     var over = 0, kept = 0;
@@ -300,12 +308,12 @@ function start(body, log) {
       var c, lastC = 0;
       while ((c = CH.exec(buf))) {
         lastC = CH.lastIndex;
-        var id = unesc(c[1]);
+        var id = own(unesc(c[1]));
         if (!id.trim()) continue;              // <channel id="">: no programme can point at it
         // Every name the guide gives the channel (issue #370: many list it under several), the first one shown.
         var dns = [], DN = /<display-name[^>]*>([\s\S]*?)<\/display-name>/g, dm;
         while ((dm = DN.exec(c[2]))) { var dv = unesc(dm[1]).trim(); if (dv && dns.indexOf(dv) < 0) dns.push(dv); }
-        var name = dns[0] || id;
+        var name = own(dns[0] || id);
         inFile++;                                  // how many channels this source has (its report says so)
         if (chans.length < 30000) chans.push([id, name]);
         if (P) {
@@ -325,7 +333,7 @@ function start(body, log) {
               if (!(pid in past) || past[pid] < cs[z][1]) past[pid] = cs[z][1];
             }
           }
-          if (wantP[id] && !icons[pid]) { var pi = /<icon[^>]*src="([^"]+)"/.exec(c[2]); if (pi) icons[pid] = unesc(pi[1]); }
+          if (wantP[id] && !icons[pid]) { var pi = /<icon[^>]*src="([^"]+)"/.exec(c[2]); if (pi) icons[pid] = own(unesc(pi[1])); }
           continue;
         }
         for (var di = 0; di < (dns.length || 1); di++) {
@@ -338,7 +346,7 @@ function start(body, log) {
             want[id] = 1; if (!(id in past) || past[id] < names[kx]) past[id] = names[kx];
           }
         }
-        if (want[id] && !icons[id]) { var ic = /<icon[^>]*src="([^"]*)"/.exec(c[2]); if (ic) icons[id] = unesc(ic[1]); }
+        if (want[id] && !icons[id]) { var ic = /<icon[^>]*src="([^"]*)"/.exec(c[2]); if (ic) icons[id] = own(unesc(ic[1])); }
       }
       RE.lastIndex = 0;
       var m, last = lastC, full = false;

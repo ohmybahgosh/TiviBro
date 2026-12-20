@@ -33,6 +33,10 @@ for (let i = 0; i < 3000; i++) M3U += '#EXTINF:-1 tvg-id="m' + i + '" tvg-logo="
   let a = await post(B + '/live/xtream', { u: api('get_live_streams'), uc: api('get_live_categories') }, H);
   const want = PlShape.xtream(CATS, STREAMS);
   ok('Xtream: the helper\'s channel list is the app\'s own, key for key', a.status === 200 && JSON.stringify(a.json.channels) === JSON.stringify(want.channels) && JSON.stringify(a.json.groups) === JSON.stringify(want.groups), a.status);
+  ok('channels in a category the provider doesn\'t list are left out, and counted (discussion #414)', want.off === 6667 && want.channels.length === 13333 && a.json.off === 6667, want.off + ' ' + (a.json && a.json.off));
+  const off1 = PlShape.xtream([{ category_id: '1', category_name: 'News' }], [{ stream_id: 1, category_id: '1' }, { stream_id: 2, category_id: '7' }, { stream_id: 3, category_id: null }, { stream_id: 4, category_id: '0' }, { stream_id: 5, category_id: '7', category_ids: [7, 1] }]);
+  ok('no category stays (in Other), one listed in category_ids is put there', off1.channels.map((c) => c.id + c.g).join() === '1x1,3xnull,4x0,5x1' && off1.off === 1, JSON.stringify(off1));
+  ok('no categories at all: every channel kept', PlShape.xtream([], [{ stream_id: 1, category_id: '7' }]).channels.length === 1);
   ok('and much smaller than the provider\'s answer', JSON.stringify(a.json).length < JSON.stringify(STREAMS).length * 0.6);
   a = await post(B + '/live/m3u', { u: B + '/x/http/' + U + '/list.m3u' }, H);
   const wm = PlShape.parseM3U(M3U);

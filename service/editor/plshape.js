@@ -11,16 +11,22 @@ var PlShape = (function () {
     return h.toString(36);
   }
 
-  // Xtream Codes: get_live_categories and get_live_streams.
+  /* Xtream Codes: get_live_categories and get_live_streams.  A channel in a category the provider doesn't list is
+     one switched off on the provider's side (discussion #414: a provider's dashboard turns whole languages off for
+     every device, its categories go but get_live_streams still has their channels): left out, counted in off.
+     One with no category at all ("", 0, null) goes to Other, as before; so does everything when no categories came. */
   function xtream(cats, streams) {
     cats = Array.isArray(cats) ? cats : []; streams = Array.isArray(streams) ? streams : [];
     var groups = cats.map(function (c) { return { id: 'x' + c.category_id, name: c.category_name || 'Group' }; });
-    var known = {};
+    var known = {}, listed = groups.length > 0, off = 0;
     groups.forEach(function (g) { known[g.id] = 1; });
     var chans = new Array(streams.length), n = 0;
     for (var i = 0; i < streams.length; i++) {
-      var s = streams[i];
-      var gid = 'x' + s.category_id;
+      var s = streams[i], cid = s.category_id;
+      // Newer panels list every category a channel is in (category_ids): the first one the provider lists.
+      if (listed && !known['x' + cid] && Array.isArray(s.category_ids)) s.category_ids.forEach(function (x) { if (known['x' + cid] || !known['x' + x]) return; cid = x; });
+      var gid = 'x' + cid;
+      if (listed && !known[gid] && cid != null && cid !== '' && String(cid) !== '0') { off++; continue; }
       if (!known[gid]) { known[gid] = 1; groups.push({ id: gid, name: 'Other' }); }
       chans[n++] = {
         k: 'x' + s.stream_id, id: s.stream_id, n: s.name || '', g: gid,
@@ -30,7 +36,7 @@ var PlShape = (function () {
       if (+s.is_adult) chans[n - 1].adult = 1;           // the provider's own adult flag (filter.js)
     }
     chans.length = n;
-    return { groups: groups, channels: chans };
+    return { groups: groups, channels: chans, off: off };
   }
 
   /* Movies and shows in an M3U list.  Many providers hand out one M3U link with their whole film and

@@ -161,6 +161,8 @@ var Source = (function () {
     Log.error(what, 'The network helper stopped while reading the list (' + (e.message || e) + '); not loading it in the app, which would close TiviBro');
     return Object.assign(new Error('This playlist is too big for this TV to read: the network helper stopped while reading it.  Ask your provider for a smaller list (live channels only), or add it as an Xtream Codes login.'), { kind: 'toobig' });
   }
+  // The channels left out of an Xtream list, in its load line: in categories the provider doesn't list (plshape.js).
+  function offNote(n) { return n ? ' (' + n + ' left out: their categories are switched off at the provider)' : ''; }
   /* Reads an Xtream panel's live categories and channels, through the helper (which keeps them) or straight from the
      panel. */
   function xtreamLists(p, t0) {
@@ -168,14 +170,15 @@ var Source = (function () {
       return Promise.all([U.getJSON(api(p, 'get_live_categories'), 30000, 'categories'), U.getJSON(api(p, 'get_live_streams'), 90000, 'channels')]).then(function (r) {
         if (!Array.isArray(r[0])) Log.warn('xc', 'Categories response is not a list', typeof r[0]);
         if (!Array.isArray(r[1])) Log.warn('xc', 'Channel list response is not a list', typeof r[1]);
-        Log.info('xc', 'Loaded ' + ((r[0] || []).length) + ' categories and ' + ((r[1] || []).length) + ' channels in ' + (Date.now() - t0) + 'ms');
-        return PlShape.xtream(r[0], r[1]);
+        var d = PlShape.xtream(r[0], r[1]);
+        Log.info('xc', 'Loaded ' + ((r[0] || []).length) + ' categories and ' + ((r[1] || []).length) + ' channels in ' + (Date.now() - t0) + 'ms' + offNote(d.off));
+        return d;
       });
     }
     if (!helperLive()) return direct();
     return viaHelper('/live/xtream', { u: relayed(api(p, 'get_live_streams')), uc: relayed(api(p, 'get_live_categories')), keep: keepIt() }).then(function (j) {
       if (j._status !== 200 || !Array.isArray(j.channels)) throw new Error(j.error || 'HTTP ' + j._status);
-      Log.info('xc', 'The helper loaded ' + j.cats + ' categories and ' + j.channels.length + ' channels in ' + (Date.now() - t0) + 'ms');
+      Log.info('xc', 'The helper loaded ' + j.cats + ' categories and ' + j.channels.length + ' channels in ' + (Date.now() - t0) + 'ms' + offNote(j.off));
       return { groups: j.groups, channels: j.channels, _live: j.live || '' };
     }).catch(function (e) {
       if (stopping) throw stopped();

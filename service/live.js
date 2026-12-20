@@ -144,8 +144,8 @@ function handle(req, res, ALLOW, log, port) {
           if (!got.array) return send(res, ALLOW, 502, { error: 'the provider did not send a list' });
           var d = PlShape.xtream(cats, streams), n = streams.length, nc = Array.isArray(cats) ? cats.length : 0;
           streams = null; cats = null;
-          if (log) log({ lv: 'info', event: 'live list', n: n, ms: Date.now() - t0 });
-          reply(res, ALLOW, { groups: d.groups, channels: d.channels, n: n, cats: nc }, !!q.keep, log);
+          if (log) log({ lv: 'info', event: 'live list', n: n, off: d.off || 0, ms: Date.now() - t0 });
+          reply(res, ALLOW, { groups: d.groups, channels: d.channels, n: n, cats: nc, off: d.off || 0 }, !!q.keep, log);
         });
       });
       return;
