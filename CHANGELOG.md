@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The guide takes less memory without the network helper too**: when TiviBro reads a guide itself, it held the whole file in memory along with the programmes it kept.  It now keeps only the programmes, about a third less.
+
 ## 0.6.0 (alpha 346, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.
