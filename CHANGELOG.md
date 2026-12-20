@@ -4,14 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Channels your provider switched off stay off**: with an Xtream Codes login, channels in categories the provider no longer lists (languages or countries turned off in its own dashboard) still showed up in Other groups and first in Sports.  They're left out now.
-- **[All] Big guides take far less memory while they load**: the network helper held most of a big guide in memory while reading it, which on TVs with about 1 GB could close TiviBro a minute after it started.  It now uses about a third of that.
-
-## 0.6.0 (alpha 345, 2026-12-20)
+## 0.6.0 (alpha 346, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 345
+### New in alpha 346
+
+- **[All] Channels your provider switched off stay off**: with an Xtream Codes login, channels in categories the provider no longer lists (languages or countries turned off in its own dashboard) still showed up in Other groups and first in Sports.  They're left out now.
+- **[All] Big guides take far less memory while they load**: the network helper held most of a big guide in memory while reading it, which on TVs with about 1 GB could close TiviBro a minute after it started.  It now uses about a third of that.
+
+### In alpha 345
 
 - **[All] Watch from the start finds your Plex and Jellyfin movies**: a movie the guide had matched was never found there in alpha 344.  Its row is now also on the Movies on now screen (Hold OK), movies on now are looked up ahead so the rows are there the first time a menu opens, and a movie found while a menu is open says so.
 
