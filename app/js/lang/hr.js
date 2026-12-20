@@ -4059,5 +4059,10 @@ I18n.add('hr', {
   "Watch from the start is in the channel menu.": "Gledaj od početka je u izborniku kanala.",
   "{x} is in your Jellyfin too.": "{x} je i u vašem Jellyfinu.",
   "{x} is in your Plex too.": "{x} je i u vašem Plexu.",
-  "{x} is in your provider's movies too.": "{x} je i u filmovima vašeg pružatelja."
+  "{x} is in your provider's movies too.": "{x} je i u filmovima vašeg pružatelja.",
+  "Nothing found for {x}": "Ništa nije pronađeno za {x}",
+  "Space": "Razmak",
+  "Suggestions": "Prijedlozi",
+  "TV keyboard": "Tipkovnica televizora",
+  "Type 3 letters or more": "Upišite barem 3 slova"
 });

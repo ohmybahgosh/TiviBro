@@ -3301,5 +3301,10 @@ I18n.add('fr', {
   "Watch from the start is in the channel menu.": "Regarder depuis le début est dans le menu de la chaîne.",
   "{x} is in your Jellyfin too.": "{x} est aussi dans votre Jellyfin.",
   "{x} is in your Plex too.": "{x} est aussi dans votre Plex.",
-  "{x} is in your provider's movies too.": "{x} est aussi dans les films de votre fournisseur."
+  "{x} is in your provider's movies too.": "{x} est aussi dans les films de votre fournisseur.",
+  "Nothing found for {x}": "Rien trouvé pour {x}",
+  "Space": "Espace",
+  "Suggestions": "Suggestions",
+  "TV keyboard": "Clavier de la TV",
+  "Type 3 letters or more": "Tapez au moins 3 lettres"
 });

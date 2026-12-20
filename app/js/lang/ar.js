@@ -4059,5 +4059,10 @@ I18n.add('ar', {
   "Watch from the start is in the channel menu.": "المشاهدة من البداية موجودة في قائمة القناة.",
   "{x} is in your Jellyfin too.": "{x} موجود أيضًا في Jellyfin الخاص بك.",
   "{x} is in your Plex too.": "{x} موجود أيضًا في Plex الخاص بك.",
-  "{x} is in your provider's movies too.": "{x} موجود أيضًا في أفلام مزودك."
+  "{x} is in your provider's movies too.": "{x} موجود أيضًا في أفلام مزودك.",
+  "Nothing found for {x}": "لم يتم العثور على شيء لـ {x}",
+  "Space": "مسافة",
+  "Suggestions": "اقتراحات",
+  "TV keyboard": "لوحة مفاتيح التلفزيون",
+  "Type 3 letters or more": "اكتب 3 أحرف أو أكثر"
 });

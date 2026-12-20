@@ -4139,5 +4139,10 @@ I18n.add('ru', {
   "Watch from the start is in the channel menu.": "«Смотреть с начала» есть в меню канала.",
   "{x} is in your Jellyfin too.": "{x} есть и в вашем Jellyfin.",
   "{x} is in your Plex too.": "{x} есть и в вашем Plex.",
-  "{x} is in your provider's movies too.": "{x} есть и в фильмах провайдера."
+  "{x} is in your provider's movies too.": "{x} есть и в фильмах провайдера.",
+  "Nothing found for {x}": "Ничего не найдено по запросу {x}",
+  "Space": "Пробел",
+  "Suggestions": "Подсказки",
+  "TV keyboard": "Клавиатура телевизора",
+  "Type 3 letters or more": "Введите 3 буквы или больше"
 });

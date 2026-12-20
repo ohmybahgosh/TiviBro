@@ -4072,5 +4072,10 @@ I18n.add('nl', {
   "Watch from the start is in the channel menu.": "Vanaf het begin kijken staat in het zendermenu.",
   "{x} is in your Jellyfin too.": "{x} staat ook in je Jellyfin.",
   "{x} is in your Plex too.": "{x} staat ook in je Plex.",
-  "{x} is in your provider's movies too.": "{x} staat ook in de films van je provider."
+  "{x} is in your provider's movies too.": "{x} staat ook in de films van je provider.",
+  "Nothing found for {x}": "Niets gevonden voor {x}",
+  "Space": "Spatie",
+  "Suggestions": "Suggesties",
+  "TV keyboard": "Tv-toetsenbord",
+  "Type 3 letters or more": "Typ 3 letters of meer"
 });

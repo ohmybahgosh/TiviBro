@@ -1403,6 +1403,30 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 .plex-tile-person .media-tile-title,.plex-tile-person .media-tile-year{text-align:center}
 .plex-page-track{position:absolute;left:152px;top:740px;font-size:21px;color:var(--muted);white-space:pre}
 .plex-empty{position:absolute;left:152px;top:520px;font-size:28px;color:var(--muted)}
+/* Search on the Plex and Jellyfin tabs: the box on the left (searchpad.js), the results to its right. */
+.plex-find{position:absolute;left:152px;top:146px;bottom:0;width:560px;z-index:2}
+#viewPlex.plex-searching .media-hero,#viewJellyfin.plex-searching .media-hero{display:none}
+#viewPlex.plex-searching .media-shelves,#viewJellyfin.plex-searching .media-shelves{left:752px;top:146px}
+#viewPlex.plex-searching .plex-empty,#viewJellyfin.plex-searching .plex-empty{left:752px;top:170px}
+.searchpad{color:var(--text)}
+.searchpad .sp-field{height:68px;border-radius:14px;background:var(--raised);border:2px solid var(--line);display:flex;align-items:center;padding:0 20px;font-size:30px}
+.searchpad.focus .sp-field{border-color:var(--accent)}
+.searchpad svg{width:26px;height:26px;stroke:var(--muted);fill:none;stroke-width:2.5;flex:none;margin-right:14px}
+.searchpad .sp-text{white-space:pre;overflow:hidden}
+.searchpad .sp-cur{width:3px;height:34px;background:var(--accent2);visibility:hidden;margin-left:2px}
+.searchpad.focus .sp-cur{visibility:visible}
+.searchpad .sp-keys{margin:14px -4px 0;font-size:0}
+.searchpad .sp-k{display:inline-flex;align-items:center;justify-content:center;vertical-align:top;margin:4px;width:calc((100% - 48px) / 6);height:54px;border-radius:10px;background:rgba(29,37,64,.9);font-size:24px;color:#cfd6ea}
+.searchpad .sp-k.sp-w{width:calc((100% - 24px) / 3);font-size:19px}
+.searchpad .sp-k.sel{background:var(--accent);color:var(--on-accent);font-weight:700}
+.searchpad .sp-head{margin:22px 0 4px;color:var(--muted);font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+.searchpad .sp-s{display:flex;align-items:center;padding:9px 14px;border-radius:10px;font-size:24px;margin-top:4px}
+.searchpad .sp-s svg{width:22px;height:22px;stroke:var(--dim)}
+.searchpad .sp-t{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.searchpad .sp-s small{flex:none;margin-left:10px;font-size:16px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.searchpad .sp-m{color:var(--accent2);font-weight:600}
+.searchpad .sp-s.sel{background:var(--accent);color:var(--on-accent)}
+.searchpad .sp-s.sel .sp-m,.searchpad .sp-s.sel small,.searchpad .sp-s.sel svg{color:var(--on-accent);stroke:var(--on-accent);border-color:var(--on-accent-dim)}
 .media-shelf-stage{position:relative;transition:transform 210ms ease;will-change:transform}
 .media-shelf{position:absolute;left:0;right:0;top:0;height:480px}
 .media-shelf-title{height:50px;display:flex;align-items:baseline;gap:18px;padding-left:4px;white-space:nowrap;overflow:hidden}

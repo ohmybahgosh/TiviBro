@@ -4059,5 +4059,10 @@ I18n.add('hi', {
   "Watch from the start is in the channel menu.": "शुरू से देखें चैनल मेन्यू में है।",
   "{x} is in your Jellyfin too.": "{x} आपके Jellyfin में भी है।",
   "{x} is in your Plex too.": "{x} आपके Plex में भी है।",
-  "{x} is in your provider's movies too.": "{x} आपके प्रोवाइडर की फ़िल्मों में भी है।"
+  "{x} is in your provider's movies too.": "{x} आपके प्रोवाइडर की फ़िल्मों में भी है।",
+  "Nothing found for {x}": "{x} के लिए कुछ नहीं मिला",
+  "Space": "स्पेस",
+  "Suggestions": "सुझाव",
+  "TV keyboard": "टीवी कीबोर्ड",
+  "Type 3 letters or more": "कम से कम 3 अक्षर टाइप करें"
 });

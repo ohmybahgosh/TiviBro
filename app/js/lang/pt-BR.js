@@ -4645,5 +4645,10 @@ I18n.add('pt-BR', {
   "Watch from the start is in the channel menu.": "Assistir do início está no menu do canal.",
   "{x} is in your Jellyfin too.": "{x} também está no seu Jellyfin.",
   "{x} is in your Plex too.": "{x} também está no seu Plex.",
-  "{x} is in your provider's movies too.": "{x} também está nos filmes do seu provedor."
+  "{x} is in your provider's movies too.": "{x} também está nos filmes do seu provedor.",
+  "Nothing found for {x}": "Nada encontrado para {x}",
+  "Space": "Espaço",
+  "Suggestions": "Sugestões",
+  "TV keyboard": "Teclado da TV",
+  "Type 3 letters or more": "Digite 3 letras ou mais"
 });

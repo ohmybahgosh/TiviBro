@@ -4059,5 +4059,10 @@ I18n.add('uk', {
   "Watch from the start is in the channel menu.": "«Дивитися спочатку» є в меню каналу.",
   "{x} is in your Jellyfin too.": "{x} є і у вашому Jellyfin.",
   "{x} is in your Plex too.": "{x} є і у вашому Plex.",
-  "{x} is in your provider's movies too.": "{x} є і у фільмах провайдера."
+  "{x} is in your provider's movies too.": "{x} є і у фільмах провайдера.",
+  "Nothing found for {x}": "Нічого не знайдено за запитом {x}",
+  "Space": "Пробіл",
+  "Suggestions": "Підказки",
+  "TV keyboard": "Клавіатура телевізора",
+  "Type 3 letters or more": "Введіть щонайменше 3 літери"
 });

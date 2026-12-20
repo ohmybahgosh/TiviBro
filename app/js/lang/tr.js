@@ -4072,5 +4072,10 @@ I18n.add('tr', {
   "Watch from the start is in the channel menu.": "Baştan izle kanal menüsünde.",
   "{x} is in your Jellyfin too.": "{x} Jellyfin'inizde de var.",
   "{x} is in your Plex too.": "{x} Plex'inizde de var.",
-  "{x} is in your provider's movies too.": "{x} sağlayıcınızın filmlerinde de var."
+  "{x} is in your provider's movies too.": "{x} sağlayıcınızın filmlerinde de var.",
+  "Nothing found for {x}": "{x} için bir şey bulunamadı",
+  "Space": "Boşluk",
+  "Suggestions": "Öneriler",
+  "TV keyboard": "TV klavyesi",
+  "Type 3 letters or more": "En az 3 harf yazın"
 });

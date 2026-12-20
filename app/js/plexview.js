@@ -16,7 +16,7 @@ function makePlexView(K) {
      and how many make a library row.  A row is the poster plus room for its row's title and its own two lines. */
   var SIZES = { large: [244, 366, 6], medium: [206, 309, 7], small: [178, 267, 8] };
   function sizeUp() { var z = SIZES[Plex.prefs().posterSize] || SIZES.large; TILE = z[0]; TH = z[1]; COLS = z[2]; ROW_H = TH + 174; }
-  var built = false, art = null, open_ = false, tabsList = [], tabAt = 0, subAt = 0, zone = 'rows', rows = [], rowAt = 0, colAt = {}, stack = [], loadSeq = 0, prefs = readPrefs();
+  var built = false, pad = null, findT = 0, art = null, open_ = false, tabsList = [], tabAt = 0, subAt = 0, zone = 'rows', rows = [], rowAt = 0, colAt = {}, stack = [], loadSeq = 0, prefs = readPrefs();
 
   function readPrefs() { try { return JSON.parse(localStorage.getItem(K.key('View')) || '{}') || {}; } catch (e) { return {}; } }
   function savePrefs() { try { localStorage.setItem(K.key('View'), JSON.stringify(prefs)); } catch (e) {} }
@@ -32,8 +32,12 @@ function makePlexView(K) {
       // One line, as Plex's own TV app: the tabs as words, and a library's views after a thin line (plex-nav).
       '<div class="plex-nav"><div class="media-tabs" id="' + K.id + 'Tabs"></div><div class="media-tabs plex-subs" id="' + K.id + 'Subs"></div></div>' +
       '<div class="media-hero" id="' + K.id + 'Hero"></div>' +
-      '<div class="media-shelves" id="' + K.id + 'Rows"><div class="media-shelf-stage" id="' + K.id + 'Stage"></div></div><div class="plex-empty hidden" id="' + K.id + 'Empty"></div>';
+      '<div class="media-shelves" id="' + K.id + 'Rows"><div class="media-shelf-stage" id="' + K.id + 'Stage"></div></div><div class="plex-empty hidden" id="' + K.id + 'Empty"></div>' +
+      // Search's box on the left (searchpad.js), shown on the Search tab.
+      '<div class="plex-find hidden" id="' + K.id + 'Find"></div>';
     art = PlexArt.make(v, { kit: K });
+    pad = SearchPad.make({ T: T, typed: typed, picked: picked, keyboard: tvKeyboard });
+    $('plexFind').appendChild(pad.el);
   }
 
   /* ---------- What the tabs are ---------- */
@@ -208,6 +212,62 @@ function makePlexView(K) {
       .then(function (r) { return [].concat.apply([], r).filter(function (h) { return h.items.length && /movie|show|episode|collection|season/.test(h.items[0].type); }); });
   }
 
+  /* ---------- Search: the box on the left (searchpad.js), the results on the right as you type ---------- */
+  var FIND_MIN = 3;
+  function searching() { return tabNow().id === 'search' && !stack.length; }
+  /* Typed on the box's keys: from the third letter on, the results are read again a moment after the last key;
+     fewer letters clear them. */
+  function typed(text) {
+    lastSearch = String(text || '').trim();
+    clearTimeout(findT);
+    if (lastSearch.length < FIND_MIN) { loadSeq++; rows = []; rowAt = 0; colAt = {}; pad.suggest([]); empty(T('Type 3 letters or more')); draw(); return; }
+    findT = setTimeout(function () { rowAt = 0; colAt = {}; load(); }, 400);
+  }
+  // A suggestion picked: its title searched, and the focus on the results.
+  function picked(sg) {
+    if (!sg) return;
+    clearTimeout(findT);
+    lastSearch = sg.t; pad.setText(sg.t);
+    zone = 'rows'; rowAt = 0; colAt = {}; rows = [];
+    draw(); load();
+  }
+  // The TV's own keyboard (and its voice search), for longer words: what it gives is searched.
+  function tvKeyboard() {
+    UI.prompt(T('Search Plex'), lastSearch, function (t) { pad.setText(String(t || '').trim()); typed(pad.text()); }, null, false, 'Search');
+  }
+  /* The suggestions under the box: the movies and shows found, each once, in the order Plex ranked them. */
+  function suggestions(list) {
+    var seen = {}, out = [];
+    list.forEach(function (r) {
+      r.items.forEach(function (m) {
+        var k = String(m.title || '').toLowerCase();
+        if (!k || seen[k] || !/^(movie|show)$/.test(m.type)) return;
+        seen[k] = 1;
+        out.push({ t: m.title, sub: [m.type === 'movie' ? T('Movie') : T('TV show'), m.year || ''].filter(Boolean).join(' · ') });
+      });
+    });
+    return out;
+  }
+  // Into the box from the results or the tabs (from the right: the keys' last column).
+  function toFind(fromRight) { zone = 'find'; pad.enter(fromRight); moved(); }
+  // The remote in the box; at its edges up to the tabs, left to the menu, right into the results.
+  function findKeys(a) {
+    var out = pad.key(a);
+    if (out === 'up' || out === 'back') { zone = 'tabs'; pad.paint(false); moved(); }
+    else if (out === 'left') Views.tabBar(restore);
+    else if (out === 'right' && rows.length) { zone = 'rows'; pad.paint(false); moved(); }
+    return true;
+  }
+  // The box shown on the Search tab (the results move right of it), with the words searched.
+  function drawFind() {
+    var on = searching();
+    $('viewPlex').classList.toggle('plex-searching', on);
+    $('plexFind').classList.toggle('hidden', !on);
+    if (!on || !pad) return;
+    if (pad.text().trim() !== lastSearch) pad.setText(lastSearch);
+    pad.paint(zone === 'find');
+  }
+
   /* ---------- Loading what the current tab shows ---------- */
   function load(quiet) {
     sizeUp();
@@ -221,7 +281,8 @@ function makePlexView(K) {
     if (!rows.length) empty(T('Loading…'));   // reading again over rows already drawn: no "Loading" on top of them
     var kept = quiet ? colAt : {};          // a quiet read (live updates) keeps where you are in each row
     p.then(function (r) { if (seq !== loadSeq) return; rows = r; rowAt = Math.min(rowAt, Math.max(0, rows.length - 1)); colAt = {};
-      Object.keys(kept).forEach(function (k) { if (rows[k]) colAt[k] = Math.min(kept[k], Math.max(0, rows[k].items.length - 1)); }); empty(rows.length ? '' : t.id === 'search' ? T('Press OK to search Plex') : T('Nothing here yet')); draw(); },
+      Object.keys(kept).forEach(function (k) { if (rows[k]) colAt[k] = Math.min(kept[k], Math.max(0, rows[k].items.length - 1)); }); if (t.id === 'search' && !top) pad.suggest(suggestions(rows));
+      empty(rows.length ? '' : t.id === 'search' ? (lastSearch.length < FIND_MIN ? T('Type 3 letters or more') : T('Nothing found for {x}', { x: lastSearch })) : T('Nothing here yet')); draw(); },
       function (e) { if (seq !== loadSeq) return; rows = []; empty(e && e.message || T('Plex did not answer.')); draw(); });
   }
   function empty(text) { var el = $('plexEmpty'); el.textContent = text; el.classList.toggle('hidden', !text); }
@@ -241,13 +302,14 @@ function makePlexView(K) {
   /* ---------- Drawing ---------- */
   /* draw(): everything, after rows are read.  moved(): after a key press, only what changed (the focus, the
      row's slide, the hero), so moving along a row doesn't rebuild 40 rows of posters and fetch them again. */
-  function draw() { drawTabs(); tabsZone = zone; drawRows(); hero(); }
+  function draw() { drawTabs(); tabsZone = zone; drawFind(); drawRows(); hero(); }
   /* Along a row only the ring and the words change at once; the tabs are drawn again only when they had or get
      the focus, and the backdrop and the details wait for the focus to rest (heroSoon). */
   var tabsZone = '';
   function moved() {
     if (zone !== 'rows' || tabsZone !== 'rows') drawTabs();
     tabsZone = zone;
+    if (pad && searching()) pad.paint(zone === 'find');
     paintFocus();
     var m = focused();
     if (m) heroText(m, m);
@@ -413,19 +475,21 @@ function makePlexView(K) {
   function keys(a) {
     /* Back: out of a collection or a show first; then, from the rows, up to the bar above them (the library's own
        tabs, like Collections, or the top tabs) with the list back at its start; from a bar, the menu. */
+    if (zone === 'find') return findKeys(a);
     if (a === 'back') {
       if (stack.length) { pop(); return true; }
+      if (zone === 'rows' && searching()) { toFind(false); return true; }
       if (zone === 'rows') { rowAt = 0; colAt = {}; zone = subList().length ? 'subs' : 'tabs'; moved(); return true; }
       Views.tabBar(restore); return true;
     }
     if (zone === 'tabs') return tabKeys(a);
     if (zone === 'subs') return subKeys(a);
     var r = rows[rowAt], c = colAt[rowAt] || 0;
-    if (a === 'left') { if (c > 0) { colAt[rowAt] = c - 1; moved(); } else Views.tabBar(restore); return true; }
+    if (a === 'left') { if (c > 0) { colAt[rowAt] = c - 1; moved(); } else if (searching()) toFind(true); else Views.tabBar(restore); return true; }
     if (a === 'right') { if (r && c < r.items.length - 1) { colAt[rowAt] = c + 1; moved(); } return true; }
     if (a === 'up') { if (rowAt > 0) { rowAt--; colAt[rowAt] = Math.min(colAt[rowAt] || 0, c); } else zone = subList().length && !stack.length ? 'subs' : 'tabs'; moved(); return true; }
     if (a === 'down') { if (rowAt < rows.length - 1) { rowAt++; if (!r || r.title === '' || rows[rowAt].title === '') colAt[rowAt] = Math.min(c, rows[rowAt].items.length - 1); moved(); } return true; }
-    if (a === 'ok') { var m = focused(); if (m) openItem(m); else if (tabNow().id === 'search') ask(); return true; }
+    if (a === 'ok') { var m = focused(); if (m) openItem(m); else if (searching()) toFind(false); return true; }
     if (a === 'hold') { if (focused()) itemOptions(focused()); else options(); return true; }
     if (a === 'red') { options(); return true; }
     return true;
@@ -433,8 +497,7 @@ function makePlexView(K) {
   function tabKeys(a) {
     if (a === 'left') { if (tabAt > 0) { tabAt--; switched(); } else Views.tabBar(restore); return true; }
     if (a === 'right') { if (tabAt < tabsList.length - 1) { tabAt++; switched(); } return true; }
-    if (a === 'down') { zone = subList().length ? 'subs' : 'rows'; moved(); return true; }
-    if (a === 'ok') { if (tabNow().id === 'search') ask(); else { zone = 'rows'; moved(); } return true; }
+    if (a === 'down' || a === 'ok') { if (searching()) toFind(false); else { zone = a === 'down' && subList().length ? 'subs' : 'rows'; moved(); } return true; }
     return true;
   }
   function subKeys(a) {
@@ -446,7 +509,6 @@ function makePlexView(K) {
   }
   function switched() { stack = []; rowAt = 0; colAt = {}; rows = []; subAt = firstSub(); if (zone === 'subs' && !subList().length) zone = 'rows'; prefs.tab = tabNow().id === 'lib' ? tabNow().lib.server + ':' + tabNow().lib.key : tabNow().id; savePrefs(); draw(); load(); }
   function subSwitched() { var l = tabNow().lib; if (l) { libPrefs(l).sub = SUBS[subAt][0]; savePrefs(); } rowAt = 0; colAt = {}; rows = []; draw(); load(); }
-  function ask() { UI.prompt(T('Search Plex'), lastSearch, function (t) { lastSearch = String(t || '').trim(); zone = 'rows'; rowAt = 0; load(); }); }
 
   // OK on a title: a show, season, collection or playlist opens in place; a movie or episode opens its page.
   /* Into a collection, a playlist or a person's titles, and back out: the rows and the place you were come back
