@@ -292,14 +292,14 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     ok('…and after the last of the list, its page', await ev(() => !document.getElementById('plexPage').classList.contains('hidden') && !Views.vod));
     await ev(() => { UI.press('back'); }); await page.waitForTimeout(800);
     // From a server away from home: down a quality at once after two dry spells, said on screen, and kept for its next titles.
-    await ev(() => { Views.stopAll(); PlexPage.playKey(Plex.chosen()[0].id, '43', true); }); await page.waitForTimeout(2500);
+    await ev(() => { Plex.setPref('autoQuality', true); Views.stopAll(); PlexPage.playKey(Plex.chosen()[0].id, '43', true); }); await page.waitForTimeout(2500);
     const far = await ev(() => {
       const s = Plex.server(Plex.chosen()[0].id), was = s.local, cap0 = PlexPage._test.quality();
       s.local = false; PlexPage._test.stalled(); PlexPage._test.stalled();
       return new Promise((r) => setTimeout(() => { const out = { cap0: cap0, cap: PlexPage._test.quality(), text: document.body.innerText.slice(-600) }; s.local = was; r(out); }, 3500));
     });
     ok('a far server that keeps stopping: down a quality by itself, and said', far.cap > 0 && (!far.cap0 || far.cap < far.cap0) && /kept stopping to load/.test(far.text), JSON.stringify(far).slice(0, 400));
-    // Settings > Plex > Lower the quality by itself off: the quality it learned is left alone.
+    // Settings > Plex > Lower the quality by itself off (the default): the quality it learned is left alone.
     const offCap = await ev(() => { const s = Plex.server(Plex.chosen()[0].id), was = s.local; s.local = false; Plex.setPref('autoQuality', false); const q = PlexPage._test.quality(); Plex.setPref('autoQuality', true); const q2 = PlexPage._test.quality(); s.local = was; return { off: q, on: q2 }; });
     ok('…and with Lower the quality by itself off, its titles start at the quality picked', offCap.off === far.cap0 && offCap.on === far.cap, JSON.stringify(offCap) + ' ' + far.cap0);
     await page.waitForTimeout(2000);
