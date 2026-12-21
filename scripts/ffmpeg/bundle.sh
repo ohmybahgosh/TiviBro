@@ -24,6 +24,20 @@ for a in armv7 aarch64; do
   [ "$got" = "$want" ] || { echo "ffmpeg bundle: $f does not match its SHA-256 in service/ffmpeg.js ($got)" >&2; exit 1; }
   cp "$CACHE/$f" "$OUT/$f"
 done
+# The Android TV app's own builds (NDK, bionic), beside the package rather than in it: android/tv/build.gradle.kts
+# takes them from tools/ffmpeg-android/ (the webOS package doesn't carry them).
+AOUT="$ROOT/tools/ffmpeg-android"; mkdir -p "$AOUT"
+for a in android-armv7 android-aarch64; do
+  f="tivibro-ffmpeg-$a.gz"; want="$(node -p "require('$ROOT/service/ffmpeg.js').SHA256['$a'] || ''")"
+  [ -n "$want" ] || continue
+  if [ ! -f "$CACHE/$f" ] || [ "$(sha "$CACHE/$f")" != "$want" ]; then
+    curl -fsSL --retry 3 -o "$CACHE/$f.part" "$BASE/$f"
+    mv "$CACHE/$f.part" "$CACHE/$f"
+  fi
+  got="$(sha "$CACHE/$f")"
+  [ "$got" = "$want" ] || { echo "ffmpeg bundle: $f does not match its SHA-256 in service/ffmpeg.js ($got)" >&2; exit 1; }
+  cp "$CACHE/$f" "$AOUT/$f"
+done
 for f in COPYING.LGPLv3 COPYING.LGPLv2.1 LICENSE.md LICENSE.mbedtls.txt SOURCE.txt; do
   [ -f "$CACHE/$f" ] || curl -fsSL --retry 3 -o "$CACHE/$f" "$BASE/$f"
   cp "$CACHE/$f" "$OUT/$f"

@@ -28,11 +28,14 @@ var crypto = require('crypto'), zlib = require('zlib'), cp = require('child_proc
 var Storage = require('./storage');
 
 /* ---------- the release (the lead fills in the hashes after running the build) ---------- */
-var TAG = 'ffmpeg-7.1-tb9';   // tb9: bwdif (Multiview's interlaced channels); tb8: dovi_rpu crop (a cropped Dolby Vision picture's L5 bars cleared, either way, any profile), the sup muxer and demuxer, dynaudnorm and volume; tb7: VC-1, VP8/VP9, MPEG-1, ALAC, WMA and LATM decoders, MPEG-PS, ASF, Ogg and WAV files, spdif (IEC 61937) out; tb6: the dialogue boost filters (highpass, equalizer, acompressor, alimiter); tb5: built for speed (-O3, not --enable-small) and with HLS, for Multiview; tb4: no L5 letterbox for a cropped remux; tb3: dovi_rpu with p81 (Dolby Vision 7 as 8.1, convert.js); tb2: video decoders and JPEG for seek previews
+var TAG = 'ffmpeg-7.1-tb10';   // tb10: Android NDK builds for the Android TV app (bionic: a Fire TV on Android 9 killed the musl one with SIGSYS, #486), webOS builds byte-identical to tb9; tb9: bwdif (Multiview's interlaced channels); tb8: dovi_rpu crop (a cropped Dolby Vision picture's L5 bars cleared, either way, any profile), the sup muxer and demuxer, dynaudnorm and volume; tb7: VC-1, VP8/VP9, MPEG-1, ALAC, WMA and LATM decoders, MPEG-PS, ASF, Ogg and WAV files, spdif (IEC 61937) out; tb6: the dialogue boost filters (highpass, equalizer, acompressor, alimiter); tb5: built for speed (-O3, not --enable-small) and with HLS, for Multiview; tb4: no L5 letterbox for a cropped remux; tb3: dovi_rpu with p81 (Dolby Vision 7 as 8.1, convert.js); tb2: video decoders and JPEG for seek previews
 var BASE = 'https://github.com/ohmybahgosh/TiviBro/releases/download/' + TAG + '/';
 var SHA256 = {
   armv7: 'b23e041ef7c7a7240bd589e82c27039e2af392e84121de873f6e3501f4d1ab34',
-  aarch64: 'def4d06da48a4a20edaec16c440ad2bd9dcdce909e84016d264250f7b3f6d04e'
+  aarch64: 'def4d06da48a4a20edaec16c440ad2bd9dcdce909e84016d264250f7b3f6d04e',
+  // The Android TV app's (android/tv bundleTools, through scripts/ffmpeg/bundle.sh): never downloaded by the helper.
+  'android-armv7': 'e9918e2f1135be3b695eada30736f0ed56d2bc9e0dc415fbf61f10891c711520',
+  'android-aarch64': '9c8e2ccb2755820d0b9e9adb94d5e2cfd97db353e09ee6b407aec95157da9233'
 };
 var MAX_BYTES = 16 * 1024 * 1024;           // the .gz is about 3 MB; anything far bigger is not it
 

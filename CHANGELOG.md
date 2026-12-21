@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] The audio converter is now built for Android itself**: Dialogue boost, Night mode and sound the box can't play work again on boxes whose system stopped the old converter, such as Fire TV on Android 9.  It uses Android's own system library, so it only makes calls Android allows.
+
 ## 0.6.0 (alpha 355, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.

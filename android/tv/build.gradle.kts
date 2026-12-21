@@ -111,7 +111,8 @@ val copyTvAssets by tasks.registering(Copy::class) {
 
 /* The audio converter and the SMB reader: the same releases the TV package carries (scripts/ffmpeg/bundle.sh and
    scripts/smb/bundle.sh fetch them, checked against the SHA-256 in service/ffmpeg.js and smb.js), unpacked for each
-   ARM CPU as libtivibro_ffmpeg.so and libtivibro_smb.so.  Static Linux programs: they run on Android as they are.
+   ARM CPU as libtivibro_ffmpeg.so and libtivibro_smb.so.  The converter's own Android builds when the release has them
+   (tools/ffmpeg-android, from bundle.sh); the SMB reader is the TV's static build, which runs on Android as it is.
    Their licences go in beside the TV app (assets/licenses). */
 val bundleTools by tasks.registering {
     val out = layout.buildDirectory.dir("nativeTools").get().asFile
@@ -125,7 +126,10 @@ val bundleTools by tasks.registering {
                 project.exec { commandLine("bash", File(root, "scripts/$tool/bundle.sh").absolutePath) }
             }
             mapOf("arm64-v8a" to "aarch64", "armeabi-v7a" to "armv7").forEach { (abi, arch) ->
-                val gz = File(bundle, "tivibro-$tool-$arch.gz")
+                /* The converter's Android build (NDK, Android's own C library) when there is one: the static musl one
+                   was killed with SIGSYS on a Fire TV on Android 9 (issue #486).  Else the TV's static build. */
+                val own = File(root, "tools/ffmpeg-android/tivibro-$tool-android-$arch.gz")
+                val gz = if (tool == "ffmpeg" && own.exists()) own else File(bundle, "tivibro-$tool-$arch.gz")
                 if (!gz.exists()) return@forEach                       // not published yet (the SMB reader can be): left out
                 val dest = File(out, "$abi/libtivibro_$tool.so").apply { parentFile.mkdirs() }
                 GZIPInputStream(gz.inputStream()).use { input -> dest.outputStream().use { input.copyTo(it) } }
