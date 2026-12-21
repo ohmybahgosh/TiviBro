@@ -481,15 +481,17 @@ function makePlexPage(K) {
     var m = item, v = version(), part = v.Part && v.Part[0];
     if (!part) return U.toast(T('Plex has no file for this one.'), 6000);
     Plex.door(m.server).then(function (key) {
-      var base = 'http://127.0.0.1:' + Net.port + K.door + key, url, converting = converts(v), cap = quality();
+      var base = 'http://127.0.0.1:' + Net.port + K.door + key, url, converting = converts(v), cap = quality(), hevc = converting && hevcOk();
       if (!converting) url = base + part.key;
-      else url = base + '/video/:/transcode/universal/start.m3u8?path=' + encodeURIComponent('/library/metadata/' + m.ratingKey) + '&mediaIndex=' + Math.max(0, (m.Media || []).indexOf(v)) + '&partIndex=0&protocol=hls&fastSeek=1&directPlay=0&directStream=1&directStreamAudio=1&videoQuality=100' + (cap ? '&maxVideoBitrate=' + cap + resFor(cap) : '') + '&subtitles=burn&copyts=1&offset=0&session=' + newSession();
+      else url = base + '/video/:/transcode/universal/start.m3u8?' + (hevc ? 'tbHevc=1&' : '') + 'path=' + encodeURIComponent('/library/metadata/' + m.ratingKey) + '&mediaIndex=' + Math.max(0, (m.Media || []).indexOf(v)) + '&partIndex=0&protocol=hls&fastSeek=1&directPlay=0&directStream=1&directStreamAudio=1&videoQuality=100' + (cap ? '&maxVideoBitrate=' + cap + resFor(cap) : '') + '&subtitles=burn&copyts=1&offset=0&session=' + newSession();
       var meta = { id: K.slug + ':' + m.server + ':' + m.ratingKey, plex: true, kit: K.slug, plexPic: { s: m.server, p: m.type === 'episode' ? m.grandparentThumb || m.thumb || '' : m.thumb || '', k: String(m.ratingKey), t: m.type || '' }, serverConvert: converting,
         // A file played as it is from a server away from home: its upload is often barely faster than the film, so the
         // player waits for the same cushion as for a converted one (Player padConverted).
         farServer: !converting && !!Plex.server(m.server) && !Plex.server(m.server).local, plexNext: m.type === 'episode' ? 'episode' : '', title: m.type === 'episode' ? m.grandparentTitle + '  S' + m.parentIndex + ' · E' + m.index : m.title, sub: m.type === 'episode' ? m.title : [m.year, m.contentRating].filter(Boolean).join('  ·  '), marks: marks(m), chapters: converting ? [] : chapters(m),
         ids: m.type === 'movie' ? guidIds(m) : null };   // for skip times from the databases when the server marks no credits
       if (!converting) meta.audioPick = audioPick(part);
+      // HEVC from the converter: the TV's own player, which plays HEVC in HLS and shows its HDR (hls.js 1.5 can't).
+      if (hevc) meta.nativeHls = true;
       if (!converting && /(^|,)sd(,|$)/.test(part.indexes || '')) meta.pics = function (t) { return base + '/library/parts/' + part.id + '/indexes/sd/' + Math.round(t * 1000); };
       playing = { item: m, meta: meta, converting: converting, last: 0, scrobbled: false };
       lastPlay = describe(m, v, converting, cap);
@@ -510,11 +512,18 @@ function makePlexPage(K) {
       var hdr = vs1.DOVIPresent || /smpte2084|arib-std-b67/i.test(vs1.colorTrc || '') || /HDR|Dolby Vision/i.test(vs1.displayTitle || '');
       // Why it plays at a lower quality (Settings > Notifications > Plex and Jellyfin tips).
       if (Store.settings.serverTips !== false) {
-        if (converting && hdr) U.toast(T('{x} is converting this {y} movie to a lower quality, so it plays without HDR.  Quality > Original keeps it.', { x: (Plex.server(m.server) || {}).name || K.name, y: vs1.DOVIPresent ? 'Dolby Vision' : 'HDR' }), 8000);
+        if (converting && hdr && !hevc) U.toast(T('{x} is converting this {y} movie to a lower quality, so it plays without HDR.  Quality > Original keeps it.', { x: (Plex.server(m.server) || {}).name || K.name, y: vs1.DOVIPresent ? 'Dolby Vision' : 'HDR' }), 8000);
         else if (converting) U.toast(T('{x} is converting this one for the TV', { x: (Plex.server(m.server) || {}).name || K.name }), 5000);
       }
       notices(m);
     }, function (e) { U.toast(e.message, 6000); });
+  }
+  /* Whether the server's converter may send HEVC: a TV that plays HEVC 10-bit (webOS 4 and later, Caps), not a box
+     (its own player, left as it was).  The server keeps HDR in HEVC when it can (service/plex.js CONVERT_HEVC); Plex
+     only, Jellyfin's converter is asked differently. */
+  function hevcOk() {
+    if (K.slug !== 'plex' || (typeof Platform !== 'undefined' && Platform.box) || typeof Caps === 'undefined') return false;
+    var c = Caps.probe(); return !!(c && c.tv && c.tv.hevc10);
   }
   // Plex's chapters as the player takes them (seconds, with their names).
   function chapters(m) { return (m.Chapter || []).map(function (c) { return { s: c.startTimeOffset / 1000, e: c.endTimeOffset / 1000, t: c.tag || '' }; }).filter(function (c) { return c.e > c.s; }); }

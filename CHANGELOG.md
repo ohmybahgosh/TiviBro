@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] Plex keeps HDR when the server converts**: TiviBro now asks Plex for HEVC, so a server with HEVC encoding on (Plex Pass, Settings > Transcoder > Enable HEVC video Encoding) converts an HDR film to a lower quality in HDR10, as Plex's own app gets it, instead of an ordinary picture.  It plays on the TV's own player.  Servers without HEVC encoding send H.264 as before.
+
 ## 0.6.0 (alpha 350, 2026-12-20)
 
 Pre-release: expect rough edges, and keep a backup before installing.

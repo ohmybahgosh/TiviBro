@@ -2204,7 +2204,9 @@ var Player = (function () {
     if (want === 'ts' && /\/live\/[^?]+\.m3u8(\?|$)/i.test(cur.url)) { cur.url = cur.url.replace(/\.m3u8(\?|$)/i, '.ts$1'); cur.usual = pickEngine(cur.url); }
     if (want) Log.info('player', 'Stream format for this channel: ' + (want === 'hls' ? 'HLS' : 'MPEG-TS') + ' (chosen for it)');
     if (want === 'hls' && !/\.m3u8(\?|$)/i.test(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) useHls();
-    if (!cur.live && !cur.conv && vodHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its movies as HLS: playing it that way'); useHls(); }
+    // HEVC from Plex's converter (plexpage.js hevcOk): the TV's own player, which plays HEVC in HLS and shows HDR.
+    if (!cur.live && !cur.conv && cur.meta && cur.meta.nativeHls && !boxOn()) { Log.info('player', 'HEVC from the server\'s converter: on the TV\'s own player, which shows its HDR'); useEngine('native'); }
+    else if (!cur.live && !cur.conv && vodHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its movies as HLS: playing it that way'); useHls(); }
     else if (!want && cur.live && !cur.timeshift && !cur.tshift && preferHls[cur.url] && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'Using the HLS version of this channel, which played better earlier'); useHls(); }
     else if (want !== 'ts' && cur.live && !cur.timeshift && !cur.tshift && liveHls(cur.url) && window.Hls && Hls.isSupported() && hlsVariant(cur.url)) { Log.info('player', 'This portal sends its channels as HLS: playing it that way'); useHls(); }
     // What this channel needed last time (playmemo.js): its pipeline (unless a format was chosen for it),

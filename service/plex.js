@@ -234,8 +234,9 @@ function allowedPath(method, path) {
 function server(q, cb) {
   var method = String(q.op).toUpperCase(), path = String(q.path || '');
   if (!allowedBase(q.base) || !allowedPath(method, path) || !validToken(q.token)) return cb(failure('bad'));
-  var h = headers(q);
-  if (/^\/video\/:\/transcode\//.test(path)) convertHeaders(h);   // as in doorGet
+  var h = headers(q), hv = hevcAsked(path);
+  path = hv.path;
+  if (/^\/video\/:\/transcode\//.test(path)) convertHeaders(h, hv.on);   // as in doorGet
   call(method, String(q.base).replace(/\/$/, '') + path, h, null, function (e, r) {
     if (e) return cb(failure('unreachable'));
     if (r.status >= 400) return cb(fromStatus(r));
@@ -282,7 +283,15 @@ function door(q, cb) {
    profile found for protocol hls".  So: Generic, plus H.264 in MPEG-TS over HLS with AAC, AC-3 or E-AC-3 sound. */
 var CONVERT_TO = 'add-transcode-target(type=videoProfile&context=streaming&protocol=hls&container=mpegts&videoCodec=h264&audioCodec=aac,ac3,eac3&subtitleCodec=)' +
   '+add-limitation(scope=videoCodec&scopeName=h264&type=upperBound&name=video.level&value=51)';
-function convertHeaders(h) { h['X-Plex-Client-Profile-Name'] = 'Generic'; h['X-Plex-Client-Profile-Extra'] = CONVERT_TO; return h; }
+/* A TV that plays HEVC 10-bit (the app adds tbHevc=1 to the converter's address): HEVC first.  A server with HEVC
+   encoding on (Plex Pass, hardware) then keeps an HDR10 film in HDR at the lower quality instead of tone mapping it
+   to an ordinary picture, as Plex's own apps get (checked against a server: HEVC 10-bit, smpte2084); one without it
+   still sends H.264. */
+var CONVERT_HEVC = CONVERT_TO.replace('videoCodec=h264&', 'videoCodec=hevc,h264&');
+// The converter's headers; hevc: the TV asked for HEVC (tbHevc=1, taken out of the address before it goes on).
+function convertHeaders(h, hevc) { h['X-Plex-Client-Profile-Name'] = 'Generic'; h['X-Plex-Client-Profile-Extra'] = hevc ? CONVERT_HEVC : CONVERT_TO; return h; }
+// The address without TiviBro's own tbHevc flag, and whether it was there.
+function hevcAsked(path) { var on = /[?&]tbHevc=1(&|$)/.test(path); return { on: on, path: on ? path.replace(/([?&])tbHevc=1(&|$)/, function (a, x, y) { return y ? x : ''; }) : path }; }
 /* ---------- Pictures kept on the TV ----------
    Posters, backdrops and title logos come from the server (often over the internet, converted to size there), and
    the doors' keys change each time the helper starts, so the browser's own cache never matched again.  Here each
@@ -338,9 +347,9 @@ function doorGet(req, res, ALLOW) {
   if (!d || d.until < Date.now() || !DOOR_PATHS.test(m[2]) || /(^|\/)\.\.?(\/|\?|$)|%2e%2e/i.test(m[2])) { res.writeHead(404, ALLOW); return res.end(); }
   var pic = req.method !== 'HEAD' && !req.headers.range && PIC_PATHS.test(m[2]) && pics() ? picFile(d.base, m[2]) : '';
   if (pic && sendKept(pic, res, ALLOW)) return;
-  var u = URL.parse(d.base + m[2]), lib = u.protocol === 'http:' ? http : https;
+  var hv = hevcAsked(m[2]), u = URL.parse(d.base + hv.path), lib = u.protocol === 'http:' ? http : https;
   var h = headers({ cid: d.cid, token: d.token }); delete h.Accept;
-  if (/^\/video\/:\/transcode\//.test(m[2])) convertHeaders(h);
+  if (/^\/video\/:\/transcode\//.test(hv.path)) convertHeaders(h, hv.on);
   if (req.headers.range) h.Range = req.headers.range;
   var out = lib.request({ hostname: u.hostname, port: u.port, path: u.path, method: req.method === 'HEAD' ? 'HEAD' : 'GET', headers: h }, function (up) {
     var head = {}; ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'last-modified', 'etag'].forEach(function (k) { if (up.headers[k] != null) head[k] = up.headers[k]; });
@@ -392,4 +401,4 @@ function handle(q, cb) {
   OPS[q.op](q, cb);
 }
 
-module.exports = { handle: handle, isDoor: isDoor, doorGet: doorGet, _test: { allowedBase: allowedBase, allowedPath: allowedPath, order: order, setPlexTv: function (u) { PLEX_TV = u; DISCOVER = u; }, loopback: function (on) { LOOPBACK = !!on; } } };
+module.exports = { handle: handle, isDoor: isDoor, doorGet: doorGet, _test: { hevcAsked: hevcAsked, convertHeaders: convertHeaders, allowedBase: allowedBase, allowedPath: allowedPath, order: order, setPlexTv: function (u) { PLEX_TV = u; DISCOVER = u; }, loopback: function (on) { LOOPBACK = !!on; } } };
