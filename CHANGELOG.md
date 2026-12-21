@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Android TV] The audio converter is now built for Android itself**: Dialogue boost, Night mode and sound the box can't play work again on boxes whose system stopped the old converter, such as Fire TV on Android 9.  It uses Android's own system library, so it only makes calls Android allows.
-
-## 0.6.0 (alpha 355, 2026-12-21)
+## 0.6.0 (alpha 356, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 355
+### New in alpha 356
+
+- **[Android TV] The audio converter is now built for Android itself**: Dialogue boost, Night mode and sound the box can't play work again on boxes whose system stopped the old converter, such as Fire TV on Android 9.  It uses Android's own system library, so it only makes calls Android allows.
+
+### In alpha 355
 
 - **[Android TV] A box whose system stops the audio converter no longer tries it on every channel**: on some Fire TV models on Android 9 the system ends the converter the moment it starts.  After the first time, TiviBro plays channels as they are, without Dialogue boost, and Settings shows why.
 
