@@ -243,8 +243,9 @@ var Settings = (function () {
     // An Android box: its own player (app/js/boxvideo.js), for surround sound to the receiver and HDR.  On by default (store.js).
     if (onBox() && Platform.box) out.push(toggle('Use the box\'s own player', 'Plays with the box\'s own player: Dolby and DTS sound go to your soundbar or receiver, and HDR shows as the TV can.  New: if something won\'t play, turn it off.',
       function () { return !!s.boxPlayer; }, function (v) { s.boxPlayer = v; save(); Views.pipRestart(); }));
-    // Home while something plays full screen: keep it playing in a small window (boxapp.js).  On unless turned off.
-    if (onBox() && typeof BoxApp !== 'undefined' && BoxApp.pipCan()) out.push(toggle('Picture in picture on Home', 'Home while a channel or video plays full screen keeps it playing in a corner over the box\'s home screen and other apps.  OK on it there brings TiviBro back.',
+    // Home while something plays full screen: keep it playing in a small window (boxapp.js).  On unless turned off; not
+    // in the Google Play build, where only Options > Picture in picture makes it small (BoxApp.pipAutoCan).
+    if (onBox() && typeof BoxApp !== 'undefined' && BoxApp.pipCan() && (!BoxApp.pipAutoCan || BoxApp.pipAutoCan())) out.push(toggle('Picture in picture on Home', 'Home while a channel or video plays full screen keeps it playing in a corner over the box\'s home screen and other apps.  OK on it there brings TiviBro back.',
       function () { return s.boxPip !== false; }, function (v) { s.boxPip = v; save(); }));
     // Continue watching and Favorites on the box's own home screen (boxapp.js).  On unless turned off.
     if (onBox() && typeof BoxApp !== 'undefined' && BoxApp.homeCan()) out.push(toggle('Rows on the box\'s home screen', 'Movies and episodes you\'re part-way through in the box\'s Continue watching, and your Favorites in a row of their own on Android TV\'s home screen.',

@@ -97,7 +97,11 @@ var Platform = (function () {
   var pip = A && A.pipCan ? {
     can: function () { try { return !!A.pipCan(); } catch (e) { return false; } },
     ready: function (on, auto) { try { A.pipReady(!!on, !!auto); } catch (e) {} },
-    now: function () { try { A.pip(); } catch (e) {} }
+    now: function () { try { A.pip(); } catch (e) {} },
+    // Home may shrink the picture by itself (false in the Google Play build, TvActivity.pipAutoAllowed; an older box app: true).
+    autoCan: function () { try { return A.pipAutoCan ? !!A.pipAutoCan() : true; } catch (e) { return true; } },
+    // What plays, named on the small window (Android 13 and newer).
+    info: function (title, sub) { try { if (A.pipInfo) A.pipInfo(String(title || ''), String(sub || '')); } catch (e) {} }
   } : null;
   /* Another video player on the box (TvActivity.Bridge.openExternal): the stream, its title and where a movie was (ms).
      False when there is no other player.  null off a box or with an app that hasn't it. */

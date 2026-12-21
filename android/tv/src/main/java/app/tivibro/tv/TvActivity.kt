@@ -256,8 +256,24 @@ class TvActivity : Activity() {
         val h = if (fullH > 0) fullH else resources.displayMetrics.heightPixels
         val b = android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(w, h))
         // Android 12 and newer shrink it themselves on Home, smoothly, while the page allows it.
-        if (android.os.Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(pipOk && pipAuto)
+        if (android.os.Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(pipOk && pipAuto && pipAutoAllowed)
+        // What plays, named on the small window (Android 13 and newer show it; Google Play's TV review asks for it).
+        if (android.os.Build.VERSION.SDK_INT >= 33 && pipTitle.isNotEmpty()) { b.setTitle(pipTitle); b.setSubtitle(pipSub) }
         return b.build()
+    }
+    /** The title and second line of what plays, for the small window (Bridge.pipInfo). */
+    @Volatile var pipTitle = ""
+    @Volatile var pipSub = ""
+    fun pipInfo(title: String, sub: String) {
+        if (title == pipTitle && sub == pipSub) return
+        pipTitle = title.take(80); pipSub = sub.take(80)
+        if (pipCan()) try { setPictureInPictureParams(pipParams()) } catch (e: Exception) {}
+    }
+    /* Whether Home may shrink the picture by itself.  Google Play's Android TV review allows picture in picture only on
+       the viewer's own action, so the Play build (src/playtv's manifest marks it) only goes small through Options >
+       Picture in picture; the GitHub build keeps the setting. */
+    val pipAutoAllowed: Boolean by lazy {
+        runCatching { packageManager.getApplicationInfo(packageName, android.content.pm.PackageManager.GET_META_DATA).metaData?.getBoolean("app.tivibro.store.play", false) != true }.getOrDefault(true)
     }
     /** Home shrinks the picture (the viewer's setting, Settings > Playback; the page passes it with pipReady). */
     @Volatile var pipAuto = true
@@ -272,7 +288,7 @@ class TvActivity : Activity() {
     // Home on Android 8 to 11 (12 and newer shrink by themselves, see pipParams).
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (android.os.Build.VERSION.SDK_INT < 31 && pipOk && pipAuto) pip()
+        if (android.os.Build.VERSION.SDK_INT < 31 && pipOk && pipAuto && pipAutoAllowed) pip()
     }
     override fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(inPip, newConfig)
@@ -445,6 +461,10 @@ class TvActivity : Activity() {
         /** Picture in picture (TvActivity.pip): can the box, Home may shrink now (and the viewer allows it), shrink now. */
         @JavascriptInterface fun pipCan(): Boolean = activity.pipCan()
         @JavascriptInterface fun pipReady(on: Boolean, auto: Boolean) { activity.runOnUiThread { activity.pipReady(on, auto) } }
+        /** Whether Home may shrink the picture in this build (TvActivity.pipAutoAllowed: not the Google Play build). */
+        @JavascriptInterface fun pipAutoCan(): Boolean = activity.pipAutoAllowed
+        /** What plays now, named on the small window (TvActivity.pipInfo). */
+        @JavascriptInterface fun pipInfo(title: String?, sub: String?) { activity.runOnUiThread { activity.pipInfo(title.orEmpty(), sub.orEmpty()) } }
         @JavascriptInterface fun pip() { activity.runOnUiThread { if (!activity.pip()) activity.web.evaluateJavascript("window.dispatchEvent(new CustomEvent('tivibro-pip-failed'))", null) } }
 
         /** Options > Watch in another player: the stream (through the helper, so the playlist's User-Agent and headers

@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] A new launcher icon and banner**: the V sits well inside the round icon Google TV draws, and the banner's name has room around it, at every screen density.
+- **[Android TV] In the Google Play build, picture in picture starts only from Options**: Home no longer shrinks the picture there by itself, as Google Play's TV rules ask.  The GitHub build keeps Settings > Playback > Picture in picture on Home.  The small window now names what plays on Android 13 and newer.
+
 ## 0.6.0 (alpha 353, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.

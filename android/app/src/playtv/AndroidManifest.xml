@@ -8,4 +8,9 @@
          (Reminders.kt's setFullScreenIntent then does nothing).  The GitHub build keeps it. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
     <uses-feature android:name="android.software.leanback" android:required="true" tools:replace="android:required" />
+    <application>
+        <!-- The Play build: Home never shrinks the picture by itself; Options > Picture in picture does
+             (TvActivity.pipAutoAllowed, for the TV app quality rule that picture in picture starts on the viewer's action). -->
+        <meta-data android:name="app.tivibro.store.play" android:value="true" />
+    </application>
 </manifest>

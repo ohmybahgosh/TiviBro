@@ -17,8 +17,18 @@ var BoxApp = (function () {
     if (canPip == null) canPip = typeof Platform !== 'undefined' && !!Platform.pip && Platform.pip.can();
     return canPip;
   }
-  // Home may shrink the picture: the viewer's setting (on unless turned off).
-  function pipAuto() { return !(Store.settings && Store.settings.boxPip === false); }
+  // This build lets Home shrink the picture at all (not the Google Play build: Platform.pip.autoCan).
+  function pipAutoCan() { return pipCan() && !!Platform.pip.autoCan && Platform.pip.autoCan(); }
+  // Home may shrink the picture: the viewer's setting (on unless turned off), where the build allows it.
+  function pipAuto() { return pipAutoCan() && !(Store.settings && Store.settings.boxPip === false); }
+  // What plays now, for the small window's title: { t, s } (a movie or episode, or the channel and its programme).
+  function nowNamed() {
+    var vod = Views.vod, ch = Views.playing, m = vod && vod.meta;
+    if (m) return { t: m.title || '', s: m.sub || '' };
+    if (!ch) return { t: '', s: '' };
+    var nn = typeof Epg !== 'undefined' && Epg.nowNext ? Epg.nowNext(ch) : null, p = nn && nn.now;
+    return { t: typeof Library !== 'undefined' ? Library.name(ch) : ch.n || '', s: (p && p.title) || '' };
+  }
   // Something plays full screen now, the one time picture in picture makes sense.
   function watching() { return !!(Views.full && (Views.playing || Views.vod)); }
 
@@ -26,9 +36,10 @@ var BoxApp = (function () {
      shrinks the picture only while it plays full screen.  Held off for a moment after handing the stream to
      another player, so that doesn't shrink it either. */
   function tell() {
-    var on = watching() && Date.now() > holdUntil, k = on + '|' + pipAuto();
+    var on = watching() && Date.now() > holdUntil, n = on ? nowNamed() : { t: '', s: '' }, k = on + '|' + pipAuto() + '|' + n.t + '|' + n.s;
     if (k === said) return;
     said = k;
+    if (Platform.pip.info) Platform.pip.info(n.t, n.s);
     Platform.pip.ready(on, pipAuto());
   }
 
@@ -171,5 +182,5 @@ var BoxApp = (function () {
 
   // Continue watching as the rows show it, for the launcher feed on a TV too (homefeed.js).
   function continued() { return kept().filter(stillOn); }
-  return { start: start, note: note, continued: continued, menuItems: menuItems, pipCan: pipCan, external: external, homeCan: homeCan, sendHome: sendHome, resume: resume, pickPlaylist: pickPlaylist, get inPip() { return inPip; } };
+  return { start: start, note: note, continued: continued, menuItems: menuItems, pipCan: pipCan, pipAutoCan: pipAutoCan, external: external, homeCan: homeCan, sendHome: sendHome, resume: resume, pickPlaylist: pickPlaylist, get inPip() { return inPip; } };
 })();
