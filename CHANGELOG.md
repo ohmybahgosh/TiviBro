@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] Plex keeps HDR when the server converts, on boxes too**: a box whose player decodes HEVC 10-bit (most 4K boxes) now asks Plex for HEVC as the TV does, so an HDR film converted to a lower quality stays in HDR10 when the server has HEVC encoding on.
+
 ## 0.6.0 (alpha 351, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.

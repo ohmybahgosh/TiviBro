@@ -281,6 +281,8 @@ var Caps = (function () {
     if (Platform.listening && Platform.listening()) noPass = true;
     return { dec: boxCaps.dec || {}, pass: noPass || (fx && (fx.b || fx.n || fx.l)) ? {} : boxCaps.pass || {} };
   }
+  // The box's own video decoders (BoxPlayer.caps vdec: { hevc, hevc10 }), or null when the WebView plays.
+  function boxVideo() { return boxAudio() ? (boxCaps.vdec || {}) : null; }
   /* What the box is asked about.  Dolby Digital too: a box can have no AC-3 decoder at all and only pass it on (a
      Shield), so with dialogue boost on (sound decoded on the box) it played silent: the converter makes AAC then. */
   var BOX_SAYS = { dts: 'DTS', truehd: 'Dolby TrueHD', flac: 'FLAC surround', alac: 'Apple Lossless (ALAC)', ac3: 'Dolby Digital', eac3: 'Dolby Digital Plus' };
@@ -333,7 +335,7 @@ var Caps = (function () {
     _inches: inches, probe: probe, apply: apply, loadSystemInfo: loadSystemInfo, webosVersion: webosVersion, modelYear: modelYear, smallTv: smallTv,
     get small() { return smallTv(sysInfo.model); },
     videoCodec: videoCodec, audioCodec: audioCodec, fromHlsLevel: fromHlsLevel, bestHlsLevel: bestHlsLevel, fromMpegts: fromMpegts, fromXtream: fromXtream,
-    label: label, route: route, report: report, unplayable: unplayable, setExtra: setExtra, get extra() { return extra; },
+    label: label, route: route, report: report, unplayable: unplayable, setExtra: setExtra, boxVideo: boxVideo, get extra() { return extra; },
     // Tests: pretend to be a given TV model (OLED65C2PUA is a 2022 C2, no DTS).
     _model: function (m) { sysInfo.model = m || ''; probed = null; } };
 })();

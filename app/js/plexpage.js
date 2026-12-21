@@ -518,11 +518,13 @@ function makePlexPage(K) {
       notices(m);
     }, function (e) { U.toast(e.message, 6000); });
   }
-  /* Whether the server's converter may send HEVC: a TV that plays HEVC 10-bit (webOS 4 and later, Caps), not a box
-     (its own player, left as it was).  The server keeps HDR in HEVC when it can (service/plex.js CONVERT_HEVC); Plex
+  /* Whether the server's converter may send HEVC: a TV that plays HEVC 10-bit (webOS 4 and later, Caps), or a box
+     whose own player has an HEVC Main 10 decoder (Caps.boxVideo, from the box app's BoxPlayer.caps; an older box app
+     says nothing, so stays on H.264).  The server keeps HDR in HEVC when it can (service/plex.js CONVERT_HEVC); Plex
      only, Jellyfin's converter is asked differently. */
   function hevcOk() {
-    if (K.slug !== 'plex' || (typeof Platform !== 'undefined' && Platform.box) || typeof Caps === 'undefined') return false;
+    if (K.slug !== 'plex' || typeof Caps === 'undefined') return false;
+    if (typeof Platform !== 'undefined' && Platform.box) { var bv = Caps.boxVideo ? Caps.boxVideo() : null; return !!(bv && bv.hevc10); }
     var c = Caps.probe(); return !!(c && c.tv && c.tv.hevc10);
   }
   // Plex's chapters as the player takes them (seconds, with their names).

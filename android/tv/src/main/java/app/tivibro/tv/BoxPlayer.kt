@@ -2,6 +2,7 @@ package app.tivibro.tv
 
 import android.content.Context
 import android.graphics.Color
+import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.os.Handler
 import android.os.Looper
@@ -70,9 +71,10 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
          *  dec its own decoders, pass what the receiver or TV on its HDMI takes as it is (not while the box's effects
          *  shape the sound: BoxSound decodes it then).  The page sends the rest through the audio converter. */
         fun caps(ctx: Context): String {
-            val types = try {
-                MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder }.flatMap { it.supportedTypes.asList() }.map { it.lowercase() }.toSet()
-            } catch (e: Exception) { emptySet() }
+            val decoders = try { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder } } catch (e: Exception) { emptyList() }
+            val types = decoders.flatMap { it.supportedTypes.asList() }.map { it.lowercase() }.toSet()
+            // HEVC 10-bit (Main 10): Plex's converter can then send HDR10 as HEVC instead of tone mapping it (plexpage.js).
+            val hevc10 = decoders.any { d -> d.supportedTypes.any { it.equals("video/hevc", true) } && try { d.getCapabilitiesForType("video/hevc").profileLevels.any { it.profile == MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10 } } catch (e: Exception) { false } }
             @Suppress("DEPRECATION")
             val out = try { AudioCapabilities.getCapabilities(ctx, AudioAttributes.DEFAULT, null) } catch (e: Exception) { AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES }
             val dec = JSONObject(); val pass = JSONObject()
@@ -80,7 +82,8 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
                 dec.put(name, mimes.any { it.lowercase() in types })
                 pass.put(name, enc != C.ENCODING_INVALID && out.supportsEncoding(enc))
             }
-            return JSONObject().put("dec", dec).put("pass", pass).toString()
+            val vdec = JSONObject().put("hevc", "video/hevc" in types).put("hevc10", hevc10)
+            return JSONObject().put("dec", dec).put("pass", pass).put("vdec", vdec).toString()
         }
     }
 
