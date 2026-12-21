@@ -633,6 +633,8 @@ function stream(req, res, ALLOW, log, port, redact) {
     var ok = !me.stopped && code === 0, rec = { lv: ok || me.stopped ? 'info' : 'error', event: ok ? 'convert done' : me.stopped ? 'convert stopped' : 'convert failed',
       why: me.stopped || undefined, code: code, signal: sig || undefined, s: Math.round((Date.now() - me.at) / 1000), mb: Math.round(me.bytes / 1048576 * 10) / 10, speed: me.speed ? me.speed + 'x' : undefined };
     if (!ok && !me.stopped) { stats.failed++; rec.e = errTail.trim().split('\n').slice(-3).join(' | ').slice(0, 500); }
+    // Killed by the system for a call it doesn't allow (SIGSYS): it will be every time on this box (Ffmpeg.blocked).
+    if (!ok && !me.stopped && sig === 'SIGSYS') Ffmpeg.blocked('this box\'s system stops the audio converter (SIGSYS)');
     if (!dir && current === me) current = null;
     log(rec);
   });

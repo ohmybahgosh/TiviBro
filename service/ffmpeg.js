@@ -110,8 +110,21 @@ function version(bin, cb) {
   });
 }
 
+/* ---------- a system that stops the converter ----------
+   Some boxes' Android (Fire TV on Android 9, issue #486) kills the converter with SIGSYS as soon as it converts: a
+   call it makes is not allowed there, though "ffmpeg -version" runs.  Every channel then tried it and failed, with
+   dialogue boost on all of them.  Once seen, the converter counts as failed for the rest of this run of the helper,
+   so the app plays as it is (and says why in Settings). */
+var blockedWhy = '';
+function blocked(why) {
+  if (blockedWhy) return;
+  blockedWhy = why;
+  log({ lv: 'warn', event: 'converter blocked by the system', why: why });
+}
+
 /* ---------- status ---------- */
 function status(cb) {
+  if (blockedWhy) return cb({ state: 'failed', error: blockedWhy, blocked: true, where: where() });
   if (st.state === 'downloading') return cb(copy(st));
   var bin = binary();
   if (!bin) {
@@ -339,9 +352,9 @@ function handle(req, res, ALLOW) {
   send(res, ALLOW, 404, { error: 'unknown converter route' });
 }
 
-module.exports = { unameM: unameM,
+module.exports = { unameM: unameM, blocked: blocked,
   setLog: function (f) { logFn = f; }, TAG: TAG,
   // For other downloads of the helper's (soundpack.js): redirects followed, old TVs' certificates handled.
   download: function (url, file, max, onProgress, cb) { fetchTo(url, file, 5, onProgress, cb, false, max); }, sha256: sha256, BASE: BASE, SHA256: SHA256, arch: arch, binary: binary, fastBinary: fastBinary, status: status, get: get, remove: remove, handle: handle, prepare: prepare, bundled: bundled,
-  _config: function (o) { if (o.base) cfg.base = o.base; if (o.sums) cfg.sums = o.sums; if (o.bundle !== undefined) cfg.bundle = o.bundle; if (o.arch !== undefined) cfg.arch = o.arch; if (o.reset) { cfg = { base: BASE, sums: SHA256, bundle: BUNDLE }; fast = { path: '', no: false, cbs: [] }; st = { state: 'none', percent: 0, error: '' }; verCache = {}; } }
+  _config: function (o) { if (o.base) cfg.base = o.base; if (o.sums) cfg.sums = o.sums; if (o.bundle !== undefined) cfg.bundle = o.bundle; if (o.arch !== undefined) cfg.arch = o.arch; if (o.reset) { blockedWhy = ''; cfg = { base: BASE, sums: SHA256, bundle: BUNDLE }; fast = { path: '', no: false, cbs: [] }; st = { state: 'none', percent: 0, error: '' }; verCache = {}; } }
 };

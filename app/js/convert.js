@@ -175,7 +175,8 @@ var Convert = (function () {
       return s;
     }).then(function (s) {
       if (s.state !== 'ready') {
-        if (!bad && !hint) return null;
+        // The box's system stops the converter (service/ffmpeg.js blocked): nothing to offer, play as it is.
+        if (s.blocked || (!bad && !hint)) return null;
         return { offer: NAMES[bad ? known[0] : 'dts'] || 'DTS', guessed: !bad };
       }
       /* A Stalker portal's movie or episode (issue #118): each check is one more link from the portal, which may
