@@ -390,6 +390,11 @@ function change(q, method, path, cb) {
     id = String(a.ratingKey || ''); if (!validId(id)) return cb(failure('bad'));
     return api(q, 'POST', '/Users/' + q.uid + '/Items/' + id + '/UserData', { PlaybackPositionTicks: 0 }, ok);
   }
+  // The conversion of a title no longer watched (plexpage.js endConversion): ended, as the start named it.
+  if (p === '/video/:/transcode/universal/stop') {
+    var sess = String(a.session || ''); if (!/^[A-Za-z0-9-]{1,64}$/.test(sess)) return cb(failure('bad'));
+    return api(q, 'DELETE', '/Videos/ActiveEncodings?' + qs({ DeviceId: 'tivibro', PlaySessionId: sess }), null, ok);
+  }
   if (/^\/library\/parts\/[A-Za-z0-9-]+$/.test(p)) return cb(null, {});
   cb(failure('bad'));
 }
@@ -399,7 +404,7 @@ function server(q, cb) {
   if (/(^|\/)\.\.?(\/|$)|%2e|%2f/i.test(path.split('?')[0])) return cb(failure('bad'));
   var fin = function (f, data) { cb(f || { status: 200, data: data }); };
   // Plex marks and reports with GET (/:/scrobble, /:/timeline): those are changes, whatever the method.
-  if (q.op === 'get' && !/^\/(:\/(scrobble|unscrobble|timeline)|actions\/)/.test(path)) return get(q, path, fin);
+  if (q.op === 'get' && !/^\/(:\/(scrobble|unscrobble|timeline)|actions\/|video\/:\/transcode\/universal\/stop)/.test(path)) return get(q, path, fin);
   change(q, String(q.op).toUpperCase(), path, fin);
 }
 

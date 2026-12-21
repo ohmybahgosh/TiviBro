@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Plex and Jellyfin end the server's conversion when you stop**: stopping, switching to another title, or changing quality, audio or subtitles while watching now tells the server to stop converting the old stream, as Plex's own apps do.  Before, it kept the server busy for a minute or more and the next start was slower beside it.
+- **[All] Plex files with one sound track start sooner**: TiviBro takes the sound from Plex's own details instead of reading the start of the file first, which took a few seconds from a server away from home.
 - **[Android TV] Plex keeps HDR when the server converts, on boxes too**: a box whose player decodes HEVC 10-bit (most 4K boxes) now asks Plex for HEVC as the TV does, so an HDR film converted to a lower quality stays in HDR10 when the server has HEVC encoding on.
 
 ## 0.6.0 (alpha 351, 2026-12-21)

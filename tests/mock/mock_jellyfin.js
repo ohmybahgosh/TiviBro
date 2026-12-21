@@ -75,6 +75,8 @@ function route(state, req, res, body) {
   if ((m = /^\/Users\/(\w+)\/Items\/(\w+)\/UserData$/.exec(p)) && req.method === 'POST') { state.pos[uid + m[2]] = body.PlaybackPositionTicks || 0; return json(res, 200, {}); }
   if ((m = /^\/Users\/(\w+)\/Items\/(\w+)$/.exec(p))) { var one = items.filter(function (i) { return i.Id === m[2]; })[0]; return one ? json(res, 200, mine(one)) : json(res, 404, null); }
   if ((m = /^\/Users\/(\w+)\/PlayedItems\/(\w+)$/.exec(p))) { state.played[uid + m[2]] = req.method === 'POST'; if (req.method === 'POST') state.when[uid + m[2]] = new Date().toISOString(); return json(res, 200, {}); }
+  // A conversion ended (DELETE /Videos/ActiveEncodings): which session, for the tests.
+  if (p === '/Videos/ActiveEncodings' && req.method === 'DELETE') { state.ended.push(q.DeviceId + ':' + q.PlaySessionId); return json(res, 204, null); }
   if (p === '/Sessions/Playing/Progress' || p === '/Sessions/Playing/Stopped') { state.pos[uid + body.ItemId] = body.PositionTicks; state.when[uid + body.ItemId] = new Date().toISOString(); state.reports.push(p.split('/').pop() + ':' + body.PositionTicks); return json(res, 204, null); }
   if ((m = /^\/Users\/(\w+)\/Items$/.exec(p))) {
     var types = String(q.IncludeItemTypes || '').split(',').filter(Boolean);
@@ -98,7 +100,7 @@ function route(state, req, res, body) {
   json(res, 404, null);
 }
 function start(cb) {
-  var state = { items: catalogue(), played: {}, pos: {}, when: {}, pics: [], streamed: [], converted: [], reports: [], approved: false };
+  var state = { items: catalogue(), played: {}, pos: {}, when: {}, pics: [], streamed: [], converted: [], reports: [], ended: [], approved: false };
   var srv = http.createServer(function (req, res) {
     var b = ''; req.on('data', function (c) { b += c; });
     req.on('end', function () { var j = {}; try { j = b ? JSON.parse(b) : {}; } catch (e) {} route(state, req, res, j); });

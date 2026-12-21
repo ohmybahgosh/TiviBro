@@ -56,6 +56,9 @@ M.start(async (srv) => {
     ok('watched (scrobble)', (await post('/:/scrobble?identifier=com.plexapp.plugins.library&key=' + eps[0].ratingKey)).status === 200 && srv.state.played[L.user.id + eps[0].ratingKey] === true);
     await post('/:/timeline?ratingKey=' + mv.ratingKey + '&state=paused&time=1800000&duration=6000000');
     ok('where it stopped (timeline): 30 minutes, in ticks', srv.state.pos[L.user.id + mv.ratingKey] === 18000000000, srv.state.pos);
+    await g('/video/:/transcode/universal/stop?session=tivibro-abc123');
+    ok('a conversion no longer watched: ended on the server, by its session', srv.state.ended.join() === 'tivibro:tivibro-abc123', srv.state.ended);
+    ok('...a session that isn\'t one of ours: refused', (await h({ op: 'get', token: L.token, uid: L.user.id, path: '/video/:/transcode/universal/stop?session=' + encodeURIComponent('x/../y') })).error === 'bad' && srv.state.ended.length === 1);
     const cw = (await g('/hubs/continueWatching?count=20')).MediaContainer.Hub[0].Metadata;
     ok('Continue watching: the movie part watched, and the show\'s next episode, each with its library', cw.some((m) => m.ratingKey === mv.ratingKey && m.viewOffset === 1800000 && m.librarySectionID === M.LIB_M) && cw.some((m) => m.ratingKey === eps[1].ratingKey && m.librarySectionID === M.LIB_S), cw.map((m) => m.title + ':' + m.librarySectionID));
     ok('the show counts one watched', (await g('/library/sections/' + M.LIB_S + '/all?type=2')).MediaContainer.Metadata[0].viewedLeafCount === 1);

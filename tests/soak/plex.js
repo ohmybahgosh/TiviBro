@@ -258,10 +258,16 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await page.waitForFunction(() => /metadata%2F13/.test((Views.vod && Views.vod.url) || ''), null, { timeout: 8000 }).catch(() => {});
     const conv = await ev(() => (Views.vod && Views.vod.url) || '');
     ok('a file the TV can\'t play: the server converts it', /\/plex\/[0-9a-f]{48}\/video\/:\/transcode\/universal\/start\.m3u8\?path=%2Flibrary%2Fmetadata%2F13/.test(conv) && /protocol=hls/.test(m.state.transcode || '') && /protocol=hls&container=mpegts&videoCodec=h264/.test(m.state.profileExtra || ''), conv);
+    const convSess = /session=([\w-]+)/.exec(conv) || [];
     // An episode ends: Up next counts down to the next one; after the episodes in a row set, Still watching? asks.
     await ev(() => { Views.stopAll(); Plex.setPref('stillAfter', 1); PlexPage.open({ ratingKey: '41', title: 'Episode 1', type: 'episode', server: Plex.chosen()[0].id }, function () {}); });
     await page.waitForFunction(() => (PlexPage._test.item() || {}).Media && PlexPage._test.buttons().length, null, { timeout: 8000 });
     await ev(() => PlexPage._test.keys('ok')); await page.waitForTimeout(2000);
+    ok('the next title started: the last one\'s conversion ended on the server', !!convSess[1] && (m.state.stopped || []).indexOf(convSess[1]) >= 0, [convSess[1], m.state.stopped]);
+    // A file with one sound track (Plex's details say which): the player knows it, so the file isn't read first.
+    const med = await ev(() => { const P = PlexPage._test.mediaOf; const st = (a, v) => ({ Stream: [{ streamType: 1, displayTitle: v || '4K (HEVC Main 10 HDR10)' }].concat(a) });
+      return [P(st([{ streamType: 2, codec: 'EAC3', channels: 6, samplingRate: 48000 }]), {}), P(st([{ streamType: 2, codec: 'eac3' }, { streamType: 2, codec: 'ac3' }]), {}), P(st([{ streamType: 2, codec: 'eac3' }], '4K (HEVC Main 10 Dolby Vision)'), {}), P(st([]), {})]; });
+    ok('one sound track: its codec, channels and rate for the player; several, Dolby Vision or none: checked as before', JSON.stringify(med) === JSON.stringify([{ audio: ['eac3'], channels: 6, rate: 48000 }, null, null, null]), med);
     await ev(() => PlexPage.ended(false)); await page.waitForTimeout(1500);
     const up1 = await ev(() => document.body.innerText);
     ok('an episode ends: Up next with the next one, counting down', /Up next/i.test(up1) && /Episode 2/.test(up1), up1.slice(-400));

@@ -493,7 +493,10 @@ function makePlexPage(K) {
       // HEVC from the converter: the TV's own player, which plays HEVC in HLS and shows its HDR (hls.js 1.5 can't).
       if (hevc) meta.nativeHls = true;
       if (!converting && /(^|,)sd(,|$)/.test(part.indexes || '')) meta.pics = function (t) { return base + '/library/parts/' + part.id + '/indexes/sd/' + Math.round(t * 1000); };
-      playing = { item: m, meta: meta, converting: converting, last: 0, scrobbled: false };
+      if (!converting) { var med = mediaOf(part, v); if (med) meta.media = med; }
+      // The last title's conversion, when this one replaces it (a restart at another quality, audio or subtitle).
+      if (playing) endConversion(playing);
+      playing = { item: m, meta: meta, converting: converting, sess: converting ? session : '', last: 0, scrobbled: false };
       lastPlay = describe(m, v, converting, cap);
       if (typeof Log !== 'undefined') { Log.info(K.slug, 'Playing: ' + lastPlay); Log.state(K.slug, 'playing a ' + K.name + ' ' + (m.type || 'title') + (converting ? ', converted by the server' : ', as the file is')); }
       /* The converter's playlist covers the whole title (it converts from wherever the player asks), so both ways
@@ -605,7 +608,7 @@ function makePlexPage(K) {
     var p = playing; if (!p || typeof Player === 'undefined') return;
     /* Something else plays now (another movie, a channel), without this title's stop coming through: its
        position isn't this title's.  Reporting it marked a Plex movie watched from another file's last minutes. */
-    if (state !== 'stopped' && Views.vodMeta !== p.meta) { stopTimer(); playing = null; return; }
+    if (state !== 'stopped' && Views.vodMeta !== p.meta) { stopTimer(); endConversion(p); playing = null; return; }
     var at = Math.round((Player.position || 0) * 1000), dur = p.item.duration || Math.round((Player.duration || 0) * 1000);
     /* Playing and nothing moved (a stall): nothing new to say.  Paused, it's said every 10 s all the same: Plex
        takes a player that goes quiet for gone and ends its session, closing the connection under a long pause. */
@@ -616,7 +619,27 @@ function makePlexPage(K) {
        server itself may keep where you stopped. */
     if (!p.scrobbled && dur && at >= dur * 0.9 && !(Store.incognito && Store.incognito())) { p.scrobbled = true; Plex.call(p.item.server, '/:/scrobble?identifier=com.plexapp.plugins.library&key=' + p.item.ratingKey).catch(function () {}); }
     kept(p, at);
-    if (state === 'stopped') playing = null;
+    if (state === 'stopped') { endConversion(p); playing = null; }
+  }
+  /* The server's conversion of a title no longer watched ends at once, as Plex's own apps end it.  Left running, it
+     kept the server's processor busy for a minute or more, so the next title (or this one again at another quality,
+     audio or subtitle) started slower beside it, and a far server sent two streams through its upload.  Jellyfin's
+     side says the same in its words (service/jellyfin.js). */
+  function endConversion(p) {
+    if (!p || !p.converting || !p.sess || p.ended) return;
+    p.ended = true;
+    Plex.call(p.item.server, '/video/:/transcode/universal/stop?session=' + encodeURIComponent(p.sess)).catch(function () {});
+  }
+  /* What the player needs to know of a file played as it is, from Plex's own details: its one sound track's codec,
+     channels and rate.  With these the player doesn't read the file first to learn its sound (the helper's check,
+     a few seconds over the internet before the TV's player even opened it): a sound the TV plays starts at once.
+     Only a file with one sound track (with several, which one the TV calls first differs from Plex's order, and the
+     check sorts that out) and no Dolby Vision (the check finds profile 7 and cropped pictures, convert.js).  null
+     otherwise, and the file is checked as before. */
+  function mediaOf(part, v) {
+    var all = (part && part.Stream) || [], a = all.filter(function (x) { return x.streamType === 2; }), vs = all.filter(function (x) { return x.streamType === 1; })[0] || {};
+    if (a.length !== 1 || !a[0].codec || vs.DOVIPresent || /dolby ?vision/i.test(vs.displayTitle || '')) return null;
+    return { audio: [String(a[0].codec).toLowerCase()], channels: +a[0].channels || +v.audioChannels || 0, rate: +a[0].samplingRate || 0 };
   }
   /* The title's own copy (and the page's, when it shows the same title) as Plex now has it, so Back to its page
      says Resume from where you stopped, or watched past 90%, without reading it again. */
@@ -961,7 +984,7 @@ function makePlexPage(K) {
     return Plex.call(server, (on ? '/:/scrobble' : '/:/unscrobble') + '?identifier=com.plexapp.plugins.library&key=' + encodeURIComponent(String(key))).then(function () { return { on: !!on }; });
   }
 
-  var api = { quiet: function () { stopTheme(); stopTrailer(); }, diag: diag, open: open, ended: ended, playAll: playAll, shuffleOf: shuffleOf, close: close, reshow: reshow, playKey: playKey, playerItems: playerItems, pageData: pageData, playExtra: playExtra, playNextKey: playNextKey, markKey: markKey, _test: { theme: function () { return themeSrc; }, full: function () { return full; }, trailer: function () { return trailerLast; }, stalled: stalled, lowerQuality: lowerQuality, quality: quality, marks: marks, badges: badges, direct: direct, converts: converts, chapters: chapters, item: function () { return item; }, keys: keys, buttons: function () { return btns; }, shelf: function () { return shelf; } } };
+  var api = { quiet: function () { stopTheme(); stopTrailer(); }, diag: diag, open: open, ended: ended, playAll: playAll, shuffleOf: shuffleOf, close: close, reshow: reshow, playKey: playKey, playerItems: playerItems, pageData: pageData, playExtra: playExtra, playNextKey: playNextKey, markKey: markKey, _test: { theme: function () { return themeSrc; }, full: function () { return full; }, trailer: function () { return trailerLast; }, stalled: stalled, lowerQuality: lowerQuality, quality: quality, marks: marks, badges: badges, direct: direct, converts: converts, chapters: chapters, mediaOf: mediaOf, item: function () { return item; }, keys: keys, buttons: function () { return btns; }, shelf: function () { return shelf; } } };
   K.page = api;
   return api;
 }
