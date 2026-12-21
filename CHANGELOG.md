@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Sports reads a country tag at the end of a channel's name too**: a game's channels named like "DAZN 1 DE" or "Sky Sport |AT|" now come first when they're in your language, as "DE: ..." names already did.
+
 ## 0.6.0 (alpha 354, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.

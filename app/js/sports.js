@@ -1048,11 +1048,21 @@ var Sports = (function () {
     fr: ['fr', 'be', 'ch', 'qc', 'fra'], de: ['de', 'at', 'ch', 'ger', 'deu'], pt: ['pt', 'br', 'por'], it: ['it', 'ita'], nl: ['nl', 'be', 'ned'], pl: ['pl', 'pol'],
     tr: ['tr', 'tur'], hi: ['in', 'ind'], ru: ['ru', 'rus'], el: ['gr'], sv: ['se', 'swe'], ro: ['ro'], uk: ['ua'], he: ['il'], ja: ['jp'], ko: ['kr'], zh: ['cn', 'hk', 'tw'] };
   function chanTag(c) { var m = /^\s*[|\[(]?\s*([A-Za-z]{2,5})\s*[\])|:-]/.exec(String(c && c.n || '')); return m ? m[1].toLowerCase() : ''; }
+  /* The country tag at the end of a name, for playlists that put it there ("DAZN 1 DE", "DAZN 2 (ES)", "Sky Sport |AT|");
+     quality words like HD or 4K at the very end are passed over first (discussion #414: DAZN's channels showed the other
+     languages first, their tag being at the end). */
+  function endTag(c) {
+    var n = String(c && c.n || '').replace(/(\s+(f?hd|uhd|sd|4k|hevc|h265|raw|\d+p|backup))+\s*$/i, '');
+    var m = /[\s|\[(]([A-Za-z]{2,3})\s*[\])|]?\s*$/.exec(n); return m ? m[1].toLowerCase() : '';
+  }
   // A channel's place by language: 0 your audio language, 1 your fallback language, 2 anything else (all 0 with none set).
   function langTiers() {
     var st = typeof Store !== 'undefined' && Store.settings || {}, a = LANG_TAGS[st.audioLang] || [], f = LANG_TAGS[st.audioFallback] || [];
     if (!a.length && !f.length) return function () { return 0; };
-    return function (c) { var t = chanTag(c); return t && a.indexOf(t) >= 0 ? 0 : t && f.indexOf(t) >= 0 ? 1 : 2; };
+    return function (c) {
+      var t = chanTag(c), e = endTag(c), has = function (l, x) { return x && l.indexOf(x) >= 0; };
+      return has(a, t) || has(a, e) ? 0 : has(f, t) || has(f, e) ? 1 : 2;
+    };
   }
 
   /* ---------- the rows of the Sports screen (and the phone app's Sports tab) ----------

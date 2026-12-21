@@ -59,6 +59,7 @@ ok('channels that have nothing to do with it stay out', !cs.some(x => x.c.k === 
   const order = Sports.channels(g2).filter(x => x.how === 'guide').map(x => x.c.k);
   ok('...the German channel showing the game comes before the American ones', order[0] === cDE.k && order.indexOf(cUS.k) > 0, order);
   Store.settings.audioLang = ''; Store.settings.audioFallback = '';
+  ok('a country tag at the end counts too (DAZN 1 DE, DAZN 2 (ES), Sky Sport |AT| HD), not a quality word', tier({ n: 'DAZN 1 DE' }) === 0 && tier({ n: 'Sky Sport |AT| HD' }) === 0 && tier({ n: 'DAZN 2 (ES)' }) === 2 && tier({ n: 'DAZN 3 FHD' }) === 2);
   ok('with no language set, nothing moves', t()({ n: 'PRIME: x' }) === 0);
 }
 // A game's page: box score by period, leaders, the division's standings.
