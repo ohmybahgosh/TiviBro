@@ -4,15 +4,17 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 355, 2026-12-21)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 355
+
 - **[Android TV] A box whose system stops the audio converter no longer tries it on every channel**: on some Fire TV models on Android 9 the system ends the converter the moment it starts.  After the first time, TiviBro plays channels as they are, without Dialogue boost, and Settings shows why.
 
 - **[All] Sports reads a country tag at the end of a channel's name too**: a game's channels named like "DAZN 1 DE" or "Sky Sport |AT|" now come first when they're in your language, as "DE: ..." names already did.
 
-## 0.6.0 (alpha 354, 2026-12-21)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 354
+### In alpha 354
 
 - **[Android TV] A new launcher icon and banner**: the V sits well inside the round icon Google TV draws, and the banner's name has room around it, at every screen density.
 - **[Android TV] In the Google Play build, picture in picture starts only from Options**: Home no longer shrinks the picture there by itself, as Google Play's TV rules ask.  The GitHub build keeps Settings > Playback > Picture in picture on Home.  The small window now names what plays on Android 13 and newer.
