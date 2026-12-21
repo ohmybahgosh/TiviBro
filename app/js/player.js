@@ -2025,9 +2025,19 @@ var Player = (function () {
         if (eng && eng.edge && cur.live && !cur.timeshift && !cur.tshift) eng.edge();
         var pr2 = playIt(); if (pr2 && pr2.catch) pr2.catch(function () {});
         state('playing');
+      } else if (st.kind === 'native' && isFile() && ahead >= NATIVE_HOLD && now - (st.growAt || st.refillSince) > 6000) {
+        /* The TV's own player, paused for a refill, reads only so far ahead and then stops: a 4K film at 18 Mbps from a
+           far Plex server held 10 s and never the 18 asked, so after 20 s it was called "no data" and reconnected, again
+           and again (The Odyssey on a C2, Dec 21).  What it holds is what it will hold: play on. */
+        Log.info('player', 'The TV\'s player holds ' + ahead.toFixed(1) + 's ahead and reads no further while paused; playing on');
+        st.refilling = false; st.lastMove = now;
+        var pr3 = playIt(); if (pr3 && pr3.catch) pr3.catch(function () {});
+        state('playing');
       } else if (now - st.refillSince > 3000 && now - (st.growAt || st.refillSince) > (cur.server ? SERVER_QUIET : 4000)) {
         // Nothing has arrived for 4s: the provider stopped sending.  A fresh connection usually
-        // comes with a burst, so reconnect rather than wait it out.
+        // comes with a burst, so reconnect rather than wait it out.  A far Plex server's film goes through the
+        // helper's read-ahead instead (spoolFar), which a fresh connection to the TV's player wouldn't help.
+        if (spoolFar(myToken)) return;
         st.refilling = false;
         cur.starved = true;
         reconnect(myToken, 'No data from the provider, reconnecting');
@@ -2750,6 +2760,7 @@ var Player = (function () {
      server away from home (meta.farServer) gets the same: its upload is often barely faster than the film, and a
      start on 2 s ran dry a few seconds in. */
   var SERVER_START = 8, SERVER_REFILL = 12, SERVER_QUIET = 20000;
+  var NATIVE_HOLD = 4;      // seconds the TV's paused player holds that count as "full" when it reads no further
   function padConverted() {
     cur.server = !!(cur.meta && (cur.meta.serverConvert || cur.meta.farServer));
     if (!cur.server || cur.preview) return;

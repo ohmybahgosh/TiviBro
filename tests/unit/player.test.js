@@ -1124,6 +1124,19 @@ const pOwn = (async () => {
     b.logs.filter(l => /Start|rewind|No player|trying/.test(l)).join(' | '));
 }
 
+// ---- the TV's player, paused for a refill, reads no further than its own limit: play on, don't reconnect ----
+{
+  const h = setup({});
+  h.P.play({ n: 'Odyssey', url: 'http://p/movie/u/p/419151.mkv' }, { live: false, meta: { title: 'Odyssey', farServer: true } });   // a far Plex server: 18 s asked
+  h.feed(0, 9); h.run(3000);
+  const k0 = /with native engine/.test(h.logs.find(l => /^Start "Odyssey"/.test(l)) || '') ? 'native' : '?';
+  h.run(9000);                                              // plays through the 9 s it has: runs dry
+  h.feed(0, 9 + 10); h.run(1500);                           // reads 10 s more, then no further while paused
+  const n0 = h.made.length; h.run(9000);
+  ok('the TV\'s player holding 10 s and reading no further: plays on, no reconnect', k0 === 'native' && h.logs.some(l => /reads no further while paused; playing on/.test(l)) && !h.logs.some(l => /No data from the provider/.test(l)) && h.made.length === n0,
+    k0 + ' ' + h.logs.filter(l => /dry|Start|holds|No data|Playing/.test(l)).join(' | '));
+}
+
 // ---- an MKV movie the TV's player refused: not the built-in demuxer (MPEG-TS only), straight to giving up (the converter's try) ----
 {
   const t = setup({});

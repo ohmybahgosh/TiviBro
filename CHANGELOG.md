@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] Big Plex films from a server away from home stop reconnecting over and over**: paused to refill, the TV's own player reads only about 10 seconds ahead of a 4K film, while TiviBro waited for 18 and then reconnected, again and again.  It now plays on with what the TV's player holds, and if it still runs out, the film goes through TiviBro's own read-ahead.
+
 ## 0.6.0 (alpha 352, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.
