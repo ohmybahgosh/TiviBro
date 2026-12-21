@@ -10,7 +10,7 @@ on:
       tag:
         description: Release tag to create or update
         required: true
-        default: ffmpeg-7.1-tb9
+        default: ffmpeg-7.1-tb10
 
 permissions:
   contents: write
@@ -30,7 +30,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [armv7, aarch64]
+        # android-*: the Android TV app's own builds (NDK, bionic), see scripts/ffmpeg/build.sh.
+        arch: [armv7, aarch64, android-armv7, android-aarch64]
     steps:
       - uses: actions/checkout@v7
 
@@ -90,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir dist
-          for a in armv7 aarch64; do
+          for a in armv7 aarch64 android-armv7 android-aarch64; do
             gzip -9 -n -c "parts/ffmpeg-$a/tivibro-ffmpeg-$a" > "dist/tivibro-ffmpeg-$a.gz"
           done
           # License files are the same for both builds.
@@ -102,10 +103,10 @@ jobs:
             echo "Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo
             echo "SHA-256 of the uncompressed binaries:"
-            for a in armv7 aarch64; do
+            for a in armv7 aarch64 android-armv7 android-aarch64; do
               echo "  $(sha256sum "parts/ffmpeg-$a/tivibro-ffmpeg-$a" | cut -d' ' -f1)  tivibro-ffmpeg-$a"
             done
-            for a in armv7 aarch64; do
+            for a in armv7 aarch64 android-armv7 android-aarch64; do
               echo
               echo "------------------------------------------------------------------------"
               cat "parts/ffmpeg-$a/SOURCE-$a.txt"
@@ -118,13 +119,14 @@ jobs:
       - name: Create or update the release
         run: |
           set -euo pipefail
-          SIZES="$(for a in armv7 aarch64; do printf -- '- `tivibro-ffmpeg-%s.gz`: %s bytes gzipped, %s bytes unpacked\n' \
+          SIZES="$(for a in armv7 aarch64 android-armv7 android-aarch64; do printf -- '- `tivibro-ffmpeg-%s.gz`: %s bytes gzipped, %s bytes unpacked\n' \
             "$a" "$(stat -c %s "dist/tivibro-ffmpeg-$a.gz")" "$(stat -c %s "parts/ffmpeg-$a/tivibro-ffmpeg-$a")"; done)"
           VERSION_LINE="$(grep -m1 '^ffmpeg version:' parts/ffmpeg-armv7/SOURCE-armv7.txt | sed 's/^ffmpeg version: *//')"
           cat > notes.md <<EOF
-          A tiny, fully static ffmpeg $VERSION_LINE that TiviBro's network helper downloads on demand to convert
+          A tiny ffmpeg $VERSION_LINE that TiviBro's network helper uses to convert
           audio the TV can't play (DTS, TrueHD, multichannel FLAC, ...) to AC-3, E-AC-3 or AAC.  Video is copied,
-          never re-encoded.  This is not an app release: you don't need to download anything here yourself.
+          never re-encoded.  armv7 and aarch64 are fully static for LG webOS TVs; android-* are built with the Android
+          NDK for the Android TV app.  This is not an app release: you don't need to download anything here yourself.
 
           $SIZES
 

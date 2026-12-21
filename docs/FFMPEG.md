@@ -89,6 +89,10 @@ Release tag `ffmpeg-7.1-tb5` (a pre-release, never marked latest), titled "ffmpe
 | --- | --- |
 | `tivibro-ffmpeg-armv7.gz` | ARMv7-A, VFPv3 + NEON, EABI5 hard float, static musl.  For every webOS TV with a 32-bit userland, which is all of them so far, including 64-bit kernels like the C2. |
 | `tivibro-ffmpeg-aarch64.gz` | ARMv8-A (Cortex-A53 baseline), static musl, for TVs with a 64-bit userland. |
+| `tivibro-ffmpeg-android-armv7.gz` | The Android TV app's build for 32-bit boxes (Fire TV sticks): the same ffmpeg made with the Android NDK against Android's own C library, API 26, PIE. |
+| `tivibro-ffmpeg-android-aarch64.gz` | The same for 64-bit boxes, aligned for 16 KB pages as Google Play asks. |
+
+**Why Android has its own builds (from tb10).**  The static musl builds ran on Android boxes as they are, until a Fire TV on Android 9 (issue #486) killed the converter with SIGSYS the moment it converted: 32-bit musl uses the 64-bit time system calls, which that box's app sandbox doesn't allow (`-version` still ran).  Android's own C library only makes calls Android allows.  The TV app ships them as `libtivibro_ffmpeg.so` (android/tv/build.gradle.kts bundleTools, from `tools/ffmpeg-android/`, which `scripts/ffmpeg/bundle.sh` fills); a helper that still sees SIGSYS marks the converter failed for its run (`Ffmpeg.blocked`).
 | `SHA256SUMS` | SHA-256 of every asset above (the `.gz` files, not their contents) |
 | `SOURCE.txt` | ffmpeg version, source tarball URL and SHA-256, the exact configure line, toolchain, and SHA-256 of the unpacked binaries |
 | `LICENSE.md`, `COPYING.LGPLv3`, `COPYING.LGPLv2.1`, `LICENSE.mbedtls.txt` | Licenses |

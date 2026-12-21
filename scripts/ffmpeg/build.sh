@@ -3,8 +3,14 @@
 # LG webOS TVs.  Audio conversion only: video is stream-copied, never decoded.
 #
 # Usage:
-#   scripts/ffmpeg/build.sh <armv7|aarch64|all> [out-dir]
+#   scripts/ffmpeg/build.sh <armv7|aarch64|android-armv7|android-aarch64|all> [out-dir]
 #   scripts/ffmpeg/build.sh test <armv7|aarch64|all> [out-dir]
+#
+# The android-* builds are for TiviBro's Android TV app: the same ffmpeg, built with the Android NDK against
+# Android's own C library (bionic) instead of musl.  A static musl ffmpeg makes system calls (the 64-bit time
+# calls of 32-bit musl) that the system of some boxes forbids: Fire TV on Android 9 killed it with SIGSYS the
+# moment it converted (issue #486).  Needs the NDK: ANDROID_NDK_HOME, ANDROID_NDK_LATEST_HOME or
+# $ANDROID_HOME/ndk/<version>.  They can't run under qemu-user, so "test" skips them.
 #
 # "test" runs the built binaries under qemu-user (qemu-user-static) and does a
 # real DTS 5.1 -> AC-3 conversion, checked with the host ffmpeg/ffprobe.
@@ -64,7 +70,7 @@ if [ "${1:-}" = test ]; then MODE=test; shift; fi
 ARCH_ARG="${1:-}"
 OUT_DIR="${2:-$BASE_TMP/out}"
 case "$ARCH_ARG" in
-  armv7|aarch64) ARCHES=("$ARCH_ARG") ;;
+  armv7|aarch64|android-armv7|android-aarch64) ARCHES=("$ARCH_ARG") ;;
   all) ARCHES=(armv7 aarch64) ;;
   *) usage ;;
 esac
@@ -124,12 +130,35 @@ arch_vars() {
     aarch64)
       ZTARGET=aarch64-linux-musl; ZCPU=cortex_a53
       FF_ARCH=aarch64; BU_PREFIX=aarch64-linux-gnu- ;;
+    # Android (API 26, the TV app's lowest): the NDK's clang for that target, bionic linked dynamically (PIE).
+    android-armv7)
+      ZTARGET=armv7a-linux-androideabi26; ZCPU=armv7-a+neon
+      FF_ARCH=arm; BU_PREFIX= ;;
+    android-aarch64)
+      ZTARGET=aarch64-linux-android26; ZCPU=armv8-a
+      FF_ARCH=aarch64; BU_PREFIX= ;;
   esac
+  ANDROID=0; case "$1" in android-*) ANDROID=1 ;; esac
+}
+
+# The Android NDK's toolchain folder (bin/ with the target clangs and llvm tools).
+ndk_bin() {
+  local n
+  for n in "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_LATEST_HOME:-}" $(ls -d "${ANDROID_HOME:-/opt/android/sdk}"/ndk/* 2>/dev/null | sort -V | tail -1); do
+    [ -n "$n" ] && [ -x "$n/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ] && { echo "$n/toolchains/llvm/prebuilt/linux-x86_64/bin"; return 0; }
+  done
+  die "the Android NDK was not found (set ANDROID_NDK_HOME)"
 }
 
 make_wrappers() {
   local d="$1"
   mkdir -p "$d"
+  if [ "$ANDROID" = 1 ]; then
+    local nb; nb="$(ndk_bin)"
+    CC_W="$nb/$ZTARGET-clang"; AR_W="$nb/llvm-ar"; RANLIB_W="$nb/llvm-ranlib"; STRIP="$nb/llvm-strip"; NM="$nb/llvm-nm"
+    [ -x "$CC_W" ] || die "$CC_W not found in the NDK"
+    return 0
+  fi
   # Isolated zig caches so parallel/CI builds don't collide.
   cat > "$d/tivibro-$ARCH_NAME-cc" <<EOF
 #!/bin/sh
@@ -276,6 +305,11 @@ build_ffmpeg() {
     ( cd "$src" && patch -p1 --forward --quiet < "$pf" ) || die "patch $(basename "$pf") failed"
   done
 
+  # Android: its own target OS (bionic, linked dynamically as Android wants: PIE, only its C, maths and loader
+  # libraries); webOS: fully static against musl.
+  local link="-static" tos=()
+  # 16 KB pages: Google Play wants every native file in an Android app aligned for them.
+  if [ "$ANDROID" = 1 ]; then link="-pie -Wl,-z,max-page-size=16384"; tos=(--target-os=android --enable-pic); fi
   local configure=(
     ./configure
     --prefix=/opt/tivibro-ffmpeg
@@ -283,8 +317,9 @@ build_ffmpeg() {
     --cc="$CC_W" --ar="$AR_W" --ranlib="$RANLIB_W"
     --nm="$NM" --strip="$STRIP"
     --extra-cflags="-ffunction-sections -fdata-sections $tls_cflags"
-    --extra-ldflags="-static -Wl,--gc-sections $tls_ldflags"
+    --extra-ldflags="$link -Wl,--gc-sections $tls_ldflags"
     "${FF_BASE[@]}"
+    "${tos[@]}"
     "${FF_COMPONENTS[@]}"
     "${tls_opts[@]}"
   )
@@ -297,8 +332,13 @@ build_ffmpeg() {
   "$STRIP" --strip-all -o "$bin" "$src/ffmpeg_g"
   chmod 755 "$bin"
 
+  if [ "$ANDROID" = 1 ]; then
+    # Android: only the system's own libraries, which every Android has.
+    local re="${STRIP%llvm-strip}llvm-readelf" extra
+    extra="$("$re" -d "$bin" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' | grep -vxE 'lib(c|m|dl)\.so' || true)"
+    [ -z "$extra" ] || die "$bin needs libraries Android doesn't have: $extra"
   # Static, no interpreter: refuse to ship anything else.
-  if command -v readelf >/dev/null && readelf -l "$bin" | grep -q 'INTERP'; then
+  elif command -v readelf >/dev/null && readelf -l "$bin" | grep -q 'INTERP'; then
     die "$bin has a program interpreter (not static)"
   fi
 
@@ -330,10 +370,12 @@ build_ffmpeg() {
     else
       echo "license: LGPL v2.1 or later"
     fi
-    echo "toolchain: zig $ZIG_VERSION (clang + musl), target $ZTARGET, cpu $ZCPU"
+    if [ "$ANDROID" = 1 ]; then echo "toolchain: Android NDK clang, target $ZTARGET (bionic, dynamic PIE)"
+    else echo "toolchain: zig $ZIG_VERSION (clang + musl), target $ZTARGET, cpu $ZCPU"; fi
     echo "build script: scripts/ffmpeg/build.sh in the TiviBro repository"
     echo
-    echo "configure line ($CC_W = 'zig cc -target $ZTARGET -mcpu=$ZCPU', ar/ranlib = 'zig ar/ranlib',"
+    if [ "$ANDROID" = 1 ]; then echo "configure line (cc, ar, ranlib = the NDK's $ZTARGET-clang, llvm-ar, llvm-ranlib,"
+    else echo "configure line ($CC_W = 'zig cc -target $ZTARGET -mcpu=$ZCPU', ar/ranlib = 'zig ar/ranlib',"; fi
     echo "../mbedtls-prefix = mbedTLS built with scripts/ffmpeg/build.sh):"
     echo "$pretty_cfg"
   } > "$OUT_DIR/SOURCE-$arch.txt"
@@ -546,7 +588,7 @@ PY
 }
 
 if [ "$MODE" = test ]; then
-  for a in "${ARCHES[@]}"; do smoke_test "$a"; done
+  for a in "${ARCHES[@]}"; do case "$a" in android-*) log "[$a] no qemu test for Android builds (they need Android's loader)" ;; *) smoke_test "$a" ;; esac; done
   exit 0
 fi
 
