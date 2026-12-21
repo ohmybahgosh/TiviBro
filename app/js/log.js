@@ -223,6 +223,10 @@ var Log = (function () {
        channels with protected video are flicked through quickly: "InvalidStateError: Another request is in progress"
        (issue #402, the next channel played).  Inside the library, nothing of TiviBro's stopped. */
     if (/Another request is in progress/.test(msg) && !/\/js\/(?!vendor)/.test(stack)) { add('warn', 'app', 'The video player was still setting up the last channel\'s protected video; TiviBro carried on'); return; }
+    /* A read that failed with the network: "TypeError: Failed to fetch" with no TiviBro file in its stack (the MPEG-TS
+       player's reading of a provider that was down, on webOS 4's Chromium 53 with no stack at all; issue #478).  The
+       player's own net error is logged beside it and handled; kept as a warning, not sent as "TiviBro hit an error". */
+    if (/^(TypeError: )?Failed to fetch$/.test(fmt(r)) && !/\/js\/(?!vendor)/.test(stack)) { add('warn', 'app', 'A stream\'s read failed on the network after the player moved on; TiviBro carried on'); return; }
     // Where it came from (the first file and line of its stack), so a report tells a library's from TiviBro's (issue #387).
     var at = (/(?:at |@)[^\n]*?([\w.\-]+\.js):(\d+)/.exec(stack) || []);
     add('error', 'app', 'Unhandled promise rejection: ' + fmt(r) + (at[1] ? ' at ' + at[1] + ':' + at[2] : ''));

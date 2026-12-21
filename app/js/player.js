@@ -1416,6 +1416,7 @@ var Player = (function () {
   }
   /** The provider this channel comes from, for what playmemo.js learns about it. */
   function memoHost() { return cur ? hostOf(cur.origUrl || cur.url) : ''; }
+  var NOT_TS = /\.(mkv|mp4|m4v|mov|avi|webm|wmv|asf|ogv|3gp)(\?|$)/i;   // movie files the built-in demuxer can't read
   function nextEngine(failed) {
     cur.tried = cur.tried || {};
     cur.tried[failed] = 1;
@@ -1427,6 +1428,10 @@ var Player = (function () {
       if (cur.tried[k]) continue;
       if (cur.late && cur.late[k]) continue;      // it already showed no picture for this channel (issue #73)
       if (k === 'ts' && (!(window.mpegts && mse()) || hlsOnly())) continue;
+      /* A movie file the TV's player refused (an MKV or MP4): the built-in demuxer reads MPEG-TS and FLV only, so it
+         waited 15 s for a picture six times over while the helper sent the file again each time, and a 1 GB TV
+         closed TiviBro before the converter's try (rescue) came.  Straight to that instead. */
+      if (k === 'ts' && isFile() && NOT_TS.test(cur.origUrl || cur.url)) continue;
       if (k === 'dash' && !mse()) continue;
       if (k === 'hls' && !(window.Hls && Hls.isSupported() && (isHlsUrl || cur.hlsSniffed || hlsVariant(cur.origUrl || cur.url)))) continue;
       return k;

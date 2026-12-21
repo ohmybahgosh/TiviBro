@@ -1124,6 +1124,14 @@ const pOwn = (async () => {
     b.logs.filter(l => /Start|rewind|No player|trying/.test(l)).join(' | '));
 }
 
+// ---- an MKV movie the TV's player refused: not the built-in demuxer (MPEG-TS only), straight to giving up (the converter's try) ----
+{
+  const t = setup({});
+  t.P.play({ n: 'Leashes', url: 'http://p/movie/u/p/874697.mkv' }, { live: false });
+  t.video.error = { code: 4, message: 'MEDIA_ELEMENT_ERROR: Format error' }; t.video.l.error.forEach(f => f()); t.run(2000);
+  ok('an MKV the TV refused: no 15 s waits on the built-in demuxer', !t.logs.some(l => /Trying the built-in demuxer/.test(l)) && !t.made.some(x => x.kind === 'ts'), t.logs.filter(l => /Start|Trying|No player/.test(l)).join(' | '));
+}
+
 // ClearKey keys written every way playlists write them (OTT Navigator's and IPTVnator's forms): all the same key.
 {
   const t = setup({});
