@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] Big Plex films from a server away from home stop reconnecting over and over**: paused to refill, the TV's own player reads only about 10 seconds ahead of a 4K film, while TiviBro waited for 18 and then reconnected, again and again.  It now plays on with what the TV's player holds, and if it still runs out, the film goes through TiviBro's own read-ahead.
-
-## 0.6.0 (alpha 352, 2026-12-21)
+## 0.6.0 (alpha 353, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 352
+### New in alpha 353
+
+- **[LG webOS] Big Plex films from a server away from home stop reconnecting over and over**: paused to refill, the TV's own player reads only about 10 seconds ahead of a 4K film, while TiviBro waited for 18 and then reconnected, again and again.  It now plays on with what the TV's player holds, and if it still runs out, the film goes through TiviBro's own read-ahead.
+
+### In alpha 352
 
 - **[All] An MKV or MP4 movie the TV's player refuses goes straight to the audio converter**: before, TiviBro first tried its built-in player, which only reads live-TV streams, and waited about 15 seconds for a picture six times over.  On a TV with 1 GB that could close TiviBro before the converter got its turn.
 - **[All] Fewer "TiviBro hit an error" reports for a provider that's down**: a failed read left behind by the live-TV player after the provider stopped answering is now logged as a warning.
