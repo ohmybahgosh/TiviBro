@@ -4,17 +4,19 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 352, 2026-12-21)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 352
+
 - **[All] An MKV or MP4 movie the TV's player refuses goes straight to the audio converter**: before, TiviBro first tried its built-in player, which only reads live-TV streams, and waited about 15 seconds for a picture six times over.  On a TV with 1 GB that could close TiviBro before the converter got its turn.
 - **[All] Fewer "TiviBro hit an error" reports for a provider that's down**: a failed read left behind by the live-TV player after the provider stopped answering is now logged as a warning.
 - **[All] Plex and Jellyfin end the server's conversion when you stop**: stopping, switching to another title, or changing quality, audio or subtitles while watching now tells the server to stop converting the old stream, as Plex's own apps do.  Before, it kept the server busy for a minute or more and the next start was slower beside it.
 - **[All] Plex files with one sound track start sooner**: TiviBro takes the sound from Plex's own details instead of reading the start of the file first, which took a few seconds from a server away from home.
 - **[Android TV] Plex keeps HDR when the server converts, on boxes too**: a box whose player decodes HEVC 10-bit (most 4K boxes) now asks Plex for HEVC as the TV does, so an HDR film converted to a lower quality stays in HDR10 when the server has HEVC encoding on.
 
-## 0.6.0 (alpha 351, 2026-12-21)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 351
+### In alpha 351
 
 - **[LG webOS] Plex keeps HDR when the server converts**: TiviBro now asks Plex for HEVC, so a server with HEVC encoding on (Plex Pass, Settings > Transcoder > Enable HEVC video Encoding) converts an HDR film to a lower quality in HDR10, as Plex's own app gets it, instead of an ordinary picture.  It plays on the TV's own player.  Servers without HEVC encoding send H.264 as before.
 
