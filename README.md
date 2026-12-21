@@ -1140,6 +1140,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
   <a href="https://github.com/doubleraz" title="doubleraz: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/260060622?v=4&amp;s=96" width="48" height="48" alt="doubleraz"></a>
   <a href="https://github.com/m1styrr" title="m1styrr: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/59227760?v=4&amp;s=96" width="48" height="48" alt="m1styrr"></a>
   <a href="https://github.com/mark-datow" title="mark-datow: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/207670066?v=4&amp;s=96" width="48" height="48" alt="mark-datow"></a>
+  <a href="https://github.com/NightowlCA" title="NightowlCA: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/371994963?v=4&amp;s=96" width="48" height="48" alt="NightowlCA"></a>
 </p>
 
 - **[moritzm784](https://github.com/moritzm784)**: 16 pull requests, 1 idea or bug report
@@ -1159,6 +1160,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
 - **[doubleraz](https://github.com/doubleraz)**: 1 idea or bug report
 - **[m1styrr](https://github.com/m1styrr)**: 1 idea or bug report
 - **[mark-datow](https://github.com/mark-datow)**: 1 idea or bug report
+- **[NightowlCA](https://github.com/NightowlCA)**: 1 idea or bug report
 <!-- thanks:end -->
 
 ## Credits and license
