@@ -4,14 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Android TV] A new launcher icon and banner**: the V sits well inside the round icon Google TV draws, and the banner's name has room around it, at every screen density.
-- **[Android TV] In the Google Play build, picture in picture starts only from Options**: Home no longer shrinks the picture there by itself, as Google Play's TV rules ask.  The GitHub build keeps Settings > Playback > Picture in picture on Home.  The small window now names what plays on Android 13 and newer.
-
-## 0.6.0 (alpha 353, 2026-12-21)
+## 0.6.0 (alpha 354, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 353
+### New in alpha 354
+
+- **[Android TV] A new launcher icon and banner**: the V sits well inside the round icon Google TV draws, and the banner's name has room around it, at every screen density.
+- **[Android TV] In the Google Play build, picture in picture starts only from Options**: Home no longer shrinks the picture there by itself, as Google Play's TV rules ask.  The GitHub build keeps Settings > Playback > Picture in picture on Home.  The small window now names what plays on Android 13 and newer.
+
+### In alpha 353
 
 - **[LG webOS] Big Plex films from a server away from home stop reconnecting over and over**: paused to refill, the TV's own player reads only about 10 seconds ahead of a 4K film, while TiviBro waited for 18 and then reconnected, again and again.  It now plays on with what the TV's player holds, and if it still runs out, the film goes through TiviBro's own read-ahead.
 
