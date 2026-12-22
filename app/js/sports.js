@@ -1252,7 +1252,7 @@ var Sports = (function () {
      league's other games then (a "Konferenz" shows them all), so it's offered after the channels that name the game
      and the networks ESPN names.  Not shows about the league (highlights, magazines, previews).  One pass through the
      guide, kept with the other guide finds (chanCache), redone when the leagues with games to come change. */
-  var LEAGUE_NOT = /highlight|magazin|magazine|preview|review|recap|replay|rewind|classic|news|noticias|nachrichten|resumen|r[eé]sum[eé]|zusammenfassung|total access|countdown|tonight|talk|podcast|draft|fantasy|insider|inside the|top 10|best of|vorschau|previa|analys/i;
+  var LEAGUE_NOT = /highlight|magazin|magazine|preview|review|recap|replay|rewind|classic|news|noticias|nachrichten|resumen|r[eé]sum[eé]|zusammenfassung|total access|countdown|tonight|talk|podcast|draft|fantasy|insider|inside the|top 10|best of|vorschau|previa|analys|face.?off|pre.?game|post.?game|no (game|event)s? scheduled|off air|warm.?up/i;
   // League -> [{ key, p }]: the programmes naming only that league, from 4 hours back to a day and a half ahead.
   function leagueGuide() {
     var cc = chanCache, out = {}, now = Date.now();
@@ -1276,6 +1276,33 @@ var Sports = (function () {
     if (cc) cc.byLeague = out;
     return out;
   }
+  /* The programmes naming only the game's league that may be this game (channelsOf's last kind).  None once the guide
+     names the game somewhere: then a bare "NHL Hockey" is far more likely another game.  Otherwise one only when it
+     is on at the game's start (not a show before it that ends then) and no other game of the league starts while it
+     is on, since it could be any of them (Dec 22: a Red Wings game got 10 channels showing other NHL games at 7 pm).
+     Soccer keeps the looser rule (below). */
+  var ALL_GAMES = /konferenz|conference|red ?zone|multi|whip.?around|all (the )?games|alle spiele|tutti i gol|diretta gol|multiplex/i;
+  function leagueFinds(g) {
+    var list = leagueGuide()[g.lg] || [];
+    if (!list.length) return [];
+    /* Soccer abroad is listed by the matchday more than by the clubs ("LALIGA EA SPORTS: Jornada 16"), so there the
+       league's listing stays offered last (discussion #414); US guides name their games, so a bare league title is
+       left out once the guide names this one or another game of the league starts during it. */
+    var strict = !SOCCER[g.lg];
+    if (strict && guideNames(g)) return [];
+    var others = scoreboards().filter(function (o) { return o.lg === g.lg && o.id !== g.id && o.teams.length === 2 && o.state !== 'post'; });
+    return list.filter(function (r) {
+      var p = r.p, live = g.state === 'in';
+      if (live ? !(p.s <= Date.now() + 15 * 60000 && p.e > Date.now()) : !(p.s <= g.s + 15 * 60000 && p.e > g.s + 5 * 60000)) return false;
+      // A whip-around of all of them (Bundesliga Konferenz, NFL RedZone) is each game's, however many there are.
+      return !strict || ALL_GAMES.test(p.t || '') || !others.some(function (o) { return o.s >= p.s - 15 * 60000 && o.s < p.e; });
+    });
+  }
+  // Does the guide name this game (either team) anywhere near its time?  (guideGames, as channelsOf reads it.)
+  function guideNames(g) {
+    var gm = guideGames();
+    return g.teams.some(function (t) { return (gm[t.id] || []).some(function (x) { return Math.abs(x.p.s - g.s) <= 3 * 3600e3 || (x.p.s <= g.s && x.p.e > g.s); }); });
+  }
   /* A game's channels, best first (channels() keeps them): the guide naming both teams (0), one team (1), the networks
      ESPN names (2), a programme naming only the league then (3); cricket, races and soccer have their own guide looks.
      A Favorite comes half a step earlier. */
@@ -1294,7 +1321,7 @@ var Sports = (function () {
     if (g.lg === 'cricket') cricketChannels(g, add);
     else if (SOCCER[g.lg]) (soccerGuide()[g.id] || []).forEach(function (r) { add(chanOf(r.key), r.p, 'guide', 0); });
     // A programme naming only the game's league at its time, on any channel (after everything above).
-    if (g.teams.length === 2 && g.state !== 'post') (leagueGuide()[g.lg] || []).forEach(function (r) { if (atMatch(g, r.p)) add(chanOf(r.key), r.p, 'league', 3); });
+    if (g.teams.length === 2 && g.state !== 'post') leagueFinds(g).forEach(function (r) { add(chanOf(r.key), r.p, 'league', 3); });
     else if (BY[g.lg] && BY[g.lg].race) raceChannels(g, add);
     /* Within each kind of find (the guide naming the game, the networks, the league), channels in your audio language
        first, then your fallback language, then the rest (discussion #414: the German ones before the others). */

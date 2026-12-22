@@ -214,6 +214,39 @@ ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post',
   delete progs[dazn.k]; delete progs[movi.k]; delete progs[other.k]; delete progs[bar.k]; delete progs[mag.k]; delete Sports._store.laliga; Store.settings.sportsLeagues = wasL;
   Library.data.channels = chans; Library.find = f0;
 }
+// Dec 22: a Red Wings game the guide names on 8 channels also got 10 showing other NHL games at 7 pm ("NHL Hockey",
+// the TNT pregame show, "NHL 12 - No Game Scheduled").  A bare league title is left out once the guide names the
+// game, and when another game of the league starts during it; a pregame or "no game" title never counts.
+{
+  const t0 = Math.floor((Date.now() + 3600e3) / 60000) * 60000;
+  const nev = (id, at) => Object.assign({}, ev, { id, date: new Date(at).toISOString() });
+  const gA = Sports._game(lg, nev('nhlA', t0)), gB = Sports._game(Object.assign({}, lg), nev('nhlB', t0 + 30 * 60000));
+  const named = ch('FanDuel Sports Detroit Extra', 'g1'), bare = ch('US| NHL 1', 'g1'), tnt = ch('US| TNT', 'g1'), none = ch('NHL 12', 'g1');
+  const list = chans.concat([named, bare, tnt, none]), f0 = Library.find;
+  Library.data.channels = list; Library.find = k => list.find(c => c.k === k);
+  const A = gA.teams[0].full, H = gA.teams[1].full;
+  progs[named.k] = [{ t: 'NHL Hockey: ' + A + ' at ' + H, s: t0, e: t0 + 3 * 3600e3 }];
+  progs[bare.k] = [{ t: 'NHL Hockey', s: t0, e: t0 + 3 * 3600e3 }];
+  progs[tnt.k] = [{ t: 'NHL on TNT Face Off', s: t0 - 30 * 60000, e: t0 }];
+  progs[none.k] = [{ t: 'NHL 12 - No Game Scheduled', s: t0 - 3600e3, e: t0 + 5 * 3600e3 }];
+  Sports._store.nhl = {}; Sports._store.nhl[Sports.dayKey(0)] = { at: Date.now(), games: [gA] };
+  let cc = Sports.channels(gA);
+  ok('NHL: the guide naming the game, and no bare league titles beside it', cc.some(x => x.c.k === named.k && x.how === 'guide') && !cc.some(x => x.how === 'league'), cc.map(x => x.c.n + ':' + x.how));
+  // No channel names it: the one bare "NHL Hockey" is offered while it's the league's only game then.
+  delete progs[named.k]; const k6 = progs.k6; delete progs.k6;
+  let list2 = list.slice(); Library.data.channels = list2; Library.find = k => list2.find(c => c.k === k);
+  const gA2 = Sports._game(lg, nev('nhlA2', t0)); Sports._store.nhl[Sports.dayKey(0)].games = [gA2];
+  cc = Sports.channels(gA2);
+  ok('NHL: unnamed and the only game then, the bare listing is offered; the pregame show and "no game" are not', cc.some(x => x.c.k === bare.k && x.how === 'league') && !cc.some(x => x.c.k === tnt.k || x.c.k === none.k), cc.map(x => x.c.n + ':' + x.how));
+  // Another NHL game starts half an hour in: the bare listing could be either, so neither gets it.
+  list2 = list.slice(); Library.data.channels = list2; Library.find = k => list2.find(c => c.k === k);
+  const gA3 = Sports._game(lg, nev('nhlA3', t0)); Sports._store.nhl[Sports.dayKey(0)].games = [gA3, gB];
+  cc = Sports.channels(gA3);
+  ok('NHL: with another game starting during it, the bare listing is left out', !cc.some(x => x.c.k === bare.k), cc.map(x => x.c.n + ':' + x.how));
+  delete progs[bare.k]; delete progs[tnt.k]; delete progs[none.k]; progs.k6 = k6;
+  Sports._store.nhl[Sports.dayKey(0)] = { at: Date.now(), games: [g] };
+  Library.data.channels = chans; Library.find = f0;
+}
 // College boards ask for every top-division game: without groups, ESPN's college football board held only ranked
 // and featured games, so an unranked team's game never reached My teams.
 (async () => {
