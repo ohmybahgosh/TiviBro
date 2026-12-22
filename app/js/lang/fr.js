@@ -3332,5 +3332,8 @@ I18n.add('fr', {
   "Show the group": "Afficher le groupe",
   "Shown again in your lists": "De nouveau dans vos listes",
   "Number {x} of {y} in your playlists": "Numéro {x} sur {y} dans vos playlists",
-  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Son image est en H.264 {x}, que les téléviseurs ne savent pas décoder (ils lisent le H.264 en 8 bits seulement)"
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Son image est en H.264 {x}, que les téléviseurs ne savent pas décoder (ils lisent le H.264 en 8 bits seulement)",
+  "Catch-up from {x}": "Rattrapage depuis {x}",
+  "Catch-up: {x}": "Rattrapage : {x}",
+  "No programmes in the guide for this channel": "Aucun programme dans le guide pour cette chaîne"
 });

@@ -4089,5 +4089,8 @@ I18n.add('hi', {
   "Show the group": "ग्रुप दिखाएँ",
   "Shown again in your lists": "फिर से आपकी लिस्ट में",
   "Number {x} of {y} in your playlists": "आपकी प्लेलिस्ट में {y} में से नंबर {x}",
-  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "इसकी तस्वीर {x} में H.264 है, जिसे टीवी डिकोड नहीं कर सकते (वे केवल 8-बिट H.264 चलाते हैं)"
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "इसकी तस्वीर {x} में H.264 है, जिसे टीवी डिकोड नहीं कर सकते (वे केवल 8-बिट H.264 चलाते हैं)",
+  "Catch-up from {x}": "{x} से कैच-अप",
+  "Catch-up: {x}": "कैच-अप: {x}",
+  "No programmes in the guide for this channel": "इस चैनल के लिए गाइड में कोई कार्यक्रम नहीं"
 });

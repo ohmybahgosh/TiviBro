@@ -4089,5 +4089,8 @@ I18n.add('ar', {
   "Show the group": "إظهار المجموعة",
   "Shown again in your lists": "ظاهرة مجددًا في قوائمك",
   "Number {x} of {y} in your playlists": "رقم {x} من {y} في قوائم التشغيل لديك",
-  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "صورته H.264 بدقة {x}، ولا تستطيع أجهزة التلفاز فكّها (فهي تشغّل H.264 بدقة 8 بت فقط)"
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "صورته H.264 بدقة {x}، ولا تستطيع أجهزة التلفاز فكّها (فهي تشغّل H.264 بدقة 8 بت فقط)",
+  "Catch-up from {x}": "إعادة المشاهدة من {x}",
+  "Catch-up: {x}": "إعادة المشاهدة: {x}",
+  "No programmes in the guide for this channel": "لا برامج في الدليل لهذه القناة"
 });

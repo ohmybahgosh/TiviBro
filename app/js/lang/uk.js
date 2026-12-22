@@ -4089,5 +4089,8 @@ I18n.add('uk', {
   "Show the group": "Показати групу",
   "Shown again in your lists": "Знову у твоїх списках",
   "Number {x} of {y} in your playlists": "Номер {x} з {y} у твоїх плейлистах",
-  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Зображення в H.264 {x}, який телевізори не декодують (вони відтворюють лише 8-бітний H.264)"
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Зображення в H.264 {x}, який телевізори не декодують (вони відтворюють лише 8-бітний H.264)",
+  "Catch-up from {x}": "Архів передач з {x}",
+  "Catch-up: {x}": "Архів передач: {x}",
+  "No programmes in the guide for this channel": "Для цього каналу немає передач у телегіді"
 });

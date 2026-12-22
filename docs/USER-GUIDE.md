@@ -545,7 +545,7 @@ Channels marked **↺** keep recent programmes on your provider's servers.
 2. **OK** on a past programme replays it from the start.  **Hold OK** for more choices, including **Earlier programmes…** for a list by day.
 3. While replaying: **◀ ▶** skip 30 seconds (keep pressing and each press jumps further), **▲ ▼** skip 5 minutes, **⏪ ⏩** jump further, **❙❙** pauses, and **Yellow** or **Back** returns to live.
 
-When your guide has no past programmes for a channel (some providers' guides start at the current time), **Earlier programmes…** asks an Xtream Codes provider for that channel's past programmes instead.
+When your guide has no past programmes for a channel (some providers' guides start at the current time), **Earlier programmes…** asks an Xtream Codes provider for that channel's past programmes instead.  When nobody has any (a channel with no guide at all), it lists the days of catch-up instead: pick a day, then an hour, and it plays from there, an hour at a time.  In the guide, **OK** on a past time of such a channel plays from that time too.
 
 From live TV, **From start** in the quick menu restarts the current programme.  Step sizes are under **Settings > Playback > Catch-up and seeking**.
 

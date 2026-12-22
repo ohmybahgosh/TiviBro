@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Catch-up works on channels without a guide**: **Catch-up…** lists the days your provider keeps, then the hours, and plays from there.  **OK** on a past time in the guide does the same.
+
 ## 0.6.0 (alpha 363, 2026-12-22)
 
 Pre-release: expect rough edges, and keep a backup before installing.

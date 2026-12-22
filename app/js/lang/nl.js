@@ -4102,5 +4102,8 @@ I18n.add('nl', {
   "Show the group": "Groep tonen",
   "Shown again in your lists": "Weer in je lijsten",
   "Number {x} of {y} in your playlists": "Nummer {x} van {y} in je playlists",
-  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Het beeld is H.264 in {x}, dat tv's niet kunnen decoderen (ze spelen alleen 8-bit H.264)"
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Het beeld is H.264 in {x}, dat tv's niet kunnen decoderen (ze spelen alleen 8-bit H.264)",
+  "Catch-up from {x}": "Terugkijken vanaf {x}",
+  "Catch-up: {x}": "Terugkijken: {x}",
+  "No programmes in the guide for this channel": "Geen programma's in de gids voor dit kanaal"
 });

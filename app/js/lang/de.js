@@ -4104,5 +4104,8 @@ I18n.add('de', {
   "Show the group": "Gruppe einblenden",
   "Shown again in your lists": "Wieder in deinen Listen",
   "Number {x} of {y} in your playlists": "Nummer {x} von {y} in deinen Playlists",
-  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Das Bild ist H.264 in {x}, das Fernseher nicht dekodieren können (sie spielen nur H.264 mit 8 Bit)"
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Das Bild ist H.264 in {x}, das Fernseher nicht dekodieren können (sie spielen nur H.264 mit 8 Bit)",
+  "Catch-up from {x}": "Replay ab {x}",
+  "Catch-up: {x}": "Replay: {x}",
+  "No programmes in the guide for this channel": "Keine Sendungen im Guide für diesen Sender"
 });

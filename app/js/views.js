@@ -2637,7 +2637,9 @@ var Views = (function () {
       // Roll into the next programme while it is still in the past, otherwise back to live.
       var list = Epg.request(cu.c) || [], nx = null;
       for (var i = 0; i < list.length; i++) if (list[i].s >= cu.p.e - 1000) { nx = list[i]; break; }
-      if (nx && nx.s < Date.now() - 60000) playCatchup(cu.c, nx, 0); else backToLive();
+      if (nx && nx.s < Date.now() - 60000) playCatchup(cu.c, nx, 0);
+      else if (cu.p.slot && cu.p.e < Date.now() - 2 * 60000) playCatchup(cu.c, slotAt(cu.p.e), 0);   // no guide: the next hour
+      else backToLive();
     }
   }
   /* Behind live inside a DASH channel's own window (issue #85): ◀ ▶ (and ⏪ ⏩) move in it, Back, Stop or yellow go
@@ -2682,9 +2684,32 @@ var Views = (function () {
     U.toast('Looking for past programmes…', 4000);
     Epg.pastOf(c).then(function (past) {
       if (past.length) return catchupMenu(c, past);
-      U.toast(Epg.xml ? 'No past programmes in the guide' : 'Open the Guide and go left to browse older programmes');
+      catchupDays(c);
     });
   }
+  /* Catch-up on a channel with no past programmes anywhere (no guide for it, or a guide that starts now): pick a day,
+     then an hour, and it plays from there, an hour at a time (catchupAt).  Asked on r/tivibro: a provider keeping 3
+     days of catch-up, and only seeking back a couple of hours could reach it. */
+  function catchupDays(c) {
+    var days = [], d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    for (var i = 0; i <= Math.min(c.arch, 7); i++) days.push(d0.getTime() - i * 86400e3);
+    UI.menu(T('Catch-up: {x}', { x: L.name(c) }), days.filter(function (d) { return d + 86400e3 > Date.now() - c.arch * 86400e3; }).map(function (d, i) {
+      return { label: i === 0 ? T('Today') : i === 1 ? T('Yesterday') : RAW(new Date(d).toLocaleDateString(U.loc ? U.loc() : undefined, { weekday: 'long' })), icon: 'history', sub: T('choose a time'), action: function () { catchupHours(c, d); } };
+    }), null, { sub: T('No programmes in the guide for this channel') });
+  }
+  // One day's hours on a catch-up channel, newest first: only those still in the archive and already over.
+  function catchupHours(c, day) {
+    var items = [], lo = Date.now() - c.arch * 86400e3;
+    for (var h = 23; h >= 0; h--) {
+      var t = day + h * 3600e3;
+      if (t < lo || t > Date.now() - 5 * 60e3) continue;
+      (function (tt) { items.push({ label: RAW(U.hhmm(tt)), icon: 'history', action: function () { catchupAt(c, tt); } }); })(t);
+    }
+    UI.menu(T('Catch-up: {x}', { x: L.name(c) }), items, function () { catchupDays(c); });
+  }
+  // Plays a catch-up channel from time t when no programme is known there: an hour's block, rolling into the next.
+  function catchupAt(c, t) { playCatchup(c, slotAt(t), 0); }
+  function slotAt(t) { return { s: t, e: Math.min(t + 3600e3, Date.now() - 60e3), t: T('Catch-up from {x}', { x: U.hhmm(t) }), slot: true }; }
   // The past programmes as a menu, newest first (40 at most); OK plays one from its start.
   function catchupMenu(c, list) {
     UI.menu('Catch-up: ' + L.name(c), list.slice(0, 40).map(function (p) {
@@ -4426,7 +4451,7 @@ var Views = (function () {
     textScale: textScale, guideRowSize: guideRowSize,
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, incognitoMark: incognitoMark, _idleWatch: idleWatch, startChannel: startChannel, openStrip: openStrip, closeStrip: closeStrip, get stripOpen() { return !!rs; }, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
-    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
+    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, catchupAt: catchupAt, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
     get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get lastPlayed() { return lastPlayed; }, get vod() { return vod; }, runAction: runAction,
@@ -5387,6 +5412,8 @@ var Guide = (function () {
     var c = list[sel]; if (!c) return;
     if (vis) { vis.on[c.k] = !vis.on[c.k]; head(); draw(); return; }
     var h = progAt(c, focusT), now = Date.now();
+    // A time in the past with no programme known, on a channel with catch-up: play from that time (no guide for it).
+    if (!h.p && c.arch && focusT < now - 5 * 60e3 && focusT > now - c.arch * 86400e3) return Views.catchupAt(c, focusT - focusT % 60000);
     if (!h.p || (h.p.s <= now && h.p.e > now)) return watch(c);
     if (h.p.e <= now) { if (c.arch) Views.playCatchup(c, h.p, 0); else U.toast('This channel has no catch-up'); return; }
     toggleReminder(c, h.p, 'OK on it in the guide');

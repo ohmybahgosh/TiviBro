@@ -4102,5 +4102,8 @@ I18n.add('tr', {
   "Show the group": "Grubu göster",
   "Shown again in your lists": "Listelerinizde yeniden",
   "Number {x} of {y} in your playlists": "Oynatma listelerinizde {y} içinde {x}. sırada",
-  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Görüntüsü {x} H.264, televizyonlar bunu çözemez (yalnızca 8 bit H.264 oynatırlar)"
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Görüntüsü {x} H.264, televizyonlar bunu çözemez (yalnızca 8 bit H.264 oynatırlar)",
+  "Catch-up from {x}": "{x} itibarıyla geriye dönük izleme",
+  "Catch-up: {x}": "Geriye dönük izleme: {x}",
+  "No programmes in the guide for this channel": "Bu kanal için rehberde program yok"
 });
