@@ -472,7 +472,18 @@ function makePlexPage(K) {
      for H.264 and HEVC, but AV1, VP9 and MPEG-4 video can't go in MPEG-TS, so the picture stayed black with the
      sound playing (an AV1 movie with Opus sound).  Those go to the server's converter instead. */
   var TV_SOUND = /^(aac|ac3|eac3|mp3|mp2)$/i, TS_VIDEO = /^(h264|hevc|h265)$/i;
-  function needsBoth(v) { return !!v.audioCodec && !TV_SOUND.test(v.audioCodec) && !TS_VIDEO.test(v.videoCodec || ''); }
+  function needsBoth(v) { return !!v.audioCodec && !TV_SOUND.test(v.audioCodec) && !TS_VIDEO.test(v.videoCodec || '') && !boxPlays(v); }
+  /* An Android box plays the file with its own player, which decodes Opus and Vorbis itself, so only its picture
+     matters: VP9 or AV1 the box says it decodes (BoxPlayer.caps vdec; a box app from before alpha 362 doesn't say, so
+     VP9 counts, AV1 doesn't).  On the onn 4K Pro a VP9 or AV1 movie with Opus sound went to a far server's converter
+     and stuttered. */
+  function boxPlays(v) {
+    if (typeof Platform === 'undefined' || !Platform.box || !/^(opus|vorbis)$/i.test(v.audioCodec || '')) return false;
+    var bv = Caps.boxVideo ? Caps.boxVideo() : null, vc = String(v.videoCodec || '').toLowerCase();
+    if (vc === 'vp9') return !bv || bv.vp9 !== false;
+    if (vc === 'av1') return !!(bv && bv.av1);
+    return false;
+  }
   /* Starts the title at ms: the file through the door, or the server's converter.  Plex's preview pictures, its
      chapters and a subtitle file kept beside the video go to the player too (a file played as it is). */
   function play(ms, fromUpNext) {

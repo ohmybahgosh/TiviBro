@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] Plex movies in VP9 or AV1 with Opus sound play as they are** on a box that decodes them, instead of the server converting them (which stuttered on a server far away).
+
 ## 0.6.0 (alpha 361, 2026-12-22)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -82,7 +82,10 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
                 dec.put(name, mimes.any { it.lowercase() in types })
                 pass.put(name, enc != C.ENCODING_INVALID && out.supportsEncoding(enc))
             }
+            // AV1 and VP9 too: a Plex movie in them with Opus sound plays as it is instead of the far server converting it.
             val vdec = JSONObject().put("hevc", "video/hevc" in types).put("hevc10", hevc10)
+                .put("av1", "video/av01" in types).put("vp9", "video/x-vnd.on2.vp9" in types)
+            dec.put("opus", "audio/opus" in types)
             return JSONObject().put("dec", dec).put("pass", pass).put("vdec", vdec).toString()
         }
     }
