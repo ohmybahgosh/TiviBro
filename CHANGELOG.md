@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Movies and Shows open even when the provider won't send its whole list**: some providers cut the connection while sending every movie at once, though they answer one category at a time.  TiviBro now lists the categories and reads each one when you open it, as some other players do.
-
-## 0.6.0 (alpha 357, 2026-12-21)
+## 0.6.0 (alpha 358, 2026-12-22)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 357
+### New in alpha 358
+
+- **[All] Movies and Shows open even when the provider won't send its whole list**: some providers cut the connection while sending every movie at once, though they answer one category at a time.  TiviBro now lists the categories and reads each one when you open it, as some other players do.
+
+### In alpha 357
 
 - **[All] Subtitles stay in step when Dialogue boost starts a few seconds into an episode**: the sound is converted from the start instead, so the subtitles no longer run a few seconds early (seen with Plex on an Android TV box).  A single odd reading of the box's clock no longer moves them away for a moment, and one missed answer from the helper no longer leaves the rest of the episode with late or missing lines.
 - **[All] A TV, box or phone set to a language TiviBro doesn't have yet uses a close one instead of English**: Bosnian, Serbian and Montenegrin get Croatian, Belarusian, Kazakh and Kyrgyz get Russian, and Catalan and Galician get Spanish.  Dates and times still follow the TV's own language, and Settings > Language can pick any language.
