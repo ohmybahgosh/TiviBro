@@ -365,7 +365,7 @@ var Vod = (function () {
         }, function () { return full(); });
       });
     }
-    return full();
+    return full().catch(function (e) { return byCategory(k, p, e); });
     /* Loads a playlist's movies or shows whole: through the helper (which keeps them), or here when the helper has
        none, then makes them into the list. */
     function full() {
@@ -390,6 +390,20 @@ var Vod = (function () {
     if (Source.m3uVod(p)) return Promise.reject(new Error('Movies and shows from an M3U list need the network helper.'));
     return own(k, p);
     }
+  }
+  /* An Xtream provider that won't send its whole movie or show list (issue #485: its server cut the connection about
+     five seconds into get_vod_streams while the channels loaded, and another app that reads a category at a time
+     played them): its categories, each read when it's opened (browseCat), as a big portal's.  Not kept (noKeep): the
+     next start tries the whole list again.  The first error stands when the categories can't be read either. */
+  function byCategory(k, p, first) {
+    if (p.type !== 'xtream' || Source.m3uVod(p)) return Promise.reject(first);
+    return Source.vodCats(k, p).then(function (list) {
+      var cats = (list || []).map(function (x) { return { id: String(x.category_id), name: x.category_name || 'Other' }; });
+      if (!cats.length) throw first;
+      Log.warn('vod', 'The provider did not send its whole ' + (k === 'series' ? 'show' : 'movie') + ' list (' + (first && first.message || first) + '): ' + cats.length + ' categories, each read when opened');
+      var adultCat = {}; cats.forEach(function (c) { if (VodView.ADULT.test(c.name)) adultCat[c.id] = 1; });
+      return { browse: true, noKeep: true, p: p, at: Date.now(), cats: cats, items: [], recent: [], langs: {}, keep: null, total: 0, adultCat: adultCat, catItems: {}, catOrder: [], catNext: {}, catAll: {}, disk: {}, diskOrder: [], dirty: {}, catsV: CATS_V };
+    }, function () { throw first; });
   }
   /* ---------- a big portal, browsed by category (issue #118) ----------
      A Stalker portal sends a dozen titles a page: 233,000 shows would take hours to read and more memory than a

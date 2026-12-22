@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Movies and Shows open even when the provider won't send its whole list**: some providers cut the connection while sending every movie at once, though they answer one category at a time.  TiviBro now lists the categories and reads each one when you open it, as some other players do.
+
 ## 0.6.0 (alpha 357, 2026-12-21)
 
 Pre-release: expect rough edges, and keep a backup before installing.
