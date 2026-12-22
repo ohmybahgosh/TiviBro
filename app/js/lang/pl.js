@@ -4101,5 +4101,6 @@ I18n.add('pl', {
   "In a hidden group": "W ukrytej grupie",
   "Show the group": "Pokaż grupę",
   "Shown again in your lists": "Znów na twoich listach",
-  "Number {x} of {y} in your playlists": "Numer {x} z {y} na twoich listach"
+  "Number {x} of {y} in your playlists": "Numer {x} z {y} na twoich listach",
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Obraz to H.264 w {x}, którego telewizory nie potrafią dekodować (odtwarzają tylko 8-bitowy H.264)"
 });

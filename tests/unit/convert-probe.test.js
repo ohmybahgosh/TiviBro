@@ -114,5 +114,11 @@ ok('an MPEG-PS file is read as such', vob.format === 'mpeg' && vob.video === 'mp
 ok('...and gets +genpts, an MKV does not', C._needsPts(vob) && C._needsPts({ format: 'avi' }) && C._needsPts({ format: 'asf' }) && !C._needsPts({ format: 'matroska,webm' }) && !C._needsPts(null));
 ok('the flag goes before the input', /-fflags \+genpts -i /.test(C.args({ input: 'http://x/', t: 0, a: 0, fmt: 'mkv', genpts: true }).join(' ')));
 
+// Issues #502/#503: the picture's profile and pixel format, so a 10-bit H.264 file is named for what it is.
+const hi10 = C.parseProbe("Input #0, matroska,webm, from 'http://x/a.mkv':\n  Duration: 01:30:00.00, start: 0.000000, bitrate: 4000 kb/s\n  Stream #0:0(eng): Video: h264 (High 10), yuv420p10le(tv, bt709, progressive), 1920x1080, SAR 1:1 DAR 16:9, 23.98 fps\n  Stream #0:1(eng): Audio: aac (LC), 48000 Hz, stereo, fltp (default)\n");
+ok('H.264 High 10: profile and pixel format read', hi10.video === 'h264' && hi10.vprofile === 'High 10' && hi10.pix === 'yuv420p10le' && hi10.w === 1920);
+const plain = C.parseProbe("Input #0, mov,mp4, from 'http://x/b.mp4':\n  Duration: 00:10:00.00, start: 0.000000, bitrate: 2000 kb/s\n  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1280x720, 1800 kb/s\n");
+ok('ordinary H.264 High: 8-bit 4:2:0', plain.vprofile === 'High' && plain.pix === 'yuv420p');
+
 console.log(fail ? fail + ' failed' : 'all passed');
 process.exit(fail ? 1 : 0);

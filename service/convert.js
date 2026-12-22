@@ -72,6 +72,10 @@ function parseProbe(text) {
       if (s[3] === 'Video' && !out.video && !/attached pic/.test(s[5])) {
         out.video = s[4].toLowerCase();
         var wh = /\b(\d{3,5})x(\d{3,5})\b/.exec(s[5]); if (wh) { out.w = +wh[1]; out.h = +wh[2]; }
+        // "h264 (High 10) (avc1 / 0x31637661), yuv420p10le(tv, progressive)": the profile and pixel format, since
+        // TVs decode H.264 in 8-bit 4:2:0 only (a refused H.264 file, issues #502/#503).
+        var vp = /^\s*\(([^)/]*)\)/.exec(s[5]); if (vp) out.vprofile = vp[1].trim().slice(0, 40);
+        var pf = /, ((?:yuv|yuvj|gbr|nv|p0)[0-9a-z]*)/.exec(s[5]); if (pf) out.pix = pf[1];
       }
       else if (s[3] === 'Audio') {
         var rest = s[5], prof = /^\s*\(([^)]*)\)/.exec(rest);
@@ -341,7 +345,7 @@ function control(req, res, ALLOW, log, port, redact) {
     var t0 = Date.now();
     return probe(input, q.u + '|' + (q.ua || ''), function (e, r, cached) {
       if (e) { log({ lv: 'warn', event: 'convert probe failed', u: redact(q.u), e: e.message }); return send(res, ALLOW, e.message === 'no converter' ? 409 : 502, { error: e.message }); }
-      if (!cached) log({ lv: 'info', event: 'convert probe', u: redact(q.u), ms: Date.now() - t0, video: r.video, audio: r.audio.map(function (x) { return x.codec + ' ' + x.channels + 'ch' + (x.lang ? ' ' + x.lang : ''); }).join(', ') });
+      if (!cached) log({ lv: 'info', event: 'convert probe', u: redact(q.u), ms: Date.now() - t0, video: r.video + (r.vprofile ? ' ' + r.vprofile : '') + (r.pix ? ' ' + r.pix : ''), audio: r.audio.map(function (x) { return x.codec + ' ' + x.channels + 'ch' + (x.lang ? ' ' + x.lang : ''); }).join(', ') });
       send(res, ALLOW, 200, r);
     });
   }

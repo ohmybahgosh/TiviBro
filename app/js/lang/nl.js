@@ -4101,5 +4101,6 @@ I18n.add('nl', {
   "In a hidden group": "In een verborgen groep",
   "Show the group": "Groep tonen",
   "Shown again in your lists": "Weer in je lijsten",
-  "Number {x} of {y} in your playlists": "Nummer {x} van {y} in je playlists"
+  "Number {x} of {y} in your playlists": "Nummer {x} van {y} in je playlists",
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Het beeld is H.264 in {x}, dat tv's niet kunnen decoderen (ze spelen alleen 8-bit H.264)"
 });

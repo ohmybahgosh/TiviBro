@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] A movie whose picture is 10-bit H.264 says so** when the TV refuses it, instead of trying the audio converter, which can't help with the picture.
+
 ## 0.6.0 (alpha 362, 2026-12-22)
 
 Pre-release: expect rough edges, and keep a backup before installing.

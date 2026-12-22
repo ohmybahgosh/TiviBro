@@ -2305,7 +2305,16 @@ var Player = (function () {
           Log.warn('player', 'Refused file: its picture is ' + size + ', bigger than this TV decodes');
           return giveUp(my);
         }
-        Log.info('player', 'Refused file: ' + cur.fileInfo + '; trying it through the converter');
+        /* H.264 in 10-bit or with more colour detail (High 10, 4:2:2, 4:4:4, mostly anime encodes): TVs decode H.264
+           in 8-bit 4:2:0 only, and the converter copies the picture, so it can't help (issues #502/#503: the TV's player
+           said format error, the converted stream failed the same way). */
+        var deep = vid === 'h264' && (/high 10|4:2:2|4:4:4/i.test(info.vprofile || '') || /p1[0-6]|422|444/.test(info.pix || ''));
+        if (deep) {
+          cur.fileInfo = T('Its picture is H.264 in {x}, which TVs can\'t decode (they play 8-bit H.264 only)', { x: /4:4:4|444/.test((info.vprofile || '') + (info.pix || '')) ? '4:4:4' : /4:2:2|422/.test((info.vprofile || '') + (info.pix || '')) ? '4:2:2' : '10-bit' });
+          Log.warn('player', 'Refused file: H.264 ' + (info.vprofile || '') + ' ' + (info.pix || '') + ', not something a TV decodes');
+          return giveUp(my);
+        }
+        Log.info('player', 'Refused file: ' + cur.fileInfo + (info.vprofile ? ' (' + info.vprofile + (info.pix ? ', ' + info.pix : '') + ')' : '') + '; trying it through the converter');
         var d = Convert.decide(aud, Caps.probe(), { lang: Store.settings.audioLang === 'orig' ? '' : Store.settings.audioLang || '' }), a = d.a != null ? d.a : 0, t = aud[a] || {};
         return Convert.ensureKey().then(function () {
           if (my !== token || !cur) return;

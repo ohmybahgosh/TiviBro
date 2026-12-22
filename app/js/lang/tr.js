@@ -4101,5 +4101,6 @@ I18n.add('tr', {
   "In a hidden group": "Gizli bir grupta",
   "Show the group": "Grubu göster",
   "Shown again in your lists": "Listelerinizde yeniden",
-  "Number {x} of {y} in your playlists": "Oynatma listelerinizde {y} içinde {x}. sırada"
+  "Number {x} of {y} in your playlists": "Oynatma listelerinizde {y} içinde {x}. sırada",
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Görüntüsü {x} H.264, televizyonlar bunu çözemez (yalnızca 8 bit H.264 oynatırlar)"
 });

@@ -4088,5 +4088,6 @@ I18n.add('hr', {
   "In a hidden group": "U skrivenoj grupi",
   "Show the group": "Prikaži grupu",
   "Shown again in your lists": "Opet u tvojim popisima",
-  "Number {x} of {y} in your playlists": "Broj {x} od {y} u tvojim popisima"
+  "Number {x} of {y} in your playlists": "Broj {x} od {y} u tvojim popisima",
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Slika je H.264 u {x}, što televizori ne mogu dekodirati (reproduciraju samo 8-bitni H.264)"
 });

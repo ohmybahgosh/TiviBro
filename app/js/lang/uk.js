@@ -4088,5 +4088,6 @@ I18n.add('uk', {
   "In a hidden group": "У прихованій групі",
   "Show the group": "Показати групу",
   "Shown again in your lists": "Знову у твоїх списках",
-  "Number {x} of {y} in your playlists": "Номер {x} з {y} у твоїх плейлистах"
+  "Number {x} of {y} in your playlists": "Номер {x} з {y} у твоїх плейлистах",
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Зображення в H.264 {x}, який телевізори не декодують (вони відтворюють лише 8-бітний H.264)"
 });

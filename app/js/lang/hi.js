@@ -4088,5 +4088,6 @@ I18n.add('hi', {
   "In a hidden group": "एक छिपे हुए ग्रुप में",
   "Show the group": "ग्रुप दिखाएँ",
   "Shown again in your lists": "फिर से आपकी लिस्ट में",
-  "Number {x} of {y} in your playlists": "आपकी प्लेलिस्ट में {y} में से नंबर {x}"
+  "Number {x} of {y} in your playlists": "आपकी प्लेलिस्ट में {y} में से नंबर {x}",
+  "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "इसकी तस्वीर {x} में H.264 है, जिसे टीवी डिकोड नहीं कर सकते (वे केवल 8-बिट H.264 चलाते हैं)"
 });
