@@ -1,8 +1,9 @@
 /* Trailers on an LG TV: which app plays a YouTube video.  LG's own YouTube app (youtube.leanback.v4) is not on
    every TV: some people use a YouTube app installed beside it (the ad-free homebrew forks, each with its own app id),
    and trailers then said "The TV's YouTube app didn't open" (bl4xor2, discussion #36).  Settings > Movies and shows >
-   Trailers open in picks one; Automatic tries LG's app, then any installed app named YouTube.  Each of them takes the
-   video as the contentTarget launch parameter, as LG's does.
+   Trailers open in picks one; Automatic tries LG's app, then any installed app named YouTube.  Each of them is given
+   the video as the contentTarget launch parameter, as LG's takes it (an app that reads no video from it, such as
+   Bolli YouTube, opens on its own home screen).
      YtApp.open(videoId)     plays it in the chosen app, or the next one that opens
      YtApp.apps()            [{ id, title }] the YouTube apps installed (known after the first look; LG's first)
      YtApp.look(cb)          looks again (listApps), cb(apps) */
@@ -19,16 +20,29 @@ var YtApp = (function () {
       b.call(uri, JSON.stringify(params || {}));
     } catch (e) { if (cb) cb({ returnValue: false, errorText: e.message }); }
   }
-  // The installed apps whose id or title says YouTube, LG's own first.  None when the TV doesn't answer.
+  /* The installed apps whose id or title says YouTube, LG's own first.  webOS refuses listApps to a web app on most
+     TVs ("Denied method call", discussion #500: Bolli YouTube was never listed), so the helper's list of the apps'
+     own appinfo files (service/ytapps.js) is asked too, and the two are put together.  None when neither answers. */
   function look(cb) {
-    if (typeof PalmServiceBridge === 'undefined') { found = []; if (cb) cb(found); return; }
-    call('luna://com.webos.applicationManager/listApps', {}, function (r) {
-      var list = (r && r.apps) || [];
-      found = list.filter(function (a) { return a && a.id && /youtube/i.test(a.id + ' ' + (a.title || '')) && a.visible !== false; })
-        .map(function (a) { return { id: String(a.id), title: String(a.title || a.id) }; })
-        .sort(function (a, b) { return (a.id === LG ? 0 : 1) - (b.id === LG ? 0 : 1) || a.title.localeCompare(b.title); });
+    var got = [], left = 2;
+    function add(list) {
+      (list || []).forEach(function (a) {
+        if (!a || !a.id || a.visible === false || !/youtube/i.test(a.id + ' ' + (a.title || ''))) return;
+        if (got.some(function (g) { return g.id === String(a.id); })) return;
+        got.push({ id: String(a.id), title: String(a.title || a.id) });
+      });
+    }
+    function done() {
+      if (--left) return;
+      found = got.sort(function (a, b) { return (a.id === LG ? 0 : 1) - (b.id === LG ? 0 : 1) || a.title.localeCompare(b.title); });
       if (cb) cb(found);
-    });
+    }
+    if (typeof PalmServiceBridge === 'undefined') done();
+    else call('luna://com.webos.applicationManager/listApps', {}, function (r) { add(r && r.apps); done(); });
+    if (typeof Net === 'undefined' || !Net.ctlFetch || !Net.port) return done();
+    Net.ctlFetch('http://127.0.0.1:' + Net.port + '/apps/youtube', { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : {}; })
+      .then(function (j) { add(j && j.apps); done(); }, function () { done(); });
   }
   function apps() { return found || []; }
   function chosen() { var s = typeof Store !== 'undefined' && Store.settings; return (s && s.trailerApp) || 'auto'; }

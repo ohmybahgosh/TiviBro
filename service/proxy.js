@@ -355,7 +355,7 @@ function create(opts) {
     if (req.url === '/update/verify' && req.method === 'POST') return require('./updatesig').handle(req, res, ALLOW);
     var ctlRoute = req.url.indexOf('/stalker/') === 0 ? 'stalker' : req.url.indexOf('/editor/') === 0 ? 'editor' : req.url.indexOf('/companion/') === 0 ? 'companion' : req.url.indexOf('/kv/') === 0 ? 'kv' : req.url.indexOf('/live/') === 0 ? 'live' : req.url.indexOf('/media/') === 0 ? 'media' : req.url.indexOf('/record/') === 0 ? 'record' :
       req.url.indexOf('/convert/') === 0 ? 'convert' : req.url.indexOf('/ffmpeg/') === 0 ? 'ffmpeg' : req.url.indexOf('/saver/') === 0 ? 'saver' : req.url.indexOf('/net/dns') === 0 ? 'dns' : req.url.indexOf('/storage/') === 0 ? 'storage' : req.url.indexOf('/update/') === 0 ? 'update' :
-      req.url === '/sports/alpine' && req.method === 'GET' ? 'alpine' : '';
+      req.url === '/sports/alpine' && req.method === 'GET' ? 'alpine' : req.url === '/apps/youtube' && req.method === 'GET' ? 'ytapps' : '';
     if (ctlRoute) {
       res.setHeader('Access-Control-Allow-Origin', '*');
       if (opts.ctl && !sameText(req.headers['x-tivibro-ctl'], opts.ctl)) { res.writeHead(403, { 'Content-Type': 'application/json' }); return res.end('{"error":"not allowed","code":"ctl"}'); }
@@ -371,6 +371,7 @@ function create(opts) {
       if (ctlRoute === 'saver') return require('./saverclips').handle(req, res, ALLOW, log);
       if (ctlRoute === 'storage') return require('./usage').handle(req, res, ALLOW, log);      // Settings > System > Storage
       if (ctlRoute === 'alpine') return require('./alpine').handle(res, ALLOW);
+      if (ctlRoute === 'ytapps') return require('./ytapps').handle(res, ALLOW);      // the YouTube apps on the TV, for trailers
       if (ctlRoute === 'update') return require('./updatefetch').handle(req, res, ALLOW, log);      // updates through the helper
       if (!opts.companion) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"no phone app connection in this helper"}'); }
       return opts.companion.control(req, res, req.url.split('?')[0]);

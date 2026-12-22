@@ -2313,7 +2313,15 @@ var Player = (function () {
           cur.retries = 0; cur.failed = false; st = null;
           start(my);
         });
-      }).catch(function (e) { if (my !== token || !cur) return; Log.warn('player', 'Could not check the file: ' + (e && e.message || e)); giveUp(my); });
+      }).catch(function (e) {
+        if (my !== token || !cur) return;
+        Log.warn('player', 'Could not check the file: ' + (e && e.message || e));
+        /* The provider's server refused the file itself (ffmpeg's "Server returned 5XX Server Error reply", issue #501):
+           the TV's player had called that a format error, but it's the provider's answer, so the error says so. */
+        var sv = /Server returned (\d{3}|\dXX)\b/.exec(String(e && e.message || e));
+        if (sv) cur.lastHttp = sv[1];
+        giveUp(my);
+      });
     }
   }
 

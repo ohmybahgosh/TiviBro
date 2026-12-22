@@ -6,13 +6,14 @@ const fs = require('fs'), vm = require('vm');
 let fails = 0;
 const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  ' + x)); if (!c) fails++; };
 const tried = [], toasts = [];
+let denied = false;
 const installed = [{ id: 'com.pyxl-dev.youtube', title: 'YouTube AdFree', visible: true }, { id: 'netflix', title: 'Netflix', visible: true }];
 const ctx = { console, JSON, Store: { settings: {} }, Log: { info() {}, warn() {} }, U: { toast: (m) => toasts.push(m) } };
 ctx.PalmServiceBridge = function () {
   this.call = (uri, p) => {
     const q = JSON.parse(p);
     setImmediate(() => {
-      if (/listApps/.test(uri)) return this.onservicecallback(JSON.stringify({ returnValue: true, apps: installed }));
+      if (/listApps/.test(uri)) return this.onservicecallback(JSON.stringify(denied ? { returnValue: false, errorText: 'Denied method call "listApps" for category "/"' } : { returnValue: true, apps: installed }));
       tried.push(q.id + ' ' + q.params.contentTarget);
       const there = installed.some((a) => a.id === q.id);
       this.onservicecallback(JSON.stringify(there ? { returnValue: true } : { returnValue: false, errorText: 'not installed' }));
@@ -32,6 +33,30 @@ const Y = ctx.YtApp, tick = () => new Promise((r) => setTimeout(r, 20));
   tried.length = 0; installed.length = 0; ctx.Store.settings.trailerApp = '';
   Y.look(); await tick(); Y.open('y'); await tick();
   ok('none opens: says so', toasts.length === 1 && /didn't open/.test(toasts[0]), toasts.join('|'));
+
+  // Discussion #500: webOS refuses listApps to the page, so the helper's list (service/ytapps.js) names Bolli YouTube.
+  denied = true; tried.length = 0; toasts.length = 0;
+  installed.push({ id: 'org.bolli.youtube', title: 'Bolli YouTube', visible: true });
+  ctx.Net = { port: 47811, ctlFetch: (u) => Promise.resolve({ ok: /\/apps\/youtube$/.test(u), json: () => Promise.resolve({ apps: [{ id: 'org.bolli.youtube', title: 'Bolli YouTube' }] }) }) };
+  Y.look(); await tick();
+  ok('listApps refused: the helper\'s list still names the app', Y.apps().map((a) => a.id).join() === 'org.bolli.youtube', JSON.stringify(Y.apps()));
+  Y.open('z'); await tick();
+  ok('and Automatic opens it after LG\'s', tried.join('|') === 'youtube.leanback.v4 https://www.youtube.com/tv?v=z|org.bolli.youtube https://www.youtube.com/tv?v=z' && !toasts.length, tried.join('|'));
+
+  // The helper's side: appinfo.json files in the app folders, only YouTube apps, hidden ones left out, each id once.
+  const os = require('os'), path = require('path'), Yt = require('../../service/ytapps.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ytapps-')), d1 = path.join(root, 'dev'), d2 = path.join(root, 'sys');
+  const put = (d, n, j) => { fs.mkdirSync(path.join(d, n), { recursive: true }); fs.writeFileSync(path.join(d, n, 'appinfo.json'), typeof j === 'string' ? j : JSON.stringify(j)); };
+  put(d1, 'org.bolli.youtube', { id: 'org.bolli.youtube', title: 'Bolli YouTube' });
+  put(d1, 'netflix', { id: 'netflix', title: 'Netflix' });
+  put(d1, 'broken', '{ not json');
+  put(d2, 'youtube.leanback.v4', { id: 'youtube.leanback.v4', title: 'YouTube' });
+  put(d2, 'org.bolli.youtube', { id: 'org.bolli.youtube', title: 'Bolli again' });
+  put(d2, 'yt.hidden', { id: 'yt.hidden', title: 'YouTube helper', visible: false });
+  const l = Yt.list([d1, d2, path.join(root, 'missing')]);
+  ok('the helper lists the YouTube apps from their appinfo files', JSON.stringify(l) === JSON.stringify([{ id: 'org.bolli.youtube', title: 'Bolli YouTube' }, { id: 'youtube.leanback.v4', title: 'YouTube' }]), JSON.stringify(l));
+  fs.rmSync(root, { recursive: true, force: true });
+
   console.log(fails ? fails + ' failed' : 'all trailer app tests passed');
   process.exit(fails ? 1 : 0);
 })();
