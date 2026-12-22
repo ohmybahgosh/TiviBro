@@ -2604,7 +2604,6 @@ I18n.add('pt-BR', {
   // Added in alpha 203: the texts still in English, and Load a subtitle file.
   "3.  Public fill-in, only for channels nothing else covers: epg.pw, iptv-epg.org, epgshare01, and the Pluto TV, Samsung TV Plus, Plex and Roku guides from i.mjh.nz for their channels.": "3.  Preenchimento público, só para canais que nada mais cobre: epg.pw, iptv-epg.org, epgshare01, e os guias da Pluto TV, Samsung TV Plus, Plex e Roku do i.mjh.nz para os canais deles.",
   "A close game near the end asks whether to switch to it, and a final score says so, wherever you are in TiviBro.  Never for the game you're watching.": "Um jogo disputado perto do fim pergunta se você quer mudar para ele, e o placar final é avisado, onde quer que você esteja no TiviBro.  Nunca para o jogo que você está vendo.",
-  "A screen of today's games with their scores and team logos (from ESPN), your teams first, and which of your channels has each one.  Blue on it picks the leagues.": "Uma tela com os jogos de hoje, placares e escudos dos times (da ESPN), seus times primeiro, e qual dos seus canais tem cada um.  Azul nela escolhe as ligas.",
   "A shared folder on a PC, a NAS or a router: its name and a login": "Uma pasta compartilhada num PC, NAS ou roteador: o nome dela e um login",
   "A team's scores stay hidden in Sports, the corner while you watch and alerts.  On a game's page, Show the score shows that one.": "Os placares de um time ficam ocultos em Esportes, no canto enquanto você assiste e nos alertas.  Na página de um jogo, Mostrar o placar mostra aquele.",
   "Add a Windows or network share (SMB)": "Adicionar um compartilhamento do Windows ou de rede (SMB)",
@@ -2785,7 +2784,6 @@ I18n.add('pt-BR', {
   "Away": "Visitante",
   "Back  close": "Voltar  fechar",
   "Back  {x}": "Voltar  {x}",
-  "Blue picks the leagues.  Scores come from ESPN.": "Azul escolhe as ligas.  Os placares vêm da ESPN.",
   "Buffering  {n}%": "Carregando  {n}%",
   "Cancel the reminder": "Cancelar o lembrete",
   "Channel, movie, show, team or name": "Canal, filme, série, time ou nome",
@@ -4652,5 +4650,20 @@ I18n.add('pt-BR', {
   "TV keyboard": "Teclado da TV",
   "Type 3 letters or more": "Digite 3 letras ou mais",
   "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "Um servidor fora de casa que fica parando para carregar baixa uma qualidade na hora, e os próximos títulos começam assim por algumas horas.  Desligado: fica na qualidade acima, e a mais baixa só é oferecida.",
-  "Lower the quality by itself": "Baixar a qualidade sozinho"
+  "Lower the quality by itself": "Baixar a qualidade sozinho",
+  "Alpine skiing": "Esqui alpino",
+  "Downhill": "Descida",
+  "Slalom": "Slalom",
+  "Giant slalom": "Slalom gigante",
+  "Super-G": "Super-G",
+  "Alpine combined": "Combinado alpino",
+  "Parallel": "Paralelo",
+  "Team event": "Prova por equipes",
+  "Men's {x}": "{x} (masculino)",
+  "Women's {x}": "{x} (feminino)",
+  "Schedule from FIS": "Calendário da FIS",
+  "Alpine skiing needs the network helper.": "O esqui alpino precisa do assistente de rede.",
+  "Alpine skiing schedule couldn't be loaded.": "Não foi possível carregar o calendário de esqui alpino.",
+  "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Azul escolhe as ligas.  Os placares vêm da ESPN.  O calendário de esqui alpino vem da FIS.",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Esportes de hoje, com placares da ESPN e o calendário de esqui alpino da FIS.  Veja quais dos seus canais os transmitem.  Azul escolhe as ligas."
 });

@@ -163,7 +163,8 @@ var Launch = (function () {
     var g = gameOf(o);
     if (g) return go(g);
     // Not read yet: that league's today and tomorrow, or every league shown on Sports.
-    var read = lg ? Sports.readAhead([lg], 1) : new Promise(function (ok) { Sports.refresh(false, ok); });
+    var requested = lg || (/^alpine:/.test(String(o.id || '')) ? 'alpine' : '');
+    var read = requested ? Sports.readAhead([requested], 1) : new Promise(function (ok) { Sports.refresh(false, ok); });
     read.then(function () { go(gameOf(o)); }, function () { go(null); });
   }
 

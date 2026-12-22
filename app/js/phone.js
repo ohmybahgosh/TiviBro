@@ -343,13 +343,14 @@ var Phone = (function () {
        cancelled), 'follow' (a team, on or off), 'show' (a hidden score shown), 'rows' (the leagues shown and the
        rows' order, as Blue on the TV's Sports).  A team whose scores you hide comes without them, and without
        where the ball is or the shots.  Documented in docs/wiki/Phone-app-protocol.md. */
-    sports: function (a) {
+    sports: function (a, c) {
       if (typeof Sports === 'undefined') return { off: true, msg: 'Update TiviBro on the TV for Sports.' };
       function team(g, t) { var h = Sports.hidden(g); return { id: t.id || '', eid: t.eid || '', name: t.name, full: t.full, abbr: t.abbr, logo: t.logo, color: t.color, rec: t.rec, rank: t.rank || 0, score: h || g.state === 'pre' || t.score == null || g.text ? null : t.score, txt: !h && g.state !== 'pre' && g.text && t.score != null ? String(t.score) : '', mine: t.id && Teams.follows(t.id) ? 1 : 0 }; }
       function chans(g) { return Sports.channels(g).slice(0, 8).map(function (x) { return { k: x.c.k, n: Library.name(x.c), logo: Views.logoOf(x.c) || '', what: x.p ? x.p.t : x.net ? x.net + ' shows it' : '' }; }); }
       function one(g, full) {
         var cs = full ? chans(g) : chans(g).slice(0, 1);
-        return { id: g.id, lg: g.lg, league: (Sports.league(g.lg) || {}).name || '', s: g.s, tbd: g.tbd ? 1 : 0, state: g.state, detail: g.detail, hidden: Sports.hidden(g) ? 1 : 0, name: g.session ? g.name + ' · ' + I18n.t(g.session) : g.name,
+        var league = (Sports.league(g.lg) || {}).name || '', label = g.alpine ? Sports.alpineLabel(g, I18n.t) : g.session ? I18n.t(g.session) : '';
+        return { id: g.id, lg: g.lg, league: I18n.t(league), s: g.s, tbd: g.tbd ? 1 : 0, state: g.state, detail: g.detail, hidden: Sports.hidden(g) ? 1 : 0, name: label ? g.name + ' · ' + label : g.name,
           teams: g.teams.map(function (t) { return team(g, t); }), nets: g.nets, venue: g.venue, note: g.note, chans: cs, r: cs[0] && Sports.reminded(g, Library.find(cs[0].k)) ? 1 : 0,
           // Football being played: where the ball is (field.js draws it); hockey and basketball: 'rink' or 'court'.
           sit: g.sit && !Sports.hidden(g) ? g.sit : null, arena: Sports.arena(g) || '' };
@@ -362,8 +363,11 @@ var Phone = (function () {
       }
       var op = String(a.op || 'list');
       if (op === 'list') return Sports.refresh(false).then(function () {
-        return { rows: Sports.rows(function (s, v) { return I18n.t(s, v); }).map(function (r) { return { id: r.id, t: r.title, sub: r.sub, games: r.items.map(function (g) { return one(g, false); }) }; }),
-          leagues: Sports.leagues().map(function (l) { return l.name; }), all: allRows() };
+        // Refresh finishes outside the phone-language scope set by answer().
+        return inLang(c.lang, function () {
+          return { rows: Sports.rows(I18n.t).map(function (r) { return { id: r.id, t: r.title, sub: r.sub, games: r.items.map(function (g) { return one(g, false); }) }; }),
+            leagues: Sports.leagues().map(function (l) { return I18n.t(l.name); }), all: allRows() };
+        });
       });
       // op 'rows': { on: [league ids shown] } and/or { order: [row ids, first to last] }, as Blue on the TV's Sports.
       if (op === 'rows') {
@@ -376,8 +380,17 @@ var Phone = (function () {
       }
       var g = Sports.byId(String(a.id || ''));
       if (!g) throw new Error('That game isn\'t on the TV\'s Sports any more.  Pull to refresh.');
-      if (op === 'game') return Sports.summary(g).then(function (v) { var o = one(g, true); o.sum = Sports.hidden(g) ? null : v; return o; });
-      if (op === 'remind') { var c = Sports.channels(g)[0]; if (!c) throw new Error('None of the TV\'s channels has this game.'); return { on: Sports.remind(g, c.c) ? 1 : 0 }; }
+      if (op === 'game') return Sports.summary(g).then(function (v) {
+        return inLang(c.lang, function () { var o = one(g, true); o.sum = Sports.hidden(g) ? null : v; return o; });
+      });
+      if (op === 'remind') {
+        var c = Sports.channels(g)[0];
+        if (!c) throw new Error('None of the TV\'s channels has this game.');
+        if (g.alpine && (g.state !== 'pre' || g.tbd || g.s <= Date.now())) throw new Error(I18n.t('Reminders are for games that haven\'t started'));
+        var on = Sports.remind(g, c.c);
+        if (on === null) throw new Error(I18n.t('Reminders are for games that haven\'t started'));
+        return { on: on ? 1 : 0 };
+      }
       if (op === 'follow') { var id = String(a.team || ''); if (!Teams.team(id)) throw new Error('Unknown team'); Teams.follow(id, a.on !== false); if (Views.refreshLists) Views.refreshLists(true); return { on: Teams.follows(id) ? 1 : 0 }; }
       if (op === 'show') { Sports.reveal(g); return one(g, true); }
       throw new Error('Unknown request');

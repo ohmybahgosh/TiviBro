@@ -2504,5 +2504,6 @@ I18n.add('tr', {
   "Use a link starting with http:// or https://, or choose a picture.": "http:// veya https:// ile başlayan bir bağlantı kullanın ya da bir resim seçin.",
   "Use the provider's": "Sağlayıcınınkini kullan",
   "Use the provider's logo": "Sağlayıcının logosunu kullan",
-  "Your own logo": "Kendi logonuz"
+  "Your own logo": "Kendi logonuz",
+  "Schedule from FIS": "FIS takvimi"
 });

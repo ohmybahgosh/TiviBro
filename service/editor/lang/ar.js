@@ -2504,5 +2504,6 @@ I18n.add('ar', {
   "Use a link starting with http:// or https://, or choose a picture.": "استخدم رابطًا يبدأ بـ http:// أو https://، أو اختر صورة.",
   "Use the provider's": "استخدام شعار المزوّد",
   "Use the provider's logo": "استخدام شعار المزوّد الأصلي",
-  "Your own logo": "شعارك الخاص"
+  "Your own logo": "شعارك الخاص",
+  "Schedule from FIS": "الجدول من FIS"
 });

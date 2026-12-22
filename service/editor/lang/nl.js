@@ -2504,5 +2504,6 @@ I18n.add('nl', {
   "Use a link starting with http:// or https://, or choose a picture.": "Gebruik een link die begint met http:// of https://, of kies een afbeelding.",
   "Use the provider's": "Die van de provider",
   "Use the provider's logo": "Logo van de provider gebruiken",
-  "Your own logo": "Je eigen logo"
+  "Your own logo": "Je eigen logo",
+  "Schedule from FIS": "Kalender van de FIS"
 });

@@ -2510,5 +2510,6 @@ I18n.add('ru', {
   "Use a link starting with http:// or https://, or choose a picture.": "Укажите ссылку, начинающуюся с http:// или https://, или выберите картинку.",
   "Use the provider's": "Как у провайдера",
   "Use the provider's logo": "Использовать логотип провайдера",
-  "Your own logo": "Ваш собственный логотип"
+  "Your own logo": "Ваш собственный логотип",
+  "Schedule from FIS": "Календарь FIS"
 });

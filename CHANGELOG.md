@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Alpine skiing World Cup races in Sports**: turn on Alpine skiing with Blue to see the FIS schedule.  Watch, record or set a reminder when your guide has a matching broadcast.
+
 - **[All] My list's count in Movies and Shows matches the titles it shows**: a title the provider no longer lists isn't counted.
 
 - **[All] A channel the provider refuses with error 407 now says the provider isn't sending it**, instead of saying the TV can't decode it.

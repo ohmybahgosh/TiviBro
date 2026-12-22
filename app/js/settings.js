@@ -2241,7 +2241,7 @@ var Settings = (function () {
     // The sports guides, from Guide > Public guide fill-in: more days of sports networks' and teams' games.
     out = out.concat(also('guide', ['Sports guides']));
     out.push(head('Sports screen'));
-    out.push(toggle('Sports in the menu', 'A screen of today\'s games with their scores and team logos (from ESPN), your teams first, and which of your channels has each one.  Blue on it picks the leagues.',
+    out.push(toggle('Sports in the menu', 'Today\'s sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.',
       function () { return s.sportsTab !== false; }, function (v) { s.sportsTab = v; Store.saveSettings(); Views.buildTabs(); paint(); }));
     return out;
   }
