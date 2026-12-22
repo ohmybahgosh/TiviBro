@@ -17,5 +17,7 @@
     { "code": "hi", "name": "हिन्दी", "english": "Hindi", "plural": "fr" },
     { "code": "hr", "name": "Hrvatski", "english": "Croatian", "plural": "ru" },
     { "code": "uk", "name": "Українська", "english": "Ukrainian", "plural": "ru" }
-  ]
+  ],
+  "_close": "Languages TiviBro doesn't have, shown in a close one their speakers read every day instead of English: Bosnian, Serbian, Montenegrin and Serbo-Croatian in Croatian; Belarusian, Kazakh and Kyrgyz in Russian; Catalan and Galician in Spanish.",
+  "close": { "bs": "hr", "sr": "hr", "cnr": "hr", "sh": "hr", "be": "ru", "kk": "ru", "ky": "ru", "ca": "es", "gl": "es" }
 }

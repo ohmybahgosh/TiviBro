@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_sports_name">TiviBro स्पोर्ट्स</string>
+    <string name="widget_sports_description">आपकी टीमों के मैच और लाइव स्कोर।  टीवी पर देखने के लिए किसी एक पर टैप करें।</string>
+    <string name="widget_remote_name">TiviBro रिमोट</string>
+    <string name="widget_remote_description">आपकी होम स्क्रीन पर TiviBro का रिमोट: तीर, OK, आवाज़, चैनल और रंगीन बटन।</string>
+    <string name="listen_tile">TV की आवाज़</string>
+</resources>

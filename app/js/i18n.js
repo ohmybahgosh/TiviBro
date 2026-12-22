@@ -28,6 +28,8 @@ var I18n = (function () {
   // Each one's plural rule (see plural below), and the ones made from another (variant)
   var PLURAL = { 'en': 'one', 'es': 'one', 'es-ES': 'one', 'fr': 'fr', 'pt-BR': 'pt', 'pt-PT': 'pt', 'ru': 'ru', 'de': 'one', 'it': 'one', 'tr': 'one', 'pl': 'pl', 'nl': 'one', 'ar': 'ar', 'hi': 'fr', 'hr': 'ru', 'uk': 'ru' };
   var FROM = { 'es-ES': 'es', 'pt-PT': 'pt-BR' };
+  // Languages TiviBro doesn't have, shown in a close one their speakers read (i18n/langs.json close)
+  var CLOSE = { 'bs': 'hr', 'sr': 'hr', 'cnr': 'hr', 'sh': 'hr', 'be': 'ru', 'kk': 'ru', 'ky': 'ru', 'ca': 'es', 'gl': 'es' };
   // langs:end
   var dicts = {}, pats = {}, cache = {}, cacheN = 0, misses = {}, missN = 0, tv = '', tvAsked = false, listeners = [];
   var files = {}, loading = {}, keySet = null, keyPats = [];
@@ -45,15 +47,15 @@ var I18n = (function () {
   var seen = null;                 // the answer, until the TV tells us its language (changed() forgets it)
   function detected() { return seen || (seen = look()); }
   /* The language for a locale: the exact one when TiviBro has it ("es-ES": Spain's Spanish, "pt-PT"), else the
-     language ("es-MX": Spanish), else its first regional one ("pt": Brazil's Portuguese), else the language
-     as it is (one TiviBro doesn't have). */
+     language ("es-MX": Spanish), else its first regional one ("pt": Brazil's Portuguese), else a close one its
+     speakers read (CLOSE: Serbian in Croatian), else the language as it is (one TiviBro doesn't have). */
   function codeOf(loc) {
     var c = base(loc); if (!c) return '';
     var m = /^[a-z]{2,3}[-_]([a-z]{2})\b/i.exec(String(loc).trim()), full = m ? c + '-' + m[1].toUpperCase() : '';
     if (full && has(full)) return full;
     if (has(c)) return c;
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0].indexOf(c + '-') === 0 && !FROM[LANGS[i][0]]) return LANGS[i][0];
-    return c;
+    return CLOSE[c] || c;
   }
   function look() {
     var l = [tv];

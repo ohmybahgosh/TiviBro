@@ -3,7 +3,7 @@
      node scripts/i18n-langs.js            writes them
      node scripts/i18n-langs.js --check    says what is out of step, and fails (tests/unit/i18n.test.js runs it)
    Where they go:
-     app/js/i18n.js                 LANGS (code, own name, English name) and PLURAL (each one's plural rule)
+     app/js/i18n.js                 LANGS (code, own name, English name), PLURAL (each one's plural rule), FROM and CLOSE
      app/index.html                 each dictionary's file for I18n.boot, which loads only the one in use
      service/editor.js              the dictionaries the helper serves to the web editor
      service/editor/index.html      which variant loads which language first
@@ -23,7 +23,9 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const LIST = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'langs.json'), 'utf8')).langs;
+const FILE = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'langs.json'), 'utf8')), LIST = FILE.langs;
+// Languages TiviBro doesn't have, each shown in a close one it does ("sr": Croatian); see langs.json _close.
+const CLOSE = FILE.close || {};
 const PLURALS = { one: 2, fr: 2, pt: 2, ru: 3, pl: 3, ar: 6 };
 const KT = path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'app', 'tivibro', 'phone', 'I18n.kt');
 const XML = path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'xml', 'locales_config.xml');
@@ -31,6 +33,10 @@ const XML = path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'xml', 'loca
 for (const l of LIST) {
   if (!PLURALS[l.plural]) throw new Error(l.code + ': unknown plural rule ' + l.plural + ' (one of ' + Object.keys(PLURALS).join(', ') + ')');
   if (l.from && !LIST.some((x) => x.code === l.from && !x.from)) throw new Error(l.code + ': made from ' + l.from + ', which is not a language here');
+}
+for (const c in CLOSE) {
+  if (LIST.some((x) => x.code === c)) throw new Error(c + ': in close, but TiviBro has it');
+  if (!LIST.some((x) => x.code === CLOSE[c])) throw new Error(c + ': close to ' + CLOSE[c] + ', which is not a language here');
 }
 const dicts = LIST.filter((l) => l.code !== 'en');                // every file under lang/, a language before its variants
 const variants = LIST.filter((l) => l.from);
@@ -54,7 +60,9 @@ const jobs = [
       p + 'var LANGS = [' + LIST.map((l) => '[' + [l.code, l.name, l.english].map(q).join(', ') + ']').join(', ') + '];',
       p + '// Each one\'s plural rule (see plural below), and the ones made from another (variant)',
       p + 'var PLURAL = { ' + LIST.map((l) => q(l.code) + ': ' + q(l.plural)).join(', ') + ' };',
-      p + 'var FROM = { ' + variants.map((l) => q(l.code) + ': ' + q(l.from)).join(', ') + ' };'
+      p + 'var FROM = { ' + variants.map((l) => q(l.code) + ': ' + q(l.from)).join(', ') + ' };',
+      p + '// Languages TiviBro doesn\'t have, shown in a close one their speakers read (i18n/langs.json close)',
+      p + 'var CLOSE = { ' + Object.keys(CLOSE).map((c) => q(c) + ': ' + q(CLOSE[c])).join(', ') + ' };'
     ], 'app/js/i18n.js');
   }],
   // Only the language in use is loaded (I18n.boot, I18n.load): each file by name, renamed with its hash by the build.
@@ -74,7 +82,9 @@ const jobs = [
       p + '/** Languages made from another one with their own words swapped (I18n.variant in the files). */',
       p + 'val VARIANTS = mapOf(' + variants.map((l) => kq(l.code) + ' to ' + kq(l.from)).join(', ') + ')',
       p + '/** Each one\'s plural rule (see [plural]). */',
-      p + 'val PLURAL = mapOf(' + LIST.map((l) => kq(l.code) + ' to ' + kq(l.plural)).join(', ') + ')'
+      p + 'val PLURAL = mapOf(' + LIST.map((l) => kq(l.code) + ' to ' + kq(l.plural)).join(', ') + ')',
+      p + '/** Languages TiviBro doesn\'t have, shown in a close one their speakers read (i18n/langs.json close). */',
+      p + 'val CLOSE = mapOf(' + Object.keys(CLOSE).map((c) => kq(c) + ' to ' + kq(CLOSE[c])).join(', ') + ')'
     ], path.relative(ROOT, KT));
   }],
   [path.relative(ROOT, XML), () => ['<?xml version="1.0" encoding="utf-8"?>',
@@ -84,7 +94,7 @@ const jobs = [
     .concat(LIST.map((l) => '    <locale android:name="' + l.code + '" />'), ['</locale-config>', '']).join('\n')]
 ];
 
-module.exports = { LIST, PLURALS, dicts, variants };
+module.exports = { LIST, PLURALS, CLOSE, dicts, variants };
 if (require.main === module) {
 const check = process.argv.includes('--check'), stale = [];
 for (const [rel, make] of jobs) {

@@ -5,6 +5,7 @@
      node scripts/site/i18n-site.js todo de _site > t.json  what's missing in one language, to translate
      node scripts/site/i18n-site.js import de done.json     checks and adds translations ({ "English": "translation" })
      node scripts/site/i18n-site.js count _site             texts per language, done and missing
+     node scripts/site/i18n-site.js prune _site             drops texts the site no longer has from every dictionary
    scripts/site/i18n-site-fill.js fills a language with the Anthropic API.
 
    What a "text" is: a run of words with its inline markup (<b>, <a>, <code>...) between two block-level tags, so a
@@ -59,6 +60,9 @@ function scriptTexts(src, dict) {
 const INLINE = /^(a|b|strong|i|em|code|span|br|mark|small|sup|sub|kbd|abbr|u|s|wbr)$/;
 const SKIP = /^(script|style|svg|pre|code|textarea|noscript)$/;
 const ATTRS = /\s(alt|title|aria-label|placeholder)="([^"]*)"/g;
+/* A link that is a card of its own (a contributor, a video) is a block: its words are one text and the next card's
+   another, instead of one run from a card's name into the next card's link. */
+const CARD = /\sclass="[^"]*\b(thank|vcard)\b/;
 const hasWords = (s) => /[A-Za-z]{2}/.test(s.replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, ''));
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 
@@ -67,6 +71,7 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 function walk(html, onText) {
   const re = /<!--[\s\S]*?-->|<!doctype[^>]*>|<\/?([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*>/gi;
   let m, runStart = -1, depthSkip = 0, skipTag = '', last = 0;
+  const aStack = [];               // for each open <a>, whether it is a card (CARD)
   const flush = (end) => {
     if (runStart >= 0) { const raw = html.slice(runStart, end); if (hasWords(raw)) onText(runStart, end, raw); }
     runStart = -1;
@@ -85,6 +90,8 @@ function walk(html, onText) {
       }
       flush(m.index); depthSkip = 1; skipTag = tag; last = re.lastIndex; continue;
     }
+    if (tag === 'a' && !close) aStack.push(CARD.test(m[0]));
+    if (tag === 'a' && (close ? aStack.pop() : aStack[aStack.length - 1])) { flush(m.index); last = re.lastIndex; continue; }
     if (tag && INLINE.test(tag)) { if (runStart < 0 && !close) runStart = m.index; last = re.lastIndex; continue; }
     flush(m.index);
     last = re.lastIndex;
@@ -94,13 +101,43 @@ function walk(html, onText) {
 
 // Every translatable piece of a page: texts (with leading and trailing space trimmed) and attribute values.
 function pieces(html) {
-  const out = [];
-  walk(html, (a, b, raw) => { const k = norm(raw); if (k) out.push({ kind: 'text', start: a, end: b, raw, key: k }); });
+  const out = [], th = thanksSpan(html);
+  walk(html, (a, b, raw) => { const k = norm(raw); if (k && !(a >= th[0] && b <= th[1])) out.push({ kind: 'text', start: a, end: b, raw, key: k }); });
   let m; ATTRS.lastIndex = 0;
   const head = /<title>([^<]*)<\/title>|<meta (?:name|property)="(?:description|og:title|og:description|twitter:title|twitter:description)" content="([^"]*)"/g;
   while ((m = head.exec(html))) { const v = m[1] != null ? m[1] : m[2]; if (hasWords(v)) out.push({ kind: 'attr', key: norm(v) }); }
   while ((m = ATTRS.exec(html))) if (hasWords(m[2])) out.push({ kind: 'attr', key: norm(m[2]) });
   return out;
+}
+
+/* The thank-you cards (scripts/gen-thanks.js, rewritten every day): people's names stay as they are, and only their
+   counts ("3 pull requests, 1 idea or bug report") are translated, from COUNTS in the language's dictionary: for
+   each English phrase, its forms by plural category (Intl.PluralRules: one, few, many, other...), {n} the number. */
+const COUNTS = ['{n} pull requests', '{n} ideas and bug reports'];
+const COUNT_EN = [/^(\d+) pull requests?$/, /^(\d+) (?:idea or bug report|ideas and bug reports)$/];
+function thanksSpan(html) {
+  const a = html.indexOf('<div class="thanks">');
+  return a < 0 ? [-1, -1] : [a, html.indexOf('</div>', a)];
+}
+// One card's counts in a language, or null when the dictionary lacks a form (the card then stays in English).
+function countsIn(text, lang, dict) {
+  const rules = new Intl.PluralRules(lang.code);
+  const parts = text.split(', ').map((part) => {
+    for (let i = 0; i < COUNTS.length; i++) {
+      const m = COUNT_EN[i].exec(part), forms = dict[COUNTS[i]];
+      if (!m) continue;
+      const f = forms && forms[rules.select(+m[1])];
+      return f ? f.replace('{n}', m[1]) : null;
+    }
+    return null;
+  });
+  return parts.indexOf(null) >= 0 ? null : parts.join(lang.code === 'ar' ? '، ' : ', ');
+}
+function translateThanks(html, lang, dict) {
+  const th = thanksSpan(html);
+  if (th[0] < 0) return html;
+  const block = html.slice(th[0], th[1]).replace(/<small>([^<]*)<\/small>/g, (all, x) => { const v = countsIn(x, lang, dict); return v ? '<small>' + v + '</small>' : all; });
+  return html.slice(0, th[0]) + block + html.slice(th[1]);
 }
 
 // The feature list's names (site/allfeatures.js GROUPS) and its few interface words, translated as texts too.
@@ -138,6 +175,7 @@ function allKeys(root) {
   PAGES.forEach((p) => { const f = path.join(root, p); if (fs.existsSync(f)) pieces(fs.readFileSync(f, 'utf8')).forEach((x) => seen.add(x.key)); });
   features(root).keys.forEach((k) => seen.add(k));
   SCRIPT_TEXTS.forEach((k) => seen.add(k.trim()));
+  seen.add(HINT_TEXT);
   return [...seen];
 }
 
@@ -146,7 +184,8 @@ const urlIn = (lang, page) => '/' + (lang.dir ? lang.dir + '/' : '') + page.repl
 function picker(cur, page) {
   const all = [EN].concat(LANGS);
   return '<details class="lang-pick"><summary aria-label="Language">' + cur.flag + '<span class="lang-name"> ' + cur.name + '</span></summary><div class="lang-menu">' +
-    all.map((l) => '<a href="' + urlIn(l, page) + '" hreflang="' + (l.code === 'pt-BR' ? 'pt' : l.code) + '"' + (l === cur ? ' aria-current="true"' : '') + '>' + l.flag + ' ' + l.name + '</a>').join('') + '</div></details>';
+    all.map((l) => '<a href="' + urlIn(l, page) + '" hreflang="' + (l.code === 'pt-BR' ? 'pt' : l.code) + '"' + (l === cur ? ' aria-current="true"' : '') +
+      (l === EN ? ' onclick="try{localStorage.setItem(\'tivibro.langHint\',\'no\')}catch(e){}"' : '') + '>' + l.flag + ' ' + l.name + '</a>').join('') + '</div></details>';
 }
 const PICK_CSS = '<style>.links a{white-space:nowrap}@media (min-width:961px) and (max-width:1399px){.links{gap:18px}.links a[href$="/videos/"],.links a[href*="/wiki"]{display:none}}.lang-pick{position:relative;margin-left:6px}.lang-pick summary{list-style:none;cursor:pointer;font-size:20px;line-height:1;padding:6px 8px;border-radius:10px}' +
   '.lang-pick summary::-webkit-details-marker{display:none}.lang-name{display:none}.lang-pick summary:hover{background:rgba(255,255,255,.06)}' +
@@ -157,6 +196,32 @@ const PICK_CSS = '<style>.links a{white-space:nowrap}@media (min-width:961px) an
   '.lang-menu{position:static;display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:4px;box-shadow:none;min-width:0}}</style>' +
   // It closes when anything else is tapped (the menu's close button included).
   '<script>document.addEventListener("click",function(e){var d=document.querySelectorAll(".lang-pick[open]");for(var i=0;i<d.length;i++)if(!d[i].contains(e.target))d[i].open=false;});</script>';
+
+/* A visitor whose browser asks for one of the site's languages lands on the English page from a link (Reddit,
+   GitHub): the English pages offer theirs in a thin bar at the top, in that language, never a redirect (search
+   engines and people who chose English keep it).  A close language counts too (CLOSE in scripts/i18n-langs.js:
+   Serbian is offered Croatian).  "No thanks", or English picked from the menu, keeps it away in that browser. */
+const HINT_TEXT = 'Read this page in your language';
+const CLOSE_LANGS = (() => { try { return require('../i18n-langs.js').CLOSE; } catch (e) { return {}; } })();
+function hint(page) {
+  const offers = {};
+  LANGS.forEach((l) => { const d = load(l.code); if (d[HINT_TEXT]) offers[l.code] = [urlIn(l, page), d[HINT_TEXT], d['No thanks'] || 'No thanks', l.rtl ? 1 : 0]; });
+  return '<style>.lang-hint{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 16px;background:#1b2340;border-bottom:1px solid #2d3760;font:15px/1.4 Inter,system-ui,sans-serif;color:#e8ecf8}' +
+    '.lang-hint a{color:#8fb4ff;font-weight:600}.lang-hint button{background:none;border:0;color:#9aa4c4;font:inherit;cursor:pointer;text-decoration:underline}.top.scrolled .lang-hint{display:none}</style>' +
+    '<script>(function(){var O=' + JSON.stringify(offers) + ',C=' + JSON.stringify(CLOSE_LANGS) + ',K="tivibro.langHint";' +
+    'try{if(localStorage.getItem(K)==="no")return;}catch(e){}' +
+    // The browser's languages, best first: the first one the site has (exact, its base, or a close one) wins; English stops.
+    'var L=[].concat(navigator.languages||[],navigator.language||[]),o=null;' +
+    'for(var i=0;i<L.length&&!o;i++){var f=String(L[i]),b=f.split("-")[0].toLowerCase();if(b==="en")return;o=O[f]||O[b]||O[b+"-BR"]||O[C[b]];}' +
+    'if(!o)return;function show(){var d=document.createElement("div");d.className="lang-hint";if(o[3])d.dir="rtl";' +
+    'var a=document.createElement("a");a.href=o[0];a.textContent=o[1];var n=document.createElement("button");n.type="button";n.textContent=o[2];' +
+    // It sits at the top of the fixed header (hidden once the page scrolls, like the Play bar), and the page moves down by its height.
+    'var top=document.querySelector(".top")||document.body;' +
+    'n.onclick=function(){try{localStorage.setItem(K,"no");}catch(e){}d.remove();document.body.style.paddingTop="";};d.appendChild(a);d.appendChild(n);top.insertBefore(d,top.firstChild);' +
+    'if(top!==document.body)document.body.style.paddingTop=d.offsetHeight+"px";}' +
+    'if(document.body)show();else document.addEventListener("DOMContentLoaded",show);' +
+    '})();</script>';
+}
 
 /* One page in one language (or English, for its picker and alternates).  Texts are replaced from the end of the
    page backwards, so earlier positions stay right; then attributes, head tags, links, lang and the picker. */
@@ -169,6 +234,7 @@ function translatePage(html, page, lang, dict) {
       const lead = /^\s*/.exec(x.raw)[0], trail = /\s*$/.exec(x.raw)[0];
       html = html.slice(0, x.start) + lead + v + trail + html.slice(x.end);
     });
+    html = translateThanks(html, lang, dict);
     html = html.replace(ATTRS, (all, a, v) => { const tv = t(norm(v)); return tv ? ' ' + a + '="' + tv + '"' : all; })
       .replace(/<title>([^<]*)<\/title>/, (all, v) => { const tv = t(norm(v)); return tv ? '<title>' + tv + '</title>' : all; })
       .replace(/(<meta (?:name|property)="(?:description|og:title|og:description|twitter:title|twitter:description)" content=")([^"]*)"/g, (all, a, v) => { const tv = t(norm(v)); return tv ? a + tv + '"' : all; })
@@ -190,7 +256,7 @@ function translatePage(html, page, lang, dict) {
   }
   const alts = [EN].concat(LANGS).map((l) => '<link rel="alternate" hreflang="' + (l.code === 'pt-BR' ? 'pt' : l.code) + '" href="' + ORIGIN + urlIn(l, page) + '">').join('') +
     '<link rel="alternate" hreflang="x-default" href="' + ORIGIN + urlIn(EN, page) + '">';
-  html = html.replace(/<\/head>/, alts + PICK_CSS + '</head>');
+  html = html.replace(/<\/head>/, alts + PICK_CSS + (lang.dir ? '' : hint(page)) + '</head>');
   const i = html.indexOf('</nav>');
   return i >= 0 ? html.slice(0, i) + picker(lang, page) + html.slice(i) : html;
 }
@@ -232,7 +298,11 @@ if (require.main === module) {
     Object.keys(got).forEach((k) => { const why = problem(k, got[k]); if (why) bad.push(k.slice(0, 60) + ': ' + why); else { d[k] = got[k]; n++; } });
     save(a, d); console.log(n + ' added' + (bad.length ? ', ' + bad.length + ' left out:\n  ' + bad.join('\n  ') : ''));
     process.exitCode = bad.length ? 1 : 0;
-  } else { console.error('node scripts/site/i18n-site.js build|count|todo|import ...'); process.exit(1); }
+  } else if (cmd === 'prune') {
+    // Texts the site no longer has (an old wording, last month's thank-you cards) leave every dictionary.
+    const keep = new Set(allKeys(a || '_site').concat(COUNTS));
+    LANGS.forEach((l) => { const d = load(l.code), gone = Object.keys(d).filter((k) => !keep.has(k)); gone.forEach((k) => delete d[k]); save(l.code, d); console.log(l.code + ': ' + gone.length + ' gone'); });
+  } else { console.error('node scripts/site/i18n-site.js build|count|todo|import|prune ...'); process.exit(1); }
 }
 
-module.exports = { LANGS, PAGES, pieces, problem, translatePage, translateFeatures, features, allKeys, load, save, urlIn };
+module.exports = { LANGS, PAGES, COUNTS, countsIn, pieces, problem, translatePage, translateFeatures, features, allKeys, load, save, urlIn };

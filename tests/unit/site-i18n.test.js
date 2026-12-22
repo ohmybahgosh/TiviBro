@@ -38,4 +38,18 @@ assert.ok(out.indexOf('var s = "Not this"') >= 0, 'scripts untouched');
 
 const en = S.translatePage(page, 'how-to-install/index.html', { code: 'en', dir: '', flag: '🇺🇸', name: 'English' }, {});
 assert.ok(/<html lang="en"/.test(en) && en.indexOf('href="/how-to-install/"') >= 0 && /class="lang-pick"/.test(en), 'English keeps its text and links, and gets the picker');
-console.log('PASS tivibro.app in other languages: texts with their tags, checks, links, paths, lang, alternates and the picker');
+// Cards: each video's words are one text, never running into the next card's link.
+const cards = '<div><a class="vcard" href="/videos/a/"><img src="a.webp" alt=""><span>First</span><small>0:10 · One</small></a>\n<a class="vcard" href="/videos/b/"><img src="b.webp" alt=""><span>Second</span><small>0:20 · Two</small></a></div>';
+assert.deepEqual(S.pieces(cards).filter((p) => p.kind === 'text').map((p) => p.key), ['<span>First</span><small>0:10 · One</small>', '<span>Second</span><small>0:20 · Two</small>'], 'one text per card');
+// Thank-you cards: names are never texts, and the counts come in each language's plural forms.
+const thanks = '<div class="thanks"><a class="thank" href="x"><img src="a" alt=""><span><b>someone</b><small>5 pull requests, 1 idea or bug report</small></span></a></div>';
+assert.equal(S.pieces(thanks).filter((p) => p.kind === 'text').length, 0, 'no thank-you card is a text to translate');
+const ru = S.LANGS.find((l) => l.code === 'ru'), ruDict = S.load('ru');
+assert.equal(S.countsIn('5 pull requests, 1 idea or bug report', ru, ruDict), "5 pull request'ов, 1 идея или сообщение об ошибке", 'Russian plural forms');
+assert.equal(S.countsIn('3 ideas and bug reports', ru, ruDict), '3 идеи и сообщения об ошибках');
+assert.ok(S.translatePage(thanks, 'index.html', ru, ruDict).indexOf("<b>someone</b><small>5 pull request'ов") >= 0, 'the card in the page');
+S.LANGS.forEach((l) => { const d = S.load(l.code); S.COUNTS.forEach((k) => new Intl.PluralRules(l.code).resolvedOptions().pluralCategories.forEach((c) => assert.ok(d[k] && d[k][c], l.code + ' has ' + k + ' (' + c + ')'))); });
+// English pages offer the visitor's own language (or a close one) in a bar; translated pages don't.
+assert.ok(/class="lang-hint"|lang-hint/.test(en) && en.indexOf('"de":["/de/how-to-install/"') >= 0 && en.indexOf('"sr":"hr"') >= 0, 'the English page offers the visitor\'s language');
+assert.ok(out.indexOf('lang-hint') < 0, 'a translated page offers nothing');
+console.log('PASS tivibro.app in other languages: texts with their tags, cards, thank-you counts, checks, links, paths, lang, alternates, the picker and the language bar');

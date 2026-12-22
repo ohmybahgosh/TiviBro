@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_sports_name">TiviBro Sport</string>
+    <string name="widget_sports_description">Utakmice tvojih momčadi i rezultati uživo.  Dodirni jednu da je gledaš na TV-u.</string>
+    <string name="widget_remote_name">TiviBro Daljinski</string>
+    <string name="widget_remote_description">TiviBro daljinski na početnom zaslonu: strelice, OK, glasnoća, kanali i tipke u boji.</string>
+    <string name="listen_tile">Zvuk TV-a</string>
+</resources>

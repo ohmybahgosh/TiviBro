@@ -26,6 +26,8 @@ object I18n {
     val VARIANTS = mapOf("es-ES" to "es", "pt-PT" to "pt-BR")
     /** Each one's plural rule (see [plural]). */
     val PLURAL = mapOf("en" to "one", "es" to "one", "es-ES" to "one", "fr" to "fr", "pt-BR" to "pt", "pt-PT" to "pt", "ru" to "ru", "de" to "one", "it" to "one", "tr" to "one", "pl" to "pl", "nl" to "one", "ar" to "ar", "hi" to "fr", "hr" to "ru", "uk" to "ru")
+    /** Languages TiviBro doesn't have, shown in a close one their speakers read (i18n/langs.json close). */
+    val CLOSE = mapOf("bs" to "hr", "sr" to "hr", "cnr" to "hr", "sh" to "hr", "be" to "ru", "kk" to "ru", "ky" to "ru", "ca" to "es", "gl" to "es")
     // langs:end
 
     /** The language in use (a code from [LANGS]). */
@@ -33,14 +35,15 @@ object I18n {
     @Volatile private var dict: Map<String, Any> = emptyMap()
 
     /** The language for a locale, as on the TV: the exact one when TiviBro has it (es-ES, pt-PT), else the
-     *  language (es for es-MX), else its first regional one (pt-BR for pt), else English. */
+     *  language (es for es-MX), else its first regional one (pt-BR for pt), else a close one its speakers read
+     *  ([CLOSE]: Croatian for Serbian), else English. */
     fun codeFor(l: Locale): String {
         val c = l.language.lowercase()
         val full = if (l.country.isNotEmpty()) c + "-" + l.country.uppercase() else ""
         return when {
             full in LANGS -> full
             c in LANGS -> c
-            else -> LANGS.firstOrNull { it.startsWith("$c-") && it !in VARIANTS } ?: "en"
+            else -> LANGS.firstOrNull { it.startsWith("$c-") && it !in VARIANTS } ?: CLOSE[c] ?: "en"
         }
     }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_sports_name">TiviBro Спорт</string>
+    <string name="widget_sports_description">Матчі ваших команд і рахунок наживо.  Торкніться матчу, щоб дивитися його на телевізорі.</string>
+    <string name="widget_remote_name">TiviBro Пульт</string>
+    <string name="widget_remote_description">Пульт TiviBro на головному екрані: стрілки, OK, гучність, канали та кольорові кнопки.</string>
+    <string name="listen_tile">Звук ТВ</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_sports_name">TiviBro رياضة</string>
+    <string name="widget_sports_description">مباريات فرقك والنتائج المباشرة.  انقر على مباراة لمشاهدتها على التلفزيون.</string>
+    <string name="widget_remote_name">TiviBro جهاز التحكم</string>
+    <string name="widget_remote_description">جهاز تحكم TiviBro على شاشتك الرئيسية: الأسهم وOK ومستوى الصوت والقنوات والأزرار الملونة.</string>
+    <string name="listen_tile">صوت التلفزيون</string>
+</resources>
