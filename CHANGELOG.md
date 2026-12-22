@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Subtitles stay in step when Dialogue boost starts a few seconds into an episode**: the sound is converted from the start instead, so the subtitles no longer run a few seconds early (seen with Plex on an Android TV box).  A single odd reading of the box's clock no longer moves them away for a moment, and one missed answer from the helper no longer leaves the rest of the episode with late or missing lines.
 - **[All] A TV, box or phone set to a language TiviBro doesn't have yet uses a close one instead of English**: Bosnian, Serbian and Montenegrin get Croatian, Belarusian, Kazakh and Kyrgyz get Russian, and Catalan and Galician get Spanish.  Dates and times still follow the TV's own language, and Settings > Language can pick any language.
 - **[Phone app] The widgets and the TV sound tile are named in Ukrainian, Croatian, Hindi and Arabic too.**
 - **[Website] tivibro.app offers your own language**: a visitor whose browser is set to one of the site's languages gets a small bar at the top to read the page in it.  "No thanks" hides it for good in that browser.  The thank-you list's counts and the newest video and sports texts are translated in every language too.

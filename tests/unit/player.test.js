@@ -1103,6 +1103,26 @@ const pOwn = (async () => {
   ok('a seek made while the last seek is still starting restarts the converted stream there', /sound converted from 1920s/.test(starts[starts.length - 1] || ''), starts.slice(-2).join(' | '));
 })();
 
+// ---- a converted movie from its first seconds starts at 0, and one odd look of the clock changes nothing ----
+// (St. Denis Medical on an onn 4K: dialogue boost took over 3 s in, and the subtitles ran 3 s early.)
+const pEarly = (async () => {
+  const tick = () => new Promise(r => setImmediate(r));
+  const conv = { on: () => true, plan: () => Promise.resolve({ conv: { src: 'http://p/plex/k/library/parts/9/ep.mkv', fmt: 'mkv', a: 0, codec: 'eac3', channels: 6, dur: 1800 } }), link: (c) => 'http://127.0.0.1:47811/convert/k/movie.mkv?t=' + c.t,
+    ensureKey: () => Promise.resolve(), key: 'k', noAc3: () => false };
+  const f = setup({ convert: conv });
+  f.P.play({ n: 'Early', url: 'http://p/plex/k/library/parts/9/ep.mkv' }, { live: false, startAt: 3, meta: { plex: true } });
+  await tick(); await tick(); await tick();
+  const st = f.logs.filter(l => /^Start "Early"/.test(l)).pop() || '';
+  ok('a conversion asked for 3 s in starts at the beginning', /sound converted from 0s/.test(st), st);
+  const g = setup({ convert: conv });
+  g.P.play({ n: 'Odd', url: 'http://p/plex/k/library/parts/9/ep.mkv' }, { live: false, startAt: 600, meta: { plex: true } });
+  await tick(); await tick(); await tick();
+  g.video.currentTime = 600; g.feed(600, 620); g.run(1000);              // the movie's own times
+  g.video.currentTime = 2; g.run(400);                                    // one odd look
+  g.video.currentTime = 601; g.run(400);
+  ok('one odd look of a box player\'s clock leaves the subtitles where they were', g.P.position > 595 && g.P.position < 610 && !g.logs.some(l => /counts from the seek again/.test(l)), g.P.position + ' ' + g.logs.slice(-2).join(' | '));
+})();
+
 // ---- live pause's buffer plays on the HLS player even with the Player set to the TV's own (issue #180) ----
 {
   t = setup({ settings: { engine: 'native' } });
@@ -1233,7 +1253,7 @@ const pOwn = (async () => {
   ok('Plex audio: nothing in that language, none', pt(tv, { exact: true, i: 0, n: 5, lang: 'fre' }) === null);
 }
 
-Promise.all([p152, pFar, pOwn]).then(() => {
+Promise.all([p152, pFar, pOwn, pEarly]).then(() => {
   if (fail) { console.log(fail + ' player test(s) failed'); process.exit(1); }
   console.log('all player tests passed');
 });

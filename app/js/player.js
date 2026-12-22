@@ -1058,7 +1058,10 @@ var Player = (function () {
     }
     if (conv) {
       // A converted movie starts where it should be (resume, reconnect, seek): the stream begins there.
-      if (cur.startAt) { conv.t = cur.startAt; cur.startAt = 0; }
+      /* Not from the first few seconds: the TV's player can either count from the seek or show the movie's own times,
+         and from 3 s the two can't be told apart (tick), so the clock and subtitles stayed 3 s ahead (St. Denis
+         Medical on an onn 4K: dialogue boost took over 3 s in).  From the start instead. */
+      if (cur.startAt) { conv.t = cur.startAt > 5 ? cur.startAt : 0; cur.startAt = 0; }
       conv.base = conv.t || 0; conv.checked = false;
       url = Convert.link(conv);
       // On a box with its own player on, the box plays the converted stream too (its AC-3 to the receiver).
@@ -1850,10 +1853,15 @@ var Player = (function () {
        nearer where the movie was is the right one, every look. */
     else if (cur.conv && st.kind === 'native' && st.started && cur.conv.checked && cur.conv.t > 5 && t > 0 && !video.seeking && isFinite(cur.pos)) {
       var asOwn = t, asSeek = t + cur.conv.t, own = cur.conv.base === 0, gap = Math.min(20, cur.conv.t / 2);
-      if (own && Math.abs(asSeek - cur.pos) + gap < Math.abs(asOwn - cur.pos)) { cur.conv.base = cur.conv.t; video._tbOffset = cur.conv.t; Log.info('player', 'The TV player counts from the seek again (' + Math.round(t) + 's in)'); }
-      else if (!own && Math.abs(asOwn - cur.pos) + gap < Math.abs(asSeek - cur.pos)) { cur.conv.base = 0; video._tbOffset = 0; Log.info('player', 'The TV player shows the movie\'s own times now'); }
+      var flip = own ? Math.abs(asSeek - cur.pos) + gap < Math.abs(asOwn - cur.pos) : Math.abs(asOwn - cur.pos) + gap < Math.abs(asSeek - cur.pos);
+      /* Only when two looks in a row agree: one odd reading from a box's player (a rebuffer) moved the subtitles a
+         whole seek away until the next look, and they vanished and came back. */
+      cur.conv.flips = flip ? (cur.conv.flips || 0) + 1 : 0;
+      if (cur.conv.flips >= 2 && own) { cur.conv.flips = 0; cur.conv.base = cur.conv.t; video._tbOffset = cur.conv.t; Log.info('player', 'The TV player counts from the seek again (' + Math.round(t) + 's in)'); }
+      else if (cur.conv.flips >= 2) { cur.conv.flips = 0; cur.conv.base = 0; video._tbOffset = 0; Log.info('player', 'The TV player shows the movie\'s own times now'); }
     }
-    if (st.started && video.readyState > 0 && !video.seeking) cur.pos = t + base();
+    // (Not while one odd look waits for a second: cur.pos is what the next look is measured against.)
+    if (st.started && video.readyState > 0 && !video.seeking && !(cur.conv && cur.conv.flips)) cur.pos = t + base();
     /* A movie's place by the clock too: how long it has been playing since this try started there.  The TV
        player can report a time that lags far behind on a file it can't seek in precisely (issue #57: a
        resume at 3110 s reported 2828 s, and every reconnect after went back there), or stop updating it. */

@@ -585,7 +585,8 @@ var MkvSubs = (function () {
           pictures: ix.perTrackCues.filter(function (t) { return t.track.codecId === PGS_CODEC; }).map(function (t) { return t.track.number; }),
           clusters: clusterOffsets(ix) }).then(function (j) { if (!j || j.error) throw new Error(j && j.error || 'no answer'); bg.key = j.key; bg.at = Date.now(); return null; });
       } else step = post('lines', { key: bg.key, since: bg.since }).then(function (j) {
-        if (!j || j.error) { if (j && j.error === 'gone') bg.key = ''; else bg.done = true; return null; }
+        if (!j || j.error) { if (j && j.error === 'gone') bg.key = ''; else giveUp(j && j.error || 'no answer'); return null; }
+        bg.fails = 0;
         var out = [], byNum = {};
         ix.perTrackCues.forEach(function (t, k) { byNum[t.track.number] = k; });
         Object.keys(j.lines || {}).forEach(function (num) {
@@ -600,7 +601,15 @@ var MkvSubs = (function () {
         bg.seen = +j.seen || 0;
         return out;
       });
-      step.then(function (out) { bg.busy = false; if (done(out) !== false && next) bg.since = next; }, function (e) { bg.busy = false; bg.done = true; Log.warn('mkv', 'Subtitles from the helper unavailable: ' + (e && e.message)); done(null); });
+      /* A failed ask: tried again on the next round, and only after five in a row does the reader go on alone (one
+         missed answer while the box was busy converting left the rest of an episode to the reader's own late reads:
+         lines dropped out, then stopped). */
+      function giveUp(why) {
+        bg.fails = (bg.fails || 0) + 1;
+        if (bg.fails < 5) return;
+        bg.done = true; Log.warn('mkv', 'Subtitles from the helper unavailable: ' + why);
+      }
+      step.then(function (out) { bg.busy = false; if (done(out) !== false && next) bg.since = next; }, function (e) { bg.busy = false; giveUp(e && e.message); done(null); });
     },
     complete: function (rec) {
       var ix = rec.index;

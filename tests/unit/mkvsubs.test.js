@@ -642,6 +642,19 @@ ok('switching to a track mid-line reads the line still on screen (it started bef
       rec.fetched['0:150'] && rec.fetched['0:250'] && !rec.fetched['0:350'];
   })());
 
+  // One failed ask (the box busy converting) is tried again; the reader goes on alone only after five in a row.
+  ok('a failed ask to the helper is tried again, and five in a row leave the reader alone', await (async () => {
+    const oldNet = ctx.Net; let n = 0;
+    ctx.Net = { wrap: u => u, port: 47811, ctlFetch: (u) => /scan$/.test(u) ? Promise.resolve({ json: () => Promise.resolve({ key: 'k' }) }) : (n++, Promise.reject(new Error('busy'))) };
+    const rec = { size: 5e9, fetched: {}, index: { scan: false, segmentDataStart: 50, timecodeScale: 1e6, perTrackCues: [{ track: { number: 7, codecId: 'S_TEXT/UTF8' }, cues: [{ timeSec: 11, clusterPos: 100, endSec: 13 }] }] } };
+    const ask = { demand: () => 'now', timing: () => null }, once = () => new Promise(r => MkvSubs.MKV.helper(rec, 12, ask, r)).then(() => new Promise(r => setTimeout(r, 0)));
+    await once(); await once();
+    const after1 = !rec.bg.done;
+    for (let i = 0; i < 4; i++) await once();
+    ctx.Net = oldNet;
+    return after1 && n === 5 && rec.bg.done;
+  })());
+
   if (fail) { console.log(fail + ' mkvsubs test(s) failed'); process.exit(1); }
   console.log('all mkvsubs tests passed');
 })();
