@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] My list's count in Movies and Shows matches the titles it shows**: a title the provider no longer lists isn't counted.
+
 - **[All] A channel the provider refuses with error 407 now says the provider isn't sending it**, instead of saying the TV can't decode it.
 
 ## 0.6.0 (alpha 358, 2026-12-22)

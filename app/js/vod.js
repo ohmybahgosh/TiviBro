@@ -1349,7 +1349,8 @@ var Vod = (function () {
     var d = data[kind];
     if (!d) return [];
     var counts = memo(d, 'counts', function () { var n = {}; d.items.forEach(function (it) { n[it.cat] = (n[it.cat] || 0) + 1; }); return n; });
-    var mine = E().myList.filter(function (k) { return k.charAt(k.indexOf(':') + 1) === (kind === 'series' ? 's' : 'm'); }).length;
+    // My list's count is what it shows: a title the provider no longer lists isn't counted (issue #496: 3, with 1 shown).
+    var mine = byKeys(d, E().myList).length;
     var cw = continueList().length;
     var out = [];
     var codes = Object.keys(d.langs || {}).filter(Boolean);

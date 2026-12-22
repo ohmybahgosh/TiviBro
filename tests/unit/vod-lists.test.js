@@ -298,6 +298,11 @@ const SERIES = [{ series_id: 9, name: '[SE] Nocturne', cover: 'c.jpg', plot: 'p'
     const d = JSON.parse(JSON.stringify(c.Vod._test.catList().filter((x) => String(x.id) === '1')[0] || null));
     ok('a category shows the name you gave it', !!d && (d.label === 'My films' || d.name === 'My films'), JSON.stringify(d) + ' ' + JSON.stringify(c.Vod._test.catList().map((x) => [x.id, x.name, x.label])));
     delete pl.vodPrefs.names;
+    // Issue #496: My list counts only the titles it can show (one of the two marked is gone from the provider).
+    c.Store.edits.myList = ['m1', 'm99'];
+    const my = c.Vod._test.catList().find((x) => x.name === 'My list');
+    ok('My list counts what it shows (issue #496)', my && my.count === 1, JSON.stringify(my));
+    c.Store.edits.myList = [];
     c.Vod.reset(); helperTotal = 50; slims = 0;
     await c.Vod.prepare();
     ok('a list the filters hide (total > 0) is left alone', c.Vod.allItems().length === 0 && slims === 0, c.Vod.allItems().length + ' ' + slims);
