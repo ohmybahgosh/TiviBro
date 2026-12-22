@@ -72,8 +72,8 @@ global.setTimeout = realSet;
 {
   const g1 = { id: '401', lg: 'laliga', s: now + 3600e3, state: 'pre', teams: [{ full: 'Celta Vigo', name: 'Celta Vigo', loc: 'Celta Vigo', abbr: 'CEL' }, { full: 'Espanyol', name: 'Espanyol', loc: 'Espanyol', abbr: 'ESP' }] };
   const g2 = { id: '402', lg: 'nfl', s: now - 600000, state: 'in', teams: [{ full: 'Detroit Lions', name: 'Lions', loc: 'Detroit', abbr: 'DET' }, { full: 'Green Bay Packers', name: 'Packers', loc: 'Green Bay', abbr: 'GB' }] };
-  const shown = [], read = [];
-  global.Sports = { byId: id => [g2].find(g => g.id === id) || null, all: () => [g2], day: (lg, d) => lg === 'laliga' && d === 0 && read.length ? [g1] : null,
+  const race = { id: 'alpine:100', lg: 'alpine', teams: [] }, shown = [], read = [];
+  global.Sports = { byId: id => [g2].concat(read.includes('alpine') ? [race] : []).find(g => g.id === id) || null, all: () => [g2], day: (lg, d) => lg === 'laliga' && d === 0 && read.length ? [g1] : null,
     league: id => ['laliga', 'nfl'].indexOf(id) >= 0 ? { id } : null, readAhead: ids => { read.push(ids[0]); return Promise.resolve(); }, refresh: (f, cb) => cb(), title: g => g.id };
   global.SportsHub = { show: (g, watch) => { shown.push(g.id + (watch ? ':play' : '')); return true; } };
   ok('a game link: id is its main field', L.fromUri('tivibro://game/401?play=1').id === '401' && L.fromUri('tivibro://game/401?play=1').play === '1');
@@ -81,12 +81,15 @@ global.setTimeout = realSet;
   setTimeout(() => {
     ok('by ESPN id: the game\'s page', shown[0] === '402', shown);
     L.handle({ open: { action: 'game', league: 'laliga', q: 'Espanyol - Celta', play: true } });
-    setTimeout(() => {
+    setTimeout(async () => {
       ok('by league and teams, its board read first, then played', read[0] === 'laliga' && shown[1] === '401:play', { shown, read });
       L.handle({ open: { action: 'game', q: 'lions at packers' } });
       ok('by team names among the leagues shown', shown[2] === '402', shown);
       toasts.length = 0; L.handle({ open: { action: 'game', league: 'curling', q: 'x' } });
       ok('an unknown league says so', /no league curling/.test(toasts[0] || ''), toasts);
+      L.handle({ contentTarget: 'tivibro://game/alpine:100' });
+      await Promise.resolve();
+      ok('an Alpine id reads the calendar without a league selection', read[1] === 'alpine' && shown[3] === race.id, { shown, read });
       delete global.Sports; delete global.SportsHub;
     }, 50);
   }, 700);

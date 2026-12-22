@@ -1,4 +1,4 @@
-/* Sports: scores, team logos and what's on today, from ESPN's public scoreboards, tied to your own channels
+/* Sports: ESPN scoreboards and the FIS Alpine skiing calendar, tied to your own channels
    (claude/sports-hub-plan.md in the project notes).  The Sports screen (sportshub.js) draws it.
 
    ESPN's site API needs no key and answers the TV straight (CORS *).  It is unofficial and undocumented, so
@@ -39,6 +39,7 @@ var Sports = (function () {
     { id: 'bundesliga', name: 'Bundesliga', short: 'BUN', path: 'soccer/ger.1' },
     { id: 'ligue1', name: 'Ligue 1', short: 'L1', path: 'soccer/fra.1' },
     { id: 'f1', name: 'Formula 1', short: 'F1', path: 'racing/f1', race: true, team: 'f1' },
+    { id: 'alpine', name: T('Alpine skiing') },
     // Cricket: no single scoreboard, so ESPN's "header" for the sport (every series on now, see cricket()).
     { id: 'cricket', name: 'Cricket', header: 'cricket', team: 'cricket' }
   ];
@@ -74,6 +75,64 @@ var Sports = (function () {
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(t) { var d = new Date(t); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
   function dayKey(off) { return ymd(Date.now() + off * 86400e3); }
+
+  /* ---------- Alpine skiing's date-only calendar ---------- */
+  var ALPINE_READ_MS = 15 * 60000;
+  var ALPINE_ERROR = T("Alpine skiing schedule couldn't be loaded.");
+  var ALPINE_LABELS = { DH: T('Downhill'), SL: T('Slalom'), GS: T('Giant slalom'), SG: T('Super-G'),
+    AC: T('Alpine combined'), P: T('Parallel'), TE: T('Team event') };
+  var alpine = null, alpineRead = null, alpineNext = 0, alpineErr = '';
+
+  function alpineLabel(g, t) {
+    var r = g.alpine;
+    if (!r) return '';
+    t = t || (typeof I18n !== 'undefined' ? I18n.t : function (s, v) { return v ? s.replace('{x}', v.x) : s; });
+    return t(r.gender === 'M' ? T("Men's {x}") : T("Women's {x}"), { x: t(ALPINE_LABELS[r.discipline]) });
+  }
+  function localDay(t, off) {
+    var d = new Date(t);
+    return +new Date(d.getFullYear(), d.getMonth(), d.getDate() + off);
+  }
+  function alpineGame(r) {
+    var d = r.date.split('-');
+    var noon = +new Date(+d[0], +d[1] - 1, +d[2], 12);
+    return { id: 'alpine:' + r.id, lg: 'alpine', name: r.place, teams: [], nets: [], venue: '', note: '', clock: '', period: 0,
+      done: false, alpine: r, noon: noon, s: noon, tbd: true, state: 'pre', detail: '' };
+  }
+  function alpineDate(g) { return g.tbd ? g.alpine.date.replace(/-/g, '') : ymd(g.s); }
+
+  /* The helper owns calendar freshness. A successful stale reply is checked again on the same short TV interval. */
+  function loadAlpine() {
+    if (alpineRead) return alpineRead;
+    if (typeof Net === 'undefined' || !Net.port) {
+      alpineErr = T('Alpine skiing needs the network helper.');
+      return Promise.resolve(alpine);
+    }
+    if (Date.now() < alpineNext) return Promise.resolve(alpine);
+    alpineNext = Date.now() + ALPINE_READ_MS;
+    alpineRead = Net.ctlFetch('http://127.0.0.1:' + Net.port + '/sports/alpine', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error(ALPINE_ERROR);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !Array.isArray(data.races)) throw new Error(ALPINE_ERROR);
+      var byId = Object.create(null), same = alpine && data.races.length === alpine.games.length;
+      data.races.forEach(function (r) {
+        if (!r || !/^\d+$/.test(r.id) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.place || !ALPINE_LABELS[r.discipline] || !/^[MW]$/.test(r.gender)) throw new Error(ALPINE_ERROR);
+        var id = 'alpine:' + r.id, g = alpine && alpine.byId[id], p = g && g.alpine;
+        if (byId[id]) throw new Error(ALPINE_ERROR);
+        if (p && p.date === r.date && p.place === r.place && p.eventPlace === r.eventPlace && p.zone === r.zone && p.discipline === r.discipline && p.gender === r.gender) byId[id] = g;
+        else { same = false; byId[id] = alpineGame(r); }
+      });
+      if (!same) alpine = { byId: byId, games: data.races.map(function (r) { return byId['alpine:' + r.id]; }) };
+      alpineErr = '';
+    }).catch(function () {
+      alpineErr = ALPINE_ERROR;
+    }).then(function () {
+      alpineRead = null;
+      return alpine;
+    });
+    return alpineRead;
+  }
 
   /* ---------- reading ESPN ---------- */
   function num(x) { return x == null || x === '' ? null : +x; }
@@ -196,6 +255,7 @@ var Sports = (function () {
   /* Loads a league's games for a day from ESPN, kept for a while (shorter while a game is live), one load at a time
      per day. */
   function load(lg, key, force) {
+    if (lg.id === 'alpine') return loadAlpine();
     var day = (store[lg.id] || (store[lg.id] = {}))[key], now = Date.now(), today = key === dayKey(0);
     var ttl = !today ? AHEAD_MS : day && day.games.some(function (g) { return g.state === 'in'; }) ? LIVE_MS : TODAY_MS;
     if (!force && day && now - day.at < ttl) return Promise.resolve(day);
@@ -260,6 +320,7 @@ var Sports = (function () {
   function refresh(force, then) {
     var jobs = [], mine = followedLeagues();
     loaded().forEach(function (lg) {
+      if (lg.id === 'alpine') { jobs.push(loadAlpine()); return; }
       jobs.push(load(lg, dayKey(0), force), load(lg, dayKey(1), force));
       // Yesterday too: last night's finals for Recent results (and a game loaded before it started doesn't stay
       // "7:30pm" for good).  The days ahead only for your teams' leagues.
@@ -272,9 +333,16 @@ var Sports = (function () {
     return Promise.all(jobs);
   }
   function anyLive() { return all().some(function (g) { return g.state === 'in'; }); }
-  /* Every loaded game once.  ESPN's NFL scoreboard for today is the whole week, so a game can be in two days'
-     answers: the newer answer wins. */
   function all() {
+    var out = scoreboards();
+    if (alpine && leagues().indexOf(BY.alpine) >= 0) {
+      var now = Date.now(), index = alpineGuide(now);
+      alpine.games.forEach(function (g) { alpineChannels(g, now, index); out.push(g); });
+    }
+    return out;
+  }
+  /* Every loaded scoreboard game once. ESPN can include a game in two days' answers: the newer answer wins. */
+  function scoreboards() {
     var out = [], at = {}, pos = {};
     loaded().forEach(function (lg) {
       var m = store[lg.id] || {};
@@ -287,18 +355,34 @@ var Sports = (function () {
     });
     return out;
   }
-  function day(lgId, off) { var m = store[lgId] || {}, d = m[dayKey(off)]; return d ? d.games : null; }
-  function errOf(lgId) { var d = (store[lgId] || {})[dayKey(0)]; return d && d.err || ''; }
+  function day(lgId, off) {
+    if (lgId === 'alpine') {
+      if (!alpine) return null;
+      var now = Date.now(), key = ymd(localDay(now, off)), index = alpineGuide(now);
+      return alpine.games.filter(function (g) { alpineChannels(g, now, index); return alpineDate(g) === key; });
+    }
+    var m = store[lgId] || {}, d = m[dayKey(off)]; return d ? d.games : null;
+  }
+  function errOf(lgId) { if (lgId === 'alpine') return alpineErr; var d = (store[lgId] || {})[dayKey(0)]; return d && d.err || ''; }
   // Today only, for these leagues (the score bar and alerts while you watch: no days ahead).
   /* The followed teams' leagues for today and the next [days] days (watch.js, before team reminders are set): with
      no board read, ESPN couldn't rule out a replay, and a 7 AM "College Football" on FOX Sports 1 got a reminder. */
   function readAhead(ids, days) {
     var keys = []; for (var d = 0; d <= days; d++) keys.push(dayKey(d));
-    return Promise.all(ids.map(function (id) { return BY[id] ? Promise.all(keys.map(function (k) { return load(BY[id], k).catch(function () {}); })) : null; }));
+    return Promise.all(ids.map(function (id) {
+      return id === 'alpine' ? load(BY[id], keys[0]) : BY[id] ? Promise.all(keys.map(function (k) { return load(BY[id], k).catch(function () {}); })) : null;
+    }));
   }
   function refreshToday(ids, force) { return Promise.all(ids.map(function (id) { return BY[id] ? load(BY[id], dayKey(0), force) : null; })); }
   // A game again from what's loaded (the newest answer), by its id.
-  function byId(id) { var g = null; all().forEach(function (x) { if (x.id === id) g = x; }); return g; }
+  function byId(id) {
+    if (String(id).indexOf('alpine:') === 0) {
+      var race = alpine && alpine.byId[id];
+      if (race) channels(race);
+      return race || null;
+    }
+    var g = null; scoreboards().forEach(function (x) { if (x.id === id) g = x; }); return g;
+  }
 
   /* ---------- a game's page: box score by period, leaders, the standings of its division ----------
      .../summary?event=<id>: about 400 KB (it has every play), so only for the page that's open, kept a minute
@@ -306,7 +390,7 @@ var Sports = (function () {
   var sums = {};
   function summary(g, force) {
     var lg = BY[g.lg], c = sums[g.id], ttl = g.state === 'in' ? LIVE_MS : 60000;
-    if (!lg) return Promise.resolve(null);
+    if (!lg || g.alpine) return Promise.resolve(null);
     // Cricket: the card has it all (the scores, how it stands, the series); no box score by period.
     if (lg.header) return Promise.resolve({ lines: [], leaders: [], standings: [], venue: g.venue || '', city: '', none: true });
     if (lg.race) return raceStandings(lg, force);
@@ -491,7 +575,7 @@ var Sports = (function () {
     var ids = Teams.named(p.t, c.n, Teams.all(), true).map(function (x) { return x.id; });
     if (ids.length < 2) return null;
     var best = null;
-    all().forEach(function (g) {
+    scoreboards().forEach(function (g) {
       if (best || g.teams.length !== 2 || g.s < p.s - 15 * 60000 || g.s >= p.e) return;
       if (g.teams.every(function (x) { return x.id && ids.indexOf(x.id) >= 0; })) best = g;
     });
@@ -506,7 +590,7 @@ var Sports = (function () {
      Only games loaded already (refreshToday). */
   function gameOn(c) {
     if (!c) return null;
-    var now = Date.now(), list = all().filter(function (g) { return g.state === 'in' || (g.state === 'pre' && g.s < now + 15 * 60000) || (g.state === 'post' && g.s > now - 5 * 3600e3 && now - g.s < 4 * 3600e3); });
+    var now = Date.now(), list = scoreboards().filter(function (g) { return g.state === 'in' || (g.state === 'pre' && g.s < now + 15 * 60000) || (g.state === 'post' && g.s > now - 5 * 3600e3 && now - g.s < 4 * 3600e3); });
     if (!list.length) return null;
     var texts = [];
     try { var nn = typeof Epg !== 'undefined' && Epg.nowNext ? Epg.nowNext(c) : null; if (nn && nn.now) texts.push(nn.now.t); } catch (e) {}
@@ -614,7 +698,7 @@ var Sports = (function () {
   function listingChoices(c, p) {
     var lg = p && listingLeague(p.t), net = c && localNet(c);
     if (!lg || !net) return [];
-    var on = all().filter(function (g) { return g.lg === lg && g.teams.length === 2 && g.s >= p.s - 15 * 60000 && g.s < p.e && g.nets.some(function (n) { return squash(n) === net; }); });
+    var on = scoreboards().filter(function (g) { return g.lg === lg && g.teams.length === 2 && g.s >= p.s - 15 * 60000 && g.s < p.e && g.nets.some(function (n) { return squash(n) === net; }); });
     return on.length > 1 ? on : [];
   }
   /* The one game of games whose two teams a programme's description names, or null (none, or several: a description
@@ -635,7 +719,7 @@ var Sports = (function () {
   }
   // listingGame's search: the steps above, in order.
   function findListing(c, p, lg) {
-    var games = all().filter(function (g) { return g.lg === lg && g.teams.length === 2 && g.s >= p.s - 15 * 60000 && g.s < p.e; });
+    var games = scoreboards().filter(function (g) { return g.lg === lg && g.teams.length === 2 && g.s >= p.s - 15 * 60000 && g.s < p.e; });
     if (!games.length) return null;
     var mine = pinned(c, games);
     if (mine) return mine;
@@ -739,6 +823,7 @@ var Sports = (function () {
   }
   // Has ESPN's scoreboard for this league and the day of time t been read (so a team missing from it has no game then)?
   function covered(lg, t) {
+    if (lg === 'alpine') return false;
     // Cricket's header has only today: another day's empty answer says nothing.
     if (BY[lg] && BY[lg].header && ymd(t) !== dayKey(0)) return false;
     var m = store[lg]; return !!(m && m[ymd(t)]);
@@ -788,7 +873,7 @@ var Sports = (function () {
   // Every team in a game that isn't over, starting within a day and a half: id -> 1.
   function playingIds(now) {
     var ids = {};
-    all().forEach(function (g) { if (g.s < now + 36 * 3600e3 && (g.state !== 'post')) g.teams.forEach(function (t) { if (t.id) ids[t.id] = 1; }); });
+    scoreboards().forEach(function (g) { if (g.s < now + 36 * 3600e3 && (g.state !== 'post')) g.teams.forEach(function (t) { if (t.id) ids[t.id] = 1; }); });
     return ids;
   }
   // guideGames' look through the guide, kept in chanCache.
@@ -825,6 +910,10 @@ var Sports = (function () {
   /* [{ c, p, how: 'guide' | 'net' | 'league', net }] for a game, best first: the guide naming both teams, then one team at
      the right time, then the networks ESPN names.  A Favorite comes first among equals. */
   function channels(g) {
+    if (g && g.alpine) {
+      var now = Date.now();
+      return alpineChannels(g, now, alpine && alpine.byId[g.id] ? alpineGuide(now) : null);
+    }
     if (!g || typeof Library === 'undefined' || !Library.data.channels.length) return [];
     // Worked out once per game until the guide's games are looked at again (cards, the page and the score bar ask
     // many times a second).
@@ -960,7 +1049,7 @@ var Sports = (function () {
     // whole pass again (a second or more each on a TV with a big guide).
     var cc = chanCache, out = {}, now = Date.now();
     if (typeof Epg === 'undefined' || !Epg.search) return out;
-    var games = all().filter(function (g) { return SOCCER[g.lg] && g.teams.length === 2 && g.s < now + 36 * 3600e3 && (g.state !== 'post' || g.s > now - 4 * 3600e3); });
+    var games = scoreboards().filter(function (g) { return SOCCER[g.lg] && g.teams.length === 2 && g.s < now + 36 * 3600e3 && (g.state !== 'post' || g.s > now - 4 * 3600e3); });
     var sig = games.map(function (g) { return g.id; }).sort().join(',');
     if (cc && cc.soccer && cc.soccerSig === sig) return cc.soccer;
     if (cc) cc.soccerSig = sig;
@@ -983,6 +1072,167 @@ var Sports = (function () {
     if (cc) cc.soccer = out;
     return out;
   }
+  /* ---------- Alpine skiing in the guide ---------- */
+  var ALPINE_MARK = /\b(alpine skiing|alpine ski world cup|ski alpin|alpiner ski weltcup|sci alpino|esqui alpino)\b/;
+  var ALPINE_NOT = /\b(highlights|replay|review|preview|recap|training|practice|wiederholung|zusammenfassung|vorschau|entrainement|rediffusion|resume|allenamento|replica|resumen|repeticion|cross country|langlauf|ski de fond|freestyle|ski jumping|skispringen|snowboard|biathlon)\b/;
+  var ALPINE_M = /\b(men|herren|manner|hommes|messieurs|uomini|maschile|hombres)\b/;
+  var ALPINE_W = /\b(women|damen|frauen|femmes|dames|donne|femminile|mujeres)\b/;
+  var ALPINE_WORDS = Object.create(null);
+  var DISC_WORDS = { DH: 'downhill|abfahrt|descente|discesa|descenso', SG: 'super g|superg|super giant slalom|supergigante',
+    GS: 'giant slalom|riesenslalom|slalom geant|slalom gigante', SL: 'slalom|torlauf|slalom especial',
+    AC: 'alpine combined|alpine kombination|combine alpin|combinata alpina', P: 'parallel slalom|parallelslalom|slalom parallele|slalom parallelo',
+    TE: 'team event|team parallel|mannschaftswettbewerb|gara a squadre' };
+  Object.keys(DISC_WORDS).forEach(function (d) {
+    DISC_WORDS[d].split('|').forEach(function (w) { ALPINE_WORDS[w] = d; });
+  });
+  var ALPINE_DISC = new RegExp('\\b(' + Object.keys(ALPINE_WORDS).sort(function (a, b) { return b.length - a.length; }).join('|') + ')\\b', 'g');
+  var ALPINE_VENUES = [['val gardena', 'groden', 'saslong'], ['kitzbuhel', 'hahnenkamm']];
+  var ALPINE_GUIDE_MS = 15000, alpineIndex = null, alpineRedraw = 0;
+
+  function german(s) { return s.replace(/([aou])e/g, '$1'); }
+  function venueKeys(r) {
+    var out = [];
+    function add(s) { if (s && out.indexOf(s) < 0) out.push(s); }
+    [r.place, r.eventPlace].forEach(function (place) {
+      if (!place) return;
+      [place].concat(place.split(/\/|\s+[-–—]\s+/)).forEach(function (part) {
+        var k = snorm(part).trim(); add(k); add(german(k));
+      });
+    });
+    var src = ' ' + out.join('  ') + ' ';
+    ALPINE_VENUES.forEach(function (l) { if (names(src, l)) l.forEach(add); });
+    return out;
+  }
+  // Longer alternatives consume the slalom in Giant Slalom; two different disciplines are not a race title.
+  function alpineText(text) {
+    var n = snorm(text), d = '', hit;
+    if (ALPINE_NOT.test(n)) return null;
+    ALPINE_DISC.lastIndex = 0;
+    while ((hit = ALPINE_DISC.exec(n))) {
+      var x = ALPINE_WORDS[hit[0]];
+      if (d && d !== x) return null;
+      d = x;
+    }
+    var m = ALPINE_M.test(n), w = ALPINE_W.test(n);
+    return m && w ? null : { text: n, d: d, gender: m ? 'M' : w ? 'W' : '', alpine: ALPINE_MARK.test(n) };
+  }
+  function venueDate(fmt, time) {
+    if (fmt) {
+      try {
+        var p = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(fmt.format(time));
+        if (p) return { date: p[3] + '-' + p[1] + '-' + p[2], exact: true };
+      } catch (e) { /* Older TVs can't format every venue timezone. */ }
+    }
+    var dt = new Date(time);
+    return { date: dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()), exact: false };
+  }
+  function alpineFormat(zone) {
+    if (!zone || typeof Intl === 'undefined' || !Intl.DateTimeFormat) return null;
+    try { return new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }); }
+    catch (e) { return null; }
+  }
+  /* Index venue dates once. Descriptions can fill in a race title, never turn a generic title into a race. */
+  function alpineFinder(games) {
+    var zones = Object.create(null), venues = Object.create(null), titles = Object.create(null), count = 0;
+    games.forEach(function (g) {
+      var r = g.alpine, key = r.zone || '', z = zones[key] || (zones[key] = { fmt: alpineFormat(key), dates: Object.create(null) });
+      var keys = venueKeys(r);
+      keys.forEach(function (k) { venues[k] = true; });
+      (z.dates[r.date] || (z.dates[r.date] = [])).push({ g: g, keys: keys });
+    });
+    var byZone = Object.keys(zones).map(function (k) { return zones[k]; }), places = Object.keys(venues);
+    function venueHits(info) {
+      var text = info.text, short = german(text);
+      return places.filter(function (k) { var w = ' ' + k + ' '; return text.indexOf(w) >= 0 || short.indexOf(w) >= 0; });
+    }
+    return function find(p) {
+      if (p.rp || !p.t) return null;
+      var title = titles[p.t];
+      if (title === undefined) {
+        title = alpineText(p.t);
+        if (title && (title.d || title.alpine)) title.places = venueHits(title); else title = null;
+        if (count < 8192) { titles[p.t] = title; count++; }
+      }
+      if (!title) return null;
+      var desc = p.d ? alpineText(p.d) : null;
+      if (p.d && (!desc || (title.d && desc.d && title.d !== desc.d) || (title.gender && desc.gender && title.gender !== desc.gender))) return null;
+      var d = title.d || (desc && desc.d), gender = title.gender || (desc && desc.gender);
+      var more = desc && venueHits(desc), place = title.places.length ? title.places : more;
+      if (!place || !place.length) return null;
+      var found = null;
+      for (var i = 0; i < byZone.length; i++) {
+        var z = byZone[i], day = venueDate(z.fmt, p.s), candidates = z.dates[day.date];
+        if (!candidates || (!day.exact && (!d || !gender))) continue;
+        for (var j = 0; j < candidates.length; j++) {
+          var q = candidates[j], r = q.g.alpine;
+          if ((d && d !== r.discipline) || (gender && gender !== r.gender) ||
+              !q.keys.some(function (k) { return place.indexOf(k) >= 0; }) ||
+              (more && more.length && more !== place && !q.keys.some(function (k) { return more.indexOf(k) >= 0; }))) continue;
+          if (found) return null;
+          found = q.g;
+        }
+      }
+      return found && { id: found.id, rank: title.d ? 0 : 1 };
+    };
+  }
+  function alpineLater(now) {
+    if (alpineRedraw) return;
+    alpineRedraw = setTimeout(function () { alpineRedraw = 0; changed(); }, Math.max(0, alpineIndex.at + ALPINE_GUIDE_MS - now));
+  }
+  if (typeof Epg !== 'undefined' && Epg.onUpdate) Epg.onUpdate(function () {
+    if (alpineIndex) { alpineIndex.dirty = true; alpineLater(Date.now()); }
+  });
+  /* One pass over loaded guide data and dated event channels, shared by every Alpine card and detail page. */
+  function alpineGuide(now) {
+    var cs = typeof Library !== 'undefined' && Library.data.channels;
+    if (!alpine || !alpine.games.length || !cs || !cs.length) return null;
+    var day = ymd(now), same = alpineIndex && alpineIndex.calendar === alpine && alpineIndex.channels === cs && alpineIndex.day === day;
+    if (same && !alpineIndex.dirty) return alpineIndex.map;
+    if (alpineIndex && now - alpineIndex.at < ALPINE_GUIDE_MS) { alpineLater(now); return same ? alpineIndex.map : null; }
+    var map = Object.create(null), from = localDay(now, -1), to = localDay(now, 8);
+    alpineIndex = { calendar: alpine, channels: cs, day: day, at: now, map: map, dirty: false };
+    // Two extra dates allow for viewer and venue zones on opposite sides of the date line.
+    var first = ymd(localDay(now, -3)), last = ymd(localDay(now, 10));
+    if (!alpine.games.some(function (g) { var d = g.alpine.date.replace(/-/g, ''); return d >= first && d <= last; })) return map;
+    var find = alpineFinder(alpine.games);
+    function add(c, p, x) {
+      if (c && x) (map[x.id] || (map[x.id] = [])).push({ c: c, p: p, how: 'guide', net: '', r: x.rank });
+    }
+    if (typeof Epg !== 'undefined' && Epg.during) Epg.during(from, to, function (key, p) {
+      var x = find(p); if (x) add(chanOf(key), p, x);
+    });
+    if (typeof Events !== 'undefined' && Events.of && (!Events.onAny || Events.onAny())) cs.forEach(function (c) {
+      var ev = Events.of(c);
+      if (!ev || ev.guess || ev.start >= to || ev.end <= from || ev.end <= ev.start) return;
+      var p = { s: ev.start, e: ev.end, t: ev.title, ev: 1 };
+      add(c, p, find(p));
+    });
+    return map;
+  }
+  /* An airing is not a live score. Keep one valid listing per visible channel, and never mix now with later. */
+  function alpineChannels(g, now, index) {
+    var matches = index && index[g.id];
+    if (!matches) { g.s = g.noon; g.tbd = true; g.state = 'pre'; g.alpineEnded = false; return []; }
+    var picks = Object.create(null), aired = null, on = false;
+    matches.forEach(function (x) {
+      if (!shown(x.c)) return;
+      if (x.p.e <= now) { if (!aired || x.p.s > aired.s) aired = x.p; return; }
+      var old = picks[x.c.k];
+      if (!old || x.p.s < old.p.s || (x.p.s === old.p.s && !x.p.ev && old.p.ev)) picks[x.c.k] = x;
+      if (x.p.s <= now) on = true;
+    });
+    var tier = langTiers(), out = Object.keys(picks).map(function (k) { return picks[k]; }).filter(function (x) { return !on || x.p.s <= now; }).map(function (x) {
+      return { c: x.c, p: x.p, how: x.how, net: x.net, r: x.r - (Library.isFav && Library.isFav(x.c.k) ? 0.5 : 0) };
+    });
+    out.sort(function (a, b) { return Math.ceil(a.r) - Math.ceil(b.r) || tier(a.c) - tier(b.c) || a.r - b.r || (a.c.num || 9e9) - (b.c.num || 9e9); });
+    var p = out.length ? out[0].p : aired;
+    g.alpineEnded = !out.length && !!aired;
+    g.s = p ? p.s : g.noon;
+    g.tbd = !p;
+    g.state = on ? 'in' : 'pre';
+    return out;
+  }
+
   /* ---------- a programme naming only the league ----------
      A channel abroad often lists a game by its league alone: "NFL: Sunday Night Football", "NHL Live", "Bundesliga:
      Konferenz", "LALIGA EA SPORTS" (discussion #414).  Such a programme on at a game's time may be that game, or the
@@ -994,7 +1244,7 @@ var Sports = (function () {
   function leagueGuide() {
     var cc = chanCache, out = {}, now = Date.now();
     if (typeof Epg === 'undefined' || !Epg.search) return out;
-    var want = {}; all().forEach(function (g) { if (g.teams.length === 2 && g.state !== 'post') want[g.lg] = 1; });
+    var want = {}; scoreboards().forEach(function (g) { if (g.teams.length === 2 && g.state !== 'post') want[g.lg] = 1; });
     // Looked for again only when the leagues with games to come change, not with every board read.
     var sig = Object.keys(want).sort().join(',');
     if (cc && cc.byLeague && cc.byLeagueSig === sig) return cc.byLeague;
@@ -1091,7 +1341,7 @@ var Sports = (function () {
     var my = every.filter(function (g) { if (seen[g.id] || !follows(g)) return false; seen[g.id] = 1; return g.state === 'pre' ? g.s > now - 6 * 3600e3 && g.s < now + WEEK : g.state === 'in'; }).sort(order).slice(0, 14);
     if (my.length) out.push({ id: 'mine', title: t('My teams'), sub: t('on now first, then what\'s next'), items: my });
     seen = {};
-    var live = every.filter(function (g) { if (seen[g.id] || g.state !== 'in') return false; seen[g.id] = 1; return BY[g.lg] && leagues().indexOf(BY[g.lg]) >= 0 || follows(g); }).sort(order);
+    var live = every.filter(function (g) { if (g.alpine || seen[g.id] || g.state !== 'in') return false; seen[g.id] = 1; return BY[g.lg] && leagues().indexOf(BY[g.lg]) >= 0 || follows(g); }).sort(order);
     if (live.length) out.push({ id: 'live', title: t('Live now'), sub: live.length === 1 ? t('1 game') : t('{n} games', { n: live.length }), items: live });
     // Your teams' finals of the last four days, the newest first.
     seen = {};
@@ -1099,6 +1349,12 @@ var Sports = (function () {
       .sort(function (a, b) { return b.s - a.s; }).slice(0, 20);
     if (recent.length) out.push({ id: 'recent', title: t('Recent results'), sub: t('your teams\' final scores'), items: recent });
     leagues().forEach(function (lg) {
+      if (lg.id === 'alpine') {
+        var from = ymd(now), to = ymd(localDay(now, AHEAD_DAYS));
+        var races = every.filter(function (g) { var d = g.alpine && !g.alpineEnded && alpineDate(g); return d && d >= from && d <= to; }).sort(order);
+        if (races.length) out.push({ id: 'lg:alpine', title: t(lg.name), sub: t('Schedule from FIS') + '  ·  fis-ski.com', items: races });
+        return;
+      }
       // ESPN's scoreboard for a league out of season answers with its last game (MLB in November: the World
       // Series).  Only games from the last day and a half and later count, so such a league has no row.
       var fresh = function (l) { return l && l.filter(function (g) { return g.s > now - 36 * 3600e3; }); };
@@ -1129,10 +1385,16 @@ var Sports = (function () {
   // A reminder for a game, on a channel: set or cancelled (true: set now).
   function reminded(g, c) { return (Store.edits.reminders || []).some(function (r) { return r.k === c.k && Math.abs(r.s - g.s) < 60000; }); }
   function remind(g, c) {
-    var rem = Store.edits.reminders, i = rem.findIndex(function (r) { return r.k === c.k && Math.abs(r.s - g.s) < 60000; }), on = i < 0;
+    var s = g.s, e = s + 3 * 3600e3;
+    if (g.alpine) {
+      var x = channels(g).filter(function (x) { return x.c.k === c.k; })[0];
+      if (!x || g.state !== 'pre' || g.tbd || x.p.s <= Date.now()) return null;
+      s = x.p.s; e = x.p.e;
+    }
+    var rem = Store.edits.reminders, i = rem.findIndex(function (r) { return r.k === c.k && Math.abs(r.s - s) < 60000; }), on = i < 0;
     if (!on) rem.splice(i, 1);
     // Not "team:" (My teams' own reminders, taken away when those are switched off): one you set yourself.
-    else { rem.push({ k: c.k, s: g.s, e: g.s + 3 * 3600e3, t: title(g) }); if (typeof Log !== 'undefined') Log.info('remind', 'Reminder set: ' + title(g) + ' (Sports)'); }
+    else { rem.push({ k: c.k, s: s, e: e, t: title(g) }); if (typeof Log !== 'undefined') Log.info('remind', 'Reminder set: ' + title(g) + ' (Sports)'); }
     Store.saveEdits();
     if (typeof Remind !== 'undefined' && Remind.sync) Remind.sync(true);
     return on;
@@ -1141,10 +1403,10 @@ var Sports = (function () {
   function changed() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
   function onChange(f) { listeners.push(f); }
   // "Lions at Packers" (the guide's and reminders' way of naming a game); a race weekend's "Qatar Grand Prix: Qualifying".
-  function title(g) { return g.teams.length === 2 ? g.teams[0].name + ' at ' + g.teams[1].name : g.session ? g.name + ': ' + g.session : g.name; }
+  function title(g) { return g.alpine ? g.name + ' · ' + alpineLabel(g) : g.teams.length === 2 ? g.teams[0].name + ' at ' + g.teams[1].name : g.session ? g.name + ': ' + g.session : g.name; }
 
   return { _langTiers: langTiers, darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
-    LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf,
+    LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf, alpineLabel: alpineLabel,
     channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();
 if (typeof module !== 'undefined') module.exports = Sports;

@@ -2098,7 +2098,6 @@ I18n.add('ru', {
   // Added in alpha 203: the texts still in English, and Load a subtitle file.
   "3.  Public fill-in, only for channels nothing else covers: epg.pw, iptv-epg.org, epgshare01, and the Pluto TV, Samsung TV Plus, Plex and Roku guides from i.mjh.nz for their channels.": "3.  Общедоступные гиды, только для каналов, которые ничто другое не покрывает: epg.pw, iptv-epg.org, epgshare01 и гиды Pluto TV, Samsung TV Plus, Plex и Roku с i.mjh.nz для их каналов.",
   "A close game near the end asks whether to switch to it, and a final score says so, wherever you are in TiviBro.  Never for the game you're watching.": "Напряжённая игра под конец спрашивает, переключиться ли на неё, а итоговый счёт сообщается, где бы вы ни были в TiviBro.  Никогда для игры, которую вы смотрите.",
-  "A screen of today's games with their scores and team logos (from ESPN), your teams first, and which of your channels has each one.  Blue on it picks the leagues.": "Экран сегодняшних игр со счётом и логотипами команд (из ESPN), сначала ваши команды, и на каком из ваших каналов каждая игра.  Синяя кнопка на нём выбирает лиги.",
   "A shared folder on a PC, a NAS or a router: its name and a login": "Общая папка на ПК, NAS или роутере: её имя и логин",
   "A team's scores stay hidden in Sports, the corner while you watch and alerts.  On a game's page, Show the score shows that one.": "Счёт команды скрыт в Спорте, в углу во время просмотра и в уведомлениях.  На странице игры «Показать счёт» показывает его.",
   "Add a Windows or network share (SMB)": "Добавить общую папку Windows или сети (SMB)",
@@ -2279,7 +2278,6 @@ I18n.add('ru', {
   "Away": "В гостях",
   "Back  close": "Назад  закрыть",
   "Back  {x}": "Назад  {x}",
-  "Blue picks the leagues.  Scores come from ESPN.": "Синяя кнопка выбирает лиги.  Счёт берётся из ESPN.",
   "Buffering  {n}%": "Буферизация  {n}%",
   "Cancel the reminder": "Отменить напоминание",
   "Channel, movie, show, team or name": "Канал, фильм, сериал, команда или имя",
@@ -4146,5 +4144,20 @@ I18n.add('ru', {
   "TV keyboard": "Клавиатура телевизора",
   "Type 3 letters or more": "Введите 3 буквы или больше",
   "A server away from home that keeps stopping to load goes down a quality at once, and its next titles start there for a few hours.  Off: it stays at the quality above, and the lower one is only offered.": "Сервер не дома, который постоянно останавливается на загрузку, сразу снижает качество на ступень, и его следующие видео несколько часов начинаются так же.  Выключено: качество остаётся указанным выше, а более низкое только предлагается.",
-  "Lower the quality by itself": "Снижать качество автоматически"
+  "Lower the quality by itself": "Снижать качество автоматически",
+  "Alpine skiing": "Горнолыжный спорт",
+  "Downhill": "Скоростной спуск",
+  "Slalom": "Слалом",
+  "Giant slalom": "Гигантский слалом",
+  "Super-G": "Супергигант",
+  "Alpine combined": "Горнолыжная комбинация",
+  "Parallel": "Параллельная гонка",
+  "Team event": "Командные соревнования",
+  "Men's {x}": "{x} (мужчины)",
+  "Women's {x}": "{x} (женщины)",
+  "Schedule from FIS": "Календарь FIS",
+  "Alpine skiing needs the network helper.": "Для горнолыжного спорта нужен сетевой помощник.",
+  "Alpine skiing schedule couldn't be loaded.": "Не удалось загрузить календарь горнолыжных соревнований.",
+  "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Синяя кнопка выбирает лиги.  Счёт берётся из ESPN.  Календарь горнолыжных соревнований предоставляет FIS.",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Спорт сегодня: счёт от ESPN и календарь горнолыжных соревнований от FIS.  Узнайте, какие из ваших каналов показывают эти соревнования.  Синяя кнопка выбирает лиги."
 });

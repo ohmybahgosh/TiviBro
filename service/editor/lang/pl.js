@@ -2504,5 +2504,6 @@ I18n.add('pl', {
   "Use a link starting with http:// or https://, or choose a picture.": "Użyj linku zaczynającego się od http:// lub https://, albo wybierz obraz.",
   "Use the provider's": "Użyj dostawcy",
   "Use the provider's logo": "Użyj logo dostawcy",
-  "Your own logo": "Twoje własne logo"
+  "Your own logo": "Twoje własne logo",
+  "Schedule from FIS": "Kalendarz FIS"
 });

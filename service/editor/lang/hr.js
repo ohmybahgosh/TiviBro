@@ -2504,5 +2504,6 @@ I18n.add('hr', {
   "Use a link starting with http:// or https://, or choose a picture.": "Upotrijebi poveznicu koja počinje s http:// ili https://, ili odaberi sliku.",
   "Use the provider's": "Kao kod pružatelja",
   "Use the provider's logo": "Koristi logo pružatelja",
-  "Your own logo": "Tvoj vlastiti logo"
+  "Your own logo": "Tvoj vlastiti logo",
+  "Schedule from FIS": "Kalendar FIS-a"
 });

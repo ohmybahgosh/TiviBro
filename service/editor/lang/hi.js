@@ -2504,5 +2504,6 @@ I18n.add('hi', {
   "Use a link starting with http:// or https://, or choose a picture.": "http:// या https:// से शुरू होने वाला लिंक दें, या कोई तस्वीर चुनें।",
   "Use the provider's": "प्रोवाइडर वाला इस्तेमाल करें",
   "Use the provider's logo": "प्रोवाइडर का लोगो इस्तेमाल करें",
-  "Your own logo": "आपका अपना लोगो"
+  "Your own logo": "आपका अपना लोगो",
+  "Schedule from FIS": "FIS की समय-सारणी"
 });

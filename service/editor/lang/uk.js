@@ -2504,5 +2504,6 @@ I18n.add('uk', {
   "Use a link starting with http:// or https://, or choose a picture.": "Укажіть посилання, що починається з http:// або https://, або виберіть зображення.",
   "Use the provider's": "Як у провайдера",
   "Use the provider's logo": "Використати логотип провайдера",
-  "Your own logo": "Ваш власний логотип"
+  "Your own logo": "Ваш власний логотип",
+  "Schedule from FIS": "Календар FIS"
 });

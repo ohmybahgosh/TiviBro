@@ -178,6 +178,30 @@ if (process.env.MOCK_EVENTS) {
 }
 const sched = new Map(streams.filter(s => s.stream_id < 100000 || s.epg_channel_id).map(s => [s.stream_id, schedule(s)]));
 
+/* MOCK_ALPINE=1: a current race, its replay on a different channel, and a future broadcast. The test calendar
+   uses the start times in the same venue zone, so midnight and summer time don't desync the guide and feed. */
+function alpineSchedule() {
+  const minute = 60000, day = 1440 * minute, now = Math.floor(Date.now() / minute) * minute;
+  const on = { s: now - 15 * minute, e: now + 45 * minute, t: 'Ski alpin: Abfahrt Herren – Kitzbühel', d: 'World Cup downhill from Kitzbühel.' };
+  const replay = { ...on, t: on.t + ' – Wiederholung' };
+  const next = { s: now + 26 * 60 * minute, e: now + 27 * 60 * minute, t: 'Ski alpin: Slalom Herren – Schladming', d: 'World Cup slalom from Schladming.' };
+  function replace(name, programmes) {
+    const id = streams.find(s => s.name === name).stream_id;
+    const other = sched.get(id).filter(p => !programmes.some(x => p.s < x.e && p.e > x.s));
+    sched.set(id, other.concat(programmes).sort((a, b) => a.s - b.s));
+  }
+  replace('US| Summit Sports 1 FHD', [on, next]);
+  replace('US| Summit Sports 2 FHD', [replay]);
+  const zone = 'Europe/Vienna', fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  function race(id, when, place, discipline, gender) {
+    const [m, d, y] = fmt.format(when).split('/');
+    return { id, date: `${y}-${m}-${d}`, place, eventPlace: place, zone, discipline, gender };
+  }
+  return { races: [race('601', on.s, 'Kitzbühel', 'DH', 'M'), race('602', next.s, 'Schladming', 'SL', 'M'),
+    race('603', now + 3 * day, "Cortina d'Ampezzo", 'SG', 'W')], on: on.s, next: next.s, end: next.e };
+}
+const alpine = process.env.MOCK_ALPINE ? alpineSchedule() : null;
+
 /* ---------- artwork ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function logo(ch) {
@@ -420,6 +444,7 @@ const server = http.createServer((req, res) => {
   if (p === '/last-followup') return send(res, 200, lastFollowup || {});
   // A guide that starts and never finishes (tests/soak/guide-memory.js: the app closing mid-load).
   if (p === '/stall.xml') { res.writeHead(200, { 'Content-Type': 'application/xml', 'Access-Control-Allow-Origin': '*' }); res.write('<?xml version="1.0"?><tv>'); return; }
+  if (p === '/mock/alpine' && alpine) return send(res, 200, alpine);
   if (p === '/xmltv.php' || p === '/guide.xml') return send(res, 200, BIG ? (xmlCache = xmlCache || xmltv()) : xmltv(), 'application/xml');
   // A zipped guide file, labelled the way many guide hosts do (no Content-Encoding): the helper unzips it.
   if (p === '/guide.xml.gz') return send(res, 200, require('zlib').gzipSync(BIG ? (xmlCache = xmlCache || xmltv()) : xmltv()), 'application/octet-stream');
