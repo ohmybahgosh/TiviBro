@@ -4,15 +4,17 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 364, 2026-12-22)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 364
+
 - **[All] A game's channels in Sports no longer include other games of the league**: a bare "NHL Hockey" listing, a pregame show or "No Game Scheduled" isn't offered when the guide names the game or another game of the league starts then.
 
 - **[All] Catch-up works on channels without a guide**: **Catch-up…** lists the days your provider keeps, then the hours, and plays from there.  **OK** on a past time in the guide does the same.
 
-## 0.6.0 (alpha 363, 2026-12-22)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 363
+### In alpha 363
 
 - **[All] A movie whose picture is 10-bit H.264 says so** when the TV refuses it, instead of trying the audio converter, which can't help with the picture.
 
