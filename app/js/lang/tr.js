@@ -4100,5 +4100,6 @@ I18n.add('tr', {
   "in a hidden group": "gizli bir grupta",
   "In a hidden group": "Gizli bir grupta",
   "Show the group": "Grubu göster",
-  "Shown again in your lists": "Listelerinizde yeniden"
+  "Shown again in your lists": "Listelerinizde yeniden",
+  "Number {x} of {y} in your playlists": "Oynatma listelerinizde {y} içinde {x}. sırada"
 });

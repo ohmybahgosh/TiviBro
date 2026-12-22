@@ -4,6 +4,11 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Trailers and details found for provider movie names in fields**: a name like "Undefeatable | 1993 | TR-ENG" is looked up as Undefeatable (1993).
+
+- **[All] Put your playlists in the order you want**: a playlist's page in Settings > Playlists and accounts has **Move up** and **Move down**, on the TV, in the phone app and in the web editor.
+- **[Android TV] A DASH channel that stalls no longer stops with an error** ("eng.recover is not a function").
+
 - **[All] Alpine skiing finds races on channels in hidden groups**: when only channels in groups you keep hidden show a race, the card names them, the race's page lists them to watch, record or set a reminder, and **Show the group** brings the group back into your lists.  Alpine skiing has its own icon too.
 - **[All] Turning on Alpine skiing is quicker on TVs with big guides**: only titles that could be a race are read in full.
 

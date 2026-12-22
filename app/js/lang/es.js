@@ -4164,5 +4164,6 @@ I18n.add('es', {
   "in a hidden group": "en un grupo oculto",
   "In a hidden group": "En un grupo oculto",
   "Show the group": "Mostrar el grupo",
-  "Shown again in your lists": "Otra vez en tus listas"
+  "Shown again in your lists": "Otra vez en tus listas",
+  "Number {x} of {y} in your playlists": "Número {x} de {y} en tus listas"
 });

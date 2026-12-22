@@ -3330,5 +3330,6 @@ I18n.add('fr', {
   "in a hidden group": "dans un groupe masqué",
   "In a hidden group": "Dans un groupe masqué",
   "Show the group": "Afficher le groupe",
-  "Shown again in your lists": "De nouveau dans vos listes"
+  "Shown again in your lists": "De nouveau dans vos listes",
+  "Number {x} of {y} in your playlists": "Numéro {x} sur {y} dans vos playlists"
 });

@@ -298,6 +298,10 @@ const SERIES = [{ series_id: 9, name: '[SE] Nocturne', cover: 'c.jpg', plot: 'p'
     const d = JSON.parse(JSON.stringify(c.Vod._test.catList().filter((x) => String(x.id) === '1')[0] || null));
     ok('a category shows the name you gave it', !!d && (d.label === 'My films' || d.name === 'My films'), JSON.stringify(d) + ' ' + JSON.stringify(c.Vod._test.catList().map((x) => [x.id, x.name, x.label])));
     delete pl.vodPrefs.names;
+    // Issue #499 (ich0x): a name in fields is asked of TMDB as its title and year.
+    const pt = (n) => { const r = c.Vod._test.provTitle(n); return r.t + '|' + r.y; };
+    ok('provider names in fields: title and year for TMDB', pt('Undefeatable | 1993 | TR-ENG') === 'Undefeatable|1993' && pt('EN - Elf (2003) [4K]') === 'Elf|2003' && pt('1917 | 2019 | EN') === '1917|2019' && pt('TR | Kurtlar Vadisi | 2006') === 'Kurtlar Vadisi|2006' && pt('Heat') === 'Heat|',
+      [pt('Undefeatable | 1993 | TR-ENG'), pt('EN - Elf (2003) [4K]'), pt('1917 | 2019 | EN'), pt('TR | Kurtlar Vadisi | 2006'), pt('Heat')].join(' / '));
     // Issue #496: My list counts only the titles it can show (one of the two marked is gone from the provider).
     c.Store.edits.myList = ['m1', 'm99'];
     const my = c.Vod._test.catList().find((x) => x.name === 'My list');

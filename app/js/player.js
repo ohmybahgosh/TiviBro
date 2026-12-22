@@ -2135,7 +2135,7 @@ var Player = (function () {
           freezes[fk] = []; return reconnect(myToken, 'The picture keeps freezing on this channel, reconnecting');
         }
         Log.warn('player', froze + '; nudging the decoder');
-        st.nudged = 1; video.currentTime = t + 0.1; if (eng) eng.recover(); st.lastMove = now; return;
+        st.nudged = 1; video.currentTime = t + 0.1; if (eng && eng.recover) eng.recover(); st.lastMove = now; return;   // (the DASH engine has no recover: issue #498)
       }
       st.nudged = 0;
       reconnect(myToken, 'Picture froze, reconnecting');

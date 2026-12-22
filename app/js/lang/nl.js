@@ -4100,5 +4100,6 @@ I18n.add('nl', {
   "in a hidden group": "in een verborgen groep",
   "In a hidden group": "In een verborgen groep",
   "Show the group": "Groep tonen",
-  "Shown again in your lists": "Weer in je lijsten"
+  "Shown again in your lists": "Weer in je lijsten",
+  "Number {x} of {y} in your playlists": "Nummer {x} van {y} in je playlists"
 });

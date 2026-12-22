@@ -4673,5 +4673,6 @@ I18n.add('pt-BR', {
   "in a hidden group": "em um grupo oculto",
   "In a hidden group": "Em um grupo oculto",
   "Show the group": "Mostrar o grupo",
-  "Shown again in your lists": "De novo nas suas listas"
+  "Shown again in your lists": "De novo nas suas listas",
+  "Number {x} of {y} in your playlists": "Número {x} de {y} nas suas playlists"
 });

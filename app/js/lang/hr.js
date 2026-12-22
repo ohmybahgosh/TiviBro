@@ -4087,5 +4087,6 @@ I18n.add('hr', {
   "in a hidden group": "u skrivenoj grupi",
   "In a hidden group": "U skrivenoj grupi",
   "Show the group": "Prikaži grupu",
-  "Shown again in your lists": "Opet u tvojim popisima"
+  "Shown again in your lists": "Opet u tvojim popisima",
+  "Number {x} of {y} in your playlists": "Broj {x} od {y} u tvojim popisima"
 });

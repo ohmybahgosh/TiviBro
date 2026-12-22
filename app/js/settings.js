@@ -1435,6 +1435,14 @@ var Settings = (function () {
   /* A playlist's on/off switch: on its own page (Playlist on) and, with several playlists, under Playlists and
      accounts > Playlists on or off, so a list can be switched without opening it (discussion #36).  Off keeps its login,
      groups, favorites and names; the one in use being turned off hands over to the next one that is on. */
+  // A playlist one place up (-1) or down (1) in the list, saved at once; the lists follow when you leave (plLater).
+  function movePlaylist(id, d) {
+    var l = S().playlists, i = l.findIndex(function (x) { return x.id === id; }), j = i + d;
+    if (i < 0 || j < 0 || j >= l.length) return;
+    var x = l[i]; l[i] = l[j]; l[j] = x;
+    save(true);
+    plLater();
+  }
   function onSwitch(p, label) {
     return toggle(label, p.off ? 'Off: kept with everything you set, out of the way.  Turn it on to use it again.' : 'Turn it off to keep it, with its login and everything you set, without deleting it.',
       function () { return !p.off; }, function (v) {
@@ -1556,6 +1564,13 @@ var Settings = (function () {
        everything (switching, the menus offering another playlist) until it is turned on again. */
     out.push(onSwitch(p, 'Playlist on'));
     out.push(action('Name', '', function () { UI.prompt('Playlist name', p.name, function (v) { if (v.trim()) { p.name = v.trim(); persist(p); build(); } }); }, function () { return I18n.raw(p.name); }));
+    /* Its place in the list of playlists (rogerinho131, discussions #36 and #500): Settings' list, the phone app and the
+       web editor show them in this order, and the other playlists' groups follow it once you leave this page. */
+    if (s.playlists.length > 1) {
+      var at = s.playlists.findIndex(function (x) { return x.id === p.id; });
+      if (at > 0) out.push(action('Move up', T('Number {x} of {y} in your playlists', { x: at + 1, y: s.playlists.length }), function () { movePlaylist(p.id, -1); }));
+      if (at >= 0 && at < s.playlists.length - 1) out.push(action('Move down', T('Number {x} of {y} in your playlists', { x: at + 1, y: s.playlists.length }), function () { movePlaylist(p.id, 1); }));
+    }
     var stk = p.type === 'stalker';
     // On the phone: its own form (AddPlaylistDialog in edit mode), not the TV's setup screen.
     var file = Store.isFile(p.m3u);

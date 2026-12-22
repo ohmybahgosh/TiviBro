@@ -1110,6 +1110,7 @@ On a playlist's page:
 | Setting | Choices | What it does |
 |---|---|---|
 | **Make this the first playlist** | | With several playlists on: its groups come first, and the Favorites, your own groups, Recent and reminders shown are this playlist's.  With only one playlist on, this row is **Use this playlist**, which switches the TV to it. |
+| **Move up** / **Move down** | | With several playlists: its place in the list of playlists (on the TV, in the phone app and in the web editor).  The other playlists' groups follow this order. |
 | **Playlist on** | **On** · Off | On: its channels are in the lists, in its own section.  Off keeps the playlist with its login, groups, favorites and names, and takes it out of the lists until you turn it on again (instead of deleting it).  Turning off the first playlist makes the next one that is on the first; the last one on stays on.  The web editor's Playlists page has **Turn off** and **Turn on** too. |
 | **Name** | | The name shown in Settings and the web editor. |
 | **Connection** | | Server, username and password (or the M3U address).  Opens the setup screen, which tests the login before saving. |

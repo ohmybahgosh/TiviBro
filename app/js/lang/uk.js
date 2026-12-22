@@ -4087,5 +4087,6 @@ I18n.add('uk', {
   "in a hidden group": "у прихованій групі",
   "In a hidden group": "У прихованій групі",
   "Show the group": "Показати групу",
-  "Shown again in your lists": "Знову у твоїх списках"
+  "Shown again in your lists": "Знову у твоїх списках",
+  "Number {x} of {y} in your playlists": "Номер {x} з {y} у твоїх плейлистах"
 });

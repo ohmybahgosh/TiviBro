@@ -4087,5 +4087,6 @@ I18n.add('hi', {
   "in a hidden group": "एक छिपे हुए ग्रुप में",
   "In a hidden group": "एक छिपे हुए ग्रुप में",
   "Show the group": "ग्रुप दिखाएँ",
-  "Shown again in your lists": "फिर से आपकी लिस्ट में"
+  "Shown again in your lists": "फिर से आपकी लिस्ट में",
+  "Number {x} of {y} in your playlists": "आपकी प्लेलिस्ट में {y} में से नंबर {x}"
 });

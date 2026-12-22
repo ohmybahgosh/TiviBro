@@ -4087,5 +4087,6 @@ I18n.add('ar', {
   "in a hidden group": "في مجموعة مخفية",
   "In a hidden group": "في مجموعة مخفية",
   "Show the group": "إظهار المجموعة",
-  "Shown again in your lists": "ظاهرة مجددًا في قوائمك"
+  "Shown again in your lists": "ظاهرة مجددًا في قوائمك",
+  "Number {x} of {y} in your playlists": "رقم {x} من {y} في قوائم التشغيل لديك"
 });

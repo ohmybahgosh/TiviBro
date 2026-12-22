@@ -4167,5 +4167,6 @@ I18n.add('ru', {
   "in a hidden group": "в скрытой группе",
   "In a hidden group": "В скрытой группе",
   "Show the group": "Показать группу",
-  "Shown again in your lists": "Снова в ваших списках"
+  "Shown again in your lists": "Снова в ваших списках",
+  "Number {x} of {y} in your playlists": "Номер {x} из {y} в ваших плейлистах"
 });
