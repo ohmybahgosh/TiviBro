@@ -4079,5 +4079,6 @@ I18n.add('ar', {
   "Alpine skiing needs the network helper.": "يتطلب التزلج الألبي مساعد الشبكة.",
   "Alpine skiing schedule couldn't be loaded.": "تعذّر تحميل جدول التزلج الألبي.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue لاختيار الدوريات.  النتائج من ESPN.  جدول التزلج الألبي من FIS.",
-  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "رياضات اليوم، مع نتائج من ESPN وجدول التزلج الألبي من FIS.  اعرف أي قنواتك تبث هذه المنافسات.  Blue لاختيار الدوريات."
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "رياضات اليوم، مع نتائج من ESPN وجدول التزلج الألبي من FIS.  اعرف أي قنواتك تبث هذه المنافسات.  Blue لاختيار الدوريات.",
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "جدول كأس العالم للتزلج الألبي من FIS، الاتحاد الدولي للتزلج والتزلج على الألواح (fis-ski.com)."
 });

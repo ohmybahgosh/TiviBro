@@ -4079,5 +4079,6 @@ I18n.add('hr', {
   "Alpine skiing needs the network helper.": "Za alpsko skijanje potreban je mrežni pomoćnik.",
   "Alpine skiing schedule couldn't be loaded.": "Nije moguće učitati kalendar alpskog skijanja.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue bira lige.  Rezultati dolaze s ESPN-a.  Kalendar alpskog skijanja dolazi od FIS-a.",
-  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Današnji sport, s rezultatima s ESPN-a i kalendarom alpskog skijanja od FIS-a.  Pogledajte koji od vaših kanala prenose natjecanja.  Blue bira lige."
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Današnji sport, s rezultatima s ESPN-a i kalendarom alpskog skijanja od FIS-a.  Pogledajte koji od vaših kanala prenose natjecanja.  Blue bira lige.",
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Kalendar Svjetskog kupa u alpskom skijanju od FIS-a, Međunarodnog saveza za skijanje i snowboard (fis-ski.com)."
 });

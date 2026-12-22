@@ -4156,5 +4156,6 @@ I18n.add('es', {
   "Alpine skiing needs the network helper.": "El esquí alpino necesita el asistente de red.",
   "Alpine skiing schedule couldn't be loaded.": "No se pudo cargar el calendario de esquí alpino.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Azul elige las ligas.  Los marcadores vienen de ESPN.  El calendario de esquí alpino viene de la FIS.",
-  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Deportes de hoy, con marcadores de ESPN y el calendario de esquí alpino de la FIS.  Mira cuáles de tus canales los emiten.  Azul elige las ligas."
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Deportes de hoy, con marcadores de ESPN y el calendario de esquí alpino de la FIS.  Mira cuáles de tus canales los emiten.  Azul elige las ligas.",
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Calendario de la Copa del Mundo de esquí alpino de la FIS, la Federación Internacional de Esquí y Snowboard (fis-ski.com)."
 });

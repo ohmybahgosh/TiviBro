@@ -4079,5 +4079,6 @@ I18n.add('hi', {
   "Alpine skiing needs the network helper.": "अल्पाइन स्कीइंग के लिए नेटवर्क सहायक ज़रूरी है।",
   "Alpine skiing schedule couldn't be loaded.": "अल्पाइन स्कीइंग की समय-सारणी लोड नहीं हो सकी।",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue से लीग चुनें।  स्कोर ESPN से आते हैं।  अल्पाइन स्कीइंग की समय-सारणी FIS से आती है।",
-  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "आज के खेल, ESPN के स्कोर और FIS की अल्पाइन स्कीइंग की समय-सारणी के साथ।  देखें कि आपके कौन से चैनल इन्हें दिखाते हैं।  Blue से लीग चुनें।"
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "आज के खेल, ESPN के स्कोर और FIS की अल्पाइन स्कीइंग की समय-सारणी के साथ।  देखें कि आपके कौन से चैनल इन्हें दिखाते हैं।  Blue से लीग चुनें।",
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "अल्पाइन स्कीइंग वर्ल्ड कप का शेड्यूल FIS से, अंतरराष्ट्रीय स्की और स्नोबोर्ड महासंघ (fis-ski.com)।"
 });

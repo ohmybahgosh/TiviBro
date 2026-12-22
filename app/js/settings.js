@@ -3295,6 +3295,8 @@ var Settings = (function () {
       info('Weather data by Open-Meteo.com (open-meteo.com), under CC BY 4.0.', ''),
       L2('FlixPatrol', 'Top 10s of the streaming services'),
       info('Top 10 data from FlixPatrol (flixpatrol.com), used with their permission.', ''),
+      L2('FIS', 'The Alpine skiing schedule'),
+      info('Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).', ''),
       L2('TheIntroDB', 'Skip times'),
       L2('IntroDB', 'Skip times, ODbL'),
       info('Contains information from IntroDB (introdb.app), made available under the Open Database License (ODbL).', ''),

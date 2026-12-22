@@ -4159,5 +4159,6 @@ I18n.add('ru', {
   "Alpine skiing needs the network helper.": "Для горнолыжного спорта нужен сетевой помощник.",
   "Alpine skiing schedule couldn't be loaded.": "Не удалось загрузить календарь горнолыжных соревнований.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Синяя кнопка выбирает лиги.  Счёт берётся из ESPN.  Календарь горнолыжных соревнований предоставляет FIS.",
-  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Спорт сегодня: счёт от ESPN и календарь горнолыжных соревнований от FIS.  Узнайте, какие из ваших каналов показывают эти соревнования.  Синяя кнопка выбирает лиги."
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Спорт сегодня: счёт от ESPN и календарь горнолыжных соревнований от FIS.  Узнайте, какие из ваших каналов показывают эти соревнования.  Синяя кнопка выбирает лиги.",
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Календарь Кубка мира по горнолыжному спорту от FIS, Международной федерации лыжного спорта и сноуборда (fis-ski.com)."
 });

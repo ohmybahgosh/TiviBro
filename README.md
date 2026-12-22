@@ -1115,7 +1115,7 @@ The [Release workflow](.github/workflows/release.yml) then builds and signs the 
 
 ## Data from other services
 
-TiviBro uses, with thanks: [TMDB](https://www.themoviedb.org) (this product uses the TMDB API but is not endorsed or certified by TMDB), [TheTVDB](https://thetvdb.com), [Trakt](https://trakt.tv), [OpenSubtitles.com](https://www.opensubtitles.com), [TheIntroDB](https://theintrodb.org) and [IntroDB](https://introdb.app) (ODbL), live scores from ESPN, and Top 10 data from [FlixPatrol](https://flixpatrol.com), used with their permission.
+TiviBro uses, with thanks: [TMDB](https://www.themoviedb.org) (this product uses the TMDB API but is not endorsed or certified by TMDB), [TheTVDB](https://thetvdb.com), [Trakt](https://trakt.tv), [OpenSubtitles.com](https://www.opensubtitles.com), [TheIntroDB](https://theintrodb.org) and [IntroDB](https://introdb.app) (ODbL), live scores from ESPN, the Alpine skiing World Cup schedule from [FIS](https://www.fis-ski.com), and Top 10 data from [FlixPatrol](https://flixpatrol.com), used with their permission.
 
 ## Special thanks
 

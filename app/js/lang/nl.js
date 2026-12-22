@@ -4092,5 +4092,6 @@ I18n.add('nl', {
   "Alpine skiing needs the network helper.": "Voor alpineskiën is de netwerkhulp nodig.",
   "Alpine skiing schedule couldn't be loaded.": "De kalender voor alpineskiën kon niet worden geladen.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Met Blue kies je de competities.  De uitslagen komen van ESPN.  De kalender voor alpineskiën komt van de FIS.",
-  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Sport van vandaag, met uitslagen van ESPN en de kalender voor alpineskiën van de FIS.  Kijk welke van je zenders de wedstrijden uitzenden.  Met Blue kies je de competities."
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Sport van vandaag, met uitslagen van ESPN en de kalender voor alpineskiën van de FIS.  Kijk welke van je zenders de wedstrijden uitzenden.  Met Blue kies je de competities.",
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Wereldbekerkalender alpineskiën van de FIS, de Internationale Ski- en Snowboardfederatie (fis-ski.com)."
 });

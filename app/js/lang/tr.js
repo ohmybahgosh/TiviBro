@@ -4092,5 +4092,6 @@ I18n.add('tr', {
   "Alpine skiing needs the network helper.": "Alp disiplini için ağ yardımcısı gerekiyor.",
   "Alpine skiing schedule couldn't be loaded.": "Alp disiplini takvimi yüklenemedi.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue ile ligleri seçin.  Skorlar ESPN'den gelir.  Alp disiplini takvimi FIS'ten gelir.",
-  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Bugünün spor karşılaşmaları, ESPN'den skorlar ve FIS'ten Alp disiplini takvimi.  Hangi kanallarınızda yayınlandıklarını görün.  Blue ile ligleri seçin."
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Bugünün spor karşılaşmaları, ESPN'den skorlar ve FIS'ten Alp disiplini takvimi.  Hangi kanallarınızda yayınlandıklarını görün.  Blue ile ligleri seçin.",
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Alp disiplini Dünya Kupası takvimi FIS'ten, Uluslararası Kayak ve Snowboard Federasyonu (fis-ski.com)."
 });

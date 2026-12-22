@@ -4092,5 +4092,6 @@ I18n.add('pl', {
   "Alpine skiing needs the network helper.": "Narciarstwo alpejskie wymaga pomocnika sieciowego.",
   "Alpine skiing schedule couldn't be loaded.": "Nie udało się wczytać kalendarza narciarstwa alpejskiego.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue wybiera ligi.  Wyniki pochodzą z ESPN.  Kalendarz narciarstwa alpejskiego pochodzi z FIS.",
-  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Dzisiejsze wydarzenia sportowe, z wynikami z ESPN i kalendarzem narciarstwa alpejskiego z FIS.  Sprawdź, które z Twoich kanałów je transmitują.  Blue wybiera ligi."
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Dzisiejsze wydarzenia sportowe, z wynikami z ESPN i kalendarzem narciarstwa alpejskiego z FIS.  Sprawdź, które z Twoich kanałów je transmitują.  Blue wybiera ligi.",
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Kalendarz Pucharu Świata w narciarstwie alpejskim od FIS, Międzynarodowej Federacji Narciarskiej i Snowboardowej (fis-ski.com)."
 });
