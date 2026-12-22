@@ -4,14 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[LG webOS] Trailers open in YouTube apps installed from the Homebrew Channel**: Trailers open in now lists them (such as Bolli YouTube), and Automatic tries them when LG's YouTube app isn't there.
-- **[All] A movie the provider's server refuses now says so** (error 5XX and the like), instead of saying the TV can't decode it.
-
-## 0.6.0 (alpha 360, 2026-12-22)
+## 0.6.0 (alpha 361, 2026-12-22)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 360
+### New in alpha 361
+
+- **[LG webOS] Trailers open in YouTube apps installed from the Homebrew Channel**: Trailers open in now lists them (such as Bolli YouTube), and Automatic tries them when LG's YouTube app isn't there.
+- **[All] A movie the provider's server refuses now says so** (error 5XX and the like), instead of saying the TV can't decode it.
+
+### In alpha 360
 
 - **[All] Trailers and details found for provider movie names in fields**: a name like "Undefeatable | 1993 | TR-ENG" is looked up as Undefeatable (1993).
 
