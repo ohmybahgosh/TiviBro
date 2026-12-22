@@ -4,13 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] A movie whose picture is 10-bit H.264 says so** when the TV refuses it, instead of trying the audio converter, which can't help with the picture.
-
-## 0.6.0 (alpha 362, 2026-12-22)
+## 0.6.0 (alpha 363, 2026-12-22)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 362
+### New in alpha 363
+
+- **[All] A movie whose picture is 10-bit H.264 says so** when the TV refuses it, instead of trying the audio converter, which can't help with the picture.
+
+### In alpha 362
 
 - **[Android TV] Plex movies in VP9 or AV1 with Opus sound play as they are** on a box that decodes them, instead of the server converting them (which stuttered on a server far away).
 
