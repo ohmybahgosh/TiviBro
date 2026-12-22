@@ -503,6 +503,10 @@ function create(opts) {
          own watchdog notices a provider that stops sending while it plays. */
       if (req.headers.range && (code === 200 || code === 206)) reading = true;
       rec.s = code; rec.ct = ur.headers['content-type'];
+      /* 407 ("Proxy Authentication Required") from a provider, not a proxy: the TV's browser fails such an answer as a
+         network error ("Failed to fetch"), so the app never saw the code and said the TV couldn't decode the channel
+         (issues #489, #494).  Sent on as 403, the provider refusing it; the helper's log keeps the 407. */
+      if (code === 407) code = 403;
       // Only a stream's manifest (or its redirect) hands out cookies to keep: never a provider's API or a portal.
       if (ur.headers['set-cookie'] && StreamAuth.isManifest(u.pathname, ur.headers['content-type'])) StreamAuth.remember(u.hostname, ur.headers['set-cookie']);
       rec.firstByteMs = Date.now() - t0;
