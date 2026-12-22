@@ -15,7 +15,7 @@ The teams you follow and what TiviBro does with them.  See [My teams](My-teams) 
 | **Show the My teams group** | **On** · Off | Under **In the guide**.  Near the top of the guide: their games on now first, then the ones starting soon. |
 | **Games starting within** | 3 · **6** · 12 · 24 hours | How soon a game has to start to be in the group. |
 | **Remind me before their games** | On · **Off** | Reminders for their games, like the watchlist (set up in Settings > Reminders and watchlist > Watchlist). |
-| **Sports in the menu** | **On** · Off | Under **Sports screen**.  The screen of today's games with live scores and logos. |
+| **Sports in the menu** | **On** · Off | Under **Sports screen**.  Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  Blue picks the leagues. |
 
 ---
 

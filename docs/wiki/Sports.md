@@ -2,7 +2,7 @@
 
 *On the TV*
 
-**Sports** in the menu shows today's games with their scores and the teams' logos, from ESPN, and which of your channels has each one.
+**Sports** in the menu shows today's games with their scores and the teams' logos from ESPN, the Alpine skiing schedule from FIS, and which of your channels show them.
 
 - **My teams** comes first: the games of the teams you follow this week, on now first.  Then **Live now**, every game being played, then a row for each league (today's games, or tomorrow's when it has none today).
 - Each card has the two teams with their records (and in college, a ranked team's poll rank, like **#4**; the game's page says **Ranked #4**), the score and the clock, or when it starts, and the channel it's on.  A game none of your channels has says so, with the network that shows it.
@@ -14,6 +14,7 @@
 - **A programme naming only the league** at a game's time ("NFL: Sunday Night Football", "NHL Live", "Bundesliga: Konferenz"), on any channel, is offered too, after the channels that name the game and the networks ESPN names: it may be that game or another of the league's then.  Shows about the league (highlights, magazines, previews) are left out.
 - **Cricket** has the internationals (Tests, ODIs and T20Is, men's and women's) and the big T20 leagues (IPL, Big Bash, PSL, The Hundred, SA20, ILT20, CPL and others) on now, just played and next.  The score is written as in cricket (**245/6 (42.3 ov)**) and the line under it says how the match stands (**India trail by 297 runs**, **New Zealand won by 6 wickets**).  It's shown at first on TVs set to India, Pakistan, the UK, Australia and other cricket countries; elsewhere turn it on with **Blue**.  A match is found in your guide (a programme naming both sides, a channel named after the match, or a cricket programme on a cricket channel at that time), since ESPN doesn't say which channel has it.
 - **Formula 1** shows each session of a race weekend as its own card: the practices, qualifying, the sprint and the race, with their times and the first three of each session once it has run.  A session's page lists the whole weekend and the drivers' championship.  Your guide is searched for each session (an F1 programme naming it at that time).
+- **Alpine skiing** shows World Cup races for today and the next six days.  In **Sports**, press **Blue**, then **Alpine skiing > Show Alpine skiing**.  The TV gets the calendar from [FIS](https://www.fis-ski.com/) through the network helper.  Only listings that identify the race on your channels are offered.  **On now** means the broadcast is on, not that the race is live.  Without a matching listing the card says **Time TBD**, and there is no Watch or Remind me button.  A reminder uses the broadcast time.  The TV and phone race pages both link to FIS.
 - Scores update every 30 seconds while a game is live, and only while the screen is open.  Turn the screen off in **Settings > Sports > Sports in the menu**.
 
 **In the phone app:** a **Sports** tab with the same rows; tap a game for its score, box score, leaders, standings and the TV's channels with it, then **Watch on TV**, **Remind me** or **Follow**.

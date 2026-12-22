@@ -4,17 +4,19 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 359, 2026-12-22)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 359
+
 - **[All] Alpine skiing World Cup races in Sports**: turn on Alpine skiing with Blue to see the FIS schedule.  Watch, record or set a reminder when your guide has a matching broadcast.
 
 - **[All] My list's count in Movies and Shows matches the titles it shows**: a title the provider no longer lists isn't counted.
 
 - **[All] A channel the provider refuses with error 407 now says the provider isn't sending it**, instead of saying the TV can't decode it.
 
-## 0.6.0 (alpha 358, 2026-12-22)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 358
+### In alpha 358
 
 - **[All] Movies and Shows open even when the provider won't send its whole list**: some providers cut the connection while sending every movie at once, though they answer one category at a time.  TiviBro now lists the categories and reads each one when you open it, as some other players do.
 
