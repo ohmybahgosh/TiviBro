@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 360, 2026-12-22)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 360
+
 - **[All] Trailers and details found for provider movie names in fields**: a name like "Undefeatable | 1993 | TR-ENG" is looked up as Undefeatable (1993).
 
 - **[All] Put your playlists in the order you want**: a playlist's page in Settings > Playlists and accounts has **Move up** and **Move down**, on the TV, in the phone app and in the web editor.
@@ -15,11 +21,7 @@
 - **[All] Watch from the start picks the best copy**: when your provider has the movie more than once (4K, 1080p, 720p), Yellow plays the best one this TV handles, and the channel menu lists each copy.
 - **[LG webOS] Trailers play in your YouTube app**: when LG's YouTube app isn't on the TV, trailers open in another YouTube app you have installed.  Settings > Movies and shows > Trailers open in picks one.
 
-## 0.6.0 (alpha 359, 2026-12-22)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 359
+### In alpha 359
 
 - **[All] Alpine skiing World Cup races in Sports**: turn on Alpine skiing with Blue to see the FIS schedule.  Watch, record or set a reminder when your guide has a matching broadcast.
 
