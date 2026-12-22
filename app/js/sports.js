@@ -1077,6 +1077,11 @@ var Sports = (function () {
   var ALPINE_NOT = /\b(highlights|replay|review|preview|recap|training|practice|wiederholung|zusammenfassung|vorschau|entrainement|rediffusion|resume|allenamento|replica|resumen|repeticion|cross country|langlauf|ski de fond|freestyle|ski jumping|skispringen|snowboard|biathlon)\b/;
   var ALPINE_M = /\b(men|herren|manner|hommes|messieurs|uomini|maschile|hombres)\b/;
   var ALPINE_W = /\b(women|damen|frauen|femmes|dames|donne|femminile|mujeres)\b/;
+  /* A quick look at a title as it is, before the full reading (alpineText): a title becomes a race only with a
+     discipline or "alpine" in it, and every such word has one of these in its plain spelling.  On a C2 with 9,900
+     channels the full reading of every title of nine days took about a minute, with the remote waiting, when Alpine
+     skiing was switched on. */
+  var ALPINE_PRE = /slalom|abfahrt|descent|discesa|descenso|downhill|super.?g|torlauf|combin|kombination|team.?(event|parallel)|mannschaft|squadre|alpin/i;
   var ALPINE_WORDS = Object.create(null);
   var DISC_WORDS = { DH: 'downhill|abfahrt|descente|discesa|descenso', SG: 'super g|superg|super giant slalom|supergigante',
     GS: 'giant slalom|riesenslalom|slalom geant|slalom gigante', SL: 'slalom|torlauf|slalom especial',
@@ -1146,7 +1151,7 @@ var Sports = (function () {
       return places.filter(function (k) { var w = ' ' + k + ' '; return text.indexOf(w) >= 0 || short.indexOf(w) >= 0; });
     }
     return function find(p) {
-      if (p.rp || !p.t) return null;
+      if (p.rp || !p.t || !ALPINE_PRE.test(p.t)) return null;
       var title = titles[p.t];
       if (title === undefined) {
         title = alpineText(p.t);
@@ -1214,15 +1219,23 @@ var Sports = (function () {
     var matches = index && index[g.id];
     if (!matches) { g.s = g.noon; g.tbd = true; g.state = 'pre'; g.alpineEnded = false; return []; }
     var picks = Object.create(null), aired = null, on = false;
-    matches.forEach(function (x) {
-      if (!shown(x.c)) return;
+    /* Only on channels in groups you keep hidden (TNT Sports and Eurosport in a foreign group nobody browses): those,
+       marked (hid), so the card names them and the race's page offers to show the group, rather than "not on your
+       channels".  Deleted ones (blocked) stay out. */
+    var vis = matches.filter(function (x) { return shown(x.c); }), hid = false;
+    if (!vis.length) {
+      var ed = Store.edits || {};
+      vis = matches.filter(function (x) { return !(ed.blockedChannels || {})[x.c.k] && !(ed.blockedGroups || {})[x.c.g]; });
+      hid = vis.length > 0;
+    }
+    vis.forEach(function (x) {
       if (x.p.e <= now) { if (!aired || x.p.s > aired.s) aired = x.p; return; }
       var old = picks[x.c.k];
       if (!old || x.p.s < old.p.s || (x.p.s === old.p.s && !x.p.ev && old.p.ev)) picks[x.c.k] = x;
       if (x.p.s <= now) on = true;
     });
     var tier = langTiers(), out = Object.keys(picks).map(function (k) { return picks[k]; }).filter(function (x) { return !on || x.p.s <= now; }).map(function (x) {
-      return { c: x.c, p: x.p, how: x.how, net: x.net, r: x.r - (Library.isFav && Library.isFav(x.c.k) ? 0.5 : 0) };
+      return { c: x.c, p: x.p, how: x.how, net: x.net, hid: hid, r: x.r - (Library.isFav && Library.isFav(x.c.k) ? 0.5 : 0) };
     });
     out.sort(function (a, b) { return Math.ceil(a.r) - Math.ceil(b.r) || tier(a.c) - tier(b.c) || a.r - b.r || (a.c.num || 9e9) - (b.c.num || 9e9); });
     var p = out.length ? out[0].p : aired;

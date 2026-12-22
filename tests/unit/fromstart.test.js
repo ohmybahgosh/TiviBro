@@ -69,6 +69,23 @@ ok('year two apart is another movie', !t.sameMovie({ t: 'Home Alone', y: 1990 },
   F.tuned(chan); ctx.timers.shift()();
   await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   ok('a minute in: no offer', ctx.toasts.length === 1, ctx.toasts.length);
+  // Discussion #36 (bl4xor2): the provider has the movie three times; the 4K copy first, a row each, and 1080p first
+  // on a TV in memory-safe playback.
+  const three = [{ kind: 'movie', it: { id: 21, name: 'EN - Elf (2003) 720p' } }, { kind: 'movie', it: { id: 22, name: 'EN - Elf (2003) [4K]' } }, { kind: 'movie', it: { id: 23, name: 'EN - Elf (2003) FHD' } }];
+  ctx.Vod.allItems = () => three;
+  let h = await t.onProvider({ t: 'Elf', y: 2003, ids: { tmdb: '10719' } });
+  ok('several copies: the 4K one first', h && h.item.it.id === 22 && h.versions.map((v) => v.item.it.id).join() === '22,23,21', h && JSON.stringify(h.versions && h.versions.map((v) => v.item.it.id)));
+  ctx.Player.memSafe = 'this TV has 1 GB of memory or less';
+  h = await t.onProvider({ t: 'Elf', y: 2003, ids: { tmdb: '10719' } });
+  ok('...and 1080p first in memory-safe playback', h && h.item.it.id === 23, h && h.item.it.id);
+  delete ctx.Player.memSafe;
+  t.found['elf-test'] = { at: NOW, hits: [await t.onProvider({ t: 'Elf', y: 2003, ids: {} })], quick: false };
+  const w0 = t.wantOf(chan, NOW);
+  t.found[w0.key] = t.found['elf-test'];
+  const rows = F.items(chan);
+  ok('a menu row for each copy, best first, with its quality', rows.length === 3 && /  ·  4K$/.test(rows[0].sub) && /  ·  1080p$/.test(rows[1].sub) && /  ·  720p$/.test(rows[2].sub), JSON.stringify(rows.map((x) => x.sub)));
+  rows[1].action();
+  ok('...each plays its own copy', ctx.played[ctx.played.length - 1] === 'vod:23:true', ctx.played.join());
   ctx.Store.settings.fromStart = false;
   ok('switched off: no menu item', F.items(chan).length === 0, '');
   console.log(fails ? fails + ' failed' : 'all passed');

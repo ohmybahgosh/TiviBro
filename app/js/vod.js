@@ -2030,17 +2030,9 @@ var Vod = (function () {
     var wait = function () { var m = info.get(k); if (m && m.trailer) return fin(m.trailer); if (m && m.tr) m.tr.then(fin); else fin(''); };
     if (!info.has(k)) loadInfo(it, null).then(wait); else if (info.get(k) === null) setTimeout(function () { wait(); }, 1500); else wait();
   }
-  function watchTrailer(id) {
-    try {
-      var b = new PalmServiceBridge();
-      b.onservicecallback = function (msg) {
-        var r = {}; try { r = JSON.parse(msg); } catch (e) {}
-        if (r.returnValue === false) { Log.warn('vod', 'YouTube did not open: ' + (r.errorText || r.errorCode)); U.toast('The TV\'s YouTube app didn\'t open'); }
-      };
-      b.call('luna://com.webos.applicationManager/launch', JSON.stringify({ id: 'youtube.leanback.v4', params: { contentTarget: 'https://www.youtube.com/tv?v=' + id } }));
-      Log.info('vod', 'Trailer on YouTube: ' + id);
-    } catch (e) { U.toast('The TV\'s YouTube app didn\'t open'); }
-  }
+  // The trailer in the TV's YouTube app, or the one picked in Settings (ytapp.js).
+  function watchTrailer(id) { YtApp.open(id); }
+
 
   // After marking: Continue watching and its count follow (a title marked watched leaves it).
   function homeChanged() { if (homeMode && typeof VodHome !== 'undefined') VodHome.changed(); }

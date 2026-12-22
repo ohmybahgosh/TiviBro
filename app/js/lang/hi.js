@@ -4049,7 +4049,7 @@ I18n.add('hi', {
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "यह बार-बार लोड होने के लिए रुक रहा था, इसलिए अब यह {x} पर चल रहा है, जितनी तेज़ी से {y} भेज सकता है।  विकल्प > Plex > गुणवत्ता से इसे बदलें।",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "यह चैनल टीवी के अपने प्लेयर पर चलता है: यह ऐसा वीडियो भेजता है जिसे TiviBro का प्लेयर इस टीवी पर काला दिखाता था।  बदलने के लिए: {k} > Player…",
   "night mode and even volume too": "नाइट मोड और बराबर वॉल्यूम भी",
-  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "किसी चैनल पर चल रही फ़िल्म जो आपके Plex, Jellyfin या आपके प्रोवाइडर की फ़िल्मों में भी है: TiviBro उसे वहाँ शुरू से देखने का विकल्प देता है (Yellow), और चैनल मेन्यू में शुरू से देखें होता है।",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.  When your provider has it more than once, Yellow plays the best copy and the menu lists each one.": "किसी चैनल पर चल रही फ़िल्म जो आपके Plex, Jellyfin या आपके प्रोवाइडर की फ़िल्मों में भी है: TiviBro उसे वहाँ शुरू से देखने का विकल्प देता है (Yellow), और चैनल मेन्यू में शुरू से देखें होता है। जब आपके प्रोवाइडर के पास यह एक से ज़्यादा बार हो, तो पीला सबसे अच्छी कॉपी चलाता है और मेन्यू हर एक दिखाता है।",
   "From your Jellyfin": "आपके Jellyfin से",
   "From your provider's movies": "आपके प्रोवाइडर की फ़िल्मों से",
   "Offer movies from the start": "फ़िल्में शुरू से देखने का विकल्प दें",
@@ -4080,5 +4080,12 @@ I18n.add('hi', {
   "Alpine skiing schedule couldn't be loaded.": "अल्पाइन स्कीइंग की समय-सारणी लोड नहीं हो सकी।",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue से लीग चुनें।  स्कोर ESPN से आते हैं।  अल्पाइन स्कीइंग की समय-सारणी FIS से आती है।",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "आज के खेल, ESPN के स्कोर और FIS की अल्पाइन स्कीइंग की समय-सारणी के साथ।  देखें कि आपके कौन से चैनल इन्हें दिखाते हैं।  Blue से लीग चुनें।",
-  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "अल्पाइन स्कीइंग वर्ल्ड कप का शेड्यूल FIS से, अंतरराष्ट्रीय स्की और स्नोबोर्ड महासंघ (fis-ski.com)।"
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "अल्पाइन स्कीइंग वर्ल्ड कप का शेड्यूल FIS से, अंतरराष्ट्रीय स्की और स्नोबोर्ड महासंघ (fis-ski.com)।",
+  "Trailers open in": "ट्रेलर इसमें खोलें",
+  "The app that plays a trailer from YouTube.  Automatic tries LG's YouTube app first, then any other YouTube app on the TV.": "वह ऐप जो YouTube से ट्रेलर चलाता है।  ऑटोमैटिक पहले LG का YouTube ऐप आज़माता है, फिर TV पर कोई भी दूसरा YouTube ऐप।",
+  "LG's YouTube app": "LG का YouTube ऐप",
+  "in a hidden group": "एक छिपे हुए ग्रुप में",
+  "In a hidden group": "एक छिपे हुए ग्रुप में",
+  "Show the group": "ग्रुप दिखाएँ",
+  "Shown again in your lists": "फिर से आपकी लिस्ट में"
 });

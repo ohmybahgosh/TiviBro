@@ -3292,7 +3292,7 @@ I18n.add('fr', {
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "La lecture s'arrêtait sans cesse pour charger, elle passe donc à {x}, aussi vite que {y} peut l'envoyer.  Options > Plex > Qualité permet de changer.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Cette chaîne passe sur le lecteur du téléviseur : elle envoie un type de vidéo que le lecteur de TiviBro affichait en noir sur ce téléviseur.  Pour changer : {k} > Player…",
   "night mode and even volume too": "aussi le mode nuit et le volume égalisé",
-  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Un film sur une chaîne qui est aussi dans votre Plex, Jellyfin ou les films de votre fournisseur : TiviBro propose de le regarder depuis le début (Jaune), et le menu de la chaîne a Regarder depuis le début.",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.  When your provider has it more than once, Yellow plays the best copy and the menu lists each one.": "Un film sur une chaîne qui est aussi dans votre Plex, Jellyfin ou les films de votre fournisseur : TiviBro propose de le regarder depuis le début (Jaune), et le menu de la chaîne a Regarder depuis le début.  Si votre fournisseur l'a plusieurs fois, Jaune lance la meilleure copie et le menu les liste toutes.",
   "From your Jellyfin": "Depuis votre Jellyfin",
   "From your provider's movies": "Depuis les films de votre fournisseur",
   "Offer movies from the start": "Proposer les films depuis le début",
@@ -3323,5 +3323,12 @@ I18n.add('fr', {
   "Alpine skiing schedule couldn't be loaded.": "Impossible de charger le calendrier de ski alpin.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Bleu choisit les ligues.  Les scores viennent d’ESPN.  Le calendrier de ski alpin vient de la FIS.",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Les sports du jour, avec les scores d’ESPN et le calendrier de ski alpin de la FIS.  Voyez lesquelles de vos chaînes les diffusent.  Bleu choisit les ligues.",
-  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Calendrier de la Coupe du monde de ski alpin de la FIS, la Fédération internationale de ski et de snowboard (fis-ski.com)."
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Calendrier de la Coupe du monde de ski alpin de la FIS, la Fédération internationale de ski et de snowboard (fis-ski.com).",
+  "Trailers open in": "Ouvrir les bandes-annonces dans",
+  "The app that plays a trailer from YouTube.  Automatic tries LG's YouTube app first, then any other YouTube app on the TV.": "L'application qui lit une bande-annonce de YouTube.  Automatique essaie d'abord l'application YouTube de LG, puis toute autre application YouTube du téléviseur.",
+  "LG's YouTube app": "Application YouTube de LG",
+  "in a hidden group": "dans un groupe masqué",
+  "In a hidden group": "Dans un groupe masqué",
+  "Show the group": "Afficher le groupe",
+  "Shown again in your lists": "De nouveau dans vos listes"
 });

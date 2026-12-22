@@ -69,7 +69,7 @@ const snippet = (/"\(function\(c,t,r\)\{([\s\S]*?)\}\)\(\$code,'\$type',\$rep\)"
     ok('Red (403) reaches the app as red', await page.evaluate(() => UI.isDown('red')));
     /* The settings audit (webOS-only rows stay off a box, and the box changes nothing on webOS): every row label two
        pages deep, as the phone app reads them, here and on a page with no Android bridge. */
-    const WEBOS_ONLY = ['Decode DTS and TrueHD on the TV', 'DTS and TrueHD decoders', 'USB sound output', 'USB sound', 'The TV\'s Guide button opens TiviBro', 'The TV\'s Guide button',
+    const WEBOS_ONLY = ['Trailers open in', 'Decode DTS and TrueHD on the TV', 'DTS and TrueHD decoders', 'USB sound output', 'USB sound', 'The TV\'s Guide button opens TiviBro', 'The TV\'s Guide button',
       'Turn the screen off instead', 'Dolby Vision 7 (UHD Blu-ray)', 'Go back to an earlier version'];
     const labels = (pg) => pg.evaluate(async () => {
       const out = new Set(), F = Settings.phone;

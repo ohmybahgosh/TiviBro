@@ -4049,7 +4049,7 @@ I18n.add('ar', {
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "كان يتوقف للتحميل مرارًا، لذا يعمل الآن بجودة {x}، بالسرعة التي يستطيع {y} إرسالها.  يمكنك التغيير من الخيارات > Plex > الجودة.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "تُعرض هذه القناة في مشغّل التلفاز نفسه: فهي ترسل نوعًا من الفيديو كان مشغّل TiviBro يعرضه أسود على هذا التلفاز.  لتغيير ذلك: {k} > Player…",
   "night mode and even volume too": "والوضع الليلي والصوت المتوازن أيضًا",
-  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "فيلم على قناة موجود أيضًا في Plex أو Jellyfin الخاص بك أو في أفلام مزودك: يعرض TiviBro مشاهدته من البداية هناك (Yellow)، وفي قائمة القناة خيار المشاهدة من البداية.",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.  When your provider has it more than once, Yellow plays the best copy and the menu lists each one.": "فيلم على قناة موجود أيضًا في Plex أو Jellyfin الخاص بك أو في أفلام مزودك: يعرض TiviBro مشاهدته من البداية هناك (Yellow)، وفي قائمة القناة خيار المشاهدة من البداية.  إذا كان لدى مزودك الفيلم أكثر من مرة، يشغّل الأصفر أفضل نسخة وتعرض القائمة كل نسخة.",
   "From your Jellyfin": "من Jellyfin الخاص بك",
   "From your provider's movies": "من أفلام مزودك",
   "Offer movies from the start": "عرض الأفلام من البداية",
@@ -4080,5 +4080,12 @@ I18n.add('ar', {
   "Alpine skiing schedule couldn't be loaded.": "تعذّر تحميل جدول التزلج الألبي.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue لاختيار الدوريات.  النتائج من ESPN.  جدول التزلج الألبي من FIS.",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "رياضات اليوم، مع نتائج من ESPN وجدول التزلج الألبي من FIS.  اعرف أي قنواتك تبث هذه المنافسات.  Blue لاختيار الدوريات.",
-  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "جدول كأس العالم للتزلج الألبي من FIS، الاتحاد الدولي للتزلج والتزلج على الألواح (fis-ski.com)."
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "جدول كأس العالم للتزلج الألبي من FIS، الاتحاد الدولي للتزلج والتزلج على الألواح (fis-ski.com).",
+  "Trailers open in": "فتح المقاطع الدعائية في",
+  "The app that plays a trailer from YouTube.  Automatic tries LG's YouTube app first, then any other YouTube app on the TV.": "التطبيق الذي يشغّل مقطعًا دعائيًا من YouTube.  تلقائي يجرّب تطبيق YouTube من LG أولًا، ثم أي تطبيق YouTube آخر على التلفزيون.",
+  "LG's YouTube app": "تطبيق YouTube من LG",
+  "in a hidden group": "في مجموعة مخفية",
+  "In a hidden group": "في مجموعة مخفية",
+  "Show the group": "إظهار المجموعة",
+  "Shown again in your lists": "ظاهرة مجددًا في قوائمك"
 });

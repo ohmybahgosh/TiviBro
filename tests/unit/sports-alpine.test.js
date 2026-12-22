@@ -272,6 +272,12 @@ async function matching() {
   assert.strictEqual(ids(men), 'best,right'); assert.strictEqual(f.scans, 2);
   f.hidden.add('best');
   assert.strictEqual(ids(men), 'right'); assert.strictEqual(f.scans, 2);
+  // Only on channels in hidden groups: those, marked, instead of "not on your channels" (the C2: TNT Sports hidden).
+  f.hidden.add('right'); f.hidden.add('later');
+  const hid = S.channels(men);
+  assert(hid.length >= 2 && hid.every(x => x.hid) && hid.some(x => x.c.k === 'right'), JSON.stringify(hid.map(x => [x.c.k, x.hid])));
+  f.hidden.delete('right'); f.hidden.delete('later');
+  assert.strictEqual(ids(men), 'right'); assert(!S.channels(men)[0].hid);
   f.advance(60 * MIN);
   assert.strictEqual(ids(men), 'later'); assert.strictEqual(men.state, 'pre');
   f.advance(180 * MIN);
@@ -280,7 +286,21 @@ async function matching() {
   f.races = f.races.filter(r => r.id !== '14');
   await S.refresh(true);
   assert.strictEqual(S.byId(next.id), null); assert.strictEqual(ids(next), '');
-  console.log('PASS venue-zone matching, conflicts and replays, guide invalidation, timed reminders and expired/removed broadcasts');
+  console.log('PASS venue-zone matching, conflicts and replays, hidden groups, guide invalidation, timed reminders and expired/removed broadcasts');
 }
 
-helper().then(route).then(projection).then(matching).then(() => process.exit(0), e => { console.error(e); process.exit(1); });
+/* The quick look before the full reading of a title (ALPINE_PRE, so a big guide isn't read word by word: a C2 with
+   9,900 channels froze for a minute): every discipline and "alpine" word still gets through it. */
+function prefilter() {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../../app/js/sports.js'), 'utf8');
+  const pre = new RegExp(/ALPINE_PRE = \/(.*)\/i;/.exec(src)[1], 'i');
+  const words = Function('return (' + /var DISC_WORDS = (\{[\s\S]*?\});/.exec(src)[1] + ')')();
+  const marks = /ALPINE_MARK = \/\\b\((.*)\)\\b\//.exec(src)[1].split('|');
+  const all = [].concat.apply([], Object.keys(words).map(k => words[k].split('|'))).concat(marks);
+  const missed = all.filter(w => !pre.test(w));
+  assert.deepStrictEqual(missed, []);
+  assert(!pre.test('The Late Show') && !pre.test('NFL Football'));
+  console.log('PASS the quick look lets every Alpine word through (' + all.length + ') and passes on others');
+}
+
+helper().then(route).then(projection).then(matching).then(prefilter).then(() => process.exit(0), e => { console.error(e); process.exit(1); });

@@ -4049,7 +4049,7 @@ I18n.add('hr', {
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Stalno je stajalo radi učitavanja, pa se sada reproducira u {x}, onoliko brzo koliko {y} može slati.  Opcije > Plex > Kvaliteta to mijenja.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Ovaj kanal se reproducira u vlastitom playeru televizora: šalje vrstu videa koju je TiviBro player na ovom televizoru prikazivao crno.  Za promjenu: {k} > Player…",
   "night mode and even volume too": "i noćni način i ujednačenu glasnoću",
-  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Film na kanalu koji je i u vašem Plexu, Jellyfinu ili u filmovima vašeg pružatelja: TiviBro nudi da ga ondje gledate od početka (Yellow), a izbornik kanala ima Gledaj od početka.",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.  When your provider has it more than once, Yellow plays the best copy and the menu lists each one.": "Film na kanalu koji je i u vašem Plexu, Jellyfinu ili u filmovima vašeg pružatelja: TiviBro nudi da ga ondje gledate od početka (Yellow), a izbornik kanala ima Gledaj od početka.  Kad ga pružatelj ima više puta, Žuta pušta najbolju kopiju, a izbornik navodi svaku.",
   "From your Jellyfin": "Iz vašeg Jellyfina",
   "From your provider's movies": "Iz filmova vašeg pružatelja",
   "Offer movies from the start": "Nudi filmove od početka",
@@ -4080,5 +4080,12 @@ I18n.add('hr', {
   "Alpine skiing schedule couldn't be loaded.": "Nije moguće učitati kalendar alpskog skijanja.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue bira lige.  Rezultati dolaze s ESPN-a.  Kalendar alpskog skijanja dolazi od FIS-a.",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Današnji sport, s rezultatima s ESPN-a i kalendarom alpskog skijanja od FIS-a.  Pogledajte koji od vaših kanala prenose natjecanja.  Blue bira lige.",
-  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Kalendar Svjetskog kupa u alpskom skijanju od FIS-a, Međunarodnog saveza za skijanje i snowboard (fis-ski.com)."
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Kalendar Svjetskog kupa u alpskom skijanju od FIS-a, Međunarodnog saveza za skijanje i snowboard (fis-ski.com).",
+  "Trailers open in": "Trailere otvaraj u",
+  "The app that plays a trailer from YouTube.  Automatic tries LG's YouTube app first, then any other YouTube app on the TV.": "Aplikacija koja pušta trailer s YouTubea.  Automatski prvo pokušava LG-ovu aplikaciju YouTube, zatim bilo koju drugu YouTube aplikaciju na TV-u.",
+  "LG's YouTube app": "LG-ova aplikacija YouTube",
+  "in a hidden group": "u skrivenoj grupi",
+  "In a hidden group": "U skrivenoj grupi",
+  "Show the group": "Prikaži grupu",
+  "Shown again in your lists": "Opet u tvojim popisima"
 });

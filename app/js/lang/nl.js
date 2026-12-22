@@ -4062,7 +4062,7 @@ I18n.add('nl', {
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Dit bleef stoppen om te laden, dus het speelt nu op {x}, zo snel als {y} het kan sturen.  Opties > Plex > Kwaliteit verandert dit.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Deze zender speelt in de eigen speler van de tv: hij stuurt een soort video die de speler van TiviBro op deze tv zwart liet zien.  Wijzigen: {k} > Player…",
   "night mode and even volume too": "ook nachtmodus en gelijk volume",
-  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Een film op een zender die ook in je Plex, Jellyfin of de films van je provider staat: TiviBro biedt aan hem daar vanaf het begin te kijken (Yellow), en het zendermenu heeft Vanaf het begin kijken.",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.  When your provider has it more than once, Yellow plays the best copy and the menu lists each one.": "Een film op een zender die ook in je Plex, Jellyfin of de films van je provider staat: TiviBro biedt aan hem daar vanaf het begin te kijken (Yellow), en het zendermenu heeft Vanaf het begin kijken.  Heeft je provider hem meer dan eens, dan speelt Geel de beste kopie en toont het menu ze allemaal.",
   "From your Jellyfin": "Uit je Jellyfin",
   "From your provider's movies": "Uit de films van je provider",
   "Offer movies from the start": "Films vanaf het begin aanbieden",
@@ -4093,5 +4093,12 @@ I18n.add('nl', {
   "Alpine skiing schedule couldn't be loaded.": "De kalender voor alpineskiën kon niet worden geladen.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Met Blue kies je de competities.  De uitslagen komen van ESPN.  De kalender voor alpineskiën komt van de FIS.",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Sport van vandaag, met uitslagen van ESPN en de kalender voor alpineskiën van de FIS.  Kijk welke van je zenders de wedstrijden uitzenden.  Met Blue kies je de competities.",
-  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Wereldbekerkalender alpineskiën van de FIS, de Internationale Ski- en Snowboardfederatie (fis-ski.com)."
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Wereldbekerkalender alpineskiën van de FIS, de Internationale Ski- en Snowboardfederatie (fis-ski.com).",
+  "Trailers open in": "Trailers openen in",
+  "The app that plays a trailer from YouTube.  Automatic tries LG's YouTube app first, then any other YouTube app on the TV.": "De app die een trailer van YouTube afspeelt.  Automatisch probeert eerst de YouTube-app van LG, dan elke andere YouTube-app op de tv.",
+  "LG's YouTube app": "YouTube-app van LG",
+  "in a hidden group": "in een verborgen groep",
+  "In a hidden group": "In een verborgen groep",
+  "Show the group": "Groep tonen",
+  "Shown again in your lists": "Weer in je lijsten"
 });

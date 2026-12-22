@@ -102,19 +102,39 @@ var FromStart = (function () {
     return at(0);
   }
 
-  /* The provider's movies: the lists loaded, then its search for the ones that aren't (vod.js findRemote). */
+  /* A provider copy's quality from its name or category: 4 (4K), 3 (1080p), 2 (720p), 1 (SD), 0 (not said). */
+  var QUAL = [[/(^|[^a-z0-9])(8k|4k|uhd|2160p?)([^a-z0-9]|$)|ᵁᴴᴰ/i, 4], [/(^|[^a-z0-9])(fhd|1080[pi]?|full ?hd)([^a-z0-9]|$)|ᶠᴴᴰ/i, 3], [/(^|[^a-z0-9])(hd|720p?)([^a-z0-9]|$)|ᴴᴰ/i, 2], [/(^|[^a-z0-9])(sd|480p?|576[pi]?)([^a-z0-9]|$)/i, 1]];
+  function qualityOf(x) {
+    var n = String((x.it && x.it.name) || '') + ' ' + String(x.cat || (x.it && x.it.catName) || '');
+    for (var i = 0; i < QUAL.length; i++) if (QUAL[i][0].test(n)) return QUAL[i][1];
+    return 0;
+  }
+  function qualityWord(q) { return { 4: '4K', 3: '1080p', 2: '720p', 1: 'SD' }[q] || ''; }
+  /* Best first (bl4xor2 on discussion #36: the 4K copy over the 1080p and 720p ones).  A 1 GB TV in memory-safe
+     playback takes 1080p before 4K (a 4K start can close TiviBro there, issue #309); copies that don't say come
+     after the ones that do, before SD. */
+  function rank(q) {
+    var safe = typeof Player !== 'undefined' && Player.memSafe;
+    return { 4: safe ? 3 : 5, 3: safe ? 5 : 4, 2: 2, 0: 1.5, 1: 1 }[q] || 0;
+  }
+
+  /* The provider's movies: the lists loaded, then its search for the ones that aren't (vod.js findRemote).  Every
+     copy of the movie is kept, the best one first (versions). */
   function onProvider(w, quick) {
     if (typeof Vod === 'undefined' || !Vod.allItems) return Promise.resolve(null);
     function pick(list) {
-      var hit = null;
+      var all = [];
       (list || []).forEach(function (x) {
-        if (hit || !x || x.kind !== 'movie' || !x.it) return;
+        if (!x || x.kind !== 'movie' || !x.it) return;
         var n = titleOf(x.it.name), ids = {};
         if (x.it.tmdb || x.it.tmdb_id) ids.tmdb = String(x.it.tmdb || x.it.tmdb_id);
         // "Blade Runner 2049" with no year of its own: its last word read as one, so the whole name is tried too.
-        if (sameMovie(w, { t: n.t, y: n.y || +x.it.year || 0, ids: ids }) || (n.y && sameMovie(w, { t: n.t + ' ' + n.y, y: +x.it.year || 0, ids: ids }))) hit = { src: 'vod', item: x, title: n.t || x.it.name, year: n.y };
+        if (sameMovie(w, { t: n.t, y: n.y || +x.it.year || 0, ids: ids }) || (n.y && sameMovie(w, { t: n.t + ' ' + n.y, y: +x.it.year || 0, ids: ids }))) all.push({ src: 'vod', item: x, title: n.t || x.it.name, year: n.y, q: qualityOf(x) });
       });
-      return hit;
+      if (!all.length) return null;
+      all.sort(function (a, b) { return rank(b.q) - rank(a.q); });
+      all[0].versions = all.length > 1 ? all : null;
+      return all[0];
     }
     var hit = pick(Vod.allItems());
     if (hit || quick || !Vod.findRemote) return Promise.resolve(hit);
@@ -169,9 +189,15 @@ var FromStart = (function () {
     if (!w) return [];
     var k = found[w.key];
     if (!k || (k.quick && !k.hits.length)) { lookUp(w).then(function (hits) { if (hits.length) offer(hits[0]); }); return []; }
-    return k.hits.map(function (h) {
-      return { tab: 'Channel', label: 'Watch from the start', sub: fromWords(h.src), action: function () { play(h); } };
+    var out = [];
+    k.hits.forEach(function (h) {
+      // A provider with the movie more than once: a row for each copy, best first, its quality beside where it is.
+      (h.versions || [h]).forEach(function (v) {
+        var q = h.versions && qualityWord(v.q);
+        out.push({ tab: 'Channel', label: 'Watch from the start', sub: fromWords(h.src) + (q ? '  ·  ' + q : ''), action: function () { play(v); } });
+      });
     });
+    return out;
   }
 
   /* A live channel started (player.js play).  After a few seconds on it, the movie on now is looked up, and offered
@@ -212,5 +238,5 @@ var FromStart = (function () {
   // Another channel or a movie starts: an offer still showing goes.
   function left() { clearTimeout(timer); if (typeof U !== 'undefined' && U.toastHide) U.toastHide('fromstart'); }
 
-  return { tuned: tuned, left: left, items: items, lookUp: lookUp, _test: { guideIds: guideIds, ahead: ahead, titleOf: titleOf, sameMovie: sameMovie, norm: norm, wantOf: wantOf, idsOf: idsOf, found: found, offered: offered } };
+  return { tuned: tuned, left: left, items: items, lookUp: lookUp, _test: { qualityOf: qualityOf, onProvider: onProvider, guideIds: guideIds, ahead: ahead, titleOf: titleOf, sameMovie: sameMovie, norm: norm, wantOf: wantOf, idsOf: idsOf, found: found, offered: offered } };
 })();

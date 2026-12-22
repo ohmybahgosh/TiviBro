@@ -4635,7 +4635,7 @@ I18n.add('pt-BR', {
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Isso parava para carregar toda hora, então agora toca em {x}, tão rápido quanto {y} consegue enviar.  Opções > Plex > Qualidade muda isso.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Este canal toca no player da própria TV: ele envia um tipo de vídeo que o player do TiviBro mostrava em preto nesta TV.  Para mudar: {k} > Player…",
   "night mode and even volume too": "também o modo noturno e o volume equilibrado",
-  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Um filme num canal que também está no seu Plex, Jellyfin ou nos filmes do seu provedor: o TiviBro oferece assistir do início lá (Amarelo), e o menu do canal tem Assistir do início.",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.  When your provider has it more than once, Yellow plays the best copy and the menu lists each one.": "Um filme num canal que também está no seu Plex, Jellyfin ou nos filmes do seu provedor: o TiviBro oferece assistir do início lá (Amarelo), e o menu do canal tem Assistir do início.  Quando seu provedor tem o filme mais de uma vez, Amarelo toca a melhor cópia e o menu lista cada uma.",
   "From your Jellyfin": "Do seu Jellyfin",
   "From your provider's movies": "Dos filmes do seu provedor",
   "Offer movies from the start": "Oferecer filmes do início",
@@ -4666,5 +4666,12 @@ I18n.add('pt-BR', {
   "Alpine skiing schedule couldn't be loaded.": "Não foi possível carregar o calendário de esqui alpino.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Azul escolhe as ligas.  Os placares vêm da ESPN.  O calendário de esqui alpino vem da FIS.",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Esportes de hoje, com placares da ESPN e o calendário de esqui alpino da FIS.  Veja quais dos seus canais os transmitem.  Azul escolhe as ligas.",
-  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Calendário da Copa do Mundo de esqui alpino da FIS, a Federação Internacional de Esqui e Snowboard (fis-ski.com)."
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Calendário da Copa do Mundo de esqui alpino da FIS, a Federação Internacional de Esqui e Snowboard (fis-ski.com).",
+  "Trailers open in": "Abrir trailers em",
+  "The app that plays a trailer from YouTube.  Automatic tries LG's YouTube app first, then any other YouTube app on the TV.": "O app que toca um trailer do YouTube.  Automático tenta primeiro o app do YouTube da LG e depois qualquer outro app do YouTube na TV.",
+  "LG's YouTube app": "App do YouTube da LG",
+  "in a hidden group": "em um grupo oculto",
+  "In a hidden group": "Em um grupo oculto",
+  "Show the group": "Mostrar o grupo",
+  "Shown again in your lists": "De novo nas suas listas"
 });

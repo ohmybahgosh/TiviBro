@@ -4062,7 +4062,7 @@ I18n.add('tr', {
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Sürekli yüklenmek için duruyordu, bu yüzden artık {y} sunucusunun gönderebildiği hızda, {x} olarak oynuyor.  Seçenekler > Plex > Kalite ile değiştirebilirsiniz.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Bu kanal televizyonun kendi oynatıcısında oynar: TiviBro oynatıcısının bu televizyonda siyah gösterdiği bir video türü gönderiyor.  Değiştirmek için: {k} > Player…",
   "night mode and even volume too": "gece modu ve dengeli ses de",
-  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Bir kanaldaki film Plex'inizde, Jellyfin'inizde veya sağlayıcınızın filmlerinde de varsa: TiviBro onu orada baştan izlemeyi önerir (Yellow) ve kanal menüsünde Baştan izle vardır.",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.  When your provider has it more than once, Yellow plays the best copy and the menu lists each one.": "Bir kanaldaki film Plex'inizde, Jellyfin'inizde veya sağlayıcınızın filmlerinde de varsa: TiviBro onu orada baştan izlemeyi önerir (Yellow) ve kanal menüsünde Baştan izle vardır.  Sağlayıcınızda birden fazla kopyası varsa Sarı en iyi kopyayı oynatır ve menü her birini listeler.",
   "From your Jellyfin": "Jellyfin'inizden",
   "From your provider's movies": "Sağlayıcınızın filmlerinden",
   "Offer movies from the start": "Filmleri baştan izlemeyi öner",
@@ -4093,5 +4093,12 @@ I18n.add('tr', {
   "Alpine skiing schedule couldn't be loaded.": "Alp disiplini takvimi yüklenemedi.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Blue ile ligleri seçin.  Skorlar ESPN'den gelir.  Alp disiplini takvimi FIS'ten gelir.",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Bugünün spor karşılaşmaları, ESPN'den skorlar ve FIS'ten Alp disiplini takvimi.  Hangi kanallarınızda yayınlandıklarını görün.  Blue ile ligleri seçin.",
-  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Alp disiplini Dünya Kupası takvimi FIS'ten, Uluslararası Kayak ve Snowboard Federasyonu (fis-ski.com)."
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Alp disiplini Dünya Kupası takvimi FIS'ten, Uluslararası Kayak ve Snowboard Federasyonu (fis-ski.com).",
+  "Trailers open in": "Fragmanları açan uygulama",
+  "The app that plays a trailer from YouTube.  Automatic tries LG's YouTube app first, then any other YouTube app on the TV.": "YouTube'dan fragman oynatan uygulama.  Otomatik önce LG'nin YouTube uygulamasını, sonra TV'deki başka herhangi bir YouTube uygulamasını dener.",
+  "LG's YouTube app": "LG'nin YouTube uygulaması",
+  "in a hidden group": "gizli bir grupta",
+  "In a hidden group": "Gizli bir grupta",
+  "Show the group": "Grubu göster",
+  "Shown again in your lists": "Listelerinizde yeniden"
 });

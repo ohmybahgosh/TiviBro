@@ -344,13 +344,9 @@ var MediaMoviePage = (function () {
     });
     UI.hints([['', I18n.t('Back  {x}', { x: I18n.t(what) }), 'back'], ['yellow', 'YouTube app']]);
   }
-  function youtubeApp(id) {
-    try {
-      var bridge = new PalmServiceBridge();
-      bridge.onservicecallback = function (msg) { var r = {}; try { r = JSON.parse(msg); } catch (e) {} if (r.returnValue === false) U.toast('The TV\'s YouTube app didn\'t open'); };
-      bridge.call('luna://com.webos.applicationManager/launch', JSON.stringify({ id: 'youtube.leanback.v4', params: { contentTarget: 'https://www.youtube.com/tv?v=' + id } }));
-    } catch (e) { U.toast('The TV\'s YouTube app didn\'t open'); }
-  }
+  // The trailer in the TV's YouTube app, or the one picked in Settings (ytapp.js).
+  function youtubeApp(id) { YtApp.open(id); }
+
   // Remote buttons on a My media movie's page: the buttons, the rows below, Back through the pages opened from it.
   function keys(a) {
     if (!pg) return false;

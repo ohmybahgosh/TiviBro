@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Alpine skiing finds races on channels in hidden groups**: when only channels in groups you keep hidden show a race, the card names them, the race's page lists them to watch, record or set a reminder, and **Show the group** brings the group back into your lists.  Alpine skiing has its own icon too.
+- **[All] Turning on Alpine skiing is quicker on TVs with big guides**: only titles that could be a race are read in full.
+
+- **[All] Watch from the start picks the best copy**: when your provider has the movie more than once (4K, 1080p, 720p), Yellow plays the best one this TV handles, and the channel menu lists each copy.
+- **[LG webOS] Trailers play in your YouTube app**: when LG's YouTube app isn't on the TV, trailers open in another YouTube app you have installed.  Settings > Movies and shows > Trailers open in picks one.
+
 ## 0.6.0 (alpha 359, 2026-12-22)
 
 Pre-release: expect rough edges, and keep a backup before installing.

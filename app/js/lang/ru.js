@@ -4129,7 +4129,7 @@ I18n.add('ru', {
   "This kept stopping to load, so it plays at {x} now, as fast as {y} can send it.  Options > Plex > Quality changes it.": "Видео постоянно останавливалось на загрузку, поэтому теперь оно идёт в качестве {x}, с той скоростью, какую может дать {y}.  Изменить: Параметры > Plex > Качество.",
   "This channel plays on the TV's own player: it sends a kind of video TiviBro's player showed black on this TV.  To change it: {k} > Player…": "Этот канал воспроизводится собственным плеером телевизора: он передаёт видео, которое плеер TiviBro показывал на этом телевизоре чёрным экраном.  Чтобы изменить: {k} > Player…",
   "night mode and even volume too": "и ночной режим, и ровную громкость",
-  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.": "Фильм на канале, который есть и в вашем Plex, Jellyfin или в фильмах провайдера: TiviBro предложит посмотреть его там с начала (Жёлтая), а в меню канала есть «Смотреть с начала».",
+  "A movie on a channel that is also in your Plex, Jellyfin or your provider's movies: TiviBro offers to watch it from the start there (Yellow), and the channel menu has Watch from the start.  When your provider has it more than once, Yellow plays the best copy and the menu lists each one.": "Фильм на канале, который есть и в вашем Plex, Jellyfin или в фильмах провайдера: TiviBro предложит посмотреть его там с начала (Жёлтая), а в меню канала есть «Смотреть с начала».  Если у провайдера фильм есть в нескольких копиях, Жёлтая включает лучшую, а в меню есть каждая.",
   "From your Jellyfin": "Из вашего Jellyfin",
   "From your provider's movies": "Из фильмов провайдера",
   "Offer movies from the start": "Предлагать фильмы с начала",
@@ -4160,5 +4160,12 @@ I18n.add('ru', {
   "Alpine skiing schedule couldn't be loaded.": "Не удалось загрузить календарь горнолыжных соревнований.",
   "Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.": "Синяя кнопка выбирает лиги.  Счёт берётся из ESPN.  Календарь горнолыжных соревнований предоставляет FIS.",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.": "Спорт сегодня: счёт от ESPN и календарь горнолыжных соревнований от FIS.  Узнайте, какие из ваших каналов показывают эти соревнования.  Синяя кнопка выбирает лиги.",
-  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Календарь Кубка мира по горнолыжному спорту от FIS, Международной федерации лыжного спорта и сноуборда (fis-ski.com)."
+  "Alpine skiing World Cup schedule from FIS, the International Ski and Snowboard Federation (fis-ski.com).": "Календарь Кубка мира по горнолыжному спорту от FIS, Международной федерации лыжного спорта и сноуборда (fis-ski.com).",
+  "Trailers open in": "Открывать трейлеры в",
+  "The app that plays a trailer from YouTube.  Automatic tries LG's YouTube app first, then any other YouTube app on the TV.": "Приложение, в котором играет трейлер с YouTube.  Автоматически сначала пробует приложение YouTube от LG, потом любое другое приложение YouTube на телевизоре.",
+  "LG's YouTube app": "Приложение YouTube от LG",
+  "in a hidden group": "в скрытой группе",
+  "In a hidden group": "В скрытой группе",
+  "Show the group": "Показать группу",
+  "Shown again in your lists": "Снова в ваших списках"
 });

@@ -84,9 +84,11 @@ var SportsHub = (function () {
     hockey: '<path d="M7 3.5L20 21.5" stroke="#d9a065" stroke-width="3" stroke-linecap="round"/><path d="M25 3.5L12 21.5" stroke="#c98a4b" stroke-width="3" stroke-linecap="round"/><path d="M7 3.5l1.6 2.2M25 3.5l-1.6 2.2" stroke="#1d222b" stroke-width="3.2" stroke-linecap="round"/><path d="M18.6 19.6l2.6-.6c1 1 3 1.6 5.6 1.4 1 0 1.6.6 1.4 1.5l-.2.8c-.2.9-.9 1.4-1.9 1.4-3.6 0-6.4-1-8-3z" fill="#e8edf5" stroke="#1f2a44" stroke-width=".9"/><path d="M13.4 19.6l-2.6-.6c-1 1-3 1.6-5.6 1.4-1 0-1.6.6-1.4 1.5l.2.8c.2.9.9 1.4 1.9 1.4 3.6 0 6.4-1 8-3z" fill="#e8edf5" stroke="#1f2a44" stroke-width=".9"/><path d="M22.5 20.2v3M24.5 20.6v3M9.5 20.2v3M7.5 20.6v3" stroke="#3b82f6" stroke-width="1"/><ellipse cx="16" cy="28" rx="5.2" ry="2" fill="#05070a"/><rect x="10.8" y="25.8" width="10.4" height="2.2" fill="#151a22"/><ellipse cx="16" cy="25.8" rx="5.2" ry="2" fill="#363d4a"/><ellipse cx="14.8" cy="25.3" rx="2" ry=".55" fill="#fff" opacity=".22"/>',
     baseball: '<circle cx="16" cy="16" r="13.5" fill="#fbf8f0" stroke="#c9c2b2" stroke-width="1"/><path d="M8.2 5.2C12.6 10 12.6 22 8.2 26.8M23.8 5.2C19.4 10 19.4 22 23.8 26.8" fill="none" stroke="#d8352a" stroke-width="1.2"/><path d="M8.2 5.2C12.6 10 12.6 22 8.2 26.8M23.8 5.2C19.4 10 19.4 22 23.8 26.8" fill="none" stroke="#d8352a" stroke-width="3.4" stroke-dasharray=".8 2.1"/><ellipse cx="11" cy="9" rx="4" ry="2" transform="rotate(-35 11 9)" fill="#fff" opacity=".7"/>',
     soccer: '<circle cx="16" cy="16" r="13.5" fill="#fff" stroke="#2a2f38" stroke-width="1.1"/><path d="M16 11.3l4.5 3.2-1.7 5.3h-5.6l-1.7-5.3z" fill="#1d222b"/><path d="M16 11.3V6.4M20.5 14.5l4.6-1.6M18.8 19.8l2.9 4M13.2 19.8l-2.9 4M11.5 14.5l-4.6-1.6" stroke="#2a2f38" stroke-width="1"/><path d="M12.6 3.4L16 5.9l3.4-2.5A13.5 13.5 0 0 0 12.6 3.4zM26.7 10.4l-1.2 4 2.5 3.3a13.5 13.5 0 0 0-1.3-7.3zM24.6 26.4l-1.2-4.1-4.1-.2-1.2 7.1a13.5 13.5 0 0 0 6.5-2.8zM7.4 26.4a13.5 13.5 0 0 0 6.5 2.8l-1.2-7.1-4.1.2zM5.3 10.4A13.5 13.5 0 0 0 4 17.7l2.5-3.3z" fill="#1d222b"/>',
+    ski: '<path d="M2.5 27.5L12 10l5 8 3.5-5 9 14.5z" fill="#5b7fb8" stroke="#2f4a78" stroke-width="1"/><path d="M12 10l-3.2 5.9 2.4-1.2 1.6 1.6 1.9-1.6 1.6 1.3zM20.5 13l-2 2.9 1.6-.6 1.2 1 1.1-.9z" fill="#fff"/><path d="M5 30.5l11-4.4M10 31l11-4.4" stroke="#e8edf6" stroke-width="1.6" stroke-linecap="round"/>',
     racing: '<path d="M6.5 3.5v26" stroke="#aab3c2" stroke-width="2" stroke-linecap="round"/><path d="M7.5 5c4-1.6 8 1.6 12 0s6-1 8 0v12.5c-2-1-4-1.6-8 0s-8-1.6-12 0z" fill="#fff" stroke="#2a2f38" stroke-width=".8"/><path d="M7.5 5c1.3-.5 2.7-.6 4-.4v4.2c-1.3-.2-2.7-.1-4 .4zM15.5 5.6c1.3.3 2.7.3 4-.1v4.1c-1.3.4-2.7.4-4 .1zM11.5 8.8c1.4.2 2.7.6 4 .9v4.2c-1.3-.3-2.6-.7-4-.9zM19.5 9.6c1.3-.4 2.6-.7 4-.7v4.2c-1.4 0-2.7.3-4 .7zM7.5 13.2c1.3-.5 2.7-.6 4-.4v4.2c-1.3-.2-2.7-.1-4 .4zM15.5 13.9c1.3.3 2.7.3 4-.1v4.1c-1.3.4-2.7.4-4 .1zM23.5 4.6c1.4-.1 2.7.1 4 .4v3.9c-1.3-.3-2.6-.5-4-.4zM23.5 12.9c1.4-.1 2.7.1 4 .4v4.2c-1.3-.3-2.6-.5-4-.4z" fill="#1d222b"/>'
   };
-  function sportOf(lg) { var l = Sports.league(lg); return l && l.path ? l.path.split('/')[0] : ''; }
+  // The sport of a league, for its icon: ESPN's path ("football/nfl"), or Alpine skiing's own.
+  function sportOf(lg) { if (lg === 'alpine') return 'ski'; var l = Sports.league(lg); return l && l.path ? l.path.split('/')[0] : ''; }
   function sportIcon(lg, cls) {
     var k = sportOf(lg), svg = SPORT_ICON[k];
     var s = U.el('span', 'sp-sic' + (cls ? ' ' + cls : ''));
@@ -128,13 +130,13 @@ var SportsHub = (function () {
     if (typeof Arena !== 'undefined' && !(typeof Player !== 'undefined' && Player.memSafe)) Arena.want(g, 60000);
     var fd = typeof Field !== 'undefined' ? Field.el(g, 'mini') : null;
     if (fd) { el.classList.add('has-field'); el.appendChild(fd); }
-    if (!g.alpine) el.appendChild(sportIcon(g.lg, 'card'));     // bottom right, beside the time and channel
+    el.appendChild(sportIcon(g.lg, 'card'));     // bottom right, beside the time and channel
     var meta = U.el('div', 'sp-meta');
     if (g.state === 'in' && !g.alpine) meta.appendChild(U.el('span', 'sp-live', T('LIVE')));
     if (r.id === 'mine' || r.id === 'live' || r.id === 'recent') { var L = Sports.league(g.lg); meta.appendChild(U.el('span', 'sp-lg', L.short || L.name)); }
     meta.appendChild(U.el('span', g.alpine && g.state === 'in' ? 'sp-live' : 'sp-st', cardWhen(g) + (fd && Field.words(g, true) ? '  ·  ' + Field.words(g, true) : '')));
     var ch = U.el('span', 'sp-ch' + (best ? '' : ' none'));
-    if (best) { ch.appendChild(U.el('i', 'sp-dot')); ch.appendChild(U.el('em', '', RAW(Library.name(best.c)) + (cs.length > 1 ? '  +' + (cs.length - 1) : ''))); }
+    if (best) { ch.appendChild(U.el('i', 'sp-dot')); ch.appendChild(U.el('em', '', RAW(Library.name(best.c)) + (cs.length > 1 ? '  +' + (cs.length - 1) : '') + (best.hid ? '  ·  ' + T('in a hidden group') : ''))); }
     else if (g.state !== 'post') ch.appendChild(U.el('em', '', g.nets.length ? RAW(g.nets[0]) + ' · ' + T('not on your channels') : T('not on your channels')));
     meta.appendChild(ch);
     el.appendChild(meta);
@@ -171,7 +173,7 @@ var SportsHub = (function () {
     rows.forEach(function (r, ri) {
       var shelf = U.el('div', 'sp-shelf'), track = U.el('div', 'sp-track');
       var h = U.el('h3', r.id === 'live' ? 'live' : '', '');   // Live now: a red dot in front of its heading
-      if (/^lg:/.test(r.id) && r.id !== 'lg:alpine') h.appendChild(sportIcon(r.id.slice(3), 'big'));
+      if (/^lg:/.test(r.id)) h.appendChild(sportIcon(r.id.slice(3), 'big'));
       h.appendChild(document.createTextNode(r.title)); h.appendChild(U.el('span', 'sp-rsub', r.sub)); shelf.appendChild(h);
       r.items.forEach(function (g, i) { track.appendChild(card(g, r, ri, i)); });
       shelf.appendChild(track);
@@ -395,6 +397,14 @@ var SportsHub = (function () {
     var rec = recordItem(g, cs); if (rec) out.push({ label: T(rec.label), icon: rec.icon, run: function () { rec.action(); setTimeout(drawPage, 400); } });
     if (cs.length && (g.alpine ? g.state === 'pre' && !g.tbd && g.s > Date.now() : later)) out.push({ label: has(g, cs[0].c) ? T('Cancel the reminder') : T('Remind me'), icon: 'bell', run: function () { remind(g, cs[0].c); drawPage(); } });
     if (g.alpine) {
+      // On channels only in hidden groups: show those groups again, so the race and its channels are in your lists.
+      if (cs.length && cs[0].hid) out.push({ label: T('Show the group'), icon: 'eye', run: function () {
+        var ids = []; cs.forEach(function (x) { if (ids.indexOf(x.c.g) < 0) ids.push(x.c.g); });
+        Library.hideGroups(ids, false);
+        if (Views.refreshLists) Views.refreshLists(true);
+        U.toast(T('Shown again in your lists'), 3000);
+        gp.g = Sports.byId(gp.g.id) || gp.g; drawPage();
+      } });
       out.push({ label: T('Schedule from FIS') + '  ·  fis-ski.com', href: 'https://www.fis-ski.com/' });
       out.push({ label: T('Back'), run: closePage });
       return { list: out, cs: cs };
@@ -558,7 +568,7 @@ var SportsHub = (function () {
       if (src) { var im = new Image(); im.src = src; im.onerror = function () { this.remove(); }; lg.appendChild(im); }
       r.appendChild(lg);
       var tx = U.el('div', 'sp-chtx'); var nm = U.el('b', '', RAW(Library.name(x.c))); nm.setAttribute('data-raw', ''); tx.appendChild(nm);
-      tx.appendChild(U.el('small', '', x.p ? RAW(x.p.t) + '  ·  ' + U.hhmm(x.p.s) : x.net ? T('{x} shows it', { x: x.net }) : ''));
+      tx.appendChild(U.el('small', '', (x.hid ? T('In a hidden group') + '  ·  ' : '') + (x.p ? RAW(x.p.t) + '  ·  ' + U.hhmm(x.p.s) : x.net ? T('{x} shows it', { x: x.net }) : '')));
       r.appendChild(tx);
       var q = Library.qualityLabel ? Library.qualityLabel(x.c) : ''; if (q) r.appendChild(U.el('span', 'sp-q', q));
       r.onclick = function () { play(x.c, gp.g); };
