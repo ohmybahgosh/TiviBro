@@ -38,6 +38,9 @@ const get = (port, p, headers) => new Promise((res) => {
     ok(who + ': a portal link inside a link loses its MAC, play token and server', !/D3|5C:20|28sQIO2Iz6|portal\.example/.test(enc) && /stream=449/.test(enc), enc);
     // A token as a part of the path, and a segment's md5 (issues #169, #170); channel numbers and file names stay.
     const pt = f('http://srv.example/iptv/LFHEHUY57267Z8/6303/1795496553000.ts?md5=n0wI2FjDqcwOFzNR4_KOjQ http://srv.example/ch2914/index.m3u8');
+    // A CDN's session token with an @ in the path (issue #515's DASH channel).
+    const bpk = f('https://cdn.example/bpk-token/2aa@dt4g2tq201qpsel1eabd23nyhzyuxmc3ugia2aba/dash/Ch114-video=2407200.dash');
+    ok(who + ': a path token with an @ is masked', !/dt4g2tq/.test(bpk) && /\/dash\/Ch114-video=2407200\.dash/.test(bpk), bpk);
     ok(who + ': a token in a link\'s path and an md5 are masked, numbers and file names stay', !/LFHEHUY|n0wI2F/.test(pt) && /\/\*\*\*\/6303\/1795496553000\.ts/.test(pt) && /ch2914\/index\.m3u8/.test(pt), pt);
     ok(who + ': Bearer tokens, JWTs and secret JSON fields are masked', !/ABCDEFGHIJKLMNOP|eyJhdWQ|0123456789abcdef0123|ABCDEFGH12345678/.test(out) && /"x":1/.test(out), out);
   }

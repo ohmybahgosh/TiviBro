@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] No "TiviBro hit an error" report when a protected DASH channel's key closes late** (issue #515): the box had already let go of it; nothing stopped.
+- **[All] Problem reports mask a CDN session token with an @ in a link's path** (issue #515), as they do other tokens.
+
 ## 0.6.0 (alpha 368, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.

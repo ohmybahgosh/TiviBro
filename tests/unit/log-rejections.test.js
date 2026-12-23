@@ -20,6 +20,8 @@ on.unhandledrejection({ reason: err('Failed to fetch', 'TypeError: Failed to fet
 ok('...from a library file: a warning too', /WARN /.test(last()), last());
 on.unhandledrejection({ reason: err('Failed to fetch', 'TypeError: Failed to fetch\n    at http://x/js/plex.js:12:3') });
 ok('...from one of TiviBro\'s own files: still an error', /ERROR .*Unhandled promise rejection/.test(last()), last());
+on.unhandledrejection({ reason: err("Failed to execute 'close' on 'MediaKeySession': The session is not callable.", "InvalidStateError: Failed to execute 'close' on 'MediaKeySession'\n    at http://x/js/vendor/dash-4.7.4.min.js:2:100") });
+ok('the DASH player closing a key session the box let go (issue #515): a warning', /WARN .*protected video late/.test(last()), last());
 on.unhandledrejection({ reason: err('x is undefined', '') });
 ok('another rejection: still an error', /ERROR .*Unhandled promise rejection: TypeError: x is undefined/.test(last()), last());
 console.log(fail ? fail + ' failed' : 'all rejection checks passed');

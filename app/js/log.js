@@ -44,10 +44,10 @@ var Log = (function () {
       .replace(/\/media-stream\/[a-f0-9]{48}/gi, '/media-stream/***')
       .replace(/([?&](?:sig|signature|token|auth|key|expires|hash|md5|stb|tvh|play_token|stream_token|mac|sn|serial|device_id2?)=)[^&\s"']*/gi, '$1***')
       /* A login or token as a part of a link's path (http://server/iptv/LFHEHUY57267Z8/204/index.m3u8, issues #169 and
-         #170): a part of 10 or more letters and digits mixed (base64's = and + too: issue #243's signed path), no dot,
+         #170): a part of 10 or more letters and digits mixed (base64's = and + too: issue #243's signed path; @ too, as in a CDN's session token /bpk-token/2aa@k3x…/), no dot,
          is masked.  A channel number, a file name
          (index.m3u8, 1795496553000.ts) or a word stays. */
-      .replace(/(\b[a-z][a-z0-9+.-]*:\/\/[^\/\s"'<>]+)(\/[^\s"'<>?#]*)/gi, function (m, a, path) { return a + path.replace(/\/(?=[^\/]*[0-9])(?=[^\/]*[A-Za-z])[A-Za-z0-9_=+-]{10,}(?=\/|$)/g, '/***'); })
+      .replace(/(\b[a-z][a-z0-9+.-]*:\/\/[^\/\s"'<>]+)(\/[^\s"'<>?#]*)/gi, function (m, a, path) { return a + path.replace(/\/(?=[^\/]*[0-9])(?=[^\/]*[A-Za-z])[A-Za-z0-9@_=+-]{10,}(?=\/|$)/g, '/***'); })
       .replace(/\b([0-9A-F]{2}[:-]){5}[0-9A-F]{2}\b/gi, function (m) { return m.slice(0, 8) + ':**:**:**'; })     // a box's MAC (Stalker portals)
       .replace(/((?:password|pass|pwd|api_key|access_token)=)[^&\s"']*/gi, '$1***')
       // Tokens in headers and JSON: "Bearer …", a JWT (TMDB's read token is one), and named fields.
@@ -223,6 +223,10 @@ var Log = (function () {
        channels with protected video are flicked through quickly: "InvalidStateError: Another request is in progress"
        (issue #402, the next channel played).  Inside the library, nothing of TiviBro's stopped. */
     if (/Another request is in progress/.test(msg) && !/\/js\/(?!vendor)/.test(stack)) { add('warn', 'app', 'The video player was still setting up the last channel\'s protected video; TiviBro carried on'); return; }
+    /* The DASH player closing the last channel's key session after the box had already let it go: "Failed to execute
+       'close' on 'MediaKeySession': The session is not callable" (issue #515, a protected channel on an Android TV
+       box).  Inside the library, nothing of TiviBro's stopped. */
+    if (/MediaKeySession/.test(msg) && /not callable|already closed/i.test(msg) && !/\/js\/(?!vendor)/.test(stack)) { add('warn', 'app', 'The video player closed the last channel\'s protected video late; TiviBro carried on'); return; }
     /* A read that failed with the network: "TypeError: Failed to fetch" with no TiviBro file in its stack (the MPEG-TS
        player's reading of a provider that was down, on webOS 4's Chromium 53 with no stack at all; issue #478).  The
        player's own net error is logged beside it and handled; kept as a warning, not sent as "TiviBro hit an error". */
