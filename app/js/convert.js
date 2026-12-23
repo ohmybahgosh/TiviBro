@@ -126,7 +126,9 @@ var Convert = (function () {
       // AAC where AC-3 won't play: TiviBro's own player (MPEG-TS) on such a TV, and either kind on an Android box.
       // A phone listening to a box (android/tv ListenTap): two channels, which the box decodes for it (5.1 AAC failed on a Shield).
       (typeof Platform !== 'undefined' && Platform.listening && Platform.listening() ? '&st=1' : '') +
-      (conv.file ? '&f=1' : '') + ((conv.fmt === 'ts' || (typeof Platform !== 'undefined' && Platform.android)) && noAc3() ? '&ao=aac' : '');
+      (conv.file ? '&f=1' : '') +
+      // TiviBro's own player reads it (not LG's or a box's): it never asks again for bytes it played (spoolLimits).
+      (conv.fmt === 'ts' && !(typeof BoxVideo !== 'undefined' && BoxVideo.on && BoxVideo.on()) ? '&ow=1' : '') + ((conv.fmt === 'ts' || (typeof Platform !== 'undefined' && Platform.android)) && noAc3() ? '&ao=aac' : '');
   }
   // Where the running conversion's picture starts in the movie: { from, first } (service/convert.js firstPts).
   function first() { return ask('/convert/first'); }

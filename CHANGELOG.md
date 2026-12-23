@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] More of a converted movie read ahead on TVs with little free storage**, so a slow stretch from a far server is ridden out instead of running dry.
+
 - **[All] Movies played through the audio converter no longer drop and reconnect every few minutes**: when TiviBro's player picked up reading again, it could ask for the movie from the start, and the conversion began again at the wrong time.
 
 ## 0.6.0 (alpha 364, 2026-12-22)

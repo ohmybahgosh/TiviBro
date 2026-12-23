@@ -372,7 +372,11 @@ var SEG = 16 * 1048576, AHEAD = 160 * 1048576, BEHIND = 128 * 1048576, IDLE_MS =
    is that short).  The rate is the probe's, or for a live channel
    measured once ten seconds have been converted (until then the most). */
 var AHEAD_S = 30, BEHIND_S = 20, MIN_AHEAD_S = 10, ROOM_SHARE = 0.25;
-function spoolLimits(rate, freeB) {
+/* mse: a movie for TiviBro's own player (MPEG-TS), which never comes back for bytes it has played (a seek starts a new
+   conversion), so when room is short behind gives way first, down to one piece, and ahead keeps the rest: on a C2 with
+   460 MB free a far Plex server's 18 Mbps 4K movie had 18 s ahead and as much behind, and ran dry on every slow
+   stretch.  LG's own player (MKV) can ask again for bytes it had, so there both shrink alike. */
+function spoolLimits(rate, freeB, mse) {
   var ahead = AHEAD, behind = BEHIND;
   /* Behind keeps at least four pieces (64 MB): LG's player can come back for bytes it already had (after a pause,
      or its own buffer), and a byte gone from the spool answers 416, which the app doesn't recover from in place. */
@@ -380,6 +384,7 @@ function spoolLimits(rate, freeB) {
   var floor = Math.max(2 * SEG, rate > 0 ? rate * MIN_AHEAD_S : 2 * SEG);
   if (freeB > 0) {
     var room = freeB * ROOM_SHARE - 2 * SEG;                // the piece being written and the one being read
+    if (mse && ahead + behind > room) behind = Math.max(SEG, Math.min(behind, room - ahead));
     if (ahead + behind > room) { var k = Math.max(0, room) / (ahead + behind); ahead *= k; behind *= k; }
   }
   // However little room: one piece behind the furthest read, so a second reader just behind it isn't cut off.
@@ -400,9 +405,9 @@ function Session(o) {
   S.key = o.key; S.id = crypto.randomBytes(4).toString('hex'); S.dir = o.dir; S.p = o.p; S.at = Date.now();
   S.written = 0; S.floor = 0; S.done = false; S.failed = ''; S.readers = []; S.waiters = []; S.maxRead = 0; S.idle = null; S.stopped = '';
   S.est = o.est || 0; S.bytes = 0; S.speed = ''; S.dv = !!o.dv; S.file = !!o.file;
-  S.freeB = o.freeB || 0; S.lim = spoolLimits(o.rate || 0, S.freeB);
+  S.freeB = o.freeB || 0; S.mse = !!o.mse && S.file; S.lim = spoolLimits(o.rate || 0, S.freeB, S.mse);
   // The stream's rate became known (a live channel, measured): the limits follow it.
-  S.rate = function (bps) { S.lim = spoolLimits(bps, S.freeB); };
+  S.rate = function (bps) { S.lim = spoolLimits(bps, S.freeB, S.mse); };
   S.seg = function (n) { return path.join(S.dir, 's' + S.id + '-' + n + '.part'); };
   var fd = null, segN = -1, paused = false;
   function open(n) { if (fd !== null) { try { fs.closeSync(fd); } catch (e) {} } segN = n; fd = fs.openSync(S.seg(n), 'w'); }
@@ -610,7 +615,7 @@ function stream(req, res, ALLOW, log, port, redact) {
     // The room left, as storage.js last measured it (df at most every 10 minutes: no wait for it here).
     var freeB = 0; try { var fm = require('./storage').info().freeMB; if (fm > 0) freeB = fm * 1048576; } catch (e) {}
     me = new Session({ key: key, dir: dir, p: p, est: est, log: log, dv: fmt === 'mkv' && !!(info && info.dv), file: !!(info && info.duration > 0) || q.f === '1',
-      rate: info && info.kbps ? info.kbps * 125 : 0, freeB: freeB });
+      rate: info && info.kbps ? info.kbps * 125 : 0, freeB: freeB, mse: fmt === 'ts' && q.ow === '1' });
     log({ lv: 'info', event: 'convert spool', ahead_mb: Math.round(me.lim.ahead / 1048576), behind_mb: Math.round(me.lim.behind / 1048576), free_mb: Math.round(freeB / 1048576) });
     session = me;
   } else {
@@ -676,7 +681,7 @@ function afterExit(procs, ms, cb) {
 
 function busy() { return current ? { pid: current.p.pid, since: current.at, speed: current.speed, bytes: current.bytes } : null; }
 // Tests: the spool's sizes.
-function _limits(rate, freeB) { return spoolLimits(rate, freeB); }
+function _limits(rate, freeB, mse) { return spoolLimits(rate, freeB, mse); }
 function _sizes(seg, ahead, behind, idle, wait) { SEG = seg; AHEAD = ahead; BEHIND = behind; if (idle) IDLE_MS = idle; if (wait) WAIT_MS = wait; }
 
 module.exports = { firstPts: firstPts, parseProbe: parseProbe, args: args, _cropped: cropped, _needsPts: needsPts, audioArgs: audioArgs, fxChain: fxChain, inputFor: inputFor, isStream: isStream, stream: stream, control: control,
