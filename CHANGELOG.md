@@ -4,14 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Website] tivibro.app, the README and the Homebrew Channel's page list Tvheadend** next to Xtream Codes, M3U and Stalker, with the newest features.
-- **[All] Catch-up is easier to move around in**: while it plays, **CH+ CH−** change channel and **Red** has **Catch-up…** for another time, without going back to live first.  In the guide, a past time on a channel without programmes shows where **OK** starts playing.  A guide with only today's programmes ends the Catch-up list with **Pick a day and time** for the days before.
-
-## 0.6.0 (alpha 367, 2026-12-23)
+## 0.6.0 (alpha 368, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 367
+### New in alpha 368
+
+- **[Website] tivibro.app, the README and the Homebrew Channel's page list Tvheadend** next to Xtream Codes, M3U and Stalker, with the newest features.
+- **[All] Catch-up is easier to move around in**: while it plays, **CH+ CH−** change channel and **Red** has **Catch-up…** for another time, without going back to live first.  In the guide, a past time on a channel without programmes shows where **OK** starts playing.  A guide with only today's programmes ends the Catch-up list with **Pick a day and time** for the days before.
+
+### In alpha 367
 
 - **[All] Tvheadend servers as playlists**: add one with its address, username and password.  Its channels come with its tags as groups, its logos and its own guide.  **Record** on a Tvheadend channel sets the recording on the server, so the TV can be off, and the server's recordings are in **Recordings** to watch, cancel or delete.  **Record every episode** on a Tvheadend channel becomes the server's own series rule, so new episodes record with TiviBro closed.  **Stream profile** in the playlist's settings can have the server convert channels to H.264, for MPEG-2 channels the TV won't play.
 
