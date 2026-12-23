@@ -1592,10 +1592,11 @@ var Settings = (function () {
         if (!p.off) App.refresh(true, active ? undefined : p.id);
       }));
     /* A Tvheadend server's stream profile (service/tvh.js /tvh/play): pass sends channels as they come; the server's
-       H.264 profile converts them, for channels the TV won't play (MPEG-2 from an antenna or satellite).  Both are
-       MPEG-TS, which TiviBro's players take.  Next channel started uses it. */
+       H.264 profile converts them, for channels the TV won't play (MPEG-2 from an antenna or satellite).  The Matroska
+       one: its MPEG-TS twin fails on Tvheadend 4.3 builds with a newer ffmpeg ("mpegts_flags nit", seen on the
+       linuxserver image).  Next channel started uses it. */
     if (p.type === 'tvh') out.push(choice('Stream profile', T('How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won\'t play, like MPEG-2 from an antenna or satellite.'),
-      ['', 'webtv-h264-aac-mpegts'], [T('As the server sends it (pass)'), T('Converted to H.264 by the server')],
+      ['', 'webtv-h264-aac-matroska'], [T('As the server sends it (pass)'), T('Converted to H.264 by the server')],
       function () { return p.tvhProfile || ''; }, function (v) { if (v) p.tvhProfile = v; else delete p.tvhProfile; persist(p); paint(); }));
     /* What else a box sends besides the MAC (discussion #248): a portal that checks them needs the ones the provider
        gave.  Empty: made from the MAC (service/stalker.js login), as most players do. */

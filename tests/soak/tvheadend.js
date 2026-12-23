@@ -75,8 +75,8 @@ M.start(0, async (mock, state) => {
     ok('Stop on a recording now keeps it', state.stops === 1 && state.dvr[nowId] && state.dvr[nowId].kind === 'finished');
     await ev(() => Record.remove(Record.recs.find((r) => r.where === 'tvh').id, true));
     // The stream profile: the server's H.264 one for the next channel.
-    const prof = await ev(() => { const pl = Store.settings.playlists[0]; pl.tvhProfile = 'webtv-h264-aac-mpegts'; return Source.streamUrl(Library.data.channels[0]); });
-    ok('a stream profile reaches the server', /&profile=webtv-h264-aac-mpegts$/.test(prof), prof);
+    const prof = await ev(() => { const pl = Store.settings.playlists[0]; pl.tvhProfile = 'webtv-h264-aac-matroska'; return Source.streamUrl(Library.data.channels[0]); });
+    ok('a stream profile reaches the server', /\/tvh\/play\/c\d{31}\.mkv\?tvh=.*&profile=webtv-h264-aac-matroska$/.test(prof), prof);
     ok('no page errors', !errs.length, errs);
   } catch (e) { ok('ran to the end: ' + e.message, false); }
   await b.close(); mock.close();

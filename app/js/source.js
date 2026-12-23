@@ -396,7 +396,8 @@ var Source = (function () {
      the other playlists' channels carry their playlist's id). */
   function streamUrl(ch, fmt) {
     // A Tvheadend channel: through the helper, which adds the server's login (Digest), as the server's own stream.
-    if (ch.url && ch.url.indexOf('tvh:') === 0) { var tp = Store.plOf(ch); return tvhBase() + 'play/' + ch.url.slice(4).replace(/[^a-f0-9]/gi, '') + '.ts?tvh=' + tvh(tp) + (tp.tvhProfile ? '&profile=' + encodeURIComponent(tp.tvhProfile) : ''); }
+    // A Tvheadend channel through the helper: .mkv for a Matroska profile (the server's H.264 conversion), else .ts.
+    if (ch.url && ch.url.indexOf('tvh:') === 0) { var tp = Store.plOf(ch), mkv = /matroska/i.test(tp.tvhProfile || ''); return tvhBase() + 'play/' + ch.url.slice(4).replace(/[^a-f0-9]/gi, '') + (mkv ? '.mkv' : '.ts') + '?tvh=' + tvh(tp) + (tp.tvhProfile ? '&profile=' + encodeURIComponent(tp.tvhProfile) : ''); }
     if (ch.url && ch.url.indexOf('stalker:') === 0) {
       // The portal makes a link when the channel starts (create_link): the helper asks, then sends the player on.
       var cmd = ch.url.slice(8), ext = (/\.(m3u8|ts|mp4|mkv)(\?|$|\s)/i.exec(cmd) || [])[1] || 'ts';
