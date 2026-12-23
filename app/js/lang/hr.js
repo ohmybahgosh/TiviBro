@@ -4111,5 +4111,10 @@ I18n.add('hr', {
   "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "Kako poslužitelj šalje kanale.  Pretvaranje u H.264 traži poslužitelj koji to može, a služi za kanale koje TV ne reproducira, npr. MPEG-2 s antene ili satelita.",
   "Stream profile": "Profil streama",
   "The Tvheadend server records every episode of {x}": "Tvheadend poslužitelj snima svaku epizodu {x}",
-  "on the Tvheadend server": "na Tvheadend poslužitelju"
+  "on the Tvheadend server": "na Tvheadend poslužitelju",
+  "OK  catch-up from {x}": "OK  gledanje unatrag od {x}",
+  "OK plays from here": "OK reproducira odavde",
+  "Pick a day and time": "Odaberi dan i vrijeme",
+  "another time on this channel": "drugo vrijeme na ovom kanalu",
+  "the guide has nothing before {x}": "vodič nema ništa prije {x}"
 });

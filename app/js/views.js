@@ -2060,7 +2060,7 @@ var Views = (function () {
   function zap(d) {
     var now = Date.now(), burst = now - zapAt < 1500;
     zapAt = now;
-    if (!burst && playing && mode === 'live') {
+    if (!burst && playing && (mode === 'live' || mode === 'catchup')) {
       followPlaying();
       var at = L.channels(curGroup).findIndex(function (c) { return c.k === playing.k; });
       if (at >= 0) zapIdx = at;
@@ -2234,14 +2234,18 @@ var Views = (function () {
       // OK does what it's set to (Remote and buttons > In the player; the quick menu at first), not always Pause.
       if (step) { lwSeek(step); return true; }
     }
+    /* Catch-up: ◀ ▶ and ▲ ▼ move in it; CH+ CH−, the number keys and the player's other buttons (the guide,
+       Settings) do what they do live, so a channel change or another screen doesn't need Back to live first (D506). */
     if (mode === 'catchup') {
+      var cuDone = true;
       if (a === 'back') { if (!hidden) { $('osd').classList.add('hidden'); return true; } backToLive(); }
       else if (a === 'left') cuSeek(-Store.settings.skip * seekAccel(-1));
       else if (a === 'right') cuSeek(+Store.settings.skip * seekAccel(1));
-      else if (a === 'down' || a === 'chdown') cuSeek(-300);
+      else if (a === 'down') cuSeek(-300);
       else if (a === 'rew') cuSeek(-(+Store.settings.ffStep || 120) * seekAccel(-1));
       else if (a === 'ff') cuSeek((+Store.settings.ffStep || 120) * seekAccel(1));
-      else if (a === 'up' || a === 'chup') cuSeek(300);
+      else if (a === 'up') cuSeek(300);
+      else if (a === 'chup' || a === 'chdown') zap(a === 'chup' ? 1 : -1);
       // The Skip intro button faded (skipper.js): OK brings the controls and it back (a second OK skips), not a pause.
       else if (a === 'ok' && hidden && typeof Skipper !== 'undefined' && Skipper.waiting) osd(true);
       else if (a === 'ok') { Player.togglePause(); osd(true); }
@@ -2251,7 +2255,8 @@ var Views = (function () {
       else if (a === 'info') osd(true);
       else if (Keymap.get('player', a) === 'buffer') peekMeter();
       else if (Keymap.get('player', a) === 'streaminfo') streamInfo();
-      return true;
+      else cuDone = false;
+      if (cuDone) return true;
     }
     if (a === 'back') { if (!hidden) { $('osd').classList.add('hidden'); return true; } exitFull(); return true; }
     if (a.indexOf('num') === 0) { zapDigit(a.slice(3)); return true; }
@@ -2680,10 +2685,10 @@ var Views = (function () {
      the current time, issue #260), asked of the provider (Epg.pastOf) before saying there are none. */
   function catchupList(c) {
     var list = (Epg.request(c) || []).filter(function (p) { return p.e < Date.now() && p.s > Date.now() - c.arch * 86400e3; }).reverse();
-    if (list.length) return catchupMenu(c, list);
+    if (list.length) return catchupMenu(c, list, true);
     U.toast('Looking for past programmes…', 4000);
     Epg.pastOf(c).then(function (past) {
-      if (past.length) return catchupMenu(c, past);
+      if (past.length) return catchupMenu(c, past, true);
       catchupDays(c);
     });
   }
@@ -2712,10 +2717,15 @@ var Views = (function () {
   // An hour or more of catch-up from t (Settings > Playback: Catch-up without a guide plays, 2 hours unless set), never past now.
   function slotAt(t) { var h = +(Store.settings.cuBlock) || 2; return { s: t, e: Math.min(t + h * 3600e3, Date.now() - 60e3), t: T('Catch-up from {x}', { x: U.hhmm(t) }), slot: true }; }
   // The past programmes as a menu, newest first (40 at most); OK plays one from its start.
-  function catchupMenu(c, list) {
-    UI.menu('Catch-up: ' + L.name(c), list.slice(0, 40).map(function (p) {
+  /* A guide that starts after the archive does (today's programmes only, while the provider keeps 3 days: D506):
+     Pick a day and time at the end reaches the rest, as on a channel with no guide.  gaps: offer it when it applies. */
+  function catchupMenu(c, list, gaps) {
+    var rows = list.slice(0, 40).map(function (p) {
       return { label: p.t ? RAW(p.t) : 'Programme', sub: new Date(p.s).toLocaleDateString(U.loc ? U.loc() : undefined, { weekday: 'short' }) + ' ' + U.hhmm(p.s), action: function () { playCatchup(c, p, 0); } };
-    }));
+    });
+    var first = list.length ? list[list.length - 1].s : Date.now();
+    if (gaps && c.arch && first > Date.now() - c.arch * 86400e3 + 3600e3) rows.push({ label: 'Pick a day and time', icon: 'history', sub: T('the guide has nothing before {x}', { x: new Date(first).toLocaleDateString(U.loc ? U.loc() : undefined, { weekday: 'short' }) + ' ' + U.hhmm(first) }), action: function () { catchupDays(c); } });
+    UI.menu('Catch-up: ' + L.name(c), rows);
   }
 
   /* ---------- VOD playback (called by Vod) ---------- */
@@ -4208,6 +4218,8 @@ var Views = (function () {
     /* As tabs (UI.menu): Sound and picture first, what you reach for while watching, with Dialogue boost on top;
        then the channel's own rows (chanItems: Channel, Organize, Guide). */
     if (mode === 'catchup') items.push({ label: 'Back to live', action: backToLive });
+    // Another time on the same channel, without going back to live first (D506).
+    if (mode === 'catchup' && cu && cu.c && cu.c.arch) items.push({ label: 'Catch-up…', sub: T('another time on this channel'), action: function () { catchupList(cu.c); } });
     if (mode === 'vod' && vod) items.push({ label: 'Restart from beginning', action: function () { if (vod.meta.local && Media.seeking) Media.seeking(0); Player.seek(-1e7); } });
     if (typeof Dialog !== 'undefined' && Dialog.available && (playing || vod)) items.push({ label: 'Dialogue boost', sub: Dialog.label() + '  ·  ' + T('voices clearer, night mode'), action: dialogMenu });
     var tracks = Player.audioTracks();
@@ -4888,8 +4900,12 @@ var Guide = (function () {
       cell(r, n++, 'gp' + (now ? ' now' : past ? ' past' : '') + (focus && p.s <= focusT && p.e > focusT ? ' focus' : '') + (mv ? ' mv' : '') + (kind ? ' k-' + kind : '') + edge + (w < 240 && p.t.length * 12 > w - 40 ? ' nar' : '') + recCls(c, p), a, w,
         (hasReminder(c, p) ? '◷ ' : '') + gameTitle(c, p), past && cuMark, p.up ? T('until {x}', { x: Events.when(p.e) }) : p.ended ? T('from {x}', { x: Events.when(p.s) }) : timeFor(U.hhmm(p.s) + ' – ' + U.hhmm(p.e), U.hhmm(p.s), w), now ? U.clamp(Math.round(w * (nowT - from) / Math.max(1, Math.min(p.e, t1) - from)), 0, w) : -1, p.s);
     });
+    /* The focus on a past time with no programme, on a channel with catch-up: a cell for that half hour saying where
+       OK starts playing (activate: catchupAt), so moving back on an empty row shows where you are (D506). */
+    var slotT = focus && !locked && c.arch && focusT < nowT - 5 * 60e3 && focusT > nowT - c.arch * 86400e3 && !(l || []).some(function (p) { return p.s <= focusT && p.e > focusT; }) ? focusT - focusT % (30 * 60e3) : 0;
     // Nothing to show: still loading (a soft shimmer), or no information (quiet, as TiviMate has it).
-    if (!n) cell(r, n++, 'gp none' + (!locked && !Library.noGuide(c) ? (l ? ' nodata' : ' loading') : '') + (focus ? ' focus' : ''), 0, PXW, locked ? T('Locked') : Library.noGuide(c) ? Library.name(c) : l ? T('No information') : T('Loading…'), false, null, -1, '');
+    if (!n) cell(r, n++, 'gp none' + (!locked && !Library.noGuide(c) ? (l ? ' nodata' : ' loading') : '') + (focus && !slotT ? ' focus' : ''), 0, PXW, locked ? T('Locked') : Library.noGuide(c) ? Library.name(c) : l ? T('No information') : T('Loading…'), false, null, -1, '');
+    if (slotT) { var sa = Math.max(xa, x(slotT)); cell(r, n++, 'gp past focus cuslot', sa, Math.max(MINCELL, Math.min(xb, x(Math.min(slotT + 30 * 60e3, nowT))) - sa), RAW(U.hhmm(focusT - focusT % 60000)), true, T('OK plays from here'), -1, slotT); }
     for (var j = n; j < r.cells.length; j++) if (!r.cells[j].off) { r.cells[j].d.style.display = 'none'; r.cells[j].off = true; }
   }
   // Programme cells are kept per row and reused, so scrolling the guide creates no new elements.
@@ -4982,6 +4998,8 @@ var Guide = (function () {
   function okMeaning(c, h) {
     var now = Date.now();
     if (!c) return '';
+    // A past time with no programme on a catch-up channel: OK plays from it (activate).
+    if (!h.p && c.arch && focusT < now - 5 * 60e3 && focusT > now - c.arch * 86400e3) return T('OK  catch-up from {x}', { x: U.hhmm(focusT - focusT % 60000) });
     if (!h.p || (h.p.s <= now && h.p.e > now)) {
       if (isPlaying(c)) return T('OK  watch fullscreen');
       return T(Store.settings.guideOk === 'full' ? 'OK  watch fullscreen' : 'OK  play in the window, OK again for fullscreen');

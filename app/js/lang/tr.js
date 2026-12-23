@@ -4124,5 +4124,10 @@ I18n.add('tr', {
   "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "Sunucunun kanalları nasıl gönderdiği.  H.264'e dönüştürme, dönüştürebilen bir sunucu gerektirir ve TV'nin oynatmadığı kanallar içindir, örneğin anten veya uydudan MPEG-2.",
   "Stream profile": "Yayın profili",
   "The Tvheadend server records every episode of {x}": "Tvheadend sunucusu {x} programının her bölümünü kaydeder",
-  "on the Tvheadend server": "Tvheadend sunucusunda"
+  "on the Tvheadend server": "Tvheadend sunucusunda",
+  "OK  catch-up from {x}": "OK  {x} itibarıyla geriye dönük izleme",
+  "OK plays from here": "OK buradan oynatır",
+  "Pick a day and time": "Gün ve saat seç",
+  "another time on this channel": "bu kanalda başka bir saat",
+  "the guide has nothing before {x}": "rehberde {x} öncesi bir şey yok"
 });

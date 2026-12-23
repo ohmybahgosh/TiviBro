@@ -37,6 +37,24 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
       return new Promise((r) => setTimeout(() => r({ asked, mode: Views.mode }), 3000));
     }, [pick.k, t]);
     ok('a block (2 hours unless set) plays from the provider\'s catch-up at that time', seen.mode === 'catchup' && seen.asked.length && seen.asked[0].s === t && seen.asked[0].e === t + 2 * 3600e3, JSON.stringify(seen));
+    // D506: while catch-up plays, Red offers another time on the channel, and CH+ changes channel without Back to live.
+    await ev(() => { UI.close(); Views.goFull(); }); await page.waitForTimeout(500);
+    await ev(() => UI.press('red')); await page.waitForTimeout(400);
+    const red = await ev(() => UI.menuLabels);
+    ok('Red in catch-up: Catch-up… for another time', red.indexOf('Catch-up…') >= 0, JSON.stringify(red));
+    await ev(() => UI.close()); await page.waitForTimeout(300);
+    await ev(() => UI.press('chup')); await page.waitForTimeout(3500);
+    const after = await ev((k) => ({ mode: Views.mode, k: Views.playing && Views.playing.k }), pick.k);
+    ok('CH+ in catch-up: the next channel, live', after.mode === 'live' && after.k && after.k !== pick.k, JSON.stringify(after));
+    // D506: a guide that starts this morning on a channel keeping 3 days: Pick a day and time reaches the days before.
+    const gap = await ev((k) => {
+      const c = Library.data.channels.find((x) => x.k === k), now = Date.now(), was = Epg.request;
+      Epg.request = function (x) { return x === c ? [{ s: now - 3 * 3600e3, e: now - 2 * 3600e3, t: 'Morning show' }, { s: now - 2 * 3600e3, e: now - 3600e3, t: 'Midday show' }] : was.apply(this, arguments); };
+      Views.catchupList(c); Epg.request = was;
+      return UI.menuLabels;
+    }, pick.k);
+    ok('catch-up with only today\'s guide: Pick a day and time at the end', gap[0] === 'Midday show' && gap[gap.length - 1] === 'Pick a day and time', JSON.stringify(gap));
+    await ev(() => UI.close());
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();

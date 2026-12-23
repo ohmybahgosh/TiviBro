@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Catch-up is easier to move around in**: while it plays, **CH+ CH−** change channel and **Red** has **Catch-up…** for another time, without going back to live first.  In the guide, a past time on a channel without programmes shows where **OK** starts playing.  A guide with only today's programmes ends the Catch-up list with **Pick a day and time** for the days before.
+
 ## 0.6.0 (alpha 367, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.

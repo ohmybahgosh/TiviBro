@@ -4111,5 +4111,10 @@ I18n.add('ar', {
   "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "كيف يرسل الخادم القنوات.  التحويل إلى H.264 يحتاج خادمًا قادرًا على التحويل، وهو للقنوات التي لا يشغّلها التلفاز، مثل MPEG-2 من الهوائي أو القمر الصناعي.",
   "Stream profile": "ملف البث",
   "The Tvheadend server records every episode of {x}": "يسجّل خادم Tvheadend كل حلقة من {x}",
-  "on the Tvheadend server": "على خادم Tvheadend"
+  "on the Tvheadend server": "على خادم Tvheadend",
+  "OK  catch-up from {x}": "OK  إعادة المشاهدة من {x}",
+  "OK plays from here": "OK يشغّل من هنا",
+  "Pick a day and time": "اختر يومًا ووقتًا",
+  "another time on this channel": "وقت آخر على هذه القناة",
+  "the guide has nothing before {x}": "لا يحتوي الدليل على شيء قبل {x}"
 });

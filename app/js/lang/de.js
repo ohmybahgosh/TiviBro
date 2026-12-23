@@ -4126,5 +4126,10 @@ I18n.add('de', {
   "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "Wie der Server Sender schickt.  In H.264 umgewandelt braucht einen Server, der umwandeln kann, und ist für Sender, die der Fernseher nicht abspielt, etwa MPEG-2 von Antenne oder Satellit.",
   "Stream profile": "Stream-Profil",
   "The Tvheadend server records every episode of {x}": "Der Tvheadend-Server nimmt jede Folge von {x} auf",
-  "on the Tvheadend server": "auf dem Tvheadend-Server"
+  "on the Tvheadend server": "auf dem Tvheadend-Server",
+  "OK  catch-up from {x}": "OK  Replay ab {x}",
+  "OK plays from here": "OK spielt ab hier",
+  "Pick a day and time": "Tag und Uhrzeit wählen",
+  "another time on this channel": "eine andere Zeit auf diesem Sender",
+  "the guide has nothing before {x}": "der Guide hat nichts vor {x}"
 });

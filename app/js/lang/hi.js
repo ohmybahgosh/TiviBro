@@ -4111,5 +4111,10 @@ I18n.add('hi', {
   "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "सर्वर चैनल कैसे भेजता है।  H.264 में बदलने के लिए ऐसा सर्वर चाहिए जो बदल सके, और यह उन चैनलों के लिए है जिन्हें टीवी नहीं चलाता, जैसे एंटीना या सैटेलाइट का MPEG-2।",
   "Stream profile": "स्ट्रीम प्रोफ़ाइल",
   "The Tvheadend server records every episode of {x}": "Tvheadend सर्वर {x} का हर एपिसोड रिकॉर्ड करता है",
-  "on the Tvheadend server": "Tvheadend सर्वर पर"
+  "on the Tvheadend server": "Tvheadend सर्वर पर",
+  "OK  catch-up from {x}": "OK  {x} से Catch-up",
+  "OK plays from here": "OK यहाँ से चलाता है",
+  "Pick a day and time": "दिन और समय चुनें",
+  "another time on this channel": "इस चैनल पर कोई और समय",
+  "the guide has nothing before {x}": "गाइड में {x} से पहले कुछ नहीं है"
 });
