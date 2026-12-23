@@ -91,22 +91,22 @@ var Vod = (function () {
     if (bd) { var b = U.el('div', 'shp-bd'); b.style.backgroundImage = 'url("' + String(bd).replace(/"/g, '%22') + '")'; box.appendChild(b); }
     box.appendChild(U.el('div', 'shp-fade'));
     var info = U.el('div', 'shp-info');
-    info.appendChild(U.el('div', 'media-kicker', 'Show'));
+    info.appendChild(U.el('div', 'media-kicker', T('Show')));
     info.appendChild(U.el('div', 'media-title', RAW(s.name)));
     var n = sp.rows.filter(function (r) { return +r.season !== 0; }).length;
-    var facts = [s.year || (tv && tv.year), tv && tv.cert || '', n ? n + (n === 1 ? ' season' : ' seasons') : '', episodes && episodes.length ? episodes.length + ' episodes' : '', stars(s.rating) || (tv && tv.rating ? '★ ' + tv.rating : ''), tv && tv.genre].filter(Boolean).join('   ·   ');
+    var facts = [s.year || (tv && tv.year), tv && tv.cert || '', n ? n === 1 ? T('1 season') : T('{n} seasons', { n: n }) : '', episodes && episodes.length ? T('{n} episodes', { n: episodes.length }) : '', stars(s.rating) || (tv && tv.rating ? '★ ' + tv.rating : ''), tv && tv.genre].filter(Boolean).join('   ·   ');
     if (facts) info.appendChild(U.el('div', 'media-facts', facts));
     var plot = s.plot && s.plot.length >= 40 ? s.plot : (tv && tv.plot) || s.plot || '';
     if (plot) info.appendChild(U.el('div', 'media-summary shp-plot', plot));
     var credit = U.tvdbCredit ? U.tvdbCredit(tv) : null; if (credit) info.appendChild(credit);
     // The show's trailer, like a movie's page: ▲ from the seasons, OK plays it.
     var trl = trailerOf(s);
-    if (trl) { var tb = U.el('div', 'mmp-btn shp-trl' + (sp.zone === 'trl' ? ' sel' : ''), '▶  Trailer'); tb.onclick = function () { watchTrailer(trl); }; info.appendChild(tb); }
+    if (trl) { var tb = U.el('div', 'mmp-btn shp-trl' + (sp.zone === 'trl' ? ' sel' : ''), T('▶  Trailer')); tb.onclick = function () { watchTrailer(trl); }; info.appendChild(tb); }
     else if (sp.zone === 'trl') sp.zone = 'tabs';
     box.appendChild(info);
     spSide(box, s, tv);
-    if (sp.loading) { box.appendChild(U.el('div', 'shp-empty', 'Loading episodes…')); return; }
-    if (!episodes || !episodes.length) { box.appendChild(U.el('div', 'shp-empty', 'This show has no episodes from the provider.')); return; }
+    if (sp.loading) { box.appendChild(U.el('div', 'shp-empty', T('Loading episodes…'))); return; }
+    if (!episodes || !episodes.length) { box.appendChild(U.el('div', 'shp-empty', T('This show has no episodes from the provider.'))); return; }
     // Season tabs: the picked one stays in view.
     var tabs = U.el('div', 'shp-tabs'), first = Math.max(0, Math.min(sp.at - 3, sp.rows.length - 7));
     sp.rows.slice(first, first + 7).forEach(function (r, i) {
@@ -132,7 +132,7 @@ var Vod = (function () {
       c.appendChild(art);
       // The provider's own title always; TMDB's only once you've watched it, with Hide spoilers on.
       var t = e.label.replace(/^S\d+ E[\d?]+\s*/, '').trim() || (!spoil && te && te.t) || '';
-      c.appendChild(U.el('div', 'shp-name', t || 'Episode ' + (e.num || '?')));
+      c.appendChild(U.el('div', 'shp-name', t || T('Episode {n}', { n: e.num || '?' })));
       var sub = [niceDur(e.dur), te && te.air ? new Date(te.air + 'T12:00:00').toLocaleDateString(U.loc ? U.loc() : undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : ''].filter(Boolean).join('   ·   ');
       if (sub) c.appendChild(U.el('div', 'shp-sub', sub));
       c.onclick = function () { sp.zone = 'eps'; itemsVL.setItems(list, i); onItem(); play(e, false); };
@@ -149,7 +149,7 @@ var Vod = (function () {
       foot.appendChild(document.createTextNode(cp || whereOf(cur) || ''));
       box.appendChild(foot);
     }
-    box.appendChild(U.el('div', 'shp-pos', (sel + 1) + ' of ' + list.length + '   ·   ' + (sp.rows[sp.at] ? sp.rows[sp.at].name : '')));
+    box.appendChild(U.el('div', 'shp-pos', T('{n} of {y}', { n: sel + 1, y: list.length }) + '   ·   ' + (sp.rows[sp.at] ? sp.rows[sp.at].name : '')));
   }
   function spSeason(i) {
     if (!sp || !sp.rows[i]) return;
@@ -1122,7 +1122,7 @@ var Vod = (function () {
     var p = String(d).split(':').map(Number), secs = p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : +d * 60;
     if (!(secs >= 60)) return '';
     var h = Math.floor(secs / 3600), m = Math.round(secs % 3600 / 60);
-    return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min';
+    return T(h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min');
   }
   // 7.634 -> ★ 7.6; nothing for 0 or a missing rating.
   function stars(r) { r = Math.round(parseFloat(r) * 10) / 10; return r > 0 ? '★ ' + r : ''; }
@@ -1184,7 +1184,8 @@ var Vod = (function () {
   function renderCat(row, c) {
     if (!row._n) { row._n = U.el('span', 'name'); row._t = U.el('span', 'tag'); var b = U.el('div', 'txt'); b.appendChild(row._n); row.appendChild(b); row.appendChild(row._t); }
     row.classList.toggle('ghead', !!c.head);                    // a playlist's heading (several playlists on)
-    row._n.textContent = c.name; row._t.textContent = c.count != null ? String(c.count) : '';
+    row._n.textContent = String(c.id).charAt(0) === '_' ? T(c.name) : c.name;      // My list, All movies...: TiviBro's own; the rest are the provider's
+    row._t.textContent = c.count != null ? String(c.count) : '';
   }
   /* Draws one row of the Movies or Shows list: poster (TheTVDB's when the provider's won't load), name, year, rating
      and progress. */
@@ -1768,7 +1769,7 @@ var Vod = (function () {
     if (poster) { var img = U.el('img', 'vod-poster' + (it.ep && te && poster === te.still ? ' still' : '')); img.src = poster; img.onerror = function () { if (!Net.retryImage(this, true)) this.remove(); }; box.appendChild(img); }
     box.appendChild(U.el('h2', '', it.ep ? (te && te.t && /^S\d+ E[\d?]+\s*$/.test(it.label) ? it.label + '   ' + te.t : it.label) : it.name));
     var rating = stars(it.rating) || (tv && !it.ep && tv.rating ? '★ ' + tv.rating + ' TMDB' : '');
-    var meta = [m && m.year || it.year || (!it.ep && tv && tv.year), (m && m.cert) || (!it.ep && tv && tv.cert) || '', niceDur(m && m.dur || it.dur), m && m.genre || (!it.ep && tv && tv.genre), !it.ep && tv && tv.network, it.ep && te && te.air ? 'aired ' + new Date(te.air + 'T12:00:00').toLocaleDateString(U.loc ? U.loc() : undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '', rating].filter(Boolean).join('   ');
+    var meta = [m && m.year || it.year || (!it.ep && tv && tv.year), (m && m.cert) || (!it.ep && tv && tv.cert) || '', niceDur(m && m.dur || it.dur), m && m.genre || (!it.ep && tv && tv.genre), !it.ep && tv && tv.network, it.ep && te && te.air ? T('aired {x}', { x: new Date(te.air + 'T12:00:00').toLocaleDateString(U.loc ? U.loc() : undefined, { year: 'numeric', month: 'short', day: 'numeric' }) }) : '', rating].filter(Boolean).join('   ');
     if (meta) box.appendChild(U.el('div', 'vod-meta', meta));
     // What the file is, from the provider's own scan of it: 4K, HDR or Dolby Vision, sound format.
     var md = mediaOf(it);
@@ -1783,19 +1784,19 @@ var Vod = (function () {
     if (spoil && plot) plot = 'Summary hidden until you watch it (Hide spoilers is on).';
     if (plot) box.appendChild(U.el('p', 'vod-plot' + (spoil ? ' spoil' : ''), plot));
     var credit = U.tvdbCredit ? U.tvdbCredit(tv) : null; if (credit) box.appendChild(credit);
-    if (m && m.cast) box.appendChild(U.el('div', 'vod-meta', 'Cast: ' + m.cast));
-    else if (tv && !it.ep && tv.cast) box.appendChild(U.el('div', 'vod-meta', 'Cast: ' + tv.cast));
-    if (m && m.director) box.appendChild(U.el('div', 'vod-meta', 'Director: ' + m.director));
+    if (m && m.cast) box.appendChild(U.el('div', 'vod-meta', T('Cast: {x}', { x: m.cast })));
+    else if (tv && !it.ep && tv.cast) box.appendChild(U.el('div', 'vod-meta', T('Cast: {x}', { x: tv.cast })));
+    if (m && m.director) box.appendChild(U.el('div', 'vod-meta', T('Director: {x}', { x: m.director })));
     var id = idOf(it), r = resumeOf(id);
     // A show: the episode you're on (its own resume point is only there for Continue watching).
     if (kind === 'series' && !it.ep) {
       var er = r && r.ep && resumeOf(r.ep);
-      if (er) box.appendChild(U.el('div', 'vod-meta', r.l + ': stopped at ' + Math.floor(er.pos / 60) + ' of ' + Math.floor(er.dur / 60) + ' min'));
-      else if (r && r.l) box.appendChild(U.el('div', 'vod-meta', 'Up next: ' + r.l));
+      if (er) box.appendChild(U.el('div', 'vod-meta', stoppedAt(er, r.l)));
+      else if (r && r.l) box.appendChild(U.el('div', 'vod-meta', T('Up next: {x}', { x: r.l })));
       r = null;
     }
-    if (r && r.dur) box.appendChild(U.el('div', 'vod-meta', 'Stopped at ' + Math.floor(r.pos / 60) + ' of ' + Math.floor(r.dur / 60) + ' min'));
-    else if (isWatched(id)) box.appendChild(U.el('div', 'vod-meta', '✓  Watched'));
+    if (r && r.dur) box.appendChild(U.el('div', 'vod-meta', stoppedAt(r)));
+    else if (isWatched(id)) box.appendChild(U.el('div', 'vod-meta', T('✓  Watched')));
   }
 
   /* ---------- series drill-down ---------- */
@@ -1804,7 +1805,7 @@ var Vod = (function () {
      token.  then: called once it's open. */
   function openSeries(s, then) {
     if (homeMode) { toList(null, s); showFromHome = true; setZone('items'); }   // from the home's menu: the episodes are in the list
-    $('vodTitle').textContent = 'Loading ' + s.name;
+    $('vodTitle').textContent = T('Loading {x}', { x: s.name });
     var mine = ++seriesAsk;
     series = s; episodes = null; spStart(s); hints();
     Source.seriesInfo(s.id, plOf(s, 'series')).then(function (r) {
@@ -1822,7 +1823,7 @@ var Vod = (function () {
         });
       });
       series = s; episodes = eps;
-      $('vodTitle').textContent = s.name + '   ' + eps.length + ' episodes';
+      $('vodTitle').textContent = s.name + '   ' + T('{n} episodes', { n: eps.length });
       showSeason(eps[openAt(eps)] || null);
       onItem();
       hints();
@@ -1842,7 +1843,7 @@ var Vod = (function () {
     var c = catsVL.current();
     var list = itemsFor(c ? c.id : ALL);
     itemsVL.setItems(list, Math.max(0, s ? list.findIndex(function (x) { return x === s || (x.id === s.id && (x.pl || '') === (s.pl || '')); }) : 0));
-    $('vodTitle').textContent = kind === 'series' ? 'Shows' : 'Movies';
+    $('vodTitle').textContent = kind === 'series' ? T('Shows') : T('Movies');
     onItem(); hints();
   }
 
@@ -2177,10 +2178,15 @@ var Vod = (function () {
     var r = resumeOf(idOf(it)), bar = kind === 'series' && !it.ep ? r && r.ep && resumeOf(r.ep) : r;
     return bar && bar.dur ? Math.round(100 * bar.pos / bar.dur) : 0;
   }
+  // "Stopped at 12 of 95 min", or "S1 E3: stopped at ..." with an episode's name, translated.
+  function stoppedAt(r, ep) {
+    var at = Math.floor(r.pos / 60), of = Math.floor(r.dur / 60);
+    return ep ? T('{x}: stopped at {n} of {y} min', { x: ep, n: at, y: of }) : T('Stopped at {n} of {x} min', { n: at, x: of });
+  }
   function whereOf(it) {
     var r = resumeOf(idOf(it));
-    if (kind === 'series' && !it.ep) { var er = r && r.ep && resumeOf(r.ep); return er ? r.l + ': stopped at ' + Math.floor(er.pos / 60) + ' of ' + Math.floor(er.dur / 60) + ' min' : r && r.l ? 'Up next: ' + r.l : ''; }
-    return r && r.dur ? 'Stopped at ' + Math.floor(r.pos / 60) + ' of ' + Math.floor(r.dur / 60) + ' min' : isWatched(idOf(it)) ? '✓  Watched' : '';
+    if (kind === 'series' && !it.ep) { var er = r && r.ep && resumeOf(r.ep); return er ? stoppedAt(er, r.l) : r && r.l ? T('Up next: {x}', { x: r.l }) : ''; }
+    return r && r.dur ? stoppedAt(r) : isWatched(idOf(it)) ? T('✓  Watched') : '';
   }
   // What the home's top shows: the provider's details for a movie (asked for once), TMDB's for a show.  The picture
   // behind it falls back to the provider's backdrop, then the poster, so it isn't black without one (issue #259).
@@ -2249,7 +2255,7 @@ var Vod = (function () {
     listHandler();
     if (homeOn() && keepState && homeMode && data[k] && !changed && !pending) { VodHome.show(k, homeApi, false); return; }
     if (changed) { episodes = null; series = null; seriesAsk++; spClose(); }
-    $('vodTitle').textContent = episodes && series ? series.name : (k === 'series' ? 'Shows' : 'Movies');
+    $('vodTitle').textContent = episodes && series ? series.name : (k === 'series' ? T('Shows') : T('Movies'));
     if (keepState && data[k] && !changed && !pending && episodes) { itemsVL.refresh(); showInfo(); setZone(zone); if (series) showSeason(itemsVL.current()); return; }
     if (keepState && data[k] && !changed && !pending) { var was = catsVL.current(), cl = catList(); catsVL.setItems(cl, Math.max(0, cl.findIndex(function (c) { return was && c.id === was.id; }))); itemsVL.refresh(); showInfo(); setZone(zone); return; }
     catsVL.setItems([], 0); itemsVL.setItems([], 0);

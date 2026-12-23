@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..'), FILE = path.join(ROOT, 'i18n', 'langs.json');
 const args = process.argv.slice(2), fi = args.indexOf('--from'), from = fi >= 0 ? args.splice(fi, 2)[1] : '';
 const [code, name, english, plural] = args;
-const { PLURALS } = require('./i18n-langs.js');
+const { PLURALS, fileText } = require('./i18n-langs.js');
 if (!code || !name || !english || !PLURALS[plural]) {
   console.error('node scripts/i18n-add-lang.js <code> <its own name> <English name> <' + Object.keys(PLURALS).join('|') + '> [--from <code>]');
   process.exit(1);
@@ -22,8 +22,7 @@ const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 if (j.langs.some((l) => l.code === code)) { console.error(code + ' is already there'); process.exit(1); }
 if (from && !j.langs.some((l) => l.code === from && !l.from)) { console.error('--from ' + from + ': not a language here'); process.exit(1); }
 j.langs.push(Object.assign({ code, name, english, plural }, from ? { from } : {}));
-// One language a line, as the file is written by hand.
-fs.writeFileSync(FILE, '{\n  "_about": ' + JSON.stringify(j._about) + ',\n  "langs": [\n' + j.langs.map((l) => '    ' + JSON.stringify(l).replace(/,"/g, ', "').replace(/":/g, '": ').replace(/^\{/, '{ ').replace(/\}$/, ' }')).join(',\n') + '\n  ]\n}\n');
+fs.writeFileSync(FILE, fileText(j));
 
 // The dictionaries, empty.  A variant starts with its word swaps (I18n.variant) instead.
 const forms = PLURALS[plural] === 6 ? '[zero, one, two, few, many, other]' : PLURALS[plural] === 3 ? '[one, few, many]' : '[one, other]';

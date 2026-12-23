@@ -318,7 +318,7 @@ private fun TeamBlock(t: SportTeam, modifier: Modifier, won: Boolean = false, lo
         // The poll rank in words beside the record, not a bare number before the name.
         val sub = listOfNotNull(if (t.rank > 0) tr("Ranked #{n}", "n" to t.rank) else null, t.rec.ifBlank { null }).joinToString("  ·  ")
         if (sub.isNotBlank()) Text(sub, color = Color(0xFFD3D9EA), fontSize = 11.sp)
-        if (won) Text("WINNER", color = Color(0xFF0B0E14), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(Color.White).padding(10.dp, 1.dp))
+        if (won) Text(tr("WINNER"), color = Color(0xFF0B0E14), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(Color.White).padding(10.dp, 1.dp))
     }
 }
 

@@ -94,7 +94,7 @@ var App = (function () {
       if (!target) {
         var ld = U.el('div', 'field lang');
         ld.appendChild(U.el('label', '', 'Language'));
-        ld.appendChild(pick(I18n.name(I18n.lang()) + (I18n.setting() === 'auto' ? (typeof Platform !== 'undefined' && Platform.android ? '  (box)' : '  (TV)') : ''), nextLang));
+        ld.appendChild(pick(I18n.setting() === 'auto' ? I18n.t('{x} (automatic)', { x: I18n.name(I18n.lang()) }) : I18n.name(I18n.lang()), nextLang));
         setupEl.appendChild(ld); fields.push({ el: ld, kind: 'lang' });
         if (firstDraw) f = 1;
       }
@@ -204,14 +204,14 @@ var App = (function () {
        restored) instead of with the remote.  The web editor starts only here, on a TV with no playlist. */
     function joinPanel() {
       var card = U.el('div', 'join'), qr = U.el('div', 'join-qr'), txt = U.el('div', 'join-txt');
-      card.appendChild(U.el('div', 'join-h', 'Easier on your phone'));
-      card.appendChild(U.el('div', 'join-p', 'Scan with your phone\'s camera to type your login there, or restore a backup.'));
+      card.appendChild(U.el('div', 'join-h', I18n.t('Easier on your phone')));
+      card.appendChild(U.el('div', 'join-p', I18n.t('Scan with your phone\'s camera to type your login there, or restore a backup.')));
       card.appendChild(qr); card.appendChild(txt);
       setupEl.appendChild(card);
       function show(s) { if (setupEl.contains(card)) { WebEdit.drawJoin(qr, txt, '', s, 'Or open the address on a computer.', 'A phone or computer is connected.  Finish there; this screen moves on by itself.'); I18n.page(card); } }
-      txt.appendChild(U.el('div', 'remote-s', 'Starting…'));
+      txt.appendChild(U.el('div', 'remote-s', I18n.t('Starting…')));
       WebEdit.onStatus = show;
-      editorFor(card, show, function (e) { txt.innerHTML = ''; txt.appendChild(U.el('div', 'remote-s', 'The phone option is not available: ' + e.message)); });
+      editorFor(card, show, function (e) { txt.innerHTML = ''; txt.appendChild(U.el('div', 'remote-s', I18n.t('The phone option is not available: {x}', { x: e.message }))); });
     }
     /* The web editor for a QR code screen, started again by itself when the network helper comes (back)
        while that screen is still up: on a TV that was just switched on the helper can answer late. */
@@ -238,13 +238,13 @@ var App = (function () {
     function remote(fromWelcome) {
       setupEl.innerHTML = '';
       setupEl.classList.remove('withjoin');
-      setupEl.appendChild(U.el('h1', '', 'Set up from a phone or computer'));
-      setupEl.appendChild(U.el('p', 'lead', 'Scan the code with your phone\'s camera, or open the address on a computer on the same network and type the password.  Add your playlist there with a real keyboard, or restore a backup file.'));
+      setupEl.appendChild(U.el('h1', '', I18n.t('Set up from a phone or computer')));
+      setupEl.appendChild(U.el('p', 'lead', I18n.t('Scan the code with your phone\'s camera, or open the address on a computer on the same network and type the password.  Add your playlist there with a real keyboard, or restore a backup file.')));
       var box = U.el('div', 'remote-box withqr'), qrEl = U.el('div', 'join-qr'), info = U.el('div', ''); box.appendChild(qrEl); box.appendChild(info); setupEl.appendChild(box);
-      var back = U.el('div', 'btn focus', 'Back'); setupEl.appendChild(back);
+      var back = U.el('div', 'btn focus', I18n.t('Back')); setupEl.appendChild(back);
       back.addEventListener('click', function () { UI.press('back'); });
       function show(s) { WebEdit.drawJoin(qrEl, info, '', s, 'Waiting for a phone or computer…', 'Connected.  Finish there; this screen moves on by itself.'); }
-      info.appendChild(U.el('div', 'remote-s', 'Starting the editor…'));
+      info.appendChild(U.el('div', 'remote-s', I18n.t('Starting the editor…')));
       WebEdit.onStatus = function (s) { if (setupEl.contains(box)) show(s); };
       editorFor(box, show, function (e) { info.innerHTML = ''; info.appendChild(U.el('div', 'msg err', e.message)); });
       UI.setHandler(function (a) {
@@ -261,16 +261,16 @@ var App = (function () {
       if (!linkNote) return;
       var r = Links.parse(p.link);
       linkNote.className = 'net linknote' + (r && !r.bare ? ' ok' : '');
-      linkNote.textContent = !r ? '' : r.type === 'xtream' ? 'Found an Xtream Codes login for ' + host(r.server) + ' (username ' + r.user + ').  Connect fills it in and logs in.'
-        : r.bare ? 'That is a server address without a login.  Paste the whole link, or choose Xtream Codes as the type and type the username and password.'
-        : 'No login in this link, so it will be added as an M3U playlist.';
+      linkNote.textContent = !r ? '' : r.type === 'xtream' ? I18n.t('Found an Xtream Codes login for {x} (username {y}).  Connect fills it in and logs in.', { x: host(r.server), y: r.user })
+        : r.bare ? I18n.t('That is a server address without a login.  Paste the whole link, or choose Xtream Codes as the type and type the username and password.')
+        : I18n.t('No login in this link, so it will be added as an M3U playlist.');
     }
     // Turns a Full link into an Xtream login or an M3U address, shown in its own section.  False when
     // there is nothing usable, with the reason on screen.
     function useLink() {
       if (p.type !== 'link') return true;
       var r = Links.parse(p.link);
-      if (!r || r.bare) { msg.className = 'msg err'; msg.textContent = r ? 'That is a server address without a login.  Paste the whole link from your provider.' : 'Paste the full link from your provider.'; return false; }
+      if (!r || r.bare) { msg.className = 'msg err'; msg.textContent = r ? I18n.t('That is a server address without a login.  Paste the whole link from your provider.') : I18n.t('Paste the full link from your provider.'); return false; }
       if (r.type === 'xtream') { p.type = 'xtream'; p.server = r.server; p.user = r.user; p.pass = r.pass; }
       else { p.type = 'm3u'; p.m3u = r.m3u; }
       delete p.link;
@@ -304,19 +304,19 @@ var App = (function () {
        when it works, or says what went wrong. */
     function connect() {
       if (!useLink()) return;
-      msg.className = 'msg'; msg.textContent = 'Connecting…';
+      msg.className = 'msg'; msg.textContent = I18n.t('Connecting…');
       var test = Object.assign({}, p);
       if (!test.name) test.name = test.type === 'xtream' ? (test.user || 'Xtream') : test.type === 'stalker' ? 'Stalker portal' : test.type === 'tvh' ? 'Tvheadend' : 'M3U playlist';
       if (test.guide && test.guide.trim()) test.epgSources = [{ url: test.guide.trim(), offset: 0 }];
       delete test.guide;
       ['server', 'user', 'pass', 'm3u', 'portal', 'mac', 'sn', 'id1', 'id2'].forEach(function (k) { if (test[k]) test[k] = String(test[k]).trim(); });
-      if (test.type === 'stalker' && !(/^https?:\/\//i.test(test.portal || '') && Source.stalkerMac(test.mac))) { msg.className = 'msg err'; msg.textContent = 'Enter the portal address (starting with http) and the MAC address, like 00:1A:79:12:34:56.'; return; }
+      if (test.type === 'stalker' && !(/^https?:\/\//i.test(test.portal || '') && Source.stalkerMac(test.mac))) { msg.className = 'msg err'; msg.textContent = I18n.t('Enter the portal address (starting with http) and the MAC address, like 00:1A:79:12:34:56.'); return; }
       if (test.type === 'stalker') test.mac = Source.stalkerMac(test.mac);
-      if (test.type === 'xtream' && !(test.server && ((test.user && test.pass) || Source.credsFromLink(test.server)))) { msg.className = 'msg err'; msg.textContent = 'Enter the server, username and password.'; return; }
+      if (test.type === 'xtream' && !(test.server && ((test.user && test.pass) || Source.credsFromLink(test.server)))) { msg.className = 'msg err'; msg.textContent = I18n.t('Enter the server, username and password.'); return; }
       if (test.type === 'tvh' && !test.server) { msg.className = 'msg err'; msg.textContent = I18n.t('Enter the Tvheadend server\'s address, like 192.168.1.20.'); return; }
       // Tvheadend's guide is its own (/xmltv/channels through the helper), read as a provider's full guide.
       if (test.type === 'tvh') test.providerEpg = 'xmltv';
-      if (test.type === 'm3u' && !test.m3u) { msg.className = 'msg err'; msg.textContent = 'Enter the playlist address.'; return; }
+      if (test.type === 'm3u' && !test.m3u) { msg.className = 'msg err'; msg.textContent = I18n.t('Enter the playlist address.'); return; }
       if (!test.id) test.id = 'p' + Date.now().toString(36);
       Source.load(test).then(function (data) {
         adopt(test, data);
@@ -343,7 +343,7 @@ var App = (function () {
         if (!editing) Tour.open({ first: true });
       }).catch(function (e) {
         msg.className = 'msg err';
-        msg.textContent = (e.message || String(e)) + '   Press Test connection for details.';
+        msg.textContent = I18n.t('{x}   Press Test connection for details.', { x: I18n.t(e.message || String(e)) });
       });
     }
 
@@ -743,7 +743,7 @@ var App = (function () {
     var p = Store.byId(id);
     if (!p || p.off) return Promise.resolve();
     if (reloading) { if (manual) U.toast('Already reloading the channels'); return reloading; }
-    if (manual) U.toast('Reloading ' + (p.name || 'the playlist'));
+    if (manual) U.toast(p.name ? I18n.t('Reloading {x}', { x: p.name }) : 'Reloading the playlist');
     Log.info('app', (manual ? 'Reloading' : 'Background load of') + ' the channel list of ' + (p.name || 'another playlist'));
     busyStart(p, 'reloading');
     var gen = startGen, old = Library.partOf(id), freed = false;
@@ -845,8 +845,7 @@ var App = (function () {
     if (g.how === 'reloading') {
       return open(p).then(function () {
         setTimeout(function () {
-          UI.panel(title, U.el('p', 'panel-text', 'So it doesn\'t happen again, its channel list now reloads only when you ask, and the channels from its last good load are here.  ' +
-            'If it has grown too big for this TV, ask your provider for a smaller list.'), [
+          UI.panel(title, U.el('p', 'panel-text', I18n.t('So it doesn\'t happen again, its channel list now reloads only when you ask, and the channels from its last good load are here.  If it has grown too big for this TV, ask your provider for a smaller list.')), [
             { label: 'OK' },
             { label: 'Playlist settings', action: function () { openPlaylistSettings(p.id); } }
           ]);
@@ -860,7 +859,7 @@ var App = (function () {
       UI.menu(title, [
         { label: 'Try loading it again', sub: 'it may close TiviBro again', action: function () { open(p); } },
         { label: 'Change the connection', sub: 'the server, login or playlist address', action: function () { setup(p.id); } }
-      ].concat(others.map(function (o) { return { label: 'Use ' + (o.name || 'another playlist'), action: function () { switchPlaylist(o.id); } }; }))
+      ].concat(others.map(function (o) { return { label: I18n.raw(I18n.t('Use {x}', { x: o.name || I18n.t('another playlist') })), action: function () { switchPlaylist(o.id); } }; }))
         .concat([{ label: 'Add another playlist', action: function () { setup('new'); } }]), function () { setTimeout(ask, 0); });
     }
     UI.setHandler(function () { ask(); return true; });
@@ -1126,13 +1125,17 @@ var App = (function () {
     });
   }
 
+  var STATIC = '.col.groups > .col-title, #guideGroups > .col-title, #guidePreview > span, .media-heading, #spinnerText, .meter-label, #glegend em';
   /* Languages (app/js/i18n.js): the fixed titles in the page, the TV's menu language asked and watched,
      everything drawn again after a change, and once, the first time TiviBro starts in a language other
      than English, where to change it. */
-  var STATIC = '.col.groups > .col-title, #guideGroups > .col-title, #guidePreview > span, .media-heading, #spinnerText, .meter-label';
   function langStart() {
     I18n.mark(I18n.lang());                 // <html lang>, and right to left for Arabic
-    var redo = function () { [].forEach.call(document.querySelectorAll(STATIC), function (el) { I18n.page(el); }); };
+    var redo = function () { [].forEach.call(document.querySelectorAll(STATIC), function (el) { I18n.page(el); });
+      // The two words the stylesheet writes itself (app.css): "Movie" in the guide's cells, "selected" on a picked channel.
+      var css = document.documentElement.style;
+      css.setProperty('--t-movie', JSON.stringify(I18n.t('Movie'))); css.setProperty('--t-selected', JSON.stringify(I18n.t('selected')));
+    };
     redo();
     I18n.onChange(function (l) {
       Log.info('lang', 'Language: ' + l + (I18n.setting() === 'auto' ? ' (the TV\'s)' : ' (chosen)'));

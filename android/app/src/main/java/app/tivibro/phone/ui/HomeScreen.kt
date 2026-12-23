@@ -29,6 +29,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -70,6 +71,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
@@ -118,6 +120,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.tivibro.phone.BuildConfig
 import app.tivibro.phone.R
 import kotlinx.coroutines.delay
@@ -375,17 +378,33 @@ private fun iconOf(s: Shortcut): ImageVector = when (s) {
 /** A shortcut's icon colour: the one soft grey for all (Theme.kt IconTint), red for Recordings (it records). */
 private fun tintOf(s: Shortcut): Color = if (s == Shortcut.RECORDINGS) Bad else IconTint
 
+/** A tile's label on up to two lines.  A word too long for the tile (Finnish and German have them) makes the
+    text a little smaller instead of being cut in the middle. */
+@Composable
+private fun TileLabel(text: String, color: Color) = BoxWithConstraints(contentAlignment = Alignment.Center) {
+    val style = MaterialTheme.typography.labelSmall
+    val tight = style.copy(letterSpacing = 0.sp)
+    val measurer = rememberTextMeasurer()
+    val room = constraints.maxWidth.toFloat()
+    val words = text.split(' ')
+    val fits = words.all { measurer.measure(it, style, softWrap = false).size.width <= room }
+    val widest = words.maxOf { measurer.measure(it, tight, softWrap = false).size.width }
+    // A hair under the exact fit, as widths don't shrink evenly with the size.
+    val shown = if (fits) style else tight.copy(fontSize = style.fontSize * (room / widest * 0.97f).coerceIn(0.75f, 1f))
+    Text(text, color = color, style = shown, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+}
+
 @Composable
 private fun ShortcutTile(s: Shortcut, enabled: Boolean, modifier: Modifier, live: Boolean = false, height: Int = 78, onClick: () -> Unit) {
     Column(
         modifier.height(height.dp).clip(MaterialTheme.shapes.small).background(Panel2)
-            .clickable(enabled = enabled, onClickLabel = s.label, onClick = onClick).padding(6.dp),
+            .clickable(enabled = enabled, onClickLabel = s.label, onClick = onClick).padding(2.dp, 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         // Recordings: red while something records on the TV.
         Icon(iconOf(s), if (live) tr("Recording now") else null, tint = if (live) Bad else if (enabled) tintOf(s) else Muted, modifier = Modifier.size(26.dp))
         Spacer(Modifier.height(8.dp))
-        Text(s.label, color = if (enabled) TextHi else Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        TileLabel(s.label, if (enabled) TextHi else Muted)
     }
 }
 
@@ -458,16 +477,13 @@ private class AppUpdateTile(val checking: Boolean, val ready: Boolean, val onCli
 private fun UpdateTile(t: AppUpdateTile, modifier: Modifier) {
     Column(
         modifier.height(78.dp).clip(MaterialTheme.shapes.small).background(Panel2)
-            .clickable(enabled = !t.checking, onClickLabel = tr("Check for app updates"), onClick = t.onClick).padding(6.dp),
+            .clickable(enabled = !t.checking, onClickLabel = tr("Check for app updates"), onClick = t.onClick).padding(2.dp, 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         if (t.checking) CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.dp, color = Accent)
         else Icon(Icons.Rounded.SystemUpdate, null, tint = if (t.ready) Good else IconTint, modifier = Modifier.size(26.dp))
         Spacer(Modifier.height(8.dp))
-        Text(
-            if (t.checking) tr("Checking…") else if (t.ready) tr("Update ready") else tr("App update"),
-            color = TextHi, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        TileLabel(if (t.checking) tr("Checking…") else if (t.ready) tr("Update ready") else tr("App update"), TextHi)
     }
 }
 
@@ -729,7 +745,7 @@ private fun AppUpdateCard(rel: AppRelease, onLater: () -> Unit) {
             Text(tr("TiviBro app {x} is out", "x" to r.version), style = MaterialTheme.typography.titleMedium)
             when (val s = step) {
                 is UpdateStep.Downloading -> {
-                    Text(if (s.total > 0) "Downloading: ${mb(s.done)} of ${mb(s.total)} MB" else "Downloading: ${mb(s.done)} MB", color = Muted, style = small)
+                    Text(if (s.total > 0) tr("Downloading: {x} of {y} MB", "x" to mb(s.done), "y" to mb(s.total)) else tr("Downloading: {x} MB", "x" to mb(s.done)), color = Muted, style = small)
                     Spacer(Modifier.height(8.dp))
                     if (s.total > 0) LinearProgressIndicator(progress = { (s.done.toFloat() / s.total).coerceIn(0f, 1f) }, color = Accent, trackColor = Panel2, modifier = Modifier.fillMaxWidth())
                     else LinearProgressIndicator(color = Accent, trackColor = Panel2, modifier = Modifier.fillMaxWidth())
@@ -756,7 +772,7 @@ private fun AppUpdateCard(rel: AppRelease, onLater: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { open(r.apk) }) { Text(tr("Download")) }
                         if (inPlace) TextButton(onClick = { Updater.start(ctx, r) }) { Text(tr("Try again")) }
-                        TextButton(onClick = { open(r.page) }) { Text("What's new") }
+                        TextButton(onClick = { open(r.page) }) { Text(tr("What's new")) }
                     }
                 }
                 else -> {
@@ -770,7 +786,7 @@ private fun AppUpdateCard(rel: AppRelease, onLater: () -> Unit) {
                         // A test build has its own package name and key, so it can't update the release app in place.
                         if (inPlace) Button(onClick = { Updater.start(ctx, r) }) { Text(tr("Update now")) }
                         else TextButton(onClick = { open(r.apk) }) { Text(tr("Download")) }
-                        TextButton(onClick = { open(r.page) }) { Text("What's new") }
+                        TextButton(onClick = { open(r.page) }) { Text(tr("What's new")) }
                         TextButton(onClick = onLater) { Text(tr("Later")) }
                     }
                 }

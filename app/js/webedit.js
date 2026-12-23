@@ -867,7 +867,7 @@ var WebEdit = (function () {
         return snap('auto', 'Before restoring "' + s.name + '"').then(function () {
           writeEdits(s.data.edits || {}, s.data.names);
           Log.info('webedit', 'Restored "' + s.name + '" from ' + new Date(s.at).toISOString() + (s.pls && s.pls.length > 1 ? ' (' + s.pls.length + ' playlists)' : ''));
-          U.toast('Restored "' + s.name + '"');
+          U.toast(I18n.t('Restored "{x}"', { x: s.name }));
           // A playlist the point covers that is off now keeps its own edits (blend).
           var cov = coverOf(s.data.names), off = cov ? Object.keys(cov).filter(function (id) { var q = id && Store.byId(id); return q && q.off; }).map(function (id) { return Store.byId(id).name || 'a playlist'; }) : [];
           return push(true).then(function () { return { msg: MJ(M('Restored "{x}".  The TV is using it now.', { x: s.name }), off.length ? '  ' : '', !off.length ? '' : off.length > 1 ? M('{x} are off, so their part was not restored.', { x: off.join(', ') }) : M('{x} is off, so its part was not restored.', { x: off[0] })) }; });

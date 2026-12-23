@@ -129,10 +129,10 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDone(false) }, containerColor = Panel,
-        title = { Text(if (editing) tr("Change the connection") else "Add a playlist") },
+        title = { Text(if (editing) tr("Change the connection") else tr("Add a playlist")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("The TV logs in and loads the channel list before saving it, so you know it works." + if (editing) tr("  Leave a box empty to keep what the TV has.") else "", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text(tr("The TV logs in and loads the channel list before saving, so you know it works.") + if (editing) tr("  Leave a box empty to keep what the TV has.") else "", color = Muted, style = MaterialTheme.typography.bodySmall)
                 if (editing && now.isNotBlank()) Text("Now: " + now, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                 Spacer(Modifier.size(10.dp))
                 if (!editing) Text(tr("Playlist type"), style = MaterialTheme.typography.labelMedium, color = Muted)
@@ -143,7 +143,7 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                         TYPES.forEach { (k, l) -> DropdownMenuItem(text = { Text(l) }, onClick = { type = k; open = false }) }
                     }
                 }
-                OutlinedTextField(name, { name = it }, label = { Text("Name (optional)") }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, label = { Text(tr("Name (optional)")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
                 when (type) {
                     "xtream" -> {
                         OutlinedTextField(server, { server = it.trim() }, label = { Text(tr("Server")) }, placeholder = { Text("http://provider.com:8080") }, singleLine = true, enabled = !busy,

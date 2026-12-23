@@ -84,7 +84,7 @@ var U = (function () {
   var LANGS = [['en', 'English', 'eng'], ['es', 'Spanish', 'spa', 'español', 'espanol', 'castellano', 'latino'], ['fr', 'French', 'fra', 'fre', 'français', 'francais'],
     ['de', 'German', 'deu', 'ger', 'deutsch'], ['pt', 'Portuguese', 'por', 'português', 'portugues'], ['it', 'Italian', 'ita', 'italiano'], ['nl', 'Dutch', 'nld', 'dut', 'nederlands'],
     ['pl', 'Polish', 'pol', 'polski'], ['ar', 'Arabic', 'ara', 'عربي'], ['tr', 'Turkish', 'tur', 'türkçe', 'turkce'], ['hi', 'Hindi', 'hin'], ['ru', 'Russian', 'rus', 'русский'],
-    ['el', 'Greek', 'ell', 'gre'], ['sv', 'Swedish', 'swe', 'svenska'], ['ro', 'Romanian', 'ron', 'rum'], ['uk', 'Ukrainian', 'ukr'], ['he', 'Hebrew', 'heb'],
+    ['el', 'Greek', 'ell', 'gre'], ['sv', 'Swedish', 'swe', 'svenska'], ['fi', 'Finnish', 'fin', 'suomi'], ['ro', 'Romanian', 'ron', 'rum'], ['uk', 'Ukrainian', 'ukr'], ['he', 'Hebrew', 'heb'],
     ['ja', 'Japanese', 'jpn'], ['ko', 'Korean', 'kor'], ['zh', 'Chinese', 'zho', 'chi', 'mandarin', 'cantonese']];
   function lang(s) {
     s = String(s || '').toLowerCase().replace(/[_\s]+/g, ' ').trim();

@@ -657,7 +657,7 @@ var Store = (function () {
     expiry: function (p) {
       var t = p && +p.exp; if (!t) return '';
       var days = Math.ceil((t - Date.now()) / 86400000), d = new Date(t).toLocaleDateString(U.loc ? U.loc() : undefined, { day: 'numeric', month: 'short', year: new Date(t).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
-      if (days < 0) return 'Expired ' + d;
+      if (days < 0) return typeof I18n !== 'undefined' ? I18n.t('Expired {x}', { x: d }) : 'Expired ' + d;
       if (days === 0) return 'Expires today';
       if (days <= 14) return 'Expires in ' + days + (days === 1 ? ' day' : ' days');
       return typeof I18n !== 'undefined' ? I18n.t('Expires {x}', { x: d }) : 'Expires ' + d;

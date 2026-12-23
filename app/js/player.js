@@ -1441,12 +1441,20 @@ var Player = (function () {
     }
     return null;
   }
+  /* What went wrong, without what's done about it ("Picture froze, reconnecting": "picture froze"), in the language.
+     Every translation says it in the same order, after its last comma.  German keeps its capital: often a noun. */
+  function problemText(why) {
+    var en = String(why), tail = /,?\s*(?:retrying|reconnecting|trying again)\.?$/i, s = T(en);
+    if (s === en) s = en.replace(tail, '');
+    else if (tail.test(en)) s = s.replace(/[,،][^,،]*$/, '');
+    s = s.replace(/\s+$/, '').replace(/\.$/, '');
+    return typeof I18n !== 'undefined' && I18n.lang() === 'de' ? s : s.charAt(0).toLowerCase() + s.slice(1);
+  }
   /* While a channel has trouble, the spinner says what went wrong and what is being tried now, instead of just
      "Tuning": a try after a failure, or on another player than the usual one.  The first try says nothing more. */
   function attemptText(kind) {
     if (!cur || !cur.lastWhy) return '';
-    var problem = String(cur.lastWhy).replace(/,?\s*(?:retrying|reconnecting|trying again)\.?$/i, '').replace(/\s+$/, '');
-    problem = (problem.charAt(0).toLowerCase() + problem.slice(1)).replace(/\.$/, '');
+    var problem = problemText(cur.lastWhy);
     /* Always which player this try is on (discussion #36: a switch between the TV player, MPEG-TS and HLS while
        retrying wasn't visible): its name when it changes, and on every try after. */
     var name = SPIN_NAMES[kind] || kind, fresh = cur.spinKind !== kind;

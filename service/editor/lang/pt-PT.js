@@ -29,5 +29,17 @@ I18n.variant('pt-PT', 'pt-BR', [
   ['convertendo', 'a converter'], ['obtendo', 'a obter'], ['alinhando', 'a alinhar'], ['movendo', 'a mover'],
   ['consultando', 'a consultar'], ['salvando', 'a guardar'], ['fazendo', 'a fazer'], ['continuando', 'a continuar']
 ], {
-  "Waiting: one download at a time": "A aguardar: uma transferência de cada vez"
+  "Waiting: one download at a time": "A aguardar: uma transferência de cada vez",
+  "Added to {x}": "Adicionado a {x}",
+  "Connected as {x}": "Ligado como {x}",
+  "Sign in as {x}": "Iniciar sessão como {x}",
+  "Downloading: {x} MB": "A transferir: {x} MB",
+  "Downloading: {x} of {y} MB": "A transferir: {x} de {y} MB",
+  "Loading {x}": "A carregar {x}",
+  "Reloading {x}": "A recarregar {x}",
+  "Restore a file": "Restaurar um ficheiro",
+  "Save a copy": "Guardar uma cópia",
+  "Save a file": "Guardar um ficheiro",
+  "Keep trying {x}": "Continuar a tentar {x}",
+  "Remove from {x}": "Retirar de {x}"
 });

@@ -1342,7 +1342,7 @@ var Settings = (function () {
           return { label: Keymap.ACTIONS[a], sub: notes, current: cur, action: function () {
             if (!others.length) { Keymap.set(ctx, btn, a); paint(); return; }
             UI.menu(T('{x} is already on {y}', { x: T(Keymap.ACTIONS[a]), y: names }), [
-              { label: 'Move it to ' + label, sub: names + ' will do nothing', action: function () { others.forEach(function (k) { Keymap.set(ctx, k, 'none'); }); Keymap.set(ctx, btn, a); paint(); U.toast(T('{x} moved to {y}', { x: T(Keymap.ACTIONS[a]), y: label })); } },
+              { label: T('Move it to {x}', { x: label }), sub: names + ' will do nothing', action: function () { others.forEach(function (k) { Keymap.set(ctx, k, 'none'); }); Keymap.set(ctx, btn, a); paint(); U.toast(T('{x} moved to {y}', { x: T(Keymap.ACTIONS[a]), y: label })); } },
               { label: 'Keep it on both', sub: 'either button does it', action: function () { Keymap.set(ctx, btn, a); paint(); } },
               { label: 'Cancel', action: function () {} }
             ]);
@@ -1913,7 +1913,7 @@ var Settings = (function () {
   }
   function groupPreview(cfg, active) {
     var box = U.el('div', 'prev-table');
-    box.appendChild(U.el('div', 'opt head', active ? 'Group names with your rules' : 'Group names (switch to this playlist to see its groups)'));
+    box.appendChild(U.el('div', 'opt head', active ? T('Group names with your rules') : T('Group names (switch to this playlist to see its groups)')));
     var gs = active ? L.data.groups.slice(0, 400) : [];
     var changed = gs.filter(function (g) { return Names.cleanGroupWith(cfg, g.name) !== g.name; });
     changed.concat(gs.filter(function (g) { return changed.indexOf(g) < 0; })).slice(0, 8).forEach(function (g) {
@@ -1926,7 +1926,7 @@ var Settings = (function () {
   }
   function preview(cfg, active) {
     var box = U.el('div', 'prev-table');
-    box.appendChild(U.el('div', 'opt head', active ? 'Preview with your channels' : 'Preview (switch to this playlist to see its channels)'));
+    box.appendChild(U.el('div', 'opt head', active ? T('Preview with your channels') : T('Preview (switch to this playlist to see its channels)')));
     var sample = active ? L.sample(14) : [];
     // Prefer names that actually change, so the preview shows the rules working.
     var changed = sample.filter(function (c) { return Names.cleanWith(cfg, c.n) !== c.n; });
@@ -2026,7 +2026,7 @@ var Settings = (function () {
       list.forEach(function (g) {
         var own = function () { return L.isCustom(g.id) ? '' : L.providerName(g.id); };
         out.push(action(I18n.raw(L.groupName(g.id)), L.isCustom(g.id) ? 'your group' : (L.groupName(g.id) !== own() ? 'renamed, the provider calls it ' + own() : ''), function () {
-          UI.prompt('New name for ' + L.groupName(g.id), L.groupName(g.id), function (n) {
+          UI.prompt(T('New name for {x}', { x: L.groupName(g.id) }), L.groupName(g.id), function (n) {
             n = String(n || '').trim();
             if (L.isCustom(g.id) && !n) return;
             L.setGroupName(g.id, n === own() ? '' : n.slice(0, 80));
@@ -3285,7 +3285,7 @@ var Settings = (function () {
     out.push(head('About'));
     var credit = U.el('div', 'tmdb-credit'), logo = U.el('img');
     logo.src = 'img/tmdb.svg'; logo.alt = 'TMDB'; logo.width = 120;
-    credit.appendChild(logo); credit.appendChild(U.el('span', '', 'This product uses the TMDB API but is not endorsed or certified by TMDB.'));
+    credit.appendChild(logo); credit.appendChild(U.el('span', '', T('This product uses the TMDB API but is not endorsed or certified by TMDB.')));
     out.push({ preview: true, el: credit });
     out.push(info('Made by OhMyBahGosh', 'github.com/' + Update.REPO));
     out.push(page('Open-source licenses and credits', 'TiviBro is MIT licensed.  What it is built with, and the services it uses.', 'Open-source licenses and credits', licenses));

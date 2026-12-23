@@ -119,7 +119,7 @@ var Movies = (function () {
      titles, "Le Parrain", and English details matched nearly nothing): the country its name starts with ("|FR|",
      "FR:", "DE -"), then the TV's own menu language.  The helper tries them in turn when the first finds no match. */
   var CC_LANG = { FR: 'fr', BE: 'fr', CH: 'de', DE: 'de', AT: 'de', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', LAT: 'es', IT: 'it', NL: 'nl',
-    PT: 'pt', BR: 'pt', PL: 'pl', TR: 'tr', RU: 'ru', UA: 'uk', HR: 'hr', RS: 'hr', BA: 'hr', IN: 'hi', AE: 'ar', SA: 'ar', EG: 'ar', MA: 'ar', DZ: 'ar', TN: 'ar' };
+    PT: 'pt', BR: 'pt', PL: 'pl', TR: 'tr', RU: 'ru', UA: 'uk', FI: 'fi', HR: 'hr', RS: 'hr', BA: 'hr', IN: 'hi', AE: 'ar', SA: 'ar', EG: 'ar', MA: 'ar', DZ: 'ar', TN: 'ar' };
   function altLangs(c) {
     var out = [], own = String((MediaStore.preferences() || {}).language || 'en').slice(0, 2);
     var m = /^\s*[|\[(]?\s*([A-Za-z]{2,3})\s*[|\]):\-]/.exec((c && c.n) || ''), cc = m ? m[1].toUpperCase() : '';

@@ -320,7 +320,7 @@ var Views = (function () {
       row._p.appendChild(row._pi);
       box.appendChild(row._n); box.appendChild(row._s); box.appendChild(row._p);
       row._t = U.el('span', 'tag'); row._q = U.el('span', 'qtag');
-      row._d = U.el('span', 'deadtag', 'didn\'t play the last 2 times'); row._d.style.display = 'none';
+      row._d = U.el('span', 'deadtag', T('didn\'t play the last 2 times')); row._d.style.display = 'none';
       row._r = U.el('span', 'rwhen'); row._r.style.display = 'none';
       row.appendChild(row._num); row.appendChild(row._img); row.appendChild(box); row.appendChild(row._d); row.appendChild(row._r); row.appendChild(row._q); row.appendChild(row._t);
       row.appendChild(U.el('span', 'vbox'));
@@ -751,7 +751,7 @@ var Views = (function () {
       // Over while TiviBro was away: offer it from catch-up, otherwise let it go.
       if (r.e <= now) {
         if (c.arch && r.s > now - c.arch * 86400e3 && Store.settings.missedNotice !== false) { UI.menu('You missed it:  ' + r.t, [
-          { label: 'Watch it from the start', sub: 'catch-up on ' + L.name(c) + ', aired ' + U.hhmm(r.s), action: function () { playCatchup(c, p, 0); } },
+          { label: 'Watch it from the start', sub: T('catch-up on {x}, aired {y}', { x: L.name(c), y: U.hhmm(r.s) }), action: function () { playCatchup(c, p, 0); } },
           { label: 'Dismiss' }
         ], null, { notice: true }); closeSoon(r.t); }
         return;
@@ -766,8 +766,8 @@ var Views = (function () {
     var late = r.s < now - 120000;
     var watchIt = function () { startChannel(c, false, function () { if (!full) goFull(); else osd(true); }); };
     if (Store.settings.remindAction === 'switch' && !late) { U.toast('Reminder: switching to ' + L.name(c) + ' for ' + r.t, 4000); watchIt(); return; }
-    UI.menu((late ? 'Started at ' + U.hhmm(r.s) : 'Starting ' + (r.s > now ? 'at ' + U.hhmm(r.s) : 'now')) + ':  ' + r.t, [
-      { label: 'Watch ' + L.name(c), sub: late ? 'live' : '', action: watchIt },
+    UI.menu((late ? T('Started at {x}', { x: U.hhmm(r.s) }) : r.s > now ? T('Starting at {x}', { x: U.hhmm(r.s) }) : T('Starting now')) + ':  ' + r.t, [
+      { label: I18n.raw(T('Watch {x}', { x: L.name(c) })), sub: late ? T('live') : '', action: watchIt },
       late && c.arch && { label: 'Watch from the start', sub: 'catch-up', action: function () { playCatchup(c, p, 0); } },
       // Snooze: the same question again in 5 minutes, while there's still something of the programme left by then.
       r.e > now + SNOOZE + 60000 && { label: 'Snooze 5 minutes', sub: I18n.t('asks again at {x}', { x: U.hhmm(now + SNOOZE) }), action: function () { snooze(r, now); } },
@@ -824,7 +824,7 @@ var Views = (function () {
     if (p && p.e <= now && c.arch) return playCatchup(c, p, 0);
     if (p && p.s < now - 120000 && c.arch) {
       playChain(sameShowing(c, p), 'reminder');
-      UI.menu('Started at ' + U.hhmm(p.s) + ':  ' + p.t, [{ label: 'Keep watching live' }, { label: 'Watch from the start', sub: 'catch-up', action: function () { playCatchup(c, p, 0); } }]);
+      UI.menu(T('Started at {x}', { x: U.hhmm(p.s) }) + ':  ' + p.t, [{ label: 'Keep watching live' }, { label: 'Watch from the start', sub: 'catch-up', action: function () { playCatchup(c, p, 0); } }]);
       return;
     }
     // On several channels (a game on event or league channels): the next one if this one doesn't start.
@@ -983,7 +983,7 @@ var Views = (function () {
     now.innerHTML = ''; next.textContent = '';
     previewCard(c);
     if (!c) return;
-    if (!Parental.blockedOk(c)) { now.appendChild(U.el('div', '', L.name(c))); now.appendChild(U.el('small', '', 'Locked.  Press OK and enter the PIN.')); return; }
+    if (!Parental.blockedOk(c)) { now.appendChild(U.el('div', '', L.name(c))); now.appendChild(U.el('small', '', T('Locked.  Press OK and enter the PIN.'))); return; }
     var nn = Epg.nowNext(c);
     now.appendChild(U.el('div', '', nn && nn.now ? nn.now.t : L.name(c)));
     if (nn && nn.now) {
@@ -1475,7 +1475,7 @@ var Views = (function () {
       if (!l || (first[l] === nk && l !== look)) break;
     }
     Player.setAspect(nk, c);
-    U.toast('Aspect: ' + Player.aspectName(nk) + (c ? (mode === 'vod' ? ' for this video' : ' for this channel') : ''));
+    U.toast(!c ? T('Aspect: {x}', { x: T(Player.aspectName(nk)) }) : 'Aspect: ' + Player.aspectName(nk) + (mode === 'vod' ? ' for this video' : ' for this channel'));
   }
   /* Audio track: each track with its language, its sound (Dolby Digital 5.1, DTS-HD MA 7.1, AAC stereo) and its
      name in the file (Commentary, Descriptive audio), read by the TiviBro service for movies and episodes from files
@@ -2853,8 +2853,8 @@ var Views = (function () {
     }
     if (how === 'ask' && !UI.modalOpen) {
       UI.menu(L.name(c) + ' stopped working', next.slice(0, 5).map(function (x) {
-        return { label: 'Switch to ' + L.name(x), sub: versionSub(x), action: function () { switchVersion(x, c); } };
-      }).concat([{ label: 'Keep trying ' + L.name(c), action: function () {} }]));
+        return { label: RAW(T('Switch to {x}', { x: L.name(x) })), sub: versionSub(x), action: function () { switchVersion(x, c); } };
+      }).concat([{ label: RAW(T('Keep trying {x}', { x: L.name(c) })), action: function () {} }]));
       return;
     }
     if (how === 'auto') switchVersion(next[0], c);
@@ -2929,8 +2929,10 @@ var Views = (function () {
     if (s === 'playing' || s === 'error' || s === 'idle') stage.classList.remove('blank');
     spin.classList.toggle('hidden', !(s === 'loading' || s === 'buffering'));
     // "Tuning" is a channel's word: a movie, an episode, a recording or My media is "Loading".
+    // The player's reasons are English (its log and its own checks read them): in the language only here.
+    if (msg) msg = T(msg);
     spinText.textContent = s === 'loading' ? (msg || (mode === 'vod' ? T('Loading') : T('Tuning'))) : (msg || T('Buffering'));
-    spinPlain = s === 'buffering' && (!msg || msg === 'Buffering');
+    spinPlain = s === 'buffering' && (!msg || msg === T('Buffering'));
     verr.classList.toggle('hidden', s !== 'error');
     if (s === 'error') errorShown(msg);
     if (s === 'ended' && mode === 'vod') endVod();
@@ -2983,9 +2985,9 @@ var Views = (function () {
     var secs = x.ahead.toFixed(1) + 's';
     if (mSecs.textContent !== secs) { mSecs.textContent = secs; mSecsIn.textContent = secs; }
     // "most 34s": how far this stream has got, so a buffer that never reaches the profile's read-ahead shows why.
-    var most = x.most >= 1 && isFinite(x.most) ? 'most ' + Math.round(x.most) + 's' : '';
+    var most = x.most >= 1 && isFinite(x.most) ? T('most {n}s', { n: Math.round(x.most) }) : '';
     if (mMost && mMost.textContent !== most) mMost.textContent = most;
-    mRes.textContent = [x.res, x.engine].filter(Boolean).join('  ');
+    mRes.textContent = [x.res, x.engine === 'Native' ? T('Native') : x.engine].filter(Boolean).join('  ');
     mRate.textContent = x.info || '';
     // The TV player never says its speed: no empty box for it.
     mRate.classList.toggle('hidden', !x.info && x.engine === 'Native');
@@ -3005,7 +3007,7 @@ var Views = (function () {
     });
     function place(gid, name) {
       var n = L.placeIn(gid, keys, from), left = keys.some(function (k) { var c = L.find(k); return c && !L.canGroup(c); });
-      if (n || !left) U.toast(n ? verb + ' ' + (n === 1 ? label : n + ' channels') + ' to ' + name : 'Already in ' + name);   // else placeIn said why
+      if (n || !left) U.toast(n ? verb + ' ' + (n === 1 ? label : n + ' channels') + ' to ' + name : T('Already in {x}', { x: name }));   // else placeIn said why
       refreshLists(true);
     }
     var items = mine.concat(theirs);
@@ -3134,7 +3136,7 @@ var Views = (function () {
       typeof Multiview !== 'undefined' && { tab: 'Channel', label: 'Watch in Multiview', sub: playing && playing.k !== c.k ? 'with ' + L.name(playing) : 'with other channels', action: function () { var with_ = playing && playing.k !== c.k ? playing : null; if (with_) Multiview.start(with_, [c]); else Multiview.start(c, lastPlayed ? [lastPlayed] : []); } },
       c.arch && { tab: 'Channel', label: 'Watch from start', action: function () { watchFromStart(c); } },
       c.arch && { tab: 'Channel', label: 'Catch-up…', sub: c.arch + ' days', action: function () { catchupList(c); } },
-      inCustom && gid !== L.FAV && { tab: 'Organize', label: 'Remove from ' + L.groupName(gid), action: function () { L.removeFrom(gid, c.k); refreshLists(true); } },
+      inCustom && gid !== L.FAV && { tab: 'Organize', label: RAW(T('Remove from {x}', { x: L.groupName(gid) })), action: function () { L.removeFrom(gid, c.k); refreshLists(true); } },
       !full && tab === 'live' && gid === curGroup && L.canReorder(gid) && { tab: 'Organize', label: 'Move…', sub: 'change its place in ' + L.groupName(gid), action: function () { startMove(c); } },
       { tab: 'Organize', label: 'Rename…', sub: renamed ? 'renamed' : '', action: function () {
         UI.prompt('Rename channel', L.name(c), function (v) { L.renameChannel(c.k, v); refreshLists(true); }, 'Original: ' + c.n);
@@ -3389,7 +3391,7 @@ var Views = (function () {
     // Wider by a factor, the height kept: for a picture squeezed sideways (issue #69).
     var wide = Player.wideBy(on);
     items.push({ label: 'Stretch wider…', sub: wide ? 'on: ' + Player.aspectName(on) : 'each pixel drawn wider, the height kept, for a squeezed picture', action: function () { wideMenu(c, tv, what); } });
-    items.push({ label: 'Use this aspect for everything', sub: 'currently ' + Player.aspectName(Player.displayFor(null)), action: function () {
+    items.push({ label: 'Use this aspect for everything', sub: T('currently {x}', { x: Player.aspectName(Player.displayFor(null)) }), action: function () {
       Store.settings.display = Player.displayFor(c); Store.saveSettings(); Store.edits.display = {}; Store.saveEdits(); Player.setAspect(Store.settings.display, null); U.toast('Aspect set for every channel and video');
     } });
     if (own) items.push({ label: 'Forget this ' + what + '\'s aspect', action: function () { delete Store.edits.display[c.k]; Store.saveEdits(); Player.setAspect(Player.displayFor(null), null); } });
@@ -4315,7 +4317,7 @@ var Views = (function () {
   function sortMenu(g) {
     var cur = L.sortOf(g.id), modes = ['', 'event', 'provider', 'az', 'za', 'number'];
     if (cur === 'custom') modes.push('custom');
-    UI.menu('Sort ' + L.groupName(g.id), modes.map(function (m) {
+    UI.menu(RAW(T('Sort {x}', { x: L.groupName(g.id) })), modes.map(function (m) {
       return { label: (m === cur ? '✓ ' : '') + sortName(m), sub: m === 'event' ? 'on now first, then the soonest; nothing on last' : m === '' ? 'Settings > Channels and groups > Channel order' : '', current: m === cur,
         action: function () { L.setSort(g.id, m); refreshLists(true); U.toast(L.groupName(g.id) + ': ' + sortName(m)); } };
     }));
@@ -4331,7 +4333,7 @@ var Views = (function () {
     var cands = L.allGroups().filter(function (x) { return !x.head && !L.isCustom(x.id) && x.id !== g.id && !L.mergedInto(x.id) && (x.p || '') === (g.p || ''); });
     cands = cands.filter(like).concat(cands.filter(function (x) { return !like(x); }));
     var n = Object.keys(picked).length;
-    UI.menu('Merge into ' + L.groupName(g.id), [
+    UI.menu(RAW(T('Merge into {x}', { x: L.groupName(g.id) })), [
       { label: n ? 'Merge ' + n + (n === 1 ? ' group' : ' groups') + ' into ' + L.groupName(g.id) : 'Tick the groups to merge', sub: n ? 'their channels show here; Split undoes it' : 'groups with the same words come first', current: at == null,
         action: function () { if (!n) { mergeMenu(g, picked); return; } var done = L.mergeGroups(g.id, Object.keys(picked)); refreshLists(true); U.toast(done + (done === 1 ? ' group' : ' groups') + ' merged into ' + L.groupName(g.id)); } }
     ].concat(cands.map(function (x) {
@@ -4536,7 +4538,7 @@ var Guide = (function () {
       ch.appendChild(U.el('span', 'num'));
       var img = U.el('img', 'logo'); img.decoding = 'async'; img.onerror = function () { Views.logoFailed(this, this._c); }; img.onload = function () { Views.keepLogo(this.src); }; ch.appendChild(img);
       ch.appendChild(U.el('span', 'n'));
-      var chips = U.el('span', 'gchips'), cuEl = U.el('span', 'cu'), qEl = U.el('span', 'qtag'), dEl = U.el('span', 'deadtag', 'didn\'t play the last 2 times');
+      var chips = U.el('span', 'gchips'), cuEl = U.el('span', 'cu'), qEl = U.el('span', 'qtag'), dEl = U.el('span', 'deadtag', T('didn\'t play the last 2 times'));
       dEl.style.display = 'none';
       chips.appendChild(cuEl); chips.appendChild(qEl); chips.appendChild(dEl); ch.appendChild(chips);
       ch.appendChild(U.el('span', 'vbox'));
@@ -4975,6 +4977,7 @@ var Guide = (function () {
     if (Store.settings.guideTint && !lg) {
       lg = U.el('div', 'glegend'); lg.id = 'glegend';
       [['m', 'Movies'], ['s', 'Sports'], ['n', 'News'], ['c', 'Kids']].forEach(function (k) { lg.appendChild(U.el('em', 'k-' + k[0], k[1])); });
+      I18n.page(lg);
       view.appendChild(lg);
     } else if (!Store.settings.guideTint && lg) lg.remove();
     var nl = $('gnow'), nx = x(Date.now());
@@ -5064,35 +5067,35 @@ var Guide = (function () {
     var c = zone === 'grid' || list.length ? list[sel] : null;
     previewIdle(c);
     var pv = previewing();
-    if (!c) { detail.appendChild(U.el('b', '', L.groupName(gid))); detail.appendChild(U.el('div', 'gd-meta', list.length + ' channels.  ▶ or OK to browse them.')); nowLine(pv); return; }
+    if (!c) { detail.appendChild(U.el('b', '', L.groupName(gid))); detail.appendChild(U.el('div', 'gd-meta', T('{n} channels.  ▶ or OK to browse them.', { n: list.length }))); nowLine(pv); return; }
     var h = progAt(c, focusT), now = Date.now();
     detail.appendChild(U.el('b', '', h.p ? gameTitle(c, h.p) : L.name(c)));
     var meta = U.el('div', 'gd-meta');
     function part(t) { meta.appendChild(U.el('span', 'sep', '·')); meta.appendChild(document.createTextNode(t)); }
     if (h.p && (h.p.up || h.p.ended)) {
       // Event channels (events.js): the wait before an event, or the time after it
-      meta.appendChild(U.el('span', 'gd-badge', h.p.up ? 'UPCOMING' : 'ENDED'));
-      meta.appendChild(document.createTextNode(h.p.up ? 'Starts ' + Events.when(h.p.e) : (h.p.s <= now ? 'Ended ' : 'Ends ') + Events.when(h.p.s)));
-      if (h.p.up && h.p.e > now) part('in ' + (h.p.e - now > 48 * 3600e3 ? Math.round((h.p.e - now) / 86400e3) + ' days' : mins(h.p.e - now)));
+      meta.appendChild(U.el('span', 'gd-badge', T(h.p.up ? 'UPCOMING' : 'ENDED')));
+      meta.appendChild(document.createTextNode(h.p.up ? T('Starts {x}', { x: Events.when(h.p.e) }) : T(h.p.s <= now ? 'Ended {x}' : 'Ends {x}', { x: Events.when(h.p.s) })));
+      if (h.p.up && h.p.e > now) part(h.p.e - now > 48 * 3600e3 ? T('in {n} days', { n: Math.round((h.p.e - now) / 86400e3) }) : T('in {x}', { x: mins(h.p.e - now) }));
     } else if (h.p) {
       var live = h.p.s <= now && h.p.e > now, past = h.p.e <= now;
       meta.appendChild(U.el('span', 'gd-badge' + (live ? ' live' : past && c.arch ? ' cu' : ''), T(live ? 'LIVE' : past ? (c.arch ? 'CATCH-UP' : 'AIRED') : 'UPCOMING')));
       // What else the guide says (#9 in the ideas): a new episode, a reminder set, its kind, its episode.
-      if (h.p.n && !past) meta.appendChild(U.el('span', 'gd-badge new', 'NEW'));
+      if (h.p.n && !past) meta.appendChild(U.el('span', 'gd-badge new', T('NEW')));
       var rc = !past && window.Record && Record.of(c, h.p);
       if (rc) meta.appendChild(U.el('span', 'gd-badge rec', T(rc.status === 'recording' ? 'REC' : 'WILL RECORD')));
-      if (!past && hasReminder(c, h.p)) meta.appendChild(U.el('span', 'gd-badge rem', '◷ REMINDER'));
+      if (!past && hasReminder(c, h.p)) meta.appendChild(U.el('span', 'gd-badge rem', T('◷ reminder').toUpperCase()));
       var hk = kindOf(c, h.p), kn = { s: 'Sports', n: 'News', c: 'Kids' }[hk];
-      if (kn) meta.appendChild(U.el('span', 'gd-badge kind k-' + hk, kn));
+      if (kn) meta.appendChild(U.el('span', 'gd-badge kind k-' + hk, T(kn)));
       if (h.p.ep) meta.appendChild(U.el('span', 'gd-ep', h.p.ep));
       meta.appendChild(document.createTextNode((dayName(h.p.s) === 'Today' ? '' : dayName(h.p.s) + '  ') + U.hhmm(h.p.s) + ' – ' + U.hhmm(h.p.e)));
       part(mins(h.p.e - h.p.s));
       // TiviMate style: a short bar between the times and what is left.
       if (live) { var mini = U.el('span', 'gd-mini'), mf = U.el('i'); mf.style.width = Math.round(100 * (now - h.p.s) / (h.p.e - h.p.s)) + '%'; mini.appendChild(mf); meta.appendChild(mini); meta.appendChild(document.createTextNode(T('{x} left', { x: mins(h.p.e - now) }))); }
-      else if (!past) part(h.p.s - now < 48 * 3600e3 ? 'starts in ' + mins(h.p.s - now) : 'in ' + Math.round((h.p.s - now) / 86400e3) + ' days');
+      else if (!past) part(h.p.s - now < 48 * 3600e3 ? T('starts in {x}', { x: mins(h.p.s - now) }) : T('in {n} days', { n: Math.round((h.p.s - now) / 86400e3) }));
       var ps = Epg.pubSource(c);
-      if (ps) part('public guide, ' + ps.name);
-    } else meta.appendChild(document.createTextNode(Library.noGuide(c) ? 'No guide wanted for this channel' : Epg.request(c) ? 'No guide information for this time' : 'Loading guide…'));
+      if (ps) part(T('public guide, {x}', { x: ps.name }));
+    } else meta.appendChild(document.createTextNode(Library.noGuide(c) ? T('No guide wanted for this channel') : Epg.request(c) ? T('No guide information for this time') : T('Loading guide…')));
     detail.appendChild(meta);
     var meta2 = U.el('div', 'gd-meta');
     var dq = L.versionTag(c);
@@ -5115,7 +5118,7 @@ var Guide = (function () {
     detail.classList.toggle('has-poster', !!(mv && mv.poster));
     if (mv) {
       var m3 = U.el('div', 'gd-meta gd-movie');
-      m3.textContent = ['Movie', mv.year, mv.cert, U.runtime(mv.runtime), mv.genre, mv.rating ? '★ ' + mv.rating + ' TMDB' : ''].filter(Boolean).join('   ·   ');
+      m3.textContent = [T('Movie'), mv.year, mv.cert, U.runtime(mv.runtime), mv.genre, mv.rating ? '★ ' + mv.rating + ' TMDB' : ''].filter(Boolean).join('   ·   ');
       detail.appendChild(m3);
       if (mv.poster) { var pim = U.el('img', 'gd-poster'); pim.src = mv.poster; pim.alt = ''; pim.onerror = function () { this.remove(); detail.classList.remove('has-poster'); }; detail.appendChild(pim); }
       if ((!gd || gd.length < 60) && mv.plot) gd = mv.plot;
@@ -5127,7 +5130,7 @@ var Guide = (function () {
     if (sh) {
       var se = h.p.ep ? Series.episode(sh, h.p.ep) : null;
       var m4 = U.el('div', 'gd-meta gd-movie');
-      m4.textContent = ['Series', sh.year ? 'since ' + sh.year : '', sh.network, sh.genre, sh.rating ? '★ ' + sh.rating + ' TMDB' : ''].filter(Boolean).join('   ·   ');
+      m4.textContent = [T('Series'), sh.year ? T('since {x}', { x: sh.year }) : '', sh.network, sh.genre, sh.rating ? '★ ' + sh.rating + ' TMDB' : ''].filter(Boolean).join('   ·   ');
       detail.appendChild(m4);
       if (sh.poster) { detail.classList.add('has-poster'); var sim = U.el('img', 'gd-poster'); sim.src = sh.poster; sim.alt = ''; sim.onerror = function () { this.remove(); detail.classList.remove('has-poster'); }; detail.appendChild(sim); }
       if (!gd || gd.length < 60) gd = (se && se.plot) || sh.plot || gd;
@@ -5203,8 +5206,8 @@ var Guide = (function () {
   function nowLine(pv) {
     if (!pv) return;
     var d = U.el('div', 'gd-now');
-    d.appendChild(document.createTextNode('In the window: ')); d.appendChild(U.el('b', '', L.name(pv)));
-    d.appendChild(document.createTextNode('     Play ▶  watch it fullscreen'));
+    d.appendChild(document.createTextNode(T('In the window:') + ' ')); d.appendChild(U.el('b', '', L.name(pv)));
+    d.appendChild(document.createTextNode('     ' + T('Play ▶  watch it fullscreen')));
     detail.appendChild(d);
   }
 
@@ -5223,7 +5226,7 @@ var Guide = (function () {
     // Same order everywhere: the moves, Back, then the colour buttons (a coloured square and what it does).
     var grp = g('yellow') === 'groups';
     UI.hints([['', '◀ on now  groups', grp ? 'yellow' : ''], ['', 'Hold ◀  earlier', 'left'], ['', 'Hold OK  options', 'hold'],
-      pv && full ? ['', Keymap.label(full) + '  watch ' + L.name(pv), full] : null, ['', 'Back  groups', 'back']]
+      pv && full ? ['', Keymap.label(full) + '  ' + T('watch {x}', { x: L.name(pv) }), full] : null, ['', 'Back  groups', 'back']]
       .concat(['red', 'green', 'yellow', 'blue'].map(function (b) { var a = g(b); return a && a !== 'full' && !(b === 'yellow' && grp) ? [b, Keymap.SHORT[a] || Keymap.ACTIONS[a]] : null; }))
       // A box remote's own buttons (Menu ≡, the star, Hold Back), where it has them (Keymap.has).
       .concat(boxHints('guide')).filter(Boolean));
@@ -5400,7 +5403,7 @@ var Guide = (function () {
       later.forEach(function (dd) { items.push({ label: dayName(at(dd, 12)), icon: 'day', sub: 'choose a time', action: function () { timesMenu(dd); } }); });
     }
     if (c && c.arch) {
-      items.push({ head: true, label: 'Catch-up on ' + L.name(c) });
+      items.push({ head: true, label: RAW(T('Catch-up on {x}', { x: L.name(c) })) });
       if (now - at(0, 6) > 2 * 3600e3) items.push({ label: 'Earlier today', icon: 'history', sub: 'choose a time', action: function () { timesMenu(0, true); } });
       for (var b = 1; b <= Math.min(c.arch, 7); b++) (function (bb) { items.push({ label: dayName(at(-bb, 12)), icon: 'history', sub: 'choose a time', action: function () { timesMenu(-bb, true); } }); })(b);
     }
@@ -5512,13 +5515,13 @@ var Guide = (function () {
     var now = Date.now(), list2 = (Epg.request(c) || []).filter(function (q) { return q.e > now && q.s < now + 7 * 86400e3 && same(q.t, p.t); });
     var body = U.el('div', 'sp'), col = U.el('div', 'sp-col');
     if (sh.poster) { var im = U.el('img', 'sp-poster'); im.src = sh.poster; im.alt = ''; im.onerror = function () { this.remove(); }; body.appendChild(im); }
-    var status = /ended|canceled/i.test(sh.status || '') ? 'ended' : /returning|production|planned/i.test(sh.status || '') ? 'still running' : '';
-    col.appendChild(U.el('div', 'sp-line', [sh.year ? 'Since ' + sh.year : '', sh.network, sh.seasons ? sh.seasons + (sh.seasons === 1 ? ' season' : ' seasons') : '', status, sh.rating ? '★ ' + sh.rating + ' TMDB' : ''].filter(Boolean).join('   ·   ')));
+    var status = /ended|canceled/i.test(sh.status || '') ? T('has ended') : /returning|production|planned/i.test(sh.status || '') ? T('still running') : '';
+    col.appendChild(U.el('div', 'sp-line', [sh.year ? T('Since {n}', { n: sh.year }) : '', sh.network, sh.seasons ? sh.seasons === 1 ? T('1 season') : T('{n} seasons', { n: sh.seasons }) : '', status, sh.rating ? '★ ' + sh.rating + ' TMDB' : ''].filter(Boolean).join('   ·   ')));
     if (sh.genre) col.appendChild(U.el('div', 'sp-genre', sh.genre));
     col.appendChild(U.el('p', 'sp-plot', sh.plot || T('No summary for this show yet.')));
     var credit = U.tvdbCredit ? U.tvdbCredit(sh) : null; if (credit) col.appendChild(credit);
-    if (sh.cast) col.appendChild(U.el('div', 'sp-cast', 'With ' + sh.cast));
-    col.appendChild(U.el('div', 'sp-head', 'Coming up on ' + L.name(c)));
+    if (sh.cast) col.appendChild(U.el('div', 'sp-cast', T('With {x}', { x: sh.cast })));
+    col.appendChild(U.el('div', 'sp-head', T('Coming up on {x}', { x: L.name(c) })));
     var eps = U.el('div', 'sp-eps'); col.appendChild(eps);
     body.appendChild(col);
     function fill() {
@@ -5526,18 +5529,18 @@ var Guide = (function () {
       var t = Date.now();
       list2.filter(function (q) { return q.e > t; }).slice(0, 6).forEach(function (q) {
         var se = q.ep ? Series.episode(sh, q.ep) : null, row = U.el('div', 'sp-ep' + (q.s <= t ? ' now' : ''));
-        row.appendChild(U.el('span', 'sp-when', q.s <= t ? 'Now' : (dayName(q.s) === 'Today' ? '' : dayName(q.s) + '  ') + U.hhmm(q.s)));
+        row.appendChild(U.el('span', 'sp-when', q.s <= t ? T('Now') : (dayName(q.s) === 'Today' ? '' : dayName(q.s) + '  ') + U.hhmm(q.s)));
         row.appendChild(U.el('span', 'sp-num', q.ep || ''));
-        row.appendChild(U.el('span', 'sp-t', se && se.t && !Store.settings.noSpoilers ? se.t : q.n ? 'New episode' : ''));
-        if (hasReminder(c, q)) row.appendChild(U.el('span', 'sp-rem', '◷ reminder'));
+        row.appendChild(U.el('span', 'sp-t', se && se.t && !Store.settings.noSpoilers ? se.t : q.n ? T('New episode') : ''));
+        if (hasReminder(c, q)) row.appendChild(U.el('span', 'sp-rem', T('◷ reminder')));
         eps.appendChild(row);
       });
-      if (!eps.children.length) eps.appendChild(U.el('div', 'sp-none', 'Nothing more of it in the guide on this channel this week.'));
+      if (!eps.children.length) eps.appendChild(U.el('div', 'sp-none', T('Nothing more of it in the guide on this channel this week.')));
     }
     fill();
     var onNow = list2.filter(function (q) { return q.s <= now; })[0], next = list2.filter(function (q) { return q.s > now; })[0], buttons = [];
     if (onNow) buttons.push({ label: isPlaying(c) ? 'Watch fullscreen' : 'Watch now', action: function () { watch(c); } });
-    if (next) buttons.push({ label: hasReminder(c, next) ? 'Cancel the reminder for ' + U.hhmm(next.s) : 'Remind me: ' + (dayName(next.s) === 'Today' ? '' : dayName(next.s) + ' ') + U.hhmm(next.s), action: function () { toggleReminder(c, next); } });
+    if (next) buttons.push({ label: hasReminder(c, next) ? 'Cancel the reminder for ' + U.hhmm(next.s) : T('Remind me: {x}', { x: (dayName(next.s) === 'Today' ? '' : T(dayName(next.s)) + ' ') + U.hhmm(next.s) }), action: function () { toggleReminder(c, next); } });
     buttons.push({ label: 'Close' });
     panelFill = fill; panelTitle = sh.title || p.t;
     UI.panel(panelTitle, body, buttons, null, { sub: RAW(L.name(c) + '   ·   TMDB') });

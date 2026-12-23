@@ -499,7 +499,7 @@ var Trakt = (function () {
     if (!connected()) return 'Not connected';
     if (syncing) return status || 'Syncing…';
     var t = st().lastSync;
-    return 'Connected as ' + user() + (t ? '  ·  synced ' + U.hhmm(t) : '') + (lastSyncError ? '  ·  ' + lastSyncError : '');
+    return (t || lastSyncError || typeof I18n === 'undefined' ? 'Connected as ' + user() : I18n.t('Connected as {x}', { x: user() })) + (t ? '  ·  synced ' + U.hhmm(t) : '') + (lastSyncError ? '  ·  ' + lastSyncError : '');
   }
 
   return { connected: connected, user: user, settings: settings, setSettings: setSettings, connect: connect, cancel: cancel, pendingCode: pendingCode, disconnect: disconnect,

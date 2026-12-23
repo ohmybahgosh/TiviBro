@@ -10,6 +10,8 @@ var Media = (function () {
   // A name, never translated (app/js/i18n.js); plain text where there's no I18n (unit tests).
   var RAW = function (s) { return typeof I18n !== 'undefined' ? I18n.raw(s) : s; };
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{([a-z]+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
+  // A line made of parts ("Category  ·  12 movies"), each in the language.
+  function parts(s) { return String(s || '').split('  ·  ').map(function (x) { return T(x); }).join('  ·  '); }
   var $ = U.$;
   var built = false, playingMeta = null, scanning = {}, scanRuns = {}, pausedScans = {}, playToken = 0, loaded = null, progressTimer = null;
 
@@ -564,7 +566,7 @@ var Media = (function () {
     var shortL = one(all.filter(function (m) { return mins(m) > 0 && mins(m) < 90; }));
     built.short = { title: 'Under 90 minutes', sub: count(shortL.length, '1 movie', '{n} movies') + '  ·  ' + sortName('movie'), movies: shortL };
     var longL = one(all.filter(function (m) { return mins(m) > 150; }));
-    built.long = { title: 'Long movies', sub: 'Over 2 and a half hours  ·  ' + count(longL.length, '1 movie', '{n} movies'), movies: longL };
+    built.long = { title: 'Long movies', sub: T('Over 2 and a half hours') + '  ·  ' + count(longL.length, '1 movie', '{n} movies'), movies: longL };
     // TMDB lists: your movies, your shows, and movies on your live channels.
     var pool = {}, live = opts.phone ? [] : liveMovies();
     live.forEach(function (m) { if (!pool[m.metadata.id]) pool[m.metadata.id] = m; });
@@ -615,7 +617,7 @@ var Media = (function () {
       if (k === 'holidays') return holidaysNow().forEach(function (x) {
         var items = hasMovies || live.length ? listItems(['holiday:' + x.h.key], pool) : [];
         var end = new Date(x.day + 7 * DAY);
-        out.push({ id: 'holiday:' + x.h.key, title: x.h.title, sub: 'Holiday  ·  until ' + end.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) + '  ·  most popular first', movies: items });
+        out.push({ id: 'holiday:' + x.h.key, title: x.h.title, sub: T('Holiday') + '  ·  ' + T('until {x}', { x: end.toLocaleDateString(U.loc ? U.loc() : undefined, { month: 'long', day: 'numeric' }) }) + '  ·  ' + T('most popular first'), movies: items });
       });
       if (!opts.all && !fits(k, kinds)) return;
       if (k === 'decades') {
@@ -640,7 +642,7 @@ var Media = (function () {
         all.forEach(function (m) { ((m.metadata && m.metadata.directors) || []).forEach(function (n) { (dir[n] = dir[n] || []).push(m); }); });
         return Object.keys(dir).map(function (n) { return { n: n, list: one(dir[n]) }; }).filter(function (x) { return x.list.length >= 3; })
           .sort(function (a, b) { return b.list.length - a.list.length || (a.n < b.n ? -1 : 1); }).slice(0, 20).forEach(function (x) {
-            out.push({ id: 'director:' + x.n.toLowerCase(), title: 'Directed by ' + x.n, sub: count(x.list.length, '1 movie', '{n} movies') + '  ·  newest first', movies: x.list.slice().sort(function (a, b) { return (+(b.year || 0)) - (+(a.year || 0)); }) });
+            out.push({ id: 'director:' + x.n.toLowerCase(), title: T('Directed by {x}', { x: x.n }), sub: count(x.list.length, '1 movie', '{n} movies') + '  ·  ' + T('newest first'), movies: x.list.slice().sort(function (a, b) { return (+(b.year || 0)) - (+(a.year || 0)); }) });
           });
       }
       if (k === 'genres') {
@@ -812,23 +814,23 @@ var Media = (function () {
     var m = itemsVL.current(), box = $('mediaInfo'), s = shelves[shelfAt]; box.innerHTML = '';
     if (!m) {
       backdrop('');
-      box.appendChild(U.el('h1', 'media-title', 'Your media, your space'));
-      box.appendChild(U.el('p', 'media-summary', MediaStore.sources().length ? 'Nothing in your sources yet.  Rescan with Green, or change what a source holds in Settings › My media.' : 'Add a media server in Settings › My media to start your library.'));
+      box.appendChild(U.el('h1', 'media-title', T('Your media, your space')));
+      box.appendChild(U.el('p', 'media-summary', MediaStore.sources().length ? T('Nothing in your sources yet.  Rescan with Green, or change what a source holds in Settings › My media.') : T('Add a media server in Settings › My media to start your library.')));
       return;
     }
     if (m.kind === 'section') {
       backdrop(m.metadata.backdrop || '');
-      box.appendChild(U.el('div', 'media-kicker', 'Browse'));
-      box.appendChild(U.el('h1', 'media-title', m.title));
-      box.appendChild(U.el('div', 'media-facts', m.year));
-      if (m.grid) { box.appendChild(U.el('p', 'media-summary', m.grid.type === 'collections' ? 'Every collection you have movies from, as posters.  OK on one shows its movies in order.' : m.grid.type === 'shelf' ? 'The whole list as posters, to scroll down through.' : 'Every title as posters, A to Z: scroll down, or jump to a letter on the right.  Red sorts and filters.')); return; }
-      box.appendChild(U.el('p', 'media-summary', m.section === 'shows' ? 'Your shows: what to watch next, every show, and TMDB\'s TV lists.' : m.section === 'favorites' ? 'Your favorite movies and shows.' : 'Your movies: recently added, a pick for today, collections, genres, decades, 4K and HDR, and TMDB\'s lists.'));
-      box.appendChild(U.el('div', 'media-caption', 'OK opens it   ·   or ▲ to the tabs'));
+      box.appendChild(U.el('div', 'media-kicker', T('Browse')));
+      box.appendChild(U.el('h1', 'media-title', T(m.title)));
+      box.appendChild(U.el('div', 'media-facts', parts(m.year)));
+      if (m.grid) { box.appendChild(U.el('p', 'media-summary', m.grid.type === 'collections' ? T('Every collection you have movies from, as posters.  OK on one shows its movies in order.') : m.grid.type === 'shelf' ? T('The whole list as posters, to scroll down through.') : T('Every title as posters, A to Z: scroll down, or jump to a letter on the right.  Red sorts and filters.'))); return; }
+      box.appendChild(U.el('p', 'media-summary', m.section === 'shows' ? T('Your shows: what to watch next, every show, and TMDB\'s TV lists.') : m.section === 'favorites' ? T('Your favorite movies and shows.') : T('Your movies: recently added, a pick for today, collections, genres, decades, 4K and HDR, and TMDB\'s lists.')));
+      box.appendChild(U.el('div', 'media-caption', T('OK opens it   ·   or ▲ to the tabs')));
       return;
     }
     var md = m.metadata || {}, src = m.kind === 'live' ? null : MediaStore.source(m.src || m.sourceId), r = m.kind === 'show' || m.kind === 'live' || m.continueEpisode ? null : MediaStore.resume(m.id), n = copies(m).length;
     backdrop(md.backdropHd || md.backdrop || '');
-    if (s) box.appendChild(U.el('div', 'media-kicker', s.title));
+    if (s) box.appendChild(U.el('div', 'media-kicker', T(s.title)));
     var title = nameOf(m);
     if (md.logo) {
       var lg = U.el('img', 'media-logo'); lg.alt = title;
@@ -837,14 +839,14 @@ var Media = (function () {
     } else box.appendChild(U.el('h1', 'media-title', title));
     var seasons = Array.isArray(md.seasons) ? md.seasons.filter(function (x) { return x.number > 0; }).length : 0;
     var facts = [m.kind === 'show' ? 'TV show' : '', m.year || md.year, md.cert || '', RT(md.runtime), seasons ? count(seasons, '1 season', '{n} seasons') : '', genresOf(m).slice(0, 3).join(', '), rating(m) ? '★ ' + md.rating : '', m.kind === 'live' ? '' : pictureInfo(m), n > 1 ? n + ' copies' : '', (m.favourite || MediaStore.isFavorite(m.id)) ? '♥ Favorite' : ''];
-    box.appendChild(U.el('div', 'media-facts', facts.filter(Boolean).join('   ·   ')));
+    box.appendChild(U.el('div', 'media-facts', facts.filter(Boolean).map(function (x) { return T(x); }).join('   ·   ')));
     formatSoon(m, function (x) { if (itemsVL.current() === x) showInfo(); });
-    box.appendChild(U.el('p', 'media-summary', md.plot || (m.kind === 'show' ? 'Press OK for its seasons and episodes.' : 'Press OK to play.  Red for options.')));
+    box.appendChild(U.el('p', 'media-summary', md.plot || (m.kind === 'show' ? T('Press OK for its seasons and episodes.') : T('Press OK to play.  Red for options.'))));
     var bottom = m.kind === 'live' ? liveLine(m.live) + '  ·  ' + (m.live.live ? 'OK to watch' : 'OK for a reminder') : m.continueEpisode && m.nextUp ? 'Up next: ' + (m.label || 'the next episode') + '  ·  OK to play' : m.continueEpisode ? 'Continue with ' + (m.label || 'the next episode') + (m.progressPercent ? ',  ' + m.progressPercent + '% watched' : '')
       : r ? 'Resume at ' + RT(Math.max(1, Math.floor(r.pos / 60))) + ' of ' + RT(Math.floor(r.dur / 60)) : m.kind === 'show' ? (m.newLine ? m.newLine + '  ·  ' : '') + 'OK for episodes' : 'Ready to watch';
-    box.appendChild(U.el('div', 'media-caption', bottom + (src ? '   ·   ' + src.name : '')));
+    box.appendChild(U.el('div', 'media-caption', parts(bottom) + (src ? '   ·   ' + src.name : '')));
     var credit = U.tvdbCredit ? U.tvdbCredit(md) : null; if (credit) box.appendChild(credit);
-    if (md.provider && ((md.fallbackFields || []).length || MediaStore.preferences().language !== (md.requestedLanguage || md.language || 'en'))) box.appendChild(U.el('span', 'media-language-note', (md.fallbackFields || []).length ? 'English fallback: ' + md.fallbackFields.join(', ') : 'Saved metadata language differs from your preference'));
+    if (md.provider && ((md.fallbackFields || []).length || MediaStore.preferences().language !== (md.requestedLanguage || md.language || 'en'))) box.appendChild(U.el('span', 'media-language-note', (md.fallbackFields || []).length ? T('English fallback: {x}', { x: md.fallbackFields.join(', ') }) : T('Saved metadata language differs from your preference')));
   }
   function makeShelf() {
     var el = U.el('section', 'media-shelf'), heading = U.el('h2'), count = U.el('span', 'media-shelf-count'), track = U.el('div', 'media-track'), empty = U.el('p', 'media-shelf-empty'), pool = [];
@@ -874,8 +876,8 @@ var Media = (function () {
       if (row === shelfAt) focusedY = y;
       view.el.style.transform = 'translateY(' + y + 'px)';
       view.el.classList.toggle('active', row === shelfAt);
-      view.heading.textContent = s.title; view.count.textContent = s.sub || (s.movies.length ? String(s.movies.length) : '');
-      view.empty.textContent = MediaStore.sources().length ? 'Nothing here yet.  Green rescans your sources.' : 'Add your first server in Settings › My media.';
+      view.heading.textContent = T(s.title); view.count.textContent = parts(s.sub) || (s.movies.length ? String(s.movies.length) : '');
+      view.empty.textContent = MediaStore.sources().length ? T('Nothing here yet.  Green rescans your sources.') : T('Add your first server in Settings › My media.');
       view.empty.classList.toggle('hidden', s.movies.length > 0);
       var near = Math.abs(row - shelfAt) <= 1, wide = wideShelf(s), step = wide ? WIDE_STEP : TILE_STEP, vis = wide ? WIDE_VIS : TILE_VIS;
       view.el.classList.toggle('wide', wide);
@@ -1121,7 +1123,7 @@ var Media = (function () {
     (here ? ask('gdrive/folders', { key: k.key, parent: here.id, driveId: here.driveId || '' }, 30000) : ask('gdrive/places', { key: k.key }, 30000)).then(function (r) {
       if (r.error) { U.toast(r.message, 7000); return; }
       var list = here ? r.folders || [] : r.places || [], items = [];
-      if (here) items.push({ label: 'Add ' + RAW(here.name), sub: trail.map(function (t) { return t.name; }).join(' / ') + '  ·  movies and TV shows in it and its folders', action: function () {
+      if (here) items.push({ label: RAW(T('Add {x}', { x: here.name })), sub: trail.map(function (t) { return t.name; }).join(' / ') + '  ·  ' + T('movies and TV shows in it and its folders'), action: function () {
         addGdrive(k.key, here.id, here.driveId || '', trail.map(function (t) { return t.name; }).join(' / '), here.name).then(function (res) { if (res && !res.error) U.toast(here.name + ' added: ' + (res.movies || 0) + ' movies and ' + (res.episodes || 0) + ' episodes so far.', 6000); });
       } });
       list.forEach(function (f) { items.push({ label: RAW(f.name), sub: here ? 'Open this folder' : f.kind === 'drive' ? 'Shared drive' : 'Folder shared with ' + k.account, action: function () { gdrivePick(k, trail.concat([{ name: f.name, id: f.id, driveId: f.driveId || (here && here.driveId) || '' }])); } }); });
@@ -1197,7 +1199,7 @@ var Media = (function () {
     var saved = smbSaved(a.server, a.name);
     if (!saved.length) return smbType(a);
     UI.menu(RAW(a.name || a.server), saved.map(function (x) {
-      return { label: 'Sign in as ' + (x.user ? RAW(x.user) : 'a guest'), sub: 'The login saved with ' + RAW(x.name), action: function () { var l = smbLoginOf(x.id); smbPick(smbLogin({ server: a.server, share: a.share, user: l.user, pass: l.pass, domain: l.domain, name: a.name }), a.share ? [a.folder] : null); } };
+      return { label: x.user ? RAW(T('Sign in as {x}', { x: x.user })) : 'Sign in as a guest', sub: T('The login saved with {x}', { x: x.name }), action: function () { var l = smbLoginOf(x.id); smbPick(smbLogin({ server: a.server, share: a.share, user: l.user, pass: l.pass, domain: l.domain, name: a.name }), a.share ? [a.folder] : null); } };
     }).concat([{ label: 'Another login', action: function () { smbType(a); } }]));
   }
   // The login typed with the remote, then the server's shares (or the share and folder it named).
@@ -1223,7 +1225,7 @@ var Media = (function () {
     U.toast('Opening ' + label + '…');
     smbFolders(login, here).then(function (r) {
       if (r.error) return smbTrouble(login, r);
-      var items = [{ label: 'Add ' + RAW(label), sub: '\\\\' + login.server + '\\' + login.share + (here === '/' ? '' : here.replace(/\//g, '\\')) + '  ·  movies and TV shows in it and its folders', action: function () {
+      var items = [{ label: RAW(T('Add {x}', { x: label })), sub: '\\\\' + login.server + '\\' + login.share + (here === '/' ? '' : here.replace(/\//g, '\\')) + '  ·  ' + T('movies and TV shows in it and its folders'), action: function () {
         addSmb(Object.assign({}, login, { folder: here })).then(function (res) { if (res && !res.error) U.toast(label + ' added: ' + (res.movies || 0) + ' movies and ' + (res.episodes || 0) + ' episodes so far.', 6000); });
       } }];
       (r.folders || []).forEach(function (f) { items.push({ label: RAW(f.name), sub: 'Open this folder', action: function () { smbPick(login, trail.concat([f.path])); } }); });

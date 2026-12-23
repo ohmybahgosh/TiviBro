@@ -1336,7 +1336,7 @@ var Sports = (function () {
      AR is Argentina here (Spanish), the usual meaning in playlists; Arabic channels rarely carry a country tag. */
   var LANG_TAGS = { en: ['us', 'usa', 'uk', 'gb', 'ca', 'au', 'ie', 'nz', 'eng'], es: ['es', 'mx', 'ar', 'co', 'cl', 'pe', 've', 'uy', 'ec', 'latam', 'lat', 'spa'],
     fr: ['fr', 'be', 'ch', 'qc', 'fra'], de: ['de', 'at', 'ch', 'ger', 'deu'], pt: ['pt', 'br', 'por'], it: ['it', 'ita'], nl: ['nl', 'be', 'ned'], pl: ['pl', 'pol'],
-    tr: ['tr', 'tur'], hi: ['in', 'ind'], ru: ['ru', 'rus'], el: ['gr'], sv: ['se', 'swe'], ro: ['ro'], uk: ['ua'], he: ['il'], ja: ['jp'], ko: ['kr'], zh: ['cn', 'hk', 'tw'] };
+    tr: ['tr', 'tur'], hi: ['in', 'ind'], ru: ['ru', 'rus'], el: ['gr'], sv: ['se', 'swe'], fi: ['fi', 'fin'], ro: ['ro'], uk: ['ua'], he: ['il'], ja: ['jp'], ko: ['kr'], zh: ['cn', 'hk', 'tw'] };
   function chanTag(c) { var m = /^\s*[|\[(]?\s*([A-Za-z]{2,5})\s*[\])|:-]/.exec(String(c && c.n || '')); return m ? m[1].toLowerCase() : ''; }
   /* The country tag at the end of a name, for playlists that put it there ("DAZN 1 DE", "DAZN 2 (ES)", "Sky Sport |AT|");
      quality words like HD or 4K at the very end are passed over first (discussion #414: DAZN's channels showed the other

@@ -306,7 +306,7 @@ var MediaSeries = (function () {
   function showEpisode(item, back) {
     request('detail',{kind:'episode',handle:item.handle},function (r) {
       r.originPage=item.originPage||back;r.beforePlay=item.beforePlay;
-      var options = r.versions.map(function (v) { return {label:'Play: ' + ((MediaStore.source(v.sourceId) || {}).name || 'Source'),sub:v.label,action:function () { playVersion(v,r); }}; });
+      var options = r.versions.map(function (v) { return {label:RAW(T('Play: {x}', { x: (MediaStore.source(v.sourceId) || {}).name || T('Source') })),sub:v.label,action:function () { playVersion(v,r); }}; });
       r.versions.forEach(function (v) { options.push({label:'Episode start: '+((MediaStore.source(v.sourceId) || {}).name || 'Version'),action:function () { boundaries(v,r,function () { showEpisode(item,back); }); }}); });
       options.push({label:r.watchState === 'watched' ? 'Mark as not watched' : 'Mark as watched',action:function () { var on=r.watchState !== 'watched'; edit(r,'setWatched',{watched:on},function () { if (typeof Trakt !== 'undefined' && Trakt.markEpisode) Trakt.markEpisode(r.handle,on); afterMark(); showEpisode(item,back); }); }});
       options.push({label:'Back',action:back}); UI.menu(RAW(episodeLabel(r)),options,back);
@@ -363,7 +363,7 @@ var MediaSeries = (function () {
       options.push({label:'Merge with another show',action:function(){mergeShow(r,function(){show(item,back);});}});
       options.push({label:'Preferred source for every show',action:function(){UI.menu('Preferred source for every show',MediaStore.sources().map(function(source){return {label:source.name,action:function(){MediaStore.sourcePreference(source.id);show(item,back);}};}),function(){show(item,back);});}});
       options.push({label:'Episode order',action:function(){groupOrder(r,function(){show(item,back);});}});
-      (r.mergedFrom||[]).forEach(function(m){options.push({label:'Separate '+m.title,action:function(){request('edit',{operation:'unmergeShows',handle:r.handle,mergeHandle:m.operation,expectedRevision:r.revision},open);}});});
+      (r.mergedFrom||[]).forEach(function(m){options.push({label:RAW(T('Separate {x}', { x: m.title })),action:function(){request('edit',{operation:'unmergeShows',handle:r.handle,mergeHandle:m.operation,expectedRevision:r.revision},open);}});});
       options.push({label:'Find show details',action:function () { match(r,function () { show({handle:r.handle},back); }); }});
       if (r.metadata) options.push({label:'Remove show details',action:function () { edit(r,'setMetadata',{metadata:null},function () { show(item,back); }); }});
       // The same screen-wide shortcut a movie's options have: files that need a look, when there are any.

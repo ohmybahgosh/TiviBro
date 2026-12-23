@@ -91,6 +91,8 @@ function lookup(client, q) { return new Promise((res, rej) => client.lookup(q, (
   const gfr = await lookup(gl, { guide: 'strong', title: 'Le Parrain', language: 'en', alts: ['fr'] });
   assert.equal(gfr.metadata && gfr.metadata.id, 'tmdb:238'); assert.equal(gfr.metadata.title, 'The Godfather');
   assert(fr.some(u => u.includes('/search/movie') && u.includes('language=en-US')) && fr.some(u => u.includes('/search/movie') && u.includes('language=fr-FR')), 'English first, then French');
+  fr.length = 0; await lookup(gl, { guide: 'strong', title: 'Kummisetä', language: 'en', alts: ['fi'] });
+  assert(fr.some(u => u.includes('language=fi-FI')), 'a Finnish guide title is searched in Finnish');
   const gno = await lookup(gl, { guide: 'strong', title: 'Le Parrain', language: 'en' });
   assert(gno.miss, 'without the other language it stays a miss');
   console.log('PASS TMDB locale, per-field fallback, artwork, matching, IMDb migration and missing-key behavior');

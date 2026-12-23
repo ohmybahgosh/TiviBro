@@ -149,7 +149,7 @@ private fun MediaShows(model: AppModel, id: String) {
         } else LazyColumn(Modifier.weight(1f)) {
             items(rows) { row ->
                 val label = when (screen.level) {
-                    "show" -> row.optString("title").takeUnless { it.isBlank() || it == "null" } ?: if (row.optString("key") == "0") tr("Specials") else if (row.optString("key").length < 4 && row.optString("key").all { it.isDigit() }) "Season ${row.optString("key")}" else row.optString("key")
+                    "show" -> row.optString("title").takeUnless { it.isBlank() || it == "null" } ?: if (row.optString("key") == "0") tr("Specials") else if (row.optString("key").length in 1..3 && row.optString("key").all { it.isDigit() }) tr("Season {n}", "n" to row.optString("key").toInt()) else row.optString("key")
                     "episode" -> row.optString("label", tr("Version"))
                     else -> {
                         val md = row.optJSONObject("metadata")
@@ -197,7 +197,7 @@ private fun str(v: String?): String = if (v == null || v == "null") "" else v
 
 private fun seasonLabel(row: JSONObject): String {
     val key = row.optString("key")
-    return if (key == "0") tr("Specials") else if (key.isNotEmpty() && key.length < 4 && key.all { it.isDigit() }) "Season $key" else str(row.optString("title")).ifBlank { key }
+    return if (key == "0") tr("Specials") else if (key.isNotEmpty() && key.length < 4 && key.all { it.isDigit() }) tr("Season {n}", "n" to key.toInt()) else str(row.optString("title")).ifBlank { key }
 }
 
 @Composable

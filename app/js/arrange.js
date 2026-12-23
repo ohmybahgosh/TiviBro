@@ -7,6 +7,7 @@
 var Arrange = (function () {
   'use strict';
   var box = null, list = null, opts = null, rows = [], at = 0, moving = false, prevHandler = null, VISIBLE = 11, top = 0;
+  function T(x) { return typeof I18n !== 'undefined' ? I18n.t(x) : x; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function build() {
     if (box) return;
@@ -26,18 +27,18 @@ var Arrange = (function () {
     opts.save(rows.filter(function (r) { return r.key; }).map(function (r) { return r.key; }), off);
   }
   function draw() {
-    box.querySelector('.arrange-title').textContent = opts.title;
-    box.querySelector('.arrange-help').textContent = moving ? '▲ ▼  move it    OK  put it here' : 'OK  pick up to move    ◀ ▶  on or off    Back  done';
+    box.querySelector('.arrange-title').textContent = T(opts.title);
+    box.querySelector('.arrange-help').textContent = moving ? T('▲ ▼  move it    OK  put it here') : T('OK  pick up to move    ◀ ▶  on or off    Back  done');
     if (at < top) top = at; if (at >= top + VISIBLE) top = at - VISIBLE + 1;
     var above = top, below = Math.max(0, rows.length - top - VISIBLE), up = box.querySelector('.arrange-more.up'), dn = box.querySelector('.arrange-more.down');
-    up.textContent = above ? '▲  ' + above + ' more above' : ''; up.classList.toggle('on', !!above);
-    dn.textContent = below ? '▼  ' + below + ' more below' : ''; dn.classList.toggle('on', !!below);
+    up.textContent = above ? T('▲  ' + above + ' more above') : ''; up.classList.toggle('on', !!above);
+    dn.textContent = below ? T('▼  ' + below + ' more below') : ''; dn.classList.toggle('on', !!below);
     list.innerHTML = '';
     rows.slice(top, top + VISIBLE).forEach(function (r, n) {
       var i = top + n, li = el('li', 'arrange-row' + (i === at ? ' sel' : '') + (i === at && moving ? ' moving' : '') + (r.off ? ' off' : '') + (r.key ? '' : ' action'));
       li.appendChild(el('span', 'arrange-grip', r.key ? (i === at && moving ? '⇕' : '≡') : ''));
-      var t = el('span', 'arrange-name', r.name); if (r.sub) t.appendChild(el('small', '', r.sub)); li.appendChild(t);
-      if (r.key) { var sw = el('span', 'arrange-switch' + (r.off ? '' : ' on')); li.appendChild(sw); li.appendChild(el('span', 'arrange-pos', r.off ? 'Off' : String(rows.slice(0, i + 1).filter(function (x) { return x.key && !x.off; }).length))); }
+      var t = el('span', 'arrange-name', T(r.name)); if (r.sub) t.appendChild(el('small', '', T(r.sub))); li.appendChild(t);
+      if (r.key) { var sw = el('span', 'arrange-switch' + (r.off ? '' : ' on')); li.appendChild(sw); li.appendChild(el('span', 'arrange-pos', r.off ? T('Off') : String(rows.slice(0, i + 1).filter(function (x) { return x.key && !x.off; }).length))); }
       li.addEventListener('click', function () { at = i; key('ok'); });
       list.appendChild(li);
     });

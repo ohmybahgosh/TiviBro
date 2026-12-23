@@ -11,7 +11,7 @@ var Diag = (function () {
     box = U.el('div', 'diag hidden');
     title = U.el('div', 'diag-title');
     pre = U.el('div', 'diag-body');
-    var hint = U.el('div', 'diag-hint', 'Up and down scroll    Channel +/− page    Back closes');
+    var hint = U.el('div', 'diag-hint', I18n.t('Up and down scroll    Channel +/− page    Back closes'));
     box.appendChild(title); box.appendChild(pre); box.appendChild(hint);
     document.body.appendChild(box);
   }

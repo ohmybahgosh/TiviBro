@@ -507,7 +507,7 @@ var Subs = (function () {
     function byName() { q.tmdb = ''; }
     var yearRow = { label: 'Year…', sub: q.year || 'any', action: function () { UI.prompt('Year', q.year, function (v) { q.year = /^\d{4}$/.test(v.trim()) ? v.trim() : ''; byName(); find(meta); }, 'Leave empty for any year', false, 'OK'); } };
     UI.menu('Find subtitles', [
-      { label: 'Search for ' + what, sub: langs().map(langName).join(', ') + (q.tmdb ? '  ·  ' + (typeof I18n !== 'undefined' ? I18n.t('by its TMDB id') : 'by its TMDB id') : ''), action: function () { search(meta, q); } },
+      { label: I18n.raw(I18n.t('Search for {x}', { x: what })), sub: langs().map(langName).join(', ') + (q.tmdb ? '  ·  ' + (typeof I18n !== 'undefined' ? I18n.t('by its TMDB id') : 'by its TMDB id') : ''), action: function () { search(meta, q); } },
       { label: 'Change the title…', sub: 'For a title the subtitle sites know by another name', action: function () { UI.prompt('Title to look for', q.query, function (v) { if (v.trim()) { q.query = v.trim(); byName(); } find(meta); }, 'Season and episode, or the year, are asked for next.', false, 'Next'); } },
       q.type === 'episode'
         ? { label: 'Season and episode…', sub: 'S' + U.pad(q.season || 0) + 'E' + U.pad(q.episode || 0), action: function () { UI.prompt('Season and episode', 'S' + U.pad(q.season || 0) + 'E' + U.pad(q.episode || 0), function (v) { var m = /s?(\d+)\D+e?(\d+)/i.exec(v); if (m) { q.season = +m[1]; q.episode = +m[2]; byName(); } find(meta); }, 'Like S01E04', false, 'OK'); } }
@@ -576,7 +576,7 @@ var Subs = (function () {
      A .srt, .vtt, .ass or .ssa from a USB drive or a My media library (the player's Subtitles menu), or sent from the
      TiviBro phone app or the web editor: a track on what plays now, switched on, and kept like a download. */
   var LANG_IN_NAME = { en: 'en', eng: 'en', english: 'en', es: 'es', spa: 'es', spanish: 'es', fr: 'fr', fre: 'fr', french: 'fr', de: 'de', ger: 'de', german: 'de',
-    it: 'it', ita: 'it', italian: 'it', pt: 'pt', por: 'pt', portuguese: 'pt', ptbr: 'pt-br', ru: 'ru', rus: 'ru', russian: 'ru', nl: 'nl', dut: 'nl', dutch: 'nl' };
+    it: 'it', ita: 'it', italian: 'it', pt: 'pt', por: 'pt', portuguese: 'pt', ptbr: 'pt-br', ru: 'ru', rus: 'ru', russian: 'ru', nl: 'nl', dut: 'nl', dutch: 'nl', fi: 'fi', fin: 'fi', finnish: 'fi' };
   function nameLang(name) {
     var w = String(name || '').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/pt[._-]br/g, 'ptbr').split(/[^a-z]+/);
     for (var i = w.length - 1; i >= 0 && i >= w.length - 3; i--) if (LANG_IN_NAME[w[i]]) return LANG_IN_NAME[w[i]];
@@ -665,7 +665,7 @@ var Subs = (function () {
     UI.menu('Frame rate fix: ' + rateName(), [{ label: 'Off', sub: rate === 1 ? 'on' : 'lines keep their own times', action: function () { setRate(1); timingMenu(); } }]
       .concat(RATES.map(function (r) {
         var k = r[0] / r[1], on = Math.abs(k - rate) < 1e-6;
-        return { label: 'Subtitle for ' + r[0] + ' fps, video at ' + r[1] + ' fps', sub: on ? 'on' : k < 1 ? 'lines come later and later' : 'lines come sooner and sooner', action: function () { setRate(k); timingMenu(); } };
+        return { label: I18n.t('Subtitle for {x} fps, video at {y} fps', { x: r[0], y: r[1] }), sub: on ? 'on' : k < 1 ? 'lines come later and later' : 'lines come sooner and sooner', action: function () { setRate(k); timingMenu(); } };
       })).concat([{ label: 'Only some parts out of time?', sub: 'In time, then early or late, then in time again: that subtitle was made for another cut of the film.  Try another download.' }]));
   }
   function timingMenu() {

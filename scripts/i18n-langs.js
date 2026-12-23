@@ -94,7 +94,14 @@ const jobs = [
     .concat(LIST.map((l) => '    <locale android:name="' + l.code + '" />'), ['</locale-config>', '']).join('\n')]
 ];
 
-module.exports = { LIST, PLURALS, CLOSE, dicts, variants };
+/* i18n/langs.json as text, laid out as it is written by hand: one language a line, then the close map (Bosnian
+   in Croatian...), which i18n-add-lang.js must keep when it adds a language. */
+function fileText(j) {
+  const line = (o) => JSON.stringify(o).replace(/,"/g, ', "').replace(/":/g, '": ').replace(/^\{/, '{ ').replace(/\}$/, ' }');
+  const close = j.close ? ',\n  "_close": ' + JSON.stringify(j._close || '') + ',\n  "close": ' + line(j.close) : '';
+  return '{\n  "_about": ' + JSON.stringify(j._about) + ',\n  "langs": [\n' + j.langs.map((l) => '    ' + line(l)).join(',\n') + '\n  ]' + close + '\n}\n';
+}
+module.exports = { LIST, PLURALS, CLOSE, dicts, variants, fileText };
 if (require.main === module) {
 const check = process.argv.includes('--check'), stale = [];
 for (const [rel, make] of jobs) {

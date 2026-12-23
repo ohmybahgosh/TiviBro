@@ -79,7 +79,7 @@ var Reports = (function () {
   function statusText(r) {
     var cur = (window.Update && Update.current) || TIVIBRO_VERSION, behind = r.fixed && Update._test.compare(r.fixed, cur) > 0;
     if (r.gone) return 'No longer on GitHub';
-    if (r.state === 'closed') return (r.reason === 'not_planned' ? 'Closed, not planned' : r.fixed ? 'Fixed in ' + r.fixed : 'Closed as fixed') + (behind ? '  (you have ' + cur + ')' : '');
+    if (r.state === 'closed') return (r.reason === 'not_planned' ? 'Closed, not planned' : r.fixed ? (behind ? 'Fixed in ' + r.fixed : T('Fixed in {x}', { x: r.fixed })) : 'Closed as fixed') + (behind ? '  (you have ' + cur + ')' : '');
     if (r.reply) return 'The developer replied' + (r.fixed ? ', fix in ' + r.fixed : '') + (behind ? '  (you have ' + cur + ')' : '');
     return r.checked ? 'Open, no reply yet' : 'Sent, not checked yet';
   }
@@ -95,13 +95,13 @@ var Reports = (function () {
     txt.appendChild(U.el('div', 'rep-state', statusText(r)));
     if (r.title) txt.appendChild(U.el('div', 'rep-title', r.title));
     if (r.reply) {
-      txt.appendChild(U.el('div', 'remote-l', 'The developer wrote' + (r.reply.at ? ' on ' + when(r.reply.at) : '')));
+      txt.appendChild(U.el('div', 'remote-l', r.reply.at ? T('The developer wrote on {x}', { x: when(r.reply.at) }) : T('The developer wrote')));
       // All of it: Up and Down scroll a long reply (discussion #36).
       txt.appendChild(U.el('div', 'rep-reply pscroll', r.reply.text));
-    } else if (r.state === 'closed') txt.appendChild(U.el('div', 'rep-reply', 'The report was closed without a note.'));
+    } else if (r.state === 'closed') txt.appendChild(U.el('div', 'rep-reply', T('The report was closed without a note.')));
     body.appendChild(txt);
     if (r.url) {
-      try { var q = qrcode(0, 'M'); q.addData(r.url); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); qr.appendChild(U.el('div', 'remote-s', 'Scan to read it all')); body.appendChild(qr); } catch (e) {}
+      try { var q = qrcode(0, 'M'); q.addData(r.url); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); qr.appendChild(U.el('div', 'remote-s', T('Scan to read it all'))); body.appendChild(qr); } catch (e) {}
     }
     var buttons = [];
     if (behind) buttons.push({ label: 'Update to ' + r.fixed, action: function () { showing = false; update(); } });
@@ -109,7 +109,7 @@ var Reports = (function () {
     buttons.push({ label: 'Still happening', action: function () { showing = false; still(r); } });
     buttons.push({ label: 'OK', action: function () { showing = false; setTimeout(next, 1500); } });
     // Where to find it again, to read it or say it still happens later (discussion #36).
-    var again = U.el('div', 'rep-again'), hint = U.el('b', '', '▲▼ scroll   ·   ');
+    var again = U.el('div', 'rep-again'), hint = U.el('b', '', T('▲▼ scroll   ·') + '   ');
     hint.style.display = 'none'; again.appendChild(hint);
     again.appendChild(document.createTextNode('Read it again, or press Fixed now or Still happening later, in Settings > System > Your problem reports'));
     txt.appendChild(again);

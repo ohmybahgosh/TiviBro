@@ -255,7 +255,7 @@ private fun ScheduleSheet(model: AppModel, id: String, c: Chan, at: Long?, playi
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(c.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if ((sch?.catchupDays ?: 0) > 0) Text("Catch-up ${sch!!.catchupDays} days", color = Muted, style = MaterialTheme.typography.labelSmall)
+                    if ((sch?.catchupDays ?: 0) > 0) Text(tr("Catch-up {n} days", "n" to sch!!.catchupDays), color = Muted, style = MaterialTheme.typography.labelSmall)
                 }
                 Button(onClick = onPlay, enabled = !playing) { Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(if (playing) tr("On the TV") else tr("Watch on TV")) }
             }

@@ -6,6 +6,14 @@
 
 - **[All] TiviBro speaks Finnish.**  The TV app, the web editor and the phone app are all translated.  A TV, box, phone or browser set to Finnish gets it by itself, and **Settings > Language** (Suomi) picks it on any other.
 
+- **[All] Finnish as an audio and subtitle language**: pick it in **Settings > Audio and subtitles**, for the sound, for subtitles that turn on by themselves and for OpenSubtitles.  Sports then puts Finnish channels first, and a movie on a Finnish channel is found by its Finnish title.
+
+- **[All] More of TiviBro speaks your language**: the buffer meter, the cast and director on a movie's page, and menu lines with a channel's or group's name in them (**Remove from**, **Switch to**, **Remind me**) stayed English.  So did **Movies on now** with nothing on, the headings in **My media**, **Movies** and **Shows**, the board that arranges their shelves, a show's page, and in most languages the first set-up screen (**Username**, **Connect**, **Test connection**).
+
+- **[Phone app] More of it speaks your language**: saving and restoring a file, finding a category, an update downloading, the cast of a movie, and what the TV answers about pairing, volume and turning off.
+
+- **[Phone app] Long words fit the buttons on the home screen** instead of being cut in the middle, as in Finnish and German.
+
 ## 0.6.0 (alpha 373, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.

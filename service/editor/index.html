@@ -2993,7 +2993,7 @@ function renderPub() {
   var st = g.status, chip = $('pubChip');
   if (!g.on) { chip.textContent = tr('Off'); chip.className = 'chip'; }
   else if (!st || !st.at) { chip.textContent = tr('Waiting for your guide to load'); chip.className = 'chip info'; }
-  else if (st.none) { chip.textContent = st.none; chip.className = 'chip ok'; }
+  else if (st.none) { chip.textContent = /^every/.test(st.none) ? tr('every channel has a guide') : tr('no public guide for this playlist\'s countries'); chip.className = 'chip ok'; }
   else { chip.textContent = tr('{x} of {y} filled in', { x: st.filled, y: st.asked }); chip.className = 'chip ' + (st.filled ? 'ok' : 'warn'); }
   var h = '';
   if (g.on && st && st.at && !st.none) {

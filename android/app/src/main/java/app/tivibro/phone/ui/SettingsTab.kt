@@ -654,7 +654,7 @@ private fun SettingRow(r: SetRow, lit: Boolean, onToggle: (Boolean) -> Unit, onP
                 val note = if (more || r.brief.isBlank()) r.sub else r.brief
                 if (note.isNotBlank()) Row(verticalAlignment = Alignment.Top) {
                     Text(note, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f, fill = false), maxLines = if (more) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
-                    if (r.brief.isNotBlank()) Text(if (more) "  less" else "  more", color = Accent, style = MaterialTheme.typography.bodySmall, modifier = Modifier.clickable { more = !more })
+                    if (r.brief.isNotBlank()) Text("  " + if (more) tr("less") else tr("more"), color = Accent, style = MaterialTheme.typography.bodySmall, modifier = Modifier.clickable { more = !more })
                 }
                 if (r.tv) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Tv, null, tint = Muted, modifier = Modifier.size(14.dp))

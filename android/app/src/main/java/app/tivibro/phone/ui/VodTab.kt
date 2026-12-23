@@ -150,7 +150,7 @@ fun VodTab(model: AppModel, id: String, kind: String, onArrange: (() -> Unit)? =
             val c = cats!!.firstOrNull { it.id == cat }
             Row(Modifier.fillMaxWidth().clickable { picking = true }.padding(20.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(c?.name ?: tr("All"), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Icon(Icons.Rounded.KeyboardArrowDown, "Pick a category", tint = Accent)
+                Icon(Icons.Rounded.KeyboardArrowDown, tr("Pick a category"), tint = Accent)
                 Spacer(Modifier.weight(1f))
                 if (total >= 0) Text("$total", color = Muted, style = MaterialTheme.typography.labelMedium)
             }
@@ -203,7 +203,7 @@ private fun CategorySheet(cats: List<VodCat>, current: String, onPick: (String) 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Panel) {
         Column(Modifier.fillMaxHeight(0.85f)) {
             if (cats.size > 12) OutlinedTextField(
-                value = f, onValueChange = { f = it }, singleLine = true, placeholder = { Text("Find a category") }, leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                value = f, onValueChange = { f = it }, singleLine = true, placeholder = { Text(tr("Find a category")) }, leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth().padding(16.dp, 0.dp, 16.dp, 8.dp),
             )
             val shown = cats.filter { f.isBlank() || it.name.contains(f.trim(), ignoreCase = true) }
@@ -273,7 +273,7 @@ internal fun DetailsSheet(model: AppModel, id: String, kind: String, item: VodIt
                 else -> {
                     if (i.plot.isNotBlank()) item { Text(i.plot, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp)) }
                     if (i.tvdb) item { TvdbCredit() }
-                    if (i.cast.isNotBlank()) item { Text("Cast: " + i.cast, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp)) }
+                    if (i.cast.isNotBlank()) item { Text(tr("Cast: {x}", "x" to i.cast), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp)) }
                     if (kind == "series") {
                         if (i.seasons.isEmpty()) item { Text(tr("No episodes yet."), color = Muted, modifier = Modifier.padding(16.dp)) }
                         if (i.seasons.size > 1) item {

@@ -11,6 +11,8 @@ var VodHome = (function () {
   var RAW = function (s) { return typeof I18n !== 'undefined' ? I18n.raw(s) : s; };
   // Translated text with values ({x}), for text built here rather than shown as it is.
   function T(x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : x; }
+  // A line made of parts ("Category  ·  12 movies"), each in the language.
+  function parts(s) { return String(s || '').split('  ·  ').map(function (x) { return T(x); }).join('  ·  '); }
   var $ = function (id) { return document.getElementById(id); };
   var built = false, open_ = false, kind = 'movie', A = null, shelves = [], at = 0, pos = {}, views = [], bdImg = null, mode = 'home', wall = null, wallAt = 0, imgs = [], imgBusy = 0;
   var TILE_STEP = 272, VIS = 7, POOL = VIS + 2, ROW_H = 524, WALL_COLS = 6, WALL_ROW = 470, size = 'large';
@@ -238,7 +240,7 @@ var VodHome = (function () {
       else if (k === 'my') out.push({ id: k, title: 'My list', sub: sortName(), items: A.items(A.MY) });
       else if (k === 'recent') out.push({ id: k, title: 'Recently added', sub: 'Newest first', items: A.items(A.NEW) });
       else if (k === 'watched') { if (A.WATCHED) out.push({ id: k, title: 'Watched', sub: 'Latest first', items: A.items(A.WATCHED) }); }
-      else if (k === 'holidays') { if (kind === 'movie' && Media.holidaysNow) Media.holidaysNow().forEach(function (x) { var it = matched(['holiday:' + x.h.key]); out.push({ id: 'holiday:' + x.h.key, title: x.h.title, sub: 'Holiday  ·  ' + count(it.length, '1 in your provider\'s movies', '{n} in your provider\'s movies') + '  ·  most popular first', items: it }); }); }
+      else if (k === 'holidays') { if (kind === 'movie' && Media.holidaysNow) Media.holidaysNow().forEach(function (x) { var it = matched(['holiday:' + x.h.key]); out.push({ id: 'holiday:' + x.h.key, title: x.h.title, sub: 'Holiday  ·  ' + count(it.length, '1 in your provider\'s movies', '{n} in your provider\'s movies') + '  ·  ' + T('most popular first'), items: it }); }); }
       else if (k.indexOf('tmdb:') === 0) { var l = listsFor().filter(function (x) { return x.key === k; })[0]; if (l) { var it = matched([l.list + ':' + (kind === 'series' ? 'tv' : 'movie')]); out.push({ id: k, title: l.title, sub: count(it.length, '1 in your provider\'s ' + word() + 's', '{n} in your provider\'s ' + word() + 's'), items: it }); } }
       else if (k.indexOf('top:') === 0) out.push(topShelf(k));
       else if (/^(svc|genre):\d+$/.test(k)) { var ai = matched([k + ':' + (kind === 'series' ? 'tv' : 'movie')]); out.push({ id: k, title: RAW(addedName(k)), sub: count(ai.length, '1 in your provider\'s ' + word() + 's', '{n} in your provider\'s ' + word() + 's') + '  ·  TMDB', items: ai }); }
@@ -327,7 +329,8 @@ var VodHome = (function () {
       var i0 = Math.max(0, Math.min(pos[s.id] || 0, s.items.length - 1)); pos[s.id] = i0;
       if (row === at) focusY = y;
       v.el.style.transform = 'translateY(' + y + 'px)'; v.el.classList.toggle('active', row === at);
-      v.h.textContent = s.title; v.sub.textContent = s.sub || String(s.items.length);
+      v.h.textContent = s.cat ? s.title : T(s.title);          // a category's name is the provider's own
+      v.sub.textContent = parts(s.sub) || String(s.items.length);
       // The 7 on screen and one more off each side, so the next poster slides in from the edge, loaded (media.js).
       var near = Math.abs(row - at) <= 1, start = Math.max(0, Math.min(i0 - 1, s.items.length - (VIS - 1))), used = {};
       for (var i = Math.max(0, start - 1); near && i < Math.min(s.items.length, start + VIS + 1); i++) {
@@ -368,18 +371,18 @@ var VodHome = (function () {
     var it = current(), box = $('vodHomeInfo'), s = mode === 'wall' ? wall : shelves[at];
     if (mode === 'wall') return;
     box.innerHTML = '';
-    if (!it) { backdrop(''); box.appendChild(U.el('h1', 'media-title', kind === 'series' ? 'Shows' : 'Movies')); box.appendChild(U.el('p', 'media-summary', A.data() ? 'Nothing to show yet.  Green opens All categories.' : (A.loading && A.loading()) || 'Loading…')); return; }
+    if (!it) { backdrop(''); box.appendChild(U.el('h1', 'media-title', kind === 'series' ? T('Shows') : T('Movies'))); box.appendChild(U.el('p', 'media-summary', A.data() ? T('Nothing to show yet.  Green opens All categories.') : (A.loading && A.loading()) || T('Loading…'))); return; }
     var d = A.details(it, quick ? null : function (x) { if (current() === it) hero(true); }) || {};
     backdrop(d.backdrop || '');
     // A shelf of several categories (Recently added, Continue watching, My list, TMDB's lists): the title's own
     // category up top beside the shelf's name, where it's seen (discussion #60: "on Home the category is not shown").
     var cn = A.catName(it);
-    if (s) box.appendChild(U.el('div', 'media-kicker', s.title + (cn && !s.cat ? '  ·  ' + cn : '')));
+    if (s) box.appendChild(U.el('div', 'media-kicker', (s.cat ? s.title : T(s.title)) + (cn && !s.cat ? '  ·  ' + cn : '')));
     if (d.logo) { var lg = U.el('img', 'media-logo'); lg.alt = it.name; lg.onerror = function () { if (lg.parentNode) { lg.parentNode.insertBefore(U.el('h1', 'media-title', it.name), lg); lg.parentNode.removeChild(lg); } }; lg.src = wrap(d.logo); box.appendChild(lg); }
     else box.appendChild(U.el('h1', 'media-title', it.name));
     box.appendChild(U.el('div', 'media-facts', [d.year || yearOf(it), d.dur, d.genre, A.stars(it) || (d.rating ? '★ ' + d.rating : ''), d.media, it.lang, s && !s.cat ? '' : cn].filter(Boolean).join('   ·   ')));
     if (d.plot) box.appendChild(U.el('p', 'media-summary', d.plot));
-    var line = A.where(it) || [d.cast ? 'Cast: ' + d.cast : '', d.director ? 'Director: ' + d.director : ''].filter(Boolean).join('   ·   ');
+    var line = A.where(it) || [d.cast ? T('Cast: {x}', { x: d.cast }) : '', d.director ? T('Director: {x}', { x: d.director }) : ''].filter(Boolean).join('   ·   ');
     if (line) box.appendChild(U.el('div', 'media-caption', line));
     heroButtons(box, it);
   }
@@ -462,8 +465,8 @@ var VodHome = (function () {
     var it = wall.items[wallAt];
     head.innerHTML = '';
     var wcn = !wall.cat && it ? A.catName(it) : '';   // a mixed wall: the focused title's category
-    head.appendChild(U.el('div', 'media-kicker', (kind === 'series' ? 'Shows' : 'Movies') + '  ›  ' + wall.title + '  ·  ' + count(wall.items.length, '1 ' + word(), '{n} ' + word() + 's') + (wall.id.indexOf('tmdb:') && wall.id.indexOf('holiday:') && wall.id !== 'recent' && wall.id !== 'continue' ? '  ·  ' + sortName() : '') + (wcn ? '  ·  ' + wcn : '')));
-    if (!it) { head.appendChild(U.el('h1', 'media-title', wall.title)); return; }
+    head.appendChild(U.el('div', 'media-kicker', (kind === 'series' ? T('Shows') : T('Movies')) + '  ›  ' + (wall.cat ? wall.title : T(wall.title)) + '  ·  ' + T(count(wall.items.length, '1 ' + word(), '{n} ' + word() + 's')) + (wall.id.indexOf('tmdb:') && wall.id.indexOf('holiday:') && wall.id !== 'recent' && wall.id !== 'continue' ? '  ·  ' + T(sortName()) : '') + (wcn ? '  ·  ' + wcn : '')));
+    if (!it) { head.appendChild(U.el('h1', 'media-title', wall.cat ? wall.title : T(wall.title))); return; }
     var d = A.details(it, quick ? null : function () { if (mode === 'wall' && wall && wall.items[wallAt] === it) wallHead(true); }) || {};
     head.appendChild(U.el('h1', 'media-title', it.name));
     var facts = [d.year || yearOf(it), d.dur, d.genre, A.stars(it) || (d.rating ? '★ ' + d.rating : ''), d.media].filter(Boolean).join('   ·   ');
@@ -496,12 +499,12 @@ var VodHome = (function () {
   /* A shelf's name.  [cats]: the categories by id, read once by a caller naming many shelves (catById reads every
      title of the kind: per shelf, a provider with 100,000 shows froze the TV for minutes, issue #226). */
   function names(k, cats) {
-    if (k === 'continue') return 'Continue watching'; if (k === 'my') return 'My list'; if (k === 'recent') return 'Recently added'; if (k === 'watched') return 'Watched';
-    if (k === 'holidays') return 'Holiday lists';
-    var l = LISTS.filter(function (x) { return x.key === k; })[0]; if (l) return l.title;
+    if (k === 'continue') return T('Continue watching'); if (k === 'my') return T('My list'); if (k === 'recent') return T('Recently added'); if (k === 'watched') return T('Watched');
+    if (k === 'holidays') return T('Holiday lists');
+    var l = LISTS.filter(function (x) { return x.key === k; })[0]; if (l) return T(l.title);
     if (k.indexOf('top:') === 0) return T('Top 10 on {x}', { x: k.slice(4) });
     if (/^(svc|genre):\d+$/.test(k)) return (k.indexOf('svc:') === 0 ? '' : T('Genre') + ': ') + addedName(k);
-    var c = (cats || catById())[k.slice(4)]; return c ? 'Category: ' + c.name : 'A category no longer there';
+    var c = (cats || catById())[k.slice(4)]; return c ? T('Category: {x}', { x: c.name }) : T('A category no longer there');
   }
   function setOrder(order, off) { var c = cfg(); c.order = order; c.off = off; save(); changed(); }
   // Arrange the Movies or Shows home: the order of its shelves, which are on, and pinning a category.

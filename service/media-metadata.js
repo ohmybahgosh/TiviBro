@@ -457,7 +457,7 @@ function create(opts) {
   }
   /* q.alts: other languages the guide's title may be in ("Le Parrain" is The Godfather only in French, discussion #36):
      each searched in turn when the one before found no film of that exact title.  Details still come in q.language. */
-  var GUIDE_LOCALES = { pt: 'pt-BR', pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', uk: 'uk-UA', hr: 'hr-HR', hi: 'hi-IN', ar: 'ar-SA' };
+  var GUIDE_LOCALES = { pt: 'pt-BR', pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', uk: 'uk-UA', hr: 'hr-HR', fi: 'fi-FI', hi: 'hi-IN', ar: 'ar-SA' };
   function guideLookup(q, cb) {
     var language = LOCALES[q.language] ? q.language : 'en';
     var alts = (Array.isArray(q.alts) ? q.alts : []).map(function (l) { return String(l || '').slice(0, 2); }).filter(function (l) { return (LOCALES[l] || GUIDE_LOCALES[l]) && l !== language; }).slice(0, 3);

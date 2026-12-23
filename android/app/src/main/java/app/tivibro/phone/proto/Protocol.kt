@@ -29,6 +29,34 @@ const val DEFAULT_PORT = 47810
 const val DISCOVER = "tivibro-discover-v1"
 private const val KDF_ITER = 100_000
 
+/** What the TV's network helper says (service/companion.js), in the phone's language.  The helper only has
+    English; TiviBro itself answers in the phone's language already, so any other text stays as it came. */
+internal fun helperSays(m: String): String {
+    val open = "Could not open TiviBro on the TV: "; val refused = "The TV refused: "
+    if (m.startsWith(open)) return tr("Could not open TiviBro on the TV: {x}", "x" to m.removePrefix(open))
+    if (m.startsWith(refused)) return tr("The TV refused: {x}", "x" to m.removePrefix(refused))
+    Regex("^This TV already has (\\d+) phones\\.  Remove one in TiviBro on the TV first\\.$").find(m)?.let {
+        return tr("This TV already has {x} phones.  Remove one in TiviBro on the TV first.", "x" to it.groupValues[1])
+    }
+    return when (m) {
+        "Too many tries.  Wait a minute." -> tr("Too many tries.  Wait a minute.")
+        "Pairing is not open on this TV.  In TiviBro on the TV: Settings, Phone app and web editor, Pair the TiviBro app." ->
+            tr("Pairing is not open on this TV.  In TiviBro on the TV: Settings, Phone app and web editor, Pair the TiviBro app.")
+        "Pairing is not open on this TV." -> tr("Pairing is not open on this TV.")
+        "Too many wrong codes.  Start pairing again on the TV." -> tr("Too many wrong codes.  Start pairing again on the TV.")
+        "That code is not right.  Check it on the TV." -> tr("That code is not right.  Check it on the TV.")
+        "The TV could not store the pairing." -> tr("The TV could not store the pairing.")
+        "This TV doesn't know this phone (it may have been removed).  Pair again." -> tr("This TV doesn't know this phone (it may have been removed).  Pair again.")
+        "This phone's clock and the TV's are more than 5 minutes apart.  Check the time on both (Settings, General, Time and date on the TV)." ->
+            tr("This phone's clock and the TV's are more than 5 minutes apart.  Check the time on both (Settings, General, Time and date on the TV).")
+        "The TV's volume can't be changed from here." -> tr("The TV's volume can't be changed from here.")
+        "This TV can't be turned off from here." -> tr("This TV can't be turned off from here.")
+        "This TV can't be turned on over Bluetooth from here." -> tr("This TV can't be turned on over Bluetooth from here.")
+        "No playlist file came." -> tr("No playlist file came.")
+        else -> m
+    }
+}
+
 /** [details]: what the TV tried, from its log (Add a playlist that failed), already masked by the TV. */
 class TbException(message: String, val code: String = "", val unsigned: Boolean = false, val details: List<String> = emptyList()) : Exception(message)
 
@@ -258,7 +286,7 @@ object Pairing {
             .put("proof", Crypto.hmacHex(kp, "tivibro-pair-v1\n${h.id}\n$nonce\n$name"))
         val r = http(host, port, "POST", "/v1/pair", body.toString().toByteArray(Charsets.UTF_8))
         val j = r.json ?: throw TbException(tr("The TV gave an answer TiviBro doesn't understand."), "bad")
-        if (r.status != 200) throw TbException(j.optString("error", tr("Pairing failed ({x}).", "x" to r.status)), j.optString("code"))
+        if (r.status != 200) throw TbException(helperSays(j.optString("error", tr("Pairing failed ({x}).", "x" to r.status))), j.optString("code"))
         val phoneId = j.getString("phone")
         if (!Crypto.same(j.optString("proof"), Crypto.hmacHex(kp, "tivibro-paired-v1\n$phoneId\n$nonce")))
             throw TbException(tr("The TV did not prove it knows the code.  Is this the right TV?"), "proof")
@@ -301,13 +329,13 @@ class TvClient(private val tv: Tv, private val timeoutMs: Int = 8000) {
         if (r.sig == null || !Crypto.same(r.sig.lowercase(), want)) {
             val j = raw
             // The one answer the TV can't sign: it no longer knows this phone.  Anyone could send that, so say so, but keep the TV.
-            throw TbException(j?.optString("error")?.ifBlank { null } ?: tr("The TV's answer was not signed ({x}).", "x" to r.status), j?.optString("code") ?: "", unsigned = true)
+            throw TbException(j?.optString("error")?.ifBlank { null }?.let { helperSays(it) } ?: tr("The TV's answer was not signed ({x}).", "x" to r.status), j?.optString("code") ?: "", unsigned = true)
         }
         // A sealed answer is opened here (errors from before the TV could open the request come back plain).
         val j = if (raw != null && open != null && raw.has("sealed")) open(raw.getJSONObject("sealed")) else raw
         if (j == null) throw TbException(tr("The TV gave an answer TiviBro doesn't understand."), "bad")
         if (r.status == 401 && j.optString("code") == "clock" && j.optLong("now") > 0) skew[tv.id] = j.optLong("now") - System.currentTimeMillis()
-        if (r.status >= 400) throw TbException(j.optString("error", "Failed (${r.status})."), j.optString("code"),
+        if (r.status >= 400) throw TbException(helperSays(j.optString("error", "Failed (${r.status}).")), j.optString("code"),
             details = j.optJSONArray("log")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } } ?: emptyList())
         return j
     }
@@ -357,7 +385,7 @@ class TvClient(private val tv: Tv, private val timeoutMs: Int = 8000) {
         return when (j.optString("state")) {
             "ready" -> EditorState.Ready(j.getString("url"))
             "starting" -> EditorState.Starting(j.optString("message", tr("Starting the editor on the TV…")))
-            else -> throw TbException(j.optString("error", tr("The TV could not start the editor.")), "editor")
+            else -> throw TbException(helperSays(j.optString("error", tr("The TV could not start the editor."))), "editor")
         }
     }
 }

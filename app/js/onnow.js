@@ -56,9 +56,9 @@ var OnNow = (function () {
     $('onHero').classList.toggle('hidden', empty);
     if (empty) {
       $('onEmpty').innerHTML = '';
-      $('onEmpty').appendChild(U.el('b', '', Movies.on() ? (Movies.pending ? 'Looking through your guide for movies…' : 'No movies on right now') : 'Movies on now needs a TMDB token'));
-      $('onEmpty').appendChild(U.el('p', '', Movies.on() ? 'TiviBro looks at what\'s on and the next three hours, and asks TMDB which programmes are movies.  New ones show up here as they are found.'
-        : 'Save your own free TMDB token in Settings > Online services.  Blue opens it.'));
+      $('onEmpty').appendChild(U.el('b', '', Movies.on() ? (Movies.pending ? T('Looking through your guide for movies…') : T('No movies on right now')) : T('Movies on now needs a TMDB token')));
+      $('onEmpty').appendChild(U.el('p', '', Movies.on() ? T('TiviBro looks at what\'s on and the next three hours, and asks TMDB which programmes are movies.  New ones show up here as they are found.')
+        : T('Save your own free TMDB token in Settings > Online services.  Blue opens it.')));
       hints(); return;
     }
     rows.forEach(function (r, ri) {
@@ -167,8 +167,8 @@ var OnNow = (function () {
   function askRemind(g, x) {
     var set = has(x), name = Library.name(x.c);
     UI.menu(g.m.title + (set ? ': reminder set' : ' starts at ' + U.hhmm(x.p.s)), [
-      { label: set ? 'Cancel the reminder' : 'Remind me at ' + U.hhmm(x.p.s), sub: 'on ' + name, action: function () { remind(x); } },
-      { label: 'Watch ' + name + ' now', sub: 'the movie starts in ' + mins(x.p.s - Date.now()), action: function () { Views.startChannel(x.c, false, function () { Views.goFull(); }); } },
+      { label: set ? 'Cancel the reminder' : 'Remind me at ' + U.hhmm(x.p.s), sub: T('on {x}', { x: name }), action: function () { remind(x); } },
+      { label: T('Watch {x} now', { x: name }), sub: T('the movie starts in {x}', { x: mins(x.p.s - Date.now()) }), action: function () { Views.startChannel(x.c, false, function () { Views.goFull(); }); } },
       { label: 'Cancel', current: true }
     ]);
   }

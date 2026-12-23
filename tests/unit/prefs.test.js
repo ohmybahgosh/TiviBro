@@ -17,7 +17,7 @@ const U = ctx.U, P = ctx.Player;
 
 // Track names the way streams send them.
 [['eng', 'en'], ['en-US', 'en'], ['English', 'en'], ['ENG 5.1', 'en'], ['Español (Latino)', 'es'], ['spa', 'es'], ['Deutsch', 'de'], ['ger', 'de'],
- ['nld', 'nl'], ['dut', 'nl'], ['nl-NL', 'nl'], ['Nederlands', 'nl'], ['fre', 'fr'], ['Audio Description (English)', 'en'], ['und', ''], ['Track 2', ''], ['', '']].forEach(function (c) {
+ ['nld', 'nl'], ['dut', 'nl'], ['nl-NL', 'nl'], ['Nederlands', 'nl'], ['fre', 'fr'], ['fin', 'fi'], ['Suomi', 'fi'], ['Finnish (SDH)', 'fi'], ['Audio Description (English)', 'en'], ['und', ''], ['Track 2', ''], ['', '']].forEach(function (c) {
   ok('language of "' + c[0] + '"', U.lang(c[0]) === c[1], U.lang(c[0]));
 });
 

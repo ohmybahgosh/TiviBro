@@ -67,7 +67,7 @@ fun ShareScreen(model: AppModel, text: String, tvs: List<TvUi>, onBack: () -> Un
     Scaffold(
         containerColor = Ink,
         topBar = {
-            TopAppBar(title = { Text("Add a playlist") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back")) } },
+            TopAppBar(title = { Text(tr("Add a playlist")) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back")) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Ink))
         },
     ) { pad ->
@@ -81,7 +81,7 @@ fun ShareScreen(model: AppModel, text: String, tvs: List<TvUi>, onBack: () -> Un
                             link == null -> { Text(tr("No link found"), fontWeight = FontWeight.SemiBold); Text(tr("Share the link your provider sent: the long one with your username and password in it."), color = Muted, style = MaterialTheme.typography.bodySmall) }
                             link.bare -> { Text(tr("Only a server address"), fontWeight = FontWeight.SemiBold); Text(tr("{x} has no login in it.  Share the full link your provider sent, or add it on the TV.", "x" to link.host), color = Muted, style = MaterialTheme.typography.bodySmall) }
                             link.xtream -> { Text(tr("Xtream Codes login"), fontWeight = FontWeight.SemiBold); Text(tr("{x}, username {y}.  The password stays hidden.", "x" to link.host, "y" to link.user), color = Muted, style = MaterialTheme.typography.bodySmall) }
-                            else -> { Text("M3U playlist", fontWeight = FontWeight.SemiBold); Text(link.host, color = Muted, style = MaterialTheme.typography.bodySmall) }
+                            else -> { Text(tr("M3U playlist"), fontWeight = FontWeight.SemiBold); Text(link.host, color = Muted, style = MaterialTheme.typography.bodySmall) }
                         }
                     }
                 }
@@ -89,7 +89,7 @@ fun ShareScreen(model: AppModel, text: String, tvs: List<TvUi>, onBack: () -> Un
             if (link == null || link.bare) { Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(tr("Close")) }; return@Column }
             if (tvs.isEmpty()) {
                 Text(tr("Pair your TV first: on the TV, open TiviBro, Settings, Phone app and web editor, Pair the TiviBro app."), color = Muted)
-                Button(onClick = onPair, modifier = Modifier.fillMaxWidth()) { Text("Add a TV") }
+                Button(onClick = onPair, modifier = Modifier.fillMaxWidth()) { Text(tr("Add a TV")) }
                 return@Column
             }
             done?.let { msg ->
@@ -107,7 +107,7 @@ fun ShareScreen(model: AppModel, text: String, tvs: List<TvUi>, onBack: () -> Un
                     }
                 }
             }
-            OutlinedTextField(name, { name = it }, singleLine = true, label = { Text("Name (optional)") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(tr("Name (optional)")) }, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth().clickable { use = !use }, verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(use, { use = it }); Text(tr("Switch the TV to it when it's added"))
             }

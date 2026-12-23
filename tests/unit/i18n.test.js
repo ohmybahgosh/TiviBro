@@ -80,6 +80,12 @@ Object.keys(dicts).forEach((code) => {
   ok(code + ': every translation keeps its {n} and {x}', !bad.length, bad.slice(0, 5));
 });
 
+// The player's notice cuts what's done about it off its reason, after the last comma (problemText in player.js).
+Object.keys(dicts).forEach((code) => {
+  const bad = Object.keys(dicts[code]).filter((k) => /, (retrying|reconnecting|trying again)$/.test(k) && ![].concat(dicts[code][k]).every((v) => /[^,،]+[,،] [^,،]+$/.test(v)));
+  ok(code + ': the player\'s reasons end with a comma and what it does about it', !bad.length && Object.keys(dicts[code]).some((k) => /, reconnecting$/.test(k)), bad);
+});
+
 // A language for one asker (the web editor or the phone app): within() and the messages that go out later.
 I = load({ language: 'en-US' });
 ok('within: the asker\'s language, then the TV\'s again', I.within('es', () => I.t('Settings')) === 'Configuración' && I.t('Settings') === 'Settings');
@@ -161,6 +167,11 @@ ok('Arabic reads right to left, the rest left to right', I.rtl('ar') && I.rtl('a
     });
   });
   ok('the quick menu\'s ' + labels.length + ' buttons read differently in every language', labels.length > 10 && !same.length, same.join(' | '));
+}
+// Adding a language rewrites i18n/langs.json: everything else in it stays, the close map (Serbian in Croatian) included.
+{
+  const was = fs.readFileSync(path.join(__dirname, '../../i18n/langs.json'), 'utf8');
+  ok('i18n-add-lang.js writes langs.json back whole', LANGS.fileText(JSON.parse(was)) === was);
 }
 console.log(fails ? fails + ' failures' : 'all language checks passed');
 process.exit(fails ? 1 : 0);

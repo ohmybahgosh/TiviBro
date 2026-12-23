@@ -21,6 +21,7 @@ var Convert = (function () {
   var HINT = /\b(dts(-?hd)?|true-?hd|atmos)\b/i;
   var key = '', st = null, stAt = 0, probes = {}, getting = null;
 
+  function T(s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace('{x}', v ? v.x : ''); }
   function settings() { return (typeof Store !== 'undefined' && Store.settings) || {}; }
   function on() { return settings().convertAudio !== 'off'; }
   function base() { return typeof Net !== 'undefined' && Net.port ? 'http://127.0.0.1:' + Net.port : ''; }
@@ -325,8 +326,9 @@ var Convert = (function () {
     if (s.convertNever || typeof UI === 'undefined' || !UI.panel) return cb(false);
     s.convertAsked = true;
     try { Store.saveSettings(); } catch (e) {}
-    var body = U.el('p', 'panel-text', why ? why + '' : (guessed ? 'This movie\'s sound looks like ' + what + ', which this TV can\'t play.' : 'This movie\'s sound is ' + what + ', which this TV can\'t play.') +
-      '  Get the audio converter (2 MB, kept on the TV\'s storage)?  It turns the sound into Dolby Digital, which every LG TV plays.  Settings > Audio and subtitles can remove it again.');
+    var body = U.el('p', 'panel-text', why ? T(why + '') : (guessed
+      ? T('This movie\'s sound looks like {x}, which this TV can\'t play.  Get the audio converter (2 MB, kept on the TV\'s storage)?  It turns the sound into Dolby Digital, which every LG TV plays.  Settings > Audio and subtitles can remove it again.', { x: what })
+      : T('This movie\'s sound is {x}, which this TV can\'t play.  Get the audio converter (2 MB, kept on the TV\'s storage)?  It turns the sound into Dolby Digital, which every LG TV plays.  Settings > Audio and subtitles can remove it again.', { x: what })));
     UI.panel(why ? 'This video won\'t play as it is' : 'Sound this TV can\'t play', body, [
       { label: 'Get', action: function () {
         U.toast('Getting the audio converter…', 30000);

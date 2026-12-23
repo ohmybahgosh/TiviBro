@@ -56,7 +56,8 @@ var Welcome = (function () {
       // Language: ◀ ▶, as on the form.
       var ld = U.el('div', 'field lang'), cur = I18n.setting();
       ld.appendChild(U.el('label', '', 'Language'));
-      var name = I18n.name(I18n.lang()) + (cur === 'auto' ? (box ? '  (box)' : '  (TV)') : '');
+      var name = I18n.name(I18n.lang());
+      if (cur === 'auto') name = T('{x} (automatic)', { x: name });
       var v = U.el('div', 'val pick'), a = U.el('span', 'arr', '◀'), b = U.el('span', 'arr', '▶');
       a.addEventListener('click', function (e) { e.stopPropagation(); nextLang(-1); });
       b.addEventListener('click', function (e) { e.stopPropagation(); nextLang(1); });

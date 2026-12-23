@@ -247,10 +247,10 @@ fun BackupsScreen(model: AppModel, id: String, tvs: List<TvUi>, snack: SnackbarH
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = { filePass = ""; fileAgain = ""; fileOut = true }, enabled = !fileBusy, modifier = Modifier.weight(1f).height(48.dp)) {
-                        Icon(Icons.Rounded.Save, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Save a file", maxLines = 1)
+                        Icon(Icons.Rounded.Save, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(tr("Save a file"), maxLines = 1)
                     }
                     OutlinedButton(onClick = { runCatching { openFile.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*")) } }, enabled = !fileBusy, modifier = Modifier.weight(1f).height(48.dp)) {
-                        Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Restore a file", maxLines = 1)
+                        Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(tr("Restore a file"), maxLines = 1)
                     }
                 }
             }
@@ -353,7 +353,7 @@ fun BackupsScreen(model: AppModel, id: String, tvs: List<TvUi>, snack: SnackbarH
     dropping?.let { p ->
         AlertDialog(
             onDismissRequest = { dropping = null }, containerColor = Panel,
-            title = { Text("Delete \"" + pointTitle(p) + "\"?") },
+            title = { Text(tr("Delete \"{x}\"?", "x" to pointTitle(p))) },
             text = { Text(tr("The restore point from {x} goes from {y}.  Your channels aren't changed.", "x" to (stamp(p.at)), "y" to tv.name)) },
             confirmButton = { TextButton(onClick = { dropping = null; snaps("delete", p = p) }) { Text(tr("Delete"), color = Bad) } },
             dismissButton = { TextButton(onClick = { dropping = null }) { Text(tr("Keep it")) } },
@@ -362,7 +362,7 @@ fun BackupsScreen(model: AppModel, id: String, tvs: List<TvUi>, snack: SnackbarH
     exporting?.let { b ->
         AlertDialog(
             onDismissRequest = { exporting = null; pass = ""; passAgain = "" }, containerColor = Panel,
-            title = { Text("Save a copy") },
+            title = { Text(tr("Save a copy")) },
             text = {
                 Column {
                     Text(tr("Pick a passphrase to protect the file (it holds your logins).  You'll need it to restore the file."), color = Muted, style = MaterialTheme.typography.bodySmall)

@@ -161,7 +161,7 @@ fun MediaAddDialog(model: AppModel, id: String, onDone: (changed: Boolean) -> Un
             val a = r.optJSONArray("shares")
             smbList = if (a == null) emptyList() else (0 until a.length()).map { a.getJSONObject(it).let { x -> x.optString("name") to x.optString("name") } }
         }
-        else run("Opening ${trail.lastOrNull()?.takeIf { it != "/" }?.substringAfterLast('/') ?: share}…", smbArgs("smbfolders").put("share", share).put("path", trail.last())) { r ->
+        else run(tr("Opening {x}…", "x" to (trail.lastOrNull()?.takeIf { it != "/" }?.substringAfterLast('/') ?: share)), smbArgs("smbfolders").put("share", share).put("path", trail.last())) { r ->
             smbShare = share; smbTrail = trail; step = "smbpick"
             smbName = trail.last().takeIf { it != "/" }?.substringAfterLast('/') ?: share
             val a = r.optJSONArray("folders")
@@ -214,7 +214,7 @@ fun MediaAddDialog(model: AppModel, id: String, onDone: (changed: Boolean) -> Un
                             busy != null -> Busy(busy!!)
                             l == null -> {}
                             l.isEmpty() -> Text(if (here == null) tr("Nothing is shared with {x} yet.  Share your drive or folder with that email as a Viewer, then look again.", "x" to gdAccount) else tr("No folders inside.  Add this one, or go up."), color = Muted)
-                            else -> l.forEach { f -> Choice((if (here == null) (if (f.drive) tr("Shared drive: ") else "Folder: ") else "") + f.name) { gdOpen(gdTrail + f) } }
+                            else -> l.forEach { f -> Choice(if (here != null) f.name else if (f.drive) tr("Shared drive: ") + f.name else tr("Folder: {x}", "x" to f.name)) { gdOpen(gdTrail + f) } }
                         }
                         if (here != null) {
                             Spacer(Modifier.size(8.dp))
@@ -480,7 +480,7 @@ fun DropboxDialog(model: AppModel, step: DropboxStep, onDone: (added: Boolean) -
         busy = null
     }
     fun add() {
-        busy = "Adding " + (if (path.isEmpty()) tr("your whole Dropbox") else here) + ".  The TV looks through it, which takes a while for a big folder."; error = null
+        busy = tr("Adding {x}.  The TV looks through it, which takes a while for a big folder.", "x" to (if (path.isEmpty()) tr("your whole Dropbox") else here)); error = null
         scope.launch {
             try {
                 val msg = model.dropboxAdd(step.tv, path, if (path.isEmpty()) tr("Dropbox") else here)
