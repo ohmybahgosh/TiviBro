@@ -576,13 +576,16 @@ var Views = (function () {
     return c;
   }
   /* Every theme's text kept readable: the main text at 7:1 on its cards, secondary text at 4.5:1, the faintest
-     (times, counts) at 3.2:1, and the accent as text at 4.5:1 on the ground and the cards. */
+     (times, counts) at 3.2:1, and the accent as text at 4.5:1 on the ground and the cards.  Light themes: 14, 9, 7
+     and 6. */
   function legiblePal(p) {
     var light = U.luminance(p.ink) > 0.5, to = light ? '#000000' : '#ffffff', grounds = [p.ink, p.panel];
-    p.text = legible(p.text, [p.panel, p.raised], 7, to);
-    p.muted = legible(p.muted, [p.panel, p.raised], 4.5, to);
-    p.dim = legible(p.dim, grounds, 3.2, to);
-    p.accentText = legible(light ? (U.luminance(p.accent) > 0.3 ? U.mix(p.accent, '#000000', 0.35) : p.accent) : p.accent, grounds, 4.5, to);
+    /* A light theme asks for more: a bright TV picture washes pale greys out from the sofa (seen on the C2 with
+       Paper, where the second lines and the unselected rows nearly vanished), so its greys are made darker. */
+    p.text = legible(p.text, [p.panel, p.raised], light ? 14 : 7, to);
+    p.muted = legible(p.muted, [p.panel, p.raised], light ? 9 : 4.5, to);
+    p.dim = legible(p.dim, grounds, light ? 7 : 3.2, to);
+    p.accentText = legible(light ? (U.luminance(p.accent) > 0.3 ? U.mix(p.accent, '#000000', 0.35) : p.accent) : p.accent, grounds, light ? 6 : 4.5, to);
     return p;
   }
   // Text size as a scale (app.css --tz): Large and Extra large make every list and the info bar bigger by this much.

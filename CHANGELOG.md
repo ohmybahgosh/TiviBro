@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Light themes have darker text**: on a bright TV picture the grey second lines, unselected rows and hints of Paper, Daylight, Mint, Sand and Lavender could hardly be read from across the room.  Every grey is now much darker, and the main text near black.
+
 ## 0.6.0 (alpha 370, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.
