@@ -4,22 +4,20 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] A finished game's page shows its standings beside the score**: the right-hand panel stood empty (a game that's over has no channels) with the standings below it.
-- **[Website] The tour video and the last Sports pictures made again**: the tour video says 44 themes and Tvheadend, and the Sports pictures (the final score, the score in the corner, the My teams guide) use made-up teams over a demo channel.
-
-- **[Website] New pictures and clips from the current app**: every screenshot and demo clip in the README, the user guide and on tivibro.app made again, five new clips (themes, Sports, the set-up tour, the Movies home and Multiview) on tivibro.app/videos and in the README, and the theme carousel shows all 44 themes, light ones too.
-
-- **[All] Back from a movie started with Watch from the start goes to its Plex or Jellyfin page**, as if you had played it from there, instead of the Plex home.
-
-- **[All] The guide's channel names get more room with numbers off**: the logo and name start at the left of the cell instead of after an empty space, and logos sit at the left of their box, so fewer names are cut short.
-
-- **[All] Light themes have darker text**: on a bright TV picture the grey second lines, unselected rows and hints of Paper, Daylight, Mint, Sand and Lavender could hardly be read from across the room.  Every grey is now much darker, and the main text near black.
-
-## 0.6.0 (alpha 370, 2026-12-23)
+## 0.6.0 (alpha 371, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 370
+### New in alpha 371
+
+- **[All] A finished game's page shows its standings beside the score**: the right-hand panel stood empty (a game that's over has no channels) with the standings below it.
+- **[Website] The tour video and the last Sports pictures made again**: the tour video says 44 themes and Tvheadend, and the Sports pictures (the final score, the score in the corner, the My teams guide) use made-up teams over a demo channel.
+- **[Website] New pictures and clips from the current app**: every screenshot and demo clip in the README, the user guide and on tivibro.app made again, five new clips (themes, Sports, the set-up tour, the Movies home and Multiview) on tivibro.app/videos and in the README, and the theme carousel shows all 44 themes, light ones too.
+- **[All] Back from a movie started with Watch from the start goes to its Plex or Jellyfin page**, as if you had played it from there, instead of the Plex home.
+- **[All] The guide's channel names get more room with numbers off**: the logo and name start at the left of the cell instead of after an empty space, and logos sit at the left of their box, so fewer names are cut short.
+- **[All] Light themes have darker text**: on a bright TV picture the grey second lines, unselected rows and hints of Paper, Daylight, Mint, Sand and Lavender could hardly be read from across the room.  Every grey is now much darker, and the main text near black.
+
+### In alpha 370
 
 - **[All] Light themes read properly on the Movies and Shows homes, My media, Plex and Jellyfin**: these screens sit over a backdrop, and on Paper, Daylight, Mint, Sand or Lavender the titles, plots and posters' names sat on a pale band and could hardly be read.  They now keep dark colours over the picture, as the info bar does, and the clock there stays light.
 - **[All] On a light theme, the programme's kind in the guide (News, Sports, Movie) can be read**: the words take the text colour, with the kind's colour as a bar at the edge.
