@@ -4116,5 +4116,8 @@ I18n.add('hr', {
   "OK plays from here": "OK reproducira odavde",
   "Pick a day and time": "Odaberi dan i vrijeme",
   "another time on this channel": "drugo vrijeme na ovom kanalu",
-  "the guide has nothing before {x}": "vodič nema ništa prije {x}"
+  "the guide has nothing before {x}": "vodič nema ništa prije {x}",
+  "Blue picks the leagues.  Scores come from ESPN.": "Blue bira lige.  Rezultati dolaze s ESPN-a.",
+  "None yet": "Još nijedna",
+  "{n} playlists": ["{n} playlista", "{n} playliste", "{n} playlista"]
 });

@@ -4116,5 +4116,8 @@ I18n.add('ar', {
   "OK plays from here": "OK يشغّل من هنا",
   "Pick a day and time": "اختر يومًا ووقتًا",
   "another time on this channel": "وقت آخر على هذه القناة",
-  "the guide has nothing before {x}": "لا يحتوي الدليل على شيء قبل {x}"
+  "the guide has nothing before {x}": "لا يحتوي الدليل على شيء قبل {x}",
+  "Blue picks the leagues.  Scores come from ESPN.": "Blue لاختيار الدوريات.  النتائج من ESPN.",
+  "None yet": "لا شيء بعد",
+  "{n} playlists": ["{n} قوائم تشغيل", "{n} قائمة تشغيل", "{n} قائمتا تشغيل", "{n} قوائم تشغيل", "{n} قائمة تشغيل", "{n} قائمة تشغيل"]
 });

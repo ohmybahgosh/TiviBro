@@ -4196,5 +4196,8 @@ I18n.add('ru', {
   "OK plays from here": "OK воспроизводит отсюда",
   "Pick a day and time": "Выбрать день и время",
   "another time on this channel": "другое время на этом канале",
-  "the guide has nothing before {x}": "в телегиде ничего нет до {x}"
+  "the guide has nothing before {x}": "в телегиде ничего нет до {x}",
+  "Blue picks the leagues.  Scores come from ESPN.": "Синяя кнопка выбирает лиги.  Счёт берётся из ESPN.",
+  "None yet": "Пока нет",
+  "{n} playlists": ["{n} плейлист", "{n} плейлиста", "{n} плейлистов"]
 });

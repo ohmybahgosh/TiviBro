@@ -2708,32 +2708,11 @@ var Settings = (function () {
     return [head('Screensaver'), page('Screensaver', 'The looks (the Earth from space, northern lights, a nebula, your teams and more), when it starts and how bright it is.', 'Screensaver', saverPage,
       function () { return s.saver === 'off' ? T('Off') : s.saverShow === 'dim' ? T('Dim only') : T('{n} looks', { n: SAVER_LOOKS.filter(function (l) { return typeof Saver !== 'undefined' && Saver.lookOn ? Saver.lookOn(l[0]) : true; }).length }); })];
   }
-  /* Settings > Appearance: the screen, burn-in protection, the screensaver, start screen and navigation, clock, text
-     size, themes and the other look rows. */
+  /* Settings > Appearance: themes and colours, the screen, burn-in protection, the screensaver, start screen and
+     navigation, clock, text size and the other look rows. */
   function look() {
-    var s = S(), out = [head('Screen')];
-    out.push(choice('Burn-in protection', 'For OLED TVs left on the guide or a menu: every 90 seconds the screen moves a few pixels, and after 10 minutes without a key press it dims until you press one.  Fullscreen video is left alone.',
-      ['on', 'shift', 'off'], ['Pixel shift and dimming', 'Pixel shift only', 'Off'], function () { return s.burnin === 'shift' || s.burnin === 'off' ? s.burnin : 'on'; }, function (v) { s.burnin = v; save(); if (typeof Burnin !== 'undefined') Burnin._tick(); }));
-    out = out.concat(saverRows());
-    out.push(head('Start and navigation'));
-    out.push(choice('Start screen', 'What TiviBro opens on, and where Back from other screens leads.', ['guide', 'live'], ['Guide', 'Channels screen'],
-      function () { return s.startTab === 'live' ? 'live' : 'guide'; }, function (v) { s.startTab = v; save(); Views.buildTabs(); }));
-    out.push(toggle('Turn on last channel at launch', '', function () { return s.resumeLast; }, function (v) { s.resumeLast = v; save(); }));
-    // The Channels screen's own settings live on Channels and groups > Channels screen (channelsScreen).
-    out = out.concat(also('channels', ['Channels screen in the menu', 'Lists open on']));
-    out.push(toggle('Press Back twice to exit', 'Then the TV asks whether to exit.', function () { return s.exitTwice; }, function (v) { s.exitTwice = v; save(); }));
-    /* Discussion #277: what Search looks through, each on its own.  Yellow on the Movies or Shows home searches just
-       that kind (search.js open's filter). */
-    out.push(head('Search'));
-    out.push(toggle('Channels and the guide in Search', 'Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.',
-      function () { return s.searchLive !== false; }, function (v) { s.searchLive = v; save(); }));
-    out.push(toggle('Movies in Search', 'Your provider\'s movies.  Yellow on the Movies home searches only movies.',
-      function () { return s.searchMovies !== false; }, function (v) { s.searchMovies = v; save(); }));
-    out.push(toggle('Shows in Search', 'Your provider\'s shows.  Yellow on the Shows home searches only shows.',
-      function () { return s.searchShows !== false; }, function (v) { s.searchShows = v; save(); }));
-    // Discussion #438: the results as rows of cards (searchrows.js) instead of one list.
-    out.push(toggle('Results as rows of cards', 'Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.',
-      function () { return !!s.searchRows; }, function (v) { s.searchRows = v; save(); }));
+    var s = S(), out = [];
+    // The theme first: it's what most people open Appearance for.
     out.push(head('Colours'));
     var PIDS = [''].concat(Object.keys(Views.PALETTES)), PNAMES = ['Your own mix'].concat(Object.keys(Views.PALETTES).map(function (k) { return Views.PALETTE_NAMES[k]; }));
     var th = choice('Theme', 'Every colour at once: Black and white, Tokyo Night, Dracula, Nord, Gruvbox and more.  Your own mix: choose a background and an accent below.', PIDS, PNAMES,
@@ -2772,6 +2751,29 @@ var Settings = (function () {
     out.push(bg);
     }
     out.push(choice('Focus style', 'How the selected item stands out.  Outline adds a white ring, easier to spot from across the room.', ['fill', 'ring'], ['Filled', 'Filled with outline'], function () { return s.focusStyle || 'fill'; }, function (v) { s.focusStyle = v; Views.applyLook(); save(); }));
+    out.push(head('Screen'));
+    out.push(choice('Burn-in protection', 'For OLED TVs left on the guide or a menu: every 90 seconds the screen moves a few pixels, and after 10 minutes without a key press it dims until you press one.  Fullscreen video is left alone.',
+      ['on', 'shift', 'off'], ['Pixel shift and dimming', 'Pixel shift only', 'Off'], function () { return s.burnin === 'shift' || s.burnin === 'off' ? s.burnin : 'on'; }, function (v) { s.burnin = v; save(); if (typeof Burnin !== 'undefined') Burnin._tick(); }));
+    out = out.concat(saverRows());
+    out.push(head('Start and navigation'));
+    out.push(choice('Start screen', 'What TiviBro opens on, and where Back from other screens leads.', ['guide', 'live'], ['Guide', 'Channels screen'],
+      function () { return s.startTab === 'live' ? 'live' : 'guide'; }, function (v) { s.startTab = v; save(); Views.buildTabs(); }));
+    out.push(toggle('Turn on last channel at launch', '', function () { return s.resumeLast; }, function (v) { s.resumeLast = v; save(); }));
+    // The Channels screen's own settings live on Channels and groups > Channels screen (channelsScreen).
+    out = out.concat(also('channels', ['Channels screen in the menu', 'Lists open on']));
+    out.push(toggle('Press Back twice to exit', 'Then the TV asks whether to exit.', function () { return s.exitTwice; }, function (v) { s.exitTwice = v; save(); }));
+    /* Discussion #277: what Search looks through, each on its own.  Yellow on the Movies or Shows home searches just
+       that kind (search.js open's filter). */
+    out.push(head('Search'));
+    out.push(toggle('Channels and the guide in Search', 'Channel names and every programme the guide has loaded.  Off, Search finds only movies and shows.',
+      function () { return s.searchLive !== false; }, function (v) { s.searchLive = v; save(); }));
+    out.push(toggle('Movies in Search', 'Your provider\'s movies.  Yellow on the Movies home searches only movies.',
+      function () { return s.searchMovies !== false; }, function (v) { s.searchMovies = v; save(); }));
+    out.push(toggle('Shows in Search', 'Your provider\'s shows.  Yellow on the Shows home searches only shows.',
+      function () { return s.searchShows !== false; }, function (v) { s.searchShows = v; save(); }));
+    // Discussion #438: the results as rows of cards (searchrows.js) instead of one list.
+    out.push(toggle('Results as rows of cards', 'Each kind of result in a row of its own: posters for movies and shows, logos for channels and programmes.  Off, one list.',
+      function () { return !!s.searchRows; }, function (v) { s.searchRows = v; save(); }));
     out.push(choice('Text size', 'Guide, channel lists and the info bar.', ['s', 'm', 'l', 'xl'], ['Small', 'Medium', 'Large', 'Extra large'], function () { return s.textSize || 'm'; }, function (v) { s.textSize = v; Views.applyLook(); if (window.Guide && Guide.resize) Guide.resize(); save(); }));
     out.push(choice('Room at the screen\'s edges', 'For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.', ['', 'a', 'b'], ['None', 'A little', 'More'], function () { return s.screenEdge || ''; }, function (v) { s.screenEdge = v; Views.applyLook(); save(); }));
     out.push(choice('Panels over video', 'How see-through the info panel, quick menu and channel guide are in fullscreen.', ['l', 'm', 'h'], ['Solid', 'Normal', 'See-through'], function () { return s.overlay || 'm'; }, function (v) { s.overlay = v; Views.applyLook(); save(); }));
@@ -4252,6 +4254,9 @@ var Settings = (function () {
       else if (id === 'recording') { var sp = typeof Record !== 'undefined' && Record.space; out = sp && onBox() ? T('{d}, {x} free', { d: sp.name || T('The box\'s storage'), x: Math.round(sp.freeMB / 1024) + ' GB' }) : sp ? T('USB drive, {x} free', { x: Math.round(sp.freeMB / 1024) + ' GB' }) : (typeof Record !== 'undefined' && Record.share ? T('Network share') : T('No USB drive')); }
       else if (id === 'reminders') { var r = (Store.edits.reminders || []).length; out = r ? (r === 1 ? T('{n} reminder', { n: r }) : T('{n} reminders', { n: r })) : T('None set'); }
       else if (id === 'servers') out = serversLine();
+      // Every tile says something: which playlist (or how many), and how many channels the guide shows.
+      else if (id === 'playlists') { var pls = s.playlists || []; out = pls.length === 1 ? String(pls[0].name || '') : pls.length ? T('{n} playlists', { n: pls.length }) : T('None yet'); }
+      else if (id === 'channels') { var nc = L.count(); out = nc ? T('{n} channels', { n: nc }) : ''; }
       else if (id === 'media') { var m = typeof MediaStore !== 'undefined' ? MediaStore.sources().length : 0; out = m ? (m === 1 ? T('{n} library', { n: m }) : T('{n} libraries', { n: m })) : T('No libraries yet'); }
     } catch (e) { out = ''; }
     return out;

@@ -4116,5 +4116,8 @@ I18n.add('uk', {
   "OK plays from here": "OK відтворює звідси",
   "Pick a day and time": "Вибрати день і час",
   "another time on this channel": "інший час на цьому каналі",
-  "the guide has nothing before {x}": "у телегіді нічого немає до {x}"
+  "the guide has nothing before {x}": "у телегіді нічого немає до {x}",
+  "Blue picks the leagues.  Scores come from ESPN.": "Blue обирає ліги.  Результати надходять з ESPN.",
+  "None yet": "Поки немає",
+  "{n} playlists": ["{n} плейлист", "{n} плейлисти", "{n} плейлистів"]
 });

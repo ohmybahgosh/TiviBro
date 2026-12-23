@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Light themes read properly on the Movies and Shows homes, My media, Plex and Jellyfin**: these screens sit over a backdrop, and on Paper, Daylight, Mint, Sand or Lavender the titles, plots and posters' names sat on a pale band and could hardly be read.  They now keep dark colours over the picture, as the info bar does, and the clock there stays light.
+- **[All] On a light theme, the programme's kind in the guide (News, Sports, Movie) can be read**: the words take the text colour, with the kind's colour as a bar at the edge.
+- **[All] Settings > Appearance opens on Colours**, with the theme first, rather than on Burn-in protection.
+- **[All] Every tile on the Settings home says something**: Playlists and accounts names your playlist (or how many), and Channels and groups how many channels there are.
+- **[All] Smaller tidy-ups**: the guide's preview no longer repeats what OK does (the line above the grid says it, and it was wrong on the groups and with OK set to fullscreen); the groups' hint bar no longer lists the side menu twice; Recordings' USB drive bar no longer runs under the clock when nothing is recorded; Sports names FIS only when Alpine skiing is on; the channel cards while zapping are a little more solid over bright pictures; ratings under posters are a little brighter; and on a light theme the small loading cards in the corner can be read.
+
 - **[All] Watch from the start tells your provider's copies apart** (discussion #36): each row says its quality when known and the category it's in, and the provider's own name for it when two copies would still look the same.
 
 ## 0.6.0 (alpha 369, 2026-12-23)

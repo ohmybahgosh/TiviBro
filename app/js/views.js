@@ -5015,11 +5015,13 @@ var Guide = (function () {
     var box = $('guidePreview'); if (!box) return;
     if (!pvIdle) { box.innerHTML = ''; pvIdle = { el: U.el('div', 'gpv-idle'), img: U.el('img'), n: U.el('b'), h: U.el('small', '', T('OK plays it here, OK again for fullscreen')) }; pvIdle.img.alt = ''; pvIdle.img.onerror = function () { this.style.display = 'none'; }; pvIdle.el.appendChild(pvIdle.img); pvIdle.el.appendChild(pvIdle.n); pvIdle.el.appendChild(pvIdle.h); box.appendChild(pvIdle.el); }
     var lg = c ? Views.logoOf(c) : '', name = c ? L.name(c) : '';
-    pvIdle.h.textContent = T('OK plays it here, OK again for fullscreen');
     if (pvIdle.src !== lg) { pvIdle.src = lg; pvIdle.img.style.display = lg ? '' : 'none'; if (lg) pvIdle.img.src = lg; }
     if (pvIdle.n.textContent !== name) pvIdle.n.textContent = name;
     pvIdle.el.classList.toggle('nologo', !lg);
-    pvIdle.h.style.display = c ? '' : 'none';
+    /* No "OK plays it here" under the name: the details above the grid already say what OK does (okMeaning, worded
+       for the setting, catch-up and reminders), and on the groups OK opens a group, so the window's line was a
+       second, sometimes wrong, version of it. */
+    pvIdle.h.style.display = 'none';
   }
   /* The ESPN game a listing is: a My teams game (Teams.espnOf), else any game the listing can be told to be
      ("NFL Football" on a local station, Sports.listingGame). */
@@ -5202,12 +5204,13 @@ var Guide = (function () {
     detail.appendChild(d);
   }
 
+  // The guide's hint bar.  On the groups, ◀ and Back both open the side menu: only Back is named, so the bar has room.
   function hints() {
     if (Views.tab !== 'guide' || Views.full) return;
     if (vis && zone === 'grid') { UI.hints([['', 'OK  tick or untick', 'ok'], ['', 'CH +/−  a page', 'chup'], ['', 'Back  save and finish', 'back'], ['red', 'All, none, no guide']]); return; }
     var pv = previewing();
     if (zone === 'groups') {
-      UI.hints([['', '▲ ▼  choose a group'], ['', 'OK or ▶  its channels', 'ok'], ['', '◀  menu', 'left'], typeof Profiles !== 'undefined' && Profiles.kids() ? null : ['', 'Hold OK  group options', 'hold'],
+      UI.hints([['', '▲ ▼  choose a group'], ['', 'OK or ▶  its channels', 'ok'], typeof Profiles !== 'undefined' && Profiles.kids() ? null : ['', 'Hold OK  group options', 'hold'],
         pv ? ['', I18n.t('Play ▶  watch {x}', { x: L.name(pv) }), 'playpause'] : null, ['', 'Back  menu', 'back']].filter(Boolean));
       return;
     }

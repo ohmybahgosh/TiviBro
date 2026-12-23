@@ -255,9 +255,9 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 body:not(.full) .meter{top:auto;bottom:24px;right:auto}
 
 .zap-sides{position:fixed;left:80px;right:80px;bottom:calc(var(--sub-osd, 0px) + 80px);z-index:9;display:flex;justify-content:center;align-items:flex-end;gap:14px;pointer-events:none}
-.zap-sides .zs-card{position:relative;flex:0 0 250px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(7,9,18,.82);border:2px solid var(--line);color:var(--muted)}
+.zap-sides .zs-card{position:relative;flex:0 0 250px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(7,9,18,.9);border:2px solid var(--line);color:var(--muted)}
 .zap-sides .zs-card.far{opacity:.6}
-.zap-sides .zs-card.here{flex-basis:340px;background:rgba(20,26,46,.95);border:3px solid #fff;color:var(--text)}
+.zap-sides .zs-card.here{flex-basis:340px;background:rgba(20,26,46,.98);border:3px solid #fff;color:var(--text)}
 .zap-sides .zs-logo{width:64px;height:64px;border-radius:14px;background:var(--raised);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:var(--text);overflow:hidden}
 .zap-sides .zs-logo img{width:56px;height:56px;object-fit:contain}
 .zap-sides .here .zs-logo{width:80px;height:80px}
@@ -1468,7 +1468,7 @@ body.focus-ring .media-tile.sel .media-art{box-shadow:0 0 0 5px var(--accent),0 
 .vh-play{width:0;height:0;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #0b0e1a}
 .vod-home.hero-on .media-tile.sel .media-art{transform:none;box-shadow:none}
 #viewMedia .media-tile-title,.vod-home .media-tile-title{margin-top:18px}
-.media-tile-year{font-size:19px;color:var(--dim);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media-tile-year{font-size:19px;color:var(--muted);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-live .media-tile-year{color:var(--accent-text)}
 .media-favorite{position:absolute;top:322px;right:12px;color:#ff6b8a;font-size:26px;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 /* Plex's corner: a show's episodes not watched yet, or ✓ on what's watched.  Flush with the poster's corner, small, quiet. */
@@ -1724,7 +1724,7 @@ body.ts-l .oa-p,body.ts-xl .oa-p{font-size:calc(20px * var(--tz));height:calc(56
 .gpv-idle img{max-width:62%;max-height:120px;object-fit:contain;opacity:.92}
 .gpv-idle b{color:var(--text);font-size:26px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gpv-idle.nologo b{font-size:34px}
-.gpv-idle small{color:var(--dim);font-size:19px}
+.gpv-idle small{color:var(--muted);font-size:19px}
 /* Hide spoilers: the line saying a summary is hidden, quieter. */
 .guide-detail p.gd-desc.spoil,.vod-plot.spoil{color:var(--dim);font-style:italic;opacity:1}
 /* A list row's name scrolling across while it's focused (vlist.js marquee). */
@@ -2136,6 +2136,8 @@ body.full .burn-veil{display:none}
 .recs .rc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .recs .rc-head h1{font-size:44px;font-weight:600;margin:0}
 .recs .rc-drive{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:40px;max-width:640px;font-size:22px;color:var(--muted)}
+/* With nothing recorded there's no side panel, and the drive's bar ran under the clock in the top right corner. */
+.recs.rc-empty .rc-drive{margin-right:150px}
 .recs .rc-dname{color:var(--text);margin-right:16px}
 /* The drive bar in parts (recordings.js drive): recordings, downloads, the rest; the key under it. */
 .recs .rc-dbar{display:flex;width:360px;height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-right:16px}
@@ -2547,12 +2549,24 @@ body.box-pip #stage .vid-error{display:none}
 /* ---------- light themes (Settings > Appearance > Theme: Paper, Daylight, Mint, Sand, Lavender) ----------
    The palette's own colours fill the screens.  What sits over the video or a picture (the info bar, the quick
    menu, the fullscreen channel list, the zapping cards, Multiview, the screensaver, Up next, the Movies and My media
-   heroes) keeps dark colours of its own, so it reads on the picture under it.  The see-through white shades made
+   heroes) keeps dark colours of its own, so it reads on the picture under it.  So do the screens built over a
+   backdrop (the Movies and Shows home, My media, Plex, Jellyfin and their title pages): their shade fades the picture
+   into the ground, and a pale ground left white titles on a light band and grey text over the picture.  The small
+   dark cards in the corner (what TiviBro is loading, the guide's progress) too: their text was dark on dark.  The see-through white shades made
    for dark grounds become dark ones. */
 body.pal-light #osd,body.pal-light #overlay,body.pal-light #qpanel,body.pal-light #zapSides,body.pal-light #zapNum,body.pal-light #mv,
-body.pal-light .saver,body.pal-light .modal.upnext,body.pal-light .media-hero,body.pal-light .stage .tag,body.pal-light .sp-bug{
+body.pal-light .saver,body.pal-light .modal.upnext,body.pal-light .media-hero,body.pal-light .stage .tag,body.pal-light .sp-bug,
+body.pal-light .vod-home,body.pal-light .media-home,body.pal-light .plex-page,body.pal-light .activity,body.pal-light .epgprog{
   --text:#f2f4f8;--muted:#b9c0cc;--dim:#8a93a5;--ink:#0b0e1a;--panel:#141a2e;--raised:#26304a;--line:#3a4560;--accent-text:var(--accent-on-dark,#8fb3ff);--accent2:var(--accent2-on-dark,#33e1ff);color:#f2f4f8}
+/* The clock over those screens: light, as their own words are. */
+body.pal-light.media-open:not(.full) #clock,body.pal-light.vod-home-open:not(.full) #clock{color:#d6dbe6}
+/* Movies on now keeps the light ground: its clock without the dark shadow, which blurred it there. */
+body.pal-light.onnow-open:not(.full) #clock{text-shadow:none}
 body.pal-light .media-fade{background:linear-gradient(90deg,rgba(11,14,26,.92) 0,rgba(11,14,26,.86) 38%,rgba(0,0,0,.55) 58%,rgba(0,0,0,0) 80%),linear-gradient(0deg,var(--ink) 0,rgba(0,0,0,0) 40%)}
+/* The programme's kind (News, Sports...) in the guide's details: its bright colour is made for dark grounds, and on a
+   pale badge it could hardly be read.  The words take the text colour, the kind's colour a bar at the badge's edge. */
+body.pal-light .gd-badge.kind.k-m,body.pal-light .gd-badge.kind.k-s,body.pal-light .gd-badge.kind.k-n,body.pal-light .gd-badge.kind.k-c,body.pal-light .gd-badge.kind.k-d{color:var(--text)}
+body.pal-light .gd-badge.kind.k-m{box-shadow:inset 4px 0 0 var(--k-m)}body.pal-light .gd-badge.kind.k-s{box-shadow:inset 4px 0 0 var(--k-s)}body.pal-light .gd-badge.kind.k-n{box-shadow:inset 4px 0 0 var(--k-n)}body.pal-light .gd-badge.kind.k-c{box-shadow:inset 4px 0 0 var(--k-c)}body.pal-light .gd-badge.kind.k-d{box-shadow:inset 4px 0 0 var(--k-d)}
 body.pal-light .gch::before{background:rgba(0,0,0,.035)}
 body.pal-light .grow.sel .gch::before{background:var(--raised)}
 body.pal-light .gp .gfill::before{background:rgba(0,0,0,.05)}

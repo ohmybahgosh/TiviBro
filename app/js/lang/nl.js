@@ -4129,5 +4129,8 @@ I18n.add('nl', {
   "OK plays from here": "OK speelt vanaf hier",
   "Pick a day and time": "Kies een dag en tijd",
   "another time on this channel": "een andere tijd op deze zender",
-  "the guide has nothing before {x}": "de gids heeft niets vóór {x}"
+  "the guide has nothing before {x}": "de gids heeft niets vóór {x}",
+  "Blue picks the leagues.  Scores come from ESPN.": "Met Blue kies je de competities.  De uitslagen komen van ESPN.",
+  "None yet": "Nog geen",
+  "{n} playlists": ["{n} afspeellijst", "{n} afspeellijsten"]
 });

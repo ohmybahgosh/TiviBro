@@ -4116,5 +4116,8 @@ I18n.add('hi', {
   "OK plays from here": "OK यहाँ से चलाता है",
   "Pick a day and time": "दिन और समय चुनें",
   "another time on this channel": "इस चैनल पर कोई और समय",
-  "the guide has nothing before {x}": "गाइड में {x} से पहले कुछ नहीं है"
+  "the guide has nothing before {x}": "गाइड में {x} से पहले कुछ नहीं है",
+  "Blue picks the leagues.  Scores come from ESPN.": "Blue से लीग चुनें।  स्कोर ESPN से आते हैं।",
+  "None yet": "अभी कोई नहीं",
+  "{n} playlists": ["{n} प्लेलिस्ट", "{n} प्लेलिस्ट"]
 });

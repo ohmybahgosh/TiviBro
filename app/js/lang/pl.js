@@ -4129,5 +4129,8 @@ I18n.add('pl', {
   "OK plays from here": "OK odtwarza od tego miejsca",
   "Pick a day and time": "Wybierz dzień i godzinę",
   "another time on this channel": "inna godzina na tym kanale",
-  "the guide has nothing before {x}": "przewodnik nie ma nic przed {x}"
+  "the guide has nothing before {x}": "przewodnik nie ma nic przed {x}",
+  "Blue picks the leagues.  Scores come from ESPN.": "Blue wybiera ligi.  Wyniki pochodzą z ESPN.",
+  "None yet": "Jeszcze brak",
+  "{n} playlists": ["{n} playlista", "{n} playlisty", "{n} playlist"]
 });

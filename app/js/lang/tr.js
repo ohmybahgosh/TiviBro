@@ -4129,5 +4129,8 @@ I18n.add('tr', {
   "OK plays from here": "OK buradan oynatır",
   "Pick a day and time": "Gün ve saat seç",
   "another time on this channel": "bu kanalda başka bir saat",
-  "the guide has nothing before {x}": "rehberde {x} öncesi bir şey yok"
+  "the guide has nothing before {x}": "rehberde {x} öncesi bir şey yok",
+  "Blue picks the leagues.  Scores come from ESPN.": "Blue ile ligleri seçin.  Skorlar ESPN'den gelir.",
+  "None yet": "Henüz yok",
+  "{n} playlists": ["{n} oynatma listesi", "{n} oynatma listesi"]
 });

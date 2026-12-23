@@ -88,6 +88,7 @@ var Recordings = (function () {
     var empty = !items.length, em = $('rcEmpty');
     em.classList.toggle('hidden', !empty);
     $('rcSide').classList.toggle('hidden', empty);
+    $('viewRecordings').classList.toggle('rc-empty', empty);   // no side panel: the drive's bar keeps clear of the clock
     $('rcList').classList.toggle('hidden', empty);
     if (empty) {
       em.innerHTML = '';
