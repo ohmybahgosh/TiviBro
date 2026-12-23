@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] TiviBro speaks Finnish.**  The TV app, the web editor and the phone app are all translated.  A TV, box, phone or browser set to Finnish gets it by itself, and **Settings > Language** (Suomi) picks it on any other.
+
 ## 0.6.0 (alpha 373, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.

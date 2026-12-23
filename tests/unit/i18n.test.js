@@ -96,6 +96,12 @@ ok('say: an error by its message', I.say(e, 'pt-BR') === 'Essa lista não existe
 const ek = new Error('The server answered 404.  Check the address.'); ek.key = 'The server answered {n}.  Check the address.'; ek.vars = { n: 404 };
 ok('say: an error with a key', I.say(ek, 'es') === 'El servidor respondió 404.  Comprueba la dirección.');
 
+// Text the code puts together from pieces, which the checker can't see: a Finnish viewer met these in English.
+const fiStays = I.within('fi', () => ['Backup restored: 1 playlist.  TiviBro is restarting…', 'Backup restored from your phone: 2 playlists.  Restarting TiviBro…', 'The guide goes no further back here',
+  'English only', 'Swedish only', 'Your prefixes (0)', 'Add a group suffix…', '4 channels, 0 groups', 'From the theme', 'Your own movies and shows, from a share, a media server or cloud storage.',
+  '12.0 s, aiming for 2 s, most 34 s', '◀ ▶  Skip 30s'].filter((x) => I.t(x) === x));
+ok('fi: text put together in the code is translated', !fiStays.length, fiStays);
+
 // The web editor's and the phone app's dictionaries (service/editor/lang): placeholders kept, plural forms,
 // Spain's and Portugal's the TV's files, and the editor's copy of this file the same.
 const ED = path.join(__dirname, '../../service/editor');

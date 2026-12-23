@@ -30,7 +30,7 @@
   <a href="https://github.com/ohmybahgosh/TiviBro/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ohmybahgosh/TiviBro?include_prereleases&style=flat-square&color=33E1FF&label=release"></a>
   <a href="https://github.com/ohmybahgosh/TiviBro/releases"><img alt="Downloads" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ftivibro.app%2Fbadges%2Fdownloads.json"></a>
   <img alt="Price: free" src="https://img.shields.io/badge/price-free-3DDC97?style=flat-square">
-  <img alt="14 languages" src="https://img.shields.io/badge/languages-14-F5C842?style=flat-square">
+  <img alt="15 languages" src="https://img.shields.io/badge/languages-15-F5C842?style=flat-square">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8F9BBF?style=flat-square">
   <a href="https://github.com/tolgakurtuluss/awesome-webos"><img alt="Listed in awesome-webos" src="https://img.shields.io/badge/listed%20in-awesome--webos-fc60a8?style=flat-square"></a>
   <a href="https://ohmybahgosh.dev/tivibro/"><img alt="Project page on ohmybahgosh.dev" src="https://img.shields.io/badge/ohmybahgosh.dev-project%20page-33E1FF?style=flat-square&labelColor=141A2E"></a>
@@ -194,8 +194,8 @@ It works the other way round too, and between two boxes or two TVs.
 </td>
 <td valign="top">
 
-**🌍 In 14 languages**<br>
-<sub>🇺🇸 🇩🇪 🇪🇸 🇲🇽 🇫🇷 🇮🇹 🇳🇱 🇵🇱 🇧🇷 🇵🇹 🇷🇺 🇹🇷 🇺🇦 🇭🇷 🇮🇳 🇸🇦 on the TV, the phone and the editor.</sub>
+**🌍 In 15 languages**<br>
+<sub>🇺🇸 🇩🇪 🇪🇸 🇲🇽 🇫🇷 🇮🇹 🇳🇱 🇵🇱 🇧🇷 🇵🇹 🇷🇺 🇹🇷 🇺🇦 🇭🇷 🇫🇮 🇮🇳 🇸🇦 on the TV, the phone and the editor.</sub>
 
 </td>
 <td valign="top">

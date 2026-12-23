@@ -25,7 +25,8 @@ const STYLE = {
   ar: 'Modern Standard Arabic, plain and short, as Arabic TV and phone apps write it (readers are in Egypt, Algeria, Tunisia, the Gulf).  Western digits (0-9).  Arabic punctuation (\u060c \u061f) where a sentence needs it.  Names in Latin letters stay in Latin letters.',
   hi: 'Everyday Hindi in Devanagari, as Indian apps write it: common tech words people say in English (app, server, Wi-Fi, playlist, login) may stay as they are said, in Devanagari, rather than a formal Sanskrit word nobody uses.  Western digits (0-9).',
   hr: 'Standard Croatian (not Serbian), Latin script.',
-  uk: 'Standard Ukrainian (not Russian words), Cyrillic.'
+  uk: 'Standard Ukrainian (not Russian words), Cyrillic.',
+  fi: 'Everyday Finnish, saying "sinä", with short commands on buttons.  A name in {x} takes no case ending: reword instead ("Poista: {x}").'
 };
 // Every English text a part shows: { text: [where...] }, as its own check script finds them.
 function found(part) {

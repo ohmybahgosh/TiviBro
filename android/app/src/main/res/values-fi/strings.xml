@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_sports_name">TiviBro Urheilu</string>
+    <string name="widget_sports_description">Joukkueidesi ottelut ja tulokset suorana.  Katso ottelu televisiossa napauttamalla sitä.</string>
+    <string name="widget_remote_name">TiviBro Kaukosäädin</string>
+    <string name="widget_remote_description">TiviBron kaukosäädin aloitusnäytössäsi: nuolet, OK, äänenvoimakkuus, kanavat ja väripainikkeet.</string>
+    <string name="listen_tile">Television ääni</string>
+</resources>

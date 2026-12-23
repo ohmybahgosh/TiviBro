@@ -24,9 +24,9 @@ var I18n = (function () {
   'use strict';
   // langs:begin
   // code, name in its own language, name in English (from i18n/langs.json by scripts/i18n-langs.js)
-  var LANGS = [['en', 'English', 'English'], ['es', 'Español', 'Spanish'], ['es-ES', 'Español (España)', 'Spanish (Spain)'], ['fr', 'Français', 'French'], ['pt-BR', 'Português (Brasil)', 'Portuguese (Brazil)'], ['pt-PT', 'Português (Portugal)', 'Portuguese (Portugal)'], ['ru', 'Русский', 'Russian'], ['de', 'Deutsch', 'German'], ['it', 'Italiano', 'Italian'], ['tr', 'Türkçe', 'Turkish'], ['pl', 'Polski', 'Polish'], ['nl', 'Nederlands', 'Dutch'], ['ar', 'العربية', 'Arabic'], ['hi', 'हिन्दी', 'Hindi'], ['hr', 'Hrvatski', 'Croatian'], ['uk', 'Українська', 'Ukrainian']];
+  var LANGS = [['en', 'English', 'English'], ['es', 'Español', 'Spanish'], ['es-ES', 'Español (España)', 'Spanish (Spain)'], ['fr', 'Français', 'French'], ['pt-BR', 'Português (Brasil)', 'Portuguese (Brazil)'], ['pt-PT', 'Português (Portugal)', 'Portuguese (Portugal)'], ['ru', 'Русский', 'Russian'], ['de', 'Deutsch', 'German'], ['it', 'Italiano', 'Italian'], ['tr', 'Türkçe', 'Turkish'], ['pl', 'Polski', 'Polish'], ['nl', 'Nederlands', 'Dutch'], ['ar', 'العربية', 'Arabic'], ['hi', 'हिन्दी', 'Hindi'], ['hr', 'Hrvatski', 'Croatian'], ['uk', 'Українська', 'Ukrainian'], ['fi', 'Suomi', 'Finnish']];
   // Each one's plural rule (see plural below), and the ones made from another (variant)
-  var PLURAL = { 'en': 'one', 'es': 'one', 'es-ES': 'one', 'fr': 'fr', 'pt-BR': 'pt', 'pt-PT': 'pt', 'ru': 'ru', 'de': 'one', 'it': 'one', 'tr': 'one', 'pl': 'pl', 'nl': 'one', 'ar': 'ar', 'hi': 'fr', 'hr': 'ru', 'uk': 'ru' };
+  var PLURAL = { 'en': 'one', 'es': 'one', 'es-ES': 'one', 'fr': 'fr', 'pt-BR': 'pt', 'pt-PT': 'pt', 'ru': 'ru', 'de': 'one', 'it': 'one', 'tr': 'one', 'pl': 'pl', 'nl': 'one', 'ar': 'ar', 'hi': 'fr', 'hr': 'ru', 'uk': 'ru', 'fi': 'one' };
   var FROM = { 'es-ES': 'es', 'pt-PT': 'pt-BR' };
   // Languages TiviBro doesn't have, shown in a close one their speakers read (i18n/langs.json close)
   var CLOSE = { 'bs': 'hr', 'sr': 'hr', 'cnr': 'hr', 'sh': 'hr', 'be': 'ru', 'kk': 'ru', 'ky': 'ru', 'ca': 'es', 'gl': 'es' };

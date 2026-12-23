@@ -63,7 +63,7 @@ Yes: after 5 minutes with no button pressed (or over a paused video), the screen
 No.  Without one, movies and shows get their details from TheTVDB through TiviBro's own service.  With your own free TMDB token you can choose TMDB instead, for movies and shows on their own.  See [No TMDB token? TheTVDB](No-TMDB-token-TheTVDB).
 
 **Which languages is it in?**
-🇺🇸 English, 🇩🇪 German, 🇪🇸 🇲🇽 Spanish, 🇫🇷 French, 🇮🇹 Italian, 🇳🇱 Dutch, 🇵🇱 Polish, 🇧🇷 🇵🇹 Portuguese, 🇷🇺 Russian, 🇹🇷 Turkish, 🇺🇦 Ukrainian, 🇭🇷 Croatian, 🇮🇳 Hindi and 🇸🇦 Arabic, on the TV, the phone app and the web editor.  See [Language](Language).
+🇺🇸 English, 🇩🇪 German, 🇪🇸 🇲🇽 Spanish, 🇫🇷 French, 🇮🇹 Italian, 🇳🇱 Dutch, 🇵🇱 Polish, 🇧🇷 🇵🇹 Portuguese, 🇷🇺 Russian, 🇹🇷 Turkish, 🇺🇦 Ukrainian, 🇭🇷 Croatian, 🇫🇮 Finnish, 🇮🇳 Hindi and 🇸🇦 Arabic, on the TV, the phone app and the web editor.  See [Language](Language).
 
 **Something else?**
 Try [Troubleshooting](Troubleshooting), or open an [issue](https://github.com/ohmybahgosh/TiviBro/issues) with a copy of **Settings > System > View app log** (it hides usernames and passwords).
