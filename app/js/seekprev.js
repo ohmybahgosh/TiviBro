@@ -40,7 +40,7 @@ var SeekPrev = (function () {
   function video() { return document.getElementById('video'); }
   // Pictures for this movie?  The setting, the service, and (Automatic with Memory-safe on) no more than 1080p.
   function allowed() {
-    if (!movie || !(ok || movie.own) || setting() === 'off') return false;
+    if (!movie || movie.noPics || !(ok || movie.own) || setting() === 'off') return false;
     // The server's own small pictures (Plex) cost the TV nothing to make, 4K or not.
     if (setting() === 'auto' && lean() && !movie.own) { var v = video(); if (v && v.videoHeight > 1088) return false; }
     return true;
@@ -57,21 +57,34 @@ var SeekPrev = (function () {
     if (meta && meta.provider && typeof Library !== 'undefined' && Library.maxConn && Library.maxConn(meta.p) === 1) { Log.info('player', 'No seek previews or chapter marks: this login allows one connection'); return; }
     /* A Plex title (plexpage.js): the server's own preview pictures (meta.pics(t), a link through the helper's door)
        and Plex's chapters, so nothing reads the file a second time. */
+    var plexCh = null;
     if (meta && meta.plex) {
-      if (!meta.pics && !(meta.chapters && meta.chapters.length)) return;
-      movie = { u: meta.id, own: meta.pics || null, chapters: meta.chapters || [] };
-      if (typeof Skipper !== 'undefined') Skipper.chapters(movie.chapters);
-      if (movie.own && setting() !== 'off') fillSoon(4000);
-      return;
+      plexCh = meta.chapters || [];
+      if (meta.pics) {
+        movie = { u: meta.id, own: meta.pics, chapters: plexCh };
+        if (typeof Skipper !== 'undefined') Skipper.chapters(movie.chapters);
+        if (setting() !== 'off') fillSoon(4000);
+        return;
+      }
+      /* A server with preview pictures switched off (Bob's): the file as it plays through the helper's door gives
+         them, as My media's do.  One the server converts has no file to read: Plex's chapters, without pictures
+         (the strip showed broken pictures before, asking the frame maker for the title's id). */
+      var fu = meta.serverConvert ? '' : source(url);
+      if (!fu || !base() || typeof Convert === 'undefined') {
+        if (plexCh.length) { movie = { u: meta.id, own: null, chapters: plexCh, noPics: true }; if (typeof Skipper !== 'undefined') Skipper.chapters(plexCh); }
+        return;
+      }
     }
     var u = source(url);
     if (!u || !base() || typeof Convert === 'undefined') return;
-    movie = { u: u, ua: meta && meta.ua || '', chapters: [] };
+    movie = { u: u, ua: meta && meta.ua || '', chapters: plexCh || [] };
+    if (plexCh && typeof Skipper !== 'undefined') Skipper.chapters(plexCh);
     var m = movie;
     Convert.ensureKey().then(function (k) {
       key = k;
       // The file's chapters (marks on the bar, their names as you seek, Skip intro: skipper.js), with previews on or off.
-      fetch(base() + '/preview/' + key + '/chapters?u=' + encodeURIComponent(m.u) + (m.ua ? '&ua=' + encodeURIComponent(m.ua) : ''), { cache: 'no-store' })
+      // A Plex title has its server's already.
+      if (!plexCh) fetch(base() + '/preview/' + key + '/chapters?u=' + encodeURIComponent(m.u) + (m.ua ? '&ua=' + encodeURIComponent(m.ua) : ''), { cache: 'no-store' })
         .then(function (r) { return r.json(); }).then(function (j) { if (movie !== m) return; m.chapters = (j.chapters || []).filter(function (c) { return c.e > c.s; }); marksFor = null; if (m.chapters.length) Log.info('player', 'This file has ' + m.chapters.length + ' chapters'); if (typeof Skipper !== 'undefined') Skipper.chapters(m.chapters); }, function () {});
       if (setting() === 'off') return false;
       if (ok !== null) return ok;
@@ -283,6 +296,6 @@ var SeekPrev = (function () {
     return 0;
   }
 
-  return { start: start, stop: stop, show: show, hide: hide, get available() { return ok; }, setting: setting, chapterAt: chapterAt, get chapters() { return movie ? movie.chapters : []; },
+  return { _movie: function () { return movie; }, _allowed: allowed, start: start, stop: stop, show: show, hide: hide, get available() { return ok; }, setting: setting, chapterAt: chapterAt, get chapters() { return movie ? movie.chapters : []; },
     openChapters: openChapters, chapterKey: chapterKey, chapterStep: chapterStep, get chaptersOpen() { return !!sheet; }, _source: source };
 })();

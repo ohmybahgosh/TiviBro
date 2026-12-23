@@ -16,6 +16,17 @@ ok('the relay gives back the link inside', S._source('http://127.0.0.1:47811/x/h
 ok('the converter\'s stream gives its u=', S._source('http://127.0.0.1:47811/convert/' + 'a'.repeat(32) + '/movie.mkv?u=' + encodeURIComponent('https://cdn.example/a.mkv') + '&t=0') === 'https://cdn.example/a.mkv');
 ok('HLS gets no pictures', S._source('https://cdn.example/a/index.m3u8') === '');
 ok('setting: Automatic unless On or Off', S.setting() === 'auto');
+// Plex (Bob: a server with preview pictures off showed broken pictures in Chapters): the server's pictures when it
+// has them; else the file as it plays through the helper's door, with Plex's chapters; nothing for a converted one.
+ctx.Net.port = 47811; ctx.Net.active = true; ctx.Convert = { ensureKey: () => new Promise(() => {}) }; ctx.setTimeout = () => 0; ctx.clearTimeout = () => {};
+const pch = [{ s: 0, e: 5, t: 'Intro' }, { s: 5, e: 5026, t: 'Chapter 2' }, { s: 5026, e: 5100, t: 'Credits' }];
+S.start({ plex: true, id: 'plex:s:1', chapters: pch, pics: (t) => 'pic' + t }, 'http://127.0.0.1:47811/door/k/library/parts/7/1/file.mkv');
+ok('Plex with its own pictures: those', S._movie().own(10) === 'pic10' && S._movie().chapters.length === 3);
+S.start({ plex: true, id: 'plex:s:1', chapters: pch }, 'http://127.0.0.1:47811/door/k/library/parts/7/1/file.mkv');
+ok('Plex without them: the file through the helper, with Plex\'s chapters', S._movie().u === 'http://127.0.0.1:47811/door/k/library/parts/7/1/file.mkv' && !S._movie().own && S._movie().chapters.length === 3 && !S._movie().noPics);
+S.start({ plex: true, id: 'plex:s:1', chapters: pch, serverConvert: true }, 'http://127.0.0.1:47811/door/k/video/:/transcode/universal/start.m3u8?x=1');
+ok('converted by the server: chapters, no pictures (no broken ones)', S._movie().noPics && S._movie().chapters.length === 3 && !S._allowed());
+S.stop(); delete ctx.Convert; ctx.Net.port = 0;
 
 // Chapters as ffmpeg prints them (service/seekprev.js parseChapters), and which of them skipper.js treats as an intro.
 const SP = require('../../service/seekprev.js');

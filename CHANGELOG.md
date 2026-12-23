@@ -12,6 +12,8 @@ Pre-release: expect rough edges, and keep a backup before installing.
 
 - **[All] Tvheadend servers as playlists**: add one with its address, username and password.  Its channels come with its tags as groups, its logos and its own guide.  **Record** on a Tvheadend channel sets the recording on the server, so the TV can be off, and the server's recordings are in **Recordings** to watch, cancel or delete.  **Record every episode** on a Tvheadend channel becomes the server's own series rule, so new episodes record with TiviBro closed.  **Stream profile** in the playlist's settings can have the server convert channels to H.264, for MPEG-2 channels the TV won't play.
 
+- **[All] Plex and Jellyfin: seek previews and chapter pictures work without the server's preview pictures**: TiviBro makes them from the movie as it plays, as for your own movies.  A title the server converts shows its chapters without broken pictures.
+
 - **[All] Hiding a group or channel with the content filter no longer hides channels your provider marks adult** when **Hide adult channels** is off.
 
 - **[LG webOS] Trailers open in Bolli YouTube** (its version 0.1.406 or newer): Automatic tries it after LG's YouTube app, and **Trailers open in** lists it, even when the TV won't say which apps are installed.
