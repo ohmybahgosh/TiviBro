@@ -256,7 +256,7 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
       kpi('Boxes yesterday', y.plat ? fmt(boxesOf(y)) : '–', y.plat ? '<i>' + fmt(y.plat.android || 0) + ' Android TV, ' + fmt(y.plat.fire || 0) + ' Fire TV</i>' : '<i>counted from Dec 2026</i>', done.slice(-30).map(boxesOf), '#f5c451') +
       kpi('Installs', fmt(tot(win, 'install')), delta(tot(win, 'install'), prevN('install'), 'vs the ' + lab + ' before'), win.map(function (d) { return d.install; }), '#5b8cff') +
       kpi('Updates', fmt(tot(win, 'update')), delta(tot(win, 'update'), prevN('update'), 'vs the ' + lab + ' before'), win.map(function (d) { return d.update; }), '#33e1ff') +
-      kpi('Installed, all time', fmt(allInst), '<i>' + fmt(allInst - boxInst) + ' LG TVs, ' + fmt(boxInst) + ' boxes</i>', null) +
+      kpi('Installed, all time', fmt(allInst), '<i>' + fmt(allInst - boxInst) + ' LG TVs, ' + fmt(boxInst) + ' boxes, today included</i>', null) +
       '</div><div class="grp">Reach</div><div class="kpis">' +
       kpi('Countries', fmt(Object.keys(ccs).filter(function (k) { return k !== '?'; }).length), '<i>' + (ccDays ? 'with a TV or box, ' + lab : 'today so far') + '</i>', null) +
       kpi('Site visitors', gaW.length ? fmt(tot(gaW, 'activeUsers')) : '–', gaW.length ? delta(tot(gaW, 'activeUsers'), gaB.length === gaW.length ? tot(gaB, 'activeUsers') : null, 'daily visitors added up') : '<i>from the next daily run</i>', gaW.map(function (r) { return r.activeUsers; }), '#8b5cf6') +
@@ -267,6 +267,10 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
       '</div></section>';
 
     // Devices: how many each day, what they are, where.
+    /* These boxes add up each day's count over the last 7 days, so they were TV-days (about 1,400 for some 200 TVs a
+       day), read as more devices than were ever installed.  Shown as an average day instead (perDay). */
+    var perDay = function (o, days) { var r = {}; Object.keys(o).forEach(function (k) { r[k] = Math.round(o[k] / Math.max(1, days)); }); return r; };
+    var wDays = done.slice(-7).length;
     var wTot = {}; done.slice(-7).forEach(function (d) { Object.keys(d.webos).forEach(function (w) { add(wTot, w, d.webos[w]); }); });
     // What they run on and the boxes' Android versions, last 7 days (days counted that way only: from Dec 2026).
     var pTot = {}, aTot = {}, wk7 = done.slice(-7).filter(function (d) { return d.plat; });
@@ -276,12 +280,12 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
     var aName = function (k) { var x = k.split(':'); return (x[0] === 'fire' ? 'Fire TV' : 'Android TV') + ', Android ' + (x[1] === '?' ? '?' : x[1]); };
     h += sec('devices', 'Devices', 'each TV or box counts itself once a day') + '<div class="grid">' +
       box('Running TiviBro', 'per day; the line is the 7-day average', '<div class="cv tall"><canvas id="cActive"></canvas></div>', 'w8') +
-      box('What it runs on', wk7.length ? 'last 7 days' : '', wk7.length ? bars(sorted(pTot).map(function (r) { return [PLAT[r[0]] || r[0], r[1]]; }), true) : '<div class="empty">Counted by kind from Dec 2026.</div>', 'w4') +
+      box('What it runs on', wk7.length ? 'an average day, last 7 days' : '', wk7.length ? bars(sorted(perDay(pTot, wk7.length)).map(function (r) { return [PLAT[r[0]] || r[0], r[1]]; }), true) : '<div class="empty">Counted by kind from Dec 2026.</div>', 'w4') +
       box('Installs and updates', 'per day', '<div class="cv"><canvas id="cInst"></canvas></div>', 'w8') +
-      box('webOS', 'last 7 days', bars(sorted(wTot).map(function (r) { return [WEBOS[r[0]] || (r[0] === '?' ? 'Unknown' : 'webOS ' + r[0]), r[1]]; }), true), 'w4') +
+      box('webOS', 'an average day, last 7 days', bars(sorted(perDay(wTot, wDays)).map(function (r) { return [WEBOS[r[0]] || (r[0] === '?' ? 'Unknown' : 'webOS ' + r[0]), r[1]]; }), true), 'w4') +
       box('Countries', ccDays ? lab : 'today so far', Object.keys(ccs).length ? bars(sorted(ccs).slice(0, 15).map(function (r) { return [country(r[0]), r[1]]; }), true) :
         '<div class="empty">Countries are counted from Nov 25, 2026.</div>') +
-      box('Android TV and Fire TV', 'last 7 days', Object.keys(aTot).length ? bars(sorted(aTot).map(function (r) { return [aName(r[0]), r[1]]; }), true) : '<div class="empty">No boxes counted yet.</div>') +
+      box('Android TV and Fire TV', 'an average day, last 7 days', Object.keys(aTot).length ? bars(sorted(perDay(aTot, wk7.length)).map(function (r) { return [aName(r[0]), r[1]]; }), true) : '<div class="empty">No boxes counted yet.</div>') +
       '</div></section>';
 
     // Versions
