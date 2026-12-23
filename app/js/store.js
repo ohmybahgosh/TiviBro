@@ -400,7 +400,7 @@ var Store = (function () {
     if (!p || p._v === 3) return p;
     if (!p.epgSources) p.epgSources = p.epg ? [{ url: p.epg, offset: 0 }] : [];
     delete p.epg;
-    if (p.providerEpg == null) p.providerEpg = p.type === 'm3u' ? 'xmltv' : 'short';   // short | xmltv | off
+    if (p.providerEpg == null) p.providerEpg = p.type === 'm3u' || p.type === 'tvh' ? 'xmltv' : 'short';   // short | xmltv | off
     if (p.epgOffset == null) p.epgOffset = +settings.epgOffset || 0;                     // provider guide offset, minutes
     if (p.plRefresh == null) p.plRefresh = +settings.cacheHours || 12;                   // hours, 0 = manual, -1 = every start
     if (p.epgRefresh == null) p.epgRefresh = +settings.epgHours || 12;

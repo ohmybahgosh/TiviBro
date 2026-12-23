@@ -4178,5 +4178,12 @@ I18n.add('ru', {
   "3 hours at a time": "По 3 часа",
   "Catch-up without a guide plays": "Архив без телегида",
   "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "На канале без передач в телегиде архив запрашивается у провайдера частями такой длины.  Чем длиннее часть, тем меньше переходов посреди передачи, где могут теряться несколько секунд.",
-  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Приложение, в котором открывается трейлер с YouTube.  Автоматически: то, что приставка выбирает для ссылок YouTube."
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Приложение, в котором открывается трейлер с YouTube.  Автоматически: то, что приставка выбирает для ссылок YouTube.",
+  "Enter the Tvheadend server's address, like 192.168.1.20.": "Введите адрес сервера Tvheadend, например 192.168.1.20.",
+  "On the Tvheadend server": "На сервере Tvheadend",
+  "Server address": "Адрес сервера",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Адрес сервера Tvheadend, например 192.168.1.20 (порт 9981 добавится, если его не указать), и пользователь с правом на просмотр.  Каналы, теги как группы, логотипы и телегид берутся с сервера.",
+  "The Tvheadend server's own guide, the whole of it.": "Собственный телегид сервера Tvheadend, целиком.",
+  "Tvheadend will record \"{x}\"": "Tvheadend запишет «{x}»",
+  "{t}, on the Tvheadend server": "{t}, на сервере Tvheadend"
 });

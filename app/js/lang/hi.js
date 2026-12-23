@@ -4098,5 +4098,12 @@ I18n.add('hi', {
   "3 hours at a time": "एक बार में 3 घंटे",
   "Catch-up without a guide plays": "बिना गाइड के कैच-अप चलाता है",
   "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "जिस चैनल के गाइड में कोई कार्यक्रम नहीं है, उस पर कैच-अप आपके प्रदाता से इतनी लंबाई के टुकड़ों में माँगा जाता है।  लंबा टुकड़ा यानी किसी शो के बीच में कम बदलाव, जहाँ कुछ सेकंड छूट सकते हैं।",
-  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "वह ऐप जो YouTube से ट्रेलर चलाता है।  स्वचालित में बॉक्स YouTube लिंक के लिए अपनी पसंद का ऐप इस्तेमाल करता है।"
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "वह ऐप जो YouTube से ट्रेलर चलाता है।  स्वचालित में बॉक्स YouTube लिंक के लिए अपनी पसंद का ऐप इस्तेमाल करता है।",
+  "Enter the Tvheadend server's address, like 192.168.1.20.": "Tvheadend सर्वर का पता डालें, जैसे 192.168.1.20.",
+  "On the Tvheadend server": "Tvheadend सर्वर पर",
+  "Server address": "सर्वर का पता",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Tvheadend सर्वर का पता, जैसे 192.168.1.20 (पोर्ट न लिखें तो 9981 जुड़ जाता है), और ऐसा यूज़र जिसे स्ट्रीम करने की अनुमति हो।  चैनल, ग्रुप के रूप में टैग, लोगो और गाइड सर्वर से आते हैं।",
+  "The Tvheadend server's own guide, the whole of it.": "Tvheadend सर्वर की अपनी पूरी गाइड।",
+  "Tvheadend will record \"{x}\"": "Tvheadend \"{x}\" रिकॉर्ड करेगा",
+  "{t}, on the Tvheadend server": "{t}, Tvheadend सर्वर पर"
 });

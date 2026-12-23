@@ -4098,5 +4098,12 @@ I18n.add('ar', {
   "3 hours at a time": "3 ساعات في كل مرة",
   "Catch-up without a guide plays": "إعادة المشاهدة دون دليل تعرض",
   "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "في قناة لا برامج لها في الدليل، تُطلب إعادة المشاهدة من مزوّدك على أجزاء بهذا الطول.  الجزء الأطول يعني انتقالات أقل في منتصف البرنامج، حيث قد تضيع بضع ثوانٍ.",
-  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "التطبيق الذي يعرض إعلانًا من YouTube.  التلقائي يستخدم اختيار الجهاز نفسه لروابط YouTube."
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "التطبيق الذي يعرض إعلانًا من YouTube.  التلقائي يستخدم اختيار الجهاز نفسه لروابط YouTube.",
+  "Enter the Tvheadend server's address, like 192.168.1.20.": "أدخل عنوان خادم Tvheadend، مثل 192.168.1.20.",
+  "On the Tvheadend server": "على خادم Tvheadend",
+  "Server address": "عنوان الخادم",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "عنوان خادم Tvheadend، مثل 192.168.1.20 (يُضاف المنفذ 9981 إذا لم تكتبه)، ومستخدم مسموح له بالبث.  القنوات، والوسوم كمجموعات، والشعارات، والدليل تأتي من الخادم.",
+  "The Tvheadend server's own guide, the whole of it.": "دليل خادم Tvheadend نفسه، كاملاً.",
+  "Tvheadend will record \"{x}\"": "سيسجّل Tvheadend \"{x}\"",
+  "{t}, on the Tvheadend server": "{t}، على خادم Tvheadend"
 });

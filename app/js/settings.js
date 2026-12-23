@@ -1373,7 +1373,7 @@ var Settings = (function () {
       var p = Store.normalize(raw), active = p.id === s.active, part = !active && L.partOf(p.id);
       var use = active ? (multi && L.main ? 'first, ' + L.main.channels.length + ' channels' : 'in use, ' + L.count() + ' channels') : part ? 'on, ' + part.channels.length + ' channels' : '';
       var down = notResponding(p);
-      out.push(page(I18n.raw(p.name || (p.type === 'xtream' ? p.user : 'M3U')), [p.off ? 'Off' : '', down ? 'Not responding' : '', Store.expiry(p), p.type === 'xtream' ? 'Xtream Codes' : p.type === 'stalker' ? 'Stalker portal' : 'M3U playlist', use].filter(Boolean).join('   '),
+      out.push(page(I18n.raw(p.name || (p.type === 'xtream' ? p.user : 'M3U')), [p.off ? 'Off' : '', down ? 'Not responding' : '', Store.expiry(p), p.type === 'xtream' ? 'Xtream Codes' : p.type === 'stalker' ? 'Stalker portal' : p.type === 'tvh' ? 'Tvheadend server' : 'M3U playlist', use].filter(Boolean).join('   '),
         p.name ? I18n.raw(p.name) : 'Playlist', function () { return playlistPage(p); }));
       // Not responding: marked in red, with its delete right under it (discussion #36).
       if (down) {
@@ -1581,7 +1581,7 @@ var Settings = (function () {
        web editor (a TV has no files to pick); the phone gets its address (pref) for adding another file. */
     var conn = phoneDoes('edit-playlist', file
       ? action('Playlist file', 'Sent from a phone or computer.  To replace it or add another file to it: the phone app (this page) or the web editor (Playlists > Edit).', function () { U.toast('Replace it or add another file from the phone app or the web editor.'); }, function () { return T('A file on this TV'); })
-      : action('Connection', xc ? 'Server, username and password' : stk ? 'Portal address and MAC address' : 'Playlist address', function () { App.setup(p.id); }, function () { return xc ? p.server : stk ? p.portal : p.m3u; }));
+      : action('Connection', xc || p.type === 'tvh' ? 'Server, username and password' : stk ? 'Portal address and MAC address' : 'Playlist address', function () { App.setup(p.id); }, function () { return xc || p.type === 'tvh' ? p.server : stk ? p.portal : p.m3u; }));
     conn.sid = p.id; conn.ptype = file ? 'file' : p.type; if (file) conn.pref = p.m3u;
     out.push(conn);
     /* A Stalker portal's Box model (discussion #248): the MAG box TiviBro says it is.  Automatic tries the common
@@ -1662,8 +1662,10 @@ var Settings = (function () {
     var out = [], active = p.id === S().active, xc = p.type === 'xtream';
     var inUse = active || L.otherIds().indexOf(p.id) >= 0, mine = L.dataOf(active ? '' : p.id).channels;
     var stk = p.type === 'stalker';
-    out.push(choice('Provider guide', xc ? 'Per channel is light and loads as you browse.  The full file also enables guide search and manual assignment.' : stk ? 'The portal\'s own guide, per channel as you browse.  Your guide sources and the public guide fill in the rest.' : 'The guide address inside the playlist, if it has one.',
-      xc ? ['short', 'xmltv', 'off'] : stk ? ['short', 'off'] : ['xmltv', 'off'], xc ? ['Per channel', 'Full XMLTV file', 'Off'] : stk ? ['Per channel', 'Off'] : ['From playlist', 'Off'],
+    /* A Tvheadend server's guide is its own XMLTV (tvh.js /tvh/xmltv): From the server, or off. */
+    var tvhP = p.type === 'tvh';
+    out.push(choice('Provider guide', tvhP ? T('The Tvheadend server\'s own guide, the whole of it.') : xc ? 'Per channel is light and loads as you browse.  The full file also enables guide search and manual assignment.' : stk ? 'The portal\'s own guide, per channel as you browse.  Your guide sources and the public guide fill in the rest.' : 'The guide address inside the playlist, if it has one.',
+      xc ? ['short', 'xmltv', 'off'] : stk ? ['short', 'off'] : ['xmltv', 'off'], xc ? ['Per channel', 'Full XMLTV file', 'Off'] : stk ? ['Per channel', 'Off'] : tvhP ? ['From the server', 'Off'] : ['From playlist', 'Off'],
       function () { return p.providerEpg; }, function (v) { p.providerEpg = v; persist(p, true); build(); }));
     var offs = [], offl = [];
     for (var m = -720; m <= 720; m += 30) { offs.push(m); offl.push((m > 0 ? '+' : m < 0 ? '-' : '') + Math.floor(Math.abs(m) / 60) + ':' + U.pad(Math.abs(m) % 60)); }

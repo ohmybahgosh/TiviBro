@@ -4098,5 +4098,12 @@ I18n.add('hr', {
   "3 hours at a time": "3 sata odjednom",
   "Catch-up without a guide plays": "Gledanje unatrag bez vodiča reproducira",
   "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Na kanalu bez emisija u vodiču gledanje unatrag traži se od pružatelja u dijelovima ove duljine.  Dulji dio znači manje prijelaza usred emisije, gdje se može izgubiti nekoliko sekundi.",
-  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Aplikacija koja reproducira trailer s YouTubea.  Automatski koristi ono što uređaj sam bira za YouTube poveznice."
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Aplikacija koja reproducira trailer s YouTubea.  Automatski koristi ono što uređaj sam bira za YouTube poveznice.",
+  "Enter the Tvheadend server's address, like 192.168.1.20.": "Upiši adresu Tvheadend poslužitelja, npr. 192.168.1.20.",
+  "On the Tvheadend server": "Na Tvheadend poslužitelju",
+  "Server address": "Adresa poslužitelja",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Adresa Tvheadend poslužitelja, npr. 192.168.1.20 (port 9981 se dodaje ako ga izostaviš), i korisnik kojem je dopušteno streamanje.  Kanali, oznake kao grupe, logotipi i vodič dolaze s poslužitelja.",
+  "The Tvheadend server's own guide, the whole of it.": "Vlastiti vodič Tvheadend poslužitelja, cijeli.",
+  "Tvheadend will record \"{x}\"": "Tvheadend će snimiti \"{x}\"",
+  "{t}, on the Tvheadend server": "{t}, na Tvheadend poslužitelju"
 });

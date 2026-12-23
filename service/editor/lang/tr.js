@@ -2505,5 +2505,10 @@ I18n.add('tr', {
   "Use the provider's": "Sağlayıcınınkini kullan",
   "Use the provider's logo": "Sağlayıcının logosunu kullan",
   "Your own logo": "Kendi logonuz",
-  "Schedule from FIS": "FIS takvimi"
+  "Schedule from FIS": "FIS takvimi",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Tvheadend sunucusunun adresi, örneğin 192.168.1.20 (yazmazsanız 9981 portu eklenir), ve yayın izni olan bir kullanıcı.  Kanallar, grup olarak etiketler, logolar ve rehber sunucudan gelir.",
+  "Tvheadend": "Tvheadend",
+  "Tvheadend server": "Tvheadend sunucusu",
+  "Tvheadend server (address, username, password)": "Tvheadend sunucusu (adres, kullanıcı adı, şifre)",
+  "Server address": "Sunucu adresi"
 });

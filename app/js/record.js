@@ -76,8 +76,46 @@ var Record = (function () {
   function guideMeta(ch, p) { try { var m = typeof Movies !== 'undefined' && Movies.of ? Movies.of(ch, p) : null; return m ? lite(m) : null; } catch (e) { return null; } }
   function logo(ch) { try { return Views.logoOf(ch) || ''; } catch (e) { return ''; } }
   function sig(recs) { return recs.map(function (r) { return r.id + r.status + r.end; }).join(); }
+  /* ---------- Tvheadend's own recordings (service/tvh.js, discussion #509) ----------
+     A channel of a Tvheadend playlist records on the server, so the TV can be off: Record sets the server's timer,
+     and the server's scheduled, finished and failed recordings join the list here, each id "tvh:<playlist>:<uuid>",
+     where 'tvh'.  Watching, stopping and deleting go to the server too. */
+  function tvhPls() { return (Store.settings.playlists || []).filter(function (p) { return p.type === 'tvh' && !p.off; }); }
+  function isTvh(ch) { return !!(ch && ch.url && ch.url.indexOf('tvh:') === 0); }
+  function tvhAsk(pl, body) {
+    body.tvh = Source.tvh(pl);
+    return Net.ctlFetch(base() + '/tvh/dvr', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
+  }
+  function tvhOf(id) { var m = /^tvh:([^:]+):([a-f0-9]{32})$/i.exec(String(id || '')); return m ? { pl: Store.byId ? Store.byId(m[1]) : null, uuid: m[2] } : null; }
+  // The server's recordings, in the shape of the helper's own (service/record.js pub), the channel found by its uuid.
+  function tvhRecs() {
+    var pls = tvhPls();
+    if (!pls.length || !base()) return Promise.resolve([]);
+    return Promise.all(pls.map(function (pl) {
+      return tvhAsk(pl, { op: 'list' }).then(function (j) {
+        return (j.items || []).map(function (x) {
+          var c = ((L.data && L.data.channels) || []).filter(function (k) { return k.url === 'tvh:' + x.chId; })[0] || null;
+          return { id: 'tvh:' + pl.id + ':' + x.id, title: x.t + (x.sub ? ': ' + x.sub : ''), channel: c ? L.name(c) : x.ch, key: c ? c.k : '', start: x.s, end: x.e, status: x.st,
+            bytes: x.size || (x.st === 'done' ? 1 : 0), dur: Math.max(0, Math.round((Math.min(x.e, Date.now()) - x.s) / 1000)), startedAt: x.st === 'recording' || x.st === 'done' ? x.s : 0,
+            kind: 'ts', error: x.st === 'failed' ? x.err : '', desc: x.desc, where: 'tvh', logo: c ? logo(c) : '', parts: 0 };
+        });
+      }, function (e) { Log.warn('record', 'Tvheadend recordings: ' + (e && e.message || e)); return []; });
+    })).then(function (all) { return [].concat.apply([], all); });
+  }
+  function tvhAdd(ch, p, s, e, q) {
+    var pl = Store.plOf(ch);
+    return tvhAsk(pl, { op: 'add', ch: ch.url.slice(4), s: s, e: e, t: p && p.t || L.name(ch), desc: descOf(ch, p) }).then(function () {
+      if (!q) U.toast(T('Tvheadend will record "{x}"', { x: p && p.t || L.name(ch) }), 4000);
+      Log.info('record', 'Tvheadend timer for ' + L.name(ch) + ' ' + U.hhmm(s) + ' to ' + U.hhmm(e) + (q ? ' (from the phone app)' : ''));
+      return list();
+    }, fail(q, true));
+  }
+
   function list() {
-    return api('/record/list').then(function (j) {
+    return Promise.all([api('/record/list'), tvhRecs()]).then(function (two) {
+      var j = two[0];
+      j.recs = (j.recs || []).concat(two[1]);
       var was = sig(last.recs), had = shown();
       last = { recs: j.recs || [], at: Date.now() }; rules = j.rules || []; space = j.drive || null; drive = !!space; parts = j.drives || []; pick = j.pick || ''; pauseHere = !!j.pauseHere; pauseShare = !!j.pauseShare; share = j.target || null;
       // The guide marks what's recording, so it's redrawn when that changes.
@@ -96,7 +134,7 @@ var Record = (function () {
     });
   }
   // In the side menu once there's a drive to record to, or recordings to watch.
-  function shown() { return drive || !!share || last.recs.length > 0; }
+  function shown() { return drive || !!share || last.recs.length > 0 || tvhPls().length > 0; }
   function explain(e) {
     if (e && e.code === 'nodrive') return 'Plug a USB drive into the TV to record to, or choose a network share in Settings > Recording and live pause.  TiviBro keeps recordings in a "TiviBro Recordings" folder.';
     return 'Recording didn\'t start: ' + (e && e.message || 'no answer from the helper');
@@ -108,6 +146,7 @@ var Record = (function () {
   /* Now, until the programme ends (with a few minutes after), or for an hour when the guide says nothing. */
   function now(ch, p, q) {
     var end = p && p.e > Date.now() ? p.e + padA() : Date.now() + 60 * 60000;
+    if (isTvh(ch)) return tvhAdd(ch, p, Date.now(), p && p.e > Date.now() ? p.e : end, q);   // the server adds its own minutes either side
     var u = recUrls(ch);
     return api('/record/start', { dest: dest(), url: u.url, alt: u.alt, key: ch.k, logo: logo(ch), desc: descOf(ch, p), ep: p && p.ep || '', title: p && p.t || L.name(ch), channel: L.name(ch), end: end }).then(function (r) {
       if (!q) U.toast(T('Recording "{x}" until {t}', { x: r.title, t: U.hhmm(end) }), 4000);
@@ -117,6 +156,7 @@ var Record = (function () {
     }, fail(q, true));
   }
   function schedule(ch, p, q) {
+    if (isTvh(ch)) return tvhAdd(ch, p, p.s, p.e, q);
     var u = recUrls(ch);
     return api('/record/schedule', { dest: dest(), url: u.url, alt: u.alt, key: ch.k, logo: logo(ch), desc: descOf(ch, p), ep: p.ep || '', title: p.t || L.name(ch), channel: L.name(ch), start: p.s - padB(), end: p.e + padA() }).then(function (r) {
       if (!q) U.toast(T('Will record "{x}" at {t}', { x: r.title, t: U.hhmm(p.s) }), 4000);
@@ -127,6 +167,11 @@ var Record = (function () {
   /* For a recording rule (recrules.js): exactly start to end (the rule's sweep has already added the minutes either
      side for a programme), with the rule's id and the episode it is.  The list isn't asked again for each one. */
   function scheduleRaw(ch, o) {
+    // A Tvheadend channel: the rule's showing becomes a server timer, unless the server has one for it already.
+    if (isTvh(ch)) {
+      if (last.recs.some(function (r) { return r.where === 'tvh' && r.key === ch.k && Math.abs(r.start - o.start) < 30 * 60000; })) return Promise.resolve({});
+      return tvhAsk(Store.plOf(ch), { op: 'add', ch: ch.url.slice(4), s: o.start, e: o.end, t: o.title || L.name(ch), desc: o.desc || '' });
+    }
     var u = recUrls(ch);
     return api('/record/schedule', { dest: dest(), url: u.url, alt: u.alt, key: ch.k, logo: logo(ch), desc: o.desc || '', ep: o.ep || '', title: o.title || L.name(ch), channel: L.name(ch), start: o.start, end: o.end, rule: o.rule || '', epk: o.epk || '' });
   }
@@ -164,19 +209,19 @@ var Record = (function () {
     var on = last.recs.filter(function (r) { return runningNow(r, now) && samePl(ch, r); });
     return on.length >= max ? { max: max, recs: on } : null;
   }
-  function stop(id, q) { return api('/record/stop', { id: id }).then(list, fail(q)); }
+  function stop(id, q) { var t = tvhOf(id); if (t) return tvhAsk(t.pl, { op: 'stop', id: t.uuid }).then(list, fail(q)); return api('/record/stop', { id: id }).then(list, fail(q)); }
   // A download that failed or was cancelled, again from the start, where downloads go now (discussion #36).
   function retry(id, q) { return api('/record/retry', { id: id, dest: dest() }).then(list, fail(q)); }
   /* Convert to MP4 (service/record.js): one file with TMDB's details inside, for Plex and Apple TV; MKV when MP4
      can't hold the channel's sound or picture.  Runs on the TV in the background. */
-  function canConvert(r) { return r.status === 'done' && r.bytes > 0 && !(r.conv && (r.conv.running || r.conv.done)) && (r.kind === 'ts' || r.kind === '' || (r.kind === 'mp4' && r.parts === 1)); }
+  function canConvert(r) { return r.where !== 'tvh' && r.status === 'done' && r.bytes > 0 && !(r.conv && (r.conv.running || r.conv.done)) && (r.kind === 'ts' || r.kind === '' || (r.kind === 'mp4' && r.parts === 1)); }
   function convert(id, q) {
     return api('/record/convert', { id: id }).then(function () {
       if (!q) U.toast(T('Converting to MP4.  It carries on in the background; the recording plays as it was meanwhile.'), 5000);
       return list();
     }, function (e) { if (q) throw e; U.toast(T('Couldn\'t convert: {x}', { x: e && e.message || '' }), 6000); return list(); });
   }
-  function remove(id, q) { forget(id); return api('/record/delete', { id: id }).then(list, fail(q)); }
+  function remove(id, q) { forget(id); var t = tvhOf(id); if (t) return tvhAsk(t.pl, { op: 'remove', id: t.uuid }).then(list, fail(q)); return api('/record/delete', { id: id }).then(list, fail(q)); }
 
   // What the guide knows: is this programme being recorded or due to be?
   function of(ch, p) {
@@ -198,6 +243,8 @@ var Record = (function () {
     if (!base()) return null;
     var now0 = Date.now(), r = of(ch, p);
     if (r) return { label: r.status === 'recording' ? 'Stop recording' : 'Cancel recording', icon: 'stop', sub: r.status === 'recording' ? T('since {t}', { t: U.hhmm(r.startedAt || r.start) }) : U.hhmm(r.start), action: function () { stop(r.id); } };
+    // A Tvheadend channel: the server records it (no drive, no connection limit on the TV's side).
+    if (isTvh(ch) && p && p.e > now0) return { label: 'Record', icon: 'rec', sub: T('{t}, on the Tvheadend server', { t: U.hhmm(Math.max(p.s, now0)) }), action: function () { if (p.s > now0) schedule(ch, p); else now(ch, p); } };
     if (p && p.e > now0 && p.s > now0) return { label: 'Record', icon: 'rec', sub: onBox() ? U.hhmm(p.s) : T('{t}, to a USB drive', { t: U.hhmm(p.s) }), action: function () { guard(ch, p.s - padB(), p.e + padA(), function () { schedule(ch, p); }); } };
     if (p && p.s <= now0 && p.e > now0) return { label: 'Record', icon: 'rec', sub: T('from now until {t}', { t: U.hhmm(p.e) }), action: function () { guard(ch, Date.now(), p.e + padA(), function () { now(ch, p); }); } };
     return null;
@@ -222,7 +269,7 @@ var Record = (function () {
         var st = STATUS[r.status] || r.status;
         var sub = [whenOf(r), r.channel !== r.title ? r.channel : '', r.bytes ? sizeOf(r.bytes) : '', st, r.error && r.status !== 'done' ? r.error : ''].filter(Boolean).join('  ·  ');
         return { label: r.title, icon: r.status === 'recording' ? 'rec' : r.status === 'scheduled' ? 'history' : 'play', sub: sub, action: function () { options(r); } };
-      }), null, { sub: onBox() ? T('On the box, in "TiviBro Recordings"') : T('On the USB drive, in "TiviBro Recordings"') });
+      }), null, { sub: !drive && !share && tvhPls().length ? T('On the Tvheadend server') : onBox() ? T('On the box, in "TiviBro Recordings"') : T('On the USB drive, in "TiviBro Recordings"') });
     }, function (e) { U.toast(T(explain(e)), 6000); });
   }
   function options(r) {
@@ -249,7 +296,7 @@ var Record = (function () {
     // Recording to a WebDAV share: its first part (10 minutes) has to be up there before it can be watched.  A Windows
     // share is read as it's written, so it plays at once.
     if (r.status === 'recording' && r.where === 'share' && r.net !== 'smb' && !(r.parts > 1)) { U.toast(T('On a network share, a recording can be watched once its first 10 minutes are up there.  Yellow goes to the channel live.'), 6000); return; }
-    var url = base() + '/record/file/' + r.id + '/rec.' + (r.kind === 'mp4' || r.kind === 'mkv' ? r.kind : 'ts');
+    var tv = tvhOf(r.id), url = tv && tv.pl ? Source.tvhBase() + 'rec/' + tv.uuid + '.ts?tvh=' + Source.tvh(tv.pl) : base() + '/record/file/' + r.id + '/rec.' + (r.kind === 'mp4' || r.kind === 'mkv' ? r.kind : 'ts');
     var p0 = posOf(r.id), at = fromAt != null ? Math.max(0, fromAt) : !fromStart && p0 && p0.t > 30 && (!r.dur || !(U.isWatchedAt || function (p, d) { return d > 0 && (p >= d * 0.9 || p > d - 60); })(p0.t, r.dur)) ? p0.t : 0;
     if (at && fromAt == null) U.toast(T('Resuming at {t}', { t: hms(at) }), 2500);
     watching = r.id;
@@ -310,6 +357,7 @@ var Record = (function () {
   // Subtitle files on a USB drive (subs.js Load a subtitle file): 'browse' { path } or 'get' { path, lang }.
   function subs(op, body) { return api('/record/subs/' + (op === 'get' ? 'get' : 'browse'), body || {}); }
   return { get recs() { return last.recs; }, formatInfo: formatInfo, format: format, download: download, retry: retry, saveCatchup: saveCatchup, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
+    tvh: function () { return tvhPls().length > 0; }, isTvh: isTvh,
     scheduleRaw: scheduleRaw, ruleOp: ruleOp, limitOf: limitOf, overlapping: overlapping, guard: guard, padB: padB, padA: padA, get rules() { return rules; },
     get recs() { return last.recs; } };
 })();

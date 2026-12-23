@@ -135,6 +135,11 @@ var App = (function () {
         linkNote = U.el('div', 'net linknote'); setupEl.appendChild(linkNote); showLink();
       }
       else if (p.type === 'xtream') { row('Server', 'server', 'url'); row('Username', 'user'); row('Password', 'pass', 'password'); }
+      else if (p.type === 'tvh') {
+        // A Tvheadend server on the home network (discussion #509): its address, and a user allowed to stream.
+        row(I18n.t('Server address'), 'server', 'url'); row('Username', 'user'); row('Password', 'pass', 'password');
+        setupEl.appendChild(U.el('div', 'net', I18n.t('The Tvheadend server\'s address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.')));
+      }
       else if (p.type === 'stalker') {
         // A Stalker (Ministra) portal: the address a MAG box is given and the MAC the provider registered.
         row('Portal address', 'portal', 'url'); row('MAC address', 'mac');
@@ -249,7 +254,7 @@ var App = (function () {
     }
 
     /* Full link: what TiviBro found in it, as you type or paste. */
-    var TYPES = { link: 'Full link (paste from your provider)', xtream: 'Xtream Codes', m3u: 'M3U playlist', stalker: 'Stalker portal (MAC address)' };
+    var TYPES = { link: 'Full link (paste from your provider)', xtream: 'Xtream Codes', m3u: 'M3U playlist', stalker: 'Stalker portal (MAC address)', tvh: 'Tvheadend server' };
     var linkNote = null;
     function host(u) { var m = /^https?:\/\/([^\/?#]+)/i.exec(u || ''); return m ? m[1] : u; }
     function showLink() {
@@ -275,7 +280,7 @@ var App = (function () {
     }
     // ◀ ▶ on Box model: Automatic, then each MAG box (Settings.BOX_MODELS), round.
     function nextModel(d) { var l = Settings.BOX_MODELS, i = l.indexOf(p.model || ''); p.model = l[(Math.max(i, 0) + (d || 1) + l.length) % l.length]; if (!p.model) delete p.model; render(); }
-    function nextType(d) { var order = editing ? ['xtream', 'm3u', 'stalker'] : ['link', 'xtream', 'm3u', 'stalker']; p.type = order[(order.indexOf(p.type) + (d || 1) + order.length) % order.length]; render(); }
+    function nextType(d) { var order = editing ? ['xtream', 'm3u', 'stalker', 'tvh'] : ['link', 'xtream', 'm3u', 'stalker', 'tvh']; p.type = order[(order.indexOf(p.type) + (d || 1) + order.length) % order.length]; render(); }
     function current() {
       var t = Object.assign({}, p);
       ['server', 'user', 'pass', 'm3u', 'portal', 'mac', 'sn', 'id1', 'id2'].forEach(function (k) { if (t[k]) t[k] = String(t[k]).trim(); });
@@ -301,13 +306,16 @@ var App = (function () {
       if (!useLink()) return;
       msg.className = 'msg'; msg.textContent = 'Connecting…';
       var test = Object.assign({}, p);
-      if (!test.name) test.name = test.type === 'xtream' ? (test.user || 'Xtream') : test.type === 'stalker' ? 'Stalker portal' : 'M3U playlist';
+      if (!test.name) test.name = test.type === 'xtream' ? (test.user || 'Xtream') : test.type === 'stalker' ? 'Stalker portal' : test.type === 'tvh' ? 'Tvheadend' : 'M3U playlist';
       if (test.guide && test.guide.trim()) test.epgSources = [{ url: test.guide.trim(), offset: 0 }];
       delete test.guide;
       ['server', 'user', 'pass', 'm3u', 'portal', 'mac', 'sn', 'id1', 'id2'].forEach(function (k) { if (test[k]) test[k] = String(test[k]).trim(); });
       if (test.type === 'stalker' && !(/^https?:\/\//i.test(test.portal || '') && Source.stalkerMac(test.mac))) { msg.className = 'msg err'; msg.textContent = 'Enter the portal address (starting with http) and the MAC address, like 00:1A:79:12:34:56.'; return; }
       if (test.type === 'stalker') test.mac = Source.stalkerMac(test.mac);
       if (test.type === 'xtream' && !(test.server && ((test.user && test.pass) || Source.credsFromLink(test.server)))) { msg.className = 'msg err'; msg.textContent = 'Enter the server, username and password.'; return; }
+      if (test.type === 'tvh' && !test.server) { msg.className = 'msg err'; msg.textContent = I18n.t('Enter the Tvheadend server\'s address, like 192.168.1.20.'); return; }
+      // Tvheadend's guide is its own (/xmltv/channels through the helper), read as a provider's full guide.
+      if (test.type === 'tvh') test.providerEpg = 'xmltv';
       if (test.type === 'm3u' && !test.m3u) { msg.className = 'msg err'; msg.textContent = 'Enter the playlist address.'; return; }
       if (!test.id) test.id = 'p' + Date.now().toString(36);
       Source.load(test).then(function (data) {

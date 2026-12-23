@@ -2505,5 +2505,10 @@ I18n.add('de', {
   "Use the provider's": "Das des Anbieters",
   "Use the provider's logo": "Logo des Anbieters verwenden",
   "Your own logo": "Dein eigenes Logo",
-  "Schedule from FIS": "Kalender der FIS"
+  "Schedule from FIS": "Kalender der FIS",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Die Adresse des Tvheadend-Servers, z. B. 192.168.1.20 (Port 9981 wird ergänzt, wenn du ihn weglässt), und ein Benutzer, der streamen darf.  Sender, Tags als Gruppen, Logos und der Guide kommen vom Server.",
+  "Tvheadend": "Tvheadend",
+  "Tvheadend server": "Tvheadend-Server",
+  "Tvheadend server (address, username, password)": "Tvheadend-Server (Adresse, Benutzername, Passwort)",
+  "Server address": "Serveradresse"
 });

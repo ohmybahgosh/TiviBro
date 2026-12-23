@@ -2505,5 +2505,10 @@ I18n.add('ar', {
   "Use the provider's": "استخدام شعار المزوّد",
   "Use the provider's logo": "استخدام شعار المزوّد الأصلي",
   "Your own logo": "شعارك الخاص",
-  "Schedule from FIS": "الجدول من FIS"
+  "Schedule from FIS": "الجدول من FIS",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "عنوان خادم Tvheadend، مثل 192.168.1.20 (يُضاف المنفذ 9981 إذا لم تكتبه)، ومستخدم مسموح له بالبث.  القنوات، والوسوم كمجموعات، والشعارات، والدليل تأتي من الخادم.",
+  "Tvheadend": "Tvheadend",
+  "Tvheadend server": "خادم Tvheadend",
+  "Tvheadend server (address, username, password)": "خادم Tvheadend (العنوان، اسم المستخدم، كلمة المرور)",
+  "Server address": "عنوان الخادم"
 });

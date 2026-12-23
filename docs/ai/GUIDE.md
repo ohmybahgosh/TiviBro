@@ -12,7 +12,7 @@ The rest of this page is written to the assistant.
 
 ## What TiviBro is
 
-A free, open-source IPTV player for LG webOS TVs, built to feel like TiviMate and go further.  People bring their own Xtream Codes, M3U (with an XMLTV guide) or Stalker portal subscription; TiviBro provides no channels, streams or playlists.
+A free, open-source IPTV player for LG webOS TVs, built to feel like TiviMate and go further.  People bring their own Xtream Codes, M3U (with an XMLTV guide) or Stalker portal subscription, or their own Tvheadend server; TiviBro provides no channels, streams or playlists.
 
 Five parts live in this repository:
 
@@ -80,6 +80,7 @@ Three ways in, all documented and kept stable.  Extend them rather than adding n
 | Add a quick menu button | `QP_BUTTONS` and `qpActions()` in `app/js/views.js` |
 | Change the guide | `app/js/epg.js` (app side, worker), `service/guide.js` (helper side for big guides): keep the two matching rules in step |
 | Change channel loading or a provider format | `app/js/source.js` (Xtream Codes and M3U into one compact channel shape) |
+| Change Tvheadend playlists | `service/tvh.js` (Digest login, channels with tags as groups, `/tvh/play`, `/tvh/rec`, `/tvh/img`, `/tvh/xmltv` and the server's DVR at `/tvh/dvr`), `loadTvh` in `app/js/source.js`, and the Tvheadend part of `app/js/record.js` (Record sets a server timer; the server's recordings join `Record.recs` with ids `tvh:<playlist>:<uuid>`).  Tests: `tests/unit/tvh.test.js`, `tests/soak/tvheadend.js`, mock `tests/mock/mock_tvh.js` |
 | Change what a channel or group name shows | `app/js/names.js` (rules) or `Library` overlays (`app/js/library.js`) |
 | Change Movies and Shows | `app/js/vod.js` (lists, languages, categories, playback; `provTitle()` turns provider names like "Title \| 1993 \| TR-ENG" into a title and year for TMDB, Trakt and trailers; `byCategory()` reads one category at a time when a provider cuts off the whole list), `service/vod.js` (the helper slims big lists) |
 | Change Watch from the start | `app/js/fromstart.js`: a movie on a live channel looked up in Plex, Jellyfin and the provider's movies, offered on Yellow and in the channel and guide menus, one row per copy, best quality first |

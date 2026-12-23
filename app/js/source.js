@@ -309,9 +309,35 @@ var Source = (function () {
     });
   }
 
-  // Loads one playlist by its type (Xtream, M3U or Stalker), and keeps the address and login that actually worked.
+  /* ---------- Tvheadend servers (service/tvh.js, discussion #509) ----------
+     The server asks for its login with HTTP Digest, which the TV's player can't send, so the helper reads the
+     channels and plays each one through itself.  A channel's url is "tvh:<its uuid>", its guide the server's own. */
+  // The server's address: http:// added when left out, and Tvheadend's port 9981 when no port is given.
+  function tvhUrl(p) {
+    var u = String(p.server || '').trim().replace(/\/+$/, '');
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+    var m = /^(https?:\/\/)([^\/]+)(.*)$/i.exec(u);
+    return m && !/:\d+$/.test(m[2]) ? m[1] + m[2] + ':9981' + m[3] : u;
+  }
+  function tvh(p) { return btoa(unescape(encodeURIComponent(JSON.stringify({ url: tvhUrl(p), user: String(p.user || ''), pass: String(p.pass || '') })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function tvhBase() { return 'http://127.0.0.1:' + Net.port + '/tvh/'; }
+  function loadTvh(p) {
+    var t0 = Date.now();
+    if (!Net.port) return Promise.reject(Object.assign(new Error('A Tvheadend server needs the network helper, which is not running.  Restart TiviBro, or set Connection to Automatic.'), { kind: 'helper' }));
+    Log.info('tvh', 'Loading the Tvheadend server\'s channels via the helper :' + Net.port);
+    return viaHelper('/tvh/channels', { tvh: tvh(p) }).then(function (j) {
+      if (j._status === 401) throw Object.assign(new Error('The Tvheadend server turned the login down: ' + (j.error || 'not allowed') + '.  Check the username and password, and that the user may stream (Configuration > Users > Access Entries).'), { kind: 'auth' });
+      if (j._status !== 200 || !Array.isArray(j.channels)) throw Object.assign(new Error(j.error ? 'The Tvheadend server: ' + j.error : U.httpSays(j._status)), { kind: 'http' });
+      Log.info('tvh', 'The helper loaded ' + j.channels.length + ' channels in ' + j.groups.length + ' groups from ' + (j.server || 'Tvheadend') + (j.version ? ' ' + j.version : '') + ' in ' + (Date.now() - t0) + 'ms');
+      if (!j.channels.length) throw Object.assign(new Error('The Tvheadend server answered but has no channels this user may watch.'), { kind: 'parse' });
+      return { groups: j.groups, channels: j.channels, epgUrl: tvhBase() + 'xmltv?tvh=' + tvh(p), _live: '', exp: 0 };
+    });
+  }
+
+  // Loads one playlist by its type (Xtream, M3U, Stalker or Tvheadend), and keeps the address and login that actually worked.
   function load1(p) {
-    var job = p.type === 'stalker' ? loadStalker(p) : p.type === 'm3u' ? loadM3U(p) : loadXtream(p);
+    var job = p.type === 'stalker' ? loadStalker(p) : p.type === 'tvh' ? loadTvh(p) : p.type === 'm3u' ? loadM3U(p) : loadXtream(p);
     return job.then(function (data) {
       // Remember the address that actually worked (and credentials taken from a pasted link).
       var q = Object.assign({}, p);
@@ -326,7 +352,7 @@ var Source = (function () {
       if (stopping || (e && e.kind === 'stopped')) throw stopped();
       var msg = friendly(e);
       var tried = e && e.tried && e.tried.length > 1 ? e.tried : null;
-      Log.error(p.type === 'm3u' ? 'm3u' : p.type === 'stalker' ? 'stalker' : 'xc', 'Load failed: ' + msg + (e && e.kind ? '  [kind=' + e.kind + (e.status ? ' status=' + e.status : '') + ' via=' + e.via + ']' : '') + (tried ? '  tried: ' + tried.join(' | ') : ''));
+      Log.error(p.type === 'm3u' ? 'm3u' : p.type === 'stalker' ? 'stalker' : p.type === 'tvh' ? 'tvh' : 'xc', 'Load failed: ' + msg + (e && e.kind ? '  [kind=' + e.kind + (e.status ? ' status=' + e.status : '') + ' via=' + e.via + ']' : '') + (tried ? '  tried: ' + tried.join(' | ') : ''));
       // Each attempt's answer goes with the message, so the set-up screen, the web editor and the phone app show it (issue #87).
       if (tried && e.kind !== 'auth') msg = 'Tried both http and https.  ' + msg + (e.each && e.each.length > 1 ? '  What each one said: ' + e.each.join('  ') : '');
       throw Object.assign(new Error(msg), { kind: e && e.kind, status: e && e.status, tried: e && e.tried, each: e && e.each });
@@ -369,6 +395,8 @@ var Source = (function () {
   /* Every channel plays from its own playlist's server and login (Store.plOf: with several playlists on,
      the other playlists' channels carry their playlist's id). */
   function streamUrl(ch, fmt) {
+    // A Tvheadend channel: through the helper, which adds the server's login (Digest), as the server's own stream.
+    if (ch.url && ch.url.indexOf('tvh:') === 0) { var tp = Store.plOf(ch); return tvhBase() + 'play/' + ch.url.slice(4).replace(/[^a-f0-9]/gi, '') + '.ts?tvh=' + tvh(tp) + (tp.tvhProfile ? '&profile=' + encodeURIComponent(tp.tvhProfile) : ''); }
     if (ch.url && ch.url.indexOf('stalker:') === 0) {
       // The portal makes a link when the channel starts (create_link): the helper asks, then sends the player on.
       var cmd = ch.url.slice(8), ext = (/\.(m3u8|ts|mp4|mkv)(\?|$|\s)/i.exec(cmd) || [])[1] || 'ts';
@@ -449,7 +477,7 @@ var Source = (function () {
   function movieUrl(id, ext, p) { p = P(p); if (p.type === 'stalker') return stalkerVod(id, ext, p); return base(p.server) + '/movie/' + cred(p) + '/' + id + '.' + (ext || 'mp4'); }
   function episodeUrl(id, ext, p) { p = P(p); if (p.type === 'stalker') return stalkerVod(id, ext, p); return base(p.server) + '/series/' + cred(p) + '/' + id + '.' + (ext || 'mp4'); }
 
-  return { get account() { return account; }, load: load, busy: busy, stop: stop, get loading() { return Object.keys(running).length > 0; }, sig: sig, friendly: friendly, api: api, base: base, clean: clean, candidates: candidates, detect: detect, credsFromLink: credsFromLink, userShape: userShape, panelHost: panelHost, streamUrl: streamUrl, shortEpgUrl: shortEpgUrl, parseM3U: parseM3U, stalkerMac: stalkerMac,
+  return { get account() { return account; }, load: load, busy: busy, stop: stop, get loading() { return Object.keys(running).length > 0; }, sig: sig, friendly: friendly, api: api, base: base, clean: clean, candidates: candidates, detect: detect, credsFromLink: credsFromLink, userShape: userShape, panelHost: panelHost, streamUrl: streamUrl, shortEpgUrl: shortEpgUrl, parseM3U: parseM3U, stalkerMac: stalkerMac, tvh: tvh, tvhUrl: tvhUrl, tvhBase: tvhBase,
     catchupUrl: catchupUrl, setTz: setTz,
     stb: function (p) { return stb(P(p)); }, vodCats: vodCats, vodList: vodList, vodInfo: vodInfo, seriesInfo: seriesInfo, movieUrl: movieUrl, movieLink: movieLink, episodeUrl: episodeUrl, m3uVod: m3uVod };
 })();

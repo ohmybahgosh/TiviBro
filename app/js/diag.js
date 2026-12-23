@@ -289,11 +289,11 @@ var Diag = (function () {
       ['TiviBro', TIVIBRO_VERSION + (window.Update ? ', ' + Update.channel + ' channel' : '')], ['TV', tv], ['Browser engine', engine ? 'Chromium ' + engine : navigator.userAgent.slice(0, 80)],
       ['Network', (s.network || 'auto') === 'direct' ? 'Direct' : 'Automatic (' + Net.status() + ')'],
       ['Storage', (function () { var st = Net.info && Net.info.store; if (!st) return 'the TV app\'s own'; return st.where + (st.freeMB >= 0 ? ', ' + st.freeMB.toLocaleString() + ' MB free' : ''); })()],
-      ['Playlist', (p.type === 'm3u' ? 'M3U' : p.type === 'stalker' ? 'Stalker portal' : 'Xtream Codes') + ', ' + Library.count() + ' channels, ' + (Store.settings.playlists || []).length + ' playlist(s)'],
+      ['Playlist', (p.type === 'm3u' ? 'M3U' : p.type === 'stalker' ? 'Stalker portal' : p.type === 'tvh' ? 'Tvheadend' : 'Xtream Codes') + ', ' + Library.count() + ' channels, ' + (Store.settings.playlists || []).length + ' playlist(s)'],
       // Several playlists on: each one in use (type, channels, guide), with no names or addresses.
       ['Playlists on', (function () {
         var ls = Store.loaded ? Store.loaded() : [p], skip = Store.others ? Store.others().filter(function (q) { return !Library.partOf(q.id) || Library.otherIds().indexOf(q.id) < 0; }).length : 0;
-        return ls.map(function (q, i) { var d = Library.partOf ? Library.partOf(q.id) : null; return (i ? 'other' : 'first') + ': ' + (q.type === 'm3u' ? 'M3U' : q.type === 'stalker' ? 'Stalker portal' : 'Xtream Codes') + ', ' + (d ? d.channels.length : 0) + ' channels, guide ' + (q.providerEpg || 'auto') + ' + ' + (q.epgSources || []).length + ' source(s)'; }).join('; ') +
+        return ls.map(function (q, i) { var d = Library.partOf ? Library.partOf(q.id) : null; return (i ? 'other' : 'first') + ': ' + (q.type === 'm3u' ? 'M3U' : q.type === 'stalker' ? 'Stalker portal' : q.type === 'tvh' ? 'Tvheadend' : 'Xtream Codes') + ', ' + (d ? d.channels.length : 0) + ' channels, guide ' + (q.providerEpg || 'auto') + ' + ' + (q.epgSources || []).length + ' source(s)'; }).join('; ') +
           (skip ? '; ' + skip + ' on but not loaded' : '');
       })()],
       ['Guide', (p.epgSources || []).length + ' extra source(s), provider guide ' + (p.providerEpg || 'auto')],
@@ -444,7 +444,7 @@ var Diag = (function () {
     busy = true;
     p = p || Store.playlist;
     var xc = p.type === 'xtream';
-    show('Connection test: ' + (p.name || (xc ? p.user + ' @ ' + p.server : p.type === 'stalker' ? p.portal : p.m3u)), [], function () { run(p); });
+    show('Connection test: ' + (p.name || (xc ? p.user + ' @ ' + p.server : p.type === 'stalker' ? p.portal : p.type === 'tvh' ? 'Tvheadend' : p.m3u)), [], function () { run(p); });
     push('TiviBro ' + (window.TIVIBRO_VERSION || '') + '   ' + navigator.userAgent.replace(/^.*?(Web0S|Chrome\/[\d.]+).*?(Chrome\/[\d.]+)?.*$/, '$1 $2'));
     push('Network setting: ' + (Store.settings.network || 'auto') + '   helper: ' + Net.status());
     push('');
@@ -546,13 +546,14 @@ var Diag = (function () {
           Log.info('diag', 'Stream tests: ' + ok.length + ' of ' + got.length + ' played' + (ok.length ? ', about ' + avg('kbps') + ' kbps' : ''));
         });
       });
-    } else if (p.type === 'stalker') {
-      // A Stalker portal: the helper logs in as the box, lists the channels, then the first one's link plays.
+    } else if (p.type === 'stalker' || p.type === 'tvh') {
+      // A Stalker portal or a Tvheadend server: the helper logs in (as a MAG box, or with the server's login),
+      // lists the channels, then the first one plays.
       chain = chain.then(function () {
-        return step('Portal login and channel list', function () {
+        return step(p.type === 'tvh' ? 'Server login and channel list' : 'Portal login and channel list', function () {
           var t0 = Date.now();
           return Source.load(p).then(function (d) {
-            ctx.first = listPick(d);
+            ctx.first = listPick(d); if (p.type === 'tvh') ctx.epg = d.epgUrl;
             return { msg: d.channels.length + ' channels, ' + d.groups.length + ' groups in ' + ms(t0) };
           });
         });

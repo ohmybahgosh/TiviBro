@@ -110,7 +110,7 @@ var WebEdit = (function () {
   function playlists() {
     var s = Store.settings;
     return s.playlists.map(function (p) {
-      return { id: p.id, name: p.name || (p.type === 'm3u' ? 'M3U playlist' : p.type === 'stalker' ? 'Stalker portal' : 'Xtream'), type: p.type, host: host(p.type === 'm3u' ? p.m3u : p.type === 'stalker' ? p.portal : p.server),
+      return { id: p.id, name: p.name || (p.type === 'm3u' ? 'M3U playlist' : p.type === 'stalker' ? 'Stalker portal' : p.type === 'tvh' ? 'Tvheadend' : 'Xtream'), type: p.type, host: host(p.type === 'm3u' ? p.m3u : p.type === 'stalker' ? p.portal : p.server),
         active: p.id === s.active, off: !!p.off, ua: p.ua || '', plRefresh: p.plRefresh, epgRefresh: p.epgRefresh, providerEpg: p.providerEpg,
         // Never the address itself (it can hold a login): the host, the file name, and a fingerprint the
         // editor matches against its list of free guides.
@@ -646,17 +646,20 @@ var WebEdit = (function () {
     addPlaylist: function (a) {
       // from 'box': a file picked on this box (boxapp.js), not sent from a phone or computer.
       activity(a.from === 'box' ? 'Loading the channels from the playlist file…' : 'Your phone or computer sent a playlist.  Checking the login and loading the channels…');
-      var stk = a.type === 'stalker', xc = !stk && a.type !== 'm3u';
+      var stk = a.type === 'stalker', tvh = a.type === 'tvh', xc = !stk && !tvh && a.type !== 'm3u';
       var p = stk ? { id: '', name: clean(a.name), type: 'stalker', portal: clean(a.portal), mac: Source.stalkerMac(a.mac), sn: clean(a.sn) }
+        // A Tvheadend server (discussion #509): its address and a user; its guide is its own (providerEpg xmltv).
+        : tvh ? { id: '', name: clean(a.name), type: 'tvh', server: clean(a.server), user: clean(a.user), pass: clean(a.pass), providerEpg: 'xmltv' }
         : { id: '', name: clean(a.name), type: xc ? 'xtream' : 'm3u', server: clean(a.server), user: clean(a.user), pass: clean(a.pass), m3u: clean(a.m3u) };
+      if (tvh && !p.server) throw fail('Enter the Tvheadend server\'s address, like 192.168.1.20.');
       if (stk && !(/^https?:\/\//i.test(p.portal) && p.mac)) throw fail('Enter the portal address (starting with http) and the MAC address, like 00:1A:79:12:34:56.');
       if (stk && !p.sn) delete p.sn;
       // Device ids a portal may check besides the MAC (discussion #248); none: made from the MAC (service/stalker.js login).
       if (stk) ['id1', 'id2'].forEach(function (k) { var v = devId(a[k]); if (v) p[k] = v; });
       if (stk && /^MAG\d{3}$/.test(clean(a.model))) p.model = clean(a.model);    // Box model; none: Automatic (discussion #248)
       if (xc && !(p.server && p.user && p.pass) && !Source.credsFromLink(p.server)) throw fail('Enter the server, username and password.');
-      if (!xc && !stk && !p.m3u) throw fail('Enter the playlist address.');
-      if (!p.name) p.name = xc ? (p.user || 'Xtream') : stk ? 'Stalker portal' : 'M3U playlist';
+      if (!xc && !stk && !tvh && !p.m3u) throw fail('Enter the playlist address.');
+      if (!p.name) p.name = xc ? (p.user || 'Xtream') : stk ? 'Stalker portal' : tvh ? 'Tvheadend' : 'M3U playlist';
       if (clean(a.epg)) p.epgSources = [{ url: clean(a.epg), offset: 0 }];
       if (cleanRules(a.rules)) p.rules = cleanRules(a.rules);              // Compare playlists' clean-up, run as it loads
       // Compare playlists' every-channel check: the dead ones, marked as not playing lately when it first loads (DeadList.seed).

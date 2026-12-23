@@ -56,6 +56,7 @@ var M3uOut = (function () {
     if (!p) throw new Error('That playlist no longer exists.');
     if (p.off) throw new Error('That playlist is off.  Turn it on first.');
     if (p.type === 'stalker') throw new Error('A Stalker portal can\'t be saved as an M3U: the portal makes each channel\'s link when it starts.');
+    if (p.type === 'tvh') throw new Error('A Tvheadend server can\'t be saved as an M3U here: its channels need the server\'s login, which only the TV sends.  Tvheadend makes its own M3U at /playlist.');
     if (!Library.data) throw new Error('The channels haven\'t loaded yet.');
     var E = Store.edits, rows = [], groups = 0, skipped = 0, seen = {};
     var mine = function (c) { var q = Store.plOf(c); return q && q.id === p.id; };

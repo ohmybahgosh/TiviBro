@@ -933,10 +933,10 @@ var Store = { settings: { lang: (function () {
         <div data-t class="note">Logins never reach this page: playlists show only their server name.  The TV tests a new login before it saves it.  <a href="#help/playlists">Learn more</a></div>
         <div class="grid plgrid" id="plList"></div>
         <div class="card" style="margin-top:18px;max-width:760px">
-          <div class="row"><h3 class="grow" style="margin:0">Add a playlist</h3><div class="seg addseg" id="addSeg"><button data-t="link" class="on">Full link</button><button data-t="xtream">Xtream Codes</button><button data-t="m3u">M3U</button><button data-t="stalker">Stalker portal</button></div></div>
+          <div class="row"><h3 class="grow" style="margin:0">Add a playlist</h3><div class="seg addseg" id="addSeg"><button data-t="link" class="on">Full link</button><button data-t="xtream">Xtream Codes</button><button data-t="m3u">M3U</button><button data-t="stalker">Stalker portal</button><button data-t="tvh">Tvheadend</button></div></div>
           <p style="margin-top:8px">The TV logs in and loads the channel list before saving, so you know it works.</p>
           <form id="addForm" class="form">
-            <label class="f full">Playlist type<select id="aTypeSel"><option value="link">Paste the full link from your provider</option><option value="xtream">Xtream Codes (server, username, password)</option><option value="m3u">M3U playlist (its address, or a file)</option><option value="stalker">Stalker portal (portal address and MAC address)</option></select></label>
+            <label class="f full">Playlist type<select id="aTypeSel"><option value="link">Paste the full link from your provider</option><option value="xtream">Xtream Codes (server, username, password)</option><option value="m3u">M3U playlist (its address, or a file)</option><option value="stalker">Stalker portal (portal address and MAC address)</option><option value="tvh">Tvheadend server (address, username, password)</option></select></label>
             <label class="f full">Name (optional)<input id="aName" type="text" placeholder="e.g. Living room provider"></label>
             <label class="f full lnk">Full link<input id="aLink" type="url" autocomplete="off" data-raw placeholder="http://provider.com:8080/get.php?username=…&password=…&type=m3u_plus"></label>
             <div class="full lnk muted small" id="aLinkNote">Paste the whole link your provider sent, the long one with username and password in it (it often has get.php).  TiviBro fills in the server, username and password for you.</div>
@@ -951,6 +951,7 @@ var Store = { settings: { lang: (function () {
             <label class="f stk hidden">Device ID 1 (optional)<input id="aId1" type="text" autocomplete="off"></label>
             <label class="f stk hidden">Device ID 2 (optional)<input id="aId2" type="text" autocomplete="off"></label>
             <label class="f stk hidden">Box model<select id="aModel"><option value="">Automatic</option><option data-raw>MAG250</option><option data-raw>MAG254</option><option data-raw>MAG256</option><option data-raw>MAG270</option><option data-raw>MAG322</option><option data-raw>MAG324</option><option data-raw>MAG351</option><option data-raw>MAG424</option><option data-raw>MAG520</option></select></label>
+            <div class="full tvh hidden muted small">The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.</div>
             <div class="full stk hidden muted small">The portal address your provider gave for a MAG box, and the MAC address they registered.  Like any login, it stays on the TV.</div>
             <label class="f full">Guide address (optional)<input id="aEpg" type="url" placeholder="XMLTV link, .xml or .xml.gz"></label>
             <label class="muted small full"><input type="checkbox" id="aUse"> Switch the TV to this playlist when it is added</label>
@@ -4380,7 +4381,7 @@ function renderPlaylists() {
   var pls = D.playlists || [];
   $('plList').innerHTML = pls.map(function (p) {
     return '<div class="card pl' + (p.off ? ' off' : '') + '"><h3>' + esc(p.name) + (p.active ? ' <span class="chip acc">' + tr('On the TV') + '</span>' : '') + (p.off ? ' <span class="chip">' + tr('Off') + '</span>' : '') + '</h3>' +
-      '<div class="meta">' + expiryOf(p) + (p.type === 'm3u' ? tr('M3U playlist') : p.type === 'stalker' ? tr('Stalker portal') : tr('Xtream Codes')) + '  ·  ' + esc(p.file ? tr('A file on this TV') : p.host || tr('no address')) + '<br>' + tr('Channels reload: {x}', { x: esc(refLabel(p.plRefresh)) }) + '  ·  ' + tr('Guide reload: {x}', { x: esc(refLabel(p.epgRefresh)) }) + (p.ua ? '<br>User-Agent: ' + esc(p.ua) : '') + '</div>' +
+      '<div class="meta">' + expiryOf(p) + (p.type === 'm3u' ? tr('M3U playlist') : p.type === 'stalker' ? tr('Stalker portal') : p.type === 'tvh' ? tr('Tvheadend server') : tr('Xtream Codes')) + '  ·  ' + esc(p.file ? tr('A file on this TV') : p.host || tr('no address')) + '<br>' + tr('Channels reload: {x}', { x: esc(refLabel(p.plRefresh)) }) + '  ·  ' + tr('Guide reload: {x}', { x: esc(refLabel(p.epgRefresh)) }) + (p.ua ? '<br>User-Agent: ' + esc(p.ua) : '') + '</div>' +
       '<div class="row">' + (p.active ? '<button data-pl="refresh" data-id="' + p.id + '">' + tr('Reload channels') + '</button>' : p.off ? '' : '<button class="primary" data-pl="use" data-id="' + p.id + '">' + tr('Use on the TV') + '</button>') +
       '<button data-pl="edit" data-id="' + p.id + '">' + tr('Edit') + '</button><button data-pl="rules" data-id="' + p.id + '">' + (p.rules ? tr('Clean-up rules (on)') : tr('Clean-up rules')) + '</button>' + (p.off || p.type === 'stalker' ? '' : '<button data-pl="m3u" data-id="' + p.id + '">' + tr('Save as M3U') + '</button>') + (pls.length > 1 ? '<button data-pl="' + (p.off ? 'on' : 'off') + '" data-id="' + p.id + '">' + (p.off ? tr('Turn on') : tr('Turn off')) + '</button><button class="ghost danger" data-pl="del" data-id="' + p.id + '">' + tr('Delete') + '</button>' : '') + '</div><div id="plmsg-' + p.id + '"></div></div>';
   }).join('');
@@ -4527,7 +4528,9 @@ function addTypeTo(t) {
   document.querySelectorAll('#addSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
   if ($('aTypeSel').value !== t) $('aTypeSel').value = t;
   document.querySelectorAll('#addForm .lnk').forEach(function (x) { x.classList.toggle('hidden', t !== 'link'); });
-  document.querySelectorAll('#addForm .xc').forEach(function (x) { x.classList.toggle('hidden', t !== 'xtream'); });
+  // A Tvheadend server takes the same three fields as Xtream Codes (server, username, password).
+  document.querySelectorAll('#addForm .xc').forEach(function (x) { x.classList.toggle('hidden', t !== 'xtream' && t !== 'tvh'); });
+  document.querySelectorAll('#addForm .tvh').forEach(function (x) { x.classList.toggle('hidden', t !== 'tvh'); });
   document.querySelectorAll('#addForm .m3u').forEach(function (x) { x.classList.toggle('hidden', t !== 'm3u'); });
   document.querySelectorAll('#addForm .stk').forEach(function (x) { x.classList.toggle('hidden', t !== 'stalker'); });
 }
@@ -4985,7 +4988,7 @@ function readBackup(file) {
         var sm = j.summary;
         msg('rMsg', '', '');
         $('rSum').innerHTML = '<div class="msg ok" style="display:block">✓ ' + (locked ? tr('Unlocked.') + '  ' : '') + tr('This backup holds {x}:', { x: plural(sm.playlists.length, 'playlist') }) + '<br>' +
-          sm.playlists.map(function (p) { return '• ' + esc(p.name) + ' <span class="dim">(' + (p.type === 'm3u' ? 'M3U' : p.type === 'stalker' ? tr('Stalker') : tr('Xtream')) + (p.host ? ', ' + esc(p.host) : '') + ')</span>'; }).join('<br>') +
+          sm.playlists.map(function (p) { return '• ' + esc(p.name) + ' <span class="dim">(' + (p.type === 'm3u' ? 'M3U' : p.type === 'stalker' ? tr('Stalker') : p.type === 'tvh' ? 'Tvheadend' : tr('Xtream')) + (p.host ? ', ' + esc(p.host) : '') + ')</span>'; }).join('<br>') +
           (sm.restorePoints ? '<br>' + tr('plus {x}', { x: plural(sm.restorePoints, 'restore point') }) : '') + '</div>' +
           '<div class="row" style="margin-top:12px"><button class="primary" id="rGo">' + tr('Restore to the TV') + '</button></div>';
         $('rGo').onclick = function () {

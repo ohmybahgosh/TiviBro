@@ -4113,5 +4113,12 @@ I18n.add('de', {
   "3 hours at a time": "3 Stunden am Stück",
   "Catch-up without a guide plays": "Replay ohne Guide spielt",
   "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Bei einem Sender ohne Sendungen im Guide wird Replay beim Anbieter in Stücken dieser Länge abgerufen.  Ein längeres Stück heißt weniger Wechsel mitten in einer Sendung, bei denen ein paar Sekunden verloren gehen können.",
-  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Die App, die einen Trailer von YouTube abspielt.  Automatisch nimmt die App, die die Box für YouTube-Links gewählt hat."
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Die App, die einen Trailer von YouTube abspielt.  Automatisch nimmt die App, die die Box für YouTube-Links gewählt hat.",
+  "Enter the Tvheadend server's address, like 192.168.1.20.": "Gib die Adresse des Tvheadend-Servers ein, z. B. 192.168.1.20.",
+  "On the Tvheadend server": "Auf dem Tvheadend-Server",
+  "Server address": "Serveradresse",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Die Adresse des Tvheadend-Servers, z. B. 192.168.1.20 (Port 9981 wird ergänzt, wenn du ihn weglässt), und ein Benutzer, der streamen darf.  Sender, Tags als Gruppen, Logos und der Guide kommen vom Server.",
+  "The Tvheadend server's own guide, the whole of it.": "Der eigene Guide des Tvheadend-Servers, komplett.",
+  "Tvheadend will record \"{x}\"": "Tvheadend nimmt „{x}“ auf",
+  "{t}, on the Tvheadend server": "{t}, auf dem Tvheadend-Server"
 });

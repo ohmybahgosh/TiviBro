@@ -2511,5 +2511,10 @@ I18n.add('ru', {
   "Use the provider's": "Как у провайдера",
   "Use the provider's logo": "Использовать логотип провайдера",
   "Your own logo": "Ваш собственный логотип",
-  "Schedule from FIS": "Календарь FIS"
+  "Schedule from FIS": "Календарь FIS",
+  "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Адрес сервера Tvheadend, например 192.168.1.20 (порт 9981 добавится, если его не указать), и пользователь с правом на просмотр.  Каналы, теги как группы, логотипы и телегид берутся с сервера.",
+  "Tvheadend": "Tvheadend",
+  "Tvheadend server": "Сервер Tvheadend",
+  "Tvheadend server (address, username, password)": "Сервер Tvheadend (адрес, имя пользователя, пароль)",
+  "Server address": "Адрес сервера"
 });

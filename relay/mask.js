@@ -8,7 +8,7 @@
    with the provider's server name, the helper's control key ("ctl" in the log), and server names in the
    helper's network errors, links through the helper with the server in their path, and a box's MAC address and
    play tokens, also inside an encoded link.  Plain ES module. */
-const QUERY = /([?&](?:username|user|password|pass|pwd|token|access_token|api_key|apikey|auth|sig|signature|key|mac|play_token|stream_token|stb|sn|serial|device_id|hash)=)[^&\s"'<>)\]]+/gi;
+const QUERY = /([?&](?:username|user|password|pass|pwd|token|access_token|api_key|apikey|auth|sig|signature|key|mac|play_token|stream_token|stb|tvh|sn|serial|device_id|hash)=)[^&\s"'<>)\]]+/gi;
 /* A box's MAC address (a Stalker portal's login): the first half stays, the rest goes.  Also as %3A. */
 const MAC = /\b([0-9A-F]{2}(?::|%3A|-)[0-9A-F]{2}(?::|%3A|-)[0-9A-F]{2})(?:(?::|%3A|-)[0-9A-F]{2}){3}\b/gi;
 /* A link inside a link, percent-encoded (the helper's cmd=ffmpeg%20http%3A%2F%2Fportal%2F...%3Fmac%3D...):

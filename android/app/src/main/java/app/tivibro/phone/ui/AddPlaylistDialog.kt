@@ -52,6 +52,7 @@ private val TYPES get() = listOf(
     "m3u" to tr("M3U playlist address"),
     "file" to tr("M3U playlist file on this phone"),
     "stalker" to tr("Stalker portal (portal address and MAC address)"),
+    "tvh" to tr("Tvheadend server (address, username, password)"),
 )
 
 /** A Stalker portal's Box model: "" is Automatic (the TV tries the common ones, service/stalker.js MODELS). */
@@ -95,7 +96,7 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
     var files by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
     var addTo by remember { mutableStateOf(false) }      // editing a file playlist: add the new file's channels to it
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if (uris.isNotEmpty()) files = uris }
-    val ready = if (editing) files.isNotEmpty() || listOf(name, server, user, pass, m3u, portal, mac, sn, id1, id2).any { it.isNotBlank() } else if (type == "file") files.isNotEmpty() else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); else -> link.isNotBlank() }
+    val ready = if (editing) files.isNotEmpty() || listOf(name, server, user, pass, m3u, portal, mac, sn, id1, id2).any { it.isNotBlank() } else if (type == "file") files.isNotEmpty() else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); "tvh" -> server.isNotBlank(); else -> link.isNotBlank() }
 
     fun add() {
         busy = true; error = null; tried = emptyList()
@@ -105,6 +106,7 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
             "xtream" -> a.put("type", "xtream").put("server", server.trim()).put("user", user.trim()).put("pass", pass)
             "m3u" -> a.put("type", "m3u").put("m3u", m3u.trim())
             "stalker" -> a.put("type", "stalker").put("portal", portal.trim()).put("mac", mac.trim()).put("sn", sn.trim()).put("id1", id1.trim()).put("id2", id2.trim()).put("model", boxModel)
+            "tvh" -> a.put("type", "tvh").put("server", server.trim()).put("user", user.trim()).put("pass", pass)
             "file" -> {}                     // added below, once the TV has the file
             else -> a.put("link", link.trim())
         }
@@ -184,13 +186,21 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                         }
                         Text(tr("The portal address your provider gave for a MAG box, and the MAC address they registered.  A serial number and device IDs only if your provider gave you them."), color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
+                    // A Tvheadend server (discussion #509): its address (port 9981 when left out) and a user allowed to stream.
+                    "tvh" -> {
+                        OutlinedTextField(server, { server = it.trim() }, label = { Text(tr("Server address")) }, placeholder = { Text("192.168.1.20") }, singleLine = true, enabled = !busy,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(user, { user = it.trim() }, label = { Text(tr("Username")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
+                        SecretField(pass, { pass = it }, tr("Password"), enabled = !busy)
+                        Text(tr("The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server."), color = Muted, style = MaterialTheme.typography.bodySmall)
+                    }
                     else -> {
                         OutlinedTextField(link, { link = it.trim() }, label = { Text(tr("Full link")) }, placeholder = { Text("http://provider.com:8080/get.php?username=…") }, enabled = !busy,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
                         Text(tr("The whole link your provider sent, the long one with the username and password in it (it often has get.php)."), color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (!editing) OutlinedTextField(epg, { epg = it.trim() }, label = { Text(tr("Guide address (optional)")) }, placeholder = { Text(tr("XMLTV link, .xml or .xml.gz")) }, singleLine = true, enabled = !busy,
+                if (!editing && type != "tvh") OutlinedTextField(epg, { epg = it.trim() }, label = { Text(tr("Guide address (optional)")) }, placeholder = { Text(tr("XMLTV link, .xml or .xml.gz")) }, singleLine = true, enabled = !busy,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
                 if (!editing) Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { use = !use }, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = use, onCheckedChange = { use = it }, enabled = !busy)
