@@ -4172,5 +4172,10 @@ I18n.add('ru', {
   "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Изображение в H.264 {x}, который телевизоры не декодируют (они воспроизводят только 8-битный H.264)",
   "Catch-up from {x}": "Архив с {x}",
   "Catch-up: {x}": "Архив: {x}",
-  "No programmes in the guide for this channel": "Для этого канала нет передач в телегиде"
+  "No programmes in the guide for this channel": "Для этого канала нет передач в телегиде",
+  "1 hour at a time": "По 1 часу",
+  "2 hours at a time": "По 2 часа",
+  "3 hours at a time": "По 3 часа",
+  "Catch-up without a guide plays": "Архив без телегида",
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "На канале без передач в телегиде архив запрашивается у провайдера частями такой длины.  Чем длиннее часть, тем меньше переходов посреди передачи, где могут теряться несколько секунд."
 });

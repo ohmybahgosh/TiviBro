@@ -4105,5 +4105,10 @@ I18n.add('nl', {
   "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Het beeld is H.264 in {x}, dat tv's niet kunnen decoderen (ze spelen alleen 8-bit H.264)",
   "Catch-up from {x}": "Terugkijken vanaf {x}",
   "Catch-up: {x}": "Terugkijken: {x}",
-  "No programmes in the guide for this channel": "Geen programma's in de gids voor dit kanaal"
+  "No programmes in the guide for this channel": "Geen programma's in de gids voor dit kanaal",
+  "1 hour at a time": "1 uur per keer",
+  "2 hours at a time": "2 uur per keer",
+  "3 hours at a time": "3 uur per keer",
+  "Catch-up without a guide plays": "Terugkijken zonder gids speelt",
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Op een kanaal zonder programma's in de gids wordt terugkijken bij je provider opgevraagd in stukken van deze lengte.  Een langer stuk betekent minder overgangen midden in een programma, waar een paar seconden verloren kunnen gaan."
 });

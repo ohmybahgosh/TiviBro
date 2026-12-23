@@ -460,6 +460,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const sc = pg.rows.find((r) => r.label === 'Skip credits'), sIntro = pg.rows.find((r) => r.label === 'Skip intro');
   ok('the phone has Skip intro and Skip credits: button, automatically, off', sc && sIntro && sc.kind === 'choice' && sc.options.length === 3 && sIntro.options.length === 3, JSON.stringify(sc));
   if (sc) { await sa({ op: 'choice', sec: 'playback', i: sc.i, v: 1 }); ok('...and sets Skip credits to automatic on the TV', await ev(() => Store.settings.skipCreditsMode) === 'auto'); await sa({ op: 'choice', sec: 'playback', i: sc.i, v: 0 }); }
+  // Catch-up without a guide (discussion #506): the phone gets the block length and sets it.
+  const cub = pg.rows.find((r) => r.label === 'Catch-up without a guide plays');
+  ok('the phone gets Catch-up without a guide plays', !!cub && cub.kind === 'choice' && cub.options.length === 3);
+  if (cub) { await sa({ op: 'choice', sec: 'playback', i: cub.i, v: 2 }); ok('...and sets 3 hours on the TV', await ev(() => Store.settings.cuBlock) === 3); await sa({ op: 'choice', sec: 'playback', i: cub.i, v: 1 }); }
   // Dialogue boost and night mode (dialog.js): on the phone, last on Audio and subtitles, and they set the TV.
   const auPg = await sa({ op: 'page', sec: 'audio' }), db = auPg.rows.find((r) => r.label === 'Dialogue boost'), nm = auPg.rows.find((r) => r.label === 'Night mode');
   ok('the phone has Dialogue boost (off, low, high) and Night mode', db && nm && db.kind === 'choice' && db.options.length === 3 && nm.kind === 'toggle', JSON.stringify(auPg.rows.map((r) => r.label)).slice(-300));

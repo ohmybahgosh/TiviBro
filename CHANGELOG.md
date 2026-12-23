@@ -4,11 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-## 0.6.0 (alpha 365, 2026-12-23)
+## 0.6.0 (alpha 366, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 365
+### New in alpha 366
+
+- **[All] Catch-up without a guide plays 2 hours at a time**, so there are fewer changeovers in the middle of a show.  **Settings > Playback > Catch-up without a guide plays** picks 1, 2 or 3 hours.
+
+### In alpha 365
 
 - **[LG webOS] More of a converted movie read ahead on TVs with little free storage**, so a slow stretch from a far server is ridden out instead of running dry.
 

@@ -4105,5 +4105,10 @@ I18n.add('tr', {
   "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Görüntüsü {x} H.264, televizyonlar bunu çözemez (yalnızca 8 bit H.264 oynatırlar)",
   "Catch-up from {x}": "{x} itibarıyla geriye dönük izleme",
   "Catch-up: {x}": "Geriye dönük izleme: {x}",
-  "No programmes in the guide for this channel": "Bu kanal için rehberde program yok"
+  "No programmes in the guide for this channel": "Bu kanal için rehberde program yok",
+  "1 hour at a time": "Her seferde 1 saat",
+  "2 hours at a time": "Her seferde 2 saat",
+  "3 hours at a time": "Her seferde 3 saat",
+  "Catch-up without a guide plays": "Rehbersiz geriye dönük izleme",
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Rehberde programı olmayan bir kanalda geriye dönük izleme sağlayıcınızdan bu uzunlukta parçalar halinde istenir.  Daha uzun bir parça, bir programın ortasında daha az geçiş demektir; geçişlerde birkaç saniye kaybolabilir."
 });

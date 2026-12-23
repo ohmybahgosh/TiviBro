@@ -4092,5 +4092,10 @@ I18n.add('hi', {
   "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "इसकी तस्वीर {x} में H.264 है, जिसे टीवी डिकोड नहीं कर सकते (वे केवल 8-बिट H.264 चलाते हैं)",
   "Catch-up from {x}": "{x} से कैच-अप",
   "Catch-up: {x}": "कैच-अप: {x}",
-  "No programmes in the guide for this channel": "इस चैनल के लिए गाइड में कोई कार्यक्रम नहीं"
+  "No programmes in the guide for this channel": "इस चैनल के लिए गाइड में कोई कार्यक्रम नहीं",
+  "1 hour at a time": "एक बार में 1 घंटा",
+  "2 hours at a time": "एक बार में 2 घंटे",
+  "3 hours at a time": "एक बार में 3 घंटे",
+  "Catch-up without a guide plays": "बिना गाइड के कैच-अप चलाता है",
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "जिस चैनल के गाइड में कोई कार्यक्रम नहीं है, उस पर कैच-अप आपके प्रदाता से इतनी लंबाई के टुकड़ों में माँगा जाता है।  लंबा टुकड़ा यानी किसी शो के बीच में कम बदलाव, जहाँ कुछ सेकंड छूट सकते हैं।"
 });

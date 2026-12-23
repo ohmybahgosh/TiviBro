@@ -87,6 +87,7 @@ var Store = (function () {
     convNotice: 'session', playNotice: true, watchNotice: true, missedNotice: true, mediaNewNotice: true, mediaMatchNotice: true, serverTips: true, provNotice: true,
     autoSubs: false,            // turn subtitles on when a stream has them
     ffStep: 120,                // seconds for RW / FF while watching catch-up or movies
+    cuBlock: 2,                 // hours of catch-up asked at a time on a channel with no programmes (views.js slotAt, #506)
     showFav: true,              // Favorites group in the lists
     newGroups: 'show',          // show | hide  groups the provider adds later
     allHidden: false,           // All channels includes channels from hidden groups

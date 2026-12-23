@@ -4092,5 +4092,10 @@ I18n.add('hr', {
   "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Slika je H.264 u {x}, što televizori ne mogu dekodirati (reproduciraju samo 8-bitni H.264)",
   "Catch-up from {x}": "Gledanje unatrag od {x}",
   "Catch-up: {x}": "Gledanje unatrag: {x}",
-  "No programmes in the guide for this channel": "Nema emisija u vodiču za ovaj kanal"
+  "No programmes in the guide for this channel": "Nema emisija u vodiču za ovaj kanal",
+  "1 hour at a time": "1 sat odjednom",
+  "2 hours at a time": "2 sata odjednom",
+  "3 hours at a time": "3 sata odjednom",
+  "Catch-up without a guide plays": "Gledanje unatrag bez vodiča reproducira",
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Na kanalu bez emisija u vodiču gledanje unatrag traži se od pružatelja u dijelovima ove duljine.  Dulji dio znači manje prijelaza usred emisije, gdje se može izgubiti nekoliko sekundi."
 });

@@ -36,7 +36,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
       Views.catchupAt(Library.data.channels.find((x) => x.k === k), tt);
       return new Promise((r) => setTimeout(() => r({ asked, mode: Views.mode }), 3000));
     }, [pick.k, t]);
-    ok('an hour plays from the provider\'s catch-up at that time', seen.mode === 'catchup' && seen.asked.length && seen.asked[0].s === t && seen.asked[0].e === t + 3600e3, JSON.stringify(seen));
+    ok('a block (2 hours unless set) plays from the provider\'s catch-up at that time', seen.mode === 'catchup' && seen.asked.length && seen.asked[0].s === t && seen.asked[0].e === t + 2 * 3600e3, JSON.stringify(seen));
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close();

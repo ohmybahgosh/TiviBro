@@ -2638,7 +2638,7 @@ var Views = (function () {
       var list = Epg.request(cu.c) || [], nx = null;
       for (var i = 0; i < list.length; i++) if (list[i].s >= cu.p.e - 1000) { nx = list[i]; break; }
       if (nx && nx.s < Date.now() - 60000) playCatchup(cu.c, nx, 0);
-      else if (cu.p.slot && cu.p.e < Date.now() - 2 * 60000) playCatchup(cu.c, slotAt(cu.p.e), 0);   // no guide: the next hour
+      else if (cu.p.slot && cu.p.e < Date.now() - 2 * 60000) playCatchup(cu.c, slotAt(cu.p.e), 0);   // no guide: the next block
       else backToLive();
     }
   }
@@ -2688,7 +2688,7 @@ var Views = (function () {
     });
   }
   /* Catch-up on a channel with no past programmes anywhere (no guide for it, or a guide that starts now): pick a day,
-     then an hour, and it plays from there, an hour at a time (catchupAt).  Asked on r/tivibro: a provider keeping 3
+     then an hour, and it plays from there in blocks of Settings' length (catchupAt).  Asked on r/tivibro: a provider keeping 3
      days of catch-up, and only seeking back a couple of hours could reach it. */
   function catchupDays(c) {
     var days = [], d0 = new Date(); d0.setHours(0, 0, 0, 0);
@@ -2707,9 +2707,10 @@ var Views = (function () {
     }
     UI.menu(T('Catch-up: {x}', { x: L.name(c) }), items, function () { catchupDays(c); });
   }
-  // Plays a catch-up channel from time t when no programme is known there: an hour's block, rolling into the next.
+  // Plays a catch-up channel from time t when no programme is known there: a block (cuBlock hours), rolling into the next.
   function catchupAt(c, t) { playCatchup(c, slotAt(t), 0); }
-  function slotAt(t) { return { s: t, e: Math.min(t + 3600e3, Date.now() - 60e3), t: T('Catch-up from {x}', { x: U.hhmm(t) }), slot: true }; }
+  // An hour or more of catch-up from t (Settings > Playback: Catch-up without a guide plays, 2 hours unless set), never past now.
+  function slotAt(t) { var h = +(Store.settings.cuBlock) || 2; return { s: t, e: Math.min(t + h * 3600e3, Date.now() - 60e3), t: T('Catch-up from {x}', { x: U.hhmm(t) }), slot: true }; }
   // The past programmes as a menu, newest first (40 at most); OK plays one from its start.
   function catchupMenu(c, list) {
     UI.menu('Catch-up: ' + L.name(c), list.slice(0, 40).map(function (p) {

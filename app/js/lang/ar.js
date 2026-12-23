@@ -4092,5 +4092,10 @@ I18n.add('ar', {
   "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "صورته H.264 بدقة {x}، ولا تستطيع أجهزة التلفاز فكّها (فهي تشغّل H.264 بدقة 8 بت فقط)",
   "Catch-up from {x}": "إعادة المشاهدة من {x}",
   "Catch-up: {x}": "إعادة المشاهدة: {x}",
-  "No programmes in the guide for this channel": "لا برامج في الدليل لهذه القناة"
+  "No programmes in the guide for this channel": "لا برامج في الدليل لهذه القناة",
+  "1 hour at a time": "ساعة واحدة في كل مرة",
+  "2 hours at a time": "ساعتان في كل مرة",
+  "3 hours at a time": "3 ساعات في كل مرة",
+  "Catch-up without a guide plays": "إعادة المشاهدة دون دليل تعرض",
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "في قناة لا برامج لها في الدليل، تُطلب إعادة المشاهدة من مزوّدك على أجزاء بهذا الطول.  الجزء الأطول يعني انتقالات أقل في منتصف البرنامج، حيث قد تضيع بضع ثوانٍ."
 });

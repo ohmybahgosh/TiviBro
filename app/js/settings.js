@@ -292,6 +292,9 @@ var Settings = (function () {
     out.push(head('Catch-up and seeking'));
     out.push(choice('Skip step', 'For Left and Right while watching catch-up or a movie.', [10, 15, 30, 60, 120], ['10 seconds', '15 seconds', '30 seconds', '1 minute', '2 minutes'], function () { return +s.skip; }, function (v) { s.skip = v; save(); }));
     out.push(choice('Rewind / fast forward step', 'For the ◀◀ and ▶▶ buttons while watching catch-up or a movie.', [30, 60, 120, 300, 600], ['30 seconds', '1 minute', '2 minutes', '5 minutes', '10 minutes'], function () { return +s.ffStep || 120; }, function (v) { s.ffStep = v; save(); }));
+    // Catch-up on a channel with no programmes (views.js slotAt, discussion #506): how long each piece asked of the provider runs.
+    out.push(choice('Catch-up without a guide plays', 'On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.',
+      [1, 2, 3], ['1 hour at a time', '2 hours at a time', '3 hours at a time'], function () { return +s.cuBlock || 2; }, function (v) { s.cuBlock = v; save(); }));
     out.push(choice('◀ on a live channel with catch-up', 'Without catch-up, ◀ always goes to the last channel.', ['rewind', 'last'], ['Rewind', 'Last channel'], function () { return s.rewindLeft === false ? 'last' : 'rewind'; }, function (v) { s.rewindLeft = v === 'rewind'; save(); }));
     // An idea from the GUI thread (discussion #36): the memory-safe mode set by hand, not only when TiviBro decides.
     out.push(choice('Memory-safe playback', 'Holds at most about 24 MB of video ahead (the full buffer profile on most channels, less on a heavy 4K one) so TiviBro doesn\'t close on TVs with 1 or 2 GB.  Automatic turns it on for TVs with 1 GB, and for a few days after TiviBro closed while playing.',

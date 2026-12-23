@@ -4107,5 +4107,10 @@ I18n.add('de', {
   "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "Das Bild ist H.264 in {x}, das Fernseher nicht dekodieren können (sie spielen nur H.264 mit 8 Bit)",
   "Catch-up from {x}": "Replay ab {x}",
   "Catch-up: {x}": "Replay: {x}",
-  "No programmes in the guide for this channel": "Keine Sendungen im Guide für diesen Sender"
+  "No programmes in the guide for this channel": "Keine Sendungen im Guide für diesen Sender",
+  "1 hour at a time": "1 Stunde am Stück",
+  "2 hours at a time": "2 Stunden am Stück",
+  "3 hours at a time": "3 Stunden am Stück",
+  "Catch-up without a guide plays": "Replay ohne Guide spielt",
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Bei einem Sender ohne Sendungen im Guide wird Replay beim Anbieter in Stücken dieser Länge abgerufen.  Ein längeres Stück heißt weniger Wechsel mitten in einer Sendung, bei denen ein paar Sekunden verloren gehen können."
 });

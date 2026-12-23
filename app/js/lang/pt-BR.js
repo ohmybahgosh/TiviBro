@@ -4678,5 +4678,10 @@ I18n.add('pt-BR', {
   "Its picture is H.264 in {x}, which TVs can't decode (they play 8-bit H.264 only)": "A imagem é H.264 em {x}, que as TVs não conseguem decodificar (elas reproduzem só H.264 de 8 bits)",
   "Catch-up from {x}": "Catch-up a partir das {x}",
   "Catch-up: {x}": "Catch-up: {x}",
-  "No programmes in the guide for this channel": "Nenhum programa no guia para este canal"
+  "No programmes in the guide for this channel": "Nenhum programa no guia para este canal",
+  "1 hour at a time": "1 hora por vez",
+  "2 hours at a time": "2 horas por vez",
+  "3 hours at a time": "3 horas por vez",
+  "Catch-up without a guide plays": "Catch-up sem guia reproduz",
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Em um canal sem programas no guia, o catch-up é pedido ao seu provedor em partes desta duração.  Uma parte mais longa significa menos trocas no meio de um programa, onde alguns segundos podem se perder."
 });
