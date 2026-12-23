@@ -1025,7 +1025,7 @@ var Settings = (function () {
   }
 
   /* ---------- Servers and storage: everything TiviBro reads from outside the playlist, in one place ----------
-     Bob, Dec 2: one box in Settings where people add their Plex, Jellyfin and cloud storage, easy to find, with room
+     Dec 2: one box in Settings where people add their Plex, Jellyfin and cloud storage, easy to find, with room
      for several servers of each.  Its rows: Add (the card picker on the TV, addpick.js; a page of the same choices on
      the phone and in the web editor), then every Plex server, Jellyfin server and My media library, each opening its
      own page.  Plex, Jellyfin and My media keep their own sections for how things look (shelves, order, quality). */
@@ -4288,7 +4288,7 @@ var Settings = (function () {
       var mine = list.filter(function (x) { return x.g === gi; }).map(function (x) { return x.id; });
       if (!mine.length) return;
       var hd = U.el('div', 'sh-head', groupName(gi)); hd.setAttribute('data-group', g[0]); homeEl.appendChild(hd);
-      /* Every section a tile of the same size (Bob, Dec 1: the small chips under the tiles were hard to read from the
+      /* Every section a tile of the same size (Dec 1: the small chips under the tiles were hard to read from the
          couch).  The phone keeps its tiles and chips (sections() sends tile). */
       var tiles = mine, rest = [];
       if (tiles.length) {
@@ -4331,7 +4331,7 @@ var Settings = (function () {
     else if (top < homeEl.scrollTop) homeEl.scrollTop = Math.max(0, top);
     moreCue();
   }
-  /* More below (Bob, Dec 1: the home's last groups sat under the screen's edge and nothing said so).  While part of
+  /* More below (Dec 1: the home's last groups sat under the screen's edge and nothing said so).  While part of
      the home is below the screen, its bottom fades out and a cue above the hint bar names the next group down
      ("▼ More settings: System"), or just "More settings" when the rest is in a group already begun.  Gone at the bottom. */
   var moreEl = null;

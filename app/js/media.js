@@ -488,7 +488,7 @@ var Media = (function () {
   function orderAll() { var o = ORDER.slice(), at = o.indexOf('tmdb:trending');   // Trakt's lists before TMDB's
   traktLists().forEach(function (t, i) { o.splice(at + i, 0, t.id); NAMES[t.id] = /trakt/i.test(t.title) ? t.title : t.title + '  (Trakt)'; });
   /* Each service picked in Settings > My media > A Top 10 row for each service is a shelf of its own, after the mixed
-     one, so Arrange shelves lists it to move or switch off (Bob, Dec 1: they were turned on but Arrange never showed them). */
+     one, so Arrange shelves lists it to move or switch off (Dec 1: they were turned on but Arrange never showed them). */
   var t10 = o.indexOf('top10') + 1;
   (MediaStore.preferences().topServices || []).forEach(function (sv, i) { var k = topKey(sv); o.splice(t10 + i, 0, k); NAMES[k] = I18n.t('Top 10 on {x}', { x: sv }); });
   return o; }   // "Trending movies on Trakt" says so already

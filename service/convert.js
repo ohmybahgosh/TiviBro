@@ -100,7 +100,7 @@ function parseProbe(text) {
 /* ---------- the arguments ---------- */
 /* What the chosen track becomes: copied when the TV plays it already, otherwise AC-3.  ffmpeg's E-AC-3
    encoder can't make 7.1 (it quietly drops channels), so 7.1 is mixed down to 5.1 AC-3. */
-/* aac: the app asked for AAC instead (&ao=aac): a TV whose built-in player stopped playing Dolby Digital (Bob's C2,
+/* aac: the app asked for AAC instead (&ao=aac): a TV whose built-in player stopped playing Dolby Digital (an LG C2,
    Dec 2, with DTS Restore Plus on: the picture decoded, the clock never moved), so Dolby Digital isn't copied either. */
 /* stereo: the app asked for two channels (&st=1): a phone listening to a box (android/tv ListenTap), whose Shield
    failed to decode the converter's 5.1 AAC while the sound was decoded on the box. */
@@ -365,7 +365,7 @@ function isStream(url) { return /^\/convert\/[a-f0-9]{32}\/movie\.(mkv|ts)(\?|$)
    after the player last hung up.  The same link (movie, start, track) joins the running session.
    Without storage (the helper only has memory) the output is piped straight to one request, as before. */
 var SEG = 16 * 1048576, AHEAD = 160 * 1048576, BEHIND = 128 * 1048576, IDLE_MS = 60000, WAIT_MS = 30000;
-/* How much a session keeps, by time and by room (Bob, Dec 1: 300 MB is a lot on a 1 GB TV with 700 MB free).  The
+/* How much a session keeps, by time and by room (Dec 1: 300 MB is a lot on a 1 GB TV with 700 MB free).  The
    bytes above are the most: a 4K remux keeps them (about 20 s ahead, 17 behind), a 1080p movie at 8 Mbps only 30 s
    ahead and 20 behind of its own rate, and all of it at most a quarter of the room left on the storage.  Ahead never
    goes under 10 seconds or two pieces, which keeps the player fed, and behind under four pieces (one when the room

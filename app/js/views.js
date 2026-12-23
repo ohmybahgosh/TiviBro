@@ -3904,7 +3904,7 @@ var Views = (function () {
     if (mode === 'vod' && vod && Subs.remember) Subs.remember(vod.meta, t);
     else if (mode === 'live' && playing && Subs.remember) Subs.remember(chanMemo(playing), t);
   }
-  /* The phone app's subtitle button (Bob, Dec 1: it only sent a file, when most people want the subtitles the video
+  /* The phone app's subtitle button (Dec 1: it only sent a file, when most people want the subtitles the video
      already has, or captions on live TV).  With no args: what plays now, its tracks (i, label, on), whether captions
      apply (live) and are on, and whether Find subtitles can be offered (a movie or episode).  With args: pick a track
      (i, or -1 for off), switch captions (cc true or false), or open Find subtitles on the TV (find). */
@@ -4192,7 +4192,7 @@ var Views = (function () {
     };
     var lvl = Dialog.level(), night = Store.settings.nightMode === true;
     UI.menu('Dialogue boost', [
-      // Off is everything off: night mode and even volume too (Bob: after night mode, Off left it on).
+      // Off is everything off: night mode and even volume too (after night mode, Off left it on).
       { label: 'Off', sub: 'night mode and even volume too', current: lvl === 'off' && !night && !Dialog.even(), action: function () { pick('off', false, false); } },
       { label: 'Low', sub: 'a little clearer', current: lvl === 'low', action: function () { pick('low', null); } },
       { label: 'High', sub: 'voices well forward', current: lvl === 'high', action: function () { pick('high', null); } },
@@ -4976,7 +4976,7 @@ var Guide = (function () {
     var nl = $('gnow'), nx = x(Date.now());
     if (nl) { nl.style.transition = px ? 'transform .18s ease-out' : 'none'; nl.style.display = nx >= 0 && nx <= PXW ? '' : 'none'; nl.style.transform = 'translateX(' + (CHW + nx) + 'px)'; }
     /* The NOW pill sits centred on the now line, but never past the grid's left edge: just after the hour or half
-       hour the line is near the start, and half the pill was cut off there (Bob's C2).  Its width is read once. */
+       hour the line is near the start, and half the pill was cut off there (an LG C2).  Its width is read once. */
     var nh = $('gnowh'), hx = nx;
     if (nh) {
       nh.style.transition = px ? 'left .18s ease-out' : 'none'; nh.style.display = nx >= 0 && nx <= PXW ? '' : 'none';

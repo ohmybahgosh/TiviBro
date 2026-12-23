@@ -45,7 +45,7 @@ srv.listen(0, '127.0.0.1', async () => {
   s = await until(sp, 'off');
   ok('off: their uninstall, nothing downloaded again', !r.e && s.state === 'off' && s.result === 'removed' && served === 1, s);
 
-  // Their newer release ends with "install complete" and no APPLIED= line: still TiviBro's, so it can turn it off (Bob's C2, Dec 2).
+  // Their newer release ends with "install complete" and no APPLIED= line: still TiviBro's, so it can turn it off (an LG C2, Dec 2).
   const kept = path.join(store, SP.UPSTREAM, 'restore', 'install.sh');
   fs.writeFileSync(kept, fs.readFileSync(kept, 'utf8').replace('echo APPLIED=verified', 'echo "DTS + TrueHD install complete. See /tmp/dts25.log for details."'));
   r = await turn(sp, true);

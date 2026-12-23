@@ -2350,7 +2350,7 @@ var Player = (function () {
 
   /* ---------- sound the TV can't play (convert.js) ---------- */
   /* A converted movie or channel on the built-in player whose picture and sound both decode but whose clock never
-     moves, 8 s in with plenty buffered: Dolby Digital this TV's built-in player has stopped playing (Bob's C2, Dec 2:
+     moves, 8 s in with plenty buffered: Dolby Digital this TV's built-in player has stopped playing (an LG C2, Dec 2:
      dialogue boost reconnected eight times and gave up; AAC played at once).  Kept (Convert.setNoAc3), and the
      conversion starts again with AAC sound.  True when it acted. */
   function ac3Stuck(now, ahead, myToken) {

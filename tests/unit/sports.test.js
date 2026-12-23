@@ -164,7 +164,7 @@ ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post',
   ok('a national channel: its network\'s one game then', mnf && mnf.id === 'n5', mnf && mnf.id);
   ok('a network with no game then, or another league\'s title: nothing', L(abc, 'NFL Football', t0, t0 + 3 * 3600e3) === null && L(fox, 'NBA Basketball', t0, t0 + 3 * 3600e3) === null);
   ok('the pregame show before the window is not the game', L(fox, 'NFL Football', t0 - 3 * 3600e3, t0 - 30 * 60000) === null);
-  // 4. Another copy of the same station names the game then (Bob, Dec 1: borrow it): Cleveland's other CBS copy says
+  // 4. Another copy of the same station names the game then (Dec 1: borrow it): Cleveland's other CBS copy says
   // Saints at Bengals.  Chicago's CBS naming Bears at Lions is another market: never borrowed.
   {
     const cle2 = ch('CBS WOIO CLEVELAND', 'g2'), chi2 = ch('CBS 2 CHICAGO WBBM', 'g2'), cleAlone = ch('CBS 3 COLUMBUS', 'g2');

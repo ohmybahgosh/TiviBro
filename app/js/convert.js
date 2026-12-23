@@ -103,7 +103,7 @@ var Convert = (function () {
     if (key) return Promise.resolve(key);
     return ask('/convert/key').then(function (j) { key = j.key || ''; if (!key) throw new Error('no key'); return key; });
   }
-  /* Dolby Digital the TV's built-in player won't play (Bob's C2, Dec 2, with DTS Restore Plus on: a converted movie's
+  /* Dolby Digital the TV's built-in player won't play (an LG C2, Dec 2, with DTS Restore Plus on: a converted movie's
      picture decoded and its sound too, but the clock never moved, eight tries; the same piece with AAC sound played at
      once).  Seen once (player.js ac3Stuck), kept: the converter then sends AAC to the built-in player (&ao=aac). */
   var NO_AC3 = 'tivibro.mseNoAc3';

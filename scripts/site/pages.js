@@ -503,7 +503,7 @@ module.exports = [
   short: 'Every part of TiviBro, with screenshots and videos.',
   kicker: 'Features', h1: 'Everything TiviBro does',
   published: '2026-11-08', image: 'img/shots/tv-guide.webp',
-  lead: 'A free, guide-first IPTV player for LG webOS TVs and Android TV, Google TV and Fire TV boxes.  Bring your own Xtream Codes, M3U or Stalker portal subscription; TiviBro gives it a real TV guide, catch-up, a free DVR and timeshift (record, pause and rewind live TV), movies and shows, Multiview, and an editor to tame thousands of channels.',
+  lead: 'A free, guide-first IPTV player for LG webOS TVs and Android TV, Google TV and Fire TV boxes.  Bring your own Xtream Codes, M3U or Stalker portal subscription, or your Tvheadend server; TiviBro gives it a real TV guide, catch-up, a free DVR and timeshift (record, pause and rewind live TV), movies and shows, Multiview, and an editor to tame thousands of channels.',
   body: [
     '<h2 id="guide">A guide first, like TiviMate</h2>',
     '<p>The programme guide is the home screen.  The channel you are on plays in the window at the top left, with the programme details beside it.  The first <b>OK</b> previews a channel, the second goes fullscreen, and <b>◀ ▶</b> move through time.  Each group remembers where you were.</p>',
@@ -558,6 +558,7 @@ module.exports = [
     '<h2 id="more">And the rest</h2><ul>',
     '<li><b>Search</b> across channels, guide programmes, catch-up, movies and shows.</li>',
     '<li><b>Reminders</b> that pop up over whatever the TV shows, and a <b>watchlist</b> of words and teams.</li>',
+    '<li><b>Tvheadend servers:</b> channels, tags as groups, logos and the guide from your own server, with recordings set on the server so the TV can be off.</li>',
     '<li><b>Stalker portals:</b> the MAC address logins of MAG boxes, with the portal\'s guide, movies, shows and catch-up.  <a href="/stalker-portal-lg-tv/">Add a Stalker portal</a>.</li>',
     '<li><b>Several playlists at once</b>, each with its own guide and settings.</li>',
     '<li><b>Parental controls:</b> a PIN, blocked channels and groups, and a content filter.</li>',
@@ -593,7 +594,7 @@ module.exports = [
   answer: '<b>Short answer:</b>  TiviBro is a free, open-source IPTV player with the guide as its home screen, like TiviMate.  Recording, catch-up, Multiview, several playlists, backups and reminders are all included, with no Premium tier, account or ads.  <b>TiviBro provides no channels or media of any kind:</b> it plays the playlist you already have from your own provider.',
   body: [
     '<h2>No channels included</h2>',
-    '<p>TiviBro is a player, like TiviMate.  It doesn\'t sell, provide or point to any channels, playlists, movies or shows.  You add your own provider\'s Xtream Codes login, M3U playlist or Stalker portal, with its XMLTV guide, and TiviBro plays that.  To look around before you have one, the first screen has a demo playlist of six made-up channels.</p>',
+    '<p>TiviBro is a player, like TiviMate.  It doesn\'t sell, provide or point to any channels, playlists, movies or shows.  You add your own provider\'s Xtream Codes login, M3U playlist or Stalker portal, with its XMLTV guide, or your own Tvheadend server, and TiviBro plays that.  To look around before you have one, the first screen has a demo playlist of six made-up channels.</p>',
     '<h2>Premium features, free</h2>',
     '<div class="tbl"><table><thead><tr><th></th><th>TiviBro</th><th>TiviMate</th></tr></thead><tbody>',
     '<tr><td>Price</td><td>Free, every feature</td><td>Free version, Premium paid</td></tr>',

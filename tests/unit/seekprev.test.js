@@ -16,7 +16,7 @@ ok('the relay gives back the link inside', S._source('http://127.0.0.1:47811/x/h
 ok('the converter\'s stream gives its u=', S._source('http://127.0.0.1:47811/convert/' + 'a'.repeat(32) + '/movie.mkv?u=' + encodeURIComponent('https://cdn.example/a.mkv') + '&t=0') === 'https://cdn.example/a.mkv');
 ok('HLS gets no pictures', S._source('https://cdn.example/a/index.m3u8') === '');
 ok('setting: Automatic unless On or Off', S.setting() === 'auto');
-// Plex (Bob: a server with preview pictures off showed broken pictures in Chapters): the server's pictures when it
+// Plex (a server with preview pictures off showed broken pictures in Chapters): the server's pictures when it
 // has them; else the file as it plays through the helper's door, with Plex's chapters; nothing for a converted one.
 ctx.Net.port = 47811; ctx.Net.active = true; ctx.Convert = { ensureKey: () => new Promise(() => {}) }; ctx.setTimeout = () => 0; ctx.clearTimeout = () => {};
 const pch = [{ s: 0, e: 5, t: 'Intro' }, { s: 5, e: 5026, t: 'Chapter 2' }, { s: 5026, e: 5100, t: 'Credits' }];

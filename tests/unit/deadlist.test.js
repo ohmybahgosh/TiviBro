@@ -43,7 +43,7 @@ function load(pl) {
   ok('the log says which channel', logs.some(m => /Arena Sports/.test(m) && /not playing lately/.test(m)), logs);
   D.failed(a, '', 404);
   ok('a third failure keeps it marked, without telling the lists again', D.marked(a) && seen.length === 1, seen);
-  // The provider down or refusing everyone (418 when Bob's was down, 5xx, too many requests): not this channel's fault.
+  // The provider down or refusing everyone (418 when one was down, 5xx, too many requests): not this channel's fault.
   const o = { k: 'x:9', n: 'Outage' };
   D.failed(o, '', 418); D.failed(o, '', 503); D.failed(o, '', 429);
   ok('the provider down or refusing everyone: no mark', !D.marked(o));

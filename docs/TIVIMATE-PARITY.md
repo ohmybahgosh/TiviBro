@@ -110,7 +110,8 @@ Legend: **Have** = already in TiviBro.  **Added** = added in this pass.  **Later
 | Max connections, expiration date | Have |
 | Back up / restore data | Have: full backup locked with a passphrase, made and restored in the web editor (Settings > Phone app and web editor) |
 | "All playlists" category | Later |
-| Stalker Portal | Later (deferred) |
+| Stalker Portal | Done |
+| Tvheadend server (recording on the server) | Done, TiviBro only |
 | UDP proxy, SMB, local playlist files | No |
 | Recording | Yes, to a USB drive on a rooted TV (the helper writes it, not the web app), with a Recordings screen.  Not yet: waking the TV for a scheduled recording, series rules |
 | Pause and rewind live TV | Yes, on any channel: a USB drive (up to 2 hours, and an optional always-on rewind buffer) or the TV's own storage (10 minutes).  TiviMate only rewinds channels with catch-up |

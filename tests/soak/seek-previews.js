@@ -1,5 +1,5 @@
 /* Seek previews right after a movie starts, as a viewer does it: play, then seek straight away to where you left
-   off (Bob: "all previews of seek are empty").  Pictures for the movie in eighths are made from a few seconds
+   off (reported: "all previews of seek are empty").  Pictures for the movie in eighths are made from a few seconds
    in, a seek shows the nearest one at once (dimmed) and its own when it comes, and fast presses in a row end
    on their own picture.
      node tests/mock/mock_provider.js &

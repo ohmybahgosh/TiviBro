@@ -66,7 +66,7 @@ var SeekPrev = (function () {
         if (setting() !== 'off') fillSoon(4000);
         return;
       }
-      /* A server with preview pictures switched off (Bob's): the file as it plays through the helper's door gives
+      /* A server with preview pictures switched off: the file as it plays through the helper's door gives
          them, as My media's do.  One the server converts has no file to read: Plex's chapters, without pictures
          (the strip showed broken pictures before, asking the frame maker for the title's id). */
       var fu = meta.serverConvert ? '' : source(url);
@@ -92,7 +92,7 @@ var SeekPrev = (function () {
     }).then(function () { if (movie === m) fillSoon(4000); }, function () {});
   }
   /* Stopped (the movie closed): everything let go of, the chapter marks on the bar too, which stayed on a live
-     channel's bar afterwards (Bob's C2: a Plex movie's white ticks over College Basketball). */
+     channel's bar afterwards (an LG C2: a Plex movie's white ticks over College Basketball). */
   function stop() { if (marksEl) marksEl.innerHTML = ''; marksFor = null; if (sheet) { sheet.el.remove(); sheet = null; } movie = null; made = {}; for (var k in ready) URL.revokeObjectURL(ready[k]); ready = {}; tried = {}; readyN = 0; asking = {}; nowBusy = false; if (img) img._t = null; clearTimeout(fill); fill = null; hide(); marksFor = null; if (marksEl) marksEl.innerHTML = ''; if (typeof Skipper !== 'undefined') Skipper.chapters([]); }
 
   function build() {

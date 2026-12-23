@@ -787,7 +787,7 @@ function makePlexPage(K) {
     var m = p.item, v = version(m), part = v.Part && v.Part[0], out = [], cap = quality(), srv = (Plex.server(m.server) || {}).name || K.name;
     var sel = function (type) {
       /* Subtitles playing the file as it is: the one on the TV's screen, as the player has it.  Plex's own choice can
-         differ: a title resumed with the subtitle TiviBro remembered for it said Off here while it showed (Bob, Dec 2). */
+         differ: a title resumed with the subtitle TiviBro remembered for it said Off here while it showed (Dec 2). */
       if (type === 3 && !p.converting) { var on = Views.subtitleTracks().filter(function (t) { return t.mode === 'showing'; })[0]; if (on) return RAW(on.label || on.language || T('On')); }
       var x = (part && part.Stream || []).filter(function (s) { return s.streamType === type && s.selected; })[0];
       return x ? RAW(x.displayTitle || x.language || '') : (type === 3 ? T('Off') : '');

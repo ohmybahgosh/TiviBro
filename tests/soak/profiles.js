@@ -35,23 +35,23 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('two provider groups to pick from', g.length >= 2, g.join());
   const firstFav = await ev((id) => { const k = Library.channels(id)[0].k; if (!Library.isFav || !Library.isFav(k)) Library.toggleFav(k); return k; }, g[1]);
   await ev((gs) => {
-    Store.settings.me = { name: 'Bob', colour: '#5b8cff' };
+    Store.settings.me = { name: 'Sam', colour: '#5b8cff' };
     Store.settings.profiles = [{ id: 'ann', name: 'Ann', colour: '#ff7a3d' }, { id: 'kid', name: 'Sam', colour: '#3ddc97', kids: true, allow: { groups: { [gs[0]]: 1 }, cats: {}, tabs: {} } }];
     Store.saveSettings(); Views.buildTabs();
   }, g);
-  ok('with profiles: the one in use tops the menu', (await tabs())[0] === 'who' && await ev(() => document.querySelector('.tabs .tab[data-tab="who"] .lbl').textContent) === 'Bob');
+  ok('with profiles: the one in use tops the menu', (await tabs())[0] === 'who' && await ev(() => document.querySelector('.tabs .tab[data-tab="who"] .lbl').textContent) === 'Sam');
 
   // Ann: her own Favorites (none yet) and colours.
-  const accentBob = await ev(() => Store.settings.accent), bobFavs = await favs();
+  const accentSam = await ev(() => Store.settings.accent), samFavs = await favs();
   await ev(() => Profiles.switchTo('ann')); await page.waitForTimeout(500);
   ok('Ann starts with no Favorites', (await favs()) === '', await favs());
   await ev((id) => Library.toggleFav(Library.channels(id)[1].k), g[1]);
   await ev(() => { Store.settings.accent = '#ff5ca8'; Views.applyLook(); Store.saveSettings(); });
   await ev(() => Profiles.switchTo('')); await page.waitForTimeout(500);
-  ok('back to Bob: his own Favorites', (await favs()) === bobFavs && bobFavs.indexOf(firstFav) >= 0, await favs());
-  ok('back to Bob: his own colours', await ev(() => Store.settings.accent) === accentBob, await ev(() => Store.settings.accent));
+  ok('back to Sam: his own Favorites', (await favs()) === samFavs && samFavs.indexOf(firstFav) >= 0, await favs());
+  ok('back to Sam: his own colours', await ev(() => Store.settings.accent) === accentSam, await ev(() => Store.settings.accent));
   await ev(() => Profiles.switchTo('ann')); await page.waitForTimeout(400);
-  ok('Ann again: her Favorites and colours', (await favs()) !== bobFavs && (await favs()).length > 0 && await ev(() => Store.settings.accent) === '#ff5ca8');
+  ok('Ann again: her Favorites and colours', (await favs()) !== samFavs && (await favs()).length > 0 && await ev(() => Store.settings.accent) === '#ff5ca8');
   await ev(() => Profiles.switchTo('')); await page.waitForTimeout(300);
 
   // Sam, a Kids profile with one group.  A parental PIN guards leaving it.
@@ -75,7 +75,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   for (const d of '1234') await key(d, 120);
   await page.waitForTimeout(600);
   ok('the right PIN lets him out', await ev(() => Profiles.current().id) === '', await ev(() => Profiles.current().id));
-  ok('back to Bob: every group again', await ev((id) => Library.groups().some((x) => x.id === id), g[1]));
+  ok('back to Sam: every group again', await ev((id) => Library.groups().some((x) => x.id === id), g[1]));
 
   // A grown-up's own PIN: asked when switching to the profile; a wrong one leaves you where you were.
   await ev(() => { Store.settings.profiles.filter((p) => p.id === 'ann')[0].pin = Profiles._test.hash('ann', '4321'); Store.saveSettings(); });
@@ -83,13 +83,13 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('Ann\'s PIN is asked', await ev(() => UI.modalOpen));
   for (const d of '1111') await key(d, 120);
   await page.waitForTimeout(500);
-  ok('a wrong PIN: still Bob', await ev(() => Profiles.current().id) === '' && !(await ev(() => UI.modalOpen)));
+  ok('a wrong PIN: still Sam', await ev(() => Profiles.current().id) === '' && !(await ev(() => UI.modalOpen)));
   await ev(() => Profiles.switchTo('ann')); await page.waitForTimeout(400);
   for (const d of '4321') await key(d, 120);
   await page.waitForTimeout(600);
   ok('the right PIN: Ann', await ev(() => Profiles.current().id) === 'ann');
   await ev(() => Profiles.switchTo('')); await page.waitForTimeout(400);
-  ok('back to Bob, who has no PIN, without a question', await ev(() => Profiles.current().id) === '' && !(await ev(() => UI.modalOpen)));
+  ok('back to Sam, who has no PIN, without a question', await ev(() => Profiles.current().id) === '' && !(await ev(() => UI.modalOpen)));
 
   // Who's watching at start.
   await page.reload();

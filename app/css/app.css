@@ -1455,7 +1455,7 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 body.focus-ring .media-tile.sel .media-art{box-shadow:0 0 0 5px var(--accent),0 0 0 9px #fff}
 .media-tile-title{font-size:22px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:12px;padding:0 3px}
 .media-tile.sel .media-tile-title{color:var(--text)}
-/* My media and the Movies and Shows homes: the ring sits clear of the title under the poster, as in Plex (Bob, Dec 1: the
+/* My media and the Movies and Shows homes: the ring sits clear of the title under the poster, as in Plex (Dec 1: the
    poster grew 6 % and its ring touched the name).  No growing, and a little more room above the name. */
 #viewMedia .media-tile.sel .media-art{transform:none}
 /* Movies and Shows: the poster in focus lifts a little (a transform: cheap on a TV). */
@@ -1821,7 +1821,7 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
    tiles into each other and under the hint bar (issue #237).  The list moves by scrolling, never by shrinking. */
 .set-home > *{flex-shrink:0}
 /* More below the screen's edge (settings.js moreCue): the bottom fades out and a small cue in the hint
-   bar's empty right end names the next group, clear of the tiles (Bob, Dec 1: in the middle it covered them as they scrolled up). */
+   bar's empty right end names the next group, clear of the tiles (Dec 1: in the middle it covered them as they scrolled up). */
 .set-home.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 150px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 150px),transparent)}
 .sh-more{position:absolute;right:48px;bottom:-52px;display:flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:var(--raised);border:1px solid var(--line);color:var(--muted);font-size:18px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;z-index:5}
 .sh-more b{color:var(--accent-text);animation:shMore 1.6s ease-in-out infinite}
@@ -1839,7 +1839,7 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .sh-tile{display:flex;flex-direction:column;gap:10px;box-sizing:border-box;width:calc(25% - 20px);margin:10px;padding:24px 26px;border-radius:22px;background:var(--panel);border:2px solid rgba(255,255,255,.08);min-width:0}
 /* Servers and storage: two tiles wide, first in Library. */
 .sh-tile.wide{width:calc(50% - 20px)}
-/* A section's name wraps onto a second line rather than being cut (Bob, Dec 2: "Playlists and acc..." with bigger text or the preview window). */
+/* A section's name wraps onto a second line rather than being cut (Dec 2: "Playlists and acc..." with bigger text or the preview window). */
 .sh-tile b{font-size:29px;font-weight:700;line-height:1.15;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;hyphens:auto}
 .sh-tile span{font-size:20px;color:var(--muted);min-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Everything else: six small cards a row, an icon and the name (two lines at most), not pills that read as tags. */
