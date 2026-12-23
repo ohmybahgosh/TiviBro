@@ -113,6 +113,7 @@ var Recordings = (function () {
     if (!sp && sh) { el.appendChild(U.el('span', 'rc-dname', T('Network share: {x}', { x: sh.name || sh.host || 'WebDAV' }))); return; }
     // An Android box records to its own storage (or a USB drive or SD card it names; record.js drives()).
     var box = typeof Platform !== 'undefined' && !!Platform.box;
+    if (!sp && Record.tvh && Record.tvh()) { el.appendChild(U.el('span', 'rc-dname', T('On the Tvheadend server'))); return; }
     if (!sp) { el.appendChild(U.el('span', 'rc-nodrive', loaded ? (box ? T('No storage to record to') : T('No USB drive')) : '')); return; }
     var gb = function (mb) { return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.max(0, mb) + ' MB'; };
     el.appendChild(U.el('span', 'rc-dname', box ? sp.name || T('The box\'s storage') : T('USB drive')));
@@ -138,7 +139,8 @@ var Recordings = (function () {
   // What recordings and downloads take on the drive, in MB (downloads still coming count what has come).
   function driveParts() {
     var rec = 0, dl = 0;
-    (Record.recs || []).forEach(function (r) { var mb = (r.bytes || 0) / 1048576; if (r.dl) dl += mb; else if (r.status === 'done' || r.status === 'recording') rec += mb; });
+    (Record.recs || []).forEach(function (r) { if (r.where === 'tvh') return;   // on the Tvheadend server, not this drive
+      var mb = (r.bytes || 0) / 1048576; if (r.dl) dl += mb; else if (r.status === 'done' || r.status === 'recording') rec += mb; });
     return { rec: rec, dl: dl };
   }
   function len(s) { if (!s) return ''; var m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.max(1, m) + ' min'; }
