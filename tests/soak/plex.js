@@ -150,6 +150,9 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     // Trailer on a movie's page (quiet): its trailer file plays behind the page after a moment, through the helper.
     // (a TV with plenty of memory: the test page's size can count as a 1 GB TV; the mock's file isn't a real video,
     // so the trailer is checked by what was started)
+    /* The stand-in's file won't play in this browser: without the converter, TiviBro would offer to get it in a
+       panel that takes the keys meant for the player's Options below.  Don't ask, as on a TV where it was declined. */
+    await ev(() => { Store.settings.convertNever = true; });
     await ev(() => { window.__ms = Store.settings.memSafe; Store.settings.memSafe = 'off'; Plex.setPref('pageTrailer', 'quiet'); PlexPage.reshow(); }); await page.waitForTimeout(3200);
     const tr = await ev(() => { const v = document.querySelector('#plexPage video.plex-trailer'); return { src: PlexPage._test.trailer(), muted: !v || v.muted }; });
     await ev(() => { Store.settings.memSafe = window.__ms; });
@@ -196,7 +199,7 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await key('ok'); await page.waitForTimeout(2500);
     const src = await ev(() => (Views.vod && Views.vod.url) || '');
     ok('Resume plays the file through the door', /\/plex\/[0-9a-f]{48}\/library\/parts\/7\/1700000000\/file\.mkv$/.test(src), src);
-    ok('Plex\'s intro and credits markers go to Skip intro', JSON.stringify(await ev(() => Views.vodMeta && Views.vodMeta.marks)) === JSON.stringify({ intro: [5, 65], recap: null, credits: 6900, creditsEnd: -1 }));
+    ok('Plex\'s intro and credits markers go to Skip intro', JSON.stringify(await ev(() => Views.vodMeta && Views.vodMeta.marks)) === JSON.stringify({ intro: [5, 65], recap: null, credits: 6900, creditsEnd: -1, creditsAll: [[6900, -1]] }));
     await page.waitForTimeout(10500);
     ok('where you are goes to Plex', /ratingKey=18/.test(m.state.timeline || '') && /state=(playing|paused)/.test(m.state.timeline || ''), m.state.timeline);
     ok('Plex\'s chapters go to the player', JSON.stringify(await ev(() => Views.vodMeta && Views.vodMeta.chapters)) === JSON.stringify([{ s: 0, e: 600, t: 'Opening' }, { s: 600, e: 7200, t: 'The ferry' }]));
