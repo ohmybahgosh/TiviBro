@@ -1210,7 +1210,7 @@ function serveFile(req, res, ALLOW, r, part) {
 /* ---------- the agent (rooted TVs) ---------- */
 /* Raised whenever record-agent.js or what it runs changes in a way an old agent would miss (2: it keeps the helper up
    for the phone app; 3: recordings filed for media servers, Convert to MP4; 4: recording to a WebDAV share; 5: to a Windows share, and live pause there; 6: subtitle files on a USB drive; 7: a pause's redirected connection closed when it stops; 8: the USB partition to use, POST /record/drive).  The version can't tell: every alpha is 0.6.0 to the helper. */
-var AGENT_REV = 10;   // 9: downloads and formatting; 10: TiviBro's own formatting tools
+var AGENT_REV = 11;   // 9: downloads and formatting; 10: TiviBro's own formatting tools; 11: a series rule kept by a Tvheadend server (rule.tvh)
 function agentUp(cb) {
   var r = http.get({ hostname: '127.0.0.1', port: AGENT_PORT, path: '/record/ping', headers: { 'X-TiviBro-Ctl': agentKey() } }, function (res) {
     var b = ''; res.on('data', function (d) { b += d; });
