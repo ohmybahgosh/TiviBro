@@ -4097,5 +4097,6 @@ I18n.add('hr', {
   "2 hours at a time": "2 sata odjednom",
   "3 hours at a time": "3 sata odjednom",
   "Catch-up without a guide plays": "Gledanje unatrag bez vodiča reproducira",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Na kanalu bez emisija u vodiču gledanje unatrag traži se od pružatelja u dijelovima ove duljine.  Dulji dio znači manje prijelaza usred emisije, gdje se može izgubiti nekoliko sekundi."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Na kanalu bez emisija u vodiču gledanje unatrag traži se od pružatelja u dijelovima ove duljine.  Dulji dio znači manje prijelaza usred emisije, gdje se može izgubiti nekoliko sekundi.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Aplikacija koja reproducira trailer s YouTubea.  Automatski koristi ono što uređaj sam bira za YouTube poveznice."
 });

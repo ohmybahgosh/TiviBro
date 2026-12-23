@@ -30,6 +30,11 @@
 
     <!-- Options > Watch in another player: the video players on the box, to offer them (Bridge.openExternal). -->
     <queries>
+        <!-- The YouTube apps that can play a trailer (TvActivity.youtubeApps, openYouTube). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" android:host="www.youtube.com" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="http" android:mimeType="video/*" />

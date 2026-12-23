@@ -4112,5 +4112,6 @@ I18n.add('de', {
   "2 hours at a time": "2 Stunden am Stück",
   "3 hours at a time": "3 Stunden am Stück",
   "Catch-up without a guide plays": "Replay ohne Guide spielt",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Bei einem Sender ohne Sendungen im Guide wird Replay beim Anbieter in Stücken dieser Länge abgerufen.  Ein längeres Stück heißt weniger Wechsel mitten in einer Sendung, bei denen ein paar Sekunden verloren gehen können."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Bei einem Sender ohne Sendungen im Guide wird Replay beim Anbieter in Stücken dieser Länge abgerufen.  Ein längeres Stück heißt weniger Wechsel mitten in einer Sendung, bei denen ein paar Sekunden verloren gehen können.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Die App, die einen Trailer von YouTube abspielt.  Automatisch nimmt die App, die die Box für YouTube-Links gewählt hat."
 });

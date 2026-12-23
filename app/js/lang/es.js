@@ -4174,5 +4174,6 @@ I18n.add('es', {
   "2 hours at a time": "2 horas cada vez",
   "3 hours at a time": "3 horas cada vez",
   "Catch-up without a guide plays": "Catch-up sin guía reproduce",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "En un canal sin programas en la guía, el catch-up se pide a tu proveedor en tramos de esta duración.  Un tramo más largo significa menos cambios en mitad de un programa, donde se pueden perder unos segundos."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "En un canal sin programas en la guía, el catch-up se pide a tu proveedor en tramos de esta duración.  Un tramo más largo significa menos cambios en mitad de un programa, donde se pueden perder unos segundos.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "La app que reproduce un tráiler de YouTube.  Automático usa la que el aparato elige para los enlaces de YouTube."
 });

@@ -35,8 +35,11 @@ var YtApp = (function () {
     function done() {
       if (--left) return;
       found = got.sort(function (a, b) { return (a.id === LG ? 0 : 1) - (b.id === LG ? 0 : 1) || a.title.localeCompare(b.title); });
+      if (typeof Log !== 'undefined') Log.info('trailer', 'YouTube apps on the TV: ' + (found.map(function (a) { return a.id; }).join(', ') || 'none found'));
       if (cb) cb(found);
     }
+    // An Android box: Android lists the apps that open a YouTube link.
+    if (typeof Platform !== 'undefined' && Platform.ytApps) { left = 1; add(Platform.ytApps()); return done(); }
     if (typeof PalmServiceBridge === 'undefined') done();
     else call('luna://com.webos.applicationManager/listApps', {}, function (r) { add(r && r.apps); done(); });
     if (typeof Net === 'undefined' || !Net.ctlFetch || !Net.port) return done();
@@ -57,6 +60,12 @@ var YtApp = (function () {
   /* Plays the video: the first app in order() that opens.  An app that isn't there answers returnValue false at once,
      so the next is tried; when none opens, the toast says so. */
   function open(id) {
+    // An Android box: the app picked, else Bolli YouTube or the box's own choice for a YouTube link.
+    if (typeof Platform !== 'undefined' && Platform.ytOpen) {
+      var pick = chosen();
+      if ((pick !== 'auto' && Platform.ytOpen(id, pick)) || Platform.ytOpen(id, '')) { Log.info('trailer', 'Trailer ' + id + ' in ' + (pick !== 'auto' ? pick : 'the box\'s YouTube app')); return; }
+      U.toast('The TV\'s YouTube app didn\'t open'); return;
+    }
     function go(ids, i) {
       if (i >= ids.length) { U.toast('The TV\'s YouTube app didn\'t open'); return; }
       call('luna://com.webos.applicationManager/launch', { id: ids[i], params: { contentTarget: 'https://www.youtube.com/tv?v=' + id } }, function (r) {
@@ -68,7 +77,9 @@ var YtApp = (function () {
       });
     }
     // Not looked for yet: look first, so Automatic knows the other apps when LG's isn't there.
-    if (!found) look(function () { go(order(), 0); }); else go(order(), 0);
+    /* Looked at again when nothing was found: Settings may have asked before the helper was up, and the empty answer
+       stood, so only LG's app was ever tried (#510, Bolli YouTube on a webOS 6 TV). */
+    if (!found || !found.length) look(function () { go(order(), 0); }); else go(order(), 0);
   }
   return { open: open, apps: apps, look: look, chosen: chosen, LG: LG, _test: { order: order } };
 })();

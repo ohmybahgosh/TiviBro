@@ -4097,5 +4097,6 @@ I18n.add('ar', {
   "2 hours at a time": "ساعتان في كل مرة",
   "3 hours at a time": "3 ساعات في كل مرة",
   "Catch-up without a guide plays": "إعادة المشاهدة دون دليل تعرض",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "في قناة لا برامج لها في الدليل، تُطلب إعادة المشاهدة من مزوّدك على أجزاء بهذا الطول.  الجزء الأطول يعني انتقالات أقل في منتصف البرنامج، حيث قد تضيع بضع ثوانٍ."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "في قناة لا برامج لها في الدليل، تُطلب إعادة المشاهدة من مزوّدك على أجزاء بهذا الطول.  الجزء الأطول يعني انتقالات أقل في منتصف البرنامج، حيث قد تضيع بضع ثوانٍ.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "التطبيق الذي يعرض إعلانًا من YouTube.  التلقائي يستخدم اختيار الجهاز نفسه لروابط YouTube."
 });

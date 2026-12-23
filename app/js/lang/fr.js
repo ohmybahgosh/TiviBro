@@ -3340,5 +3340,6 @@ I18n.add('fr', {
   "2 hours at a time": "2 heures à la fois",
   "3 hours at a time": "3 heures à la fois",
   "Catch-up without a guide plays": "Rattrapage sans guide lit",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Sur une chaîne sans programmes dans le guide, le rattrapage est demandé à votre fournisseur par tranches de cette durée.  Une tranche plus longue veut dire moins de changements au milieu d'une émission, où quelques secondes peuvent se perdre."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Sur une chaîne sans programmes dans le guide, le rattrapage est demandé à votre fournisseur par tranches de cette durée.  Une tranche plus longue veut dire moins de changements au milieu d'une émission, où quelques secondes peuvent se perdre.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "L'application qui lit une bande-annonce YouTube.  Automatique utilise celle que le boîtier choisit pour les liens YouTube."
 });

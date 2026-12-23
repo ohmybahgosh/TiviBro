@@ -4110,5 +4110,6 @@ I18n.add('nl', {
   "2 hours at a time": "2 uur per keer",
   "3 hours at a time": "3 uur per keer",
   "Catch-up without a guide plays": "Terugkijken zonder gids speelt",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Op een kanaal zonder programma's in de gids wordt terugkijken bij je provider opgevraagd in stukken van deze lengte.  Een langer stuk betekent minder overgangen midden in een programma, waar een paar seconden verloren kunnen gaan."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Op een kanaal zonder programma's in de gids wordt terugkijken bij je provider opgevraagd in stukken van deze lengte.  Een langer stuk betekent minder overgangen midden in een programma, waar een paar seconden verloren kunnen gaan.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "De app die een trailer van YouTube afspeelt.  Automatisch gebruikt de keuze van de box voor YouTube-links."
 });

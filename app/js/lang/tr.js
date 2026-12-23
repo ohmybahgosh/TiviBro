@@ -4110,5 +4110,6 @@ I18n.add('tr', {
   "2 hours at a time": "Her seferde 2 saat",
   "3 hours at a time": "Her seferde 3 saat",
   "Catch-up without a guide plays": "Rehbersiz geriye dönük izleme",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Rehberde programı olmayan bir kanalda geriye dönük izleme sağlayıcınızdan bu uzunlukta parçalar halinde istenir.  Daha uzun bir parça, bir programın ortasında daha az geçiş demektir; geçişlerde birkaç saniye kaybolabilir."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "Rehberde programı olmayan bir kanalda geriye dönük izleme sağlayıcınızdan bu uzunlukta parçalar halinde istenir.  Daha uzun bir parça, bir programın ortasında daha az geçiş demektir; geçişlerde birkaç saniye kaybolabilir.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "YouTube'dan fragman oynatan uygulama.  Otomatik, cihazın YouTube bağlantıları için seçtiğini kullanır."
 });

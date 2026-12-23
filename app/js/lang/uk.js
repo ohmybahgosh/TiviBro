@@ -4097,5 +4097,6 @@ I18n.add('uk', {
   "2 hours at a time": "По 2 години",
   "3 hours at a time": "По 3 години",
   "Catch-up without a guide plays": "Архів передач без телегіда",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "На каналі без передач у телегіді архів запитується в провайдера частинами такої довжини.  Довша частина означає менше переходів посеред передачі, де можуть губитися кілька секунд."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "На каналі без передач у телегіді архів запитується в провайдера частинами такої довжини.  Довша частина означає менше переходів посеред передачі, де можуть губитися кілька секунд.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Застосунок, у якому відкривається трейлер з YouTube.  Автоматично: те, що приставка вибирає для посилань YouTube."
 });

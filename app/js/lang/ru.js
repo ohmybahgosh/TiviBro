@@ -4177,5 +4177,6 @@ I18n.add('ru', {
   "2 hours at a time": "По 2 часа",
   "3 hours at a time": "По 3 часа",
   "Catch-up without a guide plays": "Архив без телегида",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "На канале без передач в телегиде архив запрашивается у провайдера частями такой длины.  Чем длиннее часть, тем меньше переходов посреди передачи, где могут теряться несколько секунд."
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "На канале без передач в телегиде архив запрашивается у провайдера частями такой длины.  Чем длиннее часть, тем меньше переходов посреди передачи, где могут теряться несколько секунд.",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "Приложение, в котором открывается трейлер с YouTube.  Автоматически: то, что приставка выбирает для ссылок YouTube."
 });

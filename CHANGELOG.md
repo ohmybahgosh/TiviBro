@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] Trailers find Bolli YouTube and other homebrew YouTube apps every time**: the list is looked at again when a trailer opens, if the first look found none.
+- **[Android TV] Trailers open in the YouTube app you pick**: **Trailers open in** lists the YouTube apps on the box (Bolli YouTube, SmartTube and others); Automatic uses the box's own choice.
+
 ## 0.6.0 (alpha 366, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.

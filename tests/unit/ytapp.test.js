@@ -43,6 +43,27 @@ const Y = ctx.YtApp, tick = () => new Promise((r) => setTimeout(r, 20));
   Y.open('z'); await tick();
   ok('and Automatic opens it after LG\'s', tried.join('|') === 'youtube.leanback.v4 https://www.youtube.com/tv?v=z|org.bolli.youtube https://www.youtube.com/tv?v=z' && !toasts.length, tried.join('|'));
 
+  // #510: an empty first look (Settings asked before the helper answered) is looked at again when a trailer opens.
+  {
+    const vm2 = require('vm'), ctx2 = Object.assign({}, ctx, { Net: { port: 47811, ctlFetch: () => Promise.reject(new Error('not up')) } });
+    vm2.createContext(ctx2); vm2.runInContext(fs.readFileSync('app/js/ytapp.js', 'utf8') + '\nthis.YtApp = YtApp;', ctx2);
+    const Y2 = ctx2.YtApp; Y2.look(); await tick();
+    ok('first look before the helper: nothing found', Y2.apps().length === 0, JSON.stringify(Y2.apps()));
+    ctx2.Net.ctlFetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ apps: [{ id: 'org.bolli.youtube', title: 'Bolli YouTube' }] }) });
+    tried.length = 0; Y2.open('q'); await tick();
+    ok('...a trailer looks again and opens Bolli YouTube', tried.join('|') === 'youtube.leanback.v4 https://www.youtube.com/tv?v=q|org.bolli.youtube https://www.youtube.com/tv?v=q', tried.join('|'));
+  }
+  // An Android box: Android lists the apps and opens the link in the one picked, else the box's own choice.
+  {
+    const vm3 = require('vm'), opened = [], ctx3 = { console, JSON, Store: { settings: { trailerApp: 'org.bolli.youtube' } }, Log: { info() {}, warn() {} }, U: { toast: (m) => opened.push('toast ' + m) },
+      Platform: { ytApps: () => [{ id: 'org.bolli.youtube', title: 'Bolli YouTube' }, { id: 'com.netflix.ninja', title: 'Netflix' }], ytOpen: (id, pkg) => { opened.push(id + '@' + pkg); return pkg === 'org.bolli.youtube' || pkg === ''; } } };
+    vm3.createContext(ctx3); vm3.runInContext(fs.readFileSync('app/js/ytapp.js', 'utf8') + '\nthis.YtApp = YtApp;', ctx3);
+    const Y3 = ctx3.YtApp; Y3.look(); await tick();
+    ok('box: only YouTube apps listed', Y3.apps().map((a) => a.id).join() === 'org.bolli.youtube', JSON.stringify(Y3.apps()));
+    Y3.open('abcdefghijk'); await tick();
+    ok('box: the app picked plays it', opened.join('|') === 'abcdefghijk@org.bolli.youtube', opened.join('|'));
+  }
+
   // The helper's side: appinfo.json files in the app folders, only YouTube apps, hidden ones left out, each id once.
   const os = require('os'), path = require('path'), Yt = require('../../service/ytapps.js');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ytapps-')), d1 = path.join(root, 'dev'), d2 = path.join(root, 'sys');

@@ -2497,12 +2497,13 @@ var Settings = (function () {
       ['auto', 'tvdb', 'tmdb'], ['TMDB, else TheTVDB', 'TheTVDB', 'TMDB only'], function () { return Media.metaPref('movie'); }, srcSet('metaMovies')));
     out.push(choice('Shows: details from', 'Posters, details, episodes, trailers and skip times for shows: in the guide, your provider\'s Shows, My media and Up next.  TMDB needs your token.  TheTVDB needs nothing: it comes through TiviBro\'s own service, and only titles leave the TV.  Metadata provided by TheTVDB (thetvdb.com).',
       ['auto', 'tvdb', 'tmdb'], ['TMDB, else TheTVDB', 'TheTVDB', 'TMDB only'], function () { return Media.metaPref('show'); }, srcSet('metaShows')));
-    // ytapp.js: which app plays a trailer on an LG TV (a box opens YouTube links in the app Android picks).
-    if (!onBox() && typeof YtApp !== 'undefined') {
+    // ytapp.js: which app plays a trailer, on an LG TV and on a box whose app can list them (Platform.ytApps).
+    var boxYt = onBox() && typeof Platform !== 'undefined' && !!Platform.ytApps;
+    if ((!onBox() || boxYt) && typeof YtApp !== 'undefined') {
       if (!YtApp.apps().length) YtApp.look(function (l) { if (l.length) paint(); });
       var yt = YtApp.apps().filter(function (a) { return a.id !== YtApp.LG; });
-      out.push(choice('Trailers open in', 'The app that plays a trailer from YouTube.  Automatic tries LG\'s YouTube app first, then any other YouTube app on the TV.',
-        ['auto', YtApp.LG].concat(yt.map(function (a) { return a.id; })), ['Automatic', T('LG\'s YouTube app')].concat(yt.map(function (a) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(a.title) : a.title; })),
+      out.push(choice('Trailers open in', boxYt ? T('The app that plays a trailer from YouTube.  Automatic uses the box\'s own choice for YouTube links.') : 'The app that plays a trailer from YouTube.  Automatic tries LG\'s YouTube app first, then any other YouTube app on the TV.',
+        ['auto'].concat(boxYt ? [] : [YtApp.LG], yt.map(function (a) { return a.id; })), ['Automatic'].concat(boxYt ? [] : [T('LG\'s YouTube app')], yt.map(function (a) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(a.title) : a.title; })),
         function () { return s.trailerApp || 'auto'; }, function (v) { s.trailerApp = v === 'auto' ? '' : v; save(true); }));
     }
     out.push(head('Details in the guide'));

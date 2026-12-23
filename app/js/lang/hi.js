@@ -4097,5 +4097,6 @@ I18n.add('hi', {
   "2 hours at a time": "एक बार में 2 घंटे",
   "3 hours at a time": "एक बार में 3 घंटे",
   "Catch-up without a guide plays": "बिना गाइड के कैच-अप चलाता है",
-  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "जिस चैनल के गाइड में कोई कार्यक्रम नहीं है, उस पर कैच-अप आपके प्रदाता से इतनी लंबाई के टुकड़ों में माँगा जाता है।  लंबा टुकड़ा यानी किसी शो के बीच में कम बदलाव, जहाँ कुछ सेकंड छूट सकते हैं।"
+  "On a channel with no programmes in the guide, catch-up is asked of your provider in pieces of this length.  A longer piece means fewer changeovers in the middle of a show, where a few seconds can be lost.": "जिस चैनल के गाइड में कोई कार्यक्रम नहीं है, उस पर कैच-अप आपके प्रदाता से इतनी लंबाई के टुकड़ों में माँगा जाता है।  लंबा टुकड़ा यानी किसी शो के बीच में कम बदलाव, जहाँ कुछ सेकंड छूट सकते हैं।",
+  "The app that plays a trailer from YouTube.  Automatic uses the box's own choice for YouTube links.": "वह ऐप जो YouTube से ट्रेलर चलाता है।  स्वचालित में बॉक्स YouTube लिंक के लिए अपनी पसंद का ऐप इस्तेमाल करता है।"
 });

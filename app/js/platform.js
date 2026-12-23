@@ -129,6 +129,11 @@ var Platform = (function () {
   // A file from the box's own file picker (TvActivity.pickFile): the answer comes as the tivibro-picked event.  null off a box.
   var pickFile = A && A.pickFile ? function () { try { A.pickFile(); } catch (e) {} } : null;
 
+  /* Trailers on a box (ytapp.js): the YouTube apps installed ([{ id, title }]) and one video played in one of them
+     (pkg '' for the box's own choice), false when that app isn't there.  null off a box, or a box app before them. */
+  var ytApps = A && A.youtubeApps ? function () { try { return JSON.parse(A.youtubeApps()) || []; } catch (e) { return []; } } : null;
+  var ytOpen = A && A.openYouTube ? function (id, pkg) { try { return !!A.openYouTube(String(id), String(pkg || '')); } catch (e) { return false; } } : null;
+
   // The box's storage settings (TvActivity.Bridge.openStorage), where Android formats drives: false if none opened.  null off a box.
   var storage = A && A.openStorage ? function () { try { return !!A.openStorage(); } catch (e) { return false; } } : null;
 
@@ -151,6 +156,6 @@ var Platform = (function () {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
     device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard,
-    pip: pip, external: external, home: home, pickFile: pickFile, storage: storage, remotes: remotes, listen: listen, listening: listening
+    pip: pip, external: external, home: home, pickFile: pickFile, storage: storage, remotes: remotes, listen: listen, listening: listening, ytApps: ytApps, ytOpen: ytOpen
   };
 })();

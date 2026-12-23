@@ -483,6 +483,31 @@ class TvActivity : Activity() {
             return true
         }
 
+        /** The YouTube apps on the box (Trailers open in): every app that opens a youtube.com link, as JSON
+            [{ id, title }], TiviBro left out.  Bolli YouTube (org.bolli.youtube) takes a plain link since its 0.1.406. */
+        @JavascriptInterface fun youtubeApps(): String = try {
+            val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+            val pm = app.packageManager
+            val seen = HashSet<String>(); val out = org.json.JSONArray()
+            pm.queryIntentActivities(i, 0).forEach { r ->
+                val id = r.activityInfo.packageName
+                if (id != app.packageName && !id.contains("frameworkpackagestubs") && seen.add(id))
+                    out.put(org.json.JSONObject().put("id", id).put("title", r.loadLabel(pm).toString()))
+            }
+            out.toString()
+        } catch (e: Exception) { "[]" }
+
+        /** Plays YouTube video [id] in app [pkg] (blank: the box's own choice for a YouTube link).  False when that app
+            isn't there or won't take it, so the page can try the next one. */
+        @JavascriptInterface fun openYouTube(id: String, pkg: String): Boolean {
+            if (!Regex("^[A-Za-z0-9_-]{11}$").matches(id)) return false
+            val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=" + id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (pkg.isNotBlank()) i.setPackage(pkg)
+            if (app.packageManager.queryIntentActivities(i, 0).none { it.activityInfo.packageName != app.packageName }) return false
+            activity.runOnUiThread { try { activity.startActivity(i) } catch (e: Exception) { android.util.Log.w("TiviBroTrailer", "openYouTube: $e") } }
+            return true
+        }
+
         /** A file from the box's own file picker (TvActivity.pickFile); the answer comes as the tivibro-picked event. */
         @JavascriptInterface fun pickFile() { activity.runOnUiThread { activity.pickFile() } }
 
