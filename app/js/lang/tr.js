@@ -4118,5 +4118,11 @@ I18n.add('tr', {
   "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Tvheadend sunucusunun adresi, örneğin 192.168.1.20 (yazmazsanız 9981 portu eklenir), ve yayın izni olan bir kullanıcı.  Kanallar, grup olarak etiketler, logolar ve rehber sunucudan gelir.",
   "The Tvheadend server's own guide, the whole of it.": "Tvheadend sunucusunun kendi rehberi, tamamı.",
   "Tvheadend will record \"{x}\"": "Tvheadend \"{x}\" programını kaydedecek",
-  "{t}, on the Tvheadend server": "{t}, Tvheadend sunucusunda"
+  "{t}, on the Tvheadend server": "{t}, Tvheadend sunucusunda",
+  "As the server sends it (pass)": "Sunucunun gönderdiği gibi (pass)",
+  "Converted to H.264 by the server": "Sunucu tarafından H.264'e dönüştürülmüş",
+  "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "Sunucunun kanalları nasıl gönderdiği.  H.264'e dönüştürme, dönüştürebilen bir sunucu gerektirir ve TV'nin oynatmadığı kanallar içindir, örneğin anten veya uydudan MPEG-2.",
+  "Stream profile": "Yayın profili",
+  "The Tvheadend server records every episode of {x}": "Tvheadend sunucusu {x} programının her bölümünü kaydeder",
+  "on the Tvheadend server": "Tvheadend sunucusunda"
 });

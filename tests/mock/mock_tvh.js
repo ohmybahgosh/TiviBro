@@ -28,7 +28,7 @@ const TS = Buffer.alloc(188 * 400, 0); for (let i = 0; i < TS.length; i += 188) 
 /* The server.  Every request is checked for a Digest answer to a nonce it gave; Basic is turned down (the default for
    a new Tvheadend).  state.asks lists the API paths asked, state.dvr the recordings by uuid. */
 function start(port, cb) {
-  const nonces = {}, state = { dvr: {}, asks: [], challenges: 0, n: 0 };
+  const nonces = {}, state = { dvr: {}, autorec: {}, asks: [], challenges: 0, n: 0 };
   function challenge(res) {
     const n = crypto.randomBytes(12).toString('hex'); nonces[n] = 1; state.challenges++;
     res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="' + REALM + '", qop="auth", nonce="' + n + '", opaque="' + md5('o') + '"', 'Content-Type': 'text/html' });
@@ -63,6 +63,15 @@ function start(port, cb) {
     if (g) return json(res, { entries: Object.keys(state.dvr).map((k) => state.dvr[k]).filter((x) => x.kind === g[1]) });
     if (p === '/api/dvr/entry/create_by_event') return body(req, (q) => { const ev = events().filter((e) => String(e.eventId) === q.event_id)[0]; json(res, ev ? { uuid: [entry({}, ev)] } : {}); });
     if (p === '/api/dvr/entry/create') return body(req, (q) => json(res, { uuid: entry(JSON.parse(q.conf)) }));
+    // Stop keeps a running one (finished); an autorec schedules its title's showings, and goes with them.
+    if (p === '/api/dvr/entry/stop') return body(req, (q) => { JSON.parse(q.uuid).forEach((id) => { if (state.dvr[id]) { state.dvr[id].kind = 'finished'; state.dvr[id].sched_status = ''; } }); state.stops = (state.stops || 0) + 1; json(res, {}); });
+    if (p === '/api/dvr/autorec/create') return body(req, (q) => {
+      const c = JSON.parse(q.conf), id = md5('auto' + (++state.n)), rx = new RegExp(c.title, 'i');
+      state.autorec[id] = c;
+      events().filter((e) => rx.test(e.title) && (!c.channel || e.channelUuid === c.channel) && e.start * 1000 > Date.now()).forEach((e) => { const k = entry({}, e); state.dvr[k].autorec = id; });
+      json(res, { uuid: id });
+    });
+    if (p === '/api/idnode/delete') return body(req, (q) => { JSON.parse(q.uuid).forEach((id) => { delete state.autorec[id]; Object.keys(state.dvr).forEach((k) => { if (state.dvr[k].autorec === id && state.dvr[k].kind === 'upcoming') delete state.dvr[k]; }); }); json(res, {}); });
     if (p === '/api/dvr/entry/cancel' || p === '/api/dvr/entry/remove') return body(req, (q) => { JSON.parse(q.uuid).forEach((id) => { delete state.dvr[id]; }); json(res, {}); });
     if (/^\/stream\/channel\/c\d{31}$/.test(p)) { res.writeHead(200, { 'Content-Type': 'video/mp2t' }); return res.end(TS); }
     const f = /^\/dvrfile\/([a-f0-9]{32})$/.exec(p);

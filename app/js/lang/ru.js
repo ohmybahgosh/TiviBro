@@ -4185,5 +4185,11 @@ I18n.add('ru', {
   "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Адрес сервера Tvheadend, например 192.168.1.20 (порт 9981 добавится, если его не указать), и пользователь с правом на просмотр.  Каналы, теги как группы, логотипы и телегид берутся с сервера.",
   "The Tvheadend server's own guide, the whole of it.": "Собственный телегид сервера Tvheadend, целиком.",
   "Tvheadend will record \"{x}\"": "Tvheadend запишет «{x}»",
-  "{t}, on the Tvheadend server": "{t}, на сервере Tvheadend"
+  "{t}, on the Tvheadend server": "{t}, на сервере Tvheadend",
+  "As the server sends it (pass)": "Как присылает сервер (pass)",
+  "Converted to H.264 by the server": "Перекодировано сервером в H.264",
+  "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "Как сервер передаёт каналы.  Перекодирование в H.264 требует сервера, который это умеет, и нужно для каналов, которые телевизор не воспроизводит, например MPEG-2 с антенны или спутника.",
+  "Stream profile": "Профиль потока",
+  "The Tvheadend server records every episode of {x}": "Сервер Tvheadend записывает каждую серию {x}",
+  "on the Tvheadend server": "на сервере Tvheadend"
 });

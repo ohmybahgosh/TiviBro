@@ -85,7 +85,10 @@ var RecRules = (function () {
         });
         return;
       }
-      pickSeries(rule, hitsFor(rule), Record.recs, now, AHEAD).forEach(function (h) {
+      // A rule a Tvheadend server keeps records there by itself: its channels are left to it.
+      var hits = hitsFor(rule);
+      if (rule.tvh) { if (!rule.any) return; hits = hits.filter(function (h) { return !(Record.isTvh(h.c) && Store.plOf(h.c).id === rule.tvh.pl); }); }
+      pickSeries(rule, hits, Record.recs, now, AHEAD).forEach(function (h) {
         var desc = ''; try { desc = Epg.desc ? Epg.desc(h.c, h.p) || '' : ''; } catch (e) {}
         out.push({ rule: rule, c: h.c, start: h.p.s - Record.padB(), end: h.p.e + Record.padA(), title: h.p.t, ep: h.p.ep || '', epk: epKey(h.p) || 's:' + h.p.s, desc: desc });
       });
@@ -161,7 +164,7 @@ var RecRules = (function () {
     function once() {
       if (f.start + f.dur <= Date.now()) { U.toast(T('That time has passed')); return again(rows.at); }
       Record.guard(ch, f.start, f.start + f.dur, function () {
-        (rule ? Record.ruleOp({ op: 'delete', id: rule.id, cancel: true }) : Promise.resolve()).then(function () {
+        (rule ? dropRule(rule) : Promise.resolve()).then(function () {
           return Record.scheduleRaw(ch, { start: f.start, end: f.start + f.dur, title: f.title });
         }).then(function () {
           U.toast(T('Will record {x}', { x: f.title }) + ', ' + dateSay(f.start) + ' ' + U.hhmm(f.start), 5000);
@@ -227,13 +230,41 @@ var RecRules = (function () {
   /* The rule kept by the helper (a rule changed: what it had scheduled goes, and the sweep schedules again by it),
      then swept; answers with what to say: say, how many it scheduled and how many it left out. */
   function store(nr, was, say) {
-    return Record.ruleOp({ op: 'save', rule: nr, reset: !!was }).then(function (rules) {
+    return (was ? unServer(was) : Promise.resolve()).then(function () { return toServer(nr); }).then(function (on) {
+      if (on) say = T('The Tvheadend server records every episode of {x}', { x: nr.title });
+      return Record.ruleOp({ op: 'save', rule: nr, reset: !!was });
+    }).then(function (rules) {
       var id = nr.id || (rules.filter(function (u) { return u.kind === nr.kind && u.key === nr.key && u.title === nr.title; }).pop() || {}).id;
       return sweep().then(function (n) {
         return say + (n ? '.  ' + T('{n} scheduled', { n: n }) : '') + (skippedOf(id) ? '.  ' + T('{n} left out: more at once than your provider allows', { n: skippedOf(id) }) : '');
       });
     });
   }
+  /* ---------- series rules on a Tvheadend server (discussion #509) ----------
+     A series rule whose channel is a Tvheadend channel is also the server's own autorec, so the server records new
+     episodes with TiviBro closed and the TV off.  The rule keeps the autorec's id (rule.tvh { pl, uuid }); the sweep
+     leaves that server's channels to it.  Changing or stopping the rule deletes the autorec (the server cancels what
+     it had scheduled), and a change makes a new one. */
+  function toServer(nr) {
+    delete nr.tvh;
+    var home = nr.kind === 'series' ? chOf(nr.key) : null;
+    if (!home || !Record.isTvh(home)) return Promise.resolve(false);
+    var pl = Store.plOf(home);
+    return Record.tvhAsk(pl, { op: 'autorec', title: nr.title, ch: nr.any ? '' : home.url.slice(4), newOnly: !!nr.newOnly, keep: nr.keep || 0 }).then(function (j) {
+      if (!j.id) throw new Error('the server made no rule');
+      nr.tvh = { pl: pl.id, uuid: j.id };
+      return true;
+    });
+  }
+  function unServer(rule) {
+    if (!rule || !rule.tvh) return Promise.resolve();
+    var pl = Store.byId(rule.tvh.pl);
+    // The server unreachable or the playlist gone: the rule still goes here (the server's autorec stays, said in the log).
+    return Record.tvhAsk(pl, { op: 'unautorec', id: rule.tvh.uuid }).catch(function (e) { if (typeof Log !== 'undefined') Log.warn('record', 'Couldn\'t remove the rule on the Tvheadend server: ' + (e && e.message || e)); });
+  }
+  // A rule stopped: the server's autorec first, then the rule and what the helper had scheduled for it.
+  function dropRule(rule) { return unServer(rule).then(function () { return Record.ruleOp({ op: 'delete', id: rule.id, cancel: true }); }); }
+
   /* From the phone app (phone.js, the recordings ask's op 'rule'): a rule made or changed there.  spec: { id (to
      change one), kind 'series' or 'time', k (the channel), title, any, nw (new episodes only), keep, start, dur, days }.
      A time with no days is one recording at that time, as Custom recording's Once is on the TV.  Answers with the
@@ -252,7 +283,7 @@ var RecRules = (function () {
     if (!start) return Promise.reject(new Error('not a recording rule'));
     if (!days.length) {
       if (start + dur <= Date.now()) return Promise.reject(new Error(T('That time has passed')));
-      return (was ? Record.ruleOp({ op: 'delete', id: was.id, cancel: true }) : Promise.resolve()).then(function () {
+      return (was ? dropRule(was) : Promise.resolve()).then(function () {
         return Record.scheduleRaw(ch, { start: start, end: start + dur, title: title });
       }).then(function () { return Record.list(); }).then(function () { refresh(); return T('Will record {x}', { x: title }) + ', ' + dateSay(start) + ' ' + U.hhmm(start); });
     }
@@ -262,12 +293,12 @@ var RecRules = (function () {
   }
   // Stop a rule from the phone: its recordings still to come go, what it recorded stays.
   function stopRule(id) {
-    return Record.ruleOp({ op: 'delete', id: String(id || ''), cancel: true }).then(function () { refresh(); return T('Stopped.  What it recorded stays.'); });
+    return dropRule(Record.rules.filter(function (u) { return u.id === String(id || ''); })[0] || { id: String(id || '') }).then(function () { refresh(); return T('Stopped.  What it recorded stays.'); });
   }
   /* Stop a rule: its recordings still to come are cancelled, what it recorded stays. */
   function remove(rule) {
     UI.confirm(T('Stop "{x}"?', { x: rule.title || rule.channel }), 'Stop the rule', function () {
-      Record.ruleOp({ op: 'delete', id: rule.id, cancel: true }).then(function () {
+      dropRule(rule).then(function () {
         U.toast(T('Stopped.  What it recorded stays.'));
         refresh();
       }, function (e) { U.toast(T('Couldn\'t stop it: {x}', { x: e && e.message || '' }), 6000); });
@@ -284,6 +315,7 @@ var RecRules = (function () {
     var bits = rule.kind === 'series' ? [rule.any ? T('any channel') : RAW(rule.channel), rule.newOnly ? T('new episodes') : T('every showing')]
       : [RAW(rule.channel), (rule.days.length ? daysSay(rule.days) : dateSay(rule.start)) + ' ' + U.hhmm(rule.start), lenSay(rule.dur)];
     if (rule.keep) bits.push(T('keeps the last {n}', { n: rule.keep }));
+    if (rule.tvh) bits.push(T('on the Tvheadend server'));
     return bits.join('   ·   ');
   }
   function RAW(s) { return typeof I18n !== 'undefined' && I18n.raw ? I18n.raw(s) : s; }

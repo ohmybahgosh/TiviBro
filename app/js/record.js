@@ -83,6 +83,7 @@ var Record = (function () {
   function tvhPls() { return (Store.settings.playlists || []).filter(function (p) { return p.type === 'tvh' && !p.off; }); }
   function isTvh(ch) { return !!(ch && ch.url && ch.url.indexOf('tvh:') === 0); }
   function tvhAsk(pl, body) {
+    if (!pl || pl.type !== 'tvh') return Promise.reject(new Error('That Tvheadend playlist isn\'t here any more'));
     body.tvh = Source.tvh(pl);
     return Net.ctlFetch(base() + '/tvh/dvr', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
@@ -98,7 +99,7 @@ var Record = (function () {
           var c = ((L.data && L.data.channels) || []).filter(function (k) { return k.url === 'tvh:' + x.chId; })[0] || null;
           return { id: 'tvh:' + pl.id + ':' + x.id, title: x.t + (x.sub ? ': ' + x.sub : ''), channel: c ? L.name(c) : x.ch, key: c ? c.k : '', start: x.s, end: x.e, status: x.st,
             bytes: x.size || (x.st === 'done' ? 1 : 0), dur: Math.max(0, Math.round((Math.min(x.e, Date.now()) - x.s) / 1000)), startedAt: x.st === 'recording' || x.st === 'done' ? x.s : 0,
-            kind: 'ts', error: x.st === 'failed' ? x.err : '', desc: x.desc, where: 'tvh', logo: c ? logo(c) : '', parts: 0 };
+            kind: 'ts', error: x.st === 'failed' ? x.err : '', desc: x.desc, where: 'tvh', logo: c ? logo(c) : '', parts: 0, auto: x.auto || '' };
         });
       }, function (e) { Log.warn('record', 'Tvheadend recordings: ' + (e && e.message || e)); return []; });
     })).then(function (all) { return [].concat.apply([], all); });
@@ -115,6 +116,8 @@ var Record = (function () {
   function list() {
     return Promise.all([api('/record/list'), tvhRecs()]).then(function (two) {
       var j = two[0];
+      // A series rule the server keeps (its autorec): what it scheduled is that rule's, as the helper's own are.
+      two[1].forEach(function (r) { var u = r.auto && (j.rules || []).filter(function (x) { return x.tvh && x.tvh.uuid === r.auto; })[0]; if (u) r.rule = u.id; });
       j.recs = (j.recs || []).concat(two[1]);
       var was = sig(last.recs), had = shown();
       last = { recs: j.recs || [], at: Date.now() }; rules = j.rules || []; space = j.drive || null; drive = !!space; parts = j.drives || []; pick = j.pick || ''; pauseHere = !!j.pauseHere; pauseShare = !!j.pauseShare; share = j.target || null;
@@ -209,7 +212,11 @@ var Record = (function () {
     var on = last.recs.filter(function (r) { return runningNow(r, now) && samePl(ch, r); });
     return on.length >= max ? { max: max, recs: on } : null;
   }
-  function stop(id, q) { var t = tvhOf(id); if (t) return tvhAsk(t.pl, { op: 'stop', id: t.uuid }).then(list, fail(q)); return api('/record/stop', { id: id }).then(list, fail(q)); }
+  function stop(id, q) {
+    // On a Tvheadend server: one recording now is stopped and kept, one still to come cancelled.
+    var t = tvhOf(id), r = last.recs.filter(function (x) { return x.id === id; })[0];
+    if (t) return tvhAsk(t.pl, { op: 'stop', id: t.uuid, running: !!(r && r.status === 'recording') }).then(list, fail(q)); return api('/record/stop', { id: id }).then(list, fail(q));
+  }
   // A download that failed or was cancelled, again from the start, where downloads go now (discussion #36).
   function retry(id, q) { return api('/record/retry', { id: id, dest: dest() }).then(list, fail(q)); }
   /* Convert to MP4 (service/record.js): one file with TMDB's details inside, for Plex and Apple TV; MKV when MP4
@@ -357,7 +364,7 @@ var Record = (function () {
   // Subtitle files on a USB drive (subs.js Load a subtitle file): 'browse' { path } or 'get' { path, lang }.
   function subs(op, body) { return api('/record/subs/' + (op === 'get' ? 'get' : 'browse'), body || {}); }
   return { get recs() { return last.recs; }, formatInfo: formatInfo, format: format, download: download, retry: retry, saveCatchup: saveCatchup, subs: subs, setDrive: setDrive, get parts() { return parts; }, get pick() { return pick; }, setShare: setShare, setSharePause: setSharePause, get share() { return share; }, get pauseShare() { return pauseShare; }, now: now, schedule: schedule, convert: convert, canConvert: canConvert, tsStart: tsStart, tsPing: tsPing, tsStop: tsStop, canPause: canPause, canBuffer: canBuffer, enrich: enrich, base: base, stop: stop, remove: remove, list: list, drives: drives, open: open, shown: shown, watch: watch, posOf: posOf, forget: forget, hms: hms, sizeOf: sizeOf, whenOf: whenOf, get space() { return space; }, menuItem: menuItem, of: of, recordingOn: recordingOn, full: full, urlFor: urlFor,
-    tvh: function () { return tvhPls().length > 0; }, isTvh: isTvh,
+    tvh: function () { return tvhPls().length > 0; }, isTvh: isTvh, tvhAsk: tvhAsk,
     scheduleRaw: scheduleRaw, ruleOp: ruleOp, limitOf: limitOf, overlapping: overlapping, guard: guard, padB: padB, padA: padA, get rules() { return rules; },
     get recs() { return last.recs; } };
 })();

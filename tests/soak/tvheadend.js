@@ -59,6 +59,24 @@ M.start(0, async (mock, state) => {
     await ev(() => Views.back && Views.back());
     await ev(() => Record.remove(Record.recs[0].id));
     ok('deleted on the server', Object.keys(state.dvr).length === 0 && (await ev(() => Record.recs.length)) === 0);
+    // Record every episode on a Tvheadend channel: the server's own rule, and the sweep leaves that channel to it.
+    const said = await ev(() => RecRules.fromPhone({ kind: 'series', k: Library.data.channels[1].k, title: 'Test Sports show 4', nw: true, keep: 2 }));
+    await ev(() => Record.list());
+    const rule = await ev(() => Record.rules.map((r) => ({ id: r.id, tvh: r.tvh, d: RecRules.describe(r) }))[0]);
+    ok('a series rule kept by the server', /Tvheadend server records every episode/.test(said) && rule && rule.tvh && Object.keys(state.autorec).length === 1 && /on the Tvheadend server/.test(rule.d), [said, rule]);
+    const mine = await ev((id) => Record.recs.filter((r) => r.rule === id).map((r) => r.title), rule.id);
+    ok('what the server scheduled is the rule\'s, once', mine.length === 1 && mine[0] === 'Test Sports show 4' && Object.keys(state.dvr).length === 1, [mine, Object.keys(state.dvr).length]);
+    await ev((id) => RecRules.stopRule(id).then(() => Record.list()), rule.id);
+    ok('stopping the rule removes it on the server, with what it scheduled', Object.keys(state.autorec).length === 0 && Object.keys(state.dvr).length === 0 && (await ev(() => Record.rules.length)) === 0);
+    // Stop on one recording now keeps it on the server.
+    await ev(() => Record.now(Library.data.channels[0], { t: 'Now', s: Date.now(), e: Date.now() + 600000 }, true));
+    const nowId = Object.keys(state.dvr)[0]; state.dvr[nowId].sched_status = 'recording';
+    await ev(() => Record.list().then(() => Record.stop(Record.recs.find((r) => r.where === 'tvh').id, true)));
+    ok('Stop on a recording now keeps it', state.stops === 1 && state.dvr[nowId] && state.dvr[nowId].kind === 'finished');
+    await ev(() => Record.remove(Record.recs.find((r) => r.where === 'tvh').id, true));
+    // The stream profile: the server's H.264 one for the next channel.
+    const prof = await ev(() => { const pl = Store.settings.playlists[0]; pl.tvhProfile = 'webtv-h264-aac-mpegts'; return Source.streamUrl(Library.data.channels[0]); });
+    ok('a stream profile reaches the server', /&profile=webtv-h264-aac-mpegts$/.test(prof), prof);
     ok('no page errors', !errs.length, errs);
   } catch (e) { ok('ran to the end: ' + e.message, false); }
   await b.close(); mock.close();

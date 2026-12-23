@@ -4182,5 +4182,11 @@ I18n.add('es', {
   "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "La dirección del servidor Tvheadend, por ejemplo 192.168.1.20 (se añade el puerto 9981 si no lo pones), y un usuario que pueda ver streams.  Los canales, las etiquetas como grupos, los logos y la guía vienen del servidor.",
   "The Tvheadend server's own guide, the whole of it.": "La guía propia del servidor Tvheadend, completa.",
   "Tvheadend will record \"{x}\"": "Tvheadend grabará «{x}»",
-  "{t}, on the Tvheadend server": "{t}, en el servidor Tvheadend"
+  "{t}, on the Tvheadend server": "{t}, en el servidor Tvheadend",
+  "As the server sends it (pass)": "Tal como lo envía el servidor (pass)",
+  "Converted to H.264 by the server": "Convertido a H.264 por el servidor",
+  "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "Cómo envía el servidor los canales.  Convertido a H.264 necesita un servidor que pueda convertir, y es para canales que la TV no reproduce, como MPEG-2 de antena o satélite.",
+  "Stream profile": "Perfil de stream",
+  "The Tvheadend server records every episode of {x}": "El servidor Tvheadend graba cada episodio de {x}",
+  "on the Tvheadend server": "en el servidor Tvheadend"
 });

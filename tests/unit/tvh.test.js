@@ -85,6 +85,24 @@ M.start(0, (mock, state) => {
     await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'stop', id: items[1].id });
     r = await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'list' });
     ok('removed and cancelled', J(r).items.length === 0, J(r));
+    // One recording now: Stop keeps it (stop, not cancel).
+    r = await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'add', ch: M.CH[0].uuid, s: Date.now() - 1000, e: Date.now() + 600000, t: 'Now' });
+    const now1 = J(r).id;
+    state.dvr[now1].sched_status = 'recording';
+    await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'stop', id: now1, running: true });
+    r = await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'list' });
+    ok('a recording now: stopped and kept', state.stops === 1 && J(r).items.length === 1 && J(r).items[0].st === 'done', J(r));
+    await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'remove', id: now1 });
+    // A series rule kept by the server: its autorec, the title whole and escaped, what it scheduled marked as its own.
+    r = await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'autorec', title: 'Test Sports show 4', ch: M.CH[1].uuid, newOnly: true, keep: 3 });
+    const auto = J(r).id, conf = state.autorec[auto];
+    ok('a series rule on the server', r.s === 200 && conf && conf.title === '^Test Sports show 4$' && conf.channel === M.CH[1].uuid && conf.record === 1 && conf.maxcount === 3, conf);
+    ok('a title\'s regex characters are escaped', await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'autorec', title: 'Who? (2026)' }).then((x) => state.autorec[J(x).id].title === '^Who\\? \\(2026\\)$' && state.autorec[J(x).id].channel === ''));
+    r = await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'list' });
+    ok('what it scheduled says so', J(r).items.length === 1 && J(r).items[0].auto === auto, J(r));
+    await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'unautorec', id: auto });
+    r = await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'list' });
+    ok('the rule gone: what it scheduled goes too', !state.autorec[auto] && J(r).items.length === 0, J(r));
     r = await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'test' });
     ok('a connection test', J(r).name === 'Tvheadend' && J(r).api === 20);
     helper.close(); mock.close();

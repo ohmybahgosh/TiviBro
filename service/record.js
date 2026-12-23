@@ -411,7 +411,11 @@ function cleanRule(q) {
   var out = { id: /^[a-z0-9]{1,40}$/i.test(String(r.id || '')) ? String(r.id) : 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     kind: kind, title: String(r.title || '').slice(0, 200), key: String(r.key || '').slice(0, 200), channel: String(r.channel || '').slice(0, 200),
     keep: Math.max(0, Math.min(50, +r.keep || 0)), created: +r.created || Date.now() };
-  if (kind === 'series') { out.any = !!r.any; out.newOnly = !!r.newOnly; if (!out.title) return null; }
+  if (kind === 'series') {
+    out.any = !!r.any; out.newOnly = !!r.newOnly; if (!out.title) return null;
+    // Kept by a Tvheadend server as its autorec (app/js/recrules.js): the playlist and the autorec's uuid.
+    if (r.tvh && /^[a-z0-9]{1,40}$/i.test(String(r.tvh.pl || '')) && /^[a-f0-9]{32}$/i.test(String(r.tvh.uuid || ''))) out.tvh = { pl: String(r.tvh.pl), uuid: String(r.tvh.uuid) };
+  }
   else {
     out.start = +r.start || 0; out.dur = Math.max(60000, Math.min(12 * 3600e3, +r.dur || 0));
     out.days = (Array.isArray(r.days) ? r.days : []).map(Number).filter(function (d, i, l) { return d >= 0 && d <= 6 && l.indexOf(d) === i; }).sort();

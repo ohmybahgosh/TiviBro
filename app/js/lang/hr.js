@@ -4105,5 +4105,11 @@ I18n.add('hr', {
   "The Tvheadend server's address, like 192.168.1.20 (port 9981 is added when you leave it out), and a user it lets stream.  Channels, tags as groups, logos and the guide come from the server.": "Adresa Tvheadend poslužitelja, npr. 192.168.1.20 (port 9981 se dodaje ako ga izostaviš), i korisnik kojem je dopušteno streamanje.  Kanali, oznake kao grupe, logotipi i vodič dolaze s poslužitelja.",
   "The Tvheadend server's own guide, the whole of it.": "Vlastiti vodič Tvheadend poslužitelja, cijeli.",
   "Tvheadend will record \"{x}\"": "Tvheadend će snimiti \"{x}\"",
-  "{t}, on the Tvheadend server": "{t}, na Tvheadend poslužitelju"
+  "{t}, on the Tvheadend server": "{t}, na Tvheadend poslužitelju",
+  "As the server sends it (pass)": "Kako poslužitelj šalje (pass)",
+  "Converted to H.264 by the server": "Poslužitelj pretvara u H.264",
+  "How the server sends channels.  Converted to H.264 needs a server that can convert, and is for channels the TV won't play, like MPEG-2 from an antenna or satellite.": "Kako poslužitelj šalje kanale.  Pretvaranje u H.264 traži poslužitelj koji to može, a služi za kanale koje TV ne reproducira, npr. MPEG-2 s antene ili satelita.",
+  "Stream profile": "Profil streama",
+  "The Tvheadend server records every episode of {x}": "Tvheadend poslužitelj snima svaku epizodu {x}",
+  "on the Tvheadend server": "na Tvheadend poslužitelju"
 });

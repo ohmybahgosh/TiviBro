@@ -5,7 +5,7 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[LG webOS] Trailers find Bolli YouTube and other homebrew YouTube apps every time**: the list is looked at again when a trailer opens, if the first look found none.
-- **[All] Tvheadend servers as playlists**: add one with its address, username and password.  Its channels come with its tags as groups, its logos and its own guide.  **Record** on a Tvheadend channel sets the recording on the server, so the TV can be off, and the server's recordings are in **Recordings** to watch, cancel or delete.
+- **[All] Tvheadend servers as playlists**: add one with its address, username and password.  Its channels come with its tags as groups, its logos and its own guide.  **Record** on a Tvheadend channel sets the recording on the server, so the TV can be off, and the server's recordings are in **Recordings** to watch, cancel or delete.  **Record every episode** on a Tvheadend channel becomes the server's own series rule, so new episodes record with TiviBro closed.  **Stream profile** in the playlist's settings can have the server convert channels to H.264, for MPEG-2 channels the TV won't play.
 - **[Android TV] Trailers open in the YouTube app you pick**: **Trailers open in** lists the YouTube apps on the box (Bolli YouTube, SmartTube and others); Automatic uses the box's own choice.
 
 ## 0.6.0 (alpha 366, 2026-12-23)

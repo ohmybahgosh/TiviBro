@@ -174,7 +174,7 @@ function dvrItem(x, kind) {
   return { id: String(x.uuid), t: String(x.disp_title || x.title && (x.title.eng || x.title[Object.keys(x.title)[0]]) || 'Recording'),
     sub: String(x.disp_subtitle || ''), desc: String(x.disp_description || x.disp_summary || '').slice(0, 2000), ch: String(x.channelname || ''), chId: String(x.channel || ''),
     s: (+x.start || 0) * 1000, e: (+x.stop || 0) * 1000, st: kind === 'upcoming' ? (x.sched_status === 'recording' ? 'recording' : 'scheduled') : kind === 'failed' ? 'failed' : 'done',
-    err: String(x.status || ''), size: +x.filesize || 0, file: kind !== 'upcoming' || x.sched_status === 'recording' };
+    err: String(x.status || ''), size: +x.filesize || 0, file: kind !== 'upcoming' || x.sched_status === 'recording', auto: /^[a-f0-9]{32}$/i.test(String(x.autorec || '')) ? String(x.autorec) : '' };
 }
 // One recordings ask (q.op: list, add, stop, remove or test) against the server's DVR; cb(err, answer).
 function dvr(L, q, cb) {
@@ -206,8 +206,21 @@ function dvr(L, q, cb) {
   if (op === 'stop' || op === 'remove') {
     var id = String(q.id || '');
     if (!/^[a-f0-9]{32}$/i.test(id)) return cb(new Error('no recording'));
-    // An upcoming one is cancelled (a running one stopped and kept); a finished or failed one removed with its file.
-    return getJSON(L, '/api/dvr/entry/' + (op === 'stop' ? 'cancel' : 'remove'), form({ uuid: [id] }), function (e4) { cb(e4, { ok: !e4 }); });
+    // An upcoming one is cancelled, a running one stopped and kept (q.running); a finished or failed one removed with its file.
+    return getJSON(L, '/api/dvr/entry/' + (op === 'remove' ? 'remove' : q.running ? 'stop' : 'cancel'), form({ uuid: [id] }), function (e4) { cb(e4, { ok: !e4 }); });
+  }
+  /* A series rule kept by the server (its autorec), so it records new episodes with TiviBro closed: the title as a
+     whole (any case), on one channel or any; new episodes only = a different episode number; keep the last N. */
+  if (op === 'autorec') {
+    var title = String(q.title || '').trim().slice(0, 200), on = String(q.ch || '');
+    if (!title || (on && !/^[a-f0-9]{32}$/i.test(on))) return cb(new Error('no programme'));
+    var ac = { enabled: true, name: title, title: '^' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', fulltext: false, channel: on, record: q.newOnly ? 1 : 0, maxcount: Math.max(0, Math.min(50, +q.keep || 0)), comment: 'TiviBro' };
+    return getJSON(L, '/api/dvr/autorec/create', form({ conf: ac }), function (e6, r) { cb(e6, { ok: !e6, id: r && r.uuid }); });
+  }
+  // A series rule gone: the server's autorec deleted (it cancels what it had scheduled).
+  if (op === 'unautorec') {
+    if (!/^[a-f0-9]{32}$/i.test(String(q.id || ''))) return cb(new Error('no rule'));
+    return getJSON(L, '/api/idnode/delete', form({ uuid: [String(q.id)] }), function (e7) { cb(e7, { ok: !e7 }); });
   }
   if (op === 'test') return getJSON(L, '/api/serverinfo', null, function (e5, j) { cb(e5, { name: j && j.name, version: j && j.sw_version, api: j && j.api_version }); });
   cb(new Error('unknown op'));
