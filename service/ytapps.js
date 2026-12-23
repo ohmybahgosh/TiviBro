@@ -2,7 +2,8 @@
    A web app may not ask webOS for the list of apps (listApps answers "Denied method call"), so the page never saw
    a homebrew YouTube app such as Bolli YouTube, and Automatic only tried LG's (discussion #500).  The helper reads
    the apps' own appinfo.json files instead: homebrew and developer apps, the store's, and the built-in ones.
-   Only each app's id and title leave this file. */
+   Only each app's id and title leave this file.  In developer mode's jail the other apps' folders may not be readable
+   (the C2 listed none), so the app also tries the YouTube apps it knows by id (app/js/ytapp.js KNOWN). */
 'use strict';
 
 var fs = require('fs'), path = require('path');

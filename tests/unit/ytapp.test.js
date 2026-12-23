@@ -26,13 +26,14 @@ const Y = ctx.YtApp, tick = () => new Promise((r) => setTimeout(r, 20));
 (async () => {
   Y.open('abc123'); await tick();
   ok('no LG YouTube app: the other YouTube app plays it', tried.join('|') === 'youtube.leanback.v4 https://www.youtube.com/tv?v=abc123|com.pyxl-dev.youtube https://www.youtube.com/tv?v=abc123' && !toasts.length, tried.join('|'));
-  ok('only YouTube apps are listed', Y.apps().map((a) => a.id).join() === 'com.pyxl-dev.youtube', JSON.stringify(Y.apps()));
+  ok('only YouTube apps are listed, then the known ones', Y.apps().map((a) => a.id).join() === 'com.pyxl-dev.youtube,org.bolli.youtube', JSON.stringify(Y.apps()));
   tried.length = 0; ctx.Store.settings.trailerApp = 'com.pyxl-dev.youtube';
   Y.open('x'); await tick();
   ok('the app picked in Settings is tried first', tried.length === 1 && /^com\.pyxl-dev\.youtube /.test(tried[0]), tried.join('|'));
   tried.length = 0; installed.length = 0; ctx.Store.settings.trailerApp = '';
   Y.look(); await tick(); Y.open('y'); await tick();
   ok('none opens: says so', toasts.length === 1 && /didn't open/.test(toasts[0]), toasts.join('|'));
+  ok('nothing found: Bolli YouTube is still tried by its id after LG\'s (#510)', tried.map((t) => t.split(' ')[0]).join() === 'youtube.leanback.v4,org.bolli.youtube', tried.join('|'));
 
   // Discussion #500: webOS refuses listApps to the page, so the helper's list (service/ytapps.js) names Bolli YouTube.
   denied = true; tried.length = 0; toasts.length = 0;
@@ -48,7 +49,7 @@ const Y = ctx.YtApp, tick = () => new Promise((r) => setTimeout(r, 20));
     const vm2 = require('vm'), ctx2 = Object.assign({}, ctx, { Net: { port: 47811, ctlFetch: () => Promise.reject(new Error('not up')) } });
     vm2.createContext(ctx2); vm2.runInContext(fs.readFileSync('app/js/ytapp.js', 'utf8') + '\nthis.YtApp = YtApp;', ctx2);
     const Y2 = ctx2.YtApp; Y2.look(); await tick();
-    ok('first look before the helper: nothing found', Y2.apps().length === 0, JSON.stringify(Y2.apps()));
+    ok('first look before the helper: nothing found but the known ones', Y2.apps().map((a) => a.id).join() === 'org.bolli.youtube', JSON.stringify(Y2.apps()));
     ctx2.Net.ctlFetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ apps: [{ id: 'org.bolli.youtube', title: 'Bolli YouTube' }] }) });
     tried.length = 0; Y2.open('q'); await tick();
     ok('...a trailer looks again and opens Bolli YouTube', tried.join('|') === 'youtube.leanback.v4 https://www.youtube.com/tv?v=q|org.bolli.youtube https://www.youtube.com/tv?v=q', tried.join('|'));

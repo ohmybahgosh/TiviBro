@@ -30,6 +30,7 @@ var Filter = (function () {
     (f.groups || []).forEach(function (n) { groups[String(n).toLowerCase()] = 1; });
     var on = !!f.adult || !!wre || (f.chans || []).length > 0 || (f.groups || []).length > 0;
     cache = { key: key, test: on ? {
+      adult: !!f.adult,
       name: function (n) { n = String(n || ''); return (f.adult && ADULT.test(n)) || (wre && wre.test(n)) || false; },
       chan: function (n) { return !!chans[String(n || '').toLowerCase()]; },
       group: function (n) { return !!groups[String(n || '').toLowerCase()]; }
@@ -48,7 +49,8 @@ var Filter = (function () {
     var out = {}, gone = {};
     Object.keys(d).forEach(function (k) { out[k] = d[k]; });
     out.groups = (d.groups || []).filter(function (g) { if (t.name(g.name) || t.group(g.name)) { gone[g.id] = 1; return false; } return true; });
-    out.channels = d.channels.filter(function (c) { return !(gone[c.g] || c.adult || t.name(c.n) || t.chan(c.n)); });
+    // A channel the provider marks adult goes only with Hide adult channels on, not with any other rule (D500).
+    out.channels = d.channels.filter(function (c) { return !(gone[c.g] || (t.adult && c.adult) || t.name(c.n) || t.chan(c.n)); });
     last = { channels: d.channels.length - out.channels.length, groups: d.groups ? d.groups.length - out.groups.length : 0 };
     if ((last.channels || last.groups) && typeof Log !== 'undefined') Log.info('filter', 'Content filter left out ' + last.channels + ' channels and ' + last.groups + ' groups');
     return out;

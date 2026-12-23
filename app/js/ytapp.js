@@ -11,6 +11,11 @@ var YtApp = (function () {
   'use strict';
   var LG = 'youtube.leanback.v4';
   var found = null;                          // the installed YouTube apps, once looked for
+  /* YouTube apps known by id, tried after the ones found.  The look often finds nothing: webOS refuses listApps and
+     getAppInfo to a web app, and the helper runs in developer mode's jail, which can't read the other apps' folders
+     (on the C2 it found not even LG's, #510).  Launching one that isn't installed answers "not exist" at once, so
+     trying a known id costs nothing.  Bolli YouTube takes contentTarget like LG's since its 0.1.406. */
+  var KNOWN = [{ id: 'org.bolli.youtube', title: 'Bolli YouTube' }];
 
   // One call to a webOS service, its answer (or { returnValue: false }) to cb.
   function call(uri, params, cb) {
@@ -47,7 +52,12 @@ var YtApp = (function () {
       .then(function (res) { return res.ok ? res.json() : {}; })
       .then(function (j) { add(j && j.apps); done(); }, function () { done(); });
   }
-  function apps() { return found || []; }
+  // The ones found, then the known ones (on an LG TV; a box lists every app that opens a YouTube link).
+  function apps() {
+    var l = (found || []).slice();
+    if (typeof Platform === 'undefined' || !Platform.ytApps) KNOWN.forEach(function (k) { if (!l.some(function (a) { return a.id === k.id; })) l.push(k); });
+    return l;
+  }
   function chosen() { var s = typeof Store !== 'undefined' && Store.settings; return (s && s.trailerApp) || 'auto'; }
   // The apps to try, in order: the one picked, else LG's and then the others installed.
   function order() {

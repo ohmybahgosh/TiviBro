@@ -28,6 +28,11 @@ ok('adult groups and their channels go, and adult-named channels in other groups
 ok('a channel the provider marks adult goes too', !out.channels.some((c) => c.k === 'h'));
 ok('the kept playlist is untouched (a new object)', d.channels.length === 7 && d.groups.length === 4 && out !== d && out.tz === 'x');
 ok('says how much it left out', Filter.last.channels === 3 && Filter.last.groups === 1, JSON.stringify(Filter.last));
+// D500: with Hide adult channels off, hiding a group by name kept the provider's adult-flagged channels out too.
+settings.filter = { adult: false, words: [], chans: [], groups: ['Shopping'] };
+const off = Filter.apply(d);
+ok('adult filter off, a group hidden: a channel the provider marks adult stays', off.channels.some((c) => c.k === 'h') && !off.channels.some((c) => c.k === 'f'), off.channels.map((c) => c.k).join());
+settings.filter = { adult: true, words: [], chans: [], groups: [] };
 
 Filter.addWord('wxyz'); out = Filter.apply(d);
 ok('your own word or call sign, any case, whole words', !out.channels.some((c) => c.k === 'c') && out.channels.some((c) => c.k === 'd'));
