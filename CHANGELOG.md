@@ -4,15 +4,17 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 365, 2026-12-23)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 365
+
 - **[LG webOS] More of a converted movie read ahead on TVs with little free storage**, so a slow stretch from a far server is ridden out instead of running dry.
 
 - **[All] Movies played through the audio converter no longer drop and reconnect every few minutes**: when TiviBro's player picked up reading again, it could ask for the movie from the start, and the conversion began again at the wrong time.
 
-## 0.6.0 (alpha 364, 2026-12-22)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 364
+### In alpha 364
 
 - **[All] A game's channels in Sports no longer include other games of the league**: a bare "NHL Hockey" listing, a pregame show or "No Game Scheduled" isn't offered when the guide names the game or another game of the league starts then.
 
