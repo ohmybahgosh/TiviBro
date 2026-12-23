@@ -4,14 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Android TV] No "TiviBro hit an error" report when a protected DASH channel's key closes late** (issue #515): the box had already let go of it; nothing stopped.
-- **[All] Problem reports mask a CDN session token with an @ in a link's path** (issue #515), as they do other tokens.
-
-## 0.6.0 (alpha 368, 2026-12-23)
+## 0.6.0 (alpha 369, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 368
+### New in alpha 369
+
+- **[Android TV] No "TiviBro hit an error" report when a protected DASH channel's key closes late** (issue #515): the box had already let go of it; nothing stopped.
+- **[All] Problem reports mask a CDN session token with an @ in a link's path** (issue #515), as they do other tokens.
+
+### In alpha 368
 
 - **[Website] tivibro.app, the README and the Homebrew Channel's page list Tvheadend** next to Xtream Codes, M3U and Stalker, with the newest features.
 - **[All] Catch-up is easier to move around in**: while it plays, **CH+ CH−** change channel and **Red** has **Catch-up…** for another time, without going back to live first.  In the guide, a past time on a channel without programmes shows where **OK** starts playing.  A guide with only today's programmes ends the Catch-up list with **Pick a day and time** for the days before.
