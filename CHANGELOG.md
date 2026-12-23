@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] No white bars at the right and bottom when TiviBro opens**: the box's web view flashed its own scroll bars for a moment while the page was scaled to the screen.
+
 ## 0.6.0 (alpha 371, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.

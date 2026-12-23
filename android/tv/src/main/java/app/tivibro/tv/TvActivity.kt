@@ -46,6 +46,12 @@ class TvActivity : Activity() {
            after a fresh launch (BoxPlayer.open adding the picture's SurfaceView under it) could flash that white for a
            frame before the page drew again. */
         web.setBackgroundColor(android.graphics.Color.BLACK)
+        /* No scroll bars or overscroll glow: the page never scrolls (html and body are 1920x1080, overflow hidden), but
+           at launch, before the page's 1920 width is scaled to the screen, the WebView saw content wider and taller
+           than itself and flashed its own white scroll bars at the right and bottom (onn 4K Pro). */
+        web.isVerticalScrollBarEnabled = false
+        web.isHorizontalScrollBarEnabled = false
+        web.overScrollMode = android.view.View.OVER_SCROLL_NEVER
         // The WebView over the box's own player's picture (BoxPlayer puts its SurfaceView under it).
         val root = android.widget.FrameLayout(this)
         root.setBackgroundColor(android.graphics.Color.BLACK)
