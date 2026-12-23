@@ -611,8 +611,10 @@ var SportsHub = (function () {
         cols.appendChild(st);
       });
       blk.appendChild(cols);
-      (chart ? cblk : el).appendChild(blk);
-      gp.hasStand = true;
+      /* A game that's over has no channels, so its right-hand panel stood empty with the standings under it: they go
+         in that panel instead (no ▼ needed).  A game still to come or on keeps them below. */
+      if (!chart && g.state === 'post' && !right.childNodes.length) { while (blk.firstChild) right.appendChild(blk.firstChild); }
+      else { (chart ? cblk : el).appendChild(blk); gp.hasStand = true; }
     }
     if (gp.zone === 'stand' && !gp.hasStand) gp.zone = 'btns';
     var sb = el.querySelector('.sp-standblk');

@@ -106,7 +106,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
   <div class="scene" id="s8">
     <div style="position:absolute;left:0;right:0;top:80px;text-align:center">
       <div class="eyebrow" style="color:var(--vi)">appearance</div>
-      <div class="big" style="font-size:80px;margin-top:14px"><span class="grad" id="n34">34</span> themes.  Text up to Extra large.</div>
+      <div class="big" style="font-size:80px;margin-top:14px"><span class="grad" id="n34">44</span> themes.  Text up to Extra large.</div>
     </div>
     <div class="tv" id="tv8" style="left:420px;top:300px;width:1080px;height:636px">
       <img src="img/guide.jpg">
@@ -146,7 +146,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
       <div class="big" style="font-size:80px">And everything you'd expect.</div>
     </div>
     <div id="chips" style="position:absolute;left:150px;right:150px;top:310px;text-align:center">
-      <span class="chip">Xtream Codes</span><span class="chip">M3U and XMLTV</span><span class="chip">Stalker portals</span><span class="chip">Several playlists</span>
+      <span class="chip">Xtream Codes</span><span class="chip">M3U and XMLTV</span><span class="chip">Stalker portals</span><span class="chip">Tvheadend</span><span class="chip">Several playlists</span>
       <span class="chip">Profiles and Kids</span><span class="chip">Parental PIN</span><span class="chip">Reminders</span><span class="chip">Search everything</span>
       <span class="chip">Trakt</span><span class="chip">Event channels</span><span class="chip">Favorites and your own groups</span><span class="chip">Web editor</span>
       <span class="chip">Backups</span><span class="chip">Subtitles</span><span class="chip">Screensaver</span><span class="chip">Signed updates</span><span class="chip">DNS over HTTPS</span>
@@ -227,7 +227,7 @@ window.seek = async function (t) {
     const L = .62, i = clamp(Math.floor((t - a - .7) / L), 0, 7);
     for (let j = 1; j <= 7; j++) $('th' + j).style.opacity = j <= i ? (j === i ? ease(p(t, a + .7 + j * L, .2)) : 1) : 0;
     $('thn').textContent = THEMES[i];
-    $('n34').textContent = Math.round(34 * ease(p(t, a + .3, 1.2)));
+    $('n34').textContent = Math.round(44 * ease(p(t, a + .3, 1.2)));
   }
   if (scene('s9', t, ...T.s9)) {
     const a = T.s9[0];

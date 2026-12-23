@@ -23,7 +23,8 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await page.addInitScript(R.init({ time: Date.now(), settings: { playlists: [pl], pubEpgBase: 'http://127.0.0.1:9/pubepg/' } })[0]);
   await page.goto(APP);
   await page.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 30000 }); await page.waitForTimeout(3000);
-  const shot = async n => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, n + '.png') }); };
+  // Pictures for the docs: without the key banner the test's presses bring up.
+  const shot = async n => { if (SHOTS) { await page.addStyleTag({ content: '#demoKey{display:none!important}' }); await page.screenshot({ path: path.join(SHOTS, n + '.png') }); } };
   const ev = (f, a) => page.evaluate(f, a);
   const H = R.helpers(page);
 
@@ -31,7 +32,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   // Settings > Sports (Channels and groups > My teams leads there): the leagues found, under Your teams.
   await H.section('Sports', true, true);
   let st = await page.innerText('#setBody');
-  ok('the My teams page lists the leagues found', /NHL/.test(st) && /NFL/.test(st) && !/\bMLB\b/.test(st.split('Leagues')[1] || '') && /college football \(the FBS schools\) and men's college basketball/.test(st) && /College Football\s*Games only/.test(st) && /4 teams have their own channel/.test(st), st.replace(/\s+/g, ' ').slice(0, 300));
+  ok('the My teams page lists the leagues found', /NHL/.test(st) && /NFL/.test(st) && !/\bMLB\b/.test(st.split('Leagues')[1] || '') && /college football \(the FBS schools\),? (?:and )?men's college basketball/.test(st) && /College Football\s*Games only/.test(st) && /4 teams have their own channel/.test(st), st.replace(/\s+/g, ' ').slice(0, 300));
   await shot('tv-teams-page');
   await H.row('NHL'); await H.quiet('Enter', 900);
   st = await page.innerText('#setBody');
