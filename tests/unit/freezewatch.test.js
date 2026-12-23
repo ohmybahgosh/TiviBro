@@ -45,11 +45,14 @@ const ended = (c, ms) => new Promise((r) => { const t = setTimeout(() => r(null)
     return cp.execFileSync(process.execPath, ['-e', `const w = require(${JSON.stringify(W)}); w.start({ dir: ${JSON.stringify(dir)}${SH ? ', sh: ' + JSON.stringify(SH) : ''} }); console.log(w.describe()); process.exit(0);`]).toString().trim();
   };
   let d = says(588, 575);
-  assert.ok(/last heartbeat 588 s ago/.test(d) && /both stopped together/.test(d), 'a watch that stopped with the helper: ' + d);
+  // 588 or 589: the second can turn between writing the file and reading it (it failed CI and releases that way).
+  assert.ok(/last heartbeat 58[89] s ago/.test(d) && /both stopped together/.test(d), 'a watch that stopped with the helper: ' + d);
   d = says(600, 300);
   assert.ok(/went on after the helper stopped/.test(d), 'a watch that went on: ' + d);
   d = says(600, null);
   assert.ok(/not running/.test(d), 'no watch on record: ' + d);
+  // The watch is its own shell: its first pass can land a moment after the helper that started it has gone.
+  for (let i = 0; i < 30 && !fs.existsSync(path.join(dir, 'tivibro-helper-watch')); i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(fs.existsSync(path.join(dir, 'tivibro-helper-watch')), 'the new watch writes its own first pass');
   fs.readdirSync(dir).forEach((f) => fs.unlinkSync(path.join(dir, f))); fs.rmdirSync(dir);
   console.log('all freeze watch checks passed (' + (process.env.FW_SH || (SH ? 'BusyBox sh' : '/bin/sh')) + ')');
