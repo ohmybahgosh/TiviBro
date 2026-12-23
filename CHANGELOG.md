@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Back from a movie started with Watch from the start goes to its Plex or Jellyfin page**, as if you had played it from there, instead of the Plex home.
+
 - **[All] The guide's channel names get more room with numbers off**: the logo and name start at the left of the cell instead of after an empty space, and logos sit at the left of their box, so fewer names are cut short.
 
 - **[All] Light themes have darker text**: on a bright TV picture the grey second lines, unselected rows and hints of Paper, Daylight, Mint, Sand and Lavender could hardly be read from across the room.  Every grey is now much darker, and the main text near black.

@@ -28,6 +28,8 @@ function makePlexPage(K) {
   var hist = [], shelf = null, zone = 'btns';
   // Play all or Shuffle: the titles still to come ({ list, at }), played one after another with Up next.
   var queue = null;
+  // playKey's "Watch from the start": Back from the movie lands on its page, as if it had been played from there.
+  var pageNext = false;
   function open(m, onBack) { back = onBack; hist = []; show(m); }
   function show(m) {
     item = m; btnAt = 0; zone = 'btns'; shelf = null;
@@ -513,8 +515,9 @@ function makePlexPage(K) {
       /* The converter's playlist covers the whole title (it converts from wherever the player asks), so both ways
          start the player where you stopped and its times are the title's own (progress to Plex, Skip intro). */
       // Back from watching: to the title's page when it was open (its buttons take the keys again), else the Plex tab.
-      var page = $('plexPage'), fromPage = !!(page && !page.classList.contains('hidden'));
-      Views.playVod(meta, url, ms / 1000, function () { report('stopped'); stopTimer(); if (typeof Log !== 'undefined') Log.state(K.slug, 'browsing ' + K.name); if (fromPage && item) { var el = $('plexPage'); if (el) el.classList.remove('hidden'); fresh(); paint(); UI.setHandler(keys); } else if (K.view.resume) K.view.resume(); });
+      var page = $('plexPage'), fromPage = !!(page && !page.classList.contains('hidden')), toPage = pageNext && m.type === 'movie';
+      pageNext = false;
+      Views.playVod(meta, url, ms / 1000, function () { report('stopped'); stopTimer(); if (typeof Log !== 'undefined') Log.state(K.slug, 'browsing ' + K.name); if (fromPage && item) { var el = $('plexPage'); if (el) el.classList.remove('hidden'); fresh(); paint(); UI.setHandler(keys); } else if (toPage && item) open(item, back); else if (K.view.resume) K.view.resume(); });
       startTimer();
       // The title logo over the timeline (an episode shows its show's), once it's known.
       var own = m.type === 'episode' ? '' : K.view.logoOf(m);
@@ -928,6 +931,7 @@ function makePlexPage(K) {
       var m = (mc(j).Metadata || [])[0];
       if (!m || !/^(movie|episode)$/.test(m.type)) throw new Error('That one doesn\'t play by itself.  Pick a movie or an episode.');
       m.server = server; item = m; back = function () { if (K.view.resume) K.view.resume(); };
+      pageNext = !!fromStart;
       play(!fromStart && m.viewOffset > 60000 ? m.viewOffset : 0);
       return { title: m.type === 'episode' ? m.grandparentTitle + ' S' + m.parentIndex + ' · E' + m.index : m.title };
     });

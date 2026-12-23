@@ -54,6 +54,11 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await ev(() => { const it = FromStart.items(Library.data.channels[0]); it[0].action(); });
     await page.waitForTimeout(2500);
     ok('picked: the Plex tab plays it', await ev(() => Views.tab === 'plex' && !!(Player.meta && Player.meta.plex)), await ev(() => Views.tab));
+    // Back from the movie: its page, not the Plex home (as if played from the page).
+    for (let i = 0; i < 3 && await ev(() => Views.full); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(900); }
+    await page.waitForTimeout(2000);
+    const after = await ev(() => { const p = document.getElementById('plexPage'); return { page: !!(p && !p.classList.contains('hidden')), title: (PlexPage._test.item() || {}).title, full: Views.full }; });
+    ok('Back from it: the movie\'s page', after.page && !after.full && /Northbound/.test(after.title), after);
     ok('no page errors', !errs.length, errs);
   } catch (e) { ok('ran to the end', false, e && e.stack); }
   console.log(fails ? fails + ' failed' : 'all passed');
