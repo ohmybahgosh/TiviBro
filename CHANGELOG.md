@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Movies played through the audio converter no longer drop and reconnect every few minutes**: when TiviBro's player picked up reading again, it could ask for the movie from the start, and the conversion began again at the wrong time.
+
 ## 0.6.0 (alpha 364, 2026-12-22)
 
 Pre-release: expect rough edges, and keep a backup before installing.

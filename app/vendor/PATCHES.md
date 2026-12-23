@@ -7,6 +7,13 @@ throwing "Cannot read properties of null (reading 'notifyBufferedPositionChanged
 - `MEDIA_SEGMENT` / `INIT_SEGMENT` handlers: `e._mse_controller&&…`, `e._loading_controller&&…`, `e._config&&…`
 - `_onMSEUpdateEnd` (two copies): `this._config&&…`, `this._loading_controller&&…`
 
+Resuming where it was (Dec 22, a 4K Plex movie through the sound converter on a C2): `IOController.pause` kept
+`_currentRange.to + 1` as the place to read on from, but right after a seek or a resume the range is `{ from, to: -1 }`
+until the first bytes arrive, so a pause then kept 0.  The next resume asked for the stream without a Range, from
+the start: the helper took that as the start asked for again, threw away the conversion and began it at the movie's
+first time, and the picture ran dry and reconnected every few minutes.  `pause` now keeps `_currentRange.from` while
+nothing has arrived (`to < from`).
+
 Closed captions: `parseH264Payload` hands every H.264 SEI that carries "GA94" caption data (ATSC A/53,
 CEA-608) to `onPESPrivateData` as `{ pid: -608, data, pts }`, a copy of just that NAL, so it reaches the
 page as `PES_PRIVATE_DATA_ARRIVED` (from the worker too).  `app/js/captions.js` decodes it.

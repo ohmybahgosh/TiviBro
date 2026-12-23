@@ -482,6 +482,7 @@ function serveFrom(S, req, res, start, log, end) {
        Stopped after one minute, that next request found nothing (416): the player ran dry and started the
        conversion again, about every five minutes of a Plex episode with dialogue boost.  Paused this far ahead, ffmpeg
        costs nothing while it waits. */
+    S.lastRead = Date.now();
     if (!S.readers.length && !S.stopped) S.idle = setTimeout(function () { S.stop('the player went away'); }, S.file ? IDLE_MS * 5 : IDLE_MS);
   }
   res.on('close', done); req.on('close', done); res.on('finish', done);
@@ -535,6 +536,14 @@ function stream(req, res, ALLOW, log, port, redact) {
   /* The start again of a session whose first bytes are gone (a live channel converting for a while, or a movie
      far in): TiviBro restarted after closing and asks for the beginning, which the spool no longer has.  That
      answered 416, and the channel played without its sound converted (issue #198).  A fresh conversion instead. */
+  /* A movie's player that was reading far into the conversion a moment ago asking for byte 0 isn't starting over: it
+     lost its place (mpegts resuming before its range had any bytes, Dec 22).  Starting again would begin at the
+     movie's first time, not where it plays, and it ran dry.  Refused instead, so the player reconnects from where it
+     is.  A player that left long ago, or one at the start, still gets a fresh conversion below. */
+  if (S && dir && S.file && from === 0 && S.maxRead > 64 * 1048576 && (S.readers.length || Date.now() - (S.lastRead || 0) < 30000)) {
+    log({ lv: 'warn', event: 'convert refused', why: 'byte 0 asked mid-movie (the player lost its place)', read_mb: Math.round(S.maxRead / 1048576) });
+    res.writeHead(416, Object.assign({ 'Content-Range': 'bytes */' + S.written }, ALLOW)); return res.end();
+  }
   if (S && dir && from === 0 && S.floor > 0 && req.method !== 'HEAD') {
     log({ lv: 'info', event: 'convert restart', why: 'the start was asked for again', had_mb: Math.round(S.written / 1048576) });
     S.stop('asked for from the start again'); S = null;

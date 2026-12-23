@@ -139,6 +139,16 @@ src.listen(0, '127.0.0.1', () => relay.server.listen(0, '127.0.0.1', async () =>
     r = await fetch(fastLink);
     ok('the start asked for again once it is gone: a new conversion from the beginning', floor0 > 0 && r.status === 200 && proxy.LOG.some((x) => x.event === 'convert restart'), [floor0, r.status]);
     await r.arrayBuffer();
+    // Dec 22: a movie's player reading far into the conversion a moment ago asks for byte 0 (mpegts lost its place):
+    // refused, so it reconnects from where it plays, instead of the conversion starting over at the movie's first time.
+    {
+      const S1 = Convert.session;
+      if (S1) { S1.file = true; S1.maxRead = 100 * 1048576; S1.lastRead = Date.now(); }
+      const r3 = await fetch(fastLink);
+      ok('byte 0 asked mid-movie: 416, the same conversion kept', S1 && r3.status === 416 && Convert.session === S1 && !S1.stopped && proxy.LOG.some((x) => x.event === 'convert refused'), [!!S1, r3.status, S1 && S1.stopped]);
+      await r3.arrayBuffer().catch(() => {});
+      if (S1) { S1.maxRead = 0; S1.lastRead = 0; }
+    }
     ok('...and when the player is gone, the conversion and its spool go too (a movie after five times the wait)', await until(() => !Convert.session && fs.readdirSync(path.join(tmp, 'store', 'convert')).length === 0, 10000));
     // A player that hung up mid-piece leaves no piece open: deleted pieces still open keep their space (Nov 30: 624 MB, out of storage).
     const openParts = () => { try { return fs.readdirSync('/proc/self/fd').map((f) => { try { return fs.readlinkSync('/proc/self/fd/' + f); } catch (e) { return ''; } }).filter((l) => /\.part/.test(l)); } catch (e) { return []; } };
