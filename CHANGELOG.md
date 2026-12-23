@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Watch from the start tells your provider's copies apart** (discussion #36): each row says its quality when known and the category it's in, and the provider's own name for it when two copies would still look the same.
+
 ## 0.6.0 (alpha 369, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.

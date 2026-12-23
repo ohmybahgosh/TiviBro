@@ -105,9 +105,25 @@ var FromStart = (function () {
   /* A provider copy's quality from its name or category: 4 (4K), 3 (1080p), 2 (720p), 1 (SD), 0 (not said). */
   var QUAL = [[/(^|[^a-z0-9])(8k|4k|uhd|2160p?)([^a-z0-9]|$)|ᵁᴴᴰ/i, 4], [/(^|[^a-z0-9])(fhd|1080[pi]?|full ?hd)([^a-z0-9]|$)|ᶠᴴᴰ/i, 3], [/(^|[^a-z0-9])(hd|720p?)([^a-z0-9]|$)|ᴴᴰ/i, 2], [/(^|[^a-z0-9])(sd|480p?|576[pi]?)([^a-z0-9]|$)/i, 1]];
   function qualityOf(x) {
-    var n = String((x.it && x.it.name) || '') + ' ' + String(x.cat || (x.it && x.it.catName) || '');
+    var n = String((x.it && x.it.name) || '') + ' ' + String(x.cat || (x.it && x.it.catName) || catOf(x));
     for (var i = 0; i < QUAL.length; i++) if (QUAL[i][0].test(n)) return QUAL[i][1];
     return 0;
+  }
+  // The provider's category a copy is in ("Movies 4K", "VOD | Action"), or '' when the lists don't name it.
+  function catOf(x) { try { return typeof Vod !== 'undefined' && Vod.catName && x.it ? String(Vod.catName(x.it, 'movie') || '') : ''; } catch (e) { return ''; } }
+  /* What tells one copy from another in the menu (bl4xor2 on discussion #36: three rows that all said "From your
+     provider's movies"): its quality when the name or category says it, the category, and the provider's own name
+     for it when those two leave it looking like another copy. */
+  function copyWords(v, all) {
+    function nameOf(x) { return String(x.item && x.item.it && x.item.it.name || '').trim(); }
+    function told(x) { return qualityWord(x.q) + '|' + catOf(x.item); }
+    var out = [], q = qualityWord(v.q), cat = catOf(v.item), name = nameOf(v), mine = told(v);
+    if (q) out.push(q);
+    if (cat) out.push(cat);
+    // The name only when quality and category leave this copy looking like another one.
+    var alike = all.some(function (x) { return x !== v && told(x) === mine; }), named = all.some(function (x) { return x !== v && nameOf(x) !== name; });
+    if (name && alike && named) out.push(name.length > 48 ? name.slice(0, 47) + '…' : name);
+    return out;
   }
   function qualityWord(q) { return { 4: '4K', 3: '1080p', 2: '720p', 1: 'SD' }[q] || ''; }
   /* Best first (bl4xor2 on discussion #36: the 4K copy over the 1080p and 720p ones).  A 1 GB TV in memory-safe
@@ -193,8 +209,8 @@ var FromStart = (function () {
     k.hits.forEach(function (h) {
       // A provider with the movie more than once: a row for each copy, best first, its quality beside where it is.
       (h.versions || [h]).forEach(function (v) {
-        var q = h.versions && qualityWord(v.q);
-        out.push({ tab: 'Channel', label: 'Watch from the start', sub: fromWords(h.src) + (q ? '  ·  ' + q : ''), action: function () { play(v); } });
+        var more = h.versions ? copyWords(v, h.versions) : [];
+        out.push({ tab: 'Channel', label: 'Watch from the start', sub: [fromWords(h.src)].concat(more).join('  ·  '), action: function () { play(v); } });
       });
     });
     return out;
@@ -238,5 +254,5 @@ var FromStart = (function () {
   // Another channel or a movie starts: an offer still showing goes.
   function left() { clearTimeout(timer); if (typeof U !== 'undefined' && U.toastHide) U.toastHide('fromstart'); }
 
-  return { tuned: tuned, left: left, items: items, lookUp: lookUp, _test: { qualityOf: qualityOf, onProvider: onProvider, guideIds: guideIds, ahead: ahead, titleOf: titleOf, sameMovie: sameMovie, norm: norm, wantOf: wantOf, idsOf: idsOf, found: found, offered: offered } };
+  return { tuned: tuned, left: left, items: items, lookUp: lookUp, _test: { qualityOf: qualityOf, copyWords: copyWords, onProvider: onProvider, guideIds: guideIds, ahead: ahead, titleOf: titleOf, sameMovie: sameMovie, norm: norm, wantOf: wantOf, idsOf: idsOf, found: found, offered: offered } };
 })();

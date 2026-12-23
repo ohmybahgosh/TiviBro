@@ -86,6 +86,15 @@ ok('year two apart is another movie', !t.sameMovie({ t: 'Home Alone', y: 1990 },
   ok('a menu row for each copy, best first, with its quality', rows.length === 3 && /  ·  4K$/.test(rows[0].sub) && /  ·  1080p$/.test(rows[1].sub) && /  ·  720p$/.test(rows[2].sub), JSON.stringify(rows.map((x) => x.sub)));
   rows[1].action();
   ok('...each plays its own copy', ctx.played[ctx.played.length - 1] === 'vod:23:true', ctx.played.join());
+  // Copies that don't say their quality (discussion #36: three rows all "From your provider's movies"): the category
+  // and, when the copies are named differently, the provider's name tell them apart.
+  ctx.Vod.catName = (it) => ({ 1: 'EN | Action', 2: 'DE | Filme' })[it.cat] || '';
+  const vs = [{ item: { it: { name: 'Guns Akimbo (2020)', cat: 1 } }, q: 0 }, { item: { it: { name: 'Guns Akimbo (2020) [MULTI]', cat: 1 } }, q: 0 }, { item: { it: { name: 'Guns Akimbo 2020 FHD', cat: 1 } }, q: 3 }];
+  const cw0 = t.copyWords(vs[0], vs).join(' | '), cw2 = t.copyWords(vs[2], vs).join(' | ');
+  ok('a copy with no quality shows its category and name', cw0 === 'EN | Action | Guns Akimbo (2020)', cw0);
+  ok('a 1080p copy says so first', cw2 === '1080p | EN | Action', cw2);
+  const same = [vs[0], { item: { it: { name: 'Guns Akimbo (2020)', cat: 2 } }, q: 0 }];
+  ok('copies named alike: the category alone', t.copyWords(same[1], same).join(' | ') === 'DE | Filme', t.copyWords(same[1], same).join(' | '));
   ctx.Store.settings.fromStart = false;
   ok('switched off: no menu item', F.items(chan).length === 0, '');
   console.log(fails ? fails + ' failed' : 'all passed');
