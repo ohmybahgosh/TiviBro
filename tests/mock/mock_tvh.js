@@ -85,7 +85,7 @@ function start(port, cb) {
       events().map((e) => '<programme start="' + xt(e.start) + '" stop="' + xt(e.stop) + '" channel="' + e.channelUuid + '"><title>' + e.title + '</title></programme>').join('') + '</tv>'); }
     res.writeHead(404); res.end();
   });
-  srv.listen(port || 9981, '127.0.0.1', () => cb && cb(srv, state));
+  srv.listen(port == null ? 9981 : port, '127.0.0.1', () => cb && cb(srv, state));
   return srv;
 }
 module.exports = { start, CH, USER, PASS };
