@@ -579,6 +579,39 @@ TiviMate set the bar for IPTV on a TV, and TiviBro follows its layout on purpose
 <table>
 <tr>
 <td width="50%" valign="top">
+<a href="docs/media/themes.mp4"><img src="docs/media/themes.gif" width="100%" alt="The guide in one theme after another"></a>
+<b>44 themes, live.</b>  Tokyo Night, Dracula, Nord, Catppuccin, the light Paper and Daylight, a green-phosphor Terminal and more, or your own mix.  Settings > Appearance opens on them.
+</td>
+<td width="50%" valign="top">
+<a href="docs/media/sports.mp4"><img src="docs/media/sports.gif" width="100%" alt="Sports: live games, a game's page and the field"></a>
+<b>Sports, drawn live.</b>  Every game on now with the channels of yours that show it, a page for each game, and the field (or rink, court, diamond and pitch) while you watch.  Teams here are made up.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<a href="docs/media/welcome.mp4"><img src="docs/media/welcome.gif" width="100%" alt="The set-up tour"></a>
+<b>A tour that tidies up.</b>  On a new playlist: keep the countries you watch, clean the names, pick East or West and your city, sports, logos and the guide, step by step.
+</td>
+<td valign="top">
+<a href="docs/media/movies.mp4"><img src="docs/media/movies.gif" width="100%" alt="The Movies home"></a>
+<b>Movies and shows like a streaming app.</b>  The hero over its backdrop, shelves you arrange, and More for play, My list and watched.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<a href="docs/media/multiview.mp4"><img src="docs/media/multiview.gif" width="100%" alt="Multiview with four channels"></a>
+<b>Multiview.</b>  Up to four channels at once, the sound following the box you're on.
+</td>
+<td valign="top">
+<a href="docs/media/firstrun.mp4"><img src="docs/media/firstrun.gif" width="100%" alt="A brand-new TV's first screen"></a>
+<b>Set up from your phone.</b>  A brand-new TV shows a code: scan it, paste your login there, or restore a backup.
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top">
 <a href="docs/media/zap.mp4"><img src="docs/media/zap.gif" width="100%" alt="Changing channels and the quick menu"></a>
 <b>Zap like cable TV.</b>  ▲ ▼ or CH +/− to change channel, Yellow for the last one, Green for the guide over the video.  OK opens the quick menu, with the buttons you choose.
 </td>
@@ -604,7 +637,7 @@ TiviMate set the bar for IPTV on a TV, and TiviBro follows its layout on purpose
 </td>
 <td valign="top">
 <a href="docs/media/settings.mp4"><img src="docs/media/settings.gif" width="100%" alt="Settings and appearance"></a>
-<b>Make it yours.</b>  34 themes or your own mix of accents and backgrounds, larger text, a focus outline for across the room, all live.
+<b>Make it yours.</b>  44 themes or your own mix of accents and backgrounds, larger text, a focus outline for across the room, all live.
 </td>
 </tr>
 <tr>

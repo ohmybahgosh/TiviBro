@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Website] New pictures and clips from the current app**: every screenshot and demo clip in the README, the user guide and on tivibro.app made again, five new clips (themes, Sports, the set-up tour, the Movies home and Multiview) on tivibro.app/videos and in the README, and the theme carousel shows all 44 themes, light ones too.
+
 - **[All] Back from a movie started with Watch from the start goes to its Plex or Jellyfin page**, as if you had played it from there, instead of the Plex home.
 
 - **[All] The guide's channel names get more room with numbers off**: the logo and name start at the left of the cell instead of after an empty space, and logos sit at the left of their box, so fewer names are cut short.

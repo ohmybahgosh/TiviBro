@@ -275,7 +275,8 @@ if (require.main === module) (async () => {
   });
 
   // The Channels screen (TiviMate's classic layout) and channel options.
-  await scene(browser, 'channels', {}, async ({ press, shot, hold, open, pick }) => {
+  // The Channels screen is off the menu by default (Green in the guide): these scenes turn it on.
+  await scene(browser, 'channels', { settings: { channelsTab: true } }, async ({ press, shot, hold, open, pick }) => {
     await open('Channels', 1800);
     await press('ArrowDown', '', 900); await press('ArrowDown', '', 900); await press('ArrowDown', '', 1500);
     await shot('tv-channels');
@@ -292,7 +293,7 @@ if (require.main === module) (async () => {
   });
 
   // Backup versions: the same channel in other qualities, chosen by hand or switched to by itself.
-  await scene(browser, 'versions', {}, async ({ press, shot, hold, open, pick }) => {
+  await scene(browser, 'versions', { settings: { channelsTab: true } }, async ({ press, shot, hold, open, pick }) => {
     await open('Channels', 1800);
     await hold('Nova News 24, in three qualities');
     await pick('Other versions', 'Other versions', 1300);
@@ -331,7 +332,7 @@ if (require.main === module) (async () => {
   });
 
   // Parental controls: set a PIN, block a channel, and the PIN question when it is opened.
-  await scene(browser, 'parental', {}, async ({ page, press, shot, hold, open, pick, section, digits }) => {
+  await scene(browser, 'parental', { settings: { channelsTab: true } }, async ({ page, press, shot, hold, open, pick, section, digits }) => {
     await open('Settings', 1200);
     await section('Parental controls', true);
     await press('Enter', 'Set a PIN', 1000);
@@ -375,7 +376,7 @@ if (require.main === module) (async () => {
     const S = [['Playlists and accounts', 'playlists'], ['Guide', 'guide'], ['Channels and groups', 'groups'], ['Channel and group names', 'names'],
       ['Playback', 'playback'], ['Audio and subtitles', 'audio'], ['Recording and live pause', 'recording'], ['Remote and buttons', 'remote'],
       ['Movies and shows', 'vod'], ['My media', 'my-media'], ['Reminders and watchlist', 'reminders'], ['Parental controls', 'parental'], ['Appearance', 'look'],
-      ['API keys', 'keys'], ['Backups and restore points', 'backups'], ['System', 'updates']];
+      ['Online services', 'keys'], ['Backups and restore points', 'backups'], ['System', 'updates']];
     for (const [name, id] of S) {
       await section(name, true, true);
       await page.waitForTimeout(id === 'backups' ? 1500 : 300);
@@ -384,7 +385,7 @@ if (require.main === module) (async () => {
       if (id === 'look') { await row('Theme'); await page.waitForTimeout(400); await shot('tv-set-look-2'); }
       if (id === 'updates') { await row('Report a problem'); await page.waitForTimeout(400); await shot('tv-set-diag'); }
       // Each screen's buttons and the quick menu's, further down Remote and buttons.
-      if (id === 'remote') { await row('Hold OK'); await page.waitForTimeout(400); await shot('tv-set-remote-player'); await row('Sleep timer'); await page.waitForTimeout(400); await shot('tv-set-quick-menu'); }
+      if (id === 'remote') { await row('Hold OK'); await page.waitForTimeout(400); await shot('tv-set-remote-player'); await row('Quick menu buttons'); await page.waitForTimeout(400); await shot('tv-set-quick-menu'); }
     }
     const sub = async (sec, rowLabel, name, more) => { await section(sec, true, true); await row(rowLabel); await quiet('Enter', 900); if (more) await more(); await shot(name); };
     const phoneRow = async () => { try { await section('Phone app and web editor', true, true); } catch (e) { await section('Web editor', true, true); } };
@@ -544,7 +545,7 @@ function settingsText(page, sec, label) {
   }, [sec, label || '']);
 }
 
-module.exports = { init, helpers, settingsText, primeTime, SETTINGS, EDITS, APP, EDITOR, SHOTS, RAW, DEMO_VERSION };
+module.exports = { init, helpers, scene, settingsText, primeTime, SETTINGS, EDITS, APP, EDITOR, SHOTS, RAW, DEMO_VERSION };
 
 // Unsent work left on the TV by an earlier run: start clean.
 async function throwAway(ed) {

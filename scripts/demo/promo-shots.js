@@ -11,7 +11,7 @@ const path = require('path'), fs = require('fs');
 const R = require('./record.js');
 const APP = process.env.DEMO_APP || 'http://127.0.0.1:8078/index.html';
 const OUT = process.argv[2] || '/tmp/promo/shots';
-fs.mkdirSync(OUT, { recursive: true });
+if (require.main === module) fs.mkdirSync(OUT, { recursive: true });
 
 // Made-up teams for the Sports shots, two per game: name, place, abbreviation and colours.
 const TEAMS = [['Comets', 'Northport', 'NPC', '1f6feb', 'f2b33d'], ['Herons', 'Lakeshore', 'LKH', '0f8a6c', 'e8ecf8'],
@@ -145,7 +145,9 @@ async function sports(b) {
   return p.errs;
 }
 
-(async () => {
+// The made-up board is shared with scripts/demo/showcase.js (the README's Sports animation).
+module.exports = { madeUpBoard, badge, card, TEAMS };
+if (require.main === module) (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const errs = [].concat(await watching(b), await more(b), await sports(b));
   console.log(errs.length ? 'page errors: ' + errs.join(' | ') : 'no page errors');
