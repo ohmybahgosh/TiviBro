@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 370, 2026-12-23)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 370
+
 - **[All] Light themes read properly on the Movies and Shows homes, My media, Plex and Jellyfin**: these screens sit over a backdrop, and on Paper, Daylight, Mint, Sand or Lavender the titles, plots and posters' names sat on a pale band and could hardly be read.  They now keep dark colours over the picture, as the info bar does, and the clock there stays light.
 - **[All] On a light theme, the programme's kind in the guide (News, Sports, Movie) can be read**: the words take the text colour, with the kind's colour as a bar at the edge.
 - **[All] Settings > Appearance opens on Colours**, with the theme first, rather than on Burn-in protection.
@@ -12,11 +18,7 @@
 
 - **[All] Watch from the start tells your provider's copies apart** (discussion #36): each row says its quality when known and the category it's in, and the provider's own name for it when two copies would still look the same.
 
-## 0.6.0 (alpha 369, 2026-12-23)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 369
+### In alpha 369
 
 - **[Android TV] No "TiviBro hit an error" report when a protected DASH channel's key closes late** (issue #515): the box had already let go of it; nothing stopped.
 - **[All] Problem reports mask a CDN session token with an @ in a link's path** (issue #515), as they do other tokens.
