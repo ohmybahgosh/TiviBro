@@ -1282,10 +1282,21 @@ const pEarly = (async () => {
   ok('#527: no early retry before 6 s', th.made.length === 1, th.made.length);
   th.run(2000);
   ok('#527: nothing after 6 s from a quick provider: asked again', th.logs.some(l => /Nothing came on this connection after 6s/.test(l)) && th.made.length === 2, th.made.length + ' ' + th.logs.filter(l => /Nothing came/.test(l)).join(' | '));
-  th.run(8000);
+  th.run(500); th.feed(0, 20); th.run(3000);
+  ok('#527: the second connection plays', th.P.playing);
+  ok('#527: quick after asking again: not marked slow', !th.ctx.PlayMemo.slowStart({ n: 'Hangs', url: 'http://hq/live/u/p/527.ts' }));
+  // A channel slow on every connection (8 s each time): marked, and left to answer the next time.
+  th = setup({ memo: memoOf(1500) });
+  const slowCh = { n: 'Slow channel', k: 'x907', url: 'http://hq/live/u/p/907.ts' };
+  th.P.play(slowCh); th.video.readyState = 0; th.run(6500);
+  ok('#527: slow channel: asked again once', th.made.length === 2, th.made.length);
+  th.video.readyState = 0; th.run(7500);
   ok('#527: only once per channel start', th.logs.filter(l => /Nothing came on this connection/.test(l)).length === 1);
   th.feed(0, 20); th.run(3000);
-  ok('#527: the second connection plays', th.P.playing);
+  ok('#527: ...it was as slow again: marked slow to start', th.P.playing && th.ctx.PlayMemo.slowStart(slowCh));
+  th.P.stop(); th.run(500);
+  th.P.play(slowCh); th.video.readyState = 0; th.video._ranges = []; const before = th.made.length; th.run(9000);
+  ok('#527: ...and the next time it isn\'t asked again early', th.made.length === before && th.logs.filter(l => /Nothing came on this connection/.test(l)).length === 1, (th.made.length - before) + ' ' + th.logs.slice(-5).join(' | '));
   // A provider that is slow to start (a relay: 9 s) waits as before.
   th = setup({ memo: memoOf(9000) });
   th.P.play({ n: 'Slow relay', url: 'http://hq/live/u/p/528.ts' });

@@ -55,7 +55,7 @@ var PlayMemo = (function () {
     if (k && ch.p && ch.k) return ch.k;
     return k ? ((Store.playlist && Store.playlist.id) || '') + ':' + k : '';
   }
-  // [engine, extra cushion in seconds, last used, HLS picture height it played at]
+  // [engine, extra cushion in seconds, last used, HLS picture height it played at, slow to start every time]
   function entry(ch, create) {
     var k = chKey(ch), d = load();
     if (!k) return null;
@@ -75,7 +75,7 @@ var PlayMemo = (function () {
     if (!e) return;
     if (e[0] === want && now() - e[2] < 86400e3) return;
     e[0] = want; e[2] = now();
-    if (!e[0] && !e[1] && !e[3]) delete load().ch[chKey(ch)];
+    if (!e[0] && !e[1] && !e[3] && !e[4]) delete load().ch[chKey(ch)];
     save();
   }
   /** The extra cushion this channel has now (0 once it has calmed down). */
@@ -84,10 +84,19 @@ var PlayMemo = (function () {
     var e = entry(ch, secs > 0);
     if (!e || (e[1] === secs && now() - e[2] < 86400e3)) return;
     e[1] = secs; e[2] = now();
-    if (!e[0] && !e[1] && !e[3]) delete load().ch[chKey(ch)];
+    if (!e[0] && !e[1] && !e[3] && !e[4]) delete load().ch[chKey(ch)];
     save();
   }
 
+  /** A channel slow to start on every connection (asking again didn't help it: player.js hungStart leaves it be). */
+  function slowStart(ch) { var e = entry(ch); return !!(e && e[4] && now() - e[2] < OLD); }
+  function setSlowStart(ch, on) {
+    var e = entry(ch, !!on);
+    if (!e || !!e[4] === !!on) return;
+    e[4] = on ? 1 : 0; e[2] = now();
+    if (!e[0] && !e[1] && !e[3] && !e[4]) delete load().ch[chKey(ch)];
+    save();
+  }
   /** An HLS channel's picture height last time (1080, 720...), so it starts there, not low and climbing. */
   function level(ch) { var e = entry(ch); return e && now() - e[2] < OLD ? +e[3] || 0 : 0; }
   function setLevel(ch, height) {
@@ -153,6 +162,6 @@ var PlayMemo = (function () {
   /** For tests: write now. */
   function flush() { if (timer) { clearTimeout(timer); timer = 0; } trim(); try { localStorage.setItem(KEY, JSON.stringify(load())); } catch (e) {} }
 
-  return { get: get, worked: worked, boost: boost, level: level, setLevel: setLevel, started: started, firstData: firstData, firstDataUsual: firstDataUsual, ranDry: ranDry, watched: watched, dryRate: dryRate, auto: auto,
+  return { get: get, worked: worked, boost: boost, level: level, setLevel: setLevel, started: started, firstData: firstData, firstDataUsual: firstDataUsual, slowStart: slowStart, setSlowStart: setSlowStart, ranDry: ranDry, watched: watched, dryRate: dryRate, auto: auto,
     summary: summary, reset: reset, flush: flush, LEVELS: LEVELS, LEARNING: LEARNING };
 })();

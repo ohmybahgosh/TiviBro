@@ -4,7 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] A channel whose first connection hangs is asked again at once**: when nothing at all comes from a provider that usually answers within a few seconds, TiviBro asks again after about 6 s instead of waiting out the whole start (17 s before the second try, which then played in 3 s).  A provider that is always slow to start is left to answer as before.
+- **[All] A channel whose first connection hangs is asked again at once**: when nothing at all comes from a provider that usually answers within a few seconds, TiviBro asks again after about 6 s instead of waiting out the whole start (17 s before the second try, which then played in 3 s).  A provider that is always slow to start is left to answer as before, and so is a channel that turns out slow on every connection (TiviBro remembers it).
 - **[All] Less waiting on big lists**: Watch from the start looked through every movie for each movie on now, and on a list of 188,000 movies a press could wait up to 7 s.  It now uses an index made once, a little at a time.
 - **[All] Fewer closes on 2 GB TVs with very big movie lists**: the network helper keeps less of the movie and show lists in memory while a channel plays through it.
 - **[All] Your playlists at a glance**: in **Settings > Playlists and accounts** each playlist shows whether it's in use (a green dot), its channels, when it ends (green, yellow when it's under a week, red under two days) and its kind, as separate pills.  "On" and "Off" read as "Sí" and "No" there in Spanish.

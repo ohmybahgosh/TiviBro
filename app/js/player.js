@@ -1426,6 +1426,7 @@ var Player = (function () {
   function hungStart(now) {
     if (!cur || !st || !cur.live || cur.hungRetried || cur.server || cur.tshift || cur.conv || cur.timeshift) return false;
     if (st.tData || st.gotInfo || video.readyState > 0 || (video.buffered && video.buffered.length)) return false;
+    if (window.PlayMemo && PlayMemo.slowStart && PlayMemo.slowStart(cur.ch)) return false;
     var usual = window.PlayMemo && PlayMemo.firstDataUsual ? PlayMemo.firstDataUsual(memoHost()) : null;
     return usual != null && usual < HUNG_USUAL_MAX && now - st.at > Math.max(HUNG_MIN, usual * 3);
   }
@@ -1959,7 +1960,10 @@ var Player = (function () {
         if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo) {
           if (!channelEngine(cur.ch)) PlayMemo.worked(cur.ch, st.kind, cur.usual);
           PlayMemo.started(memoHost());
-          if (cur.dataMs && PlayMemo.firstData) PlayMemo.firstData(memoHost(), cur.dataMs);   // for hungStart
+          if (cur.dataMs && PlayMemo.firstData && !cur.hungRetried) PlayMemo.firstData(memoHost(), cur.dataMs);   // for hungStart
+          /* Asked again and the second connection was as slow (Chaos Slow Start: every connection waits 8 s): the channel
+             is slow, not the connection, so hungStart leaves it be from now on.  Quick after asking again: it helped. */
+          if (cur.hungRetried && PlayMemo.setSlowStart) PlayMemo.setSlowStart(cur.ch, (cur.dataMs || cur.startMs) > HUNG_MIN);
         }
         if (bf.length && video.currentTime < first && !cur.startAt) { try { video.currentTime = first + 0.05; } catch (e) {} }
         st.growAt = now;
