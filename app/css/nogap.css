@@ -62,6 +62,8 @@
 .nogap .tour-logo-row{margin-bottom:-18px}
 .nogap .tour-logo > * + *{margin-top:10px}
 .nogap .tour-remote-box > * + *{margin-left:56px}
+.nogap .colpick > * + *{margin-left:40px}
+.nogap .colpick-row > * + *{margin-left:12px}
 .nogap .pick-row > * + *{margin-left:22px}
 .nogap .un-words > * + *{margin-top:22px}
 .nogap .un-facts > *{margin-right:14px;margin-bottom:8px}
@@ -74,6 +76,9 @@
 .nogap .plex-badges > *{margin-right:10px;margin-bottom:10px}
 .nogap .plex-badges{margin-bottom:-10px}
 .nogap .plex-btns > * + *{margin-left:16px}
+.nogap .ab-main > * + *{margin-left:18px}
+.nogap .plex-sibs > * + *{margin-left:14px}
+.nogap .sea-ep > * + *{margin-left:26px}
 .nogap .media-shelf-title > * + *{margin-left:18px}
 .nogap .vh-btns > * + *{margin-left:14px}
 .nogap .vh-btn > * + *{margin-left:10px}

@@ -1,6 +1,6 @@
 /* My media: a show's own page, in the Plex tab's style (as the movie page, media-moviepage.js): the backdrop sharp
    top right and softly blurred across the screen (PlexArt), the show's logo or name, its facts and summary, round
-   buttons (Play the next episode, Trailer, Mark watched, More), then its Seasons as a row of posters (PlexShelf).
+   buttons (Play the next episode, Trailer, Watched, More: actbtns.js), then its Seasons as a row of posters (PlexShelf).
    OK on a season opens the season's page the same way: its own buttons (Play its next episode, Mark the season
    watched) and its Episodes as wide cards, the focus on the next one to watch.  OK on an episode plays it.
    A show with one season opens straight on it.  Red or Hold OK: the focused season's or episode's options (on the
@@ -138,15 +138,15 @@ var MediaShowPage = (function () {
     lg.onerror = function () { t.classList.remove('unseen'); };
     lg.src = m.logo;
   }
-  // The buttons: Play (the next episode, named), Trailer, Mark watched (the show, or the season), More.
+  // The buttons (actbtns.js): Play or Resume the next episode (named), Trailer, Watched (the show, or the season), More.
   function buttons() {
     var out = [], cur = pg.level === 'season' ? pg.seasons[pg.at] : null, nx = nextLabel();
-    // An episode part-way through (Continue watching): Resume it, with how far you got as a line under the label.
+    // An episode part-way through (Continue watching): Resume it, with how far you got as the bar under the label.
     var part = pg.level !== 'season' && pg.card.continueEpisode && !pg.card.nextUp && pg.card.progressPercent > 0 ? pg.card.progressPercent : 0;
-    if (!pg.loading) out.push({ id: 'play', label: part && nx ? T('Resume {x}', { x: nx }) : nx ? T('Play {x}', { x: nx }) : T('Play'), main: true, bar: part });
-    if (pg.trailer) out.push({ id: 'trailer', label: T('Trailer') });
-    if (pg.show) out.push({ id: 'seen', label: (cur ? done(cur) : allDone()) ? T('Mark not watched') : T('Mark watched') });
-    out.push({ id: 'more', label: T('More') });
+    if (!pg.loading) out.push({ id: 'play', main: true, label: part && nx ? T('Resume {x}', { x: nx }) : nx ? T('Play {x}', { x: nx }) : T('Play'), bar: part });
+    if (pg.trailer) out.push({ id: 'trailer', icon: 'trailer', label: T('Trailer') });
+    if (pg.show) out.push({ id: 'seen', icon: 'check', on: !!(cur ? done(cur) : allDone()), label: T('Watched') });
+    out.push({ id: 'more', icon: 'more', label: T('More') });
     return out;
   }
   function allDone() { return pg.seasons.length > 0 && pg.seasons.every(done); }
@@ -157,7 +157,7 @@ var MediaShowPage = (function () {
     var b = pg.seasons[nextSeason()]; return b && /^\d+$/.test(b.key) && b.key !== '0' ? T('Season {n}', { n: b.key }) : '';
   }
   function btnHtml() {
-    return btns.map(function (x, i) { return '<div class="plex-btn' + (x.main ? ' main' : '') + (pg.zone === 'btns' && i === pg.bat ? ' sel' : '') + '">' + esc(x.label) + (x.bar ? '<div class="mmp-btn-bar"><i style="width:' + x.bar + '%"></i></div>' : '') + '</div>'; }).join('');
+    return ActBtns.html(btns, pg.bat, pg.zone === 'btns');
   }
   function redrawButtons() { if (!pg) return; var b = $('mshpBtns'); if (!b) return; btns = buttons(); pg.bat = Math.min(pg.bat, btns.length - 1); b.innerHTML = btnHtml(); paint(); }
   // A key moved the focus: the ring on its button, or the page scrolled to the row (nothing redrawn).

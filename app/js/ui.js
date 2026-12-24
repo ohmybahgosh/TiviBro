@@ -412,6 +412,46 @@ var UI = (function () {
     };
   }
 
+  /* Side-by-side lists in one box (a title's Audio and Subtitles): cols = [{ title, rows: [{ label, sub, current,
+     action }] }].  ▲ ▼ along a list, ◀ ▶ to the next list (the row nearest across), OK picks (the box closes and the
+     row's action runs), Back closes.  The current row of each list carries a tick; the focus starts on the first
+     list's current row. */
+  function columns(title, cols, onBack, opts) {
+    var list = (cols || []).filter(function (c) { return c && c.rows && c.rows.length; });
+    if (!list.length) return menu(title, [], onBack, opts);
+    heading(title, opts && opts.sub);
+    mBox.classList.remove('panel'); mBox.classList.add('wide');
+    var c = 0, r = list.map(function (x) { return Math.max(0, x.rows.findIndex(function (y) { return y.current; })); });
+    function draw() {
+      mBody.innerHTML = '';
+      var wrap = U.el('div', 'colpick');
+      list.forEach(function (col, ci) {
+        var box = U.el('div', 'colpick-col');
+        box.appendChild(U.el('div', 'colpick-head', T(col.title)));
+        col.rows.forEach(function (x, ri) {
+          var row = U.el('div', 'colpick-row' + (ci === c && ri === r[ci] ? ' sel' : '') + (x.current ? ' current' : ''));
+          row.appendChild(U.el('span', 'colpick-tick', x.current ? '✓' : ''));
+          row.appendChild(U.el('span', 'colpick-label', x.label));
+          if (x.sub) row.appendChild(U.el('span', 'colpick-sub', x.sub));
+          row.addEventListener('click', function () { close(); if (x.action) x.action(); });
+          box.appendChild(row);
+        });
+        wrap.appendChild(box);
+      });
+      mBody.appendChild(wrap);
+    }
+    modal.classList.remove('hidden'); draw();
+    modalH = function (a) {
+      var rows = list[c].rows;
+      if (a === 'up' && r[c] > 0) { r[c]--; draw(); }
+      else if (a === 'down' && r[c] < rows.length - 1) { r[c]++; draw(); }
+      else if ((a === 'left' && c > 0) || (a === 'right' && c < list.length - 1)) { var was = r[c]; c += a === 'left' ? -1 : 1; r[c] = Math.min(was, list[c].rows.length - 1); draw(); }
+      else if (a === 'ok') { var it = rows[r[c]]; close(); if (it && it.action) it.action(); }
+      else if (a === 'back') { close(); if (onBack) onBack(); }
+      return true;
+    };
+  }
+
   /* typing(value, setHint): called as you type (My media's search shows results behind the box as you go). */
   /* cancelled(): Cancel or Back (a form that opened it goes back to itself). */
   function prompt(title, value, done, hint, secret, okLabel, typing, cancelled) {
@@ -641,6 +681,7 @@ var UI = (function () {
     marquee: marquee,
     posters: posters,
     setHandler: function (fn) { handler = fn; },
+    columns: columns,
     get handler() { return handler; },
     getHandler: function () { return handler; },
     // When the button being handled was pressed (performance.now()'s clock), and fn(t) once the screen shows the change.

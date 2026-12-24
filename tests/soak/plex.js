@@ -144,9 +144,10 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await ev(() => { PlexView._test.home(); }); await page.waitForTimeout(1500);
     await page.waitForFunction(() => (PlexView._test.focused() || {}).title === 'Northbound', null, { timeout: 8000 });
     await key('ok');
-    await page.waitForFunction(() => { var p = document.getElementById('plexPage'); return p && !p.classList.contains('hidden') && /Resume from/.test(p.innerText); }, null, { timeout: 8000 });
+    await page.waitForFunction(() => { var p = document.getElementById('plexPage'); return p && !p.classList.contains('hidden') && /Resume/.test(p.innerText); }, null, { timeout: 8000 });
     const pg = await ev(() => document.getElementById('plexPage').innerText);
-    ok('the page: Resume from where you stopped, Play from the start, Trailer', /Resume from 40:00/.test(pg) && /Play from the start/.test(pg) && /Trailer/.test(pg), pg);
+    ok('the page: Resume from where you stopped, From start, Trailer', /Resume/.test(pg) && /From 40:00/.test(pg) && /From start/.test(pg) && /Trailer/.test(pg), pg);
+    ok('the buttons: one big Resume, then round icon buttons, each with its name', await ev(() => { const b = document.getElementById('plexPageBtns'); return b.children[0].classList.contains('ab-main') && [].slice.call(b.children, 1).every((x) => x.classList.contains('ab-ic') && x.querySelector('svg') && x.querySelector('.ab-name').textContent); }));
     // Trailer on a movie's page (quiet): its trailer file plays behind the page after a moment, through the helper.
     // (a TV with plenty of memory: the test page's size can count as a 1 GB TV; the mock's file isn't a real video,
     // so the trailer is checked by what was started)
@@ -190,11 +191,10 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     const backTo = await ev(() => ({ shown: !document.getElementById('plexPage').classList.contains('hidden'), title: PlexPage._test.item().title, row: PlexPage._test.shelf().row }));
     ok('Back from a person\'s titles: the page again, on the same row', backTo.shown && backTo.title === 'Northbound' && backTo.row === 0, backTo);
     await ev(() => PlexPage._test.keys('up'));
-    // More > Remove from Watchlist (it's on it), through Plex's catalogue with its key.
-    await ev(() => { PlexPage._test.keys('red'); }); await page.waitForTimeout(400);
-    const moreRows = await ev(() => UI.menuLabels);
-    ok('More: Remove from Watchlist for a title on it', moreRows.indexOf('Remove from Watchlist') >= 0, moreRows);
-    await ev((n) => { for (let i = 0; i < n; i++) UI.press('down'); UI.press('ok'); }, moreRows.indexOf('Remove from Watchlist')); await page.waitForTimeout(800);
+    // The Watchlist button (on: it's on the list) takes it off, through Plex's catalogue with its key.
+    const wl = await ev(() => { const bs = PlexPage._test.buttons(), i = bs.findIndex((b) => b.id === 'list'); return { i, on: i >= 0 && bs[i].on, lit: i >= 0 && document.getElementById('plexPageBtns').children[i].classList.contains('on') }; });
+    ok('the Watchlist button is lit for a title on it', wl.on && wl.lit, wl);
+    await ev((n) => { for (let i = 0; i < n; i++) PlexPage._test.keys('right'); PlexPage._test.keys('ok'); for (let i = 0; i < n; i++) PlexPage._test.keys('left'); }, wl.i); await page.waitForTimeout(800);
     ok('…sent to Plex with the title\'s catalogue key', /removeFromWatchlist\?ratingKey=5d776b59ad5437001f79c6f8/.test(m.state.watchlisted || ''), m.state.watchlisted);
     await key('ok'); await page.waitForTimeout(2500);
     const src = await ev(() => (Views.vod && Views.vod.url) || '');
@@ -252,7 +252,7 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await page.waitForTimeout(500);
     const backPg = await ev(() => { const p = document.getElementById('plexPage'); return p && !p.classList.contains('hidden') ? p.innerText : ''; });
     await ev(() => { if (window.__pos) Object.defineProperty(Player, 'position', window.__pos); else delete Player.position; });
-    ok('Back from a movie to its page: Resume from where it stopped', /Resume from 50:00/.test(backPg), backPg.slice(0, 300) + ' ' + JSON.stringify(await ev(() => ({ mode: Views.mode, full: document.body.classList.contains('full'), tab: Views.tab, off: (PlexPage._test.item() || {}).viewOffset, modal: UI.modalOpen, txt: document.body.innerText.slice(0, 200) }))));
+    ok('Back from a movie to its page: Resume from where it stopped', /From 50:00/.test(backPg), backPg.slice(0, 300) + ' ' + JSON.stringify(await ev(() => ({ mode: Views.mode, full: document.body.classList.contains('full'), tab: Views.tab, off: (PlexPage._test.item() || {}).viewOffset, modal: UI.modalOpen, txt: document.body.innerText.slice(0, 200) }))));
     await ev(() => Plex.setPref('homeQuality', 0));
     // An old MPEG-2 file the TV can't play as is: the server converts it (HLS), from where you start.
     await ev(() => { Views.stopAll(); PlexPage.open({ ratingKey: '13', title: 'Low Tide', type: 'movie', server: Plex.chosen()[0].id }, function () {}); });
@@ -326,8 +326,38 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     ok('a show\'s page plays its theme through the helper', /\/plex\/[0-9a-f]{48}\/library\/metadata\/40\/theme\/1$/.test(th), th);
     const off = await ev(() => { Store.settings.noSpoilers = true; const r = [Plex.spoiler({ type: 'episode' }), Plex.spoiler({ type: 'episode', viewCount: 1 }), Plex.epPic({ type: 'episode', thumb: '/t', grandparentArt: '/a' })]; Store.settings.noSpoilers = false; return r; });
     ok('Hide spoilers: an unwatched episode hides, a watched one doesn\'t, the show\'s backdrop instead', off[0] === true && off[1] === false && off[2] === '/a', JSON.stringify(off));
-    ok('a show\'s page: Resume its next episode, Seasons, Cast and crew', sp.btns[0] === 'Resume S2 · E1' && sp.btns.indexOf('Shuffle') > 0 && sp.rows[0] === 'Seasons' && sp.rows.indexOf('Cast and crew') > 0, sp);
+    ok('a show\'s page: Resume its next episode, its seasons as tabs, that season\'s episodes, Cast and crew', sp.btns[0] === 'Resume S2 · E1' && sp.btns.indexOf('Shuffle') > 0 && sp.rows[0] === '' && sp.rows[1] === '3 episodes' && sp.rows.indexOf('Cast and crew') > 1, sp);
+    const tabs = await ev(() => { const sh = PlexPage._test.shelf(); return { kind: sh.rows[0].kind, on: sh.rows[0].items.filter((x) => x.on).map((x) => x.title), eps: sh.rows[1].items.length }; });
+    ok('…the season you\'re up to marked, its three episodes under it', tabs.kind === 'tabs' && tabs.on[0] === 'Season 2' && tabs.eps === 3, tabs);
+    await ev(() => PlexPage._test.keys('down')); await page.waitForTimeout(500);
+    const onEp = await ev(() => { const f = PlexPage._test.shelf().focused(); return f && f.item.ratingKey; });
+    ok('▼ from the buttons lands on the episode you\'re up to', onEp === '41', onEp);
     await shot('6c-show');
+    await ev(() => PlexPage._test.keys('ok')); await page.waitForTimeout(2500);
+    ok('OK on an episode plays it (no page in between)', /parts\/7/.test(await ev(() => (Views.vod && Views.vod.url) || '')) && (await ev(() => (PlexPage._test.item() || {}).ratingKey)) === '41');
+    await ev(() => { Views.stopAll(); PlexPage.open({ ratingKey: '45', title: 'Season 2', type: 'season', server: Plex.chosen()[0].id }, function () {}); });
+    await page.waitForFunction(() => document.querySelectorAll('#plexPage .sea-ep').length === 3, null, { timeout: 8000 }).catch(() => {});
+    const sea = await ev(() => ({ n: document.querySelectorAll('#plexPage .sea-ep').length, open: [].map.call(document.querySelectorAll('#plexPage .sea-ep'), (r) => r.classList.contains('open')), txt: (document.querySelector('#plexPage .sea-ep.open') || {}).innerText || '', crumb: (document.querySelector('#plexPage .plex-crumb') || {}).innerText || '' }));
+    ok('a season\'s page: its episodes listed, the one you\'re up to open with its summary', sea.n === 3 && sea.open[0] && !sea.open[1] && /episode 1 watch the harbor/.test(sea.txt) && /The Harbor Lights/.test(sea.crumb), sea);
+    await ev(() => PlexPage._test.keys('down')); await page.waitForTimeout(300);
+    ok('▼ opens the next one instead', await ev(() => document.querySelectorAll('#plexPage .sea-ep')[1].classList.contains('open')));
+    await shot('6d-season');
+    await ev(() => PlexPage._test.keys('hold')); await page.waitForTimeout(1200);
+    const epMenu = await ev(() => UI.menuLabels || []);
+    ok('Hold OK on an episode: Play from here, Episode details, See all of Season 2, Mark watched up to here', ['Play from here', 'Episode details', 'See all of Season 2', 'Mark watched up to here'].every((x) => epMenu.indexOf(x) >= 0), epMenu);
+    await shot('6e-episode-menu');
+    await ev((n) => { for (let i = 0; i < n; i++) UI.press('down'); UI.press('ok'); }, epMenu.indexOf('Episode details')); await page.waitForTimeout(1500);
+    await page.waitForFunction(() => document.querySelectorAll('#plexPage .plex-sib').length === 2, null, { timeout: 6000 }).catch(() => {});
+    const epPg = await ev(() => ({ key: (PlexPage._test.item() || {}).ratingKey, sibs: [].map.call(document.querySelectorAll('#plexPage .plex-sib'), (x) => x.innerText), btns: PlexPage._test.buttons().map((b) => b.label) }));
+    ok('Episode details: its page, the episodes either side, a Season 2 button', epPg.key === '42' && epPg.sibs.length === 2 && epPg.btns.indexOf('Season 2') > 0, epPg);
+    await shot('6f-episode');
+    await ev(() => PlexPage._test.keys('chup')); await page.waitForTimeout(1200);
+    ok('CH+ on an episode\'s page: the next episode', (await ev(() => (PlexPage._test.item() || {}).ratingKey)) === '43');
+    await ev(() => PlexPage._test.keys('back')); await page.waitForTimeout(1200);
+    ok('Back from the episode: the season\'s page again', await ev(() => (PlexPage._test.item() || {}).type === 'season' && document.querySelectorAll('#plexPage .sea-ep').length === 3));
+    await ev(() => { PlexPage._test.keys('up'); PlexPage._test.keys('ok'); }); await page.waitForTimeout(2500);
+    ok('OK in a season\'s list plays that episode', (await ev(() => (PlexPage._test.item() || {}).ratingKey)) === '41' && /parts\/7/.test(await ev(() => (Views.vod && Views.vod.url) || '')));
+    await ev(() => Views.stopAll());
     await ev(() => PlexPage._test.keys('back'));
     // Red on a show: play the next episode, mark it all watched.
     await ev(() => { Views.stopAll(); UI.close && UI.close(); PlexView.openShow({ ratingKey: '40', type: 'show', title: 'The Harbor Lights', server: Plex.chosen()[0].id }); PlexView._test.keys('red'); });

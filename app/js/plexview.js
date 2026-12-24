@@ -522,7 +522,9 @@ function makePlexView(K) {
   }
   function openItem(m) {
     if (/^(collection|playlist|filter)$/.test(m.type)) { push(m); load(); return; }
-    // A movie, an episode, a show or a season: its own page, as in Plex.
+    // An episode plays from where you stopped, as in Plex's apps (Hold OK > Episode details has its page).
+    if (m.type === 'episode' && K.page) { K.page.playKey(m.server, String(m.ratingKey), false).catch(function (e) { U.toast(e.message, 6000); }); return; }
+    // A movie, a show or a season: its own page, as in Plex.
     if (K.page) K.page.open(m, restore);
   }
   /* A person from a page's Cast and crew: their titles in that title's library, in place on the Plex tab. */
@@ -560,15 +562,18 @@ function makePlexView(K) {
      Mark watched, Remove from Continue watching, Add to Watchlist (a movie), Go to show and Go to season (an
      episode).  A show or a season: Red's menu for it (Play the next episode, Mark all watched).  A collection or
      a playlist: Open. */
-  function itemOptions(m) {
-    if (/^(movie|episode)$/.test(m.type) && !m._full) return more(m).then(function (d) { m.guid = m.guid || d.guid; m._full = true; itemOptions(m); }, function () { m._full = true; itemOptions(m); });
+  function itemOptions(m, opts) {
+    if (/^(movie|episode)$/.test(m.type) && !m._full) return more(m).then(function (d) { m.guid = m.guid || d.guid; m._full = true; itemOptions(m, opts); }, function () { m._full = true; itemOptions(m, opts); });
+    // A title's page opened from here: over the tab (Back returns to it), or, from a page, inside it (opts.open: Back returns to that page).
+    var openPage = (opts && opts.open) || function (x) { K.page.open(x, restore); };
+    if (m.type === 'episode') return episodeOptions(m, openPage);
     if (/^(show|season)$/.test(m.type)) return showOptions(m);
     if (/^(collection|playlist)$/.test(m.type)) return UI.menu(I18n.raw(m.title), [{ label: T('Open'), action: function () { openItem(m); } }].concat(allRows(m)));
     if (!/^(movie|episode)$/.test(m.type)) return UI.menu(I18n.raw(m.title), [{ label: T('Open'), action: function () { openItem(m); } }]);
     var list = [], watched = m.viewCount > 0 && !m.viewOffset, play = function (fromStart) { return function () { K.page.playKey(m.server, String(m.ratingKey), fromStart).catch(function (e) { U.toast(e.message, 6000); }); }; };
     if (m.viewOffset > 60000) list.push({ label: T('Resume from {x}', { x: clock(m.viewOffset) }), action: play(false) });
     list.push({ label: m.viewOffset > 60000 ? T('Play from the start') : T('Play'), action: play(true) });
-    list.push({ label: T('Details'), action: function () { K.page.open(m, restore); } });
+    list.push({ label: T('Details'), action: function () { openPage(m); } });
     list.push({ label: watched ? T('Mark not watched') : T('Mark watched'), action: function () { markOne(m, !watched); } });
     if (m.viewOffset) list.push({ label: T('Remove from Continue watching'), action: function () {
       Plex.call(m.server, '/actions/removeFromContinueWatching?ratingKey=' + m.ratingKey, 'put').then(function () { U.toast(T('Removed from Continue watching')); load(); }, function (e) { U.toast(e.message, 6000); });
@@ -580,6 +585,30 @@ function makePlexView(K) {
     if (m.type === 'episode' && m.grandparentRatingKey) list.push({ label: T('Go to show'), action: function () { K.page.open({ ratingKey: m.grandparentRatingKey, type: 'show', title: m.grandparentTitle, server: m.server }, restore); } });
     if (m.type === 'episode' && m.parentRatingKey) list.push({ label: T('Go to season'), action: function () { K.page.open({ ratingKey: m.parentRatingKey, type: 'season', title: m.parentTitle, server: m.server }, restore); } });
     UI.menu(I18n.raw(m.type === 'episode' ? (m.grandparentTitle || '') + '  ·  ' + (m.title || '') : m.title), list);
+  }
+  /* Hold OK on an episode, as Plex's apps have it: Resume, Play from the start, Play from here (it and the rest of
+     its season), its details, all of its season, its show, Mark watched, Mark watched up to here (the season's
+     episodes before it too), Remove from Continue watching. */
+  function episodeOptions(m, openPage) {
+    var list = [], watched = m.viewCount > 0 && !m.viewOffset, play = function (fromStart) { return function () { K.page.playKey(m.server, String(m.ratingKey), fromStart).catch(function (e) { U.toast(e.message, 6000); }); }; };
+    var season = function (then) { Plex.call(m.server, '/library/metadata/' + m.parentRatingKey + '/children').then(function (j) { var eps = mc(j).Metadata || [], at = -1; eps.forEach(function (e, i) { if (String(e.ratingKey) === String(m.ratingKey)) at = i; }); then(eps, at); }, function (e) { U.toast(e.message, 6000); }); };
+    if (m.viewOffset > 60000) list.push({ label: T('Resume from {x}', { x: clock(m.viewOffset) }), action: play(false) });
+    list.push({ label: m.viewOffset > 60000 ? T('Play from the start') : T('Play'), action: play(true) });
+    if (m.parentRatingKey) list.push({ label: T('Play from here'), sub: T('Then the rest of the season'), action: function () { season(function (eps, at) { if (at >= 0) K.page.playFrom(m.server, eps, at); }); } });
+    list.push({ label: T('Episode details'), action: function () { openPage(m); } });
+    if (m.parentRatingKey) list.push({ label: m.parentIndex != null ? T('See all of Season {x}', { x: m.parentIndex }) : T('See the whole season'), action: function () { openPage({ ratingKey: m.parentRatingKey, type: 'season', title: m.parentTitle, server: m.server }); } });
+    if (m.grandparentRatingKey) list.push({ label: m.grandparentTitle ? T('Go to {x}', { x: I18n.raw(m.grandparentTitle) }) : T('Go to show'), action: function () { openPage({ ratingKey: m.grandparentRatingKey, type: 'show', title: m.grandparentTitle, server: m.server }); } });
+    list.push({ label: watched ? T('Mark not watched') : T('Mark watched'), action: function () { markOne(m, !watched); } });
+    if (m.parentRatingKey && m.index > 1) list.push({ label: T('Mark watched up to here'), sub: 'E1 – E' + m.index, action: function () {
+      season(function (eps, at) {
+        var upto = eps.slice(0, at + 1).filter(function (e) { return !(e.viewCount > 0); });
+        Promise.all(upto.map(function (e) { return Plex.call(m.server, '/:/scrobble?identifier=com.plexapp.plugins.library&key=' + e.ratingKey); })).then(function () { U.toast(T('Marked as watched')); load(); if (K.page.refresh) K.page.refresh(); }, function (e) { U.toast(e.message, 6000); });
+      });
+    } });
+    if (m.viewOffset) list.push({ label: T('Remove from Continue watching'), action: function () {
+      Plex.call(m.server, '/actions/removeFromContinueWatching?ratingKey=' + m.ratingKey, 'put').then(function () { U.toast(T('Removed from Continue watching')); load(); }, function (e) { U.toast(e.message, 6000); });
+    } });
+    UI.menu(I18n.raw((m.grandparentTitle ? m.grandparentTitle + '  ·  ' : '') + (m.parentIndex != null ? 'S' + m.parentIndex + ' · E' + m.index + '  ·  ' : '') + (m.title || '')), list);
   }
   // One movie or episode watched or not, on the server.
   function markOne(m, on) {

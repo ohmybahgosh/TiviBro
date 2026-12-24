@@ -1116,6 +1116,16 @@ body.full .epgprog{display:none}
 /* Edit on a phone or computer, from anywhere */
 .modal-box.wide{width:1180px}
 /* UI.posters: Fix match's results as posters */
+/* Side-by-side lists (UI.columns: a title's Audio and Subtitles). */
+.colpick{display:flex;gap:40px;padding:18px 10px 8px}
+.colpick-col{flex:1;min-width:0}
+.colpick-head{font-size:21px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px 18px}
+.colpick-row{height:64px;display:flex;align-items:center;gap:12px;padding:0 18px;border-radius:12px;font-size:24px;color:var(--text)}
+.colpick-tick{width:26px;flex:none;color:var(--ok);font-weight:800;text-align:center}
+.colpick-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colpick-sub{flex:none;font-size:18px;color:var(--muted);max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colpick-row.sel{background:var(--text);color:var(--ink);font-weight:600}
+.colpick-row.sel .colpick-sub{color:var(--ink);opacity:.7}
 .pick-row{display:flex;gap:22px;padding:14px 12px 6px}
 .pick-card{flex:none;width:196px;opacity:.75}
 .pick-card.sel{opacity:1}
@@ -1399,6 +1409,69 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 .plex-btn{height:72px;line-height:72px;padding:0 30px;border-radius:999px;font-size:24px;font-weight:600;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.22);white-space:nowrap}
 .plex-btn.main{background:#f2f4fa;color:#0b0e1a;border-color:#f2f4fa}
 .plex-btn.sel{box-shadow:0 0 0 5px var(--accent);transform:scale(1.04)}
+/* A title page's buttons (actbtns.js): the big Play, then round icon buttons with their names under them.  The
+   icon is an SVG centred in its circle by flex (no glyph baselines to throw it off); colours are the theme's. */
+.plex-btns{align-items:flex-start;gap:14px}
+.ab-main{position:relative;overflow:hidden;height:84px;min-width:330px;max-width:560px;padding:0 34px 0 26px;border-radius:18px;background:var(--text);color:var(--ink);display:flex;align-items:center;gap:18px}
+.ab-play{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.ab-play .ab-svg{width:34px;height:34px}
+.ab-words{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ab-label{font-size:27px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-sub{font-size:19px;font-weight:500;line-height:1.25;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-bar{position:absolute;left:0;right:0;bottom:0;height:7px;background:rgba(0,0,0,.14)}
+.ab-bar i{display:block;height:100%;background:var(--accent)}
+.ab-ic{width:104px;display:flex;flex-direction:column;align-items:center;padding-top:2px}
+.ab-circle{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.24);color:var(--text)}
+.ab-circle .ab-svg{width:34px;height:34px;display:block}
+.ab-name{margin-top:10px;font-size:19px;line-height:1.2;color:var(--muted);text-align:center;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.ab-ic.on .ab-circle{background:rgba(61,220,151,.16);border-color:var(--ok);color:var(--ok)}
+.ab-main.sel{box-shadow:0 0 0 5px var(--accent);transform:scale(1.04)}
+.ab-ic.sel .ab-circle{background:var(--text);border-color:var(--text);color:var(--ink);box-shadow:0 0 0 5px var(--accent)}
+.ab-ic.sel .ab-name{color:var(--text);font-weight:600}
+.plex-btns~.plex-page-track{top:772px}
+/* An episode's page: the episodes before and after it, under the line of tracks; where you are, at the top. */
+.plex-sibs{position:absolute;left:152px;top:816px;display:flex;gap:14px;align-items:center;font-size:21px;color:var(--muted)}
+.plex-sib{padding:9px 18px;border-radius:12px;background:rgba(255,255,255,.08);white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+.plex-sib b{color:var(--text);font-weight:600}
+.plex-sib-key{font-size:18px;color:var(--dim);margin-left:6px}
+.plex-sibs~.plex-page-rows{top:884px}
+.plex-crumb{position:absolute;left:152px;top:38px;font-size:22px;color:var(--muted);white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.plex-crumb b{color:var(--text);font-weight:600}
+.plex-crumb-sep{margin:0 12px;color:var(--dim)}
+/* A season's page (plexpage.js drawSeason): poster, facts and buttons on the left; the episodes listed on the right,
+   the focused one opened up with its whole summary.  Over a darker backdrop, so the list reads. */
+.plex-page.season .plex-shade{background:linear-gradient(90deg,var(--ink) 0,rgba(11,14,26,.9) 34%,rgba(11,14,26,.82) 100%)}
+.sea-side{position:absolute;left:152px;top:116px;width:420px}
+.sea-poster{width:300px;height:450px;border-radius:14px;overflow:hidden;background:var(--raised)}
+.sea-poster-img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.sea-poster-img.on{opacity:1}
+.sea-name{font-size:40px;font-weight:700;margin:22px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sea-side .media-facts{margin-top:4px}
+.plex-btns.sea-btns{position:static;margin-top:26px;gap:8px}
+.sea-btns .ab-ic{width:98px}
+.sea-list{position:absolute;left:620px;top:116px;right:56px;bottom:96px;overflow:hidden}
+.sea-track{transition:transform 220ms cubic-bezier(.2,.8,.2,1);will-change:transform}
+.sea-ep{display:flex;gap:26px;height:176px;padding:16px;border-radius:16px;overflow:hidden}
+.sea-ep.open{height:236px}
+.sea-ep.sel{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 4px var(--accent)}
+.sea-th{position:relative;flex:none;width:256px;height:144px;border-radius:10px;overflow:hidden;background:var(--raised)}
+.sea-img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}.sea-img.on{opacity:1}
+.sea-th .media-mark{position:absolute;right:8px;top:8px}
+.sea-tx{flex:1;min-width:0}
+.sea-tt{font-size:25px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sea-next{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:6px;font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:var(--warn);color:#0b0e1a;vertical-align:3px}
+.sea-mt{font-size:20px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sea-ds{font-size:20px;line-height:1.4;color:var(--muted);margin-top:8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sea-ep.open .sea-ds{color:var(--text);-webkit-line-clamp:3}
+.sea-tech{display:none;font-size:18px;color:var(--muted);margin-top:8px}
+.sea-ep.open .sea-tech{display:block}
+.sea-wait{font-size:24px;color:var(--muted);padding:20px}
+/* A show's season tabs (plexshelf.js kind 'tabs'): pills, the season shown below marked, the focus ring round. */
+#viewPlex .media-shelf.tabs.gone,#viewJellyfin .media-shelf.tabs.gone{opacity:1}
+.plex-tile-tabs{top:6px}
+.plex-tab{height:58px;line-height:58px;border-radius:999px;text-align:center;font-size:23px;color:var(--muted);background:rgba(255,255,255,.07);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 16px}
+.plex-tab.on{color:var(--text);font-weight:600;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px var(--accent)}
+.media-tile.sel .plex-tab{background:var(--text);color:var(--ink)}
+.media-shelf.tabs .plex-ring{border-radius:999px;top:-1px}
 /* A page scrolls as one: the top and the buttons go up and its rows come into view (Cast and crew, Seasons…). */
 .plex-page-scroll{position:absolute;top:0;left:0;right:0;height:100%;transition:transform .28s ease;will-change:transform}
 .plex-page-rows{position:absolute;left:138px;right:0;top:830px}

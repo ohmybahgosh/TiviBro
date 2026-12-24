@@ -4,6 +4,11 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] New buttons on title pages**: Plex, Jellyfin and My media pages have one big **Resume** (where you stopped and how long is left, with its progress bar) or **Play**, then round icon buttons with their names under them.  Watched, Watchlist and Favorite light up when on.  **Audio, subs** opens the sound and subtitle tracks side by side.
+- **[All] OK on an episode plays it** on Plex and Jellyfin, as in their own apps: from a show's page, a season's page and Continue watching.  Its own page is under **Hold OK > Episode details**.
+- **[All] A show's page has its seasons as tabs** with that season's episodes under them, starting on the one you're up to.  **A season's page lists its episodes** with their stories; the one you're on opens up in place.
+- **[All] Hold OK on an episode** has **Play from here** (it and the rest of its season), **See all of Season N**, **Go to** the show and **Mark watched up to here**.  **An episode's page** shows the show, season and episode at the top, a **Season** button, and **CH+ CH−** for the next and previous episode.
+
 - **[Android TV] No white bars at the right and bottom when TiviBro opens**: the box's web view flashed its own scroll bars for a moment while the page was scaled to the screen.
 
 ## 0.6.0 (alpha 371, 2026-12-23)

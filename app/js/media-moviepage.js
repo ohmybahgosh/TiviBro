@@ -1,7 +1,7 @@
 /* My media: a movie's own page, laid out as the Plex one is (plexpage.js), with Plex's own pieces: the backdrop
    sharp top right and blurred across the screen (PlexArt), the title's logo, the facts with when it ends, badges for
-   the picture and a score, the summary, a row of round-ended buttons (Resume, Play from the start, Trailer, Mark
-   watched, Favorite, More) and under them rows (PlexShelf): Cast and crew with their photos, the rest of the
+   the picture and a score, the summary, a big Play or Resume and round icon buttons (From start, Trailer, Watched,
+   Favorite, More: actbtns.js) and under them rows (PlexShelf): Cast and crew with their photos, the rest of the
    collection you have, and More like this from your own library.  A moment after it opens, the movie's trailer can
    play behind it (Settings > My media > Trailer on a movie's page).
    TMDB gives the page's extras in one request (the helper's metadata page lookup), once per movie and session;
@@ -158,26 +158,22 @@ var MediaMoviePage = (function () {
     var name = String(m.path || m.name || '').split('/').pop();
     return [nc > 1 ? T('{n} copies', { n: nc }) : '', name, gb].filter(Boolean).join('    ');
   }
-  /* The buttons: Resume from (where you stopped), Play from the start (or Play), the copies, Play the collection,
-     Trailer, Mark watched, the Favorites heart and More. */
+  /* The buttons (actbtns.js draws them): Resume (where you stopped, how long is left) or Play, From start, the
+     copies, the collection, Trailer, Watched, the Favorites heart and More. */
   function buttons() {
-    var m = pg.m, r = resumeOf(m), out = [], fav = MediaStore.isFavorite(m.id), seen = MediaStore.isWatched(m.id) && !r;
-    if (r) out.push({ id: 'resume', label: T('Resume from {x}', { x: clock(r.pos) }), main: true, bar: Math.min(100, Math.round(100 * r.pos / r.dur)) });
-    out.push({ id: r ? 'start' : 'play', label: r ? T('Play from the start') : T('Play'), main: !r });
-    if ((Media.copyCount ? Media.copyCount(m) : 1) > 1) out.push({ id: 'copies', label: T('Choose a copy') });
-    if (pg.more.length > 1) out.push({ id: 'all', label: T('Play the collection') });
-    if (pg.trailer) out.push({ id: 'trailer', label: T('Trailer') });
-    out.push({ id: 'seen', label: seen ? T('Mark not watched') : T('Mark watched') });
-    out.push({ id: 'fav', label: fav ? '♥' : '♡', round: true });
-    out.push({ id: 'more', label: T('More') });
+    var m = pg.m, r = resumeOf(m), out = [], fav = MediaStore.isFavorite(m.id), seen = MediaStore.isWatched(m.id) && !r, d = md(m);
+    if (r) out.push({ id: 'resume', main: true, label: T('Resume'), sub: T('From {x}', { x: clock(r.pos) }) + (r.dur > r.pos ? '  ·  ' + T('{n} min left', { n: Math.max(1, Math.round((r.dur - r.pos) / 60)) }) : ''), bar: Math.min(100, Math.round(100 * r.pos / r.dur)) });
+    else out.push({ id: 'play', main: true, label: T('Play'), sub: rt(d.runtime) });
+    if (r) out.push({ id: 'start', icon: 'restart', label: T('From start') });
+    if ((Media.copyCount ? Media.copyCount(m) : 1) > 1) out.push({ id: 'copies', icon: 'copies', label: T('Copies') });
+    if (pg.more.length > 1) out.push({ id: 'all', icon: 'stack', label: T('Collection') });
+    if (pg.trailer) out.push({ id: 'trailer', icon: 'trailer', label: T('Trailer') });
+    out.push({ id: 'seen', icon: 'check', on: seen, label: T('Watched') });
+    out.push({ id: 'fav', icon: 'heart', on: fav, label: T('Favorite') });
+    out.push({ id: 'more', icon: 'more', label: T('More') });
     return out;
   }
-  function btnHtml() {
-    return btns.map(function (x, i) {
-      return '<div class="plex-btn' + (x.main ? ' main' : '') + (x.round ? ' round' : '') + (pg.zone === 'btns' && i === pg.at ? ' sel' : '') + '">' + esc(x.label) +
-        (x.bar ? '<div class="mmp-btn-bar"><i style="width:' + x.bar + '%"></i></div>' : '') + '</div>';
-    }).join('');
-  }
+  function btnHtml() { return ActBtns.html(btns, pg.at, pg.zone === 'btns'); }
   function redrawButtons() {
     if (!pg) return;
     var b = $('mmpBtns'); if (!b) return;
@@ -190,8 +186,7 @@ var MediaMoviePage = (function () {
     if (sc) sc.style.transform = 'translateY(' + (pg.zone === 'rows' && shelf ? -(SCROLL_TOP + shelf.scroll()) : 0) + 'px)';
     if (page) page.classList.toggle('rows', pg.zone === 'rows');
     if (shelf) shelf.paint(pg.zone === 'rows');
-    var on = pg.zone === 'btns' && btns[pg.at];
-    if (on && on.id === 'fav') U.toast(MediaStore.isFavorite(pg.m.id) ? T('In Favorites  ·  OK takes it out') : T('Add to Favorites'), 1500);
+
   }
 
   /* ---------- The rows ---------- */

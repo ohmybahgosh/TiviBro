@@ -7,14 +7,16 @@
 var PlexShelf = (function () {
   'use strict';
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
-  var SIZE = { poster: [214, 321], wide: [380, 214], person: [176, 176] }, GAP = 26, ROW_H = 470;
+  var SIZE = { poster: [214, 321], wide: [380, 214], person: [176, 176], tabs: [196, 58] }, GAP = 26, ROW_H = 470;
   // A row's height: its title, its pictures and the two lines under them (people and stills take less room).
-  function height(kind) { return (SIZE[kind] || SIZE.poster)[1] + 150; }
+  function height(kind) { return kind === 'tabs' ? 86 : (SIZE[kind] || SIZE.poster)[1] + 150; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
   // One tile: its picture, its name and a line under it (a role, a year, S1 · E2, how much is left).
   function tile(m, kind, i) {
     var sz = SIZE[kind] || SIZE.poster, name, sub, path;
+    // A show's season tabs (a row of names, the season shown below marked).
+    if (kind === 'tabs') return '<div class="media-tile plex-tile-tabs" style="left:' + (14 + i * (sz[0] + GAP)) + 'px;width:' + sz[0] + 'px"><div class="plex-tab' + (m.on ? ' on' : '') + '">' + esc(m.title) + '</div></div>';
     if (kind === 'person') { name = m.tag; sub = m.role || m.job || ''; path = m.thumb || ''; if (!path) return personTile(m, name, sub, sz, i); }
     else {
       var ep = m.type === 'episode';
@@ -46,10 +48,10 @@ var PlexShelf = (function () {
     var V = ((opts && opts.kit) || PlexKit.plex).view, picture = (opts && opts.picture) || function (path, w, h) { return V.picture(server, path, w, h); };
     var at = 0, col = {}, asked = {}, tops = [], y = 0;
     rows.forEach(function (r) { tops.push(y); y += height(r.kind); });
+    function trackHtml(r) { return r.items.map(function (m, i) { return tile(m, r.kind, i); }).join('') + V.ring((SIZE[r.kind] || SIZE.poster)[0], (SIZE[r.kind] || SIZE.poster)[1]); }
     el.innerHTML = rows.map(function (r, ri) {
-      return '<div class="media-shelf" style="top:' + tops[ri] + 'px;height:' + height(r.kind) + 'px"><div class="media-shelf-title"><h2>' + esc(r.title) + '</h2></div>' +
-        '<div class="media-track">' + r.items.map(function (m, i) { return tile(m, r.kind, i); }).join('') +
-        V.ring((SIZE[r.kind] || SIZE.poster)[0], (SIZE[r.kind] || SIZE.poster)[1]) + '</div></div>';
+      return '<div class="media-shelf' + (r.kind === 'tabs' ? ' tabs' : '') + '" style="top:' + tops[ri] + 'px;height:' + height(r.kind) + 'px">' + (r.kind === 'tabs' ? '' : '<div class="media-shelf-title"><h2>' + esc(r.title) + '</h2></div>') +
+        '<div class="media-track">' + trackHtml(r) + '</div></div>';
     }).join('');
     // The ring on the focused tile, the row slid so it stays in view, pictures for the rows around.
     function paint(on) {
@@ -95,8 +97,19 @@ var PlexShelf = (function () {
       paint: paint,
       // Puts the focus on row ri's tile ci (a season's page opens on its next episode).
       focus: function (ri, ci) { if (!rows[ri]) return; at = ri; col[ri] = Math.max(0, Math.min(ci || 0, rows[ri].items.length - 1)); },
-      // How far the page scrolls up to show the focused row (the header goes off the top).
-      scroll: function () { return tops[at] || 0; }
+      // How far the page scrolls up to show the focused row (the header goes off the top).  A row under season tabs
+      // keeps the tabs in view (the page scrolls to the tabs).
+      scroll: function () { return (at > 0 && rows[at - 1].kind === 'tabs' ? tops[at - 1] : tops[at]) || 0; },
+      /* A row's titles swapped (a show's page: another season's episodes, or the tabs marked again); its title too,
+         when given.  The focus goes to ci (or stays, within the row). */
+      setItems: function (ri, items, title, ci) {
+        var r = rows[ri], sh = el.children[ri]; if (!r || !sh) return;
+        r.items = items; if (title != null) { r.title = title; var h = sh.querySelector('h2'); if (h) h.textContent = title; }
+        col[ri] = Math.max(0, Math.min(ci != null ? ci : col[ri] || 0, items.length - 1));
+        for (var k in asked) if (k.indexOf(ri + ':') === 0) delete asked[k];
+        sh.lastChild.innerHTML = trackHtml(r);
+      },
+      col: function (ri) { return col[ri] || 0; }
     };
   }
 

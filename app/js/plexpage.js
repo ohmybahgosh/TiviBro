@@ -1,6 +1,7 @@
-/* A Plex movie or episode: its page (backdrop, facts, badges, scores, summary, cast, More like this) with Resume,
-   Play from the start, Trailer, Watched and More (version, audio, subtitles, Remove from Continue watching, Go to
-   show), and playing it in TiviBro's player (Views.playVod) through the helper's door.
+/* A Plex (or Jellyfin) title's page: a movie's or an episode's (backdrop, facts, badges, scores, summary, cast, More
+   like this) with a big Resume or Play and round buttons (actbtns.js: From start, Trailer, Watched, Watchlist,
+   Season, Audio and subtitles, More); a show's with its seasons as tabs over that season's episodes; a season's as a
+   list of its episodes (OK plays one).  Plays in TiviBro's player (Views.playVod) through the helper's door.
    Playing: the file as it is when the TV plays its video (TiviBro's own converter handles DTS or TrueHD sound);
    otherwise the server converts it (Plex's universal converter, HLS).  Progress goes to Plex every 10 s, so
    stopping here and finishing in Plex's app (or the other way) picks up where you were; 90% counts as watched, as
@@ -31,8 +32,9 @@ function makePlexPage(K) {
   // playKey's "Watch from the start": Back from the movie lands on its page, as if it had been played from there.
   var pageNext = false;
   function open(m, onBack) { back = onBack; hist = []; show(m); }
+  // Shows a title's page: its details read first, then drawn (a season as its list), with its rows under it.
   function show(m) {
-    item = m; btnAt = 0; zone = 'btns'; shelf = null;
+    item = m; btnAt = 0; zone = 'btns'; shelf = null; if (!sea || sea.m.ratingKey !== m.ratingKey) sea = null;
     var q = m.type === 'show' ? '?includeExtras=1&includeRelated=1&includeOnDeck=1&includeGuids=1' : m.type === 'season' ? '' :
       '?includeMarkers=1&includeChapters=1&includeExtras=1&includeRelated=1&includeGuids=1';
     Plex.call(m.server, '/library/metadata/' + m.ratingKey + q).then(function (j) {
@@ -41,15 +43,20 @@ function makePlexPage(K) {
       // The library it was opened from, when the server doesn't say (Jellyfin's single titles): the kicker and a person's titles need it.
       if (!full.librarySectionTitle && m.librarySectionTitle) full.librarySectionTitle = m.librarySectionTitle;
       if (full.librarySectionID == null && m.librarySectionID != null) full.librarySectionID = m.librarySectionID;
-      item = full; draw(); UI.setHandler(keys); theme(full); backTrailer(full);
+      item = full; sibs = {}; draw(); UI.setHandler(keys); theme(full); backTrailer(full); siblings(full); if (full.type !== 'season') pageHints();
       ytButton(full);
+      if (full.type === 'season') { loadSeason(full); return; }
       rowsFor(full).then(function (rows) {
         if (item !== full) return;
         var el = $('plexPageRows'); if (!el || !rows.length) return;
         shelf = PlexShelf.make(el, full.server, rows, { kit: K });
+        // A show's page: ▼ from the buttons lands on the episode you're up to (the tabs are one more ▲ up).
+        if (rows[0].kind === 'tabs' && rows[1]) shelf.focus(1, nextIn(rows[1].items));
       });
     }, function (e) { U.toast(e.message, 6000); });
   }
+  // Read the page's title again where it is (marks changed from a menu): its buttons and rows as they now are.
+  function refresh() { var el = $('plexPage'); if (item && el && !el.classList.contains('hidden')) { var keep = hist; show(item); hist = keep; } }
   // From inside the page: another title (from a row), Back returns here.
   function openFrom(m) { hist.push(item); m.server = m.server || item.server; show(m); }
   // The badges a version earns: 4K, HDR or Dolby Vision, Atmos, the sound's channels.
@@ -78,6 +85,8 @@ function makePlexPage(K) {
     if (!el) { el = U.el('div', 'plex-page'); el.id = K.id + 'Page'; el.innerHTML = '<div class="plex-shade"></div><div class="plex-page-body" id="' + K.id + 'PageBody"></div>'; $('viewPlex').appendChild(el); pageArt = PlexArt.make(el, { kit: K }); }
     el.classList.remove('hidden');
     var m = item, ep = m.type === 'episode', v = version(), plays = /^(movie|episode)$/.test(m.type);
+    el.classList.toggle('season', m.type === 'season');
+    if (m.type === 'season') return drawSeason(m);
     var scores = (m.rating ? '<span class="plex-score">' + esc(T('Critics {x}', { x: Math.round(m.rating * 10) + '%' })) + '</span>' : '') + (m.audienceRating ? '<span class="plex-score">' + esc(T('Audience {x}', { x: Math.round(m.audienceRating * 10) + '%' })) + '</span>' : '');
     var people = ((m.Director || []).slice(0, 1).map(function (d) { return T('Directed by {x}', { x: d.tag }); }).concat((m.Genre || []).slice(0, 3).map(function (g) { return g.tag; }))).join('  ·  ');
     btns = buttons();
@@ -87,20 +96,143 @@ function makePlexPage(K) {
       '<div class="media-title" id="' + K.id + 'PageName">' + esc(m.title) + '</div><div class="media-facts">' + esc(facts(m)) + '</div>' +
       '<div class="plex-badges">' + (Plex.edition(m) ? '<span class="plex-badge plex-edition">' + esc(Plex.edition(m)) + '</span>' : '') + (plays ? badges(v).map(function (b) { return '<span class="plex-badge">' + esc(b) + '</span>'; }).join('') : '') + scores + '</div>' +
       '<div class="media-summary plex-summary">' + esc(Plex.spoiler(m) ? '' : m.summary || '') + '</div><div class="plex-people">' + esc(people) + '</div></div>' +
-      '<div class="plex-btns" id="' + K.id + 'PageBtns">' + btns.map(function (b, i) { return '<div class="plex-btn' + (i === btnAt ? ' sel' : '') + (b.main ? ' main' : '') + '">' + esc(b.label) + '</div>'; }).join('') + '</div>' +
-      '<div class="plex-page-track">' + (plays ? track() : '') + '</div><div class="plex-page-rows" id="' + K.id + 'PageRows"></div></div>';
+      '<div class="plex-btns" id="' + K.id + 'PageBtns">' + ActBtns.html(btns, btnAt, true) + '</div>' +
+      '<div class="plex-page-track">' + (plays ? track() : '') + '</div>' + (ep ? '<div class="plex-sibs" id="' + K.id + 'PageSibs">' + sibsHtml() + '</div>' : '') +
+      '<div class="plex-page-rows" id="' + K.id + 'PageRows"></div>' + crumb(m) + '</div>';
     pageArt.show(m.server, m.art || m.grandparentArt || m.parentArt || m.thumb);
     logo(m);
+  }
+  /* Where you are, above an episode's or a season's page: the show, the season, the episode (Plex's trail). */
+  function crumb(m) {
+    if (m.type !== 'episode' && m.type !== 'season') return '';
+    var bits = m.type === 'episode' ? [m.grandparentTitle, m.parentIndex != null ? T('Season {n}', { n: m.parentIndex }) : m.parentTitle, m.index != null ? T('Episode {n}', { n: m.index }) : '']
+      : [m.parentTitle, m.title];
+    bits = bits.filter(Boolean).map(function (b) { return esc(RAW(b)); });
+    if (bits.length < 2) return '';
+    bits[bits.length - 1] = '<b>' + bits[bits.length - 1] + '</b>';
+    return '<div class="plex-crumb">' + bits.join('<span class="plex-crumb-sep">›</span>') + '</div>';
+  }
+  /* ---------- A season's page ---------- */
+  /* As in Plex: the season's poster, its facts and buttons on the left, its episodes in a list on the right with a
+     line of each one's summary.  The focused episode opens up in place (its whole summary, sound and picture), OK
+     plays it from where you stopped, Hold OK has its options (Episode details for its own page), ◀ the buttons. */
+  var sea = null, SEA_ROW = 176, SEA_OPEN = 236;
+  function loadSeason(m) {
+    sea = { m: m, eps: null, at: 0 }; zone = 'eps';
+    Plex.call(m.server, '/library/metadata/' + m.ratingKey + '/children').then(function (j) {
+      if (item !== m || !sea || sea.m !== m) return;
+      var eps = (mc(j).Metadata || []).filter(function (e) { return e.type === 'episode' || e.index != null; });
+      eps.forEach(function (e) { e.server = m.server; });
+      var at = -1;
+      eps.forEach(function (e, i) { if (at < 0 && e.viewOffset > 60000) at = i; });
+      if (at < 0) eps.forEach(function (e, i) { if (at < 0 && !(e.viewCount > 0)) at = i; });
+      sea.eps = eps; sea.at = Math.max(0, at); sea.next = at;
+      if (!eps.length) zone = 'btns';
+      drawSeason(m); seasonPaint();
+    }, function (e) { U.toast(e.message, 6000); });
+  }
+  function drawSeason(m) {
+    btns = buttons();
+    var eps = sea && sea.m === m ? sea.eps : null, seen = eps ? eps.filter(function (e) { return e.viewCount > 0; }).length : m.viewedLeafCount || 0, n = eps ? eps.length : m.leafCount || 0;
+    var f2 = [m.year, n ? count(n, T('1 episode'), '{n} episodes') : ''].filter(Boolean).join('  ·  ');
+    $('plexPageBody').innerHTML = crumb(m) +
+      '<div class="sea-side"><div class="sea-poster"><img class="sea-poster-img" alt=""></div><div class="sea-name">' + esc(RAW(m.title)) + '</div>' +
+      '<div class="media-facts">' + esc(f2) + '</div>' + (n ? '<div class="media-facts">' + esc(T('{x} of {y} watched', { x: seen, y: n })) + '</div>' : '') +
+      '<div class="plex-btns sea-btns" id="' + K.id + 'PageBtns">' + ActBtns.html(btns, btnAt, zone === 'btns') + '</div></div>' +
+      '<div class="sea-list"><div class="sea-track" id="' + K.id + 'SeaTrack">' + (eps ? eps.map(seaRow).join('') : '<div class="sea-wait">' + esc(T('Loading episodes…')) + '</div>') + '</div></div>';
+    pageArt.show(m.server, m.art || m.parentArt || m.grandparentArt || m.thumb);
+    var pim = document.querySelector('#' + K.id + 'Page .sea-poster-img');
+    if (pim && (m.thumb || m.parentThumb)) K.view.picture(m.server, m.thumb || m.parentThumb, 300, 450).then(function (u) { if (u && item === m) { pim.onload = function () { pim.classList.add('on'); }; pim.src = u; } });
+    if (eps) seasonPics();
+  }
+  // One episode's row: its picture, number and name, length and when it aired, how far you are, a line of summary.
+  function seaRow(e, i) {
+    var w = e.viewCount > 0 && !e.viewOffset, prog = e.viewOffset && e.duration ? Math.min(100, Math.round(100 * e.viewOffset / e.duration)) : 0, hide = Plex.spoiler && Plex.spoiler(e);
+    var aired = e.originallyAvailableAt ? T('Aired {x}', { x: airDate(e.originallyAvailableAt) }) : '';
+    var left = prog ? T('{n} min left', { n: Math.max(1, Math.round((e.duration - e.viewOffset) / 60000)) }) : w ? T('Watched') : '';
+    var med = (e.Media || [])[0] || {}, tech = [med.videoResolution ? (/^\d+$/.test(med.videoResolution) ? med.videoResolution + 'p' : String(med.videoResolution).toUpperCase()) : '', med.audioChannels ? (med.audioChannels > 2 ? (med.audioChannels - 1) + '.1' : T('Stereo')) : '', med.audioCodec ? String(med.audioCodec).toUpperCase() : ''].filter(Boolean).join('  ·  ');
+    return '<div class="sea-ep" data-i="' + i + '"><div class="sea-th"><img class="sea-img" alt="">' + (w ? '<span class="media-mark done">✓</span>' : '') + (prog ? '<div class="media-progress"><i style="width:' + prog + '%"></i></div>' : '') + '</div>' +
+      '<div class="sea-tx"><div class="sea-tt">' + esc((e.index != null ? e.index + '.  ' : '') + RAW(e.title || '')) + (i === (sea && sea.next) ? '<span class="sea-next">' + esc(T('Up next')) + '</span>' : '') + '</div>' +
+      '<div class="sea-mt">' + esc([mins(e.duration) ? T('{n} min', { n: mins(e.duration) }) : '', aired, left].filter(Boolean).join('  ·  ')) + '</div>' +
+      '<div class="sea-ds">' + esc(hide ? '' : RAW(e.summary || '')) + '</div>' + (tech ? '<div class="sea-tech">' + esc(tech) + '</div>' : '') + '</div></div>';
+  }
+  // "Mar 16, 2022" in the TV's language (Plex sends 2022-03-16).
+  function airDate(d) {
+    var p = String(d).split('-'), t = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1);
+    try { return t.toLocaleDateString(typeof I18n !== 'undefined' && I18n.locale ? I18n.locale() : undefined, { year: 'numeric', month: 'short', day: 'numeric' }); } catch (x) { return String(d); }
+  }
+  // Pictures for the episodes near the focus (a long season isn't asked for all at once).
+  function seasonPics() {
+    var tr = document.getElementById(K.id + 'SeaTrack'); if (!tr || !sea || !sea.eps) return;
+    for (var i = Math.max(0, sea.at - 3); i < Math.min(sea.eps.length, sea.at + 6); i++) (function (e, row) {
+      var img = row && row.querySelector('.sea-img'); if (!img || img.getAttribute('data-asked')) return;
+      img.setAttribute('data-asked', '1');
+      var p = (Plex.epPic && Plex.epPic(e)) || e.thumb || e.art; if (!p) return;
+      K.view.picture(e.server, p, 384, 216).then(function (u) { if (u) { img.onload = function () { img.classList.add('on'); }; img.src = u; } });
+    })(sea.eps[i], tr.children[i]);
+  }
+  // The focus: the episode open (the rest closed), the list moved so it stays in view; the buttons' ring.
+  function seasonPaint() {
+    var tr = document.getElementById(K.id + 'SeaTrack'), b = $('plexPageBtns');
+    if (b) [].forEach.call(b.children, function (x, i) { x.classList.toggle('sel', zone === 'btns' && i === btnAt); });
+    if (!tr || !sea || !sea.eps) return seaHints();
+    [].forEach.call(tr.children, function (r, i) { r.classList.toggle('open', i === sea.at); r.classList.toggle('sel', zone === 'eps' && i === sea.at); });
+    var top = Math.max(0, Math.min(sea.at - 1, sea.eps.length - 4)) * SEA_ROW;
+    tr.style.transform = 'translateY(' + (-top) + 'px)';
+    seasonPics(); seaHints();
+  }
+  function seaHints() {
+    var e = sea && sea.eps && sea.eps[sea.at];
+    UI.hints(zone === 'eps' && e ? [['', e.viewOffset > 60000 ? T('OK  play from {x}', { x: clock(e.viewOffset) }) : T('OK  play'), 'ok'], ['', T('Hold OK  episode options'), 'hold'], ['', T('◀  season buttons')], ['yellow', T('Watched')], ['', T('Back  {x}', { x: RAW(item.parentTitle || '') }), 'back']]
+      : [['', T('OK  choose'), 'ok'], ['', T('◀ ▶  buttons')], sea && sea.eps && sea.eps.length ? ['', T('▶  episodes')] : null, ['', T('Back  close'), 'back']].filter(Boolean));
+  }
+  // Keys on a season's page: ▲ ▼ along the episodes, OK plays, Hold OK its options, Yellow its mark; ◀ to the buttons.
+  function seasonKeys(a) {
+    var eps = sea.eps || [];
+    if (a === 'back') { if (hist.length) { sea = null; show(hist.pop()); return true; } sea = null; close(); if (back) back(); return true; }
+    if (zone === 'btns') {
+      if (a === 'left') { if (btnAt > 0) { btnAt--; seasonPaint(); } else Views.tabBar(function () { UI.setHandler(keys); seasonPaint(); }); return true; }
+      if (a === 'right') { if (btnAt < btns.length - 1) btnAt++; else if (eps.length) zone = 'eps'; seasonPaint(); return true; }
+      if (a === 'ok') { if (btns[btnAt]) btns[btnAt].act(); return true; }
+      if (a === 'red' || a === 'hold') { more(); return true; }
+      if (a === 'yellow') { var sb = btns.filter(function (b) { return b.id === 'seen'; })[0]; if (sb) sb.act(); return true; }
+      return true;
+    }
+    var e = eps[sea.at];
+    if (a === 'up' && sea.at > 0) { sea.at--; seasonPaint(); return true; }
+    if (a === 'down' && sea.at < eps.length - 1) { sea.at++; seasonPaint(); return true; }
+    if (a === 'left') { zone = 'btns'; seasonPaint(); return true; }
+    if (a === 'ok' && e) { playFrom(item.server, eps, sea.at); return true; }
+    if ((a === 'hold' || a === 'red') && e) { K.view.itemOptions(e, { open: openFrom }); return true; }
+    if (a === 'yellow' && e) {
+      var on = !(e.viewCount > 0 && !e.viewOffset);
+      Plex.call(item.server, (on ? '/:/scrobble' : '/:/unscrobble') + '?identifier=com.plexapp.plugins.library&key=' + e.ratingKey).then(function () {
+        e.viewCount = on ? 1 : 0; e.viewOffset = 0; U.toast(on ? T('Marked as watched') : T('Marked as not watched'));
+        if (item === sea.m) { drawSeason(item); seasonPaint(); }
+      }, function (x) { U.toast(x.message, 6000); });
+      return true;
+    }
+    return true;
   }
   // "1 season" or "6 seasons" (English has no plural forms in the dictionaries).
   function count(n, one, many) { return n === 1 ? one : T(many, { n: n }); }
   // A key moved the focus: the ring on the button, or the rows scrolled up into view (no redraw of the page).
   function paint() {
+    if (sea && item === sea.m) return seasonPaint();
     var b = $('plexPageBtns'), sc = $('plexPageScroll');
     if (b) [].forEach.call(b.children, function (x, i) { x.classList.toggle('sel', zone === 'btns' && i === btnAt); });
     if (sc) sc.style.transform = 'translateY(' + (zone === 'rows' && shelf ? -(SCROLL_TOP + shelf.scroll()) : 0) + 'px)';
     var pg = $('plexPage'); if (pg) pg.classList.toggle('rows', zone === 'rows');   // the art dims behind the rows, as on Plex
     if (shelf) shelf.paint(zone === 'rows');
+    pageHints();
+  }
+  // The keys at the foot: what OK does where the focus is (an episode plays, a tab opens its season).
+  function pageHints() {
+    if (!item || (Views.tab !== K.tab)) return;
+    var f = zone === 'rows' && shelf ? shelf.focused() : null, it = f && f.item;
+    if (it) return UI.hints([['', it.type === 'episode' ? T('OK  play') : it.type === 'tab' ? T('OK  open the season') : T('OK  open'), 'ok'], it.type === 'tab' ? ['', T('◀ ▶  seasons')] : ['', T('◀ ▶  move')],
+      it.type === 'episode' ? ['', T('Hold OK  episode options'), 'hold'] : f.row.kind !== 'person' ? ['', T('Hold OK  options'), 'hold'] : null, ['', T('Back  buttons'), 'back']].filter(Boolean));
+    UI.hints([['', T('OK  choose'), 'ok'], ['', T('◀ ▶  buttons')], shelf ? ['', T('▼  more below')] : null, item.type === 'episode' && (sibs.prev || sibs.next) ? ['', T('CH+ CH−  episodes')] : null, ['red', T('More')], ['', T('Back  close'), 'back']].filter(Boolean));
   }
   var SCROLL_TOP = 770;
   /* The page's rows, read when it opens.  A movie: Cast and crew, Extras, each collection it's in, More like this.
@@ -111,9 +243,8 @@ function makePlexPage(K) {
       .concat((m.Role || []).map(function (r) { return { tag: r.tag, role: r.role, thumb: r.thumb, id: r.id, kind: 'actor' }; })).slice(0, 30);
     var related = ((m.Related && m.Related.Hub) || []).filter(function (h) { return (h.Metadata || []).length; });
     var extras = ((m.Extras && m.Extras.Metadata) || []);
-    if (m.type === 'season' || m.type === 'show') jobs.push(Plex.call(m.server, '/library/metadata/' + m.ratingKey + '/children').then(function (j) {
-      var kids = mc(j).Metadata || []; if (kids.length) out.push({ order: 0, title: m.type === 'show' ? T('Seasons') : T('Episodes'), kind: m.type === 'show' ? 'poster' : 'wide', items: kids });
-    }, function () {}));
+    // A show: its seasons as tabs, and the episodes of the one you're up to under them (seasonTabs).
+    if (m.type === 'show') jobs.push(seasonTabs(m).then(function (two) { if (two) out.push(two[0], two[1]); }, function () {}));
     if (m.type === 'episode' && m.parentRatingKey) jobs.push(Plex.call(m.server, '/library/metadata/' + m.parentRatingKey + '/children').then(function (j) {
       var kids = mc(j).Metadata || []; if (kids.length > 1) out.push({ order: 0, title: m.parentTitle || T('Season {n}', { n: m.parentIndex }), kind: 'wide', items: kids });
     }, function () {}));
@@ -133,6 +264,46 @@ function makePlexPage(K) {
       var kids = mc(j).Metadata || []; if (kids.length) out.push({ order: 4, title: T('More like this'), kind: 'poster', items: kids });
     }, function () {}));
     return Promise.all(jobs).then(function () { out.sort(function (a, b) { return a.order - b.order; }); out.forEach(function (r) { r.items.forEach(function (x) { x.server = x.server || m.server; }); }); return out; });
+  }
+  /* A show's page, as in Plex's apps: its seasons as tabs right under the buttons, and the episodes of the season
+     you're up to (the next episode's, else the first not all watched) under them, starting on that episode.  ◀ ▶ on
+     the tabs shows another season's episodes; OK on a tab opens that season's page. */
+  function seasonTabs(m) {
+    return Plex.call(m.server, '/library/metadata/' + m.ratingKey + '/children').then(function (j) {
+      var seasons = (mc(j).Metadata || []).filter(function (x) { return x.type === 'season' || x.leafCount != null; });
+      if (!seasons.length) return null;
+      var nx = m.OnDeck && m.OnDeck.Metadata && m.OnDeck.Metadata[0], cur = -1;
+      seasons.forEach(function (x, i) { if (cur < 0 && nx && String(x.ratingKey) === String(nx.parentRatingKey)) cur = i; });
+      if (cur < 0) seasons.forEach(function (x, i) { if (cur < 0 && !(x.leafCount && x.viewedLeafCount >= x.leafCount)) cur = i; });
+      cur = Math.max(0, cur);
+      return seasonEps(m.server, seasons[cur]).then(function (eps) {
+        var tabs = { order: 0, kind: 'tabs', title: '', items: tabItems(seasons, cur), seasons: seasons, cur: cur };
+        return [tabs, { order: 0.5, kind: 'wide', title: count(eps.length, T('1 episode'), '{n} episodes'), items: eps, under: true }];
+      });
+    });
+  }
+  function tabItems(seasons, cur) { return seasons.map(function (x, i) { return { title: x.title || T('Season {n}', { n: x.index }), type: 'tab', on: i === cur, season: x }; }); }
+  function seasonEps(server, season) {
+    return Plex.call(server, '/library/metadata/' + season.ratingKey + '/children').then(function (j) { var eps = mc(j).Metadata || []; eps.forEach(function (e) { e.server = server; }); return eps; });
+  }
+  // The episode a season's row starts on: where you are, else the first not watched.
+  function nextIn(eps) {
+    var at = -1;
+    eps.forEach(function (e, i) { if (at < 0 && e.viewOffset > 60000) at = i; });
+    if (at < 0) eps.forEach(function (e, i) { if (at < 0 && !(e.viewCount > 0)) at = i; });
+    return Math.max(0, at);
+  }
+  // ◀ ▶ along the tabs: that season's episodes in the row under them (the tab marked as the one shown).
+  var tabAsk = 0;
+  function tabMoved() {
+    var tr = shelf && shelf.rows[0]; if (!tr || tr.kind !== 'tabs') return;
+    var i = shelf.col(0), mine = ++tabAsk, m = item;
+    if (i === tr.cur) return;
+    tr.cur = i; shelf.setItems(0, tabItems(tr.seasons, i)); shelf.paint(zone === 'rows');
+    seasonEps(m.server, tr.seasons[i]).then(function (eps) {
+      if (mine !== tabAsk || item !== m || !shelf) return;
+      shelf.setItems(1, eps, count(eps.length, T('1 episode'), '{n} episodes'), nextIn(eps)); shelf.paint(zone === 'rows');
+    }, function (e) { U.toast(e.message, 6000); });
   }
   /* The title logo (Plex's clearLogo) in place of the name: a movie's or a show's own; an episode's or a season's
      show's in place of the show's name above. */
@@ -157,28 +328,67 @@ function makePlexPage(K) {
     return esc(bits.filter(Boolean).join('    '));
   }
   function describeVersion(v) { return [String(v.videoResolution || '').toUpperCase(), (v.videoCodec || '').toUpperCase(), v.Part && v.Part[0] && v.Part[0].size ? (v.Part[0].size / 1073741824).toFixed(1) + ' GB' : ''].filter(Boolean).join(' · '); }
-  /* The buttons.  A movie or an episode: Resume, Play from the start, Trailer, Watched, More.  A show or a season:
-     Play (or Resume) its next episode, Watched, More. */
+  /* The buttons (actbtns.js draws them): one big Play, then round icon buttons with their names.  A movie or an
+     episode: Resume (where, how long is left) or Play, From start, Trailer, Watched, Watchlist (a movie), its Season
+     (an episode), Audio, subs, More.  A show or a season: Play or Resume the next episode, Shuffle, Watched,
+     Watchlist (a show), More.  id names each for the keys (Yellow: Watched). */
   function buttons() {
-    var m = item, out = [];
+    var m = item, out = [], left = function (d, at) { var n = Math.max(1, Math.round((d - at) / 60000)); return T('{n} min left', { n: n }); };
+    var wl = /^(movie|show)$/.test(m.type) && m.guid && K.top && K.top.onWatch ? K.top.onWatch(m) : null;
+    var watchBtn = wl === null ? null : { id: 'list', icon: wl ? 'check' : 'plus', on: wl, label: T('Watchlist'), act: function () { toWatch(!wl); } };
     if (/^(show|season)$/.test(m.type)) {
-      var nx = m.OnDeck && m.OnDeck.Metadata && m.OnDeck.Metadata[0];
-      out.push({ label: nx ? (nx.viewOffset > 60000 ? T('Resume S{x} · E{y}', { x: nx.parentIndex, y: nx.index }) : T('Play S{x} · E{y}', { x: nx.parentIndex, y: nx.index })) : T('Play'), main: true, act: function () { playNext(m); } });
+      var nx = m.OnDeck && m.OnDeck.Metadata && m.OnDeck.Metadata[0], part = nx && nx.viewOffset > 60000 && nx.duration;
+      var se = nx ? 'S' + nx.parentIndex + ' · E' + nx.index : '';
+      // A season's page has room for round buttons only (its list takes the right): Play is one of them there.
+      if (m.type === 'season') out.push({ id: 'play', icon: 'play', label: nx ? T(part ? 'Resume {x}' : 'Play {x}', { x: 'E' + nx.index }) : T('Play'), act: function () { playNext(m); } });
+      else out.push({ id: 'play', main: true, label: nx ? T(part ? 'Resume {x}' : 'Play {x}', { x: se }) : T('Play'), sub: nx ? RAW(nx.title || '') + (part ? '  ·  ' + left(nx.duration, nx.viewOffset) : '') : '',
+        bar: part ? Math.round(100 * nx.viewOffset / nx.duration) : 0, act: function () { playNext(m); } });
       var allSeen = m.leafCount && m.viewedLeafCount >= m.leafCount;
-      out.push({ label: T('Shuffle'), act: function () { shuffleOf(m); } });
-      out.push({ label: allSeen ? T('Mark not watched') : T('Mark watched'), act: function () { mark(!allSeen); } });
-      out.push({ label: T('More'), act: more });
+      out.push({ id: 'shuffle', icon: 'shuffle', label: T('Shuffle'), act: function () { shuffleOf(m); } });
+      out.push({ id: 'seen', icon: 'check', on: !!allSeen, label: T('Watched'), act: function () { mark(!allSeen); } });
+      if (watchBtn) out.push(watchBtn);
+      out.push({ id: 'more', icon: 'more', label: T('More'), act: more });
       return out;
     }
-    if (m.viewOffset > 60000) out.push({ label: T('Resume from {x}', { x: clock(m.viewOffset) }), main: true, act: function () { play(m.viewOffset); } });
-    out.push({ label: m.viewOffset > 60000 ? T('Play from the start') : T('Play'), main: !(m.viewOffset > 60000), act: function () { play(0); } });
+    var resume = m.viewOffset > 60000, part0 = version().Part && version().Part[0];
+    if (resume) out.push({ id: 'play', main: true, label: T('Resume'), sub: T('From {x}', { x: clock(m.viewOffset) }) + (m.duration ? '  ·  ' + left(m.duration, m.viewOffset) : ''),
+      bar: m.duration ? Math.round(100 * m.viewOffset / m.duration) : 0, act: function () { play(m.viewOffset); } });
+    else out.push({ id: 'play', main: true, label: T('Play'), sub: mins(m.duration) ? T('{n} min', { n: mins(m.duration) }) : '', act: function () { play(0); } });
+    if (resume) out.push({ id: 'start', icon: 'restart', label: T('From start'), act: function () { play(0); } });
     var trailer = ((m.Extras && m.Extras.Metadata) || []).filter(function (x) { return x.subtype === 'trailer' || x.extraType === 1; })[0];
-    if (trailer) out.push({ label: T('Trailer'), act: function () { trailer.server = m.server; playOther(trailer); } });
-    else if (m._yt) out.push({ label: T('Trailer'), act: function () { ytTrailer(m._yt); } });
+    if (trailer) out.push({ id: 'trailer', icon: 'trailer', label: T('Trailer'), act: function () { trailer.server = m.server; playOther(trailer); } });
+    else if (m._yt) out.push({ id: 'trailer', icon: 'trailer', label: T('Trailer'), act: function () { ytTrailer(m._yt); } });
     var watched = m.viewCount > 0 && !m.viewOffset;
-    out.push({ label: watched ? T('Mark not watched') : T('Mark watched'), act: function () { mark(!watched); } });
-    out.push({ label: T('More'), act: more });
+    out.push({ id: 'seen', icon: 'check', on: watched, label: T('Watched'), act: function () { mark(!watched); } });
+    if (watchBtn) out.push(watchBtn);
+    if (m.type === 'episode' && m.parentRatingKey) out.push({ id: 'season', icon: 'list', label: m.parentIndex != null ? T('Season {n}', { n: m.parentIndex }) : T('Season'), act: function () { openFrom({ ratingKey: m.parentRatingKey, type: 'season', title: m.parentTitle, server: m.server }); } });
+    if (part0 && (part0.Stream || []).some(function (x) { return x.streamType === 2 || x.streamType === 3; })) out.push({ id: 'tracks', icon: 'subs', label: T('Audio, subs'), act: function () { tracks(part0); } });
+    out.push({ id: 'more', icon: 'more', label: T('More'), act: more });
     return out;
+  }
+  // On or off the Watchlist (Plex's, the same in every Plex app), from its button.
+  function toWatch(on) {
+    var m = item;
+    Plex.watch(m.guid, on).then(function () { K.top.changedWatch(); U.toast(on ? T('Added to your Watchlist') : T('Removed from your Watchlist')); redrawButtons(); }, function (e) { U.toast(e.message, 6000); });
+  }
+  /* Audio and subtitles side by side (UI.columns): the title's sound tracks, Off and its subtitles, and Plex's
+     subtitle search at the end.  A pick is kept by Plex for this title, as pickStream does. */
+  function tracks(part, after, title) {
+    var m = title || item, all = part.Stream || [];
+    var row = function (type, s) { return { label: RAW(s.displayTitle || s.extendedDisplayTitle || s.language || '?'), sub: RAW(s.title || ''), current: !!s.selected, action: function () { setStream(m, part, type, s.id, after); } }; };
+    var aud = all.filter(function (s) { return s.streamType === 2; }).map(function (s) { return row(2, s); });
+    var subs = all.filter(function (s) { return s.streamType === 3; });
+    var sr = [{ label: T('Off'), current: !subs.some(function (s) { return s.selected; }), action: function () { setStream(m, part, 3, 0, after); } }].concat(subs.map(function (s) { return row(3, s); }));
+    sr.push({ label: T('Search for subtitles'), action: function () { searchSubs(m, part, after, function () { tracks(part, after, title); }); } });
+    UI.columns(RAW(m.title), [{ title: T('Audio'), rows: aud }, { title: T('Subtitles'), rows: sr }], function () { UI.setHandler(keys); });
+  }
+  // One track picked: Plex keeps it for the title; the line under the buttons says so.
+  function setStream(m, part, type, id, after) {
+    var q = type === 2 ? 'audioStreamID=' + id : 'subtitleStreamID=' + id;
+    Plex.call(m.server, '/library/parts/' + part.id + '?allParts=1&' + q, 'put').then(function () {
+      (part.Stream || []).forEach(function (s) { if (s.streamType === type) s.selected = s.id === id; });
+      if (after) after(id); else { var t = document.querySelector('#' + K.id + 'Page .plex-page-track'); if (t) t.innerHTML = track(); }
+    }, function (e) { U.toast(e.message, 6000); });
   }
   // A show's or a season's next episode: the one you're in, else the first not watched, else the first.
   function playNext(m) {
@@ -192,6 +402,7 @@ function makePlexPage(K) {
     Plex.call(item.server, (on ? '/:/scrobble' : '/:/unscrobble') + '?identifier=com.plexapp.plugins.library&key=' + item.ratingKey).then(function () {
       if (on) { item.viewCount = (item.viewCount || 0) + 1; item.viewOffset = 0; item.viewedLeafCount = item.leafCount; } else { item.viewCount = 0; item.viewedLeafCount = 0; }
       U.toast(on ? T('Marked as watched') : T('Marked as not watched')); redrawButtons();
+      if (sea && item === sea.m) loadSeason(item);   // a season's list shows its ticks again
     }, function (e) { U.toast(e.message, 6000); });
   }
   /* No trailer from the server (Jellyfin's usual case, and Plex titles without extras): the YouTube one, as My media
@@ -210,29 +421,46 @@ function makePlexPage(K) {
   function redrawButtons() {
     btns = buttons(); var b = $('plexPageBtns'); if (!b) return;
     btnAt = Math.min(btnAt, btns.length - 1);
-    b.innerHTML = btns.map(function (x, i) { return '<div class="plex-btn' + (zone === 'btns' && i === btnAt ? ' sel' : '') + (x.main ? ' main' : '') + '">' + esc(x.label) + '</div>'; }).join('');
+    b.innerHTML = ActBtns.html(btns, btnAt, zone === 'btns');
   }
-  // More: the version, audio and subtitles (Plex remembers them for you), the Watchlist, Continue watching, Go to show.
+  // More: the rarer things (the version, Continue watching, the show, the episode before and after).
   function more() {
-    var m = item, v = version(), part = v.Part && v.Part[0], rows = [];
+    var m = item, v = version(), rows = [];
     if ((m.Media || []).length > 1) rows.push({ label: T('Version'), sub: RAW(describeVersion(v)), action: function () {
       UI.menu(T('Version'), m.Media.map(function (x, i) { return { label: RAW(describeVersion(x)), sub: RAW(badges(x).join('  ·  ')), action: function () { versionOf[m.ratingKey] = i; draw(); } }; }));
     } });
-    if (part) rows.push({ label: T('Audio'), action: function () { pickStream(part, 2); } }, { label: T('Subtitles'), action: function () { pickStream(part, 3); } });
-    // The Watchlist (Plex's, the same in every Plex app).
-    if (/^(movie|show)$/.test(m.type) && m.guid && K.top) {
-      var on = K.top.onWatch(m);
-      rows.push({ label: on ? T('Remove from Watchlist') : T('Add to Watchlist'), action: function () {
-        Plex.watch(m.guid, !on).then(function () { K.top.changedWatch(); U.toast(on ? T('Removed from your Watchlist') : T('Added to your Watchlist')); }, function (e) { U.toast(e.message, 6000); });
-      } });
-    }
     if (m.viewOffset) rows.push({ label: T('Remove from Continue watching'), action: function () {
       Plex.call(m.server, '/actions/removeFromContinueWatching?ratingKey=' + m.ratingKey, 'put').then(function () { m.viewOffset = 0; U.toast(T('Removed from Continue watching')); redrawButtons(); }, function (e) { U.toast(e.message, 6000); });
     } });
+    if (m.type === 'episode' && sibs.prev) rows.push({ label: T('Previous episode'), sub: 'E' + sibs.prev.index + '  ·  ' + RAW(sibs.prev.title || ''), action: function () { stepEpisode(-1); } });
+    if (m.type === 'episode' && sibs.next) rows.push({ label: T('Next episode'), sub: 'E' + sibs.next.index + '  ·  ' + RAW(sibs.next.title || ''), action: function () { stepEpisode(1); } });
     if (m.type === 'episode' && m.grandparentRatingKey) rows.push({ label: T('Go to show'), action: function () { openFrom({ ratingKey: m.grandparentRatingKey, type: 'show', title: m.grandparentTitle, server: m.server }); } });
-    if (m.type === 'episode' && m.parentRatingKey) rows.push({ label: T('Go to season'), action: function () { openFrom({ ratingKey: m.parentRatingKey, type: 'season', title: m.parentTitle, server: m.server }); } });
     if (m.type === 'season' && m.parentRatingKey) rows.push({ label: T('Go to show'), action: function () { openFrom({ ratingKey: m.parentRatingKey, type: 'show', title: m.parentTitle, server: m.server }); } });
+    if (!rows.length) rows.push({ label: T('Mark watched'), action: function () { mark(true); } });
     UI.menu(RAW(m.title), rows);
+  }
+  /* An episode's page: the episodes before and after it in its season (sibs), for the chips under the buttons, More
+     and CH+ CH−.  stepEpisode(±1) swaps the page for that episode's (Back still goes where it went before). */
+  var sibs = {};
+  function siblings(m) {
+    sibs = {};
+    if (m.type !== 'episode' || !m.parentRatingKey) return;
+    Plex.call(m.server, '/library/metadata/' + m.parentRatingKey + '/children').then(function (j) {
+      if (item !== m) return;
+      var eps = mc(j).Metadata || [], at = -1;
+      eps.forEach(function (e, i) { if (String(e.ratingKey) === String(m.ratingKey)) at = i; });
+      if (at < 0) return;
+      sibs = { prev: eps[at - 1] || null, next: eps[at + 1] || null };
+      var el = document.getElementById(K.id + 'PageSibs'); if (el) el.innerHTML = sibsHtml();
+    }, function () {});
+  }
+  function sibsHtml() {
+    var chip = function (e, dir) { return e ? '<span class="plex-sib">' + (dir < 0 ? '◀  ' : '') + '<b>E' + esc(e.index) + '</b>  ' + esc(RAW(e.title || '')) + (dir > 0 ? '  ▶' : '') + '</span>' : ''; };
+    return sibs.prev || sibs.next ? chip(sibs.prev, -1) + chip(sibs.next, 1) + '<span class="plex-sib-key">' + esc(T('CH+ CH−  episodes')) + '</span>' : '';
+  }
+  function stepEpisode(d) {
+    var e = d < 0 ? sibs.prev : sibs.next; if (!e) return false;
+    e.server = item.server; show(e); return true;
   }
   // An audio or subtitle track picked: kept by Plex for this title (and by TiviBro's player while it plays).
   function pickStream(part, type, after, title, up) {
@@ -299,6 +527,7 @@ function makePlexPage(K) {
      or opens, Back goes to the page before (a title opened from a row) or out to the Plex tab.  Hold OK or Red: More.  Yellow: watched or not. */
   function keys(a) {
     if (full) return fullKeys(a);
+    if (sea && item === sea.m) return seasonKeys(a);
     if (a === 'up' && zone === 'btns' && trailerVid && trailerVid.classList.contains('on')) { watchFull(true); return true; }
     if (a === 'back') {
       if (zone === 'rows') { zone = 'btns'; paint(); return true; }
@@ -308,10 +537,12 @@ function makePlexPage(K) {
     if (zone === 'rows' && shelf) {
       if (a === 'up' && shelf.row === 0) { zone = 'btns'; paint(); return true; }
       var f = shelf.focused();
+      if (a === 'ok' && f && f.item && f.item.type === 'tab') { openFrom(f.item.season); return true; }
       if (a === 'ok') { if (f && f.item) pick(f.row, f.item); return true; }
+      if ((a === 'hold' || a === 'red') && f && f.item && f.item.type === 'tab') { f.item.season.server = item.server; K.view.itemOptions(f.item.season, { open: openFrom }); return true; }
       // Hold OK or Red on a title in a row: its options (play, watched, Watchlist...), as on the Plex tab.
-      if ((a === 'hold' || a === 'red') && f && f.item && f.row.kind !== 'person' && /^(movie|episode|show|season)$/.test(f.item.type)) { f.item.server = f.item.server || item.server; K.view.itemOptions(f.item); return true; }
-      if (shelf.move(a)) { paint(); return true; }
+      if ((a === 'hold' || a === 'red') && f && f.item && f.row.kind !== 'person' && /^(movie|episode|show|season)$/.test(f.item.type)) { f.item.server = f.item.server || item.server; K.view.itemOptions(f.item, { open: openFrom }); return true; }
+      if (shelf.move(a)) { paint(); if ((a === 'left' || a === 'right') && shelf.rows[shelf.row].kind === 'tabs') tabMoved(); return true; }
       return true;
     }
     // ◀ past the first button: the side menu, as everywhere else (it was only reached from the Plex tab before).
@@ -320,14 +551,18 @@ function makePlexPage(K) {
     if (a === 'down') { if (shelf) { zone = 'rows'; paint(); } return true; }
     if (a === 'ok') { if (btns[btnAt]) btns[btnAt].act(); return true; }
     if (a === 'red' || a === 'hold') { more(); return true; }
-    if (a === 'yellow') { if (btns.some(function (b) { return /watched/i.test(b.label); })) mark(!(item.viewCount > 0 && !item.viewOffset)); return true; }
+    // An episode's page: CH+ the next episode, CH− the one before (the chips under the buttons say which).
+    if ((a === 'chup' || a === 'chdown') && item && item.type === 'episode') { stepEpisode(a === 'chup' ? 1 : -1); return true; }
+    if (a === 'yellow') { var sb = btns.filter(function (b) { return b.id === 'seen'; })[0]; if (sb) sb.act(); return true; }
     return true;
   }
-  // OK on a row's tile: a person's titles, an extra plays, anything else opens its own page.
+  // OK on a row's tile: a person's titles, an extra or an episode plays, anything else opens its own page.
   function pick(row, x) {
     if (row.kind === 'person') { hide(); K.view.openPerson(item, x); return; }
     if (x.type === 'clip' || x.subtype) { x.server = item.server; playOther(x); return; }
     if (x.type === 'collection' || x.type === 'playlist') { hide(); x.page = true; K.view.openShow(x); return; }
+    // An episode plays (from where you stopped), as in Plex's apps; its own page is under Hold OK > Episode details.
+    if (x.type === 'episode') { playKey(x.server || item.server, String(x.ratingKey), false).catch(function (e) { U.toast(e.message, 6000); }); return; }
     openFrom(x);
   }
   function close() { hide(); btnAt = 0; zone = 'btns'; }
@@ -902,6 +1137,13 @@ function makePlexPage(K) {
     if (shuffle) for (var i = l.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[r]; l[r] = t; }
     playKey(l[0].server, String(l[0].ratingKey), true).then(function () { queue = { list: l, at: 0 }; }, function (e) { U.toast(e.message, 6000); });
   }
+  /* Play from here: an episode (where you stopped in it), then the ones after it in the list, one after another with
+     Up next, as Play all does from the first. */
+  function playFrom(server, list, at) {
+    var l = (list || []).filter(function (x) { return x.type === 'episode'; }).map(function (x) { x.server = x.server || server; return x; });
+    if (!l[at]) return;
+    playKey(l[at].server, String(l[at].ratingKey), false).then(function () { queue = { list: l, at: at }; }, function (e) { U.toast(e.message, 6000); });
+  }
   // A show's or a season's episodes in a random order.
   function shuffleOf(m) {
     Plex.call(m.server, '/library/metadata/' + m.ratingKey + '/allLeaves').then(function (j) { playAll(m.server, mc(j).Metadata || [], true); }, function (e) { U.toast(e.message, 6000); });
@@ -999,7 +1241,7 @@ function makePlexPage(K) {
     return Plex.call(server, (on ? '/:/scrobble' : '/:/unscrobble') + '?identifier=com.plexapp.plugins.library&key=' + encodeURIComponent(String(key))).then(function () { return { on: !!on }; });
   }
 
-  var api = { quiet: function () { stopTheme(); stopTrailer(); }, diag: diag, open: open, ended: ended, playAll: playAll, shuffleOf: shuffleOf, close: close, reshow: reshow, playKey: playKey, playerItems: playerItems, pageData: pageData, playExtra: playExtra, playNextKey: playNextKey, markKey: markKey, _test: { theme: function () { return themeSrc; }, full: function () { return full; }, trailer: function () { return trailerLast; }, stalled: stalled, lowerQuality: lowerQuality, quality: quality, marks: marks, badges: badges, direct: direct, converts: converts, chapters: chapters, mediaOf: mediaOf, item: function () { return item; }, keys: keys, buttons: function () { return btns; }, shelf: function () { return shelf; } } };
+  var api = { quiet: function () { stopTheme(); stopTrailer(); }, diag: diag, open: open, refresh: refresh, ended: ended, playAll: playAll, playFrom: playFrom, shuffleOf: shuffleOf, close: close, reshow: reshow, playKey: playKey, playerItems: playerItems, pageData: pageData, playExtra: playExtra, playNextKey: playNextKey, markKey: markKey, _test: { theme: function () { return themeSrc; }, full: function () { return full; }, trailer: function () { return trailerLast; }, stalled: stalled, lowerQuality: lowerQuality, quality: quality, marks: marks, badges: badges, direct: direct, converts: converts, chapters: chapters, mediaOf: mediaOf, item: function () { return item; }, keys: keys, buttons: function () { return btns; }, shelf: function () { return shelf; } } };
   K.page = api;
   return api;
 }
