@@ -8,7 +8,7 @@ Watch your Jellyfin servers in TiviBro, laid out exactly as the Plex tab.  **Jel
 
 **Signing in.**  Open the server's page and pick **Sign in with Quick Connect**: the TV shows a code to approve in any Jellyfin app where you're signed in (its Settings > Quick Connect), so no password is typed on the TV.  Quick Connect has to be on in the server's Dashboard.  Or **Sign in with a name and password**.  Each server keeps its own sign-in.
 
-**The Jellyfin tab** works as the Plex tab (Search too): **Home** with Continue watching, Next up and the newest in each library, then a tab per library (Recommended, Library, Collections, Categories), and **Search**.  A movie or an episode opens its page, and plays as the file is when the TV can, or through the server's own converter.  Where you stop goes back to the server every 10 seconds, and watched marks are the server's, so you can carry on in any Jellyfin app.  Skip intro uses the server's intro markers when it has them.
+**The Jellyfin tab** works as the Plex tab (Search too): **Home** with Continue watching, Next up and the newest in each library, then a tab per library (Recommended, Library, Collections, Categories), and **Search**.  A movie opens its page and an episode plays (Hold OK for its page), as on Plex; they play as the file is when the TV can, or through the server's own converter.  Where you stop goes back to the server every 10 seconds, and watched marks are the server's, so you can carry on in any Jellyfin app.  Skip intro uses the server's intro markers when it has them.
 
 **Who's watching** switches to another user on the server (with their password, if they have one).  Each [profile](Profiles) can watch as its own Jellyfin user.
 
