@@ -82,7 +82,9 @@ var streamArray = require('./jsonstream').streamArray;
 /* ---------- the full lists, kept here ---------- */
 /* The lists last read, kept a few minutes for the next screen; one minute on a TV with about 1 GB or less, where
    100,000 titles in the helper's memory weigh on everything else (issue #244). */
-var SMALL = require('os').totalmem() < 1600 * 1048576, memo = {}, MEMO_MS = (SMALL ? 1 : 3) * 60000;
+/* A 2 GB TV (MID) gets the same minute and a cap a little higher (keep): one with 188,000 movies and 51,000 shows held
+   both, 103 MB of heap, and stalled up to 9 s while a channel played through it (issues #531 to #533). */
+var TOTAL = require('os').totalmem(), SMALL = TOTAL < 1600 * 1048576, MID = !SMALL && TOTAL < 2600 * 1048576, memo = {}, MEMO_MS = (SMALL || MID ? 1 : 3) * 60000;
 function dir() { return Kv.sub('vod'); }
 function fileOf(pl, kind) { return path.join(dir(), String(pl || 'p').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) + '-' + kind + '.json'); }
 /* Reads a kept list (memory first, then its file).  want: the playlist's sig (its server and login) when only that
@@ -124,14 +126,14 @@ function held() { var n = 0; Object.keys(memo).forEach(function (k) { n += (memo
    SMALL_TITLES titles in all (the newest always stays): four playlists of one provider held two lists of 228,078
    titles at once (299 MB) and the TV closed TiviBro (issue #341).  They stay in their files and are read again
    when asked for. */
-var SMALL_TITLES = 100000;
+var SMALL_TITLES = 100000, MID_TITLES = 150000;
 function keep(pl, kind, d) {
-  var key = pl + '|' + kind;
+  var key = pl + '|' + kind, cap = SMALL ? SMALL_TITLES : MID_TITLES;
   memo[key] = { d: d, used: Date.now() };
-  if (SMALL) {
+  if (SMALL || MID) {
     var n = (d.rows || []).length;
     Object.keys(memo).filter(function (k) { return k !== key; }).sort(function (a, b) { return memo[b].used - memo[a].used; })
-      .forEach(function (k) { n += (memo[k].d.rows || []).length; if (n > SMALL_TITLES) delete memo[k]; });
+      .forEach(function (k) { n += (memo[k].d.rows || []).length; if (n > cap) delete memo[k]; });
   }
   return d;
 }

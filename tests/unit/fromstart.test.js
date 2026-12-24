@@ -95,6 +95,24 @@ ok('year two apart is another movie', !t.sameMovie({ t: 'Home Alone', y: 1990 },
   ok('a 1080p copy says so first', cw2 === '1080p | EN | Action', cw2);
   const same = [vs[0], { item: { it: { name: 'Guns Akimbo (2020)', cat: 2 } }, q: 0 }];
   ok('copies named alike: the category alone', t.copyWords(same[1], same).join(' | ') === 'DE | Filme', t.copyWords(same[1], same).join(' | '));
+  // Issue #531: the movies loaded are looked through an index made once (Vod.movieItems), a slice at a time, not the
+  // whole list for every movie on now.  Same answers: by name and year, by TMDB id, adult titles left out.
+  const big = [];
+  for (let i = 0; i < 7000; i++) big.push({ id: 1000 + i, name: 'EN - Filler Movie ' + i + ' (1999)' });
+  big.push({ id: 31, name: 'EN - Elf (2003) [4K]' }, { id: 32, name: 'Der Weihnachtself', tmdb: '10719' }, { id: 33, name: 'EN - Elf (2003)', adult: 1 }, { id: 34, name: 'Blade Runner 2049' });
+  let made = 0;
+  ctx.Vod.movieItems = () => big;
+  ctx.Vod.movieOk = (it) => !it.adult;
+  ctx.Vod.allItems = () => { made++; return []; };
+  ctx.timers.length = 0;
+  const pIdx = t.onProvider({ t: 'Elf', y: 2003, ids: { tmdb: '10719' } });
+  ok('the index is made a slice at a time', ctx.timers.length === 1, ctx.timers.length);
+  while (ctx.timers.length) ctx.timers.shift()();
+  h = await pIdx;
+  ok('through the index: the copies by name and by TMDB id, no adult one', h && h.versions && h.versions.map((v) => v.item.it.id).sort().join() === '31,32', h && JSON.stringify(h.versions && h.versions.map((v) => v.item.it.id)));
+  h = await t.onProvider({ t: 'Blade Runner 2049', y: 2017, ids: {} });
+  ok('...a year that is part of the name still matches', h && h.item.it.id === 34, h && h.item.it.id);
+  ok('...and the whole list is never copied', made === 0, made);
   ctx.Store.settings.fromStart = false;
   ok('switched off: no menu item', F.items(chan).length === 0, '');
   console.log(fails ? fails + ' failed' : 'all passed');

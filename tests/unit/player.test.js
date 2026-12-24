@@ -1273,6 +1273,32 @@ const pEarly = (async () => {
   ok('Plex audio: nothing in that language, none', pt(tv, { exact: true, i: 0, n: 5, lang: 'fre' }) === null);
 }
 
+// ---- issue #527: a live channel's first connection that hangs is asked again at once, from a provider that's usually quick ----
+{
+  const memoOf = (fd) => ({ 'tivibro.playMemo': JSON.stringify({ v: 1, ch: {}, h: { hq: { n: 5, d: 0, ms: 0, t: 1e9, fn: 3, fd } } }) });
+  let th = setup({ memo: memoOf(1500) });
+  th.P.play({ n: 'Hangs', url: 'http://hq/live/u/p/527.ts' });
+  th.video.readyState = 0; th.run(5000);
+  ok('#527: no early retry before 6 s', th.made.length === 1, th.made.length);
+  th.run(2000);
+  ok('#527: nothing after 6 s from a quick provider: asked again', th.logs.some(l => /Nothing came on this connection after 6s/.test(l)) && th.made.length === 2, th.made.length + ' ' + th.logs.filter(l => /Nothing came/.test(l)).join(' | '));
+  th.run(8000);
+  ok('#527: only once per channel start', th.logs.filter(l => /Nothing came on this connection/.test(l)).length === 1);
+  th.feed(0, 20); th.run(3000);
+  ok('#527: the second connection plays', th.P.playing);
+  // A provider that is slow to start (a relay: 9 s) waits as before.
+  th = setup({ memo: memoOf(9000) });
+  th.P.play({ n: 'Slow relay', url: 'http://hq/live/u/p/528.ts' });
+  th.video.readyState = 0; th.run(12000);
+  ok('#527: a provider that usually takes 9 s is left to answer', !th.logs.some(l => /Nothing came/.test(l)) && th.made.length === 1, th.made.length);
+  // A start that played teaches the provider's first-data time.
+  const ls = {};
+  th = setup({ memo: ls });
+  for (let i = 0; i < 3; i++) { th.P.play({ n: 'Learn ' + i, url: 'http://hq/live/u/p/53' + i + '.ts' }); th.run(800); th.feed(0, 20); th.run(3000); }
+  th.ctx.PlayMemo.firstData && th.run(4000);
+  ok('#527: three starts teach the usual first-data time', th.ctx.PlayMemo.firstDataUsual('hq') > 0 && th.ctx.PlayMemo.firstDataUsual('hq') < 2000, th.ctx.PlayMemo.firstDataUsual('hq'));
+}
+
 Promise.all([p152, pFar, pOwn, pEarly]).then(() => {
   if (fail) { console.log(fail + ' player test(s) failed'); process.exit(1); }
   console.log('all player tests passed');

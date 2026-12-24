@@ -1418,6 +1418,17 @@ var Player = (function () {
     return false;
   }
   /** The provider this channel comes from, for what playmemo.js learns about it. */
+  /* A live channel's first connection that hangs: not a byte after three times what this provider usually takes (at
+     least 6 s), from a provider that usually answers within 4 s.  Asked again once at once instead of waiting out the
+     whole start (issue #527: 17 s of nothing, then the next try played in 3 s).  Not a slow provider's normal wait
+     (a relay that takes 12 to 24 s never qualifies), not a media server, the rewind copy or the converter. */
+  var HUNG_MIN = 6000, HUNG_USUAL_MAX = 4000;
+  function hungStart(now) {
+    if (!cur || !st || !cur.live || cur.hungRetried || cur.server || cur.tshift || cur.conv || cur.timeshift) return false;
+    if (st.tData || st.gotInfo || video.readyState > 0 || (video.buffered && video.buffered.length)) return false;
+    var usual = window.PlayMemo && PlayMemo.firstDataUsual ? PlayMemo.firstDataUsual(memoHost()) : null;
+    return usual != null && usual < HUNG_USUAL_MAX && now - st.at > Math.max(HUNG_MIN, usual * 3);
+  }
   function memoHost() { return cur ? hostOf(cur.origUrl || cur.url) : ''; }
   var NOT_TS = /\.(mkv|mp4|m4v|mov|avi|webm|wmv|asf|ogv|3gp)(\?|$)/i;   // movie files the built-in demuxer can't read
   function nextEngine(failed) {
@@ -1945,7 +1956,11 @@ var Player = (function () {
         Log.info('player', 'Playing after ' + (now - st.at) + 'ms with ' + ahead.toFixed(1) + 's buffered' + (ahead < p.prebuffer ? ' (prebuffer timed out)' : '') + (video.videoHeight ? ', ' + video.videoWidth + 'x' + video.videoHeight : '') +
           (cur.dataMs ? ' (first data ' + cur.dataMs + 'ms, first picture ' + (cur.picMs || cur.dataMs) + 'ms)' : ''));
         pictureCheck(token, st);
-        if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo) { if (!channelEngine(cur.ch)) PlayMemo.worked(cur.ch, st.kind, cur.usual); PlayMemo.started(memoHost()); }
+        if (cur.live && !cur.timeshift && !cur.tshift && window.PlayMemo) {
+          if (!channelEngine(cur.ch)) PlayMemo.worked(cur.ch, st.kind, cur.usual);
+          PlayMemo.started(memoHost());
+          if (cur.dataMs && PlayMemo.firstData) PlayMemo.firstData(memoHost(), cur.dataMs);   // for hungStart
+        }
         if (bf.length && video.currentTime < first && !cur.startAt) { try { video.currentTime = first + 0.05; } catch (e) {} }
         st.growAt = now;
         if (!cur.live) { st.from = cur.startAt || cur.pos || 0; st.playMs = 0; }
@@ -1959,6 +1974,10 @@ var Player = (function () {
       /* The rewind buffer (cur.tshift) is the channel's copy on the TV's own drive: it starts in a second or two, so
          once it has played, 6 s without a picture is the copy's player stuck, not the provider (a provider drop left HLS at 0.1 s
          buffered across a break in the copy for 19 s, twice, before the TV player played it at once). */
+      } else if (hungStart(now)) {
+        cur.hungRetried = true;
+        Log.warn('player', 'Nothing came on this connection after ' + Math.round((now - st.at) / 1000) + 's (this provider usually answers in ' + (PlayMemo.firstDataUsual(memoHost()) / 1000).toFixed(1) + 's): asking again');
+        return reconnect(myToken, 'Nothing came on the first connection, asking again');
       } else if (ac3Stuck(now, ahead, myToken)) { return;
       } else if (now - st.at > (cur.swapFrom && !cur.swapPlayed ? 8000 : cur.server ? SERVER_QUIET + 8000 + need * 1000 : cur.tshift && cur.everPlayed ? 6000 + need * 1000 : 15000 + need * 1000) ||
           // The demuxer knows what the stream is (its codecs came) but after 8 s nothing it made could be

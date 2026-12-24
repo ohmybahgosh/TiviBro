@@ -107,6 +107,16 @@ var PlayMemo = (function () {
   }
   /** A channel from this provider started playing. */
   function started(h) { var x = host(h); if (x) { x.n++; save(); } }
+  /** How long its first data took on a live channel that started: a running average over the last starts (fd, ms). */
+  function firstData(h, ms) {
+    var x = host(h);
+    if (!x || !(ms > 0) || ms > 60000) return;
+    x.fn = Math.min((x.fn || 0) + 1, 10);
+    x.fd = x.fd ? Math.round(x.fd + (ms - x.fd) / x.fn) : Math.round(ms);
+    save();
+  }
+  /** Its usual first-data time once three live starts have shown it, else null (player.js hungStart). */
+  function firstDataUsual(h) { var x = h && load().h[h]; return x && x.fn >= 3 ? x.fd : null; }
   /** One of its channels ran dry while playing. */
   function ranDry(h) { var x = host(h); if (x) { x.d++; save(); } }
   /** [ms] more of it watched.  Called often with small amounts; saved with the rest. */
@@ -143,6 +153,6 @@ var PlayMemo = (function () {
   /** For tests: write now. */
   function flush() { if (timer) { clearTimeout(timer); timer = 0; } trim(); try { localStorage.setItem(KEY, JSON.stringify(load())); } catch (e) {} }
 
-  return { get: get, worked: worked, boost: boost, level: level, setLevel: setLevel, started: started, ranDry: ranDry, watched: watched, dryRate: dryRate, auto: auto,
+  return { get: get, worked: worked, boost: boost, level: level, setLevel: setLevel, started: started, firstData: firstData, firstDataUsual: firstDataUsual, ranDry: ranDry, watched: watched, dryRate: dryRate, auto: auto,
     summary: summary, reset: reset, flush: flush, LEVELS: LEVELS, LEARNING: LEARNING };
 })();

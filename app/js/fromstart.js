@@ -136,6 +136,42 @@ var FromStart = (function () {
 
   /* The provider's movies: the lists loaded, then its search for the ones that aren't (vod.js findRemote).  Every
      copy of the movie is kept, the best one first (versions). */
+  /* The provider's movies by name and by TMDB id, made once for each list loaded (Vod.movieItems), a slice at a time so
+     the remote keeps answering: each look-up then reads a few titles instead of the whole list (issue #531: 57,000
+     channels and 188,000 movies, a look-up for every movie on now, and presses waited up to 7 s).  Resolves to
+     { names: { norm: [items] }, ids: { tmdb: [items] } }, or null without a list. */
+  var IDX_SLICE = 3000, idx = null;
+  // The index for the list loaded now (made again when the list changes), as a promise.
+  function index() {
+    var list = typeof Vod !== 'undefined' && Vod.movieItems ? Vod.movieItems() : null;
+    if (!list || !list.length) return Promise.resolve(null);
+    if (idx && idx.list === list && idx.n === list.length) return idx.ready;
+    var me = idx = { list: list, n: list.length, names: {}, ids: {} };
+    function add(map, k, it) { if (k) (map[k] || (map[k] = [])).push(it); }
+    me.ready = new Promise(function (done) {
+      var at = 0;
+      (function slice() {
+        if (idx !== me) return done(null);               // a newer list took over
+        for (var end = Math.min(at + IDX_SLICE, list.length); at < end; at++) {
+          var it = list[at], n = titleOf(it && it.name);
+          add(me.names, norm(n.t), it);
+          if (n.y) add(me.names, norm(n.t + ' ' + n.y), it);      // "Blade Runner 2049": the year may be part of the name
+          add(me.ids, String(it.tmdb || it.tmdb_id || ''), it);
+        }
+        if (at < list.length) setTimeout(slice, 0); else done(me);
+      })();
+    });
+    return me.ready;
+  }
+  // The titles that may be the movie wanted, from the index: by its TMDB id and by its name, each once.
+  function candidates(ix, w) {
+    var seen = [], out = [];
+    [(w.ids && w.ids.tmdb && ix.ids[String(w.ids.tmdb)]) || [], ix.names[norm(w.t)] || []].forEach(function (l) {
+      l.forEach(function (it) { if (seen.indexOf(it) < 0 && Vod.movieOk(it)) { seen.push(it); out.push({ it: it, kind: 'movie' }); } });
+    });
+    return out;
+  }
+  // The provider's copies of the movie wanted: the lists loaded (through the index), then its search unless quick.
   function onProvider(w, quick) {
     if (typeof Vod === 'undefined' || !Vod.allItems) return Promise.resolve(null);
     function pick(list) {
@@ -152,9 +188,12 @@ var FromStart = (function () {
       all[0].versions = all.length > 1 ? all : null;
       return all[0];
     }
-    var hit = pick(Vod.allItems());
-    if (hit || quick || !Vod.findRemote) return Promise.resolve(hit);
-    return Vod.findRemote(w.t).then(pick, function () { return null; });
+    // The lists loaded, through the index (older Vod without movieItems: the whole list, as before).
+    var local = Vod.movieItems ? index().then(function (ix) { return ix ? pick(candidates(ix, w)) : null; }) : Promise.resolve(pick(Vod.allItems()));
+    return local.then(function (hit) {
+      if (hit || quick || !Vod.findRemote) return hit;
+      return Vod.findRemote(w.t).then(pick, function () { return null; });
+    });
   }
 
   /* Looks the movie up (once: kept KEEP, a miss MISS_KEEP), Plex, then Jellyfin, then the provider.
@@ -245,9 +284,11 @@ var FromStart = (function () {
       var w = wantOf(x.c, now, x.p);
       if (w && !found[w.key] && !asking[w.key] && !todo.some(function (y) { return y.key === w.key; })) todo.push(w);
     });
+    // One at a time with a breath between, so a long list of movies on now never keeps the TV busy.
     var at = 0;
-    function next() { if (at < todo.length) lookUp(todo[at++], true).then(next, next); }
-    next(); next();
+    function next() { if (at < todo.length) lookUp(todo[at++], true).then(later, later); }
+    function later() { setTimeout(next, 250); }
+    next();
   }
   setTimeout(ahead, 60000);
 
