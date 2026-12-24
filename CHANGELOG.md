@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 376, 2026-12-24)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 376
+
 - **[All] Easier to read on every theme**: the highlighted row on a red or blue theme has white text instead of black (Tube Red, Crimson, Synthwave, Graphite, GitHub Dark, Solarized Dark, Mint, and your own mix with the standard blue), the faint greys (channel numbers, times) and text in the theme's colour are a little brighter where they read faintly, and titles and cast lines over a movie's picture stay clear on every theme.
 - **[Phone app] White text on the blue buttons**, as on the TV.
 - **[All] Each buffer profile says what it does**: **Settings > Playback > Buffer profile** shows the note of the profile in use beside it (how soon it starts, how much it holds, and when to pick it), so Left and Right read each in turn.  Player engine, Stream format, Connection, Memory-safe playback and When a channel stops working have one for each choice too, as does the box's Buffer before playing.
@@ -11,11 +17,7 @@
 - **[All] Settings are easier to find your way around**: Playback has an **Info panel** part (whether it comes up, how long it stays and what it shows) and a **When a channel has trouble** part, instead of one long Switching channels.  Plex and Jellyfin share a heading in Online services, and the update rows in System are under **Update options**.
 - **[All] Help for the settings that had none**: Reload guide, Dim past programmes, the reminder times, caption and subtitle size, Bold subtitles, Background, the clock, channel numbers, Add a profile, the PIN, Reset every button and Clear log.
 
-## 0.6.0 (alpha 375, 2026-12-24)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 375
+### In alpha 375
 
 - **[All] More text follows your language**: after a change of language, the mark on a channel that doesn't play and the bottom line of the app log stayed in the old one.  Button names in **Settings > Remote and buttons** and the seasons on a show's page were in English, and a show's page said **Show** as on a button.
 - **[All] A Trakt list on My media keeps the name it was given**: a list called Home or Favorites was translated.
