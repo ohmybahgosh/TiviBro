@@ -145,9 +145,18 @@ var Trakt = (function () {
   function hasChart(chart, of) { return has({ type: 'chart', chart: chart, of: of }); }
   function hasFound(x) { return lists().some(function (l) { return l.src && l.src.type === 'list' && l.src.user === String(x.user).toLowerCase() && l.src.slug === String(x.slug).toLowerCase(); }); }
   function addChart(chart, of) { var c = CHARTS.filter(function (x) { return x[0] === chart && x[1] === of; })[0]; if (!c) throw new Error('Choose a Trakt chart.'); return add(list({ type: 'chart', chart: chart, of: of }, c[2], of)); }
-  function addHistory() { return add(list({ type: 'history' }, 'Recently watched', 'both')); }
-  function addWatchlist() { return add(list({ type: 'watchlist' }, 'Your Trakt watchlist', 'both')); }
-  function addRecommended(of) { return add(list({ type: 'recommended', of: of }, of === 'shows' ? 'Shows Trakt recommends for you' : 'Movies Trakt recommends for you', of)); }
+  function addHistory() { return add(list({ type: 'history' }, ownName({ type: 'history' }), 'both')); }
+  function addWatchlist() { return add(list({ type: 'watchlist' }, ownName({ type: 'watchlist' }), 'both')); }
+  function addRecommended(of) { return add(list({ type: 'recommended', of: of }, ownName({ type: 'recommended', of: of }), of)); }
+  // TiviBro's own name for one of Trakt's lists, or '' for a list someone made and named on Trakt.
+  function ownName(src) {
+    src = src || {};
+    if (src.type === 'history') return 'Recently watched';
+    if (src.type === 'watchlist') return 'Your Trakt watchlist';
+    if (src.type === 'recommended') return src.of === 'shows' ? 'Shows Trakt recommends for you' : 'Movies Trakt recommends for you';
+    var c = src.type === 'chart' && CHARTS.filter(function (x) { return x[0] === src.chart && x[1] === src.of; })[0];
+    return c ? c[2] : '';
+  }
   /* A list typed in the way Radarr and Sonarr take them: its link (trakt.tv/users/NAME/lists/LIST, or
      trakt.tv/lists/ID for an official list), "NAME/LIST", or "NAME LIST".  Its name comes from Trakt. */
   function parse(input) {
@@ -259,9 +268,11 @@ var Trakt = (function () {
     })(0);
   }
   // For My media (media.js shelvesNow): the shelves, with the keys its pool uses ('tmdb:ID', 'tmdb:tv:ID').
+  /* The title is translated where it's drawn only while it's TiviBro's own: a list named on Trakt or renamed here ("Home")
+     stays as it was named. */
   function shelves() {
     return lists().filter(function (l) { return l.on !== false; }).map(function (l) {
-      return { id: l.id, title: l.name, tab: l.tab || tabFor(l.kind), kind: l.kind, history: !!(l.src && l.src.type === 'history'), keys: itemsOf(l.id).map(function (x) { return x.k === 'show' ? 'tmdb:tv:' + x.tmdb : 'tmdb:' + x.tmdb; }) };
+      return { id: l.id, title: l.name === ownName(l.src) || typeof I18n === 'undefined' ? l.name : I18n.raw(l.name), tab: l.tab || tabFor(l.kind), kind: l.kind, history: !!(l.src && l.src.type === 'history'), keys: itemsOf(l.id).map(function (x) { return x.k === 'show' ? 'tmdb:tv:' + x.tmdb : 'tmdb:' + x.tmdb; }) };
     });
   }
 

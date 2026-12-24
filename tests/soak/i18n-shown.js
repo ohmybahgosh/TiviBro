@@ -70,8 +70,9 @@ const FILMS = [['The Lighthouse Keeper', 2025, 'Thriller'], ['Midnight Express L
   }, [FILMS, MOCK], 3500);
   for (let i = 1; i <= 4; i++) await look('My media, row ' + i + ' down', () => UI.press('down'));
   await look('My media\'s menu', () => UI.press('red'));
-  for (const [tab, name] of [['movies', 'Movies'], ['series', 'Shows']]) {
+  for (const [tab, name] of [['movies', 'Movies'], ['shows', 'Shows']]) {
     await look(name, (t) => { UI.close(); Views.switchTab(t); }, tab, 3000);
+    ok(name + ' is the screen open', await ev(() => Views.tab) === tab);       // an unknown one opens the home screen, without a word
     await look(name + ', a row down', () => UI.press('down'));
     await look(name + ', its menu', () => UI.press('red'));
     await look(name + ', arranging', () => { UI.close(); UI.press('red'); const it = [].find.call(document.querySelectorAll('.modal .opt, .modal .item, .modal li, .modal .mi'), (x) => x.textContent.indexOf(I18n.t('Arrange shelves')) >= 0); if (it) it.click(); });
@@ -106,7 +107,7 @@ const FILMS = [['The Lighthouse Keeper', 2025, 'Thriller'], ['Midnight Express L
   await look('channels', () => { Store.settings.channelsTab = true; Views.buildTabs(); Views.switchTab('live'); }, null, 1500);
   await look('a channel\'s menu', () => { const c = Library.channels(Library.ALL)[3]; Views.chanMenu(c, c.g); });
   for (const t of await ev(() => [].map.call(document.querySelectorAll('.tab[data-tab]'), (x) => x.dataset.tab))) {
-    if (/^(guide|live|movies|series|media|onnow|settings)$/.test(t)) continue;
+    if (/^(guide|live|movies|shows|media|onnow|settings)$/.test(t)) continue;
     await look('the ' + t + ' screen', (x) => { UI.close(); Views.switchTab(x); }, t, 2500);
   }
   await look('adding a playlist', () => { UI.close(); App.setup({}); }, null, 1500);

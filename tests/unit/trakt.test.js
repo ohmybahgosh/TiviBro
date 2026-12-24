@@ -107,3 +107,21 @@ console.log('PASS marked watched or not watched by hand: grouped by show and sea
   assert.ok(!kept.token, 'signed out');
   console.log('PASS Trakt: one refresh at a time, and a refusal for a replaced token keeps the sign-in');
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// Shelf titles: TiviBro's own names are translated, a list named by its maker or renamed here stays as named.
+{
+  const src = (f) => fs.readFileSync(f, 'utf8'), kept = { lists: [
+    { id: 'trakt:a', name: 'Home', src: { type: 'list', user: 'a', slug: 'home' }, kind: 'movies' },
+    { id: 'trakt:b', name: 'Favorites', src: { type: 'watchlist' }, kind: 'both' },
+    { id: 'trakt:c', name: 'Recently watched', src: { type: 'history' }, kind: 'both' },
+    { id: 'trakt:d', name: 'Trending movies on Trakt', src: { type: 'chart', chart: 'trending', of: 'movies' }, kind: 'movies' }] };
+  const x = Object.assign({}, c, { MediaStore: { trakt: () => kept, setTrakt: () => {} }, Store: { settings: { lang: 'fi' }, saveSettings: () => {} }, navigator: { language: 'fi' }, document: { documentElement: {} } });
+  x.window = x; vm.createContext(x);
+  vm.runInContext(src('app/js/i18n.js') + '\n' + src('app/js/lang/fi.js') + '\n' + src('app/js/trakt.js') + '\nthis.I18n = I18n; this.Trakt = Trakt;', x);
+  const shown = x.Trakt.shelves().map((s) => x.I18n.t(s.title));
+  assert.notEqual(x.I18n.t('Home'), 'Home', 'Finnish has the word');
+  assert.deepEqual(shown.slice(0, 2), ['Home', 'Favorites']);
+  assert.deepEqual([shown[2], shown[3]], [x.I18n.t('Recently watched'), x.I18n.t('Trending movies on Trakt')]);
+  assert.ok(shown[2] !== 'Recently watched' && shown[3] !== 'Trending movies on Trakt');
+  console.log('PASS a Trakt list keeps the name it was given; TiviBro\'s own names are translated');
+}
