@@ -90,6 +90,13 @@ Object.keys(dicts).forEach((code) => {
 I = load({ language: 'en-US' });
 ok('within: the asker\'s language, then the TV\'s again', I.within('es', () => I.t('Settings')) === 'Configuración' && I.t('Settings') === 'Settings');
 ok('within a language TiviBro doesn\'t have: the TV\'s', I.within('ko', () => I.t('Settings')) === 'Settings');
+// Settings > Language from a phone: the TV's language is changed inside within(), and must not be put back by it.
+[['es', 'es', 'en'], ['es', 'en', 'es'], ['en', 'de', 'en'], ['fr', 'de', 'en'], ['de', 'es', 'fr']].forEach(([phone, was, pick]) => {
+  const J = load({ language: 'en-US' }, { lang: was }), told = [];
+  J.lang(); J.onChange((l) => told.push(l + ':' + J.lang()));
+  J.within(phone, () => J.within(phone, () => J.set(pick)));
+  ok('a phone in ' + phone + ' takes the TV from ' + was + ' to ' + pick + ', and its screens are told once', J.lang() === pick && told.join() === pick + ':' + pick, J.lang() + ' ' + told);
+});
 const m = I.msg('Restore point "{x}" saved on the TV', { x: 'Mine' });
 ok('msg: the English, filled', String(m) === 'Restore point "Mine" saved on the TV' && JSON.stringify({ m }) === '{"m":"Restore point \\"Mine\\" saved on the TV"}');
 ok('say: in the asker\'s language when it goes out', I.say(m, 'es') === 'Punto de restauración "Mine" guardado en la TV');

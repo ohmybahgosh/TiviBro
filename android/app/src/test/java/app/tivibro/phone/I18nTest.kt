@@ -26,6 +26,16 @@ class I18nTest {
         assertEquals("en", I18n.codeFor(Locale("ko", "KR")))
     }
 
+    // The tabs' ids are English in every language: a translated one opened the Remote.
+    @Test fun shortcutsOpenTheirTabsInEveryLanguage() {
+        I18n.use("en", read)
+        assertEquals("Guide", app.tivibro.phone.ui.Shortcut.GUIDE.label)
+        val en = app.tivibro.phone.ui.Shortcut.entries.map { app.tivibro.phone.ui.Shortcut.tab(it, null) }
+        I18n.use("fi", read)
+        assertEquals(en, app.tivibro.phone.ui.Shortcut.entries.map { app.tivibro.phone.ui.Shortcut.tab(it, null) })
+        assertEquals("Ohjelmaopas", app.tivibro.phone.ui.Shortcut.GUIDE.label)   // the name follows the language
+    }
+
     @Test fun helperAnswersAreTranslated() {
         I18n.use("fi", read)
         assertEquals("Tätä televisiota ei voi sammuttaa täältä.", app.tivibro.phone.proto.helperSays("This TV can't be turned off from here."))

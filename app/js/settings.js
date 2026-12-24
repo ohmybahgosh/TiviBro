@@ -3460,7 +3460,7 @@ var Settings = (function () {
     var out = [], d = I18n.detected(), cur = I18n.setting();
     function pickIt(code) {
       I18n.use(code, function () {
-        U.toast(code === 'auto' ? (onBox() ? T('Language: automatic, the box\'s language') : T('Language: automatic, the TV\'s language')) : I18n.t('Language: {x}', { x: I18n.name(I18n.lang()) }));
+        U.toast(code === 'auto' ? (onBox() ? T('Language: automatic, the box\'s language') : T('Language: automatic, the TV\'s language')) : I18n.t('Language: {x}', { x: I18n.name(code) }));     // by its code: asked from a phone, lang() is the phone's here
         build();
       });
     }

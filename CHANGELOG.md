@@ -14,6 +14,10 @@
 
 - **[Phone app] Long words fit the buttons on the home screen** instead of being cut in the middle, as in Finnish and German.
 
+- **[Phone app] The home screen's buttons open the right tab in every language**: Guide, Sports, Movies and Shows, My media and Settings opened the Remote unless the phone was in English.
+
+- **[All] A language picked from the phone app or the web editor shows on the TV right away**: it was saved, but the TV kept the old one until TiviBro started again.
+
 ## 0.6.0 (alpha 373, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.

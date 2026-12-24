@@ -416,6 +416,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('and the TV\'s messages, after waiting, in Spanish too', /guardado en la TV/.test(esSnaps.msg || ''), esSnaps.msg);
   const made = (esSnaps.items || []).filter((x) => x.name === 'Phone check')[0];
   if (made) await ask('snaps', { op: 'delete', id: made.id }, { seal: true });
+  // The TV's language picked on a phone that is in another one: the TV shows it right away, not only after a restart.
+  const langPick = async (name) => {
+    const l = await ask('settings', { op: 'page', sec: 'language' }, { seal: true, lang: 'es' });
+    const r = await ask('settings', { op: 'action', sec: 'language', i: l.rows.find((x) => x.label === name).i }, { seal: true, lang: 'es' });
+    await wait(500);
+    return { msg: r.msg, tv: await ev(() => [Store.settings.lang, I18n.lang(), I18n.t('Settings')].join(' ')) };
+  };
+  const toDe = await langPick('Deutsch'), toEn = await langPick('English');
+  ok('a language picked on the phone shows on the TV right away', toDe.tv === 'de de Einstellungen' && toEn.tv === 'en en Settings', JSON.stringify([toDe, toEn]));
+  ok('and the phone is told which one', /Deutsch/.test(toDe.msg || '') && /English/.test(toEn.msg || ''), JSON.stringify([toDe, toEn]));
   let pg = await sa({ op: 'page', sec: 'look' });
   const clock = pg.rows.find((r) => r.label === 'Show clock'), nums = pg.rows.find((r) => r.label === 'Numbers');
   ok('a page comes as rows: toggles, choices with their options', clock && clock.kind === 'toggle' && nums && nums.kind === 'choice' && nums.options.length === 3, JSON.stringify(pg.rows.slice(0, 4)));

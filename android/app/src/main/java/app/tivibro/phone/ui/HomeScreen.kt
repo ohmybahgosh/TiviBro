@@ -604,7 +604,7 @@ private fun TvCard(
                         Shortcut.RECORDINGS -> onRecordings(tv.id)
                         Shortcut.EDITOR -> onEditor(tv.id)
                         Shortcut.BACKUPS -> onBackups(tv.id)
-                        else -> onTab(tv.id, Shortcut.tab(sc, u.caps) ?: tr("Remote"))
+                        else -> onTab(tv.id, Shortcut.tab(sc, u.caps) ?: "Remote")
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         // TiviBro there has no playlist yet: setting it up comes first.

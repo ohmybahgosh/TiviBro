@@ -9,9 +9,25 @@ import app.tivibro.phone.tr
 
 import app.tivibro.phone.proto.NowState
 
-enum class Shortcut(val label: String) {
-    REMOTE(tr("Remote")), GUIDE(tr("Guide")), SPORTS(tr("Sports")), ON_NOW(tr("On now")), VOD(tr("Movies and Shows")), MEDIA(tr("My media")), PLEX("Plex"), JELLYFIN("Jellyfin"),
-    REMINDERS(tr("Reminders")), RECORDINGS(tr("Recordings")), EDITOR(tr("Edit channels")), BACKUPS(tr("Backups")), SETTINGS(tr("Settings"));
+enum class Shortcut {
+    REMOTE, GUIDE, SPORTS, ON_NOW, VOD, MEDIA, PLEX, JELLYFIN, REMINDERS, RECORDINGS, EDITOR, BACKUPS, SETTINGS;
+
+    /** The name shown.  Read each time, not kept: the app's language can change while the app stays in memory. */
+    val label: String get() = when (this) {
+        REMOTE -> tr("Remote")
+        GUIDE -> tr("Guide")
+        SPORTS -> tr("Sports")
+        ON_NOW -> tr("On now")
+        VOD -> tr("Movies and Shows")
+        MEDIA -> tr("My media")
+        PLEX -> "Plex"
+        JELLYFIN -> "Jellyfin"
+        REMINDERS -> tr("Reminders")
+        RECORDINGS -> tr("Recordings")
+        EDITOR -> tr("Edit channels")
+        BACKUPS -> tr("Backups")
+        SETTINGS -> tr("Settings")
+    }
 
     companion object {
         /** What the TV said it has ([caps] null: not known yet, so only the ones every TV has, plus Movies and Shows). */
@@ -28,17 +44,18 @@ enum class Shortcut(val label: String) {
             }
         }
 
-        /** The tab of the TV screen a shortcut opens (TvScreen's tab names), or null for its own screen. */
+        /** The tab of the TV screen a shortcut opens (TvScreen's tab ids), or null for its own screen.
+         *  The ids are the English names, never translated: a translated one matches no tab and opens the Remote. */
         fun tab(s: Shortcut, caps: NowState?): String? = when (s) {
-            REMOTE -> tr("Remote")
-            GUIDE -> tr("Guide")
-            SPORTS -> tr("Sports")
-            ON_NOW -> tr("On now")
-            VOD -> if (caps?.movies == false && caps?.series != false) tr("Shows") else tr("Movies")
-            MEDIA -> tr("My media")
+            REMOTE -> "Remote"
+            GUIDE -> "Guide"
+            SPORTS -> "Sports"
+            ON_NOW -> "On now"
+            VOD -> if (caps?.movies == false && caps?.series != false) "Shows" else "Movies"
+            MEDIA -> "My media"
             PLEX -> "Plex"
             JELLYFIN -> "Jellyfin"
-            SETTINGS -> tr("Settings")
+            SETTINGS -> "Settings"
             else -> null
         }
     }
