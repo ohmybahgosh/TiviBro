@@ -61,6 +61,20 @@ let fails = 0;
   await ev(() => { const x = Vod.allItems().filter(y => y.kind === 'movie')[2]; Vod.openItem(x); }); await w(3000);
   s = await state(); ok('Search (or the phone) plays a movie from the Movies home', s.full, s);
   await backOut(); await w(600); s = await state(); ok('and Back lands on Movies (list or home)', !s.full, s);
+  // Discussion #500: a long summary is cut to two lines in the hero; Summary on its buttons shows all of it.
+  await ev(() => Views.switchTab('movies')); await w(1500);
+  if (!(await state()).home) { await ev(() => UI.press('back')); await w(800); }
+  // The Lighthouse Keeper has the mock's one long summary: the first title of a shelf.
+  const heroTitle = () => ev(() => (document.querySelector('#vodHomeInfo .media-title') || document.querySelector('#vodHomeInfo .media-logo') || {}).textContent || (document.querySelector('#vodHomeInfo .media-logo') || {}).alt || '');
+  for (let r = 0; r < 4 && !/Lighthouse/.test(await heroTitle()); r++) { for (let i = 0; i < 10; i++) await ev(() => UI.press('left')); await w(700); if (!/Lighthouse/.test(await heroTitle())) { await ev(() => UI.press('down')); await w(500); } }
+  for (let i = 0; i < 6; i++) { if (await ev(() => document.getElementById('vodHome').classList.contains('hero-on'))) break; await ev(() => UI.press('up')); await w(300); }
+  const btns = await ev(() => [].map.call(document.querySelectorAll('#vodHomeInfo .vh-btn'), (e) => e.textContent));
+  const si = btns.indexOf('Summary');
+  for (let i = 0; i < si; i++) { await ev(() => UI.press('right')); await w(150); }
+  if (si >= 0) { await ev(() => UI.press('ok')); await w(600); }
+  const full = await ev(() => { const p = document.querySelector('.panel .panel-text'); return p ? p.textContent : ''; });
+  ok('Summary on the hero shows the whole summary', si >= 0 && /supply boat sails past in the dark/.test(full), [btns, full]);
+  await ev(() => UI.press('back')); await w(400);
   ok('no script errors', !errs.length, errs);
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exitCode = fails ? 1 : 0;

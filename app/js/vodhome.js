@@ -394,6 +394,9 @@ var VodHome = (function () {
     var out = [{ id: 'play', label: kind === 'series' ? T('Open') : T('Play'), run: function () { A.open(it); } }];
     var t = A.trailer && A.trailer(it);
     if (t) out.push({ id: 'trailer', label: T('Trailer'), run: function () { A.playTrailer(t); } });
+    /* The whole summary (discussion #500): the hero shows two lines of it, cut off mid-sentence for a long one. */
+    var d = A.details(it, null) || {};
+    if (d.plot && d.plot.length > 140) out.push({ id: 'summary', label: T('Summary'), run: function () { UI.panel(RAW(it.name), U.el('p', 'panel-text pscroll', d.plot), [{ label: 'Close' }]); } });
     out.push({ id: 'more', label: T('More'), run: function () { A.menu(it); } });
     /* A remote with no colour buttons (a Fire TV's, #36): what Green, Red and Blue do here, as buttons, so the
        categories, the home's options and Settings can still be reached. */
