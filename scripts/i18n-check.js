@@ -71,6 +71,9 @@ for (const f of files) {
 // Fixed titles in index.html.
 const html = fs.readFileSync(path.join(ROOT, 'app', 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '');
 html.replace(/>([^<>]*[A-Za-z][^<>]*)</g, (a, s) => { s.split(/<br>/).forEach((x) => note(x.replace(/\s+/g, ' '), 'index.html')); return a; });
+// Texts the rules above can't see (a label through a variable, a ternary inside label:, a line made of pieces):
+// listed in i18n/more-texts.json, so every language is asked for them too.
+JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'more-texts.json'), 'utf8')).texts.forEach((s) => note(s, 'i18n/more-texts.json'));
 
 // The dictionaries.
 global.window = global;

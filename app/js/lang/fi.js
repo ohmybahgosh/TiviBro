@@ -1162,7 +1162,7 @@ I18n.add('fi', {
   "Has a password": "Salasana käytössä",
   "Hearing-impaired notes such as [door slams] and (music), and speakers' names in capitals, are left out.  For subtitles TiviBro draws (most of them).": "Kuulorajoitteisten merkinnät, kuten [door slams] ja (music), sekä isoilla kirjaimilla kirjoitetut puhujien nimet jätetään pois.  Koskee TiviBron piirtämiä tekstityksiä (useimmat).",
   "Hebrew": "Heprea",
-  "Here is what Apply does.  Hidden never means deleted: everything stays one press away in Settings > Channels and groups, and a restore point is saved first so the web editor can undo it all.": "Tämän Ota käyttöön tekee.  Piilotettu ei koskaan tarkoita poistettua: kaikki on yhden painalluksen päässä kohdassa Asetukset > Kanavat ja ryhmät, ja ensin tallennetaan palautuspiste, joten verkkoeditori voi kumota kaiken.",
+  "Here is what Apply does.  Hidden never means deleted: everything stays one press away in Settings > Channels and groups, and a restore point is saved first so the web editor can undo it all.": "Ota käyttöön tekee seuraavaa.  Piilotettu ei koskaan tarkoita poistettua: kaikki on yhden painalluksen päässä kohdassa Asetukset > Kanavat ja ryhmät, ja ensin tallennetaan palautuspiste, joten verkkoeditori voi kumota kaiken.",
   "Hidden (": "Piilotetut (",
   "Hidden categories are back": "Piilotetut kategoriat ovat taas näkyvissä",
   "Hidden channels": "Piilotetut kanavat",
