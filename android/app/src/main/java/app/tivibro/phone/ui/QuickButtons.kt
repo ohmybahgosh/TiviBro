@@ -10,6 +10,8 @@ import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -93,27 +95,27 @@ data class QuickNow(val none: Boolean, val items: List<QuickItem>, val guide: Qu
     }
 }
 
-/** Each button's look: its icon and colour, and its name for the edit list (the TV names the ones it sends). */
+/** Each button's look: its icon and colour (the one soft grey, red for Record), and its name for the edit list (the TV names the ones it sends). */
 private class QuickLook(val icon: ImageVector, val tint: Color, val name: String)
 
 private val LOOKS = linkedMapOf(
-    "dialog" to QuickLook(Icons.Rounded.GraphicEq, Color(0xFF5B8CFF), "Dialogue boost"),
-    "audio" to QuickLook(Icons.Rounded.MusicNote, Color(0xFF3DDC97), "Audio track"),
-    "subs" to QuickLook(Icons.Rounded.Subtitles, Color(0xFFC9D1E3), "Subtitles"),
-    "sync" to QuickLook(Icons.Rounded.AvTimer, Color(0xFFA78BFA), "Audio sync"),
-    "pause" to QuickLook(Icons.Rounded.Replay, Color(0xFFF5A524), "Rewind"),
-    "rec" to QuickLook(Icons.Rounded.FiberManualRecord, Color(0xFFFF6B6B), "Record"),
-    "multi" to QuickLook(Icons.Rounded.GridView, Color(0xFF5B8CFF), "Multiview"),
-    "sleep" to QuickLook(Icons.Rounded.Bedtime, Color(0xFFF5C842), "Sleep timer"),
-    "cc" to QuickLook(Icons.Rounded.ClosedCaption, Color(0xFFC9D1E3), "Closed captions"),
-    "picture" to QuickLook(Icons.Rounded.AspectRatio, Color(0xFF33E1FF), "Aspect"),
-    "quality" to QuickLook(Icons.Rounded.HighQuality, Color(0xFF33E1FF), "Video quality"),
-    "fav" to QuickLook(Icons.Rounded.Star, Color(0xFFF5C842), "Favorite"),
-    "start" to QuickLook(Icons.Rounded.SkipPrevious, Color(0xFFF5A524), "From start"),
-    "versions" to QuickLook(Icons.Rounded.Layers, Color(0xFFC9D1E3), "Other versions"),
-    "scores" to QuickLook(Icons.Rounded.SportsScore, Color(0xFFFF7A59), "Scores"),
-    "info" to QuickLook(Icons.Rounded.Info, Color(0xFFC9D1E3), "Stream info"),
-    "reconnect" to QuickLook(Icons.Rounded.Refresh, Color(0xFFC9D1E3), "Reconnect"),
+    "dialog" to QuickLook(Icons.Rounded.GraphicEq, IconTint, "Dialogue boost"),
+    "audio" to QuickLook(Icons.Rounded.MusicNote, IconTint, "Audio track"),
+    "subs" to QuickLook(Icons.Rounded.Subtitles, IconTint, "Subtitles"),
+    "sync" to QuickLook(Icons.Rounded.AvTimer, IconTint, "Audio sync"),
+    "pause" to QuickLook(Icons.Rounded.Replay, IconTint, "Rewind"),
+    "rec" to QuickLook(Icons.Rounded.FiberManualRecord, Bad, "Record"),
+    "multi" to QuickLook(Icons.Rounded.GridView, IconTint, "Multiview"),
+    "sleep" to QuickLook(Icons.Rounded.Bedtime, IconTint, "Sleep timer"),
+    "cc" to QuickLook(Icons.Rounded.ClosedCaption, IconTint, "Closed captions"),
+    "picture" to QuickLook(Icons.Rounded.AspectRatio, IconTint, "Aspect"),
+    "quality" to QuickLook(Icons.Rounded.HighQuality, IconTint, "Video quality"),
+    "fav" to QuickLook(Icons.Rounded.Star, IconTint, "Favorite"),
+    "start" to QuickLook(Icons.Rounded.SkipPrevious, IconTint, "From start"),
+    "versions" to QuickLook(Icons.Rounded.Layers, IconTint, "Other versions"),
+    "scores" to QuickLook(Icons.Rounded.SportsScore, IconTint, "Scores"),
+    "info" to QuickLook(Icons.Rounded.Info, IconTint, "Stream info"),
+    "reconnect" to QuickLook(Icons.Rounded.Refresh, IconTint, "Reconnect"),
 )
 
 /** The buttons that open a sheet of choices here; the rest act on the TV at once (subs opens SubsSheet). */
@@ -208,18 +210,19 @@ fun QuickGrid(link: QuickLink, tv: String, open: Boolean, playKey: String, onSub
     something now. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun QuickTileButton(q: QuickItem, modifier: Modifier, onClick: () -> Unit) {
+internal fun QuickTileButton(q: QuickItem, modifier: Modifier, onClick: () -> Unit) {
     val look = LOOKS[q.id]
     val haptic = LocalHapticFeedback.current
     val shape = RoundedCornerShape(16.dp)
     Row(
-        modifier.height(58.dp).clip(shape).background(if (q.on) LIT else Panel).border(1.5.dp, if (q.on) Accent else Panel, shape)
+        modifier.heightIn(min = 62.dp).clip(shape).background(if (q.on) LIT else Panel).border(1.5.dp, if (q.on) Accent else Line, shape)
             .combinedClickable(onClickLabel = q.label, onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() })
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(if (q.on) Color(0xFF24366B) else Color(0xFF1D2540)), contentAlignment = Alignment.Center) {
-            if (look != null) Icon(look.icon, null, tint = look.tint, modifier = Modifier.size(20.dp))
+        // The icon on the button itself (no square behind it); the accent while the button is doing something.
+        Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
+            if (look != null) Icon(look.icon, null, tint = if (q.on) Accent else look.tint, modifier = Modifier.size(24.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(q.label, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = TextHi)
@@ -247,9 +250,11 @@ fun QuickGo(link: QuickLink, state: NowState?, onTab: (String) -> Unit, onOld: (
         Triple("onnow", "On now", n?.onnow).takeIf { state.onnow },
         Triple("sports", "Sports", n?.sports).takeIf { state.sports },
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        tiles.forEach { (go, tab, t) ->
-            GoTile(go, tr(tab), t, Modifier.weight(1f), onLong = { onTab(tab) }) {
+    // One card, a row per screen: nothing is cut short, whatever the text size.
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).border(1.dp, Line, RoundedCornerShape(16.dp))) {
+        tiles.forEachIndexed { i, (go, tab, t) ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
+            GoTile(go, tr(tab), t, Modifier.fillMaxWidth(), onLong = { onTab(tab) }) {
                 // An older TiviBro: its Guide through the remote's action, the others on this phone.
                 if (!link.known) { if (go == "guide") onOld("guide") else onTab(tab) }
                 else scope.launch { link.ask(JSONObject().put("go", go), open = true) }
@@ -258,27 +263,27 @@ fun QuickGo(link: QuickLink, state: NowState?, onTab: (String) -> Unit, onOld: (
     }
 }
 
-/** One tile under the remote: an icon and the screen's name, then what the TV says is there. */
+/** One row under the remote: the screen's icon and name, what the TV says is there under it, and an arrow. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GoTile(go: String, name: String, t: QuickTile?, modifier: Modifier, onLong: () -> Unit, onClick: () -> Unit) {
+internal fun GoTile(go: String, name: String, t: QuickTile?, modifier: Modifier, onLong: () -> Unit, onClick: () -> Unit) {
     val haptic = LocalHapticFeedback.current
-    val (icon, tint) = when (go) { "onnow" -> Icons.Rounded.Movie to Color(0xFFF5A524); "sports" -> Icons.Rounded.SportsFootball to Color(0xFFFF7A59); else -> Icons.Rounded.DateRange to Accent }
-    Column(
-        modifier.height(76.dp).clip(RoundedCornerShape(16.dp)).background(Panel)
+    val icon = when (go) { "onnow" -> Icons.Rounded.Movie; "sports" -> Icons.Rounded.SportsFootball; else -> Icons.Rounded.DateRange }
+    Row(
+        modifier.heightIn(min = 64.dp)
             .combinedClickable(onClickLabel = name, onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() },
                 onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLong() })
-            .padding(horizontal = 12.dp),
-        verticalArrangement = Arrangement.Center,
+            .padding(16.dp, 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(name, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(icon, null, tint = IconTint, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val line = t?.t?.takeIf { it.isNotBlank() } ?: when (go) { "onnow" -> tr("Movies on now"); "sports" -> tr("Your teams"); else -> tr("Open on the TV") }
+            Text(listOfNotNull(line, t?.sub?.takeIf { it.isNotBlank() }).joinToString("  ·  "), fontSize = 13.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        val line = t?.t?.takeIf { it.isNotBlank() } ?: when (go) { "onnow" -> tr("Movies on now"); "sports" -> tr("Your teams"); else -> tr("Open on the TV") }
-        Text(line, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFC9D1E3), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        t?.sub?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 10.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Muted, modifier = Modifier.size(22.dp))
     }
 }
 

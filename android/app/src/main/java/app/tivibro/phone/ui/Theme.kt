@@ -26,6 +26,9 @@ val Muted = Color(0xFF8F9BBF)
 val Warn = Color(0xFFF2B33D)
 val Good = Color(0xFF3DDC97)
 val Bad = Color(0xFFE5484D)
+/** Every icon on a tile or a card: one soft light grey, so no screen is a patchwork of colours.  Colour is kept for what
+ *  it means: Bad for record and live, Good for all good, Accent for what is focused or switched on. */
+val IconTint = Color(0xFFC9D1EA)
 
 private val scheme = darkColorScheme(
     primary = Accent, onPrimary = OnAccent, primaryContainer = Panel2, onPrimaryContainer = TextHi,

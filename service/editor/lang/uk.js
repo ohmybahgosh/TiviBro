@@ -2510,5 +2510,10 @@ I18n.add('uk', {
   "Tvheadend": "Tvheadend",
   "Tvheadend server": "Сервер Tvheadend",
   "Tvheadend server (address, username, password)": "Сервер Tvheadend (адреса, ім'я користувача, пароль)",
-  "Server address": "Адреса сервера"
+  "Server address": "Адреса сервера",
+  "Channels, what's on now and later, and your provider's movies and shows.": "Канали, що йде зараз і пізніше, і фільми та серіали вашого провайдера.",
+  "Nothing on the TV matches \"{x}\".": "На телевізорі нічого не відповідає «{x}».",
+  "Search channels, shows, movies": "Шукати канали, серіали, фільми",
+  "See all": "Показати все",
+  "{n} min left": "залишилось {n} хв"
 });

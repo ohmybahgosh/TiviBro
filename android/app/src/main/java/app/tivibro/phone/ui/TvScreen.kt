@@ -206,11 +206,12 @@ fun TvScreen(
         "Movies".takeIf { state?.movies != false }, "Shows".takeIf { state?.series != false },
         "My media".takeIf { state?.media == true || waiting0 && tab == "My media" },
         "Plex".takeIf { state?.plex == true || waiting0 && tab == "Plex" },
-        "Jellyfin".takeIf { state?.jellyfin == true || waiting0 && tab == "Jellyfin" }, "Settings")
+        "Jellyfin".takeIf { state?.jellyfin == true || waiting0 && tab == "Jellyfin" }, "Settings", "Search")
     val live = listOf("Channels", "Guide", "On now", "Sports").filter { it in tabs0 }
     val lib = listOf("Movies", "Shows", "My media", "Plex", "Jellyfin").filter { it in tabs0 }
     val cur0 = if (tab in tabs0) tab else "Remote"
-    val place = when (cur0) { in live -> "Live"; in lib -> "Library"; "Settings" -> "Settings"; else -> "Remote" }
+    // Search (from the home screen's box or the search button up top) is a place of its own, with no tab lit below.
+    val place = when (cur0) { in live -> "Live"; in lib -> "Library"; "Settings" -> "Settings"; "Search" -> "Search"; else -> "Remote" }
     var lastLive by rememberSaveable { mutableStateOf("Guide") }
     var lastLib by rememberSaveable { mutableStateOf("Movies") }
     LaunchedEffect(cur0) { if (cur0 in live) lastLive = cur0; if (cur0 in lib) lastLib = cur0 }
@@ -222,11 +223,12 @@ fun TvScreen(
                 // Away from the Remote: what the TV plays as one line, tap for the Remote and its full card.
                 if (place != "Remote") MiniNow(state, onKey) { tab = "Remote" }
                 NavigationBar(containerColor = Panel, tonalElevation = 0.dp) {
-                    listOfNotNull("Remote", "Live", "Library".takeIf { lib.isNotEmpty() }, "Settings").forEach { p ->
+                    // Home first: back to the home screen with the TV's card (the screen this one opened from).
+                    listOfNotNull("Home", "Remote", "Live", "Library".takeIf { lib.isNotEmpty() }, "Settings").forEach { p ->
                         NavigationBarItem(
                             selected = p == place,
-                            onClick = { tab = when (p) { "Live" -> lastLive.takeIf { it in live } ?: live.first(); "Library" -> lastLib.takeIf { it in lib } ?: lib.first(); else -> p } },
-                            icon = { Icon(when (p) { "Live" -> Icons.Rounded.LiveTv; "Library" -> Icons.Rounded.VideoLibrary; "Settings" -> Icons.Rounded.Settings; else -> Icons.Rounded.SettingsRemote }, null) },
+                            onClick = { if (p == "Home") onBack() else tab = when (p) { "Live" -> lastLive.takeIf { it in live } ?: live.first(); "Library" -> lastLib.takeIf { it in lib } ?: lib.first(); else -> p } },
+                            icon = { Icon(when (p) { "Home" -> Icons.Rounded.Home; "Live" -> Icons.Rounded.LiveTv; "Library" -> Icons.Rounded.VideoLibrary; "Settings" -> Icons.Rounded.Settings; else -> Icons.Rounded.SettingsRemote }, null) },
                             label = { Text(tr(p), maxLines = 1) },
                             colors = NavigationBarItemDefaults.colors(selectedIconColor = OnAccent, indicatorColor = Accent, selectedTextColor = TextHi, unselectedIconColor = Muted, unselectedTextColor = Muted),
                         )
@@ -238,6 +240,8 @@ fun TvScreen(
             TopAppBar(
                 title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back")) } },
+                // Search from anywhere on the TV's screen.
+                actions = { if (place != "Search") IconButton(onClick = { tab = "Search" }) { Icon(Icons.Rounded.Search, tr("Search"), tint = Muted) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Ink),
             )
         },
@@ -275,6 +279,7 @@ fun TvScreen(
                 "My media" -> if (state?.mediaRows == true) PlexTab(model, id, src = "media", onArrange = { arrange("arrange-media") }) else if ((state?.mediaLibraryVersion ?: 0) >= 2) MyMediaTab(model, id, onArrange = { arrange("arrange-media") }) else VodTab(model, id, "media")
                 "Plex" -> key(plexOpen) { PlexTab(model, id, plexOpen, onArrange = { arrange("arrange-plex") }) }
                 "Jellyfin" -> key(plexOpen) { PlexTab(model, id, plexOpen, src = "jellyfin", onArrange = { arrange("arrange-jellyfin") }) }
+                "Search" -> SearchTab(model, id, state?.channelKey.orEmpty(), now, onPlay = { k, n -> model.playOnTv(id, k, n) })
                 "Settings" -> key(setOpen) { SettingsTab(model, id, startSec = setOpen ?: if (startTab == "Settings") startSec else null, onGo = onGo) }
                 else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff, box = box, onListen = { listenOpen = true },
                     top = { QuickGrid(quick, id, state?.open == true, state?.channelKey.orEmpty() + "|" + state?.vodTitle.orEmpty(), onSubs = { subsOpen = true }, onSheet = { quickSheet = it }, onEdit = { quickEdit = true }, editRev = quickRev) },

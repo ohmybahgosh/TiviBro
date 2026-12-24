@@ -2510,5 +2510,10 @@ I18n.add('hr', {
   "Tvheadend": "Tvheadend",
   "Tvheadend server": "Tvheadend poslužitelj",
   "Tvheadend server (address, username, password)": "Tvheadend poslužitelj (adresa, korisničko ime, lozinka)",
-  "Server address": "Adresa poslužitelja"
+  "Server address": "Adresa poslužitelja",
+  "Channels, what's on now and later, and your provider's movies and shows.": "Programi, što ide sada i kasnije, te filmovi i serije tvog pružatelja.",
+  "Nothing on the TV matches \"{x}\".": "Ništa na televizoru ne odgovara \"{x}\".",
+  "Search channels, shows, movies": "Traži programe, serije, filmove",
+  "See all": "Prikaži sve",
+  "{n} min left": "još {n} min"
 });

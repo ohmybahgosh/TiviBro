@@ -2510,5 +2510,10 @@ I18n.add('ar', {
   "Tvheadend": "Tvheadend",
   "Tvheadend server": "خادم Tvheadend",
   "Tvheadend server (address, username, password)": "خادم Tvheadend (العنوان، اسم المستخدم، كلمة المرور)",
-  "Server address": "عنوان الخادم"
+  "Server address": "عنوان الخادم",
+  "Channels, what's on now and later, and your provider's movies and shows.": "القنوات، وما يُعرض الآن ولاحقًا، وأفلام ومسلسلات مزوّدك.",
+  "Nothing on the TV matches \"{x}\".": "لا شيء على التلفزيون يطابق \"{x}\".",
+  "Search channels, shows, movies": "ابحث عن قنوات ومسلسلات وأفلام",
+  "See all": "عرض الكل",
+  "{n} min left": "متبقٍ {n} د"
 });

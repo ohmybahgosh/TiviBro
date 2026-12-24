@@ -1877,7 +1877,7 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .set-help .sh-opts div.on{background:var(--raised);color:var(--text);font-weight:700}
 .set-help .sh-opts div.on::after{content:'  ✓';color:var(--ok)}
 /* A section's icon before its page's name. */
-.set-nav .nav-title .sh-ico{display:inline-block;vertical-align:middle;width:44px;height:44px;margin:-4px 14px 0 0}
+.set-nav .nav-title .sh-ico{display:inline-block;vertical-align:middle;width:34px;height:34px;margin:-4px 14px 0 0}
 .set-nav .nav-title span{vertical-align:middle}
 /* A long note that doesn't fit the panel (settings.js fitHelp): smaller steps. */
 .set-help.fit1{font-size:20px;line-height:1.38;padding:22px 24px}.set-help.fit1 b{font-size:25px}.set-help.fit1 .sh-how{font-size:19px}
@@ -1922,15 +1922,22 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 /* Everything else: six small cards a row, an icon and the name (two lines at most), not pills that read as tags. */
 .sh-chips{display:flex;flex-wrap:wrap;margin:-7px}
 .sh-chip{display:flex;align-items:center;box-sizing:border-box;width:calc(16.666% - 14px);min-height:72px;margin:7px;padding:12px 14px;border-radius:16px;background:var(--panel);border:2px solid rgba(255,255,255,.08);font-size:21px;font-weight:600;line-height:1.2;color:#e8ecf8}
-.sh-chip .sh-ico{flex:0 0 auto;width:40px;height:40px;margin-right:12px;border-radius:11px}
-.sh-chip .sh-ico svg{left:8px;top:8px;width:24px;height:24px}
+.sh-chip .sh-ico{flex:0 0 auto;width:28px;height:28px;margin-right:12px}
+.sh-chip .sh-ico svg{width:28px;height:28px}
 .sh-chip span{min-width:0;overflow:hidden;overflow-wrap:break-word;word-break:break-word;-webkit-hyphens:auto;hyphens:auto}
 .set-home .focus{background:var(--raised);border-color:#fff;color:var(--text);transform:scale(1.03);box-shadow:0 14px 36px rgba(0,0,0,.45)}
 /* The status card runs the whole width: 3% of it was more than the page's 18 px of room, and its left edge was cut off when
    focused (an update ready).  It grows by 1.2% instead, about the same few pixels as a tile. */
 .set-home .sh-status.focus{transform:scale(1.012)}
-.sh-ico{display:block;width:44px;height:44px;border-radius:12px;background:var(--accent-tint,rgba(91,140,255,.18));color:var(--accent-text);position:relative}
-.sh-ico svg{position:absolute;left:9px;top:9px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* A section's icon (settings.js tileIcon): the line drawing alone, no square behind it, in one soft grey for every
+   section; the focused tile's in the accent, Recording's red. */
+.sh-ico{display:block;flex:none;width:34px;height:34px;color:#c9d1ea;position:relative}
+.sh-ico svg{position:absolute;left:0;top:0;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sh-ico.rec{color:var(--air)}
+.sh-tile-hd{display:flex;align-items:flex-start;gap:16px;min-width:0}
+.set-home .focus .sh-ico{color:var(--accent-text)}
+body.pal-light .sh-ico{color:var(--muted)}
+.set-home .sh-tile{justify-content:space-between;min-height:150px}
 .set-body .opt{border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:2px}
 .set-body .opt.focus{border-bottom-color:transparent}
 /* Rows you can change or open are cards, a little apart, so each reads as one thing to press. */

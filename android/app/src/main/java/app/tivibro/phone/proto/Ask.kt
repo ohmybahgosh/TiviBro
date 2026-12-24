@@ -17,13 +17,15 @@ private inline fun <T> JSONArray?.list(f: (JSONObject) -> T?): List<T> = if (thi
 data class Programme(val title: String, val start: Long, val end: Long, val desc: String = "", val reminder: Boolean = false, val movie: ProgMovie? = null,
                      val kind: String = "", val isNew: Boolean = false, val ep: String = "",
                      /** On the TV's USB drive: "rec" recording now, "sched" set to record, "" neither (or an older TiviBro). */
-                     val rec: String = "") {
+                     val rec: String = "",
+                     /** The episode's own title (TMDB's, once the TV knows the season), "" when not known. */
+                     val epTitle: String = "") {
     fun on(now: Long) = start <= now && end > now
     companion object {
         fun from(j: JSONObject) = j.optString("t").takeIf { it.isNotBlank() }?.let {
             Programme(it, j.optLong("s"), j.optLong("e"), j.optString("d", ""), j.optInt("r") == 1,
-                j.optJSONObject("m")?.let { m -> ProgMovie(m.optString("i"), m.optString("y"), m.optString("g"), m.optString("r"), m.optString("k") == "s", m.optString("n")) },
-                j.optString("c", ""), j.optInt("nw") == 1, j.optString("ep", ""), j.optString("rec", ""))
+                j.optJSONObject("m")?.let { m -> ProgMovie(m.optString("i"), m.optString("y"), m.optString("g"), m.optString("r"), m.optString("k") == "s", m.optString("n"), m.optString("ct")) },
+                j.optString("c", ""), j.optInt("nw") == 1, j.optString("ep", ""), j.optString("rec", ""), j.optString("et", ""))
         }
     }
 }
@@ -54,7 +56,9 @@ data class ProgDetail(val prog: Programme, val key: String, val channel: String,
 
 /** A guide programme the TV found to be a movie (TMDB, with its token): poster, year, genres, rating. */
 /** TMDB's facts for a guide programme: a movie, or a TV show ([series], with its [network]). */
-data class ProgMovie(val poster: String, val year: String, val genre: String, val rating: String, val series: Boolean = false, val network: String = "") {
+data class ProgMovie(val poster: String, val year: String, val genre: String, val rating: String, val series: Boolean = false, val network: String = "",
+                     /** The age rating (PG-13, TV-Y7), "" when not known. */
+                     val cert: String = "") {
     val facts get() = (if (series) listOf(tr("Series"), if (year.isNotBlank()) "since $year" else "", network, genre, if (rating.isNotBlank()) "★ $rating" else "")
         else listOf(tr("Movie"), year, genre, if (rating.isNotBlank()) "★ $rating" else "")).filter { it.isNotBlank() }.joinToString("  ·  ")
 }
@@ -85,12 +89,14 @@ data class OnNow(val off: Boolean, val msg: String, val on: List<OnNowMovie>, va
 
 /** One channel's row in the guide: what is on at the time asked for, and the two after.  [progs] is null while the TV is still loading its guide.
  *  [dead]: the channel's last tries on the TV failed (issue #37). */
-data class GuideRow(val key: String, val progs: List<Programme>?, val catchup: Boolean, val dead: Boolean = false)
+data class GuideRow(val key: String, val progs: List<Programme>?, val catchup: Boolean, val dead: Boolean = false,
+                    /** The channel's picture: HD, FHD or 4K ("" when its name doesn't say). */
+                    val quality: String = "")
 
 data class GuidePage(val total: Int, val offset: Int, val rows: List<GuideRow>, val pending: Int) {
     companion object {
         fun from(j: JSONObject) = GuidePage(j.optInt("total"), j.optInt("offset"),
-            j.optJSONArray("rows").list { r -> GuideRow(r.getString("k"), r.optJSONArray("p")?.let { a -> a.list { Programme.from(it) } }, r.optInt("a") == 1, r.optInt("dead") == 1) },
+            j.optJSONArray("rows").list { r -> GuideRow(r.getString("k"), r.optJSONArray("p")?.let { a -> a.list { Programme.from(it) } }, r.optInt("a") == 1, r.optInt("dead") == 1, r.optString("q", "")) },
             j.optInt("pending"))
     }
 }
@@ -228,5 +234,20 @@ data class SportsList(val off: Boolean, val msg: String, val rows: List<SportRow
         fun from(j: JSONObject) = SportsList(j.optBoolean("off"), j.optString("msg"),
             j.optJSONArray("rows").list { r -> SportRow(r.optString("id"), r.optString("t"), r.optString("sub"), r.optJSONArray("games").list { SportGame.from(it) }) },
             j.optJSONArray("leagues")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty())
+    }
+}
+
+/** The phone's Search (ask "find"): channels by name with what's on them, programmes on now and to come, and the
+ *  provider's movies and shows.  A programme carries its channel's key, name, number and logo. */
+data class FindChan(val key: String, val name: String, val number: String, val logo: String, val quality: String, val now: String, val start: Long, val end: Long)
+data class FindProg(val key: String, val channel: String, val number: String, val logo: String, val prog: Programme)
+data class FindResult(val q: String, val chans: List<FindChan>, val now: List<FindProg>, val later: List<FindProg>, val movies: List<VodItem>, val shows: List<VodItem>) {
+    val count get() = chans.size + now.size + later.size + movies.size + shows.size
+    companion object {
+        private fun prog(j: JSONObject) = Programme.from(j)?.let { FindProg(j.optString("k"), j.optString("n"), j.optString("num"), j.optString("logo"), it) }
+        fun from(j: JSONObject) = FindResult(j.optString("q"),
+            j.optJSONArray("chans").list { FindChan(it.optString("k"), it.optString("n"), it.optString("num"), it.optString("logo"), it.optString("q"), it.optString("t"), it.optLong("s"), it.optLong("e")) },
+            j.optJSONArray("now").list { prog(it) }, j.optJSONArray("later").list { prog(it) },
+            j.optJSONArray("movies").list { VodItem.from(it) }, j.optJSONArray("shows").list { VodItem.from(it) })
     }
 }

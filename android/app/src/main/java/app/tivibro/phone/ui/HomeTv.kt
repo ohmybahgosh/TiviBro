@@ -77,7 +77,7 @@ fun NowOnTv(u: TvUi, onPlex: (String) -> Unit = {}) {
     }
     // A Plex title opens its page in the Plex tab when tapped.
     val sec = plexOpenSec(c)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFF0F1A33)).then(if (sec != null) Modifier.clickable { onPlex(sec) } else Modifier).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel2).then(if (sec != null) Modifier.clickable { onPlex(sec) } else Modifier).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (hasPoster(c)) NowPoster(c, Modifier.size(72.dp, 108.dp).clip(RoundedCornerShape(8.dp)))
             else Box(Modifier.size(48.dp, 36.dp).clip(RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
@@ -128,7 +128,7 @@ fun ComingUp(tvId: String, onAll: () -> Unit) {
         }
         l.forEach { r ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Notifications, null, tint = Warn, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Notifications, null, tint = IconTint, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(r.title + if (r.channel.isNotBlank()) "  ·  ${r.channel}" else "", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))

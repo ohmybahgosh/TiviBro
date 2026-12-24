@@ -169,7 +169,7 @@ fun LineupWaiting(note: String, onOpen: () -> Unit, onRetry: () -> Unit) {
 // straight to the TV.  Long press: the channel's options.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GuideChannelRow(c: Chan, row: GuideRow?, playing: Boolean, at: Long, now: Long, onPlay: () -> Unit, onLong: () -> Unit, onSchedule: () -> Unit, onDetails: (Programme) -> Unit) {
+internal fun GuideChannelRow(c: Chan, row: GuideRow?, playing: Boolean, at: Long, now: Long, onPlay: () -> Unit, onLong: () -> Unit, onSchedule: () -> Unit, onDetails: (Programme) -> Unit) {
     val progs = row?.progs
     val first = progs?.firstOrNull { it.end > at }
     val after = progs?.filter { it.start >= (first?.end ?: Long.MAX_VALUE) }?.take(2).orEmpty()
@@ -181,34 +181,52 @@ private fun GuideChannelRow(c: Chan, row: GuideRow?, playing: Boolean, at: Long,
         Box(Modifier.clickable(onClickLabel = tr("Schedule"), onClick = onSchedule)) { Logo(c.logo, c.number, 44.dp) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text((if (c.number.isNotBlank()) c.number + "  " else "") + c.name, color = if (playing) Accent else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // The channel: number, name and its picture (HD, 4K) when its name says.
+            Text(listOf((if (c.number.isNotBlank()) c.number + "  " else "") + c.name, row?.quality.orEmpty()).filter { it.isNotBlank() }.joinToString("  ·  "),
+                color = if (playing) Accent else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (c.dead || row?.dead == true) NotPlayingTag()
             when {
                 row == null || progs == null -> Text("…", color = Muted)
                 first == null -> Text(tr("No guide information"), color = Muted, style = MaterialTheme.typography.bodyMedium)
                 else -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(first.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        Text(first.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         if (first.reminder) { Spacer(Modifier.width(6.dp)); Icon(Icons.Rounded.NotificationsActive, tr("Reminder set"), tint = Accent, modifier = Modifier.size(14.dp)) }
                     }
-                    Text(time(first.start) + " – " + time(first.end), color = Muted, style = MaterialTheme.typography.labelSmall)
-                    first.movie?.let { mv -> Text(mv.facts, color = Accent, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    KindTags(first, Modifier.padding(top = 3.dp))
+                    // The episode: its number and its own title (TMDB's), when the TV knows them.
+                    if (first.epTitle.isNotBlank()) Text(listOf(first.ep, first.epTitle).filter { it.isNotBlank() }.joinToString("  ·  "), color = TextHi, style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // What it is: the kind, NEW, the age rating, then the movie's or show's facts (year, genres, score).
+                    KindTags(first, Modifier.padding(top = 4.dp), showEp = first.epTitle.isBlank())
+                    first.movie?.let { mv -> Text(listOf(mv.cert, mv.facts).filter { it.isNotBlank() }.joinToString("  ·  "), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp)) }
                     // A taste of it: two lines of its description (the guide's, else TMDB's summary).
-                    if (first.desc.isNotBlank()) Text(first.desc, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
-                    if (first.on(now)) {
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(progress = { ((now - first.start).toFloat() / (first.end - first.start)).coerceIn(0f, 1f) }, color = Accent, trackColor = Panel2, modifier = Modifier.fillMaxWidth(0.7f).height(3.dp))
+                    if (first.desc.isNotBlank()) Text(first.desc, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                    // When: the times, how far along and how long is left (or when it starts).
+                    Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(time(first.start) + " – " + time(first.end), color = Muted, style = MaterialTheme.typography.labelSmall)
+                        if (first.on(now)) {
+                            Spacer(Modifier.width(8.dp))
+                            LinearProgressIndicator(progress = { ((now - first.start).toFloat() / (first.end - first.start)).coerceIn(0f, 1f) }, color = Accent, trackColor = Panel2, modifier = Modifier.weight(1f).height(3.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(tr("{n} min left", "n" to maxOf(1L, (first.end - now) / 60_000).toInt()), color = Muted, style = MaterialTheme.typography.labelSmall)
+                        }
                     }
-                    after.forEach { p ->
-                        Text(time(p.start) + "   " + p.title, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+                    // What comes after, as two small cards.
+                    if (after.isNotEmpty()) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        after.forEach { p ->
+                            Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Panel).clickable(onClickLabel = tr("Details")) { onDetails(p) }.padding(9.dp, 6.dp)) {
+                                Text(time(p.start), color = Muted, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(p.title, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        if (after.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
         }
         first?.movie?.poster?.takeIf { it.isNotBlank() }?.let { url ->
             Spacer(Modifier.width(8.dp))
-            AsyncImage(model = url, contentDescription = first.title, contentScale = ContentScale.Crop, modifier = Modifier.width(48.dp).height(72.dp).clip(RoundedCornerShape(6.dp)))
+            AsyncImage(model = url, contentDescription = first.title, contentScale = ContentScale.Crop, modifier = Modifier.width(64.dp).height(96.dp).clip(RoundedCornerShape(8.dp)))
         }
         IconButton(onClick = onPlay) {
             Icon(Icons.Rounded.PlayArrow, if (playing) tr("On the TV now") else tr("Watch {x} on TV", "x" to c.name), tint = if (playing) Accent else Muted)

@@ -3824,7 +3824,7 @@ var Settings = (function () {
       all.addEventListener('click', function () { toAll(); });
       nav.appendChild(all);
     }
-    // The page's name with its section's icon in the section's colour, as on the Settings home.
+    // The page's name with its section's icon, as on the Settings home.
     var ttl = U.el('div', 'nav-title'), sid = sec >= 0 && SECTIONS[sec] ? SECTIONS[sec][0] : '';
     if (sid && TILE_ICON[sid]) ttl.appendChild(tileIcon(sid));
     ttl.appendChild(U.el('span', '', pageTitle()));
@@ -4231,15 +4231,10 @@ var Settings = (function () {
   /* Each section's own icon colour, the same in every theme (all themes are dark; these light pastels read on each),
      so a section is found by its colour as well as its name.  Spread round the colour wheel; a few match their meaning
      (Guide blue, Recording red, Sports amber, System grey).  The tile itself still follows the theme. */
-  var TILE_COLOR = { guide: '#688af2', sports: '#f2bd68', reminders: '#f584b4', playback: '#84dbf5', audio: '#68f2ca', recording: '#f58f84',
-    servers: '#84bdf5', playlists: '#84f599', channels: '#baf268', names: '#f29968', vod: '#c084f5', media: '#f268eb', plex: '#e5f584', jellyfin: '#8d68f2',
-    profiles: '#f5e784', parental: '#f58496', look: '#68f2ee', remote: '#dd84f5', language: '#72f268',
-    connect: '#84f5b6', keys: '#6968f2', backups: '#f268c7', about: '#aab4c8' };
-  // A section's tile icon: its line drawing in the section's colour, on an 18% tint of it (rgba: older TVs' browsers
-  // know no 8-digit hex).
+  /* A section's tile icon: its line drawing in one soft grey for every section (the focused tile's in the accent,
+     app.css), so the home reads as one set rather than a box of colours; Recording keeps its red (it records). */
   function tileIcon(id) {
-    var i = U.el('i', 'sh-ico'), c = TILE_COLOR[id];
-    if (c) { var n = parseInt(c.slice(1), 16); i.style.color = c; i.style.background = 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',.18)'; }
+    var i = U.el('i', 'sh-ico' + (id === 'recording' ? ' rec' : ''));
     i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (TILE_SVG[TILE_ICON[id]] || '') + '</svg>';
     return i;
   }
@@ -4301,8 +4296,10 @@ var Settings = (function () {
         tiles.forEach(function (id) {
           var i = -1; SECTIONS.forEach(function (x, k) { if (x[0] === id) i = k; });
           // Servers and storage is twice as wide, first in Library: where every server and cloud folder is added.
-          var wide = id === 'servers', t = U.el('div', 'sh-tile' + (wide ? ' wide' : '')); t.appendChild(tileIcon(id));
-          t.appendChild(U.el('b', '', navTitle(SECTIONS[i]))); t.appendChild(U.el('span', '', tileLine(id)));
+          // The icon beside the section's name, what it's set to under them.
+          var wide = id === 'servers', t = U.el('div', 'sh-tile' + (wide ? ' wide' : '')), hd = U.el('div', 'sh-tile-hd');
+          hd.appendChild(tileIcon(id)); hd.appendChild(U.el('b', '', navTitle(SECTIONS[i]))); t.appendChild(hd);
+          t.appendChild(U.el('span', '', tileLine(id)));
           grid.appendChild(t);
           hitems.push({ el: t, row: row + Math.floor(col / 4), col: col % 4, go: function () { goSection(id); } }); col += wide ? 2 : 1;
         });

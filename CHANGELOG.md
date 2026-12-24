@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Phone app] Search on the home screen**: one box finds channels, what's on now and later, and your provider's movies and shows.  It's also at the top of the TV's screen in the app.
+- **[Phone app] A cleaner look**: every icon in one soft grey, sitting on its button without a coloured square behind it (red stays for Record and live, the accent for what's on).  The home screen has the Remote across the card and two even rows of shortcuts, the eighth **More** when there are others; the Quick Settings tile is ticked in the TV's ⋮ menu; **Home** joins the bar at the bottom.
+- **[Phone app] Nothing cut off on the remote's second page**: Guide, On now and Sports are a list of rows, two lines each, and the quick buttons grow with the text.
+- **[Phone app] The guide tells you more**: the episode's title when known, the age rating, genres and score, how long is left, the next two as small cards, and HD or 4K on the channel.
+- **[All] Settings tiles in one style**: each section's icon beside its name in one soft grey, the focused tile's in the accent, instead of a different colour for each.
+
 - **[All] On light themes, what's picked shows in the theme's colour**: the focused tile on the Settings home, the section you're in, the focused setting, the chosen option and the guide's channel row were a pale grey that washed out on a bright TV picture.  They now take the theme's accent, a little stronger.
 
 ## 0.6.0 (alpha 372, 2026-12-23)

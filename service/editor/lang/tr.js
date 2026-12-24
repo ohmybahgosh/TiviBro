@@ -2510,5 +2510,10 @@ I18n.add('tr', {
   "Tvheadend": "Tvheadend",
   "Tvheadend server": "Tvheadend sunucusu",
   "Tvheadend server (address, username, password)": "Tvheadend sunucusu (adres, kullanıcı adı, şifre)",
-  "Server address": "Sunucu adresi"
+  "Server address": "Sunucu adresi",
+  "Channels, what's on now and later, and your provider's movies and shows.": "Kanallar, şimdi ve sonra yayında olanlar, ve sağlayıcının film ve dizileri.",
+  "Nothing on the TV matches \"{x}\".": "TV'de \"{x}\" ile eşleşen bir şey yok.",
+  "Search channels, shows, movies": "Kanal, dizi, film ara",
+  "See all": "Tümünü gör",
+  "{n} min left": "{n} dk kaldı"
 });

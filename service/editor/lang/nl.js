@@ -2510,5 +2510,10 @@ I18n.add('nl', {
   "Tvheadend": "Tvheadend",
   "Tvheadend server": "Tvheadend-server",
   "Tvheadend server (address, username, password)": "Tvheadend-server (adres, gebruikersnaam, wachtwoord)",
-  "Server address": "Serveradres"
+  "Server address": "Serveradres",
+  "Channels, what's on now and later, and your provider's movies and shows.": "Zenders, wat er nu en straks is, en de films en series van je provider.",
+  "Nothing on the TV matches \"{x}\".": "Niets op de tv past bij \"{x}\".",
+  "Search channels, shows, movies": "Zoek zenders, series, films",
+  "See all": "Alles bekijken",
+  "{n} min left": "nog {n} min"
 });

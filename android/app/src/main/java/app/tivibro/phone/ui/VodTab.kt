@@ -225,7 +225,7 @@ private fun mins(sec: Int) = tr("{n} min", "n" to sec / 60)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DetailsSheet(model: AppModel, id: String, kind: String, item: VodItem, onDismiss: () -> Unit) {
+internal fun DetailsSheet(model: AppModel, id: String, kind: String, item: VodItem, onDismiss: () -> Unit) {
     var info by remember { mutableStateOf<VodInfo?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var season by remember { mutableIntStateOf(-1) }

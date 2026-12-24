@@ -458,30 +458,31 @@ private val SECTION_GROUPS get() = listOf(
     tr("Look and control") to listOf("look", "remote", "language", "parental"),
     tr("System") to listOf("connect", "keys", "backups", "about"),
 )
+/** A Settings section's icon and its colour: the one soft grey for all (Theme.kt IconTint), red for Recording. */
 internal fun sectionIcon(id: String): Pair<ImageVector, Color> = when (id) {
-    "guide" -> Icons.Rounded.CalendarViewWeek to Accent
-    "sports" -> Icons.Rounded.EmojiEvents to Warn
-    "playback" -> Icons.Rounded.PlayArrow to Accent2
-    "audio" -> Icons.Rounded.Subtitles to Accent2
+    "guide" -> Icons.Rounded.CalendarViewWeek to IconTint
+    "sports" -> Icons.Rounded.EmojiEvents to IconTint
+    "playback" -> Icons.Rounded.PlayArrow to IconTint
+    "audio" -> Icons.Rounded.Subtitles to IconTint
     "recording" -> Icons.Rounded.FiberManualRecord to Bad
-    "reminders" -> Icons.Rounded.Notifications to Warn
-    "playlists" -> Icons.Rounded.Tv to Good
-    "channels" -> Icons.Rounded.ViewList to Good
-    "names" -> Icons.Rounded.Edit to Good
-    "vod" -> Icons.Rounded.Movie to Accent
-    "media" -> Icons.Rounded.VideoLibrary to Accent
-    "plex" -> Icons.Rounded.Subscriptions to Color(0xFFE5A00D)
-    "look" -> Icons.Rounded.Palette to Accent2
-    "remote" -> Icons.Rounded.SettingsRemote to Accent2
-    "language" -> Icons.Rounded.Translate to Accent2
-    "parental" -> Icons.Rounded.Lock to Warn
-    "profiles" -> Icons.Rounded.Person to Accent
-    "connect" -> Icons.Rounded.PhoneAndroid to Muted
-    "keys" -> Icons.Rounded.Key to Muted
-    "backups" -> Icons.Rounded.Restore to Muted
-    "about" -> Icons.Rounded.Info to Muted
-    "log" -> Icons.Rounded.Article to Muted
-    else -> Icons.Rounded.Settings to Muted
+    "reminders" -> Icons.Rounded.Notifications to IconTint
+    "playlists" -> Icons.Rounded.Tv to IconTint
+    "channels" -> Icons.Rounded.ViewList to IconTint
+    "names" -> Icons.Rounded.Edit to IconTint
+    "vod" -> Icons.Rounded.Movie to IconTint
+    "media" -> Icons.Rounded.VideoLibrary to IconTint
+    "plex" -> Icons.Rounded.Subscriptions to IconTint
+    "look" -> Icons.Rounded.Palette to IconTint
+    "remote" -> Icons.Rounded.SettingsRemote to IconTint
+    "language" -> Icons.Rounded.Translate to IconTint
+    "parental" -> Icons.Rounded.Lock to IconTint
+    "profiles" -> Icons.Rounded.Person to IconTint
+    "connect" -> Icons.Rounded.PhoneAndroid to IconTint
+    "keys" -> Icons.Rounded.Key to IconTint
+    "backups" -> Icons.Rounded.Restore to IconTint
+    "about" -> Icons.Rounded.Info to IconTint
+    "log" -> Icons.Rounded.Article to IconTint
+    else -> Icons.Rounded.Settings to IconTint
 }
 
 /* The search box at the top of Settings: a big pill, easy to hit, that searches every setting on the TV. */
@@ -504,8 +505,8 @@ private fun SetCard(content: @Composable () -> Unit) =
 private fun SectionRow(id: String, title: String, sub: String = "", onClick: () -> Unit) {
     val (icon, tint) = sectionIcon(id)
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(14.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(tint.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)) }
-        Spacer(Modifier.width(12.dp))
+        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.SemiBold)
             if (sub.isNotBlank()) Text(sub, color = Muted, style = MaterialTheme.typography.bodySmall)

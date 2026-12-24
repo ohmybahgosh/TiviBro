@@ -89,7 +89,8 @@ private fun BigCard(x: Sec, modifier: Modifier, onClick: () -> Unit) {
     val (icon, tint) = sectionIcon(x.id)
     Surface(onClick = onClick, shape = RoundedCornerShape(20.dp), color = Panel, border = BorderStroke(1.dp, Line.copy(alpha = 0.8f)), modifier = modifier.heightIn(min = 112.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint, modifier = Modifier.size(23.dp)) }
+            // The icon on the card itself (no square behind it).
+            Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
             Column {
                 Text(x.title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(x.line.ifBlank { " " }, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

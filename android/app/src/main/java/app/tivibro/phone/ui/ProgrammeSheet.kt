@@ -87,13 +87,13 @@ private val KINDS get() = mapOf("m" to (tr("Movie") to Color(0xFFB48CFF)), "s" t
 /** The guide's marks for a programme: its kind in its colour, NEW, and the season and episode.  Nothing when there are none. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun KindTags(p: Programme, modifier: Modifier = Modifier) {
+fun KindTags(p: Programme, modifier: Modifier = Modifier, showEp: Boolean = true) {
     val kind = KINDS[if (p.kind.isBlank() && p.movie != null && !p.movie.series) "m" else p.kind]
-    if (kind == null && !p.isNew && p.ep.isBlank()) return
+    if (kind == null && !p.isNew && (p.ep.isBlank() || !showEp)) return
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         kind?.let { (name, c) -> Mark(name, c) }
         if (p.isNew) Mark("NEW", Color(0xFFFFC56B))
-        if (p.ep.isNotBlank()) Mark(p.ep, Muted)
+        if (p.ep.isNotBlank() && showEp) Mark(p.ep, Muted)
     }
 }
 

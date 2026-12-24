@@ -45,6 +45,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Movie
@@ -89,6 +91,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -153,6 +156,8 @@ fun HomeScreen(
     onBleListen: (String) -> Unit = {},
     /** The TV's recordings (RecordingsScreen.kt). */
     onRecordings: (String) -> Unit = {},
+    /** Search on a TV: its channels, the guide, movies and shows (TvScreen's Search). */
+    onSearch: (String) -> Unit = {},
 ) {
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -276,6 +281,8 @@ fun HomeScreen(
                         rel?.takeIf { !relHidden }?.let { AppUpdateCard(it) { relHidden = true } }
                         if (playNew && !relHidden) PlayUpdateCard(playNote, onOpen = { PlayUpdate.open(ctx) }) { relHidden = true }
                     }
+                    // Search across the TV (channels, the guide, movies and shows), while it can answer.
+                    if (u.power == Power.ON) item(key = "search") { SearchBar { onSearch(u.tv.id) } }
                     item(key = "tv") {
                         TvCard(u, isTile = tileTv == u.tv.id && tvs.size > 1, onEditor, onTab, onReminders, onOpen, onWake, onForget, onTile, onRepair, onBackups,
                             bleLog = bleLog, onBleListen = onBleListen, onAddress = onAddress, onOff = onOff, onRecordings = onRecordings, onTabAt = onTabAt,
@@ -292,6 +299,20 @@ fun HomeScreen(
     if (switching) TvSwitchSheet(tvs, pager.currentPage,
         onPick = { i -> switching = false; scope.launch { pager.animateScrollToPage(i) } },
         onWake = onWake, onOpen = onOpen, onAdd = onAdd, onDismiss = { switching = false })
+}
+
+/** The search box at the top of the home screen: tapping it opens Search on this TV. */
+@Composable
+private fun SearchBar(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(Panel).border(1.dp, Line, RoundedCornerShape(26.dp))
+            .clickable(onClickLabel = tr("Search"), onClick = onClick).padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Search, null, tint = Muted, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(tr("Search channels, shows, movies"), color = Muted, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 /* First run: no TV yet.  Three short steps, then the two ways to pair (scan the TV's code, or find it on
@@ -351,44 +372,79 @@ private fun iconOf(s: Shortcut): ImageVector = when (s) {
     Shortcut.SETTINGS -> Icons.Rounded.Settings
 }
 
-/** Each shortcut's own colour (as in the design canvas's home), so they're quick to tell apart. */
-private fun tintOf(s: Shortcut): Color = when (s) {
-    Shortcut.SPORTS -> Color(0xFFFF7A45); Shortcut.ON_NOW -> Color(0xFFF5C842); Shortcut.MEDIA -> Good; Shortcut.PLEX -> Color(0xFFE5A00D); Shortcut.JELLYFIN -> Color(0xFFAA5CC3); Shortcut.REMINDERS -> Warn
-    Shortcut.RECORDINGS -> Bad; Shortcut.EDITOR -> Color(0xFFA78BFA); Shortcut.VOD -> Accent2; Shortcut.SETTINGS -> Color(0xFFC9D1E3)
-    else -> Accent
-}
+/** A shortcut's icon colour: the one soft grey for all (Theme.kt IconTint), red for Recordings (it records). */
+private fun tintOf(s: Shortcut): Color = if (s == Shortcut.RECORDINGS) Bad else IconTint
 
 @Composable
-private fun ShortcutTile(s: Shortcut, enabled: Boolean, modifier: Modifier, live: Boolean = false, height: Int = 74, onClick: () -> Unit) {
+private fun ShortcutTile(s: Shortcut, enabled: Boolean, modifier: Modifier, live: Boolean = false, height: Int = 78, onClick: () -> Unit) {
     Column(
         modifier.height(height.dp).clip(MaterialTheme.shapes.small).background(Panel2)
             .clickable(enabled = enabled, onClickLabel = s.label, onClick = onClick).padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         // Recordings: red while something records on the TV.
-        Icon(iconOf(s), if (live) tr("Recording now") else null, tint = if (live) Bad else if (enabled) tintOf(s) else Muted, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(6.dp))
+        Icon(iconOf(s), if (live) tr("Recording now") else null, tint = if (live) Bad else if (enabled) tintOf(s) else Muted, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.height(8.dp))
         Text(s.label, color = if (enabled) TextHi else Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /** The Listen on this phone cell in a TV card's grid (see the grid's cells). */
 private object ListenCell
+/** The eighth cell when a TV has more than eight shortcuts: More, the rest in a sheet (MoreSheet). */
+private object MoreCell
+
+@Composable
+private fun MoreTile(modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.height(78.dp).clip(MaterialTheme.shapes.small).background(Panel2).clickable(onClickLabel = tr("More"), onClick = onClick).padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(Icons.Rounded.MoreHoriz, null, tint = IconTint, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.height(8.dp))
+        Text(tr("More"), color = TextHi, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+    }
+}
+
+/** The shortcuts that didn't fit on the card, as a list: each with its icon and name. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MoreSheet(cells: List<Any>, on: Boolean, onDismiss: () -> Unit, onPick: (Any) -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Panel) {
+        Column(Modifier.padding(bottom = 24.dp)) {
+            cells.forEach { cell ->
+                val (icon, label, ok) = when (cell) {
+                    is Shortcut -> Triple(iconOf(cell), cell.label, on || cell == Shortcut.BACKUPS)
+                    is AppUpdateTile -> Triple(Icons.Rounded.SystemUpdate, if (cell.ready) tr("Update ready") else tr("App update"), !cell.checking)
+                    else -> Triple(ListenIcon, tr("Listen on this phone"), on)
+                }
+                Row(
+                    Modifier.fillMaxWidth().clickable(enabled = ok, onClickLabel = label) { onPick(cell) }.padding(24.dp, 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(icon, null, tint = if (!ok) Muted else if (cell == Shortcut.RECORDINGS) Bad else IconTint, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(18.dp))
+                    Text(label, color = if (ok) TextHi else Muted, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    }
+}
 
 /** Listen on this phone in a TV card's grid: lit (a ring and a green dot) while this TV's sound plays here. */
 @Composable
 private fun ListenTile(tvId: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val ui by app.tivibro.phone.listen.ListenService.ui.collectAsState()
     val lit = ui.on && ui.tvId == tvId
-    Box(modifier.height(74.dp)) {
+    Box(modifier.height(78.dp)) {
         Column(
             Modifier.fillMaxSize().clip(MaterialTheme.shapes.small).background(Panel2)
                 .then(if (lit) Modifier.border(2.dp, Accent, MaterialTheme.shapes.small) else Modifier)
                 .clickable(enabled = enabled || lit, onClickLabel = tr("Listen on this phone"), onClick = onClick).padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
-            Icon(ListenIcon, null, tint = if (enabled || lit) Accent else Muted, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.height(6.dp))
+            Icon(ListenIcon, null, tint = if (lit) Accent else if (enabled) IconTint else Muted, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.height(8.dp))
             Text(tr("Listen"), color = if (enabled || lit) TextHi else Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 1)
         }
         if (lit) Box(Modifier.align(Alignment.TopEnd).padding(7.dp).size(7.dp).clip(CircleShape).background(Good))
@@ -401,13 +457,13 @@ private class AppUpdateTile(val checking: Boolean, val ready: Boolean, val onCli
 @Composable
 private fun UpdateTile(t: AppUpdateTile, modifier: Modifier) {
     Column(
-        modifier.height(74.dp).clip(MaterialTheme.shapes.small).background(Panel2)
+        modifier.height(78.dp).clip(MaterialTheme.shapes.small).background(Panel2)
             .clickable(enabled = !t.checking, onClickLabel = tr("Check for app updates"), onClick = t.onClick).padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        if (t.checking) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = Accent)
-        else Icon(Icons.Rounded.SystemUpdate, null, tint = if (t.ready) Good else Accent, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(6.dp))
+        if (t.checking) CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.dp, color = Accent)
+        else Icon(Icons.Rounded.SystemUpdate, null, tint = if (t.ready) Good else IconTint, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             if (t.checking) tr("Checking…") else if (t.ready) tr("Update ready") else tr("App update"),
             color = TextHi, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -438,15 +494,15 @@ private fun TvCard(
     val (dot, status) = stateOf(u)
     // Listen on this phone: the panel, and whether this TV's sound plays here now.
     var listenOpen by remember { mutableStateOf(false) }
+    var moreOpen by remember { mutableStateOf(false) }
     val listenUi by app.tivibro.phone.listen.ListenService.ui.collectAsState()
     val listening = listenUi.on && listenUi.tvId == tv.id
     if (listenOpen) ListenSheet(tv.id, onDismiss = { listenOpen = false })
     ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = Panel), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).clip(CircleShape).background(Panel2), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Tv, null, tint = if (u.power == Power.ON || u.power == Power.STARTING) Accent else Muted)
-                }
+                // The TV's icon on the card itself (no chip behind it): lit while the TV is on.
+                Icon(Icons.Rounded.Tv, null, tint = if (u.power == Power.ON || u.power == Power.STARTING) Accent else Muted, modifier = Modifier.size(28.dp))
                 Spacer(Modifier.width(14.dp))
                 // The name: with several TVs, tap it for the list of them (▾).
                 Column(Modifier.weight(1f).then(if (count > 1) Modifier.clickable(onClickLabel = tr("Your TVs"), onClick = onSwitch) else Modifier)) {
@@ -460,7 +516,6 @@ private fun TvCard(
                         Text(listOfNotNull(status, if (count > 1) tr("TV {x} of {y}", "x" to position + 1, "y" to count) else tv.model.takeIf { it.isNotBlank() && !tv.name.contains(it, ignoreCase = true) }).joinToString("  ·  "),
                             style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    if (isTile) Text(tr("Quick Settings tile"), style = MaterialTheme.typography.labelSmall, color = Accent)
                     // The TV's sound plays on this phone: says so here, whatever else shows, and opens the Listen panel.
                     if (listening) Row(
                         Modifier.padding(top = 6.dp).clip(MaterialTheme.shapes.small).background(Panel2).clickable(onClickLabel = tr("Listen on this phone")) { listenOpen = true }
@@ -487,7 +542,9 @@ private fun TvCard(
                         if (u.power == Power.ON) DropdownMenuItem(text = { Text(if (u.tivibroOpen) tr("Show TiviBro on the TV") else tr("Open TiviBro on the TV")) }, leadingIcon = { Icon(Icons.Rounded.PlayArrow, null) }, onClick = { menu = false; onOpen(tv.id) })
                         if (tv.bt.isNotBlank()) DropdownMenuItem(text = { Text(tr("Bluetooth log")) }, leadingIcon = { Icon(Icons.Rounded.Bluetooth, null) }, onClick = { menu = false; logText = bleLog() })
                         DropdownMenuItem(text = { Text(tr("The TV's address")) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; addressing = tv.host + if (tv.port != 47810) ":" + tv.port else "" })
-                        DropdownMenuItem(text = { Text(tr("Use for the Quick Settings tile")) }, leadingIcon = { Icon(Icons.Rounded.Tv, null) }, onClick = { menu = false; onTile(tv.id) })
+                        // The TV the Quick Settings tile works (ticked: this one); it used to be a line under the TV's name.
+                        DropdownMenuItem(text = { Text(tr("Use for the Quick Settings tile")) }, leadingIcon = { Icon(Icons.Rounded.Tv, null) },
+                            trailingIcon = { if (isTile) Icon(Icons.Rounded.Check, tr("In use"), tint = Accent) }, onClick = { menu = false; onTile(tv.id) })
                         DropdownMenuItem(text = { Text(tr("Forget this TV")) }, leadingIcon = { Icon(Icons.Rounded.LinkOff, null) }, onClick = { menu = false; confirm = true })
                     }
                 }
@@ -522,8 +579,10 @@ private fun TvCard(
                 else -> {
                     val on = u.power == Power.ON
                     // A cell is a shortcut, the App update tile, or Listen on this phone.
-                    val grid: List<Any> = Shortcut.forTv(u.caps).filter { it != Shortcut.REMOTE && it != Shortcut.GUIDE } + listOfNotNull(appUpdate) +
-                        listOf(ListenCell)
+                    // Guide first, then the rest; at most two rows of four, the eighth tile More with the others in a sheet.
+                    val all: List<Any> = Shortcut.forTv(u.caps).filter { it != Shortcut.REMOTE } + listOfNotNull(appUpdate) + listOf(ListenCell)
+                    val grid: List<Any> = if (all.size > 8) all.take(7) + MoreCell else all
+                    val extra = if (all.size > 8) all.drop(7) else emptyList()
                     fun open(sc: Shortcut) = when (sc) {
                         Shortcut.REMINDERS -> onReminders(tv.id)
                         Shortcut.RECORDINGS -> onRecordings(tv.id)
@@ -541,19 +600,18 @@ private fun TvCard(
                             }
                         }
                         NowOnTv(u) { sec -> onTabAt(tv.id, plexTabFor(sec), sec) }
-                        // The two used most: Remote big, Guide beside it.
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { open(Shortcut.REMOTE) }, enabled = on, shape = MaterialTheme.shapes.medium, modifier = Modifier.weight(2f).height(60.dp)) {
-                                Icon(Icons.Rounded.SettingsRemote, null); Spacer(Modifier.width(10.dp)); Text(Shortcut.REMOTE.label, fontWeight = FontWeight.Bold)
-                            }
-                            ShortcutTile(Shortcut.GUIDE, enabled = on, modifier = Modifier.weight(1f), height = 60) { open(Shortcut.GUIDE) }
+                        // The one used most: the Remote, across the card.
+                        Button(onClick = { open(Shortcut.REMOTE) }, enabled = on, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                            Icon(Icons.Rounded.SettingsRemote, null); Spacer(Modifier.width(10.dp)); Text(Shortcut.REMOTE.label, fontWeight = FontWeight.Bold)
                         }
+                        Spacer(Modifier.height(4.dp))
                         grid.chunked(4).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 row.forEach { cell ->
                                     when (cell) {
                                         is Shortcut -> ShortcutTile(cell, enabled = on || cell == Shortcut.BACKUPS, modifier = Modifier.weight(1f), live = cell == Shortcut.RECORDINGS && (u.caps?.recNow ?: 0) > 0) { open(cell) }
                                         is AppUpdateTile -> UpdateTile(cell, Modifier.weight(1f))
+                                        MoreCell -> MoreTile(Modifier.weight(1f)) { moreOpen = true }
                                         else -> ListenTile(tv.id, enabled = on, modifier = Modifier.weight(1f)) { listenOpen = true }
                                     }
                                 }
@@ -561,6 +619,10 @@ private fun TvCard(
                                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
+                    }
+                    if (moreOpen) MoreSheet(extra, on, onDismiss = { moreOpen = false }) { cell ->
+                        moreOpen = false
+                        when (cell) { is Shortcut -> open(cell); is AppUpdateTile -> cell.onClick(); else -> listenOpen = true }
                     }
                 }
             }

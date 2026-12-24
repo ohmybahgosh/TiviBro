@@ -248,6 +248,7 @@ private fun App(model: AppModel, link: MutableStateFlow<String?>, shared: Mutabl
                 onEditor = { id -> go(id, "editor") },
                 onTab = { id, tab -> nav.navigate(tvAt(id, tab)) },
                 onTabAt = { id, tab, sec -> nav.navigate(tvAt(id, tab, sec)) },
+                onSearch = { id -> nav.navigate(tvAt(id, "Search")) },
                 onReminders = { id -> go(id, "reminders") },
                 onRecordings = { id -> go(id, "recordings") },
                 onOpen = { model.openTiviBro(it) },

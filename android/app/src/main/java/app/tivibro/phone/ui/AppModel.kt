@@ -24,6 +24,7 @@ import app.tivibro.phone.notify.PhoneReminders
 import app.tivibro.phone.widget.MyTeams
 import app.tivibro.phone.proto.BleWake
 import app.tivibro.phone.proto.ChanEdit
+import app.tivibro.phone.proto.FindResult
 import app.tivibro.phone.proto.BackupFile
 import app.tivibro.phone.proto.GuidePage
 import app.tivibro.phone.proto.Schedule
@@ -759,6 +760,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         .also { now -> if (!now) runCatching { MyTeams.forget(getApplication(), team) } }
 
     /** Movies on now on the TV's channels (TMDB, with the TV's token). */
+    /** The phone's Search: everything on the TV that matches [q] (ask "find"). */
+    suspend fun find(id: String, q: String): FindResult = FindResult.from(ask(id, "find", JSONObject().put("q", q), timeoutMs = 25_000, tries = 1))
     suspend fun onNow(id: String): OnNow = OnNow.from(ask(id, "onnow", JSONObject(), timeoutMs = 25_000))
 
     /** Show or hide channels: the group's channels ([group] blank: the channel [k]'s own group). */

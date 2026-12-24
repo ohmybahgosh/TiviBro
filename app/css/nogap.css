@@ -99,6 +99,7 @@
 .nogap .sh-find > * + *{margin-left:14px}
 .nogap .sh-status > * + *{margin-top:4px}
 .nogap .sh-tile > * + *{margin-top:10px}
+.nogap .sh-tile-hd > * + *{margin-left:16px}
 .nogap .mmp-buttons > * + *{margin-left:16px}
 .nogap .mmp-btn > * + *{margin-left:12px}
 .nogap .mmp-more > * + *{margin-left:22px}

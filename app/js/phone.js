@@ -158,6 +158,7 @@ var Phone = (function () {
       })
       .then(function () { pushState(true); }, function () {});
   }
+  // A guide programme for the phone: its times and marks, and TMDB's poster, facts, age rating and episode title.
   function prog(p, c) {
     var x = { t: p.t, s: p.s, e: p.e };
     // What the TV's guide marks it with: its kind (m movie, s sports, n news, c kids, d documentary, the theme's
@@ -167,13 +168,16 @@ var Phone = (function () {
     if (p.ep) x.ep = p.ep;
     // A movie (movies.js, TMDB): its poster and a few facts for the phone's guide and schedule.
     var m = c && typeof Movies !== 'undefined' ? Movies.of(c, p) : null;
-    if (m) x.m = { i: m.poster || '', y: m.year || '', g: m.genre || '', r: m.rating || '' };
+    if (m) x.m = { i: m.poster || '', y: m.year || '', g: m.genre || '', r: m.rating || '', ct: m.cert || '' };
     // Else a TV show TMDB knows (series.js), as the TV's guide shows it: its poster and facts, marked as a series.
     else {
       // Not known yet: asked for in the background (the TV only asks about what its own screen shows), so
       // the phone has the poster when it asks again.
       var sh = c && typeof Series !== 'undefined' ? (Series.known(c, p) || (Series.soon ? Series.soon(c, p) : null)) : null;
-      if (sh) x.m = { k: 's', i: sh.poster || '', y: sh.year || '', g: sh.genre || '', r: sh.rating || '', n: sh.network || '' };
+      if (sh) x.m = { k: 's', i: sh.poster || '', y: sh.year || '', g: sh.genre || '', r: sh.rating || '', n: sh.network || '', ct: sh.cert || '' };
+      // The episode's own title, once TMDB's season is known (asked for in the background, like the show).
+      var et = sh && p.ep && Series.episode ? Series.episode(sh, p.ep) : null;
+      if (et && et.t) x.et = String(et.t).slice(0, 80);
     }
     return x;
   }
@@ -214,7 +218,8 @@ var Phone = (function () {
         if (!l) { pending++; return typeof DeadList !== 'undefined' && DeadList.marked(c) ? { k: c.k, dead: 1 } : { k: c.k }; }
         var out = [];
         for (var i = 0; i < l.length && out.length < 3; i++) if (l[i].e > at && l[i].e > l[i].s) { var x = prog(l[i], c); if (hasReminder(c.k, l[i].s)) x.r = 1; if (!out.length) { x._p = l[i]; x._c = c; } out.push(x); }
-        var row = { k: c.k, p: out, a: c.arch ? 1 : 0 };
+        var row = { k: c.k, p: out, a: c.arch ? 1 : 0 }, ql = Library.qualityLabel ? Library.qualityLabel(c) : '';
+        if (ql) row.q = ql;          // HD, FHD, 4K: the channel's line in the phone's guide
         if (typeof DeadList !== 'undefined' && DeadList.marked(c)) row.dead = 1;      // not playing lately (issue #37)
         return row;
       });
@@ -394,6 +399,32 @@ var Phone = (function () {
       if (op === 'follow') { var id = String(a.team || ''); if (!Teams.team(id)) throw new Error('Unknown team'); Teams.follow(id, a.on !== false); if (Views.refreshLists) Views.refreshLists(true); return { on: Teams.follows(id) ? 1 : 0 }; }
       if (op === 'show') { Sports.reveal(g); return one(g, true); }
       throw new Error('Unknown request');
+    },
+    /* One search over everything (the phone's Search): channels by name, what's on now and later in the guide (as the
+       TV's Search finds it), and the provider's movies and shows.  q: two letters or more.  Programmes carry what the
+       guide rows do (prog), so the phone shows them alike; movies and shows are the Library's own items (voditems). */
+    find: function (a) {
+      var q = String(a.q || '').trim().slice(0, 80), lq = q.toLowerCase(), now = Date.now();
+      if (lq.length < 2) return { q: q, chans: [], now: [], later: [], movies: [], shows: [] };
+      var chans = [];
+      Library.channels(Library.ALL).forEach(function (c) {
+        if (chans.length >= 20 || !Library.shownAnywhere(c)) return;
+        var n = Library.name(c); if (n.toLowerCase().indexOf(lq) < 0) return;
+        var nn = Epg.peek(c), on = nn && nn.now;
+        chans.push({ k: c.k, n: n, num: c.num || '', logo: Views.logoOf(c) || '', q: Library.qualityLabel ? Library.qualityLabel(c) || '' : '', t: on ? on.t : '', s: on ? on.s : 0, e: on ? on.e : 0 });
+      });
+      var nowL = [], later = [];
+      (typeof Search !== 'undefined' && Search.find ? Search.find(lq, { limit: 80, mine: true }) : []).forEach(function (r) {
+        if (r.p.e <= now) return;
+        var x = prog(r.p, r.c); x.k = r.c.k; x.n = Library.name(r.c); x.num = r.c.num || ''; x.logo = Views.logoOf(r.c) || '';
+        if (hasReminder(r.c.k, r.p.s)) x.r = 1;
+        if (r.p.s <= now) { if (nowL.length < 20) nowL.push(x); } else if (later.length < 25) later.push(x);
+      });
+      var vod = function (k) {
+        if (typeof Vod === 'undefined' || !Vod.phone || !Vod.phone.items) return Promise.resolve([]);
+        return Promise.resolve(Vod.phone.items(k, '', lq, 0, 20)).then(function (r) { return (r && r.items) || []; }, function () { return []; });
+      };
+      return Promise.all([vod('movie'), vod('series')]).then(function (v) { return { q: q, chans: chans, now: nowL, later: later, movies: v[0], shows: v[1] }; });
     },
     /* Movies on now (onnow.js on the TV): the movies on now and starting in the next three hours, each
        once with the channels showing it.  { off } when there's no TMDB token or it's switched off. */

@@ -56,6 +56,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('…only what\'s on now (the next ones stay short)', gdx.rows.every((r) => !r.p || r.p.slice(1).every((p) => !p.d)));
   ok('…and no working fields leak out', gdx.rows.every((r) => !r.p || r.p.every((p) => !('_p' in p) && !('_c' in p))));
 
+  // The phone's Search: channels by name, what's on now and later, in one answer.
+  const fw = withProg[0].p[0].t.split(' ')[0], chName = await ev((k) => Library.name(Library.find(k)), withProg[0].k);
+  const fd = await ask('find', { q: fw });
+  ok('Search from the phone: programmes on now matching the words, each with its channel', fd.now.length > 0 && fd.now.every((p) => p.k && p.n && p.t.toLowerCase().indexOf(fw.toLowerCase()) >= 0 && p.s <= Date.now()), JSON.stringify(fd.now.slice(0, 2)));
+  const fc = await ask('find', { q: chName.slice(0, 5) });
+  ok('…and channels by name, with what\'s on them', fc.chans.some((c) => c.n === chName && c.k), JSON.stringify(fc.chans.slice(0, 3)));
+  ok('…one letter finds nothing (two at least)', (await ask('find', { q: 'a' })).chans.length === 0);
+  ok('the guide: a channel\'s picture (HD, 4K) when its name says', g.rows.every((r) => !r.q || /^(SD|HD|FHD|4K)$/.test(r.q)));
   // One programme in full, for the phone's details sheet.
   const k0 = withProg[0].k, p0 = withProg[0].p[0];
   const det = await ask('prog', { k: k0, s: p0.s });
