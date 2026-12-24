@@ -166,6 +166,9 @@ data class SetRow(
     /** A choice's note for each option (settings.js noted: the buffer profiles, the player engines), shown in its list.
         Older TVs send none. */
     val notes: List<String> = emptyList(),
+    /** The row's parts as pills (settings.js playlistChips: in use, channels, the end date, the kind), with their tone:
+        ok, bad, warn, info or "".  Shown in place of the note.  Older TVs send none. */
+    val chips: List<Pair<String, String>> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject) = SetRow(
@@ -175,6 +178,7 @@ data class SetRow(
             j.optString("look"), j.optInt("attn") == 1, j.optString("style"), j.optString("brief"), j.optString("go"), j.optString("tone"),
             j.optInt("move") == 1, j.optBoolean("pending"), j.optString("lit"), j.optString("pref"),
             j.optJSONArray("notes")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(),
+            j.optJSONArray("chips")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { it.optString("t") to it.optString("tone") } }.orEmpty(),
         )
     }
 }
@@ -656,7 +660,9 @@ private fun SettingRow(r: SetRow, lit: Boolean, onToggle: (Boolean) -> Unit, onP
                 // Changed here while TiviBro was away: made on the TV when TiviBro is back.
                 if (r.pending) Text(tr("Made when TiviBro is back on the TV"), color = Accent2, style = MaterialTheme.typography.bodySmall)
                 val note = if (more || r.brief.isBlank()) r.sub else r.brief
-                if (note.isNotBlank()) Row(verticalAlignment = Alignment.Top) {
+                // Parts as pills (a playlist: in use, channels, the end date, the kind) in place of the note.
+                if (r.chips.isNotEmpty()) RowChips(r.chips)
+                else if (note.isNotBlank()) Row(verticalAlignment = Alignment.Top) {
                     Text(note, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f, fill = false), maxLines = if (more) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
                     if (r.brief.isNotBlank()) Text("  " + if (more) tr("less") else tr("more"), color = Accent, style = MaterialTheme.typography.bodySmall, modifier = Modifier.clickable { more = !more })
                 }

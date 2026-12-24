@@ -1414,9 +1414,11 @@ var Settings = (function () {
     s.playlists.forEach(function (raw) {
       var p = Store.normalize(raw), active = p.id === s.active, part = !active && L.partOf(p.id);
       var use = active ? (multi && L.main ? 'first, ' + L.main.channels.length + ' channels' : 'in use, ' + L.count() + ' channels') : part ? 'on, ' + part.channels.length + ' channels' : '';
-      var down = notResponding(p);
-      out.push(page(I18n.raw(p.name || (p.type === 'xtream' ? p.user : 'M3U')), [p.off ? 'Off' : '', down ? 'Not responding' : '', Store.expiry(p), p.type === 'xtream' ? 'Xtream Codes' : p.type === 'stalker' ? 'Stalker portal' : p.type === 'tvh' ? 'Tvheadend server' : 'M3U playlist', use].filter(Boolean).join('   '),
-        p.name ? I18n.raw(p.name) : 'Playlist', function () { return playlistPage(p); }));
+      var down = notResponding(p), kind = p.type === 'xtream' ? 'Xtream Codes' : p.type === 'stalker' ? 'Stalker portal' : p.type === 'tvh' ? 'Tvheadend server' : 'M3U playlist';
+      var row = page(I18n.raw(p.name || (p.type === 'xtream' ? p.user : 'M3U')), [p.off ? 'Switched off' : '', down ? 'Not responding' : '', Store.expiry(p), kind, use].filter(Boolean).join('   '),
+        p.name ? I18n.raw(p.name) : 'Playlist', function () { return playlistPage(p); });
+      row.chips = playlistChips(p, active, part, down, kind);
+      out.push(row);
       // Not responding: marked in red, with its delete right under it (discussion #36).
       if (down) {
         out[out.length - 1].attn = true;
@@ -1468,6 +1470,23 @@ var Settings = (function () {
   }
   /* A playlist that isn't responding (discussion #36): its last load failed (app.js loadFailure), or its server keeps
      failing right now (provstatus.js).  { why } in plain words, or null.  An off playlist isn't asked. */
+  /* A playlist's row as parts you can tell apart across the room (ich0x on discussion #500: one long line, and "On"
+     and "Off" read "Sí" and "No" in Spanish): whether it's in use, with a dot, how soon it ends, coloured by how
+     close that is, and its kind.  Shown in place of the line under the name (drawRow, rowData's chips). */
+  function playlistChips(p, active, part, down, kind) {
+    var out = [];
+    if (down) out.push({ t: 'Not responding', tone: 'bad' });
+    else if (p.off) out.push({ t: 'Switched off', tone: 'bad' });
+    else if (active) out.push({ t: L.multi && L.main ? 'First playlist' : 'In use', tone: 'ok' });
+    else if (part) out.push({ t: 'Switched on', tone: 'ok' });
+    else out.push({ t: 'Not in use', tone: '' });
+    var n = active ? (L.multi && L.main ? L.main.channels.length : L.count()) : part ? part.channels.length : 0;
+    if (n) out.push({ t: I18n.raw(I18n.t('{n} channels', { n: n.toLocaleString(U.loc ? U.loc() : undefined) })), tone: '' });
+    var ex = Store.expiry(p), days = +p.exp ? (+p.exp - Date.now()) / 86400000 : null;
+    if (ex) out.push({ t: ex, tone: days < 2 ? 'bad' : days < 7 ? 'warn' : 'ok', when: true });
+    out.push({ t: kind, tone: 'info' });
+    return out;
+  }
   function notResponding(p) {
     if (p.off) return null;
     var f = typeof App !== 'undefined' && App.loadFailure ? App.loadFailure(p.id) : null;
@@ -3814,7 +3833,9 @@ var Settings = (function () {
     var l = U.el('div', 'ol', it.raw ? it.label : T(it.label));
     // Under the name, its first sentence; the whole note, and what the buttons do, show in the panel on the right.
     d._title = it.raw ? it.label : T(it.label); d._how = howTo(k, tone, it);
-    if (it.sub) { var full = it.raw ? it.sub : T(it.sub), short = brief(full); l.appendChild(U.el('small', '', short)); d._help = full; }
+    if (it.sub) { var full = it.raw ? it.sub : T(it.sub), short = brief(full); if (!it.chips) l.appendChild(U.el('small', '', short)); d._help = full; }
+    // Parts as pills in place of that line (playlistChips): each its own colour.
+    if (it.chips) { var cw = U.el('div', 'chips'); it.chips.forEach(function (c) { cw.appendChild(U.el('span', 'chip' + (c.tone ? ' c-' + c.tone : '') + (c.when ? ' c-when' : ''), T(c.t))); }); l.appendChild(cw); }
     d.appendChild(l);
     if (!it.head) {
       d._v = U.el('div', 'ov'); d.appendChild(d._v);
@@ -4523,6 +4544,7 @@ var Settings = (function () {
     else if (it.action) { r.kind = 'action'; r.value = v; }
     else { r.kind = 'info'; r.value = v; }
     if (it.swatch) try { r.swatch = it.swatch() || ''; } catch (e) {}
+    if (it.chips) r.chips = it.chips.map(function (c) { return { t: String(T(c.t)), tone: c.tone || '' }; });   // pills (playlistChips)
     if (it.phone) { r.phone = it.phone; if (it.sid) r.sid = it.sid; if (it.epage) r.epage = it.epage; if (it.ptype) r.ptype = it.ptype; if (it.pref) r.pref = it.pref; }
     if (it.tv) r.tv = 1;
     if (it.move) r.move = 1;              // can be dragged to another place (op "move")

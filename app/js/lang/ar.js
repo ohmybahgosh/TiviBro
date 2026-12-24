@@ -5843,5 +5843,12 @@ I18n.add('ar', {
   "Thicker letters, easier to read from across the room or over a busy picture.": "أحرف أسمك، أسهل في القراءة من آخر الغرفة أو فوق صورة مزدحمة.",
   "TiviBro starts playing the channel you watched last as soon as it opens.": "يبدأ TiviBro بتشغيل آخر قناة شاهدتها فور فتحه.",
   "Update options": "خيارات التحديث",
-  "When a channel has trouble": "عند حدوث مشكلة في قناة"
+  "When a channel has trouble": "عند حدوث مشكلة في قناة",
+  "Not in use": "غير مستخدمة",
+  "Nothing came on the first connection, asking again": "لم يصل شيء عبر الاتصال الأول، جارٍ الطلب مرة أخرى",
+  "Switched off": "متوقفة",
+  "Switched on": "مفعّلة",
+  "First playlist": "أول قائمة تشغيل",
+  "Tvheadend server": "خادم Tvheadend",
+  "Not responding": "لا يستجيب"
 });

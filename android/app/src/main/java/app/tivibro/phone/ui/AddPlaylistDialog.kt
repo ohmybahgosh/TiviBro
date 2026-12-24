@@ -167,9 +167,11 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                         Text(tr("An .m3u or .m3u8 file, 40 MB at most (pick several to make one playlist of them).  The TV keeps a copy and reads its channels from it."), color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
                     "stalker" -> {
-                        OutlinedTextField(portal, { portal = it.trim() }, label = { Text(tr("Portal address")) }, placeholder = { Text("http://provider.com:8080/c/") }, singleLine = true, enabled = !busy,
+                        // A provider's message pasted whole (the portal, then MACs with dates): each part to its field.
+                        val paste = { t: String, own: (String) -> Unit -> val pp = PortalPaste.of(t); if (pp == null) own(t.trim()) else { if (pp.portal.isNotBlank()) portal = pp.portal; if (pp.mac.isNotBlank()) mac = pp.mac } }
+                        OutlinedTextField(portal, { paste(it) { v -> portal = v } }, label = { Text(tr("Portal address")) }, placeholder = { Text("http://provider.com:8080/c/") }, singleLine = true, enabled = !busy,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(mac, { mac = it.trim() }, label = { Text(tr("MAC address")) }, placeholder = { Text("00:1A:79:12:34:56") }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(mac, { paste(it) { v -> mac = v } }, label = { Text(tr("MAC address")) }, placeholder = { Text("00:1A:79:12:34:56") }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(sn, { sn = it.trim() }, label = { Text(tr("Serial number (optional)")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(id1, { id1 = it.trim() }, label = { Text(tr("Device ID 1 (optional)")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(id2, { id2 = it.trim() }, label = { Text(tr("Device ID 2 (optional)")) }, singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth())

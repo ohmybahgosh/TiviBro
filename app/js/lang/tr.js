@@ -5855,5 +5855,12 @@ I18n.add('tr', {
   "Thicker letters, easier to read from across the room or over a busy picture.": "Daha kalın harfler; odanın karşısından ya da hareketli bir görüntünün üzerinde okuması daha kolay.",
   "TiviBro starts playing the channel you watched last as soon as it opens.": "TiviBro açılır açılmaz en son izlediğiniz kanalı oynatmaya başlar.",
   "Update options": "Güncelleme seçenekleri",
-  "When a channel has trouble": "Bir kanalda sorun olduğunda"
+  "When a channel has trouble": "Bir kanalda sorun olduğunda",
+  "Not in use": "Kullanımda değil",
+  "Nothing came on the first connection, asking again": "İlk bağlantıdan hiçbir şey gelmedi, yeniden isteniyor",
+  "Switched off": "Kapalı",
+  "Switched on": "Açık",
+  "First playlist": "İlk oynatma listesi",
+  "Tvheadend server": "Tvheadend sunucusu",
+  "Not responding": "Yanıt vermiyor"
 });

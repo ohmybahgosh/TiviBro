@@ -5843,5 +5843,12 @@ I18n.add('hi', {
   "Thicker letters, easier to read from across the room or over a busy picture.": "मोटे अक्षर, जो कमरे के दूसरे कोने से या भरी हुई तस्वीर के ऊपर भी आसानी से पढ़े जा सकते हैं.",
   "TiviBro starts playing the channel you watched last as soon as it opens.": "TiviBro खुलते ही वही चैनल चला देता है जो आपने आखिरी बार देखा था.",
   "Update options": "अपडेट के विकल्प",
-  "When a channel has trouble": "जब किसी चैनल में दिक्कत हो"
+  "When a channel has trouble": "जब किसी चैनल में दिक्कत हो",
+  "Not in use": "उपयोग में नहीं",
+  "Nothing came on the first connection, asking again": "पहले कनेक्शन पर कुछ नहीं आया, फिर से माँग रहे हैं",
+  "Switched off": "बंद",
+  "Switched on": "चालू",
+  "First playlist": "पहली प्लेलिस्ट",
+  "Tvheadend server": "Tvheadend सर्वर",
+  "Not responding": "जवाब नहीं दे रहा"
 });

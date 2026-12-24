@@ -6255,5 +6255,11 @@ I18n.add('fi', {
   "Thicker letters, easier to read from across the room or over a busy picture.": "Paksummat kirjaimet, jotka on helpompi lukea huoneen toiselta puolelta tai vilkkaan kuvan päältä.",
   "TiviBro starts playing the channel you watched last as soon as it opens.": "TiviBro alkaa toistaa viimeksi katsomaasi kanavaa heti, kun avaat sen.",
   "Update options": "Päivitysvalinnat",
-  "When a channel has trouble": "Kun kanavassa on ongelmia"
+  "When a channel has trouble": "Kun kanavassa on ongelmia",
+  "First playlist": "Ensimmäinen soittolista",
+  "Tvheadend server": "Tvheadend-palvelin",
+  "Not in use": "Ei käytössä",
+  "Nothing came on the first connection, asking again": "Ensimmäisen yhteyden kautta ei tullut mitään, pyydetään uudelleen",
+  "Switched off": "Pois päältä",
+  "Switched on": "Päällä"
 });

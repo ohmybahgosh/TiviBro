@@ -5855,5 +5855,12 @@ I18n.add('nl', {
   "Thicker letters, easier to read from across the room or over a busy picture.": "Dikkere letters, makkelijker te lezen vanaf de andere kant van de kamer of over een druk beeld.",
   "TiviBro starts playing the channel you watched last as soon as it opens.": "TiviBro speelt de zender af die je als laatste keek, zodra de app opent.",
   "Update options": "Update-opties",
-  "When a channel has trouble": "Als een zender problemen heeft"
+  "When a channel has trouble": "Als een zender problemen heeft",
+  "Not in use": "Niet in gebruik",
+  "Nothing came on the first connection, asking again": "Er kwam niets binnen op de eerste verbinding, opnieuw gevraagd",
+  "Switched off": "Uitgeschakeld",
+  "Switched on": "Ingeschakeld",
+  "First playlist": "Eerste afspeellijst",
+  "Tvheadend server": "Tvheadend-server",
+  "Not responding": "Reageert niet"
 });

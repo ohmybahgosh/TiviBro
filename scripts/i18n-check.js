@@ -44,7 +44,7 @@ const CHOICE_LABELS = /\bchoice\([^;]*?\],\s*\[((?:\s*(?:'(?:[^'\\]|\\.)*'|"(?:[
 const NOTED = /\bnoted\(choice\([\s\S]*?\}\),\s*\[((?:\s*(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*,?)+)\]\)/g;
 
 // Names and codes that are the same in every language: brands, leagues, formats, a provider's "EN -" prefix.
-const SAME = ['TiviBro', 'YouTube', 'Bolli YouTube', 'Dropbox', 'Google Drive', 'Trakt', 'TMDB  ·', 'Trakt  ·', 'HLS', 'MPEG-TS', 'NBA', 'NFL', 'NHL', 'MLB', 'MLS', 'WNBA', 'EN -'];
+const SAME = ['TiviBro', 'Xtream Codes', 'YouTube', 'Bolli YouTube', 'Dropbox', 'Google Drive', 'Trakt', 'TMDB  ·', 'Trakt  ·', 'HLS', 'MPEG-TS', 'NBA', 'NFL', 'NHL', 'MLB', 'MLS', 'WNBA', 'EN -'];
 function keep(s) {
   s = s.trim();
   if (!/[A-Za-z]{2}/.test(s)) return false;                 // symbols, numbers, "›"

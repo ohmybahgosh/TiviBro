@@ -91,6 +91,8 @@
 .nogap .shp-person > * + *{margin-top:6px}
 .nogap .shp-tabs > * + *{margin-left:14px}
 .nogap .shp-track > * + *{margin-left:26px}
+.nogap .opt .chips > *{margin-right:8px;margin-bottom:8px}
+.nogap .opt .chips{margin-bottom:-8px}
 .nogap .set-home > * + *{margin-top:22px}
 .nogap #viewSettings.pip.home .set-home > * + *{margin-top:16px}
 .nogap #viewSettings.pip.home .sh-tile > * + *{margin-top:8px}

@@ -5893,5 +5893,11 @@ I18n.add('es', {
   "Thicker letters, easier to read from across the room or over a busy picture.": "Letras más gruesas, más fáciles de leer desde lejos o sobre una imagen con mucho movimiento.",
   "TiviBro starts playing the channel you watched last as soon as it opens.": "TiviBro reproduce el último canal que viste en cuanto se abre.",
   "Update options": "Opciones de actualización",
-  "When a channel has trouble": "Cuando un canal tiene problemas"
+  "When a channel has trouble": "Cuando un canal tiene problemas",
+  "Not in use": "No en uso",
+  "Nothing came on the first connection, asking again": "No llegó nada en la primera conexión; volviendo a pedirlo",
+  "Switched off": "Desactivada",
+  "Switched on": "Activada",
+  "First playlist": "Primera lista",
+  "Tvheadend server": "Servidor Tvheadend"
 });

@@ -5843,5 +5843,12 @@ I18n.add('hr', {
   "TiviBro starts playing the channel you watched last as soon as it opens.": "TiviBro odmah po otvaranju pokreće kanal koji ste zadnji gledali.",
   "Update options": "Opcije ažuriranja",
   "When a channel has trouble": "Kad kanal ima problema",
-  "How often this playlist's guide is downloaded again.  More often keeps late changes, such as sports events, up to date; less often saves the provider and the TV's memory.": "Koliko se često vodič ove playliste ponovno preuzima.  Češće preuzimanje održava kasne promjene, poput sportskih događaja, ažurnima; rjeđe preuzimanje štedi davatelja usluge i memoriju TV-a."
+  "How often this playlist's guide is downloaded again.  More often keeps late changes, such as sports events, up to date; less often saves the provider and the TV's memory.": "Koliko se često vodič ove playliste ponovno preuzima.  Češće preuzimanje održava kasne promjene, poput sportskih događaja, ažurnima; rjeđe preuzimanje štedi davatelja usluge i memoriju TV-a.",
+  "Not in use": "Nije u upotrebi",
+  "Nothing came on the first connection, asking again": "Prvom vezom ništa nije stiglo, ponovno tražim",
+  "Switched off": "Isključeno",
+  "Switched on": "Uključeno",
+  "First playlist": "Prva playlista",
+  "Tvheadend server": "Tvheadend poslužitelj",
+  "Not responding": "Ne odgovara"
 });

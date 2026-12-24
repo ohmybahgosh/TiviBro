@@ -1498,6 +1498,13 @@
   "★ Best for this TV",
   "♥ Favorite",
   "✓  Automatic",
-  "Downloads the guide again right away.  The guide stays as it is until the new one is in."
+  "Downloads the guide again right away.  The guide stays as it is until the new one is in.",
+  "Switched off",
+  "Switched on",
+  "First playlist",
+  "Not in use",
+  "Not responding",
+  "In use",
+  "Tvheadend server"
  ]
 }

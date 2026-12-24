@@ -134,6 +134,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;position
 .srow{display:flex;align-items:center;gap:16px;padding:14px 18px;border-top:1px solid #222a47}
 .scard > .srow:first-child{border-top:0}
 .srow .sl{flex:1;min-width:0} .srow .sl b{display:block;font-weight:500} .srow .sl small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px} .schip{font-size:12px;padding:2px 9px;border-radius:999px;background:#1d2540;white-space:nowrap}   /* a row's parts (playlistChips) */
+.schip.t-ok,.schip.t-bad{display:inline-flex;align-items:center;gap:6px} .schip.t-ok::before,.schip.t-bad::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok)} .schip.t-bad::before{background:var(--air)}
+.schip.t-ok{background:var(--okbg)} .schip.t-bad{background:var(--badbg)} .schip.t-warn{background:var(--warnbg);color:var(--warn)} .schip.t-info{background:var(--accbg);color:#b9ceff}
 .srow .sl small.snote{color:var(--text);border-left:3px solid var(--accent);padding-left:8px;margin-top:6px}   /* the option in use's note */
 .srow .sv{flex:none;color:var(--muted);text-align:right;max-width:45%;display:flex;align-items:center;gap:6px;justify-content:flex-end}
 .srow.click{cursor:pointer} .srow.click:hover{background:var(--panel2)}
@@ -2083,7 +2086,9 @@ function setRow(r) {
   var look = r.look || (r.kind === 'info' ? (r.value ? 'status' : 'note') : r.kind), d = document.createElement('div');
   d.className = 'srow k-' + look + (r.attn ? ' attn' : '') + (r.style ? ' ' + r.style : '') + (r.tone ? ' tone-' + r.tone : '');
   var l = document.createElement('div'); l.className = 'sl';
-  l.innerHTML = '<b>' + esc(r.label) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + (r.tv ? '<small class="tvonly">' + tr('On the TV: look at the TV\'s screen') + '</small>' : '');
+  // A row with parts as pills (a playlist: in use, channels, the end date, the kind) shows them in place of its note.
+  var chips = (r.chips || []).map(function (c) { return '<span class="schip' + (c.tone ? ' t-' + esc(c.tone) : '') + '">' + esc(c.t) + '</span>'; }).join('');
+  l.innerHTML = '<b>' + esc(r.label) + '</b>' + (chips ? '<span class="schips">' + chips + '</span>' : r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + (r.tv ? '<small class="tvonly">' + tr('On the TV: look at the TV\'s screen') + '</small>' : '');
   d.appendChild(l);
   var v = document.createElement('div'); v.className = 'sv';
   if (r.kind === 'info') v.textContent = r.value || '';

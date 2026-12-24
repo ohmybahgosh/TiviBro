@@ -5843,5 +5843,12 @@ I18n.add('uk', {
   "Thicker letters, easier to read from across the room or over a busy picture.": "Товщі літери, які легше читати з іншого кінця кімнати або на тлі строкатої картинки.",
   "TiviBro starts playing the channel you watched last as soon as it opens.": "TiviBro одразу після запуску вмикає канал, який ви дивилися востаннє.",
   "Update options": "Параметри оновлення",
-  "When a channel has trouble": "Коли канал працює з перебоями"
+  "When a channel has trouble": "Коли канал працює з перебоями",
+  "Not in use": "Не використовується",
+  "Nothing came on the first connection, asking again": "Першим з'єднанням нічого не надійшло, запитую знову",
+  "Switched off": "Вимкнено",
+  "Switched on": "Увімкнено",
+  "First playlist": "Перший плейлист",
+  "Tvheadend server": "Сервер Tvheadend",
+  "Not responding": "Не відповідає"
 });

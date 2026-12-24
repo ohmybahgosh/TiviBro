@@ -1876,6 +1876,17 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .set-help .sh-opts div{padding:6px 14px;border-radius:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .set-help .sh-opts div.on{background:var(--raised);color:var(--text);font-weight:700}
 .set-help .sh-opts div.on::after{content:'  ✓';color:var(--ok)}
+/* A row's parts as pills (settings.js playlistChips): in use with a dot, the end date coloured by how near it is, the kind. */
+.opt .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt .chip{display:inline-flex;align-items:center;font-size:19px;line-height:1.3;padding:3px 12px;border-radius:999px;background:rgba(127,140,170,.16);color:var(--text);white-space:nowrap}
+.opt .chip.c-ok,.opt .chip.c-bad{gap:8px}
+.opt .chip.c-ok::before,.opt .chip.c-bad::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.opt .chip.c-bad::before{background:var(--air)}
+.opt .chip.c-ok{background:rgba(61,220,151,.16)}
+.opt .chip.c-bad{background:rgba(229,72,77,.2)}
+.opt .chip.c-warn{background:rgba(242,179,61,.22)}
+.opt .chip.c-when.c-ok::before,.opt .chip.c-when.c-bad::before{display:none}
+.opt .chip.c-info{background:var(--accent-tint);color:var(--accent-text)}
 /* The note of the option in use (settings.js noted), under it. */
 .set-help .sh-opts .sh-note{display:block;padding:6px 14px 10px;color:var(--text);font-size:.86em;line-height:1.35}
 /* A section's icon before its page's name. */
