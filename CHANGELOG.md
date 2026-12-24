@@ -6,6 +6,7 @@
 
 - **[All] More text follows your language**: after a change of language, the mark on a channel that doesn't play and the bottom line of the app log stayed in the old one.  Button names in **Settings > Remote and buttons** and the seasons on a show's page were in English, and a show's page said **Show** as on a button.
 - **[All] A Trakt list on My media keeps the name it was given**: a list called Home or Favorites was translated.
+- **[All] A Tvheadend server that doesn't answer says so**: "The server refused the connection.  Check the address and port." instead of "The server returned an error (... ECONNREFUSED ...)".
 
 ## 0.6.0 (alpha 374, 2026-12-24)
 

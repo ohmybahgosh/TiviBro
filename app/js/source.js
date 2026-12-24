@@ -368,7 +368,9 @@ var Source = (function () {
       : (Net.state === 'off' ? 'Could not reach the server.  The network helper is not running, so this only works if the provider allows app requests (CORS).  Run the connection test for details.'
         : 'Could not reach the server, or it does not allow app requests.  Set Settings > Playback > Connection to Automatic, or run the connection test.');
     if (e.kind === 'http') {
-      if (/^helper: /.test(e.message)) {
+      /* The helper couldn't connect: its own message ("helper: ..."), or a server's helper route that names the
+         system error (a Tvheadend server that nothing answers on: "connect ECONNREFUSED"). */
+      if (/^helper: /.test(e.message) || /\bE(CONNREFUSED|NOTFOUND|AI_AGAIN|TIMEDOUT|CONNRESET|HOSTUNREACH|NETUNREACH)\b/.test(e.message)) {
         var m = e.message;
         if (/ENOTFOUND|EAI_AGAIN/.test(m)) return 'The server name could not be found (DNS).  Check the address.';
         if (/ECONNREFUSED/.test(m)) return 'The server refused the connection.  Check the address and port.';

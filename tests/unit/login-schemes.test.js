@@ -23,6 +23,9 @@ const S = ctx.Source;
 
 const f = S.friendly(Object.assign(new Error(EPROTO), { kind: 'http', via: 'helper' }));
 ok('a plain http port asked for https is not called a certificate problem', !/certificate/i.test(f) && /doesn't use https/.test(f), f);
+// A Tvheadend server nothing answers on (issue #525): the helper route names the system error, not "returned an error".
+const refused = S.friendly(Object.assign(new Error('The Tvheadend server: connect ECONNREFUSED 192.168.1.20:9981'), { kind: 'http' }));
+ok('a refused Tvheadend connection says to check the address and port', /refused the connection.*address and port/.test(refused) && !/returned an error/.test(refused), refused);
 ok('a real certificate error still says certificate', /certificate/.test(S.friendly(Object.assign(new Error('helper: CERT_HAS_EXPIRED'), { kind: 'http', via: 'helper' }))));
 
 function tryWith(server) {
