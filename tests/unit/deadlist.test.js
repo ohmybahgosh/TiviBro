@@ -96,7 +96,7 @@ function load(pl) {
   const src = fs.readFileSync(path.join(__dirname, '../../app/js/player.js'), 'utf8');
   ok('player.js counts every failed live try once', /cur\.live && !cur\.timeshift && !cur\.deadCounted && window\.DeadList/.test(src) && /DeadList\.failed\(cur\.ch, cur\.origUrl \|\| cur\.url, cur\.lastHttp \|\| 0\)/.test(src));
   const views = fs.readFileSync(path.join(__dirname, '../../app/js/views.js'), 'utf8');
-  ok('the channel lists and the guide draw the mark', (views.match(/'deadtag', T\('didn\\'t play the last 2 times'\)\)/g) || []).length === 2);
+  ok('the channel lists and the guide draw the mark', (views.match(/DeadList\.marked\(c\) \? T\('didn\\'t play the last 2 times'\) : ''/g) || []).length === 2 && /row\._d\.textContent = dead/.test(views) && /r\.dEl\.textContent = dead/.test(views));
   const phone = fs.readFileSync(path.join(__dirname, '../../app/js/phone.js'), 'utf8');
   ok('the phone app gets it in the channel list and the guide', /x\.dead = 1/.test(phone) && /row\.dead = 1/.test(phone));
 }

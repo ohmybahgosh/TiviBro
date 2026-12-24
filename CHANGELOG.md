@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] More text follows your language**: after a change of language, the mark on a channel that doesn't play and the bottom line of the app log stayed in the old one.  Button names in **Settings > Remote and buttons** were in English, and a show's page said **Show** as on a button.
+
 ## 0.6.0 (alpha 374, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.

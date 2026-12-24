@@ -320,7 +320,7 @@ var Views = (function () {
       row._p.appendChild(row._pi);
       box.appendChild(row._n); box.appendChild(row._s); box.appendChild(row._p);
       row._t = U.el('span', 'tag'); row._q = U.el('span', 'qtag');
-      row._d = U.el('span', 'deadtag', T('didn\'t play the last 2 times')); row._d.style.display = 'none';
+      row._d = U.el('span', 'deadtag'); row._d.style.display = 'none';
       row._r = U.el('span', 'rwhen'); row._r.style.display = 'none';
       row.appendChild(row._num); row.appendChild(row._img); row.appendChild(box); row.appendChild(row._d); row.appendChild(row._r); row.appendChild(row._q); row.appendChild(row._t);
       row.appendChild(U.el('span', 'vbox'));
@@ -348,8 +348,8 @@ var Views = (function () {
     var qt = L.versionTag(c);
     if (row._qt !== qt) { row._qt = qt; row._q.textContent = qt; row._q.style.display = qt ? '' : 'none'; }
     // Its last tries failed while other channels play (issue #37); gone once it plays again.
-    var dead = typeof DeadList !== 'undefined' && DeadList.marked(c);
-    if (row._dd !== dead) { row._dd = dead; row._d.style.display = dead ? '' : 'none'; }
+    var dead = typeof DeadList !== 'undefined' && DeadList.marked(c) ? T('didn\'t play the last 2 times') : '';     // the text, not a yes: the row outlives a change of language
+    if (row._dd !== dead) { row._dd = dead; row._d.textContent = dead; row._d.style.display = dead ? '' : 'none'; }
     // In Recent on the Channels screen: when it was last watched, and Pinned (its time this week is in the info beside).
     var inRecent = this === chansVL && curGroup === L.RECENT, ri = inRecent ? L.recentInfo(c.k) : null;
     var rw = ri ? (playing && playing.k === c.k ? T('Watching now') : agoText(ri.at)) : '';
@@ -4538,7 +4538,7 @@ var Guide = (function () {
       ch.appendChild(U.el('span', 'num'));
       var img = U.el('img', 'logo'); img.decoding = 'async'; img.onerror = function () { Views.logoFailed(this, this._c); }; img.onload = function () { Views.keepLogo(this.src); }; ch.appendChild(img);
       ch.appendChild(U.el('span', 'n'));
-      var chips = U.el('span', 'gchips'), cuEl = U.el('span', 'cu'), qEl = U.el('span', 'qtag'), dEl = U.el('span', 'deadtag', T('didn\'t play the last 2 times'));
+      var chips = U.el('span', 'gchips'), cuEl = U.el('span', 'cu'), qEl = U.el('span', 'qtag'), dEl = U.el('span', 'deadtag');
       dEl.style.display = 'none';
       chips.appendChild(cuEl); chips.appendChild(qEl); chips.appendChild(dEl); ch.appendChild(chips);
       ch.appendChild(U.el('span', 'vbox'));
@@ -4857,7 +4857,7 @@ var Guide = (function () {
     r.el.classList.toggle('vis', !!vis);
     r.el.classList.toggle('vis-off', !!vis && !vis.on[c.k]);
     var lg = Views.logoOf(c), cuMark = c.arch && Store.settings.showCatchupMark !== false;
-    var qt = L.versionTag(c), dead = typeof DeadList !== 'undefined' && DeadList.marked(c);
+    var qt = L.versionTag(c), dead = typeof DeadList !== 'undefined' && DeadList.marked(c) ? T('didn\'t play the last 2 times') : '';     // the text, so head changes with the language
     var head = (Store.settings.showNumbers ? c.num : '') + '|' + L.name(c) + '|' + (cuMark ? c.arch : '') + '|' + qt + '|' + dead;
     if (r.head !== head) {
       r.head = head;
@@ -4868,6 +4868,7 @@ var Guide = (function () {
       r.cuEl.style.display = cuMark ? '' : 'none';
       r.qEl.textContent = qt;
       r.qEl.style.display = qt ? '' : 'none';
+      r.dEl.textContent = dead;
       r.dEl.style.display = dead ? '' : 'none';         // not playing lately (issue #37)
     }
     r.img._c = c;

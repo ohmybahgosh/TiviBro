@@ -4,14 +4,14 @@
 var Diag = (function () {
   'use strict';
   var $ = U.$;
-  var box = null, pre = null, title = null, lines = [], top = 0, VIS = 24, prevHandler = null, busy = false;
+  var box = null, pre = null, title = null, hint = null, lines = [], top = 0, VIS = 24, prevHandler = null, busy = false;
 
   function ensure() {
     if (box) return;
     box = U.el('div', 'diag hidden');
     title = U.el('div', 'diag-title');
     pre = U.el('div', 'diag-body');
-    var hint = U.el('div', 'diag-hint', I18n.t('Up and down scroll    Channel +/− page    Back closes'));
+    hint = U.el('div', 'diag-hint');
     box.appendChild(title); box.appendChild(pre); box.appendChild(hint);
     document.body.appendChild(box);
   }
@@ -26,6 +26,7 @@ var Diag = (function () {
   function show(t, ls, onRerun) {
     ensure();
     title.textContent = t;
+    hint.textContent = I18n.t('Up and down scroll    Channel +/− page    Back closes');      // each time: the language may have changed since
     lines = ls; top = Math.max(0, ls.length - VIS);
     box.classList.remove('hidden');
     draw();
