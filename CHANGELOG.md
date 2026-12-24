@@ -4,31 +4,24 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] TiviBro speaks Finnish.**  The TV app, the web editor and the phone app are all translated.  A TV, box, phone or browser set to Finnish gets it by itself, and **Settings > Language** (Suomi) picks it on any other.
-
-- **[All] Finnish as an audio and subtitle language**: pick it in **Settings > Audio and subtitles**, for the sound, for subtitles that turn on by themselves and for OpenSubtitles.  Sports then puts Finnish channels first, and a movie on a Finnish channel is found by its Finnish title.
-
-- **[All] More of TiviBro speaks your language**: the buffer meter, the cast and director on a movie's page, and menu lines with a channel's or group's name in them (**Remove from**, **Switch to**, **Remind me**) stayed English.  So did **Movies on now** with nothing on, the headings in **My media**, **Movies** and **Shows**, the board that arranges their shelves, a show's page, and in most languages the first set-up screen (**Username**, **Connect**, **Test connection**).
-
-- **[Phone app] More of it speaks your language**: saving and restoring a file, finding a category, an update downloading, the cast of a movie, and what the TV answers about pairing, volume and turning off.
-
-- **[Phone app] Long words fit the buttons on the home screen** instead of being cut in the middle, as in Finnish and German.
-
-- **[Phone app] The home screen's buttons open the right tab in every language**: Guide, Sports, Movies and Shows, My media and Settings opened the Remote unless the phone was in English.
-
-- **[All] A language picked from the phone app or the web editor shows on the TV right away**: it was saved, but the TV kept the old one until TiviBro started again.
-
-- **[All] About 1,400 more texts in every language**: menu lines, notices and lines put together from pieces that stayed in English, like **Block channel**, **Up to date** and **Reloading the playlist**.  The check that finds texts to translate couldn't see them, and now asks every language for them.
-
-- **[Website] tivibro.app in Finnish**, and it says 15 languages.
-
-- **[Android TV] 5.1 and 7.1 sound is loud enough on a box**: mixed down to stereo, a movie's voices came out about 11 dB down, so a 5.1 Opus movie from Plex sounded silent on the onn 4K Pro.
-
-## 0.6.0 (alpha 373, 2026-12-24)
+## 0.6.0 (alpha 374, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 373
+### New in alpha 374
+
+- **[All] TiviBro speaks Finnish.**  The TV app, the web editor and the phone app are all translated.  A TV, box, phone or browser set to Finnish gets it by itself, and **Settings > Language** (Suomi) picks it on any other.
+- **[All] Finnish as an audio and subtitle language**: pick it in **Settings > Audio and subtitles**, for the sound, for subtitles that turn on by themselves and for OpenSubtitles.  Sports then puts Finnish channels first, and a movie on a Finnish channel is found by its Finnish title.
+- **[All] More of TiviBro speaks your language**: the buffer meter, the cast and director on a movie's page, and menu lines with a channel's or group's name in them (**Remove from**, **Switch to**, **Remind me**) stayed English.  So did **Movies on now** with nothing on, the headings in **My media**, **Movies** and **Shows**, the board that arranges their shelves, a show's page, and in most languages the first set-up screen (**Username**, **Connect**, **Test connection**).
+- **[Phone app] More of it speaks your language**: saving and restoring a file, finding a category, an update downloading, the cast of a movie, and what the TV answers about pairing, volume and turning off.
+- **[Phone app] Long words fit the buttons on the home screen** instead of being cut in the middle, as in Finnish and German.
+- **[Phone app] The home screen's buttons open the right tab in every language**: Guide, Sports, Movies and Shows, My media and Settings opened the Remote unless the phone was in English.
+- **[All] A language picked from the phone app or the web editor shows on the TV right away**: it was saved, but the TV kept the old one until TiviBro started again.
+- **[All] About 1,400 more texts in every language**: menu lines, notices and lines put together from pieces that stayed in English, like **Block channel**, **Up to date** and **Reloading the playlist**.  The check that finds texts to translate couldn't see them, and now asks every language for them.
+- **[Website] tivibro.app in Finnish**, and it says 15 languages.
+- **[Android TV] 5.1 and 7.1 sound is loud enough on a box**: mixed down to stereo, a movie's voices came out about 11 dB down, so a 5.1 Opus movie from Plex sounded silent on the onn 4K Pro.
+
+### In alpha 373
 
 - **[Phone app] Search on the home screen**: one box finds channels, what's on now and later, and your provider's movies and shows.  It's also at the top of the TV's screen in the app.
 - **[Phone app] A cleaner look**: every icon in one soft grey, sitting on its button without a coloured square behind it (red stays for Record and live, the accent for what's on).  The home screen has the Remote across the card and two even rows of shortcuts, the eighth **More** when there are others; the Quick Settings tile is ticked in the TV's ⋮ menu; **Home** joins the bar at the bottom.
