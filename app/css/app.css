@@ -2645,7 +2645,16 @@ body.pal-light .media-fade{background:linear-gradient(90deg,rgba(11,14,26,.92) 0
 body.pal-light .gd-badge.kind.k-m,body.pal-light .gd-badge.kind.k-s,body.pal-light .gd-badge.kind.k-n,body.pal-light .gd-badge.kind.k-c,body.pal-light .gd-badge.kind.k-d{color:var(--text)}
 body.pal-light .gd-badge.kind.k-m{box-shadow:inset 4px 0 0 var(--k-m)}body.pal-light .gd-badge.kind.k-s{box-shadow:inset 4px 0 0 var(--k-s)}body.pal-light .gd-badge.kind.k-n{box-shadow:inset 4px 0 0 var(--k-n)}body.pal-light .gd-badge.kind.k-c{box-shadow:inset 4px 0 0 var(--k-c)}body.pal-light .gd-badge.kind.k-d{box-shadow:inset 4px 0 0 var(--k-d)}
 body.pal-light .gch::before{background:rgba(0,0,0,.035)}
-body.pal-light .grow.sel .gch::before{background:var(--raised)}
+body.pal-light .grow.sel .gch::before{background:var(--accent-tint);box-shadow:inset 4px 0 0 var(--accent)}
+/* A light theme's highlights: on a pale ground the dark themes' raised grey (and white edges) all but vanish on a
+   bright TV picture, so what's picked or remembered takes the accent instead (a tint with an accent edge), and the
+   focused tile an accent border. */
+body.pal-light .set-nav div.on{background:var(--accent-tint);color:var(--accent-text);font-weight:600;box-shadow:inset 4px 0 0 var(--accent)}
+body.pal-light .set-nav.active div.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+body.pal-light .set-help .sh-opts div.on{background:var(--accent-tint);color:var(--accent-text)}
+body.pal-light .opt.focus,body.pal-light .field.focus{background:var(--accent-tint)}
+body.pal-light .set-home .focus{background:var(--accent-tint);border-color:var(--accent);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+body.pal-light .welcome-opt.focus,body.pal-light .rs-card.focus{background:var(--accent-tint)}
 body.pal-light .gp .gfill::before{background:rgba(0,0,0,.05)}
 body.pal-light .set-body .opt{border-bottom-color:rgba(0,0,0,.06)}
 body.pal-light .set-body .opt.k-choice,body.pal-light .set-body .opt.k-toggle,body.pal-light .set-body .opt.k-page,body.pal-light .set-body .opt.k-action{background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.06)}

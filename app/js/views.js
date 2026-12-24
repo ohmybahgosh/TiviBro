@@ -619,7 +619,8 @@ var Views = (function () {
     root.setProperty('--accent-text', pal ? pal.accentText : U.luminance(acc) < 0.12 ? U.mix(acc, '#ffffff', 0.45) : acc);
     // The accent, see-through, behind an icon or a chosen row (older TVs' browsers know no colour-mix()).
     var am = /^#?([0-9a-f]{6})$/i.exec(acc), an = am ? parseInt(am[1], 16) : 0x5b8cff;
-    root.setProperty('--accent-tint', 'rgba(' + (an >> 16 & 255) + ',' + (an >> 8 & 255) + ',' + (an & 255) + ',.16)');
+    // Stronger on a light theme: there it marks what's picked (app.css body.pal-light), and a faint tint washes out on a bright picture.
+    root.setProperty('--accent-tint', 'rgba(' + (an >> 16 & 255) + ',' + (an >> 8 & 255) + ',' + (an & 255) + ',' + (light ? '.24' : '.16') + ')');
     // The guide's category colours (movies, sports, news, kids, documentaries) from the theme, apart from its accent.
     kindColours(pal, acc).forEach(function (c, i) {
       root.setProperty('--k-' + 'msncd'.charAt(i), c);

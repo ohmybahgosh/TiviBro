@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] On light themes, what's picked shows in the theme's colour**: the focused tile on the Settings home, the section you're in, the focused setting, the chosen option and the guide's channel row were a pale grey that washed out on a bright TV picture.  They now take the theme's accent, a little stronger.
+
 ## 0.6.0 (alpha 372, 2026-12-23)
 
 Pre-release: expect rough edges, and keep a backup before installing.
