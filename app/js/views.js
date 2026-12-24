@@ -570,22 +570,24 @@ var Views = (function () {
   function contrast(a, b) { var A = U.luminance(a), B = U.luminance(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); }
   /* fg moved toward white (or black, on a light ground) in small steps until it reads at least min against every
      colour in bgs, so a theme's faint text never goes under what a TV across the room needs. */
-  function legible(fg, bgs, min, to) {
-    var c = fg;
-    for (var t = 0.05; t <= 1.001 && bgs.some(function (b) { return contrast(c, b) < min; }); t += 0.05) c = U.mix(fg, to, t);
+  function legible(fg, bgs, min, to, lc) {
+    var c = fg, weak = function (b) { return contrast(c, b) < min || (lc && Math.abs(U.apca(c, b)) < lc); };
+    for (var t = 0.05; t <= 1.001 && bgs.some(weak); t += 0.05) c = U.mix(fg, to, t);
     return c;
   }
   /* Every theme's text kept readable: the main text at 7:1 on its cards, secondary text at 4.5:1, the faintest
      (times, counts) at 3.2:1, and the accent as text at 4.5:1 on the ground and the cards.  Light themes: 14, 9, 7
-     and 6. */
+     and 6.  Also APCA lightness contrast 75, 58, 42 and 55 for each. */
   function legiblePal(p) {
     var light = U.luminance(p.ink) > 0.5, to = light ? '#000000' : '#ffffff', grounds = [p.ink, p.panel];
     /* A light theme asks for more: a bright TV picture washes pale greys out from the sofa (seen on the C2 with
        Paper, where the second lines and the unselected rows nearly vanished), so its greys are made darker. */
-    p.text = legible(p.text, [p.panel, p.raised], light ? 14 : 7, to);
-    p.muted = legible(p.muted, [p.panel, p.raised], light ? 9 : 4.5, to);
-    p.dim = legible(p.dim, grounds, light ? 7 : 3.2, to);
-    p.accentText = legible(light ? (U.luminance(p.accent) > 0.3 ? U.mix(p.accent, '#000000', 0.35) : p.accent) : p.accent, grounds, light ? 6 : 4.5, to);
+    /* And each by how the eye sees it (APCA, the last number): by the ratio alone a red accent as text, or grey
+       channel numbers, passed and still read faintly on a dark ground (the theme audit, Dec 24). */
+    p.text = legible(p.text, [p.panel, p.raised], light ? 14 : 7, to, 75);
+    p.muted = legible(p.muted, [p.panel, p.raised], light ? 9 : 4.5, to, 58);
+    p.dim = legible(p.dim, grounds, light ? 7 : 3.2, to, 36);
+    p.accentText = legible(light ? (U.luminance(p.accent) > 0.3 ? U.mix(p.accent, '#000000', 0.35) : p.accent) : p.accent, grounds, light ? 6 : 4.5, to, 48);
     return p;
   }
   // Text size as a scale (app.css --tz): Large and Extra large make every list and the info bar bigger by this much.
@@ -613,7 +615,7 @@ var Views = (function () {
     document.body.classList.toggle('pal-light', light);
     if (light !== wasLight && chansVL) logosChanged();             // the default logos switch between white and colour
     // The accent as text over the video or a backdrop (always dark), whatever the theme.
-    var onDark = function (c) { return U.luminance(c) < 0.25 ? U.mix(c, '#ffffff', 0.45) : c; };
+    var onDark = function (c) { return legible(c, ['#0b0e1a', '#141a2e'], 4.5, '#ffffff', 55); };
     root.setProperty('--accent-on-dark', onDark(acc));
     root.setProperty('--accent2-on-dark', onDark(pal ? pal.accent2 : '#33e1ff'));
     root.setProperty('--accent-text', pal ? pal.accentText : U.luminance(acc) < 0.12 ? U.mix(acc, '#ffffff', 0.45) : acc);
@@ -651,6 +653,19 @@ var Views = (function () {
     if (s.screenEdge === 'a' || s.screenEdge === 'b') he.add('edge-' + s.screenEdge);
     if (!pal && s.theme && s.theme !== 'dark') b.add('theme-' + s.theme);
     b.toggle('pal', !!pal);
+    /* Your own mix (a background and an accent, no theme): its greys and the accent as text kept readable the same
+       way as a theme's (legiblePal), from the colours its background gives the page. */
+    var bs = document.body.style;
+    ['text', 'muted', 'dim'].forEach(function (k) { bs.removeProperty('--' + k); });
+    if (!pal) {
+      var cs = getComputedStyle(document.body), own = { accent: acc };
+      ['ink', 'panel', 'raised', 'text', 'muted', 'dim'].forEach(function (k) { own[k] = cs.getPropertyValue('--' + k).trim(); });
+      if (['ink', 'panel', 'raised', 'text', 'muted', 'dim'].every(function (k) { return /^#[0-9a-f]{3,6}$/i.test(own[k]); })) {
+        legiblePal(own);
+        ['text', 'muted', 'dim'].forEach(function (k) { bs.setProperty('--' + k, own[k]); });
+        root.setProperty('--accent-text', own.accentText);
+      }
+    }
     b.toggle('pal-terminal', s.palette === 'terminal');
     b.toggle('focus-ring', s.focusStyle === 'ring' || (!pal && s.theme === 'contrast'));
     if (s.textSize === 's' || TEXT_SCALE[s.textSize]) b.add('ts-' + s.textSize);

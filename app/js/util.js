@@ -315,10 +315,26 @@ var U = (function () {
     var ch = [0, 2, 4].map(function (i) { var c = parseInt(x.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
     return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
   }
-  // Dark text on light accents, white on dark ones: whichever has more contrast.
+  /* How well text reads on a background, the way the eye sees it: APCA's lightness contrast (0.0.98G), about
+     -108 to 106, negative for light text on dark.  Unlike the WCAG ratio it doesn't call black on a strong red
+     the better choice: it is, by the ratio, yet white reads far better there from the sofa. */
+  function apcaY(hex) {
+    var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || ''); if (!m) return 0.2;
+    var x = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+    var c = [0, 2, 4].map(function (i) { return Math.pow(parseInt(x.substr(i, 2), 16) / 255, 2.4); });
+    var y = 0.2126729 * c[0] + 0.7151522 * c[1] + 0.072175 * c[2];
+    return y < 0.022 ? y + Math.pow(0.022 - y, 1.414) : y;
+  }
+  function apca(text, bg) {
+    var t = apcaY(text), b = apcaY(bg), s;
+    if (Math.abs(b - t) < 0.0005) return 0;
+    if (b > t) { s = (Math.pow(b, 0.56) - Math.pow(t, 0.57)) * 1.14; return s < 0.1 ? 0 : (s - 0.027) * 100; }
+    s = (Math.pow(b, 0.65) - Math.pow(t, 0.62)) * 1.14; return s > -0.1 ? 0 : (s + 0.027) * 100;
+  }
+  /* The text colour on an accent: white where it reads clearly better (APCA, by 10 or more: a strong red or blue),
+     else dark (yellows, greens, pastels and oranges, where the two come out about even). */
   function onColor(hex) {
-    var L = luminance(hex), dark = (L + 0.05) / (0.0047 + 0.05), light = 1.05 / (L + 0.05);
-    return dark >= light ? { fg: '#0b0e1a', dim: 'rgba(11,14,26,.7)' } : { fg: '#ffffff', dim: 'rgba(255,255,255,.78)' };
+    return Math.abs(apca('#ffffff', hex)) >= Math.abs(apca('#0b0e1a', hex)) + 10 ? { fg: '#ffffff', dim: 'rgba(255,255,255,.9)' } : { fg: '#0b0e1a', dim: 'rgba(11,14,26,.82)' };
   }
   function mix(a, b, t) {
     var h = function (x) { x = x.replace('#', ''); if (x.length === 3) x = x.replace(/./g, '$&$&'); return [0, 2, 4].map(function (i) { return parseInt(x.substr(i, 2), 16); }); };
@@ -357,7 +373,7 @@ var U = (function () {
   }
   return {
     watchedFrac: watchedFrac, isWatchedAt: isWatchedAt, tvdbCredit: tvdbCredit,
-    lines: lines, sdh: sdh, notice: notice, hsl: hsl, luminance: luminance, onColor: onColor, mix: mix,
+    lines: lines, sdh: sdh, notice: notice, hsl: hsl, luminance: luminance, apca: apca, onColor: onColor, mix: mix,
     runtime: runtime, secretShape: secretShape, KEY: KEY, $: $, el: el, clamp: clamp, debounce: debounce, hhmm: hhmm, day: day, dateShort: dateShort, tvLocale: tvLocale, LANGS: LANGS, lang: lang, hash: hash,
     b64utf8: b64utf8, request: request, readJSON: readJSON, httpSays: httpSays, getJSON: getJSON, getText: getText, toast: toast, toastHide: toastHide, undoNow: undoNow, idle: idle, pad: pad, loc: loc };
 })();

@@ -18,8 +18,8 @@ val Panel = Color(0xFF141A2E)
 val Panel2 = Color(0xFF1D2540)
 val Line = Color(0xFF2A3352)
 val Accent = Color(0xFF5B8CFF)
-/** Text and icons on an Accent background (the TV's --on-accent). */
-val OnAccent = Ink
+/** Text and icons on an Accent background (the TV's --on-accent): white, which reads better on this blue (APCA). */
+val OnAccent = Color.White
 val Accent2 = Color(0xFF33E1FF)
 val TextHi = Color(0xFFE8ECF8)
 val Muted = Color(0xFF8F9BBF)

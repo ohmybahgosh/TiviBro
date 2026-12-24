@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Easier to read on every theme**: the highlighted row on a red or blue theme has white text instead of black (Tube Red, Crimson, Synthwave, Graphite, GitHub Dark, Solarized Dark, Mint, and your own mix with the standard blue), the faint greys (channel numbers, times) and text in the theme's colour are a little brighter where they read faintly, and titles and cast lines over a movie's picture stay clear on every theme.
+- **[Phone app] White text on the blue buttons**, as on the TV.
+
 ## 0.6.0 (alpha 375, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.

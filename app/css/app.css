@@ -8,7 +8,7 @@
   --ink:#0b0e1a; --panel:#141a2e; --raised:#1d2540; --line:#2a3352;
   --text:#e8ecf8; --muted:#8f9bbf; --dim:#5e6886;
   --k-m:#b48cff; --k-s:#3ddc97; --k-n:#f2b33d; --k-c:#ff7eb6; --k-d:#33c9e1;
-  --accent:#5b8cff; --accent2:#33e1ff; --on-accent:#0b0e1a; --on-accent-dim:rgba(11,14,26,.7); --accent-text:#5b8cff; --warn:#f2b33d; --air:#e5484d; --ok:#3ddc97;
+  --accent:#5b8cff; --accent2:#33e1ff; --on-accent:#0b0e1a; --on-accent-dim:rgba(11,14,26,.82); --accent-text:#5b8cff; --warn:#f2b33d; --air:#e5484d; --ok:#3ddc97;
   --row:76px; --grow:80px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -209,7 +209,7 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 /* Info pressed again on a live channel: what's on, in full (discussion #36) */
 .osd-more{display:none;margin-top:14px;max-width:1500px}
 .osd.more .osd-more{display:block}
-.osd-more .om-meta{font-size:22px;color:var(--accent);margin-bottom:6px}
+.osd-more .om-meta{font-size:22px;color:var(--accent-on-dark);margin-bottom:6px}
 .osd-more .om-desc{font-size:24px;line-height:1.4;color:var(--text);opacity:.9;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 /* The quick actions under the full panel (views.js osdActs): slim pills outlined like the Up next card, the lit one
    filled.  They take the place of the button hints, all but "▼ Recent channels" at the end of the row. */
@@ -309,7 +309,7 @@ body:not(.full) .zap-sides{display:none}
 /* Now, as TiviMate draws it: one thin, soft line over the programmes, the whole height of the guide, from a
    small dot on the time bar.  Thin and a little see-through, so crossing a title doesn't distract. */
 .gnow{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);opacity:.8;z-index:3;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-.gnowh{position:absolute;bottom:2px;transform:translateX(-50%);padding:0 9px;border-radius:999px;background:var(--ink);border:2px solid var(--accent);color:var(--accent);box-shadow:0 0 0 2px var(--ink);font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.4;top:auto!important;z-index:2;white-space:nowrap}
+.gnowh{position:absolute;bottom:2px;transform:translateX(-50%);padding:0 9px;border-radius:999px;background:var(--ink);border:2px solid var(--accent);color:var(--accent-text);box-shadow:0 0 0 2px var(--ink);font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.4;top:auto!important;z-index:2;white-space:nowrap}
 /* What's on now stands out from the rest of the row: its name bold, the programmes still to come a little quieter. */
 .gp.now .gt{font-weight:700}
 .gp:not(.now):not(.past):not(.focus) .gt{opacity:.8}
@@ -938,7 +938,7 @@ body.nav-hidden .hints{padding-left:56px}
 .qico{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .qico .fill{fill:currentColor}
 .qtag{flex:none;font-size:15px;font-weight:700;letter-spacing:.04em;line-height:1;padding:4px 7px;border:1.5px solid rgba(255,255,255,.28);border-radius:6px;color:var(--muted)}
-.row.sel .qtag,.grow.sel .qtag{border-color:currentColor;color:inherit;opacity:.75}
+.row.sel .qtag,.grow.sel .qtag{border-color:currentColor;color:inherit;opacity:.9}
 .gch{gap:12px}
 .gch .n{flex:1;min-width:0}
 /* With channel numbers off, the logo and name start at the cell's left edge (the empty number took ~70px), and a
@@ -1144,7 +1144,7 @@ body.full .epgprog{display:none}
 .edit-join .join-qr{flex:none;margin-right:48px}
 .rep-box{display:flex;align-items:flex-start}
 .rep-txt{flex:1;min-width:0}
-.rep-state{font-size:30px;font-weight:600;color:var(--accent);margin-bottom:6px}
+.rep-state{font-size:30px;font-weight:600;color:var(--accent-text);margin-bottom:6px}
 .rep-title{font-size:24px;color:var(--muted);margin-bottom:22px}
 .rep-reply{font-size:24px;line-height:1.45;white-space:pre-line;max-height:430px;overflow:hidden;margin-top:6px}
 /* A long reply scrolls (Up and Down), with fades where there's more. */
@@ -1273,13 +1273,13 @@ video.mkv-captions-active::cue,video.subs-drawn::cue{color:transparent;backgroun
 /* The text side stays dark well past where the words end (white text over a bright backdrop went unreadable) */
 .media-fade{position:absolute;top:0;right:0;bottom:0;left:-580px;background:linear-gradient(90deg,var(--ink) 0,var(--ink) 38%,rgba(0,0,0,.55) 58%,rgba(0,0,0,0) 80%),linear-gradient(0deg,var(--ink) 0,rgba(0,0,0,0) 40%)}
 .media-hero{position:absolute;left:152px;top:48px;width:780px;height:410px;z-index:1;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7)}
-.media-kicker{font-size:22px;letter-spacing:4px;text-transform:uppercase;color:var(--accent2);margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media-kicker{font-size:22px;letter-spacing:4px;text-transform:uppercase;color:var(--accent2-on-dark);margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-logo{display:block;max-width:600px;max-height:150px;object-fit:contain;object-position:left bottom;margin-bottom:18px}
 .media-title{font-size:62px;line-height:1.16;font-weight:800;margin:-.055em 0 calc(14px - .055em);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .media-facts{font-size:25px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-summary{font-size:24px;line-height:1.38;opacity:.92;margin-top:10px;max-width:740px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tvdb-credit{font-size:17px;color:var(--text-dim,#8e97b5);margin-top:10px;opacity:.85}
-.media-caption{font-size:23px;color:var(--accent-text);margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media-caption{font-size:23px;color:var(--accent-on-dark);margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-language-note{display:block;font-size:18px;color:var(--dim);margin-top:6px}
 /* top + one row (ROW_H 492) + the next shelf's title (~40px) stays above the hint bar (view ends at 1016), so the next shelf's name shows whole */
 .media-shelves{position:absolute;left:152px;right:0;top:476px;bottom:0;overflow:hidden}
@@ -2060,7 +2060,7 @@ body.pal-light .sh-ico{color:var(--muted)}
 .mgr-letters{position:absolute;right:44px;top:120px;bottom:80px;width:56px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
 .mgr-letter{font-size:21px;font-weight:700;color:var(--text);width:40px;height:30px;line-height:30px;text-align:center;border-radius:8px}
 .mgr-letter.none{color:var(--muted);opacity:.35}
-.mgr-letter.cur{color:var(--accent)}
+.mgr-letter.cur{color:var(--accent-text)}
 .mgr-letter.sel{background:var(--accent);color:var(--on-accent)}
 .mgr-pos{position:absolute;right:160px;top:72px;font-size:22px;color:var(--muted)}
 .mgr-empty{top:300px}
@@ -2536,7 +2536,7 @@ body:not(.full) .sp-bug,body.mv-open .sp-bug{display:none}
 .avs-dot{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(0,0,0,.4);transition:left .15s}
 .avs-how{font-size:22px;line-height:1.4;margin-top:18px;color:#ddd}
 .avs-keys{font-size:20px;margin-top:10px;color:#9aa;white-space:pre}
-.avs-note{font-size:20px;min-height:26px;margin-top:8px;color:var(--accent)}
+.avs-note{font-size:20px;min-height:26px;margin-top:8px;color:var(--accent-text)}
 /* Logo library style's preview (settings.js logoPreview): each style's logos on the guide's own background. */
 .logo-prev{margin-top:12px;display:flex;flex-direction:column;gap:4px}
 .lp-line{padding:4px 10px 6px;border-radius:10px;background:var(--panel, rgba(0,0,0,.35));border:2px solid transparent}
@@ -2566,7 +2566,7 @@ body.who-pin .modal{z-index:70}
 .ap-box{width:1520px;max-width:88%;box-sizing:border-box;padding:44px 50px 36px;border-radius:30px;background:var(--panel);border:2px solid var(--line)}
 .ap-title{font-size:40px;font-weight:800}
 .ap-sub{font-size:23px;color:var(--muted);margin-top:8px}
-.ap-head{font-size:18px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent);margin:30px 0 4px}
+.ap-head{font-size:18px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent-text);margin:30px 0 4px}
 .ap-row{display:flex;flex-wrap:wrap;margin:0 -9px}
 .ap-card{box-sizing:border-box;margin:9px;min-height:150px;padding:20px 24px;border-radius:22px;background:var(--raised);border:3px solid transparent;display:flex;flex-direction:column;justify-content:flex-start;cursor:pointer}
 .ap-c1{width:calc(100% - 18px);min-height:96px}.ap-c2{width:calc(50% - 18px)}.ap-c3{width:calc(33.333% - 18px)}.ap-c4{width:calc(25% - 18px)}
@@ -2575,7 +2575,7 @@ body.who-pin .modal{z-index:70}
 .ap-mark{width:52px;height:52px;flex-shrink:0;margin-right:14px;border-radius:14px;color:#0b0e1a;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;background:var(--accent)}
 .ap-top b{font-size:28px;font-weight:800;line-height:1.15}
 .ap-line{font-size:21px;color:var(--text);opacity:.85;line-height:1.35;margin-top:8px}
-.ap-how{font-style:normal;font-size:19px;color:var(--accent);margin-top:6px}
+.ap-how{font-style:normal;font-size:19px;color:var(--accent-text);margin-top:6px}
 .ap-foot{font-size:22px;color:var(--muted);margin-top:24px;white-space:pre-wrap}
 
 /* Channels screen with the groups as a bar over the channels (Settings > Appearance > Channels screen layout,
