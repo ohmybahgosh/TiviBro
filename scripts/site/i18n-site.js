@@ -29,6 +29,7 @@ const LANGS = [
   { code: 'tr', dir: 'tr', flag: '🇹🇷', name: 'Türkçe', english: 'Turkish' },
   { code: 'uk', dir: 'uk', flag: '🇺🇦', name: 'Українська', english: 'Ukrainian' },
   { code: 'hr', dir: 'hr', flag: '🇭🇷', name: 'Hrvatski', english: 'Croatian' },
+  { code: 'fi', dir: 'fi', flag: '🇫🇮', name: 'Suomi', english: 'Finnish' },
   { code: 'hi', dir: 'hi', flag: '🇮🇳', name: 'हिन्दी', english: 'Hindi' },
   { code: 'ar', dir: 'ar', flag: '🇸🇦', name: 'العربية', english: 'Arabic', rtl: true }
 ];

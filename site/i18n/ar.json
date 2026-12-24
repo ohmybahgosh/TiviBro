@@ -6,6 +6,7 @@
  "*Public guides with wrong times left out": "*تم استبعاد الأدلة العامة ذات التوقيت الخاطئ",
  "*USB headphones and speakers": "*سماعات ومكبرات صوت USB",
  "14 languages": "14 لغة",
+ "15 languages": "15 لغة",
  "44 themes": "44 سمة",
  "44 themes, from Tokyo Night to Terminal, or your own mix of background and accent, with true black for OLED. Text size too.": "44 سمة، من Tokyo Night إلى Terminal، أو مزيجك الخاص من الخلفية ولون التمييز، مع الأسود الحقيقي لشاشات OLED. وحجم النص أيضًا.",
  "7-day trial, then a paid licence": "تجربة 7 أيام، ثم ترخيص مدفوع",
@@ -72,6 +73,7 @@
  "<b>Dropbox:</b> sign in from the TiviBro phone app and pick the folder. The TV keeps only the sign-in, never your password.": "<b>Dropbox:</b> سجّل الدخول من تطبيق TiviBro على الهاتف واختر المجلد. يحتفظ التلفاز بتسجيل الدخول فقط، ولا يحتفظ بكلمة المرور أبدًا.",
  "<b>Dropbox</b>, if you add it to My media, is signed in to from the phone app. Dropbox gives TiviBro read-only access to your files (it can't change or delete anything). The lasting sign-in is kept on your TV only, outside backups and problem reports, and never shown in the phone app or the web editor. The TV lists your folders and files with Dropbox and plays them from Dropbox's own short-lived links, which are kept out of the TV's log. Removing the source also asks Dropbox to end that sign-in. You can disconnect TiviBro any time in your Dropbox account's settings, under Connected apps.": "<b>Dropbox</b>، إذا أضفته إلى My media، يتم تسجيل الدخول إليه من تطبيق الهاتف. يمنح Dropbox تطبيق TiviBro صلاحية قراءة ملفاتك فقط (لا يستطيع تغيير أي شيء أو حذفه). يُحفظ تسجيل الدخول الدائم على تلفزيونك فقط، خارج النسخ الاحتياطية وتقارير المشاكل، ولا يظهر أبدًا في تطبيق الهاتف ولا في المحرر على الويب. يعرض التلفزيون مجلداتك وملفاتك عبر Dropbox ويشغّلها من روابط Dropbox المؤقتة، ولا تُكتب هذه الروابط في سجل التلفزيون. وعند حذف المصدر يُطلب أيضًا من Dropbox إنهاء تسجيل الدخول هذا. يمكنك فصل TiviBro في أي وقت من إعدادات حسابك على Dropbox، تحت Connected apps.",
  "<b>Elsewhere</b><span>A paid upgrade</span>": "<b>في تطبيقات أخرى</b><span>ترقية مدفوعة</span>",
+ "<b>English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish, Ukrainian, Croatian, Finnish, Hindi and Arabic</b>, picked from the TV's language.": "<b>الإنجليزية والألمانية والإسبانية والفرنسية والإيطالية والهولندية والبولندية والبرتغالية والروسية والتركية والأوكرانية والكرواتية والفنلندية والهندية والعربية</b>، تُختار حسب لغة التلفزيون.",
  "<b>English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish, Ukrainian, Croatian, Hindi and Arabic</b>, picked from the TV's language.": "<b>الإنجليزية والألمانية والإسبانية والفرنسية والإيطالية والهولندية والبولندية والبرتغالية والروسية والتركية والأوكرانية والكرواتية والهندية والعربية</b>، وتُختار حسب لغة التلفاز.",
  "<b>Events by time</b> lists every upcoming game and fight, soonest first.": "<b>Events by time</b> يعرض كل المباريات والنزالات القادمة، الأقرب أولًا.",
  "<b>Found something?</b> <a href=\"https://github.com/ohmybahgosh/TiviBro/issues/new/choose\">Report it on GitHub</a>, or use <b>Report a problem</b> in TiviBro on the TV.": "<b>وجدت مشكلة؟</b> <a href=\"https://github.com/ohmybahgosh/TiviBro/issues/new/choose\">أبلغ عنها على GitHub</a>، أو استخدم <b>الإبلاغ عن مشكلة</b> في TiviBro على التلفزيون.",
@@ -511,6 +513,7 @@
  "Favorites": "المفضلة",
  "Favorites, your own groups, sorting, renaming": "المفضلة، ومجموعاتك الخاصة، والترتيب، وتغيير الأسماء",
  "Features": "المزايا",
+ "Fifteen languages": "خمس عشرة لغة",
  "Fill in only what's missing, or use one matching style for every channel.": "املأ الناقص فقط، أو استخدم أسلوب مطابقة واحدًا لكل القنوات.",
  "Fills in missing channel logos": "يملأ شعارات القنوات الناقصة",
  "Find a feature": "ابحث عن ميزة",
@@ -1300,6 +1303,8 @@
   "other": "{n} طلب دمج"
  },
  "▲ puts a dot on the progress bar with what's kept and what's recorded marked; move it and press OK to watch from there. ◀ ▶ move back and forth whenever you're behind live, so a Magic Remote works too.": "▲ يضع نقطة على شريط التقدم مع تحديد ما هو محفوظ وما هو مسجّل. حرّكها واضغط OK لتشاهد من هناك. ◀ ▶ تتحرك للأمام والخلف كلما كنت متأخرًا عن البث المباشر، فيعمل Magic Remote أيضًا.",
+ "🇫🇮 Finnish joins 🇺🇸 English, 🇩🇪 German, 🇪🇸 Spanish, 🇫🇷 French, 🇮🇹 Italian, 🇳🇱 Dutch, 🇵🇱 Polish, 🇧🇷 Portuguese, 🇷🇺 Russian, 🇹🇷 Turkish, 🇺🇦 Ukrainian, 🇭🇷 Croatian, 🇮🇳 Hindi and 🇸🇦 Arabic, on the TV, the phone app and the web editor.": "🇫🇮 الفنلندية تنضم إلى 🇺🇸 الإنجليزية و🇩🇪 الألمانية و🇪🇸 الإسبانية و🇫🇷 الفرنسية و🇮🇹 الإيطالية و🇳🇱 الهولندية و🇵🇱 البولندية و🇧🇷 البرتغالية و🇷🇺 الروسية و🇹🇷 التركية و🇺🇦 الأوكرانية و🇭🇷 الكرواتية و🇮🇳 الهندية و🇸🇦 العربية، على التلفزيون وتطبيق الهاتف ومحرر الويب.",
  "🇸🇦 Arabic, 🇮🇳 Hindi, 🇭🇷 Croatian and 🇺🇦 Ukrainian join 🇺🇸 English, 🇩🇪 German, 🇪🇸 Spanish, 🇫🇷 French, 🇮🇹 Italian, 🇳🇱 Dutch, 🇵🇱 Polish, 🇧🇷 Portuguese, 🇷🇺 Russian and 🇹🇷 Turkish, on the TV, the phone app and the web editor.": "🇸🇦 العربية و🇮🇳 الهندية و🇭🇷 الكرواتية و🇺🇦 الأوكرانية تنضم إلى 🇺🇸 الإنجليزية و🇩🇪 الألمانية و🇪🇸 الإسبانية و🇫🇷 الفرنسية و🇮🇹 الإيطالية و🇳🇱 الهولندية و🇵🇱 البولندية و🇧🇷 البرتغالية و🇷🇺 الروسية و🇹🇷 التركية، على التلفزيون وتطبيق الهاتف والمحرّر على الويب.",
+ "🇺🇸 English, 🇩🇪 German, 🇪🇸 🇲🇽 Spanish (Spain's or Latin American), 🇫🇷 French, 🇮🇹 Italian, 🇳🇱 Dutch, 🇵🇱 Polish, 🇧🇷 🇵🇹 Portuguese (Brazil's or Portugal's), 🇷🇺 Russian, 🇹🇷 Turkish, 🇺🇦 Ukrainian, 🇭🇷 Croatian, 🇫🇮 Finnish, 🇮🇳 Hindi and 🇸🇦 Arabic, following the TV's own language. The phone app and web editor too.": "🇺🇸 الإنجليزية، 🇩🇪 الألمانية، 🇪🇸 🇲🇽 الإسبانية (إسبانيا أو أمريكا اللاتينية)، 🇫🇷 الفرنسية، 🇮🇹 الإيطالية، 🇳🇱 الهولندية، 🇵🇱 البولندية، 🇧🇷 🇵🇹 البرتغالية (البرازيل أو البرتغال)، 🇷🇺 الروسية، 🇹🇷 التركية، 🇺🇦 الأوكرانية، 🇭🇷 الكرواتية، 🇫🇮 الفنلندية، 🇮🇳 الهندية و🇸🇦 العربية، حسب لغة التلفزيون نفسه. وكذلك تطبيق الهاتف ومحرر الويب.",
  "🇺🇸 English, 🇩🇪 German, 🇪🇸 🇲🇽 Spanish (Spain's or Latin American), 🇫🇷 French, 🇮🇹 Italian, 🇳🇱 Dutch, 🇵🇱 Polish, 🇧🇷 🇵🇹 Portuguese (Brazil's or Portugal's), 🇷🇺 Russian, 🇹🇷 Turkish, 🇺🇦 Ukrainian, 🇭🇷 Croatian, 🇮🇳 Hindi and 🇸🇦 Arabic, following the TV's own language. The phone app and web editor too.": "🇺🇸 الإنجليزية، 🇩🇪 الألمانية، 🇪🇸 🇲🇽 الإسبانية (إسبانيا أو أمريكا اللاتينية)، 🇫🇷 الفرنسية، 🇮🇹 الإيطالية، 🇳🇱 الهولندية، 🇵🇱 البولندية، 🇧🇷 🇵🇹 البرتغالية (البرازيل أو البرتغال)، 🇷🇺 الروسية، 🇹🇷 التركية، 🇺🇦 الأوكرانية، 🇭🇷 الكرواتية، 🇮🇳 الهندية و🇸🇦 العربية، وفق لغة التلفاز نفسها. وكذلك تطبيق الهاتف ومحرر الويب."
 }

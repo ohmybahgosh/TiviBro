@@ -20,6 +20,8 @@
 
 - **[All] About 1,400 more texts in every language**: menu lines, notices and lines put together from pieces that stayed in English, like **Block channel**, **Up to date** and **Reloading the playlist**.  The check that finds texts to translate couldn't see them, and now asks every language for them.
 
+- **[Website] tivibro.app in Finnish**, and it says 15 languages.
+
 ## 0.6.0 (alpha 373, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.
