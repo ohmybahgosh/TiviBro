@@ -40,6 +40,9 @@ const RULES = [
 // choice(label, sub, values, ['3 hours', '6 hours'], ...): the names of the choices.
 const CHOICE_LABELS = /\bchoice\([^;]*?\],\s*\[((?:\s*(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*,?)+)\]/g;
 
+// noted(choice(...), ['What the first does.', ...]): each option's note (settings.js noted).
+const NOTED = /\bnoted\(choice\([\s\S]*?\}\),\s*\[((?:\s*(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*,?)+)\]\)/g;
+
 // Names and codes that are the same in every language: brands, leagues, formats, a provider's "EN -" prefix.
 const SAME = ['TiviBro', 'YouTube', 'Bolli YouTube', 'Dropbox', 'Google Drive', 'Trakt', 'TMDB  ·', 'Trakt  ·', 'HLS', 'MPEG-TS', 'NBA', 'NFL', 'NHL', 'MLB', 'MLS', 'WNBA', 'EN -'];
 function keep(s) {
@@ -64,6 +67,8 @@ for (const f of files) {
   }
   CHOICE_LABELS.lastIndex = 0; let c;
   while ((c = CHOICE_LABELS.exec(src))) { const lit = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g; let x; while ((x = lit.exec(c[1]))) note(un(x[1], x[2]), f); }
+  NOTED.lastIndex = 0;
+  while ((c = NOTED.exec(src))) { const lit = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g; let x; while ((x = lit.exec(c[1]))) note(un(x[1], x[2]), f); }
   // The side menu's names.
   const tabs = /TAB_LABELS = \{([^}]*)\}/.exec(src);
   if (tabs) tabs[1].replace(/'([^']+)'/g, (a, s) => (/ |^[A-Z]/.test(s) ? note(s, f) : 0));

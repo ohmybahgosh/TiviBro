@@ -1876,6 +1876,8 @@ body.pal-terminal .opt.focus .ol,body.pal-terminal .set-nav.active div.on,body.p
 .set-help .sh-opts div{padding:6px 14px;border-radius:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .set-help .sh-opts div.on{background:var(--raised);color:var(--text);font-weight:700}
 .set-help .sh-opts div.on::after{content:'  ✓';color:var(--ok)}
+/* The note of the option in use (settings.js noted), under it. */
+.set-help .sh-opts .sh-note{display:block;padding:6px 14px 10px;color:var(--text);font-size:.86em;line-height:1.35}
 /* A section's icon before its page's name. */
 .set-nav .nav-title .sh-ico{display:inline-block;vertical-align:middle;width:34px;height:34px;margin:-4px 14px 0 0}
 .set-nav .nav-title span{vertical-align:middle}

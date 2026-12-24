@@ -194,7 +194,12 @@ internal fun ChoiceSheet(r: SetRow, onDismiss: () -> Unit, onChoose: (Int) -> Un
                         if (on) Box(Modifier.size(10.dp).clip(CircleShape).background(Accent))
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(o, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium)
+                    // An option with a note (the buffer profiles): what it does and when to pick it, under its name.
+                    val note = r.notes.getOrNull(n).orEmpty()
+                    Column {
+                        Text(o, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium)
+                        if (note.isNotBlank()) Text(note, color = if (on) TextHi else Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 3.dp))
+                    }
                 }
             }
             Text(tr("Tap one to save it."), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(6.dp, 4.dp))

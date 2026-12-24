@@ -163,6 +163,9 @@ data class SetRow(
     val lit: String = "",
     /** edit-playlist of a playlist sent as a file (ptype "file"): its "tivibro-file:" address, for adding another file to it. */
     val pref: String = "",
+    /** A choice's note for each option (settings.js noted: the buffer profiles, the player engines), shown in its list.
+        Older TVs send none. */
+    val notes: List<String> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject) = SetRow(
@@ -171,6 +174,7 @@ data class SetRow(
             j.optString("phone"), j.optString("sid"), j.optString("epage"), j.optInt("tv") == 1 || j.optBoolean("tv"), j.optString("ptype"),
             j.optString("look"), j.optInt("attn") == 1, j.optString("style"), j.optString("brief"), j.optString("go"), j.optString("tone"),
             j.optInt("move") == 1, j.optBoolean("pending"), j.optString("lit"), j.optString("pref"),
+            j.optJSONArray("notes")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(),
         )
     }
 }

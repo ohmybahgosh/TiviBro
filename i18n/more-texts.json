@@ -1497,6 +1497,7 @@
   "●  All sources",
   "★ Best for this TV",
   "♥ Favorite",
-  "✓  Automatic"
+  "✓  Automatic",
+  "Downloads the guide again right away.  The guide stays as it is until the new one is in."
  ]
 }

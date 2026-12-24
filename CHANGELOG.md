@@ -6,6 +6,10 @@
 
 - **[All] Easier to read on every theme**: the highlighted row on a red or blue theme has white text instead of black (Tube Red, Crimson, Synthwave, Graphite, GitHub Dark, Solarized Dark, Mint, and your own mix with the standard blue), the faint greys (channel numbers, times) and text in the theme's colour are a little brighter where they read faintly, and titles and cast lines over a movie's picture stay clear on every theme.
 - **[Phone app] White text on the blue buttons**, as on the TV.
+- **[All] Each buffer profile says what it does**: **Settings > Playback > Buffer profile** shows the note of the profile in use beside it (how soon it starts, how much it holds, and when to pick it), so Left and Right read each in turn.  Player engine, Stream format, Connection, Memory-safe playback and When a channel stops working have one for each choice too, as does the box's Buffer before playing.
+- **[Phone app] The same notes under each choice** in Settings' lists, and in the web editor.
+- **[All] Settings are easier to find your way around**: Playback has an **Info panel** part (whether it comes up, how long it stays and what it shows) and a **When a channel has trouble** part, instead of one long Switching channels.  Plex and Jellyfin share a heading in Online services, and the update rows in System are under **Update options**.
+- **[All] Help for the settings that had none**: Reload guide, Dim past programmes, the reminder times, caption and subtitle size, Bold subtitles, Background, the clock, channel numbers, Add a profile, the PIN, Reset every button and Clear log.
 
 ## 0.6.0 (alpha 375, 2026-12-24)
 

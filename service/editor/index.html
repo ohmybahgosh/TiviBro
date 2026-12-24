@@ -134,6 +134,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;position
 .srow{display:flex;align-items:center;gap:16px;padding:14px 18px;border-top:1px solid #222a47}
 .scard > .srow:first-child{border-top:0}
 .srow .sl{flex:1;min-width:0} .srow .sl b{display:block;font-weight:500} .srow .sl small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.srow .sl small.snote{color:var(--text);border-left:3px solid var(--accent);padding-left:8px;margin-top:6px}   /* the option in use's note */
 .srow .sv{flex:none;color:var(--muted);text-align:right;max-width:45%;display:flex;align-items:center;gap:6px;justify-content:flex-end}
 .srow.click{cursor:pointer} .srow.click:hover{background:var(--panel2)}
 .srow.k-page .sv::after,.srow.jump .sv::after{content:'';width:8px;height:8px;border-right:2px solid var(--dim);border-top:2px solid var(--dim);transform:rotate(45deg);margin:0 4px 0 6px}
@@ -2098,7 +2099,9 @@ function setRow(r) {
     var sel = document.createElement('select'); sel.setAttribute('aria-label', r.label);
     (r.options || []).forEach(function (o, n) { var op = document.createElement('option'); op.value = n; op.textContent = o; if (n === r.cur) op.selected = true; sel.appendChild(op); });
     sel.onchange = function () { setChange(r, 'choice', { v: +sel.value }); }; v.appendChild(sel);
-  } else if (r.kind === 'cycle') {
+  }
+  // A choice with a note for each option (the buffer profiles): the one in use says what it does, under the row's note.
+  if (r.kind === 'choice' && r.notes && r.notes[r.cur]) { var nt = document.createElement('small'); nt.className = 'snote'; nt.textContent = r.options[r.cur] + ': ' + r.notes[r.cur]; l.appendChild(nt); } else if (r.kind === 'cycle') {
     ['‹', '›'].forEach(function (c, n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = c; b.setAttribute('aria-label', n ? tr('Next') : tr('Previous')); b.onclick = function () { setChange(r, 'cycle', { dir: n ? 1 : -1 }); }; v.appendChild(b); if (!n) { var sp = document.createElement('span'); sp.textContent = r.value || ''; v.appendChild(sp); } });
   } else if (r.kind === 'page') {
     v.textContent = String(r.value || '').replace(/\s*›$/, ''); d.classList.add('click'); d.tabIndex = 0;

@@ -59,8 +59,13 @@ var Settings = (function () {
     out.push(toggle('Open TiviBro when the box turns on', 'Like a TV box\'s own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn\'t yet.',
       function () { return !!s.bootOpen; }, function (v) { s.bootOpen = v; Store.saveSettings(); Platform.setBootOpen(v); if (v && Platform.overlay() === false && !Platform.askOverlay()) U.toast(T('This box has no such setting')); }));
     out.push(head('Buffer'));
-    out.push(choice('Buffer before playing', 'How much video the box keeps ahead.  Larger rides out a shaky connection; smaller starts channels sooner.',
-      ['small', 'normal', 'large'], ['Smaller', 'Normal', 'Larger'], function () { return s.boxBuffer || 'normal'; }, function (v) { s.boxBuffer = v; save(); }));
+    // Each size's numbers are BoxPlayer.kt's load control (normal: ExoPlayer's own defaults).
+    out.push(noted(choice('Buffer before playing', 'How much video the box keeps ahead.  Larger rides out a shaky connection; smaller starts channels sooner.',
+      ['small', 'normal', 'large'], ['Smaller', 'Normal', 'Larger'], function () { return s.boxBuffer || 'normal'; }, function (v) { s.boxBuffer = v; save(); }), [
+      'Starts after about a second and holds up to 30 seconds.  For a wired or fast, steady connection.',
+      'Starts after about 2½ seconds and holds up to 50.  The usual balance of a quick start and a steady picture.',
+      'Starts after about 4 seconds and holds up to 2 minutes.  Fewer freezes on Wi-Fi or a shaky provider.'
+    ]));
     return out;
   }
   // Sections a box leaves out for now (none: recording goes to the box's storage, its USB drives or a share).
@@ -78,7 +83,7 @@ var Settings = (function () {
      own in the list on the left).  Only headings: every row stays where it was, and the phone and the web
      editor show the same headings. */
   var SPLIT = { 'Audio language': 'Sound', 'Subtitles automatically': 'Subtitles', 'Subtitle colour': 'How subtitles look',
-    'Order categories': 'Categories', 'Reload movies and shows now': 'Homes and lists', 'Play the next one automatically': 'While watching',
+    'Order categories': 'Categories', 'Reload movies and shows now': 'New titles', 'Play the next one automatically': 'While watching',
     'Text size': 'Text and panels', 'Channel logos': 'Logos and numbers', 'Show clock': 'Clock and info panel',
     'Arrange Home shelves': 'Shelves', 'Groups in the list': 'Special groups' };
   function split(list) {
@@ -139,6 +144,10 @@ var Settings = (function () {
     return { label: label, sub: sub, value: function () { var i = values.indexOf(get()); return i >= 0 ? labels[i] : String(get()); },
       cycle: function (d) { set(cyc(values, get(), d)); }, values: values, labels: labels, get: get, set: set };
   }
+  /* A choice with a note for each option (the buffer profiles, the player engines): what that one does and when to
+     pick it.  The TV's panel shows the note of the option in use under it, so cycling through them reads each in
+     turn; the phone's list and the web editor show them too (rowData's notes). */
+  function noted(it, notes) { it.notes = notes; return it; }
   function toggle(label, sub, get, set) {
     return { label: label, sub: sub, value: function () { return get() ? 'On' : 'Off'; }, cycle: function () { set(!get()); }, toggle: true, get: get, set: set };
   }
@@ -204,10 +213,19 @@ var Settings = (function () {
     var s = S(), out = [];
     var P = Player.PRESETS;
     out.push(head('Buffering'));          // every page starts under a heading, as the rest do
-    out.push(choice('Buffer profile',
-      'How much video to hold before and during playback.  More buffer means fewer freezes on shaky streams, but channels take a little longer to start.  Automatic learns from each provider: channels start fast where its streams are steady, and with a bigger cushion where they run dry.  A live channel only banks what the provider sends ahead of real time, often 10 to 40 seconds, so the bigger profiles mostly start safer rather than hold more.  Buffer info shows the most a channel has reached.',
+    /* Each profile's note gives its numbers (Player.PRESETS: start, the most held ahead, a freeze recovered after)
+       and when to pick it.  tests/unit/settings-help.test.js keeps the numbers in step with PRESETS. */
+    out.push(noted(choice('Buffer profile',
+      'How much video TiviBro holds before and while it plays.  More means fewer freezes on a shaky stream; less means channels start sooner.  A live channel only banks what the provider sends ahead of real time, often 10 to 40 seconds, so the bigger profiles mostly start safer rather than hold more.  Not sure?  Keep Automatic.  Buffer info shows the most a channel has reached.',
       ['auto', 'low', 'balanced', 'stable', 'max', 'custom'], ['Automatic', P.low.label, P.balanced.label, P.stable.label, P.max.label, 'Custom'],
-      function () { return s.buffer; }, function (v) { s.buffer = v; save(true); Views.pipRestart(); }));
+      function () { return s.buffer; }, function (v) { s.buffer = v; save(true); Views.pipRestart(); }), [
+      'Recommended.  Learns each provider as you watch: a quick start where its streams are steady, a bigger cushion where they run dry.  Nothing to tune.',
+      'Starts in half a second and holds up to 10 seconds, staying close to live.  For a fast, steady connection and lots of channel flipping.  A hiccup is more likely to freeze the picture.',
+      'Starts after 2 seconds and holds up to 30.  A good middle for most homes and providers.',
+      'Starts after 4 seconds and holds up to 45, and waits longer before treating a pause as a freeze.  For Wi-Fi, or a provider that drops now and then.',
+      'Starts after 8 seconds and holds up to 60, with the most reconnect tries.  For a weak connection, or a game you can\'t miss.  Channels take the longest to start.',
+      'Set each number yourself, under Advanced at the bottom of this page: the start-up buffer, read-ahead, what stays behind, freeze detection and reconnect tries.'
+    ]));
     var cur = s.buffer === 'custom' || s.buffer === 'auto' ? null : P[s.buffer];
     if (s.buffer === 'auto' && window.PlayMemo) {
       var known = PlayMemo.summary();
@@ -232,9 +250,13 @@ var Settings = (function () {
       [5, 10, 30, 0], ['5 seconds', '10 seconds', '30 seconds', 'Until pressed again'], function () { return s.meterPeek == null ? 10 : +s.meterPeek; }, function (v) { s.meterPeek = v; save(); }));
     // The player itself: everything here but the box's own rows sits under Advanced (ADV), so the heading is the box's.
     if (onBox()) out.push(head('Player'));
-    out.push(choice('Player engine',
+    out.push(noted(choice('Player engine',
       'Automatic uses the built-in demuxer for fine buffer control and falls back to the TV player when a server blocks it.  TV player uses the least CPU but ignores buffer settings.  One channel can have its own: hold OK on it > Player.',
-      ['auto', 'mse', 'native'], ['Automatic', 'Built-in demuxer', 'TV player'], function () { return s.engine; }, function (v) { s.engine = v; save(); Views.pipRestart(); }));
+      ['auto', 'mse', 'native'], ['Automatic', 'Built-in demuxer', 'TV player'], function () { return s.engine; }, function (v) { s.engine = v; save(); Views.pipRestart(); }), [
+      'Recommended.  The built-in demuxer where it can, the TV player where a server or a stream needs it.',
+      'Always TiviBro\'s own player: the buffer profile, Keep the picture while reconnecting and the buffer meter all work.  A server that blocks it won\'t play.',
+      'The TV\'s own player: the least work for the TV and the widest support, but the buffer profile doesn\'t apply.  Try it when one channel stutters or won\'t start.'
+    ]));
     // Channels with a player of their own (Hold OK on a channel > Player).
     var ownP = Object.keys(Store.edits.engineFor || {});
     if (ownP.length) out.push(action('Channels with their own player', ownP.slice(0, 4).map(function (k) { var c = L.find(k); return c ? L.name(c) + ': ' + (Store.edits.engineFor[k] === 'native' ? T('TV player') : T('Built-in demuxer')) : ''; }).filter(Boolean).join(',  ') + (ownP.length > 4 ? '  …' : ''), function () {
@@ -251,17 +273,23 @@ var Settings = (function () {
     if (onBox() && typeof BoxApp !== 'undefined' && BoxApp.homeCan()) out.push(toggle('Rows on the box\'s home screen', 'Movies and episodes you\'re part-way through in the box\'s Continue watching, and your Favorites in a row of their own on Android TV\'s home screen.',
       function () { return s.boxHome !== false; }, function (v) { s.boxHome = v; save(); BoxApp.sendHome(); }));
     if (onBox() && Platform.box && s.boxPlayer) out.push(page('The box\'s player', 'Frame rate, surround sound, tunneled playback, decoders and buffer, for the box\'s own player.', 'The box\'s player', boxPlayerPage, function () { return boxRate() === 'off' ? T('Frame rate off') : T('Frame rate on'); }));
-    if (Store.playlist.type === 'xtream') out.push(choice('Stream format', 'MPEG-TS usually switches channels faster.  HLS copes better with a weak connection.  One channel can have its own: hold OK on it > Stream format.',
-      ['ts', 'm3u8'], ['MPEG-TS', 'HLS'], function () { return s.format; }, function (v) { s.format = v; save(); Views.pipRestart(); }));
+    if (Store.playlist.type === 'xtream') out.push(noted(choice('Stream format', 'MPEG-TS usually switches channels faster.  HLS copes better with a weak connection.  One channel can have its own: hold OK on it > Stream format.',
+      ['ts', 'm3u8'], ['MPEG-TS', 'HLS'], function () { return s.format; }, function (v) { s.format = v; save(); Views.pipRestart(); }), [
+      'One long stream: channels switch faster and use less of the provider.  The usual choice.',
+      'Short pieces fetched one by one: rides out a weak or busy connection better, and some providers only send HLS.  Channels take a moment longer to start.'
+    ]));
     // Channels with a stream format of their own (Hold OK on a channel > Stream format).
     var own = Object.keys(Store.edits.streamFmt || {});
     if (own.length) out.push(action('Channels with their own format', own.slice(0, 4).map(function (k) { var c = L.find(k); return c ? L.name(c) + ': ' + (Store.edits.streamFmt[k] === 'hls' ? 'HLS' : 'MPEG-TS') : ''; }).filter(Boolean).join(',  ') + (own.length > 4 ? '  …' : ''), function () {
       UI.confirm('Use the setting above for every channel?', 'Clear ' + own.length + (own.length === 1 ? ' channel' : ' channels'), function () { Store.edits.streamFmt = {}; Store.saveEdits(); build(); U.toast('Every channel uses the setting above'); });
     }, function () { return String(own.length); }));
     // A box needs no word about webOS (two literal texts, so both are translated).
-    out.push(choice('Connection', onBox() ? T('Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can\'t close TiviBro.')
+    out.push(noted(choice('Connection', onBox() ? T('Automatic uses the network helper: a part of TiviBro that runs in the background on the box and fetches your channels, guide and streams for the app.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can\'t close TiviBro.')
       : T('Automatic uses the network helper: a part of TiviBro that runs in the background on the TV and fetches your channels, guide and streams for the app.  webOS needs it for most providers.  Direct asks the provider straight from the app, which only works with servers that allow it.  Channel lists still load through the helper when it runs, so a big one can\'t close TiviBro.'),
-      ['auto', 'direct'], ['Automatic (recommended)', 'Direct'], function () { return s.network || 'auto'; }, function (v) { s.network = v; save(); Views.pipRestart(); }));
+      ['auto', 'direct'], ['Automatic (recommended)', 'Direct'], function () { return s.network || 'auto'; }, function (v) { s.network = v; save(); Views.pipRestart(); }), [
+      'The network helper fetches for the app: it works with nearly every provider.',
+      'The app asks the provider itself.  Only for servers that allow it, or to test whether the helper is the problem.'
+    ]));
     out.push(info('Network helper', Net.port ? 'running' : 'not running'));
     out.push(head('Picture'));
     // A film shape set from the quick menu (Aspect > Film shape…) shows by its name and stays in the cycle.
@@ -275,19 +303,27 @@ var Settings = (function () {
     if (!onBox()) out.push(choice('Dolby Vision 7 (UHD Blu-ray)', 'A UHD Blu-ray remux\'s Dolby Vision (profile 7) shows only as HDR10 on LG TVs.  Automatic: played as profile 8.1 through the converter, in Dolby Vision (the base picture with its Dolby Vision brightness data, as dovi_tool makes it).  Off: HDR10, as before.',
       ['auto', 'off'], ['Automatic, in Dolby Vision', 'Off, HDR10'], function () { return s.dv7 === 'off' ? 'off' : 'auto'; }, function (v) { s.dv7 = v; save(); }));
     out.push(head('Switching channels'));
-    out.push(toggle('Info panel when switching channels', 'Off shows just the number and name.', function () { return s.osdOnZap !== false; }, function (v) { s.osdOnZap = v; save(); }));
     out.push(toggle('Channels before and after while zapping', 'With CH + and CH −, the channel before and after the one shown, on the right, with what\'s on.', function () { return s.zapSides !== false; }, function (v) { s.zapSides = v; save(); }));
-    // How long the info panel stays (Appearance) and which way Up and Down change channel (Remote and buttons).
-    out = out.concat(also('look', ['Info panel stays for']), also('remote', ['Up and Down in fullscreen']));
+    // Which way Up and Down change channel (Remote and buttons).
+    out = out.concat(also('remote', ['Up and Down in fullscreen']));
+    out.push(toggle('Black screen while switching', 'Hides the last picture until the next channel starts.', function () { return !!s.blackSwitch; }, function (v) { s.blackSwitch = v; save(); }));
+    // The info panel: whether it comes up when switching, how long it stays (Appearance) and what it shows.
+    out.push(head('Info panel'));
+    out.push(toggle('Info panel when switching channels', 'Off shows just the number and name.', function () { return s.osdOnZap !== false; }, function (v) { s.osdOnZap = v; save(); }));
+    out = out.concat(also('look', ['Info panel stays for']));
     out.push(toggle('Channel logo in the info panel', 'Before the channel\'s number and name.', function () { return s.osdLogo !== false; }, function (v) { s.osdLogo = v; save(); }));
     out.push(toggle('Game drawing in the info panel', 'Football: the down, the last play and where the ball is, on a field.  Hockey and basketball: the shots so far, on a rink or court.', function () { return s.osdField !== false; }, function (v) { s.osdField = v; save(); }));
     out.push(toggle('Up next poster in the info panel', 'The poster of what\'s up next, in its card, for a movie or series TMDB knows.', function () { return s.osdPoster !== false; }, function (v) { s.osdPoster = v; save(); }));
     out.push(toggle('Show stream details in the info panel', 'Resolution and which player is in use.', function () { return s.osdMedia !== false; }, function (v) { s.osdMedia = v; save(); }));
+    // A channel that drops or won't play: the picture kept, another version, and the question after 12 seconds (Notifications).
+    out.push(head('When a channel has trouble'));
     out.push(toggle('Keep the picture while reconnecting', 'When a channel drops for a moment, the last picture stays on screen with a small Reconnecting notice instead of going black.  Not every stream allows it (the TV player draws some itself).', function () { return s.holdFrame !== false; }, function (v) { s.holdFrame = v; save(); }));
-    out.push(toggle('Black screen while switching', 'Hides the last picture until the next channel starts.', function () { return !!s.blackSwitch; }, function (v) { s.blackSwitch = v; save(); }));
-    // When a channel won't play: another version, and the question after 12 seconds (Notifications).
-    out.push(choice('When a channel stops working', 'Switches to another version of the same channel, such as the HD copy of a Full HD channel, or one you hid.  It only happens once the player has run out of retries.',
-      ['auto', 'ask', 'off'], ['Switch to another version', 'Ask me', 'Keep retrying'], function () { return s.backups || 'auto'; }, function (v) { s.backups = v; save(); }));
+    out.push(noted(choice('When a channel stops working', 'Switches to another version of the same channel, such as the HD copy of a Full HD channel, or one you hid.  It only happens once the player has run out of retries.',
+      ['auto', 'ask', 'off'], ['Switch to another version', 'Ask me', 'Keep retrying'], function () { return s.backups || 'auto'; }, function (v) { s.backups = v; save(); }), [
+      'Goes to another version by itself and says which.',
+      'Asks before going to another version, so you can stay and wait.',
+      'Stays on this channel and keeps trying to reconnect.'
+    ]));
     out = out.concat(also('notices', ['Ask when a channel is slow to start']));
     out.push(head('Catch-up and seeking'));
     out.push(choice('Skip step', 'For Left and Right while watching catch-up or a movie.', [10, 15, 30, 60, 120], ['10 seconds', '15 seconds', '30 seconds', '1 minute', '2 minutes'], function () { return +s.skip; }, function (v) { s.skip = v; save(); }));
@@ -297,8 +333,12 @@ var Settings = (function () {
       [1, 2, 3], ['1 hour at a time', '2 hours at a time', '3 hours at a time'], function () { return +s.cuBlock || 2; }, function (v) { s.cuBlock = v; save(); }));
     out.push(choice('◀ on a live channel with catch-up', 'Without catch-up, ◀ always goes to the last channel.', ['rewind', 'last'], ['Rewind', 'Last channel'], function () { return s.rewindLeft === false ? 'last' : 'rewind'; }, function (v) { s.rewindLeft = v === 'rewind'; save(); }));
     // An idea from the GUI thread (discussion #36): the memory-safe mode set by hand, not only when TiviBro decides.
-    out.push(choice('Memory-safe playback', 'Holds at most about 24 MB of video ahead (the full buffer profile on most channels, less on a heavy 4K one) so TiviBro doesn\'t close on TVs with 1 or 2 GB.  Automatic turns it on for TVs with 1 GB, and for a few days after TiviBro closed while playing.',
-      ['auto', 'on', 'off'], ['Automatic', 'Always on', 'Off'], function () { return s.memSafe || 'auto'; }, function (v) { s.memSafe = v; save(); }));
+    out.push(noted(choice('Memory-safe playback', 'Holds at most about 24 MB of video ahead (the full buffer profile on most channels, less on a heavy 4K one) so TiviBro doesn\'t close on TVs with 1 or 2 GB.  Automatic turns it on for TVs with 1 GB, and for a few days after TiviBro closed while playing.',
+      ['auto', 'on', 'off'], ['Automatic', 'Always on', 'Off'], function () { return s.memSafe || 'auto'; }, function (v) { s.memSafe = v; save(); }), [
+      'On for TVs with 1 GB, and for a few days after TiviBro closed while playing.',
+      'Always holds less, on any TV.  For a TV where TiviBro has closed by itself during 4K or long sessions.',
+      'The buffer profile holds all it can.  Only for TVs with 2 GB or more.'
+    ]));
     out.push(choice('Seek previews', 'A picture of the movie or episode where you\'re seeking to, over the bar, made on the TV from what plays (nothing of your library is read).  Automatic: with Memory-safe playback on, only for movies up to 1080p and nothing made ahead.  Red in the player too.',
       ['auto', 'on', 'off'], ['Automatic', 'On, 4K too', 'Off'], function () { return s.seekPreviews || 'auto'; }, function (v) { s.seekPreviews = v; save(); }));
     out.push(head('Intros and credits'));
@@ -343,15 +383,15 @@ var Settings = (function () {
         .concat(U.LANGS.map(function (l) { return { label: l[1] + ' only', sub: s.autoSubs && s.subsLang === l[0] ? 'on' : '', action: function () { s.autoSubs = true; s.subsLang = l[0]; save(); } }; })));
     }, function () { return !s.autoSubs ? 'Off' : s.subsLang ? langName(s.subsLang) : 'Any language'; }));
     out.push(toggle('Closed captions', 'Live TV in fullscreen, when the channel sends them (most US channels do).  Also in the quick menu (OK in fullscreen), for every channel at once.  Not with the TV player.', function () { return !!s.cc; }, function (v) { Player.setCC(v); }));
-    out.push(choice('Caption size', '', ['s', 'm', 'l'], ['Small', 'Medium', 'Large'], function () { return s.ccSize || 'm'; }, function (v) { s.ccSize = v; save(); }));
+    out.push(choice('Caption size', 'The size of closed captions sent with live TV channels.  Subtitles have their own size below.', ['s', 'm', 'l'], ['Small', 'Medium', 'Large'], function () { return s.ccSize || 'm'; }, function (v) { s.ccSize = v; save(); }));
     out.push(choice('Subtitle colour', 'For subtitles in movies, shows and channels.  Closed captions keep the channel\'s own colours.', ['white', 'yellow', 'gold', 'cyan', 'green'], ['White', 'Yellow', 'Gold', 'Light blue', 'Light green'],
       function () { return s.subColor || 'white'; }, function (v) { s.subColor = v; Views.applyLook(); save(); }));
-    out.push(choice('Subtitle size', '', ['s', 'm', 'l', 'xl'], ['Small', 'Medium', 'Large', 'Extra large'], function () { return s.subSize || 'm'; }, function (v) { s.subSize = v; Views.applyLook(); save(); }));
+    out.push(choice('Subtitle size', 'For subtitles in movies, shows and recordings, and those from OpenSubtitles.', ['s', 'm', 'l', 'xl'], ['Small', 'Medium', 'Large', 'Extra large'], function () { return s.subSize || 'm'; }, function (v) { s.subSize = v; Views.applyLook(); save(); }));
     out.push(choice('Subtitle background', 'Outline keeps the picture clear; a box is easier to read over bright scenes.', ['outline', 'box', 'solid'], ['Outline', 'See-through box', 'Black box'],
       function () { return s.subBack || 'outline'; }, function (v) { s.subBack = v; Views.applyLook(); save(); }));
     out.push(choice('Subtitle position', 'Higher keeps the lines clear of a picture\'s own captions or a score bar.  For subtitles TiviBro draws (most of them); the TV\'s own keep their place.  Also in the player: Subtitles > Size and style.', ['low', '', 'up1', 'up2', 'up3'], ['Lowest', 'Normal', 'A little higher', 'Higher', 'Highest'], function () { return s.subPos || ''; }, function (v) { s.subPos = v; Views.applyLook(); save(); }));
     out.push(choice('Subtitle brightness', 'Dimmer white lines are easier on the eyes in a dark room, and on an OLED.', ['', '90', '75', '60'], ['Full', '90 %', '75 %', '60 %'], function () { return s.subBright || ''; }, function (v) { s.subBright = v; Views.applyLook(); save(); }));
-    out.push(toggle('Bold subtitles', '', function () { return !!s.subBold; }, function (v) { s.subBold = v; Views.applyLook(); save(); }));
+    out.push(toggle('Bold subtitles', 'Thicker letters, easier to read from across the room or over a busy picture.', function () { return !!s.subBold; }, function (v) { s.subBold = v; Views.applyLook(); save(); }));
     out.push(toggle('Leave out sound notes', 'Hearing-impaired notes such as [door slams] and (music), and speakers\' names in capitals, are left out.  For subtitles TiviBro draws (most of them).', function () { return !!s.subSdh; }, function (v) { s.subSdh = v; save(); }));
     out.push(head('Subtitles from OpenSubtitles'));
     out.push(action('Subtitle languages', 'For Find subtitles (Subtitles in a movie or show\'s menu).  Several at once: English and Spanish (Latin America), say.', function () { Subs.langMenu(function () { build(); }); },
@@ -598,7 +638,7 @@ var Settings = (function () {
       .concat([head('OpenSubtitles: subtitles')]).concat(osRows())
       // Trakt has no key to paste (a code on trakt.tv/activate).  What goes to it and comes back, and its lists, stay on My media.
       .concat(typeof Trakt === 'undefined' ? [] : [head('Trakt: watch history and lists')].concat(traktAccount(), [link('Trakt history and lists', 'What goes to Trakt and comes back, and its lists as shelves.', 'media', function () { return T('In {x}', { x: T('My media') }); })]));
-    if (typeof Plex !== 'undefined') out.push(head('Plex: your own server'), link('Plex account', 'Sign in, choose servers and libraries.', 'plex', function () { return Plex.signedIn() ? T('Signed in') : T('Not signed in'); }));
+    if (typeof Plex !== 'undefined') out.push(head(typeof Jellyfin !== 'undefined' ? 'Plex and Jellyfin: your own servers' : 'Plex: your own server'), link('Plex account', 'Sign in, choose servers and libraries.', 'plex', function () { return Plex.signedIn() ? T('Signed in') : T('Not signed in'); }));
     // Jellyfin's servers live in Settings > Jellyfin.
     if (typeof Jellyfin !== 'undefined') out.push(link('Jellyfin', 'Find one on your network or add it by its address, then sign in.', 'jellyfin', function () { return Jellyfin.signedIn() ? T('Signed in') : T('Not signed in'); }));
     return out;
@@ -1270,7 +1310,7 @@ var Settings = (function () {
       UI.captureNext(function (code, known) { U.toast('Key code ' + code + (known ? ':  ' + Keymap.label(known) : ':  not assigned'), 4000); });
     })));
     out.push(head('Reset'));
-    out.push(action('Reset every button', '', function () { UI.confirm('Put every button back as it came?', 'Reset', function () { Keymap.reset(); U.toast('Default buttons restored'); build(); }); }));
+    out.push(action('Reset every button', 'Puts every button on every screen back as TiviBro came.  It asks first.', function () { UI.confirm('Put every button back as it came?', 'Reset', function () { Keymap.reset(); U.toast('Default buttons restored'); build(); }); }));
     return out;
   }
   /* The TV's Guide button (service/guidekey.sh): webOS opens its own guide before any app hears the button, so on
@@ -1688,12 +1728,12 @@ var Settings = (function () {
         function () { return p.epgTzAuto !== false; }, function (v) { p.epgTzAuto = v; if (!v) p.epgXmlFix = 0; persist(p, true); build(); }));
     }
     var srcRows = sourcesPage(p);
-    out.push(choice('Reload guide', '', REFRESH, REFRESH_L, function () { return +p.epgRefresh; }, function (v) { p.epgRefresh = v; persist(p); paint(); }));
+    out.push(choice('Reload guide', 'How often this playlist\'s guide is downloaded again.  More often keeps late changes, such as sports events, up to date; less often saves the provider and the TV\'s memory.', REFRESH, REFRESH_L, function () { return +p.epgRefresh; }, function (v) { p.epgRefresh = v; persist(p); paint(); }));
     out.push(choice('Keep past days', 'For catch-up browsing.  More days use more TV memory.', [1, 2, 3, 5, 7], ['1 day', '2 days', '3 days', '5 days', '7 days'], function () { return +p.epgDays; }, function (v) { p.epgDays = v; persist(p, true); paint(); }));
     out.push(toggle('Match guide by channel name', 'Links channels that have no guide id to a guide channel with the same name.', function () { return p.nameMatch; }, function (v) { p.nameMatch = v; persist(p, true); paint(); }));
     var pubRows = pubPage(p);
     if (inUse) {
-      out.push(action('Reload guide now', L.multi ? 'Every playlist\'s guide loads again.' : '', heavy(function () { Epg.refresh(L, true); U.toast('Reloading guide'); live(); })));
+      out.push(action('Reload guide now', L.multi ? 'Every playlist\'s guide loads again.' : 'Downloads the guide again right away.  The guide stays as it is until the new one is in.', heavy(function () { Epg.refresh(L, true); U.toast('Reloading guide'); live(); })));
       var st = active ? Epg.status : Epg.statusFor(p.id) || { at: 0, sources: [] };
       if (Epg.xml) {
         out.push(info('Guide last loaded', Epg.loading || (Epg.progress && Epg.progress.active) ? 'loading now' : st.at ? when(st.at) : (active || sourcesOf(p) ? 'not yet' : 'only the per-channel guide')));
@@ -2363,7 +2403,7 @@ var Settings = (function () {
     out.push(choice('Guide time shown', 'How many hours fit across the guide.  Fewer give each programme more room for its name; more show further ahead.  Holding ◀ or ▶ moves a day at a time after a couple of seconds.', [1.5, 2, 2.5, 3, 4], ['1½ hours', '2 hours', '2½ hours', '3 hours', '4 hours'],
       function () { return +s.guideSpan || 2.5; }, function (v) { s.guideSpan = v; save(); if (window.Guide && Guide.resize) Guide.resize(); }));
     out.push(toggle('Two-line programmes', 'Shows each programme\'s time under its title in the grid.', function () { return s.guideLines !== 1; }, function (v) { s.guideLines = v ? 2 : 1; Views.applyLook(); save(); }));
-    out.push(toggle('Dim past programmes', '', function () { return s.dimPast; }, function (v) { s.dimPast = v; Views.applyLook(); save(); }));
+    out.push(toggle('Dim past programmes', 'Programmes that have ended are drawn fainter in the guide, so what\'s on now stands out.  With catch-up they can still be played.', function () { return s.dimPast; }, function (v) { s.dimPast = v; Views.applyLook(); save(); }));
     out.push(choice('Mark what\'s on now', 'How the guide shows programmes airing right now.', ['line', 'fill', 'color'], ['Line and shade', 'Line, shade and progress bar', 'Coloured cell, shade and bar'], function () { return s.nowStyle === 'fill' || s.nowStyle === 'color' ? s.nowStyle : 'line'; }, function (v) { s.nowStyle = v; Views.applyLook(); save(); }));
     out.push(toggle('Colour by category', 'A coloured bar on movies, sports, news and kids\' programmes, from what your guide says each programme is, or its title or channel.  Anything else stays plain.',
       function () { return !!s.guideTint; }, function (v) { s.guideTint = v; save(); if (window.Guide && Guide.draw) Guide.draw(); }));
@@ -2533,8 +2573,8 @@ var Settings = (function () {
   /* ---------- reminders and watchlist ---------- */
   function reminders() {
     var s = S(), out = [head('When a reminder comes')], rem = Remind.list();
-    out.push(choice('Remind me before start', '', [0, 1, 2, 5, 10], ['At start', '1 minute', '2 minutes', '5 minutes', '10 minutes'], function () { return +s.remindBefore; }, function (v) { s.remindBefore = v; save(); }));
-    out.push(choice('When a reminder starts', '', ['ask', 'switch'], ['Ask me', 'Switch to the channel'], function () { return s.remindAction === 'switch' ? 'switch' : 'ask'; }, function (v) { s.remindAction = v; save(); }));
+    out.push(choice('Remind me before start', 'How long before a programme you set a reminder for TiviBro tells you.', [0, 1, 2, 5, 10], ['At start', '1 minute', '2 minutes', '5 minutes', '10 minutes'], function () { return +s.remindBefore; }, function (v) { s.remindBefore = v; save(); }));
+    out.push(choice('When a reminder starts', 'Ask me shows the programme with Watch, Snooze and Dismiss.  Switch to the channel goes there by itself, unless the programme started a while ago.', ['ask', 'switch'], ['Ask me', 'Switch to the channel'], function () { return s.remindAction === 'switch' ? 'switch' : 'ask'; }, function (v) { s.remindAction = v; save(); }));
     out.push(choice('Reminder question stays for', onBox() ? T('Then it closes by itself.  When TiviBro isn\'t on screen, the box shows a notification instead, which stays until you open or clear it.') : T('Then it closes by itself, in TiviBro and on the TV\'s own alert when TiviBro isn\'t on screen.'), [10, 20, 30, 60], ['10 seconds', '20 seconds', '30 seconds', '1 minute'], function () { return +s.remindTimeout || 10; }, function (v) { s.remindTimeout = v; save(); }));
     /* On a box: Android lets a reminder open TiviBro over another app only with "Display over other apps" on for it
        (android/tv Reminders.kt); else the reminder is only a notification, which Google TV doesn't pop up. */
@@ -2748,7 +2788,7 @@ var Settings = (function () {
       out.push(choice('Custom brightness', '', [45, 55, 62, 72, 82], ['Deep', 'Rich', 'Normal', 'Light', 'Pastel'], function () { return s.accentLight || 62; },
         function (v) { s.accentLight = v; s.accent = U.hsl(s.accentHue == null ? 210 : s.accentHue, v); Views.applyLook(); save(); }));
     }
-    var bg = choice('Background', '', THEMES, THEME_NAMES, function () { return s.theme || 'dark'; }, function (v) { s.theme = v; Views.applyLook(); save(); });
+    var bg = choice('Background', 'The colour behind everything.  Black (OLED) is pure black, which suits OLED screens; High contrast makes text and edges stand out most.', THEMES, THEME_NAMES, function () { return s.theme || 'dark'; }, function (v) { s.theme = v; Views.applyLook(); save(); });
     bg.swatch = function () { return THEME_INK[s.theme || 'dark'] || THEME_INK.dark; };
     out.push(bg);
     }
@@ -2760,7 +2800,7 @@ var Settings = (function () {
     out.push(head('Start and navigation'));
     out.push(choice('Start screen', 'What TiviBro opens on, and where Back from other screens leads.', ['guide', 'live'], ['Guide', 'Channels screen'],
       function () { return s.startTab === 'live' ? 'live' : 'guide'; }, function (v) { s.startTab = v; save(); Views.buildTabs(); }));
-    out.push(toggle('Turn on last channel at launch', '', function () { return s.resumeLast; }, function (v) { s.resumeLast = v; save(); }));
+    out.push(toggle('Turn on last channel at launch', 'TiviBro starts playing the channel you watched last as soon as it opens.', function () { return s.resumeLast; }, function (v) { s.resumeLast = v; save(); }));
     // The Channels screen's own settings live on Channels and groups > Channels screen (channelsScreen).
     out = out.concat(also('channels', ['Channels screen in the menu', 'Lists open on']));
     out.push(toggle('Press Back twice to exit', 'Then the TV asks whether to exit.', function () { return s.exitTwice; }, function (v) { s.exitTwice = v; save(); }));
@@ -2791,10 +2831,10 @@ var Settings = (function () {
       var ls = Logos.status;
       out.push(info('Logo library status', ls.state === 'ready' ? ls.entries + ' names for ' + ls.countries.join(', ') : ls.state === 'loading' ? 'loading' : ls.state === 'error' ? 'not reachable: ' + ls.error : 'off'));
     }
-    out.push(toggle('Show channel numbers', '', function () { return s.showNumbers; }, function (v) { s.showNumbers = v; Store.saveSettings(); relist(); build(); }));
+    out.push(toggle('Show channel numbers', 'Numbers before channel names in the guide and the lists.  The number keys work either way.', function () { return s.showNumbers; }, function (v) { s.showNumbers = v; Store.saveSettings(); relist(); build(); }));
     out.push(choice('Numbers', 'Even width lines up channel numbers and times and keeps the buffer info steady.  Fixed width also crosses the zero.', ['tv', 'even', 'mono'], ['TV font', 'Even width', 'Fixed width, slashed zero'], function () { return s.numFont || 'tv'; }, function (v) { s.numFont = v; Views.applyLook(); save(); }));
-    out.push(toggle('Show clock', '', function () { return s.showClock; }, function (v) { s.showClock = v; Views.applyLook(); save(); }));
-    out.push(toggle('Show the date with the clock', '', function () { return !!s.clockDate; }, function (v) { s.clockDate = v; UI.clock(); save(); }));
+    out.push(toggle('Show clock', 'The time in a corner of the screen.', function () { return s.showClock; }, function (v) { s.showClock = v; Views.applyLook(); save(); }));
+    out.push(toggle('Show the date with the clock', 'The day and date beside the time.', function () { return !!s.clockDate; }, function (v) { s.clockDate = v; UI.clock(); save(); }));
     out.push(choice('Clock', 'How times show everywhere in TiviBro: the guide, the info panel, reminders.  Automatic follows the TV\'s region.', ['auto', '12', '24'], ['Automatic', '12 hours (7:30pm)', '24 hours (19:30)'],
       function () { return s.clock === '12' || s.clock === '24' ? s.clock : 'auto'; }, function (v) { s.clock = v; save(); if (window.Guide && Guide.draw) Guide.draw(); relist(); }));
     // Weather by the clock (weather.js): TiviBro's clock and the screensaver's, for a place picked by name.
@@ -2932,9 +2972,9 @@ var Settings = (function () {
     filterRows(out);
     out.push(action(on ? 'Change PIN…' : 'Set a PIN…', 'Then hold OK on a channel or group and choose Block.', function () { Parental.change(build); }));
     if (!on) return out;
-    out.push(choice('PIN required for', '', ['channels', 'settings', 'both'], ['Blocked channels', 'Settings', 'Both'], function () { return s.pinScope; }, function (v) { s.pinScope = v; save(); }));
+    out.push(choice('PIN required for', 'Blocked channels asks for the PIN on a blocked channel or group.  Settings asks before Settings opens, so nobody can change them.  Both does both.', ['channels', 'settings', 'both'], ['Blocked channels', 'Settings', 'Both'], function () { return s.pinScope; }, function (v) { s.pinScope = v; save(); }));
     out.push(toggle('Stay unlocked until the app restarts', 'Off asks for the PIN every time.', function () { return s.pinStay; }, function (v) { s.pinStay = v; Parental.lock(); save(); }));
-    out.push(action('Lock now', '', function () { Parental.lock(); relist(); U.toast('Locked'); }));
+    out.push(action('Lock now', 'Asks for the PIN again from now on, without restarting TiviBro.', function () { Parental.lock(); relist(); U.toast('Locked'); }));
     var e = Store.edits;
     out.push(head('Blocked in this playlist'));
     var blocked = function () { var o = [];
@@ -2956,7 +2996,7 @@ var Settings = (function () {
     var P = Profiles, out = [];
     if (!P.on()) {
       out.push(info('One TV, a few people', T('Each profile keeps its own Favorites, recent channels, movie and show progress, and colours.  A Kids profile sees only what you pick.')));
-      out.push(action('Add a profile…', '', function () { P.add(function () { build(); Views.buildTabs(); }); }));
+      out.push(action('Add a profile…', 'Someone else on this TV gets their own Favorites, recent channels, movie and show progress, look and Plex user.  A profile can be for a child, with only the channels and screens you pick.', function () { P.add(function () { build(); Views.buildTabs(); }); }));
       return out;
     }
     P.all().forEach(function (p) {
@@ -2966,7 +3006,7 @@ var Settings = (function () {
       if (!inUse) { var open0 = it.action; it.action = function () { P.asAdmin(open0); }; }
       out.push(it);
     });
-    if (P.all().length < P.MAX) out.push(action('Add a profile…', '', function () { P.add(function () { build(); Views.buildTabs(); }); }));
+    if (P.all().length < P.MAX) out.push(action('Add a profile…', 'Someone else on this TV gets their own Favorites, recent channels, movie and show progress, look and Plex user.  A profile can be for a child, with only the channels and screens you pick.', function () { P.add(function () { build(); Views.buildTabs(); }); }));
     out.push(toggle('Ask who\'s watching at start', 'Off: TiviBro opens in the profile used last, unless that profile has a PIN.  The top of the menu switches either way.', function () { return S().profileAsk !== false; }, function (v) { S().profileAsk = v; save(); }));
     return out;
   }
@@ -3079,7 +3119,7 @@ var Settings = (function () {
     // Release builds: Report a problem in the menu bar too (test builds always have it).
     if (!/alpha|beta/i.test(TIVIBRO_VERSION)) out.push(toggle('Report a problem in the menu', 'Puts Report a problem at the bottom of the menu bar, one press from anywhere.', function () { return !!S().reportInMenu; }, function (v) { S().reportInMenu = v; save(); Views.buildTabs(); }));
     out.push(toggle('Detailed logging', 'Also logs every request and buffer event.  Turn on while chasing a problem.', function () { return Log.verbose; }, function (v) { Log.verbose = v; paint(); }));
-    out.push(action('Clear log', '', function () { Log.clear(); U.toast('Log cleared'); }));
+    out.push(action('Clear log', 'Empties the app log.  Handy before reproducing a problem, so the next report only has what happens after.', function () { Log.clear(); U.toast('Log cleared'); }));
     var canPlay = onBox() ? 'What this box can play' : 'What this TV can play';
     out.push(page(onBox() ? 'What this box can play' : 'What this TV can play', onBox() ? T('Video, HDR and sound formats, for the built-in player, the TV player and the box\'s own player.') : T('Video, HDR and sound formats, for the built-in player and the TV player.'), canPlay, function () {
       var o = [info(onBox() ? T('From the box\'s own answers: the built-in player and the TV player are the box\'s web view, the box\'s player is its own (Settings > Playback).') : T('From the TV\'s own answers plus what LG TVs are known to do.  Dolby Vision and DTS are not always reported correctly, so the known rules win.'), '')];
@@ -3261,7 +3301,7 @@ var Settings = (function () {
         return (r.notes && r.notes.length ? r.notes : ['No notes for this release.']).map(function (n) { var h = NOTE_HEAD.exec(n); return h ? head(h[1]) : info(n, ''); });
       }));
     }
-    out.push(head('Options'));
+    out.push(head('Update options'));
     out.push(toggle('Check automatically', 'When TiviBro starts and every 6 hours while it is open.  Nothing is installed without asking you.', function () { return s.updateAuto !== false; }, function (v) { s.updateAuto = v; save(); }));
     // On a box: the APK's releases have no test-version choice, the count is in a box's words (update.js countMe), and
     // Android installs: those rows and going back are webOS's.
@@ -3943,7 +3983,11 @@ var Settings = (function () {
     h.classList.toggle('has-opts', !!opts);
     if (opts) {
       var ol = U.el('div', 'sh-opts'), cur = opts.get();
-      opts.values.forEach(function (v, i) { ol.appendChild(U.el('div', v === cur ? 'on' : '', T(opts.labels[i]))); });
+      opts.values.forEach(function (v, i) {
+        ol.appendChild(U.el('div', v === cur ? 'on' : '', T(opts.labels[i])));
+        // The option in use says what it does (noted): cycling with Left and Right reads each in turn.
+        if (v === cur && opts.notes && opts.notes[i]) ol.appendChild(U.el('small', 'sh-note', T(opts.notes[i])));
+      });
       h.appendChild(ol);
     }
     if (e._help && !extra) h.appendChild(U.el('p', '', e._help));
@@ -4470,7 +4514,10 @@ var Settings = (function () {
     if (it.head) r.kind = 'head';
     else if (it.info) { r.kind = 'info'; r.value = v; }
     else if (it.toggle) { r.kind = 'toggle'; r.on = !!it.get(); }
-    else if (it.values) { r.kind = 'choice'; r.options = it.labels.map(String); r.cur = it.values.indexOf(it.get()); r.value = v; }
+    else if (it.values) {
+      r.kind = 'choice'; r.options = it.labels.map(String); r.cur = it.values.indexOf(it.get()); r.value = v;
+      if (it.notes) r.notes = it.notes.map(function (x) { return x ? String(T(x)) : ''; });   // each option's note (noted)
+    }
     else if (it.cycle) { r.kind = 'cycle'; r.value = v; }
     else if (it.page || it.phonePage) { r.kind = 'page'; r.value = v === '›' ? '' : v; if ((it.page || it.phonePage).live) r.live = 1; }
     else if (it.action) { r.kind = 'action'; r.value = v; }
