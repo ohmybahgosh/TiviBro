@@ -1328,6 +1328,8 @@ var Settings = (function () {
       });
       return out;
     }
+    // A button's name in the language, to put in a sentence: a value given to T() goes in as it is.
+    function btnName(k) { return k.indexOf('long:') === 0 ? T('Hold {x}', { x: T(Keymap.label(k.slice(5))) }) : T(Keymap.label(k)); }
     /* One button's action on this screen.  The list says which actions another button already does, and picking one
        of those asks first: keep both buttons doing it, or move it here (the other button then does nothing), so the
        same action doesn't end up on two buttons by mistake. */
@@ -1335,14 +1337,14 @@ var Settings = (function () {
       // A button a Magic Remote doesn't have says so (with one in use): its action is best kept on another button too.
       return action(label, Keymap.magicRemote() && Keymap.missing(btn) ? 'Not on a Magic Remote' : '', function () {
         UI.menu(label, acts.map(function (a) {
-          var cur = Keymap.get(ctx, btn) === a, others = cur ? [] : usedBy(a, btn), names = others.map(function (k) { return Keymap.label(k); }).join(', ');
+          var cur = Keymap.get(ctx, btn) === a, others = cur ? [] : usedBy(a, btn), names = others.map(btnName).join(', ');
           // Its own action out of the box is marked recommended, so a button changed by mistake is easy to put back.
           var rec = Keymap.defaultOf && Keymap.defaultOf(ctx, btn) === a && a !== 'none';
           var notes = [cur ? T('current') : '', rec ? T('recommended') : '', others.length ? T('already on {x}', { x: names }) : ''].filter(Boolean).join(', ');
           return { label: Keymap.ACTIONS[a], sub: notes, current: cur, action: function () {
             if (!others.length) { Keymap.set(ctx, btn, a); paint(); return; }
             UI.menu(T('{x} is already on {y}', { x: T(Keymap.ACTIONS[a]), y: names }), [
-              { label: T('Move it to {x}', { x: label }), sub: names + ' will do nothing', action: function () { others.forEach(function (k) { Keymap.set(ctx, k, 'none'); }); Keymap.set(ctx, btn, a); paint(); U.toast(T('{x} moved to {y}', { x: T(Keymap.ACTIONS[a]), y: label })); } },
+              { label: T('Move it to {x}', { x: btnName(btn) }), sub: names + ' will do nothing', action: function () { others.forEach(function (k) { Keymap.set(ctx, k, 'none'); }); Keymap.set(ctx, btn, a); paint(); U.toast(T('{x} moved to {y}', { x: T(Keymap.ACTIONS[a]), y: btnName(btn) })); } },
               { label: 'Keep it on both', sub: 'either button does it', action: function () { Keymap.set(ctx, btn, a); paint(); } },
               { label: 'Cancel', action: function () {} }
             ]);

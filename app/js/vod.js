@@ -91,7 +91,7 @@ var Vod = (function () {
     if (bd) { var b = U.el('div', 'shp-bd'); b.style.backgroundImage = 'url("' + String(bd).replace(/"/g, '%22') + '")'; box.appendChild(b); }
     box.appendChild(U.el('div', 'shp-fade'));
     var info = U.el('div', 'shp-info');
-    info.appendChild(U.el('div', 'media-kicker', T('Show')));
+    info.appendChild(U.el('div', 'media-kicker', T('TV show')));
     info.appendChild(U.el('div', 'media-title', RAW(s.name)));
     var n = sp.rows.filter(function (r) { return +r.season !== 0; }).length;
     var facts = [s.year || (tv && tv.year), tv && tv.cert || '', n ? n === 1 ? T('1 season') : T('{n} seasons', { n: n }) : '', episodes && episodes.length ? T('{n} episodes', { n: episodes.length }) : '', stars(s.rating) || (tv && tv.rating ? '★ ' + tv.rating : ''), tv && tv.genre].filter(Boolean).join('   ·   ');
