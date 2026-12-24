@@ -7,4 +7,6 @@ node "$ROOT/scripts/logsink.js" & SINK=$!
 trap 'kill $RELAY $SINK 2>/dev/null' EXIT
 echo "App:   http://localhost:8078/index.html"
 echo "Relay: http://127.0.0.1:47811/ping"
-cd "$ROOT/app" && python3 -m http.server 8078 --bind 127.0.0.1
+# Windows usually has "python" only.
+PY=python3; "$PY" -c "" 2>/dev/null || PY=python
+cd "$ROOT/app" && "$PY" -m http.server 8078 --bind 127.0.0.1

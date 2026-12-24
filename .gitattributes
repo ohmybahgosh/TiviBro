@@ -1,0 +1,3 @@
+# Text files have LF line endings on every system.  With core.autocrlf on, Windows would give
+# them CRLF: bash fails on every line of a script, and the generated-file checks see changes.
+* text=auto eol=lf

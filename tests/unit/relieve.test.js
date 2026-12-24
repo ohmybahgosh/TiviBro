@@ -9,7 +9,8 @@ const R = path.join(__dirname, '../../service/relieve.js');
 function run(env, code) { return JSON.parse(cp.execFileSync(process.execPath, ['-e', code], { env: Object.assign({}, process.env, env) }).toString().trim().split('\n').pop()); }
 const work = `
   const r = require(${JSON.stringify(R)});
-  let junk = []; for (let i = 0; i < 300000; i++) junk.push({ i, s: 'x'.repeat(40) + i }); junk = null;   // a big list read, then let go
+  let junk = []; for (let i = 0; i < 300000; i++) junk.push({ i, s: 'x'.repeat(40) + i });   // a big list read...
+  setTimeout(() => { junk = null; }, 3900);   // ...let go just before the collection (4 s), or a newer Node may have collected it by itself
   for (let i = 0; i < 5; i++) r.soon('test ' + i);                                                        // asked five times in a row
   setTimeout(() => console.log(JSON.stringify(r.stats())), 5500);`;
 const on = run({ TIVIBRO_RELIEVE: '1' }, work);
