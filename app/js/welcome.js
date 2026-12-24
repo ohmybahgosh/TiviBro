@@ -9,7 +9,7 @@
    (or the form after it) is up, the helper tells phones that this TV still needs setting up. */
 var Welcome = (function () {
   'use strict';
-  var T = function (s) { return I18n.t(s); };
+  var T = function (s, v) { return I18n.t(s, v); };
   // Each choice's line drawing: a phone, play, a download, a plus.
   var ICON = {
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',

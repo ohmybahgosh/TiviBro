@@ -218,7 +218,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
 
     /* Mixing 6 or 8 decoded channels (Android's order: front left, front right, centre, LFE, back left, back right,
        then side left, side right) into stereo, the centre (voices) and the rest at -3 dB, the LFE left out, scaled
-       so a loud scene doesn't clip. */
+       so a loud scene seldom clips. */
     private fun downmix(): ChannelMixingAudioProcessor {
         val p = ChannelMixingAudioProcessor()
         fun matrix(n: Int): ChannelMixingMatrix {
@@ -227,7 +227,9 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             val m = 0.707f
             put(0, 1f, 0f); put(1, 0f, 1f); put(2, m, m); put(3, 0f, 0f); put(4, m, 0f); put(5, 0f, m)
             if (n == 8) { put(6, m, 0f); put(7, 0f, m) }
-            val sum = 1f + m + m + (if (n == 8) m else 0f)
+            /* Scaled by the front channel and the centre only (-4.6 dB): scaled by every channel that goes in (-7.7 dB),
+               a 5.1 movie's dialogue in the centre came out about 11 dB down, too quiet to hear on the onn 4K Pro. */
+            val sum = 1f + m
             for (i in c.indices) c[i] /= sum
             return ChannelMixingMatrix(n, 2, c)
         }

@@ -22,6 +22,8 @@
 
 - **[Website] tivibro.app in Finnish**, and it says 15 languages.
 
+- **[Android TV] 5.1 and 7.1 sound is loud enough on a box**: mixed down to stereo, a movie's voices came out about 11 dB down, so a 5.1 Opus movie from Plex sounded silent on the onn 4K Pro.
+
 ## 0.6.0 (alpha 373, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.
