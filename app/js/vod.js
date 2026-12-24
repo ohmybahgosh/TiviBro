@@ -110,7 +110,7 @@ var Vod = (function () {
     // Season tabs: the picked one stays in view.
     var tabs = U.el('div', 'shp-tabs'), first = Math.max(0, Math.min(sp.at - 3, sp.rows.length - 7));
     sp.rows.slice(first, first + 7).forEach(function (r, i) {
-      var t = U.el('div', 'shp-tab' + (first + i === sp.at ? ' on' : '') + (sp.zone === 'tabs' && first + i === sp.at ? ' sel' : ''), r.name);
+      var t = U.el('div', 'shp-tab' + (first + i === sp.at ? ' on' : '') + (sp.zone === 'tabs' && first + i === sp.at ? ' sel' : ''), T(r.name));
       t.onclick = function () { spSeason(first + i); sp.zone = 'eps'; spDraw(); };
       tabs.appendChild(t);
     });
@@ -149,7 +149,7 @@ var Vod = (function () {
       foot.appendChild(document.createTextNode(cp || whereOf(cur) || ''));
       box.appendChild(foot);
     }
-    box.appendChild(U.el('div', 'shp-pos', T('{n} of {y}', { n: sel + 1, y: list.length }) + '   ·   ' + (sp.rows[sp.at] ? sp.rows[sp.at].name : '')));
+    box.appendChild(U.el('div', 'shp-pos', T('{n} of {y}', { n: sel + 1, y: list.length }) + '   ·   ' + (sp.rows[sp.at] ? T(sp.rows[sp.at].name) : '')));
   }
   function spSeason(i) {
     if (!sp || !sp.rows[i]) return;
