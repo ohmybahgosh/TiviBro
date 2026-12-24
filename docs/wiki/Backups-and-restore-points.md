@@ -4,7 +4,7 @@
 
 One page for both safety nets, and for your unsent changes (**Your changes in this editor**, see [Drafts and Send to TV](Drafts-and-Send-to-TV)).
 
-**Backup file.**  A backup is one file with everything: settings, every playlist **with its login**, each playlist's groups, favorites, names and guide matches, and its restore points.  Channel lists and guides aren't in it; they reload from your provider.
+**Backup file.**  A backup is one file with everything: settings, every playlist **with its login** (Xtream, M3U, Stalker and Tvheadend alike), each playlist's groups, favorites, names and guide matches, and its restore points.  It also holds My media's libraries, the Plex, Jellyfin, Trakt, TMDB and OpenSubtitles sign-ins, everyone's profiles, and recording: your series and time rules, the network share recordings go to, and single recordings still to come.  Channel lists and guides aren't in it; they reload from your provider.
 
 **Always locked.**  You choose a passphrase (or press **Suggest one**).  The TV makes the backup and locks it with AES-256-GCM before it leaves the TV, so the file on your computer is useless without the passphrase.  Nobody can recover a forgotten passphrase, so keep it in a password manager.  The phone app's **Save a file** makes the same kind of file.
 

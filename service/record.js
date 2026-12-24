@@ -1118,9 +1118,10 @@ function start(opts) {
 }
 
 /* ---------- routes ---------- */
-function body(req, cb) {
+// A request's JSON body, at most BODY_MAX (or max: a backup's recording part, /record/restore).
+function body(req, cb, max) {
   var b = '', over = false;
-  req.on('data', function (c) { if (over) return; b += c; if (b.length > BODY_MAX) over = true; });
+  req.on('data', function (c) { if (over) return; b += c; if (b.length > (max || BODY_MAX)) over = true; });
   req.on('end', function () { if (over) return cb(new Error('too large')); try { cb(null, JSON.parse(b || '{}')); } catch (e) { cb(e); } });
 }
 function cleanMeta(m) {
@@ -1297,6 +1298,16 @@ function handleHere(req, res, ALLOW) {
   var fm = /^\/record\/file\/([A-Za-z0-9]+)(?:\/[^\/]*)?$/.exec(p);       // "/rec.ts" after the id tells the player what it is
   if (fm && (req.method === 'GET' || req.method === 'HEAD')) { var fr = byId(fm[1]); return fr ? serveFile(req, res, ALLOW, fr, u.query.part != null ? +u.query.part : null) : send(res, ALLOW, 404, { error: 'no such recording' }); }
   if (p.indexOf('/record/ts/') === 0 && req.method !== 'POST') { if (TS.route(req, res, ALLOW, p, u.query, send) !== null) return; return send(res, ALLOW, 404, { error: 'no such route' }); }
+  /* What a TiviBro backup carries of recording (app/js/webedit.js Backup): the rules, the network share with its login
+     (the backup is sealed before it leaves the TV), and the single recordings still to come.  A rule's recordings
+     aren't: the rule schedules them again from the guide. */
+  if (req.method === 'GET' && p === '/record/backup') {
+    var bst = load(), nowB = Date.now();
+    var ups = bst.recs.filter(function (x) { return x.status === 'scheduled' && x.start > nowB && !x.rule; }).slice(0, 200).map(function (x) {
+      return { url: x.url, alt: x.alt, key: x.key, desc: x.desc, ep: x.ep, logo: x.logo, title: x.title, channel: x.channel, start: x.start, end: x.end, dest: x.dest };
+    });
+    return send(res, ALLOW, 200, { rules: bst.rules || [], target: bst.target || null, upcoming: ups });
+  }
   if (req.method !== 'POST') return send(res, ALLOW, 404, { error: 'no such route' });
   body(req, function (e, q) {
     if (e) return send(res, ALLOW, 400, { error: 'bad request' });
@@ -1392,6 +1403,31 @@ function handleHere(req, res, ALLOW) {
     /* Recording rules: { op: 'save', rule, reset } adds or changes one; { op: 'delete', id, cancel } removes it.
        cancel, and reset (a rule changed, so the app schedules again): its recordings still to come go from the list
        (they hold no files).  Answers with every rule. */
+    /* A backup's recording part put back (GET /record/backup made it): its rules in place of these, its share if it had
+       one, and its recordings still to come that aren't here yet (the same channel and start). */
+    if (p === '/record/restore') {
+      var rst = load(), nowR = Date.now(), got = { rules: 0, upcoming: 0, target: false };
+      if (Array.isArray(q.rules)) { rst.rules = q.rules.map(cleanRule).filter(Boolean).slice(0, 100); got.rules = rst.rules.length; }
+      var bt = q.target;
+      if (bt && (bt.type === 'smb' ? Rsmb.base(bt) : bt.type === 'webdav' && Dav.base(bt))) {
+        rst.target = bt.type === 'smb'
+          ? { type: 'smb', server: String(bt.server || ''), host: String(bt.host || ''), share: String(bt.share || ''), folder: String(bt.folder || '/'), user: String(bt.user || ''), pass: String(bt.pass || ''), domain: String(bt.domain || ''), name: String(bt.name || ''), pause: bt.pause !== false }
+          : { type: 'webdav', address: String(bt.address), user: String(bt.user || ''), pass: String(bt.pass || ''), name: String(bt.name || ''), pause: bt.pause !== false };
+        if (rst.target.type === 'smb') rst.target.address = Rsmb.addressOf(rst.target);
+        got.target = true;
+      }
+      save();
+      // The relay's port here (the one the app asked on), in place of the backed-up device's.
+      var hp = /^127\.0\.0\.1:(\d+)$/.exec(String(req.headers.host || '')), here = function (v) { return hp && okUrl(v) ? String(v).replace(/^(http:\/\/127\.0\.0\.1:)\d+/, '$1' + hp[1]) : v; };
+      (Array.isArray(q.upcoming) ? q.upcoming : []).slice(0, 200).forEach(function (x) {
+        if (x) { x.url = here(x.url); if (x.alt) x.alt = here(x.alt); }
+        if (!x || !okUrl(x.url) || !(+x.start > nowR) || !(+x.end > +x.start)) return;
+        if (rst.recs.some(function (y) { return y.key === String(x.key || '') && y.start === +x.start; })) return;
+        add(x, true); got.upcoming++;
+      });
+      note('info', 'recording: restored from a backup', got);
+      got.ok = true; return send(res, ALLOW, 200, got);
+    }
     if (p === '/record/rule') {
       var st0 = load(); st0.rules = st0.rules || [];
       var unplan = function (id) { st0.recs = st0.recs.filter(function (x) { return !(x.rule === id && x.status === 'scheduled'); }); };
@@ -1433,7 +1469,7 @@ function handleHere(req, res, ALLOW) {
     if (p === '/record/convert') { var cw = convert(r); return cw ? send(res, ALLOW, 409, { error: cw }) : send(res, ALLOW, 200, pub(r)); }
     if (p === '/record/delete') { drop(r); return send(res, ALLOW, 200, { ok: true }); }
     send(res, ALLOW, 404, { error: 'no such route' });
-  });
+  }, p === '/record/restore' ? 512 * 1024 : 0);
 }
 
 /* A recording and its files gone (Delete, or a rule's "keep the last N"): on the share, or the drive with the folders

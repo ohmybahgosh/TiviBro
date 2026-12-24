@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Backups keep your recording set-up**: the series and time rules, the network share recordings go to (with its login) and single recordings still to come are in a backup now, and come back with it, on another TV or box too.
+
 ## 0.6.0 (alpha 376, 2026-12-24)
 
 Pre-release: expect rough edges, and keep a backup before installing.
