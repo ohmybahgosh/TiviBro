@@ -1589,7 +1589,6 @@ I18n.add('it', {
   "Search Trakt lists": "Cerca liste Trakt",
   "Search by name instead": "Cerca invece per nome",
   "Search by name…": "Cerca per nome…",
-  "Search for": "Cerca",
   "Search guide channels": "Cerca canali della guida",
   "Search lists by name": "Cerca liste per nome",
   "Search settings": "Cerca nelle impostazioni",

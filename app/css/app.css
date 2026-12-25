@@ -581,10 +581,6 @@ body.dimpast .gp.past{color:var(--dim)}
 .search-voice{margin:-12px 0 18px 4px;color:var(--muted);font-size:20px}   /* the mic hint under Search's box */
 .search-list{flex:1}
 .search-input{margin-bottom:16px}
-/* Search settings: the same box at the top of its results. */
-.opt.find-box,.opt.find-box.focus{padding:0 0 12px;background:none;box-shadow:none}
-.find-box .search-input{flex:1;min-width:0;margin:0}
-.find-box.focus .search-input{border-color:var(--accent)}
 .search-chips{display:flex;flex-wrap:wrap;margin-bottom:18px}
 .schip{font-size:24px;padding:8px 20px;border-radius:999px;background:var(--panel);color:var(--muted);border:2px solid var(--line);margin-right:12px}
 .schip.on{color:var(--text);border-color:var(--accent-text)}
@@ -1493,6 +1489,10 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 #viewPlex.plex-searching .media-shelves,#viewJellyfin.plex-searching .media-shelves{left:832px;top:146px}
 #viewPlex.plex-searching .plex-empty,#viewJellyfin.plex-searching .plex-empty{left:832px;top:170px}
 .searchpad{color:var(--text)}
+/* Search settings: the letters where a section has its list of parts, under the page's name (settings.js findShow). */
+#viewSettings.finding .set-nav{width:600px}
+.searchpad.set-find{position:absolute;left:152px;width:600px;display:none}
+#viewSettings.finding:not(.home) .set-find{display:block}
 .searchpad .sp-field{height:76px;border-radius:14px;background:var(--raised);border:2px solid var(--line);display:flex;align-items:center;padding:0 22px;font-size:34px}
 .searchpad.focus .sp-field{border-color:var(--accent)}
 .searchpad svg{width:26px;height:26px;stroke:var(--muted);fill:none;stroke-width:2.5;flex:none;margin-right:14px}

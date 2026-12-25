@@ -1589,7 +1589,6 @@ I18n.add('tr', {
   "Search Trakt lists": "Trakt listelerinde ara",
   "Search by name instead": "Bunun yerine ada göre ara",
   "Search by name…": "Ada göre ara…",
-  "Search for": "Aranacak",
   "Search guide channels": "Rehber kanallarında ara",
   "Search lists by name": "Listeleri ada göre ara",
   "Search settings": "Ayarlarda ara",

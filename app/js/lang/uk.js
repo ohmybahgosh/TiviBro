@@ -1781,7 +1781,6 @@ I18n.add('uk', {
   "Search Trakt lists": "Пошук списків Trakt",
   "Search by name instead": "Натомість шукати за назвою",
   "Search by name…": "Пошук за назвою…",
-  "Search for": "Шукати",
   "Search for subtitles": "Шукати субтитри",
   "Search guide channels": "Пошук каналів телепрограми",
   "Search lists by name": "Пошук списків за назвою",
