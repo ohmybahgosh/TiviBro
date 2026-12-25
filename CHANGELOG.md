@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Search settings shows results as you type**: press **Yellow** in Settings and matching settings are listed under the box from the second letter, no OK needed.  **Down** goes to them.
+
 ## 0.6.0 (alpha 380, 2026-12-25)
 
 Pre-release: expect rough edges, and keep a backup before installing.
