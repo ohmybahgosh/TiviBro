@@ -134,7 +134,14 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                     if (sent.added > 0) a.put("added", sent.added)
                     if (name.isBlank() && !editing) a.put("name", sent.name)
                 }
+                /* A new playlist for several devices, switched to here: its ids before, so the one added is found, and it
+                   goes to the others once it's cleaned up in the editor (AppModel.carryAfterEditor). */
+                val carry = !editing && use && alsoTo.isNotEmpty()
+                val before = if (carry) runCatching { model.sharedPlaylists(id).map { it.id }.toSet() }.getOrNull() else null
                 val first = model.addPlaylistWith(id, a)
+                if (before != null && model.carryAfterEditor(id, before, others.filter { it.tv.id in alsoTo }.associate { it.tv.id to it.tv.name }, use)) {
+                    model.say(first); busy = false; onDone(true); return@launch
+                }
                 // A new login: the same playlist on the other devices ticked gets it too, each tested there.
                 if (editing && changeToo.isNotEmpty() && sameKey.isNotBlank()) {
                     val f = JSONObject().put("server", server.trim()).put("user", user.trim()).put("pass", pass).put("m3u", m3u.trim()).put("portal", portal.trim())
@@ -270,6 +277,9 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                         }
                     }
                 }
+                // What happens next: the editor here first, then the playlist goes to those ticked, set up the same way.
+                if (!editing && use && alsoTo.isNotEmpty()) Text(tr("Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way."),
+                    color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
                 error?.let { Text(it, color = Bad, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
                 if (error != null) TriedLog(tried)
                 if (busy) Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -423,7 +423,8 @@ fun SettingsTab(model: AppModel, id: String, startSec: String? = null, onGo: (St
             "media-add" -> MediaAddDialog(model, id, done)
             "media-source" -> MediaSourceDialog(model, id, r.sid, done)
             "tmdb-token" -> TmdbTokenDialog(model, id, r.value == "Saved" || r.value == tr("Saved"), done)   // the TV answers in the app's language
-            "add-playlist" -> AddPlaylistDialog(model, id, done)
+            // Added for several devices: on to the editor to clean it up; leaving it copies it to the others (AppModel.carry).
+            "add-playlist" -> AddPlaylistDialog(model, id) { added -> done(added); if (added && model.carry.value?.from == id) onGo("editor", "home") }
             "edit-playlist" -> EditPlaylistDialog(model, id, r.sid, r.ptype, r.value, done, r.pref)
             // Shared with the other TVs and boxes paired with this phone (ShareDialogs.kt).
             "pl-copy" -> CopyPlaylistDialog(model, id, r.sid, done)

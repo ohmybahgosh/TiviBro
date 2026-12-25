@@ -134,6 +134,8 @@ fun EditorScreen(
     page: String = "",
     /** The editor asked for one of the phone's own screens: media, backups, reminders or settings. */
     onOpen: ((String) -> Unit)? = null,
+    /** A line over the editor (a new playlist going to other devices when it closes, AppModel.carryNote), or null. */
+    note: String? = null,
 ) {
     val ctx = LocalContext.current
     var url by remember { mutableStateOf<String?>(null) }
@@ -179,7 +181,9 @@ fun EditorScreen(
             )
         },
     ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
+      Column(Modifier.padding(pad).fillMaxSize()) {
+        note?.let { Text(it, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             val u = url
             when {
                 error != null -> Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -237,5 +241,6 @@ fun EditorScreen(
                 }
             }
         }
+      }
     }
 }

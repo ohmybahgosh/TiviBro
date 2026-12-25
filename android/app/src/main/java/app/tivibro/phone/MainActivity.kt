@@ -375,8 +375,12 @@ private fun App(model: AppModel, link: MutableStateFlow<String?>, shared: Mutabl
             if (tv == null) { LaunchedEffect(Unit) { nav.popBackStack() }; return@composable }
             /* Leaving the editor: the phone's reminder notifications follow the TV's list again at once, as a watchlist
                word removed there takes the reminders it set with it (else they waited for the next sync). */
-            DisposableEffect(id) { onDispose { model.remindersSoon(id) } }
+            /* A new playlist added here for several devices (AppModel.carry) goes to the others once the editor closes,
+               set up as it was left.  Not when the phone is only turned (the activity made again, the editor reopened). */
+            val act = LocalContext.current as? android.app.Activity
+            DisposableEffect(id) { onDispose { model.remindersSoon(id); if (act?.isChangingConfigurations != true) model.carryOut(id) } }
             EditorScreen(name = tv.name, host = tv.host, load = { progress -> model.editorUrl(id, progress) }, onBack = { nav.popBackStack() }, say = { model.say(it) },
+                note = remember(id) { model.carryNote(id) },
                 keeper = remember(id) { model.editorKeeper(id) }, page = page,
                 // The editor's My media, Backups, Reminders or Settings: close the editor and open the phone's own screen.
                 onOpen = { where -> if (nav.currentBackStackEntry?.id == e.id) { nav.popBackStack(); go(id, where) } })

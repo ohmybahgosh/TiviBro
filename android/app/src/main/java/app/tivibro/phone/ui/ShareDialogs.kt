@@ -59,7 +59,7 @@ internal fun DevicePicks(list: List<TvUi>, picked: Set<String>, enabled: Boolean
 internal fun shareResult(lines: List<Pair<String, String>>): String = lines.joinToString("\n") { (who, what) -> "$who: $what" }
 
 /** A short reason for a device that failed: its own message, else that it didn't answer. */
-private fun why(e: Exception): String = (e as? app.tivibro.phone.proto.TbException)?.message?.ifBlank { null } ?: tr("didn't answer")
+internal fun why(e: Exception): String = (e as? app.tivibro.phone.proto.TbException)?.message?.ifBlank { null } ?: tr("didn't answer")
 
 /* The frame the dialogs share: a title, what's in it, the progress line while it works, the result when it's done, and
    the buttons (Done once there's a result). */
