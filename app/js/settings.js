@@ -3353,8 +3353,12 @@ var Settings = (function () {
     if (sv.length) {
       out.push(head('Settings saved before going back'));
       sv.forEach(function (x) {
+        // Put back, or delete it (D500: there was no way to clear one).
         out.push(action(T('From {v}', { v: x.from }), when(x.at) + '   ·   ' + T('saved before going back to {v}', { v: x.to }), function () {
-          UI.confirm(T('Put back the settings you had in {v}?', { v: x.from }), 'Put back and restart', function () { Update.restore(x).catch(function (e) { U.toast(e.message, 6000); }); });
+          UI.menu(T('From {v}', { v: x.from }), [
+            { label: 'Put back and restart', icon: 'history', action: function () { UI.confirm(T('Put back the settings you had in {v}?', { v: x.from }), 'Put back and restart', function () { Update.restore(x).catch(function (e) { U.toast(e.message, 6000); }); }); } },
+            { label: 'Delete', icon: 'trash', action: function () { Update.forget(x); U.toast(T('Deleted')); build(); } }
+          ]);
         }, function () { return T('Put back') + ' ›'; }));
       });
     }

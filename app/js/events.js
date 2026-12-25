@@ -130,7 +130,7 @@ var Events = (function () {
     return out;
   }
 
-  var SOCCER = /\b(fc|afc|cf|united|city|epl|efl|spfl|uefa|mls|liga|laliga|serie a|bundesliga|ligue|soccer|football event|copa|premier league|championship|rovers|wanderers|athletic|sporting|real|inter)\b/i;
+  var SOCCER = /\b(fc|afc|cf|united|city|epl|efl|spfl|uefa|mls|liga|laliga|serie a|bundesliga|ligue|eredivisie|primeira liga|s[uü]per lig|soccer|football event|copa|premier league|championship|rovers|wanderers|athletic|sporting|real|inter)\b/i;
   var RACING = /\b(racing|raceway|speedway|motocross|nascar|imca|dirtcar|f1|formula|grand prix|motor)\b/i;
   function lengthOf(text) {
     if (/\bprelims?\b/i.test(text)) return 2 * 3600e3;

@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] More European football in Sports**: the Eredivisie, Primeira Liga and Süper Lig join the leagues (scores, game pages, the pitch drawing and channels from your guide).  On a TV in Dutch, Portuguese or Turkish that league shows first, and elsewhere in Europe Sports starts with the Champions League and the Premier League instead of the US leagues.  **Blue** in Sports shows or hides any league.
+- **[All] Settings saved before going back can be deleted**: in **Settings > System**, pick one to put it back or delete it.
+
 - **[All] Running time in hours and minutes on the big Play button**: Plex, Jellyfin and My media title pages show 1:52 with the total minutes smaller beside it, and Resume shows the time left the same way.
 
 ## 0.6.0 (alpha 379, 2026-12-25)

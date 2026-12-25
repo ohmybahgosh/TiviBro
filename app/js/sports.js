@@ -38,6 +38,10 @@ var Sports = (function () {
     { id: 'seriea', name: 'Serie A', short: 'Serie A', path: 'soccer/ita.1' },
     { id: 'bundesliga', name: 'Bundesliga', short: 'BUN', path: 'soccer/ger.1' },
     { id: 'ligue1', name: 'Ligue 1', short: 'L1', path: 'soccer/fra.1' },
+    // More of Europe's leagues ESPN covers (issue #543: a Polish TV had no football at all; ESPN has no Ekstraklasa).
+    { id: 'eredivisie', name: 'Eredivisie', short: 'ERE', path: 'soccer/ned.1' },
+    { id: 'primeira', name: 'Primeira Liga', short: 'POR', path: 'soccer/por.1' },
+    { id: 'superlig', name: 'Süper Lig', short: 'TUR', path: 'soccer/tur.1' },
     { id: 'f1', name: 'Formula 1', short: 'F1', path: 'racing/f1', race: true, team: 'f1' },
     { id: 'alpine', name: T('Alpine skiing') },
     // Cricket: no single scoreboard, so ESPN's "header" for the sport (every series on now, see cricket()).
@@ -50,8 +54,12 @@ var Sports = (function () {
   // A European league shown at first where its language is spoken (the TV's language): LaLiga in Spanish, and so on.
   /* There the US leagues start hidden, and that league, the Champions League and the Premier League start shown
      (and first on Sports): what most there follow.  Blue in Sports shows or hides any of them. */
-  var HOME_LEAGUE = { es: 'laliga', it: 'seriea', de: 'bundesliga', fr: 'ligue1' }[String(typeof navigator !== 'undefined' && navigator.language || '').slice(0, 2).toLowerCase()];
+  var TV_LANG = String(typeof navigator !== 'undefined' && navigator.language || '').slice(0, 2).toLowerCase();
+  var HOME_LEAGUE = { es: 'laliga', it: 'seriea', de: 'bundesliga', fr: 'ligue1', nl: 'eredivisie', pt: 'primeira', tr: 'superlig' }[TV_LANG];
   if (HOME_LEAGUE) DEFAULT = DEFAULT.filter(function (id) { return id === 'cricket'; }).concat([HOME_LEAGUE, 'ucl', 'epl']);
+  /* Elsewhere in Europe, a league of its own or not (Poland, issue #543: only US leagues, no football): the Champions
+     League and the Premier League first, the US leagues hidden. */
+  else if (/^(pl|cs|sk|hu|ro|bg|hr|sr|sl|uk|ru|be|el|sv|da|no|nb|nn|fi|et|lv|lt|sq|mk|bs)$/.test(TV_LANG)) DEFAULT = ['ucl', 'epl'];
   var LIVE_MS = 30000, TODAY_MS = 5 * 60000, AHEAD_MS = 60 * 60000, AHEAD_DAYS = 6;
 
   var store = {};          // league id -> { 'YYYYMMDD': { at, games, err } }
@@ -406,7 +414,8 @@ var Sports = (function () {
      shot, from the game's commentary) and a baseball diamond (where each ball in play went, each pitch, and the bases
      and count from the latest play).  College basketball places its shots as the NBA does. */
   var ARENA = { nhl: 'rink', nba: 'court', wnba: 'court', ncaab: 'court', ncaaw: 'court', mlb: 'diamond',
-    mls: 'pitch', epl: 'pitch', ucl: 'pitch', laliga: 'pitch', seriea: 'pitch', bundesliga: 'pitch', ligue1: 'pitch' };
+    mls: 'pitch', epl: 'pitch', ucl: 'pitch', laliga: 'pitch', seriea: 'pitch', bundesliga: 'pitch', ligue1: 'pitch',
+    eredivisie: 'pitch', primeira: 'pitch', superlig: 'pitch' };
   /* A summary's shots, oldest first, the last 300: k 'goal', 'shot' or 'miss' on a rink (x -100..100 along it, y
      -42.5..42.5 across, feet from centre ice), or made and v (points) on a court (x 0..50 across, y feet from the
      baseline the team attacks); h the home team's, p the period, c its clock, t ESPN's words, w when it happened (for
@@ -636,7 +645,8 @@ var Sports = (function () {
           station names then (borrowed), else none, never a guess. */
   var LISTING = [[/\bnfl\b/, 'nfl'], [/\b(college|ncaa) football\b|\bncaaf\b|\bcfb\b/, 'ncaaf'], [/\bwnba\b/, 'wnba'], [/\bnba\b/, 'nba'],
     [/\bwomen'?s (college|ncaa) basketball\b|\bncaaw\b|\bwcbb\b/, 'ncaaw'], [/\b(college|ncaa|men'?s college) basketball\b|\bncaab\b/, 'ncaab'], [/\bnhl\b/, 'nhl'], [/\bmlb\b/, 'mlb'], [/\bmls\b/, 'mls'], [/\bpremier league\b/, 'epl'], [/\bchampions league\b/, 'ucl'],
-    [/\bla ?liga\b/, 'laliga'], [/\bserie a\b/, 'seriea'], [/\bbundesliga\b/, 'bundesliga'], [/\bligue 1\b/, 'ligue1']];
+    [/\bla ?liga\b/, 'laliga'], [/\bserie a\b/, 'seriea'], [/\bbundesliga\b/, 'bundesliga'], [/\bligue 1\b/, 'ligue1'],
+    [/\beredivisie\b/, 'eredivisie'], [/\b(primeira liga|liga portugal)\b/, 'primeira'], [/\bs[uü]per lig\b/, 'superlig']];
   // A title that names only its league ("NFL Football", "Live: NBA Basketball", "College Football 2026"): the league id, else ''.
   function listingLeague(t) {
     t = String(t || '').toLowerCase();
@@ -1014,7 +1024,7 @@ var Sports = (function () {
      not the channels that show them where the leagues are followed (DAZN, Movistar, Sky, Canal+).  So a game is
      found in the guide itself: a programme at the game's time naming both clubs, the way a European guide writes
      them ("DIRECTO Jornada 16: Espanyol - Celta T26/27" for ESPN's Celta Vigo at Espanyol). */
-  var SOCCER = { epl: 1, ucl: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1 };
+  var SOCCER = { epl: 1, ucl: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1, eredivisie: 1, primeira: 1, superlig: 1 };
   // Words that don't tell one club from another on their own ("Real" Madrid, "Athletic" Club, "Borussia" Dortmund).
   var CLUB_WORD = /^(fc|cf|ac|afc|sc|ssc|as|ss|us|rc|rcd|cd|ud|sd|ca|og|ogc|club|de|del|di|la|le|el|real|city|united|utd|town|sporting|athletic|atletico|deportivo|union|olympique|borussia|sv|vfb|vfl|tsg|fsv|hellas|racing|stade|saint|st|hotspur|albion|wanderers|rovers|calcio|and|the|1)$/;
   var SOCCER_NOT = / (highlights|resumen|resumenes|replay|repeticion|reprise|review|preview|previa|magazine|goles|gol|news|noticias) /;

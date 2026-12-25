@@ -654,6 +654,14 @@ var Update = (function () {
     });
   }
 
+  /* Settings saved before going back, deleted (D500: they could be put back but never cleared): off the list, and the
+     helper's copy removed. */
+  function forget(snap) {
+    try { localStorage.setItem(SNAP_KEY, JSON.stringify(snaps().filter(function (x) { return x.key !== snap.key; }))); } catch (e) {}
+    if (Net.port) Net.ctlFetch('http://127.0.0.1:' + Net.port + '/kv/del?k=' + encodeURIComponent(snap.key), { method: 'POST', cache: 'no-store' }).then(null, function () {});
+    Log.info('update', 'Deleted the settings saved before going back to ' + snap.to);
+  }
+
   function describe() {
     var r = st.latest;
     switch (st.state) {
@@ -670,7 +678,7 @@ var Update = (function () {
   return {
     check: check, autoCheck: autoCheck, whatsNew: whatsNew, whenFree: whenFree, countMe: countMe, install: install, installer: installer, describe: describe,
     onChange: function (f) { listeners.push(f); }, get state() { return st; }, get current() { return current(); },
-    get wantPre() { return wantPre(); }, get channel() { return channel(); }, setChannel: setChannel, REPO: REPO, isPre: isPre, earlier: earlier, rollback: rollback, snaps: snaps, restore: restore,
+    get wantPre() { return wantPre(); }, get channel() { return channel(); }, setChannel: setChannel, REPO: REPO, isPre: isPre, earlier: earlier, rollback: rollback, snaps: snaps, restore: restore, forget: forget,
     _test: { prepare: prepare, snapshot: snapshot, signed: signed, parse: parse, compare: compare, pick: pick, notes: notes, isPre: isPre, stage: stage, takes: takes, notesBox: notesBox }
   };
 })();
