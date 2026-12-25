@@ -98,6 +98,18 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
     // The other TVs and boxes paired with this phone, and those ticked to get the new playlist too (not when editing).
     val others = remember(id) { model.tvs.value.filter { it.tv.id != id } }
     var alsoTo by remember { mutableStateOf<Set<String>>(emptySet()) }
+    /* Editing a login: the other devices with the same playlist (share.js list, by its key) can take the new one too.
+       null while they're being asked. */
+    var sameKey by remember { mutableStateOf("") }
+    var sameOn by remember { mutableStateOf<List<TvUi>?>(if (editing && others.isNotEmpty()) null else emptyList()) }
+    var changeToo by remember { mutableStateOf<Set<String>>(emptySet()) }
+    if (editing && others.isNotEmpty() && editType != "file") androidx.compose.runtime.LaunchedEffect(id, editId) {
+        val found = runCatching {
+            sameKey = model.sharedPlaylists(id).firstOrNull { it.id == editId }?.key.orEmpty()
+            if (sameKey.isBlank()) emptyList() else model.devicesWith(sameKey, id)
+        }.getOrDefault(emptyList())
+        sameOn = found; changeToo = found.map { it.tv.id }.toSet()
+    }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if (uris.isNotEmpty()) files = uris }
     val ready = if (editing) files.isNotEmpty() || listOf(name, server, user, pass, m3u, portal, mac, sn, id1, id2).any { it.isNotBlank() } else if (type == "file") files.isNotEmpty() else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); "tvh" -> server.isNotBlank(); else -> link.isNotBlank() }
 
@@ -123,6 +135,16 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                     if (name.isBlank() && !editing) a.put("name", sent.name)
                 }
                 val first = model.addPlaylistWith(id, a)
+                // A new login: the same playlist on the other devices ticked gets it too, each tested there.
+                if (editing && changeToo.isNotEmpty() && sameKey.isNotBlank()) {
+                    val f = JSONObject().put("server", server.trim()).put("user", user.trim()).put("pass", pass).put("m3u", m3u.trim()).put("portal", portal.trim())
+                        .put("mac", mac.trim()).put("sn", sn.trim()).put("id1", id1.trim()).put("id2", id2.trim())
+                    val done = mutableListOf<String>(); val missed = mutableListOf<String>()
+                    sameOn.orEmpty().filter { it.tv.id in changeToo }.forEach { u ->
+                        try { model.share(u.tv.id, JSONObject().put("op", "login").put("match", sameKey).put("fields", f)); done += u.tv.name } catch (e: Exception) { missed += u.tv.name }
+                    }
+                    model.say(changedMessage(first, done, missed)); onDone(true); busy = false; return@launch
+                }
                 // The same playlist on each other device ticked: its files sent there too.  One that doesn't answer is
                 // named, and the rest go on.
                 if (alsoTo.isEmpty()) model.say(first)
@@ -226,6 +248,15 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                     Checkbox(checked = use, onCheckedChange = { use = it }, enabled = !busy)
                     Text(tr("Switch the TV to it when it is added"))
                 }
+                // Editing: the other devices with this same playlist can take the new login too.
+                if (editing && editType != "file" && others.isNotEmpty()) {
+                    val so = sameOn
+                    if (so == null) Text(tr("Looking for this playlist on your other TVs and boxes…"), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
+                    else if (so.isNotEmpty()) {
+                        Text(tr("Also change it on"), style = MaterialTheme.typography.labelMedium, color = Muted, modifier = Modifier.padding(top = 10.dp))
+                        DevicePicks(so, changeToo, !busy) { changeToo = it }
+                    }
+                }
                 // Another TV or box paired with this phone gets it too, each logging in by itself.
                 if (!editing && others.isNotEmpty()) {
                     Text(tr("Also add it to"), style = MaterialTheme.typography.labelMedium, color = Muted, modifier = Modifier.padding(top = 10.dp))
@@ -279,5 +310,13 @@ internal fun alsoMessage(first: String, done: List<String>, missed: List<String>
     val parts = mutableListOf(first)
     if (done.isNotEmpty()) parts += tr("Also added to {x}.", "x" to done.joinToString(", "))
     if (missed.isNotEmpty()) parts += tr("Not added to {x}: it didn't answer.", "x" to missed.joinToString(", "))
+    return parts.joinToString("  ")
+}
+
+/** What changing a login on several devices did: this one's answer, then the others that took it and those that didn't. */
+internal fun changedMessage(first: String, done: List<String>, missed: List<String>): String {
+    val parts = mutableListOf(first)
+    if (done.isNotEmpty()) parts += tr("Also changed on {x}.", "x" to done.joinToString(", "))
+    if (missed.isNotEmpty()) parts += tr("Not changed on {x}: it didn't take the new login or didn't answer.", "x" to missed.joinToString(", "))
     return parts.joinToString("  ")
 }

@@ -842,6 +842,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     suspend fun addPlaylistWith(id: String, a: JSONObject): String =
         ask(id, "playlist", a, seal = true, timeoutMs = 140_000, tries = 1).optString("msg", tr("Added"))
 
+    /* ---------- your set-up shared between devices (app/js/share.js, ask "share") ---------- */
+
+    /** One of a device's playlists as share.js lists it: [key] finds the same playlist on another device. */
+    data class SharedPl(val id: String, val name: String, val kind: String, val host: String, val key: String, val active: Boolean, val off: Boolean)
+
+    /** A device's playlists.  Sealed like the rest of share: an export holds a login. */
+    suspend fun sharedPlaylists(id: String): List<SharedPl> {
+        val a = share(id, JSONObject().put("op", "list"), 30_000).optJSONArray("playlists") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { o ->
+            SharedPl(o.optString("id"), o.optString("name"), o.optString("kind"), o.optString("host"), o.optString("key"), o.optBoolean("active"), o.optBoolean("off"))
+        }
+    }
+
+    /** One share.js request to device [id]: { op, ... }.  The answer's data. */
+    suspend fun share(id: String, a: JSONObject, timeoutMs: Int = 120_000): JSONObject =
+        ask(id, "share", a, seal = true, timeoutMs = timeoutMs, tries = 1)
+
+    /** The other paired devices that have the playlist with [key], by asking each (one that doesn't answer is left out). */
+    suspend fun devicesWith(key: String, except: String): List<TvUi> =
+        _tvs.value.filter { it.tv.id != except }.filter { u -> runCatching { sharedPlaylists(u.tv.id).any { it.key == key } }.getOrDefault(false) }
+
     /* ---------- reminders and restore points on the TV ---------- */
 
     /** The TV's reminders asked again a moment from now, for the phone's notifications (after the editor closes: a

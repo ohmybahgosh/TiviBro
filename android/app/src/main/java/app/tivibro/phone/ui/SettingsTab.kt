@@ -183,7 +183,7 @@ data class SetRow(
     }
 }
 /** The buttons this app does with its own forms; others run on the TV. */
-private val NATIVE = setOf("media-add", "media-source", "tmdb-token", "add-playlist", "edit-playlist")
+private val NATIVE = setOf("media-add", "media-source", "tmdb-token", "add-playlist", "edit-playlist", "pl-copy", "pl-remove", "copy-settings", "guide-add")
 /** The buttons that open one of the phone's own screens ([SettingsTab]'s onGo, except the log, shown here). */
 private val SCREENS = setOf("reminders", "backups", "editor")
 /** [away]: from the copy TiviBro left the network helper, because TiviBro isn't on the TV's screen (setsnap.js). */
@@ -425,6 +425,11 @@ fun SettingsTab(model: AppModel, id: String, startSec: String? = null, onGo: (St
             "tmdb-token" -> TmdbTokenDialog(model, id, r.value == "Saved" || r.value == tr("Saved"), done)   // the TV answers in the app's language
             "add-playlist" -> AddPlaylistDialog(model, id, done)
             "edit-playlist" -> EditPlaylistDialog(model, id, r.sid, r.ptype, r.value, done, r.pref)
+            // Shared with the other TVs and boxes paired with this phone (ShareDialogs.kt).
+            "pl-copy" -> CopyPlaylistDialog(model, id, r.sid, done)
+            "pl-remove" -> RemoveElsewhereDialog(model, id, r.sid, done)
+            "copy-settings" -> CopySettingsDialog(model, id, done)
+            "guide-add" -> GuideAddDialog(model, id, r.sid, done)
         }
     }
     picking?.let { r -> ChoiceSheet(r, onDismiss = { picking = null }) { n -> picking = null; change("choice", r, JSONObject().put("v", n)) } }

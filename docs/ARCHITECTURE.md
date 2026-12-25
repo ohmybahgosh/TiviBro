@@ -37,6 +37,7 @@ Plain scripts loaded in order by `app/index.html` (no modules, no bundler: webOS
 | remind.js / watch.js | `Remind`, `Watch` | Reminders (handed to the helper so they work with TiviBro closed) and the watchlist |
 | update.js | `Update` | Checks for new releases, installs through the Homebrew Channel, the anonymous daily count |
 | phone.js | `Phone` | The phone app from TiviBro's side: pairing screens, remote commands, state and lineup for the phone |
+| share.js | `Share` | Your set-up between devices, for the phone app: playlists by key, copied with their edits, a new login or a deletion everywhere, guide sources, parts of Settings |
 | webedit.js | `WebEdit`, `Backup` | The web editor from TiviBro's side: snapshots, applying saves, the `RUN` command table, backups |
 | settings.js | `Settings` | All settings pages |
 | diag.js | `Diag` | Test connection + log viewer |

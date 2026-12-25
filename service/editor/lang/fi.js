@@ -2521,5 +2521,12 @@ I18n.add('fi', {
   "Search channels, shows, movies": "Hae kanavia, sarjoja, elokuvia",
   "Also add it to": "Lisää myös laitteeseen",
   "Also added to {x}.": "Lisätty myös: {x}.",
-  "Not added to {x}: it didn't answer.": "Ei lisätty: {x} (ei vastannut)."
+  "Not added to {x}: it didn't answer.": "Ei lisätty: {x} (ei vastannut).",
+  "Appearance": "Ulkoasu",
+  "Audio and subtitles": "Ääni ja tekstitykset",
+  "Parental controls": "Lapsilukko",
+  "Playback": "Toisto",
+  "Remote and buttons": "Kaukosäädin ja painikkeet",
+  "XMLTV address": "XMLTV-osoite",
+  "XMLTV format.  .xml and .xml.gz both work.": "XMLTV-muoto.  Sekä .xml että .xml.gz toimivat."
 });

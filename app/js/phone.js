@@ -78,7 +78,7 @@ var Phone = (function () {
   // Commands wait until TiviBro has its channels (a phone may have opened it a moment ago).  A few
   // questions work on a TV with no playlist yet: adding one, typing into the set-up screen, backups.
   function ready() { return typeof Library !== 'undefined' && Library.count() > 0 && Views.tab; }
-  var EARLY = { playlist: 1, input: 1, backup: 1, restore: 1, mymedia: 1, reminders: 1, snaps: 1, plex: 1 };
+  var EARLY = { share: 1, playlist: 1, input: 1, backup: 1, restore: 1, mymedia: 1, reminders: 1, snaps: 1, plex: 1 };
   /* Does what the phone app asked (a key, typing, a setting, a backup and the rest), waiting until TiviBro is ready
      unless it's one of the EARLY asks.  The phone's activity keeps the screensaver away. */
   function run(c, tries) {
@@ -206,7 +206,7 @@ var Phone = (function () {
   }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
   var found = [];                        // the media servers the last Look for servers found (mymedia)
-  var KIDS_NO = { settings: 1, chan: 1, vis: 1, recordings: 1, snaps: 1, playlist: 1, restore: 1, mymedia: 1, logs: 1 };
+  var KIDS_NO = { share: 1, settings: 1, chan: 1, vis: 1, recordings: 1, snaps: 1, playlist: 1, restore: 1, mymedia: 1, logs: 1 };
   var ASK = {
     /* The guide for a page of channels: what is on at `at` and the two after it.  Channels whose guide
        isn't loaded yet come back without programmes (and the guide starts loading them); the phone asks
@@ -755,6 +755,8 @@ var Phone = (function () {
       var r = Subs.fromAfar(name, text, c && c.from || '');
       return { msg: 'On the TV: ' + r.label + ', ' + r.lines + ' lines.', label: r.label, lines: r.lines };
     },
+    // Your set-up shared with your other TVs and boxes from the phone app (share.js): a playlist, a new login, settings.
+    share: function (a) { return Share.ask(a || {}); },
     backup: function () {
       return Backup.create().then(function (b) { Store.settings.lastBackup = Date.now(); Store.saveSettings(); return { backup: b }; });
     },

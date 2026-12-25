@@ -1508,6 +1508,10 @@
   "Tvheadend server",
   "Speak",
   "Keyboard",
-  "Speak or type"
+  "Speak or type",
+  "\"{x}\" set up again.  TiviBro is restarting.",
+  "\"{x}\" added.  TiviBro is restarting.",
+  "Settings copied (the remote's buttons stay as they are: it's another kind of device).  TiviBro is restarting.",
+  "Settings copied.  TiviBro is restarting."
  ]
 }

@@ -607,6 +607,10 @@ var Settings = (function () {
   function phoneDoes(name, it) { it.phone = name; return it; }
   // A button that only makes sense on the TV's own screen (it waits for a remote button, or shows a QR code).
   function tvOnly(it) { it.tv = 1; return it; }
+  /* A row only the phone app has (it reaches your other TVs and boxes: share.js): left off the TV's own Settings. */
+  function phoneOnly(name, it) { it.phone = name; it.phoneOnly = 1; return it; }
+  // Pressed in a phone app too old to have it: it says so.
+  function needPhone() { U.toast(T('Update the TiviBro phone app for this.'), 5000); }
   /* OpenSubtitles: set up step by step, or the saved key (replace, test, remove) and the sign-in. */
   function osRows() {
     var out = [];
@@ -1716,7 +1720,13 @@ var Settings = (function () {
     if (active) out.push(link('Channel and group names', p.names && p.names.enabled ? 'On' : 'Off', 'names'));
     else out.push(page('Channel and group names', p.names && p.names.enabled ? 'On' : 'Off', 'Channel and group names', function () { return namesPage(p); }));
     out.push(page('Event channels', p.events && p.events.on === false ? 'Off' : 'On', 'Event channels', function () { return eventsPage(p); }));
+    /* Your other TVs and boxes, from the phone app (share.js): this playlist with its groups, favorites and names
+       copied to them, or deleted from them. */
+    var cp = phoneOnly('pl-copy', action('Copy to another TV or box…', 'This playlist with its login, groups, favorites, hidden channels, names and clean-up rules, to the TVs and boxes paired with your phone.', needPhone));
+    cp.sid = p.id; out.push(cp);
     out.push(head('Delete'));
+    var rmo = phoneOnly('pl-remove', action('Delete from other TVs and boxes…', 'The same playlist on the other TVs and boxes paired with your phone.', needPhone));
+    rmo.sid = p.id; out.push(rmo);
     /* The only playlist too (an expired one, discussion #36): TiviBro then starts again on the screen that
        adds a playlist, as on a new TV. */
     out.push(action('Delete this playlist', only ? 'It is your only playlist: removes it with its groups, favorites, hidden items and cached data, and TiviBro starts again on the screen that adds a playlist.' : 'Removes its groups, favorites, hidden items and cached data.  Turning it off (above) keeps them instead.', function () { deletePlaylist(p); }));
@@ -1843,9 +1853,11 @@ var Settings = (function () {
         ]);
       }));
     });
-    out.push(action('Add guide source…', 'XMLTV format.  .xml and .xml.gz both work.', function () {
+    // On the phone: its own form, which can add it to your other TVs and boxes too (share.js guide).
+    var addSrc = phoneDoes('guide-add', action('Add guide source…', 'XMLTV format.  .xml and .xml.gz both work.', function () {
       UI.prompt('XMLTV address', 'http://', function (v) { v = v.trim(); if (v && v !== 'http://') { list.push({ url: v, offset: 0 }); persist(p, true); build(); U.toast('Guide source added'); } });
     }));
+    addSrc.sid = p.id; out.push(addSrc);
     return out;
   }
 
@@ -3481,6 +3493,8 @@ var Settings = (function () {
     out.push(phoneDoes('editor', action('As a file, from the web editor', 'Backups and restore points > Download a locked backup.  It needs a passphrase you choose.', function () { WebEdit.showJoin('backup', build); }, function () { return '›'; })));
     out[out.length - 1].epage = 'backup';
     out.push(info('Last backup', Store.settings.lastBackup ? when(Store.settings.lastBackup) : 'none yet'));
+    // Some parts of Settings to your other TVs and boxes (share.js settings-out / settings-in), from the phone app.
+    out.push(phoneOnly('copy-settings', action('Copy settings to another TV or box…', 'Pick the parts (Appearance, Playback, Audio and subtitles, the guide, Movies and shows, notifications, parental controls, the remote\'s buttons, language) and the TVs and boxes paired with your phone.  Playlists stay as they are.', needPhone)));
     out = out.concat(usbBackupRows());
     out.push(head('Restore points on this TV'));
     out.push(action('Save a restore point now', 'TiviBro also saves one before big changes: Smart clean-up, the set-up tour, changes sent from the web editor.', saveSnapNow));
@@ -3804,6 +3818,7 @@ var Settings = (function () {
     var g0 = parts[groupOf(sel)], was = key === lastKey && g0 ? { title: g0.title, label: items[sel] && items[sel].label, off: sel - g0.start } : null;
     lastKey = key;
     items = top ? shape(top.fn, top.title, true) : sec < 0 ? findPage() : shape(FNS[sec], SECTIONS[sec][1]);
+    items = items.filter(function (it) { return !it.phoneOnly; });     // the phone app's own rows (phoneOnly)
     items = items.filter(Boolean);
     parts = sec < 0 && !top ? [{ title: '', start: 0, end: items.length }] : groupsOf(items);
     if (!parts.length) parts = [{ title: '', start: 0, end: items.length }];

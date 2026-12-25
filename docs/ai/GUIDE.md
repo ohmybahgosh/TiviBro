@@ -109,6 +109,7 @@ Three ways in, all documented and kept stable.  Extend them rather than adding n
 - `localStorage`: `tivibro.settings` (all settings, playlists with their logins) and `tivibro.edits.<playlist id>` (the user's overlays).  Changes go through `Store.saveSettings()` and `Store.saveEdits()`.
 - IndexedDB `tivibro`: channel lists (`playlist:<id>`), movie and show lists (`vod:<id>:movie|series`), restore points.
 - Backups (`Backup` in `app/js/webedit.js`) carry settings and edits; keys in `KEEP_LOCAL` stay with the TV.
+- Sharing between devices (`app/js/share.js`, phone ask `share`): playlists are matched across devices by `Share.keyOf` (kind, host, login or MAC); a new Settings key that should copy with a part goes in `Share.PARTS`; phone-only Settings rows use `phoneOnly()` (left off the TV's own Settings).
 
 ## Things that look like bugs but are on purpose
 
