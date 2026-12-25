@@ -982,9 +982,11 @@ ok('other files play directly, without subtitle extraction', mp4.calls.length ==
   t.last().statisticsInfo = { speed: 375 };            // 3 Mbps
   t.run(12000);
   ok('issue #121: memory-safe gives a light channel its profile\'s read-ahead', t.logs.some(l => /Memory-safe: holding up to 45s ahead of this 3\.0 Mbps/.test(l)), t.logs.filter(l => /Memory-safe/.test(l)).join(' | '));
+  let cap121 = 0; t.P.on('stats', (x) => { cap121 = x.cap; });
   t.last().statisticsInfo = { speed: 2500 };           // 20 Mbps
   t.run(12000);
-  ok('issue #121: and a heavy one less than 20 s', t.logs.some(l => /Memory-safe: holding up to 10s ahead of this 20\.0 Mbps/.test(l)), t.logs.filter(l => /Memory-safe/.test(l)).join(' | '));
+  ok('issue #121: and a heavy one less than 20 s', cap121 === 10, cap121);
+  ok('issue #536: said once a stream, not at every change', t.logs.filter(l => /Memory-safe: holding up to/.test(l)).length === 1);
   t = setup({ settings: { buffer: 'stable' } });
   t.nav.deviceMemory = 4;
   t.P.play({ n: 'Big', url: 'http://p/live/u/p/122.ts' });

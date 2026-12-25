@@ -96,7 +96,10 @@ var Player = (function () {
     if (Math.abs(s - p.ahead) < 3) return;
     p.ahead = s;
     if (eng.setAhead) eng.setAhead(s);
-    Log.info('player', 'Memory-safe: holding up to ' + s + 's ahead of this ' + (kbps / 1000).toFixed(1) + ' Mbps stream (about ' + MEM_MB + ' MB)');
+    // Said once a stream (issue #536: a channel whose bitrate swings logged it every 10 s for hours, and the report's
+    // log held nothing else); later changes are debug lines.
+    if (!p.memSaid) { p.memSaid = true; Log.info('player', 'Memory-safe: holding up to ' + s + 's ahead of this ' + (kbps / 1000).toFixed(1) + ' Mbps stream (about ' + MEM_MB + ' MB)'); }
+    else Log.debug('player', 'Memory-safe: now ' + s + 's ahead (' + (kbps / 1000).toFixed(1) + ' Mbps)');
   }
   var safeWhy = '';
   function lowMemory() {

@@ -126,15 +126,15 @@ function held() { var n = 0; Object.keys(memo).forEach(function (k) { n += (memo
    SMALL_TITLES titles in all (the newest always stays): four playlists of one provider held two lists of 228,078
    titles at once (299 MB) and the TV closed TiviBro (issue #341).  They stay in their files and are read again
    when asked for. */
-var SMALL_TITLES = 100000, MID_TITLES = 150000;
+/* And any TV at most BIG_TITLES: an 86" NANO81 (webOS 25) held four lists of 379,358 titles, 332 MB of heap, stalled
+   17 s and closed (issue #536). */
+var SMALL_TITLES = 100000, MID_TITLES = 150000, BIG_TITLES = 250000;
 function keep(pl, kind, d) {
-  var key = pl + '|' + kind, cap = SMALL ? SMALL_TITLES : MID_TITLES;
+  var key = pl + '|' + kind, cap = SMALL ? SMALL_TITLES : MID ? MID_TITLES : BIG_TITLES;
   memo[key] = { d: d, used: Date.now() };
-  if (SMALL || MID) {
-    var n = (d.rows || []).length;
-    Object.keys(memo).filter(function (k) { return k !== key; }).sort(function (a, b) { return memo[b].used - memo[a].used; })
-      .forEach(function (k) { n += (memo[k].d.rows || []).length; if (n > cap) delete memo[k]; });
-  }
+  var n = (d.rows || []).length;
+  Object.keys(memo).filter(function (k) { return k !== key; }).sort(function (a, b) { return memo[b].used - memo[a].used; })
+    .forEach(function (k) { n += (memo[k].d.rows || []).length; if (n > cap) delete memo[k]; });
   return d;
 }
 function writeList(pl, kind, d, cb) {

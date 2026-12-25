@@ -31,7 +31,7 @@ var PlRead = (function () {
   }
 
   function read(raw) {
-    var items = [], left = [], portal = null, rec = {};
+    var items = [], left = [], portal = null, rec = {}, lastPortal = '';    // lastPortal: the portal of the MAC lines that follow
     function add(it) {
       it.notes = it.notes || [];
       it.key = keyOf(it);
@@ -116,7 +116,10 @@ var PlRead = (function () {
           var bare = /(?:^|\s)((?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{2,5})?)\/?\s+(\S+)\s+(\S+)\s*$/i.exec(p);
           if (bare && !MAC_RE.test(p)) { add({ kind: 'xtream', server: 'http://' + bare[1], user: bare[2], pass: bare[3], notes: pn.concat(['A server, a username and a password in a row', 'No http:// in front: added']) }); used = true; return; }
           // A MAC on its own line joins the portal before it.
-          if (portal && macOf(p)) { portal.mac = macOf(p); portal.notes.push('MAC found on the next line'); add(portal); portal = null; used = true; return; }
+          if (portal && macOf(p)) { portal.mac = macOf(p); portal.notes.push('MAC found on the next line'); add(portal); lastPortal = portal.portal; portal = null; used = true; return; }
+          /* More MACs under it, each with its date (a provider's message, ich0x on discussion #500): each is a login on
+             the same portal, without pasting the portal again above each one. */
+          if (lastPortal && macOf(p)) { add({ kind: 'stalker', portal: lastPortal, mac: macOf(p), notes: pn.concat(['Another MAC for the portal above it']) }); used = true; return; }
           if (/\bmac\b/i.test(p) && macOf(p)) used = true;
           return;
         }
@@ -125,9 +128,11 @@ var PlRead = (function () {
           var path = (/^https?:\/\/[^\/?#]+([^?#]*)/i.exec(l) || [])[1] || '';
           if (PORTAL.test(path)) {
             portal = { kind: 'stalker', portal: l, mac: macOf(p.slice(p.indexOf(l) + l.length)) || macOf(p.slice(0, p.indexOf(l))), notes: pn.slice() };
+            lastPortal = l;
             if (portal.mac) { add(portal); portal = null; }
             return;
           }
+          lastPortal = '';                 // another kind of link: MACs after it are not that portal's
           var r = L ? L.parse(l) : null;
           if (r && r.type === 'xtream') {
             var xn = [];

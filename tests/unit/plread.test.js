@@ -60,4 +60,11 @@ t('a server alone needs its login; http and :80 of one login are one', () => {
   const r = P.read('http://h.example/get.php?username=a&password=b\nhttp://h.example:80/player_api.php?username=a&password=b');
   assert.strictEqual(real(r).length, 1);
 });
+t('a provider\'s message: the portal, then MACs each with a date (discussion #500)', () => {
+  const x = real(P.read('http://stalker.panel.example:8080/c/\n00:1A:79:12:34:56 - June 2, 2027, 10:44 am\n00:1A:79:AB:CD:EF - December 21, 2026, 11:50 am\n'));
+  assert.deepStrictEqual(x.map((i) => [i.kind, i.portal, i.mac]), [['stalker', 'http://stalker.panel.example:8080/c/', '00:1A:79:12:34:56'], ['stalker', 'http://stalker.panel.example:8080/c/', '00:1A:79:AB:CD:EF']]);
+  // After another kind of link, a MAC line isn't that portal's.
+  const y = P.read('http://stalker.panel.example:8080/c/ 00:1A:79:12:34:56\nhttp://x.example:8080/get.php?username=a&password=b\n00:1A:79:AB:CD:EF');
+  assert.strictEqual(real(y).length, 2);
+});
 console.log(n + ' passed');
