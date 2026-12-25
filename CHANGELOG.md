@@ -4,8 +4,6 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Phone app] Set up a new playlist once for several TVs and boxes**: **Add playlist…** with other devices ticked under **Also add it to** now opens the editor on the device you're on to clean it up, and when you leave the editor the playlist goes to the others set up the same way.
-
 - **[All] Running time in hours and minutes on the big Play button**: Plex, Jellyfin and My media title pages show 1:52 with the total minutes smaller beside it, and Resume shows the time left the same way.
 
 ## 0.6.0 (alpha 379, 2026-12-25)

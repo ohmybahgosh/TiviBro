@@ -2579,8 +2579,5 @@ I18n.add('uk', {
   "Where it's there already, set it up the same as here": "Якщо воно там уже є, налаштувати так само, як тут",
   "copied": "скопійовано",
   "deleted": "видалено",
-  "didn't answer": "немає відповіді",
-  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "Далі відкриється редактор, щоб його почистити.  Коли ви вийдете з нього, плейлист надійде на позначені пристрої з такими самими налаштуваннями.",
-  "The playlist couldn't be read to copy it: {x}": "Не вдалося прочитати плейлист, щоб його скопіювати: {x}",
-  "When you leave the editor, this playlist goes to {x}, set up the same way.": "Коли ви вийдете з редактора, цей плейлист надійде на {x} з такими самими налаштуваннями."
+  "didn't answer": "немає відповіді"
 });

@@ -2579,8 +2579,5 @@ I18n.add('hi', {
   "Where it's there already, set it up the same as here": "जहां यह पहले से मौजूद है, वहां इसे यहां जैसा ही सेट करें",
   "copied": "कॉपी हो गया",
   "deleted": "हटा दिया गया",
-  "didn't answer": "जवाब नहीं दिया",
-  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "इसके बाद इसे साफ़ करने के लिए एडिटर खुलेगा।  एडिटर से बाहर निकलने पर प्लेलिस्ट चुने हुए डिवाइस पर भेज दी जाएगी, उसी तरह सेट-अप के साथ।",
-  "The playlist couldn't be read to copy it: {x}": "प्लेलिस्ट की कॉपी बनाने के लिए उसे पढ़ा नहीं जा सका: {x}",
-  "When you leave the editor, this playlist goes to {x}, set up the same way.": "एडिटर से बाहर निकलने पर यह प्लेलिस्ट {x} पर भेज दी जाएगी, उसी तरह सेट-अप के साथ।"
+  "didn't answer": "जवाब नहीं दिया"
 });

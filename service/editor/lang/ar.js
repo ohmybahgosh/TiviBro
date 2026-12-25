@@ -2579,8 +2579,5 @@ I18n.add('ar', {
   "Where it's there already, set it up the same as here": "إذا كان موجودًا هناك بالفعل، فاضبطه كما هو هنا",
   "copied": "تم النسخ",
   "deleted": "تم الحذف",
-  "didn't answer": "لم يردّ",
-  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "بعد ذلك يُفتح المحرر لتنظيفها.  عند الخروج منه، تُرسل قائمة التشغيل إلى الأجهزة المحددة، وتُعدّ بالطريقة نفسها.",
-  "The playlist couldn't be read to copy it: {x}": "تعذرت قراءة قائمة التشغيل لنسخها: {x}",
-  "When you leave the editor, this playlist goes to {x}, set up the same way.": "عند الخروج من المحرر، تُرسل قائمة التشغيل هذه إلى {x}، وتُعدّ بالطريقة نفسها."
+  "didn't answer": "لم يردّ"
 });

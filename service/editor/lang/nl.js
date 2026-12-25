@@ -2579,8 +2579,5 @@ I18n.add('nl', {
   "Where it's there already, set it up the same as here": "Waar het al staat, stel het in zoals hier",
   "copied": "gekopieerd",
   "deleted": "verwijderd",
-  "didn't answer": "gaf geen antwoord",
-  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "Hierna opent de editor om de lijst op te schonen.  Als je de editor verlaat, gaat de afspeellijst naar de aangevinkte apparaten, op dezelfde manier ingesteld.",
-  "The playlist couldn't be read to copy it: {x}": "De afspeellijst kon niet worden gelezen om te kopiëren: {x}",
-  "When you leave the editor, this playlist goes to {x}, set up the same way.": "Als je de editor verlaat, gaat deze afspeellijst naar {x}, op dezelfde manier ingesteld."
+  "didn't answer": "gaf geen antwoord"
 });

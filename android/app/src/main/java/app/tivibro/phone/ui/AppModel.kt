@@ -859,51 +859,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     suspend fun share(id: String, a: JSONObject, timeoutMs: Int = 120_000): JSONObject =
         ask(id, "share", a, seal = true, timeoutMs = timeoutMs, tries = 1)
 
-    /* ---------- a new playlist set up once for several devices (AddPlaylistDialog, EditorScreen) ----------
-       Added on the device the phone is on, then the editor opens there to clean it up; leaving the editor copies it, as
-       it was set up, to the devices ticked (share.js export, then import on each: its login, groups, favorites, hidden
-       channels, names, clean-up rules and guide matches). */
-
-    /** A playlist waiting for the editor to close: [plId] on [from], going to the devices in [to] as they were named. */
-    data class CarryOver(val from: String, val plId: String, val to: Map<String, String>, val use: Boolean)
-    private val _carry = MutableStateFlow<CarryOver?>(null)
-    val carry: StateFlow<CarryOver?> = _carry
-
-    /** The playlist just added on [from] (the one not in [before], the device's playlist ids before it was added), to go
-        to [to] once the editor closes.  false when it can't be found, or the device has no share ask (an older TiviBro). */
-    suspend fun carryAfterEditor(from: String, before: Set<String>, to: Map<String, String>, use: Boolean): Boolean {
-        val plId = runCatching { sharedPlaylists(from).firstOrNull { it.id !in before }?.id }.getOrNull() ?: return false
-        _carry.value = CarryOver(from, plId, to, use)
-        return true
-    }
-
-    /** The line the editor shows while a playlist waits for it to close, or null. */
-    fun carryNote(id: String): String? = _carry.value?.takeIf { it.from == id }?.let { c ->
-        tr("When you leave the editor, this playlist goes to {x}, set up the same way.", "x" to c.to.values.joinToString(", "))
-    }
-
-    /** The editor on [id] closed: the playlist waiting for it goes to the other devices, and the result is said. */
-    fun carryOut(id: String) {
-        val c = _carry.value?.takeIf { it.from == id } ?: return
-        _carry.value = null
-        viewModelScope.launch {
-            val lines = mutableListOf<Pair<String, String>>()
-            try {
-                val e = share(id, JSONObject().put("op", "export").put("id", c.plId))
-                c.to.forEach { (tv, name) ->
-                    try {
-                        // replace: where it's there already (added another way meanwhile), it's set up the same as here.
-                        val a = JSONObject().put("op", "import").put("playlist", e.optJSONObject("playlist")).put("replace", true).put("use", c.use)
-                        e.optJSONObject("edits")?.let { a.put("edits", it) }
-                        if (e.optString("gz").isNotBlank()) a.put("gz", e.optString("gz"))
-                        lines += name to share(tv, a).optString("msg").ifBlank { tr("added") }
-                    } catch (x: Exception) { lines += name to why(x) }
-                }
-                say(shareResult(lines))
-            } catch (x: Exception) { say(tr("The playlist couldn't be read to copy it: {x}", "x" to why(x))) }
-        }
-    }
-
     /** The other paired devices that have the playlist with [key], by asking each (one that doesn't answer is left out). */
     suspend fun devicesWith(key: String, except: String): List<TvUi> =
         _tvs.value.filter { it.tv.id != except }.filter { u -> runCatching { sharedPlaylists(u.tv.id).any { it.key == key } }.getOrDefault(false) }
