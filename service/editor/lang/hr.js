@@ -2579,5 +2579,8 @@ I18n.add('hr', {
   "Where it's there already, set it up the same as here": "Gdje to već postoji, postavi na isti način kao ovdje",
   "copied": "kopirano",
   "deleted": "izbrisano",
-  "didn't answer": "nije odgovorio"
+  "didn't answer": "nije odgovorio",
+  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "Zatim se otvara uređivač da je očistite.  Kad ga zatvorite, playlista ide na označene uređaje, postavljena na isti način.",
+  "The playlist couldn't be read to copy it: {x}": "Playlistu nije bilo moguće pročitati radi kopiranja: {x}",
+  "When you leave the editor, this playlist goes to {x}, set up the same way.": "Kad zatvorite uređivač, ova playlista ide na {x}, postavljena na isti način."
 });

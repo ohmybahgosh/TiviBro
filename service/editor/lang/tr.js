@@ -2579,5 +2579,8 @@ I18n.add('tr', {
   "Where it's there already, set it up the same as here": "Orada zaten varsa, buradaki gibi ayarla",
   "copied": "kopyalandı",
   "deleted": "silindi",
-  "didn't answer": "yanıt vermedi"
+  "didn't answer": "yanıt vermedi",
+  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "Sonra düzenleyici açılır ve listeyi temizlersin.  Düzenleyiciden çıktığında oynatma listesi, işaretlenen cihazlara aynı şekilde ayarlanarak gönderilir.",
+  "The playlist couldn't be read to copy it: {x}": "Oynatma listesi kopyalanmak için okunamadı: {x}",
+  "When you leave the editor, this playlist goes to {x}, set up the same way.": "Düzenleyiciden çıktığında bu oynatma listesi, aynı şekilde ayarlanarak {x} cihazına gönderilir."
 });

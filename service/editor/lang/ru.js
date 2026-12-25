@@ -2585,5 +2585,8 @@ I18n.add('ru', {
   "Where it's there already, set it up the same as here": "Если это уже есть, настроить так же, как здесь",
   "copied": "скопировано",
   "deleted": "удалено",
-  "didn't answer": "не ответил"
+  "didn't answer": "не ответил",
+  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "Дальше откроется редактор, чтобы его почистить.  Когда вы выйдете из него, плейлист отправится на отмеченные устройства с теми же настройками.",
+  "The playlist couldn't be read to copy it: {x}": "Не удалось прочитать плейлист, чтобы скопировать его: {x}",
+  "When you leave the editor, this playlist goes to {x}, set up the same way.": "Когда вы выйдете из редактора, этот плейлист отправится на {x} с теми же настройками."
 });

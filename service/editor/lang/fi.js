@@ -2553,5 +2553,8 @@ I18n.add('fi', {
   "Where it's there already, set it up the same as here": "Jos se on siellä jo, määritä se samoin kuin täällä",
   "copied": "kopioitu",
   "deleted": "poistettu",
-  "didn't answer": "ei vastannut"
+  "didn't answer": "ei vastannut",
+  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "Seuraavaksi editori aukeaa, jotta voit siivota soittolistan.  Kun poistut editorista, soittolista lähetetään valituille laitteille samoilla asetuksilla.",
+  "The playlist couldn't be read to copy it: {x}": "Soittolistaa ei voitu lukea kopioimista varten: {x}",
+  "When you leave the editor, this playlist goes to {x}, set up the same way.": "Kun poistut editorista, tämä soittolista lähetetään kohteeseen {x} samoilla asetuksilla."
 });

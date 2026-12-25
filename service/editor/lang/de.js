@@ -2579,5 +2579,8 @@ I18n.add('de', {
   "Where it's there already, set it up the same as here": "Wo es schon vorhanden ist, genauso einrichten wie hier",
   "copied": "kopiert",
   "deleted": "gelöscht",
-  "didn't answer": "hat nicht geantwortet"
+  "didn't answer": "hat nicht geantwortet",
+  "Next, the editor opens to clean it up.  When you leave it, the playlist goes to the devices ticked, set up the same way.": "Als Nächstes öffnet sich der Editor zum Aufräumen.  Wenn du ihn verlässt, geht die Playlist an die markierten Geräte, genauso eingerichtet.",
+  "The playlist couldn't be read to copy it: {x}": "Die Playlist konnte nicht gelesen werden, um sie zu kopieren: {x}",
+  "When you leave the editor, this playlist goes to {x}, set up the same way.": "Wenn du den Editor verlässt, geht diese Playlist an {x}, genauso eingerichtet."
 });
