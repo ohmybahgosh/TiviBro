@@ -66,7 +66,8 @@ var Share = (function () {
     return Promise.resolve(unpack).then(function () {
       Store.freeze();
       var next = JSON.parse(JSON.stringify(S()));
-      if (same) { p.id = same.id; next.playlists = next.playlists.map(function (x) { return x.id === same.id ? p : x; }); }
+      // Set up again: this device's own on or off stays as it was (the other device's doesn't come with it).
+      if (same) { p.id = same.id; if (same.off) p.off = true; else delete p.off; next.playlists = next.playlists.map(function (x) { return x.id === same.id ? p : x; }); }
       else {
         p.id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
         delete p.off;
