@@ -95,6 +95,9 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
     // M3U files picked on this phone (type "file", or an M3U playlist being edited): several make one playlist.
     var files by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
     var addTo by remember { mutableStateOf(false) }      // editing a file playlist: add the new file's channels to it
+    // The other TVs and boxes paired with this phone, and those ticked to get the new playlist too (not when editing).
+    val others = remember(id) { model.tvs.value.filter { it.tv.id != id } }
+    var alsoTo by remember { mutableStateOf<Set<String>>(emptySet()) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if (uris.isNotEmpty()) files = uris }
     val ready = if (editing) files.isNotEmpty() || listOf(name, server, user, pass, m3u, portal, mac, sn, id1, id2).any { it.isNotBlank() } else if (type == "file") files.isNotEmpty() else when (type) { "xtream" -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank(); "m3u" -> m3u.isNotBlank(); "stalker" -> portal.isNotBlank() && mac.isNotBlank(); "tvh" -> server.isNotBlank(); else -> link.isNotBlank() }
 
@@ -119,7 +122,22 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                     if (sent.added > 0) a.put("added", sent.added)
                     if (name.isBlank() && !editing) a.put("name", sent.name)
                 }
-                model.say(model.addPlaylistWith(id, a)); onDone(true)
+                val first = model.addPlaylistWith(id, a)
+                // The same playlist on each other device ticked: its files sent there too.  One that doesn't answer is
+                // named, and the rest go on.
+                if (alsoTo.isEmpty()) model.say(first)
+                else {
+                    val done = mutableListOf<String>(); val missed = mutableListOf<String>()
+                    others.filter { it.tv.id in alsoTo }.forEach { u ->
+                        try {
+                            val b = JSONObject(a.toString())
+                            if (files.isNotEmpty() && (type == "file" || type == "m3u")) b.put("m3u", model.sendM3uFile(u.tv.id, files).ref)
+                            model.addPlaylistWith(u.tv.id, b); done += u.tv.name
+                        } catch (e: Exception) { missed += u.tv.name }
+                    }
+                    model.say(alsoMessage(first, done, missed))
+                }
+                onDone(true)
             }
             catch (e: TbException) { error = e.message; tried = e.details }
             catch (e: Exception) { error = tr("The TV didn't answer.  Is it on, and on the same network?") }
@@ -208,6 +226,19 @@ private fun PlaylistDialog(model: AppModel, id: String, editId: String?, editTyp
                     Checkbox(checked = use, onCheckedChange = { use = it }, enabled = !busy)
                     Text(tr("Switch the TV to it when it is added"))
                 }
+                // Another TV or box paired with this phone gets it too, each logging in by itself.
+                if (!editing && others.isNotEmpty()) {
+                    Text(tr("Also add it to"), style = MaterialTheme.typography.labelMedium, color = Muted, modifier = Modifier.padding(top = 10.dp))
+                    others.forEach { u ->
+                        Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { alsoTo = if (u.tv.id in alsoTo) alsoTo - u.tv.id else alsoTo + u.tv.id }, verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = u.tv.id in alsoTo, onCheckedChange = { on -> alsoTo = if (on) alsoTo + u.tv.id else alsoTo - u.tv.id }, enabled = !busy)
+                            Column {
+                                Text(u.tv.name)
+                                if (u.power != Power.ON) Text(tr("Off or not reachable"), color = Muted, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
                 error?.let { Text(it, color = Bad, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
                 if (error != null) TriedLog(tried)
                 if (busy) Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -241,4 +272,12 @@ fun TriedLog(lines: List<String>) {
         modifier = Modifier.clickable { shown = !shown }.padding(vertical = 8.dp))
     if (shown) Text(lines.joinToString("\n"), color = Muted, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
         style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()))
+}
+
+/** What adding to several devices did: the first one's own answer, then the others that got it and those that didn't. */
+internal fun alsoMessage(first: String, done: List<String>, missed: List<String>): String {
+    val parts = mutableListOf(first)
+    if (done.isNotEmpty()) parts += tr("Also added to {x}.", "x" to done.joinToString(", "))
+    if (missed.isNotEmpty()) parts += tr("Not added to {x}: it didn't answer.", "x" to missed.joinToString(", "))
+    return parts.joinToString("  ")
 }

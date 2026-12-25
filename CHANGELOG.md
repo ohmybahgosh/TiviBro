@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Phone app] Add a playlist to several TVs and boxes at once**: **Add playlist…** has **Also add it to**, with the other devices paired with the phone, and a link shared to the app can go to several of them.  Each logs in by itself; the app says which got it and which didn't answer.
+- **[All] Fewer closes with very big movie lists on any TV**: the network helper keeps at most 250,000 titles in memory (a TV held 379,000 and closed).
+- **[All] A shorter log while a channel plays in memory-safe mode**: how much it holds is said once a channel, not every few seconds.
+- **[All] Compare playlists takes a Stalker message whole**: a portal followed by several MACs (each with its date) is one login per MAC on that portal, without pasting the portal again.
 - **[All] A channel whose first connection hangs is asked again at once**: when nothing at all comes from a provider that usually answers within a few seconds, TiviBro asks again after about 6 s instead of waiting out the whole start (17 s before the second try, which then played in 3 s).  A provider that is always slow to start is left to answer as before, and so is a channel that turns out slow on every connection (TiviBro remembers it).
 - **[All] Less waiting on big lists**: Watch from the start looked through every movie for each movie on now, and on a list of 188,000 movies a press could wait up to 7 s.  It now uses an index made once, a little at a time.
 - **[All] Fewer closes on 2 GB TVs with very big movie lists**: the network helper keeps less of the movie and show lists in memory while a channel plays through it.

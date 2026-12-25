@@ -2518,5 +2518,8 @@ I18n.add('fi', {
   "{n} min left": "{n} min jäljellä",
   "Channels, what's on now and later, and your provider's movies and shows.": "Kanavat, nyt ja myöhemmin tulevat ohjelmat sekä palveluntarjoajasi elokuvat ja sarjat.",
   "Nothing on the TV matches \"{x}\".": "Televisiosta ei löytynyt mitään haulla ”{x}”.",
-  "Search channels, shows, movies": "Hae kanavia, sarjoja, elokuvia"
+  "Search channels, shows, movies": "Hae kanavia, sarjoja, elokuvia",
+  "Also add it to": "Lisää myös laitteeseen",
+  "Also added to {x}.": "Lisätty myös: {x}.",
+  "Not added to {x}: it didn't answer.": "Ei lisätty: {x} (ei vastannut)."
 });

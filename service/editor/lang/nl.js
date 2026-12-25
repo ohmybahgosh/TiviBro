@@ -2544,5 +2544,8 @@ I18n.add('nl', {
   "This TV doesn't know this phone (it may have been removed).  Pair again.": "Deze tv kent deze telefoon niet (misschien is hij verwijderd).  Koppel opnieuw.",
   "This phone's clock and the TV's are more than 5 minutes apart.  Check the time on both (Settings, General, Time and date on the TV).": "De klokken van deze telefoon en de tv lopen meer dan 5 minuten uiteen.  Controleer de tijd op beide (Instellingen, Algemeen, Tijd en datum op de tv).",
   "Too many tries.  Wait a minute.": "Te veel pogingen.  Wacht een minuut.",
-  "Too many wrong codes.  Start pairing again on the TV.": "Te veel verkeerde codes.  Begin het koppelen opnieuw op de tv."
+  "Too many wrong codes.  Start pairing again on the TV.": "Te veel verkeerde codes.  Begin het koppelen opnieuw op de tv.",
+  "Also add it to": "Ook toevoegen aan",
+  "Also added to {x}.": "Ook toegevoegd aan {x}.",
+  "Not added to {x}: it didn't answer.": "Niet toegevoegd aan {x}: geen antwoord."
 });

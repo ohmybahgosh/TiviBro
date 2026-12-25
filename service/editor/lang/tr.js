@@ -2544,5 +2544,8 @@ I18n.add('tr', {
   "This TV doesn't know this phone (it may have been removed).  Pair again.": "Bu TV bu telefonu tanımıyor (kaldırılmış olabilir).  Yeniden eşleştir.",
   "This phone's clock and the TV's are more than 5 minutes apart.  Check the time on both (Settings, General, Time and date on the TV).": "Bu telefonun ve TV'nin saatleri arasında 5 dakikadan fazla fark var.  İkisinde de saati kontrol et (TV'de Ayarlar, Genel, Saat ve tarih).",
   "Too many tries.  Wait a minute.": "Çok fazla deneme.  Bir dakika bekle.",
-  "Too many wrong codes.  Start pairing again on the TV.": "Çok fazla yanlış kod.  TV'de eşleştirmeyi yeniden başlat."
+  "Too many wrong codes.  Start pairing again on the TV.": "Çok fazla yanlış kod.  TV'de eşleştirmeyi yeniden başlat.",
+  "Also add it to": "Şuna da ekle",
+  "Also added to {x}.": "Ayrıca eklendi: {x}.",
+  "Not added to {x}: it didn't answer.": "Eklenmedi: {x} (yanıt vermedi)."
 });

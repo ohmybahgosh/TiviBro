@@ -2544,5 +2544,8 @@ I18n.add('pl', {
   "This TV doesn't know this phone (it may have been removed).  Pair again.": "Telewizor nie zna tego telefonu (mógł zostać usunięty).  Sparuj ponownie.",
   "This phone's clock and the TV's are more than 5 minutes apart.  Check the time on both (Settings, General, Time and date on the TV).": "Zegary telefonu i telewizora różnią się o więcej niż 5 minut.  Sprawdź godzinę na obu (na telewizorze: Ustawienia, Ogólne, Data i godzina).",
   "Too many tries.  Wait a minute.": "Za dużo prób.  Poczekaj minutę.",
-  "Too many wrong codes.  Start pairing again on the TV.": "Za dużo błędnych kodów.  Zacznij parowanie na telewizorze od nowa."
+  "Too many wrong codes.  Start pairing again on the TV.": "Za dużo błędnych kodów.  Zacznij parowanie na telewizorze od nowa.",
+  "Also add it to": "Dodaj także do",
+  "Also added to {x}.": "Dodano także do: {x}.",
+  "Not added to {x}: it didn't answer.": "Nie dodano do: {x} (brak odpowiedzi)."
 });

@@ -2544,5 +2544,8 @@ I18n.add('uk', {
   "This TV doesn't know this phone (it may have been removed).  Pair again.": "Цей ТВ не знає цього телефону (можливо, його вилучили).  З'єднайте знову.",
   "This phone's clock and the TV's are more than 5 minutes apart.  Check the time on both (Settings, General, Time and date on the TV).": "Годинники телефону й ТВ розходяться більш ніж на 5 хвилин.  Перевірте час на обох (на ТВ: Налаштування, Загальні, Час і дата).",
   "Too many tries.  Wait a minute.": "Забагато спроб.  Зачекайте хвилину.",
-  "Too many wrong codes.  Start pairing again on the TV.": "Забагато неправильних кодів.  Почніть з'єднання на ТВ заново."
+  "Too many wrong codes.  Start pairing again on the TV.": "Забагато неправильних кодів.  Почніть з'єднання на ТВ заново.",
+  "Also add it to": "Додати також на",
+  "Also added to {x}.": "Також додано на {x}.",
+  "Not added to {x}: it didn't answer.": "Не додано на {x}: немає відповіді."
 });

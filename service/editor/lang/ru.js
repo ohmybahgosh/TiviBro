@@ -2550,5 +2550,8 @@ I18n.add('ru', {
   "This TV doesn't know this phone (it may have been removed).  Pair again.": "Телевизор не знает этот телефон (возможно, его удалили).  Подключите его снова.",
   "This phone's clock and the TV's are more than 5 minutes apart.  Check the time on both (Settings, General, Time and date on the TV).": "Часы телефона и телевизора расходятся больше чем на 5 минут.  Проверьте время на обоих (на телевизоре: Настройки, Общие, Время и дата).",
   "Too many tries.  Wait a minute.": "Слишком много попыток.  Подождите минуту.",
-  "Too many wrong codes.  Start pairing again on the TV.": "Слишком много неверных кодов.  Начните сопряжение на телевизоре заново."
+  "Too many wrong codes.  Start pairing again on the TV.": "Слишком много неверных кодов.  Начните сопряжение на телевизоре заново.",
+  "Also add it to": "Добавить также на",
+  "Also added to {x}.": "Также добавлен на {x}.",
+  "Not added to {x}: it didn't answer.": "Не добавлен на {x}: нет ответа."
 });

@@ -2544,5 +2544,8 @@ I18n.add('hr', {
   "This TV doesn't know this phone (it may have been removed).  Pair again.": "Ovaj TV ne poznaje ovaj mobitel (možda je uklonjen).  Upari ga ponovno.",
   "This phone's clock and the TV's are more than 5 minutes apart.  Check the time on both (Settings, General, Time and date on the TV).": "Satovi mobitela i TV-a razlikuju se više od 5 minuta.  Provjeri vrijeme na oba (Postavke, Općenito, Vrijeme i datum na TV-u).",
   "Too many tries.  Wait a minute.": "Previše pokušaja.  Pričekaj minutu.",
-  "Too many wrong codes.  Start pairing again on the TV.": "Previše pogrešnih kodova.  Ponovno pokreni uparivanje na TV-u."
+  "Too many wrong codes.  Start pairing again on the TV.": "Previše pogrešnih kodova.  Ponovno pokreni uparivanje na TV-u.",
+  "Also add it to": "Dodaj je i na",
+  "Also added to {x}.": "Dodano i na: {x}.",
+  "Not added to {x}: it didn't answer.": "Nije dodano na: {x} (nema odgovora)."
 });
