@@ -22,10 +22,24 @@ proxy.allowOrigin('https://appassets.androidplatform.net');
 var PORTS = [47811, 47812, 47813, 47814, 47815];
 var relay = null, port = 0;
 
+/* The box asleep or awake.  Asleep it stays on the network and this helper goes on answering, so the phone has to be
+   told.  The box's side (HelperService.kt) keeps screen.json ({ on }) and wakes the box when the file "wake" is
+   written.  The words are webOS's own, which the phone app already knows; '' when not known. */
+var SCREEN = path.join(DATA, 'screen.json'), WAKE = path.join(DATA, 'wake');
+function power() {
+  try { return JSON.parse(fs.readFileSync(SCREEN, 'utf8')).on ? 'Active' : 'Active Standby'; } catch (e) { return ''; }
+}
+function wake(cb) {
+  if (power() !== 'Active Standby') return cb(null);
+  proxy.log({ lv: 'info', event: 'waking the box for the phone app' });
+  fs.writeFile(WAKE, String(Date.now()), function (e) { cb(e || null); });
+}
+
 // The phone app connection, as on a TV: the box shows up in the phone's TV list and takes its commands.
 var companion = require('./companion').create({
   dir: DATA, log: function (o) { proxy.log(o); }, version: process.env.TIVIBRO_VERSION || 'android',
-  launch: function (params, cb) { cb(null); },                 // TiviBro is already open: the page reads the asks itself
+  launch: function (params, cb) { wake(cb); },                 // TiviBro is already open (the page reads the asks itself): only a sleeping box needs waking
+  power: power,
   sysinfo: function (cb) { cb({ model: process.env.TIVIBRO_MODEL || 'Android TV', webos: '', name: process.env.TIVIBRO_NAME || '' }); },
   app: function () { return { open: true, visible: true }; },
   editor: function () { return relay ? relay.editor : null; }

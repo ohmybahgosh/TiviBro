@@ -8,6 +8,7 @@
 - **[All] Search settings works in Arabic and Hindi**: a word in either used to find nothing, on the TV and from the phone.
 - **[Phone] Update checks and downloads work in every language**: on a phone set to Finnish and several other languages, the app always said it couldn't reach GitHub.
 - **[All] Scanning the TV's pairing code finds the TV more often**: a TV on more than one network could put the wrong address in its code, and the scan then did nothing.  The phone now looks for the TV when that address doesn't answer, and says what went wrong if it can't pair.
+- **[Android TV] The phone app shows a sleeping box as off**: it said On and TiviBro open while the box was asleep.  **Turn on** in the phone app now wakes it.
 
 ## 0.6.0 (alpha 380, 2026-12-25)
 

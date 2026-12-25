@@ -405,6 +405,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (!bleStopped && now >= bleEnd) { ble?.stop(); bleStopped = true; log.add("Bluetooth wake sent for a minute; still looking for the TV on the network.") }
                 if (now >= nextWol) {
                     if (tv.wakeMacs().isNotEmpty()) withContext(Dispatchers.IO) { runCatching { Wol.wakeAll(tv.wakeMacs(), host) } }
+                    // A sleeping box answers, and wakes when asked to open TiviBro (Wake-on-LAN doesn't wake one).
+                    if (tv.box) withContext(Dispatchers.IO) { runCatching { TvClient((tv(id) ?: tv).copy(host = host, port = port), 1500).open() } }
                     nextWol = now + 3000
                 }
                 delay(1000)
@@ -418,7 +420,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 // The TV itself is up (LG's own service answers) while TiviBro's connection is still starting.  Not when
                 // TiviBro's helper answered: then its power state is what counts (LG's service answers in standby too).
                 if (!on && said == 0 && !tvUp && !wasStandby && withContext(Dispatchers.IO) { LgPorts.up(host) }) { tvUp = true; log.add("The TV is on; waiting for TiviBro's connection."); setUi(id) { it.copy(power = Power.STARTING) } }
-                if (!on && System.currentTimeMillis() >= nextFind && onLan(null)) {
+                // Not when it answered but is in standby: discovery is answered in standby too, and would count it as on.
+                if (!on && said != 1 && System.currentTimeMillis() >= nextFind && onLan(null)) {
                     nextFind = System.currentTimeMillis() + 10_000
                     val f = withContext(Dispatchers.IO) { runCatching { Discovery.find(1500) }.getOrDefault(emptyList()) }.firstOrNull { it.id == tv.id }
                     if (f != null) {
