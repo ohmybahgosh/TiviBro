@@ -62,6 +62,7 @@ import app.tivibro.phone.proto.SportStandRow
 import app.tivibro.phone.proto.SportTeam
 import app.tivibro.phone.proto.SportsList
 import app.tivibro.phone.proto.TbException
+import app.tivibro.phone.proto.saysGameGone
 import coil.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -182,7 +183,7 @@ private fun GameSheet(model: AppModel, id: String, first: SportGame, now: Long, 
             missing = false
         } catch (e: TbException) {
             // The Sports ask shares code "tv" with other TV errors; only its explicit missing-game reply is definitive.
-            if (alpine && !e.unsigned && e.code == "tv" && e.message == "That game isn't on the TV's Sports any more.  Pull to refresh.") missing = true
+            if (alpine && !e.unsigned && e.code == "tv" && saysGameGone(e.message)) missing = true
             throw e
         }
     }

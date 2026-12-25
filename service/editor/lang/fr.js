@@ -2585,5 +2585,8 @@ I18n.add('fr', {
   "copied": "copié",
   "deleted": "supprimé",
   "didn't answer": "n'a pas répondu",
-  "Couldn't pair with the TV": "Impossible d'associer la TV"
+  "Couldn't pair with the TV": "Impossible d'associer la TV",
+  "That game isn't on the TV's Sports any more.  Pull to refresh.": "Ce match n'est plus dans Sport sur la TV.  Tirez pour actualiser.",
+  "Unknown My media request": "Requête Mes médias inconnue",
+  "To open TiviBro from the phone, allow Display over other apps for TiviBro in the box's settings.": "Pour ouvrir TiviBro depuis le téléphone, autorisez « Afficher par-dessus d'autres applis » pour TiviBro dans les réglages du boîtier."
 });

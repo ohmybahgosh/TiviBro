@@ -54,8 +54,8 @@ The TV refuses a time more than 5 minutes off (`clock`, with its `now`), a nonce
 
 | Call | Answer |
 |---|---|
-| `GET /v1/info` | name, `model`, `webos`, `version`, `mac` and `macs` (for Wake-on-LAN), `wol` (Turn on via Wi-Fi), `bt` (the TV's Bluetooth address) and `woble` (its Bluetooth advertising setting is on) for waking over Bluetooth, `ips`, `tivibro: { open, visible, editor }`, `power` (when known: `Active`, `Screen Off` or `Screen Saver` is on, anything else, such as `Active Standby`, is off, though it still answers), `device` (`tv` for an LG TV, `box` for an Android TV box, whose remote the phone's matches) |
-| `POST /v1/open` | opens TiviBro on the TV; wakes an Android TV box that is asleep |
+| `GET /v1/info` | name, `model`, `webos`, `version`, `mac` and `macs` (for Wake-on-LAN), `wol` (Turn on via Wi-Fi), `bt` (the TV's Bluetooth address) and `woble` (its Bluetooth advertising setting is on) for waking over Bluetooth, `ips`, `tivibro: { open, visible, editor }`, `power` (when known: `Active`, `Screen Off` or `Screen Saver` is on, anything else, such as `Active Standby`, is off, though it still answers), `off` (`POST /v1/power` can turn it off: not a box), `device` (`tv` for an LG TV, `box` for an Android TV box, whose remote the phone's matches) |
+| `POST /v1/open` | opens TiviBro on the TV; wakes an Android TV box that is asleep.  On a box behind another app it needs **Display over other apps** allowed for TiviBro |
 | `POST /v1/editor` | `{ "state": "ready", "url" }`: the web editor, signed in for this phone (open it in a WebView).  `starting`: TiviBro is opening or starting it; ask again every two seconds. |
 | `POST /v1/forget` | removes this phone from the TV |
 

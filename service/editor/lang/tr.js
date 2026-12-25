@@ -2579,5 +2579,8 @@ I18n.add('tr', {
   "copied": "kopyalandı",
   "deleted": "silindi",
   "didn't answer": "yanıt vermedi",
-  "Couldn't pair with the TV": "TV ile eşleştirilemedi"
+  "Couldn't pair with the TV": "TV ile eşleştirilemedi",
+  "That game isn't on the TV's Sports any more.  Pull to refresh.": "Bu maç artık TV'nin Spor bölümünde değil.  Yenilemek için aşağı çekin.",
+  "Unknown My media request": "Bilinmeyen Medyam isteği",
+  "To open TiviBro from the phone, allow Display over other apps for TiviBro in the box's settings.": "TiviBro'yu telefondan açmak için cihazın ayarlarında TiviBro için \"Diğer uygulamaların üzerinde göster\" iznini verin."
 });

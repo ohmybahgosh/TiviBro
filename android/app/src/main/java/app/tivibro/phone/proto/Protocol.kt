@@ -33,6 +33,8 @@ private const val KDF_ITER = 100_000
     English; TiviBro itself answers in the phone's language already, so any other text stays as it came. */
 internal fun helperSays(m: String): String {
     val open = "Could not open TiviBro on the TV: "; val refused = "The TV refused: "
+    if (m == open + "To open TiviBro from the phone, allow Display over other apps for TiviBro in the box's settings.")
+        return tr("To open TiviBro from the phone, allow Display over other apps for TiviBro in the box's settings.")
     if (m.startsWith(open)) return tr("Could not open TiviBro on the TV: {x}", "x" to m.removePrefix(open))
     if (m.startsWith(refused)) return tr("The TV refused: {x}", "x" to m.removePrefix(refused))
     Regex("^This TV already has (\\d+) phones\\.  Remove one in TiviBro on the TV first\\.$").find(m)?.let {
@@ -56,6 +58,15 @@ internal fun helperSays(m: String): String {
         else -> m
     }
 }
+
+/* What TiviBro itself says comes in the phone's language, so a message the app acts on is looked for in both: English
+   (an older TV, or the phone in English) and the phone's own, whose translation is the TV's word for word
+   (tests/unit/phone-says.test.js checks that it stays so). */
+/** The TV says the game asked for is no longer on its Sports screen. */
+internal fun saysGameGone(m: String?) = m == "That game isn't on the TV's Sports any more.  Pull to refresh." ||
+    m == tr("That game isn't on the TV's Sports any more.  Pull to refresh.")
+/** The TV's TiviBro is too old to know this My media request. */
+internal fun saysUnknownMedia(m: String?) = m != null && (m.contains("Unknown My media request") || m.contains(tr("Unknown My media request")))
 
 /** [details]: what the TV tried, from its log (Add a playlist that failed), already masked by the TV. */
 class TbException(message: String, val code: String = "", val unsigned: Boolean = false, val details: List<String> = emptyList()) : Exception(message)

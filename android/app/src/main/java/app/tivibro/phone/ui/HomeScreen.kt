@@ -544,7 +544,7 @@ private fun TvCard(
                 }
                 if (u.busy != null || u.power == Power.WAKING || u.power == Power.CHECKING || u.power == Power.STARTING) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 // Power: off when it's on, on when it's off (and can be woken).
-                if (u.power == Power.ON || (u.power == Power.OFF && tv.canWake())) {
+                if ((u.power == Power.ON && u.canOff) || (u.power == Power.OFF && tv.canWake())) {
                     val on = u.power == Power.ON
                     IconButton(onClick = { if (on) onOff(tv.id) else onWake(tv.id) }, modifier = Modifier.padding(start = 4.dp).size(44.dp).clip(CircleShape).background(Panel2)) {
                         Icon(Icons.Rounded.PowerSettingsNew, if (on) tr("Turn off") else tr("Turn on"), tint = if (on) Bad else Good)
@@ -554,7 +554,7 @@ private fun TvCard(
                     IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, tr("More")) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (tv.canWake()) DropdownMenuItem(text = { Text(tr("Turn on")) }, leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null) }, onClick = { menu = false; onWake(tv.id) })
-                        if (u.power == Power.ON) DropdownMenuItem(text = { Text(tr("Turn off")) }, leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null) }, onClick = { menu = false; onOff(tv.id) })
+                        if (u.power == Power.ON && u.canOff) DropdownMenuItem(text = { Text(tr("Turn off")) }, leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null) }, onClick = { menu = false; onOff(tv.id) })
                         if (u.power == Power.ON) DropdownMenuItem(text = { Text(if (u.tivibroOpen) tr("Show TiviBro on the TV") else tr("Open TiviBro on the TV")) }, leadingIcon = { Icon(Icons.Rounded.PlayArrow, null) }, onClick = { menu = false; onOpen(tv.id) })
                         if (tv.bt.isNotBlank()) DropdownMenuItem(text = { Text(tr("Bluetooth log")) }, leadingIcon = { Icon(Icons.Rounded.Bluetooth, null) }, onClick = { menu = false; logText = bleLog() })
                         DropdownMenuItem(text = { Text(tr("The TV's address")) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; addressing = tv.host + if (tv.port != 47810) ":" + tv.port else "" })

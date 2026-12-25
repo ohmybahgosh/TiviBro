@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.tivibro.phone.proto.TbException
+import app.tivibro.phone.proto.saysUnknownMedia
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -446,7 +447,7 @@ private fun dropboxError(m: String?): String {
     val t = m.orEmpty()
     return when {
         t.isBlank() -> tr("That didn't work.  Look at the TV for more.")
-        t.contains("Unknown My media request") -> tr("TiviBro on the TV is too old for Dropbox.  Update it, then try again.")
+        saysUnknownMedia(t) -> tr("TiviBro on the TV is too old for Dropbox.  Update it, then try again.")
         else -> t
     }
 }

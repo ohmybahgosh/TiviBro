@@ -36,6 +36,29 @@ class I18nTest {
         assertEquals("Ohjelmaopas", app.tivibro.phone.ui.Shortcut.GUIDE.label)   // the name follows the language
     }
 
+    // TiviBro answers in the phone's language: what the app acts on is known in that language and in English.
+    // (That the TV words them the same: tests/unit/phone-says.test.js.)
+    @Test fun theTvsMessagesAreKnownInEveryLanguage() {
+        val gone = "That game isn't on the TV's Sports any more.  Pull to refresh."; val media = "Unknown My media request"
+        for (code in listOf("en", "fi", "de", "ar", "pt-BR")) {
+            I18n.use(code, read)
+            if (code != "en") org.junit.Assert.assertNotEquals(gone, tr(gone))
+            org.junit.Assert.assertTrue(code, app.tivibro.phone.proto.saysGameGone(tr(gone)) && app.tivibro.phone.proto.saysGameGone(gone))
+            org.junit.Assert.assertTrue(code, app.tivibro.phone.proto.saysUnknownMedia(tr(media)) && app.tivibro.phone.proto.saysUnknownMedia(media))
+            org.junit.Assert.assertFalse(code, app.tivibro.phone.proto.saysGameGone("x") || app.tivibro.phone.proto.saysUnknownMedia(null))
+        }
+    }
+
+    // Opening TiviBro on a box that doesn't allow it: the helper's words (service/android.js) are known here.
+    @Test fun whatToAllowOnABoxIsTranslated() {
+        val why = "To open TiviBro from the phone, allow Display over other apps for TiviBro in the box's settings."
+        org.junit.Assert.assertTrue(File(dir, "../../android.js").readText().contains(why.replace("'", "\\'")))
+        I18n.use("fi", read)
+        val said = app.tivibro.phone.proto.helperSays("Could not open TiviBro on the TV: " + why)
+        assertEquals(tr(why), said)
+        org.junit.Assert.assertNotEquals(why, said)
+    }
+
     @Test fun helperAnswersAreTranslated() {
         I18n.use("fi", read)
         assertEquals("Tätä televisiota ei voi sammuttaa täältä.", app.tivibro.phone.proto.helperSays("This TV can't be turned off from here."))
