@@ -35,11 +35,18 @@ var ActBtns = (function () {
       var sel = focused && i === at ? ' sel' : '';
       if (b.main) {
         return '<div class="ab-main' + sel + '"><span class="ab-play">' + icon(b.icon || 'play') + '</span><span class="ab-words"><span class="ab-label">' + esc(b.label) + '</span>' +
-          (b.sub ? '<span class="ab-sub">' + esc(b.sub) + '</span>' : '') + '</span>' +
+          (b.sub || b.small ? '<span class="ab-sub">' + esc(b.sub || '') + (b.small ? '<small class="ab-small">' + esc(b.small) + '</small>' : '') + '</span>' : '') + '</span>' +
           (b.bar ? '<span class="ab-bar"><i style="width:' + Math.max(2, Math.min(100, b.bar)) + '%"></i></span>' : '') + '</div>';
       }
       return '<div class="ab-ic' + sel + (b.on ? ' on' : '') + '"><span class="ab-circle">' + icon(b.icon) + '</span><span class="ab-name">' + esc(b.label) + '</span></div>';
     }).join('');
   }
-  return { html: html, icon: icon, ICONS: ICONS };
+  /* A running time for the big Play button: the hours and minutes (1:52) with the total minutes beside it, smaller
+     (112 min).  min: whole minutes; {} when unknown. */
+  function length(min) {
+    var n = Math.round(+min || 0);
+    if (!(n > 0)) return {};
+    return { sub: Math.floor(n / 60) + ':' + (n % 60 < 10 ? '0' : '') + n % 60, small: I18n.t('{n} min', { n: n }) };
+  }
+  return { html: html, icon: icon, length: length, ICONS: ICONS };
 })();

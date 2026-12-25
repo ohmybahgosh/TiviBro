@@ -1419,6 +1419,8 @@ body.focus-ring .plex-ring{box-shadow:0 0 0 4px #fff}
 .ab-words{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .ab-label{font-size:27px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ab-sub{font-size:19px;font-weight:500;line-height:1.25;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The big Play button's running time: 1:52, then the total minutes smaller beside it. */
+.ab-small{font-size:15px;margin-left:10px;opacity:.85}
 .ab-bar{position:absolute;left:0;right:0;bottom:0;height:7px;background:rgba(0,0,0,.14)}
 .ab-bar i{display:block;height:100%;background:var(--accent)}
 .ab-ic{width:104px;display:flex;flex-direction:column;align-items:center;padding-top:2px}

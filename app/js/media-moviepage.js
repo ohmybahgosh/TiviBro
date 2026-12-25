@@ -162,8 +162,9 @@ var MediaMoviePage = (function () {
      copies, the collection, Trailer, Watched, the Favorites heart and More. */
   function buttons() {
     var m = pg.m, r = resumeOf(m), out = [], fav = MediaStore.isFavorite(m.id), seen = MediaStore.isWatched(m.id) && !r, d = md(m);
-    if (r) out.push({ id: 'resume', main: true, label: T('Resume'), sub: T('From {x}', { x: clock(r.pos) }) + (r.dur > r.pos ? '  ·  ' + T('{n} min left', { n: Math.max(1, Math.round((r.dur - r.pos) / 60)) }) : ''), bar: Math.min(100, Math.round(100 * r.pos / r.dur)) });
-    else out.push({ id: 'play', main: true, label: T('Play'), sub: rt(d.runtime) });
+    var rest = r && r.dur > r.pos ? ActBtns.length(Math.max(1, Math.round((r.dur - r.pos) / 60))) : {};
+    if (r) out.push({ id: 'resume', main: true, label: T('Resume'), sub: T('From {x}', { x: clock(r.pos) }) + (rest.sub ? '  ·  ' + T('{x} left', { x: rest.sub }) : ''), small: rest.small, bar: Math.min(100, Math.round(100 * r.pos / r.dur)) });
+    else { var len = ActBtns.length(d.runtime); out.push({ id: 'play', main: true, label: T('Play'), sub: len.sub || '', small: len.small }); }
     if (r) out.push({ id: 'start', icon: 'restart', label: T('From start') });
     if ((Media.copyCount ? Media.copyCount(m) : 1) > 1) out.push({ id: 'copies', icon: 'copies', label: T('Copies') });
     if (pg.more.length > 1) out.push({ id: 'all', icon: 'stack', label: T('Collection') });

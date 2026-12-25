@@ -351,9 +351,10 @@ function makePlexPage(K) {
       return out;
     }
     var resume = m.viewOffset > 60000, part0 = version().Part && version().Part[0];
-    if (resume) out.push({ id: 'play', main: true, label: T('Resume'), sub: T('From {x}', { x: clock(m.viewOffset) }) + (m.duration ? '  ·  ' + left(m.duration, m.viewOffset) : ''),
+    var rest = resume && m.duration ? ActBtns.length(Math.max(1, Math.round((m.duration - m.viewOffset) / 60000))) : {};
+    if (resume) out.push({ id: 'play', main: true, label: T('Resume'), sub: T('From {x}', { x: clock(m.viewOffset) }) + (rest.sub ? '  ·  ' + T('{x} left', { x: rest.sub }) : ''), small: rest.small,
       bar: m.duration ? Math.round(100 * m.viewOffset / m.duration) : 0, act: function () { play(m.viewOffset); } });
-    else out.push({ id: 'play', main: true, label: T('Play'), sub: mins(m.duration) ? T('{n} min', { n: mins(m.duration) }) : '', act: function () { play(0); } });
+    else { var len = ActBtns.length(mins(m.duration)); out.push({ id: 'play', main: true, label: T('Play'), sub: len.sub || '', small: len.small, act: function () { play(0); } }); }
     if (resume) out.push({ id: 'start', icon: 'restart', label: T('From start'), act: function () { play(0); } });
     var trailer = ((m.Extras && m.Extras.Metadata) || []).filter(function (x) { return x.subtype === 'trailer' || x.extraType === 1; })[0];
     if (trailer) out.push({ id: 'trailer', icon: 'trailer', label: T('Trailer'), act: function () { trailer.server = m.server; playOther(trailer); } });
