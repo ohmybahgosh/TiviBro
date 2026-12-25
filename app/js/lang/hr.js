@@ -5884,5 +5884,6 @@ I18n.add('hr', {
   "Light plate": "Svijetla podloga",
   "Nothing": "Ništa",
   "The provider didn't send catch-up for that time.  Back to live.": "Davatelj usluge nije poslao gledanje unatrag za to vrijeme.  Vraćamo se na uživo.",
-  "This channel's catch-up didn't answer a moment ago": "Gledanje unatrag na ovom kanalu maloprije nije odgovorilo"
+  "This channel's catch-up didn't answer a moment ago": "Gledanje unatrag na ovom kanalu maloprije nije odgovorilo",
+  "Put back and restart": "Vrati i ponovno pokreni"
 });

@@ -5884,5 +5884,6 @@ I18n.add('ar', {
   "Light plate": "خلفية فاتحة",
   "Nothing": "بلا خلفية",
   "The provider didn't send catch-up for that time.  Back to live.": "لم يرسل المزوّد إعادة المشاهدة لهذا الوقت.  العودة إلى البث المباشر.",
-  "This channel's catch-up didn't answer a moment ago": "لم تستجب إعادة المشاهدة لهذه القناة قبل لحظات"
+  "This channel's catch-up didn't answer a moment ago": "لم تستجب إعادة المشاهدة لهذه القناة قبل لحظات",
+  "Put back and restart": "استعادة وإعادة التشغيل"
 });

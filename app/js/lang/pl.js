@@ -5896,5 +5896,6 @@ I18n.add('pl', {
   "Light plate": "Jasny podkład",
   "Nothing": "Brak",
   "The provider didn't send catch-up for that time.  Back to live.": "Dostawca nie przesłał catch-up dla tej pory.  Wracam do transmisji na żywo.",
-  "This channel's catch-up didn't answer a moment ago": "Catch-up tego kanału przed chwilą nie odpowiedział"
+  "This channel's catch-up didn't answer a moment ago": "Catch-up tego kanału przed chwilą nie odpowiedział",
+  "Put back and restart": "Przywróć i uruchom ponownie"
 });

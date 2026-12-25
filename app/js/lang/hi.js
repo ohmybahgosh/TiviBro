@@ -5884,5 +5884,6 @@ I18n.add('hi', {
   "Light plate": "लाइट प्लेट",
   "Nothing": "कुछ नहीं",
   "The provider didn't send catch-up for that time.  Back to live.": "प्रोवाइडर ने उस समय का कैच-अप नहीं भेजा।  वापस लाइव पर।",
-  "This channel's catch-up didn't answer a moment ago": "इस चैनल के कैच-अप ने अभी कुछ देर पहले जवाब नहीं दिया"
+  "This channel's catch-up didn't answer a moment ago": "इस चैनल के कैच-अप ने अभी कुछ देर पहले जवाब नहीं दिया",
+  "Put back and restart": "वापस लाएँ और फिर से शुरू करें"
 });

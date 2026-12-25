@@ -5896,5 +5896,6 @@ I18n.add('tr', {
   "Light plate": "Açık zemin",
   "Nothing": "Hiçbiri",
   "The provider didn't send catch-up for that time.  Back to live.": "Sağlayıcı o saat için geriye dönük izleme göndermedi.  Canlı yayına dönülüyor.",
-  "This channel's catch-up didn't answer a moment ago": "Bu kanalın geriye dönük izlemesi az önce yanıt vermedi"
+  "This channel's catch-up didn't answer a moment ago": "Bu kanalın geriye dönük izlemesi az önce yanıt vermedi",
+  "Put back and restart": "Geri yükle ve yeniden başlat"
 });

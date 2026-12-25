@@ -5896,5 +5896,6 @@ I18n.add('nl', {
   "Light plate": "Licht plaatje",
   "Nothing": "Niets",
   "The provider didn't send catch-up for that time.  Back to live.": "De aanbieder heeft voor dat tijdstip geen terugkijken gestuurd.  Terug naar live.",
-  "This channel's catch-up didn't answer a moment ago": "Terugkijken van deze zender reageerde net niet"
+  "This channel's catch-up didn't answer a moment ago": "Terugkijken van deze zender reageerde net niet",
+  "Put back and restart": "Terugzetten en opnieuw starten"
 });

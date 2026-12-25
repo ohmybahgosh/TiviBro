@@ -5884,5 +5884,6 @@ I18n.add('uk', {
   "Light plate": "Світла підкладка",
   "Nothing": "Нічого",
   "The provider didn't send catch-up for that time.  Back to live.": "Провайдер не надіслав архів передач за цей час.  Повертаємося до ефіру наживо.",
-  "This channel's catch-up didn't answer a moment ago": "Архів передач цього каналу щойно не відповів"
+  "This channel's catch-up didn't answer a moment ago": "Архів передач цього каналу щойно не відповів",
+  "Put back and restart": "Повернути й перезапустити"
 });

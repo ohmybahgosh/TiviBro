@@ -5898,5 +5898,6 @@ I18n.add('de', {
   "Light plate": "Helle Fläche",
   "Nothing": "Nichts",
   "The provider didn't send catch-up for that time.  Back to live.": "Der Anbieter hat für diese Zeit kein Replay geschickt.  Zurück zu Live.",
-  "This channel's catch-up didn't answer a moment ago": "Das Replay dieses Senders hat vor einem Moment nicht geantwortet"
+  "This channel's catch-up didn't answer a moment ago": "Das Replay dieses Senders hat vor einem Moment nicht geantwortet",
+  "Put back and restart": "Wiederherstellen und neu starten"
 });
