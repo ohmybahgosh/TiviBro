@@ -4,20 +4,21 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 378, 2026-12-25)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 378
+
 - **[Phone app] Copy a playlist to your other TVs and boxes**, with everything you did to it: its login, groups, favorites, hidden channels, names, clean-up rules and guide matches.  On the playlist's page: **Copy to another TV or box…**.
 - **[Phone app] Change a login on every device at once**: a playlist's **Connection** lists your other devices with the same playlist under **Also change it on**.
 - **[Phone app] Delete a playlist from your other devices**, and **add a guide source to several** (**Also add it to**).
 - **[Phone app] Copy settings to another TV or box**: pick the parts (Appearance, Playback, Audio and subtitles and more) in **Settings > Backups and restore points**.  Playlists and accounts stay as they are.
-
 - **[All] Bigger keys on the Plex and Jellyfin search**, and a wider box, so the letters read from across the room.
 - **[Android TV] Speak to search Plex and Jellyfin**: on a box with voice search, the search box has a **Speak** key, and the remote's mic button puts what you say into it while that search is open (elsewhere it opens Search, as before).
 - **[LG webOS] Voice search, made easier to find**: the search box's key says **Speak or type**: the TV's keyboard has a mic, and the remote's mic button types into it.  Search says so under its box.
 
-## 0.6.0 (alpha 377, 2026-12-25)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 377
+### In alpha 377
 
 - **[Phone app] Add a playlist to several TVs and boxes at once**: **Add playlist…** has **Also add it to**, with the other devices paired with the phone, and a link shared to the app can go to several of them.  Each logs in by itself; the app says which got it and which didn't answer.
 - **[All] Fewer closes with very big movie lists on any TV**: the network helper keeps at most 250,000 titles in memory (a TV held 379,000 and closed).
