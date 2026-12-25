@@ -22,7 +22,7 @@ var relieve = require('./relieve');  // the garbage of a big channel list let go
 var http = require('http');
 var fs = require('fs');
 var path = require('path');
-var os = require('os');
+var lanips = require('./lanips.js');
 var crypto = require('crypto');
 
 /* Backups hold provider logins, so they are encrypted here, in the helper, before they leave the TV.
@@ -93,13 +93,7 @@ function create(log, ownPort) {
   };
   var dir = path.join(__dirname, 'editor');
 
-  function ips() {
-    var out = [], ifs = os.networkInterfaces();
-    Object.keys(ifs).forEach(function (n) {
-      (ifs[n] || []).forEach(function (a) { if ((a.family === 'IPv4' || a.family === 4) && !a.internal) out.push(a.address); });
-    });
-    return out;
-  }
+  function ips() { return lanips.list().map(function (a) { return a.ip; }); }
   function clients() {
     var now = Date.now(), n = 0;
     Object.keys(st.seen).forEach(function (t) { if (now - st.seen[t] < 15000) n++; else delete st.seen[t]; });

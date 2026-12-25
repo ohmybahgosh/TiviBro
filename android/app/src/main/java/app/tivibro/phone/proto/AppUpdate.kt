@@ -76,7 +76,7 @@ object AppUpdate {
     fun newest(channel: String = "alpha"): AppRelease? = runCatching {
         val c = URL(API).openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 8000
-        c.setRequestProperty(tr("Accept"), "application/vnd.github+json")
+        c.setRequestProperty("Accept", "application/vnd.github+json")
         c.setRequestProperty("User-Agent", "TiviBro-phone")
         try { if (c.responseCode != 200) null else pick(JSONArray(c.inputStream.bufferedReader().readText()), channel = channel) } finally { c.disconnect() }
     }.getOrNull()
@@ -108,7 +108,7 @@ object AppUpdate {
     fun notesFor(version: String): List<String> = runCatching {
         val c = URL("https://api.github.com/repos/ohmybahgosh/TiviBro/releases/tags/v" + version.removePrefix("v")).openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 8000
-        c.setRequestProperty(tr("Accept"), "application/vnd.github+json")
+        c.setRequestProperty("Accept", "application/vnd.github+json")
         c.setRequestProperty("User-Agent", "TiviBro-phone")
         try { if (c.responseCode != 200) emptyList() else notes(org.json.JSONObject(c.inputStream.bufferedReader().readText()).optString("body")) } finally { c.disconnect() }
     }.getOrDefault(emptyList())
@@ -151,7 +151,7 @@ object AppUpdate {
             val c = url.openConnection() as HttpURLConnection
             c.instanceFollowRedirects = false
             c.connectTimeout = 15000; c.readTimeout = 20000
-            c.setRequestProperty(tr("Accept"), "application/octet-stream")
+            c.setRequestProperty("Accept", "application/octet-stream")
             c.setRequestProperty("User-Agent", "TiviBro-phone")
             val code = try { c.responseCode } catch (e: IOException) { c.disconnect(); throw e }
             if (code == 200) return c

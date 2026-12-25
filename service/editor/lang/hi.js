@@ -172,7 +172,6 @@ I18n.add('hi', {
   "API key": "API की",
   "API key or Read Access Token": "API की या रीड एक्सेस टोकन",
   "About and licenses": "जानकारी और लाइसेंस",
-  "Accept": "स्वीकारें",
   "Add": "जोड़ें",
   "Add Google Drive": "Google Drive जोड़ें",
   "Add TMDB API token": "TMDB API टोकन जोड़ें",
@@ -2579,5 +2578,6 @@ I18n.add('hi', {
   "Where it's there already, set it up the same as here": "जहां यह पहले से मौजूद है, वहां इसे यहां जैसा ही सेट करें",
   "copied": "कॉपी हो गया",
   "deleted": "हटा दिया गया",
-  "didn't answer": "जवाब नहीं दिया"
+  "didn't answer": "जवाब नहीं दिया",
+  "Couldn't pair with the TV": "TV से पेयर नहीं हो सका"
 });

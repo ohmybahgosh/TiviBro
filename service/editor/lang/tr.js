@@ -168,7 +168,6 @@ I18n.add('tr', {
   "API key": "API anahtarı",
   "API key or Read Access Token": "API anahtarı veya Okuma Erişim Belirteci",
   "About and licenses": "Hakkında ve lisanslar",
-  "Accept": "Kabul et",
   "Add": "Ekle",
   "Add Google Drive": "Google Drive ekle",
   "Add TMDB API token": "TMDB API jetonu ekle",
@@ -2579,5 +2578,6 @@ I18n.add('tr', {
   "Where it's there already, set it up the same as here": "Orada zaten varsa, buradaki gibi ayarla",
   "copied": "kopyalandı",
   "deleted": "silindi",
-  "didn't answer": "yanıt vermedi"
+  "didn't answer": "yanıt vermedi",
+  "Couldn't pair with the TV": "TV ile eşleştirilemedi"
 });

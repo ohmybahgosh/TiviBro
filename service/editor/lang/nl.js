@@ -168,7 +168,6 @@ I18n.add('nl', {
   "API key": "API-sleutel",
   "API key or Read Access Token": "API-sleutel of Read Access Token",
   "About and licenses": "Info en licenties",
-  "Accept": "Accepteren",
   "Add": "Toevoegen",
   "Add Google Drive": "Google Drive toevoegen",
   "Add TMDB API token": "TMDB API-token toevoegen",
@@ -2579,5 +2578,6 @@ I18n.add('nl', {
   "Where it's there already, set it up the same as here": "Waar het al staat, stel het in zoals hier",
   "copied": "gekopieerd",
   "deleted": "verwijderd",
-  "didn't answer": "gaf geen antwoord"
+  "didn't answer": "gaf geen antwoord",
+  "Couldn't pair with the TV": "Koppelen met de tv is niet gelukt"
 });

@@ -265,6 +265,15 @@ object Pairing {
         return Hello(j.getString("id"), j.optString("name", "TV"), j.optString("version", ""), j.optBoolean("pairing"), j.optLong("now"), j.optInt("api", 1))
     }
 
+    /** Where the TV of a scanned code answers: the address in the code, else wherever that same TV answers a search of
+     *  the network ([find]).  A TV with more than one network (screen sharing, a VPN) can put the wrong address in its
+     *  code, and the scan then failed while picking the same TV from the list worked. */
+    fun locate(l: PairLink, find: () -> List<Found>): Pair<String, Int> {
+        if (runCatching { hello(l.host, l.port).id == l.id }.getOrDefault(false)) return l.host to l.port
+        val f = runCatching(find).getOrDefault(emptyList()).firstOrNull { it.id == l.id }
+        return if (f != null) f.host to f.port else l.host to l.port
+    }
+
     /** Pair with the code shown on the TV.  The code itself is never sent. */
     fun pair(host: String, port: Int, code: String, phoneName: String, phoneModel: String, expectId: String? = null): Tv =
         pairFull(host, port, code, phoneName, phoneModel, expectId).tv

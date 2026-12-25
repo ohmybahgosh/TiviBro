@@ -168,7 +168,6 @@ I18n.add('pl', {
   "API key": "Klucz API",
   "API key or Read Access Token": "Klucz API lub token dostępu do odczytu",
   "About and licenses": "Informacje i licencje",
-  "Accept": "Akceptuj",
   "Add": "Dodaj",
   "Add Google Drive": "Dodaj Google Drive",
   "Add TMDB API token": "Dodaj token API TMDB",
@@ -2579,5 +2578,6 @@ I18n.add('pl', {
   "Where it's there already, set it up the same as here": "Jeśli już tam jest, ustaw to tak samo jak tutaj",
   "copied": "skopiowano",
   "deleted": "usunięto",
-  "didn't answer": "brak odpowiedzi"
+  "didn't answer": "brak odpowiedzi",
+  "Couldn't pair with the TV": "Nie udało się sparować z telewizorem"
 });

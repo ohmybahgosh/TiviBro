@@ -184,8 +184,17 @@ private fun App(model: AppModel, link: MutableStateFlow<String?>, shared: Mutabl
             onDismissRequest = { askPair = null },
             title = { Text(tr("Pair with this TV?")) },
             text = { Text(tr("{x} at {y}.  Only pair with a TV that's showing its pairing code right now.", "x" to l.name.ifBlank { tr("A TV") }, "y" to l.host)) },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { askPair = null; model.pair(l.host, l.port, l.code, l.id) }) { Text(tr("Pair")) } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { askPair = null; model.pairScanned(l) }) { Text(tr("Pair")) } },
             dismissButton = { androidx.compose.material3.TextButton(onClick = { askPair = null }) { Text(tr("Cancel")) } },
+        )
+    }
+    // A scanned code being paired, or why it couldn't be: over whatever screen the scan was started from.
+    if (pairing.scanned && (pairing.busy || pairing.error != null)) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { if (!pairing.busy) model.resetPairing() },
+            title = { Text(if (pairing.busy) tr("Pairing…") else tr("Couldn't pair with the TV")) },
+            text = { if (pairing.busy) androidx.compose.material3.LinearProgressIndicator() else Text(pairing.error.orEmpty()) },
+            confirmButton = { if (!pairing.busy) androidx.compose.material3.TextButton(onClick = { model.resetPairing() }) { Text("OK") } },
         )
     }
     LaunchedEffect(share) { share?.let { shareText = it; shared.value = null; nav.navigate("share") } }

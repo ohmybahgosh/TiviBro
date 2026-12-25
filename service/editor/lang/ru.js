@@ -124,7 +124,6 @@ I18n.add('ru', {
   "API key": "Ключ API",
   "API key or Read Access Token": "Ключ API или токен доступа на чтение",
   "About and licenses": "О приложении и лицензии",
-  "Accept": "Принять",
   "Add": "Добавить",
   "Add Google Drive": "Добавить Google Drive",
   "Add TMDB API token": "Добавить токен API TMDB",
@@ -2585,5 +2584,6 @@ I18n.add('ru', {
   "Where it's there already, set it up the same as here": "Если это уже есть, настроить так же, как здесь",
   "copied": "скопировано",
   "deleted": "удалено",
-  "didn't answer": "не ответил"
+  "didn't answer": "не ответил",
+  "Couldn't pair with the TV": "Не удалось связать с телевизором"
 });

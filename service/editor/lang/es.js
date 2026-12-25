@@ -124,7 +124,6 @@ I18n.add('es', {
   "API key": "Clave de API",
   "API key or Read Access Token": "Clave de API o token de acceso de lectura",
   "About and licenses": "Acerca de y licencias",
-  "Accept": "Aceptar",
   "Add": "Añadir",
   "Add Google Drive": "Agregar Google Drive",
   "Add TMDB API token": "Añadir token de API de TMDB",
@@ -2585,5 +2584,6 @@ I18n.add('es', {
   "Where it's there already, set it up the same as here": "Donde ya existe, configurarlo igual que aquí",
   "copied": "copiado",
   "deleted": "eliminado",
-  "didn't answer": "no respondió"
+  "didn't answer": "no respondió",
+  "Couldn't pair with the TV": "No se pudo emparejar con la TV"
 });

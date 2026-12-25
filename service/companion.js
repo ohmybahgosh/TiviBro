@@ -28,7 +28,7 @@ var http = require('http');
 var dgram = require('dgram');
 var fs = require('fs');
 var path = require('path');
-var os = require('os');
+var lanips = require('./lanips.js');
 var crypto = require('crypto');
 
 var API = 1;
@@ -84,13 +84,7 @@ function openObj(box, key, dir, phoneId, nonce) {
   return JSON.parse(out.toString('utf8'));
 }
 
-function ips() {
-  var out = [], ifs = os.networkInterfaces();
-  Object.keys(ifs).forEach(function (n) {
-    (ifs[n] || []).forEach(function (a) { if ((a.family === 'IPv4' || a.family === 4) && !a.internal) out.push({ ip: a.address, mac: a.mac || '', ifname: n }); });
-  });
-  return out;
-}
+function ips() { return lanips.list(); }
 
 /* opts: dir (where companion.json lives), log, version,
    launch(params, cb(err)): open TiviBro,

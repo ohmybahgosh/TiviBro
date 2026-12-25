@@ -102,7 +102,8 @@ private const val DROPBOX_WAIT_MS = 10 * 60_000L
 private const val WAKE_LONG_MS = 180_000L
 
 /** Pairing as it goes: [setup] when the TV just paired is still on its first screen (no playlist), so Set up opens next. */
-data class Pairing0(val busy: Boolean = false, val error: String? = null, val done: Tv? = null, val setup: Boolean = false)
+/** [scanned]: from the TV's QR code, with no screen of its own to show how it goes (CodeScreen does for a typed code). */
+data class Pairing0(val busy: Boolean = false, val error: String? = null, val done: Tv? = null, val setup: Boolean = false, val scanned: Boolean = false)
 
 /** Backups on the phone that can set up a new TV (SetupScreen.kt), by the TV they came from: [mine] when that is this
     same TV before (its own id, or a paired TV with the same name and model: a reinstall gets a new id). */
@@ -1161,22 +1162,29 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val l = PairLink.parse(text)
         if (l == null) { say(tr("That isn't a TiviBro pairing code.  On the TV: Settings, Phone app and web editor, Pair the TiviBro app.")); return }
         if (!PairLink.onHomeNetwork(l.host)) { say(tr("That pairing link points outside your home network, so it was ignored.  Pair from the TV's own code.")); return }
-        pair(l.host, l.port, l.code, l.id)
+        pairScanned(l)
     }
 
-    fun pair(host: String, port: Int, code: String, expectId: String?) = viewModelScope.launch {
-        _pair.value = Pairing0(busy = true)
+    /** Pair with the TV whose QR code was scanned, at the address in it or wherever that TV is found. */
+    fun pairScanned(l: PairLink) = pairAt(l.host, l.code, l.id, scanned = true) { Pairing.locate(l) { Discovery.find(2500) } }
+
+    fun pair(host: String, port: Int, code: String, expectId: String?) = pairAt(host, code, expectId, scanned = false) { host to port }
+
+    /* Pairing with the TV that [where] finds; how it goes is in [pairing]. */
+    private fun pairAt(host: String, code: String, expectId: String?, scanned: Boolean, where: () -> Pair<String, Int>) = viewModelScope.launch {
+        if (_pair.value.busy) return@launch
+        _pair.value = Pairing0(busy = true, scanned = scanned)
         try {
-            val (tv, fresh) = withContext(Dispatchers.IO) { Pairing.pairFull(host, port, code, phoneName, phoneModel, expectId) }
+            val (tv, fresh) = withContext(Dispatchers.IO) { val (h, p) = where(); Pairing.pairFull(h, p, code, phoneName, phoneModel, expectId) }
             store.upsert(tv)
             _tvs.update { l -> l.filterNot { it.tv.id == tv.id } + TvUi(tv, setup = fresh) }
             _pair.value = Pairing0(done = tv, setup = fresh)
             say(tr("Paired with {x}", "x" to tv.name))
             check(tv)
         } catch (e: TbException) {
-            _pair.value = Pairing0(error = e.message)
+            _pair.value = Pairing0(error = e.message ?: "", scanned = scanned)
         } catch (e: Exception) {
-            _pair.value = Pairing0(error = tr("Couldn't reach the TV at {x}.  Are the phone and the TV on the same network?", "x" to host))
+            _pair.value = Pairing0(error = tr("Couldn't reach the TV at {x}.  Are the phone and the TV on the same network?", "x" to host), scanned = scanned)
         }
     }
 }
