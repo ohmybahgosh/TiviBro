@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 377, 2026-12-25)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 377
+
 - **[Phone app] Add a playlist to several TVs and boxes at once**: **Add playlist…** has **Also add it to**, with the other devices paired with the phone, and a link shared to the app can go to several of them.  Each logs in by itself; the app says which got it and which didn't answer.
 - **[All] Fewer closes with very big movie lists on any TV**: the network helper keeps at most 250,000 titles in memory (a TV held 379,000 and closed).
 - **[All] A shorter log while a channel plays in memory-safe mode**: how much it holds is said once a channel, not every few seconds.
@@ -16,11 +22,7 @@
 - **[Phone app] A Stalker portal's details pasted whole** (the portal, then MAC addresses with their dates) go to the right fields: the address to Portal address and the first MAC to MAC address.
 - **[All] Backups keep your recording set-up**: the series and time rules, the network share recordings go to (with its login) and single recordings still to come are in a backup now, and come back with it, on another TV or box too.
 
-## 0.6.0 (alpha 376, 2026-12-24)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 376
+### In alpha 376
 
 - **[All] Easier to read on every theme**: the highlighted row on a red or blue theme has white text instead of black (Tube Red, Crimson, Synthwave, Graphite, GitHub Dark, Solarized Dark, Mint, and your own mix with the standard blue), the faint greys (channel numbers, times) and text in the theme's colour are a little brighter where they read faintly, and titles and cast lines over a movie's picture stay clear on every theme.
 - **[Phone app] White text on the blue buttons**, as on the TV.
