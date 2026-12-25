@@ -1075,6 +1075,7 @@ I18n.add('pt-BR', {
   "Search TMDB and choose the correct match": "Busca no TMDB e escolhe a correspondência certa",
   "Search TMDB for movie details?  The movie title is sent to TMDB using your saved token.  Images load from image.tmdb.org.": "Buscar detalhes do filme no TMDB?  O título é enviado ao TMDB com seu token salvo.  As imagens vêm de image.tmdb.org.",
   "Search TMDB for this show?  Its title is sent to TMDB using your saved token.": "Buscar esta série no TMDB?  O título é enviado ao TMDB com seu token salvo.",
+  "Search for": "Buscar",
   "Season and episode…": "Temporada e episódio…",
   "Season number (0 for Specials)": "Número da temporada (0 para Especiais)",
   "Seconds buffered before a channel starts playing.": "Segundos em buffer antes de um canal começar a reproduzir.",

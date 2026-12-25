@@ -122,6 +122,7 @@ I18n.add('fr', {
   "◀ ▶  move      ▲ ▼  switch row, ▲ at the top: timeline      OK  choose      Back  close": '◀ ▶  déplacer      ▲ ▼  changer de ligne, ▲ en haut : chronologie      OK  choisir      Retour  fermer',
   "◀ ▶  move      ▲ ▼  switch row      OK  choose      Back  close": '◀ ▶  déplacer      ▲ ▼  changer de ligne      OK  choisir      Retour  fermer',
   // settings.js: full pass
+  
   "\"NCAAB 001 | NORTH FLORIDA @ CHARLESTON SOUTHERN (M) | 12.18 11:00 AM\" shows as \"NCAAB 001\"; the game is in the guide line under it.": '« NCAAB 001 | NORTH FLORIDA @ CHARLESTON SOUTHERN (M) | 12.18 11:00 AM » s\'affiche « NCAAB 001 » ; le match est dans la ligne de guide en dessous.',
   "1 hour": '1 heure', "1 min": '1 min', "1.  On a phone or computer, open": '1.  Sur un téléphone ou un ordinateur, ouvrez', "1.  Your provider's guide.": '1.  Le guide de votre fournisseur.',
   "10 min": '10 min', "10 seconds": '10 secondes', "12 hours": '12 heures', "12 hours (7:30pm)": '12 heures (19 h 30)', "14 days": '14 jours', "15 min": '15 min', "2 days": '2 jours',
@@ -451,7 +452,7 @@ I18n.add('fr', {
   "Save a restore point now": 'Enregistrer un point de restauration maintenant', "Saved movie details remain available.": 'Les détails de films enregistrés restent disponibles.',
   "Scan a QR code: your phone fills in a GitHub issue with this TV's details and log, logins and server names taken out.  In the phone app it opens the report page there.": 'Scannez un QR code : votre téléphone remplit un ticket GitHub avec les détails et le journal de cette TV, identifiants et noms de serveur retirés.  Dans l\'app mobile, cela ouvre la page de signalement là-bas.',
   "Scan all libraries": 'Scanner toutes les bibliothèques', "Scan now": 'Scanner maintenant', "Scanning": 'Scan en cours', "Search Trakt lists": 'Rechercher des listes Trakt',
-  "Search guide channels": 'Rechercher dans les chaînes du guide', "Search lists by name": 'Rechercher des listes par nom',
+  "Search for": 'Rechercher', "Search guide channels": 'Rechercher dans les chaînes du guide', "Search lists by name": 'Rechercher des listes par nom',
   "Search settings": 'Rechercher dans les réglages', "Seconds buffered before a channel starts playing.": 'Secondes mises en mémoire tampon avant que la chaîne commence à jouer.',
   "Select one to look for a guide for it again.": 'Sélectionnez-en une pour lui rechercher un guide à nouveau.', "Select one to stop hiding it.": 'Sélectionnez-en une pour ne plus la masquer.',
   "Select one to unblock it.": 'Sélectionnez-en une pour la débloquer.',
@@ -830,6 +831,7 @@ I18n.add('fr', {
   "The connection to the server failed ({x}).  Check the address, or try again in a minute.": 'La connexion au serveur a échoué ({x}).  Vérifiez l\'adresse, ou réessayez dans une minute.',
   "provider check": 'vérification du fournisseur',
   // tour.js: set-up tour
+  
   "\"NCAAB 001 | NORTH FLORIDA @ CHARLESTON SOUTHERN | 12.18 11:00 AM\" shows as \"NCAAB 001\", the game under it.": '« NCAAB 001 | NORTH FLORIDA @ CHARLESTON SOUTHERN | 12.18 11:00 AM » s\'affiche « NCAAB 001 », le match en dessous.',
   "\"USA | Sports\" becomes \"Sports\".": '« USA | Sports » devient « Sports ».', "A My teams group in the guide": 'Un groupe Mes équipes dans le guide',
   "A group with every event on now or in the next two weeks, soonest first.": 'Un groupe avec tous les événements en cours ou dans les deux prochaines semaines, les plus proches en premier.',

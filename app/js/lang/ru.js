@@ -790,6 +790,7 @@ I18n.add('ru', {
   "Search TMDB and choose the correct match": "Найдите в TMDB и выберите правильное совпадение",
   "Search TMDB for movie details?  The movie title is sent to TMDB using your saved token.  Images load from image.tmdb.org.": "Искать описание фильма в TMDB?  Название фильма отправляется в TMDB с вашим сохранённым токеном.  Изображения загружаются с image.tmdb.org.",
   "Search TMDB for this show?  Its title is sent to TMDB using your saved token.": "Искать этот сериал в TMDB?  Его название отправляется в TMDB с вашим сохранённым токеном.",
+  "Search for": "Искать",
   "Season and episode…": "Сезон и серия…",
   "Season number (0 for Specials)": "Номер сезона (0 для спецвыпусков)",
   "Seconds buffered before a channel starts playing.": "Секунд буферизации перед началом воспроизведения канала.",

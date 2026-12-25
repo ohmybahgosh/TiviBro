@@ -4,7 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Search settings shows results as you type**: press **Yellow** in Settings for letters on the left and the matching settings beside them from the second letter on, with no TV keyboard over the results.  Letters without marks find words with them ("aani" finds "ääni").
+- **[All] Search settings shows results as you type**: press **Yellow** in Settings and matching settings are listed under the box from the second letter, no OK needed.  **Down** goes to them.  Letters without marks find words with them ("aani" finds "ääni").
+- **[All] Search settings works in Arabic and Hindi**: a word in either used to find nothing, on the TV and from the phone.
 
 ## 0.6.0 (alpha 380, 2026-12-25)
 

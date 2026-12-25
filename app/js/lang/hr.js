@@ -1781,6 +1781,7 @@ I18n.add('hr', {
   "Search Trakt lists": "Traži Trakt liste",
   "Search by name instead": "Umjesto toga traži po nazivu",
   "Search by name…": "Traži po nazivu…",
+  "Search for": "Traži",
   "Search for subtitles": "Traži titlove",
   "Search guide channels": "Traži kanale vodiča",
   "Search lists by name": "Traži liste po nazivu",
