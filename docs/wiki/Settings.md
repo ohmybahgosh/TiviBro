@@ -4,7 +4,7 @@
 
 **Blue** in the guide, or **Settings** in the menu.  The channel you're watching keeps playing in the top corner, with what's on beside it, and the settings sit below it at full width.  **Hold OK** (or click the picture) goes back to it in fullscreen (on a TV short of memory it stops for a channel list or guide reload, and it always stops for the set-up screen, the tour and the speed test).
 
-**Finding a setting.**  **Search settings** (the first row of the menu) or **Yellow** searches every setting, advanced ones too: type a word ("subtitle", "freeze", "clock", "DNS") and pick one to go straight to it.  Something not working?  **Settings > System > Fix a problem** lists the common problems in plain words (channels freeze, a channel won't play, no guide, no sound, subtitles, movies missing, TiviBro closed or is slow), what to try first, and the settings that matter, one press away.
+**Finding a setting.**  **Search settings** (the first row of the menu) or **Yellow** searches every setting, advanced ones too: start typing a word ("subtitle", "freeze", "clock", "DNS"), matching settings are listed as you type, and pick one to go straight to it.  Something not working?  **Settings > System > Fix a problem** lists the common problems in plain words (channels freeze, a channel won't play, no guide, no sound, subtitles, movies missing, TiviBro closed or is slow), what to try first, and the settings that matter, one press away.
 
 **Reading the rows.**  Each kind of row looks different, so they don't blend together:
 

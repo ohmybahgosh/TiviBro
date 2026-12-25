@@ -4184,8 +4184,6 @@ I18n.add('fi', {
   "Terminal": "Terminal",
   "GitHub Dark": "GitHub Dark",
   "Ayu Dark": "Ayu Dark",
-  "Type a word: buffer, subtitles, clock, DNS…": "Kirjoita sana: puskuri, tekstitykset, kello, DNS…",
-  "A word from its name": "Nimi tai sen osa",
   "Hold OK  back to fullscreen": "Pidä OK  takaisin koko näyttöön",
   "Hold OK on the filters  back to fullscreen": "Pidä OK suodattimissa  takaisin koko näyttöön",
   "Settings shown": "Näytettävät asetukset",
