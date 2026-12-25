@@ -26,11 +26,58 @@ class HelperService : Service() {
         foreground()
         if (!started) {
             started = true
+            watchScreen()
             Thread({ run() }, "tivibro-helper").start()
             // Recordings on a box that sleeps (RecWake): boot.json looked at every 10 seconds.
-            Thread({ while (true) { try { RecWake.check(applicationContext, dataDir(this)) } catch (e: Exception) {}; Thread.sleep(10_000) } }, "tivibro-recwake").apply { isDaemon = true }.start()
+            Thread({ while (true) { try { RecWake.check(applicationContext, dataDir(this)); noteScreen() } catch (e: Exception) {}; Thread.sleep(10_000) } }, "tivibro-recwake").apply { isDaemon = true }.start()
         }
         return START_STICKY
+    }
+
+    private var wakeWatch: android.os.FileObserver? = null
+    private var screenWas: Boolean? = null
+
+    /* Whether the box is awake, kept in screen.json for the helper (service/android.js): a sleeping box stays on the
+       network and answers the phone app, which showed it as on.  Android says when it changes; the watch in
+       onStartCommand looks again every 10 seconds in case that was missed.  The helper asks for the box to be woken
+       (Turn on in the phone app) by writing the file "wake". */
+    private fun watchScreen() {
+        noteScreen()
+        registerReceiver(object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) = noteScreen()
+        }, android.content.IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
+        val dir = dataDir(this)
+        File(dir, "wake").delete()          // one left from before is too old to act on
+        @Suppress("DEPRECATION")
+        wakeWatch = object : android.os.FileObserver(dir.absolutePath, CLOSE_WRITE) {
+            override fun onEvent(event: Int, path: String?) {
+                if (path != "wake") return
+                File(dir, "wake").delete()
+                wakeBox()
+            }
+        }.also { it.startWatching() }
+    }
+
+    // screen.json written when it changed, by a rename so the helper never reads half a file.
+    @Synchronized private fun noteScreen() {
+        val on = (getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+        if (on == screenWas) return
+        try {
+            val t = File(dataDir(this), "screen.json.tmp")
+            t.writeText(org.json.JSONObject().put("on", on).toString())
+            if (t.renameTo(File(dataDir(this), "screen.json"))) screenWas = on
+        } catch (e: Exception) { Log.w(TAG, "could not note the screen's state", e) }
+    }
+
+    // The box woken as a remote press would (as TvActivity.Bridge.wakeScreen does), the lock let go by itself.
+    private fun wakeBox() {
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            @Suppress("DEPRECATION")
+            pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP or android.os.PowerManager.ON_AFTER_RELEASE, "tivibro:turnon")
+                .acquire(3000)
+            Log.i(TAG, "woken by the phone app")
+        } catch (e: Exception) { Log.w(TAG, "could not wake the box", e) }
     }
 
     // The device name from the box's settings, else its maker and model ("NVIDIA SHIELD Android TV").

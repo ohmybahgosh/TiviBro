@@ -103,8 +103,9 @@ data class Tv(
     /** What to wake: the main card first, then every other one the TV reported. */
     fun wakeMacs(): List<String> = (listOf(mac) + macs).filter { it.isNotBlank() }.map { it.lowercase() }.distinct()
 
-    /** Turn on can try something: Wake-on-LAN to a known card, or Bluetooth to a known TV address. */
-    fun canWake(): Boolean = wakeMacs().isNotEmpty() || bt.isNotBlank()
+    /** Turn on can try something: Wake-on-LAN to a known card, Bluetooth to a known TV address, or asking a box,
+     *  which still answers while it sleeps. */
+    fun canWake(): Boolean = box || wakeMacs().isNotEmpty() || bt.isNotBlank()
 
     override fun equals(other: Any?) = other is Tv && other.id == id && other.phoneId == phoneId && other.host == host && other.name == name
     override fun hashCode() = id.hashCode()
