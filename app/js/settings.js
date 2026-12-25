@@ -3835,28 +3835,21 @@ var Settings = (function () {
     var G = parts[grp];
     if (!focusable(sel) || sel < G.start || sel >= G.end) sel = firstIn(grp);
     if (zone === 'nav') navSel = grp;
-    // Search settings drawn again with every letter: its box stays where it is (taken out, it would lose the focus
-    // and the TV would close its keyboard), and only the rows under it change.
-    if (finding() && findEl && scrollEl && scrollEl.parentNode === body && findEl.parentNode === scrollEl) {
-      while (scrollEl.lastChild !== findEl) scrollEl.removeChild(scrollEl.lastChild);
-    } else {
-      body.innerHTML = '';
-      scrollEl = U.el('div', 'set-scroll');
-      body.appendChild(scrollEl);
-    }
+    body.innerHTML = '';
+    scrollEl = U.el('div', 'set-scroll');
     scrollEl._y = 0;
     rowEls = [];
     items.forEach(function (it, i) {
       if (i < G.start || i >= G.end) return;
       rowEls[i] = drawRow(it, i);
     });
-    rowEls.forEach(function (e) { if (e && e.parentNode !== scrollEl) scrollEl.appendChild(e); });
+    rowEls.forEach(function (e) { if (e) scrollEl.appendChild(e); });
+    body.appendChild(scrollEl);
     paint();
   }
   // One row of the page, with its value, switch or ◀ ▶, and the mouse (Magic Remote) wired to it.
   function drawRow(it, i) {
     if (it.preview) return it.el;
-    if (it.find) return findBox();
     var k = kindOf(it), tone = k === 'action' && !it.go && !it.raw ? actionTone(it.label) : '';
     var d = U.el('div', 'opt k-' + k + (it.head ? ' head' : '') + (it.big ? ' big' : it.info ? ' dim' : '') + (it.attn ? ' attn' : '') + (it.cls ? ' ' + it.cls : '') + (tone ? ' tone-' + tone : ''));
     var l = U.el('div', 'ol', it.raw ? it.label : T(it.label));
@@ -3899,7 +3892,7 @@ var Settings = (function () {
     if (key !== navKey || !nav.firstChild) { navKey = key; navList(); }
     nav.classList.toggle('active', zone === 'nav');
     rows();
-    findFocus();
+    findShow();
   }
   /* The list on the left: back (to the page before, or to the Settings home), the page's name, then its parts.
      navSel -1 is back. */
@@ -4171,8 +4164,9 @@ var Settings = (function () {
     // Hold OK on a row that can be moved (a group in Manage groups, a quick menu button): where to.
     if (a === 'hold' && !onHome && zone === 'body' && items[sel] && items[sel].move) { moveMenu(items[sel]); return true; }
     // The channel playing in the corner (views.js pip): Hold OK goes back to it in fullscreen.
-    if (a === 'hold' && Views.pipOn) { Views.pipFull(); return true; }
+    if (a === 'hold' && Views.pipOn && zone !== 'find') { Views.pipFull(); return true; }
     if (onHome) return homeKeys(a);
+    if (finding() && findKeys(a)) return true;
     if (zone === 'nav') {
       var many = parts.length > 1;
       if (a === 'up') { if (navSel >= 0) { navSel--; if (navSel >= 0) { openGroup(navSel); build(); } else paint(); } else if (navSel > backAt()) { navSel--; paint(); } else Views.tabBar(function () { UI.setHandler(keys); paint(); }); }
@@ -4186,7 +4180,6 @@ var Settings = (function () {
       return true;
     }
     if (a === 'yellow' || a === 'search') { openFind(); return true; }
-    if (finding() && sel === 0 && findKeys(a)) return true;
     var it = items[sel];
     if (a === 'up' || a === 'down') {
       var d = a === 'up' ? -1 : 1, i = sel + d, G = parts[grp];
@@ -4207,11 +4200,12 @@ var Settings = (function () {
   }
 
   /* ---------- Search settings (discussion #60) ----------
-     Yellow anywhere in Settings: a box to type in, and under it, as you type, every setting whose name or note
-     has the words, with where it lives; OK on one goes there, focused.  Every section and the pages in them are looked
+     Yellow anywhere in Settings: letters to type with on the left (searchpad.js, as on the Plex tab), and on the
+     right, as you type, every setting whose name or note has the words, with where it lives; OK on one goes there,
+     focused.  Every section and the pages in them are looked
      through (what the phone app sees too), in your language and in English.  Long lists of your own
      things (groups, reminders, sources) are left out: they're not settings. */
-  var findQ = '', findIx = null, findAt = 0, findEl = null, findT = 0, FIND_MIN = 2;
+  var findQ = '', findIx = null, findAt = 0, pad = null, padLang = '', findT = 0, FIND_MIN = 2;
   // Every Settings row as a list to search (Settings > Find a setting), with the path to each, kept for a minute.
   function findIndex() {
     if (findIx && Date.now() - findAt < 60000) return findIx;
@@ -4233,22 +4227,23 @@ var Settings = (function () {
     findIx = out; findAt = Date.now();
     return out;
   }
-  function norm1(t) { return ' ' + String(t || '').toLowerCase().replace(/[^0-9a-z\u00c0-\u024f\u0400-\u04ff]+/g, ' ').trim() + ' '; }
-  /* Settings > Find a setting: the box, then the rows that match the words typed, each a way to its page.  A name
-     with a word that starts with them first, then the words anywhere in a name, then in a note; the shortest way
-     to a setting first within each. */
+  /* Words to compare: small letters without their marks (the letters on screen are a to z, so "aani" finds "Ääni"),
+     a space around each word. */
+  function norm1(t) { return ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^0-9a-z\u00c0-\u024f\u0400-\u04ff]+/g, ' ').trim() + ' '; }
+  /* Settings > Find a setting: the rows that match the words typed, each a way to its page.  Names that start with
+     them first, then a word in the name that does, then the words anywhere in a name, then in a note; the shortest way to a setting first
+     within each. */
   function findPage() {
-    var box = action('Search for', '', typeFind), out = [box];
-    box.find = true;
-    if (findQ.length < FIND_MIN) return out;
-    var q = norm1(findQ).trim(), hits = [], seen = {};
+    if (findQ.length < FIND_MIN) return [info(T('Search: subtitles, buffer, clock…'), '')];
+    var out = [], q = norm1(findQ).trim(), hits = [], seen = {};
     // The shortest way to each first (Guide before a playlist's own guide page).
     findIndex().slice().sort(function (a, b) { return a.trail.length - b.trail.length; }).forEach(function (r) {
       var key = r.label + '|' + r.sub;
       if (!q || seen[key]) return;
       // Kept on the row: this runs with every letter.
       if (r.name == null) { r.name = norm1(T(r.label)) + norm1(r.label); r.note = norm1(r.sub ? T(r.sub) : '') + norm1(r.sub); }
-      var w = r.name.indexOf(' ' + q) >= 0 ? 0 : r.name.indexOf(q) >= 0 ? 1 : r.note.indexOf(q) >= 0 ? 2 : -1;
+      // (Two spaces: where the English name starts, after the one in your language.)
+      var w = r.name.indexOf(' ' + q) === 0 || r.name.indexOf('  ' + q) >= 0 ? 0 : r.name.indexOf(' ' + q) >= 0 ? 1 : r.name.indexOf(q) >= 0 ? 2 : r.note.indexOf(q) >= 0 ? 3 : -1;
       if (w < 0) return;
       seen[key] = 1; hits.push({ r: r, w: w });
     });
@@ -4263,48 +4258,68 @@ var Settings = (function () {
   }
   // Search settings is the page on screen (not a page opened from it, and not the Settings home).
   function finding() { return sec < 0 && !stack.length && !onHome; }
-  function onBox() { return typeof Platform !== 'undefined' && !!Platform.box; }
-  /* The box to type in, made once and kept: the results are looked up again a moment after the last letter. */
-  function findBox() {
-    if (!findEl) {
-      findEl = U.el('div', 'opt find-box');
-      var inp = findEl._in = U.el('input', 'search-input');
-      inp.type = 'text'; inp.spellcheck = false; inp.maxLength = 60;
-      inp.addEventListener('input', function () { clearTimeout(findT); findT = setTimeout(findNow, 120); });
-      findEl.addEventListener('click', function () { zone = 'body'; sel = 0; paint(); typeFind(); });
-      window.addEventListener('tivibro-keyboard-gone', function () { if (document.activeElement === inp) inp.blur(); });
-      findEl.appendChild(inp);
-    }
-    findEl._title = T('Search settings');
-    findEl._in.placeholder = T('Search: subtitles, buffer, clock…');
-    if (findEl._in.value.trim() !== findQ && !findT) findEl._in.value = findQ;
-    return findEl;
+  /* The letters, made the first time they're needed and again after a change of language.  An Android box that can listen gets a Speak key; on an LG TV
+     the keyboard key opens the TV's own, where the remote's mic button types. */
+  function findPad() {
+    var box = onBox(), voice = box && Platform.canListen && Platform.canListen(), first = !pad;
+    if (pad) pad.el.parentNode.removeChild(pad.el);
+    padLang = I18n.lang();
+    pad = SearchPad.make({ T: T, typed: findTyped, voice: voice ? function () { Platform.listen(); } : null, keyLabel: box ? 'Keyboard' : 'Speak or type',
+      clicked: function () { zone = 'find'; paint(); },
+      keyboard: function () {
+        UI.prompt('Search settings', findQ, function (v) { pad.setText(String(v || '').trim().slice(0, 60)); findNow(); }, box ? null : 'Press the mic button on your remote and speak, or type.', false, 'Search');
+      } });
+    if (first && box && Platform.onVoice) Platform.onVoice(function (t) {
+      if (!t || Views.tab !== 'settings' || !finding()) return false;
+      pad.setText(t); findNow(); return true;
+    });
+    pad.el.classList.add('set-find');
+    document.getElementById('viewSettings').appendChild(pad.el);
   }
-  // What's typed, looked up now.
+  // Drawn with the page: the letters under its name while this is the page on screen, gone on any other.
+  function findShow() {
+    var v = document.getElementById('viewSettings'), on = finding();
+    if (on && (!pad || padLang !== I18n.lang())) findPad();
+    if (v.classList.contains('finding') !== on) { v.classList.toggle('finding', on); if (UI.getHandler() === keys && !onHome) pageHints(); }
+    if (!on) return;
+    var name = nav.lastChild;
+    pad.el.style.top = (name.offsetTop + name.offsetHeight + 12) + 'px';
+    if (!findT && pad.text().trim() !== findQ) pad.setText(findQ);
+    pad.paint(zone === 'find');
+  }
+  // A letter typed: looked up a moment after the last one.
+  function findTyped() { clearTimeout(findT); findT = setTimeout(findNow, 120); }
   function findNow() {
     clearTimeout(findT); findT = 0;
     if (!finding()) return;
-    findQ = findEl._in.value.trim(); sel = 0; build();
+    findQ = pad.text().trim(); sel = 0; build();
   }
-  /* The box has the TV's own focus while it's the focused row, so letters go into it; an Android box waits for OK
-     (typeFind), as the Search screen does.  Never while a menu or the tabs have the remote. */
-  function findFocus() {
-    if (!findEl) return;
-    var inp = findEl._in, on = finding() && zone === 'body' && sel === 0 && UI.getHandler() === keys && !UI.modalOpen;
-    if (!on) inp.blur(); else if (!onBox() && document.activeElement !== inp) inp.focus();
-  }
-  function typeFind() { findEl._in.focus(); if (onBox() && Platform.keyboard) Platform.keyboard(); }
-  /* The remote on the box: Down, or the keyboard's Enter, to the first result (letters typed a moment ago are
-     looked up first).  False for what the page itself answers. */
+  /* The remote on Search settings: the letters, ▶ from their edge into the results (letters typed a moment ago are
+     looked up first) and ◀ or Back out of them again.  Back from the letters leaves the page.  False for what the
+     page itself answers: moving in the results, and the row above the letters. */
   function findKeys(a) {
-    if (a !== 'down' && a !== 'submit' && a !== 'up') return false;
-    if (findT) findNow();
-    if (a !== 'up') for (var i = 1; i < items.length; i++) if (focusable(i)) { sel = i; break; }
-    paint();
+    if (zone === 'body') {
+      if (a !== 'left' && a !== 'back') return false;
+      zone = 'find'; pad.enter(a === 'left'); paint(); return true;
+    }
+    if (zone === 'nav') {
+      if (a !== 'down' && a !== 'right') return false;
+      zone = 'find'; paint(); return true;
+    }
+    if (a === 'hold') {                    // Delete held clears the words; any other key goes back to the corner channel
+      var was = pad.text(); pad.key(a);
+      if (pad.text() === was && Views.pipOn) Views.pipFull();
+      return true;
+    }
+    var out = pad.key(a);
+    if (out === 'back') navBack();
+    else if (out === 'up') { zone = 'nav'; navSel = backAt(); paint(); }
+    else if (out === 'left') { pad.paint(false); Views.tabBar(function () { UI.setHandler(keys); paint(); }); }
+    else if (out === 'right') { if (findT) findNow(); if (focusable(sel)) { zone = 'body'; paint(); } }
     return true;
   }
   function openFind() {
-    findIx = null; stack = []; sec = -1; sel = 0; zone = 'body'; build();
+    findIx = null; stack = []; sec = -1; sel = 0; zone = 'find'; build();
   }
   // To a setting found: its section, the pages above it, and the row itself focused.
   function goFound(r) {
@@ -4537,7 +4552,7 @@ var Settings = (function () {
 
   /* The bottom hints: on the home the arrows move between tiles and OK opens one (it said "◀ ▶ change value" there,
      which only a page's rows do); on a page, the rows' own. */
-  function pageHints() { UI.hints([['', '◀ ▶  change value'], ['', 'OK  select'], ['', 'Back  the list on the left, then Settings'], ['yellow', 'Search settings']]); }
+  function pageHints() { UI.hints(finding() ? [['', '▲ ▼ ◀ ▶  move'], ['', 'OK  select']] : [['', '◀ ▶  change value'], ['', 'OK  select'], ['', 'Back  the list on the left, then Settings'], ['yellow', 'Search settings']]); }
   function homeHints() { UI.hints([['', '▲ ▼ ◀ ▶  move'], ['', 'OK  open'], ['', 'Back  menu'], ['yellow', 'Search settings']]); }
   function open() {
     if (!stack.length) zone = 'nav';

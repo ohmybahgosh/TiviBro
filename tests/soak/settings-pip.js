@@ -100,30 +100,20 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('the corner says how to get back', /Hold OK/.test(await ev(() => document.querySelector('.set-now-info').innerText)));
   // Search settings.
   await ev(() => UI.press('yellow')); await page.waitForTimeout(300);
-  ok('Yellow opens a box to type in, ready for letters', await ev(() => document.activeElement === document.querySelector('#setBody .find-box input') && !UI.modalOpen));
-  // Results come with the letters, no OK, and the box keeps the focus (the TV's keyboard stays up).
-  const hits = () => ev(() => [...document.querySelectorAll('#setBody .opt:not(.find-box):not(.head)')].map((e) => e.innerText.split('\n')[0]));
-  await page.keyboard.type('s'); await page.waitForTimeout(300);
-  ok('one letter lists nothing yet', !(await hits()).length);
-  await page.keyboard.type('ub'); await page.waitForTimeout(400);
-  const sub = await hits();
-  ok('settings are suggested while typing', sub.length > 3 && /sub/i.test(sub[0]), sub.slice(0, 5).join(' | '));
-  await page.keyboard.type('title'); await page.waitForTimeout(400);
-  ok('the box keeps the focus and every letter', await ev(() => { const i = document.querySelector('#setBody .find-box input'); return document.activeElement === i && i.value === 'subtitle'; }));
-  await page.keyboard.press('ArrowDown'); await page.waitForTimeout(100);
-  ok('Down goes to the first suggestion', await ev(() => document.querySelectorAll('#setBody .opt:not(.head)')[1].classList.contains('focus') && document.activeElement.tagName !== 'INPUT'));
-  await page.keyboard.press('ArrowUp'); await page.waitForTimeout(100);
-  ok('Up goes back to the box', await ev(() => document.activeElement === document.querySelector('#setBody .find-box input')));
+  // Typing with the letters has its own test (settings-search.js): here the words go in through the TV's keyboard.
+  const look = async (w) => { await page.click('.set-find .sp-k[data-w="2"]'); await page.fill('#modal input', w); await page.keyboard.press('Enter'); await page.waitForTimeout(500); };
+  ok('Yellow shows the letters to type with', await ev(() => !!document.querySelector('.set-find .sp-k.sel') && !UI.modalOpen));
+  await look('subtitle');
   const found = await ev(() => [...document.querySelectorAll('#setBody .opt')].map((e) => e.innerText.split('\n')[0]));
   ok('it lists the settings with that word', found.indexOf('Subtitle colour') >= 0 && found.indexOf('Keep downloaded subtitles') >= 0, found.join(' | '));
   await ev(() => [...document.querySelectorAll('#setBody .opt')].find((e) => /^Keep downloaded subtitles/.test(e.innerText)).click()); await page.waitForTimeout(400);
   ok('OK on one goes there, focused', JSON.stringify(await ev(() => [document.querySelector('#setNav .nav-title').innerText, document.querySelector('#setBody .opt.focus, #setBody .opt.here').innerText.split('\n')[0]])) === JSON.stringify(['Audio and subtitles', 'Keep downloaded subtitles']), await ev(() => [document.querySelector('#setNav .nav-title').innerText, (document.querySelector('#setBody .opt.focus, #setBody .opt.here') || {}).innerText]));
   await ev(() => UI.press('yellow')); await page.waitForTimeout(300);
-  await page.fill('#setBody .find-box input', 'movies on now'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+  await look('movies on now');
   await ev(() => [...document.querySelectorAll('#setBody .opt')].find((e) => /^Show Movies on now/.test(e.innerText)).click()); await page.waitForTimeout(400);
   ok('and into the page it is on', await ev(() => document.querySelector('#setBody .opt.focus, #setBody .opt.here').innerText.split('\n')[0]) === 'Show Movies on now');
   await ev(() => UI.press('yellow')); await page.waitForTimeout(300);
-  await page.fill('#setBody .find-box input', 'zzqx'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  await look('zzqx');
   ok('nothing found says so', /No setting has that/.test(await ev(() => document.getElementById('setBody').innerText)));
   await ev(() => App.setup('new')); await page.waitForTimeout(400);
   ok('the set-up screen stops the corner picture', await ev(() => !Views.playing && !Views.pipOn));

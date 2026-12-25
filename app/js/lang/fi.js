@@ -2537,7 +2537,6 @@ I18n.add('fi', {
   "Search Trakt lists": "Hae Trakt-listoja",
   "Search by name instead": "Hae sen sijaan nimellä",
   "Search by name…": "Hae nimellä…",
-  "Search for": "Hae:",
   "Search for subtitles": "Hae tekstityksiä",
   "Search guide channels": "Hae ohjelmaoppaan kanavia",
   "Search lists by name…": "Hae listoja nimellä…",

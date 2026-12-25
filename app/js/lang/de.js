@@ -1557,7 +1557,6 @@ I18n.add('de', {
   "Search Trakt lists": "Trakt-Listen suchen",
   "Search by name instead": "Stattdessen nach Namen suchen",
   "Search by name…": "Nach Namen suchen…",
-  "Search for": "Suchen nach",
   "Search guide channels": "Guide-Sender durchsuchen",
   "Search lists by name": "Listen nach Namen suchen",
   "Search settings": "Einstellungen durchsuchen",
