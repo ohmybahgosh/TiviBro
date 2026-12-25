@@ -4,16 +4,17 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] More European football in Sports**: the Eredivisie, Primeira Liga and Süper Lig join the leagues (scores, game pages, the pitch drawing and channels from your guide).  On a TV in Dutch, Portuguese or Turkish that league shows first, and elsewhere in Europe Sports starts with the Champions League and the Premier League instead of the US leagues.  **Blue** in Sports shows or hides any league.
-- **[All] Settings saved before going back can be deleted**: in **Settings > System**, pick one to put it back or delete it.
-
-- **[All] Running time in hours and minutes on the big Play button**: Plex, Jellyfin and My media title pages show 1:52 with the total minutes smaller beside it, and Resume shows the time left the same way.
-
-## 0.6.0 (alpha 379, 2026-12-25)
+## 0.6.0 (alpha 380, 2026-12-25)
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 379
+### New in alpha 380
+
+- **[All] More European football in Sports**: the Eredivisie, Primeira Liga and Süper Lig join the leagues (scores, game pages, the pitch drawing and channels from your guide).  On a TV in Dutch, Portuguese or Turkish that league shows first, and elsewhere in Europe Sports starts with the Champions League and the Premier League instead of the US leagues.  **Blue** in Sports shows or hides any league.
+- **[All] Settings saved before going back can be deleted**: in **Settings > System**, pick one to put it back or delete it.
+- **[All] Running time in hours and minutes on the big Play button**: Plex, Jellyfin and My media title pages show 1:52 with the total minutes smaller beside it, and Resume shows the time left the same way.
+
+### In alpha 379
 
 - **[All] Tvheadend channels that kept saying the server didn't answer**: changing channel, or a try given up while Tvheadend was still tuning, left that request open on the server for 20 s, holding a tuner, so the next try found none free.  TiviBro now lets go of it at once.
 - **[All] A plate behind channel logos**: **Settings > Appearance > Behind channel logos** puts a grey, light or dark plate behind every logo, so a black logo shows on a dark theme and a white one on a light theme.
