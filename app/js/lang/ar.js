@@ -1781,6 +1781,7 @@ I18n.add('ar', {
   "Search Trakt lists": "البحث في قوائم Trakt",
   "Search by name instead": "البحث بالاسم بدلًا من ذلك",
   "Search by name…": "البحث بالاسم…",
+  "Search for": "البحث عن",
   "Search for subtitles": "البحث عن الترجمة",
   "Search guide channels": "البحث في قنوات الدليل",
   "Search lists by name": "البحث في القوائم بالاسم",

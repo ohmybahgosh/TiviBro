@@ -1781,6 +1781,7 @@ I18n.add('hi', {
   "Search Trakt lists": "Trakt की लिस्ट खोजें",
   "Search by name instead": "इसके बजाय नाम से खोजें",
   "Search by name…": "नाम से खोजें…",
+  "Search for": "खोजें:",
   "Search for subtitles": "सबटाइटल खोजें",
   "Search guide channels": "गाइड चैनल खोजें",
   "Search lists by name": "नाम से लिस्ट खोजें",

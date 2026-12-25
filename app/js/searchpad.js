@@ -1,12 +1,11 @@
 /* A search box that stays on the screen: the words typed, an on-screen keyboard under them, and suggestions under
    that, in a column on the left while the results fill in on the right as you type (as Plex's own TV app does).
-   Used by the Plex and Jellyfin tabs' Search (plexview.js) and Search settings (settings.js).  It draws itself and answers the remote while it has
+   Used by the Plex and Jellyfin tabs' Search (plexview.js).  It draws itself and answers the remote while it has
    the focus; the screen it sits on decides what the words find and where the focus goes when it leaves.
 
    SearchPad.make(o): o.T (words), o.typed(text) after every change, o.picked(s) on OK on a suggestion,
    o.keyboard() for the TV's own keyboard (and its voice search), o.voice() for a box's voice search (a Speak key),
-   o.keyLabel the keyboard key's words, o.clicked() before a key clicked with the Magic Remote is pressed (without it
-   the keys take no clicks).  Returns { el, key, paint, setText, text, suggest }.
+   o.keyLabel the keyboard key's words.  Returns { el, key, paint, setText, text, suggest }.
    key(a): true when used, or 'up' | 'left' | 'right' | 'back' when the focus should leave the box that way.
    Keys: a to z and digits in a grid of six, then Space, Delete (Hold OK on it: clear) and the TV keyboard.
    Chromium 53-compatible. */
@@ -98,12 +97,6 @@ var SearchPad = (function () {
       if (r > LAST + sugs.length) r = LAST + sugs.length;
       paint();
     }
-    if (o.clicked) keysEl.addEventListener('click', function (e) {
-      var k = e.target.closest('.sp-k');
-      if (!k) return;
-      r = +k.getAttribute('data-r'); c = r === LAST ? colOf(+k.getAttribute('data-w')) : +k.getAttribute('data-c');
-      o.clicked(); press();
-    });
     // Words put in from outside (the TV's keyboard, a suggestion picked): no typed() call, the screen searches itself.
     function setText(t) { text = String(t || ''); paint(); }
     // Where the focus goes coming in from the right: the row of keys beside, or the suggestions when it was there.

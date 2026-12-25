@@ -1589,6 +1589,7 @@ I18n.add('nl', {
   "Search Trakt lists": "Trakt-lijsten zoeken",
   "Search by name instead": "Liever zoeken op naam",
   "Search by name…": "Zoeken op naam…",
+  "Search for": "Zoeken naar",
   "Search guide channels": "Gidszenders zoeken",
   "Search lists by name": "Lijsten zoeken op naam",
   "Search settings": "Instellingen doorzoeken",
