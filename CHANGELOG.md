@@ -9,6 +9,9 @@
 - **[Phone] Update checks and downloads work in every language**: on a phone set to Finnish and several other languages, the app always said it couldn't reach GitHub.
 - **[All] Scanning the TV's pairing code finds the TV more often**: a TV on more than one network could put the wrong address in its code, and the scan then did nothing.  The phone now looks for the TV when that address doesn't answer, and says what went wrong if it can't pair.
 - **[Android TV] The phone app shows a sleeping box as off**: it said On and TiviBro open while the box was asleep.  **Turn on** in the phone app now wakes it.
+- **[Android TV] The phone app knows when TiviBro on the box is behind another app**: it said TiviBro was open whatever was on screen.  **Open TiviBro on the TV** now brings it back, with **Display over other apps** allowed for TiviBro in the box's settings.
+- **[Phone] No Turn off button for an Android TV box**: Android doesn't let an app turn a box off, so the button only gave an error.
+- **[Phone] A ski race that's over no longer keeps its Watch and Remind buttons**: with the phone app in any language but English, a race gone from the TV's Sports still looked like one to watch.
 
 ## 0.6.0 (alpha 380, 2026-12-25)
 

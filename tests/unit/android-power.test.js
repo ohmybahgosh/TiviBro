@@ -30,7 +30,7 @@ function ctl(ready, u, body) {
   const code = (await ctl(ready, '/companion/pair', { open: true })).pairing.code;
   const cred = await C.pair({ host: '127.0.0.1', port: s.port }, code, { name: 'Phone' });
   const info = () => C.call(cred, 'GET', '/v1/info');
-  const screen = (on) => fs.writeFileSync(at('screen.json'), JSON.stringify({ on }));
+  const screen = (on, front, may) => fs.writeFileSync(at('screen.json'), JSON.stringify({ on, front: front !== false, may: may !== false }));
 
   let i = await info();
   ok('not known yet: nothing said, so the phone counts it as on', i.device === 'box' && !('power' in i), JSON.stringify(i));
@@ -46,6 +46,21 @@ function ctl(ready, u, body) {
   ok('Turn on from the phone wakes it', await until(() => fs.existsSync(at('wake')), 2000));
   screen(true);
   ok('and it is on again', (await info()).power === 'Active');
+
+  // Awake with another app on screen.
+  ok('TiviBro on screen: open and visible', (await info()).tivibro.visible === true);
+  fs.unlinkSync(at('wake'));
+  screen(true, false);
+  i = await info();
+  ok('behind another app: on, TiviBro not on screen', i.power === 'Active' && i.tivibro.visible === false, JSON.stringify(i.tivibro));
+  ok('it says it can not be turned off from the phone', i.off === false);
+  ok('but still answers the phone without being opened', (await C.call(cred, 'GET', '/v1/state')).open === true && !fs.existsSync(at('open')));
+  await C.call(cred, 'POST', '/v1/open', {});
+  ok('Open TiviBro brings it forward', await until(() => fs.existsSync(at('open')), 2000) && !fs.existsSync(at('wake')));
+  fs.unlinkSync(at('open'));
+  screen(true, false, false);
+  const e = await C.call(cred, 'POST', '/v1/open', {}).catch((x) => x);
+  ok('where Android does not allow that, the phone is told what to allow', /Display over other apps/.test(e.message) && !fs.existsSync(at('open')), e.message);
 })().catch((e) => { console.log('FAIL ' + (e && e.stack || e)); fails++; }).then(() => {
   child.kill();
   fs.rmSync(dir, { recursive: true, force: true });

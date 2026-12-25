@@ -2579,5 +2579,8 @@ I18n.add('de', {
   "copied": "kopiert",
   "deleted": "gelöscht",
   "didn't answer": "hat nicht geantwortet",
-  "Couldn't pair with the TV": "Kopplung mit dem TV fehlgeschlagen"
+  "Couldn't pair with the TV": "Kopplung mit dem TV fehlgeschlagen",
+  "That game isn't on the TV's Sports any more.  Pull to refresh.": "Dieses Spiel ist nicht mehr unter Sport auf dem TV.  Zum Aktualisieren nach unten ziehen.",
+  "Unknown My media request": "Unbekannte Anfrage an Meine Medien",
+  "To open TiviBro from the phone, allow Display over other apps for TiviBro in the box's settings.": "Um TiviBro vom Handy aus zu öffnen, erlaube in den Einstellungen der Box „Über anderen Apps einblenden“ für TiviBro."
 });

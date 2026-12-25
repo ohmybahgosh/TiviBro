@@ -2579,5 +2579,8 @@ I18n.add('hr', {
   "copied": "kopirano",
   "deleted": "izbrisano",
   "didn't answer": "nije odgovorio",
-  "Couldn't pair with the TV": "Uparivanje s TV-om nije uspjelo"
+  "Couldn't pair with the TV": "Uparivanje s TV-om nije uspjelo",
+  "That game isn't on the TV's Sports any more.  Pull to refresh.": "Ta utakmica više nije u Sportu na TV-u.  Povucite za osvježavanje.",
+  "Unknown My media request": "Nepoznat zahtjev za Moje medije",
+  "To open TiviBro from the phone, allow Display over other apps for TiviBro in the box's settings.": "Za otvaranje TiviBra s telefona dopusti „Prikaz preko drugih aplikacija” za TiviBro u postavkama uređaja."
 });

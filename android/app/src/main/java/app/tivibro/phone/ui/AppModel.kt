@@ -90,6 +90,8 @@ data class TvUi(
     val caps: NowState? = null,
     /** TiviBro there is on its first screen with no playlist yet: the home screen offers Set up. */
     val setup: Boolean = false,
+    /** The TV can be turned off from here.  Android lets no app turn a box off, so there is no Turn off for one. */
+    val canOff: Boolean = !tv.box,
 )
 
 /** A Dropbox sign-in for one TV: [stage] is waiting (the browser is open, [url]), exchanging, ready (pick a folder) or failed ([error]). */
@@ -240,10 +242,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val tb = info.optJSONObject("tivibro")
             val open = tb?.optBoolean("open") == true && tb.optBoolean("visible", true)
             val fresh = open && info.optBoolean("setup")
+            val canOff = info.optBoolean("off", !t.box)
             // What TiviBro has, for the shortcuts (one quick look, only while it is open).
             val caps = if (open) runCatching { TvClient(t, 4000).state(0, false) }.getOrNull()?.takeIf { it.open } else null
             // A failed look while it's open keeps what was known; not open keeps the tabs it has, but nothing as playing.
-            setUi(tv.id) { it.copy(power = Power.ON, standby = false, tivibroOpen = open, caps = caps ?: if (open) it.caps else it.caps?.copy(open = false), setup = fresh) }
+            setUi(tv.id) { it.copy(power = Power.ON, standby = false, canOff = canOff, tivibroOpen = open, caps = caps ?: if (open) it.caps else it.caps?.copy(open = false), setup = fresh) }
             plexPicsFor(tv.id, caps)
             // Not a TV still being set up: its weekly backup would hold nothing, and push a real one out.
             if (open && !fresh && backups.due(tv.id) && backingUp.add(tv.id)) viewModelScope.launch { try { runCatching { autoBackup(t) } } finally { backingUp.remove(tv.id) } }

@@ -96,6 +96,12 @@ class RemoteWidget : AppWidgetProvider() {
     // Power: off when the TV answers; otherwise on (Wake-on-LAN, Bluetooth when allowed) and TiviBro opened.
     private suspend fun power(app: Context, tv: app.tivibro.phone.proto.Tv): String {
         val on = runCatching { Pairing.hello(tv.host, tv.port, 1500); true }.getOrDefault(false)
+        // A box answers while it sleeps, and wakes when asked to open TiviBro; awake, no app can turn it off.
+        if (on && tv.box) {
+            val i = TvClient(tv, 5000).info()
+            if (i.optString("power") == "Active Standby") { TvClient(tv, 5000).open(); return tr("Turning on {x}…", "x" to tv.name) }
+            if (!i.optBoolean("off")) return tr("This TV can't be turned off from here.")
+        }
         if (on) { TvClient(tv, 5000).powerOff(); return tr("Turning {x} off", "x" to tv.name) }
         withContext(Dispatchers.Main) { Toast.makeText(app, tr("Turning on {x}…", "x" to tv.name), Toast.LENGTH_SHORT).show() }
         return if (TvReach.up(app, tv) && runCatching { TvClient(tv).open() }.isSuccess) tr("Opened") else tr("{x} didn't answer.  Is the phone on the same network?", "x" to tv.name)

@@ -20,7 +20,10 @@ class HelperService : Service() {
        process with the app's own instead of as a background service, and doesn't close it first when memory runs
        low (a 1.7 GB Fire TV stick did, in four-box Multiview).  The binding carries nothing: the page talks to the
        helper over 127.0.0.1. */
-    override fun onBind(intent: Intent?): IBinder = android.os.Binder()
+    override fun onBind(intent: Intent?): IBinder { front = true; noteScreen(); return android.os.Binder() }
+    // Bound means TiviBro is on screen (TvActivity binds in onStart and lets go in onStop; a crash lets go too).
+    override fun onUnbind(intent: Intent?): Boolean { front = false; noteScreen(); return true }
+    override fun onRebind(intent: Intent?) { front = true; noteScreen() }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         foreground()
@@ -35,25 +38,26 @@ class HelperService : Service() {
     }
 
     private var wakeWatch: android.os.FileObserver? = null
-    private var screenWas: Boolean? = null
+    private var screenWas = ""
+    @Volatile private var front = false
 
-    /* Whether the box is awake, kept in screen.json for the helper (service/android.js): a sleeping box stays on the
-       network and answers the phone app, which showed it as on.  Android says when it changes; the watch in
+    /* Whether the box is awake and TiviBro on screen, kept in screen.json for the helper (service/android.js): a
+       sleeping box stays on the network and answers the phone app, which showed it as on with TiviBro open.  Android says when it changes; the watch in
        onStartCommand looks again every 10 seconds in case that was missed.  The helper asks for the box to be woken
-       (Turn on in the phone app) by writing the file "wake". */
+       (Turn on in the phone app) by writing the file "wake", and for TiviBro to be brought forward by the file "open". */
     private fun watchScreen() {
         noteScreen()
         registerReceiver(object : android.content.BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) = noteScreen()
         }, android.content.IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
         val dir = dataDir(this)
-        File(dir, "wake").delete()          // one left from before is too old to act on
+        File(dir, "wake").delete(); File(dir, "open").delete()          // left from before: too old to act on
         @Suppress("DEPRECATION")
         wakeWatch = object : android.os.FileObserver(dir.absolutePath, CLOSE_WRITE) {
             override fun onEvent(event: Int, path: String?) {
-                if (path != "wake") return
-                File(dir, "wake").delete()
-                wakeBox()
+                if (path != "wake" && path != "open") return
+                File(dir, path).delete()
+                if (path == "wake") wakeBox() else openTiviBro()
             }
         }.also { it.startWatching() }
     }
@@ -61,11 +65,14 @@ class HelperService : Service() {
     // screen.json written when it changed, by a rename so the helper never reads half a file.
     @Synchronized private fun noteScreen() {
         val on = (getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
-        if (on == screenWas) return
+        // Android 10 and later let an app come up over another one only with "Display over other apps" (BootReceiver).
+        val may = Build.VERSION.SDK_INT < 29 || android.provider.Settings.canDrawOverlays(this)
+        val now = org.json.JSONObject().put("on", on).put("front", front).put("may", may).toString()
+        if (now == screenWas) return
         try {
             val t = File(dataDir(this), "screen.json.tmp")
-            t.writeText(org.json.JSONObject().put("on", on).toString())
-            if (t.renameTo(File(dataDir(this), "screen.json"))) screenWas = on
+            t.writeText(now)
+            if (t.renameTo(File(dataDir(this), "screen.json"))) screenWas = now
         } catch (e: Exception) { Log.w(TAG, "could not note the screen's state", e) }
     }
 
@@ -78,6 +85,13 @@ class HelperService : Service() {
                 .acquire(3000)
             Log.i(TAG, "woken by the phone app")
         } catch (e: Exception) { Log.w(TAG, "could not wake the box", e) }
+    }
+
+    private fun openTiviBro() {
+        try {
+            startActivity(Intent(this, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            Log.i(TAG, "opened by the phone app")
+        } catch (e: Exception) { Log.w(TAG, "could not open TiviBro for the phone app", e) }
     }
 
     // The device name from the box's settings, else its maker and model ("NVIDIA SHIELD Android TV").

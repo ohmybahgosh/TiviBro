@@ -262,7 +262,8 @@ fun TvScreen(
             // Until the TV has said what it has, the tab a shortcut opened stays (tabs0 above).
             val cur = cur0
             // An Android TV box: the remote's buttons are its own remote's (Menu and star, no colour buttons).
-            val box = model.tvs.collectAsState().value.firstOrNull { it.tv.id == id }?.tv?.box == true
+            val tvUi = model.tvs.collectAsState().value.firstOrNull { it.tv.id == id }
+            val box = tvUi?.tv?.box == true
             // Live's and Library's own tabs as icon chips (TabChips.kt); the Remote and Settings have none.
             if (place == "Live" && live.size > 1) TabChips(live, cur, onPick = { tab = it })
             if (place == "Library" && lib.size > 1) TabChips(lib, cur, onPick = { tab = it })
@@ -281,7 +282,7 @@ fun TvScreen(
                 "Jellyfin" -> key(plexOpen) { PlexTab(model, id, plexOpen, src = "jellyfin", onArrange = { arrange("arrange-jellyfin") }) }
                 "Search" -> SearchTab(model, id, state?.channelKey.orEmpty(), now, onPlay = { k, n -> model.playOnTv(id, k, n) })
                 "Settings" -> key(setOpen) { SettingsTab(model, id, startSec = setOpen ?: if (startTab == "Settings") startSec else null, onGo = onGo) }
-                else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff, box = box, onListen = { listenOpen = true },
+                else -> Remote(volume, onKey, onAction, onVolume, onType = { typing = true }, onPowerOff = onPowerOff, canOff = tvUi?.canOff != false, box = box, onListen = { listenOpen = true },
                     top = { QuickGrid(quick, id, state?.open == true, state?.channelKey.orEmpty() + "|" + state?.vodTitle.orEmpty(), onSubs = { subsOpen = true }, onSheet = { quickSheet = it }, onEdit = { quickEdit = true }, editRev = quickRev) },
                     bottom = { QuickGo(quick, state, onTab = { tab = it }, onOld = onAction) })
             }
@@ -427,7 +428,7 @@ private fun Key(icon: ImageVector?, label: String, onClick: () -> Unit, modifier
 
 @Composable
 private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) -> Unit, onVolume: (String) -> Unit, onType: () -> Unit, onPowerOff: () -> Unit = {},
-                   box: Boolean = false, onListen: () -> Unit = {}, top: @Composable () -> Unit = {}, bottom: @Composable () -> Unit = {}) {
+                   canOff: Boolean = true, box: Boolean = false, onListen: () -> Unit = {}, top: @Composable () -> Unit = {}, bottom: @Composable () -> Unit = {}) {
     var askOff by remember { mutableStateOf(false) }
     if (askOff) AlertDialog(
         onDismissRequest = { askOff = false }, containerColor = Panel,
@@ -454,7 +455,7 @@ private fun Remote(volume: Volume?, onKey: (String) -> Unit, onAction: (String) 
                     val listen by app.tivibro.phone.listen.ListenService.ui.collectAsState()
                     // On a box too: TiviBro there sends what its own player plays (BoxShare).
                     Key(ListenIcon, tr("Listen on this phone"), onListen, size = 60.dp, color = if (listen.on) Accent else Panel2, tint = if (listen.on) Ink else TextHi)
-                    Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad, size = 60.dp)
+                    if (canOff) Key(Icons.Rounded.PowerSettingsNew, tr("Turn off"), { askOff = true }, tint = Bad, size = 60.dp)
                 }
                 Spacer(Modifier.height(18.dp))
                 // CH and VOL beside the pad; the pad (RemotePad.kt): each quarter of the circle an arrow, OK in the middle.

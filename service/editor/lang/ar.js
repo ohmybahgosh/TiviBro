@@ -2579,5 +2579,8 @@ I18n.add('ar', {
   "copied": "تم النسخ",
   "deleted": "تم الحذف",
   "didn't answer": "لم يردّ",
-  "Couldn't pair with the TV": "تعذّر الإقران مع التلفاز"
+  "Couldn't pair with the TV": "تعذّر الإقران مع التلفاز",
+  "That game isn't on the TV's Sports any more.  Pull to refresh.": "هذه المباراة لم تعد في رياضة على التلفزيون.  اسحب للتحديث.",
+  "Unknown My media request": "طلب غير معروف في وسائطي",
+  "To open TiviBro from the phone, allow Display over other apps for TiviBro in the box's settings.": "لفتح TiviBro من الهاتف، اسمح بـ «الظهور فوق التطبيقات الأخرى» لـ TiviBro في إعدادات الجهاز."
 });
