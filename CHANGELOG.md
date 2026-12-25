@@ -4,6 +4,11 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Tvheadend channels that kept saying the server didn't answer**: changing channel, or a try given up while Tvheadend was still tuning, left that request open on the server for 20 s, holding a tuner, so the next try found none free.  TiviBro now lets go of it at once.
+- **[All] A plate behind channel logos**: **Settings > Appearance > Behind channel logos** puts a grey, light or dark plate behind every logo, so a black logo shows on a dark theme and a white one on a light theme.
+- **[All] Catch-up the provider won't send goes back to live**: ◀ on a live channel whose provider answers nothing for that time now returns to live and says so, instead of an error saying the channel isn't sent, and ◀ again on that channel stays live for a few minutes.
+- **[All] Dialogue boost leaves protected channels alone**: a channel with DRM or a ClearKey key plays as it is with dialogue boost on, instead of moving to the audio converter, which can't read it, and stopping.
+
 ## 0.6.0 (alpha 378, 2026-12-25)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -105,6 +105,20 @@ M.start(0, (mock, state) => {
     ok('the rule gone: what it scheduled goes too', !state.autorec[auto] && J(r).items.length === 0, J(r));
     r = await ask(P, 'POST', '/tvh/dvr', { tvh: L, op: 'test' });
     ok('a connection test', J(r).name === 'Tvheadend' && J(r).api === 20);
+    // Issue #525: a server still tuning (no answer yet) when the player gives up: the ask to the server ends too,
+    // so the next try doesn't find the tuner held by the last one.
+    const seen = { asked: 0, closed: 0 };
+    const tuning = http.createServer((q) => { seen.asked++; q.on('close', () => { seen.closed++; }); }).listen(0, '127.0.0.1');
+    await new Promise((r2) => tuning.once('listening', r2));
+    const LT = b64({ url: 'http://127.0.0.1:' + tuning.address().port, user: '', pass: '' });
+    const cr = http.get({ host: '127.0.0.1', port: P, path: '/tvh/play/' + M.CH[0].uuid + '.ts?tvh=' + LT });
+    cr.on('error', () => {});
+    await new Promise((r2) => setTimeout(r2, 300));
+    ok('#525: the server was asked', seen.asked === 1, seen);
+    cr.destroy();
+    await new Promise((r2) => setTimeout(r2, 500));
+    ok('#525: the player gone before the answer: the ask to the server ends', seen.closed === 1, seen);
+    tuning.close();
     helper.close(); mock.close();
     console.log(fails ? fails + ' failed' : 'all passed');
     process.exit(fails ? 1 : 0);

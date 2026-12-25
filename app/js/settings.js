@@ -2442,7 +2442,7 @@ var Settings = (function () {
     out.push(toggle('Two-line channel names', 'Long names wrap instead of being cut off.', function () { return !!s.twoLineNames; }, function (v) { s.twoLineNames = v; Views.applyLook(); save(); }));
     out.push(toggle('Mark catch-up channels', 'Shows ↺ on channels and programmes you can replay.', function () { return s.showCatchupMark !== false; }, function (v) { s.showCatchupMark = v; save(); relist(); }));
     // Logos and numbers, from Appearance: the guide is where people look for them.
-    out = out.concat(also('look', ['Channel logos', 'Logo library', 'Logo library style', 'Show channel numbers']));
+    out = out.concat(also('look', ['Channel logos', 'Behind channel logos', 'Logo library', 'Logo library style', 'Show channel numbers']));
     out.push(head('Notices'));
     out = out.concat(also('notices', ['Guide loading notices']));
     return out;
@@ -2851,6 +2851,9 @@ var Settings = (function () {
     out.push(choice('Room at the screen\'s edges', 'For a TV that cuts off the edges of the picture: everything moves in a little, video too.  Better still, if the TV has it, set its picture size to Just Scan or Screen Fit.', ['', 'a', 'b'], ['None', 'A little', 'More'], function () { return s.screenEdge || ''; }, function (v) { s.screenEdge = v; Views.applyLook(); save(); }));
     out.push(choice('Panels over video', 'How see-through the info panel, quick menu and channel guide are in fullscreen.', ['l', 'm', 'h'], ['Solid', 'Normal', 'See-through'], function () { return s.overlay || 'm'; }, function (v) { s.overlay = v; Views.applyLook(); save(); }));
     out.push(choice('Channel logos', 'Which logo to use when both the playlist and the guide have one.', ['playlist', 'guide'], ['From the playlist', 'From the guide'], function () { return s.logoPref === 'guide' ? 'guide' : 'playlist'; }, function (v) { s.logoPref = v; save(); Views.logosChanged(); }));
+    // A plate behind each logo (discussion #248): a black logo on a dark theme, or a white one on a light theme, stays readable.
+    out.push(choice('Behind channel logos', 'A plate behind every channel logo, so a black logo shows on a dark theme and a white logo on a light one.  Grey keeps both black and white logos readable; light or dark suits logos that are mostly one or the other.',
+      ['off', 'grey', 'light', 'dark'], ['Nothing', 'Grey plate', 'Light plate', 'Dark plate'], function () { return /^(grey|light|dark)$/.test(s.logoPlate) ? s.logoPlate : 'off'; }, function (v) { s.logoPlate = v; Views.applyLook(); save(); }));
     out.push(choice('Logo library', 'Logos from three open projects, Worldwide TV Logos, tv-logos and iptv-org, matched to your channels by guide id, name and country.  Fill in missing logos only changes channels with no logo of their own (or one that doesn\'t load).  Use for every channel it knows gives them all the library\'s style.  TiviBro hosts no images: each logo loads from its project.',
       ['off', 'fill', 'all'], ['Off', 'Fill in missing logos', 'Use for every channel it knows'], function () { return s.logoLib || 'off'; },
       function (v) { s.logoLib = v; save(true); Views.logosChanged(); Logos.load(L.data).then(function () { Views.logosChanged(); build(); }); }));

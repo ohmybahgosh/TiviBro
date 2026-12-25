@@ -824,12 +824,16 @@ var Player = (function () {
     var s = Store.settings;
     return { sync: window.AvSync ? +AvSync.wanted() || 0 : 0, rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, stereo: s.boxStereo !== false, buffer: s.boxBuffer || 'normal' };
   }
+  /* A protected channel (DRM or ClearKey from the playlist): the converter reads the stream itself, can't unlock it,
+     and the provider often refuses it outright (issue #540: Dialogue boost moved a ClearKey DASH channel that played
+     to the converter, which got 403 and nothing played).  It plays as it is, its sound unchanged. */
+  function sealed() { return !!(cur && cur.ch && cur.ch.drm); }
   /* The box's own player can't play any of this channel's sounds (boxvideo.js): a Shield has no AC-3 decoder, so
      with dialogue boost on (the sound decoded on the box) or surround to the receiver off, Dolby Digital went silent.
      A live channel goes through the converter once (AAC on a box, convert.js noAc3). */
   function boxSound(codec, channels) {
     var my = token;
-    if (!cur || !cur.live || cur.timeshift || cur.convTried || !window.Convert || !Convert.on()) {
+    if (!cur || !cur.live || cur.timeshift || cur.convTried || sealed() || !window.Convert || !Convert.on()) {
       if (cur && !cur.warned) { cur.warned = true; notice(window.Convert ? Convert.noSound(Caps.unplayable(codec, channels) || String(codec).toUpperCase()) : 'No sound'); }
       return;
     }
@@ -847,7 +851,7 @@ var Player = (function () {
   var REFUSED = { 'ac-3': 'ac3', 'ec-3': 'eac3', dtsc: 'dts', 'dts': 'dts', mlpa: 'truehd' };
   function soundRefused(detail, my) {
     var m = /codecs=["']?([a-z0-9.-]+)/i.exec(String(detail && detail.message ? detail.message : detail || '')), codec = m && REFUSED[m[1].toLowerCase()];
-    if (!codec || !(typeof Platform !== 'undefined' && Platform.android) || !cur || !cur.live || cur.timeshift || !window.Convert || !Convert.on()) return false;
+    if (!codec || !(typeof Platform !== 'undefined' && Platform.android) || !cur || !cur.live || cur.timeshift || sealed() || !window.Convert || !Convert.on()) return false;
     // Already asked (the stream's details came first, media above): this engine waits for the converter's answer.
     if (cur.convTried) return !!cur.convAsking;
     cur.convTried = true; cur.convAsking = true;
@@ -1216,7 +1220,7 @@ var Player = (function () {
       // Dialogue boost or night mode on (dialog.js), on a channel whose sound plays as it is: through the converter.
       if (!r.unplayable && liveBoost(myToken)) return;
       // A live channel whose sound this TV can't play: the converter, if it's on.
-      if (r.unplayable && cur.live && !cur.timeshift && !cur.convTried && window.Convert && Convert.on()) {
+      if (r.unplayable && cur.live && !cur.timeshift && !cur.convTried && !sealed() && window.Convert && Convert.on()) {
         cur.convTried = true; cur.convAsking = true;
         Convert.planLive(liveSrc(), r.unplayable, cur.media.channels, cur.media.rate).then(function (pl) { livePlan(pl, myToken, r.unplayable); });
         return;
@@ -2571,6 +2575,7 @@ var Player = (function () {
      (Convert.planBoost).  Not the rewind buffer's copy or catch-up: those play as they are.  true when it's asked. */
   function liveBoost(my) {
     if (!cur || !cur.live || cur.timeshift || cur.conv || cur.convTried || !window.Convert || !Convert.on() || !Convert.planBoost || !dialogFx()) return false;
+    if (sealed()) { cur.convTried = true; Log.info('player', 'Dialogue boost: a protected channel plays as it is (the audio converter can\'t read it)'); return false; }
     cur.convTried = true;
     if (Net.busy || (memSafe() && convStalled())) {
       if (!stallSaid) { stallSaid = true; Log.info('player', 'Dialogue boost: live channels play as they are ' + (Net.busy ? 'while the network helper is busy' : 'on this TV for now (the network helper stopped while converting one)')); }

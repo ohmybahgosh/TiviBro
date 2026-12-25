@@ -67,9 +67,11 @@ function authFor(L, method, path) {
 
 /* One request to the server with the login added.  A 401 with a new challenge (the first one, or a nonce gone stale)
    is answered once.  cb(err, res, req): the response, unread, for streams; or use getJSON below.  range: the player's
-   Range header, passed on (a recording can be seeked). */
-function request(L, method, path, body, cb, tries, range) {
+   Range header, passed on (a recording can be seeked).  Returns { abort() }: the request given up on before its answer
+   came (the player left while Tvheadend was still tuning), the one asked again after a 401 included. */
+function request(L, method, path, body, cb, tries, range, handle) {
   var u = URL_.parse(L.url + path), lib = u.protocol === 'https:' ? https : http, done = false;
+  handle = handle || { aborted: false, req: null, abort: function () { this.aborted = true; try { if (this.req) this.req.abort(); } catch (e) {} } };
   var headers = { 'User-Agent': 'TiviBro', 'Accept': '*/*' };
   var a = authFor(L, method, u.path);
   if (a) headers.Authorization = a;
@@ -80,14 +82,16 @@ function request(L, method, path, body, cb, tries, range) {
     if (res.statusCode === 401 && !(tries > 0)) {
       var c = parseChallenge(res.headers['www-authenticate']);
       res.resume();
-      if (c && L.user) { done = true; chals[keyOf(L)] = c; return request(L, method, path, body, cb, 1, range); }
+      if (c && L.user) { done = true; chals[keyOf(L)] = c; if (handle.aborted) return; request(L, method, path, body, cb, 1, range, handle); return; }
     }
     done = true; clearTimeout(t); cb(null, res, req);
   });
   var t = setTimeout(function () { if (done) return; done = true; try { req.abort(); } catch (e) {} cb(new Error('the server did not answer')); }, TIMEOUT);
-  req.on('error', function (e) { if (done) return; done = true; clearTimeout(t); cb(e); });
+  req.on('error', function (e) { if (done) return; done = true; clearTimeout(t); cb(handle.aborted ? new Error('given up') : e); });
+  handle.req = req;
   if (body != null) req.write(body);
   req.end();
+  return handle;
 }
 // A JSON answer from the API.  401 and 403 are a refused login (e.auth), anything else not 200 an error.
 function getJSON(L, path, body, cb) {
@@ -236,9 +240,16 @@ function send(res, ALLOW, code, obj) {
 /* A stream or file from the server passed on as it comes, its type and length kept, Range passed through (a
    recording can be seeked).  The server's connection ends when the player hangs up: a Tvheadend subscription that
    stayed open held a tuner. */
+/* A stream, recording, logo or the guide from the server, passed on as it comes.  The player leaving (the connection
+   closed) ends the request to the server, also while the server is still tuning and hasn't answered: left open, each
+   try held a tuner and a subscription on Tvheadend for 20 s, so the next try found no free tuner and the server never
+   answered again (issue #525: satellite channels, "the server did not answer" over and over). */
 function pipe(L, path, req, res, ALLOW, log, what) {
-  var headers = {};
-  request(L, 'GET', path, null, function (e, up, upReq) {
+  var headers = {}, gone = false, h = null;
+  function leave() { if (gone) return; gone = true; if (h) h.abort(); }
+  res.on('close', leave); req.on('close', leave);
+  h = request(L, 'GET', path, null, function (e, up, upReq) {
+    if (gone) { if (up) { try { up.destroy(); } catch (x) {} try { upReq.abort(); } catch (x2) {} } return; }
     if (e) { if (log) log({ lv: 'warn', event: 'tvh ' + what + ' failed', e: e.message }); return send(res, ALLOW, 502, { error: e.message }); }
     if (up.statusCode >= 400) { up.resume(); if (log) log({ lv: 'warn', event: 'tvh ' + what + ' refused', s: up.statusCode }); return send(res, ALLOW, up.statusCode === 401 || up.statusCode === 403 ? 403 : up.statusCode, { error: 'the server answered ' + up.statusCode }); }
     ['content-type', 'content-length', 'content-range', 'accept-ranges'].forEach(function (k) { if (up.headers[k]) headers[k] = up.headers[k]; });
@@ -249,6 +260,7 @@ function pipe(L, path, req, res, ALLOW, log, what) {
     function close() { try { upReq.abort(); } catch (x) {} try { up.destroy(); } catch (x2) {} }
     res.on('close', close); req.on('close', close);
   }, 0, req.headers.range);
+  if (gone) h.abort();
 }
 
 // /tvh/... from the app (and, without the secret, the TV's player for streams, logos and the guide).

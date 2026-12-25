@@ -2787,3 +2787,8 @@ body.pal-light .welcome-note,body.pal-light .set-body .opt.k-status{background:r
 .ar-play{font-size:20px;line-height:1.45;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ar-play b{display:inline-block;min-width:58px;font-weight:800}
 .ar-when{color:var(--muted);margin-right:12px}
+/* Behind channel logos (Settings > Appearance, discussion #248): a plate behind each logo, so a black logo shows on a
+   dark theme and a white one on a light theme.  The padding sits inside the logo's box, so rows keep their sizes. */
+body.lp-grey .row .logo,body.lp-grey .gch .logo,body.lp-grey .osd-chlogo,body.lp-grey .zap-sides .zs-logo img,body.lp-grey .rg-logo img,body.lp-grey .ps-logo img{box-sizing:border-box;padding:4px 6px;border-radius:8px;background:rgba(128,135,148,.62)}
+body.lp-light .row .logo,body.lp-light .gch .logo,body.lp-light .osd-chlogo,body.lp-light .zap-sides .zs-logo img,body.lp-light .rg-logo img,body.lp-light .ps-logo img{box-sizing:border-box;padding:4px 6px;border-radius:8px;background:rgba(236,239,244,.92)}
+body.lp-dark .row .logo,body.lp-dark .gch .logo,body.lp-dark .osd-chlogo,body.lp-dark .zap-sides .zs-logo img,body.lp-dark .rg-logo img,body.lp-dark .ps-logo img{box-sizing:border-box;padding:4px 6px;border-radius:8px;background:rgba(18,20,26,.85)}

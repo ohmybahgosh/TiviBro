@@ -26,6 +26,8 @@
     "soak:monkey": "node tests/soak/monkey.js",
     "soak:zap": "node tests/soak/zap.js",
     "soak:catchup-past": "node tests/soak/catchup-past.js",
+    "soak:catchup-refused": "node tests/soak/catchup-refused.js",
+    "soak:boost-vod": "node tests/soak/boost-vod.js",
     "soak:speed": "node tests/soak/speed.js",
     "soak:editor": "node tests/soak/editor.js",
     "soak:drafts": "node tests/soak/drafts.js",
