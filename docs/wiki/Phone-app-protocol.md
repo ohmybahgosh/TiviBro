@@ -24,6 +24,8 @@ On the TV: **Settings > Phone app and web editor > Pair the TiviBro app**.  The 
 https://tivibro.app/pair#v=1&h=<ip>:<port>&id=<tv id>&c=<code>&n=<tv name>
 ```
 
+`h` is the address the TV thinks is its home network's.  When nothing answers there, or `/v1/hello` gives another `id`, look for the TV by its `id` with discovery and pair at the address that answers.
+
 Everything is after the `#`, so a phone camera opening it never sends the code to tivibro.app.  The page there opens the app when it is installed.
 
 The code never crosses the network:

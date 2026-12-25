@@ -172,7 +172,6 @@ I18n.add('uk', {
   "API key": "Ключ API",
   "API key or Read Access Token": "Ключ API або Read Access Token",
   "About and licenses": "Про застосунок і ліцензії",
-  "Accept": "Прийняти",
   "Add": "Додати",
   "Add Google Drive": "Додати Google Drive",
   "Add TMDB API token": "Додати токен API TMDB",
@@ -2579,5 +2578,6 @@ I18n.add('uk', {
   "Where it's there already, set it up the same as here": "Якщо воно там уже є, налаштувати так само, як тут",
   "copied": "скопійовано",
   "deleted": "видалено",
-  "didn't answer": "немає відповіді"
+  "didn't answer": "немає відповіді",
+  "Couldn't pair with the TV": "Не вдалося з'єднатися з телевізором"
 });

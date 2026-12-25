@@ -172,7 +172,6 @@ I18n.add('hr', {
   "API key": "API ključ",
   "API key or Read Access Token": "API ključ ili Read Access Token",
   "About and licenses": "O aplikaciji i licencije",
-  "Accept": "Prihvati",
   "Add": "Dodaj",
   "Add Google Drive": "Dodaj Google Drive",
   "Add TMDB API token": "Dodaj TMDB API token",
@@ -2579,5 +2578,6 @@ I18n.add('hr', {
   "Where it's there already, set it up the same as here": "Gdje to već postoji, postavi na isti način kao ovdje",
   "copied": "kopirano",
   "deleted": "izbrisano",
-  "didn't answer": "nije odgovorio"
+  "didn't answer": "nije odgovorio",
+  "Couldn't pair with the TV": "Uparivanje s TV-om nije uspjelo"
 });
