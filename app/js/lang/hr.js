@@ -5876,5 +5876,13 @@ I18n.add('hr', {
   "This playlist with its login, groups, favorites, hidden channels, names and clean-up rules, to the TVs and boxes paired with your phone.": "Ova playlista s prijavom, grupama, favoritima, skrivenim kanalima, nazivima i pravilima čišćenja na TV-e i uređaje uparene s vašim telefonom.",
   "This playlist's file couldn't be read.": "Datoteka ove playliste nije se mogla pročitati.",
   "Unknown request.": "Nepoznat zahtjev.",
-  "Update the TiviBro phone app for this.": "Za to ažurirajte TiviBro aplikaciju na telefonu."
+  "Update the TiviBro phone app for this.": "Za to ažurirajte TiviBro aplikaciju na telefonu.",
+  "A plate behind every channel logo, so a black logo shows on a dark theme and a white logo on a light one.  Grey keeps both black and white logos readable; light or dark suits logos that are mostly one or the other.": "Podloga iza svakog logotipa kanala, tako da se crni logotip vidi na tamnoj temi, a bijeli na svijetloj.  Siva čini čitljivima i crne i bijele logotipe; svijetla ili tamna odgovara logotipima koji su uglavnom jedno ili drugo.",
+  "Behind channel logos": "Iza logotipa kanala",
+  "Dark plate": "Tamna podloga",
+  "Grey plate": "Siva podloga",
+  "Light plate": "Svijetla podloga",
+  "Nothing": "Ništa",
+  "The provider didn't send catch-up for that time.  Back to live.": "Davatelj usluge nije poslao gledanje unatrag za to vrijeme.  Vraćamo se na uživo.",
+  "This channel's catch-up didn't answer a moment ago": "Gledanje unatrag na ovom kanalu maloprije nije odgovorilo"
 });

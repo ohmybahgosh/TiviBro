@@ -6287,5 +6287,12 @@ I18n.add('fi', {
   "This playlist with its login, groups, favorites, hidden channels, names and clean-up rules, to the TVs and boxes paired with your phone.": "Tämä soittolista kirjautumistietoineen, ryhmineen, suosikkeineen, piilotettuine kanavineen, nimineen ja siivoussääntöineen puhelimeesi yhdistettyihin televisioihin ja boksseihin.",
   "This playlist's file couldn't be read.": "Tämän soittolistan tiedostoa ei voitu lukea.",
   "Unknown request.": "Tuntematon pyyntö.",
-  "Update the TiviBro phone app for this.": "Päivitä tätä varten TiviBron puhelinsovellus."
+  "Update the TiviBro phone app for this.": "Päivitä tätä varten TiviBron puhelinsovellus.",
+  "A plate behind every channel logo, so a black logo shows on a dark theme and a white logo on a light one.  Grey keeps both black and white logos readable; light or dark suits logos that are mostly one or the other.": "Kunkin kanavalogon taakse tulee alusta, jotta musta logo näkyy tummassa teemassa ja valkoinen logo vaaleassa.  Harmaa pitää sekä mustat että valkoiset logot luettavina. Vaalea tai tumma sopii logoille, jotka ovat enimmäkseen toista tai toista.",
+  "Behind channel logos": "Kanavalogojen tausta",
+  "Dark plate": "Tumma alusta",
+  "Grey plate": "Harmaa alusta",
+  "Light plate": "Vaalea alusta",
+  "The provider didn't send catch-up for that time.  Back to live.": "Palveluntarjoaja ei lähettänyt jälkikatselua tälle ajalle.  Palataan suoraan lähetykseen.",
+  "This channel's catch-up didn't answer a moment ago": "Tämän kanavan jälkikatselu ei vastannut hetki sitten"
 });

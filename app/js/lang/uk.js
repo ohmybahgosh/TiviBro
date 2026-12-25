@@ -5876,5 +5876,13 @@ I18n.add('uk', {
   "This playlist with its login, groups, favorites, hidden channels, names and clean-up rules, to the TVs and boxes paired with your phone.": "Цей плейлист разом з логіном, групами, обраним, прихованими каналами, назвами та правилами очищення на ТВ і приставки, з'єднані з вашим телефоном.",
   "This playlist's file couldn't be read.": "Не вдалося прочитати файл цього плейлиста.",
   "Unknown request.": "Невідомий запит.",
-  "Update the TiviBro phone app for this.": "Для цього оновіть застосунок TiviBro на телефоні."
+  "Update the TiviBro phone app for this.": "Для цього оновіть застосунок TiviBro на телефоні.",
+  "A plate behind every channel logo, so a black logo shows on a dark theme and a white logo on a light one.  Grey keeps both black and white logos readable; light or dark suits logos that are mostly one or the other.": "Підкладка під кожним логотипом каналу, щоб чорний логотип було видно на темній темі, а білий на світлій.  Сіра підкладка залишає читабельними і чорні, і білі логотипи; світла або темна підходить логотипам, які здебільшого одного з цих кольорів.",
+  "Behind channel logos": "Під логотипами каналів",
+  "Dark plate": "Темна підкладка",
+  "Grey plate": "Сіра підкладка",
+  "Light plate": "Світла підкладка",
+  "Nothing": "Нічого",
+  "The provider didn't send catch-up for that time.  Back to live.": "Провайдер не надіслав архів передач за цей час.  Повертаємося до ефіру наживо.",
+  "This channel's catch-up didn't answer a moment ago": "Архів передач цього каналу щойно не відповів"
 });

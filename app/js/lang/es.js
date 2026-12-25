@@ -5925,5 +5925,12 @@ I18n.add('es', {
   "This playlist with its login, groups, favorites, hidden channels, names and clean-up rules, to the TVs and boxes paired with your phone.": "Esta lista de reproducción con su acceso, grupos, favoritos, canales ocultos, nombres y reglas de limpieza, a los televisores y equipos vinculados con tu teléfono.",
   "This playlist's file couldn't be read.": "No se pudo leer el archivo de esta lista de reproducción.",
   "Unknown request.": "Solicitud desconocida.",
-  "Update the TiviBro phone app for this.": "Para esto, actualiza la app de TiviBro en el teléfono."
+  "Update the TiviBro phone app for this.": "Para esto, actualiza la app de TiviBro en el teléfono.",
+  "A plate behind every channel logo, so a black logo shows on a dark theme and a white logo on a light one.  Grey keeps both black and white logos readable; light or dark suits logos that are mostly one or the other.": "Un fondo detrás de cada logo de canal, para que un logo negro se vea en un tema oscuro y uno blanco en un tema claro.  El gris mantiene legibles tanto los logos negros como los blancos; claro u oscuro va bien para logos que son casi siempre de un solo tipo.",
+  "Behind channel logos": "Detrás de los logos de canales",
+  "Dark plate": "Fondo oscuro",
+  "Grey plate": "Fondo gris",
+  "Light plate": "Fondo claro",
+  "The provider didn't send catch-up for that time.  Back to live.": "El proveedor no envió Catch-up para esa hora.  Volviendo a En vivo.",
+  "This channel's catch-up didn't answer a moment ago": "El Catch-up de este canal no respondió hace un momento"
 });

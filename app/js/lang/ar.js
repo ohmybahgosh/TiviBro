@@ -5876,5 +5876,13 @@ I18n.add('ar', {
   "This playlist with its login, groups, favorites, hidden channels, names and clean-up rules, to the TVs and boxes paired with your phone.": "قائمة التشغيل هذه مع بيانات الدخول والمجموعات والمفضلة والقنوات المخفية والأسماء وقواعد التنظيف، إلى التلفزيونات والأجهزة المقترنة بهاتفك.",
   "This playlist's file couldn't be read.": "تعذرت قراءة ملف قائمة التشغيل هذه.",
   "Unknown request.": "طلب غير معروف.",
-  "Update the TiviBro phone app for this.": "حدّث تطبيق TiviBro على الهاتف لاستخدام هذا."
+  "Update the TiviBro phone app for this.": "حدّث تطبيق TiviBro على الهاتف لاستخدام هذا.",
+  "A plate behind every channel logo, so a black logo shows on a dark theme and a white logo on a light one.  Grey keeps both black and white logos readable; light or dark suits logos that are mostly one or the other.": "خلفية توضع وراء كل شعار قناة، ليظهر الشعار الأسود على المظهر الداكن والشعار الأبيض على المظهر الفاتح.  الرمادي يُبقي الشعارات السوداء والبيضاء مقروءة؛ والفاتح أو الداكن يناسب الشعارات التي يغلب عليها لون واحد.",
+  "Behind channel logos": "خلف شعارات القنوات",
+  "Dark plate": "خلفية داكنة",
+  "Grey plate": "خلفية رمادية",
+  "Light plate": "خلفية فاتحة",
+  "Nothing": "بلا خلفية",
+  "The provider didn't send catch-up for that time.  Back to live.": "لم يرسل المزوّد إعادة المشاهدة لهذا الوقت.  العودة إلى البث المباشر.",
+  "This channel's catch-up didn't answer a moment ago": "لم تستجب إعادة المشاهدة لهذه القناة قبل لحظات"
 });
