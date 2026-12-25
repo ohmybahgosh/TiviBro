@@ -1505,6 +1505,9 @@
   "Not in use",
   "Not responding",
   "In use",
-  "Tvheadend server"
+  "Tvheadend server",
+  "Speak",
+  "Keyboard",
+  "Speak or type"
  ]
 }

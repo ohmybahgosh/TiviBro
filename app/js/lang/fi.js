@@ -6261,5 +6261,11 @@ I18n.add('fi', {
   "Not in use": "Ei käytössä",
   "Nothing came on the first connection, asking again": "Ensimmäisen yhteyden kautta ei tullut mitään, pyydetään uudelleen",
   "Switched off": "Pois päältä",
-  "Switched on": "Päällä"
+  "Switched on": "Päällä",
+  "Keyboard": "Näppäimistö",
+  "Press the mic button on your remote and speak, or type.": "Paina kaukosäätimen mikrofonipainiketta ja puhu, tai kirjoita.",
+  "Press the mic button on your remote to search by voice.": "Paina kaukosäätimen mikrofonipainiketta hakeaksesi puheella.",
+  "Search Jellyfin": "Hae Jellyfinistä",
+  "Speak": "Puhu",
+  "Speak or type": "Puhu tai kirjoita"
 });

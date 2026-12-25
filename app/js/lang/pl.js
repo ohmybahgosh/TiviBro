@@ -5862,5 +5862,11 @@ I18n.add('pl', {
   "Switched on": "Włączona",
   "First playlist": "Pierwsza playlista",
   "Tvheadend server": "Serwer Tvheadend",
-  "Not responding": "Nie odpowiada"
+  "Not responding": "Nie odpowiada",
+  "Keyboard": "Klawiatura",
+  "Press the mic button on your remote and speak, or type.": "Naciśnij przycisk mikrofonu na pilocie i mów albo pisz.",
+  "Press the mic button on your remote to search by voice.": "Naciśnij przycisk mikrofonu na pilocie, aby szukać głosem.",
+  "Search Jellyfin": "Szukaj w Jellyfin",
+  "Speak": "Mów",
+  "Speak or type": "Mów lub pisz"
 });

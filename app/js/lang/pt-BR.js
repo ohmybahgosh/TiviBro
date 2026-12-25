@@ -6408,5 +6408,11 @@ I18n.add('pt-BR', {
   "Switched off": "Desligada",
   "Switched on": "Ligada",
   "First playlist": "Primeira lista",
-  "Tvheadend server": "Servidor Tvheadend"
+  "Tvheadend server": "Servidor Tvheadend",
+  "Keyboard": "Teclado",
+  "Press the mic button on your remote and speak, or type.": "Aperte o botão do microfone no controle e fale, ou digite.",
+  "Press the mic button on your remote to search by voice.": "Aperte o botão do microfone no controle para buscar por voz.",
+  "Search Jellyfin": "Buscar no Jellyfin",
+  "Speak": "Falar",
+  "Speak or type": "Fale ou digite"
 });

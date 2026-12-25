@@ -5850,5 +5850,11 @@ I18n.add('hr', {
   "Switched on": "Uključeno",
   "First playlist": "Prva playlista",
   "Tvheadend server": "Tvheadend poslužitelj",
-  "Not responding": "Ne odgovara"
+  "Not responding": "Ne odgovara",
+  "Keyboard": "Tipkovnica",
+  "Press the mic button on your remote and speak, or type.": "Pritisnite tipku mikrofona na daljinskom i govorite ili tipkajte.",
+  "Press the mic button on your remote to search by voice.": "Pritisnite tipku mikrofona na daljinskom za glasovno pretraživanje.",
+  "Search Jellyfin": "Pretraži Jellyfin",
+  "Speak": "Govori",
+  "Speak or type": "Govori ili tipkaj"
 });

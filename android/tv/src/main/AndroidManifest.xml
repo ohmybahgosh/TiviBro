@@ -48,6 +48,10 @@
             <action android:name="android.intent.action.GET_CONTENT" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- Voice search: the box's speech recogniser (TvActivity.listen, Bridge.canListen). -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
     </queries>
 
     <application android:banner="@drawable/tv_banner">

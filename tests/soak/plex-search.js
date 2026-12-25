@@ -77,6 +77,26 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await ev(() => { PlexView._test.keys('hold'); });
     await page.waitForTimeout(300);
     ok('Hold OK on Delete clears the box and the results', (await ev(() => document.querySelector('.sp-text').textContent)) === '' && await ev(() => document.querySelectorAll('#viewPlex .media-tile').length === 0));
+    // A box with a speech recogniser: four wide keys (Space, Delete, Speak, Keyboard); Speak asks for voice, and the
+    // remote moves between all four and up to the letters above.
+    const four = await ev(() => {
+      let asked = 0, kb = 0;
+      const p = SearchPad.make({ T: (s) => s, voice: () => { asked++; }, keyboard: () => { kb++; }, keyLabel: 'Keyboard' });
+      const keys = [...p.el.querySelectorAll('.sp-w')].map((k) => k.textContent);
+      p.enter(false);
+      for (let i = 0; i < 6; i++) p.key('down');           // a, g, m, s, y, 5, then the wide row
+      const sel = () => (p.el.querySelector('.sel') || {}).textContent;
+      const at = [sel()];
+      p.key('right'); at.push(sel()); p.key('right'); at.push(sel()); p.key('ok');
+      p.key('right'); at.push(sel()); p.key('ok');
+      const edge = p.key('right');
+      p.key('up'); const up = sel();
+      return { keys, at, asked, kb, edge, up };
+    });
+    ok('a box with voice: Space, Delete, Speak, Keyboard', four.keys.join('|') === 'Space|Delete|Speak|Keyboard', four.keys);
+    ok('...the remote goes through all four', four.at.join('|') === 'Space|Delete|Speak|Keyboard', four.at);
+    ok('...Speak asks the box to listen, Keyboard opens the keyboard', four.asked === 1 && four.kb === 1, four);
+    ok('...past the last one: out to the right; up: the letter above', four.edge === 'right' && four.up === '0', four);
     ok('no page errors', !errs.length, errs);
   } catch (e) { ok('ran to the end', false, e && e.stack); }
   console.log('screenshots: ' + SHOTS);

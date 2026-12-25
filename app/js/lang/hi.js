@@ -5850,5 +5850,11 @@ I18n.add('hi', {
   "Switched on": "चालू",
   "First playlist": "पहली प्लेलिस्ट",
   "Tvheadend server": "Tvheadend सर्वर",
-  "Not responding": "जवाब नहीं दे रहा"
+  "Not responding": "जवाब नहीं दे रहा",
+  "Keyboard": "कीबोर्ड",
+  "Press the mic button on your remote and speak, or type.": "रिमोट का माइक बटन दबाकर बोलें, या टाइप करें।",
+  "Press the mic button on your remote to search by voice.": "आवाज़ से खोजने के लिए रिमोट का माइक बटन दबाएँ।",
+  "Search Jellyfin": "Jellyfin में खोजें",
+  "Speak": "बोलें",
+  "Speak or type": "बोलें या टाइप करें"
 });

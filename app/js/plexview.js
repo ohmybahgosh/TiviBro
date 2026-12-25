@@ -22,6 +22,7 @@ function makePlexView(K) {
   function savePrefs() { try { localStorage.setItem(K.key('View'), JSON.stringify(prefs)); } catch (e) {} }
   function esc(s) { return U.esc ? U.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
+  // The tab drawn once: backdrop, tabs, hero, shelves and Search's box (with Speak on a box that can listen).
   function build() {
     if (built) return;
     built = true;
@@ -36,7 +37,15 @@ function makePlexView(K) {
       // Search's box on the left (searchpad.js), shown on the Search tab.
       '<div class="plex-find hidden" id="' + K.id + 'Find"></div>';
     art = PlexArt.make(v, { kit: K });
-    pad = SearchPad.make({ T: T, typed: typed, picked: picked, keyboard: tvKeyboard });
+    /* A box with a speech recogniser gets a Speak key (Platform.listen); on an LG TV the keyboard key is Speak or type,
+       since the TV's keyboard has a mic and the remote's mic button types into it. */
+    var box = typeof Platform !== 'undefined' && !!Platform.box, voice = box && Platform.canListen && Platform.canListen();
+    pad = SearchPad.make({ T: T, typed: typed, picked: picked, keyboard: tvKeyboard, voice: voice ? function () { Platform.listen(); } : null, keyLabel: box ? 'Keyboard' : 'Speak or type' });
+    // The box's voice search (the Speak key, or the remote's mic button) while this Search shows: the words go in the box.
+    if (box && Platform.onVoice) Platform.onVoice(function (t) {
+      if (!open_ || Views.tab !== K.tab || !searching() || !t) return false;
+      pad.setText(t); typed(pad.text()); return true;
+    });
     $('plexFind').appendChild(pad.el);
   }
 
@@ -233,7 +242,8 @@ function makePlexView(K) {
   }
   // The TV's own keyboard (and its voice search), for longer words: what it gives is searched.
   function tvKeyboard() {
-    UI.prompt(T('Search Plex'), lastSearch, function (t) { pad.setText(String(t || '').trim()); typed(pad.text()); }, null, false, 'Search');
+    var box = typeof Platform !== 'undefined' && !!Platform.box;
+    UI.prompt(K.slug === 'jellyfin' ? T('Search Jellyfin') : T('Search Plex'), lastSearch, function (t) { pad.setText(String(t || '').trim()); typed(pad.text()); }, box ? null : T('Press the mic button on your remote and speak, or type.'), false, 'Search');
   }
   /* The suggestions under the box: the movies and shows found, each once, in the order Plex ranked them. */
   function suggestions(list) {

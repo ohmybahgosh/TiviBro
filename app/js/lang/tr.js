@@ -5862,5 +5862,11 @@ I18n.add('tr', {
   "Switched on": "Açık",
   "First playlist": "İlk oynatma listesi",
   "Tvheadend server": "Tvheadend sunucusu",
-  "Not responding": "Yanıt vermiyor"
+  "Not responding": "Yanıt vermiyor",
+  "Keyboard": "Klavye",
+  "Press the mic button on your remote and speak, or type.": "Kumandadaki mikrofon tuşuna basıp konuşun ya da yazın.",
+  "Press the mic button on your remote to search by voice.": "Sesle aramak için kumandadaki mikrofon tuşuna basın.",
+  "Search Jellyfin": "Jellyfin'de ara",
+  "Speak": "Konuş",
+  "Speak or type": "Konuş ya da yaz"
 });

@@ -157,7 +157,7 @@ class TvActivity : Activity() {
 
     /* Voice search: the box's speech recogniser (Google's on most boxes) hears the words and Search opens with them
        (onActivityResult).  A box without one opens Search to type in. */
-    private fun listen() {
+    fun listen() {
         val ask = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
             .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1)
@@ -207,7 +207,9 @@ class TvActivity : Activity() {
         if (requestCode == PICK) { data?.data?.takeIf { resultCode == RESULT_OK }?.let { copyPicked(it) } ?: picked(JSONObject().put("error", "cancel")); return }
         if (requestCode != VOICE || resultCode != RESULT_OK) return
         val words = data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty()
-        if (words.isNotEmpty()) open("tivibro://search?q=" + java.net.URLEncoder.encode(words, "UTF-8").replace("+", "%20"))
+        // The screen that asked takes the words (Platform.heard: the Plex or Jellyfin search box), else Search opens with them.
+        if (words.isNotEmpty()) web.evaluateJavascript("(window.Platform&&Platform.heard&&Platform.heard(" + JSONObject.quote(words) + "))||(window.Launch&&Launch.handle(" +
+            JSONObject.quote("tivibro://search?q=" + java.net.URLEncoder.encode(words, "UTF-8").replace("+", "%20")) + "))", null)
     }
 
     // On screen or not, for reminders (Reminders.fire stays quiet while TiviBro shows: the page asks itself).
@@ -463,6 +465,13 @@ class TvActivity : Activity() {
 
         /** Brings up the box's keyboard for the page's focused text box (search.js: only when OK is pressed there). */
         @JavascriptInterface fun keyboard() { activity.runOnUiThread { activity.showKeyboard() } }
+
+        /** Voice search from a key on the screen (Platform.listen): the same as the remote's mic button.  canListen: the box
+            has a speech recogniser to ask. */
+        @JavascriptInterface fun listen() { activity.runOnUiThread { activity.listen() } }
+        @JavascriptInterface fun canListen(): Boolean = try {
+            app.packageManager.queryIntentActivities(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0).isNotEmpty()
+        } catch (e: Exception) { false }
 
         /** Picture in picture (TvActivity.pip): can the box, Home may shrink now (and the viewer allows it), shrink now. */
         @JavascriptInterface fun pipCan(): Boolean = activity.pipCan()

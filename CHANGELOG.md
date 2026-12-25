@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Bigger keys on the Plex and Jellyfin search**, and a wider box, so the letters read from across the room.
+- **[Android TV] Speak to search Plex and Jellyfin**: on a box with voice search, the search box has a **Speak** key, and the remote's mic button puts what you say into it while that search is open (elsewhere it opens Search, as before).
+- **[LG webOS] Voice search, made easier to find**: the search box's key says **Speak or type**: the TV's keyboard has a mic, and the remote's mic button types into it.  Search says so under its box.
+
 ## 0.6.0 (alpha 377, 2026-12-25)
 
 Pre-release: expect rough edges, and keep a backup before installing.

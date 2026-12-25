@@ -5850,5 +5850,11 @@ I18n.add('uk', {
   "Switched on": "Увімкнено",
   "First playlist": "Перший плейлист",
   "Tvheadend server": "Сервер Tvheadend",
-  "Not responding": "Не відповідає"
+  "Not responding": "Не відповідає",
+  "Keyboard": "Клавіатура",
+  "Press the mic button on your remote and speak, or type.": "Натисніть кнопку мікрофона на пульті й говоріть або друкуйте.",
+  "Press the mic button on your remote to search by voice.": "Натисніть кнопку мікрофона на пульті для голосового пошуку.",
+  "Search Jellyfin": "Пошук у Jellyfin",
+  "Speak": "Сказати",
+  "Speak or type": "Сказати або ввести"
 });

@@ -5850,5 +5850,11 @@ I18n.add('ar', {
   "Switched on": "مفعّلة",
   "First playlist": "أول قائمة تشغيل",
   "Tvheadend server": "خادم Tvheadend",
-  "Not responding": "لا يستجيب"
+  "Not responding": "لا يستجيب",
+  "Keyboard": "لوحة المفاتيح",
+  "Press the mic button on your remote and speak, or type.": "اضغط زر الميكروفون في جهاز التحكم وتكلّم، أو اكتب.",
+  "Press the mic button on your remote to search by voice.": "اضغط زر الميكروفون في جهاز التحكم للبحث بالصوت.",
+  "Search Jellyfin": "ابحث في Jellyfin",
+  "Speak": "تحدّث",
+  "Speak or type": "تحدّث أو اكتب"
 });

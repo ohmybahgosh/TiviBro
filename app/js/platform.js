@@ -21,6 +21,15 @@ var Platform = (function () {
   function setBootOpen(on) { try { if (A && A.setBootOpen) A.setBootOpen(!!on); } catch (e) {} }
   // The box's keyboard for the focused text box (search.js); nothing off a box.
   function keyboard() { try { if (A && A.keyboard) A.keyboard(); } catch (e) {} }
+  /* Voice search on a box: the box's speech recogniser (TvActivity.listen, Google's on most boxes) hears the words, and
+     heard() gives them to the screen that asked (onVoice: the Plex and Jellyfin search box), else Search opens with
+     them.  canListen(): the box has a recogniser (and an app new enough to ask it).  Nothing off a box: there the
+     TV's own keyboard and the remote's mic button type into the focused text box. */
+  var voiceTo = [];
+  function canListen() { try { return !!(A && A.listen && (!A.canListen || A.canListen())); } catch (e) { return false; } }
+  function listen() { try { if (A && A.listen) { A.listen(); return true; } } catch (e) {} return false; }
+  function onVoice(fn) { if (voiceTo.indexOf(fn) < 0) voiceTo.push(fn); }
+  function heard(t) { for (var i = 0; i < voiceTo.length; i++) if (voiceTo[i](String(t || ''))) return true; return false; }
   function askOverlay() { try { return !!(A && A.askOverlay && A.askOverlay()); } catch (e) { return false; } }
   // When the app was installed or updated on the box (ms), 0 when unknown: an update ends the running TiviBro.
   function updatedAt() { try { return A && A.updatedAt ? +A.updatedAt() || 0 : 0; } catch (e) { return 0; } }
@@ -155,7 +164,7 @@ var Platform = (function () {
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
-    device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard,
+    device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard, canListen: canListen, listen: listen, onVoice: onVoice, heard: heard,
     pip: pip, external: external, home: home, pickFile: pickFile, storage: storage, remotes: remotes, listen: listen, listening: listening, ytApps: ytApps, ytOpen: ytOpen
   };
 })();

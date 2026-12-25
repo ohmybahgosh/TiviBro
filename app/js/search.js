@@ -173,6 +173,10 @@ var Search = (function () {
     input = U.el('input', 'search-input');
     input.type = 'text'; input.placeholder = I18n.t('Channel, movie, show, team or name'); input.spellcheck = false;
     wrap.appendChild(input);
+    // Voice: on an LG TV the remote's mic button types into this box; on a box its mic button (or OK, then the
+    // keyboard's mic) does, when the box has a speech recogniser.
+    var box = typeof Platform !== 'undefined' && !!Platform.box;
+    if (!box || (Platform.canListen && Platform.canListen())) wrap.appendChild(U.el('div', 'search-voice', I18n.t('Press the mic button on your remote to search by voice.')));
     chipBox = U.el('div', 'search-chips');
     chips();
     wrap.appendChild(chipBox);

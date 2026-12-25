@@ -5862,5 +5862,11 @@ I18n.add('nl', {
   "Switched on": "Ingeschakeld",
   "First playlist": "Eerste afspeellijst",
   "Tvheadend server": "Tvheadend-server",
-  "Not responding": "Reageert niet"
+  "Not responding": "Reageert niet",
+  "Keyboard": "Toetsenbord",
+  "Press the mic button on your remote and speak, or type.": "Druk op de microfoonknop van de afstandsbediening en spreek, of typ.",
+  "Press the mic button on your remote to search by voice.": "Druk op de microfoonknop van de afstandsbediening om met je stem te zoeken.",
+  "Search Jellyfin": "Zoeken in Jellyfin",
+  "Speak": "Spreken",
+  "Speak or type": "Spreek of typ"
 });

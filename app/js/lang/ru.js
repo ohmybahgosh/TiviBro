@@ -5902,5 +5902,11 @@ I18n.add('ru', {
   "Switched off": "Выключен",
   "Switched on": "Включён",
   "First playlist": "Первый плейлист",
-  "Tvheadend server": "Сервер Tvheadend"
+  "Tvheadend server": "Сервер Tvheadend",
+  "Keyboard": "Клавиатура",
+  "Press the mic button on your remote and speak, or type.": "Нажмите кнопку микрофона на пульте и говорите или печатайте.",
+  "Press the mic button on your remote to search by voice.": "Нажмите кнопку микрофона на пульте для голосового поиска.",
+  "Search Jellyfin": "Поиск в Jellyfin",
+  "Speak": "Сказать",
+  "Speak or type": "Сказать или ввести"
 });
