@@ -25,6 +25,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms)), src = (f) => fs.read
   urls = []; for (const l of all) await look({ id: 'tmdb:5', language: l });
   ok('every language TiviBro has is asked for as itself', all.every((l) => urls.some((u) => u.includes('language=' + l + (l.length > 2 ? '' : '-')))), urls.length);
 
+  // Logos: the viewer's language, or an English one that says the same title.
+  const pic = (f, l) => ({ file_path: '/' + f + '.png', iso_639_1: l, vote_average: 5 });
+  const film = (id, t, en, from, orig, logos, posters) => [id, (u) => ({ id, title: fi(u) ? t : en, original_title: orig, original_language: from, overview: 'x', genres: [{ name: 'x' }], images: { logos, posters: posters || [] } })];
+  const films = new Map([film(11, 'Batman - paluu', 'Batman Returns', 'en', 'Batman Returns', [pic('en', 'en')]), film(12, 'Last Christmas', 'Last Christmas', 'en', 'Last Christmas', [pic('en', 'en')], [pic('pen', 'en')]),
+    film(13, 'Perhe on pahin', 'Meet the Parents', 'en', 'Meet the Parents', [pic('en', 'en'), pic('fi', 'fi')], [pic('pen', 'en'), pic('pfi', 'fi')]), film(14, 'Parasite', 'Parasite', 'ko', '기생충', [pic('en', 'en')]), film(15, 'Henkien kätkemä', 'Spirited Away', 'ja', '千と千尋の神隠し', [pic('en', 'en')])]);
+  look = tmdb((u) => { const h = /\/movie\/(\d+)\?/.exec(u); return h ? films.get(+h[1])(u) : { results: [] }; });
+  const logo = async (id) => (await look({ id: 'tmdb:' + id, language: 'fi' })).metadata;
+  ok('a Finnish logo first; an English one never over another title', /fi\.png/.test((await logo(13)).logo) && (await logo(11)).logo === '' && (await logo(15)).logo === '');
+  ok('an English logo where the title is the same, from a third country too', /en\.png/.test((await logo(12)).logo) && /en\.png/.test((await logo(14)).logo));
+  ok('a poster says whether it is in Finnish', (await logo(13)).posterIn === 'fi' && (await logo(12)).posterIn === '');
+
   look = tmdb((u) => /\/season\/1\?/.test(u) ? { id: 9, name: 'S1', overview: 'x', episodes: [{ season_number: 1, episode_number: 5, name: fi(u) ? 'Jakso 5' : 'Kissed by Fire', overview: fi(u) ? '' : 'English.' }, { season_number: 1, episode_number: 6, name: fi(u) ? 'Kiipeily' : 'The Climb', overview: fi(u) ? 'Suomeksi.' : 'English.' }] } : { results: [] });
   const eps = (await look({ id: 'tmdb:tv:42', season: 1, language: 'fi' })).metadata.episodes;
   ok('"Jakso 5" is a placeholder: the English title; a real Finnish one stays', eps[0].title === 'Kissed by Fire' && eps[0].plot === 'English.' && eps[0].plotIn === '' && eps[1].title === 'Kiipeily' && eps[1].plotIn === 'fi', JSON.stringify(eps));
@@ -83,6 +94,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms)), src = (f) => fs.read
   ok('Movies on now has it in Finnish', c.Movies.shelves().on[0].m.title === 'Kummisetä');
   const sh = c.Series.show('Money Heist', '', 'strong');
   ok('and the show, asked for once', sh.title === 'Rahapaja' && sh.pin === 'fi' && asked.filter((a) => a === 'id tmdb:tv:71').length === 1, JSON.stringify([sh, asked]));
+  // Kept from before a logo had to say the title shown.
+  mv.logo = 'https://image.tmdb.org/t/p/w500/old.png'; delete mv.lg; sh.logo = mv.logo; delete sh.lg; asked.length = 0;
+  c.Movies.poke(); c.Movies.of(ch, prog); c.Series.show('Money Heist', '', 'strong'); await wait(1300);
+  ok('an old logo is looked at again, once', !c.Movies.of(ch, prog).logo && !c.Series.show('Money Heist', '', 'strong').logo && asked.filter((a) => /^id/.test(a)).length === 2, asked.join());
   c.Movies.reset(); asked.length = 0; c.Movies.scan(); await wait(600);
   ok('English is one of the languages a title is looked for in', asked.some((a) => /^name .*en/.test(a)), asked.join());
 

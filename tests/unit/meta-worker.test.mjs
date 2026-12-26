@@ -50,7 +50,7 @@ const s = r.show;
 ok('a show in the details shape', s && s.title === 'Slow Horses DE' && s.plot === 'Spione.' && s.genre === 'Thriller' && s.network === 'Apple TV' && s.runtime === '46 min' && s.year === '2022', JSON.stringify(s));
 ok('artwork: your language first, never another host', s.poster === ART + 'posters/d_t.jpg', s.poster);
 ok('a backdrop without words first, with an HD one', s.backdrop === ART + 'backgrounds/p_t.jpg' && s.backdropHd === ART + 'backgrounds/p.jpg', s.backdrop);
-ok('the logo art', s.logo === ART + 'clearlogo/l.png');
+ok('an English logo isn\'t put over a German title, and the poster is a German one', s.logo === '' && s.posterLocal === true);
 ok('cast: actors, featured in order', s.cast === 'Gary Oldman, Jack Lowden', s.cast);
 r = await (await get('/v1/search?q=Dune&type=movie')).json();
 ok('movie search, with its IMDb and TMDB ids', r.results[0].id === '1406' && r.results[0].imdb === 'tt0087182' && r.results[0].tmdb === '841' && r.results[0].director === 'David Lynch', JSON.stringify(r));

@@ -1309,12 +1309,13 @@ var Media = (function () {
     var q = metaAuth({ kind: 'tv', guide: strength || 'weak', title: title, year: year || '', country: country || '', language: MediaStore.preferences().language }, 'show');
     return ask('metadata', q, 25000).then(function (r) { if (r.error) throw new Error(r.message); return r; });
   }
-  /* Only the title of a provider's movie or show ('series') in the Metadata language (vodtitles.js): with TMDB one
-     search, no details.  cc: the letters in front of the provider's name ("SE - "), a language to look in too. */
-  function titleIn(kind, title, year, cc) {
+  /* Only the title of a provider's movie or show ('series') in the Metadata language (vodtitles.js), and with poster
+     its poster in it: with TMDB one search (and the pictures), no details.  cc: the letters in front of the provider's
+     name ("SE - "), a language to look in too. */
+  function titleIn(kind, title, year, cc, poster) {
     var show = kind === 'series';
     if (!metaWho(show ? 'show' : 'movie')) return Promise.reject(new Error('No TMDB token'));
-    var q = metaAuth({ guide: 'strong', brief: true, title: title, year: year || '', language: MediaStore.preferences().language }, show ? 'show' : 'movie'), l = /^[A-Z]{2}$/.test(cc || '') ? cc.toLowerCase() : '';
+    var q = metaAuth({ guide: 'strong', brief: true, poster: !!poster, title: title, year: year || '', language: MediaStore.preferences().language }, show ? 'show' : 'movie'), l = /^[A-Z]{2}$/.test(cc || '') ? cc.toLowerCase() : '';
     if (show) { q.kind = 'tv'; q.country = l && l !== 'en' ? cc : ''; } else q.alts = [l, 'en'].filter(function (x, i, all) { return x && all.indexOf(x) === i; });
     return ask('metadata', q, 25000).then(function (r) { if (r.error) throw new Error(r.message); return r; });
   }

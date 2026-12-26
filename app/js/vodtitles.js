@@ -1,5 +1,5 @@
-/* The provider's movies and shows under their titles in the Metadata language (Settings > Movies and shows > Movie
-   and show titles; off at first).  "EN - The Godfather (1972) [4K]" is shown as "EN - Kummisetä (1972) [4K]": only the
+/* The provider's movies and shows under their titles, and with their posters, in the Metadata language (Settings >
+   Movies and shows > Movie and show titles, Movie and show posters; both off at first).  "EN - The Godfather (1972) [4K]" is shown as "EN - Kummisetä (1972) [4K]": only the
    title itself is changed, so the language, year and quality still tell versions apart.  it.name is never touched, as
    favorites, watched marks, categories, downloads and every match go by it.
 
@@ -7,8 +7,9 @@
    KEEP days.  With A to Z by the titles shown, a list that is opened is looked up behind it as well (TMDB only, not
    while something plays), so it is in order the next time: a list is never put in another order while it's open.
 
-   shown(it, kind): the title to show, asked for when it isn't known; of(): the same, never asking.  kind is 'movie'
-   or 'series'. */
+   shown(it, kind): the title to show, asked for when it isn't known; of(): the same, never asking.  cover(it, kind):
+   the poster to show, the provider's (it.cover) until one in the language is known, or when there is none; shown() asks
+   for it.  kind is 'movie' or 'series'. */
 var VodTitles = (function () {
   'use strict';
   var KEY = 'vodtitles', KEEP = 60, MAX_KEPT = 8000, QUEUE = 40, BACK = 400, GAP = 200, PAUSE = 10 * 60000, TVDB_DAY = 400;
@@ -16,13 +17,14 @@ var VodTitles = (function () {
 
   function today() { return Math.floor(Date.now() / 86400e3); }
   function wanted() { return typeof Store !== 'undefined' && Store.settings.vodTitles === 'local'; }
-  function on(kind) { return wanted() && typeof Media !== 'undefined' && !!Media.metaWho && !!Media.metaWho(kind === 'series' ? 'show' : 'movie'); }
+  function posters() { return typeof Store !== 'undefined' && Store.settings.vodPosters === 'local'; }
+  function on(kind) { return (wanted() || posters()) && typeof Media !== 'undefined' && !!Media.metaWho && !!Media.metaWho(kind === 'series' ? 'show' : 'movie'); }
   function lang() { return MediaStore.preferences().language || 'en'; }
   // What the answers kept are for: another language or source starts again.
   function header() { return lang() + '|' + Media.metaWho('movie') + '|' + Media.metaWho('show'); }
   function keyOf(it, kind) { return (kind === 'series' ? 's|' : 'm|') + it.name + '|' + (it.year || ''); }
 
-  /* ---------- what is kept on the TV: { h: header, m: { key: [title shown or '', day] } } ---------- */
+  /* ---------- what is kept on the TV: { h: header, m: { key: [title shown or '', day, poster or '' (not there: never asked for)] } } ---------- */
   function ready() {
     var h = header();
     if (kept && kept.h === h) return true;
@@ -75,11 +77,17 @@ var VodTitles = (function () {
     return String(m.title).slice(0, 200);
   }
 
+  // The poster of an answer, when it's one in the viewer's language.
+  function posterOf(m) {
+    var l = m && m.posterIn;
+    return l && String(l).slice(0, 2) === lang().slice(0, 2) && /^https:\/\//.test(m.poster || '') ? String(m.poster).replace('/t/p/w185/', '/t/p/w342/') : '';
+  }
+
   /* ---------- asking ---------- */
   function want(it, kind, back) {
     if (!it || !it.name || it.ep || it.adult || !on(kind) || !ready()) return;
     var k = keyOf(it, kind);
-    if (kept.m[k]) return;
+    if (kept.m[k] && (back || !posters() || kept.m[k][2] !== undefined)) return;
     if (back && (Media.metaWho(kind === 'series' ? 'show' : 'movie') !== 'tmdb' || queue.length >= BACK)) return;
     var c = clean(it, kind);
     if (!c.t) return;
@@ -111,11 +119,13 @@ var VodTitles = (function () {
       if (++day.n > TVDB_DAY) { queue = []; queued = {}; return; }
     }
     busy = true;
-    Media.titleOf(kind, job.t, job.y, job.cc).then(function (r) {
+    // A whole list looked up for its order needs no pictures.
+    var pic = posters() && !job.back;
+    Media.titleOf(kind, job.t, job.y, job.cc, pic).then(function (r) {
       if (!kept || kept.h !== h) return;
-      var t = titleOf(r && r.metadata), hit = false;
+      var t = titleOf(r && r.metadata), p = posterOf(r && r.metadata), hit = false;
       if (same(t, job.t)) t = '';
-      Object.keys(job.names).forEach(function (k) { var s = put(job.names[k], job.t, t); kept.m[k] = [s, today()]; if (s) hit = true; });
+      Object.keys(job.names).forEach(function (k) { var s = put(job.names[k], job.t, t); kept.m[k] = pic ? [s, today(), p] : [s, today()]; if (s || (pic && p)) hit = true; });
       save(); if (hit) tell(kind);
     }, function (e) {
       pausedTill = Date.now() + PAUSE;
@@ -125,8 +135,19 @@ var VodTitles = (function () {
 
   function of(it, kind) {
     if (!it) return '';
-    var x = it.name && !it.ep && on(kind) && ready() && kept.m[keyOf(it, kind)];
+    var x = wanted() && it.name && !it.ep && on(kind) && ready() && kept.m[keyOf(it, kind)];
     return x && x[0] || String(it.name || '');
+  }
+  var broken = {};
+  function cover(it, kind) {
+    if (!it) return '';
+    var x = posters() && it.name && !it.ep && on(kind) && ready() && kept.m[keyOf(it, kind)];
+    return x && x[2] && !broken[x[2]] ? x[2] : it.cover || '';
+  }
+  // A picture that won't load: true when it was one of these, and the provider's is drawn in its place.
+  function failed(url, it, kind) {
+    if (!url || !it || url === it.cover || broken[url]) return false;
+    broken[url] = 1; tell(kind); return true;
   }
   function shown(it, kind) { want(it, kind); return of(it, kind); }
   function byShown() { return wanted() && Store.settings.vodNameSort === 'shown'; }
@@ -141,8 +162,8 @@ var VodTitles = (function () {
     return list;
   }
 
-  return { shown: shown, of: of, byName: byName, on: on, onChange: function (f) { listeners.push(f); },
+  return { shown: shown, of: of, cover: cover, failed: failed, byName: byName, on: on, onChange: function (f) { listeners.push(f); },
     // The setting changed: what's on screen is drawn again.
     changed: function () { pausedTill = 0; tell('movie'); tell('series'); },
-    _test: { put: put, titleOf: titleOf, state: function () { return { kept: kept, queue: queue }; } } };
+    _test: { put: put, titleOf: titleOf, posterOf: posterOf, state: function () { return { kept: kept, queue: queue }; } } };
 })();

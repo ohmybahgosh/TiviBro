@@ -984,6 +984,8 @@ var Vod = (function () {
   }
   function movieRow(x) { return ({ id: x[0], name: x[1], cover: x[2], rating: x[3], ext: x[4] || 'mp4', cat: x[5], added: x[6] }); }
   function seriesRow(x) { return ({ id: x[0], name: x[1], cover: x[2], plot: x[3], rating: x[4], year: x[5], cat: x[6], added: x[7], trailer: x[8] || '', bd: x[9] || '' }); }
+  // A title's poster in the viewer's language, '' when it's the provider's (vodtitles.js).
+  function ownCover(it, k) { var c = VodTitles.cover(it, k); return c === (it.cover || '') ? '' : c; }
   // A title of this screen with no picture to show: TheTVDB's poster, when it has one (artfill.js).
   function artFill(it) { if (it && !it.ep && typeof ArtFill !== 'undefined') ArtFill.want(it, kind); }
   // A poster found: the titles on screen are drawn again (VodHome draws its own).
@@ -1196,13 +1198,13 @@ var Vod = (function () {
   function renderItem(row, it) {
     if (!row._n) {
       // A picture that won't load: TheTVDB's poster instead, if it has one (artfill.js).
-      row._img = U.el('img', 'poster'); row._img.decoding = 'async'; row._img.onerror = function () { if (!Net.retryImage(this, true)) { this.style.visibility = 'hidden'; artFill(row._it); } };
+      row._img = U.el('img', 'poster'); row._img.decoding = 'async'; row._img.onerror = function () { if (!Net.retryImage(this, true)) { this.style.visibility = 'hidden'; if (!VodTitles.failed(row._src, row._it, kind)) artFill(row._it); } };
       var b = U.el('div', 'txt'); row._n = U.el('span', 'name'); row._s = U.el('span', 'sub'); row._p = U.el('div', 'pbar'); row._pi = U.el('i'); row._p.appendChild(row._pi);
       b.appendChild(row._n); b.appendChild(row._s); b.appendChild(row._p);
       row._t = U.el('span', 'tag');
       row.appendChild(row._img); row.appendChild(b); row.appendChild(row._t);
     }
-    var img = it.cover || '';
+    var img = it.ep ? it.cover || '' : VodTitles.cover(it, kind);
     row._it = it;
     if (!img) artFill(it);
     // '' (not 'visible') shows the picture: 'visible' overrides the hidden screen, and on a box stays drawn over the
@@ -1652,7 +1654,7 @@ var Vod = (function () {
   var trTok = null;
   /* Summaries and genres in the viewer's language (Metadata language: Automatic is TiviBro's own): from TMDB or
      TheTVDB when they have them in it, else the provider's stay.  English on Automatic keeps the provider's, which
-     are nearly always English already, and asks nothing. */
+     are nearly always English already, and asks only TMDB, with the viewer's own token, for the pictures (fillIn). */
   var mvLocal = {}, mvLocalN = 0, detLang = null;
   function metaLang() { return typeof MediaStore !== 'undefined' && MediaStore.preferences ? MediaStore.preferences() : { language: 'en', languageSet: 'auto' }; }
   function wantLocal(kindOf) {
@@ -1666,10 +1668,10 @@ var Vod = (function () {
     if (detLang !== null) { info.clear(); mvLocal = {}; mvLocalN = 0; tmdbTr = {}; tmdbTrP = {}; tmdbMv = {}; }
     detLang = l;
   }
-  /* A provider's movie in the viewer's language: by the TMDB id the provider gives, else by its name and year.  A
+  /* A provider's movie's details in the viewer's language: by the TMDB id the provider gives, else by its name and year.  A
      promise of its details, or null; asked once per title. */
   function localMovie(tmdbId, name, year) {
-    if (!wantLocal('movie') || !Media.movieById || !Media.guideLookup) return Promise.resolve(null);
+    if (typeof Media === 'undefined' || !Media.metaWho || !Media.movieById || !Media.guideLookup || !(wantLocal('movie') || Media.metaWho('movie') === 'tmdb')) return Promise.resolve(null);
     var c = provTitle(name), id = tmdbOf(tmdbId), byId = id && Media.metaWho('movie') === 'tmdb';
     var k = byId ? id : c.t + '|' + (year || c.y || '');
     if (mvLocal[k]) return mvLocal[k];
@@ -1684,6 +1686,19 @@ var Vod = (function () {
     if (x.plot && (x.plotIn === metaLang().language || !m.plot)) { m.plot = x.plot; m.from = { id: x.id }; }
     if (x.genre && (!m.genre || (x.provider === 'TMDB' && (x.fallbackFields || []).indexOf('genre') < 0))) m.genre = x.genre;
     return m;
+  }
+  /* What the home's top has besides, as on Movies on now and for a show: the title as artwork and a large backdrop
+     (the provider's is often missing, or a dead link), and the facts the provider leaves out. */
+  function fillIn(m, x) {
+    m.logo = x.logo || ''; m.bd = x.backdropHd || x.backdrop || '';
+    if (!m.plot && x.plot) { m.plot = x.plot; m.from = { id: x.id }; }
+    if (!m.year) m.year = x.year || '';
+    if (!parseInt(m.dur, 10) && x.runtime) m.dur = x.runtime;
+    if (!m.genre) m.genre = x.genre || '';
+    if (!m.cast) m.cast = x.cast || '';
+    if (!m.director) m.director = (x.directors || []).join(', ');
+    m.rating = x.rating || '';
+    if (/^tvdb:/.test(x.id || '')) m.from = { id: x.id };          // its pictures are credited too
   }
   /* A show's or an episode's summary: t (series.js) when it's in the viewer's language, else the provider's own, else
      t's again when the provider has next to nothing. */
@@ -1761,7 +1776,7 @@ var Vod = (function () {
       var m = { trailer: ytId(i.youtube_trailer || i.trailer), plot: i.plot || i.description || '', genre: i.genre || '', cast: i.cast || i.actors || '', director: i.director || '', dur: i.duration || '', year: (i.releasedate || i.release_date || '').slice(0, 4), cert: certOf(i), poster: i.movie_image || i.cover_big || '', backdrop: [].concat(i.backdrop_path || [])[0] || '', media: Caps.fromXtream(i), tmdb: tmdbOf(i.tmdb_id || i.tmdb || md.tmdb_id) };
       info.set(k, m);
       if (then) then();
-      if (!it.adult) localMovie(m.tmdb, nm, m.year || yr).then(function (x) { if (x && info.get(k) === m) { putLocal(m, x); if (then) then(); } });
+      if (!it.adult) localMovie(m.tmdb, nm, m.year || yr).then(function (x) { if (x && info.get(k) === m) { if (wantLocal('movie')) putLocal(m, x); fillIn(m, x); if (then) then(); } });
       if (!m.trailer) m.tr = new Promise(function (res) { movieTrailer(i.tmdb_id || i.tmdb || md.tmdb_id, nm, m.year || yr, function (t) { if (t && info.get(k) === m) { m.trailer = t; if (then) then(); } res(t || ''); }); });
     }).catch(function () {});
   }
@@ -1818,7 +1833,8 @@ var Vod = (function () {
     var spoil = !!(Store.settings.noSpoilers && it.ep && !isWatched(idOf(it)) && !resumeOf(idOf(it)));
     if (spoil && te) te = { air: te.air };
     var showCover = series && series.cover;
-    var poster = (m && m.poster) || (it.ep ? (spoil ? showCover || (tv && tv.poster) : it.cover && it.cover !== showCover ? it.cover : (te && te.still) || it.cover) : it.cover || (tv && tv.poster)) || showCover || (tv && tv.poster);
+    // One in the viewer's language goes first.
+    var poster = (!it.ep && ownCover(it, kind)) || (m && m.poster) || (it.ep ? (spoil ? showCover || (tv && tv.poster) : it.cover && it.cover !== showCover ? it.cover : (te && te.still) || it.cover) : it.cover || (tv && tv.poster)) || showCover || (tv && tv.poster);
     if (poster) { var img = U.el('img', 'vod-poster' + (it.ep && te && poster === te.still ? ' still' : '')); img.src = poster; img.onerror = function () { if (!Net.retryImage(this, true)) this.remove(); }; box.appendChild(img); }
     box.appendChild(U.el('h2', '', it.ep ? (te && te.t && /^S\d+ E[\d?]+\s*$/.test(it.label) ? it.label + '   ' + te.t : it.label) : VodTitles.of(it, kind)));
     var rating = stars(it.rating) || (tv && !it.ep && tv.rating ? '★ ' + tv.rating + ' TMDB' : '');
@@ -2241,7 +2257,7 @@ var Vod = (function () {
     if (kind === 'series' && !it.ep) { var er = r && r.ep && resumeOf(r.ep); return er ? stoppedAt(er, r.l) : r && r.l ? T('Up next: {x}', { x: r.l }) : ''; }
     return r && r.dur ? stoppedAt(r) : isWatched(idOf(it)) ? T('✓  Watched') : '';
   }
-  // What the home's top shows: the provider's details for a movie (asked for once), TMDB's for a show.  The picture
+  // What the home's top shows: the provider's details for a movie (asked for once) with TMDB's pictures, TMDB's for a show.  The picture
   // behind it falls back to the provider's backdrop, then the poster, so it isn't black without one (issue #259).
   function detailsOf(it, then) {
     if (kind === 'series') {
@@ -2253,7 +2269,7 @@ var Vod = (function () {
     var k = key(it), m = info.get(k);
     if (m === undefined && then) loadInfo(it, then);
     if (!m) return { plot: it.plot || '' };
-    return { plot: m.plot, genre: m.genre, cast: m.cast, director: m.director, dur: niceDur(m.dur), year: m.year, backdrop: m.backdrop || it.cover || '', media: m.media ? Caps.label(m.media) : '', from: m.from };
+    return { plot: m.plot, genre: m.genre, cast: m.cast, director: m.director, dur: niceDur(m.dur), year: m.year, rating: m.rating, logo: m.logo, backdrop: m.bd || m.backdrop || it.cover || '', media: m.media ? Caps.label(m.media) : '', from: m.from };
   }
   // Leave the home for the list: on a category (or All), on a title.
   function toList(cid, it) {
@@ -2342,7 +2358,7 @@ var Vod = (function () {
   function phoneId(it) { return it.pl ? it.pl + ':' + it.id : it.id; }
   function byPhoneId(k, id) { return data[k].items.filter(function (x) { return String(phoneId(x)) === String(id); })[0]; }
   function slimItem(k, it) {
-    var r = resumeOf(pre(it) + (k === 'series' ? 's' : 'm') + it.id), x = { id: phoneId(it), n: VodTitles.shown(it, k), c: it.cover || '', r: stars(it.rating).replace('★ ', '') };
+    var r = resumeOf(pre(it) + (k === 'series' ? 's' : 'm') + it.id), x = { id: phoneId(it), n: VodTitles.shown(it, k), c: VodTitles.cover(it, k), r: stars(it.rating).replace('★ ', '') };
     if (it.year) x.y = String(it.year).slice(0, 4);
     if (r && r.dur && k === 'movie') x.p = Math.round(100 * r.pos / r.dur);
     if (E().myList.indexOf(pre(it) + (k === 'series' ? 's' : 'm') + it.id) >= 0) x.mine = 1;      // on My list
@@ -2431,15 +2447,15 @@ var Vod = (function () {
         if (k === 'movie') {
           return Source.vodInfo(it.id, plOf(it, 'movie')).then(function (r) {
             var i = (r && r.info) || {}, rr = res[px + 'm' + it.id];
-            var out = { id: phoneId(it), n: VodTitles.of(it, k), c: i.movie_image || i.cover_big || it.cover || '', plot: i.plot || i.description || '', genre: i.genre || '', cast: i.cast || i.actors || '',
+            var out = { id: phoneId(it), n: VodTitles.of(it, k), c: ownCover(it, k) || i.movie_image || i.cover_big || it.cover || '', plot: i.plot || i.description || '', genre: i.genre || '', cast: i.cast || i.actors || '',
               year: (i.releasedate || i.release_date || '').slice(0, 4), dur: niceDur(i.duration || ''), r: stars(it.rating).replace('★ ', ''), media: Caps.label(Caps.fromXtream(i)) || '',
               pos: rr ? Math.round(rr.pos) : 0, len: rr ? Math.round(rr.dur) : 0, mine: E().myList.indexOf(px + 'm' + it.id) >= 0, w: isWatched(px + 'm' + it.id) };
             // In the viewer's language too, when that comes within 4 seconds.
-            return Promise.race([it.adult ? null : localMovie(i.tmdb_id || i.tmdb || (r && r.movie_data || {}).tmdb_id, it.name, out.year || it.year), new Promise(function (res) { setTimeout(res, 4000); })]).then(function (x) {
+            return Promise.race([it.adult || !wantLocal('movie') ? null : localMovie(i.tmdb_id || i.tmdb || (r && r.movie_data || {}).tmdb_id, it.name, out.year || it.year), new Promise(function (res) { setTimeout(res, 4000); })]).then(function (x) {
               putLocal(out, x); if (out.from && /^tvdb:/.test(out.from.id || '')) out.tvdb = 1; delete out.from;
               return out;
             });
-          }, function () { return { id: phoneId(it), n: VodTitles.of(it, k), c: it.cover || '', plot: '', r: stars(it.rating).replace('★ ', '') }; });
+          }, function () { return { id: phoneId(it), n: VodTitles.of(it, k), c: VodTitles.cover(it, k), plot: '', r: stars(it.rating).replace('★ ', '') }; });
         }
         return Source.seriesInfo(it.id, plOf(it, 'series')).then(function (r) {
           var byS = (r && r.episodes) || {}, seasons = [], inf = (r && r.info) || {};
@@ -2450,7 +2466,7 @@ var Vod = (function () {
                 pos: rr ? Math.round(rr.pos) : 0, len: rr ? Math.round(rr.dur) : 0, w: isWatched(px + 'e' + e.id) };
             }) });
           });
-          var out = { id: phoneId(it), n: VodTitles.of(it, k), c: inf.cover || it.cover || '', plot: inf.plot || it.plot || '', genre: inf.genre || '', cast: inf.cast || '', year: String(it.year || inf.releaseDate || '').slice(0, 4),
+          var out = { id: phoneId(it), n: VodTitles.of(it, k), c: ownCover(it, k) || inf.cover || it.cover || '', plot: inf.plot || it.plot || '', genre: inf.genre || '', cast: inf.cast || '', year: String(it.year || inf.releaseDate || '').slice(0, 4),
             r: stars(it.rating).replace('★ ', ''), seasons: seasons, mine: E().myList.indexOf(px + 's' + it.id) >= 0 };
           // What the provider leaves out, from TMDB when it is already known (series.js): no waiting here.
           var tv = typeof Series !== 'undefined' ? Series.show(it.name, it.year, 'strong') : null;

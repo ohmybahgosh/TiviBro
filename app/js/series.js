@@ -93,11 +93,13 @@ var Series = (function () {
      kept: English).  Such an answer is shown until the new one is here. */
   function lang() { return MediaStore.preferences && MediaStore.preferences().language || 'en'; }
   function old(x) { return (x.l || 'en') !== lang(); }
+  // A logo from before it had to say the title shown (no lg): maybe an English one over a Finnish title.
+  function oldLogo(m) { return !!m.logo && !m.lg && lang() !== 'en'; }
   // What is kept of a show: enough for the details, small enough for thousands.
   function lite(m) {
     return { id: m.id, title: m.title, year: m.year, poster: m.poster, backdrop: m.backdrop, backdropHd: m.backdropHd || '', logo: m.logo || '', plot: String(m.plot || '').slice(0, 600), genre: m.genre, rating: m.rating, cert: m.cert || '',
       network: m.network || '', status: m.status || '', cast: String(m.cast || '').split(', ').slice(0, 5).join(', '),
-      seasons: (m.seasons || []).filter(function (x) { return x && x.number > 0; }).length, imdb: m.imdb || '', tmdb: m.tmdb || '', l: m.requestedLanguage || lang(), pin: m.plotIn || '' };   // links of a TheTVDB match (skip times)
+      seasons: (m.seasons || []).filter(function (x) { return x && x.number > 0; }).length, imdb: m.imdb || '', tmdb: m.tmdb || '', l: m.requestedLanguage || lang(), pin: m.plotIn || '', lg: 1 };   // links of a TheTVDB match (skip times)
   }
 
   /* ---------- asking ---------- */
@@ -130,7 +132,7 @@ var Series = (function () {
         // earlier weak miss.
         // A miss when asking again for an older match's logo keeps the match (now known to have none to add).
         var had = shows[job.k];
-        if (!m && had && had.m) { had.m.logo = had.m.logo || ''; if (job.l) had.m.l = job.l; }
+        if (!m && had && had.m) { had.m.logo = had.m.logo || ''; had.m.lg = 1; if (job.l) had.m.l = job.l; }
         else shows[job.k] = { at: Date.now(), s: job.st, m: m ? lite(m) : 0, v: VER };
       }
       save(); changed();
@@ -156,7 +158,7 @@ var Series = (function () {
     cc = /^[A-Z]{2}$/.test(cc || '') ? cc : '';
     var k = keyOf(ct.t, y) + (cc ? '|' + cc : ''), hit = shows[k];
     // Known in another language: asked again by its id, so it stays the same show.
-    if (hit && hit.m && old(hit.m) && Media.movieById && !queued[k] && later.length < LATER) { queued[k] = 1; later.push({ k: k, redo: hit.m.id, l: lang(), st: hit.s }); pump(); }
+    if (hit && hit.m && (old(hit.m) || oldLogo(hit.m)) && Media.movieById && !queued[k] && later.length < LATER) { queued[k] = 1; later.push({ k: k, redo: hit.m.id, l: lang(), st: hit.s }); pump(); }
     // A match kept before shows kept their logo art (Up next shows it): used as it is, and asked again in the
     // background for the logo.
     if (hit && hit.m && hit.m.logo === undefined && !queued[k] && later.length < LATER) { queued[k] = 1; later.push({ k: k, t: ct.t, y: y, st: hit.s || strength || 'weak', cc: cc }); pump(); }
