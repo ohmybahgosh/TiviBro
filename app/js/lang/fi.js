@@ -6308,5 +6308,6 @@ I18n.add('fi', {
   "ESPN, where the scores come from, can't be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.": "ESPNiin, josta tulokset tulevat, ei saada yhteyttä.  Mainosten esto, VPN tai verkkosi DNS-suodatin voi estää sen.",
   "Movie and show posters": "Elokuvien ja sarjojen julisteet",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "Palveluntarjoajasi elokuvissa ja sarjoissa, täällä ja puhelimessa.  Tietojen kielellä: julisteet haetaan, kun nimet tulevat näkyviin, ja säilytetään.  Jos julistetta ei ole sillä kielellä, palveluntarjoajan juliste pysyy.",
-  "▲  shelf above": "▲  ylempi hylly"
+  "▲  shelf above": "▲  ylempi hylly",
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, josta tulokset tulevat, estää tämän yhteyden.  Se estää monia VPN-yhteyksiä: kokeile ilman VPN:ää tai toisella VPN-palvelimella."
 });

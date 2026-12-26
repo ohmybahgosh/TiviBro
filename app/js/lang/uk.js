@@ -5901,5 +5901,6 @@ I18n.add('uk', {
   "ESPN, where the scores come from, can't be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.": "ESPN, звідки надходять результати, недоступний.  Можливо, його блокує блокувальник реклами, VPN або DNS-фільтр у вашій мережі.",
   "Movie and show posters": "Постери фільмів і серіалів",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "У фільмах і серіалах вашого провайдера, тут і на телефоні.  Мовою метаданих: постери шукаються, коли назви з'являються на екрані, і зберігаються.  Якщо постера цією мовою немає, залишається постер провайдера.",
-  "▲  shelf above": "▲  полиця вище"
+  "▲  shelf above": "▲  полиця вище",
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, звідки надходять результати, відхиляє це з'єднання.  Так буває з багатьма VPN: спробуйте вимкнути VPN або вибрати інший VPN-сервер."
 });

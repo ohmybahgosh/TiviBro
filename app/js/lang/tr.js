@@ -5913,5 +5913,6 @@ I18n.add('tr', {
   "ESPN, where the scores come from, can't be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.": "Skorların geldiği ESPN'e ulaşılamıyor.  Ağındaki bir reklam engelleyici, VPN veya DNS filtresi bunu engelliyor olabilir.",
   "Movie and show posters": "Film ve dizi afişleri",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "Sağlayıcının filmlerinde ve dizilerinde, burada ve telefonda.  Meta veri dilinde: afişler, başlıklar ekrana geldikçe aranır ve saklanır.  O dilde afişi olmayan bir başlık, sağlayıcının afişini korur.",
-  "▲  shelf above": "▲  üstteki raf"
+  "▲  shelf above": "▲  üstteki raf",
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "Skorların geldiği ESPN bu bağlantıyı reddediyor.  Birçok VPN'e bunu yapar: VPN kapalıyken veya başka bir VPN sunucusuyla dene."
 });
