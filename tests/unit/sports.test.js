@@ -273,6 +273,15 @@ ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post',
   ok('and are asked for there first after that', asked.length === 3 && asked[2].indexOf(H) === 0, asked);
   helperUp = false; await Sports.refreshToday(['nhl'], true);
   ok('neither gets there: the screen says what may be stopping it, the log says why', /ad blocker/.test(Sports.errOf('nhl')) && /Failed to fetch; helper: .*ENOTFOUND/.test(warned.pop()), Sports.errOf('nhl'));
+  // A VPN's address refused: the page only sees "Failed to fetch", the helper the 403.
+  const refuse = (st) => { global.fetch = (x) => x.indexOf(H) ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve({ ok: false, status: st, text: () => Promise.resolve('') }); };
+  refuse(403); await Sports.refreshToday(['nhl'], true);
+  ok('ESPN refusing the connection: the screen says to try without the VPN', /refuses this connection.*VPN off/.test(Sports.errOf('nhl')) && /helper: ESPN said 403/.test(warned.pop()), Sports.errOf('nhl'));
+  refuse(500); await Sports.refreshToday(['nhl'], true);
+  ok('any other answer keeps its number', Sports.errOf('nhl') === 'ESPN said 500', Sports.errOf('nhl'));
+  global.fetch = (x) => { asked.push(x); return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ events: [ev] }) }); };
+  const was = asked.length; await Sports.refreshToday(['nhl'], true);
+  ok('the VPN off again: loads at once, asked straight', !Sports.errOf('nhl') && asked.length === was + 1 && asked[was].indexOf(H) < 0, asked.slice(was));
   global.fetch = f0; global.Log = L0; global.Net = N0;
   console.log(fail ? fail + ' failures' : 'all sports tests passed');
   process.exit(fail ? 1 : 0);

@@ -5901,5 +5901,6 @@ I18n.add('hr', {
   "ESPN, where the scores come from, can't be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.": "ESPN, odakle dolaze rezultati, nije dostupan.  Možda ga blokira blokator oglasa, VPN ili DNS filtar na tvojoj mreži.",
   "Movie and show posters": "Posteri filmova i serija",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "U filmovima i serijama tvog pružatelja, ovdje i na telefonu.  Na jeziku metapodataka: posteri se traže kad se naslovi pojave na zaslonu i čuvaju se.  Naslov bez postera na tom jeziku zadržava poster pružatelja.",
-  "▲  shelf above": "▲  polica iznad"
+  "▲  shelf above": "▲  polica iznad",
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, odakle dolaze rezultati, odbija ovu vezu.  To radi s mnogim VPN-ovima: pokušaj s isključenim VPN-om ili s drugim VPN poslužiteljem."
 });

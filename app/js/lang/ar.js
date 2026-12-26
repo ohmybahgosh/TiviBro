@@ -5901,5 +5901,6 @@ I18n.add('ar', {
   "ESPN, where the scores come from, can't be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.": "تعذّر الوصول إلى ESPN، مصدر النتائج.  قد يمنعه مانع إعلانات أو VPN أو مرشّح DNS على شبكتك.",
   "Movie and show posters": "ملصقات الأفلام والمسلسلات",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "في أفلام مزوّدك ومسلسلاته، هنا وعلى الهاتف.  بلغة البيانات الوصفية: يُبحث عن الملصقات عند ظهور العناوين على الشاشة ثم تُحفظ.  العنوان الذي لا ملصق له بتلك اللغة يحتفظ بملصق مزوّدك.",
-  "▲  shelf above": "▲  الرف الأعلى"
+  "▲  shelf above": "▲  الرف الأعلى",
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "يرفض ESPN، مصدر النتائج، هذا الاتصال.  يفعل ذلك مع كثير من شبكات VPN: جرّب مع إيقاف VPN أو عبر خادم VPN آخر."
 });

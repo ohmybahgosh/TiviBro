@@ -261,25 +261,32 @@ var Sports = (function () {
     return out;
   }
   /* An answer from ESPN, asked from the page itself.  Where that fails (a browser or a network that stops it), the
-     helper asks instead, and goes first for the next half hour.  Both failing: ESPN can't be reached at all, and
-     what each said is in the log. */
+     helper asks instead, and goes first for the next half hour.  ESPN refuses many VPNs' addresses with a 403, which
+     the page only sees as "Failed to fetch" (no CORS header on it): the helper sees the 403, so the screen can say so.
+     What each said is in the log.  The helper sends the browser's own User-Agent, not a playlist's. */
   var viaHelper = 0, NO_ESPN = T('ESPN, where the scores come from, can\'t be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.');
+  var REFUSED = T('ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.');
   function T(s) { return s; }          // marked for the translations here; the screen translates it
   function espn(url) {
-    var relay = typeof Net !== 'undefined' && Net.wrap ? Net.wrap(url, { always: true }) : url, helper = relay !== url;
-    function read(r) { if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); }
-    function page() { return fetch(url, { cache: 'no-store' }); }
-    // The helper's own 502 (plain text) says why it got no answer.
-    function help() {
-      return fetch(relay, { cache: 'no-store' }).then(function (r) {
-        return r.status !== 502 || !r.text ? r : r.text().then(function (t) { throw new Error(String(t).slice(0, 200)); });
+    var agent = typeof navigator !== 'undefined' && navigator.userAgent || '';
+    var relay = typeof Net !== 'undefined' && Net.wrap ? Net.wrap(url, { always: true, ua: agent }) : url, helper = relay !== url, first = helper && Date.now() < viaHelper;
+    function ask(byHelper) {
+      return fetch(byHelper ? relay : url, { cache: 'no-store' }).then(function (r) {
+        if (r.ok) return r.json();
+        // The helper's own 502 (plain text) says why it got no answer.
+        if (byHelper && r.status === 502 && r.text) return r.text().then(function (t) { throw new Error(String(t).slice(0, 200)); });
+        var e = new Error('ESPN said ' + r.status); e.status = r.status; throw e;
       });
     }
-    function none(a, b) { var e = new Error(NO_ESPN); e.why = [a, b].map(function (x) { return x && x.message || x; }).filter(Boolean).join('; helper: '); throw e; }
-    if (helper && Date.now() < viaHelper) return help().then(read, function (e) { viaHelper = 0; return page().then(read, function (e2) { none(e2, e); }); });
-    return page().then(read, function (e) {
+    // Neither way worked (b: the helper's error, when there is one): the error the screen shows.
+    function none(a, b) {
+      var st = (b && b.status) || a.status, e = new Error(st === 403 || st === 451 ? REFUSED : st ? 'ESPN said ' + st : NO_ESPN);
+      e.why = a.message + (b ? '; helper: ' + b.message : ''); throw e;
+    }
+    return ask(first).then(null, function (e) {
       if (!helper) none(e);
-      return help().then(function (r) { viaHelper = Date.now() + 30 * 60000; return read(r); }, function (e2) { none(e, e2); });
+      viaHelper = 0;
+      return ask(!first).then(function (d) { if (!first) viaHelper = Date.now() + 30 * 60000; return d; }, function (e2) { if (first) none(e2, e); none(e, e2); });
     });
   }
   /* Loads a league's games for a day from ESPN, kept for a while (shorter while a game is live), one load at a time

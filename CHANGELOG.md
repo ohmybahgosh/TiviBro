@@ -5,7 +5,7 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[Phone app] A TV's or box's menu no longer offers Turn on when it's already on**.  In Finnish the button now says "Kytke päälle" (turn on) rather than "Ota käyttöön" (enable).
-- **[All] Sports scores load where the TV's browser couldn't fetch them**: they now come through TiviBro's helper when the first try fails.  If ESPN can't be reached at all, the Sports screen says what may be stopping it (an ad blocker, a VPN or a DNS filter).
+- **[All] Sports scores load where the TV's browser couldn't fetch them**: they now come through TiviBro's helper when the first try fails.  If ESPN can't be reached at all, the Sports screen says what may be stopping it (an ad blocker, a VPN or a DNS filter).  ESPN refuses many VPNs, and the screen now says so.
 - **[All] Your provider's movies get their title logo and a large picture at the top**: as on **Movies on now**, with the year, rating and cast when your provider leaves them out.  Without a TMDB token this is for TiviBro in another language than English.
 - **[All] Posters in your language on your provider's Movies and Shows**: turn it on with **Settings > Movies and shows > Movie and show posters > In the metadata language**.  A title with no poster in your language keeps your provider's.
 - **[All] No English logo over a title in your language**: with no logo in your language, the title is written instead, on **Movies on now** and everywhere else.

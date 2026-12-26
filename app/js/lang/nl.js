@@ -5913,5 +5913,6 @@ I18n.add('nl', {
   "ESPN, where the scores come from, can't be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.": "ESPN, waar de scores vandaan komen, is niet bereikbaar.  Misschien houdt een adblocker, een VPN of een DNS-filter op je netwerk het tegen.",
   "Movie and show posters": "Posters van films en series",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "Bij de films en series van je provider, hier en op de telefoon.  In de taal van de metadata: posters worden opgezocht als titels in beeld komen, en bewaard.  Een titel zonder poster in die taal houdt die van je provider.",
-  "▲  shelf above": "▲  rij erboven"
+  "▲  shelf above": "▲  rij erboven",
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, waar de scores vandaan komen, weigert deze verbinding.  Dat gebeurt bij veel VPN's: probeer het zonder VPN of met een andere VPN-server."
 });

@@ -5946,5 +5946,6 @@ I18n.add('es', {
   "ESPN, where the scores come from, can't be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.": "No se puede conectar con ESPN, de donde vienen los resultados.  Puede que lo impida un bloqueador de anuncios, una VPN o un filtro DNS de tu red.",
   "Movie and show posters": "Carteles de películas y series",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "En las películas y series de tu proveedor, aquí y en el teléfono.  En el idioma de los metadatos: los carteles se buscan cuando los títulos aparecen en pantalla y se guardan.  Un título sin cartel en ese idioma conserva el de tu proveedor.",
-  "▲  shelf above": "▲  fila de arriba"
+  "▲  shelf above": "▲  fila de arriba",
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, de donde vienen los resultados, rechaza esta conexión.  Lo hace con muchas VPN: prueba con la VPN apagada o con otro servidor VPN."
 });
