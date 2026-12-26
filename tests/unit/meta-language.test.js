@@ -30,11 +30,21 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms)), src = (f) => fs.read
   const film = (id, t, en, from, orig, logos, posters) => [id, (u) => ({ id, title: fi(u) ? t : en, original_title: orig, original_language: from, overview: 'x', genres: [{ name: 'x' }], images: { logos, posters: posters || [] } })];
   const films = new Map([film(11, 'Batman - paluu', 'Batman Returns', 'en', 'Batman Returns', [pic('en', 'en')]), film(12, 'Last Christmas', 'Last Christmas', 'en', 'Last Christmas', [pic('en', 'en')], [pic('pen', 'en')]),
     film(13, 'Perhe on pahin', 'Meet the Parents', 'en', 'Meet the Parents', [pic('en', 'en'), pic('fi', 'fi')], [pic('pen', 'en'), pic('pfi', 'fi')]), film(14, 'Parasite', 'Parasite', 'ko', '기생충', [pic('en', 'en')]), film(15, 'Henkien kätkemä', 'Spirited Away', 'ja', '千と千尋の神隠し', [pic('en', 'en')])]);
+  // A Finnish film's English logo says its English title, not the one shown.
+  films.set(16, (u) => ({ id: 16, title: 'Mies vailla menneisyyttä', original_title: 'Mies vailla menneisyyttä', original_language: 'fi', overview: 'x', genres: [{ name: 'x' }], images: { logos: [pic('en', 'en')], posters: [] } }));
   look = tmdb((u) => { const h = /\/movie\/(\d+)\?/.exec(u); return h ? films.get(+h[1])(u) : { results: [] }; });
   const logo = async (id) => (await look({ id: 'tmdb:' + id, language: 'fi' })).metadata;
   ok('a Finnish logo first; an English one never over another title', /fi\.png/.test((await logo(13)).logo) && (await logo(11)).logo === '' && (await logo(15)).logo === '');
+  ok('nor over a film of the viewer\'s own language', (await logo(16)).logo === '', (await logo(16)).logo);
   ok('an English logo where the title is the same, from a third country too', /en\.png/.test((await logo(12)).logo) && /en\.png/.test((await logo(14)).logo));
   ok('a poster says whether it is in Finnish', (await logo(13)).posterIn === 'fi' && (await logo(12)).posterIn === '');
+
+  // Titles in other scripts: found by exactly that name, never another of the same script.
+  look = tmdb((u) => /\/search\/movie/.test(u) ? { results: [{ id: 21, title: 'Матрица', original_title: 'The Matrix', original_language: 'en', popularity: 90 }, { id: 22, title: 'Бэтмен', original_title: 'Batman', original_language: 'en', popularity: 5 }] } : /\/search\/tv/.test(u) ? { results: [{ id: 31, name: 'الهيبة', original_name: 'الهيبة', vote_count: 9 }] } : { results: [] });
+  const by = async (q) => { const r = await look(Object.assign({ guide: 'strong', brief: true, language: 'ru' }, q)); return r.metadata ? r.metadata.id : r.miss ? 'miss' : JSON.stringify(r); };
+  ok('a movie by its Russian title', await by({ title: 'Бэтмен' }) === 'tmdb:22', await by({ title: 'Бэтмен' }));
+  ok('one that isn\'t there is a miss', await by({ title: 'Солярис' }) === 'miss', await by({ title: 'Солярис' }));
+  ok('a show by its Arabic one', await by({ title: 'الهيبة', kind: 'tv', language: 'ar' }) === 'tmdb:tv:31', await by({ title: 'الهيبة', kind: 'tv', language: 'ar' }));
 
   look = tmdb((u) => /\/season\/1\?/.test(u) ? { id: 9, name: 'S1', overview: 'x', episodes: [{ season_number: 1, episode_number: 5, name: fi(u) ? 'Jakso 5' : 'Kissed by Fire', overview: fi(u) ? '' : 'English.' }, { season_number: 1, episode_number: 6, name: fi(u) ? 'Kiipeily' : 'The Climb', overview: fi(u) ? 'Suomeksi.' : 'English.' }] } : { results: [] });
   const eps = (await look({ id: 'tmdb:tv:42', season: 1, language: 'fi' })).metadata.episodes;

@@ -25,6 +25,9 @@ Pre-release: expect rough edges, and keep a backup before installing.
 - **[All] A show's name beside its title logo lines up**: on a Plex or Jellyfin episode with a title logo, the episode's name and the chips beside it sat low and to the side; they're now centred on the logo.
 - **[Android TV] Sports on a remote without colour buttons**: **Hold OK** on a game now also offers **Follow a team** and **Rows and leagues**, and **Settings > Sports** has **Rows and leagues** too.
 - **[All] Search settings shows results as you type**: press **Yellow** in Settings and matching settings are listed under the box from the second letter, no OK needed.  **Down** goes to them.  Letters without marks find words with them ("aani" finds "ääni").
+- **[All] Details for titles in Cyrillic, Greek, Arabic, Hebrew, Hindi, Thai and East Asian letters**: movies and shows named in them were never found on TMDB or TheTVDB.
+- **[All] Missing posters fill in while you look at a category**: a poster found on TheTVDB showed in the list of movies or shows only after you moved.
+- **[All] Watch from the start finds foreign films by either name**: a film your guide calls "Life Is Beautiful" is found whether your provider lists it so or as "La vita è bella".
 - **[All] Search settings works in Arabic and Hindi**: a word in either used to find nothing, on the TV and from the phone.
 - **[Phone app] Update checks and downloads work in every language**: on a phone set to Finnish and several other languages, the app always said it couldn't reach GitHub.
 - **[All] Scanning the TV's pairing code finds the TV more often**: a TV on more than one network could put the wrong address in its code, and the scan then did nothing.  The phone now looks for the TV when that address doesn't answer, and says what went wrong if it can't pair.

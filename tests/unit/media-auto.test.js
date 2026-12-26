@@ -44,6 +44,15 @@ vm.createContext(c); vm.runInContext(fs.readFileSync('app/js/media.js', 'utf8'),
   // No token, the default (TMDB, else TheTVDB): what's left is asked of TheTVDB, never with a token.
   c.Store.settings.metaMovies = 'auto'; requests = []; await c.Media.autoDetails();
   assert(requests.filter(q => !q.check).every(q => q.source === 'tvdb' && !q.credential), 'no token: asked of TheTVDB, never with a token: ' + JSON.stringify(requests));
+  /* TiviBro's language changed during a run: autoDetails stands aside meanwhile, and goes again in the new one after. */
+  {
+    token = 'mock-user-token-123456789012345'; delete c.Store.settings.metaMovies; requests = []; let lang = 'en'; const real = c.MediaStore.preferences;
+    c.MediaStore.preferences = () => ({ language: lang }); delete movies[0].metadata;
+    const run = c.Media.autoDetails(); await new Promise(r => setTimeout(r, 50)); lang = 'fi'; assert((await c.Media.autoDetails()).skipped); await run;
+    const n = requests.length; await new Promise(r => setTimeout(r, 4500));
+    assert(requests.slice(n).some(q => q.language === 'fi'), 'looked up again in Finnish: ' + JSON.stringify(requests.slice(n)));
+    c.MediaStore.preferences = real;
+  }
   console.log('PASS movies without details or posters are looked up on their own');
 
   token = 'mock-user-token-123456789012345'; requests = [];

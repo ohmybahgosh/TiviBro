@@ -37,16 +37,16 @@ function networkJson(url, headers, cb) {
 var json = require('./media-metadata-cache').create(networkJson);
 function str(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
 /* Accents folded ("Świnka Peppa" is "swinka peppa", "Amélie" is "amelie"), by a table: the helper runs on Node 0.12
-   on old TVs, which may have no String.prototype.normalize.  Other scripts have no letters here. */
-var FOLD = {};
+   on old TVs, which may have no String.prototype.normalize.  Letters of other scripts are kept (letters.js). */
+var letter = require('./letters'), FOLD = {};
 'àáâãäåāăą:a|çćĉċč:c|ďđ:d|èéêëēĕėęě:e|ĝğġģ:g|ĥħ:h|ìíîïĩīĭįı:i|ĵ:j|ķ:k|ĺļľŀł:l|ñńņňŉ:n|òóôõöøōŏő:o|ŕŗř:r|śŝşšș:s|ţťŧț:t|ùúûüũūŭůűų:u|ŵ:w|ýÿŷ:y|źżž:z|æ:ae|œ:oe|ß:ss|þ:th'.split('|').forEach(function (g) { var p = g.split(':'); p[0].split('').forEach(function (ch) { FOLD[ch] = p[1]; }); });
-function normal(v) { return str(v, 200).toLowerCase().replace(/[^\x00-\x7f]/g, function (ch) { return FOLD[ch] || ''; }).replace(/[^a-z0-9]/g, ''); }
+function normal(v) { return str(v, 200).toLowerCase().replace(/[^\x00-\x7f]/g, function (ch) { return FOLD[ch] || letter(ch); }).replace(/[^a-z0-9\u0080-\uffff]/g, ''); }
 // A show's name for comparing: also without "The" in front and with "&" read as "and" ("Big Bang Theory" is
 // "The Big Bang Theory" on TMDB, "Rubble and Crew" is "Rubble & Crew").
 // The words of a name in any order, without "the" and "and", digits standing in for letters read as letters
 // ("Gilgo Beach Killer - The House of Secrets" is "The Gilgo Beach Killer: House of Secrets", "PLUR1BUS" is "Pluribus").
 function wordSet(v) {
-  var w = str(v, 200).toLowerCase().replace(/&/g, ' and ').replace(/[^\x00-\x7f]/g, function (ch) { return FOLD[ch] || ''; }).split(/[^a-z0-9]+/).filter(function (x) { return x && x !== 'the' && x !== 'and' && x !== 'a'; })
+  var w = str(v, 200).toLowerCase().replace(/&/g, ' and ').replace(/[^\x00-\x7f]/g, function (ch) { return FOLD[ch] || letter(ch); }).split(/[^a-z0-9\u0080-\uffff]+/).filter(function (x) { return x && x !== 'the' && x !== 'and' && x !== 'a'; })
     .map(function (x) { return /[a-z]/.test(x) ? x.replace(/1/g, 'i').replace(/0/g, 'o').replace(/3/g, 'e').replace(/4/g, 'a') : x; });
   return w.sort().join(' ');
 }
@@ -80,7 +80,7 @@ function certOf(m, region) {
 function inLanguage(list, l) {
   return (Array.isArray(list) ? list : []).filter(function (x) { return x && x.iso_639_1 === l && image(x.file_path, 'w500'); }).sort(function (a, b) { return (b.vote_average || 0) - (a.vote_average || 0); })[0] || null;
 }
-// Two spellings of one title.  (normal() keeps no letters of other scripts, so every Ukrainian title would be the same.)
+// Two spellings of one title.
 function sameTitle(a, b) { function k(v) { return str(v, 200).toLowerCase().replace(/[\s.,:;!?'"\u2019\-\u2013]+/g, ''); } return !!k(a) && k(a) === k(b); }
 /* Whether a film's English title has to be asked for, to know if its English logo says the title the viewer knows:
    one from a third country ("Parasite" is Parasite in Finnish too), with a logo in English only. */
@@ -120,7 +120,9 @@ function details(m, en, language, region) {
   /* The title as artwork: in your language, else the English one when that is the title you know it by ("Batman Returns"
      over a movie called "Batman - paluu" is not); none is fine, the title is then written. */
   var lg = inLanguage(images.logos, iso(language));
-  if (!lg && (sameTitle(out.title, en.title) || sameTitle(out.title, m.original_title || en.original_title))) lg = inLanguage(images.logos, 'en');
+  // (The name it was made under is English only for a film made in English.)
+  var enTitle = en.title || (out.originalLanguage === 'en' ? out.originalTitle : '');
+  if (!lg && sameTitle(out.title, enTitle)) lg = inLanguage(images.logos, 'en');
   out.logo = lg ? image(lg.file_path, 'w500') : '';
   out.rating = (m.vote_average || en.vote_average) > 0 ? String(Math.round((m.vote_average || en.vote_average) * 10) / 10) : '';
   // My media's Collections and Directors shelves: the franchise it belongs to, and who directed it.
@@ -570,7 +572,7 @@ function create(opts) {
     // The channel's country ('US', 'GB'): of two shows with the name, that country's ("Cheaters" and "Deal or No
     // Deal" on a US channel are the US shows, not the better known British ones).
     var cc = /^[A-Za-z]{2}$/.test(q.country || '') ? String(q.country).toUpperCase().replace(/^UK$/, 'GB') : '';
-    // normal() keeps only a-z and 0-9: a title in another script would compare equal to every other one.
+    // A title of signs only compares equal to every other one.
     if (!title || !normal(title)) return cb(null, { miss: true });
     /* Only a show of exactly that name.  A guide that said nothing of season and episode (weak) needs a show
        some people know (5 votes), a guide that did (strong) any.  No such show: the part before a colon or a

@@ -1435,6 +1435,8 @@ var Media = (function () {
         else if (found && (typeof Store === 'undefined' || !Store.settings || Store.settings.mediaMatchNotice !== false)) U.toast('Movie details and posters added for ' + found + (found === 1 ? ' movie.' : ' movies.'), 5000);
         resolve({ updated: found, missed: missed, failed: failed, error: error || '' });
         if (pendingLanguageRefresh) { pendingLanguageRefresh = false; refreshMetadata().catch(function (e) { U.toast(why(e), 6000); }); }
+        // TiviBro's own language changed meanwhile: autoDetails stood aside for this run, so it goes again.
+        else if (language && language !== MediaStore.preferences().language) autoSoon();
       }
       /* Looks up the next movie of the list on TMDB, then the one after, until the list ends and says how many it
          found. */

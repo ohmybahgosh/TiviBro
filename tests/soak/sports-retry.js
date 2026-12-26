@@ -18,11 +18,11 @@ const board = () => ({ events: [{ id: '9001', date: new Date().toISOString(), na
 (async () => {
   const b = await chromium.launch(), page = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  let up = false, asked = 0;
+  let up = false, asked = 0, epl = 0;
   // The page's own request sees no CORS header on a refusal ("Failed to fetch"); the helper sees the 403.
   await page.route(/espn\.com/, (r) => {
-    asked++;
-    if (up) return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(/nhl/.test(r.request().url()) ? board() : { events: [] }) });
+    asked++; if (/eng\.1/.test(r.request().url())) epl++;
+    if (up === 'epl' ? /eng\.1/.test(r.request().url()) : up) return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify((up === 'epl' ? /eng\.1/ : /nhl/).test(r.request().url()) ? board() : { events: [] }) });
     return /127\.0\.0\.1/.test(r.request().url()) ? r.fulfill({ status: 403, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' }) : r.abort();
   });
   await page.addInitScript(R.init({ time: Date.now() })[0]);
@@ -55,6 +55,14 @@ const board = () => ({ events: [{ id: '9001', date: new Date().toISOString(), na
   n = asked; await w(5000); ok('it isn\'t asked over and over', asked - n <= 2, asked - n);
   up = true;
   ok('and the games come by themselves within half a minute', await games(30000), await text());
+
+  // One league down, a game on in the other: the other's scores go on coming.
+  up = 'epl';
+  await page.reload(); await page.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 60000 }); await w(1500);
+  await ev(() => { Store.settings.sportsLeagues = ['nhl', 'epl']; Views.switchTab('sports'); });
+  ok('one league refused: the other shows', await games(15000), await text()); await w(3000);
+  const e0 = epl, all0 = asked; for (let i = 0; i < 55 && epl === e0; i++) await w(1000);
+  ok('its scores are asked for again while the refused one is retried', epl > e0 && asked - all0 > epl - e0, [e0, epl, all0, asked]);
   ok('no script errors', !errs.length, errs);
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'all Sports retry checks passed'); process.exitCode = fails ? 1 : 0;

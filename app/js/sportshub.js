@@ -11,7 +11,7 @@ var SportsHub = (function () {
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{([a-z])\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
   var RAW = function (s) { return typeof I18n !== 'undefined' ? I18n.raw(s) : s; };
   var $ = function (id) { return document.getElementById(id); };
-  var rT = null, BOOT = Date.now(), openedAt = 0, built = false, open_ = false, rows = [], row = 0, pos = {}, timer = null, sig = '', firstLoad = true, touched = false, failAt = 0;
+  var rT = null, BOOT = Date.now(), openedAt = 0, loadedAt = 0, built = false, open_ = false, rows = [], row = 0, pos = {}, timer = null, sig = '', firstLoad = true, touched = false, failAt = 0;
   var CARD = 472;                                               // a card and the gap after it, px (app.css .sp-card)
 
   function build() {
@@ -706,7 +706,7 @@ var SportsHub = (function () {
   }
   function load(force) {
     Sports.refresh(force, function () { later(); }).then(function () {
-      firstLoad = false;
+      firstLoad = false; loadedAt = Date.now();
       later();
       schedule();
     });
@@ -744,10 +744,15 @@ var SportsHub = (function () {
   function schedule() {
     clearTimeout(timer);
     if (!open_) return;
-    if (failing()) { timer = setTimeout(function () { if (open_ && Views.tab === 'sports' && !Views.full) probe(); else schedule(); }, Sports.RETRY_MS); return; }
     // The first two minutes after TiviBro starts the guide may still be loading: look for the channels again soon.
     var soon = Date.now() - openedAt < 120000 || Date.now() - BOOT < 180000;
-    timer = setTimeout(function () { if (open_ && Views.tab === 'sports' && !Views.full) load(false); else schedule(); }, soon ? 15000 : Sports.anyLive() ? Sports.LIVE_MS : Sports.TODAY_MS);
+    var due = loadedAt + (soon ? 15000 : Sports.anyLive() ? Sports.LIVE_MS : Sports.TODAY_MS), wait = Math.max(1000, due - Date.now());
+    /* A league that failed is asked for again in between, while the others go on at their own pace; with nothing to
+       show, only that one is.  (Which it is, is asked when the time comes: the games are drawn a moment after load.) */
+    timer = setTimeout(function () {
+      if (!open_ || Views.tab !== 'sports' || Views.full) { loadedAt = Date.now(); return schedule(); }
+      if (failing() && (stuck() || Date.now() < due)) probe(); else load(false);
+    }, failing() ? Math.min(stuck() ? Infinity : wait, Sports.RETRY_MS) : wait);
   }
   function open() {
     build(); open_ = true; openedAt = Date.now();

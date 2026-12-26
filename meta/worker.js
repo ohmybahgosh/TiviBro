@@ -163,6 +163,19 @@ function best(arts, type, l3, plainFirst) {
   }
   return list.sort((a, b) => (b.score || 0) - (a.score || 0))[0] || null;
 }
+/* The title as artwork: the best one that says the title shown.  In the viewer's language first, then without a
+   language, English and any other, each only when the title in that language is the one shown ("Batman Returns" isn't
+   put over "Batman - paluu"); the show's own name counts for its own language, and for a logo that doesn't say which.
+   Null when none can be told to say it: the title is then written.  title: the one shown, own: the original name,
+   from: its language, names: TheTVDB's name translations. */
+function logoOf(arts, type, l3, title, own, from, names) {
+  const plain = v => str(v, 200).toLowerCase().replace(/[\s.,:;!?'"\u2019\-\u2013]+/g, '');
+  const said = l => names.filter(t => t && t.language === l).map(t => t.name).concat(l === from ? [own] : []);
+  const says = l => l === l3 || (l ? said(l) : said('eng').concat([own])).some(n => n && plain(n) === plain(title));
+  const rank = l => { const i = [l3, null, 'eng'].indexOf(l); return i < 0 ? 3 : i; };
+  return arts.filter(a => a && a.type === type && art(a.image) && says(a.language || null))
+    .sort((a, b) => (rank(a.language || null) - rank(b.language || null)) || ((b.score || 0) - (a.score || 0)))[0] || null;
+}
 // One show's details, in the shape TiviBro's details already use (service/media-metadata.js).
 /* What shows and movies share: the name and summary in your language, the artwork, the cast, the links and the
    trailer.  kind: 'series' or 'movie' (their artwork types differ). */
@@ -171,10 +184,7 @@ function common(x, l3, kind) {
   const nameT = pick(tr.nameTranslations, l3), plotT = pick(tr.overviewTranslations, l3), plotE = pick(tr.overviewTranslations, 'eng');
   const arts = Array.isArray(x.artworks) ? x.artworks : [], T = ART_TYPES[kind];
   const poster = best(arts, T.poster, l3), bg = best(arts, T.background, l3, true), name = str((nameT && nameT.name) || x.name, 200);
-  // An English logo only over the title it says: "Batman Returns" isn't put over "Batman - paluu".
-  const nameE = pick(tr.nameTranslations, 'eng'), plain = v => str(v, 200).toLowerCase().replace(/[\s.,:;!?'"\u2019\-\u2013]+/g, '');
-  let logo = best(arts, T.logo, l3);
-  if (logo && logo.language && logo.language !== l3 && ![x.name, nameE && nameE.name].some(n => n && plain(n) === plain(name))) logo = null;
+  const logo = logoOf(arts, T.logo, l3, name, x.name, str(x.originalLanguage, 3), Array.isArray(tr.nameTranslations) ? tr.nameTranslations : []);
   const people = Array.isArray(x.characters) ? x.characters : [];
   const cast = people.filter(c => c && c.peopleType === 'Actor' && c.personName)
     .sort((a, b) => (b.isFeatured - a.isFeatured) || ((a.sort || 99) - (b.sort || 99))).slice(0, 6).map(c => str(c.personName, 100));

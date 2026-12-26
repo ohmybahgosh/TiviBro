@@ -39,6 +39,12 @@ const FI = { 'The Godfather': 'Kummisetä', 'Jaws': 'Tappajahai', 'Alien': 'Alie
   ok('two versions of a film are one question, and a miss isn\'t asked again', asked.filter((a) => /Godfather/.test(a)).length === 1 && asked.filter((a) => /Home Video/.test(a)).length === 1 && told > 0, asked);
   ok('the provider\'s own name is untouched', god.name === 'EN - The Godfather (1972) [4K]');
 
+  // The answer says the name it was made under: no translation, whoever's language that is; a service's English in its place neither.
+  ok('an English film without a translation keeps the provider\'s name ("Der Pate")', tt({ title: 'The Godfather', originalTitle: 'The Godfather', originalLanguage: 'en' }) === '' && tt({ title: 'Shameless', originalTitle: 'Shameless (2011)', originalLanguage: '' }) === '' && tt({ title: 'Spirited Away', originalTitle: '千と千尋の神隠し', originalLanguage: 'ja', fallbackFields: ['title'] }) === '');
+  ok('one made in the viewer\'s language has its own', tt({ title: 'Mies vailla menneisyyttä', originalTitle: 'Mies vailla menneisyyttä', originalLanguage: 'fi' }) === 'Mies vailla menneisyyttä');
+  T.shown({ id: 90, name: 'US - The Office' }, 'series'); T.shown({ id: 91, name: 'UK - The Office' }, 'series'); T.shown({ id: 92, name: 'US - The Office (4K)' }, 'series'); await wait(1200);
+  ok('two countries\' shows of one name are two questions, two versions of one are one', asked.filter((a) => /series The Office\|/.test(a)).sort().join() === 'series The Office||UK,series The Office||US', asked.filter((a) => /Office/.test(a)));
+
   // A to Z.
   const names = (l) => l.map((x) => x.id).join('');
   ok('A to Z by the provider\'s titles, unless changed', names(T.byName([zorro, jaws, god2, alien], 'movie')) === '4325' && !asked.some((a) => /Zorro/.test(a)), names(T.byName([zorro, jaws, god2, alien], 'movie')));

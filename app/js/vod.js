@@ -1229,8 +1229,11 @@ var Vod = (function () {
   }
 
   function build() {
-    // TMDB's answer for a show came in (series.js): show it if that show is on screen.
-    if (typeof Series !== 'undefined') Series.onChange(function () { if (kind === 'series' && Views.tab === 'shows' && !Views.full && itemsVL) showInfo(); });
+    // TMDB's answer for a show came in (series.js): shown if that show is on screen, on its page, the home or the list.
+    if (typeof Series !== 'undefined') Series.onChange(function () {
+      if (kind !== 'series' || Views.tab !== 'shows' || Views.full || !itemsVL) return;
+      if (sp) spDraw(); else if (typeof VodHome !== 'undefined' && VodHome.open) VodHome.details(); else showInfo();
+    });
     catsVL = new VList($('vodCats'), { render: renderCat, onSel: onCat, empty: 'No categories', visible: 11,
       onHover: function () { if (zone !== 'cats') setZone('cats'); }, onClick: function () { UI.press('ok'); } });
     itemsVL = new VList($('vodItems'), { render: renderItem, onSel: onItem, empty: 'Nothing here', visible: 11,
@@ -1661,9 +1664,11 @@ var Vod = (function () {
     var p = metaLang();
     return (p.language !== 'en' || (p.languageSet && p.languageSet !== 'auto')) && typeof Media !== 'undefined' && !!Media.metaWho && !!Media.metaWho(kindOf);
   }
-  // Another language now: every movie's details are read again, in it.
+  // Who gives a kind's details now (Movies: details from, Shows: details from), or ''.
+  function whoOf(kindOf) { return typeof Media !== 'undefined' && Media.metaWho && Media.metaWho(kindOf) || ''; }
+  // Another language or source now: every movie's details are read again, in it.
   function langCheck() {
-    var p = metaLang(), l = p.language + '|' + p.languageSet;
+    var p = metaLang(), l = p.language + '|' + p.languageSet + '|' + whoOf('movie') + '|' + whoOf('show');
     if (l === detLang) return;
     if (detLang !== null) { info.clear(); mvLocal = {}; mvLocalN = 0; tmdbTr = {}; tmdbTrP = {}; tmdbMv = {}; }
     detLang = l;
@@ -1673,7 +1678,8 @@ var Vod = (function () {
   function localMovie(tmdbId, name, year) {
     if (typeof Media === 'undefined' || !Media.metaWho || !Media.movieById || !Media.guideLookup || !(wantLocal('movie') || Media.metaWho('movie') === 'tmdb')) return Promise.resolve(null);
     var c = provTitle(name), id = tmdbOf(tmdbId), byId = id && Media.metaWho('movie') === 'tmdb';
-    var k = byId ? id : c.t + '|' + (year || c.y || '');
+    // The phone asks here too, without langCheck: the language and the source are part of what is kept.
+    var k = metaLang().language + '|' + whoOf('movie') + '|' + (byId ? id : c.t + '|' + (year || c.y || ''));
     if (mvLocal[k]) return mvLocal[k];
     if (!byId && !c.t) return Promise.resolve(null);
     if (++mvLocalN > 500) { mvLocal = {}; mvLocalN = 1; }

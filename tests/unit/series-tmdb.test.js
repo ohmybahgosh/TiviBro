@@ -10,7 +10,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
 
 (async () => {
   // ---- the helper: a show of exactly that name, the best known one ----
-  const asked = [];
+  const asked = []; let friends = false;
   const SEARCH = { results: [
     { id: 11, name: 'The Office', first_air_date: '2001-07-09', popularity: 30, vote_count: 900 },
     { id: 22, name: 'The Office', first_air_date: '2005-03-24', popularity: 200, vote_count: 4000 },
@@ -18,6 +18,8 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const read = (url, h, cb) => {
     asked.push(url.replace(/[?&]api_key=[^&]+/, ''));
     if (/\/search\/tv\?query=The%20Office/.test(url)) return cb(null, SEARCH);
+    // Another show in Cyrillic, and signs only, whatever is asked in it; Друзья itself when the test says so.
+    if (/query=%D0%94%D1%80%D1%83/.test(url)) return cb(null, { results: [{ id: 47, name: 'Кухня', popularity: 99, vote_count: 900 }, { id: 48, name: '...', popularity: 99, vote_count: 900 }].concat(friends ? [{ id: 49, name: 'Друзья', popularity: 5, vote_count: 90 }] : []) });
     if (/\/search\/tv\?query=Obscure/.test(url)) return cb(null, { results: [{ id: 44, name: 'Obscure', popularity: 1, vote_count: 3 }] });
     if (/\/search\/tv\?query=Ax%20Men&/.test(url)) return cb(null, { results: [{ id: 55, name: 'Ax Men', popularity: 9, vote_count: 12 }] });
     if (/\/search\/tv\?query=Modern%20Marvels%3A%20Ink&/.test(url)) return cb(null, { results: [{ id: 99, name: 'Ink Master', popularity: 30, vote_count: 400 }] });
@@ -81,9 +83,10 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('never cut down to a name ending on "the" or "of", or to one word', r.miss === true && asked.slice(n1).every((u) => !/query=(Night|Night%20of%20the|Night%20of)&/.test(u)), asked.slice(n1).join(' '));
   r = await look({ guide: 'strong', title: 'Obscure' });
   ok('a strong one (the guide gave an episode) takes it', !!(r.metadata || r instanceof Error) && !r.miss, JSON.stringify(r).slice(0, 120));
-  const n0 = asked.length;
   r = await look({ guide: 'strong', title: 'Друзья' });
-  ok('a name in another script is never matched to whatever comes first', r.miss === true && asked.length === n0, JSON.stringify(r));
+  ok('a name in another script is never matched to whatever comes first', r.miss === true, JSON.stringify(r));
+  friends = true; r = await look({ guide: 'strong', title: 'Друзья', brief: true });
+  ok('but to the show of that name', r.metadata && r.metadata.id === 'tmdb:tv:49', JSON.stringify(r));
   r = await look({ guide: 'weak', title: 'Ojciec Mateusz 2' });
   ok('a season number after the name (a Polish guide\'s "Ojciec Mateusz 2"): the show without it', r.metadata && r.metadata.id === 'tmdb:tv:83', JSON.stringify(r).slice(0, 120));
   const n2 = asked.length;
