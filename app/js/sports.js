@@ -134,13 +134,15 @@ var Sports = (function () {
       if (!same) alpine = { byId: byId, games: data.races.map(function (r) { return byId['alpine:' + r.id]; }) };
       alpineErr = '';
     }).catch(function () {
-      alpineErr = ALPINE_ERROR;
+      alpineErr = ALPINE_ERROR; alpineNext = Date.now() + RETRY_MS;
     }).then(function () {
       alpineRead = null;
       return alpine;
     });
     return alpineRead;
   }
+
+  var RETRY_MS = 20000;   // scores that didn't load are asked for again this soon while Sports is open
 
   /* ---------- reading ESPN ---------- */
   function num(x) { return x == null || x === '' ? null : +x; }
@@ -295,6 +297,7 @@ var Sports = (function () {
     if (lg.id === 'alpine') return loadAlpine();
     var day = (store[lg.id] || (store[lg.id] = {}))[key], now = Date.now(), today = key === dayKey(0);
     var ttl = !today ? AHEAD_MS : day && day.games.some(function (g) { return g.state === 'in'; }) ? LIVE_MS : TODAY_MS;
+    if (day && day.err) ttl = Math.min(ttl, RETRY_MS);      // a failure isn't kept like an answer
     if (!force && day && now - day.at < ttl) return Promise.resolve(day);
     var bk = lg.id + key;
     if (busy[bk]) return busy[bk];
@@ -1486,6 +1489,6 @@ var Sports = (function () {
 
   return { _langTiers: langTiers, darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf, alpineLabel: alpineLabel,
-    channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
+    channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, RETRY_MS: RETRY_MS, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();
 if (typeof module !== 'undefined') module.exports = Sports;
