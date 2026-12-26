@@ -4,8 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[Android TV] Sports on a remote without colour buttons**: **Hold OK** on a game now also offers **Follow a team** and **Rows and leagues**, and **Settings > Sports** has **Rows and leagues** too.
+## 0.6.0 (alpha 381, 2026-12-26)
 
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 381
+
+- **[Android TV] Sports on a remote without colour buttons**: **Hold OK** on a game now also offers **Follow a team** and **Rows and leagues**, and **Settings > Sports** has **Rows and leagues** too.
 - **[All] Search settings shows results as you type**: press **Yellow** in Settings and matching settings are listed under the box from the second letter, no OK needed.  **Down** goes to them.  Letters without marks find words with them ("aani" finds "ääni").
 - **[All] Search settings works in Arabic and Hindi**: a word in either used to find nothing, on the TV and from the phone.
 - **[Phone app] Update checks and downloads work in every language**: on a phone set to Finnish and several other languages, the app always said it couldn't reach GitHub.
@@ -15,11 +20,7 @@
 - **[Phone app] No Turn off button for an Android TV box**: Android doesn't let an app turn a box off, so the button only gave an error.
 - **[Phone app] A ski race that's over no longer keeps its Watch and Remind buttons**: with the phone app in any language but English, a race gone from the TV's Sports still looked like one to watch.
 
-## 0.6.0 (alpha 380, 2026-12-25)
-
-Pre-release: expect rough edges, and keep a backup before installing.
-
-### New in alpha 380
+### In alpha 380
 
 - **[All] More European football in Sports**: the Eredivisie, Primeira Liga and Süper Lig join the leagues (scores, game pages, the pitch drawing and channels from your guide).  On a TV in Dutch, Portuguese or Turkish that league shows first, and elsewhere in Europe Sports starts with the Champions League and the Premier League instead of the US leagues.  **Blue** in Sports shows or hides any league.
 - **[All] Settings saved before going back can be deleted**: in **Settings > System**, pick one to put it back or delete it.
