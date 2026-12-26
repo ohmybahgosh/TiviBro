@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] Sports on a remote without colour buttons**: **Hold OK** on a game now also offers **Follow a team** and **Rows and leagues**, and **Settings > Sports** has **Rows and leagues** too.
+
 - **[All] Search settings shows results as you type**: press **Yellow** in Settings and matching settings are listed under the box from the second letter, no OK needed.  **Down** goes to them.  Letters without marks find words with them ("aani" finds "ääni").
 - **[All] Search settings works in Arabic and Hindi**: a word in either used to find nothing, on the TV and from the phone.
 - **[Phone app] Update checks and downloads work in every language**: on a phone set to Finnish and several other languages, the app always said it couldn't reach GitHub.

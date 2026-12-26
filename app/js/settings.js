@@ -2341,7 +2341,9 @@ var Settings = (function () {
     // The sports guides, from Guide > Public guide fill-in: more days of sports networks' and teams' games.
     out = out.concat(also('guide', ['Sports guides']));
     out.push(head('Sports screen'));
-    out.push(toggle('Sports in the menu', 'Today\'s sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue picks the leagues.',
+    // The leagues and rows on Sports from here too, for a remote without the Blue button (issue #546).
+    if (typeof SportsHub !== 'undefined' && SportsHub.leagues) out.push(tvOnly(action('Rows and leagues', 'Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.', function () { SportsHub.leagues(); })));
+    out.push(toggle('Sports in the menu', 'Today\'s sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.',
       function () { return s.sportsTab !== false; }, function (v) { s.sportsTab = v; Store.saveSettings(); Views.buildTabs(); paint(); }));
     return out;
   }

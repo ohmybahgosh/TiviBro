@@ -268,17 +268,20 @@ var SportsHub = (function () {
   }
   /* Hold OK on a card: watch it or be reminded.  A reminder only for a game that hasn't started, and every
      channel of yours that has it (up to four). */
+  /* Hold OK on a card: remind, watch or record, then what the colour buttons do (Follow a team, Rows and leagues), so a
+     remote without colour buttons reaches them too (issue #546: a Canal+ box's remote has none). */
   function quick(g) {
     touched = true;
-    var cs = Sports.channels(g);
-    if (!cs.length) return watch(g);
-    askRemind(g, cs);
+    askRemind(g, Sports.channels(g));
   }
   function askRemind(g, cs) {
-    var c = cs[0].c, set = has(g, c), items = [];
-    if (g.state === 'pre' && g.s > Date.now() && (!g.alpine || !g.tbd)) items.push({ label: set ? T('Cancel the reminder') : T('Remind me at {x}', { x: U.hhmm(g.s) }), sub: T('on {x}', { x: Library.name(c) }), icon: set ? 'belloff' : 'bell', action: function () { remind(g, c); } });
+    var c = cs.length ? cs[0].c : null, set = c && has(g, c), items = [];
+    if (c && g.state === 'pre' && g.s > Date.now() && (!g.alpine || !g.tbd)) items.push({ label: set ? T('Cancel the reminder') : T('Remind me at {x}', { x: U.hhmm(g.s) }), sub: T('on {x}', { x: Library.name(c) }), icon: set ? 'belloff' : 'bell', action: function () { remind(g, c); } });
     cs.slice(0, 4).forEach(function (x) { items.push({ label: T('Watch {x} now', { x: Library.name(x.c) }), icon: 'play', action: function () { play(x.c, null, g); } }); });
-    var rec = recordItem(g, cs); if (rec) items.push({ label: T(rec.label), sub: rec.sub, icon: rec.icon, action: rec.action });
+    var rec = cs.length ? recordItem(g, cs) : null; if (rec) items.push({ label: T(rec.label), sub: rec.sub, icon: rec.icon, action: rec.action });
+    if (!cs.length) items.push({ label: T('Not on your channels'), sub: g.nets.length ? RAW(g.nets.slice(0, 3).join(', ')) : '', icon: 'info', action: function () {} });
+    if (!g.alpine) items.push({ label: T('Follow a team'), icon: 'star', action: function () { follow(g); } });
+    items.push({ label: T('Rows and leagues'), icon: 'list', action: pickLeagues });
     items.push({ label: T('Cancel'), icon: 'close', current: true });
     UI.menu(RAW(Sports.title(g)) + ',  ' + (g.state === 'pre' ? U.day(g.s) + ' ' + Sports.when(g) : status(g)), items);
   }
@@ -658,7 +661,8 @@ var SportsHub = (function () {
     if (a === 'back' && (row > 0 || (r && pos[r.id] > 0))) { row = 0; if (rows[0]) pos[rows[0].id] = 0; draw(); return true; }
     if (a === 'back') { Views.tabBar(restore); return true; }
     if (a === 'blue') { pickLeagues(); return true; }
-    if (!r) { if (a === 'left') Views.tabBar(restore); return true; }
+    // Nothing on the board: OK or Hold OK picks the leagues (a remote without Blue).
+    if (!r) { if (a === 'left') Views.tabBar(restore); else if (a === 'ok' || a === 'hold') pickLeagues(); return true; }
     touched = true;
     var at = pos[r.id] || 0;
     if (a === 'left') { if (at === 0) Views.tabBar(restore); else { pos[r.id] = at - 1; draw(); } }
@@ -733,5 +737,5 @@ var SportsHub = (function () {
     page(g);
     return true;
   }
-  return { open: open, resume: resume, leave: leave, render: render, show: show, get rows() { return rows; } };
+  return { open: open, resume: resume, leave: leave, render: render, show: show, leagues: pickLeagues, get rows() { return rows; } };
 })();
