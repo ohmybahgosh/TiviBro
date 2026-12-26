@@ -17,11 +17,20 @@ var MediaStore = (function () {
     } catch (e) {}
     return { sources: [], resume: {} };
   }
+  /* The language details come in (Metadata language): 'auto', unless one is chosen, is TiviBro's own.  Spain's Spanish
+     is the only Spanish asked for, so both are 'es'. */
+  function langs() { return (typeof I18n !== 'undefined' && I18n.langs ? I18n.langs() : [{ code: 'en', name: 'English' }]).filter(function (l) { return l.code !== 'es-ES'; }); }
+  function language() {
+    var set = (state.preferences || {}).language;
+    if (set && set !== 'auto') return set;
+    var own = typeof I18n !== 'undefined' && I18n.own ? I18n.own() : 'en';
+    return own === 'es-ES' ? 'es' : own;
+  }
   /* My media's preferences: next (when given) changes only what it holds and is checked first; the answer is all of
      them, with their defaults. */
   function preferences(next) {
     var p = state.preferences || (state.preferences = {}), changed = false;
-    if (next && /^(en|nl|de|fr|es|it)$/.test(next.language)) { p.language = next.language; changed = true; }
+    if (next && next.language && (/^(auto|en|nl|de|fr|es|it)$/.test(next.language) || langs().some(function (l) { return l.code === next.language; }))) { p.language = next.language; changed = true; }
     if (next && /^(name|release|added|rating|runtime)$/.test(next.sort)) { p.sort = next.sort; changed = true; }
     if (next && [0, 15, 60, 360].indexOf(next.checkEvery) >= 0) { p.checkEvery = next.checkEvery; changed = true; }
     if (next && /^(name|release|added|rating)$/.test(next.showSort)) { p.showSort = next.showSort; changed = true; }
@@ -37,7 +46,7 @@ var MediaStore = (function () {
     // The streaming services with a Top 10 row of their own on Home (their FlixPatrol names: "Netflix", "Max").
     if (next && Array.isArray(next.topServices)) { p.topServices = next.topServices.filter(function (x) { return typeof x === 'string' && x.length < 60; }).slice(0, 20); changed = true; }
     if (changed) save();
-    return { pageTrailer: p.pageTrailer || 'off', topServices: p.topServices || [], checkEvery: p.checkEvery != null ? p.checkEvery : 15, language: p.language || 'en', sort: p.sort || 'name', showSort: p.showSort || 'name', sortReverse: !!p.sortReverse, showSortReverse: !!p.showSortReverse, shelfOrder: (p.shelfOrder || []).slice(), shelfOff: p.shelfOff || {}, sourceFilter: p.sourceFilter || '', favoritesInLists: p.favoritesInLists !== false, tmdbConfigured: !!state.tmdbToken };
+    return { pageTrailer: p.pageTrailer || 'off', topServices: p.topServices || [], checkEvery: p.checkEvery != null ? p.checkEvery : 15, language: language(), languageSet: p.language || 'auto', sort: p.sort || 'name', showSort: p.showSort || 'name', sortReverse: !!p.sortReverse, showSortReverse: !!p.showSortReverse, shelfOrder: (p.shelfOrder || []).slice(), shelfOff: p.shelfOff || {}, sourceFilter: p.sourceFilter || '', favoritesInLists: p.favoritesInLists !== false, tmdbConfigured: !!state.tmdbToken };
   }
   /* Trakt (app/js/trakt.js): the sign-in (tokens, kept like the TMDB token: out of logs, in encrypted
      backups), who it is, what to sync, and the lists shown as shelves. */
@@ -309,6 +318,7 @@ var MediaStore = (function () {
   if (typeof Store !== 'undefined' && Store.profileInUse !== undefined && Store.profileInUse !== (state.person || '')) useProfile(Store.profileInUse);
 
   return {
+    languages: langs,
     useProfile: useProfile, forgetProfile: forgetProfile,
     gdriveKeys: gdriveKeys, gdriveAccounts: function () { return gdriveKeys().map(function (k) { return k.account; }); },
     preferredSource: function () { return state.preferredMediaSource || null; }, sourcePreference: sourcePreference, migrationError: function () { return migrationError; }, sources: function () { return state.sources.slice(); }, source: source, sourceMode: sourceMode, publicSources: publicSources, addSource: addSource, removeSource: removeSource, smbMoved: smbMoved, setLogin: setLogin, restoreSource: restoreSource,

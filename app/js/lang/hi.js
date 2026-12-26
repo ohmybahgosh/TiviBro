@@ -1840,7 +1840,6 @@ I18n.add('hi', {
   "Share a folder on the server, or check the user can see it": "सर्वर पर कोई फ़ोल्डर शेयर करें, या देखें कि यूज़र उसे देख सकता है",
   "Share added: {x} and {y}.": "शेयर जोड़ा गया: {x} और {y}।",
   "Share your drive or folder with that email as a Viewer, then try again": "अपना ड्राइव या फ़ोल्डर उस ईमेल के साथ Viewer के तौर पर शेयर करें, फिर कोशिश करें",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "वेब एडिटर के साथ शेयर किया गया।  सेव की गई फ़िल्मों और शो के मैच इस भाषा में रीफ़्रेश करता है।  जो अनुवाद नहीं मिलते वे अंग्रेज़ी में दिखते हैं।",
   "Shared with you": "आपके साथ शेयर किया गया",
   "Shelf name": "शेल्फ़ का नाम",
   "Short channel names": "छोटे चैनल नाम",
@@ -5888,5 +5887,7 @@ I18n.add('hi', {
   "Put back and restart": "वापस लाएँ और फिर से शुरू करें",
   "Not on your channels": "आपके चैनलों में नहीं है",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "आज के स्पोर्ट्स, ESPN के स्कोर और FIS के अल्पाइन स्कीइंग शेड्यूल के साथ।  देखें कि आपके कौन से चैनल इन्हें दिखाते हैं।  Blue (या किसी गेम पर OK दबाकर रखें) से लीग चुनी जाती हैं।",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "स्पोर्ट्स में कौन सी लीग दिखें और उनकी पंक्तियों का क्रम क्या हो।  स्पोर्ट्स में ही: Blue, या किसी गेम पर OK दबाकर रखें।"
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "स्पोर्ट्स में कौन सी लीग दिखें और उनकी पंक्तियों का क्रम क्या हो।  स्पोर्ट्स में ही: Blue, या किसी गेम पर OK दबाकर रखें।",
+  "Automatic (TiviBro's language)": "ऑटोमैटिक (TiviBro की भाषा)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "फ़िल्मों और शो की जानकारी की भाषा: गाइड, अभी चल रही फ़िल्में, आपके प्रोवाइडर की फ़िल्में और शो, और मेरा मीडिया में।  जिसका अनुवाद नहीं है, वह प्रोवाइडर जैसा या अंग्रेज़ी में रहता है।"
 });

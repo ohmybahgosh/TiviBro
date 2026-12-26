@@ -806,7 +806,6 @@ I18n.add('ru', {
   "Set up OpenSubtitles, step 2 of 3: a key for TiviBro": "Настройка OpenSubtitles, шаг 2 из 3: ключ для TiviBro",
   "Set up OpenSubtitles, step 3 of 3: paste the API key": "Настройка OpenSubtitles, шаг 3 из 3: вставьте ключ API",
   "Settings > Sports": "Настройки > Спорт",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Общий с веб-редактором.  Обновляет сохранённые совпадения фильмов и сериалов на этом языке.  Без перевода используется английский.",
   "Show all groups": "Показать все группы",
   "Show details are already being fetched.": "Описание сериала уже загружается.",
   "Show in Search": "Показывать в поиске",
@@ -5936,5 +5935,7 @@ I18n.add('ru', {
   "This channel's catch-up didn't answer a moment ago": "Архив этого канала только что не ответил",
   "Not on your channels": "Нет в ваших каналах",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Спорт сегодня: счёт матчей с ESPN и расписание горных лыж от FIS.  Смотрите, на каких ваших каналах они идут.  Лиги выбираются кнопкой Blue (или удержанием OK на игре).",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Какие лиги показывает Спорт и в каком порядке идут его ряды.  В самом разделе «Спорт»: кнопка Blue или удержание OK на игре."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Какие лиги показывает Спорт и в каком порядке идут его ряды.  В самом разделе «Спорт»: кнопка Blue или удержание OK на игре.",
+  "Automatic (TiviBro's language)": "Автоматически (язык TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Язык сведений о фильмах и сериалах: в телегиде, в разделе «Фильмы в эфире», в «Фильмах» и «Сериалах» провайдера и в «Мои медиа».  То, что не переведено, остаётся как у провайдера или на английском."
 });

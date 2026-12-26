@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Movie and show details in your language**: titles, summaries and genres in the guide, on **Movies on now** and in My media now come in TiviBro's own language, and your provider's Movies and Shows get their summaries in it too, on the TV and in the phone app.  What isn't translated stays as your provider has it, or in English.  **Settings > Movies and shows > Metadata language** picks another one, now from every language TiviBro has.
+
 ## 0.6.0 (alpha 381, 2026-12-26)
 
 Pre-release: expect rough edges, and keep a backup before installing.

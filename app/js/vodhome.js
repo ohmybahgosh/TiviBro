@@ -70,7 +70,9 @@ var VodHome = (function () {
     var extra = added().filter(function (key) { return stale || !tmdb.lists[key + ':' + tk]; });
     if (busy[k] || !token() || !Media.request || (!stale && !extra.length)) return;
     busy[k] = true;
-    var jobs = [], got = {}, lang = MediaStore.preferences().language;
+    var jobs = [], got = {}, pr = MediaStore.preferences(),
+      // Only names to find the provider's titles by: in English, as most providers list them, unless a language is chosen.
+      lang = pr.languageSet === 'auto' ? 'en' : pr.language;
     function one(name, q) { q.credential = token(); q.language = lang; return Media.request('metadata', q, 45000).then(function (r) { if (r && r.items) got[name] = r.items.map(function (x) { return { t: x.t, o: x.o, y: x.y }; }); }, function () {}); }
     if (stale) listsFor().forEach(function (l) { jobs.push(function () { return one(l.list + ':' + tk, { list: l.list, kind: tk }); }); });
     extra.forEach(function (key) {
@@ -367,6 +369,8 @@ var VodHome = (function () {
       bdImg.src = wrap(u);
     }, 160);
   }
+  /* Draws the home's top: the focused title's backdrop, logo or name, facts, summary, where you stopped or the cast, and
+     its buttons.  quick: moving along a shelf, so nothing is asked for yet. */
   function hero(quick) {
     var it = current(), box = $('vodHomeInfo'), s = mode === 'wall' ? wall : shelves[at];
     if (mode === 'wall') return;
@@ -384,6 +388,7 @@ var VodHome = (function () {
     if (d.plot) box.appendChild(U.el('p', 'media-summary', d.plot));
     var line = A.where(it) || [d.cast ? T('Cast: {x}', { x: d.cast }) : '', d.director ? T('Director: {x}', { x: d.director }) : ''].filter(Boolean).join('   ·   ');
     if (line) box.appendChild(U.el('div', 'media-caption', line));
+    var credit = U.tvdbCredit ? U.tvdbCredit(d.from) : null; if (credit) box.appendChild(credit);
     heroButtons(box, it);
   }
   /* The hero's buttons: Play (Open for a show), Trailer when it has one, More (its options).  ▲ from the first

@@ -789,7 +789,6 @@ var Settings = (function () {
   }
   // My media's rows, under the same headings as Movies and shows and Plex: Browsing, Home shelves, Movie and show pages, Playing, Details.
   function mediaDisplay() {
-    var names = { en: 'English', nl: 'Dutch', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian' };
     return [
       head('Browsing'),
       choice('Opens on', 'Home, or the tab and library grid you were last on.', ['home', 'last'], ['Home', 'Where I left off'], function () { return S().mediaResume !== false ? 'last' : 'home'; }, function (v) { S().mediaResume = v === 'last'; save(); }),
@@ -814,8 +813,7 @@ var Settings = (function () {
       autoNextRow(),
       upNextRow(),
       stillRow(),
-      watchedAtRow()].concat(also('playback', ['Skip intro', 'Skip credits', 'Skip times from online databases'])).concat([head('Details'),
-      choice('Metadata language', 'Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.', Object.keys(names), Object.keys(names).map(function (k) { return names[k]; }), function () { return MediaStore.preferences().language; }, function (v) { Media.updatePreferences({ language: v }); paint(); })]).filter(Boolean);
+      watchedAtRow()].concat(also('playback', ['Skip intro', 'Skip credits', 'Skip times from online databases'])).concat([head('Details')], also('vod', ['Metadata language'])).filter(Boolean);
   }
   /* ---------- Plex: sign in, servers, libraries, who's watching (plex.js) ----------
      Before a server and a library are added, this section is the only place Plex shows. */
@@ -2581,6 +2579,11 @@ var Settings = (function () {
       ['auto', 'tvdb', 'tmdb'], ['TMDB, else TheTVDB', 'TheTVDB', 'TMDB only'], function () { return Media.metaPref('movie'); }, srcSet('metaMovies')));
     out.push(choice('Shows: details from', 'Posters, details, episodes, trailers and skip times for shows: in the guide, your provider\'s Shows, My media and Up next.  TMDB needs your token.  TheTVDB needs nothing: it comes through TiviBro\'s own service, and only titles leave the TV.  Metadata provided by TheTVDB (thetvdb.com).',
       ['auto', 'tvdb', 'tmdb'], ['TMDB, else TheTVDB', 'TheTVDB', 'TMDB only'], function () { return Media.metaPref('show'); }, srcSet('metaShows')));
+    // Automatic is TiviBro's own language; a change looks up what's known again in the new one (Media.languageChanged).
+    var tongues = MediaStore.languages();
+    out.push(choice('Metadata language', 'The language of movie and show details: in the guide, Movies on now, your provider\'s Movies and Shows, and My media.  What isn\'t translated stays as your provider has it, or in English.',
+      ['auto'].concat(tongues.map(function (l) { return l.code; })), [T('Automatic (TiviBro\'s language)')].concat(tongues.map(function (l) { return I18n.raw(l.name); })),
+      function () { return MediaStore.preferences().languageSet; }, function (v) { Media.updatePreferences({ language: v }); paint(); }));
     // ytapp.js: which app plays a trailer, on an LG TV and on a box whose app can list them (Platform.ytApps).
     var boxYt = onBox() && typeof Platform !== 'undefined' && !!Platform.ytApps;
     if ((!onBox() || boxYt) && typeof YtApp !== 'undefined') {

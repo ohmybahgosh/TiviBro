@@ -798,7 +798,6 @@ I18n.add('es', {
   "Set up OpenSubtitles, step 2 of 3: a key for TiviBro": "Configurar OpenSubtitles, paso 2 de 3: una clave para TiviBro",
   "Set up OpenSubtitles, step 3 of 3: paste the API key": "Configurar OpenSubtitles, paso 3 de 3: pega la clave API",
   "Settings > Sports": "Configuración > Deportes",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Compartido con el editor web.  Actualiza las coincidencias guardadas de películas y series en este idioma.  Las traducciones que faltan se muestran en inglés.",
   "Show all groups": "Mostrar todos los grupos",
   "Show details are already being fetched.": "Los detalles de la serie ya se están buscando.",
   "Show in Search": "Mostrar en Búsqueda",
@@ -5933,5 +5932,7 @@ I18n.add('es', {
   "This channel's catch-up didn't answer a moment ago": "El Catch-up de este canal no respondió hace un momento",
   "Not on your channels": "No está en tus canales",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Los deportes de hoy, con resultados de ESPN y el calendario de esquí alpino de la FIS.  Mira cuáles de tus canales los transmiten.  Azul (o mantén OK en un partido) elige las ligas.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Qué ligas muestra Deportes y el orden de sus filas.  En Deportes: Azul, o mantén OK en un partido."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Qué ligas muestra Deportes y el orden de sus filas.  En Deportes: Azul, o mantén OK en un partido.",
+  "Automatic (TiviBro's language)": "Automático (el idioma de TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "El idioma de los detalles de películas y series: en la guía, Películas ahora, las Películas y Series de tu proveedor y Mis medios.  Lo que no esté traducido queda como lo tiene tu proveedor, o en inglés."
 });

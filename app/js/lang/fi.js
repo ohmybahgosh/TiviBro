@@ -2620,7 +2620,6 @@ I18n.add('fi', {
   "Share a folder on the server, or check the user can see it": "Jaa kansio palvelimella tai tarkista, että käyttäjä näkee sen",
   "Share added: {x} and {y}.": "Jako lisätty: {x} ja {y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "Jaa Drive tai kansio kyseiselle sähköpostiosoitteelle Viewer-oikeudella ja yritä sitten uudelleen",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Jaetaan verkkoeditorin kanssa.  Päivittää tallennetut elokuvien ja sarjojen tunnistukset tällä kielellä.  Puuttuvat käännökset näytetään englanniksi.",
   "Shared with you": "Jaettu kanssasi",
   "Shelf name": "Hyllyn nimi",
   "Short channel names": "Lyhyet kanavien nimet",
@@ -6295,5 +6294,7 @@ I18n.add('fi', {
   "This channel's catch-up didn't answer a moment ago": "Tämän kanavan jälkikatselu ei vastannut hetki sitten",
   "Not on your channels": "Ei kanavillasi",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Päivän urheilu, tulokset ESPN:ltä ja alppihiihdon aikataulu FIS:ltä.  Näet, millä kanavillasi niitä näytetään.  Blue (tai OK pitkään ottelun kohdalla) valitsee sarjat.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Mitkä sarjat Urheilu näyttää ja missä järjestyksessä rivit ovat.  Urheilu-näkymässä: Blue tai OK pitkään ottelun kohdalla."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Mitkä sarjat Urheilu näyttää ja missä järjestyksessä rivit ovat.  Urheilu-näkymässä: Blue tai OK pitkään ottelun kohdalla.",
+  "Automatic (TiviBro's language)": "Automaattinen (TiviBron kieli)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Elokuvien ja sarjojen tietojen kieli: ohjelmaoppaassa, Elokuvat nyt -näytössä, palveluntarjoajan Elokuvissa ja Sarjoissa sekä Omassa mediassa.  Kääntämättömät näkyvät niin kuin palveluntarjoajalla tai englanniksi."
 });

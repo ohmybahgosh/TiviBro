@@ -1642,7 +1642,6 @@ I18n.add('tr', {
   "Share a folder on the server, or check the user can see it": "Sunucuda bir klasör paylaşın ya da kullanıcının onu görebildiğinden emin olun",
   "Share added: {x} and {y}.": "Paylaşım eklendi: {x} ve {y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "Sürücünüzü veya klasörünüzü bu e-postayla Görüntüleyen olarak paylaşın, sonra tekrar deneyin",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Web editörüyle paylaşılır.  Kayıtlı film ve dizi eşleşmelerini bu dilde yeniler.  Eksik çeviriler İngilizceye döner.",
   "Shelf name": "Raf adı",
   "Short channel names": "Kısa kanal adları",
   "Show All channels": "Tüm kanallar'ı göster",
@@ -5900,5 +5899,7 @@ I18n.add('tr', {
   "Put back and restart": "Geri yükle ve yeniden başlat",
   "Not on your channels": "Kanallarınızda yok",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Bugünün sporları: skorlar ESPN'den, Alp disiplini kayak programı FIS'ten.  Hangi kanallarınızın bunları yayınladığını görün.  Ligleri Blue ile (veya bir maçta OK'e basılı tutarak) seçersiniz.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Spor'da hangi liglerin gösterileceği ve satırların sırası.  Spor ekranında: Blue veya bir maçta OK'e basılı tutun."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Spor'da hangi liglerin gösterileceği ve satırların sırası.  Spor ekranında: Blue veya bir maçta OK'e basılı tutun.",
+  "Automatic (TiviBro's language)": "Otomatik (TiviBro'nun dili)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Film ve dizi ayrıntılarının dili: rehberde, Şu an yayındaki filmler'de, sağlayıcınızın Filmler ve Diziler bölümlerinde ve Medyam'da.  Çevirisi olmayanlar sağlayıcınızdaki gibi veya İngilizce kalır."
 });

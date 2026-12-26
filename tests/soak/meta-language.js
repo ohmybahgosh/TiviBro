@@ -1,0 +1,88 @@
+/* Movie and show details in the viewer's language (Metadata language), with TMDB's answers made up in the page: the
+   provider's Movies and Shows (the home's top, a show's page), the phone's answer for them, what stays when there's no
+   translation, Movies on now, and a change of the setting while TiviBro runs.
+     node tests/mock/mock_provider.js &      (on :8077)
+     npm run serve &                         (app on :8078)
+     node tests/soak/meta-language.js [--shots dir] */
+'use strict';
+const { chromium } = require('playwright');
+const path = require('path');
+const R = require('../../scripts/demo/record.js');
+const APP = process.env.APP || 'http://127.0.0.1:8078/index.html';
+const i = process.argv.indexOf('--shots'), SHOTS = i > 0 ? process.argv[i + 1] : '';
+let fails = 0;
+const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined && !c ? '  ' + JSON.stringify(x).slice(0, 400) : '')); if (!c) fails++; };
+const FI = 'Tämä juonikuvaus on suomeksi, ja se tulee TMDB:stä eikä palveluntarjoajalta.';
+
+(async () => {
+  const b = await chromium.launch();
+  const page = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.addInitScript(R.init({ time: Date.now() })[0]);
+  await page.goto(APP);
+  const ev = (f, a) => page.evaluate(f, a), w = (ms) => page.waitForTimeout(ms);
+  const shot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, n + '.png') }); };
+  await page.waitForFunction(() => window.Library && Library.count() > 0, null, { timeout: 60000 });
+  await w(1500);
+
+  await ev((FI) => {
+    window.__asked = []; window.__none = false;
+    MediaStore.setTmdbToken('mock-user-token-123456789012345');
+    const film = (id, t) => { const l = MediaStore.preferences().language, fi = l === 'fi' && !window.__none; return { metadata: { provider: 'TMDB', id, title: fi ? 'Suomeksi: ' + t : t, plot: fi ? FI : 'The English summary from TMDB, long enough to be shown.', plotIn: fi || l === 'en' ? l : '', genre: fi ? 'Draama, Jännitys' : 'Drama, Thriller', fallbackFields: fi || l === 'en' ? [] : ['plot', 'genre'], requestedLanguage: l, year: '2020', rating: '7.1', runtime: '100 min', network: '', cast: '', seasons: [{ number: 1 }] } }; };
+    Media.guideLookup = (t) => { window.__asked.push(t); return Promise.resolve(film('tmdb:' + (100 + t.length), t)); };
+    Media.tvByName = (t) => Promise.resolve(film('tmdb:tv:' + (100 + t.length), t));
+    Media.movieById = (id) => Promise.resolve(film(id, 'uusi'));
+    Media.tvSeason = () => { const x = film('x', 'x').metadata; return Promise.resolve({ metadata: { episodes: [1, 2, 3, 4, 5, 6].map((n) => ({ number: n, title: 'Osa', plot: x.plot, plotIn: x.plotIn })) } }); };
+    Movies.reset(); Series.reset();
+  }, FI);
+  const top = () => ev(() => (document.querySelector('#vodHomeInfo .media-summary') || {}).textContent || '');
+  const facts = () => ev(() => (document.querySelector('#vodHomeInfo .media-facts') || {}).textContent || '');
+
+  // English on Automatic: the provider's own, and nothing asked for it.
+  await ev(() => Views.switchTab('movies')); await w(2500);
+  const own = await top();
+  ok('in English on Automatic: the provider\'s summary, TMDB not asked', own && !/TMDB/.test(own) && !(await ev(() => window.__asked.length && Vod._test.detailsOf && window.__asked.some((t) => (document.querySelector('#vodHomeInfo .media-title') || {}).textContent === t))), own);
+
+  // Finnish.
+  await ev(() => new Promise((r) => I18n.use('fi', r))); await w(500);
+  await ev(() => Views.switchTab('live')); await ev(() => Views.switchTab('movies')); await w(2500);
+  ok('in Finnish: a movie\'s summary and genres in Finnish', (await top()) === FI && /Draama/.test(await facts()), [await top(), await facts()]);
+  await shot('movies-fi');
+  const mv = await ev(async () => { const it = (await Vod.phone.items('movie', '_all', '', 0, 1)).items[0]; return Vod.phone.info('movie', it.id); });
+  ok('the phone app gets it too', mv.plot === FI && /Draama/.test(mv.genre) && !('from' in mv), mv);
+
+  await ev(() => Views.switchTab('shows')); await w(3000);
+  await ev(() => { UI.press('right'); UI.press('left'); }); await w(1500);
+  ok('a show\'s summary too', (await top()) === FI, await top());
+  await ev(() => UI.press('ok')); await w(3000);
+  await ev(() => UI.press('down')); await w(1000);
+  const page1 = await ev(() => document.querySelector('#viewVod').innerText);
+  ok('and an episode\'s', page1.split(FI).length >= 2, page1.slice(0, 600));
+  await shot('show-fi');
+  await ev(() => UI.press('back')); await w(800);
+
+  // No translation: the provider's stays.
+  await ev(() => { window.__none = true; Media.updatePreferences({ language: 'uk' }); }); await w(300);
+  await ev(() => Views.switchTab('live')); await ev(() => Views.switchTab('movies')); await w(2500);
+  ok('nothing in the language: the provider\'s summary stays', (await top()) === own, [own, await top()]);
+
+  // Settings: the row, and its values.
+  await ev(() => { window.__none = false; Media.updatePreferences({ language: 'auto' }); Views.switchTab('settings'); Settings.section('vod'); }); await w(500);
+  const st = await R.settingsText(page, 'vod');
+  ok('Settings > Movies and shows has it, on Automatic', /Tietojen kieli[\s\S]{0,400}Automaattinen \(TiviBron kieli\)/.test(st), st.slice(-900));
+
+  // Movies on now, and a change while it's open.
+  await ev(() => { Movies.reset(); Movies.scan(); }); await page.waitForFunction(() => Movies.shelves().on.length > 1, null, { timeout: 30000 }).catch(() => {});
+  await ev(() => Views.switchTab('onnow')); await w(1500);
+  const on = () => ev(() => ({ plot: (document.querySelector('.on-plot') || {}).textContent, title: (document.querySelector('.on-title') || {}).textContent, facts: (document.querySelector('.on-facts') || {}).textContent }));
+  let o = await on(); ok('Movies on now in Finnish', o.plot === FI && /^Suomeksi/.test(o.title) && /Draama/.test(o.facts), o);
+  await shot('onnow-fi');
+  await ev(() => Media.updatePreferences({ language: 'en' }));
+  await page.waitForFunction(() => /English summary/.test((document.querySelector('.on-plot') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
+  o = await on(); ok('changed to English while it\'s open: it follows', /English summary/.test(o.plot || ''), o);
+
+  ok('no page errors', !errs.length, errs);
+  await b.close();
+  console.log(fails ? fails + ' FAILED' : 'all metadata language checks passed');
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

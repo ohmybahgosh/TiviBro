@@ -511,6 +511,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const pc = vodPg.rows.find((r) => r.label === 'Category under each poster');
   ok('the phone has Category under each poster, off at first', pc && pc.kind === 'toggle' && pc.on === false, JSON.stringify(vodPg.rows.map((r) => r.label)).slice(0, 300));
   if (pc) { await sa({ op: 'toggle', sec: 'vod', i: pc.i, on: true }); ok('...and turns it on on the TV', await ev(() => Store.settings.vodPosterCat) === true); await sa({ op: 'toggle', sec: 'vod', i: pc.i, on: false }); }
+  // Metadata language: Automatic at first, the TV's own language whatever the phone's, and any of TiviBro's to pick.
+  const ml = vodPg.rows.find((r) => r.label === 'Metadata language');
+  ok('the phone has Metadata language, on Automatic', ml && ml.kind === 'choice' && (await ev(() => MediaStore.preferences().languageSet)) === 'auto' && (await ev(() => I18n.within('es', () => MediaStore.preferences().language))) === 'en', JSON.stringify(ml));
+  if (ml) { await sa({ op: 'choice', sec: 'vod', i: ml.i, v: 1 }); ok('...and picks one on the TV', await ev(() => MediaStore.preferences().languageSet) === 'en'); await sa({ op: 'choice', sec: 'vod', i: ml.i, v: 0 }); }
   const dePg = await ask('settings', { op: 'page', sec: 'playback' }, { seal: true, lang: 'de' });
   ok('a phone in German gets it in German', (dePg.rows || []).some((r) => r.label === 'Überspring-Zeiten aus Online-Datenbanken'), JSON.stringify((dePg.rows || []).map((r) => r.label)).slice(0, 300));
   const grp = await sa({ op: 'page', sec: 'channels' });

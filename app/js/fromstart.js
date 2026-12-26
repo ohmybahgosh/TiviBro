@@ -74,7 +74,9 @@ var FromStart = (function () {
     var m = Movies.of ? Movies.of(c, p) : null;
     if (!m && !(Movies.strength && Movies.strength(c, p) === 'strong')) return null;
     var ct = Movies.clean(p.t), ids = m ? guideIds(m.id) : {};
-    var t = (m && m.title) || ct.t, y = +((m && m.year) || ct.y || p.y) || 0;
+    // Details in another language ("Kummisetä"): the title it was made under, else the guide's, as servers and providers list it.
+    var known = m && (!m.l || m.l === 'en' ? m.title : norm(m.o) && m.o);
+    var t = known || ct.t, y = +((m && m.year) || ct.y || p.y) || 0;
     if (!t) return null;
     return { key: norm(t) + '|' + y, t: t, y: y, ids: ids, p: p };
   }
