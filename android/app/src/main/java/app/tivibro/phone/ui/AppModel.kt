@@ -103,8 +103,8 @@ private const val DROPBOX_WAIT_MS = 10 * 60_000L
     adapter (LG-USB-2-ETH0), a TV can take two minutes or more to join the network. */
 private const val WAKE_LONG_MS = 180_000L
 
-/** Pairing as it goes: [setup] when the TV just paired is still on its first screen (no playlist), so Set up opens next. */
-/** [scanned]: from the TV's QR code, with no screen of its own to show how it goes (CodeScreen does for a typed code). */
+/** Pairing as it goes: [setup] when the TV just paired is still on its first screen (no playlist), so Set up opens next.
+    [scanned]: from the TV's QR code, with no screen of its own to show how it goes (CodeScreen does for a typed code). */
 data class Pairing0(val busy: Boolean = false, val error: String? = null, val done: Tv? = null, val setup: Boolean = false, val scanned: Boolean = false)
 
 /** Backups on the phone that can set up a new TV (SetupScreen.kt), by the TV they came from: [mine] when that is this

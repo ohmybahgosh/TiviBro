@@ -32,7 +32,7 @@ class HelperService : Service() {
             watchScreen()
             Thread({ run() }, "tivibro-helper").start()
             // Recordings on a box that sleeps (RecWake): boot.json looked at every 10 seconds.
-            Thread({ while (true) { try { RecWake.check(applicationContext, dataDir(this)); noteScreen() } catch (e: Exception) {}; Thread.sleep(10_000) } }, "tivibro-recwake").apply { isDaemon = true }.start()
+            Thread({ while (true) { try { RecWake.check(applicationContext, dataDir(this)) } catch (e: Exception) {}; try { noteScreen() } catch (e: Exception) {}; Thread.sleep(10_000) } }, "tivibro-recwake").apply { isDaemon = true }.start()
         }
         return START_STICKY
     }
