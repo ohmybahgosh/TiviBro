@@ -251,8 +251,12 @@ var Convert = (function () {
   function keepTrack(d, tracks, prefer) {
     if (!prefer || !tracks || !tracks.length) return d;
     var L = function (x) { return typeof U !== 'undefined' && U.lang ? U.lang(x) || x : x; }, want = prefer.lang ? L(prefer.lang) : '', at = -1;
-    // exact: a track picked by place (Plex's choice), kept when it's there; else the first in the language.
-    if (prefer.exact && prefer.i != null && tracks[prefer.i]) at = prefer.i;
+    /* exact: a track picked by place (Plex's choice), kept when it's there and not marked as another language; else the
+       first in the language.  The places can differ (the file read here and Plex's list): a Yellowjackets episode with
+       dialogue boost played its Portuguese track while English was picked and shown. */
+    if (prefer.exact && prefer.i != null && tracks[prefer.i] && !(want && tracks[prefer.i].lang && L(tracks[prefer.i].lang) !== want)) at = prefer.i;
+    // Of the language, the same one of it as in Plex's list (its second English track, say) when there are several.
+    if (want && at < 0 && prefer.nth > 0) { var k = 0; tracks.forEach(function (t, i) { if (at < 0 && t.lang && L(t.lang) === want && k++ === prefer.nth) at = i; }); }
     if (want && at < 0) tracks.forEach(function (t, i) { if (at < 0 && t.lang && L(t.lang) === want && !/comment|descri/i.test(t.title || '')) at = i; });
     if (at < 0 && !want && prefer.i != null && tracks[prefer.i]) at = prefer.i;
     if (at < 0 || at === d.a) return d;

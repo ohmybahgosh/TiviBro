@@ -180,6 +180,13 @@ ok('...not for profile 8', !Convert._dv81({ dv: 8, p81: true }, { tv: { dv8: tru
   ok('Plex\'s TrueHD goes through the converter', hd.a === 0 && hd.action === 'convert', hd);
   const fr = Convert._keepTrack(d, g, { i: 2, exact: true, lang: 'fr' });
   ok('Plex\'s French plays the French track', fr.a === 2, fr);
+  // Plex's place pointing at a track of another language in the file read here: the language wins.
+  const pe = [{ index: 1, codec: 'eac3', channels: 6, lang: 'eng' }, { index: 2, codec: 'eac3', channels: 6, lang: 'por' }];
+  const sw = Convert._keepTrack(Convert.decide(pe, c2022, {}), pe, { i: 1, exact: true, lang: 'eng' });
+  ok('Plex\'s place on a track of another language: the English one plays', sw.a === 0, sw);
+  const ee = [{ index: 1, codec: 'ac3', channels: 6, lang: 'eng' }, { index: 2, codec: 'ac3', channels: 2, lang: 'eng' }, { index: 3, codec: 'ac3', channels: 2, lang: 'fre' }];
+  const n2 = Convert._keepTrack(Convert.decide(ee, c2022, {}), ee, { i: 2, exact: true, lang: 'eng', nth: 1 });
+  ok('...and the second English track when Plex picked its second English', n2.a === 1, n2);
 }
 console.log(fail ? fail + ' failed' : 'all passed');
   process.exit(fail ? 1 : 0);
