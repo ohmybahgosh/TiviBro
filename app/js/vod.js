@@ -2210,9 +2210,10 @@ var Vod = (function () {
     else if (a === 'blue') Views.switchTab('settings');
     return true;
   }
-  function restore() { listHandler(); setZone(zone); }
+  // Back from the side menu: the home or the list, whichever is on the screen now (the titles may have come in meanwhile).
+  function restore() { if (homeMode && homeOn() && VodHome.open) { VodHome.restore(); return; } listHandler(); setZone(zone); }
   // The list's own keys, and its buttons from Settings > Remote and buttons (keymap.js "vod", read for held buttons too).
-  function listHandler() { UI.setHandler(keys); if (typeof Keymap !== 'undefined') Keymap.setContext('vod'); }
+  function listHandler() { UI.pageKeys(keys, 'vod'); }
   /* Which button set Movies and Shows is on (views.js asks when it comes back from fullscreen): the home's or the
      lists'. */
   function keyContext() { return homeMode && homeOn() ? 'vodhome' : 'vod'; }
@@ -2284,6 +2285,7 @@ var Vod = (function () {
   }
   function toHome() { if (episodes) closeSeries(); showFromHome = false; homeMode = true; VodHome.show(kind, homeApi, false); }
   var homeApi = {
+    restore: function () { restore(); },
     CW: CW, MY: MY, NEW: NEW, ALL: ALL, WATCHED: WATCHED,
     data: function () { return data[kind]; }, loading: function () { return loadingNow[kind] || ''; }, cats: function () { return catList(); }, items: function (id) { return itemsFor(id); },
     key: function (it) { return key(it); }, adultOpen: function () { return adultOpen(); }, catName: function (it, k) { return catName(it, k); }, stars: function (it) { return stars(it.rating); },

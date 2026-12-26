@@ -18,7 +18,7 @@ let lib = [], favorites = {}, continuing = [], handler = null, prefs = { languag
 const c = { Promise, setTimeout, clearTimeout, console, document: { body: el('body'), hidden: false },
   Net: { port: 1, ctlHeaders: h => h, ctlFetch: (u, i) => c.fetch(u, i) },
   U: { $: id => ids[id], el, toast() {} },
-  UI: { setHandler: h => { handler = h; }, hints() {}, pointer: false },
+  UI: { setHandler: h => { handler = h; }, pageKeys: h => { handler = h; }, hints() {}, pointer: false },
   Views: { tabBar() {} }, MediaSeries: new Proxy({}, { get: () => function () {} }),
   MediaStore: { load: () => Promise.resolve(), sources: () => [{ id: 's', name: 'Server' }], source: () => ({ id: 's', name: 'Server' }), resume: () => null,
     isFavorite: id => !!favorites[id], preferences: n => { if (n) Object.assign(prefs, n); return Object.assign({}, prefs); },

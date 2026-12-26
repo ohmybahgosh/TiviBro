@@ -2079,7 +2079,7 @@ var Media = (function () {
     return true;
   }
   function playNow(m) { if (m.kind === 'show') return play(m, 'next'); play(m, false); }
-  function restore() { UI.setHandler(keys);refreshSeries(); if (shelves.length) drawShelves(); hints(); }
+  function restore() { UI.pageKeys(keys); refreshSeries(); if (shelves.length) drawShelves(); hints(); }
   function build() {
     /* The backdrop as on the Plex tab (plexart.js): sharp top right, blurred across the screen, a shade for the words,
        cross-fading from title to title.  TMDB's picture is the address; the blurred one is its small size. */
