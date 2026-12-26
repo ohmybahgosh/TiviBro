@@ -11,7 +11,7 @@ var SportsHub = (function () {
   var T = function (s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{([a-z])\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); };
   var RAW = function (s) { return typeof I18n !== 'undefined' ? I18n.raw(s) : s; };
   var $ = function (id) { return document.getElementById(id); };
-  var rT = null, BOOT = Date.now(), openedAt = 0, built = false, open_ = false, rows = [], row = 0, pos = {}, timer = null, sig = '', firstLoad = true, touched = false;
+  var rT = null, BOOT = Date.now(), openedAt = 0, loadedAt = 0, built = false, open_ = false, rows = [], row = 0, pos = {}, timer = null, sig = '', firstLoad = true, touched = false, failAt = 0;
   var CARD = 472;                                               // a card and the gap after it, px (app.css .sp-card)
 
   function build() {
@@ -150,7 +150,7 @@ var SportsHub = (function () {
   function render(force) {
     if (!built) return;
     var rs = data(), leagues = Sports.leagues(), sub = leagues.map(function (l) { return T(l.name); }).join('  ·  ');
-    var failed = !rs.length && leagues.filter(function (l) { return Sports.errOf(l.id); })[0], err = failed && Sports.errOf(failed.id);
+    var failed = !rs.length && failing(), err = failed && Sports.errOf(failed.id);
     var s = sub + '|' + signature(rs) + (rs.length ? '' : '|' + firstLoad + '|' + (err || ''));
     if (!force && s === sig) return;
     // Until you move, the first game of the first row (games arriving while it loads would move you along).
@@ -168,6 +168,7 @@ var SportsHub = (function () {
       // FIS is named only when Alpine skiing is one of the leagues shown (it's off until turned on with Blue).
       var ski = leagues.some(function (l) { return l.id === 'alpine'; });
       $('spEmpty').appendChild(U.el('p', '', err ? T(err) : ski ? T('Blue picks the leagues.  Scores come from ESPN.  The Alpine skiing schedule comes from FIS.') : T('Blue picks the leagues.  Scores come from ESPN.')));
+      if (failed && !firstLoad) $('spEmpty').appendChild(failButtons());
       // While the first scores load: a row of empty cards where the games will be, so the screen reads as loading.
       if (firstLoad) { var sk = U.el('div', 'sp-skel'); for (var k = 0; k < 3; k++) sk.appendChild(U.el('div', 'sp-card sp-ghost')); $('spEmpty').appendChild(sk); }
       hints(); return;
@@ -228,7 +229,7 @@ var SportsHub = (function () {
   function hints() {
     if (!open_ || Views.tab !== 'sports') return;
     var g = current();
-    if (!g) return UI.hints([['', 'Back  menu', 'back'], ['blue', 'Rows and leagues']]);
+    if (!g) return UI.hints((stuck() ? [['', 'OK  select', 'ok']] : []).concat([['', 'Back  menu', 'back'], ['blue', 'Rows and leagues']]));
     if (g.alpine) {
       var cs = Sports.channels(g), future = cs.length && g.state === 'pre' && !g.tbd && g.s > Date.now();
       return UI.hints([['', 'OK  select', 'ok']].concat(cs.length ? [['', future ? 'Hold OK  remind me or watch' : 'Hold OK  watch', 'hold']] : [], future ? [['yellow', 'Remind me']] : [], [['blue', 'Rows and leagues']]));
@@ -661,6 +662,10 @@ var SportsHub = (function () {
     if (a === 'back' && (row > 0 || (r && pos[r.id] > 0))) { row = 0; if (rows[0]) pos[rows[0].id] = 0; draw(); return true; }
     if (a === 'back') { Views.tabBar(restore); return true; }
     if (a === 'blue') { pickLeagues(); return true; }
+    if (!r && stuck() && (a === 'ok' || a === 'right' || (a === 'left' && failAt > 0))) {
+      if (a === 'ok') FAIL_RUN[failAt](); else { failAt = a === 'right' ? 1 : 0; render(true); }
+      return true;
+    }
     // Nothing on the board: OK or Hold OK picks the leagues (a remote without Blue).
     if (!r) { if (a === 'left') Views.tabBar(restore); else if (a === 'ok' || a === 'hold') pickLeagues(); return true; }
     touched = true;
@@ -701,17 +706,53 @@ var SportsHub = (function () {
   }
   function load(force) {
     Sports.refresh(force, function () { later(); }).then(function () {
-      firstLoad = false;
+      firstLoad = false; loadedAt = Date.now();
       later();
       schedule();
     });
   }
+  /* ---------- scores that didn't load ---------- */
+  // A league on the screen whose scores didn't load, if any.
+  function failing() { return Sports.leagues().filter(function (l) { return Sports.errOf(l.id); })[0]; }
+  // Nothing to show because of it: the buttons are on the screen.
+  function stuck() { return !rows.length && !firstLoad && !!failing(); }
+  var FAIL_RUN = [tryAgain, pickLeagues];
+  function tryAgain() { firstLoad = true; failAt = 0; render(true); load(true); }
+  // Try again, and Rows and leagues for a remote without Blue.
+  function failButtons() {
+    var box = U.el('div', 'sp-fail');
+    [T('Try again'), T('Rows and leagues')].forEach(function (t, i) {
+      var b = U.el('span', 'sp-btn' + (i === failAt ? ' sel' : ''), t);
+      b.addEventListener('click', function () { failAt = i; FAIL_RUN[i](); });
+      box.appendChild(b);
+    });
+    return box;
+  }
+  /* By itself, a little later: one league is asked for, and everything once that answers (a VPN turned off, the
+     network back), so a network that stops ESPN isn't asked for every league and day each time. */
+  function probe() {
+    var f = failing();
+    if (!f) return load(false);
+    if (f.id === 'alpine') return load(false);
+    Sports.refreshToday([f.id], true).then(function () { if (Sports.errOf(f.id)) schedule(); else load(true); });
+  }
+  // Back from the TV's or box's own settings, or the network is back: at once.
+  function woke() { if (open_ && !document.hidden && Views.tab === 'sports' && !Views.full && failing()) { clearTimeout(timer); probe(); } }
+  document.addEventListener('visibilitychange', woke);
+  window.addEventListener('online', woke);
+
   function schedule() {
     clearTimeout(timer);
     if (!open_) return;
     // The first two minutes after TiviBro starts the guide may still be loading: look for the channels again soon.
     var soon = Date.now() - openedAt < 120000 || Date.now() - BOOT < 180000;
-    timer = setTimeout(function () { if (open_ && Views.tab === 'sports' && !Views.full) load(false); else schedule(); }, soon ? 15000 : Sports.anyLive() ? Sports.LIVE_MS : Sports.TODAY_MS);
+    var due = loadedAt + (soon ? 15000 : Sports.anyLive() ? Sports.LIVE_MS : Sports.TODAY_MS), wait = Math.max(1000, due - Date.now());
+    /* A league that failed is asked for again in between, while the others go on at their own pace; with nothing to
+       show, only that one is.  (Which it is, is asked when the time comes: the games are drawn a moment after load.) */
+    timer = setTimeout(function () {
+      if (!open_ || Views.tab !== 'sports' || Views.full) { loadedAt = Date.now(); return schedule(); }
+      if (failing() && (stuck() || Date.now() < due)) probe(); else load(false);
+    }, failing() ? Math.min(stuck() ? Infinity : wait, Sports.RETRY_MS) : wait);
   }
   function open() {
     build(); open_ = true; openedAt = Date.now();

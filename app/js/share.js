@@ -124,7 +124,7 @@ var Share = (function () {
       'osdPoster', 'osdMedia', 'skip', 'ffStep', 'cuBlock', 'rewindLeft', 'seekPreviews', 'skipIntroMode', 'skipCreditsMode', 'skipOnline', 'idleStop', 'pipKeep', 'incognito'],
     audio: ['audioLang', 'audioFallback', 'audioSurround', 'autoSubs', 'subsLang', 'ccSize', 'subSize', 'subColor', 'subBack', 'subPos', 'subBright', 'subBold', 'subSdh', 'keepSubs', 'convertAudio', 'dialogBoost', 'nightMode', 'levelVolume'],
     guide: ['dimPast', 'guideLines', 'guideNames', 'guideOk', 'guideRows', 'guideSpan', 'guideTint', 'nowStyle', 'showCatchupMark', 'twoLineNames'],
-    vod: ['vodHome', 'vodSort', 'vodSortReverse', 'vodPosterSize', 'vodPosterCat', 'vodCatSort', 'vodCatWall', 'vodLangFolders', 'vodListAll', 'vodListCW', 'fromStart', 'guideMovies', 'guideSeries', 'trailerApp', 'noSpoilers'],
+    vod: ['vodHome', 'vodSort', 'vodSortReverse', 'vodTitles', 'vodNameSort', 'vodPosters', 'vodPosterSize', 'vodPosterCat', 'vodCatSort', 'vodCatWall', 'vodLangFolders', 'vodListAll', 'vodListCW', 'fromStart', 'guideMovies', 'guideSeries', 'trailerApp', 'noSpoilers'],
     notices: ['convNotice', 'guideNotice', 'holdNotices', 'mediaMatchNotice', 'mediaNewNotice', 'missedNotice', 'playNotice', 'provNotice', 'serverTips', 'slowAsk', 'sportsAlerts', 'sportsBar', 'subWarnDays',
       'syncNotice', 'watchNotice', 'remindAction', 'remindBefore', 'remindTimeout'],
     parental: ['pin', 'pinScope', 'pinStay'],

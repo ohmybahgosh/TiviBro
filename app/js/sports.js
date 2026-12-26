@@ -1,7 +1,7 @@
 /* Sports: ESPN scoreboards and the FIS Alpine skiing calendar, tied to your own channels
    (claude/sports-hub-plan.md in the project notes).  The Sports screen (sportshub.js) draws it.
 
-   ESPN's site API needs no key and answers the TV straight (CORS *).  It is unofficial and undocumented, so
+   ESPN's site API needs no key and answers the TV straight (CORS *), or through the helper where that's stopped (espn()).  It is unofficial and undocumented, so
    everything about it is in this file: if it changes, only this file does.
      scoreboard  site.api.espn.com/apis/site/v2/sports/<sport>/<league>/scoreboard[?dates=YYYYMMDD]
    Each game: the two teams (name, abbreviation, logo, colour, record, ranking), the score, the clock or the
@@ -134,13 +134,15 @@ var Sports = (function () {
       if (!same) alpine = { byId: byId, games: data.races.map(function (r) { return byId['alpine:' + r.id]; }) };
       alpineErr = '';
     }).catch(function () {
-      alpineErr = ALPINE_ERROR;
+      alpineErr = ALPINE_ERROR; alpineNext = Date.now() + RETRY_MS;
     }).then(function () {
       alpineRead = null;
       return alpine;
     });
     return alpineRead;
   }
+
+  var RETRY_MS = 20000;   // scores that didn't load are asked for again this soon while Sports is open
 
   /* ---------- reading ESPN ---------- */
   function num(x) { return x == null || x === '' ? null : +x; }
@@ -260,12 +262,42 @@ var Sports = (function () {
     });
     return out;
   }
+  /* An answer from ESPN, asked from the page itself.  Where that fails (a browser or a network that stops it), the
+     helper asks instead, and goes first for the next half hour.  ESPN refuses many VPNs' addresses with a 403, which
+     the page only sees as "Failed to fetch" (no CORS header on it): the helper sees the 403, so the screen can say so.
+     What each said is in the log.  The helper sends the browser's own User-Agent, not a playlist's. */
+  var viaHelper = 0, NO_ESPN = T('ESPN, where the scores come from, can\'t be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.');
+  var REFUSED = T('ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.');
+  function T(s) { return s; }          // marked for the translations here; the screen translates it
+  function espn(url) {
+    var agent = typeof navigator !== 'undefined' && navigator.userAgent || '';
+    var relay = typeof Net !== 'undefined' && Net.wrap ? Net.wrap(url, { always: true, ua: agent }) : url, helper = relay !== url, first = helper && Date.now() < viaHelper;
+    function ask(byHelper) {
+      return fetch(byHelper ? relay : url, { cache: 'no-store' }).then(function (r) {
+        if (r.ok) return r.json();
+        // The helper's own 502 (plain text) says why it got no answer.
+        if (byHelper && r.status === 502 && r.text) return r.text().then(function (t) { throw new Error(String(t).slice(0, 200)); });
+        var e = new Error('ESPN said ' + r.status); e.status = r.status; throw e;
+      });
+    }
+    // Neither way worked (b: the helper's error, when there is one): the error the screen shows.
+    function none(a, b) {
+      var st = (b && b.status) || a.status, e = new Error(st === 403 || st === 451 ? REFUSED : st ? 'ESPN said ' + st : NO_ESPN);
+      e.why = a.message + (b ? '; helper: ' + b.message : ''); throw e;
+    }
+    return ask(first).then(null, function (e) {
+      if (!helper) none(e);
+      viaHelper = 0;
+      return ask(!first).then(function (d) { if (!first) viaHelper = Date.now() + 30 * 60000; return d; }, function (e2) { if (first) none(e2, e); none(e, e2); });
+    });
+  }
   /* Loads a league's games for a day from ESPN, kept for a while (shorter while a game is live), one load at a time
      per day. */
   function load(lg, key, force) {
     if (lg.id === 'alpine') return loadAlpine();
     var day = (store[lg.id] || (store[lg.id] = {}))[key], now = Date.now(), today = key === dayKey(0);
     var ttl = !today ? AHEAD_MS : day && day.games.some(function (g) { return g.state === 'in'; }) ? LIVE_MS : TODAY_MS;
+    if (day && day.err) ttl = Math.min(ttl, RETRY_MS);      // a failure isn't kept like an answer
     if (!force && day && now - day.at < ttl) return Promise.resolve(day);
     var bk = lg.id + key;
     if (busy[bk]) return busy[bk];
@@ -277,7 +309,7 @@ var Sports = (function () {
     var college = lg.id === 'ncaaf' ? '&groups=80&limit=200' : lg.id === 'ncaab' || lg.id === 'ncaaw' ? '&groups=50&limit=200' : '';
     var url = lg.header ? 'https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=' + lg.header + '&lang=en&region=us'
       : BASE + lg.path + '/scoreboard' + ((today ? '' : '?dates=' + key) + college).replace(/^&/, '?');
-    busy[bk] = fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); }).then(function (j) {
+    busy[bk] = espn(url).then(function (j) {
       var list = lg.header ? cricket(lg, j) : lg.race ? [].concat.apply([], (j.events || []).map(function (e) { return race(lg, e); }))
         : (j.events || []).map(function (e) { return game(lg, e); }).filter(function (g) { return g.s && g.teams.length === 2; });
       store[lg.id][key] = { at: Date.now(), games: list };
@@ -287,7 +319,7 @@ var Sports = (function () {
       return store[lg.id][key];
     }, function (e) {
       var old = store[lg.id][key];
-      if (typeof Log !== 'undefined') Log.warn('sports', lg.name + ' scores not loaded: ' + (e && e.message));
+      if (typeof Log !== 'undefined') Log.warn('sports', lg.name + ' scores not loaded: ' + (e && (e.why || e.message)));
       store[lg.id][key] = { at: Date.now(), games: old ? old.games : [], err: e && e.message || 'no answer' };
       return store[lg.id][key];
     }).then(function (d) {
@@ -403,7 +435,7 @@ var Sports = (function () {
     if (lg.header) return Promise.resolve({ lines: [], leaders: [], standings: [], venue: g.venue || '', city: '', none: true });
     if (lg.race) return raceStandings(lg, force);
     if (!force && c && Date.now() - c.at < ttl) return Promise.resolve(c.v);
-    return fetch(BASE + lg.path + '/summary?event=' + encodeURIComponent(g.id), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); }).then(function (j) {
+    return espn(BASE + lg.path + '/summary?event=' + encodeURIComponent(g.id)).then(function (j) {
       var v = readSummary(j, lg);
       Object.keys(sums).forEach(function (k) { if (Date.now() - sums[k].at > 10 * 60000) delete sums[k]; });
       sums[g.id] = { at: Date.now(), v: v };
@@ -534,7 +566,7 @@ var Sports = (function () {
   function raceStandings(lg, force) {
     var c = raceSt[lg.id];
     if (!force && c && Date.now() - c.at < 3600e3) return Promise.resolve(c.v);
-    return fetch('https://site.api.espn.com/apis/v2/sports/' + lg.path + '/standings', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); }).then(function (j) {
+    return espn('https://site.api.espn.com/apis/v2/sports/' + lg.path + '/standings').then(function (j) {
       var v = { lines: [], leaders: [], venue: '', city: '', standings: readRaceStandings(j) };
       raceSt[lg.id] = { at: Date.now(), v: v };
       return v;
@@ -1457,6 +1489,6 @@ var Sports = (function () {
 
   return { _langTiers: langTiers, darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf, alpineLabel: alpineLabel,
-    channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
+    channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, RETRY_MS: RETRY_MS, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();
 if (typeof module !== 'undefined') module.exports = Sports;

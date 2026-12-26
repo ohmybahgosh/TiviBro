@@ -22,6 +22,7 @@ var Store = (function () {
     previewPlay: true,
     resumeLast: true,
     showHidden: false,
+    vodTitles: 'provider', vodNameSort: 'provider', vodPosters: 'provider',      // vodtitles.js: 'local' / 'shown' for the Metadata language's titles
     vodPosterCat: false,
     clock: 'auto',             // auto (the TV's region) | 12 | 24
     display: 'contain',      // Aspect: contain (Original) | fill | cover | 4:3 | 16:9 | 21:9 | stretch43

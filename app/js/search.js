@@ -107,7 +107,7 @@ var Search = (function () {
      Show). */
   function render(row, it) {
     if (!row._n) {
-      row._img = U.el('img', 'logo'); row._img.onerror = function () { if (!Net.retryImage(this)) this.style.visibility = 'hidden'; };
+      row._img = U.el('img', 'logo'); row._img.onerror = function () { if (Net.retryImage(this)) return; this.style.visibility = 'hidden'; if (row._v) VodTitles.failed(row._src, row._v, row._vk); };
       var box = U.el('div', 'txt'); row._n = U.el('span', 'name'); row._s = U.el('span', 'sub');
       box.appendChild(row._n); box.appendChild(row._s);
       row._t = U.el('span', 'tag');
@@ -116,13 +116,15 @@ var Search = (function () {
     // A heading over a part of the results (On now, Channels, ...): never focused (vlist.js steps over it).
     row.classList.toggle('ghead', !!it.head);
     if (row._bar) row._bar.style.display = 'none';
+    row._v = it.v || null; row._vk = it.vkind; row._src = '';
     if (it.head) { row._img.style.visibility = 'hidden'; row._n.textContent = it.head; row._s.textContent = ''; row._t.textContent = it.count || ''; return; }
     if (it.hist) { row._img.style.visibility = 'hidden'; row._n.textContent = it.hist; row._s.textContent = I18n.t('Recent search'); row._t.textContent = ''; return; }
     if (it.v) {
-      var v = it.v, img = v.cover || '';
+      var v = it.v, img = VodTitles.cover(v, it.vkind);
       row._img.style.visibility = img ? '' : 'hidden';
+      row._src = img;
       if (img && row._img.getAttribute('src') !== img) row._img.src = img;
-      row._n.textContent = v.name;
+      row._n.textContent = VodTitles.shown(v, it.vkind);
       var rt = Math.round(parseFloat(v.rating) * 10) / 10;
       // Its category too, so versions of one film (4K, dubbed, another edition) can be told apart (discussion #36).
       row._s.textContent = [v.year, rt > 0 ? '★ ' + rt : '', v.q, Vod.catName(v, it.vkind)].filter(Boolean).join('   ');
@@ -189,6 +191,8 @@ var Search = (function () {
       onHover: function () { if (zone !== 'list') { zone = 'list'; paint(); } }, onClick: function () { UI.press('ok'); } });
     input.addEventListener('input', function () { picked = -1; });
     input.addEventListener('input', U.debounce(run, 300));
+    // A title or poster in the viewer's language came in, or a poster didn't load: the results are drawn again where they are.
+    VodTitles.onChange(function () { if (Views.tab === 'search' && !Views.full) { if (sr) sr.refresh(); else vl.refresh(); } });
     built = true;
   }
 
@@ -211,7 +215,7 @@ var Search = (function () {
   function show(items, sel, asRows, keep) {
     vl.setItems(items, sel);
     var rows = asRows && rowsOn() && items.some(function (it) { return !it.head && !it.hist; });
-    sr = rows ? SearchRows.make(rowsEl, items, { describe: describe, keep: keep, title: filterName(), onClick: function (it) { zone = 'list'; paint(); activate(it); } }) : null;
+    sr = rows ? SearchRows.make(rowsEl, items, { describe: describe, failed: function (it, url) { if (it.v) VodTitles.failed(url, it.v, it.vkind); }, keep: keep, title: filterName(), onClick: function (it) { zone = 'list'; paint(); activate(it); } }) : null;
     if (!rows && rowsEl) rowsEl.innerHTML = '';
     rowsEl.classList.toggle('hidden', !rows);
     listEl.classList.toggle('hidden', !!rows);
@@ -226,7 +230,7 @@ var Search = (function () {
     var now = Date.now();
     if (it.v) {
       var v = it.v, rt = Math.round(parseFloat(v.rating) * 10) / 10;
-      return { pic: v.cover || '', title: v.name, sub: [v.year, rt > 0 ? '★ ' + rt : ''].filter(Boolean).join(' · '), tag: v.q || '' };
+      return { pic: VodTitles.cover(v, it.vkind), title: VodTitles.shown(v, it.vkind), sub: [v.year, rt > 0 ? '★ ' + rt : ''].filter(Boolean).join(' · '), tag: v.q || '' };
     }
     var c = it.c, lg = c.logo || Epg.icon(Epg.epgId(c)) || '';
     if (it.raw) return { pic: lg, title: it.raw, sub: L.name(c), tag: I18n.t('in the name') };
@@ -345,11 +349,14 @@ var Search = (function () {
       vodPool(q, lean, portal, remoteVod).forEach(function (x) {
         if (!kinds[x.kind]) return;
         var t = x.it.name || '', m = quality(t, q, word);
-        if (m >= 0) vs.push({ x: x, m: m, len: t.length });
+        // Its title in the viewer's language as well (vodtitles.js): the closer of the two.
+        var own = VodTitles.of(x.it, x.kind), m2 = own === t ? -1 : quality(own, q, word);
+        if (m2 >= 0 && (m < 0 || m2 < m)) { t = own; m = m2; }
+        if (m >= 0) vs.push({ x: x, m: m, len: t.length, t: t });
       });
       // The best 200: closest match, then the shortest title (the film itself before its sequels and specials).
       vs.sort(function (a, b) { return a.m - b.m || a.len - b.len; });
-      vs.slice(0, 200).forEach(function (v) { add({ v: v.x.it, vkind: v.x.kind }, v.x.it.name, 'vod', v.len); });
+      vs.slice(0, 200).forEach(function (v) { add({ v: v.x.it, vkind: v.x.kind }, v.t, 'vod', v.len); });
     }
     cand.sort(function (a, b) { return a.b - b.b || a.t - b.t || a.own - b.own || a.m - b.m || a.sub - b.sub || a.i - b.i; });
     var out = cand.slice(0, 500).map(function (x) { return x.it; });

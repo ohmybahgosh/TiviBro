@@ -625,7 +625,7 @@
  },
  "Metadata language": {
   "kind": "choice",
-  "where": "My media > Display and shelves"
+  "where": "Movies and shows"
  },
  "Most anticipated movies": {
   "kind": "action",

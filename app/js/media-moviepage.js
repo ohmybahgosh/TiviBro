@@ -83,6 +83,8 @@ var MediaMoviePage = (function () {
       trailers[id] = r && r.trailer || ''; if (r && r.trailers && r.trailer) alts[r.trailer] = r.trailers; cb(trailers[id]);
     }, function () { cb(''); });
   }
+  // The language changed: extras and trailers are asked for again.
+  function forget() { trailers = {}; extrasOf = {}; alts = {}; }
   function close(keepBack) {
     var was = pg; pg = null; shelf = null;
     stopTrailer();
@@ -384,5 +386,5 @@ var MediaMoviePage = (function () {
       });
     });
   }
-  return { pageData: pageData, open: open, close: close, isOpen: function () { return !!pg; }, trailerFor: trailerFor, watchTrailer: watchTrailer, quiet: function () { stopTrailer(); } };
+  return { pageData: pageData, open: open, close: close, isOpen: function () { return !!pg; }, trailerFor: trailerFor, forget: forget, watchTrailer: watchTrailer, quiet: function () { stopTrailer(); } };
 })();

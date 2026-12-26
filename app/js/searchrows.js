@@ -46,15 +46,15 @@ var SearchRows = (function () {
       '<div class="media-tile-title">' + esc(d.title) + '</div><div class="media-tile-year">' + esc(d.sub) + '</div></div>';
   }
 
-  /* The rows in el.  opts: describe(item) the card's look, title (the one part's name when there are no headings),
+  /* The rows in el.  opts: describe(item) the card's look, failed(item, url) told of a picture that won't load, title (the one part's name when there are no headings),
      keep (the item to put the focus on), onClick(item) for the pointer.  Returns what Search needs to move around. */
   function make(el, items, opts) {
-    var rows = rowsOf(items, opts.title), at = 0, col = {}, asked = {}, tops = [], y = 0, active = false;
+    var rows = rowsOf(items, opts.title), at = 0, col = {}, asked = {}, tops = [], html = [], y = 0, active = false;
     rows.forEach(function (r) { tops.push(y); y += height(r); });
     el.innerHTML = '<div class="media-shelf-stage">' + rows.map(function (r, ri) {
       return '<div class="media-shelf" style="top:' + tops[ri] + 'px;height:' + height(r) + 'px">' + (r.more ? '' : '<div class="media-shelf-title"><h2>' + esc(r.title) + '</h2>' +
         (r.count ? '<span class="media-shelf-count">' + esc(r.count) + '</span>' : '') + '</div>') +
-        '<div class="media-track">' + r.items.map(function (it, i) { return card(opts.describe(it), r.kind, ri, i); }).join('') + '</div></div>';
+        '<div class="media-track">' + (html[ri] = r.items.map(function (it, i) { return card(opts.describe(it), r.kind, ri, i); })).join('') + '</div></div>';
     }).join('') + '</div>';
     var stage = el.firstChild;
     // The item to start on: the one kept from before (a search that grew), else the first.
@@ -88,7 +88,8 @@ var SearchRows = (function () {
         var img = track.children[i].querySelector('img');
         if (!img) continue;
         img.onload = function () { this.classList.remove('wait'); };
-        img.onerror = function () { if (typeof Net !== 'undefined' && Net.retryImage && Net.retryImage(this)) return; this.style.display = 'none'; };
+        img.onerror = function () { if (typeof Net !== 'undefined' && Net.retryImage && Net.retryImage(this)) return; this.style.display = 'none'; if (opts.failed) opts.failed(this._it, this.getAttribute('data-src')); };
+        img._it = rows[ri].items[i];
         img.src = img.getAttribute('data-src');
       }
     }
@@ -97,6 +98,20 @@ var SearchRows = (function () {
     return {
       count: rows.length,
       current: current,
+      // Cards that look different now (a title or poster that came in) are made again in place; the focus stays.
+      refresh: function () {
+        rows.forEach(function (r, ri) {
+          var track = stage.children[ri].lastChild;
+          r.items.forEach(function (it, i) {
+            var h = card(opts.describe(it), r.kind, ri, i);
+            if (h === html[ri][i]) return;
+            html[ri][i] = h; delete asked[ri + ':' + i];
+            var box = document.createElement('div'); box.innerHTML = h;
+            track.replaceChild(box.firstChild, track.children[i]);
+          });
+        });
+        paint();
+      },
       setActive: function (on) { active = !!on; paint(); },
       /* A key on the rows: true when it was theirs (◀ ▶ along, ▲ ▼ between rows, Channel up and down a few rows).
          ▲ on the top row is Search's (back to the filters). */

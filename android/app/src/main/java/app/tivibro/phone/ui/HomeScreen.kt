@@ -553,7 +553,7 @@ private fun TvCard(
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, tr("More")) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        if (tv.canWake()) DropdownMenuItem(text = { Text(tr("Turn on")) }, leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null) }, onClick = { menu = false; onWake(tv.id) })
+                        if (u.offersOn()) DropdownMenuItem(text = { Text(tr("Turn on")) }, leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null) }, onClick = { menu = false; onWake(tv.id) })
                         if (u.power == Power.ON && u.canOff) DropdownMenuItem(text = { Text(tr("Turn off")) }, leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null) }, onClick = { menu = false; onOff(tv.id) })
                         if (u.power == Power.ON) DropdownMenuItem(text = { Text(if (u.tivibroOpen) tr("Show TiviBro on the TV") else tr("Open TiviBro on the TV")) }, leadingIcon = { Icon(Icons.Rounded.PlayArrow, null) }, onClick = { menu = false; onOpen(tv.id) })
                         if (tv.bt.isNotBlank()) DropdownMenuItem(text = { Text(tr("Bluetooth log")) }, leadingIcon = { Icon(Icons.Rounded.Bluetooth, null) }, onClick = { menu = false; logText = bleLog() })

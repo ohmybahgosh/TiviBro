@@ -43,7 +43,7 @@ function makePlexPage(K) {
       // The library it was opened from, when the server doesn't say (Jellyfin's single titles): the kicker and a person's titles need it.
       if (!full.librarySectionTitle && m.librarySectionTitle) full.librarySectionTitle = m.librarySectionTitle;
       if (full.librarySectionID == null && m.librarySectionID != null) full.librarySectionID = m.librarySectionID;
-      item = full; sibs = {}; draw(); UI.setHandler(keys); theme(full); backTrailer(full); siblings(full); if (full.type !== 'season') pageHints();
+      item = full; sibs = {}; draw(); UI.pageKeys(keys); theme(full); backTrailer(full); siblings(full); if (full.type !== 'season') pageHints();
       ytButton(full);
       if (full.type === 'season') { loadSeason(full); return; }
       rowsFor(full).then(function (rows) {

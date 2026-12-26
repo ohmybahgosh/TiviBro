@@ -588,11 +588,32 @@ var UI = (function () {
   }
   setInterval(clock, 15000); clock();
 
+  /* ---------- the side menu open over a page ----------
+     A page still loading when the side menu opens (Movies, Shows, My media, a Plex title) finishes behind it, and took
+     the remote's buttons and the hints from the menu: ▲ ▼ moved the posters under it.  What it asks for here waits
+     until the menu closes back onto it. */
+  var sideKeys = null, late = null, lateHints = null;
+  function menuUp() { return !!sideKeys && handler === sideKeys; }
+  // The side menu takes the buttons (fn), or null: it closed.
+  function menuKeys(fn) { sideKeys = fn; late = lateHints = null; if (fn) handler = fn; }
+  // A page's own buttons (and its set in Settings > Remote and buttons, when it has one).
+  function pageKeys(fn, context) {
+    if (menuUp()) { late = { fn: fn, context: context }; return; }
+    handler = fn; if (context && typeof Keymap !== 'undefined') Keymap.setContext(context);
+  }
+  // The menu closes back onto the page: [back] is the page as it was when the menu opened, then what it asked for since.
+  function menuBack(back) {
+    var h = late, hh = lateHints; menuKeys(null);
+    back();
+    if (h && handler !== h.fn) { pageKeys(h.fn, h.context); if (hh) hints(hh); }
+  }
+
   var lastHints = [], lastSig = '', lastFirst = null;
   var COLORS = { red: 1, green: 1, yellow: 1, blue: 1 };
   /* Shows the button hints along the bottom (colour buttons left out on a remote without them), only rebuilding when
      they changed. */
   function hints(list) {
+    if (menuUp()) { lateHints = list; return; }
     // A remote without colour buttons (most Android TV boxes): their hints left out (Keymap.colors).
     var noColors = typeof Keymap !== 'undefined' && Keymap.colors && !Keymap.colors();
     list = (list || []).filter(function (x) { return x && !(noColors && COLORS[x[0]]); });
@@ -681,6 +702,7 @@ var UI = (function () {
     marquee: marquee,
     posters: posters,
     setHandler: function (fn) { handler = fn; },
+    pageKeys: pageKeys, menuKeys: menuKeys, menuBack: menuBack,
     columns: columns,
     get handler() { return handler; },
     getHandler: function () { return handler; },

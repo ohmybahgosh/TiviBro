@@ -89,11 +89,17 @@ var Series = (function () {
   function trimAll() { trim(shows, low() ? MAX_LOW.shows : MAX_SHOWS); trim(seasons, low() ? MAX_LOW.seasons : MAX_SEASONS); }
   function changed() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
 
+  /* The language details come in now (mediastore.js), and whether an answer kept is in another one (from before it was
+     kept: English).  Such an answer is shown until the new one is here. */
+  function lang() { return MediaStore.preferences && MediaStore.preferences().language || 'en'; }
+  function old(x) { return (x.l || 'en') !== lang(); }
+  // A logo from before it had to say the title shown (no lg): maybe an English one over a Finnish title.
+  function oldLogo(m) { return !!m.logo && !m.lg && lang() !== 'en'; }
   // What is kept of a show: enough for the details, small enough for thousands.
   function lite(m) {
     return { id: m.id, title: m.title, year: m.year, poster: m.poster, backdrop: m.backdrop, backdropHd: m.backdropHd || '', logo: m.logo || '', plot: String(m.plot || '').slice(0, 600), genre: m.genre, rating: m.rating, cert: m.cert || '',
       network: m.network || '', status: m.status || '', cast: String(m.cast || '').split(', ').slice(0, 5).join(', '),
-      seasons: (m.seasons || []).filter(function (x) { return x && x.number > 0; }).length, imdb: m.imdb || '', tmdb: m.tmdb || '' };   // links of a TheTVDB match (skip times)
+      seasons: (m.seasons || []).filter(function (x) { return x && x.number > 0; }).length, imdb: m.imdb || '', tmdb: m.tmdb || '', l: m.requestedLanguage || lang(), pin: m.plotIn || '', lg: 1 };   // links of a TheTVDB match (skip times)
   }
 
   /* ---------- asking ---------- */
@@ -113,19 +119,20 @@ var Series = (function () {
     if (busy || !(queue.length || later.length) || !on() || typeof Media === 'undefined' || !Media.tvByName || Date.now() < paused) return;
     busy = true;
     var job = queue.length ? queue.shift() : later.shift();
-    var ask = job.season != null ? Media.tvSeason(job.id, job.season) : Media.tvByName(job.t, job.y, job.st, job.cc);
+    var ask = job.redo ? Media.movieById(job.redo) : job.season != null ? Media.tvSeason(job.id, job.season) : Media.tvByName(job.t, job.y, job.st, job.cc);
     ask.then(function (r) {
       var m = r && r.metadata;
       if (job.season != null) {
         var eps = {};
-        ((m && m.episodes) || []).forEach(function (e) { if (e && e.number) eps[e.number] = { t: e.title || '', plot: String(e.plot || '').slice(0, 400), still: e.still || '', air: e.airDate || '' }; });
-        seasons[job.k] = { at: Date.now(), eps: eps };
+        ((m && m.episodes) || []).forEach(function (e) { if (e && e.number) eps[e.number] = { t: e.title || '', plot: String(e.plot || '').slice(0, 400), still: e.still || '', air: e.airDate || '', pin: e.plotIn || '' }; });
+        // Nothing in the new language: what was known stays.
+        seasons[job.k] = { at: Date.now(), eps: !Object.keys(eps).length && seasons[job.k] ? seasons[job.k].eps : eps, l: job.l };
       } else {
         // A strong ask (the guide gave a season and episode, or the provider says it's a show) replaces an
         // earlier weak miss.
         // A miss when asking again for an older match's logo keeps the match (now known to have none to add).
         var had = shows[job.k];
-        if (!m && had && had.m) { had.m.logo = had.m.logo || ''; }
+        if (!m && had && had.m) { had.m.logo = had.m.logo || ''; had.m.lg = 1; if (job.l) had.m.l = job.l; }
         else shows[job.k] = { at: Date.now(), s: job.st, m: m ? lite(m) : 0, v: VER };
       }
       save(); changed();
@@ -150,6 +157,8 @@ var Series = (function () {
     if (!ct.t || !norm(ct.t)) return null;
     cc = /^[A-Z]{2}$/.test(cc || '') ? cc : '';
     var k = keyOf(ct.t, y) + (cc ? '|' + cc : ''), hit = shows[k];
+    // Known in another language: asked again by its id, so it stays the same show.
+    if (hit && hit.m && (old(hit.m) || oldLogo(hit.m)) && Media.movieById && !queued[k] && later.length < LATER) { queued[k] = 1; later.push({ k: k, redo: hit.m.id, l: lang(), st: hit.s }); pump(); }
     // A match kept before shows kept their logo art (Up next shows it): used as it is, and asked again in the
     // background for the logo.
     if (hit && hit.m && hit.m.logo === undefined && !queued[k] && later.length < LATER) { queued[k] = 1; later.push({ k: k, t: ct.t, y: y, st: hit.s || strength || 'weak', cc: cc }); pump(); }
@@ -167,9 +176,8 @@ var Series = (function () {
     if (!(s >= 0) || !(n >= 1)) return null;
     if (!ready) return null;
     var k = sh.id + ':' + s, hit = seasons[k];
-    if (hit) return hit.eps[n] || null;
-    want({ k: k, id: sh.id, season: s });
-    return null;
+    if (!hit || old(hit)) want({ k: k, id: sh.id, season: s, l: lang() });
+    return hit && hit.eps[n] || null;
   }
 
   /* ---------- the guide ---------- */

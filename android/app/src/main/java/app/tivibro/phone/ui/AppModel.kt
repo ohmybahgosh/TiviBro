@@ -92,7 +92,10 @@ data class TvUi(
     val setup: Boolean = false,
     /** The TV can be turned off from here.  Android lets no app turn a box off, so there is no Turn off for one. */
     val canOff: Boolean = !tv.box,
-)
+) {
+    /** Turn on in the TV's menu: always while the phone isn't sure it's on, and never when it is. */
+    fun offersOn(): Boolean = tv.canWake() && power != Power.ON
+}
 
 /** A Dropbox sign-in for one TV: [stage] is waiting (the browser is open, [url]), exchanging, ready (pick a folder) or failed ([error]). */
 data class DropboxStep(val tv: String, val stage: String, val error: String? = null, val url: String = "")

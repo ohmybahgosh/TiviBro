@@ -32,10 +32,18 @@ globalThis.fetch = async (url, init = {}) => {
     remoteIds: [{ id: 'tt0087182', sourceName: 'IMDB' }, { id: '841', sourceName: 'TheMovieDB.com' }], trailers: [{ url: 'https://www.youtube.com/watch?v=WHh8dzxTSNw', language: 'eng' }],
     artworks: [{ type: 14, image: ART + 'mp.jpg', thumbnail: ART + 'mp_t.jpg', language: 'eng' }, { type: 15, image: ART + 'mb.jpg', thumbnail: ART + 'mb_t.jpg', language: null }, { type: 25, image: ART + 'ml.png', language: 'eng' }],
     characters: [{ personName: 'Kyle MacLachlan', peopleType: 'Actor', sort: 1 }, { personName: 'David Lynch', peopleType: 'Director' }] });
+  const lm = /\/movies\/20(\d\d)\/extended/.exec(url); if (lm) return reply(Object.assign({ id: 2000 + +lm[1], year: '2001' }, LOGOS[+lm[1]]));
   if (/\/series\/999\/extended/.test(url)) return new Response('{}', { status: 404 });
   if (/\/series\/372264\/episodes\/default\/deu/.test(url)) return reply({ episodes: [{ seasonNumber: 1, number: 1, name: 'Folge 1', overview: 'Eins.', aired: '2022-04-01', image: '/banners/v4/episode/1/s.jpg', runtime: 50 },
     { seasonNumber: 2, number: 1, name: 'Zwei', aired: '2022-12-02' }, { seasonNumber: 0, number: 1, name: 'Extra' }] });
   return new Response('{}', { status: 500 });
+};
+const logoArt = (f, language, score) => ({ type: 25, image: ART + f + '.png', language, score }), named = (o) => ({ nameTranslations: Object.keys(o).map((language) => ({ language, name: o[language] })) });
+const LOGOS = {
+  1: { name: '기생충', originalLanguage: 'kor', translations: named({ fin: 'Loinen', eng: 'Parasite', fra: 'Parasite' }), artworks: [logoArt('ko', 'kor', 9), logoArt('fr', 'fra', 9)] },
+  2: { name: 'Loinen', originalLanguage: 'fin', translations: named({ eng: 'Parasite' }), artworks: [logoArt('en', 'eng', 9), logoArt('none', null, 1)] },
+  3: { name: 'Amélie', originalLanguage: 'fra', translations: named({ fin: 'Amélie', eng: 'Amelie from Montmartre' }), artworks: [logoArt('en', 'eng', 9), logoArt('fr', 'fra', 2)] },
+  4: { name: 'Batman Returns', originalLanguage: 'eng', translations: named({ fin: 'Batman - paluu' }), artworks: [logoArt('en', 'eng', 9), logoArt('none', null, 1)] }
 };
 const env = { TVDB_KEY: KEY }, waits = [], ctx = { waitUntil: (p) => waits.push(p) };
 const get = async (path) => { const r = await worker.fetch(new Request('https://meta.example' + path), env, ctx); await Promise.all(waits.splice(0)); return r; };
@@ -50,13 +58,18 @@ const s = r.show;
 ok('a show in the details shape', s && s.title === 'Slow Horses DE' && s.plot === 'Spione.' && s.genre === 'Thriller' && s.network === 'Apple TV' && s.runtime === '46 min' && s.year === '2022', JSON.stringify(s));
 ok('artwork: your language first, never another host', s.poster === ART + 'posters/d_t.jpg', s.poster);
 ok('a backdrop without words first, with an HD one', s.backdrop === ART + 'backgrounds/p_t.jpg' && s.backdropHd === ART + 'backgrounds/p.jpg', s.backdrop);
-ok('the logo art', s.logo === ART + 'clearlogo/l.png');
+ok('an English logo isn\'t put over a German title, and the poster is a German one', s.logo === '' && s.posterLocal === true);
 ok('cast: actors, featured in order', s.cast === 'Gary Oldman, Jack Lowden', s.cast);
 r = await (await get('/v1/search?q=Dune&type=movie')).json();
 ok('movie search, with its IMDb and TMDB ids', r.results[0].id === '1406' && r.results[0].imdb === 'tt0087182' && r.results[0].tmdb === '841' && r.results[0].director === 'David Lynch', JSON.stringify(r));
 r = await (await get('/v1/movie/1406?lang=en')).json();
 ok('a movie: its art, cast, director, runtime, links and trailer', r.movie.poster === ART + 'mp_t.jpg' && r.movie.backdropHd === ART + 'mb.jpg' && r.movie.logo === ART + 'ml.png' && r.movie.cast === 'Kyle MacLachlan' &&
   r.movie.directors[0] === 'David Lynch' && r.movie.runtime === '137 min' && r.movie.releaseDate === '1984-12-14' && r.movie.imdb === 'tt0087182' && r.movie.tmdb === '841' && r.movie.trailer === 'WHh8dzxTSNw', JSON.stringify(r.movie));
+const logo = async (n) => (await (await get('/v1/movie/' + (2000 + n) + '?lang=fi')).json()).movie.logo.split('/').pop();
+ok('a Korean or French logo isn\'t put over a Finnish title', await logo(1) === '', await logo(1));
+ok('a Finnish film: not its English logo, the one without a language is its own', await logo(2) === 'none.png', await logo(2));
+ok('a French logo that says the title shown, before an English one that doesn\'t', await logo(3) === 'fr.png', await logo(3));
+ok('none that says it: the title is written', await logo(4) === '', await logo(4));
 ok('official seasons, each once', JSON.stringify(s.seasons) === JSON.stringify([{ number: 0 }, { number: 1 }, { number: 2 }]), JSON.stringify(s.seasons));
 r = await (await get('/v1/series/372264/season/1?lang=de')).json();
 ok('a season: only its episodes, stills on TheTVDB\'s host', r.episodes.length === 1 && r.episodes[0].title === 'Folge 1' && r.episodes[0].still === 'https://artworks.thetvdb.com/banners/v4/episode/1/s.jpg', JSON.stringify(r));

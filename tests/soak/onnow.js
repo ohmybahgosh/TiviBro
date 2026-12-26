@@ -78,10 +78,13 @@ function logo(title, [color, font]) {
   await page.waitForTimeout(800);
   await shot('tv-onnow');
   // Along the shelf: to the one without a logo (its title instead).
-  const noLogo = await ev(() => { const r = OnNow.rows[0]; return r.items.findIndex((g) => !g.m.logo); });
+  // The shelf's order can change as details come in, so where it is gets asked again before every press.
+  const noLogo = () => ev(() => OnNow.rows[0].items.findIndex((g) => !g.m.logo));
+  // Once the others' logos are in: one still on its way was taken for the title that has none.
+  await page.waitForFunction(() => OnNow.rows[0].items.filter((g) => !g.m.logo).length <= 1, null, { timeout: 15000 }).catch(() => {});
   // ◀ ▶ until the focus is on it (it may not start on the first: a step above moved along the shelf).
   const at = () => ev(() => [].findIndex.call(document.querySelectorAll('#onStage .on-shelf')[0].querySelectorAll('.on-card'), (x) => x.classList.contains('focus')));
-  if (noLogo > 0) { for (let n = 0, a = await at(); n < 12 && a !== noLogo; n++, a = await at()) await key(a < noLogo ? 'ArrowRight' : 'ArrowLeft', 450); await page.waitForTimeout(500);
+  if (await noLogo() >= 0) { for (let n = 0; n < 14; n++) { const a = await at(), to = await noLogo(); if (a === to) break; await key(a < to ? 'ArrowRight' : 'ArrowLeft', 450); } await page.waitForTimeout(500);
     ok('no title logo: the title in big type', await ev(() => !!document.querySelector('#onInfo h1.on-title') && !document.querySelector('#onInfo img.on-logo')));
     await shot('tv-onnow-title'); }
   // Pictures arriving (a re-draw) keep you where you are, on either shelf.

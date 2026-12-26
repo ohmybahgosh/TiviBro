@@ -61,6 +61,27 @@ let fails = 0;
   await ev(() => { const x = Vod.allItems().filter(y => y.kind === 'movie')[2]; Vod.openItem(x); }); await w(3000);
   s = await state(); ok('Search (or the phone) plays a movie from the Movies home', s.full, s);
   await backOut(); await w(600); s = await state(); ok('and Back lands on Movies (list or home)', !s.full, s);
+  // Up held: it stops on the buttons.  Let go and pressed again it goes round to the last shelf, whose poster has its border.
+  await ev(() => Views.switchTab('movies')); await w(1500);
+  if (!(await state()).home) { await ev(() => UI.press('back')); await w(800); }
+  const edge = () => ev(() => { const h = document.getElementById('vodHome'), a = h.querySelector('.media-tile.sel .media-art'); return { btn: !!h.querySelector('.vh-btn.sel'), ring: !!a && getComputedStyle(a).boxShadow !== 'none' }; });
+  await page.keyboard.down('ArrowDown'); for (let i = 0; i < 25; i++) { await page.keyboard.down('ArrowDown'); await w(35); } await page.keyboard.up('ArrowDown'); await w(500);
+  let eg = await edge(); ok('Down held: the poster it stops on has its border', eg.ring && !eg.btn, eg);
+  // One press of Up from any shelf: that title's own buttons; Down goes back to it, Up again to the shelf above.
+  const spot = () => ev(() => { const t = document.querySelector('#vodHome .media-tile.sel .media-tile-title'); return { shelf: (document.querySelector('#vodHome .media-tile.sel').closest('.media-shelf') || {}).textContent, t: t && t.textContent }; });
+  const deep = await spot();
+  await page.keyboard.press('ArrowUp'); await w(400);
+  eg = await edge(); ok('Up from a shelf further down: its title\'s buttons', eg.btn && (await spot()).shelf === deep.shelf && (await spot()).t === deep.t, [eg, deep.t]);
+  await page.keyboard.press('ArrowDown'); await w(400);
+  eg = await edge(); ok('Down: back on the same title', !eg.btn && eg.ring && (await spot()).shelf === deep.shelf, eg);
+  await page.keyboard.press('ArrowUp'); await w(300); await page.keyboard.press('ArrowUp'); await w(500);
+  eg = await edge(); ok('Up twice: the shelf above', !eg.btn && eg.ring && (await spot()).shelf !== deep.shelf, eg);
+  await page.keyboard.down('ArrowUp'); for (let i = 0; i < 40; i++) { await page.keyboard.down('ArrowUp'); await w(35); } await page.keyboard.up('ArrowUp'); await w(500);
+  eg = await edge(); if (!eg.btn) { await page.keyboard.press('ArrowUp'); await w(400); eg = await edge(); }
+  ok('Up held never goes round past the buttons', eg.btn && !eg.ring, eg);
+  await page.keyboard.down('ArrowUp'); for (let i = 0; i < 10; i++) { await page.keyboard.down('ArrowUp'); await w(35); } await page.keyboard.up('ArrowUp'); await w(500);
+  eg = await edge(); ok('Up from the buttons: the last shelf, with the border back', eg.ring && !eg.btn, eg);
+  await ev(() => { UI.press('back'); }); await w(500); await ev(() => Views.switchTab('live')); await w(500);
   // Discussion #500: a long summary is cut to two lines in the hero; Summary on its buttons shows all of it.
   await ev(() => Views.switchTab('movies')); await w(1500);
   if (!(await state()).home) { await ev(() => UI.press('back')); await w(800); }

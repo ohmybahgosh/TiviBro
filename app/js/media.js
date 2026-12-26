@@ -1309,16 +1309,40 @@ var Media = (function () {
     var q = metaAuth({ kind: 'tv', guide: strength || 'weak', title: title, year: year || '', country: country || '', language: MediaStore.preferences().language }, 'show');
     return ask('metadata', q, 25000).then(function (r) { if (r.error) throw new Error(r.message); return r; });
   }
+  /* Only the title of a provider's movie or show ('series') in the Metadata language (vodtitles.js), and with poster
+     its poster in it: with TMDB one search (and the pictures), no details.  cc: the letters in front of the provider's
+     name ("SE - "), a language to look in too. */
+  function titleIn(kind, title, year, cc, poster) {
+    var show = kind === 'series';
+    if (!metaWho(show ? 'show' : 'movie')) return Promise.reject(new Error('No TMDB token'));
+    var q = metaAuth({ guide: 'strong', brief: true, poster: !!poster, title: title, year: year || '', language: MediaStore.preferences().language }, show ? 'show' : 'movie'), l = /^[A-Z]{2}$/.test(cc || '') ? cc.toLowerCase() : '';
+    if (show) { q.kind = 'tv'; q.country = l && l !== 'en' ? cc : ''; } else q.alts = [l, 'en'].filter(function (x, i, all) { return x && all.indexOf(x) === i; });
+    return ask('metadata', q, 25000).then(function (r) { if (r.error) throw new Error(r.message); return r; });
+  }
   // One season of a show TMDB knows ('tmdb:tv:1399') or TheTVDB does ('tvdb:372264'): { metadata: { episodes: [...] } }.
   function tvSeason(id, season) {
     var token = MediaStore.tmdbToken(), tvdb = /^tvdb:/.test(String(id || ''));
     if (!token && !tvdb) return Promise.reject(new Error('No TMDB token'));
     return ask('metadata', { credential: tvdb ? undefined : token, id: id, season: season, language: MediaStore.preferences().language }, 25000).then(function (r) { if (r.error) throw new Error(r.message); return r; });
   }
+  /* The language details come in changed (Metadata language, or TiviBro's own while it's Automatic): the guide's movies
+     and shows, the provider's (vod.js looks at the language itself) and My media's matches are asked for again in it. */
+  var langNow = '';
+  function languageChanged(quiet) {
+    var l = MediaStore.preferences().language;
+    if (l === langNow) return Promise.resolve();
+    langNow = l;
+    if (typeof MediaMoviePage !== 'undefined' && MediaMoviePage.forget) MediaMoviePage.forget();
+    if (typeof Movies !== 'undefined' && Movies.poke) Movies.poke();
+    if (typeof Series !== 'undefined' && Series.poke) Series.poke();
+    if (quiet) { autoSoon(); return Promise.resolve(); }      // TiviBro's own language changed: no word about each movie
+    return refreshMetadata();
+  }
+  // A movie's details by its id, or a show's ('tmdb:tv:1399', 'tvdb:372264'), from whoever the id is of.
   function movieById(id) {
     var tvdb = /^tvdb:/.test(String(id || ''));
     if (!tvdb && !MediaStore.tmdbToken()) return Promise.reject(new Error('No TMDB token'));
-    return ask('metadata', tvdb ? { id: id, language: MediaStore.preferences().language } : metaAuth({ id: id, language: MediaStore.preferences().language }, 'movie'), 25000).then(function (r) { if (r.error) throw new Error(r.message); return r; });
+    return ask('metadata', { credential: tvdb ? undefined : MediaStore.tmdbToken(), id: id, language: MediaStore.preferences().language }, 25000).then(function (r) { if (r.error) throw new Error(r.message); return r; });
   }
   var tokenVersion = 0;
   function setTmdbToken(value) {
@@ -1411,6 +1435,8 @@ var Media = (function () {
         else if (found && (typeof Store === 'undefined' || !Store.settings || Store.settings.mediaMatchNotice !== false)) U.toast('Movie details and posters added for ' + found + (found === 1 ? ' movie.' : ' movies.'), 5000);
         resolve({ updated: found, missed: missed, failed: failed, error: error || '' });
         if (pendingLanguageRefresh) { pendingLanguageRefresh = false; refreshMetadata().catch(function (e) { U.toast(why(e), 6000); }); }
+        // TiviBro's own language changed meanwhile: autoDetails stood aside for this run, so it goes again.
+        else if (language && language !== MediaStore.preferences().language) autoSoon();
       }
       /* Looks up the next movie of the list on TMDB, then the one after, until the list ends and says how many it
          found. */
@@ -1464,7 +1490,7 @@ var Media = (function () {
   }
   function updatePreferences(next) {
     var result = MediaStore.preferences(next);
-    if (next && next.language) refreshMetadata().catch(function (e) { U.toast('Language saved.  Movie details could not be refreshed: ' + why(e), 6000); });
+    if (next && next.language) languageChanged().catch(function (e) { U.toast('Language saved.  Movie details could not be refreshed: ' + why(e), 6000); });
     if (next && (typeof next.favoritesInLists === 'boolean' || next.showSort || typeof next.showSortReverse === 'boolean' || next.sourceFilter != null)) refreshSeries();
     refresh(); return result;
   }
@@ -1507,6 +1533,8 @@ var Media = (function () {
     // Matched by the other source than the one chosen now (Movie details from): moved, once a week at most on a miss.
     var want = metaWho('movie'), prov = m.metadata && m.metadata.provider;
     if ((prov === 'TheTVDB' && want === 'tmdb') || (prov === 'TMDB' && want === 'tvdb')) return !(m.tmdbMiss && now - m.tmdbMiss < WEEK);
+    // Matched in another language than details come in now (Metadata language).
+    if ((prov === 'TMDB' || prov === 'TheTVDB') && (m.metadata.requestedLanguage || m.metadata.language || 'en') !== MediaStore.preferences().language) return true;
     return !m.metadata || (!m.metadata.poster && m.metadata.provider !== 'TMDB') || (m.metadata.provider === 'TMDB' && /^tmdb:[0-9]+$/.test(m.metadata.id || '') && (m.metadata.v || 1) < 2);
   }
   function autoDetails() {
@@ -2053,7 +2081,7 @@ var Media = (function () {
     return true;
   }
   function playNow(m) { if (m.kind === 'show') return play(m, 'next'); play(m, false); }
-  function restore() { UI.setHandler(keys);refreshSeries(); if (shelves.length) drawShelves(); hints(); }
+  function restore() { UI.pageKeys(keys); refreshSeries(); if (shelves.length) drawShelves(); hints(); }
   function build() {
     /* The backdrop as on the Plex tab (plexart.js): sharp top right, blurred across the screen, a shade for the words,
        cross-fading from title to title.  TMDB's picture is the address; the blurred one is its small size. */
@@ -2124,7 +2152,7 @@ var Media = (function () {
     quickMarkMovie: quickMarkMovie, movieCard: movieCard,
     reviewCount: function () { return reviewCards.length; },      // how many need a look (the show options offer Needs review)
     refreshShows:refreshSeries, playNow: function (m) { playNow(m); }, markMovie: markMovie, foundText: foundText, discover: discover, addServer: addServer, sourceDetailsNow: sourceDetailsNow, isScanning: function (id) { return !!scanning[id]; }, changeSourceMode:changeSourceMode, pauseScans:function(){Object.keys(scanning).forEach(function(id){pausedScans[id]=true;ask('scan/control',{sourceId:id},15000).catch(function(){});});}, leave: function () { playToken++; stopped(); visitEnd(); if (typeof MediaMoviePage !== 'undefined' && MediaMoviePage.quiet) MediaMoviePage.quiet(); if (typeof MediaSeries !== 'undefined') MediaSeries.leave(); }, scanSource: scanSource, open: open, stopped: stopped, checkpoint: checkpoint, ended: ended, rescan: rescan, addAddress: addAddress, addDropbox: addDropbox, dropboxFolders: dropboxFolders, addGdrive: addGdrive, gdrivePlaces: gdrivePlaces, addSmb: addSmb, smbDiscover: smbDiscover, smbSaved: smbSaved, smbLoginOf: smbLoginOf, setLogin: setLogin, changeLogin: changeLogin, smbShares: smbShares, smbFolders: smbFolders, smbAddress: smbAddress, gdriveFolders: gdriveFolders, gdriveKey: gdriveKey, signOut: signOut,
-    rescanAll: rescanAll, newMedia: newMedia, newMediaSoon: newMediaSoon, guideLookup: guideLookup, movieById: movieById, tvByName: tvByName, tvSeason: tvSeason, tvdbOn: tvdbOn, metaWho: metaWho, metaAuth: metaAuth, metaPref: metaPref, sourcesChanged: sourcesChanged, idsOfMeta: idsOfMeta, autoDetails: autoDetails, autoSoon: autoSoon, testTmdbToken: testTmdbToken, fetchMissingDetails: fetchMissingDetails, setTmdbToken: setTmdbToken, updatePreferences: updatePreferences, libraryStats: libraryStats, removeLibrary: removeLibrary,
+    rescanAll: rescanAll, newMedia: newMedia, newMediaSoon: newMediaSoon, guideLookup: guideLookup, movieById: movieById, languageChanged: languageChanged, tvByName: tvByName, titleOf: titleIn, tvSeason: tvSeason, tvdbOn: tvdbOn, metaWho: metaWho, metaAuth: metaAuth, metaPref: metaPref, sourcesChanged: sourcesChanged, idsOfMeta: idsOfMeta, autoDetails: autoDetails, autoSoon: autoSoon, testTmdbToken: testTmdbToken, fetchMissingDetails: fetchMissingDetails, setTmdbToken: setTmdbToken, updatePreferences: updatePreferences, libraryStats: libraryStats, removeLibrary: removeLibrary,
     // The web editor's Fix match: search TMDB by a typed title, then save the one picked.
     searchDetails: function (title) { if (!metaWho('movie')) return Promise.reject(new Error('Add a TMDB API token first.')); return metadataRequest({ title: String(title || '').slice(0, 200) }).then(function (r) { return (r.matches || []).slice(0, 10).map(function (x) { return { id: x.id, title: x.title, year: x.year || '' }; }); }); },
     applyDetails: function (movieId, tmdbId) { return metadataRequest({ id: tmdbId }).then(function (r) { if (!r.metadata) throw new Error('TMDB has no details for that.'); return MediaStore.setMetadata(movieId, r.metadata); }).then(function () { refresh(); }); }, findDetails: findDetails, excludeMovie: excludeMovie, includeMovie: includeMovie, libraryDetails: function (id) { var s = MediaStore.source(id); if (s) sourceDetails(s); }, lookUpWaiting: function (id) { if (needToken()) return; if (fetchingDetails) return U.toast('Movie details are already being fetched.'); MediaStore.load().then(function () { var list = MediaStore.movies(id).filter(function (m) { return !(m.metadata && m.metadata.id) && !m.tmdbMiss; }); if (!list.length) return U.toast('Every movie here has been looked up.', 4000); return fetchDetails(list, MediaStore.preferences().language); }).catch(function (e) { U.toast(why(e), 6000); }); }, detailsLabel: detailsLabel, arrangeShelves: function (sec) { arrangeMenu(null, sec || 'home'); }, shelfSource: function (sec) { return shelfSource(sec || ''); }, bothKinds: function () { var h = has(); return !!(h.movies && h.shows); }, busyText: busyText, setBusy: setBusy,

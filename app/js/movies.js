@@ -72,12 +72,36 @@ var Movies = (function () {
     }, 5000);
   }
 
+  /* Answers kept in another language than the one wanted now (Settings > Movies and shows > Metadata language, or
+     TiviBro's own changed): shown as they are, and asked for again by their id in the background, a few at a time.
+     Answers from before the language was kept (no l) are English, and a logo from before it had to say the title shown
+     (no lg) may be an English one over a Finnish title. */
+  function lang() { return MediaStore.preferences().language || 'en'; }
+  var redo = [], redoing = {};
+  function relang(m) {
+    if (!m || ((m.l || 'en') === lang() && !(m.logo && !m.lg && lang() !== 'en')) || !Media.movieById) return;
+    var k = m.id + '|' + lang();
+    if (redoing[k] || redo.length >= 200) return;
+    redoing[k] = 1; redo.push(m.id); setTimeout(pump, 0);
+  }
+  // One of them: every answer that is this movie gets the new details, in place (the lists hold the same objects).
+  function again(id) {
+    var l = lang();
+    return Media.movieById(id).then(function (r) {
+      var x = r && r.metadata; if (!x) return;
+      var n = lite(x); n.id = id; n.l = l;
+      Object.keys(cache).forEach(function (k) { var m = cache[k] && cache[k].m; if (m && m.id === id) Object.keys(n).forEach(function (f) { m[f] = n[f]; }); });
+      ver++; save(); soon();
+    }, function () { delete redoing[id + '|' + l]; });
+  }
+
   // The movie a programme is, from what is already known (no lookup): its details, or null.
   function of(c, p) {
     if (!p || !p.t || !on()) return null;
     if (p._mvv === ver) return p._mv;
     var hit = cache[keyOf(p)], m = hit && hit.m && (p.mv || p.e - p.s >= 75 * 60000) ? hit.m : null;
     p._mvv = ver; p._mv = m;
+    relang(m);
     return m;
   }
 
@@ -98,7 +122,7 @@ var Movies = (function () {
         var st = strength(c, p, gname[c.g]); if (!st) return;
         var key = keyOf(p), hit = cache[key];
         if (hit && (hit.m || hit.s === 'strong' || st === 'weak')) {
-          if (hit.m && (p.mv || p.e - p.s >= 75 * 60000)) fresh.push({ c: c, p: p, m: hit.m });
+          if (hit.m && (p.mv || p.e - p.s >= 75 * 60000)) { fresh.push({ c: c, p: p, m: hit.m }); relang(hit.m); }
           return;
         }
         if (!queued[key]) {
@@ -117,18 +141,19 @@ var Movies = (function () {
   }
   /* The languages a channel's titles may be in, besides the one details come in (discussion #36: a guide with local
      titles, "Le Parrain", and English details matched nearly nothing): the country its name starts with ("|FR|",
-     "FR:", "DE -"), then the TV's own menu language.  The helper tries them in turn when the first finds no match. */
+     "FR:", "DE -"), then the TV's own menu language, then English (most guides, when details come in another).  The helper tries them in turn when the first finds no match. */
   var CC_LANG = { FR: 'fr', BE: 'fr', CH: 'de', DE: 'de', AT: 'de', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', LAT: 'es', IT: 'it', NL: 'nl',
     PT: 'pt', BR: 'pt', PL: 'pl', TR: 'tr', RU: 'ru', UA: 'uk', FI: 'fi', HR: 'hr', RS: 'hr', BA: 'hr', IN: 'hi', AE: 'ar', SA: 'ar', EG: 'ar', MA: 'ar', DZ: 'ar', TN: 'ar' };
   function altLangs(c) {
     var out = [], own = String((MediaStore.preferences() || {}).language || 'en').slice(0, 2);
     var m = /^\s*[|\[(]?\s*([A-Za-z]{2,3})\s*[|\]):\-]/.exec((c && c.n) || ''), cc = m ? m[1].toUpperCase() : '';
-    [CC_LANG[cc], String(navigator.language || '').slice(0, 2).toLowerCase()].forEach(function (l) { if (l && l !== own && out.indexOf(l) < 0) out.push(l); });
+    [CC_LANG[cc], String(navigator.language || '').slice(0, 2).toLowerCase(), 'en'].forEach(function (l) { if (l && l !== own && out.indexOf(l) < 0) out.push(l); });
     return out;
   }
   function pump() {
-    if (busy || !queue.length || !on() || typeof Media === 'undefined' || !Media.guideLookup) return;
+    if (busy || !(queue.length || redo.length) || !on() || typeof Media === 'undefined' || !Media.guideLookup) return;
     busy = true;
+    if (!queue.length) { again(redo.shift()).then(function () { busy = false; setTimeout(pump, GAP); }); return; }
     var w = queue.shift();
     var d = w.c && Epg.desc ? Epg.desc(w.c, w.p) : '';
     Media.guideLookup(w.t, w.y, w.st, d, altLangs(w.c)).then(function (r) {
@@ -176,7 +201,7 @@ var Movies = (function () {
   }
   function channels() { return list().map(function (x) { return x.c; }); }
   // What is kept of a movie: the details shown, the summary cut to what the guide's panel shows.
-  function lite(m) { return { id: m.id, title: m.title, year: m.year, poster: m.poster, backdrop: m.backdrop, backdropHd: m.backdropHd || '', logo: m.logo || '', plot: String(m.plot || '').slice(0, 600), genre: m.genre, runtime: m.runtime, rating: m.rating, cert: m.cert || '' }; }
+  function lite(m) { return { id: m.id, title: m.title, year: m.year, poster: m.poster, backdrop: m.backdrop, backdropHd: m.backdropHd || '', logo: m.logo || '', plot: String(m.plot || '').slice(0, 600), genre: m.genre, runtime: m.runtime, rating: m.rating, cert: m.cert || '', o: m.originalTitle || '', l: m.requestedLanguage || lang(), lg: 1 }; }
   /* At most MAX answers, the oldest going first; fewer on a TV short of memory (1 GB, or TiviBro closed while
      playing lately), where every MB counts. */
   function cap() { return window.Player && Player.memSafe ? MAX_LOW : MAX; }
@@ -233,8 +258,8 @@ var Movies = (function () {
     filling[m.id] = 1;
     Media.movieById(m.id).then(function (r) {
       var x = r && r.metadata; if (!x) return;
-      Object.keys(cache).forEach(function (k) { var e = cache[k]; if (e && e.m && e.m.id === m.id) { e.m.logo = x.logo || ''; e.m.backdropHd = x.backdropHd || ''; } });
-      m.logo = x.logo || ''; m.backdropHd = x.backdropHd || '';
+      Object.keys(cache).forEach(function (k) { var e = cache[k]; if (e && e.m && e.m.id === m.id) { e.m.logo = x.logo || ''; e.m.lg = 1; e.m.backdropHd = x.backdropHd || ''; } });
+      m.logo = x.logo || ''; m.lg = 1; m.backdropHd = x.backdropHd || '';
       ver++; save(); if (cb) cb();
     }, function () {});
   }
@@ -265,7 +290,7 @@ var Movies = (function () {
     queue.unshift({ key: key, t: ct.t, y: p.y || ct.y, st: st, c: c, p: p, rank: 0, done: done });
     pump();
   }
-  function poke() { ver++; lastSig = ''; if (on()) scan(); else { found = []; changed(); } if (typeof Views !== 'undefined' && Views.buildTabs) Views.buildTabs(); }
+  function poke() { ver++; redo = []; redoing = {}; lastSig = ''; if (on()) scan(); else { found = []; changed(); } if (typeof Views !== 'undefined' && Views.buildTabs) Views.buildTabs(); }
 
   // Forget every answer (the tests start from nothing; a different token or language could use it too).
   function reset() { cache = {}; loaded = Promise.resolve(); found = []; ver++; if (Store.bigSet) Store.bigSet(KEY, {}); }

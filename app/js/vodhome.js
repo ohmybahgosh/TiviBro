@@ -70,7 +70,9 @@ var VodHome = (function () {
     var extra = added().filter(function (key) { return stale || !tmdb.lists[key + ':' + tk]; });
     if (busy[k] || !token() || !Media.request || (!stale && !extra.length)) return;
     busy[k] = true;
-    var jobs = [], got = {}, lang = MediaStore.preferences().language;
+    var jobs = [], got = {}, pr = MediaStore.preferences(),
+      // Only names to find the provider's titles by: in English, as most providers list them, unless a language is chosen.
+      lang = pr.languageSet === 'auto' ? 'en' : pr.language;
     function one(name, q) { q.credential = token(); q.language = lang; return Media.request('metadata', q, 45000).then(function (r) { if (r && r.items) got[name] = r.items.map(function (x) { return { t: x.t, o: x.o, y: x.y }; }); }, function () {}); }
     if (stale) listsFor().forEach(function (l) { jobs.push(function () { return one(l.list + ':' + tk, { list: l.list, kind: tk }); }); });
     extra.forEach(function (key) {
@@ -261,7 +263,8 @@ var VodHome = (function () {
       (function (job) {
         var done = false;
         function fin(bad) { if (done) return; done = true; imgBusy--; job.img.onload = job.img.onerror = null; if (bad && job.img.parentNode) job.img.parentNode.removeChild(job.img); pump(); }
-        job.img.onload = function () { fin(false); }; job.img.onerror = function () { var im = job.img; if (Net.retryImage(im, true)) { fin(false); im.onload = null; im.onerror = function () { if (!Net.retryImage(im, true) && im.parentNode) { im.parentNode.removeChild(im); fill(job.it); } }; } else { fin(true); fill(job.it); } };
+        function gone() { if (!VodTitles.failed(job.url, job.it, kind)) fill(job.it); }
+        job.img.onload = function () { fin(false); }; job.img.onerror = function () { var im = job.img; if (Net.retryImage(im, true)) { fin(false); im.onload = null; im.onerror = function () { if (!Net.retryImage(im, true) && im.parentNode) { im.parentNode.removeChild(im); gone(); } }; } else { fin(true); gone(); } };
         job.img.src = job.url;
       })(q);
     }
@@ -270,6 +273,13 @@ var VodHome = (function () {
      A poster found redraws what's on screen, once for a screenful. */
   var fillT = null;
   function fill(it) { if (it && typeof ArtFill !== 'undefined') ArtFill.want(it, kind); }
+  // A title or poster in the viewer's language came in (vodtitles.js): the same, and the one you're on at the top.
+  if (typeof VodTitles !== 'undefined') VodTitles.onChange(function (k) {
+    if (!open_ || k !== kind) return;
+    if (mode === 'wall') { if (wall) { drawWall(); wallHead(true); } } else { draw(); hero(true); }
+  });
+  // A show's details came in (series.js; vod.js tells it): the summary and pictures of the one you're on.
+  function details() { if (open_ && kind === 'series') { if (mode === 'wall') wallHead(true); else hero(true); } }
   if (typeof ArtFill !== 'undefined') ArtFill.onChange(function (k) {
     if (!open_ || k !== kind) return;
     clearTimeout(fillT);
@@ -284,13 +294,13 @@ var VodHome = (function () {
   /* One poster.  mixed: the shelf mixes categories, so with Category under each poster on (discussion #144) the
      title's category joins its year and rating. */
   function fillTile(t, it, mixed, rank) {
-    var k = A.key(it) + '|' + (it.cover || '');
+    var nm = VodTitles.shown(it, kind), cv = VodTitles.cover(it, kind), k = A.key(it) + '|' + cv + '|' + nm;
     if (t.key !== k) {
       t.key = k; t.art.innerHTML = ''; t.art.appendChild(t.bar); t.art.appendChild(t.tag);
-      t.art.appendChild(U.el('span', 'media-monogram', String(it.name || '?').slice(0, 1).toUpperCase()));
-      if (!it.cover) fill(it);
-      if (it.cover) { var img = U.el('img', 'media-cover wait'); img.alt = ''; img.decoding = 'async'; img.addEventListener('load', function () { this.classList.remove('wait'); }); t.art.appendChild(img); imgs.push({ it: it, img: img, url: it.cover }); }
-      t.name.textContent = it.name;
+      t.art.appendChild(U.el('span', 'media-monogram', String(nm || '?').slice(0, 1).toUpperCase()));
+      if (!cv) fill(it);
+      if (cv) { var img = U.el('img', 'media-cover wait'); img.alt = ''; img.decoding = 'async'; img.addEventListener('load', function () { this.classList.remove('wait'); }); t.art.appendChild(img); imgs.push({ it: it, img: img, url: cv }); }
+      t.name.textContent = nm;
     }
     var p = A.progress(it);
     t.fill.style.width = p + '%'; t.bar.classList.toggle('hidden', !p);
@@ -299,7 +309,7 @@ var VodHome = (function () {
     // A Top 10 shelf: the title's place on the chart, where 4K would go.
     t.tag.textContent = rank ? '#' + rank : it.q === '4K' ? '4K' : '';
     t.mark.textContent = A.isMine(it) ? '★' : A.isWatched(it) ? '✓' : '';
-    t.el.setAttribute('aria-label', it.name);
+    t.el.setAttribute('aria-label', nm);
   }
   function makeShelf() {
     var el = U.el('section', 'media-shelf'), head = U.el('div', 'media-shelf-title'), h = U.el('h2'), sub = U.el('span', 'media-shelf-count'), track = U.el('div', 'media-track'), pool = [];
@@ -367,9 +377,13 @@ var VodHome = (function () {
       bdImg.src = wrap(u);
     }, 160);
   }
+  /* Draws the home's top: the focused title's backdrop, logo or name, facts, summary, where you stopped or the cast, and
+     its buttons.  quick: moving along a shelf, so nothing is asked for yet. */
   function hero(quick) {
     var it = current(), box = $('vodHomeInfo'), s = mode === 'wall' ? wall : shelves[at];
     if (mode === 'wall') return;
+    // Here, where every move ends up: with the mark left on, no poster has a border (app.css).
+    $('vodHome').classList.toggle('hero-on', heroAt >= 0);
     box.innerHTML = '';
     if (!it) { backdrop(''); box.appendChild(U.el('h1', 'media-title', kind === 'series' ? T('Shows') : T('Movies'))); box.appendChild(U.el('p', 'media-summary', A.data() ? T('Nothing to show yet.  Green opens All categories.') : (A.loading && A.loading()) || T('Loading…'))); return; }
     var d = A.details(it, quick ? null : function (x) { if (current() === it) hero(true); }) || {};
@@ -378,12 +392,13 @@ var VodHome = (function () {
     // category up top beside the shelf's name, where it's seen (discussion #60: "on Home the category is not shown").
     var cn = A.catName(it);
     if (s) box.appendChild(U.el('div', 'media-kicker', (s.cat ? s.title : T(s.title)) + (cn && !s.cat ? '  ·  ' + cn : '')));
-    if (d.logo) { var lg = U.el('img', 'media-logo'); lg.alt = it.name; lg.onerror = function () { if (lg.parentNode) { lg.parentNode.insertBefore(U.el('h1', 'media-title', it.name), lg); lg.parentNode.removeChild(lg); } }; lg.src = wrap(d.logo); box.appendChild(lg); }
-    else box.appendChild(U.el('h1', 'media-title', it.name));
+    if (d.logo) { var lg = U.el('img', 'media-logo'); lg.alt = VodTitles.of(it, kind); lg.onerror = function () { if (lg.parentNode) { lg.parentNode.insertBefore(U.el('h1', 'media-title', VodTitles.of(it, kind)), lg); lg.parentNode.removeChild(lg); } }; lg.src = wrap(d.logo); box.appendChild(lg); }
+    else box.appendChild(U.el('h1', 'media-title', VodTitles.of(it, kind)));
     box.appendChild(U.el('div', 'media-facts', [d.year || yearOf(it), d.dur, d.genre, A.stars(it) || (d.rating ? '★ ' + d.rating : ''), d.media, it.lang, s && !s.cat ? '' : cn].filter(Boolean).join('   ·   ')));
     if (d.plot) box.appendChild(U.el('p', 'media-summary', d.plot));
     var line = A.where(it) || [d.cast ? T('Cast: {x}', { x: d.cast }) : '', d.director ? T('Director: {x}', { x: d.director }) : ''].filter(Boolean).join('   ·   ');
     if (line) box.appendChild(U.el('div', 'media-caption', line));
+    var credit = U.tvdbCredit ? U.tvdbCredit(d.from) : null; if (credit) box.appendChild(credit);
     heroButtons(box, it);
   }
   /* The hero's buttons: Play (Open for a show), Trailer when it has one, More (its options).  ▲ from the first
@@ -396,7 +411,7 @@ var VodHome = (function () {
     if (t) out.push({ id: 'trailer', label: T('Trailer'), run: function () { A.playTrailer(t); } });
     /* The whole summary (discussion #500): the hero shows two lines of it, cut off mid-sentence for a long one. */
     var d = A.details(it, null) || {};
-    if (d.plot && d.plot.length > 140) out.push({ id: 'summary', label: T('Summary'), run: function () { UI.panel(RAW(it.name), U.el('p', 'panel-text pscroll', d.plot), [{ label: 'Close' }]); } });
+    if (d.plot && d.plot.length > 140) out.push({ id: 'summary', label: T('Summary'), run: function () { UI.panel(RAW(VodTitles.of(it, kind)), U.el('p', 'panel-text pscroll', d.plot), [{ label: 'Close' }]); } });
     out.push({ id: 'more', label: T('More'), run: function () { A.menu(it); } });
     /* A remote with no colour buttons (a Fire TV's, #36): what Green, Red and Blue do here, as buttons, so the
        categories, the home's options and Settings can still be reached. */
@@ -426,9 +441,14 @@ var VodHome = (function () {
     else if (a === 'right') heroAt = Math.min(list.length - 1, heroAt + 1);
     else if (a === 'ok') { var b = list[heroAt]; if (b) b.run(); return; }
     else if (a === 'down' || a === 'back') heroAt = -1;
-    else if (a === 'up') { heroAt = -1; if (shelves.length > 2) at = shelves.length - 1; draw(); return; }
+    // On to the shelf above; from the first shelf round to the last, but not while held down.
+    else if (a === 'up') {
+      if (at > 0) at--;
+      else if (UI.repeating) return;
+      else if (shelves.length > 2) at = shelves.length - 1;
+      heroAt = -1; draw(); return;
+    }
     else return;
-    $('vodHome').classList.toggle('hero-on', heroAt >= 0);
     hero(true); hints();
   }
 
@@ -471,7 +491,7 @@ var VodHome = (function () {
     head.appendChild(U.el('div', 'media-kicker', (kind === 'series' ? T('Shows') : T('Movies')) + '  ›  ' + (wall.cat ? wall.title : T(wall.title)) + '  ·  ' + T(count(wall.items.length, '1 ' + word(), '{n} ' + word() + 's')) + (wall.id.indexOf('tmdb:') && wall.id.indexOf('holiday:') && wall.id !== 'recent' && wall.id !== 'continue' ? '  ·  ' + T(sortName()) : '') + (wcn ? '  ·  ' + wcn : '')));
     if (!it) { head.appendChild(U.el('h1', 'media-title', wall.cat ? wall.title : T(wall.title))); return; }
     var d = A.details(it, quick ? null : function () { if (mode === 'wall' && wall && wall.items[wallAt] === it) wallHead(true); }) || {};
-    head.appendChild(U.el('h1', 'media-title', it.name));
+    head.appendChild(U.el('h1', 'media-title', VodTitles.of(it, kind)));
     var facts = [d.year || yearOf(it), d.dur, d.genre, A.stars(it) || (d.rating ? '★ ' + d.rating : ''), d.media].filter(Boolean).join('   ·   ');
     if (facts) head.appendChild(U.el('div', 'media-facts', facts));
     if (d.plot) head.appendChild(U.el('p', 'media-summary vod-wall-plot', d.plot));
@@ -596,7 +616,7 @@ var VodHome = (function () {
   function ok() { var it = current(); if (it) A.open(it); }
   function hints() {
     if (!open_ || UI.modalOpen) return;
-    if (heroAt >= 0 && mode !== 'wall') { UI.hints([['', 'OK  choose'], ['', '◀ ▶  move'], ['', '▼  shelves', 'down'], ['', '▲  last shelf', 'up']]); return; }
+    if (heroAt >= 0 && mode !== 'wall') { UI.hints([['', 'OK  choose'], ['', '◀ ▶  move'], ['', '▼  shelves', 'down'], at > 0 ? ['', '▲  shelf above', 'up'] : ['', '▲  last shelf', 'up']]); return; }
     var list = [['', kind === 'series' ? 'OK  open' : 'OK  play'], ['', 'Hold OK  options', 'hold'], ['', mode === 'wall' ? (wall && wall.back ? 'Back  categories' : 'Back  shelves') : 'Back  menu', 'back'], ['red', 'Order and shelves'], ['green', 'All categories'], ['yellow', 'Search'], ['blue', 'Settings']];
     // A colour button changed under Settings > Remote and buttons says what it does now.
     UI.hints(typeof Keymap !== 'undefined' && Keymap.hintsFor ? Keymap.hintsFor('vodhome', list) : list);
@@ -635,7 +655,11 @@ var VodHome = (function () {
     // Back from further down or along: the first shelf's start first; from there, the menu.
     if (a === 'back' && (at > 0 || i > 0)) { at = 0; if (shelves[0]) pos[shelves[0].id] = 0; draw(); }
     else if (a === 'back' || (a === 'left' && i === 0)) Views.tabBar(restore);
-    else if (a === 'up') { if (at > 0) { at--; draw(); } else if (!UI.repeating && current()) { heroAt = 0; $('vodHome').classList.add('hero-on'); hero(true); hints(); } }
+    else if (a === 'up') {
+      // The title's buttons are right above its shelf, whichever shelf it is.  Held down, ▲ runs past them.
+      if (!UI.repeating && current()) { heroAt = 0; hero(true); hints(); }
+      else if (at > 0) { at--; draw(); }
+    }
     else if (a === 'down') { if (at < shelves.length - 1) { at++; draw(); } else if (!UI.repeating && shelves.length > 2) { at = 0; draw(); } }
     else if (s && (a === 'left' || a === 'right' || a === 'chup' || a === 'chdown')) {
       var j = i + (a === 'left' ? -1 : a === 'right' ? 1 : a === 'chup' ? -6 : 6);
@@ -644,9 +668,9 @@ var VodHome = (function () {
     }
     return true;
   }
-  function restore() { handler(); if (mode === 'wall') drawWall(); else draw(); }
+  function restore() { if (!open_ && A.restore) { A.restore(); return; } handler(); if (mode === 'wall') drawWall(); else draw(); }
   // The home's keys, and its buttons from Settings > Remote and buttons (keymap.js "vodhome", read for held buttons too).
-  function handler() { UI.setHandler(keys); if (typeof Keymap !== 'undefined') Keymap.setContext('vodhome'); }
+  function handler() { UI.pageKeys(keys, 'vodhome'); }
 
   /* ---------- open, leave ---------- */
   function setup() {
@@ -700,5 +724,5 @@ var VodHome = (function () {
     var t = tmdb.lists['top10:' + region()] || {};
     return { date: t.date || '', charts: t.charts || [] };
   }
-  return { shelfSource: shelfSource, topSource: topSource, top10: top10, show: show, wallOf: wallOf, wallGrow: wallGrow, hide: hide, arrange: arrange, on: on, changed: changed, restore: restore, pin: pin, get open() { return open_; }, _test: { norm: norm, matched: matched, build: build, set lists(v) { tmdb.lists = v; } } };
+  return { shelfSource: shelfSource, topSource: topSource, top10: top10, show: show, details: details, wallOf: wallOf, wallGrow: wallGrow, hide: hide, arrange: arrange, on: on, changed: changed, restore: restore, pin: pin, get open() { return open_; }, _test: { norm: norm, matched: matched, build: build, set lists(v) { tmdb.lists = v; } } };
 })();

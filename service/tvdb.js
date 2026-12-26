@@ -14,12 +14,12 @@
 'use strict';
 var https = require('https');
 var BASE = 'https://tivibro-meta.theboxmod.workers.dev';
-var LANGS = ['en', 'de', 'es', 'fr', 'pt', 'ru', 'it', 'tr', 'pl', 'nl'];
+var LANGS = ['en', 'de', 'es', 'fr', 'pt', 'ru', 'it', 'tr', 'pl', 'nl', 'ar', 'hi', 'hr', 'uk', 'fi'];
 // A channel's country as TheTVDB writes it (three letters).
 var CC3 = { US: 'usa', GB: 'gbr', UK: 'gbr', CA: 'can', AU: 'aus', NZ: 'nzl', IE: 'irl', IN: 'ind', DE: 'deu', AT: 'aut', CH: 'che', FR: 'fra', ES: 'esp', MX: 'mex', AR: 'arg',
   IT: 'ita', NL: 'nld', BE: 'bel', PT: 'prt', BR: 'bra', PL: 'pol', RU: 'rus', TR: 'tur', SE: 'swe', NO: 'nor', DK: 'dnk', FI: 'fin', JP: 'jpn', KR: 'kor', ZA: 'zaf' };
 // TheTVDB's language of a show, as TiviBro's details write it (Audio language: Original, player.js).
-var LANG2 = { eng: 'en', deu: 'de', fra: 'fr', spa: 'es', ita: 'it', por: 'pt', rus: 'ru', jpn: 'ja', kor: 'ko', tur: 'tr', pol: 'pl', nld: 'nl', swe: 'sv', dan: 'da', nor: 'no', fin: 'fi', zho: 'zh', hin: 'hi' };
+var LANG2 = { eng: 'en', deu: 'de', fra: 'fr', spa: 'es', ita: 'it', por: 'pt', rus: 'ru', jpn: 'ja', kor: 'ko', tur: 'tr', pol: 'pl', nld: 'nl', swe: 'sv', dan: 'da', nor: 'no', fin: 'fi', zho: 'zh', hin: 'hi', ara: 'ar', hrv: 'hr', ukr: 'uk' };
 
 function str(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
 // One GET from the relay: its JSON, or an error a person can read.
@@ -44,10 +44,11 @@ var cached = require('./media-metadata-cache').create(function (url, headers, cb
 function ask(path, cb) { return cached(BASE + path, {}, cb); }
 
 /* ---------- matching a name ---------- */
-var FOLD = { 'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'ç': 'c', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', 'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', 'ñ': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o', 'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', 'ý': 'y', 'ś': 's', 'ł': 'l', 'ż': 'z', 'ź': 'z', 'ń': 'n', 'ę': 'e', 'ą': 'a', 'ć': 'c', 'ß': 'ss' };
-// A name for comparing: lower case, accents folded, without "The" in front, "&" read as "and", letters and digits only.
+var letter = require('./letters'), FOLD = { 'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'ç': 'c', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', 'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', 'ñ': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o', 'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', 'ý': 'y', 'ś': 's', 'ł': 'l', 'ż': 'z', 'ź': 'z', 'ń': 'n', 'ę': 'e', 'ą': 'a', 'ć': 'c', 'ß': 'ss' };
+// A name for comparing: lower case, accents folded, without "The" in front, "&" read as "and", letters
+// (other scripts' too, letters.js) and digits only.
 function key(v) {
-  return str(v, 200).toLowerCase().replace(/&/g, ' and ').replace(/^\s*the\s+/, '').replace(/[^\x00-\x7f]/g, function (ch) { return FOLD[ch] || ''; }).replace(/[^a-z0-9]/g, '');
+  return str(v, 200).toLowerCase().replace(/&/g, ' and ').replace(/^\s*the\s+/, '').replace(/[^\x00-\x7f]/g, function (ch) { return FOLD[ch] || letter(ch); }).replace(/[^a-z0-9\u0080-\uffff]/g, '');
 }
 // TheTVDB writes a show's country or year after its name when several share it: "The Office (US)", "Shameless (2011)".
 function bare(v) { return str(v, 200).replace(/\s*\((?:[A-Z]{2,3}|(?:19|20)\d\d)\)\s*$/, ''); }
@@ -80,10 +81,10 @@ function choose(results, name, year, cc3, strong) {
 }
 
 /* ---------- the answers, in media-metadata.js's shape ---------- */
-// What shows and movies share.  imdb and tmdb: the same title elsewhere (skip times, subtitles); trailer: a YouTube id.
+// What shows and movies share.  plotIn, posterIn: the language when the relay says the summary, the poster is in it, else '' (vod.js, vodtitles.js).  imdb and tmdb: the same title elsewhere (skip times, subtitles); trailer: a YouTube id.
 function base(s, language, kind, id) {
-  return { provider: 'TheTVDB', id: id, kind: kind, language: language, title: bare(s.title) || str(s.title, 200), originalTitle: str(s.originalTitle, 200), plot: str(s.plot, 5000),
-    genre: str(s.genre, 300), year: str(s.year, 4), releaseDate: str(s.releaseDate, 10), runtime: str(s.runtime, 20), poster: str(s.poster, 500), backdrop: str(s.backdrop, 500),
+  return { provider: 'TheTVDB', id: id, kind: kind, language: language, title: bare(s.title) || str(s.title, 200), originalTitle: str(s.originalTitle, 200), plot: str(s.plot, 5000), plotIn: s.plotLocal === true ? language : '',
+    genre: str(s.genre, 300), year: str(s.year, 4), releaseDate: str(s.releaseDate, 10), runtime: str(s.runtime, 20), poster: str(s.poster, 500), posterIn: s.posterLocal === true ? language : '', backdrop: str(s.backdrop, 500),
     backdropHd: str(s.backdropHd, 500), logo: str(s.logo, 500), rating: '', cast: str(s.cast, 600), originalLanguage: LANG2[s.originalLanguage] || '',
     directors: (s.directors || []).slice(0, 3).map(function (d) { return str(d, 100); }), imdb: /^tt[0-9]{5,10}$/.test(s.imdb || '') ? s.imdb : '',
     tmdb: /^[1-9][0-9]{0,9}$/.test(s.tmdb || '') ? s.tmdb : '', trailer: /^[A-Za-z0-9_-]{11}$/.test(s.trailer || '') ? s.trailer : '', fallbackFields: [], v: 2 };
@@ -97,7 +98,7 @@ function show(s, language) {
 function movie(s, language) { return base(s, language, 'movie', 'tvdb:movie:' + s.id); }
 function season(id, n, list, language) {
   return { provider: 'TheTVDB', id: 'tvdb:' + id + ':season:' + n, kind: 'season', language: language, episodes: (list || []).map(function (e) {
-    return { id: 'tvdb:' + id + ':season:' + n + ':episode:' + e.number, number: e.number, season: e.season, title: str(e.title, 200), plot: str(e.plot, 5000), airDate: str(e.airDate, 10),
+    return { id: 'tvdb:' + id + ':season:' + n + ':episode:' + e.number, number: e.number, season: e.season, title: str(e.title, 200), plot: str(e.plot, 5000), plotIn: e.plot && !e.en ? language : '', airDate: str(e.airDate, 10),
       runtime: e.runtime || null, still: str(e.still, 500), absolute: e.absolute || null, tvdbEpisode: /^[1-9][0-9]{0,9}$/.test(e.id || '') ? e.id : '' };
   }) };
 }
@@ -148,6 +149,22 @@ function guideMovie(title, year, strong, language, cb, detailsIn) {
   });
 }
 
+/* A season's episodes in the viewer's language, with the English title or summary where TheTVDB has no translation
+   (e.en: the summary is the English one). */
+function episodesOf(id, n, language, cb) {
+  var path = '/v1/series/' + id + '/season/' + n + '?lang=';
+  ask(path + language, function (e, r) {
+    if (e) return cb(e);
+    var list = r && Array.isArray(r.episodes) ? r.episodes : [];
+    if (language === 'en' || (list.length && list.every(function (x) { return x.title && x.plot; }))) return cb(null, list);
+    ask(path + 'en', function (e2, en) {
+      var by = {}; (!e2 && en && Array.isArray(en.episodes) ? en.episodes : []).forEach(function (x) { by[x.number] = x; });
+      if (!list.length) return cb(null, Object.keys(by).map(function (k) { by[k].en = true; return by[k]; }));
+      list.forEach(function (x) { var y = by[x.number]; if (!y) return; if (!x.title) x.title = y.title; if (!x.plot && y.plot) { x.plot = y.plot; x.en = true; } });
+      cb(null, list);
+    });
+  });
+}
 /* One question (see the top of this file): a season, a show or movie by its id, a show or movie from the guide, or
    My media's search for a title (a list to pick from, or with q.auto the one match). */
 function lookup(q, cb) {
@@ -161,7 +178,7 @@ function lookup(q, cb) {
   var m = /^tvdb:([1-9][0-9]{0,9})$/.exec(String(q.id || ''));
   if (m && q.season != null) {
     if (typeof q.season !== 'number' || q.season < 0 || Math.floor(q.season) !== q.season) return cb(new Error('Choose a valid season.'));
-    return ask('/v1/series/' + m[1] + '/season/' + q.season + lang, function (e, r) { cb(e, e ? null : { metadata: season(m[1], q.season, r && r.episodes, language) }); });
+    return episodesOf(m[1], q.season, language, function (e, list) { cb(e, e ? null : { metadata: season(m[1], q.season, list, language) }); });
   }
   if (m) return ask('/v1/series/' + m[1] + lang, function (e, r) { if (e) return cb(e); cb(null, r && r.show ? { metadata: show(r.show, language) } : { miss: true }); });
   var title = str(q.title, 200).trim(), year = /^(19|20)\d\d$/.test(q.year || '') ? String(q.year) : '', strong = q.guide === 'strong', tv = q.kind === 'tv';
@@ -179,9 +196,11 @@ function lookup(q, cb) {
   }
   var cc3 = CC3[String(q.country || '').toUpperCase()] || '', list = names(title);
   // Each name in turn; a year that finds nothing is tried once without it (a guide's year can be the episode's).
+  // Then the same in English: a foreign show is often listed under its English name.
+  var search = language;
   function tryName(i, withYear) {
-    if (i >= list.length) return cb(null, { miss: true });
-    ask('/v1/search?q=' + encodeURIComponent(list[i]) + (withYear && year ? '&year=' + year : '') + '&lang=' + language, function (e, r) {
+    if (i >= list.length) { if (search === 'en') return cb(null, { miss: true }); search = 'en'; return tryName(0, true); }
+    ask('/v1/search?q=' + encodeURIComponent(list[i]) + (withYear && year ? '&year=' + year : '') + '&lang=' + search, function (e, r) {
       if (e) return cb(e);
       var pick = choose(r && Array.isArray(r.results) ? r.results : [], list[i], year, cc3, strong);
       if (!pick) return withYear && year ? tryName(i, false) : tryName(i + 1, true);
@@ -202,10 +221,11 @@ function library(q, title, year, tv, language, cb) {
   var steps = [];
   tries.forEach(function (x) { steps.push({ t: x.t, y: x.y }); });
   tries.forEach(function (x) { if (x.y) steps.push({ t: x.t, y: '' , was: x.y }); });
+  if (q.auto && language !== 'en') steps.slice().forEach(function (x) { steps.push({ t: x.t, y: x.y, was: x.was, lang: 'en' }); });   // files are often named in English
   (function next(i) {
     if (i >= steps.length) return cb(null, { matches: first || [] });
     var st = steps[i];
-    ask('/v1/search?q=' + encodeURIComponent(st.t) + (st.y ? '&year=' + st.y : '') + type + '&lang=' + language, function (e, r) {
+    ask('/v1/search?q=' + encodeURIComponent(st.t) + (st.y ? '&year=' + st.y : '') + type + '&lang=' + (st.lang || language), function (e, r) {
       if (e) return cb(e);
       var results = r && Array.isArray(r.results) ? r.results : [];
       if (!first && results.length) first = matchesOf(results, tv ? 'show' : 'movie');
@@ -217,4 +237,13 @@ function library(q, title, year, tv, language, cb) {
   })(0);
 }
 
-var api = module.exports = { lookup: lookup, _get: get, _choose: choose, _names: names, _pickAuto: pickAuto, _cache: cached };
+var api = module.exports = { lookup: function (q, cb) {
+  // The language as it was asked for ("pt-BR", or one TheTVDB lacks): the app looks again when that changes (media.js).
+  // A summary or poster in it is said to be in "pt-BR", not "pt", or the app takes it for another language's (vod.js).
+  lookup(q, function (e, r) {
+    var asked = String(q && q.language || 'en');
+    function said(x) { ['plotIn', 'posterIn'].forEach(function (f) { if (x[f] && x[f] === asked.slice(0, 2)) x[f] = asked; }); }
+    if (r && r.metadata) { r.metadata.requestedLanguage = asked; said(r.metadata); (r.metadata.episodes || []).forEach(said); }
+    cb(e, r);
+  });
+}, _get: get, _choose: choose, _names: names, _pickAuto: pickAuto, _cache: cached };

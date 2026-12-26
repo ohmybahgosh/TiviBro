@@ -43,12 +43,15 @@ var FromStart = (function () {
     return { t: s.replace(/[\s\-–|:]+$/, '').replace(/\s{2,}/g, ' ').trim(), y: y };
   }
 
-  /* Is cand the movie wanted?  want and cand: { t, y, ids: { tmdb, tvdb } }.  An id both have decides; else the
-     same name, and a year at most one apart when both know it. */
+  // The names the movie wanted goes by: its own, and the guide's when that is another (want.also).
+  function namesOf(want) { return want.also ? [want.t, want.also] : [want.t]; }
+  /* Is cand the movie wanted?  want: { t, also, y, ids: { tmdb, tvdb } }, cand: { t, y, ids }.  An id both have
+     decides; else one of its names, and a year at most one apart when both know it. */
   function sameMovie(want, cand) {
     var wi = want.ids || {}, ci = cand.ids || {}, k;
     for (k in wi) if (wi[k] && ci[k]) return String(wi[k]) === String(ci[k]);
-    if (!norm(want.t) || norm(want.t) !== norm(cand.t)) return false;
+    var cn = norm(cand.t);
+    if (!cn || !namesOf(want).some(function (t) { return norm(t) === cn; })) return false;
     return !want.y || !cand.y || Math.abs(want.y - cand.y) <= 1;
   }
   // A Plex or Jellyfin item's ids from its Guid list ("tmdb://1234", "tvdb://99").
@@ -66,7 +69,7 @@ var FromStart = (function () {
     return out;
   }
 
-  /* What's on now on this channel (or the programme p given), as a movie to look for, or null: { key, t, y, ids, p }. */
+  /* What's on now on this channel (or the programme p given), as a movie to look for, or null: { key, t, also, y, ids, p }. */
   function wantOf(c, now, p0) {
     if (!c || typeof Epg === 'undefined' || !Epg.nowNext || typeof Movies === 'undefined') return null;
     var nn = p0 ? null : Epg.nowNext(c), p = p0 || (nn && nn.now);
@@ -74,9 +77,13 @@ var FromStart = (function () {
     var m = Movies.of ? Movies.of(c, p) : null;
     if (!m && !(Movies.strength && Movies.strength(c, p) === 'strong')) return null;
     var ct = Movies.clean(p.t), ids = m ? guideIds(m.id) : {};
-    var t = (m && m.title) || ct.t, y = +((m && m.year) || ct.y || p.y) || 0;
+    /* Details in another language ("Kummisetä"): the title it was made under, else the guide's.  The guide's own is
+       looked for as well: servers and providers often list a foreign film under its English name ("La vita è bella"
+       is "Life Is Beautiful"). */
+    var known = m && (!m.l || m.l === 'en' ? m.title : norm(m.o) && m.o);
+    var t = known || ct.t, y = +((m && m.year) || ct.y || p.y) || 0;
     if (!t) return null;
-    return { key: norm(t) + '|' + y, t: t, y: y, ids: ids, p: p };
+    return { key: norm(t) + '|' + y, t: t, also: norm(ct.t) && norm(ct.t) !== norm(t) ? ct.t : '', y: y, ids: ids, p: p };
   }
 
   /* One media server's search (Plex or Jellyfin: K is plexkit's kit) for the movie: the first server, in the order
@@ -84,11 +91,12 @@ var FromStart = (function () {
   function onServers(K, w, src) {
     var acct = K && K.acct;
     if (!acct || !acct.added || !acct.added()) return Promise.resolve(null);
-    var servers = acct.chosen();
+    // Every server by one name, then every server by the other.
+    var servers = acct.chosen(), names = namesOf(w);
     function at(i) {
-      if (i >= servers.length) return Promise.resolve(null);
-      var s = servers[i];
-      return acct.call(s.id, '/hubs/search?query=' + encodeURIComponent(w.t) + '&limit=10&includeGuids=1').then(function (j) {
+      if (i >= servers.length * names.length) return Promise.resolve(null);
+      var s = servers[i % servers.length], name = names[Math.floor(i / servers.length)];
+      return acct.call(s.id, '/hubs/search?query=' + encodeURIComponent(name) + '&limit=10&includeGuids=1').then(function (j) {
         var hit = null, libs = acct.libs ? acct.libs(s.id) : null;
         ((j && j.MediaContainer && j.MediaContainer.Hub) || []).forEach(function (h) {
           (h.Metadata || []).forEach(function (m) {
@@ -163,10 +171,10 @@ var FromStart = (function () {
     });
     return me.ready;
   }
-  // The titles that may be the movie wanted, from the index: by its TMDB id and by its name, each once.
+  // The titles that may be the movie wanted, from the index: by its TMDB id and by its names, each once.
   function candidates(ix, w) {
     var seen = [], out = [];
-    [(w.ids && w.ids.tmdb && ix.ids[String(w.ids.tmdb)]) || [], ix.names[norm(w.t)] || []].forEach(function (l) {
+    [(w.ids && w.ids.tmdb && ix.ids[String(w.ids.tmdb)]) || []].concat(namesOf(w).map(function (t) { return ix.names[norm(t)] || []; })).forEach(function (l) {
       l.forEach(function (it) { if (seen.indexOf(it) < 0 && Vod.movieOk(it)) { seen.push(it); out.push({ it: it, kind: 'movie' }); } });
     });
     return out;
@@ -192,7 +200,9 @@ var FromStart = (function () {
     var local = Vod.movieItems ? index().then(function (ix) { return ix ? pick(candidates(ix, w)) : null; }) : Promise.resolve(pick(Vod.allItems()));
     return local.then(function (hit) {
       if (hit || quick || !Vod.findRemote) return hit;
-      return Vod.findRemote(w.t).then(pick, function () { return null; });
+      return namesOf(w).reduce(function (before, t) {
+        return before.then(function (h) { return h || Vod.findRemote(t).then(pick, function () { return null; }); });
+      }, Promise.resolve(null));
     });
   }
 
