@@ -5900,5 +5900,6 @@ I18n.add('hr', {
   "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "Za Poredaj filmove i serije po: Naziv.  Prikazani naslovi: popis se provjerava nakon što ga otvoriš, pa je u novom poretku sljedeći put.  Ostali poreci ne ovise o naslovu.",
   "ESPN, where the scores come from, can't be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.": "ESPN, odakle dolaze rezultati, nije dostupan.  Možda ga blokira blokator oglasa, VPN ili DNS filtar na tvojoj mreži.",
   "Movie and show posters": "Posteri filmova i serija",
-  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "U filmovima i serijama tvog pružatelja, ovdje i na telefonu.  Na jeziku metapodataka: posteri se traže kad se naslovi pojave na zaslonu i čuvaju se.  Naslov bez postera na tom jeziku zadržava poster pružatelja."
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "U filmovima i serijama tvog pružatelja, ovdje i na telefonu.  Na jeziku metapodataka: posteri se traže kad se naslovi pojave na zaslonu i čuvaju se.  Naslov bez postera na tom jeziku zadržava poster pružatelja.",
+  "▲  shelf above": "▲  polica iznad"
 });
