@@ -270,15 +270,16 @@ var Saver = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function timeNow() { return typeof U !== 'undefined' && U.hhmm ? U.hhmm(Date.now()) : new Date().toTimeString().slice(0, 5); }
   function dateNow() { try { return new Date().toLocaleDateString(typeof I18n !== 'undefined' && I18n.lang ? I18n.lang() : undefined, { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) { return new Date().toDateString(); } }
-  // "8:42 PM" as the big numbers and a small "PM" ([split]: { hm, ap }).
-  function timeParts() { var t = timeNow(), m = /^(.*\d)\s*([^\d\s].*)$/.exec(t); return m ? { hm: m[1], ap: m[2] } : { hm: t, ap: '' }; }
+  // "8:42 PM" as the big numbers and a small "PM": { hm, ap }.  "16:42" and "16.42" have no such part: the ":42" was
+  // taken for one, drawn small, and changed only when the hour did.
+  function timeParts(at) { var t = at || timeNow(), m = /^(.*\d)\s*([^\d\s:.].*)$/.exec(t); return m ? { hm: m[1], ap: m[2] } : { hm: t, ap: '' }; }
   function timeHTML() { var p = timeParts(); return '<div class="sv-time"><span class="sv-hm">' + esc(p.hm) + '</span>' + (p.ap ? '<small class="sv-apm">' + esc(p.ap) + '</small>' : '') + '</div>'; }
-  var shown = { hm: '', d: '', s: -1, wx: null };
+  var shown = { hm: '', ap: '', d: '', s: -1, wx: null };
   // Once a second: the clock's numbers when they change, and the clock look's seconds and minute line.
   function clock() {
     var p = timeParts(), d = dateNow(), sec = new Date().getSeconds();
-    if (p.hm !== shown.hm || d !== shown.d) {
-      shown.hm = p.hm; shown.d = d;
+    if (p.hm !== shown.hm || p.ap !== shown.ap || d !== shown.d) {
+      shown.hm = p.hm; shown.ap = p.ap; shown.d = d;
       [].forEach.call(document.querySelectorAll('#saver .sv-hm'), function (x) { x.textContent = p.hm; });
       [].forEach.call(document.querySelectorAll('#saver .sv-apm, #saver .sv-ap'), function (x) { x.textContent = p.ap; });
       [].forEach.call(document.querySelectorAll('#saver .sv-date'), function (x) { x.textContent = d; });
@@ -571,7 +572,7 @@ var Saver = (function () {
   // Settings' Preview: the looks in turn, or [which] one alone.  Any button comes back.
   function preview(which) { last = 0; show(which ? false : dimOnly(), which); }
   return { start: start, activity: activity, holds: holds, enabled: enabled, preview: preview, footage: footage, footageDo: footageDo, unused: unused, missing: missing, haveFiles: haveFiles, get clips() { return clips; }, lookOn: lookOn, can: can,
-    get on() { return on; }, get dark() { return dark; }, get dimmed() { return on && dimShown; }, LOOKS: LOOKS, _due: due, _ready: ready, _rated: rated,
+    get on() { return on; }, get dark() { return dark; }, get dimmed() { return on && dimShown; }, LOOKS: LOOKS, _due: due, _time: timeParts, _ready: ready, _rated: rated,
     // For the tests: as if no button for [ms], and the minute's check now.
     _idle: function (ms) { last = Date.now() - ms; }, _check: check };
 })();
