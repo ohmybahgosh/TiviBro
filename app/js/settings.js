@@ -2584,6 +2584,12 @@ var Settings = (function () {
     out.push(choice('Metadata language', 'The language of movie and show details: in the guide, Movies on now, your provider\'s Movies and Shows, and My media.  What isn\'t translated stays as your provider has it, or in English.',
       ['auto'].concat(tongues.map(function (l) { return l.code; })), [T('Automatic (TiviBro\'s language)')].concat(tongues.map(function (l) { return I18n.raw(l.name); })),
       function () { return MediaStore.preferences().languageSet; }, function (v) { Media.updatePreferences({ language: v }); paint(); }));
+    // vodtitles.js: the titles in the provider's lists, and what A to Z goes by when they are translated.
+    var redrawn = function () { VodTitles.changed(); if (typeof VodHome !== 'undefined') VodHome.changed(); paint(); };
+    out.push(choice('Movie and show titles', 'On your provider\'s Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider\'s name stay, and so does a title without a translation.  Search finds both.',
+      ['provider', 'local'], ['As your provider has them', 'In the metadata language'], function () { return s.vodTitles || 'provider'; }, function (v) { s.vodTitles = v; save(true); redrawn(); }));
+    if (s.vodTitles === 'local') out.push(choice('A to Z by', 'For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it\'s in the new order the next time.  The other orders don\'t go by title.',
+      ['provider', 'shown'], ['Your provider\'s titles', 'The titles shown'], function () { return s.vodNameSort || 'provider'; }, function (v) { s.vodNameSort = v; save(true); redrawn(); }));
     // ytapp.js: which app plays a trailer, on an LG TV and on a box whose app can list them (Platform.ytApps).
     var boxYt = onBox() && typeof Platform !== 'undefined' && !!Platform.ytApps;
     if ((!onBox() || boxYt) && typeof YtApp !== 'undefined') {

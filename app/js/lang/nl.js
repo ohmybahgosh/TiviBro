@@ -5901,5 +5901,13 @@ I18n.add('nl', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "De sport van vandaag, met scores van ESPN en het programma van het alpineskiën van de FIS.  Zie welke van je zenders ze uitzenden.  Met Blue (of OK ingedrukt houden op een wedstrijd) kies je de competities.",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Welke competities Sport toont, en de volgorde van de rijen.  Op Sport zelf: Blue, of OK ingedrukt houden op een wedstrijd.",
   "Automatic (TiviBro's language)": "Automatisch (de taal van TiviBro)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "De taal van film- en seriedetails: in de gids, Films nu op tv, Films en Series van je provider en Mijn media.  Wat niet vertaald is, blijft zoals je provider het heeft, of in het Engels."
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "De taal van film- en seriedetails: in de gids, Films nu op tv, Films en Series van je provider en Mijn media.  Wat niet vertaald is, blijft zoals je provider het heeft, of in het Engels.",
+  "Movie and show titles": "Titels van films en series",
+  "As your provider has them": "Zoals je provider ze heeft",
+  "In the metadata language": "In de taal van de metadata",
+  "A to Z by": "A tot Z op",
+  "Your provider's titles": "Titels van je provider",
+  "The titles shown": "Getoonde titels",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "Bij Films en Series van je provider, hier en op de telefoon.  In de taal van de metadata: titels worden opgezocht zodra ze in beeld komen, en bewaard.  De taal, het jaar en de kwaliteit in de naam van de provider blijven, net als een titel zonder vertaling.  Zoeken vindt beide.",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "Voor Films en series sorteren op: Naam.  Getoonde titels: een lijst wordt opgezocht nadat je hem opent, dus de volgende keer staat hij in de nieuwe volgorde.  De andere volgordes hangen niet van de titel af."
 });

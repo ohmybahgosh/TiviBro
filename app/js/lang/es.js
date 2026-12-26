@@ -5934,5 +5934,13 @@ I18n.add('es', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Los deportes de hoy, con resultados de ESPN y el calendario de esquí alpino de la FIS.  Mira cuáles de tus canales los transmiten.  Azul (o mantén OK en un partido) elige las ligas.",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Qué ligas muestra Deportes y el orden de sus filas.  En Deportes: Azul, o mantén OK en un partido.",
   "Automatic (TiviBro's language)": "Automático (el idioma de TiviBro)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "El idioma de los detalles de películas y series: en la guía, Películas ahora, las Películas y Series de tu proveedor y Mis medios.  Lo que no esté traducido queda como lo tiene tu proveedor, o en inglés."
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "El idioma de los detalles de películas y series: en la guía, Películas ahora, las Películas y Series de tu proveedor y Mis medios.  Lo que no esté traducido queda como lo tiene tu proveedor, o en inglés.",
+  "Movie and show titles": "Títulos de películas y series",
+  "As your provider has them": "Como los tiene tu proveedor",
+  "In the metadata language": "En el idioma de los metadatos",
+  "A to Z by": "De la A a la Z según",
+  "Your provider's titles": "Los títulos de tu proveedor",
+  "The titles shown": "Los títulos mostrados",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "En las Películas y Series de tu proveedor, aquí y en el teléfono.  En el idioma de los metadatos: los títulos se buscan al aparecer en pantalla y se guardan.  El idioma, el año y la calidad del nombre del proveedor se quedan, y también los títulos sin traducción.  La búsqueda encuentra ambos.",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "Para Ordenar películas y series por: Nombre.  Los títulos mostrados: una lista se consulta después de abrirla, así que tendrá el nuevo orden la próxima vez.  Los demás órdenes no dependen del título."
 });

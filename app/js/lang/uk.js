@@ -5889,5 +5889,13 @@ I18n.add('uk', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Спорт сьогодні: рахунки від ESPN і розклад гірськолижних змагань від FIS.  Дізнайтеся, які з ваших каналів їх показують.  Лігу можна вибрати кнопкою Blue (або утримуючи OK на матчі).",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Які ліги показує Спорт і в якому порядку йдуть рядки.  У самому розділі Спорт: Blue або утримуйте OK на матчі.",
   "Automatic (TiviBro's language)": "Автоматично (мова TiviBro)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Мова відомостей про фільми й серіали: у телепрограмі, у розділі «Фільми зараз в ефірі», у «Фільмах» і «Серіалах» провайдера та в «Мої медіа».  Те, що не перекладено, лишається як у провайдера або англійською."
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Мова відомостей про фільми й серіали: у телепрограмі, у розділі «Фільми зараз в ефірі», у «Фільмах» і «Серіалах» провайдера та в «Мої медіа».  Те, що не перекладено, лишається як у провайдера або англійською.",
+  "Movie and show titles": "Назви фільмів і серіалів",
+  "As your provider has them": "Як у провайдера",
+  "In the metadata language": "Мовою метаданих",
+  "A to Z by": "Від А до Я за",
+  "Your provider's titles": "Назвами провайдера",
+  "The titles shown": "Показаними назвами",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "У фільмах і серіалах провайдера, тут і на телефоні.  Мовою метаданих: назви шукаються, коли з'являються на екрані, і зберігаються.  Мова, рік і якість у назві провайдера залишаються, як і назва без перекладу.  Пошук знаходить обидві.",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "Для сортування фільмів і серіалів за назвою.  Показані назви: список перевіряється після відкриття, тому новий порядок буде наступного разу.  Інші види сортування не залежать від назви."
 });

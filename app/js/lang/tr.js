@@ -5901,5 +5901,13 @@ I18n.add('tr', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Bugünün sporları: skorlar ESPN'den, Alp disiplini kayak programı FIS'ten.  Hangi kanallarınızın bunları yayınladığını görün.  Ligleri Blue ile (veya bir maçta OK'e basılı tutarak) seçersiniz.",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Spor'da hangi liglerin gösterileceği ve satırların sırası.  Spor ekranında: Blue veya bir maçta OK'e basılı tutun.",
   "Automatic (TiviBro's language)": "Otomatik (TiviBro'nun dili)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Film ve dizi ayrıntılarının dili: rehberde, Şu an yayındaki filmler'de, sağlayıcınızın Filmler ve Diziler bölümlerinde ve Medyam'da.  Çevirisi olmayanlar sağlayıcınızdaki gibi veya İngilizce kalır."
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Film ve dizi ayrıntılarının dili: rehberde, Şu an yayındaki filmler'de, sağlayıcınızın Filmler ve Diziler bölümlerinde ve Medyam'da.  Çevirisi olmayanlar sağlayıcınızdaki gibi veya İngilizce kalır.",
+  "Movie and show titles": "Film ve dizi adları",
+  "As your provider has them": "Sağlayıcındaki gibi",
+  "In the metadata language": "Meta veri dilinde",
+  "A to Z by": "A'dan Z'ye sıralama ölçütü",
+  "Your provider's titles": "Sağlayıcının adları",
+  "The titles shown": "Gösterilen adlar",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "Sağlayıcının Filmler ve Diziler bölümlerinde, burada ve telefonda.  Meta veri dilinde: adlar ekrana geldikçe aranır ve saklanır.  Sağlayıcının adındaki dil, yıl ve kalite kalır, çevirisi olmayan ad da öyle.  Arama ikisini de bulur.",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "Filmleri ve dizileri ada göre sıralamak için.  Gösterilen adlar: bir liste sen açtıktan sonra aranır, bu yüzden yeni sırası bir sonraki açılışta görünür.  Diğer sıralamalar ada bağlı değildir."
 });

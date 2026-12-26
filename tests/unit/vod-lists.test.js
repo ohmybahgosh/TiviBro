@@ -119,7 +119,7 @@ const SERIES = [{ series_id: 9, name: '[SE] Nocturne', cover: 'c.jpg', plot: 'p'
   ctx.U = { $: () => null, debounce: (f) => { const g = function () { return f.apply(null, arguments); }; g.cancel = () => {}; return g; }, el: () => ({}) };
   ctx.Store = { settings: {}, edits: { resume: {}, myList: [] }, playlist: { id: 'p', type: 'xtream' } };
   vm.createContext(ctx);
-  for (const f of ['names.js', 'vodview.js', 'vod.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js', f), 'utf8') + '\n;this.Names = typeof Names !== "undefined" ? Names : this.Names; this.Vod = typeof Vod !== "undefined" ? Vod : this.Vod; this.VodView = typeof VodView !== "undefined" ? VodView : this.VodView;', ctx, { filename: f });
+  for (const f of ['names.js', 'vodview.js', 'vodtitles.js', 'vod.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js', f), 'utf8') + '\n;this.Names = typeof Names !== "undefined" ? Names : this.Names; this.Vod = typeof Vod !== "undefined" ? Vod : this.Vod; this.VodView = typeof VodView !== "undefined" ? VodView : this.VodView;', ctx, { filename: f });
   const T = ctx.Vod._test;
   ok('test hooks', !!T);
   const t = n => { const it = T.tag({ name: n }); return [it.lang, it.name, it.q || ''].join('|'); };
@@ -286,7 +286,7 @@ const SERIES = [{ series_id: 9, name: '[SE] Nocturne', cover: 'c.jpg', plot: 'p'
       return Promise.resolve({ ok: true, json: () => Promise.resolve(v) });
     };
     vm.createContext(c);
-    for (const f of ['names.js', 'vodview.js', 'vod.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js', f), 'utf8') + '\n;this.Vod = typeof Vod !== "undefined" ? Vod : this.Vod;', c, { filename: f });
+    for (const f of ['names.js', 'vodview.js', 'vodtitles.js', 'vod.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../../app/js', f), 'utf8') + '\n;this.Vod = typeof Vod !== "undefined" ? Vod : this.Vod;', c, { filename: f });
     await c.Vod.prepare();
     ok('the helper with no movies at all: the app gets the list itself (issue #110)', c.Vod.allItems().length === 2 && slims === 1, c.Vod.allItems().length + ' ' + slims);
     // Discussion #275: All movies can be left out of the category list.

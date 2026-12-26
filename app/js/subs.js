@@ -145,7 +145,7 @@ var Subs = (function () {
       q.tmdb = (typeof Media !== 'undefined' && Media.showTmdb && Media.showTmdb(it.showId)) || '';
       return q;
     }
-    if (it.ep) { q.type = 'episode'; q.query = clean(String(meta.title || '').split(/\s{3}/)[0]); q.season = +it.season || 0; q.episode = +it.num || 0; }
+    if (it.ep) { q.type = 'episode'; q.query = clean(String((meta.show && meta.show.name) || meta.title || '').split(/\s{3}/)[0]); q.season = +it.season || 0; q.episode = +it.num || 0; }
     else {
       q.query = clean(it.name || it.title || meta && meta.title); q.year = String(it.year || meta && meta.sub || '').slice(0, 4);
       var mid = /^tmdb:(\d+)$/.exec(String(it.metadata && it.metadata.id || it.tmdb_id || ''));      // a My media movie TMDB knows

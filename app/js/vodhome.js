@@ -272,6 +272,11 @@ var VodHome = (function () {
      A poster found redraws what's on screen, once for a screenful. */
   var fillT = null;
   function fill(it) { if (it && typeof ArtFill !== 'undefined') ArtFill.want(it, kind); }
+  // A title in the viewer's language came in (vodtitles.js): the same, and the one you're on at the top.
+  if (typeof VodTitles !== 'undefined') VodTitles.onChange(function (k) {
+    if (!open_ || k !== kind) return;
+    if (mode === 'wall') { if (wall) { drawWall(); wallHead(true); } } else { draw(); hero(true); }
+  });
   if (typeof ArtFill !== 'undefined') ArtFill.onChange(function (k) {
     if (!open_ || k !== kind) return;
     clearTimeout(fillT);
@@ -286,13 +291,13 @@ var VodHome = (function () {
   /* One poster.  mixed: the shelf mixes categories, so with Category under each poster on (discussion #144) the
      title's category joins its year and rating. */
   function fillTile(t, it, mixed, rank) {
-    var k = A.key(it) + '|' + (it.cover || '');
+    var nm = VodTitles.shown(it, kind), k = A.key(it) + '|' + (it.cover || '') + '|' + nm;
     if (t.key !== k) {
       t.key = k; t.art.innerHTML = ''; t.art.appendChild(t.bar); t.art.appendChild(t.tag);
-      t.art.appendChild(U.el('span', 'media-monogram', String(it.name || '?').slice(0, 1).toUpperCase()));
+      t.art.appendChild(U.el('span', 'media-monogram', String(nm || '?').slice(0, 1).toUpperCase()));
       if (!it.cover) fill(it);
       if (it.cover) { var img = U.el('img', 'media-cover wait'); img.alt = ''; img.decoding = 'async'; img.addEventListener('load', function () { this.classList.remove('wait'); }); t.art.appendChild(img); imgs.push({ it: it, img: img, url: it.cover }); }
-      t.name.textContent = it.name;
+      t.name.textContent = nm;
     }
     var p = A.progress(it);
     t.fill.style.width = p + '%'; t.bar.classList.toggle('hidden', !p);
@@ -301,7 +306,7 @@ var VodHome = (function () {
     // A Top 10 shelf: the title's place on the chart, where 4K would go.
     t.tag.textContent = rank ? '#' + rank : it.q === '4K' ? '4K' : '';
     t.mark.textContent = A.isMine(it) ? '★' : A.isWatched(it) ? '✓' : '';
-    t.el.setAttribute('aria-label', it.name);
+    t.el.setAttribute('aria-label', nm);
   }
   function makeShelf() {
     var el = U.el('section', 'media-shelf'), head = U.el('div', 'media-shelf-title'), h = U.el('h2'), sub = U.el('span', 'media-shelf-count'), track = U.el('div', 'media-track'), pool = [];
@@ -382,8 +387,8 @@ var VodHome = (function () {
     // category up top beside the shelf's name, where it's seen (discussion #60: "on Home the category is not shown").
     var cn = A.catName(it);
     if (s) box.appendChild(U.el('div', 'media-kicker', (s.cat ? s.title : T(s.title)) + (cn && !s.cat ? '  ·  ' + cn : '')));
-    if (d.logo) { var lg = U.el('img', 'media-logo'); lg.alt = it.name; lg.onerror = function () { if (lg.parentNode) { lg.parentNode.insertBefore(U.el('h1', 'media-title', it.name), lg); lg.parentNode.removeChild(lg); } }; lg.src = wrap(d.logo); box.appendChild(lg); }
-    else box.appendChild(U.el('h1', 'media-title', it.name));
+    if (d.logo) { var lg = U.el('img', 'media-logo'); lg.alt = VodTitles.of(it, kind); lg.onerror = function () { if (lg.parentNode) { lg.parentNode.insertBefore(U.el('h1', 'media-title', VodTitles.of(it, kind)), lg); lg.parentNode.removeChild(lg); } }; lg.src = wrap(d.logo); box.appendChild(lg); }
+    else box.appendChild(U.el('h1', 'media-title', VodTitles.of(it, kind)));
     box.appendChild(U.el('div', 'media-facts', [d.year || yearOf(it), d.dur, d.genre, A.stars(it) || (d.rating ? '★ ' + d.rating : ''), d.media, it.lang, s && !s.cat ? '' : cn].filter(Boolean).join('   ·   ')));
     if (d.plot) box.appendChild(U.el('p', 'media-summary', d.plot));
     var line = A.where(it) || [d.cast ? T('Cast: {x}', { x: d.cast }) : '', d.director ? T('Director: {x}', { x: d.director }) : ''].filter(Boolean).join('   ·   ');
@@ -401,7 +406,7 @@ var VodHome = (function () {
     if (t) out.push({ id: 'trailer', label: T('Trailer'), run: function () { A.playTrailer(t); } });
     /* The whole summary (discussion #500): the hero shows two lines of it, cut off mid-sentence for a long one. */
     var d = A.details(it, null) || {};
-    if (d.plot && d.plot.length > 140) out.push({ id: 'summary', label: T('Summary'), run: function () { UI.panel(RAW(it.name), U.el('p', 'panel-text pscroll', d.plot), [{ label: 'Close' }]); } });
+    if (d.plot && d.plot.length > 140) out.push({ id: 'summary', label: T('Summary'), run: function () { UI.panel(RAW(VodTitles.of(it, kind)), U.el('p', 'panel-text pscroll', d.plot), [{ label: 'Close' }]); } });
     out.push({ id: 'more', label: T('More'), run: function () { A.menu(it); } });
     /* A remote with no colour buttons (a Fire TV's, #36): what Green, Red and Blue do here, as buttons, so the
        categories, the home's options and Settings can still be reached. */
@@ -476,7 +481,7 @@ var VodHome = (function () {
     head.appendChild(U.el('div', 'media-kicker', (kind === 'series' ? T('Shows') : T('Movies')) + '  ›  ' + (wall.cat ? wall.title : T(wall.title)) + '  ·  ' + T(count(wall.items.length, '1 ' + word(), '{n} ' + word() + 's')) + (wall.id.indexOf('tmdb:') && wall.id.indexOf('holiday:') && wall.id !== 'recent' && wall.id !== 'continue' ? '  ·  ' + T(sortName()) : '') + (wcn ? '  ·  ' + wcn : '')));
     if (!it) { head.appendChild(U.el('h1', 'media-title', wall.cat ? wall.title : T(wall.title))); return; }
     var d = A.details(it, quick ? null : function () { if (mode === 'wall' && wall && wall.items[wallAt] === it) wallHead(true); }) || {};
-    head.appendChild(U.el('h1', 'media-title', it.name));
+    head.appendChild(U.el('h1', 'media-title', VodTitles.of(it, kind)));
     var facts = [d.year || yearOf(it), d.dur, d.genre, A.stars(it) || (d.rating ? '★ ' + d.rating : ''), d.media].filter(Boolean).join('   ·   ');
     if (facts) head.appendChild(U.el('div', 'media-facts', facts));
     if (d.plot) head.appendChild(U.el('p', 'media-summary vod-wall-plot', d.plot));

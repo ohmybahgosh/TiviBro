@@ -6296,5 +6296,13 @@ I18n.add('fi', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Päivän urheilu, tulokset ESPN:ltä ja alppihiihdon aikataulu FIS:ltä.  Näet, millä kanavillasi niitä näytetään.  Blue (tai OK pitkään ottelun kohdalla) valitsee sarjat.",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Mitkä sarjat Urheilu näyttää ja missä järjestyksessä rivit ovat.  Urheilu-näkymässä: Blue tai OK pitkään ottelun kohdalla.",
   "Automatic (TiviBro's language)": "Automaattinen (TiviBron kieli)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Elokuvien ja sarjojen tietojen kieli: ohjelmaoppaassa, Elokuvat nyt -näytössä, palveluntarjoajan Elokuvissa ja Sarjoissa sekä Omassa mediassa.  Kääntämättömät näkyvät niin kuin palveluntarjoajalla tai englanniksi."
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Elokuvien ja sarjojen tietojen kieli: ohjelmaoppaassa, Elokuvat nyt -näytössä, palveluntarjoajan Elokuvissa ja Sarjoissa sekä Omassa mediassa.  Kääntämättömät näkyvät niin kuin palveluntarjoajalla tai englanniksi.",
+  "Movie and show titles": "Elokuvien ja sarjojen nimet",
+  "As your provider has them": "Kuten palveluntarjoajalla",
+  "In the metadata language": "Tietojen kielellä",
+  "A to Z by": "Aakkosjärjestyksen peruste",
+  "Your provider's titles": "Palveluntarjoajan nimet",
+  "The titles shown": "Näytetyt nimet",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "Palveluntarjoajan Elokuvissa ja Sarjoissa, täällä ja puhelimessa.  Tietojen kielellä: nimet haetaan, kun ne tulevat näytölle, ja ne jäävät muistiin.  Palveluntarjoajan nimessä oleva kieli, vuosi ja laatu säilyvät, samoin nimi, jolle ei ole käännöstä.  Haku löytää molemmat.",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "Kun elokuvat ja sarjat järjestetään nimen mukaan.  Näytetyt nimet: luettelon nimet haetaan, kun olet avannut sen, joten uusi järjestys näkyy seuraavalla kerralla.  Muut järjestykset eivät riipu nimestä."
 });

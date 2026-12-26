@@ -91,7 +91,7 @@ function details(m, en, language, region) {
   out.genre = field('genre', genres(m), genres(en));
   // The language the summary really is in, '' when it isn't the one asked for: the provider's own is better then (vod.js).
   out.plotIn = m.overview ? language : '';
-  out.originalTitle = str(m.original_title || en.original_title, 200);
+  out.originalTitle = str(m.original_title || en.original_title, 200); out.originalLanguage = str(m.original_language || en.original_language, 2);
   out.originalLanguage = str(m.original_language || en.original_language, 8);   // for Audio language: Original (player.js)
   out.year = str(m.release_date || en.release_date, 4);
   out.releaseDate = str(m.release_date || en.release_date, 10);
@@ -439,7 +439,7 @@ function create(opts) {
     function convert(m, english) {
       function movieShape(x) { var out = {}; Object.keys(x).forEach(function (k) { out[k] = x[k]; }); out.title = x.name; out.release_date = x.first_air_date || x.air_date; out.runtime = x.runtime || (x.episode_run_time || [])[0]; return out; }
       var out = details(movieShape(m),movieShape(english || {}),language,regionOf(q, locale));
-      out.id = key; out.kind = q.episode != null ? 'episode' : q.season != null ? 'season' : 'show'; out.originalTitle = str(m.original_name || (english || {}).original_name,200); out.status = str(m.status,100);
+      out.id = key; out.kind = q.episode != null ? 'episode' : q.season != null ? 'season' : 'show'; out.originalTitle = str(m.original_name || (english || {}).original_name,200); out.originalLanguage = str(m.original_language || (english || {}).original_language,2); out.status = str(m.status,100);
       out.still = image(m.still_path,'w500');
       out.cast = ((m.credits || {}).cast || []).slice(0,20).map(function(person){return str(person.name,100);}).filter(Boolean).join(', ');
       out.network = Array.isArray(m.networks) && m.networks[0] ? str(m.networks[0].name,100) : '';
@@ -484,6 +484,8 @@ function create(opts) {
       });
     })(0);
   }
+  // A title's names, from a search's own answer.
+  function brief(id, title, original, m) { return { id: id, title: str(title, 300), originalTitle: str(original, 200), originalLanguage: str(m.original_language, 2) }; }
   // One language's search for guideLookup: locale for the titles searched, language for the details given.
   function guideLookupIn(q, locale, language, cb) {
     var title = str(q.title, 200).trim(), year = /^\d{4}$/.test(q.year || '') ? String(q.year) : '', weak = q.guide !== 'strong';
@@ -508,6 +510,8 @@ function create(opts) {
       settle(best);
       function settle(best) {
         if (!best || (weak && (best.vote_count || 0) < 200)) return cb(null, { miss: true });
+        // Only its title asked for (app/js/vodtitles.js), and this search was in the viewer's language: here it is.
+        if (q.brief && !weak && locale === LOCALES[language]) return cb(null, { metadata: brief('tmdb:' + best.id, best.title, best.original_title, best) });
         function take() { lookup({ id: 'tmdb:' + best.id, language: language }, function (e2, x) { cb(e2, x && x.metadata ? { metadata: x.metadata } : { miss: true }); }); }
         if (!weak) return take();
         request('/search/tv?query=' + encodeURIComponent(title) + '&language=' + locale, function (e3, tv) {
@@ -638,6 +642,7 @@ function create(opts) {
         // ("The Great American Journey" is not "The Great").
         if (!best && all.some(function (t) { return exactName(t, name); })) return cb(null, { miss: true });
         if (!best) return i + 1 < names.length ? ask(i + 1) : again();
+        if (q.brief && search === locale) return cb(null, { metadata: brief('tmdb:tv:' + best.id, best.name, best.original_name, best) });
         tvLookup({ id: 'tmdb:tv:' + best.id, language: language }, function (e2, x) { cb(e2, x && x.metadata ? { metadata: x.metadata } : { miss: true }); });
       });
     }

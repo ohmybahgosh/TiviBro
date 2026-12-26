@@ -5889,5 +5889,13 @@ I18n.add('hr', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Današnji sport, s rezultatima s ESPN-a i rasporedom alpskog skijanja s FIS-a.  Pogledajte koji ih vaši kanali prikazuju.  Plava (ili držite OK na utakmici) bira lige.",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Koje lige Sport prikazuje i redoslijed njegovih redaka.  Na samom Sportu: Plava ili držite OK na utakmici.",
   "Automatic (TiviBro's language)": "Automatski (jezik TiviBroa)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Jezik podataka o filmovima i serijama: u vodiču, u Filmovi koji se sada prikazuju, u Filmovima i Serijama vašeg pružatelja i u Moji mediji.  Ono što nije prevedeno ostaje kako je kod pružatelja ili na engleskom."
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Jezik podataka o filmovima i serijama: u vodiču, u Filmovi koji se sada prikazuju, u Filmovima i Serijama vašeg pružatelja i u Moji mediji.  Ono što nije prevedeno ostaje kako je kod pružatelja ili na engleskom.",
+  "Movie and show titles": "Naslovi filmova i serija",
+  "As your provider has them": "Kako ih ima tvoj pružatelj",
+  "In the metadata language": "Na jeziku metapodataka",
+  "A to Z by": "Od A do Z prema",
+  "Your provider's titles": "Naslovima pružatelja",
+  "The titles shown": "Prikazanim naslovima",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "U Filmovima i Serijama tvog pružatelja, ovdje i na telefonu.  Na jeziku metapodataka: naslovi se traže kad se pojave na zaslonu i čuvaju se.  Jezik, godina i kvaliteta u nazivu pružatelja ostaju, kao i naslov bez prijevoda.  Pretraga nalazi oba.",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "Za Poredaj filmove i serije po: Naziv.  Prikazani naslovi: popis se provjerava nakon što ga otvoriš, pa je u novom poretku sljedeći put.  Ostali poreci ne ovise o naslovu."
 });

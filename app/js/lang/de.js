@@ -5903,5 +5903,13 @@ I18n.add('de', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Der heutige Sport, mit Ergebnissen von ESPN und dem Zeitplan für Ski Alpin von der FIS.  Sieh, welche deiner Sender sie zeigen.  Mit Blue (oder OK gedrückt halten bei einem Spiel) wählst du die Ligen.",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Welche Ligen Sport zeigt und die Reihenfolge der Zeilen.  In Sport selbst: Blue oder OK gedrückt halten bei einem Spiel.",
   "Automatic (TiviBro's language)": "Automatisch (die Sprache von TiviBro)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Die Sprache der Film- und Seriendetails: im TV-Guide, in Jetzt laufende Filme, in Filme und Serien deines Anbieters und in Meine Medien.  Was nicht übersetzt ist, bleibt wie beim Anbieter oder auf Englisch."
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Die Sprache der Film- und Seriendetails: im TV-Guide, in Jetzt laufende Filme, in Filme und Serien deines Anbieters und in Meine Medien.  Was nicht übersetzt ist, bleibt wie beim Anbieter oder auf Englisch.",
+  "Movie and show titles": "Titel von Filmen und Serien",
+  "As your provider has them": "Wie bei deinem Anbieter",
+  "In the metadata language": "In der Metadatensprache",
+  "A to Z by": "A bis Z nach",
+  "Your provider's titles": "Titeln deines Anbieters",
+  "The titles shown": "Angezeigten Titeln",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "Bei den Filmen und Serien deines Anbieters, hier und auf dem Handy.  In der Metadatensprache: Titel werden nachgeschlagen, sobald sie auf dem Bildschirm erscheinen, und behalten.  Sprache, Jahr und Qualität im Namen des Anbieters bleiben, ebenso ein Titel ohne Übersetzung.  Die Suche findet beide.",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "Für Filme und Serien sortieren nach: Name.  Angezeigte Titel: Eine Liste wird nach dem Öffnen nachgeschlagen und hat beim nächsten Mal die neue Reihenfolge.  Die anderen Sortierungen richten sich nicht nach dem Titel."
 });
