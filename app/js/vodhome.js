@@ -278,6 +278,8 @@ var VodHome = (function () {
     if (!open_ || k !== kind) return;
     if (mode === 'wall') { if (wall) { drawWall(); wallHead(true); } } else { draw(); hero(true); }
   });
+  // A show's details came in (series.js; vod.js tells it): the summary and pictures of the one you're on.
+  function details() { if (open_ && kind === 'series') { if (mode === 'wall') wallHead(true); else hero(true); } }
   if (typeof ArtFill !== 'undefined') ArtFill.onChange(function (k) {
     if (!open_ || k !== kind) return;
     clearTimeout(fillT);
@@ -722,5 +724,5 @@ var VodHome = (function () {
     var t = tmdb.lists['top10:' + region()] || {};
     return { date: t.date || '', charts: t.charts || [] };
   }
-  return { shelfSource: shelfSource, topSource: topSource, top10: top10, show: show, wallOf: wallOf, wallGrow: wallGrow, hide: hide, arrange: arrange, on: on, changed: changed, restore: restore, pin: pin, get open() { return open_; }, _test: { norm: norm, matched: matched, build: build, set lists(v) { tmdb.lists = v; } } };
+  return { shelfSource: shelfSource, topSource: topSource, top10: top10, show: show, details: details, wallOf: wallOf, wallGrow: wallGrow, hide: hide, arrange: arrange, on: on, changed: changed, restore: restore, pin: pin, get open() { return open_; }, _test: { norm: norm, matched: matched, build: build, set lists(v) { tmdb.lists = v; } } };
 })();

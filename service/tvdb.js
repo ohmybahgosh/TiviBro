@@ -44,10 +44,11 @@ var cached = require('./media-metadata-cache').create(function (url, headers, cb
 function ask(path, cb) { return cached(BASE + path, {}, cb); }
 
 /* ---------- matching a name ---------- */
-var FOLD = { 'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'ç': 'c', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', 'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', 'ñ': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o', 'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', 'ý': 'y', 'ś': 's', 'ł': 'l', 'ż': 'z', 'ź': 'z', 'ń': 'n', 'ę': 'e', 'ą': 'a', 'ć': 'c', 'ß': 'ss' };
-// A name for comparing: lower case, accents folded, without "The" in front, "&" read as "and", letters and digits only.
+var letter = require('./letters'), FOLD = { 'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'ç': 'c', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', 'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', 'ñ': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o', 'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', 'ý': 'y', 'ś': 's', 'ł': 'l', 'ż': 'z', 'ź': 'z', 'ń': 'n', 'ę': 'e', 'ą': 'a', 'ć': 'c', 'ß': 'ss' };
+// A name for comparing: lower case, accents folded, without "The" in front, "&" read as "and", letters
+// (other scripts' too, letters.js) and digits only.
 function key(v) {
-  return str(v, 200).toLowerCase().replace(/&/g, ' and ').replace(/^\s*the\s+/, '').replace(/[^\x00-\x7f]/g, function (ch) { return FOLD[ch] || ''; }).replace(/[^a-z0-9]/g, '');
+  return str(v, 200).toLowerCase().replace(/&/g, ' and ').replace(/^\s*the\s+/, '').replace(/[^\x00-\x7f]/g, function (ch) { return FOLD[ch] || letter(ch); }).replace(/[^a-z0-9\u0080-\uffff]/g, '');
 }
 // TheTVDB writes a show's country or year after its name when several share it: "The Office (US)", "Shameless (2011)".
 function bare(v) { return str(v, 200).replace(/\s*\((?:[A-Z]{2,3}|(?:19|20)\d\d)\)\s*$/, ''); }
@@ -238,5 +239,11 @@ function library(q, title, year, tv, language, cb) {
 
 var api = module.exports = { lookup: function (q, cb) {
   // The language as it was asked for ("pt-BR", or one TheTVDB lacks): the app looks again when that changes (media.js).
-  lookup(q, function (e, r) { if (r && r.metadata) r.metadata.requestedLanguage = String(q && q.language || 'en'); cb(e, r); });
+  // A summary or poster in it is said to be in "pt-BR", not "pt", or the app takes it for another language's (vod.js).
+  lookup(q, function (e, r) {
+    var asked = String(q && q.language || 'en');
+    function said(x) { ['plotIn', 'posterIn'].forEach(function (f) { if (x[f] && x[f] === asked.slice(0, 2)) x[f] = asked; }); }
+    if (r && r.metadata) { r.metadata.requestedLanguage = asked; said(r.metadata); (r.metadata.episodes || []).forEach(said); }
+    cb(e, r);
+  });
 }, _get: get, _choose: choose, _names: names, _pickAuto: pickAuto, _cache: cached };

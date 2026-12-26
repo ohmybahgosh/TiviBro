@@ -107,7 +107,7 @@ var Search = (function () {
      Show). */
   function render(row, it) {
     if (!row._n) {
-      row._img = U.el('img', 'logo'); row._img.onerror = function () { if (!Net.retryImage(this)) this.style.visibility = 'hidden'; };
+      row._img = U.el('img', 'logo'); row._img.onerror = function () { if (Net.retryImage(this)) return; this.style.visibility = 'hidden'; if (row._v) VodTitles.failed(row._src, row._v, row._vk); };
       var box = U.el('div', 'txt'); row._n = U.el('span', 'name'); row._s = U.el('span', 'sub');
       box.appendChild(row._n); box.appendChild(row._s);
       row._t = U.el('span', 'tag');
@@ -116,11 +116,13 @@ var Search = (function () {
     // A heading over a part of the results (On now, Channels, ...): never focused (vlist.js steps over it).
     row.classList.toggle('ghead', !!it.head);
     if (row._bar) row._bar.style.display = 'none';
+    row._v = it.v || null; row._vk = it.vkind; row._src = '';
     if (it.head) { row._img.style.visibility = 'hidden'; row._n.textContent = it.head; row._s.textContent = ''; row._t.textContent = it.count || ''; return; }
     if (it.hist) { row._img.style.visibility = 'hidden'; row._n.textContent = it.hist; row._s.textContent = I18n.t('Recent search'); row._t.textContent = ''; return; }
     if (it.v) {
       var v = it.v, img = VodTitles.cover(v, it.vkind);
       row._img.style.visibility = img ? '' : 'hidden';
+      row._src = img;
       if (img && row._img.getAttribute('src') !== img) row._img.src = img;
       row._n.textContent = VodTitles.shown(v, it.vkind);
       var rt = Math.round(parseFloat(v.rating) * 10) / 10;
@@ -189,6 +191,8 @@ var Search = (function () {
       onHover: function () { if (zone !== 'list') { zone = 'list'; paint(); } }, onClick: function () { UI.press('ok'); } });
     input.addEventListener('input', function () { picked = -1; });
     input.addEventListener('input', U.debounce(run, 300));
+    // A title or poster in the viewer's language came in, or a poster didn't load: the results are drawn again where they are.
+    VodTitles.onChange(function () { if (Views.tab === 'search' && !Views.full) { if (sr) sr.refresh(); else vl.refresh(); } });
     built = true;
   }
 
@@ -211,7 +215,7 @@ var Search = (function () {
   function show(items, sel, asRows, keep) {
     vl.setItems(items, sel);
     var rows = asRows && rowsOn() && items.some(function (it) { return !it.head && !it.hist; });
-    sr = rows ? SearchRows.make(rowsEl, items, { describe: describe, keep: keep, title: filterName(), onClick: function (it) { zone = 'list'; paint(); activate(it); } }) : null;
+    sr = rows ? SearchRows.make(rowsEl, items, { describe: describe, failed: function (it, url) { if (it.v) VodTitles.failed(url, it.v, it.vkind); }, keep: keep, title: filterName(), onClick: function (it) { zone = 'list'; paint(); activate(it); } }) : null;
     if (!rows && rowsEl) rowsEl.innerHTML = '';
     rowsEl.classList.toggle('hidden', !rows);
     listEl.classList.toggle('hidden', !!rows);

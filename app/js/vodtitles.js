@@ -68,12 +68,15 @@ var VodTitles = (function () {
     if (at < 0) at = name.indexOf(t);
     return at < 0 ? '' : name.slice(0, at) + title + name.slice(at + t.length);
   }
+  // TheTVDB's "Shameless (2011)" and "The Office (US)" without what tells them apart.
+  function bare(t) { return String(t || '').replace(/\s*\((?:[A-Z]{2,3}|(?:19|20)\d\d)\)\s*$/, ''); }
   function same(a, b) { return String(a || '').toLowerCase().replace(/[\s.,:;!?'’\-–]+/g, '') === String(b || '').toLowerCase().replace(/[\s.,:;!?'’\-–]+/g, ''); }
-  /* The title of an answer when it is one in the viewer's language.  Without a translation TMDB gives the film's own
-     name, which for a film in a third language is worse than the provider's ("千と千尋の神隠し"). */
+  /* The title of an answer when it is surely one in the viewer's language.  Without a translation the services give
+     the film's own name, which is no better than the provider's ("The Godfather" over "Der Pate", "千と千尋の神隠し"
+     over "Spirited Away"): the same as the original counts only for a film made in that language. */
   function titleOf(m) {
-    var l = m && m.originalLanguage;
-    if (!m || !m.title || (l && l !== lang().slice(0, 2) && l !== 'en' && same(m.title, m.originalTitle))) return '';
+    if (!m || !m.title || (m.fallbackFields || []).indexOf('title') >= 0) return '';
+    if (m.originalLanguage !== lang().slice(0, 2) && same(bare(m.title), bare(m.originalTitle))) return '';
     return String(m.title).slice(0, 200);
   }
 
@@ -91,10 +94,11 @@ var VodTitles = (function () {
     if (back && (Media.metaWho(kind === 'series' ? 'show' : 'movie') !== 'tmdb' || queue.length >= BACK)) return;
     var c = clean(it, kind);
     if (!c.t) return;
-    // Versions of one title are one question.
-    var j = kind + '|' + c.t.toLowerCase() + '|' + c.y, job = queued[j];
+    // Versions of one title are one question; for a show the country in front too ("US - The Office", "UK - The Office").
+    var cc = (FRONT.exec(it.name) || [])[1] || '';
+    var j = kind + '|' + c.t.toLowerCase() + '|' + c.y + (kind === 'series' ? '|' + cc : ''), job = queued[j];
     if (job) { job.names[k] = it.name; if (back || !job.back) return; job.back = false; queue = queue.filter(function (x) { return x !== job; }); }
-    else { job = queued[j] = { j: j, kind: kind, t: c.t, y: c.y, back: !!back, names: {}, cc: (FRONT.exec(it.name) || [])[1] || '' }; job.names[k] = it.name; }
+    else { job = queued[j] = { j: j, kind: kind, t: c.t, y: c.y, back: !!back, names: {}, cc: cc }; job.names[k] = it.name; }
     if (back) queue.push(job);
     else {
       queue.unshift(job);

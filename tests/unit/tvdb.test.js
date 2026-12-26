@@ -38,6 +38,16 @@ T._get = function (url, headers, cb) {
 const look = (q) => new Promise((res, rej) => T.lookup(q, (e, r) => e ? rej(e) : res(r)));
 
 (async () => {
+  // Brazilian Portuguese is asked for as "pt": what comes back is said to be in the language asked for.
+  let pt = (await look({ id: 'tvdb:372264', season: 1, language: 'pt-BR' })).metadata;
+  assert.equal(pt.episodes[0].plotIn, 'pt-BR', 'an episode\'s summary is in pt-BR');
+  SH.plotLocal = SH.posterLocal = true; pt = (await look({ id: 'tvdb:372264', language: 'pt-BR' })).metadata;
+  assert.ok(pt.plotIn === 'pt-BR' && pt.posterIn === 'pt-BR' && pt.requestedLanguage === 'pt-BR', 'a show\'s too: ' + pt.plotIn);
+  SH.plotLocal = SH.posterLocal = false; assert.equal((await look({ id: 'tvdb:5', language: 'pt-BR' })).metadata.plotIn, '', 'an English one is not');
+  // Other scripts are compared, not dropped.
+  const alike = (a, b) => T._pickAuto([R('1', b)], a, '') !== null;
+  assert.ok(alike('Бэтмен', 'бэтмен') && alike('Ёлки', 'Елки') && alike('الأب', 'الاب') && alike('दंगल', 'दंगल') && alike('기생충', '기생충'), 'the same name in Cyrillic, Arabic, Hindi, Korean');
+  assert.ok(!alike('Бэтмен', 'Матрица') && !alike('Бэтмен 2', 'Матрица 2') && !alike('दंगल', 'दबंग') && !alike('...', '!!!'), 'and different ones stay different');
   let r = await look({ kind: 'tv', guide: 'strong', title: 'Slow Horses', language: 'de' });
   const m = r.metadata;
   assert.equal(m.id, 'tvdb:372264');
