@@ -40,6 +40,11 @@ function board(lg) {
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/arena-cards.png' });
   ok('a live hockey game\'s card has a rink', cards.rink >= 1, JSON.stringify(cards));
   ok('a live basketball game\'s card has a court', cards.court >= 1, JSON.stringify(cards));
+  // Issue #546: a remote without colour buttons reaches Follow and the leagues from Hold OK on a card.
+  await p.evaluate(() => UI.press('hold')); await p.waitForTimeout(500);
+  const held = await p.evaluate(() => (UI.menuLabels || []).slice());
+  ok('Hold OK on a card: Follow a team and Rows and leagues are there', held.indexOf('Follow a team') >= 0 && held.indexOf('Rows and leagues') >= 0, held);
+  await p.evaluate(() => UI.press('back')); await p.waitForTimeout(400);
   await p.keyboard.press('Enter'); await p.waitForTimeout(2500);
   const pg = await p.evaluate(() => ({
     banner: !!document.querySelector('#spPage .sp-hero .ar svg'),

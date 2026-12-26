@@ -5885,5 +5885,8 @@ I18n.add('hi', {
   "Nothing": "कुछ नहीं",
   "The provider didn't send catch-up for that time.  Back to live.": "प्रोवाइडर ने उस समय का कैच-अप नहीं भेजा।  वापस लाइव पर।",
   "This channel's catch-up didn't answer a moment ago": "इस चैनल के कैच-अप ने अभी कुछ देर पहले जवाब नहीं दिया",
-  "Put back and restart": "वापस लाएँ और फिर से शुरू करें"
+  "Put back and restart": "वापस लाएँ और फिर से शुरू करें",
+  "Not on your channels": "आपके चैनलों में नहीं है",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "आज के स्पोर्ट्स, ESPN के स्कोर और FIS के अल्पाइन स्कीइंग शेड्यूल के साथ।  देखें कि आपके कौन से चैनल इन्हें दिखाते हैं।  Blue (या किसी गेम पर OK दबाकर रखें) से लीग चुनी जाती हैं।",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "स्पोर्ट्स में कौन सी लीग दिखें और उनकी पंक्तियों का क्रम क्या हो।  स्पोर्ट्स में ही: Blue, या किसी गेम पर OK दबाकर रखें।"
 });

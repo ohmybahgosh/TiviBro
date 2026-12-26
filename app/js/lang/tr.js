@@ -5897,5 +5897,8 @@ I18n.add('tr', {
   "Nothing": "Hiçbiri",
   "The provider didn't send catch-up for that time.  Back to live.": "Sağlayıcı o saat için geriye dönük izleme göndermedi.  Canlı yayına dönülüyor.",
   "This channel's catch-up didn't answer a moment ago": "Bu kanalın geriye dönük izlemesi az önce yanıt vermedi",
-  "Put back and restart": "Geri yükle ve yeniden başlat"
+  "Put back and restart": "Geri yükle ve yeniden başlat",
+  "Not on your channels": "Kanallarınızda yok",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Bugünün sporları: skorlar ESPN'den, Alp disiplini kayak programı FIS'ten.  Hangi kanallarınızın bunları yayınladığını görün.  Ligleri Blue ile (veya bir maçta OK'e basılı tutarak) seçersiniz.",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Spor'da hangi liglerin gösterileceği ve satırların sırası.  Spor ekranında: Blue veya bir maçta OK'e basılı tutun."
 });

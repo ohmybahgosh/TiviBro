@@ -5897,5 +5897,8 @@ I18n.add('nl', {
   "Nothing": "Niets",
   "The provider didn't send catch-up for that time.  Back to live.": "De aanbieder heeft voor dat tijdstip geen terugkijken gestuurd.  Terug naar live.",
   "This channel's catch-up didn't answer a moment ago": "Terugkijken van deze zender reageerde net niet",
-  "Put back and restart": "Terugzetten en opnieuw starten"
+  "Put back and restart": "Terugzetten en opnieuw starten",
+  "Not on your channels": "Niet bij jouw zenders",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "De sport van vandaag, met scores van ESPN en het programma van het alpineskiën van de FIS.  Zie welke van je zenders ze uitzenden.  Met Blue (of OK ingedrukt houden op een wedstrijd) kies je de competities.",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Welke competities Sport toont, en de volgorde van de rijen.  Op Sport zelf: Blue, of OK ingedrukt houden op een wedstrijd."
 });

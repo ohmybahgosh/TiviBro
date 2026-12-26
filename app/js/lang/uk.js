@@ -5885,5 +5885,8 @@ I18n.add('uk', {
   "Nothing": "Нічого",
   "The provider didn't send catch-up for that time.  Back to live.": "Провайдер не надіслав архів передач за цей час.  Повертаємося до ефіру наживо.",
   "This channel's catch-up didn't answer a moment ago": "Архів передач цього каналу щойно не відповів",
-  "Put back and restart": "Повернути й перезапустити"
+  "Put back and restart": "Повернути й перезапустити",
+  "Not on your channels": "Немає на ваших каналах",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Спорт сьогодні: рахунки від ESPN і розклад гірськолижних змагань від FIS.  Дізнайтеся, які з ваших каналів їх показують.  Лігу можна вибрати кнопкою Blue (або утримуючи OK на матчі).",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Які ліги показує Спорт і в якому порядку йдуть рядки.  У самому розділі Спорт: Blue або утримуйте OK на матчі."
 });

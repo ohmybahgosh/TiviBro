@@ -5897,5 +5897,8 @@ I18n.add('pl', {
   "Nothing": "Brak",
   "The provider didn't send catch-up for that time.  Back to live.": "Dostawca nie przesłał catch-up dla tej pory.  Wracam do transmisji na żywo.",
   "This channel's catch-up didn't answer a moment ago": "Catch-up tego kanału przed chwilą nie odpowiedział",
-  "Put back and restart": "Przywróć i uruchom ponownie"
+  "Put back and restart": "Przywróć i uruchom ponownie",
+  "Not on your channels": "Brak w twoich kanałach",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Dzisiejszy sport, z wynikami z ESPN i terminarzem narciarstwa alpejskiego z FIS.  Zobacz, które z twoich kanałów je pokazują.  Niebieski (lub przytrzymaj OK na meczu) wybiera ligi.",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Które ligi pokazuje Sport i w jakiej kolejności są wiersze.  W samym Sporcie: Niebieski lub przytrzymaj OK na meczu."
 });

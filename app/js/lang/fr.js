@@ -5104,5 +5104,8 @@ I18n.add('fr', {
   "Grey plate": "Fond gris",
   "Light plate": "Fond clair",
   "The provider didn't send catch-up for that time.  Back to live.": "Le fournisseur n'a pas envoyé de rattrapage pour cette heure.  Retour au direct.",
-  "This channel's catch-up didn't answer a moment ago": "Le rattrapage de cette chaîne n'a pas répondu à l'instant"
+  "This channel's catch-up didn't answer a moment ago": "Le rattrapage de cette chaîne n'a pas répondu à l'instant",
+  "Not on your channels": "Pas dans vos chaînes",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Le sport du jour, avec les scores d'ESPN et le calendrier du ski alpin de la FIS.  Voyez quelles chaînes les diffusent.  Bleu (ou OK maintenu sur un match) choisit les ligues.",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Les ligues affichées dans Sport et l'ordre de ses lignes.  Dans Sport même : Bleu, ou OK maintenu sur un match."
 });

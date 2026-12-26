@@ -6439,5 +6439,8 @@ I18n.add('pt-BR', {
   "Grey plate": "Placa cinza",
   "Light plate": "Placa clara",
   "The provider didn't send catch-up for that time.  Back to live.": "O provedor não enviou o catch-up para esse horário.  Voltando ao vivo.",
-  "This channel's catch-up didn't answer a moment ago": "O catch-up deste canal não respondeu agora há pouco"
+  "This channel's catch-up didn't answer a moment ago": "O catch-up deste canal não respondeu agora há pouco",
+  "Not on your channels": "Não está nos seus canais",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Os esportes de hoje, com placares da ESPN e o calendário do esqui alpino da FIS.  Veja quais dos seus canais transmitem os jogos.  Azul (ou segurar OK em um jogo) escolhe as ligas.",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Quais ligas aparecem em Esportes e a ordem das linhas.  Na própria tela Esportes: Azul, ou segurar OK em um jogo."
 });

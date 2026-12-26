@@ -5885,5 +5885,8 @@ I18n.add('hr', {
   "Nothing": "Ništa",
   "The provider didn't send catch-up for that time.  Back to live.": "Davatelj usluge nije poslao gledanje unatrag za to vrijeme.  Vraćamo se na uživo.",
   "This channel's catch-up didn't answer a moment ago": "Gledanje unatrag na ovom kanalu maloprije nije odgovorilo",
-  "Put back and restart": "Vrati i ponovno pokreni"
+  "Put back and restart": "Vrati i ponovno pokreni",
+  "Not on your channels": "Nema na vašim kanalima",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Današnji sport, s rezultatima s ESPN-a i rasporedom alpskog skijanja s FIS-a.  Pogledajte koji ih vaši kanali prikazuju.  Plava (ili držite OK na utakmici) bira lige.",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Koje lige Sport prikazuje i redoslijed njegovih redaka.  Na samom Sportu: Plava ili držite OK na utakmici."
 });

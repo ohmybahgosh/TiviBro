@@ -5885,5 +5885,8 @@ I18n.add('ar', {
   "Nothing": "بلا خلفية",
   "The provider didn't send catch-up for that time.  Back to live.": "لم يرسل المزوّد إعادة المشاهدة لهذا الوقت.  العودة إلى البث المباشر.",
   "This channel's catch-up didn't answer a moment ago": "لم تستجب إعادة المشاهدة لهذه القناة قبل لحظات",
-  "Put back and restart": "استعادة وإعادة التشغيل"
+  "Put back and restart": "استعادة وإعادة التشغيل",
+  "Not on your channels": "غير موجود في قنواتك",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "رياضة اليوم، مع النتائج من ESPN وجدول التزلج الألبي من FIS.  اعرف أي قنواتك تعرضها.  الزر Blue (أو اضغط مطولًا على OK عند مباراة) يختار الدوريات.",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "الدوريات التي تعرضها رياضة، وترتيب صفوفها.  في رياضة نفسها: Blue، أو اضغط مطولًا على OK عند مباراة."
 });

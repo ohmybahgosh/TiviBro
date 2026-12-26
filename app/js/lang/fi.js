@@ -6292,5 +6292,8 @@ I18n.add('fi', {
   "Grey plate": "Harmaa alusta",
   "Light plate": "Vaalea alusta",
   "The provider didn't send catch-up for that time.  Back to live.": "Palveluntarjoaja ei lähettänyt jälkikatselua tälle ajalle.  Palataan suoraan lähetykseen.",
-  "This channel's catch-up didn't answer a moment ago": "Tämän kanavan jälkikatselu ei vastannut hetki sitten"
+  "This channel's catch-up didn't answer a moment ago": "Tämän kanavan jälkikatselu ei vastannut hetki sitten",
+  "Not on your channels": "Ei kanavillasi",
+  "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Päivän urheilu, tulokset ESPN:ltä ja alppihiihdon aikataulu FIS:ltä.  Näet, millä kanavillasi niitä näytetään.  Blue (tai OK pitkään ottelun kohdalla) valitsee sarjat.",
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Mitkä sarjat Urheilu näyttää ja missä järjestyksessä rivit ovat.  Urheilu-näkymässä: Blue tai OK pitkään ottelun kohdalla."
 });
