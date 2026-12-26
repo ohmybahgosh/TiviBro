@@ -1642,7 +1642,6 @@ I18n.add('it', {
   "Share a folder on the server, or check the user can see it": "Condividi una cartella sul server o controlla che l'utente possa vederla",
   "Share added: {x} and {y}.": "Condivisione aggiunta: {x} e {y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "Condividi il tuo drive o la tua cartella con quell'email come Lettore, poi riprova",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Condivisa con l'editor web.  Aggiorna in questa lingua gli abbinamenti salvati di film e serie TV.  Le traduzioni mancanti vengono mostrate in inglese.",
   "Shelf name": "Nome della sezione",
   "Short channel names": "Nomi dei canali abbreviati",
   "Show All channels": "Mostra Tutti i canali",
@@ -5900,5 +5899,7 @@ I18n.add('it', {
   "Put back and restart": "Ripristina e riavvia",
   "Not on your channels": "Non nei tuoi canali",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Gli sport di oggi, con i risultati da ESPN e il calendario dello sci alpino dalla FIS.  Scopri quali dei tuoi canali li trasmettono.  Con Blue (o tenendo premuto OK su una partita) scegli i campionati.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Quali campionati mostra Sport e l'ordine delle sue righe.  In Sport: Blue, oppure tieni premuto OK su una partita."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Quali campionati mostra Sport e l'ordine delle sue righe.  In Sport: Blue, oppure tieni premuto OK su una partita.",
+  "Automatic (TiviBro's language)": "Automatico (la lingua di TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "La lingua dei dettagli di film e serie: nella guida, in Film in onda ora, in Film e Serie TV del tuo provider e in I miei media.  Ciò che non è tradotto resta come lo fornisce il provider, o in inglese."
 });

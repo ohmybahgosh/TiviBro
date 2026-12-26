@@ -38,7 +38,7 @@ var OnNow = (function () {
       return { id: 'g:' + r.title.toLowerCase(), title: r.title, sub: sub, items: r.items };
     }));
   }
-  function signature(rs) { return rs.map(function (r) { return r.id + ':' + r.items.map(function (g) { return g.m.id + '@' + g.c.k + (g.m.logo ? 'L' : ''); }).join(','); }).join('|'); }
+  function signature(rs) { return rs.map(function (r) { return r.id + ':' + r.items.map(function (g) { return g.m.id + '@' + g.c.k + (g.m.logo ? 'L' : '') + (g.m.l || ''); }).join(','); }).join('|'); }
 
   /* Draws the On now screen: rows of what's on now and next by kind (sports, movies, news and the rest), keeping the
      focus on the same programme when it comes again. */

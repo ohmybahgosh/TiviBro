@@ -1642,7 +1642,6 @@ I18n.add('nl', {
   "Share a folder on the server, or check the user can see it": "Deel een map op de server, of controleer of de gebruiker die kan zien",
   "Share added: {x} and {y}.": "Share toegevoegd: {x} en {y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "Deel je drive of map met dat e-mailadres als Lezer en probeer het daarna opnieuw",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Gedeeld met de webeditor.  Ververst opgeslagen matches van films en series in deze taal.  Ontbrekende vertalingen vallen terug op Engels.",
   "Shelf name": "Naam van rij",
   "Short channel names": "Korte zendernamen",
   "Show All channels": "Alle zenders tonen",
@@ -5900,5 +5899,7 @@ I18n.add('nl', {
   "Put back and restart": "Terugzetten en opnieuw starten",
   "Not on your channels": "Niet bij jouw zenders",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "De sport van vandaag, met scores van ESPN en het programma van het alpineskiën van de FIS.  Zie welke van je zenders ze uitzenden.  Met Blue (of OK ingedrukt houden op een wedstrijd) kies je de competities.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Welke competities Sport toont, en de volgorde van de rijen.  Op Sport zelf: Blue, of OK ingedrukt houden op een wedstrijd."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Welke competities Sport toont, en de volgorde van de rijen.  Op Sport zelf: Blue, of OK ingedrukt houden op een wedstrijd.",
+  "Automatic (TiviBro's language)": "Automatisch (de taal van TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "De taal van film- en seriedetails: in de gids, Films nu op tv, Films en Series van je provider en Mijn media.  Wat niet vertaald is, blijft zoals je provider het heeft, of in het Engels."
 });

@@ -461,7 +461,6 @@ I18n.add('fr', {
   "Set up OpenSubtitles (step by step)": 'Configurer OpenSubtitles (étape par étape)', "Set-up tour": 'Visite guidée de configuration',
   "Settings > My media > Add a library > WebDAV, then come back here.": 'Réglages > Mes médias > Ajouter une bibliothèque > WebDAV, puis revenez ici.',
   "Settings saved before going back": 'Réglages enregistrés avant de revenir',
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": 'Partagé avec l\'éditeur web.  Rafraîchit les correspondances de films et séries enregistrées dans cette langue.  Les traductions manquantes se rabattent sur l\'anglais.',
   "Shelf name": 'Nom de l\'étagère', "Short channel names": 'Noms de chaînes courts', "Show All channels": 'Afficher Toutes les chaînes', "Show Events by time": 'Afficher Événements par heure',
   "Show Favorites group": 'Afficher le groupe Favoris', "Show Movies on now": 'Afficher Films en ce moment', "Show Recent channels": 'Afficher les chaînes récentes',
   "Show all groups": 'Afficher tous les groupes', "Show channel numbers": 'Afficher les numéros de chaînes', "Show clock": 'Afficher l\'horloge',
@@ -5107,5 +5106,7 @@ I18n.add('fr', {
   "This channel's catch-up didn't answer a moment ago": "Le rattrapage de cette chaîne n'a pas répondu à l'instant",
   "Not on your channels": "Pas dans vos chaînes",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Le sport du jour, avec les scores d'ESPN et le calendrier du ski alpin de la FIS.  Voyez quelles chaînes les diffusent.  Bleu (ou OK maintenu sur un match) choisit les ligues.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Les ligues affichées dans Sport et l'ordre de ses lignes.  Dans Sport même : Bleu, ou OK maintenu sur un match."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Les ligues affichées dans Sport et l'ordre de ses lignes.  Dans Sport même : Bleu, ou OK maintenu sur un match.",
+  "Automatic (TiviBro's language)": "Automatique (la langue de TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "La langue des détails des films et des séries : dans le guide, Films en ce moment, les Films et Séries de votre fournisseur et Mes médias.  Ce qui n'est pas traduit reste comme chez votre fournisseur, ou en anglais."
 });

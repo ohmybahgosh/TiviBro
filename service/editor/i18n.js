@@ -77,6 +77,8 @@ var I18n = (function () {
     if (typeof Store !== 'undefined' && Store.settings) cur = l;     // settled once the settings are in
     return l;
   }
+  // The TV's own language, also while a phone's ask is answered in the phone's (within).
+  function own() { var d = detected(); return chosen() || (d.supported ? d.code : 'en'); }
   // A locale for dates and numbers: the TV's own when it's this language ("es-MX"), else the language.
   function locale() { var l = lang(), d = detected(); return d.code === l ? d.locale.replace('_', '-') : l; }
 
@@ -357,7 +359,7 @@ var I18n = (function () {
       }
       return false;
     },
-    t: t, raw: raw, add: add, lang: lang, locale: locale, set: set, setting: function () { return chosen() || 'auto'; }, detected: detected, base: base,
+    t: t, raw: raw, add: add, lang: lang, own: own, locale: locale, set: set, setting: function () { return chosen() || 'auto'; }, detected: detected, base: base,
     plural: plural, rtl: rtl, mark: mark, page: page, onChange: onChange, within: within, msg: msg, join: join, say: say, variant: variant, askTV: askTV, name: name, langs: langs, has: has, changed: changed,
     boot: boot, load: load, need: need, use: use, keys: keys, hash: hash,
     misses: function () { return Object.keys(misses); }, _dicts: dicts, _setTV: function (l) { tv = l; changed(); }

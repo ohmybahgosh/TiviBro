@@ -15,6 +15,7 @@
    GET /v1/movie/1406?lang=de
      -> { ok, movie: { id, title, year, releaseDate, plot, genre, country, originalLanguage, runtime, poster, backdrop,
                        backdropHd, logo, cast, directors, imdb, tmdb, trailer, score } }
+   plotLocal (a show's or movie's): whether plot is in the language asked for; false when it's the English one.
    imdb and tmdb: the same title on IMDb and TMDB (skip times and subtitles are found by them); trailer: a YouTube id.
    GET /v1/posters?type=movie&lang=en&t=[["Dune",1984],["Heat",""]]   (shows unless type=movie; at most POSTERS_MAX)
      -> { ok, posters: ['https://artworks.thetvdb.com/...', ''] }   a poster for each title, '' when none is known
@@ -29,10 +30,10 @@
 
 import { top10 } from './top10.js';
 
-const API = 'https://api4.thetvdb.com/v4', ART = 'https://artworks.thetvdb.com', SHAPE = '2';
+const API = 'https://api4.thetvdb.com/v4', ART = 'https://artworks.thetvdb.com', SHAPE = '3';
 const TTL = { search: 7 * 86400, series: 3 * 86400, movie: 7 * 86400, episodes: 86400, miss: 3600 };
 // TiviBro's languages (app/js/i18n.js) as TheTVDB writes them.
-const LANGS = { en: 'eng', de: 'deu', es: 'spa', fr: 'fra', pt: 'por', 'pt-BR': 'por', ru: 'rus', it: 'ita', tr: 'tur', pl: 'pol', nl: 'nld' };
+const LANGS = { en: 'eng', de: 'deu', es: 'spa', fr: 'fra', pt: 'por', 'pt-BR': 'por', ru: 'rus', it: 'ita', tr: 'tur', pl: 'pol', nl: 'nld', ar: 'ara', hi: 'hin', hr: 'hrv', uk: 'ukr', fi: 'fin' };
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Max-Age': '86400' };
 // Artwork types (GET /artwork/types): a show's poster, background and clear logo, and a movie's.
 const ART_TYPES = { series: { poster: 2, background: 3, logo: 23 }, movie: { poster: 14, background: 15, logo: 25 } };
@@ -175,6 +176,7 @@ function common(x, l3, kind) {
   return Object.assign({
     id: String(x.id), title: str((nameT && nameT.name) || x.name, 200), originalTitle: str(x.name, 200), year: str(x.year, 4),
     plot: str((plotT && plotT.overview) || (plotE && plotE.overview) || x.overview, 3000),
+    plotLocal: !!(plotT && plotT.overview),   // false: no summary in that language, so this is the English one
     genre: (Array.isArray(x.genres) ? x.genres : []).slice(0, 6).map(g => str(g && g.name, 50)).filter(Boolean).join(', '),
     country: str(x.originalCountry, 3), originalLanguage: str(x.originalLanguage, 3),
     poster: poster ? art(poster.thumbnail) || art(poster.image) : art(x.image), backdrop: bg ? art(bg.thumbnail) || art(bg.image) : '', backdropHd: bg ? art(bg.image) : '',

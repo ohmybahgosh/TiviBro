@@ -1840,7 +1840,6 @@ I18n.add('hr', {
   "Share a folder on the server, or check the user can see it": "Podijeli mapu na poslužitelju ili provjeri vidi li je korisnik",
   "Share added: {x} and {y}.": "Dijeljenje dodano: {x} i {y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "Podijeli svoj disk ili mapu s tom e-adresom s ulogom Preglednik, pa pokušaj ponovno",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Dijeli se s web uređivačem.  Osvježava spremljena podudaranja filmova i serija na ovom jeziku.  Prijevodi koji nedostaju prikazuju se na engleskom.",
   "Shared with you": "Podijeljeno s tobom",
   "Shelf name": "Naziv police",
   "Short channel names": "Kratki nazivi kanala",
@@ -5888,5 +5887,7 @@ I18n.add('hr', {
   "Put back and restart": "Vrati i ponovno pokreni",
   "Not on your channels": "Nema na vašim kanalima",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Današnji sport, s rezultatima s ESPN-a i rasporedom alpskog skijanja s FIS-a.  Pogledajte koji ih vaši kanali prikazuju.  Plava (ili držite OK na utakmici) bira lige.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Koje lige Sport prikazuje i redoslijed njegovih redaka.  Na samom Sportu: Plava ili držite OK na utakmici."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Koje lige Sport prikazuje i redoslijed njegovih redaka.  Na samom Sportu: Plava ili držite OK na utakmici.",
+  "Automatic (TiviBro's language)": "Automatski (jezik TiviBroa)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Jezik podataka o filmovima i serijama: u vodiču, u Filmovi koji se sada prikazuju, u Filmovima i Serijama vašeg pružatelja i u Moji mediji.  Ono što nije prevedeno ostaje kako je kod pružatelja ili na engleskom."
 });

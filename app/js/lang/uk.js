@@ -1840,7 +1840,6 @@ I18n.add('uk', {
   "Share a folder on the server, or check the user can see it": "Надайте доступ до папки на сервері або перевірте, чи користувач її бачить",
   "Share added: {x} and {y}.": "Спільну папку додано: {x} і {y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "Надайте цій електронній адресі доступ до диска чи папки з роллю «Переглядач», потім спробуйте ще раз",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Спільне з вебредактором.  Оновлює збережені збіги фільмів і серіалів цією мовою.  Якщо перекладу немає, використовується англійська.",
   "Shared with you": "Спільне з вами",
   "Shelf name": "Назва полиці",
   "Short channel names": "Короткі назви каналів",
@@ -5888,5 +5887,7 @@ I18n.add('uk', {
   "Put back and restart": "Повернути й перезапустити",
   "Not on your channels": "Немає на ваших каналах",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Спорт сьогодні: рахунки від ESPN і розклад гірськолижних змагань від FIS.  Дізнайтеся, які з ваших каналів їх показують.  Лігу можна вибрати кнопкою Blue (або утримуючи OK на матчі).",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Які ліги показує Спорт і в якому порядку йдуть рядки.  У самому розділі Спорт: Blue або утримуйте OK на матчі."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Які ліги показує Спорт і в якому порядку йдуть рядки.  У самому розділі Спорт: Blue або утримуйте OK на матчі.",
+  "Automatic (TiviBro's language)": "Автоматично (мова TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Мова відомостей про фільми й серіали: у телепрограмі, у розділі «Фільми зараз в ефірі», у «Фільмах» і «Серіалах» провайдера та в «Мої медіа».  Те, що не перекладено, лишається як у провайдера або англійською."
 });

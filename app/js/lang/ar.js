@@ -1840,7 +1840,6 @@ I18n.add('ar', {
   "Share a folder on the server, or check the user can see it": "شارك مجلدًا على الخادم، أو تأكد من أن المستخدم يستطيع رؤيته",
   "Share added: {x} and {y}.": "تمت إضافة المشاركة: {x} و{y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "شارك المحرك أو المجلد مع هذا البريد الإلكتروني بصفة «مشاهد»، ثم حاول مرة أخرى",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "مشترك مع محرر الويب.  يحدّث مطابقات الأفلام والمسلسلات المحفوظة بهذه اللغة.  الترجمات الناقصة تظهر بالإنجليزية.",
   "Shared with you": "تمت مشاركته معك",
   "Shelf name": "اسم الرف",
   "Short channel names": "أسماء قنوات مختصرة",
@@ -5888,5 +5887,7 @@ I18n.add('ar', {
   "Put back and restart": "استعادة وإعادة التشغيل",
   "Not on your channels": "غير موجود في قنواتك",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "رياضة اليوم، مع النتائج من ESPN وجدول التزلج الألبي من FIS.  اعرف أي قنواتك تعرضها.  الزر Blue (أو اضغط مطولًا على OK عند مباراة) يختار الدوريات.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "الدوريات التي تعرضها رياضة، وترتيب صفوفها.  في رياضة نفسها: Blue، أو اضغط مطولًا على OK عند مباراة."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "الدوريات التي تعرضها رياضة، وترتيب صفوفها.  في رياضة نفسها: Blue، أو اضغط مطولًا على OK عند مباراة.",
+  "Automatic (TiviBro's language)": "تلقائي (لغة TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "لغة تفاصيل الأفلام والمسلسلات: في الدليل، وأفلام تُعرض الآن، وأفلام ومسلسلات مزوّدك، ووسائطي.  ما لم يُترجم يبقى كما هو لدى مزوّدك أو بالإنجليزية."
 });

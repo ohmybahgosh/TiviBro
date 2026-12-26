@@ -1610,7 +1610,6 @@ I18n.add('de', {
   "Share a folder on the server, or check the user can see it": "Gib auf dem Server einen Ordner frei oder prüfe, ob der Benutzer ihn sehen kann",
   "Share added: {x} and {y}.": "Freigabe hinzugefügt: {x} und {y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "Gib dein Laufwerk oder deinen Ordner für diese E-Mail-Adresse als Betrachter frei und versuche es dann erneut",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Wird mit dem Web-Editor geteilt.  Aktualisiert gespeicherte Film- und Serienzuordnungen in dieser Sprache.  Fehlende Übersetzungen erscheinen auf Englisch.",
   "Shelf name": "Name des Regals",
   "Short channel names": "Kurze Sendernamen",
   "Show All channels": "Alle Sender einblenden",
@@ -5902,5 +5901,7 @@ I18n.add('de', {
   "Put back and restart": "Wiederherstellen und neu starten",
   "Not on your channels": "Nicht auf deinen Sendern",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Der heutige Sport, mit Ergebnissen von ESPN und dem Zeitplan für Ski Alpin von der FIS.  Sieh, welche deiner Sender sie zeigen.  Mit Blue (oder OK gedrückt halten bei einem Spiel) wählst du die Ligen.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Welche Ligen Sport zeigt und die Reihenfolge der Zeilen.  In Sport selbst: Blue oder OK gedrückt halten bei einem Spiel."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Welche Ligen Sport zeigt und die Reihenfolge der Zeilen.  In Sport selbst: Blue oder OK gedrückt halten bei einem Spiel.",
+  "Automatic (TiviBro's language)": "Automatisch (die Sprache von TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Die Sprache der Film- und Seriendetails: im TV-Guide, in Jetzt laufende Filme, in Filme und Serien deines Anbieters und in Meine Medien.  Was nicht übersetzt ist, bleibt wie beim Anbieter oder auf Englisch."
 });

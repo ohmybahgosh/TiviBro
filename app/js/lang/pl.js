@@ -1641,7 +1641,6 @@ I18n.add('pl', {
   "Share a folder on the server, or check the user can see it": "Udostępnij folder na serwerze lub sprawdź, czy użytkownik go widzi",
   "Share added: {x} and {y}.": "Dodano udział: {x} i {y}.",
   "Share your drive or folder with that email as a Viewer, then try again": "Udostępnij dysk lub folder temu adresowi e-mail jako Przeglądający, potem spróbuj ponownie",
-  "Shared with the web editor.  Refreshes saved movie and show matches in this language.  Missing translations fall back to English.": "Wspólne z edytorem internetowym.  Odświeża zapisane dopasowania filmów i seriali w tym języku.  Brakujące tłumaczenia wracają do angielskiego.",
   "Shelf name": "Nazwa półki",
   "Short channel names": "Krótkie nazwy kanałów",
   "Show All channels": "Pokaż „Wszystkie kanały”",
@@ -5900,5 +5899,7 @@ I18n.add('pl', {
   "Put back and restart": "Przywróć i uruchom ponownie",
   "Not on your channels": "Brak w twoich kanałach",
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "Dzisiejszy sport, z wynikami z ESPN i terminarzem narciarstwa alpejskiego z FIS.  Zobacz, które z twoich kanałów je pokazują.  Niebieski (lub przytrzymaj OK na meczu) wybiera ligi.",
-  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Które ligi pokazuje Sport i w jakiej kolejności są wiersze.  W samym Sporcie: Niebieski lub przytrzymaj OK na meczu."
+  "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "Które ligi pokazuje Sport i w jakiej kolejności są wiersze.  W samym Sporcie: Niebieski lub przytrzymaj OK na meczu.",
+  "Automatic (TiviBro's language)": "Automatycznie (język TiviBro)",
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "Język szczegółów filmów i seriali: w przewodniku, w sekcji Filmy teraz w telewizji, w Filmach i Serialach dostawcy oraz w Moje media.  To, co nie jest przetłumaczone, zostaje jak u dostawcy albo po angielsku."
 });
