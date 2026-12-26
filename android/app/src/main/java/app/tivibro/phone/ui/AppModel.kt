@@ -429,7 +429,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     val f = withContext(Dispatchers.IO) { runCatching { Discovery.find(1500) }.getOrDefault(emptyList()) }.firstOrNull { it.id == tv.id }
                     if (f != null) {
                         if (f.host != host || f.port != port) { log.add("Found the TV at a new address."); host = f.host; port = f.port; saveTv((tv(id) ?: tv).copy(host = host, port = port)) }
-                        on = true
+                        /* On only when its power state says so: discovery is answered in standby too (a box asleep at a new
+                           address).  In standby, the loop goes on waking it there. */
+                        said = withContext(Dispatchers.IO) { runCatching { if (TvClient((tv(id) ?: tv).copy(host = host, port = port)).info().optString("power", "").isStandby()) 1 else 2 }.getOrDefault(0) }
+                        on = said != 1
                     }
                 }
             }

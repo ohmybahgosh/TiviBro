@@ -65,7 +65,8 @@ class HelperService : Service() {
             override fun onEvent(event: Int, path: String?) {
                 if (path != "wake" && path != "open") return
                 File(dir, path).delete()
-                if (path == "wake") wakeBox() else openTiviBro()
+                // Woken to open TiviBro (the phone's Turn on or Open TiviBro): it comes up in front too, not the app before.
+                if (path == "wake") { wakeBox(); if (!front) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (!front) openTiviBro() }, 1500) } else openTiviBro()
             }
         }.also { it.startWatching() }
     }

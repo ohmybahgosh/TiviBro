@@ -30,7 +30,8 @@ var SCREEN = path.join(DATA, 'screen.json');
 function box() { try { return JSON.parse(fs.readFileSync(SCREEN, 'utf8')) || {}; } catch (e) { return {}; } }
 // The words are webOS's own, which the phone app already knows; '' when not known.
 function power() { var b = box(); return b.on === undefined ? '' : b.on ? 'Active' : 'Active Standby'; }
-// The phone's Turn on and Open TiviBro: a sleeping box is woken; an awake one brings TiviBro back on screen.
+/* The phone's Turn on and Open TiviBro: a sleeping box is woken (and HelperService brings TiviBro up in front once it
+   is); an awake one brings TiviBro back on screen. */
 function open(cb) {
   var b = box(), what = b.on === false ? 'wake' : b.front === false ? 'open' : '';
   if (!what) return cb(null);
