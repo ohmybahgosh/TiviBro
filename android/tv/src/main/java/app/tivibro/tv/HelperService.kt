@@ -50,6 +50,14 @@ class HelperService : Service() {
         registerReceiver(object : android.content.BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) = noteScreen()
         }, android.content.IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
+        // The display itself too: a box can stay "interactive" with its picture off (HDMI standby through CEC).
+        try {
+            (getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager).registerDisplayListener(object : android.hardware.display.DisplayManager.DisplayListener {
+                override fun onDisplayAdded(id: Int) {}
+                override fun onDisplayRemoved(id: Int) {}
+                override fun onDisplayChanged(id: Int) { if (id == android.view.Display.DEFAULT_DISPLAY) noteScreen() }
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+        } catch (e: Exception) { Log.w(TAG, "no display watch", e) }
         val dir = dataDir(this)
         File(dir, "wake").delete(); File(dir, "open").delete()          // left from before: too old to act on
         @Suppress("DEPRECATION")
@@ -64,7 +72,11 @@ class HelperService : Service() {
 
     // screen.json written when it changed, by a rename so the helper never reads half a file.
     @Synchronized private fun noteScreen() {
-        val on = (getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+        /* Awake: interactive, and the main display not off or dozing.  Either alone missed a sleeping box on some
+           (a Shield in standby still showed as on in the phone app). */
+        val disp = try { (getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager).getDisplay(android.view.Display.DEFAULT_DISPLAY)?.state } catch (e: Exception) { null }
+        val dark = disp == android.view.Display.STATE_OFF || disp == android.view.Display.STATE_DOZE || disp == android.view.Display.STATE_DOZE_SUSPEND
+        val on = (getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive && !dark
         // Android 10 and later let an app come up over another one only with "Display over other apps" (BootReceiver).
         val may = Build.VERSION.SDK_INT < 29 || android.provider.Settings.canDrawOverlays(this)
         val now = org.json.JSONObject().put("on", on).put("front", front).put("may", may).toString()
