@@ -261,6 +261,19 @@ ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post',
   ok('college football asks for every FBS game', /scoreboard\?groups=80&limit=200$/.test(u('college-football')), urls);
   ok('college basketball asks for every Division I game', /scoreboard\?groups=50&limit=200$/.test(u('mens-college-basketball')), urls);
   ok('other leagues unchanged', /nhl\/scoreboard$/.test(u('/nhl/')), urls);
+  // The page's own request stopped (a box's browser said "Failed to fetch" for every league): the helper asks.
+  const day = Sports.dayKey(0), H = 'http://127.0.0.1:47811/x/', asked = [], warned = [], L0 = global.Log, N0 = global.Net;
+  let helperUp = true;
+  global.Log = { info() {}, warn: (a, b) => warned.push(b) };
+  global.Net = { wrap: (x) => x.replace(/^(https):\/\//, H + '$1/') };
+  global.fetch = (x) => { asked.push(x); return x.indexOf(H) ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve(helperUp ? { ok: true, status: 200, json: () => Promise.resolve({ events: [ev] }) } : { ok: false, status: 502, text: () => Promise.resolve('relay error: getaddrinfo ENOTFOUND site.api.espn.com') }); };
+  await Sports.refreshToday(['nhl'], true);
+  ok('stopped in the page: the scores come through the helper', !Sports.errOf('nhl') && Sports._store.nhl[day].games.length === 1 && asked.length === 2, asked);
+  await Sports.refreshToday(['nhl'], true);
+  ok('and are asked for there first after that', asked.length === 3 && asked[2].indexOf(H) === 0, asked);
+  helperUp = false; await Sports.refreshToday(['nhl'], true);
+  ok('neither gets there: the screen says what may be stopping it, the log says why', /ad blocker/.test(Sports.errOf('nhl')) && /Failed to fetch; helper: .*ENOTFOUND/.test(warned.pop()), Sports.errOf('nhl'));
+  global.fetch = f0; global.Log = L0; global.Net = N0;
   console.log(fail ? fail + ' failures' : 'all sports tests passed');
   process.exit(fail ? 1 : 0);
 })();
