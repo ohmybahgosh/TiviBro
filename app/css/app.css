@@ -174,6 +174,10 @@ body.full .vid-error{left:50%;right:auto;bottom:auto;top:40%;transform:translate
 .osd-num{font-size:40px;color:var(--accent-text);font-variant-numeric:tabular-nums}
 .osd-name{font-size:44px;font-weight:700}
 .osd-logo{display:block;max-width:560px;max-height:110px;margin-bottom:6px;filter:drop-shadow(0 4px 16px rgba(0,0,0,.7))}
+/* Beside a title logo (views.js osdTitle): the episode's name and the chips centred on the logo, not on its bottom edge. */
+.osd-top.with-logo{align-items:center}
+.osd-top.with-logo .osd-logo{margin-bottom:0}
+.osd-top.with-logo .osd-fx{align-self:center}
 .osd-group{font-size:24px;color:var(--muted)}
 .osd-prog{margin-top:10px;position:relative}
 /* Seek previews (seekprev.js): the movie at the time being sought, over the bar */

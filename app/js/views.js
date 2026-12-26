@@ -1826,12 +1826,14 @@ var Views = (function () {
   /* The title over the timeline: its title logo (Plex's clear logo) when it has one, else its name.  The picture is
      put in once, not on every refresh of the bar. */
   function osdTitle(m) {
-    var nm = $('osdName');
+    var nm = $('osdName'), top = nm.parentNode;
+    // A logo is taller than a line of text: the episode's name and the chips beside it sit at its middle (app.css).
+    if (top) top.classList.toggle('with-logo', !!m.logo);
     if (!m.logo) { nm._logo = ''; nm.textContent = m.title; return; }
     if (nm._logo === m.logo) return;
     nm._logo = m.logo; nm.textContent = '';
     var im = U.el('img', 'osd-logo'); im.alt = m.title || '';
-    im.onerror = function () { nm.textContent = m.title; };
+    im.onerror = function () { nm.textContent = m.title; if (top) top.classList.remove('with-logo'); };
     im.src = m.logo; nm.appendChild(im);
   }
   /* Subtitles stay above the player's panel: while it shows, --sub-osd is its height, and the subtitles (text and
@@ -1946,7 +1948,7 @@ var Views = (function () {
      buttons.  ch: the channel it's about when not the one playing. */
   function osd(show, ch) {
     if (!full) return;
-    if (mode !== 'vod') $('osdName')._logo = '';   // a channel's name goes there instead
+    if (mode !== 'vod') { $('osdName')._logo = ''; $('osdName').parentNode.classList.remove('with-logo'); }   // a channel's name goes there instead
     if (mode !== 'vod' && typeof SeekPrev !== 'undefined') SeekPrev.hide();
     var o = $('osd'), poster = $('osdPoster');
     o.classList.toggle('vod', mode === 'vod' || mode === 'catchup');

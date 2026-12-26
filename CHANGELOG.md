@@ -10,6 +10,7 @@ Pre-release: expect rough edges, and keep a backup before installing.
 
 ### New in alpha 381
 
+- **[All] A show's name beside its title logo lines up**: on a Plex or Jellyfin episode with a title logo, the episode's name and the chips beside it sat low and to the side; they're now centred on the logo.
 - **[Android TV] Sports on a remote without colour buttons**: **Hold OK** on a game now also offers **Follow a team** and **Rows and leagues**, and **Settings > Sports** has **Rows and leagues** too.
 - **[All] Search settings shows results as you type**: press **Yellow** in Settings and matching settings are listed under the box from the second letter, no OK needed.  **Down** goes to them.  Letters without marks find words with them ("aani" finds "ääni").
 - **[All] Search settings works in Arabic and Hindi**: a word in either used to find nothing, on the TV and from the phone.
