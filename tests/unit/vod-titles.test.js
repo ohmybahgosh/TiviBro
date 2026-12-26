@@ -15,7 +15,7 @@ const FI = { 'The Godfather': 'Kummisetä', 'Jaws': 'Tappajahai', 'Alien': 'Alie
   const c = { console, setTimeout, clearTimeout, Promise, Date, Log: { info() {}, warn() {} }, Views: { full: false }, Events: { of: () => null }, U: {},
     Store: { settings: set, bigGet: (k) => Promise.resolve(kept[k] || null), bigSet: (k, v) => { kept[k] = JSON.parse(JSON.stringify(v)); return Promise.resolve(); } },
     MediaStore: { preferences: () => ({ language: lang, languageSet: 'auto' }) },
-    Media: { metaWho: () => who, titleOf: (kind, t, y, cc) => { asked.push(kind + ' ' + t + '|' + y + '|' + cc); return down ? Promise.reject(new Error('down')) : Promise.resolve(tmdbAnswer || (FI[t] ? { metadata: { title: FI[t], originalTitle: t, originalLanguage: 'en' } } : { miss: true })); } } };
+    Media: { metaWho: () => who, titleOf: (kind, t, y, cc, pic) => { asked.push(kind + ' ' + t + '|' + y + '|' + cc + (pic ? '|poster' : '')); return down ? Promise.reject(new Error('down')) : Promise.resolve(tmdbAnswer || (FI[t] ? { metadata: { title: FI[t], originalTitle: t, originalLanguage: 'en' } } : { miss: true })); } } };
   vm.createContext(c);
   // provTitle as vod.js has it: read out of the file, so the test follows it.
   const V = src('vod.js'), from = V.indexOf('  var FIELD = '), to = V.indexOf('  function pad2(');
@@ -58,6 +58,18 @@ const FI = { 'The Godfather': 'Kummisetä', 'Jaws': 'Tappajahai', 'Alien': 'Alie
   down = true; const n = asked.length; T.shown(jaws, 'movie'); await wait(500); T.shown(god, 'movie'); await wait(600);
   ok('the service is down: asked once, then left alone', asked.length === n + 1, asked.slice(n));
 
+  // Posters.
+  down = false; T.changed(); const cov = (x) => T.cover(x, 'movie'), P = 'https://image.tmdb.org/t/p/w185/fi.jpg';
+  jaws.cover = 'http://p/jaws.jpg'; alien.cover = 'http://p/alien.jpg'; adult.cover = 'http://p/old.jpg';
+  tmdbAnswer = { metadata: { title: 'Tappajahai', originalTitle: 'Jaws', originalLanguage: 'en', poster: P, posterIn: 'fi' } };
+  ok('posters are the provider\'s until that is chosen', cov(jaws) === jaws.cover);
+  set.vodPosters = 'local'; const m = asked.length; T.shown(jaws, 'movie'); T.shown(adult, 'movie'); await wait(600);
+  ok('chosen: a title already known is asked for once more, for its poster', asked.length === m + 1 && /Jaws.*poster/.test(asked[m]) && cov(jaws) === P.replace('w185', 'w342') && jaws.cover === 'http://p/jaws.jpg', [asked.slice(m), cov(jaws)]);
+  tmdbAnswer.metadata.posterIn = ''; T.shown(alien, 'movie'); await wait(600);
+  ok('none in the language, or an adult title: the provider\'s stays', cov(alien) === alien.cover && cov(adult) === adult.cover);
+  set.vodTitles = 'provider'; ok('posters alone leave the titles as they are', T.of(jaws, 'movie') === 'Jaws' && cov(jaws) !== jaws.cover); set.vodTitles = 'local';
+  ok('one that won\'t load gives way to the provider\'s', T.failed(cov(jaws), jaws, 'movie') && cov(jaws) === jaws.cover && !T.failed(jaws.cover, jaws, 'movie'));
+
   /* ---- the helper ---- */
   const urls = [];
   const client = MM.create({ credential: 'demo-token', read: (u, h, cb) => { urls.push(u); const fi = /language=fi-FI/.test(u);
@@ -65,6 +77,12 @@ const FI = { 'The Godfather': 'Kummisetä', 'Jaws': 'Tappajahai', 'Alien': 'Alie
   const look = (q) => new Promise((res) => client.lookup(q, (e, r) => res(e || r)));
   const a = await look({ guide: 'strong', brief: true, title: 'The Godfather', year: '1972', language: 'fi' }), b = await look({ kind: 'tv', guide: 'strong', brief: true, title: 'Friends', language: 'fi' });
   ok('a title is one TMDB search, with no details', a.metadata.title === 'Kummisetä' && a.metadata.originalLanguage === 'en' && b.metadata.title === 'Frendit' && urls.length === 2, [a, b, urls]);
+
+  urls.length = 0;
+  const pics = MM.create({ credential: 'demo-token', read: (u, h, cb) => { urls.push(u); cb(null, /\/images/.test(u) ? { posters: /\/movie\//.test(u) ? [{ file_path: '/a.jpg', iso_639_1: 'fi', vote_average: 2 }, { file_path: '/b.jpg', iso_639_1: 'fi', vote_average: 6 }] : [] } : { results: [{ id: 5, title: 'Kummisetä', name: 'Frendit', original_title: 'The Godfather', original_name: 'Friends', release_date: '1972-03-14', vote_count: 900 }] }); } });
+  const ask2 = (q) => new Promise((res) => pics.lookup(q, (e, r) => res((r || {}).metadata || e || r)));
+  const pa = await ask2({ guide: 'strong', brief: true, poster: true, title: 'The Godfather', year: '1972', language: 'fi' }), pb = await ask2({ kind: 'tv', guide: 'strong', brief: true, poster: true, title: 'Friends', language: 'fi' });
+  ok('with its poster: the best voted Finnish one, else none', /w342\/b\.jpg$/.test(pa.poster) && pa.posterIn === 'fi' && pb.poster === '' && pb.posterIn === '' && urls.filter((u) => /include_image_language=fi(&|$)/.test(u)).length === 2, [pa, pb, urls]);
 
   console.log(fail ? fail + ' FAILED' : 'all provider title checks passed');
   process.exit(fail ? 1 : 0);

@@ -119,7 +119,7 @@ var Search = (function () {
     if (it.head) { row._img.style.visibility = 'hidden'; row._n.textContent = it.head; row._s.textContent = ''; row._t.textContent = it.count || ''; return; }
     if (it.hist) { row._img.style.visibility = 'hidden'; row._n.textContent = it.hist; row._s.textContent = I18n.t('Recent search'); row._t.textContent = ''; return; }
     if (it.v) {
-      var v = it.v, img = v.cover || '';
+      var v = it.v, img = VodTitles.cover(v, it.vkind);
       row._img.style.visibility = img ? '' : 'hidden';
       if (img && row._img.getAttribute('src') !== img) row._img.src = img;
       row._n.textContent = VodTitles.shown(v, it.vkind);
@@ -226,7 +226,7 @@ var Search = (function () {
     var now = Date.now();
     if (it.v) {
       var v = it.v, rt = Math.round(parseFloat(v.rating) * 10) / 10;
-      return { pic: v.cover || '', title: VodTitles.shown(v, it.vkind), sub: [v.year, rt > 0 ? '★ ' + rt : ''].filter(Boolean).join(' · '), tag: v.q || '' };
+      return { pic: VodTitles.cover(v, it.vkind), title: VodTitles.shown(v, it.vkind), sub: [v.year, rt > 0 ? '★ ' + rt : ''].filter(Boolean).join(' · '), tag: v.q || '' };
     }
     var c = it.c, lg = c.logo || Epg.icon(Epg.epgId(c)) || '';
     if (it.raw) return { pic: lg, title: it.raw, sub: L.name(c), tag: I18n.t('in the name') };

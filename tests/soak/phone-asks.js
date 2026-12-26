@@ -525,6 +525,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     if (abc) { await sa({ op: 'choice', sec: 'vod', i: abc.i, v: 1 }); ok('...and picks the titles shown', await ev(() => Store.settings.vodNameSort) === 'shown'); await sa({ op: 'choice', sec: 'vod', i: abc.i, v: 0 }); }
     await sa({ op: 'choice', sec: 'vod', i: mt.i, v: 0 });
   }
+  const mp = vodPg.rows.find((r) => r.label === 'Movie and show posters');
+  ok('the phone has Movie and show posters, the provider\'s at first', mp && mp.kind === 'choice' && await ev(() => Store.settings.vodPosters) === 'provider', JSON.stringify(mp));
+  if (mp) { await sa({ op: 'choice', sec: 'vod', i: mp.i, v: 1 }); ok('...and picks the metadata language', await ev(() => Store.settings.vodPosters) === 'local'); await sa({ op: 'choice', sec: 'vod', i: mp.i, v: 0 }); }
   const dePg = await ask('settings', { op: 'page', sec: 'playback' }, { seal: true, lang: 'de' });
   ok('a phone in German gets it in German', (dePg.rows || []).some((r) => r.label === 'Überspring-Zeiten aus Online-Datenbanken'), JSON.stringify((dePg.rows || []).map((r) => r.label)).slice(0, 300));
   const grp = await sa({ op: 'page', sec: 'channels' });

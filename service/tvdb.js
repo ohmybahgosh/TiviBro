@@ -80,10 +80,10 @@ function choose(results, name, year, cc3, strong) {
 }
 
 /* ---------- the answers, in media-metadata.js's shape ---------- */
-// What shows and movies share.  plotIn: the language when the relay says the summary is in it, else '' (vod.js).  imdb and tmdb: the same title elsewhere (skip times, subtitles); trailer: a YouTube id.
+// What shows and movies share.  plotIn, posterIn: the language when the relay says the summary, the poster is in it, else '' (vod.js, vodtitles.js).  imdb and tmdb: the same title elsewhere (skip times, subtitles); trailer: a YouTube id.
 function base(s, language, kind, id) {
   return { provider: 'TheTVDB', id: id, kind: kind, language: language, title: bare(s.title) || str(s.title, 200), originalTitle: str(s.originalTitle, 200), plot: str(s.plot, 5000), plotIn: s.plotLocal === true ? language : '',
-    genre: str(s.genre, 300), year: str(s.year, 4), releaseDate: str(s.releaseDate, 10), runtime: str(s.runtime, 20), poster: str(s.poster, 500), backdrop: str(s.backdrop, 500),
+    genre: str(s.genre, 300), year: str(s.year, 4), releaseDate: str(s.releaseDate, 10), runtime: str(s.runtime, 20), poster: str(s.poster, 500), posterIn: s.posterLocal === true ? language : '', backdrop: str(s.backdrop, 500),
     backdropHd: str(s.backdropHd, 500), logo: str(s.logo, 500), rating: '', cast: str(s.cast, 600), originalLanguage: LANG2[s.originalLanguage] || '',
     directors: (s.directors || []).slice(0, 3).map(function (d) { return str(d, 100); }), imdb: /^tt[0-9]{5,10}$/.test(s.imdb || '') ? s.imdb : '',
     tmdb: /^[1-9][0-9]{0,9}$/.test(s.tmdb || '') ? s.tmdb : '', trailer: /^[A-Za-z0-9_-]{11}$/.test(s.trailer || '') ? s.trailer : '', fallbackFields: [], v: 2 };

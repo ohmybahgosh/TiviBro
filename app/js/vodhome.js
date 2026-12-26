@@ -263,7 +263,8 @@ var VodHome = (function () {
       (function (job) {
         var done = false;
         function fin(bad) { if (done) return; done = true; imgBusy--; job.img.onload = job.img.onerror = null; if (bad && job.img.parentNode) job.img.parentNode.removeChild(job.img); pump(); }
-        job.img.onload = function () { fin(false); }; job.img.onerror = function () { var im = job.img; if (Net.retryImage(im, true)) { fin(false); im.onload = null; im.onerror = function () { if (!Net.retryImage(im, true) && im.parentNode) { im.parentNode.removeChild(im); fill(job.it); } }; } else { fin(true); fill(job.it); } };
+        function gone() { if (!VodTitles.failed(job.url, job.it, kind)) fill(job.it); }
+        job.img.onload = function () { fin(false); }; job.img.onerror = function () { var im = job.img; if (Net.retryImage(im, true)) { fin(false); im.onload = null; im.onerror = function () { if (!Net.retryImage(im, true) && im.parentNode) { im.parentNode.removeChild(im); gone(); } }; } else { fin(true); gone(); } };
         job.img.src = job.url;
       })(q);
     }
@@ -272,7 +273,7 @@ var VodHome = (function () {
      A poster found redraws what's on screen, once for a screenful. */
   var fillT = null;
   function fill(it) { if (it && typeof ArtFill !== 'undefined') ArtFill.want(it, kind); }
-  // A title in the viewer's language came in (vodtitles.js): the same, and the one you're on at the top.
+  // A title or poster in the viewer's language came in (vodtitles.js): the same, and the one you're on at the top.
   if (typeof VodTitles !== 'undefined') VodTitles.onChange(function (k) {
     if (!open_ || k !== kind) return;
     if (mode === 'wall') { if (wall) { drawWall(); wallHead(true); } } else { draw(); hero(true); }
@@ -291,12 +292,12 @@ var VodHome = (function () {
   /* One poster.  mixed: the shelf mixes categories, so with Category under each poster on (discussion #144) the
      title's category joins its year and rating. */
   function fillTile(t, it, mixed, rank) {
-    var nm = VodTitles.shown(it, kind), k = A.key(it) + '|' + (it.cover || '') + '|' + nm;
+    var nm = VodTitles.shown(it, kind), cv = VodTitles.cover(it, kind), k = A.key(it) + '|' + cv + '|' + nm;
     if (t.key !== k) {
       t.key = k; t.art.innerHTML = ''; t.art.appendChild(t.bar); t.art.appendChild(t.tag);
       t.art.appendChild(U.el('span', 'media-monogram', String(nm || '?').slice(0, 1).toUpperCase()));
-      if (!it.cover) fill(it);
-      if (it.cover) { var img = U.el('img', 'media-cover wait'); img.alt = ''; img.decoding = 'async'; img.addEventListener('load', function () { this.classList.remove('wait'); }); t.art.appendChild(img); imgs.push({ it: it, img: img, url: it.cover }); }
+      if (!cv) fill(it);
+      if (cv) { var img = U.el('img', 'media-cover wait'); img.alt = ''; img.decoding = 'async'; img.addEventListener('load', function () { this.classList.remove('wait'); }); t.art.appendChild(img); imgs.push({ it: it, img: img, url: cv }); }
       t.name.textContent = nm;
     }
     var p = A.progress(it);
@@ -379,6 +380,8 @@ var VodHome = (function () {
   function hero(quick) {
     var it = current(), box = $('vodHomeInfo'), s = mode === 'wall' ? wall : shelves[at];
     if (mode === 'wall') return;
+    // Here, where every move ends up: with the mark left on, no poster has a border (app.css).
+    $('vodHome').classList.toggle('hero-on', heroAt >= 0);
     box.innerHTML = '';
     if (!it) { backdrop(''); box.appendChild(U.el('h1', 'media-title', kind === 'series' ? T('Shows') : T('Movies'))); box.appendChild(U.el('p', 'media-summary', A.data() ? T('Nothing to show yet.  Green opens All categories.') : (A.loading && A.loading()) || T('Loading…'))); return; }
     var d = A.details(it, quick ? null : function (x) { if (current() === it) hero(true); }) || {};
@@ -436,9 +439,9 @@ var VodHome = (function () {
     else if (a === 'right') heroAt = Math.min(list.length - 1, heroAt + 1);
     else if (a === 'ok') { var b = list[heroAt]; if (b) b.run(); return; }
     else if (a === 'down' || a === 'back') heroAt = -1;
-    else if (a === 'up') { heroAt = -1; if (shelves.length > 2) at = shelves.length - 1; draw(); return; }
+    // Held down, ▲ stops here instead of going round to the last shelf.
+    else if (a === 'up') { if (UI.repeating) return; heroAt = -1; if (shelves.length > 2) at = shelves.length - 1; draw(); return; }
     else return;
-    $('vodHome').classList.toggle('hero-on', heroAt >= 0);
     hero(true); hints();
   }
 
@@ -645,7 +648,7 @@ var VodHome = (function () {
     // Back from further down or along: the first shelf's start first; from there, the menu.
     if (a === 'back' && (at > 0 || i > 0)) { at = 0; if (shelves[0]) pos[shelves[0].id] = 0; draw(); }
     else if (a === 'back' || (a === 'left' && i === 0)) Views.tabBar(restore);
-    else if (a === 'up') { if (at > 0) { at--; draw(); } else if (!UI.repeating && current()) { heroAt = 0; $('vodHome').classList.add('hero-on'); hero(true); hints(); } }
+    else if (a === 'up') { if (at > 0) { at--; draw(); } else if (!UI.repeating && current()) { heroAt = 0; hero(true); hints(); } }
     else if (a === 'down') { if (at < shelves.length - 1) { at++; draw(); } else if (!UI.repeating && shelves.length > 2) { at = 0; draw(); } }
     else if (s && (a === 'left' || a === 'right' || a === 'chup' || a === 'chdown')) {
       var j = i + (a === 'left' ? -1 : a === 'right' ? 1 : a === 'chup' ? -6 : 6);

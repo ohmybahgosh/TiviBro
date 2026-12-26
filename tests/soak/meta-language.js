@@ -38,10 +38,10 @@ const FI = 'Tämä juonikuvaus on suomeksi, ja se tulee TMDB:stä eikä palvelun
   const top = () => ev(() => (document.querySelector('#vodHomeInfo .media-summary') || {}).textContent || '');
   const facts = () => ev(() => (document.querySelector('#vodHomeInfo .media-facts') || {}).textContent || '');
 
-  // English on Automatic: the provider's own, and nothing asked for it.
+  // English on Automatic: the provider's own words.
   await ev(() => Views.switchTab('movies')); await w(2500);
   const own = await top();
-  ok('in English on Automatic: the provider\'s summary, TMDB not asked', own && !/TMDB/.test(own) && !(await ev(() => window.__asked.length && Vod._test.detailsOf && window.__asked.some((t) => (document.querySelector('#vodHomeInfo .media-title') || {}).textContent === t))), own);
+  ok('in English on Automatic: the provider\'s summary (only pictures and gaps come from TMDB)', own && !/TMDB/.test(own), own);
 
   // Finnish.
   await ev(() => new Promise((r) => I18n.use('fi', r))); await w(500);
@@ -84,16 +84,30 @@ const FI = 'Tämä juonikuvaus on suomeksi, ja se tulee TMDB:stä eikä palvelun
   await az('shown'); await w(4000);
   const shownAz = await az('shown'), provAz = await az('provider'), inOrder = (l) => l.every((n, i) => !i || l[i - 1].localeCompare(n, undefined, { sensitivity: 'base', numeric: true }) <= 0);
   ok('A to Z by the titles shown, or by the provider\'s', inOrder(shownAz) && !inOrder(provAz) && shownAz.length === provAz.length, [shownAz, provAz]);
+  // Posters, and the top's pictures: TMDB's logo and backdrop, also where the provider has none.
+  await ev(() => { const px = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="342" height="513" fill="#276"/></svg>'); window.__px = px;
+    const g = window.__plain = Media.guideLookup; Media.guideLookup = (...a) => g(...a).then((r) => { Object.assign(r.metadata, { logo: px + '#logo', backdropHd: px + '#bd', year: '2020', directors: ['Ohjaaja'] }); return r; });
+    const real = VodTitles.cover; VodTitles.cover = (it, k) => (Store.settings.vodPosters === 'local' && !it.adult ? px : real(it, k));
+    Media.updatePreferences({ language: 'de' }); });
+  await ev(() => Views.switchTab('live')); await ev(() => Views.switchTab('movies')); await w(2500);
+  ok('a provider\'s movie has its title as artwork at the top', await ev(() => /#logo$/.test((document.querySelector('#vodHomeInfo .media-logo') || {}).src || '')));
+  await ev(() => { Store.settings.vodPosters = 'local'; VodTitles.changed(); }); await w(1500);
+  ok('and posters in the language change without leaving the screen', await ev(() => [...document.querySelectorAll('#vodHomeStage .media-cover')].some((i) => i.src === window.__px)));
+  await shot('posters-fi');
+  await ev(() => { Media.guideLookup = window.__plain; Store.settings.vodPosters = 'provider'; Media.updatePreferences({ language: 'auto' }); });
+  await ev(() => Views.switchTab('live')); await ev(() => Views.switchTab('movies')); await w(2500);
   await ev(() => { delete Store.settings.vodSort; Store.settings.vodNameSort = 'provider'; });
+  await page.waitForFunction(() => /Suomeksi|Aa /.test((document.querySelector('#vodHomeStage .sel .media-tile-title') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
+  const playing = await ev(() => document.querySelector('#vodHomeStage .sel .media-tile-title').textContent);
   await ev(() => UI.press('ok')); await w(2500);
-  ok('the player says it too', await ev((n) => document.body.classList.contains('full') && document.body.innerText.indexOf(n) >= 0, nameNow), nameNow);
+  ok('the player says it too', /Suomeksi|Aa /.test(playing) && await ev((n) => document.body.classList.contains('full') && document.body.innerText.indexOf(n) >= 0, playing), playing);
   for (let i = 0; i < 4 && await ev(() => document.body.classList.contains('full')); i++) { await ev(() => UI.press('back')); await w(700); }
 
   // Settings: the row, and its values.
   await ev(() => { window.__none = false; Media.updatePreferences({ language: 'auto' }); Views.switchTab('settings'); Settings.section('vod'); }); await w(500);
   const st = await R.settingsText(page, 'vod');
   ok('Settings > Movies and shows has it, on Automatic', /Tietojen kieli[\s\S]{0,400}Automaattinen \(TiviBron kieli\)/.test(st), st.slice(-900));
-  ok('with Movie and show titles and, as they\'re translated, A to Z by', /Elokuvien ja sarjojen nimet/.test(st) && /Aakkosjärjestyksen peruste/.test(st), st.slice(-900));
+  ok('with Movie and show titles and, as they\'re translated, A to Z by', /Elokuvien ja sarjojen nimet/.test(st) && /Elokuvien ja sarjojen julisteet/.test(st) && /Aakkosjärjestyksen peruste/.test(st), st.slice(-900));
   await shot('settings-fi');
 
   // Movies on now, and a change while it's open.

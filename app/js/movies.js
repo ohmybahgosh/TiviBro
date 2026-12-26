@@ -74,11 +74,12 @@ var Movies = (function () {
 
   /* Answers kept in another language than the one wanted now (Settings > Movies and shows > Metadata language, or
      TiviBro's own changed): shown as they are, and asked for again by their id in the background, a few at a time.
-     Answers from before the language was kept (no l) are English. */
+     Answers from before the language was kept (no l) are English, and a logo from before it had to say the title shown
+     (no lg) may be an English one over a Finnish title. */
   function lang() { return MediaStore.preferences().language || 'en'; }
   var redo = [], redoing = {};
   function relang(m) {
-    if (!m || (m.l || 'en') === lang() || !Media.movieById) return;
+    if (!m || ((m.l || 'en') === lang() && !(m.logo && !m.lg && lang() !== 'en')) || !Media.movieById) return;
     var k = m.id + '|' + lang();
     if (redoing[k] || redo.length >= 200) return;
     redoing[k] = 1; redo.push(m.id); setTimeout(pump, 0);
@@ -200,7 +201,7 @@ var Movies = (function () {
   }
   function channels() { return list().map(function (x) { return x.c; }); }
   // What is kept of a movie: the details shown, the summary cut to what the guide's panel shows.
-  function lite(m) { return { id: m.id, title: m.title, year: m.year, poster: m.poster, backdrop: m.backdrop, backdropHd: m.backdropHd || '', logo: m.logo || '', plot: String(m.plot || '').slice(0, 600), genre: m.genre, runtime: m.runtime, rating: m.rating, cert: m.cert || '', o: m.originalTitle || '', l: m.requestedLanguage || lang() }; }
+  function lite(m) { return { id: m.id, title: m.title, year: m.year, poster: m.poster, backdrop: m.backdrop, backdropHd: m.backdropHd || '', logo: m.logo || '', plot: String(m.plot || '').slice(0, 600), genre: m.genre, runtime: m.runtime, rating: m.rating, cert: m.cert || '', o: m.originalTitle || '', l: m.requestedLanguage || lang(), lg: 1 }; }
   /* At most MAX answers, the oldest going first; fewer on a TV short of memory (1 GB, or TiviBro closed while
      playing lately), where every MB counts. */
   function cap() { return window.Player && Player.memSafe ? MAX_LOW : MAX; }
@@ -257,8 +258,8 @@ var Movies = (function () {
     filling[m.id] = 1;
     Media.movieById(m.id).then(function (r) {
       var x = r && r.metadata; if (!x) return;
-      Object.keys(cache).forEach(function (k) { var e = cache[k]; if (e && e.m && e.m.id === m.id) { e.m.logo = x.logo || ''; e.m.backdropHd = x.backdropHd || ''; } });
-      m.logo = x.logo || ''; m.backdropHd = x.backdropHd || '';
+      Object.keys(cache).forEach(function (k) { var e = cache[k]; if (e && e.m && e.m.id === m.id) { e.m.logo = x.logo || ''; e.m.lg = 1; e.m.backdropHd = x.backdropHd || ''; } });
+      m.logo = x.logo || ''; m.lg = 1; m.backdropHd = x.backdropHd || '';
       ver++; save(); if (cb) cb();
     }, function () {});
   }

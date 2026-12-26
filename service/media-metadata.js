@@ -76,6 +76,18 @@ function certOf(m, region) {
   }
   return of(region) || of('US') || '';
 }
+// The best voted picture of a list in one language, or null.
+function inLanguage(list, l) {
+  return (Array.isArray(list) ? list : []).filter(function (x) { return x && x.iso_639_1 === l && image(x.file_path, 'w500'); }).sort(function (a, b) { return (b.vote_average || 0) - (a.vote_average || 0); })[0] || null;
+}
+// Two spellings of one title.  (normal() keeps no letters of other scripts, so every Ukrainian title would be the same.)
+function sameTitle(a, b) { function k(v) { return str(v, 200).toLowerCase().replace(/[\s.,:;!?'"\u2019\-\u2013]+/g, ''); } return !!k(a) && k(a) === k(b); }
+/* Whether a film's English title has to be asked for, to know if its English logo says the title the viewer knows:
+   one from a third country ("Parasite" is Parasite in Finnish too), with a logo in English only. */
+function askEnglishTitle(m, language) {
+  var from = m.original_language, logos = (m.images || {}).logos;
+  return language !== 'en' && !!from && from !== 'en' && from !== iso(language) && !inLanguage(logos, iso(language)) && !!inLanguage(logos, 'en');
+}
 /* Makes a TMDB movie or show answer into My media's details, in the viewer's language with English where it has none
    (noted in fallbackFields). */
 function details(m, en, language, region) {
@@ -103,9 +115,12 @@ function details(m, en, language, region) {
   var bd = plain.length ? plain[0].file_path : art(images.backdrops, iso(language), m.backdrop_path || en.backdrop_path);
   out.backdrop = image(bd, 'w780');
   out.backdropHd = image(bd, 'w1280');
-  // The title as artwork (Movies on now): in your language, else English; none is fine.
-  var logos = (Array.isArray(images.logos) ? images.logos : []).filter(function (x) { return x && image(x.file_path, 'w500'); }), lg = null;
-  [iso(language), 'en'].some(function (l) { var f = logos.filter(function (x) { return x.iso_639_1 === l; }); f.sort(function (a, b) { return (b.vote_average || 0) - (a.vote_average || 0); }); lg = f[0]; return !!lg; });
+  // Whether that poster is one in the viewer's language (vodtitles.js: else the provider's stays).
+  out.posterIn = inLanguage(images.posters, iso(language)) ? language : '';
+  /* The title as artwork: in your language, else the English one when that is the title you know it by ("Batman Returns"
+     over a movie called "Batman - paluu" is not); none is fine, the title is then written. */
+  var lg = inLanguage(images.logos, iso(language));
+  if (!lg && (sameTitle(out.title, en.title) || sameTitle(out.title, m.original_title || en.original_title))) lg = inLanguage(images.logos, 'en');
   out.logo = lg ? image(lg.file_path, 'w500') : '';
   out.rating = (m.vote_average || en.vote_average) > 0 ? String(Math.round((m.vote_average || en.vote_average) * 10) / 10) : '';
   // My media's Collections and Directors shelves: the franchise it belongs to, and who directed it.
@@ -265,7 +280,7 @@ function create(opts) {
       request(path + '?language=' + locale + '&append_to_response=images,credits,release_dates&include_image_language=' + iso(language) + ',en,null', function (e, m) {
         if (e) return cb(e);
         if (!m || !m.id) return cb(new Error('No movie details found.'));
-        var needsEnglish = language !== 'en' && (!m.title || !m.overview || !m.genres || !m.genres.length);
+        var needsEnglish = language !== 'en' && (!m.title || !m.overview || !m.genres || !m.genres.length || askEnglishTitle(m, language));
         if (!needsEnglish) return cb(null, { metadata: details(m, {}, language, regionOf(q, locale)) });
         request(path + '?language=en-US', function (e, en) { if (e) return cb(e); cb(null, { metadata: details(m, en || {}, language, regionOf(q, locale)) }); });
       });
@@ -437,7 +452,7 @@ function create(opts) {
       }
     }
     function convert(m, english) {
-      function movieShape(x) { var out = {}; Object.keys(x).forEach(function (k) { out[k] = x[k]; }); out.title = x.name; out.release_date = x.first_air_date || x.air_date; out.runtime = x.runtime || (x.episode_run_time || [])[0]; return out; }
+      function movieShape(x) { var out = {}; Object.keys(x).forEach(function (k) { out[k] = x[k]; }); out.title = x.name; out.original_title = x.original_name; out.release_date = x.first_air_date || x.air_date; out.runtime = x.runtime || (x.episode_run_time || [])[0]; return out; }
       var out = details(movieShape(m),movieShape(english || {}),language,regionOf(q, locale));
       out.id = key; out.kind = q.episode != null ? 'episode' : q.season != null ? 'season' : 'show'; out.originalTitle = str(m.original_name || (english || {}).original_name,200); out.originalLanguage = str(m.original_language || (english || {}).original_language,2); out.status = str(m.status,100);
       out.still = image(m.still_path,'w500');
@@ -450,7 +465,7 @@ function create(opts) {
     request(route+suffix+'?language='+locale+'&append_to_response=images,credits'+(suffix ? '' : ',content_ratings')+'&include_image_language='+iso(language)+',en,null',function (e,m) {
       if (e) return cb(e);
       if (!m || !m.id) return cb(new Error('No TV details found.'));
-      if (language === 'en' || (m.name && m.overview && !(m.episodes||[]).some(function(ep){return !ep.name || !ep.overview || placeholder(ep.name, ep.episode_number);}))) return cb(null,{metadata:convert(m,{})});
+      if (language === 'en' || (m.name && m.overview && !askEnglishTitle(m, language) && !(m.episodes||[]).some(function(ep){return !ep.name || !ep.overview || placeholder(ep.name, ep.episode_number);}))) return cb(null,{metadata:convert(m,{})});
       request(route+suffix+'?language=en-US',function (err,en) { if (err) return cb(err); cb(null,{metadata:convert(m,en || {})}); });
     });
   }
@@ -484,8 +499,19 @@ function create(opts) {
       });
     })(0);
   }
-  // A title's names, from a search's own answer.
+  // A title's names, from a search's own answer (briefly adds its poster).
   function brief(id, title, original, m) { return { id: id, title: str(title, 300), originalTitle: str(original, 200), originalLanguage: str(m.original_language, 2) }; }
+  /* The short answer (app/js/vodtitles.js): b, and with q.poster its poster in the viewer's language, '' when there is
+     none.  path: '/movie/5' or '/tv/6'. */
+  function briefly(q, path, language, b, cb) {
+    if (!q.poster) return cb(null, { metadata: b });
+    request(path + '/images?include_image_language=' + iso(language), function (e, r) {
+      if (e) return cb(e);
+      var p = inLanguage(r && r.posters, iso(language));
+      b.poster = p ? image(p.file_path, 'w342') : ''; b.posterIn = p ? language : '';
+      cb(null, { metadata: b });
+    });
+  }
   // One language's search for guideLookup: locale for the titles searched, language for the details given.
   function guideLookupIn(q, locale, language, cb) {
     var title = str(q.title, 200).trim(), year = /^\d{4}$/.test(q.year || '') ? String(q.year) : '', weak = q.guide !== 'strong';
@@ -511,7 +537,7 @@ function create(opts) {
       function settle(best) {
         if (!best || (weak && (best.vote_count || 0) < 200)) return cb(null, { miss: true });
         // Only its title asked for (app/js/vodtitles.js), and this search was in the viewer's language: here it is.
-        if (q.brief && !weak && locale === LOCALES[language]) return cb(null, { metadata: brief('tmdb:' + best.id, best.title, best.original_title, best) });
+        if (q.brief && !weak && locale === LOCALES[language]) return briefly(q, '/movie/' + best.id, language, brief('tmdb:' + best.id, best.title, best.original_title, best), cb);
         function take() { lookup({ id: 'tmdb:' + best.id, language: language }, function (e2, x) { cb(e2, x && x.metadata ? { metadata: x.metadata } : { miss: true }); }); }
         if (!weak) return take();
         request('/search/tv?query=' + encodeURIComponent(title) + '&language=' + locale, function (e3, tv) {
@@ -642,7 +668,7 @@ function create(opts) {
         // ("The Great American Journey" is not "The Great").
         if (!best && all.some(function (t) { return exactName(t, name); })) return cb(null, { miss: true });
         if (!best) return i + 1 < names.length ? ask(i + 1) : again();
-        if (q.brief && search === locale) return cb(null, { metadata: brief('tmdb:tv:' + best.id, best.name, best.original_name, best) });
+        if (q.brief && search === locale) return briefly(q, '/tv/' + best.id, language, brief('tmdb:tv:' + best.id, best.name, best.original_name, best), cb);
         tvLookup({ id: 'tmdb:tv:' + best.id, language: language }, function (e2, x) { cb(e2, x && x.metadata ? { metadata: x.metadata } : { miss: true }); });
       });
     }
