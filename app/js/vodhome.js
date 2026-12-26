@@ -666,9 +666,9 @@ var VodHome = (function () {
     }
     return true;
   }
-  function restore() { handler(); if (mode === 'wall') drawWall(); else draw(); }
+  function restore() { if (!open_ && A.restore) { A.restore(); return; } handler(); if (mode === 'wall') drawWall(); else draw(); }
   // The home's keys, and its buttons from Settings > Remote and buttons (keymap.js "vodhome", read for held buttons too).
-  function handler() { UI.setHandler(keys); if (typeof Keymap !== 'undefined') Keymap.setContext('vodhome'); }
+  function handler() { UI.pageKeys(keys, 'vodhome'); }
 
   /* ---------- open, leave ---------- */
   function setup() {

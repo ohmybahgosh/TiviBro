@@ -1126,6 +1126,8 @@ var Views = (function () {
      remote's buttons on it. */
   function doSwitch(t) {
     if (lvis && t !== 'live') endListVis(true);
+    UI.menuKeys(null);                       // the new screen's buttons, not the side menu's
+    if (document.body.classList.contains('nav-open') && !document.body.classList.contains('nav-peek')) closeNav();
     if (tab === 'media' && t !== 'media') Media.leave();
     if (tab === 'plex' && t !== 'plex' && typeof PlexView !== 'undefined') PlexView.leave();
     if (tab === 'jellyfin' && t !== 'jellyfin' && typeof JellyView !== 'undefined') JellyView.leave();
@@ -1192,26 +1194,28 @@ var Views = (function () {
      at once, and the next Back on the menu bar closes TiviBro (two presses, like TiviMate). */
   function tabBar(onBack, armExit) {
     navOnBack = onBack;
+    UI.menuKeys(null);
     if (armExit && tab === home() && Store.settings.exitTwice !== false) { armBack(); }
     tabSel = Math.max(0, tabs.indexOf(tab));
     var tabEls = function () { return document.querySelectorAll('.tab'); };
     var paint = function () { tabEls().forEach(function (t, i) { t.classList.toggle('focus', i === tabSel); }); navScroll(); };
     var hintsEl = $('hints'), before = hintsEl.innerHTML;
     var done = function () { closeNav(); hintsEl.innerHTML = before; };
+    var back = function () { done(); UI.menuBack(onBack); };
     document.body.classList.remove('nav-peek');
     document.body.classList.add('nav-open');
     navBadges(); navNow();
     paint();
     UI.hints([['', '▲ ▼  choose a screen'], ['', 'OK or ▶  open it', 'ok'], ['', 'Back  ' + (tab !== home() ? TAB_LABELS[home()] : 'exit TiviBro'), 'back']]);
-    UI.setHandler(function (a) {
+    UI.menuKeys(function (a) {
       if (a === 'up') { tabSel = Math.max(0, tabSel - 1); paint(); }
       else if (a === 'down') { tabSel = Math.min(tabs.length - 1, tabSel + 1); paint(); }
       else if (a === 'ok' || a === 'right') {
         // Edit on phone is a shortcut, not a screen: it shows the editor's QR code over the screen you are on.
-        if (tabs[tabSel] === 'who') { if (a === 'ok') { done(); onBack(); Profiles.choose(); } }
-        else if (tabs[tabSel] === 'editor') { if (a === 'ok') { done(); onBack(); WebEdit.showJoin(); } }
-        else if (tabs[tabSel] === 'report') { if (a === 'ok') { done(); onBack(); Diag.openReport(); } }
-        else { done(); if (tabs[tabSel] === tab) onBack(); else switchTab(tabs[tabSel]); }
+        if (tabs[tabSel] === 'who') { if (a === 'ok') { back(); Profiles.choose(); } }
+        else if (tabs[tabSel] === 'editor') { if (a === 'ok') { back(); WebEdit.showJoin(); } }
+        else if (tabs[tabSel] === 'report') { if (a === 'ok') { back(); Diag.openReport(); } }
+        else if (tabs[tabSel] === tab) back(); else { done(); switchTab(tabs[tabSel]); }
       }
       else if (a === 'back') {
         if (tab !== home()) { done(); switchTab(home()); }

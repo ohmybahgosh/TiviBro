@@ -99,7 +99,7 @@ var MediaGrid = (function () {
     g = { title: opts.title, all: (opts.items || []).slice(), kind: opts.kind || 'movie', back: opts.back, open: opts.open, sel: 0, top: 0, zone: 'grid', letter: 0, sort: opts.sort || remembered(opts.kind || 'movie'), filters: {}, custom: !!opts.custom, play: opts.play, spec: opts.spec || null };
     apply();
     $('viewMedia').classList.add('mgr-on');
-    UI.setHandler(keys); draw();
+    UI.pageKeys(keys); draw();
   }
   function box() {
     var b = $('mediaGrid');
@@ -305,7 +305,7 @@ var MediaGrid = (function () {
   function reopen(spec) {
     if (!last || !spec || JSON.stringify(last.state.spec) !== JSON.stringify(spec)) return false;
     var st = last.state; last = null; g = st; apply();
-    $('viewMedia').classList.add('mgr-on'); UI.setHandler(keys); draw(); return true;
+    $('viewMedia').classList.add('mgr-on'); UI.pageKeys(keys); draw(); return true;
   }
   function lastSpec() { return last ? last.state.spec : null; }
   return { open: open, dismiss: dismiss, reopen: reopen, lastSpec: lastSpec, isOpen: function () { return !!g; }, _test: { passes: passes, state: function () { return g; } } };
