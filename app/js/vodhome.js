@@ -439,8 +439,13 @@ var VodHome = (function () {
     else if (a === 'right') heroAt = Math.min(list.length - 1, heroAt + 1);
     else if (a === 'ok') { var b = list[heroAt]; if (b) b.run(); return; }
     else if (a === 'down' || a === 'back') heroAt = -1;
-    // Held down, ▲ stops here instead of going round to the last shelf.
-    else if (a === 'up') { if (UI.repeating) return; heroAt = -1; if (shelves.length > 2) at = shelves.length - 1; draw(); return; }
+    // On to the shelf above; from the first shelf round to the last, but not while held down.
+    else if (a === 'up') {
+      if (at > 0) at--;
+      else if (UI.repeating) return;
+      else if (shelves.length > 2) at = shelves.length - 1;
+      heroAt = -1; draw(); return;
+    }
     else return;
     hero(true); hints();
   }
@@ -609,7 +614,7 @@ var VodHome = (function () {
   function ok() { var it = current(); if (it) A.open(it); }
   function hints() {
     if (!open_ || UI.modalOpen) return;
-    if (heroAt >= 0 && mode !== 'wall') { UI.hints([['', 'OK  choose'], ['', '◀ ▶  move'], ['', '▼  shelves', 'down'], ['', '▲  last shelf', 'up']]); return; }
+    if (heroAt >= 0 && mode !== 'wall') { UI.hints([['', 'OK  choose'], ['', '◀ ▶  move'], ['', '▼  shelves', 'down'], at > 0 ? ['', '▲  shelf above', 'up'] : ['', '▲  last shelf', 'up']]); return; }
     var list = [['', kind === 'series' ? 'OK  open' : 'OK  play'], ['', 'Hold OK  options', 'hold'], ['', mode === 'wall' ? (wall && wall.back ? 'Back  categories' : 'Back  shelves') : 'Back  menu', 'back'], ['red', 'Order and shelves'], ['green', 'All categories'], ['yellow', 'Search'], ['blue', 'Settings']];
     // A colour button changed under Settings > Remote and buttons says what it does now.
     UI.hints(typeof Keymap !== 'undefined' && Keymap.hintsFor ? Keymap.hintsFor('vodhome', list) : list);
@@ -648,7 +653,11 @@ var VodHome = (function () {
     // Back from further down or along: the first shelf's start first; from there, the menu.
     if (a === 'back' && (at > 0 || i > 0)) { at = 0; if (shelves[0]) pos[shelves[0].id] = 0; draw(); }
     else if (a === 'back' || (a === 'left' && i === 0)) Views.tabBar(restore);
-    else if (a === 'up') { if (at > 0) { at--; draw(); } else if (!UI.repeating && current()) { heroAt = 0; hero(true); hints(); } }
+    else if (a === 'up') {
+      // The title's buttons are right above its shelf, whichever shelf it is.  Held down, ▲ runs past them.
+      if (!UI.repeating && current()) { heroAt = 0; hero(true); hints(); }
+      else if (at > 0) { at--; draw(); }
+    }
     else if (a === 'down') { if (at < shelves.length - 1) { at++; draw(); } else if (!UI.repeating && shelves.length > 2) { at = 0; draw(); } }
     else if (s && (a === 'left' || a === 'right' || a === 'chup' || a === 'chdown')) {
       var j = i + (a === 'left' ? -1 : a === 'right' ? 1 : a === 'chup' ? -6 : 6);

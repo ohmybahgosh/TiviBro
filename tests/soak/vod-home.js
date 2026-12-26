@@ -67,6 +67,15 @@ let fails = 0;
   const edge = () => ev(() => { const h = document.getElementById('vodHome'), a = h.querySelector('.media-tile.sel .media-art'); return { btn: !!h.querySelector('.vh-btn.sel'), ring: !!a && getComputedStyle(a).boxShadow !== 'none' }; });
   await page.keyboard.down('ArrowDown'); for (let i = 0; i < 25; i++) { await page.keyboard.down('ArrowDown'); await w(35); } await page.keyboard.up('ArrowDown'); await w(500);
   let eg = await edge(); ok('Down held: the poster it stops on has its border', eg.ring && !eg.btn, eg);
+  // One press of Up from any shelf: that title's own buttons; Down goes back to it, Up again to the shelf above.
+  const spot = () => ev(() => { const t = document.querySelector('#vodHome .media-tile.sel .media-tile-title'); return { shelf: (document.querySelector('#vodHome .media-tile.sel').closest('.media-shelf') || {}).textContent, t: t && t.textContent }; });
+  const deep = await spot();
+  await page.keyboard.press('ArrowUp'); await w(400);
+  eg = await edge(); ok('Up from a shelf further down: its title\'s buttons', eg.btn && (await spot()).shelf === deep.shelf && (await spot()).t === deep.t, [eg, deep.t]);
+  await page.keyboard.press('ArrowDown'); await w(400);
+  eg = await edge(); ok('Down: back on the same title', !eg.btn && eg.ring && (await spot()).shelf === deep.shelf, eg);
+  await page.keyboard.press('ArrowUp'); await w(300); await page.keyboard.press('ArrowUp'); await w(500);
+  eg = await edge(); ok('Up twice: the shelf above', !eg.btn && eg.ring && (await spot()).shelf !== deep.shelf, eg);
   await page.keyboard.down('ArrowUp'); for (let i = 0; i < 40; i++) { await page.keyboard.down('ArrowUp'); await w(35); } await page.keyboard.up('ArrowUp'); await w(500);
   eg = await edge(); if (!eg.btn) { await page.keyboard.press('ArrowUp'); await w(400); eg = await edge(); }
   ok('Up held never goes round past the buttons', eg.btn && !eg.ring, eg);
