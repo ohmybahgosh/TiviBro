@@ -6,7 +6,7 @@ The same token fills in TV series (Settings > Movies and shows > **Series detail
 
 - **In the guide:** land on a series and its details show its poster and a line with when it started, its network, genres and rating.  When the guide gives the season and episode (S2 E5), the episode's own title is in front of its summary, and TMDB's summary of that episode is shown when the guide's is short.
 - **About this show:** **Info** on a series (or **Hold OK > About this show…**) opens a panel with its poster, when it started, its network, how many seasons, whether it's still running, its rating, genres, summary and cast, and its next showings on that channel this week, each with its episode and title.  **Watch now** when it's on, or **Remind me** for the next one.  On anything that isn't a series, **Info** opens the options menu as before.
-- **On the Shows screen:** whatever your provider's details leave out comes from TMDB: a poster, a summary, genres, network, rating and cast for a show, and for an episode its summary, a picture from it and when it aired.  What your provider has always comes first (its covers, its episode titles).
+- **On the Shows screen:** whatever your provider's details leave out comes from TMDB: a poster, a summary, genres, network, rating and cast for a show, and for an episode its summary, a picture from it and when it aired.  What your provider has comes first (its covers, its episode titles), except a summary in your language: see **Metadata language** in [Settings: Movies and shows](Settings-Movies-and-shows).
 - **In the phone app:** a show's details get the same, once the TV has looked it up.
 
 <p align="center">

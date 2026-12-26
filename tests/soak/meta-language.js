@@ -66,10 +66,35 @@ const FI = 'Tämä juonikuvaus on suomeksi, ja se tulee TMDB:stä eikä palvelun
   await ev(() => Views.switchTab('live')); await ev(() => Views.switchTab('movies')); await w(2500);
   ok('nothing in the language: the provider\'s summary stays', (await top()) === own, [own, await top()]);
 
+  // The provider's titles in the language too, once that's chosen: the home, a category's list, search and the phone.
+  const hero = () => ev(() => (document.querySelector('#vodHomeInfo .media-title') || {}).textContent || '');
+  await ev(() => { window.__none = false; Media.updatePreferences({ language: 'auto' }); window.__t = [];
+    Media.titleOf = (k, t) => { window.__t.push(t); return Promise.resolve({ metadata: { title: (t === 'Midnight Express Lane' ? 'Aa' : 'Suomeksi') + ' ' + t.length + t.charAt(0), originalTitle: t, originalLanguage: 'en' } }); }; });
+  await ev(() => Views.switchTab('live')); await ev(() => Views.switchTab('movies')); await w(1500);
+  const nameWas = await hero();
+  ok('titles stay the provider\'s, and aren\'t asked for, until that\'s chosen', !/Suomeksi/.test(nameWas) && !(await ev(() => window.__t.length)), nameWas);
+  await ev(() => { Store.settings.vodTitles = 'local'; VodTitles.changed(); }); await w(3500);
+  const nameNow = await hero();
+  ok('chosen: the title at the top and under the posters, without leaving the screen', /^Suomeksi/.test(nameNow) && await ev(() => /Suomeksi|Aa /.test(document.querySelector('#vodHomeStage .media-tile-title').textContent)), nameNow);
+  await shot('titles-fi');
+  const its = await ev(async () => (await Vod.phone.items('movie', '_all', '', 0, 30)).items.map((x) => x.n)); await w(3000);
+  const found = await ev(async () => (await Vod.phone.items('movie', '_all', 'suomeksi', 0, 5)).total), both = await ev(async (n) => (await Vod.phone.items('movie', '_all', n.toLowerCase(), 0, 5)).total, nameWas);
+  ok('the phone has them, and finds either name', its.some((n) => /Suomeksi/.test(n)) && found > 0 && both > 0, [its.slice(0, 4), found, both]);
+  const az = async (by) => { await ev((by) => { Store.settings.vodSort = 'name'; Store.settings.vodNameSort = by; }, by); return ev(async () => { const c = (await Vod.phone.cats('movie')).cats.filter((x) => !/^_/.test(x.id) && x.count > 3 && !x.adult)[0]; return (await Vod.phone.items('movie', c.id, '', 0, 50)).items.map((x) => x.n); }); };
+  await az('shown'); await w(4000);
+  const shownAz = await az('shown'), provAz = await az('provider'), inOrder = (l) => l.every((n, i) => !i || l[i - 1].localeCompare(n, undefined, { sensitivity: 'base', numeric: true }) <= 0);
+  ok('A to Z by the titles shown, or by the provider\'s', inOrder(shownAz) && !inOrder(provAz) && shownAz.length === provAz.length, [shownAz, provAz]);
+  await ev(() => { delete Store.settings.vodSort; Store.settings.vodNameSort = 'provider'; });
+  await ev(() => UI.press('ok')); await w(2500);
+  ok('the player says it too', await ev((n) => document.body.classList.contains('full') && document.body.innerText.indexOf(n) >= 0, nameNow), nameNow);
+  for (let i = 0; i < 4 && await ev(() => document.body.classList.contains('full')); i++) { await ev(() => UI.press('back')); await w(700); }
+
   // Settings: the row, and its values.
   await ev(() => { window.__none = false; Media.updatePreferences({ language: 'auto' }); Views.switchTab('settings'); Settings.section('vod'); }); await w(500);
   const st = await R.settingsText(page, 'vod');
   ok('Settings > Movies and shows has it, on Automatic', /Tietojen kieli[\s\S]{0,400}Automaattinen \(TiviBron kieli\)/.test(st), st.slice(-900));
+  ok('with Movie and show titles and, as they\'re translated, A to Z by', /Elokuvien ja sarjojen nimet/.test(st) && /Aakkosjärjestyksen peruste/.test(st), st.slice(-900));
+  await shot('settings-fi');
 
   // Movies on now, and a change while it's open.
   await ev(() => { Movies.reset(); Movies.scan(); }); await page.waitForFunction(() => Movies.shelves().on.length > 1, null, { timeout: 30000 }).catch(() => {});

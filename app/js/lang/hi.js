@@ -5889,5 +5889,13 @@ I18n.add('hi', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "आज के स्पोर्ट्स, ESPN के स्कोर और FIS के अल्पाइन स्कीइंग शेड्यूल के साथ।  देखें कि आपके कौन से चैनल इन्हें दिखाते हैं।  Blue (या किसी गेम पर OK दबाकर रखें) से लीग चुनी जाती हैं।",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "स्पोर्ट्स में कौन सी लीग दिखें और उनकी पंक्तियों का क्रम क्या हो।  स्पोर्ट्स में ही: Blue, या किसी गेम पर OK दबाकर रखें।",
   "Automatic (TiviBro's language)": "ऑटोमैटिक (TiviBro की भाषा)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "फ़िल्मों और शो की जानकारी की भाषा: गाइड, अभी चल रही फ़िल्में, आपके प्रोवाइडर की फ़िल्में और शो, और मेरा मीडिया में।  जिसका अनुवाद नहीं है, वह प्रोवाइडर जैसा या अंग्रेज़ी में रहता है।"
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "फ़िल्मों और शो की जानकारी की भाषा: गाइड, अभी चल रही फ़िल्में, आपके प्रोवाइडर की फ़िल्में और शो, और मेरा मीडिया में।  जिसका अनुवाद नहीं है, वह प्रोवाइडर जैसा या अंग्रेज़ी में रहता है।",
+  "Movie and show titles": "फ़िल्मों और शो के नाम",
+  "As your provider has them": "जैसे आपके प्रोवाइडर के पास हैं",
+  "In the metadata language": "मेटाडेटा की भाषा में",
+  "A to Z by": "A से Z का आधार",
+  "Your provider's titles": "आपके प्रोवाइडर के नाम",
+  "The titles shown": "दिखाए गए नाम",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "आपके प्रोवाइडर की फ़िल्मों और शो में, यहाँ और फ़ोन पर।  मेटाडेटा की भाषा में: नाम स्क्रीन पर आते ही खोजे जाते हैं और सहेज लिए जाते हैं।  प्रोवाइडर के नाम में लिखी भाषा, साल और क्वालिटी बनी रहती है, और बिना अनुवाद वाला नाम भी।  खोज दोनों को ढूँढती है।",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "फ़िल्मों और शो को नाम के क्रम में रखने के लिए।  दिखाए गए नाम: सूची खोलने के बाद उसके नाम खोजे जाते हैं, इसलिए नया क्रम अगली बार दिखेगा।  बाकी क्रम नाम पर निर्भर नहीं हैं।"
 });

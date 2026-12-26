@@ -515,6 +515,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ml = vodPg.rows.find((r) => r.label === 'Metadata language');
   ok('the phone has Metadata language, on Automatic', ml && ml.kind === 'choice' && (await ev(() => MediaStore.preferences().languageSet)) === 'auto' && (await ev(() => I18n.within('es', () => MediaStore.preferences().language))) === 'en', JSON.stringify(ml));
   if (ml) { await sa({ op: 'choice', sec: 'vod', i: ml.i, v: 1 }); ok('...and picks one on the TV', await ev(() => MediaStore.preferences().languageSet) === 'en'); await sa({ op: 'choice', sec: 'vod', i: ml.i, v: 0 }); }
+  // Movie and show titles, and A to Z by once they're translated.
+  const mt = vodPg.rows.find((r) => r.label === 'Movie and show titles');
+  ok('the phone has Movie and show titles, the provider\'s at first, and no A to Z by yet', mt && mt.kind === 'choice' && await ev(() => Store.settings.vodTitles) === 'provider' && !vodPg.rows.some((r) => r.label === 'A to Z by'), JSON.stringify(mt));
+  if (mt) {
+    await sa({ op: 'choice', sec: 'vod', i: mt.i, v: 1 });
+    const pg2 = await sa({ op: 'page', sec: 'vod' }), abc = pg2.rows.find((r) => r.label === 'A to Z by');
+    ok('...picks the metadata language, and then A to Z by is there', await ev(() => Store.settings.vodTitles) === 'local' && !!abc, JSON.stringify(pg2.rows.map((r) => r.label)).slice(0, 300));
+    if (abc) { await sa({ op: 'choice', sec: 'vod', i: abc.i, v: 1 }); ok('...and picks the titles shown', await ev(() => Store.settings.vodNameSort) === 'shown'); await sa({ op: 'choice', sec: 'vod', i: abc.i, v: 0 }); }
+    await sa({ op: 'choice', sec: 'vod', i: mt.i, v: 0 });
+  }
   const dePg = await ask('settings', { op: 'page', sec: 'playback' }, { seal: true, lang: 'de' });
   ok('a phone in German gets it in German', (dePg.rows || []).some((r) => r.label === 'Überspring-Zeiten aus Online-Datenbanken'), JSON.stringify((dePg.rows || []).map((r) => r.label)).slice(0, 300));
   const grp = await sa({ op: 'page', sec: 'channels' });

@@ -5889,5 +5889,13 @@ I18n.add('ar', {
   "Today's sports, with scores from ESPN and the Alpine skiing schedule from FIS.  See which of your channels show them.  Blue (or Hold OK on a game) picks the leagues.": "رياضة اليوم، مع النتائج من ESPN وجدول التزلج الألبي من FIS.  اعرف أي قنواتك تعرضها.  الزر Blue (أو اضغط مطولًا على OK عند مباراة) يختار الدوريات.",
   "Which leagues Sports shows, and the order of its rows.  On Sports itself: Blue, or Hold OK on a game.": "الدوريات التي تعرضها رياضة، وترتيب صفوفها.  في رياضة نفسها: Blue، أو اضغط مطولًا على OK عند مباراة.",
   "Automatic (TiviBro's language)": "تلقائي (لغة TiviBro)",
-  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "لغة تفاصيل الأفلام والمسلسلات: في الدليل، وأفلام تُعرض الآن، وأفلام ومسلسلات مزوّدك، ووسائطي.  ما لم يُترجم يبقى كما هو لدى مزوّدك أو بالإنجليزية."
+  "The language of movie and show details: in the guide, Movies on now, your provider's Movies and Shows, and My media.  What isn't translated stays as your provider has it, or in English.": "لغة تفاصيل الأفلام والمسلسلات: في الدليل، وأفلام تُعرض الآن، وأفلام ومسلسلات مزوّدك، ووسائطي.  ما لم يُترجم يبقى كما هو لدى مزوّدك أو بالإنجليزية.",
+  "Movie and show titles": "عناوين الأفلام والمسلسلات",
+  "As your provider has them": "كما هي لدى مزوّدك",
+  "In the metadata language": "بلغة البيانات الوصفية",
+  "A to Z by": "الترتيب من أ إلى ي حسب",
+  "Your provider's titles": "عناوين مزوّدك",
+  "The titles shown": "العناوين المعروضة",
+  "On your provider's Movies and Shows, here and on the phone.  In the metadata language: titles are looked up as they come on screen, and kept.  The language, year and quality in the provider's name stay, and so does a title without a translation.  Search finds both.": "في أفلام ومسلسلات مزوّدك، هنا وعلى الهاتف.  بلغة البيانات الوصفية: يُبحث عن العناوين عند ظهورها على الشاشة ثم تُحفظ.  تبقى اللغة والسنة والجودة الموجودة في اسم المزوّد، ويبقى كذلك العنوان الذي لا ترجمة له.  البحث يجد الاثنين.",
+  "For Order movies and shows by: Name.  The titles shown: a list is looked up after you open it, so it's in the new order the next time.  The other orders don't go by title.": "عند ترتيب الأفلام والمسلسلات حسب الاسم.  العناوين المعروضة: يُبحث عن عناوين القائمة بعد أن تفتحها، فتظهر بالترتيب الجديد في المرة التالية.  طرق الترتيب الأخرى لا تعتمد على العنوان."
 });

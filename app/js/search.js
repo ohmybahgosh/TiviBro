@@ -122,7 +122,7 @@ var Search = (function () {
       var v = it.v, img = v.cover || '';
       row._img.style.visibility = img ? '' : 'hidden';
       if (img && row._img.getAttribute('src') !== img) row._img.src = img;
-      row._n.textContent = v.name;
+      row._n.textContent = VodTitles.shown(v, it.vkind);
       var rt = Math.round(parseFloat(v.rating) * 10) / 10;
       // Its category too, so versions of one film (4K, dubbed, another edition) can be told apart (discussion #36).
       row._s.textContent = [v.year, rt > 0 ? '★ ' + rt : '', v.q, Vod.catName(v, it.vkind)].filter(Boolean).join('   ');
@@ -226,7 +226,7 @@ var Search = (function () {
     var now = Date.now();
     if (it.v) {
       var v = it.v, rt = Math.round(parseFloat(v.rating) * 10) / 10;
-      return { pic: v.cover || '', title: v.name, sub: [v.year, rt > 0 ? '★ ' + rt : ''].filter(Boolean).join(' · '), tag: v.q || '' };
+      return { pic: v.cover || '', title: VodTitles.shown(v, it.vkind), sub: [v.year, rt > 0 ? '★ ' + rt : ''].filter(Boolean).join(' · '), tag: v.q || '' };
     }
     var c = it.c, lg = c.logo || Epg.icon(Epg.epgId(c)) || '';
     if (it.raw) return { pic: lg, title: it.raw, sub: L.name(c), tag: I18n.t('in the name') };
@@ -345,11 +345,14 @@ var Search = (function () {
       vodPool(q, lean, portal, remoteVod).forEach(function (x) {
         if (!kinds[x.kind]) return;
         var t = x.it.name || '', m = quality(t, q, word);
-        if (m >= 0) vs.push({ x: x, m: m, len: t.length });
+        // Its title in the viewer's language as well (vodtitles.js): the closer of the two.
+        var own = VodTitles.of(x.it, x.kind), m2 = own === t ? -1 : quality(own, q, word);
+        if (m2 >= 0 && (m < 0 || m2 < m)) { t = own; m = m2; }
+        if (m >= 0) vs.push({ x: x, m: m, len: t.length, t: t });
       });
       // The best 200: closest match, then the shortest title (the film itself before its sequels and specials).
       vs.sort(function (a, b) { return a.m - b.m || a.len - b.len; });
-      vs.slice(0, 200).forEach(function (v) { add({ v: v.x.it, vkind: v.x.kind }, v.x.it.name, 'vod', v.len); });
+      vs.slice(0, 200).forEach(function (v) { add({ v: v.x.it, vkind: v.x.kind }, v.t, 'vod', v.len); });
     }
     cand.sort(function (a, b) { return a.b - b.b || a.t - b.t || a.own - b.own || a.m - b.m || a.sub - b.sub || a.i - b.i; });
     var out = cand.slice(0, 500).map(function (x) { return x.it; });
