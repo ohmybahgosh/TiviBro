@@ -30,7 +30,6 @@ ctx.Player = { current: chan, live: true };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('app/js/fromstart.js', 'utf8') + '\nthis.FromStart = FromStart;', ctx);
 const F = ctx.FromStart, t = F._test;
-ctx.timers.length = 0;   // the look ahead's first timer
 
 // Provider names.
 const tt = (n, want) => { const r = t.titleOf(n); ok('titleOf ' + JSON.stringify(n), r.t === want.t && r.y === want.y, JSON.stringify(r)); };
@@ -113,6 +112,13 @@ ok('year two apart is another movie', !t.sameMovie({ t: 'Home Alone', y: 1990 },
   h = await t.onProvider({ t: 'Blade Runner 2049', y: 2017, ids: {} });
   ok('...a year that is part of the name still matches', h && h.item.it.id === 34, h && h.item.it.id);
   ok('...and the whole list is never copied', made === 0, made);
+  // Issues #562, #571: no look-ups on their own; the guide's focus resting on a movie on now asks once, after a moment.
+  ctx.timers.length = 0;
+  const p0 = { s: ctx.now - 600000, e: ctx.now + 3600000, t: 'Gremlins' };
+  F.rest(chan, p0);
+  ok('focus resting on a movie: one timer, nothing asked yet', ctx.timers.length === 1, ctx.timers.length);
+  F.rest(chan, { s: ctx.now + 3600000, e: ctx.now + 7200000, t: 'Later' });
+  ok('...a programme later on asks nothing', ctx.timers.length === 1, ctx.timers.length);
   ctx.Store.settings.fromStart = false;
   ok('switched off: no menu item', F.items(chan).length === 0, '');
   console.log(fails ? fails + ' failed' : 'all passed');

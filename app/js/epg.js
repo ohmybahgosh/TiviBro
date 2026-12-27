@@ -1754,19 +1754,23 @@ var Epg = (function () {
     /* And on a TV with 2 GB or less: twelve files at once while a channel played closed a 2 GB A1 with 5,800 channels
        (issue #231).  The browser says 2 for 2 GB and less, 4 or 8 above. */
     var twoGB = navigator.deviceMemory > 0 && navigator.deviceMemory <= 2;
-    if (((typeof Player !== 'undefined' && Player.memSafe) || big || twoGB) && sfiles.length + cfiles.length > 6) {
+    /* A TV or box with 1 GB: three files at most.  Six still closed 1 GB TVs and a Fire TV Stick part way through
+       (issues #564, #569: epgshare01's Italian file, 2 of 6, on a 1 GB webOS 6 TV with 25,000 channels). */
+    var oneGB = navigator.deviceMemory > 0 && navigator.deviceMemory <= 1, most = oneGB ? 3 : 6;
+    if (((typeof Player !== 'undefined' && Player.memSafe) || big || twoGB) && sfiles.length + cfiles.length > most) {
       sfiles = []; sport = [];
-      if (cfiles.length > 6) {
-        Log.info('epg', 'Public guide: ' + cfiles.length + ' files is too many for this TV\'s memory; reading 6, for the countries with the most channels');
-        cfiles = cfiles.map(function (f, i) { return { f: f, i: i }; }).sort(function (x, y) { return (ccs.indexOf(x.f.cc) - ccs.indexOf(y.f.cc)) || (x.i - y.i); }).slice(0, 6).map(function (x) { return x.f; });
+      if (cfiles.length > most) {
+        Log.info('epg', 'Public guide: ' + cfiles.length + ' files is too many for this TV\'s memory; reading ' + most + ', for the countries with the most channels');
+        cfiles = cfiles.map(function (f, i) { return { f: f, i: i }; }).sort(function (x, y) { return (ccs.indexOf(x.f.cc) - ccs.indexOf(y.f.cc)) || (x.i - y.i); }).slice(0, most).map(function (x) { return x.f; });
       }
     }
     /* The free apps' guides (Pluto TV, Samsung TV Plus, Plex, Roku: one per app and region) count too: a 1 GB Android
        box with 53,000 channels read 19 files, six countries and thirteen app guides, and closed five times in an hour
        (issue #289).  Short of memory: the two that fill the most channels. */
-    if (((typeof Player !== 'undefined' && Player.memSafe) || big || twoGB) && apps.length > 2) {
-      Log.info('epg', 'Public guide: ' + apps.length + ' free-app guides is too many for this TV\'s memory; reading the 2 that fill the most channels');
-      apps = apps.slice().sort(function (x, y) { return (y.n || 0) - (x.n || 0); }).slice(0, 2);
+    var appsMost = oneGB ? 1 : 2;
+    if (((typeof Player !== 'undefined' && Player.memSafe) || big || twoGB) && apps.length > appsMost) {
+      Log.info('epg', 'Public guide: ' + apps.length + ' free-app guides is too many for this TV\'s memory; reading the ' + (appsMost === 1 ? 'one that fills' : appsMost + ' that fill') + ' the most channels');
+      apps = apps.slice().sort(function (x, y) { return (y.n || 0) - (x.n || 0); }).slice(0, appsMost);
     }
     var files = sfiles.concat(cfiles, apps);
     miss = miss.concat(sport);

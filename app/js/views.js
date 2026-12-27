@@ -5148,6 +5148,7 @@ var Guide = (function () {
     // A movie (movies.js, TMDB): its poster at the right, a line with the year, genres and rating, and
     // TMDB's plot when the guide has little to say.
     var mv = h.p && typeof Movies !== 'undefined' ? Movies.of(c, h.p) : null, gd = h.p ? Epg.desc(c, h.p) : '';
+    if (mv && typeof FromStart !== 'undefined' && FromStart.rest) FromStart.rest(c, h.p);      // looked up if the focus stays
     detail.classList.toggle('has-poster', !!(mv && mv.poster));
     if (mv) {
       var m3 = U.el('div', 'gd-meta gd-movie');

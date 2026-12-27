@@ -5,6 +5,7 @@
    When:   a live channel starts playing (player.js play calls tuned) and stays on for a few seconds, and what's on
            now is a movie: one the guide's movie details matched (movies.js Movies.of), or a sure one by its title,
            channel or length (Movies.strength 'strong').
+           And when the guide's focus rests on a movie on now (rest), and when a menu opens on one (items).
    Where:  Plex and Jellyfin (their own search, /hubs/search, every server picked), then the provider's movies
            (the lists loaded, and the helper's or the portal's search for the ones that aren't, vod.js findRemote).
            Taken by the movie's TMDB or TheTVDB id when both sides have it, else by name and year (a year apart is
@@ -197,7 +198,7 @@ var FromStart = (function () {
   }
 
   /* Looks the movie up (once: kept KEEP, a miss MISS_KEEP), Plex, then Jellyfin, then the provider.
-     quick (the look ahead): the provider's lists loaded only, not its search; a quick miss is asked again in full.
+     quick (the guide's focus resting on it, rest): the provider's lists loaded only, not its search; a quick miss is asked again in full.
      Resolves to the hits: [{ src: 'plex' | 'jellyfin' | 'vod', … }]. */
   function lookUp(w, quick) {
     var now = Date.now(), k = found[w.key];
@@ -272,28 +273,24 @@ var FromStart = (function () {
       });
     }, WAIT);
   }
-  /* Looking ahead (a minute after start, then every 10 minutes): the movies on now (movies.js list) looked up two
-     at a time, so the menus have Watch from the start the first time they open.  Quick lookups only. */
-  var AHEAD_MS = 10 * 60000;
-  function ahead() {
-    setTimeout(ahead, AHEAD_MS);
-    if (!on() || typeof Movies === 'undefined' || !Movies.list) return;
-    var now = Date.now(), todo = [];
-    Movies.list().forEach(function (x) {
-      if (!(x.p.s <= now && x.p.e > now)) return;
-      var w = wantOf(x.c, now, x.p);
-      if (w && !found[w.key] && !asking[w.key] && !todo.some(function (y) { return y.key === w.key; })) todo.push(w);
-    });
-    // One at a time with a breath between, so a long list of movies on now never keeps the TV busy.
-    var at = 0;
-    function next() { if (at < todo.length) lookUp(todo[at++], true).then(later, later); }
-    function later() { setTimeout(next, 250); }
-    next();
+  /* The guide's focus resting on a movie on now (views.js drawDetail): looked up (quick: the lists loaded only) after
+     a second and a half there, so its menu has Watch from the start the first time it opens.  Only then and on a
+     channel that plays: a look-up for every movie on now every 10 minutes ran 20 at a time and closed 1 GB TVs
+     (issues #562, #571). */
+  var REST_MS = 1500, restTimer = null;
+  function rest(c, p) {
+    clearTimeout(restTimer);
+    if (!on() || !c || !p) return;
+    var now = Date.now();
+    if (!(p.s <= now && p.e > now)) return;
+    restTimer = setTimeout(function () {
+      var w = wantOf(c, Date.now(), p);
+      if (w && !found[w.key] && !asking[w.key]) lookUp(w, true);
+    }, REST_MS);
   }
-  setTimeout(ahead, 60000);
 
   // Another channel or a movie starts: an offer still showing goes.
   function left() { clearTimeout(timer); if (typeof U !== 'undefined' && U.toastHide) U.toastHide('fromstart'); }
 
-  return { tuned: tuned, left: left, items: items, lookUp: lookUp, _test: { qualityOf: qualityOf, copyWords: copyWords, onProvider: onProvider, guideIds: guideIds, ahead: ahead, titleOf: titleOf, sameMovie: sameMovie, norm: norm, wantOf: wantOf, idsOf: idsOf, found: found, offered: offered } };
+  return { tuned: tuned, left: left, items: items, lookUp: lookUp, rest: rest, _test: { qualityOf: qualityOf, copyWords: copyWords, onProvider: onProvider, guideIds: guideIds, titleOf: titleOf, sameMovie: sameMovie, norm: norm, wantOf: wantOf, idsOf: idsOf, found: found, offered: offered } };
 })();
