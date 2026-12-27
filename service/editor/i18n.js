@@ -119,10 +119,12 @@ var I18n = (function () {
       else src += esc(p);
     });
     var lit = parts.join('').replace(/\{[nxyz]\}/g, '').length;
+    // Its longest fixed part: a text without it can't match, which is far quicker to see than running (and first compiling) the pattern.
+    var fix = ''; parts.forEach(function (p) { if (!/^\{[nxyz]\}$/.test(p) && p.length > fix.length) fix = p; });
     /* Matched against text on its own only with a number in it, or enough fixed words that it can't be a
        name by chance ("{x} to {y}" would turn "Welcome to Paradise" into Spanish); the others are used
        with their values given (I18n.t('{x} to {y}', { x: …, y: … })). */
-    return { rx: new RegExp('^' + src + '$'), names: names, v: v, lit: lit, auto: names.indexOf('n') >= 0 || lit >= 14 };
+    return { rx: new RegExp('^' + src + '$'), names: names, v: v, lit: lit, fix: fix, auto: names.indexOf('n') >= 0 || lit >= 14 };
   }
 
   /* Plural forms (CLDR), by each language's rule (PLURAL, from i18n/langs.json): the index into a list in the
@@ -170,7 +172,7 @@ var I18n = (function () {
     var out = s, p = pats[code] || [], best = null, bm = null;
     // Patterns: the one with the most fixed text that matches ("{n} channels hidden" over "{x} hidden").
     if (/\S\s+\S/.test(s) || /\d/.test(s)) for (var i = 0; i < p.length; i++) {
-      if (!p[i].auto || (best && p[i].lit <= best.lit)) continue;
+      if (!p[i].auto || (best && p[i].lit <= best.lit) || s.indexOf(p[i].fix) < 0) continue;
       var m = p[i].rx.exec(s);
       if (m) { best = p[i]; bm = m; }
     }

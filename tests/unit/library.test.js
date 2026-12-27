@@ -195,5 +195,23 @@ ok('one family of channels keeps its shared id', ep('f1') === 'skysportsf1.uk' &
   ok('two new channels alike: neither is guessed', edits.epgMap.x13 === 'Twin.us' && !edits.epgMap.x60 && !edits.epgMap.x61, JSON.stringify(edits.epgMap));
   ok('the channels show in your group', keys('c_m') === 'x52,x11', keys('c_m'));
 }
+// The quality tags on a start: sorting every channel by its versions waits until the first screen is drawn.
+{
+  const later = [], many = [];
+  for (let n = 0; n < 5000; n++) many.push({ k: 'v' + n, n: 'Channel no' + (n >> 1) + (n & 1 ? ' HD' : ' FHD'), g: 'a' });
+  many.push({ k: 'one', n: 'Alone HD', g: 'a' });
+  ctx.setTimeout = (f) => { later.push(f); return later.length; }; ctx.clearTimeout = () => {};
+  const list = () => ({ groups: [{ id: 'a', name: 'News' }], channels: many.map((c) => Object.assign({}, c)) });
+  L.set(list()); let told = 0; L.onVersions(() => { told++; });
+  ok('tags: none yet, and only asked for once', L.versionTag(L.find('v1')) === '' && L.versionTag(L.find('v2')) === '' && later.length === 1, later.length);
+  let turns = 0; while (later.length && turns < 100) { turns++; later.shift()(); }
+  ok('tags: worked out a part at a time, then told once', turns > 3 && told === 1, turns + ' / ' + told);
+  ok('tags: then as before', L.versionTag(L.find('v1')) === 'HD' && L.versionTag(L.find('v0')) === 'FHD' && L.versionTag(L.find('one')) === '');
+  L.set(list());
+  ok('tags: a reloaded list keeps them meanwhile', L.versionTag(L.find('v1')) === 'HD' && L.versionTag(L.find('one')) === '');
+  ok('versions asked for meanwhile are whole', L.versions(L.find('v1')).map((c) => c.k).join() === 'v0');
+  while (later.length) later.shift()();
+  ok('...and the screens are told', told === 2, told);
+}
 console.log(fail ? fail + ' failures' : 'all library tests passed');
 process.exit(fail ? 1 : 0);

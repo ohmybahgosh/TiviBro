@@ -118,7 +118,9 @@ class HelperService : Service() {
        start is a fresh one. */
     private fun run() {
         try {
+            val t0 = android.os.SystemClock.elapsedRealtime()
             val code = unpack(this)
+            val t1 = android.os.SystemClock.elapsedRealtime()
             Os.setenv("TIVIBRO_DATA", dataDir(this).absolutePath, true)
             Os.setenv("TIVIBRO_VERSION", versionName(), true)
             Os.setenv("TIVIBRO_MODEL", "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}", true)
@@ -130,7 +132,10 @@ class HelperService : Service() {
             val libs = applicationInfo.nativeLibraryDir
             File(libs, "libtivibro_ffmpeg.so").takeIf { it.exists() }?.let { Os.setenv("TIVIBRO_FFMPEG", it.absolutePath, true) }
             File(libs, "libtivibro_smb.so").takeIf { it.exists() }?.let { Os.setenv("TIVIBRO_SMB", it.absolutePath, true) }
+            val t2 = android.os.SystemClock.elapsedRealtime()
             Os.setenv("TIVIBRO_DRIVES", drives(), true)
+            // Where the start's time goes, for the log (service/android.js puts it in the ready file, net.js logs it).
+            Os.setenv("TIVIBRO_STEPS", "files ${t1 - t0} ms, storage ${android.os.SystemClock.elapsedRealtime() - t2} ms", true)
             val exit = NodeRunner.start(arrayOf("node", File(code, "android.js").absolutePath))
             Log.w(TAG, "helper ended with $exit")
         } catch (e: Throwable) {
@@ -196,6 +201,15 @@ class HelperService : Service() {
 
         /** The ready file: { port, ctl, key, node } once the helper listens. */
         fun readyFile(c: Context): File = File(dataDir(c), "helper-ready.json")
+
+        /** Starts the helper if it isn't running; a ready file left by one that ended is thrown away first.  Safe to call
+         *  again: TvActivity does as it opens, and the page when it has loaded (net.js). */
+        fun begin(c: Context) {
+            val am = c.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val alive = am.runningAppProcesses?.any { it.processName == c.packageName + ":helper" } == true
+            if (!alive) readyFile(c).delete()
+            c.startService(Intent(c, HelperService::class.java))
+        }
 
         /* The helper's files (assets/helper) copied to the app's folder, where Node can read them.  Copied again
            only when the app was installed or updated since the last copy (its install time is the stamp). */

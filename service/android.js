@@ -4,10 +4,12 @@
      TIVIBRO_DATA     the app's own folder (storage, the phone app connection's state, the ready file)
      TIVIBRO_CTL      the key the TV page uses for the helper's control routes (made new at every start)
      TIVIBRO_VERSION  the app's version, TIVIBRO_MODEL the box's model and Android version
-   When the relay listens, it writes helper-ready.json ({ port, ctl, key }) in TIVIBRO_DATA: the page asks the app
+   When the relay listens, it writes helper-ready.json ({ port, ctl, key, node, steps }) in TIVIBRO_DATA: the page asks the app
    for it (net.js, window.TiviBroAndroid) instead of luna's start answer.  Nothing here runs on webOS. */
 'use strict';
 var fs = require('fs'), path = require('path'), crypto = require('crypto');
+// How long the start took, for the log: the app's part before Node (HelperService.kt), then Node's own.
+function steps() { return [process.env.TIVIBRO_STEPS, 'Node ' + Math.round(process.uptime() * 1000) + ' ms'].filter(Boolean).join(', '); }
 var DATA = process.env.TIVIBRO_DATA || path.join(__dirname, 'data-android');
 var CTL = process.env.TIVIBRO_CTL || crypto.randomBytes(16).toString('hex');
 var READY = path.join(DATA, 'helper-ready.json');
@@ -65,7 +67,7 @@ function listen(i) {
     port = PORTS[i];
     proxy.log({ lv: 'info', event: 'relay listening (Android)', port: port });
     var key = crypto.createHash('sha256').update('tivibro-ctl-tag\n' + CTL).digest('hex').slice(0, 16);
-    try { fs.writeFileSync(READY, JSON.stringify({ port: port, ctl: CTL, key: key, node: process.version })); } catch (e) { proxy.log({ lv: 'error', event: 'ready file not written', e: e.message }); }
+    try { fs.writeFileSync(READY, JSON.stringify({ port: port, ctl: CTL, key: key, node: process.version, steps: steps() })); } catch (e) { proxy.log({ lv: 'error', event: 'ready file not written', e: e.message }); }
     if (companion.on) companion.start(function () { proxy.log({ lv: 'info', event: 'phone app connection', port: companion.port }); });
   });
 }

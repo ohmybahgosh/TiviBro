@@ -35,6 +35,17 @@ var Platform = (function () {
   function updatedAt() { try { return A && A.updatedAt ? +A.updatedAt() || 0 : 0; } catch (e) { return 0; } }
   // When the box's "Install unknown apps" page was last opened for an update (Android closes TiviBro when it's turned on).
   function permAskedAt() { try { return A && A.permAskedAt ? +A.permAskedAt() || 0 : 0; } catch (e) { return 0; } }
+  /* Milliseconds since the app was opened on the box (TvActivity), for startup.js; 0 off a box. */
+  function sinceOpen() { try { return A && A.sinceOpen ? +A.sinceOpen() || 0 : 0; } catch (e) { return 0; } }
+  /* A channel list kept from its last load, read by the app itself (TvActivity kept) from the file the network helper
+     keeps (service/kv.js, the same key), so the first screen needn't wait for the helper to start.  A promise of the
+     list, or of null when there's none or it can't be read.  null off a box or with an app that hasn't it. */
+  var keptList = null;
+  try { if (A && A.keptLists && A.keptLists()) keptList = readKept; } catch (e) {}
+  function readKept(k) {
+    return fetch('/kept/' + String(k).replace(/:/g, '~') + '.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
   // The box in words for reports and Settings: "NVIDIA SHIELD Android TV, Android 11".
   function name() {
     var d = device();
@@ -164,7 +175,7 @@ var Platform = (function () {
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
-    device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard, canListen: canListen, listen: listen, onVoice: onVoice, heard: heard,
+    device: device, name: name, exit: exit, sinceOpen: sinceOpen, keptList: keptList, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard, canListen: canListen, listen: listen, onVoice: onVoice, heard: heard,
     pip: pip, external: external, home: home, pickFile: pickFile, storage: storage, remotes: remotes, listen: listen, listening: listening, ytApps: ytApps, ytOpen: ytOpen
   };
 })();

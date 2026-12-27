@@ -49,8 +49,17 @@ Plain scripts loaded in order by `app/index.html` (no modules, no bundler: webOS
 | launch.js, homefeed.js | `Launch`, `HomeFeed` | The launch API (launch params, `tivibro://` links) and the launcher feed (docs/LAUNCH-API.md) |
 | profiles.js, trakt.js | `Profiles`, `Trakt` | Viewer profiles (each with its own favorites, history and settings) and Trakt sync |
 | boxapp.js, platform.js | `BoxApp`, `Platform` | The Android TV app's bridge (its player, home rows, reminders) and which platform this is |
+| startup.js | `Startup` | How long a start took, one line in the log once the first screen is drawn |
 
 The table lists the core.  Every source file starts with a comment saying what it is for; `npm run ai` collects them all in one file.
+
+## An Android box's start
+
+Three things keep the first screen from waiting on a box:
+
+- `TvActivity` starts the helper (`HelperService.begin`) before it makes the WebView; the page asks again when it has loaded.
+- The APK carries the page's scripts as one file, `js/tivibro.js` (`scripts/bundle-scripts.js`, run by `android/tv/build.gradle.kts`): a WebView fetches and compiles the scripts inside an app again at every start.  In it each file starts with a comment with its name, to place an error's line.  The LG package keeps separate files, since webOS keeps their compiled copies.
+- The channel list kept from the last load is shown before the helper answers: `openEarly` in `app.js` reads it through the app (`Platform.keptList`, `TvActivity.kept`).  What needs the helper goes through `helped()` in `start()`, `Net.ready()`, `App.whenPlayable()` or `UI.hold()`, and is done in `release()`.  Something new in `start()` that asks the helper or the provider belongs in `helped()`.  After a session that ended badly, TiviBro waits for the helper as on a TV.  Test: `tests/soak/early-list.js`.
 
 ## Network helper (`service/`)
 

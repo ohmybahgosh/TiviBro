@@ -35,7 +35,12 @@ class TvActivity : Activity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        openedAt = android.os.SystemClock.elapsedRealtime()
         super.onCreate(savedInstanceState)
+        /* The helper first: it starts in a process of its own while this one makes the WebView and the page loads its
+           scripts.  Asked for by the page alone, it began only after all that, and the channels waited for both.  When
+           Android refuses (it can, for an app it doesn't count as open yet), the page asks again. */
+        try { HelperService.begin(applicationContext) } catch (e: Exception) { android.util.Log.w("TiviBroHelper", "not started with the app", e) }
         // On while TiviBro starts; then the page says (Bridge.keepAwake, app/js/awake.js).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         /* A test build (a version with "-dev"): its page can be inspected over adb (chrome://inspect), as a debug build's
@@ -67,7 +72,8 @@ class TvActivity : Activity() {
            given the path after its prefix ("index.html"), and AssetsPathHandler opens that from the assets' root, so
            the web/ folder goes back on (the first build on a real box showed "Webpage not available"). */
         val files = WebViewAssetLoader.AssetsPathHandler(this)
-        val assets = WebViewAssetLoader.Builder().addPathHandler("/web/") { path -> files.handle("web/$path") }.build()
+        val assets = WebViewAssetLoader.Builder().addPathHandler("/web/") { path -> files.handle("web/$path") }
+            .addPathHandler("/kept/") { name -> kept(name) }.build()
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -106,6 +112,20 @@ class TvActivity : Activity() {
            The scale from the screen's real width (resources.displayMetrics) wins over the page's. */
         web.setInitialScale(Math.max(1, Math.round(resources.displayMetrics.widthPixels * 100f / 1920f)))
         web.loadUrl("https://appassets.androidplatform.net/web/index.html")
+    }
+
+    // When this screen was opened (elapsedRealtime), for the page's start time in the log (Bridge.sinceOpen).
+    @Volatile private var openedAt = 0L
+
+    /* A channel list the helper kept from its last load (service/kv.js: helper-data/kv/kv/playlist~<id>.json), read here so
+       the page shows it while the helper still starts (app/js/platform.js keptList).  Only those files, and only for the
+       page: the asset loader answers inside this WebView, and without CORS headers other sites can't read it (the list
+       holds stream addresses).  The helper swaps a new list in whole, so half a file is never read. */
+    private fun kept(name: String): WebResourceResponse = try {
+        require(Regex("playlist~[A-Za-z0-9_~-]{1,80}\\.json").matches(name))
+        WebResourceResponse("application/json", "utf-8", java.io.File(HelperService.dataDir(this), "kv/kv/$name").inputStream().buffered(65536))
+    } catch (e: Exception) {
+        WebResourceResponse("application/json", "utf-8", 404, "Not Found", emptyMap<String, String>(), java.io.ByteArrayInputStream(ByteArray(0)))
     }
 
     /* A tivibro:// link (docs/LAUNCH-API.md) that started TiviBro waits for the page to ask (Bridge.launchUri); one
@@ -346,10 +366,13 @@ class TvActivity : Activity() {
         private val app: Context = activity.applicationContext
 
         /** Starts the helper if it isn't running (a ready file left by one that ended is thrown away first). */
-        @JavascriptInterface fun startHelper() {
-            if (!helperAlive()) HelperService.readyFile(app).delete()
-            app.startService(Intent(app, HelperService::class.java))
-        }
+        @JavascriptInterface fun startHelper() { HelperService.begin(app) }
+
+        /** This app can give the page a kept channel list by itself ([kept]). */
+        @JavascriptInterface fun keptLists(): Boolean = true
+
+        /** Milliseconds since TiviBro was opened (app/js/startup.js). */
+        @JavascriptInterface fun sinceOpen(): Double = (android.os.SystemClock.elapsedRealtime() - activity.openedAt).toDouble()
 
         /** The helper's { port, ctl, key, node } as JSON once it listens, or "" until then. */
         @JavascriptInterface fun helperInfo(): String {
@@ -546,12 +569,6 @@ class TvActivity : Activity() {
 
         /** Leaves TiviBro (the page's Exit). */
         @JavascriptInterface fun exit() { activity.runOnUiThread { activity.finish() } }
-
-        // Is the helper's process (":helper") running now?
-        private fun helperAlive(): Boolean {
-            val am = app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            return am.runningAppProcesses?.any { it.processName == app.packageName + ":helper" } == true
-        }
     }
 
     companion object {

@@ -9,6 +9,10 @@
 var Net = (function () {
   'use strict';
   var port = 0, bridge = null, state = 'off', waiters = [], lastError = '', t0 = 0, info = null, ctl = '', key = '';
+  /* From asking for the helper the first time until it answers or is given up on.  An Android box may show the channel
+     list meanwhile (app.js openEarly): what needs the helper waits with ready(fn), which runs at once at any other time. */
+  var starting = false, started = false;
+  function ready(fn) { if (starting) waiters.push(fn); else fn(port); }
 
   // Before trusting the helper, prove it answers.  A port with nothing behind it is worse than none.
   function verify(p) {
@@ -30,7 +34,8 @@ var Net = (function () {
   /* The start is over, with a port or without: a port is checked (verify) before anyone uses it, and without
      one TiviBro goes on with direct requests and asks again later (againLater). */
   function settle() {
-    var finish = function () { var w = waiters; waiters = []; w.forEach(function (f) { f(port); }); };
+    var finish = function () { starting = false; var w = waiters; waiters = []; // One that fails doesn't keep the rest waiting for good.
+      w.forEach(function (f) { try { f(port); } catch (e) { Log.error('net', 'After the helper\'s start: ' + (e && e.message || e)); } }); };
     if (!port) {
       // Simulator / desktop: no webOS service, but `npm run sim` runs the same helper on this
       // computer (tests/mock/relay_dev.js).  Use it if it answers; on a TV nothing listens there.
@@ -68,7 +73,7 @@ var Net = (function () {
 
   /* On an Android TV box (the Android app's TV face, android/tv): the app runs the helper (service/android.js)
      with its own Node and says where it listens once it does (helperInfo: { port, ctl, key } as JSON, or '').
-     Asked every quarter second until then; the first start unpacks the helper, so it may take a while: at least
+     Asked every 50 ms for the first 3 seconds and then every quarter second; the first start unpacks the helper, so it may take a while: at least
      12 s are waited (the app asks for 6, and a Shield took 5.9 s, a Fire TV Stick more).  Past that TiviBro goes on
      without it, still looking for a minute and a half: a helper that comes late is taken up as one that came back
      (onRestart), instead of leaving the box without it until TiviBro is opened again (seen on a Fire TV Stick). */
@@ -81,14 +86,14 @@ var Net = (function () {
       if (j && j.port) {
         if (given && (port || state === 'starting')) return;        // started again meanwhile (restart): that one answers
         ctl = String(j.ctl || ''); key = String(j.key || ''); port = +j.port; state = 'on';
-        Log.info('net', 'Helper started by the Android app after ' + (Date.now() - t0) + 'ms' + (given ? ', after TiviBro went on without it' : ''), j.node ? 'node ' + j.node : '');
+        Log.info('net', 'Helper started by the Android app after ' + (Date.now() - t0) + 'ms' + (given ? ', after TiviBro went on without it' : ''), (j.node ? 'node ' + j.node : '') + (j.steps ? '  ' + j.steps : ''));
         if (!given) return settle();
         restartListeners.forEach(function (f) { try { f(port); } catch (e) {} });
         return;
       }
       if (!given && Date.now() > end) { given = true; lastError = 'the Android app\'s helper did not start within ' + (wait / 1000) + 's'; state = 'off'; settle(); }
       if (Date.now() > late) return;
-      setTimeout(look, given ? 1000 : 250);
+      setTimeout(look, given ? 1000 : Date.now() - t0 < 3000 ? 50 : 250);
     })();
   }
 
@@ -98,6 +103,7 @@ var Net = (function () {
       if (port) return resolve(port);
       waiters.push(resolve);
       if (state === 'starting') return;
+      if (!started) started = starting = true;
       state = 'starting'; t0 = Date.now(); lastError = ''; var tries = 0;
       var dev = +localStorage.getItem('tivibro.devRelay');     // browser testing only
       if (dev) { Log.info('net', 'Using development relay on port ' + dev); port = dev; state = 'on'; return settle(); }
@@ -438,7 +444,7 @@ var Net = (function () {
   }
 
   return {
-    start: start, wrap: wrap, unwrap: unwrap, ping: ping, restart: restart, suspect: suspect, onRestart: function (f) { restartListeners.push(f); },
+    start: start, ready: ready, get starting() { return starting; }, wrap: wrap, unwrap: unwrap, ping: ping, restart: restart, suspect: suspect, onRestart: function (f) { restartListeners.push(f); },
     /* Busy: the helper runs but missed its last pings (its port takes the connection and answers nothing, issues #209
        and #229).  Requests and channels that can do without it go direct meanwhile; onBusy hears when it turns busy. */
     get busy() { return state === 'on' && !!port && misses >= 2; }, onBusy: function (f) { busyListeners.push(f); }, retryImage: retryImage, imageDead: isDead, get ua() { return ua(); }, uaFor: uaFor,

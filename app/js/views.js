@@ -217,6 +217,8 @@ var Views = (function () {
   if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { viaHelper = {}; });   // a new helper, new addresses
   function logoFailed(img, c) {
     var was = img.src;
+    // The helper is still starting: it gets its try once it's there, before the logo is given up on.
+    if (Net.starting) { Net.ready(function () { if (img.src === was) logoFailed(img, c); }); return; }
     if (Net.retryImage(img)) { if (img.src !== was) { viaHelper[was] = img.src; helpHost(was); } return; }
     // Not even through the helper: that address is set aside a while, and the next logo for the channel is tried.
     deadLogos[origOf(was)] = Date.now();
@@ -401,6 +403,8 @@ var Views = (function () {
       if (t && !t._embedded) trackSeen(t, on);
       if (on) setTimeout(function () { if (!video._subsChoice && subtitleTracks().every(function (x) { return x.mode !== 'showing'; })) t.mode = 'showing'; }, 0);
     });
+    // The quality tags are known (library.js versionTag): on the rows showing.
+    if (L.onVersions) L.onVersions(function () { chansVL.refresh(); if (overlay) ovVL.refresh(); if (tab === 'guide') Guide.draw(); });
     Epg.onUpdate(function (k) {
       if (!k) { chansVL.refresh(); if (overlay) ovVL.refresh(); if (tab === 'guide') Guide.draw(); updateInfo(); return; }
       var hit = function (c) { return c && Epg.keyOf(c) === k; };
@@ -1056,6 +1060,8 @@ var Views = (function () {
   /* buffer: a channel you chose to watch in a window (OK in the guide) starts in the rewind buffer as fullscreen would,
      so going fullscreen after doesn't tune it again; a preview while you move through the lists doesn't. */
   function startChannel(c, preview, then, buffer) {
+    // The network helper is still starting (app.js openEarly): plays once it's there.
+    if (typeof App !== 'undefined' && App.whenPlayable && App.whenPlayable(function () { startChannel(c, preview, then, buffer); }, preview)) return;
     Parental.gate('channels', c, function () {
       // Every connection recording another channel: asked first, and what plays now carries on meanwhile.
       var via = viaRecording(c), anyway = tryAnyway === c.k;

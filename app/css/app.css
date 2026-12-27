@@ -977,6 +977,9 @@ body.nav-open .hints{padding-left:460px}
 /* clock: top right on every screen except fullscreen */
 #clock.clock{position:absolute;top:22px;right:56px;z-index:4;margin:0;padding:0;font-size:26px;color:var(--muted);font-variant-numeric:tabular-nums}
 body.full #clock{display:none}
+/* Something for the lists is still loading (ui.js loading): a small ring left of the clock. */
+.loadring{position:absolute;top:27px;right:56px;z-index:4;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:spin .9s linear infinite;pointer-events:none}
+body.full .loadring{display:none}
 /* Incognito (views.js incognitoMark): a small pill under the clock while nothing watched is remembered. */
 .incog{position:absolute;top:62px;right:56px;z-index:4;padding:3px 12px 2px;border-radius:999px;font-size:18px;font-weight:700;letter-spacing:.04em;color:#fff;background:rgba(20,22,30,.82);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 body.full .incog{display:none}
@@ -2350,7 +2353,7 @@ body.full .burn-veil{display:none}
 .osd.tl.scrub .bar .tl-label{display:block;position:absolute;bottom:22px;transform:translateX(-50%);white-space:nowrap;font-size:24px;background:rgba(11,14,26,.92);padding:6px 14px;border-radius:8px;border:2px solid var(--accent)}
 /* Multiview (multiview.js): the box with sound is the video (the stage, moved into it); the others are pictures. */
 #mv{position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:6;pointer-events:none}
-body.mv-open #osd,body.mv-open #clock,body.mv-open .qpanel,body.mv-open .rstrip{display:none!important}
+body.mv-open #osd,body.mv-open #clock,body.mv-open .loadring,body.mv-open .qpanel,body.mv-open .rstrip{display:none!important}
 /* Multiview over the guide (Hold OK > Watch in Multiview): the screen it was opened from goes, as it does from fullscreen.  On an
    Android TV box the page is see-through around the boxes' videos, and the guide showed through over them. */
 body.mv-open #app{visibility:hidden}
