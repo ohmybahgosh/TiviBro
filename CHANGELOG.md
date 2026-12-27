@@ -27,6 +27,7 @@
 - **[All] A small ring by the clock shows that something is still loading**: TiviBro still starting behind your channels on an Android box, the channel list being read again, or programme info on its way.  It isn't there for anything that takes less than a moment.
 - **[All] A channel whose programmes are on their way says "Loading…"** in the guide, instead of "No information" until they came.
 - **[All] The log says how long a start took**: one line with the time to the first screen and what it was spent on, for problem reports.
+- **[All] "Press Back again to exit" only shows when Back has nowhere else to go**: on the home screen's menu bar, and on the first screen.  It also came on the way there, up to three times, and when **◀** opened the menu.
 
 ## 0.6.0 (alpha 382, 2026-12-27)
 

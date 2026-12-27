@@ -22,11 +22,15 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
     return { page, ctx, errs, ev: (f) => page.evaluate(f) };
   }
   const modal = (t) => t.ev(() => { const m = document.getElementById('modal'); return m && !m.classList.contains('hidden') ? m.innerText : ''; });
+  // How many times "Press Back again to exit" was shown, and where the viewer is.
+  const count = (t) => t.ev(() => { window.__said = 0; const f = U.toast; U.toast = function (m) { if (/Press Back again to exit/.test(m)) window.__said++; return f.apply(this, arguments); }; });
+  const said = (t) => t.ev(() => window.__said);
+  const nav = (t) => t.ev(() => document.body.classList.contains('nav-open'));
   // webOS 25 (Chromium 120): the TV's own question.
   let t = await tv(120);
-  await t.ev(() => Views.armExit()); await t.page.waitForTimeout(200);
-  ok('webOS 6 and later: no "Press Back again" of TiviBro\'s own, the TV\'s question is the second step', !/Press Back again/.test(await t.ev(() => document.getElementById('toast').classList.contains('hidden') ? '' : document.getElementById('toast').textContent)) && await t.ev(() => Views.exitArmed()));
-  await t.ev(() => Views.exitApp(true)); await t.page.waitForTimeout(500);
+  await count(t);
+  for (let n = 0; n < 3; n++) { await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(400); }
+  ok('webOS 6 and later: no "Press Back again" of TiviBro\'s own, the TV\'s question is the second step', await said(t) === 0, await said(t));
   ok('webOS 6 and later: the next Back hands it to the TV, which asks', await t.ev(() => window.__back) === 1 && await t.ev(() => window.__closed) === 0 && !(await modal(t)));
   ok('and TiviBro keeps running if the viewer stays', await t.ev(() => Library.count() > 0 && !!document.querySelector('#viewGuide, #viewLive')));
   await t.ctx.close();
@@ -44,7 +48,32 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await t.page.keyboard.press('ArrowUp'); await t.page.keyboard.press('Enter'); await t.page.waitForTimeout(500);
   ok('Exit closes', await t.ev(() => window.__closed) === 1);
   await t.ctx.close();
-  // A TV busy for a moment (discussion #36): Back pressed twice while nothing moves on screen.  The presses
+  // Only the menu bar of the home screen says it: nothing before it is the last step.
+  for (const start of ['guide', 'live']) {
+    t = await tv(53);
+    if (start === 'live') { await t.ev(() => { Store.settings.startTab = 'live'; Views.buildTabs(); Views.switchTab('live'); }); await t.page.waitForTimeout(600); }
+    await count(t);
+    const press = async (k, ms) => { await t.page.keyboard.press(k); await t.page.waitForTimeout(ms || 400); };
+    let n = 0; while (!(await nav(t)) && n < 4) { await press('Escape', 2700); n++; }
+    ok(start + ': Back to the groups and the menu says nothing', await nav(t) && await said(t) === 0, n + ' presses, said ' + await said(t));
+    await press('Escape');
+    ok(start + ': Back on the menu says it, once', await said(t) === 1 && !(await modal(t)), await said(t));
+    if (process.env.SHOTS && start === 'guide') await t.page.screenshot({ path: process.env.SHOTS + '/exit-message.png' });
+    await press('ArrowRight'); await press('Escape');
+    ok(start + ': back on the screen, Back opens the menu again and asks nothing', await nav(t) && !(await modal(t)), await modal(t));
+    await t.page.waitForTimeout(2700); await press('Escape'); await press('Escape');
+    ok(start + ': twice on the menu asks', /Exit TiviBro\?/.test(await modal(t)), await modal(t));
+    await press('Enter');
+    await press('ArrowDown'); await press('ArrowUp');
+    ok(start + ': after Cancel the arrows move on the screen, not in the closed menu', !(await nav(t)) && await t.ev(() => !document.querySelector('.tab.focus')), await t.ev(() => (document.querySelector('.tab.focus') || {}).textContent));
+    await t.page.waitForTimeout(2700); await t.ev(() => { window.__said = 0; });
+    if (await nav(t)) await press('ArrowRight');
+    n = 0; while (!(await nav(t)) && n < 6) { await press('ArrowLeft', 700); n++; }
+    ok(start + ': Left to the menu says nothing', await nav(t) && await said(t) === 0, n + ' presses, said ' + await said(t));
+    ok(start + ': no page errors', !t.errs.length, t.errs.join(' | '));
+    await t.ctx.close();
+  }
+  // A TV busy for a moment (discussion #36): Back pressed four times (the groups, the menu, the message and one more) while nothing moves on screen.  The presses
   // arrive together once it's free; the ones made before "Press Back again to exit" showed don't close TiviBro.
   t = await tv(53);
   const busy = (ms) => t.page.evaluate((ms) => { setTimeout(() => { const e = Date.now() + ms; while (Date.now() < e) { /* busy */ } }, 0); }, ms);
@@ -53,7 +82,7 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   const cdp = await t.ctx.newCDPSession(t.page);
   const key = (type) => cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
   const sent = [];
-  for (let n = 0; n < 2; n++) { sent.push(key('keyDown'), key('keyUp')); await new Promise((r) => setTimeout(r, 120)); }
+  for (let n = 0; n < 4; n++) { sent.push(key('keyDown'), key('keyUp')); await new Promise((r) => setTimeout(r, 120)); }
   await Promise.all(sent);
   await t.page.waitForTimeout(1800);
   const after = { m: await modal(t), toast: await t.ev(() => document.getElementById('toast').textContent), nav: await t.ev(() => document.body.classList.contains('nav-open')) };
