@@ -759,10 +759,11 @@ var SportsHub = (function () {
     rows = []; row = 0; pos = {}; sig = ''; touched = false;
     UI.setHandler(keys);
     render(true);
+    Sports.askNow();
     load(false);
   }
   function resume() {
-    if (!open_) { open(); } else { UI.setHandler(keys); render(true); load(false); }
+    if (!open_) { open(); } else { UI.setHandler(keys); render(true); Sports.askNow(); load(false); }
     // Watched from a game's page: back on that page.
     var id = backTo; backTo = null;
     var g = id && Sports.byId(id);

@@ -282,6 +282,52 @@ ok('a final is not a close game', !SportsLive._close({ lg: 'nba', state: 'post',
   global.fetch = (x) => { asked.push(x); return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ events: [ev] }) }); };
   const was = asked.length; await Sports.refreshToday(['nhl'], true);
   ok('the VPN off again: loads at once, asked straight', !Sports.errOf('nhl') && asked.length === was + 1 && asked[was].indexOf(H) < 0, asked.slice(was));
+  /* Refused: ESPN isn't asked for every league every 30 seconds after that, but one request after a wait that grows. */
+  {
+    const D0 = Date.now; let t = D0(), sent = 0; Date.now = () => t;
+    const some = ['nhl', 'nba', 'mlb', 'nfl'], go = (force) => Sports.refreshToday(some, !!force);
+    const refused = () => { global.fetch = (x) => { if (x.indexOf(H) === 0) sent++; return x.indexOf(H) ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve({ ok: false, status: 403, text: () => Promise.resolve('') }); }; };
+    refused(); warned.length = 0; t += 6 * 60000;        // no answer for a while: not one league alone
+    await go(true);
+    ok('refused: every league asked at once is one line in the log', warned.length === 1 && some.every((l) => /refuses/.test(Sports.errOf(l))), warned);
+    sent = 0; warned.length = 0; t += 30000; await go();
+    ok('refused: not asked again half a minute later, nor logged', sent === 0 && warned.length === 0 && some.every((l) => /refuses/.test(Sports.errOf(l))), [sent, warned]);
+    t += 31000; await go();
+    ok('after a minute: one request, not one a league', sent === 1 && warned.length === 1, [sent, warned]);
+    sent = 0; for (let i = 0; i < 120; i++) { t += 30000; await go(); }
+    ok('an hour refused: a handful of requests', sent >= 4 && sent <= 8, sent);
+    sent = 0; warned.length = 0; await go(true);
+    ok('Try again asks at once, once', sent === 1, sent);
+    t += 20000; await go(true);
+    ok('the open Sports screen asking every 20 seconds adds nothing to the log', sent === 2 && !warned.length, [sent, warned]);
+    global.fetch = () => { sent++; return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ events: [] }) }); };
+    sent = 0; await go(true);
+    ok('ESPN answers again: every league loads in the same go', sent === 4 && some.every((l) => !Sports.errOf(l)), sent);
+    // Refused, and Sports opened later (sportshub.js open): asked then, though nothing is forced.
+    refused(); t += 6 * 60000; await go(true); t += 40000; sent = 0;
+    Sports.askNow(); await go();
+    ok('opening Sports asks at once, once', sent === 1, sent);
+    // Only one address refused (cricket's is another): the others aren't held up.
+    global.fetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ events: [] }) });
+    await go(true);
+    global.fetch = (x) => { sent++; return Promise.resolve(/header/.test(x) ? { ok: false, status: 403 } : { ok: true, status: 200, json: () => Promise.resolve({ events: [] }) }); };
+    await Sports.refreshToday(['cricket'], true); t += 30000; sent = 0;
+    await go(true);
+    ok('one address refused: the other leagues load as always', sent === 4 && some.every((l) => !Sports.errOf(l)) && !!Sports.errOf('cricket'), sent);
+    // One league refused while others load: that one alone.
+    global.fetch = (x) => { sent++; return Promise.resolve(/nhl/.test(x) ? { ok: false, status: 403 } : { ok: true, status: 200, json: () => Promise.resolve({ events: [] }) }); };
+    await go(true); sent = 0; await go(true);
+    ok('one league refused: the rest still load', sent >= 4 && Sports.errOf('nhl') && !Sports.errOf('nba') && !Sports.errOf('nfl'), sent);
+    // The one request that goes first never gets an answer: the others don't wait for good.
+    t += 3600000; refused(); await go(true);
+    const T0 = global.setTimeout; let fire = null; global.setTimeout = (f, ms) => { if (ms >= 10000) { fire = f; return 0; } return T0(f, ms); };
+    global.fetch = () => new Promise(() => {}); Sports.refreshToday(['nhl'], true);
+    global.fetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ events: [] }) });
+    const nba = Sports.refreshToday(['nba'], true); if (fire) fire();
+    const done = await Promise.race([nba.then(() => 1), new Promise((r) => T0(() => r(0), 300))]); global.setTimeout = T0;
+    ok('a first request without an answer lets the others go', done === 1 && !Sports.errOf('nba'), done);
+    Date.now = D0;
+  }
   global.fetch = f0; global.Log = L0; global.Net = N0;
   console.log(fail ? fail + ' failures' : 'all sports tests passed');
   process.exit(fail ? 1 : 0);

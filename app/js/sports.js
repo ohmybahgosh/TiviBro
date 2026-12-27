@@ -269,7 +269,40 @@ var Sports = (function () {
   var viaHelper = 0, NO_ESPN = T('ESPN, where the scores come from, can\'t be reached.  An ad blocker, a VPN or a DNS filter on your network may be stopping it.');
   var REFUSED = T('ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.');
   function T(s) { return s; }          // marked for the translations here; the screen translates it
-  function espn(url) {
+  /* Refused (403, 451): the next request would be too, and there is one for every league and day.  So nothing is asked of
+     that address for a minute, then two, four and so on up to a quarter of an hour, and then one request goes first
+     (gate): the others follow when it's answered.  Not while others of its requests are answered (OK_MS): then it's that
+     league alone.  now: at once, for Try again and the open Sports screen's own tries (sportshub.js probe: one request).
+     quiet on the error: said in the log already. */
+  var hosts = {}, REFUSED_MAX = 15 * 60000, OK_MS = 5 * 60000, GATE_MS = 20000;
+  function hostOf(url) { var h = url.split('/')[2]; return hosts[h] || (hosts[h] = { n: 0, till: 0, ok: 0, gate: null }); }
+  function eachHost(f) { Object.keys(hosts).forEach(function (h) { if (hosts[h].n) f(hosts[h]); }); }
+  function refusedAgain() { var e = new Error(REFUSED); e.quiet = true; return e; }
+  // The Sports screen opens: the wait is over.
+  function askNow() { eachHost(function (h) { h.till = 0; }); }
+  function espn(url, now) {
+    var h = hostOf(url), go = function () { return askEspn(url, h); };
+    if (!h.n) return go();
+    if (h.gate) return h.gate.then(go, function (e) { if (e.refused) throw refusedAgain(); return go(); });
+    if (!now && Date.now() < h.till) return Promise.reject(refusedAgain());
+    var first = go(), gate = h.gate = new Promise(function (res, rej) {
+      first.then(res, rej);
+      setTimeout(function () { rej(new Error('no answer')); }, GATE_MS);          // the others don't wait for one that hangs
+    });
+    var open = function () { if (h.gate === gate) h.gate = null; };
+    gate.then(open, open);
+    return first.then(null, function (e) { if (!e.refused) h.n = 0; throw e; });
+  }
+  function askEspn(url, h) {
+    return askBoth(url).then(function (d) { h.n = 0; h.ok = Date.now(); return d; }, function (e) {
+      if (!e.refused || Date.now() - h.ok < OK_MS) throw e;
+      if (h.n && Date.now() < h.till) e.quiet = true;           // one of several asked together
+      else h.till = Date.now() + Math.min(REFUSED_MAX, 60000 * Math.pow(2, h.n++));
+      throw e;
+    });
+  }
+  // One request, from the page and then the helper, or the other way round (viaHelper above).
+  function askBoth(url) {
     var agent = typeof navigator !== 'undefined' && navigator.userAgent || '';
     var relay = typeof Net !== 'undefined' && Net.wrap ? Net.wrap(url, { always: true, ua: agent }) : url, helper = relay !== url, first = helper && Date.now() < viaHelper;
     function ask(byHelper) {
@@ -283,7 +316,7 @@ var Sports = (function () {
     // Neither way worked (b: the helper's error, when there is one): the error the screen shows.
     function none(a, b) {
       var st = (b && b.status) || a.status, e = new Error(st === 403 || st === 451 ? REFUSED : st ? 'ESPN said ' + st : NO_ESPN);
-      e.why = a.message + (b ? '; helper: ' + b.message : ''); throw e;
+      e.why = a.message + (b ? '; helper: ' + b.message : ''); e.refused = st === 403 || st === 451; throw e;
     }
     return ask(first).then(null, function (e) {
       if (!helper) none(e);
@@ -309,7 +342,7 @@ var Sports = (function () {
     var college = lg.id === 'ncaaf' ? '&groups=80&limit=200' : lg.id === 'ncaab' || lg.id === 'ncaaw' ? '&groups=50&limit=200' : '';
     var url = lg.header ? 'https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=' + lg.header + '&lang=en&region=us'
       : BASE + lg.path + '/scoreboard' + ((today ? '' : '?dates=' + key) + college).replace(/^&/, '?');
-    busy[bk] = espn(url).then(function (j) {
+    busy[bk] = espn(url, force).then(function (j) {
       var list = lg.header ? cricket(lg, j) : lg.race ? [].concat.apply([], (j.events || []).map(function (e) { return race(lg, e); }))
         : (j.events || []).map(function (e) { return game(lg, e); }).filter(function (g) { return g.s && g.teams.length === 2; });
       store[lg.id][key] = { at: Date.now(), games: list };
@@ -319,7 +352,7 @@ var Sports = (function () {
       return store[lg.id][key];
     }, function (e) {
       var old = store[lg.id][key];
-      if (typeof Log !== 'undefined') Log.warn('sports', lg.name + ' scores not loaded: ' + (e && (e.why || e.message)));
+      if (typeof Log !== 'undefined' && !(e && e.quiet)) Log.warn('sports', lg.name + ' scores not loaded: ' + (e && (e.why || e.message)));
       store[lg.id][key] = { at: Date.now(), games: old ? old.games : [], err: e && e.message || 'no answer' };
       return store[lg.id][key];
     }).then(function (d) {
@@ -440,7 +473,7 @@ var Sports = (function () {
       Object.keys(sums).forEach(function (k) { if (Date.now() - sums[k].at > 10 * 60000) delete sums[k]; });
       sums[g.id] = { at: Date.now(), v: v };
       return v;
-    }, function (e) { if (typeof Log !== 'undefined') Log.warn('sports', 'Game page not loaded: ' + (e && e.message)); return c ? c.v : null; });
+    }, function (e) { if (typeof Log !== 'undefined' && !(e && e.quiet)) Log.warn('sports', 'Game page not loaded: ' + (e && e.message)); return c ? c.v : null; });
   }
   /* The leagues whose plays ESPN places (arena.js draws them): a hockey rink, a basketball court, a soccer pitch (every
      shot, from the game's commentary) and a baseball diamond (where each ball in play went, each pitch, and the bases
@@ -570,7 +603,7 @@ var Sports = (function () {
       var v = { lines: [], leaders: [], venue: '', city: '', standings: readRaceStandings(j) };
       raceSt[lg.id] = { at: Date.now(), v: v };
       return v;
-    }, function (e) { if (typeof Log !== 'undefined') Log.warn('sports', lg.name + ' standings not loaded: ' + (e && e.message)); return c ? c.v : null; });
+    }, function (e) { if (typeof Log !== 'undefined' && !(e && e.quiet)) Log.warn('sports', lg.name + ' standings not loaded: ' + (e && e.message)); return c ? c.v : null; });
   }
   function readRaceStandings(j) {
     return (j.children || []).map(function (ch) {
@@ -1489,6 +1522,6 @@ var Sports = (function () {
 
   return { _langTiers: langTiers, darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf, alpineLabel: alpineLabel,
-    channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, RETRY_MS: RETRY_MS, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
+    channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, RETRY_MS: RETRY_MS, askNow: askNow, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();
 if (typeof module !== 'undefined') module.exports = Sports;
