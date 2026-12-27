@@ -1726,6 +1726,25 @@ body.ts-l .tab,body.ts-xl .tab{font-size:calc(28px * var(--tz));height:calc(68px
 body.ts-l .sidenav .lbl,body.ts-xl .sidenav .lbl{max-width:calc(310px * var(--tz))}
 body.ts-l.nav-open .sidenav,body.ts-xl.nav-open .sidenav{width:calc(436px + (var(--tz) - 1) * 320px)}
 body.ts-l .sidenav .navsec,body.ts-xl .sidenav .navsec{font-size:calc(17px * var(--tz))}
+/* Small text (issue #570: it looked the same as Medium): the same lists, guide and menu at 0.82 of Medium's letters.
+   Only the letters: the rows and columns keep Medium's size. */
+body.ts-s{--tzs:.82}
+body.ts-s .gch .n{font-size:calc(28px * var(--tzs))}
+body.ts-s .gch .num{font-size:calc(24px * var(--tzs))}
+body.ts-s .gp,body.ts-s .gp .gt{font-size:calc(26px * var(--tzs))}
+body.ts-s .gp .gs{font-size:calc(20px * var(--tzs))}
+body.ts-s .guide-times,body.ts-s .guide-group,body.ts-s .guide-detail{font-size:calc(22px * var(--tzs))}
+body.ts-s .guide-detail b{font-size:calc(36px * var(--tzs))}
+body.ts-s .guide-detail p.gd-desc{font-size:calc(23px * var(--tzs))}
+body.ts-s .guide-detail .gd-now{font-size:calc(20px * var(--tzs))}
+body.ts-s .gd-next,body.ts-s .guide-detail .gd-next b{font-size:calc(21px * var(--tzs))}
+body.ts-s .gd-ok{font-size:calc(22px * var(--tzs))}
+body.ts-s .row .name{font-size:calc(27px * var(--tzs))}
+body.ts-s .row .sub{font-size:calc(20px * var(--tzs))}
+body.ts-s .row .num{font-size:calc(25px * var(--tzs))}
+body.ts-s .row .tag{font-size:calc(19px * var(--tzs))}
+body.ts-s .tab{font-size:calc(28px * var(--tzs))}
+body.ts-s .sidenav .navsec{font-size:calc(17px * var(--tzs))}
 /* A long menu (Sports or Plex shown too: .dense) with bigger text: the headings' box grows with their letters, so they
    don't crowd the names around them (discussion #414). */
 body.ts-l .sidenav.dense .tab,body.ts-xl .sidenav.dense .tab{height:calc(58px * (1 + (var(--tz) - 1) / 2))}

@@ -1,5 +1,5 @@
 /* Text size (Settings > Appearance > Text size, discussion #362): Large and Extra large are one scale for the
-   guide, the channel list and the info bar.
+   guide, the channel list and the info bar; Small is smaller than Medium on the same screens (issue #570).
      node tests/mock/mock_provider.js &      (the demo provider on :8077)
      npm run serve &                         (app on :8078 and the dev relay)
      node tests/soak/text-size.js [--shots dir]
@@ -45,7 +45,7 @@ function measure() {
   const ev = (f, a) => page.evaluate(f, a);
 
   const m = {};
-  for (const size of ['m', 'l', 'xl']) {
+  for (const size of ['s', 'm', 'l', 'xl']) {
     await ev((sz) => { Store.settings.textSize = sz; Store.settings.guideRows = 'm'; Views.applyLook(); Guide.resize(); }, size);
     await page.waitForTimeout(1200);
     m[size] = await ev(measure);
@@ -59,6 +59,9 @@ function measure() {
   }
   ok('Large is bigger than Medium, Extra large bigger than Large', ['live.name', 'gname', 'gtitle', 'gtime'].every((k) => {
     const v = (s) => k.split('.').reduce((o, p) => o[p], m[s]); return v('l') > v('m') && v('xl') > v('l'); }), m);
+  // Small is smaller than Medium on every list (issue #570: it looked the same).
+  ok('Small is smaller than Medium', ['live.name', 'live.sub', 'gname', 'gtitle', 'gtime'].every((k) => {
+    const v = (s) => k.split('.').reduce((o, p) => o[p], m[s]); return v('s') < v('m'); }), { s: m.s, m: m.m });
   ok('the guide rows are at least Bigger with Large text and Biggest with Extra large', m.l.row === 'gr-l' && m.xl.row === 'gr-xl', [m.l.row, m.xl.row]);
   ok('narrow programmes show only their start at Extra large', m.xl.starts > 0, m.xl.starts);
 
