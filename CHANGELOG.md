@@ -4,6 +4,12 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 382, 2026-12-27)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 382
+
 - **[All] HEVC channels over HLS play in more places**: the HLS player is updated (hls.js 1.6.19), which plays HEVC video inside MPEG-TS segments.
 - **[All] Small text is smaller**: it looked the same as Medium.  The guide, the channel list and the side menu now use smaller letters with Small.
 - **[All] Fewer closes on 1 GB TVs and boxes**: the public guide reads at most three files at once there (six before), and Watch from the start no longer looks up every movie on now every 10 minutes.  It looks a movie up when it plays, when its menu opens, or when the guide rests on it.
@@ -13,7 +19,7 @@
 
 Pre-release: expect rough edges, and keep a backup before installing.
 
-### New in alpha 381
+### In alpha 381
 
 - **[All] A show's name beside its title logo lines up**: on a Plex or Jellyfin episode with a title logo, the episode's name and the chips beside it sat low and to the side; they're now centred on the logo.
 - **[Android TV] Sports on a remote without colour buttons**: **Hold OK** on a game now also offers **Follow a team** and **Rows and leagues**, and **Settings > Sports** has **Rows and leagues** too.
