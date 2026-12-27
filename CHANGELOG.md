@@ -4,6 +4,11 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] HEVC channels over HLS play in more places**: the HLS player is updated (hls.js 1.6.19), which plays HEVC video inside MPEG-TS segments.
+- **[All] Small text is smaller**: it looked the same as Medium.  The guide, the channel list and the side menu now use smaller letters with Small.
+- **[All] Fewer closes on 1 GB TVs and boxes**: the public guide reads at most three files at once there (six before), and Watch from the start no longer looks up every movie on now every 10 minutes.  It looks a movie up when it plays, when its menu opens, or when the guide rests on it.
+- **[Android TV] Refresh rate switching works on more boxes**: a live channel that doesn't say its frame rate is now measured as it plays, and 25 and 30 fps channels switch to 50 and 60 Hz.  Each step is in the box's log.
+
 ## 0.6.0 (alpha 381, 2026-12-26)
 
 Pre-release: expect rough edges, and keep a backup before installing.
