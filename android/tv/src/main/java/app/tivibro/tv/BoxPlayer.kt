@@ -254,6 +254,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     /** Stops and lets the box's decoders go; the WebView covers the screen again. */
     fun stop() {
         main.removeCallbacks(ticker)
+        fpsCounted = 0f; counting = false; countTries = 0          // the next video's rate is its own
         sound?.release(); sound = null
         if (!keepMode) restoreMode()
         player?.let { it.removeListener(listener); it.release() }
@@ -446,18 +447,27 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     }
 
     /* The box's display mode at the video's frame rate (24p films at 24 Hz, 50 Hz channels at 50): the mode with the
-       box's current resolution whose refresh rate is a whole multiple of the video's, the closest one; nothing when
-       none is.  The mode before comes back on stop.  Off unless the page asks (matchRate). */
+       box's current resolution whose refresh rate is a whole multiple of the video's; nothing when none is.  25 and
+       30 fps (broadcast, often interlaced) take 50 and 60 Hz where the box has them, as TiviMate does; films the
+       lowest.  The mode before comes back on stop.  Off unless the page asks (matchRate).  Each step is in the box's
+       log (logcat tag TiviBroBox), issue #565. */
     private fun matchMode() {
         val p = player ?: return
-        val fps = p.videoFormat?.frameRate ?: return
-        if (fps <= 0f || android.os.Build.VERSION.SDK_INT < 23) return
+        if (android.os.Build.VERSION.SDK_INT < 23) return
+        val said = p.videoFormat?.frameRate ?: -1f
+        val fps = if (said > 0f) said else fpsCounted
+        // A live MPEG-TS stream seldom says its frame rate (issue #565: never switched): counted from the frames shown.
+        if (fps <= 0f) { countFps(p); return }
         val display = activity.windowManager.defaultDisplay
         val now = display.mode
         val fits = display.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
             .filter { val k = it.refreshRate / fps; k >= 0.99f && Math.abs(k - Math.round(k)) < 0.01f }
-        val best = fits.minByOrNull { it.refreshRate } ?: return
-        if (best.modeId == now.modeId) return
+        val tv = if (fps > 24.5f) fits.filter { it.refreshRate >= 47f } else emptyList()
+        val best = (tv.ifEmpty { fits }).minByOrNull { it.refreshRate }
+        android.util.Log.i("TiviBroBox", "frame rate " + "%.3f".format(fps) + (if (said > 0f) " (stream)" else " (counted)") + ", display " + "%.2f".format(now.refreshRate) +
+            " Hz, modes at this size " + display.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }.joinToString { "%.2f".format(it.refreshRate) } +
+            ", switching to " + (best?.let { "%.2f".format(it.refreshRate) } ?: "none"))
+        if (best == null || best.modeId == now.modeId) return
         if (modeBefore < 0) modeBefore = now.modeId
         val a = activity.window.attributes; a.preferredDisplayModeId = best.modeId; activity.window.attributes = a
         // The TV (and a receiver) show nothing for a moment while they switch: the video waits, then goes on.
@@ -465,6 +475,30 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
             p.playWhenReady = false
             main.postDelayed({ if (player === p) p.playWhenReady = true }, rateWait * 1000L)
         }
+    }
+
+    /* Frames shown over two and a half seconds, as a broadcast rate (23.976, 24, 25, 29.97, 30, 50, 59.94 or 60),
+       then matchMode again.  A count off every rate (a stall while counting) is tried again, three times at most. */
+    private var fpsCounted = 0f
+    private var counting = false
+    private var countTries = 0
+    private fun countFps(p: ExoPlayer) {
+        if (counting || fpsCounted > 0f || countTries >= 3) return
+        countTries++
+        val c0 = p.videoDecoderCounters ?: run { main.postDelayed({ if (player === p) countFps(p) }, 1000L); return }
+        counting = true
+        c0.ensureUpdated()
+        val n0 = c0.renderedOutputBufferCount; val t0 = android.os.SystemClock.elapsedRealtime()
+        main.postDelayed({
+            counting = false
+            if (player !== p) return@postDelayed
+            val c = p.videoDecoderCounters ?: return@postDelayed
+            c.ensureUpdated()
+            val raw = (c.renderedOutputBufferCount - n0) * 1000f / (android.os.SystemClock.elapsedRealtime() - t0).coerceAtLeast(1L)
+            val rate = floatArrayOf(23.976f, 24f, 25f, 29.97f, 30f, 50f, 59.94f, 60f).minByOrNull { Math.abs(it - raw) } ?: 0f
+            android.util.Log.i("TiviBroBox", "frames counted: " + "%.2f".format(raw) + " a second" + (if (Math.abs(rate - raw) <= 1.5f) ", taken as $rate" else ", no rate near it"))
+            if (Math.abs(rate - raw) <= 1.5f) { fpsCounted = rate; matchMode() } else main.postDelayed({ if (player === p) countFps(p) }, 3000L)
+        }, 2500L)
     }
 
     // The display mode as it was before the video, once it stops.
