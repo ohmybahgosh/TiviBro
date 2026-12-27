@@ -3381,7 +3381,7 @@ var Settings = (function () {
     return [
       info('TiviBro is free software under the MIT License, copyright (c) 2026 OhMyBahGosh.  The full texts of every license below are in the app\'s package (THIRD-PARTY-NOTICES.md) and at github.com/' + Update.REPO + '.', ''),
       head('In the app'),
-      L2('hls.js ' + (window.Hls && Hls.version || '1.5.20'), 'Apache-2.0'),
+      L2('hls.js ' + (window.Hls && Hls.version || '1.6.19'), 'Apache-2.0'),
       L2('mpegts.js 1.8.0 (with TiviBro\'s changes)', 'Apache-2.0'),
       L2('dash.js 4.7.4', 'BSD-3-Clause'),
       L2('QR Code Generator, Kazuhiko Arase', 'MIT'),

@@ -67,7 +67,7 @@ only every 10 s included the pictures about to be shown: a hole just before ever
 and `_doRemoveRanges` removes the picture only up to the last keyframe before the range's end (nothing when there is
 none in the range).  The sound is removed as before.
 
-Re-apply after upgrading mpegts.js.  `hls.min.js` (1.5.20) is unmodified.
+Re-apply after upgrading mpegts.js.  `hls.min.js` (1.6.19) is unmodified.
 
 ## qrcode.js
 
