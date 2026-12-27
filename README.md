@@ -1211,6 +1211,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
   <a href="https://github.com/samneo26" title="samneo26: 2 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/364165754?v=4&amp;s=96" width="48" height="48" alt="samneo26"></a>
   <a href="https://github.com/ValoniMahoni" title="ValoniMahoni: 2 ideas and bug reports"><img src="https://avatars.githubusercontent.com/u/149970619?v=4&amp;s=96" width="48" height="48" alt="ValoniMahoni"></a>
   <a href="https://github.com/andrehfel" title="andrehfel: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/183756142?v=4&amp;s=96" width="48" height="48" alt="andrehfel"></a>
+  <a href="https://github.com/bamodjak" title="bamodjak: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/60649401?v=4&amp;s=96" width="48" height="48" alt="bamodjak"></a>
   <a href="https://github.com/bl4xor" title="bl4xor: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/123498914?v=4&amp;s=96" width="48" height="48" alt="bl4xor"></a>
   <a href="https://github.com/doubleraz" title="doubleraz: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/260060622?v=4&amp;s=96" width="48" height="48" alt="doubleraz"></a>
   <a href="https://github.com/mark-datow" title="mark-datow: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/207670066?v=4&amp;s=96" width="48" height="48" alt="mark-datow"></a>
@@ -1232,6 +1233,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
 - **[samneo26](https://github.com/samneo26)**: 2 ideas and bug reports
 - **[ValoniMahoni](https://github.com/ValoniMahoni)**: 2 ideas and bug reports
 - **[andrehfel](https://github.com/andrehfel)**: 1 idea or bug report
+- **[bamodjak](https://github.com/bamodjak)**: 1 idea or bug report
 - **[bl4xor](https://github.com/bl4xor)**: 1 idea or bug report
 - **[doubleraz](https://github.com/doubleraz)**: 1 idea or bug report
 - **[mark-datow](https://github.com/mark-datow)**: 1 idea or bug report
