@@ -609,6 +609,9 @@ var Views = (function () {
     root.setProperty('--accent', acc);
     root.setProperty('--on-accent', on.fg);
     root.setProperty('--on-accent-dim', on.dim);
+    /* Words on the red (--air: LIVE in the info panel, a focused Delete): white, or black where a theme's red is pale
+       (Black and white's is white, and LIVE was white on white). */
+    root.setProperty('--on-air', U.onColor(pal && pal.air || getComputedStyle(document.documentElement).getPropertyValue('--air').trim() || '#ff5b5b').fg);
     /* A light theme (its ground is pale): body.pal-light in app.css swaps the shades made for dark grounds.  The
        accent as text: lifted when very dark on a dark ground, deepened when pale on a light one. */
     var light = !!(pal && U.luminance(pal.ink) > 0.5), wasLight = document.body.classList.contains('pal-light');

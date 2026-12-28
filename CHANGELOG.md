@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Readability fixes on some themes**: on light themes the error message over a channel was dark on dark, and Movies on now's LIVE tags were dark blue on dark grey.  On Black and white the info panel's LIVE was white on white.
 - **[All] Catch-up from M3U playlists that say it once for the whole list** (issue #592): catch-up written in the playlist's first line (`#EXTM3U catchup="shift" catchup-days="7"`), or as `timeshift` or `catchup-days` alone on a channel, is read now.
 - **[All] A DASH channel the provider refuses says the provider's error** (issue #594): it said "error 127" (from the helper's address) for a 403.
 - **[LG webOS] Format a USB drive works on rooted TVs that show the drive to apps** (issue #587): on webOS 26 the helper sees the drive itself, so Format said the TV wasn't rooted.  Formatting now always goes through TiviBro's root helper on a rooted TV.
