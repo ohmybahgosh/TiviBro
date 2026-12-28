@@ -5902,5 +5902,9 @@ I18n.add('uk', {
   "Movie and show posters": "Постери фільмів і серіалів",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "У фільмах і серіалах вашого провайдера, тут і на телефоні.  Мовою метаданих: постери шукаються, коли назви з'являються на екрані, і зберігаються.  Якщо постера цією мовою немає, залишається постер провайдера.",
   "▲  shelf above": "▲  полиця вище",
-  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, звідки надходять результати, відхиляє це з'єднання.  Так буває з багатьма VPN: спробуйте вимкнути VPN або вибрати інший VPN-сервер."
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, звідки надходять результати, відхиляє це з'єднання.  Так буває з багатьма VPN: спробуйте вимкнути VPN або вибрати інший VPN-сервер.",
+  "Double 25 and 30 fps": "Подвоювати 25 і 30 кадр/с",
+  "Plays 25 and 30 fps channels at 50 and 60 Hz.  Turn it off if your TV smooths motion itself: it then gets 25 or 30 Hz, as the channel is.": "Канали 25 і 30 кадр/с ідуть на 50 і 60 Гц.  Вимкніть, якщо телевізор сам згладжує рух: тоді він отримує 25 або 30 Гц, як у каналу.",
+  "Coloured icons": "Кольорові значки",
+  "Each Settings section's icon in a colour of its own, instead of one soft grey.": "Значок кожного розділу налаштувань у власному кольорі, а не в м'якому сірому."
 });

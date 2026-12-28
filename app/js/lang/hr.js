@@ -5902,5 +5902,9 @@ I18n.add('hr', {
   "Movie and show posters": "Posteri filmova i serija",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "U filmovima i serijama tvog pružatelja, ovdje i na telefonu.  Na jeziku metapodataka: posteri se traže kad se naslovi pojave na zaslonu i čuvaju se.  Naslov bez postera na tom jeziku zadržava poster pružatelja.",
   "▲  shelf above": "▲  polica iznad",
-  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, odakle dolaze rezultati, odbija ovu vezu.  To radi s mnogim VPN-ovima: pokušaj s isključenim VPN-om ili s drugim VPN poslužiteljem."
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, odakle dolaze rezultati, odbija ovu vezu.  To radi s mnogim VPN-ovima: pokušaj s isključenim VPN-om ili s drugim VPN poslužiteljem.",
+  "Double 25 and 30 fps": "Udvostruči 25 i 30 fps",
+  "Plays 25 and 30 fps channels at 50 and 60 Hz.  Turn it off if your TV smooths motion itself: it then gets 25 or 30 Hz, as the channel is.": "Kanale s 25 i 30 fps prikazuje na 50 i 60 Hz.  Isključi ako televizor sam izglađuje pokret: tada dobiva 25 ili 30 Hz, kao kanal.",
+  "Coloured icons": "Ikone u boji",
+  "Each Settings section's icon in a colour of its own, instead of one soft grey.": "Ikona svakog odjeljka Postavki u vlastitoj boji umjesto blage sive."
 });

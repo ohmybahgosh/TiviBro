@@ -5902,5 +5902,9 @@ I18n.add('hi', {
   "Movie and show posters": "फ़िल्मों और शो के पोस्टर",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "आपके प्रोवाइडर की फ़िल्मों और शो पर, यहाँ और फ़ोन पर।  मेटाडेटा की भाषा में: शीर्षक स्क्रीन पर आते ही पोस्टर खोजे जाते हैं और सहेजे जाते हैं।  जिस शीर्षक का उस भाषा में पोस्टर नहीं है, उस पर प्रोवाइडर का पोस्टर रहता है।",
   "▲  shelf above": "▲  ऊपर की शेल्फ़",
-  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, जहाँ से स्कोर आते हैं, इस कनेक्शन को अस्वीकार कर रहा है।  वह कई VPN के साथ ऐसा करता है: VPN बंद करके या किसी दूसरे VPN सर्वर से कोशिश करें।"
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, जहाँ से स्कोर आते हैं, इस कनेक्शन को अस्वीकार कर रहा है।  वह कई VPN के साथ ऐसा करता है: VPN बंद करके या किसी दूसरे VPN सर्वर से कोशिश करें।",
+  "Double 25 and 30 fps": "25 और 30 fps दोगुना करें",
+  "Plays 25 and 30 fps channels at 50 and 60 Hz.  Turn it off if your TV smooths motion itself: it then gets 25 or 30 Hz, as the channel is.": "25 और 30 fps वाले चैनल 50 और 60 Hz पर चलाता है।  अगर आपका TV खुद मोशन स्मूद करता है तो इसे बंद करें: तब उसे चैनल जैसा 25 या 30 Hz मिलता है।",
+  "Coloured icons": "रंगीन आइकन",
+  "Each Settings section's icon in a colour of its own, instead of one soft grey.": "सेटिंग्स के हर सेक्शन का आइकन एक हल्के ग्रे के बजाय अपने रंग में।"
 });

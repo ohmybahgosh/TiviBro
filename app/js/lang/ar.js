@@ -5902,5 +5902,9 @@ I18n.add('ar', {
   "Movie and show posters": "ملصقات الأفلام والمسلسلات",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "في أفلام مزوّدك ومسلسلاته، هنا وعلى الهاتف.  بلغة البيانات الوصفية: يُبحث عن الملصقات عند ظهور العناوين على الشاشة ثم تُحفظ.  العنوان الذي لا ملصق له بتلك اللغة يحتفظ بملصق مزوّدك.",
   "▲  shelf above": "▲  الرف الأعلى",
-  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "يرفض ESPN، مصدر النتائج، هذا الاتصال.  يفعل ذلك مع كثير من شبكات VPN: جرّب مع إيقاف VPN أو عبر خادم VPN آخر."
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "يرفض ESPN، مصدر النتائج، هذا الاتصال.  يفعل ذلك مع كثير من شبكات VPN: جرّب مع إيقاف VPN أو عبر خادم VPN آخر.",
+  "Double 25 and 30 fps": "مضاعفة 25 و30 إطارًا/ث",
+  "Plays 25 and 30 fps channels at 50 and 60 Hz.  Turn it off if your TV smooths motion itself: it then gets 25 or 30 Hz, as the channel is.": "يشغّل القنوات بمعدل 25 و30 إطارًا/ث على 50 و60 هرتز.  أوقفه إن كان تلفازك ينعّم الحركة بنفسه: عندها يتلقى 25 أو 30 هرتز كما هي القناة.",
+  "Coloured icons": "أيقونات ملونة",
+  "Each Settings section's icon in a colour of its own, instead of one soft grey.": "أيقونة كل قسم من الإعدادات بلون خاص بها بدل الرمادي الهادئ."
 });

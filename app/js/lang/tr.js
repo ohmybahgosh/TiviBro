@@ -5914,5 +5914,9 @@ I18n.add('tr', {
   "Movie and show posters": "Film ve dizi afişleri",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "Sağlayıcının filmlerinde ve dizilerinde, burada ve telefonda.  Meta veri dilinde: afişler, başlıklar ekrana geldikçe aranır ve saklanır.  O dilde afişi olmayan bir başlık, sağlayıcının afişini korur.",
   "▲  shelf above": "▲  üstteki raf",
-  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "Skorların geldiği ESPN bu bağlantıyı reddediyor.  Birçok VPN'e bunu yapar: VPN kapalıyken veya başka bir VPN sunucusuyla dene."
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "Skorların geldiği ESPN bu bağlantıyı reddediyor.  Birçok VPN'e bunu yapar: VPN kapalıyken veya başka bir VPN sunucusuyla dene.",
+  "Double 25 and 30 fps": "25 ve 30 fps'yi ikiye katla",
+  "Plays 25 and 30 fps channels at 50 and 60 Hz.  Turn it off if your TV smooths motion itself: it then gets 25 or 30 Hz, as the channel is.": "25 ve 30 fps kanalları 50 ve 60 Hz'de oynatır.  TV'n hareketi kendisi yumuşatıyorsa kapat: o zaman kanal gibi 25 veya 30 Hz alır.",
+  "Coloured icons": "Renkli simgeler",
+  "Each Settings section's icon in a colour of its own, instead of one soft grey.": "Her Ayarlar bölümünün simgesi tek bir yumuşak gri yerine kendi renginde."
 });

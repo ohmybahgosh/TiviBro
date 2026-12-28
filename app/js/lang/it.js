@@ -5914,5 +5914,9 @@ I18n.add('it', {
   "Movie and show posters": "Locandine di film e serie",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "Nei film e nelle serie del tuo provider, qui e sul telefono.  Nella lingua dei metadati: le locandine vengono cercate quando i titoli appaiono sullo schermo e poi conservate.  Un titolo senza locandina in quella lingua mantiene quella del tuo provider.",
   "▲  shelf above": "▲  fila sopra",
-  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, da cui arrivano i risultati, rifiuta questa connessione.  Lo fa con molte VPN: prova senza la VPN o con un altro server VPN."
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, da cui arrivano i risultati, rifiuta questa connessione.  Lo fa con molte VPN: prova senza la VPN o con un altro server VPN.",
+  "Double 25 and 30 fps": "Raddoppia 25 e 30 fps",
+  "Plays 25 and 30 fps channels at 50 and 60 Hz.  Turn it off if your TV smooths motion itself: it then gets 25 or 30 Hz, as the channel is.": "Riproduce i canali a 25 e 30 fps a 50 e 60 Hz.  Disattivalo se il televisore leviga il movimento da solo: riceve allora 25 o 30 Hz, come il canale.",
+  "Coloured icons": "Icone colorate",
+  "Each Settings section's icon in a colour of its own, instead of one soft grey.": "L'icona di ogni sezione delle Impostazioni con un colore suo, invece di un grigio tenue."
 });

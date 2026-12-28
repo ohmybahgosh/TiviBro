@@ -102,6 +102,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
     private var matchRate = false
     private var keepMode = false      // Stay switched: the display mode isn't put back between videos
     private var rateWait = 0          // seconds the video waits after a switch (the TV or receiver catching up)
+    private var rateDouble = true     // 25 and 30 fps at 50 and 60 Hz; off for TVs that smooth motion themselves (#565)
     private var modeBefore = -1
     private var cues: List<Cue> = emptyList()
     private var ccPicked = false
@@ -135,6 +136,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val rateMode = box.optString("rate", if (o.optBoolean("matchRate")) "play" else "off")
         matchRate = rateMode != "off"; keepMode = rateMode == "stay"
         rateWait = box.optInt("wait", 0).coerceIn(0, 10)
+        rateDouble = box.optBoolean("double", true)
         val syncUs = box.optLong("sync", 0L).coerceIn(-5000L, 5000L) * 1000L
         /* Surround the box decodes itself (AAC 7.1 from a Plex movie, Opus, FLAC) as stereo: played as 8 channels of
            PCM on the Shield into a TV, the sound crackled with underruns.  Dolby passed on is untouched. */
@@ -448,8 +450,8 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
 
     /* The box's display mode at the video's frame rate (24p films at 24 Hz, 50 Hz channels at 50): the mode with the
        box's current resolution whose refresh rate is a whole multiple of the video's; nothing when none is.  25 and
-       30 fps (broadcast, often interlaced) take 50 and 60 Hz where the box has them, as TiviMate does; films the
-       lowest.  The mode before comes back on stop.  Off unless the page asks (matchRate).  Each step is in the box's
+       30 fps (broadcast, often interlaced) take 50 and 60 Hz where the box has them (rateDouble, the default), as
+       TiviMate does; otherwise the lowest.  The mode before comes back on stop.  Off unless the page asks (matchRate).  Each step is in the box's
        log (logcat tag TiviBroBox), issue #565. */
     private fun matchMode() {
         val p = player ?: return
@@ -462,7 +464,7 @@ class BoxPlayer(private val activity: android.app.Activity, private val root: Fr
         val now = display.mode
         val fits = display.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
             .filter { val k = it.refreshRate / fps; k >= 0.99f && Math.abs(k - Math.round(k)) < 0.01f }
-        val tv = if (fps > 24.5f) fits.filter { it.refreshRate >= 47f } else emptyList()
+        val tv = if (rateDouble && fps > 24.5f) fits.filter { it.refreshRate >= 47f } else emptyList()
         val best = (tv.ifEmpty { fits }).minByOrNull { it.refreshRate }
         android.util.Log.i("TiviBroBox", "frame rate " + "%.3f".format(fps) + (if (said > 0f) " (stream)" else " (counted)") + ", display " + "%.2f".format(now.refreshRate) +
             " Hz, modes at this size " + display.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }.joinToString { "%.2f".format(it.refreshRate) } +

@@ -16,6 +16,8 @@
 - **[All] Sports scores load where the TV's browser couldn't fetch them**: they now come through TiviBro's helper when the first try fails.  If ESPN can't be reached at all, the Sports screen says what may be stopping it (an ad blocker, a VPN or a DNS filter).  ESPN refuses many VPNs, and the screen now says so.  **Try again** asks at once, and the screen also tries by itself.
 - **[Phone app] A TV's or box's menu no longer offers Turn on when it's already on**.  In Finnish the button now says "Kytke päälle" (turn on) rather than "Ota käyttöön" (enable).
 - **[All] When ESPN refuses your connection, TiviBro no longer asks for every league every 30 seconds in the background**: it waits a minute, then longer each time, up to a quarter of an hour.  Opening Sports and **Try again** still ask at once, and the open Sports screen goes on trying by itself.
+- **[All] Coloured icons in Settings, if you like**: **Settings > Appearance > Coloured icons** gives each section's icon a colour of its own again.  Off by default.
+- **[Android TV] Doubling 25 and 30 fps can be turned off**: with frame rate matching on, **Settings > Playback > The box's player > Double 25 and 30 fps** off gives the TV 25 or 30 Hz as the channel is, for TVs that smooth motion themselves.
 - **[All] Cancel on "Exit TiviBro?" gives the screen its buttons back**: asked from the side menu, the arrows went on moving in the closed menu.
 
 ## 0.6.0 (alpha 382, 2026-12-27)

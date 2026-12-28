@@ -5914,5 +5914,9 @@ I18n.add('nl', {
   "Movie and show posters": "Posters van films en series",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "Bij de films en series van je provider, hier en op de telefoon.  In de taal van de metadata: posters worden opgezocht als titels in beeld komen, en bewaard.  Een titel zonder poster in die taal houdt die van je provider.",
   "▲  shelf above": "▲  rij erboven",
-  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, waar de scores vandaan komen, weigert deze verbinding.  Dat gebeurt bij veel VPN's: probeer het zonder VPN of met een andere VPN-server."
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, waar de scores vandaan komen, weigert deze verbinding.  Dat gebeurt bij veel VPN's: probeer het zonder VPN of met een andere VPN-server.",
+  "Double 25 and 30 fps": "25 en 30 fps verdubbelen",
+  "Plays 25 and 30 fps channels at 50 and 60 Hz.  Turn it off if your TV smooths motion itself: it then gets 25 or 30 Hz, as the channel is.": "Speelt zenders met 25 en 30 fps af op 50 en 60 Hz.  Zet het uit als je tv beweging zelf vloeiend maakt: die krijgt dan 25 of 30 Hz, zoals de zender.",
+  "Coloured icons": "Gekleurde pictogrammen",
+  "Each Settings section's icon in a colour of its own, instead of one soft grey.": "Het pictogram van elk onderdeel van Instellingen in een eigen kleur, in plaats van zacht grijs."
 });

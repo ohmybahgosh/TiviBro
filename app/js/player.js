@@ -822,7 +822,7 @@ var Player = (function () {
      frame-rate switch), decoder 'hw' | 'sw', tunnel, pass (surround to the receiver), stereo (decoded surround as stereo), buffer 'small' | 'normal' | 'large'. */
   function boxOpts() {
     var s = Store.settings;
-    return { sync: window.AvSync ? +AvSync.wanted() || 0 : 0, rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, stereo: s.boxStereo !== false, buffer: s.boxBuffer || 'normal' };
+    return { sync: window.AvSync ? +AvSync.wanted() || 0 : 0, rate: s.boxRate || (s.boxMatchRate ? 'play' : 'off'), wait: +s.boxRateWait || 0, double: s.boxRateDouble !== false, decoder: s.boxDecoder || 'hw', tunnel: !!s.boxTunnel, pass: s.boxPass !== false, stereo: s.boxStereo !== false, buffer: s.boxBuffer || 'normal' };
   }
   /* A protected channel (DRM or ClearKey from the playlist): the converter reads the stream itself, can't unlock it,
      and the provider often refuses it outright (issue #540: Dialogue boost moved a ClearKey DASH channel that played

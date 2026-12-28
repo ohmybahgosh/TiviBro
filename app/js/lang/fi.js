@@ -6309,5 +6309,9 @@ I18n.add('fi', {
   "Movie and show posters": "Elokuvien ja sarjojen julisteet",
   "On your provider's Movies and Shows, here and on the phone.  In the metadata language: posters are looked up as titles come on screen, and kept.  A title with no poster in the language keeps your provider's.": "Palveluntarjoajasi elokuvissa ja sarjoissa, täällä ja puhelimessa.  Tietojen kielellä: julisteet haetaan, kun nimet tulevat näkyviin, ja säilytetään.  Jos julistetta ei ole sillä kielellä, palveluntarjoajan juliste pysyy.",
   "▲  shelf above": "▲  ylempi hylly",
-  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, josta tulokset tulevat, estää tämän yhteyden.  Se estää monia VPN-yhteyksiä: kokeile ilman VPN:ää tai toisella VPN-palvelimella."
+  "ESPN, where the scores come from, refuses this connection.  It does that to many VPNs: try with the VPN off, or another VPN server.": "ESPN, josta tulokset tulevat, estää tämän yhteyden.  Se estää monia VPN-yhteyksiä: kokeile ilman VPN:ää tai toisella VPN-palvelimella.",
+  "Double 25 and 30 fps": "Tuplaa 25 ja 30 fps",
+  "Plays 25 and 30 fps channels at 50 and 60 Hz.  Turn it off if your TV smooths motion itself: it then gets 25 or 30 Hz, as the channel is.": "Toistaa 25 ja 30 fps:n kanavat 50 ja 60 Hz:llä.  Kytke pois, jos televisio pehmentää liikkeen itse: se saa silloin 25 tai 30 Hz, kuten kanava.",
+  "Coloured icons": "Väriset kuvakkeet",
+  "Each Settings section's icon in a colour of its own, instead of one soft grey.": "Jokaisen Asetukset-osion kuvake omassa värissään yhden pehmeän harmaan sijaan."
 });
