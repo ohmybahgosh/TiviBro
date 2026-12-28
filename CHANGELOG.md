@@ -4,8 +4,14 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
-- **[All] Reset one kind of edit at a time** (discussion #500): **Settings > Channels and groups > Reset this playlist's edits** is a page now, to reset only guide assignments, renames and logos, hidden channels and groups, or your groups and order.  **Reset everything** says plainly that it also clears Favorites and watch progress, as it always did.
 
+## 0.6.0 (alpha 385, 2026-12-28)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 385
+
+- **[All] Reset one kind of edit at a time** (discussion #500): **Settings > Channels and groups > Reset this playlist's edits** is a page now, to reset only guide assignments, renames and logos, hidden channels and groups, or your groups and order.  **Reset everything** says plainly that it also clears Favorites and watch progress, as it always did.
 - **[All] M3U channels with a User-Agent on their #EXTINF line keep their names** (issue #597): a comma inside a quoted attribute, such as `user-agent="... (KHTML, like Gecko) ..."`, was read as the start of the channel's name.  That User-Agent, and a `referrer="..."` there, are now sent with the channel.
 
 
