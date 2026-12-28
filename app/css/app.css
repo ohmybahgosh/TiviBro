@@ -1696,7 +1696,8 @@ body.gr-xl .gp,body.gr-xl .gp .gt{font-size:28px;font-size:calc(28px + var(--tsd
 body.gr-xl .gp .gs{font-size:21px;font-size:calc(21px + var(--tsd, 0px))}
 body.gr-xl .gch .n{font-size:30px;font-size:calc(30px + var(--tsd, 0px))}
 body.gr-xl .gch .num{font-size:28px;width:62px}
-body.gr-xl .gch .logo{width:112px;height:66px}
+/* Biggest rows: logos well above Normal's 104x62 (D248: they still read small on a big list), as tall as the row allows */
+body.gr-xl .gch .logo{width:150px;height:92px}
 body.gr-xl .gch .n{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.12}
 /* Large and Extra large text (discussion #362): one scale, --tz (views.js applyLook: 1.2 and 1.38), for every
    screen the lists and the player show, so Large is a real step up everywhere.  The guide's rows are at least Bigger
