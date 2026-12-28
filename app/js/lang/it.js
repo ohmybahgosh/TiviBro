@@ -5942,5 +5942,9 @@ I18n.add('it', {
   "World Cup": "Mondiale",
   "Europe": "Europa",
   "The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men's college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men's and women's, and the big T20 leagues' teams), Formula 1, and soccer (the clubs of Europe's big leagues and cups, and the national teams).  Other college sports, women's college games, junior and minor league teams, and other leagues aren't in it yet.": "Le principali leghe nordamericane (NFL, NBA, NHL, MLB, WNBA e MLS), il football universitario (le scuole FBS), il basket universitario maschile (quelle scuole e le principali di Division I senza football FBS), il cricket (le nazionali, maschili e femminili, e le squadre delle grandi leghe T20), la Formula 1 e il calcio (i club dei grandi campionati e delle coppe europee, e le nazionali).  Altri sport universitari, le partite universitarie femminili, le squadre giovanili e delle leghe minori, e altre leghe non ci sono ancora.",
-  "Europe's clubs, the national teams and MLS": "I club d'Europa, le nazionali e la MLS"
+  "Europe's clubs, the national teams and MLS": "I club d'Europa, le nazionali e la MLS",
+  "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Tutto quanto sopra e anche Preferiti, Recenti, cronologia, avanzamento di film e serie, La mia lista, promemoria e canali bloccati, per ogni profilo.",
+  "Clear every edit for this playlist, including Favorites and watch progress?": "Cancellare tutte le modifiche a questa playlist, inclusi Preferiti e avanzamento?",
+  "One kind at a time, or everything.": "Un tipo alla volta, o tutto.",
+  "Reset everything": "Ripristina tutto"
 });

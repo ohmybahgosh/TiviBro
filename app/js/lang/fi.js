@@ -6337,5 +6337,9 @@ I18n.add('fi', {
   "World Cup": "MM-kisat",
   "Europe": "Eurooppa",
   "The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men's college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men's and women's, and the big T20 leagues' teams), Formula 1, and soccer (the clubs of Europe's big leagues and cups, and the national teams).  Other college sports, women's college games, junior and minor league teams, and other leagues aren't in it yet.": "Pohjois-Amerikan pääsarjat (NFL, NBA, NHL, MLB, WNBA ja MLS), yliopistojen amerikkalainen jalkapallo (FBS-koulut), miesten yliopistokoripallo (samat koulut ja tärkeimmät Division I -koulut, joilla ei ole FBS-jalkapalloa), kriketti (miesten ja naisten maajoukkueet ja suurten T20-sarjojen joukkueet), Formula 1 ja jalkapallo (Euroopan suurten sarjojen ja cupien seurat sekä maajoukkueet).  Muut yliopistolajit, naisten yliopisto-ottelut, juniori- ja alasarjojen joukkueet ja muut sarjat eivät ole vielä mukana.",
-  "Europe's clubs, the national teams and MLS": "Euroopan seurat, maajoukkueet ja MLS"
+  "Europe's clubs, the national teams and MLS": "Euroopan seurat, maajoukkueet ja MLS",
+  "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Kaikki yllä olevat sekä Suosikit, Viimeksi katsotut, katseluhistoria, elokuvien ja sarjojen edistyminen, Oma lista, muistutukset ja estetyt kanavat, kaikille profiileille.",
+  "Clear every edit for this playlist, including Favorites and watch progress?": "Tyhjennetäänkö kaikki tämän soittolistan muutokset, myös Suosikit ja katselun edistyminen?",
+  "One kind at a time, or everything.": "Yksi laji kerrallaan tai kaikki.",
+  "Reset everything": "Nollaa kaikki"
 });

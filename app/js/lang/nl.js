@@ -5942,5 +5942,9 @@ I18n.add('nl', {
   "World Cup": "WK",
   "Europe": "Europa",
   "The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men's college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men's and women's, and the big T20 leagues' teams), Formula 1, and soccer (the clubs of Europe's big leagues and cups, and the national teams).  Other college sports, women's college games, junior and minor league teams, and other leagues aren't in it yet.": "De grote Noord-Amerikaanse competities (NFL, NBA, NHL, MLB, WNBA en MLS), universiteitsfootball (de FBS-scholen), universiteitsbasketbal voor mannen (die scholen en de belangrijkste Division I-scholen zonder FBS-football), cricket (de nationale teams, mannen en vrouwen, en de teams van de grote T20-competities), Formule 1 en voetbal (de clubs van de grote Europese competities en bekers, en de nationale teams).  Andere universiteitssporten, universiteitswedstrijden van vrouwen, jeugd- en lagere-divisieteams en andere competities zitten er nog niet in.",
-  "Europe's clubs, the national teams and MLS": "De clubs van Europa, de nationale teams en de MLS"
+  "Europe's clubs, the national teams and MLS": "De clubs van Europa, de nationale teams en de MLS",
+  "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Alles hierboven, en ook Favorieten, Recent, kijkgeschiedenis, voortgang van films en series, Mijn lijst, herinneringen en geblokkeerde zenders, voor elk profiel.",
+  "Clear every edit for this playlist, including Favorites and watch progress?": "Alle wijzigingen voor deze playlist wissen, ook Favorieten en kijkvoortgang?",
+  "One kind at a time, or everything.": "Eén soort tegelijk, of alles.",
+  "Reset everything": "Alles resetten"
 });

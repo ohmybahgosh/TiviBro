@@ -5930,5 +5930,9 @@ I18n.add('ar', {
   "World Cup": "كأس العالم",
   "Europe": "أوروبا",
   "The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men's college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men's and women's, and the big T20 leagues' teams), Formula 1, and soccer (the clubs of Europe's big leagues and cups, and the national teams).  Other college sports, women's college games, junior and minor league teams, and other leagues aren't in it yet.": "الدوريات الكبرى في أمريكا الشمالية (NFL وNBA وNHL وMLB وWNBA وMLS)، وكرة القدم الأمريكية الجامعية (مدارس FBS)، وكرة السلة الجامعية للرجال (تلك المدارس والمدارس الرئيسية في Division I بلا كرة قدم FBS)، والكريكيت (المنتخبات الوطنية للرجال والسيدات، وفرق دوريات T20 الكبرى)، والفورمولا 1، وكرة القدم (أندية الدوريات والكؤوس الأوروبية الكبرى والمنتخبات الوطنية).  الرياضات الجامعية الأخرى ومباريات السيدات الجامعية وفرق الناشئين والدوريات الصغرى والدوريات الأخرى ليست فيه بعد.",
-  "Europe's clubs, the national teams and MLS": "أندية أوروبا والمنتخبات الوطنية والدوري الأمريكي MLS"
+  "Europe's clubs, the national teams and MLS": "أندية أوروبا والمنتخبات الوطنية والدوري الأمريكي MLS",
+  "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "كل ما سبق، وأيضًا المفضلة والأخيرة وسجل المشاهدة وتقدم الأفلام والمسلسلات وقائمتي والتذكيرات والقنوات المحظورة، لكل الملفات الشخصية.",
+  "Clear every edit for this playlist, including Favorites and watch progress?": "مسح كل تعديلات قائمة التشغيل هذه، بما فيها المفضلة وتقدم المشاهدة؟",
+  "One kind at a time, or everything.": "نوع واحد في كل مرة، أو الكل.",
+  "Reset everything": "إعادة تعيين الكل"
 });

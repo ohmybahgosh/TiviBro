@@ -5930,5 +5930,9 @@ I18n.add('hi', {
   "World Cup": "विश्व कप",
   "Europe": "यूरोप",
   "The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men's college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men's and women's, and the big T20 leagues' teams), Formula 1, and soccer (the clubs of Europe's big leagues and cups, and the national teams).  Other college sports, women's college games, junior and minor league teams, and other leagues aren't in it yet.": "उत्तरी अमेरिका की बड़ी लीग (NFL, NBA, NHL, MLB, WNBA और MLS), कॉलेज फ़ुटबॉल (FBS स्कूल), पुरुषों का कॉलेज बास्केटबॉल (वही स्कूल और FBS फ़ुटबॉल के बिना मुख्य Division I स्कूल), क्रिकेट (पुरुष और महिला राष्ट्रीय टीमें, और बड़ी T20 लीग की टीमें), फ़ॉर्मूला 1 और फ़ुटबॉल (यूरोप की बड़ी लीग और कप के क्लब, और राष्ट्रीय टीमें)।  दूसरे कॉलेज खेल, महिलाओं के कॉलेज मैच, जूनियर और माइनर लीग टीमें, और दूसरी लीग अभी इसमें नहीं हैं।",
-  "Europe's clubs, the national teams and MLS": "यूरोप के क्लब, राष्ट्रीय टीमें और MLS"
+  "Europe's clubs, the national teams and MLS": "यूरोप के क्लब, राष्ट्रीय टीमें और MLS",
+  "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "ऊपर दिया सब कुछ, और साथ में पसंदीदा, हाल के, देखने का इतिहास, फ़िल्मों और शो की प्रगति, मेरी सूची, रिमाइंडर और ब्लॉक किए चैनल, हर प्रोफ़ाइल के लिए।",
+  "Clear every edit for this playlist, including Favorites and watch progress?": "इस प्लेलिस्ट के सभी बदलाव मिटाएँ, पसंदीदा और देखने की प्रगति समेत?",
+  "One kind at a time, or everything.": "एक बार में एक तरह का, या सब कुछ।",
+  "Reset everything": "सब कुछ रीसेट करें"
 });

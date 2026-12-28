@@ -5944,5 +5944,9 @@ I18n.add('de', {
   "World Cup": "Weltmeisterschaft",
   "Europe": "Europa",
   "The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men's college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men's and women's, and the big T20 leagues' teams), Formula 1, and soccer (the clubs of Europe's big leagues and cups, and the national teams).  Other college sports, women's college games, junior and minor league teams, and other leagues aren't in it yet.": "Die großen nordamerikanischen Ligen (NFL, NBA, NHL, MLB, WNBA und MLS), College-Football (die FBS-Schulen), College-Basketball der Männer (diese Schulen und die wichtigsten Division-I-Schulen ohne FBS-Football), Cricket (die Nationalteams, Männer und Frauen, und die Teams der großen T20-Ligen), Formel 1 und Fußball (die Vereine der großen europäischen Ligen und Pokale und die Nationalmannschaften).  Andere College-Sportarten, College-Spiele der Frauen, Junioren- und Minor-League-Teams und andere Ligen sind noch nicht dabei.",
-  "Europe's clubs, the national teams and MLS": "Europas Vereine, die Nationalmannschaften und die MLS"
+  "Europe's clubs, the national teams and MLS": "Europas Vereine, die Nationalmannschaften und die MLS",
+  "Reset everything": "Alles zurücksetzen",
+  "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Alles oben Genannte und dazu Favoriten, Zuletzt gesehen, Verlauf, Fortschritt bei Filmen und Serien, Meine Liste, Erinnerungen und gesperrte Sender, für alle Profile.",
+  "Clear every edit for this playlist, including Favorites and watch progress?": "Alle Änderungen an dieser Playlist löschen, auch Favoriten und Fortschritt?",
+  "One kind at a time, or everything.": "Eine Art nach der anderen oder alles."
 });

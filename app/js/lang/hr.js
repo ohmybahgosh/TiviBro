@@ -5930,5 +5930,9 @@ I18n.add('hr', {
   "World Cup": "Svjetsko prvenstvo",
   "Europe": "Europa",
   "The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men's college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men's and women's, and the big T20 leagues' teams), Formula 1, and soccer (the clubs of Europe's big leagues and cups, and the national teams).  Other college sports, women's college games, junior and minor league teams, and other leagues aren't in it yet.": "Glavne sjevernoameričke lige (NFL, NBA, NHL, MLB, WNBA i MLS), sveučilišni američki nogomet (FBS škole), muška sveučilišna košarka (te škole i glavne Division I škole bez FBS nogometa), kriket (reprezentacije, muške i ženske, i timovi velikih T20 liga), Formula 1 i nogomet (klubovi velikih europskih liga i kupova te reprezentacije).  Ostali sveučilišni sportovi, ženske sveučilišne utakmice, juniorski timovi i timovi nižih liga te druge lige još nisu uključeni.",
-  "Europe's clubs, the national teams and MLS": "Europski klubovi, reprezentacije i MLS"
+  "Europe's clubs, the national teams and MLS": "Europski klubovi, reprezentacije i MLS",
+  "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Sve navedeno, a uz to Favoriti, Nedavno, povijest gledanja, napredak filmova i serija, Moj popis, podsjetnici i blokirani kanali, za svaki profil.",
+  "Clear every edit for this playlist, including Favorites and watch progress?": "Obrisati sve izmjene ovog popisa, uključujući Favorite i napredak gledanja?",
+  "One kind at a time, or everything.": "Jednu vrstu odjednom ili sve.",
+  "Reset everything": "Poništi sve"
 });

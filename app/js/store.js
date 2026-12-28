@@ -359,6 +359,27 @@ var Store = (function () {
     return true;
   }
   // Write now, without waiting for the pause after the last change.
+  /* Settings > Channels and groups > Reset: one kind of edit at a time, for the first playlist (the others keep
+     theirs, as with resetEdits).  None of these is a profile's own (PERSON), so Favorites and progress stay; "groups"
+     keeps the Favorites group itself and clears only the groups you made. */
+  var RESET_PARTS = {
+    guide: ['epgMap', 'noGuide'],
+    names: ['renames', 'groupRenames', 'logos'],
+    hidden: ['hiddenGroups', 'hiddenChannels', 'ruleHid', 'ruleKeep', 'ruleHidG', 'ruleKeepG'],
+    groups: ['custom', 'groupOrder', 'groupAdd', 'groupRemove', 'groupSort', 'chanOrder', 'groupMerge']
+  };
+  function resetPart(part) {
+    var fields = RESET_PARTS[part];
+    if (!fields) return false;
+    var keep = attached.slice();
+    keep.forEach(detach);
+    fields.forEach(function (f) {
+      edits[f] = f === 'custom' ? (edits.custom || []).filter(function (g) { return g && g.id === 'c_fav'; }) : clone(EDIT_DEFAULTS[f]);
+    });
+    if (!(edits.custom || []).length) edits.custom = clone(EDIT_DEFAULTS.custom);   // Favorites is always there
+    if (keep.length) { flushEdits(); keep.forEach(attach); editsRev++; } else saveEdits();
+    return true;
+  }
   function flushEdits() { if (writeEdits.cancel) writeEdits.cancel(); writeAll(); }
   function writeAll() { canonical(writeNow); }
   function writeNow() {
@@ -666,6 +687,8 @@ var Store = (function () {
     },
     saveSettings: saveSettings, saveEdits: saveEdits, get editsRev() { return editsRev; },
     // Clear the first playlist's edits; the other playlists keep theirs.
+    resetPart: resetPart,
+    RESET_PARTS: RESET_PARTS,
     resetEdits: function () {
       // Every profile's Favorites and progress go too; the profile in use starts again empty.
       if (!attached.length) { edits = merge(clone(EDIT_DEFAULTS), null); inMem = ''; reapply(); saveEdits(); return; }

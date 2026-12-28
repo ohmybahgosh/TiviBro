@@ -175,6 +175,18 @@ const lsTwo = () => ({ 'tivibro.settings': JSON.stringify({ playlists: [A, B], a
   S.resetEdits();
   ok('Clear all edits: the first playlist\'s go', !S.edits.hiddenChannels.x2);
   ok('Clear all edits: the other playlist keeps its own', S.edits.hiddenChannels['pB:x7'] === 1);
+  // Reset one kind of edit (Settings > Channels and groups > Reset): only that kind, only the first playlist's.
+  S.edits.hiddenChannels.x2 = 1; S.edits.renames.x1 = 'Mine'; S.edits.epgMap.x1 = 'g.de'; S.edits.epgMap['pB:x7'] = 'h.de';
+  S.edits.custom.push({ id: 'c_1', name: 'Sport', items: ['x1'] }); S.edits.custom[0].items.push('x2'); S.flushEdits();
+  S.resetPart('guide');
+  ok('Reset guide assignments: the first playlist\'s go', !S.edits.epgMap.x1);
+  ok('Reset guide assignments: the other playlist keeps its own', S.edits.epgMap['pB:x7'] === 'h.de');
+  ok('Reset guide assignments: renames and hidden stay', S.edits.renames.x1 === 'Mine' && S.edits.hiddenChannels.x2 === 1);
+  S.resetPart('groups');
+  ok('Reset your groups: yours go, Favorites and what\'s in it stay', S.edits.custom.length === 1 && S.edits.custom[0].id === 'c_fav' && S.edits.custom[0].items.indexOf('x2') >= 0);
+  S.resetPart('names'); S.resetPart('hidden');
+  ok('Reset renames and hidden', !S.edits.renames.x1 && !S.edits.hiddenChannels.x2 && S.edits.hiddenChannels['pB:x7'] === 1);
+  ok('an unknown kind changes nothing', S.resetPart('all') === false);
 }
 
 // ---------- mixing: each other playlist's switches (Settings > Playlists and accounts > the playlist > Mix into the first playlist) ----------

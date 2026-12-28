@@ -5930,5 +5930,9 @@ I18n.add('uk', {
   "World Cup": "Чемпіонат світу",
   "Europe": "Європа",
   "The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men's college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men's and women's, and the big T20 leagues' teams), Formula 1, and soccer (the clubs of Europe's big leagues and cups, and the national teams).  Other college sports, women's college games, junior and minor league teams, and other leagues aren't in it yet.": "Головні ліги Північної Америки (NFL, NBA, NHL, MLB, WNBA і MLS), студентський американський футбол (школи FBS), чоловічий студентський баскетбол (ці школи та головні школи Division I без футболу FBS), крикет (збірні, чоловічі й жіночі, і команди великих ліг T20), Формула-1 та футбол (клуби великих ліг і кубків Європи та збірні).  Інших студентських видів спорту, жіночих студентських матчів, юніорських команд і команд нижчих ліг, а також інших ліг поки немає.",
-  "Europe's clubs, the national teams and MLS": "Клуби Європи, збірні та MLS"
+  "Europe's clubs, the national teams and MLS": "Клуби Європи, збірні та MLS",
+  "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Усе перелічене, а також Обране, Нещодавні, історія перегляду, прогрес фільмів і серіалів, Мій список, нагадування та заблоковані канали в усіх профілях.",
+  "Clear every edit for this playlist, including Favorites and watch progress?": "Видалити всі зміни цього плейлиста, зокрема Обране і прогрес перегляду?",
+  "One kind at a time, or everything.": "По одному виду або все одразу.",
+  "Reset everything": "Скинути все"
 });
