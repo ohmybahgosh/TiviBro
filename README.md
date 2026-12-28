@@ -1218,6 +1218,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
   <a href="https://github.com/lbschenkel" title="lbschenkel: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/1428661?v=4&amp;s=96" width="48" height="48" alt="lbschenkel"></a>
   <a href="https://github.com/mark-datow" title="mark-datow: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/207670066?v=4&amp;s=96" width="48" height="48" alt="mark-datow"></a>
   <a href="https://github.com/NightowlCA" title="NightowlCA: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/371994963?v=4&amp;s=96" width="48" height="48" alt="NightowlCA"></a>
+  <a href="https://github.com/pavodev" title="pavodev: 1 idea or bug report"><img src="https://avatars.githubusercontent.com/u/47891529?v=4&amp;s=96" width="48" height="48" alt="pavodev"></a>
 </p>
 
 - **[moritzm784](https://github.com/moritzm784)**: 16 pull requests, 1 idea or bug report
@@ -1242,6 +1243,7 @@ Everyone who has helped build TiviBro with code, ideas or bug reports.  This lis
 - **[lbschenkel](https://github.com/lbschenkel)**: 1 idea or bug report
 - **[mark-datow](https://github.com/mark-datow)**: 1 idea or bug report
 - **[NightowlCA](https://github.com/NightowlCA)**: 1 idea or bug report
+- **[pavodev](https://github.com/pavodev)**: 1 idea or bug report
 <!-- thanks:end -->
 
 ## Credits and license
