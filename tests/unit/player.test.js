@@ -1299,6 +1299,11 @@ const pEarly = (async () => {
   th.P.stop(); th.run(500);
   th.P.play(slowCh); th.video.readyState = 0; th.video._ranges = []; const before = th.made.length; th.run(9000);
   ok('#527: ...and the next time it isn\'t asked again early', th.made.length === before && th.logs.filter(l => /Nothing came on this connection/.test(l)).length === 1, (th.made.length - before) + ' ' + th.logs.slice(-5).join(' | '));
+  // Issue #559: an HDHomeRun tuner is never asked again early (a second request takes another tuner, or gets 503).
+  th = setup({ memo: { 'tivibro.playMemo': JSON.stringify({ v: 1, ch: {}, h: { '192.168.1.50:5004': { n: 5, d: 0, ms: 0, t: 1e9, fn: 3, fd: 1500 } } }) } });
+  th.P.play({ n: '11.1 Tuner', url: 'http://192.168.1.50:5004/auto/v11.1' });
+  th.video.readyState = 0; th.run(9000);
+  ok('#559: an HDHomeRun channel tuning for 9 s is left to answer', !th.logs.some(l => /Nothing came/.test(l)) && th.made.length === 1, th.made.length);
   // A provider that is slow to start (a relay: 9 s) waits as before.
   th = setup({ memo: memoOf(9000) });
   th.P.play({ n: 'Slow relay', url: 'http://hq/live/u/p/528.ts' });

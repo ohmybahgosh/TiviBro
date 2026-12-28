@@ -1434,10 +1434,17 @@ var Player = (function () {
     if (!cur || !st || !cur.live || cur.hungRetried || cur.server || cur.tshift || cur.conv || cur.timeshift) return false;
     if (st.tData || st.gotInfo || video.readyState > 0 || (video.buffered && video.buffered.length)) return false;
     if (window.PlayMemo && PlayMemo.slowStart && PlayMemo.slowStart(cur.ch)) return false;
+    if (tunerUrl(cur.origUrl || cur.url)) return false;
     var usual = window.PlayMemo && PlayMemo.firstDataUsual ? PlayMemo.firstDataUsual(memoHost()) : null;
     return usual != null && usual < HUNG_USUAL_MAX && now - st.at > Math.max(HUNG_MIN, usual * 3);
   }
   function memoHost() { return cur ? hostOf(cur.origUrl || cur.url) : ''; }
+  /* A tuner on the home network (an HDHomeRun's /auto/v11.1 on port 5004): it tunes for 2 to 10 s before the first
+     byte, a time that differs by channel, and a second request while the first is still tuning takes another tuner,
+     or gets 503 when none is free (issue #559: a 2016 LG on an HDHomeRun, asked again after 8 s, then 503s).  So it
+     is never asked again early. */
+  var TUNER = /^https?:\/\/[^\/]+:5004\/auto\/v/i;
+  function tunerUrl(u) { return TUNER.test(String(u || '')); }
   var NOT_TS = /\.(mkv|mp4|m4v|mov|avi|webm|wmv|asf|ogv|3gp)(\?|$)/i;   // movie files the built-in demuxer can't read
   function nextEngine(failed) {
     cur.tried = cur.tried || {};
