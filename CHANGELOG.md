@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+
+## 0.6.0 (alpha 383, 2026-12-28)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 383
+
 - **[All] Movie and show details in your language**: titles, summaries and genres in the guide, on **Movies on now** and in My media now come in TiviBro's own language, and your provider's Movies and Shows get their summaries in it too, on the TV and in the phone app.  What isn't translated stays as your provider has it, or in English.  **Settings > Movies and shows > Metadata language** picks another one, now from every language TiviBro has.
 - **[All] Your provider's movies and shows under their titles in your language**: turn it on with **Settings > Movies and shows > Movie and show titles > In the metadata language**.  "EN - The Godfather (1972) [4K]" then shows as "EN - Kummisetä (1972) [4K]" on a Finnish TV and in the phone app, and search finds both names.  **A to Z by** picks which of the two an A to Z list goes by; your provider's own order stays as it is.
 - **[All] Fixed the screensaver's clock standing still on a 24-hour clock**: every look showed the minutes in small letters, and they changed only once an hour.

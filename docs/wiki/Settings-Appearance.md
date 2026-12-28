@@ -18,6 +18,7 @@ Colours and themes first, then the screen, which screen TiviBro opens on, where 
 | **Custom brightness** *(Custom only)* | Deep · Rich · **Normal** · Light · Pastel | How light the custom accent is. |
 | **Background** | **Midnight** · Black (OLED) · Slate · Ocean · Forest · Plum · Mocha · High contrast · Classic (1.0) | The whole palette behind everything.  *Black* is true black for OLED TVs; *High contrast* is the easiest to read. |
 | **Focus style** | **Filled** · Filled with outline | The outline adds a white ring to whatever is selected, easier to spot from across the room. |
+| **Coloured icons** | **Off** · On | Each Settings section's icon in a colour of its own, instead of one soft grey. |
 | **Burn-in protection** | **Pixel shift and dimming** · Pixel shift only · Off | For OLED TVs left on the guide or a menu: every 90 seconds the screen moves a few pixels (4 at most), and after 10 minutes without a key press it dims until you press one (that key only wakes it), unless the screensaver below is on.  Fullscreen video is left alone. |
 | **Screensaver** | | Its own page under **Screensaver**, with the settings below.  See [Screensaver](Screensaver). |
 | **Screensaver** *(on its page)* | **On** · Off | TiviBro's own screensaver for OLED TVs.  Off: the screen dims instead (Burn-in protection). |
