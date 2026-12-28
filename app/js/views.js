@@ -1221,7 +1221,7 @@ var Views = (function () {
         if (tab !== home()) { done(); switchTab(home()); }
         else if (bankedBack()) { /* pressed before the menu bar and its message showed */ }
         else if (Store.settings.exitTwice !== false && Date.now() - backT > 2500 && !sysAsks()) { armBack(); }
-        else { done(); askExit(); }
+        else { done(); onBack(); askExit(); }          // the screen has its keys back, should the answer be no
       }
       return true;
     });
