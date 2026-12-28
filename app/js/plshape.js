@@ -106,6 +106,20 @@ var PlShape = (function () {
      the others, as TiviMate, OTT Navigator and Kodi send them: a cookie or CDN token ("cookie=__hdnea__=..." on
      Jio's channels), "X-Forwarded-For=..." (issue #201's playlist, on 112 DASH channels), a provider's own. */
   var OPTS = /^[A-Za-z][A-Za-z0-9-]*=/;
+  /* Where an #EXTINF line's name starts: the first comma outside the attributes' quotes, so a comma inside one
+     (a User-Agent's "(KHTML, like Gecko)", issue #597) stays in it.  A line with no comma there has no name, and
+     -1 says so.  Quotes left open (a broken line) fall back to the old reading: the last '",', else the first comma. */
+  function nameComma(L) {
+    var inQ = false;
+    for (var i = 0; i < L.length; i++) {
+      var c = L.charCodeAt(i);
+      if (c === 34) inQ = !inQ;
+      else if (c === 44 && !inQ) return i;
+    }
+    if (!inQ) return -1;
+    var q = L.lastIndexOf('",');
+    return q >= 0 ? q + 1 : L.indexOf(',');
+  }
   function options(url) {
     var bar = url.indexOf('|');
     if (bar < 0 || !OPTS.test(url.slice(bar + 1))) return null;
@@ -212,9 +226,9 @@ var PlShape = (function () {
       if (L.charCodeAt(0) === 35) {          // '#'
         if (L.indexOf('#EXTINF') === 0) {
           cur = { attrs: {}, name: '' };
-          var comma = L.lastIndexOf('",');
-          comma = comma >= 0 ? comma + 1 : L.indexOf(',');
-          cur.name = L.slice(comma + 1).trim();
+          var comma = nameComma(L);
+          cur.name = comma < 0 ? '' : L.slice(comma + 1).trim();
+          if (comma < 0) comma = L.length;
           var a, meta = L.slice(0, comma);
           ATTR.lastIndex = 0;
           while ((a = ATTR.exec(meta))) cur.attrs[a[1].toLowerCase()] = a[2];
@@ -251,6 +265,11 @@ var PlShape = (function () {
         };
         if (opt && opt.ua) ch.ua = opt.ua;
         if (opt && opt.hdr) ch.hdr = opt.hdr;
+        // A User-Agent or Referer written on the #EXTINF line itself (user-agent="...", as TiviMate reads it): the
+        // same as VLC's #EXTVLCOPT lines, which win when both are there.
+        var at = cur.attrs;
+        if (!props['http-user-agent'] && (at['user-agent'] || at['http-user-agent'])) props['http-user-agent'] = at['user-agent'] || at['http-user-agent'];
+        if (!props['http-referrer'] && !props['http-referer'] && (at.referrer || at.referer || at['http-referrer'])) props['http-referrer'] = at.referrer || at.referer || at['http-referrer'];
         withProps(ch, props);
         props = {};
         chans.push(ch);

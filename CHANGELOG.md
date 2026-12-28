@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] M3U channels with a User-Agent on their #EXTINF line keep their names** (issue #597): a comma inside a quoted attribute, such as `user-agent="... (KHTML, like Gecko) ..."`, was read as the start of the channel's name.  That User-Agent, and a `referrer="..."` there, are now sent with the channel.
+
 
 ## 0.6.0 (alpha 384, 2026-12-28)
 
