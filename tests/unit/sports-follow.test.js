@@ -27,4 +27,17 @@ ok('Formula 1 followed: qualifying is yours, practice isn\'t (the default)', S.f
 ctx.Store.settings.f1Sessions = 'all';
 ok('...every session when chosen', S.follows(p1));
 ok('Cricket and Formula 1 load once followed', S.followedLeagues().join() === 'cricket,f1', S.followedLeagues().join());
+// Soccer (discussion #581): ESPN's clubs get My teams' ids by ESPN's own id, in any competition, and a club followed loads its competitions.
+const club = (id, name, abbr, ha) => ({ homeAway: ha, score: '0', team: { id, displayName: name, shortDisplayName: name, location: name, abbreviation: abbr } });
+const ev = (lg, a, h) => S._game(S.league(lg), { id: 'e' + lg, date: new Date().toISOString(), name: 'x', competitions: [{ status: { type: { state: 'pre' } }, competitors: [a, h] }] });
+const ucl = ev('ucl', club('359', 'Arsenal', 'ARS', 'away'), club('86', 'Real Madrid', 'RMA', 'home'));
+ok('a Champions League game\'s clubs are My teams\' by ESPN id', ucl.teams.map((t) => t.id).join() === 'soccer:359,soccer:86', JSON.stringify(ucl.teams.map((t) => t.id)));
+const fa = ev('facup', club('359', 'Arsenal', 'ARS', 'home'), club('999999', 'Somewhere Town', 'SOM', 'away'));
+ok('...the same id in the FA Cup, and none for a club not in the lists', fa.teams.map((t) => t.id).sort().join() === ',soccer:359', JSON.stringify(fa.teams.map((t) => t.id)));
+T.follow('cricket:ind', false); T.follow(T.F1, false); T.follow('soccer:359', true);
+ok('a club followed: its league, its country\'s cups and Europe\'s', S.followedLeagues().sort().join() === 'eflcup,epl,facup,ucl,uecl,uel', S.followedLeagues().join());
+ok('a club followed is yours in Europe', S.follows(ucl));
+T.follow('soccer:359', false); T.follow('nations:448', true);
+ok('a national team followed: the men\'s competitions only', S.followedLeagues().indexOf('friendlies') >= 0 && S.followedLeagues().indexOf('wworldcup') < 0 && S.followedLeagues().indexOf('epl') < 0, S.followedLeagues().join());
+ok('soccer\'s cups and national teams draw the pitch', S.arena({ lg: 'facup' }) === 'pitch' && S.arena({ lg: 'friendlies' }) === 'pitch' && S.isSoccer('uel') && !S.isSoccer('mls'));
 if (fail) { console.log(fail + ' failed'); process.exit(1); } else console.log('all following tests passed');

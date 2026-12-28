@@ -31,23 +31,48 @@ var Sports = (function () {
     { id: 'nhl', name: 'NHL', path: 'hockey/nhl', team: 'nhl' },
     { id: 'mlb', name: 'MLB', path: 'baseball/mlb', team: 'mlb' },
     { id: 'mls', name: 'MLS', path: 'soccer/usa.1', team: 'mls' },
-    { id: 'epl', name: 'Premier League', short: 'EPL', path: 'soccer/eng.1' },
-    { id: 'ucl', name: 'Champions League', short: 'UCL', path: 'soccer/uefa.champions' },
+    /* Europe's soccer.  team 'soccer': its clubs are My teams' (teams.js, by ESPN's id), cc the country whose cups go
+       with its league for a club you follow ('eu': the European cups, for every club). */
+    { id: 'epl', name: 'Premier League', short: 'EPL', path: 'soccer/eng.1', team: 'soccer', cc: 'eng' },
+    { id: 'ucl', name: 'Champions League', short: 'UCL', path: 'soccer/uefa.champions', team: 'soccer', cc: 'eu' },
     // Europe's other big leagues, from the same ESPN soccer scoreboard (discussion #414).
-    { id: 'laliga', name: 'LaLiga', short: 'LaLiga', path: 'soccer/esp.1' },
-    { id: 'seriea', name: 'Serie A', short: 'Serie A', path: 'soccer/ita.1' },
-    { id: 'bundesliga', name: 'Bundesliga', short: 'BUN', path: 'soccer/ger.1' },
-    { id: 'ligue1', name: 'Ligue 1', short: 'L1', path: 'soccer/fra.1' },
+    { id: 'laliga', name: 'LaLiga', short: 'LaLiga', path: 'soccer/esp.1', team: 'soccer', cc: 'esp' },
+    { id: 'seriea', name: 'Serie A', short: 'Serie A', path: 'soccer/ita.1', team: 'soccer', cc: 'ita' },
+    { id: 'bundesliga', name: 'Bundesliga', short: 'BUN', path: 'soccer/ger.1', team: 'soccer', cc: 'ger' },
+    { id: 'ligue1', name: 'Ligue 1', short: 'L1', path: 'soccer/fra.1', team: 'soccer', cc: 'fra' },
     // More of Europe's leagues ESPN covers (issue #543: a Polish TV had no football at all; ESPN has no Ekstraklasa).
-    { id: 'eredivisie', name: 'Eredivisie', short: 'ERE', path: 'soccer/ned.1' },
-    { id: 'primeira', name: 'Primeira Liga', short: 'POR', path: 'soccer/por.1' },
-    { id: 'superlig', name: 'Süper Lig', short: 'TUR', path: 'soccer/tur.1' },
+    { id: 'eredivisie', name: 'Eredivisie', short: 'ERE', path: 'soccer/ned.1', team: 'soccer', cc: 'ned' },
+    { id: 'primeira', name: 'Primeira Liga', short: 'POR', path: 'soccer/por.1', team: 'soccer', cc: 'por' },
+    { id: 'superlig', name: 'Süper Lig', short: 'TUR', path: 'soccer/tur.1', team: 'soccer', cc: 'tur' },
+    // The other competitions a club you follow plays in (discussion #581): Europe's two other cups and the national cups.
+    { id: 'uel', name: 'Europa League', short: 'UEL', path: 'soccer/uefa.europa', team: 'soccer', cc: 'eu' },
+    { id: 'uecl', name: 'Conference League', short: 'UECL', path: 'soccer/uefa.europa.conf', team: 'soccer', cc: 'eu' },
+    { id: 'facup', name: 'FA Cup', short: 'FA Cup', path: 'soccer/eng.fa', team: 'soccer', cc: 'eng' },
+    { id: 'eflcup', name: 'EFL Cup', short: 'EFL Cup', path: 'soccer/eng.league_cup', team: 'soccer', cc: 'eng' },
+    { id: 'copadelrey', name: 'Copa del Rey', short: 'Copa', path: 'soccer/esp.copa_del_rey', team: 'soccer', cc: 'esp' },
+    { id: 'coppa', name: 'Coppa Italia', short: 'Coppa', path: 'soccer/ita.coppa_italia', team: 'soccer', cc: 'ita' },
+    { id: 'pokal', name: 'DFB-Pokal', short: 'Pokal', path: 'soccer/ger.dfb_pokal', team: 'soccer', cc: 'ger' },
+    { id: 'coupe', name: 'Coupe de France', short: 'Coupe', path: 'soccer/fra.coupe_de_france', team: 'soccer', cc: 'fra' },
+    // National teams (team 'nations'): w for the women's competitions.
+    { id: 'friendlies', name: T('International friendlies'), short: 'INTL', path: 'soccer/fifa.friendly', team: 'nations' },
+    { id: 'unl', name: 'Nations League', short: 'UNL', path: 'soccer/uefa.nations', team: 'nations' },
+    { id: 'euroq', name: T('Euro qualifiers'), short: 'EUROQ', path: 'soccer/uefa.euroq', team: 'nations' },
+    { id: 'worldcup', name: T('World Cup'), short: 'WC', path: 'soccer/fifa.world', team: 'nations' },
+    { id: 'euro', name: 'Euro', short: 'EURO', path: 'soccer/uefa.euro', team: 'nations' },
+    { id: 'copa', name: 'Copa América', short: 'COPA', path: 'soccer/conmebol.america', team: 'nations' },
+    { id: 'afcon', name: T('Africa Cup of Nations'), short: 'AFCON', path: 'soccer/caf.nations', team: 'nations' },
+    { id: 'goldcup', name: 'Gold Cup', short: 'GOLD', path: 'soccer/concacaf.gold', team: 'nations' },
+    { id: 'wfriendlies', name: T('Women\'s international friendlies'), short: 'W INTL', path: 'soccer/fifa.friendly.w', team: 'nations', w: true },
+    { id: 'wworldcup', name: T('Women\'s World Cup'), short: 'WWC', path: 'soccer/fifa.wwc', team: 'nations', w: true },
+    { id: 'weuro', name: T('Women\'s Euro'), short: 'WEURO', path: 'soccer/uefa.weuro', team: 'nations', w: true },
     { id: 'f1', name: 'Formula 1', short: 'F1', path: 'racing/f1', race: true, team: 'f1' },
     { id: 'alpine', name: T('Alpine skiing') },
     // Cricket: no single scoreboard, so ESPN's "header" for the sport (every series on now, see cricket()).
     { id: 'cricket', name: 'Cricket', header: 'cricket', team: 'cricket' }
   ];
   var BY = {}; LEAGUES.forEach(function (l) { BY[l.id] = l; });
+  // Soccer outside North America (MLS has its own ways): Europe's leagues and cups, and the national teams' games.
+  function isSoccer(id) { return !!BY[id] && id !== 'mls' && /^soccer\//.test(BY[id].path || ''); }
   var DEFAULT = ['nfl', 'ncaaf', 'nba', 'nhl', 'mlb'];
   // Cricket shown at first where it's followed most (the TV's language and region: India, Pakistan, the UK...).
   if (/^(hi|ur|bn|si|ta|te|mr|gu|kn|ml|pa)\b|-(in|pk|gb|au|nz|za|lk|bd|jm|tt|bb|af|ie|ae)$/i.test(typeof navigator !== 'undefined' && navigator.language || '')) DEFAULT.push('cricket');
@@ -76,8 +101,16 @@ var Sports = (function () {
   function followedLeagues() {
     if (typeof Teams === 'undefined' || !Teams.followed) return [];
     var out = [];
-    Teams.followed().forEach(function (t) { LEAGUES.forEach(function (l) { if (l.team === t.league && out.indexOf(l.id) < 0) out.push(l.id); }); });
+    Teams.followed().forEach(function (t) { LEAGUES.forEach(function (l) { if (l.team === t.league && soccerFits(l, t) && out.indexOf(l.id) < 0) out.push(l.id); }); });
     return out;
+  }
+  /* The competitions a soccer team you follow plays in, of those Sports knows: a club its league, its country's cups
+     and Europe's (an "Other clubs in Europe's cups" one only Europe's); a national team its men's or women's ones. */
+  function soccerFits(l, t) {
+    if (t.league === 'nations') return !!l.w === !!t.women;
+    if (t.league !== 'soccer') return true;
+    var home = BY[t.comp];
+    return l.cc === 'eu' || (!!home && l.cc === home.cc);
   }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -154,8 +187,8 @@ var Sports = (function () {
     var o = { abbr: tm.abbreviation || '', name: tm.shortDisplayName || tm.displayName || tm.name || '', full: tm.displayName || '', loc: tm.location || '',
       logo: darkLogo(tm.logo), color: tm.color || '', alt: tm.alternateColor || '', home: t.homeAway === 'home', score: num(t.score),
       rec: rec && rec.summary || '', rank: t.curatedRank && t.curatedRank.current < 26 ? t.curatedRank.current : 0, win: !!t.winner };
+    o.eid = String(tm.id || '');           // ESPN's own id (the phone's Sports widget reads ESPN with it; soccer's My teams id)
     o.id = teamId(lg, o);
-    o.eid = String(tm.id || '');           // ESPN's own id (the phone's Sports widget reads ESPN with it)
     return o;
   }
   /* The My teams id ("nhl:det") for an ESPN team: by its full name ("Detroit Red Wings", "Michigan Wolverines"),
@@ -163,8 +196,11 @@ var Sports = (function () {
   var idCache = {};
   function teamId(lg, o) {
     if (!lg.team || typeof Teams === 'undefined' || !Teams.all) return '';
-    var key = lg.team + '|' + o.full + '|' + o.abbr;
+    var key = lg.team + '|' + o.full + '|' + o.abbr + '|' + (o.eid || '');
     if (idCache[key] != null) return idCache[key];
+    // Soccer: by ESPN's own id, the same in every competition (a club's league, cups and Europe).
+    if (o.eid && Teams.byEid) { var be = Teams.byEid(lg.team, o.eid); if (be) return (idCache[key] = be.id); }
+    if (lg.team === 'soccer' || lg.team === 'nations') return (idCache[key] = '');
     var full = Teams.norm(o.full).trim(), id = '';
     // By full name; a team whose name is one word (cricket's "India") by its name.
     Teams.all().some(function (x) { if (x.league === lg.team && (x.full.some(function (f) { return f.trim() === full; }) || Teams.norm(x.name).trim() === full)) { id = x.id; return true; } return false; });
@@ -481,6 +517,7 @@ var Sports = (function () {
   var ARENA = { nhl: 'rink', nba: 'court', wnba: 'court', ncaab: 'court', ncaaw: 'court', mlb: 'diamond',
     mls: 'pitch', epl: 'pitch', ucl: 'pitch', laliga: 'pitch', seriea: 'pitch', bundesliga: 'pitch', ligue1: 'pitch',
     eredivisie: 'pitch', primeira: 'pitch', superlig: 'pitch' };
+  LEAGUES.forEach(function (l) { if (isSoccer(l.id)) ARENA[l.id] = 'pitch'; });      // the cups and the national teams' games too
   /* A summary's shots, oldest first, the last 300: k 'goal', 'shot' or 'miss' on a rink (x -100..100 along it, y
      -42.5..42.5 across, feet from centre ice), or made and v (points) on a court (x 0..50 across, y feet from the
      baseline the team attacks); h the home team's, p the period, c its clock, t ESPN's words, w when it happened (for
@@ -1089,7 +1126,8 @@ var Sports = (function () {
      not the channels that show them where the leagues are followed (DAZN, Movistar, Sky, Canal+).  So a game is
      found in the guide itself: a programme at the game's time naming both clubs, the way a European guide writes
      them ("DIRECTO Jornada 16: Espanyol - Celta T26/27" for ESPN's Celta Vigo at Espanyol). */
-  var SOCCER = { epl: 1, ucl: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1, eredivisie: 1, primeira: 1, superlig: 1 };
+  var SOCCER = {};
+  LEAGUES.forEach(function (l) { if (isSoccer(l.id)) SOCCER[l.id] = 1; });
   // Words that don't tell one club from another on their own ("Real" Madrid, "Athletic" Club, "Borussia" Dortmund).
   var CLUB_WORD = /^(fc|cf|ac|afc|sc|ssc|as|ss|us|rc|rcd|cd|ud|sd|ca|og|ogc|club|de|del|di|la|le|el|real|city|united|utd|town|sporting|athletic|atletico|deportivo|union|olympique|borussia|sv|vfb|vfl|tsg|fsv|hellas|racing|stade|saint|st|hotspur|albion|wanderers|rovers|calcio|and|the|1)$/;
   var SOCCER_NOT = / (highlights|resumen|resumenes|replay|repeticion|reprise|review|preview|previa|magazine|goles|gol|news|noticias) /;
@@ -1520,7 +1558,7 @@ var Sports = (function () {
   // "Lions at Packers" (the guide's and reminders' way of naming a game); a race weekend's "Qatar Grand Prix: Qualifying".
   function title(g) { return g.alpine ? g.name + ' · ' + alpineLabel(g) : g.teams.length === 2 ? g.teams[0].name + ' at ' + g.teams[1].name : g.session ? g.name + ': ' + g.session : g.name; }
 
-  return { _langTiers: langTiers, darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
+  return { isSoccer: isSoccer, _langTiers: langTiers, darkLogo: darkLogo, netChannels: netChannels, covered: covered, rowOrder: rowOrder, setOrder: setOrder, rows: rows, when: when, follows: follows, reminded: reminded, remind: remind, loaded: loaded, refreshToday: refreshToday, readAhead: readAhead, byId: byId, summary: summary, plays: plays, playsSoon: playsSoon, arena: function (g) { return g && ARENA[g.lg] || ''; }, gameOn: gameOn, gameNamed: gameNamed, pin: pin, listingChoices: listingChoices, asSeen: asSeen, oldestSeen: oldestSeen, _keepSeen: keepSeen, listingGame: listingGame, listingLeague: listingLeague, _localNet: localNet, hidesTeam: hidesTeam, hideTeam: hideTeam, hidden: hidden, reveal: reveal, followedLeagues: followedLeagues, _readSummary: readSummary,
     LEAGUES: LEAGUES, league: function (id) { return BY[id]; }, leagues: leagues, setLeagues: setLeagues, refresh: refresh, anyLive: anyLive, all: all, day: day, errOf: errOf, alpineLabel: alpineLabel,
     channels: channels, byNet: byNet, title: title, onChange: onChange, dayKey: dayKey, RETRY_MS: RETRY_MS, askNow: askNow, LIVE_MS: LIVE_MS, TODAY_MS: TODAY_MS, _game: game, _squash: squash, _bare: bare, _sideNames: sideNames, _race: race, _soccerKeys: clubKeys, _snorm: snorm, _cricket: function (j) { return cricket(BY.cricket, j); }, _raceStandings: readRaceStandings, _sessionIn: sessionIn, _store: store };
 })();

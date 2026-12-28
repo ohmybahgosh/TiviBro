@@ -8,7 +8,7 @@
 var Teams = (function () {
   'use strict';
 
-  var LEAGUES = [['nfl', 'NFL'], ['nba', 'NBA'], ['nhl', 'NHL'], ['mlb', 'MLB'], ['wnba', 'WNBA'], ['mls', 'MLS'], ['ncaaf', 'College Football'], ['ncaab', 'College Basketball'], ['cricket', 'Cricket'], ['f1', 'Formula 1']];
+  var LEAGUES = [['nfl', 'NFL'], ['nba', 'NBA'], ['nhl', 'NHL'], ['mlb', 'MLB'], ['wnba', 'WNBA'], ['mls', 'MLS'], ['ncaaf', 'College Football'], ['ncaab', 'College Basketball'], ['cricket', 'Cricket'], ['f1', 'Formula 1'], ['soccer', 'Soccer'], ['nations', 'National teams']];
   // [abbreviation, full name, nicknames (comma separated, the first is how it's shown short), other full names]
   var DATA = {
     nfl: [['ARI', 'Arizona Cardinals', 'Cardinals'], ['ATL', 'Atlanta Falcons', 'Falcons'], ['BAL', 'Baltimore Ravens', 'Ravens'], ['BUF', 'Buffalo Bills', 'Bills'],
@@ -78,6 +78,29 @@ var Teams = (function () {
   /* Formula 1: the championship itself, one "team" to follow (every driver is in every session).  Which sessions
      count (Settings > Sports > Formula 1 sessions: f1Sessions) is wanted() below. */
   DATA.f1 = [['F1', 'Formula 1', 'Formula 1', 'Formula One,F1']];
+  /* Soccer (discussion #581): Europe's clubs and the national teams.  The lists come from ESPN (run
+     scripts/gen-soccer-teams.js each season); a team's id is ESPN's ("soccer:359" is Arsenal), so following a club
+     covers every competition ESPN files it under, and a club that's promoted or relegated stays followed. */
+  /* soccer-teams:start (made by scripts/gen-soccer-teams.js from ESPN, 2026-12-28: run it again each season) */
+  var SOCCER_CLUBS = "epl|349|BOU|AFC Bournemouth|Bournemouth;epl|359|ARS|Arsenal|Arsenal;epl|362|AVL|Aston Villa|Aston Villa;epl|337|BRE|Brentford|Brentford;epl|331|BHA|Brighton & Hove Albion|Brighton;epl|363|CHE|Chelsea|Chelsea;epl|388|COV|Coventry City|Coventry;epl|384|CRY|Crystal Palace|C Palace,Palace;epl|368|EVE|Everton|Everton;epl|370|FUL|Fulham|Fulham;epl|306|HUL|Hull City|Hull;epl|373|IPS|Ipswich Town|Ipswich;epl|357|LEE|Leeds United|Leeds;epl|364|LIV|Liverpool|Liverpool;epl|382|MNC|Manchester City|Man City;epl|360|MAN|Manchester United|Man Utd,Man United,Manchester Utd;epl|361|NEW|Newcastle United|Newcastle;epl|393|NFO|Nottingham Forest|Nottm Forest,Nott'm Forest;epl|366|SUN|Sunderland|Sunderland;epl|367|TOT|Tottenham Hotspur|Spurs,Tottenham;laliga|96|ALA|Alaves|Alaves,Deportivo Alaves;laliga|93|ATH|Athletic Club|Athletic Bilbao;laliga|1068|ATM|Atletico Madrid|Atletico Madrid,Atleti,Atletico de Madrid;laliga|83|BAR|Barcelona|Barcelona,Barca,FC Barcelona;laliga|85|CEL|Celta Vigo|Celta Vigo,Celta,RC Celta;laliga|90|DEP|Deportivo|Deportivo La Coruna,Depor;laliga|3751|ELC|Elche|Elche;laliga|88|ESP|Espanyol|Espanyol;laliga|2922|GET|Getafe|Getafe;laliga|1538|LEV|Levante|Levante;laliga|99|MCF|Malaga|Malaga,Malaga CF;laliga|97|OSA|Osasuna|Osasuna;laliga|87|RAC|Racing Santander|Racing de Santander;laliga|101|RAY|Rayo Vallecano|Rayo;laliga|244|BET|Real Betis|Betis;laliga|86|RMA|Real Madrid|Real Madrid;laliga|89|RSO|Real Sociedad|Real Sociedad;laliga|243|SEV|Sevilla|Sevilla;laliga|94|VAL|Valencia|Valencia;laliga|102|VIL|Villarreal|Villarreal;seriea|103|MIL|AC Milan|Milan;seriea|104|ROMA|AS Roma|AS Roma,Roma;seriea|105|ATA|Atalanta|Atalanta;seriea|107|BOL|Bologna|Bologna;seriea|2925|CAG|Cagliari|Cagliari;seriea|2572|COMO|Como|Como 1907;seriea|109|FIO|Fiorentina|Fiorentina;seriea|4057|FRO|Frosinone|Frosinone;seriea|3263|GEN|Genoa|Genoa;seriea|110|INT|Internazionale|Inter Milan,Internazionale,FC Inter;seriea|111|JUV|Juventus|Juventus,Juve;seriea|112|LAZ|Lazio|Lazio,SS Lazio;seriea|113|LEC|Lecce|Lecce;seriea|4007|MON|Monza|Monza;seriea|114|NAP|Napoli|Napoli,SSC Napoli;seriea|115|PAR|Parma|Parma;seriea|3997|SAS|Sassuolo|Sassuolo;seriea|239|TOR|Torino|Torino;seriea|118|UDI|Udinese|Udinese;seriea|17530|VEN|Venezia|Venezia;bundesliga|598|FCU|1. FC Union Berlin|Union Berlin;bundesliga|131|B04|Bayer Leverkusen|Leverkusen,Bayer 04;bundesliga|132|MUN|Bayern Munich|Bayern,Bayern Munchen,Bayern Muenchen,FC Bayern;bundesliga|124|DOR|Borussia Dortmund|Dortmund,BVB;bundesliga|268|BMG|Borussia Monchengladbach|Gladbach,Monchengladbach,Moenchengladbach;bundesliga|125|SGE|Eintracht Frankfurt|Frankfurt;bundesliga|3841|FCA|FC Augsburg|Augsburg;bundesliga|122|KOE|FC Cologne|Cologne,Koln,FC Koln,1. FC Koln,Koeln;bundesliga|127|HSV|Hamburg SV|Hamburg,Hamburger SV,HSV;bundesliga|2950|M05|Mainz|Mainz,Mainz 05,FSV Mainz;bundesliga|11420|RBL|RB Leipzig|RB Leipzig,Leipzig;bundesliga|126|SCF|SC Freiburg|Freiburg;bundesliga|3307|SCP|SC Paderborn 07|Paderborn;bundesliga|10388|ELV|SV Elversberg|Elversberg;bundesliga|133|S04|Schalke 04|Schalke,FC Schalke;bundesliga|7911|TSG|TSG Hoffenheim|Hoffenheim;bundesliga|134|VFB|VfB Stuttgart|Stuttgart;bundesliga|137|SVW|Werder Bremen|Bremen,SV Werder;ligue1|172|AUX|AJ Auxerre|Auxerre;ligue1|174|MON|AS Monaco|Monaco;ligue1|7868|ANG|Angers|Angers SCO;ligue1|6997|BRE|Brest|Stade Brestois;ligue1|3236|HAC|Le Havre AC|Le Havre AC;ligue1|2697|MNS|Le Mans|Le Mans;ligue1|175|RCL|Lens|RC Lens;ligue1|166|LILL|Lille|Lille,LOSC;ligue1|273|LOR|Lorient|Lorient;ligue1|167|LYON|Lyon|Lyon,Olympique Lyonnais,OL;ligue1|176|OLM|Marseille|Marseille,Olympique de Marseille,OM;ligue1|2502|NICE|Nice|OGC Nice;ligue1|6851|PAR|Paris FC|Paris FC;ligue1|160|PSG|Paris Saint-Germain|PSG,Paris SG,Paris St Germain;ligue1|169|REN|Stade Rennais|Rennes;ligue1|180|STR|Strasbourg|Strasbourg;ligue1|179|TOU|Toulouse|Toulouse;ligue1|170|TRY|Troyes|Troyes;eredivisie|2726|ADO|ADO Den Haag|ADO Den Haag;eredivisie|140|AZ|AZ Alkmaar|AZ Alkmaar,AZ;eredivisie|139|AJA|Ajax Amsterdam|Ajax;eredivisie|2566|EXC|Excelsior|Excelsior;eredivisie|145|GRO|FC Groningen|FC Groningen;eredivisie|152|TWE|FC Twente|FC Twente;eredivisie|153|UTR|FC Utrecht|FC Utrecht;eredivisie|142|FEY|Feyenoord Rotterdam|Feyenoord;eredivisie|143|FOR|Fortuna Sittard|Fortuna;eredivisie|3706|GAE|Go Ahead Eagles|Go Ahead Eagles;eredivisie|146|HEE|Heerenveen|Heerenveen;eredivisie|147|NEC|NEC Nijmegen|NEC;eredivisie|2565|PEC|PEC Zwolle|PEC Zwolle;eredivisie|148|PSV|PSV Eindhoven|PSV;eredivisie|3736|CAM|SC Cambuur|Cambuur;eredivisie|151|SPA|Sparta Rotterdam|Sparta;eredivisie|3735|TEL|Telstar|Telstar;eredivisie|156|WIL|Willem II|Willem II;primeira|21607|ACV|Academico de Viseu|Academico;primeira|21613|ALV|Alverca|Alverca;primeira|15784|FCA|Arouca|Arouca;primeira|1929|SLB|Benfica|Benfica,SL Benfica;primeira|2994|SCB|Braga|Braga,SC Braga;primeira|3472|CDN|C.D. Nacional|Nacional;primeira|21581|CPAC|Casa Pia|Casa Pia;primeira|12216|EPF|Estoril|Estoril;primeira|21610|EST|Estrela|Estrela;primeira|12698|FCF|FC Famalicao|FC Famalicao;primeira|437|FCP|FC Porto|FC Porto,Porto;primeira|3699|GVFC|Gil Vicente|Gil Vicente;primeira|552|MAR|Maritimo|Maritimo;primeira|3696|MFC|Moreirense|Moreirense;primeira|3822|RAFC|Rio Ave|Rio Ave;primeira|12215|CDSC|Santa Clara|Santa Clara;primeira|2250|SCP|Sporting CP|Sporting Lisbon,Sporting Clube de Portugal;primeira|5309|VSC|Vitoria de Guimaraes|Vitoria Guimaraes;superlig|9078|ALA|Alanyaspor|Alanyaspor;superlig|132335|AMED|Amed SFK|Amed SFK;superlig|1895|BES|Besiktas|Besiktas;superlig|7656|CAY|Caykur Rizespor|Caykur Rizespor;superlig|19267|ERZ|Erzurum BB|Erzurum;superlig|20729|EYU|Eyupspor|Eyupspor;superlig|436|FEN|Fenerbahce|Fenerbahce;superlig|432|GAL|Galatasaray|Galatasaray;superlig|20070|GAZ|Gaziantep FK|Gaziantep;superlig|996|GEN|Genclerbirligi|Genclerbirli;superlig|789|GOZ|Goztepe|Goztepe;superlig|7914|IBFK|Istanbul Basaksehir|Istanbul BB,Basaksehir;superlig|6870|KAS|Kasimpasa|Kasimpasa;superlig|995|KOC|Kocaelispor|Kocaelispor;superlig|7648|KNY|Konyaspor|Konyaspor;superlig|11429|SAM|Samsunspor|Samsunspor;superlig|997|TRAB|Trabzonspor|Trabzonspor;superlig|132334|COR|Corum FK|Corum FK;europe|887|AEK|AEK Athens|AEK Athens;europe|2980|BODO|Bodo/Glimt|Bodo/Glimt;europe|570|BRU|Club Brugge|Club Brugge;europe|4411|LAS|LASK Linz|LASK Linz;europe|21922|SAB|Sabah FK|Sabah;europe|493|SHK|Shakhtar Donetsk|Shakhtar;europe|494|SLP|Slavia Prague|Slavia Prague;europe|521|SLB|Slovan Bratislava|S Bratislava;europe|510|VFK|Viking FK|Viking FK;europe|441|AND|Anderlecht|Anderlecht;europe|20024|ARA|Ararat-Armenia|Ararat-Armenia;europe|256|CEL|Celtic|Celtic;europe|597|DZG|Dinamo Zagreb|Dinamo Zagreb;europe|622|FER|Ferencvaros|Ferencvaros;europe|13083|HBE|Hapoel Be'er|Hapoel Be'er;europe|11505|JAG|Jagiellonia Bialystok|Jagiellonia;europe|2990|LECH|Lech Poznan|Lech Poznan;europe|490|LEV|Levski Sofia|Levski Sofia;europe|987|LSK|Lillestrom|Lillestrom;europe|3362|NKC|NK Celje|NK Celje;europe|1010|OFI|OFI Crete|OFI Crete;europe|435|OLY|Olympiacos|Olympiacos;europe|617|OMON|Omonia Nicosia|Omonia;europe|2790|SLZ|RB Salzburg|RB Salzburg;europe|3746|STG|SK Sturm Graz|Sturm Graz;europe|433|SPP|Sparta Prague|Sparta;europe|21615|TOR|Torreense|Torreense;europe|5807|USG|Union St.-Gilloise|Union SG;europe|11706|PLZ|Viktoria Plzen|Viktoria Plzen;europe|7853|AGF|AGF|AGF;europe|20710|BBL|Borac Banja Luka|Borac;europe|10834|CSKA|CSKA Sofia|CSKA Sofia;europe|21943|EGN|Egnatia|Egnatia;europe|909|KBH|F.C. København|København;europe|7672|LUG|FC Lugano|FC Lugano;europe|572|MID|FC Midtjylland|Midtjylland;europe|3101|FCN|FC Nordsjælland|Nordsjælland;europe|3024|THUN|FC Thun|FC Thun;europe|489|HAJ|Hajduk Split|Hajduk Split;europe|262|HOM|Heart of Midlothian|Hearts;europe|20025|IBE|Iberia 1999|Iberia 1999;europe|20703|IDE|Inter D'Escaldes|Inter D'Escaldes;europe|7922|JABL|Jablonec|Jablonec;europe|3611|GENT|KAA Gent|KAA Gent;europe|2528|KAI|Kairat Almaty|Kairat Almaty;europe|20028|ZAL|Kauno Zalgiris|Kauno Zalgiris;europe|8169|KUPS|KuPS Kuopio|KuPS Kuopio;europe|17856|LRI|Lincoln Red Imps|Red Imps;europe|20301|MJA|Mjallby AIF|Mjallby;europe|22281|PAF|Pafos|Pafos;europe|443|PAO|Panathinaikos|Panathinaikos;europe|2290|RSB|Red Star Belgrade|Red Star;europe|19246|RIG|Riga FC|Riga FC;europe|620|SKBR|SK Brann|SK Brann;europe|936|STVV|Sint-Truidense|Sint-Truidense;europe|8089|CRA|Universitatea Craiova|Craiova".split(';');
+  var SOCCER_NATIONS = "uefa|585|ALB|Albania|Albania;uefa|587|AND|Andorra|Andorra;uefa|579|ARM|Armenia|Armenia;uefa|474|AUT|Austria|Austria;uefa|581|AZE|Azerbaijan|Azerbaijan;uefa|583|BLR|Belarus|Belarus;uefa|459|BEL|Belgium|Belgium;uefa|452|BIH|Bosnia-Herzegovina|Bosnia-Herz,Bosnia and Herzegovina,Bosnia;uefa|462|BUL|Bulgaria|Bulgaria;uefa|477|CRO|Croatia|Croatia;uefa|445|CYP|Cyprus|Cyprus;uefa|450|CZE|Czechia|Czechia,Czech Republic;uefa|479|DEN|Denmark|Denmark;uefa|448|ENG|England|England;uefa|444|EST|Estonia|Estonia;uefa|447|FRO|Faroe Islands|Faroe Islands;uefa|458|FIN|Finland|Finland;uefa|478|FRA|France|France;uefa|584|GEO|Georgia|Georgia;uefa|481|GER|Germany|Germany;uefa|16721|GIB|Gibraltar|Gibraltar;uefa|455|GRE|Greece|Greece;uefa|480|HUN|Hungary|Hungary;uefa|470|ISL|Iceland|Iceland;uefa|461|ISR|Israel|Israel;uefa|162|ITA|Italy|Italy;uefa|2619|KAZ|Kazakhstan|Kazakhstan;uefa|18272|KOS|Kosovo|Kosovo;uefa|456|LVA|Latvia|Latvia;uefa|589|LIE|Liechtenstein|Liechtenstein;uefa|460|LTU|Lithuania|Lithuania;uefa|582|LUX|Luxembourg|Luxembourg;uefa|453|MLT|Malta|Malta;uefa|483|MDA|Moldova|Moldova;uefa|6775|MNE|Montenegro|Montenegro;uefa|449|NED|Netherlands|Netherlands,Holland;uefa|463|MKD|North Macedonia|North Macedonia;uefa|586|NIR|Northern Ireland|N Ireland;uefa|464|NOR|Norway|Norway;uefa|471|POL|Poland|Poland;uefa|482|POR|Portugal|Portugal;uefa|476|IRL|Republic of Ireland|Rep Ireland,Ireland;uefa|473|ROU|Romania|Romania;uefa|588|SMR|San Marino|San Marino;uefa|580|SCO|Scotland|Scotland;uefa|6757|SRB|Serbia|Serbia;uefa|468|SVK|Slovakia|Slovakia;uefa|472|SVN|Slovenia|Slovenia;uefa|164|ESP|Spain|Spain;uefa|466|SWE|Sweden|Sweden;uefa|475|SUI|Switzerland|Switzerland;uefa|465|TUR|Turkiye|Turkiye,Turkey;uefa|457|UKR|Ukraine|Ukraine;uefa|578|WAL|Wales|Wales;conmebol|202|ARG|Argentina|Argentina;conmebol|204|BOL|Bolivia|Bolivia;conmebol|205|BRA|Brazil|Brazil;conmebol|207|CHI|Chile|Chile;conmebol|208|COL|Colombia|Colombia;conmebol|209|ECU|Ecuador|Ecuador;conmebol|210|PAR|Paraguay|Paraguay;conmebol|211|PER|Peru|Peru;conmebol|212|URU|Uruguay|Uruguay;conmebol|213|VEN|Venezuela|Venezuela;concacaf|8942|AIA|Anguilla|Anguilla;concacaf|2638|ATG|Antigua and Barbuda|Antigua Barbuda;concacaf|2642|ARU|Aruba|Aruba;concacaf|2640|BAH|Bahamas|Bahamas;concacaf|2637|BRB|Barbados|Barbados;concacaf|2641|BLZ|Belize|Belize;concacaf|2643|BER|Bermuda|Bermuda;concacaf|2644|BVI|British Virgin Islands|Br Virgin Isl;concacaf|2646|CAY|Cayman Islands|Cayman Isl;concacaf|214|CRC|Costa Rica|Costa Rica;concacaf|2647|CUB|Cuba|Cuba;concacaf|11678|CUW|Curacao|Curacao;concacaf|13582|DMA|Dominica|Dominica;concacaf|2649|DOM|Dominican Republic|Dominican Rep;concacaf|2650|SLV|El Salvador|El Salvador;concacaf|2651|GRN|Grenada|Grenada;concacaf|2652|GUA|Guatemala|Guatemala;concacaf|2653|GUY|Guyana|Guyana;concacaf|2654|HAI|Haiti|Haiti;concacaf|215|HON|Honduras|Honduras;concacaf|1038|JAM|Jamaica|Jamaica;concacaf|2655|MSR|Montserrat|Montserrat;concacaf|2658|NCA|Nicaragua|Nicaragua;concacaf|2659|PAN|Panama|Panama;concacaf|11766|PUR|Puerto Rico|Puerto Rico;concacaf|2662|SKN|St. Kitts and Nevis|St Kitts & Nevis;concacaf|2661|LCA|St. Lucia|St Lucia;concacaf|13584|VIN|St. Vincent and the Grenadines|St. Vincent;concacaf|2664|SUR|Suriname|Suriname;concacaf|2627|TRI|Trinidad and Tobago|Trin & Tob;concacaf|2665|TCA|Turks and Caicos Islands|Turks and Caicos;concacaf|2645|USVI|US Virgin Islands|US Virgin Isl;caf|624|ALG|Algeria|Algeria;caf|653|ANG|Angola|Angola;caf|2844|BEN|Benin|Benin;caf|4245|BOT|Botswana|Botswana;caf|2845|BKA|Burkina Faso|Burkina Faso;caf|5779|BDI|Burundi|Burundi;caf|656|CMR|Cameroon|Cameroon;caf|2597|CPV|Cape Verde|Cape Verde;caf|10528|CTA|Central African Republic|Cent Afr Rep;caf|8941|CHA|Chad|Chad;caf|8601|COM|Comoros|Comoros;caf|4276|CGO|Congo|Congo;caf|2850|COD|Congo DR|Congo DR;caf|5775|DJI|Djibouti|Djibouti;caf|2620|EGY|Egypt|Egypt;caf|8938|EQG|Equatorial Guinea|Eq. Guinea;caf|5774|ERI|Eritrea|Eritrea;caf|6686|SWZ|Eswatini|Eswatini;caf|5777|ETH|Ethiopia|Ethiopia;caf|4231|GAB|Gabon|Gabon;caf|7368|GAM|Gambia|Gambia;caf|4469|GHA|Ghana|Ghana;caf|2847|GUI|Guinea|Guinea;caf|8602|GNB|Guinea-Bissau|Guinea-Bissau;caf|4789|CIV|Ivory Coast|Ivory Coast;caf|2848|KEN|Kenya|Kenya;caf|6640|LES|Lesotho|Lesotho;caf|4205|LBR|Liberia|Liberia;caf|2621|LBY|Libya|Libya;caf|5533|MAD|Madagascar|Madagascar;caf|4325|MWI|Malawi|Malawi;caf|2849|MLI|Mali|Mali;caf|8940|MTN|Mauritania|Mauritania;caf|5534|MRI|Mauritius|Mauritius;caf|2869|MAR|Morocco|Morocco;caf|8939|MOZ|Mozambique|Mozambique;caf|6725|NAM|Namibia|Namibia;caf|8937|NIG|Niger|Niger;caf|657|NGA|Nigeria|Nigeria;caf|2851|RWA|Rwanda|Rwanda;caf|11808|STP|Sao Tome and Principe|Sao Tome & P;caf|654|SEN|Senegal|Senegal;caf|6726|SEY|Seychelles|Seychelles;caf|8600|SLE|Sierra Leone|Sierra Leone;caf|5776|SOM|Somalia|Somalia;caf|467|RSA|South Africa|South Africa;caf|14075|SSD|South Sudan|South Sudan;caf|4319|SUD|Sudan|Sudan;caf|5778|TAN|Tanzania|Tanzania;caf|4356|TOG|Togo|Togo;caf|659|TUN|Tunisia|Tunisia;caf|4211|UGA|Uganda|Uganda;caf|4277|ZAM|Zambia|Zambia;caf|4214|ZIM|Zimbabwe|Zimbabwe;afc|5780|AFG|Afghanistan|Afghanistan;afc|628|AUS|Australia|Australia;afc|4381|BHR|Bahrain|Bahrain;afc|5783|BAN|Bangladesh|Bangladesh;afc|5784|BHU|Bhutan|Bhutan;afc|10525|BRU|Brunei Darussalam|Brunei;afc|5518|CAM|Cambodia|Cambodia;afc|658|CHN|China|China;afc|14561|TPE|Chinese Taipei|Taipei;afc|10529|GUA|Guam|Guam;afc|1928|HKG|Hong Kong|Hong Kong;afc|4385|IND|India|India;afc|4895|IDN|Indonesia|Indonesia;afc|469|IRN|Iran|Iran,IR Iran;afc|4375|IRQ|Iraq|Iraq;afc|627|JPN|Japan|Japan;afc|2917|JOR|Jordan|Jordan;afc|841|KUW|Kuwait|Kuwait;afc|6724|KGZ|Kyrgyz Republic|Kyrgyz Rep.;afc|7348|LAO|Laos|Laos;afc|4388|LIB|Lebanon|Lebanon;afc|6722|MAC|Macau|Macau;afc|2405|MAS|Malaysia|Malaysia;afc|4390|MDV|Maldives|Maldives;afc|8663|MGL|Mongolia|Mongolia;afc|6770|MYA|Myanmar|Myanmar;afc|5785|NEP|Nepal|Nepal;afc|4860|PRK|North Korea|North Korea,Korea DPR;afc|2841|OMA|Oman|Oman;afc|5781|PAK|Pakistan|Pakistan;afc|6167|PLE|Palestine|Palestine;afc|7347|PHI|Philippines|Philippines;afc|4398|QAT|Qatar|Qatar;afc|655|KSA|Saudi Arabia|Saudi Arabia;afc|4384|SIN|Singapore|Singapore;afc|451|KOR|South Korea|South Korea,Korea Republic;afc|5782|SRI|Sri Lanka|Sri Lanka;afc|4380|SYR|Syria|Syria;afc|6723|TJK|Tajikistan|Tajikistan;afc|4396|THA|Thailand|Thailand;afc|8664|TLS|Timor-Leste|Timor-Leste;afc|7507|TKM|Turkmenistan|Turkmenistan;afc|4397|UAE|United Arab Emirates|UAE;afc|2570|UZB|Uzbekistan|Uzbekistan;afc|7349|VIE|Vietnam|Vietnam;afc|6014|YEM|Yemen|Yemen;ofc|4886|ASA|American Samoa|American Samoa;ofc|4884|COK|Cook Islands|Cook Isl;ofc|4862|FIJ|Fiji|Fiji;ofc|4888|NCD|New Caledonia|New Caledonia;ofc|2666|NZL|New Zealand|New Zealand;ofc|4885|PNG|Papua New Guinea|Papua New Guinea;ofc|4887|SAM|Samoa|Samoa;ofc|4861|SOL|Solomon Islands|Solomon Islands;ofc|4863|TAH|Tahiti|Tahiti;ofc|4883|TGA|Tonga|Tonga;ofc|4864|VAN|Vanuatu|Vanuatu;concacaf|206|CAN|Canada|Canada;concacaf|203|MEX|Mexico|Mexico;concacaf|660|USA|United States|USA,USMNT;wcaf|21302|ALG|Algeria|Algeria;wconmebol|2750|ARG|Argentina|Argentina;wafc|2751|AUS|Australia|Australia;wconmebol|2752|BRA|Brazil|Brazil;wcaf|13310|CMR|Cameroon|Cameroon;wconcacaf|2753|CAN|Canada|Canada;wafc|2754|CHN|China|China;wconmebol|11337|COL|Colombia|Colombia;wuefa|2896|DEN|Denmark|Denmark;wuefa|5159|ENG|England|England;wuefa|2755|FRA|France|France;wuefa|2756|GER|Germany|Germany;wuefa|3683|ISL|Iceland|Iceland;wuefa|2792|ITA|Italy|Italy;wconcacaf|2893|JAM|Jamaica|Jamaica;wafc|2758|JPN|Japan|Japan;wcaf|22060|MWI|Malawi|Malawi;wconcacaf|2812|MEX|Mexico|Mexico;wcaf|18221|MAR|Morocco|Morocco;wuefa|7151|NED|Netherlands|Netherlands,Holland;wofc|4153|NZL|New Zealand|New Zealand;wafc|2759|PRK|North Korea|North Korea,Korea DPR;wuefa|2762|NOR|Norway|Norway;wafc|21546|PHI|Philippines|Philippines;wuefa|4178|IRL|Republic of Ireland|Rep Ireland,Ireland;wafc|17639|KOR|South Korea|South Korea,Korea Republic;wuefa|17640|ESP|Spain|Spain;wuefa|2764|SWE|Sweden|Sweden;wconcacaf|2765|USA|United States|USA,USWNT;wuefa|18736|BEL|Belgium|Belgium;wuefa|7536|FIN|Finland|Finland;wuefa|19345|POL|Poland|Poland;wuefa|9531|POR|Portugal|Portugal;wuefa|17641|SUI|Switzerland|Switzerland;wuefa|12634|WAL|Wales|Wales;wuefa|21030|ALB|Albania|Albania;wuefa|21557|AND|Andorra|Andorra;wuefa|21478|ARM|Armenia|Armenia;wconcacaf|134194|ARU|Aruba|Aruba;wuefa|20972|AZE|Azerbaijan|Azerbaijan;wafc|21123|BAN|Bangladesh|Bangladesh;wafc|22035|BHU|Bhutan|Bhutan;wconmebol|18772|BOL|Bolivia|Bolivia;wuefa|20920|BIH|Bosnia-Herzegovina|Bosnia-Herz,Bosnia and Herzegovina,Bosnia;wcaf|20916|BOT|Botswana|Botswana;w|19965|CAT|Catalunya|Catalunya;wcaf|134155|CTA|Central African Republic|Cent Afr Rep;wcaf|131499|CHA|Chad|Chad;wconmebol|18848|CHI|Chile|Chile;wcaf|134158|CON|Congo|Congo;wconcacaf|2894|CRC|Costa Rica|Costa Rica;wuefa|21481|CYP|Cyprus|Cyprus;wconcacaf|21181|DOM|Dominican Republic|Dom Republic;wconcacaf|21476|SLV|El Salvador|El Salvador;wcaf|20917|ETH|Ethiopia|Ethiopia;wuefa|21395|FRO|Faroe Islands|Faroe Islands;wofc|131762|FIJ|Fiji|Fiji;wcaf|134156|GAB|Gabon|Gabon;wuefa|20971|GEO|Georgia|Georgia;wuefa|22488|GIB|Gibraltar|Gibraltar;wuefa|2976|GRE|Greece|Greece;wconcacaf|20965|GUA|Guatemala|Guatemala;wconcacaf|2891|HAI|Haiti|Haiti;wafc|22403|HKG|Hong Kong|Hong Kong;wuefa|20919|HUN|Hungary|Hungary;wafc|20885|IND|India|India;wafc|22404|IDN|Indonesia|Indonesia;wuefa|21486|ISR|Israel|Israel;wcaf|18406|CIV|Ivory Coast|Ivory Coast;wafc|18891|JOR|Jordan|Jordan;wcaf|131561|KEN|Kenya|Kenya;wuefa|21479|KOS|Kosovo|Kosovo;wuefa|19156|LVA|Latvia|Latvia;wafc|22034|LIB|Lebanon|Lebanon;wuefa|21706|LIE|Liechtenstein|Liechtenstein;wuefa|20967|LUX|Luxembourg|Luxembourg;wafc|22036|MSY|Malaysia|Malaysia;wuefa|20864|MLT|Malta|Malta;wuefa|21482|MDA|Moldova|Moldova;wuefa|21480|MNE|Montenegro|Montenegro;wafc|131763|MYA|Myanmar|Myanmar;wcaf|133877|NAM|Namibia|Namibia;wofc|131784|NCD|New Caledonia|New Caledonia;wcaf|2761|NGA|Nigeria|Nigeria;wuefa|20865|NIR|Northern Ireland|N Ireland;wafc|131759|PAL|Palestine|Palestine;wconcacaf|2895|PAN|Panama|Panama;wofc|21824|PNG|Papua New Guinea|Papua New Guinea;wconmebol|20210|PAR|Paraguay|Paraguay;wconmebol|21130|PER|Peru|Peru;w|2763|RUS|Russia|Russia;wuefa|133858|SMR|San Marino|San Marino;w|134157|SAO|Sao Tome E Principe|Sao Tome;wafc|21932|KSA|Saudi Arabia|Saudi Arabia;wcaf|21823|SEN|Senegal|Senegal;wuefa|20884|SRB|Serbia|Serbia;wcaf|22061|SEY|Seychelles|Seychelles;wafc|22405|SNG|Singapore|Singapore;wofc|133876|SOL|Solomon Islands|Solomon Islands;wcaf|13313|RSA|South Africa|South Africa;wconcacaf|134193|SUR|Suriname|Suriname;wcaf|21911|TAN|Tanzania|Tanzania;wafc|17642|THA|Thailand|Thailand;wcaf|21301|TUN|Tunisia|Tunisia;wuefa|20973|TUR|Turkiye|Turkiye,Turkey;wconmebol|19960|URU|Uruguay|Uruguay;wafc|20908|UZB|Uzbekistan|Uzbekistan;wofc|133875|VAN|Vanuatu|Vanuatu;wconmebol|20914|VEN|Venezuela|Venezuela;wafc|17815|VIE|Vietnam|Vietnam;wcaf|20795|ZAM|Zambia|Zambia".split(';');
+  /* soccer-teams:end */
+  // Where a club plays (Settings > Sports > Soccer), and the regions national teams are listed under.
+  var SOCCER_COMPS = [['epl', 'Premier League'], ['laliga', 'LaLiga'], ['seriea', 'Serie A'], ['bundesliga', 'Bundesliga'], ['ligue1', 'Ligue 1'],
+    ['eredivisie', 'Eredivisie'], ['primeira', 'Primeira Liga'], ['superlig', 'Süper Lig'], ['europe', 'Other clubs in Europe\'s cups']];
+  var NATION_ZONES = [['uefa', 'Europe'], ['conmebol', 'South America'], ['concacaf', 'North and Central America'], ['caf', 'Africa'],
+    ['afc', 'Asia'], ['ofc', 'Oceania'], ['w', 'Women\'s national teams']];
+  /* A row of the lists: "group|ESPN id|abbreviation|name|names guides use (the first shown short)".  Into the rows above:
+     [abbreviation, name, nicknames, other full names, -, id, group, women]. */
+  function soccerRow(women) {
+    return function (line) {
+      var f = line.split('|'), w = women && f[0].charAt(0) === 'w', names = f[4] ? f[4].split(',') : [f[3]];
+      var name = w ? f[3] + ' Women' : f[3];
+      return [f[2] || f[3].slice(0, 3).toUpperCase(), name, names.join(','), names.filter(function (n) { return / /.test(n); }).join(','), null, f[1], w ? 'w' : f[0], w];
+    };
+  }
+  DATA.soccer = SOCCER_CLUBS.map(soccerRow(false));
+  DATA.nations = SOCCER_NATIONS.map(soccerRow(true));
   /* College football: the FBS schools (and North Dakota State and Sacramento State).  "abbreviation|school|
      nickname|other names of the school".  Nicknames alone never count (dozens of schools are the Tigers or
      the Bulldogs); the school alone ("Alabama at LSU") counts where it's college football. */
@@ -156,20 +179,33 @@ var Teams = (function () {
   var NOT_AFTER = /^(?:state|st|tech|a and m|southern|christian|baptist|pine|valley|wesleyan|lutheran|international|atlantic|poly|mines|central|northern|western|eastern|methodist|tennessee|martin|chattanooga|monroe|lafayette|pacific)(?: |$)/;
   // Words that put a name in a league: "NHL", "Hockey".  Football and soccer stay out (they mean both).
   var CRICKET_WORDS = /cricket|\btest\b|\bodi\b|\bt20i?\b|\bipl\b|big bash|\bbbl\b|\bpsl\b|the hundred|\bsa20\b|\bilt20\b|\bcpl\b|\bwpl\b/;
-  var LEAGUE_WORDS = { cricket: CRICKET_WORDS, f1: /formula (1|one)|\bf1\b|grand prix/, nfl: /\bnfl\b|sunday ticket|red ?zone/, nba: /\bnba\b|league pass/, nhl: /\bnhl\b|hockey|center ice/, mlb: /\bmlb\b|baseball|extra innings/, wnba: /\bwnba\b/, mls: /\bmls\b|season pass/, ncaaf: CFB, ncaab: CBB };
+  /* Soccer (normalised text: lower case, no accents, words between spaces).  The competitions, "soccer" in several
+     languages, and the words European guides put before a fixture (Jornada, Giornata, Spieltag).  "Football" alone
+     doesn't say it, except for national teams (NATION_WORDS), where American football has none. */
+  var SOCCER_WORDS = /soccer|futbol|fussball|fusball|calcio|voetbal|futebol|premier league|\bepl\b|\befl\b|la ?liga|bundesliga|serie a\b|ligue 1|eredivisie|primeira liga|liga portugal|super lig|champions league|europa league|conference league|ligue des champions|liga de campeones|\buefa\b|\bucl\b|\buel\b|fa cup|carabao|copa del rey|dfb pokal|coppa italia|coupe de france|taca de portugal|\bfifa\b|jornada|giornata|spieltag|matchday|clasico/;
+  var NATION_WORDS = new RegExp(SOCCER_WORDS.source + '|\\bfootball\\b|friendl|qualif|world cup|\\beuro 20\\d\\d\\b|\\beuros\\b|copa america|nations league|afcon|africa cup|gold cup|asian cup|\\bwcq\\b');
+  // Not a soccer match: another sport with the same names (Real Madrid and Barcelona play basketball, "England v Wales" rugby), a game, or a youth or reserve side.
+  var NOT_SOCCER = /basketball|baloncesto|\bbasket\b|euroleague|\bacb\b|handball|balonmano|futsal|hockey|volleyball|voleibol|rugby|six nations|cricket|\btest\b|\bodi\b|\bt20|tennis|water polo|beach|esports|efootball|\bfifa 2\d\b|\bea fc\b|american football|\bnfl\b|ncaa|college|nascar|grand prix|formula|motogp|le mans 24|24 hours|darts|snooker|\bgolf|cycling|boxing|\bufc\b|wrestling|castilla|\bjong\b|reserves?\b|primavera|juvenil|academy|\bu ?(1[5-9]|2[0-3])\b/;
+  // A programme about a match, not the match ("Resumen: Espanyol - Celta"), in the languages European guides use.
+  var SOCCER_SHOW = / (highlights|resumen|resumenes|resume|reprise|repeticion|replay|review|preview|previa|magazine|goles|goals|noticias|news|sintesi|zusammenfassung|samenvatting|ozet|melhores momentos) /;
+  // A women's match: only the women's national team's (My teams has no women's clubs).
+  var WOMEN_WORDS = / (women|womens|woman|ladies|femenino|femenina|femminile|frauen|feminine|feminin|wsl|nwsl|wwc|uswnt|lionesses) |liga f /;
+  var LEAGUE_WORDS = { cricket: CRICKET_WORDS, soccer: SOCCER_WORDS, nations: NATION_WORDS, f1: /formula (1|one)|\bf1\b|grand prix/, nfl: /\bnfl\b|sunday ticket|red ?zone/, nba: /\bnba\b|league pass/, nhl: /\bnhl\b|hockey|center ice/, mlb: /\bmlb\b|baseball|extra innings/, wnba: /\bwnba\b/, mls: /\bmls\b|season pass/, ncaaf: CFB, ncaab: CBB };
 
   // "WPG VS CAR", "WPG vs. CAR", "WPG @ CAR": two abbreviations facing each other.
   var MATCHUP = /\b[A-Z]{2,4}\s+(?:[Vv][Ss]?\.?|AT|at)\s+[A-Z]{2,4}\b|\b[A-Z]{2,4}\s*@\s*[A-Z]{2,4}\b/;
   function norm(s) {
-    return ' ' + String(s || '').toLowerCase().replace(/[àáâä]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[ç]/g, 'c').replace(/&/g, ' and ')
+    return ' ' + String(s || '').toLowerCase().replace(/[àáâäã]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[ç]/g, 'c')
+      .replace(/[íìîï]/g, 'i').replace(/[óòôöõø]/g, 'o').replace(/[úùûü]/g, 'u').replace(/ñ/g, 'n').replace(/[şș]/g, 's').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/&/g, ' and ')
       .replace(/\bst\.?\s/g, 'st ').replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   }
 
-  var ALL = [], BY_ID = {}, NICKS = {};      // nickname -> [team]
+  var ALL = [], BY_ID = {}, BY_EID = {}, NICKS = {};      // nickname -> [team]
   var SCHOOLS = [], SCHOOL_T = {};           // [' michigan state ', [its teams]], longest first
   LEAGUES.forEach(function (lg) {
     DATA[lg[0]].forEach(function (r) {
-      var t = { id: lg[0] + ':' + r[0].toLowerCase(), league: lg[0], abbr: r[0], name: r[1], nicks: r[2].split(','), full: (/ /.test(r[1]) ? [norm(r[1])] : []).concat(r[3] ? r[3].split(',').map(norm) : []) };
+      var t = { id: lg[0] + ':' + (r[5] || r[0].toLowerCase()), league: lg[0], abbr: r[0], name: r[1], nicks: r[2].split(','), full: (/ /.test(r[1]) ? [norm(r[1])] : []).concat(r[3] ? r[3].split(',').map(norm) : []) };
+      if (r[5]) { t.eid = r[5]; t.comp = r[6]; t.women = !!r[7]; BY_EID[lg[0] + '|' + r[5]] = t; }      // soccer: ESPN's id, the league or region
       t.short = t.nicks[0];
       t.nk = t.nicks.map(norm);
       if (r[4]) {                                // a school: by its name, never its nickname alone
@@ -200,9 +236,9 @@ var Teams = (function () {
        when only one team of that league has that city.
      - Abbreviations ("WPG VS CAR") count only in event titles, with the league in the context.
      - Junior, minor and youth hockey and the like ("U15", "AAA", "OJHL", "flohockey") only by full name. */
-  var CODES = { cricket: CRICKET_WORDS, f1: /formula (1|one)|\bf1\b|grand prix/, nfl: /\bnfl\b|sunday ticket|red ?zone/, nba: /\bnba\b|league pass/, nhl: /\bnhl\b|center ice/, mlb: /\bmlb\b|extra innings/, wnba: /\bwnba\b/, mls: /\bmls\b|major league soccer/, ncaaf: CFB, ncaab: CBB };
+  var CODES = { cricket: CRICKET_WORDS, soccer: SOCCER_WORDS, nations: NATION_WORDS, f1: /formula (1|one)|\bf1\b|grand prix/, nfl: /\bnfl\b|sunday ticket|red ?zone/, nba: /\bnba\b|league pass/, nhl: /\bnhl\b|center ice/, mlb: /\bmlb\b|extra innings/, wnba: /\bwnba\b/, mls: /\bmls\b|major league soccer/, ncaaf: CFB, ncaab: CBB };
   var MINOR = /u(?:[89]|1\d|2[01])\b|\baaa\b|\d+aaa\b|\b(?:ojhl|ahl|echl|ohl|whl|qmjhl|bchl|ajhl|sjhl|mjhl|nahl|ushl|nwhl|pwhl|sphl|fphl|junior|jr|midget|bantam|minor|youth|college|ncaa\w*|flohockey|flo ?sports|g ?league|nbl|cfl|xfl|ufl|usl|nwsl)\b/i;
-  var BEFORE_OK = /^(vs|v|at|and|the|versus|vs\.|nfl|nba|nhl|mlb|wnba|mls|hockey|football|basketball|baseball|soccer|game|live|watch|preview|pregame|postgame|replay|on|in|night|day|sunday|monday|tuesday|wednesday|thursday|friday|saturday|tonight|today|pass|ticket)$/i;
+  var BEFORE_OK = /^(vs|v|at|and|the|versus|vs\.|nfl|nba|nhl|mlb|wnba|mls|hockey|football|basketball|baseball|soccer|game|live|watch|preview|pregame|postgame|replay|on|in|night|day|sunday|monday|tuesday|wednesday|thursday|friday|saturday|tonight|today|pass|ticket|gegen|contra|contre|tegen|karsi|directo|diretta|vivo|direct)$/i;
   function esc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   // City words: the full name less the nickname ("winnipeg"), or for clubs less FC, SC, United ("atlanta").
   ALL.forEach(function (x) {
@@ -210,7 +246,7 @@ var Teams = (function () {
     var f = x.full[0] ? x.full[0].trim() : '', n = x.nk[0].trim();
     var city = f && f.slice(-n.length) === n ? f.slice(0, f.length - n.length).trim() : f;
     if (x.league === 'mls') city = (' ' + (city || f) + ' ').replace(/ (fc|sc|cf|united|city|inter|real|sporting|club de foot) /g, ' ').replace(/\s+/g, ' ').trim();
-    x.city = city;
+    x.city = x.eid ? '' : city;                // a soccer club or country by its name only: "London", "Madrid" are no team
     x.words = {};
     x.full.concat(x.nk).forEach(function (w) { w.trim().split(' ').forEach(function (y) { x.words[y] = 1; }); });
     x.rx = x.nicks.map(function (nk) { return new RegExp('(^|[^A-Za-z0-9])(' + esc(nk).replace(/\s+/g, '\\s+') + ')(?![A-Za-z0-9])', 'gi'); });
@@ -328,9 +364,33 @@ var Teams = (function () {
       if (!hit && abbrs && !minor && word[l] && up.indexOf(' ' + x.abbr + ' ') >= 0 && MATCHUP.test(text)) hit = 1;
       // Cricket: only with a cricket word (not rugby's Australia v England), and the women's side only for a women's match.
       if (hit && l === 'cricket' && (!word.cricket || / women /.test(t) !== / women /.test(' ' + x.name.toLowerCase() + ' '))) hit = 0;
+      if (hit && x.eid && !soccerOk(x, l, word, n(seen, l), minor, t, c)) hit = 0;
       if (hit) hits.push(x);
     });
-    return hits;
+    return nationsApart(hits);
+  }
+
+  /* Soccer's own rules, on top of the ones above.  A club, even by its full name ("Manchester United" is also a
+     documentary), needs the competition or a second club in the listing: "Arsenal v Chelsea", "LaLiga: Real Madrid".
+     A national team needs a football word ("Friendly: Germany v France"), since rugby and cricket have the same
+     sides.  Never another sport (EuroLeague's Real Madrid v Barcelona), a youth or reserve side, and a women's
+     match only for the women's national team. */
+  function soccerOk(x, l, word, named, minor, t, c) {
+    if (minor || NOT_SOCCER.test(c) || SOCCER_SHOW.test(t)) return false;
+    var women = WOMEN_WORDS.test(t) || WOMEN_WORDS.test(c);
+    if (l === 'nations') return !!word.nations && women === !!x.women;
+    return !women && (!!word.soccer || named >= 2);
+  }
+  /* "Guinea-Bissau v Guinea" names Guinea twice over, and "DR Congo" names Congo: a country whose name is inside
+     another's named there is that other one. */
+  function nationsApart(hits) {
+    var ns = hits.filter(function (x) { return x.league === 'nations'; });
+    if (ns.length < 2) return hits;
+    return hits.filter(function (x) {
+      if (x.league !== 'nations') return true;
+      var me = norm(x.nicks[0]);
+      return !ns.some(function (y) { return y !== x && y.women === x.women && y.nicks[0].length > x.nicks[0].length && norm(y.nicks[0]).indexOf(me) >= 0; });
+    });
   }
 
   /* Team channels: a channel whose whole name, less the league, country and quality tags, is a team
@@ -352,7 +412,8 @@ var Teams = (function () {
       // The league or sport has to show in the name or the group: a "Chicago Fire" channel of the TV
       // series is no football club.
       var tag = norm(chans[i].n + ' | ' + (gname[chans[i].g] || ''));
-      l = l.filter(function (x) { return LEAGUE_WORDS[x.league].test(tag) || /\b(sports?|teams?)\b/.test(tag); });
+      // No country has a channel of its own here ("South Africa" is a news channel's name as much as a team's).
+      l = l.filter(function (x) { return x.league !== 'nations' && (LEAGUE_WORDS[x.league].test(tag) || /\b(sports?|teams?)\b/.test(tag)); });
       if (!l.length) continue;
       // A school's own channel ("Sports | Michigan State Spartans") is its channel in each sport it fits.
       var named = l.filter(function (x) { return LEAGUE_WORDS[x.league].test(tag); });
@@ -374,13 +435,23 @@ var Teams = (function () {
       chanCache.named = got;
     }
     LEAGUES.forEach(function (lg) {
+      if (lg[0] === 'nations') return;             // listed inside Soccer (Settings > Sports > Soccer > National teams)
       var own = DATA[lg[0]].filter(function (r) { return tc[lg[0] + ':' + r[0].toLowerCase()]; }).length;
       // Cricket and Formula 1 always: their matches and sessions come from ESPN, whatever the playlist calls its channels.
-      if (own || lg[0] === 'cricket' || lg[0] === 'f1' || new RegExp(' ' + lg[0] + ' ').test(names) || CODES[lg[0]].test(names) || chanCache.named[lg[0]]) out.push({ id: lg[0], name: lg[1], own: own });
+      if (own || lg[0] === 'cricket' || lg[0] === 'f1' || lg[0] === 'soccer' || new RegExp(' ' + lg[0] + ' ').test(names) || CODES[lg[0]].test(names) || chanCache.named[lg[0]]) out.push({ id: lg[0], name: lg[1], own: own });
     });
     return out;
   }
   function inLeague(lg) { return ALL.filter(function (x) { return x.league === lg; }); }
+  // Soccer's clubs of one league (comp: 'epl'), or the national teams of one region ('uefa', 'w' for the women's).
+  function inGroup(lg, comp) { return ALL.filter(function (x) { return x.league === lg && x.comp === comp; }); }
+  // Where a team plays, for a row under its name: "Premier League", "National team", "NHL".
+  function placeOf(x) {
+    if (!x) return '';
+    if (x.league === 'nations') return x.women ? 'Women\'s national team' : 'National team';
+    if (x.league === 'soccer') { var c = SOCCER_COMPS.filter(function (r) { return r[0] === x.comp; })[0]; return c && x.comp !== 'europe' ? c[1] : 'Soccer'; }
+    return x.league.toUpperCase();
+  }
   function hasChannel(id) { return !!teamChannels()[id]; }
 
   // In the lists somewhere (a local station in your own "Local channels" group counts).
@@ -450,7 +521,9 @@ var Teams = (function () {
     });
     if (best && best.tbd) return true;               // ESPN knows the day but not the time: the guide's time stands
     if (best) return best;
-    if (near) return false;
+    /* A soccer team plays several competitions (a league, cups, Europe, qualifiers) and Sports reads only the ones it
+       shows: its league game on Saturday doesn't rule out a cup tie on Wednesday. */
+    if (near && !team.eid) return false;
     return typeof Sports !== 'undefined' && Sports.covered && Sports.covered(team.league, s) ? false : true;
   }
   // ESPN's games as the Sports screen has read them (Sports.all), or none.
@@ -972,7 +1045,8 @@ var Teams = (function () {
 
   return {
     LEAGUES: LEAGUES, get descGen() { return descGen; }, all: function () { return ALL; }, team: function (id) { return BY_ID[id]; }, named: named, norm: norm,
-    leagues: leagues, inLeague: inLeague, hasChannel: hasChannel, teamChannels: teamChannels, ofChannel: ofChannel,
+    leagues: leagues, inLeague: inLeague, inGroup: inGroup, placeOf: placeOf, SOCCER_COMPS: SOCCER_COMPS, NATION_ZONES: NATION_ZONES,
+    byEid: function (lg, eid) { return BY_EID[lg + '|' + eid] || null; }, hasChannel: hasChannel, teamChannels: teamChannels, ofChannel: ofChannel,
     RULES: 3, _gameTitle: GAME_TITLE, _overnight: overnight, _espnSays: espnSays, wanted: wanted, F1: F1, recheck: recheck, isGame: isGame, matchup: matchup, aroundGame: aroundGame, SAME_GAME: SAME_GAME, CLOSE: CLOSE, placeholder: placeholder, follows: follows, followed: followed, follow: follow, groupOn: groupOn, remindOn: remindOn, games: games, espnOf: espnOf, list: list, uniform: uniform, gameTitle: gameTitle, gameOn: gameOn, dirty: dirty, nextGame: nextGame, emptyText: emptyText
   };
 })();

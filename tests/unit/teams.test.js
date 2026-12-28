@@ -86,7 +86,7 @@ ok('team channel with country and league words', tc['nhl:car'] && tc['nhl:car'][
 ok('event channels are not team channels', !tc['nhl:wpg'] || tc['nhl:wpg'].length === 1);
 ok('Red Wings vs Lions kept apart', tc['nhl:det'] && !tc['nhl:det'].some(c => /LIONS/.test(c.n)));
 const lg = Teams.leagues().map(l => l.id).join(',');
-ok('leagues found: those with channels, and cricket and Formula 1 always (from ESPN)', lg === 'nfl,nba,nhl,cricket,f1', lg);
+ok('leagues found: those with channels, and cricket, Formula 1 and soccer always (from ESPN)', lg === 'nfl,nba,nhl,cricket,f1,soccer', lg);
 ok('a TV series is no team channel', !tc['mls:chi']);
 ok('ofChannel', Teams.ofChannel(tc['nhl:det'][0]).id === 'nhl:det');
 
@@ -393,6 +393,38 @@ Teams.follow('ncaab:msu', false);
   const team = { id: 'ncaaf:mich', league: 'ncaaf' };
   ok('a game ESPN has only the day of: the guide\'s time stands', Teams._espnSays(team, at(1), { 'ncaaf:mich': [{ s: at(0), tbd: true }] }) === true && Teams._espnSays(team, at(1), { 'ncaaf:mich': [{ s: at(0) }] }) !== true);
 }
+// ---- Soccer (discussion #581): Europe's clubs and the national teams, by ESPN's id ----
+{
+  const so = (s, c) => ids(Teams.named(s, c || '', all).filter(x => x.league === 'soccer' || x.league === 'nations'));
+  const ars = 'soccer:359', che = 'soccer:363', rma = Teams.all().find(x => x.name === 'Real Madrid').id, bar = Teams.all().find(x => x.name === 'Barcelona').id;
+  const eng = Teams.all().find(x => x.league === 'nations' && x.name === 'England').id, engW = Teams.all().find(x => x.league === 'nations' && x.name === 'England Women').id;
+  const ger = Teams.all().find(x => x.league === 'nations' && x.name === 'Germany').id;
+  ok('soccer: Arsenal is ESPN\'s 359', Teams.team(ars) && Teams.team(ars).name === 'Arsenal');
+  ok('soccer: two clubs', so('Arsenal v Chelsea') === [ars, che].sort().join(','), so('Arsenal v Chelsea'));
+  ok('soccer: across leagues (Champions League)', so('Arsenal - Real Madrid') === [ars, rma].sort().join(','), so('Arsenal - Real Madrid'));
+  ok('soccer: one club with its competition', so('Premier League: Arsenal') === ars, so('Premier League: Arsenal'));
+  ok('soccer: one club alone is nothing (Arsenal the documentary)', so('Arsenal: A Season') === '');
+  ok('soccer: a full name alone is nothing either', so('Manchester United: The Treble') === '');
+  ok('soccer: a European guide\'s words', so('DIRECTO Jornada 16: Espanyol - Celta') !== '' && /,/.test(so('DIRECTO Jornada 16: Espanyol - Celta')), so('DIRECTO Jornada 16: Espanyol - Celta'));
+  ok('soccer: German names and accents', so('Fußball: FC Bayern München gegen Borussia Dortmund').split(',').length === 2, so('Fußball: FC Bayern München gegen Borussia Dortmund'));
+  ok('soccer: not EuroLeague basketball', so('Real Madrid vs Barcelona', 'EuroLeague Basketball') === '' && so('Real Madrid - Barcelona') === [rma, bar].sort().join(','), so('Real Madrid vs Barcelona', 'EuroLeague Basketball'));
+  ok('soccer: not a women\'s match or a youth side', so('Arsenal Women v Chelsea Women') === '' && so('Arsenal U21 v Chelsea U21') === '' && so('Real Madrid Castilla v Barcelona Atletic') === '');
+  ok('soccer: "Inter Milan" isn\'t AC Milan', !so('Serie A: Inter Milan v Juventus').includes(Teams.all().find(x => x.name === 'AC Milan').id), so('Serie A: Inter Milan v Juventus'));
+  ok('nations: a football word and two sides', so('International Friendly: England v Germany') === [eng, ger].sort().join(','), so('International Friendly: England v Germany'));
+  ok('nations: not rugby or cricket', so('Six Nations: England v Wales') === '' && so('England v Germany', 'Rugby Union') === '' && so('England v Germany') === '');
+  ok('nations: a women\'s match is the women\'s side', so('Women\'s Friendly: England Women v Germany Women').split(',').indexOf(engW) >= 0 && so('Women\'s Friendly: England Women v Germany Women').split(',').indexOf(eng) < 0, so('Women\'s Friendly: England Women v Germany Women'));
+  ok('nations: Northern Ireland isn\'t Ireland', so('World Cup Qualifier: Northern Ireland v Wales').split(',').length === 2 && so('World Cup Qualifier: Northern Ireland v Wales').indexOf(Teams.all().find(x => x.name === 'Republic of Ireland').id) < 0, so('World Cup Qualifier: Northern Ireland v Wales'));
+  ok('nations: Guinea-Bissau isn\'t Guinea too', so('AFCON: Guinea-Bissau v Nigeria').split(',').length === 2, so('AFCON: Guinea-Bissau v Nigeria'));
+  ok('soccer: the clubs by league, the nations by region', Teams.inGroup('soccer', 'epl').length === 20 && Teams.inGroup('nations', 'uefa').length > 50 && Teams.inGroup('nations', 'w').length > 50);
+  ok('soccer: where a team plays', Teams.placeOf(Teams.team(ars)) === 'Premier League' && Teams.placeOf(Teams.team(engW)) === 'Women\'s national team');
+  ok('soccer: ESPN\'s id finds the club', Teams.byEid('soccer', '359') === Teams.team(ars) && Teams.byEid('nations', '448') === Teams.team(eng));
+  // A cup tie on Wednesday isn't ruled out by Saturday's league game (several competitions, Sports reads only some).
+  const sat = Date.now() + 2 * 86400e3;
+  ok('soccer: ESPN\'s league game doesn\'t rule out a cup tie', Teams._espnSays(Teams.team(ars), Date.now(), { [ars]: [{ s: sat }] }) === true);
+  ok('...but an NFL team\'s other day does', Teams._espnSays(Teams.team('nfl:det'), Date.now(), { 'nfl:det': [{ s: sat }] }) === false);
+}
+
 console.log((fail ? fail + ' of ' : 'all ') + n + ' teams checks ' + (fail ? 'failed' : 'passed'));
 process.exit(fail ? 1 : 0);
 })();
+
