@@ -1264,9 +1264,11 @@ function toAgent(req, res, ALLOW) {
 }
 function handle(req, res, ALLOW, log) {
   if (log) logf = log;
-  /* In the helper (jailed): its own drives when it sees any (a test, or a future webOS that shares them), else
-     the agent on a rooted TV, else the answer that there's no drive. */
-  if (!AGENT && !drives().length && lcall) {
+  /* In the helper (jailed): its own drives when it sees any (a test, or a webOS that shares them), else the agent on a
+     rooted TV, else the answer that there's no drive.  Formatting is the agent's even when the helper sees the drive:
+     it needs root (issue #587: a rooted C5 on webOS 26 shows its USB drive to apps, and Format said the TV wasn't rooted). */
+  var asRoot = /^\/record\/format(?:\?|$)/.test(req.url || '') && !!process.getuid && process.getuid() !== 0;
+  if (!AGENT && lcall && (asRoot || !drives().length)) {
     req.pause();
     return ensureAgent(function (ok) {
       if (ok) return toAgent(req, res, ALLOW);            // pipe() resumes it
@@ -1285,7 +1287,7 @@ function handleHere(req, res, ALLOW) {
   // The USB drives that can be formatted (as root, on USB), with their size and what they are now, and the last job.
   if (req.method === 'GET' && p === '/record/format') {
     var can = AGENT && !(process.getuid && process.getuid() !== 0);
-    return send(res, ALLOW, 200, { can: can, job: fmtJob, drives: can ? drives().map(function (x) { var k = diskOf(x.dir); return k ? { name: x.name, model: x.model || '', disk: k.disk, sizeMB: k.sizeMB, fs: k.fs } : null; }).filter(Boolean) : [] });
+    return send(res, ALLOW, 200, { can: can, agent: AGENT, job: fmtJob, drives: can ? drives().map(function (x) { var k = diskOf(x.dir); return k ? { name: x.name, model: x.model || '', disk: k.disk, sizeMB: k.sizeMB, fs: k.fs } : null; }).filter(Boolean) : [] });
   }
   if (req.method === 'GET' && p === '/record/drives') { var dv = drives(); return send(res, ALLOW, 200, { drives: dv, skipped: seen, uid: process.getuid ? process.getuid() : null, gids: process.getgroups ? process.getgroups() : null }); }
   if (req.method === 'GET' && p === '/record/list') {

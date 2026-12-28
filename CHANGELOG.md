@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[LG webOS] Format a USB drive works on rooted TVs that show the drive to apps** (issue #587): on webOS 26 the helper sees the drive itself, so Format said the TV wasn't rooted.  Formatting now always goes through TiviBro's root helper on a rooted TV.
 
 ## 0.6.0 (alpha 383, 2026-12-28)
 

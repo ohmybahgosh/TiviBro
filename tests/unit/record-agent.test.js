@@ -38,6 +38,14 @@ function get(p, h) { return new Promise((f) => { http.get({ hostname: '127.0.0.1
   launched = null;
   r = await get('/record/list');
   ok('an agent already running is used, not started again', r.code === 200 && launched === null, r.code + ' ' + JSON.stringify(launched));
+  // Issue #587: a webOS that shows the drive to the helper too (webOS 26) still formats through the agent, as root.
+  fs.mkdirSync(path.join(process.env.TIVIBRO_USB_DIR, 'sdb', 'sdb'), { recursive: true });
+  const gu = process.getuid; process.getuid = () => 1000;           // the helper isn't root (the tests may be)
+  r = await get('/record/drives');
+  ok('#587: a drive the helper sees itself is its own', r.code === 200 && /jail-usb/.test(r.b), r.b);
+  r = await get('/record/format');
+  ok('#587: ...but formatting is the agent\'s', r.code === 200 && JSON.parse(r.b || '{}').agent === true, r.b);
+  process.getuid = gu;
   if (agent) agent.kill();
   relay.close(); R._reset();
   await wait(100);
