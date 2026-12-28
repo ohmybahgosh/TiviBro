@@ -26,9 +26,9 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   await page.waitForTimeout(800);
   await shot('columns.png');
 
-  // The setting is in Appearance, for the TV, the phone and the editor.
-  const row = await ev(() => Settings.phone.page('look', []).rows.filter((r) => r.label === 'Channels screen layout')[0]);
-  ok('Appearance has the layout choice', !!row && /beside/.test(row.value), JSON.stringify(row));
+  // The setting is in Channels and groups, for the TV, the phone and the editor.
+  const row = await ev(() => Settings.phone.page('channels', []).rows.filter((r) => r.label === 'Channels screen layout')[0]);
+  ok('Channels and groups has the layout choice', !!row && /beside/.test(row.value), JSON.stringify(row));
 
   await ev(() => { Store.settings.liveLayout = 'bar'; Views.applyLook(); });
   await page.waitForTimeout(600);
@@ -58,8 +58,8 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('back on columns, Left goes to the groups again', st.z === 'groups' && st.d !== 'none', JSON.stringify(st));
   // Discussion #258: Show a group's channels: When you press OK.  Moving through the groups leaves the channels as they
   // are; OK shows the group.  Movies' categories the same.
-  const row2 = await ev(() => Settings.phone.page('look', []).rows.filter((r) => r.label === 'Show a group\'s channels')[0]);
-  ok('Appearance has Show a group\'s channels', !!row2 && /As you move/.test(row2.value), JSON.stringify(row2));
+  const row2 = await ev(() => Settings.phone.page('channels', []).rows.filter((r) => r.label === 'Show a group\'s channels')[0]);
+  ok('Channels and groups has Show a group\'s channels', !!row2 && /As you move/.test(row2.value), JSON.stringify(row2));
   await ev(() => { Store.settings.groupsOnOk = true; });
   if (await ev(() => Views.zone) !== 'groups') await press('left');
   const before = await ev(() => Views.group);
@@ -67,6 +67,14 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('with When you press OK, moving through the groups doesn\'t show them', await ev(() => Views.group) === before && await ev(() => Views.zone) === 'groups', await ev(() => Views.group));
   await press('ok');
   ok('...and OK shows the group', await ev(() => Views.group) !== before && await ev(() => Views.zone) === 'channels');
+  // Issue #586: the group bar with When you press OK: Right names the next group, OK opens it (it played the channel under it).
+  await ev(() => { Store.settings.liveLayout = 'bar'; Views.applyLook(); });
+  const b3 = await ev(() => Views.group), playing0 = await ev(() => Player.playing);
+  await press('right'); await page.waitForTimeout(600);
+  ok('#586: on the bar with When you press OK, Right leaves the channels as they are', await ev(() => Views.group) === b3);
+  await press('ok');
+  ok('#586: ...and OK opens the bar\'s group, not a channel', await ev(() => Views.group) !== b3 && !!(await ev(() => Player.playing)) === !!playing0, await ev(() => Views.group));
+  await ev(() => { Store.settings.liveLayout = 'columns'; Views.applyLook(); });
   await ev(() => { Store.settings.groupsOnOk = false; });
   await press('left'); const b2 = await ev(() => Views.group);   // from the channels, Left goes back to the groups
   await press('down'); await page.waitForTimeout(600);

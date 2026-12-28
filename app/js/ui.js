@@ -307,7 +307,9 @@ var UI = (function () {
      click) change tabs, ▲ ▼ move, OK picks, Back closes.  opts.tab: the tab to open on; else the one holding the
      current row, else the first.  Rows with no tab go in the first.  Fewer than two tabs: one plain list.
      opts.notice: something the TV brings up by itself (a reminder, a close game, a channel slow to start): a small
-     card in the bottom corner over the picture instead of the panel, answered the same way. */
+     card in the bottom corner over the picture instead of the panel, answered the same way.
+     opts.pass: buttons the card doesn't take (['chup', 'chdown']): it closes, opts.onPass(a) runs, and the button
+     goes on to the screen under it, as if the card hadn't been there (D500: CH +/- did nothing over "Still starting"). */
   var mTabs = null;
   /* A menu opened with opts.nest (the player's Options): a menu one of its rows opens (Audio, Subtitles, Quality...)
      goes back to it with Back, on the same tab and row, instead of closing everything.  Kept for a few seconds after
@@ -357,6 +359,7 @@ var UI = (function () {
     modalH = function (a) {
       // Past either end of a menu: round to the other end (one press, not while the arrow is held).
       var at = rows.indexOf(mSel);
+      if (opts && opts.pass && opts.pass.indexOf(a) >= 0) { close(); if (opts.onPass) opts.onPass(a); dispatch(a, null); return true; }
       if (a === 'up') { if (at > 0) { mSel = rows[at - 1]; drawMenu(); } else if (rows.length > 2 && !repeating) { mSel = rows[rows.length - 1]; drawMenu(); } }
       else if (a === 'down') { if (at < rows.length - 1) { mSel = rows[at + 1]; drawMenu(); } else if (rows.length > 2 && !repeating) { mSel = rows[0]; drawMenu(); } }
       // A row with a value to change (a form: recrules.js): Left and Right step it, Channel up and down by more.

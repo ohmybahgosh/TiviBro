@@ -729,7 +729,9 @@ var Views = (function () {
     Log.info('player', 'Still starting after ' + Math.round(s.ms / 1000) + 's: ' + seen + (s.tried.length ? '  tried ' + s.tried.join(', ') : ''));
     slowOpen = c;
     items.forEach(function (it) { var a = it.action; it.action = function () { slowOpen = null; a(); }; });
-    UI.menu(I18n.t('Still starting: {x}', { x: L.name(c) }), items, function () { slowOpen = null; slowAt.next = Date.now() + 60000; }, { sub: sub, notice: true });
+    // CH +/- go past the card to the next channel, as they would without it (D500).
+    UI.menu(I18n.t('Still starting: {x}', { x: L.name(c) }), items, function () { slowOpen = null; slowAt.next = Date.now() + 60000; },
+      { sub: sub, notice: true, pass: ['chup', 'chdown'], onPass: function () { slowOpen = null; slowAt.next = Date.now() + 60000; } });
   }
   function heartbeat() {
     var now = Date.now();
@@ -955,6 +957,17 @@ var Views = (function () {
     UI.menu('Show in Recent', RECENT_MODES.map(function (m) { return { label: m[1], sub: L.recentMode === m[0] ? 'on' : m[0] === 'most' ? 'by time watched this week' : '', action: function () { setRecentMode(m[0]); } }; }));
   }
   function barStep(dir) { groupsVL.move(dir, true); drawBar(); }
+  /* OK with the group bar on a group that isn't open yet (Groups open "When you press OK", or before the wait has
+     passed) opens that group instead of playing the channel under it (issue #586: with Groups open on OK, the bar's
+     groups could never be opened).  true when it did. */
+  function barOpens() {
+    var g = barOn() ? groupsVL.current() : null;
+    if (!g || g.head || g.id === curGroup) return false;
+    groupDeb.cancel();
+    var go = function () { showGroup(g.id); Store.edits.lastGroup = g.id; Store.saveEdits(); drawBar(); };
+    if (groupLocked(g)) Parental.gate('channels', { k: '', g: g.id }, go); else go();
+    return true;
+  }
   /* The layout from the setting, on start and when it changes: the channel rows' height (app.css's --row for the
      bar) and the preview's place follow, and the focus leaves the hidden group column. */
   function liveLayout() {
@@ -1392,6 +1405,7 @@ var Views = (function () {
     else if (a === 'right' && pageLR()) chansVL.page(1);
     else if (a === 'ok') {
       previewDeb.cancel();
+      if (barOpens()) return true;
       var c = chansVL.current();
       if (!c) return true;
       /* Settings > Appearance > OK on a channel in the Channels screen (discussion #230): "Preview first" plays it in
