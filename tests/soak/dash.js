@@ -46,6 +46,8 @@ function make(dir, enc) {
     // its keys to a plain GET, as base64 of the key set.
     if (/^\/ckhex/.test(req.url) && req.method === 'POST') { licAsked++; req.resume(); res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }); return res.end('0123456789abcdef0123456789abcdef:fedcba9876543210fedcba9876543210'); }
     if (/^\/ckget/.test(req.url)) { req.resume(); if (req.method !== 'GET') { res.writeHead(405, { 'Access-Control-Allow-Origin': '*' }); return res.end(); } getAsked++; res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end(Buffer.from(JSON.stringify({ keys: [{ kty: 'oct', kid: 'ASNFZ4mrze8BI0VniavN7w', k: '_ty6mHZUMhD-3LqYdlQyEA' }] })).toString('base64')); }
+    // A provider refusing the manifest (an expired __hdnea__ token, issue #594).
+    if (/^\/refused/.test(req.url)) { res.writeHead(403); return res.end(); }
     const f = path.join(tmp, decodeURIComponent(req.url.split('?')[0]).replace(/\.\./g, ''));
     if (/\.mpd$/.test(f)) seenUA = req.headers['user-agent'] || '';
     if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -147,6 +149,12 @@ function make(dir, enc) {
     await page.waitForTimeout(4000);
     const n = await ev(() => ({ state: Player.state, err: window.__perr }));
     ok('a licence it can\'t read: says the channel is protected', /protected \(ClearKey\)/.test(JSON.stringify(n)), JSON.stringify(n));
+    // Issue #594: the helper's 127.0.0.1 in dash.js's message was the "error 127" said for a provider's 403.
+    await ev(() => { window.__perr = ''; });
+    await ev((u) => Player.play({ k: 'dash5', n: 'DASH Refused', url: u, dash: 1 }), BASE + '/refused/stream.mpd');
+    await page.waitForFunction(() => window.__perr, null, { timeout: 90000 }).catch(() => {});
+    const r = await ev(() => window.__perr);
+    ok('#594: a refused manifest says the provider\'s 403, not "127"', /403/.test(r) && !/127/.test(r), r);
   } catch (e) { ok('harness: ' + e.message, false); }
   ok('no page errors', !errs.length, errs.join(' | '));
   await b.close(); srv.close();

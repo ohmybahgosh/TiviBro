@@ -667,8 +667,11 @@ var Player = (function () {
           var er = ev && ev.error || {}, code = +er.code || 0, msg = er.message || 'DASH error';
           var drmErr = code >= 100 && code < 120 || /key|licen|drm|protect|mediakey/i.test(msg);
           if (drmErr) return ckFetch(function (again) { if (!again && !dead) fail('media', 'the ' + (drm ? drm.type : 'DRM') + ' licence was not accepted (' + msg + ')', false, false, 0); });
-          var http = (/(\d{3})/.exec(msg) || [])[1];
-          fail(code >= 10 && code < 40 ? 'net' : 'media', msg, false, false, http ? +http : 0);
+          /* The answer's status from dash.js's own request (its "<link> is not available" carries no number), else a
+             three-digit number in the words with links taken out: the helper's 127.0.0.1 in the link was read as
+             "error 127" for a provider answering 403 (issue #594). */
+          var resp = er.data && er.data.response, http = resp && +resp.status >= 100 ? +resp.status : +((/\b([1-5]\d\d)\b/.exec(msg.replace(/\S+:\/\/\S+/g, ' ')) || [])[1] || 0);
+          fail(code >= 10 && code < 40 ? 'net' : 'media', msg, false, false, http);
         });
         pl.on(E.STREAM_INITIALIZED, function () { if (st) st.gotInfo = true; tracks(); });
         pl.initialize(video, Net.active ? Net.wrap(url, pw) : url, true);

@@ -179,6 +179,15 @@ var PlShape = (function () {
     var ref = pr['http-referrer'] || pr['http-referer'];
     if (ref && /^https?:\/\//i.test(ref) && !(ch.hdr && ch.hdr.Referer)) (ch.hdr || (ch.hdr = {})).Referer = ref.slice(0, 500);
   }
+  /* A channel's days of catch-up from its #EXTINF attributes, else the playlist's own (the #EXTM3U line): any of
+     catchup / catchup-type, catchup-days, tvg-rec or timeshift says it has some (3 days when no number is given).
+     "catchup-days" or "timeshift" alone count too (issue #592: an app that played the archive read those). */
+  function archDays(a, top) {
+    var days = +a['catchup-days'] || +a['tvg-rec'] || +a['timeshift'];
+    if (a['catchup'] || a['catchup-type'] || days) return days || +top['catchup-days'] || +top['tvg-rec'] || +top['timeshift'] || 3;
+    if (top['catchup'] || top['catchup-type']) return +top['catchup-days'] || +top['tvg-rec'] || +top['timeshift'] || 3;
+    return 0;
+  }
   /* Reads an M3U playlist into groups and channels (name, logo, guide id, group, catch-up, user agent, DRM keys), and
      its movies and shows when opts.vod asks.  Also the guide address in its first line. */
   function parseM3U(text, opts) {
@@ -187,6 +196,11 @@ var PlShape = (function () {
     var nl0 = text.indexOf('\n'), head = nl0 < 0 ? text : text.slice(0, nl0);
     var m = head.match(/(?:url-tvg|x-tvg-url)="([^"]+)"/);
     if (m) epgUrl = m[1].split(',')[0];
+    /* Catch-up said once for the whole list, in the #EXTM3U line (catchup="shift" catchup-days="7", as many Russian
+       and Ukrainian providers write it, issue #592): every channel has it unless its own line says otherwise. */
+    var top = {}, ta;
+    ATTR.lastIndex = 0;
+    while ((ta = ATTR.exec(head))) top[ta[1].toLowerCase()] = ta[2];
     var liveOnly = !lib && count(text, '#EXTINF') > BIG, skipped = 0, props = {};
     for (var pos = 0, len = text.length; pos < len;) {
       var nl = text.indexOf('\n', pos);
@@ -232,8 +246,8 @@ var PlShape = (function () {
           k: key, id: key, n: cur.name || cur.attrs['tvg-name'] || 'Channel', g: gid,
           logo: cur.attrs['tvg-logo'] || '', num: +cur.attrs['tvg-chno'] || 0,
           epg: cur.attrs['tvg-id'] || '', url: url,
-          arch: cur.attrs['catchup'] || cur.attrs['catchup-type'] || cur.attrs['tvg-rec'] ? (+cur.attrs['catchup-days'] || +cur.attrs['tvg-rec'] || 3) : 0,
-          cu: cur.attrs['catchup'] || cur.attrs['catchup-type'] || '', cus: cur.attrs['catchup-source'] || ''
+          arch: archDays(cur.attrs, top),
+          cu: cur.attrs['catchup'] || cur.attrs['catchup-type'] || top['catchup'] || top['catchup-type'] || '', cus: cur.attrs['catchup-source'] || top['catchup-source'] || ''
         };
         if (opt && opt.ua) ch.ua = opt.ua;
         if (opt && opt.hdr) ch.hdr = opt.hdr;
