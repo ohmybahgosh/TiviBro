@@ -970,8 +970,11 @@ var Views = (function () {
   }
   /* The layout from the setting, on start and when it changes: the channel rows' height (app.css's --row for the
      bar) and the preview's place follow, and the focus leaves the hidden group column. */
+  /* Guide row size Biggest makes the channel lists' rows taller too, for their bigger logos (app.css body.gr-xl .row
+     .logo; D248: the guide's logos grew and the Channel list's didn't). */
+  function bigRows() { return guideRowSize() === 'xl' ? 24 : 0; }
   function liveLayout() {
-    var on = barOn(), v = $('viewLive'), rh = Math.round((on ? 84 : 76) * textScale());   // rows grow with the text size
+    var on = barOn(), v = $('viewLive'), rh = Math.round((on ? 84 : 76) * textScale()) + bigRows();   // rows grow with the text size
     overlayRows();
     if (v.classList.contains('bar') === on && chansVL.rowH === rh) return;
     v.classList.toggle('bar', on);
@@ -983,7 +986,7 @@ var Views = (function () {
   /* The channel list over fullscreen video (OK in fullscreen, issue #368): its rows grow with the text size like the
      Channels screen's, so bigger names and programme lines don't overlap. */
   function overlayRows() {
-    var rh = Math.round(76 * textScale());
+    var rh = Math.round(76 * textScale()) + bigRows();
     if (!ovVL || ovVL.rowH === rh) return;
     $('ovList').style.setProperty('--row', rh + 'px');
     ovVL.rowH = rh; ovVL.fit(); ovVL.top = -1; ovVL.ensure(true); ovVL.draw(true);
