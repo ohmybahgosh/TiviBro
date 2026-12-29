@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] The log names the TV's language correctly**: a TV set to Portuguese (Brazil) logged "not in TiviBro yet" though TiviBro showed Portuguese.  Close languages now say which one TiviBro shows (Serbian: Croatian).
+
 
 ## 0.6.0 (alpha 385, 2026-12-28)
 

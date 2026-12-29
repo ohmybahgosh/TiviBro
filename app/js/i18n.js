@@ -332,7 +332,9 @@ var I18n = (function () {
         var ui = j && j.settings && j.settings.localeInfo && j.settings.localeInfo.locales && j.settings.localeInfo.locales.UI;
         if (!ui || ui === tv) return;
         tv = ui;
-        if (typeof Log !== 'undefined') Log.info('lang', 'The TV\'s menu language is ' + ui + (has(base(ui)) ? '' : ' (not in TiviBro yet: English)'));
+        // Said the way the language is picked (codeOf): "pt-BR" is Brazil's Portuguese, "sr" reads Croatian.
+        var got = codeOf(ui);
+        if (typeof Log !== 'undefined') Log.info('lang', 'The TV\'s menu language is ' + ui + (has(got) ? (got === ui ? '' : ' (TiviBro: ' + name(got) + ')') : ' (not in TiviBro yet: English)'));
         changed();
       };
       b.call('luna://com.webos.settingsservice/getSystemSettings', JSON.stringify({ keys: ['localeInfo'], subscribe: true }));

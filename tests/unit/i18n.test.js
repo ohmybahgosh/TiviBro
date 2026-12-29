@@ -180,5 +180,20 @@ ok('Arabic reads right to left, the rest left to right', I.rtl('ar') && I.rtl('a
   const was = fs.readFileSync(path.join(__dirname, '../../i18n/langs.json'), 'utf8');
   ok('i18n-add-lang.js writes langs.json back whole', LANGS.fileText(JSON.parse(was)) === was);
 }
+// The log line for the TV menu's language says it the way the language is picked (issue #597: "pt-BR (not in TiviBro yet)").
+{
+  const said = (ui) => {
+    const lines = [];
+    function PalmServiceBridge() { const me = this; this.call = () => me.onservicecallback(JSON.stringify({ settings: { localeInfo: { locales: { UI: ui } } } })); }
+    const I2 = load({ language: 'en-US', languages: ['en-US'] }, {}, { PalmServiceBridge, Log: { info: (k, m) => lines.push(m) } });
+    I2.askTV();
+    return lines.join(' | ');
+  };
+  ok('#597: pt-BR is TiviBro\'s own', /is pt-BR$/.test(said('pt-BR')), said('pt-BR'));
+  ok('#597: pt-PT too', /is pt-PT$/.test(said('pt-PT')), said('pt-PT'));
+  ok('#597: es-MX reads Spanish', /es-MX \(TiviBro: Español\)/.test(said('es-MX')), said('es-MX'));
+  ok('#597: Serbian reads Croatian', /sr-RS \(TiviBro: Hrvatski\)/.test(said('sr-RS')), said('sr-RS'));
+  ok('#597: a language TiviBro lacks still says so', /ja-JP \(not in TiviBro yet/.test(said('ja-JP')), said('ja-JP'));
+}
 console.log(fails ? fails + ' failures' : 'all language checks passed');
 process.exit(fails ? 1 : 0);
