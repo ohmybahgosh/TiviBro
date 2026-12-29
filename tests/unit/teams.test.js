@@ -405,6 +405,33 @@ Teams.follow('ncaab:msu', false);
   ok('soccer: one club with its competition', so('Premier League: Arsenal') === ars, so('Premier League: Arsenal'));
   ok('soccer: one club alone is nothing (Arsenal the documentary)', so('Arsenal: A Season') === '');
   ok('soccer: a full name alone is nothing either', so('Manchester United: The Treble') === '');
+  // Event channels use both the broadcast and ESPN codes for the Manchester clubs.
+  const united = 'soccer:360', city = 'soccer:382', bayern = 'soccer:132';
+  const event = (title, ctx) => ids(Teams.named(title, ctx || '', all, true));
+  ok('EPL: MUN is Manchester United, not Bayern', event('EPL: ARS v MUN') === [ars, united].join(','));
+  ok('the league in the channel settles both Manchester codes', event('MCI vs. MUN', 'Premier League') === [united, city].join(','));
+  ok('the ESPN codes still work', event('EPL: MAN @ MNC') === [united, city].join(','));
+  ok('Bundesliga: MUN is Bayern', event('Bundesliga: MUN v DOR') === 'soccer:124,' + bayern);
+  ok('BRE means Brentford in the Premier League', event('BRE v ARS', 'EPL') === 'soccer:337,' + ars);
+  ok('BRE means Brest in Ligue 1', event('BRE v PSG', 'Ligue 1') === 'soccer:160,soccer:6997');
+  ok('Serie A: only Parma and Monza, not Paris, Monaco or Paraguay', event('Serie A: PAR v MON') === 'soccer:115,soccer:4007');
+  ok('a European cup does not settle MUN', event('UCL: ARS v MUN') === ars && !Teams.isGame('UCL: ARS v MUN'));
+  ok('a European cup still allows clubs from different leagues', event('UCL: ARS v RMA', 'Premier League') === [ars, rma].sort().join(','));
+  ok('ESP is Espanyol in a club cup and Spain at the World Cup', event('Champions League: ARS v ESP') === [ars, 'soccer:88'].sort().join(',') &&
+    event('World Cup: ESP v FRA') === so('World Cup: Spain v France'));
+  ok('no club codes without a soccer word, outside the fixture or in ordinary guide titles',
+    event('ARS v MUN') === '' && event('EPL: ARS v MCI (MUN)') === [ars, city].join(',') && so('EPL: ARS v MUN') === '');
+  ok('club codes keep the filters for other sports, youth sides and highlights',
+    !Teams.isGame('EPL: MCI v MUN', 'Basketball') && !Teams.isGame('EPL U21: MCI v MUN') && !Teams.isGame('EPL Highlights: MCI v MUN'));
+  const channel = ch('EPL 01: MUN v ARS @ ' + hm(NOW + H), 'g5');
+  const wasGroup = Store.settings.teamsGroup; Store.settings.teamsGroup = true;
+  chans.push(channel);
+  Teams.follow(united, true); Teams.follow(bayern, true);
+  const fixtures = Teams.games().filter(g => g.c === channel);
+  ok('the Premier League event appears for United only', fixtures.length === 1 && fixtures[0].team.id === united);
+  Teams.list();
+  ok('the guide keeps United first', fixtures.length && Teams.gameTitle(channel, fixtures[0].p).t === 'Manchester United vs Arsenal');
+  Teams.follow(united, false); Teams.follow(bayern, false); chans.pop(); Store.settings.teamsGroup = wasGroup; Teams.dirty();
   ok('soccer: a European guide\'s words', so('DIRECTO Jornada 16: Espanyol - Celta') !== '' && /,/.test(so('DIRECTO Jornada 16: Espanyol - Celta')), so('DIRECTO Jornada 16: Espanyol - Celta'));
   ok('soccer: German names and accents', so('Fußball: FC Bayern München gegen Borussia Dortmund').split(',').length === 2, so('Fußball: FC Bayern München gegen Borussia Dortmund'));
   ok('soccer: not EuroLeague basketball', so('Real Madrid vs Barcelona', 'EuroLeague Basketball') === '' && so('Real Madrid - Barcelona') === [rma, bar].sort().join(','), so('Real Madrid vs Barcelona', 'EuroLeague Basketball'));

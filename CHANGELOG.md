@@ -5,6 +5,7 @@
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
 - **[All] My teams finds both sides when one country's name is part of the other's.**  The guide now picks up Guinea in Guinea-Bissau v Guinea and Congo in Congo DR v Congo.
+- **[All] My teams is less likely to mix up soccer clubs that share an abbreviation**. Example: MUN now means Manchester United in the Premier League and Bayern Munich in the Bundesliga.
 
 ## 0.6.0 (alpha 387, 2026-12-29)
 
