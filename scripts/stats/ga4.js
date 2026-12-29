@@ -9,11 +9,11 @@ const crypto = require('crypto');
 const SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 
-// An access token for the service account (one hour), from Google's token endpoint with a signed JWT.
-async function token(sa) {
+// An access token for the service account (one hour), from Google's token endpoint with a signed JWT.  scope: GA4's by default.
+async function token(sa, scope) {
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claim = b64u(JSON.stringify({ iss: sa.client_email, scope: SCOPE, aud: sa.token_uri || 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+  const claim = b64u(JSON.stringify({ iss: sa.client_email, scope: scope || SCOPE, aud: sa.token_uri || 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
   const sig = b64u(crypto.createSign('RSA-SHA256').update(head + '.' + claim).sign(sa.private_key));
   const r = await fetch(sa.token_uri || 'https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

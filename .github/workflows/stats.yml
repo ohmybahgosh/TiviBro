@@ -25,4 +25,6 @@ jobs:
           TB_STATS_KEY: ${{ secrets.TB_STATS_KEY }}
           # The Play upload service account, also a Viewer on the GA4 property (read-only).
           GA_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          # Play's report bucket (Play Console > Download reports > Statistics > Copy Cloud Storage URI, without gs://).
+          PLAY_BUCKET: ${{ vars.PLAY_BUCKET }}
         run: node scripts/stats/collect.js

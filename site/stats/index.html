@@ -103,7 +103,7 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
 <header class="top"><div class="bar"><div class="brand"><img src="/img/wordmark.png" alt="tiviBro"><span class="tag">Stats</span></div><span class="sp"></span>
 <div class="seg" id="range" role="group" aria-label="Range"><button data-d="7">7d</button><button data-d="30">30d</button><button data-d="90">90d</button><button data-d="0">All</button></div>
 <button class="ibtn" id="reload" title="Load again" aria-label="Load again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
-<nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#versions">Versions</a><a href="#site">Website</a><a href="#github">GitHub</a></nav></header>
+<nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#yesterday">Yesterday</a><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#versions">Versions</a><a href="#play">Google Play</a><a href="#site">Website</a><a href="#github">GitHub</a></nav></header>
 <main id="main"><div class="skel" style="height:200px"></div><div class="skel"></div><div class="skel"></div></main>
 <script>
 /* tivibro.app/stats: TiviBro's numbers, private to whoever has the key.
@@ -206,6 +206,10 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
       (s.github.clones || []).forEach(function (v) { clones[d10(v.timestamp)] = v; });
       if (s.github.ga) { gaLast = s.github.ga; (s.github.ga.daily || []).forEach(function (g) { ga[g.date] = g; }); }
     });
+    // Google Play's days (scripts/stats/play.js): each date from the newest snapshot that has it; Play is 2 or 3 days late.
+    var play = {}, playLast = null;
+    snaps.forEach(function (s) { if (s.github.play) { playLast = s.github.play; (s.github.play.daily || []).forEach(function (p) { play[p.date] = p; }); } });
+    var playErr = last && !last.play ? last.playError || '' : '';
     // Downloads: totals from the newest snapshot; new ones per day from the change between snapshots.
     function dl(g) {
       var t = { tv: 0, box: 0, phone: 0, other: 0 };
@@ -218,7 +222,7 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
     var cum = function (dates) { var out = {}; (dates || []).map(d10).sort().forEach(function (x, i) { out[x] = i + 1; }); return out; };
     var stars = cum(last && last.stars), forks = cum(last && last.forks);
     snaps.forEach(function (s) { var r = s.github.repo || {}; if (r.stars != null) stars[s.date] = Math.max(stars[s.date] || 0, r.stars); if (r.forks != null) forks[s.date] = Math.max(forks[s.date] || 0, r.forks); });
-    return { days: days, tv: tv, last: last, at: last && last.at, views: views, clones: clones, ga: ga, gaLast: gaLast, dl: dl, dlNow: dl(last), dlDaily: dlDaily, stars: stars, forks: forks,
+    return { days: days, tv: tv, last: last, at: last && last.at, play: play, playLast: playLast, playErr: playErr, views: views, clones: clones, ga: ga, gaLast: gaLast, dl: dl, dlNow: dl(last), dlDaily: dlDaily, stars: stars, forks: forks,
       releases: (last && last.releases || []).filter(function (r) { return /alpha\.\d+/.test(r.tag); }) };
   }
 
@@ -248,7 +252,7 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
     // before that only LG TVs counted themselves, so the rest are TVs.  A reinstall counts again, so this is installs, not unique devices.
     var allInst = tot(M.tv, 'install'), boxInst = M.tv.reduce(function (a, d) { var p = d.platInstall || {}; return a + (p.android || 0) + (p.fire || 0); }, 0);
     var prevN = function (f) { return before.length === n ? tot(before, f) : null; };
-    var h = todayPart(now, y) +
+    var h = todayPart(now, y) + dayPart(y, done[done.length - 2], done[done.length - 8]) +
       sec('overview', 'Overview', range ? 'last ' + lab + ', complete days' : 'since ' + (dates[0] || 'now') + ', complete days') +
       '<div class="grp">Use</div><div class="kpis">' +
       kpi('Yesterday', fmt(y.active), delta(y.active, (done[done.length - 8] || {}).active, 'vs a week before'), done.slice(-30).map(function (d) { return d.active; }), '#3ddc97') +
@@ -295,6 +299,9 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
       box('Versions yesterday', 'TVs and boxes', bars(sorted(y.versions || {}).slice(0, 12).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w4') +
       box('How fast they update', 'share on that release or newer, days after it came out', uptake(), 'w12') +
       '</div></section>';
+
+    // Google Play: the phone app and the Android TV app (one package), as Play's own reports count them.
+    h += playPart(win, lab, T);
 
     // Website (GA4)
     h += sec('site', 'Website', 'tivibro.app, Google Analytics') + '<p class="lead">Only visitors who chose Allow on the cookie banner are counted, so the real numbers are higher.</p>';
@@ -373,6 +380,11 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
     });
     vsets.push(bar('Not an alpha', win.map(function (d) { return share(d, function (x) { return Object.keys(x.versions).reduce(function (a, v) { return a + (alphaOf(v) && newestOn(d.date) ? 0 : x.versions[v]); }, 0); }); }), '#2d3760'));
     mk('cVers', 'bar', labels, vsets, { stack: true, pct: true });
+    if (M.playLast) {
+      var pd = Object.keys(M.play).sort(), pdn = pd.slice(-(range || pd.length));
+      mk('cPlay', 'bar', pdn.map(short), [bar('Installs', pdn.map(function (d) { return M.play[d].installs; }), '#5b8cff'), bar('Uninstalls', pdn.map(function (d) { return -(M.play[d].uninstalls || 0); }), '#ff6b8a')], { stack: true });
+      mk('cPlayAct', 'line', pdn.map(short), [line('Devices with it installed', pdn.map(function (d) { return M.play[d].active; }), '#3ddc97', true)]);
+    }
     if (g) {
       var gd = Object.keys(M.ga).sort().filter(inRange);
       mk('cGa', 'line', gd.map(short), [line('Visitors', gd.map(function (d) { return M.ga[d].activeUsers; }), '#8b5cf6', true), line('Sessions', gd.map(function (d) { return M.ga[d].sessions; }), '#33e1ff')]);
@@ -434,6 +446,52 @@ details.about summary{cursor:pointer;color:var(--mute);font-weight:650}
       box('Countries today', t.cc ? fmt(Object.keys(t.cc).filter(function (k) { return k !== '?'; }).length) + ' with a TV or box' : '', bars(sorted(t.cc || {}).slice(0, 12).map(function (r) { return [country(r[0]), r[1]]; }), true), 'w6') +
       '</div></section>';
     function mini(k, v, sub) { return '<div><span>' + k + '</span><b>' + v + '</b><i title="' + esc(sub) + '">' + esc(sub) + '</i></div>'; }
+  }
+  /* Yesterday (Eastern): the last whole day, beside the day before it (and the same day a week before for the
+     devices), with its versions and countries, so a day can be read at a glance without the charts. */
+  function dayPart(y, d0, w0) {
+    if (!y || !y.date) return '';
+    var p = y.plat || {}, pi = y.platInstall || {}, boxes = (p.android || 0) + (p.fire || 0), p0 = d0 && d0.plat || {};
+    var long = new Date(y.date + 'T12:00:00Z').toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    var was = function (v) { return d0 ? 'day before ' + fmt(v) : ''; };
+    return sec('yesterday', 'Yesterday', long + ', a whole day Eastern') +
+      '<div class="hero"><div class="k">TVs and boxes running TiviBro</div><div class="big">' + fmt(y.active) + (d0 ? '<small>' + fmt(d0.active) + ' the day before</small>' : '') + '</div>' +
+      '<div class="cap" style="margin-top:8px"><span>' + delta(y.active, d0 && d0.active, 'vs the day before').replace('</span><i>', '</span> <i>') + '</span><span>' + delta(y.active, w0 && w0.active, 'vs a week before').replace('</span><i>', '</span> <i>') + '</span></div>' +
+      '<div class="mini">' +
+      mini('LG TVs', y.plat ? fmt(p.webos || 0) : '–', y.plat ? was(p0.webos || 0) : 'counted by kind from Dec 2026') +
+      mini('Boxes', y.plat ? fmt(boxes) : '–', fmt(p.android || 0) + ' Android TV, ' + fmt(p.fire || 0) + ' Fire') +
+      mini('Installs', fmt(y.install), (pi.android || pi.fire ? fmt((pi.android || 0) + (pi.fire || 0)) + ' on boxes, ' : '') + was(d0 && d0.install)) +
+      mini('Updates', fmt(y.update), was(d0 && d0.update)) +
+      '</div></div><div class="grid" style="margin-top:12px">' +
+      box('Versions yesterday', '', bars(sorted(y.versions || {}).slice(0, 10).map(function (r) { return [r[0].replace(/^0\.6\.0-/, ''), r[1]]; }), true), 'w6') +
+      box('Countries yesterday', y.cc ? fmt(Object.keys(y.cc).filter(function (k) { return k !== '?'; }).length) + ' with a TV or box' : '', bars(sorted(y.cc || {}).slice(0, 12).map(function (r) { return [country(r[0]), r[1]]; }), true), 'w6') +
+      '</div></section>';
+  }
+  function mini(k, v, sub) { return '<div><span>' + k + '</span><b>' + v + '</b><i title="' + esc(sub) + '">' + esc(sub) + '</i></div>'; }
+  /* Google Play (scripts/stats/play.js): the phone app and the Android TV app together, as Play counts them.  Play's
+     days come in two or three days late, so the range ends at its newest day. */
+  function playPart(win, lab, T) {
+    var h = sec('play', 'Google Play', 'phone app and Android TV app, from Play\'s reports');
+    var pl = M.playLast;
+    if (!pl) return h + '<div class="empty">' + (M.playErr ? 'Play\'s reports could not be read: ' + esc(M.playErr) : 'Google Play\'s numbers arrive with the daily Stats run once its report bucket is set (repo variable PLAY_BUCKET).') + '</div></section>';
+    var pd = Object.keys(M.play).sort(), end = pd[pd.length - 1], n = range || pd.length;
+    var rows = pd.slice(-n).map(function (d) { return M.play[d]; }), prev = pd.slice(-2 * n, -n).map(function (d) { return M.play[d]; });
+    var tot = function (r, f) { return r.reduce(function (a, d) { return a + (d[f] || 0); }, 0); };
+    var lastD = M.play[end] || {}, wk = M.play[pd[pd.length - 8]] || null;
+    var rated = rows.filter(function (d) { return d.ratingAll; }), rating = rated.length ? rated[rated.length - 1].ratingAll : null;
+    h += '<div class="kpis">' +
+      kpi('Installed on', fmt(lastD.active), delta(lastD.active, wk && wk.active, 'devices, vs a week before'), rows.map(function (d) { return d.active; }), '#3ddc97') +
+      kpi('Installs', fmt(tot(rows, 'installs')), delta(tot(rows, 'installs'), prev.length === rows.length ? tot(prev, 'installs') : null, 'people, vs the ' + lab + ' before'), rows.map(function (d) { return d.installs; }), '#5b8cff') +
+      kpi('Uninstalls', fmt(tot(rows, 'uninstalls')), '<i>people, ' + lab + '</i>', rows.map(function (d) { return d.uninstalls; }), '#ff6b8a') +
+      kpi('Updates', fmt(tot(rows, 'updates')), '<i>devices, ' + lab + '</i>', rows.map(function (d) { return d.updates; }), '#33e1ff') +
+      kpi('Crashes and ANRs', fmt(tot(rows, 'crashes')) + ' / ' + fmt(tot(rows, 'anrs')), '<i>' + lab + '</i>', null) +
+      kpi('Rating', rating ? (+rating).toFixed(2) + ' ★' : '–', '<i>' + (rating ? 'all time average' : 'not enough ratings yet') + '</i>', null) +
+      '</div><div class="grid" style="margin-top:12px">' +
+      box('Installs and uninstalls', 'per day, through ' + end, '<div class="cv"><canvas id="cPlay"></canvas></div>', 'w8') +
+      box('Countries', 'devices with it installed on ' + (pl.newest || end), bars((pl.countries || []).filter(function (c) { return c.active; }).slice(0, 12).map(function (c) { return [country(c.cc === '?' ? '' : c.cc), c.active]; }), true), 'w4') +
+      box('Installed on', 'devices per day', '<div class="cv"><canvas id="cPlayAct"></canvas></div>', 'w12') +
+      '</div></section>';
+    return h;
   }
   function delta(a, b, what) {
     if (b == null || !isFinite(b)) return '<i>' + (what || '') + '</i>';

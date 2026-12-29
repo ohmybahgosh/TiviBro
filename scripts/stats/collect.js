@@ -5,6 +5,7 @@
      TB_STATS_KEY    the relay's stats key;  STATS_URL  the relay (default below)
      GA_CREDENTIALS  a service account's JSON key with Viewer access to the GA4 property (GA_PROPERTY, default below);
                      tivibro.app's visits come along when it is set (scripts/stats/ga4.js)
+     PLAY_BUCKET     Play's report bucket (pubsite_prod_rev_...): Google Play's installs come along (scripts/stats/play.js)
      node scripts/stats/collect.js [--dry]     --dry prints instead of sending */
 'use strict';
 const REPO = process.env.REPO || 'ohmybahgosh/TiviBro';
@@ -60,9 +61,16 @@ async function all(path, token, accept) {
     try { out.ga = await require('./ga4.js').collect(process.env.GA_CREDENTIALS, process.env.GA_PROPERTY || '561631629'); }
     catch (e) { out.gaError = String(e.message || e).slice(0, 300); }
   }
+  /* Google Play's installs, uninstalls, crashes and ratings (scripts/stats/play.js), when the bucket is named
+     (repo variable PLAY_BUCKET).  The same service account reads them. */
+  if (process.env.GA_CREDENTIALS && process.env.PLAY_BUCKET) {
+    try { out.play = await require('./play.js').collect(process.env.GA_CREDENTIALS, process.env.PLAY_BUCKET, process.env.PLAY_PACKAGE || 'app.tivibro.phone'); }
+    catch (e) { out.playError = String(e.message || e).slice(0, 300); }
+  }
   const summary = `${out.date}: ${out.repo.stars} stars, ${out.repo.forks} forks, ${out.releases.length} releases, ` +
     (out.views ? `${out.views.reduce((a, v) => a + v.count, 0)} views and ${out.clones.reduce((a, v) => a + v.count, 0)} clones in 14 days` : 'no traffic (' + out.trafficError + ')') +
-    (out.ga ? ', ' + (out.ga.totals.activeUsers || 0) + ' site visitors in 28 days' : out.gaError ? ', no GA4 (' + out.gaError + ')' : '');
+    (out.ga ? ', ' + (out.ga.totals.activeUsers || 0) + ' site visitors in 28 days' : out.gaError ? ', no GA4 (' + out.gaError + ')' : '') +
+    (out.play ? ', Play ' + out.play.newest + ': ' + ((out.play.daily[out.play.daily.length - 1] || {}).active || 0) + ' devices' : out.playError ? ', no Play (' + out.playError + ')' : '');
   if (dry) { console.log(JSON.stringify(out, null, 2).slice(0, 3000)); return console.log(summary); }
   const r = await fetch(RELAY + '/stats/github', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Stats-Key': process.env.TB_STATS_KEY || '' }, body: JSON.stringify(out) });
   if (!r.ok) throw new Error('The relay said ' + r.status + ': ' + (await r.text()).slice(0, 200));
