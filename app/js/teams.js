@@ -367,7 +367,7 @@ var Teams = (function () {
       if (hit && x.eid && !soccerOk(x, l, word, n(seen, l), minor, t, c)) hit = 0;
       if (hit) hits.push(x);
     });
-    return nationsApart(hits);
+    return nationsApart(hits, t);
   }
 
   /* Soccer's own rules, on top of the ones above.  A club, even by its full name ("Manchester United" is also a
@@ -381,15 +381,21 @@ var Teams = (function () {
     if (l === 'nations') return !!word.nations && women === !!x.women;
     return !women && (!!word.soccer || named >= 2);
   }
-  /* "Guinea-Bissau v Guinea" names Guinea twice over, and "DR Congo" names Congo: a country whose name is inside
-     another's named there is that other one. */
-  function nationsApart(hits) {
+  /* Mask longer country names before looking for the shorter one on its own.  "Guinea-Bissau v Guinea"
+     names both teams, but "Guinea-Bissau v Equatorial Guinea" doesn't name Guinea separately. */
+  function nationsApart(hits, t) {
     var ns = hits.filter(function (x) { return x.league === 'nations'; });
     if (ns.length < 2) return hits;
     return hits.filter(function (x) {
       if (x.league !== 'nations') return true;
-      var me = norm(x.nicks[0]);
-      return !ns.some(function (y) { return y !== x && y.women === x.women && y.nicks[0].length > x.nicks[0].length && norm(y.nicks[0]).indexOf(me) >= 0; });
+      var me = x.nk[0], rest = t;
+      ns.forEach(function (y) {
+        if (y === x || y.women !== x.women) return;
+        y.full.concat(y.nk).forEach(function (name) {
+          if (name.length > me.length && name.indexOf(me) >= 0) rest = rest.split(name).join(' # ');
+        });
+      });
+      return rest === t || rest.indexOf(me) >= 0;
     });
   }
 
