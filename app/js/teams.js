@@ -193,7 +193,7 @@ var Teams = (function () {
   var LEAGUE_WORDS = { cricket: CRICKET_WORDS, soccer: SOCCER_WORDS, nations: NATION_WORDS, f1: /formula (1|one)|\bf1\b|grand prix/, nfl: /\bnfl\b|sunday ticket|red ?zone/, nba: /\bnba\b|league pass/, nhl: /\bnhl\b|hockey|center ice/, mlb: /\bmlb\b|baseball|extra innings/, wnba: /\bwnba\b/, mls: /\bmls\b|season pass/, ncaaf: CFB, ncaab: CBB };
 
   // "WPG VS CAR", "WPG vs. CAR", "WPG @ CAR": two abbreviations facing each other.
-  var MATCHUP = /\b[A-Z]{2,4}\s+(?:[Vv][Ss]?\.?|AT|at)\s+[A-Z]{2,4}\b|\b[A-Z]{2,4}\s*@\s*[A-Z]{2,4}\b/;
+  var MATCHUP = /\b([A-Z]{2,4})(?:\s+(?:[Vv][Ss]?\.?|AT|at)\s+|\s*@\s*)([A-Z]{2,4})\b/;
   function norm(s) {
     return ' ' + String(s || '').toLowerCase().replace(/[àáâäã]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[ç]/g, 'c')
       .replace(/[íìîï]/g, 'i').replace(/[óòôöõø]/g, 'o').replace(/[úùûü]/g, 'u').replace(/ñ/g, 'n').replace(/[şș]/g, 's').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/&/g, ' and ')
@@ -263,8 +263,28 @@ var Teams = (function () {
      with each programme only to find the few its words had flagged, a second of every look through the guide on
      a TV box.  With ALL it now looks at the flagged teams and those whose abbreviation is in the text, in ALL's
      order. */
-  var BY_ABBR = {};
-  ALL.forEach(function (x, i) { x._i = i; (BY_ABBR[x.abbr] || (BY_ABBR[x.abbr] = [])).push(x); });
+  // Broadcasters also use MUN and MCI for Manchester United and City.  Keep ESPN's MAN and MNC too.
+  var CLUB_CODES = { 'soccer:360': 'MUN', 'soccer:382': 'MCI' }, BY_ABBR = {};
+  ALL.forEach(function (x, i) {
+    x._i = i;
+    (BY_ABBR[x.abbr] || (BY_ABBR[x.abbr] = [])).push(x);
+    var alt = CLUB_CODES[x.id];
+    if (alt && alt !== x.abbr) (BY_ABBR[alt] || (BY_ABBR[alt] = [])).push(x);
+  });
+  // The event title comes before the channel and group.  A European cup has no single domestic league.
+  function clubCompetition(text) {
+    var m = /\b(?:(epl|premier league|la ?liga|serie a|bundesliga|ligue 1|eredivisie|primeira liga|liga portugal|super lig)|champions league|europa league|conference league|ligue des champions|liga de campeones|ucl|uel)\b/.exec(text);
+    if (!m) return '';
+    if (!m[1]) return 'cup';
+    if (m[1] === 'premier league') return 'epl';
+    if (m[1] === 'primeira liga' || m[1] === 'liga portugal') return 'primeira';
+    return m[1].replace(' ', '');
+  }
+  // BRE is Brentford or Brest.  Without a league to tell them apart, leave the club unknown.
+  function clubByCode(code, comp) {
+    var clubs = (BY_ABBR[code] || []).filter(function (x) { return x.league === 'soccer' && (!comp || comp === 'cup' || x.comp === comp); });
+    return clubs.length === 1 ? clubs[0] : null;
+  }
   var flagged = [];
   // A nickname that stands alone in the original text: not "Parkland Rangers".
   function nickAlone(x, text) {
@@ -356,12 +376,21 @@ var Teams = (function () {
     }
     function n(m, l) { return m[l] ? Object.keys(m[l]).length : 0; }
     var up = abbrs ? ' ' + text.replace(/[^A-Za-z0-9]+/g, ' ') + ' ' : '';
+    var pair = abbrs && !minor && MATCHUP.exec(text), comp, left, right;
+    if (pair && word.soccer) {
+      comp = clubCompetition(t + cn);
+      left = clubByCode(pair[1], comp);
+      right = clubByCode(pair[2], comp);
+    }
     teams = teams === ALL ? mayHit(up) : teams;
     teams.forEach(function (x) {
       var l = x.league, hit = (x._full && (!x.schools || x._tag || (n(seen, l) >= 2 && season(l)))) || x._school ||
         (x._nick && (word[l] || n(seen, l) >= 2)) ||
         (x._city && (code[l] || n(seen, l) >= 1) && n(seenCity, l) >= 2);
-      if (!hit && abbrs && !minor && word[l] && up.indexOf(' ' + x.abbr + ' ') >= 0 && MATCHUP.test(text)) hit = 1;
+      if (!hit && pair && word[l]) {
+        if (l === 'soccer') hit = x === left || x === right;
+        else if (l !== 'nations' || !comp) hit = up.indexOf(' ' + x.abbr + ' ') >= 0;
+      }
       // Cricket: only with a cricket word (not rugby's Australia v England), and the women's side only for a women's match.
       if (hit && l === 'cricket' && (!word.cricket || / women /.test(t) !== / women /.test(' ' + x.name.toLowerCase() + ' '))) hit = 0;
       if (hit && x.eid && !soccerOk(x, l, word, n(seen, l), minor, t, c)) hit = 0;
@@ -909,7 +938,9 @@ var Teams = (function () {
      channels use.  canon: channel key -> [{ s0: its own start, s: the game's start, t: the game's title }]. */
   function posIn(x, text) {
     var best = -1;
-    [norm(x.name)].concat(x.full || [], x.schools || [], x.nk || [], [' ' + x.abbr.toLowerCase() + ' ']).forEach(function (w) {
+    var codes = [norm(x.abbr)];
+    if (CLUB_CODES[x.id]) codes.push(norm(CLUB_CODES[x.id]));
+    [norm(x.name)].concat(x.full || [], x.schools || [], x.nk || [], codes).forEach(function (w) {
       var i = text.indexOf(w); if (i >= 0 && (best < 0 || i < best)) best = i;
     });
     return best;
