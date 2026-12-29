@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+
+## 0.6.0 (alpha 386, 2026-12-29)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 386
+
 - **[LG webOS] USB drives and formatting on rooted webOS 26 TVs** (issue #587): webOS 26 refuses the Homebrew Channel's root commands to TiviBro's helper, so the recording agent never started and TiviBro said the TV wasn't rooted.  The app now starts the agent itself when that happens.
 - **[LG webOS] Guides and pictures from more HTTPS servers on webOS 5 and 6** (discussion #500): the helper offered only one kind of key (P-256), so servers using another (epgshare01, epg.pw, TheTVDB, ibb.co) failed with "wrong curve".
 - **[All] The log names the TV's language correctly**: a TV set to Portuguese (Brazil) logged "not in TiviBro yet" though TiviBro showed Portuguese.  Close languages now say which one TiviBro shows (Serbian: Croatian).
