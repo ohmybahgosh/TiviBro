@@ -65,6 +65,12 @@ Pre-release: expect rough edges, and keep a backup before installing.
 - **[All] Coloured icons in Settings, if you like**: **Settings > Appearance > Coloured icons** gives each section's icon a colour of its own again.  Off by default.
 - **[Android TV] Doubling 25 and 30 fps can be turned off**: with frame rate matching on, **Settings > Playback > The box's player > Double 25 and 30 fps** off gives the TV 25 or 30 Hz as the channel is, for TVs that smooth motion themselves.
 - **[All] Cancel on "Exit TiviBro?" gives the screen its buttons back**: asked from the side menu, the arrows went on moving in the closed menu.
+- **[Android TV] TiviBro opens much faster**: your channels are on screen while the rest of TiviBro is still starting, instead of after it.  The arrows work at once; a channel or button you press in that moment is done as soon as it can be.  The first start after an update, and one after TiviBro closed unexpectedly, can still take longer.
+- **[All] Big channel lists are on screen sooner at the start**: the quality tags (FHD, HD) next to names come a moment after the channels, since finding which channels are there more than once meant going through the whole list first.
+- **[All] A small ring by the clock shows that something is still loading**: TiviBro still starting behind your channels on an Android box, the channel list being read again, or programme info on its way.  It isn't there for anything that takes less than a moment.
+- **[All] A channel whose programmes are on their way says "Loading…"** in the guide, instead of "No information" until they came.
+- **[All] The log says how long a start took**: one line with the time to the first screen and what it was spent on, for problem reports.
+- **[All] "Press Back again to exit" only shows when Back has nowhere else to go**: on the home screen's menu bar, and on the first screen.  It also came on the way there, up to three times, and when **◀** opened the menu.
 
 ## 0.6.0 (alpha 382, 2026-12-27)
 

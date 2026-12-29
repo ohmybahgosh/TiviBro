@@ -401,16 +401,20 @@ var Epg = (function () {
     clearTimeout(pauseTimer); pauseTimer = setTimeout(pump, pauseMs + 50);
   }
   function answered() { fails = 0; pauseMs = 0; pausedTill = 0; }
+  var helperAsked = false;
   function pump() {
+    // The helper is still starting (an Android box's first screen): asked once it's there.
+    if (typeof Net !== 'undefined' && Net.starting) { if (!helperAsked) { helperAsked = true; Net.ready(function () { queue.forEach(function (j) { j.t = Date.now(); }); pump(); }); } return; }
     if (Date.now() < pausedTill) return;
     while (inflight < MAX && queue.length && Date.now() >= pausedTill) {
       var job = queue.pop();                        // LIFO: what you are looking at now wins
-      if (Date.now() - job.t > 4000) { var j = cache.get(job.ch.k); if (j && j.pending) cache.delete(job.ch.k); continue; }
+      if (Date.now() - job.t > 4000) { var j = cache.get(job.ch.k); if (j && j.pending) { cache.delete(job.ch.k); setTimeout(emit, 0, job.ch.k); } continue; }       // a row still showing asks again
       inflight++;
       run(job.ch).then(done, done);
     }
+    if (typeof UI !== 'undefined' && UI.loading) UI.loading('guide', inflight > 0);
   }
-  function done() { inflight--; pump(); }
+  function done() { inflight--; pump(); if (!inflight && typeof UI !== 'undefined' && UI.loading) UI.loading('guide', false); }
   function run(ch) {
     var k = ch.k, off = (+PL(ch).epgOffset || 0) * 60000;
     return U.getJSON(Source.shortEpgUrl(ch, 10), 12000).then(function (r) {
@@ -426,7 +430,7 @@ var Epg = (function () {
       cache.set(k, { at: list.length ? Date.now() : Date.now() - TTL + EMPTY_MS, list: untangle(list) });
       if (xmlMode) vote(ch, list);
       emit(k);
-    }).catch(function (e) { failed(e); cache.set(k, { at: Date.now() - TTL + 60000, list: [] }); });
+    }).catch(function (e) { failed(e); cache.set(k, { at: Date.now() - TTL + 60000, list: [] }); emit(k); });
   }
 
   /* A channel's past programmes straight from its provider (issue #260: a guide that only starts at the current time
@@ -488,7 +492,7 @@ var Epg = (function () {
     var k = ch.k, hit = cache.get(k);
     if (hit && !hit.pending && Date.now() - hit.at < TTL) return hit.list;
     ask(ch);
-    return hit ? hit.list : null;
+    return hit && !(hit.pending && !hit.at && Date.now() >= pausedTill) ? hit.list : null;       // asked for and not answered yet: not known, rather than empty
   }
   // The per-channel provider guide for a channel, asked for (once at a time).
   function ask(ch) {
@@ -497,7 +501,7 @@ var Epg = (function () {
     if (hit && Date.now() - hit.at < TTL) { if (xmlMode && hit.list.length) vote(ch, hit.list); return; }
     cache.set(k, { at: hit ? hit.at : 0, list: hit ? hit.list : [], pending: true });
     queue.push({ ch: ch, t: Date.now() });
-    if (queue.length > 60) queue.splice(0, queue.length - 60);
+    if (queue.length > 60) queue.splice(0, queue.length - 60).forEach(function (j) { var h = cache.get(j.ch.k); if (h && h.pending) cache.delete(j.ch.k); });
     pump();
   }
 

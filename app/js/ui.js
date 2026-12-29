@@ -79,9 +79,30 @@ var UI = (function () {
     if (window.requestAnimationFrame) requestAnimationFrame(go); else setTimeout(go, 16);
   }
   var lastKeyTime = 0;
+  /* The buttons while the first screen is up and the network helper still starts (app.js openEarly): the arrows, the page
+     keys and Back work at once; the first other button and all after it wait, in order, and are done when it's there
+     (hold(false)).  A dialog and Who's watching take theirs as always.  hold(false, true) forgets them. */
+  var waiting = null, WAIT_MAX = 8;
+  function hold(on, forget) {
+    if (on) { waiting = []; return; }
+    var l = waiting; waiting = null;
+    if (l && !forget) l.forEach(function (a) { dispatch(a, null); });
+  }
+  function profileAsk() { return typeof Profiles !== 'undefined' && !!Profiles.open; }
+  function waits(a) {
+    if (!waiting || modalH || profileAsk()) return false;
+    // Right in the side menu opens the screen picked, as OK does (views.js tabBar).
+    var moves = /^(up|down|left|right|chup|chdown|back)$/.test(a) && !(a === 'right' && document.body.classList.contains('nav-open'));
+    if (moves && !waiting.length) return false;
+    if (waiting.length < WAIT_MAX) waiting.push(a);
+    return true;
+  }
+  // A click on the screen itself (a pointer remote) isn't a button: left out meanwhile.
+  document.addEventListener('click', function (e) { if (waiting && !modalH && !profileAsk()) { e.preventDefault(); e.stopPropagation(); } }, true);
   /* Sends a remote button to the menu open, else the screen's handler, noting how late the TV handled it (the log's
      "Buttons waited"). */
   function dispatch(a, e) {
+    if (typeof a === 'string' && a && waits(a)) return;
     var h = modalH || handler;
     if (!modalH) nestBack = null;   // a key outside any menu: whatever comes next isn't a nested menu
     if (!h || typeof a !== 'string' || !a) return;
@@ -588,6 +609,24 @@ var UI = (function () {
       var wx = Weather.html('wx-clock'); if (wx) c.insertAdjacentHTML('beforeend', wx);
     }
     c.style.display = Store.settings.showClock ? '' : 'none';
+    if (loadingOn) placeLoading();
+  }
+  /* The small ring by the clock while something for the lists is still coming and nothing else on the screen says so:
+     the network helper starting under a list already shown (app.js), the channels being read again, what's on for the
+     rows showing (epg.js).  what: which of them, on: it began or ended.  Only for one that takes a moment, so it
+     doesn't blink at every quick answer. */
+  var loadingWhat = {}, loadingOn = false, loadingT = 0, LOADING_MS = 500;
+  function placeLoading() {
+    var c = U.$('clock'), w = c.style.display === 'none' ? 0 : c.offsetWidth;
+    U.$('loadRing').style.right = (w ? 56 + w + 16 : 56) + 'px';
+  }
+  function loading(what, on) {
+    if (!!loadingWhat[what] === !!on) return;
+    if (on) loadingWhat[what] = 1; else delete loadingWhat[what];
+    var any = Object.keys(loadingWhat).length > 0;
+    if (!any) { clearTimeout(loadingT); loadingT = 0; if (loadingOn) { loadingOn = false; U.$('loadRing').classList.add('hidden'); } return; }
+    if (loadingOn || loadingT) return;
+    loadingT = setTimeout(function () { loadingT = 0; loadingOn = true; placeLoading(); U.$('loadRing').classList.remove('hidden'); }, LOADING_MS);
   }
   setInterval(clock, 15000); clock();
 
@@ -722,6 +761,8 @@ var UI = (function () {
     get repeating() { return repeating; },     // true while a held arrow is auto-repeating
     get playKey() { return playKey; },
     press: function (a) { dispatch(a, null); },
+    loading: loading,
+    hold: hold, get held() { return waiting ? waiting.length : 0; },
     // A menu that shows live values (Stream info) redraws itself while it is the one open.
     menuOpen: function (title) { return !!modalH && !modal.classList.contains('hidden') && (mTitle._en || mTitle.textContent) === title; },
     redrawMenu: function () { if (modalH) drawMenu(); },

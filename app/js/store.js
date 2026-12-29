@@ -601,7 +601,12 @@ var Store = (function () {
     if (typeof b === 'string' && b.length > 32768 && typeof Blob !== 'undefined') { try { b = new Blob([b], { type: 'application/json' }); } catch (e) { b = body; } }
     return Net.ctlFetch('http://127.0.0.1:' + Net.port + path, { method: body === undefined ? 'GET' : 'POST', cache: 'no-store', headers: ({ 'Content-Type': 'application/json' }), body: b });
   }
+  /* While the helper is still starting, both wait for it: read or kept in the browser's storage instead, a record would
+     be missed, or an older copy on the helper's side would win over it later. */
+  function helperSoon() { return !!(window.Net && Net.starting); }
+  function afterHelper(f) { return new Promise(function (res) { Net.ready(function () { res(f()); }); }); }
   function bigGet(k) {
+    if (helperSoon()) return afterHelper(function () { return bigGet(k); });
     if (!kvOn()) return idbGet(k);
     return kv('/kv/get?k=' + encodeURIComponent(k)).then(function (r) {
       if (r.status === 404) return idbGet(k).then(function (v) {
@@ -616,6 +621,7 @@ var Store = (function () {
   /* Keeps a big record (a channel list, a guide, a category's titles) on the TV's storage through the helper, or in
      the browser's IndexedDB when the helper isn't there.  null deletes it. */
   function bigSet(k, v) {
+    if (helperSoon()) return afterHelper(function () { return bigSet(k, v); });
     if (v === null) { if (kvOn()) kv('/kv/del?k=' + encodeURIComponent(k), '').catch(function () {}); return idbSet(k, null); }
     var live = v && v._live;
     if (v && typeof v === 'object' && '_live' in v) delete v._live;      // a draft's state is a string (issue #50)

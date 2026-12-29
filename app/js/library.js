@@ -216,7 +216,7 @@ var Library = (function () {
     if (pl && pl.id && main.exp && pl.exp !== main.exp) { pl.exp = main.exp; Store.saveSettings(); }
     trackNewGroups(raw.groups);
     Names.invalidate();
-    versionIndex = null;
+    versionIndex = null; vJob = null;
     growable = null;
     dirty();
   }
@@ -337,15 +337,34 @@ var Library = (function () {
   function quality(n) { for (var i = 0; i < V_QUAL.length; i++) if (V_QUAL[i][0].test(n)) return V_QUAL[i][1]; return 2.5; }
   // Steadiest first: Full HD, HD, unmarked, then 4K (the most bandwidth), then SD.
   var Q_ORDER = { 3: 5, 2: 4, 2.5: 3, 4: 2, 1: 1 };
+  /* Sorting every channel by its versions takes a box half a second with 33,000 channels.  A list's rows only want it for
+     their quality tags, so those don't wait for it (versionTag): it's done a part at a time once the first screen is
+     drawn, and the screens are told (onVersions).  What needs the versions themselves gets them at once. */
+  var vJob = null, vTold = null, vMany = null, V_PART = 1000;      // vMany: the keys with several channels, from the list before
+  function indexVersions(job, n) {
+    var l = data.channels, end = Math.min(l.length, job.at + n);
+    for (; job.at < end; job.at++) {
+      var x = l[job.at], k = versionKey(x); if (!k) continue;
+      var a = job.map.get(k); if (a) a.push(x); else job.map.set(k, [x]);
+    }
+    if (job.at < l.length) return false;
+    versionIndex = job.map;
+    vMany = new Set(); versionIndex.forEach(function (v, k2) { if (v.length > 1) vMany.add(k2); });
+    return true;
+  }
+  function versionsSoon() {
+    if (vJob) return;
+    var job = vJob = { map: new Map(), at: 0 };
+    setTimeout(function part() {
+      if (vJob !== job) return;                                    // another list since
+      if (!versionIndex && !indexVersions(job, V_PART)) { setTimeout(part, 15); return; }
+      vJob = null;
+      if (vTold) vTold();
+    }, 300);
+  }
   function versions(c) {
     if (!c) return [];
-    if (!versionIndex) {
-      versionIndex = new Map();
-      for (var i = 0; i < data.channels.length; i++) {
-        var x = data.channels[i], k = versionKey(x); if (!k) continue;
-        var a = versionIndex.get(k); if (a) a.push(x); else versionIndex.set(k, [x]);
-      }
-    }
+    if (!versionIndex) indexVersions(vJob || { map: new Map(), at: 0 }, Infinity);
     var list = versionIndex.get(versionKey(c)) || [], e = E();
     // Linked by hand (hold OK > Link another version…, discussion #60): names the matching misses.
     var man = (e.versionLinks && e.versionLinks[c.k] || []).map(function (k) { return byKey.get(k); }).filter(Boolean);
@@ -383,7 +402,11 @@ var Library = (function () {
   }
   function qualityLabel(c) { return { 4: '4K', 3: 'FHD', 2: 'HD', 1: 'SD' }[quality(c.n)] || ''; }
   // The quality tag lists show next to a name, only where the same channel is there more than once.
-  function versionTag(c) { return versions(c).length ? qualityLabel(c) : ''; }
+  // Not known yet on a start: none, and after the list was read again: as it was.
+  function versionTag(c) {
+    if (c && !versionIndex) { versionsSoon(); return vMany && vMany.has(versionKey(c)) ? qualityLabel(c) : ''; }
+    return versions(c).length ? qualityLabel(c) : '';
+  }
 
   // Nothing on: the name says so (Off Air, an empty slot) or names an event that is long over.
   function idle(c) { return Names.idle(c.n) || (typeof Events !== 'undefined' && Events.ended(c)); }
@@ -951,6 +974,6 @@ var Library = (function () {
     copyTo: copyTo, removeFrom: removeFrom, placeIn: placeIn, moveInGroup: moveInGroup, moveGroup: moveGroup,
     dataOf: dataOf, setOther: setOther, MIX: MIX, mixed: mixed, mixList: mixList, mixChanged: mixChanged, canGroup: canGroup, get mixRev() { return mixRev; }, dropOther: dropOther, clearOthers: clearOthers, partOf: partOf, maxConn: maxConn, get main() { return main; }, get multi() { return multi(); }, plName: plName,
     otherIds: function () { return others.map(function (x) { return x.id; }); },
-    hiddenItems: hiddenItems, allGroups: allGroups, mergedInto: mergedInto, mergedFrom: mergedFrom, mergeGroups: mergeGroups, splitGroup: splitGroup, homeOf: homeOf, versions: versions, versionKey: versionKey, linkVersion: linkVersion, linkedVersion: linkedVersion, findChannels: findChannels, numberCanGrow: numberCanGrow, qualityLabel: qualityLabel, versionTag: versionTag, hideGroups: hideGroups, get epgUrl() { return data.epgUrl; }, get type() { return Store.playlist.type; }
+    hiddenItems: hiddenItems, allGroups: allGroups, mergedInto: mergedInto, mergedFrom: mergedFrom, mergeGroups: mergeGroups, splitGroup: splitGroup, homeOf: homeOf, versions: versions, onVersions: function (f) { vTold = f; }, versionKey: versionKey, linkVersion: linkVersion, linkedVersion: linkedVersion, findChannels: findChannels, numberCanGrow: numberCanGrow, qualityLabel: qualityLabel, versionTag: versionTag, hideGroups: hideGroups, get epgUrl() { return data.epgUrl; }, get type() { return Store.playlist.type; }
   };
 })();

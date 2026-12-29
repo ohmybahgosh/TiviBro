@@ -172,7 +172,7 @@ A few things work the way you would guess from other TV apps:
 
 - Lists wrap around: **▲** on the first row goes to the last, and **▼** on the last goes back to the first.  That goes for channel lists, the guide, group lists, Movies and Shows categories, My media shelves and pop-up menus.  Holding an arrow stops at the end instead of flying past it.
 - **▲** at the top of a list never opens the menu by surprise.  **◀** or **Back** does.
-- **Leaving TiviBro:** press **Back** until the groups show on the home screen; it says **Press Back again to exit**, and one more **Back** closes the app.  The first screen works the same way.
+- **Leaving TiviBro:** press **Back** until the menu bar is open on the home screen.  **Back** there says **Press Back again to exit**, and one more asks whether to exit.  The first screen works the same way.
 - In a confirmation ("Delete this playlist?"), **Cancel** is selected first, so a stray **OK** never deletes anything.
 - With the Magic Remote, clicking outside a pop-up closes it, clicking the progress bar in a movie or catch-up jumps there, and on Settings rows you can click the **‹ ›** arrows to change a value.
 
@@ -1749,7 +1749,7 @@ Colours and themes first, then the screen, which screen TiviBro opens on, where 
 | **Preview on the Channels screen** | **On** · Off | Plays the channel you rest on in the Channels screen.  Turn it off on very slow TVs for the snappiest list. |
 | **Channels screen layout** | **Groups beside the channels** · Groups as a bar over the channels | As a bar: no group column, so the channels and the preview are larger, with the group's name over the list.  **Left** and **Right** change the group, **Back** opens the menu bar. |
 | **Show a group's channels** | **As you move** · When you press OK | When you press OK: moving through the groups only moves, for faster scrolling on slow TVs, and OK (or Right) shows the group.  Categories in Movies and Shows work the same way, so a big Stalker portal reads a category only when you open it. |
-| **Press Back twice to exit** | **On** · Off | Back to the groups on the home screen (or the first screen) shows **Press Back again to exit**; a second **Back** asks **Do you want to exit?** (the TV's own question on webOS 6 and later, TiviBro's on older TVs) and you choose to exit or stay.  Off: Back on the menu bar asks at once. |
+| **Press Back twice to exit** | **On** · Off | **Back** on the home screen's menu bar (or the first screen) shows **Press Back again to exit**; a second **Back** asks **Do you want to exit?** (the TV's own question on webOS 6 and later, TiviBro's on older TVs) and you choose to exit or stay.  Off: Back on the menu bar asks at once. |
 | **Text size** | Small · **Medium** · Large · Extra large | In the guide, the channel lists and the info bar.  Large and Extra large make all of them bigger by the same step, with taller rows to match (the guide's rows are at least Bigger, or Biggest at Extra large), so fewer channels fit at once.  On a 32-inch or smaller TV it starts at Large. |
 | **Panels over video** | Solid · **Normal** · See-through | How see-through the info panel, quick menu and channel guide are in fullscreen. |
 | **Channel logos** | **From the playlist** · From the guide | Which logo to use when both have one. |

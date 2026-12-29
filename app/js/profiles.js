@@ -163,6 +163,9 @@ var Profiles = (function () {
     choose(then);
     return true;
   }
+  /* The start begins again (app.js release: the network helper didn't come) with Who's watching unanswered: closed, with
+     a PIN box over it, and asked again by the next atStart, over the screen that start draws. */
+  function startOver() { if (!who) return; UI.close(); document.body.classList.remove('who-pin'); close(); asked = false; }
   /* Back to TiviBro after it was away (app.js, visibilitychange).  On webOS closing an app mostly hides it, so a reopen
      never runs the start again and went straight into a profile with a PIN (discussion #184).  Who's watching comes
      back when due() and the app was away long enough: a few seconds when the profile in use has a PIN, a minute
@@ -244,7 +247,7 @@ var Profiles = (function () {
   return {
     COLOURS: COLOURS, COLOUR_NAMES: COLOUR_NAMES, KID_TABS: KID_TABS, MAX: MAX,
     on: on, all: all, byId: byId, current: current, kids: kids, allow: allow, tabOk: tabOk, catOk: catOk,
-    switchTo: switchTo, choose: choose, asAdmin: asAdmin, atStart: atStart, relock: relock, close: close, get open() { return !!who; },
+    switchTo: switchTo, choose: choose, asAdmin: asAdmin, atStart: atStart, startOver: startOver, relock: relock, close: close, get open() { return !!who; },
     add: add, rename: rename, setColour: setColour, setPin: setPin, clearPin: clearPin, remove: remove, setAllow: setAllow,
     _test: { swapLook: swapLook, hash: hash }
   };

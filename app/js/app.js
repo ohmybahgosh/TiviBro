@@ -415,16 +415,66 @@ var App = (function () {
     Log.info('app', 'This M3U list has ' + v.movies + ' movies and ' + v.series + ' shows: they are in Movies and Shows');
     return true;
   }
+  /* ---------- the first screen before the helper ----------
+     An Android box starts the network helper (Node, in a process of its own) with the app, which takes it 1 to 6
+     seconds, and the channel list kept from the last load used to wait for it.  The app can read that list itself
+     (platform.js keptList), so it is on screen meanwhile.  What needs the helper waits: held has what start() put off
+     (helped), the buttons wait in ui.js (hold), a channel about to play in whenPlayable.  Once the helper answers,
+     release() does it all in the order it would have been.  Not after a session that ended badly: whether it did, and
+     what then is safe to open, is only known with the helper (Log.settle, crashGuard). */
+  var held = null, heldPlay = null;
+  function helped(fn) { if (held) held.push(fn); else fn(); }
+  /* A channel started before the helper is there: kept (the newest) and true; false at any other time.  preview: only
+     rested on in the list, so the last channel still comes first. */
+  function whenPlayable(fn, preview) { if (!held) return false; heldPlay = { go: fn, preview: !!preview }; return true; }
+  // A promise: true when the kept list is on screen, false when it opens the usual way, once the helper answers.
+  function openEarly() {
+    var p = Store.playlist, net = Store.settings.network || 'auto';
+    if (!p || !Store.settings.playlists.length || typeof Platform === 'undefined' || !Platform.keptList) return Promise.resolve(false);
+    if (Log.lastEnd === 'open' || (net !== 'auto' && net !== 'relay')) return Promise.resolve(false);
+    return Platform.keptList(cacheKey(p)).then(function (cached) {
+      if (!kept(p, cached) || (!Net.starting && !Net.port)) return false;
+      if (Net.starting) held = [];
+      playSafe(null);                       // memory-safe from an earlier close: before anything is put in memory
+      openKept(p, cached);
+      if (held) { UI.hold(true); UI.loading('helper', true); }
+      return true;
+    }).catch(function (e) { Log.error('app', 'Could not show the kept channel list early: ' + (e && e.message || e)); held = heldPlay = null; UI.hold(false, true); UI.loading('helper', false); return false; });
+  }
+  // The helper answered (port), or didn't come: then the playlist opens as it would have without the early screen.
+  function release(port) {
+    if (!held) return;
+    var l = held, play = heldPlay, pressed = UI.held > 0;
+    held = heldPlay = null;
+    UI.loading('helper', false);
+    if (!port) {
+      UI.hold(false, true); clearTimeout(dueT);
+      whoWaits = null;
+      if (typeof Profiles !== 'undefined' && Profiles.startOver) Profiles.startOver();
+      again = true;
+      open(Store.playlist);
+      return;
+    }
+    skipLast = pressed || !!(play && !play.preview);           // something was picked meanwhile: that, not the last channel
+    l.forEach(function (f) { f(); });
+    skipLast = false;
+    if (play && !(play.preview && Views.playing)) play.go();
+    UI.hold(false);
+  }
+  // again: the start is made over without the helper, so a failure is handled as at a start (open), whatever is on screen.
+  var skipLast = false, again = false, dueT = 0;
+
   var keptFiles = false;
   /* Starts TiviBro with a loaded channel list: the guide, reminders, recording rules, the phone, the box's extras,
      and the screen to open on.  fromCache: the list came from the copy kept on the TV. */
   function start(data, fromCache) {
+    Startup.mark('list'); again = false;
     uncover();
     noteVod(Store.playlist, data);
     if (typeof RecRules !== 'undefined') RecRules.start();      // recording rules: swept once the lists are in, then every half hour
     if (typeof BoxApp !== 'undefined') BoxApp.start();          // an Android box: picture in picture, another player, home screen rows
     if (typeof HomeFeed !== 'undefined') HomeFeed.start();      // a TV: what launchers on it can read (homefeed.js)
-    if (typeof Phone !== 'undefined' && Phone.setupMode) Phone.setupMode(false);      // set up: phones stop offering to
+    if (typeof Phone !== 'undefined' && Phone.setupMode) helped(function () { Phone.setupMode(false); });      // set up: phones stop offering to
 
     Source.setTz(data.tz); Events.setProviderTz(data.tz);
     Library.set(data);
@@ -434,7 +484,7 @@ var App = (function () {
     var lean = leanStart();
     if (lean) Log.info('app', (earlyClose ? 'Closed soon after starting last time' : 'Big list on a TV short of memory') + ': the guide in ' + lean.guide / 1000 + 's, the logo library in ' + lean.logos / 1000 + 's');
     leanLogosAt = lean ? Date.now() + lean.logos : 0;
-    if (lean) setTimeout(function () { leanLogosAt = 0; Logos.load(Library.data); }, lean.logos); else Logos.load(data);
+    if (lean) setTimeout(function () { leanLogosAt = 0; Logos.load(Library.data); }, lean.logos); else helped(function () { Logos.load(data); });
     Vod.reset();
     if (!ready) { Views.init(); Watch.start(); if (typeof Burnin !== 'undefined') Burnin.start(); if (typeof Saver !== 'undefined') Saver.start(); if (typeof Memwatch !== 'undefined') Memwatch.start(); Remind.start(); ready = true; if (typeof Media !== 'undefined' && Media.autoSoon) Media.autoSoon(45000); if (typeof Media !== 'undefined' && Media.newMediaSoon) Media.newMediaSoon(60000); if (typeof Movies !== 'undefined') Movies.start(); if (typeof Trakt !== 'undefined') MediaStore.load().then(function () { Trakt.start(); }).catch(function () {}); }   // movies still without details or posters
     window.__tbBooted = true;              // compat.js shows an error screen if errors stop the start
@@ -445,24 +495,30 @@ var App = (function () {
     Views.switchTab(to);
     if (to === 'live') Views.setZone('channels');
     setupEl.classList.add('hidden');
-    checkVod();
+    Startup.screen();
+    helped(checkVod);
     setTimeout(function () { bigList(Store.playlist); }, 8000);
     // The other playlists that are on, from their kept copies; then the guide, for all of them.  The
     // guide loads after first paint so it never delays the channel list.
     // On a TV short of memory the last channel also waits for them: putting a big second playlist in the lists
     // while a channel starts holds both at once, and a 1 GB TV closed TiviBro just then (issue #81).
     askWho();
-    var gen = ++startGen, last = Store.edits.last, later = !!(Store.others().length && (last && !Library.find(last) || memSafe()));
+    helped(function () { startRest(lean, fromCache); });
+  }
+  // The rest of a start, which needs the helper: the last channel, the other playlists, the guide and what was asked for.
+  function startRest(lean, fromCache) {
+    var last = skipLast ? function () {} : function () { resumeLast(lean); };
+    var gen = ++startGen, k = Store.edits.last, later = !!(Store.others().length && (k && !Library.find(k) || memSafe()));
     openOthers(gen).then(function () {
       if (gen !== startGen) return;
-      if (later) resumeLast(lean);                 // the last channel was one of another playlist's
+      if (later) last();                 // the last channel was one of another playlist's
       setTimeout(function () { Epg.init(Library); }, lean ? lean.guide : fromCache ? 1500 : 300);
       // A reminder can be for a channel of another playlist: once they are all in.
       if (pendingRem) { var pr = pendingRem; pendingRem = null; setTimeout(function () { openReminder(pr); }, 600); }
       Launch.ready();
       if (typeof SportsLive !== 'undefined') SportsLive.start();
     });
-    if (!later) resumeLast(lean);
+    if (!later) last();
     if (tourNext) { tourNext = false; setTimeout(function () { if (!Tour.isOpen) Tour.open({ first: true }); }, 400); }
   }
 
@@ -710,7 +766,7 @@ var App = (function () {
     var p = Store.playlist;
     if (manual) U.toast('Reloading channels');
     Log.info('app', (manual ? 'Reloading' : 'Scheduled reload of') + ' the channel list (' + Library.count() + ' channels now)');
-    busyStart(p, 'reloading');
+    busyStart(p, 'reloading'); UI.loading('channels', true);
     reloading = Source.load(p).then(function (data) {
       if (data.fixed) Store.upsertPlaylist(adopt(p, data));
       carryAdded(Library.main || Library.data, data);
@@ -734,7 +790,7 @@ var App = (function () {
       failed(p, e);
       if (e && e.kind === 'stopped') U.toast('Stopped reloading.  The channels from the last load are still here.', 5000);
       else if (manual) U.toast(e.message || 'Reload failed', 4000);
-    }).then(function () { reloading = null; if (window.Settings && Settings.live) Settings.live(); });
+    }).then(function () { reloading = null; UI.loading('channels', false); if (window.Settings && Settings.live) Settings.live(); });
     if (window.Settings && Settings.live) Settings.live();
     return reloading;
   }
@@ -745,7 +801,7 @@ var App = (function () {
     if (reloading) { if (manual) U.toast('Already reloading the channels'); return reloading; }
     if (manual) U.toast(p.name ? I18n.t('Reloading {x}', { x: p.name }) : 'Reloading the playlist');
     Log.info('app', (manual ? 'Reloading' : 'Background load of') + ' the channel list of ' + (p.name || 'another playlist'));
-    busyStart(p, 'reloading');
+    busyStart(p, 'reloading'); UI.loading('channels', true);
     var gen = startGen, old = Library.partOf(id), freed = false;
     /* Memory-safe (1 GB, or closed while playing): a big list leaves the lists while its new copy
        loads, so the TV never holds both; if the load fails, the kept copy comes back. */
@@ -778,7 +834,7 @@ var App = (function () {
       if (e && e.kind === 'stopped') U.toast('Stopped reloading.  The channels from the last load are still here.', 5000);
       else if (manual) U.toast((p.name || 'Playlist') + ': ' + (e.message || 'reload failed'), 5000);
       else Log.warn('app', 'Could not load ' + (p.name || 'another playlist') + ': ' + (e && e.message || e));
-    }).then(function () { reloading = null; if (window.Settings && Settings.live) Settings.live(); });
+    }).then(function () { reloading = null; UI.loading('channels', false); if (window.Settings && Settings.live) Settings.live(); });
     if (window.Settings && Settings.live) Settings.live();
     return reloading;
   }
@@ -908,6 +964,16 @@ var App = (function () {
     Net.start(15000).then(function (port) { setTimeout(function () { open(p); }, port ? 0 : 5000); });
   }
 
+  // Starts with a channel list kept from the last load (kept() said it's good), and reads it again when that's due.
+  function openKept(p, cached) {
+    Log.info('app', 'Opened ' + cached.channels.length + ' channels kept from the last load' + (held ? ', before the network helper answered' : ''));
+    var big = cached.channels.length >= BIG;
+    if (big) busyStart(p, 'opening');
+    helperWaits = 0;
+    start(cached, true);
+    if (big) busyEnd(10000);
+    if (plDue(p, cached.at, true)) dueT = setTimeout(function due() { if (busyTV()) { dueT = setTimeout(due, 60000); return; } refresh(false); }, 15000);
+  }
   /* Opens a playlist's channel list: the copy kept from the last load when there is one (fast), else a fresh load
      from the provider. */
   function open(p) {
@@ -915,16 +981,7 @@ var App = (function () {
     // Said before the read, so a report from a TV that closed while reading a big list shows it was then (issue #153).
     Log.info('app', 'Opening the channel list kept from the last load');
     return Store.bigGet(cacheKey(p)).then(function (cached) {
-      if (kept(p, cached)) {
-        Log.info('app', 'Opened ' + cached.channels.length + ' channels kept from the last load');
-        var big = cached.channels.length >= BIG;
-        if (big) busyStart(p, 'opening');
-        helperWaits = 0;
-        start(cached, true);
-        if (big) busyEnd(10000);
-        if (plDue(p, cached.at, true)) setTimeout(function due() { if (busyTV()) { setTimeout(due, 60000); return; } refresh(false); }, 15000);
-        return;
-      }
+      if (kept(p, cached)) return openKept(p, cached);
       // Downloading the list: Back offers to stop (a list that is too big, or a server that never answers).
       busyStart(p, 'loading');
       loadLine('Press Back to stop.');
@@ -947,7 +1004,7 @@ var App = (function () {
       var others = Store.others(), noHelper = e && e.kind === 'helper';
       helperWaits = 0;
       // The helper never came back: the same choices, never the playlist's form (its login isn't what's wrong).
-      if ((others.length && !ready) || noHelper) {
+      if ((others.length && (!ready || again)) || noHelper) {
         loading('Could not load ' + (p.name || 'the first playlist') + ': ' + (e.message || 'no answer'));
         var ask = function () {
           UI.menu('Could not load ' + (p.name || 'the first playlist'), [
@@ -1094,7 +1151,10 @@ var App = (function () {
     Awake.start();                 // the TV's screensaver waits while something plays (issue #37)
     // A helper that answers late, or starts again: the web editor and the phone app connection carry on.
     Net.onRestart(function () { WebEdit.resume(); Phone.start(); });
-    Net.start(6000).then(function () {
+    Startup.mark('scripts');
+    var started = Net.start(6000), early = openEarly();
+    started.then(function (port) {
+      Startup.helper();
       WebEdit.resume();
       Phone.start();
       Phone.launched(launchParams());
@@ -1121,7 +1181,7 @@ var App = (function () {
       if (!Store.settings.playlists.length) return Recover.check(setup).then(function (asked) { if (!asked) setup(); }, function () { setup(); });
       Recover.start();
       if (guard) return guarded(guard);
-      open(Store.playlist);
+      return early.then(function (shown) { if (shown) release(port); else open(Store.playlist); });
     });
   }
 
@@ -1210,7 +1270,7 @@ var App = (function () {
     if (was) Player.resume();
   }
 
-  return { loadFailure: function (id) { return loadFail[id] || null; }, boot: boot, setup: setup, refresh: refresh, stopReload: stopReload, playlistsChanged: playlistsChanged,
+  return { whenPlayable: whenPlayable, loadFailure: function (id) { return loadFail[id] || null; }, boot: boot, setup: setup, refresh: refresh, stopReload: stopReload, playlistsChanged: playlistsChanged,
     // Another playlist's login changed (web editor): open it again from its new copy.
     reopenOther: function (id) { dropOther(id); return playlistsChanged(); }, get reloading() { return !!reloading; }, openPlaylistSettings: openPlaylistSettings, bigList: bigList, switchPlaylist: switchPlaylist, tourNext: function () { tourNext = true; } };
 })();

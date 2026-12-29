@@ -217,6 +217,8 @@ var Views = (function () {
   if (typeof Net !== 'undefined' && Net.onRestart) Net.onRestart(function () { viaHelper = {}; });   // a new helper, new addresses
   function logoFailed(img, c) {
     var was = img.src;
+    // The helper is still starting: it gets its try once it's there, before the logo is given up on.
+    if (Net.starting) { Net.ready(function () { if (img.src === was) logoFailed(img, c); }); return; }
     if (Net.retryImage(img)) { if (img.src !== was) { viaHelper[was] = img.src; helpHost(was); } return; }
     // Not even through the helper: that address is set aside a while, and the next logo for the channel is tried.
     deadLogos[origOf(was)] = Date.now();
@@ -401,6 +403,8 @@ var Views = (function () {
       if (t && !t._embedded) trackSeen(t, on);
       if (on) setTimeout(function () { if (!video._subsChoice && subtitleTracks().every(function (x) { return x.mode !== 'showing'; })) t.mode = 'showing'; }, 0);
     });
+    // The quality tags are known (library.js versionTag): on the rows showing.
+    if (L.onVersions) L.onVersions(function () { chansVL.refresh(); if (overlay) ovVL.refresh(); if (tab === 'guide') Guide.draw(); });
     Epg.onUpdate(function (k) {
       if (!k) { chansVL.refresh(); if (overlay) ovVL.refresh(); if (tab === 'guide') Guide.draw(); updateInfo(); return; }
       var hit = function (c) { return c && Epg.keyOf(c) === k; };
@@ -994,8 +998,8 @@ var Views = (function () {
     $('ovList').style.setProperty('--row', rh + 'px');
     ovVL.rowH = rh; ovVL.fit(); ovVL.top = -1; ovVL.ensure(true); ovVL.draw(true);
   }
-  // Back from the channels with the bar, and from the group column: the menu bar, or out of TiviBro when armed.
-  function groupsBack() { if (bankedBack()) { /* pressed before the screen caught up */ } else if (exitArmed()) exitApp(true); else tabBar(function () { UI.setHandler(liveKeys); setZone(liveZone); }, true); }
+  // Back from the channels with the bar, and from the group column: the menu bar.
+  function groupsBack() { tabBar(function () { UI.setHandler(liveKeys); setZone(liveZone); }); }
 
   var previewDeb = U.debounce(function () {
     var c = chansVL.current();
@@ -1075,6 +1079,8 @@ var Views = (function () {
   /* buffer: a channel you chose to watch in a window (OK in the guide) starts in the rewind buffer as fullscreen would,
      so going fullscreen after doesn't tune it again; a preview while you move through the lists doesn't. */
   function startChannel(c, preview, then, buffer) {
+    // The network helper is still starting (app.js openEarly): plays once it's there.
+    if (typeof App !== 'undefined' && App.whenPlayable && App.whenPlayable(function () { startChannel(c, preview, then, buffer); }, preview)) return;
     Parental.gate('channels', c, function () {
       // Every connection recording another channel: asked first, and what plays now carries on meanwhile.
       var via = viaRecording(c), anyway = tryAnyway === c.k;
@@ -1209,12 +1215,11 @@ var Views = (function () {
      onBack restores the screen's own keys. */
   var navOnBack = null;
   function closeNav() { document.body.classList.remove('nav-open', 'nav-peek'); document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('focus'); }); navScroll(); }
-  /* armExit: opened with Back from the home screen's top level.  Then "Press Back again to exit" shows
-     at once, and the next Back on the menu bar closes TiviBro (two presses, like TiviMate). */
-  function tabBar(onBack, armExit) {
+  /* On the home screen Back here says "Press Back again to exit", and the next one asks (exitTwice).  Only here,
+     where Back has nowhere else to go: on the way to the menu it came up to three times. */
+  function tabBar(onBack) {
     navOnBack = onBack;
     UI.menuKeys(null);
-    if (armExit && tab === home() && Store.settings.exitTwice !== false) { armBack(); }
     tabSel = Math.max(0, tabs.indexOf(tab));
     var tabEls = function () { return document.querySelectorAll('.tab'); };
     var paint = function () { tabEls().forEach(function (t, i) { t.classList.toggle('focus', i === tabSel); }); navScroll(); };
@@ -1240,7 +1245,7 @@ var Views = (function () {
         if (tab !== home()) { done(); switchTab(home()); }
         else if (bankedBack()) { /* pressed before the menu bar and its message showed */ }
         else if (Store.settings.exitTwice !== false && Date.now() - backT > 2500 && !sysAsks()) { armBack(); }
-        else { done(); onBack(); askExit(); }          // the screen has its keys back, should the answer be no
+        else { back(); askExit(); }          // the screen has its keys back, should the answer be no
       }
       return true;
     });
@@ -1307,8 +1312,6 @@ var Views = (function () {
     }
   }
 
-  // Back to the top of the home screen arms the exit: one more Back closes TiviBro.
-  function armExit() { if (tab === home() && Store.settings.exitTwice !== false) { armBack(); } }
   /* With the TV's own "Do you want to exit the app?" coming (webOS 6 and later), that box is the second
      step, so TiviBro shows no "Press Back again" of its own on top of it: the press that would have
      shown it goes straight to the TV's question. */
@@ -1327,7 +1330,6 @@ var Views = (function () {
     return window.webOS && webOS.platformBack ? function () { webOS.platformBack(); } : sys && sys.platformBack ? function () { sys.platformBack(); } : null;
   }
   function sysAsks() { var ver = typeof Caps !== 'undefined' && Caps.webosVersion ? Caps.webosVersion(navigator.userAgent) : 0; return ver >= 6 && !!sysBack(); }
-  function exitArmed() { return tab === home() && Date.now() - backT < 2500; }
   function exitApp(confirmFirst) {
     if (bankedBack()) return;
     if ((confirmFirst || Store.settings.exitTwice) && Date.now() - backT > 2500 && !sysAsks()) { armBack(); return; }
@@ -1419,7 +1421,7 @@ var Views = (function () {
       if (!playing || playing.k !== c.k || mode !== 'live') { if (Store.settings.chanOk === 'preview') startChannel(c, true); else startChannel(c, false, goFull); }
       else goFull();
     }
-    else if (a === 'back') { if (barOn()) groupsBack(); else { setZone('groups'); armExit(); } }
+    else if (a === 'back') { if (barOn()) groupsBack(); else setZone('groups'); }
     return true;
   }
 
@@ -4526,7 +4528,7 @@ var Views = (function () {
     textScale: textScale, guideRowSize: guideRowSize,
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, incognitoMark: incognitoMark, _idleWatch: idleWatch, _rewindLive: function () { rewindLive(); }, startChannel: startChannel, openStrip: openStrip, closeStrip: closeStrip, get stripOpen() { return !!rs; }, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
-    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, catchupAt: catchupAt, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
+    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, catchupAt: catchupAt, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
     get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get lastPlayed() { return lastPlayed; }, get vod() { return vod; }, runAction: runAction,
@@ -5631,7 +5633,7 @@ var Guide = (function () {
   }
 
   var leftTap = 0, leftGroups = 0;
-  function backToMenu() { Views.tabBar(function () { UI.setHandler(keys); setZone('groups'); }, true); }
+  function backToMenu() { Views.tabBar(function () { UI.setHandler(keys); setZone('groups'); }); }
   function groupKeys(a) {
     if (a === 'up') groupsVL.move(-1, true);              // past the first group: round to the last
     else if (a === 'down') groupsVL.move(1, true);       // past the last group: back to the first
@@ -5644,7 +5646,7 @@ var Guide = (function () {
       if (leftGroups && Date.now() - leftGroups < 4000 && heldFor('left') > 0) { leftGroups = 0; setZone('grid'); moveTime(-1, true); return true; }
       leftGroups = 0; backToMenu();
     }
-    else if (a === 'back') { if (Views.bankedBack()) { /* pressed before the screen caught up */ } else if (Views.exitArmed()) Views.exitApp(true); else backToMenu(); }
+    else if (a === 'back') { backToMenu(); }
     else if (a === 'hold' || a === 'red' || a === 'info' || a === 'menu') { var g = groupsVL.current(); if (g) Views.groupMenu(g); }
     else if (a === 'playpause') watchPreview();
     else if (a.indexOf('num') === 0) numJump(a.slice(3));
@@ -5763,7 +5765,7 @@ var Guide = (function () {
       var act = Keymap.get('guide', a === 'hold' ? 'long:ok' : a);
       if (act) mapped(act);
     }
-    else if (a === 'back') { if (when() !== 'now') jumpNow(); else { setZone('groups'); Views.armExit(); } }
+    else if (a === 'back') { if (when() !== 'now') jumpNow(); else setZone('groups'); }
     else if (a.indexOf('num') === 0) numJump(a.slice(3));
     return true;
   }

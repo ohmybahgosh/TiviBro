@@ -107,6 +107,10 @@ val copyTvAssets by tasks.registering(Copy::class) {
         into("helper")
         exclude("data/**", "ffmpeg-bundle/**", "smb-bundle/**", "node_modules/**", "companion.json", "*.log")
     }
+    // The page's scripts as one file: a WebView fetches and compiles each one again at every start.
+    val join = File(rootProject.projectDir.parentFile, "scripts/bundle-scripts.js")
+    inputs.file(join)
+    doLast { project.exec { commandLine("node", join.absolutePath, File(destinationDir, "web").absolutePath) } }
 }
 
 /* The audio converter and the SMB reader: the same releases the TV package carries (scripts/ffmpeg/bundle.sh and

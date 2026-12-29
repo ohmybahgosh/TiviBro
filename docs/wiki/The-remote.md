@@ -26,7 +26,7 @@ A few things work the way you would guess from other TV apps:
 
 - Lists wrap around: **▲** on the first row goes to the last, and **▼** on the last goes back to the first.  That goes for channel lists, the guide, group lists, Movies and Shows categories, My media shelves and pop-up menus.  Holding an arrow stops at the end instead of flying past it.
 - **▲** at the top of a list never opens the menu by surprise.  **◀** or **Back** does.
-- **Leaving TiviBro:** press **Back** until the groups show on the home screen; it says **Press Back again to exit**, and one more **Back** closes the app.  The first screen works the same way.
+- **Leaving TiviBro:** press **Back** until the menu bar is open on the home screen.  **Back** there says **Press Back again to exit**, and one more asks whether to exit.  The first screen works the same way.
 - In a confirmation ("Delete this playlist?"), **Cancel** is selected first, so a stray **OK** never deletes anything.
 - With the Magic Remote, clicking outside a pop-up closes it, clicking the progress bar in a movie or catch-up jumps there, and on Settings rows you can click the **‹ ›** arrows to change a value.
 
