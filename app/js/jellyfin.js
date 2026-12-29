@@ -10,7 +10,12 @@ var Jellyfin = (function () {
   var KEY = 'tivibro.jellyfin', CODE_POLL = 2000;
   var state = read(), pending = null, polling = 0, listeners = [], doorKeys = {};
 
-  function read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } }
+  // What's kept, each server's home-network mark worked out again (servers added before homeNet knew home names).
+  function read() {
+    var j; try { j = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { j = {}; }
+    (j.servers || []).forEach(function (s) { if (s && s.base) s.local = homeNet(s.base); });
+    return j;
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; } }
   function T(s, v) { return typeof I18n !== 'undefined' ? I18n.t(s, v) : String(s).replace(/\{(\w+)\}/g, function (a, k) { return v && v[k] != null ? v[k] : a; }); }
   function note(lv, m) { if (typeof Log !== 'undefined' && Log[lv]) Log[lv]('jellyfin', m); }
@@ -31,6 +36,14 @@ var Jellyfin = (function () {
       return 'TiviBro on ' + n;
     }
     return 'TiviBro on LG TV';
+  }
+  /* On the home network: played as the file is, with no far server's cushion and read-ahead (player.js padConverted,
+     spoolFar).  A private address, or a name only a home network has: one word ("nas", "jellyfin"), or ending in
+     .local, .lan, .home, .home.arpa or .internal.  A server named that way waited for a far server's 8 s cushion. */
+  function homeNet(base) {
+    var host = String(base || '').replace(/^https?:\/\//i, '').split('/')[0].replace(/:\d+$/, '').toLowerCase();
+    return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.|\[?::1\]?$|\[?f[cd][0-9a-f]{2}:|\[?fe80:)/.test(host) ||
+      /^[a-z0-9-]+$/.test(host) || /\.(local|lan|home|home\.arpa|internal)$/.test(host);
   }
   /* One helper call.  A refused sign-in (error 'login') on a server signs out of that server here. */
   function req(q, ms) {
@@ -67,8 +80,7 @@ var Jellyfin = (function () {
     return req({ op: 'info', base: base }, 10000).then(function (r) {
       var s = server(r.id);
       if (!s) { s = { id: r.id, name: r.name, base: base }; state.servers = servers().concat([s]); }
-      // On the home network (a private address): played as the file is, no spooling as for a far server (player.js).
-      s.base = base; s.name = r.name; s.version = r.version; s.local = /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|\[?::1|[^\/:]+\.local\b)/i.test(base); save(); changed();
+      s.base = base; s.name = r.name; s.version = r.version; s.local = homeNet(base); save(); changed();
       return s;
     });
   }
@@ -214,7 +226,7 @@ var Jellyfin = (function () {
     QUALITY: Plex.QUALITY, qualityName: Plex.qualityName, qualityOf: Plex.qualityOf,
     signedIn: signedIn, added: added, user: user, describe: describe, onChange: onChange,
     find: find, addServer: addServer, removeServer: removeServer, connect: connect, login: login, cancel: cancel, pendingCode: pendingCode, signOut: signOut,
-    servers: servers, chosen: chosen, server: server, loadServers: loadServers, choose: choose, reach: reach, call: call, door: door,
+    homeNet: homeNet, servers: servers, chosen: chosen, server: server, loadServers: loadServers, choose: choose, reach: reach, call: call, door: door,
     sections: sections, libs: libs, setLib: setLib, shownLibraries: shownLibraries, rememberLibraries: rememberLibraries,
     homeUsers: homeUsers, switchUser: switchUser, useProfile: useProfile, forgetProfile: forgetProfile, userFor: userFor, userOf: userOf, prefs: prefs, setPref: setPref,
     /* The shared views (plexview.js, plexpage.js) ask the account for these as they do Plex: Jellyfin has no editions

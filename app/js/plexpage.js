@@ -885,11 +885,16 @@ function makePlexPage(K) {
      a few seconds over the internet before the TV's player even opened it): a sound the TV plays starts at once.
      Only a file with one sound track (with several, which one the TV calls first differs from Plex's order, and the
      check sorts that out) and no Dolby Vision (the check finds profile 7 and cropped pictures, convert.js).  null
-     otherwise, and the file is checked as before. */
+     otherwise, and the file is checked as before.  Several tracks that this TV all plays (an English and a French
+     AC-3, a commentary in AAC) skip the check too: the player picks Plex's track by its language (player.js
+     plexTrack), so only a track the TV can't play needs the file read first.  The check cost a second or more over
+     the internet before every such film started. */
   function mediaOf(part, v) {
     var all = (part && part.Stream) || [], a = all.filter(function (x) { return x.streamType === 2; }), vs = all.filter(function (x) { return x.streamType === 1; })[0] || {};
-    if (a.length !== 1 || !a[0].codec || vs.DOVIPresent || /dolby ?vision/i.test(vs.displayTitle || '')) return null;
-    return { audio: [String(a[0].codec).toLowerCase()], channels: +a[0].channels || +v.audioChannels || 0, rate: +a[0].samplingRate || 0 };
+    if (!a.length || vs.DOVIPresent || /dolby ?vision/i.test(vs.displayTitle || '') || a.some(function (x) { return !x.codec; })) return null;
+    var pick = a.filter(function (x) { return x.selected; })[0] || a[0];
+    if (a.length > 1 && (typeof Caps === 'undefined' || a.some(function (x) { return Caps.unplayable(x.codec, +x.channels || 0); }))) return null;
+    return { audio: a.length > 1 ? a.map(function (x) { return String(x.codec).toLowerCase(); }) : [String(pick.codec).toLowerCase()], channels: +pick.channels || +v.audioChannels || 0, rate: +pick.samplingRate || 0 };
   }
   /* The title's own copy (and the page's, when it shows the same title) as Plex now has it, so Back to its page
      says Resume from where you stopped, or watched past 90%, without reading it again. */

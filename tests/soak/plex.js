@@ -269,8 +269,10 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     ok('the next title started: the last one\'s conversion ended on the server', !!convSess[1] && (m.state.stopped || []).indexOf(convSess[1]) >= 0, [convSess[1], m.state.stopped]);
     // A file with one sound track (Plex's details say which): the player knows it, so the file isn't read first.
     const med = await ev(() => { const P = PlexPage._test.mediaOf; const st = (a, v) => ({ Stream: [{ streamType: 1, displayTitle: v || '4K (HEVC Main 10 HDR10)' }].concat(a) });
-      return [P(st([{ streamType: 2, codec: 'EAC3', channels: 6, samplingRate: 48000 }]), {}), P(st([{ streamType: 2, codec: 'eac3' }, { streamType: 2, codec: 'ac3' }]), {}), P(st([{ streamType: 2, codec: 'eac3' }], '4K (HEVC Main 10 Dolby Vision)'), {}), P(st([]), {})]; });
-    ok('one sound track: its codec, channels and rate for the player; several, Dolby Vision or none: checked as before', JSON.stringify(med) === JSON.stringify([{ audio: ['eac3'], channels: 6, rate: 48000 }, null, null, null]), med);
+      return [P(st([{ streamType: 2, codec: 'EAC3', channels: 6, samplingRate: 48000 }]), {}), P(st([{ streamType: 2, codec: 'eac3' }, { streamType: 2, codec: 'ac3' }]), {}), P(st([{ streamType: 2, codec: 'eac3' }], '4K (HEVC Main 10 Dolby Vision)'), {}), P(st([]), {}),
+        P(st([{ streamType: 2, codec: 'truehd', channels: 8 }, { streamType: 2, codec: 'ac3', channels: 6, selected: true }]), {})]; });
+    ok('one sound track: its codec, channels and rate; several the TV all plays: their codecs, so no check; Dolby Vision, none, or one the TV can\'t play: checked as before',
+      JSON.stringify(med) === JSON.stringify([{ audio: ['eac3'], channels: 6, rate: 48000 }, { audio: ['eac3', 'ac3'], channels: 0, rate: 0 }, null, null, null]), med);
     await ev(() => PlexPage.ended(false)); await page.waitForTimeout(1500);
     const up1 = await ev(() => document.body.innerText);
     ok('an episode ends: Up next with the next one, counting down', /Up next/i.test(up1) && /Episode 2/.test(up1), up1.slice(-400));

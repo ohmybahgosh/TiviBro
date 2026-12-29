@@ -4,6 +4,10 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Channels and movies show as playing sooner**: the "Tuning" card went up to 0.4 s after the picture started moving.  It now goes as the picture plays.
+- **[All] Plex and Jellyfin films with several sound tracks start sooner**: when this TV plays all of them, the file is no longer read first to check its sound (a second or more over the internet).
+- **[All] A Jellyfin server named the home-network way plays as a home server**: one-word names and names ending in .local, .lan, .home.arpa or .internal waited for a far server's 8 s cushion.
+
 
 ## 0.6.0 (alpha 386, 2026-12-29)
 
