@@ -12,6 +12,7 @@
    requests pass through for seeking.  Plain ES5 for the old Node versions on webOS (see compat.js). */
 'use strict';
 require('./compat');                 // older Node on older webOS: fill in what is missing
+require('./tlscurves').apply(require('tls'), process.version);   // Node 8 offers P-256 only over HTTPS (discussion #500)
 var http = require('http');
 var https = require('https');
 var URL_ = require('url');

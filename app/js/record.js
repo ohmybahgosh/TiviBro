@@ -14,15 +14,37 @@ var Record = (function () {
   function T(s, o) { var t = typeof I18n !== 'undefined' ? I18n.t(s) : s; return t.replace(/\{(\w+)\}/g, function (a, k) { return o && o[k] != null ? o[k] : a; }); }
   // The helper's address, or '' without one (every Record and live pause entry asks here first).
   function base() { return Net.port ? 'http://127.0.0.1:' + Net.port : ''; }
-  function api(path, body) {
+  function api(path, body, again) {
     if (!base()) return Promise.reject(new Error('TiviBro\'s helper isn\'t running, and it does the recording'));
     var init = body ? { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' };
     return Net.ctlFetch(base() + path, init).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) { var e = new Error(j && j.error || 'HTTP ' + r.status); e.code = j && j.code; throw e; }
+        // webOS refused the helper the root agent: started from here, then asked once more (issue #587).
+        if (j && j.agentDenied && !again) return agentHere().then(function (ok) { return ok ? api(path, body, true) : j; });
         return j;
       });
     });
+  }
+  /* The recording agent (root, for USB drives and formatting) started by the page through the Homebrew Channel.  webOS 26
+     refuses the Homebrew Channel's exec to TiviBro's helper ("Denied method call"), while the page may still call it,
+     as the update does.  The helper hands over the line to run; tried once every 10 minutes at most. */
+  var agentTried = 0;
+  function agentHere() {
+    if (typeof PalmServiceBridge === 'undefined' || Date.now() - agentTried < 600000) return Promise.resolve(false);
+    agentTried = Date.now();
+    return api('/record/agent-cmd', null, true).then(function (j) {
+      return new Promise(function (res) {
+        var done = false, t = setTimeout(function () { fin(false, 'no answer'); }, 5000);
+        function fin(ok, why) { if (done) return; done = true; clearTimeout(t); if (typeof Log !== 'undefined') Log[ok ? 'info' : 'warn']('record', ok ? 'Started the recording agent from the app (webOS refused it to the helper)' : 'Could not start the recording agent from the app: ' + why); setTimeout(function () { res(ok); }, ok ? 2500 : 0); }
+        try {
+          var b = new PalmServiceBridge();
+          b.onservicecallback = function (m) { var r = {}; try { r = JSON.parse(m); } catch (e) {} fin(r.returnValue !== false, r.errorText || 'refused'); };
+          b.call('luna://org.webosbrew.hbchannel.service/exec', JSON.stringify({ command: j.cmd }));
+          agentHere.bridge = b;
+        } catch (e) { fin(false, e.message); }
+      });
+    }, function () { return false; });
   }
   // The address the player would use for this channel, through the helper.
   function wrap(ch, u) { return Net.wrap(u, { pl: Store.plOf ? Store.plOf(ch) : Store.playlist, ua: ch.ua || '', hdr: ch.hdr || null, always: true }); }

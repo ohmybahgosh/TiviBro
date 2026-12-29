@@ -20,6 +20,7 @@
 
    Routes (on the relay, with TiviBro's secret like /kv/):
      GET  /record/drives                      -> { drives: [{ dir, name, freeMB }] }
+     GET  /record/agent-cmd                   -> { cmd }: the page starts the agent with it when webOS refuses the helper
      GET  /record/list                        -> { recs: [...], drive, drives (when more than one), pick }
      POST /record/drive    { name }   the USB partition to use ('' for the first)
      POST /record/start    { url, title, channel, end, drive? }        -> { id }   (now, until end)
@@ -1234,11 +1235,10 @@ function ensureAgent(cb) {
     if (agentStarting) return agentStarting.push(cb);
     agentStarting = [cb];
     var done = function (ok) { var l = agentStarting || []; agentStarting = null; l.forEach(function (f) { f(ok); }); };
-    // One with another secret (its key file was lost): stopped first.  Then ours, in the background.
-    var pidf = '/media/developer/.tivibro-rec/agent.pid';
-    var cmd = (code === 403 ? 'kill $(cat ' + pidf + ') 2>/dev/null; sleep 1; ' : '') + 'TIVIBRO_REC_CTL=' + agentKey() + ' TIVIBRO_REC_NEEDED=' + shq(neededFile()) + ' nohup /usr/bin/node ' + shq(path.join(__dirname, 'record-agent.js')) + ' >/dev/null 2>&1 &';
-    lcall('luna://org.webosbrew.hbchannel.service/exec', { command: cmd }, function (r) {
+    lcall('luna://org.webosbrew.hbchannel.service/exec', { command: agentCmd(code === 403) }, function (r) {
       var ok0 = r && r.returnValue !== false, tries = 0;
+      // webOS 26 refuses the Homebrew Channel's exec to the helper (issue #587): the page asks for it instead (GET /record/agent-cmd).
+      agentDenied = !ok0 && /Denied method call/i.test(r && r.errorText || '');
       if (!ok0) { agentNoUntil = Date.now() + 600000; var s0 = 'not possible: ' + (r && (r.errorText || r.stderrString) || 'no Homebrew Channel'); if (s0 !== agentSaid) { agentSaid = s0; note('warn', 'recording agent ' + s0); } return done(false); }
       (function wait() {
         agentUp(function (up) {
@@ -1249,6 +1249,13 @@ function ensureAgent(cb) {
       })();
     });
   });
+}
+/* The shell line that starts the agent as root (through the Homebrew Channel's exec): one with another secret (its key
+   file was lost) is stopped first when replace is set, then ours runs in the background. */
+var agentDenied = false;
+function agentCmd(replace) {
+  var pidf = '/media/developer/.tivibro-rec/agent.pid';
+  return (replace ? 'kill $(cat ' + pidf + ') 2>/dev/null; sleep 1; ' : '') + 'TIVIBRO_REC_CTL=' + agentKey() + ' TIVIBRO_REC_NEEDED=' + shq(neededFile()) + ' nohup /usr/bin/node ' + shq(path.join(__dirname, 'record-agent.js')) + ' >/dev/null 2>&1 &';
 }
 // The request as it came, to the agent, and its answer back.
 function toAgent(req, res, ALLOW) {
@@ -1287,14 +1294,16 @@ function handleHere(req, res, ALLOW) {
   // The USB drives that can be formatted (as root, on USB), with their size and what they are now, and the last job.
   if (req.method === 'GET' && p === '/record/format') {
     var can = AGENT && !(process.getuid && process.getuid() !== 0);
-    return send(res, ALLOW, 200, { can: can, agent: AGENT, job: fmtJob, drives: can ? drives().map(function (x) { var k = diskOf(x.dir); return k ? { name: x.name, model: x.model || '', disk: k.disk, sizeMB: k.sizeMB, fs: k.fs } : null; }).filter(Boolean) : [] });
+    return send(res, ALLOW, 200, { can: can, agent: AGENT, agentDenied: !AGENT && agentDenied, job: fmtJob, drives: can ? drives().map(function (x) { var k = diskOf(x.dir); return k ? { name: x.name, model: x.model || '', disk: k.disk, sizeMB: k.sizeMB, fs: k.fs } : null; }).filter(Boolean) : [] });
   }
-  if (req.method === 'GET' && p === '/record/drives') { var dv = drives(); return send(res, ALLOW, 200, { drives: dv, skipped: seen, uid: process.getuid ? process.getuid() : null, gids: process.getgroups ? process.getgroups() : null }); }
+  // The line the page runs through the Homebrew Channel when the helper may not (agentDenied): it starts the agent.
+  if (req.method === 'GET' && p === '/record/agent-cmd') return AGENT ? send(res, ALLOW, 404, { error: 'this is the agent' }) : send(res, ALLOW, 200, { cmd: agentCmd(false) });
+  if (req.method === 'GET' && p === '/record/drives') { var dv = drives(); return send(res, ALLOW, 200, { agentDenied: !AGENT && agentDenied, drives: dv, skipped: seen, uid: process.getuid ? process.getuid() : null, gids: process.getgroups ? process.getgroups() : null }); }
   if (req.method === 'GET' && p === '/record/list') {
     tick();
     var dl = drives(), sp0 = dl.length ? space(dl[0].dir) : null;
     var tg0 = target(); shareRoom(tg0);
-    return send(res, ALLOW, 200, { target: tg0 ? { type: tg0.type, name: tg0.name || '', host: tg0.type === 'smb' ? String(tg0.host || tg0.server || '') : (Dav.base(tg0) || { u: {} }).u.hostname || '', user: tg0.user || '', pause: tg0.pause !== false, freeMB: tg0.address === room.address ? room.freeMB : -1 } : null, recs: load().recs.map(pub), rules: load().rules || [], drive: sp0 ? { name: dl[0].name, freeMB: sp0.freeMB, totalMB: sp0.totalMB, low: sp0.freeMB >= 0 && sp0.freeMB < LOW_MB } : null, drives: dl.length > 1 ? dl.map(function (d) { return { name: d.name, model: d.model || '', freeMB: d.freeMB }; }) : undefined, pick: load().drive || '',
+    return send(res, ALLOW, 200, { agentDenied: !AGENT && agentDenied, target: tg0 ? { type: tg0.type, name: tg0.name || '', host: tg0.type === 'smb' ? String(tg0.host || tg0.server || '') : (Dav.base(tg0) || { u: {} }).u.hostname || '', user: tg0.user || '', pause: tg0.pause !== false, freeMB: tg0.address === room.address ? room.freeMB : -1 } : null, recs: load().recs.map(pub), rules: load().rules || [], drive: sp0 ? { name: dl[0].name, freeMB: sp0.freeMB, totalMB: sp0.totalMB, low: sp0.freeMB >= 0 && sp0.freeMB < LOW_MB } : null, drives: dl.length > 1 ? dl.map(function (d) { return { name: d.name, model: d.model || '', freeMB: d.freeMB }; }) : undefined, pick: load().drive || '',
       pauseHere: !dl.length && (!!tvRoom() || !!(pauseToShare() && tg0)), pauseShare: !dl.length && !!(pauseToShare() && tg0) });
   }
   var fm = /^\/record\/file\/([A-Za-z0-9]+)(?:\/[^\/]*)?$/.exec(p);       // "/rec.ts" after the id tells the player what it is
