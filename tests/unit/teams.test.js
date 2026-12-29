@@ -414,7 +414,13 @@ Teams.follow('ncaab:msu', false);
   ok('nations: not rugby or cricket', so('Six Nations: England v Wales') === '' && so('England v Germany', 'Rugby Union') === '' && so('England v Germany') === '');
   ok('nations: a women\'s match is the women\'s side', so('Women\'s Friendly: England Women v Germany Women').split(',').indexOf(engW) >= 0 && so('Women\'s Friendly: England Women v Germany Women').split(',').indexOf(eng) < 0, so('Women\'s Friendly: England Women v Germany Women'));
   ok('nations: Northern Ireland isn\'t Ireland', so('World Cup Qualifier: Northern Ireland v Wales').split(',').length === 2 && so('World Cup Qualifier: Northern Ireland v Wales').indexOf(Teams.all().find(x => x.name === 'Republic of Ireland').id) < 0, so('World Cup Qualifier: Northern Ireland v Wales'));
-  ok('nations: Guinea-Bissau isn\'t Guinea too', so('AFCON: Guinea-Bissau v Nigeria').split(',').length === 2, so('AFCON: Guinea-Bissau v Nigeria'));
+  for (const [a, b] of [['Guinea-Bissau', 'Guinea'], ['Congo DR', 'Congo'], ['Guinea-Bissau', 'Nigeria'], ['Congo DR', 'Nigeria'], ['Guinea-Bissau', 'Equatorial Guinea']]) {
+    const expected = [a, b].map(name => all.find(x => x.league === 'nations' && x.name === name).id).sort().join(',');
+    for (const title of [`AFCON: ${a} v ${b}`, `AFCON: ${b} v ${a}`]) {
+      const actual = so(title);
+      ok('nations: only the two sides in ' + title, actual === expected, actual);
+    }
+  }
   ok('soccer: the clubs by league, the nations by region', Teams.inGroup('soccer', 'epl').length === 20 && Teams.inGroup('nations', 'uefa').length > 50 && Teams.inGroup('nations', 'w').length > 50);
   ok('soccer: where a team plays', Teams.placeOf(Teams.team(ars)) === 'Premier League' && Teams.placeOf(Teams.team(engW)) === 'Women\'s national team');
   ok('soccer: ESPN\'s id finds the club', Teams.byEid('soccer', '359') === Teams.team(ars) && Teams.byEid('nations', '448') === Teams.team(eng));
