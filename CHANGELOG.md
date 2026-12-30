@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] My teams checks soccer rosters each season**.  The update flags short or empty league lists and missing or duplicate team IDs, and shows which clubs joined or left.
 
 ## 0.6.0 (alpha 389, 2026-12-30)
 

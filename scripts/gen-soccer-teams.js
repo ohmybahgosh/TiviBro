@@ -5,6 +5,9 @@
 
      node scripts/gen-soccer-teams.js
 
+   Check the warnings and the clubs added and removed before committing.  A shorter domestic list is
+   saved with a warning.  An empty or invalid reply or a failed request keeps that league's previous clubs.
+
    Clubs: the eight European leagues Sports shows, plus the other clubs in this season's Champions, Europa and
    Conference League ("europe").  A club keeps its ESPN id as its My teams id ("soccer:359" is Arsenal), so a
    club that moves league stays followed.  Nations: every men's side in a World Cup qualifying zone, and the
@@ -58,11 +61,24 @@ const ALIASES = {
 /* Short names that are everyday words or other clubs' too ("Racing", "Nice", "Como" in Spanish): never on their own. */
 const NOT_NICK = /^(racing|athletic|atletico|sporting|nacional|vitoria|fortuna|sparta|nice|lens|brest|angers|como|union|estrela|excelsior|deportivo|real|inter|city|united)$/i;
 
+// Check each reply before combining competitions, so a duplicate cannot hide a missing team.
 async function teams(slug) {
   const r = await fetch(BASE + slug + '/teams');
   if (!r.ok) throw new Error(slug + ': ' + r.status);
   const j = await r.json();
-  return j.sports[0].leagues[0].teams.map((x) => x.team);
+  const list = j?.sports?.[0]?.leagues?.[0]?.teams;
+  if (!Array.isArray(list) || !list.length) throw new Error(slug + ' returned an empty or missing team list.');
+  const ids = new Set();
+  return list.map((entry, i) => {
+    const t = entry?.team, id = t?.id;
+    if (!(typeof id === 'string' || Number.isSafeInteger(id)) || !/^[1-9]\d*$/.test(id)) {
+      throw new Error(slug + ' has a missing or invalid id at row ' + (i + 1) + '.');
+    }
+    if (ids.has(String(id))) throw new Error(slug + ' has duplicate team id ' + id + '.');
+    if (typeof t.displayName !== 'string' || !plain(t.displayName).trim()) throw new Error(slug + ' has no name for team ' + id + '.');
+    ids.add(String(id));
+    return t;
+  });
 }
 function plain(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[|;]/g, ' ').trim(); }
 // One row: "group|ESPN id|abbreviation|name|short and other names".
@@ -73,9 +89,53 @@ function row(group, t, women) {
   return [group, t.id, plain(t.abbreviation || ''), plain(t.displayName), (names.length ? names : [short]).join(',')].join('|');
 }
 
+// A club can change its name or league and still have the same ESPN id.
+function clubList(rows) {
+  return new Map(rows.map(line => {
+    const [group, id, , name] = line.split('|');
+    return [id, { group, name, line }];
+  }));
+}
+function changes(label, from, to) {
+  const names = [];
+  for (const [id, club] of from) if (!to.has(id)) names.push(club.name + ' (' + club.group + ')');
+  console.log(label + ' (' + names.length + ')' + (names.length ? ' ' + names.sort().join(', ') : ''));
+}
+
+// A smaller league can be a real change.  Warn about it, but keep the previous clubs only if the reply is unusable.
+async function leagueRows(group, slug, previous) {
+  const saved = [...previous.values()].filter(c => c.group === group);
+  let list;
+  try {
+    list = await teams(slug);
+  } catch (e) {
+    if (!saved.length) throw e;
+    console.warn('Warning!  Keeping the previous ' + slug + ' list.  ' + e.message);
+    return saved.map(c => c.line);
+  }
+  if (list.length < saved.length) {
+    console.warn('Warning!  ' + slug + ' returned ' + list.length + ' clubs, down from ' + saved.length + '.  Check the list before committing.');
+  }
+  return list.map(t => row(group, t));
+}
+
+// A club belongs to one domestic league but can also appear in several cups.
 async function main() {
+  const file = path.join(__dirname, '..', 'app', 'js', 'teams.js');
+  const src = fs.readFileSync(file, 'utf8');
+  const re = /  \/\* soccer-teams:start[\s\S]*?soccer-teams:end \*\//;
+  const saved = src.match(re)?.[0].match(/var SOCCER_CLUBS = (".*")\.split/);
+  if (!saved) throw new Error('Cannot read the soccer clubs in teams.js.');
+  const previous = clubList(JSON.parse(saved[1]).split(';'));
   const clubs = [], seen = {};
-  for (const [id, slug] of CLUB_LEAGUES) for (const t of await teams(slug)) { seen[t.id] = 1; clubs.push(row(id, t)); }
+  for (const [group, slug] of CLUB_LEAGUES) {
+    for (const line of await leagueRows(group, slug, previous)) {
+      const id = line.split('|')[1];
+      if (seen[id]) throw new Error(slug + ' has duplicate club id ' + id + ' with ' + seen[id] + '.');
+      seen[id] = slug;
+      clubs.push(line);
+    }
+  }
   for (const slug of CUPS) for (const t of await teams(slug)) if (!seen[t.id]) { seen[t.id] = 1; clubs.push(row('europe', t)); }
   const nations = [], zoneOf = {}, had = {};
   // A country's zone by any of its names ("Ivory Coast" for the women's side of "Cote d'Ivoire").
@@ -91,11 +151,12 @@ async function main() {
     '  var SOCCER_CLUBS = ' + JSON.stringify(clubs.join(';')) + '.split(\';\');\n' +
     '  var SOCCER_NATIONS = ' + JSON.stringify(nations.join(';')) + '.split(\';\');\n' +
     '  /* soccer-teams:end */';
-  const file = path.join(__dirname, '..', 'app', 'js', 'teams.js');
-  const src = fs.readFileSync(file, 'utf8');
-  const re = /  \/\* soccer-teams:start[\s\S]*?soccer-teams:end \*\//;
-  if (!re.test(src)) throw new Error('no soccer-teams block in teams.js');
+  // Do not overwrite an edit made while the team lists were downloading.
+  if (fs.readFileSync(file, 'utf8') !== src) throw new Error('teams.js changed during the update.  Run the generator again.');
   fs.writeFileSync(file, src.replace(re, () => block));
   console.log(clubs.length + ' clubs, ' + nations.length + ' national teams');
+  const current = clubList(clubs);
+  changes('Added', current, previous);
+  changes('Removed', previous, current);
 }
 main().catch((e) => { console.error(e.message); process.exit(1); });
