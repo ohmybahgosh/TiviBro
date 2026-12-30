@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+
+## 0.6.0 (alpha 389, 2026-12-30)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 389
+
 - **[Android TV] No more "Cannot read properties of null" error reports from the box's player** (issue #616): when the box's player stopped in the middle of its regular check (an error or the end of a video), the check carried on and threw.
 
 
