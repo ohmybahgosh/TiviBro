@@ -71,7 +71,9 @@ async function collect(saJson, bucket, pkg) {
   });
   cr.forEach((r) => { if (!r.date) return; const d = day(r.date); d.crashes = num(r['daily crashes']); d.anrs = num(r['daily anrs']); });
   ra.forEach((r) => { if (!r.date) return; const d = day(r.date); d.rating = num(r['daily average rating']) || null; d.ratingAll = num(r['total average rating']) || null; });
-  const daily = Object.keys(byDate).sort().map((k) => byDate[k]);
+  /* Only the days the install report has: the crash and rating reports run a few days ahead of it, and their days
+     alone read as 0 devices installed (the dashboard's newest day showed 0). */
+  const daily = Object.keys(byDate).sort().map((k) => byDate[k]).filter((d) => d.active !== undefined);
   // By country: the newest day's installed devices, and the installs over both months.
   const newest = cc.reduce((a, r) => (r.date > a ? r.date : a), '');
   const countries = {};

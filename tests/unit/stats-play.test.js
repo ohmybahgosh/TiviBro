@@ -15,7 +15,7 @@ const FILES = {
     '2026-12-01,app.tivibro.phone,6,1,40,300,5,1,120,6,41,1\n2026-12-02,app.tivibro.phone,8,2,30,308,7,2,126,8,31,2\n'),
   ['stats/installs/installs_app.tivibro.phone_' + m1 + '_country.csv']: u16('Date,Package Name,Country,Daily Device Installs,Daily Device Uninstalls,Daily Device Upgrades,Total User Installs,Daily User Installs,Daily User Uninstalls,Active Device Installs\n' +
     '2026-12-01,app.tivibro.phone,US,3,0,10,100,3,0,60\n2026-12-02,app.tivibro.phone,US,4,1,9,104,4,1,62\n2026-12-02,app.tivibro.phone,DE,2,0,5,40,2,0,30\n'),
-  ['stats/crashes/crashes_app.tivibro.phone_' + m1 + '_overview.csv']: Buffer.from('Date,Package Name,Daily Crashes,Daily ANRs\n2026-12-02,app.tivibro.phone,1,0\n'),
+  ['stats/crashes/crashes_app.tivibro.phone_' + m1 + '_overview.csv']: Buffer.from('Date,Package Name,Daily Crashes,Daily ANRs\n2026-12-02,app.tivibro.phone,1,0\n2026-12-05,app.tivibro.phone,0,0\n'),
   ['stats/ratings/ratings_app.tivibro.phone_' + m1 + '_overview.csv']: u16('Date,Package Name,Daily Average Rating,Total Average Rating\n2026-12-02,app.tivibro.phone,5,4.8\n')
 };
 const asked = [];
@@ -35,7 +35,8 @@ global.fetch = async (url, init) => {
   const p = await Play.collect(JSON.stringify(sa), 'pubsite_prod_rev_1', 'app.tivibro.phone');
   assert.ok(asked.some((n) => n.indexOf('_' + m0 + '_') >= 0), 'last month asked for too');
   assert.deepStrictEqual(p.daily[1], { date: '2026-12-02', installs: 7, uninstalls: 2, deviceInstalls: 8, updates: 30, active: 126, total: 308, crashes: 1, anrs: 0, rating: 5, ratingAll: 4.8 });
-  assert.strictEqual(p.newest, '2026-12-02');
+  // The crash report's later day (no install numbers yet) left out, not shown as 0 devices.
+  assert.strictEqual(p.newest, '2026-12-02'); assert.strictEqual(p.daily.length, 2);
   assert.deepStrictEqual(p.countries, [{ cc: 'US', active: 62, installs: 7 }, { cc: 'DE', active: 30, installs: 2 }]);
   assert.deepStrictEqual(Play.csv('a,"b, c"\n1,"x ""y"""\n'), [{ a: '1', 'b, c': 'x "y"' }]);
   // No install reports at all (a wrong bucket or package): an error, which collect.js keeps as playError.
