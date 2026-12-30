@@ -5934,5 +5934,9 @@ I18n.add('uk', {
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Усе перелічене, а також Обране, Нещодавні, історія перегляду, прогрес фільмів і серіалів, Мій список, нагадування та заблоковані канали в усіх профілях.",
   "Clear every edit for this playlist, including Favorites and watch progress?": "Видалити всі зміни цього плейлиста, зокрема Обране і прогрес перегляду?",
   "One kind at a time, or everything.": "По одному виду або все одразу.",
-  "Reset everything": "Скинути все"
+  "Reset everything": "Скинути все",
+  "Clock while watching": "Годинник під час перегляду",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "Годинник лишається в куті поверх каналу чи фільму на весь екран.",
+  "Close the channel list after picking a channel": "Закривати список каналів після вибору каналу",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "На весь екран OK на каналі в списку поверх зображення перемикає на нього й закриває список.  Якщо вимкнено, список лишається, щоб перемикати далі, а OK на поточному каналі закриває його."
 });

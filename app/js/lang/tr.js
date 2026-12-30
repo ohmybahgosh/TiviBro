@@ -5946,5 +5946,9 @@ I18n.add('tr', {
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Yukarıdakilerin hepsi, ayrıca Favoriler, Son izlenenler, izleme geçmişi, film ve dizi ilerlemesi, Listem, hatırlatıcılar ve engellenen kanallar, tüm profiller için.",
   "Clear every edit for this playlist, including Favorites and watch progress?": "Bu oynatma listesindeki tüm düzenlemeler, Favoriler ve izleme ilerlemesi dahil, silinsin mi?",
   "One kind at a time, or everything.": "Her seferinde bir tür veya hepsi.",
-  "Reset everything": "Her şeyi sıfırla"
+  "Reset everything": "Her şeyi sıfırla",
+  "Clock while watching": "İzlerken saat",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "Saat, tam ekran bir kanal veya filmin üzerinde köşesinde kalır.",
+  "Close the channel list after picking a channel": "Kanal seçince kanal listesini kapat",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Tam ekranda, görüntünün üzerindeki listede bir kanalda OK o kanala geçer ve listeyi kapatır.  Kapalıyken liste gezinmeye devam etmek için açık kalır, oynayan kanalda OK onu kapatır."
 });

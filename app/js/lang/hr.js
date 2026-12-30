@@ -5934,5 +5934,9 @@ I18n.add('hr', {
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Sve navedeno, a uz to Favoriti, Nedavno, povijest gledanja, napredak filmova i serija, Moj popis, podsjetnici i blokirani kanali, za svaki profil.",
   "Clear every edit for this playlist, including Favorites and watch progress?": "Obrisati sve izmjene ovog popisa, uključujući Favorite i napredak gledanja?",
   "One kind at a time, or everything.": "Jednu vrstu odjednom ili sve.",
-  "Reset everything": "Poništi sve"
+  "Reset everything": "Poništi sve",
+  "Clock while watching": "Sat tijekom gledanja",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "Sat ostaje u svom kutu preko kanala ili filma na cijelom zaslonu.",
+  "Close the channel list after picking a channel": "Zatvori popis kanala nakon odabira kanala",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Na cijelom zaslonu OK na kanalu u popisu preko slike prebacuje na njega i zatvara popis.  Isključeno, popis ostaje otvoren za daljnje prebacivanje, a OK na kanalu koji se gleda ga zatvara."
 });

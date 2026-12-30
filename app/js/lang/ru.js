@@ -5982,5 +5982,9 @@ I18n.add('ru', {
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Всё перечисленное, а также Избранное, Недавние, история просмотра, прогресс фильмов и сериалов, Мой список, напоминания и заблокированные каналы во всех профилях.",
   "Clear every edit for this playlist, including Favorites and watch progress?": "Удалить все изменения этого плейлиста, включая Избранное и прогресс просмотра?",
   "One kind at a time, or everything.": "По одному виду или всё сразу.",
-  "Reset everything": "Сбросить всё"
+  "Reset everything": "Сбросить всё",
+  "Clock while watching": "Часы во время просмотра",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "Часы остаются в углу поверх канала или фильма во весь экран.",
+  "Close the channel list after picking a channel": "Закрывать список каналов после выбора канала",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Во весь экран OK на канале в списке поверх изображения переключает на него и закрывает список.  Если выключено, список остаётся, чтобы переключать дальше, а OK на текущем канале закрывает его."
 });

@@ -5934,5 +5934,9 @@ I18n.add('hi', {
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "ऊपर दिया सब कुछ, और साथ में पसंदीदा, हाल के, देखने का इतिहास, फ़िल्मों और शो की प्रगति, मेरी सूची, रिमाइंडर और ब्लॉक किए चैनल, हर प्रोफ़ाइल के लिए।",
   "Clear every edit for this playlist, including Favorites and watch progress?": "इस प्लेलिस्ट के सभी बदलाव मिटाएँ, पसंदीदा और देखने की प्रगति समेत?",
   "One kind at a time, or everything.": "एक बार में एक तरह का, या सब कुछ।",
-  "Reset everything": "सब कुछ रीसेट करें"
+  "Reset everything": "सब कुछ रीसेट करें",
+  "Clock while watching": "देखते समय घड़ी",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "फ़ुलस्क्रीन चैनल या फ़िल्म पर घड़ी अपने कोने में बनी रहती है।",
+  "Close the channel list after picking a channel": "चैनल चुनने के बाद चैनल सूची बंद करें",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "फ़ुलस्क्रीन में, तस्वीर के ऊपर की सूची में किसी चैनल पर OK उसी पर बदलता है और सूची बंद करता है।  बंद होने पर सूची आगे बदलने के लिए खुली रहती है, और चल रहे चैनल पर OK उसे बंद करता है।"
 });

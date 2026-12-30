@@ -11,7 +11,7 @@ const found = body.filter((n) => n.type === 'FunctionDeclaration' && names.inclu
 const code = found.map((n) => src.slice(n.start, n.end)).join('\n') +
   '\nvar matchGen = 1, keyMemo = {}, nameMemo = {}, SLICE_MS = 30, SYNC_MAX = 3000, doubt = {}, cache = new Map(), idPl = {}, alias = {}, findMemo = {},' +
   ' icons = {}, chList = [], status = {}, statusOf = {}, matched = {}, lastMatches = {}, lastEvents = {}, prepared = {}, xmlReady = true,' +
-  ' lastShown = "", shownTimer = null, MATCH_V = "m1", guides = "";' +
+  ' lastShown = "", shownTimer = null, MATCH_V = "m1", guides = "", guideAt = {};' +
   '\nvar U = { hash: function (s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 0x01000193) >>> 0; } return h.toString(36); } };';
 
 let fails = 0;

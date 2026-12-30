@@ -5934,5 +5934,9 @@ I18n.add('ar', {
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "كل ما سبق، وأيضًا المفضلة والأخيرة وسجل المشاهدة وتقدم الأفلام والمسلسلات وقائمتي والتذكيرات والقنوات المحظورة، لكل الملفات الشخصية.",
   "Clear every edit for this playlist, including Favorites and watch progress?": "مسح كل تعديلات قائمة التشغيل هذه، بما فيها المفضلة وتقدم المشاهدة؟",
   "One kind at a time, or everything.": "نوع واحد في كل مرة، أو الكل.",
-  "Reset everything": "إعادة تعيين الكل"
+  "Reset everything": "إعادة تعيين الكل",
+  "Clock while watching": "الساعة أثناء المشاهدة",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "تبقى الساعة في زاويتها فوق قناة أو فيلم بملء الشاشة.",
+  "Close the channel list after picking a channel": "إغلاق قائمة القنوات بعد اختيار قناة",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "بملء الشاشة، يؤدي OK على قناة في القائمة فوق الصورة إلى التبديل إليها وإغلاق القائمة.  عند الإيقاف، تبقى القائمة لمواصلة التنقل، ويغلقها OK على القناة المعروضة."
 });

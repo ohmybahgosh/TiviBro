@@ -118,9 +118,9 @@ var Share = (function () {
      section's rows change).  The remote's buttons only between devices of one kind (an LG TV's Magic Remote has
      buttons a box's remote doesn't), as with a backup; a box's own player settings mean nothing on a TV. */
   var PARTS = {
-    look: ['theme', 'palette', 'accent', 'accentMode', 'accentHue', 'accentLight', 'focusStyle', 'textSize', 'screenEdge', 'overlay', 'burnin', 'clock', 'clockDate', 'showClock', 'weather', 'weatherUnit',
+    look: ['theme', 'palette', 'accent', 'accentMode', 'accentHue', 'accentLight', 'focusStyle', 'textSize', 'screenEdge', 'overlay', 'burnin', 'clock', 'clockDate', 'showClock', 'clockFull', 'weather', 'weatherUnit',
       'showNumbers', 'numFont', 'logoPref', 'logoLib', 'logoStyle', 'osdTimeout', 'startTab', 'resumeLast', 'exitTwice', 'searchLive', 'searchMovies', 'searchShows', 'searchRows'],
-    playback: ['buffer', 'custom', 'engine', 'format', 'network', 'memSafe', 'meter', 'meterPeek', 'hdrRoute', 'dv7', 'backups', 'blackSwitch', 'holdFrame', 'osdOnZap', 'zapSides', 'osdLogo', 'osdField',
+    playback: ['buffer', 'custom', 'engine', 'format', 'network', 'memSafe', 'meter', 'meterPeek', 'hdrRoute', 'dv7', 'backups', 'blackSwitch', 'holdFrame', 'osdOnZap', 'zapSides', 'ovClose', 'osdLogo', 'osdField',
       'osdPoster', 'osdMedia', 'skip', 'ffStep', 'cuBlock', 'rewindLeft', 'seekPreviews', 'skipIntroMode', 'skipCreditsMode', 'skipOnline', 'idleStop', 'pipKeep', 'incognito'],
     audio: ['audioLang', 'audioFallback', 'audioSurround', 'autoSubs', 'subsLang', 'ccSize', 'subSize', 'subColor', 'subBack', 'subPos', 'subBright', 'subBold', 'subSdh', 'keepSubs', 'convertAudio', 'dialogBoost', 'nightMode', 'levelVolume'],
     guide: ['dimPast', 'guideLines', 'guideNames', 'guideOk', 'guideRows', 'guideSpan', 'guideTint', 'nowStyle', 'showCatchupMark', 'twoLineNames'],

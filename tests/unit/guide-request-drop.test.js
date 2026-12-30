@@ -10,7 +10,7 @@ const names = ['loadXml', 'needW', 'wantedSliced', 'askedOf', 'addedSince', 'lis
 const code = body.filter((n) => n.type === 'FunctionDeclaration' && names.includes(n.id.name)).map((n) => src.slice(n.start, n.end)).join('\n') +
   '\nvar matchGen = 1, keyMemo = {}, nameMemo = {}, SLICE_MS = 30, SYNC_MAX = 3000, doubt = {}, cache = new Map(), idPl = {}, alias = {}, findMemo = {},' +
   ' icons = {}, chList = [], status = {}, statusOf = {}, matched = {}, lastMatches = {}, lastEvents = {}, lastShown = "", shownTimer = null, prepared = {},' +
-  ' MATCH_V = "m1", guides = "", xmlReady = false, ADDED_WAIT = 3 * 3600e3, hMode = false, paused = null, progress = {};' +
+  ' MATCH_V = "m1", guides = "", xmlReady = false, ADDED_WAIT = 3 * 3600e3, hMode = false, paused = null, progress = {}, guideAt = {};' +
   '\nvar U = { toast: function () {}, hash: function (s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 0x01000193) >>> 0; } return h.toString(36); } };' +
   '\nfunction sources() { return [{ url: "guide-a" }]; }\nfunction useHelper() { return Promise.resolve(false); }' +
   '\nfunction appCopy() { return Promise.resolve(this.stored || null); }\nfunction guard() { return { done: function () {}, safe: false }; }' +

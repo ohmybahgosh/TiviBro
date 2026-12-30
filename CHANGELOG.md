@@ -4,8 +4,11 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Clock while watching** (discussion #603): **Settings > Appearance** can keep the clock in its corner over fullscreen video.
+- **[All] Close the channel list after picking a channel** (discussion #603): an option in **Settings > Playback** for one OK to switch and close the list over the picture.
+- **[All] A second playlist's guide is read again on its own schedule** (issue #613): only the first playlist's guide age was checked while TiviBro stayed open, so another playlist's guide ran out until the next start.
 - **[All] My teams finds both sides when one country's name is part of the other's.**  The guide now picks up Guinea in Guinea-Bissau v Guinea and Congo in Congo DR v Congo.
-- **[All] My teams is less likely to mix up soccer clubs that share an abbreviation**. Example: MUN now means Manchester United in the Premier League and Bayern Munich in the Bundesliga.
+- **[All] My teams is less likely to mix up soccer clubs that share an abbreviation**.  Example: MUN now means Manchester United in the Premier League and Bayern Munich in the Bundesliga.
 
 ## 0.6.0 (alpha 387, 2026-12-29)
 

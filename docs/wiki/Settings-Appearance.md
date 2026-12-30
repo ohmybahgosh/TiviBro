@@ -53,6 +53,7 @@ Colours and themes first, then the screen, which screen TiviBro opens on, where 
 | **Logo library status** *(library on)* | | How many names it has, and for which countries. |
 | **Numbers** | **TV font** · Even width · Fixed width, slashed zero | Even width gives every digit the same width, so channel numbers and times line up and the buffer info stays steady.  Fixed width also crosses the zero. |
 | **Show clock** | **On** · Off | The clock in the top right corner. |
+| **Clock while watching** | On · **Off** | The clock stays in its corner over a channel or movie in fullscreen, as TiviMate shows it. |
 | **Show the date with the clock** | On · **Off** | Adds the date beside the time. |
 | **Clock** | **Automatic** · 12 hours (7:30pm) · 24 hours (19:30) | Under **Clock and info panel**.  How times show everywhere in TiviBro.  Automatic follows the TV's region: 12 hours in the US, 24 hours in most of Europe. |
 | **Show channel numbers** | **On** · Off | Numbers beside channel names in lists and the guide. |

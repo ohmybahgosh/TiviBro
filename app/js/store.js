@@ -44,7 +44,7 @@ var Store = (function () {
     accent: '#5b8cff',
     osdTimeout: 5,
     showNumbers: true,
-    showClock: true,
+    showClock: true, clockFull: false, ovClose: false,
     exitTwice: true,
     rewindLeft: true,           // Left on a live channel with catch-up rewinds instead of last channel
     skip: 30,                   // seconds per Left/Right while watching catch-up or VOD

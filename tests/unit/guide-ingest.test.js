@@ -10,7 +10,7 @@ const names = ['shownPrint', 'ingest', 'matchNames', 'byNameKeys', 'nameOf', 'ea
 const found = body.filter((n) => n.type === 'FunctionDeclaration' && names.includes(n.id.name));
 const code = found.map((n) => src.slice(n.start, n.end)).join('\n') +
   '\nvar matchGen = 1, keyMemo = {}, nameMemo = {}, SLICE_MS = 30, SYNC_MAX = 3000, doubt = {}, cache = new Map(), idPl = {}, alias = {}, findMemo = {},' +
-  ' icons = {}, chList = [], status = {}, statusOf = {}, matched = { old: "x" }, lastMatches = {}, lastEvents = {}, lastShown = \'\', shownTimer = null, guides = "", xmlReady = false, MATCH_V = "m1";' +
+  ' icons = {}, chList = [], status = {}, statusOf = {}, matched = { old: "x" }, lastMatches = {}, lastEvents = {}, lastShown = \'\', shownTimer = null, guides = "", xmlReady = false, MATCH_V = "m1", guideAt = {};' +
   '\nvar U = { hash: function (s) { return String(s.length); } };';
 
 let fails = 0;

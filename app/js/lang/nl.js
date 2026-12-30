@@ -5946,5 +5946,9 @@ I18n.add('nl', {
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Alles hierboven, en ook Favorieten, Recent, kijkgeschiedenis, voortgang van films en series, Mijn lijst, herinneringen en geblokkeerde zenders, voor elk profiel.",
   "Clear every edit for this playlist, including Favorites and watch progress?": "Alle wijzigingen voor deze playlist wissen, ook Favorieten en kijkvoortgang?",
   "One kind at a time, or everything.": "Eén soort tegelijk, of alles.",
-  "Reset everything": "Alles resetten"
+  "Reset everything": "Alles resetten",
+  "Clock while watching": "Klok tijdens kijken",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "De klok blijft in zijn hoek over een zender of film op volledig scherm.",
+  "Close the channel list after picking a channel": "Zenderlijst sluiten na het kiezen van een zender",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Op volledig scherm schakelt OK op een zender in de lijst over het beeld ernaar over en sluit de lijst.  Uit blijft de lijst open om verder te zappen, en OK op de spelende zender sluit hem."
 });

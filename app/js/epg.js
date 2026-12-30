@@ -28,6 +28,8 @@ var Epg = (function () {
   var cache = new Map();        // guide key -> { at, list:[{s,e,t,d}] }
   var listeners = [];
   var queue = [], inflight = 0, MAX = 3, TTL = 20 * 60 * 1000, EMPTY_MS = 5 * 60 * 1000;
+  // When each playlist's guide was read (its id -> ms): the app's 5-minute look reads one again once it's older than that playlist's Guide refresh.
+  var guideAt = {}, staleTried = 0;
   var xmlMode = false, xmlReady = false, icons = {}, matched = {}, chList = [], status = { at: 0, sources: [] };
   // Public guide fill-in: channel key -> guide id ("epgpw:US/464745"), its guide channels, how it went.
   var pubMatched = {}, pubList = [], pubStatus = null, pubForce = false, pubGen = 0, PUB_ID = /^\w+:[A-Z]{2}\//;
@@ -948,6 +950,7 @@ var Epg = (function () {
     if (gen === undefined) gen = matchGen;
     if (gen !== matchGen) return Promise.resolve(false);              // a newer guide load began meanwhile
     var t = Date.now(), other = pl && pl.id !== P().id ? pl.id : '', k;
+    guideAt[(pl || P()).id] = c.at || t;
     // The guides matched before this one count too: a channel with an id one of them has isn't matched by name.
     guides = (other ? guides + ';' : '') + c.sig + '|' + c.at;
     var gid = guides;
@@ -2026,6 +2029,19 @@ var Epg = (function () {
     hasData: function (ch) { var id = epgId(ch); return !!(id && cache.has(id)) || !!(typeof Events !== 'undefined' && Events.of(ch)); },
     onUpdate: function (fn) { listeners.push(fn); },
     refresh: function (lib, force) { return init(lib || Library, force); },
+    /* A playlist whose guide files are older than its own Guide refresh (Settings > Guide), for the app's 5-minute look:
+       before, only the first playlist's counted, so a second playlist's guide (the first one an HDHomeRun with no
+       guide file, issue #613) was read again only at the next start, and ran out in between. */
+    stale: function (now) {
+      now = now || Date.now();
+      if (now - staleTried < 3600e3) return false;                    // a reload that failed is tried again an hour later, not every 5 minutes
+      var due = (Store.loaded ? Store.loaded() : [P()]).some(function (p) {
+        var h = +p.epgRefresh, at = guideAt[p.id];
+        return h > 0 && at > 0 && sources(p).length > 0 && now - at > h * 3600e3;
+      });
+      if (due) staleTried = now;
+      return due;
+    },
     set _addedWait(ms) { ADDED_WAIT = ms; },
     get status() { return status; },
     // Another playlist's guide (several playlists on): when it loaded and how each file went.

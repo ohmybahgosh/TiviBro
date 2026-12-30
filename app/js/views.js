@@ -614,6 +614,8 @@ var Views = (function () {
     root.setProperty('--on-air', U.onColor(pal && pal.air || getComputedStyle(document.documentElement).getPropertyValue('--air').trim() || '#ff5b5b').fg);
     /* A light theme (its ground is pale): body.pal-light in app.css swaps the shades made for dark grounds.  The
        accent as text: lifted when very dark on a dark ground, deepened when pale on a light one. */
+    // Clock while watching (discussion #603): the clock stays in its corner over fullscreen video, as TiviMate shows it.
+    document.body.classList.toggle('clock-full', !!Store.settings.clockFull && Store.settings.showClock !== false);
     var light = !!(pal && U.luminance(pal.ink) > 0.5), wasLight = document.body.classList.contains('pal-light');
     document.body.classList.toggle('pal-light', light);
     if (light !== wasLight && chansVL) logosChanged();             // the default logos switch between white and colour
@@ -2351,9 +2353,11 @@ var Views = (function () {
       if (!c) return true;
       var idx = ovVL.sel;
       if (playing && playing.k === c.k && mode === 'live') { closeOverlay(); osd(true); return true; }
+      // Close the list after picking a channel (Settings > Playback, discussion #603): one OK switches and closes it.
+      var closeAfter = !!Store.settings.ovClose;
       startChannel(c, false, function () {
         curGroup = ovGroup; zapIdx = idx;
-        ovVL.refresh();
+        if (closeAfter) { closeOverlay(); osd(true); } else ovVL.refresh();
       });
     }
     else if (a === 'red' || a === 'hold' || a === 'info') chanMenu(ovVL.current(), ovGroup);

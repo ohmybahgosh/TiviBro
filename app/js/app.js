@@ -990,8 +990,9 @@ var App = (function () {
       var o = Store.byId(id), d = Library.partOf(id);
       if (o && d && plDue(o, d.at, false) && otherQ.indexOf(id) < 0) { otherQ.push(id); setTimeout(nextOther, 1000); }
     });
+    // Any playlist's guide past its own Guide refresh (Epg.stale; before, only the first playlist's counted, issue #613).
     var eh = +p.epgRefresh;
-    if (Epg.xml && !Epg.loading && eh > 0 && Date.now() - (Epg.status.at || 0) > eh * 3600e3) Epg.refresh(Library, true);
+    if (Epg.xml && !Epg.loading && ((eh > 0 && Date.now() - (Epg.status.at || 0) > eh * 3600e3) || (Epg.stale && Epg.stale()))) Epg.refresh(Library, true);
   }, 5 * 60e3);
 
   // Launch params as an object: webOS hands them over as an object or as JSON text.

@@ -306,6 +306,7 @@ var Settings = (function () {
     if (!onBox()) out.push(choice('Dolby Vision 7 (UHD Blu-ray)', 'A UHD Blu-ray remux\'s Dolby Vision (profile 7) shows only as HDR10 on LG TVs.  Automatic: played as profile 8.1 through the converter, in Dolby Vision (the base picture with its Dolby Vision brightness data, as dovi_tool makes it).  Off: HDR10, as before.',
       ['auto', 'off'], ['Automatic, in Dolby Vision', 'Off, HDR10'], function () { return s.dv7 === 'off' ? 'off' : 'auto'; }, function (v) { s.dv7 = v; save(); }));
     out.push(head('Switching channels'));
+    out.push(toggle('Close the channel list after picking a channel', 'In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.', function () { return !!s.ovClose; }, function (v) { s.ovClose = v; save(); }));
     out.push(toggle('Channels before and after while zapping', 'With CH + and CH −, the channel before and after the one shown, on the right, with what\'s on.', function () { return s.zapSides !== false; }, function (v) { s.zapSides = v; save(); }));
     // Which way Up and Down change channel (Remote and buttons).
     out = out.concat(also('remote', ['Up and Down in fullscreen']));
@@ -2927,6 +2928,7 @@ var Settings = (function () {
     out.push(toggle('Show channel numbers', 'Numbers before channel names in the guide and the lists.  The number keys work either way.', function () { return s.showNumbers; }, function (v) { s.showNumbers = v; Store.saveSettings(); relist(); build(); }));
     out.push(choice('Numbers', 'Even width lines up channel numbers and times and keeps the buffer info steady.  Fixed width also crosses the zero.', ['tv', 'even', 'mono'], ['TV font', 'Even width', 'Fixed width, slashed zero'], function () { return s.numFont || 'tv'; }, function (v) { s.numFont = v; Views.applyLook(); save(); }));
     out.push(toggle('Show clock', 'The time in a corner of the screen.', function () { return s.showClock; }, function (v) { s.showClock = v; Views.applyLook(); save(); }));
+    out.push(toggle('Clock while watching', 'The clock stays in its corner over a channel or movie in fullscreen.', function () { return !!s.clockFull; }, function (v) { s.clockFull = v; Views.applyLook(); save(); }));
     out.push(toggle('Show the date with the clock', 'The day and date beside the time.', function () { return !!s.clockDate; }, function (v) { s.clockDate = v; UI.clock(); save(); }));
     out.push(choice('Clock', 'How times show everywhere in TiviBro: the guide, the info panel, reminders.  Automatic follows the TV\'s region.', ['auto', '12', '24'], ['Automatic', '12 hours (7:30pm)', '24 hours (19:30)'],
       function () { return s.clock === '12' || s.clock === '24' ? s.clock : 'auto'; }, function (v) { s.clock = v; save(); if (window.Guide && Guide.draw) Guide.draw(); relist(); }));

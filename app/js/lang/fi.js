@@ -6341,5 +6341,9 @@ I18n.add('fi', {
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Kaikki yllä olevat sekä Suosikit, Viimeksi katsotut, katseluhistoria, elokuvien ja sarjojen edistyminen, Oma lista, muistutukset ja estetyt kanavat, kaikille profiileille.",
   "Clear every edit for this playlist, including Favorites and watch progress?": "Tyhjennetäänkö kaikki tämän soittolistan muutokset, myös Suosikit ja katselun edistyminen?",
   "One kind at a time, or everything.": "Yksi laji kerrallaan tai kaikki.",
-  "Reset everything": "Nollaa kaikki"
+  "Reset everything": "Nollaa kaikki",
+  "Clock while watching": "Kello katsellessa",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "Kello pysyy nurkassaan koko näytön kanavan tai elokuvan päällä.",
+  "Close the channel list after picking a channel": "Sulje kanavalista kanavan valinnan jälkeen",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Koko näytöllä OK kuvan päällä olevan listan kanavalla vaihtaa siihen ja sulkee listan.  Pois päältä lista pysyy auki kanavien selaamista varten, ja OK toistettavalla kanavalla sulkee sen."
 });

@@ -5979,5 +5979,9 @@ I18n.add('es', {
   "Reset everything": "Restablecer todo",
   "All of the above, and also Favorites, Recent, watch history, movie and show progress, My List, reminders and blocked channels, for every profile.": "Todo lo anterior y también Favoritos, Recientes, historial de visionado, progreso de películas y series, Mi lista, recordatorios y canales bloqueados, en todos los perfiles.",
   "Clear every edit for this playlist, including Favorites and watch progress?": "¿Borrar todos los cambios de esta lista, incluidos Favoritos y el progreso de visionado?",
-  "One kind at a time, or everything.": "Un tipo cada vez, o todo."
+  "One kind at a time, or everything.": "Un tipo cada vez, o todo.",
+  "Clock while watching": "Reloj mientras ves",
+  "The clock stays in its corner over a channel or movie in fullscreen.": "El reloj se queda en su esquina sobre un canal o una película a pantalla completa.",
+  "Close the channel list after picking a channel": "Cerrar la lista de canales al elegir un canal",
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "A pantalla completa, OK en un canal de la lista sobre la imagen cambia a él y cierra la lista.  Desactivado, la lista sigue abierta para seguir cambiando, y OK en el canal que se está viendo la cierra."
 });

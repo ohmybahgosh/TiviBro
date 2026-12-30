@@ -1394,6 +1394,7 @@ How channels start, how much video TiviBro holds, which player it uses, and what
 | **Catch-up without a guide plays** | 1 hour · **2 hours** · 3 hours at a time | On a channel with no programmes in the guide, how long each piece of catch-up asked of your provider runs.  Longer means fewer changeovers mid-show. |
 | **◀ on a live channel with catch-up** | **Rewind** · Last channel | On a catch-up channel, **◀** rewinds into the current programme.  Without catch-up, **◀** always goes to the last channel.  A DASH channel that keeps the last minutes itself (most do) goes back inside them instead, at once: **◀ ▶** and **⏪ ⏩** move in it, and **Back**, **Stop**, yellow or **▶** past the end are live again; going back further than it keeps uses catch-up when the channel has it. |
 | **Info panel when switching channels** | **On** · Off | Under **Info panel**, with how long it stays and what it shows.  Off shows just the channel number and name when you change channel. |
+| **Close the channel list after picking a channel** | On · **Off** | In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up so you can keep surfing (as in TiviMate), and OK on the channel that's playing, or Back, closes it. |
 | **Channels before and after while zapping** | **On** · Off | With **CH +** and **CH −**, a strip of channel cards above the info bar: the one shown in the middle and two each side, with their logos, what's on and ★ for a favorite, so you know where the next press goes. |
 | **Channel logo in the info panel** | **On** · Off | The channel's logo before its number and name. |
 | **Show stream details in the info panel** | **On** · Off | Adds the resolution, codecs and which player is in use. |
@@ -1758,6 +1759,7 @@ Colours and themes first, then the screen, which screen TiviBro opens on, where 
 | **Logo library status** *(library on)* | | How many names it has, and for which countries. |
 | **Numbers** | **TV font** · Even width · Fixed width, slashed zero | Even width gives every digit the same width, so channel numbers and times line up and the buffer info stays steady.  Fixed width also crosses the zero. |
 | **Show clock** | **On** · Off | The clock in the top right corner. |
+| **Clock while watching** | On · **Off** | The clock stays in its corner over a channel or movie in fullscreen, as TiviMate shows it. |
 | **Show the date with the clock** | On · **Off** | Adds the date beside the time. |
 | **Clock** | **Automatic** · 12 hours (7:30pm) · 24 hours (19:30) | Under **Clock and info panel**.  How times show everywhere in TiviBro.  Automatic follows the TV's region: 12 hours in the US, 24 hours in most of Europe. |
 | **Show channel numbers** | **On** · Off | Numbers beside channel names in lists and the guide. |
