@@ -38,7 +38,10 @@ var BoxVideo = (function () {
     if (s.state === 'ended' && o.state !== 'ended') fire('ended');
     if (s.err && !o.err) fire('error');
     // The tracks known: the player picks the preferred one (preferAudio), as after the element's addtrack.
+    // A listener above can let the player go (an error or the end stops it: detach sets att to null), issue #616.
+    if (!att) return;
     if ((s.audio || []).length && !(o.audio || []).length && att.tracks) att.tracks();
+    if (!att) return;
     /* Tracks known but none the box can play (ok false), once: AC-3 on a Shield, which has no AC-3 decoder, while
        dialogue boost has the sound decoded on the box, or with surround to the receiver off.  The player then sends
        the sound through the converter (player.js boxSound). */
@@ -47,6 +50,7 @@ var BoxVideo = (function () {
       att.noSound = true;
       att.unplayable(soundCodec(aud[0].codec), +aud[0].ch || 2);
     }
+    if (!att) return;
     texts(s);
     place();
   }

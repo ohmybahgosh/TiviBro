@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[Android TV] No more "Cannot read properties of null" error reports from the box's player** (issue #616): when the box's player stopped in the middle of its regular check (an error or the end of a video), the check carried on and threw.
+
 
 ## 0.6.0 (alpha 388, 2026-12-30)
 
