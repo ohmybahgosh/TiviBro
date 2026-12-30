@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+
+## 0.6.0 (alpha 388, 2026-12-30)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 388
+
 - **[All] Clock while watching** (discussion #603): **Settings > Appearance** can keep the clock in its corner over fullscreen video.
 - **[All] Close the channel list after picking a channel** (discussion #603): an option in **Settings > Playback** for one OK to switch and close the list over the picture.
 - **[All] A second playlist's guide is read again on its own schedule** (issue #613): only the first playlist's guide age was checked while TiviBro stayed open, so another playlist's guide ran out until the next start.
