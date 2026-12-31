@@ -5968,5 +5968,12 @@ I18n.add('it', {
   "Stop the station": "Ferma la stazione",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Le stazioni radio della tua playlist (segnate come radio, link di web radio e gruppi chiamati Radio) sono in Radio nel menu laterale, non negli elenchi dei canali e nella guida.",
   "{n} stations now.": ["{n} stazione ora.", "{n} stazioni ora."],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Hide this shelf": "Nascondi questa riga",
+  "Menu ≡ on a shelf: move it up or down, hide it, or arrange them all": "Menu ≡ su una riga: spostala su o giù, nascondila o riordinale tutte",
+  "Move this shelf down": "Sposta giù questa riga",
+  "Move this shelf up": "Sposta su questa riga",
+  "Open TiviBro when the box wakes from standby": "Apri TiviBro quando il box esce dallo standby",
+  "Shelf hidden.  Arrange home shelves brings it back.": "Riga nascosta.  Riordina le righe della Home la riporta.",
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro si apre da solo, sopra la schermata Home, quando risvegli il box con il telecomando.  Lo stesso permesso Mostra sopra altre app di prima."
 });

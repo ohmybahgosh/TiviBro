@@ -61,6 +61,9 @@ var Settings = (function () {
     // Open at power-on (BootReceiver): Android 10 and later need Display over other apps for it, asked here.
     out.push(toggle('Open TiviBro when the box turns on', 'Like a TV box\'s own app: TiviBro comes up by itself after the box starts.  It needs Display over other apps allowed for TiviBro; turning this on opens that setting if it isn\'t yet.',
       function () { return !!s.bootOpen; }, function (v) { s.bootOpen = v; Store.saveSettings(); Platform.setBootOpen(v); if (v && Platform.overlay() === false && !Platform.askOverlay()) U.toast(T('This box has no such setting')); }));
+    // Open on waking from standby (HelperService.wokeUp, discussion #624): most boxes sleep rather than power off.
+    out.push(toggle('Open TiviBro when the box wakes from standby', 'TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.',
+      function () { return !!s.wakeOpen; }, function (v) { s.wakeOpen = v; Store.saveSettings(); Platform.setWakeOpen(v); if (v && Platform.overlay() === false && !Platform.askOverlay()) U.toast(T('This box has no such setting')); }));
     out.push(head('Buffer'));
     // Each size's numbers are BoxPlayer.kt's load control (normal: ExoPlayer's own defaults).
     out.push(noted(choice('Buffer before playing', 'How much video the box keeps ahead.  Larger rides out a shaky connection; smaller starts channels sooner.',

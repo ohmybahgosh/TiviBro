@@ -203,6 +203,7 @@ var OnNow = (function () {
   }
 
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     var r = rows[row];
     // Back from further down or along: the first row's start first; from there, the menu.
     if (a === 'back' && (row > 0 || (r && pos[r.id] > 0))) { row = 0; if (rows[0]) pos[rows[0].id] = 0; draw(); return true; }

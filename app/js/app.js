@@ -1090,6 +1090,7 @@ var App = (function () {
     Log.info('app', 'TiviBro ' + TIVIBRO_VERSION + ' starting.  ' + navigator.userAgent);
     // An Android box: its power-on choice told to the box again (a restored backup or the phone may have set it).
     if (typeof Platform !== 'undefined' && Platform.setBootOpen && Platform.android) Platform.setBootOpen(!!Store.settings.bootOpen);
+    if (typeof Platform !== 'undefined' && Platform.setWakeOpen && Platform.android) Platform.setWakeOpen(!!Store.settings.wakeOpen);
     langStart();
     Caps.loadSystemInfo();
     Awake.start();                 // the TV's screensaver waits while something plays (issue #37)

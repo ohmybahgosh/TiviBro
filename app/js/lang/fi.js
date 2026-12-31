@@ -6360,5 +6360,12 @@ I18n.add('fi', {
   "Stop the station": "Pysäytä asema",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Soittolistasi radioasemat (radioksi merkityt, nettiradiolinkit ja Radio-nimiset ryhmät) näkyvät sivuvalikon kohdassa Radio, eivät kanavalistoissa eikä oppaassa.",
   "{n} stations now.": ["{n} asema nyt.", "{n} asemaa nyt."],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Hide this shelf": "Piilota tämä hylly",
+  "Menu ≡ on a shelf: move it up or down, hide it, or arrange them all": "Valikko ≡ hyllyn kohdalla: siirrä ylös tai alas, piilota tai järjestä kaikki",
+  "Move this shelf down": "Siirrä tätä hyllyä alas",
+  "Move this shelf up": "Siirrä tätä hyllyä ylös",
+  "Open TiviBro when the box wakes from standby": "Avaa TiviBro, kun boksi herää valmiustilasta",
+  "Shelf hidden.  Arrange home shelves brings it back.": "Hylly piilotettu.  Järjestä etusivun hyllyt tuo sen takaisin.",
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro aukeaa itsestään aloitusnäytön päälle, kun herätät boksin kaukosäätimellä.  Sama Näytä muiden sovellusten päällä -lupa kuin yllä."
 });

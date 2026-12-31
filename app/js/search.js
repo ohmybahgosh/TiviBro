@@ -530,6 +530,7 @@ var Search = (function () {
   /* Remote buttons in Search: typing, the filters, the results, Yellow to add to the watchlist, and Hold OK back to
      the corner channel. */
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     if (a === 'yellow') { addWatch(); return true; }
     /* The channel playing in the corner (views.js pip): Hold OK on the filters (or a past search) goes back to
        it in fullscreen.  Not in the box: OK there types (the TV keyboard), and on a channel or programme

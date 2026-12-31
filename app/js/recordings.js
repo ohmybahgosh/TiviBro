@@ -381,7 +381,10 @@ var Recordings = (function () {
     });
   }
 
+  /* The list's buttons: ▲ ▼ and CH +/- move, OK watches or opens, Red (or Menu ≡), Hold OK or Info the options or,
+     while selecting, deleting the ticked ones; Back goes up the list, then to the side menu. */
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     if (a === 'back') {
       if (picking) { picking = null; draw(); return true; }
       // Further down the list: back to its top first; from there, the menu.

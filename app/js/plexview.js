@@ -215,6 +215,40 @@ function makePlexView(K) {
     Arrange.open({ title: T(src.title), rows: src.rows.map(function (r) { return { key: r.key, name: I18n.raw(r.name), off: r.off }; }), save: src.save, reset: src.reset,
       done: after || function () { if (open_) load(); } });
   }
+  /* The shelf you're on, from Red or a box remote's Menu ≡ on Home: moved up or down a place, or hidden, without the
+     Arrange board (a Fire TV remote has no Red, and moving one shelf there took a dozen presses).  Saved in the same
+     order and switches as Arrange; the focus stays on the shelf where it lands. */
+  function shelfItems() {
+    var r = zone === 'rows' && rows[rowAt], title = r && r.title;
+    if (!title || lastHome.indexOf(title) < 0) return [];
+    var shown = rows.map(function (x) { return x.title; }).filter(function (x) { return lastHome.indexOf(x) >= 0; }), at = shown.indexOf(title);
+    var out = [];
+    if (at > 0) out.push({ label: T('Move this shelf up'), sub: I18n.raw(title), action: function () { moveShelf(title, shown[at - 1]); } });
+    if (at >= 0 && at < shown.length - 1) out.push({ label: T('Move this shelf down'), sub: I18n.raw(title), action: function () { moveShelf(title, shown[at + 1]); } });
+    out.push({ label: T('Hide this shelf'), sub: I18n.raw(title), action: function () { hideShelf(title); } });
+    return out;
+  }
+  // The shelf [title] swapped with the shown shelf [other] in your order (Plex's own order to start from).
+  function moveShelf(title, other) {
+    var order = lastHome.slice(), a = order.indexOf(title), b = order.indexOf(other);
+    if (a < 0 || b < 0) return;
+    order[a] = other; order[b] = title;
+    Plex.setPref('rowOrder', order);
+    var keepCol = colAt[rowAt] || 0;
+    load().then(function () {
+      var i = rows.findIndex(function (x) { return x.title === title; });
+      if (i >= 0) { rowAt = i; colAt = {}; colAt[i] = keepCol; moved(); }
+    });
+  }
+  // The shelf [title] switched off (Arrange or Settings brings it back); Yellow undoes it while the message shows.
+  function hideShelf(title) {
+    var off = Object.assign({}, Plex.prefs().hiddenRows || {}); off[title] = 1;
+    Plex.setPref('hiddenRows', off);
+    load();
+    U.toast(T('Shelf hidden.  Arrange home shelves brings it back.'), 6000, { kind: 'ok', undo: function () {
+      var o = Object.assign({}, Plex.prefs().hiddenRows || {}); delete o[title]; Plex.setPref('hiddenRows', o); load();
+    } });
+  }
   function searchRows(text) {
     if (!text) return Promise.resolve([]);
     return Promise.all(Plex.chosen().map(function (s) { return rowsCall(s.id, '/hubs/search?query=' + encodeURIComponent(text) + '&limit=20').then(function (j) { return (mc(j).Hub || []).map(function (h) { return { title: h.title, items: itemsOf({ MediaContainer: h }, s.id) }; }); }, function () { return []; }); }))
@@ -290,7 +324,7 @@ function makePlexView(K) {
       sub === 'recommended' ? recommendedRows(t.lib) : sub === 'library' ? libraryRows(t.lib) : sub === 'collections' ? collectionRows(t.lib) : sub === 'categories' ? categoryRows(t.lib) : playlistRows();
     if (!rows.length) empty(T('Loading…'));   // reading again over rows already drawn: no "Loading" on top of them
     var kept = quiet ? colAt : {};          // a quiet read (live updates) keeps where you are in each row
-    p.then(function (r) { if (seq !== loadSeq) return; rows = r; rowAt = Math.min(rowAt, Math.max(0, rows.length - 1)); colAt = {};
+    return p.then(function (r) { if (seq !== loadSeq) return; rows = r; rowAt = Math.min(rowAt, Math.max(0, rows.length - 1)); colAt = {};
       Object.keys(kept).forEach(function (k) { if (rows[k]) colAt[k] = Math.min(kept[k], Math.max(0, rows[k].items.length - 1)); }); if (t.id === 'search' && !top) pad.suggest(suggestions(rows));
       empty(rows.length ? '' : t.id === 'search' ? (lastSearch.length < FIND_MIN ? T('Type 3 letters or more') : T('Nothing found for {x}', { x: lastSearch })) : T('Nothing here yet')); draw(); },
       function (e) { if (seq !== loadSeq) return; rows = []; empty(e && e.message || T('Plex did not answer.')); draw(); });
@@ -481,8 +515,16 @@ function makePlexView(K) {
     });
   }
 
+  /* A box remote without colour buttons (Fire TV, Shield): once, the first time Home shows, where the shelf options are. */
+  function shelfTip() {
+    if (typeof Keymap === 'undefined' || !Keymap.colors || Keymap.colors() || tabNow().id !== 'home') return;
+    var k = 'tivibro.shelfTip.' + K.slug;
+    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; }
+    U.toast(T('Menu ≡ on a shelf: move it up or down, hide it, or arrange them all'), 7000);
+  }
   /* ---------- Keys ---------- */
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     /* Back: out of a collection or a show first; then, from the rows, up to the bar above them (the library's own
        tabs, like Collections, or the top tabs) with the list back at its start; from a bar, the menu. */
     if (zone === 'find') return findKeys(a);
@@ -548,7 +590,7 @@ function makePlexView(K) {
     var t = tabNow(), sub = SUBS[subAt][0], top = stack[stack.length - 1];
     if (top && /^(show|season)$/.test(top.type)) return showOptions(top);
     var top = stack[stack.length - 1];
-    if (t.id !== 'lib' || sub !== 'library' || stack.length) return UI.menu(T('Plex'), (top && /^(collection|playlist)$/.test(top.type) ? allRows(top) : []).concat([{ label: T('Refresh'), action: function () { load(); } }]).concat(t.id === 'home' && !stack.length ? [{ label: T('Arrange home shelves'), action: function () { editRows(); } }] : []).concat([sizeItem()]));
+    if (t.id !== 'lib' || sub !== 'library' || stack.length) return UI.menu(T('Plex'), (top && /^(collection|playlist)$/.test(top.type) ? allRows(top) : []).concat([{ label: T('Refresh'), action: function () { load(); } }]).concat(t.id === 'home' && !stack.length ? shelfItems().concat([{ label: T('Arrange home shelves'), action: function () { editRows(); } }]) : []).concat([sizeItem()]));
     var p = libPrefs(t.lib);
     UI.menu(t.lib.title, [
       { label: T('Sort'), sub: T((SORTS.filter(function (s) { return s[0] === (p.sort || 'addedAt:desc'); })[0] || SORTS[0])[1]), action: function () {
@@ -689,6 +731,7 @@ function makePlexView(K) {
     subAt = firstSub();
     zone = 'rows'; stack = []; rowAt = 0; colAt = {};
     UI.setHandler(keys); draw(); load(); live();
+    setTimeout(shelfTip, 2500);
   }
   // Back from a title or from watching: the same place, the rows read again (watched marks, Continue watching).
   function resume() {

@@ -253,6 +253,7 @@ var MediaShowPage = (function () {
   }
   // Keys on the buttons, then on the row (▼ from the buttons, ▲ back up from it).
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     if (!pg) return false;
     if (a === 'yellow') { quickMark(); return true; }
     if (a === 'back') {

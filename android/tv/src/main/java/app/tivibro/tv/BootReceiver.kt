@@ -24,7 +24,8 @@ class BootReceiver : BroadcastReceiver() {
                 return                                         // TiviBro starts the helper itself
             } catch (e: Exception) { Log.w("TiviBroHelper", "could not open at power-on", e) }
         }
-        if (!due(context)) return
+        // Open on waking from standby (HelperService watches the screen): the helper runs from power-on for it.
+        if (!due(context) && !wakeOpens(context)) return
         val start = Intent(context, HelperService::class.java)
         try {
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(start) else context.startService(start)
@@ -37,6 +38,9 @@ class BootReceiver : BroadcastReceiver() {
         // The page's choice: open TiviBro when the box turns on.
         fun setOpen(c: Context, on: Boolean) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("open", on).apply() }
         fun opens(c: Context): Boolean = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("open", false)
+        // The page's choice: bring TiviBro up when the box wakes from standby (discussion #624).
+        fun setWakeOpen(c: Context, on: Boolean) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("wake", on).apply() }
+        fun wakeOpens(c: Context): Boolean = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("wake", false)
     }
 
     // A recording scheduled or running that hasn't ended (boot.json's until is later than now).

@@ -5956,5 +5956,12 @@ I18n.add('hr', {
   "Stop the station": "Zaustavi postaju",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Radijske postaje s vašeg popisa za reprodukciju (označene kao radio, poveznice na internetski radio i grupe nazvane Radio) nalaze se pod Radio u bočnom izborniku, a ne na popisima kanala i u vodiču.",
   "{n} stations now.": ["Sada {n} postaja.", "Sada {n} postaje.", "Sada {n} postaja."],
-  "{x} kbps": "{x} kb/s"
+  "{x} kbps": "{x} kb/s",
+  "Hide this shelf": "Sakrij ovu policu",
+  "Menu ≡ on a shelf: move it up or down, hide it, or arrange them all": "Izbornik ≡ na polici: pomakni je gore ili dolje, sakrij je ili posloži sve",
+  "Move this shelf down": "Pomakni ovu policu dolje",
+  "Move this shelf up": "Pomakni ovu policu gore",
+  "Open TiviBro when the box wakes from standby": "Otvori TiviBro kad se uređaj probudi iz stanja mirovanja",
+  "Shelf hidden.  Arrange home shelves brings it back.": "Polica je skrivena.  Posloži police početne vraća je.",
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro se sam otvara preko početnog zaslona kad probudite uređaj daljinskim.  Ista dozvola Prikaz preko drugih aplikacija kao gore."
 });

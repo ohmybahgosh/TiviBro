@@ -5968,5 +5968,12 @@ I18n.add('nl', {
   "Stop the station": "Zender stoppen",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "De radiozenders van je playlist (gemarkeerd als radio, webradiolinks en groepen met de naam Radio) staan onder Radio in het zijmenu, niet in de kanaallijsten en de gids.",
   "{n} stations now.": ["{n} zender nu.", "{n} zenders nu."],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Hide this shelf": "Deze rij verbergen",
+  "Menu ≡ on a shelf: move it up or down, hide it, or arrange them all": "Menu ≡ op een rij: omhoog of omlaag zetten, verbergen of alle rijen ordenen",
+  "Move this shelf down": "Deze rij omlaag",
+  "Move this shelf up": "Deze rij omhoog",
+  "Open TiviBro when the box wakes from standby": "TiviBro openen als de box uit stand-by komt",
+  "Shelf hidden.  Arrange home shelves brings it back.": "Rij verborgen.  Rijen op Home ordenen haalt hem terug.",
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro komt vanzelf boven het startscherm als je de box met de afstandsbediening wekt.  Dezelfde toestemming Weergeven over andere apps als hierboven."
 });

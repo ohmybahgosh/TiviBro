@@ -226,6 +226,7 @@ var Radio = (function () {
      listens, OK on the one playing goes full screen, Play the same, Stop stops, Hold OK, Red or Info the options,
      Yellow Favorites, ◀ or Back the groups. */
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     lastKey = Date.now();
     if (zone === 'groups') {
       if (a === 'up' || a === 'down') gVL.move(a === 'up' ? -1 : 1, true);
@@ -252,6 +253,7 @@ var Radio = (function () {
      options, Yellow Favorites; the arrows do nothing (no catch-up or rewinding a web radio stream).  CH + and CH −,
      Back, Info and the number keys go on to views.js. */
   function fullKey(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     var c = playingNow(); if (!c) return false;
     if (a === 'ok') { Views.exitFull(); return true; }
     if (a === 'stop' || a === 'pause') { Views.exitFull(); stop(); return true; }

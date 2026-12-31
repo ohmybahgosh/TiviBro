@@ -19,6 +19,8 @@ var Platform = (function () {
   function overlay() { try { return A && A.overlay ? !!A.overlay() : null; } catch (e) { return null; } }
   // Open TiviBro when the box turns on (android/tv BootReceiver); nothing off a box.
   function setBootOpen(on) { try { if (A && A.setBootOpen) A.setBootOpen(!!on); } catch (e) {} }
+  // Open TiviBro when the box wakes from standby (HelperService.wokeUp); false on an app too old to have it.
+  function setWakeOpen(on) { try { if (A && A.setWakeOpen) { A.setWakeOpen(!!on); return true; } } catch (e) {} return false; }
   // The box's keyboard for the focused text box (search.js); nothing off a box.
   function keyboard() { try { if (A && A.keyboard) A.keyboard(); } catch (e) {} }
   /* Voice search on a box: the box's speech recogniser (TvActivity.listen, Google's on most boxes) hears the words, and
@@ -164,7 +166,7 @@ var Platform = (function () {
   return {
     android: !!A, updates: updates, launchUri: launchUri, reminders: reminders, keepAwake: keepAwake, wakeScreen: wakeScreen, box: box,
     webos: typeof PalmServiceBridge !== 'undefined',
-    device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, keyboard: keyboard, canListen: canListen, listen: listen, onVoice: onVoice, heard: heard,
+    device: device, name: name, exit: exit, updatedAt: updatedAt, permAskedAt: permAskedAt, overlay: overlay, askOverlay: askOverlay, setBootOpen: setBootOpen, setWakeOpen: setWakeOpen, keyboard: keyboard, canListen: canListen, listen: listen, onVoice: onVoice, heard: heard,
     pip: pip, external: external, home: home, pickFile: pickFile, storage: storage, remotes: remotes, listen: listen, listening: listening, ytApps: ytApps, ytOpen: ytOpen
   };
 })();

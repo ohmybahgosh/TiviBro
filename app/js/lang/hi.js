@@ -5956,5 +5956,12 @@ I18n.add('hi', {
   "Stop the station": "स्टेशन बंद करें",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "आपकी प्लेलिस्ट के रेडियो स्टेशन (रेडियो के रूप में चिह्नित, वेब रेडियो लिंक और Radio नाम वाले समूह) साइड मेनू में Radio के अंदर दिखते हैं, चैनल सूचियों और गाइड में नहीं।",
   "{n} stations now.": ["अभी {n} स्टेशन।", "अभी {n} स्टेशन।"],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Hide this shelf": "यह शेल्फ़ छिपाएँ",
+  "Menu ≡ on a shelf: move it up or down, hide it, or arrange them all": "शेल्फ़ पर Menu ≡: उसे ऊपर या नीचे करें, छिपाएँ या सभी को व्यवस्थित करें",
+  "Move this shelf down": "यह शेल्फ़ नीचे करें",
+  "Move this shelf up": "यह शेल्फ़ ऊपर करें",
+  "Open TiviBro when the box wakes from standby": "बॉक्स के स्टैंडबाय से जागने पर TiviBro खोलें",
+  "Shelf hidden.  Arrange home shelves brings it back.": "शेल्फ़ छिपाई गई।  होम शेल्फ़ व्यवस्थित करें से वह वापस आती है।",
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "जब आप रिमोट से बॉक्स जगाते हैं, तो TiviBro होम स्क्रीन के ऊपर अपने आप खुलता है।  ऊपर वाली ही दूसरे ऐप्स के ऊपर दिखाएँ अनुमति।"
 });

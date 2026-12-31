@@ -48,7 +48,7 @@ class HelperService : Service() {
     private fun watchScreen() {
         noteScreen()
         registerReceiver(object : android.content.BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) = noteScreen()
+            override fun onReceive(c: Context, i: Intent) { noteScreen(); if (i.action == Intent.ACTION_SCREEN_ON) wokeUp() }
         }, android.content.IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
         // The display itself too: a box can stay "interactive" with its picture off (HDMI standby through CEC).
         try {
@@ -87,6 +87,21 @@ class HelperService : Service() {
             t.writeText(now)
             if (t.renameTo(File(dataDir(this), "screen.json"))) screenWas = now
         } catch (e: Exception) { Log.w(TAG, "could not note the screen's state", e) }
+    }
+
+    /* The box came out of standby (discussion #624): with Settings > The box > Open TiviBro when the box wakes on,
+       TiviBro comes up over the launcher a moment later, as at power-on (BootReceiver), unless it's already in front.
+       Android 10 and later allow it only with Display over other apps. */
+    private fun wokeUp() {
+        if (!BootReceiver.wakeOpens(this) || front) return
+        if (Build.VERSION.SDK_INT >= 29 && !android.provider.Settings.canDrawOverlays(this)) return
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            if (front) return@postDelayed
+            try {
+                startActivity(Intent(this, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                Log.i(TAG, "opened on waking from standby")
+            } catch (e: Exception) { Log.w(TAG, "could not open on waking", e) }
+        }, 1500)
     }
 
     // The box woken as a remote press would (as TvActivity.Bridge.wakeScreen does), the lock let go by itself.

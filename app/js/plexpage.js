@@ -188,6 +188,7 @@ function makePlexPage(K) {
   }
   // Keys on a season's page: ▲ ▼ along the episodes, OK plays, Hold OK its options, Yellow its mark; ◀ to the buttons.
   function seasonKeys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     var eps = sea.eps || [];
     if (a === 'back') { if (hist.length) { sea = null; show(hist.pop()); return true; } sea = null; close(); if (back) back(); return true; }
     if (zone === 'btns') {
@@ -527,6 +528,7 @@ function makePlexPage(K) {
   /* Keys: ◀ ▶ along the buttons (◀ from the first opens the side menu), ▼ into the rows (the page scrolls up), OK plays
      or opens, Back goes to the page before (a title opened from a row) or out to the Plex tab.  Hold OK or Red: More.  Yellow: watched or not. */
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     if (full) return fullKeys(a);
     if (sea && item === sea.m) return seasonKeys(a);
     if (a === 'up' && zone === 'btns' && trailerVid && trailerVid.classList.contains('on')) { watchFull(true); return true; }

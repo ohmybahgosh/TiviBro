@@ -5956,5 +5956,12 @@ I18n.add('uk', {
   "Stop the station": "Зупинити станцію",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Радіостанції з вашого плейлиста (позначені як радіо, посилання на інтернет-радіо та групи з назвою Radio) показуються в розділі Радіо в бічному меню, а не в списках каналів і в телегіді.",
   "{n} stations now.": ["Зараз {n} станція.", "Зараз {n} станції.", "Зараз {n} станцій."],
-  "{x} kbps": "{x} кбіт/с"
+  "{x} kbps": "{x} кбіт/с",
+  "Hide this shelf": "Сховати цю полицю",
+  "Menu ≡ on a shelf: move it up or down, hide it, or arrange them all": "Меню ≡ на полиці: перемістити вгору чи вниз, сховати або впорядкувати всі",
+  "Move this shelf down": "Перемістити полицю вниз",
+  "Move this shelf up": "Перемістити полицю вгору",
+  "Open TiviBro when the box wakes from standby": "Відкривати TiviBro, коли приставка виходить зі сну",
+  "Shelf hidden.  Arrange home shelves brings it back.": "Полицю сховано.  Упорядкувати полиці головної поверне її.",
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro відкривається сам поверх головного екрана, коли ви будите приставку пультом.  Той самий дозвіл Поверх інших застосунків, що й вище."
 });

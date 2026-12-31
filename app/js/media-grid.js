@@ -270,6 +270,7 @@ var MediaGrid = (function () {
   function srcName(id) { var x = MediaStore.source && MediaStore.source(id); return (x && x.name) || 'Library'; }
   // Remote buttons on My media's poster wall: moving, the letter bar, options and marking watched.
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     if (!g) return false;
     var n = g.list.length;
     if (a === 'back') { if (g.zone === 'letters') g.zone = 'grid'; else { close(); return true; } }

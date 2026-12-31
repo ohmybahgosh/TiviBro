@@ -2043,6 +2043,7 @@ var Media = (function () {
   /* Remote buttons on My media: the shelves and cards, the tabs, and the colour buttons (rescan, mark watched or
      fetch details, options). */
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     followTop = false;
     if (a !== 'ok') playToken++;
     if (a === 'green') { rescanAll(detailsKindNow()); return true; }

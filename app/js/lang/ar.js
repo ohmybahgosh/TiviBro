@@ -5956,5 +5956,12 @@ I18n.add('ar', {
   "Stop the station": "إيقاف المحطة",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "تظهر محطات الراديو في قائمة التشغيل (المحددة كراديو وروابط راديو الإنترنت والمجموعات المسماة Radio) تحت Radio في القائمة الجانبية، وليس في قوائم القنوات والدليل.",
   "{n} stations now.": ["لا محطات الآن ({n}).", "محطة واحدة الآن ({n}).", "محطتان الآن ({n}).", "{n} محطات الآن.", "{n} محطة الآن.", "{n} محطة الآن."],
-  "{x} kbps": "{x} كيلوبت/ث"
+  "{x} kbps": "{x} كيلوبت/ث",
+  "Hide this shelf": "إخفاء هذا الرف",
+  "Menu ≡ on a shelf: move it up or down, hide it, or arrange them all": "Menu ≡ على رف: انقله لأعلى أو لأسفل أو أخفه أو رتّب كل الرفوف",
+  "Move this shelf down": "نقل هذا الرف لأسفل",
+  "Move this shelf up": "نقل هذا الرف لأعلى",
+  "Open TiviBro when the box wakes from standby": "فتح TiviBro عند استيقاظ الجهاز من وضع الاستعداد",
+  "Shelf hidden.  Arrange home shelves brings it back.": "تم إخفاء الرف.  ترتيب رفوف الرئيسية يعيده.",
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "يفتح TiviBro من تلقاء نفسه فوق الشاشة الرئيسية عند إيقاظ الجهاز بجهاز التحكم.  نفس إذن العرض فوق التطبيقات الأخرى كما في الأعلى."
 });

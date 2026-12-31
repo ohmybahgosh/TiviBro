@@ -110,6 +110,24 @@ const SHOTS = process.env.SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'plex-s
     await ev((t) => { Plex.setPref('hiddenRows', { [t]: 1 }); PlexView.resume(); }, homeT[homeT.length - 1]); await page.waitForTimeout(1500);
     ok('Arrange home shelves: a row turned off is gone', (await ev(() => PlexView._test.rows().map((r) => r.title))).indexOf(homeT[homeT.length - 1]) < 0);
     await ev(() => { Plex.setPref('hiddenRows', {}); Plex.setPref('topServices', []); PlexView.resume(); }); await page.waitForTimeout(1500);
+    // A box remote's Menu ≡ on a shelf (a Fire TV remote has no Red): Move this shelf up, then Hide this shelf, then back.
+    const mi = () => ev(() => [...document.querySelectorAll('#modalBody .mi')].map((x) => x.textContent));
+    const pickMi = async (label) => { const l = await mi(), i = l.findIndex((t) => t.indexOf(label) === 0); for (let n = 0; n < i; n++) await ev(() => UI.press('down')); await ev(() => UI.press('ok')); await page.waitForTimeout(1500); };
+    const shelves = () => ev(() => PlexView._test.rows().map((r) => r.title).filter(Boolean));
+    const s0 = await shelves();
+    await ev((t) => { const k = PlexView._test.keys, here = () => { const z = PlexView._test.zone(); return z.indexOf('rows') === 0 && (PlexView._test.rows()[+z.split(':')[1]] || {}).title === t; }; for (let i = 0; i < 14 && !here(); i++) k('down'); }, s0[1]);
+    await ev(() => PlexView._test.keys('menu')); await page.waitForTimeout(400);
+    const menu = await mi();
+    ok('Menu ≡ on a shelf offers moving and hiding it', menu.some((t) => /^Move this shelf up/.test(t)) && menu.some((t) => /^Hide this shelf/.test(t)) && menu.some((t) => /^Arrange home shelves/.test(t)), menu);
+    await pickMi('Move this shelf up');
+    const s1 = await shelves();
+    ok('Move this shelf up swaps it with the one above', s1[0] === s0[1] && s1[1] === s0[0], { s0, s1 });
+    ok('and the focus stays on it', await ev((t) => (PlexView._test.rows()[+PlexView._test.zone().split(':')[1]] || {}).title === t, s0[1]));
+    await ev(() => PlexView._test.keys('menu')); await page.waitForTimeout(400);
+    await pickMi('Hide this shelf');
+    ok('Hide this shelf takes it off Home', (await shelves()).indexOf(s0[1]) < 0, await shelves());
+    await ev(() => { Plex.setPref('hiddenRows', {}); Plex.setPref('rowOrder', []); PlexView.resume(); }); await page.waitForTimeout(1500);
+    await ev(() => UI.close && UI.close());
     // Moving along a row keeps the row's posters as they are (no rebuild), and the hero shows the title's logo.
     const keep = await ev(() => { window.__tile = document.querySelector('#plexStage .media-tile'); PlexView._test.keys('right'); return document.querySelector('#plexStage .media-tile') === window.__tile; });
     ok('◀ ▶ along a row: the posters stay, nothing is drawn again', keep);

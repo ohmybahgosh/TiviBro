@@ -5968,5 +5968,12 @@ I18n.add('tr', {
   "Stop the station": "İstasyonu durdur",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Oynatma listenizdeki radyo istasyonları (radyo olarak işaretlenenler, internet radyosu bağlantıları ve adı Radyo olan gruplar) kanal listelerinde ve rehberde değil, yan menüde Radyo altında listelenir.",
   "{n} stations now.": ["Şu anda {n} istasyon.", "Şu anda {n} istasyon."],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Hide this shelf": "Bu rafı gizle",
+  "Menu ≡ on a shelf: move it up or down, hide it, or arrange them all": "Bir rafta Menü ≡: yukarı veya aşağı taşı, gizle ya da hepsini düzenle",
+  "Move this shelf down": "Bu rafı aşağı taşı",
+  "Move this shelf up": "Bu rafı yukarı taşı",
+  "Open TiviBro when the box wakes from standby": "Kutu bekleme modundan uyandığında TiviBro'yu aç",
+  "Shelf hidden.  Arrange home shelves brings it back.": "Raf gizlendi.  Ana sayfa raflarını düzenle onu geri getirir.",
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "Kutuyu kumandayla uyandırdığınızda TiviBro ana ekranın üzerinde kendiliğinden açılır.  Yukarıdakiyle aynı Diğer uygulamaların üzerinde göster izni."
 });

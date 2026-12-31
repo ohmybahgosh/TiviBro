@@ -462,6 +462,7 @@ class TvActivity : Activity() {
 
         /** Open TiviBro when the box turns on (Settings > Playback > The box's player): kept for BootReceiver. */
         @JavascriptInterface fun setBootOpen(on: Boolean) { BootReceiver.setOpen(app, on) }
+        @JavascriptInterface fun setWakeOpen(on: Boolean) { BootReceiver.setWakeOpen(app, on) }
 
         /** Brings up the box's keyboard for the page's focused text box (search.js: only when OK is pressed there). */
         @JavascriptInterface fun keyboard() { activity.runOnUiThread { activity.showKeyboard() } }

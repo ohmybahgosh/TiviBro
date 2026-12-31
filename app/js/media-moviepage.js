@@ -347,6 +347,7 @@ var MediaMoviePage = (function () {
 
   // Remote buttons on a My media movie's page: the buttons, the rows below, Back through the pages opened from it.
   function keys(a) {
+    if (a === 'menu') a = 'red';      // a box remote's Menu ≡ (Fire TV, Shield): the options, as Red on an LG remote
     if (!pg) return false;
     if (a === 'back') {
       if (pg.zone === 'rows') { pg.zone = 'btns'; paint(); hints(); return true; }
