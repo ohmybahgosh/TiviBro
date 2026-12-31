@@ -34,6 +34,8 @@ var PlShape = (function () {
         arch: +s.tv_archive ? (+s.tv_archive_duration || 3) : 0
       };
       if (+s.is_adult) chans[n - 1].adult = 1;           // the provider's own adult flag (filter.js)
+      // Xtream panels list radio among the live streams as stream_type "radio_streams" (the Radio screen, radio.js; discussion #621).
+      if (s.stream_type === 'radio_streams' || s.stream_type === 'radio') chans[n - 1].radio = 1;
     }
     chans.length = n;
     return { groups: groups, channels: chans, off: off };

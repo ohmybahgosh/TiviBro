@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Radio finds an Xtream provider's radio streams** (discussion #621): Xtream panels list radio among the live channels as their own kind of stream, often in groups that don't say radio; those are stations now too.
+
 
 ## 0.6.0 (alpha 391, 2026-12-31)
 

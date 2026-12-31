@@ -58,6 +58,10 @@ ok('a hidden radio group isn\'t on the Radio screen', !L.radioGroups().some((g) 
 S.settings.radioApart = false; L.dirty();
 ok('switched off: no Radio screen groups', L.radioGroups().length === 0 && !L.radioApart());
 ok('switched off: the stations back in their groups', L.groups().some((g) => g.name === 'Jazz') && names(L.channels(music)).join() === 'Sunwave FM,Music Video' && names(L.channels(L.ALL)).indexOf('Night Jazz') >= 0);
+// An Xtream panel's radio: stream_type radio_streams, in a category that doesn't say radio (discussion #621).
+const dx = ctx.PlShape.xtream([{ category_id: '1', category_name: 'DE | Musik' }, { category_id: '2', category_name: 'DE | News' }],
+  [{ stream_id: 7, name: 'Some FM', stream_type: 'radio_streams', category_id: '1' }, { stream_id: 8, name: 'News TV', stream_type: 'live', category_id: '2' }]);
+ok('an Xtream radio stream is a station', dx.channels[0].radio === 1 && !dx.channels[1].radio);
 // No stations at all: nothing changes.
 const ctx2 = sandbox({ 'tivibro.settings': JSON.stringify({ playlists: [{ id: 'p1', name: 'P', type: 'm3u', m3u: 'x' }], active: 'p1' }) });
 const d2 = ctx2.PlShape.parseM3U('#EXTM3U\n#EXTINF:-1 group-title="News",A\nhttp://x/1.ts\n');
