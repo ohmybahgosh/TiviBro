@@ -5963,5 +5963,7 @@ I18n.add('hr', {
   "Move this shelf up": "Pomakni ovu policu gore",
   "Open TiviBro when the box wakes from standby": "Otvori TiviBro kad se uređaj probudi iz stanja mirovanja",
   "Shelf hidden.  Arrange home shelves brings it back.": "Polica je skrivena.  Posloži police početne vraća je.",
-  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro se sam otvara preko početnog zaslona kad probudite uređaj daljinskim.  Ista dozvola Prikaz preko drugih aplikacija kao gore."
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro se sam otvara preko početnog zaslona kad probudite uređaj daljinskim.  Ista dozvola Prikaz preko drugih aplikacija kao gore.",
+  "Not in this season's lists": "Nije na popisima za ovu sezonu",
+  "Soccer club #{x}": "Nogometni klub br. {x}"
 });

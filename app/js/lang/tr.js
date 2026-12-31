@@ -5975,5 +5975,7 @@ I18n.add('tr', {
   "Move this shelf up": "Bu rafı yukarı taşı",
   "Open TiviBro when the box wakes from standby": "Kutu bekleme modundan uyandığında TiviBro'yu aç",
   "Shelf hidden.  Arrange home shelves brings it back.": "Raf gizlendi.  Ana sayfa raflarını düzenle onu geri getirir.",
-  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "Kutuyu kumandayla uyandırdığınızda TiviBro ana ekranın üzerinde kendiliğinden açılır.  Yukarıdakiyle aynı Diğer uygulamaların üzerinde göster izni."
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "Kutuyu kumandayla uyandırdığınızda TiviBro ana ekranın üzerinde kendiliğinden açılır.  Yukarıdakiyle aynı Diğer uygulamaların üzerinde göster izni.",
+  "Not in this season's lists": "Bu sezonun listelerinde yok",
+  "Soccer club #{x}": "Futbol kulübü #{x}"
 });

@@ -124,7 +124,8 @@ async function main() {
   const file = path.join(__dirname, '..', 'app', 'js', 'teams.js');
   const src = fs.readFileSync(file, 'utf8');
   const re = /  \/\* soccer-teams:start[\s\S]*?soccer-teams:end \*\//;
-  const saved = src.match(re)?.[0].match(/var SOCCER_CLUBS = (".*")\.split/);
+  const roster = src.match(re)?.[0];
+  const saved = roster?.match(/var SOCCER_CLUBS = (".*")\.split/);
   if (!saved) throw new Error('Cannot read the soccer clubs in teams.js.');
   const previous = clubList(JSON.parse(saved[1]).split(';'));
   const clubs = [], seen = {};
@@ -147,15 +148,21 @@ async function main() {
     if (!had[t.id] && zone) { note(t, zone); nations.push(row(zone, t)); }
   }
   for (const slug of WOMEN) for (const t of await teams(slug)) if (!had[t.id]) { had[t.id] = 1; nations.push(row('w' + (zoneOf[key(t.displayName)] || ''), t, true)); }
+  // Follows store just the ESPN id.  Keep names for Settings until the club returns in any competition.
+  const current = clubList(clubs);
+  const history = roster.match(/var FORMER_CLUBS = (\{.*\});/);
+  const former = history ? JSON.parse(history[1]) : {};
+  for (const [id, club] of previous) if (!current.has(id)) former[id] = club.name;
+  for (const id of current.keys()) delete former[id];
   const block = '  /* soccer-teams:start (made by scripts/gen-soccer-teams.js from ESPN, ' + new Date().toISOString().slice(0, 10) + ': run it again each season) */\n' +
     '  var SOCCER_CLUBS = ' + JSON.stringify(clubs.join(';')) + '.split(\';\');\n' +
     '  var SOCCER_NATIONS = ' + JSON.stringify(nations.join(';')) + '.split(\';\');\n' +
+    '  var FORMER_CLUBS = ' + JSON.stringify(former) + ';\n' +
     '  /* soccer-teams:end */';
   // Do not overwrite an edit made while the team lists were downloading.
   if (fs.readFileSync(file, 'utf8') !== src) throw new Error('teams.js changed during the update.  Run the generator again.');
   fs.writeFileSync(file, src.replace(re, () => block));
   console.log(clubs.length + ' clubs, ' + nations.length + ' national teams');
-  const current = clubList(clubs);
   changes('Added', current, previous);
   changes('Removed', previous, current);
 }

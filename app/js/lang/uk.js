@@ -5963,5 +5963,7 @@ I18n.add('uk', {
   "Move this shelf up": "Перемістити полицю вгору",
   "Open TiviBro when the box wakes from standby": "Відкривати TiviBro, коли приставка виходить зі сну",
   "Shelf hidden.  Arrange home shelves brings it back.": "Полицю сховано.  Упорядкувати полиці головної поверне її.",
-  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro відкривається сам поверх головного екрана, коли ви будите приставку пультом.  Той самий дозвіл Поверх інших застосунків, що й вище."
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro відкривається сам поверх головного екрана, коли ви будите приставку пультом.  Той самий дозвіл Поверх інших застосунків, що й вище.",
+  "Not in this season's lists": "Немає в списках цього сезону",
+  "Soccer club #{x}": "Футбольний клуб № {x}"
 });

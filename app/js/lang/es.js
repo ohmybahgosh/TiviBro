@@ -6007,5 +6007,7 @@ I18n.add('es', {
   "Move this shelf up": "Subir esta fila",
   "Open TiviBro when the box wakes from standby": "Abrir TiviBro cuando el dispositivo sale del modo de espera",
   "Shelf hidden.  Arrange home shelves brings it back.": "Fila oculta.  Ordenar filas de Inicio la recupera.",
-  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro se abre solo, sobre la pantalla de inicio, cuando despiertas el dispositivo con el mando.  El mismo permiso Mostrar sobre otras apps que arriba."
+  "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro se abre solo, sobre la pantalla de inicio, cuando despiertas el dispositivo con el mando.  El mismo permiso Mostrar sobre otras apps que arriba.",
+  "Not in this season's lists": "No figura en las listas de esta temporada",
+  "Soccer club #{x}": "Club de fútbol n.º {x}"
 });
