@@ -5956,5 +5956,7 @@ I18n.add('hr', {
   "Stop the station": "Zaustavi postaju",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Radijske postaje s vašeg popisa za reprodukciju (označene kao radio, poveznice na internetski radio i grupe nazvane Radio) nalaze se pod Radio u bočnom izborniku, a ne na popisima kanala i u vodiču.",
   "{n} stations now.": ["Sada {n} postaja.", "Sada {n} postaje.", "Sada {n} postaja."],
-  "{x} kbps": "{x} kb/s"
+  "{x} kbps": "{x} kb/s",
+  "Not in this season's lists": "Nije na popisima za ovu sezonu",
+  "Soccer club #{x}": "Nogometni klub br. {x}"
 });

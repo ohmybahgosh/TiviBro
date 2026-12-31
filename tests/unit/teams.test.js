@@ -90,6 +90,29 @@ ok('leagues found: those with channels, and cricket, Formula 1 and soccer always
 ok('a TV series is no team channel', !tc['mls:chi']);
 ok('ofChannel', Teams.ofChannel(tc['nhl:det'][0]).id === 'nhl:det');
 
+// The same saved follows across two seasons.  Only Settings should see clubs outside the current lists.
+{
+  const saved = Store.settings, reminders = Store.edits.reminders;
+  const id = 'soccer:359';
+  const source = fs.readFileSync(path.join(__dirname, '../../app/js/teams.js'), 'utf8');
+  const otherSeason = source.replace(/epl\|359\|[^;]+;/, '').replace(/var FORMER_CLUBS = .*?;/, 'var FORMER_CLUBS = {"359":"Arsenal"};');
+  const absent = new Function(otherSeason + ';return Teams;')();
+  Store.settings = { myTeams: [id, 'soccer:9999999', 'nfl:unknown'], teamsRemind: true };
+  const missing = absent.missingClubs();
+  ok('Settings has the missing club by name and older unknown clubs by id', missing.length === 2 &&
+    missing[0].id === id && missing[0].name === 'Arsenal' && missing[1].eid === '9999999' && !missing[1].name);
+  ok('absent clubs stay followed without games or reminders', absent.follows(id) && !absent.followed().length &&
+    !absent.groupOn() && !absent.remindOn());
+  ok('a returning club is active again without a second follow', Teams.followed()[0] === Teams.team(id) &&
+    Teams.missingClubs().length === 1 && Teams.groupOn() && Teams.remindOn());
+  Store.edits.reminders = [{ w: 'team:' + id }, { w: 'other' }];
+  absent.follow(id, false);
+  ok('unfollowing an absent club removes its reminders and prevents its return', !Teams.follows(id) &&
+    absent.missingClubs().length === 1 && Store.edits.reminders.length === 1 && Store.edits.reminders[0].w === 'other');
+  Store.edits.reminders = reminders;
+  Store.settings = saved;
+}
+
 // The group
 ok('no group before a team is followed', Teams.list().length === 0 && !Teams.groupOn());
 Teams.follow('nhl:wpg', true);

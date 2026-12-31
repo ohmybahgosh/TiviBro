@@ -490,6 +490,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ev2 = auPg.rows.find((r) => r.label === 'Even out the volume');
   ok('the phone has Even out the volume', ev2 && ev2.kind === 'toggle');
   if (ev2) { await sa({ op: 'toggle', sec: 'audio', i: ev2.i, on: true }); ok('...and turns it on on the TV', await ev(() => Store.settings.levelVolume) === true); await sa({ op: 'toggle', sec: 'audio', i: ev2.i, on: false }); }
+  // A club absent from this season's lists can still be unfollowed through the shared Settings page.
+  await ev(() => { Store.settings.myTeams.push('soccer:9999999'); });
+  const missingClub = (await sa({ op: 'page', sec: 'sports' })).rows.find(r => r.label === 'Soccer club #9999999');
+  ok('the phone offers Unfollow for an absent club', missingClub && missingClub.kind === 'action' &&
+    missingClub.sub === "Not in this season's lists" && missingClub.value === 'Unfollow');
+  if (missingClub) await sa({ op: 'action', sec: 'sports', i: missingClub.i });
+  ok('the phone removes the saved follow', await ev(() => !Teams.follows('soccer:9999999')));
   // Formula 1 followed (discussion #200): Settings > Sports has which sessions count, on the phone too.
   await ev(() => { Teams.follow(Teams.F1, true); });
   const spPg = await sa({ op: 'page', sec: 'sports' }), f1s = spPg.rows.find((r) => r.label === 'Formula 1 sessions');

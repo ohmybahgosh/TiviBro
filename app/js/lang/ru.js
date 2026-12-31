@@ -6003,5 +6003,7 @@ I18n.add('ru', {
   "Stop the station": "Остановить станцию",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Радиостанции из вашего плейлиста (отмеченные как радио, ссылки на интернет-радио и группы с названием Radio) показываются в разделе Радио в боковом меню, а не в списках каналов и в телегиде.",
   "{n} stations now.": ["Сейчас {n} станция.", "Сейчас {n} станции.", "Сейчас {n} станций."],
-  "{x} kbps": "{x} кбит/с"
+  "{x} kbps": "{x} кбит/с",
+  "Not in this season's lists": "Нет в списках этого сезона",
+  "Soccer club #{x}": "Футбольный клуб № {x}"
 });

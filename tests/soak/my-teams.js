@@ -30,9 +30,15 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
 
   ok('no My teams group before following a team', await ev(() => !Library.groups().some(g => g.id === Library.TEAMS)));
   // Settings > Sports (Channels and groups > My teams leads there): the leagues found, under Your teams.
+  // A saved club from an older season may have only its ESPN id.
+  await ev(() => { Store.settings.myTeams.push('soccer:9999999'); });
   await H.section('Sports', true, true);
   let st = await page.innerText('#setBody');
   ok('the My teams page lists the leagues found', /NHL/.test(st) && /NFL/.test(st) && !/\bMLB\b/.test(st.split('Leagues')[1] || '') && /college football \(the FBS schools\),? (?:and )?men's college basketball/.test(st) && /College Football\s*Games only/.test(st) && /4 teams have their own channel/.test(st), st.replace(/\s+/g, ' ').slice(0, 300));
+  ok('an absent club is still listed under Your teams', st.includes('Soccer club #9999999') && st.includes("Not in this season's lists"));
+  await H.row('Soccer club #9999999'); await H.quiet('Enter', 600);
+  ok('OK unfollows the missing club and removes its row', await ev(() => !Teams.follows('soccer:9999999')) &&
+    !(await page.innerText('#setBody')).includes('Soccer club #9999999'));
   await shot('tv-teams-page');
   await H.row('NHL'); await H.quiet('Enter', 900);
   st = await page.innerText('#setBody');

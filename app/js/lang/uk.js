@@ -5956,5 +5956,7 @@ I18n.add('uk', {
   "Stop the station": "Зупинити станцію",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Радіостанції з вашого плейлиста (позначені як радіо, посилання на інтернет-радіо та групи з назвою Radio) показуються в розділі Радіо в бічному меню, а не в списках каналів і в телегіді.",
   "{n} stations now.": ["Зараз {n} станція.", "Зараз {n} станції.", "Зараз {n} станцій."],
-  "{x} kbps": "{x} кбіт/с"
+  "{x} kbps": "{x} кбіт/с",
+  "Not in this season's lists": "Немає в списках цього сезону",
+  "Soccer club #{x}": "Футбольний клуб № {x}"
 });

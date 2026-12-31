@@ -5968,5 +5968,7 @@ I18n.add('tr', {
   "Stop the station": "İstasyonu durdur",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Oynatma listenizdeki radyo istasyonları (radyo olarak işaretlenenler, internet radyosu bağlantıları ve adı Radyo olan gruplar) kanal listelerinde ve rehberde değil, yan menüde Radyo altında listelenir.",
   "{n} stations now.": ["Şu anda {n} istasyon.", "Şu anda {n} istasyon."],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Not in this season's lists": "Bu sezonun listelerinde yok",
+  "Soccer club #{x}": "Futbol kulübü #{x}"
 });

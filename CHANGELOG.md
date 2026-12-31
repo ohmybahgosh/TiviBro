@@ -4,6 +4,7 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] You can unfollow soccer clubs missing from this season's lists**.  They stay under **Settings > Sports > Your teams** until you unfollow them.  If you keep following a club, its games appear again when it returns.
 
 ## 0.6.0 (alpha 390, 2026-12-30)
 

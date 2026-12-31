@@ -5968,5 +5968,7 @@ I18n.add('nl', {
   "Stop the station": "Zender stoppen",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "De radiozenders van je playlist (gemarkeerd als radio, webradiolinks en groepen met de naam Radio) staan onder Radio in het zijmenu, niet in de kanaallijsten en de gids.",
   "{n} stations now.": ["{n} zender nu.", "{n} zenders nu."],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Not in this season's lists": "Staat dit seizoen niet op de lijsten",
+  "Soccer club #{x}": "Voetbalclub nr. {x}"
 });

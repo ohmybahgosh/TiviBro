@@ -5970,5 +5970,7 @@ I18n.add('de', {
   "Stop the station": "Sender stoppen",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Die Radiosender deiner Playlist (als Radio markiert, Webradio-Links und Gruppen namens Radio) stehen unter Radio im Seitenmenü, nicht in den Senderlisten und im TV-Guide.",
   "{n} stations now.": ["{n} Sender.", "{n} Sender."],
-  "{x} kbps": "{x} kbit/s"
+  "{x} kbps": "{x} kbit/s",
+  "Not in this season's lists": "Diese Saison nicht gelistet",
+  "Soccer club #{x}": "Fußballverein Nr. {x}"
 });

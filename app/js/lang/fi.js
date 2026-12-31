@@ -6360,5 +6360,7 @@ I18n.add('fi', {
   "Stop the station": "Pysäytä asema",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Soittolistasi radioasemat (radioksi merkityt, nettiradiolinkit ja Radio-nimiset ryhmät) näkyvät sivuvalikon kohdassa Radio, eivät kanavalistoissa eikä oppaassa.",
   "{n} stations now.": ["{n} asema nyt.", "{n} asemaa nyt."],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Not in this season's lists": "Ei tämän kauden listoilla",
+  "Soccer club #{x}": "Jalkapalloseura nro {x}"
 });

@@ -6509,5 +6509,7 @@ I18n.add('pt-BR', {
   "Stop the station": "Parar a estação",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "As estações de rádio da sua lista (marcadas como rádio, links de rádio online e grupos chamados Rádio) ficam em Rádio no menu lateral, não nas listas de canais nem no guia.",
   "{n} stations now.": ["{n} estação agora.", "{n} estações agora."],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Not in this season's lists": "Fora das listas desta temporada",
+  "Soccer club #{x}": "Clube de futebol nº {x}"
 });

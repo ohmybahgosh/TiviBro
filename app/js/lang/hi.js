@@ -5956,5 +5956,7 @@ I18n.add('hi', {
   "Stop the station": "स्टेशन बंद करें",
   "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "आपकी प्लेलिस्ट के रेडियो स्टेशन (रेडियो के रूप में चिह्नित, वेब रेडियो लिंक और Radio नाम वाले समूह) साइड मेनू में Radio के अंदर दिखते हैं, चैनल सूचियों और गाइड में नहीं।",
   "{n} stations now.": ["अभी {n} स्टेशन।", "अभी {n} स्टेशन।"],
-  "{x} kbps": "{x} kbps"
+  "{x} kbps": "{x} kbps",
+  "Not in this season's lists": "इस सीज़न की सूचियों में नहीं है",
+  "Soccer club #{x}": "फ़ुटबॉल क्लब नंबर {x}"
 });

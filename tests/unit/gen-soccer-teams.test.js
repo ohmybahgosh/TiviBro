@@ -17,10 +17,9 @@ const team = (id, displayName) => ({ id, displayName });
 const league = [team('1', 'New name'), team('3', 'New club')];
 
 // Exercise the command's exit status and write as well as its checks, without contacting ESPN.
-async function run(replies, edited = false) {
+async function run(replies, edited = false, source = before) {
   const result = { writes: 0, code: 0, output: '', warnings: [], calls: [] };
   const log = line => { result.output += line + '\n'; };
-  let source = before;
   const files = { readFileSync: () => source, writeFileSync: (file, text) => { result.writes++; result.text = text; } };
   let next = 10;
   const fetch = async url => {
@@ -77,6 +76,13 @@ async function check() {
     (good.text.match(/\|New name\|/g) || []).length === 1 && (good.text.match(/\|Cup club\|/g) || []).length === 1, good.output);
   ok('show additions and removals by id, ignoring renames', /added.*New club/i.test(good.output) &&
     /removed.*Old club/i.test(good.output) && !/New name|Old name|Cup club/.test(good.output), good.output);
+  // Keep the name until the club appears in any supported competition again, even several seasons later.
+  const next = await run({ 'eng.1': league, 'uefa.champions': cup }, false, good.text);
+  const back = await run({ 'eng.1': league, 'uefa.champions': cup.concat(team(2, 'Returning club')) }, false, next.text);
+  ok('a missing club keeps its last name across seasons', good.text.includes('"2":"Old club"') &&
+    next.text.includes('"2":"Old club"') && !next.text.includes('"1":"Old name"'), next.output);
+  ok('a club returning in a cup leaves the list of former clubs', back.text.includes('europe|2|') &&
+    !back.text.includes('Old club'), back.output);
   const moved = await run({ 'eng.1': [league[0], cup[1]], 'uefa.champions': [team(2, 'Old club')] });
   ok('a move between competitions keeps the same club', moved.code === 0 && !moved.warnings.length &&
     moved.text.includes('epl|4|') && moved.text.includes('europe|2|') &&
