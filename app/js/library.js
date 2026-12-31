@@ -295,12 +295,13 @@ var Library = (function () {
   }
   // The stations of one of radioGroups(), in the order shown.
   function radioChannels(gid) {
+    // Kept until the group's own list changes (Recent changes with every channel watched, without dirty()).
+    var base = gid === RADIO_FAV ? baseChannels(FAV) : gid === RADIO_RECENT ? baseChannels(RECENT) : gid === RADIO_ALL ? null : baseChannels(gid);
     var hit = radioCache.get(gid);
-    if (hit) return hit;
+    if (hit && hit.of === base) return hit.list;
     var list;
-    if (gid === RADIO_FAV) list = baseChannels(FAV).filter(isRadio);
-    else if (gid === RADIO_RECENT) list = baseChannels(RECENT).filter(isRadio);
-    else if (gid === RADIO_ALL) {
+    if (base) list = base.filter(isRadio);
+    else {
       if (!radioList) {
         var seen = {}; radioList = [];
         groups(false, true).forEach(function (g) {
@@ -309,8 +310,8 @@ var Library = (function () {
         });
       }
       list = radioList;
-    } else list = baseChannels(gid).filter(isRadio);
-    radioCache.set(gid, list);
+    }
+    radioCache.set(gid, { of: base, list: list });
     return list;
   }
   // A group of the Radio screen: its own (Favorites, Recent, All stations), or a provider group's.

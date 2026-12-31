@@ -1734,6 +1734,8 @@ var Views = (function () {
     else if (tsh && mode === 'live') { var tpc = tsh.c; tsEnd(); if (playing && playing.k === tpc.k) { Player.stop(); afterTs(function () { if (playing && playing.k === tpc.k && !full) startChannel(tpc, true); }); } }
     // Back to the Radio screen: the station plays on there (radio.js shows what's playing beside the list).
     if (fullFrom === 'radio' && typeof Radio !== 'undefined') {
+      // A TV channel picked from there (a number typed): no picture to keep under the list, so it stops.
+      if (playing && !L.isRadio(playing)) { Player.stop(); lastPlayed = playing; playing = null; }
       stage.classList.add('off');
       Keymap.setContext('other');
       Radio.resume();

@@ -2868,3 +2868,4 @@ body.radio-on .stage.full .radio-full{display:flex}
 .rf-artist{font-size:30px;color:rgba(255,255,255,.72);margin-top:8px}
 .rf-eq{height:44px;margin-top:40px;gap:7px;color:#7fe3ff}
 .rf-eq b{width:9px}
+body.radio-pic .stage.full .radio-full{display:none}

@@ -23,6 +23,8 @@ var Radio = (function () {
   var built = false, open_ = false, gVL = null, sVL = null, zone = 'stations', group = null, tick = null;
   var now = { k: '', url: '', info: null, at: 0, asking: false };       // what the station playing sends (radio.js in the helper)
   var META_EVERY = 15000, DRIFT_EVERY = 60000, driftAt = 0, lastTime = -1, live = false;
+  // A station left playing on the list this long without a button: full screen, which moves (the list doesn't).
+  var IDLE_FULL = 5 * 60000, lastKey = 0;
 
   /* ---------- drawing ---------- */
   // A station's colour, from its name, for the tile standing in for a missing logo and the full screen's glow.
@@ -224,6 +226,7 @@ var Radio = (function () {
      listens, OK on the one playing goes full screen, Play the same, Stop stops, Hold OK, Red or Info the options,
      Yellow Favorites, ◀ or Back the groups. */
   function keys(a) {
+    lastKey = Date.now();
     if (zone === 'groups') {
       if (a === 'up' || a === 'down') gVL.move(a === 'up' ? -1 : 1, true);
       else if (a === 'chup' || a === 'chdown') gVL.page(a === 'chup' ? -1 : 1);
@@ -251,7 +254,7 @@ var Radio = (function () {
   function fullKey(a) {
     var c = playingNow(); if (!c) return false;
     if (a === 'ok') { Views.exitFull(); return true; }
-    if (a === 'stop' || a === 'pause') { if (Views.fullFrom === 'radio') { Views.exitFull(); stop(); } else { stop(); if (Views.exitFull) Views.exitFull(); } return true; }
+    if (a === 'stop' || a === 'pause') { Views.exitFull(); stop(); return true; }
     if (a === 'hold' || a === 'red') { options(c); return true; }
     if (a === 'yellow') { fav(c); return true; }
     if (a === 'left' || a === 'right' || a === 'up' || a === 'down' || a === 'rew' || a === 'ff') return true;
@@ -274,9 +277,8 @@ var Radio = (function () {
       .then(function (j) {
         now.asking = false;
         var p = playingNow(); if (!p || p.k !== k) return;
-        var was = now.info && now.info.title;
+        // Not logged: a song a line would fill the log over an evening of radio.
         now.k = k; now.info = j && j.ok ? j : now.info;
-        if (j && j.ok && j.title && j.title !== was) Log.info('radio', 'Now playing on ' + L.name(p) + ': ' + j.title);
         refreshShown();
       }, function () { now.asking = false; });
   }
@@ -288,19 +290,26 @@ var Radio = (function () {
   // Once a second while a station plays: is the sound moving (the bars), a new song due, the full screen's drift.
   function beat() {
     var c = playingNow();
-    if (!c) { document.body.classList.remove('radio-on'); return; }
+    if (!c) {
+      document.body.classList.remove('radio-on', 'radio-pic');
+      if (!open_) { clearInterval(tick); tick = null; }       // nothing to keep up with until a station plays again
+      return;
+    }
     document.body.classList.add('radio-on');
     var v = $('video'), t = v ? v.currentTime : -1, moving = t > lastTime && t >= 0;
     lastTime = t;
     if (moving !== live) { live = moving; document.body.classList.toggle('radio-live', live); }
+    // A "station" with a picture (a music video channel in a group named Radio): its picture shows full screen, not the card.
+    document.body.classList.toggle('radio-pic', !!(v && v.videoWidth));
     var shown = (open_ && Views.tab === 'radio') || Views.full;
     if (shown) ask(false);
     if (Views.full && Date.now() - driftAt > DRIFT_EVERY) { driftAt = Date.now(); drift(); }
+    if (open_ && Views.tab === 'radio' && !Views.full && !UI.modalOpen && !document.body.classList.contains('nav-open') && Date.now() - lastKey > IDLE_FULL) full();
   }
 
   /* ---------- the screen ---------- */
   function open() {
-    build(); open_ = true;
+    build(); open_ = true; lastKey = Date.now();
     UI.setHandler(keys);
     fill();
     setZone(sVL.items.length ? 'stations' : 'groups');
@@ -308,6 +317,7 @@ var Radio = (function () {
   }
   // Back from full screen: the list, on the station playing.
   function resume() {
+    lastKey = Date.now();
     if (!open_) return open();
     UI.setHandler(keys);
     fill();
