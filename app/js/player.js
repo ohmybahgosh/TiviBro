@@ -1523,6 +1523,32 @@ var Player = (function () {
       }).catch(function () { end(false); });
     } catch (e) { end(false); }
   }
+  /* ---------- web radio (discussion #621) ----------
+     A radio station's own web stream: an Icecast or Shoutcast address (.mp3, .aac, .ogg, .opus, or a .pls naming
+     one), or any address of a station (Library.isRadio) that isn't HLS, MPEG-TS or DASH ("http://host:8000/stream").
+     It plays on the TV's own player, which reads MP3, AAC and Ogg as they come; TiviBro's MPEG-TS player can't, and
+     trying it first only kept the sound back for the 8 to 15 s before the fallback. */
+  var RADIO_URL = /\.(mp3|aac|aacp|ogg|oga|opus|pls)(\?|;|$)/i, NOT_RADIO = /\.(m3u8|ts|mpd)(\?|$)|\/(live|timeshift|stalker\/play|tvh)\//i;
+  function radioStream(ch, url) {
+    if (!url) return false;
+    if (RADIO_URL.test(url)) return true;
+    return !!(ch && typeof Library !== 'undefined' && Library.isRadio && Library.isRadio(ch)) && !NOT_RADIO.test(url);
+  }
+  // A playlist file of a station (.pls, or .m3u, not HLS's .m3u8) rather than its stream.
+  function radioList(url) { return /\.(pls|m3u)(\?|;|$)/i.test(url); }
+  /* The first stream a .pls ("File1=http://...") or .m3u names, read through the helper (the station's server sends
+     no CORS headers).  cb(address, or '' when there's none or it doesn't answer within 8 s). */
+  function radioResolve(url, cb) {
+    var done = false, end = function (u) { if (!done) { done = true; cb(u || ''); } };
+    setTimeout(function () { end(''); }, 8000);
+    try {
+      fetch(Net.wrap(url, { always: true })).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        t = String(t || '').slice(0, 64000);
+        var m = /^\s*File\d+\s*=\s*(https?:\/\/\S+)/im.exec(t) || /^\s*(https?:\/\/\S+)/m.exec(t);
+        end(m ? m[1].trim() : '');
+      }, function () { end(''); });
+    } catch (e) { end(''); }
+  }
   function useHls() {
     if (!boxOn()) return useEngine('hls');
     if (!cur.origUrl) cur.origUrl = cur.url;
@@ -2269,6 +2295,22 @@ var Player = (function () {
     releaseFrame();                         // a new channel never shows the last one's picture
     if (video) video.playbackRate = 1;
     cur.usual = pickEngine(cur.url);
+    // A radio station's .pls or .m3u: the stream it names is what plays (opts.radioFrom: already read).
+    if (cur.live && !cur.timeshift && !cur.tshift && radioStream(ch, cur.url)) {
+      cur.radio = true;
+      if (radioList(cur.url) && !opts.radioFrom) {
+        var myR = token, from = cur.url;
+        teardown(); st = null;
+        state('loading');
+        radioResolve(from, function (u) {
+          if (myR !== token) return;
+          if (u) Log.info('player', 'Radio station: playing the stream its playlist names');
+          else Log.warn('player', 'Radio station: its playlist named no stream, trying the address itself');
+          play(ch, Object.assign({}, opts, { url: u || from, radioFrom: from }));
+        });
+        return;
+      }
+    }
     // Stream format chosen for this channel (Hold OK > Stream format): HLS or MPEG-TS whatever the
     // playlist's setting, before what playback learnt.  The other pipelines stay as fallbacks.
     // Live pause plays the buffer's own playlist: none of what's chosen or learnt for the channel's address.
@@ -2297,6 +2339,8 @@ var Player = (function () {
        is what played it before; one that fails on the TV's still falls back as usual, and what plays it then is
        remembered. */
     else if (cur.live && !cur.timeshift && !cur.tshift && !channelEngine(ch) && Store.settings.engine !== 'mse' && memSafe() && uhdName(ch) && !syncing() && !boxOn() && st0Kind() !== 'native' && !learntOther(ch)) { Log.info('player', 'A 4K channel on a TV short of memory: starting with the TV\'s own player'); useEngine('native'); }
+    // A radio station's web stream: the TV's own player from the start (a box's player reads these too).
+    if (cur.radio && !boxOn()) { Log.info('player', 'A web radio station: on the TV\'s own player'); useEngine('native'); }
     // The player this channel starts on (its chosen format, or what played it before): Try again starts there too.
     cur.firstKind = cur.forceKind || null;
     // Movies, episodes and My media files: is the sound one this TV plays?  (convert.js)
@@ -3018,6 +3062,8 @@ var Player = (function () {
     // The address playing now as the provider gives it (before the helper or a converter), for another player (boxapp.js).
     get streamUrl() { return cur ? cur.origUrl || cur.url : ''; },
     get live() { return !cur || cur.live; },
+    // A web radio station playing (discussion #621), and the address it plays (after its .pls), for radio.js.
+    get radio() { return !!(cur && cur.radio); }, get radioUrl() { return cur && cur.radio ? cur.url : ''; }, radioStream: radioStream,
     get meta() { return cur && cur.meta; },
     // What the stream is: "4K  HEVC  Dolby Vision 8  E-AC-3 5.1", once known.
     get media() { return cur && cur.media ? Caps.label(cur.media) : ''; },

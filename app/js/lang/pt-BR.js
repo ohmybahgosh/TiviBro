@@ -6492,5 +6492,22 @@ I18n.add('pt-BR', {
   "Clock while watching": "Relógio enquanto assiste",
   "The clock stays in its corner over a channel or movie in fullscreen.": "O relógio fica no canto sobre um canal ou filme em tela cheia.",
   "Close the channel list after picking a channel": "Fechar a lista de canais ao escolher um canal",
-  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Em tela cheia, OK em um canal da lista sobre a imagem muda para ele e fecha a lista.  Desligado, a lista fica aberta para continuar trocando, e OK no canal em reprodução a fecha."
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Em tela cheia, OK em um canal da lista sobre a imagem muda para ele e fecha a lista.  Desligado, a lista fica aberta para continuar trocando, e OK no canal em reprodução a fecha.",
+  "Listen": "Ouvir",
+  "Radio": "Rádio",
+  "All stations": "Todas as estações",
+  "Back or ◀  menu bar": "Voltar ou ◀  barra de menu",
+  "Full screen": "Tela cheia",
+  "More options…": "Mais opções…",
+  "No radio stations": "Nenhuma estação de rádio",
+  "No stations in this group": "Nenhuma estação neste grupo",
+  "OK  listen": "OK  ouvir",
+  "OK  open group": "OK  abrir grupo",
+  "Pick a station": "Escolha uma estação",
+  "Radio stations in their own screen": "Estações de rádio em uma tela própria",
+  "Stop  stop the station": "Stop  parar a estação",
+  "Stop the station": "Parar a estação",
+  "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "As estações de rádio da sua lista (marcadas como rádio, links de rádio online e grupos chamados Rádio) ficam em Rádio no menu lateral, não nas listas de canais nem no guia.",
+  "{n} stations now.": ["{n} estação agora.", "{n} estações agora."],
+  "{x} kbps": "{x} kbps"
 });

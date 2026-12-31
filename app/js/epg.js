@@ -230,7 +230,9 @@ var Epg = (function () {
     Object.keys(e).forEach(function (f) { if ((f === 'recent' || f.indexOf('recent@') === 0) && Array.isArray(e[f])) e[f].forEach(keep); });
     Object.keys(e.groupAdd || {}).forEach(function (g) { if (!hg[g]) e.groupAdd[g].forEach(keep); });
     var groups = !s.allHidden;
-    return function (ch) { return !!hc[ch.k] || (groups && !!hg[Library.homeOf(ch)] && !kept[ch.k]); };
+    // Radio stations on their own screen (Library.isRadio): no guide to look for, by name or in the public guide.
+    var radio = !!(Library.radioApart && Library.radioApart());
+    return function (ch) { return !!hc[ch.k] || (groups && !!hg[Library.homeOf(ch)] && !kept[ch.k]) || (radio && !!Library.isRadio(ch)); };
   }
   // The guide id a channel's name keys (its shown name's, then its own name's) find in a guide's name map, or ''.
   function byNameKeys(map, keysA, keysB) {

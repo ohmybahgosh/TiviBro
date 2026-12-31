@@ -6345,5 +6345,20 @@ I18n.add('fi', {
   "Clock while watching": "Kello katsellessa",
   "The clock stays in its corner over a channel or movie in fullscreen.": "Kello pysyy nurkassaan koko näytön kanavan tai elokuvan päällä.",
   "Close the channel list after picking a channel": "Sulje kanavalista kanavan valinnan jälkeen",
-  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Koko näytöllä OK kuvan päällä olevan listan kanavalla vaihtaa siihen ja sulkee listan.  Pois päältä lista pysyy auki kanavien selaamista varten, ja OK toistettavalla kanavalla sulkee sen."
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Koko näytöllä OK kuvan päällä olevan listan kanavalla vaihtaa siihen ja sulkee listan.  Pois päältä lista pysyy auki kanavien selaamista varten, ja OK toistettavalla kanavalla sulkee sen.",
+  "Listen": "Kuuntele",
+  "Radio": "Radio",
+  "All stations": "Kaikki asemat",
+  "Full screen": "Koko näyttö",
+  "More options…": "Lisää valintoja…",
+  "No radio stations": "Ei radioasemia",
+  "No stations in this group": "Tässä ryhmässä ei ole asemia",
+  "OK  listen": "OK  kuuntele",
+  "Pick a station": "Valitse asema",
+  "Radio stations in their own screen": "Radioasemat omalla näytöllään",
+  "Stop  stop the station": "Stop  pysäytä asema",
+  "Stop the station": "Pysäytä asema",
+  "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Soittolistasi radioasemat (radioksi merkityt, nettiradiolinkit ja Radio-nimiset ryhmät) näkyvät sivuvalikon kohdassa Radio, eivät kanavalistoissa eikä oppaassa.",
+  "{n} stations now.": ["{n} asema nyt.", "{n} asemaa nyt."],
+  "{x} kbps": "{x} kbps"
 });

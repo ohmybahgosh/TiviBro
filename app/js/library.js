@@ -211,6 +211,7 @@ var Library = (function () {
       (byGroup[c.g] || (byGroup[c.g] = [])).push(c);
     }
     d.groups.forEach(function (g) { groupNames[g.id] = g.name; });
+    radioIndex(d);
     // Remember when the subscription ends with the playlist, so every playlist can show it (issue #13).
     var pl = typeof Store !== 'undefined' && Store.playlist;
     if (pl && pl.id && main.exp && pl.exp !== main.exp) { pl.exp = main.exp; Store.saveSettings(); }
@@ -251,10 +252,69 @@ var Library = (function () {
   }
   // Something shown changed: every cache of what is shown goes, and the guide matches channels you unhid (Epg).
   function dirty() {
-    groupCache.clear(); evCache = null; newCache = null; inShown = null; kidKeys = null; mixCache = {}; offMemo = {};
+    groupCache.clear(); tvCache.clear(); radioCache.clear(); radioList = null; evCache = null; newCache = null; inShown = null; kidKeys = null; mixCache = {}; offMemo = {};
     if (typeof Teams !== 'undefined') Teams.dirty();
     if (typeof Epg !== 'undefined' && Epg.shownChanged) Epg.shownChanged();
   }
+
+  /* ---------- Radio stations (discussion #621) ----------
+     A radio station is a channel the playlist marks as one (plshape.js: radio="true", or a web radio stream such as
+     an Icecast .mp3), or any channel in a group whose name says radio ("Radio", "UK | RADIO", "Rádios"; not
+     "Radio-Canada", a TV channel).  While they have a screen of their own (Settings > Channels and groups > Radio
+     stations in their own screen, radioApart, on unless switched off), they leave every channel list, the guide and
+     All channels, and the Radio screen (radio.js) lists them: radioGroups() and radioChannels(gid). */
+  var RADIO_RE = /\b(?:radio|radios|rádio|rádios|rádió|radyo|радио)\b(?!-)/i;
+  var RADIO_FAV = 'radio:fav', RADIO_RECENT = 'radio:recent', RADIO_ALL = 'radio:all';
+  var radioG = {}, radioN = 0, radioList = null;
+  var tvCache = new Map(), radioCache = new Map();
+  // Which groups are radio groups, and how many stations there are, worked out once per load.
+  function radioIndex(d) {
+    radioG = {}; radioN = 0;
+    d.groups.forEach(function (g) {
+      var cs = byGroup[g.id] || [];
+      if (RADIO_RE.test(g.name || '') || (cs.length && cs.every(function (c) { return c.radio; }))) radioG[g.id] = 1;
+    });
+    for (var i = 0; i < d.channels.length; i++) if (d.channels[i].radio || radioG[d.channels[i].g]) radioN++;
+  }
+  function isRadio(c) { return !!c && !!(c.radio || radioG[c.g] || radioG[homeOf(c)]); }
+  function radioApart() { return radioN > 0 && S().radioApart !== false; }
+  // The Radio screen's groups: Favorites and Recent (the stations among them), All stations, then each group with stations.
+  function radioGroups() {
+    if (!radioApart()) return [];
+    var out = [], real = [];
+    groups(false, true).forEach(function (g) {
+      if (g.head || isVirtual(g.id) || isCustom(g.id)) return;
+      var n = radioChannels(g.id).length;
+      if (n) real.push({ id: g.id, name: g.name, count: n, hidden: g.hidden });
+    });
+    var fav = radioChannels(RADIO_FAV).length, rec = radioChannels(RADIO_RECENT).length;
+    if (fav) out.push({ id: RADIO_FAV, name: T('Favorites'), count: fav });
+    if (rec) out.push({ id: RADIO_RECENT, name: T('Recent'), count: rec });
+    if (real.length > 1) out.push({ id: RADIO_ALL, name: T('All stations'), count: radioChannels(RADIO_ALL).length });
+    return out.concat(real);
+  }
+  // The stations of one of radioGroups(), in the order shown.
+  function radioChannels(gid) {
+    var hit = radioCache.get(gid);
+    if (hit) return hit;
+    var list;
+    if (gid === RADIO_FAV) list = baseChannels(FAV).filter(isRadio);
+    else if (gid === RADIO_RECENT) list = baseChannels(RECENT).filter(isRadio);
+    else if (gid === RADIO_ALL) {
+      if (!radioList) {
+        var seen = {}; radioList = [];
+        groups(false, true).forEach(function (g) {
+          if (g.head || isVirtual(g.id) || isCustom(g.id)) return;
+          radioChannels(g.id).forEach(function (c) { if (!seen[c.k]) { seen[c.k] = 1; radioList.push(c); } });
+        });
+      }
+      list = radioList;
+    } else list = baseChannels(gid).filter(isRadio);
+    radioCache.set(gid, list);
+    return list;
+  }
+  // A group of the Radio screen: its own (Favorites, Recent, All stations), or a provider group's.
+  function isRadioGroup(gid) { return gid === RADIO_FAV || gid === RADIO_RECENT || gid === RADIO_ALL || !!radioG[gid]; }
 
   /* A Kids profile (profiles.js): only the groups picked for it, its own Favorites and Recent, and All channels made of
      those.  Everything else (the provider's other groups, Events by time, Recently added, other playlists' headings)
@@ -501,6 +561,9 @@ var Library = (function () {
     if (gid === EVENTS) return T('Events by time');
     if (gid === TEAMS) return T('My teams');
     if (gid === MOVIES) return T('Movies on now');
+    if (gid === RADIO_FAV) return T('Favorites');
+    if (gid === RADIO_RECENT) return T('Recent');
+    if (gid === RADIO_ALL) return T('All stations');
     if (gid === FAV && custom(gid) && custom(gid).name === 'Favorites') return T('Favorites');
     var c = custom(gid);
     if (!c && mergedInto(gid)) return groupName(mergedInto(gid));
@@ -510,8 +573,8 @@ var Library = (function () {
   // Groups in display order: custom groups, All channels, then provider groups (each playlist's
   // together, the first playlist's first).  heads: a heading row before each playlist's groups, for
   // the group columns, when more than one playlist is on.
-  function groups(heads) {
-    var e = E(), s = S(), showHidden = s.showHidden, out = [];
+  function groups(heads, withRadio) {
+    var e = E(), s = S(), showHidden = s.showHidden, out = [], apart = !withRadio && radioApart();
     var customs = [], gOff = others.length ? mixOffIds('groups') : null;
     // A playlist left out of Favorites and your groups: its channels in them aren't counted (they're kept, unseen).
     var shownIn = function (g) { return gOff ? g.items.filter(function (k) { var c = byKey.get(k); return !c || !c.p || !gOff[c.p]; }).length : g.items.length; };
@@ -550,6 +613,7 @@ var Library = (function () {
     var section = null;
     prov.forEach(function (g) {
       if (mergedInto(g.id)) return;                 // shown inside the group it was merged into
+      if (apart && radioG[g.id]) return;           // on the Radio screen instead
       var hid = !!e.hiddenGroups[g.id];
       if (!(showHidden || !hid)) return;
       if (heads && others.length && (g.p || '') !== section) {
@@ -569,17 +633,31 @@ var Library = (function () {
   function allGroups() {
     var e = E(), keep = S().showHidden;
     S().showHidden = true;
-    try { return groups().filter(function (g) { return !isVirtual(g.id); }); }
+    try { return groups(false, true).filter(function (g) { return !isVirtual(g.id); }); }
     finally { S().showHidden = keep; }
   }
 
-  // withHidden: every channel of the group, hidden ones too (Show or hide channels…).
+  /* withHidden: every channel of the group, hidden ones too (Show or hide channels…).  With radio stations on their
+     own screen, they're left out of every group here (Favorites and Recent too); radioChannels lists them. */
   function channels(gid, withHidden) {
+    if (isRadioGroup(gid) && radioApart() && !withHidden) return radioChannels(gid);
+    var list = baseChannels(gid, withHidden);
+    if (!radioApart() || withHidden) return list;
+    var hit = tvCache.get(gid);
+    if (hit && hit.of === list) return hit.list;
+    var tv = list.filter(function (c) { return !isRadio(c); });
+    if (tv.length === list.length) tv = list;
+    if (list.evAt) tv.evAt = list.evAt;
+    tvCache.set(gid, { of: list, list: tv });
+    return tv;
+  }
+  // A group's channels, radio stations and all.
+  function baseChannels(gid, withHidden) {
     if (gid === EVENTS) return eventList();
     if (gid === NEW) return newList();
     if (gid === TEAMS) return typeof Teams !== 'undefined' ? Teams.list() : [];
     if (gid === MOVIES) return typeof Movies !== 'undefined' ? Movies.channels() : [];
-    if (!isCustom(gid) && mergedInto(gid)) return channels(mergedInto(gid), withHidden);
+    if (!isCustom(gid) && mergedInto(gid)) return baseChannels(mergedInto(gid), withHidden);
     var hit = !withHidden && groupCache.get(gid);
     // A group sorted by next event is worked out again after 5 minutes (events start and end), like Events by time.
     if (hit && !(hit.evAt && Date.now() - hit.evAt > 300000)) return hit;
@@ -944,6 +1022,7 @@ var Library = (function () {
 
   return {
     kidOk: kidOk, hideChannels: hideChannels, isHidden: isHidden, refilter: refilter, get raw() { return raw; }, idle: idle, ALL: ALL, RECENT: RECENT, FAV: FAV, EVENTS: EVENTS, NEW: NEW, TEAMS: TEAMS, MOVIES: MOVIES, set: set, isNew: isNew, isVirtual: isVirtual, canReorder: canReorder, resetOrder: resetOrder, hasOwnOrder: hasOwnOrder, isFav: isFav, toggleFav: toggleFav, touchRecent: touchRecent, addWatch: addWatch, recentPins: recentPins, pinRecent: pinRecent, dropRecent: dropRecent, clearRecent: clearRecent, recentInfo: recentInfo, setRecentMode: setRecentMode, get recentMode() { return recentMode; }, PIN_MAX: PIN_MAX,
+    isRadio: isRadio, radioApart: radioApart, radioGroups: radioGroups, radioChannels: radioChannels, isRadioGroup: isRadioGroup, RADIO_FAV: RADIO_FAV, RADIO_RECENT: RADIO_RECENT, RADIO_ALL: RADIO_ALL, get radioCount() { return radioN; },
     shownAnywhere: shownAnywhere, isBlocked: isBlocked, block: block, get data() { return data; }, dirty: dirty, name: name, groups: groups, channels: channels, groupName: groupName,
     noGuide: noGuide, setNoGuide: setNoGuide, isCustom: isCustom, customGroups: function () { return E().custom; }, find: find, count: count, sample: sample,
     hideChannel: hideChannel, hideGroup: hideGroup, renameChannel: renameChannel, customLogo: customLogo, setLogo: setLogo, logoOk: logoOk,

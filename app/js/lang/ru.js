@@ -5986,5 +5986,22 @@ I18n.add('ru', {
   "Clock while watching": "Часы во время просмотра",
   "The clock stays in its corner over a channel or movie in fullscreen.": "Часы остаются в углу поверх канала или фильма во весь экран.",
   "Close the channel list after picking a channel": "Закрывать список каналов после выбора канала",
-  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Во весь экран OK на канале в списке поверх изображения переключает на него и закрывает список.  Если выключено, список остаётся, чтобы переключать дальше, а OK на текущем канале закрывает его."
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "Во весь экран OK на канале в списке поверх изображения переключает на него и закрывает список.  Если выключено, список остаётся, чтобы переключать дальше, а OK на текущем канале закрывает его.",
+  "Listen": "Слушать",
+  "Radio": "Радио",
+  "All stations": "Все станции",
+  "Back or ◀  menu bar": "Назад или ◀  панель меню",
+  "Full screen": "Во весь экран",
+  "More options…": "Другие параметры…",
+  "No radio stations": "Нет радиостанций",
+  "No stations in this group": "В этой группе нет станций",
+  "OK  listen": "OK  слушать",
+  "OK  open group": "OK  открыть группу",
+  "Pick a station": "Выберите станцию",
+  "Radio stations in their own screen": "Радиостанции на отдельном экране",
+  "Stop  stop the station": "Stop  остановить станцию",
+  "Stop the station": "Остановить станцию",
+  "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Радиостанции из вашего плейлиста (отмеченные как радио, ссылки на интернет-радио и группы с названием Radio) показываются в разделе Радио в боковом меню, а не в списках каналов и в телегиде.",
+  "{n} stations now.": ["Сейчас {n} станция.", "Сейчас {n} станции.", "Сейчас {n} станций."],
+  "{x} kbps": "{x} кбит/с"
 });

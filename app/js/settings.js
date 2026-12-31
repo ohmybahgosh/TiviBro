@@ -2225,6 +2225,9 @@ var Settings = (function () {
       return out;
     }
     out.push(page('Groups in the list', 'All channels, Recent, Favorites, Movies on now, events by time and new channels: which show, and how.', 'Groups in the list', inList));
+    // Radio stations (radio.js, discussion #621): their own screen in the side menu, or in the lists like any channel.
+    out.push(toggle('Radio stations in their own screen', 'Your playlist\'s radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.' + (L.radioCount ? '  ' + T('{n} stations now.', { n: L.radioCount }) : ''),
+      function () { return s.radioApart !== false; }, function (v) { s.radioApart = v; apply(); Views.buildTabs(); }));
     out.push(link('My teams', 'Your teams, their scores while you watch, alerts and the My teams group: Settings > Sports.', 'sports', function () { var n = Teams.followed().length; return n ? n + ' ›' : '›'; }));
     out.push(page('Event channels', 'Pay-per-view and league pass channels whose names carry the game and its time: read into the guide.', 'Event channels', function () { return eventsPage(Store.playlist); }, function () { var ev = Store.playlist.events; return ev && ev.on === false ? 'Off' : 'On'; }));
     out.push(action('Reset watch time', 'Clears the "Most watched" statistics.', function () { UI.confirm('Reset watch time for every channel?', 'Reset', function () { Store.edits.watch = {}; Store.saveEdits(); relist(); U.toast('Watch time reset'); }); }));

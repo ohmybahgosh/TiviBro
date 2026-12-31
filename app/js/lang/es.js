@@ -5983,5 +5983,22 @@ I18n.add('es', {
   "Clock while watching": "Reloj mientras ves",
   "The clock stays in its corner over a channel or movie in fullscreen.": "El reloj se queda en su esquina sobre un canal o una película a pantalla completa.",
   "Close the channel list after picking a channel": "Cerrar la lista de canales al elegir un canal",
-  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "A pantalla completa, OK en un canal de la lista sobre la imagen cambia a él y cierra la lista.  Desactivado, la lista sigue abierta para seguir cambiando, y OK en el canal que se está viendo la cierra."
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "A pantalla completa, OK en un canal de la lista sobre la imagen cambia a él y cierra la lista.  Desactivado, la lista sigue abierta para seguir cambiando, y OK en el canal que se está viendo la cierra.",
+  "Listen": "Escuchar",
+  "Radio": "Radio",
+  "All stations": "Todas las emisoras",
+  "Back or ◀  menu bar": "Atrás o ◀  barra de menú",
+  "Full screen": "Pantalla completa",
+  "More options…": "Más opciones…",
+  "No radio stations": "No hay emisoras de radio",
+  "No stations in this group": "No hay emisoras en este grupo",
+  "OK  listen": "OK  escuchar",
+  "OK  open group": "OK  abrir grupo",
+  "Pick a station": "Elige una emisora",
+  "Radio stations in their own screen": "Emisoras de radio en su propia pantalla",
+  "Stop  stop the station": "Stop  detener la emisora",
+  "Stop the station": "Detener la emisora",
+  "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Las emisoras de radio de tu lista (marcadas como radio, enlaces de radio por internet y grupos llamados Radio) aparecen en Radio en el menú lateral, no en las listas de canales ni en la guía.",
+  "{n} stations now.": ["{n} emisora ahora.", "{n} emisoras ahora."],
+  "{x} kbps": "{x} kbps"
 });

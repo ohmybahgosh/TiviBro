@@ -156,6 +156,8 @@ function channels(L, port, tvhParam, cb) {
           var k = 'k' + hash('tvh|' + c.uuid);
           chans.push({ k: k, id: k, n: String(c.name || 'Channel'), g: g, num: +c.number || 0, epg: String(c.uuid), url: 'tvh:' + c.uuid, sid: String(c.uuid),
             logo: logoOf(c.icon_public_url || c.icon, port, tvhParam) });
+          // A channel with the server's own Radio channels tag is a radio station (the Radio screen, app/js/radio.js).
+          if ((c.tags || []).some(function (id) { return tags[id] && /^radio( channels)?$/i.test(tags[id].name); })) chans[chans.length - 1].radio = 1;
         });
         cb(null, { groups: groups, channels: chans });
       });

@@ -137,3 +137,4 @@
 .nogap .ar-diamond .ar-flat.ar-two > * + *{margin-left:16px}
 .nogap .ar-key > *{margin-right:22px;margin-bottom:6px}
 .nogap .ar-key{margin-bottom:-6px}
+.nogap .ra-eq > * + *{margin-left:5px}

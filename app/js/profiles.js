@@ -16,7 +16,7 @@ var Profiles = (function () {
   var COLOUR_NAMES = ['Blue', 'Orange', 'Mint', 'Pink', 'Amber', 'Violet', 'Teal', 'Red'];
   var LOOK = ['accent', 'theme', 'palette', 'accentMode', 'accentHue', 'accentLight', 'textSize'];
   // The screens a Kids profile can be given, besides the channels and the guide (always) and Search (its own things only).
-  var KID_TABS = [['movies', 'Movies'], ['shows', 'Shows'], ['media', 'My media'], ['plex', 'Plex'], ['jellyfin', 'Jellyfin']];
+  var KID_TABS = [['radio', 'Radio'], ['movies', 'Movies'], ['shows', 'Shows'], ['media', 'My media'], ['plex', 'Plex'], ['jellyfin', 'Jellyfin']];
   var MAX = 6, asked = false;
 
   function S() { return Store.settings; }

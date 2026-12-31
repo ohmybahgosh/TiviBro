@@ -5157,5 +5157,20 @@ I18n.add('fr', {
   "Clock while watching": "Horloge pendant le visionnage",
   "The clock stays in its corner over a channel or movie in fullscreen.": "L'horloge reste dans son coin sur une chaîne ou un film en plein écran.",
   "Close the channel list after picking a channel": "Fermer la liste des chaînes après avoir choisi une chaîne",
-  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "En plein écran, OK sur une chaîne de la liste au-dessus de l'image passe à celle-ci et ferme la liste.  Désactivé, la liste reste affichée pour continuer à zapper, et OK sur la chaîne en cours la ferme."
+  "In fullscreen, OK on a channel in the list over the picture switches to it and closes the list.  Off, the list stays up to keep surfing, and OK on the channel playing closes it.": "En plein écran, OK sur une chaîne de la liste au-dessus de l'image passe à celle-ci et ferme la liste.  Désactivé, la liste reste affichée pour continuer à zapper, et OK sur la chaîne en cours la ferme.",
+  "Listen": "Écouter",
+  "Radio": "Radio",
+  "All stations": "Toutes les stations",
+  "Full screen": "Plein écran",
+  "More options…": "Plus d'options…",
+  "No radio stations": "Aucune station de radio",
+  "No stations in this group": "Aucune station dans ce groupe",
+  "OK  listen": "OK  écouter",
+  "Pick a station": "Choisissez une station",
+  "Radio stations in their own screen": "Stations de radio dans leur propre écran",
+  "Stop  stop the station": "Stop  arrêter la station",
+  "Stop the station": "Arrêter la station",
+  "Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under Radio in the side menu, not in the channel lists and the guide.": "Les stations de radio de votre playlist (marquées comme radio, liens de webradio et groupes nommés Radio) sont dans Radio, dans le menu latéral, et non dans les listes de chaînes ni le guide.",
+  "{n} stations now.": ["{n} station pour l'instant.", "{n} stations pour l'instant."],
+  "{x} kbps": "{x} kbit/s"
 });

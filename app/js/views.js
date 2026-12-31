@@ -41,7 +41,7 @@ var Views = (function () {
 
   // In the language chosen (app/js/i18n.js).
   function T(x, v) { return typeof I18n !== 'undefined' ? I18n.t(x, v) : v ? String(x).replace(/\{([a-z]+)\}/g, function (a, k) { return v[k] != null ? v[k] : a; }) : x; }
-  var TAB_LABELS = { live: 'Channels', guide: 'Guide', onnow: 'Movies on now', sports: 'Sports', movies: 'Movies', shows: 'Shows', media: 'My media', plex: 'Plex', jellyfin: 'Jellyfin', recordings: 'Recordings', search: 'Search', editor: 'Edit on phone', settings: 'Settings', report: 'Report a problem' };
+  var TAB_LABELS = { live: 'Channels', guide: 'Guide', onnow: 'Movies on now', sports: 'Sports', radio: 'Radio', movies: 'Movies', shows: 'Shows', media: 'My media', plex: 'Plex', jellyfin: 'Jellyfin', recordings: 'Recordings', search: 'Search', editor: 'Edit on phone', settings: 'Settings', report: 'Report a problem' };
   // The guide is home: the app opens on it and Back from any other screen comes back to it.
   function home() { return Store.settings.startTab === 'live' ? 'live' : 'guide'; }
   /* The plain channel list in the menu: most people browse with the guide, so it shows only when
@@ -54,6 +54,7 @@ var Views = (function () {
     guide: '<path d="M3 5h18M3 12h18M3 19h18M9 3v18"/>',
     live: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
     onnow: '<path d="M4 9h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9l1.5-4.5 15 3.5L20 9"/><path d="M9 5.3l1.6 3.4M14 6.4l1.6 2.6"/><path d="M10.5 12.5v5l4-2.5z"/>',
+    radio: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-4.5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12h4M6.5 16h4"/>',
     sports: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 4M17 6h2.5a2.5 2.5 0 0 1-2.6 4M12 14v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z"/>',
     movies: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
     media: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 11l5 3-5 3z"/>',
@@ -67,7 +68,7 @@ var Views = (function () {
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
   };
   // The menu's parts, each under its heading (screens not listed are under Watch).
-  var NAV_PART = { onnow: 'watch', sports: 'watch', movies: 'library', shows: 'library', media: 'library', plex: 'library', jellyfin: 'library', recordings: 'library', search: 'more', editor: 'more', settings: 'more', report: 'more' };
+  var NAV_PART = { onnow: 'watch', sports: 'watch', radio: 'watch', movies: 'library', shows: 'library', media: 'library', plex: 'library', jellyfin: 'library', recordings: 'library', search: 'more', editor: 'more', settings: 'more', report: 'more' };
   var NAV_PART_LABEL = { watch: function () { return T('Watch'); }, library: function () { return T('Library'); }, more: function () { return T('More'); } };
   // Movies and Shows appear only when this playlist actually has them (checked in the background).
   function buildTabs() {
@@ -80,6 +81,8 @@ var Views = (function () {
     if (typeof Movies !== 'undefined' && Movies.on()) tabs.push('onnow');
     // Sports (sportshub.js): scores and your channels for today's games, unless turned off in Settings > Sports.
     if (typeof SportsHub !== 'undefined' && Store.settings.sportsTab !== false) tabs.push('sports');
+    // Radio (radio.js, discussion #621): while a playlist has radio stations and they have a screen of their own.
+    if (typeof Radio !== 'undefined' && L.radioApart && L.radioGroups().length) tabs.push('radio');
     // Movies and Shows: an Xtream login's, or an M3U list's own (Vod.m3u: kept by the network helper);
     // several playlists on: any of them (Vod.offered).
     var vk = Vod.offered();
@@ -1091,6 +1094,7 @@ var Views = (function () {
       // A movie's seek previews and chapter marks go with it (Plex to a live channel kept its marks on the bar).
       if (typeof SeekPrev !== 'undefined') SeekPrev.stop();
       playing = c; mode = 'live'; cu = null; vod = null; lw = false;
+      if (typeof Radio !== 'undefined') Radio.played(c);      // a radio station's screen, or none for a TV channel
       if (Vod.letGo && !preview) Vod.letGo();                // a TV short of memory: big movie and show lists let go first
       playStart = Date.now(); recentDone = false;
       if (!(Store.incognito && Store.incognito())) { Store.edits.last = c.k; Store.saveEdits(); }
@@ -1155,6 +1159,8 @@ var Views = (function () {
     if (tab === 'onnow' && t !== 'onnow') OnNow.leave();
     if (tab === 'sports' && t !== 'sports' && typeof SportsHub !== 'undefined') SportsHub.leave();
     if (tab === 'recordings' && t !== 'recordings' && typeof Recordings !== 'undefined') Recordings.leave();
+    // Leaving the Radio screen: the station stops with it (no picture to keep in a window elsewhere).
+    if (tab === 'radio' && t !== 'radio' && typeof Radio !== 'undefined') { Radio.leave(); if (playing && L.isRadio(playing) && !full) { Player.stop(); playing = null; } }
     document.body.classList.toggle('media-open', t === 'media' || t === 'plex' || t === 'jellyfin');
     if ((tab === 'movies' || tab === 'shows') && t !== 'movies' && t !== 'shows' && typeof VodHome !== 'undefined') VodHome.hide();                 // the clock over a backdrop gets a shadow
     if ((t === 'settings' || t === 'search') && (tab === 'guide' || tab === 'live')) pipFrom = tab;
@@ -1167,7 +1173,7 @@ var Views = (function () {
       if (on) tabSel = i;
     });
     if (t !== 'guide') Guide.leave();
-    ['Live', 'Guide', 'Settings', 'Vod', 'Media', 'Plex', 'Jellyfin', 'Onnow', 'Sports', 'Recordings', 'Search'].forEach(function (x) {
+    ['Live', 'Guide', 'Settings', 'Vod', 'Media', 'Plex', 'Jellyfin', 'Onnow', 'Sports', 'Radio', 'Recordings', 'Search'].forEach(function (x) {
       var want = t === 'movies' || t === 'shows' ? 'Vod' : t.charAt(0).toUpperCase() + t.slice(1);
       var v = $('view' + x);
       if (v) v.classList.toggle('hidden', x !== want);
@@ -1201,6 +1207,7 @@ var Views = (function () {
       else if (t === 'jellyfin') JellyView.open();
       else if (t === 'onnow') OnNow.open();
       else if (t === 'sports') SportsHub.open();
+      else if (t === 'radio') Radio.open();
       else if (t === 'recordings') Recordings.open();
       else if (t === 'search') Search.open();
     }
@@ -1647,15 +1654,28 @@ var Views = (function () {
     };
   }
   var zapIdx = -1, zapCommit = burstCommit(function () {
-    var list = L.channels(curGroup), c = list[zapIdx];
+    var list = L.channels(zapGroup()), c = list[zapIdx];
     if (c && (!playing || playing.k !== c.k || mode !== 'live')) startChannel(c, false);
   }, 300);
 
+  /* The group CH + and CH − go through: a radio station playing (discussion #621) goes through the stations of the
+     Radio screen's group it was started from, or else its own group's stations; any other channel through the
+     channel list's group. */
+  function radioGroup() {
+    if (!playing || mode !== 'live' || !L.isRadio || !L.radioApart() || !L.isRadio(playing)) return null;
+    var g = typeof Radio !== 'undefined' && Radio.group;
+    var has = function (gid) { return gid && L.radioChannels(gid).some(function (c) { return c.k === playing.k; }); };
+    if (has(g)) return g;
+    if (has(L.homeOf(playing))) return L.homeOf(playing);
+    return L.RADIO_ALL;
+  }
+  function zapGroup() { return radioGroup() || curGroup; }
   /* A channel started from somewhere else (Search, Movies on now, the phone, a reminder): the channel list and
      the guide follow it to its own group, so zapping goes through its neighbours and Back lands on it there,
      not on an empty list or a channel from the group looked at before (issue #63). */
   function followPlaying() {
     if (!playing || mode !== 'live') return;
+    if (radioGroup()) return;                    // a radio station zaps through the Radio screen's stations, not a channel group
     var k = playing.k, has = function (gid) { return L.channels(gid).some(function (c) { return c.k === k; }); };
     if (curGroup && has(curGroup)) return;
     var g = playing.g && !Store.edits.hiddenGroups[playing.g] && has(playing.g) ? playing.g : L.ALL;
@@ -1667,7 +1687,7 @@ var Views = (function () {
   function goFull() {
     // From another screen (Search...): Back goes to the start screen, the guide or Channels.  From Movies on
     // now, Back goes back to it, on the same movie.
-    if (!full) fullFrom = tab === 'live' || tab === 'guide' || tab === 'onnow' || tab === 'media' || tab === 'sports' ? tab : home() === 'live' ? 'live' : 'guide';
+    if (!full) fullFrom = tab === 'live' || tab === 'guide' || tab === 'onnow' || tab === 'media' || tab === 'sports' || tab === 'radio' ? tab : home() === 'live' ? 'live' : 'guide';
     followPlaying();
     full = true;
     document.body.classList.add('full');
@@ -1675,14 +1695,14 @@ var Views = (function () {
     Player.upgrade(false);
     // Rewind buffer on: a channel brought to fullscreen from its window plays from the drive from now on.
     if (mode === 'live' && playing && !tsh && !Player.tshift && tsAlways(playing)) startBuffered(playing);
-    zapIdx = L.channels(curGroup).findIndex(function (c) { return playing && c.k === playing.k; });
+    zapIdx = L.channels(zapGroup()).findIndex(function (c) { return playing && c.k === playing.k; });
     UI.setHandler(fullKeys);
     Keymap.setContext('player');
     osd(true);
   }
   /* away: leaving fullscreen for another screen (the side menu, a button for another screen), not Back. */
   function exitFull(away) {
-    if ((fullFrom === 'onnow' || fullFrom === 'media' || fullFrom === 'sports') && (away || tab !== fullFrom)) fullFrom = home() === 'live' ? 'live' : 'guide';
+    if ((fullFrom === 'onnow' || fullFrom === 'media' || fullFrom === 'sports' || fullFrom === 'radio') && (away || tab !== fullFrom)) fullFrom = home() === 'live' ? 'live' : 'guide';
     closePanel(); closeStrip();
     peekUntil = 0; clearTimeout(peekT);
     // The buffer meter called up with its key goes with the full screen (no stats come after a movie stops to hide it).
@@ -1712,6 +1732,13 @@ var Views = (function () {
        buffer.  A pause you made yourself still ends here, back to live. */
     if (tsh && tsh.always && mode === 'live' && playing && tsh.c.k === playing.k && fullFrom !== 'onnow' && fullFrom !== 'media' && fullFrom !== 'sports') { tsCard(null); if (Player.paused && Player.setPaused) Player.setPaused(false); }
     else if (tsh && mode === 'live') { var tpc = tsh.c; tsEnd(); if (playing && playing.k === tpc.k) { Player.stop(); afterTs(function () { if (playing && playing.k === tpc.k && !full) startChannel(tpc, true); }); } }
+    // Back to the Radio screen: the station plays on there (radio.js shows what's playing beside the list).
+    if (fullFrom === 'radio' && typeof Radio !== 'undefined') {
+      stage.classList.add('off');
+      Keymap.setContext('other');
+      Radio.resume();
+      return;
+    }
     // Back to Movies on now (or My media, after a movie on a live channel): no window for the picture, so the channel stops.
     if (fullFrom === 'onnow' || fullFrom === 'media' || fullFrom === 'sports') {
       if (typeof SeekPrev !== 'undefined') SeekPrev.stop();
@@ -2067,7 +2094,7 @@ var Views = (function () {
       if (g('left')) chip('left', '◀  ' + (Keymap.get('player', 'left') === 'rewind' && !canBack ? 'Last channel' : g('left')));
       if (g('right')) chip('right', '▶  ' + g('right'));
       if (Keymap.colors()) ['red', 'green', 'yellow', 'blue'].forEach(function (b) { if (g(b)) chip(b, g(b), b); });
-      chip('back', 'Back  ' + (fullFrom === 'live' ? 'Channels' : fullFrom === 'onnow' ? 'Movies on now' : fullFrom === 'sports' ? 'Sports' : fullFrom === 'media' ? 'My media' : 'Guide'));
+      chip('back', 'Back  ' + (fullFrom === 'radio' ? 'Radio' : fullFrom === 'live' ? 'Channels' : fullFrom === 'onnow' ? 'Movies on now' : fullFrom === 'sports' ? 'Sports' : fullFrom === 'media' ? 'My media' : 'Guide'));
       items = fewerKeys(items);
     }
     var sig = JSON.stringify(items);
@@ -2111,10 +2138,10 @@ var Views = (function () {
     zapAt = now;
     if (!burst && playing && (mode === 'live' || mode === 'catchup')) {
       followPlaying();
-      var at = L.channels(curGroup).findIndex(function (c) { return c.k === playing.k; });
+      var at = L.channels(zapGroup()).findIndex(function (c) { return c.k === playing.k; });
       if (at >= 0) zapIdx = at;
     }
-    var list = L.channels(curGroup);
+    var list = L.channels(zapGroup());
     if (!list.length) return;
     if (zapIdx < 0) zapIdx = 0;
     zapIdx = (zapIdx + d + list.length) % list.length;
@@ -2203,6 +2230,8 @@ var Views = (function () {
      seeking, subtitles, audio and the colour buttons, by what each is set to in Settings > Remote and buttons. */
   function fullKeys(a) {
     if (overlay) return overlayKeys(a);
+    // A radio station full screen (radio.js): its own buttons; CH + and CH −, Back and Info as for any channel.
+    if (mode === 'live' && radioGroup() && typeof Radio !== 'undefined' && Radio.fullKey(a)) return true;
     // Paused to the USB drive (the picture let go): OK or Play carries on, Back or Stop is live again.
     if (tsh && !Player.tshift && mode === 'live') {
       // Not within a second and a half of pausing: a quick second OK carried on at once, from the paused copy
@@ -2489,6 +2518,7 @@ var Views = (function () {
   // Not while dialogue boost is on: the converter reads the channel itself (dialog.js).
   function tsAlways(c) {
     var m = +Store.settings.rewindBuffer || 0;
+    if (c && Player.radioStream && Player.radioStream(c, c.url || '')) return 0;     // a web radio stream isn't MPEG-TS to keep
     return m > 0 && !(window.Dialog && Dialog.fx()) && tsOn() && Record.canBuffer() && Date.now() - bufBroken > BUF_REST && !(c && Date.now() - (bufSkip[c.k] || 0) < BUF_REST) ? m : 0;
   }
   /* The players found nothing in the rewind buffer for this channel (Player 'nobuffer', issue #407): it plays straight
@@ -4424,6 +4454,7 @@ var Views = (function () {
     chanTitle(L.groupName(curGroup) + '  ' + list.length);
     if (lvis) listVisHead();
     if (tab === 'guide' && !UI.modalOpen && !full) Guide.refresh();
+    if (tab === 'radio' && !full && typeof Radio !== 'undefined') Radio.refresh();      // a station hidden, renamed or made a favorite
     updateInfo();
   }
 
@@ -4530,7 +4561,7 @@ var Views = (function () {
     textScale: textScale, guideRowSize: guideRowSize,
     init: init, reload: reload, switchTab: switchTab, setZone: setZone, resume: resume, refreshLists: refreshLists,
     closeNav: closeNav, chanMenu: chanMenu, incognitoMark: incognitoMark, _idleWatch: idleWatch, _rewindLive: function () { rewindLive(); }, startChannel: startChannel, openStrip: openStrip, closeStrip: closeStrip, get stripOpen() { return !!rs; }, soundChanged: soundChanged, goFull: goFull, playCatchup: playCatchup, refreshVodMeta:function(){if(mode==='vod')osd(true);}, playVod: playVod, subtitleTracks: subtitleTracks, showText: showText,
-    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, catchupAt: catchupAt, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
+    manageVisibility: manageVisibility, canManage: canManage, PALETTES: PALETTES, PALETTE_NAMES: PALETTE_NAMES, palette: palette, kindColours: kindColours, emptyFor: emptyFor, TAB_LABELS: TAB_LABELS, QP_BUTTONS: QP_BUTTONS, qpOrder: qpOrder, movieTrailer: movieTrailer, openReminder: openReminder, playChain: playChain, sameShowing: sameShowing, chainOthers: chainOthers, dueReminder: dueReminder, exitApp: exitApp, armExit: armExit, exitArmed: exitArmed, bankedBack: bankedBack, logoOf: logoOf, initials: initials, exitFull: exitFull, get fullFrom() { return fullFrom; }, ownLogo: ownLogo, keepLogo: keepLogo, logoSrc: logoSrc, warmAround: warmAround, logosChanged: logosChanged, _keptBlob: function () { return keptBlob; }, get logoRev() { return logoRev; }, logoFailed: logoFailed, tabBar: tabBar, firstFilled: firstFilled, groupMenu: groupMenu, catchupList: catchupList, catchupAt: catchupAt, home: home, get mode() { return mode; }, applyLook: applyLook, buildTabs: buildTabs, placePreview: placePreview, stopAll: stopAll,
     filterChanged: filterChanged,
     get group() { return curGroup; }, set group(g) { curGroup = g; },
     get full() { return full; }, get tab() { return tab; }, get zone() { return zone; }, get playing() { return playing; }, get lastPlayed() { return lastPlayed; }, get vod() { return vod; }, runAction: runAction,

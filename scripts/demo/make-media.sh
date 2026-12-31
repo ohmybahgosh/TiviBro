@@ -42,6 +42,15 @@ if [ ! -s "$OUT/chaos.ts" ]; then
     -vf "drawtext=fontfile=$FONT:text='%{pts\\:hms}':fontcolor=white:fontsize=48:x=40:y=40:box=1:boxcolor=black@0.6" \
     -c:v libx264 -preset ultrafast -profile:v main -pix_fmt yuv420p -g 50 -b:v 1200k -c:a aac -b:a 64k -shortest -f mpegts "$OUT/chaos.ts"
 fi
+# Web radio streams (tests/mock/mock_radio.js): an MP3 and an AAC tone, sent over and over as a station would.
+if [ ! -s "$OUT/webradio.mp3" ]; then
+  echo "making webradio.mp3"
+  ffmpeg -hide_banner -loglevel error -y -f lavfi -i "sine=f=440:r=44100" -t 60 -c:a libmp3lame -b:a 64k "$OUT/webradio.mp3"
+fi
+if [ ! -s "$OUT/webradio.aac" ]; then
+  echo "making webradio.aac"
+  ffmpeg -hide_banner -loglevel error -y -f lavfi -i "sine=f=520:r=44100" -t 60 -c:a aac -b:a 64k -f adts "$OUT/webradio.aac"
+fi
 # A radio station: sound only (tests/soak/radio.js, MOCK_RADIO=1).
 if [ ! -s "$OUT/radio.ts" ]; then
   echo "making radio.ts"

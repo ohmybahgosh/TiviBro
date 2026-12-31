@@ -543,6 +543,14 @@ TiviBro knows the teams by their full names ("Detroit Red Wings"), by short name
 
 **While you watch.**  When a team you follow is playing and you're watching another channel full screen, its **score** sits in a corner of the screen (top right unless you pick another under **Where the scores go**), kept up to date; several take turns.  It isn't shown for the game you're watching, since the broadcast has its own, and never over movies, shows, Plex, My media, recordings or catch-up.  **Alerts for my teams**: a close game near the end ("Pistons trail Raptors 102 to 105, 2:10 4th") asks whether to switch to it, wherever you are in TiviBro, and a final score says so (while a movie, a show or a replay plays, the final waits until it ends).  **Each team** (Settings > Sports) has every switch for one team: its score in the corner, its close-game alerts, its final score, reminders before its games, and **Hide scores**, which keeps its scores out of Sports, the corner and alerts until you show that game (for a game you recorded or will watch later; a game's page has it too).  Turning one off leaves the others, and your other teams, as they are.
 
+### Radio
+
+Radio stations in your playlist get a screen of their own: **Radio** in the side menu, under Sports.  A station is any channel your playlist marks as radio (`radio="true"` on its M3U line), a web radio link (Icecast or Shoutcast `.mp3`, `.aac`, `.ogg` or `.opus` streams, and `.pls` files that point to one), or any channel in a group whose name says Radio.  Tvheadend's radio channels count too.  They leave the channel lists, All channels, Favorites and the guide, so the TV guide stays TV.
+
+On the left are the groups: **Favorites** and **Recent** (the stations among them), **All stations**, then each group with stations.  **OK** on a station plays it right there, with the list still in view, and the panel on the right shows its logo, its name, the song it's playing when the station sends it, and its sound (MP3 or AAC, its bitrate and genre).  **OK** on the station playing goes full screen: its logo, name and song large, moving a little every minute so nothing burns in.  **CH +** and **CH −** go through the stations of the group, and **OK** or **Back** come back to the list with the station still playing.  **Hold OK** or **Red**: Favorites, full screen, stop, and **More options…** (rename, logo, hide and the rest).  **Yellow** adds or removes a favorite, **Stop** stops the station, and leaving the Radio screen stops it too.
+
+To keep radio stations in the channel lists like before, switch off **Settings > Channels and groups > Radio stations in their own screen**.
+
 ### Catch-up
 
 Channels marked **↺** keep recent programmes on your provider's servers.
@@ -1279,6 +1287,7 @@ Which groups show, in what order, the special groups (Recent, Favorites, My team
 | Setting | Choices | What it does |
 |---|---|---|
 | **Manage groups ›** | | Every group in one list, like TiviMate: **OK**, **◀** or **▶** switches a group on or off.  **Groups shown**, **Show all groups** and **Hide all groups** at the top (hide all, then switch on just the ones you watch).  For hundreds of groups the [web editor](#channels-and-groups) is faster. |
+| **Radio stations in their own screen** | **On** · Off | Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under **Radio** in the side menu, not in the channel lists and the guide.  See [Radio](#radio). |
 | **Show hidden items in lists** | On · **Off** | Hidden groups and channels appear dimmed, so you can unhide them from their own options. |
 | **Channel order** | **Playlist order** · Channel number · Name · Most watched | For provider groups and All channels.  Your own groups keep the order you set. |
 | **Group order** | **Playlist order** · Name | Groups you moved by hand stay where you put them. |

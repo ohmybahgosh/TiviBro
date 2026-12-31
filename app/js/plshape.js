@@ -49,6 +49,9 @@ var PlShape = (function () {
      and counts the rest (vodSkipped); a smaller one is kept whole, with its movies as channels. */
   var BIG = 100000;
   var VOD = /\/(movie|movies|series)\/|\.(mp4|mkv|avi|mov|m4v)(\?|$)/i;
+  /* Web radio: an Icecast or Shoutcast stream (.mp3, .aac, .ogg, .opus) or a .pls file pointing at one (discussion
+     #621).  Such a line is a radio station (ch.radio), whatever its group is called. */
+  var RADIO_URL = /\.(mp3|aac|aacp|ogg|oga|opus|pls)(\?|;|$)/i;
   var SERIES_URL = /\/series\//i, EPISODE = /^(.*?)[\s._-]*\bS(\d{1,3})[\s._-]*E(\d{1,4})\b/i, YEAR = /\((\d{4})\)\s*$/;
   function count(text, what) { var n = 0, i = -1; while ((i = text.indexOf(what, i + 1)) >= 0) n++; return n; }
 
@@ -263,6 +266,8 @@ var PlShape = (function () {
           arch: archDays(cur.attrs, top),
           cu: cur.attrs['catchup'] || cur.attrs['catchup-type'] || top['catchup'] || top['catchup-type'] || '', cus: cur.attrs['catchup-source'] || top['catchup-source'] || ''
         };
+        // A radio station: radio="true" on its line (as Kodi and other players write it), or a web radio stream.
+        if (/^(1|true|yes)$/i.test(cur.attrs.radio || '') || RADIO_URL.test(url)) ch.radio = 1;
         if (opt && opt.ua) ch.ua = opt.ua;
         if (opt && opt.hdr) ch.hdr = opt.hdr;
         // A User-Agent or Referer written on the #EXTINF line itself (user-agent="...", as TiviMate reads it): the
@@ -287,6 +292,6 @@ var PlShape = (function () {
     return out;
   }
 
-  return { hash: hash, xtream: xtream, parseM3U: parseM3U, BIG: BIG };
+  return { hash: hash, xtream: xtream, parseM3U: parseM3U, BIG: BIG, RADIO_URL: RADIO_URL };
 })();
 if (typeof module !== 'undefined') module.exports = PlShape;

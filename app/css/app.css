@@ -2828,3 +2828,43 @@ body.pal-light .welcome-note,body.pal-light .set-body .opt.k-status{background:r
 body.lp-grey .row .logo,body.lp-grey .gch .logo,body.lp-grey .osd-chlogo,body.lp-grey .zap-sides .zs-logo img,body.lp-grey .rg-logo img,body.lp-grey .ps-logo img{box-sizing:border-box;padding:4px 6px;border-radius:8px;background:rgba(128,135,148,.62)}
 body.lp-light .row .logo,body.lp-light .gch .logo,body.lp-light .osd-chlogo,body.lp-light .zap-sides .zs-logo img,body.lp-light .rg-logo img,body.lp-light .ps-logo img{box-sizing:border-box;padding:4px 6px;border-radius:8px;background:rgba(236,239,244,.92)}
 body.lp-dark .row .logo,body.lp-dark .gch .logo,body.lp-dark .osd-chlogo,body.lp-dark .zap-sides .zs-logo img,body.lp-dark .rg-logo img,body.lp-dark .ps-logo img{box-sizing:border-box;padding:4px 6px;border-radius:8px;background:rgba(18,20,26,.85)}
+
+/* Radio (radio.js, discussion #621): the groups, the stations with the one playing, and on the right the station
+   playing (or picked) large.  Full screen, inside the player's stage: the station's logo, name and song over a glow
+   in its colour, shown while the stage is full and a station plays (body.radio-on). */
+#raList{--row:96px}
+#raList .row .name{font-weight:700}
+.ra-art{width:64px;height:64px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;color:#fff}
+.ra-art img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+.ra-ini{font-weight:800;font-size:24px;letter-spacing:.02em}
+#raList .row.playing{box-shadow:inset 0 0 0 3px var(--accent)}
+#raList .row .sub{color:var(--accent-text)}
+#raList.active .row.sel .sub{color:var(--on-accent-dim)}
+.ra-eq{display:inline-flex;gap:5px;align-items:flex-end;height:30px;flex:none;color:var(--accent2)}
+.vlist.active .row.sel .ra-eq{color:var(--on-accent)}
+.ra-eq b{width:6px;height:30%;background:currentColor;border-radius:3px}
+body.radio-live .ra-eq b{animation:ra-eq 1.1s ease-in-out infinite alternate}
+.ra-eq b:nth-child(2){animation-delay:-.4s!important}.ra-eq b:nth-child(3){animation-delay:-.8s!important}.ra-eq b:nth-child(4){animation-delay:-.2s!important}
+.ra-eq b:nth-child(5){animation-delay:-.6s!important}.ra-eq b:nth-child(6){animation-delay:-1s!important}
+@keyframes ra-eq{0%{height:20%}50%{height:90%}100%{height:45%}}
+.ra-side{background:var(--panel);border-radius:20px;padding:40px 36px;margin:52px 0 24px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
+.ra-top{font-size:20px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.ra-live{display:inline-block;background:var(--air);color:#fff;border-radius:6px;padding:1px 10px;margin-right:12px}
+.ra-big{width:280px;height:280px;border-radius:32px;margin:28px 0 32px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.ra-big .ra-ini{font-size:92px}
+.ra-name{font-size:40px;font-weight:800;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ra-song{font-size:30px;margin-top:18px;color:var(--accent-text);font-weight:700;max-height:2.6em;overflow:hidden}
+.ra-artist{font-size:25px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ra-meta{margin-top:auto;font-size:21px;color:var(--dim);letter-spacing:.04em}
+.ra-none{margin:auto;color:var(--muted)}
+.radio-full{display:none;position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;color:#fff;align-items:flex-start;justify-content:center}
+.stage.full .radio-full{display:none}
+body.radio-on .stage.full .radio-full{display:flex}
+.rf-center{margin-top:150px;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:1500px;transition:transform 2s ease}
+.rf-art{width:360px;height:360px;border-radius:40px;margin-bottom:44px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.rf-art .ra-ini{font-size:120px}
+.rf-name{font-size:58px;font-weight:800;line-height:1.15}
+.rf-song{font-size:40px;font-weight:700;color:#7fe3ff;margin-top:24px;max-height:2.5em;overflow:hidden}
+.rf-artist{font-size:30px;color:rgba(255,255,255,.72);margin-top:8px}
+.rf-eq{height:44px;margin-top:40px;gap:7px;color:#7fe3ff}
+.rf-eq b{width:9px}

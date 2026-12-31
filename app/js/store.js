@@ -34,7 +34,7 @@ var Store = (function () {
     },
     sortChannels: 'playlist',   // playlist | number | name | watch
     sortGroups: 'playlist',     // playlist | name   (manual moves always win)
-    showAll: true, showRecent: true, favFirst: true,
+    showAll: true, showRecent: true, favFirst: true, radioApart: true,
     recentCount: 20,
     cacheHours: 12,
     epgOffset: 0,               // minutes added to every guide time
