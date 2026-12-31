@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+
+## 0.6.0 (alpha 392, 2026-12-31)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 392
+
 - **[All] Radio finds an Xtream provider's radio streams** (discussion #621): Xtream panels list radio among the live channels as their own kind of stream, often in groups that don't say radio; those are stations now too.
 
 
