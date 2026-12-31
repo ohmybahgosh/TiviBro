@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+
+## 0.6.0 (alpha 390, 2026-12-30)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 390
+
 - **[All] Radio** (discussion #621): your playlist's radio stations get their own screen, **Radio** in the side menu, and leave the channel lists and the guide.  A station is a channel marked `radio="true"`, a web radio link (Icecast and Shoutcast `.mp3`, `.aac`, `.ogg`, and `.pls` files pointing to one), a channel in a group named Radio, or a Tvheadend radio channel.  **OK** plays a station with the list still in view and shows the song it's playing when the station sends it; **OK** again goes full screen with the station's logo, name and song, and **CH +** and **CH −** go through the group's stations.  Web radio plays on the TV's own player straight away.  **Settings > Channels and groups > Radio stations in their own screen** switches it off.
 
 - **[All] My teams checks soccer rosters each season**.  The update flags short or empty league lists and missing or duplicate team IDs, and shows which clubs joined or left.

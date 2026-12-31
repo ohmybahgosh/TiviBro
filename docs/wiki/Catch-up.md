@@ -26,4 +26,4 @@ From live TV, **From start** in the quick menu restarts the current programme.  
 
 ---
 
-← [Sports](Sports)  ·  [Home](Home)  ·  [Recording, live pause and rewind](Recording-live-pause-and-rewind) →
+← [Radio](Radio)  ·  [Home](Home)  ·  [Recording, live pause and rewind](Recording-live-pause-and-rewind) →

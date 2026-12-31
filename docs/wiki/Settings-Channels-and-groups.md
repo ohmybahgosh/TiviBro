@@ -13,6 +13,7 @@ Which groups show, in what order, the special groups (Recent, Favorites, My team
 | Setting | Choices | What it does |
 |---|---|---|
 | **Manage groups ›** | | Every group in one list, like TiviMate: **OK**, **◀** or **▶** switches a group on or off.  **Groups shown**, **Show all groups** and **Hide all groups** at the top (hide all, then switch on just the ones you watch).  For hundreds of groups the [web editor](Channels-and-groups) is faster. |
+| **Radio stations in their own screen** | **On** · Off | Your playlist's radio stations (marked as radio, web radio links, and groups named Radio) are listed under **Radio** in the side menu, not in the channel lists and the guide.  See [Radio](Radio). |
 | **Show hidden items in lists** | On · **Off** | Hidden groups and channels appear dimmed, so you can unhide them from their own options. |
 | **Channel order** | **Playlist order** · Channel number · Name · Most watched | For provider groups and All channels.  Your own groups keep the order you set. |
 | **Group order** | **Playlist order** · Name | Groups you moved by hand stay where you put them. |
