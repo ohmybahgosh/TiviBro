@@ -17,6 +17,8 @@ For now it covers the main North American leagues (NFL, NBA, NHL, MLB, WNBA and 
 
 **Soccer** clubs and national teams can be followed too (**Settings > Sports > Soccer**): the clubs of the Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga and Süper Lig, the other clubs in this season's Champions, Europa and Conference League, the national teams by region (the women's apart), and MLS.  Follow a club once for all its games: its league, its country's cups and Europe's cups.  From your guide, a listing needs the competition ("Premier League", "LaLiga", "Jornada") or a second club ("Arsenal v Chelsea"), and a national team needs a football word ("Friendly", "Qualifier", "World Cup"), so rugby's "England v Wales" and EuroLeague basketball's "Real Madrid v Barcelona" aren't games.  Highlights and previews aren't either.  **Green** on a game in **Sports** follows one of its teams.
 
+If a club leaves all the competitions TiviBro covers, it stays under **Settings > Sports > Your teams** with **Not in this season's lists**.  Choose **Unfollow** to remove it, or leave it there and its games will appear again if it returns.
+
 Women's college games, other college sports, junior and minor league teams, and other leagues, aren't in it yet.
 
 A game on several channels keeps a row for each channel, and they all show it the same way: the two teams in full, the visitors first ("Michigan Wolverines at Oregon Ducks"), at the time most of those channels give.

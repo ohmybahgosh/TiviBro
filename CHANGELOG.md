@@ -4,6 +4,13 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+
+## 0.6.0 (alpha 391, 2026-12-31)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 391
+
 - **[All] Move or hide one Plex or Jellyfin shelf in two presses**: **Red** (or **Menu ≡** on a box remote) on a Home shelf offers **Move this shelf up**, **Move this shelf down** and **Hide this shelf**, next to **Arrange home shelves**.
 - **[Android TV] Menu ≡ is the options button on more screens**: on a Fire TV or Shield remote, which has no colour buttons, **Menu ≡** now does what Red does on Plex, Jellyfin, title pages, My media, Movies on now, Recordings, Radio and Search.
 - **[Android TV] Open TiviBro when the box wakes from standby** (discussion #624): a new switch next to **Open TiviBro when the box turns on**, for boxes that sleep rather than power off.
