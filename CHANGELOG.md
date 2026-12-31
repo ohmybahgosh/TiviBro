@@ -4,6 +4,9 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Move or hide one Plex or Jellyfin shelf in two presses**: **Red** (or **Menu ≡** on a box remote) on a Home shelf offers **Move this shelf up**, **Move this shelf down** and **Hide this shelf**, next to **Arrange home shelves**.
+- **[Android TV] Menu ≡ is the options button on more screens**: on a Fire TV or Shield remote, which has no colour buttons, **Menu ≡** now does what Red does on Plex, Jellyfin, title pages, My media, Movies on now, Recordings, Radio and Search.
+- **[Android TV] Open TiviBro when the box wakes from standby** (discussion #624): a new switch next to **Open TiviBro when the box turns on**, for boxes that sleep rather than power off.
 - **[All] You can unfollow soccer clubs missing from this season's lists**.  They stay under **Settings > Sports > Your teams** until you unfollow them.  If you keep following a club, its games appear again when it returns.
 
 ## 0.6.0 (alpha 390, 2026-12-30)
