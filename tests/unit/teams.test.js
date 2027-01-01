@@ -90,6 +90,22 @@ ok('leagues found: those with channels, and cricket, Formula 1 and soccer always
 ok('a TV series is no team channel', !tc['mls:chi']);
 ok('ofChannel', Teams.ofChannel(tc['nhl:det'][0]).id === 'nhl:det');
 
+// Only the English labels change.  A club still has the same league, id and guide names.
+{
+  const label = () => Teams.leagues().find(l => l.id === 'soccer').name;
+  const club = { league: 'soccer', comp: 'europe' };
+  ok('the English default is Soccer', label() === 'Soccer' && Teams.placeOf(club) === 'Soccer');
+  global.I18n = { lang: () => 'en', t: text => text };
+  Store.settings.useFootball = true;
+  ok('Football in the picker and under clubs without a domestic league', label() === 'Football' && Teams.placeOf(club) === 'Football');
+  ok('the competition and matching stay the same', Teams.placeOf(Teams.team('soccer:359')) === 'Premier League' &&
+    ids(Teams.named('Soccer: Arsenal v Chelsea', '', all)) === 'soccer:359,soccer:363');
+  I18n.lang = () => 'es';
+  ok('other languages still get the original translation key', label() === 'Soccer' && Teams.placeOf(club) === 'Soccer');
+  delete Store.settings.useFootball;
+  delete global.I18n;
+}
+
 // The same saved follows across two seasons.  Only Settings should see clubs outside the current lists.
 {
   const saved = Store.settings, reminders = Store.edits.reminders;

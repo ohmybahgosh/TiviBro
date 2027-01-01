@@ -4,6 +4,8 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+- **[All] Choose between Soccer and Football in English.**  Until now, TiviBro's English menus always said **Soccer**.  Many viewers around the world know the sport as **Football**, the usual term in British English.  If you prefer that name, turn on **Show Football instead of Soccer** under **Settings > Sports**.  **Soccer** remains the default.
+
 ## 0.6.0 (alpha 394, 2027-01-01)
 
 Pre-release: expect rough edges, and keep a backup before installing.

@@ -6369,5 +6369,7 @@ I18n.add('fi', {
   "Shelf hidden.  Arrange home shelves brings it back.": "Hylly piilotettu.  Järjestä etusivun hyllyt tuo sen takaisin.",
   "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro aukeaa itsestään aloitusnäytön päälle, kun herätät boksin kaukosäätimellä.  Sama Näytä muiden sovellusten päällä -lupa kuin yllä.",
   "Not in this season's lists": "Ei tämän kauden listoilla",
-  "Soccer club #{x}": "Jalkapalloseura nro {x}"
+  "Soccer club #{x}": "Jalkapalloseura nro {x}",
+  "Show Football instead of Soccer": "Näytä Soccer-sanan tilalla Football",
+  "Football": "Jalkapallo"
 });

@@ -5977,5 +5977,7 @@ I18n.add('it', {
   "Shelf hidden.  Arrange home shelves brings it back.": "Riga nascosta.  Riordina le righe della Home la riporta.",
   "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro si apre da solo, sopra la schermata Home, quando risvegli il box con il telecomando.  Lo stesso permesso Mostra sopra altre app di prima.",
   "Not in this season's lists": "Non presente negli elenchi di questa stagione",
-  "Soccer club #{x}": "Club di calcio n. {x}"
+  "Soccer club #{x}": "Club di calcio n. {x}",
+  "Show Football instead of Soccer": "Mostra Football al posto di Soccer",
+  "Football": "Calcio"
 });

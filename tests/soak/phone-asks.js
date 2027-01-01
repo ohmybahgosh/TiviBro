@@ -492,6 +492,32 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   if (ev2) { await sa({ op: 'toggle', sec: 'audio', i: ev2.i, on: true }); ok('...and turns it on on the TV', await ev(() => Store.settings.levelVolume) === true); await sa({ op: 'toggle', sec: 'audio', i: ev2.i, on: false }); }
   // A club absent from this season's lists can still be unfollowed through the shared Settings page.
   await ev(() => { Store.settings.myTeams.push('soccer:9999999'); });
+  const wording = 'Show Football instead of Soccer';
+  const football = (await sa({ op: 'page', sec: 'sports' })).rows.find(r => r.label === wording);
+  ok('the phone offers Football in English, off by default', football && football.kind === 'toggle' && !football.on);
+  if (football) {
+    const changed = await sa({ op: 'toggle', sec: 'sports', i: football.i, on: true });
+    const league = changed.page.rows.find(r => r.label === 'Football');
+    ok('the phone changes the page title and the missing club label', league &&
+      (await sa({ op: 'page', sec: 'sports', path: [league.i] })).title === 'Football' &&
+      changed.page.rows.some(r => r.label === 'Football club #9999999'));
+    const found = await sa({ op: 'find', q: 'football' });
+    ok('Search settings finds the renamed page', found.hits.some(r => r.label === 'Football'));
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('tivibro.settings')).useFootball, null, { timeout: 3000 });
+    ok('the TV keeps the saved follow', await ev(() => Teams.follows('soccer:9999999')));
+    const es = await ask('settings', { op: 'page', sec: 'sports' }, { seal: true, lang: 'es' });
+    ok('a Spanish phone keeps Fútbol and the same switch positions', es.rows.some(r => r.label === 'Fútbol') &&
+      es.rows.some(r => r.i === football.i && r.kind === 'toggle' && r.on));
+    for (const [language, label] of [['Polski', 'Piłka nożna'], ['Español', 'Fútbol']]) {
+      await langPick(language);
+      const rows = (await sa({ op: 'page', sec: 'sports' })).rows;
+      ok(language + ' keeps its own word and has no switch', rows.some(r => r.label === label) &&
+        !rows.some(r => r.kind === 'toggle' && r.label.includes('Soccer')));
+    }
+    await langPick('English');
+    ok('switching back to English remembers Football', (await sa({ op: 'page', sec: 'sports' })).rows.some(r => r.label === 'Football'));
+    await sa({ op: 'toggle', sec: 'sports', i: football.i, on: false });
+  }
   const missingClub = (await sa({ op: 'page', sec: 'sports' })).rows.find(r => r.label === 'Soccer club #9999999');
   ok('the phone offers Unfollow for an absent club', missingClub && missingClub.kind === 'action' &&
     missingClub.sub === "Not in this season's lists" && missingClub.value === 'Unfollow');
