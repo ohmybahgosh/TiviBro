@@ -208,9 +208,25 @@ It works the other way round too, and between two boxes or two TVs.
 </table>
 
 <a id="new-lately"></a>
-## New lately: Tvheadend, watch from the start and every sport drawn live
+## New lately: radio, Tvheadend, watch from the start and every sport drawn live
 
 <table>
+<tr>
+<td width="50%" valign="top">
+
+### 📻 Radio
+
+Radio stations in your playlist get their own **Radio** screen: favourites, recent and your groups, with the song playing when the station sends it, and a full screen that drifts so it's safe to leave on.  It finds stations marked as radio, web radio links (Icecast and Shoutcast `.mp3`, `.aac`, `.ogg`, `.pls`) and an Xtream provider's radio streams.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔥 Fire TV remotes
+
+On a remote with no colour buttons, **Menu ≡** does what Red does on Plex, Jellyfin, title pages, My media, Search and Radio: move or hide a Plex or Jellyfin shelf in two presses.  TiviBro can also open by itself when the box wakes from standby.
+
+</td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
