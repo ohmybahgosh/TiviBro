@@ -249,7 +249,16 @@ ok('college: schools need college football', ids(Teams.named('Michigan at Ohio S
 ok('college: not another school with the name in it', ids(Teams.named('College Football: Alabama State at Alabama', '', all)) === 'ncaaf:ala' && ids(Teams.named('College Football: Michigan vs. Central Connecticut', '', all)) === 'ncaaf:mich');
 ok('college: not the basketball game', fb(Teams.named('Michigan Wolverines vs Duke Blue Devils', 'NCAAB 3 | ⬬ NCAA Basketball', all, true)) === '' && fb(Teams.named('NCAAM: Michigan Wolverines vs Duke Blue Devils', '', all)) === '');
 ok('college: no Kansas in Kansas City', ids(Teams.named('Super Bowl LX: Kansas City Chiefs vs Philadelphia Eagles', '', all)) === 'nfl:kc,nfl:phi');
-ok('college: Louisville Cardinals are not Arizona\'s', fb(Teams.named('Louisville Cardinals at Clemson Tigers', 'ACC Network', all)) === 'ncaaf:clem,ncaaf:lou');
+{
+  // Two schools' full names count in the football season, which this check takes on a fixed day in it (it failed on
+  // New Year's Day, when the season still ended on December 31, and would fail from February to August).
+  const realNow = Date.now;
+  Date.now = () => new Date(2026, 9, 17, 12).getTime();
+  ok('college: Louisville Cardinals are not Arizona\'s', fb(Teams.named('Louisville Cardinals at Clemson Tigers', 'ACC Network', all)) === 'ncaaf:clem,ncaaf:lou');
+  Date.now = () => new Date(2027, 0, 2, 12).getTime();
+  ok('college: bowls on January 2 are still the football season', fb(Teams.named('Louisville Cardinals at Clemson Tigers', 'ESPN', all)) === 'ncaaf:clem,ncaaf:lou');
+  Date.now = realNow;
+}
 ok('college: one school against an FCS one is a game', Teams.isGame('College Football: Michigan vs. Central Connecticut', 'BTN') && Teams.matchup('College Football: Michigan vs. Central Connecticut', 'BTN') === 'ncaaf:mich');
 ok('college: shows are no games', !Teams.isGame('College Football Live', 'ESPN') && !Teams.isGame('College GameDay', 'ESPN') && !Teams.isGame('College Football Scoreboard', 'CBSSN'));
 

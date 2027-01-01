@@ -882,8 +882,9 @@ var Teams = (function () {
     if (found && c && found.c.k === c.k && found.p.s === r.s) return null;
     return found ? { c: found.c, p: { s: found.p.s, e: found.p.e, t: found.p.t } } : { gone: true, now: cur && cur.t, replay: !!(cur && cur.rp && matchup(cur.t, c ? c.n : '') === was) };
   }
-  // Mid-August to the end of the year: the season, conference championships and most bowls.
-  function footballSeason(t) { var d = new Date(t || Date.now()), m = d.getMonth(); return m >= 8 || m === 7 && d.getDate() >= 15; }
+  /* Mid-August to late January: the season, conference championships, the bowls and the playoff, whose final is in
+     the third week of January (it ended on December 31, so New Year's Day bowls lost their teams). */
+  function footballSeason(t) { var d = new Date(t || Date.now()), m = d.getMonth(); return m >= 8 || m === 7 && d.getDate() >= 15 || m === 0 && d.getDate() <= 25; }
   // Basketball: November to the national championship in early April.
   function hoopsSeason(t) { var d = new Date(t || Date.now()), m = d.getMonth(); return m >= 10 || m <= 2 || m === 3 && d.getDate() <= 10; }
   function season(l, t) { return l === 'ncaab' ? hoopsSeason(t) : footballSeason(t); }
