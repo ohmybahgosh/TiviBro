@@ -4,6 +4,15 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 394, 2027-01-01)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 394
+
+- **[All] A playlist address with a space no longer crashes the helper** (issue #640): an M3U or Xtream address with a space or a letter outside ASCII in it made the network helper stop every time the list was read.  Those characters are now encoded, and anything else the address can't be read with comes back as an error.
+- **[All] No more "Cannot read property 'trigger' of null" after an HLS error** (issue #504): TiviBro stopped the HLS player from inside its own error handling, which then tripped over itself.  It now stops it just after.
+
 ## 0.6.0 (alpha 393, 2026-12-31)
 
 Pre-release: expect rough edges, and keep a backup before installing.

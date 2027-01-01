@@ -347,6 +347,10 @@ var Player = (function () {
       if (f && f.type === 'main' && n > 0 && dur > 0.5) { var r = n * 8 / dur; rate = rate ? rate * 0.7 + r * 0.3 : r; }
       if (f && f.type === 'main') pieceSince = true;
     });
+    /* A fatal error is acted on just after hls.js's own handler returns: tearing the player down inside it (fail
+       destroys hls.js) left hls.js carrying on with its own parts already gone, "Cannot read property 'trigger' of
+       null" after a bufferIncompatibleCodecsError (issue #504). */
+    function failLater() { var a = arguments; setTimeout(function () { fail.apply(null, a); }, 0); }
     h.on(Hls.Events.ERROR, function (e, d) {
       if (!d.fatal) return;
       if (d.type === Hls.ErrorTypes.MEDIA_ERROR) {
@@ -373,9 +377,9 @@ var Player = (function () {
          TS stream at an .m3u8 address) won't become one on a retry (issue #56): not HLS, on to the next. */
       if (!(st && st.started) && /^(manifestParsingError|levelEmptyError|manifestIncompatibleCodecsError)$/.test(d.details) && !(code >= 400)) {
         if (cur) { cur.bad = cur.bad || {}; cur.bad.hls = 1; }
-        return fail('media', 'not an HLS playlist (' + d.details + (code ? ', HTTP ' + code : '') + ')', false, false, 0);
+        return failLater('media', 'not an HLS playlist (' + d.details + (code ? ', HTTP ' + code : '') + ')', false, false, 0);
       }
-      fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? 'net' : 'media', d.details + (code ? ' (HTTP ' + code + ')' : ''), code === 0, false, code >= 400 ? code : 0);
+      failLater(d.type === Hls.ErrorTypes.NETWORK_ERROR ? 'net' : 'media', d.details + (code ? ' (HTTP ' + code + ')' : ''), code === 0, false, code >= 400 ? code : 0);
     });
     h.loadSource(url);
     h.attachMedia(video);

@@ -30,10 +30,17 @@ function send(res, ALLOW, code, obj) {
   res.end(JSON.stringify(obj));
 }
 // A relay address on this helper, read whole as text.
+/* A playlist address with a space or a letter outside ASCII in it (a file name with spaces): Node refuses it with
+   "Request path contains unescaped characters" thrown at once, not as an error event, and that throw took the whole
+   helper down every two minutes while TiviBro asked again (issue #640).  Such characters are percent-encoded;
+   anything else Node still refuses comes back as an error. */
+function safeUrl(url) { return String(url).replace(/[^\x21-\x7e]/g, function (c) { return encodeURIComponent(c); }); }
 function getText(url, cb) {
   var done = false;
   var finish = function (e, v, n) { if (!done) { done = true; cb(e, v, n); } };
-  var req = http.get(url, function (res) {
+  var req;
+  try { req = http.get(safeUrl(url), onRes); } catch (e) { return finish(new Error('bad address: ' + e.message)); }
+  function onRes(res) {
     if (res.statusCode !== 200) { res.resume(); return finish(new Error('HTTP ' + res.statusCode)); }
     var parts = [], size = 0;
     res.on('data', function (c) { size += c.length; if (size > TEXT_MAX) { req.abort(); return finish(new Error('too big')); } parts.push(c); });
@@ -43,7 +50,7 @@ function getText(url, cb) {
       finish(null, t, size);
     });
     res.on('error', finish);
-  });
+  }
   req.on('error', finish);
   req.setTimeout(180000, function () { req.abort(); finish(new Error('timed out')); });
 }
@@ -165,4 +172,4 @@ function handle(req, res, ALLOW, log, port) {
   });
 }
 
-module.exports = { handle: handle };
+module.exports = { handle: handle, safeUrl: safeUrl, _getText: getText };

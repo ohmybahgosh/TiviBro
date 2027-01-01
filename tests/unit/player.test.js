@@ -283,6 +283,17 @@ ok('#66: no picture anywhere ends on the TV player without flipping formats', t.
     b.logs.slice(-6).join(' | '));
 }
 
+// ---- issue #504: hls.js is not destroyed inside its own error handler (it carried on and hit "trigger of null") ----
+{
+  const hx = setup({ settings: { engine: 'hls' } });
+  hx.P.play({ k: 'hx', n: 'HX', url: 'http://p/live/u/p/hx.m3u8' });
+  const e = hx.last();
+  let deadInside = null;
+  if (e.kind === 'hls') { e.h.hlsError('e', { fatal: true, type: 'networkError', details: 'manifestLoadError', response: { code: 404 } }); deadInside = !!e.dead; }
+  hx.run(50);
+  ok('#504: a fatal HLS error tears hls.js down after its handler returns, not inside it', e.kind === 'hls' && deadInside === false && e.dead === true, [e.kind, deadInside, e.dead]);
+}
+
 // ---- a channel that never played gives up with a clear error ----
 t = setup({ settings: { buffer: 'custom', custom: { prebuffer: 1, ahead: 10, back: 4, stall: 4, retries: 1 } } });
 t.P.play({ n: 'D', url: 'http://p/live/u/p/5.ts' });

@@ -45,7 +45,10 @@ function streamArray(url, onItem, cb, ms) {
     }
     if (start >= 0) parts.push(c.slice(start));                                  // a title that goes on in the next piece
   }
-  var req = http.get(url, function (res) {
+  // An address Node refuses (a space or a letter outside ASCII) is encoded, or an error, never a throw (issue #640).
+  var req;
+  try { req = http.get(String(url).replace(/[^\x21-\x7e]/g, function (ch) { return encodeURIComponent(ch); }), onRes); } catch (e) { return finish(new Error('bad address: ' + e.message)); }
+  function onRes(res) {
     if (res.statusCode !== 200) { res.resume(); return finish(new Error('HTTP ' + res.statusCode)); }
     res.on('data', function (c) { if (done) return; size += c.length; try { feed(c); } catch (e) { req.abort(); finish(new Error('could not read the list: ' + e.message)); } });
     res.on('end', function () {
@@ -54,7 +57,7 @@ function streamArray(url, onItem, cb, ms) {
       finish(null, { array: true, n: n });
     });
     res.on('error', function (e) { finish(e); });
-  });
+  }
   req.on('error', function (e) { finish(e); });
   req.setTimeout(ms || 180000, function () { req.abort(); finish(new Error('timed out')); });
 }
