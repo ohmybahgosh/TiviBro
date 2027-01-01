@@ -271,6 +271,18 @@ ok('#66: no picture anywhere ends on the TV player without flipping formats', t.
     m.made.map(x => x.kind).join(',') + ' ' + m.logs.filter(l => /No player|trying|Reconnect/.test(l)).join(' | '));
 }
 
+// ---- issue #632: the helper busy, the TV player refuses: reconnect with a wait, not the "next pipeline" (native again) at once ----
+{
+  const b = setup();
+  b.ctx.Net.busy = true;
+  b.P.play({ k: 'rg', n: 'Rede Globo', url: 'http://p/live/u/p/rg.m3u8' });
+  const before = b.logs.filter(l => /Start "Rede Globo/.test(l)).length;
+  b.video.error = { code: 4 }; b.video.l.error.forEach(f => f()); b.run(300);
+  ok('#632: refused while the helper is busy is a reconnect, not another pipeline at once',
+    !b.logs.some(l => /after the TV player refused it/.test(l)) && b.logs.some(l => /refused it while the network helper is busy/.test(l)) && b.logs.some(l => /Reconnect 1\/\d+: Playback error/.test(l)) && before === 1,
+    b.logs.slice(-6).join(' | '));
+}
+
 // ---- a channel that never played gives up with a clear error ----
 t = setup({ settings: { buffer: 'custom', custom: { prebuffer: 1, ahead: 10, back: 4, stall: 4, retries: 1 } } });
 t.P.play({ n: 'D', url: 'http://p/live/u/p/5.ts' });

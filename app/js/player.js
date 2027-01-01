@@ -2240,6 +2240,10 @@ var Player = (function () {
         // Native refused the container or codec: try the next pipeline, once each.
         fallbackHosts[hostOf(cur.url)] = '';
         var alt = nextEngine('native');
+        /* The helper busy: start() plays every pipeline on the TV's player anyway, so "the next pipeline" was the TV's
+           player again, refused again, once a second without end (issue #632: a channel the provider answered 403).
+           Reconnect instead, which waits between tries and gives up in the end. */
+        if (alt && cur.live && !cur.timeshift && Net.busy && !ownHelper(cur.url)) { Log.info('player', 'The TV player refused it while the network helper is busy: trying again after a wait'); return reconnect(my, 'Playback error, reconnecting'); }
         if (alt) { Log.info('player', 'Trying the ' + ENGINE_NAMES[alt] + ' after the TV player refused it'); useEngine(alt); return start(my); }
         return giveUp(my);
       }

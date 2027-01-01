@@ -239,6 +239,11 @@ function send(res, ALLOW, code, obj) {
   res.writeHead(code, h);
   res.end(JSON.stringify(obj));
 }
+/* A live channel asked while the server still holds the channel before on its tuner (zapping, or the audio converter
+   starting after the last one): Tvheadend answers 503 (no free tuner) until that subscription goes, a second or two
+   later.  Asked again every BUSY_WAIT ms, up to BUSY_TRIES times, instead of failing at once (issue #630: SD
+   channels on another multiplex failed the first time, then played on the retry 17 s later). */
+var BUSY_TRIES = 6, BUSY_WAIT = 700;
 /* A stream or file from the server passed on as it comes, its type and length kept, Range passed through (a
    recording can be seeked).  The server's connection ends when the player hangs up: a Tvheadend subscription that
    stayed open held a tuner. */
@@ -246,13 +251,22 @@ function send(res, ALLOW, code, obj) {
    closed) ends the request to the server, also while the server is still tuning and hasn't answered: left open, each
    try held a tuner and a subscription on Tvheadend for 20 s, so the next try found no free tuner and the server never
    answered again (issue #525: satellite channels, "the server did not answer" over and over). */
-function pipe(L, path, req, res, ALLOW, log, what) {
+function pipe(L, path, req, res, ALLOW, log, what, tried) {
   var headers = {}, gone = false, h = null;
+  tried = tried || 0;
   function leave() { if (gone) return; gone = true; if (h) h.abort(); }
   res.on('close', leave); req.on('close', leave);
   h = request(L, 'GET', path, null, function (e, up, upReq) {
     if (gone) { if (up) { try { up.destroy(); } catch (x) {} try { upReq.abort(); } catch (x2) {} } return; }
     if (e) { if (log) log({ lv: 'warn', event: 'tvh ' + what + ' failed', e: e.message }); return send(res, ALLOW, 502, { error: e.message }); }
+    if (what === 'stream' && (up.statusCode === 503 || up.statusCode === 502) && tried < BUSY_TRIES) {
+      up.resume();
+      if (!tried && log) log({ lv: 'info', event: 'tvh tuner busy, asking again', s: up.statusCode });
+      res.removeListener('close', leave); req.removeListener('close', leave);
+      var t = setTimeout(function () { if (!gone) pipe(L, path, req, res, ALLOW, log, what, tried + 1); }, BUSY_WAIT);
+      res.on('close', function () { gone = true; clearTimeout(t); });
+      return;
+    }
     if (up.statusCode >= 400) { up.resume(); if (log) log({ lv: 'warn', event: 'tvh ' + what + ' refused', s: up.statusCode }); return send(res, ALLOW, up.statusCode === 401 || up.statusCode === 403 ? 403 : up.statusCode, { error: 'the server answered ' + up.statusCode }); }
     ['content-type', 'content-length', 'content-range', 'accept-ranges'].forEach(function (k) { if (up.headers[k]) headers[k] = up.headers[k]; });
     for (var k in ALLOW) headers[k] = ALLOW[k];
@@ -299,6 +313,8 @@ function handle(req, res, ALLOW, log, port) {
   if ((m = /^\/tvh\/play\/([a-f0-9]{32})\.(ts|mkv)$/i.exec(route))) {
     var profile = /^[A-Za-z0-9 _.-]{1,40}$/.test(u.query.profile || '') ? u.query.profile : 'pass';
     if (log) log({ lv: 'info', event: 'tvh play', profile: profile });
+    // A converted channel left a moment ago, whose ffmpeg still holds the tuner: let it go first (issue #630).
+    try { require('./convert').dropIdleLive('/tvh/play/' + m[1], log); } catch (e) {}
     return pipe(L2, '/stream/channel/' + m[1] + '?profile=' + encodeURIComponent(profile), req, res, ALLOW, log, 'stream');
   }
   if ((m = /^\/tvh\/rec\/([a-f0-9]{32})\.(ts|mkv|mp4)$/i.exec(route))) return pipe(L2, '/dvrfile/' + m[1], req, res, ALLOW, log, 'recording');

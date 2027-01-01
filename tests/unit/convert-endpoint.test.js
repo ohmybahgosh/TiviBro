@@ -164,6 +164,20 @@ src.listen(0, '127.0.0.1', () => relay.server.listen(0, '127.0.0.1', async () =>
       ok('a live channel asked for again with nobody reading: a fresh conversion, at live', S0 && r2.status === 200 && Convert.session !== S0 && proxy.LOG.some((x) => x.event === 'convert restart' && /live/.test(x.why || '')), [!!S0, r2.status, Convert.session === S0, S0 && S0.readers.length, S0 && S0.stopped, proxy.LOG.slice(-4).map((x) => x.event + ':' + (x.why || ''))]);
       await r2.arrayBuffer().catch(() => {});
     }
+    // Issue #630: another live channel asked for while a live conversion nobody reads waits: it stops at once (a
+    // Tvheadend server with one tuner), but not for its own channel, nor while a player reads it.
+    {
+      const c3 = await open(slowLink);
+      await wait(300);
+      const S3 = Convert.session;
+      ok('#630 setup: a conversion is running', !!S3);
+      if (S3) S3.file = false;
+      ok('#630: a player still reading it: left alone', Convert.dropIdleLive('/tvh/play/other') === false && !S3.stopped);
+      c3.q.destroy(); await wait(300);
+      ok('#630: its own channel asking: left alone', Convert.dropIdleLive(S3 ? S3.key.split('|')[1] : 'x') === false && !S3.stopped);
+      ok('#630: another channel asked for: stopped at once', Convert.dropIdleLive('/tvh/play/other') === true && !!S3.stopped, S3 && S3.stopped);
+      await wait(300);
+    }
     // A player that stops reading (its buffer full) and then hangs up: the piece it was on is let go too.
     const stuck = await new Promise((resolve) => { const q = http.get(link(0), (res) => { res.once('data', () => { res.pause(); setTimeout(() => resolve(q), 1500); }); }); q.on('error', () => {}); });
     stuck.destroy();

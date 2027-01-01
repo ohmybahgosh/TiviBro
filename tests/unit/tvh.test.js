@@ -119,6 +119,15 @@ M.start(0, (mock, state) => {
     await new Promise((r2) => setTimeout(r2, 500));
     ok('#525: the player gone before the answer: the ask to the server ends', seen.closed === 1, seen);
     tuning.close();
+    // Issue #630: the server still holds the channel before on its tuner and answers 503 twice: the helper asks
+    // again and the stream comes, instead of the player failing and trying again 17 s later.
+    let busyAsks = 0;
+    const busy = http.createServer((q, r3) => { busyAsks++; if (busyAsks <= 2) { r3.writeHead(503); return r3.end('No free adapter'); } r3.writeHead(200, { 'Content-Type': 'video/mp2t' }); r3.end(Buffer.alloc(188 * 10, 0x47)); }).listen(0, '127.0.0.1');
+    await new Promise((r2) => busy.once('listening', r2));
+    const LB = b64({ url: 'http://127.0.0.1:' + busy.address().port, user: '', pass: '' });
+    const got = await new Promise((r2) => http.get({ host: '127.0.0.1', port: P, path: '/tvh/play/' + M.CH[0].uuid + '.ts?tvh=' + LB }, (r4) => { let n = 0; r4.on('data', (d) => { n += d.length; }); r4.on('end', () => r2({ s: r4.statusCode, n })); }).on('error', (e) => r2({ e: e.message })));
+    ok('#630: a busy tuner (503) is asked again until the stream comes', got.s === 200 && got.n === 1880 && busyAsks === 3, { got, busyAsks });
+    busy.close();
     helper.close(); mock.close();
     console.log(fails ? fails + ' failed' : 'all passed');
     process.exit(fails ? 1 : 0);

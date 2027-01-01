@@ -4,6 +4,16 @@
 
 <!-- Start each headline with where it applies: [All], [LG webOS], [Android TV], [Phone app] or [Website].  The release notes group by it. -->
 
+## 0.6.0 (alpha 393, 2026-12-31)
+
+Pre-release: expect rough edges, and keep a backup before installing.
+
+### New in alpha 393
+
+- **[All] Tvheadend channels on another multiplex start the first time** (issue #630): a server with one tuner still held the last channel for a second or two and refused the new one, so standard definition channels waited 17 s and then played on the retry.  TiviBro now asks again for a few seconds until the tuner is free.
+- **[All] Leaving a converted channel frees the tuner at once** (issue #630): the audio converter kept reading a live channel for a minute after you left it, which blocked the next channel on a one-tuner Tvheadend server.  It now stops after 8 seconds, and at once when another live channel is asked for.
+- **[All] No more endless retries when the TV's player refuses a channel while the helper is busy** (issue #632): it tried again once a second without end; it now waits between tries and gives up like any other channel.
+
 
 ## 0.6.0 (alpha 392, 2026-12-31)
 

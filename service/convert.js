@@ -365,6 +365,10 @@ function isStream(url) { return /^\/convert\/[a-f0-9]{32}\/movie\.(mkv|ts)(\?|$)
    after the player last hung up.  The same link (movie, start, track) joins the running session.
    Without storage (the helper only has memory) the output is piped straight to one request, as before. */
 var SEG = 16 * 1048576, AHEAD = 160 * 1048576, BEHIND = 128 * 1048576, IDLE_MS = 60000, WAIT_MS = 30000;
+/* A live channel nobody reads any more stops after 8 s, not a minute: its ffmpeg kept reading the channel, and on a
+   Tvheadend server with one tuner the next channel got 502 for that minute (issue #630).  A player reconnecting
+   sooner still joins; later, a live channel starts again at live anyway. */
+var LIVE_IDLE_MS = 8000;
 /* How much a session keeps, by time and by room (Dec 1: 300 MB is a lot on a 1 GB TV with 700 MB free).  The
    bytes above are the most: a 4K remux keeps them (about 20 s ahead, 17 behind), a 1080p movie at 8 Mbps only 30 s
    ahead and 20 behind of its own rate, and all of it at most a quarter of the room left on the storage.  Ahead never
@@ -488,7 +492,7 @@ function serveFrom(S, req, res, start, log, end) {
        conversion again, about every five minutes of a Plex episode with dialogue boost.  Paused this far ahead, ffmpeg
        costs nothing while it waits. */
     S.lastRead = Date.now();
-    if (!S.readers.length && !S.stopped) S.idle = setTimeout(function () { S.stop('the player went away'); }, S.file ? IDLE_MS * 5 : IDLE_MS);
+    if (!S.readers.length && !S.stopped) S.idle = setTimeout(function () { S.stop('the player went away'); }, S.file ? IDLE_MS * 5 : Math.min(IDLE_MS, LIVE_IDLE_MS));
   }
   res.on('close', done); req.on('close', done); res.on('finish', done);
   // The next bytes: from the spool's pieces as far as written (and `end`), then waits for ffmpeg's next ones.
@@ -684,5 +688,16 @@ function busy() { return current ? { pid: current.p.pid, since: current.at, spee
 function _limits(rate, freeB, mse) { return spoolLimits(rate, freeB, mse); }
 function _sizes(seg, ahead, behind, idle, wait) { SEG = seg; AHEAD = ahead; BEHIND = behind; if (idle) IDLE_MS = idle; if (wait) WAIT_MS = wait; }
 
-module.exports = { firstPts: firstPts, parseProbe: parseProbe, args: args, _cropped: cropped, _needsPts: needsPts, audioArgs: audioArgs, fxChain: fxChain, inputFor: inputFor, isStream: isStream, stream: stream, control: control,
+/* Another live channel asked for while a live conversion nobody reads is still running (its idle wait): that one
+   stops now, so a server with one tuner lets it go (issue #630).  keep: text of the new channel's address; a
+   conversion of that same channel (its own ffmpeg asking) is left alone. */
+function dropIdleLive(keep, log) {
+  var S = session;
+  if (!S || S.stopped || S.file || S.readers.length || (keep && S.key.indexOf(keep) >= 0)) return false;
+  if (log) log({ lv: 'info', event: 'convert stopped', why: 'another live channel asked for' });
+  S.stop('another live channel asked for');
+  return true;
+}
+
+module.exports = { dropIdleLive: dropIdleLive, firstPts: firstPts, parseProbe: parseProbe, args: args, _cropped: cropped, _needsPts: needsPts, audioArgs: audioArgs, fxChain: fxChain, inputFor: inputFor, isStream: isStream, stream: stream, control: control,
   busy: busy, stats: stats, _sizes: _sizes, _afterExit: afterExit, _limits: _limits, _dvLength: dvLength, get session() { return session; }, get key() { return KEY; }, _forget: function () { probes = {}; probeOrder = []; } };
