@@ -5977,5 +5977,7 @@ I18n.add('nl', {
   "Shelf hidden.  Arrange home shelves brings it back.": "Rij verborgen.  Rijen op Home ordenen haalt hem terug.",
   "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "TiviBro komt vanzelf boven het startscherm als je de box met de afstandsbediening wekt.  Dezelfde toestemming Weergeven over andere apps als hierboven.",
   "Not in this season's lists": "Staat dit seizoen niet op de lijsten",
-  "Soccer club #{x}": "Voetbalclub nr. {x}"
+  "Soccer club #{x}": "Voetbalclub nr. {x}",
+  "Show Football instead of Soccer": "Football tonen in plaats van Soccer",
+  "Football": "Voetbal"
 });

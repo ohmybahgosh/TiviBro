@@ -2341,19 +2341,23 @@ var Settings = (function () {
       // Soccer: the clubs by league, the national teams by region and MLS, a page each (discussion #581).
       if (lg.id === 'soccer') {
         n += Teams.inLeague('nations').concat(Teams.inLeague('mls')).filter(function (x) { return Teams.follows(x.id); }).length;
-        return out.push(page('Soccer', 'Europe\'s clubs, the national teams and MLS', 'Soccer', soccerPage, function () { return n ? n + ' followed ›' : '›'; }));
+        out.push(page(lg.name, T('Europe\'s clubs, the national teams and MLS'), lg.name, soccerPage, function () { return n ? n + ' followed ›' : '›'; }));
+        // The TV's language decides whether to offer the switch.  A phone in another language needs the same row numbers for queued changes.
+        if (I18n.own() === 'en') out.push(toggle('Show Football instead of Soccer', '',
+          function () { return s.useFootball; }, function (v) { s.useFootball = v; findIx = null; I18n.within('en', function () { save(true); }); }));
+        return;
       }
       out.push(page(lg.name, lg.own ? lg.own + ' teams have their own channel' : 'Games only, no team channels', I18n.raw(I18n.t('{x} teams', { x: I18n.t(lg.name) })), function () { return leaguePage(lg.id); },
         function () { return n ? n + ' followed ›' : '›'; }));
     });
     mine.concat(Teams.missingClubs()).forEach(function (x) {
-      var name = x.name || T('Soccer club #{x}', { x: x.eid });
+      var name = x.name || Teams.soccerText(T('Soccer club #{x}', { x: x.eid }));
       var sub = x.league ? I18n.t(Teams.placeOf(x)) + (Teams.hasChannel(x.id) ? '' : '   ·   no channel of its own here, games only') : T("Not in this season's lists");
       out.push(action(I18n.raw(name), sub, function () {
         Teams.follow(x.id, false); U.toast('Stopped following the ' + name); relist(); build();
       }, function () { return 'Unfollow'; }));
     });
-    out.push(info('The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men\'s college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men\'s and women\'s, and the big T20 leagues\' teams), Formula 1, and soccer (the clubs of Europe\'s big leagues and cups, and the national teams).  Other college sports, women\'s college games, junior and minor league teams, and other leagues aren\'t in it yet.', ''));
+    out.push(info(Teams.soccerText(T('The main North American leagues (NFL, NBA, NHL, MLB, WNBA and MLS), college football (the FBS schools), men\'s college basketball (those schools and the main Division I ones without FBS football), cricket (the national sides, men\'s and women\'s, and the big T20 leagues\' teams), Formula 1, and soccer (the clubs of Europe\'s big leagues and cups, and the national teams).  Other college sports, women\'s college games, junior and minor league teams, and other leagues aren\'t in it yet.')), ''));
     out.push(head('While you watch'));
     out = out.concat(also('notices', ['My teams\' scores while watching']));
     if (s.sportsBar !== false) out.push(choice('Where the scores go', 'The corner of the screen.  Pick one your channels\' own logos and scores don\'t use.', ['tl', 'tr', 'bl', 'br'], ['Top left', 'Top right', 'Bottom left', 'Bottom right'],

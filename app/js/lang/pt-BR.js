@@ -6518,5 +6518,7 @@ I18n.add('pt-BR', {
   "Shelf hidden.  Arrange home shelves brings it back.": "Fileira oculta.  Organizar fileiras do Início a traz de volta.",
   "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "O TiviBro abre sozinho, sobre a tela inicial, quando você acorda o aparelho com o controle.  A mesma permissão Sobrepor a outros apps de cima.",
   "Not in this season's lists": "Fora das listas desta temporada",
-  "Soccer club #{x}": "Clube de futebol nº {x}"
+  "Soccer club #{x}": "Clube de futebol nº {x}",
+  "Show Football instead of Soccer": "Mostrar Football em vez de Soccer",
+  "Football": "Futebol"
 });

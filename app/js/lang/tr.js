@@ -5977,5 +5977,7 @@ I18n.add('tr', {
   "Shelf hidden.  Arrange home shelves brings it back.": "Raf gizlendi.  Ana sayfa raflarını düzenle onu geri getirir.",
   "TiviBro comes up by itself when you wake the box with the remote, over the home screen.  The same Display over other apps permission as above.": "Kutuyu kumandayla uyandırdığınızda TiviBro ana ekranın üzerinde kendiliğinden açılır.  Yukarıdakiyle aynı Diğer uygulamaların üzerinde göster izni.",
   "Not in this season's lists": "Bu sezonun listelerinde yok",
-  "Soccer club #{x}": "Futbol kulübü #{x}"
+  "Soccer club #{x}": "Futbol kulübü #{x}",
+  "Show Football instead of Soccer": "Soccer yerine Football göster",
+  "Football": "Futbol"
 });

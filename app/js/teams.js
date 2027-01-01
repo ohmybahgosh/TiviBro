@@ -466,6 +466,11 @@ var Teams = (function () {
     chanCache = { of: chans, map: map };
     return map;
   }
+  // Only for our own labels, in the language of the screen asking.  I18n.t also puts Football in Search settings.
+  function soccerText(text) {
+    if (!S().useFootball || I18n.lang() !== 'en') return text;
+    return text.replace('Soccer', I18n.t('Football')).replace('soccer', 'football');
+  }
   // Leagues in this playlist: ones with team channels or a group named for them.  For the picker.
   function leagues() {
     var tc = teamChannels(), out = [];
@@ -482,7 +487,7 @@ var Teams = (function () {
       if (lg[0] === 'nations') return;             // listed inside Soccer (Settings > Sports > Soccer > National teams)
       var own = DATA[lg[0]].filter(function (r) { return tc[lg[0] + ':' + r[0].toLowerCase()]; }).length;
       // Cricket and Formula 1 always: their matches and sessions come from ESPN, whatever the playlist calls its channels.
-      if (own || lg[0] === 'cricket' || lg[0] === 'f1' || lg[0] === 'soccer' || new RegExp(' ' + lg[0] + ' ').test(names) || CODES[lg[0]].test(names) || chanCache.named[lg[0]]) out.push({ id: lg[0], name: lg[1], own: own });
+      if (own || lg[0] === 'cricket' || lg[0] === 'f1' || lg[0] === 'soccer' || new RegExp(' ' + lg[0] + ' ').test(names) || CODES[lg[0]].test(names) || chanCache.named[lg[0]]) out.push({ id: lg[0], name: lg[0] === 'soccer' ? soccerText(lg[1]) : lg[1], own: own });
     });
     return out;
   }
@@ -493,7 +498,7 @@ var Teams = (function () {
   function placeOf(x) {
     if (!x) return '';
     if (x.league === 'nations') return x.women ? 'Women\'s national team' : 'National team';
-    if (x.league === 'soccer') { var c = SOCCER_COMPS.filter(function (r) { return r[0] === x.comp; })[0]; return c && x.comp !== 'europe' ? c[1] : 'Soccer'; }
+    if (x.league === 'soccer') { var c = SOCCER_COMPS.filter(function (r) { return r[0] === x.comp; })[0]; return c && x.comp !== 'europe' ? c[1] : soccerText('Soccer'); }
     return x.league.toUpperCase();
   }
   function hasChannel(id) { return !!teamChannels()[id]; }
@@ -1092,7 +1097,7 @@ var Teams = (function () {
 
   return {
     LEAGUES: LEAGUES, get descGen() { return descGen; }, all: function () { return ALL; }, team: function (id) { return BY_ID[id]; }, named: named, norm: norm,
-    missingClubs: missingClubs, leagues: leagues, inLeague: inLeague, inGroup: inGroup, placeOf: placeOf, SOCCER_COMPS: SOCCER_COMPS, NATION_ZONES: NATION_ZONES,
+    soccerText: soccerText, missingClubs: missingClubs, leagues: leagues, inLeague: inLeague, inGroup: inGroup, placeOf: placeOf, SOCCER_COMPS: SOCCER_COMPS, NATION_ZONES: NATION_ZONES,
     byEid: function (lg, eid) { return BY_EID[lg + '|' + eid] || null; }, hasChannel: hasChannel, teamChannels: teamChannels, ofChannel: ofChannel,
     RULES: 3, _gameTitle: GAME_TITLE, _overnight: overnight, _espnSays: espnSays, wanted: wanted, F1: F1, recheck: recheck, isGame: isGame, matchup: matchup, aroundGame: aroundGame, SAME_GAME: SAME_GAME, CLOSE: CLOSE, placeholder: placeholder, follows: follows, followed: followed, follow: follow, groupOn: groupOn, remindOn: remindOn, games: games, espnOf: espnOf, list: list, uniform: uniform, gameTitle: gameTitle, gameOn: gameOn, dirty: dirty, nextGame: nextGame, emptyText: emptyText
   };

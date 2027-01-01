@@ -40,6 +40,14 @@ const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undef
   ok('OK unfollows the missing club and removes its row', await ev(() => !Teams.follows('soccer:9999999')) &&
     !(await page.innerText('#setBody')).includes('Soccer club #9999999'));
   await shot('tv-teams-page');
+  const wording = 'Show Football instead of Soccer';
+  await H.row(wording); await H.quiet('Enter', 500);
+  st = await page.innerText('#setBody');
+  ok('OK changes the league and the note, leaving college football alone', /Football\s*Europe's clubs/.test(st) &&
+    st.includes('and football (the clubs') && st.includes('College Football'));
+  await shot('tv-football');
+  await page.locator('#setBody .opt').filter({ hasText: wording }).click();
+  ok('clicking the switch restores Soccer', /Soccer\s*Europe's clubs/.test(await page.innerText('#setBody')));
   await H.row('NHL'); await H.quiet('Enter', 900);
   st = await page.innerText('#setBody');
   ok('the league page lists every team, marking the ones with a channel', /Winnipeg Jets\s*Has its own channel/.test(st) && /Vegas Golden Knights/.test(st), st.replace(/\s+/g, ' ').slice(0, 300));
